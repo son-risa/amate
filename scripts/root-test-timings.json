@@ -234,7 +234,6 @@
   "test/deployment-layer-tenants.test.ts": 4,
   "test/deployment-live-smoke-routes.test.ts": 10,
   "test/deployment-skill.test.ts": 1,
-  "test/desktop-calls.test.ts": 10,
   "test/dev-canary-pick.test.ts": 1,
   "test/dev-cli-lib.test.ts": 3,
   "test/dev-doctor-event-delivery.test.ts": 1,

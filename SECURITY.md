@@ -1,21 +1,39 @@
 # Security policy
 
-QM is designed to isolate each person's data and activity by scope. It is early,
+AMATE is a modified version of [QM](https://github.com/yc-software/qm). It inherits QM's
+design, which isolates each person's data and activity by scope. It is early,
 experimental software: that design goal is not a promise that data cannot leak,
 a certification, or a substitute for a deployment-specific security review.
 
 ## Reporting a vulnerability
 
-Please report suspected vulnerabilities privately through this repository's
-**Security → Report a vulnerability** flow. Do not open a public issue, discussion,
-or pull request with exploit details.
+Please report suspected vulnerabilities in AMATE privately through this repository's
+**Security → Report a vulnerability** flow
+(<https://github.com/son-risa/amate/security/advisories/new>). Do not open a public
+issue, discussion, or pull request with exploit details.
+
+If the vulnerability is in upstream QM itself and does not depend on AMATE's changes,
+report it to upstream through the same private flow of
+[their repository](https://github.com/yc-software/qm/security). If you cannot tell which
+it is, report it here and we will pass it on.
 
 Include the affected revision, configuration, impact, and the smallest reproduction
 you can safely provide. We will acknowledge the report, investigate it, and coordinate
 disclosure with you. Do not access data that is not yours or test against deployments
 you do not own.
 
+## Fixes this export leaves out
+
+We have reported security issues to upstream QM that are not yet fixed there. So that
+this export does not disclose them before upstream's disclosure window ends, the fixes
+for those issues are left out of this export and will be added on or after 2027-01-04.
+Until then this export has those issues, and the deployment we operate is not identical
+to it.
+
 ## Threat model and limitations
+
+The rest of this document is upstream's text, kept as it came. Where it says QM, it
+describes the engine inside AMATE.
 
 This is a public summary of the current security model. This
 summary highlights material limitations; it is not exhaustive and does not promise
@@ -228,16 +246,24 @@ can ask for a grant. It cannot give one.
 
 To blunt npm supply-chain attacks (compromised maintainer publishes a malicious
 version that is caught and yanked within hours), newly published package versions must
-age for **7 days** before they can enter a lockfile. This is enforced by
-`min-release-age=7` in `.npmrc` (honored by npm ≥ 11.10.0, pinned via `.node-version`).
-The cooldown gates `npm install`/`npm update`; CI installs with `npm ci` from the
-committed lockfiles and is unaffected. Urgent security fixes can be pulled in ahead of
-the window by installing the exact version explicitly.
+age for **3 days** before they can enter the root lockfile. This is enforced by
+`min-release-age=3` in the root `.npmrc` (honored by npm ≥ 11.10.0, pinned via
+`.node-version`). npm reads that file only when the root package is the install prefix, so
+`npm install` or `npm update` run in a nested package (`cli/`, `desktop/`,
+`deploy/connector-sdk/`, `plugins/auth/`, `plugins/chassis/`, `plugins/portal/`,
+`plugins/web-ui/`) or with `--prefix` pointing elsewhere gets no cooldown from it. The
+cooldown gates `npm install`/`npm update`; CI installs with `npm ci` from the committed
+lockfiles and is unaffected, except two ad-hoc installs in `.github/workflows/cicd.yml`
+that run outside the cooldown: the TypeScript parser (`--prefix`, version pinned from the
+root lockfile) and `memorable-cli` (`--min-release-age=0`). A security fix
+may enter after 2 days by installing that exact version with `--min-release-age=2`, once
+the operator approves it; the shorter window applies to every package resolved in that run,
+including the fix's new transitive dependencies.
 
 ## Supported versions
 
-Security fixes are made on the latest release and the `main` branch. Older releases
-may require upgrading.
+Security fixes are made on the latest export on the `main` branch. There are no
+maintained older versions.
 
 Public source releases must start from a fresh export; publishing a private
 repository's existing history is explicitly unsupported.

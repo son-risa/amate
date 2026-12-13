@@ -41,15 +41,32 @@ if (!match || Number(match[1]) < 1 || Number(match[1]) > Number(match[2])) {
   throw new Error(`Pass --shard <index>/<total> or set CORE_TEST_SHARD, got ${values.shard}`);
 }
 const selected = JSON.parse(process.env.CORE_TESTS ?? '"all"');
+const allFiles = rootTests();
+const serial = new Set((process.env.CORE_TEST_SERIAL ?? "").split(",").filter(Boolean));
+const unknownSerial = [...serial].filter((file) => !allFiles.includes(file));
+if (unknownSerial.length > 0) {
+  throw new Error(`CORE_TEST_SERIAL names files that are not root tests: ${unknownSerial.join(", ")}`);
+}
 const files = pack(
-  rootTests().filter((file) => selected === "all" || selected.includes(file)),
+  allFiles.filter((file) => selected === "all" || selected.includes(file)),
   Number(match[2]),
   JSON.parse(readFileSync(TIMINGS, "utf8")),
 )[Number(match[1]) - 1];
 console.log(`Root test shard ${values.shard} (${files.length} files):\n${files.map((file) => `  ${file}`).join("\n")}`);
+
+function runTests(group, jobs) {
+  return new Promise((resolve) => {
+    spawn(process.execPath, ["scripts/run-pg-tests.mjs", `--jobs=${jobs}`, ...group], {
+      cwd: ROOT,
+      stdio: "inherit",
+    }).on("exit", (code, signal) => (signal ? process.kill(process.pid, signal) : resolve(code ?? 1)));
+  });
+}
+
 if (!values.list && files.length > 0) {
-  spawn(process.execPath, ["scripts/run-pg-tests.mjs", `--jobs=${JOBS_PER_SHARD}`, ...files], {
-    cwd: ROOT,
-    stdio: "inherit",
-  }).on("exit", (code, signal) => (signal ? process.kill(process.pid, signal) : process.exit(code ?? 1)));
+  const parallel = files.filter((file) => !serial.has(file));
+  const alone = files.filter((file) => serial.has(file));
+  const together = parallel.length ? await runTests(parallel, JOBS_PER_SHARD) : 0;
+  const separately = alone.length ? await runTests(alone, 1) : 0;
+  process.exit(together || separately);
 }

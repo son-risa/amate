@@ -20,7 +20,7 @@ trap cleanup EXIT
 
 docker build -f "$root/deploy/core/Dockerfile" -t "$image" "$root"
 docker network create "$network" >/dev/null
-docker run -d --name "$database" --network "$network" -e POSTGRES_PASSWORD=smoke postgres:16-alpine >/dev/null
+docker run -d --name "$database" --network "$network" -e POSTGRES_PASSWORD=smoke postgres:17-alpine >/dev/null
 for _ in {1..30}; do
   docker exec "$database" pg_isready -U postgres >/dev/null 2>&1 && break
   sleep 1

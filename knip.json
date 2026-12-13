@@ -1,14 +1,17 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "treatConfigHintsAsErrors": true,
-  "ignoreBinaries": ["tail", "cloudflared", "litestream"],
+  "ignoreBinaries": ["flyctl", "tail", "cloudflared", "litestream"],
   "ignoreIssues": {
     "scripts/migrate-principals-to-email.d.mts": ["files"],
     "src/slack/lib.ts": ["exports", "types"]
   },
+  "ignoreFiles": ["deploy/layers/amate/**"],
   "workspaces": {
     ".": {
       "entry": [
+        "deploy/layers/amate/app-role.ts",
+        "deploy/layers/amate/review-runner.ts",
         "deploy/render-runner/start.mjs",
         "src/migrate-main.ts",
         "src/render/start.ts",

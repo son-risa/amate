@@ -99,6 +99,7 @@ const monitorBroker = createMonitorBroker({
 
 const wakes: TurnRequest[] = [];
 const poller = createMonitorPoller({
+  managesScope: async () => false,
   leaderLease: createNoopLeaderLease(),
   monitors,
   processes: registry,

@@ -12,6 +12,7 @@ plugins/web-ui/public/*.local.json
 *.tfstate.*
 .terraform/
 .claude/settings.local.json
+.claude/worktrees/
 .gstack/
 .ci-instance/
 .twin-instance/

@@ -1,3 +1,5 @@
+import { PORTAL_IDENTITY_SECRET } from "../plugins/chassis/src/env.ts";
+import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { signedRequestHeaders } from "../plugins/chassis/src/source-auth-sign.ts";
 import { mintCapabilityToken, CREDENTIAL_BROKER_AUD, CAPABILITY_TTL_MS } from "../src/auth/capability-token.ts";
 import { swallowAs } from "../src/util/errors.ts";
@@ -10,6 +12,10 @@ if (!SECRET) {
 const BASE = (process.argv[2] || `http://localhost:${process.env.PORT || 8080}`).replace(/\/$/, "");
 const ORG = "acme";
 const ADMIN_ACTOR = process.env.ADMIN_ACTOR || "admin-alice@acme";
+if (ADMIN_ACTOR.split("@").length < 2) {
+  console.error("ADMIN_ACTOR must name the principal and the organization, e.g. admin-alice@acme.");
+  process.exit(1);
+}
 const SLUG = `dev-echo-${process.pid}`;
 const TARGET_URL = process.env.BROKER_TARGET_URL || "https://postman-echo.com/get?hello=world";
 const TARGET_HOST = new URL(TARGET_URL).hostname;
@@ -35,6 +41,10 @@ async function admin(
   const headers = signedRequestHeaders(SECRET, method, p, body, {
     "content-type": "application/json",
     "x-admin-actor": ADMIN_ACTOR,
+    [PORTAL_IDENTITY_HEADER]: mintPortalIdentity(
+      { p: ADMIN_ACTOR.slice(0, ADMIN_ACTOR.lastIndexOf("@")), exp: Date.now() + 60_000 },
+      PORTAL_IDENTITY_SECRET!,
+    ),
   });
   const res = await fetch(BASE + p, { method, headers, ...(body ? { body } : {}) });
   const raw = await res.text();

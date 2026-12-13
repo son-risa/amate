@@ -135,7 +135,11 @@ targets but no Porter one — so set it by hand on each app:
 | egress-proxy | `CAPABILITY_SECRET`, `ORG_ID` (matching core), and `DATABASE_URL`; the proxy writes its audit records to Postgres directly, because core's API port is not reachable from other Porter apps                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Core also uses `RESEND_API_KEY` and `AUTH_EMAIL_FROM` to email external-user invitations
-from the Users settings page or by chatting with QM.
+from the Users settings page or by chatting with QM. When the identity provider behind
+sign-in issues registration links, set `IDP_INVITE_URL` (its registration-link endpoint),
+`IDP_INVITE_CLIENT_ID`, and `IDP_INVITE_CLIENT_SECRET` on core as well: the invitation then
+carries a link that creates the invitee's passkey and returns them to `<public>/auth/login`,
+instead of a magic link.
 
 Set `CHAT_WEB_LINKS=false` on core to drop the links QM itself adds to chat messages that point
 at its web app (error details, settings, reply footers) when people manage the instance from

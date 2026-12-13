@@ -81,9 +81,16 @@ npm run typecheck
 npm run lint
 ```
 
+Then run the tests covering the files that conflicted, not the whole suite. CI shards the
+root suite across parallel runners and gives the CLI's unit, packaged-artifact, and
+end-to-end tests their own job, so running all of it serially costs several times the wall
+clock for the same signal, and on a loaded machine it reports failures that pass when the
+file runs alone. Push and let CI be the full gate.
+
 A sync can raise the deployment contract major, and the CLI rejects a layer config written
-for the old one. Check each organization layer with the in-tree CLI (`npm exec qm` does not
-work in a source checkout; the workspace symlink points at `cli/`, which is unbuilt):
+for the old one. No CI job covers this, because upstream has no layer files to check, so
+check each organization layer yourself with the in-tree CLI (`npm exec qm` does not work in
+a source checkout; the workspace symlink points at `cli/`, which is unbuilt):
 
 ```bash
 node cli/bin/qm.ts check --config deploy/layers/<org>/qm.config.jsonc
@@ -128,6 +135,20 @@ so merge when someone can watch it.
 A source fork runs its enabled CI workflows in its own account. A sync that
 adds or changes CI changes what runs on the next PR, and workflows that need secrets the
 fork never received will fail until those are supplied.
+
+## Review the sync PR
+
+Review what the fork changed (conflict resolutions, its patches and its layer) and every
+upstream change that reaches it or that it reaches. A change is in scope when it meets a
+fork-changed line through a call, a value or field the fork reads or writes, a type,
+configuration, data or schema, including a new upstream place that sets or reads one.
+Also in scope: every upstream migration, and any change that removes, loosens or routes
+around a guard the fork relies on, such as a refusal, a liveness or permission check, an
+audit call, tenant isolation, header stripping, masking, or translation of user-facing
+text. Keep a hunk in scope unless you can show it reaches no fork-changed line. Split the
+scope into bundles one reviewer can read whole, keeping a file's hunks and the fork lines
+that use them in one bundle. One reviewer per bundle covers correctness and the relevant
+Wall of shame lenses, in place of the correctness and group reviewers AGENTS.md describes.
 
 ## Never do these
 

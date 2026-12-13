@@ -35,6 +35,7 @@
     "gallery:shots": "node test/live-slack/screenshots.ts",
     "gallery:shots:login": "node test/live-slack/screenshots.ts --login",
     "test:all": "node scripts/run-pg-tests.mjs test/*.test.ts test/*/*.test.ts",
+    "mcp-servers": "node scripts/mcp-servers.ts",
     "smoke:pi": "node scripts/pi-smoke.ts",
     "smoke:monitor": "node scripts/monitor-smoke.ts",
     "smoke:git-cli": "node scripts/git-cli-smoke.ts",
@@ -49,6 +50,7 @@
     "build:e2b-template": "node scripts/e2b-build-template.ts",
     "build:aws-image": "node scripts/aws-build-sandbox-image.ts",
     "sandbox:local:build": "bash scripts/local-sandbox-build.sh",
+    "deploy:fly-image": "flyctl deploy --remote-only --build-only --push --image-label latest --build-arg \"INSTALL_BROWSER_ENGINE=${INSTALL_BROWSER_ENGINE:-1}\" --app \"${FLY_SANDBOX_APP_NAME:?Set FLY_SANDBOX_APP_NAME to your operator-owned app}\" -c fly/fly.toml --dockerfile fly/Dockerfile . --yes",
     "sandbox:porter:build": "docker build --platform linux/amd64 -t \"${PORTER_SANDBOX_IMAGE:?Set PORTER_SANDBOX_IMAGE to the registry tag to publish}\" porter && docker push \"$PORTER_SANDBOX_IMAGE\"",
     "deploy:porter-runner-image": "docker build --platform linux/amd64 -t \"${PORTER_DEPLOY_RUNNER_IMAGE:?Set PORTER_DEPLOY_RUNNER_IMAGE to the registry tag to publish}\" -f deploy/porter-runner/Dockerfile . && docker push \"$PORTER_DEPLOY_RUNNER_IMAGE\"",
     "livetest": "node scripts/api-livetest.ts",
@@ -67,12 +69,14 @@
     "lint:knip": "knip",
     "lint:tenancy": "node scripts/tenant-ratchet.ts",
     "lint:ci": "node scripts/ci-lint.ts",
-    "audit:prod": "node scripts/audit-prod.ts"
+    "audit:prod": "node scripts/audit-prod.ts",
+    "audit:lockfiles": "node scripts/audit-lockfiles.ts"
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown"
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.280",
     "@anthropic-ai/tokenizer": "^0.0.4",
     "@aws-crypto/sha256-js": "^5.2.0",
     "@aws-sdk/client-ecs": "3.1096.0",
@@ -81,7 +85,7 @@
     "@aws-sdk/client-sts": "^3.1075.0",
     "@aws-sdk/credential-provider-node": "^3.972.70",
     "@aws-sdk/s3-request-presigner": "^3.1061.0",
-    "@earendil-works/pi-ai": "https://github.com/yc-software/qm/releases/download/vendored-pi-ai-0.82.0-qm.5/earendil-works-pi-ai-0.82.0-qm.5.tgz",
+    "@earendil-works/pi-ai": "file:deploy/layers/amate/vendor/earendil-works-pi-ai-0.82.0-qm.5-amate.1.tgz",
     "@earendil-works/pi-coding-agent": "https://github.com/yc-software/qm/releases/download/vendored-pi-coding-agent-0.82.0-security.6/earendil-works-pi-coding-agent-0.82.0-qm-security.6.tgz",
     "@fly/sprites": "0.2.3",
     "@grpc/grpc-js": "^1.14.5",
@@ -121,7 +125,6 @@
     "undici": "8.12.3",
     "web-tree-sitter": "^0.27.0",
     "ws": "^8.23.0",
-    "yaml": "^2.9.0",
     "zod": "4.6.7"
   },
   "overrides": {
@@ -134,19 +137,19 @@
       "fast-uri": "3.1.9"
     },
     "brace-expansion": "^5.0.12",
-    "cross-spawn": "7.1.1",
     "fast-json-stringify": {
       "fast-uri": "4.2.3"
     },
     "undici": "$undici",
     "e2b": {
-      "undici8": "npm:undici@8.12.3",
-      "tar": "8.0.2"
+      "undici8": "npm:undici@8.12.3"
     },
     "ip-address": "10.7.4",
     "protobufjs": "7.6.6",
     "@earendil-works/pi-ai": "$@earendil-works/pi-ai",
     "glob": "14.0.6",
+    "cross-spawn": "7.1.2",
+    "tar": "8.0.4",
     "minimatch": "11.0.9"
   },
   "devDependencies": {

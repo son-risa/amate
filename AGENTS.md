@@ -53,52 +53,59 @@ Habits that keep task-focused changes from scarring the rest of the repo:
   hold what you plan to add against each lens in the
   [Wall of shame](./docs/SPEC.md#wall-of-shame) below and change the plan where it would
   draw a finding. Changing the plan is free; the same finding at review costs a rewrite. The spec holds each lens's full text and examples.
-  - **Overengineering:** a subsystem, layer, flag, hook or option the change does not
+  - **Overengineering** (design): a subsystem, layer, flag, hook or option the change does not
     need. Prefer deleting; net-negative lines are rewarded.
-  - **Band-aid fixes:** hiding a symptom with a special case, a string match or one more
+  - **Band-aid fixes** (design): hiding a symptom with a special case, a string match or one more
     branch instead of fixing the cause.
-  - **Duplication:** a second implementation or source of truth for something that
+  - **Duplication** (design): a second implementation or source of truth for something that
     already has an owner.
-  - **Hand-rolling:** reimplementing what an SDK, library or supported API provides.
-  - **Non-durability:** state the system relies on kept in process memory, not Postgres.
-  - **Config-matrix expansion:** new env vars, settings or schema, and implicit modes
+  - **Hand-rolling** (design): reimplementing what an SDK, library or supported API provides.
+  - **Non-durability** (state): state the system relies on kept in process memory, not Postgres.
+  - **Config-matrix expansion** (state): new env vars, settings or schema, and implicit modes
     picked by conditionals, text matching or flags.
-  - **Historylessness:** shims, dual paths or special handling for old data shapes
+  - **Historylessness** (state): shims, dual paths or special handling for old data shapes
     instead of one migration.
-  - **Provider drift:** sandbox providers giving the agent different machines.
-  - **God files:** one file or module taking on unrelated responsibilities.
-  - **Mismatched UI:** interface that disagrees with the product around it instead of
+  - **Provider drift** (state): sandbox providers giving the agent different machines.
+  - **God files** (design): one file or module taking on unrelated responsibilities.
+  - **Mismatched UI** (output): interface that disagrees with the product around it instead of
     reusing its components.
-  - **Over-indexing on YC:** architecture bent around YC's own usage.
-  - **Regex:** reaching for regular expressions.
-  - **YC info leaking into public qm:** organization-specific names, details or
+  - **Over-indexing on YC** (output): architecture bent around YC's own usage.
+  - **Regex** (design): reaching for regular expressions.
+  - **YC info leaking into public qm** (output): organization-specific names, details or
     references in the public repository.
-  - **Discarded error evidence:** replacing or swallowing a failure so it cannot be
+  - **Discarded error evidence** (state): replacing or swallowing a failure so it cannot be
     diagnosed.
-  - **Arbitrary limits:** a cap, timeout or retry budget no real constraint requires.
-  - **Explaining-away UI:** copy that justifies the UI not doing what the person asked.
-  - **Category gate without census:** gating on a category without listing everything
+  - **Arbitrary limits** (design): a cap, timeout or retry budget no real constraint requires.
+  - **Explaining-away UI** (output): copy that justifies the UI not doing what the person asked.
+  - **Category gate without census** (design): gating on a category without listing everything
     that falls into it.
   - **Unrelated changes:** a hunk the PR's stated purpose does not need, however good;
     it goes in its own PR.
   - **Over-testing:** net test lines above the source lines added; CI counts it.
-  - **Prod-like QA:** a behavior change not exercised on the real system and the
+  - **Prod-like QA** (output): a behavior change not exercised on the real system and the
     production path before merge.
-  - **Performance:** unnecessary, repeated or serialized work, N+1 queries and
+  - **Performance** (output): unnecessary, repeated or serialized work, N+1 queries and
     unbounded reads.
-  - **Token performance:** anything added to the system prompt or per-turn context that
+  - **Token performance** (output): anything added to the system prompt or per-turn context that
     does not earn its place.
 - **Run independent Wall of shame reviews in parallel for every PR.** First triage with
   one fast, cheap model, the latest Haiku: give it the diff and every lens in the current
   [Wall of shame](./docs/SPEC.md#wall-of-shame), and have it mark each lens relevant or
   not, keeping any lens it is unsure about. Lenses marked _always reviewed_ in the spec
-  skip triage and always get a reviewer. Then dispatch a separate fresh-context
-  subagent or independent reviewer for each relevant lens. Lenses marked _reviewed on
-  Sonnet_ get a reviewer on the latest Sonnet; the rest use the author's model. Launch
+  skip triage and always get a reviewer. Every PR also gets one fresh-context correctness
+  reviewer that hunts for the bug, the missed edge case and the regression. Then dispatch
+  one fresh-context reviewer per lens group that holds a relevant lens; the list above
+  tags each lens with its group (design, state or output). A lens in the spec that the
+  list does not tag, other than one marked _checked by CI_, joins the design group. A source-sync PR
+  is reviewed as the `update-qm` skill's "Review the sync PR" section describes. Every
+  correctness, group and sync-bundle reviewer uses the author's model, including for lenses
+  the spec marks _reviewed on Sonnet_. The report still gives each lens its own row; when several
+  reviewers judged one lens, the row is Accept only if all of them accepted, carries the
+  lowest score and names every reviewer. Launch
   reviews asynchronously and in parallel within available capacity, queuing any overflow. Do not wait for
   reviews before opening or updating the PR, running checks, or continuing other work.
   Give each reviewer the raw evidence (diff, commands, logs, provider config), never the
-  author's summary of it. Each reviewer reads their lens and examples, examines the diff and affected paths,
+  author's summary of it. Each reviewer reads their lenses and examples, examines the diff and affected paths,
   and returns **accept** or **request changes**, a **score out of 100** (higher is
   better), and **1–2 sentences** explaining their assessment. Cite concrete findings
   and state the smallest correction needed; explain when a lens has no applicable
@@ -138,7 +145,9 @@ Habits that keep task-focused changes from scarring the rest of the repo:
   shards the suite across parallel runners, and reproducing that serially costs several
   times the wall clock for the same signal. Judge "affected" by callers rather than by diff
   size — a one-line edit to a helper with fifty importers reaches all fifty; run everything
-  locally when you can't tell what a change reaches.
+  locally when you can't tell what a change reaches. A test whose result depends on the
+  host's locale, timezone, or clock is not verified by running it once here — pin what it
+  depends on, and cover both `en` and `ja`.
 - **Test what a user or caller sees, never the source.** Run the code and assert on its
   output; don't assert on source text, CSS, or prompt wording. A bug fix's test must fail
   on the old code through the real path and assert the correct behavior, not the inverse
@@ -221,6 +230,10 @@ to prepare a clean branch and scrub outgoing content and history. Never referenc
 upstream issue or PR by number in private repository PRs, issues, comments, or commit
 messages: GitHub cross-references can disclose their existence and titles upstream.
 Name upstream work in plain words instead.
+
+Read `deploy/layers/<org>/README.md` before you run anything: where a layer carries its own
+launcher, its own gates, or its own operating notes, those supersede the generic ones
+wherever they are written, the `dev-instance` skill included.
 
 ## Database
 

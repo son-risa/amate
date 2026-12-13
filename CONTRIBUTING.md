@@ -1,16 +1,10 @@
 # Contributing
 
-We'd like to try something a little different with this repo.
+This repository is a public export of AMATE, a modified version of QM. It is written out fresh from a tree maintained elsewhere, so a pull request here cannot be merged as it is.
 
-Given that coding agents write most underlying code now, we'd prefer `feature` PRs in the form of _human-written_
-text. This can be quite informal — just run your idea by us in the same way you would a coworker or
-friend, say, over Slack. If we're aligned on the change, we're happy to burn our tokens
-on the underlying implementation.
+- **Bugs.** Open an issue. Say which commit of this repository you ran, what you did and what you saw.
+- **Changes you would like.** Open an issue and describe the change in your own words, the way you would tell a coworker. Please do not have AI expand it into a formal proposal.
+- **Problems in the engine itself.** If the problem is also in upstream [QM](https://github.com/yc-software/qm) and has nothing to do with AMATE's changes, upstream is the better place: follow the contribution guide in that repository.
+- **Security vulnerabilities.** Report them privately, never in a public issue. See [`SECURITY.md`](./SECURITY.md).
 
-Please do not have AI artificially expand what you'd like to do into a formal proposal.
-
-Submit changes as a PR adding a `.txt` or `.md` file to the [`adrs/`](./adrs/) folder.
-
-For bugs, just open an issue. We appreciate this a lot, and will credit you as co-author on the commit if we merge a fix.
-
-PS: Report any security vulnerabilities privately — see [`SECURITY.md`](./SECURITY.md), not a public issue.
+The [`adrs/`](./adrs/) folder holds upstream's proposal texts as they came; AMATE does not take proposals through it.

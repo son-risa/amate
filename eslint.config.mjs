@@ -39,6 +39,7 @@ export default tseslint.config(
       "data/",
       "deploy/layers/",
       "plugins/web-ui/public/",
+      "data/",
       ".claude/",
       ".context/",
       ".generated/",

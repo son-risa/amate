@@ -9,7 +9,7 @@ cleanup() {
 }
 trap cleanup EXIT
 docker network create "$name" >/dev/null
-docker run -d --name "$name-db" --network "$name" -e POSTGRES_PASSWORD=test-password -p 127.0.0.1::5432 postgres:16-alpine >/dev/null
+docker run -d --name "$name-db" --network "$name" -e POSTGRES_PASSWORD=test-password -p 127.0.0.1::5432 postgres:17-alpine >/dev/null
 for attempt in $(seq 1 60); do
   if docker exec "$name-db" pg_isready -U postgres >/dev/null 2>&1; then break; fi
   sleep 1

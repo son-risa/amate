@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import pg from "pg";
 import { pgvectorAvailable } from "../src/persistence/pg-pool.ts";
+import { errMessage } from "../src/util/errors.ts";
 import { boundUrl, seedTestTenant } from "../test/support/test-tenant.ts";
 
 const { values, positionals } = parseArgs({
@@ -69,6 +70,7 @@ async function dropDatabase(name) {
   for (const { datname } of rows) {
     await admin.query(`DROP DATABASE IF EXISTS "${datname.replaceAll('"', '""')}" WITH (FORCE)`);
   }
+  return rows.filter(({ datname }) => datname !== name).length;
 }
 
 function runFile(file, env) {
@@ -95,7 +97,7 @@ function runFile(file, env) {
       killGroup(child);
     }, timeoutSeconds * 1000);
     child.on("error", (error) => {
-      output += `\n${file} could not run: ${error.message || error.code || error}\n`;
+      output += `\n${file} could not run: ${errMessage(error)}\n`;
       finish(false);
     });
     child.on("exit", () => killGroup(child));
@@ -105,16 +107,33 @@ function runFile(file, env) {
 
 async function runIsolated(file, index) {
   const name = `${runId}_${index}`;
-  try {
-    await admin.query(`CREATE DATABASE ${name} TEMPLATE ${templateName}`);
-    if (stopping) return { file, ok: false, ms: 0, output: "" };
-    return await runFile(file, { DATABASE_URL: boundUrl(databaseUrl(name)), QM_TEST_TEMPLATE_DATABASE: templateName });
-  } finally {
-    await dropDatabase(name);
-  }
+  const outcome = await runInDatabase(file, name).catch((error) => ({
+    file,
+    ok: false,
+    ms: 0,
+    output: `\n${file} could not run: ${errMessage(error)}\n`,
+  }));
+  const verdict = await dropDatabase(name).then(
+    (copies) =>
+      copies > MAX_DATABASES_PER_FILE
+        ? `held ${copies} test databases at once (limit ${MAX_DATABASES_PER_FILE}); share one testDatabaseUrl() per fixture`
+        : undefined,
+    (error) => `could not drop its test databases: ${errMessage(error)}`,
+  );
+  return verdict ? { ...outcome, ok: false, output: `${outcome.output}\n${file} ${verdict}\n` } : outcome;
+}
+
+async function runInDatabase(file, name) {
+  await admin.query(`CREATE DATABASE ${name} TEMPLATE ${templateName}`);
+  if (stopping) return { file, ok: false, ms: 0, output: "" };
+  return runFile(file, {
+    DATABASE_URL: boundUrl(databaseUrl(name)),
+    QM_TEST_TEMPLATE_DATABASE: templateName,
+  });
 }
 
 const templateName = `${runId}_template`;
+const MAX_DATABASES_PER_FILE = 150;
 
 const started = Date.now();
 await admin.query(`CREATE DATABASE ${templateName}`).catch((error) => {
@@ -132,12 +151,7 @@ const work = Promise.all(
   Array.from({ length: Math.min(jobs, files.length) }, async () => {
     while (!stopping && next < files.length) {
       const index = next++;
-      const result = await runIsolated(files[index], index).catch((error) => ({
-        file: files[index],
-        ok: false,
-        ms: 0,
-        output: `\n${files[index]} could not run: ${error.message || error.code || error}\n`,
-      }));
+      const result = await runIsolated(files[index], index);
       if (stopping) return;
       results.push(result);
       process.stdout.write(`\n# ${result.ok ? "ok" : "FAIL"} ${result.file} (${(result.ms / 1000).toFixed(1)}s)\n`);
@@ -152,7 +166,9 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
     stopping = true;
     for (const child of children) killGroup(child);
     void work.then(async () => {
-      await dropDatabase(runId).catch((error) => console.error(`Could not drop ${runId}_* test databases:`, error));
+      await dropDatabase(runId).catch((error) =>
+        console.error(`Could not drop ${runId}_* test databases: ${errMessage(error)}`),
+      );
       await endPool();
       process.exit(signal === "SIGINT" ? 130 : 143);
     });
@@ -161,7 +177,10 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
 
 await work;
 if (stopping) await new Promise(() => {});
-await dropDatabase(runId);
+const leftover = await dropDatabase(runId).then(
+  () => undefined,
+  (error) => `Could not drop ${runId}_* test databases: ${errMessage(error)}`,
+);
 await endPool();
 
 const failed = results.filter((result) => !result.ok);
@@ -178,4 +197,5 @@ if (values.record) {
     `${JSON.stringify(Object.fromEntries(kept.sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`,
   );
 }
-process.exitCode = failed.length > 0 ? 1 : 0;
+if (leftover) process.stdout.write(`# ${leftover}\n`);
+process.exitCode = failed.length > 0 || leftover ? 1 : 0;

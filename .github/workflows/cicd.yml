@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  merge_group:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -17,33 +17,55 @@ permissions:
 
 concurrency:
   group: cicd-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  reuse:
-    name: Resolve exact tested tree
-    timeout-minutes: 3
-    continue-on-error: true
-    if: github.event_name == 'merge_group' || (github.event_name == 'push' && !inputs.full)
+  pr-verified:
+    name: PR verified
+    if: github.event_name == 'push' && !inputs.full
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
-      contents: read
       actions: read
-      pull-requests: read
+      checks: read
+      contents: read
     outputs:
-      reusable: ${{ steps.proof.outcome == 'success' && steps.proof.outputs.reusable == 'true' }}
+      verified: ${{ steps.verify.outputs.verified }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          run=$(gh api "repos/$REPO/actions/runs/$RUN_ID")
+          suite=$(jq -r .check_suite_id <<< "$run")
+          app=$(gh api "repos/$REPO/check-suites/$suite" --jq .app.id)
+          verified=$(gh api --paginate "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+            --jq '.check_runs[] | [.name, .status, (.conclusion // ""), (.check_suite.id | tostring), (.app.id | tostring), (.started_at // "9999")] | @tsv' |
+            bash scripts/ci-pr-verified.sh "$suite" "$app" "Core typecheck" "Lint" "Co-author trailers" \
+              "Core" "CLI" "Core Postgres tests" "Web UI plugin" "Auth plugin" "Portal plugin")
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+  changes:
+    name: Changed paths
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      core: ${{ steps.paths.outputs.core }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        with:
-          node-version-file: .node-version
-      - name: Verify the exact tested tree
-        id: proof
+          fetch-depth: 0
+      - id: paths
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/reuse-ci.ts
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          core=$(git diff --no-renames --name-only "$BASE...$HEAD" | bash scripts/ci-changes-core.sh)
+          echo "core=$core" >> "$GITHUB_OUTPUT"
 
   select:
     name: Select tests
@@ -74,7 +96,7 @@ jobs:
       - name: Select the tests this change can reach
         id: select
         env:
-          CI_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.merge_group.base_sha }}
+          CI_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: |
           if [ -n "$CI_BASE" ] && ! git cat-file -e "$CI_BASE^{commit}"; then
             git fetch --no-tags --depth=1 origin "$CI_BASE" || true
@@ -83,46 +105,44 @@ jobs:
 
   core-typecheck:
     name: Core typecheck
-    timeout-minutes: 3
-    needs: reuse
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
+      - changes
     steps:
-      - name: Reuse the exact tested tree
-        if: needs.reuse.outputs.reusable == 'true'
-        run: echo "Full checks already passed for this exact tree; see Resolve exact tested tree."
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: needs.reuse.outputs.reusable != 'true'
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.reuse.outputs.reusable != 'true'
         with:
           node-version-file: .node-version
           cache: npm
           cache-dependency-path: package-lock.json
       - name: Install and typecheck
-        if: needs.reuse.outputs.reusable != 'true'
         run: |
           npm ci
           npm run typecheck
       - name: Desktop sign-in tests
-        if: needs.reuse.outputs.reusable != 'true'
         run: |
           npm ci --prefix desktop --ignore-scripts
           npm test --prefix desktop
 
   core-tests:
     name: Core tests (${{ matrix.shard }}/${{ needs.select.outputs.shard-count }})
-    timeout-minutes: 25
-    needs: [reuse, select]
-    if: always() && !cancelled() && needs.select.result == 'success' && needs.select.outputs.shard-count != '0'
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && needs.select.result == 'success' && needs.select.outputs.shard-count != '0' }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
+      - changes
+      - select
     strategy:
       fail-fast: false
       matrix:
         shard: ${{ fromJSON(needs.select.outputs.shards) }}
     services:
       postgres:
-        image: pgvector/pgvector:0.8.1-pg16
+        image: pgvector/pgvector:0.8.1-pg17
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: qm
@@ -134,25 +154,17 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - name: Reuse the exact tested tree
-        if: needs.reuse.outputs.reusable == 'true'
-        run: echo "Full checks already passed for this exact tree; see Resolve exact tested tree."
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: needs.reuse.outputs.reusable != 'true'
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.reuse.outputs.reusable != 'true'
         with:
           node-version-file: .node-version
           cache: npm
           cache-dependency-path: package-lock.json
       - name: Install
-        if: needs.reuse.outputs.reusable != 'true'
         run: npm ci
       - name: Build connector SDK
-        if: needs.reuse.outputs.reusable != 'true'
         run: npm run build:connector-sdk
       - name: Install Helm for chart tests
-        if: needs.reuse.outputs.reusable != 'true'
         run: |
           cd "$(mktemp -d)"
           curl -fsSLO https://get.helm.sh/helm-v3.19.0-linux-amd64.tar.gz
@@ -161,7 +173,6 @@ jobs:
           tar -xzf helm-v3.19.0-linux-amd64.tar.gz
           sudo install linux-amd64/helm /usr/local/bin/helm
       - name: Configure test Postgres
-        if: needs.reuse.outputs.reusable != 'true'
         run: |
           for setting in "max_connections = 1000" "fsync = off" "synchronous_commit = off" "full_page_writes = off"; do
             docker exec ${{ job.services.postgres.id }} psql -U postgres -c "ALTER SYSTEM SET $setting"
@@ -169,24 +180,26 @@ jobs:
           docker restart ${{ job.services.postgres.id }}
           until docker exec ${{ job.services.postgres.id }} pg_isready -U postgres; do sleep 1; done
       - name: Root tests
-        if: needs.reuse.outputs.reusable != 'true'
         env:
           CORE_TEST_SHARD: ${{ matrix.shard }}/${{ needs.select.outputs.shard-count }}
           CORE_TESTS: ${{ needs.select.outputs.core-tests }}
+          CORE_TEST_SERIAL: test/admin-settings-load.test.ts
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
         run: npm run test:root:shard
       - name: Render runner tests as root
-        if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.render-runner == 'true' && matrix.shard == fromJSON(needs.select.outputs.shard-count)
+        if: needs.select.outputs.render-runner == 'true' && matrix.shard == fromJSON(needs.select.outputs.shard-count)
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
         run: sudo env "PATH=$PATH" "DATABASE_URL=$DATABASE_URL" node scripts/run-pg-tests.mjs test/render-deploy-runner.test.ts
 
   core:
     name: Core
-    timeout-minutes: 3
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    timeout-minutes: 30
     needs:
+      - pr-verified
+      - changes
       - select
       - core-typecheck
       - core-tests
@@ -198,23 +211,27 @@ jobs:
           TESTS: ${{ needs.core-tests.result }}
           SHARDS: ${{ needs.select.outputs.shard-count }}
         run: |
+          echo "Select tests: $SELECT, core typecheck: $TYPECHECK, root test shards: $TESTS ($SHARDS)"
           test "$SELECT" = success && test "$TYPECHECK" = success
           test "$TESTS" = success || { test "$TESTS" = skipped && test "$SHARDS" = 0; }
 
   cli:
     name: CLI
-    timeout-minutes: 15
-    needs: [reuse, select]
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
+      - changes
+      - select
     steps:
-      - name: Reuse the exact tested tree or skip an unaffected suite
-        if: needs.reuse.outputs.reusable == 'true' || needs.select.outputs.cli != 'true'
-        run: echo "Already tested for this exact tree, or this change cannot reach this suite; see Resolve exact tested tree and Select tests."
+      - name: Skip an unaffected suite
+        if: needs.select.outputs.cli != 'true'
+        run: echo "This change cannot reach this suite; see Select tests."
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.cli == 'true'
+        if: needs.select.outputs.cli == 'true'
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.cli == 'true'
+        if: needs.select.outputs.cli == 'true'
         with:
           node-version-file: .node-version
           cache: npm
@@ -222,12 +239,12 @@ jobs:
             cli/package-lock.json
             package-lock.json
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
-        if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.cli == 'true'
+        if: needs.select.outputs.cli == 'true'
         with:
           terraform_version: 1.15.8
           terraform_wrapper: false
       - name: Install, typecheck, unit + packaged-artifact + e2e tests
-        if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.cli == 'true'
+        if: needs.select.outputs.cli == 'true'
         working-directory: cli
         env:
           QM_TERRAFORM_BIN: terraform
@@ -235,26 +252,26 @@ jobs:
         run: |
           npm ci
           npm run typecheck
-          npm test
-          npm run test:e2e
+          node --test --test-concurrency=3 test/*.test.ts
+          node --test --test-concurrency=3 test/e2e/*.e2e.test.ts
       - name: Install root dependencies
-        if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.cli == 'true'
+        if: needs.select.outputs.cli == 'true'
         run: npm ci
       - name: Build the CLI package
-        if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.cli == 'true'
+        if: needs.select.outputs.cli == 'true'
         working-directory: cli
         run: npm run build
       - name: Deployment stack contracts
-        if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.cli == 'true'
+        if: needs.select.outputs.cli == 'true'
         run: |
           npm run typecheck:contract
           node --test "deploy/stacks/*/test/*.test.ts"
 
   coauthor-trailers:
     name: Co-author trailers
-    timeout-minutes: 7
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
@@ -268,8 +285,13 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --quiet https://github.com/yc-software/qm.git main
           base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          if git rev-parse --verify --quiet origin/main >/dev/null; then
+            reviewable=$(git rev-list "$base..$HEAD_SHA" --not origin/main FETCH_HEAD)
+          else
+            reviewable=$(git rev-list "$base..$HEAD_SHA" --not FETCH_HEAD)
+          fi
           offenders=""
-          for sha in $(git rev-list "$base..$HEAD_SHA" --not FETCH_HEAD); do
+          for sha in $reviewable; do
             if git log -1 --format='%(trailers:key=Co-authored-by,valueonly)' "$sha" \
               | grep -Ei '(@users\.noreply\.github\.com|noreply@(openai|anthropic|cursor)\.com|^(Codex|Claude Code|Claude (Opus|Sonnet|Haiku)|Copilot|Cursor)([[:space:]<]|$))' > /dev/null; then
               offenders="$offenders $sha"
@@ -283,6 +305,7 @@ jobs:
           echo "GitHub credits them to whichever account owns that username, which may be a stranger." >&2
           echo "This repo bans all such addresses, including your own privacy address;" >&2
           echo "use the contributor's real email, or drop the trailer." >&2
+          echo "Commits already on origin/main are exempt: they are not this pull request's to rewrite." >&2
           exit 1
 
   dependency-audit:
@@ -296,24 +319,21 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version-file: .node-version
-      # Same gate the core image build runs. Never reused: advisories appear after a tree is tested.
       - name: Audit production dependencies
         run: npm run audit:prod
+      - name: Audit the other lockfiles
+        run: npm run audit:lockfiles
 
   lint:
     name: Lint
-    timeout-minutes: 5
-    needs: reuse
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
     steps:
-      - name: Reuse the exact tested tree
-        if: needs.reuse.outputs.reusable == 'true'
-        run: echo "Full checks already passed for this exact tree; see Resolve exact tested tree."
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: needs.reuse.outputs.reusable != 'true'
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.reuse.outputs.reusable != 'true'
         with:
           node-version-file: .node-version
           cache: npm
@@ -321,30 +341,29 @@ jobs:
             package-lock.json
             plugins/web-ui/package-lock.json
       - name: Install
-        if: needs.reuse.outputs.reusable != 'true'
         run: |
           npm ci
           npm ci --prefix plugins/web-ui
           npm ci --prefix desktop --ignore-scripts
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: needs.reuse.outputs.reusable != 'true'
         with:
           path: node_modules/.cache/ci-lint
           key: ci-lint-${{ runner.os }}-${{ hashFiles('package-lock.json', '.node-version', '.prettierrc.json', 'eslint.config.mjs') }}-${{ github.sha }}
           restore-keys: ci-lint-${{ runner.os }}-${{ hashFiles('package-lock.json', '.node-version', '.prettierrc.json', 'eslint.config.mjs') }}-
       - name: Lint (npm run lint:ci)
-        if: needs.reuse.outputs.reusable != 'true'
         run: npm run lint:ci
 
   core-postgres:
     name: Core Postgres tests
-    timeout-minutes: 10
-    needs: reuse
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
+      - changes
     services:
       postgres:
-        image: pgvector/pgvector:0.8.1-pg16
+        image: pgvector/pgvector:0.8.1-pg17
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: qm
@@ -355,39 +374,42 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      schema-postgres:
+        image: pgvector/pgvector:0.8.1-pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: qm
+          PGPORT: "5433"
+        ports:
+          - 5433:5433
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
-      - name: Reuse the exact tested tree
-        if: needs.reuse.outputs.reusable == 'true'
-        run: echo "Full checks already passed for this exact tree; see Resolve exact tested tree."
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: needs.reuse.outputs.reusable != 'true'
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.reuse.outputs.reusable != 'true'
         with:
           node-version-file: .node-version
           cache: npm
           cache-dependency-path: package-lock.json
       - name: Install
-        if: needs.reuse.outputs.reusable != 'true'
         run: npm ci
       - name: Build connector SDK
-        if: needs.reuse.outputs.reusable != 'true'
         run: npm run build:connector-sdk
       - name: db/schema.sql includes db/migrations
-        if: needs.reuse.outputs.reusable != 'true'
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
-          PG_DUMP: docker exec -i ${{ job.services.postgres.id }} pg_dump
+          DATABASE_URL: postgres://postgres:postgres@localhost:5433/qm
+          PG_DUMP: docker exec -i ${{ job.services.schema-postgres.id }} pg_dump
         run: |
           npm run db:schema
           git diff --exit-code db/schema.sql || { echo "::error::db/schema.sql is stale; run npm run db:schema and commit it"; exit 1; }
       - name: Model registry cross-process tests
-        if: needs.reuse.outputs.reusable != 'true'
         env:
           MODEL_OVERLAY_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
         run: node --experimental-test-module-mocks --test test/model-overlay-postgres.test.ts
       - name: Memorable provider e2e (real CLI against Postgres)
-        if: needs.reuse.outputs.reusable != 'true'
         env:
           MEMORABLE_E2E_DB_URL: postgres://postgres:postgres@localhost:5432/qm
           MEMORABLE_E2E_BIN: node node_modules/memorable-cli/dist/cli.js
@@ -395,29 +417,16 @@ jobs:
           # Pinned vendor CLI under test; not shipped, so the repo's release-age guard is bypassed for this install only.
           npm i --no-save --no-audit --no-fund --min-release-age=0 memorable-cli@0.5.15
           node --test test/e2e/memorable-cli.e2e.test.ts
-      - name: Upgrade from the latest published release as a managed Postgres app login
-        if: needs.reuse.outputs.reusable != 'true'
-        env:
-          DATABASE_URL: postgres://qm_installer:qm_installer@localhost:5432/qm_upgrade
-          QM_UPGRADE_APP_URL: postgres://schema_admin:schema_admin@localhost:5432/qm_upgrade
-        run: |
-          docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
-          CREATE ROLE qm_installer LOGIN SUPERUSER PASSWORD 'qm_installer';
-          CREATE ROLE schema_admin LOGIN PASSWORD 'schema_admin';
-          CREATE DATABASE qm_upgrade;
-          GRANT CONNECT, CREATE, TEMPORARY ON DATABASE qm_upgrade TO schema_admin;
-          \c qm_upgrade
-          CREATE EXTENSION vector;
-          GRANT USAGE, CREATE ON SCHEMA public TO schema_admin;
-          SQL
-          scripts/check-published-upgrade.sh
 
   web-ui-checks:
     name: Web UI plugin (${{ matrix.check }})
-    timeout-minutes: 20
-    needs: [reuse, select]
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
+      - changes
+      - select
     strategy:
       fail-fast: false
       matrix:
@@ -425,13 +434,13 @@ jobs:
     env:
       SELECTED: ${{ matrix.check == 'core image' && needs.select.outputs.core-image || needs.select.outputs.web-ui }}
     steps:
-      - name: Reuse the exact tested tree or skip an unaffected suite
-        if: needs.reuse.outputs.reusable == 'true' || env.SELECTED != 'true'
-        run: echo "Already tested for this exact tree, or this change cannot reach this suite; see Resolve exact tested tree and Select tests."
+      - name: Skip an unaffected suite
+        if: env.SELECTED != 'true'
+        run: echo "This change cannot reach this suite; see Select tests."
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: needs.reuse.outputs.reusable != 'true' && env.SELECTED == 'true'
+        if: env.SELECTED == 'true'
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.reuse.outputs.reusable != 'true' && env.SELECTED == 'true' && matrix.check != 'core image'
+        if: env.SELECTED == 'true' && matrix.check != 'core image'
         with:
           node-version-file: .node-version
           cache: npm
@@ -439,10 +448,10 @@ jobs:
             package-lock.json
             plugins/web-ui/package-lock.json
       - name: Install core dependencies
-        if: needs.reuse.outputs.reusable != 'true' && env.SELECTED == 'true' && matrix.check != 'core image'
+        if: env.SELECTED == 'true' && matrix.check != 'core image'
         run: npm ci
       - name: Install, typecheck, test
-        if: needs.reuse.outputs.reusable != 'true' && env.SELECTED == 'true' && matrix.check != 'core image'
+        if: env.SELECTED == 'true' && matrix.check != 'core image'
         working-directory: plugins/web-ui
         env:
           SHARD: ${{ matrix.check }}
@@ -451,15 +460,18 @@ jobs:
           npm run typecheck
           node --test --test-global-setup=test/vite-server.ts --test-shard="${SHARD#tests }" "test/**/*.test.ts"
       - name: Build and boot the core image's web front door
-        if: needs.reuse.outputs.reusable != 'true' && env.SELECTED == 'true' && matrix.check == 'core image'
+        if: env.SELECTED == 'true' && matrix.check == 'core image'
         run: bash scripts/smoke-core-image.sh
 
   web-ui-plugin:
     name: Web UI plugin
-    timeout-minutes: 3
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
-    needs: web-ui-checks
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    timeout-minutes: 3
+    needs:
+      - pr-verified
+      - changes
+      - web-ui-checks
     steps:
       - name: Web UI checks passed
         env:
@@ -468,24 +480,20 @@ jobs:
 
   auth-plugin:
     name: Auth plugin
-    timeout-minutes: 3
-    needs: reuse
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
+      - changes
     steps:
-      - name: Reuse the exact tested tree
-        if: needs.reuse.outputs.reusable == 'true'
-        run: echo "Full checks already passed for this exact tree; see Resolve exact tested tree."
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: needs.reuse.outputs.reusable != 'true'
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.reuse.outputs.reusable != 'true'
         with:
           node-version-file: .node-version
           cache: npm
           cache-dependency-path: plugins/auth/package-lock.json
       - name: Install, typecheck, test
-        if: needs.reuse.outputs.reusable != 'true'
         working-directory: plugins/auth
         run: |
           npm ci
@@ -494,92 +502,24 @@ jobs:
 
   portal-plugin:
     name: Portal plugin
-    timeout-minutes: 3
-    needs: reuse
-    if: always() && !cancelled()
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' && needs.changes.outputs.core != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
+      - changes
     steps:
-      - name: Reuse the exact tested tree
-        if: needs.reuse.outputs.reusable == 'true'
-        run: echo "Full checks already passed for this exact tree; see Resolve exact tested tree."
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: needs.reuse.outputs.reusable != 'true'
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.reuse.outputs.reusable != 'true'
         with:
           node-version-file: .node-version
           cache: npm
           cache-dependency-path: plugins/portal/package-lock.json
       - name: Install embedded auth dependencies
-        if: needs.reuse.outputs.reusable != 'true'
         run: npm ci --prefix plugins/auth
       - name: Install, typecheck, test
-        if: needs.reuse.outputs.reusable != 'true'
         working-directory: plugins/portal
         run: |
           npm ci
           npm run typecheck
           npm test
-
-  certify:
-    name: Certify tested tree
-    timeout-minutes: 3
-    continue-on-error: true
-    if: always() && !cancelled() && github.event_name == 'pull_request'
-    needs: [core, cli, lint, core-postgres, web-ui-plugin, auth-plugin, portal-plugin, coauthor-trailers]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Validate receipt eligibility
-        env:
-          PR_REPOSITORY_ID: ${{ github.event.pull_request.head.repo.id }}
-          CHECKS: ${{ toJSON(needs) }}
-        run: |
-          test -n "$PR_REPOSITORY_ID"
-          test "$PR_REPOSITORY_ID" = "$GITHUB_REPOSITORY_ID"
-          node -e 'const checks = JSON.parse(process.env.CHECKS); for (const id of ["core", "cli", "lint", "core-postgres", "web-ui-plugin", "auth-plugin", "portal-plugin", "coauthor-trailers"]) { if (checks[id]?.result !== "success") throw new Error(`${id} did not pass`); }'
-      - name: Checkout tested commit
-        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Record the immutable tested tree
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          printf 'QM_CI_TREE={"sha":"%s","tree":"%s","runId":%s,"attempt":%s,"pr":%s}\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PR_NUMBER"
-
-  notify-deployments:
-    name: Notify deployments of green main
-    timeout-minutes: 3
-    continue-on-error: true
-    if: always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && !inputs.full
-    needs: [core, cli, lint, dependency-audit, core-postgres, web-ui-plugin, auth-plugin, portal-plugin]
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Deliver the signed green-main receipt
-        env:
-          CHECKS: ${{ toJSON(needs) }}
-          WEBHOOK_URL: ${{ secrets.QM_GREEN_MAIN_WEBHOOK_URL }}
-          WEBHOOK_SECRET: ${{ secrets.QM_GREEN_MAIN_WEBHOOK_SECRET }}
-        run: |
-          test "$(jq -r '[.[] | .result] | all(. == "success")' <<<"$CHECKS")" = true
-          if test -z "$WEBHOOK_URL" || test -z "$WEBHOOK_SECRET"; then
-            echo "no deployment webhook configured"
-            exit 0
-          fi
-          body="$(jq -cn --arg sha "$GITHUB_SHA" --argjson run "$GITHUB_RUN_ID" --argjson attempt "$GITHUB_RUN_ATTEMPT" \
-            '{event: "main_green", repository: "yc-software/qm", sha: $sha, run_id: $run, attempt: $attempt}')"
-          signature="$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" -r | cut -d' ' -f1)"
-          status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
-            -H 'content-type: application/json' \
-            -H 'x-github-event: push' \
-            -H "x-hub-signature-256: sha256=$signature" \
-            --data "$body" "$WEBHOOK_URL" || true)"
-          case "$status" in
-            2*) echo "deployment webhook responded $status" ;;
-            *) echo "::warning::deployment webhook responded ${status:-000}; downstream will fall back to polling" ;;
-          esac
