@@ -1,0 +1,38 @@
+{
+  "requirement": {
+    "label": "要件",
+    "prefix": "REQ",
+    "file": "requirements.json",
+    "doc": "何を満たすか。親要件（large）・子要件（medium）の 2 段の木。横断の要件は `applies_to` で掛ける。親要件は `chapter` に章の名（L・B と番号、または X）を書き、`covers` に掛かるコードの区分を並べる。`surfaces` には、その要件が受け持つ面（`deploy/layers/amate/surfaces.ts` が数える外の入口）を `種類:鍵` で並べる。`home` の無い要件が業務の木で、`home` に升の番号（grids.json の GRD-n）を書いた要件は横に掛かる決まりとしてその升に、`layer` を書いた要件は開発の決まりとして層の門の側に置く",
+    "columns": [
+      "name",
+      "chapter",
+      "level",
+      "parent",
+      "home",
+      "covers",
+      "surfaces",
+      "applies_to",
+      "origin",
+      "state",
+      "note"
+    ],
+    "required": ["name", "level", "parent", "origin", "state"]
+  },
+  "promise": {
+    "label": "約束",
+    "prefix": "PRM",
+    "file": "promises.json",
+    "doc": "観測できる約束。`name` は英語の 1 文、`ja` は同じ約束の日本語の 1 文で、日本語の文書は `ja` を出す。確かめる検査は tests.json の側に持つ。継承する約束は親の要件に置く。`grids` に、約束が掛かる升（grids.json の GRD-n）を主なものから並べる。要件が升にある約束は、升を 1 つ以上名指す。`operations` に受け持つ 6 覧の操作の行（six-lists/base.json の ROWS の id）を、`settings` に受け持つ設定の行（ST の id）を、base.json の並びで重複なく並べる。6 覧の頁の操作と設定の印は、この 2 欄だけから作る。受け持たないなら空の列。守る操作も設定も無いと決めた約束は、`closed` に理由の型（値は requirements.ts の CLOSED_REASONS）を書き、`operations` と `settings` を空にする",
+    "columns": ["name", "ja", "requirement", "origin", "state", "grids", "operations", "settings", "closed", "note"],
+    "required": ["name", "ja", "requirement", "origin", "state", "operations", "settings"]
+  },
+  "test": {
+    "label": "検査",
+    "prefix": "TST",
+    "file": "tests.json",
+    "doc": "約束を確かめるもの。試験 file 1 本か、その中の 1 つの試験の名前。どの約束を確かめるかを promises に並べる",
+    "columns": ["file", "name", "runner", "promises"],
+    "required": ["file", "promises"]
+  }
+}

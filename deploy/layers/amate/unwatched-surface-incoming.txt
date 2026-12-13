@@ -1,0 +1,11 @@
+# base 690a3593413da2d697dd1d8de62eeca57c5ad9e4
+export-gone	updateConfigCoreEnv	upstream 7dfe8fc11 folded the CLI config writers into one; nothing of the fork names it
+export-gone	updateConfigUrls	upstream 7dfe8fc11 folded the CLI config writers into one; nothing of the fork names it
+export-gone	deploymentLayerRequest	upstream c3cafe284 calls the deployment layer transport directly; nothing of the fork names it
+export-gone	FrontmatterFenceError	upstream 0ad390b68 shares one skill frontmatter parser and keeps the error inside it; nothing of the fork names it
+export-gone	MINT_JWK	upstream 48f538b76 reshaped the CLI secret specs; nothing of the fork names it
+export-gone	serviceSecretValue	upstream 48f538b76 reshaped the CLI secret specs; nothing of the fork names it
+export-gone	DEFAULT_FIRE_RUNNING_STALE_MS	upstream ed7055137 stopped exporting the constant its trimmed tests read; nothing of the fork names it
+export-gone	resolveMentionsInText	upstream 88e7cc9a6 moved Slack mentions to one tokenizer; nothing of the fork names it
+env-gone	BRANDING_DEBUG	upstream 03e4018ec logs portal and branding fetch failures instead of a debug switch; start-all.sh never set it, and the setting rows drop it in this sync
+export-gone	updateConfigImageOverrides	upstream 7dfe8fc11 folded the CLI config writers into updateConfigStrings; the fork calls neither, and PRM-1078 and TST-2954 now name updateConfigStrings

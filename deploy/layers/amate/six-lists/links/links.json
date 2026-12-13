@@ -1,0 +1,109 @@
+{
+  "words": {
+    "promise": "要件詳細",
+    "nonfunctional": "非機能"
+  },
+  "data": {
+    "lists": ["deploy/layers/amate/six-lists/base.json"],
+    "steps": "deploy/layers/amate/six-lists/steps.json"
+  },
+  "promises": {
+    "file": "deploy/layers/amate/six-lists/links/prm-from.json",
+    "key": "PRM",
+    "from": "from",
+    "outside": []
+  },
+  "settled": { "file": "deploy/layers/amate/six-lists/links/settled.json", "key": "ND", "reason": "ja" },
+  "lists": [
+    {
+      "name": "物×処理×権限",
+      "items": "ROWS[]",
+      "ops": [],
+      "places": ["ROWS[].children[].at"]
+    },
+    {
+      "name": "画面",
+      "items": "SCREENS[]",
+      "ops": [
+        {
+          "field": "ops"
+        }
+      ],
+      "places": ["SCREENS[].file", "SCREENS[].dest.at"]
+    },
+    {
+      "name": "設定項目",
+      "items": "ST[]",
+      "ops": [
+        {
+          "inverse": "GATE"
+        },
+        {
+          "field": "parent"
+        }
+      ],
+      "places": ["ST[].reader", "GN.*.e"]
+    },
+    {
+      "name": "外部システム",
+      "items": "XS[]",
+      "ops": [
+        {
+          "field": "parents"
+        }
+      ],
+      "places": ["XS[].exits[].at", "XS[].outside[].at", "XO.not_listed[].at", "XO.dynamic[].at"]
+    },
+    {
+      "name": "外部の物×処理",
+      "items": "XOR[]",
+      "ops": [
+        {
+          "field": "a_ops"
+        }
+      ],
+      "places": ["XOR[].tool"]
+    },
+    {
+      "name": "データモデル",
+      "items": "DMR[]",
+      "ops": [
+        {
+          "map": "DMOP",
+          "field": "o"
+        }
+      ],
+      "places": [],
+      "alias": "did"
+    },
+    {
+      "name": "手順",
+      "items": "TJ[].steps[]",
+      "ops": [
+        {
+          "field": "ops"
+        },
+        {
+          "field": "settings"
+        }
+      ],
+      "places": []
+    }
+  ],
+  "places": {
+    "extensions": ["ts", "tsx", "mjs", "js", "json", "md", "sh", "yml", "yaml", "sql", "html", "css"],
+    "names": ["Dockerfile"]
+  },
+  "nonfunctional": {
+    "file": "deploy/layers/amate/six-lists/links/nonfunctional.json",
+    "key": "NF",
+    "manual": "manual"
+  },
+  "routes": {
+    "file": "deploy/layers/amate/six-lists/links/routes.txt",
+    "line": "^(\\S+) (\\S+)$",
+    "list": "物×処理×権限",
+    "field": "children[]",
+    "parts": ["name"]
+  }
+}

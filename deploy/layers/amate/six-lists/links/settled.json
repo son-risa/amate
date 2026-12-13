@@ -1,0 +1,379 @@
+{
+  "ND": [
+    {
+      "id": "A-069",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なしで守る振る舞いが無い）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-380",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-381",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-382",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-383",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-384",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-386",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-387",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-388",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-389",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-390",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-391",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-392",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-393",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-394",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-395",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-396",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-397",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-398",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-399",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-400",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-401",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（消すは A-473 に分けた後で、残る名前を変える道は無い）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-402",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-403",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-411",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（履歴を返す処理が無い）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-412",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（戻す処理が無く訳だけ残る）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-476",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（参加者の一覧を返す道が無い）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-550",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（組織を消す口が無い）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "S-0015",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（Browse の一覧は各行を開くだけで、守りは各行の約束に置く）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen."
+    },
+    {
+      "id": "S-0025",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（材料上は S-0002 を開くだけで、ほかの動作は記載が無い）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0002)."
+    },
+    {
+      "id": "S-0028",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（プロジェクトの行は S-0005 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0005)."
+    },
+    {
+      "id": "S-0029",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（Browse の一覧の 2 番目で、S-0009 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0009)."
+    },
+    {
+      "id": "S-0030",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（Browse の一覧の 3 番目で、S-0007 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0007)."
+    },
+    {
+      "id": "S-0031",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（Browse の一覧の 4 番目で、S-0006 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0006)."
+    },
+    {
+      "id": "S-0032",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（一覧・検索・URL の道から S-0010 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0010)."
+    },
+    {
+      "id": "S-0033",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（アプリの行は S-0011 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0011)."
+    },
+    {
+      "id": "S-0034",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（Browse の一覧の 6 番目で、S-0012 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0012)."
+    },
+    {
+      "id": "S-0035",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（Browse の一覧の 7 番目で、S-0013 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0013)."
+    },
+    {
+      "id": "S-0037",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（歯車の行は S-0014 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0014)."
+    },
+    {
+      "id": "S-0042",
+      "ja": "表示の文言だけで、守る振る舞いが無い（足せるモデル一覧の下位メニューを開くだけで、守りが無い）",
+      "en": "Only display text, with no behavior to promise."
+    },
+    {
+      "id": "S-0043",
+      "ja": "表示の文言だけで、守る振る舞いが無い（effort の下位メニューを開くだけで、段階の選択は別の項目）",
+      "en": "Only display text, with no behavior to promise."
+    },
+    {
+      "id": "S-0046",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（会話の帯のメニューから S-0009 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0009)."
+    },
+    {
+      "id": "S-0047",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（会話の帯のメニューから S-0013 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0013)."
+    },
+    {
+      "id": "S-0048",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（会話の帯のメニューから S-0012 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0012)."
+    },
+    {
+      "id": "S-0049",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（会話の帯のメニューから S-0010 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0010)."
+    },
+    {
+      "id": "S-0050",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（会話のメニューから S-0005 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0005)."
+    },
+    {
+      "id": "S-0066",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/governance を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/governance)."
+    },
+    {
+      "id": "S-0068",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/models を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/models)."
+    },
+    {
+      "id": "S-0070",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/credentials を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/credentials)."
+    },
+    {
+      "id": "S-0072",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/connectors を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/connectors)."
+    },
+    {
+      "id": "S-0074",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/slack-settings を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/slack-settings)."
+    },
+    {
+      "id": "S-0076",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/customize を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/customize)."
+    },
+    {
+      "id": "S-0078",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/users を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/users)."
+    },
+    {
+      "id": "S-0080",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/spend を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/spend)."
+    },
+    {
+      "id": "S-0082",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/history を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/history)."
+    },
+    {
+      "id": "S-0086",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/judgments を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/judgments)."
+    },
+    {
+      "id": "S-0088",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/errors を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/errors)."
+    },
+    {
+      "id": "S-0090",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/audit を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/audit)."
+    },
+    {
+      "id": "S-0092",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/egress を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/egress)."
+    },
+    {
+      "id": "S-0094",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/files を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/files)."
+    },
+    {
+      "id": "S-0096",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/skills を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/skills)."
+    },
+    {
+      "id": "S-0098",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/memory を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/memory)."
+    },
+    {
+      "id": "S-0100",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/deployments を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/deployments)."
+    },
+    {
+      "id": "S-0102",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（設定の左の欄の行で、/settings/crons を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (/settings/crons)."
+    },
+    {
+      "id": "S-0133",
+      "ja": "表示の文言だけで、守る振る舞いが無い（サインインの送信後の案内の頁で、守る振る舞いの記載が材料に無い）",
+      "en": "Only display text, with no behavior to promise."
+    },
+    {
+      "id": "S-0135",
+      "ja": "表示の文言だけで、守る振る舞いが無い（サインインの失敗後の案内の頁で、守る振る舞いの記載が材料に無い）",
+      "en": "Only display text, with no behavior to promise."
+    },
+    {
+      "id": "S-103",
+      "ja": "検査の道具（CI の instance）の設定で、配備した本体の振る舞いでない（CI 用 instance の置き場）",
+      "en": "A setting of the test tooling (the CI instance), not a behavior of the deployed service."
+    },
+    {
+      "id": "S-104",
+      "ja": "検査の道具（CI の instance）の設定で、配備した本体の振る舞いでない（CI 用 instance のポート）",
+      "en": "A setting of the test tooling (the CI instance), not a behavior of the deployed service."
+    },
+    {
+      "id": "S-105",
+      "ja": "検査の道具（CI の instance）の設定で、配備した本体の振る舞いでない（CI 用 instance の起動待ち）",
+      "en": "A setting of the test tooling (the CI instance), not a behavior of the deployed service."
+    },
+    {
+      "id": "S-181",
+      "ja": "基盤かライブラリが決める値や振る舞いで、AMATE が守るものでない（GitHub Actions が渡す file）",
+      "en": "A value or behavior that the platform or a library decides, not something AMATE promises."
+    },
+    {
+      "id": "S-183",
+      "ja": "基盤かライブラリが決める値や振る舞いで、AMATE が守るものでない（GitHub Actions が渡す要約の file）",
+      "en": "A value or behavior that the platform or a library decides, not something AMATE promises."
+    },
+    {
+      "id": "S-251",
+      "ja": "表示の文言だけで、守る振る舞いが無い（cli の出力の色だけ）",
+      "en": "Only display text, with no behavior to promise."
+    },
+    {
+      "id": "T-01-1a",
+      "ja": "外部の提供元の画面での操作で、AMATE の振る舞いでない（Google Cloud Console での作業で、AMATE が守る振る舞いは無い）",
+      "en": "An action in an outside provider's console, not something AMATE does."
+    },
+    {
+      "id": "T-01-1b",
+      "ja": "外部の提供元の画面での操作で、AMATE の振る舞いでない（テストユーザーの登録と「アクセスをブロック」は Google 側の振る舞い）",
+      "en": "An action in an outside provider's console, not something AMATE does."
+    },
+    {
+      "id": "T-01-1c",
+      "ja": "外部の提供元の画面での操作で、AMATE の振る舞いでない（Entra 管理センターでのアプリ登録で、AMATE の振る舞いでない）",
+      "en": "An action in an outside provider's console, not something AMATE does."
+    }
+  ]
+}

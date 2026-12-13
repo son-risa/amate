@@ -1,0 +1,7 @@
+# state-changing routes that arrived with an upstream sync and have not been judged yet.
+# The permanent list, unaudited-routes.txt, only shrinks, so it has no door for a route
+# upstream added. This file is that door, and it closes at the next sync. A sync that leaves a
+# line here also writes a base line, `# base` and the upstream commit it brought in, and the
+# gate fails once the tree's base moves while a line is still here. An empty door names no base.
+# deploy/layers/amate/README.md, "Arrived with an upstream sync and not yet judged",
+# says what each line is waiting on.

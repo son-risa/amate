@@ -40,6 +40,7 @@ COPY --from=wireproxy-build /out/wireproxy /usr/local/bin/wireproxy
 WORKDIR /app
 
 COPY package.json package-lock.json ./
+COPY deploy/layers/amate/vendor/earendil-works-pi-ai-0.82.0-qm.5-amate.1.tgz ./deploy/layers/amate/vendor/
 COPY scripts/audit-prod.ts ./scripts/audit-prod.ts
 RUN npm ci --omit=dev --ignore-scripts && npm run audit:prod \
   && rm -rf /root/.npm /tmp/node-compile-cache
@@ -47,7 +48,7 @@ RUN npm ci --omit=dev --ignore-scripts && npm run audit:prod \
 COPY --from=connector-sdk-build /app/.generated/connector-sdk ./.generated/connector-sdk
 COPY src ./src
 COPY db ./db
-COPY cli/src/canonical-json.ts cli/src/credential-paths.ts cli/src/deployment-files.ts cli/src/frontmatter.ts cli/src/log.ts cli/src/render-job-command.ts cli/src/render-source.ts cli/src/sandbox-providers.ts cli/src/scope-storage-key.ts cli/src/tool-descriptor.ts cli/src/web-release.ts ./cli/src/
+COPY cli/src/canonical-json.ts cli/src/credential-paths.ts cli/src/deployment-files.ts cli/src/frontmatter.ts cli/src/log.ts cli/src/render-job-command.ts cli/src/render-source.ts cli/src/sandbox-providers.ts cli/src/scope-storage-key.ts cli/src/slack-bot-name.ts cli/src/tool-descriptor.ts cli/src/web-release.ts ./cli/src/
 COPY cli/templates/slack-manifest.json ./cli/templates/slack-manifest.json
 COPY skills-seed ./skills-seed
 COPY apps-seed ./apps-seed

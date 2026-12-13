@@ -1,0 +1,826 @@
+# surfaces (kind:key) that no current business node's surfaces column in .vicara/ledger/requirements.json names yet, one per line.
+# Empty is the goal: bind a surface to a business node and drop its line here. A surface found unbound, or added without a node, goes on this list. test/surface-coverage.test.ts holds it. What the grids leave unsettled is not written here; test/grids.test.ts derives it from grids.json.
+route:DELETE /v1/admin/memory-registry/bindings/:id
+route:DELETE /v1/admin/memory-registry/brains/:id
+route:DELETE /v1/files/uploads/:id
+route:DELETE /v1/keychain/credentials/:id
+route:DELETE /v1/loops/:id
+route:DELETE /v1/loops/:id/grants/:grantId
+route:DELETE /v1/memory/brain
+route:DELETE /v1/pins/:id
+route:DELETE /v1/slack/managed/installation
+route:GET /healthz
+route:GET /v1/admin/memory-registry
+route:GET /v1/admin/memory-registry/bindings/:id
+route:GET /v1/admin/memory-registry/brains/:id
+route:GET /v1/apis
+route:GET /v1/approvals/:id
+route:GET /v1/approvals/pending
+route:GET /v1/blobs/:id
+route:GET /v1/channel-header-pin
+route:GET /v1/composio/callback
+route:GET /v1/composio/connections
+route:GET /v1/composio/identity
+route:GET /v1/composio/slack
+route:GET /v1/composio/toolkits
+route:GET /v1/composio/tools
+route:GET /v1/connectors/gmail/sent
+route:GET /v1/connectors/gmail/sent/:messageId
+route:GET /v1/connectors/oauth/status
+route:GET /v1/connectors/outlook/sent
+route:GET /v1/connectors/outlook/sent/:messageId
+route:GET /v1/contexts
+route:GET /v1/contexts/:scope/ambient-policy
+route:GET /v1/deliveries
+route:GET /v1/deployment-layer
+route:GET /v1/apps
+route:GET /v1/apps/:id
+route:GET /v1/apps/:id/git-url
+route:GET /v1/apps/:id/logs
+route:GET /v1/shares/:type/:id
+route:GET /v1/directory/channels/:channelId/members/:principalId
+route:GET /v1/directory/meta
+route:GET /v1/directory/resolve
+route:GET /v1/environments
+route:GET /v1/files/upload-client
+route:GET /v1/files/uploads/:id
+route:GET /v1/keychain/asks
+route:GET /v1/keychain/credentials
+route:GET /v1/keychain/drops/:id/form
+route:GET /v1/keychain/grants
+route:GET /v1/keychain/overview
+route:GET /v1/loops
+route:GET /v1/loops/:id
+route:GET /v1/loops/:id/ingestion
+route:GET /v1/memory
+route:GET /v1/memory/brain
+route:GET /v1/personas/:id/versions
+route:GET /v1/pins
+route:GET /v1/playgrounds/:id
+route:GET /v1/principals/:id/canonical
+route:GET /v1/runtime-config
+route:GET /v1/scope-resources
+route:GET /v1/sessions/:id/approvals
+route:GET /v1/sessions/:id/swarm
+route:GET /v1/skills
+route:GET /v1/skills/:id
+route:GET /v1/soul
+route:GET /v1/suggested-activities
+route:GET /v1/surface-cache/policy
+route:GET /v1/surface-config
+route:GET /v1/surface-context/pending
+route:GET /v1/swarm
+route:GET /v1/ui-state
+route:GET /v1/ui/canvases/:sessionId/script.js
+route:GET /v1/user-model-auth/status
+route:GET /v1/web/me
+route:PATCH /v1/loops/:id/ingestion/:sourceId
+route:PATCH /v1/runs/:id/input
+route:POST /v1/admin/impersonate/stop
+route:POST /v1/auth/broker/claim
+route:POST /v1/auth/broker/sessions
+route:POST /v1/auth/broker/sessions/revoke
+route:POST /v1/auth/invitations/redeem
+route:POST /v1/auth/trusted/admin
+route:POST /v1/blobs
+route:POST /v1/composio/authorize
+route:POST /v1/composio/execute
+route:POST /v1/composio/slack/authorize
+route:POST /v1/composio/slack/complete
+route:POST /v1/connectors/oauth/:provider/start
+route:POST /v1/connectors/oauth/revoke
+route:POST /v1/connectors/token
+route:POST /v1/credentials/broker
+route:POST /v1/crons
+route:POST /v1/crons/:id/enable
+route:POST /v1/crons/:id/note
+route:POST /v1/deployment/live-session
+route:POST /v1/apps/:id/embed-ancestors
+route:POST /v1/apps/:id/redeploy
+route:POST /v1/apps/:id/rollback
+route:POST /v1/directory
+route:POST /v1/egress-audit
+route:POST /v1/emoji
+route:POST /v1/files/upload
+route:POST /v1/files/uploads
+route:POST /v1/files/uploads/:id/complete
+route:POST /v1/files/uploads/:id/parts/:part
+route:POST /v1/inbox/selection
+route:POST /v1/keychain/credentials
+route:POST /v1/keychain/drops
+route:POST /v1/keychain/grants/:id/revoke
+route:POST /v1/loop-ingress/:id
+route:POST /v1/loops
+route:POST /v1/loops/:id/autopilot
+route:POST /v1/loops/:id/grants
+route:POST /v1/loops/:id/ingestion
+route:POST /v1/loops/:id/items
+route:POST /v1/loops/:id/items/:itemId/action
+route:POST /v1/loops/:id/items/:itemId/followup
+route:POST /v1/loops/:id/triage/preview
+route:POST /v1/loops/inbox/sent-chat
+route:POST /v1/loops/inbox/sync-cron
+route:POST /v1/mail/broker
+route:POST /v1/personas/:id/versions/:version/restore
+route:POST /v1/pins
+route:POST /v1/principals/:id/reactivate
+route:POST /v1/runs/:id/delivery-state
+route:POST /v1/runs/:id/withdraw
+route:POST /v1/sessions/:id/detach
+route:POST /v1/share
+route:POST /v1/skills
+route:POST /v1/slack/managed/installation
+route:POST /v1/soul
+route:POST /v1/suggested-activities
+route:POST /v1/surface-cache/ingest
+route:POST /v1/surface-cache/policy
+route:POST /v1/surface-context
+route:POST /v1/surface-context/:id/result
+route:POST /v1/surface-file
+route:POST /v1/user-model-auth/account
+route:POST /v1/user-model-auth/api-key
+route:POST /v1/user-model-auth/chatgpt/poll
+route:POST /v1/user-model-auth/chatgpt/start
+route:POST /v1/user-model-auth/claude/complete
+route:POST /v1/user-model-auth/claude/start
+route:POST /v1/user-model-auth/disconnect
+route:POST /v1/web/approvals/:requestId
+route:POST /v1/web/blobs
+route:POST /v1/webhooks
+route:POST /v1/webhooks/:id/enable
+route:PUT /v1/admin/memory-registry/bindings/:id
+route:PUT /v1/admin/memory-registry/brains/:id
+route:PUT /v1/admin/memory-registry/member-brains
+route:PUT /v1/channel-header-pin
+route:PUT /v1/contexts/:scope/ambient-policy
+route:PUT /v1/deployment-layer
+route:PUT /v1/memory/brain
+route:PUT /v1/ui-state
+route:match brokerGitHttp (_m, p) => p.startsWith(GIT_HTTP_BROKER_PREFIX)
+route:GET /v1/connectors/oauth/:provider/callback
+route:GET /v1/connectors/oauth/:provider/start
+route:match serveAppGit isAppGitRoute
+plugin-route:auth GET /.well-known/jwks.json
+plugin-route:auth GET /.well-known/openid-configuration
+plugin-route:auth GET /favicon.ico
+plugin-route:auth GET /favicon.svg
+plugin-route:auth GET /healthz
+plugin-route:auth GET /userinfo
+plugin-route:auth POST /userinfo
+plugin-route:portal * /assets/:
+plugin-route:portal * /share/external/:
+plugin-route:portal * /share/external/:/files/:
+plugin-route:portal POST /auth/impersonate/stop
+plugin-route:portal * /auth/invite
+plugin-route:portal POST /auth/logout
+plugin-route:portal GET /auth/signed-out
+plugin-route:portal GET /favicon.ico
+plugin-route:portal GET /favicon.svg
+plugin-route:portal GET /.well-known/apple-app-site-association
+plugin-route:portal HEAD /.well-known/apple-app-site-association
+plugin-route:portal * /v1/*
+plugin-route:portal GET /connect/:/self-connect
+plugin-route:portal GET /drop/:/form
+tool-action:background.list
+tool-action:background.poll
+tool-action:background.send_input
+tool-action:background.unwatch
+tool-action:background.watch
+tool-action:cron.create
+tool-action:cron.note
+tool-action:memory.read
+tool-action:runtime.get
+tool-action:sessions.new
+tool-action:skills.read
+tool-action:webhook.create
+env:ADMIN_GRANTS
+env:AGENT37_API_BASE_URL
+env:AGENT37_API_KEY
+env:AGENT37_CPUS
+env:AGENT37_DISK_GB
+env:AGENT37_NAME_PREFIX
+env:AGENT37_TEMPLATE
+env:AGENT_API_URL
+env:ALLOW_UNAUTHENTICATED_CORE
+env:ANTHROPIC_API_KEY
+env:APPROVAL_SUMMARY_TIMEOUT_MS
+env:AUTHZ_PORT
+env:AUTH_ACCESS_TTL_S
+env:AUTH_ALLOWED_EMAILS
+env:AUTH_ALLOWED_EMAIL_DOMAIN
+env:AUTH_BRAND_NAME
+env:AUTH_BROKER_PREFIX
+env:AUTH_BROKER_UPSTREAM
+env:AUTH_CLIENT_ID
+env:AUTH_CLIENT_SECRET
+env:AUTH_CODE_TTL_S
+env:AUTH_EMAIL_FROM
+env:AUTH_EMAIL_TRANSPORT
+env:AUTH_EMBEDDED
+env:AUTH_FAVICON_SVG
+env:AUTH_ISSUER
+env:AUTH_LINK_TTL_S
+env:AUTH_PASSWORD_LIMIT_PER_EMAIL
+env:AUTH_PASSWORD_LIMIT_PER_IP
+env:AUTH_PASSWORD_USERS
+env:AUTH_REDIRECT_URI
+env:AUTH_REQUEST_TTL_S
+env:AUTH_SEND_LIMIT_PER_EMAIL
+env:AUTH_SEND_LIMIT_PER_IP
+env:AUTH_SEND_WINDOW_S
+env:AUTH_SESSION_ABSOLUTE_S
+env:AUTH_SESSION_IDLE_S
+env:AUTH_SIGNING_JWK
+env:AUTH_TOKEN_SECRET
+env:AWS_BIN
+env:AWS_DEFAULT_REGION
+env:AWS_DEPLOY_AGENT_PORT
+env:AWS_DEPLOY_APPS_DOMAIN
+env:AWS_DEPLOY_APP_PORT
+env:AWS_DEPLOY_DATA_BUCKET
+env:AWS_DEPLOY_DATA_PREFIX
+env:AWS_DEPLOY_DATA_ROLE_ARN
+env:AWS_DEPLOY_EGRESS_CONNECTORS
+env:AWS_DEPLOY_EXEC_ROLE_ARN
+env:AWS_DEPLOY_GATE_SECRET
+env:AWS_DEPLOY_IMAGE
+env:AWS_DEPLOY_IMAGE_VERSION
+env:AWS_DEPLOY_INGRESS_CONNECTORS
+env:AWS_DEPLOY_MAX_DURATION_SEC
+env:AWS_DEPLOY_MAX_IDLE_SEC
+env:AWS_DEPLOY_PROFILE
+env:AWS_DEPLOY_REGION
+env:AWS_DEPLOY_ROTATE_AFTER_SEC
+env:AWS_DEPLOY_SNAPSHOT_INTERVAL_MS
+env:AWS_DEPLOY_SUSPENDED_SEC
+env:AWS_DEPLOY_TOKEN_TTL_MIN
+env:AWS_REGION
+env:AWS_SANDBOX_AGENT_PORT
+env:AWS_SANDBOX_CPUS
+env:AWS_SANDBOX_DISK_GB
+env:AWS_SANDBOX_EGRESS_CONNECTORS
+env:AWS_SANDBOX_EXEC_ROLE_ARN
+env:AWS_SANDBOX_IMAGE
+env:AWS_SANDBOX_IMAGE_VERSION
+env:AWS_SANDBOX_INGRESS_CONNECTORS
+env:AWS_SANDBOX_MAX_DURATION_SEC
+env:AWS_SANDBOX_MAX_IDLE_SEC
+env:AWS_SANDBOX_PROFILE
+env:AWS_SANDBOX_REGION
+env:AWS_SANDBOX_ROTATE_AFTER_SEC
+env:AWS_SANDBOX_S3_BUCKET
+env:AWS_SANDBOX_S3_PREFIX
+env:AWS_SANDBOX_SNAPSHOT_INTERVAL_MS
+env:AWS_SANDBOX_SUSPENDED_SEC
+env:BACKGROUND_DEPLOYMENT_ID
+env:BACKGROUND_JOB_TTL_MAX_SEC
+env:BACKGROUND_JOB_TTL_SEC
+env:BACKGROUND_WORK_ENABLED
+env:BASE_URL
+env:BUDGET_USD_PER_WINDOW
+env:BUDGET_WINDOW_MS
+env:CAPABILITY_SECRET
+env:CAPABILITY_TOKEN_COMPRESSION
+env:CI_INSTANCE_DIR
+env:CI_INSTANCE_PORT
+env:CI_INSTANCE_READY_TIMEOUT
+env:CLAUDE_AUTH_CREDENTIAL
+env:CODEX_AUTH_CREDENTIAL
+env:CONNECTOR_SECRET_KEY
+env:CORE_API_URL
+env:CORE_ORG_ID
+env:CORE_SIGNING_SECRET
+env:CRON_FIRE_CONCURRENCY
+env:DATABASE_CA_CERT
+env:DATABASE_CA_CERT_FILE
+env:DATABASE_POOL_CA_CERT
+env:DATABASE_POOL_URL
+env:DATABASE_URL
+env:DATA_DIR
+env:DEEP_IDLE_MACHINE_MS
+env:DEFAULT_LANGUAGE
+env:DEPLOYMENT_CONTROL_SECRET
+env:DEPLOYMENT_LAYER
+env:DEPLOY_APPS_DOMAIN
+env:DEPLOY_APPS_LOGIN_PATH
+env:DEPLOY_APPS_LOGIN_URL
+env:DEPLOY_APPS_RESERVED_NAMES
+env:DEPLOY_APPS_SESSION_SECRET
+env:DEPLOY_DIAL_TIMEOUT_MS
+env:DEPLOY_GIT_DIR
+env:DEPLOY_IDLE_TTL_MS
+env:DEPLOY_PROVIDER
+env:DEV_HEALTH_PORT
+env:DEV_IDLE_MACHINE_MS
+env:DEV_INSTANCE_NO_SLACK
+env:DEV_INTROSPECTION
+env:DOCKER_HOST
+env:DO_AGENTS_API_BASE_URL
+env:DO_AGENTS_API_TOKEN
+env:DO_AGENTS_IDLE_TIMEOUT_SEC
+env:DO_AGENTS_NAME_PREFIX
+env:DO_AGENTS_SIZE_SLUG
+env:DO_AGENTS_SNAPSHOT_INTERVAL_SEC
+env:DO_AGENTS_SNAPSHOT_S3_BUCKET
+env:DO_AGENTS_TEMPLATE
+env:DROPBOX_OAUTH_CLIENT_ID
+env:E2B_API_KEY
+env:E2B_MAX_LIFETIME_SEC
+env:E2B_NAME_PREFIX
+env:E2B_NATIVE_SNAPSHOT_INTERVAL_SEC
+env:E2B_PROXY
+env:E2B_SANDBOX_TTL_SEC
+env:E2B_SNAPSHOT_INTERVAL_SEC
+env:E2B_SNAPSHOT_S3_BUCKET
+env:E2B_TEMPLATE_ID
+env:ECS_CONTAINER_METADATA_URI_V4
+env:EGRESS_SERVICE_HOSTS
+env:EGRESS_TOKENLESS
+env:EXEC_TIMEOUT_DEFAULT_SEC
+env:EXEC_TIMEOUT_MAX_SEC
+env:FLY_API_TOKEN
+env:FLY_APP_NAME
+env:FLY_BIN
+env:FLY_DEPLOY_API_TOKEN
+env:FLY_DEPLOY_APP_PREFIX
+env:FLY_DEPLOY_BASE_IMAGE
+env:FLY_DEPLOY_DATA_VOLUME_SIZE_GB
+env:FLY_DEPLOY_SHARED_APP_NAME
+env:FLY_DEPLOY_WIREGUARD_PEERS
+env:FLY_ORG
+env:FLY_REGION
+env:FLY_SANDBOX_API_TOKEN
+env:GITHUB_ACTIONS
+env:GITHUB_ENV
+env:GITHUB_REPOSITORY
+env:GITHUB_STEP_SUMMARY
+env:GIT_SHA
+env:GIT_SSH_COMMAND
+env:GMAIL_PUBSUB_AUDIENCE
+env:GMAIL_PUBSUB_SERVICE_ACCOUNT
+env:GMAIL_PUBSUB_TOPIC
+env:GOOGLE_OAUTH_CLIENT_ID
+env:GOOGLE_WORKSPACE_DOMAIN
+env:HARNESS_SECURITY_POSTURE
+env:HARNESS_SHARING_POSTURE
+env:HEARTBEAT_INTERVAL_MS
+env:IDP_CLIENT_ASSERTION_KEY
+env:IDP_CLIENT_ASSERTION_KID
+env:IDP_INVITE_CLIENT_ID
+env:IDP_INVITE_CLIENT_SECRET
+env:IDP_INVITE_URL
+env:KUBERNETES_SERVICE_HOST
+env:LEASE_TTL_MS
+env:LINEAR_OAUTH_CLIENT_ID
+env:LOCAL_SANDBOX_CPUS
+env:LOCAL_SANDBOX_DOCKER_BIN
+env:LOCAL_SANDBOX_IMAGE
+env:MAX_ATTEMPTS
+env:MAX_CLAIMS
+env:MEMORABLE_BACKEND
+env:MEMORABLE_API_KEY
+env:MEMORABLE_API_URL
+env:MEMORABLE_DB_URL
+env:MEMORABLE_HOME
+env:MEMORY_CAPTURE
+env:MEMORY_CAPTURE_MAX_TURNS
+env:MEMORY_CAPTURE_QUIET_MS
+env:MEMORY_PROVIDER_CONFIG
+env:MEMORY_RECALL
+env:MEMORY_STRATEGY
+env:MODAL_APP_NAME
+env:MODAL_CPUS
+env:MODAL_ENVIRONMENT
+env:MODAL_IMAGE
+env:MODAL_NAME_PREFIX
+env:MODAL_NATIVE_SNAPSHOT_INTERVAL_SEC
+env:MODAL_REAP_IDLE_SEC
+env:MODAL_REGIONS
+env:MODAL_ROTATE_AFTER_SEC
+env:MODAL_SANDBOX_TIMEOUT_SEC
+env:MODAL_SNAPSHOT_RETENTION_SEC
+env:MODAL_SNAPSHOT_S3_BUCKET
+env:MODAL_TOKEN_ID
+env:MODAL_TOKEN_SECRET
+env:MODEL_GATEWAY_API_KEY
+env:MODEL_GATEWAY_API_KEY_HEADER
+env:MODEL_GATEWAY_MODELS
+env:MODEL_GATEWAY_URL
+env:MODEL_PROVIDER
+env:MONITOR_HEARTBEAT_SEC
+env:MONITOR_POLL_MS
+env:NODE_ENV
+env:NO_COLOR
+env:OIDC_ALLOWED_EMAILS
+env:OIDC_ALLOWED_EMAIL_DOMAIN
+env:OIDC_AUTH_ENDPOINT
+env:OIDC_CLIENT_ID
+env:OIDC_CLIENT_SECRET
+env:OIDC_END_SESSION_ENDPOINT
+env:OIDC_ISSUER
+env:OIDC_JWKS_URI
+env:OIDC_PRINCIPAL_CLAIM
+env:OIDC_PROMPT
+env:OIDC_SCOPES
+env:OIDC_TOKEN_ENDPOINT
+env:OIDC_USERINFO_ENDPOINT
+env:OPENAI_API_KEY
+env:OPENROUTER_API_KEY
+env:ORG_BRAND_ACCENT
+env:ORG_BRAND_MARK
+env:ORG_BRAND_ORG_NAME
+env:ORG_BRAND_SELF_LABEL
+env:ORG_BUDGET_USD_PER_WINDOW
+env:ORG_ID
+env:PI_CAPTURE_REQUESTS
+env:PI_JUDGE_MODEL
+env:PI_MODEL
+env:PI_TITLE_MODEL
+env:PLUGIN_SKILLS_DIRS
+env:PORT
+env:PORTAL_API_ALLOWED_ORIGINS
+env:PORTAL_APPLE_APP_SITE_ASSOCIATION
+env:PORTAL_APPS_DOMAIN
+env:PORTAL_APPS_RESERVED_NAMES
+env:PORTAL_COOKIE_DOMAIN
+env:PORTAL_DEV_PRINCIPAL
+env:PORTAL_EXPECTED_TEAM_ID
+env:PORTAL_FAVICON_EMOJI
+env:PORTAL_FAVICON_SVG
+env:PORTAL_IDENTITY_SECRET
+env:PORTAL_IMPERSONATE_TTL_S
+env:PORTAL_LOCAL_AUTH_BYPASS
+env:PORTAL_SESSION_MAX_TTL_S
+env:PORTAL_SESSION_SECRET
+env:PORTAL_SESSION_TTL_S
+env:PORTAL_TRUSTED_OIDC
+env:PORTAL_TRUSTED_OIDC_ADMIN
+env:PORTAL_TRUSTED_OIDC_CLIENT_SECRET
+env:PORTAL_TRUSTED_OIDC_LABEL
+env:PORTAL_XFF_TRUSTED_HOPS
+env:PORTER_CLUSTER_ID
+env:PORTER_DEPLOY_API_TOKEN
+env:PORTER_DEPLOY_APPS_DOMAIN
+env:PORTER_DEPLOY_CLUSTER_ID
+env:PORTER_DEPLOY_PROJECT_ID
+env:PORTER_DEPLOY_RUNNER_IMAGE
+env:PORTER_DEPLOY_TTL_SEC
+env:PORTER_DEPLOY_URL
+env:PORTER_DEPLOY_VISIBILITY
+env:PORTER_SANDBOX_BASE_URL
+env:PORTER_SANDBOX_HOME
+env:PORTER_SANDBOX_IMAGE
+env:PORTER_SANDBOX_NAME_PREFIX
+env:PORTER_SANDBOX_TTL_SEC
+env:PRIVATE_NETWORK_ALLOWED_ORIGINS
+env:PROCESS_REAPER_INTERVAL_MS
+env:PUBLIC_API_URL
+env:PUBLIC_WEB_URL
+env:QM_AWS_DB_MAX_RESTORE_LAG_MS
+env:QM_AWS_LEASE_RENEW_MS
+env:QM_AWS_LIVE_PROBE_DEADLINE_MS
+env:QM_AWS_LIVE_PROBE_POLL_MS
+env:QM_AWS_ROLLOUT_DEADLINE_MS
+env:QM_AWS_ROLLOUT_POLL_MS
+env:QM_BASE_PORT
+env:QM_CORE_CONTAINER
+env:QM_DEPLOY_PROGRESS_FILE
+env:QM_DEPLOY_PROGRESS_TOKEN
+env:QM_SLACK_APP_ID
+env:QM_SLACK_SERVICE_TOKEN
+env:QM_SLACK_SERVICE_URL
+env:REAPER_INTERVAL_MS
+env:REQUIRE_SIGNED_PORTAL_IDENTITY
+env:RESEND_API_KEY
+env:RUN_MAX_AGE_MS
+env:S3_BUCKET
+env:S3_PREFIX
+env:S3_REGION
+env:SANDBOX_BACKEND
+env:SANDBOX_CAPABILITY_TTL_HOURS
+env:SANDBOX_SCOPE_BACKENDS
+env:SANDBOX_TIMEOUT_SEC
+env:SECRETS_BACKEND
+env:SECRETS_PREFIX
+env:SECURITY_SCREEN
+env:SECURITY_SCREEN_CLASSIFIER
+env:SECURITY_SCREEN_PROXY_ENDPOINT
+env:SECURITY_SCREEN_PROXY_PROVIDER
+env:SECURITY_SCREEN_PROXY_TOKEN
+env:SECURITY_SCREEN_TIMEOUT_MS
+env:SEED_SKILLS
+env:SENTRY_BROWSER_DSN
+env:SENTRY_BROWSER_TRACES_SAMPLE_RATE
+env:SENTRY_DEPLOYMENT
+env:SENTRY_DSN
+env:SENTRY_ENVIRONMENT
+env:SENTRY_RELEASE
+env:SENTRY_TRACES_SAMPLE_RATE
+env:SHUTDOWN_DRAIN_MS
+env:SKILLS_SEED_DIR
+env:SKILL_SIGNING_SECRET
+env:SKILL_SYNC_POLL_MS
+env:SLACK_ACCOUNTS
+env:SLACK_ACK_CAP_MS
+env:SLACK_ALLOW_FROM
+env:SLACK_API_URL
+env:SLACK_APP_TOKEN
+env:SLACK_BOT_DISPLAY_NAME
+env:SLACK_BOT_ICON_EMOJI
+env:SLACK_BOT_TOKEN
+env:SLACK_CHANNEL_MEMBERS_TTL_MS
+env:SLACK_COPILOT_BOT_TOKEN
+env:SLACK_DENY_MESSAGE
+env:SLACK_EMOJI_FALLBACK_PRINCIPAL
+env:SLACK_EVENTS_MODE
+env:SLACK_EVENTS_PORT
+env:SLACK_EXTERNAL_ACCESS
+env:SLACK_HISTORY_LIMIT
+env:SLACK_IDENTITY_EMAIL
+env:SLACK_LOG_LEVEL
+env:SLACK_MAX_PRIVATE_CHANNELS
+env:SLACK_RECENT_MESSAGES
+env:SLACK_SIGNING_SECRET
+env:SLACK_USER_CACHE_TTL_MS
+env:SLACK_USER_SNAPSHOT_TTL_MS
+env:SLACK_USER_TOKEN
+env:SMOLMACHINES_AUTOSTOP_SEC
+env:SMOLMACHINES_BASE_URL
+env:SMOLMACHINES_CPUS
+env:SMOLMACHINES_DISK_GB
+env:SMOLMACHINES_IMAGE
+env:SMOLMACHINES_NAME_PREFIX
+env:SMOLMACHINES_SNAPSHOT_INTERVAL_SEC
+env:SMOLMACHINES_SNAPSHOT_S3_BUCKET
+env:SMOLMACHINES_TOKEN
+env:SMTP_HOST
+env:SMTP_PASSWORD
+env:SMTP_PORT
+env:SMTP_TLS
+env:SMTP_USERNAME
+env:SNAPSHOT_STORE
+env:SPRITES_BASE_URL
+env:SPRITES_EGRESS_PROXY_ADDITIONAL_URLS
+env:SPRITES_NAME_PREFIX
+env:SPRITES_SNAPSHOT_S3_BUCKET
+env:SPRITES_TOKEN
+env:SUGGESTED_ACTIVITIES_CONTEXT
+env:SUGGESTED_ACTIVITIES_ENABLED
+env:SUPERSERVE_API_KEY
+env:SUPERSERVE_BASE_URL
+env:SUPERSERVE_CONFIG_GENERATION
+env:SUPERSERVE_EGRESS_ALLOW
+env:SUPERSERVE_EGRESS_DENY
+env:SUPERSERVE_HOME_DIR
+env:SUPERSERVE_IDLE_PAUSE_SEC
+env:SUPERSERVE_NAME_PREFIX
+env:SUPERSERVE_RETENTION_SEC
+env:SUPERSERVE_TEMPLATE
+env:SURFACE_DEBUG_FOOTER
+env:SWARMS_ENABLED
+env:SWARM_DEFAULTS
+env:TRANSFER_STORE
+env:TRUSTED_OIDC_ADMIN_ISSUER
+env:TURN_WALL_CLOCK_SEC
+env:USER
+env:WEB_UI_PROFILE_URL
+env:WEB_UI_SUGGESTED_ACTIVITIES
+env:WORKERS
+env:XDG_CONFIG_HOME
+route:POST /v1/admin/memory
+route:PATCH /v1/admin/memory
+route:DELETE /v1/admin/memory
+route:GET /v1/spend/export
+route:POST /v1/sessions/:id/goal/cancel
+route:PATCH /v1/memory
+route:DELETE /v1/memory
+route:GET /v1/ui/canvas
+route:POST /v1/ui/canvas
+route:DELETE /v1/ui/canvas
+route:POST /v1/ui/observe
+route:POST /v1/ui/observe/:callId/result
+route:GET /v1/ui/canvases/:sessionId
+route:POST /v1/ui/canvases/:sessionId
+route:POST /v1/webhooks/:id/update
+tool:admin
+tool-action:skills.list
+tool-action:skills.search
+tool-action:memory.add
+tool-action:memory.edit
+tool-action:memory.delete
+tool-action:sessions.search
+tool-action:webhook.update
+env:SPEND_EXPORT_TOKEN
+env:BROKER_CREDENTIALS
+env:ALL_PROXY
+env:ANTHROPIC_AUTH_TOKEN
+env:CLAUDE_CODE_OAUTH_TOKEN
+env:HTTPS_PROXY
+env:HTTP_PROXY
+env:LANG
+env:LC_ALL
+env:NODE_EXTRA_CA_CERTS
+env:NO_PROXY
+env:PATH
+env:QM_DEPLOYMENT_ID
+env:SSL_CERT_DIR
+env:SSL_CERT_FILE
+env:TMPDIR
+env:HOME
+env:ANTHROPIC_BASE_URL
+env:OPENAI_BASE_URL
+env:OPENROUTER_BASE_URL
+sweeper:memory-vector-index
+sweeper:persona-owner-handover
+sweeper:run-preemption
+sweeper:var:deployMaintenanceSweeper
+dependency:undici
+dependency:update-electron-app
+dependency:cronstrue
+dependency:html-to-image
+route:POST /v1/composio/twitter/media
+route:POST /v1/composio/slack/reply-status
+route:POST /v1/composio/slack/reply
+route:POST /v1/composio/disconnect
+route:GET /v1/memory/self
+route:PATCH /v1/memory/facts
+route:DELETE /v1/memory/facts
+route:GET /v1/sessions/row
+route:GET /v1/sessions/:id/children
+sweeper:llm-capture-retention
+dependency:nodemailer
+dependency:@modelcontextprotocol/sdk
+dependency:tree-sitter-bash
+dependency:web-tree-sitter
+route:GET /v1/files/uploads
+route:POST /v1/suggested-activities/dismiss
+plugin-route:portal * /*
+plugin-route:portal * /d/*
+plugin-route:portal * /web-ui/*
+plugin-route:portal * <APPS_DOMAIN の子の host>/*
+oauth:zoom
+outbound-host:zoom.us
+outbound-host:marketplace.zoom.us
+env:QM_STORAGE_SECRET_KEY
+env:RENDER_API_KEY
+env:RENDER_WORKSPACE_ID
+env:RENDER_REGION
+env:RENDER_DEPLOY_REPO
+env:RENDER_DEPLOY_BRANCH
+env:RENDER_MINIO_SERVICE_ID
+env:RENDER_PROJECT_ID
+env:RENDER_ENVIRONMENT_ID
+env:RENDER_APP_REGION
+env:AWS_ENDPOINT_URL_S3
+dependency:@anthropic-ai/claude-agent-sdk
+env:PUBLIC_PORT
+env:GENERIC_CHAT_URL
+env:GENERIC_CHAT_SECRET
+env:GENERIC_CHAT_LABEL
+env:EGRESS_PROXY_URL
+env:EGRESS_PROXY_EXEMPT_BACKENDS
+env:RENDER_SANDBOX_IMAGE
+admin-setting:spend-limit
+route:POST /v1/admin/users/:principalId/offboard
+route:POST /v1/admin/users/:principalId/reactivate
+route:POST /v1/composio/proxy
+route:GET /v1/directory/channels
+route:POST /v1/surfaces/generic-chat/events
+route:GET /v1/personas
+route:GET /v1/personas/:id
+route:POST /v1/personas
+route:PATCH /v1/personas/:id
+route:DELETE /v1/personas/:id
+route:PUT /v1/personas/:id/access
+route:POST /v1/personas/:id/credentials
+route:DELETE /v1/personas/:id/credentials/:grantId
+route:PUT /v1/sessions/:id/persona
+route:GET /v1/custom-emoji
+route:POST /v1/sessions
+tool:withdraw_approval
+tool-action:skills.save
+tool-action:skills.edit
+sweeper:var:sweeper
+sweeper:deploy-drain-waiting
+sweeper:web deliveries
+outbound-host:fly.storage.tigris.dev
+outbound-host:gateway.internal
+identity-header:x-agent-app-request-timestamp
+identity-header:x-agent-app-signature
+identity-header:x-qm-session-id
+route:GET /v1/auth/broker/email-tenants
+route:GET /v1/auth/broker/principal-tenants
+route:GET /v1/auth/broker/host-tenant
+route:GET /v1/auth/broker/link-tenant
+route:POST /v1/admin/keychain/grants
+route:POST /v1/principals/profile
+route:POST /v1/loop-ingress/gmail
+plugin-route:portal * /v1/deployment-layer
+plugin-route:portal POST /v1/egress-audit
+plugin-route:portal GET <CARD_SCENE_PATH>
+plugin-route:portal GET /auth/host
+plugin-route:portal POST /auth/tenant
+plugin-route:portal GET /auth/tenant
+env:AUTH_EMAIL_SIGN_IN
+sweeper:slack tenant discovery
+sweeper:web transcripts
+admin-setting:app-handle
+route:POST /v1/sessions/:id/next-prompt
+sweeper:var:liveEditPublishSweeper
+admin-setting:app-edit-runtime
+route:GET /v1/apps/export
+route:POST /v1/auth/broker/self-serve
+route:GET /v1/app-return
+route:PUT /v1/emoji/session
+route:POST /v1/keychain/credentials/:id/writer
+route:DELETE /v1/keychain/credentials/:id/writer
+route:POST /v1/sessions/:id/goal/resume
+tool:app_files
+env:WORKSPACE_PROVISIONER_URL
+env:GENERIC_CHAT_MARK
+webhook-scheme:token
+webhook-scheme:standard-webhooks
+sweeper:event-loop lag
+sweeper:approval expiry
+dependency:standardwebhooks
+identity-header:x-qm-actor-aliases
+admin-setting:activity-seeds
+admin-setting:compaction-keep-percent
+admin-setting:history-budget-tokens
+dependency:yaml
+route:GET /v1/slack/oauth/callback
+route:POST /v1/admin/slack-installation/create
+route:GET /v1/admin/slack-config-token
+route:PUT /v1/admin/slack-config-token
+route:DELETE /v1/admin/slack-config-token
+route:GET /v1/web/desktop/download
+route:GET /v1/personas/:id/slack
+route:POST /v1/personas/:id/slack/create
+route:PUT /v1/personas/:id/slack
+route:DELETE /v1/personas/:id/slack
+route:POST /slack/events/app/:target
+route:DELETE /v1/web/ephemeral
+env:TRUSTED_OIDC_ADMIN_ROLE
+env:MEMORY_CARD
+sweeper:ephemeral-session-retention
+dependency:range-parser
+feature-flag:web_notifications
+route:POST /v1/auth/broker/offboard-trusted-subject
+route:GET /v1/scope-labels
+route:GET /v1/files/:id
+plugin-route:portal POST /v1/slack/managed/installation
+plugin-route:portal DELETE /v1/slack/managed/installation
+plugin-route:portal POST /v1/slack/managed/events
+plugin-route:portal POST /v1/surfaces/generic-chat/events
+plugin-route:portal POST /slack/events
+plugin-route:portal POST /slack/events/app/:
+plugin-route:portal GET /v1/spend/export
+plugin-route:portal GET /v1/apps/export
+plugin-route:portal POST /v1/webhooks/incoming/:
+plugin-route:portal POST /v1/loop-ingress/:
+plugin-route:portal GET /v1/slack/oauth/callback
+env:VAULT_ADDR
+env:VAULT_AUTH_METHOD
+env:VAULT_KV_MOUNT
+env:VAULT_NAMESPACE
+env:VAULT_TOKEN
+env:VAULT_TOKEN_FILE
+env:VAULT_AUTH_ROLE
+env:VAULT_AUTH_JWT_FILE
+env:VAULT_AUTH_MOUNT
+env:GENERIC_CHAT_ISSUER
+env:SANDBOX_IMAGES
+identity-header:x-access-token
+identity-header:x-vault-token
+route:PUT /v1/admin/sessions/:id/persona
+route:POST /v1/admin/unlocks
+route:GET /v1/app-pins
+route:PUT /v1/app-pins/:id
+route:DELETE /v1/app-pins/:id
+route:GET /v1/apps/:id/thumbnail
+route:POST /v1/apps/:id/thumbnail
+route:POST /v1/personas/suggest
+route:POST /v1/seeded-apps/:seed
+route:DELETE /v1/conversations/:id
+tool:card
+env:DATABASE_POOL_PROCESSES
+route:POST /v1/apps/:id/icon
+route:POST /v1/personas/route
+route:PUT /v1/web/push/device
+route:DELETE /v1/web/push/device
+env:APNS_KEY_ID
+env:APNS_TEAM_ID
+env:APNS_PRIVATE_KEY
+dependency:apns2
+dependency:dataloader
+route:POST /v1/web/push/active
+tool:code
+custom-protocol:ollama
+sweeper:idempotency: renew claim
+sweeper:webhook-redrive
+feature-flag:meeting_recorder
+feature-flag:auto_pilot
+outbound-host:acme.slack.com
+outbound-host:fonts.gstatic.com
+dependency:@napi-rs/canvas
+feature-flag:web_voice

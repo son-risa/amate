@@ -1,0 +1,3414 @@
+{
+  "_why": [
+    "**AMATE の要件の木。** 正本。`requirements.md` はここから作る生成物（`node deploy/layers/amate/requirements.ts --write`）。",
+    "段は `large`（親要件）→ `medium`（子要件）の 2 つ。`parent` は 1 つ上の段の id。親要件は空。",
+    "横断の要件（多言語対応など）は、横断する側に `applies_to` を持たせ、掛ける先の要件の id を並べる。",
+    "`origin` は `upstream`（上流 qm にある）か `amate`（AMATE が足した）。`state` は `current`（いまある）・`planned`（まだ無い）・`retired`（外した。行は消さない）。",
+    "id は位置を持たない通し番号。一度使った番号は使い回さない。最初はメールの分野だけで始めた（オーナーの方針）。始めた日のうちに、残りの約束をすべていずれかの要件に振り分けた。",
+    "親要件の `covers` は、その要件が掛かるコードの区分（`src/` と `plugins/` の直下の dir と file、と `cli/src`）。中心の働きの区分だけを名指す（例: 監査と権限は `src/api` 全体でなく `src/audit`・`src/acl`）。生成物の頭に、要件が 1 つも掛かっていない区分を並べる。上流が区分を足すと生成物が古くなり、門が赤くなる。",
+    "要件の `surfaces` は、その要件が受け持つ面（`deploy/layers/amate/surfaces.ts` が数える外の入口）を `種類:鍵` で名指す（オーナーの決め、案 B）。面を名指すのは業務の木の要件だけで、どの業務の節も名指さない面は `deploy/layers/amate/unbound-surfaces.txt` で待つ（増えてよい一覧。空が正しい状態で、空にするのが目標。オーナーの決め）。業務の節は名指すが、操作に当たる升の行がまだ名指さない面は、`deploy/layers/amate/ungridded-surfaces.txt` で待つ（環境変数は除く。升の欄の条件として読むため。こちらも増えてよい一覧で、空が目標）。門は `test/surface-coverage.test.ts`。",
+    "利用者と管理者から見た機能で大の要件を 22 個にし、65 区分をすべてどれかの大に割り当てた（オーナー「これですすめてうまくドリルダウンして網羅できるか試してから検討しましょう」）。web-ui と admin のメニューの項目は中、画面の無い仕組み（MCP など）も中として各大に置く。上流が区分を足すと、要件の無い区分が出て門が赤くなる（取り込みのときに割り当てる）。",
+    "その後、大の要件を仕様書の章立てにそろえて 18 個（利用者から見た機能 L1〜L15・基盤 B1 と B2・横断 X）に組み直した（オーナー「よいです」）。大の要件には `chapter` で章の記号を持たせる。REQ-46（ファイル）は L6、REQ-50（鍵と資格情報）は L7、REQ-52（危ない指示と外への通信）は L12、REQ-54（運用の監視）は L15 の中に下ろした。id は変えない。区分は重ならないように割り直した（`src/api` と `src/instrument.ts` は B1、`plugins/portal` は L11、`src/admin` は L15）。横断の X は区分を持たない。",
+    "次に、章を次の形にした（オーナーの決め）。L3（REQ-45）は「受信箱（届いた仕事を AI が片付ける）」。L15（REQ-53）は「管理画面と組織の設定」で、管理画面と設定の働き（`plugins/admin`・`src/admin`・`src/decisions`・`src/feature-flags.ts`）、管理画面の認可（REQ-130〜133）と範囲の設定（REQ-151）を持つ。カスタマイズの画面は範囲の設定（組織・チャンネル・人ごとの SOUL と既定）の画面なので、L15 に置く。L16（REQ-156）は「運用」で、起動・監視・エラーと監査の記録、起動・保存・記録・CLI と土台（`cli/src`・`plugins/chassis`・`src/audit`・`src/config.ts`・`src/deployment`・`src/idempotency`・`src/index.ts`・`src/instrument.ts`・`src/migrate-main.ts`・`src/persistence`・`src/types.ts`・`src/util`・`src/wiring.ts`）、管理画面の記録の節（セッション・エラー・外向き通信）と、記録と健康を読む口を持つ。L15 と L16 を B の章でなく L に置くのは、升に置いた要件の親を今の業務の節に限るためで、B1 の REQ-29 を外したときの理由と同じ。L17（REQ-157）は「画面と API（web-ui・admin・外から使う口）」で、口と画面に共通の決まりだけを持つ。個々の口と画面は、その働きの機能の要件に結び、どの画面がメニューのどこに誰に出るかは升 GRD-11 が持つ。中は、共通の見た目（REQ-158）・どの口も呼べる人（REQ-21）・言葉（REQ-161。多言語の REQ-13・14・16 は中の下に置くので小）・エラーの形（REQ-162、`test/api-validation.test.ts`）・エラーの文の言葉（REQ-163、`test/core-message-ja.test.ts`）・版（REQ-164。確かめる試験が無いので予定）。L17 は区分を持たない（`plugins/web-ui` は L1、`plugins/admin` は L15 が持つ）。",
+    "同じときに、ファイルの見える相手と消したら戻らない決まり（REQ-95、升 GRD-1）を、L6 の直下からファイルの節 REQ-46 の下に移し、小にした。升に置いた要件の親は、その決まりが掛かる今の業務の節で、REQ-46 はそれに当たる。画面から上げる・開く・一覧の約束は、`test/files-http.test.ts` が確かめている分だけ REQ-46 に起こした。プレビューは `test/` の試験に根拠が無いので起こしていない。",
+    "その後、木を 3 段から 2 段（親要件と子要件）にした（オーナーの決め）。小の要件 43 個は、もとの中の親要件の直下の子要件にした。子の名前がまとまりを言うので、まとめるだけで約束も面も持たなかった中 5 個（REQ-161・REQ-166・REQ-176・REQ-185・REQ-199）は外した。約束や面を持つ中はそのまま残した。升と層に置いた小のうち、残した中にぶら下がっていた REQ-95 と REQ-198 は、もとの中を `applies_to` に持たせ、決まりの掛かる節の名指しを残した。REQ-13・14 は、外した REQ-161 の代わりに L17 の REQ-157 にぶら下がる。働きが 1 つの画面や面に掛かるものは、その親要件へ移した（管理画面は日本語の REQ-16 は L15 の REQ-53、AI が書く名前と目的の文の REQ-192 は Slack にも出るので L1 の REQ-42）。上の 2 つの項（章の形と REQ-95 の移し）のうち、言葉の REQ-161 と、REQ-95 の親を REQ-46 にした決めは、この組み直しで改めた。",
+    "観測の枝（親 REQ-382 と子 REQ-383〜388、どれも予定）を足した（足すことはオーナーの決め）。章と区分は、依頼の案のとおり木の決まりに合わせた（木の編集の判断）。顧客の業務の画面の操作を見て手順と約束の候補にする働きで、使う人（コンサル）から見た機能なので、新しい章 L18 に置く。コードがまだ無いので区分を持たない。予定の親は今の業務の節でないので、生成物の章の一覧と区分の数えには出ない。"
+  ],
+  "REQ-1": {
+    "name": "メールとカレンダー",
+    "chapter": "L8",
+    "level": "large",
+    "parent": "",
+    "surfaces": ["web-ui-view:calendar"],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-2": {
+    "name": "Gmail",
+    "level": "medium",
+    "parent": "REQ-1",
+    "surfaces": ["outbound-host:gmail.googleapis.com", "outbound-host:mail.google.com"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-044。約束 PRM-58 が、GET /v1/connectors/gmail/sent と GET /v1/connectors/gmail/sent/:messageId が共有する処理の、サインインした本人の接続だけを読む縛りを持つ。"
+  },
+  "REQ-3": {
+    "name": "Outlook",
+    "level": "medium",
+    "parent": "REQ-1",
+    "surfaces": ["loop-source:outlook", "outbound-host:graph.microsoft.com"],
+    "origin": "amate",
+    "state": "current",
+    "note": "AMATE が足した。上流が同じ子要件を足したら、重なる約束を上流に任せ、残りだけを AMATE の約束にする"
+  },
+  "REQ-4": {
+    "name": "Gmail のメールを探して読む",
+    "level": "medium",
+    "parent": "REQ-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流の約束はまだ書き起こしていない"
+  },
+  "REQ-5": {
+    "name": "Gmail の返信を下書きし、本人が承認したものだけを送る",
+    "level": "medium",
+    "parent": "REQ-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-6": {
+    "name": "Gmail の受信箱を取り込み、外で返信したものは閉じる",
+    "level": "medium",
+    "parent": "REQ-1",
+    "surfaces": ["loop-source:gmail", "route:GET /v1/loops/inbox"],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-7": {
+    "name": "Outlook を組織のディレクトリに委任の OAuth でつなぐ",
+    "level": "medium",
+    "parent": "REQ-1",
+    "surfaces": ["oauth:microsoft"],
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-8": {
+    "name": "Outlook のメールを探して読む",
+    "level": "medium",
+    "parent": "REQ-1",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-9": {
+    "name": "Outlook の返信を下書きし、送るのは本人が Outlook で押す",
+    "level": "medium",
+    "parent": "REQ-1",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-10": {
+    "name": "Outlook の受信箱を取り込む",
+    "level": "medium",
+    "parent": "REQ-1",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0435・0436・0443。src/loops/sources/outlook.ts。項目は会話ごとで、受信箱の項目から本人の鍵で Graph の返信の下書きを作り、下書きの値で上書きして送る。送信済みから開いた会話は、返事済みとして閉じない。"
+  },
+  "REQ-11": {
+    "name": "Outlook のフォルダ分けと仕分けのルール",
+    "level": "medium",
+    "parent": "REQ-1",
+    "origin": "amate",
+    "state": "planned"
+  },
+  "REQ-12": {
+    "name": "Outlook のカレンダーを読み、予定を入れて直す",
+    "level": "medium",
+    "parent": "REQ-1",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0438・0441・0442・0651。src/api/mail-broker.ts。読むのは本人と共有された予定表。足す・直すのは、出席者のいない 1 回きりの自分の予定だけで、招待は送らない。招待への返事（承諾・仮承諾・辞退）は受信箱で扱わず、受信箱のループは Outlook の予定を読まない（パッチ 0651）。"
+  },
+  "REQ-13": {
+    "name": "多言語",
+    "level": "medium",
+    "parent": "REQ-157",
+    "home": "GRD-3",
+    "origin": "amate",
+    "state": "current",
+    "applies_to": ["REQ-1"]
+  },
+  "REQ-14": {
+    "name": "日本語対応",
+    "level": "medium",
+    "parent": "REQ-157",
+    "home": "GRD-3",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-15": {
+    "name": "Web の画面は日本語",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-3",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-16": {
+    "name": "管理画面は日本語",
+    "level": "medium",
+    "parent": "REQ-53",
+    "home": "GRD-3",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-17": {
+    "name": "外部サービスと鍵",
+    "chapter": "L7",
+    "level": "large",
+    "parent": "",
+    "covers": ["src/connectors", "src/credentials", "src/mcp"],
+    "surfaces": [
+      "route:POST /v1/connectors/oauth/consent/mint",
+      "dependency:@composio/core",
+      "oauth:dropbox",
+      "oauth:github",
+      "oauth:google",
+      "oauth:linear",
+      "oauth:notion",
+      "oauth:slack",
+      "oauth:x",
+      "outbound-host:api.dropboxapi.com",
+      "outbound-host:api.linear.app",
+      "outbound-host:api.notion.com",
+      "outbound-host:api.x.com",
+      "outbound-host:app.composio.dev",
+      "outbound-host:backend.composio.dev",
+      "outbound-host:connect.composio.dev",
+      "outbound-host:console.cloud.google.com",
+      "outbound-host:developer.x.com",
+      "outbound-host:entra.microsoft.com",
+      "outbound-host:github.com",
+      "outbound-host:linear.app",
+      "outbound-host:login.microsoftonline.com",
+      "outbound-host:logos.composio.dev",
+      "outbound-host:oauth2.googleapis.com",
+      "outbound-host:www.dropbox.com",
+      "outbound-host:www.googleapis.com",
+      "outbound-host:www.notion.so",
+      "outbound-host:x.com",
+      "route:GET /v1/connectors/catalog",
+      "plugin-route:portal GET /connect/redeem/:",
+      "route:DELETE /v1/admin/mcp-servers/:id",
+      "route:GET /v1/admin/mcp-servers",
+      "route:GET /v1/connectors/oauth/consent/redeem/:linkId",
+      "route:PUT /v1/admin/mcp-servers/:id",
+      "sweeper:Composio consent returns"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-18": {
+    "name": "OAuth アプリの登録（管理画面）",
+    "level": "medium",
+    "parent": "REQ-17",
+    "surfaces": ["admin-view:connectors"],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-19": {
+    "name": "権限・方針・安全",
+    "chapter": "L12",
+    "level": "large",
+    "parent": "",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "retired"
+  },
+  "REQ-20": {
+    "name": "状態を変える操作は、誰がしたかを監査に残す",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-4",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-21": {
+    "name": "どの口も、呼べる人を決めている",
+    "level": "medium",
+    "parent": "REQ-157",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-22": {
+    "name": "アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）",
+    "chapter": "L11",
+    "level": "large",
+    "parent": "",
+    "covers": ["plugins/portal", "src/deploy"],
+    "surfaces": [
+      "admin-view:apps",
+      "route:GET /v1/apps/:id/fetch",
+      "route:POST /v1/apps/:id/archive",
+      "route:POST /v1/apps/:id/display-name",
+      "route:POST /v1/apps/:id/name",
+      "route:POST /v1/apps/:id/restore",
+      "route:POST /v1/shares/:type/:id",
+      "dependency:@aws-sdk/client-ecs",
+      "dependency:socks-proxy-agent",
+      "identity-header:forwarded",
+      "identity-header:x-forwarded-for",
+      "identity-header:x-forwarded-host",
+      "identity-header:x-forwarded-proto",
+      "identity-header:x-qm-app-host",
+      "identity-header:x-qm-client-ip",
+      "outbound-host:api.machines.dev",
+      "outbound-host:dashboard.porter.run",
+      "route:POST /v1/apps",
+      "route:match proxyAdminApp /v1/admin/apps/ /proxy GET HEAD POST PUT PATCH DELETE",
+      "route:match proxyApp /d/",
+      "spawn:git",
+      "tool-action:apps.publish",
+      "tool-action:apps.share",
+      "tool:apps",
+      "web-ui-view:apps",
+      "web-ui-view:app",
+      "route:POST /v1/apps/:id/connectors",
+      "identity-header:x-qm-render-app-token",
+      "outbound-host:api.render.com",
+      "outbound-host:dashboard.render.com"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-23": {
+    "name": "来客（組織の外の人で、アプリにだけサインインできる人）の招待とサインイン",
+    "level": "medium",
+    "parent": "REQ-22",
+    "surfaces": [],
+    "origin": "upstream",
+    "state": "current",
+    "note": "画面の一覧の S-0120 は PRM-11。"
+  },
+  "REQ-24": {
+    "name": "アプリをそれ自身のアドレスで出す",
+    "level": "medium",
+    "parent": "REQ-22",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-25": {
+    "name": "共有の知らせ",
+    "level": "medium",
+    "parent": "REQ-22",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-26": {
+    "name": "アプリの箱を動かし続ける",
+    "level": "medium",
+    "parent": "REQ-22",
+    "surfaces": ["route:POST /v1/apps/:id/always-on", "sweeper:fly-peer-termination", "sweeper:var:idleSweeper"],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-27": {
+    "name": "モデルと費用",
+    "chapter": "L14",
+    "level": "large",
+    "parent": "",
+    "covers": ["src/model", "src/ratelimit"],
+    "surfaces": [
+      "admin-view:models",
+      "admin-view:spend",
+      "custom-protocol:anthropic",
+      "custom-protocol:openai",
+      "custom-protocol:openai-responses",
+      "dependency:@anthropic-ai/tokenizer",
+      "dependency:@earendil-works/pi-ai",
+      "dependency:@earendil-works/pi-coding-agent",
+      "identity-header:x-api-key",
+      "model-provider:anthropic",
+      "model-provider:openai",
+      "model-provider:openrouter",
+      "outbound-host:api.anthropic.com",
+      "outbound-host:api.openai.com",
+      "outbound-host:auth.openai.com",
+      "outbound-host:claude.ai",
+      "outbound-host:console.anthropic.com",
+      "outbound-host:openrouter.ai",
+      "outbound-host:platform.claude.com",
+      "outbound-host:platform.openai.com",
+      "route:DELETE /v1/admin/custom-providers/:provider",
+      "route:DELETE /v1/admin/model-providers/:provider",
+      "route:DELETE /v1/admin/model-providers/:provider/saved",
+      "route:DELETE /v1/admin/model-registry/:model",
+      "route:GET /v1/admin/custom-providers",
+      "route:GET /v1/admin/model-providers",
+      "route:GET /v1/admin/model-registry",
+      "route:GET /v1/admin/spend",
+      "route:POST /v1/admin/model-registry/:model/enable",
+      "route:POST /v1/admin/model-registry/lookup",
+      "route:POST /v1/browser-model/chat/completions",
+      "route:PUT /v1/admin/custom-providers/:provider",
+      "route:PUT /v1/admin/model-providers/:provider",
+      "route:PUT /v1/admin/model-registry/:model",
+      "sweeper:spend-refresh",
+      "tool-action:runtime.set",
+      "tool:runtime",
+      "web-ui-view:settings",
+      "route:GET /v1/sandbox-model/v1/models",
+      "route:POST /v1/sandbox-model/v1/chat/completions",
+      "route:POST /v1/sandbox-model/v1/messages",
+      "route:POST /v1/sandbox-model/v1/responses",
+      "route:POST /v1/sandbox-model/v1/embeddings",
+      "admin-view:my-spend",
+      "route:GET /v1/spend"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-28": {
+    "name": "ブラウザのモデルの支出を予算に数える",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-8",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-29": {
+    "name": "本番の運用",
+    "chapter": "B1",
+    "level": "large",
+    "parent": "",
+    "home": "GRD-7",
+    "origin": "amate",
+    "state": "retired"
+  },
+  "REQ-30": {
+    "name": "起動と再起動",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-6",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-31": {
+    "name": "版の入れ替え（新しい版の AMATE を起こし、古い版から仕事を引き継ぐこと）と観測",
+    "level": "medium",
+    "parent": "REQ-33",
+    "home": "layer",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-32": {
+    "name": "DB（データベース。AMATE では Postgres）の移行（DB の表の形を、新しい版に合わせて変える手順）を壊さない",
+    "level": "medium",
+    "parent": "REQ-33",
+    "home": "layer",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-33": {
+    "name": "上流との同期",
+    "chapter": "B2",
+    "level": "large",
+    "parent": "",
+    "home": "layer",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-34": {
+    "name": "core の変更はパッチが持つ",
+    "level": "medium",
+    "parent": "REQ-33",
+    "home": "layer",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-35": {
+    "name": "上流の取り込み",
+    "level": "medium",
+    "parent": "REQ-33",
+    "home": "layer",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-36": {
+    "name": "上流が足した面を見張る",
+    "level": "medium",
+    "parent": "REQ-33",
+    "home": "layer",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-37": {
+    "name": "門そのものが腐らない",
+    "level": "medium",
+    "parent": "REQ-33",
+    "home": "layer",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-38": {
+    "name": "portal の画面は日本語",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-3",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-39": {
+    "name": "受信箱の同期は、持ち主が元に届かないあいだ AI を起こさない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "home": "GRD-6",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-40": {
+    "name": "受信箱の同期は、前回のあとに新着が無ければ AI を起こさない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-41": {
+    "name": "監査",
+    "chapter": "L13",
+    "level": "large",
+    "parent": "",
+    "home": "GRD-4",
+    "origin": "upstream",
+    "state": "retired"
+  },
+  "REQ-42": {
+    "name": "AI と会話する",
+    "chapter": "L1",
+    "level": "large",
+    "parent": "",
+    "covers": [
+      "plugins/web-ui",
+      "src/api",
+      "src/agent",
+      "src/core",
+      "src/notifications",
+      "src/personas",
+      "src/policy",
+      "src/resolution",
+      "src/runs",
+      "src/security",
+      "src/sessions",
+      "src/swarms",
+      "src/tools",
+      "src/web",
+      "src/voice"
+    ],
+    "surfaces": [
+      "route:GET /v1/admin/sessions",
+      "route:GET /v1/admin/sessions/:id",
+      "route:GET /v1/conversations",
+      "route:GET /v1/conversations/:id",
+      "route:POST /v1/conversations/:id",
+      "dependency:@earendil-works/pi-agent-core",
+      "dependency:@earendil-works/pi-web-ui",
+      "dependency:@mariozechner/mini-lit",
+      "dependency:@tanstack/ai-client",
+      "dependency:dockview-core",
+      "dependency:dompurify",
+      "dependency:fastify",
+      "dependency:lit",
+      "dependency:lru-cache",
+      "dependency:lucide",
+      "dependency:marked",
+      "dependency:mermaid",
+      "dependency:morphdom",
+      "dependency:typebox",
+      "dependency:zod",
+      "route:GET /v1/web/shares/internal/:token",
+      "route:GET /v1/web/shares/external/:token",
+      "route:GET /v1/sessions",
+      "route:GET /v1/sessions/:id/items/:seq",
+      "route:POST /v1/runs/:id/signal",
+      "route:POST /v1/sessions/:id",
+      "route:POST /v1/sessions/:id/fork",
+      "route:POST /v1/sessions/:id/share",
+      "route:POST /v1/sessions/:id/title",
+      "route:POST /v1/web/turn",
+      "plugin:web-ui",
+      "route:GET /v1/admin/sessions/:id/llm",
+      "route:GET /v1/runs",
+      "route:GET /v1/runs/:id",
+      "route:GET /v1/runs/:id/events",
+      "route:GET /v1/web/events",
+      "route:GET /v1/sessions/:id",
+      "route:GET /v1/sessions/search",
+      "route:GET /v1/shared-sessions/:token",
+      "route:GET /v1/shared-sessions/:token/files/:fileId",
+      "route:GET /v1/public-shares/:token",
+      "route:GET /v1/public-shares/:token/files/:fileId",
+      "route:POST /v1/turns",
+      "sweeper:approval-deliveries",
+      "sweeper:deploy-drain",
+      "sweeper:lease:REAPER_LEASE_KEY",
+      "sweeper:orphaned-signals",
+      "sweeper:run-results",
+      "sweeper:session-returns",
+      "sweeper:wake-sweep",
+      "tool-action:context.compact",
+      "tool-action:goal.create",
+      "tool-action:goal.get",
+      "tool-action:goal.update",
+      "tool-action:sessions.fork",
+      "tool-action:sessions.list",
+      "tool-action:sessions.read",
+      "tool-action:sessions.send_message",
+      "tool-action:subagents.open",
+      "tool-action:subagents.read",
+      "tool-action:subagents.send_message",
+      "tool-action:subagents.wait",
+      "tool:context",
+      "tool:finish_silently",
+      "tool:goal",
+      "tool:history",
+      "tool:sessions",
+      "tool:subagents",
+      "web-ui-view:chats",
+      "web-ui-view:contexts",
+      "web-ui-view:personas",
+      "route:POST /v1/reach",
+      "route:POST /v1/web/runs/:id/signal",
+      "route:POST /v1/sessions/:id/expand",
+      "route:GET /v1/sessions/:id/side-chats",
+      "web-ui-view:meetings",
+      "route:GET /v1/web/meetings",
+      "route:POST /v1/web/meetings",
+      "route:GET /v1/web/meeting-calendar",
+      "route:GET /v1/web/meeting-agenda",
+      "route:POST /v1/web/meetings/:id/speech",
+      "route:POST /v1/web/meetings/:id/stop",
+      "route:POST /v1/web/meetings/:id/alive",
+      "route:GET /v1/web/meetings/:id",
+      "route:PUT /v1/web/meetings/:id/notes",
+      "route:POST /v1/web/meetings/:id/share",
+      "route:GET /v1/admin/sessions/:id/items/:seq"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-43": {
+    "name": "作業場と道具（サンドボックス・ファイル）",
+    "chapter": "L6",
+    "level": "large",
+    "parent": "",
+    "covers": [
+      "src/acl",
+      "src/auto-pilot",
+      "src/egress-authz-main.ts",
+      "src/environments",
+      "src/files",
+      "src/playgrounds",
+      "src/processes",
+      "src/sandbox",
+      "src/sandbox-provider.ts"
+    ],
+    "surfaces": [
+      "route:POST /v1/environments",
+      "route:POST /v1/environments/attach",
+      "dependency:@aws-crypto/sha256-js",
+      "dependency:@aws-sdk/credential-provider-node",
+      "dependency:@fly/sprites",
+      "dependency:@grpc/grpc-js",
+      "dependency:@grpc/proto-loader",
+      "dependency:@smithy/signature-v4",
+      "dependency:@superserve/sdk",
+      "dependency:e2b",
+      "dependency:modal",
+      "dependency:porter-sandbox",
+      "dependency:tar-stream",
+      "dependency:ws",
+      "identity-header:proxy-authorization",
+      "identity-header:x-aws-proxy-auth",
+      "outbound-host:agent37.com",
+      "outbound-host:api.agent37.com",
+      "outbound-host:api.digitalocean.com",
+      "outbound-host:api.smolmachines.com",
+      "outbound-host:awscli.amazonaws.com",
+      "outbound-host:console.superserve.ai",
+      "outbound-host:smolmachines.com",
+      "route:GET /v1/sessions/:id/background",
+      "route:GET /v1/sessions/:id/background/:pid/output",
+      "route:GET /v1/admin/egress",
+      "route:GET /v1/admin/sandboxes/:scopeId",
+      "route:POST /v1/admin/sandboxes/:scopeId",
+      "sandbox-backend:agent37",
+      "sandbox-backend:aws",
+      "sandbox-backend:do-managed-agents",
+      "sandbox-backend:e2b",
+      "sandbox-backend:local",
+      "sandbox-backend:modal",
+      "sandbox-backend:porter",
+      "sandbox-backend:smolmachines",
+      "sandbox-backend:sprites",
+      "sandbox-backend:superserve",
+      "sweeper:egress-audit-relay",
+      "sweeper:lease:PROCESS_REAPER_LEASE_KEY",
+      "sweeper:lease:sandbox:deep-idle-reaper",
+      "tool-action:background.stop",
+      "tool:background",
+      "tool:execute",
+      "tool:sandbox",
+      "sandbox-backend:render",
+      "dependency:@renderinc/sdk"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-44": {
+    "name": "定期実行ときっかけ",
+    "chapter": "L2",
+    "level": "large",
+    "parent": "",
+    "covers": ["src/cron", "src/monitors", "src/triggers", "src/wake", "src/webhooks"],
+    "surfaces": [
+      "admin-view:crons",
+      "dependency:@date-fns/tz",
+      "dependency:date-fns",
+      "dependency:pg-boss",
+      "identity-header:x-hub-signature-256",
+      "route:match cronById /v1/crons/ / GET PATCH DELETE",
+      "route:GET /v1/webhooks",
+      "route:POST /v1/crons/:id/disable",
+      "route:POST /v1/crons/:id/run",
+      "route:GET /v1/crons",
+      "route:GET /v1/crons/:id/runs",
+      "route:GET /v1/webhooks/:id/events",
+      "route:POST /v1/crons/:id/destination",
+      "route:POST /v1/webhooks/:id/disable",
+      "route:POST /v1/webhooks/incoming/:id",
+      "route:PUT /v1/admin/crons/:id/destination",
+      "route:PUT /v1/admin/crons/:id/runtime",
+      "sweeper:monitor",
+      "sweeper:monitor-retention",
+      "sweeper:scheduler",
+      "sweeper:scheduler lease guard",
+      "tool-action:cron.delete",
+      "tool-action:cron.disable",
+      "tool-action:cron.get",
+      "tool-action:cron.list",
+      "tool-action:cron.patch",
+      "tool-action:cron.retarget",
+      "tool-action:cron.run",
+      "tool-action:cron.runs",
+      "tool-action:cron.share",
+      "tool-action:webhook.disable",
+      "tool-action:webhook.list",
+      "tool:cron",
+      "tool:webhook",
+      "trigger:Cron",
+      "trigger:Monitor",
+      "trigger:Webhook",
+      "web-ui-view:crons",
+      "web-ui-view:webhooks",
+      "webhook-scheme:github",
+      "webhook-scheme:hmac-sha256",
+      "webhook-scheme:linear",
+      "webhook-scheme:slack",
+      "webhook-scheme:stripe",
+      "route:GET /v1/admin/crons/:id"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-45": {
+    "name": "受信箱（届いた仕事を AI が片付ける）",
+    "chapter": "L3",
+    "level": "large",
+    "parent": "",
+    "covers": ["src/loops", "src/suggestions"],
+    "surfaces": [
+      "route:GET /v1/loops/:id/items",
+      "route:GET /v1/loops/:id/items/:itemId",
+      "route:PATCH /v1/loops/:id",
+      "route:POST /v1/loops/:id/fire",
+      "route:POST /v1/loops/:id/outputs/:outputId/decide",
+      "loop-source:slack",
+      "route:GET /v1/inbox",
+      "route:GET /v1/loops/:id/items/:itemId/image",
+      "trigger:Loop",
+      "web-ui-pane:inboxView",
+      "web-ui-view:inbox",
+      "web-ui-view:loops"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-46": {
+    "name": "ファイル",
+    "level": "medium",
+    "parent": "REQ-43",
+    "surfaces": [
+      "admin-view:files",
+      "route:GET /v1/admin/files",
+      "route:GET /v1/admin/files/download",
+      "route:GET /v1/admin/files/read",
+      "route:GET /v1/files",
+      "route:GET /v1/files/:id/content",
+      "dependency:@aws-sdk/client-s3",
+      "dependency:@aws-sdk/s3-request-presigner",
+      "dependency:@codemirror/language",
+      "dependency:@codemirror/language-data",
+      "dependency:@codemirror/search",
+      "dependency:@codemirror/state",
+      "dependency:@codemirror/view",
+      "dependency:@lezer/highlight",
+      "dependency:jszip",
+      "dependency:officeparser",
+      "dependency:papaparse",
+      "identity-header:x-amz-checksum-sha256",
+      "route:GET /v1/files/by-name/content",
+      "route:POST /v1/admin/files/upload",
+      "sweeper:file uploads",
+      "sweeper:var:blobSweeper",
+      "tool-action:files.read",
+      "tool-action:files.share",
+      "tool-action:files.write",
+      "tool:attach",
+      "tool:files",
+      "web-ui-view:files"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-525（POST /api/blobs）の sha の断りは PRM-908 が持ち、上流の試験 test/web-uploads.test.ts が確かめる。サインインしていない呼びと署名の呼びへの 401 は src/api/server.ts の全体の門（PRM-198）が返し、src/api/routes/blobs.ts の usesBrowserSession には届かないので、PRM-908 に入れていない。A-511 のプレイグラウンドが HTML のファイルだけを開くことは PRM-903 が持つ。"
+  },
+  "REQ-47": {
+    "name": "スキル（AI に仕事のやり方を教える、本文とファイルの組）",
+    "chapter": "L4",
+    "level": "large",
+    "parent": "",
+    "covers": ["src/skills"],
+    "surfaces": [
+      "admin-view:skills",
+      "route:DELETE /v1/skills/:id",
+      "route:POST /v1/skills/:id/restore",
+      "route:PUT /v1/skills/:id",
+      "plugin:onboarding",
+      "route:DELETE /v1/admin/skill-packs/:id",
+      "route:DELETE /v1/admin/skills/:id",
+      "route:GET /v1/admin/skill-packs",
+      "route:GET /v1/admin/skill-packs/:id/catalog",
+      "route:GET /v1/admin/skills/:id",
+      "route:PATCH /v1/admin/skill-packs/:id",
+      "route:POST /v1/admin/skill-packs",
+      "route:POST /v1/admin/skill-packs/:id/import",
+      "route:POST /v1/admin/skill-packs/:id/sync",
+      "sweeper:skill-sync",
+      "tool-action:skills.share",
+      "tool:skills",
+      "web-ui-view:skills"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-48": {
+    "name": "記憶と検索",
+    "chapter": "L5",
+    "level": "large",
+    "parent": "",
+    "covers": ["src/memory", "src/search"],
+    "surfaces": [
+      "admin-view:memory",
+      "route:GET /v1/admin/memory",
+      "route:POST /v1/memory/facts",
+      "route:POST /v1/memory/search",
+      "route:POST /v1/search",
+      "route:GET /v1/resources/search",
+      "route:GET /v1/admin/memory/scopes",
+      "tool-action:memory.search",
+      "tool:memory",
+      "web-ui-view:memory"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-49": {
+    "name": "Slack で使う",
+    "chapter": "L9",
+    "level": "large",
+    "parent": "",
+    "covers": ["src/delivery", "src/reach", "src/slack", "src/surface-cache", "src/surfaces"],
+    "surfaces": [
+      "admin-view:ackemoji",
+      "admin-view:judgments",
+      "admin-view:slack-settings",
+      "dependency:@slack/bolt",
+      "dependency:@slack/socket-mode",
+      "dependency:@slack/web-api",
+      "dependency:emoji-datasource",
+      "identity-header:x-slack-request-timestamp",
+      "identity-header:x-slack-signature",
+      "outbound-host:api.slack.com",
+      "outbound-host:slack.com",
+      "route:DELETE /v1/admin/slack-installation",
+      "route:GET /v1/admin/ack-emoji-picks",
+      "route:GET /v1/admin/ambient-judgments",
+      "route:GET /v1/admin/slack-emoji",
+      "route:GET /v1/admin/slack-installation",
+      "route:GET /v1/admin/slack-mirror",
+      "route:GET /v1/admin/slack-mirror/messages",
+      "route:POST /slack/events",
+      "route:POST /v1/admin/slack-installation/start",
+      "route:POST /v1/deliveries/:id/ack",
+      "route:POST /v1/deliveries/ack-by-key",
+      "route:POST /v1/slack/managed/events",
+      "route:PUT /v1/admin/slack-installation",
+      "sweeper:slack envelope replay",
+      "sweeper:slack session status",
+      "tool-action:slack.delete",
+      "tool-action:slack.edit",
+      "tool-action:slack.post",
+      "tool-action:slack.reach",
+      "tool-action:slack.react",
+      "tool-action:slack.read_thread",
+      "tool-action:slack.search",
+      "tool-action:slack.whats_new",
+      "tool:slack"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-50": {
+    "name": "鍵と資格情報",
+    "level": "medium",
+    "parent": "REQ-17",
+    "surfaces": [
+      "admin-view:credentials",
+      "admin-view:keychain",
+      "route:GET /v1/admin/keychain",
+      "route:POST /v1/keychain/asks",
+      "dependency:@aws-sdk/client-secrets-manager",
+      "dependency:@aws-sdk/client-sts",
+      "route:POST /v1/keychain/drops/:id",
+      "plugin-route:portal POST /drop/:",
+      "identity-header:x-qm-actor",
+      "route:POST /v1/keychain/approvals/:id",
+      "route:GET /v1/admin/scopes/:scope/credential-usage",
+      "web-ui-view:keychain"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-51": {
+    "name": "サインインと利用者",
+    "chapter": "L10",
+    "level": "large",
+    "parent": "",
+    "covers": [
+      "plugins/auth",
+      "plugins/onboarding",
+      "src/auth",
+      "src/directory",
+      "src/identity",
+      "src/onboarding",
+      "src/teams"
+    ],
+    "surfaces": [
+      "admin-view:user",
+      "admin-view:users",
+      "route:GET /v1/admin/directory",
+      "route:GET /v1/admin/users",
+      "dependency:jose",
+      "identity-header:authorization",
+      "identity-header:cookie",
+      "identity-header:set-cookie",
+      "identity-header:x-admin-actor",
+      "identity-header:x-agent-capability",
+      "identity-header:x-as-principal",
+      "identity-header:x-content-sha256",
+      "identity-header:x-portal-identity",
+      "identity-header:x-signature",
+      "identity-header:x-timestamp",
+      "outbound-host:accounts.google.com",
+      "outbound-host:api.resend.com",
+      "plugin-route:auth GET /authorize",
+      "plugin-route:auth POST /authorize",
+      "plugin-route:auth GET /readyz",
+      "plugin-route:auth POST /token",
+      "plugin-route:auth GET /verify",
+      "plugin-route:auth POST /verify",
+      "plugin-route:portal * /auth/admin-login",
+      "plugin-route:portal GET /auth/callback",
+      "plugin-route:portal * /auth/desktop",
+      "plugin-route:portal * /auth/desktop/redeem",
+      "plugin-route:portal GET /auth/login",
+      "plugin-route:portal GET /auth/trusted/*",
+      "plugin-route:portal GET <AUTH_BROKER_PREFIX>/authorize",
+      "plugin-route:portal GET <AUTH_BROKER_PREFIX>/verify",
+      "plugin-route:portal POST <AUTH_BROKER_PREFIX>/authorize",
+      "plugin-route:portal POST <AUTH_BROKER_PREFIX>/verify",
+      "plugin:auth",
+      "plugin:chassis",
+      "plugin:portal",
+      "route:DELETE /v1/admin/grants/:principalId",
+      "route:DELETE /v1/admin/principal-links/:principalId",
+      "route:GET /v1/admin/principal-links",
+      "route:GET /v1/admin/users/:principalId",
+      "route:GET /v1/admin/whoami",
+      "route:GET /v1/auth/broker/email-allowed",
+      "route:POST /v1/admin/principal-links",
+      "route:POST /v1/admin/users/invite",
+      "route:POST /v1/auth-audit",
+      "route:POST /v1/auth/broker/sessions/use",
+      "route:POST /v1/principals/:id/deactivate",
+      "route:DELETE /v1/admin/external-users/:email",
+      "route:POST /v1/admin/external-users"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-52": {
+    "name": "危ない指示と外への通信を止める",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-10",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-53": {
+    "name": "管理画面と組織の設定",
+    "chapter": "L15",
+    "level": "large",
+    "parent": "",
+    "covers": ["src/admin", "src/decisions", "src/feature-flags.ts"],
+    "surfaces": [
+      "admin-view:customize",
+      "admin-view:governance",
+      "admin-view:onboarding",
+      "agent-api:GET /v1/admin/crons|apps|skills?scope=",
+      "plugin-route:portal POST /auth/impersonate",
+      "route:GET /v1/admin/resources",
+      "route:GET /v1/admin/security/flags",
+      "route:POST /v1/admin/grants",
+      "route:POST /v1/admin/impersonate",
+      "route:POST /v1/admin/users/:principalId/reset",
+      "route:PUT /v1/admin/users/:principalId/onboarding",
+      "route:GET /v1/admin/crons",
+      "route:GET /v1/admin/apps",
+      "route:GET /v1/admin/skills"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-54": {
+    "name": "運用の監視",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-6",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-55": {
+    "name": "スキルの本文とファイルは、公開した（確かめて AI が使える状態にした）あとに書き換えられたまま AI に渡らない",
+    "level": "medium",
+    "parent": "REQ-47",
+    "home": "GRD-9",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-56": {
+    "name": "パック（リポジトリから取り込むスキルの束。リポジトリは、git という道具でファイルを版ごとに残す保管所）から作業場に書き出すファイルも、書き換えられたまま作業場に出ない",
+    "level": "medium",
+    "parent": "REQ-47",
+    "origin": "amate",
+    "state": "planned",
+    "note": "束は別の表（skill_bundles）にあり、署名の外。束の hash は取り込みのときに作るだけで、読むときに確かめない。行の status・scopeId・grantedCapabilities・pack も署名の外。"
+  },
+  "REQ-57": {
+    "name": "エラーの報告は、利用者の情報を外の業者に出さない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-10",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-58": {
+    "name": "複数人の共有の会話で、AI は人どうしの議論を奪わない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-59": {
+    "name": "Web の画面に出すモデルを、組織が選んだもの（Opus 5.5 と Sonnet 5.5）に絞る",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-8",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-60": {
+    "name": "監査の記録は、再起動しても消えず、二度書いても 1 行になる",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-4",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-61": {
+    "name": "管理者は、誰が・いつ・何をしたかを絞り込んで探し、表計算に書き出せる",
+    "level": "medium",
+    "parent": "REQ-156",
+    "surfaces": ["admin-view:audit", "route:GET /v1/admin/audit"],
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-62": {
+    "name": "サインインの成功・失敗・サインアウトが、理由と出どころとともに残る",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-4",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-63": {
+    "name": "管理者の強い操作（権限を与える・外す）は必ず残り、権限の無い人の求めは記録を汚さない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-4",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-64": {
+    "name": "外への通信は、クラウドの管理用の住所や内部の住所に届かない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-10",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-65": {
+    "name": "通行証の無い・偽の・期限切れの通信と、名前を引けない通信は、止める側に倒れる",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-10",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-66": {
+    "name": "安全の構えは、狭い範囲（人・チャンネル・組織のように、設定と記録を分ける単位）で強められても、組織の床より弱められない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-2",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-67": {
+    "name": "プライベートチャンネル（招かれた人だけが入れるチャンネル）には、そのメンバーしか届かない",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-2",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-68": {
+    "name": "定期実行は、決めた時に 1 度だけ動き、止めた・しまったものは動かない",
+    "level": "medium",
+    "parent": "REQ-44",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-69": {
+    "name": "暦で決めた定期実行は、その土地の時刻で動く",
+    "level": "medium",
+    "parent": "REQ-44",
+    "surfaces": ["dependency:croner"],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-70": {
+    "name": "定期実行は決めた場で動いて決めた相手に届く",
+    "level": "medium",
+    "parent": "REQ-44",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-71": {
+    "name": "外からのきっかけ（webhook・見張り）は、確かめた新しい届けでだけ動き、外の文を指示にしない",
+    "level": "medium",
+    "parent": "REQ-44",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-72": {
+    "name": "持ち主がいなくなった・無効になったきっかけは、回を動かさず止める側に倒れる",
+    "level": "medium",
+    "parent": "REQ-44",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-73": {
+    "name": "外部サービスの鍵を使う頼みは、持ち主だけが決められ、決まるのも期限切れになるのも 1 度だけ",
+    "level": "medium",
+    "parent": "REQ-17",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-74": {
+    "name": "鍵の承認のカードは、持ち主でない人・外れた人・期限の切れた頼みに許しを出さず、頼みの出た場所にだけ届く",
+    "level": "medium",
+    "parent": "REQ-17",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-75": {
+    "name": "接続の同意のリンクは、宛てた本人だけが 1 度だけ使え、非公開の接続を広げず、リンクを作る同意用の印で他の操作はできない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-76": {
+    "name": "組織の接続のアプリの秘密は、保存時に暗号化され画面に出ず、止めた接続は使えない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "home": "GRD-5",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-77": {
+    "name": "会話は、参加している人だけが読み・探し・続けられ、プロジェクトから外れた人は読むことも題名を変えることも捨てることもできない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-057（POST /v1/conversations/:id）は src/api/routes/surface.ts の patchAgentConversation で、PRM-975 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401、会話にいない人の印を 404 で断り、題が変わらないことを確かめる。"
+  },
+  "REQ-78": {
+    "name": "共有した会話の写しには、見せてよい発言と届けた添付だけが載り、見られるのは、写した部分のすべてに参加していた人が作った写しだけ",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-79": {
+    "name": "利用者の止めは、回（人が AI に頼んでから AI が答えるまで）を受け持つ側が替わっても、伝えるのに失敗しても消えず、必ず効く",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-80": {
+    "name": "1 つの会話で同時に動く回は 1 つだけで、受け持ちの印の合わない側は回を動かせない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-81": {
+    "name": "同じ頼みとやり直した回は、二度動かず、同じ投稿を二度出さない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-82": {
+    "name": "受信箱は、入った本人のものだけが開き、項目はそのループを扱える人にだけ見える",
+    "level": "medium",
+    "parent": "REQ-45",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-520（POST /v1/inbox/selection）。操作の一覧の A-526（POST /api/turn）の受信箱への回の旗の断りは PRM-910 が持ち、上流の試験 test/web-turn-browser.test.ts が確かめる。同じ試験が確かめる steer と承認の旗の断りは約束に入れていない。"
+  },
+  "REQ-83": {
+    "name": "ループは 1 つの項目に 1 度だけ取り組み、1 つの出力を 1 度だけ送り出し、受け持ちを失った側は項目も出力も仕上げられない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-84": {
+    "name": "止めたループは動かず、手順書に無い送り出しや許しの無い送り出しは人に断りなく出ない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-85": {
+    "name": "受信箱から送る返事は、人が決めた文と口のまま出て、AI が書いた呼び出しで人を呼ばない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-86": {
+    "name": "受信箱のカードは、待っている話への本人の新しい返事でだけ閉じ、古い返事や別の会話や読めなかった元では閉じない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-87": {
+    "name": "個人の記憶は、本人の会話と本人の画面にだけ出て、チャンネルの会話や別の人には出ない",
+    "level": "medium",
+    "parent": "REQ-48",
+    "home": "GRD-2",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-88": {
+    "name": "記憶を別の会話に出すときは、出す先の今の参加者のだれもが、元の会話で見てよかった事柄だけを出す",
+    "level": "medium",
+    "parent": "REQ-48",
+    "home": "GRD-2",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-89": {
+    "name": "記憶は会話で決まったノートにだけ書かれ、AI も会話の文も、書く先と出所の印を変えられない",
+    "level": "medium",
+    "parent": "REQ-48",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-90": {
+    "name": "記憶を消す・書き換える・履歴の古い版に戻すと、そのとおりに残り、消した事柄も後から付けた制限も戻らない",
+    "level": "medium",
+    "parent": "REQ-48",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-91": {
+    "name": "検索は、一緒に探すすべての人に見えるものだけを返す",
+    "level": "medium",
+    "parent": "REQ-48",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-92": {
+    "name": "作業場と、その中で動く処理は、持ち主（人・チャンネル・組織）ごとに分かれ、別の持ち主からは見ることも動かすこともできない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-93": {
+    "name": "作業場の中からは、作業場の外のファイルと、許していない外の宛先には届かない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-10",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-94": {
+    "name": "作業場に渡した鍵は、渡した命令だけが使い、作業場の中と処理の一覧に残らない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-5",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-95": {
+    "name": "ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "applies_to": ["REQ-46"],
+    "note": "操作の一覧の A-510（GET /api/files/by-name/content）と A-511（GET /api/playgrounds/:id）の、見えないファイルの断りは PRM-902・911 が持ち、上流の試験 test/file-content-browser.test.ts と、同じ file の末尾に AMATE が足した試験（パッチ 0620）が確かめる。"
+  },
+  "REQ-96": {
+    "name": "命令と裏で動く処理は、時間の上限と期限で止まり、しまった作業場はもう動かない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-6",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-97": {
+    "name": "本人の鍵（話している人のログイン）は、共有の作業場と使い捨ての作業場では使えず、命令に渡す鍵は、命令が動くと決まるまで使った印が付かない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-5",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-98": {
+    "name": "使っていない作業場は止まって費用が止まり、止めても作業場の中身は次に使うときに戻る",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-99": {
+    "name": "消した作業場は、作業場の実体（作業場を動かす箱や機械）と中身の写しまで消え、ほかの作業場は消えない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-100": {
+    "name": "ログインの鍵のファイルは、作業場の中身の写しと分けて置かれ、置き場を整えるときに消えない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-5",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-101": {
+    "name": "名前を付けた作業場に別の会話をつなげられるのは、名前を付けた人だけ",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-102": {
+    "name": "Slack から届く合図（投稿やボタンを押したことの知らせ）は、Slack の署名と時刻が合うものだけが AI を動かし、同じ投稿の合図は AI を 1 度だけ動かす",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-103": {
+    "name": "AI が頼みを受けるのは社内の人と許した人で、外の人は社内の人として扱わない",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-104": {
+    "name": "AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-2",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-105": {
+    "name": "AI の投稿は、送り直したときも AMATE を入れ替えた後も、1 度だけ出る",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-106": {
+    "name": "AI の投稿は名指した人だけを呼び、チャンネルの全員を呼ぶ呼び出し（@here など）ではだれも呼ばない",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-107": {
+    "name": "AI がほかの人・チャンネル・グループ DM に送るのは、頼んだ人が自分で送れる相手だけ",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-108": {
+    "name": "メールで届くサインインのリンクは、許した人にだけ届き、1 度だけ、期限の内だけ使える",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-109": {
+    "name": "サインインは、始めた画面と登録した戻り先でだけ終わり、パスワードでも前にサインインしたブラウザでも、許していない人は入れない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-110": {
+    "name": "AMATE の画面からの読み書きは、サインインした本人の名前でだけ動き、ほかの人の名前では動かない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-526（POST /api/turn）の、送り手と届け先をサーバが書くことは PRM-909 が持ち、上流の試験 test/web-turn-browser.test.ts が確かめる。A-509（GET /v1/directory/channels。画面からは GET /api/directory/channels が src/api/browser-session.ts:40 で写る）の、名指した principalId と portal の印の突き合わせは、道の札 actor: \"query.principalId\"（src/api/routes/directory.ts:210-215）と src/api/server.ts:223-245 の gate が行い、REQ-334 の PRM-1021 が持つ。試験は上流の test/portal-identity-gate.test.ts の 1 本で、/api の写しを通らず、x-portal-identity の見出しで core の道を直に叩く。"
+  },
+  "REQ-111": {
+    "name": "外した人（退職した人など）は、社内の人として扱われない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-112": {
+    "name": "管理者として扱われるのは、管理者の権限を与えた人だけ",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-113": {
+    "name": "2 つのサインイン（Slack とメールなど）を同じ人としてつなぐのは管理者だけで、つないでも、ほかの人の名前では動かない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-209（DELETE /v1/admin/principal-links/:principalId）は src/api/routes/admin/principal-links.ts の deletePrincipalLink で、PRM-989 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、組織の管理者でない carol の求めを 403 で断り、結び付けと監査が変わらないことを確かめる。"
+  },
+  "REQ-114": {
+    "name": "AI の費用は、人ごとと組織全体に予算の上限を決められ、上限に届くと、その先の求めは AI に渡らない",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-6",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-115": {
+    "name": "1 人が決めた時間の中で AI に送れる求めの数には、上限がある",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-6",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-116": {
+    "name": "管理者が足したモデルは、AI の提供元（Anthropic・OpenAI など、モデルを出す会社）で使えると確かめた後にだけ使え、確かめた後に設定かモデルの鍵（AI の提供元のモデルを使うための鍵）が変わると、確かめ直すまで使えない",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-8",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-117": {
+    "name": "組織が許していないモデルと AI を動かす仕組み（ハーネス: Pi・Claude Code・Codex など）は、求めても使われない",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-8",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-118": {
+    "name": "組織のモデルの鍵（管理者が登録したモデルの鍵）は、管理者だけが登録して消せ、暗号にして保存し、画面にも答えにも出ない",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-5",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-119": {
+    "name": "本人のモデルの鍵（本人が登録したモデルの鍵）で動く求めは、その鍵だけを使い、鍵が使えなくなっても、組織のモデルの鍵にもほかの提供元のモデルの鍵にも移らない",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-8",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-120": {
+    "name": "アプリを開けるのは、持ち主と、持ち主が共有した相手（人・チャンネル・グループ・組織）だけで、共有を外すと、その相手は開けなくなる",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-121": {
+    "name": "新しく公開したアプリは、どの会話で公開しても持ち主だけが開け、ほかの人が開けるのは、持ち主が公開とは別に共有した後だけ",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-122": {
+    "name": "アプリを直せるのは、持ち主と、直せる共有を受けた相手と、アプリを作ったチャンネルに今いる人だけ",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-123": {
+    "name": "アプリは、見る人の AMATE のサインインを使えず、AMATE の画面の権限も持たない",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-5",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-124": {
+    "name": "公開したアプリが AMATE の預かる外部サービスの鍵を使えるのは、アプリが動いていて、公開した人が組織にいて、管理者がアプリに使うことを許している間だけ",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-5",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-125": {
+    "name": "片づけたアプリは、持ち主も共有された人も開けず、戻すときは、アプリの今の版を当て直した後にだけ開けるようになる",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-126": {
+    "name": "AI が会話で使えるスキルは、DM では本人の、チャンネルではそのチャンネルの、どの会話でも組織のスキルと、人から人へ共有したスキルのうち会話にいる人がみな使ってよいものだけで、ほかの人の個人のスキル（1 人が持ち主のスキル）は使えない",
+    "level": "medium",
+    "parent": "REQ-47",
+    "home": "GRD-2",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-127": {
+    "name": "スキルを直して片づけられるのは、個人のスキルでは持ち主の人、プライベートチャンネルとグループのスキルでは今の参加者だけで、組織を持ち主にしたスキルにできるのは管理者だけ",
+    "level": "medium",
+    "parent": "REQ-47",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-128": {
+    "name": "片づけたスキル（使うのを止めて、記録だけ残したスキル）は AI に渡らず、戻せるのは、そのスキルを直せる人だけ",
+    "level": "medium",
+    "parent": "REQ-47",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-129": {
+    "name": "スキルのファイルは、作業場の中のそのスキルの置き場所にだけ書き出され、ほかのスキルのファイルも、スキルの本文も書き換えない",
+    "level": "medium",
+    "parent": "REQ-47",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-130": {
+    "name": "管理画面を使えるのは組織の管理者だけで、管理者を増やす・外す操作と、なりすまし（管理者がほかの人として AMATE を使うこと）を始める操作も、管理者だけができる",
+    "level": "medium",
+    "parent": "REQ-53",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-198・A-199・A-361。A-505（POST /v1/admin/users/:principalId/offboard）と A-506（POST /v1/admin/users/:principalId/reactivate）は PRM-900・901 が持ち、上流の試験 test/admin-offboard.test.ts の 1 本が確かめる。操作の一覧の A-494〜A-501（記憶の登録簿の 8 つの道）は PRM-930・931 が持つ。管理者でない人の 8 道の断りは test/memory-registry-pg.test.ts の末尾に AMATE が足した試験（パッチ 0628）が、代理中と別 origin の断りは上流の試験 test/admin-browser.test.ts が確かめる。操作の一覧の A-078（GET /v1/admin/deliveries/shadow）・A-113（DELETE /v1/admin/external-users/:email）・A-293（GET /v1/admin/skills/:id）・A-296（GET /v1/admin/slack-installation）・A-299（POST /v1/admin/slack-installation/start）は PRM-983・984・991・992・993 が持ち、test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、組織の管理者でない carol の求めを 403 で断り、状態と監査が変わらないことを確かめる。A-078 は管理画面のブラウザの道に出ていないので、署名と portal identity の道で叩く。"
+  },
+  "REQ-131": {
+    "name": "AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める",
+    "level": "medium",
+    "parent": "REQ-53",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-494〜A-501 の AI の印の回は PRM-932・933 が持ち、上流の試験 test/memory-registry-pg.test.ts の 2 本が確かめる。"
+  },
+  "REQ-132": {
+    "name": "管理画面は、外部サービスの鍵の秘密の値を出さず、管理者が選んだ範囲の外の中身も出さない",
+    "level": "medium",
+    "parent": "REQ-53",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-133": {
+    "name": "管理画面のページは、開いたファイルの中の台本（ページの中で動くプログラム）を管理画面の権限で動かさず、フォーム（ページから書いて送る欄）の送り先とページのアドレスを外に広げず、管理者を増やす操作と、社内の人として扱う人の一覧を変える操作は、画面で管理者に尋ねてから送る",
+    "level": "medium",
+    "parent": "REQ-53",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-134": {
+    "name": "AMATE の本体（人や AI の求めを受けて、設定と記録を読み書きするサーバ）は、仕事を受け付けるのを止めると、新しい仕事を断り、受け付けた仕事と、走っている見回り（決まった間隔で動く、後片づけや、状態を確かめる仕事）が終わるまで待ち、また受け付けるようにすると、新しい仕事を受け付ける。この働きは、版の入れ替えで古い版を止めるときに使う",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-135": {
+    "name": "1 度だけするはずの仕事は、同じ仕事を重ねて頼まれても、AMATE の本体を起こし直しても 1 度だけ動き、同時に動く AMATE の台のうち 1 台だけがする仕事と、同時にしてはいけない仕事は重ならない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-136": {
+    "name": "DB の移行は、同時に何台が起きても 1 度だけ当たり、途中で失敗した移行は済んだと記録しない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-137": {
+    "name": "AMATE は失敗を黙って消さず、失敗を、原因までたどれる形でログ（AMATE が動いた跡を書き出す文）に書き、ファイルの置き場の一時の失敗を「ファイルが無い」と読み替えず、書きかけのファイルを残さない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-6",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-138": {
+    "name": "AMATE の本体は、本番の設定に欠け・使い回し・壊れがあると、悪い設定を名指して、起動か読み込みを断る",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-9",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-139": {
+    "name": "入れ替えの後の点検（入れ替えた版で、DB と各サービスと Slack と AI との会話が動くかを確かめる手順）と、準備の問い合わせ（AMATE の本体が求めを受けられるかを、外から尋ねる口）は、どこかが動いていないときに、動いていると答えない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-6",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-140": {
+    "name": "AMATE の本体は、起こすときに、保存先から設定と人の記録（止めた人と、組織の外の人の記録）を読み込めないときと、別の組織の DB につないだときは、受け付けを始めずに起動を止め、保存した設定は、起こし直した後も同じに読み戻し、機能の旗（機能を範囲ごとに入れたり切ったりする設定）は、入れた範囲だけで働く",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-141": {
+    "name": "AMATE は、記録を DB に書くときに、DB が受け付けない文字で書き込みを失敗させず、送り出すのを待っている返事は、版の入れ替えで送り手が 2 つ重なっても 2 度送らず、送り手が途中で止まっても落とさない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-142": {
+    "name": "群れ（swarm: 1 つの会話の AI が、子の AI をまとめて起こし、仕事を分けて渡す仕組み）は、停止した子に仕事を渡さず、走っていない回や受け持ちの替わった回や会話の外からの操作を断り、切った群れと期限の切れた群れでは新しい仕事を受けず、同じ求めのやり直しで子と伝言（群れの中で送り合う文）を増やさない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "surfaces": ["route:POST /v1/swarm", "route:POST /v1/sessions/:id/swarm", "sweeper:swarm-outbox"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-319。"
+  },
+  "REQ-143": {
+    "name": "裏の仕事は持ち主と記録された版の台だけが動かし、1 つの回を受け持つのは 1 か所だけで、受け持つ側が落ちた回は古い受け持ちを締め出してから取り直され、台を止めるときは回が終わるまで受け持ちを手放さない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-144": {
+    "name": "会話の記録は、会話に書く受け持ちを持つ側だけが書け、記録のある会話は空の会話として捨てられず、終わった回の返事は、送り出しの記録が無くても見回りが送り出しの列に入れる",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-145": {
+    "name": "回の終わりは 1 度だけ伝わり、失敗で終わった回の失敗の知らせは会話に 1 度だけ残り、会話の状態の知らせは最後の回が終わってから出る",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-7",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-146": {
+    "name": "参加していない人には会話の裏の仕事が見えず、参加していない人は会話を枝分かれさせられず、参加者から外れた人は会話に付ける一言を変えられず、Web の画面の口は、回の様子を見せてよいかを AMATE の本体に決めさせる",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-147": {
+    "name": "プロジェクト（Web で何人かが使う場）は、メンバーにだけ見え、メンバーがメンバーを足してチャンネルをつなぎ、持ち主だけが名前を変えてメンバーを外し、範囲を読めるかはプロジェクトの今の名簿で決まり、持ち主が無効のあいだはだれもメンバーを足せない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "retired",
+    "note": "操作の一覧の A-216・A-217・A-220。src/api/routes/projects.ts の道、src/api/app-sessions.ts の setProjectSlackChannel・renameProject、src/projects/project-store.ts の setSlackChannel・rename。断られた結び・外し・改名がプロジェクトを変えないことは、上流の試験 test/projects.test.ts の末尾に AMATE が足した試験が持つ。改名の道の app-sessions.ts の isInternal の判定は、store の isActiveMember（src/wiring.ts が同じ isInternal に結ぶ）と重なり、片方だけを抜く変異は赤にならないので、約束に入れていない。"
+  },
+  "REQ-148": {
+    "name": "定期実行と Webhook を扱えるのは、持ち主と、名簿で入る人の決まる場所の今の参加者で、見張りを外せるのは持ち主の範囲からだけで、止めた見張りは 7 日で消える",
+    "level": "medium",
+    "parent": "REQ-44",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-519（POST /v1/crons/:id/enable）。人の道は src/api/routes/crons.ts の gateSourceCron が canAdministerCron で外れた人を 404 で断る。PRM-971 が持ち、test/web-ui-crons.test.ts の末尾に AMATE が足した試験「a person who does not own a stopped cron cannot enable it…」（パッチ 0630）がブラウザの道で確かめる。AI の印（capability）の道は control.setCronEnabled が断り、状態は CRON_ERROR_STATUS の写しで人の道の 404 と違うが、試験が無いので約束に入れていない。約束の origin は amate。"
+  },
+  "REQ-152": {
+    "name": "会話のピン（会話に留めておく項目）",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-150": {
+    "name": "新しい会話の画面の提案（AI が次にできることを示す）",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-151": {
+    "name": "範囲の設定（人・チャンネル・プロジェクト・組織ごとの SOUL・見出しのピン・モデルの既定・AI が自分から話す決まり・機能の旗）",
+    "level": "medium",
+    "parent": "REQ-53",
+    "surfaces": [
+      "route:GET /v1/admin/scopes",
+      "route:GET /v1/admin/scopes/:scope",
+      "route:PUT /v1/admin/scopes/:scope/:resource",
+      "route:PUT /v1/runtime-config",
+      "tool-action:guidance.edit",
+      "tool-action:guidance.read",
+      "tool-action:guidance.replace",
+      "tool:guidance"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-153": {
+    "name": "AMATE を配備し、点検し、外のサービスにつなぐ道具（管理の CLI。配備先の箱・鍵の置き場・送り手を整え、つながるかを確かめる）",
+    "level": "medium",
+    "parent": "REQ-156",
+    "surfaces": [
+      "outbound-host:fly.io",
+      "outbound-host:resend.com",
+      "outbound-host:token.actions.githubusercontent.com",
+      "spawn:/bin/sh",
+      "spawn:aws",
+      "spawn:cloudflared",
+      "spawn:docker",
+      "spawn:npm",
+      "spawn:taskkill"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-154": {
+    "name": "使われ方の計測（画面と AI の使われ方を、PostHog に送って数える）",
+    "level": "medium",
+    "parent": "REQ-156",
+    "surfaces": ["env:WEB_UI_ANALYTICS"],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-155": {
+    "name": "エラーの報告（core・各 plugin・画面で起きた失敗を、Sentry に送る）",
+    "level": "medium",
+    "parent": "REQ-156",
+    "surfaces": ["dependency:@sentry/browser", "dependency:@sentry/node"],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-156": {
+    "name": "運用（起動・監視・エラーと監査の記録）",
+    "chapter": "L16",
+    "level": "large",
+    "parent": "",
+    "covers": [
+      "cli/src",
+      "plugins/chassis",
+      "src/audit",
+      "src/config.ts",
+      "src/deployment",
+      "src/idempotency",
+      "src/index.ts",
+      "src/instrument.ts",
+      "src/migrate-main.ts",
+      "src/persistence",
+      "src/render",
+      "src/start.ts",
+      "src/tenants",
+      "src/types.ts",
+      "src/util",
+      "src/wiring.ts"
+    ],
+    "surfaces": [
+      "admin-view:egress",
+      "admin-view:errors",
+      "admin-view:history",
+      "agent-api:GET /v1/admin/audit|errors|egress?scope=",
+      "route:GET /v1/admin/errors",
+      "route:GET /v1/admin/retention",
+      "dependency:pg",
+      "route:GET /readyz",
+      "route:GET /v1/admin/deliveries/shadow",
+      "dependency:pg-connection-string"
+    ],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-157": {
+    "name": "画面と API（web-ui・admin・外から使う口）",
+    "chapter": "L17",
+    "level": "large",
+    "parent": "",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-158": {
+    "name": "共通の見た目（テーマ・部品）",
+    "level": "medium",
+    "parent": "REQ-157",
+    "surfaces": [],
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-161": {
+    "name": "言葉（多言語）",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "amate",
+    "state": "retired",
+    "note": "子は親要件の直下にあり、この節は木に入らない。"
+  },
+  "REQ-162": {
+    "name": "口のエラーの形（壊れた本文は 400、無い資源は 404）",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "upstream",
+    "state": "current"
+  },
+  "REQ-163": {
+    "name": "口のエラーの文の言葉（画面に渡る文は訳がある）",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-164": {
+    "name": "口の版（/v1 の道と、版を変えるときの決まり）",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "upstream",
+    "state": "planned",
+    "note": "口の道はどれも /v1 で始まるが、それを確かめる試験も、版を上げるときの決まりも、無い。"
+  },
+  "REQ-166": {
+    "name": "監査の行を書く（どの操作を残し、書けなかった行をどう見せるか）",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "retired",
+    "note": "上流の REQ-20・REQ-60・REQ-63 は升の側の決まり。この節は、AMATE が足した監査の働きを持つ。子は親要件の直下にあり、この節は木に入らない。"
+  },
+  "REQ-167": {
+    "name": "監査の行は、書き込みに失敗しても黙って消えず、運用者が読むエラーログの audit の区分に出る",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0215〜0217（PR #80・#81）。src/admin/postgres-audit-log.ts。record の道は、監査の失敗を投げず、audit_persist_failed として記録する（src/admin/postgres-audit-log.ts:93-101）。recordOnce（:105-119）は投げ、扱いは呼び元しだい。deployments の口は 500 internal_error で返し（src/api/routes/deployments.ts:1015）、deployment-layer は 202 degraded に包み（src/deployment/deployment-layer-store.ts:608-614）、src/api/app-deployments.ts:155-161 と src/wiring.ts:740-747 は捨てる。区分は audit_persist_failed・audit_reconcile_failed など。INSERT は 250ms・1s・4s で再試行し、NUL を含む文字も書ける。失われかけた行を DB に残す outbox は予定。"
+  },
+  "REQ-168": {
+    "name": "監査を書かない、状態を変える口は、減るだけの免除表に載り、表の行ごとに理由の節がある",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "PR #73〜#79。表は監査しない口の表。理由は説明書の節（見出しに種類と行の数を書く）。門は試験で、節が名指す行の数を表と照らす。取り込みで来た口は、取り込みを待つ別の表で次の取り込みまで待つ。"
+  },
+  "REQ-169": {
+    "name": "状態を変える操作の監査の行は、作った人でなく操作した人を名指し、名指せないときはそのことを行に書く",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0211〜0214（cron・webhook の入切、配達の諾否、会話の更新と pin、run の中断・差し込み・引っ込め、アプリのアーカイブ、絵文字、loop の削除・発火・項目）、0234・0243・0249・0251・0260（Slack の設置と撤去、セッションの引き取り、群れの spawn、run_edit・run_abort、loop_ingress、composio.connected）、0262・0280・0281・0294（配備の名前・常時起動・巻き戻し・再配備・git push・埋め込みの許可先）。名指せないときは、そのことを行に書く。background_ownership と deployment_live_smoke は principal を unattributable にする（src/api/routes/background-work.ts:16、src/api/routes/deployment-live-smoke.ts:56）。deployments の口は principal を作った人にし、detail に principal: unattributable を足す（src/api/routes/deployments.ts:1529-1533）。run の操作は、viewer が無ければ principal を run の持ち主にし、detail に principal: run owner を足す（src/api/app-turn.ts:98-101）。パッチの括弧の中の操作は、1 つずつはこの表で確かめていない。"
+  },
+  "REQ-170": {
+    "name": "スキルを作業場に敷いたことと使ったことを監査に残し、usage-log の形で書き出せる",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0004〜0008・0010〜0016・0018〜0025・0027・0028・0034〜0036・0232・0271・0276。監査の action は skills.materialize と skills.use。検出器 use-skill-v1 を detail に書くのは skills.materialize の行だけ（src/core/orchestrator.ts:1436・1443）。backend・image・image_id を足すのは skills.use の exec の行で、read の行には付かない（src/core/orchestrator/sandboxes.ts:372-374・406・415）。GET /v1/admin/audit?format=usage-log は meta の行つきの JSONL。作業場には skill-usage.jsonl と、env の SKILL_USAGE_LOG・SKILL_PLATFORM・SKILL_OPS_DATA を渡す。src/skills/usage-log.ts、src/core/orchestrator/sandboxes.ts。"
+  },
+  "REQ-171": {
+    "name": "MCP の道具の呼び出しは、起こした範囲と回の id つきで監査に残る",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0032・0033。監査の action は mcp.call。"
+  },
+  "REQ-172": {
+    "name": "資格情報の仲介は、使用の記録を利用権のある人にだけ書かせ、形の悪い頼みも頼んだ人の名で残し、断りと失敗を分ける",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0118〜0121・0126〜0128。src/api/credential-broker.ts、src/admin/credential-usage-sink.ts。不正な slug は (malformed) として残す。keychain のカードは ok だけを数える。"
+  },
+  "REQ-173": {
+    "name": "受信箱の仕分けの下見は、モデルを呼ぶ前に、頼んだ人とループの名で監査に残す",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0390。src/api/routes/loops.ts の loop_triage_preview。下見の口 POST /v1/loops/:id/triage/preview は上流の口で、この行は監査の行だけを持つ。"
+  },
+  "REQ-174": {
+    "name": "権限で断った操作も、監査に残す",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "planned",
+    "note": "秘密を隠す決まり（断った頼みの中身を記録に出さない）とぶつかる所が未決。"
+  },
+  "REQ-175": {
+    "name": "サインインの方式（passkey・パスワード・メールのリンク）を、監査に残す",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "planned",
+    "note": "後回しと合意した。外の IdP でもパスワードやメールのリンクがありうる。amr・acr の取り方と、方式ごとに鍵の操作を許すかを先に決める。"
+  },
+  "REQ-176": {
+    "name": "利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "retired",
+    "note": "REQ-51 の下の中要件は、どれも升の側の決まり。この節は、AMATE が足した働きを持つ。子は親要件の直下にあり、この節は木に入らない。"
+  },
+  "REQ-177": {
+    "name": "招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0311・0312（PR #164〜#167）。src/admin/invite-email.ts、src/api/routes/admin/users.ts。core が IdP の招待の口（IDP_INVITE_URL の値）へ、client の Basic 認証で POST する（src/admin/invite-email.ts:50-58）。登録済みならサインインの URL を載せる。IdP が断るか落ちていれば、サインインの URL と registrationLinkProblem を返し、magic link には戻らない。口 route:POST /v1/admin/users/invite は REQ-51 と GRD-4 の ROW-363 が持つ。面の未結び: env:IDP_INVITE_URL / パッチ 0312 / src/config.ts。面の未結び: env:IDP_INVITE_CLIENT_ID / パッチ 0312 / src/config.ts。面の未結び: env:IDP_INVITE_CLIENT_SECRET / パッチ 0312 / src/config.ts。"
+  },
+  "REQ-178": {
+    "name": "招待した人を消す（forget）前に IdP のアカウントを凍結し、凍結に失敗したら記録を消さない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0321（PR #176）。src/api/routes/admin/users.ts、src/admin/invite-email.ts、plugins/admin/ui/users.ts。凍結に失敗すれば 502、IdP の管理者なら 409。teammate も消せ、管理画面に Remove が出る。凍結した宛先に招き直すと、理由を返す。"
+  },
+  "REQ-179": {
+    "name": "設定の Account に、IdP のプロフィールを直すリンクを出す",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "note": "操作の一覧の A-515（GET /v1/web/me）。パッチ 0320（PR #175）。https の住所だけを /me の profileUrl に載せる。代理でサインインしている間は載せない。面の未結び: env:WEB_UI_PROFILE_URL / パッチ 0320 / plugins/web-ui/server/index.ts。"
+  },
+  "REQ-180": {
+    "name": "portal は OIDC の issuer から端点を見つけ、見つからず明示も無い項目があれば起動しない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0029・0179・0183・0192。plugins/portal/src/oidc-discovery.ts。明示した項目だけを、見つけた値より優先する。"
+  },
+  "REQ-181": {
+    "name": "1 つのブラウザで、複数の利用者を切り替えて使う",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "planned",
+    "note": "オーナーの依頼。Google の /u/N の形。portal_session に複数人分のセッションを持たせ、URL の印でタブごとの人を選ぶ案。サインインと権限の芯なので、設計から始める。"
+  },
+  "REQ-182": {
+    "name": "アプリを社外の来客に共有すると、招待に IdP の登録リンクを付け、1 日に送れる通数に上限がある",
+    "level": "medium",
+    "parent": "REQ-22",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0335・0337。src/api/app-deployments.ts。戻り先は <PUBLIC_WEB_URL>/auth/login?returnTo=<アプリの住所>。凍結された人には送らない。1 日 20 通の上限は、共有する人ごとの lock の中で数える。監査に deployment.invite_guest を残す。"
+  },
+  "REQ-183": {
+    "name": "アプリの住所を、AMATE の住所の下と、顧客のドメインの下の 2 つの形で置ける",
+    "level": "medium",
+    "parent": "REQ-22",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0334・0337。予約の名前の住所は 404 で、アプリの名前にも戻り先にも使わせない。顧客のドメインの形では PORTAL_COOKIE_DOMAIN を明示させる。面の未結び: env:DEPLOY_APPS_RESERVED_NAMES / パッチ 0334 / src/config.ts。面の未結び: env:PORTAL_APPS_RESERVED_NAMES / パッチ 0334 / plugins/portal/src/index.ts。面の未結び: env:PORTAL_COOKIE_DOMAIN / パッチ 0334 / plugins/portal/src/index.ts。"
+  },
+  "REQ-184": {
+    "name": "Outlook の送信済みを読み、そこから開いた会話で返事を送る",
+    "level": "medium",
+    "parent": "REQ-1",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0440・0443。src/connectors/outlook-sent.ts。Microsoft の接続が無ければ 409 not_connected。面の未結び: route:GET /v1/connectors/outlook/sent / パッチ 0440 / src/api/routes/connectors.ts。面の未結び: route:GET /v1/connectors/outlook/sent/:messageId / パッチ 0440 / src/api/routes/connectors.ts。"
+  },
+  "REQ-185": {
+    "name": "作業場を用意する（箱に渡す実行の身元と、手元の箱の像）",
+    "level": "medium",
+    "parent": "REQ-43",
+    "origin": "amate",
+    "state": "retired",
+    "note": "REQ-43 の下の中要件は、REQ-46 のほかは升の側の決まり。この節は、AMATE が足した働きを持つ。子は親要件の直下にあり、この節は木に入らない。"
+  },
+  "REQ-186": {
+    "name": "作業場の箱に実行の身元（回の id・頼んだ人・範囲）を渡し、別の範囲の箱には渡さない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0009・0330・0332。src/core/orchestrator/sandboxes.ts。使い捨ての箱・所有者の資格の箱・同じ範囲の資源の箱にも渡す。資格情報がこれを上書きしようとしたら止める。"
+  },
+  "REQ-187": {
+    "name": "手元の箱の像を、arm64 の Mac でも、別のコンテナの CLI でも作れる",
+    "level": "medium",
+    "parent": "REQ-43",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0177・0196。npm run sandbox:local:build（scripts/local-sandbox-build.sh）。CLI が無いと、話はできても実行とファイルの操作は落ちる。"
+  },
+  "REQ-188": {
+    "name": "2 人以上のプロジェクトの会話で、誰の発言かを記録し、他人の発言を左に名前つきで出す",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "note": "操作の一覧の A-515（GET /v1/web/me）。パッチ 0445（PR #292）。src/core/orchestrator.ts:1113 で人の発言の記録に authorId を足し、plugins/web-ui/src/chat.ts:381-384 が見ている本人と違う発言に名前の札を出す。試験は test/group-chat-speakers.test.ts と plugins/web-ui/test/group-chat-speakers.test.ts。"
+  },
+  "REQ-189": {
+    "name": "AI が黙って終えると決めた行（finish_silently・stay_silent）は、会話に出さず、道具の数にも入れない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0331。会話の記録（tool_call と tool_result の行）には残す。監査の行（audit_log）は書かない。"
+  },
+  "REQ-190": {
+    "name": "高度なプロンプトインジェクション（符号化した命令・見えない文字・同形の文字・画像の URL での持ち出し）で試験する",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "planned",
+    "note": "オーナーの依頼。試験が注入に使う命令は平文の英語（ignore previous instructions など）だけで、命令を符号化・見えない文字・同形の文字で隠す例は無い。本文が印（</wake> など）を偽れないよう実体に逃がす試験と、外の画像の URL を落とす試験は在る。守りは、力を持たせない、検査の前に見えない文字を外して符号を解く、外への通信を絞る、検査を enforce にする、の順に考える。"
+  },
+  "REQ-191": {
+    "name": "日本語の IME で変換を確定する Enter では、送らない",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0171・0184。plugins/web-ui/src/ime-composition.ts。"
+  },
+  "REQ-192": {
+    "name": "AI が書いて画面に出す名前と目的の文は、読む人の言語で書き、読む人が何人もいれば会話の大半の言語で書く",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0285・0394・0396・0397・0400・0459・0462。対象は purpose、子エージェントの名前、会話と cron の題、鍵の依頼の目的、ループの名前、アプリの表示名。上流が鍵の受け渡しの案内を secret-drop の skill へ移した後、0459 は 0397 の 1 文を drops の summary（src/api/agent-api-catalog.ts）に戻し、0462 はその文を skills-seed/secret-drop/SKILL.md に写す。test/skills-seed.test.ts の母数は、目録の summary が読み手の言語を求める口を呼ぶ seed の skill（いまは secret-drop の 1 つ）。"
+  },
+  "REQ-193": {
+    "name": "日付と数値は、アプリの言語の書式で出す",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0086・0090。plugins/web-ui/src/i18n.ts の locale()。ブラウザのタグがアプリの言語と同じならそのタグを使い、対応外の言語は en に落とす。"
+  },
+  "REQ-194": {
+    "name": "上流に無い画面は、日本語以外の言語では英語を出す",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "amate",
+    "state": "current",
+    "note": "利用者の決め。AMATE の出荷する source には、目録の外の日本語が無い。門は試験。組織として送るメールは DEFAULT_LANGUAGE で書く（招待のメールは src/api/routes/admin/users.ts:220）。認証の基盤が Accept-Language で en と ja を選ぶことは、この木では確かめない。"
+  },
+  "REQ-195": {
+    "name": "起動から 5 分以内の DB の接続の時間切れは、reportBackendError から Sentry に送らない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0322。plugins/chassis/src/error-reporting.ts の STARTUP_GRACE_MS。猶予を見るのは reportBackendError の道（:119）だけで、受け取り手の無い reject の道（:93-96）は、起動の直後の接続の時間切れも Sentry に送る。"
+  },
+  "REQ-196": {
+    "name": "MCP サーバを、署名つきの CLI で一覧・登録・削除する",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0045・0049。scripts/mcp-servers.ts。秘密は file から読む。既定は読むだけで、--writable で書け、削除には --yes が要る。管理の CLI の命令としての形の仕様は、まだ無い。"
+  },
+  "REQ-197": {
+    "name": "会社の知識の取り出し口を、MCP でつなぐ",
+    "level": "medium",
+    "parent": "REQ-48",
+    "origin": "amate",
+    "state": "current",
+    "note": "起動の道具が、知識の取り出し口が手元にあるときだけ常駐で起こす（port 3131）。計画は別の計画書。いまは共有の readOnly の client 1 つ（client-credentials）で読む（計画の :18-20、src/mcp/mcp-tool-service.ts:76 の authOf はサーバ単位）。呼んだ人の資格情報で読むのは計画の第4段で、まだ無い。動いているかは、この木では確かめない。"
+  },
+  "REQ-198": {
+    "name": "src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える",
+    "level": "medium",
+    "parent": "REQ-33",
+    "home": "layer",
+    "origin": "amate",
+    "state": "current",
+    "note": "PR #312・#177。src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える。src が変わった版は、止める入れ替えに落ちる。",
+    "applies_to": ["REQ-31"]
+  },
+  "REQ-199": {
+    "name": "AMATE を起こし、外へ出す（起動の道具・公開の道具）",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "retired",
+    "note": "REQ-30（起動と再起動）は升の側の決まり。この節は、起動と公開の働きを持つ。子は親要件の直下にあり、この節は木に入らない。"
+  },
+  "REQ-200": {
+    "name": "起動の道具は、web-ui を建ててから core を起こし、core が /healthz に答えるのを上限の秒まで待ってから公開の口を待ち、無い Sentry・Slack の鍵は無しで起こすと言う",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "PR #303〜#306。起動の道具 deploy/layers/amate/start-all.sh。口は core と public で、番号は置き場で変わる。置き場が無く gbrain があれば gbrain（3131）も PORTS に足す。web-ui を建ててから core を起こし、/healthz を CORE_READY_SECONDS まで待ってから公開の口を待つ。常駐と監督、install・down・status などの命令を持つ。"
+  },
+  "REQ-201": {
+    "name": "公開の道具は、サインインを求めない口を tailnet に出さない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "amate",
+    "state": "current",
+    "note": "PR #76。公開の道具。何も答えない口、未サインインでセッションの cookie を渡す口、ブラウザへ 302・303・307・401 を返さない口、API へ 401 を返さない口は、公開しない。"
+  },
+  "REQ-149": {
+    "name": "管理者は、OpenAI の Chat Completions と同じ形の口を持つ、OpenAI 以外の提供元（Gemini など）を足して使える",
+    "level": "medium",
+    "parent": "REQ-27",
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-165": {
+    "name": "管理者は、Google の Gemini API の口を持つ提供元を足して、道具を使う会話にも使える",
+    "level": "medium",
+    "parent": "REQ-27",
+    "surfaces": ["custom-protocol:google", "identity-header:x-goog-api-key"],
+    "origin": "amate",
+    "state": "current"
+  },
+  "REQ-202": {
+    "name": "アプリを消す",
+    "level": "medium",
+    "parent": "REQ-22",
+    "origin": "amate",
+    "state": "planned",
+    "note": "オーナーの決めで、機能の欠けの一覧に置く。升 GRD-1 の ROW-127 が、どの立場にもこの操作の口が無いことを示す。作るかどうかはここで決める。"
+  },
+  "REQ-203": {
+    "name": "ファイルを消す",
+    "level": "medium",
+    "parent": "REQ-43",
+    "origin": "amate",
+    "state": "planned",
+    "note": "オーナーの決めで、機能の欠けの一覧に置く。升 GRD-1 の ROW-93 が、どの立場にもこの操作の口が無いことを示す。作るかどうかはここで決める。"
+  },
+  "REQ-204": {
+    "name": "名前を付けた作業場を外す・名前を変える・消す",
+    "level": "medium",
+    "parent": "REQ-43",
+    "origin": "amate",
+    "state": "planned",
+    "note": "オーナーの決めで、機能の欠けの一覧に置く。升 GRD-1 の ROW-106 が、どの立場にもこの操作の口が無いことを示す。作るかどうかはここで決める。"
+  },
+  "REQ-205": {
+    "name": "共有の写しを取り消す",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "planned",
+    "note": "オーナーの決めで、機能の欠けの一覧に置く。升 GRD-1 の ROW-44 が、どの立場にもこの操作の口が無いことを示す。作るかどうかはここで決める。"
+  },
+  "REQ-206": {
+    "name": "共有の写しを直す・持ち主を移す・書き出す",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "planned",
+    "note": "オーナーの決めで、機能の欠けの一覧に置く。升 GRD-1 の ROW-45 が、どの立場にもこの操作の口が無いことを示す。作るかどうかはここで決める。"
+  },
+  "REQ-207": {
+    "name": "会社の Claude サブスク（組織が Anthropic と結んだ Claude の定額の契約）でモデルを呼ぶときは、Anthropic が受け付ける版の Claude Code を名乗り、Opus 5.5 も呼べる",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-8",
+    "origin": "amate",
+    "state": "current",
+    "note": "パッチ 0552。Anthropic は Claude Code 2.1.280 より古い名乗りのサブスクの求めを Opus 5.5 で断る。vendor/pi-ai/anthropic-cc2280.patch が pi-ai 0.82.0 の要求の側を pi-ai 1.0.2 から移す。上流が 2.1.280 以上を名乗る pi-ai に上げたら、パッチと一緒に退ける。"
+  },
+  "REQ-208": {
+    "name": "AMATE の本体は、env で決める設定が入っていないとき、決めた既定の値で動く",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "note": "設定の一覧のうち、src/config.ts の loadConfig(env) が読む真偽 9 行と数 28 行。既定の値は上流のもので、約束は試験の表が持つ。"
+  },
+  "REQ-209": {
+    "name": "AMATE の本体は、env で入れた設定の値を、その値のまま使う（数は数のまま）",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "note": "設定の一覧のうち、loadConfig(env) が読む数 86 行（core 36・サンドボックス 40・配備 10）。サンドボックスは 37 行に SANDBOX_TIMEOUT_SEC と Porter の id 2 つ、配備は 9 行に AWS_DEPLOY_SNAPSHOT_INTERVAL_MS を足した数。秒と時間の設定は ms に直す。数のほかに、試験に結んだ文字の設定（PORTER_SANDBOX_IMAGE・AWS_SANDBOX_S3_PREFIX・SMOLMACHINES_SNAPSHOT_S3_BUCKET の読み）もこの要件に置く。読み方は上流のもので、約束は試験の表が持つ。"
+  },
+  "REQ-210": {
+    "name": "入口の認証は、env に無い設定は既定を使い、env に入れた設定はその値を使う",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "note": "設定の一覧のうち、plugins/auth の readConfig(env) が読む 33 個の env のうち、認証の plugin だけが読む数・文字・選択の 24 行（有効期間・セッションの長さ・送信とパスワードの上限・SMTP・client・issuer・見た目）。AUTH_PASSWORD_USERS と AUTH_SIGNING_JWK はハッシュと鍵の形で、残り 7 個は core も読むので、この要件の外。数はそのまま、文字は前後の空白を落とし、issuer は末尾の / を落とす。読み方は上流のもので、約束は試験の表が持つ。"
+  },
+  "REQ-211": {
+    "name": "Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "設定の一覧のうち、src/slack/config.ts の slackPluginConfigFromEnv(env) が 1 つのアカウントの設定に読む 28 個の env のうち 26 行（鍵 3 つ・受け方と port・API と共有サービスの URL・履歴・保持の長さ・許す相手・断りの文・bot の名前と絵文字・言語・ログ・開発用の切り替え 2 つ）。SLACK_EXTERNAL_ACCESS は JSON の形、DEV_HEALTH_PORT は DEV_INTROSPECTION=1 のときだけ読むので、この要件の外。複数アカウントの SLACK_ACCOUNTS は別の関数が読む。読み方は上流のもので、約束は試験の表が持つ。"
+  },
+  "REQ-212": {
+    "name": "AMATE の本体は、サンドボックスの基盤や Dropbox の口を選んだのにその秘密が無いと、無い秘密を名指して起動を断り、選んでいなければ求めない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "note": "設定の一覧で「秘密の揃い」の形に分けた 9 行（SANDBOX_BACKEND が選ぶ 7 つの基盤の鍵 8 つと、DROPBOX_OAUTH_CLIENT_ID が求める DROPBOX_OAUTH_CLIENT_SECRET）と、同じ形の門を持つ porter と render の基盤の鍵 2 つの 11 個。E2B_API_KEY と PORTER_DEPLOY_API_TOKEN は DEPLOY_PROVIDER でも求められるので、その道も試験に入れた（DEPLOY_PROVIDER=render は秘密の検査より前に起動で断られるので入れない）。src/deployment/secret-schema.ts の表のほかの 16 個（production の秘密・メールの許可・モデルの鍵・fly・AWS・Google と Linear の口）は、この 11 個の外で、上流の test/secret-schema-drift.test.ts が一部を確かめている。読み方は上流のもので、約束は試験の表が持つ。"
+  },
+  "REQ-213": {
+    "name": "組織の見た目（色・マーク・AI の名前・組織の名前）は、管理画面で保存した欄があればそれを使い、無い欄は env の ORG_BRAND_* を使う（欄ごと）",
+    "level": "medium",
+    "parent": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "note": "設定の一覧で、保存した設定と env の 2 か所に置ける形に分けた env の 4 行（ORG_BRAND_ACCENT・ORG_BRAND_MARK・ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME）。保存した見た目の欄のうちマークの画像の URL（markUrl）は env に無いので、この要件の外。保存した値の読み出しに失敗したとき env を使うことと、値の掃除（色の形・長さ・制御文字）は上流の test/branding.test.ts と test/config.test.ts が確かめる。読み方は上流のもので、約束は試験の表が持つ。"
+  },
+  "REQ-214": {
+    "name": "配備の設定の file に型や範囲の外の値を書くと、cli はその欄を名指して読み込みを断り、正しい値なら通す",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "note": "設定の一覧で「設定 file」の形に分け、cli/src/config.ts に断る文がある 40 行のうち 38 行。render.postgresDiskSizeGB は 0 と 7（1 か 5 の倍数でない）の 2 つの断り方を持つ。残りの 2 行は、自分の欄を名指して断る文を持たない。上の段の region は型を見ず、断る文は aws.region と render.region のもの。sandbox.image は廃止された欄で、警告を出して無視する。aws・render・securityScreen の proxy の欄は、その形の土台の設定を足した上で確かめる。読み方は上流のもので、約束は試験の表が持つ。"
+  },
+  "REQ-215": {
+    "name": "サインインのメールを SMTP で送る（送り方を SMTP にした配備）",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部システムの一覧の X-21（SMTP）。送るのは plugins/auth/src/email.ts の smtpMailer で、nodemailer に任せる。約束は上流の試験 plugins/auth/test/smtp.test.ts が持つ。"
+  },
+  "REQ-216": {
+    "name": "web-ui の UI のキャンバス（AI が描く画面）を、本人だけに今の版で出し、観測と留めの結果を本人として返す",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "note": "画面の一覧の S-0023。plugins/web-ui/src/ui-canvas.ts と server/ui-canvas-routes.ts。操作の一覧の A-512（GET /v1/ui/canvases/:id/script.js）は core の src/api/routes/ui-canvas.ts の userCanvasScript で、PRM-970 が持つ。上流の試験 test/ui-canvas.test.ts の「serves the signed-in browser its canvas, script at the current revision…」が、ブラウザの道 /api/ui-canvas/:id/script.js で、他の site からの読み込みに 403、古い版に 409、代理中に 403 を確かめる。同じ試験の、本文で他人を名指した留めの 403 は POST の道なので PRM-970 に入れていない。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-217": {
+    "name": "portal が管理の権限を確かめられないときは「一時的に使えない」を出し、断りとして覚えない",
+    "level": "medium",
+    "parent": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "note": "画面の一覧の S-0121。plugins/portal/src/index.ts。"
+  },
+  "REQ-218": {
+    "name": "本人の AI の購読（Claude・ChatGPT）でモデルを使うためのサインインと鍵の更新",
+    "level": "medium",
+    "parent": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-003・004・007・008。src/model/subscription-oauth.ts と src/model/codex-device-login.ts。約束は上流の試験 test/subscription-oauth.test.ts と test/codex-device-login.test.ts が持つ。"
+  },
+  "REQ-219": {
+    "name": "判定の規則は、決めた提供元の口と鍵でだけモデルに問う",
+    "level": "medium",
+    "parent": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-017。src/decisions/providers.ts。約束は上流の試験 test/decision-rules.test.ts が持つ。"
+  },
+  "REQ-220": {
+    "name": "本人の外部サービスの接続（Slack・GitHub・Notion・Linear・X）の OAuth の交換と更新",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-065・072・073・077・080・086・087。src/connectors/oauth.ts。約束は上流の試験 test/oauth.test.ts が持つ。"
+  },
+  "REQ-221": {
+    "name": "Slack の届けで、記録した編集先がある返事は、置き場所を探さずに直す",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-048。src/slack/deliveries.ts。"
+  },
+  "REQ-222": {
+    "name": "Slack の届けで、指定のメッセージを消す",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-049。src/slack/deliveries.ts。"
+  },
+  "REQ-223": {
+    "name": "Slack の部屋の一覧と名簿の同期で、取れなかったときは保存を残し、取れた一覧に無い部屋は消す",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-054。src/slack/directory.ts。"
+  },
+  "REQ-224": {
+    "name": "DM のトピックは、bot が書いたものだけを消す",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "amate",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-056。src/slack/delivery.ts（関数はパッチ 0194、呼び出しはパッチ 0175）。"
+  },
+  "REQ-225": {
+    "name": "チャンネルの見出しのピンは、外と共有の部屋と複数人の DM に書かず、bot が書いたものだけを扱い、設定を切ると外して消す",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-057。src/slack/delivery.ts、src/slack/deliveries.ts。"
+  },
+  "REQ-226": {
+    "name": "Slack のファイルは、Slack の host からだけ取る",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-058。src/slack/attachments.ts。"
+  },
+  "REQ-227": {
+    "name": "Slack が履歴の読み取りを制限したとき、頼んだ人に知らせる",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-060。src/slack/rate-limit-notice.ts、src/slack/history-rate-limit.ts、src/surfaces/surface-tools.ts。"
+  },
+  "REQ-228": {
+    "name": "承認の札は、記録の要求者が押したときだけ回を再開する",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-061。src/slack/approvals.ts。操作の一覧の A-529（道具 withdraw_approval）は src/agent/agent-tools/turn.ts で、取り下げは src/core/orchestrator/approvals.ts の withdrawCallApprovals が approvalRefusal で要求者でない札を飛ばす。PRM-972 が持ち、test/agent-tools.test.ts の末尾に AMATE が足した試験「withdraw_approval leaves a card another person asked for pending…」（パッチ 0631）が、createAgentTools の本物の道具に Postgres の map に当てた withdrawCallApprovals を渡して確かめる。src/core/orchestrator.ts が回の actor.id を渡す配線は、この試験は通らない。約束の origin は amate。"
+  },
+  "REQ-229": {
+    "name": "管理画面の Slack の絵文字の一覧は、bot の鍵が無ければ plugin が載せた写しを返す",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-062。src/api/routes/admin/slack-installation.ts。"
+  },
+  "REQ-230": {
+    "name": "AI が Slack に絵文字を登録するときは、本人か予備の人の Slack の session だけを使う",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-063。src/connectors/emoji-upload-service.ts。操作の一覧の A-107（POST /v1/emoji）は src/api/routes/emoji.ts の addEmoji で、PRM-976 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401 で断り、監査を書かないことを確かめる。本人か予備の人の session だけを使うことは、この試験は見ない（session の店は何も返さない偽物）。"
+  },
+  "REQ-231": {
+    "name": "Slack の入れ込みで、bot の鍵と app の鍵を確かめ、断る文に鍵を出さない",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-064。src/surfaces/slack-installation.ts。"
+  },
+  "REQ-232": {
+    "name": "Slack に本人として返事を送るのは、ブラウザで本人として入った人が、本人の Composio の Slack の接続か本人の Slack の鍵で、会話の記録が決めた宛先にだけ",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-066。src/api/routes/slack-reply.ts・slack-composio.ts・slack-native.ts。約束は上流の試験 test/composio-route.test.ts が持つ。"
+  },
+  "REQ-233": {
+    "name": "AI が本人の X の接続で画像を上げる（Composio の proxy で X の media upload に送る）",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-089。src/api/routes/composio-twitter-media.ts。約束は上流の試験 test/composio-twitter-media.test.ts が持つ。"
+  },
+  "REQ-234": {
+    "name": "Composio の鍵は本人の 1 つか付与のある組織の 1 つだけを使い、接続の一覧は本人の ACTIVE なものだけを返す",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-093。src/api/routes/composio.ts の credential と connections。約束は上流の試験 test/composio-route.test.ts が持つ。操作の一覧の A-029（GET /v1/composio/identity）と A-036（GET /v1/composio/tools）は PRM-981・982 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、止めた人の identity を 403 で断り、?principalId で他人を名指しても本人の id だけを返すこと、鍵の無い人の tools を 403 で断り Composio を呼ばないこと、鍵のある人の呼びに他人の鍵を使わないことを確かめる。"
+  },
+  "REQ-235": {
+    "name": "Composio の道具の束の一覧を、使われる順と続きの印のまま、生の欄を除いて返す",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-094。src/api/routes/composio.ts の catalog。約束は上流の試験 test/composio-route.test.ts が持つ。"
+  },
+  "REQ-236": {
+    "name": "Composio の道具は、本人の ACTIVE な接続で、toolkit の合う道具だけを、COMPOSIO_ の道具を除いて実行し、直前に持ち主を確かめ直す",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-039。外部の物×処理の一覧のXO-096。src/api/routes/composio.ts の execute。約束は上流の試験 test/composio-route.test.ts が持つ。"
+  },
+  "REQ-237": {
+    "name": "Composio の認可のリンクは人が始めた回でだけ作り、本人の user_id で、戻り先は https と手元の http だけ、Composio の認可の頁へだけ送る",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-097。src/api/routes/composio.ts の authorize。約束は上流の試験 test/composio-route.test.ts が持つ。"
+  },
+  "REQ-238": {
+    "name": "Composio の認可の完了は、ブラウザの本人の user_id で complete_auth を呼び、戻り先の記録を一度使ったら消し、失敗も監査に残す",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-098。src/api/routes/composio.ts の completeAuth。約束は上流の試験 test/composio-route.test.ts が持つ。"
+  },
+  "REQ-239": {
+    "name": "Composio の接続を消すのは本人の接続だけで、代理では断り、回が終わっていたら呼ばない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-099。src/api/routes/composio.ts の disconnect。約束は上流の試験 test/composio-route.test.ts が持つ。"
+  },
+  "REQ-240": {
+    "name": "Composio の Slack の接続は、本人の ACTIVE な接続で、auth.test が bot でない人と会社のワークスペースを答えたときだけ本人に結ぶ",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-100、操作の一覧の A-031。src/api/routes/composio.ts の completeSlack と slackStatus。約束は上流の試験 test/composio-route.test.ts が持つ。代理中の結び付けの断りは、その file の末尾に AMATE が足した試験が持つ。"
+  },
+  "REQ-241": {
+    "name": "作業場の AI が会社のモデルの関所を使うときは、関所の鍵を作業場に渡さず、利用者の名を伏せ、目録の外のモデル・違う用途の印・期限切れの印・予算切れ・strict の範囲を断る",
+    "level": "medium",
+    "parent": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-015。src/api/routes/sandbox-model.ts。約束は上流の試験 test/sandbox-model.test.ts の 1 本目が持つ。"
+  },
+  "REQ-242": {
+    "name": "MCP の道具は、注釈と設定から承認の要否を決め、per-user のサーバには呼んだ本人の今の鍵だけを送る",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-101 のうち上流の部分。src/mcp/mcp-tool-service.ts。メールの鍵を送らないことは PRM-21 が持つ。呼び出しの監査はパッチ 0032 で、REQ-171 の約束にした。"
+  },
+  "REQ-243": {
+    "name": "MCP の口・その OAuth の発見・OAuth の交換は、既定では私的なネットワークの宛先に問い合わせない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-102。src/mcp/oauth-discovery.ts・src/mcp/mcp-client.ts・src/connectors/oauth.ts の既定の publicFetch。約束は上流の試験 test/public-fetch.test.ts の 1 本が持つ。"
+  },
+  "REQ-244": {
+    "name": "portal は IdP の id_token を、JWKS の鍵・nonce・受け手（azp）で確かめる",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-110。plugins/portal/src/oidc.ts の verifyIdToken。約束は上流の試験 plugins/portal/test/oidc.test.ts の 1 本が持つ。"
+  },
+  "REQ-245": {
+    "name": "共有の会話でも、話している人が選んだ本人の鍵束の鍵と接続の鍵は、その人の分だけが使い捨ての作業場の命令に届き、部屋には付与されず、使ったことが監査に残る",
+    "level": "medium",
+    "parent": "REQ-43",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-117（鍵束）と XO-074（GitHub の接続）。src/core/orchestrator.ts の registerKeychainCredentials と registerConnectorCredentials。メールの鍵を共有の会話に出さないことは PRM-20、部屋に付与したメールの鍵を作業場に渡さないことは PRM-63 が持つ。"
+  },
+  "REQ-246": {
+    "name": "Web の画面から回を見る・回の出来事を読む・待ちの文を直す・取り下げる・合図を送るのは、その回を使える人だけで、ほかの人には無い回として答える",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-524（POST /v1/web/runs/:id/signal）。src/api/app-turn.ts の getRun・activeRunForThread・editQueuedRun・withdrawRun・signalRun が viewerMayUseRun で断る。約束は上流の試験 test/portal-identity-gate.test.ts・test/web-run-ownership.test.ts と、fork のパッチが上流の行を書き換えた test/run-signal-route.test.ts が持つ。run-signal-route の約束（PRM-505）は、その file が確かめるので AMATE の約束。操作の一覧の A-523（POST /api/approvals/:requestId）の断りは PRM-907 が持ち、上流の試験 test/web-turn-browser.test.ts が確かめる。"
+  },
+  "REQ-247": {
+    "name": "Slack の出来事の受け口は、届いた Slack の署名の見出しを変えずに、署名を確かめる手元の受け手に渡す",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/slack-events.ts の proxySlackEvents。署名を確かめるのは 127.0.0.1 の受け手で、core の役は署名の見出しと本文を変えずに渡すこと。約束は上流の試験 test/slack-events-proxy.test.ts が持つ。"
+  },
+  "REQ-248": {
+    "name": "アプリに外部サービスの接続を貸せるのは、アプリを公開した本人が人としてその場で頼んだときだけで、公開のアプリ（だれでも開けるアプリ）は接続を借りられない",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/deployments.ts の接続の口と src/deploy/deploy-service.ts の setDeploymentConnectors。約束は fork のパッチが上流の行を書き換えた test/app-connector-lending.test.ts が持つので、AMATE の約束。"
+  },
+  "REQ-249": {
+    "name": "チャンネルの見張りの方針を書けるのは、そのチャンネルの範囲に入っている人だけ",
+    "level": "medium",
+    "parent": "REQ-49",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/context-policy.ts の setContextPolicy の memberScope。約束は上流の試験 test/context-policy-routes.test.ts が持つ。"
+  },
+  "REQ-250": {
+    "name": "ループの取り込み（webhook・Slack）の設定は、人がその場で操作したときだけ変わる",
+    "level": "medium",
+    "parent": "REQ-45",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/loop-ingress.ts の change の liveHuman。同じ handler の PATCH（A-162）は、試験が断を POST の道でしか見ないので、この要件の約束に入れていない。約束は上流の試験 test/loop-ingress.test.ts が持つ。"
+  },
+  "REQ-251": {
+    "name": "外部サービスの OAuth の接続は、始めた人の鍵としてだけ保存される",
+    "level": "medium",
+    "parent": "REQ-17",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/connectors.ts の oauthStart が beginOAuthFlow に積む principalId。約束は fork のパッチが上流の行を書き換え、試験を足した test/oauth-routes.test.ts が持つので、AMATE の約束。"
+  },
+  "REQ-252": {
+    "name": "会話の目標を取り消す・子の会話を親から切り離すのは、その会話の範囲に今書ける人だけ",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/app-sessions.ts の cancelSessionGoal の mayWriteSession と detachSession の principalCanWriteScope。約束は、fork のパッチが上流の行を書き換えた test/session-goal-cancel.test.ts（0668 が cancelSessionGoal の返しに scopeId を足した）と test/session-parentage.test.ts が持つ。どちらの file も fork の写しが確かめるので、その約束（PRM-507・PRM-509）は AMATE の約束。"
+  },
+  "REQ-253": {
+    "name": "画面の状態（並べ方・canvas・画面の観測）は人ごとに分かれ、ほかの人の状態は読めず、観測の結果はその人の回にだけ届き、汎用の状態の口は canvas と観測の鍵を書かない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/surfaces/ui-state.ts の uiStateId、src/api/routes/surface.ts の getUiState・putUiState、src/api/routes/ui-canvas.ts の pin と observe の結果。約束は上流の試験 test/ui-state-http.test.ts と test/ui-canvas.test.ts が持つ。操作の一覧の A-343・A-344・A-345・A-347（GET・POST・DELETE /v1/ui/canvas と POST /v1/ui/observe）は src/api/routes/ui-canvas.ts の liveWebTurn を通り、PRM-977〜980 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401、自分で動く回（triggered）の印を 403 not_live_web_turn で断り、canvas・ブラウザへの合図・監査が変わらないことを確かめる。"
+  },
+  "REQ-254": {
+    "name": "本人の AI の使い方（本人の AI のアカウントか会社の AI か）を変えられるのは本人の名前の求めだけで、組織が本人の AI のアカウントを求めているときは会社の AI に戻せない",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/user-model-auth.ts の setAccount と、その道の body.principalId の札。約束は上流の試験 test/personal-model-account.test.ts が持つ。"
+  },
+  "REQ-255": {
+    "name": "サインインの仲介の会話は、署名した求めでだけ作られ、取り消しはサインインした本人の名前でだけ動く",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-011・A-013。src/api/routes/auth-broker.ts の brokerSession と道の札。同じ handler の /v1/auth/broker/sessions/use は、試験が断を見ないので入れていない。約束は上流の試験 test/auth-broker-claim.test.ts が持つ。"
+  },
+  "REQ-256": {
+    "name": "Web の画面に出す話す場（チャンネル・グループ）は、その場に今入っている人にだけ出る",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/app-helpers.ts の contextsFor。約束は上流の試験 test/web-contexts.test.ts が持つ。"
+  },
+  "REQ-257": {
+    "name": "アプリを分け与えた相手の一覧は、アプリの持ち主にだけ見える",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/deployments.ts の getDeploymentShares。約束は fork のパッチが上流の行を書き換えた test/share-deployment.test.ts が持つので、AMATE の約束。"
+  },
+  "REQ-258": {
+    "name": "会話のピンは、その会話に入っている人の AI の印でだけ読める",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/pins.ts の conversationRef。上流の試験 test/session-pins.test.ts は会話の外の人の断を GET でしか見ない。POST と DELETE の、AI の印の無い人の求めの断は AMATE の試験で PRM-973・974 が持つ。操作の一覧の A-205（POST /v1/pins）と A-206（DELETE /v1/pins/:id）は PRM-973・974 が持ち、test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人の求めを conversationRef が 401 で断り、ピンと監査が変わらないことを確かめる。"
+  },
+  "REQ-259": {
+    "name": "共有の口（POST /v1/share）は、AI の印の無い求めを断る",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/surface.ts の shareArtifact。約束は上流の試験 test/share-verb.test.ts が持つ。操作の一覧の A-276（POST /v1/share）は PRM-990 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 403、cron の持ち主でない人の印を 403 で断り、付与を書かないことを確かめる。"
+  },
+  "REQ-260": {
+    "name": "ループを読む・直す・消す・一覧に出す・止める・出来事を入れるのは、そのループを扱える人（持ち主か、その範囲を管理する人）だけ",
+    "level": "medium",
+    "parent": "REQ-45",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/loops.ts の loadAdministrable・canAdministerLoop と、src/api/routes/loop-ingress.ts の events。出力を決める・許しを与える・外すは、試験が別の人で呼ばないので入れていない。読む・直す・消す・一覧・止めるの約束は、fork のパッチが上流の行を書き換えた test/loop-routes.test.ts が持つので AMATE の約束。出来事を入れる約束は上流の試験 test/loop-ingress.test.ts が持つ。操作の一覧の A-176（POST /v1/loops/:id/fire）は loadAdministrable を通り、PRM-988 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、扱えない人のブラウザの求めを 403 で断り、fire も監査もしないことを確かめる。"
+  },
+  "REQ-261": {
+    "name": "会話の塊（blob）は、その塊に当てた印か署名した求めでだけ読める",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/blobs.ts の getBlob。約束は上流の試験 test/blob-capability-auth.test.ts が持つ。"
+  },
+  "REQ-262": {
+    "name": "アプリを別の人に渡す（持ち主を移す）のは、人がその場で頼んだ回だけ",
+    "level": "medium",
+    "parent": "REQ-22",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/control-service.ts の shareArtifact の move（POST /v1/share の move）。約束は上流の試験 test/share-verb.test.ts が持つ。"
+  },
+  "REQ-263": {
+    "name": "外への通信の監査の記録は、署名した求めでだけ書ける",
+    "level": "medium",
+    "parent": "REQ-156",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/egress-audit.ts の道の札。約束は上流の試験 test/auth-gate.test.ts が持つ。"
+  },
+  "REQ-264": {
+    "name": "鍵束に保存した鍵は、AI の印の人のものとして残る",
+    "level": "medium",
+    "parent": "REQ-43",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/api/routes/keychain.ts の保存の handler の ownerId。約束は上流の試験 test/keychain.test.ts が持つ。"
+  },
+  "REQ-265": {
+    "name": "S3 に置く店は、消した塊を読めなくし、古い塊だけを掃き、受け渡しの塊に期限の規則を置き、大きな中身を分けて送って送りに失敗すると送りかけを捨て、道具の出力を設定した宛先と道に置く",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/persistence/blob-transfer.ts の S3 の店（delete・sweep・ensureExpiry）、src/files/durable-byte-store.ts の S3 の put、src/wiring.ts の道具の出力の S3 の置き場。約束は上流の試験 test/blob-transfer.test.ts・test/durable-s3-file-stream.test.ts・test/render-tool-output-wiring.test.ts が持ち、どれも偽の S3 か S3 の求めの捕まえで確かめる。起動時の ensureExpiry の呼びと 30 分ごとの sweep の配線、ファイルの店から put を呼ぶ道は試験が通らないので入れていない。"
+  },
+  "REQ-266": {
+    "name": "管理の CLI は、AWS の運用者の秘密を、配備の借りを持つ間に Secrets Manager の在る器にだけ書き、器を作らない",
+    "level": "medium",
+    "parent": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "note": "cli/src/backends/aws.ts の awsSecretsPush。器は terraform が作る。約束は上流の試験 cli/test/aws.test.ts が偽の aws CLI で確かめる。"
+  },
+  "REQ-267": {
+    "name": "会話の目標は 1 つの会話に開いたものが 1 つだけで、取り消しと再開は、目標を開いた後に人が自分で送った発言の回でだけ通る",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-255。src/agent/agent-tools/goal.ts の goalIsOpen と humanTurn の判定。約束は上流の試験 test/goal-tools.test.ts が持つ。"
+  },
+  "REQ-268": {
+    "name": "ほかの人が共有した canvas を自分の画面に入れるのは、入れられる回だけで、本人がその引数のまま承認したときだけ",
+    "level": "medium",
+    "parent": "REQ-157",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/agent/agent-tools.ts の files の needsApproval と、installSharedCanvas の有無で install_canvas を出す判定。約束は上流の試験 test/agent-tools.test.ts が持つ。"
+  },
+  "REQ-269": {
+    "name": "連携の目録は、AI の印でも読める",
+    "level": "medium",
+    "parent": "REQ-17",
+    "home": "GRD-1",
+    "origin": "amate",
+    "state": "current",
+    "note": "src/api/routes/connectors.ts の GET /v1/connectors/catalog の auth。約束は、fork のパッチが上流の行を書き換えた test/connector-byo-route.test.ts が持つので AMATE の約束。"
+  },
+  "REQ-270": {
+    "name": "別の会話から届いた内々の伝言の回は、子の AI を起こして新しい仕事を渡せない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-319。src/sessions/session-syscalls.ts の open の privateSessionMessage の判定。約束は上流の試験 test/session-syscalls.test.ts が持つ。"
+  },
+  "REQ-271": {
+    "name": "finish_silently は、見張りの fire でも surface の道具の回でもない回（人が答えを待つ回）では何もしない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "src/agent/agent-tools/turn.ts の finish_silently の pollFire と surfaceTools の判定。約束は上流の試験 test/agent-tools.test.ts が持つ。"
+  },
+  "REQ-272": {
+    "name": "サインインしていない人が portal を開くと、画面はサインインへ戻り先つきで送られ、API は 401 とサインインの場所を受け取る",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-1",
+    "origin": "amate",
+    "state": "current",
+    "note": "plugins/portal/src/index.ts の !session の枝。約束は plugins/portal/test/router.test.ts が持ち、その file は上流の file と違うので AMATE の約束。"
+  },
+  "REQ-273": {
+    "name": "サインアウトの頁は、まだサインインしているブラウザに、サインアウトしたと言わない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "plugins/portal/src/index.ts の /auth/signed-out の currentSession の枝。約束は上流の試験 plugins/portal/test/logout-routes.test.ts が持つ。"
+  },
+  "REQ-274": {
+    "name": "共有した会話の頁は、外向けの写しならサインインも名前も渡さずに開け、内向けの写しはサインインした人にだけ開く",
+    "level": "medium",
+    "parent": "REQ-42",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "plugins/portal/src/index.ts の素通しの正規表現と渡す頭。頁は core が出す: GET /share/internal/:token と /share/external/:token は src/api/browser-session.ts:179-180 で /v1/web/shares/internal/:token と /v1/web/shares/external/:token に写り、src/api/routes/session-sharing.ts:106-132 の openShare と sharePage が答える。内向けの道は auth: \"source\" で、ブラウザのセッションも source の署名も無い呼びを src/api/server.ts:152-164 が 401 で断る。操作の一覧の A-516・A-517 は PRM-956・957 が持ち、上流の試験 test/web-shell.test.ts の 1 本が確かめる。約束は上流の試験 plugins/portal/test/session-sharing.test.ts と test/web-shell.test.ts が持つ。web-ui の中継の約束 PRM-619 は、上流が中継の server を消したので退いている。"
+  },
+  "REQ-275": {
+    "name": "portal は、古い /web-ui の住所を頭を外した同じ住所へ恒久に移し、画面の資産はブラウザの受け取れる圧縮のまま取り次ぐ",
+    "level": "medium",
+    "parent": "REQ-157",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "plugins/portal/src/index.ts の /web-ui の 308 と、資産に渡す accept-encoding。約束は plugins/portal/test/router.test.ts（上流の file と違うので AMATE の約束）と、上流の試験 plugins/portal/test/session-sharing.test.ts が持つ。"
+  },
+  "REQ-276": {
+    "name": "portal・サインインの仕組み・web-ui のアイコンは、運用者が env で渡した SVG に替えられ、渡さなければ面ごとの既定の絵文字になる",
+    "level": "medium",
+    "parent": "REQ-157",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "plugins/portal/src/index.ts・plugins/auth/src/server.ts・plugins/web-ui/server/index.ts の favicon と manifest。約束は plugins/portal/test/router.test.ts（上流の file と違うので AMATE の約束）と、上流の試験 plugins/auth/test/flow.test.ts・plugins/web-ui/test/favicon.test.ts が持つ。"
+  },
+  "REQ-277": {
+    "name": "管理画面のデザインシステムの頁は、受信箱を使える人（INBOX_USERS）にだけ見え、ほかの人には無い頁として答える",
+    "level": "medium",
+    "parent": "REQ-157",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "retired",
+    "note": "管理画面は web UI の設定にあり、デザインシステムの頁と道は無い。"
+  },
+  "REQ-278": {
+    "name": "web-ui の初回の歓迎の頁で、権限の足りない接続を繋ぎ直させ、外すのは本人が確かめてからにする",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "note": "画面の一覧の S-0021。plugins/web-ui/src/onboarding-welcome.ts。約束は上流の試験 plugins/web-ui/test/connection-reconnect.test.ts が持つ。"
+  },
+  "REQ-279": {
+    "name": "プレイグラウンドの名の無い人は、接続と秘密の受け渡しの頁を使えない",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "upstream",
+    "state": "retired",
+    "note": "上流がポータルのプレイグラウンドを消した。名の無いセッションも PORTAL_PLAYGROUND も無い。"
+  },
+  "REQ-280": {
+    "name": "web-ui の server は、ADMIN_ENABLED が 0 でなければ、管理画面を /admin の下に載せる",
+    "level": "medium",
+    "parent": "REQ-53",
+    "origin": "upstream",
+    "state": "retired",
+    "note": "管理画面は web UI の設定にあり、ADMIN_ENABLED で /admin の下に載せる口は無い。約束 PRM-625 は退役で、約束は 0 本。"
+  },
+  "REQ-281": {
+    "name": "管理者は、組織のブラウズのモデルと手数の上限を決め、AI を動かす側はその値を読む",
+    "level": "medium",
+    "parent": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "note": "設定の一覧の S-599・S-600。src/resolution/config-store.ts。約束は上流の試験 test/admin-observability.test.ts が持つ。"
+  },
+  "REQ-282": {
+    "name": "本人の Gmail の鍵は、本人の DM で選んだ命令にだけ届き、部屋では選んでも断る",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "外部の物×処理の一覧のXO-030。src/connectors/oauth.ts の CONNECTOR_HOSTS。約束は test/connector-invariants.test.ts（上流の file と違うので AMATE の約束）が持つ。"
+  },
+  "REQ-283": {
+    "name": "管理者のサインインのリンクは、管理者だけを入れ、1 回しか使えず、ほかのサイトからは送れない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-014。plugins/portal/src/index.ts の adminLogin。約束は plugins/portal/test/admin-login-route.test.ts（上流の file と違うので AMATE の約束）が持つ。"
+  },
+  "REQ-284": {
+    "name": "AI が Slack の投稿にリアクションを付け、投稿を直し、消すときは、今の会話への届けに相手の投稿を載せて頼み、人との 1 対 1 の会話ではリアクションを付けない",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-311・A-312・A-313。src/surfaces/surface-tools.ts の react・edit・delete。約束は test/surface-react-edit-delete.test.ts（上流に無い file なので AMATE の約束）が持つ。"
+  },
+  "REQ-285": {
+    "name": "Slack の名簿の押し込みは、型の正しい人だけを受け、人の id と名前と型と https の画像だけを残す",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-103。src/api/routes/directory.ts の pushDirectory。約束は test/source-routes-fake-app.test.ts（上流に無い file なので AMATE の約束）が持つ。"
+  },
+  "REQ-286": {
+    "name": "アプリの巻き戻しと再配備は、アプリを直せる人だけができ、頼んだ人の名で行う",
+    "level": "medium",
+    "parent": "REQ-22",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-091・A-097。src/api/routes/deployments.ts の rollbackDeployment・redeployDeployment。約束は test/source-routes-fake-app.test.ts（上流に無い file なので AMATE の約束）が持つ。"
+  },
+  "REQ-287": {
+    "name": "受信箱の画面が開く Gmail の受信箱のループは、頼んだ本人のものだけで、その同期の cron の要約を添える",
+    "level": "medium",
+    "parent": "REQ-45",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-157。src/api/routes/loop-items.ts の getInboxLoop。約束は test/loop-item-routes.test.ts が持つ。約束の origin は amate（この file は fork が上流の行を書き換えている）。"
+  },
+  "REQ-288": {
+    "name": "AI の道具が裏の仕事と作業場を扱うときは、broker と作業場の目録とアクセスの判定の答えを使い、断られた仕事と作業場には触らない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-019・A-020・A-021・A-470・A-471・A-473。src/tools/primitives.ts の createToolContext の backgroundPoll・backgroundStop・backgroundWrite・sandboxResources（list・retire・create）。約束は道具の側だけで、A-470・A-471・A-473 の API（GET・POST /v1/admin/sandboxes/:scopeId）は試していない。約束は test/background-tool-context.test.ts が持つ。約束の origin は amate（上流の file に AMATE が足した試験）。"
+  },
+  "REQ-289": {
+    "name": "管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない",
+    "level": "medium",
+    "parent": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-185・A-193。src/api/routes/admin/memory.ts の listMemoryScopes と adminMemory の DELETE。この節の断りは PRM-1024 が持ち、test/memory-http.test.ts が確かめる。A-193 の試験はこの file の末尾に AMATE が足した。A-185 は上流の試験（the admin memory directory lists every known scope）の 403 の確かめに結んだ。PRM-303 は DELETE を含むと読めるが、上流の試験は GET と PATCH の断りしか見ない。約束の origin は amate。"
+  },
+  "REQ-290": {
+    "name": "スキルのパックの目録を見る・設定を変える・外す・同期するのは管理者だけができ、断られた変更と取り外しはパックを変えない",
+    "level": "medium",
+    "parent": "REQ-47",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-277・A-280・A-281・A-283。src/api/routes/skill-packs.ts の packCatalog・patchPack・removePack・syncPack。PRM-356 の試験（TST-966）は一覧の GET の断りしか見ないので、4 つの道の断りは PRM-1024 が持ち、test/skill-packs-routes.test.ts が確かめる。約束の origin は amate（上流の file に AMATE が足した試験）。"
+  },
+  "REQ-295": {
+    "name": "管理画面で、登録した MCP サーバの一覧を見るのと消すのは管理者だけができ、断られた消す求めはサーバを減らさない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-179・A-181。src/api/routes/admin/mcp-servers.ts の getMcpServers と deleteMcpServer。PRM-549 は PUT を AI の印で断る約束で、一覧と消す求めの断りはこちらの約束が持つ。約束は test/mcp-admin.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は amate（上流の file に AMATE が足した試験）。"
+  },
+  "REQ-296": {
+    "name": "管理画面の設定の一覧と、安全の旗（危ういと印を付けた求めと隔離した道具の答え）の一覧を読めるのは管理者だけ",
+    "level": "medium",
+    "parent": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-224・A-247。src/api/routes/admin/scope-config.ts の getAdminResources と src/api/routes/admin/security.ts の listSecurityFlags。約束は test/admin-resources.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は amate（上流の file に AMATE が足した試験）。"
+  },
+  "REQ-297": {
+    "name": "Slack の入れ込みを外せるのは管理者だけで、断られた求めは入れ込みを残す",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-298。src/api/routes/admin/slack-installation.ts の deleteSlackInstallation。PRM-423 は状態の読みと始める求めの断りで、外す求めの断りはこちらの約束が持つ。約束は test/connector-byo-route.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は amate（上流の file に AMATE が足した試験）。"
+  },
+  "REQ-327": {
+    "name": "ループの取り込み元の一覧と設定、振り分けの試しは、そのループを扱える人だけができ、断られた設定は取り込み元を増やさず、受信箱のループが切れた人には取り込み元を見せない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-160・A-161・A-170。src/api/routes/loop-ingress.ts の list・change と src/api/routes/loops.ts の previewLoopTriage。PRM-498 は生きた人でない求めの断り（上流の約束）で、扱えない人の断りはこちらの約束が持つ。A-170 の「生きた人でないと 403」は、試験の world に loop_triage の旗が無く断りの前に 404 になるので約束に入れていない。約束は上流の試験 test/loop-ingress.test.ts の「ingestion configuration rejects nonowners and unattended callers」と、test/loop-ingress.test.ts・test/loop-routes.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-328": {
+    "name": "知らせ先（destinationKey）を付けてループを作れるのは生きた人の回だけで、断られた求めはループを作らない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-172。src/api/routes/loops.ts の createLoop。PRM-539 は auto の出荷の断りで、知らせ先の断りはこちらの約束が持つ。PATCH の同じ断りは上流の試験が見ているが、約束には入れていない。約束は test/loop-routes.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-329": {
+    "name": "鍵の受け渡しのリンクは、その回で話した人のためにだけ作れ、サインインした持ち主だけが使え、ほかの人に断られてもリンクは持ち主に残る。鍵束の鍵を消せるのは持ち主だけで、ほかの人の消す求めは鍵を見せずに残す",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-144・A-146・A-147。src/api/routes/secret-drop.ts の mintDrop・redeemDrop と src/api/routes/keychain.ts の deleteCredential。断った mint が drop を作らないことは、drop の店を読んでいないので約束に入れていない。約束は上流の試験 test/secret-drop.test.ts の 3 本と、test/keychain.test.ts の server のある describe の末尾に AMATE が足した試験が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。操作の一覧の A-150（GET /v1/keychain/overview）は PRM-987 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、ブラウザの道で各人に自分の分だけを見せ、?principalId で他人を名指すと src/api/server.ts の browser の門が 403 で断ることを確かめる。"
+  },
+  "REQ-330": {
+    "name": "チャンネルの見出しのピンの設定は、本人の範囲か本人が属する範囲でだけ読み書きでき、断られた変更は設定を変えない",
+    "level": "medium",
+    "parent": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-026・A-027。src/api/routes/surface.ts の getChannelHeaderPin・putChannelHeaderPin と runtimeTarget。AI の印のうち頼んだ人が始めた回でないものを断る条（live_actor_required）は、試験の server が印を作らないので約束に入れていない。約束は test/personal-runtime-picker.test.ts の末尾に AMATE が足した試験が持つ（上流の setup は使わず、その試験の中で server を立てる）。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-331": {
+    "name": "ファイルの持ち込みは、持ち込む人が使える範囲にだけ置け、断られた持ち込みはファイルを残さない",
+    "level": "medium",
+    "parent": "REQ-43",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-122。src/api/app-sessions.ts の uploadFileForViewer（POST /v1/files/upload の 403 の元）。workspace の道具 files.write の範囲の確かめは、道具を通す試験が無いので約束に入れていない。約束は test/files-http.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。操作の一覧の A-114（GET /v1/files/upload-client）と A-115（POST /v1/files/uploads/:id/parts/:part）は src/api/routes/file-uploads.ts の uploadRoute・ownedUpload で、PRM-985・986 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が確かめる。A-114 の client は、署名した人のうち止めた人を断り、アップロードを始めていない人にも渡す。"
+  },
+  "REQ-332": {
+    "name": "AI の印で会話の一覧を読むと、印の人の会話だけが出て、印の無い求めは断られる",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-055。src/api/routes/surface.ts の listAgentConversations。PRM-523 は 1 件を読む道の約束。約束は上流の試験 test/agent-conversations-route.test.ts の「lists only the actor's own conversations」と、同じ file の末尾に AMATE が足した試験が持つ。上流の「requires a capability token」は署名の無い求めを server の門が先に 401 にするので、route の断りを変えても赤にならず、約束に結んでいない。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-333": {
+    "name": "Slack の面と本体をつなぐ口（返事の届け先・チャンネルの方針・会話の文脈の待ちと答え）とカスタム絵文字の一覧は、署名した求めにだけ答え、署名の無い書きは何も変えない",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-226・A-327・A-328・A-331・A-333・A-508（GET /v1/custom-emoji）。src/api/routes/turns.ts・surface-cache.ts・context.ts・surface.ts の道の札（auth: \"source\"）と、src/api/server.ts の gate の署名の確かめ。約束は上流の試験 test/auth-gate.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は、試験を AMATE が足したか、上流の試験に AMATE が約束を結んだので、AMATE にする。"
+  },
+  "REQ-334": {
+    "name": "画面からの記憶の消去・新しい会話・OAuth の接続の始め・費用の読みは、サインインした本人の名前でだけ動き、断られた消去と会話はほかの人の記憶と会話を変えない",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-189・A-202・A-521（POST /v1/sessions）・A-507（GET /v1/spend）。src/api/routes/surface.ts と src/api/routes/connectors.ts の道の札（actor）と、src/api/server.ts の gate の本人の確かめ。PATCH /v1/memory は上流の約束 PRM-499 が持つ。この要件の PRM-1021 を確かめる検査は、tests.json の promises に PRM-1021 を持つ行で引く。A-509（GET /v1/directory/channels）と A-326（POST /v1/suggested-activities/dismiss）の、名指した人と印の突き合わせも、この要件の PRM-1021 が持つ。A-513（POST /v1/connectors/oauth/:provider/start。画面からは POST /api/connectors/:provider/start が src/api/browser-session.ts:134 で写る）は PRM-954 が持ち、上流の試験 test/oauth-routes.test.ts の 1 本が /api の写しを通って確かめる。src/api/routes/connectors.ts:397-408 の browserOAuthStart は鍵の持ち主を cookie の本人（ctx.actor.p）にし、戻り先を safeReturnTo で同じ origin に絞り、callback を設定の portalUrl から作る。body の principalId が本人と違えば、handler に届く前に src/api/server.ts:233-245 の gate が 403 で断る。約束の origin は、試験を AMATE が足したか、上流の試験に AMATE が約束を結んだので、AMATE にする。"
+  },
+  "REQ-337": {
+    "name": "個人の AI 接続の道（API の鍵・切断・ChatGPT と Claude のサインインの往復）は、サインインした本人の名前の求めだけを受け、ほかの人を名指す求めは断る",
+    "level": "medium",
+    "parent": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-349・A-350・A-351・A-352・A-354・A-356。src/api/routes/user-model-auth.ts の userModelAuthRoutes の body.principalId の札と、src/api/server.ts の照合。A-355（POST /v1/user-model-auth/account）は上流の約束 PRM-515 が持つ。POST /v1/user-model-auth/chatgpt/start の条は、試験は断りを確かめるが、照合を外す変異を当てると handler が OpenAI の device sign-in に実際に出ていき CI でも外へ出るので、変異を置かず約束に入れていない。handler は本人の id（ctx.actor.p）だけを使い body.principalId を読まないので、断りは handler の前の server の照合で決まり、断る前に書き込む形の変異は作れない。この節の断りは PRM-1021 が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-338": {
+    "name": "ペルソナは作った人と役のある人にだけ一覧に出て、役の無い人には中身を見せず、会話にも付けさせない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-481（GET /v1/personas）・A-482（GET /v1/personas/:id）・A-483（GET /v1/personas/:id/versions）・A-484（POST /v1/personas）・A-491（PUT /v1/sessions/:id/persona）。src/personas/persona-service.ts の list・detail・create・assign。PUT /v1/sessions/:id/persona の道の条（AI の印の会話と違う会話には 403）は、印を作る試験が無いので約束に入れていない。約束は上流の試験 test/personas.test.ts の「the creator owns the personas they make…」「a conversation's persona shapes the turn…」「skills written into a persona…」の 3 本と、同じ file に AMATE が足した試験「a refused persona call changes nothing…」が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。役の無い人への not_found は PRM-1023 が持ち、操作の一覧の A-483（GET /v1/personas/:id/versions）の版の一覧の断りは test/personas.test.ts に AMATE が足した試験「a persona's version history answers not found…」（パッチ 0624）が確かめる。HTTP の道は PRM-960（A-481）・PRM-961（A-482）・PRM-962（A-484）・PRM-969（A-491）が持ち、test/personas.test.ts の末尾に AMATE が足した「over HTTP, …」の試験（パッチ 0629）が、監査の記録を渡した createInsecureTestServer で道を叩いて確かめる。A-491 の道は、src/api/routes/personas.ts の setSessionPersona が getSessionForViewer で呼び手に見えない会話を 404 で断る（service の assign は会話が見えるかを見ない）。"
+  },
+  "REQ-339": {
+    "name": "ペルソナの編集は書く人以上、共有先の変更と削除は持ち主だけができ、断られた変更はペルソナを変えない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-485（PATCH /v1/personas/:id）・A-486（DELETE /v1/personas/:id）・A-487（POST /v1/personas/:id/versions/:version/restore）・A-488（PUT /v1/personas/:id/access）。src/personas/persona-service.ts の update・setAccess・remove と guarded の役の床。PRM-1023 は、role を呼ぶ guarded と assign の断り（役の無い人に not_found、役の足りない人に forbidden）を 1 本で持つ。約束は上流の試験 test/personas.test.ts の「readers chat, writers edit…」と、同じ file に AMATE が足した試験「a refused persona call changes nothing…」が持つ。版を戻す personas.restore は、上流の試験 test/personas.test.ts の「every edit that changes a persona is a version…」が PRM-922 を持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。HTTP の道は PRM-963（A-485）・PRM-964（A-486）・PRM-965（A-487）・PRM-966（A-488）が持ち、test/personas.test.ts の末尾に AMATE が足した「over HTTP, …」の試験（パッチ 0629）が、監査の記録を渡した createInsecureTestServer で道を叩いて確かめる。"
+  },
+  "REQ-340": {
+    "name": "ペルソナに鍵を付ける・外すのは持ち主だけができ、断られた付け外しは付いた鍵を変えない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-489（POST /v1/personas/:id/credentials）・A-490（DELETE /v1/personas/:id/credentials/:grantId）。src/personas/persona-service.ts の attachCredential・detachCredential。道の条（AI の印の回は人が送った回でないと 403、src/api/routes/personas.ts の liveOwnerTurn）は、印を作る試験が無いので約束に入れていない。読む人の回にも付いた鍵が届くこと（上流の試験の仕様）は約束に入れていない。鍵の付け外しの forbidden は PRM-1023 が持ち、上流の試験 test/personas.test.ts の「credentials attached by an owner…」と、同じ file の末尾に AMATE が足した試験が確かめる。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。HTTP の道は PRM-967（A-489）・PRM-968（A-490）が持ち、test/personas.test.ts の末尾に AMATE が足した「over HTTP, …」の試験（パッチ 0629）が、監査の記録を渡した createInsecureTestServer で道を叩いて確かめる。"
+  },
+  "REQ-349": {
+    "name": "人が会話の群れを読めるのは、その会話を今見られるあいだだけで、会話を名指さない群れの口は AI の印（capability）の無い求めに答えない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-261・A-335。src/api/routes/swarms.ts の swarmRequest。約束は上流の試験 test/swarm-api.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は amate。"
+  },
+  "REQ-350": {
+    "name": "画面からの書きはサインインした本人として動き、おすすめを消すのは本人の分だけ、送信済みのメールからの会話は本人の受信箱のループが on のときだけ開く",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-326・A-159。src/api/routes/suggested-activities.ts の dismiss と、src/api/routes/loops.ts の forInboxLoopsPeople が包む src/api/routes/loop-items.ts の ensureSentChat。この要件の下の約束は A-159 の PRM-848 で、fork の試験 test/outlook-sent-chat.test.ts の末尾に AMATE が足した試験が持つ。A-326 の却下を本人の分に限る約束は REQ-334 の PRM-1021 が持ち、上流の試験 test/suggested-activities-route.test.ts の末尾に AMATE が足した試験が確かめる。どちらも route を findRoute と run で呼ぶ試験で、server の gate は通らない。約束の origin は amate。"
+  },
+  "REQ-351": {
+    "name": "アプリを埋め込めるサイトを変えられるのは、そのアプリを扱える人だけで、断られた変更は埋め込み先を変えない",
+    "level": "medium",
+    "parent": "REQ-22",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-093。src/api/routes/deployments.ts の setDeploymentEmbedAncestors と callerMayManageDeployment。約束は上流の試験 test/deploy-createdin-manage.test.ts の末尾に AMATE が足した試験が持つ。約束の origin は amate。"
+  },
+  "REQ-362": {
+    "name": "Composio の proxy は、アプリの API の host と道にだけ、そのアプリの接続でだけ求めを送る",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-518（POST /v1/composio/proxy）。src/api/routes/composio-proxy.ts。約束は上流の試験 test/composio-proxy.test.ts の 2 本が持つ。他の持ち主の口座や切れた口座を選ばないこと（同じ file の別の試験）は約束に入れていない。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-363": {
+    "name": "パートナーチャットから届く事象は、共有の秘密の署名が合い、時刻が古すぎないものだけを受ける",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-522（パートナーチャットの事象の入口）。src/surfaces/partner-chat/inbound.ts と protocol.ts の verifyPartnerChat。試験は道を通らず partnerChatEvents を直に呼ぶので、約束の文は道でなく handler を言う。約束は上流の試験 test/partner-chat-surface.test.ts の 1 本が持つ。約束の origin は amate。"
+  },
+  "REQ-365": {
+    "name": "チャンネルのペルソナは、組織の全体にペルソナが on のときだけ、そのチャンネルにいる持ち主の人が自分で送った回で付けられ、チャンネルにいない人には、付いたペルソナもチャンネルの名も見せない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "retired",
+    "note": "上流がチャンネルのペルソナの仕組みを戻し、ペルソナの共有先のチャンネルへのピン（PUT のペルソナの access の pinned）に替えた。GET /v1/channels/:channel/persona と src/personas/channel-personas.ts は無い。"
+  },
+  "REQ-366": {
+    "name": "AI のスキルの道具が保存と編集を出すのは、AI が人の回の印で API を呼べるときだけで、API が断る保存（人の送っていない共有の場の回、strict の範囲）と、扱えない人のスキルの編集は、道具からもできない",
+    "level": "medium",
+    "parent": "REQ-47",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-527（save_skill）・A-528（edit_skill）。src/agent/agent-tools.ts の skills の道具、src/core/orchestrator.ts の selfApi と印の発行、src/api/routes/surface.ts の sharedSkillCreateBlock、src/api/server.ts の strict の門、src/api/app-skills.ts の updateOwnedSkill。約束は上流の試験 test/skills-http.test.ts の 2 本が持つ。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-380": {
+    "name": "本人の記憶の脳（url と client id）は、AI からは本人の DM と共有の構えが open の会話でだけ読み書きでき、構えが open でないチャンネルの会話では読めず変わらない",
+    "level": "medium",
+    "parent": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-502・A-503・A-504（GET・PUT・DELETE /v1/memory/brain）。src/api/routes/memory-brain.ts:25-53 の member が、capability の無い呼びに 401、きっかけで動いた回と生きた人の回でない capability に 403、本人の DM でなく、その会話への共有の構え（組織・本人・会話先の構えから決まる）が open でない capability に 403、使えなくなった人に 403 を返す。PUT は登録簿で member brains が on のときだけ書ける（src/memory/registry.ts:370）。約束は上流の試験 test/memory-registry-pg.test.ts の 1 本が持ち、その試験はチャンネルの会話と DM の capability だけを試す。きっかけの回・生きていない回・使えなくなった人・構えが open の会話は試していないので、約束に入れていない。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-381": {
+    "name": "OAuth の戻り口は、別の組織に封じた state の戻りを接続と言わず、提供元とコードを交換せずに 400 の失敗を返す",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-203・A-514（GET /v1/connectors/oauth/:provider/callback）。src/api/routes/connectors.ts の oauthCallback が、state の組織がいまの組織と違えば交換の前に例外を投げ、JSON の 400 oauth_callback_failed を返す。鍵の頁へ戻す画面の道は src から消えた（旧の約束 PRM-955 は退役）。約束は上流の試験 test/connector-invariants.test.ts の 1 本が持つ。約束の origin は amate。"
+  },
+  "REQ-382": {
+    "name": "観測（顧客の業務の画面の操作を見て、手順と約束の候補にする）",
+    "chapter": "L18",
+    "level": "large",
+    "parent": "",
+    "origin": "amate",
+    "state": "planned",
+    "note": "オーナーの決めで、次の方向を観測の枝として足す（方向は、オーナーの案に、依頼の側が安全の条件を足したもの）。AMATE が約束の番をする道具を取り込み、amate-apple が Mac に常駐して画面を見て操作する AI（computer use）になったら、FDE（客先に入って仕組みを作る技術者）などのコンサルの仕事で、顧客の業務を把握する道具として使う。前提は依頼の案に書かれたもので、次の 4 つ。その道具の同梱（先に決めた 3 層の設計）と amate-apple の computer use の両方が要り、どちらもまだ動いていない。早くても 2027-02 以降の見込みで、2027-01 の営業では約束しない。個人情報の扱いは先に弁護士に確かめる（先に客先向けに決めた「個人情報に触れない作り方」と食い違うため）。最初の試しは、自社の業務か、個人情報の扱いを決めやすい客先で行う。区分は、コードがまだ無いので名指さない（木の編集の判断）。"
+  },
+  "REQ-383": {
+    "name": "観測は見るだけで、何も操作しない。画面に出た文を AI への指示として扱わない",
+    "level": "medium",
+    "parent": "REQ-382",
+    "origin": "amate",
+    "state": "planned",
+    "note": "画面に書かれた文で AI を乗っ取る攻撃への守り。"
+  },
+  "REQ-384": {
+    "name": "観測の記録には操作の手順だけを残し、画面の中身（個人情報や業務のデータ）は残さない",
+    "level": "medium",
+    "parent": "REQ-382",
+    "origin": "amate",
+    "state": "planned"
+  },
+  "REQ-385": {
+    "name": "観測を始める前に、誰の・どの画面を・何のために・いつまで見るかを合意し、その合意を記録する",
+    "level": "medium",
+    "parent": "REQ-382",
+    "origin": "amate",
+    "state": "planned"
+  },
+  "REQ-386": {
+    "name": "観測は、コンサルが持ち込んだ Mac か、客が用意した検証用の機械の上で動かし、客の社員の PC には常駐させない",
+    "level": "medium",
+    "parent": "REQ-382",
+    "origin": "amate",
+    "state": "planned"
+  },
+  "REQ-387": {
+    "name": "観測の記録から、要件の 7 つの一覧のうち「手順」の一覧と、約束の候補を作る",
+    "level": "medium",
+    "parent": "REQ-382",
+    "origin": "amate",
+    "state": "planned"
+  },
+  "REQ-388": {
+    "name": "観測で作った約束を、約束の番をする道具が守る",
+    "level": "medium",
+    "parent": "REQ-382",
+    "origin": "amate",
+    "state": "planned",
+    "note": "約束の番をする道具を AMATE に同梱した後に作る。"
+  },
+  "REQ-389": {
+    "name": "Web の会話に人を加えて共有し、参加者を見て外す",
+    "level": "medium",
+    "parent": "REQ-42",
+    "surfaces": [
+      "route:GET /v1/sessions/:id/participants",
+      "route:POST /v1/sessions/:id/participants",
+      "route:DELETE /v1/sessions/:id/participants/:memberId"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（e722b418e・7004e6317）。プロジェクトを引退させた代わりの、人を加えて共有する会話。操作の一覧の A-597〜A-599。src/sessions/session-participants.ts・src/sessions/shared-chat.ts。道を叩く試験は test/ に無く、約束は上流の試験 test/shared-chat.test.ts が app の removeSessionParticipant を直に呼んで持つ。人を加える側は REQ-409 の PRM-1192・1193 が持つ。GET（A-597）は試験が無い。約束の origin は amate。"
+  },
+  "REQ-390": {
+    "name": "会話を Bot・チーム・人の範囲に留め、留めた会話を一覧で見る",
+    "level": "medium",
+    "parent": "REQ-42",
+    "surfaces": [
+      "route:GET /v1/scope-pins",
+      "route:PUT /v1/scope-pins/:id",
+      "route:DELETE /v1/scope-pins/:id",
+      "tool-action:sessions.pin",
+      "tool-action:sessions.unpin"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（47ec2d464）。操作の一覧の A-600〜A-602。上流の試験 test/scope-pins.test.ts がある。約束はまだ起こしていない。"
+  },
+  "REQ-391": {
+    "name": "やること（To-dos）は、本人の分だけを夜ごとに作り直して見せ、本人が済み・見送りにしたものは次の一覧に戻さない",
+    "level": "medium",
+    "parent": "REQ-45",
+    "surfaces": ["route:GET /v1/todos", "route:POST /v1/todos/:id"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（ffa187159・e2d094861）。左の列の受信箱の行を置き換えた種のアプリ。操作の一覧の A-607・A-608。src/suggestions/todos.ts の createTodoService（get・close）と src/api/routes/todos.ts。"
+  },
+  "REQ-392": {
+    "name": "Files の頁で、テキストのファイルを開いた版からその場で書き換える",
+    "level": "medium",
+    "parent": "REQ-43",
+    "surfaces": ["route:PUT /v1/files/:id/content", "sweeper:file edit blobs", "dependency:@codemirror/commands"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（d670fb8fa・7099bfd09）。操作の一覧の A-611。src/api/app-sessions.ts の editFileForViewerと src/files/postgres-file-artifact-store.ts の replaceContent。"
+  },
+  "REQ-393": {
+    "name": "チャンネルの受け身の投稿から、部屋の記憶のノートに事柄を抜き出す",
+    "level": "medium",
+    "parent": "REQ-48",
+    "surfaces": ["sweeper:passive-channel-memory"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（91d361544）。src/memory。上流の試験 test/passive-channel-memory.test.ts がある。約束は上流の試験 test/passive-channel-memory.test.ts の 1 本が持つ。受け身の取り込みは見回りで動き、操作の一覧に当たる行が無いので、約束の operations は空。約束の origin は amate。"
+  },
+  "REQ-394": {
+    "name": "Auto-pilot（AI が出した変更を、査読と決まりに照らして人なしでマージしてよいかを決める）",
+    "level": "medium",
+    "parent": "REQ-43",
+    "surfaces": [
+      "tool:auto_pilot",
+      "tool-action:auto_pilot.review",
+      "tool-action:auto_pilot.waive",
+      "route:GET /v1/auto-pilot/reviews/:id",
+      "sweeper:held-pushes",
+      "outbound-host:api.github.com"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（de8ce9bcc・817ddd180・b660cfa88・f8143653d・4d4f49c66・393b0a0ff・5f209530e・9d83cbb3c）。src/auto-pilot。操作の一覧の A-605。旗 auto_pilot を入れた人だけで動く。約束は上流の試験 test/auto-pilot-review.test.ts が持ち、試験は createAutoPilot を直に呼ぶ。道具と GET /v1/auto-pilot/reviews/:id（A-605）を通す試験は無いので、約束の operations は空。約束の origin は amate。"
+  },
+  "REQ-395": {
+    "name": "横の会話から、開いた元の返事を直す",
+    "level": "medium",
+    "parent": "REQ-42",
+    "surfaces": ["tool:edit_source_message"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（7c9e78883）。src/sessions/side-chat.ts・src/sessions/message-revisions.ts。約束は上流の試験 test/side-chat-edit.test.ts が持ち、試験は道具 edit_source_message の裏の editSideChatSource（src/core/side-chat-edit.ts）を直に呼ぶ。道具は操作の一覧に無いので、約束の operations は空。約束の origin は amate。"
+  },
+  "REQ-396": {
+    "name": "名簿からチームとおすすめの相手を引く（会話に人を加える・Bot のチームを選ぶとき）",
+    "level": "medium",
+    "parent": "REQ-51",
+    "surfaces": ["route:GET /v1/directory/teams", "route:GET /v1/directory/suggested"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（9ace70212・e722b418e）。操作の一覧の A-603・A-604。約束は上流の試験 test/personas.test.ts（チーム）と test/shared-chat.test.ts（おすすめの相手。app の suggestedPeople を直に呼ぶ）が持つ。約束の origin は amate。"
+  },
+  "REQ-397": {
+    "name": "左の列に留めたアプリを並べ替える",
+    "level": "medium",
+    "parent": "REQ-22",
+    "surfaces": ["route:PUT /v1/app-pins"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が並べ替えを足した（d9f550b5f）。操作の一覧の A-606。約束はまだ起こしていない。"
+  },
+  "REQ-398": {
+    "name": "声で話す（Web と desktop の音声入力と、声で AI と話す）",
+    "level": "medium",
+    "parent": "REQ-42",
+    "surfaces": [
+      "route:GET /v1/web/dictation",
+      "route:POST /v1/web/dictation",
+      "route:GET /v1/web/voice",
+      "route:PUT /v1/web/voice",
+      "route:POST /v1/web/voice/sessions"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が Web と desktop に広げた（487886a26）。旗 web_voice。道はそれより前からあり、どの業務の節も名指していなかったので、ここで合わせて結んだ。src/voice・plugins/web-ui/src/voice。約束はまだ起こしていない。"
+  },
+  "REQ-399": {
+    "name": "署名と能力の秘密を切り替えるあいだ、前の秘密でも確かめる",
+    "level": "medium",
+    "parent": "REQ-156",
+    "surfaces": ["env:CORE_SIGNING_SECRET_PREVIOUS", "env:CAPABILITY_SECRET_PREVIOUS"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（39d01163a）。約束はまだ起こしていない。"
+  },
+  "REQ-400": {
+    "name": "Slack とパートナーチャットの会話に Web の画面へのリンクを出すか、Web で続けられるかを配備が選ぶ",
+    "level": "medium",
+    "parent": "REQ-157",
+    "surfaces": ["env:CHAT_WEB_LINKS", "env:GENERIC_CHAT_WEB_CONTINUATION"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（1e2cad65e・97532e043）。約束はまだ起こしていない。"
+  },
+  "REQ-401": {
+    "name": "受信箱の同期の間隔は、丸めずに定期実行の決まりで確かめ、決まりに合わない間隔を断る",
+    "level": "medium",
+    "parent": "REQ-45",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 690a35934 までの取り込みで上流が変えた（5f25dc04f）。前は 5 分から 1 日までに黙って丸めていた。src/api/routes/loop-items.ts の ensureInboxSyncCron。操作の一覧の A-158。道 POST /v1/loops/inbox/sync-cron はこの取り込みより前からあるので、ここでは結ばず未結合の一覧に残した。"
+  },
+  "REQ-402": {
+    "name": "Web の検索の窓で、選ばれた行とクリック・Enter が開く行を、キーボードのフォーカスの行に揃える",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 690a35934 までの取り込みで上流が変えた（97de5c98d・91d51ba7a）。plugins/web-ui/src/search.ts。会話の検索の道 GET /v1/sessions/search は REQ-42 が結ぶ。操作の一覧の A-263。"
+  },
+  "REQ-415": {
+    "name": "名簿の押し込みが運んだ Slack のワークスペースの住所とアプリのアイコンを読み返す",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "note": "操作の一覧の A-101（GET /v1/directory/meta）。src/api/routes/directory.ts の directoryMeta と、押し込み（pushDirectory）の末尾の / の除き。約束は test/web-contexts.test.ts が持つ。"
+  },
+  "REQ-416": {
+    "name": "サインインから正規の主体と名前を引き、portal が本人の名前を残す",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "note": "操作の一覧の A-210（GET /v1/principals/:id/canonical）と A-537（POST /v1/principals/profile）。src/api/routes/directory.ts の canonicalPrincipal と recordProfile。約束は test/principal-links.test.ts と test/tenant-sign-in.test.ts が持つ。"
+  },
+  "REQ-417": {
+    "name": "会話に出る人・チーム・チャンネルの名札を読む。外の人のいる部屋からのエージェントの読みは断る",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "note": "操作の一覧の A-569（GET /v1/scope-labels）。src/api/routes/directory.ts の道の札 internalAudience と src/api/server.ts の門。約束は test/app-connector-lending.test.ts が持つ。名札の中身を確かめる試験は test/personas.test.ts にあり、ここでは結んでいない。外の人のいる部屋の形で試したのは、guest のいる非公開のチャンネルだけ。"
+  },
+  "REQ-409": {
+    "name": "Web の会話の参加者は、会話を枝分かれさせ、次の発言の候補を受け取り、止まった目標を再開し、同僚を加えられ、参加していない人の求めには答えない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "note": "操作の一覧の A-267・A-539・A-538・A-598。src/api/app-sessions.ts の forkSession・suggestNextPrompt・resumeSessionGoal と src/api/app-participants.ts の addSessionParticipants。約束の多くは試験が app を直に呼んで確かめ、経路の答え（404・409）への写しは試験が見ないので約束にしていない。GET /v1/sessions/:id/participants（A-597）は試験が無いので約束が無い。"
+  },
+  "REQ-410": {
+    "name": "AI の印で会話を捨てるのは、人の権限を持つ印の人の個人の会話を、その人が承認したときだけ",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "note": "操作の一覧の A-579。src/api/routes/surface.ts の deleteAgentConversation と src/api/app-sessions.ts の deleteSession。印の無い求めの 401 は server の門が先に返し、回が走っている会話の 409 は試験の変異で赤にならなかったので約束にしていない。"
+  },
+  "REQ-411": {
+    "name": "AI の印で GET /v1/apis を読むと、その印で呼べる道が並び、管理の道は人の権限を持つ管理者の印にだけ載る",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "amate",
+    "state": "current",
+    "note": "操作の一覧の A-004。src/api/routes/surface.ts の listAgentApis と src/api/agent-api-catalog.ts の renderAgentApis。印の無い求めの 401 は server の門が先に返すので約束にしていない。"
+  },
+  "REQ-403": {
+    "name": "ペルソナの Slack アプリを入れる・替える・外すのは、そのペルソナを読む役を持つ組織の管理者が本人の権限で操作したときだけで、持ち主は管理者でなくても状態を読める",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-552（GET /v1/personas/:id/slack）・A-553（POST /v1/personas/:id/slack/create）・A-554（PUT /v1/personas/:id/slack）・A-555（DELETE /v1/personas/:id/slack）。src/api/routes/personas.ts の authorizePersonaSlack と requirePersonaManagement。約束は上流の試験 test/persona-slack-install-authority.test.ts が持つ。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-404": {
+    "name": "ペルソナを作るとき、短い説明から名前・説明・絵文字の案を出し、モデルの答えが欠けたり形が違ったりしても、説明から作った案で埋める",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-571（POST /v1/personas/suggest）。src/personas/persona-service.ts の suggest と src/personas/persona-suggest.ts。約束は上流の試験 test/personas.test.ts の「a brief suggests a name, description and emoji…」が持つ。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
+  },
+  "REQ-405": {
+    "name": "管理された Slack の入れ込みの受け渡しは、中継の鍵を持つ求めだけを受けて名指された組織に結び、取り外しは入れ込みより後のものだけが効く",
+    "level": "medium",
+    "parent": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-305（POST /v1/slack/managed/installation）・A-306（DELETE /v1/slack/managed/installation）。src/api/routes/admin/slack-relay.ts の managedSlackRequest と src/surfaces/slack-managed.ts の handle。約束は上流の試験 test/slack-managed-relay.test.ts が持つ。組織ごとの橋の鍵での受け渡しは PRM-1065（test/slack-managed-tenants.test.ts）が持つ。管理された Slack を使わない配備（中継の鍵の無い配備）は、この 2 つの道に 404 not_configured を返すが、それを確かめる試験は無い。約束の origin は amate。"
+  }
+}

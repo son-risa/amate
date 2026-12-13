@@ -1,0 +1,282 @@
+{
+  "_why": [
+    "**プラグインの道の帳簿。** plugin-routes.ts の pluginRoutesOf が構文木から読む道のうち、読みだけでは決まらない所を file:行 と理由で持つ。",
+    "`drop` は、読みが道として拾うが、道ではない判定（returnTo の検査、機能の門、入口の振り分けなど）。その行から拾う道のうち、method と path が合うものだけを捨てる。同じ行に後から足された道は捨てずに数える。 method と path の無い drop は、その行の道に訳せない式（読めない正規表現、endsWith、識別子との比べ、後ろの if が読まない exec の結果など）を捨てる。道に訳せない式は、drop か path のある override で名指すまで読みが止まる。method と path の無い drop が同じ行の 2 つ目の式にも当たると、項目を分けるまで止まる。",
+    "`override` は、読みが拾う道の method か path を人が決めた値に置き換える。同じ行の 2 つ目の道（2 つ目の式や method）にも当たると、項目を分けるまで止まる。",
+    "`extra` は、読みが拾えない形（否定の判定の残り、host や先頭の区切りでの振り分け）で受ける道を足す。 extra と path のある override は、path の字の片（`:name`・`*` を除く）がそのプラグインの file の文字列（テンプレートの頭・中・尾も含む）を `/` で割った片のどれとも同じでなくなったとき、`<NAME>` の NAME がその名前として無くなったときに赤になる（道の字を振り分ける側の file が持つことがある）。片の無い path は、残り全部を受ける `/*` のほかは赤になる。",
+    "`mark` はその行に文字のまま在る字句。行がずれて mark が無くなると、test/surface-coverage.test.ts が赤になる。drop と override は、その行から当たる道を 1 本も拾わなくなっても赤になる。",
+    "`renamed` は、読みを pluginRoutes に移したとき、または上流が道や画面の名を改めたとき（b54232db4 の deployments→apps、c9d4d18f9 の共有の口の一本化）の旧い鍵から新しい鍵への対応（本線の requirements.json・grids.json が旧い鍵で名指す分だけ）。test/grids.test.ts の縮みの判定は本線の名指しをこの対応で新しい鍵に読み替えてから比べる。対応の無い旧い鍵はそのまま比べる。本線がもう旧い鍵を名指さない対応と、新しい鍵が目録に無い対応は赤になる。本線の plugin-routes.json が既に持つ対応（この表が合流した後）は、本線が旧い鍵を名指さなくても赤にしない。"
+  ],
+  "drop": [
+    {
+      "at": "plugins/chassis/src/error-reporting.ts:212",
+      "mark": "path.endsWith(\"/events\")",
+      "reason": "追跡を外す要求を選ぶ判定で、道ではない"
+    },
+    {
+      "at": "plugins/chassis/src/websocket-relay.ts:74",
+      "mark": "(to.tls ? httpsRequest : httpRequest)({",
+      "reason": "WebSocket を中継先へ開く要求の引数で、道ではない"
+    },
+    {
+      "at": "plugins/portal/src/cors.ts:54",
+      "mark": "route.re.test(pathname)",
+      "reason": "CORS を許す道を選ぶ判定で、道は CHAT_API_ROUTES を受ける側が持つ"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:993",
+      "mark": "\"/auth/trusted/callback\"].includes(pathname)",
+      "method": "GET",
+      "path": "/auth/login",
+      "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:993",
+      "mark": "\"/auth/trusted/callback\"].includes(pathname)",
+      "method": "GET",
+      "path": "/auth/callback",
+      "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:993",
+      "mark": "\"/auth/trusted/callback\"].includes(pathname)",
+      "method": "GET",
+      "path": "/auth/trusted/login",
+      "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:993",
+      "mark": "\"/auth/trusted/callback\"].includes(pathname)",
+      "method": "GET",
+      "path": "/auth/trusted/callback",
+      "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:994",
+      "mark": "pathname === \"/auth/logout\"",
+      "method": "POST",
+      "path": "/auth/logout",
+      "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1136",
+      "mark": "pathname.startsWith(\"/auth/impersonate\")",
+      "method": "*",
+      "path": "/auth/impersonate*",
+      "reason": "正規化の対象を選ぶ判定で、道ではない"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1212",
+      "mark": "pathname.includes(\"/..\")",
+      "reason": "道の字の検査で、道ではない"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1298",
+      "mark": "pathname === \"/v1\" || pathname.startsWith(\"/v1/\")",
+      "method": "*",
+      "path": "/v1",
+      "reason": "/v1 の残りを 404 で断る"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1298",
+      "mark": "pathname === \"/v1\" || pathname.startsWith(\"/v1/\")",
+      "method": "*",
+      "path": "/v1/*",
+      "reason": "/v1 の残りを 404 で断る"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1374",
+      "mark": "url.pathname.endsWith(\"/redeem\")",
+      "reason": "desktopLogin の中の振り分けで、道は desktopLogin を呼ぶ判定の /auth/desktop/redeem"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1644",
+      "mark": "url.pathname === \"/auth/trusted/login\"",
+      "method": "*",
+      "path": "/auth/trusted/login",
+      "reason": "trustedAuth の内側の分岐（/auth/trusted/login・callback）。道は trustedAuth を呼ぶ判定の /auth/trusted/ の前置"
+    }
+  ],
+  "override": [
+    {
+      "at": "plugins/portal/src/index.ts:1005",
+      "mark": "pathname === CARD_SCENE_PATH",
+      "path": "<CARD_SCENE_PATH>",
+      "reason": "カードの背景の絵。道の字は chassis の HARBOUR_SCENE_PATH が持ち、portal は CARD_SCENE_PATH の名で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:205",
+      "mark": "{ method: \"GET\", path: \"/authorize\" }",
+      "path": "<AUTH_BROKER_PREFIX>/authorize",
+      "reason": "auth へ渡す道の表で、portal は AUTH_BROKER_PREFIX の下で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:206",
+      "mark": "{ method: \"POST\", path: \"/authorize\" }",
+      "path": "<AUTH_BROKER_PREFIX>/authorize",
+      "reason": "auth へ渡す道の表で、portal は AUTH_BROKER_PREFIX の下で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:207",
+      "mark": "{ method: \"GET\", path: \"/verify\" }",
+      "path": "<AUTH_BROKER_PREFIX>/verify",
+      "reason": "auth へ渡す道の表で、portal は AUTH_BROKER_PREFIX の下で受ける"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:208",
+      "mark": "{ method: \"POST\", path: \"/verify\" }",
+      "path": "<AUTH_BROKER_PREFIX>/verify",
+      "reason": "auth へ渡す道の表で、portal は AUTH_BROKER_PREFIX の下で受ける"
+    }
+  ],
+  "extra": [
+    {
+      "at": "plugins/portal/src/index.ts:980",
+      "mark": "proxyToAppHost(req, res, CORE",
+      "method": "*",
+      "path": "<APPS_DOMAIN の子の host>/*",
+      "reason": "host で振り分け、proxyToAppHost で core へ"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1330",
+      "mark": "if (isAppPath) {",
+      "method": "*",
+      "path": "/d/*",
+      "reason": "先頭の区切りで振り分け、アプリの道として core へ中継"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1359",
+      "mark": "return core ? core.shell(withoutInternalHeaders(req), res)",
+      "method": "*",
+      "path": "/*",
+      "reason": "core が受けない残りは全部 core.shell（web-ui の画面）へ"
+    },
+    {
+      "at": "plugins/portal/src/index.ts:1301",
+      "mark": "if (seg === \"web-ui\") {",
+      "method": "*",
+      "path": "/web-ui/*",
+      "reason": "先頭の区切りで、308 で頭を外す"
+    }
+  ],
+  "renamed": {
+    "plugin-route:admin /api/me": ["route:GET /v1/admin/whoami"],
+    "plugin-route:admin /api/whoami": ["route:GET /v1/admin/whoami"],
+    "plugin-route:admin /api/scopes": ["route:GET /v1/admin/scopes", "route:GET /v1/admin/scopes/:scope"],
+    "plugin-route:admin /api/resources": ["route:GET /v1/admin/resources"],
+    "plugin-route:admin /api/connector-catalog": ["route:GET /v1/connectors/catalog"],
+    "plugin-route:admin /api/scopes/*": [
+      "route:GET /v1/admin/scopes",
+      "route:GET /v1/admin/scopes/:scope",
+      "route:PUT /v1/admin/scopes/:scope/:resource"
+    ],
+    "plugin-route:admin /api/files/download": [
+      "route:GET /v1/admin/files",
+      "route:GET /v1/admin/files/download",
+      "route:GET /v1/admin/files/read"
+    ],
+    "plugin-route:admin /api/spend": ["route:GET /v1/admin/spend"],
+    "plugin-route:admin /api/files/upload": ["route:POST /v1/admin/files/upload"],
+    "plugin-route:auth /readyz": ["plugin-route:auth GET /readyz"],
+    "plugin-route:auth /authorize": ["plugin-route:auth GET /authorize", "plugin-route:auth POST /authorize"],
+    "plugin-route:auth /verify": ["plugin-route:auth GET /verify", "plugin-route:auth POST /verify"],
+    "plugin-route:auth /token": ["plugin-route:auth POST /token"],
+    "plugin-route:portal /auth/login": ["plugin-route:portal GET /auth/login"],
+    "plugin-route:portal /auth/callback": ["plugin-route:portal GET /auth/callback"],
+    "plugin-route:portal /auth/trusted/*": ["plugin-route:portal GET /auth/trusted/*"],
+    "plugin-route:portal /auth/desktop": ["plugin-route:portal * /auth/desktop"],
+    "plugin-route:portal /auth/desktop/redeem": ["plugin-route:portal * /auth/desktop/redeem"],
+    "plugin-route:portal /auth/admin-login": ["plugin-route:portal * /auth/admin-login"],
+    "plugin-route:portal /auth/impersonate": ["plugin-route:portal POST /auth/impersonate"],
+    "plugin-route:portal /v1/slack/managed/events": ["plugin-route:portal POST /v1/slack/managed/events"],
+    "plugin-route:web-ui /share/*": [
+      "route:GET /v1/web/shares/internal/:token",
+      "route:GET /v1/web/shares/external/:token"
+    ],
+    "plugin-route:web-ui /api/inbox": ["route:GET /v1/inbox"],
+    "plugin-route:portal re:/^\\/connect\\/redeem\\/([^/]+)$/": ["plugin-route:portal GET /connect/redeem/:"],
+    "plugin-route:portal GET /authorize": ["plugin-route:portal GET <AUTH_BROKER_PREFIX>/authorize"],
+    "plugin-route:portal GET /verify": ["plugin-route:portal GET <AUTH_BROKER_PREFIX>/verify"],
+    "plugin-route:portal POST /authorize": ["plugin-route:portal POST <AUTH_BROKER_PREFIX>/authorize"],
+    "plugin-route:portal POST /verify": ["plugin-route:portal POST <AUTH_BROKER_PREFIX>/verify"],
+    "plugin-route:admin GET /api/me": ["route:GET /v1/admin/whoami"],
+    "plugin-route:admin GET /api/whoami": ["route:GET /v1/admin/whoami"],
+    "plugin-route:admin GET /api/scopes": ["route:GET /v1/admin/scopes", "route:GET /v1/admin/scopes/:scope"],
+    "plugin-route:admin GET /api/resources": ["route:GET /v1/admin/resources"],
+    "plugin-route:admin GET /api/connector-catalog": ["route:GET /v1/connectors/catalog"],
+    "plugin-route:admin * /api/scopes/*": [
+      "route:GET /v1/admin/scopes",
+      "route:GET /v1/admin/scopes/:scope",
+      "route:PUT /v1/admin/scopes/:scope/:resource"
+    ],
+    "plugin-route:admin GET /api/files/download": [
+      "route:GET /v1/admin/files",
+      "route:GET /v1/admin/files/download",
+      "route:GET /v1/admin/files/read"
+    ],
+    "plugin-route:admin GET /api/spend": ["route:GET /v1/admin/spend"],
+    "plugin-route:admin POST /api/files/upload": ["route:POST /v1/admin/files/upload"],
+    "plugin-route:web-ui GET /api/sessions/:id/entries/:seq": ["route:GET /v1/sessions/:id/items/:seq"],
+    "plugin-route:web-ui DELETE /api/crons/:id": ["route:match cronById /v1/crons/ / GET PATCH DELETE"],
+    "plugin-route:web-ui GET /api/admin/connector-catalog": ["route:GET /v1/connectors/catalog"],
+    "plugin-route:web-ui GET /api/admin/files*": [
+      "route:GET /v1/admin/files",
+      "route:GET /v1/admin/files/download",
+      "route:GET /v1/admin/files/read"
+    ],
+    "plugin-route:web-ui GET /api/admin/resources*": ["route:GET /v1/admin/resources"],
+    "plugin-route:web-ui GET /api/admin/scopes*": ["route:GET /v1/admin/scopes", "route:GET /v1/admin/scopes/:scope"],
+    "plugin-route:web-ui GET /api/admin/spend*": ["route:GET /v1/admin/spend"],
+    "plugin-route:web-ui GET /api/admin/whoami*": ["route:GET /v1/admin/whoami"],
+    "plugin-route:web-ui GET /api/crons": ["route:GET /v1/crons"],
+    "plugin-route:web-ui GET /api/crons/:id/runs": ["route:GET /v1/crons/:id/runs"],
+    "plugin-route:web-ui GET /api/files/:id/content": ["route:GET /v1/files/:id/content"],
+    "plugin-route:web-ui GET /api/files/:id/content/:name": ["route:GET /v1/files/:id/content"],
+    "plugin-route:web-ui GET /api/files/by-name/content": ["route:GET /v1/files/by-name/content"],
+    "plugin-route:web-ui GET /api/loops/:id/items/:itemId": ["route:GET /v1/loops/:id/items/:itemId"],
+    "plugin-route:web-ui GET /api/loops/:id/items/:itemId/image": ["route:GET /v1/loops/:id/items/:itemId/image"],
+    "plugin-route:web-ui GET /api/runs/:id": ["route:GET /v1/runs/:id"],
+    "plugin-route:web-ui GET /api/runs/:id/events": ["route:GET /v1/runs/:id/events"],
+    "plugin-route:web-ui GET /api/runs/active": ["route:GET /v1/runs"],
+    "plugin-route:web-ui GET /api/sessions/:id": ["route:GET /v1/sessions/:id"],
+    "plugin-route:web-ui GET /api/sessions/:id/items/:seq": ["route:GET /v1/sessions/:id/items/:seq"],
+    "plugin-route:web-ui GET /api/webhooks/:id/events": ["route:GET /v1/webhooks/:id/events"],
+    "plugin-route:web-ui GET /share/*": [
+      "route:GET /v1/web/shares/internal/:token",
+      "route:GET /v1/web/shares/external/:token"
+    ],
+    "plugin-route:web-ui PATCH /api/crons/:id": ["route:match cronById /v1/crons/ / GET PATCH DELETE"],
+    "plugin-route:web-ui POST /api/admin/files/upload": ["route:POST /v1/admin/files/upload"],
+    "plugin-route:web-ui POST /api/deployments/:id/archive": ["route:POST /v1/apps/:id/archive"],
+    "plugin-route:web-ui POST /api/deployments/:id/display-name": ["route:POST /v1/apps/:id/display-name"],
+    "plugin-route:web-ui POST /api/deployments/:id/name": ["route:POST /v1/apps/:id/name"],
+    "plugin-route:web-ui POST /api/deployments/:id/restore": ["route:POST /v1/apps/:id/restore"],
+    "plugin-route:web-ui POST /api/runs/:id/signal": ["route:POST /v1/web/runs/:id/signal"],
+    "plugin-route:web-ui POST /api/sessions/:id": ["route:POST /v1/sessions/:id"],
+    "plugin-route:web-ui POST /api/sessions/:id/fork": ["route:POST /v1/sessions/:id/fork"],
+    "plugin-route:web-ui POST /api/sessions/:id/swarm": ["route:POST /v1/sessions/:id/swarm"],
+    "plugin-route:web-ui POST /api/turn": ["route:POST /v1/web/turn"],
+    "plugin-route:web-ui POST /api/webhooks/:id/disable": ["route:POST /v1/webhooks/:id/disable"],
+    "plugin-route:web-ui PUT /api/admin/scopes/*": ["route:PUT /v1/admin/scopes/:scope/:resource"],
+    "plugin-route:web-ui PUT /api/runtime-config": ["route:PUT /v1/runtime-config"],
+    "plugin-route:web-ui PUT /api/skills/:id": ["route:PUT /v1/skills/:id"],
+    "route:GET /v1/session-state/events": ["route:GET /v1/web/events"],
+    "route:GET /v1/deployments/:id/fetch": ["route:GET /v1/apps/:id/fetch"],
+    "route:POST /v1/deployments/:id/archive": ["route:POST /v1/apps/:id/archive"],
+    "route:POST /v1/deployments/:id/display-name": ["route:POST /v1/apps/:id/display-name"],
+    "route:POST /v1/deployments/:id/name": ["route:POST /v1/apps/:id/name"],
+    "route:POST /v1/deployments/:id/restore": ["route:POST /v1/apps/:id/restore"],
+    "route:POST /v1/deployments/:id/connectors": ["route:POST /v1/apps/:id/connectors"],
+    "route:POST /v1/deployments/:id/always-on": ["route:POST /v1/apps/:id/always-on"],
+    "route:POST /v1/deployments": ["route:POST /v1/apps"],
+    "route:GET /v1/admin/deployments": ["route:GET /v1/admin/apps"],
+    "route:POST /v1/deployments/:id/share": ["route:POST /v1/shares/:type/:id"],
+    "route:match proxyAdminDeployment /v1/admin/deployments/ /proxy GET HEAD POST PUT PATCH DELETE": [
+      "route:match proxyAdminApp /v1/admin/apps/ /proxy GET HEAD POST PUT PATCH DELETE"
+    ],
+    "route:match proxyDeployment /d/": ["route:match proxyApp /d/"],
+    "agent-api:GET /v1/admin/crons|deployments|skills?scope=": ["agent-api:GET /v1/admin/crons|apps|skills?scope="],
+    "admin-view:deployments": ["admin-view:apps"],
+    "web-ui-view:deploys": ["web-ui-view:apps"]
+  }
+}

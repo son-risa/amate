@@ -1,0 +1,148 @@
+# surfaces (kind:key) that a current requirement in .vicara/ledger/requirements.json binds, other than environment variables, and that no row of any grid in .vicara/ledger/grids.json names in its surfaces yet, one per line.
+# Empty is the goal: name a surface in the grid rows that decide it and drop its line here. A surface found ungridded, or added without a row, goes on this list. test/surface-coverage.test.ts holds it.
+route:GET /v1/admin/slack-emoji
+route:GET /v1/admin/mcp-servers
+route:GET /v1/connectors/catalog
+route:GET /v1/web/events
+route:POST /v1/admin/model-registry/lookup
+route:GET /v1/admin/model-registry
+route:GET /v1/admin/whoami
+route:GET /v1/admin/scopes/:scope/credential-usage
+route:GET /v1/admin/resources
+route:GET /v1/admin/retention
+route:GET /v1/admin/spend
+route:GET /v1/admin/egress
+route:GET /v1/admin/sessions/:id/llm
+route:GET /v1/admin/deliveries/shadow
+route:GET /v1/admin/slack-mirror/messages
+route:GET /v1/admin/slack-mirror
+route:GET /v1/admin/ambient-judgments
+route:GET /v1/admin/ack-emoji-picks
+route:GET /v1/admin/errors
+route:GET /v1/admin/audit
+route:GET /v1/admin/security/flags
+route:GET /v1/admin/memory/scopes
+route:GET /v1/admin/users
+route:GET /v1/admin/users/:principalId
+route:GET /v1/admin/principal-links
+route:GET /v1/auth/broker/email-allowed
+route:GET /readyz
+route:GET /v1/runs/:id/events
+route:POST /v1/search
+route:GET /v1/admin/skill-packs
+route:GET /v1/admin/skill-packs/:id/catalog
+route:GET /v1/resources/search
+route:GET /v1/runs/:id
+route:GET /v1/runs
+plugin-route:auth GET /readyz
+plugin-route:portal GET <AUTH_BROKER_PREFIX>/verify
+plugin-route:portal GET /auth/login
+plugin-route:portal * /auth/desktop
+tool:goal
+tool:history
+tool:subagents
+tool:attach
+tool:finish_silently
+tool:context
+tool-action:files.write
+tool-action:goal.create
+tool-action:goal.get
+tool-action:goal.update
+tool-action:subagents.open
+tool-action:subagents.read
+tool-action:subagents.send_message
+tool-action:subagents.wait
+tool-action:slack.react
+tool-action:slack.edit
+tool-action:slack.delete
+tool-action:slack.whats_new
+tool-action:slack.search
+tool-action:context.compact
+agent-api:GET /v1/admin/audit|errors|egress?scope=
+model-provider:anthropic
+model-provider:openai
+model-provider:openrouter
+custom-protocol:openai
+custom-protocol:openai-responses
+custom-protocol:anthropic
+trigger:Monitor
+webhook-scheme:github
+webhook-scheme:slack
+webhook-scheme:stripe
+webhook-scheme:linear
+webhook-scheme:hmac-sha256
+sweeper:fly-peer-termination
+sweeper:file uploads
+sweeper:lease:PROCESS_REAPER_LEASE_KEY
+sweeper:skill-sync
+sweeper:slack session status
+sweeper:swarm-outbox
+sweeper:wake-sweep
+sweeper:approval-deliveries
+sweeper:session-returns
+sweeper:run-results
+sweeper:orphaned-signals
+sweeper:monitor-retention
+sweeper:Composio consent returns
+sweeper:var:idleSweeper
+plugin:chassis
+plugin:onboarding
+route:POST /v1/memory/search
+route:POST /v1/apps/:id/connectors
+route:POST /v1/web/runs/:id/signal
+route:GET /v1/sandbox-model/v1/models
+route:POST /v1/sandbox-model/v1/chat/completions
+route:POST /v1/sandbox-model/v1/messages
+route:POST /v1/sandbox-model/v1/responses
+route:POST /v1/sandbox-model/v1/embeddings
+route:POST /v1/sessions/:id/expand
+route:GET /v1/sessions/:id/side-chats
+sandbox-backend:render
+outbound-host:dashboard.render.com
+outbound-host:api.render.com
+dependency:@renderinc/sdk
+dependency:pg-connection-string
+identity-header:x-qm-render-app-token
+route:DELETE /v1/admin/model-providers/:provider/saved
+route:GET /v1/spend
+route:GET /v1/web/meetings
+route:POST /v1/web/meetings
+route:GET /v1/web/meeting-calendar
+route:GET /v1/web/meeting-agenda
+route:POST /v1/web/meetings/:id/speech
+route:POST /v1/web/meetings/:id/stop
+route:POST /v1/web/meetings/:id/alive
+route:GET /v1/web/meetings/:id
+route:PUT /v1/web/meetings/:id/notes
+route:POST /v1/web/meetings/:id/share
+dependency:@codemirror/commands
+outbound-host:api.github.com
+route:DELETE /v1/scope-pins/:id
+route:DELETE /v1/sessions/:id/participants/:memberId
+route:GET /v1/admin/crons/:id
+route:GET /v1/admin/sessions/:id/items/:seq
+route:GET /v1/auto-pilot/reviews/:id
+route:GET /v1/directory/suggested
+route:GET /v1/directory/teams
+route:GET /v1/scope-pins
+route:GET /v1/sessions/:id/participants
+route:GET /v1/todos
+route:GET /v1/web/dictation
+route:GET /v1/web/voice
+route:POST /v1/sessions/:id/participants
+route:POST /v1/todos/:id
+route:POST /v1/web/dictation
+route:POST /v1/web/voice/sessions
+route:PUT /v1/app-pins
+route:PUT /v1/files/:id/content
+route:PUT /v1/scope-pins/:id
+route:PUT /v1/web/voice
+sweeper:file edit blobs
+sweeper:held-pushes
+sweeper:passive-channel-memory
+tool-action:auto_pilot.review
+tool-action:auto_pilot.waive
+tool-action:sessions.pin
+tool-action:sessions.unpin
+tool:auto_pilot
+tool:edit_source_message

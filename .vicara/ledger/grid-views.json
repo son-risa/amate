@@ -1,0 +1,164 @@
+{
+  "_why": "How the generated requirement tree shows each grid of grids.json. The cells and their evidence stay in grids.json; a view only folds the two axes a row carries in grids.json into rows and columns, states a column's verdict once and lists the rows that depart from it, or names a verdict in a column's own words.",
+  "GRD-1": {
+    "defaults": {
+      "運用の印": "断",
+      "取り消せるか": "働き無し"
+    },
+    "tables": [
+      {
+        "defaults": {
+          "外の人": "断"
+        },
+        "same_as": {
+          "作った人": "持ち主",
+          "AI（頼んでいない回）": "AI（人が頼んだ回）"
+        }
+      },
+      {
+        "defaults": {
+          "外の人": "断"
+        },
+        "same_as": {
+          "作った人": "持ち主",
+          "AI（頼んでいない回）": "AI（人が頼んだ回）"
+        }
+      },
+      {
+        "fold": {
+          "cell": "merge"
+        }
+      }
+    ]
+  },
+  "GRD-2": {
+    "fold": {
+      "cell": "marks",
+      "column_word": "共有の構え"
+    },
+    "defaults": {
+      "DM": "許",
+      "公開チャンネル": "許",
+      "グループ DM": "許",
+      "個人の範囲": "許"
+    }
+  },
+  "GRD-3": {
+    "fold": {
+      "cell": "marks"
+    }
+  },
+  "GRD-4": {
+    "defaults": {
+      "通った": "許",
+      "断った": "断",
+      "失敗した": "断"
+    },
+    "labels": {
+      "通った": {
+        "許": "残る",
+        "断": "残らない"
+      },
+      "断った": {
+        "許": "残る",
+        "断": "残らない"
+      },
+      "失敗した": {
+        "許": "残る",
+        "断": "残らない"
+      }
+    }
+  },
+  "GRD-5": {
+    "fold": {
+      "cell": "list",
+      "short": {
+        "生の値": "生",
+        "仲介役を通す": "仲介",
+        "許しを通す": "許し",
+        "自分の鍵": "本人",
+        "配備全体の鍵": "配備",
+        "実行の引数": "引数"
+      },
+      "none": "届かない"
+    }
+  },
+  "GRD-6": {
+    "fold": {
+      "cell": "list",
+      "short": {
+        "再試行する": "再",
+        "人に知らせる": "知",
+        "黙る": "黙"
+      },
+      "none": "どれもしない"
+    }
+  },
+  "GRD-7": {},
+  "GRD-8": {
+    "labels": {
+      "使う鍵": {
+        "許": "本人",
+        "断": "会社"
+      },
+      "鍵が無いとき": {
+        "許": "理由が届く",
+        "断": "一般の文か黙る"
+      },
+      "個人の AI 接続のスイッチ（individual-model-auth）": {
+        "許": "効く",
+        "断": "効かない"
+      },
+      "画面": {
+        "許": "見えて変えられる",
+        "断": "env か API だけ"
+      }
+    }
+  },
+  "GRD-9": {
+    "defaults": {
+      "覆しうる升のマス": "許",
+      "門が縛っているか": "断"
+    },
+    "tables": [
+      {
+        "defaults": {
+          "本番で要る値": "未確かめ"
+        }
+      },
+      {
+        "defaults": {
+          "本番で要る値": "未確かめ"
+        }
+      },
+      {},
+      {
+        "defaults": {
+          "本番で要る値": "未確かめ"
+        }
+      }
+    ]
+  },
+  "GRD-10": {},
+  "GRD-11": {
+    "tables": [
+      {
+        "defaults": {
+          "メンバー": "許",
+          "組織の管理者": "許",
+          "外の人": "断",
+          "旗で隠れる": "断"
+        }
+      },
+      {
+        "defaults": {
+          "メンバー": "断",
+          "組織の管理者": "許",
+          "外の人": "断",
+          "旗で隠れる": "断"
+        }
+      }
+    ]
+  },
+  "GRD-12": {}
+}
