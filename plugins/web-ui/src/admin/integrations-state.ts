@@ -55,6 +55,7 @@ type Connector = {
   redirectPath?: string;
   scopes?: string[];
   setupGuide?: { url: string; console: string; steps: string[] };
+  hostedDomain?: string;
 };
 class Status {
   message = "";
@@ -74,7 +75,7 @@ class ConnectorsState extends Status {
   list: Connector[] = [];
   editor = false;
   editing = "";
-  draft = { provider: "", clientId: "", clientSecret: "", enabled: true };
+  draft = { provider: "", clientId: "", clientSecret: "", hostedDomain: "", enabled: true };
   revision = 0;
   saving = false;
   get displayed(): Connector[] {
@@ -99,6 +100,7 @@ class ConnectorsState extends Status {
       provider: connector?.provider || this.catalog[0]?.provider || "",
       clientId: connector?.clientId || "",
       clientSecret: "",
+      hostedDomain: connector?.hostedDomain || "",
       enabled: connector?.enabled !== false,
     };
     this.editor = editor;
@@ -123,7 +125,12 @@ class ConnectorsState extends Status {
   }
   async save() {
     if (this.saving) return;
-    const body = { ...this.draft, clientId: this.draft.clientId.trim() };
+    const { hostedDomain, ...draft } = this.draft;
+    const body = {
+      ...draft,
+      clientId: draft.clientId.trim(),
+      ...(hostedDomain.trim() ? { hostedDomain: hostedDomain.trim() } : {}),
+    };
     if (!body.provider) return this.setStatus("Choose a connector.", "err");
     if (!body.clientId) return this.setStatus("Client ID is required.", "err");
     if (!body.clientSecret) return this.setStatus("Client secret is required.", "err");

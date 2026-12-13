@@ -11,6 +11,7 @@ import { marked } from "marked";
 import { markdown } from "./message-markdown";
 import { appState } from "./shell";
 import { tip } from "./tooltip";
+import { t } from "./i18n.ts";
 
 export function appTag(): TemplateResult {
   return html`<span class="slack-app-tag">APP</span>`;
@@ -21,7 +22,9 @@ export function reactionChips(tally: Map<string, string[]> | undefined): Templat
   return html`<div class="slack-reactions">
     ${[...tally].map(
       ([emoji, people]) =>
-        html`<span class="slack-reaction" ${tip(`${people.join(", ")} reacted with :${emoji}:`)}
+        html`<span
+          class="slack-reaction"
+          ${tip(t("{people} reacted with :{emoji}:", { people: people.join(", "), emoji }))}
           >${charForName(emoji) ?? projectIconTpl({ kind: "custom", name: emoji }, 16)}<b>${people.length}</b></span
         >`,
     )}
@@ -41,8 +44,8 @@ export function openInSurface(href: string | null, surface: string | undefined):
     href=${href}
     target="_blank"
     rel="noreferrer"
-    aria-label=${`Open in ${surface}`}
-    >${slackMark(12)}<span>Open in ${surface}</span>${icon(ExternalLink, 12)}</a
+    aria-label=${t("Open in {app}", { app: surface })}
+    >${slackMark(12)}<span>${t("Open in {app}", { app: surface })}</span>${icon(ExternalLink, 12)}</a
   >`;
 }
 

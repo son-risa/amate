@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { appShellHtml } from "../../../src/deploy/app-shell.ts";
+import { htmlLang, translatorFor } from "../../../src/util/i18n.ts";
 import type { RunActivityEntry } from "../src/items.ts";
 import { item } from "./item-fixture.ts";
 import { harness } from "./deep-link-boot-fixture.ts";
@@ -11,11 +12,20 @@ const PORTAL = "https://portal.example.com";
 const APP = "https://demo.apps.example.com";
 
 test("an open app reloads for each save its chat reports, even one that lands during the previous reload", async () => {
-  const dom = new JSDOM(appShellHtml({ slug: "demo", portalUrl: PORTAL, path: "/" }), {
-    url: APP,
-    runScripts: "outside-only",
-    pretendToBeVisual: true,
-  });
+  const dom = new JSDOM(
+    appShellHtml({
+      t: translatorFor(undefined),
+      lang: htmlLang(undefined),
+      slug: "demo",
+      portalUrl: PORTAL,
+      path: "/",
+    }),
+    {
+      url: APP,
+      runScripts: "outside-only",
+      pretendToBeVisual: true,
+    },
+  );
   const win = dom.window;
   let served: { version: number; live?: number } = { version: 1 };
   let held: Promise<void> | undefined;

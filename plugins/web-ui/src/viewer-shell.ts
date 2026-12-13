@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { ChevronLeft, ChevronRight, Download, ExternalLink, X } from "lucide";
+import { t } from "./i18n.ts";
 import { icon } from "./icons";
 import { tip } from "./tooltip";
 
@@ -25,20 +26,27 @@ export function viewerBar(o: BarOptions): TemplateResult {
     <div class="mv-actions">
       ${o.actions ?? nothing}${
         o.href
-          ? html`<a class="mv-btn" href=${o.href} download=${o.name} aria-label="Download ${o.name}" ${tip("Download")}
+          ? html`<a
+                class="mv-btn"
+                href=${o.href}
+                download=${o.name}
+                aria-label=${t("Download {name}", { name: o.name })}
+                ${tip(t("Download"))}
                 >${icon(Download, 18)}</a
               ><a
                 class="mv-btn"
                 href=${o.href}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Open ${o.name} in a new tab"
-                ${tip("Open in new tab")}
+                aria-label=${t("Open {name} in a new tab", { name: o.name })}
+                ${tip(t("Open in new tab"))}
                 >${icon(ExternalLink, 18)}</a
               >`
           : nothing
       }
-      <button type="button" class="mv-btn" aria-label="Close" ${tip("Close")} @click=${o.close}>${icon(X, 18)}</button>
+      <button type="button" class="mv-btn" aria-label=${t("Close")} ${tip(t("Close"))} @click=${o.close}>
+        ${icon(X, 18)}
+      </button>
     </div>
   </header>`;
 }
@@ -52,7 +60,7 @@ export function viewerNav(
   return html`<button
       type="button"
       class="mv-nav mv-prev"
-      aria-label="Previous"
+      aria-label=${t("Previous")}
       ?disabled=${index === 0}
       @click=${() => show(index - 1)}
     >
@@ -60,7 +68,7 @@ export function viewerNav(
     ><button
       type="button"
       class="mv-nav mv-next"
-      aria-label="Next"
+      aria-label=${t("Next")}
       ?disabled=${index === count - 1}
       @click=${() => show(index + 1)}
     >

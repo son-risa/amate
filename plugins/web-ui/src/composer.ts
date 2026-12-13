@@ -13,6 +13,8 @@ import type { Agent, AgentMessage } from "@earendil-works/pi-agent-core";
 import { createFileDragState } from "./file-drag";
 import type { Attachment } from "@earendil-works/pi-web-ui";
 import { carriesFiles, dropContents, folderDropMessage, folderToZipFile, type DropEntryLike } from "./folder-drop";
+import { confirmsComposition } from "./ime-composition.ts";
+import { serverText, t } from "./i18n.ts";
 import { html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -35,7 +37,7 @@ import {
   MAX_FILES_PER_MESSAGE,
   mintSendKey,
   oversizeAttachmentNote,
-  PENDING_APPROVAL_REASON,
+  pendingApprovalReason,
   queueTurn,
   tooManyFilesNote,
   fireTurn,
@@ -78,11 +80,12 @@ import {
   bytesToBase64,
   insertIntoDraft,
   insertSpoken,
+  pasteAttachesFiles,
   pasteChipLabel,
 } from "./paste-text";
 import { dataUrl, mediaKind, openMediaViewer, videoThumb, type MediaItem } from "./media";
 import { clearDraft, newChatDraftKey, saveDraft } from "./drafts";
-import { canFire, FIRE_AND_FORGET, nextPaint, sentFrom } from "./fire-and-forget";
+import { canFire, fireAndForgetLabel, nextPaint, sentFrom } from "./fire-and-forget";
 import { tip } from "./tooltip";
 import { isCompactLayout } from "./viewport";
 import {
@@ -529,7 +532,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     );
   }
 
-  const RUNTIME_LOAD_ERROR = "Could not load runtime settings.";
+  const RUNTIME_LOAD_ERROR = t("Could not load runtime settings.");
 
   async function refreshRuntimeSelection(scopeId: string | null, agent?: Agent, refresh = false): Promise<void> {
     const request = ++runtimeRequest;
@@ -662,7 +665,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       placeLoadout();
     } catch (e) {
       if (request !== runtimeRequest || scopeId !== scopeKey()) return;
-      composerState.error = errMessage(e, "Could not update the scope default.");
+      composerState.error = errMessage(e, t("Could not update the scope default."));
       ctx.chat.drawActiveChat(agent);
     }
   }
@@ -683,8 +686,8 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
                           <button
                             type="button"
                             class="chip-open"
-                            aria-label="View pasted text"
-                            ${tip("View pasted text")}
+                            aria-label=${t("View pasted text")}
+                            ${tip(t("View pasted text"))}
                             @click=${() => openPasteView(a.id, agent)}
                           >
                             ${icon(FileText, 14)}
@@ -698,8 +701,8 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
                   <button
                     type="button"
                     class="chip-x"
-                    aria-label="Remove attachment"
-                    ${tip("Remove")}
+                    aria-label=${t("Remove attachment")}
+                    ${tip(t("Remove"))}
                     @click=${() => removeAttachment(a.id, agent)}
                   >
                     ${icon(X, 13)}
@@ -716,10 +719,10 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     return slackComposerForm({
       ...slack,
       draft: composerState.draft,
-      status: composerState.processingFiles ? "Preparing files..." : "",
+      status: composerState.processingFiles ? t("Preparing files...") : "",
       error: composerState.error,
       attachments: attachmentStrip(agent),
-      send: sendButton("Send to Slack"),
+      send: sendButton(t("Send to Slack")),
       pasteView: pasteViewDialog(agent),
       onSubmit: (e) => submitComposer(e, agent),
       onInput: (e) => onDraftInput(e, agent),
@@ -743,15 +746,15 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       return html`<div class="composer-wrap">
         ${header} ${pausedApprovals.length ? composerApprovalPanel(pausedApprovals) : nothing}
         <p role="status">
-          ${composerState.error || activeRuntimeConfig?.unavailableReason || "Selected model is unavailable. Choose a replacement to continue."}
+          ${composerState.error || (activeRuntimeConfig?.unavailableReason ? serverText(activeRuntimeConfig.unavailableReason) : t("Selected model is unavailable. Choose a replacement to continue."))}
           ${selected}
         </p>
         <label
-          >Replacement model
+          >${t("Replacement model")}
           ${fieldSelect({
-            ariaLabel: "Replacement model",
+            ariaLabel: t("Replacement model"),
             value: "",
-            options: html`<option value="" selected>Select a model…</option>
+            options: html`<option value="" selected>${t("Select a model…")}</option>
               ${getModelOptions(scopeKey()).map((option) => html`<option value=${option.value}>${option.label}</option>`)}`,
             onChange: async (value) => {
               const option = modelOptionFor(value, scopeKey());
@@ -762,7 +765,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
           })}
         </label>
         <button type="button" @click=${() => void refreshRuntimeSelection(ctx.chat.state.scopeId, agent, true)}>
-          Refresh models
+          ${t("Refresh models")}
         </button>
       </div>`;
     }
@@ -771,27 +774,28 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     const runtimePending = activeRuntimeConfig === null;
     const inputBlocked = runtimePending || ctx.chat.state.resolvingApprovals.size > 0;
     const attachingDisabled = inputBlocked;
-    let placeholder =
-      options.placeholder ??
-      (appEditSlug(ctx.chat.state.threadRef, appState.me?.user) ? "Describe a change…" : "Ask anything");
-    if (inputBlocked) placeholder = runtimePending ? "Loading runtime…" : "Sending your decision…";
-    else if (docked.length) placeholder = "Or say what to change";
+    let placeholder = options.placeholder ?? t("Ask anything");
+    if (options.placeholder === undefined) {
+      if (appEditSlug(ctx.chat.state.threadRef, appState.me?.user)) placeholder = t("Describe a change…");
+    }
+    if (inputBlocked) placeholder = runtimePending ? t("Loading runtime…") : t("Sending your decision…");
+    else if (docked.length) placeholder = t("Or say what to change");
     else if (agent.state.isStreaming) placeholder = workingPlaceholder(agent);
     suggestedNext = inputBlocked || docked.length ? null : nextPromptFor(agent);
     if (suggestedNext) placeholder = suggestedNext;
     botRoute.consider(composerState.draft, suggestsBot());
     let composerNotice: TemplateResult | typeof nothing = nothing;
     if (composerState.processingFiles) {
-      composerNotice = html`<div class="composer-note">Preparing files...</div>`;
+      composerNotice = html`<div class="composer-note">${t("Preparing files...")}</div>`;
     } else if (!approvalPauses.length && runtimePending) {
       composerNotice = composerState.error
         ? html`<div class="composer-error">
             ${composerState.error}
             <button type="button" @click=${() => void refreshRuntimeSelection(ctx.chat.state.scopeId, agent, true)}>
-              Retry
+              ${t("Retry")}
             </button>
           </div>`
-        : html`<div class="composer-note">Loading runtime settings…</div>`;
+        : html`<div class="composer-note">${t("Loading runtime settings…")}</div>`;
     } else if (composerState.error) {
       composerNotice = html`<div class="composer-error">${composerState.error}</div>`;
     } else if (composerState.note) {
@@ -816,18 +820,20 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
           !options.prepareSubmit && activeRuntimeConfig?.upgradeAvailable
             ? html`<div class="runtime-upgrade">
                 <span
-                  >The org now recommends
+                  >${t("The org now recommends")}
                   ${modelOptionFor(activeRuntimeConfig.orgDefault.modelId, scopeKey())?.buttonLabel ?? activeRuntimeConfig.orgDefault.modelId}.</span
                 >
                 <button
                   type="button"
                   @click=${() => changeScopeRuntime({ modelId: activeRuntimeConfig!.orgDefault.modelId }, agent)}
                 >
-                  Upgrade
+                  ${t("Upgrade")}
                 </button>
-                <button type="button" @click=${() => changeScopeRuntime({ keep: true }, agent)}>Keep mine</button>
+                <button type="button" @click=${() => changeScopeRuntime({ keep: true }, agent)}>
+                  ${t("Keep mine")}
+                </button>
                 <button type="button" @click=${() => changeScopeRuntime({ inherit: true }, agent)}>
-                  Inherit future defaults
+                  ${t("Inherit future defaults")}
                 </button>
               </div>`
             : nothing
@@ -860,8 +866,8 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
                     <button
                       class="icon-btn composer-attach"
                       type="button"
-                      aria-label="Attach files"
-                      ${tip("Attach files")}
+                      aria-label=${t("Attach files")}
+                      ${tip(t("Attach files"))}
                       ?disabled=${attachingDisabled}
                       @click=${() => pickFiles()}
                     >
@@ -895,12 +901,12 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       >
         <div class="project-dialog paste-dialog" role="dialog" aria-modal="true" aria-labelledby="paste-dialog-title">
           <div class="project-dialog-head">
-            <div><h2 id="paste-dialog-title">Pasted text</h2></div>
+            <div><h2 id="paste-dialog-title">${t("Pasted text")}</h2></div>
             <button
               class="chip-x"
               type="button"
-              aria-label="Close"
-              ${tip("Close")}
+              aria-label=${t("Close")}
+              ${tip(t("Close"))}
               @click=${() => closePasteView(agent)}
             >
               ${icon(X, 16)}
@@ -916,9 +922,11 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
           >
   ${view.initial}</textarea>
           <div class="project-dialog-actions">
-            <button class="btn" type="button" @click=${() => removeAttachment(view.id, agent)}>Remove</button>
-            <button class="btn" type="button" @click=${() => insertPasteIntoDraft(agent)}>Insert into message</button>
-            <button class="btn primary" type="button" @click=${() => closePasteView(agent)}>Done</button>
+            <button class="btn" type="button" @click=${() => removeAttachment(view.id, agent)}>${t("Remove")}</button>
+            <button class="btn" type="button" @click=${() => insertPasteIntoDraft(agent)}>
+              ${t("Insert into message")}
+            </button>
+            <button class="btn primary" type="button" @click=${() => closePasteView(agent)}>${t("Done")}</button>
           </div>
         </div>
       </div>
@@ -978,8 +986,8 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     return html`<button
       class="send-btn fire-btn"
       type="submit"
-      aria-label=${FIRE_AND_FORGET}
-      ${tip(FIRE_AND_FORGET)}
+      aria-label=${fireAndForgetLabel()}
+      ${tip(fireAndForgetLabel())}
       ?disabled=${!composerCanSend()}
     >
       ${icon(ChevronsUp, 16)}
@@ -988,35 +996,46 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
 
   function sendControls(agent: Agent): TemplateResult {
     const docked = dockedApprovals(agent);
-    if (docked.length && !composerState.draft.trim() && !composerState.attachments.length)
+    if (docked.length && !composerState.draft.trim() && !composerState.attachments.length) {
+      const approveLabel = docked.length > 1 ? t("Approve all {count}", { count: docked.length }) : t("Approve");
       return html`<button
         class="send-btn ac-confirm"
         type="submit"
         ?disabled=${!readyToSend()}
-        aria-label=${docked.length > 1 ? `Approve all ${docked.length}` : "Approve"}
+        aria-label=${approveLabel}
       >
-        <span>${docked.length > 1 ? `Approve all ${docked.length}` : "Approve"}</span
-        ><kbd aria-hidden="true">${approveKey}</kbd>
+        <span>${approveLabel}</span><kbd aria-hidden="true">${approveKey}</kbd>
       </button>`;
+    }
     const declining = declinedByReply(docked);
     if (declining.length)
       return html`<button class="send-btn ac-confirm ac-decline" type="submit" ?disabled=${!composerCanSend()}>
-        <span>${declining.length > 1 ? `Decline all ${declining.length}, send reply` : "Decline, send reply"}</span
+        <span
+          >${declining.length > 1 ? t("Decline all {count}, send reply", { count: declining.length }) : t("Decline, send reply")}</span
         ><kbd aria-hidden="true">↵</kbd>
       </button>`;
     if (!agent.state.isStreaming) {
       const picking = canPickBot();
       const bot = picking ? botRoute.target() : null;
-      return html`${picking ? botRoute.button() : nothing}${sendButton(bot ? `Send to ${bot.name}` : "Send")}`;
+      return html`${picking ? botRoute.button() : nothing}${sendButton(
+        bot ? t("Send to {name}", { name: bot.name }) : t("Send"),
+      )}`;
     }
     if (ctx.chat.isStopping())
       return html`
-        <button class="stop-btn" type="button" aria-label="Stopping…" disabled>${icon(Square, 16)}</button>
-        ${sendButton("Send")}
+        <button class="stop-btn" type="button" aria-label=${t("Stopping…")} disabled>${icon(Square, 16)}</button>
+        ${sendButton(t("Send"))}
       `;
     const steer = willSteer(agent, flipHeld);
     return html`
-      <button class="stop-btn" type="button" aria-label="Stop" ${tip("Stop")} @click=${() => stopStreaming(agent)}>
+      <button
+        class="stop-btn"
+        type="button"
+        aria-label=${t("Stop")}
+        ${tip(t("Stop"))}
+        ?disabled=${ctx.chat.isStopping()}
+        @click=${() => stopStreaming(agent)}
+      >
         ${icon(Square, 16)}
       </button>
       ${sendButton(sendWhileWorkingLabel(agent, steer), steer ? CornerDownRight : ListEnd)}
@@ -1030,19 +1049,19 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
   const approveKey = `${modKey}↵`;
 
   function sendWhileWorkingLabel(agent: Agent, steer: boolean): string {
-    const action = steer ? "Steer the running task" : "Queue for after this turn";
+    const action = steer ? t("Steer the running task") : t("Queue for after this turn");
     if (!canSteer(agent) || flipHeld) return action;
     return `${action} ${flipHint(steer)}`;
   }
 
   function flipHint(steer: boolean): string {
-    return `(${modKey}↵ to ${steer ? "queue" : "steer"})`;
+    return `(${steer ? t("{key}↵ to queue", { key: modKey }) : t("{key}↵ to steer", { key: modKey })})`;
   }
 
   function workingPlaceholder(agent: Agent): string {
-    if (!canSteer(agent)) return "Queue a message for after this turn…";
+    if (!canSteer(agent)) return t("Queue a message for after this turn…");
     const steer = willSteer(agent, flipHeld);
-    const action = steer ? "Steer the running task…" : "Queue a message for after this turn…";
+    const action = steer ? t("Steer the running task…") : t("Queue a message for after this turn…");
     return flipHeld ? action : `${action} ${flipHint(steer)}`;
   }
 
@@ -1070,18 +1089,18 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     if (!queued.length) return nothing;
     const steerable = canSteer(agent);
     const steerTip = (): string => {
-      if (steerable) return "Steer the running task with this instead of waiting";
-      return "Nothing running can take this. It will go out as its own turn";
+      if (steerable) return t("Steer the running task with this instead of waiting");
+      return t("Nothing running can take this. It will go out as its own turn");
     };
     return html`
-      <div class="queued-strip" role="list" aria-label="Queued messages">
+      <div class="queued-strip" role="list" aria-label=${t("Queued messages")}>
         ${queued.map((q) =>
           queuedEdit?.runId === q.runId && queuedEdit.threadRef === ctx.chat.state.threadRef
             ? html` <div class="queued-chip queued-editing" role="listitem">
                 <textarea
                   class="queued-edit-input"
                   ${emojiCompletion(queuedEdit.text, undefined, customEmojiRows)}
-                  aria-label="Edit queued message"
+                  aria-label=${t("Edit queued message")}
                   rows="3"
                   .value=${live(queuedEdit.text)}
                   ?disabled=${queuedEdit.saving}
@@ -1108,7 +1127,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
                   ?disabled=${queuedEdit.saving}
                   @click=${() => void saveQueuedEdit(agent)}
                 >
-                  Save
+                  ${t("Save")}
                 </button>
                 <button
                   type="button"
@@ -1116,14 +1135,14 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
                   ?disabled=${queuedEdit.saving}
                   @click=${() => cancelQueuedEdit(agent)}
                 >
-                  Cancel
+                  ${t("Cancel")}
                 </button>
               </div>`
             : html`
                 <div class="queued-chip" role="listitem">
-                  <span class="queued-tag">Queued</span>
-                  <span class="queued-text" dir="auto" ${tip(q.text || "Files, no text")}
-                    >${q.text || (q.hasAttachments ? "(files)" : "")}</span
+                  <span class="queued-tag">${t("Queued")}</span>
+                  <span class="queued-text" dir="auto" ${tip(q.text || t("Files, no text"))}
+                    >${q.text || (q.hasAttachments ? t("(files)") : "")}</span
                   >
                   ${
                     isLinkedRootConversation(ctx.chat.state.forkSession)
@@ -1135,13 +1154,13 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
                           ${tip(steerTip())}
                           @click=${() => void steerQueued(agent, q)}
                         >
-                          ${icon(CornerDownRight, 13)}<span>Steer</span>
+                          ${icon(CornerDownRight, 13)}<span>${t("Steer")}</span>
                         </button>`
                   }
                   <button
                     type="button"
                     class="queued-steer"
-                    aria-label="Edit queued message"
+                    aria-label=${t("Edit queued message")}
                     @click=${() => {
                       const edit = (queuedEdit = {
                         runId: q.runId,
@@ -1164,13 +1183,13 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
                       });
                     }}
                   >
-                    Edit
+                    ${t("Edit")}
                   </button>
                   <button
                     type="button"
                     class="chip-x"
-                    aria-label="Remove queued message"
-                    ${tip("Remove")}
+                    aria-label=${t("Remove queued message")}
+                    ${tip(t("Remove"))}
                     @click=${() => void removeQueued(agent, q)}
                   >
                     ${icon(X, 13)}
@@ -1189,7 +1208,9 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
   function showReceipt(verdict: ApprovalReceipt["verdict"], approvals: PendingApproval[]): void {
     const first = approvals[0];
     const text =
-      approvals.length === 1 && first ? approvalHeading(first, approvalCall(first)) : `${approvals.length} calls`;
+      approvals.length === 1 && first
+        ? approvalHeading(first, approvalCall(first))
+        : t("{count} calls", { count: approvals.length });
     receipt = { key: Date.now(), verdict, text };
     clearTimeout(receiptTimer);
     receiptTimer = setTimeout(() => {
@@ -1377,6 +1398,9 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     composerState.menuQuery = "";
   }
 
+  window.addEventListener("resize", placeLoadout);
+  window.visualViewport?.addEventListener("resize", placeLoadout);
+
   function matchSkills(query: string, skills: SkillItem[]): SkillMatch[] {
     const q = query.toLowerCase();
     if (!q) return skills.map((skill) => ({ skill, start: -1, end: -1 }));
@@ -1482,14 +1506,14 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     if (!slash.open) return nothing;
     if (slash.loading && slash.matches.length === 0) {
       return html`<div class="slash-popover">
-        <div class="menu-title">Skills</div>
-        <div class="slash-empty">Loading skills…</div>
+        <div class="menu-title">${t("Skills")}</div>
+        <div class="slash-empty">${t("Loading skills…")}</div>
       </div>`;
     }
     const active = clampedActive(slash.matches.length);
     return html`
-      <div class="slash-popover" role="listbox" aria-label="Skills">
-        <div class="menu-title">Skills</div>
+      <div class="slash-popover" role="listbox" aria-label=${t("Skills")}>
+        <div class="menu-title">${t("Skills")}</div>
         ${slash.matches.map((m, i) => slashRow(m, i === active, agent))}
       </div>
     `;
@@ -1594,6 +1618,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
   }
 
   function onComposerKeydown(e: KeyboardEvent, agent: Agent): void {
+    if (confirmsComposition(e)) return void e.preventDefault();
     if (imeComposing(e)) return;
     const slash = currentSlashMenu();
     if (slash.open) {
@@ -1636,7 +1661,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     void ctx.chat.stopLiveRun().catch((error: unknown) => {
       reportHandledError("web:stop_run", error);
       if (agent !== ctx.chat.state.agent) return;
-      composerState.error = "Could not request stop. Try again.";
+      composerState.error = t("Could not request stop. Try again.");
       ctx.chat.drawActiveChat(agent);
     });
     focusComposerEnd();
@@ -1721,7 +1746,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       return true;
     } catch (err) {
       failedQueueSend = { threadRef, text, filesKey, idempotencyKey };
-      composerState.error = errMessage(err, "Could not queue the message.");
+      composerState.error = errMessage(err, t("Could not queue the message."));
       return false;
     }
   }
@@ -1754,8 +1779,8 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       if (ctx.chat.state.threadRef === edit.threadRef)
         composerState.error =
           error instanceof ApiError && error.status === 409
-            ? "That message changed or already started. Your edit was not saved."
-            : errMessage(error, "Could not edit the queued message.");
+            ? t("That message changed or already started. Your edit was not saved.")
+            : errMessage(error, t("Could not edit the queued message."));
     } finally {
       edit.saving = false;
       if (ctx.chat.state.threadRef === edit.threadRef) ctx.chat.drawActiveChat(agent);
@@ -1771,7 +1796,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       await withdrawRun(queued.runId);
     } catch (err) {
       if (!(err instanceof ApiError && (err.status === 409 || err.status === 404))) {
-        composerState.error = errMessage(err, "Could not remove the queued message.");
+        composerState.error = errMessage(err, t("Could not remove the queued message."));
         return ctx.chat.drawActiveChat(agent);
       }
     }
@@ -1836,9 +1861,9 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
         );
         if (agent === ctx.chat.state.agent && threadRef === ctx.chat.state.threadRef) {
           if (outcome.reason === "queued_changed")
-            composerState.error = "The queued message changed. Try steering it again.";
+            composerState.error = t("The queued message changed. Try steering it again.");
           if (outcome.reason === "not_steerable")
-            composerState.note = "This message will run as its own turn after the current one.";
+            composerState.note = t("This message will run as its own turn after the current one.");
         }
       }
     } catch (err) {
@@ -1938,13 +1963,13 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     let started: CoreSession | null;
     submitting = true;
     composerState.error = "";
-    composerState.note = `Adding ${peopleNames(people)}…`;
+    composerState.note = t("Adding {names}…", { names: peopleNames(people) });
     ctx.chat.drawActiveChat(agent);
     try {
       started = await addToChat(ctx.chat.state.sessionId, people);
     } catch (error) {
       reportHandledError("web:mention_add", error);
-      composerState.error = errMessage(error, `Couldn't add ${peopleNames(people)}.`);
+      composerState.error = errMessage(error, t("Couldn't add {names}.", { names: peopleNames(people) }));
       return;
     } finally {
       submitting = false;
@@ -2048,7 +2073,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       ctx.chat.state.pendingSend = null;
       if (ctx.chat.state.threadRef && ctx.chat.state.sessionId === null) dropPendingSession(ctx.chat.state.threadRef);
       renderList();
-      composerState.error = errMessage(err, "Could not send message.");
+      composerState.error = errMessage(err, t("Could not send message."));
       ctx.chat.drawActiveChat(agent);
     }
   }
@@ -2103,7 +2128,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     composerState.draft = !typedSince || typedSince === text ? text : `${text}\n${composerState.draft}`;
     const { kept, note } = mergeStagedAttachments(attachments, composerState.attachments);
     composerState.attachments = kept;
-    composerState.error = combineNote(last.errorMessage || PENDING_APPROVAL_REASON, note);
+    composerState.error = combineNote(last.errorMessage || pendingApprovalReason(), note);
     persistDraft();
     ctx.chat.drawActiveChat(agent);
   }
@@ -2117,12 +2142,12 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       .filter((item) => item.kind === "file")
       .map((item) => item.getAsFile())
       .filter((file): file is File => file !== null);
-    if (files.length) {
+    const text = data.getData("text/plain");
+    if (pasteAttachesFiles(files, text)) {
       e.preventDefault();
       await addFiles(files, agent);
       return;
     }
-    const text = data.getData("text/plain");
     if (text.length <= LARGE_PASTE_CHARS) return;
     if (ctx.chat.state.resolvingApprovals.size > 0 || composerState.processingFiles) return;
     if (composerState.attachments.length >= MAX_FILES_PER_MESSAGE) return;
@@ -2224,7 +2249,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     if (!allowsFileAttachments() || (!files.length && !folders.length) || ctx.chat.state.resolvingApprovals.size > 0)
       return;
     if (composerState.processingFiles) {
-      composerState.error = "Still preparing the previous drop. Try again in a moment.";
+      composerState.error = t("Still preparing the previous drop. Try again in a moment.");
       ctx.chat.drawActiveChat(agent);
       return;
     }
@@ -2240,7 +2265,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       if (plan.note) composerState.error = plan.note;
     } catch (err) {
       reportHandledError("web:add_files", err);
-      composerState.error = combineNote(plan.note ?? "", folderDropMessage(err, "Could not attach that file."));
+      composerState.error = combineNote(plan.note ?? "", folderDropMessage(err, t("Could not attach that file.")));
     } finally {
       composerState.processingFiles = false;
       ctx.chat.drawActiveChat(agent);
@@ -2309,7 +2334,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     return html`<button
       type="button"
       class="composer-image-open"
-      aria-label=${`Preview ${attachment.fileName}`}
+      aria-label=${t("Preview {file}", { file: attachment.fileName })}
       @click=${(event: Event) => openStagedPreview(event, attachment)}
     >
       ${

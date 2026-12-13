@@ -1,4 +1,5 @@
 import { sharedContextLabel, type CoreContext, type CoreSession, type SessionBackgroundView } from "./core-bridge.ts";
+import { t } from "./i18n.ts";
 import { descendantsOf } from "./subagent-activity.ts";
 import { goalFloorLabel, goalWorkedLabel } from "./goal-strip.ts";
 import { relTime } from "./ui.ts";
@@ -39,14 +40,11 @@ export function repliesAsViewer(s: Pick<CoreSession, "surface">): boolean {
   return s.surface === "slack";
 }
 
-const AUTOMATION_RUN_LABELS: Record<string, string> = {
-  cron: "Cron run",
-  webhook: "Webhook run",
-  loop: "Loop run",
-};
-
 export function automationRunLabel(s: Pick<CoreSession, "surface">): string | null {
-  return (s.surface && AUTOMATION_RUN_LABELS[s.surface]) || null;
+  if (s.surface === "cron") return t("Cron run");
+  if (s.surface === "webhook") return t("Webhook run");
+  if (s.surface === "loop") return t("Loop run");
+  return null;
 }
 
 export function sidebarSessions(sessions: readonly CoreSession[]): CoreSession[] {
@@ -74,7 +72,7 @@ export function chatBrowseStatusMatches(
 
 export function recentProjectSeeds(contexts: readonly CoreContext[]): RecentProjectSeed[] {
   return contexts.map((context): RecentProjectSeed => {
-    if (context.kind === "personal") return { scopeId: context.scopeId, name: "Personal", kind: "personal" };
+    if (context.kind === "personal") return { scopeId: context.scopeId, name: t("Personal"), kind: "personal" };
     if (context.kind === "group")
       return { scopeId: context.scopeId, name: sharedContextLabel(context.scopeId, context.name), kind: "group" };
     return { scopeId: context.scopeId, name: sharedContextLabel(context.scopeId, context.name), kind: "channel" };
@@ -126,14 +124,18 @@ export function groupProjectSessions(
   return items;
 }
 
-export function recencyGroup(ms: number, now = Date.now()): string {
+export function recentGroup(ms: number, now = Date.now()): string | undefined {
   const d = new Date(now);
   const dayStart = (back: number): number => new Date(d.getFullYear(), d.getMonth(), d.getDate() - back).getTime();
-  if (ms >= dayStart(0)) return "Today";
-  if (ms >= dayStart(1)) return "Yesterday";
-  if (ms >= dayStart(6)) return "Previous 7 days";
-  if (ms >= dayStart(29)) return "Previous 30 days";
-  return "Older";
+  if (ms >= dayStart(0)) return t("Today");
+  if (ms >= dayStart(1)) return t("Yesterday");
+  if (ms >= dayStart(6)) return t("Previous 7 days");
+  if (ms >= dayStart(29)) return t("Previous 30 days");
+  return undefined;
+}
+
+export function recencyGroup(ms: number, now = Date.now()): string {
+  return recentGroup(ms, now) ?? t("Older");
 }
 
 export function withPendingSession(list: CoreSession[], pending: CoreSession): CoreSession[] {
@@ -270,16 +272,28 @@ export function backgroundLabel(
   const parts: string[] = [];
   if (goal)
     parts.push(
-      `goal · ${goalWorkedLabel(goal.activeMs + (goal.runningSince ? Math.max(0, now - goal.runningSince) : 0), goalFloorLabel(goal.floor ?? null))}`,
+      t("goal · {worked}", {
+        worked: goalWorkedLabel(
+          goal.activeMs + (goal.runningSince ? Math.max(0, now - goal.runningSince) : 0),
+          goalFloorLabel(goal.floor ?? null),
+        ),
+      }),
     );
-  if (jobs > 0) parts.push(`${jobs} background job${jobs === 1 ? "" : "s"} running`);
-  if (watches > 0) parts.push(`${watches} watch${watches === 1 ? "" : "es"} armed`);
-  if (crons > 0) parts.push(`${crons} cron${crons === 1 ? "" : "s"} scheduled here`);
+  if (jobs > 0)
+    parts.push(
+      jobs === 1 ? t("{n} background job running", { n: jobs }) : t("{n} background jobs running", { n: jobs }),
+    );
+  if (watches > 0)
+    parts.push(watches === 1 ? t("{n} watch armed", { n: watches }) : t("{n} watches armed", { n: watches }));
+  if (crons > 0)
+    parts.push(crons === 1 ? t("{n} cron scheduled here", { n: crons }) : t("{n} crons scheduled here", { n: crons }));
   return parts.length ? { jobs, watches, crons, goal: Boolean(goal), label: parts.join(" · ") } : null;
 }
 
 export function watchActivityLabel(w: { lastFiredAt?: number }): string {
-  return w.lastFiredAt ? `still watching · last check ${relTime(w.lastFiredAt)}` : "still watching";
+  return w.lastFiredAt
+    ? t("still watching · last check {when}", { when: relTime(w.lastFiredAt) })
+    : t("still watching");
 }
 
 export function rowIndicators(s: CoreSession, liveThreads: ReadonlySet<string> | string | null): RowIndicators {
@@ -301,16 +315,30 @@ export function conversationBackground(
 }
 
 export function cronRowMeta(c: SessionBackgroundView["crons"][number]): string {
-  const next = c.nextFireAt ? `next fire ${nextFireIn(c.nextFireAt)}` : "paused";
+  const next = c.nextFireAt ? t("next fire {when}", { when: nextFireIn(c.nextFireAt) }) : t("paused");
   if (!c.lastFire) return next;
-  if (c.lastFire.status === "running") return `${next} · running now`;
-  return `${next} · last ${c.lastFire.status ?? "fired"} ${relTime(c.lastFire.firedAt)}`;
+  if (c.lastFire.status === "running") return `${next} · ${t("running now")}`;
+  return `${next} · ${lastFireLabel(c.lastFire.status, relTime(c.lastFire.firedAt))}`;
+}
+
+function lastFireLabel(status: string | undefined, when: string): string {
+  const labels: Record<string, () => string> = {
+    ok: () => t("last ok {when}", { when }),
+    failed: () => t("last failed {when}", { when }),
+    refused: () => t("last refused {when}", { when }),
+    pending_approval: () => t("last pending_approval {when}", { when }),
+    queued: () => t("last queued {when}", { when }),
+    deferred: () => t("last deferred {when}", { when }),
+    silent: () => t("last silent {when}", { when }),
+    react: () => t("last react {when}", { when }),
+  };
+  return (status && labels[status]?.()) || t("last fired {when}", { when });
 }
 
 function nextFireIn(at: number): string {
   const mins = Math.round((at - Date.now()) / 60_000);
-  if (mins <= 0) return "due now";
-  if (mins < 60) return `in ${mins}m`;
-  if (mins < 1440) return `in ${Math.floor(mins / 60)}h ${mins % 60}m`;
-  return `in ${Math.floor(mins / 1440)}d`;
+  if (mins <= 0) return t("due now");
+  if (mins < 60) return t("in {n}m", { n: mins });
+  if (mins < 1440) return t("in {h}h {m}m", { h: Math.floor(mins / 60), m: mins % 60 });
+  return t("in {n}d", { n: Math.floor(mins / 1440) });
 }

@@ -5,6 +5,7 @@ import type { CronView } from "./crons";
 import { projectIconTpl, projectIconUrl } from "./project-icon";
 import { activityOf } from "./session-list";
 import { hashOf, relTime, sheenLabel, workingWave } from "./ui";
+import { t } from "./i18n.ts";
 
 export type BotCron = Pick<
   CronView,
@@ -34,11 +35,11 @@ export interface BotStatus {
 
 const STATE_RANK: Record<BotState, number> = { working: 0, waiting: 1, scheduled: 2, resting: 3 };
 
-export const BOT_STATE_LABELS: Record<BotState, string> = {
-  working: "Working",
-  waiting: "Needs you",
-  scheduled: "On watch",
-  resting: "Idle",
+export const BOT_STATE_LABELS: Record<BotState, () => string> = {
+  working: () => t("Working"),
+  waiting: () => t("Needs you"),
+  scheduled: () => t("On watch"),
+  resting: () => t("Idle"),
 };
 
 export function botStatus(
@@ -81,7 +82,7 @@ export function elapsedLabel(since: number, now = Date.now()): string {
 }
 
 function nextRunLabel(at: number, cron: BotCron, now = Date.now()): string {
-  return at <= now ? "due now" : formatCronDateTime(at, now, cron.schedule.timezone);
+  return at <= now ? t("due now") : formatCronDateTime(at, now, cron.schedule.timezone);
 }
 
 export interface BotStatusText {
@@ -188,22 +189,22 @@ function emojiTint(emoji: string): { hue: number; sat: number } | null {
 
 export interface BotBgColor {
   key: string;
-  label: string;
+  label: () => string;
   hue: number;
   sat: number;
 }
 
 export const BOT_BG_COLORS: readonly BotBgColor[] = [
-  { key: "coral", label: "Coral", hue: 14, sat: 0.9 },
-  { key: "amber", label: "Amber", hue: 34, sat: 0.92 },
-  { key: "gold", label: "Gold", hue: 48, sat: 0.88 },
-  { key: "sage", label: "Sage", hue: 142, sat: 0.58 },
-  { key: "teal", label: "Teal", hue: 174, sat: 0.72 },
-  { key: "sky", label: "Sky", hue: 206, sat: 0.85 },
-  { key: "indigo", label: "Indigo", hue: 236, sat: 0.78 },
-  { key: "violet", label: "Violet", hue: 274, sat: 0.76 },
-  { key: "rose", label: "Rose", hue: 340, sat: 0.82 },
-  { key: "slate", label: "Slate", hue: 215, sat: 0.14 },
+  { key: "coral", label: () => t("Coral"), hue: 14, sat: 0.9 },
+  { key: "amber", label: () => t("Amber"), hue: 34, sat: 0.92 },
+  { key: "gold", label: () => t("Gold"), hue: 48, sat: 0.88 },
+  { key: "sage", label: () => t("Sage"), hue: 142, sat: 0.58 },
+  { key: "teal", label: () => t("Teal"), hue: 174, sat: 0.72 },
+  { key: "sky", label: () => t("Sky"), hue: 206, sat: 0.85 },
+  { key: "indigo", label: () => t("Indigo"), hue: 236, sat: 0.78 },
+  { key: "violet", label: () => t("Violet"), hue: 274, sat: 0.76 },
+  { key: "rose", label: () => t("Rose"), hue: 340, sat: 0.82 },
+  { key: "slate", label: () => t("Slate"), hue: 215, sat: 0.14 },
 ];
 
 const BOT_BG_BY_KEY = new Map(BOT_BG_COLORS.map((c) => [c.key, c]));

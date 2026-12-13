@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { signedHeaders, withSourceAuthNonce } from "../../chassis/src/core-client.ts";
 import { escapeHtml, json, readBody } from "../../chassis/src/http.ts";
 import { isTenantId } from "../../chassis/src/tenant.ts";
+import { htmlLang, translatorFor, type Translate } from "./i18n.ts";
 import { clearCookie, open, readCookie, seal, setCookie } from "./session.ts";
 
 export interface SignInTenant {
@@ -165,8 +166,8 @@ const PICKER_SCRIPT = `(() => {
       item.hidden = !(hit && shown < cap);
       if (!item.hidden) shown++;
     }
-    note.textContent = matched === 0 ? "No workspace matches that search."
-      : matched > shown ? "Showing " + shown + " of " + matched + ". Type to narrow the list." : "";
+    note.textContent = matched === 0 ? note.dataset.none
+      : matched > shown ? note.dataset.more.replace("{shown}", shown).replace("{matched}", matched) : "";
   };
   input.addEventListener("input", filter);
   input.form.addEventListener("submit", (event) => {
@@ -184,14 +185,14 @@ function readRecent(cookieHeader: string | undefined): string[] {
   return (readCookie(cookieHeader, RECENT_COOKIE) ?? "").split(".").filter(isTenantId).slice(0, RECENT_MAX);
 }
 
-function orderWorkspaces(tenants: readonly SignInTenant[], recent: readonly string[]): SignInTenant[] {
+function orderWorkspaces(tenants: readonly SignInTenant[], recent: readonly string[], lang: string): SignInTenant[] {
   const rank = (id: string): number => {
     const i = recent.indexOf(id);
     return i < 0 ? recent.length : i;
   };
   return [...tenants].sort(
     (a, b) =>
-      rank(a.id) - rank(b.id) || workspaceLabel(a).localeCompare(workspaceLabel(b), "en", { sensitivity: "base" }),
+      rank(a.id) - rank(b.id) || workspaceLabel(a).localeCompare(workspaceLabel(b), lang, { sensitivity: "base" }),
   );
 }
 
@@ -199,9 +200,11 @@ const ORG_OPTION = "org:";
 
 function workspacePicker(
   tenants: readonly SignInTenant[],
+  translate: Translate,
+  lang: string,
   o: { recent?: readonly string[]; query?: string; orgs?: boolean } = {},
 ): { actions: string; script: boolean } {
-  const ordered = orderWorkspaces(tenants, o.recent ?? []);
+  const ordered = orderWorkspaces(tenants, o.recent ?? [], lang);
   const button = (t: SignInTenant, hidden = false): string =>
     `<form method="post" action="/auth/tenant"${hidden ? " hidden" : ""} data-workspace="${escapeHtml(
       `${workspaceLabel(t)} ${t.handle ?? ""}`.trim().toLowerCase(),
@@ -221,16 +224,21 @@ function workspacePicker(
     if (show) shown++;
     return button(t, !show);
   });
+  const none = translate("No workspace matches that search.");
+  const more = "Showing {shown} of {matched}. Type to narrow the list.";
   let note = "";
-  if (matched === 0) note = "No workspace matches that search.";
-  else if (matched > shown) note = `Showing ${shown} of ${matched}. Type to narrow the list.`;
+  if (matched === 0) note = none;
+  else if (matched > shown) note = translate(more, { shown, matched });
+  const searchLabel = escapeHtml(translate("Search workspaces"));
   const search =
     `<form method="get" action="/auth/tenant" role="search">` +
     `<input id="workspace-search" class="search" name="q" type="search" value="${escapeHtml(o.query ?? "")}" ` +
-    `placeholder="Search workspaces" aria-label="Search workspaces" autocomplete="off" autofocus data-cap="${PICKER_RESULTS_MAX}">` +
+    `placeholder="${searchLabel}" aria-label="${searchLabel}" autocomplete="off" autofocus data-cap="${PICKER_RESULTS_MAX}">` +
     `</form>`;
   return {
-    actions: `${search}${items.join("")}<p id="workspace-note" class="picker-note" aria-live="polite">${escapeHtml(note)}</p>`,
+    actions:
+      `${search}${items.join("")}<p id="workspace-note" class="picker-note" aria-live="polite" ` +
+      `data-none="${escapeHtml(none)}" data-more="${escapeHtml(translate(more))}">${escapeHtml(note)}</p>`,
     script: true,
   };
 }
@@ -238,6 +246,7 @@ function workspacePicker(
 type Who = Pick<ChoiceClaims, "signIn" | "trusted" | "selfServe">;
 
 interface CardPage {
+  lang: string;
   title: string;
   heading: string;
   msg: string;
@@ -270,15 +279,18 @@ export interface TenantChoiceDeps {
 }
 
 export function createTenantChoice(deps: TenantChoiceDeps) {
-  const noAccessHtml = (): string =>
-    deps.cardPage({
-      title: "No access",
-      heading: "No access to this workspace",
-      msg: "You signed in, but this account isn't a member of this workspace.",
+  const noAccessHtml = (req: IncomingMessage | undefined): string => {
+    const t = translatorFor(req?.headers["accept-language"]);
+    return deps.cardPage({
+      lang: htmlLang(req?.headers["accept-language"]),
+      title: t("No access"),
+      heading: t("No access to this workspace"),
+      msg: t("You signed in, but this account isn't a member of this workspace."),
       icon: deps.lockIcon,
-      actions: `<a class="btn primary" href="/auth/login">Sign in with a different account</a>`,
-      help: "Ask an admin of this workspace to add you.",
+      actions: `<a class="btn primary" href="/auth/login">${escapeHtml(t("Sign in with a different account"))}</a>`,
+      help: t("Ask an admin of this workspace to add you."),
     });
+  };
 
   const finish = (res: ServerResponse, who: Who, returnTo: string, tenant?: string): void | Promise<void> =>
     who.trusted
@@ -286,23 +298,28 @@ export function createTenantChoice(deps: TenantChoiceDeps) {
       : deps.finishSignIn(res, who.signIn!, returnTo, tenant);
 
   function pickerPage(
+    req: IncomingMessage | undefined,
     res: ServerResponse,
     tenants: readonly SignInTenant[],
     o: { recent: readonly string[]; query?: string; orgs?: boolean },
   ): void {
-    const picker = workspacePicker(tenants, o);
+    const t = translatorFor(req?.headers["accept-language"]);
+    const lang = htmlLang(req?.headers["accept-language"]);
+    const picker = workspacePicker(tenants, t, lang, o);
+    const heading = t(o.orgs ? "Choose a company" : "Choose a workspace");
     deps.sendHtml(
       res,
       200,
       deps.cardPage({
-        title: o.orgs ? "Choose a company" : "Choose a workspace",
-        heading: o.orgs ? "Choose a company" : "Choose a workspace",
+        lang,
+        title: heading,
+        heading,
         icon: deps.lockIcon,
         msg: o.orgs
-          ? "Your account belongs to more than one company. Pick the one to open a workspace for."
-          : "Your account belongs to more than one workspace. Pick the one to sign in to.",
+          ? t("Your account belongs to more than one company. Pick the one to open a workspace for.")
+          : t("Your account belongs to more than one workspace. Pick the one to sign in to."),
         actions: picker.script ? `${picker.actions}<script>${PICKER_SCRIPT}</script>` : picker.actions,
-        help: o.orgs ? "" : "To switch later, sign out and sign in again.",
+        help: o.orgs ? "" : t("To switch later, sign out and sign in again."),
       }),
       picker.script ? PICKER_SCRIPT_HASH : undefined,
     );
@@ -318,7 +335,7 @@ export function createTenantChoice(deps: TenantChoiceDeps) {
   ): void {
     const exp = Math.floor(Date.now() / 1000) + deps.ttlS;
     const cookie = seal({ k: "choice", ...who, returnTo, ...(email !== undefined ? { email } : {}), exp }, deps.key);
-    res.setHeader("set-cookie", [
+    res.appendHeader("set-cookie", [
       clearCookie("portal_oidc_tmp", "/auth", deps.secureCookies),
       setCookie("portal_tenant_choice", cookie, {
         path: "/auth",
@@ -326,7 +343,7 @@ export function createTenantChoice(deps: TenantChoiceDeps) {
         secure: deps.secureCookies,
       }),
     ]);
-    pickerPage(res, tenants, { recent: readRecent(req?.headers.cookie), orgs: who.selfServe !== undefined });
+    pickerPage(req, res, tenants, { recent: readRecent(req?.headers.cookie), orgs: who.selfServe !== undefined });
   }
 
   function settle(
@@ -338,7 +355,7 @@ export function createTenantChoice(deps: TenantChoiceDeps) {
     req?: IncomingMessage,
     email?: string | null,
   ): void | Promise<void> {
-    if (pin !== undefined && !tenants.some(({ id }) => id === pin)) return deps.sendHtml(res, 403, noAccessHtml());
+    if (pin !== undefined && !tenants.some(({ id }) => id === pin)) return deps.sendHtml(res, 403, noAccessHtml(req));
     if (pin === undefined && tenants.length > 1) return offerChoice(req, res, who, returnTo, tenants, email);
     return finish(res, who, returnTo, pin ?? tenants[0]?.id);
   }
@@ -400,7 +417,7 @@ export function createTenantChoice(deps: TenantChoiceDeps) {
       );
     }
     if (found.shared && !found.tenants.length)
-      return deps.sendHtml(res, 403, pin === undefined ? deps.noWorkspaceHtml(identity.email) : noAccessHtml());
+      return deps.sendHtml(res, 403, pin === undefined ? deps.noWorkspaceHtml(identity.email) : noAccessHtml(req));
     await settle(res, { trusted: who }, identity.returnTo, found.tenants, pin, req, identity.email);
   }
 
@@ -451,7 +468,7 @@ export function createTenantChoice(deps: TenantChoiceDeps) {
     const query = url.searchParams.get("q") ?? "";
     if (choice.selfServe) return expired(res);
     const { tenants } = await lookupTenants(choice);
-    pickerPage(res, tenants, { recent: readRecent(req.headers.cookie), query });
+    pickerPage(req, res, tenants, { recent: readRecent(req.headers.cookie), query });
   }
 
   return { settle, settleTrusted, choose, search };

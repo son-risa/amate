@@ -2,6 +2,7 @@ import type { TemplateResult } from "lit";
 import { isSharedScopeId } from "./core-bridge";
 import type { BotCron } from "./bot-presence";
 import type { CoreSession, ProjectIcon } from "./core-bridge";
+import { t } from "./i18n.ts";
 
 export type PersonaRole = "owner" | "write" | "read";
 
@@ -50,11 +51,15 @@ export interface PersonaDetail extends PersonaView {
 export type Flash = string | TemplateResult;
 export type ManageField = "description" | "instructions";
 
-export const ROLE_LABELS: Record<PersonaRole, string> = { owner: "Owner", write: "Can edit", read: "Can chat" };
-const ROLE_HINTS: Record<PersonaRole, string> = {
-  owner: "Manage access and credentials",
-  write: "Change instructions and skills",
-  read: "Chat with it",
+export const ROLE_LABELS: Record<PersonaRole, () => string> = {
+  owner: () => t("Owner"),
+  write: () => t("Can edit"),
+  read: () => t("Can chat"),
+};
+const ROLE_HINTS: Record<PersonaRole, () => string> = {
+  owner: () => t("Manage access and credentials"),
+  write: () => t("Change instructions and skills"),
+  read: () => t("Chat with it"),
 };
 export const ROLE_ORDER: PersonaRole[] = ["owner", "write", "read"];
 
@@ -66,10 +71,10 @@ export function personaRoleMenuOptions(
   return [
     ...roles.map((role) => ({
       value: role,
-      label: ROLE_LABELS[role],
-      ...(opts.hints ? { description: ROLE_HINTS[role] } : {}),
+      label: ROLE_LABELS[role](),
+      ...(opts.hints ? { description: ROLE_HINTS[role]() } : {}),
     })),
-    ...(opts.removable ? [{ value: "none", label: "Remove access" }] : []),
+    ...(opts.removable ? [{ value: "none", label: t("Remove access") }] : []),
   ];
 }
 export const canEditPersona = (role: PersonaRole): boolean => role === "owner" || role === "write";

@@ -7,7 +7,7 @@ import { fieldSelect } from "./ui";
 import "./meeting-note.css";
 import { reportHandledError } from "./browser-errors";
 import { type CoreSession, startGoogleConnect } from "./core-bridge";
-import { api, withBase } from "./core-fetch";
+import { api } from "./core-fetch";
 import { deepLinkPath, UI_BASE } from "./deep-link";
 import { icon } from "./icons";
 import { listBackLink } from "./list-page";
@@ -15,6 +15,7 @@ import { type MeetingLine, tidyMeetingTranscript } from "./meeting-transcript";
 import { markdown } from "./message-markdown";
 import { suggestedActivities } from "./suggested-activities";
 import { tip } from "./tooltip";
+import { brandName, locale, serverText, t } from "./i18n.ts";
 import type { SuggestedActivity } from "../../chassis/src/suggested-activities.ts";
 
 type Provider = keyof typeof models.labels;
@@ -145,7 +146,7 @@ async function begin(nav: MeetingsNav): Promise<void> {
   try {
     nav.open(sessionOf((await desk.start()).path));
   } catch (error) {
-    startError = problem(error).split("Error: ").pop() ?? null;
+    startError = serverText(problem(error).split("Error: ").pop() ?? "") || null;
     nav.showPage();
   } finally {
     starting = false;
@@ -154,9 +155,9 @@ async function begin(nav: MeetingsNav): Promise<void> {
 }
 
 function recordLabel(): string {
-  if (starting) return "Starting…";
-  if (recorder?.recording) return "Open the meeting being recorded";
-  return unavailableSelection() ? "Choose a transcription model" : "Record a meeting";
+  if (starting) return t("Starting…");
+  if (recorder?.recording) return t("Open the meeting being recorded");
+  return unavailableSelection() ? t("Choose a transcription model") : t("Record a meeting");
 }
 
 export function meetingsNavRow(
@@ -170,10 +171,10 @@ export function meetingsNavRow(
       class="navrow ${nav.active ? "active" : ""}"
       href=${deepLinkPath(UI_BASE, "meetings", null)}
       data-view="meetings"
-      aria-label="Meetings"
-      ${tip(nav.collapsed ? "Meetings" : "")}
+      aria-label=${t("Meetings")}
+      ${tip(nav.collapsed ? t("Meetings") : "")}
     >
-      ${icon(AudioLines, 17)}<span>Meetings</span>
+      ${icon(AudioLines, 17)}<span>${t("Meetings")}</span>
     </a>
     <button
       class="meeting-record ${recorder?.recording ? "on" : ""}"
@@ -196,32 +197,25 @@ export function meetingsPageParts(nav: MeetingsNav): {
   listeners.add(nav.redraw);
   const desk = desktopMeetings();
   const notices: TemplateResult[] = [];
-  if (enabled && !desk)
-    notices.push(
-      html`<div class="action-notice">
-        Meetings record in the QM desktop app on your Mac.
-        <a href=${withBase("/api/desktop/download")} target="_blank" rel="noreferrer noopener">Get the Mac app</a>
-      </div>`,
-    );
   const state = recorder;
   if (startError) notices.push(html`<div class="action-notice" role="alert">${startError}</div>`);
   else if (state?.provider === "openai" && !state.recording) {
     notices.push(
       unavailableSelection()
-        ? html`<div class="action-notice" role="alert">${models.unavailable}</div>`
-        : html`<p class="meeting-picker-hint">Audio is sent to OpenAI for transcription.</p>`,
+        ? html`<div class="action-notice" role="alert">${serverText(models.unavailable)}</div>`
+        : html`<p class="meeting-picker-hint">${t("Audio is sent to OpenAI for transcription.")}</p>`,
     );
   }
-  let label = "Record";
-  if (starting) label = "Starting…";
-  else if (state?.recording) label = "Recording";
+  let label = t("Record");
+  if (starting) label = t("Starting…");
+  else if (state?.recording) label = t("Recording");
   const controls =
     enabled && desk
       ? html`<div class="meeting-record-controls">
           ${
             state?.provider
               ? html`<label class="meeting-model-label"
-                  >Transcription model
+                  >${t("Transcription model")}
                   ${fieldSelect({
                     value: state.provider,
                     disabled: starting || state.recording || savingProvider,
@@ -254,12 +248,14 @@ export function meetingsPageParts(nav: MeetingsNav): {
 }
 
 function clock(ms: number): string {
-  return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return new Date(ms).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
 }
 
 function duration(ms: number): string {
   const minutes = Math.max(1, Math.round(ms / 60_000));
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return minutes < 60
+    ? t("{minutes} min", { minutes })
+    : t("{hours} h {minutes} min", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }
 
 function transcriptRows(transcript: readonly MeetingLine[], flags: Note["flags"]) {
@@ -278,7 +274,10 @@ function transcriptRows(transcript: readonly MeetingLine[], flags: Note["flags"]
   return rows;
 }
 
-const speakerLabel = { me: "Me", others: "Them", qm: "QM" } as const;
+function speakerLabel(speaker: MeetingLine["speaker"] | "qm"): string {
+  if (speaker === "qm") return brandName();
+  return speaker === "me" ? t("Me") : t("Them");
+}
 
 function transcriptView(rows: ReturnType<typeof transcriptRows>): TemplateResult {
   return html`${repeat(
@@ -286,12 +285,16 @@ function transcriptView(rows: ReturnType<typeof transcriptRows>): TemplateResult
     (row) => row.key,
     ({ speaker, text }) =>
       speaker === "qm"
-        ? html`<div class="meeting-flag"><span class="meeting-qm">QM</span>${markdown(text)}</div>`
-        : html`<p class="meeting-line"><span class="meeting-who ${speaker}">${speakerLabel[speaker]}</span>${text}</p>`,
+        ? html`<div class="meeting-flag"><span class="meeting-qm">${brandName()}</span>${markdown(text)}</div>`
+        : html`<p class="meeting-line"><span class="meeting-who ${speaker}">${speakerLabel(speaker)}</span>${text}</p>`,
   )}`;
 }
 
 const connectCalendar = (): Promise<string | null> => startGoogleConnect().then(() => null, problem);
+
+function shareLabel(count: number): string {
+  return count === 1 ? t("Share with 1 attendee") : t("Share with {count} attendees", { count });
+}
 
 function people(n: Note): TemplateResult | typeof nothing {
   if (!n.event?.attendees.length) return nothing;
@@ -303,9 +306,13 @@ function people(n: Note): TemplateResult | typeof nothing {
 }
 
 function meetingStatus(n: Pick<Note, "endedAt" | "live" | "startedAt" | "lastSeenAt">, ours: boolean) {
-  if (ours || (n.endedAt === null && n.live)) return { recording: true, label: "Recording" };
-  if (n.endedAt === null) return { recording: false, label: `Interrupted · ${duration(n.lastSeenAt - n.startedAt)}` };
-  return { recording: false, label: `Ended · ${duration(n.endedAt - n.startedAt)}` };
+  if (ours || (n.endedAt === null && n.live)) return { recording: true, label: t("Recording") };
+  if (n.endedAt === null)
+    return {
+      recording: false,
+      label: t("Interrupted · {duration}", { duration: duration(n.lastSeenAt - n.startedAt) }),
+    };
+  return { recording: false, label: t("Ended · {duration}", { duration: duration(n.endedAt - n.startedAt) }) };
 }
 
 function status(n: Note, ours: boolean): TemplateResult {
@@ -335,7 +342,7 @@ export function mountMeetingNote(
   let shareError: string | null = null;
   let tidy: MeetingLine[] | null = null;
   let showTidy = false;
-  let copyStatus: "" | "Copied" | "Couldn't copy" = "";
+  let copyStatus: "" | "copied" | "failed" = "";
   let copyGeneration = 0;
   const toggleTidy = () => {
     if (!note) return;
@@ -349,14 +356,14 @@ export function mountMeetingNote(
   };
   const copyTranscript = async (rows: ReturnType<typeof transcriptRows>) => {
     const generation = ++copyGeneration;
-    let status: typeof copyStatus = "Copied";
+    let status: typeof copyStatus = "copied";
     try {
       await navigator.clipboard.writeText(
-        rows.map(({ speaker, text }) => `${speakerLabel[speaker]}\n${text}`).join("\n\n"),
+        rows.map(({ speaker, text }) => `${speakerLabel(speaker)}\n${text}`).join("\n\n"),
       );
     } catch (error) {
       reportHandledError("web:meeting_transcript_copy", error);
-      status = "Couldn't copy";
+      status = "failed";
     }
     if (generation !== copyGeneration) return;
     copyStatus = status;
@@ -383,28 +390,33 @@ export function mountMeetingNote(
   };
   const ours = () => recorder?.recording === true && sessionOf(recorder.path ?? "") === sessionId;
   const view = (): TemplateResult => {
-    const back = listBackLink("All recordings", onBack);
+    const back = listBackLink(t("All recordings"), onBack);
     if (!note)
       return html`<div class="meeting-note">
         <article class="meeting-body">
           ${back}
-          <p class="meeting-empty">${failed ? `Couldn't load this meeting: ${failed}` : "Loading…"}</p>
+          <p class="meeting-empty">
+            ${failed ? t("Couldn't load this meeting: {problem}", { problem: failed }) : t("Loading…")}
+          </p>
         </article>
       </div>`;
     const n = note;
     const rows = n.transcript.length ? transcriptRows((showTidy ? tidy : null) ?? n.transcript, n.flags) : [];
+    let copyLabel = t("Copy");
+    if (copyStatus === "copied") copyLabel = t("Copied");
+    else if (copyStatus === "failed") copyLabel = t("Couldn't copy");
     const stopping = recorder?.recording && recorder.stopping;
-    const day = new Date(n.startedAt).toLocaleDateString([], { month: "short", day: "numeric" });
+    const day = new Date(n.startedAt).toLocaleDateString(locale(), { month: "short", day: "numeric" });
     let writeup: TemplateResult | typeof nothing = nothing;
     if (n.writeup)
       writeup = html`<section class="meeting-writeup">
-        <div class="meeting-qm">QM notes</div>
+        <div class="meeting-qm">${t("QM notes")}</div>
         ${markdown(n.writeup)}
       </section>`;
-    else if (n.writing) writeup = html`<p class="meeting-empty">QM is writing up the meeting…</p>`;
+    else if (n.writing) writeup = html`<p class="meeting-empty">${t("QM is writing up the meeting…")}</p>`;
     const followUps = n.followUps.length
       ? html`<section class="meeting-followups">
-          <div class="meeting-qm">Follow ups</div>
+          <div class="meeting-qm">${t("Follow ups")}</div>
           ${suggestedActivities(n.followUps, { onSelect: (activity) => onFollowUp(activity.prompt), redraw })}
         </section>`
       : nothing;
@@ -433,11 +445,10 @@ export function mountMeetingNote(
                     }
                   }}
                 >
-                  ${sharing ? "Sharing…" : `Share with ${n.shareable.length} attendee${n.shareable.length === 1 ? "" : "s"}`}
+                  ${sharing ? t("Sharing…") : shareLabel(n.shareable.length)}
                 </button>
                 <span
-                  >${n.shareable.join(", ")} · They can read earlier notes, which may contain your private
-                  information</span
+                  >${t("{attendees} · They can read earlier notes, which may contain your private information", { attendees: n.shareable.join(", ") })}</span
                 >
                 ${shareError ? html`<span role="alert">${shareError}</span>` : nothing}
               </p>`
@@ -453,7 +464,7 @@ export function mountMeetingNote(
                     ?disabled=${stopping}
                     @click=${() => void desktopMeetings()?.stop().then(load)}
                   >
-                    ${stopping ? "Stopping…" : "Stop recording"}
+                    ${stopping ? t("Stopping…") : t("Stop recording")}
                   </button>
                   <button
                     class="btn meeting-discard"
@@ -461,7 +472,7 @@ export function mountMeetingNote(
                     ?disabled=${stopping}
                     @click=${() => void desktopMeetings()?.stop(true).then(onDiscard)}
                   >
-                    Discard
+                    ${t("Discard")}
                   </button>`
               : nothing
           }
@@ -469,8 +480,8 @@ export function mountMeetingNote(
         ${
           n.brief || n.briefing
             ? html`<section class="meeting-brief">
-                <b>QM brief</b
-                >${n.brief ? markdown(n.brief) : html`<p class="meeting-empty">QM is looking up this meeting…</p>`}
+                <b>${t("QM brief")}</b
+                >${n.brief ? markdown(n.brief) : html`<p class="meeting-empty">${t("QM is looking up this meeting…")}</p>`}
               </section>`
             : nothing
         }
@@ -485,7 +496,7 @@ export function mountMeetingNote(
                       draw();
                     })}
                 >
-                  Connect Google Calendar to get a brief before each meeting
+                  ${t("Connect Google Calendar to get a brief before each meeting")}
                 </button>
                 ${connectError ? html`<span role="alert">${connectError}</span>` : nothing}
               </p>`
@@ -493,23 +504,23 @@ export function mountMeetingNote(
         }
         <textarea
           class="meeting-mine"
-          aria-label="Your notes"
-          placeholder="Write notes… QM fills in the rest when the meeting ends."
+          aria-label=${t("Your notes")}
+          placeholder=${t("Write notes… QM fills in the rest when the meeting ends.")}
           .value=${live(notes ?? n.notes)}
           @input=${onNotes}
           @blur=${() => void save()}
         ></textarea>
-        ${saveError ? html`<p class="meeting-empty" role="alert">Couldn't save your notes (${saveError}). Keep typing to retry.</p>` : nothing}
+        ${saveError ? html`<p class="meeting-empty" role="alert">${t("Couldn't save your notes ({problem}). Keep typing to retry.", { problem: saveError })}</p>` : nothing}
         ${writeup} ${followUps}
       </article>
-      <aside class="meeting-transcript" aria-label="Transcript">
+      <aside class="meeting-transcript" aria-label=${t("Transcript")}>
         <header>
-          <span>${showTidy ? "Tidied transcript" : "Transcript"}</span>
+          <span>${showTidy ? t("Tidied transcript") : t("Transcript")}</span>
           ${
             n.endedAt !== null && n.transcript.length
               ? html`<div class="meeting-transcript-actions">
                   <button type="button" class="btn" @click=${toggleTidy}>
-                    ${showTidy ? "Show original" : "Tidy transcript"}
+                    ${showTidy ? t("Show original") : t("Tidy transcript")}
                   </button>
                   <button
                     type="button"
@@ -517,8 +528,8 @@ export function mountMeetingNote(
                     ?disabled=${!rows.length}
                     @click=${() => void copyTranscript(rows)}
                   >
-                    <span role="status" aria-label=${copyStatus || "Copy"}
-                      >${copyStatus === "Couldn't copy" ? "Retry" : copyStatus || "Copy"}</span
+                    <span role="status" aria-label=${copyLabel}
+                      >${copyStatus === "failed" ? t("Retry") : copyLabel}</span
                     >
                   </button>
                 </div>`
@@ -526,7 +537,7 @@ export function mountMeetingNote(
           }
         </header>
         <div class="meeting-lines">
-          ${rows.length ? transcriptView(rows) : html`<p class="meeting-empty">${showTidy ? "No speech left after tidying." : "Nothing heard yet."}</p>`}
+          ${rows.length ? transcriptView(rows) : html`<p class="meeting-empty">${showTidy ? t("No speech left after tidying.") : t("Nothing heard yet.")}</p>`}
         </div>
       </aside>
     </div>`;

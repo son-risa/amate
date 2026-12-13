@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { Users, ChevronRight } from "lucide";
 import { api } from "./core-fetch.ts";
+import { t } from "./i18n.ts";
 import { icon } from "./icons.ts";
 
 interface SwarmPeer {
@@ -26,10 +27,18 @@ type Status = Control | "starting" | "failed";
 
 const PAGE = 20;
 const REFRESH_MS = 4_000;
-const BULK: Record<Control, { label: string; from: (peer: SwarmPeer) => boolean }> = {
-  paused: { label: "Pause all", from: (peer) => !peer.control },
-  active: { label: "Resume all", from: (peer) => peer.control === "paused" },
-  stopped: { label: "Stop all", from: (peer) => peer.control !== "stopped" },
+const BULK: Record<Control, { label: () => string; from: (peer: SwarmPeer) => boolean }> = {
+  paused: { label: () => t("Pause all"), from: (peer) => !peer.control },
+  active: { label: () => t("Resume all"), from: (peer) => peer.control === "paused" },
+  stopped: { label: () => t("Stop all"), from: (peer) => peer.control !== "stopped" },
+};
+
+const STATUS_LABELS: Record<Status, () => string> = {
+  active: () => t("active"),
+  starting: () => t("starting"),
+  paused: () => t("paused"),
+  stopped: () => t("stopped"),
+  failed: () => t("failed"),
 };
 
 function effective(peer: SwarmPeer, inherited: Status): Status {
@@ -97,27 +106,30 @@ export function createSwarmStrip(redraw: () => void) {
     redraw();
     const results = await Promise.allSettled(memberIds.map((id) => post(sessionId, id, state)));
     const failed = results.filter((result) => result.status === "rejected").length;
-    if (failed) ui.error = `Could not update ${failed} of ${memberIds.length} workers.`;
+    if (failed) ui.error = t("Could not update {failed} of {n} workers.", { failed, n: memberIds.length });
     ui.busy = "";
     await load(sessionId);
   };
   const bulk = (view: SwarmView, state: Control): void => {
     const targets = view.peers.filter((peer) => peer.parentId === view.id && BULK[state].from(peer)).map((p) => p.id);
     if (!targets.length) return;
-    if (state === "stopped" && !confirm(`Stop all ${targets.length} worker groups? Stopped workers cannot be resumed.`))
+    if (
+      state === "stopped" &&
+      !confirm(t("Stop all {n} worker groups? Stopped workers cannot be resumed.", { n: targets.length }))
+    )
       return;
     void control("bulk", targets, state);
   };
   const row = (peer: SwarmPeer, status: Status, view: SwarmView): TemplateResult => {
     const controllable = peer.depth > 0 && status !== "stopped" && peer.id !== view.self.id;
     const busy = ui.busy !== "";
-    const name = peer.depth === 0 ? "Root session" : `Worker ${peer.id.slice(0, 8)}`;
+    const name = peer.depth === 0 ? t("Root session") : t("Worker {id}", { id: peer.id.slice(0, 8) });
     const label = peer.sessionUrl ? html`<a href=${peer.sessionUrl}>${name}</a>` : name;
     const next: Control = peer.control === "paused" ? "active" : "paused";
     return html`<div class="bg-row swarm-peer" style="padding-left:${Math.min(peer.depth, 6) * 12}px">
       <div class="bg-row-head static">
         <span class="bg-row-cmd">${label}</span>
-        <span class="bg-row-meta">${status}</span>
+        <span class="bg-row-meta">${STATUS_LABELS[status]()}</span>
         ${
           controllable
             ? html`${
@@ -127,12 +139,12 @@ export function createSwarmStrip(redraw: () => void) {
                         ?disabled=${busy}
                         @click=${() => void control(peer.id, [peer.id], next)}
                       >
-                        ${next === "active" ? "Resume" : "Pause"}
+                        ${next === "active" ? t("Resume") : t("Pause")}
                       </button>`
                     : nothing
                 }
                 <button type="button" ?disabled=${busy} @click=${() => void control(peer.id, [peer.id], "stopped")}>
-                  Stop
+                  ${t("Stop")}
                 </button>`
             : nothing
         }
@@ -164,7 +176,7 @@ export function createSwarmStrip(redraw: () => void) {
               redraw();
             }}
           >
-            Show ${Math.min(PAGE, kids.length - limit)} more of ${kids.length - limit} remaining
+            ${t("Show {n} more of {remaining} remaining", { n: Math.min(PAGE, kids.length - limit), remaining: kids.length - limit })}
           </button>`,
         );
     };
@@ -187,7 +199,7 @@ export function createSwarmStrip(redraw: () => void) {
       for (const peer of view.peers) if (peer.depth > 0) counts[status.get(peer.id) ?? "active"]++;
       const summary = (["active", "starting", "paused", "stopped", "failed"] as const)
         .filter((key) => key === "active" || counts[key])
-        .map((key) => `${counts[key]} ${key}`)
+        .map((key) => `${counts[key]} ${STATUS_LABELS[key]()}`)
         .join(" · ");
       const canBulk = view.self.depth === 0;
       return html`<section class="bg-activity swarm-activity ${ui.open ? "expanded" : ""}">
@@ -201,16 +213,18 @@ export function createSwarmStrip(redraw: () => void) {
             redraw();
           }}
         >
-          ${icon(Users, 13)}<span class="bg-activity-label">Swarm · ${summary}</span>
+          ${icon(Users, 13)}<span class="bg-activity-label">${t("Swarm · {summary}", { summary })}</span>
           <span class="bg-activity-toggle">${icon(ChevronRight, 14)}</span>
         </button>
         ${
           ui.open
-            ? html`<div class="bg-panel" role="region" aria-label="Swarm workers">
+            ? html`<div class="bg-panel" role="region" aria-label=${t("Swarm workers")}>
                 ${ui.error ? html`<div class="bg-panel-note">${ui.error}</div>` : nothing}
                 ${
                   view.board
-                    ? html`<div class="bg-panel-note">Shared board computer: ${view.board.sandboxId}</div>`
+                    ? html`<div class="bg-panel-note">
+                        ${t("Shared board computer: {id}", { id: view.board.sandboxId })}
+                      </div>`
                     : nothing
                 }
                 ${
@@ -219,7 +233,7 @@ export function createSwarmStrip(redraw: () => void) {
                         ${(["paused", "active", "stopped"] as const).map(
                           (state) =>
                             html`<button type="button" ?disabled=${ui.busy !== ""} @click=${() => bulk(view, state)}>
-                              ${BULK[state].label}
+                              ${BULK[state].label()}
                             </button>`,
                         )}
                       </div>`

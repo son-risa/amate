@@ -205,7 +205,12 @@ export function safeEqual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-function sanitizeAppsReturnTo(value: string, appsDomain: string): string | null {
+function sanitizeAppsReturnTo(
+  value: string,
+  publicOrigin: string,
+  appsDomain: string,
+  reserved: ReadonlySet<string>,
+): string | null {
   let u: URL;
   try {
     u = new URL(value);
@@ -216,13 +221,19 @@ function sanitizeAppsReturnTo(value: string, appsDomain: string): string | null 
   const suffix = `.${appsDomain.toLowerCase()}`;
   if (!u.hostname.endsWith(suffix)) return null;
   const slug = u.hostname.slice(0, -suffix.length);
-  if (!slug || slug.includes(".")) return null;
+  if (!slug || slug.includes(".") || reserved.has(slug)) return null;
+  if (URL.canParse(publicOrigin) && u.host === new URL(publicOrigin).host) return null;
   return `${u.origin}${u.pathname}${u.search}`;
 }
 
-export function sanitizeReturnTo(value: string | null | undefined, publicOrigin: string, appsDomain?: string): string {
+export function sanitizeReturnTo(
+  value: string | null | undefined,
+  publicOrigin: string,
+  appsDomain?: string,
+  reservedAppNames: ReadonlySet<string> = new Set(),
+): string {
   if (value && appsDomain) {
-    const apps = sanitizeAppsReturnTo(value, appsDomain);
+    const apps = sanitizeAppsReturnTo(value, publicOrigin, appsDomain, reservedAppNames);
     if (apps) return apps;
   }
   if (!value || value[0] !== "/") return "/";

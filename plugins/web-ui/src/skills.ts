@@ -8,6 +8,7 @@ import { contextsState, ensureContexts } from "./contexts";
 import { api } from "./core-fetch";
 import { deepLinkPath, isPlainLeftClick, UI_BASE } from "./deep-link";
 import { focusDialogCancel, restoreDialogFocus, trapDialogFocus } from "./dialog-focus";
+import { t } from "./i18n.ts";
 import { icon } from "./icons";
 import { listPageTpl } from "./list-page";
 import { startChatWithDraft } from "./sessions";
@@ -151,13 +152,13 @@ function useSkill(skill: SkillItem): void {
   const draft = `/${skill.name} `;
   if (skill.scope !== "persona") return startChat(draft, skill.scopeId);
   openPersonaChat(scopeRef(skill), draft).catch((e: unknown) => {
-    notice = errMessage(e, `Couldn't start a chat with ${placeLabel(skill)}.`);
+    notice = errMessage(e, t("Couldn't start a chat with {place}.", { place: placeLabel(skill) }));
     draw();
   });
 }
 
 function teachSkill(about = ""): void {
-  startChat(about ? `Let's add a new skill: ${about}` : "Let's add a new skill that ");
+  startChat(about ? t("Let's add a new skill: {about}", { about }) : t("Let's add a new skill that "));
 }
 
 function writeSkill(): void {
@@ -193,11 +194,11 @@ function rowAction(
 function rowActions(skill: SkillItem): TemplateResult | typeof nothing {
   const actions = skillActions(skill);
   if (isArchivedSkill(skill))
-    return actions.delete ? rowAction(RotateCcw, "Restore", () => void restore(skill), { skill }) : nothing;
-  return html`${rowAction(MessageSquarePlus, "Use in a chat", () => pageDeps.use(skill))}
+    return actions.delete ? rowAction(RotateCcw, t("Restore"), () => void restore(skill), { skill }) : nothing;
+  return html`${rowAction(MessageSquarePlus, t("Use in a chat"), () => pageDeps.use(skill))}
   ${
     actions.edit
-      ? rowAction(Pencil, "Edit", () => openSkill(skill, { push: true, edit: true }), {
+      ? rowAction(Pencil, t("Edit"), () => openSkill(skill, { push: true, edit: true }), {
           skill,
           className: "skill-edit-trigger",
         })
@@ -205,7 +206,7 @@ function rowActions(skill: SkillItem): TemplateResult | typeof nothing {
   }
   ${
     actions.delete
-      ? rowAction(Archive, "Archive", (event) => confirmArchive(skill, event.currentTarget as HTMLElement), {
+      ? rowAction(Archive, t("Archive"), (event) => confirmArchive(skill, event.currentTarget as HTMLElement), {
           skill,
           className: "skill-archive-trigger",
         })
@@ -226,7 +227,7 @@ function rowTpl(skill: SkillItem): TemplateResult {
       class="skill-row-main"
       data-skill-id=${skill.id ?? ""}
       href=${deepLinkPath(UI_BASE, "skills", null, null, skill.id ?? null)}
-      aria-label=${`Open /${skill.name}`}
+      aria-label=${t("Open /{name}", { name: skill.name })}
       @click=${(event: MouseEvent) => {
         if (!isPlainLeftClick(event)) return;
         event.preventDefault();
@@ -240,10 +241,12 @@ function rowTpl(skill: SkillItem): TemplateResult {
       >
       <span class="skill-row-about">
         <span class="skill-row-description" dir="auto" ${tip(skill.description)}>${skill.description}</span>
-        ${skill.pack ? html`<span class="badge skill-tag">${icon(Package, 11)}Pack</span>` : nothing}
+        ${skill.pack ? html`<span class="badge skill-tag">${icon(Package, 11)}${t("Pack")}</span>` : nothing}
         ${
           others.length
-            ? html`<span class="badge skill-tag">Also in ${others.map(placeLabel).join(", ")}</span>`
+            ? html`<span class="badge skill-tag"
+                >${t("Also in {places}", { places: others.map(placeLabel).join(", ") })}</span
+              >`
             : nothing
         }
       </span>
@@ -269,25 +272,25 @@ function shelvesTpl(shelves: SkillShelf[], matched: readonly SkillItem[]): Templ
       ${key ? html`<span class="skill-dot" aria-hidden="true"></span>` : nothing}<span dir="auto">${label}</span
       ><span class="cron-filter-count">${count}</span>
     </button>`;
-  return html`<div class="cron-list-controls skill-shelves" role="group" aria-label="Show skills from">
-    ${chip(null, "All", matched.length)}
+  return html`<div class="cron-list-controls skill-shelves" role="group" aria-label=${t("Show skills from")}>
+    ${chip(null, t("All"), matched.length)}
     ${shelves.map((s) => chip(s.key, placeLabel(s.skills[0]!), count(s.key), placeTint(s.skills[0]!)))}
   </div>`;
 }
 
 function emptyTpl(state: "loading" | "filtered" | "empty"): TemplateResult {
   if (state === "loading")
-    return html`<div class="skills-skeleton" aria-busy="true" aria-label="Loading skills">
+    return html`<div class="skills-skeleton" aria-busy="true" aria-label=${t("Loading skills")}>
       ${[58, 82, 46, 74, 66, 88].map(
         (width) => html`<span style=${`--w:${width}%`}><i class="bone"></i><i class="bone"></i></span>`,
       )}
     </div>`;
   if (state === "filtered")
     return html`<div class="skills-empty">
-      <p>Nothing matches “${query.trim()}”.</p>
+      <p>${t("Nothing matches “{query}”.", { query: query.trim() })}</p>
       <div class="skills-empty-actions">
         <button class="btn primary" type="button" @click=${() => teachSkill(query.trim())}>
-          Teach QM “${query.trim()}”
+          ${t("Teach QM “{query}”", { query: query.trim() })}
         </button>
         <button
           class="btn"
@@ -298,16 +301,16 @@ function emptyTpl(state: "loading" | "filtered" | "empty"): TemplateResult {
             draw();
           }}
         >
-          Clear search
+          ${t("Clear search")}
         </button>
       </div>
     </div>`;
   return html`<div class="skills-empty">
     <span class="skills-empty-mark skill-slash" aria-hidden="true">/</span>
-    <h2>No skills yet</h2>
-    <p>Show QM how you like something done once, then call it by name in any chat.</p>
+    <h2>${t("No skills yet")}</h2>
+    <p>${t("Show QM how you like something done once, then call it by name in any chat.")}</p>
     <div class="skills-empty-actions">
-      <button class="btn primary" type="button" @click=${() => teachSkill()}>New skill</button>
+      <button class="btn primary" type="button" @click=${() => teachSkill()}>${t("New skill")}</button>
     </div>
   </div>`;
 }
@@ -341,9 +344,9 @@ function indexTpl(loading: boolean): TemplateResult {
       }));
   if (foundArchived.length)
     groups.push({
-      label: "Archived",
+      label: t("Archived"),
       heading: html`<span class="skill-shelf-head" style="--skill-sat:0">
-        <span class="skill-dot" aria-hidden="true"></span>Archived<span class="skill-shelf-count"
+        <span class="skill-dot" aria-hidden="true"></span>${t("Archived")}<span class="skill-shelf-count"
           >${foundArchived.length}</span
         >
       </span>`,
@@ -353,11 +356,11 @@ function indexTpl(loading: boolean): TemplateResult {
   const state = skillEmptyState(visible.length, shown, loading, queryWords(query).length > 0);
   return html`<div class="skills-index">
       ${listPageTpl({
-        title: "Skills",
-        action: { label: "New skill", onClick: () => teachSkill() },
+        title: t("Skills"),
+        action: { label: t("New skill"), onClick: () => teachSkill() },
         search: {
           value: query,
-          placeholder: "Search skills…",
+          placeholder: t("Search skills…"),
           onInput: (value) => {
             query = value;
             draw();
@@ -381,16 +384,16 @@ function indexTpl(loading: boolean): TemplateResult {
                   draw();
                 }}
               >
-                <span>${showArchived ? "Hide archived" : "Show archived"}</span>
+                <span>${showArchived ? t("Hide archived") : t("Show archived")}</span>
                 <span class="archived-count">${archived.length}</span>
               </button>`
             : nothing
         }
         <p class="skills-hint">
-          Type <kbd>/</kbd> in any chat to use a skill.
+          ${t("Type")} <kbd>/</kbd> ${t("in any chat to use a skill.")}
           ${
             homes.length
-              ? html`<button class="link-button" type="button" @click=${writeSkill}>Write one by hand</button>`
+              ? html`<button class="link-button" type="button" @click=${writeSkill}>${t("Write one by hand")}</button>`
               : nothing
           }
         </p>
@@ -447,18 +450,19 @@ function archiveDialog(skill: SkillItem): TemplateResult {
     >
       <div class="project-dialog-head">
         <div>
-          <h2 id="skill-archive-title">Archive <bdi>/${skill.name}</bdi>?</h2>
+          <h2 id="skill-archive-title">${t("Archive")} <bdi>/${skill.name}</bdi>?</h2>
         </div>
       </div>
       <p id="skill-archive-impact">
-        ${isOwnPlace(skill) ? "You" : audience} will stop getting this version. If a broader
-        <bdi>/${skill.name}</bdi> exists, QM uses that one instead. Its history and files are kept, and you can restore
-        it later.
+        ${t(
+          "{audience} will stop getting this version. If a broader /{name} exists, QM uses that one instead. Its history and files are kept, and you can restore it later.",
+          { audience: isOwnPlace(skill) ? t("You") : audience, name: skill.name },
+        )}
       </p>
       <div class="project-dialog-actions actions">
-        <button class="btn" type="button" data-dialog-cancel @click=${closeArchiveDialog}>Cancel</button
+        <button class="btn" type="button" data-dialog-cancel @click=${closeArchiveDialog}>${t("Cancel")}</button
         ><button class="btn danger skill-archive-confirm" type="button" @click=${() => void archive(skill)}>
-          Archive skill
+          ${t("Archive skill")}
         </button>
       </div>
     </div>
@@ -481,13 +485,13 @@ async function archive(skill: SkillItem): Promise<void> {
   archiveConfirmation = null;
   archiveFocusTarget = null;
   setBackgroundInert(false);
-  await mutate(skill, `/api/skills/${encodeURIComponent(skill.id)}`, "DELETE", "Failed to archive skill.");
+  await mutate(skill, `/api/skills/${encodeURIComponent(skill.id)}`, "DELETE", t("Failed to archive skill."));
   host?.querySelector<HTMLElement>(".list-search input, .context-back")?.focus();
 }
 
 async function restore(skill: SkillItem): Promise<void> {
   if (!skill.id || busyId) return;
-  await mutate(skill, `/api/skills/${encodeURIComponent(skill.id)}/restore`, "POST", "Failed to restore skill.");
+  await mutate(skill, `/api/skills/${encodeURIComponent(skill.id)}/restore`, "POST", t("Failed to restore skill."));
 }
 
 async function mutate(skill: SkillItem, path: string, method: "DELETE" | "POST", fallback: string): Promise<void> {
@@ -531,7 +535,7 @@ async function load(): Promise<boolean> {
     ].filter((home) => home.scopeId);
   } catch (e) {
     if (!current()) return false;
-    notice = errMessage(e, "Failed to load skills.");
+    notice = errMessage(e, t("Failed to load skills."));
   }
   return true;
 }
@@ -555,7 +559,7 @@ export async function renderSkills(): Promise<void> {
   if (!(await load())) return;
   const skill = wanted ? skillRows.find((candidate) => candidate.id === wanted) : undefined;
   if (wanted && !skill) {
-    notice = "That skill wasn't found, or you don't have access to it.";
+    notice = t("That skill wasn't found, or you don't have access to it.");
     syncSkillUrl(null);
   }
   if (skill) {

@@ -10,7 +10,7 @@ const { vite, close } = await browserEnv({
     const path = String(input);
     if (path === "/api/contexts") return Promise.resolve(Response.json({ contexts: [] }));
     return new Promise<Response>((resolve) =>
-      requests.push({ path, resolve: (body, status) => resolve(Response.json(body, { status })) }),
+      requests.push({ path, resolve: (body, status = 200) => resolve(Response.json(body, { status })) }),
     );
   },
 });
@@ -164,6 +164,22 @@ for (const listed of [false, true]) {
     assert.equal(loadingDetail(), false);
   });
 }
+
+test("an app deep link the viewer cannot reach shows the notice without an access badge or a live version", async () => {
+  openAppById("hidden-app");
+  const rendering = renderApps();
+  await settle();
+  request("/api/apps").resolve({ apps: [] });
+  await settle();
+  request("/api/apps/hidden-app").resolve({ error: "not_found", message: "Not found." }, 404);
+  await rendering;
+  await settle();
+  const pane = detail() as HTMLElement;
+  assert.ok(pane.querySelector(".status"), "the notice is shown");
+  assert.equal(pane.querySelector(".app-permission"), null);
+  assert.equal(pane.querySelector(".app-summary"), null);
+  assert.equal(pane.querySelector(".app-access-line"), null);
+});
 
 for (const supersede of ["view", "render"] as const) {
   test(`a pending app deep link cannot open after another ${supersede}`, async () => {

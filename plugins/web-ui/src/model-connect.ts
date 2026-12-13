@@ -7,6 +7,7 @@ import { reportHandledError } from "./browser-errors";
 import { errMessage } from "../../chassis/src/errors";
 import { UI_BASE } from "./deep-link";
 import { burstConfetti } from "./effort-confetti";
+import { t } from "./i18n.ts";
 import { icon, modelMark } from "./icons";
 import { appState, can } from "./shell-state";
 import { sheenLabel } from "./ui";
@@ -39,7 +40,7 @@ interface ProviderMeta {
   id: Provider;
   name: string;
   app: string;
-  plan: string;
+  plan: () => string;
   keyPrefix: string;
   keyConsole: string;
 }
@@ -49,7 +50,7 @@ const PROVIDERS: ProviderMeta[] = [
     id: "anthropic",
     name: "Claude",
     app: "Claude",
-    plan: "Claude Pro or Max",
+    plan: () => t("Claude Pro or Max"),
     keyPrefix: "sk-ant-",
     keyConsole: "platform.claude.com",
   },
@@ -57,26 +58,26 @@ const PROVIDERS: ProviderMeta[] = [
     id: "openai",
     name: "ChatGPT / Codex",
     app: "ChatGPT",
-    plan: "ChatGPT Plus or Pro",
+    plan: () => t("ChatGPT Plus or Pro"),
     keyPrefix: "sk-",
     keyConsole: "platform.openai.com",
   },
 ];
 
-export const MODEL_BUDGET_SPENT = "This workspace has used up its included model budget";
+export const modelBudgetSpent = (): string => t("This workspace has used up its included model budget.");
 
-const SIGN_IN_FAILED = "Sign-in didn't complete. The code may have expired, so try again.";
+const signInFailed = (): string => t("Sign-in didn't complete. The code may have expired, so try again.");
 
-const API_ERROR_COPY: Record<string, string> = {
-  invalid_api_key: "That API key was rejected. Check it and try again.",
-  oauth_start_failed: SIGN_IN_FAILED,
-  oauth_poll_failed: SIGN_IN_FAILED,
-  oauth_complete_failed: SIGN_IN_FAILED,
+const API_ERROR_COPY: Record<string, () => string> = {
+  invalid_api_key: () => t("That API key was rejected. Check it and try again."),
+  oauth_start_failed: signInFailed,
+  oauth_poll_failed: signInFailed,
+  oauth_complete_failed: signInFailed,
 };
 
 function friendly(e: unknown): string {
   const code = e instanceof ApiError ? (e.body as { error?: unknown } | null)?.error : undefined;
-  const copy = typeof code === "string" ? API_ERROR_COPY[code] : undefined;
+  const copy = typeof code === "string" ? API_ERROR_COPY[code]?.() : undefined;
   if (!copy) return errMessage(e);
   if ((e as ApiError).status >= 500) reportHandledError("model-connect", e);
   return copy;
@@ -297,7 +298,7 @@ class ModelConnect extends LitElement {
     const { device } = flow;
     if (Date.now() > device.expiresAt) {
       this.flow = null;
-      this.fail("openai", "That code expired.");
+      this.fail("openai", t("That code expired."));
       return;
     }
     this.pollingEpoch = epoch;
@@ -391,7 +392,7 @@ class ModelConnect extends LitElement {
       this.copied = true;
     } catch (e) {
       reportHandledError("model-connect.copy", e);
-      this.fail("openai", "Couldn't copy the code. Type it into ChatGPT instead.");
+      this.fail("openai", t("Couldn't copy the code. Type it into ChatGPT instead."));
     }
   }
 
@@ -437,14 +438,14 @@ class ModelConnect extends LitElement {
         ?disabled=${busy || o.locked === true || !this.draft.trim()}
         @click=${() => void this.submit()}
       >
-        ${busy ? "Connecting…" : "Connect"}
+        ${busy ? t("Connecting…") : t("Connect")}
       </button>
     </div>`;
   }
 
   private claudeSteps(flow: Extract<Flow, { kind: "claude" }> | null): TemplateResult {
     return html`<label class="mc-step" for="mc-input"
-        >Approve access in Claude, then paste the code it gives you.</label
+        >${t("Approve access in Claude, then paste the code it gives you.")}</label
       >
       <a
         class="btn ${flow?.opened || this.draft ? "" : "primary"}"
@@ -453,10 +454,10 @@ class ModelConnect extends LitElement {
         target="_blank"
         rel="noopener"
         @click=${() => void this.markOpened()}
-        >Open Claude ${icon(ArrowUpRight, 14)}</a
+        >${t("Open Claude")} ${icon(ArrowUpRight, 14)}</a
       >
       ${this.field({
-        placeholder: "Paste the code",
+        placeholder: t("Paste the code"),
         secret: false,
         locked: !flow,
         complete: (text) => text.includes("#") && !text.includes(" "),
@@ -465,11 +466,11 @@ class ModelConnect extends LitElement {
 
   private chatgptSteps(flow: Extract<Flow, { kind: "chatgpt" }> | null): TemplateResult {
     const code = flow?.device.userCode ?? "    -     ";
-    return html`<p class="mc-step">${sheenLabel("Enter this one-time code in ChatGPT to approve access.", !flow)}</p>
+    return html`<p class="mc-step">${sheenLabel(t("Enter this one-time code in ChatGPT to approve access."), !flow)}</p>
       <button
         class="mc-code ${this.copied ? "copied" : ""} ${flow ? "" : "pending"}"
         type="button"
-        aria-label=${flow ? `Copy code ${code}` : "Getting your code"}
+        aria-label=${flow ? t("Copy code {code}", { code }) : t("Getting your code")}
         ?disabled=${!flow}
         @click=${() => void this.copy(code)}
       >
@@ -484,7 +485,7 @@ class ModelConnect extends LitElement {
             )}</span
           >`,
         )}
-        ${this.copied ? html`<span class="mc-code-hint">${icon(Check, 12)} Copied</span>` : nothing}
+        ${this.copied ? html`<span class="mc-code-hint">${icon(Check, 12)} ${t("Copied")}</span>` : nothing}
       </button>
       <a
         class="btn ${flow?.opened ? "" : "primary"}"
@@ -497,11 +498,11 @@ class ModelConnect extends LitElement {
           void this.copy(code);
           void this.markOpened();
         }}
-        >Copy code and open ChatGPT ${icon(ArrowUpRight, 14)}</a
+        >${t("Copy code and open ChatGPT")} ${icon(ArrowUpRight, 14)}</a
       >
       ${
         flow?.opened
-          ? html`<p class="mc-step" role="status">${sheenLabel("Waiting for your approval in ChatGPT", true)}</p>`
+          ? html`<p class="mc-step" role="status">${sheenLabel(t("Waiting for your approval in ChatGPT"), true)}</p>`
           : nothing
       }`;
   }
@@ -512,13 +513,13 @@ class ModelConnect extends LitElement {
     let body: TemplateResult;
     if (!flow)
       body = html`<button class="btn" type="button" @click=${() => void this.connectWith(p.id, "subscription")}>
-        Try again
+        ${t("Try again")}
       </button>`;
     else if (flow.kind === "apikey")
       body = html`<label class="mc-step" for="mc-input"
-          >Paste an API key from
-          <a href=${`https://${p.keyConsole}`} target="_blank" rel="noopener">${p.keyConsole}</a>. Usage is billed to
-          the key.</label
+          >${t("Paste an API key from")}
+          <a href=${`https://${p.keyConsole}`} target="_blank" rel="noopener">${p.keyConsole}</a>.
+          ${t("Usage is billed to the key.")}</label
         >
         ${this.field({
           placeholder: `${p.keyPrefix}…`,
@@ -538,7 +539,7 @@ class ModelConnect extends LitElement {
         ?disabled=${this.working !== null}
         @click=${() => void this.connectWith(p.id, viaKey ? "subscription" : "apikey")}
       >
-        ${viaKey ? `Sign in with ${p.app} instead` : "Use an API key instead"}
+        ${viaKey ? t("Sign in with {app} instead", { app: p.app }) : t("Use an API key instead")}
       </button>
     </div>`;
   }
@@ -550,11 +551,11 @@ class ModelConnect extends LitElement {
     const active = this.isActive(id);
     const open = this.open === id;
     const armed = this.armed === id;
-    const orgName = appState.me?.companyName?.trim() || "your organization";
-    let detail = `Provided by ${orgName}`;
-    if (kind === "oauth") detail = "Connected to your subscription";
-    else if (kind === "apikey") detail = "Connected with your API key";
-    else if (provider) detail = `${provider.plan}, or an API key`;
+    const orgName = appState.me?.companyName?.trim() || t("your organization");
+    let detail = t("Provided by {org}", { org: orgName });
+    if (kind === "oauth") detail = t("Connected to your subscription");
+    else if (kind === "apikey") detail = t("Connected with your API key");
+    else if (provider) detail = t("{plan}, or an API key", { plan: provider.plan() });
     const leaving = this.working === "disconnect" && this.target === id;
     const error =
       this.error && this.errorAt === id ? html`<p class="mc-error" role="alert">${this.error}</p>` : nothing;
@@ -575,13 +576,13 @@ class ModelConnect extends LitElement {
           class="mc-pick"
           type="button"
           role=${selectable ? "radio" : nothing}
-          aria-label=${selectable ? nothing : `Connect ${provider.name}`}
+          aria-label=${selectable ? nothing : t("Connect {service}", { service: provider.name })}
           aria-checked=${selectable ? String(active) : nothing}
           aria-expanded=${selectable ? nothing : String(open)}
           ?disabled=${this.working !== null}
           @click=${() => this.pick(id)}
         >
-          <span class="mc-name">${provider?.name ?? "Company access"}</span>
+          <span class="mc-name">${provider?.name ?? t("Company access")}</span>
           <span class="mc-detail">${detail}</span>
         </button>
         ${
@@ -597,7 +598,7 @@ class ModelConnect extends LitElement {
                   if (e.detail <= 1) void this.disconnect(provider.id);
                 }}
               >
-                ${armed ? "Yes, disconnect" : "Disconnect"}
+                ${armed ? t("Yes, disconnect") : t("Disconnect")}
               </button>`
             : nothing
         }
@@ -607,7 +608,7 @@ class ModelConnect extends LitElement {
                 >${active ? icon(Check, 12) : nothing}</span
               >`
             : html`<span class="btn ${open ? "" : "primary"} mc-action" aria-hidden="true"
-                >${open ? "Cancel" : "Connect"}</span
+                >${open ? t("Cancel") : t("Connect")}</span
               >`
         }
       </div>
@@ -620,35 +621,42 @@ class ModelConnect extends LitElement {
     if (this.card) {
       const orgKey =
         can("admin") || can("owner")
-          ? html`, or <a href=${`${UI_BASE}/settings/onboarding`}>add an organization API key</a>`
+          ? html`${t(", or")} <a href=${`${UI_BASE}/settings/onboarding`}>${t("add an organization API key")}</a>`
           : nothing;
       const help = appState.me?.supportSlackUrl;
       return html`<div class="mc-head">
-        <div class="settings-row-title" id="mc-title">${MODEL_BUDGET_SPENT}</div>
+        <div class="settings-row-title" id="mc-title">${modelBudgetSpent()}</div>
         <div class="settings-row-note">
-          Connect your own account to keep going${orgKey}.
-          ${help ? html`Need help? <a href=${help} target="_blank" rel="noopener">Message us on Slack</a>.` : nothing}
+          ${t("Connect your own account to keep going")}${orgKey}.
+          ${
+            help
+              ? html`${t("Need help?")} <a href=${help} target="_blank" rel="noopener">${t("Message us on Slack")}</a>.`
+              : nothing
+          }
         </div>
       </div>`;
     }
     if (this.gate) {
-      let copy: unknown = "Chats here run on your own Claude or ChatGPT account. Choose one to get started.";
-      if (this.entering) copy = sheenLabel("All set. Opening your chats", true);
+      let copy: unknown = t("Chats here run on your own Claude or ChatGPT account. Choose one to get started.");
+      if (this.entering) copy = sheenLabel(t("All set. Opening your chats"), true);
       else if (status?.required === false)
-        copy = "The account your chats were using is no longer connected. Choose another way to run them.";
-      return html`<h1 id="mc-title">Connect your AI account</h1>
+        copy = t("The account your chats were using is no longer connected. Choose another way to run them.");
+      return html`<h1 id="mc-title">${t("Connect your AI account")}</h1>
         <p class="signin-body">${copy}</p>`;
     }
-    let note: unknown =
-      "Choose what your chats run on, on the web and in Slack. Background tasks keep using company access.";
+    let note: unknown = t(
+      "Choose what your chats run on, on the web and in Slack. Background tasks keep using company access.",
+    );
     if (status?.individualModelAuth && !connected(status) && !this.working)
-      note = html`<span class="mc-warning">No account is connected, so chats can't run. Connect one below.</span>`;
+      note = html`<span class="mc-warning"
+        >${t("No account is connected, so chats can't run. Connect one below.")}</span
+      >`;
     else if (status?.account === "personal" && status.connections.length > 1)
-      note = "Both of your accounts are in use, each for its own models. Choose one to use only that account.";
+      note = t("Both of your accounts are in use, each for its own models. Choose one to use only that account.");
     return html`<div class="mc-head">
-      <div class="settings-row-title" id="mc-title">AI access</div>
+      <div class="settings-row-title" id="mc-title">${t("AI access")}</div>
       <div class="settings-row-note">
-        ${note} ${status?.required ? "Your organization requires a personal account." : nothing}
+        ${note} ${status?.required ? t("Your organization requires a personal account.") : nothing}
       </div>
     </div>`;
   }
@@ -657,7 +665,7 @@ class ModelConnect extends LitElement {
     if (this.loadError)
       return html`<div class="mc-load-error" role="alert">
         <span>${this.loadError}</span>
-        <button class="btn" type="button" @click=${() => void this.load()}>Retry</button>
+        <button class="btn" type="button" @click=${() => void this.load()}>${t("Retry")}</button>
       </div>`;
     if (!this.status)
       return html`<div class="mc-list" aria-busy="true">

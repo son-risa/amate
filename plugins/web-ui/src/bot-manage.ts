@@ -29,6 +29,7 @@ import {
   type PersonaGrant,
   type PersonaView,
 } from "./bot-types";
+import { locale, t } from "./i18n.ts";
 
 function rowAction(label: string, glyph: Parameters<typeof icon>[0], run: () => void): TemplateResult {
   return html`<button type="button" class="persona-link-btn" @click=${run}>
@@ -79,7 +80,7 @@ const isMe = (grant: Pick<PersonaGrant, "scopeId">): boolean =>
   (grant.scopeId.startsWith("personal:") && grant.scopeId.slice("personal:".length) === appState.me?.user);
 
 function grantLabel(grant: PersonaGrant): string {
-  return isMe(grant) ? "You" : scopeIdentity(grant.scopeId, grant.label).label;
+  return isMe(grant) ? t("You") : scopeIdentity(grant.scopeId, grant.label).label;
 }
 
 function accessRowTpl(
@@ -147,12 +148,20 @@ function removableRow(
 }
 
 function askPersona(persona: PersonaView, prompt: string): Promise<void> {
-  return md().busy(persona, () => sendToNewChat(persona.id, prompt), `Couldn't start a chat with ${persona.name}.`);
+  return md().busy(
+    persona,
+    () => sendToNewChat(persona.id, prompt),
+    t("Couldn't start a chat with {name}.", { name: persona.name }),
+  );
 }
 
 function skillsSection(persona: PersonaDetail): TemplateResult {
   const actions = canEditPersona(persona.role)
-    ? rowAction("New skill", Plus, () => void askPersona(persona, `Let's add a new skill to the Bot ${persona.name}`))
+    ? rowAction(
+        t("New skill"),
+        Plus,
+        () => void askPersona(persona, `Let's add a new skill to the Bot ${persona.name}`),
+      )
     : nothing;
   const body = persona.skills?.length
     ? html`<div class="persona-skill-list">
@@ -164,8 +173,8 @@ function skillsSection(persona: PersonaDetail): TemplateResult {
             </button>`,
         )}
       </div>`
-    : emptyTpl("No skills yet.");
-  return sectionTpl("Skills", actions, body);
+    : emptyTpl(t("No skills yet."));
+  return sectionTpl(t("Skills"), actions, body);
 }
 
 function cronsSection(persona: PersonaDetail): TemplateResult {
@@ -176,17 +185,17 @@ function cronsSection(persona: PersonaDetail): TemplateResult {
             html`<button class="persona-skill" type="button" @click=${() => md().openCron(cron.id)}>
               <span class="persona-skill-name" dir="auto">${cronTitle(cron)}</span>
               <span class="persona-skill-description hint"
-                >${cronScheduleSummary(cron)}${cron.enabled ? "" : " · paused"}</span
+                >${cronScheduleSummary(cron)}${cron.enabled ? "" : ` · ${t("paused")}`}</span
               >
             </button>`,
         )}
       </div>`
-    : emptyTpl("No crons yet.");
+    : emptyTpl(t("No crons yet."));
   return sectionTpl(
-    "Crons",
-    rowAction("New cron", Plus, () => void askPersona(persona, `Let's add a new cron to the Bot ${persona.name}`)),
+    t("Crons"),
+    rowAction(t("New cron"), Plus, () => void askPersona(persona, `Let's add a new cron to the Bot ${persona.name}`)),
     body,
-    `A cron set up in a chat with ${persona.name} runs as ${persona.name}.`,
+    t("A cron set up in a chat with {name} runs as {name}.", { name: persona.name }),
   );
 }
 
@@ -198,18 +207,20 @@ function credentialsSection(persona: PersonaDetail, reload: (flash: Flash) => vo
           removableRow(
             html`<span class="persona-channel-glyph">${icon(KeyRound, 14)}</span>`,
             credential.service,
-            credential.ownerId === appState.me?.user ? "Yours" : `From ${credential.ownerId}`,
-            owner ? `Detach ${credential.service}` : null,
+            credential.ownerId === appState.me?.user ? t("Yours") : t("From {name}", { name: credential.ownerId }),
+            owner ? t("Detach {service}", { service: credential.service }) : null,
             () => void detachCredential(persona, credential, reload),
           ),
         )}
       </div>`
-    : emptyTpl("None attached.");
+    : emptyTpl(t("None attached."));
   return sectionTpl(
-    "Credentials",
-    owner ? rowAction("Attach", Plus, () => void openCredentialPicker(persona, reload)) : nothing,
+    t("Credentials"),
+    owner ? rowAction(t("Attach"), Plus, () => void openCredentialPicker(persona, reload)) : nothing,
     body,
-    `Everyone who can chat with ${persona.name} uses attached credentials through it, but never sees them.`,
+    t("Everyone who can chat with {name} uses attached credentials through it, but never sees them.", {
+      name: persona.name,
+    }),
   );
 }
 
@@ -224,8 +235,8 @@ function channelsSection(persona: PersonaDetail): TemplateResult {
               >${icon(scopeGlyph(grant.scopeId, grant.label ?? null), 14)}</span
             >`,
             grantLabel(grant),
-            grant.pinned ? `Pinned: QM answers as ${persona.name} here` : "",
-            owner ? `Remove ${grantLabel(grant)}` : null,
+            grant.pinned ? t("Pinned: QM answers as {name} here", { name: persona.name }) : "",
+            owner ? t("Remove {name}", { name: grantLabel(grant) }) : null,
             () => void removeGrantee(persona, grant),
             owner
               ? html`<button
@@ -235,18 +246,18 @@ function channelsSection(persona: PersonaDetail): TemplateResult {
                   aria-pressed=${grant.pinned ? "true" : "false"}
                   @click=${() => void togglePin(persona, grant)}
                 >
-                  ${icon(Pin, 14)}<span>${grant.pinned ? "Unpin" : "Pin"}</span>
+                  ${icon(Pin, 14)}<span>${grant.pinned ? t("Unpin") : t("Pin")}</span>
                 </button>`
               : nothing,
           ),
         )}
       </div>`
-    : emptyTpl("No channels or groups.");
+    : emptyTpl(t("No channels or groups."));
   return sectionTpl(
-    "Channels and groups",
+    t("Channels and groups"),
     owner
       ? rowAction(
-          "Add channel",
+          t("Add channel"),
           Plus,
           () =>
             void openChannelPicker(persona, {
@@ -256,7 +267,7 @@ function channelsSection(persona: PersonaDetail): TemplateResult {
         )
       : nothing,
     list,
-    `Members can use ${persona.name} here. Pin it to make it the default.`,
+    t("Members can use {name} here. Pin it to make it the default.", { name: persona.name }),
   );
 }
 
@@ -268,14 +279,16 @@ function accessSection(persona: PersonaDetail): TemplateResult {
     people.map((grant) => ({ scope: grant.scopeId, label: grantLabel(grant) })),
   );
   return sectionTpl(
-    "Who has access",
-    rowAction(owner ? "Add people or bots" : "Add bots", Plus, () => void md().sharePersona(persona)),
+    t("Who has access"),
+    rowAction(owner ? t("Add people or bots") : t("Add bots"), Plus, () => void md().sharePersona(persona)),
     html`<div class="project-member-list persona-access-list">
       ${people.map((grant) => accessRowTpl(persona, grant, owners.length === 1 && grant.role === "owner", shownByScope))}
     </div>`,
     owner
       ? undefined
-      : `For other access changes, ask ${new Intl.ListFormat("en", { type: "disjunction" }).format(owners.map(grantLabel))}.`,
+      : t("For other access changes, ask {names}.", {
+          names: new Intl.ListFormat(locale(), { type: "disjunction" }).format(owners.map(grantLabel)),
+        }),
   );
 }
 
@@ -293,7 +306,7 @@ async function saveAccess(
     return true;
   } catch (e) {
     md().setBusyId(null);
-    showActionError(errMessage(e, "Couldn't save access."));
+    showActionError(errMessage(e, t("Couldn't save access.")));
     return false;
   }
 }
@@ -302,11 +315,15 @@ async function changeRole(persona: PersonaDetail, grant: PersonaGrant, value: st
   if (value === "none") return removeGrantee(persona, grant);
   const role = ROLE_ORDER.find((r) => r === value);
   if (!role || role === grant.role) return;
-  if (isMe(grant) && !window.confirm(`Change your own role on ${persona.name} to ${ROLE_LABELS[role]}?`)) return;
+  if (
+    isMe(grant) &&
+    !window.confirm(t("Change your own role on {name} to {role}?", { name: persona.name, role: ROLE_LABELS[role]() }))
+  )
+    return;
   const saved = await saveAccess(persona, (access) =>
     access.map((g) => (g.scopeId === grant.scopeId ? { ...g, role } : g)),
   );
-  if (saved) await md().openPersona(persona.id, "Access saved.");
+  if (saved) await md().openPersona(persona.id, t("Access saved."));
 }
 
 async function togglePin(persona: PersonaDetail, grant: PersonaGrant): Promise<void> {
@@ -315,18 +332,22 @@ async function togglePin(persona: PersonaDetail, grant: PersonaGrant): Promise<v
   const saved = await saveAccess(persona, (access) =>
     access.map((g) => (g.scopeId === grant.scopeId ? { ...g, pinned } : g)),
   );
-  if (saved) await md().openPersona(persona.id, pinned ? `Pinned in ${label}.` : `Unpinned from ${label}.`);
+  if (saved)
+    await md().openPersona(
+      persona.id,
+      pinned ? t("Pinned in {label}.", { label }) : t("Unpinned from {label}.", { label }),
+    );
 }
 
 async function removeGrantee(persona: PersonaDetail, grant: PersonaGrant): Promise<void> {
   const label = grantLabel(grant);
   const question = isMe(grant)
-    ? `Remove yourself from ${persona.name}? You may lose access to it.`
-    : `Remove ${label} from ${persona.name}?`;
+    ? t("Remove yourself from {name}? You may lose access to it.", { name: persona.name })
+    : t("Remove {label} from {name}?", { label, name: persona.name });
   if (!window.confirm(question)) return;
   if (!(await saveAccess(persona, (access) => access.filter((g) => g.scopeId !== grant.scopeId)))) return;
   if (isMe(grant)) md().backToList();
-  else await md().openPersona(persona.id, `Removed ${label}.`);
+  else await md().openPersona(persona.id, t("Removed {name}.", { name: label }));
 }
 
 async function detachCredential(
@@ -334,14 +355,14 @@ async function detachCredential(
   credential: PersonaDetail["credentials"][number],
   reload: (flash: string) => void,
 ): Promise<void> {
-  if (!window.confirm(`Detach ${credential.service} from ${persona.name}?`)) return;
+  if (!window.confirm(t("Detach {service} from {name}?", { service: credential.service, name: persona.name }))) return;
   try {
     await api(`/api/personas/${encodeURIComponent(persona.id)}/credentials/${encodeURIComponent(credential.grantId)}`, {
       method: "DELETE",
     });
-    reload(`Detached ${credential.service}.`);
+    reload(t("Detached {service}.", { service: credential.service }));
   } catch (e) {
-    showActionError(errMessage(e, "Couldn't detach that credential."));
+    showActionError(errMessage(e, t("Couldn't detach that credential.")));
   }
 }
 
@@ -387,11 +408,11 @@ function colorPopoverTpl(currentBg: string | undefined, onPick: (bg: string | nu
   return html`<div
     class="bot-color-popover"
     role="dialog"
-    aria-label="Choose background color"
+    aria-label=${t("Choose background color")}
     @click=${(e: Event) => e.stopPropagation()}
   >
     <button type="button" class="bot-color-auto ${!currentBg ? "is-active" : ""}" @click=${() => onPick(null)}>
-      Auto
+      ${t("Auto")}
     </button>
     <div class="bot-color-swatches">
       ${BOT_BG_COLORS.map(
@@ -400,8 +421,8 @@ function colorPopoverTpl(currentBg: string | undefined, onPick: (bg: string | nu
             type="button"
             class="bot-color-swatch ${currentBg === c.key ? "is-active" : ""}"
             style=${`--bot-hue:${c.hue};--bot-sat:${c.sat}`}
-            title=${c.label}
-            aria-label=${c.label}
+            title=${c.label()}
+            aria-label=${c.label()}
             aria-pressed=${currentBg === c.key ? "true" : "false"}
             @click=${() => onPick(c.key)}
           ></button>`,
@@ -495,7 +516,7 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
 
   const saveError = (): string => {
     const edits = unsent();
-    return state.error || ([...overtaken].some((key) => key in edits) ? "Couldn't save this bot." : "");
+    return state.error || ([...overtaken].some((key) => key in edits) ? t("Couldn't save this bot.") : "");
   };
 
   const save = (left?: keyof Edits): Promise<void> => {
@@ -550,11 +571,11 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
       }
       if (version >= persona.version) md().updateList(saved.persona);
       persona.version = Math.max(persona.version, version);
-      if (saved.slackIconWarning) flash = md().iconNotice("Saved.", saved.persona, saved.slackIconWarning);
+      if (saved.slackIconWarning) flash = md().iconNotice(t("Saved."), saved.persona, saved.slackIconWarning);
     } catch (err) {
       const unsaved = unsent();
       if (keys.some((key) => key in unsaved && turn > (landed[key]?.turn ?? 0)))
-        state.error = errMessage(err, "Couldn't save this bot.");
+        state.error = errMessage(err, t("Couldn't save this bot."));
       else swallow("web-ui: bot save overtaken by a newer save", err);
     }
     state.saved = !sending.length && !state.error && !differs();
@@ -572,7 +593,7 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
       return;
     }
     state.name = submitted().name;
-    state.error = "A name is required.";
+    state.error = t("A name is required.");
     draw();
   };
 
@@ -617,9 +638,9 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
   };
 
   const saveLabel = (): string => {
-    if (differs()) return "Unsaved changes";
-    if (sending.length) return "Saving…";
-    return state.saved ? "Saved" : "";
+    if (differs()) return t("Unsaved changes");
+    if (sending.length) return t("Saving…");
+    return state.saved ? t("Saved") : "";
   };
 
   const forgetSaved = (): void => {
@@ -651,14 +672,19 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
           style=${tint}
           @click=${editable ? toggleColors : nothing}
         >
-          ${editable ? html`<span class="bot-cover-hint">Change color</span>` : nothing}
+          ${editable ? html`<span class="bot-cover-hint">${t("Change color")}</span>` : nothing}
           ${state.colorOpen ? colorPopoverTpl(state.icon?.bg, pickBg) : nothing}
         </div>
         <div class="bot-notion-head">
           <div class="bot-manage-avatar-wrap">
             ${
               editable
-                ? html`<button type="button" class="bot-manage-avatar-btn" aria-label="Change icon" @click=${pickIcon}>
+                ? html`<button
+                    type="button"
+                    class="bot-manage-avatar-btn"
+                    aria-label=${t("Change icon")}
+                    @click=${pickIcon}
+                  >
                     ${botAvatarTpl({ id: persona.id, icon: state.icon }, 68)}
                   </button>`
                 : botAvatarTpl({ id: persona.id, icon: state.icon }, 68)
@@ -670,8 +696,8 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
                   name="name"
                   class="bot-inline-title"
                   autocomplete="off"
-                  placeholder="Bot name"
-                  aria-label="Bot name"
+                  placeholder=${t("Bot name")}
+                  aria-label=${t("Bot name")}
                   .value=${live(state.name)}
                   @input=${(e: Event) => edit("name", (e.currentTarget as HTMLInputElement).value)}
                   @blur=${saveName}
@@ -688,8 +714,8 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
                   name="description"
                   class="bot-inline-desc"
                   autocomplete="off"
-                  placeholder="Add a one-line description…"
-                  aria-label="Description"
+                  placeholder=${t("Add a one-line description…")}
+                  aria-label=${t("Description")}
                   .value=${live(state.description)}
                   @input=${(e: Event) => edit("description", (e.currentTarget as HTMLInputElement).value)}
                   @blur=${() => void save("description")}
@@ -706,8 +732,8 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
         ${md().actionError() ? html`<div class="form-error persona-action-error" role="alert">${md().actionError()}</div>` : nothing}
         <section class="bot-notion-body">
           <div class="bot-notion-body-label">
-            <span>Instructions</span>
-            ${editable ? html`<span class="bot-notion-body-hint">Click to edit · saves automatically</span>` : nothing}
+            <span>${t("Instructions")}</span>
+            ${editable ? html`<span class="bot-notion-body-hint">${t("Click to edit · saves automatically")}</span>` : nothing}
           </div>
           ${
             editable
@@ -715,7 +741,7 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
                   name="instructions"
                   class="bot-inline-instructions"
                   rows="6"
-                  placeholder="Describe what this bot owns, how it works, and how it should sound…"
+                  placeholder=${t("Describe what this bot owns, how it works, and how it should sound…")}
                   .value=${live(state.instructions)}
                   @input=${(e: Event) => {
                     const el = e.currentTarget as HTMLTextAreaElement;
@@ -738,7 +764,9 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
         </div>
         ${
           canSharePersona(persona.role)
-            ? html`<div class="bot-danger">${rowAction("Delete bot", Trash2, () => void deletePersona(persona))}</div>`
+            ? html`<div class="bot-danger">
+                ${rowAction(t("Delete bot"), Trash2, () => void deletePersona(persona))}
+              </div>`
             : nothing
         }
       </div>`,
@@ -755,7 +783,8 @@ export function showPersonaManage(deps: ManageDeps, persona: PersonaDetail, flas
 }
 
 async function deletePersona(persona: PersonaView): Promise<void> {
-  if (!window.confirm(`Delete ${persona.name}? Conversations using it will continue without it.`)) return;
+  if (!window.confirm(t("Delete {name}? Conversations using it will continue without it.", { name: persona.name })))
+    return;
   await md().busy(
     persona,
     async () => {
@@ -764,6 +793,6 @@ async function deletePersona(persona: PersonaView): Promise<void> {
       md().setNotice("");
       md().backToList();
     },
-    `Couldn't delete ${persona.name}.`,
+    t("Couldn't delete {name}.", { name: persona.name }),
   );
 }

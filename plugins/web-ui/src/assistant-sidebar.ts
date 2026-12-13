@@ -4,6 +4,7 @@ import { Send } from "lucide";
 import { markdown } from "./message-markdown";
 import { icon } from "./icons";
 import { tip } from "./tooltip";
+import { t } from "./i18n.ts";
 
 type Content = TemplateResult | DirectiveResult | typeof nothing;
 
@@ -13,15 +14,15 @@ export type AssistantSidebarContext =
 
 export function assistantPrompts(context: AssistantSidebarContext): readonly string[] {
   if (context.kind === "inbox") {
-    const prompts = [context.hasEmail && !context.hasSlack ? "Summarize my recent emails" : "Summarize my inbox"];
-    prompts.push(context.hasDrafts ? "Which drafts should I review first?" : "What needs my attention?");
+    const prompts = [context.hasEmail && !context.hasSlack ? t("Summarize my recent emails") : t("Summarize my inbox")];
+    prompts.push(context.hasDrafts ? t("Which drafts should I review first?") : t("What needs my attention?"));
     return prompts;
   }
-  if (context.sent) return ["Summarize this email", "What should I follow up on?"];
-  if (context.source === "generic") return ["Explain the proposal", "What needs my input?"];
-  if (context.resolved) return ["Summarize this thread", "Does this still need a reply?"];
-  if (context.hasDraft) return ["Make it shorter", "Make it more friendly", "Remove the salutations"];
-  return ["Summarize this thread", "Help me write a reply"];
+  if (context.sent) return [t("Summarize this email"), t("What should I follow up on?")];
+  if (context.source === "generic") return [t("Explain the proposal"), t("What needs my input?")];
+  if (context.resolved) return [t("Summarize this thread"), t("Does this still need a reply?")];
+  if (context.hasDraft) return [t("Make it shorter"), t("Make it more friendly"), t("Remove the salutations")];
+  return [t("Summarize this thread"), t("Help me write a reply")];
 }
 
 export function assistantMessage(options: {
@@ -75,7 +76,7 @@ export function assistantSidebar(options: {
     @drop=${options.onDrop}
   >
     ${options.overlay ?? nothing}
-    <section class="chat-scroll inbox-chat-log" tabindex="0" aria-label="Conversation">
+    <section class="chat-scroll inbox-chat-log" tabindex="0" aria-label=${t("Conversation")}>
       <div class="message-stack">${options.messages}</div>
     </section>
     ${options.status ?? nothing}
@@ -84,7 +85,7 @@ export function assistantSidebar(options: {
       ${
         options.send || options.showPrompts
           ? html`<div class="inbox-chat-suggestions">
-              ${options.send ? html`<button class="inbox-suggest-chip primary" type="button" ?disabled=${options.send.disabled} ${tip("Send the draft with your instructions")} @click=${options.send.run}>${icon(Send, 12)}<span>Send it</span></button>` : nothing}
+              ${options.send ? html`<button class="inbox-suggest-chip primary" type="button" ?disabled=${options.send.disabled} ${tip(t("Send the draft with your instructions"))} @click=${options.send.run}>${icon(Send, 12)}<span>${t("Send it")}</span></button>` : nothing}
               <div class="inbox-edit-suggestions">
                 ${(options.showPrompts ? assistantPrompts(options.context) : []).map((prompt) => html`<button class="inbox-suggest-chip inbox-chat-suggestion" type="button" ?disabled=${options.busy} @click=${(event: MouseEvent) => options.onPrompt(prompt, event)}>${prompt}</button>`)}
               </div>

@@ -6,6 +6,7 @@ import { type CoreSession, type ProjectIcon } from "./core-bridge";
 import { api } from "./core-fetch";
 import { errMessage } from "../../chassis/src/errors";
 import { icon } from "./icons";
+import { t } from "./i18n.ts";
 import { listBackLink, listPageTpl } from "./list-page";
 import { appState, personasState } from "./shell-state";
 import { watchBots } from "./bot-watch";
@@ -119,7 +120,7 @@ export async function loadPersonas(): Promise<void> {
     notice = "";
   } catch (e) {
     if (seq !== refreshSeq) return;
-    notice = errMessage(e, "Couldn't load bots.");
+    notice = errMessage(e, t("Couldn't load bots."));
   }
 }
 
@@ -189,9 +190,9 @@ function drawPersonasPage(): void {
     .filter((persona) => !term || `${persona.name} ${persona.description}`.toLowerCase().includes(term))
     .map((persona) => ({ persona, status: statusOf(persona) }))
     .sort((a, b) => (rank.get(a.persona.id) ?? Infinity) - (rank.get(b.persona.id) ?? Infinity));
-  let empty = "No bots yet. Create one to give QM a reusable role you can chat with anywhere.";
-  if (loading && !personasState.list.length) empty = "Loading bots…";
-  else if (term && personasState.list.length) empty = "No bots match your search.";
+  let empty = t("No bots yet. Create one to give QM a reusable role you can chat with anywhere.");
+  if (loading && !personasState.list.length) empty = t("Loading bots…");
+  else if (term && personasState.list.length) empty = t("No bots match your search.");
   const rows = notice ? [html`<div class="action-notice" role="alert">${notice}</div>`] : [];
   if (visible.length)
     rows.push(
@@ -205,9 +206,9 @@ function drawPersonasPage(): void {
     );
   render(
     listPageTpl({
-      title: "Bots",
+      title: t("Bots"),
       action: {
-        label: "New bot",
+        label: t("New bot"),
         onClick: () =>
           showNewPersonaForm(paneHost(), {
             onBack: backToList,
@@ -219,7 +220,7 @@ function drawPersonasPage(): void {
       },
       search: {
         value: query,
-        placeholder: "Search bots",
+        placeholder: t("Search bots"),
         onInput: (value: string) => {
           query = value;
           drawPersonasPage();
@@ -262,12 +263,12 @@ function rosterSummary(statuses: readonly BotStatus[]): TemplateResult {
     .map((state) => ({ state, count: statuses.filter((status) => status.state === state).length }))
     .filter((entry) => entry.count);
   if (!counts.length) return html``;
-  return html`<div class="bot-roster" aria-label="Bots by status">
+  return html`<div class="bot-roster" aria-label=${t("Bots by status")}>
     ${counts.map(
       ({ state, count }) =>
         html`<span class="bot-roster-item" data-state=${state}
           ><span class="bot-roster-dot" aria-hidden="true"></span
-          ><b>${count}</b> ${BOT_STATE_LABELS[state].toLowerCase()}</span
+          ><b>${count}</b> ${BOT_STATE_LABELS[state]().toLowerCase()}</span
         >`,
     )}
   </div>`;
@@ -281,8 +282,8 @@ function rowAction(label: string, glyph: Parameters<typeof icon>[0], run: () => 
 
 function personaActions(persona: PersonaView): TemplateResult {
   return html`
-    ${rowAction("Fork", GitFork, () => forkPersona(persona))}
-    ${rowAction("Share", Share2, () => void sharePersona(persona))}
+    ${rowAction(t("Fork"), GitFork, () => forkPersona(persona))}
+    ${rowAction(t("Share"), Share2, () => void sharePersona(persona))}
   `;
 }
 
@@ -320,14 +321,14 @@ function botRow(persona: PersonaView, status: BotStatus): TemplateResult {
       <button
         class="bot-row-open"
         type="button"
-        aria-label=${`Open ${persona.name}`}
+        aria-label=${t("Open {name}", { name: persona.name })}
         @click=${() => void openPersona(persona.id, "", { push: true })}
       ></button>
       ${botAvatarTpl(persona, 44, status.state)}
       <div class="bot-row-main">
         <div class="bot-row-name">
           <span class="bot-row-title" dir="auto">${persona.name}</span>
-          ${persona.role === "owner" ? nothing : html`<span class="bot-row-role">${ROLE_LABELS[persona.role]}</span>`}
+          ${persona.role === "owner" ? nothing : html`<span class="bot-row-role">${ROLE_LABELS[persona.role]()}</span>`}
         </div>
         <p class="bot-row-description" dir="auto">${persona.description}</p>
       </div>
@@ -335,7 +336,7 @@ function botRow(persona: PersonaView, status: BotStatus): TemplateResult {
         ${botStatusTpl(statusTextOf(status), status.state)} ${status.note ? noteTpl(status.note) : nothing}
       </div>
       <button class="btn bot-row-chat" type="button" @click=${() => void chatWithPersona(persona)}>
-        ${icon(MessageSquare, 14)}<span>Chat</span>
+        ${icon(MessageSquare, 14)}<span>${t("Chat")}</span>
       </button>
     </article>
   `;
@@ -358,7 +359,7 @@ function startNewPersonaChat(persona: PersonaView, prompt = ""): Promise<void> {
   return busy(
     persona,
     async () => void (await openPersonaChat(persona.id, prompt)),
-    `Couldn't start a chat with ${persona.name}.`,
+    t("Couldn't start a chat with {name}.", { name: persona.name }),
   );
 }
 
@@ -369,13 +370,13 @@ function chatWithPersona(persona: PersonaView, prompt = ""): Promise<void> {
 }
 
 function forkPersona(persona: PersonaView): void {
-  startChatWithDraft(`Fork the ${persona.name} bot for me.`);
+  startChatWithDraft(t("Fork the {name} bot for me.", { name: persona.name }));
 }
 
 function iconNotice(done: string, persona: PersonaView, warning?: string): Flash {
   if (!warning) return done;
   const ask = () => startChatWithDraft(`Fix the Slack app icon for the ${persona.name} bot. ${warning}`);
-  return html`${done} ${warning} ${rowAction("Ask QM", Sparkles, ask)}`;
+  return html`${done} ${warning} ${rowAction(t("Ask QM"), Sparkles, ask)}`;
 }
 
 type DetailMode = "chat" | "manage";
@@ -484,8 +485,8 @@ async function openPersona(
   if (host && !host.firstChild)
     render(
       html`<div class="bot-page persona-detail">
-        ${listBackLink("Bots", backToList)}
-        <p class="hint" role="status">Loading…</p>
+        ${listBackLink(t("Bots"), backToList)}
+        <p class="hint" role="status">${t("Loading…")}</p>
       </div>`,
       host,
     );
@@ -530,13 +531,13 @@ async function openPersona(
       });
   } catch (e) {
     if (seq !== viewSeq) return;
-    notice = errMessage(e, "Couldn't open that bot.");
+    notice = errMessage(e, t("Couldn't open that bot."));
     drawPersonasPage();
   }
 }
 
 export function personaName(personaId: string): string {
-  return personasState.list.find((p) => p.id === personaId)?.name ?? "Bot";
+  return personasState.list.find((p) => p.id === personaId)?.name ?? t("Bot");
 }
 
 export function sessionPersonaChip(
@@ -551,8 +552,8 @@ export function sessionPersonaChip(
     <button
       class="session-persona-open"
       type="button"
-      aria-label=${`View ${name}`}
-      ${tip(`Chatting as ${name}. Open bot`)}
+      aria-label=${t("View {name}", { name })}
+      ${tip(t("Chatting as {name}. Open bot", { name }))}
       @pointerdown=${(e: Event) => e.stopPropagation()}
       @click=${(e: Event) => {
         e.stopPropagation();

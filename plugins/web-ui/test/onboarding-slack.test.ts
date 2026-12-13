@@ -81,8 +81,8 @@ test("Slack onboarding launches directly and verifies connection on return", asy
     element.querySelector<HTMLButtonElement>("button")!.click();
     await settle();
     assert.equal(launches.length, 1);
-    assert.equal(launches[0].method, "POST");
-    assert.deepEqual(JSON.parse(launches[0].body as string), { step: "install" });
+    assert.equal(launches[0]!.method, "POST");
+    assert.deepEqual(JSON.parse(launches[0]!.body as string), { step: "install" });
     assert.equal(submitted?.method, "post");
     assert.equal(submitted?.action, "https://slack-service.example/install/launch?ticket=test");
     assert.equal(popup.opener, null);

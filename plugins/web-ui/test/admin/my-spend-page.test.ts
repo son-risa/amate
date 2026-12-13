@@ -55,6 +55,10 @@ test("my spend: asks for the window, charts it, and splits spaces, crons and mod
   const page = await mountPage("/settings/my-spend?from=2026-09-01&to=2026-09-04", {
     "GET /api/spend": REPORT,
     "GET /api/contexts": { contexts: [{ scopeId: "channel:C1", kind: "channel", name: "general" }] },
+    "GET /api/scope-labels": {
+      labels: { "personal:bob.smith@example.com": "personal:bob.smith@example.com" },
+      names: { "personal:bob.smith@example.com": "Bob Smith" },
+    },
   });
   await page.settle();
   const spend = page.requests.find((r) => r.path === "/api/spend")!;
@@ -100,5 +104,18 @@ test("my spend: a failed load says so instead of showing numbers", async () => {
   await page.settle();
   assert.equal(page.document.querySelector(".card"), null);
   assert.match(page.document.querySelector(".empty")!.textContent!, /spend_unavailable/);
+  page.close();
+});
+
+test("my spend: a failed name lookup is shown above the report", async () => {
+  const page = await mountPage("/settings/my-spend?from=2026-09-01&to=2026-09-04", {
+    "GET /api/spend": REPORT,
+    "GET /api/contexts": { contexts: [] },
+    "GET /api/scope-labels": { status: 500, body: { message: "names down" } },
+  });
+  await page.settle();
+  assert.ok(page.requests.some((r) => r.path === "/api/scope-labels"));
+  assert.match(page.document.body.textContent ?? "", /names down/);
+  assert.deepEqual(rows(page.document, "By model"), [["model-a", "2", "1,500", "50.0%", "$5.75"]]);
   page.close();
 });

@@ -1,4 +1,5 @@
 import type { ProjectIcon } from "./core-bridge";
+import { t } from "./i18n.ts";
 
 interface AppVersionView {
   version: number;
@@ -20,10 +21,12 @@ export interface AppView {
   currentVersion?: number;
   appliedVersion?: number;
   webUrl?: string;
+  appUrl?: string;
   thumbnailAt?: number;
   gitUrl?: string;
   name?: string;
   displayName?: string;
+  seed?: string;
   icon?: ProjectIcon;
   permission?: "read" | "write";
   embedAncestors?: string[];
@@ -73,12 +76,28 @@ export function appListAfterRestoreRefresh(list: AppView[], restored: AppView, r
   return result === "failed" ? [restored, ...list.filter((item) => item.id !== restored.id)] : list;
 }
 
+export function seedTitle(seed: string | null | undefined): string | undefined {
+  if (seed === "calendar") return t("Calendar");
+  if (seed === "todos") return t("To-dos");
+  return undefined;
+}
+
 export function appTitle(d: AppView): string {
-  return d.displayName?.trim() || d.name?.trim() || d.id;
+  return d.displayName?.trim() || seedTitle(d.seed) || d.name?.trim() || d.id;
 }
 
 export function appSlug(d: AppView): string {
   return d.name?.trim() || d.id;
+}
+
+export function appAddress(d: AppView): { prefix: string; suffix: string } {
+  const slug = appSlug(d);
+  const url = d.appUrl ?? d.webUrl;
+  const host = url && URL.canParse(url) ? new URL(url).host : "";
+  const label = host.split(".")[0] ?? "";
+  return label === slug || label.endsWith(`-${slug}`)
+    ? { prefix: `https://${label.slice(0, -slug.length)}`, suffix: `${host.slice(label.length)}/` }
+    : { prefix: "/d/", suffix: "/" };
 }
 
 export function appLatestAt(d: AppView): number {
@@ -99,9 +118,9 @@ export function appTab(d: AppView, viewer: AppViewer | null | undefined): AppTab
 }
 
 export function appTabEmptyMessage(tab: AppTab): string {
-  if (tab === "shared") return "No apps shared with you.";
-  if (tab === "archived") return "Nothing archived.";
-  return "No apps of your own yet.";
+  if (tab === "shared") return t("No apps shared with you.");
+  if (tab === "archived") return t("Nothing archived.");
+  return t("No apps of your own yet.");
 }
 
 export function filterApps(

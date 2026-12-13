@@ -4,7 +4,7 @@ import {
   isOrgScope,
   orgAccessNote,
   orgDisplayName,
-  PUBLIC_ACCESS_NOTE,
+  publicAccessNote,
   type GeneralAccess,
 } from "../../chassis/src/app-access.ts";
 import { html, render, nothing, type TemplateResult } from "lit";
@@ -29,6 +29,7 @@ import {
 } from "./people-results";
 import { credentialExposureMessage, exposureConfirmTpl, updatePersonaAccess } from "./bot-pickers";
 import { personaRoleMenuOptions, type PersonaAccessInput, type PersonaRole } from "./bot-types";
+import { knownText, serverText, t } from "./i18n.ts";
 import { appState } from "./shell-state";
 import { COPY_STATUS } from "./cron-delivery";
 
@@ -47,7 +48,13 @@ interface Shareable {
   owner?: string;
 }
 
-const NOUN = { deploy: "app", cron: "cron", skill: "skill", file: "file", bot: "bot" };
+const SHARE_HEADING: Record<Shareable["type"], () => string> = {
+  deploy: () => t("Share app"),
+  cron: () => t("Share cron"),
+  skill: () => t("Share skill"),
+  file: () => t("Share file"),
+  bot: () => t("Share bot"),
+};
 
 const grantOf = (entry: PersonaAccessInput): Grant => ({
   scope: entry.scopeId,
@@ -56,6 +63,15 @@ const grantOf = (entry: PersonaAccessInput): Grant => ({
 
 function personaGrantsOf(access: PersonaAccessInput[]): Grant[] {
   return access.filter((entry) => entry.role !== "owner").map(grantOf);
+}
+
+function peopleQueryPlaceholder(chatOnly: boolean, bot: boolean, email: boolean): string {
+  if (chatOnly) return t("Add bots by name");
+  if (bot)
+    return email
+      ? t("Add people, bots, teams, or channels by name or email")
+      : t("Add people, bots, teams, or channels by name");
+  return email ? t("Add people, teams, or channels by name or email") : t("Add people, teams, or channels by name");
 }
 
 export function disambiguateScopeLabels(
@@ -83,7 +99,7 @@ export function disambiguateScopeLabels(
 
 export function scopeIdentity(scope: string, fallbackLabel?: string | null): { avatar: TemplateResult; label: string } {
   if (isOrgScope(scope)) {
-    const name = orgDisplayName(appState.me?.companyName);
+    const name = orgDisplayName(appState.me?.companyName, t);
     return { avatar: scopeAvatarTpl(scope, name), label: name };
   }
   if (scope.startsWith("personal:")) {
@@ -94,11 +110,11 @@ export function scopeIdentity(scope: string, fallbackLabel?: string | null): { a
     const id = scope.slice("persona:".length);
     return {
       avatar: html`<span class="project-member-avatar" aria-hidden="true">${personaGlyph(id, 18)}</span>`,
-      label: personaById(id)?.name ?? "Bot",
+      label: personaById(id)?.name ?? t("Bot"),
     };
   }
   if (scope.startsWith("team:")) {
-    const name = fallbackLabel?.trim() || scopeName(scope) || `Team ${scope.slice("team:".length)}`;
+    const name = fallbackLabel?.trim() || scopeName(scope) || t("Team {id}", { id: scope.slice("team:".length) });
     return { avatar: scopeAvatarTpl(scope, name), label: name };
   }
   if (isSharedScopeId(scope)) {
@@ -252,7 +268,9 @@ export async function openShare(
         applyShareResponse(response);
         hooks.onChange?.();
         if (response.invitation?.emailProblem)
-          error = `Access granted, but no invitation email was sent: ${response.invitation.emailProblem}`;
+          error = t("Access granted, but no invitation email was sent: {problem}", {
+            problem: serverText(response.invitation.emailProblem),
+          });
       }
       selected = null;
       query = "";
@@ -262,11 +280,11 @@ export async function openShare(
       if (warning) {
         pendingExposure = {
           message: warning,
-          confirmLabel: "Allow access",
+          confirmLabel: t("Allow access"),
           run: () => change(scope, value, email, true),
         };
       } else {
-        error = errMessage(e, "Could not update permissions.");
+        error = errMessage(e, t("Could not update permissions."));
       }
     } finally {
       busy = false;
@@ -316,11 +334,11 @@ export async function openShare(
       if (warning) {
         pendingExposure = {
           message: warning,
-          confirmLabel: "Allow access",
+          confirmLabel: t("Allow access"),
           run: () => changeGeneral(next, true),
         };
       } else {
-        error = errMessage(e, "Could not update general access.");
+        error = errMessage(e, t("Could not update general access."));
       }
     } finally {
       busy = false;
@@ -352,15 +370,15 @@ export async function openShare(
     () => draw(),
     (e) => {
       reportHandledError("web:people_search", e);
-      error = errMessage(e, "Could not find people.");
+      error = errMessage(e, t("Could not find people."));
     },
   );
-  const orgName = (): string => orgDisplayName(appState.me?.companyName);
+  const orgName = (): string => orgDisplayName(appState.me?.companyName, t);
   const generalAccessNote = (): string => {
     const level = generalAccess();
-    if (level === "public") return `${PUBLIC_ACCESS_NOTE}. No sign-in required`;
-    if (level === "org") return orgAccessNote(appState.me?.companyName);
-    return "Only people with access can open";
+    if (level === "public") return t("{note}. No sign-in required", { note: publicAccessNote(t) });
+    if (level === "org") return orgAccessNote(appState.me?.companyName, t);
+    return t("Only people with access can open");
   };
   const emailCandidate = (): string | null => {
     const email = query.trim().toLowerCase();
@@ -381,14 +399,15 @@ export async function openShare(
     removable = false,
     scopeForRole = "",
   ) => {
-    if (chatOnly) return html`<span class="permission-owner">${value === "write" ? "Can edit" : "Can chat"}</span>`;
+    if (chatOnly)
+      return html`<span class="permission-owner">${value === "write" ? t("Can edit") : t("Can chat")}</span>`;
     const options =
       type === "bot"
         ? personaRoleMenuOptions({ scopeId: scopeForRole, removable })
         : [
-            { value: "view", label: "Can view" },
-            ...(offers.manage ? [{ value: "manage", label: "Can manage" }] : []),
-            ...(removable ? [{ value: "none", label: "Remove access" }] : []),
+            { value: "view", label: t("Can view") },
+            ...(offers.manage ? [{ value: "manage", label: t("Can manage") }] : []),
+            ...(removable ? [{ value: "none", label: t("Remove access") }] : []),
           ];
     return html`<fieldset class="permission-control" ?disabled=${busy}>
       ${menuSelect({
@@ -404,7 +423,7 @@ export async function openShare(
   const connections = (scope: string) => {
     const ids = scope.startsWith("persona:") ? personaById(scope.slice(8))?.chatBots : undefined;
     return ids?.length
-      ? html`<span class="permission-bot-links" tabindex="0" aria-label="Can chat with"
+      ? html`<span class="permission-bot-links" tabindex="0" aria-label=${t("Can chat with")}
           >${ids.map((id) => html`<span title=${personaById(id)?.name ?? ""} aria-label=${personaById(id)?.name ?? ""}>${personaGlyph(id, 18)}</span>`)}</span
         >`
       : nothing;
@@ -414,10 +433,10 @@ export async function openShare(
       html`
         <div class="project-dialog-head">
           <div>
-            <h2 id="share-heading">Share ${NOUN[type]}</h2>
+            <h2 id="share-heading">${SHARE_HEADING[type]()}</h2>
             <p>${title}</p>
           </div>
-          <button class="chip-x" type="button" aria-label="Close" @click=${close}>${icon(X, 16)}</button>
+          <button class="chip-x" type="button" aria-label=${t("Close")} @click=${close}>${icon(X, 16)}</button>
         </div>
         ${
           loaded
@@ -426,16 +445,16 @@ export async function openShare(
                   selected
                     ? html`<div class="permission-invite">
                         <div class="permission-person">
-                          ${scopeAvatarTpl(selected.scopeId, selected.displayName, selected.avatarUrl)}<span
+                          ${scopeAvatarTpl(selected.scopeId, knownText(selected.displayName), selected.avatarUrl)}<span
                             class="permission-person-label"
-                            >${selected.displayName}<small
-                              >${selected.type === "team" ? (selected.detail ?? "Team") : selected.principalId}</small
+                            >${knownText(selected.displayName)}<small
+                              >${selected.type === "team" ? (selected.detail ?? t("Team")) : selected.principalId}</small
                             ></span
                           >
                         </div>
                         <button
                           class="chip-x"
-                          aria-label="Cancel selection"
+                          aria-label=${t("Cancel selection")}
                           ?disabled=${busy}
                           @click=${() => {
                             selected = null;
@@ -447,10 +466,10 @@ export async function openShare(
                         <div class="permission-invite-actions">
                           ${
                             selected.email
-                              ? html`<span class="permission-note">Can view</span>`
+                              ? html`<span class="permission-note">${t("Can view")}</span>`
                               : permissionMenu(
                                   access,
-                                  "New person's access",
+                                  t("New person's access"),
                                   (value) => {
                                     access = value;
                                     draw();
@@ -472,7 +491,7 @@ export async function openShare(
                               }
                             }}
                           >
-                            Add
+                            ${t("Add")}
                           </button>
                         </div>
                       </div>`
@@ -485,8 +504,8 @@ export async function openShare(
                         <div class="project-member-search-row">
                           ${icon(Search, 16)}<input
                             id="app-people-query"
-                            aria-label=${chatOnly ? "Add bots" : "Add people"}
-                            placeholder=${chatOnly ? "Add bots by name" : `Add ${type === "bot" ? "people, bots, teams, or channels" : "people, teams, or channels"} by ${offers.email ? "name or email" : "name"}`}
+                            aria-label=${chatOnly ? t("Add bots") : t("Add people")}
+                            placeholder=${peopleQueryPlaceholder(chatOnly, type === "bot", Boolean(offers.email))}
                             type="search"
                             autocomplete="off"
                             maxlength="254"
@@ -526,23 +545,24 @@ export async function openShare(
                                     draw();
                                   }}
                                 >
-                                  Add ${emailCandidate()} with view access
+                                  ${t("Add {email} with view access", { email: emailCandidate() ?? "" })}
                                 </button>
                                 <p class="permission-note">
-                                  They receive an app link by email and sign in with this address. This does not add
-                                  them to your organization.
+                                  ${t(
+                                    "They receive an app link by email and sign in with this address. This does not add them to your organization.",
+                                  )}
                                 </p>
                               `
                             : nothing
                         }
-                        ${people.searching ? html`<p class="permission-note" role="status">Searching…</p>` : nothing}
-                        ${!people.searching && people.searched && !people.matches.length && !emailCandidate() ? html`<p class="permission-note">No additional ${chatOnly ? "bots" : "people"} found.</p>` : nothing}
+                        ${people.searching ? html`<p class="permission-note" role="status">${t("Searching…")}</p>` : nothing}
+                        ${!people.searching && people.searched && !people.matches.length && !emailCandidate() ? html`<p class="permission-note">${chatOnly ? t("No additional bots found.") : t("No additional people found.")}</p>` : nothing}
                       </form>`
                 }
               </div>`
             : nothing
         }
-        <div class="permission-section-label">People with access</div>
+        <div class="permission-section-label">${t("People with access")}</div>
         <div class="project-member-list">
           ${(() => {
             const owners = ownerScopes().map((scope) => ({ scope, ...scopeIdentity(scope) }));
@@ -558,7 +578,7 @@ export async function openShare(
               return html`<div class="permission-row">
                 ${avatar}<span class="permission-person-label" dir="auto">${shown}</span>${connections(scope)}<span
                   class="permission-owner"
-                  >Owner</span
+                  >${t("Owner")}</span
                 >
               </div>`;
             })}${rows.map(({ grant, avatar, label }) => {
@@ -569,7 +589,7 @@ export async function openShare(
                 ${avatar}<span class="permission-person-label" dir="auto">${shown}</span
                 >${connections(grant.scope)}${grant.status ? html`<span class="badge">${COPY_STATUS[grant.status].label}</span>` : nothing}${permissionMenu(
                   roleValue,
-                  `Access for ${shown}`,
+                  t("Access for {scope}", { scope: shown }),
                   (value) => void change(grant.scope, value),
                   true,
                   grant.scope,
@@ -580,7 +600,7 @@ export async function openShare(
         </div>
         ${
           offers.org
-            ? html`<div class="permission-section-label permission-general-label">General access</div>
+            ? html`<div class="permission-section-label permission-general-label">${t("General access")}</div>
                 <div class="project-member-list">
                   <div class="permission-row">
                     <span class="project-member-avatar" aria-hidden="true"
@@ -593,18 +613,18 @@ export async function openShare(
                       >
                         ${menuSelect({
                           value: generalAccess(),
-                          ariaLabel: "General access",
+                          ariaLabel: t("General access"),
                           className: "general-access-menu",
                           options: [
-                            { value: "restricted", label: "Restricted" },
+                            { value: "restricted", label: t("Restricted") },
                             { value: "org", label: orgName() },
                             ...(offers.public || publicAccess
                               ? [
                                   {
                                     value: "public",
-                                    label: "Anyone with the link",
+                                    label: t("Anyone with the link"),
                                     ...(offers.public && !externalSharing
-                                      ? { disabledHint: "An org admin must turn on external app sharing first." }
+                                      ? { disabledHint: t("An org admin must turn on external app sharing first.") }
                                       : {}),
                                   },
                                 ]
@@ -623,14 +643,14 @@ export async function openShare(
                         const nonBotRole = grant.permission === "write" ? "manage" : "view";
                         return permissionMenu(
                           type === "bot" ? botRoleOf(grant.scope) : nonBotRole,
-                          `Access for ${orgName()}`,
+                          t("Access for {scope}", { scope: orgName() }),
                           (value) => void change(grant.scope, value),
                           false,
                           grant.scope,
                         );
                       }
                       return orgOwned() && generalAccess() === "org"
-                        ? html`<span class="permission-owner">Owner</span>`
+                        ? html`<span class="permission-owner">${t("Owner")}</span>`
                         : nothing;
                     })()}
                   </div>
@@ -639,7 +659,16 @@ export async function openShare(
         }
         ${
           publicAccess
-            ? html`<p class="share-external-warning" role="status">⚠️ Public. Anyone can open this app.</p>`
+            ? html`<p class="share-external-warning" role="status">${t("⚠️ Public. Anyone can open this app.")}</p>`
+            : nothing
+        }
+        ${
+          type === "deploy"
+            ? html`<p class="permission-note">
+                ${t(
+                  "Sharing guards the running app: its page, its settings and its git. Source left in the workspace of the channel or project where it was built stays readable by the AI of everyone there.",
+                )}
+              </p>`
             : nothing
         }
         ${
@@ -660,9 +689,9 @@ export async function openShare(
               )
             : nothing
         }
-        ${busy ? html`<p role="status">Loading…</p>` : nothing}
+        ${busy ? html`<p role="status">${t("Loading…")}</p>` : nothing}
         ${error ? html`<p class="composer-error" role="alert">${error}</p>` : nothing}
-        <div class="project-dialog-actions actions"><button class="btn" @click=${close}>Done</button></div>
+        <div class="project-dialog-actions actions"><button class="btn" @click=${close}>${t("Done")}</button></div>
       `,
       dialog,
     );
@@ -684,7 +713,7 @@ export async function openShare(
       loaded = true;
     }
   } catch (e) {
-    error = errMessage(e, "Could not load permissions.");
+    error = errMessage(e, t("Could not load permissions."));
   } finally {
     busy = false;
     if (dialog.isConnected) draw();
@@ -693,5 +722,5 @@ export async function openShare(
 
 export const shareButton = (target: Shareable, hooks?: Parameters<typeof openShare>[1]): TemplateResult =>
   html`<button class="btn" type="button" @click=${() => void openShare(target, hooks)}>
-    ${icon(Share2, 15)}<span>Share</span>
+    ${icon(Share2, 15)}<span>${t("Share")}</span>
   </button>`;

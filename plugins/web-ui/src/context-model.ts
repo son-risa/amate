@@ -1,4 +1,5 @@
 import { html, nothing, type TemplateResult } from "lit";
+import { t } from "./i18n.ts";
 import { getRuntimeConfig, type RuntimeConfig } from "./runtime-config-cache.ts";
 import { loadRuntimeConfig, saveRuntimeConfig, subscribeRuntimeConfig } from "./runtime-config-store";
 import { defaultEffortForModel, runtimeModelOptions, type EffortLevel, type ModelOption } from "./model-options";
@@ -69,7 +70,7 @@ export async function loadContextModel(scopeId: string, onChange: () => void): P
   if (seq !== loadSeq) return;
   contextModelState.loading = false;
   if (!config) {
-    contextModelState.notice = "Couldn't load the model.";
+    contextModelState.notice = t("Couldn't load the model.");
     contextModelState.noticeKind = "error";
   }
   redraw();
@@ -123,7 +124,7 @@ async function choose(scope: string, value: string, effort?: string, fast = fals
     if (seq !== loadSeq) return;
   } catch (e) {
     if (seq !== loadSeq) return;
-    contextModelState.notice = errMessage(e, "Couldn't change the model. Try again.");
+    contextModelState.notice = errMessage(e, t("Couldn't change the model. Try again."));
     contextModelState.noticeKind = "error";
   } finally {
     if (seq === loadSeq) {
@@ -187,13 +188,13 @@ export function contextModelSection(scopeId: string): TemplateResult | typeof no
   if (contextModelState.scope !== scopeId) return nothing;
   if (contextModelState.loading)
     return html`<section class="context-panel context-model" aria-labelledby="context-model-title">
-      <h2 class="context-panel-title" id="context-model-title">Model</h2>
-      <div class="context-panel-loading">Loading…</div>
+      <h2 class="context-panel-title" id="context-model-title">${t("Model")}</h2>
+      <div class="context-panel-loading">${t("Loading…")}</div>
     </section>`;
   const config = contextModelState.config;
   if (!config)
     return html`<section class="context-panel context-model" aria-labelledby="context-model-title">
-      <h2 class="context-panel-title" id="context-model-title">Model</h2>
+      <h2 class="context-panel-title" id="context-model-title">${t("Model")}</h2>
       <span class="context-model-status error" aria-live="polite">${contextModelState.notice}</span>
     </section>`;
   const options = optionsFor(config);
@@ -205,9 +206,9 @@ export function contextModelSection(scopeId: string): TemplateResult | typeof no
   picker.place();
   return html`
     <section class="context-panel context-model" aria-labelledby="context-model-title">
-      <h2 class="context-panel-title" id="context-model-title">Model</h2>
-      ${stalePin ? html`<span class="context-model-status">${labelForRuntime(config, config.scopeOverride!)} (no longer offered)</span>` : nothing}
-      ${!option && !stalePin ? html`<span class="context-model-status">${labelForRuntime(config, config.effective)} (no longer offered)</span>` : nothing}
+      <h2 class="context-panel-title" id="context-model-title">${t("Model")}</h2>
+      ${stalePin ? html`<span class="context-model-status">${t("{label} (no longer offered)", { label: labelForRuntime(config, config.scopeOverride!) })}</span>` : nothing}
+      ${!option && !stalePin ? html`<span class="context-model-status">${t("{label} (no longer offered)", { label: labelForRuntime(config, config.effective) })}</span>` : nothing}
       ${picker.render(undefined, option, contextModelState.saving)}
       ${
         contextModelState.notice

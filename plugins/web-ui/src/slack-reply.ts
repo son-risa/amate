@@ -3,6 +3,7 @@ import { type CoreAttachment } from "./core-bridge";
 import { api, withBase } from "./core-fetch";
 import { embeddedComposer } from "./embedded-composer";
 import type { MentionRow } from "./emoji-completion";
+import { serverText, t } from "./i18n.ts";
 import { reportHandledError } from "./browser-errors.ts";
 import "./slack-account";
 import { onSpeakerAvatars, speakerAvatar } from "./speaker-avatars";
@@ -96,17 +97,18 @@ export class SlackReply extends LitElement {
       if (response.ok) {
         this.connected = result.connected === true;
         this.linkAvailable = true;
-        this.label = result.user ?? "yourself";
+        this.label = result.user ?? "";
         this.error = "";
         remember({ user: this.user, connected: this.connected, label: this.label });
       } else if (result.error === "composio_unavailable") {
         this.connected = false;
         this.linkAvailable = false;
-        this.error = "Slack linking isn’t configured for your account on this deployment.";
-      } else if (explicit) this.error = result.message ?? "Could not check your Slack connection.";
+        this.error = t("Slack linking isn’t configured for your account on this deployment.");
+      } else if (explicit)
+        this.error = result.message ? serverText(result.message) : t("Could not check your Slack connection.");
     } catch (error) {
       reportHandledError("web:slack_reply_status", error);
-      if (explicit) this.error = "Could not check your Slack connection.";
+      if (explicit) this.error = t("Could not check your Slack connection.");
     }
   }
   private request(
@@ -158,7 +160,7 @@ export class SlackReply extends LitElement {
         speakerId: this.user,
       };
       this.dispatchEvent(new CustomEvent("slack-sending", { bubbles: true, detail: sending }));
-      let message = "The send outcome is unknown. Check Slack before trying again.";
+      let message = t("The send outcome is unknown. Check Slack before trying again.");
       try {
         const response = await this.request("reply", {
           text,
@@ -175,7 +177,7 @@ export class SlackReply extends LitElement {
           this.linkAvailable = true;
           remember({ user: this.user, connected: false, label: this.label });
         }
-        message = result.message ?? "Could not send your Slack message.";
+        message = result.message ? serverText(result.message) : t("Could not send your Slack message.");
       } catch (error) {
         reportHandledError("web:slack_reply_send", error);
       }
@@ -190,7 +192,7 @@ export class SlackReply extends LitElement {
           prepareSubmit: this.submit,
           runtimeAccount: "company",
           slack: {
-            label: this.label || "yourself",
+            label: this.label,
             mentions: this.mentions,
             avatar: () =>
               avatarTpl({ key: this.user, name: this.label || this.user, avatarUrl: speakerAvatar(this.user) }),
@@ -200,7 +202,7 @@ export class SlackReply extends LitElement {
       </div>`;
     return html`<div class="slack-reply-box">
       ${this.linkAvailable ? html`<qm-slack-account .user=${this.user} .reply=${true} @slack-linked=${this.refresh}></qm-slack-account>` : nothing}
-      ${this.error ? html`<p class="slack-account-error" role="alert">${this.error} <button class="btn" @click=${this.refresh}>Check connection</button></p>` : nothing}
+      ${this.error ? html`<p class="slack-account-error" role="alert">${this.error} <button class="btn" @click=${this.refresh}>${t("Check connection")}</button></p>` : nothing}
     </div>`;
   }
 }

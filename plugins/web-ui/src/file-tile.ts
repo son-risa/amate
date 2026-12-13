@@ -5,6 +5,7 @@ import { fileContentUrl, webFetch } from "./core-fetch";
 import { fileBadge, fileIsRecent, fileLook, type FileLook, type FileRow, type FileSource } from "./file-list";
 import { fileKind, filePreviewKind, type TextKind } from "./file-open";
 import { readPrefix, sheetPeek, type SheetPeek } from "./file-peek";
+import { locale, t } from "./i18n.ts";
 import { icon } from "./icons";
 import { videoThumb } from "./media";
 import { formatDuration } from "./media-layout";
@@ -31,8 +32,8 @@ const peekOf = (file: PeekFile): Peek | undefined => {
 };
 const seenVideos = new Set<string>();
 const blankPictures = new Set<string>();
-const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-const yearFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
+const dayFormat = () => new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric" });
+const yearFormat = () => new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric", year: "numeric" });
 let peekWatch: IntersectionObserver | null = null;
 let peekRoot: HTMLElement | null = null;
 let peekFiles = new Map<string, PeekFile>();
@@ -183,19 +184,19 @@ function tileView(file: FileRow, look: FileLook, redraw: () => void): TemplateRe
 export function fileWhen(createdAt: number): string {
   if (fileIsRecent(createdAt, Date.now())) return relTime(createdAt);
   const made = new Date(createdAt);
-  return (made.getFullYear() === new Date().getFullYear() ? dayFormat : yearFormat).format(made);
+  return (made.getFullYear() === new Date().getFullYear() ? dayFormat : yearFormat)().format(made);
 }
 
 export function fileSourceLabel(source: FileSource | null): string {
   if (!source) return "";
-  if (source === "made") return `Made by ${brandName()}`;
-  return source === "shared" ? "Shared with you" : "Added";
+  if (source === "made") return t("Made by {brand}", { brand: brandName() });
+  return source === "shared" ? t("Shared with you") : t("Added");
 }
 
 export function fileProvenance(file: FileRow, place: string | null): string {
   const source = fileSourceLabel(file.source);
   if (!place) return source;
-  return source ? `${source} in ${place}` : place;
+  return source ? t("{source} in {place}", { source, place }) : place;
 }
 
 interface TileOptions {
@@ -211,7 +212,7 @@ export function fileTile(file: FileRow, options: TileOptions): TemplateResult {
   const facts = [fileWhen(file.createdAt), options.place].filter(Boolean);
   const caption = html`<span class="file-tile-view">${tileView(file, look, options.redraw)}</span
     ><span class="file-tile-name" dir="auto">${file.name}</span
-    ><span class="file-tile-meta">${file.openable ? facts.join(" · ") : "Unavailable"}</span>`;
+    ><span class="file-tile-meta">${file.openable ? facts.join(" · ") : t("Unavailable")}</span>`;
   const source = fileProvenance(file, options.place);
   const label = `${file.name}, ${source}, ${formatBytes(file.sizeBytes)}`;
   if (!file.openable)
@@ -231,21 +232,29 @@ export function fileTile(file: FileRow, options: TileOptions): TemplateResult {
       title=${`${file.name}\n${source} · ${formatBytes(file.sizeBytes)}`}
       @click=${(event: MouseEvent) => options.onOpen(event, file)}
       >${caption}</a
-    ><a class="file-tile-save" href=${src} download=${file.name} aria-label="Download ${file.name}" ${tip("Download")}
+    ><a
+      class="file-tile-save"
+      href=${src}
+      download=${file.name}
+      aria-label=${t("Download {name}", { name: file.name })}
+      ${tip(t("Download"))}
       >${icon(Download, 15)}</a
     >
   </div>`;
 }
 
-const UPLOAD_SAYS: Record<FileUpload["state"], string> = {
-  waiting: "Waiting…",
-  sending: "Adding…",
+const UPLOAD_SAYS: Record<FileUpload["state"], () => string> = {
+  waiting: () => t("Waiting…"),
+  sending: () => t("Adding…"),
 };
 
 export function uploadTile(upload: FileUpload): TemplateResult {
   const look = fileLook(upload.file.name, upload.file.type);
   return html`<div class="file-tile-slot">
-    <article class="file-tile look-${look} uploading ${upload.state}" aria-label="Adding ${upload.file.name}">
+    <article
+      class="file-tile look-${look} uploading ${upload.state}"
+      aria-label=${t("Adding {name}", { name: upload.file.name })}
+    >
       <span class="file-tile-view"
         >${
           upload.picture
@@ -253,7 +262,7 @@ export function uploadTile(upload: FileUpload): TemplateResult {
             : sheet(upload.file.name, look, upload.file.size, "missing")
         }<span class="file-tile-progress" aria-hidden="true"></span></span
       ><span class="file-tile-name" dir="auto">${upload.file.name}</span
-      ><span class="file-tile-meta">${UPLOAD_SAYS[upload.state]}</span>
+      ><span class="file-tile-meta">${UPLOAD_SAYS[upload.state]()}</span>
     </article>
   </div>`;
 }

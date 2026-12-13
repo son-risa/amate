@@ -2,28 +2,34 @@ import "./tooltip.css";
 import "./shell.css";
 import { html, render } from "lit";
 import { ArrowUpRight } from "lucide";
-import { errMessage } from "../../chassis/src/errors";
-import { api, ApiError, fileContentUrl } from "./core-fetch";
+import { api, ApiError, failureText, fileContentUrl } from "./core-fetch";
 import { deepLinkPath, parseDeepLink, UI_BASE } from "./deep-link";
 import type { FileItem } from "./file-list";
 import { openFilePreviews } from "./file-open";
+import { t } from "./i18n.ts";
 import { icon } from "./icons";
 import { applyStoredTheme } from "./theme";
 import { brandMark, brandName, formatBytes } from "./ui";
 
-const FILE_UNAVAILABLE = "That file doesn't exist or you can't open it.";
+const fileUnavailable = (): string => t("That file doesn't exist or you can't open it.");
 const filesPage = deepLinkPath(UI_BASE, "files", null);
+
+function openFailure(e: unknown): string {
+  return e instanceof ApiError && e.status === 404
+    ? fileUnavailable()
+    : failureText(e, t("Couldn't open that file."), "web:files_open");
+}
 
 function showNotice(message: string): void {
   render(
     html`<div class="shared-conversation">
       <header class="chat-topbar session-topbar">
-        <a class="shared-brand" href=${`${UI_BASE}/`} aria-label=${`Open ${brandName()}`}
+        <a class="shared-brand" href=${`${UI_BASE}/`} aria-label=${t("Open {name}", { name: brandName() })}
           >${brandMark()}<span class="brand-name">${brandName()}</span></a
         >
         <div class="session-heading"></div>
         <div class="topbar-actions">
-          <a class="btn compact" href=${filesPage}>Open Files${icon(ArrowUpRight, 14)}</a>
+          <a class="btn compact" href=${filesPage}>${t("Open Files")}${icon(ArrowUpRight, 14)}</a>
         </div>
       </header>
       <main class="chat-scroll readonly-scroll">
@@ -58,10 +64,5 @@ async function showFile(id: string): Promise<void> {
 
 applyStoredTheme();
 const { file } = parseDeepLink(UI_BASE, location.pathname, location.search);
-if (!file) showNotice(FILE_UNAVAILABLE);
-else
-  void showFile(file).catch((e: unknown) =>
-    showNotice(
-      e instanceof ApiError && e.status === 404 ? FILE_UNAVAILABLE : errMessage(e, "Couldn't open that file."),
-    ),
-  );
+if (!file) showNotice(fileUnavailable());
+else void showFile(file).catch((e: unknown) => showNotice(openFailure(e)));

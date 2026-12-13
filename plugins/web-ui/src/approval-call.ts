@@ -1,4 +1,5 @@
 import type { PendingApproval } from "./core-bridge.ts";
+import { knownText, t } from "./i18n.ts";
 
 const SHORT_TEXT = 64;
 const MAX_DEPTH = 4;
@@ -128,9 +129,9 @@ function toolWords(call: ApprovalCall): string {
 export function approvalHeading(a: PendingApproval, call: ApprovalCall | null): string {
   const summary = a.summary?.trim();
   if (a.purpose?.trim()) return a.purpose.trim();
-  if (summary && summary !== a.call?.tool) return summary;
+  if (summary && summary !== a.call?.tool) return knownText(summary);
   if (call) return toolWords(call);
-  return summary || "Run a command";
+  return summary || t("Run a command");
 }
 
 type Leaf = { path: string[]; value: unknown };

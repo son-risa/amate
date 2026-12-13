@@ -2,6 +2,7 @@ import { html, svg, type TemplateResult } from "lit";
 import { Check, Clock, Search, Users } from "lucide";
 import { icon } from "./icons";
 import { DEMO } from "./welcome-about-scenes";
+import { t } from "./i18n.ts";
 
 interface Point {
   x: number;
@@ -158,7 +159,8 @@ export function animateSwarm(root: Element): void {
 function swarmArt(): TemplateResult {
   return html`<div class="art art-sw">
     <div class="swt-h">
-      ${icon(Users, 10)}<span>Swarm · ${SWARM.agents.length} agents</span><em style="--swn:${SWARM.agents.length}"></em>
+      ${icon(Users, 10)}<span>${t("Swarm · {count} agents", { count: SWARM.agents.length })}</span
+      ><em style="--swn:${SWARM.agents.length}"></em>
     </div>
     <div class="swm-f">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -180,7 +182,9 @@ function browserArt(): TemplateResult {
       <span class="li-logo">in</span><span class="li-search">${icon(Search, 9)}<em>${search.query}</em></span
       ><span class="li-me"></span>
     </div>
-    <div class="li-tabs"><b>People</b><span>2nd</span><span>Locations</span><span>Current company</span></div>
+    <div class="li-tabs">
+      <b>${t("People")}</b><span>2nd</span><span>${t("Locations")}</span><span>${t("Current company")}</span>
+    </div>
     ${search.people.map(
       (person, i) =>
         html`<div class="li-row" style="animation-name:about-seq${i + 1}">
@@ -188,7 +192,9 @@ function browserArt(): TemplateResult {
           ><span class="li-who"
             ><b>${person.name}<small> · 2nd</small></b
             ><span>${person.headline}</span></span
-          ><span class="li-btn">${i ? "Connect" : html`<u>Connect</u><u class="p">${icon(Clock, 8)} Pending</u>`}</span>
+          ><span class="li-btn"
+            >${i ? t("Connect") : html`<u>${t("Connect")}</u><u class="p">${icon(Clock, 8)} ${t("Pending")}</u>`}</span
+          >
         </div>`,
     )}
     <svg class="li-cur" width="11" height="15" viewBox="0 0 12 16">
@@ -200,7 +206,7 @@ function browserArt(): TemplateResult {
 function computerArt(): TemplateResult {
   const { outreach } = DEMO;
   return html`<div class="art art-dk">
-    <div class="br-bar"><i></i><i></i><i></i><span>Mail · ${outreach.title}</span></div>
+    <div class="br-bar"><i></i><i></i><i></i><span>${t("Mail")} · ${outreach.title}</span></div>
     ${outreach.drafts.map(
       (draft, i) =>
         html`<div class="dk-row" style="animation-name:about-seq${i * 2}">
@@ -209,7 +215,7 @@ function computerArt(): TemplateResult {
         </div>`,
     )}
     <div class="dk-foot" style="animation-name:about-seq4">
-      ${outreach.count} of ${outreach.count} sent, in your voice
+      ${t("{count} of {count} sent, in your voice", { count: outreach.count })}
     </div>
   </div>`;
 }
@@ -225,10 +231,10 @@ function modelArt(): TemplateResult {
 
 export function aboutTiles(): TemplateResult {
   const tiles: [string, string, TemplateResult][] = [
-    ["Browser use", "Like Muse or Instinct: it logs in, searches and clicks on real sites.", browserArt()],
-    ["Computer use", "Has a computer of its own, and can drive yours: real apps, real sends.", computerArt()],
-    ["Any model", "Pick one per task, including abliterated ones.", modelArt()],
-    ["Agent swarms", "Splits a big job across many agents working in parallel, then reports back.", swarmArt()],
+    [t("Browser use"), t("Like Muse or Instinct: it logs in, searches and clicks on real sites."), browserArt()],
+    [t("Computer use"), t("Has a computer of its own, and can drive yours: real apps, real sends."), computerArt()],
+    [t("Any model"), t("Pick one per task, including abliterated ones."), modelArt()],
+    [t("Agent swarms"), t("Splits a big job across many agents working in parallel, then reports back."), swarmArt()],
   ];
   return html`<div class="tiles">
     ${tiles.map(([title, text, art]) => html`<div class="tile"><b>${title}</b><span>${text}</span>${art}</div>`)}

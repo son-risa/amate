@@ -14,6 +14,7 @@ import { errMessage } from "../../chassis/src/errors";
 import { transcriptModel } from "./model-options";
 import { repliesAsViewer } from "./session-list";
 import { appState } from "./shell";
+import { t } from "./i18n.ts";
 
 export type ReadOnlySessionDeps = {
   slackOutbox: SlackOutbox;
@@ -113,7 +114,7 @@ export function createReadOnlySession(deps: ReadOnlySessionDeps): ReadOnlySessio
         await runApprovalTurn(new Agent({ initialState: { model: transcriptModel() } }), decision, undefined);
         completed = true;
       } catch (error) {
-        if (gen === generation) deps.onError(errMessage(error, "Could not send the approval."));
+        if (gen === generation) deps.onError(errMessage(error, t("Could not send the approval.")));
       } finally {
         if (gen === generation) {
           deps.resolvingApprovals.delete(decision.requestId);

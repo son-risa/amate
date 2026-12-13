@@ -15,6 +15,7 @@ import {
   X,
   type IconNode,
 } from "lucide";
+import { t } from "./i18n.ts";
 import { icon } from "./icons";
 import { tip } from "./tooltip";
 
@@ -59,20 +60,20 @@ export function sessionMenuTpl(menu: SessionMenu): TemplateResult {
       @click=${(e: Event) => e.stopPropagation()}
     >
       <div class="chat-menu-tiles">
-        ${tile(menu.pinned ? PinOff : Pin, menu.pinned ? "Unpin" : "Pin", menu.pin, menu.pinned)}
-        ${tile(menu.unread ? MailOpen : Mail, menu.unread ? "Read" : "Unread", menu.markUnread, menu.unread)}
-        ${tile(Share, "Share", menu.share)}
+        ${tile(menu.pinned ? PinOff : Pin, menu.pinned ? t("Unpin") : t("Pin"), menu.pin, menu.pinned)}
+        ${tile(menu.unread ? MailOpen : Mail, menu.unread ? t("Read") : t("Unread"), menu.markUnread, menu.unread)}
+        ${tile(Share, t("Share"), menu.share)}
         ${tile(
           menu.archived ? ArchiveRestore : Archive,
-          menu.archived ? "Unarchive" : "Archive",
+          menu.archived ? t("Unarchive") : t("Archive"),
           menu.archive,
           menu.archived,
         )}
       </div>
-      ${option(Link, "Copy link", menu.copyLink)} ${option(Pencil, "Rename", menu.rename)}
+      ${option(Link, t("Copy link"), menu.copyLink)} ${option(Pencil, t("Rename"), menu.rename)}
       ${option(
         RefreshCw,
-        menu.refreshingTitle ? "Refreshing title" : "Refresh title",
+        menu.refreshingTitle ? t("Refreshing title") : t("Refresh title"),
         menu.refreshTitle,
         menu.refreshingTitle,
       )}
@@ -85,23 +86,23 @@ function colorRow(menu: Pick<SessionMenu, "color" | "previewColor" | "setColor">
   const current = menu.color;
   const preset = SESSION_COLORS.includes(current as (typeof SESSION_COLORS)[number]);
   return html`
-    <div class="session-menu-colors" role="group" aria-label="Row color">
+    <div class="session-menu-colors" role="group" aria-label=${t("Row color")}>
       ${SESSION_COLORS.map(
         (c) => html`
           <button
             class="color-swatch ${current === c ? "selected" : ""}"
             type="button"
             style=${`--swatch:${c}`}
-            aria-label=${`Color row ${c}`}
+            aria-label=${t("Color row {n}", { n: c })}
             aria-pressed=${current === c ? "true" : "false"}
             @click=${() => menu.setColor(current === c ? null : c)}
           ></button>
         `,
       )}
-      <label class="color-swatch custom ${current && !preset ? "selected" : ""}" ${tip("Custom color (RGB picker)")}>
+      <label class="color-swatch custom ${current && !preset ? "selected" : ""}" ${tip(t("Custom color (RGB picker)"))}>
         <input
           type="color"
-          aria-label="Custom row color"
+          aria-label=${t("Custom row color")}
           value=${current ?? SESSION_COLORS[3]}
           @click=${(e: Event) => e.stopPropagation()}
           @input=${(e: InputEvent) => menu.previewColor((e.currentTarget as HTMLInputElement).value)}
@@ -113,8 +114,8 @@ function colorRow(menu: Pick<SessionMenu, "color" | "previewColor" | "setColor">
           ? html`<button
               class="color-swatch clear"
               type="button"
-              ${tip("Clear color")}
-              aria-label="Clear row color"
+              ${tip(t("Clear color"))}
+              aria-label=${t("Clear row color")}
               @click=${() => menu.setColor(null)}
             >
               ${icon(X, 12)}

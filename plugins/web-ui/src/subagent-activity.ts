@@ -41,7 +41,7 @@ export function descendantsOf<T extends SessionLink>(
     frontier = [];
     for (const position of level) {
       const session = list[position];
-      if (seen.has(session.id)) continue;
+      if (!session || seen.has(session.id)) continue;
       seen.add(session.id);
       out.push({ session, depth });
       frontier.push(session.id);

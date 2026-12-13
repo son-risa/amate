@@ -1,5 +1,6 @@
 import { createDockview, type DockviewApi, type SerializedDockview } from "dockview-core";
 import { splitTheme, edgeToDirection, type DropEdge } from "./split-layout.ts";
+import { t } from "./i18n.ts";
 
 type Grid = SerializedDockview["grid"];
 type GridNode = { type: "leaf" | "branch"; data: unknown; size: number };
@@ -64,9 +65,9 @@ export class SplitDropPreview {
     const cached = this.plans.get(key);
     if (cached) return cached;
     const firstSplit = source.panels.length === 1 && edge !== "center";
-    let hint = `Drop to add a pane · ${source.groups.length + 1} panes`;
-    if (edge === "tab") hint = "Drop to open as a tab";
-    if (edge === "center") hint = "Drop to replace this pane";
+    let hint = t("Drop to add a pane · {count} panes", { count: source.groups.length + 1 });
+    if (edge === "tab") hint = t("Drop to open as a tab");
+    if (edge === "center") hint = t("Drop to replace this pane");
     const titleOf = (id: string) => (id === INCOMING ? title : "");
     let boxes: PreviewBox[];
     if ((edge === "center" || edge === "tab") && !firstSplit) {

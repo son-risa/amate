@@ -2,7 +2,7 @@ import { html, nothing, render } from "lit";
 import { markdown } from "../message-markdown.ts";
 import { formatMessageTime } from "../message-time.ts";
 import { relTime } from "../ui.ts";
-import { empty, pageHeader, skeleton, skeletonCard } from "./shared.ts";
+import { datum, empty, pageHeader, skeleton, skeletonCard } from "./shared.ts";
 import type { AdminPage } from "./sections.ts";
 import { loadScopes, lockedSessions, shortName } from "./history.ts";
 import { isUserMessage, type Item, type ItemKind } from "../items.ts";
@@ -66,7 +66,7 @@ function unit(u: Row, session: Row, fullItem: (item: Item) => Promise<Item>) {
   if (u.event) {
     const e = u.event;
     const surface = e.destination?.type === "slack" ? "Slack" : e.destination?.type || "Delivery";
-    let label = e.origin?.label || "Delivery event";
+    let label: unknown = e.origin?.label ? datum(e.origin.label) : "Delivery event";
     if (e.type === "outbound_delivery") label = `${surface} delivery`;
     if (e.shadow) label = "Shadow delivery";
     const lines = [
@@ -84,19 +84,20 @@ function unit(u: Row, session: Row, fullItem: (item: Item) => Promise<Item>) {
   const e: Item = u.item;
   const type = kindLabel(e);
   if (type === "user" || type === "assistant") {
-    const label =
-      type === "assistant"
-        ? "Assistant"
-        : e.body.name || (session.origin && e === session.first ? session.origin.label : "User");
+    const name =
+      type === "assistant" ? "" : e.body.name || (session.origin && e === session.first ? session.origin.label : "");
+    const label = (name && datum(name)) || (type === "assistant" ? "Assistant" : "User");
     return html`<div class=${"entry message-entry " + type + "-entry"}>
       <div class="who">${head(label, e.createdAt, html`<span class="when">#${e.seq}</span>`)}</div>
-      <div class="message-body">${markdown(itemText(e))}</div>
+      <div class="message-body" data-i18n-skip>${markdown(itemText(e))}</div>
     </div>`;
   }
+  const tool = e.tool || e.body.name;
+  let outcome = u.result ? "" : "pending result";
+  if (u.result?.body.error) outcome = "error";
   const label =
     type === "tool_call"
-      ? String(e.tool || e.body.name || "tool") +
-        (u.result ? (u.result.body.error && " · error") || "" : " · pending result")
+      ? html`${tool ? datum(tool) : "tool"}${outcome ? html` · <span>${outcome}</span>` : nothing}`
       : type.replaceAll("_", " ");
   let shown: Item[] = u.result ? [e, u.result] : [e];
   let failure = "";
@@ -184,25 +185,26 @@ export async function mount(page: AdminPage) {
           label: "Conversations",
           href: page.href("history", { scope: scope.startsWith("org:") ? null : scope }),
         },
-        title: data.origin?.label || "Conversation",
-        context: shortName(scope) + (session.createdAt ? " · created " + relTime(session.createdAt) : ""),
+        title: data.origin?.label ? datum(data.origin.label) : "Conversation",
+        context: html`${datum(shortName(scope))}${session.createdAt ? html` · <span>${"created " + relTime(session.createdAt)}</span>` : nothing}`,
       })}
       <div class="detail">
         ${
           errorRows.length
             ? html`<div class="error-strip">
                 <div class="error-strip-head">
-                  ${errorRows.length} error${errorRows.length === 1 ? "" : "s"} logged in this session
+                  ${errorRows.length + (errorRows.length === 1 ? " error" : " errors") + " logged in this session"}
                 </div>
                 ${errorRows
                   .slice(0, 5)
                   .map(
                     (e) =>
                       html`<div class="error-strip-row">
-                        <span class="mono" title=${e.message || ""}
+                        <span class="mono" title=${e.message || ""} ?data-i18n-skip=${Boolean(e.message)}
                           >${String(e.message || "(no message)").split("\n")[0]}</span
                         ><span class="subline"
-                          >${[e.category || "uncategorized", e.code, relTime(e.ts)].filter(Boolean).join(" · ")}</span
+                          >${e.category ? datum(e.category) : "uncategorized"}${e.code ? html` · ${datum(e.code)}` : nothing}
+                          · ${relTime(e.ts)}</span
                         >
                       </div>`,
                   )}

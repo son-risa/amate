@@ -10,6 +10,7 @@ import { personaById } from "./personas";
 import { personasState } from "./shell-state";
 import { hideTooltip, tip } from "./tooltip";
 import { closeFormMenus, formMenuKeys, toggleFormMenu } from "./ui";
+import { t } from "./i18n.ts";
 
 const TYPING_PAUSE_MS = 400;
 
@@ -111,7 +112,7 @@ export function createBotRoute(redraw: () => void, closeOtherMenus: () => boolea
     >
       <span class="route-menu-icon" aria-hidden="true">${bot ? botAvatarTpl(bot, 20) : icon(MessageSquare, 15)}</span>
       <span class="menu-option-copy"
-        ><span class="menu-option-label" dir="auto">${bot ? bot.name : "No bot"}</span></span
+        ><span class="menu-option-label" dir="auto">${bot ? bot.name : t("No bot")}</span></span
       >
       ${active ? icon(Check, 15) : nothing}
     </button>`;
@@ -137,7 +138,7 @@ export function createBotRoute(redraw: () => void, closeOtherMenus: () => boolea
     target,
     button() {
       const bot = target();
-      const label = bot ? `Sending to ${bot.name}. Choose another bot` : "Send to a bot";
+      const label = bot ? t("Sending to {name}. Choose another bot", { name: bot.name }) : t("Send to a bot");
       return html`<div class="route-pick form-menu-control" data-align="right" @keydown=${keys}>
         <button
           class="route-bot"
@@ -161,7 +162,7 @@ export function createBotRoute(redraw: () => void, closeOtherMenus: () => boolea
             ? html`<button
                 class="route-bot-x"
                 type="button"
-                aria-label=${`Start a plain session instead of sending to ${bot.name}`}
+                aria-label=${t("Start a plain session instead of sending to {name}", { name: bot.name })}
                 @mousedown=${keepFocus}
                 @click=${(e: Event) => choose(null, e)}
               >
@@ -170,7 +171,7 @@ export function createBotRoute(redraw: () => void, closeOtherMenus: () => boolea
             : nothing
         }
         <div class="menu-popover route-menu" role="menu" hidden>
-          <div class="route-menu-head" role="presentation">Send to</div>
+          <div class="route-menu-head" role="presentation">${t("Send to")}</div>
           ${option(null)} ${personasState.list.map(option)}
         </div>
       </div>`;
@@ -178,16 +179,19 @@ export function createBotRoute(redraw: () => void, closeOtherMenus: () => boolea
     notice() {
       const bot = target();
       if (bot) {
-        const undo = chosen === undefined ? " Click X to start a plain session instead." : "";
-        return html`<div class="route-note">Sending to ${bot.name}.${undo}</div>`;
+        const note =
+          chosen === undefined
+            ? t("Sending to {name}. Click X to start a plain session instead.", { name: bot.name })
+            : t("Sending to {name}.", { name: bot.name });
+        return html`<div class="route-note">${note}</div>`;
       }
       if (switchedOff)
-        return html`<div class="route-note">Bot suggestions are off. Turn them back on in Settings.</div>`;
+        return html`<div class="route-note">${t("Bot suggestions are off. Turn them back on in Settings.")}</div>`;
       if (declined === null) return nothing;
       return html`<div class="route-note">
-        <span>Not sending to ${declined}.</span>
+        <span>${t("Not sending to {name}.", { name: declined })}</span>
         <button class="link-button" type="button" @mousedown=${keepFocus} @click=${switchOff}>
-          Stop suggesting bots
+          ${t("Stop suggesting bots")}
         </button>
       </div>`;
     },

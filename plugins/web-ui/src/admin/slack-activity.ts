@@ -1,7 +1,18 @@
 import { html, nothing, render } from "lit";
 import { relTime } from "../ui.ts";
-import { badge, denseList, empty, pageHeader, skeleton, skeletonCard, skeletonList, type Header } from "./shared.ts";
+import {
+  badge,
+  datum,
+  denseList,
+  empty,
+  pageHeader,
+  type Header,
+  skeleton,
+  skeletonCard,
+  skeletonList,
+} from "./shared.ts";
 import type { AdminPage } from "./sections.ts";
+import { locale } from "../i18n.ts";
 
 type Row = Record<string, any>;
 let containers: Promise<Row[]> | null = null;
@@ -9,9 +20,15 @@ let known: Row[] = [];
 
 function label(id: string) {
   const c = known.find((x) => x.container === id) || {};
-  if (c.kind === "dm") return c.name || id;
-  if (c.kind === "group") return c.name || ((c.members || []).length ? c.members.length + " people" : id);
-  return c.name ? "#" + c.name : id;
+  if (c.kind === "group" && !c.name && (c.members || []).length) return c.members.length + " people";
+  if (c.kind === "dm" || c.kind === "group") return datum(c.name || id);
+  return datum(c.name ? "#" + c.name : id);
+}
+
+function reasonText(r: Row, ack: boolean) {
+  if (ack) return r.message ? datum(r.message) : "None";
+  if (r.reason) return datum(r.reason);
+  return r.decision === "fastlane" ? "@mention, routed past the judge" : "None";
 }
 
 function containerScope(id: string) {
@@ -28,8 +45,10 @@ function ackTag(name: string, icon?: string, accent = false) {
   if (icon && /^https?:\/\//.test(icon))
     return html`<img class=${"ack-emoji-img" + (accent ? " accent" : "")} src=${icon} alt=${title} title=${title} />`;
   return icon
-    ? html`<span class=${"ack-emoji-glyph" + (accent ? " accent" : "")} title=${title}>${icon}</span>`
-    : html`<span class=${"pill" + (accent ? " accent" : "")}>${name ? title : "None"}</span>`;
+    ? html`<span class=${"ack-emoji-glyph" + (accent ? " accent" : "")} title=${title} data-i18n-skip>${icon}</span>`
+    : html`<span class=${"pill" + (accent ? " accent" : "")} ?data-i18n-skip=${Boolean(name)}
+        >${name ? title : "None"}</span
+      >`;
 }
 
 const ackBadge = (r: Row) => (r.outcome === "picked" ? ackTag(r.picked, r.icon) : badge("declined", "muted"));
@@ -40,9 +59,9 @@ const slackHref = (workspace: string, container: string, ts: string) =>
     : null;
 
 const meta = (item: Row) =>
-  [item.model, item.latencyMs != null && item.latencyMs + "ms", new Date(item.createdAt).toLocaleString()]
-    .filter(Boolean)
-    .join(" · ");
+  html`${item.model ? html`${datum(item.model)} · ` : nothing}${item.latencyMs != null ? item.latencyMs + "ms · " : ""}${new Date(
+    item.createdAt,
+  ).toLocaleString(locale())}`;
 
 export async function mount(page: AdminPage) {
   const ack = page.view === "ackemoji";
@@ -113,7 +132,7 @@ export async function mount(page: AdminPage) {
     name: label(ack ? r.channel : r.container),
     preview: html`<span class="badges"
       >${ack ? ackBadge(r) : judgmentBadge(r.decision)}<span class=${ack ? "pill" : "pill judgment-reason"}
-        >${ack ? r.message || "None" : r.reason || (r.decision === "fastlane" ? "@mention, routed past the judge" : "None")}</span
+        >${reasonText(r, ack)}</span
       >${r.latencyMs != null ? html`<span class="dense-time">${r.latencyMs + "ms"}</span>` : nothing}</span
     >`,
     time: relTime(r.createdAt),
@@ -201,7 +220,7 @@ async function detail(page: AdminPage, ack: boolean, jid: string, paint: (h: Hea
       </div>`,
     );
   const reason =
-    item.reason ||
+    (item.reason && datum(item.reason)) ||
     (item.decision === "ignore" && "Stayed silent.") ||
     (item.decision === "fastlane" ? "@mention, routed past the judge." : "None");
   const prompt =

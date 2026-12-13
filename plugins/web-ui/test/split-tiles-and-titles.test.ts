@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { dropAddsTile, MAX_PANES, MAX_TILES, serializedTileCount, v1PaneSeeds } from "../src/split-layout.ts";
 
-const leaf = (views: string[]): object => ({ type: "leaf", data: { views, activeView: views[0], id: "g" } });
+const leaf = (views: string[]): object => ({ type: "leaf", data: { views, activeView: views[0]!, id: "g" } });
 const branch = (...kids: object[]): object => ({ type: "branch", data: kids });
 
 test("the tile cap counts tiles and turns the overflow into a tab", () => {

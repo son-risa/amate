@@ -91,7 +91,7 @@ test("production boot requires an explicit JWKS URI for custom issuers", () => {
     encoding: "utf8",
   });
   assert.notEqual(missing.status, 0);
-  assert.match(missing.stderr, /OIDC_JWKS_URI is required/);
+  assert.match(missing.stderr, /left OIDC_JWKS_URI at the Slack default/);
 
   const accepted = spawnSync(process.execPath, ["--input-type=module", "-e", command], {
     cwd: process.cwd(),
@@ -186,6 +186,30 @@ test("production accepts cleartext OIDC only on private-network hosts, and only 
   assert.match(externalCleartext.stderr, /OIDC endpoint must be https unless it is the built-in broker/);
 });
 
+test("a NODE_ENV that carries whitespace still counts as production", () => {
+  const command = "import('./src/index.ts').then(m => m.bootChecks())";
+  const placeholders: NodeJS.ProcessEnv = {
+    ...process.env,
+    PUBLIC_WEB_URL: "https://agent.example.com",
+    PORTAL_SESSION_SECRET: "replace-me",
+    CORE_SIGNING_SECRET: "replace-me",
+    SKILL_SIGNING_SECRET: "skill-signing-secret",
+    SANDBOX_BACKEND: "local",
+    OIDC_CLIENT_ID: "replace-me",
+    OIDC_CLIENT_SECRET: "replace-me",
+    OIDC_ALLOWED_EMAILS: "admin@example.com",
+  };
+  for (const spelling of ["production", "production\n", " production "]) {
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", command], {
+      cwd: process.cwd(),
+      env: { ...placeholders, NODE_ENV: spelling },
+      encoding: "utf8",
+    });
+    assert.notEqual(r.status, 0, `${JSON.stringify(spelling)} booted with placeholder secrets`);
+    assert.match(r.stderr, /PORTAL_SESSION_SECRET is required/);
+  }
+});
+
 test("production serves a cleartext front door only on a loopback address", () => {
   const command = "import('./src/index.ts').then(m => m.bootChecks())";
   const env = (publicUrl: string): NodeJS.ProcessEnv => ({
@@ -221,5 +245,40 @@ test("production serves a cleartext front door only on a loopback address", () =
     assert.notEqual(refused.status, 0, publicUrl);
     assert.match(refused.stderr, /PUBLIC_WEB_URL must be https in production unless it is a loopback address/);
     assert.match(refused.stderr, /OIDC_AUTH_ENDPOINT must be https unless it is a loopback address/);
+  }
+});
+
+test("boot reports why a PORTAL_APPLE_APP_SITE_ASSOCIATION that is not a JSON object leaves the path closed", () => {
+  const command = "import('./src/index.ts').then(m => m.bootChecks())";
+  const boot = (value: string | undefined) => {
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    delete env.NODE_ENV;
+    if (value === undefined) delete env.PORTAL_APPLE_APP_SITE_ASSOCIATION;
+    else env.PORTAL_APPLE_APP_SITE_ASSOCIATION = value;
+    return spawnSync(process.execPath, ["--input-type=module", "-e", command], {
+      cwd: process.cwd(),
+      env,
+      encoding: "utf8",
+    });
+  };
+  for (const [value, reason] of [
+    ["not json", /Unexpected token .*\(8 characters read\)/],
+    ['{"applinks":{"details":[]},}', /JSON.*\(28 characters read\)/],
+    ['{"applinks":{"details":[{"components":[{"', /Unterminated string.*\(41 characters read\)/],
+    ["[]", /parsed as an array, not an object \(2 characters read\)/],
+    ["null", /parsed as null, not an object \(4 characters read\)/],
+  ] as const) {
+    const reported = boot(value);
+    assert.equal(reported.status, 0, reported.stderr);
+    assert.match(
+      reported.stderr,
+      /PORTAL_APPLE_APP_SITE_ASSOCIATION is not a JSON object, so \/\.well-known\/apple-app-site-association stays closed: /,
+    );
+    assert.match(reported.stderr, reason);
+  }
+  for (const value of [undefined, "", '{"applinks":{"details":[]}}']) {
+    const accepted = boot(value);
+    assert.equal(accepted.status, 0, accepted.stderr);
+    assert.doesNotMatch(accepted.stderr, /PORTAL_APPLE_APP_SITE_ASSOCIATION/);
   }
 });

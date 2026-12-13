@@ -10,10 +10,11 @@ import { waveLoader } from "./ui";
 import { renameField } from "./rename-field";
 import { errMessage, swallow, swallowAs } from "../../chassis/src/errors";
 import { openAppById, saveAppSetting } from "./apps-page";
-import { appTitle, type AppView } from "./app-view";
+import { appTitle, seedTitle, type AppView } from "./app-view";
 import { appChat, appChatButton, toggleAppChat } from "./app-chat";
 import { appGlyph, findPin, onPinsChange, pinsState, refreshPins, unpinApp } from "./app-pins";
 import { openProjectIconPicker } from "./project-icon";
+import { t } from "./i18n.ts";
 import { handleTodosMessage } from "./todos-app";
 
 type FramedApp = AppView & { webUrl?: string; permission?: "read" | "write"; manage?: boolean };
@@ -22,7 +23,7 @@ const page = {
   target: "calendar",
   app: null as FramedApp | null,
   seed: "calendar" as string | null,
-  title: "Calendar",
+  title: "",
   customized: false,
   updateAvailable: false,
   noAccess: false,
@@ -88,7 +89,7 @@ async function load(reset: boolean): Promise<void> {
   if (current !== generation) return;
   const pin = findPin(page.target);
   page.seed = pin?.seed ?? page.seed;
-  page.title = pin?.title ?? (page.seed === "calendar" ? "Calendar" : page.title);
+  page.title = pin?.title ?? seedTitle(page.seed) ?? page.title;
   page.loading = !reset;
   page.resetting = reset;
   page.error = "";
@@ -114,7 +115,7 @@ async function load(reset: boolean): Promise<void> {
   } catch (cause) {
     if (current !== generation) return;
     if (cause instanceof ApiError && cause.status === 404 && !page.seed) page.noAccess = true;
-    else page.error = errMessage(cause, `Couldn't open ${page.title}.`);
+    else page.error = errMessage(cause, t("Couldn't open {title}.", { title: page.title }));
   } finally {
     if (current === generation) {
       page.loading = false;
@@ -130,7 +131,7 @@ async function restore(app: FramedApp): Promise<void> {
     page.app = { ...app, ...result.app };
     void refreshPins();
   } catch (cause) {
-    page.error = errMessage(cause, `Couldn't restore ${page.title}.`);
+    page.error = errMessage(cause, t("Couldn't restore {title}.", { title: page.title }));
   }
   draw();
 }
@@ -139,7 +140,7 @@ async function unpinCurrent(): Promise<void> {
   try {
     await unpinApp(findPin(page.target)?.id ?? page.target);
   } catch (cause) {
-    page.error = errMessage(cause, "Couldn't unpin this app.");
+    page.error = errMessage(cause, t("Couldn't unpin this app."));
   }
   draw();
 }
@@ -148,7 +149,7 @@ async function connectGoogle(): Promise<void> {
   try {
     await startGoogleConnect();
   } catch (cause) {
-    page.error = errMessage(cause, "Couldn't start connecting Google.");
+    page.error = errMessage(cause, t("Couldn't start connecting Google."));
     draw();
   }
 }
@@ -165,13 +166,16 @@ function manageApp(app: FramedApp): void {
 }
 
 function confirmReset(): void {
-  if (confirm(`Go back to QM's ${page.title} app? Your changes stay in its version history.`)) void load(true);
+  if (confirm(t("Go back to QM's {title} app? Your changes stay in its version history.", { title: page.title })))
+    void load(true);
 }
 
 function confirmUpdate(): void {
   if (
     confirm(
-      `Replace your customized ${page.title} app with QM's latest version? Your changes stay in its version history.`,
+      t("Replace your customized {title} app with QM's latest version? Your changes stay in its version history.", {
+        title: page.title,
+      }),
     )
   )
     void load(true);
@@ -245,19 +249,19 @@ function identityTpl(app: FramedApp | null): TemplateResult {
     <button
       class="icon-btn subtle compact"
       type="button"
-      aria-label="Change icon"
-      ${tip("Change icon")}
+      aria-label=${t("Change icon")}
+      ${tip(t("Change icon"))}
       @click=${(event: Event) => changeIcon(event, app)}
     >
       ${glyph}
     </button>
     ${
       page.renaming === null
-        ? html`<button class="pinned-app-title" type="button" ${tip("Rename")} @click=${() => beginRename(app)}>
+        ? html`<button class="pinned-app-title" type="button" ${tip(t("Rename"))} @click=${() => beginRename(app)}>
             ${title}
           </button>`
         : renameField({
-            label: "Rename app",
+            label: t("Rename app"),
             value: page.renaming,
             input: (value) => {
               page.renaming = value;
@@ -283,11 +287,11 @@ function headTpl(app: FramedApp | null, framed: boolean, chats: boolean): Templa
   return html`<div
     class="pane-head ${page.resetting || page.pickingIcon ? "held" : ""}"
     role=${framed ? "toolbar" : nothing}
-    aria-label=${framed ? "App controls" : nothing}
+    aria-label=${framed ? t("App controls") : nothing}
   >
     ${identityTpl(app)}
     <div class="pane-head-actions">
-      ${page.resetting ? waveLoader({ width: 13, height: 16, label: "Resetting", cls: "pinned-app-loader" }) : nothing}
+      ${page.resetting ? waveLoader({ width: 13, height: 16, label: t("Resetting"), cls: "pinned-app-loader" }) : nothing}
       ${
         app?.webUrl && app.status !== "archived"
           ? html`<a
@@ -295,16 +299,16 @@ function headTpl(app: FramedApp | null, framed: boolean, chats: boolean): Templa
               href=${app.webUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label="Open app"
-              ${tip("Open app")}
+              aria-label=${t("Open app")}
+              ${tip(t("Open app"))}
               >${icon(ExternalLink, 15)}</a
             >`
           : nothing
       }
       ${
         app && owns(app)
-          ? html`${action("Versions", icon(History, 15), () => manageApp(app))}
-            ${page.customized && !page.resetting ? action("Reset", icon(RotateCcw, 15), confirmReset) : nothing}`
+          ? html`${action(t("Versions"), icon(History, 15), () => manageApp(app))}
+            ${page.customized && !page.resetting ? action(t("Reset"), icon(RotateCcw, 15), confirmReset) : nothing}`
           : nothing
       }
       ${
@@ -317,7 +321,7 @@ function headTpl(app: FramedApp | null, framed: boolean, chats: boolean): Templa
             })
           : nothing
       }
-      ${pinned ? action("Unpin", icon(PinOff, 15), () => void unpinCurrent()) : nothing}
+      ${pinned ? action(t("Unpin"), icon(PinOff, 15), () => void unpinCurrent()) : nothing}
     </div>
   </div>`;
 }
@@ -330,35 +334,35 @@ function insteadOfApp(): TemplateResult | null {
   const app = page.app;
   if (page.loading)
     return html`<div class="pinned-app-status">
-      ${waveLoader({ width: 13, height: 16, label: `Opening ${page.title}`, cls: "pinned-app-loader" })}
-      <span>Opening ${page.title}…</span>
+      ${waveLoader({ width: 13, height: 16, label: t("Opening {title}", { title: page.title }), cls: "pinned-app-loader" })}
+      <span>${t("Opening {title}…", { title: page.title })}</span>
     </div>`;
   if (page.noAccess)
     return notice(
-      "You no longer have access to this app. Ask its owner to share it again.",
+      t("You no longer have access to this app. Ask its owner to share it again."),
       findPin(page.target)
-        ? html`<button class="btn" type="button" @click=${() => void unpinCurrent()}>Unpin</button>`
+        ? html`<button class="btn" type="button" @click=${() => void unpinCurrent()}>${t("Unpin")}</button>`
         : undefined,
     );
   if (!app)
     return html`<div class="inbox-notice pinned-app-notice" role="alert">
       <span>${page.error}</span>
-      <button class="btn" type="button" @click=${() => void load(false)}>Retry</button>
+      <button class="btn" type="button" @click=${() => void load(false)}>${t("Retry")}</button>
     </div>`;
   if (app.status === "archived")
     return owns(app)
       ? notice(
-          `${app.displayName ?? page.title} is archived.`,
-          html`<button class="btn" type="button" @click=${() => void restore(app)}>Restore</button>`,
+          t("{title} is archived.", { title: appTitle(app) }),
+          html`<button class="btn" type="button" @click=${() => void restore(app)}>${t("Restore")}</button>`,
         )
-      : notice("Its owner archived this app.");
+      : notice(t("Its owner archived this app."));
   const pin = findPin(page.target);
   if (pin && !pin.embeddable && !page.seed)
     return notice(
-      "This app can't be shown inside QM.",
+      t("This app can't be shown inside QM."),
       app.webUrl
         ? html`<a class="btn" href=${app.webUrl} target="_blank" rel="noreferrer"
-            >${icon(ExternalLink, 14)}<span>Open app</span></a
+            >${icon(ExternalLink, 14)}<span>${t("Open app")}</span></a
           >`
         : undefined,
     );
@@ -370,14 +374,20 @@ function framedTpl(app: FramedApp, chats: boolean): TemplateResult {
     ${
       page.updateAvailable
         ? notice(
-            `QM has a newer ${page.title} app. Yours is customized, so it hasn't changed.`,
-            html`<button class="btn" type="button" ?disabled=${page.resetting} @click=${confirmUpdate}>Update</button>`,
+            t("QM has a newer {title} app. Yours is customized, so it hasn't changed.", { title: page.title }),
+            html`<button class="btn" type="button" ?disabled=${page.resetting} @click=${confirmUpdate}>
+              ${t("Update")}
+            </button>`,
           )
         : nothing
     }
     <div class="pinned-app-stage">
       ${chats ? appChat(app, checkFrame, chatChanged) : nothing}
-      <iframe class="pinned-app-frame" src=${frameSrc(app)} title=${`${appTitle(app)} app`}></iframe>
+      <iframe
+        class="pinned-app-frame"
+        src=${frameSrc(app)}
+        title=${t("{title} app", { title: appTitle(app) })}
+      ></iframe>
     </div>`;
 }
 

@@ -1,12 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { JSDOM } from "jsdom";
 import { browserEnv } from "./browser-env.ts";
 import { activeSessionForDocumentTitle, documentTitle, PRODUCT_TITLE } from "../src/document-title.ts";
+import { t } from "../src/i18n.ts";
 
 test("page titles retain the static product title", () => {
   assert.equal(documentTitle("chats", "Quarterly planning", true), `Quarterly planning · ${PRODUCT_TITLE}`);
   assert.equal(documentTitle("chats", null, true), `New chat · ${PRODUCT_TITLE}`);
   assert.equal(documentTitle(), PRODUCT_TITLE);
+});
+
+test("the product name in titles and copy follows the brand label, and text a caller passes in does not", () => {
+  const dom = new JSDOM('<!doctype html><meta name="brand-self-label" content="AMATE"><title></title>');
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  Object.defineProperty(globalThis, "document", { configurable: true, writable: true, value: dom.window.document });
+  try {
+    assert.equal(documentTitle("files"), "Files · AMATE · Web");
+    assert.equal(documentTitle(), "AMATE · Web");
+    assert.equal(t("Ask QM to find it:"), "Ask AMATE to find it:");
+    assert.equal(t("Open {name}", { name: "QM docs" }), "Open QM docs");
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "document", previous);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
 });
 
 test("active session selection follows conversation switches and title updates", () => {
@@ -23,7 +40,9 @@ test("active session selection follows conversation switches and title updates",
   assert.equal(activeSessionForDocumentTitle(sessions, current)?.title, "Old title");
   current.openingKey = "new";
   assert.equal(activeSessionForDocumentTitle(sessions, current)?.title, "New title");
-  sessions[1].title = "Server-generated title";
+  const second = sessions[1];
+  assert.ok(second, "the fixture lost its second session");
+  second.title = "Server-generated title";
   assert.equal(activeSessionForDocumentTitle(sessions, current)?.title, "Server-generated title");
   current.openingKey = null;
   current.sessionId = "new";

@@ -116,7 +116,7 @@ test("activity selection fills and persists an editable draft without sending or
     await composer!.refreshRuntimeSelection(null, agent);
     draw();
     assert.equal(host.querySelectorAll(".suggested-activity").length, 3);
-    assert.equal(host.querySelector(".suggested-activity-title")?.textContent, activities[0].title);
+    assert.equal(host.querySelector(".suggested-activity-title")?.textContent, activities[0]!.title);
     assert.equal(host.querySelector("img"), null);
     const region = host.querySelector(".suggested-activities")!;
     assert.equal(host.querySelector(".suggested-activity-yc")?.textContent, "Y");

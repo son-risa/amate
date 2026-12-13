@@ -14,6 +14,7 @@ import { ID_TOKEN_ALG, type SigningKey } from "./keys.ts";
 import type { Mailer } from "../../chassis/src/resend.ts";
 import { renderSignInEmail } from "./email.ts";
 import { confirmSignInPage, signInPage, linkSentPage, problemPage, CONFIRM_PAGE_CSP, PAGE_CSP } from "./pages.ts";
+import { htmlLang, translatorFor, type Translate } from "./i18n.ts";
 
 const MAX_FORM_BYTES = 8 * 1024;
 const ID_TOKEN_TTL_S = 300;
@@ -129,10 +130,14 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
   const formAction = `${cfg.publicPath}/authorize`;
   const passwords = passwordConfigured(cfg);
   const signInForm = (
+    req: IncomingMessage,
     requestToken: string,
     extra: { email?: string; problem?: string; passwordProblem?: string } = {},
-  ): string =>
-    signInPage({
+  ): string => {
+    const t = translatorFor(req.headers["accept-language"]);
+    return signInPage({
+      t,
+      lang: htmlLang(req.headers["accept-language"]),
       brandName: brandName(),
       trustedSignInLabel: deps.trustedSignInLabel,
       action: formAction,
@@ -140,7 +145,10 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
       emailLink: mailer !== null,
       password: passwords,
       ...extra,
+      ...(extra.problem ? { problem: t(extra.problem) } : {}),
+      ...(extra.passwordProblem ? { passwordProblem: t(extra.passwordProblem) } : {}),
     });
+  };
   const linkTtlMinutes = Math.max(1, Math.round(cfg.linkTtlS / 60));
   let inFlightSends = 0;
   const background = (task: () => Promise<void>): void => {
@@ -156,29 +164,43 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     );
   };
 
-  const problem = (res: ServerResponse, status: number, heading: string, msg: string, detail?: string): void =>
+  const problem = (
+    req: IncomingMessage,
+    res: ServerResponse,
+    status: number,
+    heading: string,
+    msg: string,
+    detail?: string,
+  ): void => {
+    const lang = htmlLang(req.headers["accept-language"]);
+    const t = translatorFor(req.headers["accept-language"]);
     sendHtml(
       res,
       status,
       problemPage({
+        t,
+        lang,
         brandName: brandName(),
         trustedSignInLabel: deps.trustedSignInLabel,
-        heading,
-        msg,
-        ...(detail ? { detail } : {}),
+        heading: t(heading),
+        msg: t(msg),
+        ...(detail ? { detail: t(detail) } : {}),
       }),
     );
+  };
 
-  const emailUnavailable = (res: ServerResponse): void =>
+  const emailUnavailable = (req: IncomingMessage, res: ServerResponse): void =>
     problem(
+      req,
       res,
       503,
       "Email delivery isn't configured",
       "Your administrator needs to configure email delivery before you can request a sign-in link.",
     );
 
-  const passwordUnavailable = (res: ServerResponse): void =>
+  const passwordUnavailable = (req: IncomingMessage, res: ServerResponse): void =>
     problem(
+      req,
       res,
       503,
       "Password sign-in isn't configured",
@@ -193,18 +215,23 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     }
   })();
 
-  const staleLink = (res: ServerResponse): void =>
+  const staleLink = (req: IncomingMessage, res: ServerResponse): void => {
+    const lang = htmlLang(req.headers["accept-language"]);
+    const t = translatorFor(req.headers["accept-language"]);
     sendHtml(
       res,
       400,
       problemPage({
+        t,
+        lang,
         brandName: brandName(),
         trustedSignInLabel: deps.trustedSignInLabel,
-        heading: "This sign-in link no longer works",
-        msg: "Sign-in links work once and expire quickly. Request a fresh one and open it right away.",
+        heading: t("This sign-in link no longer works"),
+        msg: t("Sign-in links work once and expire quickly. Request a fresh one and open it right away."),
         ...(signInUrl ? { retryUrl: signInUrl } : {}),
       }),
     );
+  };
 
   const cookieSignature = (token: string): string =>
     createHmac("sha256", cfg.tokenSecret)
@@ -259,6 +286,7 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     const parsed = readAuthorizeRequest(cfg, params);
     if ("problem" in parsed)
       return problem(
+        req,
         res,
         400,
         "This sign-in link isn't valid",
@@ -272,6 +300,7 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
         session = await sessions.use(token);
       } catch {
         return problem(
+          req,
           res,
           503,
           "Sign-in is temporarily unavailable",
@@ -293,12 +322,12 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
       return void res.end();
     }
     if (!mailer && !passwords) {
-      if (!deps.trustedSignInLabel) return emailUnavailable(res);
+      if (!deps.trustedSignInLabel) return emailUnavailable(req, res);
       res.writeHead(302, noStore({ location: "/auth/trusted/login" }));
       return void res.end();
     }
     const sealed = await signer.sealRequest(parsed.request, cfg.requestTtlS, now());
-    return sendHtml(res, 200, signInForm(sealed.token));
+    return sendHtml(res, 200, signInForm(req, sealed.token));
   }
 
   async function passwordSubmit(
@@ -307,12 +336,12 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     request: AuthRequest,
     form: URLSearchParams,
   ): Promise<void> {
-    if (!passwords) return passwordUnavailable(res);
+    if (!passwords) return passwordUnavailable(req, res);
     const email = normalizeEmail(form.get("email") ?? "");
     const password = form.get("password") ?? "";
     const reject = async (status: number, passwordProblem: string): Promise<void> => {
       const sealed = await signer.sealRequest(request, cfg.requestTtlS, now());
-      sendHtml(res, status, signInForm(sealed.token, { email, passwordProblem }));
+      sendHtml(res, status, signInForm(req, sealed.token, { email, passwordProblem }));
     };
     if (!validEmail(email) || !password) return reject(400, "Enter your email address and password.");
     const nowMs = now();
@@ -332,6 +361,7 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
       if (!(e instanceof ClaimStoreUnavailableError)) throw e;
       reportBackendError(e);
       return problem(
+        req,
         res,
         503,
         "Sign-in is temporarily unavailable",
@@ -348,6 +378,7 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
       session = await sessions.create(email, cfg.sessionIdleS, cfg.sessionAbsoluteS);
     } catch {
       return problem(
+        req,
         res,
         503,
         "Sign-in is temporarily unavailable",
@@ -358,7 +389,14 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     return issueCode(res, request, email, session.authTime, sessionCookie(session.token, session));
   }
 
-  async function sendLink(request: AuthRequest, email: string, ip: string, sender: Mailer): Promise<void> {
+  async function sendLink(
+    request: AuthRequest,
+    email: string,
+    ip: string,
+    sender: Mailer,
+    t: Translate,
+    lang: string,
+  ): Promise<void> {
     const nowMs = now();
     const within = async (kind: string, value: string, limit: number): Promise<boolean> =>
       withinRateLimit(claims, { secret: cfg.tokenSecret, kind, value, limit, windowS: cfg.sendWindowS, nowMs });
@@ -387,7 +425,7 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     const link = `${cfg.issuer}/verify#token=${encodeURIComponent(sealed.token)}`;
     try {
       const receipt = await sender.send(
-        renderSignInEmail({ to: email, brandName: brandName(), link, ttlMinutes: linkTtlMinutes }),
+        renderSignInEmail({ t, lang, to: email, brandName: brandName(), link, ttlMinutes: linkTtlMinutes }),
       );
       console.log(`[auth] sign-in link sent to ${email} (${receipt})`);
     } catch (e) {
@@ -397,19 +435,22 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
   }
 
   async function authorizeSubmit(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    if (!mailer && !passwords) return emailUnavailable(res);
+    if (!mailer && !passwords) return emailUnavailable(req, res);
+    const lang = htmlLang(req.headers["accept-language"]);
+    const t = translatorFor(req.headers["accept-language"]);
     let raw: string;
     try {
       raw = await readBody(req, MAX_FORM_BYTES);
     } catch (e) {
       if (e instanceof PayloadTooLargeError)
-        return problem(res, 413, "That didn't work", "The sign-in form sent more data than we accept.");
+        return problem(req, res, 413, "That didn't work", "The sign-in form sent more data than we accept.");
       throw e;
     }
     const form = new URLSearchParams(raw);
     const request = await signer.openRequest(form.get("request") ?? "", now());
     if (!request) {
       return problem(
+        req,
         res,
         400,
         "This sign-in page expired",
@@ -417,31 +458,37 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
       );
     }
     if (form.get("method") === "password" || form.has("password")) return passwordSubmit(req, res, request, form);
-    if (!mailer) return emailUnavailable(res);
+    if (!mailer) return emailUnavailable(req, res);
     const email = normalizeEmail(form.get("email") ?? "");
     if (!validEmail(email)) {
       const sealed = await signer.sealRequest(request, cfg.requestTtlS, now());
-      return sendHtml(res, 400, signInForm(sealed.token, { problem: "That doesn't look like an email address." }));
+      return sendHtml(res, 400, signInForm(req, sealed.token, { problem: "That doesn't look like an email address." }));
     }
     const ip = clientIpOf(req);
     sendHtml(
       res,
       200,
       linkSentPage({
+        t,
+        lang,
         brandName: brandName(),
         trustedSignInLabel: deps.trustedSignInLabel,
         email,
         ttlMinutes: linkTtlMinutes,
       }),
     );
-    background(() => sendLink(request, email, ip, mailer));
+    background(() => sendLink(request, email, ip, mailer, t, lang));
   }
 
-  function confirmVerify(res: ServerResponse): void {
+  function confirmVerify(req: IncomingMessage, res: ServerResponse): void {
+    const lang = htmlLang(req.headers["accept-language"]);
+    const t = translatorFor(req.headers["accept-language"]);
     return sendHtml(
       res,
       200,
       confirmSignInPage({
+        t,
+        lang,
         brandName: brandName(),
         trustedSignInLabel: deps.trustedSignInLabel,
         action: `${cfg.publicPath}/verify`,
@@ -455,10 +502,10 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     try {
       raw = await readBody(req, MAX_FORM_BYTES);
     } catch {
-      return problem(res, 413, "That didn't work", "The sign-in form sent more data than we accept.");
+      return problem(req, res, 413, "That didn't work", "The sign-in form sent more data than we accept.");
     }
     const opened = await signer.openLink(new URLSearchParams(raw).get("token") ?? "", now());
-    if (!opened) return staleLink(res);
+    if (!opened) return staleLink(req, res);
     let linkClaimed: boolean;
     try {
       linkClaimed = await claimOnce(claims, `link:${opened.jti}`, opened.expiresAtMs);
@@ -466,16 +513,18 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
       if (!(e instanceof ClaimStoreUnavailableError)) throw e;
       reportBackendError(e);
       return problem(
+        req,
         res,
         503,
         "Sign-in is temporarily unavailable",
         "The sign-in service cannot reach its backend. Try again in a minute — this link stays valid.",
       );
     }
-    if (!linkClaimed) return staleLink(res);
+    if (!linkClaimed) return staleLink(req, res);
     const { claims: link } = opened;
     if (!safeEqual(link.clientId, cfg.clientId) || !safeEqual(link.redirectUri, cfg.redirectUri)) {
       return problem(
+        req,
         res,
         400,
         "This sign-in link no longer works",
@@ -483,13 +532,20 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
       );
     }
     if (!(await emailAllowed(link.email))) {
-      return problem(res, 403, "This address can't sign in", "Your administrator has not allowed this email address.");
+      return problem(
+        req,
+        res,
+        403,
+        "This address can't sign in",
+        "Your administrator has not allowed this email address.",
+      );
     }
     let session: RememberedSession & { token: string };
     try {
       session = await sessions.create(link.email, cfg.sessionIdleS, cfg.sessionAbsoluteS);
     } catch {
       return problem(
+        req,
         res,
         503,
         "Sign-in is temporarily unavailable",
@@ -621,7 +677,7 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     if (method === "GET" && path === "/.well-known/openid-configuration") return discovery(res);
     if (method === "GET" && path === "/authorize") return authorizeForm(req, res, url.searchParams);
     if (method === "POST" && path === "/authorize") return authorizeSubmit(req, res);
-    if (method === "GET" && path === "/verify") return confirmVerify(res);
+    if (method === "GET" && path === "/verify") return confirmVerify(req, res);
     if (method === "POST" && path === "/verify") return verify(req, res);
     if (method === "POST" && path === "/token") return token(req, res);
     if ((method === "GET" || method === "POST") && path === "/userinfo") return userinfo(req, res);

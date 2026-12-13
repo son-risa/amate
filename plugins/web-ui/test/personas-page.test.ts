@@ -790,6 +790,28 @@ test("an owner grants another bot chat access in the share dialog", async () => 
   });
 });
 
+const permissionNames = () =>
+  [...document.querySelectorAll("dialog.share-dialog .permission-person-label")].map((el) => el.textContent?.trim());
+
+test("the share dialog names each person by their directory name and shows the id of a person without one", async () => {
+  access = [
+    { scopeId: "personal:owner-0001", role: "owner", label: "Ada Owner" },
+    { scopeId: "personal:reader-0002", role: "read", label: "Jean-Luc Reader" },
+    { scopeId: "personal:oidc:google:9", role: "read" },
+    { scopeId: "personal:jean-luc@acme.com", role: "read" },
+  ];
+  const { main } = await openPersonaPage("Ada");
+  button(main, "Add people or bots").click();
+  await settle();
+  assert.deepEqual(permissionNames().slice(0, 4), [
+    "Ada Owner",
+    "Jean-Luc Reader",
+    "oidc:google:9",
+    "jean-luc@acme.com",
+  ]);
+  assert.doesNotMatch(document.querySelector("dialog.share-dialog")?.textContent ?? "", /Unknown person/);
+});
+
 test("an owner changes a person's role and removes them from the row", async () => {
   access = [
     { scopeId: "personal:tester", role: "owner" },
@@ -931,7 +953,7 @@ test("a reader sees their role, the owners to ask, and no controls", async () =>
   assert.equal(section.querySelector("#persona-grantee-search"), null);
 });
 
-test("Share modal renders display names, multiple bot owners, plain channel rows, and no raw UUIDs", async () => {
+test("Share modal renders display names, multiple bot owners, plain channel rows, and the id of a person without a name", async () => {
   const ownerA = "personal:9a4cc3d9-d316-43c8-a524-0282ec0aff08";
   const ownerB = "personal:4e7b1a02-8c94-4f21-b630-55d19fa80312";
   const viewerScope = "personal:7c8e9f01-2345-4678-9abc-def012345678";
@@ -957,7 +979,7 @@ test("Share modal renders display names, multiple bot owners, plain channel rows
     ["AL", "Ada Lovelace", "Owner"],
     ["BR", "Blair Reeves", "Owner"],
     ["", "Acme", "Owner"],
-    ["UP", "Unknown person", ""],
+    ["72", "7c8e9f01-2345-4678-9abc-def012345678", ""],
     ["", "Team design", ""],
     ["", "#design", ""],
   ]);
@@ -969,7 +991,7 @@ test("Share modal renders display names, multiple bot owners, plain channel rows
     calls.some((c) => c.path.startsWith("/api/scope-labels")),
     false,
   );
-  assert.doesNotMatch(botDialog.textContent ?? "", /9a4cc3d9|4e7b1a02|7c8e9f01/i);
+  assert.doesNotMatch(botDialog.textContent ?? "", /9a4cc3d9|4e7b1a02/i);
   botDialog.remove();
 
   const appOwner = "personal:11112222-3333-4444-5555-666677778888";
@@ -1050,8 +1072,8 @@ test("Share modal renders display names, multiple bot owners, plain channel rows
   assert.deepEqual(dupLabels.slice(1), [
     "Alex Chen (alex.a@acme.test)",
     "Alex Chen (alex.b@acme.test)",
-    "Unknown person (444443)",
-    "Unknown person (444444)",
+    "cccccccc-1111-4222-8333-444444444443",
+    "dddddddd-1111-4222-8333-444444444444",
   ]);
   dupDialog.remove();
 });

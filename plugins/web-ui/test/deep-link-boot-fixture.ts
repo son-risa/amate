@@ -58,6 +58,7 @@ interface HarnessOptions {
   returnWidget?: string;
   returnReplaces?: string;
   openNewChat?: boolean;
+  principalId?: string;
 }
 
 export const welcomeSeeds: ActivitySeeds = {
@@ -171,6 +172,7 @@ export async function harness(opts: HarnessOptions): Promise<Harness> {
       return Response.json({
         user: "tester",
         personalScope: "personal:tester",
+        ...(opts.principalId ? { principalId: opts.principalId } : {}),
         org: "test",
         permissions: opts.permissions ?? [],
         chatSurfaces: [

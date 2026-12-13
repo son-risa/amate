@@ -10,6 +10,7 @@ import { parseTable, readPrefix } from "./file-peek";
 import { baseMime } from "./media-layout";
 import { icon } from "./icons";
 import { installMarkdownSanitizer } from "./markdown-sanitize";
+import { t } from "./i18n.ts";
 import { audioPlayer } from "./media";
 import { markdown } from "./message-markdown";
 import { tip } from "./tooltip";
@@ -86,9 +87,9 @@ async function tableBody(text: string, kind: "csv" | "tsv"): Promise<Pick<Readin
   const result = await parseTable(text, kind, 1001);
   const notices: string[] = [];
   if (result.meta.truncated || result.data.length > 1000 || result.data.some((row) => row.length > 100))
-    notices.push("Preview limited to 1,000 rows and 100 columns. Download for the full file.");
+    notices.push(t("Preview limited to 1,000 rows and 100 columns. Download for the full file."));
   if (result.errors.length)
-    notices.push("This file contains CSV formatting errors. Some cells may not display as intended.");
+    notices.push(t("This file contains CSV formatting errors. Some cells may not display as intended."));
   const rows = result.data.slice(0, 1000).map((row) => row.slice(0, 100));
   return {
     notice: notices.join(" "),
@@ -159,7 +160,7 @@ async function readBody(
       ...(save ? { "x-file-editable": "?" } : {}),
     },
   });
-  if (!response.ok) throw new Error(`Couldn't load this file (${response.status}).`);
+  if (!response.ok) throw new Error(t("Couldn't load this file ({status}).", { status: String(response.status) }));
   const { bytes, whole } = full
     ? { bytes: new Uint8Array(await response.arrayBuffer()), whole: true }
     : await readPrefix(response, PREVIEW_LIMIT);
@@ -168,7 +169,7 @@ async function readBody(
     return {
       text,
       partial: true,
-      notice: "Preview only: showing the first 2 MB. Download for the full file.",
+      notice: t("Preview only: showing the first 2 MB. Download for the full file."),
       body: html`<pre class="file-viewer-text">${text}</pre>`,
     };
   }
@@ -189,7 +190,7 @@ async function readBody(
 async function textBody(text: string, kind: ViewerKind, size: number): Promise<Pick<Reading, "notice" | "body">> {
   if (size > PREVIEW_LIMIT)
     return {
-      notice: "Files over 2 MB are shown as plain text.",
+      notice: t("Files over 2 MB are shown as plain text."),
       body: html`<pre class="file-viewer-text">${text}</pre>`,
     };
   if (kind === "markdown") return { notice: "", body: html`<div class="file-viewer-prose">${markdown(text)}</div>` };
@@ -219,16 +220,22 @@ function viewerTpl(view: ViewerView): TemplateResult {
     ? html`<button
         type="button"
         class="mv-btn"
-        aria-label=${reading.copied ? "Copied" : "Copy text"}
+        aria-label=${reading.copied ? t("Copied") : t("Copy text")}
         aria-disabled=${reading.text === null ? "true" : "false"}
-        ${tip(reading.copied ? "Copied" : "Copy text")}
+        ${tip(reading.copied ? t("Copied") : t("Copy text"))}
         @click=${view.copy}
       >
         ${icon(reading.copied ? Check : Copy, 18)}
       </button>`
     : nothing;
   const pencil = reading.source
-    ? html`<button type="button" class="mv-btn" aria-label="Edit" ${tip("Edit")} @click=${() => view.edit(true)}>
+    ? html`<button
+        type="button"
+        class="mv-btn"
+        aria-label=${t("Edit")}
+        ${tip(t("Edit"))}
+        @click=${() => view.edit(true)}
+      >
         ${icon(Pencil, 18)}
       </button>`
     : nothing;
@@ -241,14 +248,14 @@ function viewerTpl(view: ViewerView): TemplateResult {
             ?disabled=${reading.saving}
             @click=${() => view.edit(false)}
           >
-            Cancel</button
+            ${t("Cancel")}</button
           ><button
             type="button"
             class="btn primary dark file-viewer-save"
             ?disabled=${reading.saving || !reading.changed || reading.stale || !reading.source}
             @click=${view.save}
           >
-            ${reading.saving ? "Saving…" : "Save"}
+            ${reading.saving ? t("Saving…") : t("Save")}
           </button>`;
   return html`${viewerBar({
       name: file.name,
@@ -271,7 +278,11 @@ function viewerTpl(view: ViewerView): TemplateResult {
                 ${
                   reading.partial
                     ? html`<button type="button" class="link-button" @click=${view.full}>
-                        Load full file${file.size === undefined ? "" : ` (${formatBytes(file.size)})`}
+                        ${
+                          file.size === undefined
+                            ? t("Load full file")
+                            : t("Load full file ({size})", { size: formatBytes(file.size) })
+                        }
                       </button>`
                     : nothing
                 }
@@ -320,7 +331,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
   const morph = (opening: boolean): Animation | null => morphSheet(dialog, options.originOf?.(index), opening);
 
   const keepsDraft = (): boolean =>
-    reading.draft !== null && reading.changed && !window.confirm("Discard your unsaved changes?");
+    reading.draft !== null && reading.changed && !window.confirm(t("Discard your unsaved changes?"));
 
   const onBeforeUnload = (event: BeforeUnloadEvent): void => {
     if (reading.draft === null || (!reading.changed && !reading.saving)) return;
@@ -353,7 +364,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
       reading.copied = true;
     } catch (err) {
       swallow("web:file_viewer_copy", err);
-      reading.error = "Couldn't copy. Select the text to copy it manually.";
+      reading.error = t("Couldn't copy. Select the text to copy it manually.");
     }
     if (!live.aborted) draw();
   };
@@ -365,7 +376,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
       viewerTpl({
         file,
         kind: viewerKind(file),
-        place: files.length > 1 ? `${index + 1} of ${files.length}` : "",
+        place: files.length > 1 ? t("{n} of {total}", { n: index + 1, total: files.length }) : "",
         reading,
         content,
         copy: () => void copy(),
@@ -386,7 +397,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
                 draft: null,
                 saved: unsaved,
                 changed: false,
-                error: `Couldn't open the editor: ${errMessage(err, "try again.")}`,
+                error: t("Couldn't open the editor: {reason}", { reason: errMessage(err, t("try again.")) }),
               });
               render(reading.body ?? nothing, content);
               draw();
@@ -453,7 +464,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
       Object.assign(reading, {
         saving: false,
         stale: err instanceof ApiError && err.status === 412,
-        error: `Couldn't save: ${errMessage(err, "the file was not updated.")}`,
+        error: t("Couldn't save: {reason}", { reason: errMessage(err, t("the file was not updated.")) }),
       });
       return draw();
     }
@@ -469,7 +480,9 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
       afterSave = undefined;
       Object.assign(reading, {
         body: html`<pre class="file-viewer-text">${draft}</pre>`,
-        error: `Saved, but the preview couldn't be shown: ${errMessage(err, "reopen the file to see it.")}`,
+        error: t("Saved, but the preview couldn't be shown: {reason}", {
+          reason: errMessage(err, t("reopen the file to see it.")),
+        }),
       });
       if (reading.draft === null) await present();
     }
@@ -487,7 +500,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
     const live = request.signal;
     const still = stillBody(file, kind);
     content.className = `file-viewer-content kind-${kind}`;
-    render(still ?? html`<p class="file-viewer-wait">Loading…</p>`, content);
+    render(still ?? html`<p class="file-viewer-wait">${t("Loading…")}</p>`, content);
     draw();
     if (still) return;
     try {
@@ -496,7 +509,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
       await present();
     } catch (err) {
       if (live.aborted) return;
-      reading.error = errMessage(err, "Couldn't load this file.");
+      reading.error = errMessage(err, t("Couldn't load this file."));
       render(reading.text === null ? nothing : html`<pre class="file-viewer-text">${reading.text}</pre>`, content);
     }
     if (!live.aborted) draw();

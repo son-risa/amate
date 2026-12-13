@@ -1,4 +1,5 @@
 import { html, render, nothing } from "lit";
+import { locale } from "../i18n.ts";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { VIEW_TITLE, type AdminPage } from "./sections.ts";
@@ -357,7 +358,7 @@ function modelsCard(s: SettingsState) {
             }}
             @keydown=${(e: KeyboardEvent) => e.key === "Enter" && canAdd && s.add()}
           /><datalist id="webui-models-options">
-            ${available.map((m) => html`<option value=${m.id}>${label(s, m.id)}</option>`)}
+            ${available.map((m) => html`<option value=${m.id} data-i18n-skip>${label(s, m.id)}</option>`)}
           </datalist>
         </div>
         <button class="btn" type="button" id="webui-models-add-button" ?disabled=${!canAdd} @click=${() => s.add()}>
@@ -373,8 +374,8 @@ function modelsCard(s: SettingsState) {
           (id) => id,
           (id) =>
             html`<span data-chip=${id} class="model-chip"
-              ><span>${label(s, id)}</span
-              ><button class="btn" type="button" aria-label=${"Remove " + id} @click=${() => s.remove(id)}>
+              ><span data-i18n-skip>${label(s, id)}</span
+              ><button class="btn" type="button" aria-label=${"Remove “" + id + "”"} @click=${() => s.remove(id)}>
                 <svg
                   width="12"
                   height="12"
@@ -427,7 +428,7 @@ function soulCard(s: SettingsState) {
         <span id="soul-ver"
           >${s.draft.expectedVersion ? "Saved version " + s.draft.expectedVersion : "No saved revision"}</span
         ><span id="soul-size"
-          >${content.length.toLocaleString() + " characters · about " + Math.ceil(content.length / 4).toLocaleString() + " tokens"}</span
+          >${content.length.toLocaleString(locale()) + " characters · about " + Math.ceil(content.length / 4).toLocaleString(locale()) + " tokens"}</span
         ><span id="soul-validation">${content.length >= 100000 ? "Maximum length reached" : "Draft valid"}</span>
       </div>
       <div class="soul-diff" id="soul-diff">
@@ -452,8 +453,8 @@ ${content === saved ? "No draft changes" : content || "Instructions will be clea
                   html`<div class="soul-revision">
                     <p>
                       Version ${r.version}<small
-                        >${r.updatedBy || "Author unavailable"} ·
-                        ${r.updatedAt ? new Date(r.updatedAt).toLocaleString() : "Time unavailable"}</small
+                        >${r.updatedBy ? html`<span data-i18n-skip>${r.updatedBy}</span>` : "Author unavailable"} ·
+                        ${r.updatedAt ? new Date(r.updatedAt).toLocaleString(locale()) : "Time unavailable"}</small
                       >
                     </p>
                     <button

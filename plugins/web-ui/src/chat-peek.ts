@@ -3,6 +3,7 @@ import { html, nothing, render, type TemplateResult } from "lit";
 import { swallow } from "../../chassis/src/errors";
 import { fetchTranscript, itemsToMessages, messageText, TAIL_TURNS, type TranscriptPage } from "./core-bridge";
 import { markedNear, plainText } from "./chat-row";
+import { t } from "./i18n.ts";
 import { appState } from "./shell-state";
 import { slackWireToPlain, stripSlackDirectives } from "./slack-text";
 import { collectReactions } from "./slack-view";
@@ -56,7 +57,12 @@ function speechLines(page: TranscriptPage, subject: PeekSubject): PeekLine[] {
     if (row.role !== "user") return [];
     const mine = !fromSomeoneElse(message, appState.me?.user);
     return [
-      { seqs: row.entrySeq === undefined ? [] : [row.entrySeq], who: mine ? "You" : (row.speaker ?? ""), mine, text },
+      {
+        seqs: row.entrySeq === undefined ? [] : [row.entrySeq],
+        who: mine ? t("You") : (row.speaker ?? ""),
+        mine,
+        text,
+      },
     ];
   });
   pageLines.set(page, lines);
@@ -120,11 +126,11 @@ export function peekTpl(
   let body: TemplateResult;
   if (focus.fallback && at < 0) body = focus.fallback;
   else if (all === "loading")
-    body = html`<div class="peek-skeleton" aria-label="Loading preview">
+    body = html`<div class="peek-skeleton" aria-label=${t("Loading preview")}>
       <i class="bone"></i><i class="bone"></i><i class="bone"></i>
     </div>`;
-  else if (all === "failed") body = html`<div class="peek-empty">Preview unavailable.</div>`;
-  else if (!all.length) body = html`<div class="peek-empty">No messages yet.</div>`;
+  else if (all === "failed") body = html`<div class="peek-empty">${t("Preview unavailable.")}</div>`;
+  else if (!all.length) body = html`<div class="peek-empty">${t("No messages yet.")}</div>`;
   else {
     const lines = at >= 0 ? all.slice(Math.max(0, at - 2), at + 2) : all.slice(-PEEK_TAIL_LINES);
     body = html`${lines.map((line) => lineTpl(line, focus.query, line === all[at]))}`;

@@ -1,4 +1,5 @@
 import type { PersonaView } from "./bot-types";
+import { t } from "./i18n.ts";
 import type { ActivitySeeds, SuggestedActivity } from "../../chassis/src/suggested-activities.ts";
 
 export type AuthMode = "portal" | "dev";
@@ -15,6 +16,7 @@ export interface Me {
   modelAuthConnected?: boolean;
   mode?: AuthMode;
   user: string;
+  principalId?: string;
   personalScope: string;
   org: string;
   slackWorkspaceUrl?: string | null;
@@ -23,6 +25,7 @@ export interface Me {
   chatSurfaces?: { kind: string; label: string; mark?: string }[];
   impersonatedBy?: string | null;
   displayName?: string | null;
+  profileUrl?: string | null;
   hasSentWebMessage?: boolean;
   supportSlackUrl?: string;
   teammate?: string;
@@ -66,7 +69,7 @@ export function freshThreadRef(): string {
   return `web:${appState.me?.user ?? "anon"}:${crypto.randomUUID()}`;
 }
 
-export function orgName(fallback = "your organization"): string {
+export function orgName(fallback = t("your organization")): string {
   return appState.me?.companyName?.trim() || fallback;
 }
 

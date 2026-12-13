@@ -1,4 +1,3 @@
-import { desktopTurnId, desktopTurnName } from "./desktop-computer.ts";
 import { appPageTurnFields } from "./app-page.ts";
 import { reportHandledError } from "./browser-errors.ts";
 import { captureMessage } from "./product-analytics.ts";
@@ -9,6 +8,7 @@ import { postCallText, postResultOk } from "./surface-post.ts";
 import type { RuntimeChange, RuntimeConfig } from "./runtime-config-cache.ts";
 import type { ChatBrowseStatus } from "./session-list.ts";
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
+import { locale, serverText, t } from "./i18n.ts";
 import type { Attachment } from "@earendil-works/pi-web-ui";
 import type {
   Api,
@@ -247,7 +247,7 @@ export function forkOriginDetails(
   if (!session.forkedFrom || session.forkBoundarySeq === undefined) return null;
   return {
     sessionId: session.forkedFrom.sessionId,
-    title: session.forkedFrom.title?.trim() || "another conversation",
+    title: session.forkedFrom.title?.trim() || t("another conversation"),
     ...(inheritedCount > 0 ? { messageCount: inheritedCount } : {}),
   };
 }
@@ -334,14 +334,14 @@ export function isSharedScopeId(scopeId: string): boolean {
 
 export function sharedContextLabel(scopeId: string | null, name: string | null): string | null {
   if (!scopeId) return null;
-  if (scopeId.startsWith("channel:")) return name ? `#${name.replace(/^#/, "")}` : "Shared channel";
-  if (scopeId.startsWith("group:")) return groupDmText(name) ?? name ?? "Group";
+  if (scopeId.startsWith("channel:")) return name ? `#${name.replace(/^#/, "")}` : t("Shared channel");
+  if (scopeId.startsWith("group:")) return groupDmText(name) ?? name ?? t("Group");
   return null;
 }
 
 function browserTimezone(): string {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    return Intl.DateTimeFormat(locale()).resolvedOptions().timeZone ?? "";
   } catch {
     return "";
   }
@@ -439,7 +439,7 @@ export async function fetchTranscript(
 }
 
 function withItems<T extends { items: Item[] }>(page: T): T {
-  if (!Array.isArray(page.items)) throw new Error("Unexpected transcript response");
+  if (!Array.isArray(page.items)) throw new Error(t("Unexpected transcript response"));
   return page;
 }
 
@@ -796,7 +796,7 @@ async function toCoreAttachment(a: PiAttachment): Promise<CoreAttachment> {
     headers: { "content-type": "application/octet-stream" },
     body: bytes as unknown as BodyInit,
   });
-  if (!r.ok) throw new ApiError(`attachment upload failed: HTTP ${r.status}`, r.status);
+  if (!r.ok) throw new ApiError(t("attachment upload failed: HTTP {status}", { status: r.status }), r.status);
   const { blobId, sizeBytes } = (await r.json()) as { blobId: string; sizeBytes: number };
   return { name: a.fileName, mimetype: a.mimeType, sizeBytes: sizeBytes ?? a.size, blobId };
 }
@@ -1009,7 +1009,7 @@ export async function signalLiveRun(
   queuedRunId?: string,
 ): Promise<SignalOutcome> {
   const run = slot.runId !== null ? { runId: slot.runId } : null;
-  if (!run) throw new Error("No active run to signal.");
+  if (!run) throw new Error(t("No active run to signal."));
   const steerContext =
     kind === "steer" && context.threadRef
       ? {
@@ -1074,7 +1074,9 @@ export async function activeRunForThread(threadRef: string): Promise<ActiveRun> 
   return { ...live, queued: r.queued ?? [] };
 }
 
-export const PENDING_APPROVAL_REASON = "Approve or decline the pending call to continue.";
+export function pendingApprovalReason(): string {
+  return t("Approve or decline the pending call to continue.");
+}
 
 export async function queueTurn(
   threadRef: string,
@@ -1095,8 +1097,8 @@ export async function queueTurn(
     ...turnRequestBody(threadRef, text, agent.state.model?.id, getTurnOptions, { idempotencyKey, attachments }),
     midTurn,
   });
-  if (submit.status === "pending_approval") throw new Error(submit.reason ?? PENDING_APPROVAL_REASON);
-  if (!submit.runId && !submit.steered) throw new Error("Could not queue the message.");
+  if (submit.status === "pending_approval") throw new Error(submit.reason ?? pendingApprovalReason());
+  if (!submit.runId && !submit.steered) throw new Error(t("Could not queue the message."));
   return {
     runId: submit.runId ?? "",
     text,
@@ -1154,7 +1156,7 @@ export async function resolveApproval(decision: ApprovalDecision): Promise<Appro
       body: JSON.stringify({ decision: choice }),
     });
     if (!["approved", "declined", "expired"].includes(result.ask?.status))
-      throw new Error("The credential request is still pending. Please try again.");
+      throw new Error(t("The credential request is still pending. Please try again."));
     resolvedCredentialApprovals.add(decision.requestId);
     return { status: "settled" };
   }
@@ -1170,7 +1172,7 @@ export async function resolveApproval(decision: ApprovalDecision): Promise<Appro
   });
   if (!submit) return { status: "gone" };
   if (!submit.runId && submit.status === "queued") return { status: "queued" };
-  if (!submit.runId) throw new Error("Could not continue after the approval.");
+  if (!submit.runId) throw new Error(t("Could not continue after the approval."));
   if (submit.steered) decidedApprovals.add(decision.requestId);
   return { status: "resumed", runId: submit.runId };
 }
@@ -1188,13 +1190,15 @@ export async function runApprovalTurn(
   const stream = createAssistantMessageEventStream();
   await driveApproval(stream, agent.state.model, decision, onWork, slot);
   const outcome = await stream.result();
-  if (outcome.stopReason === "error") throw new Error(outcome.errorMessage || "Could not send the approval.");
+  if (outcome.stopReason === "error") throw new Error(outcome.errorMessage || t("Could not send the approval."));
 }
 
-export const APPROVAL_GONE_MESSAGE =
-  "This approval is no longer available — it may have expired or already been handled.";
-const APPROVAL_NOT_APPLIED_MESSAGE =
-  "This approval couldn't be applied right now — the conversation is waiting on a different approval.";
+export function approvalGoneMessage(): string {
+  return t("This approval is no longer available — it may have expired or already been handled.");
+}
+function approvalNotAppliedMessage(): string {
+  return t("This approval couldn't be applied right now — the conversation is waiting on a different approval.");
+}
 
 async function driveApproval(
   stream: AssistantMessageEventStream,
@@ -1228,7 +1232,7 @@ async function driveApproval(
       return;
     }
     if (submit.status === "pending_approval") {
-      throw new Error(submit.reason?.trim() ? submit.reason : APPROVAL_NOT_APPLIED_MESSAGE);
+      throw new Error(submit.reason?.trim() ? submit.reason : approvalNotAppliedMessage());
     }
     work.status = "complete";
     work.finishedAt = Date.now();
@@ -1246,7 +1250,7 @@ async function driveApproval(
 
 function approvalFailureMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 404) return APPROVAL_GONE_MESSAGE;
+    if (e.status === 404) return approvalGoneMessage();
     const reason = (e.body as { reason?: unknown } | null)?.reason;
     if (typeof reason === "string" && reason.trim()) return reason;
   }
@@ -1270,10 +1274,7 @@ function turnRequestBody(
   const turnOptions = getTurnOptions?.() ?? {};
   const thinkingLevel = turnOptions.effortLevel;
   const timezone = browserTimezone();
-  const desktopName = desktopTurnName();
   return {
-    desktopClientId: desktopTurnId(),
-    ...(desktopName ? { desktopName } : {}),
     text,
     threadRef,
     ...(thinkingLevel && model ? { model, thinkingLevel } : {}),
@@ -1383,7 +1384,7 @@ async function drive(
       work.finishedAt = Date.now();
       notify();
       (partial as AssistantWork).sendBlocked = "pending_approval";
-      fail(stream, partial, submit.reason ?? PENDING_APPROVAL_REASON);
+      fail(stream, partial, submit.reason ?? pendingApprovalReason());
       return;
     }
 
@@ -1396,7 +1397,7 @@ async function drive(
     work.finishedAt = Date.now();
     notify();
     if (e instanceof NetworkError) {
-      const errorMessage = "Message wasn’t sent. Check your connection and try again.";
+      const errorMessage = t("Message wasn’t sent. Check your connection and try again.");
       const message = latestUserMessage(agent);
       if (message) message.sendFailure = errorMessage;
       fail(stream, partial, errorMessage, true);
@@ -1659,13 +1660,13 @@ function applyRun(
   }
   if (approvalDenied) {
     (partial as AssistantWork & { approvalDecision?: "denied" }).approvalDecision = "denied";
-    finish(stream, partial, st, "Declined.");
+    finish(stream, partial, st, t("Declined."));
     return "terminal";
   }
   if (!paused && !quiet && (run.status === "failed" || (res && res.status !== "ok"))) {
     if (res?.refusalKind === "project_version_changed") (partial as AssistantWork).sendBlocked = "resend";
     if (res?.setupCard === "model_connect") (partial as AssistantWork).setupCard = "model_connect";
-    fail(stream, partial, userFacingFailureText(res ?? { status: "failed" }));
+    fail(stream, partial, userFacingFailureText(res ?? { status: "failed" }, t));
     return "terminal";
   }
   finish(stream, partial, st, st.acc);
@@ -1682,7 +1683,7 @@ export async function pollRun(
 ): Promise<void> {
   const failIdle = (): void => {
     (partial as AssistantWork).interruptedRunId = runId;
-    fail(stream, partial, "Timed out waiting for the agent to respond.");
+    fail(stream, partial, t("Timed out waiting for the agent to respond."));
   };
   let consecutiveFailures = 0;
   for (;;) {
@@ -2213,7 +2214,8 @@ function isAgentEcho(item: Item): boolean {
 
 function userItemText(item: Item): string | null {
   const display = item.body.display;
-  if (typeof display === "string" && display.trim()) return display;
+  if (typeof display === "string" && display.trim())
+    return item.body.systemDisplay === true ? serverText(display) : display;
   return item.text?.trim() ? item.text : null;
 }
 
@@ -2236,6 +2238,7 @@ export function userItemMessage(item: Item): HistoryUserMessage | null {
     ...(typeof speakerId === "string" && speakerId ? { speakerId } : {}),
     ...(item.body.overheard === true ? { overheard: true } : {}),
     ...(typeof name === "string" && name.trim() ? { speaker: name.trim() } : {}),
+    ...(item.author ? { speakerId: item.author } : {}),
     ...(ts ? { ts } : {}),
     ...(attachments.length ? { attachments: historyAttachments(attachments, String(item.seq)) } : {}),
   };
@@ -2371,7 +2374,7 @@ export function itemsToMessages(items: Item[], model?: Model<Api>): AgentMessage
       ...(entrySeqs.length ? { entrySeqs } : {}),
       content: [{ type: "text", text }],
       stopReason: stopped ? "aborted" : "stop",
-      timestamp: at ?? pending[pending.length - 1]?.createdAt,
+      timestamp: at ?? pending[pending.length - 1]?.createdAt ?? Date.now(),
     };
     if (pending.length || (stopped && timing?.startedAt !== undefined)) {
       const boundary = pending.findLast((item) => typeof item.body.workStartedAt === "number")?.body.workStartedAt as
@@ -2586,6 +2589,6 @@ export async function startGoogleConnect(): Promise<void> {
     method: "POST",
     body: JSON.stringify({ returnTo: location.pathname }),
   });
-  if (!result.authorizeUrl) throw new Error("Google didn't return a sign-in page.");
+  if (!result.authorizeUrl) throw new Error(t("Google didn't return a sign-in page."));
   location.href = result.authorizeUrl;
 }

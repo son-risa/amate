@@ -955,6 +955,11 @@ a.navrow {
   font-size: var(--font-12-5);
   color: var(--muted-foreground);
 }
+.account-identity {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .settings-row-action {
   display: inline-flex;
   align-items: center;
@@ -1684,6 +1689,9 @@ a.navrow {
   flex-direction: column;
   align-items: flex-end;
 }
+.user-row.other-speaker {
+  align-items: flex-start;
+}
 .message-stack .user-row.latest-prompt {
   position: sticky;
   top: var(--chat-sticky-top, 0px);
@@ -1737,6 +1745,7 @@ a.navrow {
   font-weight: 600;
   color: var(--muted-foreground);
   margin: 2px 4px 3px 0;
+  overflow-wrap: anywhere;
   user-select: none;
 }
 
@@ -2073,7 +2082,7 @@ button.subagent-chip:hover {
   pointer-events: none;
   transition: opacity 0.12s ease;
 }
-.user-row .message-meta {
+.user-row:not(.other-speaker) .message-meta {
   left: auto;
   right: 0;
 }
@@ -2538,6 +2547,12 @@ qm-markdown .tok-in {
 }
 .user-row > .attachment-gallery > * {
   justify-content: flex-end;
+}
+.user-row.other-speaker > .attachment-gallery {
+  align-items: flex-start;
+}
+.user-row.other-speaker > .attachment-gallery > * {
+  justify-content: flex-start;
 }
 .attachment-images > .file-image {
   flex: none;
@@ -4754,7 +4769,7 @@ summary.stopped-head:focus-visible {
   display: none;
 }
 .btn.copied::after {
-  content: "Copied";
+  content: var(--copied-label, "Copied");
 }
 .btn.primary {
   background: var(--cta);
@@ -8999,11 +9014,14 @@ h3.ambient-field-label {
   box-sizing: border-box;
   background: var(--background);
 }
-.src-gmail .inbox-item-glyph {
+.src-gmail .inbox-item-glyph,
+.src-outlook .inbox-item-glyph {
   color: var(--cta);
 }
 :root.dark .src-gmail .inbox-item-glyph,
-.dark .src-gmail .inbox-item-glyph {
+:root.dark .src-outlook .inbox-item-glyph,
+.dark .src-gmail .inbox-item-glyph,
+.dark .src-outlook .inbox-item-glyph {
   color: oklch(0.8 0.07 250);
 }
 .inbox-item-main {
@@ -9040,6 +9058,9 @@ h3.ambient-field-label {
   text-overflow: ellipsis;
 }
 .src-gmail .inbox-item-snippet {
+  pointer-events: none;
+}
+.src-outlook .inbox-item-snippet {
   pointer-events: none;
 }
 .inbox-item.expanded .inbox-item-snippet {
@@ -11920,7 +11941,7 @@ body.app-edit-embed .main {
   margin-top: 8px;
 }
 
-.inline-steer .user-row .message-meta {
+.inline-steer .user-row:not(.other-speaker) .message-meta {
   justify-content: flex-end;
 }
 

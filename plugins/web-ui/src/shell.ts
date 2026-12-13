@@ -7,6 +7,8 @@ import { clearTranscriptCache } from "./transcript-cache";
 import { captureConnectionReturn } from "./connection-return";
 import "./model-connect";
 import { html, nothing, render, type TemplateResult } from "lit";
+import { t } from "./i18n.ts";
+import { accountLabel } from "./account-label.ts";
 import {
   Box,
   Brain,
@@ -42,7 +44,7 @@ import {
 import { api, ApiError, setSigninRequiredHandler, type SigninRequired, webFetch, withBase } from "./core-fetch";
 import { seedRuntimeConfig } from "./runtime-config-store";
 import { appEditThreadRef } from "../../chassis/src/app-edit";
-import { errMessage, swallow, swallowAs } from "../../chassis/src/errors";
+import { swallow, swallowAs } from "../../chassis/src/errors";
 import { brandMark, brandName, closeFormMenus, toggleFormMenu } from "./ui";
 import { desktopHistoryNav } from "./desktop-history";
 import { beginNavigation, cancelNavigation, endNavigation, navigationInFlight } from "./url-history";
@@ -53,8 +55,8 @@ import { clearSkillsCache, resyncModelSelection } from "./composer";
 import { allConversations, ensureDeliveryStream, mainConversation, onExitCanvas } from "./conversations";
 import { reloadIntoServedRelease } from "./stale-release";
 import { notificationPrompt, onNotificationStateChange, startNotifications } from "./notifications";
-import { clearAllDrafts, newChatDraftKey, saveDraft } from "./drafts";
-import { canFire, FIRE_AND_FORGET } from "./fire-and-forget";
+import { clearAllDrafts, newChatDraftKey, saveDraft, storedDraft } from "./drafts";
+import { canFire, fireAndForgetLabel } from "./fire-and-forget";
 import { closeQuickFire, openQuickFire, quickFireOpen, quickFireShown, trackQuickFireKey } from "./quick-fire";
 import {
   deepLinkPath,
@@ -156,6 +158,9 @@ let footerEl: HTMLElement | null = null;
 
 applyTheme();
 watchSystemTheme();
+function appEditSeedDraft(slug: string): string {
+  return t("Update my deployed app “{slug}”: ", { slug });
+}
 
 function toggleUserMenu(e: Event): void {
   e.stopPropagation();
@@ -209,7 +214,7 @@ let pendingCanvasRestore: Promise<void> | null = null;
 
 setSigninRequiredHandler((detail) => {
   authMode = detail.mode ?? authMode;
-  renderAuthGate(gateFor(authMode));
+  renderAuthGate({ kind: "portal" });
 });
 
 onExitCanvas(() => exitSplitIfActive());
@@ -357,7 +362,7 @@ export async function signOut(): Promise<void> {
   mainConversation().composer.resetComposer();
   updateDocumentTitle();
   if (!portal) {
-    renderAuthGate({ kind: "dev" });
+    renderAuthGate({ kind: "portal" });
     return;
   }
   let endedSession: boolean;
@@ -365,7 +370,11 @@ export async function signOut(): Promise<void> {
   try {
     const r = await fetch("/auth/logout", { method: "POST", headers: { accept: "application/json" } });
     endedSession = r.ok;
-    if (r.ok) redirectTo = ((await r.json()) as { redirectTo?: string }).redirectTo ?? "/";
+    if (r.ok) {
+      const body = (await r.json().catch(() => null)) as { redirectTo?: unknown; endSession?: unknown } | null;
+      if (typeof body?.endSession === "string" && body.endSession) redirectTo = body.endSession;
+      else if (typeof body?.redirectTo === "string" && body.redirectTo) redirectTo = body.redirectTo;
+    }
   } catch (e) {
     reportHandledError("web-ui: portal logout", e);
     endedSession = false;
@@ -389,9 +398,11 @@ function impersonationBanner(by: string) {
   return html`
     <div class="impersonation-banner" role="status">
       <span class="impersonation-banner-text"
-        >Viewing the assistant as <b>${appState.me?.user ?? ""}</b>. You are <b>${by}</b></span
+        >${t("Viewing the assistant as")} <b>${appState.me?.user ?? ""}</b>. ${t("You are")} <b>${by}</b></span
       >
-      <button class="impersonation-banner-exit" type="button" @click=${exitImpersonation}>Exit impersonation</button>
+      <button class="impersonation-banner-exit" type="button" @click=${exitImpersonation}>
+        ${t("Exit impersonation")}
+      </button>
     </div>
   `;
 }
@@ -399,8 +410,8 @@ function impersonationBanner(by: string) {
 function devBanner(user: string) {
   return html`
     <div class="top-banner dev" role="status">
-      <span><b>Dev mode</b> — no identity provider, signed in as ${user}</span>
-      <button class="top-banner-action" type="button" @click=${signOut}>Sign out</button>
+      <span><b>${t("Dev mode")}</b> ${t("— no identity provider, signed in as {user}", { user })}</span>
+      <button class="top-banner-action" type="button" @click=${signOut}>${t("Sign out")}</button>
     </div>
   `;
 }
@@ -452,19 +463,18 @@ function clearPortalAttempt(): void {
 function portalGate() {
   if (portalAttemptedRecently())
     return gateShell(html`
-      <h1>Sign in through the portal</h1>
+      <h1>${t("Sign in through the portal")}</h1>
       <p class="signin-body">
-        This surface is reached through the portal, and signing in there didn't produce a session for it. Open the
-        portal address directly rather than this one.
+        ${t("This surface is reached through the portal, and signing in there didn't produce a session for it. Open the portal address directly rather than this one.")}
       </p>
       <div class="hint">
-        If you opened this surface's own address, that's the cause — it can't authenticate anyone on its own.
+        ${t("If you opened this surface's own address, that's the cause — it can't authenticate anyone on its own.")}
       </div>
     `);
   return gateShell(html`
-    <h1>Your session ended</h1>
-    <p class="signin-body">You've been signed out. Sign in again and you'll come back to this page.</p>
-    <button class="btn primary" type="button" @click=${signInWithPortal}>Sign in</button>
+    <h1>${t("Your session ended")}</h1>
+    <p class="signin-body">${t("You've been signed out. Sign in again and you'll come back to this page.")}</p>
+    <button class="btn primary" type="button" @click=${signInWithPortal}>${t("Sign in")}</button>
   `);
 }
 
@@ -474,64 +484,14 @@ function retryBoot(): void {
 
 function unreachableGate() {
   return gateShell(html`
-    <h1>We couldn't reach the assistant</h1>
-    <p class="signin-body">The service didn't respond. This is usually temporary.</p>
-    <button class="btn primary" type="button" @click=${retryBoot}>Try again</button>
-    <div class="hint">If this keeps happening, the core service may be down.</div>
+    <h1>${t("We couldn't reach the assistant")}</h1>
+    <p class="signin-body">${t("The service didn't respond. This is usually temporary.")}</p>
+    <button class="btn primary" type="button" @click=${retryBoot}>${t("Try again")}</button>
+    <div class="hint">${t("If this keeps happening, the core service may be down.")}</div>
   `);
 }
 
-async function submitDevSignin(user: string): Promise<void> {
-  renderAuthGate({ kind: "dev", value: user, pending: true });
-  try {
-    await api("/signin", { method: "POST", body: JSON.stringify({ user }) });
-  } catch (err) {
-    renderAuthGate({ kind: "dev", value: user, error: errMessage(err, "Sign-in failed.") });
-    return;
-  }
-  await bootSafely();
-}
-
-function devGate(gate: { value?: string; error?: string; pending?: boolean }) {
-  return gateShell(html`
-    <form
-      @submit=${(e: Event) => {
-        e.preventDefault();
-        if (gate.pending) return;
-        const input = (e.target as HTMLFormElement).querySelector("input") as HTMLInputElement | null;
-        const user = input?.value.trim();
-        if (user) void submitDevSignin(user);
-      }}
-    >
-      <h1>Dev sign-in</h1>
-      <p class="signin-body">
-        No identity provider is configured, so this instance trusts a local cookie. Set
-        <b>CORE_SIGNING_SECRET</b> and run the portal to use real sign-in.
-      </p>
-      <label for="dev-principal">Principal</label>
-      <input
-        id="dev-principal"
-        name="principal"
-        type="text"
-        inputmode="email"
-        autocomplete="username"
-        spellcheck="false"
-        required
-        autofocus
-        placeholder="you@org.com"
-        .value=${gate.value ?? ""}
-        ?disabled=${gate.pending === true}
-      />
-      <button class="btn primary" type="submit" ?disabled=${gate.pending === true}>
-        ${gate.pending ? "Signing in…" : "Continue"}
-      </button>
-      ${gate.error ? html`<div class="hint error" role="alert">${gate.error}</div>` : nothing}
-    </form>
-  `);
-}
-
-type AuthGate =
-  { kind: "portal" } | { kind: "unreachable" } | { kind: "dev"; value?: string; error?: string; pending?: boolean };
+type AuthGate = { kind: "portal" } | { kind: "unreachable" };
 
 export function renderAuthGate(gate: AuthGate): void {
   stopAnalytics();
@@ -544,15 +504,9 @@ export function renderAuthGate(gate: AuthGate): void {
         return portalGate();
       case "unreachable":
         return unreachableGate();
-      default:
-        return devGate(gate);
     }
   })();
   render(body, appEl as HTMLElement);
-}
-
-function gateFor(mode: AuthMode): AuthGate {
-  return mode === "dev" ? { kind: "dev" } : { kind: "portal" };
 }
 
 onNotificationStateChange(() => {
@@ -573,7 +527,7 @@ export function mountShell(): void {
       <div class="layout ${sidebarOpen ? "" : "sidebar-closed"} ${banner !== nothing ? "bannered" : ""}">
         <aside
           class="sidebar"
-          aria-label="Navigation"
+          aria-label=${t("Navigation")}
           data-tip-placement=${sidebarOpen ? "top" : "right"}
           @keydown=${onSidebarKeydown}
         >
@@ -594,12 +548,12 @@ export function mountShell(): void {
           <div class="list" id="sidebar-body"></div>
           <div class="sidebar-footer" id="sidebar-footer"></div>
         </aside>
-        <button class="sidebar-scrim" type="button" aria-label="Close sidebar" @click=${toggleSidebar}></button>
+        <button class="sidebar-scrim" type="button" aria-label=${t("Close sidebar")} @click=${toggleSidebar}></button>
         <div
           class="sidebar-resize-handle"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize sidebar"
+          aria-label=${t("Resize sidebar")}
           @pointerdown=${startSidebarResize}
           @dblclick=${resetSidebarWidth}
         ></div>
@@ -612,7 +566,7 @@ export function mountShell(): void {
           ${icon(Menu, 20)}
         </button>
         <section class="main" id="main" tabindex="-1">
-          <div class="empty">Pick a conversation, or start a new chat.</div>
+          <div class="empty">${t("Pick a conversation, or start a new chat.")}</div>
         </section>
       </div>
     `,
@@ -653,7 +607,7 @@ function getStartedRow(): TemplateResult | typeof nothing {
   return html`<div class="get-started-row">
     ${actionRow(
       wave,
-      "Get started",
+      t("Get started"),
       () => {
         hideTooltip();
         startNewChat(null, null, welcomeThreadRef(user));
@@ -663,8 +617,8 @@ function getStartedRow(): TemplateResult | typeof nothing {
     <button
       class="session-menu-btn get-started-close"
       type="button"
-      aria-label="Close Get started"
-      ${tip("Close Get started")}
+      aria-label=${t("Close Get started")}
+      ${tip(t("Close Get started"))}
       @click=${() => {
         hideTooltip();
         storeFlag(getStartedKey(user), true);
@@ -688,13 +642,13 @@ function renderSidebarFooter(): void {
           aria-expanded=${userMenuOpen ? "true" : "false"}
           @click=${toggleUserMenu}
         >
-          <span class="user-name">${appState.me?.displayName?.trim() || appState.me?.user || ""}</span>
+          <span class="user-name" title=${accountLabel(appState.me)}>${accountLabel(appState.me)}</span>
         </button>
         ${
           userMenuOpen
             ? html`<div class="session-menu-popover user-menu-popover" role="menu">
                 <button class="session-menu-option" type="button" role="menuitem" @click=${signOutFromMenu}>
-                  ${icon(LogOut, 15)}<span>Sign out</span>
+                  ${icon(LogOut, 15)}<span>${t("Sign out")}</span>
                 </button>
               </div>`
             : nothing
@@ -702,12 +656,17 @@ function renderSidebarFooter(): void {
       </div>
       ${
         can("admin") || can("owner")
-          ? html`<a class="icon-btn subtle" href=${adminHomeUrl()} aria-label="Admin" ${tip("Admin")}>
+          ? html`<a class="icon-btn subtle" href=${adminHomeUrl()} aria-label=${t("Admin")} ${tip(t("Admin"))}>
               ${icon(ShieldUser, 17)}
             </a>`
           : nothing
       }
-      <button class="icon-btn subtle" aria-label="Settings" ${tip("Settings")} @click=${() => switchView("settings")}>
+      <button
+        class="icon-btn subtle"
+        aria-label=${t("Settings")}
+        ${tip(t("Settings"))}
+        @click=${() => switchView("settings")}
+      >
         ${icon(Settings, 17)}
       </button>
     `,
@@ -729,7 +688,7 @@ export function renderSidebarTop(): void {
     >
       ${icon(glyph, 17)}<span>${label}</span>
     </a>`;
-  const newChatLabel = splitState.active ? "New session" : "Create New Chat";
+  const newChatLabel = splitState.active ? t("New session") : t("Create New Chat");
   const personas = personasState.list;
   render(
     html`
@@ -745,7 +704,7 @@ export function renderSidebarTop(): void {
           activeId: appState.currentView === "app" ? pinnedAppTarget() : null,
           collapsed: !sidebarOpen,
         })}
-        ${actionRow(Search, "Search", () => {
+        ${actionRow(Search, t("Search"), () => {
           hideTooltip();
           openChatSearch();
         })}
@@ -760,7 +719,7 @@ export function renderSidebarTop(): void {
           showPage: () => switchView("meetings"),
           redraw: renderSidebarTop,
         })}
-        ${actionRow(ICON.browse, "Browse", () => {
+        ${actionRow(ICON.browse, t("Browse"), () => {
           hideTooltip();
           openBrowse();
         })}
@@ -768,7 +727,7 @@ export function renderSidebarTop(): void {
       <div class="nav new-chat-nav menu-control form-menu-control" data-align="right" data-drop="down">
         ${actionRow(
           quickFireShown() ? ChevronsUp : ICON.newChat,
-          quickFireShown() ? FIRE_AND_FORGET : newChatLabel,
+          quickFireShown() ? fireAndForgetLabel() : newChatLabel,
           (event) => {
             closeFormMenus();
             hideTooltip();
@@ -782,10 +741,10 @@ export function renderSidebarTop(): void {
         <button
           class="navrow menu-button new-chat-menu-btn"
           type="button"
-          aria-label="More chat options"
+          aria-label=${t("More chat options")}
           aria-haspopup="menu"
           aria-expanded="false"
-          ${tip("More chat options")}
+          ${tip(t("More chat options"))}
           @click=${(e: Event) => {
             hideTooltip();
             toggleFormMenu(e);
@@ -796,13 +755,13 @@ export function renderSidebarTop(): void {
         <div class="menu-popover" role="menu" hidden>
           <button class="menu-option" type="button" role="menuitem" @click=${startHiddenChatFromMenu}>
             <span class="new-chat-menu-icon" aria-hidden="true">${icon(Ghost, 15)}</span>
-            <span class="menu-option-copy"><span class="menu-option-label">Hidden chat</span></span>
+            <span class="menu-option-copy"><span class="menu-option-label">${t("Hidden chat")}</span></span>
           </button>
           ${
             canFire()
               ? html`<button class="menu-option" type="button" role="menuitem" @click=${startFireAndForgetFromMenu}>
                   <span class="new-chat-menu-icon" aria-hidden="true">${icon(ChevronsUp, 15)}</span>
-                  <span class="menu-option-copy"><span class="menu-option-label">${FIRE_AND_FORGET}</span></span>
+                  <span class="menu-option-copy"><span class="menu-option-label">${fireAndForgetLabel()}</span></span>
                 </button>`
               : nothing
           }
@@ -810,7 +769,7 @@ export function renderSidebarTop(): void {
             personas.length
               ? html`
                   <div class="new-chat-menu-sep" role="separator"></div>
-                  <div class="new-chat-menu-head" role="presentation">Bots</div>
+                  <div class="new-chat-menu-head" role="presentation">${t("Bots")}</div>
                   ${personas.map(
                     (persona) => html`
                       <button
@@ -851,7 +810,7 @@ export function syncDocumentTitle(): void {
         threadRef: state.threadRef,
       });
   let title = active ? sessionTitle(active) : null;
-  if (state.ephemeral) title = "Hidden chat";
+  if (state.ephemeral) title = t("Hidden chat");
   updateDocumentTitle(
     appState.currentView,
     title,
@@ -923,7 +882,7 @@ function showView(v: View): void {
   };
   if (pendingCanvasRestore) {
     appState.mainEl?.replaceChildren(
-      Object.assign(document.createElement("div"), { className: "empty", textContent: "Loading conversations…" }),
+      Object.assign(document.createElement("div"), { className: "empty", textContent: t("Loading conversations…") }),
     );
     void pendingCanvasRestore.then(showChats);
   } else showChats();
@@ -1023,16 +982,16 @@ function showConversationError(unavailable: boolean): void {
   render(
     html`
       <section class="conversation-error" aria-labelledby="conversation-error-title">
-        <span class="conversation-error-code">${unavailable ? "Connection problem" : "404"}</span>
+        <span class="conversation-error-code">${unavailable ? t("Connection problem") : "404"}</span>
         <h1 id="conversation-error-title" tabindex="-1">
-          ${unavailable ? "Couldn't load conversation" : "Conversation not found"}
+          ${unavailable ? t("Couldn't load conversation") : t("Conversation not found")}
         </h1>
         <p>
-          ${unavailable ? "Something went wrong loading this conversation. Please try again." : "This conversation may have been deleted, or you may be signed into an account that doesn’t have access."}
+          ${unavailable ? t("Something went wrong loading this conversation. Please try again.") : t("This conversation may have been deleted, or you may be signed into an account that doesn’t have access.")}
         </p>
         <div class="conversation-error-actions">
-          <a class="btn" href=${withBase("/")}>Back to chats</a>
-          ${unavailable ? html`<button class="btn" @click=${() => location.reload()}>Try again</button>` : nothing}
+          <a class="btn" href=${withBase("/")}>${t("Back to chats")}</a>
+          ${unavailable ? html`<button class="btn" @click=${() => location.reload()}>${t("Try again")}</button>` : nothing}
         </div>
       </section>
     `,
@@ -1040,7 +999,7 @@ function showConversationError(unavailable: boolean): void {
   );
   appState.mainEl.querySelector<HTMLElement>("h1")?.focus();
   renderList();
-  document.title = `${unavailable ? "Couldn't load conversation" : "Conversation not found"} · ${brandName()}`;
+  document.title = `${unavailable ? t("Couldn't load conversation") : t("Conversation not found")} · ${brandName()}`;
 }
 
 function toggleSidebar(): void {
@@ -1135,7 +1094,7 @@ function onSidebarKeydown(event: KeyboardEvent): void {
 }
 
 function sidebarToggleLabel(): string {
-  return sidebarOpen ? "Hide sidebar" : "Show sidebar";
+  return sidebarOpen ? t("Hide sidebar") : t("Show sidebar");
 }
 
 function updateSidebarToggleLabels(): void {
@@ -1196,6 +1155,7 @@ function warmDeferredChunks(): void {
 async function openAppEditChat(slug: string): Promise<void> {
   const user = appState.me?.user ?? "anon";
   const threadRef = appEditThreadRef(user, slug);
+  if (storedDraft(threadRef) === appEditSeedDraft(slug)) saveDraft(threadRef, "");
   const existing =
     sessionsState.list.find((s) => s.threadRef === threadRef) ??
     (await fetchSessionRow({ threadRef }).catch(swallowAs("web-ui: find app edit chat", null)));
@@ -1203,6 +1163,7 @@ async function openAppEditChat(slug: string): Promise<void> {
     void openSession(existing);
     return;
   }
+  if (!storedDraft(threadRef)) saveDraft(threadRef, appEditSeedDraft(slug));
   startNewChat(null, null, threadRef);
   renderList();
 }
@@ -1290,7 +1251,7 @@ export async function boot(): Promise<void> {
   if (r.status === 401) {
     const body = (await r.json().catch(() => ({}))) as SigninRequired;
     authMode = body.mode ?? "portal";
-    renderAuthGate(gateFor(authMode));
+    renderAuthGate({ kind: "portal" });
     return;
   }
   if (!r.ok) {
@@ -1426,7 +1387,7 @@ export async function boot(): Promise<void> {
       if (params.get("embed") === "1") watchAppPage(slug);
       return;
     }
-    showMainEmpty("This edit link is missing a valid app name.");
+    showMainEmpty(t("This edit link is missing a valid app name."));
     return;
   }
 

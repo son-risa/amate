@@ -5,20 +5,22 @@ import {
   load,
   bareCard,
   card,
+  datum,
   denseList as dense,
   empty,
   pageHeader,
+  segments,
+  type Header,
   skeleton,
   skeletonList,
-  type Header,
 } from "./shared.ts";
 import { VIEW_TITLE, type AdminPage } from "./sections.ts";
 import { orgWide, plural, scopeName, scopeRows, scopeSelect, when } from "./activity.ts";
+import { locale } from "../i18n.ts";
 import { errChain } from "../../../chassis/src/errors.ts";
 
 type Row = Record<string, any>;
 const queries = new Map<string, string>();
-const dot = (...parts: unknown[]) => parts.filter(Boolean).join(" · ");
 const hit = (q: string, ...parts: unknown[]) => !q || parts.join(" ").toLowerCase().includes(q);
 const newest = (key: (r: Row) => number) => (a: Row, b: Row) => key(b) - key(a);
 const scoped = (page: AdminPage, path: string) => `/api/${path}?scope=${encodeURIComponent(page.scope)}`;
@@ -86,7 +88,8 @@ function files(page: AdminPage, data: Row, header: Header) {
     return {
       icon: html`<span class="file-thumb">${ext}</span>`,
       name,
-      preview: orgWide(page) ? scopeName(f.scopeId) : "",
+      raw: Boolean(f.name || f.path),
+      preview: orgWide(page) ? datum(scopeName(f.scopeId)) : "",
       time: formatBytes(f.size || 0) + " · " + relTime(f.createdAt),
     };
   };
@@ -158,12 +161,13 @@ function apps(page: AdminPage, data: Row, header: Header) {
   const all = [...(data.apps || [])].sort(newest(latest));
   const row = (r: Row) => ({
     name: r.name || r.id,
-    preview: dot(
-      r.status || "unknown",
-      r.currentVersion,
-      orgWide(page) && scopeName(r.ownerScopeId),
-      r.createdByName || r.createdBy,
-    ),
+    raw: true,
+    preview: segments([
+      [r.status || "unknown", false],
+      [r.currentVersion, false],
+      [orgWide(page) && scopeName(r.ownerScopeId), true],
+      [r.createdByName || r.createdBy, true],
+    ]),
     time: relTime(latest(r)),
     href: r.publicUrl || undefined,
     target: "_blank",
@@ -185,8 +189,10 @@ const cronName = (c: Row) =>
   c.message ||
   String(c.action || "")
     .split("\n")[0]
-    .slice(0, 96) ||
+    ?.slice(0, 96) ||
   "Cron " + c.id;
+const cronIsNamed = (c: Row) => Boolean(c.title || c.message || c.action);
+const cronTitle = (c: Row) => (cronIsNamed(c) ? datum(cronName(c)) : cronName(c));
 const cronStatus = (c: Row) => (c.archived && "archived") || (c.enabled === false ? "disabled" : "enabled");
 
 function crons(page: AdminPage, data: Row, header: Header) {
@@ -194,11 +200,12 @@ function crons(page: AdminPage, data: Row, header: Header) {
   const all = [...(data.crons || [])].sort(newest(latest));
   const row = (r: Row) => ({
     name: cronName(r),
-    preview: dot(
-      orgWide(page) && scopeName(r.ownerScopeId),
-      cronStatus(r) !== "enabled" && cronStatus(r),
-      (r.title ? r.action || r.message : r.message && r.action)?.split("\n")[0].slice(0, 200),
-    ),
+    raw: cronIsNamed(r),
+    preview: segments([
+      [orgWide(page) && scopeName(r.ownerScopeId), true],
+      [cronStatus(r) !== "enabled" && cronStatus(r), false],
+      [(r.title ? r.action || r.message : r.message && r.action)?.split("\n")[0].slice(0, 200), true],
+    ]),
     time: cronScheduleSummary(r as never) + " · " + (r.lastFiredAt ? relTime(r.lastFiredAt) : "never fired"),
     cls: cronStatus(r) === "enabled" ? "" : "dim",
     href: page.href("crons", { scope: page.scope, cron: r.id }),
@@ -225,7 +232,7 @@ async function cronDetail(page: AdminPage, id: string) {
   await labels;
   if (!page.current()) return;
   const cron = data.cron;
-  const header = { back: back(page), title: cronName(cron), context: scopeName(cron.ownerScopeId) };
+  const header = { back: back(page), title: cronTitle(cron), context: datum(scopeName(cron.ownerScopeId)) };
   const paint = (body: unknown) => page.current() && render(html`${pageHeader(header)}${body}`, page.host);
   const current = () => ({
     type: cron.destination?.type === "principal" ? "principal" : "slack",
@@ -262,28 +269,29 @@ async function cronDetail(page: AdminPage, id: string) {
     draw();
   };
   const dest = cron.destination;
-  const facts = () => [
+  const facts = (): Array<[string, unknown]> => [
     ["Schedule", cronScheduleDetail(cron as never)],
     [
       "Destination",
       dest
-        ? dot(
-            `${dest.type} -> ${dest.target}`,
-            dest.audienceScopeId,
-            dest.onBehalfOf && "on behalf of " + dest.onBehalfOf,
-          )
+        ? html`${datum(`${dest.type} -> ${dest.target}`)}${dest.audienceScopeId ? html` · ${datum(dest.audienceScopeId)}` : nothing}${dest.onBehalfOf ? html` · <span>${"on behalf of " + dest.onBehalfOf}</span>` : nothing}`
         : "None",
     ],
-    ["Owner", cron.owner || cron.createdByName || cron.createdBy || "None"],
+    [
+      "Owner",
+      cron.owner || cron.createdByName || cron.createdBy
+        ? datum(cron.owner || cron.createdByName || cron.createdBy)
+        : "None",
+    ],
     ["Status", cronStatus(cron)],
-    ["Created", cron.createdAt ? new Date(cron.createdAt).toLocaleString() : ""],
+    ["Created", cron.createdAt ? new Date(cron.createdAt).toLocaleString(locale()) : ""],
     ["Last fired", cron.lastFiredAt ? when(cron.lastFiredAt) : "never fired"],
-    ["Id", cron.id],
+    ["Id", datum(cron.id)],
   ];
   const editor = () =>
     card(
       "Edit cron destination",
-      cronName(cron),
+      cronTitle(cron),
       html`<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:10px">
           <label
             >Type<select @change=${field("type")}>
@@ -313,12 +321,15 @@ async function cronDetail(page: AdminPage, id: string) {
   const prompt = cron.action || cron.message || "";
   const fireRow = (s: Row) => ({
     name: relTime(s.createdAt || s.lastActivity),
-    preview: dot(
-      typeof s.delivered === "number" &&
-        (s.delivered ? "delivered" + (s.delivered > 1 ? " ×" + s.delivered : "") : "silent"),
-      plural(s.turns || 0, "turn"),
-      s.result || "(no messages)",
-    ),
+    preview: segments([
+      [
+        typeof s.delivered === "number" &&
+          (s.delivered ? "delivered" + (s.delivered > 1 ? " ×" + s.delivered : "") : "silent"),
+        false,
+      ],
+      [plural(s.turns || 0, "turn"), false],
+      [s.result || "(no messages)", Boolean(s.result)],
+    ]),
     time: plural(s.messages || 0, "entry", "entries"),
     cls: typeof s.delivered === "number" && !s.delivered ? "dim" : "",
     href: page.href("history", { scope: s.scopeId || page.scope, session: s.id }),
@@ -357,7 +368,7 @@ async function cronDetail(page: AdminPage, id: string) {
             ? card(
                 cron.action ? "Prompt" : "Message",
                 cron.action ? "Re-run as a fresh prompt at every fire." : "Delivered as-is at every fire.",
-                html`<p class="prompt-body">${prompt}</p>`,
+                html`<p class="prompt-body" data-i18n-skip>${prompt}</p>`,
               )
             : nothing
         }
@@ -393,7 +404,7 @@ async function memory(page: AdminPage) {
   const request = page.api("GET", scoped(page, "memory"));
   if (!orgWide(page)) await scopeRows(page);
   if (!page.current()) return;
-  const header = { back: back(page, "memory", {}), title: orgWide(page) ? "Org-wide" : scopeName(page.scope) };
+  const header = { back: back(page, "memory", {}), title: orgWide(page) ? "Org-wide" : datum(scopeName(page.scope)) };
   const data = await load(page, request, header);
   if (!data) return;
   let facts: Row[] = data.facts || [];
@@ -429,7 +440,7 @@ async function memory(page: AdminPage) {
           ><button class="btn" @click=${() => ((editing = null), draw())}>Cancel</button>
         </li>`
       : html`<li>
-          <span>${fact.text}</span>
+          <span data-i18n-skip>${fact.text}</span>
           <button class="btn" @click=${() => ((editing = { ...fact }), draw())}>Edit</button
           ><button class="btn" ?disabled=${saving} @click=${() => change("DELETE", { ids: [fact.id] })}>Forget</button>
         </li>`;
@@ -479,6 +490,7 @@ async function memoryIndex(page: AdminPage) {
   const href = (s: Row) => page.href("memory", { scope: s.scopeId, mem: org(s) ? "edit" : null });
   const row = (s: Row) => ({
     name: org(s) ? "org" : s.label || scopeName(s.scopeId),
+    raw: !org(s),
     preview: s.hasMemory ? formatBytes(s.bytes || 0) : "empty",
     time: s.updatedAt ? relTime(s.updatedAt) : "Never",
     href: href(s),

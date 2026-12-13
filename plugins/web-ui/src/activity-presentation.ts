@@ -1,3 +1,4 @@
+import { t } from "./i18n.ts";
 import {
   rowArgs,
   rowTool,
@@ -95,21 +96,26 @@ export function activityLabel(row: ToolRowModel, status: WorkBlock["status"]): s
     toolCategory(rowTool(row), rowArgs(row)) === "execute" &&
     typeof result.code === "number" &&
     result.code !== 0
-      ? ` · exit ${result.code}`
+      ? t(" · exit {code}", { code: result.code })
       : "";
   const purpose = typeof call.purpose === "string" ? call.purpose.trim() : "";
   if (purpose) {
-    if (state === "failed") return `${purpose} · Failed`;
-    if (state === "attempted") return `${purpose} · Unconfirmed`;
+    if (state === "failed") return t("{purpose} · Failed", { purpose });
+    if (state === "attempted") return t("{purpose} · Unconfirmed", { purpose });
     return purpose + exit;
   }
   if (category === "other") return null;
-  const verbs = { read: "Reading", search: "Searching for", execute: "Running" };
   if (state === "ok" && (category === "read" || category === "execute") && target) return target + exit;
-  const label = `${verbs[category]} ${target || (category === "execute" ? "command" : "file")}`;
-  if (state === "failed") return `${label} · Failed`;
-  if (state === "attempted") return `${label} · Unconfirmed`;
+  const label = toolActivityLabel(category, target);
+  if (state === "failed") return t("{purpose} · Failed", { purpose: label });
+  if (state === "attempted") return t("{purpose} · Unconfirmed", { purpose: label });
   return label + exit;
+}
+
+function toolActivityLabel(category: "read" | "search" | "execute", target: string): string {
+  if (category === "read") return t("Reading {target}", { target: target || t("file") });
+  if (category === "search") return t("Searching for {target}", { target: target || t("file") });
+  return t("Running {target}", { target: target || t("command") });
 }
 
 export function activityGroupSummary(
@@ -133,15 +139,15 @@ export function activityGroupSummary(
     categories.add(activityDescription(item.row).category);
   }
   const phrases = [];
-  if (categories.has("read")) phrases.push("Reading files");
-  if (categories.has("search")) phrases.push("Searching files");
-  if (categories.has("execute")) phrases.push("Running commands");
-  if (categories.has("other")) phrases.push("Using tools");
-  const base = phrases.map((phrase, i) => (i ? phrase.toLowerCase() : phrase)).join(", ") || "Thinking";
+  if (categories.has("read")) phrases.push(t("Reading files"));
+  if (categories.has("search")) phrases.push(t("Searching files"));
+  if (categories.has("execute")) phrases.push(t("Running commands"));
+  if (categories.has("other")) phrases.push(t("Using tools"));
+  const base = phrases.map((phrase, i) => (i ? phrase.toLowerCase() : phrase)).join(t(", ")) || t("Thinking");
   const notes = [
-    failed ? `${failed} failed` : "",
-    approvals ? "Approval needed" : "",
-    attempted ? `${attempted} unconfirmed` : "",
+    failed ? t("{count} failed", { count: failed }) : "",
+    approvals ? t("Approval needed") : "",
+    attempted ? t("{count} unconfirmed", { count: attempted }) : "",
   ].filter(Boolean);
   return {
     label: [base, ...notes].join(" · "),
@@ -152,7 +158,7 @@ export function activityGroupSummary(
 }
 
 export function thinkingLabel(live: boolean): string {
-  return live ? "Thinking" : "Thought";
+  return live ? t("Thinking") : t("Thought");
 }
 
 export function thinkingPresentation(text: string, live: boolean): { title: string; body: string } {
@@ -171,37 +177,99 @@ export function sessionPresentation(
   const result = toolBody(row.result);
   if (toolCategory(rowTool(row), rowArgs(row)) !== "session") return null;
   const action = call.interrupt === true ? "interrupt" : (call.action ?? result.action ?? "");
-  const actions: Record<string, [string, string]> = {
-    open: ["Creating", "create"],
-    write: ["Sending message to", "send message to"],
-    send_message: ["Sending message to", "send message to"],
-    followup_task: ["Continuing", "continue"],
-    read: ["Reading updates from", "read updates from"],
-    wait: ["Waiting on", "wait"],
-    interrupt: ["Interrupting", "interrupt"],
-    close: ["Closing", "close"],
-    list: ["Listing", "list"],
-    new: ["Starting", "start"],
-    fork: ["Forking into", "fork into"],
-  };
-  const verbs = actions[action];
-  if (!verbs) return null;
   const state = toolRowKind(row, status);
-  let label = verbs[0];
-  if (state === "failed") label = `Failed to ${verbs[1]}`;
-  else if (state === "attempted") label = `Tried to ${verbs[1]}`;
-  else if (state === "approval") label = `${row.pending ? "Approval needed" : "Approval requested"} to ${verbs[1]}`;
-  const target =
-    result.title ||
-    call.name ||
-    call.target ||
-    result.sessionId ||
-    ({ open: "subagent", new: "session", fork: "session", list: "sessions" } as Record<string, string>)[action] ||
-    "subagents";
+  const phases: Record<string, string> = { approval: row.pending ? "needed" : "requested", ok: "running" };
+  const label = sessionActionLabel(action, phases[state] ?? state);
+  if (!label) return null;
+  const target = result.title || call.name || call.target || result.sessionId || sessionTargetLabel(action);
   const preview = ["write", "send_message", "followup_task"].includes(action)
     ? (call.text ?? call.task ?? "").replace(/\s+/g, " ").trim()
     : "";
   return { label, target, preview };
+}
+
+function sessionTargetLabel(action: string): string {
+  if (action === "open") return t("subagent");
+  if (action === "new" || action === "fork") return t("session");
+  if (action === "list") return t("sessions");
+  return t("subagents");
+}
+
+function sessionActionLabel(action: string, state: string): string | null {
+  const labels: Record<string, () => Record<string, string>> = {
+    open: () => ({
+      running: t("Creating"),
+      failed: t("Failed to create"),
+      attempted: t("Tried to create"),
+      needed: t("Approval needed to create"),
+      requested: t("Approval requested to create"),
+    }),
+    write: () => ({
+      running: t("Sending message to"),
+      failed: t("Failed to send message to"),
+      attempted: t("Tried to send message to"),
+      needed: t("Approval needed to send message to"),
+      requested: t("Approval requested to send message to"),
+    }),
+    followup_task: () => ({
+      running: t("Continuing"),
+      failed: t("Failed to continue"),
+      attempted: t("Tried to continue"),
+      needed: t("Approval needed to continue"),
+      requested: t("Approval requested to continue"),
+    }),
+    read: () => ({
+      running: t("Reading updates from"),
+      failed: t("Failed to read updates from"),
+      attempted: t("Tried to read updates from"),
+      needed: t("Approval needed to read updates from"),
+      requested: t("Approval requested to read updates from"),
+    }),
+    wait: () => ({
+      running: t("Waiting on"),
+      failed: t("Failed to wait"),
+      attempted: t("Tried to wait"),
+      needed: t("Approval needed to wait"),
+      requested: t("Approval requested to wait"),
+    }),
+    interrupt: () => ({
+      running: t("Interrupting"),
+      failed: t("Failed to interrupt"),
+      attempted: t("Tried to interrupt"),
+      needed: t("Approval needed to interrupt"),
+      requested: t("Approval requested to interrupt"),
+    }),
+    close: () => ({
+      running: t("Closing"),
+      failed: t("Failed to close"),
+      attempted: t("Tried to close"),
+      needed: t("Approval needed to close"),
+      requested: t("Approval requested to close"),
+    }),
+    list: () => ({
+      running: t("Listing"),
+      failed: t("Failed to list"),
+      attempted: t("Tried to list"),
+      needed: t("Approval needed to list"),
+      requested: t("Approval requested to list"),
+    }),
+    new: () => ({
+      running: t("Starting"),
+      failed: t("Failed to start"),
+      attempted: t("Tried to start"),
+      needed: t("Approval needed to start"),
+      requested: t("Approval requested to start"),
+    }),
+    fork: () => ({
+      running: t("Forking into"),
+      failed: t("Failed to fork into"),
+      attempted: t("Tried to fork into"),
+      needed: t("Approval needed to fork into"),
+      requested: t("Approval requested to fork into"),
+    }),
+  };
+  const table = labels[action === "send_message" ? "write" : action];
+  return table ? (table()[state] ?? null) : null;
 }
 
 export function activityGroups(items: TimelineItem[]): TimelineItem[][] {

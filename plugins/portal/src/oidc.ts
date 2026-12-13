@@ -1,4 +1,5 @@
 import type { EmailAdmission } from "../../chassis/src/external-members.ts";
+import { postAsClient, type AssertionSigner } from "../../chassis/src/client-assertion.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { createRemoteJWKSet, customFetch, jwtVerify, type JWTPayload } from "jose";
 
@@ -10,6 +11,7 @@ export interface OidcConfig {
   userinfoEndpoint: string;
   clientId: string;
   clientSecret: string;
+  assertion?: AssertionSigner | undefined;
   scopes: string;
   redirectUri: string;
   issuer: string;
@@ -31,7 +33,10 @@ export function pkcePair(): { verifier: string; challenge: string } {
   return { verifier, challenge };
 }
 
-export function buildAuthorizeUrl(cfg: OidcConfig, args: { state: string; nonce: string; challenge: string }): string {
+export function buildAuthorizeUrl(
+  cfg: OidcConfig,
+  args: { state: string; nonce: string; challenge: string; prompt?: "login" },
+): string {
   const u = new URL(cfg.authEndpoint);
   u.searchParams.set("response_type", "code");
   u.searchParams.set("client_id", cfg.clientId);
@@ -41,7 +46,8 @@ export function buildAuthorizeUrl(cfg: OidcConfig, args: { state: string; nonce:
   u.searchParams.set("nonce", args.nonce);
   u.searchParams.set("code_challenge", args.challenge);
   u.searchParams.set("code_challenge_method", "S256");
-  if (cfg.prompt) u.searchParams.set("prompt", cfg.prompt);
+  const prompt = args.prompt ?? cfg.prompt;
+  if (prompt) u.searchParams.set("prompt", prompt);
   if (cfg.expectedTeamId) u.searchParams.set("team", cfg.expectedTeamId);
   if (cfg.hostedDomain) u.searchParams.set("hd", cfg.hostedDomain);
   return u.toString();
@@ -57,22 +63,18 @@ export async function exchangeCode(
   args: { code: string; codeVerifier: string },
   fetchImpl: FetchLike = fetch,
 ): Promise<TokenResponse> {
-  const body = new URLSearchParams({
-    grant_type: "authorization_code",
-    code: args.code,
-    redirect_uri: cfg.redirectUri,
-    code_verifier: args.codeVerifier,
-  });
-  const basic = Buffer.from(`${cfg.clientId}:${cfg.clientSecret}`).toString("base64");
-  const r = await fetchImpl(cfg.tokenEndpoint, {
-    method: "POST",
-    headers: {
-      "content-type": "application/x-www-form-urlencoded",
-      authorization: `Basic ${basic}`,
-      accept: "application/json",
+  const r = await postAsClient(
+    fetchImpl,
+    cfg.tokenEndpoint,
+    { id: cfg.clientId, secret: cfg.clientSecret, assertion: cfg.assertion },
+    {
+      grant_type: "authorization_code",
+      code: args.code,
+      redirect_uri: cfg.redirectUri,
+      code_verifier: args.codeVerifier,
     },
-    body: body.toString(),
-  });
+    { headers: { accept: "application/json" } },
+  );
   const json = await readJson(r, "token endpoint");
   if (!r.ok) throw new Error(`token exchange failed: HTTP ${r.status}`);
   if (json.ok === false) throw new Error(`token exchange failed: ${String(json.error ?? "ok:false")}`);

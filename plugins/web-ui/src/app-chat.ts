@@ -11,6 +11,7 @@ import { storedFlag, storeFlag } from "./sessions";
 import { appState } from "./shell-state";
 import { tip } from "./tooltip";
 import { brandName, workingWave } from "./ui";
+import { t } from "./i18n.ts";
 
 const OPEN_KEY = "web-ui:app-chat-open:";
 
@@ -59,7 +60,7 @@ class AppChat extends LitElement {
         open: this.open,
         working: this.working,
         hidden: this.open,
-        text: "Chat",
+        text: t("Chat"),
         press: () => this.setOpen(true),
       })}
       <aside
@@ -69,13 +70,13 @@ class AppChat extends LitElement {
         @keydown=${(event: KeyboardEvent) => escapePane(event, this.conversation, () => this.setOpen(false))}
       >
         <header class="app-chat-head">
-          <span class="app-chat-title">Chat</span>
+          <span class="app-chat-title">${t("Chat")}</span>
           <button
             class="icon-btn subtle compact"
             type="button"
             aria-expanded="true"
-            aria-label="Collapse chat"
-            ${tip("Collapse chat")}
+            aria-label=${t("Collapse chat")}
+            ${tip(t("Collapse chat"))}
             @click=${() => this.setOpen(false)}
           >
             ${icon(ChevronDown, 16)}
@@ -131,7 +132,7 @@ class AppChat extends LitElement {
 
 if (!customElements.get("qm-app-chat")) customElements.define("qm-app-chat", AppChat);
 
-const chatLabel = (): string => `Chat with ${brandName()} about this app`;
+const chatLabel = (): string => t("Chat with {name} about this app", { name: brandName() });
 
 export function appChatButton(opts: {
   cls: string;

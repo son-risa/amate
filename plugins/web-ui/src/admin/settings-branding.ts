@@ -17,7 +17,7 @@ const fields = [
     "500",
     "https://acme.slack.com/archives/C0123",
   ],
-];
+] as const;
 
 export function brandingCard(s: SettingsState) {
   return html`<section class=${cardClass(s, "sv-customize", { "setting-row": true })} id="card-branding">

@@ -14,6 +14,7 @@ const { publicKey, privateKey } = await generateKeyPair("EdDSA");
 const jwk = { ...(await exportJWK(publicKey)), kid: "test-key" };
 let admission: unknown = { allowed: true, appOnly: true };
 let coreStatus = 200;
+let tokenStatus = 200;
 let nonce = "";
 const email = "guest@partner.test";
 const seen: Array<{ path: string; headers: Record<string, unknown> }> = [];
@@ -23,6 +24,10 @@ const upstream = createServer((req, res) => {
     res.setHeader("content-type", "application/json");
     if (path === "/keys") return void res.end(JSON.stringify({ keys: [jwk] }));
     if (path === "/token") {
+      if (tokenStatus !== 200) {
+        res.statusCode = tokenStatus;
+        return void res.end(JSON.stringify({ error: "server_error" }));
+      }
       const idToken = await new SignJWT({ nonce })
         .setProtectedHeader({ alg: "EdDSA", kid: "test-key" })
         .setIssuer(upstreamUrl)
@@ -81,7 +86,7 @@ function appCookie() {
   const now = Math.floor(Date.now() / 1000);
   return `portal_session=${seal({ k: "session", sub: email, org: "acme", appOnly: true, iat: now - 7200, exp: now + 3600 }, sessionKey)}`;
 }
-async function signIn(cookie = "") {
+async function signIn(cookie = "", language = "") {
   const login = await fetch(`${base}/auth/login?returnTo=${encodeURIComponent("https://demo.apps.example.test/")}`, {
     headers: { cookie },
     redirect: "manual",
@@ -94,7 +99,7 @@ async function signIn(cookie = "") {
   const tmp = open(readCookie(tmpCookie, "portal_oidc_tmp"), tmpKey)!;
   nonce = tmp.nonce as string;
   return fetch(`${base}/auth/callback?code=test&state=${tmp.state}`, {
-    headers: { cookie: `${tmpCookie}; ${cookie}` },
+    headers: { cookie: `${tmpCookie}; ${cookie}`, ...(language ? { "accept-language": language } : {}) },
     redirect: "manual",
   });
 }
@@ -181,6 +186,58 @@ test("app-only sessions cannot reach or renew on any ordinary portal surface", a
   );
 });
 
+test("a browser opening an ordinary screen with an app-only sign-in gets a page in its language, not raw JSON", async () => {
+  const before = seen.length;
+  for (const path of ["/", "/settings/", "/d/demo/"]) {
+    const response = await fetch(`${base}${path}`, {
+      headers: { cookie: appCookie(), accept: "text/html,application/xhtml+xml", "accept-language": "ja" },
+      redirect: "manual",
+    });
+    assert.equal(response.status, 403, path);
+    assert.match(response.headers.get("content-type") ?? "", /^text\/html/);
+    assert.equal(response.headers.get("set-cookie"), null, "no renewal or broader session");
+    const page = await response.text();
+    assert.ok(page.includes("このログインで開けるのは、共有されたアプリだけです"), page);
+    assert.ok(page.includes(email));
+    assert.ok(page.includes('<p class="account">'), "signed-in account uses the card's account box");
+    assert.ok(!page.includes("app_only_session"));
+    assert.ok(page.includes('href="/auth/login?provider=primary&amp;prompt=login"'));
+    assert.ok(page.includes("別のアカウントでログインする"));
+  }
+  for (const language of ["en", "fr-FR,fr;q=0.9", ""]) {
+    const response = await fetch(`${base}/`, {
+      headers: { cookie: appCookie(), accept: "text/html", ...(language ? { "accept-language": language } : {}) },
+      redirect: "manual",
+    });
+    const page = await response.text();
+    assert.equal(response.status, 403);
+    assert.ok(page.includes("This sign-in opens shared apps only"), language);
+    assert.ok(page.includes("Sign in with a different account"), language);
+    assert.ok(!/[\u3040-\u30ff]/.test(page), `no Japanese for accept-language "${language}"`);
+  }
+  const post = await fetch(`${base}/`, {
+    method: "POST",
+    headers: { cookie: appCookie(), origin, accept: "text/html" },
+    redirect: "manual",
+  });
+  assert.equal(post.status, 403);
+  assert.equal(((await post.json()) as { error: string }).error, "app_only_session");
+  assert.equal(seen.length, before, "nothing reaches the upstream");
+});
+
+test("the different-account link asks the identity provider to sign in again, and only that prompt passes through", async () => {
+  for (const [query, want] of [
+    ["?prompt=login", "login"],
+    ["", null],
+    ["?prompt=none", null],
+    ["?prompt=consent", null],
+  ] as const) {
+    const login = await fetch(`${base}/auth/login${query}`, { headers: { cookie: appCookie() }, redirect: "manual" });
+    assert.equal(login.status, 302, query);
+    assert.equal(new URL(login.headers.get("location")!).searchParams.get("prompt"), want, query);
+  }
+});
+
 test("app-only websocket upgrades are refused before any upstream request", async () => {
   await new Promise<void>((resolve, reject) => {
     const req = request(
@@ -226,4 +283,17 @@ test("app-only cookies reach only the app gateway and retain logout and reauthen
   const logout = await fetch(`${base}/auth/logout`, { method: "POST", headers: { cookie: appCookie(), origin } });
   assert.equal(logout.status, 200);
   assert.match(logout.headers.get("set-cookie")!, /portal_session=;/);
+});
+
+test("a provider failure the catalog cannot translate shows the fixed sentence, not the raw English", async () => {
+  tokenStatus = 500;
+  try {
+    const response = await signIn("", "ja");
+    assert.equal(response.status, 400);
+    const page = await response.text();
+    assert.ok(page.includes("ログインに失敗しました"), "the reader sees the translated fixed sentence");
+    assert.ok(!page.includes("token exchange failed"), "the provider's raw error stays out of the page");
+  } finally {
+    tokenStatus = 200;
+  }
 });

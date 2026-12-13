@@ -9,6 +9,7 @@ import {
   connectOtherWorkspaceHtml,
   connectWrongAccountHtml,
 } from "./pages.ts";
+import { htmlLang, translatorFor, type Translate } from "./i18n.ts";
 import type { SessionClaims } from "./session.ts";
 import type { WorkspaceLink } from "./tenant-choice.ts";
 
@@ -33,13 +34,15 @@ export function createConnectorCallback(deps: ConnectorCallbackDeps) {
     url: URL,
     provider: string,
     session: SessionClaims,
+    t: Translate,
+    lang: string,
   ): Promise<void> {
     const path = withSourceAuthNonce(`${url.pathname}${url.search}`, deps.signingSecret);
     let r: Response;
     try {
       const state = (url.searchParams.get("state") ?? "").trim();
       const identity = await deps.identity(req, session, state ? { kind: "oauth_flow", id: state } : null);
-      if (!identity) return deps.page(res, 403, connectOtherWorkspaceHtml());
+      if (!identity) return deps.page(res, 403, connectOtherWorkspaceHtml(t, lang));
       r = await fetch(`${deps.core}${path}`, {
         headers: { ...signedHeaders(deps.signingSecret, "GET", path), ...identity },
         redirect: "manual",
@@ -49,7 +52,11 @@ export function createConnectorCallback(deps: ConnectorCallbackDeps) {
       return deps.page(
         res,
         502,
-        connectErrorHtml("We couldn't reach the connection service. Please try connecting again in a moment."),
+        connectErrorHtml(
+          t,
+          lang,
+          t("We couldn't reach the connection service. Please try connecting again in a moment."),
+        ),
       );
     }
     const location = r.headers.get("location");
@@ -76,15 +83,17 @@ export function createConnectorCallback(deps: ConnectorCallbackDeps) {
       data = {};
     }
     if (r.status === 403 && data.error === "wrong_recipient")
-      return deps.page(res, 403, connectWrongAccountHtml({ provider, label: data.label }));
+      return deps.page(res, 403, connectWrongAccountHtml(t, lang, { provider, label: data.label }));
     console.warn(`[portal] connector callback rejected (HTTP ${r.status}): ${body}`);
     return deps.page(
       res,
       r.status,
       connectErrorHtml(
+        t,
+        lang,
         data.error === "oauth_denied"
-          ? "Authorization was cancelled. Start connecting again when you're ready."
-          : "We couldn't complete this connection. Please start connecting again.",
+          ? t("Authorization was cancelled. Start connecting again when you're ready.")
+          : t("We couldn't complete this connection. Please start connecting again."),
       ),
     );
   }
@@ -98,9 +107,11 @@ export function createConnectorCallback(deps: ConnectorCallbackDeps) {
   ): Promise<boolean> {
     const params: Record<string, string> = {};
     if (req.method !== "GET" || !CALLBACK.test("GET", url.pathname, params)) return false;
+    const lang = htmlLang(req.headers["accept-language"]);
+    const t = translatorFor(req.headers["accept-language"]);
     if (!session) signIn();
-    else if (deps.impersonating(req, session)) deps.page(res, 403, connectImpersonatingHtml());
-    else await respond(req, res, url, params.provider ?? "", session);
+    else if (deps.impersonating(req, session)) deps.page(res, 403, connectImpersonatingHtml(t, lang));
+    else await respond(req, res, url, params.provider ?? "", session, t, lang);
     return true;
   };
 }

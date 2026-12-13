@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { composerInput } from "./composer-input";
 import type { MentionSource } from "./emoji-completion";
+import { t } from "./i18n.ts";
 
 export interface SlackSkin {
   avatar: () => TemplateResult;
@@ -29,9 +30,9 @@ export function slackComposerForm(
       ${view.attachments} ${view.avatar()}
       ${composerInput({
         value: view.draft,
-        placeholder: "Reply in thread…",
+        placeholder: t("Reply in thread…"),
         disabled: false,
-        label: `Reply in Slack as ${view.label}`,
+        label: view.label ? t("Reply in Slack as {name}", { name: view.label }) : t("Reply in Slack as yourself"),
         maxLength: 4000,
         mentions: view.mentions,
         onInput: view.onInput,

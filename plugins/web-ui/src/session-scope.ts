@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { ArrowUpLeft, GitFork } from "lucide";
+import { t } from "./i18n.ts";
 import { icon } from "./icons";
 import { tip } from "./tooltip";
 import { fireAndForgetMark } from "./fire-and-forget";
@@ -22,7 +23,7 @@ export function sessionTopbarTpl(o: SessionTopbarOpts): TemplateResult {
     return html`<button
         class="session-crumb as-link"
         type="button"
-        ${tip(`Open ${o.crumb}`)}
+        ${tip(t("Open {name}", { name: o.crumb }))}
         @click=${(e: Event) => {
           e.stopPropagation();
           o.onCrumb!();
@@ -38,7 +39,11 @@ export function sessionTopbarTpl(o: SessionTopbarOpts): TemplateResult {
         ? html`<button
             class="session-fork-badge"
             type="button"
-            ${tip(`Forked from ${o.fork.title}${o.fork.onClick ? ". Open the original" : ""}`)}
+            ${tip(
+              o.fork.onClick
+                ? t("Forked from {title}. Open the original", { title: o.fork.title })
+                : t("Forked from {title}", { title: o.fork.title }),
+            )}
             ?disabled=${!o.fork.onClick}
             @click=${(e: Event) => {
               e.stopPropagation();
@@ -58,8 +63,8 @@ export function sessionTopbarTpl(o: SessionTopbarOpts): TemplateResult {
           ? html`<button
                 class="session-parent-link"
                 type="button"
-                aria-label=${`Back to parent: ${o.parent.title}`}
-                ${tip(`Back to ${o.parent.title}`)}
+                aria-label=${t("Back to parent: {title}", { title: o.parent.title })}
+                ${tip(t("Back to {title}", { title: o.parent.title }))}
                 @click=${o.parent.onClick}
               >
                 ${icon(ArrowUpLeft, 15)}<span>${o.parent.title}</span>

@@ -1,10 +1,21 @@
 import type * as Sentry from "@sentry/node";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { parseSampleRate, SPAN_STATUS_ERROR } from "./timing.ts";
+import { basename } from "node:path";
+import { parseSampleRate, scopeTags, SPAN_STATUS_ERROR } from "./timing.ts";
 import { swallow } from "./errors.ts";
 
 export const FLUSH_MS = 2_000;
+const ERROR_TYPES = new Set([
+  "Error",
+  "TypeError",
+  "RangeError",
+  "ReferenceError",
+  "SyntaxError",
+  "URIError",
+  "EvalError",
+  "AggregateError",
+]);
 const UNTRACED_PATHS = new Set(["/healthz", "/readyz"]);
 const INTERNAL_SERVICE_URLS = ["CORE_API_URL", "AUTH_BROKER_UPSTREAM"];
 const KEPT_TRACE_DATA = new Set([
@@ -59,24 +70,62 @@ const KEPT_TRACE_DATA = new Set([
 ]);
 const RUN_TAGS = ["messaging.message.id", "qm.surface", "qm.origin", "qm.tenant"];
 const SENT_ROOTS = new Set(["http.server", "queue.process"]);
-const SQL_VERBS = new Set(
-  "SELECT INSERT UPDATE DELETE WITH BEGIN COMMIT ROLLBACK SAVEPOINT RELEASE CREATE ALTER DROP TRUNCATE SET RESET SHOW LISTEN UNLISTEN NOTIFY COPY LOCK VACUUM ANALYZE EXPLAIN DO CALL PREPARE EXECUTE DEALLOCATE DISCARD".split(
-    " ",
-  ),
-);
 const POOL_CHECKOUT = "pg-pool.connect";
 const IDLE_CHECKOUT_SECONDS = 0.001;
 const HTTP_METHODS = new Set("GET HEAD POST PUT PATCH DELETE OPTIONS CONNECT TRACE".split(" "));
-const SPAN_STATUS_NAMES = new Set<unknown>(
-  "cancelled unknown_error invalid_argument deadline_exceeded not_found already_exists permission_denied resource_exhausted failed_precondition aborted out_of_range unimplemented internal_error unavailable data_loss unauthenticated".split(
-    " ",
-  ),
-);
 type SamplingContext = Parameters<NonNullable<Sentry.NodeOptions["tracesSampler"]>>[0];
 export const REQUEST_ID_HEADERS = ["fly-request-id", "render-request-id", "x-amzn-requestid", "x-request-id"];
 let client: typeof Sentry | undefined;
 let tracing = false;
 
+export function sanitizeErrorEvent(event: Sentry.ErrorEvent): Sentry.ErrorEvent {
+  const frames = (items: Sentry.StackFrame[] | undefined) =>
+    items?.map((frame) => ({
+      filename: frame.filename ? basename(frame.filename.split("?")[0]!) : undefined,
+      function: frame.function?.replace(/[^a-zA-Z0-9_.$<> [\]-]/g, "").slice(0, 160),
+      lineno: frame.lineno,
+      colno: frame.colno,
+      in_app: frame.in_app,
+    }));
+  const trace = event.contexts?.trace;
+  const dynamicSamplingContext = (
+    event.sdkProcessingMetadata as { dynamicSamplingContext?: Record<string, unknown> } | undefined
+  )?.dynamicSamplingContext;
+  return scrubTraceContext({
+    type: undefined,
+    event_id: event.event_id,
+    timestamp: event.timestamp,
+    platform: "node",
+    level: event.level,
+    environment: event.environment,
+    release: event.release,
+    tags: { service: event.tags?.service, deployment: event.tags?.deployment, error_code: event.tags?.error_code },
+    fingerprint: event.tags?.error_code ? ["{{ default }}", String(event.tags.error_code)] : undefined,
+    message: event.exception?.values?.length ? undefined : "Backend error; details retained in application logs",
+    exception: event.exception
+      ? {
+          values: event.exception.values?.map((exception) => ({
+            type: ERROR_TYPES.has(exception.type ?? "") ? exception.type : "Error",
+            value:
+              typeof event.tags?.error_code === "string"
+                ? event.tags.error_code
+                : "Details retained in application logs",
+            stacktrace: exception.stacktrace ? { frames: frames(exception.stacktrace.frames) } : undefined,
+            mechanism: exception.mechanism
+              ? {
+                  type: exception.mechanism.type,
+                  handled: exception.mechanism.handled,
+                }
+              : undefined,
+          })),
+        }
+      : undefined,
+    ...(trace?.trace_id && trace.span_id
+      ? { contexts: { trace: { trace_id: trace.trace_id, span_id: trace.span_id } } }
+      : {}),
+    ...(dynamicSamplingContext ? { sdkProcessingMetadata: { dynamicSamplingContext } } : {}),
+  });
+}
 interface RequestContext {
   surface: string;
   method: string;
@@ -91,73 +140,66 @@ export interface TraceCarrier {
   sentryTrace: string;
 }
 
-type StreamedSpan = Parameters<Parameters<typeof Sentry.withStreamedSpan>[0]>[0];
-type Envelope = Parameters<NonNullable<ReturnType<typeof Sentry.getClient>>["sendEnvelope"]>[0];
+type TransactionEvent = Parameters<NonNullable<Sentry.NodeOptions["beforeSendTransaction"]>>[0];
+type ErrorEvent = Parameters<NonNullable<Sentry.NodeOptions["beforeSend"]>>[0];
+type SpanData = Record<string, unknown>;
+
+function scrubData(data: SpanData | undefined): { statement?: unknown } {
+  if (!data) return {};
+  const statement = data["db.statement"] ?? data["db.query.text"];
+  for (const key of Object.keys(data)) if (!KEPT_TRACE_DATA.has(key)) delete data[key];
+  return { statement };
+}
 
 function firstWord(text: string | undefined, allowed: Set<string>): string | undefined {
   const word = /^[A-Za-z]+/.exec(text ?? "")?.[0]?.toUpperCase();
   return word && allowed.has(word) ? word : undefined;
 }
 
-function httpClientName(name: string): string {
-  const [method, target] = name.split(/\s+/, 2);
-  const verb = firstWord(method, HTTP_METHODS) ?? "HTTP";
-  try {
-    return `${verb} ${new URL(target ?? "").origin}`;
-  } catch {
-    return verb;
-  }
+function scrubTraceContext<T extends TransactionEvent | ErrorEvent>(event: T): T {
+  const metadata = event.sdkProcessingMetadata as { dynamicSamplingContext?: Record<string, unknown> } | undefined;
+  if (!metadata?.dynamicSamplingContext) return event;
+  const sentryClient = client?.getClient();
+  const options = sentryClient?.getOptions();
+  const sampleRate = event.contexts?.trace?.data?.["sentry.sample_rate"];
+  metadata.dynamicSamplingContext = Object.fromEntries(
+    Object.entries({
+      trace_id: event.contexts?.trace?.trace_id,
+      public_key: sentryClient?.getDsn()?.publicKey,
+      release: options?.release,
+      environment: options?.environment,
+      ...(event.type === "transaction"
+        ? { sampled: "true", sample_rate: typeof sampleRate === "number" ? String(sampleRate) : undefined }
+        : {}),
+    }).filter(([, value]) => typeof value === "string" && value),
+  );
+  return event;
 }
 
-function spanName(op: unknown, name: string, statement: unknown): string {
-  if (op === "http.client") return httpClientName(name);
-  if (op === "db") {
-    if (typeof statement !== "string" && name === POOL_CHECKOUT) return name;
-    return firstWord(typeof statement === "string" ? statement : undefined, SQL_VERBS) ?? "query";
-  }
-  if (op === "step.tool") return name;
-  return typeof op === "string" ? op : "span";
-}
-
-function scrubSpan(span: StreamedSpan): StreamedSpan {
-  const attributes: Record<string, unknown> = span.attributes ?? {};
-  const op = attributes["sentry.op"];
-  const statement = attributes["db.statement"] ?? attributes["db.query.text"];
-  for (const key of Object.keys(attributes)) if (!KEPT_TRACE_DATA.has(key)) delete attributes[key];
-  if ("sentry.status.message" in attributes && !SPAN_STATUS_NAMES.has(attributes["sentry.status.message"]))
-    attributes["sentry.status.message"] = "internal_error";
-  if (!span.is_segment) span.name = spanName(op, span.name, statement);
-  if (typeof statement === "string") attributes["db.query.text"] = span.name;
-  return span;
-}
-
-function ownTraceHeader(sdk: typeof Sentry): (envelope: Envelope) => void {
-  return (envelope) => {
-    const header = envelope[0] as { trace?: Record<string, unknown> };
-    if (!header.trace) return;
-    const sampleRate = header.trace.sample_rate;
-    delete header.trace;
-    try {
-      const payload = envelope[1][0]?.[1] as
-        { contexts?: { trace?: { trace_id?: string } }; items?: { trace_id?: string }[] } | undefined;
-      const spans = payload?.items;
-      const sentryClient = sdk.getClient();
-      const options = sentryClient?.getOptions();
-      header.trace = Object.fromEntries(
-        Object.entries({
-          trace_id: spans ? spans[0]?.trace_id : payload?.contexts?.trace?.trace_id,
-          public_key: sentryClient?.getDsn()?.publicKey,
-          release: options?.release,
-          environment: options?.environment,
-          sampled: spans ? "true" : undefined,
-          sample_rate:
-            spans && typeof sampleRate === "string" && parseSampleRate(sampleRate) > 0 ? sampleRate : undefined,
-        }).filter(([, value]) => typeof value === "string" && value),
-      );
-    } catch (error) {
-      swallow("tracing", error);
-    }
-  };
+function scrubTransaction(event: TransactionEvent): TransactionEvent | null {
+  const trace = event.contexts?.trace;
+  if (!SENT_ROOTS.has(trace?.op ?? "") || trace?.data?.["sentry.parent_span_already_sent"]) return null;
+  delete event.request;
+  delete event.user;
+  delete event.breadcrumbs;
+  scrubData(trace?.data as SpanData | undefined);
+  return scrubTraceContext({
+    type: event.type,
+    event_id: event.event_id,
+    transaction: event.transaction,
+    transaction_info: event.transaction_info,
+    start_timestamp: event.start_timestamp,
+    timestamp: event.timestamp,
+    platform: event.platform,
+    environment: event.environment,
+    release: event.release,
+    sdk: event.sdk,
+    tags: scopeTags(event.tags ?? {}),
+    contexts: { trace },
+    measurements: event.measurements,
+    spans: [],
+    sdkProcessingMetadata: event.sdkProcessingMetadata,
+  });
 }
 
 function untracedRequest(
@@ -200,7 +242,7 @@ export function initializeErrorReporting(
   const deployment = env.SENTRY_DEPLOYMENT ?? env.ORG_ID ?? env.CORE_ORG_ID;
   sdk.init({
     dsn: env.SENTRY_DSN,
-    environment: env.SENTRY_ENVIRONMENT ?? env.NODE_ENV ?? "development",
+    environment: env.SENTRY_ENVIRONMENT ?? "development",
     release: env.SENTRY_RELEASE ?? env.GIT_SHA,
     serverName: "",
     defaultIntegrations: false,
@@ -223,30 +265,22 @@ export function initializeErrorReporting(
             }),
             sdk.nativeNodeFetchIntegration({ breadcrumbs: false, ignoreOutgoingRequests: () => !sdk.getActiveSpan() }),
             sdk.postgresIntegration({ ignoreConnectSpans: true }),
-            sdk.spanStreamingIntegration(),
           ]
         : []),
     ],
     skipOpenTelemetrySetup: !traced,
     registerEsmLoaderHooks: false,
-    ...(traced
-      ? {
-          traceLifecycle: "stream",
-          tracesSampler: sampler(tracesSampleRate),
-          beforeSendSpan: sdk.withStreamedSpan(scrubSpan),
-        }
-      : {}),
+    ...(traced ? { tracesSampler: sampler(tracesSampleRate), beforeSendTransaction: scrubTransaction } : {}),
     tracePropagationTargets: traced ? internalTraceTargets(env) : [],
+    sendDefaultPii: false,
+    maxBreadcrumbs: 0,
     attachStacktrace: true,
     sendClientReports: false,
     initialScope: { tags: { service, deployment } },
+    beforeSend: sanitizeErrorEvent,
     shutdownTimeout: FLUSH_MS,
   });
   sdk.addEventProcessor(tagActiveRequest);
-  if (traced) {
-    sdk.getGlobalScope().setAttributes({ "service.name": service, deployment });
-    sdk.getClient()?.on("beforeEnvelope", ownTraceHeader(sdk));
-  }
   client = sdk;
   tracing = traced;
   process.on("unhandledRejection", (reason: unknown) => {
@@ -261,9 +295,25 @@ export function initializeErrorReporting(
   });
 }
 
+const STARTUP_GRACE_MS = 5 * 60_000;
+const DB_CONNECT_TIMEOUT = /timeout exceeded when trying to connect|Connection terminated due to connection timeout/;
+
+export function isStartupDbConnectTimeout(error: unknown, uptimeMs = process.uptime() * 1000): boolean {
+  if (uptimeMs >= STARTUP_GRACE_MS) return false;
+  let current: unknown = error;
+  for (let depth = 0; current instanceof Error && depth < 5; depth++) {
+    if (DB_CONNECT_TIMEOUT.test(current.message)) return true;
+    current = current.cause;
+  }
+  return false;
+}
+
 export function reportBackendError(error: unknown, code?: string, extra?: Record<string, unknown>): string | undefined {
+  if (isStartupDbConnectTimeout(error)) return undefined;
   return client?.captureException(error, {
-    ...(code ? { tags: { error_code: code }, fingerprint: ["{{ default }}", code] } : {}),
+    ...(code && /^[a-zA-Z0-9_.:-]{1,120}$/.test(code)
+      ? { tags: { error_code: code }, fingerprint: ["{{ default }}", code] }
+      : {}),
     ...(extra ? { extra } : {}),
   });
 }

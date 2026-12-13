@@ -212,9 +212,18 @@ by guesswork risks landing on a public suffix browsers refuse.
 
 Non-secret (`[env]`): `PORT` (8097 local / 8080 image), `PUBLIC_WEB_URL`, `CORE_API_URL`,
 `CORE_ORG_ID`,
-`OIDC_AUTH_ENDPOINT` / `OIDC_TOKEN_ENDPOINT` / `OIDC_USERINFO_ENDPOINT` / `OIDC_ISSUER` /
-`OIDC_JWKS_URI` / `OIDC_SCOPES` / `OIDC_CLIENT_ID`, `PORTAL_EXPECTED_TEAM_ID`,
+`OIDC_ISSUER` / `OIDC_SCOPES` / `OIDC_CLIENT_ID`, `PORTAL_EXPECTED_TEAM_ID`,
 `PORTAL_SESSION_TTL_S`, `PORTAL_SESSION_MAX_TTL_S`. `PORTAL_SESSION_MAX_TTL_S` caps a session's total life from authentication; it defaults to the larger of 30 days and `PORTAL_SESSION_TTL_S`, and boot fails if it is set below the TTL.
+The endpoints come from the issuer's own discovery document, fetched once at boot, so
+`OIDC_ISSUER` is normally the only address you set. `OIDC_AUTH_ENDPOINT`,
+`OIDC_TOKEN_ENDPOINT`, `OIDC_USERINFO_ENDPOINT`, `OIDC_JWKS_URI` and
+`OIDC_END_SESSION_ENDPOINT` each override the discovered value for that one endpoint, for a
+provider that publishes nothing or one you need pointed elsewhere. Discovery is skipped for
+the Slack default, an endpoint on a different scheme than the issuer is ignored, and a
+document that names a different issuer is refused outright. Discovery is retried a few times
+at boot; if it still fails and an endpoint has no explicit value, the portal refuses to start
+and says so, rather than sending people to the Slack defaults those fields still hold.
+
 There is no `PORTAL_ADMIN_PRINCIPALS` — admin
 access is derived from the core (see the security model above).
 `PORTAL_API_ALLOWED_ORIGINS` (default empty) opens the chat API to other first-party origins;

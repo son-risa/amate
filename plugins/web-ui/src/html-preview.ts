@@ -5,6 +5,7 @@ import { animateDetailsToggle } from "./details-motion";
 import { trapDialogFocus } from "./dialog-focus";
 import { icon } from "./icons";
 import { fileLabel } from "./ui";
+import { t } from "./i18n.ts";
 
 const collapsed = new Set<string>();
 
@@ -69,10 +70,10 @@ export function htmlPreviewCard(name: string, src: string, size?: number, href?:
           <span class="activity-chevron">${icon(ChevronRight, 14)}</span>
           <span class="file-html-title">${fileLabel(name, size)}</span>
           <span class="file-html-actions">
-            ${href ? html`<a href=${href} download=${name}>${icon(Download, 14)} Download</a>` : nothing}
+            ${href ? html`<a href=${href} download=${name}>${icon(Download, 14)} ${t("Download")}</a>` : nothing}
             <button type="button" @click=${onToggleClick}>
-              <span class="file-html-expand">${icon(Maximize2, 14)} Expand</span>
-              <span class="file-html-close">${icon(X, 14)} Close</span>
+              <span class="file-html-expand">${icon(Maximize2, 14)} ${t("Expand")}</span>
+              <span class="file-html-close">${icon(X, 14)} ${t("Close")}</span>
             </button>
           </span>
         </summary>

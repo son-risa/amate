@@ -2,6 +2,8 @@ import { html, nothing } from "lit";
 import {
   badge,
   card,
+  dataCell,
+  datum,
   empty,
   load,
   skeleton,
@@ -14,6 +16,7 @@ import {
 import type { AdminPage } from "./sections.ts";
 import { orgWide, plural, scopeName, scopeRows, scopeSelect } from "./activity.ts";
 import { searchPage } from "./artifacts.ts";
+import { locale } from "../i18n.ts";
 
 type Row = Record<string, any>;
 const repo = (url: string) =>
@@ -72,11 +75,11 @@ export async function mount(page: AdminPage) {
   const paint = searchPage(page, { ...header, count }, (q) => {
     const shown = skills.filter((s) => !q || [s.name || s.id, s.description].join(" ").toLowerCase().includes(q));
     const rowsOf = shown.map((s) => [
-      { node: stacked(s.name || s.id, s.description || s.id) },
-      ...(all ? [{ text: scopeName(s.ownerScopeId), cls: "mono" }] : []),
+      { node: stacked(s.name || s.id, s.description || s.id), raw: true },
+      ...(all ? [dataCell(scopeName(s.ownerScopeId), "mono")] : []),
       { text: s.status || "unknown", cls: "subline" },
-      { text: createdBy(s), cls: "mono" },
-      { text: s.lastUsedAt ? new Date(s.lastUsedAt).toLocaleString() : "never", cls: "num" },
+      { text: createdBy(s), cls: "mono", raw: Boolean(s.pack || (s.createdBy && !s.createdBy.startsWith("system:"))) },
+      { text: s.lastUsedAt ? new Date(s.lastUsedAt).toLocaleString(locale()) : "never", cls: "num" },
       {
         node: html`<button
           type="button"
@@ -110,19 +113,19 @@ function skillCard(k: Row, group: Row[], remove: (s: Row) => void) {
     (k.pack && "from " + repo(k.pack.url)) ||
     (k.createdBy?.startsWith("system:") ? "built-in" : "by " + (k.createdBy || "None"));
   return card(
-    k.name || k.id,
+    datum(k.name || k.id),
     "",
     html`<div class="badges">
         ${badge(k.status || "unknown")}${badge("v" + k.version, "muted")}${badge(by, "muted")}
       </div>
-      ${k.description ? html`<p class="metric-note">${k.description}</p>` : nothing}
+      ${k.description ? html`<p class="metric-note" data-i18n-skip>${k.description}</p>` : nothing}
       ${card(
         "Scopes (" + group.length + ")",
         "Every scope this skill is installed in. Remove takes it out of that scope only.",
         table(
           ["Scope", "Status", "Version", ""],
           group.map((g) => [
-            { text: scopeName(g.ownerScopeId), cls: "mono" },
+            dataCell(scopeName(g.ownerScopeId), "mono"),
             g.status || "unknown",
             { text: g.version != null ? "v" + g.version : "None", cls: "num" },
             {
@@ -140,7 +143,7 @@ function skillCard(k: Row, group: Row[], remove: (s: Row) => void) {
         table(
           ["Capability", "Status"],
           (k.requiredCapabilities || []).map((cap: string) => [
-            { text: cap, cls: "mono" },
+            dataCell(cap, "mono"),
             { node: granted.includes(cap) ? badge("granted", "ok") : badge("not granted", "warn") },
           ]),
           "Requires no capabilities.",
@@ -151,7 +154,7 @@ function skillCard(k: Row, group: Row[], remove: (s: Row) => void) {
           ? card(
               "Approvals",
               "Reviewers who signed off on this skill.",
-              html`<p class="mono">${k.approvals.join(", ")}</p>`,
+              html`<p class="mono" data-i18n-skip>${k.approvals.join(", ")}</p>`,
             )
           : nothing
       }
@@ -223,7 +226,10 @@ function packCard(page: AdminPage, packs: Row[], reload: () => void, paint: () =
   };
   const status = (p: Row) =>
     s.statuses.get(p.id) ||
-    (p.lastImport?.status === "error" && { text: "error: " + (p.lastImport.error || "sync failed"), tone: "err" }) ||
+    (p.lastImport?.status === "error" && {
+      text: p.lastImport.error ? "error: " + p.lastImport.error : "sync failed",
+      tone: "err",
+    }) ||
     (p.updateAvailable && { text: "update available", tone: "dirty" }) || {
       text: p.lastImport ? "up to date" : "not imported",
       tone: "muted",
@@ -232,7 +238,7 @@ function packCard(page: AdminPage, packs: Row[], reload: () => void, paint: () =
     const st = status(p);
     return [
       {
-        node: html`<span class="pack-name" title=${p.url}
+        node: html`<span class="pack-name" title=${p.url} data-i18n-skip
           ><strong>${repo(p.url)}</strong
           >${p.ref ? html`<span class="subline"> @ ${p.ref.slice(0, 10)}</span>` : nothing}</span
         >`,
@@ -342,7 +348,11 @@ async function browse(page: AdminPage, pack: Row, reload: () => void, paint: () 
           >
             ${[{ scopeId: page.orgScope }, ...scopes.filter((r) => !r.scopeId.startsWith("org:"))].map(
               (r) =>
-                html`<option value=${r.scopeId} ?selected=${targets.includes(r.scopeId)}>
+                html`<option
+                  value=${r.scopeId}
+                  ?selected=${targets.includes(r.scopeId)}
+                  ?data-i18n-skip=${!r.scopeId.startsWith("org:")}
+                >
                   ${r.scopeId.startsWith("org:") ? "org-wide" : scopeName(r.scopeId)}
                 </option>`,
             )}
@@ -360,7 +370,7 @@ async function browse(page: AdminPage, pack: Row, reload: () => void, paint: () 
                 @change=${(e: Event) => selected[(e.target as HTMLInputElement).checked ? "add" : "delete"](r.upstreamName)}
               />`,
             },
-            { node: stacked(r.upstreamName, r.normalized?.manifest?.description || "") },
+            { node: stacked(r.upstreamName, r.normalized?.manifest?.description || ""), raw: true },
             { node: rowBadge(r) },
           ]),
           "No skills found in this pack.",

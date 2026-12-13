@@ -1,4 +1,5 @@
 import { html } from "lit";
+import { locale } from "../i18n.ts";
 
 const DAY = 86400000;
 const PARTS = [
@@ -9,9 +10,9 @@ const PARTS = [
   ["webhook", "Webhooks"],
   ["monitor", "Monitors"],
 ] as const;
-const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usd = (n: number) => "$" + n.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const date = (ms: number) =>
-  new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  new Date(ms).toLocaleDateString(locale(), { month: "short", day: "numeric", timeZone: "UTC" });
 
 export function spendChart(data: any) {
   const from = Date.parse(data.window.from);

@@ -4,6 +4,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { ArrowUpRight, X } from "lucide";
 import { icon } from "./icons";
 import type { SuggestedActivity } from "../../chassis/src/suggested-activities.ts";
+import { t } from "./i18n.ts";
 
 const icons: Record<string, string> = {
   schedule: "⏰",
@@ -104,7 +105,7 @@ export function suggestedActivities(
   const empty = !activities.length;
   return html`<section
     class="suggested-activities ${collapsed ? "is-collapsed" : ""} ${empty ? "is-empty" : ""}"
-    aria-label="Suggested activities"
+    aria-label=${t("Suggested activities")}
     aria-hidden=${collapsed || empty ? "true" : "false"}
     ?inert=${collapsed}
   >
@@ -124,7 +125,7 @@ export function suggestedActivities(
                   >${activity.icon === "yc" ? html`<span class="suggested-activity-yc">Y</span>` : (icons[activity.icon] ?? activity.icon)}</span
                 >
                 <span class="suggested-activity-title">${activity.title}</span>
-                ${activity.source ? html`<span class="suggested-activity-note ${fresh?.has(activity.id) ? "is-new" : ""}">${fresh?.has(activity.id) ? "New · " : ""}${activity.source}</span>` : nothing}
+                ${activity.source ? html`<span class="suggested-activity-note ${fresh?.has(activity.id) ? "is-new" : ""}">${fresh?.has(activity.id) ? t("New · ") : ""}${activity.source}</span>` : nothing}
                 ${onDismiss ? nothing : html`<span class="suggested-activity-go" aria-hidden="true">${icon(ArrowUpRight, 13)}</span>`}
               </button>
               ${
@@ -132,8 +133,8 @@ export function suggestedActivities(
                   ? html`<button
                       type="button"
                       class="suggested-activity-dismiss"
-                      aria-label="Dismiss suggestion: ${activity.title}"
-                      title="Dismiss"
+                      aria-label=${t("Dismiss suggestion: {title}", { title: activity.title })}
+                      title=${t("Dismiss")}
                       ?disabled=${collapsed}
                       @click=${(event: Event) => dismiss(event, activity, onDismiss)}
                     >

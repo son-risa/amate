@@ -2,7 +2,7 @@ import { html, nothing, render } from "lit";
 import { copyText, relTime } from "../ui.ts";
 import { formatMessageTime } from "../message-time.ts";
 import type { AdminPage } from "./sections.ts";
-import { pageHeader, table, card, badge, skeletonCards, subline, matches } from "./shared.ts";
+import { pageHeader, table, card, badge, subline, matches, datum, dataCell, skeletonCards } from "./shared.ts";
 import { keychain } from "./keychain.ts";
 import { detail, grantOf, labelRole, userHref } from "./user-detail.ts";
 
@@ -234,10 +234,10 @@ function users(page: AdminPage, initial: any) {
                                 : page.href("history", { scope: "personal:" + u.principalId })
                             }
                             title=${u.principalId}
-                            >${u.displayName || html`<span class="mono">${u.principalId}</span>`}</a
+                            >${u.displayName ? datum(u.displayName) : html`<span class="mono">${datum(u.principalId)}</span>`}</a
                           >`
                         : html`<span title=${u.principalId}
-                            >${u.displayName || html`<span class="mono">${u.principalId}</span>`}</span
+                            >${u.displayName ? datum(u.displayName) : html`<span class="mono">${datum(u.principalId)}</span>`}</span
                           >`
                     }
                     ${u.kind === "app" ? badge("app") : ""}
@@ -276,10 +276,10 @@ function users(page: AdminPage, initial: any) {
               (data.externalUsers || [])
                 .filter((m: any) => matches(filter, m.email, m.role, m.invitedBy || "", m.status))
                 .map((m: any) => [
-                  { text: m.email, cls: "mono" },
+                  dataCell(m.email, "mono"),
                   { node: subline(labelRole(m.role)) },
                   m.expiresAt === null ? "No expiration" : formatMessageTime(m.expiresAt),
-                  m.invitedBy || "-",
+                  m.invitedBy ? dataCell(m.invitedBy) : "-",
                   { node: badge(m.status === "active" ? "Active" : "Expired", m.status === "active" ? "ok" : "warn") },
                   (page.fullAdmin || m.role !== "org_admin") &&
                   (m.status === "active" || (m.kind !== "teammate" && Date.now() - m.expiresAt >= 86400000))

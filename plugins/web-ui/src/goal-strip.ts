@@ -1,3 +1,5 @@
+import { locale, t } from "./i18n.ts";
+
 export interface GoalStripState {
   objective: string;
   status: "active" | "paused" | "complete" | "cancelled";
@@ -14,9 +16,9 @@ export function goalFloorLabel(floor: Record<string, unknown> | null): string | 
   const ms = num(floor.minMs);
   if (ms !== null) parts.push(goalElapsedLabel(0, ms));
   const turns = num(floor.minTurns);
-  if (turns !== null) parts.push(`${turns} turns`);
+  if (turns !== null) parts.push(t("{n} turns", { n: turns }));
   const tokens = num(floor.minTokens);
-  if (tokens !== null) parts.push(`${tokens.toLocaleString()} tokens`);
+  if (tokens !== null) parts.push(t("{n} tokens", { n: tokens.toLocaleString(locale()) }));
   const usd = num(floor.minUsd);
   if (usd !== null) parts.push(`$${usd}`);
   return parts.length ? parts.join(", ") : null;
@@ -40,6 +42,6 @@ export function goalObjectiveLabel(objective: string, max = 120): string {
 }
 
 export function goalWorkedLabel(workedMs: number, floor?: string | null): string {
-  const worked = `${goalElapsedLabel(0, workedMs)} worked`;
-  return floor ? `${worked} · ${floor} floor` : worked;
+  const worked = t("{elapsed} worked", { elapsed: goalElapsedLabel(0, workedMs) });
+  return floor ? t("{worked} · {floor} floor", { worked, floor }) : worked;
 }

@@ -6,6 +6,7 @@ import { activityDescription, activityLabel, sessionPresentation, thinkingPresen
 import type { WorkBlock } from "./core-bridge";
 import { BookOpen, Bot, Brain, ChevronRight, MessageSquare, RefreshCw, RotateCcw, Search, type IconNode } from "lucide";
 import { icon } from "./icons";
+import { t } from "./i18n.ts";
 import { proddedReason, retractedReason } from "./items";
 import { messageWorkTimeline, postSpeechText, rowArgs, rowTool, type TimelineItem, type ToolPayload } from "./timeline";
 import { sheenLabel } from "./ui";
@@ -15,7 +16,7 @@ export interface LiveStep {
   label: string;
 }
 
-export const THINKING_STEP: LiveStep = { icon: Brain, label: "Thinking" };
+export const thinkingStep = (): LiveStep => ({ icon: Brain, label: t("Thinking") });
 
 const STEP_FADE_MS = 420;
 
@@ -32,9 +33,9 @@ export function preStepWork(work: WorkBlock | null | undefined): work is WorkBlo
 export function checkedReplyStep(item: TimelineItem | undefined): LiveStep | null {
   if (item?.kind !== "text") return null;
   const retracted = retractedReason(item.item);
-  if (retracted) return { icon: RotateCcw, label: `Retrying: ${retracted}` };
+  if (retracted) return { icon: RotateCcw, label: t("Retrying: {reason}", { reason: retracted }) };
   const prodded = proddedReason(item.item);
-  return prodded ? { icon: RefreshCw, label: `Continuing: ${prodded}` } : null;
+  return prodded ? { icon: RefreshCw, label: t("Continuing: {reason}", { reason: prodded }) } : null;
 }
 
 export function currentStep(
@@ -53,7 +54,7 @@ export function currentStep(
     if (item.kind !== "tool") continue;
     const meta = toolMeta(rowTool(item.row), rowArgs(item.row));
     const posting = postSpeechText(item.row, true);
-    if (posting) return { icon: MessageSquare, label: "Posting message" };
+    if (posting) return { icon: MessageSquare, label: t("Posting message") };
     const session = sessionPresentation(item.row, work.status);
     if (session) return { icon: Bot, label: [session.label, session.target].filter(Boolean).join(" ") };
     const category = activityDescription(item.row).category;

@@ -6,9 +6,10 @@ import {
   presetCron,
   presetNextRuns,
   schedulePreset,
-  WEEKDAYS,
+  weekdayNames,
   type SchedulePreset,
 } from "./cron-format";
+import { t } from "./i18n.ts";
 
 type ScheduleKind = SchedulePreset["kind"] | "custom";
 
@@ -21,12 +22,12 @@ export interface ScheduleDraft {
   timezone: string;
 }
 
-const SCHEDULE_KINDS: Array<{ value: ScheduleKind; label: string }> = [
-  { value: "hourly", label: "Hourly" },
-  { value: "daily", label: "Daily" },
-  { value: "weekdays", label: "Weekdays" },
-  { value: "weekly", label: "Weekly" },
-  { value: "custom", label: "Custom" },
+const SCHEDULE_KINDS: Array<{ value: ScheduleKind; label: () => string }> = [
+  { value: "hourly", label: () => t("Hourly") },
+  { value: "daily", label: () => t("Daily") },
+  { value: "weekdays", label: () => t("Weekdays") },
+  { value: "weekly", label: () => t("Weekly") },
+  { value: "custom", label: () => t("Custom") },
 ];
 
 export function draftFromSchedule(cron: string, timezone: string | undefined): ScheduleDraft {
@@ -87,7 +88,7 @@ export function schedulePicker(draft: ScheduleDraft, hooks: SchedulePickerHooks)
     }}
     @keydown=${(e: KeyboardEvent) => e.key === "Escape" && hooks.cancel()}
   >
-    <div class="cron-segments" role="radiogroup" aria-label="How often">
+    <div class="cron-segments" role="radiogroup" aria-label=${t("How often")}>
       ${SCHEDULE_KINDS.map(
         (k) =>
           html`<button
@@ -98,7 +99,7 @@ export function schedulePicker(draft: ScheduleDraft, hooks: SchedulePickerHooks)
             data-autofocus=${draft.kind === k.value ? "schedule" : nothing}
             @click=${() => hooks.change({ kind: k.value })}
           >
-            ${k.label}
+            ${k.label()}
           </button>`,
       )}
     </div>
@@ -106,7 +107,7 @@ export function schedulePicker(draft: ScheduleDraft, hooks: SchedulePickerHooks)
       ${
         draft.kind === "hourly"
           ? html`<label
-              >Minute past the hour<input
+              >${t("Minute past the hour")}<input
                 type="number"
                 min="0"
                 max="59"
@@ -121,33 +122,33 @@ export function schedulePicker(draft: ScheduleDraft, hooks: SchedulePickerHooks)
       ${
         draft.kind === "weekly"
           ? html`<label
-              >Day<select
+              >${t("Day")}<select
                 @change=${(e: Event) => hooks.change({ day: Number((e.currentTarget as HTMLSelectElement).value) })}
               >
-                ${WEEKDAYS.map((name, i) => html`<option value=${i} ?selected=${draft.day === i}>${name}</option>`)}
+                ${weekdayNames().map((name, i) => html`<option value=${i} ?selected=${draft.day === i}>${name}</option>`)}
               </select></label
             >`
           : nothing
       }
       ${
         draft.kind === "daily" || draft.kind === "weekdays" || draft.kind === "weekly"
-          ? html`<label>Time<input type="time" .value=${live(time)} @change=${onTime} /></label>`
+          ? html`<label>${t("Time")}<input type="time" .value=${live(time)} @change=${onTime} /></label>`
           : nothing
       }
       ${
         draft.kind === "custom"
           ? html`<label class="cron-expression"
-              >Cron expression<input
+              >${t("Cron expression")}<input
                 class="mono"
                 .value=${live(draft.expression)}
                 placeholder="0 9 * * 1-5"
                 @change=${(e: Event) => hooks.change({ expression: (e.currentTarget as HTMLInputElement).value })}
-              /><span class="hint">minute · hour · day of month · month · day of week</span></label
+              /><span class="hint">${t("minute · hour · day of month · month · day of week")}</span></label
             >`
           : nothing
       }
       <label
-        >Timezone<input
+        >${t("Timezone")}<input
           list="cron-timezones"
           .value=${live(draft.timezone)}
           @change=${(e: Event) => hooks.change({ timezone: (e.currentTarget as HTMLInputElement).value.trim() })}
@@ -159,14 +160,14 @@ export function schedulePicker(draft: ScheduleDraft, hooks: SchedulePickerHooks)
     ${
       runs.length
         ? html`<div class="cron-next-runs">
-            <span>Next runs</span>
+            <span>${t("Next runs")}</span>
             ${runs.map((at) => html`<span>${formatCronDateTime(at, Date.now(), draft.timezone)}</span>`)}
           </div>`
         : nothing
     }
     <div class="cron-card-actions">
-      <button class="btn" type="button" @click=${() => hooks.cancel()}>Cancel</button>
-      <button class="btn primary" type="submit">Save</button>
+      <button class="btn" type="button" @click=${() => hooks.cancel()}>${t("Cancel")}</button>
+      <button class="btn primary" type="submit">${t("Save")}</button>
     </div>
   </form>`;
 }

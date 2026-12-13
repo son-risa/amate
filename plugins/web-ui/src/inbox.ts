@@ -1,4 +1,5 @@
 import { loopIcon } from "./loop-icon";
+import { loopName } from "./loop-name.ts";
 import {
   ensureSentMail,
   openSentEmail,
@@ -54,11 +55,21 @@ import { tip } from "./tooltip";
 import { brandName, fieldSelect, menuSelect, avatarTpl, relTime, sheenLabel, workingWave } from "./ui";
 import { slackMark } from "./slack-mark";
 import { icon } from "./icons";
+import { locale, t } from "./i18n.ts";
 import { assistantSidebar, assistantMessage } from "./assistant-sidebar";
 import { inboxChat } from "./inbox-chat";
 import { errChain, errMessage } from "../../chassis/src/errors";
 
-export type InboxSource = "gmail" | "slack" | "generic";
+export type InboxSource = "gmail" | "slack" | "outlook" | "generic";
+
+const SOURCES: Record<InboxSource, { email: boolean; openIn: () => string }> = {
+  gmail: { email: true, openIn: () => t("Open in Gmail") },
+  outlook: { email: true, openIn: () => t("Open in Outlook") },
+  slack: { email: false, openIn: () => t("Open in Slack") },
+  generic: { email: false, openIn: () => SOURCES.slack.openIn() },
+};
+
+const isEmail = (source: string | undefined): boolean => SOURCES[source as InboxSource]?.email === true;
 
 export interface InboxDraft {
   to?: string[];
@@ -135,6 +146,7 @@ export interface InboxItem {
   draftSessionId?: string;
   thread: LedgerThreadMessage[];
   gmail?: { threadId: string; subject?: string; to?: string[]; cc?: string[] };
+  outlook?: { conversationId: string; subject?: string; to?: string[]; cc?: string[] };
   slack?: { channelId: string; channelLabel?: string; ts: string; threadTs?: string; userId?: string };
   sentAt?: number;
   dismissedAt?: number;
@@ -160,15 +172,17 @@ export interface InboxSyncCron {
   lastFiredAt?: number;
 }
 
-const DEFAULT_VIEWS: InboxView[] = [
-  { id: "all", name: "All", sources: ["gmail", "slack"] },
-  { id: "gmail", name: "Email", sources: ["gmail"] },
-  { id: "slack", name: "Slack", sources: ["slack"] },
-  { id: "sent", name: "Sent", sources: [] },
-];
+function defaultViews(): InboxView[] {
+  return [
+    { id: "all", name: t("All"), sources: ["gmail", "slack", "outlook"] },
+    { id: "gmail", name: t("Email"), sources: ["gmail", "outlook"] },
+    { id: "slack", name: "Slack", sources: ["slack"] },
+    { id: "sent", name: t("Sent"), sources: [] },
+  ];
+}
 
 function isInboxViewId(value: string | null): value is string {
-  return value !== null && [...DEFAULT_VIEWS, ...inboxViews()].some((view) => view.id === value);
+  return value !== null && [...defaultViews(), ...inboxViews()].some((view) => view.id === value);
 }
 
 function inboxViewIdForSegment(segment: string | null): string | null {
@@ -179,24 +193,24 @@ function inboxViewIdForSegment(segment: string | null): string | null {
 
 function inboxViewSegment(viewId: string): string {
   if (viewId === "gmail") return "email";
-  return DEFAULT_VIEWS.some((view) => view.id === viewId) ? viewId : `loop-${viewId}`;
+  return defaultViews().some((view) => view.id === viewId) ? viewId : `loop-${viewId}`;
 }
 
 const INBOX_FILTERS = [
   {
     id: "all",
-    label: "Everything",
-    description: "Every synced conversation, including newsletters, notifications and bot chatter",
+    label: () => t("Everything"),
+    description: () => t("Every synced conversation, including newsletters, notifications and bot chatter"),
   },
   {
     id: "human",
-    label: "People",
-    description: "Conversations with people, including ones that probably need no reply",
+    label: () => t("People"),
+    description: () => t("Conversations with people, including ones that probably need no reply"),
   },
   {
     id: "triaged",
-    label: "Needs a reply",
-    description: "Only conversations waiting on your reply",
+    label: () => t("Needs a reply"),
+    description: () => t("Only conversations waiting on your reply"),
   },
 ] as const;
 
@@ -281,7 +295,7 @@ function showArchiveToast(item: InboxItem): void {
         @focusout=${() => queueMicrotask(schedule)}
       >
         ${icon(Archive, 16)}
-        <span>Dismissed from inbox</span>
+        <span>${t("Dismissed from inbox")}</span>
         <button
           type="button"
           ?disabled=${busy}
@@ -299,9 +313,9 @@ function showArchiveToast(item: InboxItem): void {
             }
           }}
         >
-          ${busy ? "Undoing…" : "Undo"}
+          ${busy ? t("Undoing…") : t("Undo")}
         </button>
-        <button class="icon-btn" type="button" aria-label="Dismiss notification" @click=${closeArchiveToast}>
+        <button class="icon-btn" type="button" aria-label=${t("Dismiss notification")} @click=${closeArchiveToast}>
           ${icon(X, 14)}
         </button>
       </div>`,
@@ -351,19 +365,23 @@ export function resetInboxState(): void {
 
 export function inboxViews(): InboxView[] {
   return [
-    { id: "all", name: "All", sources: ["gmail", "slack", "generic"] },
-    ...inboxState.selected.map((loop) => ({ id: loop.id, name: loop.name, sources: [] as InboxSource[] })),
+    { id: "all", name: t("All"), sources: ["gmail", "slack", "outlook", "generic"] },
+    ...inboxState.selected.map((loop) => ({ id: loop.id, name: loopName(loop), sources: [] as InboxSource[] })),
   ];
 }
 
 export function inboxViewName(viewId: string): string {
-  return inboxViews().find((v) => v.id === viewId)?.name ?? DEFAULT_VIEWS.find((v) => v.id === viewId)?.name ?? "All";
+  return (
+    inboxViews().find((v) => v.id === viewId)?.name ?? defaultViews().find((v) => v.id === viewId)?.name ?? t("All")
+  );
 }
 
 export function itemsFor(viewId: string, status: "open" | "handled"): InboxItem[] {
+  const viewSources = defaultViews().find((view) => view.id === viewId)?.sources;
   return inboxState.items.filter((item) => {
     if (item.sentChat) return false;
-    if (viewId !== "all" && viewId !== "sent" && item.loopId !== viewId && item.source !== viewId) return false;
+    if (viewId !== "all" && viewId !== "sent" && item.loopId !== viewId && !viewSources?.includes(item.source))
+      return false;
     if (viewId === "sent") return item.status === "sent" && item.source !== "generic";
     if (status !== "open") return item.status !== "open";
     if (item.status !== "open") return false;
@@ -391,7 +409,7 @@ function draftOf(item: LedgerItem): InboxDraft | undefined {
 }
 
 function resolvedStatus(entry: LedgerItem): InboxItem["status"] {
-  if (entry.state === "actioned") return entry.source === "gmail" || entry.source === "slack" ? "sent" : "dismissed";
+  if (entry.state === "actioned") return isEmail(entry.source) || entry.source === "slack" ? "sent" : "dismissed";
   if (entry.state !== "dismissed") return "open";
   return entry.actionKind === "replied" ? "replied" : "dismissed";
 }
@@ -407,7 +425,8 @@ export function verdictVisible(item: Pick<InboxItem, "verdict" | "snippet">, fil
 export function toInboxItem(entry: LedgerItem): InboxItem {
   const payload = entry.sourcePayload;
   const sourceId = entry.source;
-  const source: InboxSource = sourceId === "gmail" || sourceId === "slack" ? sourceId : "generic";
+  const source: InboxSource =
+    sourceId === "gmail" || sourceId === "slack" || sourceId === "outlook" ? sourceId : "generic";
   const draft = draftOf(entry);
   const resolved = resolvedStatus(entry);
   const reactions = Array.isArray(payload.reactions) ? (payload.reactions as string[]) : undefined;
@@ -419,10 +438,10 @@ export function toInboxItem(entry: LedgerItem): InboxItem {
     status: resolved,
     sentChat: payload.sentChat === true,
     ...(payload.sentChat === true ? { detailLoaded: true } : {}),
-    title: str(payload.title) ?? entry.summary ?? "Review item",
+    title: str(payload.title) ?? entry.summary ?? t("Review item"),
     reviewState: entry.parkedReason
-      ? "Needs input"
-      : (({ held: "Needs review" } as Record<string, string>)[entry.state] ?? "Work in progress"),
+      ? t("Needs input")
+      : (({ held: t("Needs review") } as Record<string, string>)[entry.state] ?? t("Work in progress")),
     attention: entry.state === "held" || (entry.state === "failed" && Boolean(entry.parkedReason)),
     proposalData: entry.proposal?.data,
     from: str(payload.from) ?? "",
@@ -451,6 +470,7 @@ export function toInboxItem(entry: LedgerItem): InboxItem {
     ...(entry.proposal ? { draftAt: entry.proposal.at } : {}),
     ...(entry.proposal?.sessionId ? { draftSessionId: entry.proposal.sessionId } : {}),
     ...(payload.gmail ? { gmail: payload.gmail as InboxItem["gmail"] } : {}),
+    ...(payload.outlook ? { outlook: payload.outlook as InboxItem["outlook"] } : {}),
     ...(payload.slack ? { slack: payload.slack as InboxItem["slack"] } : {}),
     ...(reactions?.length ? { reactions } : {}),
     ...(entry.verdict ? { verdict: { state: entry.verdict.state, reason: entry.verdict.reason } } : {}),
@@ -602,7 +622,7 @@ async function loadDetail(itemId: string, loopId: string): Promise<void> {
     drawAll();
   } catch (error) {
     inboxState.items = inboxState.items.filter((item) => item.id !== itemId);
-    notify(errMessage(error, "Could not load item"));
+    notify(errMessage(error, t("Could not load item")));
   }
 }
 
@@ -616,9 +636,9 @@ async function selectInboxFilter(filter: InboxFilter): Promise<void> {
     await refreshInbox();
     if (inboxState.error) notify(inboxState.error);
     else if (!saved.ok)
-      notify("A newer inbox filter was already saved. Your selection wasn't saved. Please try again.");
+      notify(t("A newer inbox filter was already saved. Your selection wasn't saved. Please try again."));
   } catch (error) {
-    notify(errMessage(error, "Could not save inbox filter"));
+    notify(errMessage(error, t("Could not save inbox filter")));
   } finally {
     inboxState.filterBusy = false;
     drawAll();
@@ -638,7 +658,7 @@ async function toggleSelection(id: string): Promise<void> {
     if (fullViewId === id) fullViewId = "all";
     await refreshInbox();
   } catch (error) {
-    notify(errMessage(error, "Could not update Inbox"));
+    notify(errMessage(error, t("Could not update Inbox")));
   } finally {
     inboxState.selectionBusy = false;
     drawAll();
@@ -659,13 +679,13 @@ async function decideReview(
       `/api/loops/${encodeURIComponent(item.loopId)}/outputs/${encodeURIComponent(output.id)}/decide`,
       { method: "POST", body: JSON.stringify({ decision, note }) },
     );
-    const messages: Record<string, string> = { shipped: "Action completed", returned: "Changes requested" };
-    notify(messages[result.output.state] ?? "Awaiting confirmation. Check the Loop before retrying.");
+    const messages: Record<string, string> = { shipped: t("Action completed"), returned: t("Changes were requested") };
+    notify(messages[result.output.state] ?? t("Awaiting confirmation. Check the Loop before retrying."));
     await loadDetail(item.id, item.loopId);
     await refreshInbox({ silent: true });
     return true;
   } catch (error) {
-    notify(errMessage(error, "Could not confirm action"));
+    notify(errMessage(error, t("Could not confirm action")));
     return false;
   } finally {
     acting.delete(item.id);
@@ -674,16 +694,16 @@ async function decideReview(
 }
 
 function reviewActionLabel(action: string): string {
-  const labels: Record<string, string> = { open_draft_pr: "Open draft PR", open_pr: "Open PR", send: "Send" };
-  return labels[action] ?? `Approve ${action.replaceAll("_", " ")}`;
+  const labels: Record<string, string> = { open_draft_pr: t("Open draft PR"), open_pr: t("Open PR"), send: t("Send") };
+  return labels[action] ?? t("Approve {action}", { action: action.replaceAll("_", " ") });
 }
 
 function reviewStateLabel(state: string): string {
   const labels: Record<string, string> = {
-    unconfirmed: "Awaiting confirmation",
-    shipping: "Action in progress",
-    returned: "Changes requested",
-    superseded: "Superseded",
+    unconfirmed: t("Awaiting confirmation"),
+    shipping: t("Action in progress"),
+    returned: t("Changes requested"),
+    superseded: t("Superseded"),
   };
   return labels[state] ?? state;
 }
@@ -695,13 +715,13 @@ function usesOutputReview(item: InboxItem): boolean {
   );
 }
 
-const ARTIFACT_KINDS: Record<string, string> = {
-  open_draft_pr: "Draft pull request",
-  open_pr: "Pull request",
-  send: "Message",
-  reply: "Message",
-  send_email: "Email",
-  send_slack: "Slack message",
+const ARTIFACT_KINDS: Record<string, () => string> = {
+  open_draft_pr: () => t("Draft pull request"),
+  open_pr: () => t("Pull request"),
+  send: () => t("Message"),
+  reply: () => t("Message"),
+  send_email: () => t("Email"),
+  send_slack: () => t("Slack message"),
 };
 
 function subjectTpl(item: InboxItem): TemplateResult {
@@ -710,9 +730,9 @@ function subjectTpl(item: InboxItem): TemplateResult {
   const shown = expanded ? members : members.slice(0, 5);
   return html`<section
     class="inbox-subject"
-    aria-label=${members.length > 1 ? `${members.length} similar items` : "Item"}
+    aria-label=${members.length > 1 ? t("{n} similar items", { n: members.length }) : t("Item")}
   >
-    ${members.length > 1 ? html`<div class="inbox-subject-label">${members.length} similar</div>` : nothing}
+    ${members.length > 1 ? html`<div class="inbox-subject-label">${t("{n} similar", { n: members.length })}</div>` : nothing}
     <ul>
       ${shown.map(
         (member) =>
@@ -720,7 +740,7 @@ function subjectTpl(item: InboxItem): TemplateResult {
             <span class="inbox-subject-key">${member.source === "generic" ? member.sourceKey : member.from}</span>
             <span class="inbox-subject-text">${member.snippet || member.title}</span>
             <span class="inbox-subject-at" title=${fmtClock(member.receivedAt)}>${relTime(member.receivedAt)}</span>
-            ${member.externalUrl ? html`<a class="inbox-external-link" href=${member.externalUrl} target="_blank" rel="noopener noreferrer" aria-label="Open source">${icon(ArrowUpRight, 12)}</a>` : nothing}
+            ${member.externalUrl ? html`<a class="inbox-external-link" href=${member.externalUrl} target="_blank" rel="noopener noreferrer" aria-label=${t("Open source")}>${icon(ArrowUpRight, 12)}</a>` : nothing}
           </li>`,
       )}
     </ul>
@@ -735,7 +755,7 @@ function subjectTpl(item: InboxItem): TemplateResult {
               drawAll();
             }}
           >
-            ${expanded ? "Show fewer" : `Show all ${members.length}`}
+            ${expanded ? t("Show fewer") : t("Show all {n}", { n: members.length })}
           </button>`
         : nothing
     }
@@ -746,19 +766,19 @@ function artifactTpl(item: InboxItem, output: ReviewOutput, members: number): Te
   const link = output.externalRef && /^https?:\/\//i.test(output.externalRef) ? output.externalRef : undefined;
   return html`<section class="inbox-artifact">
     <div class="inbox-artifact-head">
-      <span>${ARTIFACT_KINDS[output.shipAction] ?? "Response"}</span>
-      ${link ? html`<a class="inbox-external-link" href=${link} target="_blank" rel="noopener noreferrer">View ${icon(ArrowUpRight, 12)}</a>` : nothing}
+      <span>${ARTIFACT_KINDS[output.shipAction]?.() ?? t("Response")}</span>
+      ${link ? html`<a class="inbox-external-link" href=${link} target="_blank" rel="noopener noreferrer">${t("View")} ${icon(ArrowUpRight, 12)}</a>` : nothing}
     </div>
     <h2>${output.title}</h2>
     ${output.summary ? html`<div class="inbox-artifact-body">${output.summary}</div>` : nothing}
-    ${output.decisionNote ? html`<p class="inbox-review-note">Requested changes: ${output.decisionNote}</p>` : nothing}
+    ${output.decisionNote ? html`<p class="inbox-review-note">${t("Requested changes: {note}", { note: output.decisionNote })}</p>` : nothing}
     ${
       output.state === "ready"
         ? html`<div class="inbox-artifact-actions">
             <button
               class="btn primary"
               ?disabled=${acting.has(item.id)}
-              ${members > 1 ? tip(`Resolves all ${members}`) : nothing}
+              ${members > 1 ? tip(t("Resolves all {n}", { n: members })) : nothing}
               @click=${() => void decideReview(item, output, "ship")}
             >
               ${reviewActionLabel(output.shipAction)}
@@ -770,7 +790,7 @@ function artifactTpl(item: InboxItem, output: ReviewOutput, members: number): Te
 }
 
 function reviewTpl(item: InboxItem, withChat = true): TemplateResult {
-  if (!item.detailLoaded) return html`<div class="empty compact">Loading review…</div>`;
+  if (!item.detailLoaded) return html`<div class="empty compact">${t("Loading review…")}</div>`;
   const outputs = item.outputs ?? [];
   const members = groupOf(item).length;
   return html`<div class="inbox-generic-review">
@@ -849,7 +869,7 @@ async function continueSentReply(item: InboxItem): Promise<void> {
     replaceItem(await postAction(item, "reply"));
     drawAll();
   } catch (error) {
-    notify(`Couldn't start a reply: ${errChain(error)}`);
+    notify(t("Couldn't start a reply: {error}", { error: errChain(error) }));
   }
 }
 
@@ -872,7 +892,8 @@ function notify(msg: string | null): void {
 
 function draftSubject(item: InboxItem, draft: InboxDraft): string {
   if (draft.subject !== undefined) return draft.subject;
-  return item.gmail?.subject ? `Re: ${item.gmail.subject.replace(/^re:\s*/i, "")}` : "";
+  const subject = (item.gmail ?? item.outlook)?.subject;
+  return subject ? `Re: ${subject.replace(/^re:\s*/i, "")}` : "";
 }
 
 function headerPeek(item: InboxItem, draft: InboxDraft): string {
@@ -889,8 +910,12 @@ function effectiveDraft(item: InboxItem): InboxDraft {
   }
   return {
     body: "",
-    ...(item.source === "gmail"
-      ? { to: item.gmail?.to ?? [], cc: item.gmail?.cc ?? [], subject: item.gmail?.subject }
+    ...(isEmail(item.source)
+      ? {
+          to: (item.gmail ?? item.outlook)?.to ?? [],
+          cc: (item.gmail ?? item.outlook)?.cc ?? [],
+          subject: (item.gmail ?? item.outlook)?.subject,
+        }
       : {}),
     ...item.draft,
   };
@@ -924,8 +949,11 @@ async function explainDraftConflict(item: InboxItem, edited: boolean): Promise<v
   const preview = (fresh?.draft?.body ?? "").trim().slice(0, 140);
   notify(
     edited
-      ? `The agent redrafted this reply while you were editing. Your text is kept in the box. New draft: "${preview}". Send again to use yours.`
-      : "The draft changed while you were looking. Review the new draft, then send again.",
+      ? t(
+          "The agent redrafted this reply while you were editing. Your text is kept in the box. New draft: “{preview}”. Send again to use yours.",
+          { preview },
+        )
+      : t("The draft changed while you were looking. Review the new draft, then send again."),
   );
 }
 
@@ -986,8 +1014,7 @@ async function persistDraftNow(itemId: string): Promise<void> {
   if (!item) return;
   const edited = draftEdits.get(item.id);
   if (!edited) return;
-  const saved = item.draft;
-  if (sameDraft(saved, edited)) {
+  if (sameDraft(item.draft, edited)) {
     draftEdits.delete(item.id);
     return;
   }
@@ -1004,7 +1031,7 @@ async function persistDraftNow(itemId: string): Promise<void> {
     drawAll();
   } catch (e) {
     if (isDraftConflict(e)) return explainDraftConflict(item, true);
-    notify(`Couldn't save the draft: ${errChain(e)}`);
+    notify(t("Couldn't save the draft: {error}", { error: errChain(e) }));
   }
 }
 
@@ -1017,7 +1044,7 @@ export async function setItemStatus(item: InboxItem, status: "open" | "dismissed
     if (status === "dismissed") showArchiveToast(item);
     return true;
   } catch (e) {
-    notify(`Couldn't update the item: ${errChain(e)}`);
+    notify(t("Couldn't update the item: {error}", { error: errChain(e) }));
     return false;
   } finally {
     acting.delete(item.id);
@@ -1041,12 +1068,12 @@ export async function askAgent(
   try {
     await enqueueForItem(item.id, async () => {
       if ((draftConflicts.get(item.id) ?? 0) !== conflictRevision)
-        throw new Error("The draft changed. Review it before sending again.");
+        throw new Error(t("The draft changed. Review it before sending again."));
       await persistDraftNow(item.id);
-      if (draftEdits.has(item.id)) throw new Error("Save the draft before continuing. Your edits have been kept.");
+      if (draftEdits.has(item.id)) throw new Error(t("Save the draft before continuing. Your edits have been kept."));
       const current = inboxItemById(item.id) ?? item;
       if (!sameDraft(effectiveDraft(current), draft)) {
-        throw new Error("The draft changed. Review it before continuing.");
+        throw new Error(t("The draft changed. Review it before continuing."));
       }
       const { item: next, outputs } = await api<{ item: LedgerItem; outputs: ReviewOutput[] }>(
         actionPath(item, "followup"),
@@ -1065,7 +1092,7 @@ export async function askAgent(
     return true;
   } catch (e) {
     if (isDraftConflict(e)) await refetchItem(item);
-    notify(`The agent couldn't answer: ${errChain(e)}`);
+    notify(t("The agent couldn't answer: {error}", { error: errChain(e) }));
     return false;
   } finally {
     chatting.delete(item.id);
@@ -1084,10 +1111,10 @@ async function setUpSync(loopId?: string): Promise<void> {
     });
     inboxState.syncCron = out.syncCron;
     inboxState.loopId = out.loop?.id ?? inboxState.loopId;
-    notify("Sync is on. First pass runs within 15 minutes.");
+    notify(t("Sync is on. First pass runs within 15 minutes."));
     await refreshInbox({ silent: true });
   } catch (e) {
-    notify(`Couldn't set up sync: ${errChain(e)}`);
+    notify(t("Couldn't set up sync: {error}", { error: errChain(e) }));
   } finally {
     inboxState.syncBusy = false;
     drawAll();
@@ -1102,9 +1129,9 @@ async function syncNow(viewId: string): Promise<void> {
   try {
     for (const cron of crons)
       await api(`/api/crons/${encodeURIComponent(cron.id)}/run`, { method: "POST", body: "{}" });
-    notify("Sync kicked off. New items appear as the agent finishes drafting.");
+    notify(t("Sync kicked off. New items appear as the agent finishes drafting."));
   } catch (e) {
-    notify(`Couldn't start a sync: ${errChain(e)}`);
+    notify(t("Couldn't start a sync: {error}", { error: errChain(e) }));
   } finally {
     inboxState.syncBusy = false;
     drawAll();
@@ -1123,7 +1150,7 @@ function sourceGlyph(item: InboxItem): TemplateResult {
 }
 
 function fmtClock(ms: number): string {
-  return new Date(ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return new Date(ms).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
 }
 
 interface Participant {
@@ -1168,7 +1195,10 @@ export function participantsTpl(item: InboxItem): TemplateResult | typeof nothin
   if (!people.length) return nothing;
   const shown = people.length > AVATARS_SHOWN ? people.slice(0, AVATARS_SHOWN - 1) : people;
   const rest = people.slice(shown.length);
-  return html`<span class="inbox-avatars" aria-label=${`In this conversation: ${people.map((p) => p.name).join(", ")}`}>
+  return html`<span
+    class="inbox-avatars"
+    aria-label=${t("In this conversation: {people}", { people: people.map((p) => p.name).join(", ") })}
+  >
     ${shown.map(avatarTpl)}
     ${
       rest.length
@@ -1211,7 +1241,7 @@ function itemImagesTpl(item: InboxItem, urls: string[] | undefined, ctxIndex: nu
     ${urls.map((_u, j) => {
       const src = `${base}?ctx=${ctxIndex}&i=${j}`;
       return html`<a href=${src} target="_blank" rel="noreferrer noopener"
-        ><img class="inbox-image" src=${src} loading="lazy" alt="attached image"
+        ><img class="inbox-image" src=${src} loading="lazy" alt=${t("attached image")}
       /></a>`;
     })}
   </div>`;
@@ -1270,11 +1300,11 @@ export function contextTpl(item: InboxItem): TemplateResult | typeof nothing {
             ${ref((el) => watchEarlier(item, el))}
             @click=${(event: MouseEvent) => revealEarlier(item, event.currentTarget as Element)}
           >
-            ${hidden === 1 ? "1 earlier message" : `${hidden} earlier messages`}
+            ${hidden === 1 ? t("1 earlier message") : t("{n} earlier messages", { n: hidden })}
           </button>`
         : nothing
     }
-    ${item.sourceContextPartial ? html`<div class="inbox-source-notice">Showing part of this conversation. Open in Slack for the full history.</div>` : nothing}
+    ${item.sourceContextPartial ? html`<div class="inbox-source-notice">${t("Showing part of this conversation. Open in Slack for the full history.")}</div>` : nothing}
     ${rows.slice(hidden).map((m) => {
       const participant = item.source === "slack" ? item.participants?.find((p) => p.key === m.authorId) : undefined;
       const author = participant?.name ?? m.author;
@@ -1313,7 +1343,7 @@ export function chatTpl(item: InboxItem, compact = false): TemplateResult {
     },
     messages: html`${item.thread.map((message) => assistantMessage({ role: message.role, text: message.text }))}`,
     busy,
-    status: busy ? html`<div class="inbox-chat-working">${workingWave()}<span>Thinking…</span></div>` : nothing,
+    status: busy ? html`<div class="inbox-chat-working">${workingWave()}<span>${t("Thinking…")}</span></div>` : nothing,
     showPrompts: item.status === "open" && item.thread.length === 0,
     send:
       item.status === "open" && !usesOutputReview(item) && (!item.sentChat || item.draft)
@@ -1323,7 +1353,7 @@ export function chatTpl(item: InboxItem, compact = false): TemplateResult {
     composer: embeddedComposer(
       `inbox:${appState.me?.user ?? "anon"}:${item.loopId}:${item.id}`,
       {
-        placeholder: `Ask ${brandName()} for something`,
+        placeholder: t("Ask {name} for something", { name: brandName() }),
         runtimeAccount: "company",
         prepareSubmit: () => {
           const snapshot = {
@@ -1332,7 +1362,7 @@ export function chatTpl(item: InboxItem, compact = false): TemplateResult {
           };
           return async (text, options) => {
             if (!(await askAgent(item, text, options, snapshot)))
-              throw new Error("Could not complete the request. Your message has been kept.");
+              throw new Error(t("Could not complete the request. Your message has been kept."));
           };
         },
       },
@@ -1345,28 +1375,28 @@ export function draftMessageTpl(item: InboxItem): TemplateResult | typeof nothin
   if (item.status !== "open" || usesOutputReview(item) || (item.sentChat && !item.draft)) return nothing;
   const busy = chatting.has(item.id);
   const draft = effectiveDraft(item);
-  const gmail = item.source === "gmail";
-  const showCc = gmail && ((draft.cc?.length ?? 0) > 0 || (item.gmail?.cc?.length ?? 0) > 0);
+  const gmail = isEmail(item.source);
+  const showCc = gmail && ((draft.cc?.length ?? 0) > 0 || ((item.gmail ?? item.outlook)?.cc?.length ?? 0) > 0);
   return html`
     <div class="inbox-draft ${gmail ? "email" : "slack"}">
       <div class="inbox-draft-head">
-        <span class="inbox-draft-label">Draft reply</span>
+        <span class="inbox-draft-label">${t("Draft reply")}</span>
         ${
           item.draftSessionId
             ? html`<a
                 class="inbox-session-link"
                 href=${deepLinkPath(UI_BASE, "chats", item.draftSessionId)}
-                title="See how the agent arrived at this draft"
+                title=${t("See how the agent arrived at this draft")}
                 @click=${(e: MouseEvent) => openDraftSession(e, item.draftSessionId!)}
               >
-                ${icon(ArrowUpRight, 12)}<span>Open agent session</span>
+                ${icon(ArrowUpRight, 12)}<span>${t("Open agent session")}</span>
               </a>`
             : nothing
         }
         ${
           item.externalUrl
             ? html`<a class="inbox-external-link" href=${item.externalUrl} target="_blank" rel="noreferrer noopener">
-                ${icon(ArrowUpRight, 12)}<span>Open in ${gmail ? "Gmail" : "Slack"}</span>
+                ${icon(ArrowUpRight, 12)}<span>${SOURCES[item.source].openIn()}</span>
               </a>`
             : nothing
         }
@@ -1378,7 +1408,7 @@ export function draftMessageTpl(item: InboxItem): TemplateResult | typeof nothin
                 <summary><span class="inbox-draft-headers-peek">${headerPeek(item, draft)}</span></summary>
                 <div class="inbox-draft-headers-fields">
                   <label class="inbox-field">
-                    <span>To</span>
+                    <span>${t("To")}</span>
                     <input
                       type="text"
                       ?disabled=${busy}
@@ -1403,7 +1433,7 @@ export function draftMessageTpl(item: InboxItem): TemplateResult | typeof nothin
                       : nothing
                   }
                   <label class="inbox-field">
-                    <span>Subject</span>
+                    <span>${t("Subject")}</span>
                     <input
                       type="text"
                       ?disabled=${busy}
@@ -1420,15 +1450,16 @@ export function draftMessageTpl(item: InboxItem): TemplateResult | typeof nothin
       <div class="inbox-draft-body-wrap">
         <textarea
           class="inbox-draft-body"
-          aria-label="Draft reply"
+          aria-label=${t("Draft reply")}
           ?disabled=${busy}
           rows=${gmail ? 7 : 3}
-          placeholder=${item.draft ? "" : "No draft yet. The next sync writes one, or write your own."}
+          placeholder=${item.draft ? "" : t("No draft yet. The next sync writes one, or write your own.")}
           .value=${live(draft.body)}
           @input=${(e: Event) => editDraft(item, { body: (e.currentTarget as HTMLTextAreaElement).value })}
           @blur=${() => void persistDraft(item)}
         ></textarea>
       </div>
+
       ${
         !gmail && item.reactions?.length
           ? html`<div class="inbox-reactions">${item.reactions.map((name) => reactionChipTpl(name))}</div>`
@@ -1444,41 +1475,47 @@ function reactionChipTpl(name: string): TemplateResult {
 }
 
 function handledStateLabel(item: InboxItem): string {
-  if (item.status === "sent") return "Sent";
-  if (item.status === "replied") return "Replied";
-  return "Dismissed";
+  if (item.status === "sent") return t("Sent");
+  if (item.status === "replied") return t("Replied");
+  return t("Dismissed");
 }
 
 function itemSideMark(item: InboxItem, handled: boolean): TemplateResult | typeof nothing {
   if (handled) return html`<span class="inbox-item-state">${handledStateLabel(item)}</span>`;
   if (item.draft)
-    return html`<span class="inbox-item-drafted" title="A reply is drafted and ready">${icon(CheckCheck, 12)}</span>`;
+    return html`<span class="inbox-item-drafted" title=${t("A reply is drafted and ready")}
+      >${icon(CheckCheck, 12)}</span
+    >`;
   return nothing;
 }
 
 function reopenButtonTpl(item: InboxItem): TemplateResult {
   return html`<button class="btn inbox-reopen" type="button" @click=${() => void setItemStatus(item, "open")}>
-    ${icon(Undo2, 13)}<span>Reopen</span>
+    ${icon(Undo2, 13)}<span>${t("Reopen")}</span>
   </button>`;
 }
 
 export function handledNoteTpl(item: InboxItem): TemplateResult {
   if (item.status === "sent") {
     return html`<div class="inbox-handled-note">
-      ${icon(CheckCheck, 13)}<span>Reply sent ${item.sentAt ? relTime(item.sentAt) : ""}</span>
+      ${icon(CheckCheck, 13)}<span>${t("Reply sent {when}", { when: item.sentAt ? relTime(item.sentAt) : "" })}</span>
     </div>`;
   }
   if (item.status === "replied") {
-    const where = item.source === "slack" ? "Slack" : "Gmail";
+    const chat = item.source === "slack" ? "Slack" : "Gmail";
+    const where = item.source === "outlook" ? "Outlook" : chat;
     return html`<div class="inbox-handled-note inbox-replied-note">
       <div class="inbox-handled-line">
-        ${icon(CheckCheck, 13)}<span>You replied in ${where} ${item.repliedAt ? relTime(item.repliedAt) : ""}</span>
+        ${icon(CheckCheck, 13)}<span
+          >${t("You replied in {where} {when}", { where, when: item.repliedAt ? relTime(item.repliedAt) : "" })}</span
+        >
         ${reopenButtonTpl(item)}
       </div>
       ${item.externalReplyText ? html`<div class="inbox-replied-text">${slackTextTpl(item, item.externalReplyText)}</div>` : nothing}
     </div>`;
   }
-  const label = `${handledStateLabel(item)} ${item.dismissedAt ? relTime(item.dismissedAt) : ""}`;
+  const when = item.dismissedAt ? relTime(item.dismissedAt) : "";
+  const label = when ? t("Dismissed {when}", { when }) : t("Dismissed");
   return html`<div class="inbox-handled-note">
     ${icon(X, 13)}<span>${label}</span>
     ${item.dismissedReason ? html`<span class="inbox-dismissed-reason">${item.dismissedReason}</span>` : nothing}
@@ -1494,15 +1531,15 @@ function dismissItemTpl(item: InboxItem): TemplateResult | typeof nothing {
     ?disabled=${chatting.has(item.id) || acting.has(item.id)}
     @click=${() => void (groupOf(item).length > 1 ? archiveGroup(item) : setItemStatus(item, "dismissed"))}
   >
-    ${groupOf(item).length > 1 ? `Archive all ${groupOf(item).length}` : "Dismiss"}
+    ${groupOf(item).length > 1 ? t("Archive all {n}", { n: groupOf(item).length }) : t("Dismiss")}
   </button>`;
 }
 
-const PRIORITY_LABELS: Record<InboxPriority, string> = {
-  urgent: "Urgent",
-  high: "High",
-  normal: "Normal",
-  low: "Low",
+const PRIORITY_LABELS: Record<InboxPriority, () => string> = {
+  urgent: () => t("Urgent"),
+  high: () => t("High"),
+  normal: () => t("Normal"),
+  low: () => t("Low"),
 };
 
 async function overrideTriage(item: InboxItem, kind: "prioritize" | "ungroup", args?: Record<string, unknown>) {
@@ -1513,7 +1550,7 @@ async function overrideTriage(item: InboxItem, kind: "prioritize" | "ungroup", a
     upsertItem(await postAction(item, kind, args));
     void refreshInbox({ silent: true });
   } catch (e) {
-    notify(`Couldn't update the item: ${errChain(e)}`);
+    notify(t("Couldn't update the item: {error}", { error: errChain(e) }));
   } finally {
     acting.delete(item.id);
     drawAll();
@@ -1527,9 +1564,9 @@ function loopTriage(item: InboxItem): { prioritize: boolean; consolidate: boolea
 
 function priorityMarkTpl(item: InboxItem): TemplateResult | typeof nothing {
   if ((item.priority !== "urgent" && item.priority !== "high") || item.status !== "open") return nothing;
-  const reason = item.priorityPinned ? "Set by you" : item.priorityReason;
+  const reason = item.priorityPinned ? t("Set by you") : item.priorityReason;
   return html`<span class="inbox-priority inbox-priority-${item.priority}" ${reason ? tip(reason) : nothing}
-    >${PRIORITY_LABELS[item.priority]}</span
+    >${PRIORITY_LABELS[item.priority]()}</span
   >`;
 }
 
@@ -1537,19 +1574,19 @@ function triageControlsTpl(item: InboxItem): TemplateResult | typeof nothing {
   if (item.status !== "open") return nothing;
   const { prioritize } = loopTriage(item);
   if (!prioritize && !item.groupId) return nothing;
-  return html`<span class="inbox-triage-controls" ${prioritize ? tip("Priority") : nothing}>
+  return html`<span class="inbox-triage-controls" ${prioritize ? tip(t("Priority")) : nothing}>
     ${
       prioritize
         ? fieldSelect({
             className: "inbox-filter-control inbox-priority-control",
-            ariaLabel: "Priority",
+            ariaLabel: t("Priority"),
             value: item.priority ?? "normal",
             disabled: acting.has(item.id),
             onChange: (value) => void overrideTriage(item, "prioritize", { priority: value }),
             options: (Object.keys(PRIORITY_LABELS) as InboxPriority[]).map(
               (value) =>
                 html`<option value=${value} ?selected=${(item.priority ?? "normal") === value}>
-                  ${PRIORITY_LABELS[value]}
+                  ${PRIORITY_LABELS[value]()}
                 </option>`,
             ),
           })
@@ -1563,7 +1600,7 @@ function triageControlsTpl(item: InboxItem): TemplateResult | typeof nothing {
             ?disabled=${acting.has(item.id)}
             @click=${() => void overrideTriage(item, "ungroup")}
           >
-            Remove from group
+            ${t("Remove from group")}
           </button>`
         : nothing
     }
@@ -1588,7 +1625,7 @@ async function archiveGroup(head: InboxItem): Promise<void> {
     showArchiveToast(head);
     await refreshInbox({ silent: true });
   } catch (e) {
-    notify(`Couldn't archive the group: ${errChain(e)}`);
+    notify(t("Couldn't archive the group: {error}", { error: errChain(e) }));
   } finally {
     acting.delete(head.id);
     drawAll();
@@ -1628,7 +1665,7 @@ function itemRowTpl(surface: InboxSurface, item: InboxItem, groupSize = 1): Temp
   const expanded = inlineDetail && open;
   const expandedAttr = inlineDetail ? String(open) : nothing;
   const handled = item.status !== "open";
-  const gmail = item.source === "gmail";
+  const gmail = isEmail(item.source);
   const slack = item.source === "slack";
   const senderId = item.slack?.userId ?? item.participants?.[0]?.key;
   const sender = item.participants?.find((person) => person.key === senderId) ?? {
@@ -1688,8 +1725,8 @@ function itemRowTpl(surface: InboxSurface, item: InboxItem, groupSize = 1): Temp
             ? html`<button
                 class="session-menu-btn inbox-item-dismiss"
                 type="button"
-                aria-label=${groupSize > 1 ? `Archive ${groupSize} similar` : `Archive ${item.title || heading}`}
-                ${tip(groupSize > 1 ? `Archive all ${groupSize}` : "Archive")}
+                aria-label=${groupSize > 1 ? t("Archive {n} similar", { n: groupSize }) : t("Archive {title}", { title: item.title || heading })}
+                ${tip(groupSize > 1 ? t("Archive all {n}", { n: groupSize }) : t("Archive"))}
                 ?disabled=${acting.has(item.id)}
                 @click=${() => void (groupSize > 1 ? archiveGroup(item) : setItemStatus(item, "dismissed"))}
               >
@@ -1716,8 +1753,8 @@ function itemRowTpl(surface: InboxSurface, item: InboxItem, groupSize = 1): Temp
 }
 
 function syncStatusLabel(cron: InboxSyncCron): string {
-  if (!cron.enabled) return "Sync paused";
-  return cron.lastFiredAt ? `Synced ${relTime(cron.lastFiredAt)}` : "First sync pending";
+  if (!cron.enabled) return t("Sync paused");
+  return cron.lastFiredAt ? t("Synced {when}", { when: relTime(cron.lastFiredAt) }) : t("First sync pending");
 }
 
 function syncActionTpl(opts: {
@@ -1754,7 +1791,7 @@ let assistantHidden = ((): boolean => {
 })();
 
 function assistantToggleTpl(): TemplateResult {
-  const label = assistantHidden ? "Show assistant" : "Hide assistant";
+  const label = assistantHidden ? t("Show assistant") : t("Hide assistant");
   return html`<button
     class="icon-btn compact subtle inbox-assistant-toggle"
     type="button"
@@ -1779,10 +1816,10 @@ function syncLineTpl(surface: InboxSurface): TemplateResult | typeof nothing {
   if (surface.viewId === "sent") {
     const busy = isSentMailLoading();
     return syncActionTpl({
-      label: "Refresh",
-      busyLabel: "Refreshing…",
+      label: t("Refresh"),
+      busyLabel: t("Refreshing…"),
       busy,
-      tooltip: "Refresh sent mail",
+      tooltip: t("Refresh sent mail"),
       action: () => void loadSentMail(drawAll),
     });
   }
@@ -1790,13 +1827,15 @@ function syncLineTpl(surface: InboxSurface): TemplateResult | typeof nothing {
   const crons = loops.flatMap((loop) => (loop.syncCron ? [loop.syncCron] : []));
   if (!crons.length) return nothing;
   const status =
-    crons.length === 1 ? syncStatusLabel(crons[0]!) : `${crons.filter((cron) => cron.enabled).length} syncs on`;
+    crons.length === 1
+      ? syncStatusLabel(crons[0]!)
+      : t("{count} syncs on", { count: crons.filter((cron) => cron.enabled).length });
   return html`<span class="inbox-sync-line">
     ${syncActionTpl({
-      label: "Sync",
-      busyLabel: "Syncing…",
+      label: t("Sync"),
+      busyLabel: t("Syncing…"),
       busy: inboxState.syncBusy,
-      tooltip: "Sync now",
+      tooltip: t("Sync now"),
       action: () => void syncNow(surface.viewId),
     })}
     <span class="inbox-sync-status">${status}</span>
@@ -1811,11 +1850,12 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
   const openItems = allOpen.filter((item) => item.verdict?.state !== "resolved");
   const showFilter = surface.viewId !== "sent";
   let emptyMessage = syncLoops(surface.viewId).some((loop) => loop.syncCron)
-    ? "No messages in this view yet. Sync to check for new messages."
-    : "Nothing here needs your attention.";
+    ? t("No messages in this view yet. Sync to check for new messages.")
+    : t("Nothing here needs your attention.");
   if (showFilter && inboxState.filter === "triaged")
-    emptyMessage = "Nothing is waiting on you. Choose People or Everything to see more conversations.";
-  if (surface.viewId === "sent") emptyMessage = "No sent messages yet. Sent Email and Slack replies will appear here.";
+    emptyMessage = t("Nothing is waiting on you. Choose People or Everything to see more conversations.");
+  if (surface.viewId === "sent")
+    emptyMessage = t("No sent messages yet. Sent Email and Slack replies will appear here.");
   const handledItems = itemsFor(surface.viewId, "handled");
   const hasMore = !!feedWindows.get(surface.viewId)?.nextCursor;
   const setupLoops = inboxState.selected.filter(
@@ -1823,7 +1863,7 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
       loop.source && !loop.cronId && !loop.ingestionActive && (surface.viewId === loop.id || surface.viewId === "all"),
   );
   const chips = html`
-    <div class="inbox-chips" role="tablist" aria-label="Inbox views">
+    <div class="inbox-chips" role="tablist" aria-label=${t("Inbox views")}>
       ${inboxViews().map((v) => {
         const count = inboxOpenCount(v.id);
         return html`<button
@@ -1853,14 +1893,14 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
           drawAll();
         }}
       >
-        Sent
+        ${t("Sent")}
       </button>
     </div>
     <div class="inbox-view-actions">
       <button
         class="icon-btn subtle compact inbox-add-loop"
         type="button"
-        aria-label="Add Loop"
+        aria-label=${t("Add Loop")}
         aria-expanded=${inboxState.picker}
         @click=${() => {
           inboxState.picker = !inboxState.picker;
@@ -1873,7 +1913,7 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
         surface.viewId !== "all" && surface.viewId !== "sent"
           ? html`<button
               class="icon-btn subtle compact"
-              aria-label=${`Options for ${inboxViewName(surface.viewId)}`}
+              aria-label=${t("Options for {name}", { name: inboxViewName(surface.viewId) })}
               @click=${() => {
                 inboxState.menuId = inboxState.menuId === surface.viewId ? null : surface.viewId;
                 drawAll();
@@ -1888,16 +1928,16 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
   const list = html`
     ${
       !inboxState.loaded && inboxState.loading
-        ? html`<div class="empty compact" role="status" aria-label="Reading your inbox…">
+        ? html`<div class="empty compact" role="status" aria-label=${t("Reading your inbox…")}>
             <span aria-hidden="true">
-              <span class="working-mark">${workingWave()}</span>${sheenLabel("Reading your inbox…", true)}
+              <span class="working-mark">${workingWave()}</span>${sheenLabel(t("Reading your inbox…"), true)}
             </span>
           </div>`
         : nothing
     }
     ${
       inboxState.error && !inboxState.loaded
-        ? html`<div class="empty compact">Couldn't load the inbox: ${inboxState.error}</div>`
+        ? html`<div class="empty compact">${t("Couldn't load the inbox: {error}", { error: inboxState.error })}</div>`
         : nothing
     }
     ${
@@ -1909,7 +1949,7 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
     ${
       resolvedItems.length
         ? html`<div class="inbox-resolved-sect">
-            <div class="inbox-resolved-head">Probably resolved · no reply likely needed</div>
+            <div class="inbox-resolved-head">${t("Probably resolved · no reply likely needed")}</div>
             <div class="inbox-list inbox-resolved-list">${resolvedItems.map((i) => itemRowTpl(surface, i))}</div>
           </div>`
         : nothing
@@ -1927,9 +1967,9 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
               }}
             >
               ${icon(surface.showHandled ? ChevronDown : ChevronRight, 13)}
-              <span>Handled (${handledItems.length})</span>
+              <span>${t("Handled ({n})", { n: handledItems.length })}</span>
             </button>
-            ${surface.showHandled ? html`<div class="inbox-list handled">${handledItems.map((i) => itemRowTpl(surface, i))}</div>` : nothing}${surface.showHandled && feedWindows.get(`handled:${surface.viewId}`)?.nextCursor ? html`<button class="inbox-load-more" type="button" ?disabled=${inboxState.loading} @click=${() => void refreshInbox({ more: true, viewId: `handled:${surface.viewId}` })}>Load more handled</button>` : nothing}
+            ${surface.showHandled ? html`<div class="inbox-list handled">${handledItems.map((i) => itemRowTpl(surface, i))}</div>` : nothing}${surface.showHandled && feedWindows.get(`handled:${surface.viewId}`)?.nextCursor ? html`<button class="inbox-load-more" type="button" ?disabled=${inboxState.loading} @click=${() => void refreshInbox({ more: true, viewId: `handled:${surface.viewId}` })}>${t("Load more handled")}</button>` : nothing}
           `
         : nothing
     }
@@ -1946,16 +1986,18 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
                 ${
                   showFilter
                     ? html`<div class="inbox-filter">
-                        <span>Show</span>
+                        <span>${t("Show")}</span>
                         ${menuSelect({
                           className: "inbox-email-filter-control",
-                          ariaLabel: "Inbox filter",
-                          ariaDescription: INBOX_FILTERS.find((filter) => filter.id === inboxState.filter)?.description,
+                          ariaLabel: t("Inbox filter"),
+                          ariaDescription: INBOX_FILTERS.find(
+                            (filter) => filter.id === inboxState.filter,
+                          )?.description(),
                           value: inboxState.filter,
                           disabled: inboxState.filterBusy || inboxState.loading,
                           keyboardNavigation: true,
                           onSelect: (value) => void selectInboxFilter(value as InboxFilter),
-                          options: INBOX_FILTERS.map((filter) => ({ value: filter.id, label: filter.label })),
+                          options: INBOX_FILTERS.map((filter) => ({ value: filter.id, label: filter.label() })),
                         })}
                       </div>`
                     : nothing
@@ -1968,7 +2010,7 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
                         ?disabled=${inboxState.loading}
                         @click=${() => void refreshInbox({ more: true, viewId: surface.viewId })}
                       >
-                        Load more
+                        ${t("Load more")}
                       </button>`
                     : nothing
                 }
@@ -1978,22 +2020,22 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
       }
       ${
         setupLoops.length
-          ? html`<section class="inbox-setup" aria-label="Set up account sync">
+          ? html`<section class="inbox-setup" aria-label=${t("Set up account sync")}>
               ${setupLoops.map(
                 (loop) =>
                   html`<div class="inbox-setup-row">
                     <span class="inbox-setup-icon" aria-hidden="true">${loopIcon(loop, 17)}</span>
                     <div class="inbox-setup-copy">
-                      <span class="inbox-setup-title">${loop.name}</span
-                      ><span class="inbox-setup-description">Sync not set up</span>
+                      <span class="inbox-setup-title">${loopName(loop)}</span
+                      ><span class="inbox-setup-description">${t("Sync not set up")}</span>
                     </div>
                     <button
                       class="inbox-setup-action"
-                      aria-label=${`Set up ${loop.name}`}
+                      aria-label=${t("Set up {name}", { name: loopName(loop) })}
                       ?disabled=${inboxState.syncBusy}
                       @click=${() => void setUpSync(loop.id)}
                     >
-                      <span>${inboxState.syncBusy ? "Setting up…" : "Set up"}</span>${icon(ChevronRight, 14)}
+                      <span>${inboxState.syncBusy ? t("Setting up…") : t("Set up")}</span>${icon(ChevronRight, 14)}
                     </button>
                   </div>`,
               )}
@@ -2014,7 +2056,7 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
                   openLoop(id);
                 }}
               >
-                Open Loop
+                ${t("Open Loop")}
               </button>
               <button
                 class="btn"
@@ -2025,19 +2067,19 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
                   void toggleSelection(id);
                 }}
               >
-                Remove from Inbox
+                ${t("Remove from Inbox")}
               </button>
             </div>`
           : nothing
       }
       ${
         inboxState.picker
-          ? html`<section class="inbox-loop-picker" aria-label="Add Loop">
+          ? html`<section class="inbox-loop-picker" aria-label=${t("Add Loop")}>
               <div class="inbox-draft-head">
-                <strong>Loops in your Inbox</strong
+                <strong>${t("Loops in your Inbox")}</strong
                 ><button
                   class="icon-btn"
-                  aria-label="Close picker"
+                  aria-label=${t("Close picker")}
                   @click=${() => {
                     inboxState.picker = false;
                     drawAll();
@@ -2046,8 +2088,8 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
                   ${icon(X, 16)}
                 </button>
               </div>
-              <p>Choose the Loops you want to review here.</p>
-              ${inboxState.available.map((loop) => html`<label><input type="checkbox" .checked=${loop.selected} ?disabled=${inboxState.selectionBusy} @change=${() => void toggleSelection(loop.id)} />${loopIcon(loop)}<span>${loop.name}</span><span>${loop.selected ? "Included" : "Add"}</span></label>`)}
+              <p>${t("Choose the Loops you want to review here.")}</p>
+              ${inboxState.available.map((loop) => html`<label><input type="checkbox" .checked=${loop.selected} ?disabled=${inboxState.selectionBusy} @change=${() => void toggleSelection(loop.id)} />${loopIcon(loop)}<span>${loopName(loop)}</span><span>${loop.selected ? t("Included") : t("Add")}</span></label>`)}
             </section>`
           : nothing
       }
@@ -2075,21 +2117,21 @@ function surfaceTpl(surface: InboxSurface): TemplateResult {
 
 function itemPageTpl(item: InboxItem): TemplateResult {
   const handled = item.status !== "open";
-  const gmail = item.source === "gmail";
+  const gmail = isEmail(item.source);
   let heading = item.slack?.channelLabel ?? item.title;
   if (gmail) heading = item.from || item.title;
   else if (item.source === "generic") heading = inboxViewName(item.loopId);
   const sub = gmail ? item.title : "";
   const grouped = groupOf(item).length > 1 ? subjectTpl(item) : nothing;
   let detail: TemplateResult;
-  if (!item.detailLoaded) detail = html`<div class="empty compact">Loading message…</div>`;
+  if (!item.detailLoaded) detail = html`<div class="empty compact">${t("Loading message…")}</div>`;
   else if (usesOutputReview(item)) detail = reviewTpl(item, false);
   else
     detail = html`${grouped} ${contextTpl(item)} ${draftMessageTpl(item)} ${handled ? handledNoteTpl(item) : nothing}`;
   return html`
     <div class="pane-head inbox-item-head src-${item.source}">
       <div class="inbox-item-head-copy">
-        ${listBackLink("Inbox", closeInboxItem)}
+        ${listBackLink(t("Inbox"), closeInboxItem)}
         <h1 class="pane-title">
           <span class="inbox-item-glyph">${sourceGlyph(item)}</span><span>${heading}</span>
           <span class="inbox-item-head-meta">
@@ -2109,7 +2151,7 @@ function itemPageTpl(item: InboxItem): TemplateResult {
     </div>
     ${
       item.detailLoaded && !assistantHidden
-        ? html`<aside class="inbox-item-aside" aria-label="Conversation assistant">${chatTpl(item)}</aside>`
+        ? html`<aside class="inbox-item-aside" aria-label=${t("Conversation assistant")}>${chatTpl(item)}</aside>`
         : nothing
     }
   `;
@@ -2122,8 +2164,8 @@ function sentDraftTpl(): TemplateResult | undefined {
   if (item.status === "open" && item.draft) return html`${draftMessageTpl(item)}`;
   if (item.status !== "open")
     return html`<div class="inbox-draft">
-      <p>Reply sent.</p>
-      <button class="btn" @click=${() => void continueSentReply(item)}>Write another reply</button>
+      <p>${t("Reply sent.")}</p>
+      <button class="btn" @click=${() => void continueSentReply(item)}>${t("Write another reply")}</button>
     </div>`;
   return undefined;
 }
@@ -2210,7 +2252,7 @@ function drawFull(): void {
       <div class="inbox-index-layout">
         <div class="inbox-index-feed">
           <div class="pane-head">
-            <h1 class="pane-title">Inbox</h1>
+            <h1 class="pane-title">${t("Inbox")}</h1>
             <div class="pane-head-actions">${syncLineTpl(surface)} ${assistantToggleTpl()}</div>
           </div>
           ${surfaceTpl(surface)}
@@ -2220,9 +2262,7 @@ function drawFull(): void {
             ? nothing
             : inboxChat({
                 kind: "inbox",
-                hasEmail: inboxState.selected.some(
-                  (loop) => loop.sources?.includes("gmail") || loop.source === "gmail",
-                ),
+                hasEmail: inboxState.selected.some((loop) => loop.sources?.some(isEmail) || isEmail(loop.source)),
                 hasSlack: inboxState.selected.some(
                   (loop) => loop.sources?.includes("slack") || loop.source === "slack",
                 ),

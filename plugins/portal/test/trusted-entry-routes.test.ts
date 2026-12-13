@@ -13,6 +13,7 @@ const claims = new Set<string>();
 let claimAvailable = true;
 let adminAvailable = true;
 let adminRequests = 0;
+const audits: Array<{ event: string; principalId: string; detail?: string }> = [];
 let signedInName = "Test Founder";
 let subject = "person-7";
 let storedName: string | null = null;
@@ -86,6 +87,12 @@ const upstream = createServer((req, res) => {
       assert.equal(grant.org, "org:test-company");
       res.statusCode = adminAvailable ? 200 : 503;
       return res.end(JSON.stringify({ ok: adminAvailable }));
+    }
+    if (url.pathname === "/v1/auth-audit") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      audits.push(JSON.parse(body) as { event: string; principalId: string; detail?: string });
+      return res.end("{}");
     }
     if (url.pathname === "/v1/auth/broker/claim") {
       if (!claimAvailable) {
@@ -202,6 +209,43 @@ test("trusted route issues an ordinary scoped session, clears transient cookies,
   assert.ok(!replay.headers.getSetCookie().some((cookie) => cookie.startsWith("portal_session=")));
 });
 
+async function auditFor(event: string, principalId: string) {
+  for (let i = 0; i < 100; i++) {
+    const row = audits.find((a) => a.event === event && a.principalId === principalId);
+    if (row) return row;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  return undefined;
+}
+
+test("signing in and signing out each leave a row in core's audit, and sign-out drops the provider hint", async () => {
+  const login = await start();
+  const response = await fetch(login.callback, { redirect: "manual", headers: { cookie: login.cookie } });
+  const sessionCookie = response.headers
+    .getSetCookie()
+    .find((cookie) => cookie.startsWith("portal_session="))!
+    .split(";")[0]!;
+  const session = openSession(
+    sessionCookie.slice("portal_session=".length),
+    deriveKey(sessionSecret, "portal.session.v1"),
+    Date.now(),
+    "test-company",
+  )!;
+  assert.ok(await auditFor("sign_in", session.sub), "a completed sign-in is recorded with who signed in");
+  const logout = await fetch(`${base}/auth/logout`, {
+    method: "POST",
+    headers: { origin: process.env.PUBLIC_WEB_URL!, cookie: sessionCookie },
+  });
+  assert.equal(logout.status, 200);
+  assert.ok(await auditFor("sign_out", session.sub), "a sign-out is recorded with who left");
+  assert.ok(
+    logout.headers
+      .getSetCookie()
+      .some((cookie) => cookie.startsWith("portal_logout_hint=") && cookie.includes("Max-Age=0")),
+    "the sealed id_token hint must not outlive the session it belonged to",
+  );
+});
+
 test("durable claim service failure cannot issue a session", async () => {
   const login = await start();
   claimAvailable = false;
@@ -210,7 +254,7 @@ test("durable claim service failure cannot issue a session", async () => {
     assert.equal(response.status, 400);
     const html = await response.text();
     assert.match(html, /href="\/auth\/trusted\/login"/);
-    assert.equal(html.includes('href="/auth/login?provider=primary"'), false);
+    assert.equal(html.includes('href="/auth/login?provider=primary"'), preferenceEnabled);
     assert.ok(!response.headers.getSetCookie().some((cookie) => cookie.startsWith("portal_session=")));
   } finally {
     claimAvailable = true;
@@ -262,6 +306,13 @@ test(
       headers: { cookie: preference.split(";")[0]! },
     });
     assert.equal(new URL(primary.headers.get("location")!).origin, "https://primary.example.test");
+    const switchAccount = await fetch(`${base}/auth/login?provider=primary&prompt=login`, {
+      redirect: "manual",
+      headers: { cookie: preference.split(";")[0]! },
+    });
+    const switched = new URL(switchAccount.headers.get("location")!);
+    assert.equal(switched.origin, "https://primary.example.test");
+    assert.equal(switched.searchParams.get("prompt"), "login");
   },
 );
 

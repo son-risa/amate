@@ -29,10 +29,10 @@ export class GovernanceState extends SettingState {
     return JSON.stringify(this.collect(false)) !== this.baseline;
   }
   value(id: string) {
-    return this.draft[fieldNames[this.key]?.[id]] ?? "";
+    return this.draft[fieldNames[this.key]?.[id] ?? ""] ?? "";
   }
   change(id: string, value: unknown) {
-    this.draft[fieldNames[this.key][id]] = value;
+    this.draft[fieldNames[this.key]?.[id] ?? ""] = value;
     this.changed();
   }
   load(body: Record<string, any>, context = this.context, scope = this.scope) {

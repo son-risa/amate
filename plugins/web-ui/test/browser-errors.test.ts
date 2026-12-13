@@ -1,11 +1,73 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { initializeBrowserErrors, reportHandledError, stopBrowserErrors } from "../src/browser-errors.ts";
+import {
+  sanitizeBrowserError,
+  initializeBrowserErrors,
+  reportHandledError,
+  stopBrowserErrors,
+} from "../src/browser-errors.ts";
 import { browserErrorConfig } from "../../chassis/src/browser-error-config.ts";
 import { ApiError } from "../src/core-fetch.ts";
 import type { Me } from "../src/shell-state.ts";
 
 const origin = "https://app.example.com";
+
+test("browser errors discard content and retain only local asset stack positions", () => {
+  const event = sanitizeBrowserError(
+    {
+      type: undefined,
+      event_id: "a".repeat(32),
+      timestamp: 123,
+      message: "secret",
+      user: { email: "secret@example.com" },
+      request: { url: `${origin}/s/secret`, headers: { authorization: "secret" } },
+      breadcrumbs: [{ message: "secret" }],
+      extra: { content: "secret" },
+      contexts: { trace: { trace_id: "secret", span_id: "secret" } },
+      tags: { secret: "secret" },
+      release: "secret",
+      exception: {
+        values: [
+          {
+            type: "TypeError",
+            value: "secret",
+            mechanism: { type: "auto.browser.global_handlers.onunhandledrejection", data: { secret: "secret" } },
+            stacktrace: {
+              frames: [
+                {
+                  filename: `${origin}/web/assets/main-Abc12345.js?secret#secret`,
+                  function: "secret",
+                  lineno: 42,
+                  colno: 8,
+                  vars: { secret: "secret" },
+                  pre_context: ["secret"],
+                },
+                { filename: "https://secret.example.com/assets/main-Abc12345.js", lineno: 2 },
+                { filename: `${origin}/s/secret`, lineno: 3 },
+                { filename: "data:secret", lineno: 4 },
+                { filename: `${origin}/assets/main-Abc12345.js`, lineno: -1, colno: Infinity },
+              ],
+            },
+          },
+          { type: "secret", value: "secret" },
+        ],
+      },
+    },
+    origin,
+    "release-1",
+  );
+  assert.equal(JSON.stringify(event).includes("secret"), false);
+  assert.equal(JSON.stringify(event).includes("https:"), false);
+  assert.equal(event.release, "release-1");
+  assert.deepEqual(event.tags, { service: "web-ui-browser" });
+  assert.equal(event.exception?.values?.[0]?.type, "TypeError");
+  assert.equal(event.exception?.values?.[1]?.type, "Error");
+  assert.deepEqual(event.exception?.values?.[0]?.stacktrace?.frames, [
+    { filename: "main-Abc12345.js", lineno: 42, colno: 8, in_app: true },
+    { filename: "main-Abc12345.js", lineno: undefined, colno: undefined, in_app: true },
+  ]);
+  assert.equal(event.exception?.values?.[0]?.mechanism?.type, "onunhandledrejection");
+});
 
 test("browser config is opt-in and does not expose a backend secret DSN", () => {
   assert.equal(browserErrorConfig({ SENTRY_DSN: "https://public:secret@sentry.example.com/1" }), undefined);
@@ -37,7 +99,43 @@ test("disabled and impersonated reporting never requires a browser SDK", async (
   stopBrowserErrors();
 });
 
-test("browser errors keep HTTP failures and their context while dropping network failures and aborts", async () => {
+test("browser grouping separates minified locations without using private content", () => {
+  const makeEvent = (colno: number, secret = "secret", asset = "main-Abc12345.js") => ({
+    type: undefined,
+    fingerprint: [secret],
+    message: secret,
+    exception: {
+      values: [
+        {
+          type: "TypeError",
+          value: secret,
+          stacktrace: {
+            frames: [
+              { filename: `${origin}/assets/caller-Abc12345.js`, lineno: 1, colno: 12 },
+              { filename: `${origin}/assets/${asset}?${secret}`, lineno: 1, colno, function: secret },
+              { filename: `https://external.example.com/${secret}`, lineno: 1, colno: 99 },
+            ],
+          },
+        },
+      ],
+    },
+  });
+  const first = sanitizeBrowserError(makeEvent(100), origin, "release-1").fingerprint;
+  assert.deepEqual(first, ["web-ui-browser-v1", "TypeError", "onerror", "main-Abc12345.js:1:100"]);
+  assert.notDeepEqual(first, sanitizeBrowserError(makeEvent(101), origin, "release-1").fingerprint);
+  assert.deepEqual(
+    first,
+    sanitizeBrowserError(makeEvent(100, "other-private-content"), origin, "release-2").fingerprint,
+  );
+  assert.notDeepEqual(first, sanitizeBrowserError(makeEvent(100, "secret", "main-Def67890.js"), origin).fingerprint);
+  const fallback = sanitizeBrowserError(
+    { type: undefined, exception: { values: [{ type: "secret", value: "secret", mechanism: { type: "secret" } }] } },
+    origin,
+  ).fingerprint;
+  assert.deepEqual(fallback, ["web-ui-browser-v1", "Error", "onerror", "no-app-frame"]);
+});
+
+test("SDK processing failures cannot bypass browser event redaction", async () => {
   const realFetch = globalThis.fetch;
   const realWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
   const sent: string[] = [];
@@ -48,38 +146,46 @@ test("browser errors keep HTTP failures and their context while dropping network
   Object.defineProperty(globalThis, "window", { configurable: true, value: { location: { origin } } });
   try {
     await initializeBrowserErrors({
-      user: "alice@example.com",
-      personalScope: "personal:alice@example.com",
-      org: "acme",
+      user: "private-user@example.com",
+      personalScope: "personal:private-user@example.com",
+      org: "private-org",
       browserErrors: { dsn: "https://public@sentry.example.com/1" },
     });
     const sdk = await import("@sentry/browser");
+    const client = sdk.getClient()!;
     for (const message of ["Failed to fetch", "NetworkError when attempting to fetch resource.", "Load failed"]) {
       reportHandledError("web:network", new TypeError(message));
       sdk.captureException(new TypeError(message));
     }
     reportHandledError("web:network", new DOMException("request cancelled", "AbortError"));
     sdk.captureException(new DOMException("request cancelled", "AbortError"));
-    const body = { error: { details: { reason: "db down" } } };
     reportHandledError(
       "web:approvals_fetch",
-      Object.assign(new ApiError("approvals 500", 500, body), { cause: new Error("db down") }),
+      Object.assign(new ApiError("private api failure", 500, { error: { details: { reason: "private body" } } }), {
+        cause: new Error("private cause"),
+      }),
     );
     await sdk.flush(1000);
-    assert.equal(sent.length, 1);
-    const event = JSON.parse(sent[0]!.split("\n")[2]!);
-    const values = event.exception.values.map((value: { value: string }) => value.value);
-    assert.ok(values.includes("approvals 500"));
-    assert.ok(values.includes("db down"));
-    assert.equal(event.contexts.ApiError.status, 500);
-    assert.deepEqual(event.contexts.ApiError.body, body);
-    assert.equal(event.tags.error_code, "web:approvals_fetch");
-    assert.deepEqual(event.fingerprint, ["{{ default }}", "web:approvals_fetch"]);
-    assert.equal(event.user.username, "alice@example.com");
-    stopBrowserErrors();
-    sdk.captureException(new Error("after stop"));
+    assert.equal(sent.length, 1, "network failures and aborts are dropped; the API failure is the one sent");
+    assert.equal(sent[0]!.includes("private"), false);
+    sdk.captureException(new Error("private original event"));
     await sdk.flush(1000);
-    assert.equal(sent.length, 1);
+    assert.equal(sent.length, 2);
+    assert.equal(sent[1]!.includes("private"), false);
+    const beforeSend = client.getOptions().beforeSend;
+    client.getOptions().beforeSend = () => {
+      throw new Error("private SDK failure");
+    };
+    sdk.captureException(new Error("private trigger"));
+    await sdk.flush(1000);
+    assert.equal(sent.length, 2);
+    client.getOptions().beforeSend = beforeSend;
+    client.addEventProcessor(() => {
+      throw new Error("private processor failure");
+    });
+    sdk.captureException(new Error("private processor trigger"));
+    await sdk.flush(1000);
+    assert.equal(sent.length, 2);
   } finally {
     stopBrowserErrors();
     globalThis.fetch = realFetch;

@@ -12,6 +12,7 @@ import {
   verifyIdToken,
   type OidcConfig,
 } from "../src/oidc.ts";
+import { discoverOidc } from "../src/oidc-discovery.ts";
 
 const cfg: OidcConfig = {
   authEndpoint: "https://slack.com/openid/connect/authorize",
@@ -258,6 +259,60 @@ test("resolvePrincipal allowedEmails permits only the seeded verified addresses"
     resolvePrincipal(rule, { sub: "g", claims: {}, userinfo: { email: "other@example.com", email_verified: true } }),
     /permitted email list/,
   );
+});
+
+const ISSUER = "https://idp.example.com/oidc";
+const DOC = {
+  issuer: ISSUER,
+  authorization_endpoint: `${ISSUER}/authorize`,
+  token_endpoint: `${ISSUER}/token`,
+  userinfo_endpoint: `${ISSUER}/userinfo`,
+  jwks_uri: `${ISSUER}/jwks`,
+  end_session_endpoint: `${ISSUER}/end-session`,
+};
+const served = (body: unknown, status = 200, capture?: { url?: string }) =>
+  (async (url: string | URL | Request) => {
+    if (capture) capture.url = String(url);
+    return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  }) as unknown as typeof fetch;
+
+test("discoverOidc reads the endpoints the issuer publishes about itself", async () => {
+  const seen: { url?: string } = {};
+  const found = await discoverOidc(ISSUER, { fetchImpl: served(DOC, 200, seen) });
+  assert.equal(seen.url, `${ISSUER}/.well-known/openid-configuration`);
+  assert.deepEqual(found, {
+    authEndpoint: `${ISSUER}/authorize`,
+    tokenEndpoint: `${ISSUER}/token`,
+    userinfoEndpoint: `${ISSUER}/userinfo`,
+    jwksUri: `${ISSUER}/jwks`,
+    endSessionEndpoint: `${ISSUER}/end-session`,
+  });
+});
+
+test("discoverOidc refuses a document that claims to be a different issuer", async () => {
+  await assert.rejects(
+    discoverOidc(ISSUER, { fetchImpl: served({ ...DOC, issuer: "https://evil.example.com" }) }),
+    /does not match/,
+    "a document is only authoritative about its own issuer",
+  );
+});
+
+test("discoverOidc refuses an unreachable or malformed document", async () => {
+  await assert.rejects(discoverOidc(ISSUER, { fetchImpl: served(DOC, 404) }), /returned 404/);
+  await assert.rejects(discoverOidc(ISSUER, { fetchImpl: served("not an object") }), /not an object/);
+});
+
+test("discoverOidc drops an endpoint that would downgrade the scheme", async () => {
+  const found = await discoverOidc(ISSUER, {
+    fetchImpl: served({ ...DOC, token_endpoint: "http://idp.example.com/oidc/token" }),
+  });
+  assert.equal(found.tokenEndpoint, undefined, "an https issuer must not hand out a plaintext token endpoint");
+  assert.equal(found.authEndpoint, `${ISSUER}/authorize`, "the rest of the document is still usable");
+});
+
+test("discoverOidc tolerates a trailing slash on the configured issuer", async () => {
+  const found = await discoverOidc(`${ISSUER}/`, { fetchImpl: served(DOC) });
+  assert.equal(found.jwksUri, `${ISSUER}/jwks`);
 });
 
 test("resolvePrincipal admits an invited external address that the env rules reject", async () => {

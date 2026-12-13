@@ -2,6 +2,7 @@ import { openSessionShare } from "./session-share";
 import { preserveTranscriptScroll } from "./transcript-viewport";
 import { swallow, swallowAs } from "../../chassis/src/errors.ts";
 import { html, nothing, render, type TemplateResult } from "lit";
+import { t } from "./i18n.ts";
 import { ref } from "lit/directives/ref.js";
 import { Archive, ArrowUpLeft, ChevronDown, Columns2, Link, Maximize2, Rows2, Shrink, X } from "lucide";
 import {
@@ -212,7 +213,7 @@ function buildDock(): DockviewApi {
     if (e.getData() === undefined) return;
     if (api.groups.length >= MAX_TILES && dropAddsTile(nativeDrop(api, e))) {
       e.preventDefault();
-      canvasToast(`${MAX_TILES} tiles is the limit. Drop it on a tab strip instead`);
+      canvasToast(t("{n} tiles is the limit. Drop it on a tab strip instead", { n: MAX_TILES }));
     }
   };
   api.onWillDrop(holdTileCap);
@@ -324,7 +325,7 @@ function ensureCanvas(): boolean {
 function paneSeedTitle(params: PaneParams): string {
   const entry = paneKindEntry(params);
   if (entry) return entry.kind.title(entry.id);
-  return params.sessionId ? "Conversation" : "New session";
+  return params.sessionId ? t("Conversation") : t("New session");
 }
 
 function addPane(
@@ -564,7 +565,7 @@ function focusExistingPane(existing: () => IDockviewPanel | null, exceptPaneId?:
   if (!dup) return false;
   if (dup.id !== exceptPaneId) {
     activatePanel(dup);
-    canvasToast("Already open in a pane");
+    canvasToast(t("Already open in a pane"));
   }
   return true;
 }
@@ -587,14 +588,14 @@ function openTargetInPane(paneId: string, target: Pick<PaneDrag, "params" | "exi
 
 function roomForAnotherPane(): boolean {
   if ((dockApi?.panels.length ?? 0) < MAX_PANES) return true;
-  canvasToast(`${MAX_PANES} conversations is all one canvas holds. Close one first`);
+  canvasToast(t("{n} conversations is all one canvas holds. Close one first", { n: MAX_PANES }));
   return false;
 }
 
 function splitPane(paneId: string, edge: SplitEdge, params: PaneParams): void {
   if (!dockApi || !roomForAnotherPane()) return;
   if (dockApi.groups.length >= MAX_TILES) {
-    if (tabIntoPane(paneId, params)) canvasToast(`${MAX_TILES} tiles is the limit, so it opened as a tab`);
+    if (tabIntoPane(paneId, params)) canvasToast(t("{n} tiles is the limit, so it opened as a tab", { n: MAX_TILES }));
     return;
   }
   const fresh = addPane(params, { referencePanel: paneId, direction: edgeToDirection(edge) });
@@ -774,7 +775,7 @@ function paneZonesTpl(paneId: string): TemplateResult | typeof nothing {
   const showing = drag.existing();
   if (showing)
     return showing.id === paneId
-      ? zoneTpl("center", "Show here", () => {
+      ? zoneTpl("center", t("Show here"), () => {
           endPaneDrag();
           focusPane(paneId);
         })
@@ -865,7 +866,7 @@ function paneTitle(panel: IDockviewPanel): string {
   if (entry) return entry.kind.title(entry.id);
   const session = paneSession(panel);
   if (session) return sessionTitle(session);
-  return params.sessionId ? "Conversation" : "New session";
+  return params.sessionId ? t("Conversation") : t("New session");
 }
 
 function paneKindBadge(panel: IDockviewPanel): number {
@@ -1069,8 +1070,8 @@ function sessionActionItems(sessionId: string, panelId: string): SessionAction[]
   const items: SessionAction[] = [];
   if (parent) {
     items.push({
-      label: `Back to ${sessionTitle(parent)}`,
-      aria: `Back to parent: ${sessionTitle(parent)}`,
+      label: t("Back to {title}", { title: sessionTitle(parent) }),
+      aria: t("Back to parent: {title}", { title: sessionTitle(parent) }),
       glyph: ArrowUpLeft,
       run: () => {
         focusPane(panelId);
@@ -1080,7 +1081,7 @@ function sessionActionItems(sessionId: string, panelId: string): SessionAction[]
   }
   items.push(
     {
-      label: "Share conversation",
+      label: t("Share conversation"),
       glyph: Link,
       cls: "split-tab-share",
       run: () => {
@@ -1088,7 +1089,7 @@ function sessionActionItems(sessionId: string, panelId: string): SessionAction[]
       },
     },
     {
-      label: "Archive session",
+      label: t("Archive session"),
       glyph: Archive,
       cls: "split-tab-archive",
       run: () => {
@@ -1168,15 +1169,15 @@ class PaneTab implements ITabRenderer {
         html`
           <span class="pane-kind-glyph">${icon(entry.kind.glyph, 12)}</span>
           <span class="split-pane-title-text">${title}</span>
-          ${count > 0 ? html`<span class="pane-kind-count" title=${`${count} waiting on you`}>${count}</span>` : nothing}
+          ${count > 0 ? html`<span class="pane-kind-count" title=${t("{count} waiting on you", { count })}>${count}</span>` : nothing}
           ${
             this.inStrip
               ? html`<span class="split-tab-actions"
                   ><button
                     class="icon-btn subtle split-tab-close"
                     type="button"
-                    ${tip("Close pane")}
-                    aria-label="Close pane"
+                    ${tip(t("Close pane"))}
+                    aria-label=${t("Close pane")}
                     @click=${(e: Event) => {
                       e.stopPropagation();
                       closePanels([panel]);
@@ -1211,7 +1212,7 @@ class PaneTab implements ITabRenderer {
             ? html`<button
                   type="button"
                   class="split-pane-parent"
-                  aria-label=${`Back to parent: ${sessionTitle(parent)}`}
+                  aria-label=${t("Back to parent: {title}", { title: sessionTitle(parent) })}
                   ${tip(sessionTitle(parent))}
                   @pointerdown=${(event: Event) => event.stopPropagation()}
                   @click=${(event: Event) => {
@@ -1245,8 +1246,8 @@ class PaneTab implements ITabRenderer {
                         ><button
                           class="icon-btn subtle split-tab-more"
                           type="button"
-                          ${tip("Session actions")}
-                          aria-label="Session actions"
+                          ${tip(t("Session actions"))}
+                          aria-label=${t("Session actions")}
                           aria-haspopup="menu"
                           @click=${(e: Event) => {
                             e.stopPropagation();
@@ -1260,8 +1261,8 @@ class PaneTab implements ITabRenderer {
                 <button
                   class="icon-btn subtle split-tab-close"
                   type="button"
-                  ${tip("Close pane")}
-                  aria-label="Close pane"
+                  ${tip(t("Close pane"))}
+                  aria-label=${t("Close pane")}
                   @click=${(e: Event) => {
                     e.stopPropagation();
                     closePanels([panel]);
@@ -1303,7 +1304,7 @@ class StripDrop implements IHeaderActionsRenderer {
       group && stripJoinable()
         ? zoneTpl(
             "center",
-            "Open as tab",
+            t("Open as tab"),
             () => {
               const drag = paneDrag;
               endPaneDrag();
@@ -1402,10 +1403,10 @@ class GroupActions implements IHeaderActionsRenderer {
             }}
           >
             <button class="session-menu-option" type="button" role="menuitem" @click=${() => addSplit("right")}>
-              ${icon(Columns2, 15)}<span>New pane to the right</span>
+              ${icon(Columns2, 15)}<span>${t("New pane to the right")}</span>
             </button>
             <button class="session-menu-option" type="button" role="menuitem" @click=${() => addSplit("bottom")}>
-              ${icon(Rows2, 15)}<span>New pane below</span>
+              ${icon(Rows2, 15)}<span>${t("New pane below")}</span>
             </button>
             <button
               class="session-menu-option"
@@ -1418,7 +1419,7 @@ class GroupActions implements IHeaderActionsRenderer {
               }}
             >
               ${icon(maximized ? Shrink : Maximize2, 15)}<span
-                >${maximized ? "Restore split view (Esc)" : "Expand pane"}</span
+                >${maximized ? t("Restore split view (Esc)") : t("Expand pane")}</span
               >
             </button>
           </div>
@@ -1426,7 +1427,7 @@ class GroupActions implements IHeaderActionsRenderer {
       : nothing;
     const buttons: { label: string; glyph: TemplateResult | SVGElement; cls?: string; run: () => void }[] = [
       {
-        label: maximized ? "Restore split view" : "Expand pane",
+        label: maximized ? t("Restore split view") : t("Expand pane"),
         glyph: icon(maximized ? Shrink : Maximize2, 14),
         run: () => {
           const p = activePanel();
@@ -1436,7 +1437,7 @@ class GroupActions implements IHeaderActionsRenderer {
         },
       },
       {
-        label: "Close pane",
+        label: t("Close pane"),
         glyph: icon(X, 15),
         cls: " split-group-close",
         run: () => {
@@ -1492,8 +1493,8 @@ class GroupActions implements IHeaderActionsRenderer {
               <button
                 class="icon-btn subtle split-tools-btn ${this.menuOpen ? "active" : ""}"
                 type="button"
-                ${tip("Pane layout")}
-                aria-label="Pane layout"
+                ${tip(t("Pane layout"))}
+                aria-label=${t("Pane layout")}
                 aria-haspopup="menu"
                 aria-expanded=${this.menuOpen ? "true" : "false"}
                 @click=${() => {
@@ -1554,5 +1555,5 @@ window.addEventListener("qm:cycle-tab", (e) => {
   const panels = group?.panels ?? [];
   const at = group?.activePanel ? panels.indexOf(group.activePanel) : -1;
   if (panels.length < 2 || at < 0) return;
-  activatePanel(panels[(at + step + panels.length) % panels.length]);
+  activatePanel(panels[(at + step + panels.length) % panels.length]!);
 });

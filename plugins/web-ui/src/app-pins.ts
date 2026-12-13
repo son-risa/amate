@@ -9,7 +9,8 @@ import { deepLinkPath, UI_BASE } from "./deep-link";
 import { errMessage } from "../../chassis/src/errors";
 import { reportHandledError } from "./browser-errors";
 import { trapDialogFocus, focusDialogCancel } from "./dialog-focus";
-import type { AppView } from "./app-view";
+import { appTitle, seedTitle, type AppView } from "./app-view";
+import { t } from "./i18n.ts";
 
 const APP_DRAG_TYPE = "application/x-qm-app-id";
 const PIN_DRAG_TYPE = "application/x-qm-pin-id";
@@ -48,13 +49,19 @@ function emit(): void {
   for (const fn of listeners) fn();
 }
 
+function pinTitle(pin: AppPinRow): string {
+  if (pin.app) return appTitle(pin.app);
+  if (pin.state === "seed_pending") return seedTitle(pin.seed) ?? pin.title;
+  return pin.title;
+}
+
 function apply(list: PinList): AppPinRow[] {
   pinsState.loaded = true;
   pinsState.limit = list.limit;
-  pinsState.pins = list.pins;
+  pinsState.pins = list.pins.map((pin) => ({ ...pin, title: pinTitle(pin) }));
   pinsState.error = "";
   emit();
-  return list.pins;
+  return pinsState.pins;
 }
 
 export async function refreshPins(): Promise<void> {
@@ -144,23 +151,23 @@ function drawReplaceDialog(): void {
             @keydown=${(event: KeyboardEvent) => trapDialogFocus(event, closeReplaceDialog)}
           >
             <div class="project-dialog-head">
-              <h2 id="app-pin-replace-title">Replace a pin with <bdi>${target.title}</bdi>?</h2>
+              <h2 id="app-pin-replace-title">${t("Replace a pin with")} <bdi>${target.title}</bdi>?</h2>
             </div>
-            <p>You can pin ${pinsState.limit} apps. Choose one to replace.</p>
+            <p>${t("You can pin {count} apps. Choose one to replace.", { count: pinsState.limit })}</p>
             <ul class="app-pin-replace-list">
               ${pinsState.pins.map(
                 (pin) =>
                   html`<li>
                     <span class="app-pin-replace-title" dir="auto">${pinGlyph(pin)}${pin.title}</span>
                     <button class="btn" type="button" ?disabled=${replaceBusy} @click=${() => void replacePin(pin)}>
-                      Replace
+                      ${t("Replace")}
                     </button>
                   </li>`,
               )}
             </ul>
             ${replaceError ? html`<div class="status" role="alert">${replaceError}</div>` : nothing}
             <div class="project-dialog-actions actions">
-              <button class="btn" type="button" data-dialog-cancel @click=${closeReplaceDialog}>Cancel</button>
+              <button class="btn" type="button" data-dialog-cancel @click=${closeReplaceDialog}>${t("Cancel")}</button>
             </div>
           </div>
         </div>`
@@ -185,9 +192,9 @@ function pinGlyph(pin: AppPinRow): TemplateResult {
 onCustomEmojiLoaded(emit);
 
 function unavailableReason(pin: AppPinRow): string {
-  if (pin.state === "no_access") return "You no longer have access to this app. Ask its owner to share it again.";
+  if (pin.state === "no_access") return t("You no longer have access to this app. Ask its owner to share it again.");
   if (pin.state === "archived")
-    return pin.manage ? "Archived — restore it from Apps to use it again." : "Its owner archived this app.";
+    return pin.manage ? t("Archived — restore it from Apps to use it again.") : t("Its owner archived this app.");
   return "";
 }
 
@@ -218,7 +225,7 @@ async function reorderPins(order: string[]): Promise<void> {
     apply(await api<PinList>("/api/app-pins", { method: "PUT", body: JSON.stringify({ order }) }));
   } catch (cause) {
     pinsState.pins = before;
-    pinsState.error = errMessage(cause, "Couldn't reorder your pins.");
+    pinsState.error = errMessage(cause, t("Couldn't reorder your pins."));
     emit();
   }
 }
@@ -340,8 +347,8 @@ export function pinButton(id: string, title: string): TemplateResult {
   const pinned = Boolean(findPin(id));
   return pinToggleButton({
     pinned,
-    ariaLabel: pinned ? `Unpin ${title}` : `Pin ${title} to sidebar`,
-    tooltip: pinned ? "Unpin" : "Pin to sidebar",
+    ariaLabel: pinned ? t("Unpin {title}", { title }) : t("Pin {title} to sidebar", { title }),
+    tooltip: pinned ? t("Unpin") : t("Pin to sidebar"),
     onClick: () => void togglePin(id, title),
   });
 }

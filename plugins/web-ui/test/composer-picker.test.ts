@@ -654,7 +654,7 @@ test("the personal-account picker preserves composer choices and saves context d
       ["gpt-6.1-sol", "Sol 6.1"],
       ["gpt-6.2-sol", "Sol 6.2"],
       ["gpt-6.2-astra", "Astra 6.2"],
-    ]) {
+    ] as const) {
       config.models.push(modelId, `${modelId}-ultrafast`);
       config.modelCatalog![modelId] = model(modelId, label, "openai");
       config.modelCatalog![`${modelId}-ultrafast`] = model(`${modelId}-ultrafast`, `${label} Ultrafast`, "openai");

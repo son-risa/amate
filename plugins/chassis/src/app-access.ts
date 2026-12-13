@@ -12,11 +12,17 @@ export function generalAccessOf(opts: {
   return opts.grantees.some((g) => isOrgScope(g.scope)) ? "org" : "restricted";
 }
 
-export const PUBLIC_ACCESS_NOTE = "Anyone on the internet with the link can open";
+type Translate = (key: string, vars?: Record<string, string>) => string;
+
+export const publicAccessNote = (t: Translate): string => t("Anyone on the internet with the link can open");
 
 const orgNameOrNull = (name?: string | null): string | null => name?.trim() || null;
 
-export const orgAccessNote = (name?: string | null): string =>
-  `Anyone signed in to ${orgNameOrNull(name) ?? "your organization"} can open`;
+const orgNameInSentence = (name: string | null | undefined, t: Translate): string =>
+  orgNameOrNull(name) ?? t("your organization");
 
-export const orgDisplayName = (name?: string | null): string => orgNameOrNull(name) ?? "Your organization";
+export const orgAccessNote = (name: string | null | undefined, t: Translate): string =>
+  t("Anyone signed in to {org} can open", { org: orgNameInSentence(name, t) });
+
+export const orgDisplayName = (name: string | null | undefined, t: Translate): string =>
+  orgNameOrNull(name) ?? t("Your organization");

@@ -61,7 +61,7 @@ test("a reply the model finished before the run continued shows as a reply, not 
     ["Yes, I cut it by about a third.", "Yes, I cut it by about a third. Details follow."],
     "both answers are visible messages",
   );
-  const [first, second] = replies;
+  const [first, second] = replies as [AssistantWork, AssistantWork];
   assert.deepEqual(
     (first as AssistantWork & { entrySeqs?: number[] }).entrySeqs,
     [3, 2],
@@ -101,7 +101,7 @@ test("text from a step that also called a tool stays narration inside the fold",
   const replies = (itemsToMessages(items) as AssistantWork[]).filter((m) => m.role === "assistant");
   assert.deepEqual(replies.map(textOf), ["All good."]);
   assert.ok(
-    activityItems(replies[0].work?.activity ?? []).some((a) => a.kind === "AgentMessage"),
+    activityItems(replies[0]!.work?.activity ?? []).some((a) => a.kind === "AgentMessage"),
     "the narration stays in the fold",
   );
 });
@@ -114,5 +114,5 @@ test("text without step metadata keeps its old rendering inside the fold", () =>
   ];
   const replies = (itemsToMessages(items) as AssistantWork[]).filter((m) => m.role === "assistant");
   assert.deepEqual(replies.map(textOf), ["All good."]);
-  assert.ok(activityItems(replies[0].work?.activity ?? []).some((a) => a.kind === "AgentMessage"));
+  assert.ok(activityItems(replies[0]!.work?.activity ?? []).some((a) => a.kind === "AgentMessage"));
 });

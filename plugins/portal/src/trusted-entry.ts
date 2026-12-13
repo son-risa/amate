@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { nodeEnvIsProduction } from "../../chassis/src/env.ts";
 import { verifiedEmail, type ExternalOrg } from "./tenant-choice.ts";
 import { buildAuthorizeUrl, exchangeCode, fetchUserinfo, pkcePair, verifyIdToken, type OidcConfig } from "./oidc.ts";
 import { deriveKey, openTmp, randomToken, safeEqual, seal, type TmpClaims } from "./session.ts";
@@ -19,7 +20,7 @@ export function trustedEntryConfig(env: NodeJS.ProcessEnv, publicUrl: string): O
     if (typeof obj[field] !== "string") throw new Error(`Trusted OIDC requires ${field}`);
     const url = new URL(obj[field]);
     const local =
-      env.NODE_ENV !== "production" &&
+      !nodeEnvIsProduction(env) &&
       url.protocol === "http:" &&
       ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if ((!local && url.protocol !== "https:") || url.username || url.password || url.hash || url.search)
@@ -99,9 +100,9 @@ export function createTrustedEntry(
       const code = url.searchParams.get("code");
       if (url.searchParams.has("error"))
         throw new Error(`Trusted provider returned ${url.searchParams.get("error")?.slice(0, 100) ?? ""}`);
-      if (!tmp) throw new Error("Trusted login cookie missing or expired");
-      if (!state || !code || !safeEqual(state, tmp.state)) throw new Error("Invalid trusted login state");
-      if (!(await claim(`trusted-entry:${tmp.state}`, tmp.exp * 1000))) throw new Error("Trusted login already used");
+      if (!tmp) throw new Error("Trusted sign-in cookie missing or expired");
+      if (!state || !code || !safeEqual(state, tmp.state)) throw new Error("Invalid trusted sign-in state");
+      if (!(await claim(`trusted-entry:${tmp.state}`, tmp.exp * 1000))) throw new Error("Trusted sign-in already used");
       const { accessToken, idToken } = await exchangeCode(cfg, { code, codeVerifier: tmp.pkceVerifier }, fetchImpl);
       const claims = await verifyIdToken(cfg, idToken, tmp.nonce, fetchImpl);
       const info = await fetchUserinfo(cfg, accessToken, fetchImpl);

@@ -195,7 +195,7 @@ test("parseHex takes every CSS hex length and reports alpha", () => {
 
 function darkTokenNames(css: string): string[] {
   return [...css.matchAll(/\.dark\s*\{([^}]*)\}/g)].flatMap((block) =>
-    [...block[1].matchAll(/(--[a-z-]+)\s*:/g)].map((m) => m[1]),
+    [...(block[1] ?? "").matchAll(/(--[a-z-]+)\s*:/g)].map((m) => m[1] ?? ""),
   );
 }
 
@@ -241,11 +241,11 @@ test("accent colours that would vanish against the background are pulled toward 
   const { vars } = themeTokens(palette);
   const bg = palette.background;
   const commentHex = vars["--syntax-comment"];
-  const comment = parseHex(commentHex);
+  const comment = parseHex(commentHex ?? "");
   assert.ok(comment);
   assert.ok(contrast(comment, bg) >= 3, `comment ${commentHex} is still legible on ${vars["--background"]}`);
   for (const name of ["--primary", "--destructive", "--syntax-string", "--working-dot"]) {
-    const color = parseHex(vars[name]);
+    const color = parseHex(vars[name] ?? "");
     assert.ok(color && contrast(color, bg) >= 3, `${name} ${vars[name]} must be readable`);
   }
 });

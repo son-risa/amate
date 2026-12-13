@@ -3,6 +3,7 @@ import { reportHandledError } from "./browser-errors";
 import { ApiError, fileContentUrl, webFetch, withBase } from "./core-fetch";
 import type { FileItem } from "./file-list";
 import { dropContents, folderDropMessage, folderToZipFile } from "./folder-drop";
+import { t } from "./i18n.ts";
 
 export interface FileUpload {
   key: string;
@@ -64,9 +65,9 @@ async function sendFile(
   });
   if (r.ok) return r;
   const text = await r.text().catch((cause: unknown) => {
-    throw Object.assign(new ApiError(`HTTP ${r.status}`, r.status), { cause });
+    throw Object.assign(new ApiError(t("Upload failed ({status})", { status: r.status }), r.status), { cause });
   });
-  let message = `HTTP ${r.status}`;
+  let message = t("Upload failed ({status})", { status: r.status });
   try {
     const parsed = JSON.parse(text) as { message?: string; error?: string };
     message = parsed.message ?? parsed.error ?? message;
@@ -84,7 +85,7 @@ export async function droppedFiles(data: DataTransfer | null): Promise<{ files: 
       files.push(await folderToZipFile(folder));
     } catch (err) {
       swallow("web:folder_drop", err);
-      troubles.push(folderDropMessage(err, `Couldn't read "${folder.name}".`));
+      troubles.push(folderDropMessage(err, t('Couldn\'t read "{name}".', { name: folder.name })));
     }
   }
   return { files, troubles };

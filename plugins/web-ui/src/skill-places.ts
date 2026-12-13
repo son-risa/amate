@@ -4,6 +4,7 @@ import { scopeGlyph, scopeTitle } from "./contexts";
 import { personaName } from "./personas";
 import { appState, orgName } from "./shell-state";
 import { shelfKey } from "./skill-registry";
+import { t } from "./i18n.ts";
 import { hashOf } from "./ui";
 
 type Placed = Pick<SkillItem, "scope" | "scopeId">;
@@ -21,20 +22,20 @@ export function isOwnPlace(place: Placed): boolean {
 }
 
 export function placeLabel(place: Placed): string {
-  if (isOwnPlace(place)) return "Yours";
-  if (place.scope === "org") return orgName("Organization");
+  if (isOwnPlace(place)) return t("Yours");
+  if (place.scope === "org") return orgName(t("Organization"));
   if (place.scope === "persona") return personaName(scopeRef(place));
-  if (place.scope === "team") return `Team ${scopeRef(place)}`;
+  if (place.scope === "team") return t("Team {name}", { name: scopeRef(place) });
   if (place.scopeId && ["personal", "channel", "group"].includes(place.scope)) return scopeTitle(place.scopeId);
-  return place.scope ? place.scope.charAt(0).toUpperCase() + place.scope.slice(1) : "Skills";
+  return place.scope ? place.scope.charAt(0).toUpperCase() + place.scope.slice(1) : t("Skills");
 }
 
 export function audienceLabel(place: Placed): string {
-  if (isOwnPlace(place)) return "Only you";
-  if (place.scope === "org") return `Everyone at ${orgName()}`;
-  if (place.scope === "persona") return `Anyone using ${placeLabel(place)}`;
+  if (isOwnPlace(place)) return t("Only you");
+  if (place.scope === "org") return t("Everyone at {company}", { company: orgName() });
+  if (place.scope === "persona") return t("Anyone using {name}", { name: placeLabel(place) });
   if (place.scope === "personal") return placeLabel(place);
-  return `Everyone in ${placeLabel(place)}`;
+  return t("Everyone in {name}", { name: placeLabel(place) });
 }
 
 export function placeGlyph(place: Placed): IconNode {

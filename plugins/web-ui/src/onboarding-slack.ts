@@ -4,6 +4,7 @@ import { LitElement, html, nothing } from "lit";
 import { ArrowUpRight, Check } from "lucide";
 import { slackMark } from "./slack-mark";
 import { icon } from "./icons";
+import { t } from "./i18n.ts";
 import { UI_BASE } from "./deep-link";
 import { reportHandledError } from "./browser-errors";
 
@@ -105,12 +106,12 @@ export class OnboardingSlack extends LitElement {
         return;
       }
     } catch {
-      this.error = "Could not open your browser. Please try again.";
+      this.error = t("Could not open your browser. Please try again.");
       return;
     }
     const popup = window.open("", "_blank");
     if (!popup) {
-      this.error = "Allow a new tab to install QM, then try again.";
+      this.error = t("Allow a new tab to install QM, then try again.");
       return;
     }
     popup.opener = null;
@@ -119,11 +120,11 @@ export class OnboardingSlack extends LitElement {
       this.watchInstall();
       return;
     }
-    popup.document.title = "Connecting Slack";
-    popup.document.body.textContent = "Opening Slack…";
+    popup.document.title = t("Connecting Slack");
+    popup.document.body.textContent = t("Opening Slack…");
     this.busy = true;
     this.error = "";
-    let failure = "Could not start Slack installation. Please try again.";
+    let failure = t("Could not start Slack installation. Please try again.");
     try {
       const response = await fetch(`${INSTALLATION_API}/start`, {
         method: "POST",
@@ -155,14 +156,17 @@ export class OnboardingSlack extends LitElement {
   }
 
   protected render() {
-    const label = this.busy ? "Opening Slack…" : "Add to Slack";
+    const label = this.busy ? t("Opening Slack…") : t("Add to Slack");
     const pending = this.installAvailable === undefined;
-    let status = html`<div class="slack-connected" role="status">${icon(Check, 14)} QM added to Slack</div>`;
+    let status = html`<div class="slack-connected" role="status">${icon(Check, 14)} ${t("QM added to Slack")}</div>`;
     if (this.justInstalled)
       status = html`<div class="welcome-slack slack-installed" role="status">
         <span class="slack-installed-mark"
           >${slackMark(24)}<span class="slack-installed-check">${icon(Check, 10)}</span></span
-        ><span><strong>QM added to Slack</strong><small>Your team can now work with QM in Slack.</small></span>
+        ><span
+          ><strong>${t("QM added to Slack")}</strong
+          ><small>${t("Your team can now work with QM in Slack.")}</small></span
+        >
       </div>`;
     return html`${
       this.connected
@@ -176,7 +180,7 @@ export class OnboardingSlack extends LitElement {
           >
             ${slackMark(24)}<span
               ><strong>${label}</strong
-              ><small>Choose your company’s own workspace, not a shared community one.</small></span
+              ><small>${t("Choose your company’s own workspace, not a shared community one.")}</small></span
             >${icon(ArrowUpRight, 16)}
           </button>`
     }

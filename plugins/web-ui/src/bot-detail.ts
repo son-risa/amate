@@ -26,6 +26,7 @@ import { isTouch } from "./viewport";
 import { tip } from "./tooltip";
 import { relTime, workingWave } from "./ui";
 import type { Flash, ManageField, PersonaDetail, PersonaView } from "./bot-types";
+import { t } from "./i18n.ts";
 
 function statusTarget(status: BotStatus, openCron: (cronId: string) => void): (() => void) | null {
   const session = status.working[0] ?? status.waiting[0];
@@ -54,7 +55,7 @@ function rowFromSession(session: CoreSession, waitingIds: ReadonlySet<string>, n
     label = elapsedLabel(session.workingSince ?? activityOf(session), now);
   } else if (waitingIds.has(session.id)) {
     state = "waiting";
-    label = BOT_STATE_LABELS.waiting;
+    label = BOT_STATE_LABELS.waiting();
   } else if (session.unread) state = "unread";
   return { id: session.id, title: sessionTitle(session), state, label, open: () => void openSession(session) };
 }
@@ -87,8 +88,8 @@ function botRowTpl(row: BotRow, pin?: { pinned: boolean; busy: boolean; onToggle
     ${pinToggleButton({
       pinned: pin.pinned,
       busy: pin.busy,
-      ariaLabel: pin.pinned ? `Unpin ${row.title}` : `Pin ${row.title}`,
-      tooltip: pin.pinned ? "Unpin" : "Pin",
+      ariaLabel: pin.pinned ? t("Unpin {title}", { title: row.title }) : t("Pin {title}", { title: row.title }),
+      tooltip: pin.pinned ? t("Unpin") : t("Pin"),
       onClick: pin.onToggle,
     })}
   </div>`;
@@ -136,11 +137,11 @@ export function showPersonaDetail(persona: PersonaDetail, flash: Flash, push: bo
     return html`<button
       class="bot-head-description ${persona.description ? "" : "empty"}"
       type="button"
-      aria-label="Edit description"
-      ${tip("Edit in bot settings")}
+      aria-label=${t("Edit description")}
+      ${tip(t("Edit in bot settings"))}
       @click=${() => manage("description")}
     >
-      <span dir="auto">${persona.description || "Add a description"}</span>${icon(Pencil, 13)}
+      <span dir="auto">${persona.description || t("Add a description")}</span>${icon(Pencil, 13)}
     </button>`;
   };
   const botScope = `persona:${persona.id}`;
@@ -155,7 +156,7 @@ export function showPersonaDetail(persona: PersonaDetail, flash: Flash, push: bo
       persona.pinnedSessions = next.sessions ?? [];
       deps.updatePins(persona.id, persona.pinnedSessions);
     } catch (e) {
-      deps.setActionError(errMessage(e, pinned ? "Couldn't unpin that chat." : "Couldn't pin that chat."));
+      deps.setActionError(errMessage(e, pinned ? t("Couldn't unpin that chat.") : t("Couldn't pin that chat.")));
     } finally {
       pinBusyId = null;
       draw();
@@ -171,14 +172,15 @@ export function showPersonaDetail(persona: PersonaDetail, flash: Flash, push: bo
     const pinnedIds = new Set(pinned.map((row) => row.id));
     const chats = chatRowsOf(status).filter((row) => !pinnedIds.has(row.id));
     const groups = [];
-    if (pinned.length) groups.push({ label: "Pinned", body: listRowsTpl(pinned.map((row) => renderRow(row, true))) });
+    if (pinned.length)
+      groups.push({ label: t("Pinned"), body: listRowsTpl(pinned.map((row) => renderRow(row, true))) });
     if (chats.length || !pinned.length)
       groups.push({
-        label: "Chats",
+        label: t("Chats"),
         body: chats.length
           ? listRowsTpl(chats.map((row) => renderRow(row, false)))
           : html`<div class="bot-chat-empty">
-              No chats with ${persona.name} yet. Send a message above to start one.
+              ${t("No chats with {name} yet. Send a message above to start one.", { name: persona.name })}
             </div>`,
       });
     return html`<div class="bot-feed">${listGroupsTpl(groups)}</div>`;
@@ -186,7 +188,7 @@ export function showPersonaDetail(persona: PersonaDetail, flash: Flash, push: bo
   const composer = (): TemplateResult =>
     html`<div class="bot-compose">
       ${embeddedComposer(key, {
-        placeholder: `Message ${persona.name}`,
+        placeholder: t("Message {name}", { name: persona.name }),
         prepareSubmit: () => async (text) => {
           await sendToNewChat(persona.id, text);
         },
@@ -206,13 +208,13 @@ export function showPersonaDetail(persona: PersonaDetail, flash: Flash, push: bo
         @drop=${drop.drop}
       >
         <div class="bot-manage-topbar">
-          ${listBackLink("Bots", deps.onBack)}
+          ${listBackLink(t("Bots"), deps.onBack)}
           <div class="bot-manage-topbar-right">
             <button class="bot-head-manage" type="button" @click=${() => manage()}>
-              ${icon(Settings2, 14)}<span>${editable ? "Manage" : "Details"}</span>
+              ${icon(Settings2, 14)}<span>${editable ? t("Manage") : t("Details")}</span>
             </button>
             <button class="bot-head-manage" type="button" @click=${() => deps.onOpenFiles(persona)}>
-              ${icon(Folder, 14)}<span>Files</span>
+              ${icon(Folder, 14)}<span>${t("Files")}</span>
             </button>
           </div>
         </div>

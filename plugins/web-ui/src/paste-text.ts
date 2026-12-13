@@ -1,3 +1,4 @@
+import { t } from "./i18n.ts";
 export function bytesToBase64(bytes: Uint8Array): string {
   const parts: string[] = [];
   const chunkSize = 0x8000;
@@ -28,7 +29,7 @@ export function pasteChipLabel(charCount: number): string {
   let count = `${Math.round(k)}k`;
   if (charCount < 1000) count = `${charCount}`;
   else if (k < 9.95) count = `${k.toFixed(1)}k`;
-  return `Pasted text · ${count} chars`;
+  return t("Pasted text · {count} chars", { count });
 }
 
 function insertPadded(
@@ -52,4 +53,19 @@ export function insertIntoDraft(draft: string, text: string, cursor: number | nu
 
 export function insertSpoken(draft: string, text: string, cursor: number | null): { draft: string; cursor: number } {
   return insertPadded(draft, text, cursor, " ", (edge) => edge.trim() === "");
+}
+
+export function pasteAttachesFiles(files: readonly Pick<File, "type" | "name">[], text: string): boolean {
+  if (!files.length) return false;
+  if (files.some((file) => !file.type.startsWith("image/"))) return true;
+  const names = new Set(files.map((file) => file.name));
+  return text
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .every((line) => names.has(line) || isPastedUrl(line));
+}
+
+function isPastedUrl(line: string): boolean {
+  return URL.canParse(line) && ["http:", "https:", "file:"].includes(new URL(line).protocol);
 }

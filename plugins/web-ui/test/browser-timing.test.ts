@@ -96,7 +96,7 @@ const me = (tracesSampleRate?: number) => ({
   browserErrors: { dsn: "https://public@sentry.example.com/1", release: "release-1", tracesSampleRate },
 });
 
-test("real browser SDK preserves page URLs, request data and child spans when sampled", async () => {
+test("real browser SDK sends sanitized page load and request timings when sampled", async () => {
   await withBrowser(async (sent) => {
     await initializeBrowserErrors(me(1));
     const sdk = await import("@sentry/browser");
@@ -157,8 +157,8 @@ test("real browser SDK preserves page URLs, request data and child spans when sa
     });
     await sdk.flush(1000);
     const payload = JSON.stringify(sent);
-    assert.equal(payload.includes("private"), true);
-    assert.equal(payload.includes("0f3a9c1e"), true);
+    assert.equal(payload.includes("private"), false);
+    assert.equal(payload.includes("0f3a9c1e"), false);
     const items = sent.map((envelope) => [envelope[1]!.type, envelope[2]!.transaction, envelope[2]]);
     assert.deepEqual(
       items.map(([type, name]) => [type, name]),
@@ -167,20 +167,12 @@ test("real browser SDK preserves page URLs, request data and child spans when sa
         ["transaction", "GET /api/sessions/*"],
         ["transaction", "PUT /api/ui-state"],
         ["transaction", "POST /api/runs"],
-        ["transaction", "session_switch"],
-        ["transaction", "session_switch"],
-        ["transaction", "GET /api/private/1234"],
         ["transaction", "GET /api/direct"],
       ],
     );
     const pageload = items[0]![2]!;
-    assert.deepEqual(pageload.tags, { service: "web-ui-browser", org: "private-org" });
-    assert.equal(pageload.contexts.trace.data.page, "chats");
-    assert.equal(pageload.contexts.trace.data.url, `${origin}/s/private-session?token=private`);
-    assert.equal(
-      items[1]![2]!.contexts.trace.data.url,
-      `${origin}/api/sessions/0f3a9c1e-1d2b-4c5d-8e9f-abcdef012345/items?after=private`,
-    );
+    assert.deepEqual(pageload.tags, { page: "chats" });
+    assert.equal(pageload.contexts.trace.data, undefined);
     assert.deepEqual(pageload.measurements, {
       ttfb: { value: 120, unit: "millisecond" },
       dom_content_loaded: { value: 800, unit: "millisecond" },
@@ -193,31 +185,19 @@ test("real browser SDK preserves page URLs, request data and child spans when sa
     assert.equal(pageload.platform, "javascript");
     assert.equal(items[1]![2]!.contexts.trace.status, "ok");
     assert.equal(items[2]![2]!.contexts.trace.status, "invalid_argument");
-    assert.equal(items[3]![2]!.contexts.trace.data.http_status, "network");
+    assert.deepEqual(items[3]![2]!.tags, { http_status: "network" });
     assert.equal(items[3]![2]!.contexts.trace.status, "internal_error");
-    const loaded = items[4]![2]!;
-    assert.equal(loaded.contexts.trace.op, "ui.action");
-    assert.equal(loaded.contexts.trace.status, "ok");
-    assert.equal(loaded.contexts.trace.data.prefetched, "false");
-    assert.equal(loaded.contexts.trace.data.cached, "false");
-    assert.equal(loaded.contexts.trace.data.tracked, "true");
-    assert.equal(loaded.contexts.trace.data.items, "12");
-    assert.deepEqual(loaded.measurements, {
-      fetch: { value: 60, unit: "millisecond" },
-      render: { value: 30, unit: "millisecond" },
-    });
-    assert.equal(Math.round((loaded.timestamp - loaded.start_timestamp) * 1000), 90);
-    const failed = items[5]![2]!;
-    assert.equal(failed.contexts.trace.status, "internal_error");
-    assert.equal(failed.contexts.trace.data.prefetched, "true");
-    assert.equal(failed.contexts.trace.data.tracked, "false");
-    assert.equal(items[7]![2]!.spans[0].description, "private");
-    assert.equal(items[7]![2]!.request.url, "private");
-    assert.equal(items[7]![2]!.tags.private, "private");
-    assert.equal(items[7]![2]!.contexts.trace.data.private, 1);
-    const traceIds = new Set(items.slice(0, 6).map(([, , event]) => event!.contexts.trace.trace_id));
-    assert.equal(traceIds.size, 6);
-    assert.equal(pageload.user.username, "private-user");
+    assert.deepEqual(items[4]![2]!.spans, []);
+    assert.deepEqual(items[4]![2]!.tags, {});
+    const traceIds = new Set(items.slice(0, 4).map(([, , event]) => event!.contexts.trace.trace_id));
+    assert.equal(traceIds.size, 4);
+    for (const [, , event] of items) {
+      assert.equal(event!.user, undefined);
+      assert.equal(event!.request, undefined);
+      assert.equal(event!.breadcrumbs, undefined);
+      assert.deepEqual(Object.keys(sent[0]![0]!).sort(), ["event_id", "sdk", "sent_at"]);
+    }
+    assert.doesNotMatch(JSON.stringify(sent.map((envelope) => envelope[0]!.trace)), /private|user|segment/);
   });
 });
 

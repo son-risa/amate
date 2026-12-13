@@ -14,6 +14,7 @@ const webhook = {
     { path: "customer.name", in: ["Doe, Jane", " padded "] },
   ],
   enabled: true,
+  canEdit: true,
   createdAt: 1,
   url: "https://qm.example/v1/webhooks/incoming/w1",
 };

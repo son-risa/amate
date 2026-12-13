@@ -3,15 +3,25 @@ import assert from "node:assert/strict";
 import { JSDOM, type DOMWindow } from "jsdom";
 import { testViteServer } from "./vite-server.ts";
 import { appShellHtml } from "../../../src/deploy/app-shell.ts";
+import { htmlLang, translatorFor } from "../../../src/util/i18n.ts";
 import { harness } from "./deep-link-boot-fixture.ts";
 
 const keys = ["--background", "--foreground", "--secondary", "--muted-foreground", "--border", "--brand-accent"];
 
 test("the app bar accepts the chat palette only from its portal iframe, even while closed", () => {
-  const dom = new JSDOM(appShellHtml({ slug: "demo", portalUrl: "https://portal.example.com", path: "/app" }), {
-    url: "https://demo.apps.example.com",
-    runScripts: "outside-only",
-  });
+  const dom = new JSDOM(
+    appShellHtml({
+      t: translatorFor(undefined),
+      lang: htmlLang(undefined),
+      slug: "demo",
+      portalUrl: "https://portal.example.com",
+      path: "/app",
+    }),
+    {
+      url: "https://demo.apps.example.com",
+      runScripts: "outside-only",
+    },
+  );
   const win = dom.window;
   win.eval(
     "window.CSS = { supports: (_, value) => /^#[0-9a-f]{6}$/.test(value) }; window.fetch = async () => ({ ok: false });",
@@ -94,9 +104,9 @@ test("embedded chat publishes active colors and tracks theme changes from other 
     }),
   );
   assert.equal(messages.length, 1);
-  assert.equal(messages[0].origin, "https://demo.apps.example.com");
-  assert.equal(messages[0].data.colors["--background"], "#abcdef");
-  assert.equal(messages[0].data.dark, false);
+  assert.equal(messages[0]!.origin, "https://demo.apps.example.com");
+  assert.equal(messages[0]!.data.colors["--background"], "#abcdef");
+  assert.equal(messages[0]!.data.dark, false);
   frame.localStorage.setItem("theme", "dark");
   frame.dispatchEvent(new frame.StorageEvent("storage", { key: "theme" }));
   assert.equal(messages.at(-1)!.data.dark, true);

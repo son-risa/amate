@@ -2,15 +2,25 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM, type DOMWindow } from "jsdom";
 import { appShellHtml } from "../../../src/deploy/app-shell.ts";
+import { htmlLang, translatorFor } from "../../../src/util/i18n.ts";
 
 const PORTAL = "https://portal.example.com";
 const APP = "https://demo.apps.example.com";
 
 test("the app bar tells only its chat which page the app is on, and the chat briefs its own app's turns with it", async (t) => {
-  const shell = new JSDOM(appShellHtml({ slug: "demo", portalUrl: PORTAL, path: "/" }), {
-    url: APP,
-    runScripts: "outside-only",
-  });
+  const shell = new JSDOM(
+    appShellHtml({
+      slug: "demo",
+      portalUrl: PORTAL,
+      path: "/",
+      t: translatorFor(undefined),
+      lang: htmlLang(undefined),
+    }),
+    {
+      url: APP,
+      runScripts: "outside-only",
+    },
+  );
   t.after(() => shell.window.close());
   const win = shell.window;
   win.fetch = (async () => ({ ok: false })) as unknown as typeof win.fetch;

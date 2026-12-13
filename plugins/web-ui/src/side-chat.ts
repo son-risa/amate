@@ -28,14 +28,15 @@ import { liveTurnOf } from "./working-dot";
 import type { Conversation, ConvCtx } from "./conv-types";
 import { messageEntrySeqs } from "./message-link";
 import { icon } from "./icons";
+import { t } from "./i18n.ts";
 import { brandMark, brandName, sheenLabel } from "./ui";
 import { errMessage } from "../../chassis/src/errors";
 import { reportHandledError } from "./browser-errors";
 
 const PREVIEW_NOTE = {
-  loading: "Loading…",
-  ready: "No reply.",
-  failed: "Could not load preview. Open the side chat to retry.",
+  loading: () => t("Loading…"),
+  ready: () => t("No reply."),
+  failed: () => t("Could not load preview. Open the side chat to retry."),
 };
 
 export function createSideChatController(ctx: ConvCtx) {
@@ -263,11 +264,11 @@ export function createSideChatController(ctx: ConvCtx) {
   function collapsedBody(chat: CoreSession) {
     const preview = previews.get(chat.id);
     const state = preview?.state ?? "loading";
-    const text = preview?.text || (chat.working && state !== "failed" ? "" : PREVIEW_NOTE[state]);
+    const text = preview?.text || (chat.working && state !== "failed" ? "" : PREVIEW_NOTE[state]());
     return html`${text ? html` <div class="side-chat-preview">${markdown(text)}</div> ` : nothing}${
       chat.working
         ? html`<div class="side-chat-working work-head">
-            ${workingMark()}${sheenLabel("Working", true)}${
+            ${workingMark()}${sheenLabel(t("Working"), true)}${
               chat.workingSince === undefined
                 ? nothing
                 : html`<span class="work-elapsed"
@@ -299,7 +300,7 @@ export function createSideChatController(ctx: ConvCtx) {
       (cause) => {
         reportHandledError("web:side_chat_list", cause);
         if (sourceId !== id) return;
-        error = errMessage(cause, "Could not load side chats.");
+        error = errMessage(cause, t("Could not load side chats."));
         redraw();
       },
     );
@@ -469,7 +470,7 @@ export function createSideChatController(ctx: ConvCtx) {
         onDensityChange: () => {},
         ensureDeliveryStream,
       },
-      { placeholder: "Ask about…", includeSideChatExcerpt: () => includeExcerpt },
+      { placeholder: t("Ask about…"), includeSideChatExcerpt: () => includeExcerpt },
     );
     conversation = conv;
     try {
@@ -490,7 +491,7 @@ export function createSideChatController(ctx: ConvCtx) {
       reportHandledError("web:side_chat_open", cause);
       if (opening !== epoch) return;
       sendOnOpen = false;
-      error = errMessage(cause, "Could not open side chat.");
+      error = errMessage(cause, t("Could not open side chat."));
       redraw();
     }
   }
@@ -543,7 +544,7 @@ export function createSideChatController(ctx: ConvCtx) {
     } catch (cause) {
       reportHandledError("web:side_chat_create", cause);
       if (opening === epoch) {
-        error = errMessage(cause, "Could not start side chat.");
+        error = errMessage(cause, t("Could not start side chat."));
         sendOnOpen = false;
       }
     } finally {
@@ -576,7 +577,7 @@ export function createSideChatController(ctx: ConvCtx) {
     } catch (cause) {
       reportHandledError("web:side_chat_expand", cause);
       if (expanding !== epoch) return;
-      error = errMessage(cause, "Could not expand side chat.");
+      error = errMessage(cause, t("Could not expand side chat."));
     } finally {
       if (expanding === epoch) {
         busy = false;
@@ -710,15 +711,15 @@ export function createSideChatController(ctx: ConvCtx) {
                 type="button"
                 aria-expanded=${active?.id === chat.id}
                 aria-controls=${active?.id === chat.id ? panelId : nothing}
-                aria-label=${`Open side chat: ${chat.sideChat!.quote}`}
+                aria-label=${t("Open side chat: {quote}", { quote: chat.sideChat!.quote })}
                 @click=${(event: MouseEvent) => {
                   returnFocus = event.currentTarget as HTMLElement;
                   if (active?.id !== chat.id) void show(chat);
                 }}
               >
                 ${brandMark()}<span class="side-chat-label"
-                  ><strong>${brandName()}</strong> · Re:
-                  “${choices.has(chat.id) ? chat.title || "Side chat" : chat.sideChat!.quote}”</span
+                  ><strong>${brandName()}</strong> · ${t("Re:")}
+                  “${choices.has(chat.id) ? chat.title || t("Side chat") : chat.sideChat!.quote}”</span
                 >
                 ${chat.sideChat!.expanded ? icon(ArrowUpRight, 13) : nothing}
                 ${active?.id !== chat.id ? html`<b class="side-chat-more" aria-hidden="true">…</b>` : nothing}
@@ -730,16 +731,16 @@ export function createSideChatController(ctx: ConvCtx) {
       </div>`;
     },
     view() {
-      return html`${selected ? html`<button class="side-chat-discuss" type="button" style=${`left:${selected.left}px;top:${selected.top}px`} @mousedown=${(event: MouseEvent) => event.preventDefault()} @click=${() => void discuss()} ?disabled=${busy} aria-busy=${busy}>${icon(MessageSquare, 15)} <span>Ask about</span></button>` : nothing}
+      return html`${selected ? html`<button class="side-chat-discuss" type="button" style=${`left:${selected.left}px;top:${selected.top}px`} @mousedown=${(event: MouseEvent) => event.preventDefault()} @click=${() => void discuss()} ?disabled=${busy} aria-busy=${busy}>${icon(MessageSquare, 15)} <span>${t("Ask about")}</span></button>` : nothing}
       ${
         error
           ? html`<div class="side-chat-error" role="alert">
-              ${error}${pendingQuote !== null ? html`<button @click=${() => void discuss(true)} ?disabled=${busy}>Retry</button>` : nothing}<button
+              ${error}${pendingQuote !== null ? html`<button @click=${() => void discuss(true)} ?disabled=${busy}>${t("Retry")}</button>` : nothing}<button
                 @click=${() => {
                   error = "";
                   redraw();
                 }}
-                aria-label="Dismiss error"
+                aria-label=${t("Dismiss error")}
               >
                 ${icon(X, 14)}
               </button>
@@ -753,13 +754,13 @@ export function createSideChatController(ctx: ConvCtx) {
           ? html`<aside
               class="side-chat-panel ${maximized ? "maximized" : ""}"
               id=${panelId}
-              aria-label="Side chat"
+              aria-label=${t("Side chat")}
               @keydown=${(event: KeyboardEvent) => escapePane(event, conversation, dismiss)}
             >
               <header class="side-chat-header">
                 <button
                   class="icon-btn subtle compact"
-                  aria-label=${maximized ? "Collapse side chat" : "Expand side chat"}
+                  aria-label=${maximized ? t("Collapse side chat") : t("Expand side chat")}
                   @click=${() => {
                     maximized = !maximized;
                     redraw();
@@ -773,17 +774,17 @@ export function createSideChatController(ctx: ConvCtx) {
                   @click=${() => void expand()}
                   ?disabled=${busy || !active}
                   aria-busy=${busy}
-                  aria-label="Open as session"
-                  ${tip("Open as session")}
+                  aria-label=${t("Open as session")}
+                  ${tip(t("Open as session"))}
                 >
                   ${icon(ArrowUpRight, 15)}
                 </button>
                 <button
                   class="icon-btn subtle compact"
                   type="button"
-                  aria-label="Collapse conversation"
+                  aria-label=${t("Collapse conversation")}
                   @click=${dismiss}
-                  ${tip("Collapse conversation · Esc")}
+                  ${tip(t("Collapse conversation · Esc"))}
                 >
                   ${icon(Minus, 17)}
                 </button>
@@ -794,7 +795,7 @@ export function createSideChatController(ctx: ConvCtx) {
                       <span>${active.sideChat.quote}</span
                       ><button
                         class="icon-btn"
-                        aria-label="Remove excerpt"
+                        aria-label=${t("Remove excerpt")}
                         @click=${() => {
                           includeExcerpt = false;
                           redraw();
@@ -810,8 +811,8 @@ export function createSideChatController(ctx: ConvCtx) {
                   ? html`<div class="side-chat-pending">
                       <div class="side-chat-draft">
                         <textarea
-                          aria-label="Ask about"
-                          placeholder="Ask about…"
+                          aria-label=${t("Ask about")}
+                          placeholder=${t("Ask about…")}
                           .value=${pendingDraft}
                           ?readonly=${sendOnOpen}
                           @keydown=${pendingKeydown}
@@ -819,7 +820,7 @@ export function createSideChatController(ctx: ConvCtx) {
                             pendingDraft = (event.target as HTMLTextAreaElement).value;
                           }}
                         ></textarea>
-                        <button class="send-btn" type="button" disabled aria-label="Send message">
+                        <button class="send-btn" type="button" disabled aria-label=${t("Send message")}>
                           ${icon(ArrowUp, 18)}
                         </button>
                       </div>

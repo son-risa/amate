@@ -3,6 +3,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { Check, ChevronRight, Clock3, X } from "lucide";
 import { animateDetailsToggle } from "./details-motion";
 import { icon } from "./icons";
+import { serverText, t } from "./i18n.ts";
 import type { ApprovalDecision, PendingApproval } from "./core-bridge";
 import {
   approvalBatch,
@@ -62,7 +63,7 @@ function argsView(view: ArgView): TemplateResult | typeof nothing {
         </dl>`
       : nothing
   }
-  ${view.empty.length ? html`<div class="ac-empty">Sent empty: ${view.empty.join(", ")}</div>` : nothing}`;
+  ${view.empty.length ? html`<div class="ac-empty">${t("Sent empty: {fields}", { fields: view.empty.join(", ") })}</div>` : nothing}`;
 }
 
 function inlineView(view: ArgView): TemplateResult {
@@ -84,15 +85,16 @@ function toolLine(call: ApprovalCall | null): TemplateResult | typeof nothing {
 function commandBody(a: PendingApproval): TemplateResult {
   const showMatch = a.matched && !a.command.includes(a.matched);
   return html`<pre class="ac-command">${a.command}</pre>
-    ${showMatch ? html`<div class="ac-note">Matched <code>${a.matched}</code></div>` : nothing}`;
+    ${showMatch ? html`<div class="ac-note">${t("Matched")} <code>${a.matched}</code></div>` : nothing}`;
 }
 
 function approvalBody(a: PendingApproval): TemplateResult {
   const call = approvalCall(a);
   if (call) return html`${argsView(argView(call.args))}`;
-  const reason = a.reason;
-  return html`${commandBody(a)}
-  ${reason ? html`<div class="ac-note">${reason.charAt(0).toUpperCase() + reason.slice(1)}.</div>` : nothing}`;
+  const reason = a.reason ? serverText(a.reason) : "";
+  const sentence = reason.charAt(0).toUpperCase() + reason.slice(1);
+  const note = /[.?!。？！]$/.test(sentence) ? sentence : t("{reason}.", { reason: sentence });
+  return html`${commandBody(a)} ${reason ? html`<div class="ac-note">${note}</div>` : nothing}`;
 }
 
 function scopeLinks(a: PendingApproval, o: ApprovalCardOptions): TemplateResult | typeof nothing {
@@ -106,7 +108,7 @@ function scopeLinks(a: PendingApproval, o: ApprovalCardOptions): TemplateResult 
           ?disabled=${o.busy}
           @click=${() => o.decide({ requestId: a.requestId, approved: true, scope })}
         >
-          ${scope === "session" ? "Allow for this session" : "Always allow"}
+          ${scope === "session" ? t("Allow for session") : t("Allow always")}
         </button>`,
     )}
   </div>`;
@@ -116,7 +118,7 @@ function footer(count: number, o: ApprovalCardOptions): TemplateResult | typeof 
   if (o.docked) return nothing;
   return html`<div class="ac-actions">
     <button type="button" class="ac-approve" ?disabled=${o.busy} @click=${o.approveAll}>
-      ${count > 1 ? `Approve all ${count}` : "Approve"}
+      ${count > 1 ? t("Approve all {count}", { count }) : t("Approve")}
     </button>
   </div>`;
 }
@@ -129,12 +131,12 @@ function card(
   body: unknown,
   n: number,
 ) {
-  return html`<section class="ac-card ${cls} ${o.typing ? "declining" : ""}" role="group" aria-label="Approval">
+  return html`<section class="ac-card ${cls} ${o.typing ? "declining" : ""}" role="group" aria-label=${t("Approval")}>
     <header class="ac-head">
       <span class="ac-eyebrow">${eyebrow}</span>
       ${toolLine(tool)}
       <button type="button" class="ac-dismiss" ?disabled=${o.busy} @click=${o.declineAll}>
-        ${n > 1 ? "Decline all" : "Decline"}
+        ${n > 1 ? t("Decline all") : t("Decline")}
       </button>
     </header>
     ${body} ${footer(n, o)}
@@ -146,7 +148,7 @@ function singleCard(a: PendingApproval, o: ApprovalCardOptions): TemplateResult 
   return card(
     o,
     "",
-    "Needs your approval",
+    t("Needs your approval"),
     call,
     html`<h3 class="ac-title" dir="auto">${approvalHeading(a, call)}</h3>
       <div class="ac-body">${approvalBody(a)}</div>
@@ -169,7 +171,7 @@ interface Row {
 }
 
 function rowButton(row: Row, o: ApprovalCardOptions, approved: boolean): TemplateResult {
-  const label = approved ? "Approve this one" : "Decline this one";
+  const label = approved ? t("Approve this one") : t("Decline this one");
   const scope = approved ? { scope: "once" as const } : {};
   return html`<button
     type="button"
@@ -234,7 +236,7 @@ function batchCard(approvals: PendingApproval[], o: ApprovalCardOptions): Templa
   return card(
     o,
     "ac-batch",
-    `${approvals.length} calls need your approval`,
+    t("{count} calls need your approval", { count: approvals.length }),
     batch?.call ?? null,
     html`${common ? html`<h3 class="ac-title" dir="auto">${common}</h3>` : nothing}${rowsView(rows, o)}`,
     approvals.length,
@@ -254,7 +256,7 @@ export interface ApprovalReceipt {
 export function approvalReceipt(r: ApprovalReceipt): TemplateResult {
   return html`<div class="ac-receipt" data-verdict=${r.verdict} role="status">
     <span class="ac-receipt-mark" aria-hidden="true">${r.verdict === "approved" ? icon(Check, 10) : nothing}</span>
-    <span class="ac-receipt-verdict">${r.verdict === "approved" ? "Approved" : "Declined"}</span>
+    <span class="ac-receipt-verdict">${r.verdict === "approved" ? t("Approved") : t("Declined")}</span>
     <span class="ac-receipt-text" dir="auto">${r.text}</span>
   </div>`;
 }
@@ -270,10 +272,10 @@ export interface ApprovalRecord {
   call?: { tool: string; input: Record<string, unknown> };
 }
 
-const APPROVED_LABEL: Record<string, string> = {
-  once: "Approved",
-  session: "Approved for this session",
-  always: "Always approved",
+const approvedLabel = (scope: string | undefined): string => {
+  if (scope === "session") return t("Approved for this session");
+  if (scope === "always") return t("Always approved");
+  return t("Approved");
 };
 
 export function approvalRecord(d: ApprovalRecord): TemplateResult {
@@ -286,8 +288,8 @@ export function approvalRecord(d: ApprovalRecord): TemplateResult {
   };
   const call = approvalCall(a);
   const expired = d.declined === "expired";
-  let verdict = expired ? "Expired" : "Declined";
-  if (d.approved) verdict = APPROVED_LABEL[d.scope ?? "once"] ?? "Approved";
+  let verdict = expired ? t("Expired") : t("Declined");
+  if (d.approved) verdict = approvedLabel(d.scope);
   const what = call || a.purpose ? approvalHeading(a, call) : d.command;
   let mark = X;
   if (d.approved) mark = Check;

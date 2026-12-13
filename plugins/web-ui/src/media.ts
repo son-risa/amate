@@ -7,6 +7,7 @@ import { icon } from "./icons";
 import { tip } from "./tooltip";
 import { reportHandledError } from "./browser-errors";
 import { formatBytes } from "./ui";
+import { t } from "./i18n.ts";
 import { formatDuration, justifyRows, layoutRatio, MEDIA_GAP, type MediaItem } from "./media-layout";
 import { leaveViewer, mountViewer, reducedMotion, VIEWER_EASE, viewerBar, viewerNav } from "./viewer-shell";
 
@@ -139,32 +140,37 @@ class MediaPlayer extends Base {
       <button
         type="button"
         class="mp-surface"
-        aria-label="Play ${name}"
+        aria-label=${t("Play {name}", { name })}
         @click=${this.toggle}
         @dblclick=${this.expand}
       ></button>
       <span class="mp-glyph" aria-hidden="true">${icon(Play, 22)}</span>
       <span class="mp-length" aria-hidden="true"></span>
       <div class="mp-bar">
-        <button type="button" class="mp-btn mp-toggle" aria-label="Play ${name}" @click=${this.toggle}>
+        <button type="button" class="mp-btn mp-toggle" aria-label=${t("Play {name}", { name })} @click=${this.toggle}>
           <span class="mp-i-play">${icon(Play, 16)}</span><span class="mp-i-pause">${icon(Pause, 16)}</span>
         </button>
         <span class="mp-time">0:00</span>
         ${this.trackTemplate()}
-        <button type="button" class="mp-btn mp-speed" aria-label="Playback speed" @click=${this.cycleSpeed}>
+        <button type="button" class="mp-btn mp-speed" aria-label=${t("Playback speed")} @click=${this.cycleSpeed}>
           ${speed}×
         </button>
-        <button type="button" class="mp-btn mp-mute" aria-label="Mute" @click=${this.toggleMute}>
+        <button type="button" class="mp-btn mp-mute" aria-label=${t("Mute")} @click=${this.toggleMute}>
           <span class="mp-i-sound">${icon(Volume2, 16)}</span><span class="mp-i-muted">${icon(VolumeX, 16)}</span>
         </button>
         ${
           download && !viewer
-            ? html`<a class="mp-btn" href=${download} download=${name} aria-label="Download ${name}"
+            ? html`<a class="mp-btn" href=${download} download=${name} aria-label=${t("Download {name}", { name })}
                 >${icon(Download, 16)}</a
               >`
             : nothing
         }
-        <button type="button" class="mp-btn" aria-label=${viewer ? "Full screen" : "Expand"} @click=${this.expand}>
+        <button
+          type="button"
+          class="mp-btn"
+          aria-label=${viewer ? t("Full screen") : t("Expand")}
+          @click=${this.expand}
+        >
           ${icon(Maximize2, 16)}
         </button>
       </div>
@@ -182,7 +188,7 @@ class MediaPlayer extends Base {
         @error=${this.onError}
         @timeupdate=${this.paint}
       ></audio>
-      <button type="button" class="mp-toggle mp-round" aria-label="Play ${name}" @click=${this.toggle}>
+      <button type="button" class="mp-toggle mp-round" aria-label=${t("Play {name}", { name })} @click=${this.toggle}>
         <span class="mp-i-play">${icon(Play, 15)}</span><span class="mp-i-pause">${icon(Pause, 15)}</span>
       </button>
       <div class="mp-body">
@@ -191,7 +197,7 @@ class MediaPlayer extends Base {
       </div>
       ${
         download
-          ? html`<a class="mp-btn" href=${download} download=${name} aria-label="Download ${name}"
+          ? html`<a class="mp-btn" href=${download} download=${name} aria-label=${t("Download {name}", { name })}
               >${icon(Download, 15)}</a
             >`
           : nothing
@@ -204,7 +210,7 @@ class MediaPlayer extends Base {
       class="mp-track"
       role="slider"
       tabindex="0"
-      aria-label="Seek"
+      aria-label=${t("Seek")}
       aria-valuemin="0"
       aria-valuemax="0"
       aria-valuenow="0"
@@ -222,8 +228,8 @@ class MediaPlayer extends Base {
   private errorTemplate(): TemplateResult {
     const { name, download } = this.item;
     return html`<div class="mp-error">
-      <span dir="auto">${name}</span><span>Can't play this here.</span>${
-        download ? html`<a href=${download} download=${name}>Download</a>` : nothing
+      <span dir="auto">${name}</span><span>${t("Can't play this here.")}</span>${
+        download ? html`<a href=${download} download=${name}>${t("Download")}</a>` : nothing
       }
     </div>`;
   }
@@ -250,7 +256,8 @@ class MediaPlayer extends Base {
 
   private setState(state: "playing" | "paused" | "ended" | "error"): void {
     this.dataset.state = state;
-    const label = `${state === "playing" ? "Pause" : "Play"} ${this.item.name}`;
+    const name = this.item.name;
+    const label = state === "playing" ? t("Pause {name}", { name }) : t("Play {name}", { name });
     for (const control of this.querySelectorAll(".mp-toggle, .mp-surface")) control.setAttribute("aria-label", label);
   }
 
@@ -429,8 +436,8 @@ class MediaFeed extends Base {
       type="button"
       class="media-tile"
       style=${style}
-      aria-label=${more ? `Show all ${this.list.length} files` : `Open ${item.name}`}
-      ${tip(more ? `${more} more` : item.name)}
+      aria-label=${more ? t("Show all {count} files", { count: this.list.length }) : t("Open {name}", { name: item.name })}
+      ${tip(more ? t("{count} more", { count: more }) : item.name)}
       @click=${() => this.open(index)}
     >
       ${

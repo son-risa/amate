@@ -35,7 +35,7 @@ export function burstConfetti(anchor: HTMLElement): void {
   const animations: Promise<Animation>[] = [];
   for (let index = 0; index < 14; index++) {
     const piece = document.createElement("span");
-    piece.style.backgroundColor = COLORS[index % COLORS.length];
+    piece.style.backgroundColor = COLORS[index % COLORS.length]!;
     burst.appendChild(piece);
     const x = (index - 6.5) * 8 + Math.random() * 10 - 5;
     const rise = 24 + Math.random() * 26;

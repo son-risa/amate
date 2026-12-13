@@ -364,7 +364,7 @@ test("cycle-tab steps through the focused pane's tabs in order and wraps", async
     canvas.newChat();
     canvas.newChat();
     assert.deepEqual(canvas.tabCounts(), [1, 1, 3]);
-    const start = canvas.activeTabs()[2];
+    const start = canvas.activeTabs()[2]!;
     canvas.cycleTab(1);
     assert.deepEqual(canvas.activeTabs(), [0, 0, (start + 1) % 3]);
     canvas.cycleTab(1);

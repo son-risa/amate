@@ -1,4 +1,5 @@
 import { errMessage } from "../../chassis/src/errors.ts";
+import { locale, t } from "./i18n.ts";
 
 export interface DropEntryLike {
   isFile: boolean;
@@ -76,14 +77,20 @@ async function collectFolder(root: DropEntryLike, caps: FolderCaps): Promise<{ p
       if (!entry.isFile || !entry.file || JUNK_FILES.has(entry.name)) continue;
       if (out.length >= caps.maxFiles) {
         throw new FolderDropError(
-          `"${root.name}" has too many files (over ${caps.maxFiles.toLocaleString()}). Zip it yourself or drop a subfolder.`,
+          t("“{name}” has too many files (over {max}). Zip it yourself or drop a subfolder.", {
+            name: root.name,
+            max: caps.maxFiles.toLocaleString(locale()),
+          }),
         );
       }
       const file = await new Promise<File>((resolve, reject) => entry.file!(resolve, reject));
       bytes += file.size;
       if (bytes > caps.maxBytes) {
         throw new FolderDropError(
-          `"${root.name}" is too big (over ${Math.round(caps.maxBytes / (1024 * 1024))} MB). Zip it yourself or drop a subfolder.`,
+          t("“{name}” is too big (over {max} MB). Zip it yourself or drop a subfolder.", {
+            name: root.name,
+            max: Math.round(caps.maxBytes / (1024 * 1024)),
+          }),
         );
       }
       out.push({ path: `${prefix}${entry.name}`, file });
@@ -95,7 +102,7 @@ async function collectFolder(root: DropEntryLike, caps: FolderCaps): Promise<{ p
 
 export async function folderToZipFile(root: DropEntryLike, caps: FolderCaps = DEFAULT_CAPS): Promise<File> {
   const files = await collectFolder(root, caps);
-  if (!files.length) throw new FolderDropError(`"${root.name}" has no files in it.`);
+  if (!files.length) throw new FolderDropError(t("“{name}” has no files in it.", { name: root.name }));
   const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   for (const { path, file } of files) zip.file(path, await file.arrayBuffer());
@@ -120,6 +127,6 @@ export function dropContents(data: DataTransfer | null | undefined): DropSplit {
 export function folderDropMessage(err: unknown, fallback: string): string {
   if (err instanceof FolderDropError) return err.message;
   if (isFolderReadError(err))
-    return "That drop included a folder this browser can't read. Zip it and drop the archive instead.";
+    return t("That drop included a folder this browser can't read. Zip it and drop the archive instead.");
   return errMessage(err, fallback);
 }

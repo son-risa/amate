@@ -1,4 +1,5 @@
 import test from "node:test";
+import { translator } from "../src/i18n.ts";
 import assert from "node:assert/strict";
 import { readConfig } from "../src/config.ts";
 import { resendMailer } from "../../chassis/src/resend.ts";
@@ -30,6 +31,8 @@ test("no mailer is created with missing or incomplete email configuration", () =
 
 test("the sign-in email carries the link once in both alternatives and never a bare secret", () => {
   const message = renderSignInEmail({
+    t: translator("en"),
+    lang: "en",
     to: "admin@example.com",
     brandName: "qm",
     link: "https://agent.example.test/idp/verify?token=abc.def.ghi",
@@ -43,6 +46,8 @@ test("the sign-in email carries the link once in both alternatives and never a b
 
 test("the link is HTML-escaped so a crafted token cannot break out of the anchor", () => {
   const message = renderSignInEmail({
+    t: translator("en"),
+    lang: "en",
     to: "admin@example.com",
     brandName: "<script>",
     link: 'https://x.test/verify?token=a"><script>alert(1)</script>',

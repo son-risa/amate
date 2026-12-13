@@ -4,6 +4,7 @@ import { isSharedScopeId } from "./core-bridge.ts";
 import { api } from "./core-fetch.ts";
 import { avatarTpl } from "./ui.ts";
 import { icon } from "./icons.ts";
+import { knownText, t } from "./i18n.ts";
 import { tip } from "./tooltip.ts";
 
 export interface DirectoryMatch {
@@ -52,7 +53,7 @@ export function teamToMatch(team: TeamMatch): DirectoryMatch {
     scopeId: team.scopeId,
     displayName: team.name,
     type: "team",
-    detail: team.memberCount === 1 ? "Team · 1 member" : `Team · ${team.memberCount} members`,
+    detail: team.memberCount === 1 ? t("Team · 1 member") : t("Team · {n} members", { n: team.memberCount }),
   };
 }
 
@@ -80,9 +81,9 @@ export function peopleResults(
     ${matches.map(
       (person) =>
         html` <button class="project-member-result" type="button" ?disabled=${busy} @click=${() => select(person)}>
-          ${scopeAvatarTpl(person.scopeId, person.displayName, person.avatarUrl)}
+          ${scopeAvatarTpl(person.scopeId, knownText(person.displayName), person.avatarUrl)}
           <span class="project-member-name" dir="auto"
-            >${person.displayName}${person.detail ? html` <small class="project-member-meta">${person.detail}</small>` : nothing}</span
+            >${knownText(person.displayName)}${person.detail ? html` <small class="project-member-meta">${person.detail}</small>` : nothing}</span
           >${icon(Plus, 15)}
         </button>`,
     )}
@@ -133,8 +134,8 @@ export function memberRowTpl(row: {
 }): TemplateResult {
   return html`<div class="project-member-row">
     ${avatarTpl({ key: row.principalId, name: row.displayName, avatarUrl: row.avatarUrl })}
-    <span class="project-member-name" dir="auto">${row.self ? "You" : row.displayName}</span>
-    ${row.owner ? html`<span class="badge">Owner</span>` : nothing} ${row.badge ?? nothing}
+    <span class="project-member-name" dir="auto">${row.self ? t("You") : row.displayName}</span>
+    ${row.owner ? html`<span class="badge">${t("Owner")}</span>` : nothing} ${row.badge ?? nothing}
     ${
       row.remove
         ? html`<button

@@ -2,14 +2,24 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { appShellHtml } from "../../../src/deploy/app-shell.ts";
+import { htmlLang, translatorFor } from "../../../src/util/i18n.ts";
 
 const PORTAL = "https://portal.example.com";
 test("the app bar loads Share before the click and keeps it hidden until the dialog is drawn", async () => {
-  const dom = new JSDOM(appShellHtml({ slug: "demo", portalUrl: PORTAL, path: "/" }), {
-    url: "https://demo.apps.example.com",
-    runScripts: "outside-only",
-    pretendToBeVisual: true,
-  });
+  const dom = new JSDOM(
+    appShellHtml({
+      t: translatorFor(undefined),
+      lang: htmlLang(undefined),
+      slug: "demo",
+      portalUrl: PORTAL,
+      path: "/",
+    }),
+    {
+      url: "https://demo.apps.example.com",
+      runScripts: "outside-only",
+      pretendToBeVisual: true,
+    },
+  );
   const win = dom.window;
   win.fetch = (async () => ({
     ok: true,

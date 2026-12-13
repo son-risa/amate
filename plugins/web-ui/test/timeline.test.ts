@@ -23,6 +23,32 @@ function row(call: Item, result?: Item): ToolRowModel {
   return { call, result: result ?? null };
 }
 
+test("the tools that only end a turn quietly never become a row the reader has to decode", () => {
+  const work: WorkBlock = {
+    status: "complete",
+    activity: [
+      { item: item("ToolCall", { seq: 1, createdAt: 1, tool: "execute", body: { command: "ls" } }) },
+      { item: item("ToolResult", { seq: 2, createdAt: 2, tool: "execute", body: { code: 0 } }) },
+      {
+        item: item("ToolCall", {
+          seq: 3,
+          createdAt: 3,
+          tool: "finish_silently",
+          body: { reason: "Guidance set and confirmed" },
+        }),
+      },
+      { item: item("ToolResult", { seq: 4, createdAt: 4, tool: "finish_silently", body: { silent: true } }) },
+      { item: item("ToolCall", { seq: 5, createdAt: 5, tool: "stay_silent" }) },
+      { item: item("ToolResult", { seq: 6, createdAt: 6, tool: "stay_silent", body: { ok: true } }) },
+    ],
+  };
+  const items = buildTimeline(work);
+  assert.deepEqual(
+    items.map((i) => (i.kind === "tool" ? i.row.call?.tool : i.kind)),
+    ["execute"],
+  );
+});
+
 test("thinking, tool calls, and results stay in seq order — never bucketed by type", () => {
   const work: WorkBlock = {
     status: "complete",
@@ -41,11 +67,10 @@ test("thinking, tool calls, and results stay in seq order — never bucketed by 
     ["thinking", "tool", "thinking", "tool"],
     "two thinking blocks interleave between the two tool rows, in arrival order",
   );
-  assert.equal(items[0].kind === "thinking" && items[0].text, "first I'll look");
-  assert.ok(
-    items[1].kind === "tool" && items[1].row.call && items[1].row.result,
-    "the first tool row pairs its call with its result",
-  );
+  const i0 = items[0];
+  const i1 = items[1];
+  assert.equal(i0?.kind === "thinking" && i0.text, "first I'll look");
+  assert.ok(i1?.kind === "tool" && i1.row.call && i1.row.result, "the first tool row pairs its call with its result");
 });
 
 test("a paused command's approval marker attaches to its blocked tool row", () => {
@@ -66,7 +91,8 @@ test("a paused command's approval marker attaches to its blocked tool row", () =
   };
   const items = buildTimeline(work);
   assert.equal(items.length, 1, "no separate approval item — the marker rides the blocked tool row");
-  assert.ok(items[0].kind === "tool" && items[0].row.pending?.requestId === "r1");
+  const blocked = items[0];
+  assert.ok(blocked?.kind === "tool" && blocked.row.pending?.requestId === "r1");
 });
 
 test("a command approval's plain-English summary survives onto the timeline item for the renderer", () => {
@@ -93,10 +119,12 @@ test("a command approval's plain-English summary survives onto the timeline item
     ],
   };
   const items = buildTimeline(work);
+  const summarised = items[0];
   assert.ok(
-    items[0].kind === "tool" && items[0].row.pending?.summary === "Deletes the x/ directory and everything inside it.",
+    summarised?.kind === "tool" &&
+      summarised.row.pending?.summary === "Deletes the x/ directory and everything inside it.",
   );
-  assert.ok(items[0].kind === "tool" && items[0].row.pending?.reason === "recursive delete");
+  assert.ok(summarised?.kind === "tool" && summarised.row.pending?.reason === "recursive delete");
 });
 
 test("consecutive paused commands fold into one waiting row with a count", () => {
@@ -129,7 +157,8 @@ test("consecutive paused commands fold into one waiting row with a count", () =>
   };
   const items = buildTimeline(work);
   assert.equal(items.length, 1);
-  assert.ok(items[0].kind === "tool" && items[0].row.pending?.requestId === "ra" && items[0].row.waiting === 2);
+  const folded = items[0];
+  assert.ok(folded?.kind === "tool" && folded.row.pending?.requestId === "ra" && folded.row.waiting === 2);
 });
 
 test("on a finished turn, retried identical orphan calls fold into one row with a count", () => {
@@ -143,7 +172,8 @@ test("on a finished turn, retried identical orphan calls fold into one row with 
   };
   const items = buildTimeline(work);
   assert.equal(items.length, 1);
-  assert.ok(items[0].kind === "tool" && items[0].row.attempts === 3);
+  const retried = items[0];
+  assert.ok(retried?.kind === "tool" && retried.row.attempts === 3);
 });
 
 test("interleaved thinking breaks an orphan-call run so the rows aren't fused", () => {
@@ -186,7 +216,8 @@ test("interstitial narration (text) interleaves with thinking and tools by seq",
     ["thinking", "text", "tool"],
     "narration sits between the thinking and the tool it precedes",
   );
-  assert.ok(items[1].kind === "text" && items[1].item.text?.startsWith("Let me check"));
+  const trailingText = items[1];
+  assert.ok(trailingText?.kind === "text" && trailingText.item.text?.startsWith("Let me check"));
 });
 
 test("results pair to their call by callId across batched (parallel) tool calls", () => {
@@ -796,11 +827,12 @@ test("NULL legacy call IDs preserve the existing adjacent-result fallback", () =
     };
     const timeline = buildTimeline(work);
     assert.equal(timeline.length, 1);
-    assert.equal(timeline[0].kind, "tool");
-    if (timeline[0].kind !== "tool") throw new Error("expected paired tool row");
-    assert.equal(timeline[0].row.call?.seq, 10);
-    assert.equal(timeline[0].row.result?.seq, 11);
-    assert.equal(toolRowKind(timeline[0].row, work.status), "ok");
+    const row = timeline[0];
+    assert.equal(row?.kind, "tool");
+    if (row?.kind !== "tool") throw new Error("expected paired tool row");
+    assert.equal(row.row.call?.seq, 10);
+    assert.equal(row.row.result?.seq, 11);
+    assert.equal(toolRowKind(row.row, work.status), "ok");
   }
 });
 

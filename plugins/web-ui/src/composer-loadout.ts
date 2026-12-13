@@ -1,7 +1,13 @@
 import type { Api, Model } from "@earendil-works/pi-ai";
 import type { ModelMetadata } from "./pi-models.ts";
 import { modelBrand } from "./icons.ts";
-import { EFFORT_LEVELS, migrateStoredModelValue, type EffortLevel, type ModelOption } from "./model-options.ts";
+import {
+  EFFORT_LEVELS,
+  effortLabel,
+  migrateStoredModelValue,
+  type EffortLevel,
+  type ModelOption,
+} from "./model-options.ts";
 
 export interface LoadoutEntry {
   value: string;
@@ -86,8 +92,9 @@ export function effortLevelsForModel(model?: Model<Api>): Array<{ value: EffortL
     if (value === "auto") return false;
     if (advertised) return advertised.includes(value);
     return value !== "adaptive" && value !== "default";
-  });
-  return [EFFORT_LEVELS.find(({ value }) => value === "auto")!, ...levels];
+  }).map((option) => ({ ...option, label: effortLabel(option.value) }));
+  const auto = EFFORT_LEVELS.find(({ value }) => value === "auto")!;
+  return [{ ...auto, label: effortLabel(auto.value) }, ...levels];
 }
 
 const GRADED_EFFORTS = EFFORT_LEVELS.slice(EFFORT_LEVELS.findIndex(({ value }) => value === "low")).map(

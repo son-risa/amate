@@ -1,4 +1,5 @@
 import { Box, Boxes, Clock, Rocket, Webhook, type IconNode } from "lucide";
+import { t } from "./i18n.ts";
 import { deepLinkPath } from "./deep-link.ts";
 import { matchesTerms, searchTerms } from "./text-search.ts";
 
@@ -19,13 +20,13 @@ export interface ResourceSearchResponse {
   failed: string[];
   limited?: string[];
 }
-const kinds: Record<string, { group: string; glyph: IconNode }> = {
-  skills: { group: "Skills", glyph: Box },
-  crons: { group: "Crons", glyph: Clock },
-  apps: { group: "Apps", glyph: Rocket },
-  webhooks: { group: "Webhooks", glyph: Webhook },
-  contexts: { group: "Contexts", glyph: Boxes },
-};
+const kinds = (): Record<string, { group: string; glyph: IconNode }> => ({
+  skills: { group: t("Skills"), glyph: Box },
+  crons: { group: t("Crons"), glyph: Clock },
+  apps: { group: t("Apps"), glyph: Rocket },
+  webhooks: { group: t("Webhooks"), glyph: Webhook },
+  contexts: { group: t("Contexts"), glyph: Boxes },
+});
 
 export function resourceResults(
   result: ResourceSearchResponse,
@@ -35,7 +36,7 @@ export function resourceResults(
     hits: result.hits.map((hit) => ({
       title: hit.title,
       description: hit.snippet,
-      ...kinds[hit.kind]!,
+      ...kinds()[hit.kind]!,
       href: deepLinkPath(
         base,
         hit.kind,
@@ -44,7 +45,7 @@ export function resourceResults(
         hit.kind === "contexts" ? null : hit.id,
       ),
     })),
-    failed: result.failed.map((kind) => kinds[kind]?.group ?? kind),
+    failed: result.failed.map((kind) => kinds()[kind]?.group ?? kind),
   };
 }
 

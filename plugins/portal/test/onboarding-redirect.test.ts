@@ -45,22 +45,25 @@ test.after(() => {
   upstream.close();
 });
 
-test("unconfigured deployment: admin HTML navigation redirects to settings onboarding", async () => {
+test("unconfigured deployment: an admin reaches the web UI instead of being bounced to onboarding", async () => {
   const r = await fetch(`${base}/`, {
     headers: { accept: "text/html", cookie: sessionCookie("U-admin") },
     redirect: "manual",
   });
-  assert.equal(r.status, 302);
-  assert.equal(r.headers.get("location"), "/settings/onboarding");
+  assert.equal(r.status, 200, "credentials are set up from inside the product, so the door must stay open");
+  assert.notEqual(r.headers.get("location"), "/settings/onboarding");
 });
 
-test("unconfigured deployment: non-admin HTML navigation gets a not-set-up page, not a bare 403", async () => {
+test("unconfigured deployment: a member reaches the web UI and learns the problem when they send a turn", async () => {
   const r = await fetch(`${base}/`, {
     headers: { accept: "text/html", cookie: sessionCookie("U-member") },
     redirect: "manual",
   });
-  assert.equal(r.status, 503);
-  assert.match(await r.text(), /isn&#39;t set up yet/);
+  assert.equal(
+    r.status,
+    200,
+    "a 503 at the front door hides the keychain page where a member registers their own token",
+  );
 });
 
 test("unconfigured deployment: web-ui JSON requests still reach core untouched", async () => {
@@ -84,13 +87,13 @@ test("unconfigured deployment: settings pages reach the web UI, so onboarding ne
   }
 });
 
-test("owner role reaches onboarding redirect when unconfigured and is refused impersonation", async () => {
-  const redirectRes = await fetch(`${base}/`, {
+test("unconfigured deployment: an owner reaches the web UI like an admin and is refused impersonation", async () => {
+  const shellRes = await fetch(`${base}/`, {
     headers: { accept: "text/html", cookie: sessionCookie("U-owner") },
     redirect: "manual",
   });
-  assert.equal(redirectRes.status, 302);
-  assert.equal(redirectRes.headers.get("location"), "/settings/onboarding");
+  assert.equal(shellRes.status, 200);
+  assert.notEqual(shellRes.headers.get("location"), "/settings/onboarding");
 
   const impRes = await fetch(`${base}/auth/impersonate`, {
     method: "POST",

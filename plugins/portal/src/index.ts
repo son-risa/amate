@@ -11,7 +11,9 @@ import {
 } from "./desktop-login.ts";
 import { createSurfaceConfigs } from "./surface-config.ts";
 import { INVITE_LOGIN_SCRIPT, INVITE_LOGIN_SCRIPT_HASH } from "./invite-login.ts";
+import { clientAssertionFrom, idpAssertionSigner } from "../../chassis/src/client-assertion.ts";
 import { isDnsLabel } from "../../chassis/src/dns-label.ts";
+import { isSlackIssuer } from "../../chassis/src/slack-issuer.ts";
 import { isTenantId } from "../../chassis/src/tenant.ts";
 import { reportBackendError, withRequestContext } from "../../chassis/src/error-reporting.ts";
 import "./instrument.ts";
@@ -22,15 +24,16 @@ import {
   connectErrorHtml,
   connectPage,
   connectWrongRecipientHtml,
+  appOnlyDeniedHtml,
   LOCK_ICON,
   OTHER_WORKSPACE,
   noWorkspaceHtml,
-  notConfiguredHtml,
   serveCardScene,
   setCardBrandSource,
   signInErrorHtml,
 } from "./pages.ts";
 import { createHash } from "node:crypto";
+import { htmlLang, setBrandLabel, translatorFor, hasTranslation } from "./i18n.ts";
 import { createServer, METHODS, type IncomingMessage, type ServerResponse } from "node:http";
 import { failUpgrade, isWebSocketUpgrade, responseOnSocket } from "../../chassis/src/websocket-relay.ts";
 import type { Duplex } from "node:stream";
@@ -55,6 +58,7 @@ import { answerPreflight, parseAllowedOrigins, prepareCors } from "./cors.ts";
 import {
   deriveKey,
   seal,
+  open,
   openSession,
   openImpersonation,
   impersonationFor,
@@ -85,6 +89,7 @@ import {
   type PrincipalRule,
   hostedDomainHint,
 } from "./oidc.ts";
+import { discoverOidc, type OidcDiscovery } from "./oidc-discovery.ts";
 import {
   proxyToApp,
   proxyToUpstream,
@@ -121,6 +126,7 @@ import {
   CORE_ORG_ID as ORG,
   CORE_SIGNING_SECRET,
   PORTAL_IDENTITY_SECRET,
+  nodeEnvIsProduction,
   isMissingOrPlaceholder,
 } from "../../chassis/src/env.ts";
 import { isAppGitRoute } from "../../chassis/src/app-git.ts";
@@ -132,12 +138,18 @@ const SESSION_SECRET = process.env.PORTAL_SESSION_SECRET;
 const { ttl: SESSION_TTL_S, max: SESSION_MAX_TTL_S } = sessionLifetime();
 const SESSION_RENEW_AFTER_S = Math.floor(SESSION_TTL_S / 2);
 const APPS_DOMAIN = process.env.PORTAL_APPS_DOMAIN || process.env.DEPLOY_APPS_DOMAIN || undefined;
+const APPS_RESERVED_NAMES = new Set(
+  (process.env.PORTAL_APPS_RESERVED_NAMES || process.env.DEPLOY_APPS_RESERVED_NAMES || "")
+    .split(",")
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean),
+);
 const COOKIE_DOMAIN = process.env.PORTAL_COOKIE_DOMAIN || undefined;
 const STALE_COOKIE_DOMAIN =
   !COOKIE_DOMAIN && APPS_DOMAIN
     ? derivedCookieDomain(hostOf(process.env.PUBLIC_WEB_URL ?? ""), APPS_DOMAIN)
     : undefined;
-const IS_PROD = process.env.NODE_ENV === "production";
+const IS_PROD = nodeEnvIsProduction();
 const SECURE_COOKIES = PUBLIC_URL.startsWith("https://");
 const ORIGIN = originOf(PUBLIC_URL);
 const API_ALLOWED_ORIGINS = parseAllowedOrigins(process.env.PORTAL_API_ALLOWED_ORIGINS);
@@ -156,9 +168,11 @@ const surfaceConfigs = createSurfaceConfigs(NEUTRAL_ACCENT, async (tenant, sub) 
     branding?: { accent?: unknown; selfLabel?: unknown };
     modelProviderConfigured?: unknown;
   };
+  const selfLabel = typeof body.branding?.selfLabel === "string" ? body.branding.selfLabel : undefined;
+  setBrandLabel(selfLabel);
   return {
     ...(typeof body.branding?.accent === "string" ? { accent: body.branding.accent } : {}),
-    ...(typeof body.branding?.selfLabel === "string" ? { selfLabel: body.branding.selfLabel } : {}),
+    ...(selfLabel === undefined ? {} : { selfLabel }),
     ...(typeof body.modelProviderConfigured === "boolean"
       ? { modelProviderConfigured: body.modelProviderConfigured }
       : {}),
@@ -166,14 +180,7 @@ const surfaceConfigs = createSurfaceConfigs(NEUTRAL_ACCENT, async (tenant, sub) 
 });
 setCardBrandSource(() => surfaceConfigs.selfLabel());
 
-function isSlackIssuer(issuer: string): boolean {
-  try {
-    const host = new URL(issuer).hostname;
-    return host === "slack.com" || host.endsWith(".slack.com");
-  } catch {
-    return false;
-  }
-}
+const IDP_ASSERTION = clientAssertionFrom(process.env, process.env.OIDC_ISSUER);
 
 const OIDC: OidcConfig = {
   authEndpoint: process.env.OIDC_AUTH_ENDPOINT ?? "https://slack.com/openid/connect/authorize",
@@ -181,6 +188,7 @@ const OIDC: OidcConfig = {
   userinfoEndpoint: process.env.OIDC_USERINFO_ENDPOINT ?? "https://slack.com/api/openid.connect.userInfo",
   clientId: process.env.OIDC_CLIENT_ID ?? "",
   clientSecret: process.env.OIDC_CLIENT_SECRET ?? "",
+  assertion: IDP_ASSERTION && idpAssertionSigner(IDP_ASSERTION),
   scopes: process.env.OIDC_SCOPES ?? "openid profile email",
   redirectUri: `${PUBLIC_URL}/auth/callback`,
   issuer: process.env.OIDC_ISSUER ?? "https://slack.com",
@@ -189,7 +197,7 @@ const OIDC: OidcConfig = {
   prompt: process.env.OIDC_PROMPT || undefined,
   hostedDomain: hostedDomainHint(process.env.OIDC_ISSUER ?? "https://slack.com", process.env.OIDC_ALLOWED_EMAIL_DOMAIN),
 };
-const OIDC_JWKS_CONFIGURED = Boolean(process.env.OIDC_JWKS_URI?.trim());
+let OIDC_JWKS_CONFIGURED = Boolean(process.env.OIDC_JWKS_URI?.trim());
 
 const AUTH_BROKER_UPSTREAM = (process.env.AUTH_BROKER_UPSTREAM ?? "").replace(/\/$/, "");
 const AUTH_BROKER_PREFIX = (process.env.AUTH_BROKER_PREFIX ?? "/idp").replace(/\/$/, "");
@@ -236,6 +244,7 @@ const PRINCIPAL_RULE: PrincipalRule = {
 const DEV_SECRET = "dev-only-insecure-portal-session-secret";
 const sessionKey = deriveKey(SESSION_SECRET ?? DEV_SECRET, "portal.session.v1");
 const tmpKey = deriveKey(SESSION_SECRET ?? DEV_SECRET, "portal.tmp.v1");
+const logoutHintKey = deriveKey(SESSION_SECRET ?? DEV_SECRET, "portal.logout-hint.v1");
 const impersonateKey = deriveKey(SESSION_SECRET ?? DEV_SECRET, "portal.impersonate.v1");
 const trustedOidc = trustedEntryConfig(process.env, PUBLIC_URL);
 const trustedSubjectPrefix = trustedOidc
@@ -256,6 +265,7 @@ const claimTrusted = (key: string, expiresAt: number) =>
   claimOnce(coreClaimStore(CORE, CORE_SIGNING_SECRET, "portal"), key, expiresAt);
 const trustedEntry = trustedOidc ? createTrustedEntry(trustedOidc, SESSION_SECRET ?? DEV_SECRET, claimTrusted) : null;
 const IMPERSONATE_TTL_S = Number(process.env.PORTAL_IMPERSONATE_TTL_S ?? 3600);
+const englishSignInError = (detail: string): string => signInErrorHtml(translatorFor(undefined), "en", detail);
 const appHandoff = createAppHandoff({
   publicUrl: PUBLIC_URL,
   lookup: coreAppHostTenant(CORE, CORE_SIGNING_SECRET),
@@ -265,11 +275,121 @@ const appHandoff = createAppHandoff({
   signOut: (res) => setSession(res, signedOutCookies(SECURE_COOKIES, COOKIE_DOMAIN, STALE_COOKIE_DOMAIN)),
   signInApp: (res, who) => setAuthenticatedSession(res, who.sub, who.name, false, who.t, false),
   page: (res, status, html) => sendHtml(res, status, html),
-  errorHtml: (detail) => signInErrorHtml(detail),
+  errorHtml: englishSignInError,
 });
 
-const TMP_TTL_S = 600;
+const TMP_TTL_S = 3600;
+const TENANT_CHOICE_TTL_S = 600;
+const DESKTOP_CONFIRM_TTL_S = 600;
 const LOCAL_LOGOUT_COOKIE = "portal_local_logout";
+let endSessionEndpoint = process.env.OIDC_END_SESSION_ENDPOINT?.trim() || "";
+
+async function applyOidcDiscovery(): Promise<void> {
+  if (isSlackIssuer(OIDC.issuer)) return;
+  let found: OidcDiscovery | null = null;
+  for (let attempt = 1; attempt <= DISCOVERY_ATTEMPTS && !found; attempt++) {
+    try {
+      found = await discoverOidc(OIDC.issuer);
+    } catch (e) {
+      console.warn(
+        `[portal] OIDC discovery for ${OIDC.issuer} failed (attempt ${attempt}/${DISCOVERY_ATTEMPTS}): ${errMessage(e, "unknown")}`,
+      );
+      if (attempt < DISCOVERY_ATTEMPTS) await sleep(DISCOVERY_RETRY_MS);
+    }
+  }
+  if (!found) return;
+  const fill = (key: "authEndpoint" | "tokenEndpoint" | "userinfoEndpoint" | "jwksUri", env: string): void => {
+    if (process.env[env]?.trim() || !found[key]) return;
+    OIDC[key] = found[key];
+    if (key === "jwksUri") OIDC_JWKS_CONFIGURED = true;
+  };
+  fill("authEndpoint", "OIDC_AUTH_ENDPOINT");
+  fill("tokenEndpoint", "OIDC_TOKEN_ENDPOINT");
+  fill("userinfoEndpoint", "OIDC_USERINFO_ENDPOINT");
+  fill("jwksUri", "OIDC_JWKS_URI");
+  if (!endSessionEndpoint && found.endSessionEndpoint) endSessionEndpoint = found.endSessionEndpoint;
+}
+const CORE_CALL_TIMEOUT_MS = 5_000;
+
+function reportAuth(
+  req: IncomingMessage,
+  event: "sign_in" | "sign_out" | "sign_in_denied",
+  principalId: string,
+  detail?: string,
+): void {
+  const path = withSourceAuthNonce("/v1/auth-audit", CORE_SIGNING_SECRET);
+  const rawBody = JSON.stringify({
+    event,
+    principalId,
+    issuer: OIDC.issuer,
+    ip: clientIpOf(req),
+    ...(detail ? { detail } : {}),
+  });
+  const who = `${event} (${principalId || "unknown"})`;
+  void fetch(`${CORE}${path}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...signedHeaders(CORE_SIGNING_SECRET, "POST", path, rawBody),
+    },
+    body: rawBody,
+    signal: AbortSignal.timeout(CORE_CALL_TIMEOUT_MS),
+  })
+    .then((r) => {
+      if (!r.ok) console.warn(`[portal] auth audit for ${who} was refused by core: ${r.status}`);
+    })
+    .catch((e: unknown) => {
+      console.warn(`[portal] auth audit for ${who} failed: ${errMessage(e, "unknown")}`);
+    });
+}
+
+const DISCOVERY_ATTEMPTS = 3;
+const DISCOVERY_RETRY_MS = 1_000;
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+const LOGOUT_HINT_COOKIE = "portal_logout_hint";
+const LOGOUT_HINT_MAX_BYTES = 3072;
+
+function rememberLogoutHint(idToken: string | null): string[] {
+  if (!idToken) return [clearCookie(LOGOUT_HINT_COOKIE, "/auth", SECURE_COOKIES)];
+  const sealed = seal({ idt: idToken }, logoutHintKey);
+  if (Buffer.byteLength(sealed, "utf8") > LOGOUT_HINT_MAX_BYTES) {
+    console.warn(`[portal] id_token is ${Buffer.byteLength(sealed, "utf8")} bytes — signing out without id_token_hint`);
+    return [clearCookie(LOGOUT_HINT_COOKIE, "/auth", SECURE_COOKIES)];
+  }
+  return [setCookie(LOGOUT_HINT_COOKIE, sealed, { path: "/auth", maxAge: SESSION_MAX_TTL_S, secure: SECURE_COOKIES })];
+}
+
+function logoutHint(req: IncomingMessage): string {
+  const opened = open(readCookie(req.headers.cookie, LOGOUT_HINT_COOKIE), logoutHintKey);
+  return typeof opened?.idt === "string" ? opened.idt : "";
+}
+
+function providerLogoutUrl(hint: string): string | null {
+  if (!endSessionEndpoint) return null;
+  try {
+    const url = new URL(endSessionEndpoint);
+    url.searchParams.set("client_id", OIDC.clientId);
+    url.searchParams.set("post_logout_redirect_uri", `${PUBLIC_URL}/`);
+    if (hint) url.searchParams.set("id_token_hint", hint);
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function jsonObjectOf(text: string | undefined): { value: object } | { problem: string } | null {
+  if (!text?.trim()) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch (error) {
+    return { problem: `${errMessage(error)} (${text.length} characters read)` };
+  }
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) return { value };
+  const kind = Array.isArray(value) ? "an array" : (value === null && "null") || typeof value;
+  return { problem: `parsed as ${kind}, not an object (${text.length} characters read)` };
+}
 const CONSUMED_STATES_MAX = 10_000;
 export const consumedStates = new LRUCache<string, number>({ max: CONSUMED_STATES_MAX, ttl: 2 * TMP_TTL_S * 1000 });
 export function consumeState(state: string): boolean {
@@ -344,10 +464,6 @@ async function adminRoleOf(sub: string, tenant?: string): Promise<AdminProbeRole
     return role;
   }
   return "none";
-}
-
-async function isAdmin(sub: string, tenant?: string): Promise<boolean> {
-  return (await adminRoleOf(sub, tenant)) !== "none";
 }
 
 async function isOrgAdmin(sub: string, tenant?: string): Promise<boolean> {
@@ -511,12 +627,18 @@ async function handleConsentRedeem(
   res: ServerResponse,
   o: { link: string; corePath: string; session: SessionClaims },
 ): Promise<void> {
+  const lang = htmlLang(req.headers["accept-language"]);
+  const t = translatorFor(req.headers["accept-language"]);
   const path = withSourceAuthNonce(o.corePath, CORE_SIGNING_SECRET);
-  const errorPage = (detail: string) => connectErrorHtml(detail);
   let data: { status?: string; authorizeUrl?: string; provider?: string; clickerConnected?: boolean };
   try {
     const identity = await linkIdentity(req, o.session, { kind: "consent_link", id: o.link });
-    if (!identity) return sendHtml(res, 403, connectPage({ ...OTHER_WORKSPACE, icon: LOCK_ICON }));
+    if (!identity)
+      return sendHtml(
+        res,
+        403,
+        connectPage({ lang, title: t(OTHER_WORKSPACE.title), body: t(OTHER_WORKSPACE.body), icon: LOCK_ICON }),
+      );
     const r = await fetch(`${CORE}${path}`, {
       headers: { ...signedHeaders(CORE_SIGNING_SECRET, "GET", path), ...identity },
     });
@@ -526,28 +648,43 @@ async function handleConsentRedeem(
     return sendHtml(
       res,
       502,
-      errorPage("We couldn't reach the connection service. Please try the link again in a moment."),
+      connectErrorHtml(t, lang, t("We couldn't reach the connection service. Please try the link again in a moment.")),
     );
   }
   switch (data.status) {
     case "authorize":
       if (!data.authorizeUrl)
-        return sendHtml(res, 502, errorPage("The connection service returned an unexpected response."));
+        return sendHtml(
+          res,
+          502,
+          connectErrorHtml(t, lang, t("The connection service returned an unexpected response.")),
+        );
       res.writeHead(302, { location: data.authorizeUrl, "cache-control": "no-store" });
       return void res.end();
     case "wrong_recipient":
       return sendHtml(
         res,
         200,
-        connectWrongRecipientHtml({ provider: data.provider ?? "", alreadyConnected: !!data.clickerConnected }),
+        connectWrongRecipientHtml(t, lang, {
+          provider: data.provider ?? "",
+          alreadyConnected: !!data.clickerConnected,
+        }),
       );
     case "expired":
-      return sendHtml(res, 200, errorPage("This connect link has expired. Ask the agent for a fresh one."));
+      return sendHtml(
+        res,
+        200,
+        connectErrorHtml(t, lang, t("This connect link has expired. Ask the agent for a fresh one.")),
+      );
     default:
       return sendHtml(
         res,
         200,
-        errorPage("This connect link is invalid or was already used. Ask the agent for a fresh one."),
+        connectErrorHtml(
+          t,
+          lang,
+          t("This connect link is invalid or was already used. Ask the agent for a fresh one."),
+        ),
       );
   }
 }
@@ -574,6 +711,7 @@ async function handleSecretDrop(
   res: ServerResponse,
   o: { method: string; drop: string; corePath: string; session: SessionClaims },
 ): Promise<void> {
+  const dropT = translatorFor(req.headers["accept-language"]);
   const isPost = o.method === "POST";
   let rawBody = "";
   if (isPost) {
@@ -584,6 +722,8 @@ async function handleSecretDrop(
     }
   }
   const path = withSourceAuthNonce(o.corePath, CORE_SIGNING_SECRET);
+  const language =
+    typeof req.headers["accept-language"] === "string" ? { "accept-language": req.headers["accept-language"] } : {};
   let r: Response;
   try {
     const identity = await linkIdentity(req, o.session, { kind: "secret_drop", id: o.drop });
@@ -591,13 +731,26 @@ async function handleSecretDrop(
       if (isPost)
         return json(res, 403, {
           error: "other_workspace",
-          message: `${OTHER_WORKSPACE.title}. ${OTHER_WORKSPACE.body}`,
+          message: dropT("{title}. {body}", { title: dropT(OTHER_WORKSPACE.title), body: dropT(OTHER_WORKSPACE.body) }),
         });
-      return sendHtml(res, 403, connectPage({ ...OTHER_WORKSPACE, icon: LOCK_ICON }));
+      return sendHtml(
+        res,
+        403,
+        connectPage({
+          lang: htmlLang(req.headers["accept-language"]),
+          title: dropT(OTHER_WORKSPACE.title),
+          body: dropT(OTHER_WORKSPACE.body),
+          icon: LOCK_ICON,
+        }),
+      );
     }
     r = await fetch(`${CORE}${path}`, {
       method: isPost ? "POST" : "GET",
-      headers: { ...signedHeaders(CORE_SIGNING_SECRET, isPost ? "POST" : "GET", path, rawBody), ...identity },
+      headers: {
+        ...signedHeaders(CORE_SIGNING_SECRET, isPost ? "POST" : "GET", path, rawBody),
+        ...language,
+        ...identity,
+      },
       ...(isPost ? { body: rawBody } : {}),
     });
   } catch (error) {
@@ -607,7 +760,15 @@ async function handleSecretDrop(
         error: "unreachable",
         message: "couldn't reach the credential service, try again in a moment",
       });
-    return sendHtml(res, 502, connectPage({ title: "Service unavailable", body: "Try the link again in a moment." }));
+    return sendHtml(
+      res,
+      502,
+      connectPage({
+        lang: htmlLang(req.headers["accept-language"]),
+        title: dropT("Service unavailable"),
+        body: dropT("Try the link again in a moment."),
+      }),
+    );
   }
   const bodyText = await r.text();
   const ct = r.headers.get("content-type") ?? (isPost ? "application/json" : "text/html; charset=utf-8");
@@ -622,8 +783,13 @@ async function handleSecretDrop(
   return void res.end(bodyText);
 }
 
-async function handleSelfConnect(res: ServerResponse, o: { provider: string; session: SessionClaims }): Promise<void> {
-  const errorPage = (detail: string) => connectErrorHtml(detail);
+async function handleSelfConnect(
+  req: IncomingMessage,
+  res: ServerResponse,
+  o: { provider: string; session: SessionClaims },
+): Promise<void> {
+  const lang = htmlLang(req.headers["accept-language"]);
+  const t = translatorFor(req.headers["accept-language"]);
   const redirectUri = `${PUBLIC_URL}/v1/connectors/oauth/${encodeURIComponent(o.provider)}/callback`;
   const qs = new URLSearchParams({ principalId: o.session.sub, redirectUri });
   const path = withSourceAuthNonce(
@@ -646,11 +812,15 @@ async function handleSelfConnect(res: ServerResponse, o: { provider: string; ses
     return sendHtml(
       res,
       200,
-      errorPage(data.message ?? "We couldn't start the connection. This app may not be configured."),
+      connectErrorHtml(t, lang, data.message ?? t("We couldn't start the connection. This app may not be configured.")),
     );
   } catch (error) {
     console.warn(`[portal] self-connect start failed: ${errMessage(error)}`);
-    return sendHtml(res, 502, errorPage("We couldn't reach the connection service. Please try again in a moment."));
+    return sendHtml(
+      res,
+      502,
+      connectErrorHtml(t, lang, t("We couldn't reach the connection service. Please try again in a moment.")),
+    );
   }
 }
 
@@ -668,7 +838,12 @@ async function coreImpersonate(
     ...portalIdentityHeaders(admin, tenant),
   };
   try {
-    const r = await fetch(`${CORE}${path}`, { method: "POST", headers, body });
+    const r = await fetch(`${CORE}${path}`, {
+      method: "POST",
+      headers,
+      body,
+      signal: AbortSignal.timeout(CORE_CALL_TIMEOUT_MS),
+    });
     const j = (await r.json().catch(() => ({}))) as { displayName?: string; message?: string };
     return { ok: r.ok, status: r.status, displayName: j.displayName, message: j.message };
   } catch (e) {
@@ -777,7 +952,7 @@ server.on("upgrade", (req: IncomingMessage, socket: Duplex, head: Buffer) => {
   const res = responseOnSocket(req, socket);
   if (!res) return void socket.destroy();
   const label = appLabelOf(req.headers.host);
-  if (label !== null && isDnsLabel(label) && isWebSocketUpgrade(req))
+  if (label !== null && isDnsLabel(label) && !APPS_RESERVED_NAMES.has(label) && isWebSocketUpgrade(req))
     return relayUpgradeToAppHost(req, res, { socket, head }, CORE, clientIpOf(req));
   void withRequestContext("portal", req, res, () => handle(req, res)).catch((error: unknown) =>
     failUpgrade(socket, "portal-websocket", error),
@@ -785,6 +960,8 @@ server.on("upgrade", (req: IncomingMessage, socket: Duplex, head: Buffer) => {
 });
 
 async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const lang = htmlLang(req.headers["accept-language"]);
+  const t = translatorFor(req.headers["accept-language"]);
   const method = req.method ?? "GET";
   const rawTarget = req.url ?? "/";
   const url = URL.parse(rawTarget, "http://portal.local");
@@ -798,7 +975,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
 
   const appLabel = appLabelOf(req.headers.host);
   if (appLabel !== null) {
-    if (!isDnsLabel(appLabel)) return json(res, 404, { error: "not_found" });
+    if (!isDnsLabel(appLabel) || APPS_RESERVED_NAMES.has(appLabel)) return json(res, 404, { error: "not_found" });
     if (await appHandoff.redeem(req, res, url)) return;
     return proxyToAppHost(req, res, CORE, clientIpOf(req));
   }
@@ -816,7 +993,9 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       ["/auth/login", "/auth/callback", "/auth/trusted/login", "/auth/trusted/callback"].includes(pathname)) ||
     (method === "POST" && pathname === "/auth/logout") ||
     brokerPath !== null;
-  if (currentSession(req)?.appOnly && !reauthentication) {
+  const appOnlySession = currentSession(req);
+  if (appOnlySession?.appOnly && !reauthentication) {
+    if (method === "GET" && wantsHtml(req)) return sendHtml(res, 403, appOnlyDeniedHtml(t, lang, appOnlySession.sub));
     return json(res, 403, { error: "app_only_session", message: "this sign-in only permits access to shared apps" });
   }
 
@@ -839,6 +1018,11 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     );
   }
 
+  if ((method === "GET" || method === "HEAD") && pathname === "/.well-known/apple-app-site-association") {
+    const association = jsonObjectOf(process.env.PORTAL_APPLE_APP_SITE_ASSOCIATION);
+    if (association && "value" in association) return json(res, 200, association.value);
+  }
+
   if (pathname === "/auth/host" && method === "GET") return appHandoff.start(req, res, url);
   if (pathname === "/auth/login" && method === "GET") return authLogin(req, res, url);
   if (pathname === "/auth/callback" && method === "GET") return authCallback(req, res, url);
@@ -854,9 +1038,10 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
         res,
         409,
         connectPage({
-          title: "Still signed in",
-          body: "Use Sign out from the account menu to end this session.",
-          action: `<a class="btn primary" href="/">Back to the portal</a>`,
+          lang,
+          title: t("Still signed in"),
+          body: t("Use Sign out from the account menu to end this session."),
+          action: `<a class="btn primary" href="/">${escapeHtml(t("Back to the portal"))}</a>`,
           icon: LOCK_ICON,
         }),
       );
@@ -864,9 +1049,10 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       res,
       200,
       connectPage({
-        title: "Signed out",
-        body: "You have signed out of this portal.",
-        action: `<a class="btn primary" href="/auth/login">Sign in</a>`,
+        lang,
+        title: t("Signed out"),
+        body: t("You have signed out of this portal."),
+        action: `<a class="btn primary" href="/auth/login">${escapeHtml(t("Sign in"))}</a>`,
         icon: LOCK_ICON,
       }),
     );
@@ -895,22 +1081,33 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       }
     }
     const signedOutSession = currentSession(req);
+    const leaving = openImpersonation(readCookie(req.headers.cookie, "portal_impersonate"), impersonateKey, Date.now());
+    if (signedOutSession && leaving && leaving.actor === signedOutSession.sub) {
+      const stopped = await coreImpersonate("stop", signedOutSession.sub, leaving.target, signedOutSession.t);
+      if (!stopped.ok)
+        console.error(
+          `[portal] impersonation stop was not recorded by core: ${stopped.status} ${stopped.message ?? ""} actor=${signedOutSession.sub} target=${leaving.target}`,
+        );
+    }
+    if (signedOutSession) reportAuth(req, "sign_out", signedOutSession.sub);
     const trustedSignOut = Boolean(trustedSubjectPrefix && signedOutSession?.sub.startsWith(trustedSubjectPrefix));
     const redirectTo = signedOutSession && (!AUTH_BROKER_UPSTREAM || trustedSignOut) ? "/auth/signed-out" : "/";
     setSession(res, [
       ...(signedOutSession ? loginProviderCookie(signedOutSession.sub) : []),
       ...signedOutCookies(SECURE_COOKIES, COOKIE_DOMAIN, STALE_COOKIE_DOMAIN),
       clearCookie("portal_oidc_tmp", "/auth", SECURE_COOKIES),
+      clearCookie(LOGOUT_HINT_COOKIE, "/auth", SECURE_COOKIES),
       ...(AUTH_BROKER_UPSTREAM ? [clearCookie("qm_idp_session", AUTH_BROKER_PREFIX, true)] : []),
       ...(LOCAL_AUTH_BYPASS && isLoopbackAddress(req.socket.remoteAddress)
         ? [setCookie(LOCAL_LOGOUT_COOKIE, "1", { path: "/", maxAge: SESSION_TTL_S, secure: SECURE_COOKIES })]
         : []),
     ]);
+    const providerLogout = providerLogoutUrl(logoutHint(req));
     if (wantsHtml(req)) {
-      res.writeHead(303, { location: redirectTo, "cache-control": "no-store" });
+      res.writeHead(303, { location: providerLogout ?? redirectTo, "cache-control": "no-store" });
       return void res.end();
     }
-    return json(res, 200, { ok: true, redirectTo });
+    return json(res, 200, { ok: true, redirectTo, ...(providerLogout ? { endSession: providerLogout } : {}) });
   }
 
   if (brokerPath) {
@@ -1044,7 +1241,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   const selfConnect = /^\/connect\/([^/]+)\/self-connect$/.exec(pathname);
   if (method === "GET" && selfConnect) {
     if (!session) return consentBounce();
-    return handleSelfConnect(res, { provider: decodeURIComponent(selfConnect[1] ?? ""), session });
+    return handleSelfConnect(req, res, { provider: decodeURIComponent(selfConnect[1] ?? ""), session });
   }
 
   const dropForm = /^\/drop\/([^/]+)\/form$/.exec(pathname);
@@ -1148,18 +1345,6 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     });
   }
 
-  const settingsPath = pathname === "/settings" || pathname.startsWith("/settings/");
-  if (method === "GET" && wantsHtml(req) && !settingsPath) {
-    await surfaceConfigs.refresh(session.t, session.sub);
-    if (surfaceConfigs.modelProviderConfigured(session.t) === false) {
-      if (await isAdmin(session.sub, session.t)) {
-        res.writeHead(302, { location: "/settings/onboarding", "cache-control": "no-store" });
-        return void res.end();
-      }
-      return sendHtml(res, 503, notConfiguredHtml());
-    }
-  }
-
   const carried = storedSession(req);
   const named = carried && !carried.name && session.name ? { ...carried, name: session.name } : null;
   const handedOver = carried ? named : session;
@@ -1180,6 +1365,8 @@ function withoutInternalHeaders(req: IncomingMessage): IncomingMessage {
 }
 
 async function desktopLogin(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
+  const t = translatorFor(req.headers["accept-language"]);
+  const lang = htmlLang(req.headers["accept-language"]);
   res.setHeader("cache-control", "no-store");
   if (!SESSION_SECRET || SESSION_SECRET.trim().length < 32 || !CORE_SIGNING_SECRET) {
     return json(res, 503, { error: "not_configured" });
@@ -1219,6 +1406,7 @@ async function desktopLogin(req: IncomingMessage, res: ServerResponse, url: URL)
       if (error instanceof ClaimStoreUnavailableError) return json(res, 503, { error: "temporarily_unavailable" });
       throw error;
     }
+    reportAuth(req, "sign_in", claims.session.sub, "desktop");
     setSession(res, [
       ...sessionCookieSet(seal(claims.session, sessionKey), claims.session.sub),
       clearCookie("portal_impersonate", "/", SECURE_COOKIES),
@@ -1258,11 +1446,12 @@ async function desktopLogin(req: IncomingMessage, res: ServerResponse, url: URL)
         res,
         410,
         cardPage({
-          title: "Sign-in expired",
-          heading: "Sign-in request expired",
+          lang,
+          title: t("Sign-in expired"),
+          heading: t("Sign-in request expired"),
           icon: LOCK_ICON,
           warn: true,
-          msg: "This sign-in request has expired. Start sign-in again from the QM app.",
+          msg: t("This sign-in request has expired. Start sign-in again from the QM app."),
           actions: "",
           help: "",
         }),
@@ -1279,17 +1468,18 @@ async function desktopLogin(req: IncomingMessage, res: ServerResponse, url: URL)
       `${url.pathname}${url.search}`,
     )
   ) {
-    const confirm = mintDesktopConfirm(session, SESSION_SECRET, ORIGIN, challenge, state, TMP_TTL_S);
+    const confirm = mintDesktopConfirm(session, SESSION_SECRET, ORIGIN, challenge, state, DESKTOP_CONFIRM_TTL_S);
     return sendHtml(
       res,
       200,
       cardPage({
-        title: "Open QM",
-        heading: "Sign in to the QM app",
+        lang,
+        title: t("Open QM"),
+        heading: t("Sign in to the QM app"),
         icon: LOCK_ICON,
-        msg: `Continue as ${session.sub}.`,
-        actions: `<form method="post" action="${escapeHtml(`${url.pathname}${url.search}`)}"><input type="hidden" name="confirm" value="${escapeHtml(confirm)}"><button class="btn primary" type="submit">Open QM</button></form>`,
-        help: "Only continue if you just started sign-in in the QM app on this device.",
+        msg: t("Continue as {name}.", { name: session.sub }),
+        actions: `<form method="post" action="${escapeHtml(`${url.pathname}${url.search}`)}"><input type="hidden" name="confirm" value="${escapeHtml(confirm)}"><button class="btn primary" type="submit">${escapeHtml(t("Open QM"))}</button></form>`,
+        help: t("Only continue if you just started sign-in in the QM app on this device."),
       }),
     );
   }
@@ -1301,30 +1491,34 @@ async function desktopLogin(req: IncomingMessage, res: ServerResponse, url: URL)
     res,
     200,
     cardPage({
-      title: "Ready to open QM",
-      heading: "Opening QM…",
+      lang,
+      title: t("Ready to open QM"),
+      heading: t("Opening QM…"),
       icon: LOCK_ICON,
-      msg: "If QM doesn’t open automatically, use the button below.",
-      actions: `<a id="desktop-launch" class="btn primary" href="${escapeHtml(callback.href)}">Open QM</a><script>${DESKTOP_LAUNCH_SCRIPT}</script>`,
-      help: "This link expires in two minutes and works only for the app that requested it.",
+      msg: t("If QM doesn’t open automatically, use the button below."),
+      actions: `<a id="desktop-launch" class="btn primary" href="${escapeHtml(callback.href)}">${escapeHtml(t("Open QM"))}</a><script>${DESKTOP_LAUNCH_SCRIPT}</script>`,
+      help: t("This link expires in two minutes and works only for the app that requested it."),
     }),
     `${PAGE_CSP}; script-src '${DESKTOP_LAUNCH_SCRIPT_HASH}'`,
   );
 }
 
 async function inviteLogin(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const t = translatorFor(req.headers["accept-language"]);
+  const lang = htmlLang(req.headers["accept-language"]);
   if (!SESSION_SECRET || !CORE_SIGNING_SECRET) return json(res, 503, { error: "not_configured" });
   if (req.method === "GET")
     return sendHtml(
       res,
       200,
       cardPage({
-        title: "Accept invitation",
-        heading: "You're invited",
+        lang,
+        title: t("Accept invitation"),
+        heading: t("You're invited"),
         icon: LOCK_ICON,
         msg: "",
-        extra: '<p id="invite-status"></p><noscript>JavaScript is required to open this invitation.</noscript>',
-        actions: `<form method="post" action="/auth/invite"><input id="invite-token" name="token" type="hidden"><button id="invite-confirm" class="btn primary" type="submit" disabled>Accept invitation</button></form><script>${INVITE_LOGIN_SCRIPT}</script>`,
+        extra: `<p id="invite-status" data-sign-in-as="${escapeHtml(t("Sign in as {email}"))}" data-invalid="${escapeHtml(t("This invitation is missing or invalid. Ask your administrator for a new one."))}"></p><noscript>${escapeHtml(t("JavaScript is required to open this invitation."))}</noscript>`,
+        actions: `<form method="post" action="/auth/invite"><input id="invite-token" name="token" type="hidden"><button id="invite-confirm" class="btn primary" type="submit" disabled>${escapeHtml(t("Accept invitation"))}</button></form><script>${INVITE_LOGIN_SCRIPT}</script>`,
         help: "",
       }),
       `${PAGE_CSP}; script-src '${INVITE_LOGIN_SCRIPT_HASH}'`,
@@ -1338,7 +1532,8 @@ async function inviteLogin(req: IncomingMessage, res: ServerResponse): Promise<v
     if (error instanceof PayloadTooLargeError) return json(res, 413, { error: "payload_too_large" });
     throw error;
   }
-  if (!token || token.length > 4096) return sendHtml(res, 400, signInErrorHtml("This invitation is invalid."));
+  if (!token || token.length > 4096)
+    return sendHtml(res, 400, signInErrorHtml(t, lang, t("This invitation is invalid.")));
   const path = withSourceAuthNonce("/v1/auth/invitations/redeem", CORE_SIGNING_SECRET);
   const body = JSON.stringify({ token });
   try {
@@ -1353,23 +1548,27 @@ async function inviteLogin(req: IncomingMessage, res: ServerResponse): Promise<v
         res,
         r.status >= 500 ? 503 : 400,
         signInErrorHtml(
+          t,
+          lang,
           r.status >= 500
-            ? "Sign-in is temporarily unavailable. Please try again."
-            : "This invitation is expired, revoked, or already used. Ask your administrator for a new one.",
+            ? t("Sign-in is temporarily unavailable. Please try again.")
+            : t("This invitation is expired, revoked, or already used. Ask your administrator for a new one."),
         ),
       );
     const data = (await r.json()) as { email: string; tenant?: unknown };
     if (typeof data.tenant !== "string" || !isTenantId(data.tenant))
-      return sendHtml(res, 503, signInErrorHtml("Sign-in is temporarily unavailable. Please try again."));
-    setAuthenticatedSession(res, data.email, "", false, data.tenant);
+      return sendHtml(res, 503, signInErrorHtml(t, lang, t("Sign-in is temporarily unavailable. Please try again.")));
+    startLinkSession(req, res, data.email, data.tenant);
     res.writeHead(303, { location: "/", "cache-control": "no-store" });
     res.end();
   } catch {
-    return sendHtml(res, 503, signInErrorHtml("Sign-in is temporarily unavailable. Please try again."));
+    return sendHtml(res, 503, signInErrorHtml(t, lang, t("Sign-in is temporarily unavailable. Please try again.")));
   }
 }
 
 async function adminLogin(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const lang = htmlLang(req.headers["accept-language"]);
+  const t = translatorFor(req.headers["accept-language"]);
   if (!SESSION_SECRET || SESSION_SECRET.trim().length < 32 || !CORE_SIGNING_SECRET) {
     return json(res, 503, { error: "not_configured" });
   }
@@ -1378,13 +1577,14 @@ async function adminLogin(req: IncomingMessage, res: ServerResponse): Promise<vo
       res,
       200,
       cardPage({
-        title: "Admin sign-in",
-        heading: "Sign in as an administrator",
-        msg: "Only continue if you generated this link for your own admin account.",
+        lang,
+        title: t("Admin sign-in"),
+        heading: t("Sign in as an administrator"),
+        msg: t("Only continue if you generated this link for your own admin account."),
         icon: LOCK_ICON,
-        extra: '<p id="admin-email"></p><noscript>JavaScript is required to open this login link.</noscript>',
-        actions: `<form method="post" action="/auth/admin-login"><input id="admin-token" name="token" type="hidden"><button id="admin-confirm" class="btn primary" style="width:100%" type="submit" disabled>Sign in</button></form><script>${ADMIN_LOGIN_SCRIPT}</script>`,
-        help: "This link expires after five minutes and can be used once. Generate another with qm admin-login.",
+        extra: `<p id="admin-email" data-invalid="${escapeHtml(t("This link is missing or invalid. Generate a new link with qm admin-login."))}"></p><noscript>${escapeHtml(t("JavaScript is required to open this sign-in link."))}</noscript>`,
+        actions: `<form method="post" action="/auth/admin-login"><input id="admin-token" name="token" type="hidden"><button id="admin-confirm" class="btn primary" style="width:100%" type="submit" disabled>${escapeHtml(t("Sign in"))}</button></form><script>${ADMIN_LOGIN_SCRIPT}</script>`,
+        help: t("This link expires after five minutes and can be used once. Generate another with qm admin-login."),
       }),
       `${PAGE_CSP}; script-src '${ADMIN_LOGIN_SCRIPT_HASH}'`,
     );
@@ -1403,7 +1603,11 @@ async function adminLogin(req: IncomingMessage, res: ServerResponse): Promise<vo
     sendHtml(
       res,
       400,
-      signInErrorHtml("This admin link is invalid, expired, or already used. Generate a new link with qm admin-login."),
+      signInErrorHtml(
+        t,
+        lang,
+        t("This admin link is invalid, expired, or already used. Generate a new link with qm admin-login."),
+      ),
     );
   if (!claims) return fail();
   let lookup;
@@ -1411,24 +1615,26 @@ async function adminLogin(req: IncomingMessage, res: ServerResponse): Promise<vo
     lookup = await coreEmailTenants(CORE, CORE_SIGNING_SECRET, claims.email);
   } catch (error) {
     console.warn(`[portal] admin-login tenant lookup failed: ${errMessage(error)}`);
-    return sendHtml(res, 503, signInErrorHtml("Admin access could not be checked. Please try again."));
+    return sendHtml(res, 503, signInErrorHtml(t, lang, t("Admin access could not be checked. Please try again.")));
   }
   const tenant = lookup.tenants.length === 1 ? lookup.tenants[0]!.id : undefined;
-  if (lookup.shared && !tenant) return sendHtml(res, 403, signInErrorHtml("This account does not have admin access."));
-  const allowed = await adminProbeAttempt(claims.email, tenant);
-  if (allowed === null)
-    return sendHtml(res, 503, signInErrorHtml("Admin access could not be checked. Please try again."));
-  if (allowed === "none") return sendHtml(res, 403, signInErrorHtml("This account does not have admin access."));
+  if (lookup.shared && !tenant)
+    return sendHtml(res, 403, signInErrorHtml(t, lang, t("This account does not have admin access.")));
+  const role = await adminProbeAttempt(claims.email, tenant);
+  if (role === null)
+    return sendHtml(res, 503, signInErrorHtml(t, lang, t("Admin access could not be checked. Please try again.")));
+  if (role === "none")
+    return sendHtml(res, 403, signInErrorHtml(t, lang, t("This account does not have admin access.")));
   try {
     const claimsStore = coreClaimStore(CORE, CORE_SIGNING_SECRET, "portal");
     if (!(await claimOnce(claimsStore, `admin-login:${claims.jti}`, claims.expiresAtMs))) return fail();
   } catch (error) {
     if (error instanceof ClaimStoreUnavailableError) {
-      return sendHtml(res, 503, signInErrorHtml("Sign-in is temporarily unavailable. Please try again."));
+      return sendHtml(res, 503, signInErrorHtml(t, lang, t("Sign-in is temporarily unavailable. Please try again.")));
     }
     throw error;
   }
-  setAuthenticatedSession(res, claims.email, "", false, tenant);
+  startLinkSession(req, res, claims.email, tenant);
   res.writeHead(303, { location: "/settings/history", "cache-control": "no-store" });
   res.end();
 }
@@ -1437,7 +1643,12 @@ async function trustedAuth(req: IncomingMessage, res: ServerResponse, url: URL):
   if (!trustedEntry) return json(res, 404, { error: "not_found" });
   if (url.pathname === "/auth/trusted/login") return trustedLogin(req, res, url, trustedEntry);
   if (url.pathname !== "/auth/trusted/callback") return json(res, 404, { error: "not_found" });
-  setSession(res, [clearCookie("portal_trusted_tmp", "/auth/trusted", SECURE_COOKIES)]);
+  const lang = htmlLang(req.headers["accept-language"]);
+  const t = translatorFor(req.headers["accept-language"]);
+  setSession(res, [
+    clearCookie("portal_trusted_tmp", "/auth/trusted", SECURE_COOKIES),
+    clearCookie(LOGOUT_HINT_COOKIE, "/auth", SECURE_COOKIES),
+  ]);
   try {
     const identity = await trustedEntry.finish(readCookie(req.headers.cookie, "portal_trusted_tmp"), url);
     if (trustedAdminEnabled) {
@@ -1459,7 +1670,13 @@ async function trustedAuth(req: IncomingMessage, res: ServerResponse, url: URL):
     sendHtml(
       res,
       400,
-      signInErrorHtml("Trusted sign-in failed. Please start again from your provider.", "/auth/trusted/login"),
+      signInErrorHtml(
+        t,
+        lang,
+        t("Trusted sign-in failed. Please start again from your provider."),
+        "/auth/trusted/login",
+        Boolean(trustedSignInLabel),
+      ),
     );
   }
 }
@@ -1471,7 +1688,12 @@ async function trustedLogin(
   entry: NonNullable<typeof trustedEntry>,
 ): Promise<void> {
   const pending = openTmp(readCookie(req.headers.cookie, "portal_oidc_tmp"), tmpKey, Date.now())?.returnTo;
-  const returnTo = sanitizeReturnTo(url.searchParams.get("returnTo") ?? pending ?? null, PUBLIC_URL, APPS_DOMAIN);
+  const returnTo = sanitizeReturnTo(
+    url.searchParams.get("returnTo") ?? pending ?? null,
+    PUBLIC_URL,
+    APPS_DOMAIN,
+    APPS_RESERVED_NAMES,
+  );
   const existing = currentSession(req);
   const signedIn = existing && !existing.appOnly && existing.sub.startsWith(trustedSubjectPrefix!);
   if (signedIn) {
@@ -1490,13 +1712,13 @@ const tenantChoice = createTenantChoice({
   core: CORE,
   signingSecret: CORE_SIGNING_SECRET,
   key: tmpKey,
-  ttlS: TMP_TTL_S,
+  ttlS: TENANT_CHOICE_TTL_S,
   secureCookies: SECURE_COOKIES,
   lockIcon: LOCK_ICON,
   sameOrigin: sameOriginRequest,
   pin: (returnTo) => appHandoff.pin(returnTo),
   cardPage,
-  signInErrorHtml,
+  signInErrorHtml: englishSignInError,
   noWorkspaceHtml,
   sendHtml: (res, status, html, scriptHash) =>
     sendHtml(res, status, html, scriptHash ? `${PAGE_CSP}; script-src '${scriptHash}'` : PAGE_CSP),
@@ -1522,6 +1744,12 @@ const tenantChoice = createTenantChoice({
       }
     : {}),
 });
+
+function startLinkSession(req: IncomingMessage, res: ServerResponse, email: string, tenant?: string): void {
+  reportAuth(req, "sign_in", email);
+  setSession(res, rememberLogoutHint(null));
+  setAuthenticatedSession(res, email, "", false, tenant);
+}
 
 function setAuthenticatedSession(
   res: ServerResponse,
@@ -1560,16 +1788,17 @@ function authLogin(req: IncomingMessage, res: ServerResponse, url: URL): void {
     readCookie(req.headers.cookie, "portal_login_provider") ===
       createHash("sha256").update(trustedOidc.issuer).digest("hex")
   ) {
-    const returnTo = sanitizeReturnTo(url.searchParams.get("returnTo"), PUBLIC_URL, APPS_DOMAIN);
+    const returnTo = sanitizeReturnTo(url.searchParams.get("returnTo"), PUBLIC_URL, APPS_DOMAIN, APPS_RESERVED_NAMES);
     res.writeHead(302, {
       location: `/auth/trusted/login?returnTo=${encodeURIComponent(returnTo)}`,
       "cache-control": "no-store",
     });
     return void res.end();
   }
-  const returnTo = sanitizeReturnTo(url.searchParams.get("returnTo"), PUBLIC_URL, APPS_DOMAIN);
+  const returnTo = sanitizeReturnTo(url.searchParams.get("returnTo"), PUBLIC_URL, APPS_DOMAIN, APPS_RESERVED_NAMES);
   const localSession = localDevSession(req, Date.now(), true);
   if (localSession) {
+    reportAuth(req, "sign_in", localSession.sub, "local-bypass");
     setSession(res, [
       ...sessionCookieSet(seal(localSession, sessionKey), localSession.sub),
       clearCookie("portal_oidc_tmp", "/auth", SECURE_COOKIES),
@@ -1587,35 +1816,47 @@ function authLogin(req: IncomingMessage, res: ServerResponse, url: URL): void {
   setSession(res, [
     setCookie("portal_oidc_tmp", seal(tmp, tmpKey), { path: "/auth", maxAge: TMP_TTL_S, secure: SECURE_COOKIES }),
   ]);
-  res.writeHead(302, { location: buildAuthorizeUrl(OIDC, { state, nonce, challenge }), "cache-control": "no-store" });
+  const prompt = url.searchParams.get("prompt") === "login" ? "login" : undefined;
+  res.writeHead(302, {
+    location: buildAuthorizeUrl(OIDC, { state, nonce, challenge, ...(prompt ? { prompt } : {}) }),
+    "cache-control": "no-store",
+  });
   res.end();
 }
 
 async function authCallback(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
+  const lang = htmlLang(req.headers["accept-language"]);
+  const t = translatorFor(req.headers["accept-language"]);
   const fail = (detail: string): void => {
     setSession(res, [clearCookie("portal_oidc_tmp", "/auth", SECURE_COOKIES)]);
-    sendHtml(res, 400, signInErrorHtml(detail));
+    if (!hasTranslation(detail)) console.warn(`[portal] sign-in failed: ${detail}`);
+    sendHtml(res, 400, signInErrorHtml(t, lang, t(hasTranslation(detail) ? detail : "sign-in failed")));
   };
 
-  if (url.searchParams.get("error")) return fail(`identity provider returned: ${url.searchParams.get("error") ?? ""}`);
+  if (url.searchParams.get("error")) return fail("the identity provider refused the sign-in");
   const code = url.searchParams.get("code") ?? "";
   const stateParam = url.searchParams.get("state") ?? "";
 
   const tmp = openTmp(readCookie(req.headers.cookie, "portal_oidc_tmp"), tmpKey, Date.now());
-  if (!tmp) return fail("login session expired, please try again");
-  if (!code || !stateParam || !safeEqual(stateParam, tmp.state)) return fail("invalid login state");
-  if (!consumeState(tmp.state)) return fail("login already used, please try again");
+  if (!tmp) return fail("sign-in session expired, please try again");
+  if (!code || !stateParam || !safeEqual(stateParam, tmp.state)) return fail("invalid sign-in state");
+  if (!consumeState(tmp.state)) return fail("sign-in already used, please try again");
 
   let signIn: VerifiedSignIn;
   let tenants: SignInTenant[] = [];
+  let attempted = "";
+  let signInIdToken: string | null;
   try {
     const { accessToken, idToken } = await exchangeCode(OIDC, { code, codeVerifier: tmp.pkceVerifier });
+    signInIdToken = idToken;
     const claims = await verifyIdToken(OIDC, idToken, tmp.nonce);
+    if (typeof claims.sub === "string") attempted = claims.sub;
     if (OIDC.expectedTeamId) {
       const team = claims["https://slack.com/team_id"];
       if (team !== OIDC.expectedTeamId) throw new Error("workspace not permitted");
     }
     const info = await fetchUserinfo(OIDC, accessToken);
+    if (typeof info.email === "string") attempted = info.email;
     const infoSub = typeof info.sub === "string" ? info.sub : "";
     if (!infoSub) throw new Error("userinfo missing sub");
     if (typeof claims.sub === "string" && claims.sub !== infoSub) throw new Error("subject mismatch");
@@ -1630,8 +1871,11 @@ async function authCallback(req: IncomingMessage, res: ServerResponse, url: URL)
     const email = verifiedEmail(info);
     if (email) tenants = (await coreEmailTenants(CORE, CORE_SIGNING_SECRET, email)).tenants;
   } catch (e) {
-    return fail(errMessage(e, "sign-in failed"));
+    const reason = errMessage(e, "sign-in failed");
+    reportAuth(req, "sign_in_denied", attempted, reason);
+    return fail(reason);
   }
+  setSession(res, rememberLogoutHint(signInIdToken));
   return tenantChoice.settle(
     res,
     { signIn },
@@ -1650,8 +1894,12 @@ async function finishTrustedSignIn(
   tenant?: string,
 ): Promise<void> {
   await signedInNames.record(who.sub, who.name, tenant);
+  reportAuth(res.req, "sign_in", who.sub);
   setAuthenticatedSession(res, who.sub, who.name, false, tenant);
-  res.writeHead(302, { location: sanitizeReturnTo(returnTo, PUBLIC_URL, APPS_DOMAIN), "cache-control": "no-store" });
+  res.writeHead(302, {
+    location: sanitizeReturnTo(returnTo, PUBLIC_URL, APPS_DOMAIN, APPS_RESERVED_NAMES),
+    "cache-control": "no-store",
+  });
   res.end();
 }
 
@@ -1670,6 +1918,7 @@ async function finishSignIn(
     setSession(res, [
       clearCookie("portal_oidc_tmp", "/auth", SECURE_COOKIES),
       clearCookie("portal_tenant_choice", "/auth", SECURE_COOKIES),
+      clearCookie(LOGOUT_HINT_COOKIE, "/auth", SECURE_COOKIES),
     ]);
     if (e instanceof AdmissionRefusedError && tenant === undefined) {
       const email = verifiedEmail(userinfo);
@@ -1678,11 +1927,21 @@ async function finishSignIn(
         : false;
       if (shared) return sendHtml(res, 403, noWorkspaceHtml(email));
     }
-    return sendHtml(res, 400, signInErrorHtml(errMessage(e, "sign-in failed")));
+    const reason = errMessage(e, "sign-in failed");
+    reportAuth(res.req, "sign_in_denied", verifiedEmail(userinfo) ?? sub, reason);
+    const accepted = res.req.headers["accept-language"];
+    const t = translatorFor(accepted);
+    if (!hasTranslation(reason)) console.warn(`[portal] sign-in failed: ${reason}`);
+    return sendHtml(
+      res,
+      400,
+      signInErrorHtml(t, htmlLang(accepted), t(hasTranslation(reason) ? reason : "sign-in failed")),
+    );
   }
   if (!principal.appOnly) await signedInNames.record(principal.sub, name, tenant);
+  reportAuth(res.req, "sign_in", principal.sub);
   setAuthenticatedSession(res, principal.sub, name, principal.appOnly, tenant);
-  const location = sanitizeReturnTo(returnTo, PUBLIC_URL, APPS_DOMAIN);
+  const location = sanitizeReturnTo(returnTo, PUBLIC_URL, APPS_DOMAIN, APPS_RESERVED_NAMES);
   if (freshAuth && !principal.appOnly)
     setSession(res, [
       setCookie(
@@ -1716,6 +1975,12 @@ export function bootChecks(): void {
   if (!AUTH_BROKER_UPSTREAM && originOf(OIDC.authEndpoint) && originOf(OIDC.authEndpoint) === originOf(PUBLIC_URL)) {
     problems.push(
       "OIDC_AUTH_ENDPOINT is on the portal's own origin but AUTH_BROKER_UPSTREAM is unset — every sign-in would redirect from /auth/login back into the portal forever; wire AUTH_BROKER_UPSTREAM to the auth service or point OIDC_AUTH_ENDPOINT at a real identity provider",
+    );
+  }
+  const association = jsonObjectOf(process.env.PORTAL_APPLE_APP_SITE_ASSOCIATION);
+  if (association && "problem" in association) {
+    console.error(
+      `[portal] PORTAL_APPLE_APP_SITE_ASSOCIATION is not a JSON object, so /.well-known/apple-app-site-association stays closed: ${association.problem}`,
     );
   }
   if (LOCAL_AUTH_BYPASS_REQUESTED && IS_PROD) {
@@ -1780,8 +2045,23 @@ export function bootChecks(): void {
     if (OIDC.expectedTeamId !== undefined && isMissingOrPlaceholder(OIDC.expectedTeamId)) {
       problems.push("PORTAL_EXPECTED_TEAM_ID is optional, but may not be a placeholder when configured");
     }
-    if (!isSlackIssuer(OIDC.issuer) && !OIDC_JWKS_CONFIGURED) {
-      problems.push("OIDC_JWKS_URI is required for a non-Slack issuer");
+    if (!isSlackIssuer(OIDC.issuer)) {
+      const unresolved = (
+        [
+          ["OIDC_AUTH_ENDPOINT", OIDC.authEndpoint],
+          ["OIDC_TOKEN_ENDPOINT", OIDC.tokenEndpoint],
+          ["OIDC_USERINFO_ENDPOINT", OIDC.userinfoEndpoint],
+          ["OIDC_JWKS_URI", OIDC.jwksUri],
+        ] as const
+      )
+        .filter(([, value]) => isSlackIssuer(value))
+        .map(([name]) => name);
+      if (unresolved.length || !OIDC_JWKS_CONFIGURED) {
+        problems.push(
+          `${OIDC.issuer} left ${unresolved.join(", ") || "OIDC_JWKS_URI"} at the Slack default — its discovery document did not resolve, ` +
+            "and sending people to another provider's endpoints is worse than not starting. Fix discovery or set them explicitly.",
+        );
+      }
     }
     if (SESSION_SECRET && CORE_SIGNING_SECRET && SESSION_SECRET === CORE_SIGNING_SECRET) {
       problems.push("PORTAL_SESSION_SECRET must differ from CORE_SIGNING_SECRET");
@@ -1832,6 +2112,7 @@ function validEmailDomain(value: string): boolean {
 }
 
 export async function startServer(options: { port: number; host?: string; core?: CoreHandoff }): Promise<void> {
+  await applyOidcDiscovery();
   bootChecks();
   core = options.core;
   server.keepAliveTimeout = KEEP_ALIVE_TIMEOUT_MS;

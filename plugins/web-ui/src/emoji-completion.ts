@@ -5,6 +5,7 @@ import { MentionHighlight } from "./mention-highlight";
 import { enterKeyTpl, LISTED_PEOPLE, optionRowTpl } from "./people-results";
 import { mentionToken } from "./mention-wire";
 import { emojiMatches, rowForName, type EmojiRow } from "./emoji-picker";
+import { t } from "./i18n.ts";
 import { projectIconTpl } from "./project-icon";
 
 export interface MentionRow {
@@ -196,7 +197,7 @@ class EmojiCompletion extends AsyncDirective {
       this.popup.className = `slash-popover ${this.token?.mention ? "mention-completion" : "emoji-completion"}`;
       this.popup.id = this.id;
       this.popup.setAttribute("role", "listbox");
-      this.popup.setAttribute("aria-label", this.token?.mention ? "People" : "Emoji");
+      this.popup.setAttribute("aria-label", this.token?.mention ? t("People") : t("Emoji"));
       this.popup.addEventListener("mousedown", (event) => event.preventDefault());
       this.input.insertAdjacentElement("afterend", this.popup);
       this.input.setAttribute("aria-controls", this.id);

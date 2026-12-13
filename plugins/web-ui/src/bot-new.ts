@@ -26,6 +26,7 @@ import {
 import { appState, orgName } from "./shell-state";
 import { closeFormMenus, menuSelect } from "./ui";
 import { ROLE_ORDER, type PersonaRole, type PersonaView } from "./bot-types";
+import { t } from "./i18n.ts";
 
 interface BotSuggestion {
   name: string;
@@ -139,11 +140,11 @@ function accessSectionTpl(state: NewBotState, search: PeopleSearch, redraw: () =
     });
   const quickTeams = state.teams.filter((team) => !grantedScopes.has(team.scopeId));
   return html`<div class="new-bot-section">
-    <div class="new-bot-section-label">Who has access</div>
+    <div class="new-bot-section-label">${t("Who has access")}</div>
     <div class="project-member-list new-bot-access-list">
       ${personaAccessRowTpl({
         scopeId: selfOwnerScope() || "self",
-        label: state.grants.length === 0 ? "Only you" : "You",
+        label: state.grants.length === 0 ? t("Only you") : t("You"),
         avatarName: selfName,
         ...(state.grants.length === 0
           ? { avatar: html`<span class="project-member-avatar" aria-hidden="true">${icon(Lock, 16)}</span>` }
@@ -167,8 +168,8 @@ function accessSectionTpl(state: NewBotState, search: PeopleSearch, redraw: () =
       ${icon(Search, 15)}<input
         type="search"
         autocomplete="off"
-        aria-label="Add people or teams"
-        placeholder=${state.teams.length ? "Add people or teams" : "Add people"}
+        aria-label=${t("Add people or teams")}
+        placeholder=${state.teams.length ? t("Add people or teams") : t("Add people")}
         .value=${live(state.accessQuery)}
         ?disabled=${state.saving}
         @input=${(event: Event) => {
@@ -179,8 +180,8 @@ function accessSectionTpl(state: NewBotState, search: PeopleSearch, redraw: () =
       />
     </div>
     ${peopleResults(search.matches, state.saving, selectMatch)}
-    ${search.searching ? html`<p class="permission-note" role="status">Searching…</p>` : nothing}
-    ${!search.searching && search.searched && !search.matches.length ? html`<p class="permission-note">No matching people or teams.</p>` : nothing}
+    ${search.searching ? html`<p class="permission-note" role="status">${t("Searching…")}</p>` : nothing}
+    ${!search.searching && search.searched && !search.matches.length ? html`<p class="permission-note">${t("No matching people or teams.")}</p>` : nothing}
     ${state.accessError ? html`<p class="permission-note" role="alert">${state.accessError}</p>` : nothing}
     ${
       !state.accessQuery.trim() && (quickTeams.length || !hasOrg)
@@ -202,9 +203,10 @@ function accessSectionTpl(state: NewBotState, search: PeopleSearch, redraw: () =
                     class="new-bot-quick-chip"
                     type="button"
                     ?disabled=${state.saving}
-                    @click=${() => addGrant({ scopeId: orgScope, label: `Everyone at ${orgName()}`, role: "read" })}
+                    @click=${() => addGrant({ scopeId: orgScope, label: t("Everyone at {company}", { company: orgName() }), role: "read" })}
                   >
-                    ${icon(Building2, 13)}<span dir="auto">Everyone at ${orgName()}</span>${icon(Plus, 12)}
+                    ${icon(Building2, 13)}<span dir="auto">${t("Everyone at {company}", { company: orgName() })}</span
+                    >${icon(Plus, 12)}
                   </button>`
                 : nothing
             }
@@ -222,19 +224,21 @@ function slackSectionTpl(
   if (!slackConfigured()) return nothing;
   const slugPreview = slackChannelSlug(state.channelName || state.name) || "bot-channel";
   return html`<div class="new-bot-section new-bot-slack">
-    <div class="new-bot-section-label">Slack channel</div>
+    <div class="new-bot-section-label">${t("Slack channel")}</div>
     <fieldset class="new-bot-slack-select" ?disabled=${state.saving}>
       ${menuSelect({
         value: state.slackMode,
-        ariaLabel: "Slack channel",
+        ariaLabel: t("Slack channel"),
         options: [
-          { value: "none", label: "No Slack channel" },
+          { value: "none", label: t("No Slack channel") },
           {
             value: "create",
-            label: `Create ${state.channelPrivate ? "private " : ""}#${slugPreview}`,
+            label: state.channelPrivate
+              ? t("Create private #{name}", { name: slugPreview })
+              : t("Create #{name}", { name: slugPreview }),
             glyph: state.channelPrivate ? Lock : Hash,
           },
-          { value: "existing", label: "Existing Slack channel", glyph: Hash },
+          { value: "existing", label: t("Existing Slack channel"), glyph: Hash },
         ],
         onSelect: (value) => {
           if (value !== "none" && value !== "create" && value !== "existing") return;
@@ -252,7 +256,7 @@ function slackSectionTpl(
               ${icon(state.channelPrivate ? Lock : Hash, 15)}
               <input
                 name="slackChannelName"
-                aria-label="Slack channel name"
+                aria-label=${t("Slack channel name")}
                 autocomplete="off"
                 placeholder=${slackChannelSlug(state.name) || "bot-channel"}
                 .value=${live(state.channelName)}
@@ -275,7 +279,7 @@ function slackSectionTpl(
                   redraw();
                 }}
               />
-              <span>Private channel <span class="hint">(invited members only)</span></span>
+              <span>${t("Private channel")} <span class="hint">${t("(invited members only)")}</span></span>
             </label>
           </div>`
         : nothing
@@ -293,7 +297,7 @@ function slackSectionTpl(
                     <button
                       class="chip-x persona-item-remove"
                       type="button"
-                      aria-label="Clear Slack channel"
+                      aria-label=${t("Clear Slack channel")}
                       ?disabled=${state.saving}
                       @click=${() => {
                         state.existingChannel = null;
@@ -307,8 +311,8 @@ function slackSectionTpl(
                       ${icon(Search, 15)}<input
                         type="search"
                         autocomplete="off"
-                        aria-label="Search Slack channels"
-                        placeholder="Search channels you're in"
+                        aria-label=${t("Search Slack channels")}
+                        placeholder=${t("Search channels you're in")}
                         .value=${live(channels.query)}
                         ?disabled=${state.saving}
                         @input=${(event: Event) => channels.type((event.currentTarget as HTMLInputElement).value)}
@@ -338,7 +342,7 @@ function slackSectionTpl(
                           </div>`
                         : nothing
                     }
-                    ${!channels.channels.length && !channels.error ? html`<p class="permission-note" role="status">${channels.loading ? "Searching…" : "No matching channels."}</p>` : nothing}
+                    ${!channels.channels.length && !channels.error ? html`<p class="permission-note" role="status">${channels.loading ? t("Searching…") : t("No matching channels.")}</p>` : nothing}
                     ${channels.error ? html`<p class="permission-note" role="alert">${channels.error}</p>` : nothing}`
             }
           </div>`
@@ -374,7 +378,7 @@ function newBotFormTpl(
       await suggestBot(state, redraw);
     }
     const name = state.name.trim();
-    if (!name) return failValidation("A name is required.");
+    if (!name) return failValidation(t("A name is required."));
     const body: Record<string, unknown> = {
       name,
       description: state.description.trim(),
@@ -388,14 +392,14 @@ function newBotFormTpl(
       if (state.slackMode === "create") {
         const explicit = state.touched.channelName && Boolean(state.channelName.trim());
         const slug = slackChannelSlug(explicit ? state.channelName : name, !explicit);
-        if (!slug) return failValidation("Enter a valid Slack channel name.");
+        if (!slug) return failValidation(t("Enter a valid Slack channel name."));
         if (slug.length > SLACK_CONVERSATIONS_CREATE_NAME_MAX)
           return failValidation(
-            `Slack channel names can be at most ${SLACK_CONVERSATIONS_CREATE_NAME_MAX} characters.`,
+            t("Slack channel names can be at most {max} characters.", { max: SLACK_CONVERSATIONS_CREATE_NAME_MAX }),
           );
         body.slack = { createChannel: { name: slug, isPrivate: state.channelPrivate } };
       } else if (state.slackMode === "existing") {
-        if (!state.existingChannel) return failValidation("Pick a Slack channel or select No Slack channel.");
+        if (!state.existingChannel) return failValidation(t("Pick a Slack channel or select No Slack channel."));
         if (!accessEntries.some((entry) => entry.scopeId === state.existingChannel!.scopeId))
           accessEntries.push({ scopeId: state.existingChannel.scopeId, role: "read", pinned: true });
       }
@@ -412,13 +416,16 @@ function newBotFormTpl(
       }>("/api/personas", { method: "POST", body: JSON.stringify(body) });
       let flash = saved.slackWarning ?? "";
       if (!flash && saved.slackChannel)
-        flash = `Created #${saved.slackChannel.name} and pinned ${saved.persona.name} there.`;
+        flash = t("Created #{channel} and pinned {name} there.", {
+          channel: saved.slackChannel.name,
+          name: saved.persona.name,
+        });
       else if (!flash && state.slackMode === "existing" && state.existingChannel)
-        flash = `Pinned ${saved.persona.name} in #${state.existingChannel.name}.`;
+        flash = t("Pinned {name} in #{channel}.", { name: saved.persona.name, channel: state.existingChannel.name });
       closeFormMenus();
       onCreated(saved.persona, flash);
     } catch (err) {
-      state.error = errMessage(err, "Couldn't save this bot.");
+      state.error = errMessage(err, t("Couldn't save this bot."));
       state.saving = false;
       redraw();
     }
@@ -438,12 +445,13 @@ function newBotFormTpl(
     <form class="resource-form persona-form new-bot-form" @submit=${submit}>
       <label
         ><span class="new-bot-label-line"
-          >Give your new bot a job <span class="hint">(optional — leave blank for a shared space)</span></span
+          >${t("Give your new bot a job")}
+          <span class="hint">${t("(optional — leave blank for a shared space)")}</span></span
         >
         <textarea
           name="instructions"
           rows="5"
-          placeholder="Every morning, check last night's CI runs and tell me which failures are new."
+          placeholder=${t("Every morning, check last night's CI runs and tell me which failures are new.")}
           .value=${state.brief}
           @input=${(e: Event) => {
             state.brief = (e.currentTarget as HTMLTextAreaElement).value;
@@ -456,11 +464,11 @@ function newBotFormTpl(
         ></textarea>
       </label>
       <div class="persona-form-identity">
-        <button class="persona-icon-button" type="button" aria-label="Choose an icon" @click=${pickIcon}>
+        <button class="persona-icon-button" type="button" aria-label=${t("Choose an icon")} @click=${pickIcon}>
           ${projectIconTpl(state.icon ?? NEW_BOT_ICON, 22) ?? icon(Bot, 22)}
         </button>
         <label class="persona-form-name"
-          >Name
+          >${t("Name")}
           <input
             name="name"
             autocomplete="off"
@@ -478,7 +486,7 @@ function newBotFormTpl(
       </div>
       <label
         ><span class="new-bot-label-line"
-          >Description <span class="hint">(optional — what it's for, in a line)</span></span
+          >${t("Description")} <span class="hint">${t("(optional — what it's for, in a line)")}</span></span
         >
         <input
           name="description"
@@ -491,11 +499,11 @@ function newBotFormTpl(
         />
       </label>
       ${accessSectionTpl(state, search, redraw)} ${slackSectionTpl(state, channels, redraw)}
-      <div class="new-bot-hint" aria-live="polite">${state.suggesting ? "Suggesting…" : ""}</div>
+      <div class="new-bot-hint" aria-live="polite">${state.suggesting ? t("Suggesting…") : ""}</div>
       <div class="form-error" role="alert">${state.error}</div>
       <div class="actions">
         <button class="btn primary" type="submit" ?disabled=${state.saving}>
-          ${state.saving ? "Saving…" : "Create bot"}
+          ${state.saving ? t("Saving…") : t("Create bot")}
         </button>
       </div>
     </form>
@@ -553,7 +561,7 @@ export function showNewPersonaForm(
         searchInternalPeople(term),
       ]);
       const teamMatches = matchedTeams.map(teamToMatch);
-      const orgLabel = `Everyone at ${orgName()}`;
+      const orgLabel = t("Everyone at {company}", { company: orgName() });
       const orgMatch: DirectoryMatch[] =
         !granted.has(orgScopeId()) && (orgLabel.toLowerCase().includes(lower) || "everyone".includes(lower))
           ? [{ principalId: orgScopeId(), scopeId: orgScopeId(), displayName: orgLabel, type: "org" }]
@@ -562,7 +570,7 @@ export function showNewPersonaForm(
     },
     () => draw(),
     (err) => {
-      state.accessError = errMessage(err, "Couldn't search people.");
+      state.accessError = errMessage(err, t("Couldn't search people."));
       draw();
     },
   );
@@ -570,11 +578,11 @@ export function showNewPersonaForm(
     if (!host.isConnected) return;
     render(
       html`<div class="bot-page persona-detail bot-manage">
-        ${listBackLink("Bots", () => {
+        ${listBackLink(t("Bots"), () => {
           cleanup();
           deps.onBack();
         })}
-        <h1 class="pane-title">New bot</h1>
+        <h1 class="pane-title">${t("New bot")}</h1>
         <div class="bot-manage-grid">
           <div class="bot-manage-col">
             ${newBotFormTpl(state, search, channels, draw, (created, flash) => {

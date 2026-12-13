@@ -1,4 +1,6 @@
 import { html, nothing, render, type TemplateResult } from "lit";
+import { guardImplicitSubmit } from "./ime-composition.ts";
+import { brandName, locale, serverText, t } from "./i18n.ts";
 import { Archive, Ellipsis, Pause, Pencil, Play, Plus, RotateCcw, Sparkles, Trash2 } from "lucide";
 import { openShare, shareButton } from "./share-dialog";
 import { cronDeliveryList } from "./cron-delivery";
@@ -6,7 +8,7 @@ import { draftFromSchedule, schedulePicker, type ScheduleDraft } from "./cron-sc
 import { closeFormMenus, relTime, toggleFormMenu } from "./ui";
 import { userSendMessage } from "./core-bridge";
 import { api } from "./core-fetch";
-import { errMessage } from "../../chassis/src/errors";
+import { errMessage, swallow } from "../../chassis/src/errors";
 import { icon } from "./icons";
 import { listBackLink, listPageTpl } from "./list-page";
 import { contextsState, ensureContexts, scopeChip } from "./contexts";
@@ -62,20 +64,20 @@ interface CronRunView {
 }
 
 function cronRunTiming(run: CronRunView): string {
-  const fired = new Date(run.firedAt).toLocaleString();
+  const fired = new Date(run.firedAt).toLocaleString(locale());
   if (run.status === "running") {
     const min = Math.max(0, Math.round((Date.now() - run.firedAt) / 60_000));
-    return `${fired} — in flight for ${min}m`;
+    return t("{when} — in flight for {n}m", { when: fired, n: min });
   }
   if (run.endedAt === undefined) return fired;
-  return `${fired} — took ${Math.max(0, Math.round((run.endedAt - run.firedAt) / 1000))}s`;
+  return t("{when} — took {n}s", { when: fired, n: Math.max(0, Math.round((run.endedAt - run.firedAt) / 1000)) });
 }
 
 type CronTab = "yours" | "shared" | "archived";
-const CRON_TABS: Array<{ value: CronTab; label: string }> = [
-  { value: "yours", label: "Yours" },
-  { value: "shared", label: "Shared" },
-  { value: "archived", label: "Archived" },
+const CRON_TABS: Array<{ value: CronTab; label: () => string }> = [
+  { value: "yours", label: () => t("Yours") },
+  { value: "shared", label: () => t("Shared") },
+  { value: "archived", label: () => t("Archived") },
 ];
 
 let cronList: CronView[] = [];
@@ -149,7 +151,7 @@ async function refreshCrons(opts: { showLoading?: boolean } = {}): Promise<boole
     return true;
   } catch (e) {
     if (seq !== cronRefreshSeq) return false;
-    cronsNotice = errMessage(e, "Failed to load crons.");
+    cronsNotice = errMessage(e, t("Failed to load crons."));
     return false;
   } finally {
     if (seq === cronRefreshSeq) cronsLoading = false;
@@ -178,17 +180,17 @@ function clipWords(text: string, max = 64): string {
 }
 
 export function cronTitle(c: Pick<CronView, "title" | "action" | "message">): string {
-  return c.title?.trim() || clipWords(cronText(c), 58) || "(untitled cron)";
+  return c.title?.trim() || clipWords(cronText(c), 58) || t("(untitled cron)");
 }
 
 function cronScopeLabel(c: CronView): string {
   const sep = c.ownerScopeId.indexOf(":");
   const kind = sep === -1 ? c.ownerScopeId : c.ownerScopeId.slice(0, sep);
-  if (kind === "channel") return c.scopeName ? `#${c.scopeName}` : "a Slack channel";
-  if (kind === "org") return "org-wide";
-  if (kind === "group") return "group";
+  if (kind === "channel") return c.scopeName ? `#${c.scopeName}` : t("a Slack channel");
+  if (kind === "org") return t("org-wide");
+  if (kind === "group") return t("group");
   const ownerScope = personalScopeOf(c.owner);
-  return ownerScope ? scopePersonLabel(ownerScope) : "a shared space";
+  return ownerScope ? scopePersonLabel(ownerScope) : t("a shared space");
 }
 
 function isPersonalScope(c: CronView): boolean {
@@ -218,7 +220,7 @@ export async function renderCronsPage(): Promise<void> {
     ? (cronList.find((c) => c.id === wanted) ?? visibleCronList.find((c) => c.id === wanted))
     : undefined;
   if (wanted && !cron) {
-    cronActionNotice = { cronId: null, text: "That cron wasn't found, or you don't have access to it." };
+    cronActionNotice = { cronId: null, text: t("That cron wasn't found, or you don't have access to it.") };
   }
   if (cron) openCron(cron);
   else drawCronsPage();
@@ -263,28 +265,28 @@ function drawCronsPage(): void {
   if (cronTab === "yours") {
     rows.push(...yoursEnabled.map(({ c }) => cronPageRow(c, true)));
     if (all.length && !yoursEnabled.length)
-      rows.push(cronEmptyRow(ownsAny ? "No active crons." : "None of your own crons yet."));
+      rows.push(cronEmptyRow(ownsAny ? t("No active crons.") : t("None of your own crons yet.")));
     if (yoursDisabled.length) {
       rows.push(cronDisabledToggle(yoursDisabled.length));
       if (showDisabledCrons) rows.push(...yoursDisabled.map(({ c }) => cronPageRow(c, true)));
     }
   } else if (cronTab === "shared") {
     rows.push(...shared.map(({ c }) => cronPageRow(c, false)));
-    if (!shared.length) rows.push(cronEmptyRow("No crons shared with you."));
+    if (!shared.length) rows.push(cronEmptyRow(t("No crons shared with you.")));
   } else {
     rows.push(...archived.map(({ c, mine }) => cronPageRow(c, mine)));
-    if (!archived.length) rows.push(cronEmptyRow("Nothing archived."));
+    if (!archived.length) rows.push(cronEmptyRow(t("Nothing archived.")));
   }
-  let empty = "No crons yet.";
+  let empty = t("No crons yet.");
   if (cronsNotice) empty = cronsNotice;
-  else if (cronsLoading && cronList.length === 0 && visibleCronList.length === 0) empty = "Loading crons…";
-  else if (cronsScope) empty = "No crons in this context.";
+  else if (cronsLoading && cronList.length === 0 && visibleCronList.length === 0) empty = t("Loading crons…");
+  else if (cronsScope) empty = t("No crons in this context.");
   render(
     html`${listPageTpl({
-      title: "Crons",
+      title: t("Crons"),
       search: {
         value: cronsSearch,
-        placeholder: "Search crons",
+        placeholder: t("Search crons"),
         onInput: (value) => {
           cronsSearch = value;
           drawCronsPage();
@@ -316,7 +318,7 @@ function cronTabs(counts: Record<CronTab, number>, hasShared: boolean): Template
     (t) => t.value === "yours" || (t.value === "shared" && hasShared) || counts[t.value] > 0 || cronTab === t.value,
   );
   return html`
-    <div class="cron-list-controls" role="tablist" aria-label="Cron view">
+    <div class="cron-list-controls" role="tablist" aria-label=${t("Cron view")}>
       ${tabs.map(
         (t) => html`
           <button
@@ -326,7 +328,7 @@ function cronTabs(counts: Record<CronTab, number>, hasShared: boolean): Template
             class="cron-filter-chip ${cronTab === t.value ? "active" : ""}"
             @click=${() => setCronTab(t.value)}
           >
-            <span>${t.label}</span>
+            <span>${t.label()}</span>
             <span class="cron-filter-count">${counts[t.value]}</span>
           </button>
         `,
@@ -338,7 +340,7 @@ function cronTabs(counts: Record<CronTab, number>, hasShared: boolean): Template
 function cronDisabledToggle(count: number): TemplateResult {
   return html`
     <button class="archived-toggle cron-disabled-toggle" type="button" @click=${toggleDisabledCrons}>
-      <span>${showDisabledCrons ? "Hide disabled" : "Show disabled"}</span>
+      <span>${showDisabledCrons ? t("Hide disabled") : t("Show disabled")}</span>
       <span class="archived-count">${count}</span>
     </button>
   `;
@@ -377,8 +379,8 @@ function disableCronButton(c: CronView): TemplateResult {
     <button
       class="icon-btn subtle compact"
       type="button"
-      ${tip("Disable")}
-      aria-label="Disable cron"
+      ${tip(t("Disable"))}
+      aria-label=${t("Disable cron")}
       @click=${() => void setCronEnabled(c.id, false)}
     >
       ${icon(Pause, 14)}
@@ -388,15 +390,15 @@ function disableCronButton(c: CronView): TemplateResult {
 
 function cronRowActions(c: CronView): TemplateResult {
   if (c.permission === "retire")
-    return html`<div class="cron-row-actions" aria-label="Cron actions">
+    return html`<div class="cron-row-actions" aria-label=${t("Cron actions")}>
       ${c.enabled && !c.archived ? disableCronButton(c) : nothing}
     </div>`;
   let stateAction: TemplateResult = html`
     <button
       class="icon-btn subtle compact"
       type="button"
-      ${tip("Enable")}
-      aria-label="Enable cron"
+      ${tip(t("Enable"))}
+      aria-label=${t("Enable cron")}
       @click=${() => void setCronEnabled(c.id, true)}
     >
       ${icon(Play, 14)}
@@ -407,8 +409,8 @@ function cronRowActions(c: CronView): TemplateResult {
       <button
         class="icon-btn subtle compact"
         type="button"
-        ${tip("Unarchive")}
-        aria-label="Unarchive cron"
+        ${tip(t("Unarchive"))}
+        aria-label=${t("Unarchive cron")}
         @click=${() => void archiveCron(c.id, false)}
       >
         ${icon(RotateCcw, 14)}
@@ -418,12 +420,12 @@ function cronRowActions(c: CronView): TemplateResult {
     stateAction = disableCronButton(c);
   }
   return html`
-    <div class="cron-row-actions" aria-label="Cron actions">
+    <div class="cron-row-actions" aria-label=${t("Cron actions")}>
       <button
         class="icon-btn subtle compact"
         type="button"
-        ${tip("Edit")}
-        aria-label="Edit cron"
+        ${tip(t("Edit"))}
+        aria-label=${t("Edit cron")}
         @click=${() => {
           openCron(c, { push: true });
           startEdit(c, c.message === undefined ? "task" : "title");
@@ -439,8 +441,8 @@ function cronRowActions(c: CronView): TemplateResult {
               <button
                 class="icon-btn subtle compact"
                 type="button"
-                ${tip("Archive")}
-                aria-label="Archive cron"
+                ${tip(t("Archive"))}
+                aria-label=${t("Archive cron")}
                 @click=${() => void archiveCron(c.id, true)}
               >
                 ${icon(Archive, 14)}
@@ -476,7 +478,7 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
   render(
     html`
       <div class="resource-detail cron-detail">
-        ${listBackLink("Crons", drawCronsPage)}
+        ${listBackLink(t("Crons"), drawCronsPage)}
         <div class="resource-heading cron-heading">
           ${cronTitleTpl(c, manageable)}
           <div class="actions">
@@ -484,7 +486,7 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
             ${
               manageable && c.enabled && !c.archived
                 ? html`<button class="btn" @click=${() => void runCronNow(c.id)}>
-                    ${icon(Play, 15)}<span>Run now</span>
+                    ${icon(Play, 15)}<span>${t("Run now")}</span>
                   </button>`
                 : nothing
             }
@@ -497,11 +499,11 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
         ${
           c.archived
             ? html`<div class="cron-banner">
-                <span>Archived. It won't run until you restore it.</span>
+                <span>${t("Archived. It won't run until you restore it.")}</span>
                 ${
                   manageable
                     ? html`<button class="btn" @click=${() => void archiveCron(c.id, false)}>
-                        ${icon(RotateCcw, 15)}<span>Unarchive</span>
+                        ${icon(RotateCcw, 15)}<span>${t("Unarchive")}</span>
                       </button>`
                     : nothing
                 }
@@ -511,11 +513,13 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
         ${
           manageable || c.permission === "retire"
             ? nothing
-            : html`<div class="cron-banner">Shared from ${cronScopeLabel(c)}. You can view it, but not change it.</div>`
+            : html`<div class="cron-banner">
+                ${t("Shared from {scope}. You can view it, but not change it.", { scope: cronScopeLabel(c) })}
+              </div>`
         }
         ${cronCopyBanner(c)} ${cronInstructions(c, manageable)} ${cronScheduleSection(c, manageable)}
         ${cronSection(
-          "Delivers to",
+          t("Delivers to"),
           cronDeliveryList(c, mine, mine && !c.copies ? (cronShares.get(c.id) ?? []) : [], () =>
             openShare(
               { type: "cron", id: c.id, title: cronTitle(c), owner: c.ownerScopeId },
@@ -526,8 +530,12 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
         ${manageable ? cronRunHistory(c) : nothing}
         <div class="cron-details">
           ${scopeChip(c.ownerScopeId, c.scopeName ?? null)}
-          ${mine || !personalScopeOf(c.owner) ? nothing : html`<span>Owner ${scopePersonLabel(personalScopeOf(c.owner)!)}</span>`}
-          <span>Created ${new Date(c.createdAt).toLocaleDateString()}</span>
+          ${
+            mine || !personalScopeOf(c.owner)
+              ? nothing
+              : html`<span>${t("Owner {who}", { who: scopePersonLabel(personalScopeOf(c.owner)!) })}</span>`
+          }
+          <span>${t("Created {when}", { when: new Date(c.createdAt).toLocaleDateString(locale()) })}</span>
           <span class="cron-id">${c.id}</span>
         </div>
         ${cronDialog?.cron.id === c.id ? cronDialogTpl(cronDialog) : nothing}
@@ -544,11 +552,15 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
     ...(c.copies ?? []).map((copy) => personalScopeOf(copy.owner)),
   ].filter((scope): scope is string => scope !== null);
   if (refs.length) {
-    void loadScopeLabels(refs).then((loaded) => {
-      if (!loaded || activeCronId !== c.id || appState.currentView !== "crons") return;
-      const current = cronList.find((x) => x.id === c.id) ?? visibleCronList.find((x) => x.id === c.id) ?? c;
-      openCron(current);
-    });
+    const shown = refs.map(scopePersonLabel).join("\n");
+    void loadScopeLabels(refs)
+      .catch((e: unknown) => swallow("web-ui: cron names", e))
+      .then(() => {
+        if (refs.map(scopePersonLabel).join("\n") === shown) return;
+        if (activeCronId !== c.id || appState.currentView !== "crons") return;
+        const current = cronList.find((x) => x.id === c.id) ?? visibleCronList.find((x) => x.id === c.id) ?? c;
+        openCron(current);
+      });
   }
 }
 
@@ -591,19 +603,20 @@ function cronTitleTpl(c: CronView, manageable: boolean): TemplateResult {
       @keydown=${(e: KeyboardEvent) => e.key === "Escape" && cancelEdit(c)}
     >
       <input
+        @keydown=${(e: KeyboardEvent) => void guardImplicitSubmit(e)}
         name="title"
         maxlength="80"
-        aria-label="Title"
+        aria-label=${t("Title")}
         data-autofocus="title"
         .value=${c.title ?? cronTitle(c)}
         required
       />
-      <button class="btn" type="button" @click=${() => cancelEdit(c)}>Cancel</button>
-      <button class="btn primary" type="submit">Save</button>
+      <button class="btn" type="button" @click=${() => cancelEdit(c)}>${t("Cancel")}</button>
+      <button class="btn primary" type="submit">${t("Save")}</button>
     </form>`;
   if (!manageable) return html`<h2 dir="auto">${cronTitle(c)}</h2>`;
   return html`<h2 class="cron-title" dir="auto">
-    <button class="cron-title-button" type="button" ${tip("Rename")} @click=${() => startEdit(c, "title")}>
+    <button class="cron-title-button" type="button" ${tip(t("Rename"))} @click=${() => startEdit(c, "title")}>
       <span>${cronTitle(c)}</span>${icon(Pencil, 14)}
     </button>
   </h2>`;
@@ -612,16 +625,19 @@ function cronTitleTpl(c: CronView, manageable: boolean): TemplateResult {
 function cronCopyBanner(c: CronView): TemplateResult | typeof nothing {
   if (!c.sharedFrom) return nothing;
   const fromScope = personalScopeOf(c.sharedBy);
-  const from = fromScope ? scopePersonLabel(fromScope) : "a teammate";
+  const from = fromScope ? scopePersonLabel(fromScope) : t("a teammate");
   if (c.forkedAt || c.enabled)
     return html`<div class="cron-banner">
-      <span>Shared by <strong>${from}</strong>${c.forkedAt ? " · your edited copy" : " · linked to their cron"}</span>
+      <span
+        >${t("Shared by")}
+        <strong>${from}</strong>${c.forkedAt ? t(" · your edited copy") : t(" · linked to their cron")}</span
+      >
     </div>`;
   return html`<div class="cron-banner">
-    <span><strong>${from}</strong> shared this with you. It runs as you once you turn it on.</span>
+    <span><strong>${from}</strong> ${t("shared this with you. It runs as you once you turn it on.")}</span>
     <span class="cron-banner-actions">
-      <button class="btn" type="button" @click=${() => showCronDialog("delete", c)}>Decline</button>
-      <button class="btn primary" type="button" @click=${() => void setCronEnabled(c.id, true)}>Turn on</button>
+      <button class="btn" type="button" @click=${() => showCronDialog("delete", c)}>${t("Decline")}</button>
+      <button class="btn primary" type="button" @click=${() => void setCronEnabled(c.id, true)}>${t("Turn on")}</button>
     </span>
   </div>`;
 }
@@ -632,10 +648,10 @@ function cronSwitch(c: CronView): TemplateResult {
     type="button"
     role="switch"
     aria-checked=${c.enabled ? "true" : "false"}
-    ${tip(c.enabled ? "Pause this cron" : "Turn this cron on")}
+    ${tip(c.enabled ? t("Pause this cron") : t("Turn this cron on"))}
     @click=${() => void setCronEnabled(c.id, !c.enabled)}
   >
-    <span class="cron-switch-track"><span></span></span><span>${c.enabled ? "On" : "Off"}</span>
+    <span class="cron-switch-track"><span></span></span><span>${c.enabled ? t("On") : t("Off")}</span>
   </button>`;
 }
 
@@ -653,17 +669,17 @@ function cronMenu(c: CronView): TemplateResult {
       ${icon(glyph, 16)}<span class="menu-option-copy"><span class="menu-option-label">${label}</span></span>
     </button>
   `;
-  const pause = c.enabled && !c.archived ? item(Pause, "Pause", () => void setCronEnabled(c.id, false)) : nothing;
+  const pause = c.enabled && !c.archived ? item(Pause, t("Pause"), () => void setCronEnabled(c.id, false)) : nothing;
   const shelve = c.archived
-    ? item(RotateCcw, "Unarchive", () => void archiveCron(c.id, false))
-    : item(Archive, "Archive", () => void archiveCron(c.id, true));
-  const manage = html`${item(Sparkles, "Change with QM…", () => editCronWithAgent(c))}
-  ${item(Plus, "New cron", showNewCron)} ${shelve}`;
+    ? item(RotateCcw, t("Unarchive"), () => void archiveCron(c.id, false))
+    : item(Archive, t("Archive"), () => void archiveCron(c.id, true));
+  const manage = html`${item(Sparkles, t("Change with {name}…", { name: brandName() }), () => editCronWithAgent(c))}
+  ${item(Plus, t("New cron"), showNewCron)} ${shelve}`;
   return html`<div class="menu-control form-menu-control cron-more" data-align="right" data-drop="down">
     <button
       class="icon-btn menu-button"
       type="button"
-      aria-label="More actions"
+      aria-label=${t("More actions")}
       aria-haspopup="menu"
       aria-expanded="false"
       @click=${toggleFormMenu}
@@ -671,7 +687,8 @@ function cronMenu(c: CronView): TemplateResult {
       ${icon(Ellipsis, 18)}
     </button>
     <div class="menu-popover" role="menu" hidden>
-      ${c.permission === "retire" ? pause : manage} ${item(Trash2, "Delete…", () => showCronDialog("delete", c), true)}
+      ${c.permission === "retire" ? pause : manage}
+      ${item(Trash2, t("Delete…"), () => showCronDialog("delete", c), true)}
     </div>
   </div>`;
 }
@@ -682,19 +699,20 @@ function cronSummaryLine(c: CronView): TemplateResult {
   const last = cronRuns.get(c.id)?.at(-1);
   const tone = last ? runStatusTone(last.status) : "";
   let lastMark: TemplateResult | typeof nothing = nothing;
-  if (tone === "bad") lastMark = html` <span class="cron-mark bad">failed</span>`;
-  if (tone === "ok") lastMark = html` <span class="cron-mark ok" aria-label="succeeded">✓</span>`;
+  if (tone === "bad") lastMark = html` <span class="cron-mark bad">${t("failed")}</span>`;
+  if (tone === "ok") lastMark = html` <span class="cron-mark ok" aria-label=${t("succeeded")}>✓</span>`;
   const parts: TemplateResult[] = [html`<strong>${describeSchedule(c.schedule)}</strong>${tz ? ` ${tz}` : ""}`];
-  if (c.archived) parts.push(html`Archived`);
-  else if (!c.enabled) parts.push(html`Paused`);
-  else if (next != null) parts.push(html`Next ${formatCronDateTime(next, Date.now(), c.schedule.timezone)}`);
-  if (c.lastFiredAt) parts.push(html`Last ran ${relTime(c.lastFiredAt)}${lastMark}`);
+  if (c.archived) parts.push(html`${t("Archived")}`);
+  else if (!c.enabled) parts.push(html`${t("Paused")}`);
+  else if (next != null)
+    parts.push(html`${t("Next {when}", { when: formatCronDateTime(next, Date.now(), c.schedule.timezone) })}`);
+  if (c.lastFiredAt) parts.push(html`${t("Last ran {when}", { when: relTime(c.lastFiredAt) })}${lastMark}`);
   return html`${parts.map((part, i) => (i ? html`<span class="cron-dot">·</span>${part}` : part))}`;
 }
 
 function cronInstructions(c: CronView, manageable: boolean): TemplateResult {
   const isMessage = c.message !== undefined;
-  const title = isMessage ? "Message" : "Instructions";
+  const title = isMessage ? t("Message") : t("Instructions");
   if (editing(c, "task"))
     return cronSection(
       title,
@@ -706,10 +724,16 @@ function cronInstructions(c: CronView, manageable: boolean): TemplateResult {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) (e.currentTarget as HTMLFormElement).requestSubmit();
         }}
       >
-        <textarea name="task" rows="8" aria-label="Instructions" data-autofocus="task" .value=${cronText(c)}></textarea>
+        <textarea
+          name="task"
+          rows="8"
+          aria-label=${t("Instructions")}
+          data-autofocus="task"
+          .value=${cronText(c)}
+        ></textarea>
         <div class="cron-card-actions">
-          <button class="btn" type="button" @click=${() => cancelEdit(c)}>Cancel</button>
-          <button class="btn primary" type="submit">Save</button>
+          <button class="btn" type="button" @click=${() => cancelEdit(c)}>${t("Cancel")}</button>
+          <button class="btn primary" type="submit">${t("Save")}</button>
         </div>
       </form>`,
     );
@@ -731,21 +755,23 @@ function cronInstructions(c: CronView, manageable: boolean): TemplateResult {
       }
     </div>`,
     canEdit
-      ? html`<button class="link-button" type="button" @click=${() => startEdit(c, "task")}>Edit</button>`
+      ? html`<button class="link-button" type="button" @click=${() => startEdit(c, "task")}>${t("Edit")}</button>`
       : nothing,
   );
 }
 
 function cronScheduleAction(c: CronView): TemplateResult {
   if (c.schedule.cron)
-    return html`<button class="btn" type="button" @click=${() => startEdit(c, "schedule")}>Change</button>`;
-  return html`<button class="btn" type="button" @click=${() => editCronWithAgent(c)}>Change with QM…</button>`;
+    return html`<button class="btn" type="button" @click=${() => startEdit(c, "schedule")}>${t("Change")}</button>`;
+  return html`<button class="btn" type="button" @click=${() => editCronWithAgent(c)}>
+    ${t("Change with {name}…", { name: brandName() })}
+  </button>`;
 }
 
 function cronScheduleSection(c: CronView, manageable: boolean): TemplateResult {
   if (editing(c, "schedule") && scheduleDraft)
     return cronSection(
-      "Schedule",
+      t("Schedule"),
       schedulePicker(scheduleDraft, {
         change: (patch) => {
           scheduleDraft = scheduleDraft && { ...scheduleDraft, ...patch };
@@ -758,12 +784,12 @@ function cronScheduleSection(c: CronView, manageable: boolean): TemplateResult {
   const next = cronNextFire(c);
   const sub = [
     c.schedule.cron ? timezoneLabel(c.schedule.timezone) : "",
-    next != null ? `next ${formatCronDateTime(next, Date.now(), c.schedule.timezone)}` : "",
+    next != null ? t("next {when}", { when: formatCronDateTime(next, Date.now(), c.schedule.timezone) }) : "",
   ]
     .filter(Boolean)
     .join(" · ");
   return cronSection(
-    "Schedule",
+    t("Schedule"),
     html`<div class="cron-card cron-when">
       <div>
         <div class="cron-when-main">${describeSchedule(c.schedule)}</div>
@@ -803,18 +829,18 @@ function runStatusTone(status: string | undefined): string {
 function cronRunHistory(c: CronView): TemplateResult {
   const runs = cronRuns.get(c.id);
   let body: TemplateResult;
-  if (!runs) body = html`<div class="hint">Loading…</div>`;
-  else if (!runs.length) body = html`<div class="hint">No runs yet.</div>`;
+  if (!runs) body = html`<div class="hint">${t("Loading…")}</div>`;
+  else if (!runs.length) body = html`<div class="hint">${t("No runs yet.")}</div>`;
   else
     body = html`<div class="cron-card cron-run-list">
       ${[...runs].reverse().map((run) => {
-        const detail = run.note ?? (run.reply ? clipWords(run.reply, 120) : "");
+        const detail = run.note ? serverText(run.note) : clipWords(run.reply ?? "", 120);
         return html`<div class="cron-run-row">
           <span class="cron-run-dot ${runStatusTone(run.status)}" ${tip(run.status ?? "completed")}></span>
           <span class="cron-run-time">${cronRunTiming(run)}</span>
           ${
             run.sessionId
-              ? html`<a class="cron-run-link" href=${deepLinkPath(UI_BASE, "chats", run.sessionId)}>Worklog</a>`
+              ? html`<a class="cron-run-link" href=${deepLinkPath(UI_BASE, "chats", run.sessionId)}>${t("Worklog")}</a>`
               : nothing
           }
           ${
@@ -829,11 +855,13 @@ function cronRunHistory(c: CronView): TemplateResult {
     </div>`;
   const note = c.lastFireNote
     ? html`<div class="cron-note">
-        <span>${c.lastFireNote.by ? `Note from ${c.lastFireNote.by}` : "Note for the next run"}</span>
+        <span
+          >${c.lastFireNote.by ? t("Note from {who}", { who: c.lastFireNote.by }) : t("Note for the next run")}</span
+        >
         <span dir="auto">${c.lastFireNote.text}</span>
       </div>`
     : nothing;
-  return cronSection("Recent runs", html`${note}${body}`);
+  return cronSection(t("Recent runs"), html`${note}${body}`);
 }
 
 async function loadCronRuns(id: string): Promise<void> {
@@ -843,7 +871,7 @@ async function loadCronRuns(id: string): Promise<void> {
     cronRuns.set(id, result.runs ?? []);
   } catch (error) {
     if (appState.currentView === "crons" && activeCronId === id) {
-      cronActionNotice = { cronId: id, text: errMessage(error, "Couldn't load run history.") };
+      cronActionNotice = { cronId: id, text: errMessage(error, t("Couldn't load run history.")) };
     }
     cronRuns.set(id, []);
   } finally {
@@ -889,9 +917,9 @@ function runCronNow(id: string): Promise<void> {
     cronActionNotice = null;
     try {
       await api(`/api/crons/${encodeURIComponent(id)}/run`, { method: "POST" });
-      setCronNoticeFor(id, "Run started. Refresh recent runs after it completes.");
+      setCronNoticeFor(id, t("Run started. Refresh recent runs after it completes."));
     } catch (e) {
-      setCronNoticeFor(id, errMessage(e, "run failed"));
+      setCronNoticeFor(id, errMessage(e, t("run failed")));
     }
     await reopenCron(id);
   }, undefined);
@@ -946,16 +974,16 @@ function cronDialogTpl(dialog: { kind: "delete"; cron: CronView; opener: HTMLEle
     >
       <div class="project-dialog-head">
         <div>
-          <h2 id="cron-delete-title">Delete <bdi>${cronTitle(c)}</bdi>?</h2>
+          <h2 id="cron-delete-title">${t("Delete")} <bdi>${cronTitle(c)}</bdi>?</h2>
         </div>
       </div>
       <p>
-        This permanently removes the schedule and its retained run history. Archive it instead if you may need it later.
+        ${t("This permanently removes the schedule and its retained run history. Archive it instead if you may need it later.")}
       </p>
       <div class="project-dialog-actions">
-        <button class="btn" type="button" data-dialog-cancel @click=${() => closeCronDialog(c)}>Cancel</button>
+        <button class="btn" type="button" data-dialog-cancel @click=${() => closeCronDialog(c)}>${t("Cancel")}</button>
         <button class="btn danger" type="button" @click=${() => void confirmDeleteCron(c.id)}>
-          Delete permanently
+          ${t("Delete permanently")}
         </button>
       </div>
     </div>
@@ -1014,7 +1042,7 @@ function setCronEnabled(id: string, enabled: boolean): Promise<void> {
       cronTab = "yours";
       if (!enabled) showDisabledCrons = true;
     } catch (e) {
-      setCronNoticeFor(id, errMessage(e, enabled ? "enable failed" : "disable failed"));
+      setCronNoticeFor(id, errMessage(e, enabled ? t("enable failed") : t("disable failed")));
     }
     await reopenCron(id);
   }, undefined);
@@ -1027,7 +1055,7 @@ async function confirmDeleteCron(id: string): Promise<void> {
     try {
       await api(`/api/crons/${encodeURIComponent(id)}`, { method: "DELETE" });
     } catch (e) {
-      setCronNoticeFor(id, errMessage(e, "delete failed"));
+      setCronNoticeFor(id, errMessage(e, t("delete failed")));
     }
     await reopenCron(id);
   }, undefined);
@@ -1036,23 +1064,22 @@ async function confirmDeleteCron(id: string): Promise<void> {
 function cronForm() {
   return html`
     <form class="resource-form cron-form" @submit=${onCreateCron}>
-      ${listBackLink("Crons", drawCronsPage)}
-      <h2>New cron</h2>
+      ${listBackLink(t("Crons"), drawCronsPage)}
+      <h2>${t("New cron")}</h2>
       <p class="hint">
-        Describe what you want scheduled: what to do, how often, and where the result should go. The agent sets it up
-        and confirms in chat; it will ask if anything is unclear. It should give the cron a short, distinctive title
-        naming what it is for, like <code>Gmail unread digest</code> or <code>GitLab CI watch</code>.
+        ${t("Describe what you want scheduled: what to do, how often, and where the result should go. The agent sets it up and confirms in chat; it will ask if anything is unclear. It should give the cron a short, distinctive title naming what it is for, like")}
+        <code>${t("Gmail unread digest")}</code> ${t("or")} <code>${t("GitLab CI watch")}</code>.
       </p>
       <label>
         <textarea
           name="text"
           rows="4"
-          placeholder="Every weekday at 9am, summarize my unread email and DM me the highlights."
+          placeholder=${t("Every weekday at 9am, summarize my unread email and DM me the highlights.")}
           required
         ></textarea>
       </label>
       <div class="form-error"></div>
-      <div class="actions"><button class="btn primary" type="submit">Ask the agent to set it up</button></div>
+      <div class="actions"><button class="btn primary" type="submit">${t("Ask the agent to set it up")}</button></div>
     </form>
   `;
 }
@@ -1073,7 +1100,7 @@ function onCreateCron(e: Event): void {
   const errSlot = form.querySelector(".form-error") as HTMLElement | null;
   const text = (form.querySelector('textarea[name="text"]') as HTMLTextAreaElement | null)?.value.trim() ?? "";
   if (!text) {
-    if (errSlot) errSlot.textContent = "Describe the cron you want.";
+    if (errSlot) errSlot.textContent = t("Describe the cron you want.");
     return;
   }
   const conv = startNewChat();

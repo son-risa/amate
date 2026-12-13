@@ -1,3 +1,5 @@
+import { t } from "./i18n.ts";
+
 const READING_BLOCKS = "qm-markdown :is(p, h1, h2, h3, h4, h5, h6, pre, li, table, blockquote)";
 
 interface ReadingAnchor {
@@ -157,7 +159,7 @@ export function createTranscriptViewport(options: { pinPrompt?: () => boolean } 
     const toggle = prompt.querySelector<HTMLButtonElement>(".pin-toggle");
     if (toggle) {
       toggle.hidden = !clipped && !expanded;
-      const label = expanded ? "Show less" : "Show more";
+      const label = expanded ? t("Show less") : t("Show more");
       const text = toggle.querySelector<HTMLElement>(".pin-toggle-label") ?? toggle;
       if (text.textContent !== label) text.textContent = label;
       toggle.setAttribute("aria-expanded", String(expanded));

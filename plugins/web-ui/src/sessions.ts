@@ -3,6 +3,7 @@ import { onCustomEmojiLoaded } from "./project-icon";
 import { html, nothing, render, type TemplateResult } from "lit";
 import { meetingOf, meetingsPageParts, meetingsReady, mountMeetingNote } from "./meeting-note";
 import { ref } from "lit/directives/ref.js";
+import { locale, t } from "./i18n.ts";
 import { repeat } from "lit/directives/repeat.js";
 import {
   Archive,
@@ -237,7 +238,7 @@ interface ListPager {
   query: () => Omit<SessionPageQuery, "limit" | "before">;
   draw: () => void;
   notice: (message: string) => void;
-  failure: string;
+  failure: () => string;
 }
 
 const chatsPager: ListPager = {
@@ -253,7 +254,7 @@ const chatsPager: ListPager = {
   }),
   draw: () => drawChatsPage(),
   notice: (message) => (sessionsNotice = message),
-  failure: "Failed to load conversations.",
+  failure: () => t("Failed to load conversations."),
 };
 let chatsPageQueryTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -271,7 +272,7 @@ const meetingsPager: ListPager = {
   query: () => ({ status: "active", meeting: true }),
   draw: () => drawMeetingsPage(),
   notice: (message) => (meetingsPageError = message),
-  failure: "Failed to load meetings.",
+  failure: () => t("Failed to load meetings."),
 };
 
 function resetPager(pager: ListPager): void {
@@ -298,7 +299,7 @@ async function loadPage(pager: ListPager, append: boolean): Promise<void> {
     pager.notice("");
   } catch (e) {
     if (seq !== pager.seq) return;
-    pager.notice(errMessage(e, pager.failure));
+    pager.notice(errMessage(e, pager.failure()));
   } finally {
     if (seq === pager.seq) {
       pager.loading = false;
@@ -401,7 +402,7 @@ function loadRecentContexts(force = false): void {
 
 function listWhen(ms: number): string {
   if (Date.now() - ms < 6 * 86_400_000) return relTime(ms);
-  return new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" });
+  return new Date(ms).toLocaleDateString(locale(), { month: "short", day: "numeric" });
 }
 
 export function sessionSlackUrl(s: Pick<CoreSession, "threadRef">): string | null {
@@ -416,10 +417,10 @@ export function defaultSessionTitle(s: CoreSession): string {
   const automation = automationRunLabel(s);
   if (automation) return automation;
   const surface = surfaceOf(s);
-  if (surface === "web") return "Web chat";
-  if (s.type === "channel") return channelLabel(s) ?? "Channel";
-  if (s.type === "group") return groupDmText(s.channelName) ?? s.channelName?.trim() ?? "Group DM";
-  return surface === "chat" ? "Direct message" : "Untitled chat";
+  if (surface === "web") return t("Web chat");
+  if (s.type === "channel") return channelLabel(s) ?? t("Channel");
+  if (s.type === "group") return groupDmText(s.channelName) ?? s.channelName?.trim() ?? t("Group DM");
+  return surface === "chat" ? t("Direct message") : t("Untitled chat");
 }
 
 function channelLabel(s: CoreSession): string | null {
@@ -531,8 +532,9 @@ function drawList(list: {
   if (!appState.listEl) return;
   render(
     html`
-      ${detachDropZone()} ${listSection("Now", icon(Zap, 12), now)} ${listSection("Pinned", icon(Pin, 12), pinned)}
-      ${(now.length || pinned.length) && activeItems[0]?.kind === "session" ? listLabel("Recent", icon(Clock3, 12)) : nothing}
+      ${detachDropZone()} ${listSection(t("Now"), icon(Zap, 12), now)}
+      ${listSection(t("Pinned"), icon(Pin, 12), pinned)}
+      ${(now.length || pinned.length) && activeItems[0]?.kind === "session" ? listLabel(t("Recent"), icon(Clock3, 12)) : nothing}
       ${groupedRows(activeItems, shownThreads)}
       ${
         activeCursor
@@ -543,7 +545,7 @@ function drawList(list: {
               aria-busy=${pageLoading === "active" ? "true" : "false"}
               @click=${() => void loadMoreSessions("active")}
             >
-              ${sheenLabel("Show more conversations", pageLoading === "active")}
+              ${sheenLabel(t("Show more conversations"), pageLoading === "active")}
             </button>`
           : nothing
       }
@@ -552,7 +554,7 @@ function drawList(list: {
           ? html`
               <button class="archived-toggle ${showArchived ? "open" : ""}" @click=${toggleShowArchived}>
                 ${icon(showArchived ? ChevronDown : ChevronRight, 14)}
-                ${sheenLabel("Archived", pageLoading === "archived" && !archivedLoaded)}
+                ${sheenLabel(t("Archived"), pageLoading === "archived" && !archivedLoaded)}
               </button>
               ${
                 showArchived
@@ -567,7 +569,7 @@ function drawList(list: {
                               aria-busy=${pageLoading === "archived" ? "true" : "false"}
                               @click=${() => void loadMoreSessions("archived")}
                             >
-                              ${sheenLabel("Show more archived conversations", pageLoading === "archived")}
+                              ${sheenLabel(t("Show more archived conversations"), pageLoading === "archived")}
                             </button>`
                           : nothing
                       }
@@ -578,11 +580,11 @@ function drawList(list: {
           : nothing
       }
       ${sessionsNotice ? html`<div class="empty" style="padding:16px">${sessionsNotice}</div>` : ""}
-      ${sessionsLoading ? html`<div class="empty" style="padding:16px">Loading conversations...</div>` : ""}
+      ${sessionsLoading ? html`<div class="empty" style="padding:16px">${t("Loading conversations...")}</div>` : ""}
       ${
         !sessionsLoading && !sessionsNotice && visible.length === 0
           ? html`<div class="empty" style="padding:16px">
-              ${sessionsState.list.length ? "Only web conversations are shown." : "No conversations yet."}
+              ${sessionsState.list.length ? t("Only web conversations are shown.") : t("No conversations yet.")}
             </div>`
           : ""
       }
@@ -591,11 +593,11 @@ function drawList(list: {
   );
 }
 
-const NEW_CHAT_TOOLTIP = "Start a new chat";
+const NEW_CHAT_TOOLTIP = (): string => t("Start a new chat");
 const CHAT_OPTIONS_TOOLTIP = "Chat options";
 
 function newChatHint(name: string): string {
-  return `Start a new chat in ${name}`;
+  return t("Start a new chat in {name}", { name });
 }
 
 function groupAvatars(item: Extract<RecentItem, { kind: "project" }>): TemplateResult | typeof nothing {
@@ -613,9 +615,9 @@ function recentItem(item: RecentItem, shownThreads: ReadonlySet<string>): Templa
   else if (item.groupKind === "group") glyph = Users;
   const personaId = item.groupKind === "persona" ? item.scopeId.slice("persona:".length) : null;
   if (personaId) glyph = Bot;
-  let fallbackName = personaId ? "Bot" : "Personal";
-  if (item.groupKind === "channel") fallbackName = "Channel";
-  else if (item.groupKind === "group") fallbackName = "Group DM";
+  let fallbackName = personaId ? t("Bot") : t("Personal");
+  if (item.groupKind === "channel") fallbackName = t("Channel");
+  else if (item.groupKind === "group") fallbackName = t("Group DM");
   const name = item.name ?? fallbackName;
   const customGlyph = personaId ? personaGlyph(personaId, 13) : null;
   const childrenId = `recent-${item.scopeId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
@@ -627,7 +629,7 @@ function recentItem(item: RecentItem, shownThreads: ReadonlySet<string>): Templa
   return html`
     <section
       class="recent-project ${item.sessions.some(isActiveRow) ? "active" : ""}"
-      aria-label=${`${name} ${personaId ? "bot" : "context"}`}
+      aria-label=${personaId ? t("{name} bot", { name }) : t("{name} context", { name })}
       @dragenter=${drop.dragenter}
       @dragover=${drop.dragover}
       @dragleave=${drop.dragleave}
@@ -653,10 +655,10 @@ function recentItem(item: RecentItem, shownThreads: ReadonlySet<string>): Templa
             class="session-menu-btn"
             data-menu-id=${menuKey}
             type="button"
-            aria-label=${`Options for ${name}`}
+            aria-label=${t("Options for {name}", { name })}
             aria-haspopup="menu"
             aria-expanded=${menuOpen ? "true" : "false"}
-            ${tip(personaId ? "Bot options" : "Context options")}
+            ${tip(personaId ? t("Bot options") : t("Context options"))}
             @click=${(e: Event) => toggleSessionMenu(e, menuKey)}
           >
             ${icon(EllipsisVertical, 15)}
@@ -667,7 +669,7 @@ function recentItem(item: RecentItem, shownThreads: ReadonlySet<string>): Templa
           class="recent-project-new-chat"
           type="button"
           aria-label=${newChatHint(name)}
-          ${tip(NEW_CHAT_TOOLTIP)}
+          ${tip(NEW_CHAT_TOOLTIP())}
           @click=${(event: Event) =>
             personaId
               ? startPersonaChatFromSidebar(event, personaId)
@@ -706,7 +708,7 @@ function projectChildren(
           aria-expanded=${expanded ? "true" : "false"}
           @click=${() => toggleProjectExpanded(item.scopeId)}
         >
-          ${expanded ? "Show less" : "Show more"}
+          ${expanded ? t("Show less") : t("Show more")}
         </button>`
       : nothing
   }`;
@@ -794,7 +796,7 @@ function personaMenuPopover(personaId: string): TemplateResult {
           viewPersona(personaId);
         }}
       >
-        ${icon(Bot, 15)}<span>View bot</span>
+        ${icon(Bot, 15)}<span>${t("View bot")}</span>
       </button>
       ${
         personaEditable(personaId)
@@ -807,7 +809,7 @@ function personaMenuPopover(personaId: string): TemplateResult {
                 viewPersona(personaId, true);
               }}
             >
-              ${icon(Pencil, 15)}<span>Edit bot</span>
+              ${icon(Pencil, 15)}<span>${t("Edit bot")}</span>
             </button>`
           : nothing
       }
@@ -825,7 +827,7 @@ function projectMenuPopover(item: Extract<RecentItem, { kind: "project" }>): Tem
         role="menuitem"
         @click=${() => openContextFromMenu(item.scopeId)}
       >
-        ${icon(Boxes, 15)}<span>View context</span>
+        ${icon(Boxes, 15)}<span>${t("View context")}</span>
       </button>
     </div>
   `;
@@ -886,17 +888,17 @@ export function drawMeetingsPage(): void {
       (a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || activityOf(b) - activityOf(a),
     );
     for (const s of merged) rows.push(chatPageRow(s));
-    if (meetingsPager.cursor) rows.push(showMoreFooter(meetingsPager, "Show more meetings"));
+    if (meetingsPager.cursor) rows.push(showMoreFooter(meetingsPager, t("Show more meetings")));
   }
   const notices = meetingsPageError
     ? [...parts.notices, html`<div class="action-notice" role="alert">${meetingsPageError}</div>`]
     : parts.notices;
-  let empty = "No meetings yet. Record one from the QM desktop app.";
-  if (!parts.enabled) empty = "Meetings aren't turned on for you.";
-  else if (meetingsPager.loading && rows.length === 0) empty = "Loading meetings…";
+  let empty = t("No meetings yet.");
+  if (!parts.enabled) empty = t("Meetings aren't turned on for you.");
+  else if (meetingsPager.loading && rows.length === 0) empty = t("Loading meetings…");
   render(
     listPageTpl({
-      title: "Meetings",
+      title: t("Meetings"),
       ...(parts.controls ? { controls: parts.controls } : {}),
       ...(notices.length ? { filters: html`<div class="meetings-notices">${notices}</div>` } : {}),
       rows,
@@ -935,24 +937,24 @@ export function drawChatsPage(): void {
     .map((s) => cached.get(s.id) ?? s)
     .filter((s) => chatBrowseStatusMatches(s, chatsPageStatus))
     .map((s) => chatPageRow(s));
-  if (chatsPager.cursor) rows.push(showMoreFooter(chatsPager, "Show more conversations"));
-  let empty = "No conversations yet. Start a new chat.";
-  if (chatsPager.loading && chatsPager.rows.length === 0) empty = "Loading conversations…";
+  if (chatsPager.cursor) rows.push(showMoreFooter(chatsPager, t("Show more conversations")));
+  let empty = t("No conversations yet. Start a new chat.");
+  if (chatsPager.loading && chatsPager.rows.length === 0) empty = t("Loading conversations…");
   else if (chatsPageScope || chatsPageQuery.trim() || chatsPageStatus !== "active" || chatsPageSurface !== "all") {
-    empty = "No conversations match.";
+    empty = t("No conversations match.");
   }
   render(
     listPageTpl({
-      title: "Chats",
+      title: t("Chats"),
       scope: chatsPageScope,
       onScope: (s) => {
         chatsPageScope = s;
         reloadChatsPage();
       },
-      action: { label: "New chat", onClick: () => startNewChat() },
+      action: { label: t("New chat"), onClick: () => startNewChat() },
       search: {
         value: chatsPageQuery,
-        placeholder: "Search chats…",
+        placeholder: t("Search chats…"),
         onInput: (v) => {
           chatsPageQuery = v;
           if (chatsPageQueryTimer) clearTimeout(chatsPageQueryTimer);
@@ -964,12 +966,12 @@ export function drawChatsPage(): void {
         },
       },
       filters: html`<div class="chat-filters">
-        <div class="resource-tabs" role="tablist" aria-label="Conversation status">
+        <div class="resource-tabs" role="tablist" aria-label=${t("Conversation status")}>
           ${(
             [
-              ["active", "Active"],
-              ["waiting", "Waiting"],
-              ["archived", "Archived"],
+              ["active", t("Active")],
+              ["waiting", t("Waiting")],
+              ["archived", t("Archived")],
             ] as const
           ).map(
             ([value, label]) =>
@@ -990,13 +992,13 @@ export function drawChatsPage(): void {
         <div class="list-select">
           ${menuSelect({
             value: chatsPageSurface,
-            ariaLabel: "Filter by surface",
+            ariaLabel: t("Filter by surface"),
             onSelect: (value) => {
               chatsPageSurface = value ?? "all";
               reloadChatsPage();
             },
             options: [
-              { value: "all", label: "All surfaces" },
+              { value: "all", label: t("All surfaces") },
               { value: "web", label: "Web" },
               ...(appState.me?.chatSurfaces ?? []).map(({ kind, label }) => ({ value: kind, label })),
             ],
@@ -1045,8 +1047,8 @@ function backgroundChip(s: CoreSession, ind: RowIndicators): TemplateResult | ty
     class="bg-chip"
     role="button"
     tabindex="0"
-    aria-label="${background.label}. Click to inspect"
-    ${tip(`${background.label}. Click to inspect`)}
+    aria-label=${t("{label}. Click to inspect", { label: background.label })}
+    ${tip(t("{label}. Click to inspect", { label: background.label }))}
     @click=${(e: Event) => openBackgroundInspector(e, s)}
     @keydown=${(e: KeyboardEvent) => (e.key === "Enter" || e.key === " ") && openBackgroundInspector(e, s)}
     >${backgroundIcons(background)}</span
@@ -1090,7 +1092,7 @@ function chatPageRow(s: CoreSession): TemplateResult {
         <span class="list-row-meta">
           ${contextScope(s) ? scopeChip(s.scopeId, s.channelName ?? null) : nothing}
           ${chatSurfaceMark(s, 13, "surface surface-mark")}
-          ${readOnly ? html`<span class="ro-lock" ${tip("Read-only")}>${icon(Lock, 12)}</span>` : nothing}
+          ${readOnly ? html`<span class="ro-lock" ${tip(t("Read-only"))}>${icon(Lock, 12)}</span>` : nothing}
           <span class="list-row-date">${listWhen(activityOf(s))}</span>
           <span class="chat-row-arrow" aria-hidden="true">${icon(ChevronRight, 16)}</span>
         </span>
@@ -1101,8 +1103,8 @@ function chatPageRow(s: CoreSession): TemplateResult {
               <button
                 class="icon-btn"
                 type="button"
-                ${tip(s.pinned ? "Unpin" : "Pin")}
-                aria-label=${`${s.pinned ? "Unpin" : "Pin"} ${sessionTitle(s)}`}
+                ${tip(s.pinned ? t("Unpin") : t("Pin"))}
+                aria-label=${`${s.pinned ? t("Unpin") : t("Pin")} ${sessionTitle(s)}`}
                 @click=${() => {
                   setPinned(s, !s.pinned);
                   drawChatsPage();
@@ -1113,8 +1115,8 @@ function chatPageRow(s: CoreSession): TemplateResult {
               <button
                 class="icon-btn"
                 type="button"
-                ${tip("Share conversation")}
-                aria-label=${`Share ${sessionTitle(s)}`}
+                ${tip(t("Share conversation"))}
+                aria-label=${t("Share {title}", { title: sessionTitle(s) })}
                 @click=${() => void openSessionShare(s.id)}
               >
                 ${icon(Link, 13.5)}
@@ -1122,8 +1124,8 @@ function chatPageRow(s: CoreSession): TemplateResult {
               <button
                 class="icon-btn"
                 type="button"
-                ${tip(s.archived ? "Unarchive" : "Archive")}
-                aria-label=${`${s.archived ? "Unarchive" : "Archive"} ${sessionTitle(s)}`}
+                ${tip(s.archived ? t("Unarchive") : t("Archive"))}
+                aria-label=${`${s.archived ? t("Unarchive") : t("Archive")} ${sessionTitle(s)}`}
                 @click=${() => {
                   setArchived(s, !s.archived);
                   drawChatsPage();
@@ -1156,7 +1158,7 @@ export function addPendingSession(
     scopeId: scope ?? "",
     threadRef,
     createdAt: Date.now(),
-    title: pendingFork ? "Forking…" : null,
+    title: pendingFork ? t("Forking…") : null,
     channelName,
     archived: false,
     canContinue: true,
@@ -1205,8 +1207,8 @@ export function rowLead(s: CoreSession, ind: RowIndicators, source = true): Temp
     return html`<span
       class="awaiting-mark"
       role="img"
-      aria-label="Waiting for your reply"
-      ${tip("Waiting for your reply")}
+      aria-label=${t("Waiting for your reply")}
+      ${tip(t("Waiting for your reply"))}
       >${icon(MessageCircleQuestion, 14)}</span
     >`;
   if (ind.working) return workingMark();
@@ -1214,10 +1216,10 @@ export function rowLead(s: CoreSession, ind: RowIndicators, source = true): Temp
     return html`<span
       class="nav-badge mention-count"
       role="img"
-      aria-label=${`${s.mentions} unread ${s.mentions === 1 ? "mention" : "mentions"}`}
+      aria-label=${s.mentions === 1 ? t("{n} unread mention", { n: s.mentions }) : t("{n} unread mentions", { n: s.mentions })}
       >${s.mentions}</span
     >`;
-  if (showsUnread(s)) return html`<span class="unread-dot" role="img" aria-label="Unread"></span>`;
+  if (showsUnread(s)) return html`<span class="unread-dot" role="img" aria-label=${t("Unread")}></span>`;
   if (s.fireAndForget) return fireAndForgetMark();
   if (!source) return nothing;
   if (sessionsState.groupByActivity && s.personaId)
@@ -1251,7 +1253,7 @@ function sessionRow(s: CoreSession, projectChild = false, source = true): Templa
   const refreshingTitle = saved && refreshingTitleIds.has(s.id);
   const untitledProjectChild = projectChild && !s.title?.trim();
   let title = sessionTitle(s);
-  if (untitledProjectChild) title = surfaceOf(s) === "web" ? "Web chat" : "New chat";
+  if (untitledProjectChild) title = surfaceOf(s) === "web" ? t("Web chat") : t("New chat");
   const readOnly = !repliesAsViewer(s) && !s.canContinue;
   const surface = surfaceOf(s);
   const context = projectChild ? null : rowContext(s);
@@ -1268,12 +1270,12 @@ function sessionRow(s: CoreSession, projectChild = false, source = true): Templa
     title,
     chatSurfaceOf(s)?.label ?? (surface === "core" ? surface : null),
     context,
-    working ? "agent is working" : null,
-    s.awaitingInput ? "waiting for your reply" : null,
-    readOnly ? "read-only" : null,
-    showsUnread(s) ? "unread" : null,
-    s.pinned ? "pinned" : null,
-    selection.ids.has(s.id) ? "selected" : null,
+    working ? t("agent is working") : null,
+    s.awaitingInput ? t("waiting for your reply") : null,
+    readOnly ? t("read-only") : null,
+    showsUnread(s) ? t("unread") : null,
+    s.pinned ? t("pinned") : null,
+    selection.ids.has(s.id) ? t("selected") : null,
     whenLabel(activityOf(s)),
   ]
     .filter(Boolean)
@@ -1351,8 +1353,8 @@ function sessionRow(s: CoreSession, projectChild = false, source = true): Templa
               <button
                 class="session-menu-btn session-share-btn"
                 type="button"
-                ${tip("Share conversation")}
-                aria-label=${`Share ${sessionTitle(s)}`}
+                ${tip(t("Share conversation"))}
+                aria-label=${t("Share {title}", { title: sessionTitle(s) })}
                 @click=${(e: Event) => {
                   e.stopPropagation();
                   void openSessionShare(s.id);
@@ -1363,8 +1365,8 @@ function sessionRow(s: CoreSession, projectChild = false, source = true): Templa
               <button
                 class="session-menu-btn session-archive-btn"
                 type="button"
-                ${tip(s.archived ? "Unarchive" : "Archive")}
-                aria-label=${`${s.archived ? "Unarchive" : "Archive"} ${sessionTitle(s)}`}
+                ${tip(s.archived ? t("Unarchive") : t("Archive"))}
+                aria-label=${`${s.archived ? t("Unarchive") : t("Archive")} ${sessionTitle(s)}`}
                 @click=${(e: Event) => {
                   e.stopPropagation();
                   setArchived(s, !s.archived);
@@ -1377,7 +1379,7 @@ function sessionRow(s: CoreSession, projectChild = false, source = true): Templa
                 data-menu-id=${s.id}
                 type="button"
                 ${tip(CHAT_OPTIONS_TOOLTIP)}
-                aria-label=${`Options for ${sessionTitle(s)}`}
+                aria-label=${t("Options for {title}", { title: sessionTitle(s) })}
                 aria-haspopup="menu"
                 aria-expanded=${menuOpen ? "true" : "false"}
                 @click=${(e: Event) => toggleSessionMenu(e, s.id)}
@@ -1459,7 +1461,7 @@ function detachDropZone(): TemplateResult {
       void promoteSession(id);
     }}
   >
-    ${icon(CornerLeftUp, 13)}<span>Drop to make a top-level session</span>
+    ${icon(CornerLeftUp, 13)}<span>${t("Drop to make a top-level session")}</span>
   </div>`;
 }
 
@@ -1518,7 +1520,7 @@ function displaySessionColor(color: string | null | undefined): string | null {
 
 function renameRow(s: CoreSession): TemplateResult {
   return html`<div class="session-row renaming">
-    ${renameInput(s.id, "Rename conversation", () => commitRename(s))}
+    ${renameInput(s.id, t("Rename conversation"), () => commitRename(s))}
   </div>`;
 }
 
@@ -1565,7 +1567,7 @@ async function loadMoreSessions(kind: "active" | "archived"): Promise<void> {
       activePaged = true;
     }
   } catch (e) {
-    sessionsNotice = errMessage(e, "Failed to load conversations.");
+    sessionsNotice = errMessage(e, t("Failed to load conversations."));
   } finally {
     pageLoading = null;
     renderList();
@@ -1682,26 +1684,26 @@ export function sessionSelectionBar(): TemplateResult | null {
     <div
       class="section-label recents-label multi-select-bar"
       role="toolbar"
-      aria-label=${`${n} conversations selected`}
+      aria-label=${t("{n} conversations selected", { n })}
     >
       <span class="multi-select-summary">
         <button
           class="icon-btn"
           type="button"
-          ${tip("Clear selection (Esc)")}
-          aria-label="Clear selection"
+          ${tip(t("Clear selection (Esc)"))}
+          aria-label=${t("Clear selection")}
           @click=${() => clearSessionSelection()}
         >
           ${icon(X, 14)}
         </button>
-        <span class="multi-select-count">${n} selected</span>
+        <span class="multi-select-count">${t("{n} selected", { n })}</span>
       </span>
       <span class="multi-select-actions">
         <button
           class="icon-btn"
           type="button"
-          ${tip(allPinned ? "Unpin selected" : "Pin selected")}
-          aria-label=${allPinned ? "Unpin selected conversations" : "Pin selected conversations"}
+          ${tip(allPinned ? t("Unpin selected") : t("Pin selected"))}
+          aria-label=${allPinned ? t("Unpin selected conversations") : t("Pin selected conversations")}
           @click=${() => void bulkPatch({ pinned: !allPinned })}
         >
           ${allPinned ? icon(PinOff, 14) : icon(Pin, 14)}
@@ -1710,8 +1712,8 @@ export function sessionSelectionBar(): TemplateResult | null {
           <button
             class="icon-btn"
             type="button"
-            ${tip("Color selected")}
-            aria-label="Color selected conversations"
+            ${tip(t("Color selected"))}
+            aria-label=${t("Color selected conversations")}
             aria-haspopup="true"
             aria-expanded=${selectColorOpen ? "true" : "false"}
             @click=${(e: Event) => {
@@ -1726,8 +1728,8 @@ export function sessionSelectionBar(): TemplateResult | null {
         <button
           class="icon-btn"
           type="button"
-          ${tip(allArchived ? "Unarchive selected" : "Archive selected")}
-          aria-label=${allArchived ? "Unarchive selected conversations" : "Archive selected conversations"}
+          ${tip(allArchived ? t("Unarchive selected") : t("Archive selected"))}
+          aria-label=${allArchived ? t("Unarchive selected conversations") : t("Archive selected conversations")}
           @click=${() => void bulkPatch({ archived: !allArchived })}
         >
           ${allArchived ? icon(ArchiveRestore, 14) : icon(Archive, 14)}
@@ -1752,15 +1754,15 @@ function colorPopover(): TemplateResult {
       role="menu"
       @click=${(e: Event) => e.stopPropagation()}
     >
-      <div class="session-menu-colors" role="group" aria-label="Color selected conversations">
+      <div class="session-menu-colors" role="group" aria-label=${t("Color selected conversations")}>
         ${SESSION_COLORS.map(
           (c) => html`
             <button
               class="color-swatch"
               type="button"
               style=${`--swatch:${c}`}
-              ${tip(`Color selected ${c}`)}
-              aria-label=${`Color selected conversations ${c}`}
+              ${tip(t("Color selected {color}", { color: c }))}
+              aria-label=${t("Color selected conversations {color}", { color: c })}
               @click=${() => void bulkPatch({ color: c })}
             ></button>
           `,
@@ -1768,8 +1770,8 @@ function colorPopover(): TemplateResult {
         <button
           class="color-swatch clear"
           type="button"
-          ${tip("Clear color")}
-          aria-label="Clear color on selected conversations"
+          ${tip(t("Clear color"))}
+          aria-label=${t("Clear color on selected conversations")}
           @click=${() => void bulkPatch({ color: null })}
         >
           ${icon(Ban, 10)}
@@ -2051,7 +2053,7 @@ async function runSessionsRefresh(
   } catch (e) {
     if (seq !== sessionRefreshSeq) return sessionsState.loaded || ((await newerRun()) ?? false);
     listCurrent = false;
-    if (!opts.silent) sessionsNotice = errMessage(e, "Failed to load conversations.");
+    if (!opts.silent) sessionsNotice = errMessage(e, t("Failed to load conversations."));
     return false;
   } finally {
     if (seq === sessionRefreshSeq) {

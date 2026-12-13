@@ -1,7 +1,7 @@
 import { html, render } from "lit";
 import { formatMessageTime } from "../message-time.ts";
 import type { AdminPage } from "./sections.ts";
-import { pageHeader, card, table, stacked, subline, matches } from "./shared.ts";
+import { pageHeader, card, table, stacked, subline, matches, dataCell, datum, segments } from "./shared.ts";
 import { userHref } from "./user-detail.ts";
 
 export function keychain(page: AdminPage, d: any) {
@@ -28,7 +28,11 @@ export function keychain(page: AdminPage, d: any) {
     const c = credentials.find((c: any) => c.id === id);
     return c ? c.service + (c.accountLabel ? " - " + c.accountLabel : "") : id;
   };
-  const mono = (primary: unknown, secondary: unknown) => ({ node: stacked(primary, secondary), cls: "mono" });
+  const mono = (primary: unknown, secondary: unknown) => ({
+    node: stacked(primary, secondary),
+    cls: "mono",
+    raw: true,
+  });
   const muted = (text: string) => ({ node: subline(text) });
   const expiry = (ts: number) =>
     !ts ? "No expiry" : (ts <= Date.now() ? "Expired " : "Expires ") + formatMessageTime(ts);
@@ -60,6 +64,7 @@ export function keychain(page: AdminPage, d: any) {
                       >${stacked(p.displayName || p.principalId, p.displayName ? p.principalId : "")}</a
                     >`,
                     cls: "mono",
+                    raw: true,
                   },
                   ...[p.credentialCount, p.activeGrantCount, p.pendingAskCount].map((n) => ({
                     text: String(n || 0),
@@ -89,8 +94,16 @@ export function keychain(page: AdminPage, d: any) {
                 (c) => [
                   mono(personName(c.ownerId), c.ownerId),
                   mono(c.service, c.id),
-                  muted([c.kind || "unknown", c.envKey, ...(c.targets || []).slice(0, 2)].filter(Boolean).join(" · ")),
-                  c.accountLabel || c.host || "-",
+                  {
+                    node: subline(
+                      segments([
+                        [c.kind || "unknown", false],
+                        [c.envKey, true],
+                        ...(c.targets || []).slice(0, 2).map((target: string): [string, boolean] => [target, true]),
+                      ]),
+                    ),
+                  },
+                  c.accountLabel || c.host ? dataCell(c.accountLabel || c.host) : "-",
                   { text: expiry(c.expiresAt), cls: "num" },
                 ],
               ),
@@ -115,7 +128,7 @@ export function keychain(page: AdminPage, d: any) {
                 (g) => [
                   mono(personName(g.ownerId), g.ownerId),
                   mono(credName(g.credentialId), g.credentialId),
-                  { text: g.audienceScopeId, cls: "mono" },
+                  dataCell(g.audienceScopeId, "mono"),
                   muted(g.mode || "unknown"),
                   muted(
                     g.expiresAt && g.expiresAt <= Date.now() && g.status === "active"
@@ -124,7 +137,7 @@ export function keychain(page: AdminPage, d: any) {
                   ),
                   {
                     node: stacked(
-                      g.purpose || "-",
+                      g.purpose ? datum(g.purpose) : "-",
                       (g.usedBy && "used by " + g.usedBy) || (g.askId && "ask " + g.askId) || "",
                     ),
                   },
@@ -153,9 +166,9 @@ export function keychain(page: AdminPage, d: any) {
                   mono(personName(a.ownerId), a.ownerId),
                   mono(personName(a.requesterId), a.requesterId),
                   mono(credName(a.credentialId), a.credentialId),
-                  { text: a.requesterScopeId, cls: "mono" },
+                  dataCell(a.requesterScopeId, "mono"),
                   muted(a.status || "unknown"),
-                  { node: stacked(a.purpose || "-", a.expiresAt ? expiry(a.expiresAt) : "") },
+                  { node: stacked(a.purpose ? datum(a.purpose) : "-", a.expiresAt ? expiry(a.expiresAt) : "") },
                 ],
               ),
               "No keychain asks match.",

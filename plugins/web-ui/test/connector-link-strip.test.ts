@@ -185,3 +185,11 @@ test("Composio service logos use recognizable names without changing the destina
   assert.equal(connectorService({ provider: "composio", url: COMPOSIO_URL }), "");
   assert.equal(connectorService({ provider: "github", url: URL, label: "Slack" }), "github");
 });
+
+test("a consent link followed by full-width punctuation becomes a card and leaves the body", () => {
+  for (const text of [`接続はこちら（${COMPOSIO_URL}）`, `接続はこちら ${COMPOSIO_URL}。`, `接続はこちら：${URL}。`]) {
+    const links = connectorLinksIn(text, "https://agent.example.com");
+    assert.equal(links.length, 1, text);
+    assert.equal(stripConnectorLinks(text, links).includes("https://"), false, text);
+  }
+});

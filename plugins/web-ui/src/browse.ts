@@ -14,6 +14,7 @@ import {
   type IconNode,
 } from "lucide";
 import { deepLinkPath, isPlainLeftClick, UI_BASE } from "./deep-link";
+import { t } from "./i18n.ts";
 import { nextGridIndex } from "./grid-nav";
 import { ADMIN_HOME_URL, appState, can, switchView } from "./shell";
 import { icon } from "./icons";
@@ -42,24 +43,24 @@ export function destinations(): Destination[] {
     blurb,
   });
   const list: Destination[] = [
-    to("contexts", Boxes, "Contexts", "Channels, group chats, and workspace settings"),
-    to("files", Files, "Files", "Everything you and QM have shared"),
-    to("crons", Clock, "Crons", "Work that runs on a schedule"),
-    to("webhooks", Webhook, "Webhooks", "Inbound events that wake QM"),
-    to("keychain", KeyRound, "Keychain", "Connected accounts and credentials"),
-    to("apps", Rocket, "Apps", "What QM has shipped for you"),
-    to("memory", Brain, "Memory", "What QM remembers about your work"),
-    to("skills", Box, "Skills", "Reusable procedures QM can follow"),
-    to("personas", Bot, "Bots", "Reusable roles you can chat with"),
+    to("contexts", Boxes, t("Contexts"), t("Channels, group chats, and workspace settings")),
+    to("files", Files, t("Files"), t("Everything you and QM have shared")),
+    to("crons", Clock, t("Crons"), t("Work that runs on a schedule")),
+    to("webhooks", Webhook, t("Webhooks"), t("Inbound events that wake QM")),
+    to("keychain", KeyRound, t("Keychain"), t("Connected accounts and credentials")),
+    to("apps", Rocket, t("Apps"), t("What QM has shipped for you")),
+    to("memory", Brain, t("Memory"), t("What QM remembers about your work")),
+    to("skills", Box, t("Skills"), t("Reusable procedures QM can follow")),
+    to("personas", Bot, t("Bots"), t("Reusable roles you can chat with")),
   ];
-  if (can("loops")) list.push(to("loops", Repeat, "Loops", "Standing work QM keeps pushing forward"));
+  if (can("loops")) list.push(to("loops", Repeat, t("Loops"), t("Standing work QM keeps pushing forward")));
   if (can("admin") || can("owner")) {
     list.push({
       view: null,
       href: can("admin") ? ADMIN_HOME_URL : ADMIN_HOME_URL.replace(/\/history$/, "/governance"),
       glyph: ShieldUser,
-      label: "Admin",
-      blurb: "Org settings, people, and policy",
+      label: t("Admin"),
+      blurb: t("Org settings, people, and policy"),
     });
   }
   return list;
@@ -173,12 +174,12 @@ function paletteTpl(): TemplateResult {
         if (e.target === e.currentTarget) closeBrowse();
       }}
     >
-      <div class="chat-search-palette browse-palette" role="dialog" aria-label="Browse" @keydown=${onGridKeydown}>
+      <div class="chat-search-palette browse-palette" role="dialog" aria-label=${t("Browse")} @keydown=${onGridKeydown}>
         <div class="chat-search-inputrow browse-head">
-          <span class="browse-title">Browse</span>
+          <span class="browse-title">${t("Browse")}</span>
           <span class="chat-search-kbd">esc</span>
         </div>
-        <div class="browse-grid" role="group" aria-label="Destinations">${browseDestinations().map(tile)}</div>
+        <div class="browse-grid" role="group" aria-label=${t("Destinations")}>${browseDestinations().map(tile)}</div>
       </div>
     </div>
   `;

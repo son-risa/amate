@@ -3,6 +3,7 @@ import "./instrument.ts";
 import { coreRememberedSessions } from "./sessions.ts";
 import { createServer } from "node:http";
 import { destroyIfRequestFailed, json, logUnansweredCloses } from "../../chassis/src/http.ts";
+import { nodeEnvIsProduction } from "../../chassis/src/env.ts";
 import { bootProblems, readConfig } from "./config.ts";
 import { coreClaimStore } from "../../chassis/src/claims.ts";
 import { signedHeaders, withSourceAuthNonce } from "../../chassis/src/core-client.ts";
@@ -12,7 +13,7 @@ import { loadSigningKey } from "./keys.ts";
 import { TokenSigner } from "./tokens.ts";
 import { createAuthHandler } from "./server.ts";
 
-const IS_PROD = process.env.NODE_ENV === "production";
+const IS_PROD = nodeEnvIsProduction();
 const CFG = readConfig(process.env);
 
 export function bootChecks(): void {

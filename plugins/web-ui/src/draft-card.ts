@@ -1,6 +1,7 @@
 import "@mariozechner/mini-lit/dist/CopyButton.js";
 import type { CopyButton } from "@mariozechner/mini-lit/dist/CopyButton.js";
 import { LitElement, html } from "lit";
+import { t } from "./i18n.ts";
 import { attachTooltip, hideTooltip } from "./tooltip.ts";
 
 export class DraftCard extends LitElement {
@@ -22,8 +23,8 @@ export class DraftCard extends LitElement {
     await copy?.updateComplete;
     const button = copy?.querySelector("button");
     if (!this.isConnected || !button) return;
-    button.setAttribute("aria-label", "Copy draft");
-    attachTooltip(button, "Copy draft");
+    button.setAttribute("aria-label", t("Copy draft"));
+    attachTooltip(button, t("Copy draft"));
   }
 
   disconnectedCallback(): void {
@@ -35,7 +36,7 @@ export class DraftCard extends LitElement {
   render() {
     const text = this.text.replace(/\n+$/, "");
     return html`<div class="draft-card-header">
-        <span class="draft-card-label">Draft</span>
+        <span class="draft-card-label">${t("Draft")}</span>
         <copy-button .text=${text} title=""></copy-button>
       </div>
       <div class="draft-card-body">${text}</div>`;

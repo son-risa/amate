@@ -3,7 +3,7 @@ import { reportHandledError } from "./browser-errors";
 import { api } from "./core-fetch";
 import { inDesktopApp } from "./desktop-computer";
 import { appState, can } from "./shell-state";
-import { brandName } from "./ui";
+import { t } from "./i18n.ts";
 
 export interface ReplyNotice {
   sessionId: string;
@@ -84,32 +84,33 @@ export function notificationPrompt(): TemplateResult | typeof nothing {
   return html`
     <div class="top-banner notify" role="status">
       <span
-        >Get a notification when someone mentions you or ${brandName()} needs you in a conversation you aren't
-        viewing.</span
+        >${t("Get a notification when someone mentions you or QM needs you in a conversation you aren't viewing.")}</span
       >
-      <button class="top-banner-action" type="button" @click=${() => void turnOnNotifications()}>Turn on</button>
-      <button class="top-banner-action" type="button" @click=${dismissPrompt}>Not now</button>
+      <button class="top-banner-action" type="button" @click=${() => void turnOnNotifications()}>
+        ${t("Turn on")}
+      </button>
+      <button class="top-banner-action" type="button" @click=${dismissPrompt}>${t("Not now")}</button>
     </div>
   `;
 }
 
 const notificationNote = (): string =>
   Notification.permission === "granted"
-    ? "On in this app."
-    : `Get a notification when someone mentions you or ${brandName()} needs you in a conversation you aren't viewing.`;
+    ? t("On in this app.")
+    : t("Get a notification when someone mentions you or QM needs you in a conversation you aren't viewing.");
 
 export function notificationsSettingsRow(): TemplateResult | typeof nothing {
   if (!offered()) return nothing;
   return html`
     <div class="settings-row">
       <div class="settings-row-copy">
-        <div class="settings-row-title">Notifications</div>
+        <div class="settings-row-title">${t("Notifications")}</div>
         <div class="settings-row-note">${notificationNote()}</div>
       </div>
       ${
         canNotify() && Notification.permission === "default"
           ? html`<button class="btn settings-row-action" type="button" @click=${() => void turnOnNotifications()}>
-              Turn on
+              ${t("Turn on")}
             </button>`
           : nothing
       }

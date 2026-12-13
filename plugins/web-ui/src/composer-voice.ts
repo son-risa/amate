@@ -3,6 +3,7 @@ import { html, nothing, type TemplateResult } from "lit";
 import { ref } from "lit/directives/ref.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { AudioLines, Check, Mic, MicOff, X } from "lucide";
+import { serverText, t } from "./i18n.ts";
 import { icon } from "./icons";
 import { can } from "./shell-state";
 import { tip } from "./tooltip";
@@ -179,18 +180,24 @@ export function composerVoice(host: ComposerVoiceHost): ComposerVoice {
   function dictationPanel(): TemplateResult {
     const now = phase();
     let status = "";
-    if (now === "requesting") status = "Waiting for the microphone…";
-    if (now === "transcribing") status = "Transcribing…";
+    if (now === "requesting") status = t("Waiting for the microphone…");
+    if (now === "transcribing") status = t("Transcribing…");
     return html`<div
       class="composer-toolbar composer-voice ${now}"
       style=${styleMap({ minHeight: `${height}px` })}
       role="group"
-      aria-label="Dictation"
+      aria-label=${t("Dictation")}
       tabindex="-1"
       ${ref(focusPanel)}
       @keydown=${dictationKey}
     >
-      <button class="icon-btn" type="button" aria-label="Discard recording" ${tip("Discard")} @click=${discard}>
+      <button
+        class="icon-btn"
+        type="button"
+        aria-label=${t("Discard recording")}
+        ${tip(t("Discard"))}
+        @click=${discard}
+      >
         ${icon(X, 18)}
       </button>
       <div class="voice-track">
@@ -200,8 +207,8 @@ export function composerVoice(host: ComposerVoiceHost): ComposerVoice {
       <button
         class="send-btn"
         type="button"
-        aria-label="Finish dictation"
-        ${tip("Done")}
+        aria-label=${t("Finish dictation")}
+        ${tip(t("Done"))}
         ?disabled=${now !== "recording"}
         @click=${() => void finish()}
       >
@@ -211,9 +218,9 @@ export function composerVoice(host: ComposerVoiceHost): ComposerVoice {
   }
 
   function callStatus(active: VoiceCall): TemplateResult {
-    if (active.phase === "connecting") return sheenLabel("Connecting…", true);
-    if (active.muted) return sheenLabel("Muted", false);
-    return active.working ? sheenLabel("Working on it…", true) : sheenLabel("Listening", false);
+    if (active.phase === "connecting") return sheenLabel(t("Connecting…"), true);
+    if (active.muted) return sheenLabel(t("Muted"), false);
+    return active.working ? sheenLabel(t("Working on it…"), true) : sheenLabel(t("Listening"), false);
   }
 
   function callPanel(active: VoiceCall): TemplateResult {
@@ -222,25 +229,27 @@ export function composerVoice(host: ComposerVoiceHost): ComposerVoice {
       class="composer-toolbar composer-voice"
       style=${styleMap({ minHeight: `${height}px` })}
       role="group"
-      aria-label=${`Talk to ${brandName()}`}
+      aria-label=${t("Talk to {name}", { name: brandName() })}
     >
       <canvas class="voice-mark" aria-hidden="true" ${ref(markRef)}></canvas>
       <div class="voice-call-text">
         <span class="voice-call-status" role="status">${callStatus(active)}</span>
-        <span class="voice-call-note">Audio goes to OpenAI while connected. Tasks stay in ${brandName()}.</span>
+        <span class="voice-call-note"
+          >${t("Audio goes to OpenAI while connected. Tasks stay in {name}.", { name: brandName() })}</span
+        >
       </div>
       <button
         class="icon-btn"
         type="button"
-        aria-label=${active.muted ? "Unmute" : "Mute"}
+        aria-label=${active.muted ? t("Unmute") : t("Mute")}
         aria-pressed=${active.muted ? "true" : "false"}
-        ${tip(active.muted ? "Unmute" : "Mute")}
+        ${tip(active.muted ? t("Unmute") : t("Mute"))}
         ?disabled=${!live}
         @click=${() => active.setMuted(!active.muted)}
       >
         ${icon(active.muted ? MicOff : Mic, 18)}
       </button>
-      <button class="stop-btn" type="button" aria-label="End voice" ${tip("End")} @click=${hangUp}>
+      <button class="stop-btn" type="button" aria-label=${t("End voice")} ${tip(t("End"))} @click=${hangUp}>
         ${icon(X, 16)}
       </button>
     </div>`;
@@ -255,8 +264,8 @@ export function composerVoice(host: ComposerVoiceHost): ComposerVoice {
           ? html`<button
               class="icon-btn composer-voice-btn"
               type="button"
-              aria-label="Dictate"
-              ${tip("Dictate")}
+              aria-label=${t("Dictate")}
+              ${tip(t("Dictate"))}
               ?disabled=${blocked}
               @click=${() => void dictate()}
             >
@@ -268,8 +277,8 @@ export function composerVoice(host: ComposerVoiceHost): ComposerVoice {
           ? html`<button
               class="icon-btn composer-voice-btn"
               type="button"
-              aria-label=${`Talk to ${brandName()}`}
-              ${tip(`Talk to ${brandName()}`)}
+              aria-label=${t("Talk to {name}", { name: brandName() })}
+              ${tip(t("Talk to {name}", { name: brandName() }))}
               ?disabled=${blocked}
               @click=${() => void talk()}
             >
@@ -284,11 +293,13 @@ export function composerVoice(host: ComposerVoiceHost): ComposerVoice {
     },
     notice() {
       const state = dictation?.state;
-      if (state?.phase === "error") return html`<div class="composer-error" role="alert">${state.message}</div>`;
+      if (state?.phase === "error")
+        return html`<div class="composer-error" role="alert">${serverText(state.message)}</div>`;
       if (!call?.message || calling()) return nothing;
+      const said = serverText(call.message);
       return call.phase === "failed"
-        ? html`<div class="composer-error" role="alert">${call.message}</div>`
-        : html`<div class="composer-note">${call.message}</div>`;
+        ? html`<div class="composer-error" role="alert">${said}</div>`
+        : html`<div class="composer-note">${said}</div>`;
     },
     reset() {
       dictation?.cancel();

@@ -223,6 +223,22 @@ test("sanitizeReturnTo with an apps domain admits exactly one-label app subdomai
   assert.equal(sanitizeReturnTo("/web-ui/?x=1", origin, apps), "/web-ui/?x=1", "portal-relative paths still pass");
 });
 
+test("sanitizeReturnTo in the sibling layout never sends sign-in to a reserved name or back as an app on the portal's own host", () => {
+  const origin = "https://app.example.com";
+  const apps = "example.com";
+  const reserved = new Set(["www", "api"]);
+  assert.equal(sanitizeReturnTo("https://notes.example.com/x", origin, apps, reserved), "https://notes.example.com/x");
+  for (const bad of [
+    "https://www.example.com/",
+    "https://WWW.example.com/",
+    "https://api.example.com/x",
+    "https://app.example.com/x",
+  ]) {
+    assert.equal(sanitizeReturnTo(bad, origin, apps, reserved), "/", `expected "/" for ${bad}`);
+  }
+  assert.equal(sanitizeReturnTo("/web-ui/", origin, apps, reserved), "/web-ui/");
+});
+
 test("setCookie/clearCookie carry a Domain attribute only when asked", () => {
   assert.match(
     setCookie("portal_session", "v", { secure: true, domain: "agent.example.com" }),

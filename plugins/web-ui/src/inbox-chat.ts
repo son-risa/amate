@@ -5,6 +5,7 @@ import { disposeConversation, openThreadPane } from "./conversations";
 import { appState, can } from "./shell-state";
 import type { AssistantSidebarContext } from "./assistant-sidebar";
 import { brandName } from "./ui";
+import { t } from "./i18n.ts";
 
 class InboxChat extends LitElement {
   static properties = { context: { attribute: false } };
@@ -40,8 +41,8 @@ class InboxChat extends LitElement {
         visible: () => this.isConnected && this.element?.isConnected === true,
         inbox: { context: () => this.context },
       },
-      { placeholder: `Ask ${brandName()} about your inbox`, runtimeAccount: "company" },
-      "Inbox",
+      { placeholder: t("Ask {name} about your inbox", { name: brandName() }), runtimeAccount: "company" },
+      t("Inbox"),
     );
   }
 
@@ -70,6 +71,6 @@ export function inboxChat(
     .context=${context}
     class="inbox-index-chat"
     role="complementary"
-    aria-label="Inbox assistant"
+    aria-label=${t("Inbox assistant")}
   ></qm-inbox-chat>`;
 }

@@ -34,7 +34,7 @@ function ensureLoading(): void {
     import("hljs-real-sql"),
     import("hljs-real-markdown"),
   ])
-    .then(([core, ...langs]: Array<{ default: unknown }>) => {
+    .then(([core, ...langs]) => {
       const hljs = core.default as Hljs;
       LANGS.forEach((name, i) => hljs.registerLanguage(name, (langs[i] as { default: unknown }).default));
       for (const [alias, target] of Object.entries(LANG_ALIASES)) {

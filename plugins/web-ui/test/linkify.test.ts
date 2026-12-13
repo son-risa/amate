@@ -77,3 +77,22 @@ test("several mentions each become their own segment", () => {
 test("a lone @ is left as text", () => {
   assert.deepEqual(splitMentions("meet @ 3pm"), [{ kind: "text", text: "meet @ 3pm" }]);
 });
+
+test("full-width punctuation after a URL in Japanese prose ends the link", () => {
+  assert.deepEqual(splitLinks("エラーの詳細（https://example.com/s/1）。もう一度"), [
+    { kind: "text", text: "エラーの詳細（" },
+    { kind: "link", href: "https://example.com/s/1" },
+    { kind: "text", text: "）。もう一度" },
+  ]);
+});
+
+test("kanji in a URL path stay inside the link", () => {
+  assert.deepEqual(splitLinks("https://ja.wikipedia.org/wiki/日本 を見て"), [
+    { kind: "link", href: "https://ja.wikipedia.org/wiki/日本" },
+    { kind: "text", text: " を見て" },
+  ]);
+  assert.deepEqual(splitLinks("https://ja.wikipedia.org/wiki/佐々木〜ｱｲ を見て"), [
+    { kind: "link", href: "https://ja.wikipedia.org/wiki/佐々木〜ｱｲ" },
+    { kind: "text", text: " を見て" },
+  ]);
+});

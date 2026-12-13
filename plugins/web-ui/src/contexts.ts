@@ -1,6 +1,7 @@
 import { reportHandledError } from "./browser-errors";
 import { isSharedChatScope } from "../../chassis/src/shared-chat-scope";
 import { previewFile } from "./file-open.ts";
+import { t } from "./i18n.ts";
 import { sharedScopeGlyph } from "./people-results";
 import { html, nothing, render, type TemplateResult } from "lit";
 import { ArrowLeft, Boxes, Hash, Lock, MessageSquare, Plus, Search, User, Users, type IconNode } from "lucide";
@@ -20,7 +21,15 @@ import { actionSnippet, fieldSelect, formatBytes, menuSelect, relTime } from "./
 import { chatSurfaceMark } from "./surface-mark";
 import { icon } from "./icons";
 import { appState, replacePanePreservingFocus, switchView, syncUrlFromState } from "./shell";
-import { groupDmTitle, loadScopeSessions, openSession, refreshSessions, sessionsState, startNewChat } from "./sessions";
+import {
+  groupDmTitle,
+  loadScopeSessions,
+  openSession,
+  refreshSessions,
+  sessionTitle,
+  sessionsState,
+  startNewChat,
+} from "./sessions";
 import { activityOf, sidebarSessions, surfaceOf } from "./session-list";
 import type { WebhookView } from "./webhooks";
 import type { CronView } from "./crons";
@@ -130,7 +139,7 @@ export async function renderContexts(): Promise<void> {
     if (seq !== appState.viewRenderSeq || appState.currentView !== "contexts") return;
   } catch (e) {
     if (seq !== appState.viewRenderSeq || appState.currentView !== "contexts") return;
-    contextsNotice = errMessage(e, "Failed to load contexts.");
+    contextsNotice = errMessage(e, t("Failed to load contexts."));
   }
   contextsLoading = false;
   if (contextsState.selected && contextsState.list.some((c) => c.scopeId === contextsState.selected)) {
@@ -149,18 +158,18 @@ export async function renderContexts(): Promise<void> {
 
 function contextMeta(c: CoreContext): { title: string; sub: string; glyph: IconNode } {
   if (c.kind === "personal") {
-    return { title: "Personal", sub: "Just you. Your web chats and DMs with the agent live here.", glyph: User };
+    return { title: t("Personal"), sub: t("Just you. Your web chats and DMs with the agent live here."), glyph: User };
   }
   if (c.kind === "group") {
     return {
-      title: sharedContextLabel(c.scopeId, c.name) ?? "Group DM",
-      sub: "Shared with everyone in this group conversation.",
+      title: sharedContextLabel(c.scopeId, c.name) ?? t("Group DM"),
+      sub: t("Shared with everyone in this group conversation."),
       glyph: Users,
     };
   }
   return {
-    title: sharedContextLabel(c.scopeId, c.name) ?? "Channel",
-    sub: "Shared with everyone in this channel.",
+    title: sharedContextLabel(c.scopeId, c.name) ?? t("Channel"),
+    sub: t("Shared with everyone in this channel."),
     glyph: Hash,
   };
 }
@@ -206,8 +215,8 @@ function metaForScope(scopeId: string | null, fallbackName?: string | null): { t
   const shared = sharedContextLabel(scopeId, fallbackName ?? scopeName(scopeId));
   if (shared) return { title: shared, glyph: sharedScopeGlyph(scopeId) };
   if (scopeId?.startsWith("personal:") && scopeId !== personalScopeId())
-    return { title: "Shared personal space", glyph: User };
-  return { title: fallbackName?.trim() || "Personal", glyph: User };
+    return { title: t("Shared personal space"), glyph: User };
+  return { title: fallbackName?.trim() || t("Personal"), glyph: User };
 }
 
 export function scopeTitle(scopeId: string | null, fallbackName?: string | null): string {
@@ -229,7 +238,7 @@ export function scopeGlyph(scopeId: string | null, fallbackName?: string | null)
 
 export function scopeChip(scopeId: string | null, fallbackName?: string | null): TemplateResult {
   const { title, glyph } = metaForScope(scopeId, fallbackName);
-  return html`<span class="scope-chip" ${tip(`In ${title}`)}
+  return html`<span class="scope-chip" ${tip(t("In {title}", { title }))}
     >${icon(glyph, 12)}<span dir="auto">${title.replace(/^#/, "")}</span></span
   >`;
 }
@@ -237,12 +246,12 @@ export function scopeChip(scopeId: string | null, fallbackName?: string | null):
 export function scopeFilterControl(current: string | null, onSelect: (scopeId: string | null) => void): TemplateResult {
   return menuSelect({
     value: current,
-    prefix: "Filter by: ",
-    ariaLabel: "Filter by context",
+    prefix: t("Filter by: "),
+    ariaLabel: t("Filter by context"),
     className: "scope-filter",
     onSelect,
     options: [
-      { value: null, label: "All contexts", glyph: Boxes },
+      { value: null, label: t("All contexts"), glyph: Boxes },
       ...contextsState.list.map((c) => ({
         value: c.scopeId,
         label: contextMeta(c).title,
@@ -270,7 +279,7 @@ function drawContexts(): void {
 }
 
 function gridTpl(): TemplateResult {
-  const status = contextsNotice || (contextsLoading && contextsState.list.length === 0 ? "Loading contexts…" : "");
+  const status = contextsNotice || (contextsLoading && contextsState.list.length === 0 ? t("Loading contexts…") : "");
   const q = contextsQuery.trim().toLowerCase();
   const matches = (context: CoreContext) => {
     const meta = contextMeta(context);
@@ -282,8 +291,8 @@ function gridTpl(): TemplateResult {
   const contexts = contextsState.list.filter(matches);
   const groupOf = (context: CoreContext) => (context.kind === "personal" ? "personal" : "shared");
   const groups = [
-    { key: "personal", label: "Personal" },
-    { key: "shared", label: "Shared" },
+    { key: "personal", label: t("Personal") },
+    { key: "shared", label: t("Shared") },
   ]
     .map((g) => ({ ...g, items: contexts.filter((context) => groupOf(context) === g.key) }))
     .filter((g) => g.items.length > 0);
@@ -303,20 +312,20 @@ function gridTpl(): TemplateResult {
     </div>`;
   else if (!contextsLoading) {
     contextList = html`<div class="empty compact project-empty">
-      ${filtered ? "No contexts match your search." : "No contexts yet."}
+      ${filtered ? t("No contexts match your search.") : t("No contexts yet.")}
     </div>`;
   }
   return html`
     <div class="project-grid-content">
       <div class="list-page-head">
-        <h1 class="pane-title">Contexts</h1>
+        <h1 class="pane-title">${t("Contexts")}</h1>
         <label class="list-search"
-          >${icon(Search, 16)}<span class="sr-only">Search contexts</span
+          >${icon(Search, 16)}<span class="sr-only">${t("Search contexts")}</span
           ><input
             data-focus-key="contexts-search"
             type="search"
-            aria-label="Search contexts"
-            placeholder="Search contexts…"
+            aria-label=${t("Search contexts")}
+            placeholder=${t("Search contexts…")}
             .value=${contextsQuery}
             @input=${(event: InputEvent) => {
               contextsQuery = (event.currentTarget as HTMLInputElement).value;
@@ -326,14 +335,17 @@ function gridTpl(): TemplateResult {
       </div>
       <div class="list-toolbar">
         <label class="list-select"
-          ><span>Show</span>${fieldSelect({
+          ><span>${t("Show")}</span>${fieldSelect({
             compact: true,
             value: contextsWorkspaceFilter,
             onChange: (value) => {
               contextsWorkspaceFilter = value as typeof contextsWorkspaceFilter;
               drawContexts();
             },
-            options: [html`<option value="active">Active only</option>`, html`<option value="all">Everything</option>`],
+            options: [
+              html`<option value="active">${t("Active only")}</option>`,
+              html`<option value="all">${t("Everything")}</option>`,
+            ],
           })}</label
         >
       </div>
@@ -344,13 +356,16 @@ function gridTpl(): TemplateResult {
 
 function contextRow(c: CoreContext): TemplateResult {
   const { title, glyph } = contextMeta(c);
-  const count = c.sessionCount === 1 ? "1 conversation" : `${c.sessionCount} conversations`;
-  const meta = [count, c.lastActivityAt ? `active ${relTime(c.lastActivityAt)}` : ""].filter(Boolean).join(" · ");
+  const count =
+    c.sessionCount === 1 ? t("{n} conversation", { n: c.sessionCount }) : t("{n} conversations", { n: c.sessionCount });
+  const meta = [count, c.lastActivityAt ? t("active {when}", { when: relTime(c.lastActivityAt) }) : ""]
+    .filter(Boolean)
+    .join(" · ");
   return html`
     <button class="context-row" type="button" @click=${() => selectContext(c.scopeId)}>
       <span class="context-glyph">${icon(glyph, 15)}</span>
       <span class="context-row-title" dir="auto">${title}</span>
-      ${c.isPrivate ? html`<span class="context-lock" ${tip("Private channel")}>${icon(Lock, 12)}</span>` : nothing}
+      ${c.isPrivate ? html`<span class="context-lock" ${tip(t("Private channel"))}>${icon(Lock, 12)}</span>` : nothing}
       ${c.kind === "group" ? groupAvatarStackTpl(c.groupMembers ?? [], "context-row-avatars") : nothing}
       <span class="context-row-meta">${meta}</span>
     </button>
@@ -368,17 +383,17 @@ function detailTpl(c: CoreContext): TemplateResult {
   return html`
     <div class="context-detail">
       <button class="context-back" type="button" @click=${() => selectContext(null)}>
-        ${icon(ArrowLeft, 15)}<span>Contexts</span>
+        ${icon(ArrowLeft, 15)}<span>${t("Contexts")}</span>
       </button>
       <div class="context-detail-head">
         <span class="context-glyph large">${icon(glyph, 22)}</span>
         <div class="context-detail-titles">
           <h1 class="pane-title">
             ${title}
-            ${c.isPrivate ? html`<span class="context-lock" ${tip("Private channel")}>${icon(Lock, 14)}</span>` : nothing}
+            ${c.isPrivate ? html`<span class="context-lock" ${tip(t("Private channel"))}>${icon(Lock, 14)}</span>` : nothing}
           </h1>
           <div class="context-sub">
-            ${`${sub} The agent's files and memory here are separate from your other contexts.`}
+            ${`${sub} ${t("The agent's files and memory here are separate from your other contexts.")}`}
           </div>
         </div>
         <div class="context-detail-actions">
@@ -389,13 +404,13 @@ function detailTpl(c: CoreContext): TemplateResult {
                     type="button"
                     @click=${() => void openFromContext(pinned[0]!)}
                   >
-                    ${icon(MessageSquare, 15)}<span>Chat</span>
+                    ${icon(MessageSquare, 15)}<span>${t("Chat")}</span>
                   </button>
                   <button class="btn context-new-chat" type="button" @click=${() => startChatIn(c)}>
-                    ${icon(Plus, 15)}<span>New chat</span>
+                    ${icon(Plus, 15)}<span>${t("New chat")}</span>
                   </button>`
               : html`<button class="btn primary context-new-chat" type="button" @click=${() => startChatIn(c)}>
-                  ${icon(Plus, 15)}<span>New chat</span>
+                  ${icon(Plus, 15)}<span>${t("New chat")}</span>
                 </button>`
           }
         </div>
@@ -408,10 +423,9 @@ function detailTpl(c: CoreContext): TemplateResult {
               ? html`
                   <section class="context-panel context-project-empty">
                     <span class="context-glyph large" aria-hidden="true">${icon(glyph, 22)}</span>
-                    <h2>This context is ready for work</h2>
+                    <h2>${t("This context is ready for work")}</h2>
                     <p>
-                      Start a conversation with New chat. Files, automations, and other work created there will stay
-                      scoped to this context.
+                      ${t("Start a conversation with New chat. Files, automations, and other work created there will stay scoped to this context.")}
                     </p>
                   </section>
                 `
@@ -423,7 +437,7 @@ function detailTpl(c: CoreContext): TemplateResult {
                           aria-labelledby="context-pinned-title"
                         >
                           <div class="context-panel-heading">
-                            <h2 class="context-panel-title" id="context-pinned-title">Pinned</h2>
+                            <h2 class="context-panel-title" id="context-pinned-title">${t("Pinned")}</h2>
                             <span class="context-panel-count">${pinned.length}</span>
                           </div>
                           <div class="context-session-list">
@@ -439,7 +453,7 @@ function detailTpl(c: CoreContext): TemplateResult {
                           aria-labelledby="context-conversations-title"
                         >
                           <div class="context-panel-heading">
-                            <h2 class="context-panel-title" id="context-conversations-title">Conversations</h2>
+                            <h2 class="context-panel-title" id="context-conversations-title">${t("Conversations")}</h2>
                             ${unpinned.length ? html`<span class="context-panel-count">${unpinned.length}</span>` : nothing}
                           </div>
                           ${
@@ -447,7 +461,7 @@ function detailTpl(c: CoreContext): TemplateResult {
                               ? html`<div class="context-session-list">
                                   ${unpinned.map((s) => contextSessionRow(s, c.scopeId, false))}
                                 </div>`
-                              : html`<div class="context-inline-empty">No conversations yet.</div>`
+                              : html`<div class="context-inline-empty">${t("No conversations yet.")}</div>`
                           }
                         </section>`
                       : nothing
@@ -456,7 +470,7 @@ function detailTpl(c: CoreContext): TemplateResult {
                 `
           }
         </div>
-        <aside class="context-settings" aria-label="Context settings">
+        <aside class="context-settings" aria-label=${t("Context settings")}>
           ${contextModelSection(c.scopeId)} ${channelHeaderSection(c.scopeId)} ${ambientPolicySection(c.scopeId)}
         </aside>
       </div>
@@ -482,7 +496,7 @@ function resourceSections(scopeId: string): TemplateResult | typeof nothing {
   const r = contextsState.resources;
   if (!r) {
     return contextsState.resourcesLoading
-      ? html`<div class="empty compact">Loading this context's files, webhooks, crons, apps and skills…</div>`
+      ? html`<div class="empty compact">${t("Loading this context's files, webhooks, crons, apps and skills…")}</div>`
       : html``;
   }
   if (
@@ -496,11 +510,12 @@ function resourceSections(scopeId: string): TemplateResult | typeof nothing {
   }
   const manage = r.manageable;
   return html`
-    ${r.files.length ? resourceGroup("Files", r.files.map(fileRow)) : nothing}
+    ${r.files.length ? resourceGroup("files", t("Files"), r.files.map(fileRow)) : nothing}
     ${
       r.skills.length
         ? resourceGroup(
-            "Skills",
+            "skills",
+            t("Skills"),
             r.skills.map((s) => skillRow(s, manage)),
           )
         : nothing
@@ -508,13 +523,14 @@ function resourceSections(scopeId: string): TemplateResult | typeof nothing {
     ${
       r.crons.length
         ? resourceGroup(
-            "Crons",
+            "crons",
+            t("Crons"),
             r.crons.map((c) => cronRow(c, manage)),
           )
         : nothing
     }
-    ${r.webhooks.length ? resourceGroup("Webhooks", r.webhooks.map(webhookRow)) : nothing}
-    ${r.apps.length ? resourceGroup("Apps", r.apps.map(appRow)) : nothing}
+    ${r.webhooks.length ? resourceGroup("webhooks", t("Webhooks"), r.webhooks.map(webhookRow)) : nothing}
+    ${r.apps.length ? resourceGroup("apps", t("Apps"), r.apps.map(appRow)) : nothing}
   `;
 }
 
@@ -523,7 +539,7 @@ const resourceBusy = new Set<string>();
 async function manageCron(id: string, action: "enable" | "disable" | "delete"): Promise<void> {
   const key = `cron:${id}`;
   if (resourceBusy.has(key)) return;
-  if (action === "delete" && !confirm("Delete this cron? This can't be undone.")) return;
+  if (action === "delete" && !confirm(t("Delete this cron? This can't be undone."))) return;
   resourceBusy.add(key);
   drawContexts();
   try {
@@ -532,7 +548,7 @@ async function manageCron(id: string, action: "enable" | "disable" | "delete"): 
     const scope = contextsState.resourcesScope;
     if (scope) await loadScopeResources(scope);
   } catch (e) {
-    contextsState.resourcesNotice = errMessage(e, "Couldn't update that cron.");
+    contextsState.resourcesNotice = errMessage(e, t("Couldn't update that cron."));
   } finally {
     resourceBusy.delete(key);
     drawContexts();
@@ -542,7 +558,7 @@ async function manageCron(id: string, action: "enable" | "disable" | "delete"): 
 async function deleteScopeSkill(id: string): Promise<void> {
   const key = `skill:${id}`;
   if (resourceBusy.has(key)) return;
-  if (!confirm("Delete this skill? This can't be undone.")) return;
+  if (!confirm(t("Delete this skill? This can't be undone."))) return;
   resourceBusy.add(key);
   drawContexts();
   try {
@@ -550,15 +566,14 @@ async function deleteScopeSkill(id: string): Promise<void> {
     const scope = contextsState.resourcesScope;
     if (scope) await loadScopeResources(scope);
   } catch (e) {
-    contextsState.resourcesNotice = errMessage(e, "Couldn't delete that skill.");
+    contextsState.resourcesNotice = errMessage(e, t("Couldn't delete that skill."));
   } finally {
     resourceBusy.delete(key);
     drawContexts();
   }
 }
 
-function resourceGroup(label: string, rows: TemplateResult[]): TemplateResult {
-  const view = label.toLowerCase();
+function resourceGroup(view: string, label: string, rows: TemplateResult[]): TemplateResult {
   const scope = contextsState.resourcesScope;
   const supportsScopeLink = view === "files" || view === "apps";
   const href = `${UI_BASE}/${encodeURIComponent(view)}${scope && supportsScopeLink ? `?scope=${encodeURIComponent(scope)}` : ""}`;
@@ -566,7 +581,7 @@ function resourceGroup(label: string, rows: TemplateResult[]): TemplateResult {
     <section class="context-panel context-resource-group">
       <div class="context-panel-heading context-resource-heading">
         <h2 class="context-panel-title">${label}</h2>
-        <a href=${href}>View all</a>
+        <a href=${href}>${t("View all")}</a>
       </div>
       <div class="context-session-list">${rows}</div>
     </section>
@@ -588,7 +603,7 @@ function fileRow(f: ScopeFile): TemplateResult {
                 @click=${(event: MouseEvent) => previewFile(event, f.name, fileContentUrl(f.id, f.name), f.mimetype)}
                 target="_blank"
                 rel="noreferrer"
-                >Open</a
+                >${t("Open")}</a
               >`
             : nothing
         }
@@ -598,15 +613,15 @@ function fileRow(f: ScopeFile): TemplateResult {
 }
 
 function webhookRow(w: WebhookView): TemplateResult {
-  let lastRun = "never fired";
-  if (w.lastError) lastRun = "error";
+  let lastRun = t("never fired");
+  if (w.lastError) lastRun = t("errored");
   else if (w.lastFiredAt) lastRun = relTime(w.lastFiredAt);
   return html`
     <div class="context-session-row context-resource-row">
       <span class="context-session-title">${actionSnippet(w.action)}</span>
       <span class="context-session-meta">
         <span class="badge">${w.verification.scheme}</span>
-        <span class="badge">${w.enabled ? "enabled" : "disabled"}</span>
+        <span class="badge">${w.enabled ? t("Enabled") : t("Disabled")}</span>
         <span>${lastRun}</span>
       </span>
     </div>
@@ -614,9 +629,9 @@ function webhookRow(w: WebhookView): TemplateResult {
 }
 
 function cronRow(c: CronView, manage = false): TemplateResult {
-  let status = "disabled";
-  if (c.archived) status = "archived";
-  else if (c.enabled) status = "enabled";
+  let status = t("Disabled");
+  if (c.archived) status = t("Archived");
+  else if (c.enabled) status = t("Enabled");
   const busy = resourceBusy.has(`cron:${c.id}`);
   return html`
     <div class="context-session-row context-resource-row">
@@ -634,7 +649,7 @@ function cronRow(c: CronView, manage = false): TemplateResult {
                   ?disabled=${busy}
                   @click=${() => void manageCron(c.id, c.enabled ? "disable" : "enable")}
                 >
-                  ${c.enabled ? "Disable" : "Enable"}
+                  ${c.enabled ? t("Disable") : t("Enable")}
                 </button>
                 <button
                   class="context-resource-action danger"
@@ -642,7 +657,7 @@ function cronRow(c: CronView, manage = false): TemplateResult {
                   ?disabled=${busy}
                   @click=${() => void manageCron(c.id, "delete")}
                 >
-                  Delete
+                  ${t("Delete")}
                 </button>
               `
             : nothing
@@ -668,7 +683,7 @@ function skillRow(s: ScopeSkill, manage = false): TemplateResult {
                 ?disabled=${busy}
                 @click=${() => void deleteScopeSkill(s.id)}
               >
-                Delete
+                ${t("Delete")}
               </button>`
             : nothing
         }
@@ -717,7 +732,7 @@ async function loadScopeResources(scopeId: string): Promise<void> {
     };
   } catch (e) {
     if (stale()) return;
-    contextsState.resourcesNotice = errMessage(e, "Failed to load this context's resources.");
+    contextsState.resourcesNotice = errMessage(e, t("Failed to load this context's resources."));
   } finally {
     if (!stale()) {
       contextsState.resourcesLoading = false;
@@ -740,7 +755,7 @@ async function loadScopePins(scopeId: string): Promise<void> {
     contextsState.canPin = view.canPin === true;
   } catch (e) {
     if (stale()) return;
-    contextsNotice = errMessage(e, "Failed to load pinned conversations.");
+    contextsNotice = errMessage(e, t("Failed to load pinned conversations."));
   } finally {
     if (!stale()) drawContexts();
   }
@@ -759,7 +774,10 @@ async function toggleScopePin(scopeId: string, sessionId: string, pinned: boolea
     }
     if (scopeId === personalScopeId()) void refreshSessions({ silent: true });
   } catch (e) {
-    contextsNotice = errMessage(e, pinned ? "Couldn't unpin that conversation." : "Couldn't pin that conversation.");
+    contextsNotice = errMessage(
+      e,
+      pinned ? t("Couldn't unpin that conversation.") : t("Couldn't pin that conversation."),
+    );
   } finally {
     contextsState.pinsBusyId = null;
     drawContexts();
@@ -774,7 +792,7 @@ function contextSessionRow(s: CoreSession, scopeId: string, pinned: boolean): Te
       <span class="context-session-title" dir="auto">${title}</span>
       <span class="context-session-meta">
         ${surfaceOf(s) === "chat" ? chatSurfaceMark(s, 13, "surface surface-mark") : html`<span class="badge">${surfaceOf(s)}</span>`}
-        ${readOnly ? html`<span class="ro-lock" ${tip("Read-only. Replies happen on the original surface")}>${icon(Lock, 12)}</span>` : nothing}
+        ${readOnly ? html`<span class="ro-lock" ${tip(t("Read-only. Replies happen on the original surface"))}>${icon(Lock, 12)}</span>` : nothing}
         <span>${relTime(activityOf(s))}</span>
       </span>
     </button>
@@ -786,8 +804,10 @@ function contextSessionRow(s: CoreSession, scopeId: string, pinned: boolean): Te
       ${pinToggleButton({
         pinned,
         busy: contextsState.pinsBusyId === s.id,
-        ariaLabel: pinned ? `Unpin ${title}` : `Pin ${title}`,
-        tooltip: pinned ? "Unpin" : "Pin",
+        ariaLabel: pinned
+          ? t("Unpin {title}", { title: sessionTitle(s) })
+          : t("Pin {title}", { title: sessionTitle(s) }),
+        tooltip: pinned ? t("Unpin") : t("Pin"),
         onClick: () => void toggleScopePin(scopeId, s.id, pinned),
       })}
     </div>

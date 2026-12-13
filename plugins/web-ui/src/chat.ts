@@ -9,7 +9,7 @@ import { messageEntrySeqs, highlightMessage } from "./message-link.ts";
 import { appEditSlug } from "../../chassis/src/app-edit";
 import { isConnectionReturn } from "./connection-return";
 import "./onboarding-welcome";
-import { MODEL_BUDGET_SPENT } from "./model-connect";
+import { modelBudgetSpent } from "./model-connect";
 import { setupCardsIn, type SetupCard } from "./setup-cards";
 import { welcomeLayout } from "./welcome-session";
 import { connectorCard } from "./connector-widget";
@@ -25,6 +25,7 @@ import {
 import { dismissGeneratedActivity, loadGeneratedActivities } from "./generated-activities";
 import { playgroundPath, playgroundsIn, type PlaygroundArtifact } from "./playground";
 import { Agent } from "@earendil-works/pi-agent-core";
+import { t } from "./i18n.ts";
 import type { Attachment } from "@earendil-works/pi-web-ui";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import { SlackOutbox } from "./slack-outbox";
@@ -76,7 +77,7 @@ import {
   type IconNode,
 } from "lucide";
 import {
-  APPROVAL_GONE_MESSAGE,
+  approvalGoneMessage,
   messageText,
   continuableMessages,
   hasRecordedRunReply,
@@ -139,6 +140,7 @@ import { withBase, api, fileContentUrl } from "./core-fetch";
 import { approvalRecord } from "./approval-card";
 import {
   buildTimeline,
+  isQuietTool,
   rowArgs,
   rowTool,
   toolBody,
@@ -195,7 +197,7 @@ import { animateDetailsToggle } from "./details-motion";
 import { htmlPreviewCard } from "./html-preview";
 import { filePreviewKind } from "./file-open";
 import { audioPlayer, dataUrl, mediaFeed, mediaKind, openMediaViewer, videoThumb, type MediaItem } from "./media";
-import { checkedReplyStep, createLiveStepLine, currentStep, preStepWork, THINKING_STEP } from "./live-step";
+import { checkedReplyStep, createLiveStepLine, currentStep, preStepWork, thinkingStep } from "./live-step";
 import { appState, renderSidebarTop, syncUrlFromState } from "./shell";
 import { freshThreadRef } from "./shell-state";
 import { contextScope, contextsState, scopeCrumb } from "./contexts";
@@ -259,6 +261,10 @@ import { suggestedActivities } from "./suggested-activities";
 import { reportHandledError } from "./browser-errors.ts";
 import { uiCanvasPanel } from "./ui-canvas";
 
+function resultCount(n: number): string {
+  return n === 1 ? t("{n} result", { n }) : t("{n} results", { n });
+}
+
 installMarkdownSanitizer();
 
 const detachedAgents = new WeakSet<Agent>();
@@ -267,7 +273,17 @@ interface SubagentStop {
   run: number | undefined;
   error?: string;
 }
-const SUBAGENT_STOP_LABEL = { idle: "Stop", stopping: "Stopping…", failed: "Couldn't stop" };
+const TOOL_PAYLOAD_COPY = {
+  command: () => ({ label: undefined, full: t("Show full command"), download: t("Download full command") }),
+  input: () => ({ label: t("Input"), full: t("Show full input"), download: t("Download full input") }),
+  result: () => ({ label: t("Result"), full: t("Show full result"), download: t("Download full result") }),
+};
+
+const SUBAGENT_STOP_LABEL = {
+  idle: () => t("Stop"),
+  stopping: () => t("Stopping…"),
+  failed: () => t("Couldn't stop"),
+};
 interface SettledRowKey {
   day: string;
   index: number;
@@ -283,17 +299,18 @@ interface SettledRowKey {
   forkable: boolean;
   forking: boolean;
   speakerLabel: string | undefined;
+  otherSpeaker: string | undefined;
   edited: boolean;
   deleted: boolean;
   tpl: TemplateResult | typeof nothing;
 }
 const settledRowCache = new WeakMap<object, SettledRowKey>();
-const CHAT_CTAS = [
-  "What can I help with?",
-  "Ahoy, what are we after?",
-  "What are we charting today?",
-  "Where shall we set sail?",
-  "What's the heading, captain?",
+const chatCtas = (): string[] => [
+  t("What can I help with?"),
+  t("Ahoy, what are we after?"),
+  t("What are we charting today?"),
+  t("Where shall we set sail?"),
+  t("What's the heading, captain?"),
 ];
 const CTA_INDEX_KEY = "web-ui:chat-cta";
 const INLINE_PAYLOAD_CHARS = 256_000;
@@ -302,12 +319,12 @@ function nextChatCta(): string {
   let index = 0;
   try {
     const stored = Number(localStorage.getItem(CTA_INDEX_KEY));
-    index = (Number.isInteger(stored) ? stored + 1 : 0) % CHAT_CTAS.length;
+    index = (Number.isInteger(stored) ? stored + 1 : 0) % chatCtas().length;
     localStorage.setItem(CTA_INDEX_KEY, String(index));
   } catch {
     void 0;
   }
-  return CHAT_CTAS[index]!;
+  return chatCtas()[index]!;
 }
 const connectedConnectors = new Set<string>();
 const redrawHooks = new Set<() => void>();
@@ -443,6 +460,13 @@ export function createChatSurface(
     chatState.assistantSpeakerLabel = chatState.labelSpeakers ? brandName() : "";
   }
 
+  function otherSpeakerOf(message: AgentMessage): string | undefined {
+    const { speaker, speakerId } = message as { speaker?: string; speakerId?: string };
+    const viewer = [appState.me?.principalId, appState.me?.user].flatMap((id) => id?.trim().toLowerCase() || []);
+    if (!speakerId || !viewer.length || viewer.includes(speakerId.trim().toLowerCase())) return undefined;
+    return speaker?.trim() || speakerId;
+  }
+
   function assistantSpeaker(message: AgentMessage): { name: string; icon: string | undefined } {
     const name = chatState.assistantSpeakerLabel || brandName();
     if (chatState.forkSession?.surface !== "slack") return { name, icon: undefined };
@@ -455,7 +479,7 @@ export function createChatSurface(
     if (!chatState.labelSpeakers) return undefined;
     const speaker = (message as { speaker?: string }).speaker;
     if (typeof speaker === "string" && speaker.trim()) return speaker.trim();
-    return isSideChatSurface() ? appState.me?.displayName || "You" : undefined;
+    return isSideChatSurface() ? appState.me?.displayName || t("You") : undefined;
   }
 
   function sentByViewer(message: AgentMessage): boolean {
@@ -532,13 +556,13 @@ export function createChatSurface(
       await openListedSession(sourceId);
     } catch (error) {
       reportHandledError("web:open_session", error);
-      ctx.composer.state.error = "Couldn't open that session.";
+      ctx.composer.state.error = t("Couldn't open that session.");
       drawActiveChat();
     }
   }
 
   let ctaThreadRef: string | null | undefined;
-  let ctaText = CHAT_CTAS[0]!;
+  let ctaText = chatCtas()[0]!;
   let workTicker: ReturnType<typeof setInterval> | null = null;
   let liveWorkExpanded = false;
   let liveFoldOpened = false;
@@ -939,7 +963,7 @@ export function createChatSurface(
     try {
       await resolveApproval(decision);
     } catch (err) {
-      if (agent === chatState.agent) ctx.composer.state.error = errMessage(err, "Could not send the approval.");
+      if (agent === chatState.agent) ctx.composer.state.error = errMessage(err, t("Could not send the approval."));
     } finally {
       if (agent === chatState.agent) {
         chatState.resolvingApprovals.delete(decision.requestId);
@@ -973,7 +997,7 @@ export function createChatSurface(
       const submitted = await resolveApproval(decision);
       if (submitted.status === "resumed") unhide = hideDecidedApprovals(ids);
       drawActiveChat(agent);
-      if (submitted.status === "gone" && agent === chatState.agent) ctx.composer.state.error = APPROVAL_GONE_MESSAGE;
+      if (submitted.status === "gone" && agent === chatState.agent) ctx.composer.state.error = approvalGoneMessage();
       if (submitted.status === "resumed" && chatState.normalStreamFn && chatState.onWork)
         await resumeRun(
           agent,
@@ -990,7 +1014,7 @@ export function createChatSurface(
         );
     } catch (err) {
       if (agent === chatState.agent) {
-        ctx.composer.state.error = errMessage(err, "Could not send the approval.");
+        ctx.composer.state.error = errMessage(err, t("Could not send the approval."));
         drawActiveChat(agent);
       }
     } finally {
@@ -1246,7 +1270,8 @@ export function createChatSurface(
     try {
       await (!active.run.input && next && !recorded ? agent.prompt(next.text) : agent.continue());
     } catch (err) {
-      if (agent === chatState.agent) ctx.composer.state.error = errMessage(err, "Could not follow the queued message.");
+      if (agent === chatState.agent)
+        ctx.composer.state.error = errMessage(err, t("Could not follow the queued message."));
     } finally {
       if (agent === chatState.agent) {
         agent.streamFn = normalStreamFn;
@@ -1348,7 +1373,7 @@ export function createChatSurface(
       await completion;
     } catch (err) {
       if (agent === chatState.agent)
-        ctx.composer.state.error = errMessage(err, "Could not reconnect to the running task.");
+        ctx.composer.state.error = errMessage(err, t("Could not reconnect to the running task."));
     } finally {
       if (agent === chatState.agent) {
         agent.streamFn = normalStreamFn;
@@ -1433,8 +1458,8 @@ export function createChatSurface(
     const host = document.createElement("div");
     host.className = "empty compact";
     render(
-      html`<p role="alert">Couldn't load this conversation.</p>
-        <button class="btn" @click=${retry}>Retry</button>`,
+      html`<p role="alert">${t("Couldn't load this conversation.")}</p>
+        <button class="btn" @click=${retry}>${t("Retry")}</button>`,
       host,
     );
     container.replaceChildren(host);
@@ -1578,12 +1603,16 @@ export function createChatSurface(
         ${icon(Pin, 13)}<span class="pinned-strip-count">${pins.length}</span>
         ${
           expanded
-            ? html`<span class="pinned-strip-label">Pinned</span>`
+            ? html`<span class="pinned-strip-label">${t("Pinned")}</span>`
             : html`<div class="pinned-strip-peek">
                 ${markdown(first.text ?? first.preview ?? `entry #${first.entrySeq}`)}
               </div>`
         }
-        <button class="pinned-strip-toggle" aria-expanded=${expanded} title=${expanded ? "Collapse pins" : "Show pins"}>
+        <button
+          class="pinned-strip-toggle"
+          aria-expanded=${expanded}
+          title=${expanded ? t("Collapse pins") : t("Show pins")}
+        >
           ${icon(expanded ? ChevronUp : ChevronDown, 13)}
         </button>
       </div>
@@ -1629,7 +1658,7 @@ export function createChatSurface(
         ?disabled=${chatState.loadingEarlier}
         @click=${() => void loadEarlierMessages()}
       >
-        ${chatState.loadingEarlier ? "Loading earlier messages…" : "Show earlier messages"}
+        ${chatState.loadingEarlier ? t("Loading earlier messages…") : t("Show earlier messages")}
       </button>
     </div>`;
   }
@@ -1692,7 +1721,7 @@ export function createChatSurface(
     const snippet = last ? messageText(last).trim() : "";
     if (tier === "strip") {
       return html`
-        <button type="button" class="pane-strip" ${tip("Expand this pane")} @click=${() => ctx.onExpand?.()}>
+        <button type="button" class="pane-strip" ${tip(t("Expand this pane"))} @click=${() => ctx.onExpand?.()}>
           <span class="pane-strip-text" dir="auto">${now ?? snippet}</span>
           ${icon(Maximize2, 13)}
         </button>
@@ -1700,20 +1729,20 @@ export function createChatSurface(
     }
     return html`
       <section class="pane-card" aria-live="polite">
-        ${now ? html`<div class="pane-card-now"><span class="pane-card-now-label">Now</span><span class="pane-card-now-text" dir="auto">${now}</span></div>` : nothing}
+        ${now ? html`<div class="pane-card-now"><span class="pane-card-now-label">${t("Now")}</span><span class="pane-card-now-text" dir="auto">${now}</span></div>` : nothing}
         ${snippet ? html`<div class="pane-card-last" dir="auto">${snippet}</div>` : nothing}
       </section>
     `;
   }
 
   function paneNowLine(agent: Agent): string | null {
-    if (activePendingApprovals().length) return "Needs your approval";
+    if (activePendingApprovals().length) return t("Needs your approval");
     if (agent.state.isStreaming || chatState.resolvingApprovals.size > 0) {
       const work = chatState.liveWork ?? { status: "thinking", activity: [] };
-      if (runSlot.stopGeneration === runSlot.generation) return "Stopping…";
-      if (currentTextPhase(work)?.phase === "final_answer") return "Responding…";
+      if (runSlot.stopGeneration === runSlot.generation) return t("Stopping…");
+      if (currentTextPhase(work)?.phase === "final_answer") return t("Responding…");
       const summary = liveWorkSummary(work);
-      if (!summary) return "Thinking…";
+      if (!summary) return t("Thinking…");
       return summary.detail ? `${summary.label}: ${summary.detail}` : summary.label;
     }
     return null;
@@ -1816,7 +1845,7 @@ export function createChatSurface(
       onDrop: (event: DragEvent) => void ctx.composer.onDrop(event, agent),
       overlay: ctx.composer.state.dragging
         ? html`<div class="drop-overlay">
-            <div class="drop-overlay-card">${icon(Files, 30)}<span>Drop files or folders to attach</span></div>
+            <div class="drop-overlay-card">${icon(Files, 30)}<span>${t("Drop files or folders to attach")}</span></div>
           </div>`
         : nothing,
     };
@@ -1827,7 +1856,7 @@ export function createChatSurface(
       const slackUrl = sessionSlackUrl(roSession);
       let header: TemplateResult | typeof nothing = nothing;
       if (roSession.surface !== "slack")
-        header = chatHeader(groupDmTitle(roSession), chatSurface ? chatSurface.label : "Read-only", messages, {
+        header = chatHeader(groupDmTitle(roSession), chatSurface ? chatSurface.label : t("Read-only"), messages, {
           shown: 5,
           named: false,
         });
@@ -1855,18 +1884,22 @@ export function createChatSurface(
             slackReply
               ? nothing
               : html`<div class="readonly-banner">
-                  This conversation is read-only here.${chatSurface ? ` Reply in ${chatSurface.label}.` : ""}
+                  ${
+                    chatSurface
+                      ? t("This conversation is read-only here. Reply in {surface}.", { surface: chatSurface.label })
+                      : t("This conversation is read-only here.")
+                  }
                 </div>`
           }
           ${swarmUi.strip(roSession.id)} ${backgroundActivityStrip()}
           ${approvals.length ? ctx.composer.composerApprovalPanel(approvals) : nothing}
-          <section class="chat-scroll readonly-scroll" tabindex="0" aria-label="Conversation">
+          <section class="chat-scroll readonly-scroll" tabindex="0" aria-label=${t("Conversation")}>
             ${pinnedStrip()}
             <div class="message-stack">
               ${inheritedHeader()} ${chatState.earlierCount > 0 ? earlierNotice() : nothing} ${messageContent}
               ${
                 !messages.length && !agent.state.isStreaming
-                  ? html`<div class="empty compact">No readable messages in this conversation.</div>`
+                  ? html`<div class="empty compact">${t("No readable messages in this conversation.")}</div>`
                   : nothing
               }
               ${liveWorkStatus(agent)} ${slackBranchFooter(roSession, agent)}
@@ -1911,7 +1944,7 @@ export function createChatSurface(
             <section
               class="chat-scroll"
               tabindex="0"
-              aria-label="Conversation"
+              aria-label=${t("Conversation")}
               @mouseup=${chatState.ephemeral ? nothing : sideChats.select}
               @mousemove=${chatState.ephemeral ? nothing : sideChats.hover}
               @mouseleave=${chatState.ephemeral ? nothing : sideChats.leave}
@@ -1984,11 +2017,11 @@ export function createChatSurface(
       crumb,
       title,
       parent: parentId
-        ? { title: parent?.title?.trim() || "Parent session", onClick: () => void openSessionById(parentId) }
+        ? { title: parent?.title?.trim() || t("Parent session"), onClick: () => void openSessionById(parentId) }
         : null,
       fork: forkedFrom
         ? {
-            title: forkedFrom.title?.trim() || "another conversation",
+            title: forkedFrom.title?.trim() || t("another conversation"),
             onClick: () => void forkOriginController.navigate(),
           }
         : null,
@@ -2068,7 +2101,7 @@ export function createChatSurface(
     try {
       await agent.continue();
     } catch (err) {
-      if (agent === chatState.agent) ctx.composer.state.error = errMessage(err, "Could not retry the message.");
+      if (agent === chatState.agent) ctx.composer.state.error = errMessage(err, t("Could not retry the message."));
     }
   }
 
@@ -2103,10 +2136,12 @@ export function createChatSurface(
     const forkable = Boolean(!readOnly.active() && chatState.threadRef && chatState.sessionId && chatState.agent);
     const forking = pendingFork !== null;
     const speaker = speakerLabelFor(message);
+    const otherSpeaker = otherSpeakerOf(message);
+    const shownSpeaker = otherSpeaker ?? speaker;
     const speakerLabel =
       message.role === "assistant" && chatState.labelSpeakers
         ? Object.values(assistantSpeaker(message)).join("\n")
-        : `${chatState.labelSpeakers}\n${chatState.groupLayout}\n${speaker ?? ""}\n${(speaker && !sentByViewer(message) && speakerMember(message)?.avatarUrl) || ""}\n${continuedSpeakerRows.has(message)}`;
+        : `${chatState.labelSpeakers}\n${chatState.groupLayout}\n${shownSpeaker ?? ""}\n${(shownSpeaker && !sentByViewer(message) && speakerMember(message)?.avatarUrl) || ""}\n${continuedSpeakerRows.has(message)}`;
     const edited = Boolean((message as { edited?: boolean }).edited);
     const deleted = Boolean((message as { deleted?: boolean }).deleted);
     const day = new Date().toDateString();
@@ -2128,6 +2163,7 @@ export function createChatSurface(
       hit.forkable === forkable &&
       hit.forking === forking &&
       hit.speakerLabel === speakerLabel &&
+      hit.otherSpeaker === otherSpeaker &&
       hit.edited === edited &&
       hit.deleted === deleted
     ) {
@@ -2149,6 +2185,7 @@ export function createChatSurface(
       forkable,
       forking,
       speakerLabel,
+      otherSpeaker,
       edited,
       deleted,
       tpl,
@@ -2175,7 +2212,9 @@ export function createChatSurface(
             data-entry-seqs=${messageEntrySeqs(message).join(" ")}
           >
             ${subagentChip(mail.title, mail.sessionId)}
-            <span class="subagent-mail-note">${SUBAGENT_MAIL_NOTES[mail.kind] ?? mail.kind.replace(/_/g, " ")}</span>
+            <span class="subagent-mail-note"
+              >${SUBAGENT_MAIL_NOTES[mail.kind]?.() ?? mail.kind.replace(/_/g, " ")}</span
+            >
           </article>
         `;
       }
@@ -2186,7 +2225,8 @@ export function createChatSurface(
       const displayText = excerpt && rawText.startsWith(excerpt) ? rawText.slice(excerpt.length) : rawText;
       const attachments = ((message as UserMessageWithAttachments).attachments ?? []) as UserAttachmentView[];
       const sendFailure = (message as { sendFailure?: string }).sendFailure;
-      const speaker = speakerLabelFor(message);
+      const otherSpeaker = otherSpeakerOf(message);
+      const speaker = otherSpeaker ?? speakerLabelFor(message);
       const deleted = Boolean((message as { deleted?: boolean }).deleted);
       const edited = !deleted && Boolean((message as { edited?: boolean }).edited);
       const gallery = attachmentGallery(attachments, userVisual, (attachment) =>
@@ -2196,7 +2236,7 @@ export function createChatSurface(
         ? html`<div class="send-failure">
             <span>${sendFailure}</span>
             <button class="btn compact" type="button" @click=${() => void retryFailedSend(message, index)}>
-              ${icon(RefreshCw, 12)} Retry
+              ${icon(RefreshCw, 12)} ${t("Retry")}
             </button>
           </div>`
         : nothing;
@@ -2212,7 +2252,7 @@ export function createChatSurface(
         });
       return html`
         <article
-          class="message-row user-row ${speaker && !sentByViewer(message) ? "named-user-row" : ""} ${inline ? "steered-row" : ""} ${fromSomeoneElse(message, appState.me?.user) ? "others-row" : ""} ${continuedSpeakerRows.has(message) ? "continued-row" : ""} ${slackOutbox.sending(message) ? "sending-row" : ""}"
+          class="message-row user-row ${speaker && !sentByViewer(message) ? "named-user-row" : ""} ${inline ? "steered-row" : ""} ${otherSpeaker ? "other-speaker" : ""} ${fromSomeoneElse(message, appState.me?.user) ? "others-row" : ""} ${continuedSpeakerRows.has(message) ? "continued-row" : ""} ${slackOutbox.sending(message) ? "sending-row" : ""}"
           data-index=${index}
           data-entry-seqs=${messageEntrySeqs(message).join(" ")}
         >
@@ -2227,7 +2267,7 @@ export function createChatSurface(
               ${edited || deleted ? html`<span class="revision-badge">(${deleted ? "deleted" : "edited"})</span>` : nothing}
             </div>
             <button class="pin-toggle" type="button" hidden aria-expanded="false">
-              <span class="pin-toggle-label">Show more</span>${icon(ChevronDown, 14)}
+              <span class="pin-toggle-label">${t("Show more")}</span>${icon(ChevronDown, 14)}
             </button>
           </div>
           ${reactionChips(slackReactions.onMessage.get(message))} ${failure} ${messageMeta(message, index)}
@@ -2260,15 +2300,22 @@ export function createChatSurface(
       `;
       if (note.note === "notice") return row(html`${note.content}`);
       if (note.note === "goal_cancelled")
-        return row(html`Goal cancelled: <span class="system-note-text">${goalObjectiveLabel(note.content)}</span>`);
+        return row(
+          html`${t("Goal cancelled:")} <span class="system-note-text">${goalObjectiveLabel(note.content)}</span>`,
+        );
       const who = note.byAgent ? brandName() : (note.speaker ?? "The user");
-      const whose = note.byAgent ? "its" : "their";
-      if (note.action === "deleted") return row(html`${who} deleted ${whose} message`);
+      if (note.action === "deleted")
+        return row(
+          html`${note.byAgent ? t("{who} deleted its message", { who }) : t("{who} deleted their message", { who })}`,
+        );
       const preview = slackPreviewText(note.content, charForName);
+      let edited: string;
+      if (note.byAgent)
+        edited = preview ? t("{who} edited its message:", { who }) : t("{who} edited its message", { who });
+      else edited = preview ? t("{who} edited their message:", { who }) : t("{who} edited their message", { who });
       return row(
         html`<span class="system-note-line" title=${preview}
-          >${who} edited ${whose}
-          message${preview ? html`: <span class="system-note-text">${preview}</span>` : nothing}</span
+          >${edited}${preview ? html` <span class="system-note-text">${preview}</span>` : nothing}</span
         >`,
       );
     }
@@ -2306,7 +2353,9 @@ export function createChatSurface(
         !assistantDisplayText(messageText(tail)).trim();
       if (preStep) workView = preStepHead(liveWork);
       if (msg.stopReason === "aborted") {
-        workView = work ? workBlock(work, false, "", "", true) : html`<div class="stopped-head">You stopped</div>`;
+        workView = work
+          ? workBlock(work, false, "", "", true)
+          : html`<div class="stopped-head">${t("You stopped")}</div>`;
       }
       const deliveredFiles = (msg as AssistantWork).deliveredFiles;
       const hasVisibleContent =
@@ -2389,8 +2438,8 @@ export function createChatSurface(
             ? html`<button
                 class="msg-copy"
                 type="button"
-                ${tip("Copy")}
-                aria-label="Copy message"
+                ${tip(t("Copy"))}
+                aria-label=${t("Copy message")}
                 @click=${(e: Event) => void copyText(text, e.currentTarget as HTMLButtonElement)}
               >
                 ${icon(Copy, 13)}${icon(Check, 13)}
@@ -2402,8 +2451,8 @@ export function createChatSurface(
             ? html`<button
                 class="msg-copy"
                 type="button"
-                ${tip("Copy message link")}
-                aria-label="Copy message link"
+                ${tip(t("Copy message link"))}
+                aria-label=${t("Copy message link")}
                 @click=${(e: Event) => void copyText(sessionLink(location.origin, UI_BASE, chatState.sessionId!, messageEntrySeqs(message)[0]), e.currentTarget as HTMLButtonElement)}
               >
                 ${icon(Link2, 13)}${icon(Check, 13)}
@@ -2415,13 +2464,13 @@ export function createChatSurface(
             ? html`<button
                 class="msg-copy msg-fork"
                 type="button"
-                ${tip(pendingFork ? "Forking..." : "Fork conversation from here")}
-                aria-label=${pendingFork?.index === index ? "Forking conversation…" : "Fork conversation from here"}
+                ${tip(pendingFork ? t("Forking...") : t("Fork conversation from here"))}
+                aria-label=${pendingFork?.index === index ? t("Forking conversation…") : t("Fork conversation from here")}
                 ?disabled=${pendingFork !== null}
                 aria-busy=${pendingFork?.index === index ? "true" : "false"}
                 @click=${() => void forkFromMessage(index)}
               >
-                ${pendingFork?.index === index ? waveLoader({ width: 13, height: 13, label: "Forking" }) : icon(GitFork, 13)}
+                ${pendingFork?.index === index ? waveLoader({ width: 13, height: 13, label: t("Forking") }) : icon(GitFork, 13)}
               </button>`
             : nothing
         }
@@ -2466,7 +2515,7 @@ export function createChatSurface(
       );
       renderList();
     } catch (err) {
-      ctx.composer.state.error = errMessage(err, "Could not fork the conversation.");
+      ctx.composer.state.error = errMessage(err, t("Could not fork the conversation."));
     } finally {
       pendingFork = null;
       dropPendingSession(pendingRef);
@@ -2498,9 +2547,9 @@ export function createChatSurface(
     return html`<section class="playground-card">
       <header class="playground-header">
         <span class="playground-title">${icon(Rocket, 16)}<strong>${playground.title}</strong></span>
-        <nav class="playground-actions" aria-label="Playground actions">
-          <a href=${source} target="_blank" rel="noreferrer">${icon(FileText, 14)} Source</a>
-          <a href=${src} target="_blank" rel="noreferrer">${icon(Maximize2, 14)} Open</a>
+        <nav class="playground-actions" aria-label=${t("Playground actions")}>
+          <a href=${source} target="_blank" rel="noreferrer">${icon(FileText, 14)} ${t("Source")}</a>
+          <a href=${src} target="_blank" rel="noreferrer">${icon(Maximize2, 14)} ${t("Open")}</a>
         </nav>
       </header>
       <iframe
@@ -2603,7 +2652,7 @@ export function createChatSurface(
   function turnError(message: AgentMessage, msg: AssistantWork): TemplateResult | typeof nothing {
     if (msg.stopReason !== "error" || !msg.errorMessage) return nothing;
     if (msg.setupCard !== "model_connect") return html`<div class="composer-error inline">${msg.errorMessage}</div>`;
-    if (!offersModelConnect(message)) return html`<div class="composer-note inline">${MODEL_BUDGET_SPENT}.</div>`;
+    if (!offersModelConnect(message)) return html`<div class="composer-note inline">${modelBudgetSpent()}</div>`;
     return html`<div class="settings-card turn-setup-card">
       <qm-model-connect
         card
@@ -2657,7 +2706,9 @@ export function createChatSurface(
     const continuing = isStreaming ? undefined : (message as AssistantWork).continuing;
     return html`${parts}${repeat(cards, (card) => card.callId, setupCard)}${
       continuing
-        ? html`<div class="continuing-note">${icon(RefreshCw, 13)}<span>Continuing: ${continuing}</span></div>`
+        ? html`<div class="continuing-note">
+            ${icon(RefreshCw, 13)}<span>${t("Continuing: {reason}", { reason: continuing })}</span>
+          </div>`
         : nothing
     }`;
   }
@@ -2787,7 +2838,7 @@ export function createChatSurface(
       bgPanel.error = "";
     } catch (e) {
       if (seq !== bgPanel.fetchSeq) return;
-      bgPanel.error = errMessage(e, "Failed to load background activity.");
+      bgPanel.error = errMessage(e, t("Failed to load background activity."));
     } finally {
       if (seq === bgPanel.fetchSeq) {
         bgPanel.loading = false;
@@ -2853,9 +2904,9 @@ export function createChatSurface(
 
   function timeLeft(expiresAt: number): string {
     const mins = Math.round((expiresAt - Date.now()) / 60_000);
-    if (mins <= 0) return "expiring";
-    if (mins < 60) return `${mins}m left`;
-    return `${Math.floor(mins / 60)}h ${mins % 60}m left`;
+    if (mins <= 0) return t("expiring");
+    if (mins < 60) return t("{n}m left", { n: mins });
+    return t("{h}h {m}m left", { h: Math.floor(mins / 60), m: mins % 60 });
   }
 
   function backgroundActivityStrip(): TemplateResult | typeof nothing {
@@ -2876,7 +2927,7 @@ export function createChatSurface(
           @click=${toggleBackgroundPanel}
         >
           ${icon((live ?? row)?.jobs ? Cog : Activity, 13)}<span class="bg-activity-label"
-            >${label ?? "Background activity"}</span
+            >${label ?? t("Background activity")}</span
           >
           <span class="bg-activity-toggle">${icon(ChevronRight, 14)}</span>
         </button>
@@ -2888,10 +2939,10 @@ export function createChatSurface(
   function backgroundPanelBody(): TemplateResult {
     const d = bgPanel.detail;
     const empty = d && d.jobs.length === 0 && d.watches.length === 0 && d.crons.length === 0;
-    return html`<div class="bg-panel" role="region" aria-label="Background activity">
+    return html`<div class="bg-panel" role="region" aria-label=${t("Background activity")}>
       ${bgPanel.error ? html`<div class="bg-panel-note">${bgPanel.error}</div>` : nothing}
-      ${!d && bgPanel.loading ? html`<div class="bg-panel-note">Loading…</div>` : nothing}
-      ${empty && !bgPanel.error ? html`<div class="bg-panel-note">Nothing running here anymore.</div>` : nothing}
+      ${!d && bgPanel.loading ? html`<div class="bg-panel-note">${t("Loading…")}</div>` : nothing}
+      ${empty && !bgPanel.error ? html`<div class="bg-panel-note">${t("Nothing running here anymore.")}</div>` : nothing}
       ${d ? d.jobs.map((j) => backgroundJobRow(j)) : nothing}
       ${d ? d.watches.map((w) => backgroundWatchRow(w)) : nothing}
       ${d ? d.crons.map((c) => backgroundCronRow(c)) : nothing}
@@ -2901,17 +2952,17 @@ export function createChatSurface(
   function backgroundJobRow(j: SessionBackgroundView["jobs"][number]): TemplateResult {
     const open = bgPanel.openJob === j.processId;
     const out = bgPanel.output.get(j.processId);
-    const status =
-      out?.state === "exited"
-        ? `exited${out.exitCode !== undefined ? ` (${out.exitCode})` : ""}`
-        : timeLeft(j.expiresAt);
+    let status = timeLeft(j.expiresAt);
+    if (out?.state === "exited") {
+      status = out.exitCode !== undefined ? t("exited ({code})", { code: out.exitCode }) : t("exited");
+    }
     return html`
       <div class="bg-row ${open ? "open" : ""}">
         <button
           type="button"
           class="bg-row-head"
           aria-expanded=${String(open)}
-          ${tip(open ? "Hide output" : "Show live output")}
+          ${tip(open ? t("Hide output") : t("Show live output"))}
           @click=${() => toggleJobOutput(j.processId)}
         >
           ${icon(Terminal, 13)}
@@ -2920,10 +2971,10 @@ export function createChatSurface(
               ? html`<span class="bg-row-cmd bg-job-purpose">${j.purpose}</span>`
               : html`<code class="bg-row-cmd">${j.command}</code>`
           }
-          <span class="bg-row-meta">started ${relTime(j.startedAt)} · ${status}</span>
+          <span class="bg-row-meta">${t("started {when}", { when: relTime(j.startedAt) })} · ${status}</span>
           <span class="bg-row-toggle">${icon(ChevronRight, 13)}</span>
         </button>
-        ${open ? html`<pre class="bg-row-output">${j.purpose ? `${j.command}\n\n` : ""}${out ? out.text || "(no output yet)" : "Loading output…"}</pre>` : nothing}
+        ${open ? html`<pre class="bg-row-output">${j.purpose ? `${j.command}\n\n` : ""}${out ? out.text || t("(no output yet)") : t("Loading output…")}</pre>` : nothing}
       </div>
     `;
   }
@@ -2933,7 +2984,7 @@ export function createChatSurface(
       <div class="bg-row watch">
         <a class="bg-row-head" href=${deepLinkPath(UI_BASE, "crons", null, null, c.id)}>
           ${icon(Clock3, 13)}
-          <span class="bg-row-cmd">Cron: <bdi>${c.title ?? "scheduled task"}</bdi></span>
+          <span class="bg-row-cmd">${t("Cron:")} <bdi>${c.title ?? t("scheduled task")}</bdi></span>
           <span class="bg-row-meta">${cronRowMeta(c)}</span>
         </a>
       </div>
@@ -2941,15 +2992,16 @@ export function createChatSurface(
   }
 
   function backgroundWatchRow(w: SessionBackgroundView["watches"][number]): TemplateResult {
-    const what = w.pattern ? `output matching /${w.pattern}/` : "any new output";
+    const what = w.pattern ? t("output matching /{pattern}/", { pattern: w.pattern }) : t("any new output");
     const note = w.instructions?.trim();
     return html`
       <div class="bg-row watch">
         <div class="bg-row-head static">
           ${icon(Radar, 13)}
-          <span class="bg-row-cmd">Watch: wakes on ${what}${note ? ` · “${note}”` : ""}</span>
+          <span class="bg-row-cmd">${t("Watch: wakes on {what}", { what })}${note ? ` · “${note}”` : ""}</span>
           <span class="bg-row-meta"
-            >armed ${relTime(w.createdAt)} · ${watchActivityLabel(w)} · ${timeLeft(w.expiresAt)}</span
+            >${t("armed {when}", { when: relTime(w.createdAt) })} · ${watchActivityLabel(w)} ·
+            ${timeLeft(w.expiresAt)}</span
           >
         </div>
       </div>
@@ -2999,7 +3051,7 @@ export function createChatSurface(
       swallow("web-ui: subagent stop", err);
       if (subagentUi.stops.get(id) === stop) {
         stop.state = "failed";
-        stop.error = errMessage(err, "Could not stop the subagent.");
+        stop.error = errMessage(err, t("Could not stop the subagent."));
       }
     }
     drawActiveChat();
@@ -3023,7 +3075,7 @@ export function createChatSurface(
       ?disabled=${stop === "stopping"}
       @click=${() => void stopSubagent(rootId, row)}
     >
-      ${SUBAGENT_STOP_LABEL[stop ?? "idle"]}
+      ${SUBAGENT_STOP_LABEL[stop ?? "idle"]()}
     </button>`;
   }
 
@@ -3064,7 +3116,7 @@ export function createChatSurface(
         );
       })
       .catch((err: unknown) => {
-        ctx.composer.state.error = errMessage(err, "Could not send the approval.");
+        ctx.composer.state.error = errMessage(err, t("Could not send the approval."));
       })
       .finally(() => {
         chatState.resolvingApprovals.delete(decision.requestId);
@@ -3073,18 +3125,18 @@ export function createChatSurface(
       });
   }
 
-  const SUBAGENT_STATE_LABEL: Record<SubagentRow["state"], string> = {
-    working: "working",
-    waiting: "waiting",
-    done: "done",
-    failed: "failed",
+  const SUBAGENT_STATE_LABEL: Record<SubagentRow["state"], () => string> = {
+    working: () => t("working"),
+    waiting: () => t("waiting"),
+    done: () => t("done"),
+    failed: () => t("failed"),
   };
 
   function subagentRowTpl(rootId: string, row: SubagentRow): TemplateResult {
     const now = Date.now();
     const elapsed = goalElapsedLabel(row.startedAt, row.endedAt ?? now);
     const approvals = unresolvedApprovals(subagentUi.approvals.get(row.session.id) ?? []);
-    const title = row.session.title?.trim() || "Subagent";
+    const title = row.session.title?.trim() || t("Subagent");
     return html`<div class="subagent-row ${row.state}" style=${`--subagent-depth:${row.depth - 1}`}>
       <button type="button" class="subagent-row-head" @click=${() => void openSessionById(row.session.id)}>
         ${row.state === "working" ? workingMark() : nothing}
@@ -3096,13 +3148,13 @@ export function createChatSurface(
             : nothing
         }
         <span class="subagent-row-meta"
-          >${row.state === "working" ? elapsed : `${SUBAGENT_STATE_LABEL[row.state]} · ${elapsed}`}</span
+          >${row.state === "working" ? elapsed : `${SUBAGENT_STATE_LABEL[row.state]()} · ${elapsed}`}</span
         >
       </button>
       ${
         row.state === "failed"
           ? html`<button type="button" class="subagent-row-action" @click=${() => acknowledgeSubagent(row)}>
-              Dismiss
+              ${t("Dismiss")}
             </button>`
           : nothing
       }
@@ -3207,9 +3259,9 @@ export function createChatSurface(
     const workedMs = goalWorked(messages, goal);
     const paused = goal.status === "paused";
     if (goal.status !== "active" && !paused) return nothing;
-    let title = "Goal";
-    if (paused) title = "Goal paused";
-    else if (agent.state.isStreaming) title = "Pursuing goal";
+    let title = t("Goal");
+    if (paused) title = t("Goal paused");
+    else if (agent.state.isStreaming) title = t("Pursuing goal");
     const readOnly = opts?.readOnly === true;
     return html`
       <section class="goal-strip ${paused ? "paused" : ""}" aria-live="polite" title=${goal.objective}>
@@ -3219,8 +3271,8 @@ export function createChatSurface(
             : html`<button
                 type="button"
                 class="chip-x goal-strip-resume"
-                aria-label="Resume goal"
-                ${tip("Resume goal")}
+                aria-label=${t("Resume goal")}
+                ${tip(t("Resume goal"))}
                 ?disabled=${goalResumes.has(key) || cancelling || !ctx.composer.readyToSend()}
                 @click=${() => void resumeGoalFromBar(agent, goal)}
               >
@@ -3236,8 +3288,8 @@ export function createChatSurface(
             : html`<button
                 type="button"
                 class="chip-x"
-                aria-label="Cancel goal"
-                ${tip("Cancel goal")}
+                aria-label=${t("Cancel goal")}
+                ${tip(t("Cancel goal"))}
                 ?disabled=${cancelling || goalResumes.has(key)}
                 @click=${() => void cancelGoal(agent, goal)}
               >
@@ -3261,7 +3313,7 @@ export function createChatSurface(
             type="button"
             class="live-work-line"
             aria-live="polite"
-            ${tip("Open the subagent doing this work")}
+            ${tip(t("Open the subagent doing this work"))}
             @click=${() => void openSessionById(branch.sessionId)}
           >
             ${workingMark()}<span class="live-work-label" dir="auto">${branch.label}</span>${icon(ChevronRight, 14)}
@@ -3284,7 +3336,7 @@ export function createChatSurface(
     if (runSlot.stopGeneration === runSlot.generation)
       return shouldShowWork(drawnWork(streaming?.work ?? work), "")
         ? nothing
-        : html`<div class="stopped-head" role="status">Stopping…</div>`;
+        : html`<div class="stopped-head" role="status">${t("Stopping…")}</div>`;
     if (work.status !== "thinking" && work.status !== "working") return nothing;
     if (currentTextPhase(work)?.phase === "final_answer" || shouldShowWork(drawnWork(work), "")) return nothing;
     if (streaming && streaming.work === work && preStepWork(work)) return nothing;
@@ -3292,7 +3344,7 @@ export function createChatSurface(
     const expandable = Boolean(summary?.detail);
     const expanded = expandable && liveWorkExpanded;
     let title = "";
-    if (expandable) title = liveWorkExpanded ? "Show less" : "Show more";
+    if (expandable) title = liveWorkExpanded ? t("Show less") : t("Show more");
     return html`
       <section class="live-work-status ${expanded ? "expanded" : ""}" aria-live="polite">
         <button
@@ -3305,7 +3357,7 @@ export function createChatSurface(
         >
           ${summary ? html`<span class="tool-icon">${icon(summary.icon, 15)}</span>` : nothing}
           <span class="live-work-label"
-            >${summary ? summary.label : sheenLabel(`Thinking${usedToolsSuffix(work)}`, true)}</span
+            >${summary ? summary.label : sheenLabel(t("Thinking{tools}", { tools: usedToolsSuffix(work) }), true)}</span
           >
           ${summary?.detail ? html`<span class="live-work-detail">${summary.detail}</span>` : nothing}
           ${expandable ? html`<span class="live-work-toggle">${icon(ChevronRight, 14)}</span>` : nothing}
@@ -3327,7 +3379,7 @@ export function createChatSurface(
       const verb = active ? (TOOL_META[toolCategory(active.call?.tool ?? null, call)] ?? UNKNOWN_TOOL).active : null;
       return {
         icon: RefreshCw,
-        label: verb ? `${verb} interrupted, resuming…` : "Interrupted, resuming…",
+        label: verb ? t("{verb} interrupted, resuming…", { verb }) : t("Interrupted, resuming…"),
         detail: active ? toolDetail(tool, call, toolBody(active.result)) : "",
       };
     }
@@ -3354,7 +3406,7 @@ export function createChatSurface(
     if (posting) {
       return {
         icon: MessageSquare,
-        label: workedLabel("Posting message", secs),
+        label: workedLabel(t("Posting message"), secs),
         detail: firstLine(posting, 60),
       };
     }
@@ -3371,20 +3423,20 @@ export function createChatSurface(
   }
 
   function usedToolsSuffix(work: WorkBlock): string {
-    const n = activityItems(work.activity).filter((item) => item.kind === "ToolCall").length;
-    return n > 0 ? ` (used ${n} tool${n === 1 ? "" : "s"})` : "";
+    const n = activityItems(work.activity).filter((item) => item.kind === "ToolCall" && !isQuietTool(item)).length;
+    return n > 0 ? ` ${n === 1 ? t("(used {n} tool)", { n }) : t("(used {n} tools)", { n })}` : "";
   }
 
   function workLabel(work: WorkBlock): string {
-    if (work.stale && (work.status === "thinking" || work.status === "working")) return "Interrupted, resuming…";
-    if (currentTextPhase(work)?.phase === "final_answer") return workedLabel("Worked", workSeconds(work));
-    if (work.status === "thinking") return "Thinking";
+    if (work.stale && (work.status === "thinking" || work.status === "working")) return t("Interrupted, resuming…");
+    if (currentTextPhase(work)?.phase === "final_answer") return workedLabel(t("Worked"), workSeconds(work));
+    if (work.status === "thinking") return t("Thinking");
     const secs = workSeconds(work);
-    return workedLabel(work.status === "working" ? "Working" : "Worked", secs);
+    return workedLabel(work.status === "working" ? t("Working") : t("Worked"), secs);
   }
 
   function preStepHead(work: WorkBlock): TemplateResult {
-    const step = THINKING_STEP;
+    const step = thinkingStep();
     liveStepLine.track(step);
     return html`<details class="work work-fold work-${work.status} work-prestep">
       <summary class="work-head">${liveStepLine.line(step, step.label, true, liveWorkDuration(work))}</summary>
@@ -3430,15 +3482,16 @@ export function createChatSurface(
       const animating = active && last && !stopping;
       const live = active && last && !work.stale && !work.pendingApprovals?.length;
       const oneStep = live && !stopping;
-      let step = oneStep && preStepWork(chatState.liveWork) ? THINKING_STEP : null;
+      let step = oneStep && preStepWork(chatState.liveWork) ? thinkingStep() : null;
       if (oneStep && !step)
         step =
           currentStep(liveSteps, work, (tool, payload) => TOOL_META[toolCategory(tool, payload)] ?? UNKNOWN_TOOL) ??
           checkedReplyStep(liveRun.at(-2)?.[0]);
-      let label = last ? workLabel(work) : "Worked";
+      let label = last ? workLabel(work) : t("Worked");
       if (step) label = step.label;
-      if (stopping && last) label = "Stopping…";
-      if (stopped && last) label = `You stopped after ${goalElapsedLabel(0, workSeconds(work) * 1000)}`;
+      if (stopping && last) label = t("Stopping…");
+      if (stopped && last)
+        label = t("You stopped after {elapsed}", { elapsed: goalElapsedLabel(0, workSeconds(work) * 1000) });
       const elapsed = step ? liveWorkDuration(work) : "";
       if (last) liveStepLine.track(step);
       if (
@@ -3528,7 +3581,7 @@ export function createChatSurface(
               ? { role: "user-with-attachments", content: q.text, attachments: q.attachments, steered: true }
               : {
                   role: "user",
-                  content: q.text || (q.hasAttachments ? "(files)" : ""),
+                  content: q.text || (q.hasAttachments ? t("(files)") : ""),
                   steered: true,
                 }) as unknown as AgentMessage,
             -1,
@@ -3576,7 +3629,8 @@ export function createChatSurface(
   function retractedRow(reason: string, text: string): TemplateResult {
     return html`<details class="thinking-row retracted-reply">
       <summary class="thinking-summary" @click=${animateDetailsToggle}>
-        <span class="tool-icon">${icon(RotateCcw, 15)}</span><span class="thinking-title">Retracted: ${reason}</span>
+        <span class="tool-icon">${icon(RotateCcw, 15)}</span
+        ><span class="thinking-title">${t("Retracted: {reason}", { reason })}</span>
         <span class="activity-chevron">${icon(ChevronRight, 14)}</span>
       </summary>
       <div class="thinking-body" dir="auto">${markdown(text)}</div>
@@ -3592,25 +3646,25 @@ export function createChatSurface(
   }
 
   const TOOL_META: Record<string, { icon: IconNode; active: string; attempted: string }> = {
-    execute: { icon: Terminal, active: "Running command", attempted: "Tried running command" },
-    read: { icon: BookOpen, active: "Reading file", attempted: "Tried reading file" },
-    skill: { icon: BookOpen, active: "Loading skill", attempted: "Tried loading skill" },
-    write: { icon: Pencil, active: "Writing file", attempted: "Tried writing file" },
-    publish: { icon: Rocket, active: "Publishing", attempted: "Tried publishing" },
-    recall: { icon: Brain, active: "Searching memory", attempted: "Tried searching memory" },
-    memory: { icon: Brain, active: "Using memory", attempted: "Tried using memory" },
+    execute: { icon: Terminal, active: t("Running command"), attempted: t("Tried running command") },
+    read: { icon: BookOpen, active: t("Reading file"), attempted: t("Tried reading file") },
+    skill: { icon: BookOpen, active: t("Loading skill"), attempted: t("Tried loading skill") },
+    write: { icon: Pencil, active: t("Writing file"), attempted: t("Tried writing file") },
+    publish: { icon: Rocket, active: t("Publishing"), attempted: t("Tried publishing") },
+    recall: { icon: Brain, active: t("Searching memory"), attempted: t("Tried searching memory") },
+    memory: { icon: Brain, active: t("Using memory"), attempted: t("Tried using memory") },
     history: {
       icon: ScrollText,
-      active: "Searching history",
-      attempted: "Tried searching history",
+      active: t("Searching history"),
+      attempted: t("Tried searching history"),
     },
     background: {
       icon: Terminal,
-      active: "Managing process",
-      attempted: "Tried managing process",
+      active: t("Managing process"),
+      attempted: t("Tried managing process"),
     },
   };
-  const UNKNOWN_TOOL = { icon: Wrench, active: "Working", attempted: "Tried step" };
+  const UNKNOWN_TOOL = { icon: Wrench, active: t("Working"), attempted: t("Tried step") };
 
   function toolName(tool: string): string {
     const parts = tool.split(/__|[/:.]/).filter(Boolean);
@@ -3623,12 +3677,12 @@ export function createChatSurface(
       .join(" ");
   }
 
-  const SUBAGENT_MAIL_NOTES: Record<string, string> = {
-    final_answer: "finished",
-    no_reply: "finished without a reply",
-    awaiting_input: "needs an approval",
-    errored: "failed",
-    refused: "was refused",
+  const SUBAGENT_MAIL_NOTES: Record<string, () => string> = {
+    final_answer: () => t("has finished"),
+    no_reply: () => t("finished without a reply"),
+    awaiting_input: () => t("needs an approval"),
+    errored: () => t("has failed"),
+    refused: () => t("was refused"),
   };
 
   function subagentChip(title: string, sessionId?: string): TemplateResult {
@@ -3638,7 +3692,7 @@ export function createChatSurface(
     return html`<button
       class="subagent-chip"
       type="button"
-      title="Open subagent · Drag to the sidebar to make a top-level session"
+      title=${t("Open subagent · Drag to the sidebar to make a top-level session")}
       draggable=${session ? "true" : "false"}
       @dragstart=${(e: DragEvent) => {
         if (session) onSessionDragStart(e, session);
@@ -3684,16 +3738,16 @@ export function createChatSurface(
         const seq = call.seq ?? result.seq;
         if (seq !== undefined) return result.found === false ? `entry #${seq} · not found` : `entry #${seq}`;
         const q = call.query ?? result.query ?? "";
-        return result.count !== undefined ? `${q} · ${result.count} result${result.count === 1 ? "" : "s"}` : q;
+        return result.count !== undefined ? `${q} · ${resultCount(result.count)}` : q;
       }
       case "memory": {
         const action = call.action ?? result.action ?? "";
         const q = call.query ?? result.query ?? "";
         let detail = q;
         if (result.count !== undefined) {
-          detail = `${q} · ${result.count} result${result.count === 1 ? "" : "s"}`;
+          detail = `${q} · ${resultCount(result.count)}`;
         } else if (result.added !== undefined) {
-          detail = `${result.added} saved`;
+          detail = t("{n} saved", { n: result.added });
         }
         return [action, detail].filter(Boolean).join(" ");
       }
@@ -3753,16 +3807,20 @@ export function createChatSurface(
     return JSON.stringify(Object.fromEntries(entries), null, 2);
   }
 
-  function toolPayloadCard(label: string | null, text: string, loadFull?: () => void): TemplateResult | typeof nothing {
+  function toolPayloadCard(
+    kind: "input" | "result" | null,
+    text: string,
+    loadFull?: () => void,
+  ): TemplateResult | typeof nothing {
     if (!text) return nothing;
-    const name = label?.toLowerCase() ?? "command";
+    const name = kind ?? "command";
+    const { label, full, download } = TOOL_PAYLOAD_COPY[name]();
     const oversized = text.length > INLINE_PAYLOAD_CHARS;
     let foot: TemplateResult | typeof nothing = nothing;
-    if (loadFull)
-      foot = html`<button class="show-full-btn" type="button" @click=${loadFull}>Show full ${name}</button>`;
+    if (loadFull) foot = html`<button class="show-full-btn" type="button" @click=${loadFull}>${full}</button>`;
     else if (oversized)
       foot = html`<button class="show-full-btn" type="button" @click=${() => downloadText(`${name}.txt`, text)}>
-        Download full ${name}
+        ${download}
       </button>`;
     return html`<div class="tool-payload-card">
       ${label ? html`<div class="tool-payload-label">${label}</div>` : nothing}
@@ -3789,8 +3847,8 @@ export function createChatSurface(
     const text = row.result?.text ?? null;
     const output = execution ? "" : toolPayloadText({ ...result, ...(text !== null ? { result: text } : {}) });
     return html`<div class="tool-disclosure">
-      ${toolPayloadCard(execution ? null : "Input", input, row.call?.truncated ? () => void loadFullItem(work, row.call!) : undefined)}
-      ${toolPayloadCard("Result", output, row.result?.truncated ? () => void loadFullItem(work, row.result!) : undefined)}
+      ${toolPayloadCard(execution ? null : "input", input, row.call?.truncated ? () => void loadFullItem(work, row.call!) : undefined)}
+      ${toolPayloadCard("result", output, row.result?.truncated ? () => void loadFullItem(work, row.result!) : undefined)}
     </div>`;
   }
 
@@ -3798,7 +3856,7 @@ export function createChatSurface(
     if (row.approval) {
       return html`<div class="tool-row tool-approval">
         <span class="tool-icon">${icon(Wrench, 13)}</span>
-        <span class="tool-label">Approval needed</span>
+        <span class="tool-label">${t("Approval needed")}</span>
       </div>`;
     }
     const call = toolBody(row.call);
@@ -3806,24 +3864,25 @@ export function createChatSurface(
     const tool = rowTool(row) ?? "unknown";
     const knownMeta = TOOL_META[toolCategory(tool, rowArgs(row))];
     const meta = knownMeta ?? UNKNOWN_TOOL;
-    const name = toolName(tool) || "Tool";
+    const name = toolName(tool) || t("Tool");
     const kind = toolRowKind(row, status);
-    let label = knownMeta ? meta.attempted : `Tried ${name}`;
-    if (kind === "approval")
-      label = `${row.pending ? "Waiting for approval" : "Approval requested"}${row.waiting && row.waiting > 1 ? ` · ${row.waiting} calls` : ""}`;
-    else if (kind === "running") {
+    let label = knownMeta ? meta.attempted : t("Tried {name}", { name });
+    if (kind === "approval") {
+      label = row.pending ? t("Waiting for approval") : t("Approval requested");
+      if (row.waiting && row.waiting > 1) label = `${label} · ${t("{count} calls", { count: row.waiting })}`;
+    } else if (kind === "running") {
       const active = knownMeta ? meta.active : name;
-      label = stale ? `${active} — interrupted` : active;
+      label = stale ? t("{label} — interrupted", { label: active }) : active;
     } else if (kind === "ok") label = knownMeta ? meta.active : name;
-    else if (kind === "failed") label = `Failed ${name}`;
+    else if (kind === "failed") label = t("Failed {name}", { name });
     let why = "";
     if (kind === "failed") why = firstLine(result.error ?? result.reason ?? "", 90);
     const base = kind === "approval" ? "" : toolDetail(tool, call, result);
-    const attempts = row.attempts && row.attempts > 1 ? `${row.attempts} attempts` : "";
+    const attempts = row.attempts && row.attempts > 1 ? t("{n} attempts", { n: row.attempts }) : "";
     const detail = [base, why, attempts].filter(Boolean).join(" · ");
     const semantic = activityLabel(row, status);
     const visible = semantic
-      ? [semantic, why, attempts, stale && kind === "running" ? "interrupted" : ""].filter(Boolean).join(" · ")
+      ? [semantic, why, attempts, stale && kind === "running" ? t("interrupted") : ""].filter(Boolean).join(" · ")
       : [label, detail].filter(Boolean).join(" ");
     const description = activityDescription(row);
     const session = sessionPresentation(row, status);
@@ -3865,7 +3924,7 @@ export function createChatSurface(
       const full = await fetchItem(sessionId, item.seq);
       work.activity = work.activity.map((entry) => ("item" in entry && entry.item === item ? { item: full } : entry));
     } catch (err) {
-      ctx.composer.state.error = errMessage(err, "Couldn't load the full output.");
+      ctx.composer.state.error = errMessage(err, t("Couldn't load the full output."));
     }
     drawActiveChat();
   }
@@ -4042,7 +4101,12 @@ export function createChatSurface(
   }
 
   function scrollBottomButton(): TemplateResult {
-    return html`<button class="scroll-bottom-btn" type="button" aria-label="Scroll to bottom" @click=${scrollToBottom}>
+    return html`<button
+      class="scroll-bottom-btn"
+      type="button"
+      aria-label=${t("Scroll to bottom")}
+      @click=${scrollToBottom}
+    >
       ${icon(ArrowDown, 16)}
     </button>`;
   }
@@ -4102,7 +4166,7 @@ export function createChatSurface(
       transcriptViewport.cancelFollow();
       const found = host ? highlightMessage(host, seq) : false;
       if (!found) {
-        ctx.composer.state.error = "The linked message is unavailable or isn't visible in this conversation.";
+        ctx.composer.state.error = t("The linked message is unavailable or isn't visible in this conversation.");
         drawActiveChat();
       }
       return found;

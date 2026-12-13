@@ -7,6 +7,7 @@ import { api, ApiError } from "./core-fetch";
 import { contextsState, ensureContexts, scopeTitle } from "./contexts";
 import { errMessage } from "../../chassis/src/errors";
 import { restoreDialogFocus } from "./dialog-focus";
+import { locale, t } from "./i18n.ts";
 import { icon } from "./icons";
 import { facesShown, groupAvatarStackTpl } from "./group-avatars";
 import { rememberMentionPeople } from "./mention-card";
@@ -120,7 +121,7 @@ async function removeChatMember(sessionId: string, memberId: string): Promise<Ch
 }
 
 export function peopleNames(people: readonly { displayName: string }[]): string {
-  return new Intl.ListFormat("en", { type: "conjunction" }).format(people.map((person) => person.displayName));
+  return new Intl.ListFormat(locale(), { type: "conjunction" }).format(people.map((person) => person.displayName));
 }
 
 export function membersChangedNoteTpl(
@@ -130,10 +131,10 @@ export function membersChangedNoteTpl(
   const viewer = appState.me?.user;
   const mine = (person: { id: string }) => samePrincipal(person.id, viewer);
   const left = note.action === "removed" && note.members.every((member) => samePrincipal(member.id, note.by.id));
-  const actor = mine(note.by) ? "You" : note.by.name;
+  const actor = mine(note.by) ? t("You") : note.by.name;
   const named = note.members
     .toSorted((a, b) => Number(mine(b)) - Number(mine(a)))
-    .map((member) => ({ displayName: mine(member) ? "you" : member.name }));
+    .map((member) => ({ displayName: mine(member) ? t("you") : member.name }));
   const people = left ? [note.by] : note.members;
   const roster = (sessionId && rosters.get(sessionId)?.members) || [];
   const drawn = new Set(facesShown(people));
@@ -147,15 +148,15 @@ export function membersChangedNoteTpl(
     displayName: person.name,
     avatarUrl: faceOf(person),
   }));
-  return html`<div class="system-note members-note">
-    ${groupAvatarStackTpl(faces)}<span dir="auto"
-      >${left ? `${actor} left` : `${actor} ${note.action} ${peopleNames(named)}`}</span
-    >
-  </div>`;
+  const listed = peopleNames(named);
+  let text = t("{actor} removed {people}", { actor, people: listed });
+  if (left) text = t("{actor} left", { actor });
+  else if (note.action === "added") text = t("{actor} added {people}", { actor, people: listed });
+  return html`<div class="system-note members-note">${groupAvatarStackTpl(faces)}<span dir="auto">${text}</span></div>`;
 }
 
 export function readsWholeChat(who: string): string {
-  return `${who} will be able to read the whole chat, including earlier messages.`;
+  return t("{who} will be able to read the whole chat, including earlier messages.", { who });
 }
 
 function pickedChip(person: ChatMember, busy: boolean, decline: () => void): TemplateResult {
@@ -165,8 +166,8 @@ function pickedChip(person: ChatMember, busy: boolean, decline: () => void): Tem
     <button
       class="chip-x"
       type="button"
-      aria-label=${`Don't add ${person.displayName}`}
-      ${tip("Don't add")}
+      aria-label=${t("Don't add {name}", { name: person.displayName })}
+      ${tip(t("Don't add"))}
       ?disabled=${busy}
       @click=${decline}
     >
@@ -186,7 +187,7 @@ export function chatRoom(scopeId: string | null, sessionId: string | null): Chat
   const fixed = { canAdd: false, canRemove: false, name: context && scopeTitle(context.scopeId, context.name) };
   const self = { principalId: me.user, displayName: me.displayName || me.user };
   if (context?.groupMembers?.length)
-    return { ...fixed, members: [self, ...context.groupMembers], note: "Members of this Slack conversation." };
+    return { ...fixed, members: [self, ...context.groupMembers], note: t("Members of this Slack conversation.") };
   if (!sessionId || (context && context.kind !== "personal")) return null;
   if (!asked.has(sessionId)) {
     asked.add(sessionId);
@@ -199,8 +200,8 @@ export function membersButtonTpl(scopeId: string | null, chat: Chat): TemplateRe
   const room = chatRoom(scopeId, chat.sessionId);
   if (!room) return nothing;
   const count = room.members.length;
-  const label = count === 1 ? "1 member" : `${count} members`;
-  const action = room.canAdd ? "View members and add people" : "View members";
+  const label = count === 1 ? t("1 member") : t("{n} members", { n: count });
+  const action = room.canAdd ? t("View members and add people") : t("View members");
   return html`<button
     class="members-button"
     type="button"
@@ -239,7 +240,7 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
     () => draw(),
     (e) => {
       reportHandledError("web:people_search", e);
-      error = errMessage(e, "Couldn't search for people.");
+      error = errMessage(e, t("Couldn't search for people."));
     },
   );
   const field = () => dialog.querySelector<HTMLInputElement>("#members-search");
@@ -302,7 +303,7 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
     draw();
   };
   const add = (sessionId: string) =>
-    void change(() => addChatMembers(sessionId, picked), `Couldn't add ${peopleNames(picked)}.`);
+    void change(() => addChatMembers(sessionId, picked), t("Couldn't add {names}.", { names: peopleNames(picked) }));
   const onKeydown = (event: KeyboardEvent, room: ChatRoom, sessionId: string) => {
     if (event.isComposing) return;
     const options = listOpen ? candidates(room) : [];
@@ -314,7 +315,8 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
       draw();
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (options[active]) pick(options[active]);
+      const chosen = options[active];
+      if (chosen) pick(chosen);
       else if (picked.length && !busy) add(sessionId);
     } else if (event.key === "Escape" && listOpen && query) {
       event.preventDefault();
@@ -336,11 +338,11 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
       class="slash-popover mention-completion members-suggest"
       id=${listId}
       role="listbox"
-      aria-label="People"
+      aria-label=${t("People")}
     >
       ${
         empty
-          ? html`<div class="slash-empty">No one else matches “${query.trim()}”.</div>`
+          ? html`<div class="slash-empty">${t("No one else matches “{query}”.", { query: query.trim() })}</div>`
           : options.map((person, index) =>
               optionRowTpl({
                 id: `${listId}-${index}`,
@@ -365,7 +367,7 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
     if (!room) return close();
     const sessionId = chat.sessionId;
     const shared =
-      room.members.length > 1 ? "Everyone here can read and reply in this chat." : "Only you can see this chat.";
+      room.members.length > 1 ? t("Everyone here can read and reply in this chat.") : t("Only you can see this chat.");
     const removable = (m: ChatMember) =>
       !m.owner && (room.canRemove || m.principalId === me) && room.note === undefined;
     const showing = listOpen && candidates(room).length > 0;
@@ -373,10 +375,10 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
       html`
         <div class="project-dialog-head">
           <div>
-            <h2 id="members-heading" dir="auto">${room.name || chat.title || "This chat"}</h2>
+            <h2 id="members-heading" dir="auto">${room.name || chat.title || t("This chat")}</h2>
             <p class="members-sub">${room.note ?? shared}</p>
           </div>
-          <button class="project-icon-button" type="button" aria-label="Close" ${tip("Close")} @click=${close}>
+          <button class="project-icon-button" type="button" aria-label=${t("Close")} ${tip(t("Close"))} @click=${close}>
             ${icon(X, 16)}
           </button>
         </div>
@@ -396,11 +398,11 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
                       id="members-search"
                       type="text"
                       role="combobox"
-                      aria-label="Add people"
+                      aria-label=${t("Add people")}
                       aria-expanded=${showing}
                       aria-controls=${listId}
                       aria-activedescendant=${showing ? `${listId}-${active}` : ""}
-                      placeholder=${picked.length ? "" : "Add people by name"}
+                      placeholder=${picked.length ? "" : t("Add people by name")}
                       autocomplete="off"
                       .value=${live(query)}
                       ?disabled=${busy}
@@ -421,14 +423,14 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
                   ${suggestions(room)}
                 </div>
                 <div class="members-add-foot">
-                  <p class="members-sub">${readsWholeChat("People you add")}</p>
+                  <p class="members-sub">${readsWholeChat(t("People you add"))}</p>
                   <button
                     class="btn primary"
                     type="button"
                     ?disabled=${busy || !picked.length}
                     @click=${() => add(sessionId)}
                   >
-                    ${busy ? "Adding…" : "Add"}
+                    ${busy ? t("Adding…") : t("Add")}
                   </button>
                 </div>`
             : nothing
@@ -436,7 +438,7 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
         <div class="project-member-list members-list">
           ${room.members.map((m) => {
             const leaving = m.principalId === me;
-            const label = leaving ? "Leave this chat" : `Remove ${m.displayName}`;
+            const label = leaving ? t("Leave this chat") : t("Remove {name}", { name: m.displayName });
             return memberRowTpl({
               ...m,
               self: leaving,
@@ -446,10 +448,17 @@ function openMembersDialog(scopeId: string | null, chat: Chat): void {
                       label,
                       disabled: busy,
                       run: () => {
-                        if (!window.confirm(leaving ? "Leave this chat?" : `${label} from this chat?`)) return;
+                        if (
+                          !window.confirm(
+                            leaving
+                              ? t("Leave this chat?")
+                              : t("Remove {name} from this chat?", { name: m.displayName }),
+                          )
+                        )
+                          return;
                         void change(
                           () => removeChatMember(sessionId, m.principalId),
-                          `Couldn't remove ${m.displayName}.`,
+                          t("Couldn't remove {name}.", { name: m.displayName }),
                         );
                       },
                     }

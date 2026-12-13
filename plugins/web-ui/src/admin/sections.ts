@@ -1,5 +1,6 @@
 import { errMessage } from "../../../chassis/src/errors.ts";
 import { webFetch } from "../core-fetch.ts";
+import { startLocalizer } from "./i18n.ts";
 
 export const ADMIN_SECTIONS = [
   {
@@ -174,6 +175,7 @@ export function adminMounter(options: {
     const route = settingsRoute(options.base);
     const token = ++mounts;
     const host = options.host(route.view);
+    startLocalizer(window, host.closest(".admin-app") ?? host);
     const module = await loadAdminPage(route.view);
     if (token !== mounts) return;
     const org = options.org();

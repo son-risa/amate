@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { escapeHtml, json } from "../../chassis/src/http.ts";
 import { errMessage } from "../../chassis/src/errors.ts";
 import { HARBOUR_SCENE_PATH, HARBOUR_STYLE, harbourScene } from "../../chassis/src/harbour.ts";
+import type { Translate } from "./i18n.ts";
 
 let brandSource: () => string | undefined = () => undefined;
 export function setCardBrandSource(source: () => string | undefined): void {
@@ -31,6 +32,7 @@ const ALERT_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><pat
 export const LOCK_ICON = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 
 export function cardPage(o: {
+  lang?: string;
   title: string;
   heading: string;
   msg: string;
@@ -41,7 +43,7 @@ export function cardPage(o: {
   help: string;
 }): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(o.lang ?? "en")}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -82,35 +84,44 @@ export function noWorkspaceHtml(email: string | null): string {
 }
 
 export function signInErrorHtml(
+  t: Translate,
+  lang: string,
   detail: string,
   retryPath: "/auth/login" | "/auth/trusted/login" = "/auth/login",
+  offerPrimary = false,
 ): string {
   return cardPage({
-    title: "Sign-in failed",
-    heading: "We couldn't sign you in",
-    msg: "Your sign-in didn't complete. This is usually temporary. Trying again resolves most cases.",
+    lang,
+    title: t("Sign-in failed"),
+    heading: t("We couldn't sign you in"),
+    msg: t("Your sign-in didn't complete. This is usually temporary. Trying again resolves most cases."),
     icon: ALERT_ICON,
     warn: true,
-    extra: `<p class="reason"><strong>Details</strong>${escapeHtml(detail)}</p>`,
-    actions: `<a class="btn primary" href="${retryPath}">Try signing in again</a>`,
-    help: "Still stuck? Check that your account has access, then contact your admin.",
+    extra: `<p class="reason"><strong>${escapeHtml(t("Details"))}</strong>${escapeHtml(detail)}</p>`,
+    actions: `<a class="btn primary" href="${retryPath}">${escapeHtml(t("Try signing in again"))}</a>
+        ${retryPath === "/auth/trusted/login" && offerPrimary ? `<a class="btn ghost" href="/auth/login?provider=primary">${escapeHtml(t("Use another sign-in method"))}</a>` : `<a class="btn ghost" href="/">${escapeHtml(t("Back to start"))}</a>`}`,
+    help: t("Still stuck? Check that your account has access, then contact your admin."),
   });
 }
 
-export function notConfiguredHtml(): string {
+export function appOnlyDeniedHtml(t: Translate, lang: string, sub: string): string {
   return cardPage({
-    title: "Not set up yet",
-    heading: "This deployment isn't set up yet",
-    msg: "An admin still needs to finish setup by adding a model API key. Until then the assistant can't answer.",
-    icon: ALERT_ICON,
-    warn: true,
-    actions: `<a class="btn primary" href="/">Try again</a>`,
-    help: "Ask your admin to complete onboarding in Settings.",
+    lang,
+    title: t("Shared apps only"),
+    heading: t("This sign-in opens shared apps only"),
+    msg: t(
+      "You signed in to open an app someone shared with you. The assistant and the other screens are for members of the organization.",
+    ),
+    icon: LOCK_ICON,
+    extra: `<p class="account"><strong>${escapeHtml(t("Signed in as"))}</strong>${escapeHtml(sub)}</p>`,
+    actions: `<a class="btn ghost" href="/auth/login?provider=primary&amp;prompt=login">${escapeHtml(t("Sign in with a different account"))}</a>`,
+    help: t("To open the app again, use the link in the email that invited you."),
   });
 }
 
-export function connectPage(o: { title: string; body: string; action?: string; icon?: string }): string {
+export function connectPage(o: { lang?: string; title: string; body: string; action?: string; icon?: string }): string {
   return cardPage({
+    ...(o.lang ? { lang: o.lang } : {}),
     title: o.title,
     heading: o.title,
     msg: o.body,
@@ -131,55 +142,72 @@ export const OTHER_WORKSPACE = {
   body: "Sign in to the workspace where the agent asked for it, then open the link again.",
 };
 
-function selfConnectAction(provider: string, label: string): string {
-  return `<a class="btn primary" href="/connect/${encodeURIComponent(provider)}/self-connect">Connect my ${escapeHtml(label)}</a>`;
+function selfConnectAction(t: Translate, provider: string, label: string): string {
+  return `<a class="btn primary" href="/connect/${encodeURIComponent(provider)}/self-connect">${escapeHtml(t("Connect my {provider}", { provider: label }))}</a>`;
 }
 
-export function connectImpersonatingHtml(): string {
+export function connectImpersonatingHtml(t: Translate, lang: string): string {
   return connectPage({
-    title: "Can't connect while impersonating",
-    body: "Stop impersonating, then connect this account yourself.",
-    action: `<form method="post" action="/auth/impersonate/stop"><button class="btn primary" type="submit">Exit impersonation</button></form>`,
+    lang,
+    title: t("Can't connect while impersonating"),
+    body: t("Stop impersonating, then connect this account yourself."),
+    action: `<form method="post" action="/auth/impersonate/stop"><button class="btn primary" type="submit">${escapeHtml(t("Exit impersonation"))}</button></form>`,
     icon: LOCK_ICON,
   });
 }
 
-export function connectWrongAccountHtml(o: { provider: string; label?: string }): string {
+export function connectWrongAccountHtml(t: Translate, lang: string, o: { provider: string; label?: string }): string {
   const prov = o.label ?? providerLabel(o.provider);
   return connectPage({
-    title: "This connection was started by someone else",
-    body: `You're signed in as a different account than the one that started connecting ${prov}. No tokens were saved.`,
-    action: selfConnectAction(o.provider, prov),
+    lang,
+    title: t("This connection was started by someone else"),
+    body: t(
+      "You're signed in as a different account than the one that started connecting {provider}. No tokens were saved.",
+      { provider: prov },
+    ),
+    action: selfConnectAction(t, o.provider, prov),
     icon: LOCK_ICON,
   });
 }
 
-export function connectOtherWorkspaceHtml(): string {
+export function connectOtherWorkspaceHtml(t: Translate, lang: string): string {
   return connectPage({
-    title: "This connection belongs to a different workspace",
-    body: "Sign in to the workspace where you started this connection, then start connecting again.",
+    lang,
+    title: t("This connection belongs to a different workspace"),
+    body: t("Sign in to the workspace where you started this connection, then start connecting again."),
     icon: LOCK_ICON,
   });
 }
 
-export function connectErrorHtml(detail: string): string {
-  return connectPage({ title: "Can't connect", body: detail });
+export function connectErrorHtml(t: Translate, lang: string, detail: string): string {
+  return connectPage({ lang, title: t("Can't connect"), body: detail });
 }
 
-export function connectWrongRecipientHtml(o: { provider: string; alreadyConnected: boolean }): string {
+export function connectWrongRecipientHtml(
+  t: Translate,
+  lang: string,
+  o: { provider: string; alreadyConnected: boolean },
+): string {
   const prov = providerLabel(o.provider);
   if (o.alreadyConnected) {
     return connectPage({
-      title: `You've already connected ${prov}`,
-      body: `This link was meant for a different teammate, and your ${prov} is already connected, so there's nothing to do here.`,
-      action: `<a class="btn ghost" href="/connectors">Manage your connections</a>`,
+      lang,
+      title: t("You've already connected {provider}", { provider: prov }),
+      body: t(
+        "This link was meant for a different teammate, and your {provider} is already connected, so there's nothing to do here.",
+        { provider: prov },
+      ),
+      action: `<a class="btn ghost" href="/connectors">${escapeHtml(t("Manage your connections"))}</a>`,
       icon: LOCK_ICON,
     });
   }
   return connectPage({
-    title: "This link was for someone else",
-    body: `This connect link was created for a different teammate. Want to connect your own ${prov} instead?`,
-    action: selfConnectAction(o.provider, prov),
+    lang,
+    title: t("This link was for someone else"),
+    body: t("This connect link was created for a different teammate. Want to connect your own {provider} instead?", {
+      provider: prov,
+    }),
+    action: selfConnectAction(t, o.provider, prov),
     icon: LOCK_ICON,
   });
 }

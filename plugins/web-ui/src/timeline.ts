@@ -1,4 +1,5 @@
 import { postCallText, postResultOk } from "./surface-post.ts";
+import { t } from "./i18n.ts";
 import type { PendingApproval, WorkBlock } from "./core-bridge.ts";
 import {
   activityItems,
@@ -158,6 +159,15 @@ export function toolRowKind(row: ToolRowModel, status: WorkBlock["status"]): Too
   return failed ? "failed" : "ok";
 }
 
+const QUIET_TOOLS = new Set(["finish_silently", "stay_silent"]);
+
+function isQuietToolName(tool: unknown): boolean {
+  return typeof tool === "string" && QUIET_TOOLS.has(tool);
+}
+
+export function isQuietTool(item: Pick<Item, "kind" | "tool">): boolean {
+  return (item.kind === "ToolCall" || item.kind === "ToolResult") && isQuietToolName(item.tool);
+}
 export function postSpeechText(row: ToolRowModel, allowInFlight = false): string | null {
   const text = row.call ? postCallText(row.call) : null;
   if (!text?.trim()) return null;
@@ -227,6 +237,7 @@ function buildTimelineUncached(work: WorkBlock): TimelineItem[] {
   const rowByCallId = new Map<string, ToolRowModel>();
   let open: ToolRowModel | null = null;
   for (const a of activityItems(work.activity)) {
+    if (isQuietTool(a)) continue;
     if (isUserMessage(a)) {
       if (a.kind === "SteeringMessage" && !isHidden(a)) items.push({ kind: "steer", item: a });
       open = null;
@@ -323,15 +334,15 @@ export function sessionToolView(
     sessions.find((row) => row.id === target || row.title === target) ??
     sessions.find((row) => output.includes(`(sessionId ${row.id})`));
   const sessionId = session?.id ?? result.sessionId;
-  let chipTitle = session?.title || result.title || call.name || "Subagent";
+  let chipTitle = session?.title || result.title || call.name || t("Subagent");
   let detail = "";
-  if (action === "wait") return { action, detail: "agent messages" };
-  if (action === "read" && !target && result.children === undefined) return { action, detail: "subagents" };
+  if (action === "wait") return { action, detail: t("agent messages") };
+  if (action === "read" && !target && result.children === undefined) return { action, detail: t("subagents") };
   if (action === "read" && result.children !== undefined) {
-    return { action, detail: `${result.children} subagent${result.children === 1 ? "" : "s"}` };
+    return { action, detail: t("{count} subagents", { count: result.children }) };
   }
   if (action === "open" && !session?.title && !result.title && !call.name && call.task) {
-    chipTitle = call.task.split("\n")[0].slice(0, 48);
+    chipTitle = call.task.split("\n")[0]!.slice(0, 48);
   }
   if (action === "write" || action === "send_message" || action === "followup_task") {
     const verbs: Record<string, string> = {

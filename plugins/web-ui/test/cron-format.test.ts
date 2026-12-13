@@ -11,6 +11,7 @@ import {
   presetNextRuns,
   schedulePreset,
 } from "../src/cron-format.ts";
+import { locale } from "../src/i18n.ts";
 
 const baseCron = {
   enabled: true,
@@ -78,7 +79,11 @@ test("calendar schedule honors a core-provided next fire timestamp", () => {
 });
 
 function zonedTime(ms: number, timeZone?: string): string {
-  return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...(timeZone ? { timeZone } : {}) });
+  return new Date(ms).toLocaleTimeString(locale(), {
+    hour: "numeric",
+    minute: "2-digit",
+    ...(timeZone ? { timeZone } : {}),
+  });
 }
 
 test("same instant renders as today's time in one timezone and tomorrow's in another", () => {

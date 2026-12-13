@@ -4,9 +4,10 @@ import { repeat } from "lit/directives/repeat.js";
 import { CircleAlert, X } from "lucide";
 import { errMessage, swallow } from "../../chassis/src/errors";
 import { reportHandledError } from "./browser-errors";
+import { t } from "./i18n.ts";
 import { contextsState, ensureContexts, personalScopeId, scopeTitle } from "./contexts";
 import type { PersonaView } from "./bot-types";
-import { api, fileContentUrl } from "./core-fetch";
+import { api, failureText, fileContentUrl } from "./core-fetch";
 import { isPlainLeftClick } from "./deep-link";
 import { createFileDragState } from "./file-drag";
 import {
@@ -131,8 +132,8 @@ function facetsTpl(): TemplateResult | typeof nothing {
   const showKinds = kinds.length > 1 || filesFilters.facet;
   const showOrigins = origins.length > 1 || filesFilters.source;
   if (!showKinds && !showOrigins) return nothing;
-  return html`<div class="cron-list-controls files-facets" role="group" aria-label="Filter files">
-    ${showKinds ? kinds.map(([facet, label]) => facetChip(facet, label, filesFilters.facet, (v) => setFilters({ facet: v }))) : nothing}
+  return html`<div class="cron-list-controls files-facets" role="group" aria-label=${t("Filter files")}>
+    ${showKinds ? kinds.map(([facet, label]) => facetChip(facet, label(), filesFilters.facet, (v) => setFilters({ facet: v }))) : nothing}
     ${showKinds && showOrigins ? html`<span class="files-facets-rule" role="presentation"></span>` : nothing}
     ${
       showOrigins
@@ -147,22 +148,25 @@ function facetsTpl(): TemplateResult | typeof nothing {
 function emptyTpl(filtered: boolean): TemplateResult {
   if (filtered)
     return html`<div class="empty compact">
-      No files match these filters.
+      ${t("No files match these filters.")}
       <button class="btn" type="button" @click=${() => setFilters({ query: "", facet: null, source: null })}>
-        Show all files
+        ${t("Show all files")}
       </button>
     </div>`;
   const bot = personaFor(uploadScope());
-  if (!canAdd()) return html`<div class="empty compact">${bot?.name ?? "This bot"} has no files yet.</div>`;
+  if (!canAdd())
+    return html`<div class="empty compact">
+      ${bot ? t("{name} has no files yet.", { name: bot.name }) : t("This bot has no files yet.")}
+    </div>`;
   return html`<button class="files-empty" type="button" @click=${pickFiles}>
     <span class="files-fan" aria-hidden="true"><i></i><i></i><i></i></span>
-    <strong>Nothing here yet</strong>
+    <strong>${t("Nothing here yet")}</strong>
     <span
-      >${isTouch() ? "Tap to choose files." : "Drop files or folders here, or click to choose."}
+      >${isTouch() ? t("Tap to choose files.") : t("Drop files or folders here, or click to choose.")}
       ${
         bot
-          ? `Everyone who can chat with ${bot.name} can open these.`
-          : `Whatever ${brandName()} makes for you lands here too.`
+          ? t("Everyone who can chat with {name} can open these.", { name: bot.name })
+          : t("Whatever {brand} makes for you lands here too.", { brand: brandName() })
       }</span
     >
   </button>`;
@@ -199,12 +203,14 @@ function canAdd(): boolean {
 function sheetTpl(visible: FileRow[], filtered: boolean): TemplateResult {
   const adding = uploads.filter((upload) => upload.scope === uploadScope());
   if (filesLoading && !fileRows.length && !adding.length)
-    return html`<section class="list-groups" aria-label="Loading files" aria-busy="true">${ghostTiles(8)}</section>`;
+    return html`<section class="list-groups" aria-label=${t("Loading files")} aria-busy="true">
+      ${ghostTiles(8)}
+    </section>`;
   if (!adding.length && !visible.length) return emptyTpl(filtered);
   const uploading = adding.length
     ? [
         {
-          label: "Adding",
+          label: t("Adding"),
           body: html`<div class="files-grid">
             ${repeat(
               adding,
@@ -249,11 +255,11 @@ export function drawFiles(): void {
     html`
       ${bot ? html`<div class="files-back">${listBackLink(bot.name, () => viewPersona(bot.id))}</div>` : nothing}
       ${listPageHeadTpl({
-        title: "Files",
-        ...(canAdd() ? { action: { label: "Add files", onClick: pickFiles } } : {}),
+        title: t("Files"),
+        ...(canAdd() ? { action: { label: t("Add files"), onClick: pickFiles } } : {}),
         search: {
           value: filesFilters.query,
-          placeholder: "Search files…",
+          placeholder: t("Search files…"),
           onInput: (query) => setFilters({ query }),
         },
       })}
@@ -265,7 +271,7 @@ export function drawFiles(): void {
               ><button
                 class="icon-btn compact"
                 type="button"
-                aria-label="Dismiss"
+                aria-label=${t("Dismiss")}
                 @click=${() => {
                   filesNotice = "";
                   drawFiles();
@@ -290,7 +296,7 @@ export function drawFiles(): void {
                   void loadMoreFiles();
                 }}
               >
-                ${filesLoadingMore ? "Loading…" : "Load more"}
+                ${filesLoadingMore ? t("Loading…") : t("Load more")}
               </button>
             </div>`
           : nothing
@@ -298,8 +304,8 @@ export function drawFiles(): void {
       <div class="files-drop" aria-hidden="true">
         <div class="files-drop-frame">
           <span class="files-fan"><i></i><i></i><i></i></span>
-          <strong>Drop to add</strong>
-          <span>Folders arrive as a zip.</span>
+          <strong>${t("Drop to add")}</strong>
+          <span>${t("Folders arrive as a zip.")}</span>
         </div>
       </div>
     `,
@@ -404,7 +410,7 @@ async function refreshFirstPage(added: number): Promise<void> {
     mergeRows(page.rows);
   } catch (e) {
     if (requestSeq === filesRequestSeq)
-      filesNotice = [filesNotice, errMessage(e, "Failed to load files.")].filter(Boolean).join(" ");
+      filesNotice = [filesNotice, errMessage(e, t("Failed to load files."))].filter(Boolean).join(" ");
   }
 }
 
@@ -426,16 +432,24 @@ async function runUploads(): Promise<void> {
       swallow("web:file_upload", e);
       uploads = uploads.filter((u) => u !== next);
       if (next.picture) URL.revokeObjectURL(next.picture);
-      troubles.push(`Couldn't add "${next.file.name}": ${errMessage(e, "Upload failed.")}`);
+      troubles.push(
+        t('Couldn\'t add "{name}": {reason}', { name: next.file.name, reason: errMessage(e, t("Upload failed.")) }),
+      );
     }
   }
   const failed = troubles.length;
   uploadsRunning = false;
   if (failed)
-    filesNotice = [filesNotice, added ? `Added ${added} of ${added + failed}.` : "", ...troubles]
+    filesNotice = [
+      filesNotice,
+      added ? t("Added {added} of {total}.", { added, total: added + failed }) : "",
+      ...troubles,
+    ]
       .filter(Boolean)
       .join(" ");
-  filesSaid = added ? `Added ${added} ${added === 1 ? "file" : "files"}.` : "";
+  let said = "";
+  if (added) said = added === 1 ? t("Added {n} file.", { n: added }) : t("Added {n} files.", { n: added });
+  filesSaid = said;
   if (!added) return drawFiles();
   await refreshFirstPage(added);
   freshFiles = new Set(fileRows.filter((f) => !known.has(f.id)).map((f) => f.id));
@@ -540,7 +554,7 @@ async function loadMoreFiles(): Promise<void> {
     filesNextCursor = page.nextCursor;
   } catch (e) {
     if (requestSeq !== filesRequestSeq) return;
-    filesNotice = errMessage(e, "Failed to load more files.");
+    filesNotice = failureText(e, t("Failed to load more files."), "web:files_load_more");
     moreFailed = true;
   }
   if (requestSeq !== filesRequestSeq) return;
@@ -571,7 +585,7 @@ async function loadAllFiles(): Promise<void> {
     }
   } catch (e) {
     if (requestSeq !== filesRequestSeq) return;
-    filesNotice = errMessage(e, "Failed to load all matching files.");
+    filesNotice = failureText(e, t("Failed to load all matching files."), "web:files_load_all");
   }
   if (requestSeq !== filesRequestSeq) return;
   filesLoadAllQueued = false;
@@ -595,7 +609,7 @@ async function loadFiles(seq: number): Promise<void> {
     void loadAllFiles();
   } catch (e) {
     if (requestSeq !== filesRequestSeq || seq !== appState.viewRenderSeq || appState.currentView !== "files") return;
-    filesNotice = errMessage(e, "Failed to load files.");
+    filesNotice = failureText(e, t("Failed to load files."), "web:files_load");
   }
   filesLoading = false;
   drawFiles();

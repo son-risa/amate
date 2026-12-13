@@ -158,7 +158,7 @@ test("work with nothing shown in between is one block that counts each wake's ow
   ]);
   const stopped = [...wakes.slice(0, -8), ...wake(20, at + 2 * hour, "", { stopped: true })];
   assert.deepEqual(await workBlocks(stopped, { shown: ".stopped-work" }), [
-    { open: false, label: "You stopped after 20s", tools: 5, reply: undefined },
+    { open: false, label: "You stopped after 20s", tools: 4, reply: undefined },
   ]);
 });
 

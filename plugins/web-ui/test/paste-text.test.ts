@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   base64ToBytes,
   base64ToText,
   bytesToBase64,
   insertIntoDraft,
   insertSpoken,
+  pasteAttachesFiles,
   pasteChipLabel,
   textToBase64,
 } from "../src/paste-text.ts";
@@ -56,6 +58,61 @@ test("insertIntoDraft skips padding at existing newlines", () => {
 test("insertIntoDraft treats an out-of-range cursor as end", () => {
   assert.equal(insertIntoDraft("draft", "pasted", 99).draft, "draft\npasted");
   assert.equal(insertIntoDraft("draft", "pasted", -1).draft, "draft\npasted");
+});
+
+function files(...types: string[]): Array<{ type: string; name: string }> {
+  return types.map((type) => ({ type, name: "image.png" }));
+}
+
+test("a paste carrying text beside images, as Office copies a text box, pastes the text", () => {
+  assert.equal(pasteAttachesFiles(files("image/png"), "売上は前年比 120%"), false);
+  assert.equal(pasteAttachesFiles(files("image/png", "image/jpeg"), "x".repeat(5000)), false);
+});
+
+test("a paste attaches its files when it has no text or carries a file that is not an image", () => {
+  assert.equal(pasteAttachesFiles(files("image/png"), ""), true);
+  assert.equal(pasteAttachesFiles(files("image/png"), " \n\t"), true);
+  assert.equal(pasteAttachesFiles(files("application/pdf"), "report.pdf"), true);
+  assert.equal(pasteAttachesFiles(files("image/png", "application/pdf"), "report"), true);
+  assert.equal(pasteAttachesFiles(files(""), "notes"), true);
+});
+
+test("a paste whose text is the names of its files, as Finder copies image files, attaches the files", () => {
+  const shot = { type: "image/png", name: "スクリーンショット 2026-10-15 9.41.20.png" };
+  assert.equal(pasteAttachesFiles([shot], shot.name), true);
+  assert.equal(pasteAttachesFiles([shot], `${shot.name}\n`), true);
+  assert.equal(pasteAttachesFiles([{ type: "image/jpeg", name: "photo.jpg" }, shot], shot.name), true);
+  assert.equal(pasteAttachesFiles([shot], "スクリーンショット"), false);
+  const photo = { type: "image/jpeg", name: "photo.jpg" };
+  assert.equal(pasteAttachesFiles([shot, photo], `${shot.name}\r${photo.name}`), true);
+  assert.equal(pasteAttachesFiles([shot, photo], `${shot.name}\n${photo.name}\n`), true);
+  assert.equal(pasteAttachesFiles([shot, photo], `${shot.name}\r\n${photo.name}`), true);
+  assert.equal(pasteAttachesFiles([shot, photo], `${shot.name}\n売上は前年比 120%`), false);
+});
+
+test("a paste whose text is only web or file addresses, as a browser copies an image, attaches the files", () => {
+  assert.equal(pasteAttachesFiles(files("image/png"), "https://example.com/chart.png"), true);
+  assert.equal(pasteAttachesFiles(files("image/png"), "http://example.com/a.png\nfile:///Users/someone/b.png"), true);
+  assert.equal(pasteAttachesFiles(files("image/png"), "todo:check"), false);
+  assert.equal(pasteAttachesFiles(files("image/png"), "https://example.com/chart.png\nこのグラフを見て"), false);
+});
+
+test("a paste with no files never attaches", () => {
+  assert.equal(pasteAttachesFiles(files(), ""), false);
+  assert.equal(pasteAttachesFiles(files(), "hello"), false);
+});
+
+test("the composer decides a paste's files with pasteAttachesFiles before the long-text path", () => {
+  const composer = readFileSync(new URL("../src/composer.ts", import.meta.url), "utf8");
+  const start = composer.indexOf("async function onComposerPaste");
+  assert.ok(start >= 0);
+  const paste = composer.slice(start, composer.indexOf("async function onFilesSelected", start));
+  const collect = /const files = [^;]*;/.exec(paste)?.[0] ?? "";
+  assert.match(collect, /\.filter\(\(item\) => item\.kind === "file"\)/);
+  assert.doesNotMatch(collect, /image/);
+  const decide = paste.indexOf("pasteAttachesFiles(files, text)");
+  assert.ok(decide >= 0);
+  assert.ok(decide < paste.indexOf("LARGE_PASTE_CHARS"));
 });
 
 test("insertSpoken joins dictated text to the words around the cursor with single spaces", () => {

@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { lexer, type Token, type Tokens } from "marked";
+import { locale, t } from "./i18n.ts";
 import { markTerms, searchTerms, termRanges } from "./text-search";
 
 const MINUTE = 60_000;
@@ -8,14 +9,14 @@ const DAY = 24 * HOUR;
 
 export function whenLabel(ms: number, now = Date.now()): string {
   const age = Math.max(0, now - ms);
-  if (age < MINUTE) return "now";
-  if (age < HOUR) return `${Math.floor(age / MINUTE)}m`;
-  if (age < DAY) return `${Math.floor(age / HOUR)}h`;
-  if (age < 7 * DAY) return `${Math.floor(age / DAY)}d`;
+  if (age < MINUTE) return t("now");
+  if (age < HOUR) return t("{n}m", { n: Math.floor(age / MINUTE) });
+  if (age < DAY) return t("{n}h", { n: Math.floor(age / HOUR) });
+  if (age < 7 * DAY) return t("{n}d", { n: Math.floor(age / DAY) });
   const date = new Date(ms);
   const sameYear = date.getFullYear() === new Date(now).getFullYear();
   return date.toLocaleDateString(
-    [],
+    locale(),
     sameYear ? { month: "short", day: "numeric" } : { month: "short", year: "numeric" },
   );
 }

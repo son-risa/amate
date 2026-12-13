@@ -1,7 +1,8 @@
 import { html, render } from "lit";
 import { fieldSelect, relTime } from "../ui.ts";
-import { bareCard, load, pageHeader, pager, skeletonTable, stacked, table } from "./shared.ts";
+import { bareCard, dataCell, load, pageHeader, pager, skeletonTable, stacked, table } from "./shared.ts";
 import type { AdminPage } from "./sections.ts";
+import { locale } from "../i18n.ts";
 
 type Row = Record<string, any>;
 let directory: Promise<Row[]> | null = null;
@@ -30,16 +31,19 @@ export function scopeSelect(page: AdminPage, rows: Row[]) {
     onChange: (value) => page.go(page.href(page.view, { scope: value })),
     options: html`<option value=${page.orgScope} ?selected=${orgWide(page)}>All scopes</option>
       ${choices.map(
-        (s) => html`<option value=${s.scopeId} ?selected=${s.scopeId === page.scope}>${scopeName(s.scopeId)}</option>`,
+        (s) =>
+          html`<option value=${s.scopeId} ?selected=${s.scopeId === page.scope} data-i18n-skip>
+            ${scopeName(s.scopeId)}
+          </option>`,
       )}`,
   });
 }
 
 export const when = (ts: number) =>
-  html`<span title=${ts ? new Date(ts).toLocaleString() : ""}>${ts ? relTime(ts) : "—"}</span>`;
+  html`<span title=${ts ? new Date(ts).toLocaleString(locale()) : ""}>${ts ? relTime(ts) : "—"}</span>`;
 
 export const plural = (n: number, one: string, many = one + "s") =>
-  `${Number(n || 0).toLocaleString()} ${Number(n || 0) === 1 ? one : many}`;
+  `${Number(n || 0).toLocaleString(locale())} ${Number(n || 0) === 1 ? one : many}`;
 
 const ERRORS_PAGE = 50;
 const scopeColumn = (all: boolean) => (all ? ["Scope"] : []);
@@ -81,16 +85,17 @@ function errors(page: AdminPage, data: Row): [string, unknown] {
     rows.map((e) => {
       const scope = /^(personal|channel|team|org|group):.+/.test(e.scopeLabel || "") ? e.scopeLabel : null;
       const text = e.message || "(no message)";
+      const unlinked = e.scopeLabel ? dataCell(e.scopeLabel) : "System";
       const scopeCell = scope
-        ? { node: html`<a href=${page.href("errors", { scope })}>${scopeName(scope)}</a>` }
-        : e.scopeLabel || "System";
+        ? { node: html`<a href=${page.href("errors", { scope })}>${scopeName(scope)}</a>`, raw: true }
+        : unlinked;
       const session = { scope: scope || page.scope, session: e.sessionId };
       return [
-        e.category || "uncategorized",
-        { text: e.code || "—", cls: "mono" },
+        e.category ? dataCell(e.category) : "uncategorized",
+        e.code ? dataCell(e.code, "mono") : { text: "—", cls: "mono" },
         {
           node: html`<details class="error-message">
-            <summary>
+            <summary ?data-i18n-skip=${Boolean(e.message)}>
               <span class="error-preview">${text.split("\n")[0].slice(0, 160)}</span
               ><span class="error-full">${text}</span>
             </summary>
@@ -118,11 +123,13 @@ function audit(page: AdminPage, data: Row): [string, unknown] {
         node: html`<span title=${e.principalId}
           >${e.displayName || html`<span class="mono">${e.principalId}</span>`}</span
         >`,
+        raw: true,
       },
       {
         node: html`<span class=${/revoke|delete|deny|fail/.test(String(e.action || "")) ? "flag-err" : "subline"}
           >${e.action || "event"}</span
         >`,
+        raw: Boolean(e.action),
       },
       {
         node: stacked(
@@ -132,8 +139,9 @@ function audit(page: AdminPage, data: Row): [string, unknown] {
           e.detail,
         ),
         cls: "mono",
+        raw: true,
       },
-      ...(all ? [scopeName(e.scopeLabel)] : []),
+      ...(all ? [dataCell(scopeName(e.scopeLabel))] : []),
       { node: when(e.ts), cls: "num" },
     ]),
     all ? "No admin activity yet." : "No admin activity for this scope.",
@@ -171,12 +179,12 @@ function egress(page: AdminPage, data: Row): [string, unknown] {
   const content = table(
     HEADERS.egress!(all),
     rows.map((r) => [
-      { text: r.host, cls: "mono" },
+      dataCell(r.host, "mono"),
       { node: egressStatus(r) },
       { node: html`<span class="subline">${r.source || "firewall"}</span>` },
-      ...(all ? [scopeName(r.scopeLabel)] : []),
-      { text: r.principalId || "None", cls: "mono" },
-      { text: egressDetail(r), cls: "mono" },
+      ...(all ? [dataCell(scopeName(r.scopeLabel))] : []),
+      r.principalId ? dataCell(r.principalId, "mono") : { text: "None", cls: "mono" },
+      egressDetail(r) === "None" ? { text: "None", cls: "mono" } : dataCell(egressDetail(r), "mono"),
       { node: when(r.ts), cls: "num" },
     ]),
     "No egress in this scope yet.",

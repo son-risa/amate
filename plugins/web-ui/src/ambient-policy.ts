@@ -1,4 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit";
+import { confirmsComposition } from "./ime-composition.ts";
+import { t } from "./i18n.ts";
 import { isSharedScopeId } from "./core-bridge";
 import { api } from "./core-fetch";
 import { errMessage } from "../../chassis/src/errors";
@@ -65,7 +67,7 @@ export async function loadAmbientPolicy(scopeId: string, onChange: () => void): 
     applyPolicy(r);
   } catch (e) {
     if (seq !== loadSeq) return;
-    ambientPolicyState.notice = errMessage(e, "Couldn't load this scope's standing orders.");
+    ambientPolicyState.notice = errMessage(e, t("Couldn't load this scope's standing orders."));
     ambientPolicyState.noticeKind = "error";
   } finally {
     if (seq === loadSeq) {
@@ -117,7 +119,7 @@ async function save(): Promise<void> {
     ambientPolicyState.noticeKind = "saved";
   } catch (e) {
     if (seq !== loadSeq) return reportHandledError("ambient_policy_save", e);
-    ambientPolicyState.notice = errMessage(e, "Couldn't save. Try again.");
+    ambientPolicyState.notice = errMessage(e, t("Couldn't save. Try again."));
     ambientPolicyState.noticeKind = "error";
   } finally {
     if (seq === loadSeq) {
@@ -145,14 +147,14 @@ function ambientValue(enabled: boolean | null): string {
 }
 
 function botRow(b: BotView, i: number): TemplateResult {
-  const label = b.name ?? "Unnamed bot";
+  const label = b.name ?? t("Unnamed bot");
   return html`
     <label class="ambient-bot-row">
       <input
         type="checkbox"
         .checked=${b.on}
         ?disabled=${ambientPolicyState.saving}
-        aria-label=${`Let ${label}'s posts wake the agent`}
+        aria-label=${t("Let {name}'s posts wake the agent", { name: label })}
         @change=${(e: Event) => {
           const on = (e.currentTarget as HTMLInputElement).checked;
           ambientPolicyState.bots = ambientPolicyState.bots.map((x, j) => (j === i ? { ...x, on } : x));
@@ -170,19 +172,19 @@ export function ambientPolicySection(scopeId: string): TemplateResult | typeof n
   if (ambientPolicyState.scope !== scopeId) return nothing;
   if (ambientPolicyState.loading)
     return html`<section class="context-panel ambient-policy" aria-labelledby="ambient-policy-title">
-      <h2 class="context-panel-title" id="ambient-policy-title">Agent behavior</h2>
-      <div class="context-panel-loading">Loading…</div>
+      <h2 class="context-panel-title" id="ambient-policy-title">${t("Agent behavior")}</h2>
+      <div class="context-panel-loading">${t("Loading…")}</div>
     </section>`;
   return html`
     <section class="context-panel ambient-policy" aria-labelledby="ambient-policy-title">
       <div class="context-panel-heading">
         <div>
-          <h2 class="context-panel-title" id="ambient-policy-title">Agent behavior</h2>
-          <p class="context-panel-copy">Choose what this context should notice and act on.</p>
+          <h2 class="context-panel-title" id="ambient-policy-title">${t("Agent behavior")}</h2>
+          <p class="context-panel-copy">${t("Choose what this context should notice and act on.")}</p>
         </div>
       </div>
       <div class="ambient-group">
-        <label class="ambient-field-label" for="ambient-enabled">Ambient behavior</label>
+        <label class="ambient-field-label" for="ambient-enabled">${t("Ambient behavior")}</label>
         ${fieldSelect({
           id: "ambient-enabled",
           className: "ambient-enabled-select",
@@ -195,25 +197,24 @@ export function ambientPolicySection(scopeId: string): TemplateResult | typeof n
             markDirty();
           },
           options: [
-            html`<option value="default">Default (on when standing orders are set)</option>`,
-            html`<option value="on">On</option>`,
-            html`<option value="off">Off</option>`,
+            html`<option value="default">${t("Default (on when standing orders are set)")}</option>`,
+            html`<option value="on">${t("On")}</option>`,
+            html`<option value="off">${t("Off")}</option>`,
           ],
         })}
         <p class="ambient-policy-hint" id="ambient-enabled-hint">
-          When off, the agent never acts on overheard messages here; it only responds to direct @mentions. Default: on
-          only when standing orders (or a trigger bot) are set below, otherwise mention-only.
+          ${t("When off, the agent never acts on overheard messages here; it only responds to direct @mentions. Default: on only when standing orders (or a trigger bot) are set below, otherwise mention-only.")}
         </p>
       </div>
       <div class="ambient-group">
-        <label class="ambient-field-label" for="ambient-orders">Standing orders</label>
+        <label class="ambient-field-label" for="ambient-orders">${t("Standing orders")}</label>
         <textarea
           id="ambient-orders"
           data-focus-key="ambient-orders"
           class="ambient-orders"
           rows="4"
           aria-describedby="ambient-orders-hint"
-          placeholder="For example: Flag anything that could delay the launch."
+          placeholder=${t("For example: Flag anything that could delay the launch.")}
           .value=${ambientPolicyState.orders}
           ?disabled=${ambientPolicyState.saving}
           @input=${(e: InputEvent) => {
@@ -222,15 +223,15 @@ export function ambientPolicySection(scopeId: string): TemplateResult | typeof n
           }}
         ></textarea>
         <p class="ambient-policy-hint" id="ambient-orders-hint">
-          Plain-language guidance for proactive work. Leave empty to respond only when addressed.
+          ${t("Plain-language guidance for proactive work. Leave empty to respond only when addressed.")}
         </p>
       </div>
       <div class="ambient-group">
-        <h3 class="ambient-field-label">Automated posters</h3>
+        <h3 class="ambient-field-label">${t("Automated posters")}</h3>
         <p class="ambient-policy-hint">
-          Bot posts are context when a person speaks. Check a bot to let its posts wake the agent on their own.
+          ${t("Bot posts are context when a person speaks. Check a bot to let its posts wake the agent on their own.")}
         </p>
-        ${ambientPolicyState.bots.length ? html`<div class="ambient-bot-list">${ambientPolicyState.bots.map((b, i) => botRow(b, i))}</div>` : html`<div class="empty compact">No bots have posted here recently.</div>`}
+        ${ambientPolicyState.bots.length ? html`<div class="ambient-bot-list">${ambientPolicyState.bots.map((b, i) => botRow(b, i))}</div>` : html`<div class="empty compact">${t("No bots have posted here recently.")}</div>`}
         <form
           class="ambient-bot-add"
           @submit=${(e: SubmitEvent) => {
@@ -242,9 +243,10 @@ export function ambientPolicySection(scopeId: string): TemplateResult | typeof n
             data-focus-key="ambient-bot-id"
             type="text"
             maxlength="120"
-            aria-label="Slack bot ID"
+            aria-label=${t("Slack bot ID")}
             required
-            placeholder="Slack bot ID, e.g. B0123456789"
+            @keydown=${(e: KeyboardEvent) => confirmsComposition(e) && e.preventDefault()}
+            placeholder=${t("Slack bot ID, e.g. B0123456789")}
             .value=${ambientPolicyState.newBotId}
             ?disabled=${ambientPolicyState.saving}
             @input=${(e: InputEvent) => {
@@ -252,7 +254,7 @@ export function ambientPolicySection(scopeId: string): TemplateResult | typeof n
               redraw();
             }}
           />
-          <button class="btn" type="submit" ?disabled=${ambientPolicyState.saving}>Add bot by ID</button>
+          <button class="btn" type="submit" ?disabled=${ambientPolicyState.saving}>${t("Add bot by ID")}</button>
         </form>
       </div>
       <div class="ambient-policy-actions">
@@ -262,7 +264,7 @@ export function ambientPolicySection(scopeId: string): TemplateResult | typeof n
           ?disabled=${!ambientPolicyState.dirty || ambientPolicyState.saving}
           @click=${() => void save()}
         >
-          ${ambientPolicyState.saving ? "Saving…" : "Save"}
+          ${ambientPolicyState.saving ? t("Saving…") : t("Save")}
         </button>
         ${
           ambientPolicyState.notice

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  appAddress,
   appAfterRestore,
   appActionView,
   appArchiveUndoAvailable,
@@ -17,7 +18,6 @@ import {
   filterApps,
   type AppView,
 } from "../src/app-view.ts";
-import { friendlyPrincipal } from "../src/scope-labels.ts";
 
 const BLAIR = {
   user: "blair@example.com",
@@ -43,10 +43,8 @@ test("app labels prefer friendly metadata and retain durable fallbacks", () => {
     "Launch dashboard",
   );
   assert.equal(appTitle(publishedApp({ displayName: "", name: "launch", id: "id" })), "launch");
+  assert.equal(appTitle(publishedApp({ displayName: "", seed: "todos", name: "todos", id: "id" })), "To-dos");
   assert.equal(appSlug(publishedApp({ name: undefined, id: "stable-id" })), "stable-id");
-  assert.equal(friendlyPrincipal("blair.reeves@example.com"), "Blair Reeves");
-  assert.equal(friendlyPrincipal("oidc:5f2a:NzkzOTE"), "Unknown person");
-  assert.equal(friendlyPrincipal("9a4cc3d9-d316-43c8-a524-0282ec0aff08"), "Unknown person");
 });
 
 test("app context prefers its creation scope and filtering accepts either creation or ownership", () => {
@@ -290,4 +288,27 @@ test("list refresh completion leaves a pending detail's loading state untouched"
   finish();
   await completion;
   assert.equal(state.detailLoading, true);
+});
+
+test("an app at its company's handle address shows that address with the handle in front of its name", () => {
+  assert.deepEqual(appAddress(publishedApp({ name: "notes", appUrl: "https://acme1-notes.example.test/" })), {
+    prefix: "https://acme1-",
+    suffix: ".example.test/",
+  });
+  assert.deepEqual(appAddress(publishedApp({ name: "notes", appUrl: "https://acme1-other.example.test/" })), {
+    prefix: "/d/",
+    suffix: "/",
+  });
+});
+
+test("an app with its own domain shows that address; without one it shows the /d/ path", () => {
+  assert.deepEqual(appAddress(publishedApp({ name: "notes", appUrl: "https://notes.example.test/" })), {
+    prefix: "https://",
+    suffix: ".example.test/",
+  });
+  assert.deepEqual(appAddress(publishedApp({ name: "notes" })), { prefix: "/d/", suffix: "/" });
+  assert.deepEqual(appAddress(publishedApp({ name: "notes", appUrl: "https://other.example.test/" })), {
+    prefix: "/d/",
+    suffix: "/",
+  });
 });

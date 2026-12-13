@@ -88,8 +88,13 @@ test("GET shows an explicit confirmation without redeeming query-string tokens",
 
 test("fragment script removes the token from browser history and waits for confirmation", () => {
   const token = `header.${Buffer.from(JSON.stringify({ email: "teammate@example.test" })).toString("base64url")}.signature`;
-  const elements: Record<string, { textContent?: string; value?: string; disabled?: boolean }> = {
-    "invite-status": {},
+  const elements: Record<
+    string,
+    { textContent?: string; value?: string; disabled?: boolean; dataset?: Record<string, string> }
+  > = {
+    "invite-status": {
+      dataset: { signInAs: "Sign in as {email}", invalid: "This invitation is missing or invalid." },
+    },
     "invite-token": {},
     "invite-confirm": { disabled: true },
   };

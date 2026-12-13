@@ -1,5 +1,6 @@
 import { html, nothing, render } from "lit";
 import { UserPlus, Users } from "lucide";
+import { t } from "./i18n.ts";
 import { icon } from "./icons";
 import { avatarTpl } from "./ui";
 
@@ -113,7 +114,7 @@ function show(person: MentionPerson, shown: Element): void {
         inChat === null
           ? nothing
           : html`<div class="mention-card-line">
-              ${inChat === "true" ? html`${icon(Users, 16)}In this chat` : html`${icon(UserPlus, 16)}Not in this chat`}
+              ${inChat === "true" ? html`${icon(Users, 16)}${t("In this chat")}` : html`${icon(UserPlus, 16)}${t("Not in this chat")}`}
             </div>`
       }`,
     card,

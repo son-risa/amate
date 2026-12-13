@@ -1,4 +1,5 @@
 import { CONNECTOR_LABELS } from "./connector-link.ts";
+import { t } from "./i18n.ts";
 
 export interface KeychainProvider {
   mcpLabel?: string;
@@ -199,15 +200,15 @@ function scopeLabel(scope: string, names: Record<string, string>): string {
   const ref = rest.join(":");
   switch (kind) {
     case "personal":
-      return ref || "a personal DM";
+      return ref || t("a personal DM");
     case "channel":
-      return ref ? `a Slack channel (${ref})` : "a Slack channel";
+      return ref ? t("a Slack channel ({ref})", { ref }) : t("a Slack channel");
     case "group":
-      return "a group DM";
+      return t("a group DM");
     case "team":
-      return ref ? `a team (${ref})` : "a team";
+      return ref ? t("a team ({ref})", { ref }) : t("a team");
     case "org":
-      return "the whole org";
+      return t("the whole org");
     default:
       return scope;
   }
@@ -275,7 +276,7 @@ export function keychainItems(data: KeychainData, at = Date.now()): KeychainItem
       id,
       account: true,
       name: connectorName(id, provider),
-      detail: CONNECTOR_LABELS[id]?.hosts ?? [...hosts].join(", "),
+      detail: CONNECTOR_LABELS[id]?.hosts() ?? [...hosts].join(", "),
       code: "",
       state,
       connectable: Boolean(provider.available),

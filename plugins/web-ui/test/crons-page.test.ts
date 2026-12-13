@@ -244,7 +244,7 @@ test("linked copy owned by an OIDC recipient renders their resolved display name
   sl.rememberScopeLabels(undefined, { [botOnlyUuid]: "Dana Mercer" });
   scopeLabelPaths.length = 0;
   failScopeLabelsOnce = true;
-  assert.equal(await sl.loadScopeLabels([botOnlyUuid]), false);
+  await assert.rejects(sl.loadScopeLabels([botOnlyUuid]), { message: "boom" });
   assert.equal(await sl.loadScopeLabels([botOnlyUuid]), true);
   assert.equal(scopeLabelPaths.length, 2);
 

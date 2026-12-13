@@ -9,6 +9,7 @@ import {
   type ConnectionAttempt,
   ACCOUNT_ID,
 } from "./connection-return";
+import { serverText, t } from "./i18n.ts";
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { Check, TriangleAlert } from "lucide";
 import { icon } from "./icons";
@@ -45,8 +46,6 @@ import {
   type PreviewAttempt,
   type PickerState,
 } from "./connection-preview";
-
-const HARNESS = "QM, your agent harness.";
 
 export class OnboardingWelcome extends LitElement {
   static properties = {
@@ -145,7 +144,7 @@ export class OnboardingWelcome extends LitElement {
         signal: AbortSignal.timeout(10000),
       });
       if (!response.ok) throw Error("Slack status unavailable");
-      const status = await response.json();
+      const status = await response.json().catch(() => ({}));
       this.workspaceConnected = status.workspaceInstalled === true;
       this.slackLinked = status.connected === true;
     } catch (error) {
@@ -294,11 +293,12 @@ export class OnboardingWelcome extends LitElement {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accountId: account.id }),
       });
-      if (!response.ok && response.status !== 404) throw new Error(`Could not disconnect ${name}. Please try again.`);
+      if (!response.ok && response.status !== 404)
+        throw new Error(t("Could not disconnect {name}. Please try again.", { name }));
       this.connections = this.connections.filter((candidate) => candidate.id !== account.id);
       return true;
     } catch (error) {
-      this.connectionError = errMessage(error, `Could not disconnect ${name}.`);
+      this.connectionError = errMessage(error, t("Could not disconnect {name}.", { name }));
       return false;
     } finally {
       this.disconnecting = "";
@@ -308,7 +308,7 @@ export class OnboardingWelcome extends LitElement {
     }
   }
   private confirmDisconnect(account: ConnectedAccount, name: string): void {
-    if (window.confirm(`Disconnect ${name}? QM will lose access to it until you connect it again.`))
+    if (window.confirm(t("Disconnect {name}? QM will lose access to it until you connect it again.", { name })))
       void this.disconnect(account, name);
   }
   private accountRows(accounts: ConnectedAccount[]): TemplateResult {
@@ -321,8 +321,9 @@ export class OnboardingWelcome extends LitElement {
           popularity: 0,
         };
         const stale = Boolean(account.missingScopes?.length);
+        const label = `${service.name}${account.displayName ? ` (${account.displayName})` : ""}`;
         return html`<span class=${stale ? "stale" : ""}
-          >${icon(stale ? TriangleAlert : Check, 10)}${`${service.name}${account.displayName ? ` (${account.displayName})` : ""} ${stale ? "needs new permissions" : "connected"}`}
+          >${icon(stale ? TriangleAlert : Check, 10)}${stale ? t("{service} needs new permissions", { service: label }) : t("{service} connected", { service: label })}
           ${
             account.id
               ? connectionActions(
@@ -350,8 +351,8 @@ export class OnboardingWelcome extends LitElement {
     const retry = this.connectionOutcome === "failed" && this.retryService?.id === service.id;
     const connect = () => void this.authorize(service, retry ? this.retryService!.replaces : sole?.id);
     let working = "";
-    if (this.authorizing) working = `Opening ${service.name}…`;
-    else if (this.disconnecting) working = "Disconnecting…";
+    if (this.authorizing) working = t("Opening {service}…", { service: service.name });
+    else if (this.disconnecting) working = t("Disconnecting…");
     return html`${connectionCard(service, {
       outcome: this.connectionOutcome,
       notice,
@@ -379,14 +380,14 @@ export class OnboardingWelcome extends LitElement {
       const seen = new Set<string>();
       let cursor = "";
       do {
-        if (seen.has(cursor) || seen.size >= 100) throw new Error("Could not finish checking connected apps.");
+        if (seen.has(cursor) || seen.size >= 100) throw new Error(t("Could not finish checking connected apps."));
         seen.add(cursor);
         const response = await fetch(`${this.base}api/composio/connections?${new URLSearchParams({ cursor })}`, {
           signal: controller.signal,
         });
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
         if (!response.ok || !Array.isArray(result.items))
-          throw new Error("Could not check connected apps. Please try again.");
+          throw new Error(t("Could not check connected apps. Please try again."));
         accounts.push(...result.items);
         cursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
       } while (cursor);
@@ -409,7 +410,12 @@ export class OnboardingWelcome extends LitElement {
             (account) => account.id === attempt.replaces && account.id !== attempt.accountId,
           );
           if (replaced && !(await this.disconnect(replaced, attempt.service.name)))
-            this.connectionError = `${attempt.service.name} is reconnected, but the old connection is still there. Disconnect it below.`;
+            this.connectionError = t(
+              "{service} is reconnected, but the old connection is still there. Disconnect it below.",
+              {
+                service: attempt.service.name,
+              },
+            );
         }
       }
       await this.updateComplete;
@@ -419,7 +425,8 @@ export class OnboardingWelcome extends LitElement {
       this.connections = [];
       this.connectionsChecked = false;
       this.connectionOutcome = "";
-      this.connectionError = errMessage(error, "Could not check connected apps.");
+      console.error("[onboarding] connection check failed", errMessage(error));
+      this.connectionError = t("Could not check connected apps. Please try again.");
       await this.updateComplete;
       this.drawPicker();
     }
@@ -434,19 +441,24 @@ export class OnboardingWelcome extends LitElement {
       const cursors = new Set<string>();
       let cursor = "";
       do {
-        if (cursors.has(cursor)) throw new Error("Could not finish loading apps. Please try again.");
+        if (cursors.has(cursor)) throw new Error(t("Could not finish loading apps. Please try again."));
         cursors.add(cursor);
         const query = new URLSearchParams({ cursor, ...(toolkit ? { toolkit } : {}) });
         const response = await fetch(`${this.base}api/composio/toolkits?${query}`, { signal: controller.signal });
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
         if (!response.ok)
-          throw new Error(result.message ?? "App connections are unavailable right now. Please try again.");
+          throw new Error(
+            result.message
+              ? serverText(result.message)
+              : t("App connections are unavailable right now. Please try again."),
+          );
+        if (!Array.isArray(result.items)) throw new Error(t("Could not load apps. Please try again."));
         for (const item of result.items as Array<Omit<ConnectionService, "popularity">>) {
           if (item.id !== "slack" && !services.some((service) => service.id === item.id))
             services.push({ ...item, popularity: 100000 - services.length });
         }
         cursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
-        if (cursors.size > 100) throw new Error("Could not finish loading apps. Please try again.");
+        if (cursors.size > 100) throw new Error(t("Could not finish loading apps. Please try again."));
       } while (cursor);
       return services;
     };
@@ -458,7 +470,8 @@ export class OnboardingWelcome extends LitElement {
       this.services = services;
     } catch (error) {
       if (controller.signal.aborted) return;
-      this.error = errMessage(error, "Could not load apps. Please try again.");
+      console.error("[onboarding] loading apps failed", errMessage(error));
+      this.error = errMessage(error, t("Could not load apps. Please try again."));
     }
     if (!this.isConnected || controller.signal.aborted) return;
     this.loading = false;
@@ -513,14 +526,15 @@ export class OnboardingWelcome extends LitElement {
           ...(replaces ? { replaces } : {}),
         }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message ?? "Could not open authorization. Please try again.");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(t("Could not open authorization. Please try again."));
       if (typeof result.accountId !== "string" || !ACCOUNT_ID.test(result.accountId))
-        throw new Error("Could not start authorization. Please try again.");
+        throw new Error(t("Could not start authorization. Please try again."));
       saveConnectionAttempt({ ...attempt, accountId: result.accountId });
       window.location.assign(result.url);
     } catch (error) {
-      this.authorizationError = errMessage(error, "Could not open authorization. Please try again.");
+      console.error("[onboarding] authorization failed", errMessage(error));
+      this.authorizationError = t("Could not open authorization. Please try again.");
     } finally {
       this.authorizing = "";
     }
@@ -549,16 +563,16 @@ export class OnboardingWelcome extends LitElement {
     );
     return html`<div class="welcome-hero welcome-beat" style="--welcome-delay:0ms">
         ${greeting ? html`<p>${greeting}</p>` : nothing}
-        <h1>Meet QM, your AI coworker</h1>
+        <h1>${t("Meet QM, your AI coworker")}</h1>
         <p class="welcome-what">
           <button type="button" class="welcome-more-ideas" @click=${() => void this.showAbout(true)}>
-            What is this?
+            ${t("What is this?")}
           </button>
         </p>
       </div>
       <div class="welcome-section welcome-beat" style="--welcome-delay:300ms">
-        <h2>Where to start</h2>
-        ${this.me?.companyName?.trim() ? html`<h3>Ideas for ${this.me.companyName.trim()}</h3>` : nothing}
+        <h2>${t("Where to start")}</h2>
+        ${this.me?.companyName?.trim() ? html`<h3>${t("Ideas for {company}", { company: this.me.companyName.trim() })}</h3>` : nothing}
         ${suggestedActivities(activities, {
           onSelect: (activity) => this.onIdea?.(activity.prompt),
           redraw: () => this.requestUpdate(),
@@ -567,49 +581,58 @@ export class OnboardingWelcome extends LitElement {
         })}
       </div>
       <div class="welcome-section welcome-beat" style="--welcome-delay:600ms">
-        <h2>Connect your accounts</h2>
-        <p>It’s many times more useful with maximal context.</p>
+        <h2>${t("Connect your accounts")}</h2>
+        <p>${t("It’s many times more useful with maximal context.")}</p>
       </div>`;
   }
   private standardIntro(greeting: string) {
-    const purpose = `Use it to research customers, build tools, and automate the everyday work of running ${this.me?.companyName?.trim() || "your company"}.`;
+    const purpose = t(
+      "Use it to research customers, build tools, and automate the everyday work of running {company}.",
+      {
+        company: this.me?.companyName?.trim() || t("your company"),
+      },
+    );
     return html`${greeting ? html`<h1 class="welcome-beat" style="--welcome-delay:0ms">${greeting}</h1>` : nothing}
-      <p class="welcome-beat" style="--welcome-delay:400ms">Welcome to ${HARNESS} ${purpose}</p>
-      <p class="welcome-beat" style="--welcome-delay:700ms">The easiest way to get up and running:</p>`;
+      <p class="welcome-beat" style="--welcome-delay:400ms">${t("Welcome to QM, your agent harness.")} ${purpose}</p>
+      <p class="welcome-beat" style="--welcome-delay:700ms">${t("The easiest way to get up and running:")}</p>`;
   }
   protected render() {
     if (this.preview && previewParameters().has("connectionConsent")) {
       return html`<section class="connection-consent-preview">
-        <span class="connection-preview-label">Provider simulation · No account access</span>
-        <h1>${this.consent ? `Connect ${this.consent.service.name}` : "This preview has expired"}</h1>
+        <span class="connection-preview-label">${t("Provider simulation · No account access")}</span>
+        <h1>
+          ${this.consent ? t("Connect {service}", { service: this.consent.service.name }) : t("This preview has expired")}
+        </h1>
         <p>
-          This stands in for the provider’s consent page. Choose an outcome to return to QM through the callback URL.
+          ${t("This stands in for the provider’s consent page. Choose an outcome to return to QM through the callback URL.")}
         </p>
         ${
           this.consent
             ? html`<div class="connection-preview-actions">
                   <button class="btn" @click=${() => finishPreviewAttempt(this.consent!, "success")}>
-                    Approve connection
+                    ${t("Approve connection")}
                   </button>
-                  <button class="btn" @click=${() => finishPreviewAttempt(this.consent!, "cancelled")}>Cancel</button>
+                  <button class="btn" @click=${() => finishPreviewAttempt(this.consent!, "cancelled")}>
+                    ${t("Cancel")}
+                  </button>
                   <button class="btn" @click=${() => finishPreviewAttempt(this.consent!, "failed")}>
-                    Simulate provider error
+                    ${t("Simulate provider error")}
                   </button>
                 </div>
                 <details>
-                  <summary>Callback URL</summary>
+                  <summary>${t("Callback URL")}</summary>
                   <code>${this.consent.callbackUrl}</code>
                 </details>`
             : nothing
         }
-        <a href="?connectionDemo=1">Back to QM</a>
+        <a href="?connectionDemo=1">${t("Back to QM")}</a>
       </section>`;
     }
     if (this.about)
       return html`<qm-welcome-about .me=${this.me} .onBack=${() => void this.showAbout(false)}></qm-welcome-about>`;
     const name = firstName(this.me?.displayName);
     const seeds = this.seeded;
-    const serviceName = this.retryService?.name ?? "App";
+    const serviceName = this.retryService?.name ?? t("App");
     const connected = this.preview
       ? previewConnections(this.previewUser())
       : this.connections.map((account) => account.toolkit);
@@ -620,35 +643,35 @@ export class OnboardingWelcome extends LitElement {
     const outcome = {
       "": { title: "", brief: "", detail: "" },
       checking: {
-        title: `Checking ${serviceName} connection…`,
-        brief: "Confirming access…",
-        detail: "Confirming access before marking it connected.",
+        title: t("Checking {service} connection…", { service: serviceName }),
+        brief: t("Confirming access…"),
+        detail: t("Confirming access before marking it connected."),
       },
       success: {
-        title: `${serviceName} connected`,
+        title: t("{service} connected", { service: serviceName }),
         brief: "",
         detail: "",
       },
       cancelled: {
-        title: `${serviceName} wasn’t connected`,
-        brief: "Sign-in cancelled",
-        detail: "You cancelled authorization. You can try again whenever you’re ready.",
+        title: t("{service} wasn’t connected", { service: serviceName }),
+        brief: t("Sign-in cancelled"),
+        detail: t("You cancelled authorization. You can try again whenever you’re ready."),
       },
       expired: {
-        title: "This connection attempt has expired",
-        brief: "That sign-in expired",
-        detail: "Choose an app below to start again.",
+        title: t("This connection attempt has expired"),
+        brief: t("That sign-in expired"),
+        detail: t("Choose an app below to start again."),
       },
       failed: {
-        title: `Couldn’t connect ${serviceName}`,
-        brief: "Couldn’t confirm the connection",
-        detail: "We couldn’t confirm an active connection yet. Try checking again, or restart authorization.",
+        title: t("Couldn’t connect {service}", { service: serviceName }),
+        brief: t("Couldn’t confirm the connection"),
+        detail: t("We couldn’t confirm an active connection yet. Try checking again, or restart authorization."),
       },
     }[this.connectionOutcome];
     const card = this.card(outcome.brief, listed);
     return html`<section class="welcome-content ${seeds ? "welcome-seeded" : ""}">
-      ${this.preview ? html`<div class="connection-preview-label">Connection preview · No accounts are linked <button @click=${() => resetPreview(this.previewUser())}>Reset</button></div>` : nothing}
-      ${this.setupOnly ? nothing : this.intro(name ? `Hi ${name}!` : "", connected)}
+      ${this.preview ? html`<div class="connection-preview-label">${t("Connection preview · No accounts are linked")} <button @click=${() => resetPreview(this.previewUser())}>${t("Reset")}</button></div>` : nothing}
+      ${this.setupOnly ? nothing : this.intro(name ? t("Hi {name}!", { name }) : "", connected)}
       ${
         !["apps", "slack-account"].includes(this.widget) &&
         (this.me?.permissions?.includes("admin") || this.me?.permissions?.includes("owner"))
@@ -677,11 +700,11 @@ export class OnboardingWelcome extends LitElement {
         card || ["slack", "slack-account"].includes(this.widget)
           ? (card ?? nothing)
           : html`<div class="welcome-beat welcome-apps" style="--welcome-delay:1300ms">
-              ${this.loading ? html`<div class="welcome-load" role="status">Loading your available apps…</div>` : nothing}
+              ${this.loading ? html`<div class="welcome-load" role="status">${t("Loading your available apps…")}</div>` : nothing}
               ${
                 this.error
                   ? html`<div class="welcome-load">
-                      ${this.seeded ? nothing : html`<strong>Connect your apps</strong>`}
+                      ${this.seeded ? nothing : html`<strong>${t("Connect your apps")}</strong>`}
                       <p role="status">${this.error}</p>
                       <button
                         type="button"
@@ -692,7 +715,7 @@ export class OnboardingWelcome extends LitElement {
                           void this.refreshWorkspace();
                         }}
                       >
-                        Try again
+                        ${t("Try again")}
                       </button>
                     </div>`
                   : nothing
@@ -707,15 +730,15 @@ export class OnboardingWelcome extends LitElement {
                     >
                       <strong>${outcome.title}</strong>
                       ${outcome.detail ? html`<p>${outcome.detail}</p>` : nothing}
-                      ${["cancelled", "failed"].includes(this.connectionOutcome) && this.retryService ? html`<button class="btn" @click=${() => this.authorize({ ...this.retryService!, description: "", popularity: 0 }, this.retryService!.replaces)}>Try again</button>` : nothing}
+                      ${["cancelled", "failed"].includes(this.connectionOutcome) && this.retryService ? html`<button class="btn" @click=${() => this.authorize({ ...this.retryService!, description: "", popularity: 0 }, this.retryService!.replaces)}>${t("Try again")}</button>` : nothing}
                     </div>`
                   : nothing
               }
-              ${this.connectionError && !this.error && !this.loading ? html`<div class="welcome-connection-status" role="status">${this.connectionError} <button class="btn" @click=${() => void this.loadConnections()}>Check again</button></div>` : nothing}
-              ${!this.preview && this.connectionOutcome === "failed" ? html`<button class="btn" @click=${() => void this.loadConnections()}>Check again</button>` : nothing}
+              ${this.connectionError && !this.error && !this.loading ? html`<div class="welcome-connection-status" role="status">${this.connectionError} <button class="btn" @click=${() => void this.loadConnections()}>${t("Check again")}</button></div>` : nothing}
+              ${!this.preview && this.connectionOutcome === "failed" ? html`<button class="btn" @click=${() => void this.loadConnections()}>${t("Check again")}</button>` : nothing}
               <div class="welcome-picker" ?inert=${Boolean(this.authorizing)}></div>
               ${connectedAccounts.length ? this.accountRows(connectedAccounts) : nothing}
-              ${this.authorizing ? html`<p class="welcome-connection-status" role="status">Opening ${this.authorizing}…</p>` : nothing}
+              ${this.authorizing ? html`<p class="welcome-connection-status" role="status">${t("Opening {service}…", { service: this.authorizing })}</p>` : nothing}
               ${this.authorizationError ? html`<p class="welcome-connection-status" role="alert">${this.authorizationError}</p>` : nothing}
             </div>`
       }

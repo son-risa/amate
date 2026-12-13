@@ -117,7 +117,7 @@ test("a colleague picked with @ is added to the chat when the message is sent", 
       await settle(() => options().length > 0);
       assert.deepEqual(options(), ["Maya Ortiz | maya | Enter"]);
       await type("@jo");
-      await settle(() => options()[0]?.includes("Josh"));
+      await settle(() => Boolean(options()[0]?.includes("Josh")));
       assert.deepEqual(options(), ["Josh Smith |  | Enter"]);
       await pick("@");
       assert.equal(input().value, "@Maya Ortiz ");

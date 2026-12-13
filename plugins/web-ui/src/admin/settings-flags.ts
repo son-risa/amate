@@ -8,7 +8,7 @@ import { LISTED_PEOPLE, peopleResults } from "../people-results.ts";
 import { loadScopeLabels, scopeName, scopePersonLabel } from "../scope-labels.ts";
 import { tip } from "../tooltip.ts";
 import { page, draw as redraw } from "./settings.ts";
-import { errChain } from "../../../chassis/src/errors.ts";
+import { errChain, swallowAs } from "../../../chassis/src/errors.ts";
 type FlagTarget = { scopeId: string; label: string; principalId?: string };
 const sources = {
   users: { path: "/api/users?view=picker", label: "people" },
@@ -93,9 +93,10 @@ export function loadFlags(data: any, scope: string) {
 
 async function resolveLabels() {
   const view = page;
-  if (await loadScopeLabels(feature()?.enabledScopes ?? [])) {
-    if (view.current()) redraw();
-  }
+  const loaded = await loadScopeLabels(feature()?.enabledScopes ?? []).catch(
+    swallowAs("web-ui: feature flag names", false),
+  );
+  if (loaded && view.current()) redraw();
 }
 
 function relevantSources(row: ReturnType<typeof feature>): Source[] {

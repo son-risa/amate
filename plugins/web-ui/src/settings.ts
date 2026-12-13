@@ -14,8 +14,10 @@ import {
 } from "./core-bridge";
 import { api, withBase } from "./core-fetch";
 import { html, nothing, render, type TemplateResult } from "lit";
-import { Download, LogOut, Monitor, Moon, Sun, type IconNode } from "lucide";
+import { ExternalLink, LogOut, Monitor, Moon, Sun, type IconNode } from "lucide";
 import { icon } from "./icons";
+import { t } from "./i18n.ts";
+import { accountLabel } from "./account-label.ts";
 import { appState, can, signOut } from "./shell";
 import { isPlainLeftClick, UI_BASE } from "./deep-link";
 import { brandName, fieldSelect } from "./ui";
@@ -23,6 +25,7 @@ import { reportHandledError } from "./browser-errors";
 import { modKey } from "./composer-input";
 import { notificationsSettingsRow, onNotificationStateChange } from "./notifications";
 import { ADMIN_SECTIONS, OWNER_VIEWS, VIEW_TITLE, adminMounter, settingsRoute } from "./admin/sections";
+import { startLocalizer } from "./admin/i18n.ts";
 import { sessionsState, setGroupByActivity, setWebOnly } from "./sessions";
 import { errMessage, swallowAs } from "../../chassis/src/errors";
 import { importTheme, themeTokens, type Palette } from "./theme-import";
@@ -38,10 +41,10 @@ import {
 
 const THEME_FILE_ACCEPT = ".itermcolors,.plist,.json,.jsonc,application/json,text/xml,application/xml";
 
-const THEME_OPTIONS: Array<{ value: ThemeChoice; label: string; glyph: IconNode }> = [
-  { value: "light", label: "Light", glyph: Sun },
-  { value: "dark", label: "Dark", glyph: Moon },
-  { value: "system", label: "System", glyph: Monitor },
+const themeOptions = (): Array<{ value: ThemeChoice; label: string; glyph: IconNode }> => [
+  { value: "light", label: t("Light"), glyph: Sun },
+  { value: "dark", label: t("Dark"), glyph: Moon },
+  { value: "system", label: t("System"), glyph: Monitor },
 ];
 
 let settingsHost: HTMLElement | null = null;
@@ -105,7 +108,7 @@ async function onThemeFileChosen(e: Event): Promise<void> {
   try {
     installCustomTheme(importTheme(file.name, await file.text()));
   } catch (err) {
-    themeImportError = errMessage(err, "Couldn't read that theme file.");
+    themeImportError = errMessage(err, t("Couldn't read that theme file."));
     drawSettings();
   }
 }
@@ -154,16 +157,18 @@ function themeRow(): TemplateResult {
   const custom = storedCustomTheme();
   const note = themeImportError
     ? html`<span class="settings-row-error">${themeImportError}</span>`
-    : "System follows your device's light or dark setting. Import an iTerm2 .itermcolors or a VS Code color theme .json to paint the app with its palette.";
+    : t(
+        "System follows your device's light or dark setting. Import an iTerm2 .itermcolors or a VS Code color theme .json to paint the app with its palette.",
+      );
   return html`
     <div class="settings-row">
       <div class="settings-row-copy">
-        <div class="settings-row-title">Theme</div>
+        <div class="settings-row-title">${t("Theme")}</div>
         <div class="settings-row-note">${note}</div>
       </div>
       <div class="settings-theme-controls">
-        <div class="settings-choice" role="radiogroup" aria-label="Theme">
-          ${THEME_OPTIONS.map((option) => themeOption(option.value, current, option.label, icon(option.glyph, 15)))}
+        <div class="settings-choice" role="radiogroup" aria-label=${t("Theme")}>
+          ${themeOptions().map((option) => themeOption(option.value, current, option.label, icon(option.glyph, 15)))}
           ${custom ? themeOption("custom", current, custom.name, themeSwatches(custom)) : nothing}
         </div>
         <div class="settings-theme-import">
@@ -182,7 +187,7 @@ function themeRow(): TemplateResult {
                 ?.querySelector<HTMLInputElement>(".theme-file-input")
                 ?.click()}
           >
-            ${custom ? "Replace theme file" : "Import theme file"}
+            ${custom ? t("Replace theme file") : t("Import theme file")}
           </button>
           ${
             custom
@@ -190,10 +195,10 @@ function themeRow(): TemplateResult {
                   <button
                     class="settings-theme-link"
                     type="button"
-                    aria-label="Remove imported theme"
+                    aria-label=${t("Remove imported theme")}
                     @click=${() => removeCustomTheme()}
                   >
-                    Remove
+                    ${t("Remove")}
                   </button>
                 `
               : nothing
@@ -239,20 +244,22 @@ function setOpenNewChat(value: boolean): void {
   );
 }
 
-const OPEN_OPTIONS: Array<{ newChat: boolean; label: string }> = [
-  { newChat: false, label: "Last session" },
-  { newChat: true, label: "New chat" },
+const openOptions = (): Array<{ newChat: boolean; label: string }> => [
+  { newChat: false, label: t("Last session") },
+  { newChat: true, label: t("New chat") },
 ];
 
 function openBehaviorRow(): TemplateResult {
   return html`
     <div class="settings-row">
       <div class="settings-row-copy">
-        <div class="settings-row-title">When QM opens</div>
-        <div class="settings-row-note">Reopen the conversations you had open last time, or start on a new chat.</div>
+        <div class="settings-row-title">${t("When QM opens")}</div>
+        <div class="settings-row-note">
+          ${t("Reopen the conversations you had open last time, or start on a new chat.")}
+        </div>
       </div>
-      <div class="settings-choice" role="radiogroup" aria-label="When QM opens">
-        ${OPEN_OPTIONS.map(
+      <div class="settings-choice" role="radiogroup" aria-label=${t("When QM opens")}>
+        ${openOptions().map(
           (option) => html`
             <button
               class="settings-choice-option ${openNewChat === option.newChat ? "selected" : ""}"
@@ -307,11 +314,11 @@ function choiceRow(
 
 function pinPromptRow(): TemplateResult {
   return choiceRow(
-    "Pin my last message",
-    "Keeps your latest message at the top of the chat while you scroll its reply.",
+    t("Pin my last message"),
+    t("Keeps your latest message at the top of the chat while you scroll its reply."),
     [
-      { value: true, label: "Pinned" },
-      { value: false, label: "Off" },
+      { value: true, label: t("Pinned") },
+      { value: false, label: t("Off") },
     ],
     pinLatestPrompt(),
     setPinLatestPrompt,
@@ -320,11 +327,14 @@ function pinPromptRow(): TemplateResult {
 
 function sendWhileWorkingRow(): TemplateResult {
   return choiceRow(
-    "Sending while QM is working",
-    `Steer folds your message into the running task instead of waiting for it to finish. Press ${modKey}↵ to do the other one for a single message.`,
+    t("Sending while QM is working"),
+    t(
+      "Steer folds your message into the running task instead of waiting for it to finish. Press {key}↵ to do the other one for a single message.",
+      { key: modKey },
+    ),
     [
-      { value: false, label: "Queue" },
-      { value: true, label: "Steer" },
+      { value: false, label: t("Queue") },
+      { value: true, label: t("Steer") },
     ],
     alwaysSteer(),
     setAlwaysSteer,
@@ -333,31 +343,34 @@ function sendWhileWorkingRow(): TemplateResult {
 
 function botRoutingRow(): TemplateResult {
   return choiceRow(
-    "Suggest a bot as I type",
-    `In a new chat, picks the bot your message is for and shows it next to Send. Click its X to send to ${brandName()} instead. Either way, you can pick a bot there yourself.`,
+    t("Suggest a bot as I type"),
+    t(
+      "In a new chat, picks the bot your message is for and shows it next to Send. Click its X to send to {name} instead. Either way, you can pick a bot there yourself.",
+      { name: brandName() },
+    ),
     [
-      { value: true, label: "On" },
-      { value: false, label: "Off" },
+      { value: true, label: t("On") },
+      { value: false, label: t("Off") },
     ],
     botRouting(),
     setBotRouting,
   );
 }
 
-const SURFACE_OPTIONS: Array<{ webOnly: boolean; label: string }> = [
-  { webOnly: false, label: "All conversations" },
-  { webOnly: true, label: "Web only" },
+const surfaceOptions = (): Array<{ webOnly: boolean; label: string }> => [
+  { webOnly: false, label: t("All conversations") },
+  { webOnly: true, label: t("Web only") },
 ];
 
 function sidebarSurfaceRow(): TemplateResult {
   return html`
     <div class="settings-row">
       <div class="settings-row-copy">
-        <div class="settings-row-title">Sidebar conversations</div>
-        <div class="settings-row-note">Web only hides the Slack channels and DMs the agent also works in.</div>
+        <div class="settings-row-title">${t("Sidebar conversations")}</div>
+        <div class="settings-row-note">${t("Web only hides the Slack channels and DMs the agent also works in.")}</div>
       </div>
-      <div class="settings-choice" role="radiogroup" aria-label="Sidebar conversations">
-        ${SURFACE_OPTIONS.map(
+      <div class="settings-choice" role="radiogroup" aria-label=${t("Sidebar conversations")}>
+        ${surfaceOptions().map(
           (option) => html`
             <button
               class="settings-choice-option ${sessionsState.webOnly === option.webOnly ? "selected" : ""}"
@@ -380,11 +393,11 @@ function sidebarSurfaceRow(): TemplateResult {
 
 function sidebarGroupingRow(): TemplateResult {
   return choiceRow(
-    "Sidebar grouping",
-    "By activity lists every conversation newest first instead of under its scope.",
+    t("Sidebar grouping"),
+    t("By activity lists every conversation newest first instead of under its scope."),
     [
-      { value: false, label: "By scope" },
-      { value: true, label: "By activity" },
+      { value: false, label: t("By scope") },
+      { value: true, label: t("By activity") },
     ],
     sessionsState.groupByActivity,
     setGroupByActivity,
@@ -406,7 +419,7 @@ async function loadVoiceSetting(): Promise<void> {
     voiceSetting.voices = settings.voices ?? [];
   } catch (error) {
     reportHandledError("web:voice_settings", error);
-    voiceSetting.error = `Could not load the voices: ${errMessage(error)}`;
+    voiceSetting.error = t("Could not load the voices: {problem}", { problem: errMessage(error) });
   }
   drawSettings();
 }
@@ -423,7 +436,7 @@ async function chooseVoice(id: string): Promise<void> {
   } catch (error) {
     reportHandledError("web:voice_choose", error);
     voiceSetting.voice = previous;
-    voiceSetting.error = `Could not change the voice: ${errMessage(error)}`;
+    voiceSetting.error = t("Could not change the voice: {problem}", { problem: errMessage(error) });
   }
   drawSettings();
 }
@@ -436,19 +449,19 @@ function voiceRow(): TemplateResult {
   return html`
     <div class="settings-row">
       <div class="settings-row-copy">
-        <div class="settings-row-title">Talk to ${brandName()} voice</div>
+        <div class="settings-row-title">${t("Talk to {name} voice", { name: brandName() })}</div>
         <div class="settings-row-note">
           ${
             voiceSetting.error
               ? html`<span class="settings-row-error">${voiceSetting.error}</span>`
-              : `How ${brandName()} sounds when you talk to it. Applies from your next call.`
+              : t("How {name} sounds when you talk to it. Applies from your next call.", { name: brandName() })
           }
         </div>
       </div>
       ${
         voiceSetting.voices.length > 1
           ? fieldSelect({
-              ariaLabel: "Voice",
+              ariaLabel: t("Voice"),
               options: voiceSetting.voices.map(
                 (voice) =>
                   html`<option
@@ -466,38 +479,30 @@ function voiceRow(): TemplateResult {
     </div>
   `;
 }
-
-function desktopRow(): TemplateResult {
-  return html`
-    <div class="settings-row">
-      <div class="settings-row-copy">
-        <div class="settings-row-title">Desktop app</div>
-        <div class="settings-row-note">QM for Mac. Requires Apple Silicon and macOS 13 or later.</div>
-      </div>
-      <a
-        class="btn settings-row-action"
-        href=${withBase("/api/desktop/download")}
-        target="_blank"
-        rel="noreferrer noopener"
-      >
-        ${icon(Download, 15)}<span>Download for Mac</span>
-      </a>
-    </div>
-  `;
-}
-
 function accountRow(): TemplateResult {
   const me = appState.me;
+  const org = me?.companyName?.trim() || me?.workspace || me?.org;
+  const identity = `${accountLabel(me) || t("Not signed in")}${org ? ` · ${org}` : ""}`;
   return html`
     <div class="settings-row">
       <div class="settings-row-copy">
-        <div class="settings-row-title">Account</div>
-        <div class="settings-row-note">
-          ${me?.displayName?.trim() || me?.user || "Not signed in"}${me?.workspace || me?.org ? ` · ${me?.workspace || me?.org}` : ""}
-        </div>
+        <div class="settings-row-title">${t("Account")}</div>
+        <div class="settings-row-note account-identity" title=${identity}>${identity}</div>
+        ${
+          me?.profileUrl
+            ? html`<div class="settings-row-note">${t("Your name changes here after you sign in again.")}</div>`
+            : nothing
+        }
       </div>
+      ${
+        me?.profileUrl
+          ? html`<a class="btn settings-row-action" href=${me.profileUrl} target="_blank" rel="noreferrer noopener">
+              ${icon(ExternalLink, 15)}<span>${t("Edit profile")}</span>
+            </a>`
+          : nothing
+      }
       <button class="btn settings-row-action" type="button" @click=${() => void signOut()}>
-        ${icon(LogOut, 15)}<span>Sign out</span>
+        ${icon(LogOut, 15)}<span>${t("Sign out")}</span>
       </button>
     </div>
   `;
@@ -574,7 +579,7 @@ function navItem(view: string, section: string): TemplateResult {
 
 function settingsNav(section: string): TemplateResult {
   return html`
-    <nav class="settings-nav" aria-label="Settings sections">
+    <nav class="settings-nav" aria-label=${t("Settings sections")}>
       ${PERSONAL_SECTIONS.map((view) => navItem(view, section))}
       ${(can("admin") ? ADMIN_SECTIONS : ADMIN_SECTIONS.slice(0, can("owner") ? 1 : 0)).map(
         (group) => html`
@@ -587,16 +592,17 @@ function settingsNav(section: string): TemplateResult {
 }
 
 function generalPane(): TemplateResult {
+  const notifications = notificationsSettingsRow();
   return html`
     <div class="settings-general">
-      ${titledSection("Plan", html`<qm-model-connect></qm-model-connect>`)}
-      ${titledSection("Desktop", html`${notificationsSettingsRow()} ${desktopRow()}`)}
-      ${titledSection("Appearance", themeRow())}
-      ${titledSection("Chat", html`${openBehaviorRow()} ${pinPromptRow()} ${sendWhileWorkingRow()} ${botRoutingRow()}`)}
-      ${can("voice") ? titledSection("Voice", voiceRow()) : nothing}
-      ${titledSection("Sidebar", html`${sidebarSurfaceRow()} ${sidebarGroupingRow()}`)}
+      ${titledSection(t("Plan"), html`<qm-model-connect></qm-model-connect>`)}
+      ${notifications === nothing ? nothing : titledSection(t("Desktop"), notifications)}
+      ${titledSection(t("Appearance"), themeRow())}
+      ${titledSection(t("Chat"), html`${openBehaviorRow()} ${pinPromptRow()} ${sendWhileWorkingRow()} ${botRoutingRow()}`)}
+      ${can("voice") ? titledSection(t("Voice"), voiceRow()) : nothing}
+      ${titledSection(t("Sidebar"), html`${sidebarSurfaceRow()} ${sidebarGroupingRow()}`)}
       ${titledSection(
-        "Connections",
+        t("Connections"),
         html`<div class="settings-connections">
           <div class="settings-slack-account">
             <qm-slack-account .user=${`${appState.me?.org}:${appState.me?.user}`}></qm-slack-account>
@@ -611,7 +617,7 @@ function generalPane(): TemplateResult {
         </div>`,
         { card: false },
       )}
-      ${titledSection("Account", accountRow())}
+      ${titledSection(t("Account"), accountRow())}
     </div>
   `;
 }
@@ -621,15 +627,14 @@ function settingsPane(): TemplateResult {
   const general = section === "general";
   const titled = NAV_VIEWS.has(section) && !settingsRoute(SETTINGS_BASE).session;
   return html`
-    <h1 class="settings-page-title">Settings</h1>
+    <h1 class="settings-page-title">${t("Settings")}</h1>
     <div class="settings-layout with-nav">
       <div class="settings-side">
         ${settingsNav(section)}
         ${
           can("admin") || can("owner")
             ? html`<p class="settings-tip">
-                The easiest way to change settings is usually to ask ${brandName()} in a DM. It can make the edit for
-                you and confirm what changed.
+                ${t("The easiest way to change settings is usually to ask {name} in a DM. It can make the edit for you and confirm what changed.", { name: brandName() })}
               </p>`
             : nothing
         }
@@ -650,6 +655,8 @@ function drawSettings(): void {
     appState.mainEl.replaceChildren(settingsHost);
   }
   render(settingsPane(), settingsHost);
+  for (const titled of settingsHost.querySelectorAll(".settings-nav, .settings-page-head"))
+    startLocalizer(window, titled);
 }
 
 onNotificationStateChange(drawSettings);

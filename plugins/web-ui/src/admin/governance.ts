@@ -4,7 +4,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { states, load, patternError, type GovernanceState } from "./governance-state.ts";
 import { putSetting } from "./setting-state.ts";
-import { pageHeader, skeletonCards } from "./shared.ts";
+import { datum, pageHeader, skeletonCards } from "./shared.ts";
 import type { AdminPage } from "./sections.ts";
 import { errMessage } from "../../../chassis/src/errors.ts";
 
@@ -465,7 +465,7 @@ function view() {
   const ready = data && loadedScope === page.scope;
   return html`<div id="view-governance">
     ${pageHeader(
-      orgScope() ? {} : { back: { label: "Governance", href: page.href("governance") }, title: scopeName() },
+      orgScope() ? {} : { back: { label: "Governance", href: page.href("governance") }, title: datum(scopeName()) },
     )}
     ${
       ready
@@ -483,13 +483,13 @@ function environmentNotice(d: Record<string, any>) {
   const name = attachment.environmentName || scopeName(attachment.environmentId);
   return html`<aside class="environment-notice admin-notice" id="environment-notice" role="status">
     <div>
-      <strong>Uses named environment ${name}</strong>
+      <strong>${"Uses named environment " + name}</strong>
       <p>
         Computer files and working memory resolve to this environment. Governance and conversation history remain scoped
         here.
       </p>
     </div>
-    <a class="btn" href=${page.href("governance", { scope: attachment.environmentId })}>Open ${name}</a>
+    <a class="btn" href=${page.href("governance", { scope: attachment.environmentId })}>${"Open " + name}</a>
   </aside>`;
 }
 

@@ -1,6 +1,7 @@
 import { html, nothing, render } from "lit";
 import { Pencil, Search, Trash2 } from "lucide";
 import { api } from "./core-fetch";
+import { t } from "./i18n.ts";
 import { errMessage } from "../../chassis/src/errors";
 import { icon } from "./icons";
 import { appState, replacePanePreservingFocus } from "./shell";
@@ -35,7 +36,7 @@ async function change(method: "PATCH" | "DELETE", body: object, done: string): P
     editing = null;
     notice = done;
   } catch (e) {
-    notice = errMessage(e, "Failed to save memory.");
+    notice = errMessage(e, t("Failed to save memory."));
   } finally {
     busy = false;
     drawMemory();
@@ -58,9 +59,9 @@ function factRow(fact: Fact) {
           class="btn primary"
           type="button"
           ?disabled=${busy || !editing.text.trim()}
-          @click=${() => void change("PATCH", { facts: [editing!] }, "Saved ✓")}
+          @click=${() => void change("PATCH", { facts: [editing!] }, t("Saved ✓"))}
         >
-          Save
+          ${t("Save")}
         </button>
         <button
           class="btn"
@@ -70,20 +71,22 @@ function factRow(fact: Fact) {
             drawMemory();
           }}
         >
-          Cancel
+          ${t("Cancel")}
         </button>
       </div>
     </div>`;
   return html`<div class="memory-fact">
     <div>
       <div>${text}</div>
-      <div class="card-meta">Captured ${new Date(fact.createdAt).toISOString().slice(0, 10)}</div>
+      <div class="card-meta">
+        ${t("Captured {date}", { date: new Date(fact.createdAt).toISOString().slice(0, 10) })}
+      </div>
     </div>
     <button
       class="icon-btn"
       type="button"
-      aria-label="Edit this fact"
-      ${tip("Edit this fact")}
+      aria-label=${t("Edit this fact")}
+      ${tip(t("Edit this fact"))}
       @click=${() => {
         editing = { id: fact.id, text };
         drawMemory();
@@ -94,10 +97,10 @@ function factRow(fact: Fact) {
     <button
       class="icon-btn"
       type="button"
-      aria-label="Forget this fact"
-      ${tip("Forget this fact")}
+      aria-label=${t("Forget this fact")}
+      ${tip(t("Forget this fact"))}
       ?disabled=${busy}
-      @click=${() => void change("DELETE", { ids: [fact.id] }, "Forgotten ✓")}
+      @click=${() => void change("DELETE", { ids: [fact.id] }, t("Forgotten ✓"))}
     >
       ${icon(Trash2, 15)}
     </button>
@@ -113,14 +116,14 @@ function drawMemory(loading = false): void {
     html`
       <div class="list-page-head">
         <div>
-          <h1 class="pane-title">Memory</h1>
+          <h1 class="pane-title">${t("Memory")}</h1>
         </div>
         <label class="list-search"
           >${icon(Search, 16)}<input
             data-focus-key="memory-search"
-            aria-label="Search memory"
+            aria-label=${t("Search memory")}
             type="search"
-            placeholder="Search remembered facts"
+            placeholder=${t("Search remembered facts")}
             .value=${search}
             @input=${(e: Event) => {
               search = (e.target as HTMLInputElement).value;
@@ -128,14 +131,14 @@ function drawMemory(loading = false): void {
             }}
         /></label>
       </div>
-      ${notice || loading ? html`<div class="status">${notice || "Loading…"}</div>` : nothing}
+      ${notice || loading ? html`<div class="status">${notice || t("Loading…")}</div>` : nothing}
       <div class="memory-editor">
         <div class="memory-facts">
           ${
             visible.length
               ? visible.map(factRow)
               : html`<div class="empty-state">
-                  ${search ? "No remembered facts match this search." : "The agent hasn’t noted any facts yet."}
+                  ${search ? t("No remembered facts match this search.") : t("The agent hasn’t noted any facts yet.")}
                 </div>`
           }
         </div>
@@ -158,7 +161,7 @@ export async function renderMemory(): Promise<void> {
     facts = r.facts ?? [];
   } catch (e) {
     if (seq !== appState.viewRenderSeq || appState.currentView !== "memory") return;
-    notice = errMessage(e, "Failed to load memory.");
+    notice = errMessage(e, t("Failed to load memory."));
   }
   drawMemory();
 }

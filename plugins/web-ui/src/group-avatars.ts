@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit";
 import type { CoreContext } from "./core-bridge";
+import { t } from "./i18n.ts";
 import { tip } from "./tooltip";
 import { avatarTpl } from "./ui";
 
@@ -17,7 +18,11 @@ export function groupAvatarStackTpl(
   const shown = facesShown(members);
   const rest = members.slice(shown.length);
   const everyone = members.map((member) => member.displayName).join(", ");
-  return html`<span class=${`group-avatar-stack ${className}`.trim()} role="img" aria-label=${`With ${everyone}`}>
+  return html`<span
+    class=${`group-avatar-stack ${className}`.trim()}
+    role="img"
+    aria-label=${t("With {names}", { names: everyone })}
+  >
     ${shown.map((member) =>
       avatarTpl({ key: member.principalId, name: member.displayName, avatarUrl: member.avatarUrl }),
     )}

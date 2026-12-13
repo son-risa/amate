@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { SettingsState, load as loadSettings, states as settingsStates } from "../../src/admin/settings.ts";
 import { CredentialState } from "../../src/admin/settings-credentials.ts";
+import { rememberScopeLabels } from "../../src/scope-labels.ts";
 import { GovernanceState, load, states } from "../../src/admin/governance-state.ts";
 
 test("governance posture saves refresh only the saved card", () => {
@@ -84,6 +85,14 @@ test("credential edits carry the loaded revision and preserve injection settings
     header: "x-api-key",
     scheme: "Token",
   });
+});
+
+test("editing a credential keeps each grantee's id even when their name is known", () => {
+  rememberScopeLabels({ "personal:u-0001": "personal:u-0001" }, { "personal:u-0001": "山田 花子" });
+  const state = new CredentialState();
+  state.begin({ slug: "shared", name: "Shared", host: "example.com", updatedAt: 1, grantees: ["personal:u-0001"] });
+  assert.equal(state.draft.people, "u-0001");
+  assert.equal(state.dirty, false);
 });
 
 test("enabled models add and remove through explicit actions", () => {

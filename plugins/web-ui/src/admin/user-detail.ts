@@ -3,7 +3,18 @@ import { html, render } from "lit";
 import { formatMessageTime } from "../message-time.ts";
 import type { AdminPage } from "./sections.ts";
 import { offboardingCard } from "./offboarding.ts";
-import { pageHeader, card, table, badge, skeletonCards, stacked, subline } from "./shared.ts";
+import {
+  pageHeader,
+  card,
+  table,
+  badge,
+  stacked,
+  subline,
+  datum,
+  dataCell,
+  segments,
+  skeletonCards,
+} from "./shared.ts";
 import { errChain } from "../../../chassis/src/errors.ts";
 
 export const userHref = (page: AdminPage, row: { userId?: string | null; principalId?: string | null }) =>
@@ -102,10 +113,10 @@ export async function detail(page: AdminPage) {
       table(
         ["Service", "Kind", "Origin", "Account", "Added"],
         creds.map((c: any) => [
-          { node: stacked(c.service, c.id), cls: "mono" },
+          { node: stacked(c.service, c.id), cls: "mono", raw: true },
           { node: subline(c.kind || "unknown") },
-          { node: subline(c.origin || "-") },
-          c.accountLabel || c.envKey || c.host || "-",
+          { node: subline(c.origin || "-"), raw: Boolean(c.origin) },
+          c.accountLabel || c.envKey || c.host ? dataCell(c.accountLabel || c.envKey || c.host) : "-",
           { text: c.createdAt ? formatMessageTime(c.createdAt) : "-", cls: "num" },
         ]),
         "No credentials registered.",
@@ -116,11 +127,11 @@ export async function detail(page: AdminPage) {
       table(
         ["Credential", "Mode", "Status", "Audience", "Purpose"],
         (kc.data?.grants || []).map((g: any) => [
-          { node: stacked(credName(g.credentialId), g.credentialId), cls: "mono" },
+          { node: stacked(credName(g.credentialId), g.credentialId), cls: "mono", raw: true },
           { node: subline(g.mode || "unknown") },
           { node: subline(g.status || "unknown") },
-          { text: g.audienceScopeId, cls: "mono" },
-          { node: stacked(g.purpose || "-", g.usedBy ? "used by " + g.usedBy : "") },
+          dataCell(g.audienceScopeId, "mono"),
+          { node: stacked(g.purpose ? datum(g.purpose) : "-", g.usedBy ? "used by " + g.usedBy : "") },
         ]),
         "No grants.",
       ),
@@ -133,15 +144,17 @@ export async function detail(page: AdminPage) {
           Open web UI as this person ↗
         </button>
         <div class="user-resource-links" aria-label="Personal workspace">
-          ${[
-            ["history", `${d.stats?.sessions ?? 0} conversation${d.stats?.sessions === 1 ? "" : "s"}`],
-            ["files", "Files"],
-            ["apps", "Apps"],
-            ["crons", "Crons"],
-            ["skills", "Skills"],
-            ["memory", "Memory"],
-            ["governance", "Governance"],
-          ].map(([view, label]) => html`<a href=${page.href(view, { scope: personalScope })}>${label} →</a>`)}
+          ${(
+            [
+              ["history", `${d.stats?.sessions ?? 0} conversation${d.stats?.sessions === 1 ? "" : "s"}`],
+              ["files", "Files"],
+              ["apps", "Apps"],
+              ["crons", "Crons"],
+              ["skills", "Skills"],
+              ["memory", "Memory"],
+              ["governance", "Governance"],
+            ] as const
+          ).map(([view, label]) => html`<a href=${page.href(view, { scope: personalScope })}>${label} →</a>`)}
         </div>
         ${
           aliases.length
@@ -151,7 +164,7 @@ export async function detail(page: AdminPage) {
                 table(
                   ["Sign-in", ""],
                   aliases.map((alias) => [
-                    { text: alias, cls: "mono" },
+                    dataCell(alias, "mono"),
                     { node: alias === d.user?.principalId ? badge("primary", "info") : subline("linked") },
                   ]),
                   "No sign-ins.",
@@ -168,11 +181,13 @@ export async function detail(page: AdminPage) {
               ${badge(onboarding === "not_started" ? "not started" : onboarding, ONBOARDING_KIND[onboarding] || "muted")}
             </div>
             <div class="obactions">
-              ${[
-                ["Reset (re-run on next DM)", "not_started"],
-                ["Mark completed", "completed"],
-                ["Mark dismissed", "dismissed"],
-              ].map(
+              ${(
+                [
+                  ["Reset (re-run on next DM)", "not_started"],
+                  ["Mark completed", "completed"],
+                  ["Mark dismissed", "dismissed"],
+                ] as const
+              ).map(
                 ([label, status]) =>
                   html`<button class="btn" type="button" ?disabled=${busy} @click=${() => setOnboarding(status)}>
                     ${label}
@@ -186,10 +201,12 @@ export async function detail(page: AdminPage) {
             <p class="hint">${resetHint}</p>`,
         )}
         ${offboarding()}`,
-      d.displayName || principal,
-      [d.user?.kind === "app" ? "app" : "", d.admin?.isAdmin ? labelRole(grantOf(d.admin)) : "member", d.scopeId]
-        .filter(Boolean)
-        .join(" · "),
+      datum(d.displayName || principal),
+      segments([
+        [d.user?.kind === "app" ? "app" : "", false],
+        [d.admin?.isAdmin ? labelRole(grantOf(d.admin)) : "member", false],
+        [d.scopeId, true],
+      ]),
     );
   }
   draw();

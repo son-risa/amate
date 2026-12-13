@@ -1,6 +1,8 @@
 import { shareButton } from "./share-dialog";
 import { html, nothing, render, type TemplateResult } from "lit";
 import { keyed } from "lit/directives/keyed.js";
+import { confirmsComposition } from "./ime-composition.ts";
+import { locale, t } from "./i18n.ts";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { AppWindow, Archive, Check, Copy, ExternalLink, Plus, RotateCcw, Trash2, X } from "lucide";
@@ -25,6 +27,7 @@ import {
   appListAfterRestoreRefresh,
   appLatestAt,
   appSlug,
+  appAddress,
   appTab,
   appTabEmptyMessage,
   appTitle,
@@ -35,12 +38,12 @@ import {
 import { tip } from "./tooltip";
 import { listLayoutToggle, readListLayout, saveListLayout, type ListLayout } from "./list-layout";
 import { deepLinkPath, UI_BASE } from "./deep-link";
-import { friendlyPrincipal, scopePersonLabel } from "./scope-labels";
+import { scopePersonLabel } from "./scope-labels";
 
-const APP_TABS: Array<{ value: AppTab; label: string }> = [
-  { value: "yours", label: "Yours" },
-  { value: "shared", label: "Shared" },
-  { value: "archived", label: "Archived" },
+const APP_TABS: Array<{ value: AppTab; label: () => string }> = [
+  { value: "yours", label: () => t("Yours") },
+  { value: "shared", label: () => t("Shared") },
+  { value: "archived", label: () => t("Archived") },
 ];
 
 type AppEditField = "displayName" | "name" | "embedAncestors";
@@ -61,12 +64,22 @@ let appsPageHost: HTMLElement | null = null;
 let activeApp: AppView | null = null;
 let visibleVersionCount = 10;
 let editingApp: { id: string; field: AppEditField } | null = null;
+let missingApp: string | null = null;
 let appDraft = "";
 let embedDraft: string[] = [];
 let appSaving = false;
 let archiveCandidate: AppView | null = null;
 let restoreArchiveFocus = false;
 let appToast: { app: AppView; text: string; undo?: boolean } | null = null;
+const APP_STATUS: Record<string, () => string> = {
+  running: () => t("Running"),
+  stopped: () => t("Stopped"),
+  archived: () => t("Archived"),
+  starting: () => t("Starting"),
+  failed: () => t("Failed"),
+  unknown: () => t("Unknown"),
+};
+
 let appRefreshSeq = 0;
 const APPS_LAYOUT_KEY = "qm.apps.layout";
 let appsLayout: ListLayout = readListLayout(APPS_LAYOUT_KEY);
@@ -85,9 +98,11 @@ function statusLabel(d: AppView): string {
     d.currentVersion !== undefined &&
     d.appliedVersion !== d.currentVersion
   )
-    return "Deploying";
+    return t("Deploying");
   const status = d.status || "unknown";
-  return status.charAt(0).toLocaleUpperCase() + status.slice(1);
+  return Object.hasOwn(APP_STATUS, status)
+    ? APP_STATUS[status]!()
+    : status.charAt(0).toLocaleUpperCase() + status.slice(1);
 }
 
 function statusClass(d: AppView): string {
@@ -106,18 +121,19 @@ function statusClass(d: AppView): string {
 function permissionBadge(d: AppView): TemplateResult {
   const manage = canManage(d);
   const title = manage
-    ? "You own this app or have permission to manage it."
-    : "This app is shared with a context you can access. You can open and clone it, but not change it.";
+    ? t("You own this app or have permission to manage it.")
+    : t("This app is shared with a context you can access. You can open and clone it, but not change it.");
   return html`<span class="app-permission ${manage ? "manage" : "view"}" ${tip(title)}
-    >${manage ? "Can manage" : "Can view"}</span
+    >${manage ? t("Can manage") : t("Can view")}</span
   >`;
 }
 
 function ownerLabel(d: AppView): string {
-  if (d.ownerScopeId === appState.me?.personalScope) return "Owned by you";
-  if (d.ownerScopeId?.startsWith("personal:")) return `Owned by ${d.ownerName ?? scopePersonLabel(d.ownerScopeId)}`;
-  if (d.ownerScopeId?.startsWith("org:")) return "Organization";
-  return "Shared context";
+  if (d.ownerScopeId === appState.me?.personalScope) return t("Owned by you");
+  if (d.ownerScopeId?.startsWith("personal:"))
+    return t("Owned by {name}", { name: d.ownerName ?? scopePersonLabel(d.ownerScopeId) });
+  if (d.ownerScopeId?.startsWith("org:")) return t("Organization");
+  return t("Shared context");
 }
 
 function appTabs(): TemplateResult {
@@ -128,7 +144,7 @@ function appTabs(): TemplateResult {
   ) as Record<AppTab, number>;
   const tabs = APP_TABS.filter((tab) => tab.value === "yours" || counts[tab.value] > 0 || selectedAppTab === tab.value);
   return html`
-    <div class="cron-list-controls" role="tablist" aria-label="App view">
+    <div class="cron-list-controls" role="tablist" aria-label=${t("App view")}>
       ${tabs.map(
         (tab) => html`
           <button
@@ -141,7 +157,7 @@ function appTabs(): TemplateResult {
               drawAppsPage();
             }}
           >
-            <span>${tab.label}</span><span class="cron-filter-count">${counts[tab.value]}</span>
+            <span>${tab.label()}</span><span class="cron-filter-count">${counts[tab.value]}</span>
           </button>
         `,
       )}
@@ -192,10 +208,10 @@ function appCard(d: AppView, shown: boolean): TemplateResult {
     >
       <a
         class="app-card-link"
-        href=${opens ? d.webUrl : nothing}
+        href=${opens ? (d.appUrl ?? d.webUrl) : nothing}
         target="_blank"
         rel="noreferrer"
-        aria-label=${opens ? `Open ${appTitle(d)}` : nothing}
+        aria-label=${opens ? t("Open {name}", { name: appTitle(d) }) : nothing}
         ><span class="app-card-thumb">${appThumb(d)}</span></a
       >
       ${cardPin(d)}
@@ -206,10 +222,10 @@ function appCard(d: AppView, shown: boolean): TemplateResult {
           <button
             class="btn app-manage"
             type="button"
-            aria-label=${`Manage ${appTitle(d)}`}
+            aria-label=${t("Manage {name}", { name: appTitle(d) })}
             @click=${() => void openApp(d)}
           >
-            Manage
+            ${t("Manage")}
           </button>
         </div>
       </div>
@@ -246,24 +262,24 @@ function appRow(d: AppView): TemplateResult {
         running && d.webUrl
           ? html`<a
               class="app-row-main"
-              href=${d.webUrl}
+              href=${d.appUrl ?? d.webUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label=${`Open ${appTitle(d)}`}
+              aria-label=${t("Open {name}", { name: appTitle(d) })}
               >${title}</a
             >`
           : html`<span class="app-row-main">${title}</span>`
       }
-      <div class="app-row-actions" aria-label="App status and actions">
+      <div class="app-row-actions" aria-label=${t("App status and actions")}>
         ${cardPin(d)}
         <span class="app-status ${statusClass(d)}"><span></span>${statusLabel(d)}</span>
         <button
           class="btn app-manage"
           type="button"
-          aria-label=${`Manage ${appTitle(d)}`}
+          aria-label=${t("Manage {name}", { name: appTitle(d) })}
           @click=${() => void openApp(d)}
         >
-          Manage
+          ${t("Manage")}
         </button>
       </div>
     </div>
@@ -315,9 +331,9 @@ function drawAppsPage(): void {
   });
   let empty = appTabEmptyMessage(selectedAppTab);
   if (!appList.length && appNotices.list) empty = appNotices.list;
-  else if (appLoading && appList.length === 0) empty = "Loading apps…";
-  else if (appQuery && inTab.length) empty = "No apps match your search.";
-  else if (appScope) empty = "No apps in this context.";
+  else if (appLoading && appList.length === 0) empty = t("Loading apps…");
+  else if (appQuery && inTab.length) empty = t("No apps match your search.");
+  else if (appScope) empty = t("No apps in this context.");
   const none = html`<div class="empty compact cron-filter-empty">${empty}</div>`;
   const content = appList.length
     ? [
@@ -333,11 +349,11 @@ function drawAppsPage(): void {
   render(
     html`
       ${listPageTpl({
-        title: "Apps",
+        title: t("Apps"),
         controls: appList.length ? listLayoutToggle(appsLayout, setAppsLayout) : undefined,
         search: {
           value: appQuery,
-          placeholder: "Search apps",
+          placeholder: t("Search apps"),
           onInput: (value) => {
             appQuery = value;
             drawAppsPage();
@@ -363,6 +379,7 @@ async function openApp(d: AppView): Promise<void> {
   editingApp = null;
   appDraft = "";
   appNotices = withoutAppDetailNotice(appNotices);
+  missingApp = null;
   activeApp = d;
   history.replaceState(null, "", deepLinkPath(UI_BASE, "apps", null, null, d.id));
   drawAppDetail(d, true);
@@ -373,7 +390,8 @@ async function openApp(d: AppView): Promise<void> {
     drawAppDetail(activeApp);
   } catch (error) {
     if (activeApp?.id !== d.id) return;
-    appNotices = withAppDetailNotice(appNotices, d.id, errMessage(error, "Could not load app details."));
+    if (!appList.some((listed) => listed.id === d.id)) missingApp = d.id;
+    appNotices = withAppDetailNotice(appNotices, d.id, errMessage(error, t("Could not load app details.")));
     drawAppDetail(d);
   }
 }
@@ -382,42 +400,55 @@ function drawAppDetail(d: AppView, loading = false): void {
   if (appState.currentView !== "apps" || !appState.mainEl || activeApp?.id !== d.id) return;
   const host = appState.mainEl.querySelector<HTMLElement>(".app-detail-pane") ?? document.createElement("div");
   host.className = "resource-pane app-detail-pane";
+  if (missingApp === d.id) {
+    render(
+      html`<div class="resource-detail app-detail">
+        ${listBackLink(t("Apps"), returnToAppsList)}
+        ${loading ? html`<div class="hint">${t("Loading authoritative app details…")}</div>` : nothing}
+        ${appNotices.detail?.id === d.id ? html`<div class="status">${appNotices.detail.text}</div>` : nothing}
+      </div>`,
+      host,
+    );
+    if (host.parentElement !== appState.mainEl) appState.mainEl.replaceChildren(host);
+    return;
+  }
   const versions = [...(d.versions ?? [])].sort((a, b) => b.version - a.version);
   const running = d.status === "running";
   const contextScope = appContextScope(d);
   const editingName = editingApp?.id === d.id && editingApp.field === "displayName";
   const editingSlug = editingApp?.id === d.id && editingApp.field === "name";
   const editingEmbed = editingApp?.id === d.id && editingApp.field === "embedAncestors";
+  const address = appAddress(d).prefix + appSlug(d) + appAddress(d).suffix;
   render(
     html`
       <div class="resource-detail app-detail">
-        ${listBackLink("Apps", returnToAppsList)}
+        ${listBackLink(t("Apps"), returnToAppsList)}
         <div class="resource-heading app-detail-heading">
           <div>
             <div class="app-heading-title">
               <h2 dir="auto">${appTitle(d)}</h2>
               <span class="app-status ${statusClass(d)}"><span></span>${statusLabel(d)}</span>
             </div>
-            <div class="app-detail-url" title=${d.webUrl ?? appSlug(d)}>${d.webUrl ?? appSlug(d)}</div>
+            <div class="app-detail-url" title=${address}>${address}</div>
           </div>
           <div class="actions">
-            ${running && d.webUrl ? html`<a class="btn primary" href=${d.webUrl} target="_blank" rel="noreferrer">Open app ${icon(ExternalLink, 14)}</a>` : nothing}
-            ${d.webUrl ? html`<button class="btn" type="button" @click=${(event: Event) => void copyText(new URL(d.webUrl!, window.location.href).href, event.currentTarget as HTMLButtonElement)}>${icon(Copy, 14)}<span>Copy URL</span></button>` : nothing}
+            ${running && d.webUrl ? html`<a class="btn primary" href=${d.appUrl ?? d.webUrl} target="_blank" rel="noreferrer">${t("Open app")} ${icon(ExternalLink, 14)}</a>` : nothing}
+            ${d.webUrl ? html`<button class="btn" type="button" @click=${(event: Event) => void copyText(new URL(d.appUrl ?? d.webUrl!, window.location.href).href, event.currentTarget as HTMLButtonElement)}>${icon(Copy, 14)}<span>${t("Copy URL")}</span></button>` : nothing}
           </div>
         </div>
-        ${loading ? html`<div class="hint">Loading authoritative app details…</div>` : nothing}
+        ${loading ? html`<div class="hint">${t("Loading authoritative app details…")}</div>` : nothing}
         ${appNotices.detail?.id === d.id ? html`<div class="status">${appNotices.detail.text}</div>` : nothing}
 
         <div class="app-summary">
-          <span>Live v${d.appliedVersion ?? d.currentVersion ?? "—"}</span>
-          ${d.currentVersion !== undefined && d.appliedVersion !== undefined && d.currentVersion !== d.appliedVersion ? html`<span>Latest v${d.currentVersion}</span>` : nothing}
-          ${appLatestAt(d) ? html`<span ${tip(new Date(appLatestAt(d)).toLocaleString())}>Updated ${relTime(appLatestAt(d))}</span>` : nothing}
+          <span>${t("Live v{version}", { version: d.appliedVersion ?? d.currentVersion ?? "—" })}</span>
+          ${d.currentVersion !== undefined && d.appliedVersion !== undefined && d.currentVersion !== d.appliedVersion ? html`<span>${t("Latest v{version}", { version: d.currentVersion })}</span>` : nothing}
+          ${appLatestAt(d) ? html`<span ${tip(new Date(appLatestAt(d)).toLocaleString(locale()))}>${t("Updated {when}", { when: relTime(appLatestAt(d)) })}</span>` : nothing}
         </div>
         <div class="app-access-line">
           <div>
             <span>${ownerLabel(d)}</span>
-            ${contextScope && contextScope !== d.ownerScopeId ? html`<span class="app-secondary-context">Created in ${scopeChip(contextScope)}</span>` : nothing}
-            ${d.createdBy && !d.ownedByCreator ? html`<span class="app-secondary-context">Created by ${d.createdByName ?? friendlyPrincipal(d.createdBy)}</span>` : nothing}
+            ${contextScope && contextScope !== d.ownerScopeId ? html`<span class="app-secondary-context">${t("Created in")} ${scopeChip(contextScope)}</span>` : nothing}
+            ${d.createdBy && !d.ownedByCreator ? html`<span class="app-secondary-context">${t("Created by {who}", { who: d.createdByName ?? scopePersonLabel(`personal:${d.createdBy}`) })}</span>` : nothing}
           </div>
           ${d.canShare ? shareButton({ type: "deploy", id: d.id, title: appTitle(d), owner: d.ownerScopeId! }) : permissionBadge(d)}
         </div>
@@ -425,21 +456,25 @@ function drawAppDetail(d: AppView, loading = false): void {
         ${
           canManage(d)
             ? html`<section class="app-detail-section">
-                <h3>Settings</h3>
+                <h3>${t("Settings")}</h3>
                 <div class="app-setting-row">
-                  <div><strong>Display name</strong><span>Shown in the app bar and app list.</span></div>
-                  ${editingName ? appEditForm(d, "displayName") : html`<div class="app-setting-value"><span dir="auto">${appTitle(d)}</span><button class="btn" type="button" @click=${() => startEditApp(d, "displayName")}>Edit</button></div>`}
-                </div>
-                <div class="app-setting-row">
-                  <div><strong>App URL</strong><span>Changes the app URL. Existing links do not redirect.</span></div>
-                  ${editingSlug ? appEditForm(d, "name") : html`<div class="app-setting-value"><code title=${d.webUrl ?? appSlug(d)}>${d.webUrl ?? appSlug(d)}</code><button class="btn" type="button" @click=${() => startEditApp(d, "name")}>Change</button></div>`}
+                  <div>
+                    <strong>${t("Display name")}</strong><span>${t("Shown in the app bar and app list.")}</span>
+                  </div>
+                  ${editingName ? appEditForm(d, "displayName") : html`<div class="app-setting-value"><span dir="auto">${appTitle(d)}</span><button class="btn" type="button" @click=${() => startEditApp(d, "displayName")}>${t("Edit")}</button></div>`}
                 </div>
                 <div class="app-setting-row">
                   <div>
-                    <strong>Embedding</strong
+                    <strong>${t("App URL")}</strong
+                    ><span>${t("Changes the app URL. Existing links do not redirect.")}</span>
+                  </div>
+                  ${editingSlug ? appEditForm(d, "name") : html`<div class="app-setting-value"><code>${appAddress(d).prefix}${appSlug(d)}${appAddress(d).suffix}</code><button class="btn" type="button" @click=${() => startEditApp(d, "name")}>${t("Change")}</button></div>`}
+                </div>
+                <div class="app-setting-row">
+                  <div>
+                    <strong>${t("Embedding")}</strong
                     ><span
-                      >Sites allowed to show this app inside their own page. Every frame between the app and the browser
-                      tab must be listed.</span
+                      >${t("Sites allowed to show this app inside their own page. Every frame between the app and the browser tab must be listed.")}</span
                     >
                   </div>
                   ${
@@ -448,7 +483,7 @@ function drawAppDetail(d: AppView, loading = false): void {
                       : html`<div class="app-setting-value">
                           ${embedAncestorsSummary(d)}
                           <button class="btn" type="button" @click=${() => startEditApp(d, "embedAncestors")}>
-                            ${d.embedAncestors?.length ? "Change" : "Allow"}
+                            ${d.embedAncestors?.length ? t("Change") : t("Allow")}
                           </button>
                         </div>`
                   }
@@ -457,7 +492,7 @@ function drawAppDetail(d: AppView, loading = false): void {
                   ${
                     d.status === "archived"
                       ? html`<button class="btn" type="button" @click=${() => void restoreApp(d)}>
-                          ${icon(RotateCcw, 14)}<span>Restore app</span>
+                          ${icon(RotateCcw, 14)}<span>${t("Restore app")}</span>
                         </button>`
                       : html`<button
                           class="btn danger app-archive-trigger"
@@ -465,7 +500,7 @@ function drawAppDetail(d: AppView, loading = false): void {
                           type="button"
                           @click=${() => requestArchive(d)}
                         >
-                          ${icon(Archive, 14)}<span>Archive app</span>
+                          ${icon(Archive, 14)}<span>${t("Archive app")}</span>
                         </button>`
                   }
                 </div>
@@ -474,7 +509,7 @@ function drawAppDetail(d: AppView, loading = false): void {
         }
 
         <section class="app-detail-section">
-          <h3>Version history</h3>
+          <h3>${t("Version history")}</h3>
           ${
             versions.length
               ? html`<div class="app-version-list">
@@ -483,16 +518,16 @@ function drawAppDetail(d: AppView, loading = false): void {
                       <div class="app-version-row">
                         <div>
                           <strong>v${version.version}</strong
-                          >${version.version === d.appliedVersion ? html`<span class="badge ok">Live</span>` : nothing}${version.version === d.currentVersion && version.version !== d.appliedVersion ? html`<span class="badge">Latest</span>` : nothing}
+                          >${version.version === d.appliedVersion ? html`<span class="badge ok">${t("Live")}</span>` : nothing}${version.version === d.currentVersion && version.version !== d.appliedVersion ? html`<span class="badge">${t("Latest")}</span>` : nothing}
                         </div>
                         <div>
-                          <span>${new Date(version.createdAt).toLocaleString()}</span>
+                          <span>${new Date(version.createdAt).toLocaleString(locale())}</span>
                         </div>
                       </div>
                     `,
                   )}
                 </div>`
-              : html`<div class="empty compact">No version history available.</div>`
+              : html`<div class="empty compact">${t("No version history available.")}</div>`
           }
           ${
             versions.length > visibleVersionCount
@@ -504,7 +539,7 @@ function drawAppDetail(d: AppView, loading = false): void {
                     drawAppDetail(d);
                   }}
                 >
-                  Show older versions
+                  ${t("Show older versions")}
                 </button>`
               : nothing
           }
@@ -537,7 +572,7 @@ function cleanEmbedDraft(rows: readonly string[]): string[] {
 
 function embedAncestorsSummary(d: AppView): TemplateResult {
   const origins = d.embedAncestors ?? [];
-  if (!origins.length) return html`<span class="app-embed-empty">Not embeddable</span>`;
+  if (!origins.length) return html`<span class="app-embed-empty">${t("Not embeddable")}</span>`;
   return html`<span class="app-embed-origins"
     >${origins.map((origin) => html`<code title=${origin}>${origin}</code>`)}</span
   >`;
@@ -556,25 +591,29 @@ function appEditForm(d: AppView, field: AppEditField): TemplateResult {
     >
       <label>
         <span class="app-slug-input ${slug ? "" : "name"}"
-          ><input
+          >${slug ? html`<span>${appAddress(d).prefix}</span>` : nothing}<input
             class="app-edit-input"
-            aria-label=${slug ? "URL slug" : "Display name"}
+            aria-label=${slug ? t("URL slug") : t("Display name")}
             ?disabled=${appSaving}
             .value=${live(appDraft)}
             @input=${(event: InputEvent) => {
               appDraft = (event.currentTarget as HTMLInputElement).value;
             }}
-            @keydown=${(event: KeyboardEvent) => event.key === "Escape" && cancelEditApp()}
-        /></span>
+            @keydown=${(event: KeyboardEvent) => {
+              if (confirmsComposition(event)) return event.preventDefault();
+              if (event.key === "Escape") cancelEditApp();
+            }}
+          />${slug ? html`<span>${appAddress(d).suffix}</span>` : nothing}</span
+        >
       </label>
-      <button class="icon-btn" type="submit" aria-label="Save" ${tip("Save")} ?disabled=${appSaving}>
+      <button class="icon-btn" type="submit" aria-label=${t("Save")} ${tip(t("Save"))} ?disabled=${appSaving}>
         ${icon(Check, 14)}
       </button>
       <button
         class="icon-btn"
         type="button"
-        ${tip("Cancel")}
-        aria-label="Cancel"
+        ${tip(t("Cancel"))}
+        aria-label=${t("Cancel")}
         ?disabled=${appSaving}
         @click=${cancelEditApp}
       >
@@ -614,7 +653,7 @@ function appEmbedForm(d: AppView): TemplateResult {
               <input
                 class="app-edit-input app-embed-input"
                 data-embed-row=${index}
-                aria-label="Site allowed to embed this app"
+                aria-label=${t("Site allowed to embed this app")}
                 spellcheck="false"
                 placeholder="https://tools.example.com"
                 ?disabled=${appSaving}
@@ -625,8 +664,8 @@ function appEmbedForm(d: AppView): TemplateResult {
               <button
                 class="icon-btn"
                 type="button"
-                ${tip("Remove")}
-                aria-label="Remove this site"
+                ${tip(t("Remove"))}
+                aria-label=${t("Remove this site")}
                 ?disabled=${appSaving}
                 @click=${() => removeRow(index)}
               >
@@ -638,17 +677,17 @@ function appEmbedForm(d: AppView): TemplateResult {
       </ul>
       <div class="app-embed-actions">
         <button class="btn" type="button" ?disabled=${appSaving} @click=${addRow}>
-          ${icon(Plus, 14)}<span>Add site</span>
+          ${icon(Plus, 14)}<span>${t("Add site")}</span>
         </button>
         <span class="spacer"></span>
-        <button class="icon-btn" type="submit" aria-label="Save" ${tip("Save")} ?disabled=${appSaving}>
+        <button class="icon-btn" type="submit" aria-label=${t("Save")} ${tip(t("Save"))} ?disabled=${appSaving}>
           ${icon(Check, 14)}
         </button>
         <button
           class="icon-btn"
           type="button"
-          ${tip("Cancel")}
-          aria-label="Cancel"
+          ${tip(t("Cancel"))}
+          aria-label=${t("Cancel")}
           ?disabled=${appSaving}
           @click=${cancelEditApp}
         >
@@ -656,8 +695,8 @@ function appEmbedForm(d: AppView): TemplateResult {
         </button>
       </div>
       <div class="hint app-embed-hint">
-        An https origin each, e.g. <code>https://tools.example.com</code> or <code>https://*.example.com</code>. Save
-        with none listed to forbid embedding again.
+        ${t("An https origin each, e.g.")} <code>https://tools.example.com</code> ${t("or")}
+        <code>https://*.example.com</code>. ${t("Save with none listed to forbid embedding again.")}
       </div>
     </form>
   `;
@@ -708,7 +747,7 @@ async function commitEditApp(d: AppView): Promise<void> {
   const next = field === "embedAncestors" ? embedAncestors.join("\n") : value;
   if (next === current) return cancelEditApp();
   if (field === "name" && !value) {
-    appNotices = withAppDetailNotice(appNotices, d.id, "A URL slug is required.");
+    appNotices = withAppDetailNotice(appNotices, d.id, t("A URL slug is required."));
     return drawAppDetail(d);
   }
   appSaving = true;
@@ -731,12 +770,12 @@ async function commitEditApp(d: AppView): Promise<void> {
     if (currentAppActionView(d.id) === "target") {
       await openApp(updated);
     } else {
-      appToast = { app: updated, text: `${appTitle(updated)} settings saved.` };
+      appToast = { app: updated, text: t("{name} settings saved.", { name: appTitle(updated) }) };
       drawCurrentAppView();
     }
   } catch (error) {
     appSaving = false;
-    const message = errMessage(error, "Could not save app settings.");
+    const message = errMessage(error, t("Could not save app settings."));
     if (currentAppActionView(d.id) === "target") {
       appNotices = withAppDetailNotice(appNotices, d.id, message);
       drawAppDetail(activeApp!);
@@ -810,22 +849,21 @@ function archiveDialog(d: AppView): TemplateResult {
       >
         <div class="project-dialog-head">
           <div>
-            <h2 id="app-archive-title">Archive <bdi>${appTitle(d)}</bdi>?</h2>
+            <h2 id="app-archive-title">${t("Archive")} <bdi>${appTitle(d)}</bdi>?</h2>
           </div>
         </div>
         <p>
-          This takes the app offline immediately, so its current URL will stop working. Its source and version history
-          are kept, and you can restore it later.
+          ${t("This takes the app offline immediately, so its current URL will stop working. Its source and version history are kept, and you can restore it later.")}
         </p>
         <div class="project-dialog-actions actions">
-          <button class="btn" type="button" data-dialog-cancel @click=${closeArchiveDialog}>Cancel</button>
+          <button class="btn" type="button" data-dialog-cancel @click=${closeArchiveDialog}>${t("Cancel")}</button>
           <button
             class="btn danger app-archive-confirm"
             type="button"
             ?disabled=${appSaving}
             @click=${() => void archiveApp(d)}
           >
-            Archive and take offline
+            ${t("Archive and take offline")}
           </button>
         </div>
       </div>
@@ -836,8 +874,8 @@ function archiveDialog(d: AppView): TemplateResult {
 async function archiveApp(d: AppView): Promise<void> {
   if (appSaving) return;
   appSaving = true;
-  if (activeApp?.id === d.id) appNotices = withAppDetailNotice(appNotices, d.id, "Archiving app…");
-  else appNotices = withAppListNotice(appNotices, "Archiving app…");
+  if (activeApp?.id === d.id) appNotices = withAppDetailNotice(appNotices, d.id, t("Archiving app…"));
+  else appNotices = withAppListNotice(appNotices, t("Archiving app…"));
   setAppBackgroundInert(false);
   archiveCandidate = null;
   drawCurrentAppView();
@@ -846,7 +884,7 @@ async function archiveApp(d: AppView): Promise<void> {
     appSaving = false;
     appToast = {
       app: { ...d, status: "archived" },
-      text: `${appTitle(d)} is offline and archived.`,
+      text: t("{name} is offline and archived.", { name: appTitle(d) }),
       undo: true,
     };
     await refreshApps();
@@ -860,7 +898,7 @@ async function archiveApp(d: AppView): Promise<void> {
     }
   } catch (error) {
     appSaving = false;
-    const message = errMessage(error, "Could not archive app.");
+    const message = errMessage(error, t("Could not archive app."));
     if (currentAppActionView(d.id) === "target") {
       appNotices = withAppDetailNotice(appNotices, d.id, message);
       drawAppDetail(activeApp!);
@@ -876,8 +914,8 @@ async function restoreApp(d: AppView): Promise<void> {
   if (appSaving) return;
   const restoringActive = activeApp?.id === d.id;
   appSaving = true;
-  if (restoringActive) appNotices = withAppDetailNotice(appNotices, d.id, "Restoring app…");
-  else if (!activeApp) appNotices = withAppListNotice(appNotices, "Restoring app…");
+  if (restoringActive) appNotices = withAppDetailNotice(appNotices, d.id, t("Restoring app…"));
+  else if (!activeApp) appNotices = withAppListNotice(appNotices, t("Restoring app…"));
   if (restoringActive || !activeApp) drawCurrentAppView();
   try {
     const response = await api<{ app?: AppView }>(`/api/apps/${encodeURIComponent(d.id)}/restore`, {
@@ -885,7 +923,7 @@ async function restoreApp(d: AppView): Promise<void> {
     });
     appSaving = false;
     const restoredResponse = appAfterRestore(d, response.app);
-    appToast = { app: restoredResponse, text: `${appTitle(d)} is restored and running.` };
+    appToast = { app: restoredResponse, text: t("{name} is restored and running.", { name: appTitle(d) }) };
     const refreshResult = await refreshApps();
     const authoritative = refreshResult === "failed" ? undefined : appList.find((item) => item.id === d.id);
     const restored = appAfterRestore(d, response.app, authoritative);
@@ -904,7 +942,7 @@ async function restoreApp(d: AppView): Promise<void> {
     }
   } catch (error) {
     appSaving = false;
-    const message = errMessage(error, "Could not restore app.");
+    const message = errMessage(error, t("Could not restore app."));
     if (currentAppActionView(d.id) === "target") {
       appNotices = withAppDetailNotice(appNotices, d.id, message);
       drawAppDetail(activeApp!);
@@ -920,11 +958,11 @@ function undoToast(toast: { app: AppView; text: string; undo?: boolean }): Templ
   const archived = toast.undo && appArchiveUndoAvailable(toast.app);
   return html`<div class="app-toast" role="status">
     <span>${toast.text}</span
-    >${archived ? html`<button type="button" ?disabled=${appSaving} @click=${() => void restoreApp(toast.app)}>Undo</button>` : nothing}<button
+    >${archived ? html`<button type="button" ?disabled=${appSaving} @click=${() => void restoreApp(toast.app)}>${t("Undo")}</button>` : nothing}<button
       class="icon-btn"
       type="button"
-      ${tip("Dismiss")}
-      aria-label="Dismiss notification"
+      ${tip(t("Dismiss"))}
+      aria-label=${t("Dismiss notification")}
       @click=${() => {
         appToast = null;
         drawCurrentAppView();
@@ -945,7 +983,7 @@ async function refreshApps(): Promise<"updated" | "failed" | "superseded"> {
     return "updated";
   } catch (error) {
     if (seq !== appRefreshSeq) return "superseded";
-    appNotices = withAppListNotice(appNotices, errMessage(error, "Failed to load apps."));
+    appNotices = withAppListNotice(appNotices, errMessage(error, t("Failed to load apps.")));
     return "failed";
   } finally {
     if (seq === appRefreshSeq) appLoading = false;

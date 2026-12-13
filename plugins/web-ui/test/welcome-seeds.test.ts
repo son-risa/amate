@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { harness, runtimeConfig, SESSION, stubMotion } from "./deep-link-boot-fixture.ts";
 import { welcomeActivities } from "../src/welcome-ideas.ts";
+import { browserEnv } from "./browser-env.ts";
 
 const idea = (id: string, icon: string, title: string) => ({ id, icon, title, prompt: title });
 
@@ -138,5 +139,30 @@ test("/onboard shows the welcome to a person who already has conversations, with
   } finally {
     await h.close();
     restoreMotion();
+  }
+});
+
+test("the Slack scene stamps its messages in the reader's clock format, like the schedule card beside them", async () => {
+  const env = await browserEnv();
+  try {
+    const { slackScene } = await env.vite.ssrLoadModule("/src/welcome-about-scenes.ts");
+    const { refreshLanguage } = await env.vite.ssrLoadModule("/src/i18n.ts");
+    const { render } = await env.vite.ssrLoadModule("lit");
+    const stamps = () => {
+      const host = document.createElement("div");
+      render(slackScene(1), host);
+      return [...host.querySelectorAll(".sl-h time")].map((time) => time.textContent);
+    };
+    assert.deepEqual(stamps(), ["9:41 AM", "9:41 AM", "9:42 AM", "9:42 AM"]);
+    globalThis.localStorage.setItem("language", "ja");
+    refreshLanguage();
+    try {
+      assert.deepEqual(stamps(), ["9:41", "9:41", "9:42", "9:42"]);
+    } finally {
+      globalThis.localStorage.removeItem("language");
+      refreshLanguage();
+    }
+  } finally {
+    await env.close();
   }
 });

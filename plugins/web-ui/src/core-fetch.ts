@@ -1,9 +1,10 @@
 import { CLIENT_SURFACE_HEADER } from "../../chassis/src/client-surface.ts";
 import { swallow } from "../../chassis/src/errors.ts";
-import { reportRequestTiming, stopBrowserErrors } from "./browser-errors.ts";
+import { reportHandledError, reportRequestTiming, stopBrowserErrors } from "./browser-errors.ts";
 import { webClientSurface } from "./desktop-computer.ts";
 import { stopAnalytics } from "./product-analytics.ts";
 import { SIGNIN_REQUIRED_EVENT, signinRedirect } from "./signin-return.ts";
+import { serverText, t } from "./i18n.ts";
 
 const BASE_URL = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/").replace(/\/$/, "");
 
@@ -25,6 +26,12 @@ export class ApiError extends Error {
     this.status = status;
     this.body = body;
   }
+}
+
+export function failureText(e: unknown, fallback: string, context: string): string {
+  if (e instanceof ApiError) return e.message;
+  reportHandledError(context, e);
+  return fallback;
 }
 
 export interface SigninRequired {
@@ -50,7 +57,7 @@ export function servedReleaseChanged(): boolean {
 
 export class NetworkError extends TypeError {
   constructor(cause: TypeError) {
-    super("Couldn't reach QM. Check your connection and try again.", { cause });
+    super(t("Couldn't reach QM. Check your connection and try again."), { cause });
     this.name = "NetworkError";
   }
 }
@@ -104,7 +111,8 @@ export async function api<T = unknown>(path: string, init?: RequestInit): Promis
   }
   if (!r.ok) {
     const details = body as { message?: string; reason?: string; error?: string } | null;
-    const msg = details?.message ?? details?.reason ?? details?.error ?? `HTTP ${r.status}`;
+    const said = details?.message ?? details?.reason ?? details?.error;
+    const msg = said ? serverText(said) : t("HTTP {status}", { status: r.status });
     throw new ApiError(msg, r.status, body);
   }
   return body as T;

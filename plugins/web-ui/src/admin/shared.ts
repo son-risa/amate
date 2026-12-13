@@ -3,11 +3,25 @@ import { ifDefined } from "lit/directives/if-defined.js";
 import { repeat } from "lit/directives/repeat.js";
 import { ArrowLeft, Search } from "lucide";
 import { icon } from "../icons.ts";
+import { locale } from "../i18n.ts";
 import { VIEW_TITLE, type AdminPage, type AdminResponse } from "./sections.ts";
 
 export function badge(text: unknown, kind = "", title = "") {
   return html`<span class=${"badge" + (kind ? " " + kind : "")} title=${ifDefined(title || undefined)}>${text}</span>`;
 }
+
+export const dataCell = (text: unknown, cls?: string) => ({
+  text: text == null ? "" : String(text),
+  raw: true,
+  ...(cls ? { cls } : {}),
+});
+
+export const datum = (value: unknown) => html`<span data-i18n-skip>${value}</span>`;
+
+export const segments = (parts: Array<[unknown, boolean]>) =>
+  html`${parts
+    .filter(([text]) => text !== "" && text != null && text !== false)
+    .map(([text, data], i) => html`${i ? " · " : ""}${data ? datum(text) : text}`)}`;
 
 export const empty = (text: unknown) => html`<p class="empty">${text}</p>`;
 
@@ -103,7 +117,7 @@ export function table(
         ${rows.map(
           (row, i) =>
             html`<tr class=${ifDefined(onOpen ? "openable" : undefined)} @click=${onOpen ? () => onOpen(i) : nothing}>
-              ${row.map((value, j) => html`<td class=${ifDefined(value?.cls)}>${onOpen && j === 0 ? html`<div class="open">${cell(value)}</div>` : cell(value)}</td>`)}
+              ${row.map((value, j) => html`<td class=${ifDefined(value?.cls)} ?data-i18n-skip=${Boolean(value?.raw)}>${onOpen && j === 0 ? html`<div class="open">${cell(value)}</div>` : cell(value)}</td>`)}
             </tr>`,
         )}
       </tbody>
@@ -151,6 +165,7 @@ export function denseList(items: any[], rowOf: (item: any) => any, open: (item: 
         const r = rowOf(item);
         const content = html`${r.icon ? html`<span class="dense-icon">${r.icon}</span>` : nothing}<span
             class="dense-name"
+            ?data-i18n-skip=${Boolean(r.raw)}
             >${r.name}</span
           ><span class="dense-preview">${r.preview ?? ""}</span
           >${r.time != null ? html`<span class="dense-time">${r.time}</span>` : nothing}`;
@@ -208,7 +223,7 @@ export const pageHeader = (h: Header) => {
               class=${tab.active ? "active" : ""}
               href=${tab.href}
               aria-current=${ifDefined(tab.active ? "page" : undefined)}
-              >${tab.label}${tab.count != null ? html`<span>${tab.count.toLocaleString()}</span>` : nothing}</a
+              >${tab.label}${tab.count != null ? html`<span>${tab.count.toLocaleString(locale())}</span>` : nothing}</a
             >`,
         )}
       </nav>`

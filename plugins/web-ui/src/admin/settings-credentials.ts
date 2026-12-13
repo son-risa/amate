@@ -1,12 +1,14 @@
 import { settingsSection } from "../settings-layout.ts";
 import { brandName } from "../ui.ts";
 import { badge, skeletonCards } from "./shared.ts";
+import { locale } from "../i18n.ts";
+import { errMessage } from "../../../chassis/src/errors.ts";
 import { formField, reviewChange, switchField } from "./setting-controls.ts";
 import type { AdminPage } from "./sections.ts";
 import { page, draw } from "./settings.ts";
 import { SettingState } from "./setting-state.ts";
 import { html } from "lit";
-import { loadScopeLabels, scopePerson } from "../scope-labels.ts";
+import { loadScopeLabels, scopePerson, scopePersonName } from "../scope-labels.ts";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 type Data = Record<string, any>;
@@ -14,6 +16,7 @@ export class CredentialState extends SettingState {
   rows: Data[] = [];
   listMessage = "";
   listRetry = false;
+  namesError = "";
   loading = true;
   directory: Data[] = [];
   channels: Data[] = [];
@@ -124,9 +127,11 @@ export class CredentialState extends SettingState {
       if (/^(personal|team|org|channel|group):/.test(id)) return id;
       const q = id.toLowerCase();
       const exact = this.directory.filter((m) => m.principalId.toLowerCase() === q || m.slackId?.toLowerCase() === q);
-      if (exact.length === 1) return "personal:" + exact[0].principalId;
+      const [onlyExact] = exact;
+      if (exact.length === 1 && onlyExact) return "personal:" + onlyExact.principalId;
       const names = this.directory.filter((m) => m.displayName.toLowerCase() === q);
-      if (names.length === 1) return "personal:" + names[0].principalId;
+      const [onlyName] = names;
+      if (names.length === 1 && onlyName) return "personal:" + onlyName.principalId;
       if (names.length > 1 || exact.length > 1)
         this.resolutionError = "“" + id + "” matches multiple people. Use an exact principal ID.";
       return "personal:" + id;
@@ -222,7 +227,8 @@ function label(grantee: string) {
   }
   const id = grantee.startsWith("personal:") ? scopePerson(grantee) : grantee;
   const member = credentialState.directory.find((m) => m.principalId === id || m.slackId === id);
-  return member ? member.displayName + " (" + id + ")" : grantee;
+  const name = member?.displayName || (grantee.startsWith("personal:") ? scopePersonName(grantee) : undefined);
+  return name ? name + " (" + id + ")" : grantee;
 }
 const scopeUrl = (view: AdminPage, path = "") => "/api/scopes/" + encodeURIComponent(view.orgScope) + path;
 const status = (message: string, tone = "") =>
@@ -240,7 +246,16 @@ function show(view: AdminPage, data: Data) {
   s.rows = usageRows = data.serviceCredentials || [];
   if (!s.open) s.baseline = JSON.stringify(s.collect());
   draw();
-  void loadScopeLabels(s.rows.flatMap((c: Data) => c.grantees || [])).then(draw);
+  void loadScopeLabels(s.rows.flatMap((c: Data) => c.grantees || [])).then(
+    () => {
+      s.namesError = "";
+      draw();
+    },
+    (e: unknown) => {
+      s.namesError = errMessage(e, "Could not load names.");
+      draw();
+    },
+  );
   void loadUsage(view);
 }
 async function loadUsage(view: AdminPage) {
@@ -418,7 +433,7 @@ const granteeCount = (grantees: string[]) => {
     .filter(Boolean)
     .join(", ");
 };
-const fmt = (n: number) => n.toLocaleString();
+const fmt = (n: number) => n.toLocaleString(locale());
 function credentialUsage(c: Data): { short: string; full: string } {
   if (c.usageUnavailable) return { short: "Usage unavailable", full: "Usage unavailable" };
   if (c.usageCount == null) return { short: "", full: "Loading usage…" };
@@ -429,12 +444,12 @@ function credentialUsage(c: Data): { short: string; full: string } {
       (c.usageTruncated ? "+" : "") +
       (n === 1 ? " use" : " uses") +
       (n && c.usageSince
-        ? " since " + new Date(c.usageSince).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+        ? " since " + new Date(c.usageSince).toLocaleDateString(locale(), { month: "short", day: "numeric" })
         : ""),
     full:
       (c.usageTruncated ? "at least " : "") +
       plural(n, "successful use") +
-      (n ? " since " + new Date(c.usageSince).toLocaleString() : " in retained broker history"),
+      (n ? " since " + new Date(c.usageSince).toLocaleString(locale()) : " in retained broker history"),
   };
 }
 function credentialFlags(c: Data) {
@@ -579,6 +594,7 @@ export function credentialsCard() {
     <div id="sc-list" role="status" aria-live="polite" class=${credentialState.rows.length ? "" : "hint"}>
       ${credentialRows()}
     </div>
+    ${s.namesError ? html`<span class="status err" role="alert">${s.namesError}</span>` : null}
     ${s.open || !s.message ? null : statusLine()}
     <dialog
       id="sc-dialog"

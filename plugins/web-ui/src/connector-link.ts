@@ -1,37 +1,40 @@
-const LINK_RE = /https?:\/\/[^\s<>()[\]]+/gi;
+import { t } from "./i18n.ts";
+import { FULLWIDTH_URL_STOP } from "./linkify.ts";
 
-export const CONNECTOR_LABELS: Record<string, { name: string; hosts: string }> = {
+const LINK_RE = new RegExp(String.raw`https?:\/\/[^\s<>()[\]${FULLWIDTH_URL_STOP}]+`, "gi");
+
+export const CONNECTOR_LABELS: Record<string, { name: string; hosts: () => string }> = {
   google: {
     name: "Google Workspace",
-    hosts: "Gmail, Calendar, Drive, Sheets",
+    hosts: () => t("Gmail, Calendar, Drive, Sheets"),
   },
   slack: {
     name: "Slack",
-    hosts: "Channels & messages",
+    hosts: () => t("Channels & messages"),
   },
   notion: {
     name: "Notion",
-    hosts: "Pages & databases",
+    hosts: () => t("Pages & databases"),
   },
   linear: {
     name: "Linear",
-    hosts: "Issues & projects",
+    hosts: () => t("Issues & projects"),
   },
   github: {
     name: "GitHub",
-    hosts: "Repos, issues & PRs",
+    hosts: () => t("Repos, issues & PRs"),
   },
   dropbox: {
     name: "Dropbox",
-    hosts: "Files & folders",
+    hosts: () => t("Files & folders"),
   },
   x: {
     name: "X (Twitter)",
-    hosts: "Posts & profile",
+    hosts: () => t("Posts & profile"),
   },
   zoom: {
     name: "Zoom",
-    hosts: "Meetings",
+    hosts: () => t("Meetings"),
   },
 };
 
@@ -87,7 +90,7 @@ export function stripConnectorLinks(text: string, links = connectorLinksIn(text)
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     text = text
       .replace(new RegExp(`${EMPH}?\\[[^\\]]*\\]\\(\\s*<?${escaped}>?\\s*\\)${EMPH}?`, "g"), "")
-      .replace(new RegExp(`${EMPH}?<?${escaped}(?=$|[\\s<>()[\\]*_])>?${EMPH}?`, "g"), "");
+      .replace(new RegExp(`${EMPH}?<?${escaped}(?=$|[\\s<>()[\\]*_${FULLWIDTH_URL_STOP}])>?${EMPH}?`, "g"), "");
   }
   return text.replace(/[ \t]+$/gm, "").trim();
 }

@@ -3,6 +3,8 @@ import { ArrowUp, ArrowUpRight, ChevronDown, Clock, Copy, Layers, Paperclip, Roc
 import { icon } from "./icons";
 import { slackMark } from "./slack-mark";
 import { brandMark } from "./ui";
+import { t } from "./i18n.ts";
+import { clockTime } from "./cron-format.ts";
 
 export const DEMO = {
   company: "Tidewater",
@@ -11,12 +13,28 @@ export const DEMO = {
     channel: "fundraising",
     ask: "make me a CRM to track our fundraise",
     reply: "On it. Pulling investors from your inbox and the YC investor database.",
-    card: { icon: "📊", title: "Seed round CRM", sub: "42 investors" },
+    card: {
+      icon: "📊",
+      get title() {
+        return t("Seed round CRM");
+      },
+      get sub() {
+        return t("{count} investors", { count: 42 });
+      },
+    },
   },
   ritual: {
     ask: "set up a daily X posting ritual sourced from our Slack",
     reply: "Done. I'll draft a post from what shipped and send it to you for a 👍 first.",
-    card: { icon: "⏰", title: "Daily X post", sub: "Weekdays at 9:00 AM" },
+    card: {
+      icon: "⏰",
+      get title() {
+        return t("Daily X post");
+      },
+      get sub() {
+        return t("Weekdays at {time}", { time: clockTime(9, 0) });
+      },
+    },
   },
   collab: {
     ask: "Add check size and last touch.",
@@ -32,7 +50,9 @@ export const DEMO = {
     followReply: "Flagged 2. Want reply drafts for both?",
   },
   qa: {
-    title: "Pre-pilot QA",
+    get title() {
+      return t("Pre-pilot QA");
+    },
     ask: "QA signup and claims upload before Thursday's pilot.",
     runs: [
       { name: "Signup", env: "Chrome", lines: ["Open /signup", "Create account, verify email"], bug: false },
@@ -42,7 +62,9 @@ export const DEMO = {
     ],
   },
   outreach: {
-    title: "3PL outreach",
+    get title() {
+      return t("3PL outreach");
+    },
     ask: "Draft outreach to the 3PLs on our waitlist.",
     count: 30,
     drafts: [
@@ -60,7 +82,9 @@ export const DEMO = {
   },
   app: {
     ask: "make me an app that tracks claims by carrier",
-    title: "Claims tracker",
+    get title() {
+      return t("Claims tracker");
+    },
     chart: "Claims by carrier",
     bars: [
       ["Atlas", 88],
@@ -146,7 +170,7 @@ function slackMessage(who: Who, time: string, body: TemplateResult, at?: number)
 function slackCard(card: { icon: string; title: string; sub: string }, at: number | undefined, open: boolean) {
   return html`<div class="sl-card ${timed({ at })}" style=${timing({ at })}>
     <span class="ic">${card.icon}</span><span><b>${card.title}</b><small>${card.sub}</small></span
-    >${open ? html`<span class="sl-btn">Open</span>` : nothing}
+    >${open ? html`<span class="sl-btn">${t("Open")}</span>` : nothing}
   </div>`;
 }
 
@@ -155,20 +179,20 @@ export function slackScene(step: 0 | 1): TemplateResult {
   const { tool, ritual } = DEMO;
   return html`<section class="sl-main">
     <div class="sl-msgs">
-      ${slackMessage("maya", "9:41 AM", html`<div class="sl-t">${mention} ${tool.ask}</div>`, live(500))}
+      ${slackMessage("maya", clockTime(9, 41), html`<div class="sl-t">${mention} ${tool.ask}</div>`, live(500))}
       ${slackMessage(
         "qm",
-        "9:41 AM",
+        clockTime(9, 41),
         html`<div class="sl-t">${tool.reply}</div>
           ${slackCard(tool.card, live(3100), true)}`,
         live(1900),
       )}
       ${
         step
-          ? html`${slackMessage("dev", "9:42 AM", html`<div class="sl-t">${mention} ${ritual.ask}</div>`, 500)}
+          ? html`${slackMessage("dev", clockTime(9, 42), html`<div class="sl-t">${mention} ${ritual.ask}</div>`, 500)}
             ${slackMessage(
               "qm",
-              "9:42 AM",
+              clockTime(9, 42),
               html`<div class="sl-t">${ritual.reply}</div>
                 ${slackCard(ritual.card, 3100, false)}`,
               1900,
@@ -193,24 +217,25 @@ interface WebFrame {
 }
 
 function composer(typed: WebFrame["typed"]): TemplateResult {
-  if (!typed) return html`<span class="ph">Ask anything</span>`;
+  if (!typed) return html`<span class="ph">${t("Ask anything")}</span>`;
   const writing = html`<span class="typed" style="--at:350;--dur:${typed.send - 750};--chars:${typed.text.length}"
     >${typed.text}</span
   >`;
   return swap(
-    html`<span class="ph">Ask QM anything</span>`,
-    swap(writing, html`<span class="ph">Ask anything</span>`, typed.send),
+    html`<span class="ph">${t("Ask QM anything")}</span>`,
+    swap(writing, html`<span class="ph">${t("Ask anything")}</span>`, typed.send),
     350,
   );
 }
 
 export function webFrame(frame: WebFrame = {}): TemplateResult {
-  const title = frame.title ?? "New chat";
+  const title = frame.title ?? t("New chat");
   return html`<section class="wb-main">
     <header class="wb-head">
       ${frame.chat ? html`<span class="rs-crumb">${cast.company} /</span>` : nothing}
       <b>${frame.retitle ? swap(title, frame.retitle.text, frame.retitle.at) : title}</b>
-      ${frame.from ? html`<span class="from">${slackMark(10)} from #${frame.from}</span>` : nothing}<span class="people"
+      ${frame.from ? html`<span class="from">${slackMark(10)} ${t("from #{channel}", { channel: frame.from })}</span>` : nothing}<span
+        class="people"
         >${frame.people ?? nothing}</span
       ><span class="rs-icons">${icon(Clock, 11)}${icon(Rocket, 11)}${icon(Layers, 11)}</span>
     </header>
@@ -219,12 +244,12 @@ export function webFrame(frame: WebFrame = {}): TemplateResult {
         ${
           frame.chat
             ? html`<div class="wb-chat">${frame.chat}</div>`
-            : html`<div class="wb-idle real"><b>Ahoy, what are we after?</b></div>`
+            : html`<div class="wb-idle real"><b>${t("Ahoy, what are we after?")}</b></div>`
         }
         <div class="wb-presence">${frame.presence ?? nothing}</div>
         <div class="wb-comp">
           <span class="txt">${composer(frame.typed)}</span><span class="clip">${icon(Paperclip, 12)}</span
-          ><span class="model">Fable 5.2 <i>Low</i> ${icon(ChevronDown, 9)}</span
+          ><span class="model">Fable 5.2 <i>${t("Low")}</i> ${icon(ChevronDown, 9)}</span
           ><span class="send">${icon(ArrowUp, 12)}</span>
         </div>
       </div>
@@ -250,12 +275,12 @@ function collabScene(): TemplateResult {
   return webFrame({
     title: tool.card.title,
     from: tool.channel,
-    people: html`<span class="joined ${timed(joined)}" style=${timing(joined)}>${nameOf("dev")} joined</span>${avatar(
-        "maya",
-        20,
-        true,
-      )}<span class="cue" style=${timing({ at: 2300 })}>${avatar("dev", 20, true)}</span>`,
-    presence: html`<span class=${timed(typing)} style=${timing(typing)}>${nameOf("dev")} is typing${dots}</span>`,
+    people: html`<span class="joined ${timed(joined)}" style=${timing(joined)}
+        >${t("{name} joined", { name: nameOf("dev") })}</span
+      >${avatar("maya", 20, true)}<span class="cue" style=${timing({ at: 2300 })}>${avatar("dev", 20, true)}</span>`,
+    presence: html`<span class=${timed(typing)} style=${timing(typing)}
+      >${t("{name} is typing", { name: nameOf("dev") })}${dots}</span
+    >`,
     chat: html`${userTurn("maya", collab.ask, 250, true)}
     ${reply(
       html`${collab.reply}
@@ -280,16 +305,21 @@ function collabScene(): TemplateResult {
 function qaScene(): TemplateResult {
   const { runs } = DEMO.qa;
   const bugs = runs.filter((run) => run.bug).length;
-  const summary = `${runs.length} runs, ${
-    bugs ? `${bugs} bug${bugs > 1 ? "s" : ""}. ${bugs > 1 ? "Both" : "It's"} filed with repro steps.` : "all clean."
-  }`;
+  let summary = t("{runs} runs, all clean.", { runs: runs.length });
+  if (bugs === 1) summary = t("{runs} runs, 1 bug. It's filed with repro steps.", { runs: runs.length });
+  else if (bugs > 1) summary = t("{runs} runs, {bugs} bugs. Both filed with repro steps.", { runs: runs.length, bugs });
   return webFrame({
     title: DEMO.qa.title,
     people: avatar("maya", 20, true),
-    chat: html`${userTurn("maya", DEMO.qa.ask, 250)} ${reply(`Starting a swarm of ${runs.length} agents.`, 1000)}
+    chat: html`${userTurn("maya", DEMO.qa.ask, 250)}
+      ${reply(t("Starting a swarm of {count} agents.", { count: runs.length }), 1000)}
       <div class="sw cue" style=${timing({ at: 1500 })}>
         <div class="sw-strip">
-          ${icon(Users, 12)}<span>Swarm · <em>${swap(`${runs.length} running`, `${runs.length} done`, 4900)}</em></span
+          ${icon(Users, 12)}<span
+            >${t("Swarm")} ·
+            <em
+              >${swap(t("{count} running", { count: runs.length }), t("{count} done", { count: runs.length }), 4900)}</em
+            ></span
           >${icon(ChevronDown, 11)}
         </div>
         <div class="sw-panel">
@@ -300,7 +330,7 @@ function qaScene(): TemplateResult {
               style=${timing({ at: 1650 + i * 150, mark: doneAt })}
             >
               <b>${run.name} · ${run.env}</b><span>${swap(run.lines[0]!, run.lines[1]!, doneAt)}</span
-              ><em>${swap("Running", run.bug ? "1 bug" : "Done", doneAt)}</em>
+              ><em>${swap(t("Running"), run.bug ? t("1 bug") : t("Done"), doneAt)}</em>
             </div>`;
           })}
         </div>
@@ -316,18 +346,20 @@ function outreachScene(): TemplateResult {
     people: avatar("maya", 20, true),
     chat: html`${userTurn("maya", outreach.ask, 250)}
     ${reply(
-      html`${outreach.count} drafts, written the way you write.
+      html`${t("{count} drafts, written the way you write.", { count: outreach.count })}
         <div class="drafts">
           ${outreach.drafts.map(
             (draft, i) =>
               html`<div class="qdraft cue" style=${timing({ at: 1600 + i * 300 })}>
-                <div class="qdraft-h"><span>Draft</span>${icon(Copy, 11)}</div>
-                <div class="qdraft-b">${`To: ${draft.to}\nSubject: ${draft.subject}\n\n${draft.body}`}</div>
+                <div class="qdraft-h"><span>${t("Draft")}</span>${icon(Copy, 11)}</div>
+                <div class="qdraft-b">
+                  ${t("To: {to}\nSubject: {subject}\n\n{body}", { to: draft.to, subject: draft.subject, body: draft.body })}
+                </div>
               </div>`,
           )}
         </div>
         <div class="cue" style=${timing({ at: 2800 })}>
-          Say the word and I'll send all ${outreach.count} from your Gmail.
+          ${t("Say the word and I'll send all {count} from your Gmail.", { count: outreach.count })}
         </div>`,
       1100,
     )}`,
@@ -343,8 +375,8 @@ function appScene(): TemplateResult {
     chat: html`${userTurn("maya", app.ask, 2000)}
     ${reply(
       swap(
-        html`<span class="wb-work"><i class="spin"></i> Building it on my computer</span>`,
-        html`Live, and shared with ${nameOf("dev")}.<span class="link-pill"
+        html`<span class="wb-work"><i class="spin"></i> ${t("Building it on my computer")}</span>`,
+        html`${t("Live, and shared with {name}.", { name: nameOf("dev") })}<span class="link-pill"
             >${appHost()} ${icon(ArrowUpRight, 11)}</span
           >`,
         4700,

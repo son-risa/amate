@@ -1,6 +1,7 @@
 import { isUuid } from "../../chassis/src/uuid.ts";
 import { reportHandledError } from "./browser-errors.ts";
 import { api } from "./core-fetch.ts";
+import { t } from "./i18n.ts";
 
 const labels = new Map<string, string>();
 const displayNames = new Map<string, string>();
@@ -30,60 +31,51 @@ export function personalScopeOf(ref: string | null | undefined): string | null {
   return `personal:${trimmed}`;
 }
 
-export function friendlyPrincipal(principal: string | undefined): string {
-  const local = (principal ?? "").split("@")[0]!.trim();
-  if (!local) return "Unknown owner";
-  if (isOpaquePersonId(local)) return "Unknown person";
-  return local
-    .split(/[._-]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toLocaleUpperCase() + part.slice(1))
-    .join(" ");
-}
-
 export async function loadScopeLabels(scopes: Iterable<string>): Promise<boolean> {
-  const unique = [...new Set(scopes)].filter(
-    (scope) => scope.startsWith("personal:") || scope.startsWith("channel:") || scope.startsWith("team:"),
+  const wanted = [...new Set(scopes)].filter(
+    (scope) =>
+      (scope.startsWith("personal:") || scope.startsWith("channel:") || scope.startsWith("team:")) &&
+      !requested.has(scope),
   );
-  const waits = new Set<Promise<boolean>>();
-  const missing: string[] = [];
-  for (const scope of unique) {
-    const inflight = pending.get(scope);
-    if (inflight) waits.add(inflight);
-    else if (!labels.has(scope) && !requested.has(scope)) missing.push(scope);
-  }
+  const missing = wanted.filter((scope) => !pending.has(scope));
   if (missing.length) {
     const gen = generation;
     const query = missing.map((scope) => `scope=${encodeURIComponent(scope)}`).join("&");
-    const request = api<{ labels: Record<string, string>; names?: Record<string, string> }>(
+    const request: Promise<boolean> = api<{ labels: Record<string, string>; names?: Record<string, string> } | null>(
       `/api/scope-labels?${query}`,
     )
-      .then((response) => {
+      .then((found) => {
         if (gen !== generation) return false;
-        rememberScopeLabels(response.labels, response.names);
+        if (!found?.labels) throw new Error(t("Could not load names."));
+        rememberScopeLabels(found.labels, found.names);
         for (const scope of missing) requested.add(scope);
         return true;
       })
       .catch((error: unknown) => {
         reportHandledError("web:scope_labels", error);
-        return false;
+        throw error;
       })
       .finally(() => {
         for (const scope of missing) if (pending.get(scope) === request) pending.delete(scope);
       });
     for (const scope of missing) pending.set(scope, request);
-    waits.add(request);
   }
-  if (!waits.size) return false;
-  return (await Promise.all(waits)).some(Boolean);
+  const settled = await Promise.allSettled(wanted.map((scope) => pending.get(scope)));
+  const failed = settled.find((result): result is PromiseRejectedResult => result.status === "rejected");
+  if (failed) throw failed.reason;
+  return settled.some((result) => result.status === "fulfilled" && result.value === true);
 }
 
 export function scopePerson(scope: string): string {
   return (labels.get(scope) ?? scope).slice("personal:".length);
 }
 
+export function scopePersonName(scope: string): string | undefined {
+  return displayNames.get(scope);
+}
+
 export function scopePersonLabel(scope: string): string {
-  return displayNames.get(scope) ?? friendlyPrincipal(scopePerson(scope));
+  return displayNames.get(scope) ?? scopePerson(scope);
 }
 
 export function scopeName(scope: string | null): string | null {

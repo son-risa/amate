@@ -3,28 +3,29 @@ import { html, render, type TemplateResult } from "lit";
 import { ChevronsUp } from "lucide";
 import { icon } from "./icons";
 import { tip } from "./tooltip";
+import { t } from "./i18n.ts";
 import { appState } from "./shell-state";
 
-export const FIRE_AND_FORGET = "Fire and forget";
+export const fireAndForgetLabel = (): string => t("Fire and forget");
 
 export const canFire = (): boolean => !appState.me?.impersonatedBy;
 
 export function fireAndForgetHint(): TemplateResult {
   return html`<p class="ephemeral-subtitle fire-hint">
-    ${icon(ChevronsUp, 13)}<strong>${FIRE_AND_FORGET}.</strong> Send it and walk away. It gets done without asking you,
-    and you hear back only if it's truly blocked.
+    ${icon(ChevronsUp, 13)}<strong>${fireAndForgetLabel()}.</strong>
+    ${t("Send it and walk away. It gets done without asking you, and you hear back only if it's truly blocked.")}
   </p>`;
 }
 
 export function fireAndForgetMark(): TemplateResult {
-  return html`<span class="surface-glyph fire-mark" ${tip(FIRE_AND_FORGET)}>${icon(ChevronsUp, 12)}</span>`;
+  return html`<span class="surface-glyph fire-mark" ${tip(fireAndForgetLabel())}>${icon(ChevronsUp, 12)}</span>`;
 }
 
 export function sentAt(x: number, y: number, side: "above" | "beside"): HTMLElement {
   const chip = document.createElement("div");
   chip.className = `fire-sent ${side}`;
   chip.setAttribute("role", "status");
-  render(html`${icon(ChevronsUp, 13)}<span>Sent as fire and forget</span>`, chip);
+  render(html`${icon(ChevronsUp, 13)}<span>${t("Sent as fire and forget")}</span>`, chip);
   chip.style.left = `${x}px`;
   chip.style.top = `${y}px`;
   document.body.appendChild(chip);

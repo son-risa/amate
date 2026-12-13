@@ -2,6 +2,7 @@ import { html, render } from "lit";
 import { X } from "lucide";
 import { reportHandledError } from "./browser-errors";
 import type { MentionRow, MentionSource } from "./emoji-completion";
+import { t } from "./i18n.ts";
 import { icon } from "./icons";
 import { chatRoom, peopleNames, readsWholeChat, type ChatMember, type ChatRoom } from "./members";
 import { rememberMentionPeople } from "./mention-card";
@@ -48,21 +49,25 @@ function askToAdd(people: ChatMember[], earlier: boolean, backOut: () => void): 
     });
     render(
       html`<div class="project-dialog-head">
-          <div><h2 id="mention-add-heading" dir="auto">Add ${peopleNames(people)} to this chat?</h2></div>
+          <div>
+            <h2 id="mention-add-heading" dir="auto">
+              ${t("Add {names} to this chat?", { names: peopleNames(people) })}
+            </h2>
+          </div>
           <button
             class="project-icon-button"
             type="button"
-            aria-label="Cancel"
-            ${tip("Cancel")}
+            aria-label=${t("Cancel")}
+            ${tip(t("Cancel"))}
             @click=${() => answer("cancel")}
           >
             ${icon(X, 16)}
           </button>
         </div>
-        <p>${earlier ? readsWholeChat("They") : "They will be able to read and reply in this chat."}</p>
+        <p>${earlier ? readsWholeChat(t("They")) : t("They will be able to read and reply in this chat.")}</p>
         <div class="project-dialog-actions">
-          <button class="btn" type="button" @click=${() => answer("skip")}>Send without adding</button>
-          <button class="btn primary" type="button" @click=${() => answer("add")}>Add and send</button>
+          <button class="btn" type="button" @click=${() => answer("skip")}>${t("Send without adding")}</button>
+          <button class="btn primary" type="button" @click=${() => answer("add")}>${t("Add and send")}</button>
         </div>`,
       dialog,
     );
@@ -115,7 +120,7 @@ export function createMentionAdds(chat: () => MentionChat, refocus: () => void):
         label: person.displayName,
         lead: avatarTpl({ key: person.principalId, name: person.displayName, avatarUrl: person.avatarUrl }),
         ...(person.principalId.includes("@") ? { detail: person.principalId.split("@")[0] } : {}),
-        ...(inChat.has(person.principalId) ? {} : { status: "Not in this chat" }),
+        ...(inChat.has(person.principalId) ? {} : { status: t("Not in this chat") }),
         picked: () => known.set(person.displayName, person),
       });
     };

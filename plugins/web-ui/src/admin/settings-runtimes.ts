@@ -107,8 +107,8 @@ function recallRow() {
         disabled: s.saving,
         onChange: (value) => s.change("modelId", value),
         options: html`<option value="" ?selected=${!selected}>Off — newest facts (recency)</option>
-          ${models.map((model) => html`<option value=${model.id} ?selected=${model.id === selected}>${model.name} · ${source(model)}</option>`)}
-          ${missing ? html`<option value=${selected} selected>${selected} (unavailable)</option>` : nothing}`,
+          ${models.map((model) => html`<option value=${model.id} ?selected=${model.id === selected} data-i18n-skip>${model.name} · ${source(model)}</option>`)}
+          ${missing ? html`<option value=${selected} selected data-i18n-skip>${selected} (unavailable)</option>` : nothing}`,
       })}
     </div>
     <p class="hint runtime-hint">

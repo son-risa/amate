@@ -1,5 +1,6 @@
 import { html, nothing, render, type TemplateResult } from "lit";
 import { ref } from "lit/directives/ref.js";
+import { t } from "./i18n.ts";
 import { Shuffle } from "lucide";
 import { type ProjectIcon } from "./core-bridge";
 import { api } from "./core-fetch";
@@ -75,32 +76,30 @@ export function projectIconTpl(value: ProjectIcon | undefined, size = 16): Templ
   return html`<span class="project-icon" style=${style} aria-hidden="true">${value.value}</span>`;
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  "Smileys & Emotion": "Smileys",
-  "People & Body": "People",
-  "Animals & Nature": "Animals & nature",
-  "Food & Drink": "Food & drink",
-  "Travel & Places": "Travel & places",
-  Activities: "Activities",
-  Objects: "Objects",
-  Symbols: "Symbols",
-  Flags: "Flags",
-};
+const CATEGORIES: ReadonlyArray<readonly [string, () => string]> = [
+  ["Smileys & Emotion", () => t("Smileys")],
+  ["People & Body", () => t("People & body")],
+  ["Animals & Nature", () => t("Animals & nature")],
+  ["Food & Drink", () => t("Food & drink")],
+  ["Travel & Places", () => t("Travel & places")],
+  ["Activities", () => t("Activities")],
+  ["Objects", () => t("Objects")],
+  ["Symbols", () => t("Symbols")],
+  ["Flags", () => t("Flags")],
+];
 
 function standardItem(row: EmojiRow): PickerItem {
   return { icon: { kind: "emoji", value: row.c }, name: row.n };
 }
 
-let standardSections: PickerSection[] | null = null;
+let standardSections: Array<{ label: () => string; items: PickerItem[] }> | null = null;
 
 function standard(): PickerSection[] {
-  standardSections ??= Object.entries(CATEGORY_LABELS)
-    .map(([category, label]) => ({
-      label,
-      items: EMOJI_ROWS.filter((row) => row.g === category).map(standardItem),
-    }))
-    .filter((section) => section.items.length);
-  return standardSections;
+  standardSections ??= CATEGORIES.map(([category, label]) => ({
+    label,
+    items: EMOJI_ROWS.filter((row) => row.g === category).map(standardItem),
+  })).filter((section) => section.items.length);
+  return standardSections.map(({ label, items }) => ({ label: label(), items }));
 }
 
 function customItem(name: string): PickerItem | null {
@@ -149,13 +148,13 @@ function rememberRecent(value: ProjectIcon): void {
 function sections(query: string): PickerSection[] {
   if (query.trim()) {
     const hits = [...customItems(filterEmoji(customRows, query)), ...filterEmoji(EMOJI_ROWS, query).map(standardItem)];
-    return hits.length ? [{ label: "Results", items: hits }] : [];
+    return hits.length ? [{ label: t("Results"), items: hits }] : [];
   }
   const recent = readRecent().flatMap((value) => itemFor(value) ?? []);
   const custom = customItems(customRows);
   return [
-    ...(recent.length ? [{ label: "Recent", items: recent }] : []),
-    ...(custom.length ? [{ label: "Custom", items: custom }] : []),
+    ...(recent.length ? [{ label: t("Recent"), items: recent }] : []),
+    ...(custom.length ? [{ label: t("Custom"), items: custom }] : []),
     ...standard(),
   ];
 }
@@ -336,14 +335,16 @@ function draw(): void {
     html`<div
       class="project-icon-picker"
       role="dialog"
-      aria-label="Choose an icon"
+      aria-label=${t("Choose an icon")}
       @keydown=${onKey}
       ${ref((el) => el && requestAnimationFrame(place))}
     >
       ${
         current
           ? html`<div class="project-icon-picker-top">
-              <button class="project-icon-picker-remove" type="button" @click=${() => void choose(null)}>Remove</button>
+              <button class="project-icon-picker-remove" type="button" @click=${() => void choose(null)}>
+                ${t("Remove")}
+              </button>
             </div>`
           : nothing
       }
@@ -351,8 +352,8 @@ function draw(): void {
       <div class="project-icon-search">
         <input
           type="text"
-          placeholder="Filter…"
-          aria-label="Search emoji"
+          placeholder=${t("Filter…")}
+          aria-label=${t("Search emoji")}
           autocomplete="off"
           spellcheck="false"
           .value=${state.query}
@@ -364,7 +365,13 @@ function draw(): void {
             host?.querySelector(".project-icon-grid-scroll")?.scrollTo({ top: 0 });
           }}
         />
-        <button class="project-icon-random" type="button" title="Random" aria-label="Random emoji" @click=${random}>
+        <button
+          class="project-icon-random"
+          type="button"
+          title=${t("Random")}
+          aria-label=${t("Random emoji")}
+          @click=${random}
+        >
           ${icon(Shuffle, 15)}
         </button>
       </div>
@@ -372,15 +379,15 @@ function draw(): void {
         <input
           type="url"
           name="url"
-          placeholder="Or paste an image URL…"
-          aria-label="Image URL"
+          placeholder=${t("Or paste an image URL…")}
+          aria-label=${t("Image URL")}
           autocomplete="off"
           spellcheck="false"
           @keydown=${(event: KeyboardEvent) => event.stopPropagation()}
         />
-        <button type="submit">Use</button>
+        <button type="submit">${t("Use")}</button>
       </form>
-      <div class="project-icon-grid-scroll" role="listbox" aria-label="Emoji">
+      <div class="project-icon-grid-scroll" role="listbox" aria-label=${t("Emoji")}>
         ${
           list.length
             ? list.map(
@@ -388,7 +395,7 @@ function draw(): void {
                   html`<div class="project-icon-section">${section.label}</div>
                     <div class="project-icon-grid">${section.items.map((item) => cell(item, index++, current))}</div>`,
               )
-            : html`<div class="project-icon-empty">No emoji found</div>`
+            : html`<div class="project-icon-empty">${t("No emoji found")}</div>`
         }
       </div>
     </div>`,

@@ -202,3 +202,25 @@ test("`node src/index.ts` refuses to boot on a placeholder configuration and ser
     if ("RESEND_API_KEY" in email) assert.match(child.stdout, /email not configured/);
   }
 });
+
+test("a NODE_ENV that carries whitespace still counts as production at boot", () => {
+  const command = "import('./src/index.ts').then(m => m.bootChecks())";
+  const cleartext: NodeJS.ProcessEnv = {
+    ...process.env,
+    ...testEnv({
+      AUTH_ISSUER: "http://agent.example.test/idp",
+      AUTH_REDIRECT_URI: "http://agent.example.test/auth/callback",
+      CORE_SIGNING_SECRET: "a".repeat(48),
+    }),
+  };
+  for (const spelling of ["production", "production\n", " production "]) {
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", command], {
+      cwd: process.cwd(),
+      env: { ...cleartext, NODE_ENV: spelling },
+      encoding: "utf8",
+    });
+    assert.notEqual(r.status, 0, `${JSON.stringify(spelling)} booted the broker on cleartext endpoints`);
+    assert.match(r.stderr, /AUTH_ISSUER must be https in production/);
+    assert.match(r.stderr, /AUTH_REDIRECT_URI must be https in production/);
+  }
+});

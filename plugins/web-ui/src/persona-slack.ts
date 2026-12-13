@@ -2,6 +2,7 @@ import { html, nothing, type TemplateResult } from "lit";
 import { api } from "./core-fetch";
 import { errMessage } from "../../chassis/src/errors";
 import { can } from "./shell-state";
+import { t } from "./i18n.ts";
 
 interface PersonaSlackStatus {
   status: "unconnected" | "pending_install" | "connected";
@@ -56,7 +57,7 @@ export async function loadPersonaSlack(personaId: string, redraw: () => void): P
   } catch (e) {
     if (seq !== loadSeq || !state || state.personaId !== personaId) return;
     state.loading = false;
-    state.error = errMessage(e, "Couldn't load Slack app status.");
+    state.error = errMessage(e, t("Couldn't load Slack app status."));
   }
   redraw();
 }
@@ -83,12 +84,12 @@ export function personaSlackSection(
       current.status = next;
       current.showSetup = false;
       current.notice = iconNotice(
-        "Slack app created. Click Install in Slack to finish connecting.",
+        t("Slack app created. Click Install in Slack to finish connecting."),
         next.slackIconWarning,
       );
       if (next.oauthAuthorizeUrl) window.open(next.oauthAuthorizeUrl, "_blank", "noopener");
     } catch (e) {
-      current.error = errMessage(e, "Couldn't create Slack app.");
+      current.error = errMessage(e, t("Couldn't create Slack app."));
     }
     current.busy = false;
     redraw();
@@ -111,7 +112,7 @@ export function personaSlackSection(
     const raw = ((form.elements.namedItem("token") as HTMLInputElement | null)?.value ?? "").trim();
     const saveOrg = Boolean((form.elements.namedItem("saveOrg") as HTMLInputElement | null)?.checked);
     if (!raw) {
-      current.error = "Paste a Slack App Configuration refresh token (xoxe-1-…) or access token (xoxe.xoxp-…).";
+      current.error = t("Paste a Slack App Configuration refresh token (xoxe-1-…) or access token (xoxe.xoxp-…).");
       redraw();
       return;
     }
@@ -128,7 +129,7 @@ export function personaSlackSection(
         await runCreate(createBody);
       }
     } catch (err) {
-      current.error = errMessage(err, "Couldn't save config token.");
+      current.error = errMessage(err, t("Couldn't save config token."));
       current.busy = false;
       redraw();
     }
@@ -150,9 +151,9 @@ export function personaSlackSection(
       });
       current.showSetup = false;
       current.showManual = false;
-      current.notice = "Slack app connected.";
+      current.notice = t("Slack app connected.");
     } catch (err) {
-      current.error = errMessage(err, "Couldn't connect Slack app.");
+      current.error = errMessage(err, t("Couldn't connect Slack app."));
     }
     current.busy = false;
     redraw();
@@ -161,8 +162,8 @@ export function personaSlackSection(
   const disconnect = async (deleteRemote: boolean) => {
     if (current.busy) return;
     const prompt = deleteRemote
-      ? "Disconnect and delete this Slack app from Slack?"
-      : "Disconnect this Slack app from the bot?";
+      ? t("Disconnect and delete this Slack app from Slack?")
+      : t("Disconnect this Slack app from the bot?");
     if (!window.confirm(prompt)) return;
     current.busy = true;
     current.error = "";
@@ -173,9 +174,9 @@ export function personaSlackSection(
         method: "DELETE",
         body: JSON.stringify({ deleteRemote }),
       });
-      current.notice = "Slack app disconnected.";
+      current.notice = t("Slack app disconnected.");
     } catch (err) {
-      current.error = errMessage(err, "Couldn't disconnect Slack app.");
+      current.error = errMessage(err, t("Couldn't disconnect Slack app."));
     }
     current.busy = false;
     redraw();
@@ -184,15 +185,17 @@ export function personaSlackSection(
   const status = current.status;
 
   const bodyTpl = (): TemplateResult => {
-    if (current.loading) return html`<div class="hint">Loading…</div>`;
+    if (current.loading) return html`<div class="hint">${t("Loading…")}</div>`;
     if (status?.status === "connected") {
       return html`<div class="persona-slack-connected">
         <div class="hint">
-          Connected${status.teamName ? ` to ${status.teamName}` : ""}${status.appId ? ` · App ${status.appId}` : ""}
+          ${status.teamName ? t("Connected to {team}", { team: status.teamName }) : t("Connected")}${
+            status.appId ? ` · ${t("App {id}", { id: status.appId })}` : ""
+          }
         </div>
         <div class="actions">
           <button class="btn small" type="button" ?disabled=${current.busy} @click=${() => void disconnect(false)}>
-            Disconnect
+            ${t("Disconnect")}
           </button>
           ${
             status.hasOrgConfigToken && status.appId
@@ -202,7 +205,7 @@ export function personaSlackSection(
                   ?disabled=${current.busy}
                   @click=${() => void disconnect(true)}
                 >
-                  Disconnect &amp; delete in Slack
+                  ${t("Disconnect & delete in Slack")}
                 </button>`
               : nothing
           }
@@ -211,7 +214,9 @@ export function personaSlackSection(
     }
     if (status?.status === "pending_install") {
       return html`<div class="persona-slack-pending">
-        <div class="hint">App created (${status.appId ?? "pending"}). Finish installing it in Slack:</div>
+        <div class="hint">
+          ${t("App created ({id}). Finish installing it in Slack:", { id: status.appId ?? t("pending") })}
+        </div>
         <div class="actions">
           ${
             status.oauthAuthorizeUrl
@@ -220,76 +225,81 @@ export function personaSlackSection(
                   href=${status.oauthAuthorizeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  >Install in Slack</a
+                  >${t("Install in Slack")}</a
                 >`
               : nothing
           }
           <button class="btn small" type="button" ?disabled=${current.busy} @click=${() => void disconnect(false)}>
-            Cancel
+            ${t("Cancel")}
           </button>
         </div>
       </div>`;
     }
     if (!current.showSetup || !status)
-      return html`<div class="hint">Give this bot its own Slack bot user and @handle.</div>`;
+      return html`<div class="hint">${t("Give this bot its own Slack bot user and @handle.")}</div>`;
     if (current.showManual)
       return html`<form class="bot-setup" @submit=${submitManual}>
         <p class="bot-setup-lead">
-          Paste the Bot Token and Signing Secret from your app. Need one?
-          <a href=${status.manifestCreateUrl} target="_blank" rel="noopener noreferrer">Create it from our manifest</a>.
+          ${t("Paste the Bot Token and Signing Secret from your app. Need one?")}
+          <a href=${status.manifestCreateUrl} target="_blank" rel="noopener noreferrer"
+            >${t("Create it from our manifest")}</a
+          >.
         </p>
         <label class="bot-setup-field"
-          ><span>Bot token</span
+          ><span>${t("Bot token")}</span
           ><input name="botToken" type="password" autocomplete="off" placeholder="xoxb-…" required
         /></label>
         <label class="bot-setup-field"
-          ><span>Signing secret</span><input name="signingSecret" type="password" autocomplete="off" required
+          ><span>${t("Signing secret")}</span><input name="signingSecret" type="password" autocomplete="off" required
         /></label>
         <div class="bot-setup-actions">
           <button class="btn primary small" type="submit" ?disabled=${current.busy}>
-            ${current.busy ? "Connecting…" : "Connect app"}
+            ${current.busy ? t("Connecting…") : t("Connect app")}
           </button>
-          <button class="bot-setup-alt" type="button" @click=${() => toggleManual(false)}>Back</button>
+          <button class="bot-setup-alt" type="button" @click=${() => toggleManual(false)}>${t("Back")}</button>
         </div>
       </form>`;
     if (!status.publicUrlConfigured)
       return html`<div class="bot-setup">
-        <p class="bot-setup-lead">Automatic app creation needs <code>PUBLIC_WEB_URL</code> set on this instance.</p>
+        <p class="bot-setup-lead">
+          ${t("Automatic app creation needs")} <code>PUBLIC_WEB_URL</code> ${t("set on this instance.")}
+        </p>
         <button class="bot-setup-alt" type="button" @click=${() => toggleManual(true)}>
-          Connect an existing Slack app
+          ${t("Connect an existing Slack app")}
         </button>
       </div>`;
     return html`<form class="bot-setup" @submit=${submitConfigToken}>
       <ol class="bot-setup-steps">
         <li>
-          Open <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer">api.slack.com/apps</a> and
-          choose <strong>Generate Token</strong> under App Configuration Tokens.
+          ${t("Open")}
+          <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer">api.slack.com/apps</a>
+          ${t("and choose")} <strong>Generate Token</strong> ${t("under App Configuration Tokens.")}
         </li>
-        <li>Paste the refresh token here.</li>
+        <li>${t("Paste the refresh token here.")}</li>
       </ol>
       <div class="bot-setup-row">
         <input
           name="token"
           type="password"
           autocomplete="off"
-          aria-label="App configuration refresh token"
+          aria-label=${t("App configuration refresh token")}
           placeholder="xoxe-1-…"
           ?disabled=${current.busy}
         />
         <button class="btn primary small" type="submit" ?disabled=${current.busy}>
-          ${current.busy ? "Creating…" : "Create app"}
+          ${current.busy ? t("Creating…") : t("Create app")}
         </button>
       </div>
       ${
         isOrgAdmin
           ? html`<label class="bot-setup-check">
               <input name="saveOrg" type="checkbox" checked ?disabled=${current.busy} />
-              <span>Remember for this workspace so the next bot is one click</span>
+              <span>${t("Remember for this workspace so the next bot is one click")}</span>
             </label>`
           : nothing
       }
       <button class="bot-setup-alt" type="button" @click=${() => toggleManual(true)}>
-        Use an existing Slack app instead
+        ${t("Use an existing Slack app instead")}
       </button>
     </form>`;
   };
@@ -300,11 +310,11 @@ export function personaSlackSection(
 
   return html`<section class="persona-section persona-slack-section">
     <div class="persona-section-head">
-      <h3>Slack app</h3>
+      <h3>${t("Slack app")}</h3>
       ${
         status?.status === "unconnected"
           ? html`<button class="btn persona-action" type="button" ?disabled=${current.busy} @click=${onAddClick}>
-              ${current.showSetup ? "Cancel" : "Add Slack app"}
+              ${current.showSetup ? t("Cancel") : t("Add Slack app")}
             </button>`
           : nothing
       }

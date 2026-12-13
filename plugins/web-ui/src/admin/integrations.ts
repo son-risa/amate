@@ -1,5 +1,6 @@
 import { cardClass, choiceGroup, settingStatus, saveFooter, textField, toggleField } from "./setting-controls.ts";
 import { badge, skeletonCards } from "./shared.ts";
+import { locale } from "../i18n.ts";
 import { html, nothing, render } from "lit";
 import type { AdminPage } from "./sections.ts";
 import { putSetting } from "./setting-state.ts";
@@ -257,7 +258,7 @@ function connectorsCard() {
             (c) => c.provider,
             (c) =>
               html`<option value=${c.provider} .selected=${c.provider === s.draft.provider}>
-                ${connectorName(c.provider) + (c.configured ? " (configured)" : "")}
+                ${connectorName(c.provider)}${c.configured ? " (configured)" : ""}
               </option>`,
           )}
         </select></label
@@ -265,6 +266,7 @@ function connectorsCard() {
       <div id="conn-guide" class="hint" style="margin: 0 0 12px">${connectorGuide()}</div>
       ${textField("Client ID", 8, "conn-client-id", s.draft.clientId, (v) => s.change("clientId", v), { placeholder: "OAuth client ID", auto: "off" })}
       ${textField("Client secret", 8, "conn-client-secret", s.draft.clientSecret, (v) => s.change("clientSecret", v), { type: "password", auto: "off", placeholder: s.editing && s.list.find((c) => c.provider === s.editing)?.hasSecret ? "•••• set (re-enter to replace)" : "(write-only)" })}
+      ${textField("Directory (tenant) ID or domain", 8, "conn-hosted-domain", s.draft.hostedDomain, (v) => s.change("hostedDomain", v), { placeholder: "Microsoft: required. Google: your Workspace domain, optional.", auto: "off" })}
       <p class="field-hint" id="conn-secret-hint">
         ${s.editing ? "Saving requires the client secret. Re-enter it to keep this connector working." : "Secret values are write-only and will not be displayed after saving."}
       </p>
@@ -287,7 +289,8 @@ function connectorsCard() {
 }
 function installationCard() {
   const s = installation,
-    d = s.data;
+    d = s.data,
+    named = Boolean(d.configured && (d.teamName || d.teamId));
   return html`<section class="card sv-slack-settings" id="card-slack-installation">
     <div class="head">
       <h2>Workspace</h2>
@@ -295,7 +298,7 @@ function installationCard() {
     <div class="body">
       <div class="slack-connection">
         <div class="slack-connection-info">
-          <h3 id="slack-installation-state">${installationTitle(d)}</h3>
+          <h3 id="slack-installation-state" ?data-i18n-skip=${named}>${installationTitle(d)}</h3>
           <p class="hint" id="slack-installation-description">${installationDescription(d)}</p>
         </div>
         <div class="slack-connection-actions">
@@ -437,7 +440,7 @@ function connectorRows() {
               <strong>${connectorName(c.provider)}</strong><span class="credential-slug">${c.provider}</span>
             </div>
             <div class="hint">
-              ${c.inherited ? "Configured by deployment secrets" : "client " + (c.clientId || "None") + (c.updatedBy ? " · by " + c.updatedBy : "") + (c.updatedAt ? " · " + new Date(c.updatedAt).toLocaleString() : "")}
+              ${c.inherited ? "Configured by deployment secrets" : "client " + (c.clientId || "None") + (c.updatedBy ? " · by " + c.updatedBy : "") + (c.updatedAt ? " · " + new Date(c.updatedAt).toLocaleString(locale()) : "")}
             </div>
             <div class="credential-badges">
               ${badge(c.enabled === false ? "Disabled" : "Enabled", c.enabled === false ? "warn" : "ok")}${badge(c.inherited || c.hasSecret ? "Secret set" : "Secret missing", c.inherited || c.hasSecret ? "ok" : "err")}
@@ -502,7 +505,7 @@ function emojiChips(s: SlackSetting) {
         ><button
           class="btn"
           type="button"
-          aria-label=${"Remove " + name}
+          aria-label=${"Remove “" + name + "”"}
           style="border:0;background:none;cursor:pointer;padding:0;font-size:14px;line-height:1"
           @click=${() =>
             emojiChanged(
@@ -529,9 +532,9 @@ function emojiResults(s: SlackSetting) {
       custom.map((n) => [n, ""]),
     );
   for (const entry of emoji.standard) {
-    if (taken.has(entry[0]) || emoji.catalog[entry[0]] || (q && !entry[0].includes(q))) continue;
-    if (!sections.has(entry[2])) sections.set(entry[2], []);
-    sections.get(entry[2])!.push(entry);
+    if (taken.has(entry[0]!) || emoji.catalog[entry[0]!] || (q && !entry[0]!.includes(q))) continue;
+    if (!sections.has(entry[2]!)) sections.set(entry[2]!, []);
+    sections.get(entry[2]!)!.push(entry);
   }
   if (!sections.size)
     return html`<div class="emoji-picker-empty">${"No emoji match “" + emoji.query.trim() + "”"}</div>`;
@@ -551,7 +554,7 @@ function emojiResults(s: SlackSetting) {
                   emojiChanged(s, [...s.draft.names, name]);
                 }}
               >
-                ${emoji.catalog[name] ? html`<img src=${emoji.catalog[name]} alt=${name} loading="lazy" />` : glyph}
+                ${emoji.catalog[name!] ? html`<img src=${emoji.catalog[name!]} alt=${name} loading="lazy" />` : glyph}
               </button>`,
           )}
         </div>`,

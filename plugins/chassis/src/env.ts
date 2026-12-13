@@ -10,6 +10,10 @@ if (!secret(process.env.PORTAL_IDENTITY_SECRET) && CORE_SIGNING_SECRET) {
   );
 }
 
+export function nodeEnvIsProduction(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV?.trim() === "production";
+}
+
 export function isMissingOrPlaceholder(value: string | undefined): boolean {
   const candidate = value?.trim();
   return !candidate || /^(replace-me|placeholder|changeme|todo)$/i.test(candidate);

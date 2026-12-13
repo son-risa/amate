@@ -47,7 +47,13 @@ export interface AdminRequest {
 export async function mountPage(
   url: string,
   routes: Record<string, Reply | Route> = {},
-  options: { org?: string; fullAdmin?: boolean; developer?: boolean; confirm?: (message: string) => boolean } = {},
+  options: {
+    org?: string;
+    fullAdmin?: boolean;
+    developer?: boolean;
+    confirm?: (message: string) => boolean;
+    setup?: (window: any) => void;
+  } = {},
 ) {
   sectionsBundle ??= bundle("../../src/admin/sections.ts", "adminSections");
   const code = await sectionsBundle;
@@ -106,6 +112,7 @@ export async function mountPage(
       headers: { "content-type": "application/json", ...framed.headers },
     });
   };
+  options.setup?.(window);
   window.eval(code + ";window.adminSections = adminSections;");
   const document = window.document as Document;
   let shown = "";

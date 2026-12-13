@@ -6,7 +6,6 @@ import type { AddressInfo } from "node:net";
 import { compactVerify, generateKeyPair, exportJWK, SignJWT } from "jose";
 import { deriveKey, open, seal, readCookie } from "../src/session.ts";
 import { verifyPortalIdentity } from "../../chassis/src/portal-identity.ts";
-import { trustedPrincipal } from "../src/trusted-entry.ts";
 
 const secret = "tenant-choice-session-test-secret";
 const identitySecret = "tenant-choice-identity-secret-0123456789";
@@ -154,6 +153,7 @@ Object.assign(process.env, {
   PORTAL_TRUSTED_OIDC_CLIENT_SECRET: "trusted-client-secret-0123456789abcdef",
 });
 const { server } = await import("../src/index.ts");
+const { trustedPrincipal } = await import("../src/trusted-entry.ts");
 await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 test.after(() => {
@@ -172,14 +172,14 @@ function sessionOf(response: Response): Record<string, unknown> | null {
   return open(readCookie(cookieFrom(response, "portal_session") ?? "", "portal_session"), sessionKey);
 }
 
-async function callback(returnTo = "/", authAge?: number): Promise<Response> {
+async function callback(returnTo = "/", authAge?: number, language?: string): Promise<Response> {
   const login = await fetch(`${base}/auth/login?returnTo=${encodeURIComponent(returnTo)}`, { redirect: "manual" });
   const tmpCookie = cookieFrom(login, "portal_oidc_tmp")!;
   const tmp = open(readCookie(tmpCookie, "portal_oidc_tmp"), tmpKey)!;
   nonce = tmp.nonce as string;
   authTime = authAge === undefined ? undefined : (tmp.iat as number) - authAge;
   return fetch(`${base}/auth/callback?code=test&state=${tmp.state as string}`, {
-    headers: { cookie: tmpCookie },
+    headers: { cookie: tmpCookie, ...(language ? { "accept-language": language } : {}) },
     redirect: "manual",
   });
 }
@@ -255,6 +255,21 @@ test("an email in two tenants picks one on the chooser and signs in under it", a
   assert.equal(chosen.status, 302);
   assert.equal(sessionOf(chosen)?.t, beta);
   assert.deepEqual(admissions, [beta]);
+});
+
+test("the chooser keeps the provider's sign-out hint set by the callback", async () => {
+  tenants = [{ id: alpha }, { id: beta }];
+  const page = await callback();
+  assert.equal(page.status, 200);
+  assert.ok(cookieFrom(page, "portal_tenant_choice"));
+  assert.ok(cookieFrom(page, "portal_logout_hint"));
+});
+
+test("the chooser stays open for ten minutes, not the hour the sign-in may wait for an email", async () => {
+  tenants = [{ id: alpha }, { id: beta }];
+  const page = await callback();
+  const choice = page.headers.getSetCookie().find((c) => c.startsWith("portal_tenant_choice="));
+  assert.match(choice ?? "", /Max-Age=600\b/);
 });
 
 const navBody = (path: string, headers: Record<string, string>, method = "GET", body?: string) =>
@@ -338,7 +353,7 @@ test("a signed-in person's admin, connect, drop, desktop and branding calls all 
   assert.equal(sessionOf(redeemed)?.t, beta);
 });
 
-async function trustedCallback(as: string | null): Promise<Response> {
+async function trustedCallback(as: string | null, language?: string): Promise<Response> {
   email = as;
   audience = "trusted-client";
   const login = await fetch(`${base}/auth/trusted/login?returnTo=%2F`, { redirect: "manual" });
@@ -347,7 +362,7 @@ async function trustedCallback(as: string | null): Promise<Response> {
   nonce = tmp.nonce as string;
   try {
     return await fetch(`${base}/auth/trusted/callback?code=test&state=${tmp.state as string}`, {
-      headers: { cookie: tmpCookie },
+      headers: { cookie: tmpCookie, ...(language ? { "accept-language": language } : {}) },
       redirect: "manual",
     });
   } finally {
@@ -580,11 +595,21 @@ interface HostResponse {
   body: string;
 }
 
-function onHost(host: string, path: string, cookie = ""): Promise<HostResponse> {
+function onHost(host: string, path: string, cookie = "", language = ""): Promise<HostResponse> {
   return new Promise((resolve, reject) => {
     const { port } = new URL(base);
     const req = request(
-      { host: "127.0.0.1", port, path, headers: { host, accept: "text/html", ...(cookie ? { cookie } : {}) } },
+      {
+        host: "127.0.0.1",
+        port,
+        path,
+        headers: {
+          host,
+          accept: "text/html",
+          ...(cookie ? { cookie } : {}),
+          ...(language ? { "accept-language": language } : {}),
+        },
+      },
       (res) => {
         let body = "";
         res.on("data", (chunk) => (body += String(chunk)));
@@ -606,7 +631,7 @@ function onHost(host: string, path: string, cookie = ""): Promise<HostResponse> 
 const pair = (cookies: string[], name: string) =>
   cookies.find((c) => c.startsWith(`${name}=`) && !c.startsWith(`${name}=;`))?.split(";")[0];
 
-async function signInForApp(to: string): Promise<HostResponse> {
+async function signInForApp(to: string, language = ""): Promise<HostResponse> {
   const start = await onHost("portal.test", `/auth/host?to=${encodeURIComponent(to)}`);
   assert.equal(start.status, 302);
   assert.match(start.location, /^\/auth\/login\?returnTo=%2Fauth%2Fhost/);
@@ -614,7 +639,7 @@ async function signInForApp(to: string): Promise<HostResponse> {
   const tmpCookie = pair(login.cookies, "portal_oidc_tmp")!;
   const tmp = open(readCookie(tmpCookie, "portal_oidc_tmp"), tmpKey)!;
   nonce = tmp.nonce as string;
-  return onHost("portal.test", `/auth/callback?code=test&state=${tmp.state as string}`, tmpCookie);
+  return onHost("portal.test", `/auth/callback?code=test&state=${tmp.state as string}`, tmpCookie, language);
 }
 
 test("signing in for a company's app binds that company with no chooser, then hands off to the app host", async () => {
@@ -710,6 +735,76 @@ test("six or fewer workspaces stay plain buttons, labelled by handle when unname
   assert.doesNotMatch(html, /workspace-search|<script/);
   assert.equal([...html.matchAll(/<form method="post" action="\/auth\/tenant"/g)].length, 6);
   assert.match(html, />unnamedco<\/button>/);
+});
+
+function inlineScriptMatchesPolicy(page: Response, html: string): void {
+  const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]!;
+  const hash = `sha256-${createHash("sha256").update(script).digest("base64")}`;
+  assert.ok((page.headers.get("content-security-policy") ?? "").includes(`'${hash}'`));
+}
+
+test("a visitor who reads Japanese gets the workspace chooser in Japanese, and one who reads English keeps it in English", async () => {
+  tenants = [
+    { id: alpha, brandName: "Alpha" },
+    { id: beta, brandName: "Beta" },
+  ];
+  const ja = await (await callback("/", undefined, "ja-JP,ja;q=0.9")).text();
+  assert.match(ja, /<html lang="ja">/);
+  assert.match(ja, /<title>組織を選ぶ · /);
+  assert.match(ja, /<h1 id="t">組織を選ぶ<\/h1>/);
+  assert.ok(ja.includes("このアカウントは複数の組織に属しています。ログインする組織を選んでください。"));
+  assert.ok(ja.includes("あとで切り替えるには、ログアウトしてからログインし直してください。"));
+  assert.doesNotMatch(ja, /Choose a workspace|Your account belongs|To switch later/);
+
+  const en = await (await callback("/", undefined, "en-US,en;q=0.9")).text();
+  assert.match(en, /<html lang="en">/);
+  assert.match(en, /<h1 id="t">Choose a workspace<\/h1>/);
+  assert.ok(en.includes("Your account belongs to more than one workspace. Pick the one to sign in to."));
+});
+
+test("the searchable chooser speaks the visitor's language in its search box, its notes and its script's notes", async () => {
+  shared = true;
+  principalTenants = [];
+  tenants = Array.from({ length: 20 }, (_, i) => ({
+    id: `00000000-0000-4000-8000-${String(3000 + i).padStart(12, "0")}`,
+    brandName: `Company ${String(i).padStart(2, "0")}`,
+  }));
+  const page = await trustedCallback("partner@staff.test", "ja");
+  const html = await page.text();
+  assert.match(html, /<html lang="ja">/);
+  assert.match(html, /placeholder="組織を検索" aria-label="組織を検索"/);
+  assert.ok(html.includes("20 件中 8 件を表示しています。入力して絞り込めます。"));
+  assert.match(html, /data-none="その検索に合う組織はありません。"/);
+  assert.match(html, /data-more="\{matched\} 件中 \{shown\} 件を表示しています。入力して絞り込めます。"/);
+  assert.doesNotMatch(html, /Search workspaces|No workspace matches|Showing |Type to narrow/);
+  inlineScriptMatchesPolicy(page, html);
+
+  const choice = cookieFrom(page, "portal_tenant_choice")!;
+  const none = await (
+    await fetch(`${base}/auth/tenant?q=zzz`, { headers: { cookie: choice, "accept-language": "ja" } })
+  ).text();
+  assert.match(none, /<p id="workspace-note"[^>]*>その検索に合う組織はありません。<\/p>/);
+
+  const enPage = await trustedCallback("partner@staff.test", "en");
+  const en = await enPage.text();
+  assert.match(en, /<html lang="en">/);
+  assert.match(en, /placeholder="Search workspaces"/);
+  assert.ok(en.includes("Showing 8 of 20. Type to narrow the list."));
+  assert.match(en, /data-none="No workspace matches that search\."/);
+  inlineScriptMatchesPolicy(enPage, en);
+});
+
+test("a Japanese visitor turned away from a company's app reads the refusal in Japanese", async () => {
+  tenants = [{ id: beta }];
+  const ja = await signInForApp("http://alpha-dash.apps.test/", "ja");
+  assert.equal(ja.status, 403);
+  assert.match(ja.body, /<html lang="ja">/);
+  assert.match(ja.body, /<h1 id="t">この組織を使う権限がありません<\/h1>/);
+  assert.ok(ja.body.includes("この組織の管理者に、追加を頼んでください。"));
+  assert.doesNotMatch(ja.body, /No access to this workspace|Ask an admin/);
+  const en = await signInForApp("http://alpha-dash.apps.test/", "en");
+  assert.match(en.body, /<html lang="en">/);
+  assert.match(en.body, /<h1 id="t">No access to this workspace<\/h1>/);
 });
 
 test("admin login binds the sole matching tenant and refuses multi-tenant ambiguity", async () => {

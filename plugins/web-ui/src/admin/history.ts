@@ -1,6 +1,6 @@
 import { html, nothing, render } from "lit";
 import { fieldSelect, relTime } from "../ui.ts";
-import { bareCard, card, denseList, pageHeader, skeleton, skeletonList } from "./shared.ts";
+import { bareCard, card, datum, denseList, pageHeader, skeleton, skeletonList } from "./shared.ts";
 import type { AdminPage } from "./sections.ts";
 import * as transcript from "./transcript.ts";
 
@@ -69,6 +69,10 @@ export function cronName(cron: Row | null | undefined) {
   );
 }
 
+const cronIsNamed = (cron: Row | null | undefined) => Boolean(cron && (cron.title || cron.message || cron.action));
+
+const cronTitle = (cron: Row | null | undefined) => (cronIsNamed(cron) ? datum(cronName(cron)) : cronName(cron));
+
 const matchesKind = (row: Row, kind: string) => {
   if (kind === "conversation") return row.category !== "background";
   if (kind === "cron") return row.origin?.kind === "cron";
@@ -86,18 +90,23 @@ function background(row: Row) {
 
 function rowOf(row: Row, orgWide: boolean, cron: string | null) {
   let name = row.firstMessage || row.lastMessage || "(no messages yet)";
+  let raw = Boolean(row.firstMessage || row.lastMessage);
   let preview = "";
   if (row.category === "background" && !cron) {
     name = background(row);
+    raw = row.origin?.kind === "cron" ? cronIsNamed(row.origin.cron) : Boolean(row.origin?.label);
     preview = row.result || row.lastMessage || row.firstMessage || "";
   } else if (row.category === "background" && row.result) {
     name = row.result;
+    raw = true;
     if (row.lastMessage && row.lastMessage !== row.result) preview = row.lastMessage;
   } else if (row.lastMessage && row.lastMessage !== name) preview = row.lastMessage;
-  const tag = orgWide && row.scopeId ? html`<span class="dense-tag">${shortName(row.scopeId)}</span>` : nothing;
+  const tag =
+    orgWide && row.scopeId ? html`<span class="dense-tag" data-i18n-skip>${shortName(row.scopeId)}</span>` : nothing;
   return {
     name,
-    preview: html`<span>${tag}${preview}</span>`,
+    raw,
+    preview: html`<span>${tag}${preview ? datum(preview) : nothing}</span>`,
     time: row.lastActivity ? relTime(row.lastActivity) : "—",
   };
 }
@@ -129,8 +138,8 @@ export async function mount(page: AdminPage) {
     const header = cron
       ? pageHeader({
           back: { label: "Cron runs", href: list({ cron: null }) },
-          title: cronName(d?.cron?.cron || sessions[0]?.origin?.cron),
-          context: orgWide ? "" : shortName(page.scope),
+          title: cronTitle(d?.cron?.cron || sessions[0]?.origin?.cron),
+          context: orgWide ? "" : datum(shortName(page.scope)),
         })
       : pageHeader({
           tabs: Object.entries(KIND_LABEL).map(([key, label]) => ({
@@ -139,7 +148,7 @@ export async function mount(page: AdminPage) {
             active: key === kind,
             href: list({ kind: key === "conversation" ? null : key, cron: null }),
           })),
-          context: page.fullAdmin ? "" : shortName(page.scope),
+          context: page.fullAdmin ? "" : datum(shortName(page.scope)),
           actions: page.fullAdmin
             ? fieldSelect({
                 ariaLabel: "Filter by scope",
@@ -148,7 +157,7 @@ export async function mount(page: AdminPage) {
                 options: html`<option value=${page.orgScope} ?selected=${orgWide}>All scopes</option>
                   ${options.map(
                     (row) =>
-                      html`<option value=${row.scopeId} ?selected=${row.scopeId === page.scope}>
+                      html`<option value=${row.scopeId} ?selected=${row.scopeId === page.scope} data-i18n-skip>
                         ${shortName(row.scopeId)}
                       </option>`,
                   )}`,

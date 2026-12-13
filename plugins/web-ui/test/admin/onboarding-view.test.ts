@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildSync } from "esbuild";
 import { JSDOM } from "jsdom";
+import { startLocalizer } from "../../src/admin/i18n.ts";
 
 const bundle = buildSync({
   entryPoints: [new URL("../../src/admin/onboarding.ts", import.meta.url).pathname],
@@ -10,9 +11,13 @@ const bundle = buildSync({
   format: "iife",
   globalName: "onboarding",
   platform: "browser",
-}).outputFiles[0].text;
-function fixture() {
+}).outputFiles[0]!.text;
+function fixture(language?: string) {
   const dom = new JSDOM("", { runScripts: "outside-only", url: "http://localhost/settings/onboarding" });
+  if (language) {
+    dom.window.localStorage.setItem("language", language);
+    startLocalizer(dom.window as unknown as Window & typeof globalThis);
+  }
   dom.window.eval(bundle + ";window.Onboarding = onboarding.Onboarding;");
   const controller = new (dom.window as any).Onboarding({
     api: async () => ({ ok: true, data: {} }),
@@ -247,6 +252,36 @@ test("embedding models register through the model registry without a chat lookup
   dom.window.close();
 });
 
+test("model registry verification results read in Japanese", async () => {
+  const { dom, controller } = fixture("ja");
+  const status = () => dom.window.document.getElementById("st-model-registry")!.textContent!.trim();
+  const settle = () => new Promise((resolve) => dom.window.setTimeout(resolve, 0));
+  controller.context.api = async () => ({ ok: true, data: {} });
+  controller.reset({
+    id: "custom-chat",
+    provider: "openai",
+    name: "Custom chat",
+    template: "openai-responses",
+    contextWindow: 1000,
+    maxTokens: 100,
+    cost: { input: 1, output: 2, cacheRead: 0, cacheWrite: 0 },
+  });
+  await controller.verify();
+  await settle();
+  assert.equal(
+    status(),
+    "組織の認証情報でモデルを検証して有効化しました。個人キーでのアクセスは異なる場合があります。",
+  );
+  controller.reset({ id: "text-embedding-3-small", provider: "openai", kind: "embedding", name: "Small" });
+  await controller.verify();
+  await settle();
+  assert.equal(
+    status(),
+    "埋め込みのモデルを検証しました。「モデル」の「記憶の呼び出しのランタイム」で選んでください。",
+  );
+  dom.window.close();
+});
+
 test("saving another provider's key can keep the current base model", async () => {
   const { dom, controller } = fixture();
   const calls: string[] = [];
@@ -351,4 +386,207 @@ test("Settings mounts onboarding with links to Slack and connector setup", async
   assert.ok(hrefs.includes("/settings/slack-settings"));
   assert.ok(hrefs.includes("/settings/connectors"));
   page.close();
+});
+
+const capitalized = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+
+function resettable(after: {
+  source: string;
+  configured: boolean;
+  subscription?: boolean;
+  reset?: unknown;
+  reloadFails?: boolean;
+  provider?: string;
+}) {
+  const { dom, controller } = fixture();
+  const calls: string[] = [];
+  const target = after.provider || "anthropic";
+  let rows = ["anthropic", "openai", "openrouter"].map((provider) =>
+    provider === target
+      ? { provider, configured: true, source: "admin" }
+      : { provider, configured: provider === "anthropic", source: provider === "anthropic" ? "environment" : "absent" },
+  );
+  let reset = false;
+  controller.context.api = async (method: string, path: string) => {
+    calls.push(method + " " + path);
+    if (method === "DELETE") {
+      if (after.reset) return after.reset;
+      rows = rows.map((row) =>
+        row.provider === target ? { provider: target, configured: after.configured, source: after.source } : row,
+      );
+      reset = true;
+      return { ok: true, data: { ok: true } };
+    }
+    if (path.startsWith("/api/model-providers")) {
+      if (reset && after.reloadFails) return { ok: false, data: {} };
+      return {
+        ok: true,
+        data: {
+          providers: rows,
+          models: ANTHROPIC_MODELS,
+          ...(after.subscription ? { subscriptionAuth: { provider: target } } : {}),
+        },
+      };
+    }
+    if (path.includes("?view=onboarding")) return { ok: true, data: { baseModel: "claude-opus-5" } };
+    return { ok: true, data: {} };
+  };
+  (dom.window as any).confirm = () => true;
+  return { dom, controller, calls };
+}
+
+test("an admin-managed key offers a return to the deployment key", async () => {
+  const { dom, controller, calls } = resettable({ source: "environment", configured: true });
+  await controller.load();
+  assert.ok(dom.window.document.querySelector("#onboarding-model-reset"));
+  calls.length = 0;
+  await controller.resetProvider();
+  assert.ok(calls.includes("DELETE /api/model-providers/anthropic/saved"));
+  assert.ok(!calls.includes("DELETE /api/model-providers/anthropic"));
+  assert.equal(controller.providerMessage, "Saved Anthropic setting cleared. Using the deployment key.");
+  assert.equal(controller.providerTone, "ok");
+  assert.equal(dom.window.document.querySelector("#onboarding-model-reset"), null);
+  dom.window.close();
+});
+
+test("the reset result is read from the reloaded state", async () => {
+  const subscription = resettable({ source: "absent", configured: false, subscription: true });
+  await subscription.controller.load();
+  await subscription.controller.resetProvider();
+  assert.equal(
+    subscription.controller.providerMessage,
+    "Saved Anthropic setting cleared. Using the deployment subscription.",
+  );
+  subscription.dom.window.close();
+
+  const none = resettable({ source: "absent", configured: false });
+  await none.controller.load();
+  await none.controller.resetProvider();
+  assert.equal(
+    none.controller.providerMessage,
+    "Saved Anthropic setting cleared. The deployment has no key for this provider.",
+  );
+  none.dom.window.close();
+});
+
+test("a reset whose reload fails keeps what was cleared beside the load failure", async () => {
+  const { dom, controller, calls } = resettable({ source: "environment", configured: true, reloadFails: true });
+  await controller.load();
+  await controller.resetProvider();
+  assert.ok(calls.includes("DELETE /api/model-providers/anthropic/saved"));
+  assert.equal(
+    controller.providerMessage,
+    "Saved Anthropic setting cleared. · Setup status could not be loaded. Try again.",
+  );
+  assert.equal(controller.providerTone, "err");
+  dom.window.close();
+});
+
+test("the reset result names the provider it cleared, not the one selected after the reload", async () => {
+  const { dom, controller, calls } = resettable({ source: "absent", configured: false, provider: "openai" });
+  controller.context.connectorName = capitalized;
+  await controller.load();
+  controller.provider = "openai";
+  await controller.resetProvider();
+  assert.ok(calls.includes("DELETE /api/model-providers/openai/saved"));
+  assert.equal(controller.provider, "anthropic");
+  assert.equal(
+    controller.providerMessage,
+    "Saved OpenAI setting cleared. The deployment has no key for this provider.",
+  );
+  dom.window.close();
+});
+
+test("the disable result names the provider as its picker option does", async () => {
+  const { dom, controller, calls } = resettable({ source: "absent", configured: false, provider: "openai" });
+  controller.context.connectorName = capitalized;
+  await controller.load();
+  controller.provider = "openai";
+  await controller.disableProvider();
+  assert.ok(calls.includes("DELETE /api/model-providers/openai"));
+  assert.equal(controller.provider, "anthropic");
+  assert.equal(controller.providerMessage, "Disabled the OpenAI model key.");
+  const option = dom.window.document.querySelector<HTMLOptionElement>(
+    '#onboarding-model-provider option[value="openai"]',
+  )!;
+  assert.equal(option.textContent, "OpenAI");
+  dom.window.close();
+});
+
+test("a disable whose reload fails keeps what was disabled beside the load failure", async () => {
+  const { dom, controller } = resettable({ source: "absent", configured: false, reloadFails: true });
+  await controller.load();
+  await controller.disableProvider();
+  assert.equal(
+    controller.providerMessage,
+    "Disabled the Anthropic model key. · Setup status could not be loaded. Try again.",
+  );
+  assert.equal(controller.providerTone, "err");
+  dom.window.close();
+});
+
+function connectable(respond: (method: string, path: string, saved: boolean) => unknown) {
+  const { dom, controller } = fixture();
+  let saved = false;
+  controller.context.api = async (method: string, path: string) => {
+    const answer = respond(method, path, saved);
+    if (answer) return answer;
+    if (method === "PUT" && path.startsWith("/api/model-providers/")) saved = true;
+    if (path.startsWith("/api/model-providers"))
+      return { ok: true, data: { providers: UNCONFIGURED_PROVIDERS, models: ANTHROPIC_MODELS } };
+    return { ok: true, data: {} };
+  };
+  return { dom, controller };
+}
+
+test("a rejected base model keeps its reason when the reload after the key save fails", async () => {
+  const { dom, controller } = connectable((method, path, saved) => {
+    if (method === "PUT" && path.endsWith("/base-model"))
+      return { ok: false, data: { message: "model_not_supported" } };
+    if (saved && method === "GET" && path.startsWith("/api/model-providers")) return { ok: false, data: {} };
+    return undefined;
+  });
+  await controller.load();
+  controller.apiKey = "sk-test";
+  controller.model = ANTHROPIC_MODELS[0]!.id;
+  await controller.connect();
+  assert.equal(
+    controller.providerMessage,
+    "Key saved, but the base model could not be changed: model_not_supported · Setup status could not be loaded. Try again.",
+  );
+  assert.equal(controller.providerTone, "err");
+  dom.window.close();
+});
+
+test("a key save whose reload is overtaken by a newer load does not stay on validating", async () => {
+  let overtaken = false;
+  let newer: Promise<boolean> | undefined;
+  const { dom, controller } = connectable((method, path, saved) => {
+    if (saved && !overtaken && method === "GET" && path.startsWith("/api/model-providers")) {
+      overtaken = true;
+      newer = controller.load();
+    }
+    return undefined;
+  });
+  await controller.load();
+  controller.apiKey = "sk-test";
+  controller.model = ANTHROPIC_MODELS[0]!.id;
+  await controller.connect();
+  assert.equal(await newer, true);
+  assert.equal(controller.providerMessage, "Key and base model saved.");
+  assert.equal(controller.providerTone, "ok");
+  dom.window.close();
+});
+
+test("a failed reset keeps the code of a code-only error response", async () => {
+  const { dom, controller } = resettable({
+    source: "environment",
+    configured: true,
+    reset: { ok: false, data: { error: "not_found" } },
+  });
+  await controller.load();
+  await controller.resetProvider();
+  assert.equal(controller.providerMessage, "not_found");
+  assert.equal(controller.providerTone, "err");
+  dom.window.close();
 });

@@ -4,7 +4,18 @@ import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { startWithFakeCore, type CoreHit } from "./fake-core.ts";
 
+const audits: Array<{ event: string; principalId: string; detail?: string; ip?: string }> = [];
 const upstream = createServer((req: IncomingMessage, res) => {
+  if (req.url?.startsWith("/v1/auth-audit")) {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      audits.push(JSON.parse(body) as { event: string; principalId: string; detail?: string; ip?: string });
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end("{}");
+    });
+    return;
+  }
   res.writeHead(200, { "content-type": "application/json" });
   res.end(JSON.stringify({ url: req.url, cookie: req.headers.cookie ?? null }));
 });
@@ -37,6 +48,19 @@ test("local auth bypass signs in loopback portal requests without OIDC", async (
   assert.equal(twin.split(";")[0], session.split(";")[0]!.replace("portal_session=", "portal_session_x="));
   assert.match(twin, /SameSite=Lax/);
   assert.doesNotMatch(twin, /Secure/);
+
+  for (let i = 0; i < 100 && !audits.some((a) => a.detail === "local-bypass"); i++)
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.deepEqual(
+    audits.filter((a) => a.event === "sign_in").map((a) => [a.principalId, a.detail]),
+    [["local-admin", "local-bypass"]],
+    "a bypass sign-in shows in the audit, where a production row would mean a misconfigured instance",
+  );
+  assert.match(
+    audits.find((a) => a.event === "sign_in")?.ip ?? "",
+    /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/,
+    "the sign-in carries the address it came from",
+  );
 
   const settings = await fetch(`${base}/settings/users`);
   assert.equal(settings.status, 200);

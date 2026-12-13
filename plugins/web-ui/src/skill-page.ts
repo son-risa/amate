@@ -1,10 +1,11 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { Archive, FileText, MessageSquarePlus, Package, Pencil, RotateCcw, SquareTerminal } from "lucide";
-import { errMessage } from "../../chassis/src/errors";
+import { errMessage, swallow } from "../../chassis/src/errors";
 import { loadScopeLabels, personalScopeOf, scopePersonLabel } from "./scope-labels";
 import type { SkillItem } from "./composer";
 import { api } from "./core-fetch";
+import { t } from "./i18n.ts";
 import { icon } from "./icons";
 import { listBackLink } from "./list-page";
 import { markdown } from "./message-markdown";
@@ -112,9 +113,12 @@ function skillAuthorScope(skill: Pick<SkillItem, "createdBy" | "pack"> | null | 
 function loadSkillAuthor(p: OpenPage, deps: SkillPageDeps): void {
   const scope = skillAuthorScope(p.detail ?? p.skill);
   if (!scope) return;
-  void loadScopeLabels([scope]).then((loaded) => {
-    if (loaded && page === p) deps.redraw();
-  });
+  void loadScopeLabels([scope]).then(
+    (loaded) => {
+      if (loaded && page === p) deps.redraw();
+    },
+    (e: unknown) => swallow("web-ui: skill author name", e),
+  );
 }
 
 async function load(p: OpenPage, deps: SkillPageDeps): Promise<void> {
@@ -131,7 +135,7 @@ async function load(p: OpenPage, deps: SkillPageDeps): Promise<void> {
     if (p.editOnLoad) beginEdit(p);
   } catch (e) {
     if (request !== loadSeq || page !== p) return;
-    p.error = errMessage(e, "Couldn't load this skill's instructions.");
+    p.error = errMessage(e, t("Couldn't load this skill's instructions."));
   }
   p.editOnLoad = false;
   deps.redraw();
@@ -160,9 +164,9 @@ function isDirty(p: OpenPage): boolean {
 }
 
 function missing(d: SkillDraft): string {
-  if (!d.name) return "Give it a name.";
-  if (!d.description) return "Add a one-line description.";
-  if (!d.body) return "Write the instructions.";
+  if (!d.name) return t("Give it a name.");
+  if (!d.description) return t("Add a one-line description.");
+  if (!d.body) return t("Write the instructions.");
   return "";
 }
 
@@ -213,7 +217,7 @@ async function save(p: OpenPage, deps: SkillPageDeps): Promise<void> {
     else deps.back();
   } catch (e) {
     if (!mutations.isCurrent(operation) || page !== p) return;
-    p.saveError = errMessage(e, p.skill ? "Failed to save skill." : "Failed to create skill.");
+    p.saveError = errMessage(e, p.skill ? t("Failed to save skill.") : t("Failed to create skill."));
     p.saving = false;
     deps.redraw();
   }
@@ -241,7 +245,7 @@ function headTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateRe
         ><input
           class="skill-name-input"
           type="text"
-          aria-label="Skill name"
+          aria-label=${t("Skill name")}
           placeholder="skill-name"
           autocomplete="off"
           spellcheck="false"
@@ -257,8 +261,8 @@ function headTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateRe
     ? html`<textarea
         class="skill-lede-input"
         rows="1"
-        aria-label="Description"
-        placeholder="One line: what it does and when QM should reach for it"
+        aria-label=${t("Description")}
+        placeholder=${t("One line: what it does and when QM should reach for it")}
         ?disabled=${p.saving}
         .value=${live(d.description)}
         @keydown=${(event: KeyboardEvent) => nextField(event, ".skill-sheet-input")}
@@ -272,7 +276,7 @@ function headTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateRe
     ${
       p.skill
         ? html`<h1 class="skill-doc-title">${name}</h1>`
-        : html`<h1 class="sr-only">New skill</h1>
+        : html`<h1 class="sr-only">${t("New skill")}</h1>
             <div class="skill-doc-title">${name}</div>`
     }
     ${lede}
@@ -287,14 +291,14 @@ function actionsTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): Templat
       ${
         editable
           ? html`<button class="btn" type="button" ?disabled=${deps.busy(shown)} @click=${() => deps.restore(shown)}>
-              ${icon(RotateCcw, 15)}<span>${deps.busy(shown) ? "Restoring…" : "Restore"}</span>
+              ${icon(RotateCcw, 15)}<span>${deps.busy(shown) ? t("Restoring…") : t("Restore")}</span>
             </button>`
           : nothing
       }
     </div>`;
   return html`<div class="skill-doc-actions">
     <button class="btn primary" type="button" @click=${() => deps.use(shown)}>
-      ${icon(MessageSquarePlus, 15)}<span>Use in a chat</span>
+      ${icon(MessageSquarePlus, 15)}<span>${t("Use in a chat")}</span>
     </button>
     ${
       editable
@@ -307,7 +311,7 @@ function actionsTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): Templat
               deps.redraw();
             }}
           >
-            ${icon(Pencil, 15)}<span>Edit</span>
+            ${icon(Pencil, 15)}<span>${t("Edit")}</span>
           </button>`
         : nothing
     }
@@ -325,8 +329,8 @@ function sheetTpl(p: OpenPage, deps: SkillPageDeps): TemplateResult {
     return html`<textarea
       class="skill-sheet skill-sheet-input"
       spellcheck="false"
-      aria-label="Instructions"
-      placeholder="The steps QM should follow, in Markdown."
+      aria-label=${t("Instructions")}
+      placeholder=${t("The steps QM should follow, in Markdown.")}
       ?disabled=${p.saving}
       .value=${live(d.body)}
       @input=${(event: Event) => {
@@ -337,10 +341,10 @@ function sheetTpl(p: OpenPage, deps: SkillPageDeps): TemplateResult {
   if (p.error)
     return html`<div class="skill-sheet skill-sheet-note" role="alert">
       <span>${p.error}</span>
-      <button class="btn" type="button" @click=${() => void load(p, deps)}>Try again</button>
+      <button class="btn" type="button" @click=${() => void load(p, deps)}>${t("Try again")}</button>
     </div>`;
   if (!p.detail)
-    return html`<div class="skill-sheet skill-skeleton" aria-busy="true" aria-label="Loading instructions">
+    return html`<div class="skill-sheet skill-skeleton" aria-busy="true" aria-label=${t("Loading instructions")}>
       ${[38, 92, 97, 84, 0, 95, 89, 61].map((width) => html`<span class="bone" style=${`width:${width}%`}></span>`)}
     </div>`;
   return html`<div class="skill-sheet assistant-body">${markdown(p.detail.body ?? "")}</div>`;
@@ -359,7 +363,7 @@ function homeTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateRe
     return html`<span class="skill-place">${icon(placeGlyph(shown), 14)}${audienceLabel(shown)}</span>`;
   return html`${menuSelect({
     value: d.scopeId,
-    ariaLabel: "Available to",
+    ariaLabel: t("Available to"),
     keyboardNavigation: true,
     disabled: p.saving,
     className: "skill-home-select",
@@ -374,14 +378,14 @@ function homeTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateRe
       deps.redraw();
     },
   })}
-  ${isSharedSkillScope(d.scopeId) ? html`<span class="skill-fact-sub">Everyone there can use and edit it.</span>` : nothing}`;
+  ${isSharedSkillScope(d.scopeId) ? html`<span class="skill-fact-sub">${t("Everyone there can use and edit it.")}</span>` : nothing}`;
 }
 
 function filesTpl(p: OpenPage, shown: SkillItem): TemplateResult | typeof nothing {
   const files = p.detail?.files;
   if (files?.length)
     return factTpl(
-      "Files",
+      t("Files"),
       html`<ul class="skill-files">
         ${files.map(
           (file) =>
@@ -390,34 +394,36 @@ function filesTpl(p: OpenPage, shown: SkillItem): TemplateResult | typeof nothin
       </ul>`,
     );
   const count = shown.assetCount ?? 0;
-  return count && !p.detail ? factTpl("Files", `${count} bundled`) : nothing;
+  return count && !p.detail ? factTpl(t("Files"), t("{n} bundled", { n: count })) : nothing;
 }
 
 function factsTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateResult {
-  if (!p.skill) return factTpl("Available to", homeTpl(p, shown, deps));
-  const updated = p.detail?.updatedAt ? ` · edited ${relTime(p.detail.updatedAt)}` : "";
+  if (!p.skill) return factTpl(t("Available to"), homeTpl(p, shown, deps));
+  const updated = p.detail?.updatedAt ? ` · ${t("edited {time}", { time: relTime(p.detail.updatedAt) })}` : "";
   const authorScope = skillAuthorScope(shown);
   const author = authorScope ? scopePersonLabel(authorScope) : "";
   const variants = deps.variants(shown);
   const canArchive = skillActions(shown).delete && !isArchivedSkill(shown) && !p.draft;
-  return html`${factTpl("Available to", homeTpl(p, shown, deps))}
+  return html`${factTpl(t("Available to"), homeTpl(p, shown, deps))}
   ${factTpl(
-    "Version",
-    html`v${shown.version ?? 1}${updated}${author ? html`<span class="skill-fact-sub">Added by ${author}</span>` : nothing}`,
+    t("Version"),
+    html`v${shown.version ?? 1}${updated}${author ? html`<span class="skill-fact-sub">${t("Added by {name}", { name: author })}</span>` : nothing}`,
   )}
   ${
     shown.pack
       ? factTpl(
-          "From",
-          html`<span class="skill-place">${icon(Package, 14)}A skill pack</span
-            ><span class="skill-fact-sub">${shown.pack.upstreamName} at ${shown.pack.commit.slice(0, 7)}</span>`,
+          t("From"),
+          html`<span class="skill-place">${icon(Package, 14)}${t("A skill pack")}</span
+            ><span class="skill-fact-sub"
+              >${t("{pack} at {commit}", { pack: shown.pack.upstreamName, commit: shown.pack.commit.slice(0, 7) })}</span
+            >`,
         )
       : nothing
   }
   ${
     shown.requiredCapabilities?.length
       ? factTpl(
-          "Needs",
+          t("Needs"),
           html`<span class="skill-needs"
             >${shown.requiredCapabilities.map((capability) => html`<span class="badge">${capability}</span>`)}</span
           >`,
@@ -428,7 +434,7 @@ function factsTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateR
   ${
     variants.length && !p.draft
       ? factTpl(
-          "Also in",
+          t("Also in"),
           html`${variants.map(
               (variant) =>
                 html`<button
@@ -439,7 +445,7 @@ function factsTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateR
                 >
                   <span class="skill-dot" aria-hidden="true"></span>${placeLabel(variant)}
                 </button>`,
-            )} <span class="skill-fact-sub">QM uses the one closest to the conversation.</span>`,
+            )} <span class="skill-fact-sub">${t("QM uses the one closest to the conversation.")}</span>`,
         )
       : nothing
   }
@@ -452,7 +458,7 @@ function factsTpl(p: OpenPage, shown: SkillItem, deps: SkillPageDeps): TemplateR
           ?disabled=${deps.busy(shown)}
           @click=${(event: Event) => deps.archive(shown, event.currentTarget as HTMLElement)}
         >
-          ${icon(Archive, 13)}<span>Archive</span>
+          ${icon(Archive, 13)}<span>${t("Archive")}</span>
         </button>`
       : nothing
   }`;
@@ -462,12 +468,12 @@ function saveBarTpl(p: OpenPage, deps: SkillPageDeps): TemplateResult {
   const draft = settled(p);
   const reviewed = reviewMatches(p.review, draft);
   const ready = p.skill ? isDirty(p) : !missing(draft);
-  let label = p.skill ? "Save" : "Create skill";
-  if (reviewed) label = `Publish to ${placeLabel(placeOf(draft.scopeId))}`;
-  if (p.saving) label = "Saving…";
-  let status = p.skill && !ready ? "No changes yet" : "";
-  if (p.skill && ready) status = "Unsaved changes";
-  if (reviewed) status = `${audienceLabel(placeOf(draft.scopeId))} gets this version.`;
+  let label = p.skill ? t("Save") : t("Create skill");
+  if (reviewed) label = t("Publish to {place}", { place: placeLabel(placeOf(draft.scopeId)) });
+  if (p.saving) label = t("Saving…");
+  let status = p.skill && !ready ? t("No changes yet") : "";
+  if (p.skill && ready) status = t("Unsaved changes");
+  if (reviewed) status = t("{audience} gets this version.", { audience: audienceLabel(placeOf(draft.scopeId)) });
   if (p.saveError) status = p.saveError;
   return html`<div
     class="skill-savebar ${p.saveError ? "failed" : ""} ${ready && !p.saveError ? "ready" : ""}"
@@ -485,9 +491,11 @@ function saveBarTpl(p: OpenPage, deps: SkillPageDeps): TemplateResult {
               deps.redraw();
             }}
           >
-            Keep editing
+            ${t("Keep editing")}
           </button>`
-        : html`<button class="btn" type="button" ?disabled=${p.saving} @click=${() => cancel(p, deps)}>Cancel</button>`
+        : html`<button class="btn" type="button" ?disabled=${p.saving} @click=${() => cancel(p, deps)}>
+            ${t("Cancel")}
+          </button>`
     }
     <button
       class="btn primary skill-save"
@@ -524,19 +532,19 @@ export function skillPageTpl(deps: SkillPageDeps): TemplateResult | typeof nothi
     style=${placeTint(shown)}
     @keydown=${(event: KeyboardEvent) => onDocKey(event, p, deps)}
   >
-    ${listBackLink("Skills", deps.back)}
+    ${listBackLink(t("Skills"), deps.back)}
     ${
       isArchivedSkill(shown)
-        ? html`<div class="cron-banner">Archived. It is kept here, but QM no longer uses it.</div>`
+        ? html`<div class="cron-banner">${t("Archived. It is kept here, but QM no longer uses it.")}</div>`
         : nothing
     }
     <div class="skill-doc-grid">
       ${headTpl(p, shown, deps)} ${p.draft ? nothing : actionsTpl(p, shown, deps)}
       <hr class="skill-doc-rule" />
-      <section class="skill-doc-main" aria-label="Instructions">
+      <section class="skill-doc-main" aria-label=${t("Instructions")}>
         ${sheetTpl(p, deps)} ${p.draft ? saveBarTpl(p, deps) : nothing}
       </section>
-      <aside class="skill-facts" aria-label="About this skill">${factsTpl(p, shown, deps)}</aside>
+      <aside class="skill-facts" aria-label=${t("About this skill")}>${factsTpl(p, shown, deps)}</aside>
     </div>
   </article>`;
 }

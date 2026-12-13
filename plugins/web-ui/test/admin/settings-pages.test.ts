@@ -441,6 +441,52 @@ const meta = (id: string) => ({
   api: "openai-responses",
 });
 
+test("the compaction and history budget fields are named, and their hints name their defaults, in the screen's language", async () => {
+  const scope = {
+    baseModelDefault: "model",
+    baseModelOptions: [{ id: "model" }],
+    modelCatalog: { model: meta("model") },
+    fastModeModelIds: [],
+    runtime: { modelId: "model", effortLevel: "auto", fastMode: false },
+    cronRuntime: null,
+    subagentRuntime: null,
+    fallbackRuntime: null,
+    memoryEmbeddingModel: null,
+    memoryEmbeddingOptions: [],
+    compactionKeepPercent: null,
+    compactionKeepPercentDefault: 40,
+    historyBudgetTokens: null,
+    historyBudgetTokensDefault: 150000,
+  };
+  const hints = async (language: string) => {
+    const admin = await mountPage(
+      "/settings/models",
+      { "/scopes/org:acme": scope },
+      { setup: (window) => window.localStorage.setItem("language", language) },
+    );
+    await admin.settle();
+    const hint = (key: string) =>
+      admin.document.querySelector(`[data-runtime-row="${key}"]`)!.nextElementSibling!.textContent!.trim();
+    const named = (key: string) =>
+      admin.document.querySelector(`[data-runtime-row="${key}"] input`)!.getAttribute("aria-label");
+    const shown = [hint("compaction-keep-percent"), hint("history-budget-tokens")];
+    const names = [named("compaction-keep-percent"), named("history-budget-tokens")];
+    admin.close();
+    return { shown, names };
+  };
+  const en = await hints("en");
+  const [keepEn, budgetEn] = en.shown;
+  assert.match(keepEn!, /^Percent of the history budget .* the default of 40%\./);
+  assert.match(budgetEn!, /^Ceiling in tokens .* the default of 150000\./);
+  assert.deepEqual(en.names, ["Compaction keeps (percent)", "History budget (tokens)"]);
+  const ja = await hints("ja");
+  assert.deepEqual(ja.names, ["圧縮で残す割合（パーセント）", "履歴の上限（トークン）"]);
+  assert.deepEqual(ja.shown, [
+    "会話を圧縮するとき、履歴の上限のうち原文のまま残す割合です。空欄なら既定の 40% を使います。下げると原文のまま残る直近の履歴は減りますが、圧縮の回数が減り、費用も下がります。",
+    "各モデルが見る会話の履歴の上限をトークン数で決めます。空欄なら既定の 150000 を使います。上限はモデルが使えるコンテキストウィンドウの半分を超えません。下げると、トークン単位で課金するプロバイダでは長い会話が安くなりますが、モデルが原文のまま覚えている量は減ります。すべてのモデルに適用します。",
+  ]);
+});
+
 test("the models view saves runtime rows chosen in the composer picker", async () => {
   const saves: [string, unknown][] = [];
   const save: Route = ({ path, body }) => {

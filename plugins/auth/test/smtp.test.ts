@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type Server, type Socket } from "node:net";
 import { readConfig } from "../src/config.ts";
+import { translator } from "../src/i18n.ts";
 import { mailerFor, renderSignInEmail } from "../src/email.ts";
 import { testEnv } from "./helpers.ts";
 
@@ -107,6 +108,8 @@ function headerNames(raw: string): string[] {
 }
 
 const signIn = renderSignInEmail({
+  t: translator("en"),
+  lang: "en",
   to: "admin@example.com",
   brandName: "qm",
   link: "https://agent.example.test/idp/verify#token=abc.def.ghi",

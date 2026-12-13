@@ -1,6 +1,7 @@
 import { currentTextPhase } from "./timeline.ts";
 import type { GoalStripState } from "./goal-strip.ts";
 import { workPausedForApproval, type WorkBlock } from "./core-bridge.ts";
+import { t } from "./i18n.ts";
 import { activityCreatedAt } from "./items.ts";
 
 function activityTimes(work: WorkBlock): number[] {
@@ -44,7 +45,7 @@ function workDuration(secs: number): string {
 }
 
 export function workedLabel(prefix: string, secs: number): string {
-  return secs > 0 ? `${prefix} for ${workDuration(secs)}` : prefix;
+  return secs > 0 ? t("{prefix} for {elapsed}", { prefix, elapsed: workDuration(secs) }) : prefix;
 }
 
 interface GoalTurn {

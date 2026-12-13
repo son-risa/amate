@@ -26,6 +26,7 @@ import {
   type KeychainProvider,
   type KeychainRequest,
 } from "./keychain-state";
+import { locale, t } from "./i18n.ts";
 
 interface Confirmation {
   title: string;
@@ -90,7 +91,7 @@ export function routeKeychainHistory(id: string | null): void {
 }
 
 function fmtDate(ms: number): string {
-  return new Date(ms).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+  return new Date(ms).toLocaleDateString(locale(), { month: "short", day: "numeric", year: "numeric" });
 }
 
 function showToast(text: string): void {
@@ -138,14 +139,15 @@ function itemLogo(item: KeychainItem): TemplateResult {
 }
 
 function itemWarning(item: KeychainItem): string {
-  if (item.state === "reconnect") return "Reconnect needed";
-  if (item.state === "expired" && item.credential?.expiresAt) return `Expired ${fmtDate(item.credential.expiresAt)}`;
+  if (item.state === "reconnect") return t("Reconnect needed");
+  if (item.state === "expired" && item.credential?.expiresAt)
+    return t("Expired {date}", { date: fmtDate(item.credential.expiresAt) });
   return "";
 }
 
 function requestCount(item: KeychainItem): string {
   if (!item.requests.length) return "";
-  return item.requests.length === 1 ? "1 request" : `${item.requests.length} requests`;
+  return item.requests.length === 1 ? t("1 request") : t("{count} requests", { count: item.requests.length });
 }
 
 function itemDetail(item: KeychainItem): TemplateResult {
@@ -168,8 +170,8 @@ function itemRow(item: KeychainItem, q: string): TemplateResult {
       </button></span
     >`;
   let action: TemplateResult | typeof nothing = nothing;
-  if (item.connectable && item.state === "available") action = connect("Connect", "btn compact");
-  else if (item.connectable && item.state === "reconnect") action = connect("Reconnect", "btn primary compact");
+  if (item.connectable && item.state === "available") action = connect(t("Connect"), "btn compact");
+  else if (item.connectable && item.state === "reconnect") action = connect(t("Reconnect"), "btn primary compact");
   const body = html`
     ${itemLogo(item)}
     <span class="list-row-title" dir="auto">${item.name}</span>
@@ -177,7 +179,7 @@ function itemRow(item: KeychainItem, q: string): TemplateResult {
     <span class="list-row-meta kc-row-access">
       ${
         audiences.length
-          ? html`${icon(Users, 13)}<bdi ${tip("Has access")}
+          ? html`${icon(Users, 13)}<bdi ${tip(t("Has access"))}
                 >${audiences.slice(0, 2).join(" · ")}${audiences.length > 2 ? ` +${audiences.length - 2}` : ""}</bdi
               >`
           : nothing
@@ -188,7 +190,7 @@ function itemRow(item: KeychainItem, q: string): TemplateResult {
         ? html`<span class="list-row-meta kc-row-status">
             ${warning ? html`<span class="kc-warning">${warning}</span>` : nothing}
             ${item.requests.length ? html`<span class="kc-pending">${requestCount(item)}</span>` : nothing}
-            ${item.state === "connected" ? html`<span class="kc-connected">${icon(Check, 13)}Connected</span>` : nothing}
+            ${item.state === "connected" ? html`<span class="kc-connected">${icon(Check, 13)}${t("Connected")}</span>` : nothing}
           </span>`
         : nothing
     }
@@ -223,16 +225,16 @@ function indexTpl(items: KeychainItem[]): TemplateResult {
   const q = query.trim().toLowerCase();
   const shown = items.filter((item) => keychainMatches(item, q));
   const rows = (account: boolean) => shown.filter((item) => item.account === account).map((item) => itemRow(item, q));
-  let empty = "Nothing in your keychain yet.";
-  if (!data) empty = "Loading keychain…";
-  else if (q) empty = "No matches.";
+  let empty = t("Nothing in your keychain yet.");
+  if (!data) empty = t("Loading keychain…");
+  else if (q) empty = t("No matches.");
   return listPageTpl({
-    title: "Keychain",
-    action: { label: "Add credential", onClick: openDraft },
+    title: t("Keychain"),
+    action: { label: t("Add credential"), onClick: openDraft },
     search: items.length
       ? {
           value: query,
-          placeholder: "Search keychain",
+          placeholder: t("Search keychain"),
           onInput: (value) => {
             query = value;
             flashId = null;
@@ -242,8 +244,8 @@ function indexTpl(items: KeychainItem[]): TemplateResult {
       : undefined,
     rows: notice ? [noticeTpl()] : [],
     groups: [
-      { label: "Accounts", rows: rows(true) },
-      { label: "Credentials", rows: rows(false) },
+      { label: t("Accounts"), rows: rows(true) },
+      { label: t("Credentials"), rows: rows(false) },
     ],
     empty,
   });
@@ -252,9 +254,10 @@ function indexTpl(items: KeychainItem[]): TemplateResult {
 function terms(entry: KeychainAccess | KeychainRequest): string {
   const granted = "grantId" in entry;
   return [
-    entry.once ? "One-time" : "",
+    entry.once ? t("One-time") : "",
     granted ? entry.via : "",
-    entry.expiresAt ? `${granted ? "Expires" : "Request expires"} ${fmtDate(entry.expiresAt)}` : "",
+    entry.expiresAt && granted ? t("Expires {when}", { when: fmtDate(entry.expiresAt) }) : "",
+    entry.expiresAt && !granted ? t("Request expires {when}", { when: fmtDate(entry.expiresAt) }) : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -276,7 +279,7 @@ function accessRow(entry: KeychainAccess | KeychainRequest): TemplateResult {
             ?disabled=${operations.mutationInFlight}
             @click=${() => revokeAccess(entry)}
           >
-            Revoke
+            ${t("Revoke")}
           </button>`
         : nothing
     }
@@ -289,38 +292,40 @@ function factRows(credential: KeychainCredential): TemplateResult[] {
   const facts: Array<[string, TemplateResult | string]> = [];
   if (handle)
     facts.push([
-      "Handle",
+      t("Handle"),
       html`<code>${handle}</code
         ><button
           class="btn compact"
           type="button"
           @click=${(event: MouseEvent) => void copyText(handle, event.currentTarget as HTMLButtonElement)}
         >
-          <span>Copy</span>
+          <span>${t("Copy")}</span>
         </button>`,
     ]);
-  if (keys.length) facts.push([keys.length > 1 ? "Variables" : "Variable", html`<code>${keys.join(", ")}</code>`]);
-  if (credential.targets?.length) facts.push(["Files", html`<code>${credential.targets.join(", ")}</code>`]);
-  if (credential.createdAt) facts.push(["Added", fmtDate(credential.createdAt)]);
-  if (credential.expiresAt) facts.push(["Expires", fmtDate(credential.expiresAt)]);
+  if (keys.length)
+    facts.push([keys.length > 1 ? t("Variables") : t("Variable"), html`<code>${keys.join(", ")}</code>`]);
+  if (credential.targets?.length) facts.push([t("Files"), html`<code>${credential.targets.join(", ")}</code>`]);
+  if (credential.createdAt) facts.push([t("Added"), fmtDate(credential.createdAt)]);
+  if (credential.expiresAt) facts.push([t("Expires"), fmtDate(credential.expiresAt)]);
   return facts.map(([label, value]) => html`<div class="kc-fact"><span>${label}</span><span>${value}</span></div>`);
 }
 
 function detailTpl(item: KeychainItem): TemplateResult {
-  const warning = item.state === "reconnect" && item.refreshError ? `Refresh failed: ${item.refreshError}` : "";
+  const warning =
+    item.state === "reconnect" && item.refreshError ? t("Refresh failed: {error}", { error: item.refreshError }) : "";
   const groups = [
-    { label: "Awaiting approval", rows: item.requests.map(accessRow) },
+    { label: t("Awaiting approval"), rows: item.requests.map(accessRow) },
     {
-      label: "Access",
+      label: t("Access"),
       rows: item.access.length
         ? item.access.map(accessRow)
-        : [html`<div class="kc-access kc-none">No access granted.</div>`],
+        : [html`<div class="kc-access kc-none">${t("No access granted.")}</div>`],
     },
-    { label: "Details", rows: item.credential ? factRows(item.credential) : [] },
+    { label: t("Details"), rows: item.credential ? factRows(item.credential) : [] },
   ].filter((group) => group.rows.length);
   return html`
     <div class="kc-detail">
-      ${listBackLink("Keychain", () => showItem(null, true))}
+      ${listBackLink(t("Keychain"), () => showItem(null, true))}
       <header class="kc-detail-head">
         ${itemLogo(item)}
         <div class="kc-detail-title">
@@ -337,7 +342,7 @@ function detailTpl(item: KeychainItem): TemplateResult {
                   type="button"
                   @click=${() => void startConnector(item.id)}
                 >
-                  ${item.state === "available" ? "Connect" : "Reconnect"}
+                  ${item.state === "available" ? t("Connect") : t("Reconnect")}
                 </button>`
               : nothing
           }
@@ -350,7 +355,7 @@ function detailTpl(item: KeychainItem): TemplateResult {
                   ?disabled=${operations.mutationInFlight}
                   @click=${() => removeItem(item)}
                 >
-                  ${item.account ? "Disconnect" : "Delete"}
+                  ${item.account ? t("Disconnect") : t("Delete")}
                 </button>`
           }
         </div>
@@ -395,7 +400,7 @@ function confirmationTpl(pending: Confirmation): TemplateResult {
     </div>
     <p class="kc-dialog-body">${pending.body}</p>
     <div class="project-dialog-actions">
-      <button class="btn" type="button" @click=${closeDialog}>Cancel</button>
+      <button class="btn" type="button" @click=${closeDialog}>${t("Cancel")}</button>
       <button
         class="btn danger"
         type="button"
@@ -440,33 +445,33 @@ function draftTpl(pending: CredentialDraft): TemplateResult {
   >
     <form @submit=${(event: SubmitEvent) => void createDrop(event)}>
       <div class="project-dialog-head">
-        <div><h2 id="kc-dialog-title">Add a credential</h2></div>
+        <div><h2 id="kc-dialog-title">${t("Add a credential")}</h2></div>
       </div>
       ${
         pending.dropUrl
           ? html`
               <p class="kc-dialog-body">
-                Your one-time page is ready. Open it in a new tab and paste the secret there.
+                ${t("Your one-time page is ready. Open it in a new tab and paste the secret there.")}
               </p>
               <div class="project-dialog-actions">
-                <button class="btn" type="button" @click=${closeDialog}>Done</button>
+                <button class="btn" type="button" @click=${closeDialog}>${t("Done")}</button>
                 <a class="btn primary" href=${pending.dropUrl} target="_blank" rel="noopener noreferrer"
-                  >Open the one-time page</a
+                  >${t("Open the one-time page")}</a
                 >
               </div>
             `
           : html`
-              <p class="kc-dialog-body">You’ll paste the secret on an encrypted one-time page next.</p>
-              ${draftField("Service", "service", "Stripe", true)}
-              ${draftField(html`Environment variable <em>optional</em>`, "envKey", "STRIPE_API_KEY", false)}
-              ${draftField("Purpose", "purpose", "What may the agent use this credential for?", true)}
+              <p class="kc-dialog-body">${t("You’ll paste the secret on an encrypted one-time page next.")}</p>
+              ${draftField(t("Service"), "service", "Stripe", true)}
+              ${draftField(html`${t("Environment variable")} <em>${t("optional")}</em>`, "envKey", "STRIPE_API_KEY", false)}
+              ${draftField(t("Purpose"), "purpose", t("What may the agent use this credential for?"), true)}
               <div class="form-error" aria-live="polite">${pending.error}</div>
               <div class="project-dialog-actions">
                 <button class="btn" type="button" ?disabled=${operations.dropInFlight} @click=${closeDialog}>
-                  Cancel
+                  ${t("Cancel")}
                 </button>
                 <button class="btn primary" type="submit" ?disabled=${operations.dropInFlight}>
-                  ${operations.dropInFlight ? "Preparing…" : "Continue"}
+                  ${operations.dropInFlight ? t("Preparing…") : t("Continue")}
                 </button>
               </div>
             `
@@ -523,19 +528,19 @@ export async function renderKeychain(): Promise<void> {
         ([, provider]) => provider.available || provider.connected || provider.needsReconnect,
       ),
     );
-  else failures.push(errMessage(connectors.reason, "Failed to load connectors."));
+  else failures.push(errMessage(connectors.reason, t("Failed to load connectors.")));
   if (overview.status === "fulfilled") {
     next.credentials = overview.value.credentials ?? [];
     next.connectorCredentials = overview.value.connectorCredentials ?? [];
     next.grants = overview.value.grants ?? [];
     next.asks = overview.value.asks ?? [];
     next.scopeNames = overview.value.scopeNames ?? {};
-  } else failures.push(errMessage(overview.reason, "Failed to load stored keys."));
+  } else failures.push(errMessage(overview.reason, t("Failed to load stored keys.")));
   data = next;
   if (failures.length) notice = [notice, ...failures].filter(Boolean).join(" ");
   else if (pendingId) {
     const wanted = keychainItems(next).find((item) => item.id === pendingId);
-    if (!wanted) notice = "That keychain entry wasn't found.";
+    if (!wanted) notice = t("That keychain entry wasn't found.");
     else if (!hasPage(wanted)) flashId = wanted.id;
     else openId = wanted.id;
     pendingId = null;
@@ -543,14 +548,14 @@ export async function renderKeychain(): Promise<void> {
   if (connectResult) {
     const name = connectorName(connectResult.provider, next.providers[connectResult.provider]);
     if (connectResult.connected) {
-      showToast(`${name} connected`);
+      showToast(t("{name} connected", { name }));
       flashId = connectResult.provider;
-    } else notice = [notice, `Couldn't connect ${name}.`].filter(Boolean).join(" ");
+    } else notice = [notice, t("Couldn't connect {name}.", { name })].filter(Boolean).join(" ");
     connectResult = null;
   }
   const added = draft?.dropUrl ? next.credentials.find((credential) => !draft?.known.has(credential.id)) : undefined;
   if (added) {
-    showToast(`${added.service} added`);
+    showToast(t("{service} added", { service: added.service }));
     flashId = added.id;
     pageHost?.querySelector("dialog")?.close();
     draft = null;
@@ -580,43 +585,46 @@ async function runMutation(request: () => Promise<unknown>, done: string, failed
 
 function revokeAccess(access: KeychainAccess): void {
   confirmation = {
-    title: `Revoke access for ${access.audience}?`,
-    body: `This ${access.once ? "one-time" : "standing"} access ends immediately. Automations using it may stop working.`,
-    action: "Revoke access",
+    title: t("Revoke access for {scope}?", { scope: access.audience }),
+    body: access.once
+      ? t("This one-time access ends immediately. Automations using it may stop working.")
+      : t("This standing access ends immediately. Automations using it may stop working."),
+    action: t("Revoke access"),
     run: () =>
       runMutation(
         () => api(`/api/keychain/grants/${encodeURIComponent(access.grantId)}/revoke`, { method: "POST", body: "{}" }),
-        "Access revoked",
-        "Could not revoke access.",
+        t("Access revoked"),
+        t("Could not revoke access."),
       ),
   };
   draw();
 }
 
 function removeItem(item: KeychainItem): void {
-  const grants = `${item.access.length} active grant${item.access.length === 1 ? "" : "s"}`;
+  const n = item.access.length;
+  const names = item.access.map((entry) => entry.audience).join(", ");
   if (item.account)
     confirmation = {
-      title: `Disconnect ${item.name}?`,
-      body: `${item.access.length ? `It will also stop ${grants} for this account. ` : ""}Automations using this account may stop working.`,
-      action: "Disconnect account",
+      title: t("Disconnect {name}?", { name: item.name }),
+      body: `${n ? `${t("It will also stop {count} active credential grant(s) for this account.", { count: n })} ` : ""}${t("Automations using this account may stop working.")}`,
+      action: t("Disconnect account"),
       run: () =>
         runMutation(
           () => api("/api/connectors/revoke", { method: "POST", body: JSON.stringify({ provider: item.id }) }),
-          `${item.name} disconnected`,
-          "Could not disconnect.",
+          t("{name} disconnected", { name: item.name }),
+          t("Could not disconnect."),
         ),
     };
   else
     confirmation = {
-      title: `Delete ${item.name}?`,
-      body: `${item.access.length ? `It will immediately revoke ${grants}. ` : ""}Automations using it may stop working. The credential cannot be recovered.`,
-      action: "Delete credential",
+      title: t("Delete {service}?", { service: item.name }),
+      body: `${n ? `${n === 1 ? t("It will immediately revoke {n} active grant: {names}.", { n, names }) : t("It will immediately revoke {n} active grants: {names}.", { n, names })} ` : ""}${t("Automations using it may stop working. The credential cannot be recovered.")}`,
+      action: t("Delete credential"),
       run: () =>
         runMutation(
           () => api(`/api/keychain/credentials/${encodeURIComponent(item.id)}`, { method: "DELETE" }),
-          `${item.name} deleted`,
-          "Could not delete the key.",
+          t("{name} deleted", { name: item.name }),
+          t("Could not delete the key."),
         ),
     };
   draw();
@@ -648,11 +656,11 @@ async function createDrop(event: SubmitEvent): Promise<void> {
       body: JSON.stringify({ service: pending.service, envKey: pending.envKey, purpose: pending.purpose }),
     });
     if (!operations.isCurrentEpoch(epoch)) return;
-    if (!result.url) throw new Error("No one-time page URL was returned.");
+    if (!result.url) throw new Error(t("No one-time page URL was returned."));
     pending.dropUrl = result.url;
   } catch (error) {
     if (!operations.isCurrentEpoch(epoch)) return;
-    pending.error = errMessage(error, "Could not create the one-time page.");
+    pending.error = errMessage(error, t("Could not create the one-time page."));
   } finally {
     if (operations.isCurrentEpoch(epoch)) {
       operations.finishDrop(epoch);
@@ -673,10 +681,10 @@ async function startConnector(provider: string): Promise<void> {
       location.href = result.authorizeUrl;
       return;
     }
-    notice = "No authorization URL was returned.";
+    notice = t("No authorization URL was returned.");
   } catch (error) {
     if (!operations.isCurrentEpoch(epoch)) return;
-    notice = errMessage(error, "Could not start the connector.");
+    notice = errMessage(error, t("Could not start the connector."));
   }
   draw();
 }

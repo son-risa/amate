@@ -197,6 +197,51 @@ test("users: apps carry an app badge and the search finds them", async () => {
   page.close();
 });
 
+test("admin promotion and admin invitations require confirmation before making a request", async () => {
+  let accept = false;
+  const asked: string[] = [];
+  const calls: unknown[] = [];
+  const page = await mountPage(
+    "/settings/users",
+    {
+      "GET /users": { users: [{ principalId: "alex@example.com" }], grants: [], externalUsers: [] },
+      "POST /grants": ({ body }) => (calls.push(["GRANT", body]), {}),
+      "POST /users/invite": ({ body }) => (
+        calls.push(["INVITE", body]),
+        { member: { email: body.email }, emailSent: true }
+      ),
+    },
+    { confirm: (message) => (asked.push(message), accept) },
+  );
+  await page.settle();
+  const invite = async () => {
+    const email = page.document.querySelector<HTMLInputElement>("#users-email")!;
+    email.value = "boss@example.com";
+    email.dispatchEvent(new page.window.Event("input"));
+    const role = page.document.querySelector<HTMLSelectElement>("#users-role")!;
+    role.value = "org_admin";
+    role.dispatchEvent(new page.window.Event("change"));
+    page.document.querySelector("form")!.dispatchEvent(new page.window.Event("submit", { cancelable: true }));
+    await page.settle();
+  };
+  button(page.host, "Make admin").click();
+  await page.settle();
+  await invite();
+  assert.deepEqual(calls, []);
+  assert.equal(asked.length, 2);
+  assert.match(asked[0]!, /^Make alex@example\.com an org admin\?/);
+  assert.match(asked[1]!, /^Make boss@example\.com an org admin\?/);
+  accept = true;
+  button(page.host, "Make admin").click();
+  await page.settle();
+  await invite();
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ["GRANT", { principalId: "alex@example.com", role: "org_admin", scopeId: "org:acme" }],
+    ["INVITE", { email: "boss@example.com", role: "org_admin" }],
+  ]);
+  page.close();
+});
+
 test("users: a person links to their user id, lists their other sign-ins, and the search finds any of them", async () => {
   const page = await mountPage("/settings/users", {
     "GET /users": {

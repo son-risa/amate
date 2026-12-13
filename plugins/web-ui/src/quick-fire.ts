@@ -4,9 +4,9 @@ import { onModifierHeld } from "./composer-input";
 import { embeddedComposer } from "./embedded-composer";
 import { canFire, sentAt } from "./fire-and-forget";
 import { appState, freshThreadRef } from "./shell-state";
+import { t } from "./i18n.ts";
 
 const WIDTH = 560;
-const NOTE = "Carry out a task to completion. You'll hear back only if truly blocked.";
 const MENUS = '.slash-popover, [role="menu"]';
 
 interface OpenPanel {
@@ -87,7 +87,7 @@ export function openQuickFire(anchor: HTMLElement, onToggle: () => void): void {
   document.body.appendChild(panel);
   render(
     html`${embeddedComposer(`quick-fire:${appState.me?.user ?? "anon"}`, {
-        placeholder: "What should get done?",
+        placeholder: t("What should get done?"),
         fire: true,
         prepareSubmit: () => {
           const chip = sentAt(panel.getBoundingClientRect().left, open?.rowLine ?? 0, "beside");
@@ -105,7 +105,9 @@ export function openQuickFire(anchor: HTMLElement, onToggle: () => void): void {
           };
         },
       })}
-      <div class="quick-fire-note">${NOTE}</div>`,
+      <div class="quick-fire-note">
+        ${t("Carry out a task to completion. You'll hear back only if truly blocked.")}
+      </div>`,
     panel,
   );
   open = { panel, anchor, rowLine: place(panel, anchor), onToggle };

@@ -1,10 +1,11 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { ArrowUpRight, ChevronRight, Mail } from "lucide";
 import type { LedgerItem } from "./inbox";
-import { api } from "./core-fetch";
+import { api, ApiError } from "./core-fetch";
 import { listBackLink } from "./list-page";
 import { initials, relTime } from "./ui";
 import { icon } from "./icons";
+import { locale, t } from "./i18n.ts";
 import { errMessage } from "../../chassis/src/errors";
 
 interface SentThreadMessage {
@@ -16,8 +17,12 @@ interface SentThreadMessage {
   attachments?: string[];
 }
 
+type SentProvider = "gmail" | "outlook";
+
 export interface SentEmail {
   accountType?: "default" | "personal" | "company";
+  provider?: SentProvider;
+  webLink?: string;
   id: string;
   threadId: string;
   to: string;
@@ -33,6 +38,21 @@ interface SentMailPage {
   accountEmail: string;
 }
 
+interface SentMailView {
+  messages: SentEmail[];
+  nextPageToken?: string;
+  accountEmail: string;
+  accountType: SentEmail["accountType"];
+  error: string;
+}
+
+const PROVIDERS: SentProvider[] = ["gmail", "outlook"];
+const views = new Map<SentProvider, SentMailView>();
+let provider: SentProvider = "gmail";
+
+function sentPath(source: SentProvider): string {
+  return source === "outlook" ? "/api/inbox/outlook/sent" : "/api/inbox/sent";
+}
 let messages: SentEmail[] = [];
 let nextPageToken: string | undefined;
 let accountEmail = "";
@@ -67,7 +87,9 @@ export async function openSentEmail(message: SentEmail, draw: () => void): Promi
   draw();
   try {
     const result = await api<SentDetail>(
-      `/api/inbox/sent/${encodeURIComponent(message.id)}?${new URLSearchParams(message.accountType ? { accountType: message.accountType } : {})}`,
+      `${sentPath(message.provider ?? provider)}/${encodeURIComponent(message.id)}${
+        message.accountType ? `?${new URLSearchParams({ accountType: message.accountType })}` : ""
+      }`,
     );
     if (current === detailGeneration) {
       detail = result;
@@ -76,7 +98,7 @@ export async function openSentEmail(message: SentEmail, draw: () => void): Promi
       await loadSentChat(draw, current);
     }
   } catch (cause) {
-    if (current === detailGeneration) detailError = errMessage(cause, "Couldn't load this email.");
+    if (current === detailGeneration) detailError = errMessage(cause, t("Couldn't load this email."));
   } finally {
     if (current === detailGeneration) draw();
   }
@@ -91,6 +113,7 @@ async function loadSentChat(draw: () => void, current = detailGeneration): Promi
     const result = await api<{ item: LedgerItem }>("/api/inbox/sent-chat", {
       method: "POST",
       body: JSON.stringify({
+        provider: selected?.provider ?? provider,
         accountType: detail.accountType ?? selected?.accountType ?? "default",
         messageId: detail.id,
         threadId: detail.threadId,
@@ -107,7 +130,7 @@ async function loadSentChat(draw: () => void, current = detailGeneration): Promi
       updateSentChat(result.item);
     }
   } catch (cause) {
-    if (current === detailGeneration) chatError = errMessage(cause, "Couldn't load chat.");
+    if (current === detailGeneration) chatError = errMessage(cause, t("Couldn't load chat."));
   } finally {
     if (current === detailGeneration) draw();
   }
@@ -117,8 +140,8 @@ export function sentChatTpl(draw: () => void, renderChat: (item: LedgerItem) => 
   const item = selectedSentChat();
   if (item) return renderChat(item);
   return html`<div class="inbox-chat">
-    <h2 class="inbox-chat-cta">Ask about this email</h2>
-    ${chatError ? html`<div role="alert">${chatError}<button class="btn" @click=${() => void loadSentChat(draw)}>Try again</button></div>` : html`<div role="status">Loading chat…</div>`}
+    <h2 class="inbox-chat-cta">${t("Ask about this email")}</h2>
+    ${chatError ? html`<div role="alert">${chatError}<button class="btn" @click=${() => void loadSentChat(draw)}>${t("Try again")}</button></div>` : html`<div role="status">${t("Loading chat…")}</div>`}
   </div>`;
 }
 
@@ -153,6 +176,8 @@ export function resetSentMail(): void {
   chatError = "";
   detail = null;
   detailError = "";
+  views.clear();
+  provider = "gmail";
   messages = [];
   nextPageToken = undefined;
   accountEmail = "";
@@ -162,38 +187,105 @@ export function resetSentMail(): void {
   error = "";
 }
 
+function showProvider(next: SentProvider): void {
+  const view = views.get(next);
+  if (!view) return;
+  provider = next;
+  messages = view.messages;
+  nextPageToken = view.nextPageToken;
+  accountEmail = view.accountEmail;
+  accountType = view.accountType;
+  error = view.error;
+}
+
+function viewOf(page: SentMailPage, source: SentProvider, before: SentEmail[] = []): SentMailView {
+  const type = page.accountType ?? "default";
+  return {
+    messages: [
+      ...new Map(
+        [...before, ...page.messages.map((message) => ({ ...message, accountType: type, provider: source }))].map(
+          (message) => [message.id, message],
+        ),
+      ).values(),
+    ].sort((a, b) => b.sentAt - a.sentAt),
+    ...(page.nextPageToken ? { nextPageToken: page.nextPageToken } : {}),
+    accountEmail: page.accountEmail,
+    accountType: type,
+    error: "",
+  };
+}
+
+function notConnected(cause: unknown): boolean {
+  return (
+    cause instanceof ApiError &&
+    cause.status === 409 &&
+    (cause.body as { error?: unknown } | null)?.error === "not_connected"
+  );
+}
+
+async function readProvider(source: SentProvider, params: URLSearchParams): Promise<SentMailView | null> {
+  try {
+    return viewOf(await api<SentMailPage>(`${sentPath(source)}?${params}`), source);
+  } catch (cause) {
+    if (notConnected(cause)) return null;
+    return {
+      messages: [],
+      accountEmail: "",
+      accountType: undefined,
+      error: cause instanceof Error ? cause.message : t("Couldn't load sent mail. Try again."),
+    };
+  }
+}
+
+function sentProviders(): SentProvider[] {
+  return PROVIDERS.filter((source) => views.has(source));
+}
+
+function chooseSentProvider(next: SentProvider, draw: () => void): void {
+  if (loading || !views.has(next)) return;
+  resetSelectedSentEmail();
+  showProvider(next);
+  draw();
+}
+
 export async function loadSentMail(draw: () => void, more = false): Promise<void> {
   if (loading) return;
   loading = true;
   error = "";
   const current = ++generation;
-  const params = new URLSearchParams();
-  if (more) {
-    if (nextPageToken) params.set("pageToken", nextPageToken);
-    if (accountType) params.set("accountType", accountType);
-  }
   draw();
   try {
-    const page = await api<SentMailPage>(`/api/inbox/sent?${params}`);
-    if (current !== generation) return;
-    accountType = page.accountType ?? (more ? accountType : "default");
-    messages = [
-      ...new Map(
-        [
-          ...(more ? messages : []),
-          ...page.messages.map((message) => ({
-            ...message,
-            accountType: page.accountType ?? accountType ?? "default",
-          })),
-        ].map((message) => [message.id, message]),
-      ).values(),
-    ].sort((a, b) => b.sentAt - a.sentAt);
-    accountEmail = page.accountEmail;
-    nextPageToken = page.nextPageToken;
+    if (more) {
+      const params = new URLSearchParams();
+      if (nextPageToken) params.set("pageToken", nextPageToken);
+      if (accountType) params.set("accountType", accountType);
+      const page = await api<SentMailPage>(`${sentPath(provider)}?${params}`);
+      if (current !== generation) return;
+      views.set(provider, viewOf(page, provider, messages));
+      showProvider(provider);
+    } else {
+      const read = await Promise.all(PROVIDERS.map((source) => readProvider(source, new URLSearchParams())));
+      if (current !== generation) return;
+      views.clear();
+      PROVIDERS.forEach((source, index) => {
+        const view = read[index];
+        if (view) views.set(source, view);
+      });
+      const connected = sentProviders();
+      if (!connected.length) error = t("Connect Gmail or Outlook in Settings to see sent mail.");
+      else
+        showProvider(
+          connected.reduce((best, source) =>
+            (views.get(source)!.messages[0]?.sentAt ?? 0) > (views.get(best)!.messages[0]?.sentAt ?? 0) ? source : best,
+          ),
+        );
+    }
     loaded = true;
   } catch (cause) {
     if (current !== generation) return;
-    error = errMessage(cause, "Couldn't load sent mail. Try again.");
+    error = errMessage(cause, t("Couldn't load sent mail. Try again."));
+    const view = views.get(provider);
+    if (view) view.error = error;
   } finally {
     if (current === generation) {
       loading = false;
@@ -238,30 +330,50 @@ export function sentMailTpl(
   draw: () => void,
   open: (message: SentEmail) => void = (message) => void openSentEmail(message, draw),
 ): TemplateResult {
+  const connected = sentProviders();
   return html`
-    ${error ? html`<div class="inbox-notice" role="alert">${error} <button class="btn" ?disabled=${loading} @click=${() => void loadSentMail(draw, Boolean(nextPageToken))}>Try again</button></div>` : nothing}
-    ${!messages.length && !error ? html`<div class="empty compact">${loading ? "Loading sent mail…" : "No sent emails in this account."}</div>` : nothing}
+    ${
+      connected.length > 1
+        ? html`<div class="inbox-chips" role="tablist" aria-label=${t("Sent mail account")}>
+            ${connected.map(
+              (source) =>
+                html`<button
+                  class="inbox-chip ${source === provider ? "active" : ""}"
+                  type="button"
+                  role="tab"
+                  aria-selected=${source === provider ? "true" : "false"}
+                  ?disabled=${loading}
+                  @click=${() => chooseSentProvider(source, draw)}
+                >
+                  ${source === "gmail" ? "Gmail" : "Outlook"}
+                </button>`,
+            )}
+          </div>`
+        : nothing
+    }
+    ${error ? html`<div class="inbox-notice" role="alert">${error} <button class="btn" ?disabled=${loading} @click=${() => void loadSentMail(draw, Boolean(nextPageToken))}>${t("Try again")}</button></div>` : nothing}
+    ${!messages.length && !error ? html`<div class="empty compact">${loading ? t("Loading sent mail…") : t("No sent emails in this account.")}</div>` : nothing}
     <div class="inbox-list">
       ${messages.map(
         (message) =>
-          html`<div class="inbox-item src-gmail">
+          html`<div class="inbox-item src-${message.provider ?? "gmail"}">
             <div class="inbox-item-summary">
               <button
                 class="inbox-item-row inbox-sent-row"
                 type="button"
                 @click=${() => open(message)}
-                aria-label=${`Open sent email: ${message.subject || "No subject"}`}
+                aria-label=${t("Open sent email: {subject}", { subject: message.subject || t("No subject") })}
               >
                 <span class="inbox-item-glyph">${icon(Mail, 14)}</span>
                 <span class="inbox-item-main">
                   <span class="inbox-item-top"
-                    ><span class="inbox-item-heading">To: ${message.to || "Undisclosed recipients"}</span
-                    ><span class="inbox-item-sub">${message.subject || "(No subject)"}</span></span
+                    ><span class="inbox-item-heading">To: ${message.to || t("Undisclosed recipients")}</span
+                    ><span class="inbox-item-sub">${message.subject || t("(No subject)")}</span></span
                   >
                   <span class="inbox-item-snippet">${plainSnippet(message.snippet)}</span>
                 </span>
                 <span class="inbox-item-side"
-                  ><span class="inbox-item-time" title=${new Date(message.sentAt).toLocaleString()}
+                  ><span class="inbox-item-time" title=${new Date(message.sentAt).toLocaleString(locale())}
                     >${relTime(message.sentAt)}</span
                   >${icon(ChevronRight, 13)}</span
                 >
@@ -270,7 +382,7 @@ export function sentMailTpl(
           </div>`,
       )}
     </div>
-    ${nextPageToken ? html`<button class="btn inbox-sent-more" ?disabled=${loading} @click=${() => void loadSentMail(draw, true)}>${loading ? "Loading…" : "Load more"}</button>` : nothing}
+    ${nextPageToken ? html`<button class="btn inbox-sent-more" ?disabled=${loading} @click=${() => void loadSentMail(draw, true)}>${loading ? t("Loading…") : t("Load more")}</button>` : nothing}
   `;
 }
 
@@ -280,12 +392,14 @@ function sentMessageTpl(entry: SentThreadMessage): TemplateResult {
     <div class="inbox-context-body">
       <div class="inbox-context-head">
         <span class="inbox-context-author">${entry.from}</span>
-        <span class="inbox-context-at" title=${new Date(entry.sentAt).toLocaleString()}>${relTime(entry.sentAt)}</span>
+        <span class="inbox-context-at" title=${new Date(entry.sentAt).toLocaleString(locale())}
+          >${relTime(entry.sentAt)}</span
+        >
       </div>
       <div class="inbox-sent-recipients">
         To: ${entry.to}${entry.cc ? html`<span> · Cc: ${entry.cc}</span>` : nothing}
       </div>
-      <div class="inbox-context-text">${entry.body || "This email has no text body."}</div>
+      <div class="inbox-context-text">${entry.body || t("This email has no text body.")}</div>
       ${
         entry.attachments?.length
           ? html`<div class="inbox-sent-attachments">Attachments: ${entry.attachments.join(", ")}</div>`
@@ -293,6 +407,15 @@ function sentMessageTpl(entry: SentThreadMessage): TemplateResult {
       }
     </div>
   </div>`;
+}
+
+function externalLink(message: SentEmail): { href: string; label: string } | null {
+  if (message.provider !== "outlook")
+    return {
+      href: `https://mail.google.com/mail/?authuser=${encodeURIComponent(accountEmail)}#sent/${encodeURIComponent(message.threadId)}`,
+      label: t("Open in Gmail"),
+    };
+  return message.webLink ? { href: message.webLink, label: t("Open in Outlook") } : null;
 }
 
 export function sentEmailPageTpl(
@@ -303,6 +426,7 @@ export function sentEmailPageTpl(
 ): TemplateResult | typeof nothing {
   if (!selected) return nothing;
   const message = selected;
+  const link = externalLink(message);
   const body = detail?.html
     ? plainSnippet(detail.body.replace(/<br\s*\/?>(|\s)|<\/(p|div|tr|li|h[1-6])>/gi, "\n"))
     : detail?.body;
@@ -319,20 +443,20 @@ export function sentEmailPageTpl(
       ]
     : [];
   return html`
-    <div class="pane-head inbox-item-head src-gmail">
+    <div class="pane-head inbox-item-head src-${message.provider ?? "gmail"}">
       <div class="inbox-item-head-copy">
-        ${listBackLink("Sent", close)}
+        ${listBackLink(t("Sent"), close)}
         <h1 class="pane-title">
           <span class="inbox-item-glyph">${icon(Mail, 18)}</span>
-          <span>To: ${message.to || "Undisclosed recipients"}</span>
+          <span>To: ${message.to || t("Undisclosed recipients")}</span>
           <span class="inbox-item-head-meta">
-            <span class="inbox-item-state">Sent</span>
-            <span class="inbox-item-time" title=${new Date(message.sentAt).toLocaleString()}
+            <span class="inbox-item-state">${t("Sent")}</span>
+            <span class="inbox-item-time" title=${new Date(message.sentAt).toLocaleString(locale())}
               >${relTime(message.sentAt)}</span
             >
           </span>
         </h1>
-        <div class="pane-subtitle">${message.subject || "(No subject)"}</div>
+        <div class="pane-subtitle">${message.subject || t("(No subject)")}</div>
       </div>
     </div>
     <div class="inbox-surface inbox-item-surface">
@@ -340,22 +464,22 @@ export function sentEmailPageTpl(
         ${
           detailError
             ? html`<div class="inbox-notice" role="alert">
-                ${detailError} <button class="btn" @click=${() => void openSentEmail(message, draw)}>Try again</button>
+                ${detailError}
+                <button class="btn" @click=${() => void openSentEmail(message, draw)}>${t("Try again")}</button>
               </div>`
             : nothing
         }
-        ${!detail && !detailError ? html`<div role="status" class="empty compact">Loading email…</div>` : nothing}
+        ${!detail && !detailError ? html`<div role="status" class="empty compact">${t("Loading email…")}</div>` : nothing}
         ${entries.length ? html`<div class="inbox-context">${entries.map(sentMessageTpl)}</div>` : nothing}
         ${draft ?? nothing}
         <div class="inbox-draft-head inbox-sent-actions">
-          <a
-            class="inbox-external-link"
-            href=${`https://mail.google.com/mail/?authuser=${encodeURIComponent(accountEmail)}#sent/${encodeURIComponent(message.threadId)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            ${icon(ArrowUpRight, 12)}<span>Open in Gmail</span>
-          </a>
+          ${
+            link
+              ? html`<a class="inbox-external-link" href=${link.href} target="_blank" rel="noopener noreferrer">
+                  ${icon(ArrowUpRight, 12)}<span>${link.label}</span>
+                </a>`
+              : nothing
+          }
         </div>
         ${aside ?? nothing}
       </div>

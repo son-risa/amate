@@ -2,6 +2,7 @@ import { html, nothing, render } from "lit";
 import { Search, ArrowUpRight, Check, Plus, RefreshCw } from "lucide";
 import { connectorLogo } from "./connector-logo";
 import { icon } from "./icons";
+import { t } from "./i18n.ts";
 import type { PickerState } from "./connection-preview";
 import { matchesTerms, searchTerms } from "./text-search";
 
@@ -31,26 +32,27 @@ export function mountConnectionPicker(
     const matches = sorted.filter((service) => matchesTerms(`${service.name} ${service.description}`, words));
     const shown = words.length ? matches : matches.slice(0, popular);
     render(
-      html`<section class="connection-picker" aria-label="Connect your apps">
+      html`<section class="connection-picker" aria-label=${t("Connect your apps")}>
         ${
           titled
             ? html`<header class="connection-picker-header">
                 <div>
-                  <h3>Connect your apps</h3>
+                  <h3>${t("Connect your apps")}</h3>
                 </div>
               </header>`
             : nothing
         }
         <div class="connection-picker-caption" role="status" aria-live="polite">
-          ${words.length ? `${matches.length} ${matches.length === 1 ? "app" : "apps"} found` : "Popular apps"}
+          ${words.length ? `${matches.length} ${matches.length === 1 ? "app" : "apps"} found` : t("Popular apps")}
         </div>
         <div class="connection-picker-grid">
           ${shown.map((service) => {
-            let action = { label: `Connect ${service.name}`, mark: ArrowUpRight };
-            if (service.stale) action = { label: `Reconnect ${service.name}`, mark: RefreshCw };
+            let action = { label: t("Connect {service}", { service: service.name }), mark: ArrowUpRight };
+            if (service.stale) action = { label: t("Reconnect {service}", { service: service.name }), mark: RefreshCw };
             else if (service.connected && service.connectUrl)
-              action = { label: `${service.name} connected`, mark: Check };
-            else if (service.connected) action = { label: `Add another ${service.name} account`, mark: Plus };
+              action = { label: t("{service} connected", { service: service.name }), mark: Check };
+            else if (service.connected)
+              action = { label: t("Add another {service} account", { service: service.name }), mark: Plus };
             return html`<button
               type="button"
               class=${service.stale ? "connection-picker-app stale" : "connection-picker-app"}
@@ -64,13 +66,13 @@ export function mountConnectionPicker(
             </button>`;
           })}
         </div>
-        ${matches.length === 0 ? html`<p class="connection-picker-empty">No apps match “${query}”. Try another name.</p>` : nothing}
+        ${matches.length === 0 ? html`<p class="connection-picker-empty">${t("No apps match “{query}”. Try another name.", { query })}</p>` : nothing}
         <label class="connection-picker-search">
           ${icon(Search, 16)}
           <input
             type="search"
-            aria-label="Search apps"
-            placeholder=${`Search ${services.length} apps`}
+            aria-label=${t("Search apps")}
+            placeholder=${t("Search {count} apps", { count: services.length })}
             .value=${query}
             @input=${(event: Event) => {
               query = (event.target as HTMLInputElement).value;

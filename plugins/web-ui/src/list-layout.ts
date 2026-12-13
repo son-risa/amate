@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from "lit";
 import { LayoutGrid, List, type IconNode } from "lucide";
 import { icon } from "./icons";
+import { t } from "./i18n.ts";
 
 export type ListLayout = "list" | "grid";
 
@@ -31,7 +32,7 @@ export function listLayoutToggle(layout: ListLayout, onChange: (layout: ListLayo
     >
       ${icon(glyph, 16)}
     </button>`;
-  return html`<div class="list-layout-toggle" role="group" aria-label="View">
-    ${option("list", "List view", List)}${option("grid", "Grid view", LayoutGrid)}
+  return html`<div class="list-layout-toggle" role="group" aria-label=${t("View")}>
+    ${option("list", t("List view"), List)}${option("grid", t("Grid view"), LayoutGrid)}
   </div>`;
 }

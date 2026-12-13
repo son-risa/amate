@@ -44,7 +44,7 @@ function dropItem(overrides: Partial<DropItemLike>): DropItemLike {
 async function zipPaths(zip: File): Promise<string[]> {
   const loaded = await JSZip.loadAsync(await zip.arrayBuffer());
   return Object.keys(loaded.files)
-    .filter((k) => !loaded.files[k].dir)
+    .filter((k) => !loaded.files[k]?.dir)
     .sort();
 }
 

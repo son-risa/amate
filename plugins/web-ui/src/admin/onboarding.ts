@@ -1,5 +1,6 @@
 import { html, nothing, render } from "lit";
 import { errMessage, swallowAs } from "../../../chassis/src/errors.ts";
+import { locale } from "../i18n.ts";
 import type { AdminPage } from "./sections.ts";
 type Data = Record<string, any>;
 type Context = Pick<AdminPage, "api" | "orgScope" | "host" | "href" | "current">;
@@ -41,6 +42,7 @@ export class Onboarding {
   context: Context;
   models: Record<string, Data[]> = {};
   providers: Data[] = [];
+  subscriptionProvider = "";
   templates: Data[] = [];
   entries: Data[] = [];
   provider = "anthropic";
@@ -145,7 +147,7 @@ export class Onboarding {
     this.entries = (response.data.models || []).filter((row: Data) => !row.disabled);
     this.draw();
   }
-  async load() {
+  async load(): Promise<boolean> {
     const token = ++this.request,
       context = this.context;
     const selection = { provider: this.provider, model: this.model, apiKey: this.apiKey };
@@ -156,9 +158,11 @@ export class Onboarding {
       this.context.api("GET", "/api/connector-catalog"),
       this.context.api("GET", "/api/scopes/" + encodeURIComponent(this.context.orgScope) + "?view=onboarding"),
     ]);
-    if (token !== this.request || !context.current()) return;
-    if (!models.ok || !slack.ok || !catalog.ok || !config.ok)
-      return this.say("Setup status could not be loaded. Try again.", "err");
+    if (token !== this.request || !context.current()) return false;
+    if (!models.ok || !slack.ok || !catalog.ok || !config.ok) {
+      this.say("Setup status could not be loaded. Try again.", "err");
+      return false;
+    }
     this.providers = models.data.providers || [];
     this.models = {};
     this.mergeModels([...(models.data.models || []), ...(config.data.baseModelOptions || [])]);
@@ -170,15 +174,15 @@ export class Onboarding {
       this.providers[0]?.provider ||
       "";
     const status = this.providers.find((row) => row.provider === provider);
-    const subscriptionAuth = models.data.subscriptionAuth;
-    const subscriptionReady = Boolean(subscriptionAuth && subscriptionAuth.provider === provider);
+    this.subscriptionProvider = models.data.subscriptionAuth?.provider || "";
+    const subscriptionReady = Boolean(this.subscriptionProvider) && this.subscriptionProvider === provider;
     const ready = Boolean(baseModel) && (Boolean(status?.configured) || subscriptionReady);
-    let summary = "No base model is configured yet. Pick a provider and model below.";
+    let summary: unknown = "No base model is configured yet. Pick a provider and model below.";
     if (baseModel) {
       summary = baseModel + " cannot run until its " + this.label(provider) + " key is configured.";
       if (subscriptionReady) summary = baseModel + " · authenticated by subscription — no API key needed.";
-      if (status?.configured)
-        summary = baseModel + " · " + (status.source === "admin" ? "admin-managed key" : "deployment key");
+      const keySource = status?.source === "admin" ? "admin-managed key" : "deployment key";
+      if (status?.configured) summary = html`<span data-i18n-skip>${baseModel}</span> · ${keySource}`;
     }
     this.steps.model = { text: ready ? "Ready" : "Needs a key", tone: ready ? "ok" : "warn", summary };
     if (selection.provider === this.provider && selection.model === this.model && selection.apiKey === this.apiKey) {
@@ -211,6 +215,14 @@ export class Onboarding {
           this.draw();
         })
         .catch(() => {});
+    return true;
+  }
+  async reloadFailure(message: string, tone: string): Promise<[string, string] | null> {
+    const before = this.providerMessage;
+    if (await this.load()) return null;
+    return this.providerMessage === before
+      ? [message, tone]
+      : [message + " · " + this.providerMessage, this.providerTone];
   }
   keepsBaseModel() {
     return Boolean(this.baseModel) && !(this.models[this.provider] || []).some((m) => m.id === this.baseModel);
@@ -260,7 +272,7 @@ export class Onboarding {
       apiKey = this.apiKey.trim(),
       modelId = this.model;
     if (!apiKey) return this.say("Enter the provider API key.", "err");
-    this.providerMessage = "Validating with " + connectorName(provider) + "…";
+    this.providerMessage = "Validating with " + this.label(provider) + "…";
     this.providerTone = "saving";
     await this.busy(async () => {
       const saved = await this.context.api("PUT", "/api/model-providers/" + encodeURIComponent(provider), { apiKey });
@@ -271,20 +283,50 @@ export class Onboarding {
           })
         : { ok: true };
       this.apiKey = "";
-      await this.load();
-      return [providerSavedMessage(modelId, selected, saved.data?.moved), selected.ok ? "ok" : "err"];
+      const message = providerSavedMessage(modelId, selected, saved.data?.moved),
+        tone = selected.ok ? "ok" : "err";
+      return (await this.reloadFailure(message, tone)) ?? [message, tone];
     });
   }
   async disableProvider() {
     if (this.providerBusy) return;
     const provider = this.provider;
-    if (!confirm("Disable the " + connectorName(provider) + " model key? Models from this provider will stop working."))
+    if (!confirm("Disable the " + this.label(provider) + " model key? Models from this provider will stop working."))
       return;
     await this.busy(async () => {
       const response = await this.context.api("DELETE", "/api/model-providers/" + encodeURIComponent(provider));
-      if (!response.ok) throw new Error(response.data?.message || "Could not disable this provider.");
-      await this.load();
-      return ["Provider disabled.", "ok"];
+      if (!response.ok)
+        throw new Error(response.data?.message || response.data?.error || "Could not disable this provider.");
+      const disabled = "Disabled the " + this.label(provider) + " model key.";
+      return (await this.reloadFailure(disabled, "ok")) ?? [disabled, "ok"];
+    });
+  }
+  async resetProvider() {
+    if (this.providerBusy) return;
+    const provider = this.provider;
+    if (
+      !confirm(
+        "Clear the saved " +
+          this.label(provider) +
+          " setting and use the deployment key instead? If the deployment has no key or subscription for this provider, its models will stop working.",
+      )
+    )
+      return;
+    await this.busy(async () => {
+      const response = await this.context.api(
+        "DELETE",
+        "/api/model-providers/" + encodeURIComponent(provider) + "/saved",
+      );
+      if (!response.ok)
+        throw new Error(response.data?.message || response.data?.error || "Could not clear the saved setting.");
+      const name = this.label(provider);
+      const cleared = "Saved " + name + " setting cleared.";
+      const failed = await this.reloadFailure(cleared, "ok");
+      if (failed) return failed;
+      if (this.providers.find((row) => row.provider === provider)?.source === "environment")
+        return [cleared + " Using the deployment key.", "ok"];
+      if (this.subscriptionProvider === provider) return [cleared + " Using the deployment subscription.", "ok"];
+      return [cleared + " The deployment has no key for this provider.", "ok"];
     });
   }
   async lookupModel() {
@@ -300,7 +342,7 @@ export class Onboarding {
         id: this.registryId.trim(),
       });
       if (token !== this.lookupRequest) return;
-      if (!response.ok) throw new Error(response.data?.message || "Lookup failed. Try again.");
+      if (!response.ok) throw new Error(response.data?.message || response.data?.error || "Lookup failed. Try again.");
       this.showLookup(response.data);
       this.registryMessage = "Metadata loaded. Review, then verify access.";
     } catch (error) {
@@ -321,7 +363,7 @@ export class Onboarding {
     this.draw();
     try {
       const response = await this.context.api("DELETE", "/api/model-registry/" + encodeURIComponent(spec.id));
-      if (!response.ok) throw new Error(response.data?.message || "Could not delete model.");
+      if (!response.ok) throw new Error(response.data?.message || response.data?.error || "Could not delete model.");
       await this.load();
       this.registryBusy = false;
       this.reset();
@@ -383,7 +425,7 @@ export class Onboarding {
         "/api/model-registry/" + encodeURIComponent(id) + (builtin ? "/enable" : ""),
         body,
       );
-      if (!response.ok) throw new Error(response.data?.message || "Could not verify model.");
+      if (!response.ok) throw new Error(response.data?.message || response.data?.error || "Could not verify model.");
       await this.load();
       this.registryMessage = this.verifiedMessage(builtin, response.data?.message);
       this.registryTone = "ok";
@@ -431,7 +473,7 @@ export class Onboarding {
         @change=${change}
       >
         <option value="">Choose a compatible template</option>
-        ${this.templates.filter((t) => t.provider === this.registryProvider).map((t) => html`<option value=${t.id} .selected=${t.id === this.draft.template}>${t.name}</option>`)}
+        ${this.templates.filter((t) => t.provider === this.registryProvider).map((t) => html`<option value=${t.id} .selected=${t.id === this.draft.template} data-i18n-skip>${t.name}</option>`)}
       </select>`;
     return html`<label>${fieldLabels[name]} ${input}</label>`;
   }
@@ -490,12 +532,13 @@ export class Onboarding {
               this.draw();
             }}
           >
-            ${choices.map((p) => html`<option value=${p.provider} .selected=${p.provider === this.provider}>${this.label(p.provider) + (p.configured ? " (key configured)" : "")}</option>`)}
+            ${choices.map((p) => html`<option value=${p.provider} .selected=${p.provider === this.provider}>${this.label(p.provider)}${p.configured ? " (key configured)" : ""}</option>`)}
           </select></label
         ><label
           >Base model
           <select
             id="onboarding-model-id"
+            data-i18n-skip
             .value=${this.model}
             ?disabled=${this.providerBusy}
             @change=${(e: Event) => {
@@ -504,7 +547,7 @@ export class Onboarding {
               this.draw();
             }}
           >
-            ${(this.models[this.provider] || []).map((model) => html`<option value=${model.id} ?selected=${model.id === this.model}>${model.name}</option>`)}
+            ${(this.models[this.provider] || []).map((model) => html`<option value=${model.id} ?selected=${model.id === this.model} data-i18n-skip>${model.name}</option>`)}
             ${this.keepsBaseModel() ? html`<option value="" ?selected=${!this.model}>Keep current base model (${this.baseModel})</option>` : nothing}
           </select></label
         ><label
@@ -537,7 +580,18 @@ export class Onboarding {
           @click=${() => this.disableProvider()}
         >
           Disable this provider</button
-        ><span class=${"status" + (this.providerTone ? " " + this.providerTone : "")} id="st-onboarding-model"
+        >${
+          status?.source === "admin"
+            ? html`<button
+                class="btn"
+                id="onboarding-model-reset"
+                ?disabled=${this.providerBusy}
+                @click=${() => this.resetProvider()}
+              >
+                Use the deployment key
+              </button>`
+            : nothing
+        }<span class=${"status" + (this.providerTone ? " " + this.providerTone : "")} id="st-onboarding-model"
           >${this.providerMessage}</span
         >
       </div>
@@ -555,7 +609,7 @@ export class Onboarding {
     };
     let summary = spec.name || spec.id;
     if (lookup?.kind === "builtin")
-      summary = `${spec.name} · ${spec.contextWindow.toLocaleString()} context tokens · ${spec.maxTokens.toLocaleString()} maximum output · $${spec.cost.input} input / $${spec.cost.output} output per million tokens`;
+      summary = `${spec.name} · ${spec.contextWindow.toLocaleString(locale())} context tokens · ${spec.maxTokens.toLocaleString(locale())} maximum output · $${spec.cost.input} input / $${spec.cost.output} output per million tokens`;
     return html`<section class="card">
       <div class="head">
         <h2>Models on existing providers</h2>
@@ -578,7 +632,8 @@ export class Onboarding {
             ${this.entries.map(({ spec, unavailableReason, verifiedAt }) => {
               let verification = " — Not verified";
               if (verifiedAt)
-                verification = " — Verified with organization credentials " + new Date(verifiedAt).toLocaleString();
+                verification =
+                  " — Verified with organization credentials " + new Date(verifiedAt).toLocaleString(locale());
               if (unavailableReason) verification = " — " + unavailableReason;
               return html`<tr>
                 <td>${(spec.name || spec.id) + " (" + spec.id + ")" + verification}</td>
@@ -651,7 +706,7 @@ export class Onboarding {
       </div>
       <div class="body" id="model-registry-result" ?hidden=${!lookup}>
         <p id="model-registry-source" class="muted">
-          ${lookup ? "Source: " + lookup.source + (lookup.catalogGeneratedAt ? " · catalog " + new Date(lookup.catalogGeneratedAt).toLocaleDateString() : "") : ""}
+          ${lookup ? "Source: " + lookup.source + (lookup.catalogGeneratedAt ? " · catalog " + new Date(lookup.catalogGeneratedAt).toLocaleDateString(locale()) : "") : ""}
         </p>
         <p id="model-registry-summary">${summary}</p>
         <p id="model-registry-lookup-note" class="muted">${lookup?.message || ""}</p>
@@ -755,5 +810,5 @@ export function mount(page: AdminPage) {
   controller ??= new Onboarding(page);
   controller.context = page;
   controller.draw();
-  return controller.load();
+  return controller.load().then(() => undefined);
 }

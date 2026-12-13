@@ -1,4 +1,5 @@
 import { LitElement, css, html, type PropertyValues } from "lit";
+import { t } from "./i18n.ts";
 
 let sequence = 0;
 let renderQueue: Promise<unknown> = Promise.resolve();
@@ -207,13 +208,13 @@ export class MermaidBlock extends LitElement {
   }
 
   protected render() {
-    let status = "Rendering diagram…";
-    if (this.pending) status = "Diagram will render when the reply finishes.";
-    else if (this.error) status = "Unable to render this diagram. Its source is shown below.";
+    let status = t("Rendering diagram…");
+    if (this.pending) status = t("Diagram will render when the reply finishes.");
+    else if (this.error) status = t("Unable to render this diagram. Its source is shown below.");
     return html`
-      ${this.image ? html`<div class="viewport"><img src=${this.image} width=${this.width} height=${this.height} alt="Mermaid diagram. Diagram source is available below." /></div>` : html`<p role="status">${status}</p>`}
+      ${this.image ? html`<div class="viewport"><img src=${this.image} width=${this.width} height=${this.height} alt=${t("Mermaid diagram. Diagram source is available below.")} /></div>` : html`<p role="status">${status}</p>`}
       <details ?open=${!this.image}>
-        <summary>Source</summary>
+        <summary>${t("Source")}</summary>
         <pre><code>${this.code}</code></pre>
       </details>
     `;

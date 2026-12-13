@@ -2,8 +2,8 @@ import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { startWithFakeCore, type CoreHit } from "./fake-core.ts";
 import { verifyPortalIdentity } from "../../chassis/src/portal-identity.ts";
+import { startWithFakeCore, type CoreHit } from "./fake-core.ts";
 
 let whoamiProbes = 0;
 let lastWhoamiActor: string | null = null;
@@ -71,6 +71,18 @@ const upstream = createServer((req: IncomingMessage, res) => {
     return void res.end(
       JSON.stringify({ status: "authorize", authorizeUrl: "https://accounts.google.test/o/oauth2?x=1" }),
     );
+  }
+  if (req.url?.startsWith("/v1/connectors/oauth/google/start")) {
+    const token = req.headers["x-portal-identity"];
+    const identity =
+      typeof token === "string" ? verifyPortalIdentity(token, "router-test-core-secret", Date.now()) : null;
+    const principalId = new URL(req.url, "http://core.test").searchParams.get("principalId");
+    if (!identity || identity.p !== principalId) {
+      res.writeHead(401, { "content-type": "application/json" });
+      return void res.end(JSON.stringify({ error: "unauthorized", message: "portal identity required" }));
+    }
+    res.writeHead(200, { "content-type": "application/json" });
+    return void res.end(JSON.stringify({ authorizeUrl: "https://accounts.google.test/o/oauth2?self=1" }));
   }
   if (
     typeof req.url === "string" &&
@@ -145,6 +157,7 @@ const PUBLIC = "http://portal.test";
 process.env.PUBLIC_WEB_URL = PUBLIC;
 process.env.PORTAL_SESSION_SECRET = "router-test-portal-secret";
 process.env.CORE_SIGNING_SECRET = "router-test-core-secret";
+delete process.env.PORTAL_IDENTITY_SECRET;
 process.env.CORE_API_URL = upstreamUrl;
 const SESSION_TTL_S = 28800;
 process.env.PORTAL_SESSION_TTL_S = String(SESSION_TTL_S);
@@ -193,6 +206,48 @@ test("favicon: PORTAL_FAVICON_SVG replaces the emoji with operator-supplied mark
     assert.match(await (await fetch(`${base}/favicon.svg`)).text(), /\u{1F3F4}\u{200D}☠️/u);
   } finally {
     delete process.env.PORTAL_FAVICON_SVG;
+  }
+});
+
+test("apple-app-site-association: PORTAL_APPLE_APP_SITE_ASSOCIATION is served as JSON without a session or a redirect", async () => {
+  const association =
+    '{"applinks":{"details":[{"appIDs":["TEAM123456.com.example.app"],"components":[{"/":"/oauth/ios/callback"}]}]},"webcredentials":{"apps":["TEAM123456.com.example.app"]}}';
+  process.env.PORTAL_APPLE_APP_SITE_ASSOCIATION = association;
+  try {
+    for (const accept of ["application/json", "text/html", "*/*"]) {
+      const r = await fetch(`${base}/.well-known/apple-app-site-association`, {
+        headers: { accept },
+        redirect: "manual",
+      });
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get("content-type"), "application/json");
+      assert.equal(r.headers.get("set-cookie"), null);
+      assert.equal(await r.text(), association);
+    }
+    const head = await fetch(`${base}/.well-known/apple-app-site-association`, { method: "HEAD", redirect: "manual" });
+    assert.equal(head.status, 200);
+    assert.equal(head.headers.get("content-type"), "application/json");
+  } finally {
+    delete process.env.PORTAL_APPLE_APP_SITE_ASSOCIATION;
+  }
+});
+
+test("apple-app-site-association: unset or blank, the path asks for a sign-in like any other", async () => {
+  for (const value of [undefined, "", "  "]) {
+    if (value === undefined) delete process.env.PORTAL_APPLE_APP_SITE_ASSOCIATION;
+    else process.env.PORTAL_APPLE_APP_SITE_ASSOCIATION = value;
+    try {
+      const j = await fetch(`${base}/.well-known/apple-app-site-association`, { redirect: "manual" });
+      assert.equal(j.status, 401, `value ${String(value)}`);
+      assert.deepEqual(await j.json(), { error: "sign in", loginUrl: "/auth/login" });
+      const h = await fetch(`${base}/.well-known/apple-app-site-association`, {
+        headers: { accept: "text/html" },
+        redirect: "manual",
+      });
+      assert.equal(h.status, 302, `value ${String(value)}`);
+    } finally {
+      delete process.env.PORTAL_APPLE_APP_SITE_ASSOCIATION;
+    }
   }
 });
 
@@ -499,7 +554,7 @@ test("new human path /connect/redeem/:id: session-gated; with session forwards t
   );
 });
 
-test("new human path /connect/:provider/self-connect: session-gated; with session it starts a personal flow via core", async () => {
+test("new human path /connect/:provider/self-connect: session-gated; with session it starts a personal flow via core under the signed portal identity", async () => {
   const noSession = await fetch(`${base}/connect/google/self-connect`, { redirect: "manual" });
   assert.equal(noSession.status, 302);
   assert.match(noSession.headers.get("location") ?? "", /^\/auth\/login/);
@@ -507,11 +562,8 @@ test("new human path /connect/:provider/self-connect: session-gated; with sessio
     headers: { cookie: sessionCookie("eve@acme") },
     redirect: "manual",
   });
-  assert.equal(
-    r.status,
-    200,
-    "reaches core (the mock returns no authorizeUrl, so the portal renders a page rather than 404ing)",
-  );
+  assert.equal(r.status, 302, "core accepts the start only when the portal identity names the session principal");
+  assert.equal(r.headers.get("location"), "https://accounts.google.test/o/oauth2?self=1");
 });
 
 test("new human path /drop/:id: form GET reaches the core /v1 drop form as the signed-in owner; POST /drop/:id never redirects (no session → 401, cross-origin → 403)", async () => {
@@ -575,6 +627,12 @@ test("auth/login sets the tmp cookie and 302s to the IdP with PKCE+state+nonce",
   assert.ok(u.searchParams.get("nonce"));
   assert.equal(u.searchParams.get("code_challenge_method"), "S256");
   assert.match(r.headers.get("set-cookie") ?? "", /portal_oidc_tmp=/);
+});
+
+test("auth/login keeps the sign-in waiting for an hour, longer than the IdP's 30-minute registration email", async () => {
+  const r = await fetch(`${base}/auth/login?returnTo=/web-ui/`, { redirect: "manual" });
+  const tmp = r.headers.getSetCookie().find((c) => c.startsWith("portal_oidc_tmp="));
+  assert.match(tmp ?? "", /Max-Age=3600\b/);
 });
 
 test("auth/callback with no tmp cookie fails closed (400, no token exchange)", async () => {

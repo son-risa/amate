@@ -2,6 +2,7 @@ import { html, nothing, render, type TemplateResult } from "lit";
 import { Check, ChevronDown, Pencil, Plus } from "lucide";
 import { live } from "lit/directives/live.js";
 import { api } from "./core-fetch";
+import { locale, t } from "./i18n.ts";
 import { errMessage } from "../../chassis/src/errors";
 import { actionSnippet, closeFormMenus, copyText, relTime, setFormMenuValue, toggleFormMenu } from "./ui";
 import { icon } from "./icons";
@@ -26,48 +27,52 @@ export interface WebhookView {
   lastDeliveryId?: string;
   lastError?: string;
   url: string;
+  canEdit?: boolean;
 }
 
 type WebhookScheme = "hmac-sha256" | "github" | "slack" | "stripe" | "linear" | "token" | "standard-webhooks";
 
-const WEBHOOK_SCHEMES: Array<{ value: WebhookScheme; label: string; guidance: string }> = [
-  {
-    value: "hmac-sha256",
-    label: "Generic HMAC-SHA256",
-    guidance: "Send the digest in X-Signature as hex or sha256=<hex>.",
-  },
-  {
-    value: "github",
-    label: "GitHub",
-    guidance: "Use this URL as the payload URL and the signing secret as GitHub's webhook secret.",
-  },
-  {
-    value: "slack",
-    label: "Slack",
-    guidance: "Use the Slack app signing secret. Requests older than five minutes are rejected.",
-  },
-  {
-    value: "stripe",
-    label: "Stripe",
-    guidance: "Use the endpoint signing secret shown by Stripe for this destination.",
-  },
-  {
-    value: "linear",
-    label: "Linear",
-    guidance: "Use the webhook signing secret shown by Linear. Payloads older than one minute are rejected.",
-  },
-  {
-    value: "token",
-    label: "Token (no signature)",
-    guidance:
-      "For senders that cannot sign. Send the secret as Authorization: Bearer <secret>, or add ?token=<secret> to the URL when the sender cannot set headers.",
-  },
-  {
-    value: "standard-webhooks",
-    label: "Standard Webhooks",
-    guidance: "Use the whsec_ signing secret from the sender. Requests older than five minutes are rejected.",
-  },
-];
+function webhookSchemes(): Array<{ value: WebhookScheme; label: string; guidance: string }> {
+  return [
+    {
+      value: "hmac-sha256",
+      label: t("Generic HMAC-SHA256"),
+      guidance: t("Send the digest in X-Signature as hex or sha256=<hex>."),
+    },
+    {
+      value: "github",
+      label: "GitHub",
+      guidance: t("Use this URL as the payload URL and the signing secret as GitHub's webhook secret."),
+    },
+    {
+      value: "slack",
+      label: "Slack",
+      guidance: t("Use the Slack app signing secret. Requests older than five minutes are rejected."),
+    },
+    {
+      value: "stripe",
+      label: "Stripe",
+      guidance: t("Use the endpoint signing secret shown by Stripe for this destination."),
+    },
+    {
+      value: "linear",
+      label: "Linear",
+      guidance: t("Use the webhook signing secret shown by Linear. Payloads older than one minute are rejected."),
+    },
+    {
+      value: "token",
+      label: t("Token (no signature)"),
+      guidance: t(
+        "For senders that cannot sign. Send the secret as Authorization: Bearer <secret>, or add ?token=<secret> to the URL when the sender cannot set headers.",
+      ),
+    },
+    {
+      value: "standard-webhooks",
+      label: "Standard Webhooks",
+      guidance: t("Use the whsec_ signing secret from the sender. Requests older than five minutes are rejected."),
+    },
+  ];
+}
 
 let webhookList: WebhookView[] = [];
 let webhooksScope: string | null = null;
@@ -116,7 +121,7 @@ async function refreshWebhooks(opts: { showLoading?: boolean } = {}): Promise<bo
     return true;
   } catch (e) {
     if (seq !== webhookRefreshSeq) return false;
-    webhooksNotice = errMessage(e, "Failed to load webhooks.");
+    webhooksNotice = errMessage(e, t("Failed to load webhooks."));
     return false;
   } finally {
     if (seq === webhookRefreshSeq) webhooksLoading = false;
@@ -134,7 +139,7 @@ export async function renderWebhooksPage(): Promise<void> {
   if (!loaded) return drawWebhooksPage();
   const webhook = wanted ? webhookList.find((w) => w.id === wanted) : undefined;
   if (wanted && !webhook) {
-    webhooksNoticeSticky = "That webhook wasn't found, or you don't have access to it.";
+    webhooksNoticeSticky = t("That webhook wasn't found, or you don't have access to it.");
   }
   if (webhook) openWebhook(webhook);
   else drawWebhooksPage();
@@ -159,24 +164,24 @@ function drawWebhooksPage(): void {
     )
     .sort((a, b) => b.createdAt - a.createdAt)
     .map((w) => webhookPageRow(w));
-  let empty = "No webhooks yet.";
+  let empty = t("No webhooks yet.");
   if (webhooksNotice) empty = webhooksNotice;
-  else if (webhooksLoading && webhookList.length === 0) empty = "Loading webhooks…";
-  else if (webhooksScope) empty = "No webhooks in this context.";
+  else if (webhooksLoading && webhookList.length === 0) empty = t("Loading webhooks…");
+  else if (webhooksScope) empty = t("No webhooks in this context.");
   const noticeRow = webhooksNoticeSticky ? [html`<div class="action-notice">${webhooksNoticeSticky}</div>`] : [];
   webhooksNoticeSticky = "";
   render(
     listPageTpl({
-      title: "Webhooks",
+      title: t("Webhooks"),
       scope: webhooksScope,
       onScope: (s) => {
         webhooksScope = s;
         drawWebhooksPage();
       },
-      action: { label: "New webhook", onClick: showNewWebhook },
+      action: { label: t("New webhook"), onClick: showNewWebhook },
       search: {
         value: webhooksSearch,
-        placeholder: "Search webhooks",
+        placeholder: t("Search webhooks"),
         onInput: (value) => {
           webhooksSearch = value;
           drawWebhooksPage();
@@ -190,8 +195,8 @@ function drawWebhooksPage(): void {
 }
 
 function webhookPageRow(w: WebhookView): TemplateResult {
-  let lastRun = "never fired";
-  if (w.lastError) lastRun = "error";
+  let lastRun = t("never fired");
+  if (w.lastError) lastRun = t("errored");
   else if (w.lastFiredAt) lastRun = relTime(w.lastFiredAt);
   return html`
     <a
@@ -207,7 +212,7 @@ function webhookPageRow(w: WebhookView): TemplateResult {
       <span class="list-row-meta">
         ${scopeChip(w.ownerScopeId)}
         <span class="badge">${w.verification.scheme}</span>
-        <span class="badge">${w.enabled ? "enabled" : "disabled"}</span>
+        <span class="badge">${w.enabled ? t("Enabled") : t("Disabled")}</span>
         <span class="list-row-date">${lastRun}</span>
       </span>
     </a>
@@ -219,29 +224,30 @@ function copyRow(text: string) {
     <div class="copyrow">
       <code class="mono">${text}</code>
       <button class="btn" @click=${(e: Event) => void copyText(text, e.currentTarget as HTMLButtonElement)}>
-        <span>Copy</span>
+        <span>${t("Copy")}</span>
       </button>
     </div>
   `;
 }
 
 function webhookTitleTpl(w: WebhookView, editing: boolean): TemplateResult {
-  const title = w.title?.trim() || "Webhook";
+  const title = w.title?.trim() || t("Webhook");
+  if (!w.canEdit) return html`<h2 class="cron-title" dir="auto">${title}</h2>`;
   if (editing)
     return html`<form
       class="cron-title-form"
       @submit=${(e: SubmitEvent) => void saveWebhookTitle(e, w)}
       @keydown=${(e: KeyboardEvent) => e.key === "Escape" && openWebhook(w)}
     >
-      <input name="title" aria-label="Title" .value=${live(w.title ?? "")} required />
-      <button class="btn" type="button" @click=${() => openWebhook(w)}>Cancel</button>
-      <button class="btn primary" type="submit">Save</button>
+      <input name="title" aria-label=${t("Title")} .value=${live(w.title ?? "")} required />
+      <button class="btn" type="button" @click=${() => openWebhook(w)}>${t("Cancel")}</button>
+      <button class="btn primary" type="submit">${t("Save")}</button>
     </form>`;
   return html`<h2 class="cron-title" dir="auto">
     <button
       class="cron-title-button"
       type="button"
-      ${tip("Rename")}
+      ${tip(t("Rename"))}
       @click=${() => openWebhook(w, { editing: "title" })}
     >
       <span>${title}</span>${icon(Pencil, 14)}
@@ -254,7 +260,7 @@ async function saveWebhookTitle(event: SubmitEvent, w: WebhookView): Promise<voi
   const control = (event.currentTarget as HTMLFormElement).elements.namedItem("title") as HTMLInputElement;
   const title = control.value.trim();
   if (!title) return control.focus();
-  await saveWebhookPatch(w, { title }, "Couldn't rename webhook.");
+  await saveWebhookPatch(w, { title }, t("Couldn't rename webhook."));
 }
 
 async function saveWebhookPatch(w: WebhookView, patch: Record<string, unknown>, failure: string): Promise<void> {
@@ -293,25 +299,25 @@ async function saveWebhookField(event: SubmitEvent, w: WebhookView, field: "acti
   if (field === "action") {
     const action = control.value.trim();
     if (!action) return control.focus();
-    return saveWebhookPatch(w, { action }, "Couldn't save the action.");
+    return saveWebhookPatch(w, { action }, t("Couldn't save the action."));
   }
   let filters: Array<{ path: string; in: string[] }>;
   try {
     filters = parseWebhookFilters(control.value);
   } catch (err) {
-    if (errSlot) errSlot.textContent = errMessage(err, "Invalid filters.");
+    if (errSlot) errSlot.textContent = errMessage(err, t("Invalid filters."));
     return;
   }
-  await saveWebhookPatch(w, { filters }, "Couldn't save the filters.");
+  await saveWebhookPatch(w, { filters }, t("Couldn't save the filters."));
 }
 
 function webhookEditableField(w: WebhookView, field: "action" | "filters", editing: boolean): TemplateResult {
-  const label = field === "action" ? "Action" : "Filters";
+  const label = field === "action" ? t("Action") : t("Filters");
   const text = field === "action" ? w.action : formatWebhookFilters(w.filters);
   if (editing)
     return html`<div class="field">
       <label
-        >${label}${field === "filters" ? html` <span class="hint">(one per line as <code>path: value1, value2</code>)</span>` : nothing}</label
+        >${label}${field === "filters" ? html` <span class="hint">(${t("one per line as")} <code>path: value1, value2</code>)</span>` : nothing}</label
       >
       <form
         class="cron-card cron-task-form"
@@ -330,17 +336,23 @@ function webhookEditableField(w: WebhookView, field: "action" | "filters", editi
         ></textarea>
         <div class="form-error"></div>
         <div class="cron-card-actions">
-          <button class="btn" type="button" @click=${() => openWebhook(w)}>Cancel</button>
-          <button class="btn primary" type="submit">Save</button>
+          <button class="btn" type="button" @click=${() => openWebhook(w)}>${t("Cancel")}</button>
+          <button class="btn primary" type="submit">${t("Save")}</button>
         </div>
       </form>
     </div>`;
   return html`<div class="field">
     <div class="field-head">
       <label>${label}</label>
-      <button class="link-button" type="button" @click=${() => openWebhook(w, { editing: field })}>Edit</button>
+      ${
+        w.canEdit
+          ? html`<button class="link-button" type="button" @click=${() => openWebhook(w, { editing: field })}>
+              ${t("Edit")}
+            </button>`
+          : nothing
+      }
     </div>
-    <div class="value pre" dir="auto">${text || "None — every event fires."}</div>
+    <div class="value pre" dir="auto">${text || t("None — every event fires.")}</div>
   </div>`;
 }
 
@@ -357,47 +369,47 @@ function openWebhook(w: WebhookView, opts: { push?: boolean; editing?: WebhookEd
   render(
     html`
       <div class="resource-detail">
-        ${listBackLink("Webhooks", drawWebhooksPage)}
+        ${listBackLink(t("Webhooks"), drawWebhooksPage)}
         <div class="resource-heading">
           ${webhookTitleTpl(w, editingTitle)}
-          <button class="btn" @click=${showNewWebhook}>${icon(Plus, 15)}<span>New webhook</span></button>
+          <button class="btn" @click=${showNewWebhook}>${icon(Plus, 15)}<span>${t("New webhook")}</span></button>
         </div>
         ${notice ? html`<div class="action-notice">${notice}</div>` : nothing}
         <div class="field">
-          <label>Context</label>
+          <label>${t("Context")}</label>
           <div class="value">${scopeChip(w.ownerScopeId)}</div>
         </div>
         ${webhookEditableField(w, "action", opts.editing === "action")}
         <div class="field">
-          <label>Verification</label>
+          <label>${t("Verification")}</label>
           <div class="value">${w.verification.scheme}</div>
         </div>
         <div class="field">
-          <label>Status</label>
-          <div class="value">${w.enabled ? "Enabled" : "Disabled"}</div>
+          <label>${t("Status")}</label>
+          <div class="value">${w.enabled ? t("Enabled") : t("Disabled")}</div>
         </div>
         <div class="field">
-          <label>Inbound URL</label>
+          <label>${t("Inbound URL")}</label>
           ${copyRow(w.url)}
-          <div class="hint">Configure your sender (GitHub / Stripe / Slack / …) to POST events here.</div>
+          <div class="hint">${t("Configure your sender (GitHub / Stripe / Slack / …) to POST events here.")}</div>
         </div>
         ${webhookEditableField(w, "filters", opts.editing === "filters")}
         ${
           w.destination
             ? html`<div class="field">
-                <label>Destination</label>
+                <label>${t("Destination")}</label>
                 <div class="value">${w.destination.type} → ${w.destination.target}</div>
               </div>`
             : ""
         }
         <div class="field">
-          <label>Last fired</label>
-          <div class="value">${w.lastFiredAt ? new Date(w.lastFiredAt).toLocaleString() : "Never"}</div>
+          <label>${t("Last fired")}</label>
+          <div class="value">${w.lastFiredAt ? new Date(w.lastFiredAt).toLocaleString(locale()) : t("Never")}</div>
         </div>
         ${
           w.lastDeliveryId
             ? html`<div class="field">
-                <label>Last delivery ID</label>
+                <label>${t("Last delivery ID")}</label>
                 <div class="value mono">${w.lastDeliveryId}</div>
               </div>`
             : nothing
@@ -405,7 +417,7 @@ function openWebhook(w: WebhookView, opts: { push?: boolean; editing?: WebhookEd
         ${
           w.lastError
             ? html`<div class="field">
-                <label>Last error</label>
+                <label>${t("Last error")}</label>
                 <div class="value" style="color:var(--destructive,#c00)">${w.lastError}</div>
               </div>`
             : ""
@@ -414,8 +426,10 @@ function openWebhook(w: WebhookView, opts: { push?: boolean; editing?: WebhookEd
         <div class="actions">
           ${
             w.enabled
-              ? html`<button class="btn danger" @click=${() => void setWebhookEnabled(w.id, false)}>Disable</button>`
-              : html`<button class="btn" @click=${() => void setWebhookEnabled(w.id, true)}>Re-enable</button>`
+              ? html`<button class="btn danger" @click=${() => void setWebhookEnabled(w.id, false)}>
+                  ${t("Disable")}
+                </button>`
+              : html`<button class="btn" @click=${() => void setWebhookEnabled(w.id, true)}>${t("Re-enable")}</button>`
           }
         </div>
       </div>
@@ -436,8 +450,8 @@ interface WebhookEventView {
 
 async function loadWebhookEvents(id: string, host: HTMLElement): Promise<void> {
   render(
-    html`<h3>Message history</h3>
-      <p class="hint" role="status">Loading messages…</p>`,
+    html`<h3>${t("Message history")}</h3>
+      <p class="hint" role="status">${t("Loading messages…")}</p>`,
     host,
   );
   try {
@@ -445,10 +459,9 @@ async function loadWebhookEvents(id: string, host: HTMLElement): Promise<void> {
     if (!host.isConnected) return;
     render(
       html`
-        <h3>Message history</h3>
+        <h3>${t("Message history")}</h3>
         <p class="hint">
-          Latest 50 accepted events. Payloads show what was passed to the agent, capped at 16,000 characters. Earlier
-          events are not backfilled.
+          ${t("Latest 50 accepted events. Payloads show what was passed to the agent, capped at 16,000 characters. Earlier events are not backfilled.")}
         </p>
         ${
           events.length
@@ -457,17 +470,17 @@ async function loadWebhookEvents(id: string, host: HTMLElement): Promise<void> {
                   <details class="code-card">
                     <summary class="tool-payload-label">
                       <time datetime=${new Date(event.receivedAt).toISOString()}
-                        >${new Date(event.receivedAt).toLocaleString()}</time
+                        >${new Date(event.receivedAt).toLocaleString(locale())}</time
                       >
                     </summary>
                     <pre class="tool-payload-body">${event.payload}</pre>
                     <div class="code-card-foot">
-                      ${event.sessionId ? html`<a class="btn" href=${deepLinkPath(UI_BASE, "chats", event.sessionId)}>Open session</a>` : html`<span class="hint">No session available.</span>`}
+                      ${event.sessionId ? html`<a class="btn" href=${deepLinkPath(UI_BASE, "chats", event.sessionId)}>${t("Open session")}</a>` : html`<span class="hint">${t("No session available.")}</span>`}
                     </div>
                   </details>
                 `,
               )
-            : html`<p class="hint">No messages recorded yet.</p>`
+            : html`<p class="hint">${t("No messages recorded yet.")}</p>`
         }
       `,
       host,
@@ -475,9 +488,9 @@ async function loadWebhookEvents(id: string, host: HTMLElement): Promise<void> {
   } catch (error) {
     if (!host.isConnected) return;
     render(
-      html`<h3>Message history</h3>
-        <p role="alert">${errMessage(error, "Couldn't load messages.")}</p>
-        <button class="btn" @click=${() => void loadWebhookEvents(id, host)}>Retry</button>`,
+      html`<h3>${t("Message history")}</h3>
+        <p role="alert">${errMessage(error, t("Couldn't load messages."))}</p>
+        <button class="btn" @click=${() => void loadWebhookEvents(id, host)}>${t("Retry")}</button>`,
       host,
     );
   }
@@ -487,9 +500,9 @@ async function setWebhookEnabled(id: string, enabled: boolean): Promise<void> {
   let notice: string;
   try {
     await api(`/api/webhooks/${encodeURIComponent(id)}/${enabled ? "enable" : "disable"}`, { method: "POST" });
-    notice = enabled ? "Webhook re-enabled." : "Webhook disabled.";
+    notice = enabled ? t("Webhook re-enabled.") : t("Webhook disabled.");
   } catch (e) {
-    notice = errMessage(e, enabled ? "Couldn't re-enable webhook." : "Couldn't disable webhook.");
+    notice = errMessage(e, enabled ? t("Couldn't re-enable webhook.") : t("Couldn't disable webhook."));
   }
   await refreshWebhooks();
   webhooksNotice = notice;
@@ -507,23 +520,23 @@ function randomHex(bytes: number): string {
 function webhookForm() {
   return html`
     <form class="resource-form" @submit=${onCreateWebhook}>
-      ${listBackLink("Webhooks", drawWebhooksPage)}
-      <h2>New webhook</h2>
+      ${listBackLink(t("Webhooks"), drawWebhooksPage)}
+      <h2>${t("New webhook")}</h2>
       <label
-        >Title <span class="hint">(2-5 words naming what it's for)</span>
-        <input name="title" placeholder="GitHub issue triage" />
+        >${t("Title")} <span class="hint">${t("(2-5 words naming what it's for)")}</span>
+        <input name="title" placeholder=${t("GitHub issue triage")} />
       </label>
       <label
-        >Action <span class="hint">(what the agent should do for each event)</span>
+        >${t("Action")} <span class="hint">${t("(what the agent should do for each event)")}</span>
         <textarea
           name="action"
           rows="4"
-          placeholder="When a GitHub issue is opened, triage it and post a one-paragraph summary."
+          placeholder=${t("When a GitHub issue is opened, triage it and post a one-paragraph summary.")}
           required
         ></textarea>
       </label>
       <label>
-        Verification scheme
+        ${t("Verification scheme")}
         <div class="menu-control form-menu-control scheme-control">
           <input type="hidden" name="scheme" value="hmac-sha256" />
           <button class="menu-button" type="button" aria-haspopup="menu" aria-expanded="false" @click=${toggleFormMenu}>
@@ -531,8 +544,8 @@ function webhookForm() {
             ${icon(ChevronDown, 14)}
           </button>
           <div class="menu-popover" role="menu" hidden>
-            <div class="menu-title">Verification</div>
-            ${WEBHOOK_SCHEMES.map(
+            <div class="menu-title">${t("Verification")}</div>
+            ${webhookSchemes().map(
               (scheme) => html`
                 <button
                   class="menu-option ${scheme.value === "hmac-sha256" ? "active" : ""}"
@@ -549,25 +562,24 @@ function webhookForm() {
             )}
           </div>
         </div>
-        <span class="hint webhook-scheme-guidance">${WEBHOOK_SCHEMES[0]!.guidance}</span>
+        <span class="hint webhook-scheme-guidance">${webhookSchemes()[0]!.guidance}</span>
       </label>
       <label
-        >Secret <span class="hint">(leave blank to auto-generate)</span>
+        >${t("Secret")} <span class="hint">${t("(leave blank to auto-generate)")}</span>
         <div class="copyrow">
-          <input type="text" name="secret" placeholder="auto-generated if blank" />
-          <button type="button" class="btn" @click=${fillGeneratedSecret}>Generate</button>
+          <input type="text" name="secret" placeholder=${t("auto-generated if blank")} />
+          <button type="button" class="btn" @click=${fillGeneratedSecret}>${t("Generate")}</button>
         </div>
       </label>
       <label
-        >Filters <span class="hint">(optional; one per line as <code>path: value1, value2</code>)</span>
+        >${t("Filters")} <span class="hint">${t("(optional; one per line as")} <code>path: value1, value2</code>)</span>
         <textarea name="filters" rows="2" placeholder="action: opened, reopened"></textarea>
       </label>
       <p class="hint">
-        The event runs in your personal context. After creation, ask the agent to route notable results to a teammate or
-        channel by name.
+        ${t("The event runs in your personal context. After creation, ask the agent to route notable results to a teammate or channel by name.")}
       </p>
       <div class="form-error"></div>
-      <div class="actions"><button class="btn primary" type="submit">Create webhook</button></div>
+      <div class="actions"><button class="btn primary" type="submit">${t("Create webhook")}</button></div>
     </form>
   `;
 }
@@ -584,14 +596,14 @@ function selectWebhookScheme(e: Event, scheme: WebhookScheme): void {
   e.stopPropagation();
   const control = (e.currentTarget as HTMLElement).closest(".scheme-control") as HTMLElement | null;
   const form = control?.closest("form");
-  setFormMenuValue(control, scheme, WEBHOOK_SCHEMES.find((s) => s.value === scheme)?.label ?? scheme);
+  setFormMenuValue(control, scheme, webhookSchemes().find((s) => s.value === scheme)?.label ?? scheme);
   applyWebhookScheme(form, scheme);
   closeFormMenus();
 }
 
 function applyWebhookScheme(form: Element | null | undefined, scheme: string): void {
   const guidance = form?.querySelector(".webhook-scheme-guidance");
-  if (guidance) guidance.textContent = WEBHOOK_SCHEMES.find((candidate) => candidate.value === scheme)?.guidance ?? "";
+  if (guidance) guidance.textContent = webhookSchemes().find((candidate) => candidate.value === scheme)?.guidance ?? "";
 }
 
 function fillGeneratedSecret(e: Event): void {
@@ -609,14 +621,15 @@ function parseWebhookFilters(text: string): Array<{ path: string; in: string[] }
       out.push(parseJsonFilter(line));
       continue;
     }
-    if (idx < 1) throw new Error(`Invalid filter: "${line}". Use path: value1, value2.`);
+    if (idx < 1) throw new Error(t('Invalid filter: "{line}". Use path: value1, value2.', { line }));
     const path = line.slice(0, idx).trim();
     const values = line
       .slice(idx + 1)
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    if (!path || values.length === 0) throw new Error(`Invalid filter: "${line}". Both path and value are required.`);
+    if (!path || values.length === 0)
+      throw new Error(t('Invalid filter: "{line}". Both path and value are required.', { line }));
     out.push({ path, in: values });
   }
   return out;
@@ -627,13 +640,15 @@ function parseJsonFilter(line: string): { path: string; in: string[] } {
   try {
     f = JSON.parse(line) as typeof f;
   } catch (err) {
-    throw new Error(`Invalid filter: "${line}". ${errMessage(err, "Not valid JSON.")}`, { cause: err });
+    throw new Error(t('Invalid filter: "{line}". {reason}', { line, reason: errMessage(err, t("Not valid JSON.")) }), {
+      cause: err,
+    });
   }
   const values = f.in;
   if (typeof f.path !== "string" || !f.path || !Array.isArray(values) || values.length === 0)
-    throw new Error(`Invalid filter: "${line}". Use {"path": "…", "in": ["…"]}.`);
+    throw new Error(t('Invalid filter: "{line}". Use {"path": "…", "in": ["…"]}.', { line }));
   if (!values.every((v): v is string => typeof v === "string"))
-    throw new Error(`Invalid filter: "${line}". Values must be strings.`);
+    throw new Error(t('Invalid filter: "{line}". Values must be strings.', { line }));
   return { path: f.path, in: values };
 }
 
@@ -650,13 +665,13 @@ async function onCreateWebhook(e: Event): Promise<void> {
   let filters: Array<{ path: string; in: string[] }>;
   if (errSlot) errSlot.textContent = "";
   if (!action) {
-    if (errSlot) errSlot.textContent = "An action is required.";
+    if (errSlot) errSlot.textContent = t("An action is required.");
     return;
   }
   try {
     filters = parseWebhookFilters(field("filters"));
   } catch (err) {
-    if (errSlot) errSlot.textContent = errMessage(err, "Invalid filters.");
+    if (errSlot) errSlot.textContent = errMessage(err, t("Invalid filters."));
     return;
   }
   const title = field("title").trim();
@@ -674,7 +689,7 @@ async function onCreateWebhook(e: Event): Promise<void> {
     await refreshWebhooks();
     showWebhookCreated(r.webhook, r.url);
   } catch (err) {
-    if (errSlot) errSlot.textContent = errMessage(err, "create failed");
+    if (errSlot) errSlot.textContent = errMessage(err, t("create failed"));
   }
 }
 
@@ -686,27 +701,29 @@ function showWebhookCreated(w: WebhookView, url: string): void {
   render(
     html`
       <div class="resource-detail">
-        ${listBackLink("Webhooks", drawWebhooksPage)}
-        <h2>Webhook created ✓</h2>
-        <div class="warn">Copy the secret now. It won't be shown again.</div>
+        ${listBackLink(t("Webhooks"), drawWebhooksPage)}
+        <h2>${t("Webhook created ✓")}</h2>
+        <div class="warn">${t("Copy the secret now. It won't be shown again.")}</div>
         <div class="field">
-          <label>Inbound URL</label>
+          <label>${t("Inbound URL")}</label>
           ${copyRow(url)}
-          <div class="hint">Point your sender at this URL.</div>
+          <div class="hint">${t("Point your sender at this URL.")}</div>
         </div>
         ${
           secret && secret !== "***"
             ? html`<div class="field">
-                <label>Secret</label>
+                <label>${t("Secret")}</label>
                 ${copyRow(secret)}
-                <div class="hint">${WEBHOOK_SCHEMES.find((s) => s.value === w.verification.scheme)?.guidance}</div>
+                <div class="hint">${webhookSchemes().find((s) => s.value === w.verification.scheme)?.guidance}</div>
               </div>`
             : html`<div class="field">
-                <div class="hint">No signing secret for scheme <code>${w.verification.scheme}</code>.</div>
+                <div class="hint">${t("No signing secret for scheme")} <code>${w.verification.scheme}</code>.</div>
               </div>`
         }
         <div class="actions">
-          <button class="btn" @click=${() => openWebhook(webhookList.find((x) => x.id === w.id) ?? w)}>Done</button>
+          <button class="btn" @click=${() => openWebhook(webhookList.find((x) => x.id === w.id) ?? w)}>
+            ${t("Done")}
+          </button>
         </div>
       </div>
     `,

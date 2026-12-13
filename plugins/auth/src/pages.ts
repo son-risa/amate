@@ -1,3 +1,4 @@
+import type { Translate } from "./i18n.ts";
 import { createHash } from "node:crypto";
 import { HARBOUR_STYLE, harbourScene } from "../../chassis/src/harbour.ts";
 import { escapeHtml } from "../../chassis/src/http.ts";
@@ -55,7 +56,9 @@ const LOCK_ICON = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height
 const wordmark = (brandName: string): string => (brandName === "qm" ? "QM" : brandName);
 
 function page(o: {
+  t: Translate;
   title: string;
+  lang: string;
   brandName: string;
   trustedSignInLabel?: string;
   icon?: string;
@@ -66,7 +69,7 @@ function page(o: {
   help?: string;
 }): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(o.lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -83,7 +86,7 @@ ${STYLE}
       ${o.msg ? `<p class="msg">${escapeHtml(o.msg)}</p>` : ""}
       ${o.body ?? ""}
       ${o.help ? `<p class="help">${escapeHtml(o.help)}</p>` : ""}
-      ${o.trustedSignInLabel ? `<div class="divider">OR</div><a class="btn alternative" href="/auth/trusted/login">Sign in with ${escapeHtml(o.trustedSignInLabel)}</a>` : ""}
+      ${o.trustedSignInLabel ? `<div class="divider">${escapeHtml(o.t("OR"))}</div><a class="btn alternative" href="/auth/trusted/login">${escapeHtml(o.t("Sign in with {provider}", { provider: o.trustedSignInLabel }))}</a>` : ""}
     </section>
   </main>
 </body>
@@ -91,6 +94,8 @@ ${STYLE}
 }
 
 export function signInPage(o: {
+  t: Translate;
+  lang: string;
   brandName: string;
   trustedSignInLabel?: string;
   action: string;
@@ -103,87 +108,108 @@ export function signInPage(o: {
 }): string {
   const hidden = `<input type="hidden" name="request" value="${escapeHtml(o.requestToken)}">`;
   const trustedButton = o.trustedSignInLabel
-    ? `<a class="btn" href="/auth/trusted/login">Sign in with ${escapeHtml(o.trustedSignInLabel)}</a>`
+    ? `<a class="btn" href="/auth/trusted/login">${escapeHtml(o.t("Sign in with {provider}", { provider: o.trustedSignInLabel }))}</a>`
     : "";
-  const trusted = trustedButton ? `${trustedButton}<div class="divider">OR</div>` : "";
+  const trusted = trustedButton ? `${trustedButton}<div class="divider">${escapeHtml(o.t("OR"))}</div>` : "";
   const secondary = Boolean(o.trustedSignInLabel) || (o.emailLink && o.password);
   const emailForm = o.emailLink
-    ? `${o.problem ? `<p class="reason"><strong>Try again</strong>${escapeHtml(o.problem)}</p>` : ""}<form method="post" action="${escapeHtml(o.action)}">
+    ? `${o.problem ? `<p class="reason"><strong>${escapeHtml(o.t("Try again"))}</strong>${escapeHtml(o.problem)}</p>` : ""}<form method="post" action="${escapeHtml(o.action)}">
         ${hidden}
         <input type="hidden" name="method" value="email">
-        <label for="email">Email address</label>
+        <label for="email">${escapeHtml(o.t("Email address"))}</label>
         <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required${secondary ? "" : " autofocus"}
           spellcheck="false" maxlength="254" placeholder="you@example.com" value="${escapeHtml(o.email ?? "")}">
-        <button class="btn${secondary ? " alternative" : ""}" type="submit">Email me a sign-in link</button>
+        <button class="btn${secondary ? " alternative" : ""}" type="submit">${escapeHtml(o.t("Email me a sign-in link"))}</button>
       </form>`
     : "";
   const passwordForm = o.password
-    ? `${o.passwordProblem ? `<p class="reason"><strong>Try again</strong>${escapeHtml(o.passwordProblem)}</p>` : ""}<form method="post" action="${escapeHtml(o.action)}">
+    ? `${o.passwordProblem ? `<p class="reason"><strong>${escapeHtml(o.t("Try again"))}</strong>${escapeHtml(o.passwordProblem)}</p>` : ""}<form method="post" action="${escapeHtml(o.action)}">
         ${hidden}
         <input type="hidden" name="method" value="password">
-        <label for="password-email">Email address</label>
+        <label for="password-email">${escapeHtml(o.t("Email address"))}</label>
         <input id="password-email" name="email" type="email" autocomplete="username" inputmode="email" required${o.trustedSignInLabel ? "" : " autofocus"}
           spellcheck="false" maxlength="254" placeholder="you@example.com" value="${escapeHtml(o.email ?? "")}">
-        <label for="password">Password</label>
+        <label for="password">${escapeHtml(o.t("Password"))}</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
-        <button class="btn${o.trustedSignInLabel ? " alternative" : ""}" type="submit">Sign in with password</button>
-        <p class="note">Password sign-in is meant for getting started. Once ${escapeHtml(wordmark(o.brandName))} is set up, your administrator should switch to email links or an identity provider.</p>
+        <button class="btn${o.trustedSignInLabel ? " alternative" : ""}" type="submit">${escapeHtml(o.t("Sign in with password"))}</button>
+        <p class="note">${escapeHtml(o.t("Password sign-in is meant for getting started. Once {brand} is set up, your administrator should switch to email links or an identity provider.", { brand: wordmark(o.brandName) }))}</p>
       </form>`
     : "";
-  let msg = "Enter your work email and we'll send you a one-time sign-in link.";
-  if (o.trustedSignInLabel) msg = `Use your ${o.trustedSignInLabel} account to continue.`;
-  else if (o.password && o.emailLink) msg = "Sign in with your password, or have a one-time link emailed to you.";
-  else if (o.password) msg = "Enter the email address and password your administrator gave you.";
+  let msg = o.t("Enter your work email and we'll send you a one-time sign-in link.");
+  if (o.trustedSignInLabel) msg = o.t("Use your {provider} account to continue.", { provider: o.trustedSignInLabel });
+  else if (o.password && o.emailLink) msg = o.t("Sign in with your password, or have a one-time link emailed to you.");
+  else if (o.password) msg = o.t("Enter the email address and password your administrator gave you.");
   return page({
-    title: "Sign in",
+    t: o.t,
+    title: o.t("Sign in"),
+    lang: o.lang,
     brandName: o.brandName,
-    heading: `Sign in to ${wordmark(o.brandName)}`,
+    heading: o.t("Sign in to {brand}", { brand: wordmark(o.brandName) }),
     msg,
-    body: `${trusted}${passwordForm}${o.password && o.emailLink ? `<div class="divider">OR</div>` : ""}${emailForm}`,
+    body: `${trusted}${passwordForm}${o.password && o.emailLink ? `<div class="divider">${escapeHtml(o.t("OR"))}</div>` : ""}${emailForm}`,
     help: o.emailLink
-      ? "For email sign-in, use an address your administrator has allowed."
-      : "Use the account your administrator has allowed.",
+      ? o.t("For email sign-in, use an address your administrator has allowed.")
+      : o.t("Use the account your administrator has allowed."),
   });
 }
 
 export function linkSentPage(o: {
+  t: Translate;
+  lang: string;
   brandName: string;
   trustedSignInLabel?: string;
   email: string;
   ttlMinutes: number;
 }): string {
   return page({
-    title: "Check your email",
+    t: o.t,
+    title: o.t("Check your email"),
+    lang: o.lang,
     brandName: o.brandName,
     trustedSignInLabel: o.trustedSignInLabel,
     icon: SENT_ICON,
-    heading: "Check your email",
-    msg: `If that address can sign in, a one-time link is on its way. Open it in this browser. It works once and expires in ${o.ttlMinutes} minutes.`,
+    heading: o.t("Check your email"),
+    msg: o.t(
+      "If that address can sign in, a one-time link is on its way. Open it in this browser. It works once and expires in {minutes} minutes.",
+      { minutes: o.ttlMinutes },
+    ),
     body: `<p class="who">${escapeHtml(o.email)}</p>`,
-    help: "Nothing after a minute or two? Check spam, then ask your administrator whether the address is allowed.",
+    help: o.t("Nothing after a minute or two? Check spam, then ask your administrator whether the address is allowed."),
   });
 }
 
-export function confirmSignInPage(o: { brandName: string; trustedSignInLabel?: string; action: string }): string {
+export function confirmSignInPage(o: {
+  t: Translate;
+  lang: string;
+  brandName: string;
+  trustedSignInLabel?: string;
+  action: string;
+}): string {
   return page({
-    title: "Finish signing in",
+    t: o.t,
+    title: o.t("Finish signing in"),
+    lang: o.lang,
     brandName: o.brandName,
     trustedSignInLabel: o.trustedSignInLabel,
     icon: LOCK_ICON,
-    heading: `Finish signing in to ${wordmark(o.brandName)}`,
-    msg: "Confirm below to complete sign-in. Your link is spent the moment you confirm, so do it in the browser you want to be signed in to.",
-    body: `<p class="reason" id="no-token" hidden><strong>Nothing to confirm</strong>This page did not receive a sign-in link. Open the link from your email directly, in a browser with JavaScript enabled, or ask for a fresh one.</p>
-      <noscript><p class="reason"><strong>JavaScript required</strong>The last step of sign-in reads your link out of the page address so it never reaches a server log. Enable JavaScript for this page, then reopen the link.</p></noscript>
+    heading: o.t("Finish signing in to {brand}", { brand: wordmark(o.brandName) }),
+    msg: o.t(
+      "Confirm below to complete sign-in. Your link is spent the moment you confirm, so do it in the browser you want to be signed in to.",
+    ),
+    body: `<p class="reason" id="no-token" hidden><strong>${escapeHtml(o.t("Nothing to confirm"))}</strong>${escapeHtml(o.t("This page did not receive a sign-in link. Open the link from your email directly, in a browser with JavaScript enabled, or ask for a fresh one."))}</p>
+      <noscript><p class="reason"><strong>${escapeHtml(o.t("JavaScript required"))}</strong>${escapeHtml(o.t("The last step of sign-in reads your link out of the page address so it never reaches a server log. Enable JavaScript for this page, then reopen the link."))}</p></noscript>
       <form method="post" action="${escapeHtml(o.action)}">
         <input type="hidden" name="token" id="token" value="">
-        <button class="btn" type="submit" id="confirm">Sign in</button>
+        <button class="btn" type="submit" id="confirm">${escapeHtml(o.t("Sign in"))}</button>
       </form>
       <script>${CONFIRM_SCRIPT}</script>`,
-    help: "Didn't ask to sign in? Close this page. Nothing happens until you confirm.",
+    help: o.t("Didn't ask to sign in? Close this page. Nothing happens until you confirm."),
   });
 }
 
 export function problemPage(o: {
+  t: Translate;
+  lang: string;
   brandName: string;
   trustedSignInLabel?: string;
   heading: string;
@@ -191,11 +217,17 @@ export function problemPage(o: {
   detail?: string;
   retryUrl?: string;
 }): string {
-  const detail = o.detail ? `<p class="reason"><strong>Details</strong>${escapeHtml(o.detail)}</p>` : "";
-  const retry = o.retryUrl ? `<a class="btn" href="${escapeHtml(o.retryUrl)}">Request a new sign-in link</a>` : "";
+  const detail = o.detail
+    ? `<p class="reason"><strong>${escapeHtml(o.t("Details"))}</strong>${escapeHtml(o.detail)}</p>`
+    : "";
+  const retry = o.retryUrl
+    ? `<a class="btn" href="${escapeHtml(o.retryUrl)}">${escapeHtml(o.t("Request a new sign-in link"))}</a>`
+    : "";
   const body = `${detail}${retry}`;
   return page({
-    title: "Sign-in problem",
+    t: o.t,
+    title: o.t("Sign-in problem"),
+    lang: o.lang,
     brandName: o.brandName,
     trustedSignInLabel: o.trustedSignInLabel,
     icon: ALERT_ICON,
@@ -203,6 +235,6 @@ export function problemPage(o: {
     heading: o.heading,
     msg: o.msg,
     ...(body ? { body } : {}),
-    help: "If this keeps happening, contact your administrator.",
+    help: o.t("If this keeps happening, contact your administrator."),
   });
 }

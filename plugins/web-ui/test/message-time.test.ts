@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { formatMessageTime } from "../src/message-time.ts";
+import { locale } from "../src/i18n.ts";
 
 const now = new Date(2026, 8, 21, 19, 13).getTime();
-const clock = (date: Date) => date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const clock = (date: Date) => date.toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
 
 for (const [label, date, options] of [
   ["today", new Date(2026, 8, 21, 11, 55), null],
@@ -15,14 +16,14 @@ for (const [label, date, options] of [
   ["a future day", new Date(2026, 8, 22, 11, 55), { month: "short", day: "numeric" }],
 ] as const) {
   test(`message time includes the right date for ${label}`, () => {
-    const prefix = options ? `${date.toLocaleDateString([], options)} ` : "";
+    const prefix = options ? `${date.toLocaleDateString(locale(), options)} ` : "";
     assert.equal(formatMessageTime(date.getTime(), now), `${prefix}${clock(date)}`);
   });
 }
 
 test("date labels change at local midnight, not after 24 hours", () => {
   const date = new Date(2026, 8, 20, 23, 55);
-  const prefix = date.toLocaleDateString([], { weekday: "long" });
+  const prefix = date.toLocaleDateString(locale(), { weekday: "long" });
   assert.equal(formatMessageTime(date.getTime(), new Date(2026, 8, 21, 0, 1).getTime()), `${prefix} ${clock(date)}`);
 });
 
@@ -30,10 +31,10 @@ test("weekday window uses calendar days across daylight saving changes", () => {
   for (const [today, date] of [
     [new Date(2026, 2, 10, 12), new Date(2026, 2, 4)],
     [new Date(2026, 10, 3, 12), new Date(2026, 9, 28)],
-  ]) {
+  ] as Array<[Date, Date]>) {
     assert.equal(
       formatMessageTime(date.getTime(), today.getTime()),
-      `${date.toLocaleDateString([], { weekday: "long" })} ${clock(date)}`,
+      `${date.toLocaleDateString(locale(), { weekday: "long" })} ${clock(date)}`,
     );
   }
 });

@@ -15,6 +15,7 @@ import {
   type PersonaDetail,
   type PersonaRole,
 } from "./bot-types";
+import { t } from "./i18n.ts";
 
 export async function updatePersonaAccess<T extends PersonaAccessInput>(
   personaId: string,
@@ -54,12 +55,12 @@ export function personaAccessRowTpl(opts: {
         ? html`<fieldset class="permission-control" ?disabled=${Boolean(opts.disabled)}>
             ${menuSelect({
               value: opts.role,
-              ariaLabel: `Access for ${opts.label}`,
+              ariaLabel: t("Access for {name}", { name: opts.label }),
               options: personaRoleMenuOptions({ scopeId: opts.scopeId, removable: true, hints: true }),
               onSelect: opts.onSelect,
             })}
           </fieldset>`
-        : html`<span class="permission-owner">${ROLE_LABELS[opts.role]}</span>`
+        : html`<span class="permission-owner">${ROLE_LABELS[opts.role]()}</span>`
     }
   </div>`;
 }
@@ -77,13 +78,13 @@ export function exposureConfirmTpl(
   onConfirm: () => void,
   onCancel: () => void,
 ): TemplateResult {
-  return html`<div class="bot-exposure-confirm" role="alertdialog" aria-label="Confirm credential access">
+  return html`<div class="bot-exposure-confirm" role="alertdialog" aria-label=${t("Confirm credential access")}>
     <div class="bot-exposure-confirm-body">
       <span class="bot-exposure-confirm-glyph" aria-hidden="true">${icon(AlertTriangle, 16)}</span>
       <p>${message}</p>
     </div>
     <div class="bot-exposure-confirm-actions">
-      <button class="btn" type="button" ?disabled=${busy} @click=${onCancel}>Cancel</button>
+      <button class="btn" type="button" ?disabled=${busy} @click=${onCancel}>${t("Cancel")}</button>
       <button class="btn primary" type="button" ?disabled=${busy} @click=${onConfirm}>${confirmLabel}</button>
     </div>
   </div>`;
@@ -127,22 +128,22 @@ export async function openCredentialPicker(persona: PersonaDetail, reload: (flas
         }),
       });
       close();
-      reload(`Attached ${credential.service}.`);
+      reload(t("Attached {service}.", { service: credential.service }));
     } catch (e) {
       const warning = credentialExposureMessage(e);
       if (warning) pendingConfirm = { credential, message: warning };
-      else error = errMessage(e, "Couldn't attach that credential.");
+      else error = errMessage(e, t("Couldn't attach that credential."));
       busyNow = false;
       if (dialog.isConnected) draw();
     }
   };
   const rows = (): TemplateResult | TemplateResult[] => {
-    if (credentials === null) return html`<p class="bot-pick-empty" role="status">Loading…</p>`;
+    if (credentials === null) return html`<p class="bot-pick-empty" role="status">${t("Loading…")}</p>`;
     const term = query.trim().toLowerCase();
     const shown = credentials.filter((c) => `${c.service} ${c.accountLabel ?? ""}`.toLowerCase().includes(term));
     if (!shown.length)
       return html`<p class="bot-pick-empty">
-        ${credentials.length ? "No matches." : "You have no saved credentials yet."}
+        ${credentials.length ? t("No matches.") : t("You have no saved credentials yet.")}
       </p>`;
     return shown.map((credential) => {
       const done = attached.has(credential.service);
@@ -157,23 +158,23 @@ export async function openCredentialPicker(persona: PersonaDetail, reload: (flas
           ><span class="bot-pick-name" dir="auto">${credential.service}</span
           >${credential.accountLabel ? html`<span class="bot-pick-meta" dir="auto">${credential.accountLabel}</span>` : nothing}</span
         >
-        <span class="bot-pick-cta">${done ? "Attached" : "Attach"}</span>
+        <span class="bot-pick-cta">${done ? t("Attached") : t("Attach")}</span>
       </button>`;
     });
   };
   const draw = () =>
     render(
       html`<div class="bot-pick-head">
-          <h2 id="bot-pick-heading">Attach a credential</h2>
-          <button class="chip-x" type="button" aria-label="Close" @click=${close}>${icon(X, 16)}</button>
+          <h2 id="bot-pick-heading">${t("Attach a credential")}</h2>
+          <button class="chip-x" type="button" aria-label=${t("Close")} @click=${close}>${icon(X, 16)}</button>
         </div>
         <label class="bot-pick-search">
           ${icon(Search, 15)}
           <input
             type="text"
             autocomplete="off"
-            aria-label="Search credentials"
-            placeholder="Search your credentials"
+            aria-label=${t("Search credentials")}
+            placeholder=${t("Search your credentials")}
             .value=${live(query)}
             @input=${(e: Event) => {
               query = (e.currentTarget as HTMLInputElement).value;
@@ -186,7 +187,7 @@ export async function openCredentialPicker(persona: PersonaDetail, reload: (flas
             ? exposureConfirmTpl(
                 pendingConfirm.message,
                 busyNow,
-                "Attach anyway",
+                t("Attach anyway"),
                 () => void attach(pendingConfirm!.credential, true),
                 () => {
                   pendingConfirm = null;
@@ -197,7 +198,9 @@ export async function openCredentialPicker(persona: PersonaDetail, reload: (flas
         }
         <div class="bot-pick-list">${rows()}</div>
         ${error ? html`<p class="composer-error" role="alert">${error}</p>` : nothing}
-        <p class="bot-pick-foot">${persona.name} uses it when it runs. You can detach it any time.</p>`,
+        <p class="bot-pick-foot">
+          ${t("{name} uses it when it runs. You can detach it any time.", { name: persona.name })}
+        </p>`,
       dialog,
     );
   draw();
@@ -208,7 +211,7 @@ export async function openCredentialPicker(persona: PersonaDetail, reload: (flas
     credentials = (overview.credentials ?? []).slice().sort((a, b) => a.service.localeCompare(b.service));
   } catch (e) {
     credentials = [];
-    error = errMessage(e, "Couldn't load your credentials.");
+    error = errMessage(e, t("Couldn't load your credentials."));
   }
   if (dialog.isConnected) draw();
 }
@@ -268,7 +271,7 @@ export function channelSearch(opts: {
       loaded = true;
     } catch (cause) {
       if (request !== sequence || !isAlive()) return;
-      error = errMessage(cause, "Couldn't load channels.");
+      error = errMessage(cause, t("Couldn't load channels."));
     } finally {
       if (request === sequence && isAlive()) {
         loading = false;
@@ -359,11 +362,11 @@ export async function openChannelPicker(
         confirmed,
       );
       close();
-      await deps.onAdded(persona.id, `Added #${channel.name}.`);
+      await deps.onAdded(persona.id, t("Added {name}.", { name: `#${channel.name}` }));
     } catch (cause) {
       const warning = credentialExposureMessage(cause);
       if (warning) pendingConfirm = { channel, message: warning };
-      else addError = errMessage(cause, "Couldn't add that channel.");
+      else addError = errMessage(cause, t("Couldn't add that channel."));
       saving = false;
       if (dialog.isConnected) draw();
     }
@@ -372,8 +375,8 @@ export async function openChannelPicker(
     const error = addError || search.error;
     render(
       html`<div class="bot-pick-head">
-          <h2 id="bot-pick-heading">Add to a Slack channel</h2>
-          <button class="chip-x" type="button" aria-label="Close" ?disabled=${saving} @click=${close}>
+          <h2 id="bot-pick-heading">${t("Add to a Slack channel")}</h2>
+          <button class="chip-x" type="button" aria-label=${t("Close")} ?disabled=${saving} @click=${close}>
             ${icon(X, 16)}
           </button>
         </div>
@@ -382,8 +385,8 @@ export async function openChannelPicker(
           <input
             type="text"
             autocomplete="off"
-            aria-label="Search channels"
-            placeholder="Search channels you're in"
+            aria-label=${t("Search channels")}
+            placeholder=${t("Search channels you're in")}
             .value=${live(search.query)}
             ?disabled=${saving}
             @input=${(event: Event) => search.type((event.currentTarget as HTMLInputElement).value)}
@@ -394,7 +397,7 @@ export async function openChannelPicker(
             ? exposureConfirmTpl(
                 pendingConfirm.message,
                 saving,
-                "Add channel",
+                t("Add channel"),
                 () => void add(pendingConfirm!.channel, true),
                 () => {
                   pendingConfirm = null;
@@ -409,13 +412,13 @@ export async function openChannelPicker(
               html`<button class="bot-pick-row" type="button" ?disabled=${saving} @click=${() => void add(channel)}>
                 <span class="bot-pick-glyph">${icon(channel.isPrivate ? Lock : Hash, 15)}</span>
                 <span class="bot-pick-text"><span class="bot-pick-name" dir="auto">${channel.name}</span></span>
-                <span class="bot-pick-cta">Add</span>
+                <span class="bot-pick-cta">${t("Add")}</span>
               </button>`,
           )}
-          ${!search.channels.length && !error ? html`<p class="bot-pick-empty" role="status">${search.loading ? "Searching…" : "No matching channels."}</p>` : nothing}
+          ${!search.channels.length && !error ? html`<p class="bot-pick-empty" role="status">${search.loading ? t("Searching…") : t("No matching channels.")}</p>` : nothing}
         </div>
         ${error ? html`<p class="composer-error" role="alert">${error}</p>` : nothing}
-        <p class="bot-pick-foot">People there can use ${persona.name} in threads.</p>`,
+        <p class="bot-pick-foot">${t("People there can use {name} in threads.", { name: persona.name })}</p>`,
       dialog,
     );
   };

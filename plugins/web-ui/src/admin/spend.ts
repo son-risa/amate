@@ -1,7 +1,8 @@
 import { html, render } from "lit";
 import type { AdminPage } from "./sections.ts";
 import { spendChart } from "./spend-chart.ts";
-import { pageHeader, table, card, skeletonCards } from "./shared.ts";
+import { pageHeader, table, card, segments, datum, skeletonCards } from "./shared.ts";
+import { locale } from "../i18n.ts";
 import { userHref } from "./user-detail.ts";
 
 const DAY = 86400000;
@@ -71,14 +72,16 @@ export function spendCustomRange(page: AdminPage, w: SpendWindow, maxDays = MAX_
 export const spendAsOf = (asOf: number | null | undefined) =>
   asOf == null
     ? null
-    : html`<p class="subline">Totals as of ${new Date(asOf).toLocaleString()}. Updated every minute.</p>`;
+    : html`<p class="subline">
+        ${"Totals as of " + new Date(asOf).toLocaleString(locale()) + ". Updated every minute."}
+      </p>`;
 
 const COLUMNS = ["Total", "Live", "Background", "Tokens", "Cache hit"];
 const amounts = (row: any) => [
   { text: usd(row.costUsd), cls: "num" },
   { text: usd(row.live?.costUsd), cls: "num" },
   { text: usd(row.background?.costUsd), cls: "num" },
-  { text: Number(row.tokens || 0).toLocaleString(), cls: "num" },
+  { text: Number(row.tokens || 0).toLocaleString(locale()), cls: "num" },
   { text: pct(row.cacheHitRatio), cls: "num" },
 ];
 
@@ -122,6 +125,7 @@ export async function mount(page: AdminPage) {
               ? html`<a href=${userHref(page, row)}>${row.displayName || row.principalId}</a>`
               : html`${row.displayName || row.principalId}`,
             cls: "mono",
+            raw: true,
           },
           ...amounts(row),
         ]),
@@ -132,7 +136,10 @@ export async function mount(page: AdminPage) {
       "Channels, groups and teams are billed to the scope, not to a speaker. These rows plus the people above make up the org total.",
       table(
         ["Scope", ...COLUMNS],
-        (d.scopes || []).map((row: any) => [{ text: row.displayName || row.scopeId, cls: "mono" }, ...amounts(row)]),
+        (d.scopes || []).map((row: any) => [
+          { text: row.displayName || row.scopeId, cls: "mono", raw: true },
+          ...amounts(row),
+        ]),
         "No shared-scope spend in this window.",
       ),
     )}${card(
@@ -146,17 +153,21 @@ export async function mount(page: AdminPage) {
                 page.fullAdmin
                   ? html`<a
                       href=${page.href("history", { scope: row.info?.ownerScopeId ?? row.scopeId, kind: "cron", cron: row.cronId })}
+                      data-i18n-skip
                       >${row.info?.title || row.info?.message || row.cronId}</a
                     >`
-                  : html`${row.info?.title || row.info?.message || "Private cron"}`
+                  : html`${row.info?.title || row.info?.message ? datum(row.info.title || row.info.message) : "Private cron"}`
               }
               <div class="subline">
-                ${row.scopeName || row.scopeId}${page.fullAdmin && !row.info ? " · deleted" : ""}
+                ${segments([
+                  [row.scopeName || row.scopeId, true],
+                  [page.fullAdmin && !row.info ? "deleted" : "", false],
+                ])}
               </div>`,
             cls: "mono",
           },
           { text: usd(row.costUsd), cls: "num" },
-          { text: Number(row.tokens || 0).toLocaleString(), cls: "num" },
+          { text: Number(row.tokens || 0).toLocaleString(locale()), cls: "num" },
           { text: pct(row.cacheHitRatio), cls: "num" },
         ]),
         "No cron spend in this window.",
@@ -166,7 +177,10 @@ export async function mount(page: AdminPage) {
       "Same org spend, split by the model recorded on each call. Unknown model covers calls without a model ID.",
       table(
         ["Model", ...COLUMNS],
-        (d.models || []).map((row: any) => [{ text: row.model || "Unknown model", cls: "mono" }, ...amounts(row)]),
+        (d.models || []).map((row: any) => [
+          { text: row.model || "Unknown model", cls: "mono", raw: Boolean(row.model) },
+          ...amounts(row),
+        ]),
         "No model breakdown available in this window.",
       ),
     )}`,

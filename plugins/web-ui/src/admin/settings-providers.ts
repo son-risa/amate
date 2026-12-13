@@ -8,6 +8,7 @@ const labels: Record<string, string> = {
   openai: "OpenAI Chat Completions",
   "openai-responses": "OpenAI Responses",
   anthropic: "Anthropic Messages",
+  google: "Google Gemini",
   ollama: "Ollama",
 };
 const provider = {
@@ -45,6 +46,7 @@ function openProvider(item: any = null) {
           .join("\n")
       : "",
     validate: true,
+    hasKey: !!item?.hasKey,
   };
   provider.message = "";
   provider.error = false;
@@ -61,6 +63,9 @@ function closeProvider() {
   if (dialog.open) dialog.close();
   provider.draft.key = "";
   redraw();
+}
+function fetchesModels(d: any) {
+  return d.protocol === "google" && d.validate && (!!d.key.trim() || d.hasKey);
 }
 function providerBody() {
   const d = provider.draft;
@@ -98,8 +103,13 @@ async function saveProvider() {
   if (provider.saving) return;
   const body = providerBody();
   const id = provider.draft.id.trim();
-  if (!id || !body.name || !body.baseUrl || (!body.models.length && body.protocol !== "ollama")) {
-    return fail("Provider id, name, base URL, and at least one model are required.");
+  const listsModels = fetchesModels(provider.draft) || body.protocol === "ollama";
+  if (!id || !body.name || !body.baseUrl || (!body.models.length && !listsModels)) {
+    return fail(
+      listsModels
+        ? "Provider id, name, and base URL are required."
+        : "Provider id, name, base URL, and at least one model are required.",
+    );
   }
   const revision = provider.revision;
   const session = provider.session;
@@ -143,7 +153,11 @@ function providerRows(compact: boolean) {
     (p) => p.id,
     (p) =>
       html`<tr>
-        ${[p.name + " (" + p.id + ")", labels[p.protocol] || p.protocol, p.baseUrl, compact ? String(p.models.length) : p.models.map((m: any) => m.id).join(", "), keyLabel(p, compact)].map((text) => html`<td>${text}</td>`)}
+        <td data-i18n-skip>${p.name + " (" + p.id + ")"}</td>
+        <td>${labels[p.protocol] || p.protocol}</td>
+        <td data-i18n-skip>${p.baseUrl}</td>
+        <td data-i18n-skip>${compact ? String(p.models.length) : p.models.map((m: any) => m.id).join(", ")}</td>
+        <td data-i18n-term>${keyLabel(p, compact)}</td>
         <td>
           <button class="btn" type="button" @click=${() => openProvider(p)}>Edit</button
           ><button class="btn danger" @click=${() => removeProvider(p)}>Remove</button>
@@ -156,8 +170,8 @@ export function providersCard() {
       <div class="head">
         <h2>Custom providers</h2>
         <p>
-          OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Ollama endpoints. Their models join the
-          pickers above and below.
+          OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini, and Ollama endpoints. Their
+          models join the pickers above and below.
         </p>
       </div>
       <div class="body">
@@ -199,7 +213,10 @@ function input(
       type=${ifDefined(o.type)}
       id=${"custom-provider-" + key}
       .value=${provider.draft[key] || ""}
-      @input=${(e: Event) => changeProvider(key, (e.target as HTMLInputElement).value)}
+      @input=${(e: Event) => {
+        changeProvider(key, (e.target as HTMLInputElement).value);
+        redraw();
+      }}
       ?disabled=${!!o.disabled}
       autocomplete="off"
       placeholder=${o.placeholder}
@@ -222,7 +239,9 @@ function providerDialog() {
           <h2 id="custom-provider-title">
             ${provider.editing ? "Edit " + provider.originalName : "Add custom provider"}
           </h2>
-          <p>Connect an OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, or Ollama endpoint.</p>
+          <p>
+            Connect an OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini, or Ollama endpoint.
+          </p>
         </div>
         <button
           class="project-icon-button"
@@ -249,6 +268,7 @@ function providerDialog() {
             <option value="openai">OpenAI Chat Completions</option>
             <option value="openai-responses">OpenAI Responses</option>
             <option value="anthropic">Anthropic Messages</option>
+            <option value="google">Google Gemini</option>
             <option value="ollama">Ollama</option>
           </select></label
         >
@@ -256,8 +276,11 @@ function providerDialog() {
         ${input("key", "API key", { placeholder: "Write-only; blank on edit keeps the stored key", type: "password", cls: "custom-provider-key" })}
         <label class="custom-provider-models"
           >Models
-          <span class="label-detail">one per line: id | name | context | max tokens | reasoning (true/false)</span
-          ><textarea
+          <span class="label-detail">one per line: id | name | context | max tokens | reasoning (true/false)</span>${
+            fetchesModels(provider.draft)
+              ? html`<span class="label-detail">Leave empty to fetch the Gemini models from the endpoint.</span>`
+              : ""
+          }<textarea
             id="custom-provider-models"
             .value=${provider.draft.models || ""}
             @input=${(e: Event) => changeProvider("models", (e.target as HTMLInputElement).value)}
@@ -274,7 +297,10 @@ function providerDialog() {
             type="checkbox"
             id="custom-provider-validate"
             .checked=${provider.draft.validate}
-            @change=${(e: Event) => changeProvider("validate", (e.target as HTMLInputElement).checked)}
+            @change=${(e: Event) => {
+              changeProvider("validate", (e.target as HTMLInputElement).checked);
+              redraw();
+            }}
           />
           Validate the key against the endpoint</label
         >

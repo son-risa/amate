@@ -1,4 +1,5 @@
 import { html, nothing, type TemplateResult } from "lit";
+import { t } from "./i18n.ts";
 import { live } from "lit/directives/live.js";
 import { Check, ChevronDown, ChevronRight, Plus, Sparkles, Star, X, Zap } from "lucide";
 import { icon, modelMark } from "./icons.ts";
@@ -107,12 +108,17 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
   }
 
   function focusSpeedControl(label: string): void {
-    requestAnimationFrame(() => bindings.host()?.querySelector<HTMLElement>(`button[aria-label="${label}"]`)?.focus());
+    requestAnimationFrame(() =>
+      bindings
+        .host()
+        ?.querySelector<HTMLElement>(`button[aria-label=${JSON.stringify(label)}]`)
+        ?.focus(),
+    );
   }
 
   function toggleFastMode(target: T): void {
     applyFastMode(target);
-    focusSpeedControl("Fast");
+    focusSpeedControl(t("Fast"));
   }
 
   function removeLoadoutEntry(value: string, selected: ModelOption, agent: T): void {
@@ -185,12 +191,12 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
         <span class="loadout-model-copy">
           <span class="loadout-title">
             <span class="loadout-name">${modelLabel(option)}</span>
-            ${isDefault ? html`<span class="loadout-default">my default</span>` : nothing}
+            ${isDefault ? html`<span class="loadout-default">${t("my default")}</span>` : nothing}
           </span>
           <span class="loadout-details">
             <span>${effortText(settings.effort)}</span>
-            ${isUltrafastModel(option.model.id) ? html`<span class="loadout-ultrafast-badge">${icon(Zap, 10)} Ultrafast</span>` : nothing}
-            ${settings.fast ? html`<span class="loadout-bolt" aria-label="Fast">${icon(Zap, 10)}</span>` : nothing}
+            ${isUltrafastModel(option.model.id) ? html`<span class="loadout-ultrafast-badge">${icon(Zap, 10)} ${t("Ultrafast")}</span>` : nothing}
+            ${settings.fast ? html`<span class="loadout-bolt" aria-label=${t("Fast")}>${icon(Zap, 10)}</span>` : nothing}
           </span>
         </span>
       </button>
@@ -201,8 +207,8 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
               data-default=${isDefault ? "true" : "false"}
               type="button"
               role="menuitem"
-              aria-label=${`Make ${modelLabel(option)} default`}
-              ${tip("Make default")}
+              aria-label=${t("Make {name} default", { name: modelLabel(option) })}
+              ${tip(t("Make default"))}
               @click=${async (event: MouseEvent) => {
                 const row = (event.currentTarget as HTMLElement).closest(".loadout-row");
                 await changeScopeRuntime(
@@ -222,14 +228,14 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
             </button>`
           : nothing
       }
-      ${isDefault && !canMakeDefault ? html`<span class="loadout-default-star" role="img" aria-label="My default" ${tip("My default")}>${icon(Star, 14)}</span>` : nothing}
+      ${isDefault && !canMakeDefault ? html`<span class="loadout-default-star" role="img" aria-label=${t("My default")} ${tip(t("My default"))}>${icon(Star, 14)}</span>` : nothing}
       ${
         presets && (!active || (presets.removesSelected && !onlyPreset))
           ? html`<button
               class="loadout-remove"
               type="button"
-              aria-label=${`Remove ${modelLabel(option)} from presets`}
-              ${tip("Remove from presets")}
+              aria-label=${t("Remove {name} from presets", { name: modelLabel(option) })}
+              ${tip(t("Remove from presets"))}
               @click=${() => removeLoadoutEntry(entry.value, selected, agent)}
             >
               ${icon(X, 14)}
@@ -310,7 +316,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
     return html`<div
       class="loadout-submenu"
       role="menu"
-      aria-label=${{ effort: "Effort levels", add: "Add models" }[loadoutSection]}
+      aria-label=${{ effort: t("Effort levels"), add: t("Add models") }[loadoutSection]}
       @mouseenter=${() => cancelLoadoutClose()}
       @mouseleave=${() => queueLoadoutClose()}
       @keydown=${(e: KeyboardEvent) => {
@@ -322,7 +328,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
       }}
     >
       <button class="loadout-back" type="button" @click=${() => closeLoadoutSection()}>
-        ${icon(ChevronDown, 13)} Back
+        ${icon(ChevronDown, 13)} ${t("Back")}
       </button>
       ${
         effort
@@ -348,11 +354,11 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
       ${
         loadoutSection === "add"
           ? html` <label class="loadout-search"
-                ><span class="sr-only">Search models</span>
+                ><span class="sr-only">${t("Search models")}</span>
                 <input
                   type="search"
                   data-focus-key=${`${loadoutMenuId}-search`}
-                  placeholder="Search models…"
+                  placeholder=${t("Search models…")}
                   .value=${live(composerState.menuQuery)}
                   @input=${(e: InputEvent) => {
                     const input = e.currentTarget as HTMLInputElement;
@@ -378,7 +384,11 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                       class="menu-option"
                       type="button"
                       role="menuitem"
-                      aria-label=${preset ? `Use ${modelLabel(option)}` : `Add ${modelLabel(option)} to presets`}
+                      aria-label=${
+                        preset
+                          ? t("Use {name}", { name: modelLabel(option) })
+                          : t("Add {name} to presets", { name: modelLabel(option) })
+                      }
                       data-model=${option.value}
                       @click=${() => {
                         dismissSelection();
@@ -389,8 +399,8 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                     >
                       ${modelGlyph(option)}<span class="menu-option-copy"
                         ><span>${modelLabel(option)}</span
-                        >${isUltrafastModel(option.model.id) ? html`<span class="loadout-meta">Ultrafast · 6× cost</span>` : nothing}</span
-                      ><span class="loadout-add-label" aria-hidden="true">${preset ? icon(Check, 15) : "Add"}</span>
+                        >${isUltrafastModel(option.model.id) ? html`<span class="loadout-meta">${t("Ultrafast · 6× cost")}</span>` : nothing}</span
+                      ><span class="loadout-add-label" aria-hidden="true">${preset ? icon(Check, 15) : t("Add")}</span>
                     </button>`;
                   })}
                   ${
@@ -399,7 +409,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                           class="menu-option loadout-more"
                           type="button"
                           role="menuitem"
-                          aria-label=${`Show ${hidden} more ${group.label} models`}
+                          aria-label=${t("Show {count} more {group} models", { count: hidden, group: group.label })}
                           @click=${() => {
                             expandedGroups.add(group.label);
                             bindings.redraw();
@@ -416,12 +426,12 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                               );
                           }}
                         >
-                          ${hidden} more ${icon(ChevronRight, 13)}
+                          ${t("{count} more", { count: hidden })} ${icon(ChevronRight, 13)}
                         </button>`
                       : nothing
                   }`;
               })}
-              ${matches.length ? nothing : html`<div class="loadout-empty">No models found</div>`}`
+              ${matches.length ? nothing : html`<div class="loadout-empty">${t("No models found")}</div>`}`
           : nothing
       }
     </div>`;
@@ -434,7 +444,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
     routed?: RoutedRuntime,
   ): TemplateResult {
     const selected = choice ?? catalog.options()[0];
-    if (!selected) return html`<span class="context-model-status">No models available</span>`;
+    if (!selected) return html`<span class="context-model-status">${t("No models available")}</span>`;
     const open = composerState.openMenu === "loadout";
     const entries = seededLoadout(selected);
     const ultrafastOn = isUltrafastModel(selected.model.id);
@@ -442,22 +452,43 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
     const modelSupportsFast = catalog.supportsFast(presetModelId(selected.value));
     const fastAvailable = !!choice && (!ultrafastOn || !!ultrafastTarget) && modelSupportsFast;
     const fastOn = fastAvailable && effectiveFastMode();
-    const speedLabel = (ultrafastOn && ", Ultrafast") || (fastOn && ", Fast") || "";
-    const speedTip = ultrafastOn ? "Ultrafast" : "";
-    const settingLabel = choice ? modelLabel(choice) : (bindings.emptyLabel ?? "Choose model");
+    const speedLabel = (ultrafastOn && t(", Ultrafast")) || (fastOn && t(", Fast")) || "";
+    const speedTip = ultrafastOn ? t("Ultrafast") : "";
+    const settingLabel = choice ? modelLabel(choice) : (bindings.emptyLabel ?? t("Choose model"));
     const settingAria = choice
-      ? `Model: ${settingLabel}, ${effortLabel(composerState.effortLevel)} effort${speedLabel}`
+      ? t("Model: {model}, {effort} effort{fast}", {
+          model: settingLabel,
+          effort: effortLabel(composerState.effortLevel),
+          fast: speedLabel,
+        })
       : settingLabel;
     const routedOption = routed ? catalog.options().find((option) => option.model.id === routed.modelId) : undefined;
     const routedName = routedOption ? modelLabel(routedOption) : (routed?.label ?? routed?.modelId ?? "");
     const rule = routed?.change && "rule" in routed.change ? routed.change.rule : undefined;
-    const reason = rule ? `routed by ${rule}` : "switched for this request";
-    const triggerLabel = routed
-      ? `Model: ${routedName}, ${reason}${rule ? " for this turn" : ""}; your setting is ${settingLabel}`
-      : settingAria;
-    const routedTip = routed
-      ? `${rule ? `The ${rule} rule` : "The agent"} ran this ${rule ? "turn" : "request"} on ${routedName}. Your setting is ${settingLabel}.`
-      : "";
+    const reason = rule ? t("routed by {rule}", { rule }) : t("switched for this request");
+    let triggerLabel = settingAria;
+    let routedTip = "";
+    if (routed && rule) {
+      triggerLabel = t("Model: {model}, routed by {rule} for this turn; your setting is {setting}", {
+        model: routedName,
+        rule,
+        setting: settingLabel,
+      });
+      routedTip = t("The {rule} rule ran this turn on {model}. Your setting is {setting}.", {
+        rule,
+        model: routedName,
+        setting: settingLabel,
+      });
+    } else if (routed) {
+      triggerLabel = t("Model: {model}, switched for this request; your setting is {setting}", {
+        model: routedName,
+        setting: settingLabel,
+      });
+      routedTip = t("The agent ran this request on {model}. Your setting is {setting}.", {
+        model: routedName,
+        setting: settingLabel,
+      });
+    }
     const effortSuffix = choice ? effortText(composerState.effortLevel) : "";
     const suffix = routed ? reason : effortSuffix;
     return html`<div
@@ -527,7 +558,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
               popover="manual"
               id=${loadoutMenuId}
               role="menu"
-              aria-label="Model settings"
+              aria-label=${t("Model settings")}
               @click=${(e: Event) => e.stopPropagation()}
               @mouseover=${(e: MouseEvent) => trackLoadoutHover(e)}
               @mouseleave=${() => queueLoadoutClose()}
@@ -542,7 +573,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
               }}
             >
               <div class="loadout-panel">
-                ${presets ? html`<div class="loadout-head">Presets</div>` : nothing}
+                ${presets ? html`<div class="loadout-head">${t("Presets")}</div>` : nothing}
                 <div class="loadout-list">
                   ${entries.map((entry) => loadoutRow(entry, selected, agent, entries.length === 1))}
                 </div>
@@ -573,8 +604,8 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                             openLoadoutSection("add", e.detail === 0);
                           }}
                         >
-                          <span class="loadout-icon" aria-hidden="true">${icon(Plus, 16)}</span><span>Add models</span
-                          ><span class="loadout-end">${icon(ChevronRight, 14)}</span>
+                          <span class="loadout-icon" aria-hidden="true">${icon(Plus, 16)}</span
+                          ><span>${t("Add models")}</span><span class="loadout-end">${icon(ChevronRight, 14)}</span>
                         </button>
                       </div>`
                     : nothing
@@ -607,7 +638,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                               openLoadoutSection("effort", e.detail === 0);
                             }}
                           >
-                            <span class="loadout-setting-label">Effort</span
+                            <span class="loadout-setting-label">${t("Effort")}</span
                             ><span class="loadout-setting-value"
                               >${effortText(composerState.effortLevel)}<span class="loadout-end"
                                 >${icon(ChevronRight, 14)}</span
@@ -619,15 +650,15 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                           class="loadout-setting"
                           type="button"
                           role="menuitemcheckbox"
-                          aria-label="Fast"
+                          aria-label=${t("Fast")}
                           aria-checked=${fastOn ? "true" : "false"}
                           ?disabled=${!fastAvailable}
                           @click=${() => toggleFastMode(agent)}
                         >
-                          <span class="loadout-setting-label">Fast</span>
+                          <span class="loadout-setting-label">${t("Fast")}</span>
                           <span class="loadout-setting-value">
                             <span class="loadout-shortcut"
-                              >${fastAvailable ? "⌘⇧E" : "Not supported by this model"}</span
+                              >${fastAvailable ? "⌘⇧E" : t("Not supported by this model")}</span
                             >
                             <span class="loadout-toggle ${fastOn ? "on" : ""}" aria-hidden="true">
                               <span class="loadout-knob"></span>
@@ -640,9 +671,9 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                                 class="loadout-setting loadout-ultrafast"
                                 type="button"
                                 role="menuitemcheckbox"
-                                aria-label="Ultrafast"
+                                aria-label=${t("Ultrafast")}
                                 ?disabled=${!ultrafastTarget}
-                                aria-description="Six times standard token cost. Turning on Ultrafast turns off Fast."
+                                aria-description=${t("Six times standard token cost. Turning on Ultrafast turns off Fast.")}
                                 aria-checked=${ultrafastOn ? "true" : "false"}
                                 @click=${() => {
                                   if (!ultrafastTarget) return;
@@ -650,12 +681,12 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                                     { ...activeLoadoutEntry(selected), value: ultrafastTarget.value, fast: false },
                                     agent,
                                   );
-                                  focusSpeedControl("Ultrafast");
+                                  focusSpeedControl(t("Ultrafast"));
                                 }}
                               >
-                                <span class="loadout-setting-label">${icon(Zap, 14)} Ultrafast</span>
+                                <span class="loadout-setting-label">${icon(Zap, 14)} ${t("Ultrafast")}</span>
                                 <span class="loadout-setting-value">
-                                  <span class="loadout-shortcut">6× cost</span>
+                                  <span class="loadout-shortcut">${t("6× cost")}</span>
                                   <span class="loadout-toggle ${ultrafastOn ? "on" : ""}" aria-hidden="true"
                                     ><span class="loadout-knob"></span
                                   ></span>
@@ -666,7 +697,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
                     : nothing
                 }
               </div>
-              ${bindings.showInheritAction !== false && catalog.overridden() ? html`<div class="loadout-foot"><button class="loadout-foot-btn" type="button" @click=${() => changeScopeRuntime({ inherit: true }, agent)}>${bindings.inheritLabel ?? "Use org default"}</button></div>` : nothing}
+              ${bindings.showInheritAction !== false && catalog.overridden() ? html`<div class="loadout-foot"><button class="loadout-foot-btn" type="button" @click=${() => changeScopeRuntime({ inherit: true }, agent)}>${bindings.inheritLabel ?? t("Use org default")}</button></div>` : nothing}
               ${loadoutSubmenu(agent, selected)}
             </div>`
           : nothing

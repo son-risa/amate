@@ -3,6 +3,7 @@ import { animateSwarm, aboutTiles } from "./welcome-about-tiles";
 import { SCENES, castAs, emptySlack, slackScene, webFrame } from "./welcome-about-scenes";
 import type { Me } from "./shell-state";
 import "./welcome-about.css";
+import { t } from "./i18n.ts";
 
 const SPEED = 0.55;
 
@@ -54,28 +55,28 @@ export class WelcomeAbout extends LitElement {
     return html`<section class="welcome-about" data-focus="slack" style="--about-speed:${SPEED}ms">
       <div class="W-text welcome-beat" style="--welcome-delay:0ms">
         <p class="welcome-what">
-          <button type="button" class="welcome-more-ideas" @click=${() => this.onBack?.()}>← Back to welcome</button>
+          <button type="button" class="welcome-more-ideas" @click=${() => this.onBack?.()}>
+            ← ${t("Back to welcome")}
+          </button>
         </p>
-        <h1>What is this?</h1>
+        <h1>${t("What is this?")}</h1>
         <p class="W-lead">
-          You are probably familiar with Codex, Claude Cowork, Claude Tag, Grok Bot, and others.<br /><a
+          ${t("You are probably familiar with Codex, Claude Cowork, Claude Tag, Grok Bot, and others.")}<br /><a
             href="https://github.com/yc-software/qm"
             target="_blank"
             rel="noopener"
             >QM</a
           >
-          is our open-source version. It has most of the same features, but is also wired into YC systems, with context
-          on your company. It allows us to use any model provider with minimal guardrails, and we suspect this will be
-          useful to you as well.
+          ${t("is our open-source version. It has most of the same features, but is also wired into YC systems, with context on your company. It allows us to use any model provider with minimal guardrails, and we suspect this will be useful to you as well.")}
         </p>
       </div>
       <div class="W-figs welcome-beat" style="--welcome-delay:120ms">
         <figure>
-          <figcaption>A virtual employee in Slack</figcaption>
+          <figcaption>${t("A virtual employee in Slack")}</figcaption>
           <div class="dwin slack"></div>
         </figure>
         <figure>
-          <figcaption>Multiplayer work on web, desktop and iOS</figcaption>
+          <figcaption>${t("Multiplayer work on web, desktop and iOS")}</figcaption>
           <div class="dwin web"></div>
         </figure>
       </div>

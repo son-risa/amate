@@ -126,7 +126,7 @@ beforeEach(() => {
 });
 
 test("the index puts what needs fixing first and names a returning MCP connector by its label", async () => {
-  const main = await mount((keychain) => keychain.noteConnectorResult("doordash", "connected"));
+  const main = await mount((keychain) => keychain.noteConnectorResult!("doordash", "connected"));
   assert.deepEqual(
     [...main.querySelectorAll(".kc-row")].map((row) => text(row)),
     [
@@ -155,7 +155,7 @@ test("search finds a credential by who can use it", async () => {
 });
 
 test("a credential page lists its access and revoking one grant asks first", async () => {
-  const main = await mount((keychain) => keychain.openKeychainItemById("k-stripe"));
+  const main = await mount((keychain) => keychain.openKeychainItemById!("k-stripe"));
   assert.equal(location.pathname, "/keychain/k-stripe");
   assert.deepEqual(
     [...main.querySelectorAll(".kc-access")].map((row) => text(row)),
@@ -182,13 +182,13 @@ test("a credential page lists its access and revoking one grant asks first", asy
 });
 
 test("a link to an account that is not connected stays on the index", async () => {
-  const main = await mount((keychain) => keychain.openKeychainItemById("notion"));
+  const main = await mount((keychain) => keychain.openKeychainItemById!("notion"));
   assert.equal(location.pathname, "/keychain");
   assert.ok(main.querySelector('[data-kc-item="notion"]')?.classList.contains("kc-flash"));
 });
 
 test("an account that is not connected keeps a page while it has requests", async () => {
-  const main = await mount((keychain) => keychain.openKeychainItemById("dropbox"));
+  const main = await mount((keychain) => keychain.openKeychainItemById!("dropbox"));
   assert.equal(location.pathname, "/keychain/dropbox");
   assert.match(main.textContent ?? "", /Awaiting approval\s*#billing\s*Backups/);
 });

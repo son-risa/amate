@@ -1,7 +1,8 @@
 import { startOfDay, subDays } from "date-fns";
 import { fileKind, isCode, type FileKind } from "./file-open.ts";
+import { locale, t } from "./i18n.ts";
 import { fileExtension } from "./media-layout.ts";
-import { recencyGroup } from "./session-list.ts";
+import { recentGroup } from "./session-list.ts";
 
 export interface FileItem {
   id: string;
@@ -39,13 +40,13 @@ export type FileLook =
 
 export type FileFacet = "image" | "document" | "data" | "code" | "media" | "other";
 
-export const FILE_FACETS: ReadonlyArray<[FileFacet, string]> = [
-  ["image", "Images"],
-  ["document", "Documents"],
-  ["data", "Data"],
-  ["code", "Code"],
-  ["media", "Audio & video"],
-  ["other", "Other"],
+export const FILE_FACETS: ReadonlyArray<[FileFacet, () => string]> = [
+  ["image", () => t("Images")],
+  ["document", () => t("Documents")],
+  ["data", () => t("Data")],
+  ["code", () => t("Code")],
+  ["media", () => t("Audio & video")],
+  ["other", () => t("Other")],
 ];
 
 const FACET_OF: Record<FileLook, FileFacet> = {
@@ -124,14 +125,14 @@ export function fileIsRecent(createdAt: number, now: number): boolean {
   return createdAt >= subDays(startOfDay(now), 6).getTime();
 }
 
-const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long" });
-
 function fileShelf(createdAt: number, now: number): string {
-  const recent = recencyGroup(createdAt, now);
-  if (recent !== "Older") return recent;
+  const recent = recentGroup(createdAt, now);
+  if (recent) return recent;
   const made = new Date(createdAt);
-  const month = monthFormat.format(made);
-  return made.getFullYear() === new Date(now).getFullYear() ? month : `${month} ${made.getFullYear()}`;
+  const sameYear = made.getFullYear() === new Date(now).getFullYear();
+  return new Intl.DateTimeFormat(locale(), sameYear ? { month: "long" } : { month: "long", year: "numeric" }).format(
+    made,
+  );
 }
 
 export function shelveFiles<T extends { createdAt: number }>(files: readonly T[], now: number): Array<[string, T[]]> {

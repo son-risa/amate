@@ -221,12 +221,12 @@ test("consumeState: single-use, TTL-bounded, never wholesale-wiped", () => {
   assert.equal(consumeState("state-a"), false, "a consumed state cannot be replayed");
   const exp = consumedStates.get("state-a");
   assert.ok(
-    exp !== undefined && exp <= Date.now() + 600_000,
+    exp !== undefined && exp <= Date.now() + 3_600_000,
     `replay is gated on the cookie's own wall clock (exp=${exp})`,
   );
   const remaining = consumedStates.getRemainingTTL("state-a");
   assert.ok(
-    remaining > 0 && remaining <= 1_200_000,
+    remaining > 0 && remaining <= 7_200_000,
     `consumed state must lapse after its tmp cookie is dead (ttl=${remaining})`,
   );
   assert.equal(consumeState("state-b"), true);

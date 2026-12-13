@@ -1,6 +1,8 @@
 export type LinkSegment = { kind: "text"; text: string } | { kind: "link"; href: string };
 
-const URL_RE = /https?:\/\/[^\s<>"']+/g;
+export const FULLWIDTH_URL_STOP = String.raw`\u3000-\u3002\u3008-\u3011\u3014-\u301b\uff01\uff08\uff09\uff0c\uff0e\uff1a\uff1b\uff1f\uff3b\uff3d\uff5b\uff5d\uff61-\uff64`;
+
+const URL_RE = new RegExp(String.raw`https?:\/\/[^\s<>"'${FULLWIDTH_URL_STOP}]+`, "g");
 
 function trimTrailing(url: string): string {
   let out = url;

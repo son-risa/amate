@@ -14,13 +14,13 @@ import { destinations } from "./browse";
 import { UI_BASE } from "./deep-link";
 import { resourceResults, matchResources, type ResourceHit, type ResourceSearchResponse } from "./search-resources";
 import { icon } from "./icons";
+import { brandName, t } from "./i18n.ts";
 import { isMac, modKey } from "./composer-input";
 import { swallow, swallowAs } from "../../chassis/src/errors.ts";
 import { markedNear, plainText, whenLabel } from "./chat-row";
 import { matchText } from "./search-match";
 import { markRanges, markTerms, searchTerms, termRanges, type Range } from "./text-search";
 import { peekTpl, stopPeekLoad, takePeekedPage, type PeekSubject } from "./chat-peek";
-import { brandName } from "./ui";
 
 interface ChatSearchHit {
   sessionId: string;
@@ -164,7 +164,7 @@ function allResourceHits(): ResourceHit[] {
   const shortcuts = destinations().map((d) => ({
     title: d.label,
     description: d.blurb,
-    group: "Go to",
+    group: t("Go to"),
     glyph: d.glyph,
     href: d.href,
   }));
@@ -219,7 +219,7 @@ function chatEntries(): ChatEntry[] {
     let chat = byId.get(hit.sessionId);
     if (!chat) {
       const session = sessionsState.list.find((s) => s.id === hit.sessionId) ?? null;
-      const title = session ? sessionTitle(session) : hit.title?.trim() || hit.channelName || "Untitled chat";
+      const title = session ? sessionTitle(session) : hit.title?.trim() || hit.channelName || t("Untitled chat");
       const ranges = termRanges(title, searchTerms(q));
       chat = session
         ? entryFor(session, ranges)
@@ -397,9 +397,9 @@ function matchedSeq(row: Row): number | null {
 }
 
 function enterHint(row: Row | undefined): string {
-  if (row?.kind === "more") return "show more";
-  if (row?.kind === "ask") return "ask in a new chat";
-  return row && matchedSeq(row) !== null ? "open at message" : "open";
+  if (row?.kind === "more") return t("show more");
+  if (row?.kind === "ask") return t("ask in a new chat");
+  return row && matchedSeq(row) !== null ? t("open at message") : t("open");
 }
 
 function activate(row: Row): void {
@@ -448,7 +448,7 @@ function hitSnippet(hit: ChatSearchHit): string {
 }
 
 function hitWho(hit: ChatSearchHit): string {
-  return hit.entryType === "user" ? (hit.author ?? "You") : brandName();
+  return hit.entryType === "user" ? (hit.author ?? t("You")) : brandName();
 }
 
 function hover(i: number): void {
@@ -491,7 +491,7 @@ function rowTpl(row: Row, i: number): TemplateResult {
       chat.archived ? "chat archived" : "chat",
       html`<span class="row-lead">${chatLead(chat)}</span>
         <span class="chat-search-title" dir="auto">${markRanges(chat.title, chat.ranges)}</span>
-        ${chat.archived ? html`<em class="chat-search-tag">Archived</em>` : nothing}
+        ${chat.archived ? html`<em class="chat-search-tag">${t("Archived")}</em>` : nothing}
         ${chat.context ? html`<span class="row-context">${chat.context}</span>` : nothing}
         <span class="row-when">${whenLabel(chat.at)}</span>`,
     );
@@ -510,7 +510,11 @@ function rowTpl(row: Row, i: number): TemplateResult {
     return rowButton(
       i,
       "hit more",
-      html`<span class="chat-search-who"></span>${row.count} more ${row.count === 1 ? "match" : "matches"} in this chat
+      html`<span class="chat-search-who"></span>${
+          row.count === 1
+            ? t("1 more match in this chat")
+            : t("{count} more matches in this chat", { count: row.count })
+        }
         ${icon(ChevronDown, 12)}`,
     );
   if (row.kind === "resource") {
@@ -527,14 +531,14 @@ function rowTpl(row: Row, i: number): TemplateResult {
     i,
     "chat-search-ask",
     html`<span class="row-lead">${icon(Sparkles, 14)}</span>
-      <span class="chat-search-title">Ask ${brandName()} to find <b dir="auto">“${searchState.query.trim()}”</b></span>
+      <span class="chat-search-title">${t("Ask QM to find")} <b dir="auto">“${searchState.query.trim()}”</b></span>
       <span class="chat-search-kbd">${modKey}↵</span>`,
   );
 }
 
 function listTpl(): TemplateResult {
   const q = searchState.query.trim();
-  const chatsLabel = q ? "Chats" : "Recent";
+  const chatsLabel = q ? t("Chats") : t("Recent");
   const parts: [string, TemplateResult][] = [];
   let group = "";
   rows.forEach((row, i) => {
@@ -552,11 +556,11 @@ function listTpl(): TemplateResult {
       ([key]) => key,
       ([, part]) => part,
     )}
-    ${searchState.loading ? html`<div class="chat-search-empty">Searching messages…</div>` : nothing}
-    ${searchState.failed ? html`<div class="chat-search-empty chat-search-failed">Search failed. Try again.</div>` : nothing}
-    ${empty ? html`<div class="chat-search-empty">No results match “${q}”.</div>` : nothing}
-    ${searchState.resourceFailures.length ? html`<div class="chat-search-empty chat-search-failed">Could not search: ${searchState.resourceFailures.join(", ")}. Try searching again.</div>` : nothing}
-    ${searchState.resourcesLimited || resourceHits().length < allResourceHits().length ? html`<div class="chat-search-empty">Refine your search to see more resource matches.</div>` : nothing}
+    ${searchState.loading ? html`<div class="chat-search-empty">${t("Searching messages…")}</div>` : nothing}
+    ${searchState.failed ? html`<div class="chat-search-empty chat-search-failed">${t("Search failed. Try again.")}</div>` : nothing}
+    ${empty ? html`<div class="chat-search-empty">${t("No results match “{q}”.", { q })}</div>` : nothing}
+    ${searchState.resourceFailures.length ? html`<div class="chat-search-empty chat-search-failed">${t("Could not search: {sources}. Try searching again.", { sources: searchState.resourceFailures.join(", ") })}</div>` : nothing}
+    ${searchState.resourcesLimited || resourceHits().length < allResourceHits().length ? html`<div class="chat-search-empty">${t("Refine your search to see more resource matches.")}</div>` : nothing}
   `;
 }
 
@@ -575,9 +579,9 @@ function previewTpl(): TemplateResult | typeof nothing {
   const row = rows.find((candidate) => candidate.key === searchState.previewKey);
   if (!row) return nothing;
   if (row.kind === "ask")
-    return html`<div class="peek-title">Ask ${brandName()} to find it</div>
+    return html`<div class="peek-title">${t("Ask QM to find it")}</div>
       <div class="peek-meta">
-        Starts a new chat where ${brandName()} looks for the matching chat, skill, cron or app and links it.
+        ${t("Starts a new chat where QM looks for the matching chat, skill, cron or app and links it.")}
       </div>`;
   if (row.kind === "more") return nothing;
   if (row.kind === "resource")
@@ -608,7 +612,7 @@ function paletteTpl(): TemplateResult {
       <div
         class="chat-search-palette"
         role="dialog"
-        aria-label="Search QM"
+        aria-label=${t("Search QM")}
         tabindex="-1"
         @keydown=${onPaletteKeydown}
         @focusin=${onPaletteFocus}
@@ -618,7 +622,7 @@ function paletteTpl(): TemplateResult {
           <input
             class="chat-search-input"
             type="text"
-            placeholder="Jump to a chat, or search everything…"
+            placeholder=${t("Jump to a chat, or search everything…")}
             autocomplete="off"
             spellcheck="false"
             .value=${searchState.query}
@@ -626,14 +630,14 @@ function paletteTpl(): TemplateResult {
             @keydown=${onInputKeydown}
           />
           <span class="chat-search-kbd">esc</span>
-          <button class="chat-search-cancel" type="button" @click=${closeChatSearch}>Cancel</button>
+          <button class="chat-search-cancel" type="button" @click=${closeChatSearch}>${t("Cancel")}</button>
         </div>
         <div class="chat-search-body">
-          <div class="chat-search-results" role="listbox" aria-label="Results">${listTpl()}</div>
+          <div class="chat-search-results" role="listbox" aria-label=${t("Results")}>${listTpl()}</div>
           <aside class="chat-search-preview">${previewTpl()}</aside>
         </div>
         <div class="chat-search-foot">
-          <span><span class="chat-search-kbd">↑↓</span> navigate</span>
+          <span><span class="chat-search-kbd">↑↓</span> ${t("navigate")}</span>
           <span><span class="chat-search-kbd">↵</span> ${enterHint(rows[selIndex()])}</span>
           ${ask >= 0 ? rowTpl(rows[ask]!, ask) : nothing}
         </div>

@@ -3,6 +3,7 @@ import { Check, Circle, CircleAlert, TriangleAlert, type IconNode } from "lucide
 import { connectorLogo } from "./connector-logo";
 import { icon } from "./icons";
 import type { ConnectionService } from "./connection-picker";
+import { t } from "./i18n.ts";
 
 export type ConnectionOutcome = "" | "checking" | "success" | "cancelled" | "failed" | "expired";
 
@@ -42,10 +43,10 @@ function status(at: ConnectionStanding): Status {
   if (at.working) return { text: at.working, tone: "muted" };
   if (at.problem) return { text: at.problem, tone: "error", mark: CircleAlert };
   if (at.outcome === "failed") return { text: at.notice, tone: "error", mark: CircleAlert };
-  if (at.connected && !at.stale) return { text: "Connected", tone: "success", mark: Check };
+  if (at.connected && !at.stale) return { text: t("Connected"), tone: "success", mark: Check };
   if (at.outcome === "cancelled" || at.outcome === "expired") return { text: at.notice, tone: "muted", mark: Circle };
-  if (at.stale) return { text: "Needs new permissions", tone: "warning", mark: TriangleAlert };
-  return { text: "Not connected", tone: "muted", mark: Circle };
+  if (at.stale) return { text: t("Needs new permissions"), tone: "warning", mark: TriangleAlert };
+  return { text: t("Not connected"), tone: "muted", mark: Circle };
 }
 
 export function connectionActions(
@@ -55,10 +56,13 @@ export function connectionActions(
   disconnect?: () => void,
   add?: () => void,
 ): TemplateResult {
-  const action = (label: string, run: () => void, style: string, aria = `${label} ${name}`) =>
+  const action = (label: string, aria: string, run: () => void, style: string) =>
     html`<button type="button" class=${style} aria-label=${aria} ?disabled=${busy} @click=${run}>${label}</button>`;
-  return html`${add ? action("Add account", add, "kc-text-action", `Add another ${name} account`) : nothing}${reconnect ? action("Reconnect", reconnect, "kc-text-action") : nothing}${
-    disconnect ? action("Disconnect", disconnect, "kc-text-action danger") : nothing
+  const who = String(name);
+  return html`${add ? action(t("Add account"), t("Add another {service} account", { service: who }), add, "kc-text-action") : nothing}${reconnect ? action(t("Reconnect"), t("Reconnect {service}", { service: who }), reconnect, "kc-text-action") : nothing}${
+    disconnect
+      ? action(t("Disconnect"), t("Disconnect {service}", { service: who }), disconnect, "kc-text-action danger")
+      : nothing
   }`;
 }
 
@@ -77,10 +81,21 @@ export function connectionCard(
   const settled = at.checked;
   let next: TemplateResult | typeof nothing = nothing;
   if (settled && at.stale && at.reconnect)
-    next = button("Reconnect", `Reconnect ${service.name}`, at.reconnect, "btn primary");
+    next = button(
+      t("Reconnect"),
+      t("Reconnect {service}", { service: String(service.name) }),
+      at.reconnect,
+      "btn primary",
+    );
   else if (settled && !at.connected && at.outcome === "failed")
-    next = button("Try again", `Try connecting ${service.name} again`, at.connect, "btn primary");
-  else if (settled && !at.connected) next = button("Connect", `Connect ${service.name}`, at.connect, "btn primary");
+    next = button(
+      t("Try again"),
+      t("Try connecting {service} again", { service: String(service.name) }),
+      at.connect,
+      "btn primary",
+    );
+  else if (settled && !at.connected)
+    next = button(t("Connect"), t("Connect {service}", { service: String(service.name) }), at.connect, "btn primary");
   const looks = ["connector-widget", "connection-card"];
   if (next === nothing && !at.recheck && tone !== "error") looks.push("compact");
   if (!pending) {
@@ -103,7 +118,7 @@ export function connectionCard(
       <small class="connection-card-status" role="status">${mark ? icon(mark, 12) : nothing}${text}</small>
     </span>
     <span class="connection-card-actions"
-      >${settled ? connectionActions(service.name, busy, at.outcome === "failed" && !at.stale ? at.reconnect : undefined, at.disconnect, tone === "success" ? at.add : undefined) : nothing}${at.recheck ? button("Check again", `Check ${service.name} again`, at.recheck) : nothing}${next}</span
+      >${settled ? connectionActions(service.name, busy, at.outcome === "failed" && !at.stale ? at.reconnect : undefined, at.disconnect, tone === "success" ? at.add : undefined) : nothing}${at.recheck ? button(t("Check again"), t("Check {service} again", { service: String(service.name) }), at.recheck) : nothing}${next}</span
     >
   </div>`;
 }

@@ -6,6 +6,7 @@ import { isLinkedRootConversation } from "./session-list.ts";
 import type { ConvCtx, Conversation } from "./conv-types.ts";
 import { appState } from "./shell-state.ts";
 import { icon } from "./icons.ts";
+import { t } from "./i18n.ts";
 import { reportHandledError } from "./browser-errors.ts";
 import { errMessage, swallow } from "../../chassis/src/errors.ts";
 
@@ -283,13 +284,13 @@ function drawHead(panel: Panel): void {
   panel.el.classList.toggle("collapsed", !open);
   panel.el.classList.toggle("pinned", canvas.pinned);
   render(
-    html`<span class="ui-canvas-title" title="Written by the agent. Its code runs in this page with your session."
-        >${panel.sessionId === ALWAYS_ON ? "Always-on" : "Canvas"}</span
+    html`<span class="ui-canvas-title" title=${t("Written by the agent. Its code runs in this page with your session.")}
+        >${panel.sessionId === ALWAYS_ON ? t("Always-on") : t("Canvas")}</span
       >
       <button
         class="icon-btn compact"
         aria-pressed=${canvas.pinned}
-        title=${canvas.pinned ? "Unpin canvas" : "Pin canvas open"}
+        title=${canvas.pinned ? t("Unpin canvas") : t("Pin canvas open")}
         @click=${() => void update(panel, { pinned: !canvas.pinned })}
       >
         ${icon(canvas.pinned ? PinOff : Pin, 13)}
@@ -300,7 +301,7 @@ function drawHead(panel: Panel): void {
           : html`<button
               class="icon-btn compact"
               aria-expanded=${open}
-              title=${open ? "Collapse canvas" : "Expand canvas"}
+              title=${open ? t("Collapse canvas") : t("Expand canvas")}
               @click=${() => {
                 panel.expanded = !open;
                 drawHead(panel);
@@ -309,7 +310,7 @@ function drawHead(panel: Panel): void {
               ${icon(open ? ChevronUp : ChevronDown, 13)}
             </button>`
       }
-      <button class="icon-btn compact" title="Close canvas" @click=${() => void update(panel, { dismiss: true })}>
+      <button class="icon-btn compact" title=${t("Close canvas")} @click=${() => void update(panel, { dismiss: true })}>
         ${icon(X, 13)}
       </button>`,
     panel.head,

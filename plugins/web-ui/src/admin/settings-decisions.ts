@@ -146,7 +146,7 @@ const field = (
 const select = (label: string, value: string, values: readonly string[], set: (v: string) => void) =>
   html`<label
     >${label}<select @change=${(e: Event) => (set((e.target as HTMLSelectElement).value), redraw())}>
-      ${values.map((v) => html`<option value=${v} .selected=${v === value}>${v}</option>`)}
+      ${values.map((v) => html`<option value=${v} .selected=${v === value} data-i18n-skip>${v}</option>`)}
     </select></label
   >`;
 const row = (label: string, onEdit: () => void, onRemove: () => void) =>
