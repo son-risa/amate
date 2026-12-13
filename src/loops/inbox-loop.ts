@@ -1,6 +1,8 @@
 import type { Loop } from "./types.ts";
 import { scopeId } from "../types.ts";
 import type { LoopStore } from "./loop-store.ts";
+import { outlookAdapter } from "./sources/outlook.ts";
+import { tokenFor, type ConnectorTokenSource } from "./sources/adapter.ts";
 import { latestOwnedFile, type FileArtifactStore } from "../files/file-artifact-store.ts";
 import { promptText } from "../util/text.ts";
 
@@ -15,7 +17,10 @@ export const EMAIL_VOICE_PROFILE_NAME = "email-voice-profile.md";
 const INBOX_SOURCE_NAMES = {
   gmail: { loopName: "Email", name: "Gmail" },
   slack: { loopName: "Slack", name: "Slack" },
+  outlook: { loopName: "Outlook", name: "Outlook" },
 } as const;
+
+const EMAIL_SOURCES: ReadonlySet<string> = new Set(["gmail", "outlook"]);
 
 export type InboxSourceId = keyof typeof INBOX_SOURCE_NAMES;
 
@@ -41,14 +46,21 @@ export function inboxPlaybook(source: string, voiceProfile?: string): string {
   ].join("\n");
 }
 
-export async function ensureDefaultInboxLoops(store: LoopStore, owner: string): Promise<Loop[]> {
+export async function ensureInboxLoops(
+  store: LoopStore,
+  owner: string,
+  tokens: ConnectorTokenSource | undefined,
+): Promise<Loop[]> {
+  const outlook = Boolean(tokens && (await tokenFor(tokens, outlookAdapter.host, owner)));
+  const existing = await store.list();
   const loops: Loop[] = [];
   for (const [source, { loopName: name }] of Object.entries(INBOX_SOURCE_NAMES)) {
-    const existing = (await store.list()).find(
+    if (source === "outlook" && !outlook) continue;
+    const found = existing.find(
       (loop) => loop.ownerScopeId === scopeId("personal", owner) && loop.surface === `inbox:${source}`,
     );
-    if (existing) {
-      loops.push(existing);
+    if (found) {
+      loops.push(found);
       continue;
     }
     const { loop } = await store.create({
@@ -68,15 +80,19 @@ export async function ensureDefaultInboxLoops(store: LoopStore, owner: string): 
   return loops;
 }
 
+export function ensureDefaultInboxLoops(store: LoopStore, owner: string): Promise<Loop[]> {
+  return ensureInboxLoops(store, owner, undefined);
+}
+
 export function inboxSource(loop: Loop): InboxSourceId | undefined {
   const source = loop.surface?.startsWith("inbox:") ? loop.sources?.[0] : undefined;
-  return source && source in INBOX_SOURCE_NAMES ? (source as InboxSourceId) : undefined;
+  return source && Object.hasOwn(INBOX_SOURCE_NAMES, source) ? (source as InboxSourceId) : undefined;
 }
 
 export async function loadInboxVoiceProfile(
   files: Pick<FileArtifactStore, "listOwnedByScopes" | "open">,
   loop: Loop,
 ): Promise<string | undefined> {
-  if (inboxSource(loop) !== "gmail") return undefined;
+  if (!EMAIL_SOURCES.has(inboxSource(loop) ?? "")) return undefined;
   return (await latestOwnedFile(files, scopeId("personal", loop.owner), EMAIL_VOICE_PROFILE_NAME))?.text || undefined;
 }

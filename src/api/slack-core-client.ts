@@ -8,6 +8,7 @@ import {
   type SlackSessionStatusState,
 } from "../slack/session-status.ts";
 import { decideAppAccess } from "../slack/deploy-access.ts";
+import type { Translate } from "../util/i18n.ts";
 import type { IdentityService } from "../identity/identity-service.ts";
 import type { ActorAssertion } from "../types.ts";
 import type { KeychainApprovals } from "../credentials/keychain-approval.ts";
@@ -157,6 +158,7 @@ export type { SurfaceContextRequest };
 export interface SlackCoreClientDeps {
   shutdown?: () => AbortSignal;
   identity: IdentityService;
+  t: Translate;
   keychainApprovals?: KeychainApprovals;
   taskAcknowledgements?: DurableMap<TaskAckState>;
   sessionStatus?: DurableMap<SlackSessionStatusState>;
@@ -189,7 +191,7 @@ export function createSlackCoreClient(deps: SlackCoreClientDeps): SlackCoreClien
     invitedExternal: (email) =>
       deps.identity.externalMember(email) !== undefined && deps.identity.classify(email).type === "internal",
     decideAppAccess: (value, actor, approve) =>
-      decideAppAccess(ambientTenant(), deps.app, deps.identity, value, actor, approve),
+      decideAppAccess(ambientTenant(), deps.app, deps.identity, value, actor, approve, deps.t),
     ...(deps.keychainApprovals ? { keychainApprovals: deps.keychainApprovals } : {}),
     ...(deps.taskAcknowledgements
       ? {
@@ -201,7 +203,7 @@ export function createSlackCoreClient(deps: SlackCoreClientDeps): SlackCoreClien
       : {}),
     ...(deps.sessionStatus
       ? {
-          sessionStatus: createSlackSessionStatus(deps.sessionStatus, lease, deps.runs, Date.now, {
+          sessionStatus: createSlackSessionStatus(deps.sessionStatus, lease, deps.runs, deps.t, Date.now, {
             ...deps.statusActivity,
             persona: (runId) => deps.turnStream.persona(runId),
           }),

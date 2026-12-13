@@ -43,7 +43,7 @@ export async function modelAuthStatus(deps: ApiCtx["deps"], principal: string) {
 async function getStatus(ctx: ApiCtx): Promise<void> {
   const principal = caller(ctx);
   if (!principal) return sendJson(ctx.res, 401, { error: "unauthorized" });
-  return sendJson(ctx.res, 200, await modelAuthStatus(ctx.deps, principal));
+  return sendJson(ctx.res, 200, { principalId: principal, ...(await modelAuthStatus(ctx.deps, principal)) });
 }
 
 async function setAccount(ctx: ApiCtx): Promise<void> {
@@ -149,17 +149,17 @@ async function chatgptPoll(ctx: ApiCtx): Promise<void> {
     const result = await pollChatGPTLogin(deviceAuthId, userCode);
     if (result === "pending") return sendJson(ctx.res, 200, { status: "pending" });
     await ctx.deps.userModelCredentials.setOAuth(principal, "openai", result);
-    audit(ctx, {
-      principalId: principal,
-      action: "user-model-auth.oauth",
-      resource: "openai",
-      scopeLabel: principal,
-    });
-    return sendJson(ctx.res, 200, { status: "connected" });
   } catch (e) {
     console.warn(`[user-model-auth] chatgpt poll failed: ${errMessage(e)}`);
     return sendJson(ctx.res, 502, { error: "oauth_poll_failed", message: errMessage(e) });
   }
+  audit(ctx, {
+    principalId: principal,
+    action: "user-model-auth.oauth",
+    resource: "openai",
+    scopeLabel: principal,
+  });
+  return sendJson(ctx.res, 200, { status: "connected" });
 }
 
 async function claudeStart(ctx: ApiCtx): Promise<void> {
@@ -177,17 +177,17 @@ async function claudeComplete(ctx: ApiCtx): Promise<void> {
   try {
     const tokens = await completeClaudeLogin(code, verifier);
     await ctx.deps.userModelCredentials.setOAuth(principal, "anthropic", tokens);
-    audit(ctx, {
-      principalId: principal,
-      action: "user-model-auth.oauth",
-      resource: "anthropic",
-      scopeLabel: principal,
-    });
-    return sendJson(ctx.res, 200, { ok: true });
   } catch (e) {
     console.warn(`[user-model-auth] claude complete failed: ${errMessage(e)}`);
     return sendJson(ctx.res, 502, { error: "oauth_complete_failed", message: errMessage(e) });
   }
+  audit(ctx, {
+    principalId: principal,
+    action: "user-model-auth.oauth",
+    resource: "anthropic",
+    scopeLabel: principal,
+  });
+  return sendJson(ctx.res, 200, { ok: true });
 }
 
 export const userModelAuthRoutes: ReadonlyArray<Route<ApiCtx>> = [

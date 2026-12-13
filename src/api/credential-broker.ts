@@ -1,6 +1,5 @@
 import type { Tenant } from "../tenants/context.ts";
 import { isComposioHost, KeychainError } from "../credentials/keychain.ts";
-import { errMessage } from "../util/errors.ts";
 import { PrivateNetworkAddressError, publicFetch } from "../util/network.ts";
 import { createExactSecretValueMasker } from "../security/secret-masking.ts";
 import { redactSecrets } from "../../plugins/chassis/src/redact-secrets.ts";
@@ -14,17 +13,23 @@ import {
 } from "../directory/person.ts";
 import type { CapabilityClaims } from "../auth/capability-token.ts";
 import type { ScopeId } from "../types.ts";
+import { errMessage, reportFailure } from "../util/errors.ts";
 import type { CredentialUsageSink } from "../admin/credential-usage-sink.ts";
-import type { DecryptedServiceCredential, ServiceCredentialReader } from "../credentials/keychain.ts";
+import {
+  isValidCredentialSlug,
+  type DecryptedServiceCredential,
+  type ServiceCredentialReader,
+} from "../credentials/keychain.ts";
 import { credentialInjectionError, credentialRequestHeaders } from "../credentials/credential-injection.ts";
 import { autoPilotMergeCheck, mergeStatus, type MergeTarget } from "../auto-pilot/merge-gate.ts";
 import { enqueuePull, type GitHubRequest } from "../auto-pilot/github-merge.ts";
 import { describeMerge } from "../auto-pilot/merge-consent.ts";
 import type { ReviewStore } from "../auto-pilot/review.ts";
 
-export interface BrokerFetchResponse {
+interface BrokerFetchResponse {
   status: number;
   contentType?: string;
+  retryAfter?: string;
   text(): Promise<string>;
 }
 
@@ -43,9 +48,67 @@ export const realBrokerFetch: BrokerFetch = async (url, init) => {
   return {
     status: r.status,
     ...(r.headers.get("content-type") ? { contentType: r.headers.get("content-type")! } : {}),
+    ...(r.headers.get("retry-after") ? { retryAfter: r.headers.get("retry-after")! } : {}),
     text: () => r.text(),
   };
 };
+
+export type UpstreamOutcome = "ok" | "error";
+
+export function upstreamOutcome(status: number): UpstreamOutcome {
+  if (status === 401 || status === 403 || status === 429 || (status >= 500 && status < 600)) return "error";
+  return "ok";
+}
+
+export interface UpstreamRelay {
+  result: BrokerResult;
+  upstreamStatus: number | null;
+  outcome: UpstreamOutcome;
+  error?: unknown;
+}
+
+export async function relayToUpstream(
+  fetchImpl: BrokerFetch,
+  url: string,
+  init: { method: string; headers: Record<string, string>; body?: string },
+  unreachable: string,
+  secret: string,
+): Promise<UpstreamRelay> {
+  let resp: BrokerFetchResponse;
+  let text: string;
+  try {
+    resp = await fetchImpl(url, init);
+    text = await resp.text();
+  } catch (e) {
+    reportFailure(
+      "broker: upstream unreachable",
+      brokerReportableError(e, secret),
+      `${init.method} ${new URL(url).host}`,
+    );
+    return {
+      result: { status: 502, json: { error: "upstream_unreachable", message: unreachable } },
+      upstreamStatus: null,
+      outcome: "error",
+      error: e,
+    };
+  }
+  const truncated = text.length > MAX_RESPONSE_BYTES;
+  if (truncated) text = text.slice(0, MAX_RESPONSE_BYTES);
+  return {
+    result: {
+      status: 200,
+      json: {
+        status: resp.status,
+        ...(resp.contentType ? { contentType: resp.contentType } : {}),
+        ...(resp.retryAfter ? { retryAfter: resp.retryAfter } : {}),
+        body: text,
+        ...(truncated ? { truncated: true } : {}),
+      },
+    },
+    upstreamStatus: resp.status,
+    outcome: upstreamOutcome(resp.status),
+  };
+}
 
 export interface BrokerRequest {
   mergeStatusFor?: unknown;
@@ -85,20 +148,6 @@ export function callerHeaders(raw: unknown): Record<string, string> {
   return caller;
 }
 
-export async function relayedResult(resp: BrokerFetchResponse): Promise<BrokerResult> {
-  const text = await resp.text();
-  const truncated = text.length > MAX_RESPONSE_BYTES;
-  return {
-    status: 200,
-    json: {
-      status: resp.status,
-      ...(resp.contentType ? { contentType: resp.contentType } : {}),
-      body: truncated ? text.slice(0, MAX_RESPONSE_BYTES) : text,
-      ...(truncated ? { truncated: true } : {}),
-    },
-  };
-}
-
 export function upstreamStatus(result: BrokerResult): number {
   return (result.json as { status?: number }).status ?? result.status;
 }
@@ -107,6 +156,12 @@ export const UPSTREAM_UNREACHABLE: BrokerResult = {
   status: 502,
   json: { error: "upstream_unreachable", message: "the credential's host could not be reached" },
 };
+
+export function brokerReportableError(err: unknown, secret: string): Error {
+  const redacted = new Error(brokerAuditError(err, secret));
+  if (err instanceof Error) redacted.name = err.name;
+  return redacted;
+}
 
 export function brokerAuditError(err: unknown, secret: string): string {
   const trimmed = secret.trim();
@@ -362,6 +417,17 @@ export async function brokerCredentialCall(opts: {
   const method = (typeof body.method === "string" ? body.method : "GET").toUpperCase();
   const rawUrl = typeof body.url === "string" ? body.url : "";
 
+  const auditDenied = (resource: string, code: string): void => {
+    opts.audit?.({
+      principalId: claims.actorId,
+      action: "credential.broker.denied",
+      resource,
+      scopeLabel: claims.scopeId,
+      status: "denied",
+      detail: code,
+    });
+  };
+
   const deny = (httpStatus: number, code: string, message: string, host: string): BrokerResult => {
     opts.usage?.record(tenant, {
       slug,
@@ -370,22 +436,26 @@ export async function brokerCredentialCall(opts: {
       scopeLabel: claims.scopeId,
       principalId: claims.actorId,
     });
-    opts.audit?.({
-      principalId: claims.actorId,
-      action: "credential.broker.denied",
-      resource: slug || "(none)",
-      scopeLabel: claims.scopeId,
-      status: "denied",
-      detail: code,
-    });
+    auditDenied(slug || "(none)", code);
+    return { status: httpStatus, json: { error: code, message } };
+  };
+
+  const reject = (httpStatus: number, code: string, message: string, resource: string): BrokerResult => {
+    auditDenied(resource, code);
     return { status: httpStatus, json: { error: code, message } };
   };
 
   if (!slug || !rawUrl) {
-    return { status: 400, json: { error: "bad_request", message: "credential (slug) and url are required" } };
+    return reject(400, "bad_request", "credential (slug) and url are required", "(malformed)");
+  }
+  if (!isValidCredentialSlug(slug) && !(Array.isArray(claims.credentials) && claims.credentials.includes(slug))) {
+    return reject(400, "bad_request", "credential must be a slug (a-z, 0-9, -)", "(malformed)");
   }
   const grant = await grantedCredential(claims, slug, reader, orgScopeId, opts.appBorrows);
-  if (!grant.rec) return deny(grant.status, grant.code, grant.message, grant.host);
+  if (!grant.rec)
+    return grant.code === "not_entitled"
+      ? reject(grant.status, grant.code, grant.message, slug)
+      : deny(grant.status, grant.code, grant.message, grant.host);
   const { rec, actor } = grant;
   let parsed: URL;
   try {
@@ -398,11 +468,16 @@ export async function brokerCredentialCall(opts: {
   const request = async (url: URL, init: Parameters<BrokerFetch>[1]): Promise<BrokerResult> => {
     const capDenial = await admitBrokerDailyCall(tenant, slug, rec, opts.usage);
     if (capDenial) return deny(capDenial.status, capDenial.code, capDenial.message, capDenial.host);
-    let resp: BrokerFetchResponse;
-    try {
-      resp = await fetchImpl(url.toString(), init);
-    } catch (err) {
-      if (err instanceof PrivateNetworkAddressError) return deny(403, "host_not_allowed", err.message, rec.host);
+    const relay = await relayToUpstream(
+      fetchImpl,
+      url.toString(),
+      init,
+      "the credential's host could not be reached",
+      rec.secret,
+    );
+    if (relay.upstreamStatus === null) {
+      if (relay.error instanceof PrivateNetworkAddressError)
+        return deny(403, "host_not_allowed", relay.error.message, rec.host);
       opts.usage?.record(tenant, {
         slug,
         host: rec.host,
@@ -416,28 +491,31 @@ export async function brokerCredentialCall(opts: {
         resource: slug,
         scopeLabel: claims.scopeId,
         status: "error",
-        detail: brokerAuditError(err, rec.secret),
+        detail: brokerAuditError(relay.error, rec.secret),
       });
-      return UPSTREAM_UNREACHABLE;
+      return relay.result;
     }
-    const result = await relayedResult(resp);
     opts.usage?.record(tenant, {
       slug,
       host: rec.host,
-      status: "ok",
-      upstreamStatus: resp.status,
+      status: relay.outcome,
+      upstreamStatus: relay.upstreamStatus,
       scopeLabel: claims.scopeId,
       principalId: claims.actorId,
     });
+    const detail = [
+      ...(claims.deployment ? [`deployment:${claims.deployment}`] : []),
+      ...(relay.outcome === "ok" ? [] : [`upstream ${relay.upstreamStatus}`]),
+    ].join("; ");
     opts.audit?.({
       principalId: claims.actorId,
       action: "credential.broker.use",
       resource: slug,
       scopeLabel: claims.scopeId,
-      status: "ok",
-      ...(claims.deployment ? { detail: `deployment:${claims.deployment}` } : {}),
+      status: relay.outcome,
+      ...(detail ? { detail } : {}),
     });
-    return result;
+    return relay.result;
   };
   const github: GitHubRequest = async (path, payload) => {
     const url = new URL(path, "https://api.github.com");

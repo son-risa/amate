@@ -6,7 +6,7 @@ import { createCoreSearch, type BackendSearchHit, type CoreSearch, type SearchBa
 import { createIntersectionBackend } from "../search/backends.ts";
 import { matchesSearchTerms, searchSnippet, searchTerms } from "../sessions/entry-search.ts";
 import type { SessionSearchRoom } from "../sessions/session-store.ts";
-import { conversationWebUrl } from "../util/conversation-links.ts";
+import { conversationWebUrl, fileWebUrlFor } from "../util/conversation-links.ts";
 import { collectBytes } from "../util/bytes.ts";
 import { errMessage, swallowAs } from "../util/errors.ts";
 import type { App, AppDeps } from "./app-types.ts";
@@ -135,11 +135,13 @@ function fileBackend(deps: AppDeps, app: App, helpers: AppHelpers, roomAudience?
           if (!matchesSearchTerms(text, terms)) continue;
           if (request.capability && !(await open.canView(file.id))) continue;
         }
+        const url = fileWebUrlFor({ portalUrl: deps.publicWebUrl, publicUrl: deps.publicUrl }, file.id);
         hits.push({
           id: file.id,
           type: "file",
           title: file.name,
           snippet: searchSnippet(text, terms),
+          ...(url ? { url } : {}),
           createdAt: file.createdAt,
           metadata: { ownerScopeId: file.ownerScopeId, sizeBytes: file.sizeBytes, direction: file.direction },
         });

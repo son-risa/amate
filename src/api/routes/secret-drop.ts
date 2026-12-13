@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { ServerResponse } from "node:http";
 import { orgId as configOrgId } from "../../config.ts";
+import { translatorFor, type Translate } from "../../util/i18n.ts";
 import {
   botWorkInPersonsName,
   mintCapabilityToken,
@@ -35,11 +36,6 @@ import {
   verifiedConversationSpeaker,
 } from "./shared.ts";
 import { reportFailureAs, swallow } from "../../util/errors.ts";
-
-const KEYCHAIN_HELP =
-  "What you enter goes straight to the keychain over TLS and is encrypted at rest. It is never shown in chat. This link works once.";
-const BRAIN_HELP =
-  "What you enter goes straight to QM's memory registry over TLS and is encrypted at rest. Only QM's core uses it, to call this brain; it never reaches chat, the keychain or the agent's computer. This link works once.";
 
 function dropGone(reason: "not_found" | "expired"): string {
   return reason === "expired"
@@ -97,7 +93,7 @@ ${content}
 </html>`;
 }
 
-const DROP_FORM_SCRIPT = `const f=document.getElementById('f');f.onsubmit=async(e)=>{e.preventDefault();const inputs=[...f.querySelectorAll('input')];const go=document.getElementById('go');go.disabled=true;const keyed=inputs.filter((el)=>el.dataset.key);const body=keyed.length?{values:Object.fromEntries(keyed.map((el)=>[el.dataset.key,el.value]))}:{secret:inputs[0].value};const r=await fetch('/drop/'+encodeURIComponent(f.dataset.drop)+location.search,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});inputs.forEach(el=>el.value='');if(r.ok){f.remove();document.getElementById('done').textContent='Received — you can close this tab and return to the conversation.';}else{const m=(await r.json().catch(()=>null))?.message;document.getElementById('done').textContent=m?'Could not save: '+m:'Could not save (the link may have expired, been used, or was missing a field).';go.disabled=false;}};`;
+const DROP_FORM_SCRIPT = `const f=document.getElementById('f');f.onsubmit=async(e)=>{e.preventDefault();const inputs=[...f.querySelectorAll('input')];const go=document.getElementById('go');go.disabled=true;const keyed=inputs.filter((el)=>el.dataset.key);const body=keyed.length?{values:Object.fromEntries(keyed.map((el)=>[el.dataset.key,el.value]))}:{secret:inputs[0].value};const r=await fetch('/drop/'+encodeURIComponent(f.dataset.drop)+location.search,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});inputs.forEach(el=>el.value='');const done=document.getElementById('done');if(r.ok){f.remove();done.textContent=done.dataset.received;}else{const m=(await r.json().catch(()=>null))?.message;done.textContent=m?done.dataset.failed+' '+m:done.dataset.failedUnknown;go.disabled=false;}};`;
 const DROP_PAGE_CSP = `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${createHash("sha256").update(DROP_FORM_SCRIPT).digest("base64")}'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`;
 
 function sendDropPage(res: ServerResponse, status: number, html: string): void {
@@ -130,15 +126,18 @@ function parseDropFields(raw: unknown): SecretDropField[] | undefined | "invalid
   return out;
 }
 
-function formFields(fields?: SecretDropField[]): Array<{ key: string | null; label: string; secret: boolean }> {
+function formFields(
+  t: Translate,
+  fields?: SecretDropField[],
+): Array<{ key: string | null; label: string; secret: boolean }> {
   if (fields?.length) return fields.map((f) => ({ key: f.key, label: f.label ?? f.key, secret: f.secret !== false }));
-  return [{ key: null, label: "Paste the secret here", secret: true }];
+  return [{ key: null, label: t("Paste the secret here"), secret: true }];
 }
 
-function dropNotYoursHtml(): string {
+function dropNotYoursHtml(t: Translate): string {
   return dropPage(
-    "Not your link",
-    `<h1 id="title">This link is for someone else</h1><p>This credential request was created for a different teammate. If it was meant for you, sign in as yourself and open it again.</p>`,
+    t("Not your link"),
+    `<h1 id="title">${escapeHtml(t("This link is for someone else"))}</h1><p>${escapeHtml(t("This credential request was created for a different teammate. If it was meant for you, sign in as yourself and open it again."))}</p>`,
   );
 }
 
@@ -212,24 +211,33 @@ interface DropDisclosure {
   replaces?: number;
 }
 
-function dropDisclosureHtml(service: string, d: DropDisclosure): string {
-  const where = d.conversation ? escapeHtml(d.conversation) : "this conversation";
+function withCode(translated: string, code: string): string {
+  const [before = "", after = ""] = translated.split("\u0000");
+  return `${escapeHtml(before)}<code>${escapeHtml(code)}</code>${escapeHtml(after)}`;
+}
+
+function dropDisclosureHtml(t: Translate, service: string, d: DropDisclosure): string {
+  const where = d.conversation ?? t("this conversation");
   const lines = [
-    d.host ? `It is only sent to <code>${escapeHtml(d.host)}</code>.` : "",
-    d.grantMode === "standing" ? `Everyone in ${where} can use it until you revoke it.` : "",
-    d.grantMode === "once" ? `${where} can use it once.` : "",
+    d.host ? withCode(t("It is only sent to {host}.", { host: "\u0000" }), d.host) : "",
+    d.grantMode === "standing" ? escapeHtml(t("Everyone in {where} can use it until you revoke it.", { where })) : "",
+    d.grantMode === "once" ? escapeHtml(t("{where} can use it once.", { where })) : "",
     d.replaces
-      ? `It replaces your <code>${escapeHtml(service)}</code> credential saved ${escapeHtml(utcStamp(d.replaces))}.`
+      ? withCode(
+          t("It replaces your {service} credential saved {when}.", { service: "\u0000", when: utcStamp(d.replaces) }),
+          service,
+        )
       : "",
   ].filter(Boolean);
   return lines.length
-    ? `<div class="request"><p>Where it goes:</p>${lines.map((l) => `<strong>${l}</strong>`).join("")}</div>`
+    ? `<div class="request"><p>${escapeHtml(t("Where it goes:"))}</p>${lines.map((l) => `<strong>${l}</strong>`).join("")}</div>`
     : "";
 }
 
 const utcStamp = (at: number) => new Date(at).toISOString().slice(0, 19).replace("T", " ") + " UTC";
 
 function dropFormHtml(
+  t: Translate,
   dropId: string,
   rec: { service: string; purpose: string; fields?: SecretDropField[]; createdAt?: number } | null,
   brain?: BrainDestination,
@@ -237,46 +245,48 @@ function dropFormHtml(
 ): string {
   if (!rec) {
     return dropPage(
-      "Secret drop",
-      `<h1 id="title">This link has expired</h1><p>Secret-drop links are single-use. Ask the agent for a fresh one.</p>`,
+      t("Secret drop"),
+      `<h1 id="title">${escapeHtml(t("This link has expired"))}</h1><p>${escapeHtml(t("Secret-drop links are single-use. Ask the agent for a fresh one."))}</p>`,
     );
   }
-  const service_ = escapeHtml(rec.service);
   const purpose_ = escapeHtml(rec.purpose);
   const requested_ = escapeHtml(
     [
-      "Requested",
-      disclosure.requester ? `by ${disclosure.requester}` : "",
-      disclosure.conversation ? `in ${disclosure.conversation}` : "",
+      disclosure.requester ? t("Requested by {requester}", { requester: disclosure.requester }) : t("Requested"),
+      disclosure.conversation ? t("in {conversation}", { conversation: disclosure.conversation }) : "",
       rec.createdAt ? utcStamp(rec.createdAt) : "",
     ]
       .filter(Boolean)
       .join(" "),
   );
-  const fields = formFields(rec.fields);
+  const fields = formFields(t, rec.fields);
   const multi = fields.length > 1 || fields[0]!.key !== null;
   const inputs = fields
     .map(
       (f, i) =>
-        `<div class="field"><label for="field-${i}">${escapeHtml(f.key === null ? "Credential" : f.label)}</label><input id="field-${i}"${f.key === null ? "" : ` data-key="${escapeHtml(f.key)}"`} type=${f.secret ? "password" : "text"} required autocomplete=off autocapitalize=off spellcheck=false placeholder="${escapeHtml(f.label)}"></div>`,
+        `<div class="field"><label for="field-${i}">${escapeHtml(f.key === null ? t("Credential") : f.label)}</label><input id="field-${i}"${f.key === null ? "" : ` data-key="${escapeHtml(f.key)}"`} type=${f.secret ? "password" : "text"} required autocomplete=off autocapitalize=off spellcheck=false placeholder="${escapeHtml(f.label)}"></div>`,
     )
     .join("\n");
+  const heading = withCode(
+    t("Provide your {service} {kind}", { service: "\u0000", kind: multi ? t("login") : t("credential") }),
+    rec.service,
+  );
   return dropPage(
-    "Provide a credential",
-    `<h1 id="title">Provide your <code>${service_}</code> ${multi ? "login" : "credential"}</h1>
-<div class="request"><p>The agent asked for this so it can:</p><strong>${purpose_}</strong><span class="requested">${requested_}</span></div>
-${dropDisclosureHtml(rec.service, disclosure)}
+    t("Provide a credential"),
+    `<h1 id="title">${heading}</h1>
+<div class="request"><p>${escapeHtml(t("The agent asked for this so it can:"))}</p><strong>${purpose_}</strong><span class="requested">${requested_}</span></div>
+${dropDisclosureHtml(t, rec.service, disclosure)}
 ${
   brain
-    ? `<div class="request"><p>Where conversation text goes:</p><strong>${escapeHtml(brain.label)} at ${escapeHtml(brain.endpoint)}</strong><span class="requested">QM sends recall queries to this brain and saves facts only where capture is enabled. Bound scopes: ${escapeHtml(brain.scopes.length ? brain.scopes.join(", ") : "none yet")}.</span></div>`
+    ? `<div class="request"><p>${escapeHtml(t("Where conversation text goes:"))}</p><strong>${escapeHtml(t("{label} at {endpoint}", { label: brain.label, endpoint: brain.endpoint }))}</strong><span class="requested">${escapeHtml(t("QM sends recall queries to this brain and saves facts only where capture is enabled. Bound scopes: {scopes}.", { scopes: brain.scopes.length ? brain.scopes.join(", ") : t("none yet") }))}</span></div>`
     : ""
 }
 <form id=f data-drop="${escapeHtml(dropId)}">
 ${inputs}
-<button id=go type="submit">Submit securely</button>
+<button id=go type="submit">${escapeHtml(t("Submit securely"))}</button>
 </form>
-<p id=done role="status" aria-live="polite"></p>
-<p class="help">${brain ? BRAIN_HELP : KEYCHAIN_HELP}</p>
+<p id=done role="status" aria-live="polite" data-received="${escapeHtml(t("Received — you can close this tab and return to the conversation."))}" data-failed="${escapeHtml(t("Could not save:"))}" data-failed-unknown="${escapeHtml(t("Could not save (the link may have expired, been used, or was missing a field)."))}"></p>
+<p class="help">${escapeHtml(brain ? t("What you enter goes straight to QM's memory registry over TLS and is encrypted at rest. Only QM's core uses it, to call this brain; it never reaches chat, the keychain or the agent's computer. This link works once.") : t("What you enter goes straight to the keychain over TLS and is encrypted at rest. It is never shown in chat. This link works once."))}</p>
 <script>${DROP_FORM_SCRIPT}</script>
 `,
   );
@@ -509,16 +519,17 @@ async function dropDisclosure(ctx: ApiCtx, rec: SecretDropRecord): Promise<DropD
 }
 
 async function dropForm(ctx: ApiCtx): Promise<void> {
-  const { res, deps, params } = ctx;
+  const { res, deps, params, req } = ctx;
+  const t = translatorFor(req.headers["accept-language"]);
   const peeked = deps.secretDrops ? await deps.secretDrops.peek(params.id!) : ({ ok: false } as const);
   if (!peeked.ok) {
-    return sendDropPage(res, 404, dropFormHtml(params.id!, null));
+    return sendDropPage(res, 404, dropFormHtml(t, params.id!, null));
   }
   if (!(await dropLinkClaims(ctx, params.id!, peeked.rec))) {
-    return sendDropPage(res, 404, dropFormHtml(params.id!, null));
+    return sendDropPage(res, 404, dropFormHtml(t, params.id!, null));
   }
   if (!samePerson(ctx.actor?.p, peeked.rec.ownerId)) {
-    return sendDropPage(res, 403, dropNotYoursHtml());
+    return sendDropPage(res, 403, dropNotYoursHtml(t));
   }
   const rec = {
     service: peeked.rec.service,
@@ -531,7 +542,7 @@ async function dropForm(ctx: ApiCtx): Promise<void> {
     auditBrainRefusal(ctx, peeked.rec, brain.refused);
     return sendDropPage(res, brain.status, brain.status === 403 ? brainRefusedHtml() : brainChangedHtml());
   }
-  sendDropPage(res, 200, dropFormHtml(params.id!, rec, brain, brain ? {} : await dropDisclosure(ctx, peeked.rec)));
+  sendDropPage(res, 200, dropFormHtml(t, params.id!, rec, brain, brain ? {} : await dropDisclosure(ctx, peeked.rec)));
 }
 
 async function redeemDrop(ctx: ApiCtx): Promise<void> {

@@ -1,4 +1,3 @@
-import { stillWorking, THINKING_STEP } from "../../plugins/chassis/src/still-working.ts";
 import { SLACK_STATUS_TASK_PREFIX } from "./message-gating.ts";
 import { botIdentityArgs } from "./delivery.ts";
 import { slackSectionBlocks } from "./mrkdwn.ts";
@@ -11,6 +10,7 @@ import type { WornPersona } from "../types.ts";
 import { conversationWebUrl } from "../util/conversation-links.ts";
 import { createKeyedQueue, sleep } from "../util/async.ts";
 import { swallowAs } from "../util/errors.ts";
+import type { Translate } from "../util/i18n.ts";
 
 export interface SlackStatusHost {
   ts: string;
@@ -47,6 +47,7 @@ export function createSlackSessionStatus(
   store: DurableMap<SlackSessionStatusState>,
   lease: LeaderLease,
   runs: Pick<RunStore, "get">,
+  t: Translate,
   now = Date.now,
   activity: SlackStatusActivity = {},
 ) {
@@ -87,7 +88,7 @@ export function createSlackSessionStatus(
           const cardId = current.cardId ?? randomUUID();
           const elapsed = now() - startedAt;
           const followUrl = work?.sessionId ? conversationWebUrl(activity.chatWebUrl, work.sessionId) : undefined;
-          const card = renderCard(work, { cardId, elapsed, followUrl });
+          const card = renderCard(t, work, { cardId, elapsed, followUrl });
           const blocks = current.host ? [...hostBlocks(current.host), ...card.blocks] : card.blocks;
           const quiet = now() - (current.host?.at ?? startedAt);
           const ongoing = !!work?.busy;
@@ -197,7 +198,9 @@ export function createSlackSessionStatus(
 }
 
 const SHOW_AFTER_MS = 15_000;
-const BACKGROUND_STEP = { watch: "Watching for updates", job: "Background job" } as const;
+
+const backgroundStep = (t: Translate, kind: "watch" | "job"): string =>
+  kind === "watch" ? t("Watching for updates") : t("Background job");
 
 function hostBlocks(host: SlackStatusHost): Record<string, unknown>[] {
   return host.blocks ?? slackSectionBlocks(host.text);
@@ -210,27 +213,42 @@ async function erase(client: StatusClient, row: SlackSessionStatusState) {
   else await client.apiCall("chat.delete", at);
 }
 
-function headlineOf(work: SessionWork | undefined): [string, string] {
-  if (work?.running) return [stillWorking(work.running.purpose ?? THINKING_STEP), "Working on it"];
-  if (work?.queued) return [work.queued.purpose ?? "Queued", "Picking back up shortly"];
+function stillWorking(t: Translate, step: string): string {
+  const second = step.charAt(1);
+  const lower = second && second === second.toLowerCase() ? step.charAt(0).toLowerCase() + step.slice(1) : step;
+  return t("Still working: {step}", { step: lower });
+}
+
+function headlineOf(t: Translate, work: SessionWork | undefined): [string, string] {
+  if (work?.running) return [stillWorking(t, work.running.purpose ?? t("Thinking it through")), t("Working on it")];
+  if (work?.queued) return [work.queued.purpose ?? t("Queued"), t("Picking back up shortly")];
   const branch = work?.branches.find((b) => b.step) ?? work?.branches[0];
   if (branch)
     return [
-      stillWorking(branch.step ?? (branch.background ? BACKGROUND_STEP[branch.background] : THINKING_STEP)),
-      "Working on it",
+      stillWorking(
+        t,
+        branch.step ?? (branch.background ? backgroundStep(t, branch.background) : t("Thinking it through")),
+      ),
+      t("Working on it"),
     ];
-  if (work?.returning) return [stillWorking("Wrapping up"), "Working on it"];
-  if (work?.background?.kind === "watch") return [work.background.purpose ?? BACKGROUND_STEP.watch, "Keeping watch"];
-  if (work?.background) return [work.background.purpose ?? BACKGROUND_STEP.job, "Running in the background"];
+  if (work?.returning) return [stillWorking(t, t("Wrapping up")), t("Working on it")];
+  if (work?.background?.kind === "watch")
+    return [work.background.purpose ?? backgroundStep(t, "watch"), t("Keeping watch")];
+  if (work?.background) return [work.background.purpose ?? backgroundStep(t, "job"), t("Running in the background")];
   return ["", ""];
 }
 
 function renderCard(
+  t: Translate,
   work: SessionWork | undefined,
   card: { cardId: string; elapsed: number; followUrl?: string | undefined },
 ) {
-  const [title, phrase] = headlineOf(work);
-  const details = richText(phrase, card.elapsed >= 60_000 ? ` · ${minutes(card.elapsed)}` : "", card.followUrl);
+  const [title, phrase] = headlineOf(t, work);
+  const details = richText(
+    phrase,
+    card.elapsed >= 60_000 ? ` · ${minutes(card.elapsed)}` : "",
+    card.followUrl ? { url: card.followUrl, label: t("Open in QM") } : undefined,
+  );
   const blocks: Record<string, unknown>[] = [
     {
       type: "task_card",
@@ -248,10 +266,10 @@ function minutes(ms: number): string {
   return total >= 60 ? `${Math.floor(total / 60)}h ${total % 60}m` : `${total}m`;
 }
 
-function richText(phrase: string, elapsed: string, url?: string) {
+function richText(phrase: string, elapsed: string, link?: { url: string; label: string }) {
   if (!phrase) return undefined;
-  const elements = url
-    ? [{ type: "link", url, text: "Open in QM" }, ...(elapsed ? [{ type: "text", text: elapsed }] : [])]
+  const elements = link
+    ? [{ type: "link", url: link.url, text: link.label }, ...(elapsed ? [{ type: "text", text: elapsed }] : [])]
     : [{ type: "text", text: `${phrase}${elapsed}` }];
   return { type: "rich_text", elements: [{ type: "rich_text_section", elements }] };
 }

@@ -470,6 +470,16 @@ export function environmentNote(text: string): string {
   return `<environment>\n${text.trim()}\n</environment>`;
 }
 
+export function approvedCommandNote(command: string | undefined): string {
+  const c = command?.trim();
+  if (!c) return "";
+  return [
+    "The command you paused on has been approved. Run it now, exactly as written:",
+    c,
+    "The approval covers this command only. Do not ask for approval again, and do not substitute a different command — a rewrite that avoids the gate is not what was approved.",
+  ].join("\n");
+}
+
 export function senderNote(name: string | undefined): string {
   const n = name?.trim();
   return n ? `This message is from @${n}.` : "";

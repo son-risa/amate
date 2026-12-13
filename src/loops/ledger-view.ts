@@ -30,6 +30,10 @@ export function isLedgerState(value: unknown): value is LedgerState {
   return typeof value === "string" && (LEDGER_STATES as readonly string[]).includes(value);
 }
 
+export function isSentChat(item: Pick<LoopItem, "sourcePayload">): boolean {
+  return item.sourcePayload?.sentChat === true;
+}
+
 export function isResolved(item: Pick<LoopItem, "status">): boolean {
   const state = ledgerState(item);
   return state === "actioned" || state === "dismissed";

@@ -6,6 +6,7 @@ import {
 } from "./external-access.ts";
 import type { SlackRateLimitNotice } from "./rate-limit-notice.ts";
 import type { SlackHistoryReader } from "./history.ts";
+import type { Translate } from "../util/i18n.ts";
 import type { SlackIdentityMode } from "./identity.ts";
 import { errMessage, reportFailure, reportFailureAs, swallowAs } from "../util/errors.ts";
 import {
@@ -32,6 +33,7 @@ import {
   hasContent,
   isExternallyShared,
   isMpim,
+  type DmTopicClient,
   type SurfaceHeaderClient,
   renderConversationView,
   resolveMentions,
@@ -55,7 +57,6 @@ import { slackMessageContent } from "./message-content.ts";
 import type { AckEmojiPicker } from "./ack-emoji.ts";
 import { slackSurfaceOrigin } from "../surfaces/slack/adapter.ts";
 import { type SlackConversationKind, conversationPlaceLabel } from "./messaging.ts";
-import { personalScope } from "../types.ts";
 import type { SlackStatusCard } from "./session-status.ts";
 
 interface Incoming {
@@ -145,6 +146,7 @@ export function createTurnHandler(deps: {
   allowActor?: (actor: ActorAssertion) => boolean;
   markEvent?: () => void;
   botToken: string;
+  t: Translate;
   trustedFileHost?: string;
   chatWebUrl?: string;
   ensureHeader?: (
@@ -154,8 +156,9 @@ export function createTurnHandler(deps: {
     kind: "dm" | "channel",
     ensureOpts?: { pinNew?: boolean },
   ) => void;
+  retireDmTopic?: (client: DmTopicClient, channel: string) => void;
 }): TurnHandler {
-  const { core, flow, directory, mirror, serializer, ackEmoji, ids, threads, deduper, externalParticipantsEnabled } =
+  const { core, flow, directory, mirror, t, serializer, ackEmoji, ids, threads, deduper, externalParticipantsEnabled } =
     deps;
   const { classifyUserCached, classifyActor, getChannelInfo, channelMembership } = directory;
   const { mirrorMessageEvent } = mirror;
@@ -255,8 +258,7 @@ export function createTurnHandler(deps: {
       threadRef = dmThreadRef(inc.channel, inc.threadTs);
       if (deps.externalAccess) threadRef = `slack-account:${ids.ownTeamId}:${threadRef}`;
       replyThreadTs = inc.threadTs;
-      if (!actor.isBot && !actor.isExternalGuest)
-        deps.ensureHeader?.(client, inc.channel, personalScope(actor.externalId), "dm");
+      if (!actor.isBot) deps.retireDmTopic?.(client, inc.channel);
     } else {
       channelRef = inc.channel;
       channelObservedAt = Date.now();
@@ -282,6 +284,7 @@ export function createTurnHandler(deps: {
       triggerTs: inc.ts,
       threadTs: replyThreadTs,
       reactable: () => allowedTs,
+      t: deps.t,
       ...(deps.chatWebUrl ? { chatWebUrl: deps.chatWebUrl } : {}),
       appPersonaId: deps.personaId,
       ...(core.readSurfaceMessages ? { readSurfaceMessages: core.readSurfaceMessages.bind(core) } : {}),
@@ -337,7 +340,7 @@ export function createTurnHandler(deps: {
     if (audience.some((a) => a.isExternalGuest) && !(await externalParticipantsEnabled())) {
       if (!inc.unprompted) {
         await transport.postPrivate(
-          "I can't respond here — this conversation isn't fully internal. Try a DM or a fully-internal channel.",
+          t("I can't respond here — this conversation isn't fully internal. Try a DM or a fully-internal channel."),
         );
       }
       return;
@@ -464,7 +467,7 @@ export function createTurnHandler(deps: {
     };
 
     await runSurfaceTurn(
-      { flow, label: "slack", reportEditRef: (runId, ref) => core.reportRunEditRef(runId, ref) },
+      { flow, t, label: "slack", reportEditRef: (runId, ref) => core.reportRunEditRef(runId, ref) },
       transport,
       {
         kind: inc.kind,

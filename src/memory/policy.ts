@@ -20,10 +20,6 @@ export function parseMemoryCaptureMode(value: string | undefined): MemoryCapture
   return value === "off" ? "off" : DEFAULT_MEMORY_POLICY.capture;
 }
 
-export function parseMemoryCardMode(value: string | undefined): MemoryCardMode {
-  return value === "off" ? "off" : DEFAULT_MEMORY_POLICY.card;
-}
-
 export function recallMemoryScopes(
   policy: MemoryPolicy,
   writableScopeId: ScopeId,

@@ -33,6 +33,7 @@ export function conversationPayload(
   const partial = conversation.partial === true || transcript.length < conversation.messages.length;
   const existingSlack = isObj(existing?.slack) ? existing.slack : {};
   const existingGmail = isObj(existing?.gmail) ? existing.gmail : {};
+  const existingOutlook = isObj(existing?.outlook) ? existing.outlook : {};
   return {
     title: conversation.label,
     from: waiting?.author ?? "",
@@ -78,6 +79,17 @@ export function conversationPayload(
           },
         }
       : {}),
+    ...(conversation.outlook
+      ? {
+          outlook: {
+            ...existingOutlook,
+            ...conversation.outlook,
+            ...(waiting?.reply
+              ? { messageId: waiting.reply.messageId, to: waiting.reply.to, cc: waiting.reply.cc }
+              : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -86,7 +98,7 @@ export function draftData(
   waiting: TranscriptMessage | undefined,
   body: string,
 ): LoopSourcePayload {
-  if (conversation.source === "gmail" && waiting?.reply)
+  if ((conversation.source === "gmail" || conversation.source === "outlook") && waiting?.reply)
     return { body, to: waiting.reply.to, ...(waiting.reply.cc.length ? { cc: waiting.reply.cc } : {}) };
   return { body };
 }

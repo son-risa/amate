@@ -1,5 +1,6 @@
 import { getSentEmail, listSentEmails } from "../../connectors/gmail-sent.ts";
 import { GmailApiError } from "../../connectors/gmail-api.ts";
+import { OutlookReadError, getOutlookSentEmail, listOutlookSentEmails } from "../../connectors/outlook-sent.ts";
 import { orgId as configOrgId } from "../../config.ts";
 import {
   authorizeUrl,
@@ -21,11 +22,12 @@ import { providerTokenStatuses } from "../../credentials/connector-status.ts";
 import type { ConnectorTokenStore, DerivedOAuthAuth, OAuthTokenStatus } from "../../credentials/keychain.ts";
 import type { ServerDeps } from "../deps.ts";
 import { personKey, samePerson } from "../../directory/person.ts";
-import { errMessage, reportFailure, swallowAs } from "../../util/errors.ts";
+import { scopeId } from "../../types.ts";
+import { errMessage, swallowAs } from "../../util/errors.ts";
 import { normalizeInboundExpiresAt } from "../expiry.ts";
 import { refuseImpersonated, sendJson, sendRedirect } from "../http.ts";
 import { audit, isObj, requirePersonAuthority, resolveSelfRead } from "./shared.ts";
-import type { ApiCtx, BaseCtx, Route } from "./route.ts";
+import { tenantOf, type ApiCtx, type BaseCtx, type Route } from "./route.ts";
 import { forInboxLoopsPeople } from "./loops.ts";
 import { returnPathSession } from "../../connectors/connection-wake.ts";
 
@@ -158,6 +160,8 @@ async function oauthCallback(ctx: ApiCtx): Promise<void> {
   if (providerError) return sendJson(res, 400, { error: "oauth_denied", message: providerError });
   if (!code || !stateParam) return sendJson(res, 400, { error: "bad_request", message: "code and state required" });
   let state;
+  let hosts;
+  let linkedBefore;
   try {
     state = await resumeOAuthFlow(deps, ctx.signingKeys, stateParam);
     if (state.provider !== provider) throw new Error("OAuth provider mismatch");
@@ -183,43 +187,44 @@ async function oauthCallback(ctx: ApiCtx): Promise<void> {
     }
     const accountType = state.accountType ?? "default";
     const client = await deps.resolveClient(provider, { accountType });
-    const { hosts, token } = await exchangeCode(provider, code, state.redirectUri, {
+    const exchanged = await exchangeCode(provider, code, state.redirectUri, {
       client,
       fetchImpl: deps.oauthFetch,
       accountType,
       ...(state.codeVerifier ? { codeVerifier: state.codeVerifier } : {}),
     });
-    if (!token.accessToken) throw new Error("oauth exchange returned an empty access token");
-    const stamped = { ...token, clientRef: client.clientRef, accountType, orgId: configOrgId() };
-    const linkedBefore = await principalHasProvider(deps, provider, state.principalId, (st) => st.connected);
-    for (const host of hosts)
+    if (!exchanged.token.accessToken) throw new Error("oauth exchange returned an empty access token");
+    const stamped = { ...exchanged.token, clientRef: client.clientRef, accountType, orgId: configOrgId() };
+    linkedBefore = await principalHasProvider(deps, provider, state.principalId, (st) => st.connected);
+    for (const host of exchanged.hosts)
       await deps.connectorTokens.setConnectorToken(host, state.principalId, stamped, accountType);
-    audit(ctx, {
-      principalId: state.principalId,
-      action: "connector.oauth.connected",
-      resource: provider,
-      scopeLabel: state.principalId,
-    });
-    if (!linkedBefore)
-      deps.connectionWake({
-        principal: state.principalId,
-        connector: oauthProvider(provider)?.label ?? provider,
-        linkId: `oauth:${state.nonce}`,
-        sessionId: returnPathSession(state.returnTo),
-      });
-    if (state.consentLinkId && deps.consentLinks) {
-      await deps.consentLinks.redeem(state.consentLinkId).catch(swallowAs("connectors: redeem consent link", null));
-    }
-    if (state.returnTo) {
-      const dest = new URL(state.returnTo, "http://localhost");
-      dest.searchParams.set("connector", provider);
-      dest.searchParams.set("status", "connected");
-      return sendRedirect(res, `${dest.pathname}${dest.search}${dest.hash}`);
-    }
-    return sendJson(res, 200, { ok: true, provider, principalId: state.principalId, hosts });
+    hosts = exchanged.hosts;
   } catch (e) {
     return sendJson(res, 400, { error: "oauth_callback_failed", message: errMessage(e) });
   }
+  audit(ctx, {
+    principalId: state.principalId,
+    action: "connector.oauth.connected",
+    resource: provider,
+    scopeLabel: state.principalId,
+  });
+  if (!linkedBefore)
+    deps.connectionWake({
+      principal: state.principalId,
+      connector: oauthProvider(provider)?.label ?? provider,
+      linkId: `oauth:${state.nonce}`,
+      sessionId: returnPathSession(state.returnTo),
+    });
+  if (state.consentLinkId && deps.consentLinks) {
+    await deps.consentLinks.redeem(state.consentLinkId).catch(swallowAs("connectors: redeem consent link", null));
+  }
+  if (state.returnTo) {
+    const dest = new URL(state.returnTo, "http://localhost");
+    dest.searchParams.set("connector", provider);
+    dest.searchParams.set("status", "connected");
+    return sendRedirect(res, `${dest.pathname}${dest.search}${dest.hash}`);
+  }
+  return sendJson(res, 200, { ok: true, provider, principalId: state.principalId, hosts });
 }
 
 async function principalHasProvider(
@@ -552,59 +557,105 @@ async function catalog(ctx: ApiCtx): Promise<void> {
   return sendJson(res, 200, { catalog: entries });
 }
 
-export async function gmailSent(ctx: ApiCtx): Promise<void> {
-  const principal = ctx.actor?.p;
-  ctx.res.setHeader("Cache-Control", "no-store");
-  if (!principal) return sendJson(ctx.res, 403, { error: "forbidden", message: "Sign in to read sent mail." });
-  const requestedAccountType = ctx.url.searchParams.get("accountType");
-  if (requestedAccountType !== null && !isAccountType(requestedAccountType))
-    return sendJson(ctx.res, 400, { error: "bad_request" });
-  const pageToken = ctx.url.searchParams.get("pageToken") ?? undefined;
-  if (pageToken && pageToken.length > 2048) return sendJson(ctx.res, 400, { error: "bad_request" });
-  try {
-    let accountType: AccountType | undefined;
-    let auth: DerivedOAuthAuth | null | undefined;
-    let authError: unknown;
-    for (const candidate of requestedAccountType ? [requestedAccountType] : ACCOUNT_TYPES) {
-      try {
-        auth = await ctx.deps.connectorTokens.connectorDerivedAuth("gmail.googleapis.com", principal, candidate);
-        if (auth) {
-          accountType = candidate;
-          break;
+const SENT_MAIL = {
+  gmail: {
+    host: "gmail.googleapis.com",
+    list: listSentEmails,
+    get: getSentEmail,
+    readStatus: (error: unknown) => (error instanceof GmailApiError ? error.status : null),
+    error: "gmail_unavailable",
+    notConnected: "Connect this Google account in Settings to see sent mail.",
+    reconnect: "Reconnect Google to read sent mail.",
+    unavailable: "Couldn't load sent mail from Gmail. Try again.",
+  },
+  outlook: {
+    host: "graph.microsoft.com",
+    list: listOutlookSentEmails,
+    get: getOutlookSentEmail,
+    readStatus: (error: unknown) => (error instanceof OutlookReadError ? error.status : null),
+    error: "outlook_unavailable",
+    notConnected: "Connect Outlook in Settings to see sent mail.",
+    reconnect: "Reconnect Microsoft to read sent mail.",
+    unavailable: "Couldn't load sent mail from Outlook. Try again.",
+  },
+} as const;
+
+function sentMail(provider: keyof typeof SENT_MAIL): (ctx: ApiCtx) => Promise<void> {
+  const reader = SENT_MAIL[provider];
+  return async (ctx) => {
+    const principal = ctx.actor?.p;
+    ctx.res.setHeader("Cache-Control", "no-store");
+    if (!principal) return sendJson(ctx.res, 403, { error: "forbidden", message: "Sign in to read sent mail." });
+    const requestedAccountType = ctx.url.searchParams.get("accountType");
+    if (requestedAccountType !== null && !isAccountType(requestedAccountType))
+      return sendJson(ctx.res, 400, { error: "bad_request" });
+    const pageToken = ctx.url.searchParams.get("pageToken") ?? undefined;
+    if (pageToken && pageToken.length > 2048) return sendJson(ctx.res, 400, { error: "bad_request" });
+    try {
+      let accountType: AccountType | undefined;
+      let auth: DerivedOAuthAuth | null | undefined;
+      let authError: unknown;
+      for (const candidate of requestedAccountType ? [requestedAccountType] : ACCOUNT_TYPES) {
+        try {
+          auth = await ctx.deps.connectorTokens.connectorDerivedAuth(reader.host, principal, candidate);
+          if (auth) {
+            accountType = candidate;
+            break;
+          }
+        } catch (error) {
+          authError ??= error;
         }
-      } catch (error) {
-        authError ??= error;
       }
-    }
-    if (!auth && authError) throw authError;
-    if (!auth || !accountType)
-      return sendJson(ctx.res, 409, {
-        error: "not_connected",
-        message: "Connect this Google account in Settings to see sent mail.",
+      if (!auth && authError) throw authError;
+      if (!auth || !accountType)
+        return sendJson(ctx.res, 409, { error: "not_connected", message: reader.notConnected });
+      return sendJson(ctx.res, 200, {
+        ...(ctx.params.messageId
+          ? await reader.get(auth.accessToken, ctx.params.messageId)
+          : await reader.list(auth.accessToken, pageToken)),
+        accountType,
       });
-    return sendJson(ctx.res, 200, {
-      ...(ctx.params.messageId
-        ? await getSentEmail(auth.accessToken, ctx.params.messageId)
-        : await listSentEmails(auth.accessToken, pageToken)),
-      accountType,
-    });
-  } catch (error) {
-    if (!(error instanceof GmailApiError)) reportFailure("connectors: gmail sent", error);
-    const upstream = error instanceof GmailApiError ? error.status : 0;
-    const reconnect = upstream === 401 || upstream === 403;
-    let status = upstream === 404 ? 404 : 502;
-    if (reconnect) status = 409;
-    return sendJson(ctx.res, status, {
-      error: "gmail_unavailable",
-      message: reconnect ? "Reconnect Google to read sent mail." : "Couldn't load sent mail from Gmail. Try again.",
-    });
-  }
+    } catch (error) {
+      const read = reader.readStatus(error);
+      const upstreamCode = error instanceof OutlookReadError ? error.upstreamCode : undefined;
+      let status = 502;
+      if (read === 401 || read === 403) status = 409;
+      else if (read === 400 || read === 404) status = read;
+      if (status === 502)
+        ctx.deps.errors.record(
+          tenantOf(ctx),
+          {
+            category: "connector",
+            code: `${provider}_sent_unavailable`,
+            message: read !== null ? `${reader.host} answered ${read} ${upstreamCode ?? ""}`.trim() : errMessage(error),
+            scopeLabel: scopeId("personal", principal),
+          },
+          error,
+        );
+      return sendJson(ctx.res, status, {
+        error: reader.error,
+        message: status === 409 ? reader.reconnect : reader.unavailable,
+        ...(upstreamCode ? { upstream: upstreamCode } : {}),
+      });
+    }
+  };
 }
+
+export const gmailSent = sentMail("gmail");
+export const outlookSent = sentMail("outlook");
 
 export const connectorRoutes: ReadonlyArray<Route<ApiCtx>> = [
   ...forInboxLoopsPeople([
     { method: "GET", path: "/v1/connectors/gmail/sent/:messageId", actor: "person", auth: "source", handle: gmailSent },
     { method: "GET", path: "/v1/connectors/gmail/sent", actor: "person", auth: "source", handle: gmailSent },
+    {
+      method: "GET",
+      path: "/v1/connectors/outlook/sent/:messageId",
+      actor: "person",
+      auth: "source",
+      handle: outlookSent,
+    },
+    { method: "GET", path: "/v1/connectors/outlook/sent", actor: "person", auth: "source", handle: outlookSent },
   ]),
   { method: "POST", path: "/v1/connectors/oauth/consent/mint", auth: { aud: "oauth-consent" }, handle: consentMint },
   {

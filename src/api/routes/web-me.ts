@@ -3,6 +3,7 @@ import { analyticsHookConfig } from "../../../plugins/chassis/src/analytics-conf
 import { browserErrorConfig } from "../../../plugins/chassis/src/browser-error-config.ts";
 import { parseSuggestedActivities, type SuggestedActivity } from "../../../plugins/chassis/src/suggested-activities.ts";
 import { orgId } from "../../config.ts";
+import { httpsUrl } from "../../mcp/oauth-discovery.ts";
 import { starterActivities } from "../../suggestions/company-seeds.ts";
 import { resolveBranding } from "../../resolution/branding.ts";
 import { swallowAs } from "../../util/errors.ts";
@@ -21,15 +22,18 @@ import { personIds } from "../../directory/person.ts";
 export interface WebMeConfig {
   analytics?: { module: string; options?: unknown };
   browserErrors?: ReturnType<typeof browserErrorConfig>;
+  profileUrl?: string;
   suggestedActivities: SuggestedActivity[];
 }
 
 export function webMeConfig(env: NodeJS.ProcessEnv): WebMeConfig {
   const { analytics } = analyticsHookConfig(env.WEB_UI_ANALYTICS);
   const browserErrors = browserErrorConfig(env);
+  const profileUrl = httpsUrl(env.WEB_UI_PROFILE_URL);
   return {
     ...(analytics ? { analytics } : {}),
     ...(browserErrors ? { browserErrors } : {}),
+    ...(profileUrl ? { profileUrl } : {}),
     suggestedActivities: parseSuggestedActivities(env.WEB_UI_SUGGESTED_ACTIVITIES),
   };
 }
@@ -79,6 +83,7 @@ async function me(ctx: ApiCtx): Promise<void> {
   const generated = Boolean(deps.suggestedActivities);
   return sendJson(res, 200, {
     user,
+    principalId: user,
     personalScope: personalScope(user),
     org: orgId(),
     companyName: branding.orgName?.trim() || null,
@@ -97,6 +102,7 @@ async function me(ctx: ApiCtx): Promise<void> {
     ),
     impersonatedBy: actor.imp ?? null,
     displayName: actor.n?.trim() || null,
+    ...(config.profileUrl && !actor.imp ? { profileUrl: config.profileUrl } : {}),
     hasSentWebMessage,
     ...(branding.supportSlackUrl ? { supportSlackUrl: branding.supportSlackUrl } : {}),
     ...(teammate ? { teammate } : {}),

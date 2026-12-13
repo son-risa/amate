@@ -1,6 +1,9 @@
 import { REVIEW_GATE_ENV } from "../sandbox/review-gate.ts";
 
+export const RUN_IDENTITY_ENV_KEYS = new Set(["QM_ACTOR", "QM_RUN_ID", "QM_SCOPE"]);
+
 const NON_SECRET_ENV_KEYS = new Set([
+  ...RUN_IDENTITY_ENV_KEYS,
   "AGENT_API_URL",
   "MODEL_GATEWAY_URL",
   "AWS_REGION",

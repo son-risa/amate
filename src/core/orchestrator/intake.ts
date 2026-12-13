@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AgentTurnInput, TurnLlmRequestRecord } from "../../agent/agent.ts";
 import { reportFailure } from "../../util/errors.ts";
 import { securityScreenChunks } from "../../security/security-posture.ts";
-import type { AttachmentMeta, Session } from "../../types.ts";
+import type { AttachmentMeta, ScopeId, Session } from "../../types.ts";
 import type { ArtifactRegistration } from "../attachments.ts";
 import type { DocumentInput } from "../documents.ts";
 import { introducesUser, isSessionTurn, midTurnSessionMessage, withMessageId } from "../turn-origin.ts";
@@ -23,6 +23,7 @@ import type { TurnOrigin } from "../turn-origin.ts";
 import { clientLine, senderNote } from "./prompt-blocks.ts";
 import { isScreenableTextAttachment } from "./turn-helpers.ts";
 import type { Tenant } from "../../tenants/context.ts";
+import { wearsPersona } from "../../personas/persona-service.ts";
 
 export interface IncomingMessage {
   text: string;
@@ -129,6 +130,8 @@ export interface SteerTurn {
   conversation: OrchestratorInput["conversation"];
   session: Session;
   securityPolicy: InboundScreenTurn["resolution"]["securityPolicy"];
+  scopeId: ScopeId;
+  wornPersonaId: string | undefined;
   nameOf: (id: string) => string | undefined;
   speakerLine: (speaker: Speaker, said: string) => string;
   classifyAs: ClassifyAs;
@@ -154,6 +157,8 @@ export function createSteerPreparer(turn: SteerTurn): NonNullable<AgentTurnInput
     conversation,
     session,
     securityPolicy,
+    scopeId,
+    wornPersonaId,
     nameOf,
     speakerLine,
     classifyAs,
@@ -167,6 +172,12 @@ export function createSteerPreparer(turn: SteerTurn): NonNullable<AgentTurnInput
   return async (text, request) => {
     const steerer = request ? deps.identity.resolve(request.actor) : actor;
     const author = steerer.id;
+    if (
+      wornPersonaId &&
+      !samePerson(author, actor.id) &&
+      !(await wearsPersona(deps.personas, wornPersonaId, author, scopeId))
+    )
+      return { text, author, declined: true };
     const speaker: Speaker = request
       ? {
           id: author,
@@ -194,9 +205,7 @@ export function createSteerPreparer(turn: SteerTurn): NonNullable<AgentTurnInput
         ? midTurnSessionMessage(request.text, request.sessionSenderId === session.parentSessionId)
         : [
             speakerLine(speaker, text),
-            request?.clientSurface
-              ? clientLine({ client: request.clientSurface, desktopName: request.desktopName })
-              : "",
+            request?.clientSurface ? clientLine({ client: request.clientSurface }) : "",
             text,
           ]
             .filter(Boolean)

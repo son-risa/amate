@@ -466,6 +466,7 @@ export const cronRoutes: ReadonlyArray<Route<ApiCtx>> = [
       {
         match: (m, p) =>
           p.startsWith("/v1/crons/") &&
+          p.length > "/v1/crons/".length &&
           !p.slice("/v1/crons/".length).includes("/") &&
           (m === "GET" || m === "PATCH" || m === "DELETE"),
         browser: true,

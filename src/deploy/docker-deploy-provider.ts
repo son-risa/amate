@@ -22,6 +22,7 @@ const APP_PORT = 8080;
 const APP_READY_WINDOW_SEC = 60;
 const RUN_TIMEOUT_MS = 300_000;
 const DAEMON_PROBE_TIMEOUT_MS = 10_000;
+const PORT_ATTEMPTS = 64;
 
 export interface DockerDeployProviderOptions {
   image?: string;
@@ -79,6 +80,14 @@ export function createDockerDeployProvider(opts: DockerDeployProviderOptions = {
       dexec(["exec", name(d), "sh", "-c", script], timeoutSec * 1000);
   const checked = recentAppChecks();
   const network = (d: PublishedApp) => `${name(d)}-net`;
+  const isRunning = async (container: string): Promise<boolean> => {
+    const inspected = await dexec(["inspect", "--format", "{{.State.Running}}", container]);
+    if (inspected.code !== 0) {
+      if (/no such (?:object|container)|not found/i.test(inspected.stderr)) return false;
+      throw new Error(`docker inspect ${container} failed: ${inspected.stderr.trim()}`);
+    }
+    return inspected.stdout.trim() === "true";
+  };
   const exists = async (d: PublishedApp): Promise<boolean> => (await dockerContainerNetworks(dexec, name(d))) !== null;
 
   return {
@@ -86,55 +95,66 @@ export function createDockerDeployProvider(opts: DockerDeployProviderOptions = {
 
     async apply(d: PublishedApp, version: AppVersion): Promise<DeployEndpoint> {
       const net = await ensureDockerNetwork(dexec, network(d));
-      await dexec(["rm", "-f", name(d)]);
-      const hostPort = allocPort(name(d));
       const envArgs = Object.entries(version.env ?? {}).flatMap(([k, v]) => ["-e", `${k}=${v}`]);
-      const r = await dexec(
-        [
-          "run",
-          "-d",
-          "--restart",
-          "unless-stopped",
-          "--name",
-          name(d),
-          "--network",
-          net,
-          "--memory",
-          "512m",
-          "--cpus",
-          "1",
-          "--pids-limit",
-          "256",
-          "-p",
-          `127.0.0.1:${hostPort}:${APP_PORT}`,
-          "-v",
-          `${version.snapshotDir}:/app:ro`,
-          "-w",
-          "/app",
-          "-e",
-          `PORT=${APP_PORT}`,
-          ...envArgs,
-          image,
-          "sh",
-          "-c",
-          appBoot(`cd /app; ${version.entrypoint}`, APP_PORT),
-        ],
-        RUN_TIMEOUT_MS,
-      );
-      try {
-        if (r.code !== 0) throw new Error(`deploy run failed: ${r.stderr.trim()}`);
-        await waitAppReady(execIn(d), {
-          appPort: APP_PORT,
-          windowSec: APP_READY_WINDOW_SEC,
-          report: appReporter(opts.onError, d, version.env),
-        });
-      } catch (e) {
+      let failure = "";
+      for (let attempt = 0; attempt < PORT_ATTEMPTS; attempt++) {
         await dexec(["rm", "-f", name(d)]);
-        await dexec(["network", "rm", net]);
-        freePort(name(d));
-        throw e;
+        const hostPort = allocPort(name(d));
+        const r = await dexec(
+          [
+            "run",
+            "-d",
+            "--restart",
+            "unless-stopped",
+            "--name",
+            name(d),
+            "--network",
+            net,
+            "--memory",
+            "512m",
+            "--cpus",
+            "1",
+            "--pids-limit",
+            "256",
+            "-p",
+            `127.0.0.1:${hostPort}:${APP_PORT}`,
+            "-v",
+            `${version.snapshotDir}:/app:ro`,
+            "-w",
+            "/app",
+            "-e",
+            `PORT=${APP_PORT}`,
+            ...envArgs,
+            image,
+            "sh",
+            "-c",
+            appBoot(`cd /app; ${version.entrypoint}`, APP_PORT),
+          ],
+          RUN_TIMEOUT_MS,
+        );
+        if (r.code === 0) {
+          try {
+            await waitAppReady(execIn(d), {
+              appPort: APP_PORT,
+              windowSec: APP_READY_WINDOW_SEC,
+              report: appReporter(opts.onError, d, version.env),
+            });
+          } catch (e) {
+            await dexec(["rm", "-f", name(d)]);
+            await dexec(["network", "rm", net]);
+            freePort(name(d));
+            throw e;
+          }
+          return { host: "127.0.0.1", port: hostPort };
+        }
+        failure = r.stderr.trim();
+        if (!/port is already allocated|address already in use/i.test(failure)) break;
+        ports.delete(name(d));
       }
-      return { host: "127.0.0.1", port: hostPort };
+      await dexec(["rm", "-f", name(d)]);
+      await dexec(["network", "rm", net]);
+      freePort(name(d));
+      throw new Error(`deploy run failed: ${failure}`);
     },
 
     async logs(d: PublishedApp, opts: { tailLines: number }): Promise<string | null> {
@@ -151,6 +171,7 @@ export function createDockerDeployProvider(opts: DockerDeployProviderOptions = {
     async resolveEndpoint(d, version): Promise<DeployEndpoint | null> {
       if (checked.has(d.id)) return d.endpoint;
       if (!(await exists(d))) return null;
+      if (!(await isRunning(name(d)))) return null;
       const report = appReporter(opts.onError, d, version.env);
       if (await appGone(execIn(d), { appPort: APP_PORT, report })) return null;
       checked.set(d.id, true);

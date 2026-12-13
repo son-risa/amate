@@ -1,5 +1,7 @@
 import type { Tenant } from "../../tenants/context.ts";
 import type { ChildIsolation, Principal, Resolution, ScopeId, Session } from "../../types.ts";
+import { parseScopeId } from "../../types.ts";
+import { shq } from "../../util/shell.ts";
 import {
   type ProvisionOptions,
   type SandboxHandle,
@@ -20,6 +22,14 @@ import { reconcileProcesses } from "../../processes/reconcile.ts";
 import { leaseLapsed } from "../../runs/run-store.ts";
 import { finishProcessCredentials } from "../../credentials/execute-files.ts";
 import type { SkillResolution } from "../../skills/skill-store.ts";
+import { safeSkillDirName } from "../../skills/materialize.ts";
+import {
+  SKILL_OPS_DATA_DIR,
+  SKILL_USAGE_FILENAME,
+  SKILL_USAGE_DIR,
+  SKILL_USAGE_READER,
+  collectSkillUsage,
+} from "../../skills/usage-log.ts";
 import { createTurnSkills } from "../../skills/turn-skills.ts";
 import { installReviewGate, REVIEW_GATE_ENV } from "../../sandbox/review-gate.ts";
 import { errMessage, swallow, swallowAs } from "../../util/errors.ts";
@@ -37,6 +47,43 @@ interface Slot {
   policy?: string;
   ephemeral: boolean;
   handles: SandboxHandle[];
+}
+
+async function writeSkillUsage(
+  tenant: Tenant,
+  deps: TurnSandboxContext["deps"],
+  handle: SandboxHandle,
+  scopeId: ScopeId,
+  turnSessionKey: string,
+): Promise<void> {
+  const auditLog = deps.auditLog;
+  if (!auditLog?.tail) return;
+  const org = parseScopeId(scopeId).kind === "org";
+  const scoped = org ? {} : { scopeLabel: scopeId };
+  const lines = await collectSkillUsage({
+    supplies: (q) => auditLog.tail(tenant, { ...q, action: "skills.materialize", ...scoped }),
+    uses: (q) => auditLog.tail(tenant, { ...q, action: "skills.use", ...scoped }),
+  });
+  if (!lines.length) return;
+  const dir = `${SKILL_USAGE_DIR}/${turnSessionKey}`;
+  await deps.sandbox.run(handle, `mkdir -p ${shq(dir)} ${shq(SKILL_OPS_DATA_DIR)}`);
+  const rel = `${dir}/${SKILL_USAGE_FILENAME}`;
+  await deps.sandbox.writeFile(handle, rel, `${lines.join("\n")}\n`);
+  handle.env = {
+    ...handle.env,
+    SKILL_USAGE_LOG: `${handle.rootDir}/${rel}`,
+    SKILL_OPS_DATA: `${handle.rootDir}/${SKILL_OPS_DATA_DIR}`,
+    SKILL_PLATFORM: "qm",
+  };
+}
+
+function stampRunIdentity({ scopeId, actor, input }: TurnSandboxContext, handle: SandboxHandle): void {
+  handle.env = {
+    ...handle.env,
+    QM_SCOPE: scopeId,
+    QM_ACTOR: actor.id,
+    ...(input.runId ? { QM_RUN_ID: input.runId } : {}),
+  };
 }
 
 interface Release {
@@ -244,12 +291,26 @@ async function openScoped(t: TurnPool, slot: Slot, eager: boolean): Promise<Sand
   });
   slot.handles.push(handle);
   await holdResource(handle);
+  stampRunIdentity(t.ctx, handle);
   await notePersonUse(handle);
   audit("scoped.provision_ready", handle, { coldStart: handle.coldStart, eager });
   await Promise.all([
     prepareTurnFiles(handle),
     prepareChildWorkdir(deps.sandbox, handle, isolation, deps.advisoryLock),
   ]);
+  const supplied = (await t.ctx.visibleSkillsForTurn())
+    .filter((r) => r.skill)
+    .map((r) => safeSkillDirName(r.skill!.manifest.name));
+  if (supplied.includes(SKILL_USAGE_READER))
+    await writeSkillUsage(tenant, deps, handle, scopeId, t.ctx.turnSessionKey).catch((e: unknown) =>
+      deps.errors?.record(tenant, {
+        category: "skills",
+        code: "usage_log_supply_failed",
+        message: errMessage(e),
+        scopeLabel: scopeId,
+        sessionId: session.id,
+      }),
+    );
   if (deps.processes && supportsProcessSessions(deps.sandbox)) {
     try {
       await reconcileProcesses(deps.sandbox, handle, deps.processes, memoryScopeId, finishProcess);
@@ -285,6 +346,7 @@ function openScratch(t: TurnPool): Promise<SandboxHandle> {
       try {
         const handle = await deps.sandbox.provision(memoryScopeId, { ...turnAccess, scratch: { key: scratchKey() } });
         slot.handles.push(handle);
+        stampRunIdentity(t.ctx, handle);
         audit("scratch.provision_ready", handle);
         await armGate(handle);
         return handle;
@@ -337,6 +399,7 @@ async function openResource(
         ...(egressToken ? { egressToken } : {}),
       });
       slot.handles.push(handle);
+      if (!crossScope) stampRunIdentity(t.ctx, handle);
       await holdResource(handle);
       await notePersonUse(handle);
       await (crossScope ? armGate(handle) : prepareTurnFiles(handle));
@@ -504,6 +567,8 @@ export function createTurnSandboxes(ctx: TurnSandboxContext) {
     deps,
     scopeId,
     sessionId: session.id,
+    actorId: actor.id,
+    runId: input.runId,
     turnSessionKey,
     visibleSkillsForTurn,
     accessResource,

@@ -55,6 +55,11 @@ export async function canAdministerCron(
 ): Promise<boolean> {
   const owns = () => (isActor ? isActor(cron.owner) : app.samePerson(cron.owner, actor.actorId));
   if (!(await personOrOwningBot(actor, owns, cron))) return false;
+  if (
+    (await app.membershipControlsScope(cron.ownerScopeId)) &&
+    !(await app.managesScope(actor.actorId, cron.ownerScopeId))
+  )
+    return false;
   if (await ownsCron(app, cron, actor.actorId, isActor)) return true;
   if (actsAsScope(cron.owner, cron.ownerScopeId) || cron.ownerScopeId.startsWith("personal:")) return false;
   if (await managesPersonaCron(app, cron, actor.actorId)) return true;
@@ -76,7 +81,7 @@ export async function retiresCron(
   actor: Pick<CapabilityClaims, "actorId" | "botActor"> | CapabilityClaims,
 ): Promise<boolean> {
   if (await administersCron(app, cron, actor)) return true;
-  if (actsAsScope(cron.owner, cron.ownerScopeId)) return false;
+  if (actsAsScope(cron.owner, cron.ownerScopeId) || parseScopeId(cron.ownerScopeId).kind === "persona") return false;
   if ("scopeId" in actor && !(await app.authorizesCapabilityScope(scopeAuthorizationClaims(actor)))) return false;
   const owns = () => app.samePerson(cron.owner, actor.actorId);
   return (await personOrOwningBot(actor, owns, cron)) && owns();

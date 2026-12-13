@@ -2,16 +2,22 @@ import { errMessage, swallow } from "../util/errors.ts";
 import { sleep } from "../util/async.ts";
 import type { GoalNoticeView } from "./turn-presenters.ts";
 import type { Delivery, TurnRequest, TurnResult, WornPersona } from "../types.ts";
-import { GENERIC_FAILURE_TEXT } from "../../plugins/chassis/src/failure-copy.ts";
+import { genericFailureText } from "../../plugins/chassis/src/failure-copy.ts";
+import type { Translate } from "../util/i18n.ts";
 
 class TurnFailure extends Error {
-  constructor(message: string, cause: unknown) {
-    super(message, { cause });
+  readonly text: (t: Translate) => string;
+  constructor(text: (t: Translate) => string, cause: unknown) {
+    super(
+      text((key) => key),
+      { cause },
+    );
+    this.text = text;
   }
 }
 
-export function turnFailureText(err: unknown): string {
-  return err instanceof TurnFailure ? err.message : GENERIC_FAILURE_TEXT;
+export function turnFailureText(err: unknown, t: Translate): string {
+  return err instanceof TurnFailure ? err.text(t) : genericFailureText(t);
 }
 
 export type CoreTurnBody = Omit<TurnRequest, "surface"> & { surface?: string };
@@ -111,11 +117,14 @@ export function createTurnFlow(core: TurnCore, label: string): TurnFlow {
     swallow(`${label}: core call`, err);
     if ((err as { code?: string })?.code === "run_stalled") {
       return new TurnFailure(
-        "this request is taking unusually long — I'm still on it and will post the result here as soon as it finishes",
+        (t) =>
+          t(
+            "this request is taking unusually long — I'm still on it and will post the result here as soon as it finishes",
+          ),
         err,
       );
     }
-    return new TurnFailure(GENERIC_FAILURE_TEXT, err);
+    return new TurnFailure(genericFailureText, err);
   }
 
   async function callCore(body: CoreTurnBody, hooks: TurnHooks = {}): Promise<TurnResult> {
@@ -162,7 +171,7 @@ export function createTurnFlow(core: TurnCore, label: string): TurnFlow {
       inFlightRuns.delete(runId);
     }
     if (result) return result;
-    throw new TurnFailure("the agent finished without producing a reply", undefined);
+    throw new TurnFailure((t) => t("the agent finished without producing a reply"), undefined);
   }
 
   return { callCore, inFlightRuns, ackRunDelivery };

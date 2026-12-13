@@ -2,6 +2,8 @@ import { ownPrivateConversation } from "../directory/person.ts";
 import { isSystemActor, parseScopeId, scopeId, type ScopeId } from "../types.ts";
 import type { CapabilityClaims } from "./capability-token.ts";
 
+export const ADMIN_PRIVATE_READ = "this admin read returns private content — ask the agent in a DM";
+
 export interface SelfReadAudience {
   inOwnPrivate: boolean;
   roomScope?: ScopeId;

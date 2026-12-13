@@ -1,7 +1,57 @@
+import { idpAssertionSigner, postAsClient, type ClientAssertion } from "../../plugins/chassis/src/client-assertion.ts";
 import { escapeHtml } from "../../plugins/chassis/src/http.ts";
+import { supportedLanguage, translator } from "../util/i18n.ts";
 
 export const INVITE_EMAIL_NOT_CONFIGURED =
   "invitation emails are not configured — set RESEND_API_KEY and AUTH_EMAIL_FROM on core (the same Resend key and verified sender the sign-in broker uses)";
+
+export interface IdpAccounts {
+  invite(email: string, returnTo: string): Promise<{ registrationUrl?: string; frozen?: true }>;
+  disable(email: string): Promise<"disabled" | "already_disabled" | "not_found" | "protected">;
+}
+
+const IDP_INVITE_TIMEOUT_MS = 15_000;
+
+export function createIdpAccounts(
+  endpoint: string,
+  clientId: string,
+  clientSecret: string,
+  fetchImpl: typeof fetch = fetch,
+  assertion?: ClientAssertion | undefined,
+): IdpAccounts {
+  const client = { id: clientId, secret: clientSecret, assertion: assertion && idpAssertionSigner(assertion) };
+  return {
+    async invite(email, returnTo) {
+      const r = await postAsClient(
+        fetchImpl,
+        endpoint,
+        client,
+        { email, return_to: returnTo },
+        { signal: AbortSignal.timeout(IDP_INVITE_TIMEOUT_MS) },
+      );
+      const body = (await r.json().catch(() => ({}))) as { status?: string; url?: string };
+      if (r.status === 201 && body.status === "invited" && typeof body.url === "string")
+        return { registrationUrl: body.url };
+      if (r.ok && body.status === "registered") return {};
+      if (r.ok && body.status === "disabled") return { frozen: true };
+      throw new Error(`the identity provider refused the registration link: HTTP ${r.status}`);
+    },
+    async disable(email) {
+      const r = await postAsClient(
+        fetchImpl,
+        new URL("accounts/disable", endpoint),
+        client,
+        { email },
+        { signal: AbortSignal.timeout(IDP_INVITE_TIMEOUT_MS) },
+      );
+      const body = (await r.json().catch(() => ({}))) as { status?: string };
+      if (r.ok && (body.status === "disabled" || body.status === "already_disabled" || body.status === "not_found"))
+        return body.status;
+      if (r.status === 409 && body.status === "protected") return "protected";
+      throw new Error(`the identity provider refused to freeze the account: HTTP ${r.status}`);
+    },
+  };
+}
 
 export function renderInviteEmail(a: {
   to: string;
@@ -10,39 +60,54 @@ export function renderInviteEmail(a: {
   signInUrl: string;
   expiresAt: number | null;
   magicLink?: boolean;
+  registrationLink?: boolean;
+  language?: string;
 }): { subject: string; text: string; html: string } {
+  const lang = supportedLanguage(a.language);
+  const t = translator(lang);
   const access =
     a.expiresAt === null
-      ? "Your access has no expiration date."
-      : `Your access ends on ${new Date(a.expiresAt).toUTCString()}.`;
-  const instruction = a.magicLink
-    ? "Use this single-use link to sign in. The link is valid for 24 hours."
-    : `Sign in using this email address (${a.to}).`;
-  const subject = `You've been invited to ${a.brandName}`;
-  const text = [
-    subject,
-    "",
-    `${a.invitedBy} invited you to ${a.brandName}.`,
-    "",
-    `${instruction} ${a.signInUrl}`,
-    "",
-    access,
-  ].join("\n");
+      ? t("Your access has no expiration date.")
+      : t("Your access ends on {date}.", { date: accessEnd(a.expiresAt, lang) });
+  const instruction = instructionOf(a, t);
+  const button = a.registrationLink ? t("Create a passkey") : t("Sign in");
+  const subject = t("You've been invited to {brand}", { brand: a.brandName });
+  const invited = t("{inviter} invited you to {brand}.", { inviter: a.invitedBy, brand: a.brandName });
+  const text = [subject, "", invited, "", `${instruction} ${a.signInUrl}`, "", access].join("\n");
   const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light"></head>
+<html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><meta name="color-scheme" content="light"></head>
 <body style="margin:0;padding:0;background:#f5f5f5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:32px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border:1px solid #e5e5e5;border-radius:16px;padding:32px;font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a">
 <tr><td>
 <h1 style="margin:0 0 10px;font-size:20px;font-weight:600">${escapeHtml(subject)}</h1>
-<p style="margin:0 0 24px;color:#525252">${escapeHtml(a.invitedBy)} invited you to ${escapeHtml(a.brandName)}. ${escapeHtml(instruction)}</p>
-<p style="margin:0 0 24px"><a href="${escapeHtml(a.signInUrl)}" style="display:inline-block;background:#0a0a0a;color:#ffffff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:10px">Sign in</a></p>
-<p style="margin:0 0 8px;color:#737373;font-size:13px">Or paste this address into your browser:</p>
+<p style="margin:0 0 24px;color:#525252">${escapeHtml(invited)} ${escapeHtml(instruction)}</p>
+<p style="margin:0 0 24px"><a href="${escapeHtml(a.signInUrl)}" style="display:inline-block;background:#0a0a0a;color:#ffffff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:10px">${escapeHtml(button)}</a></p>
+<p style="margin:0 0 8px;color:#737373;font-size:13px">${escapeHtml(t("Or paste this address into your browser:"))}</p>
 <p style="margin:0 0 24px;word-break:break-all;font-size:12px;color:#525252">${escapeHtml(a.signInUrl)}</p>
 <p style="margin:0;color:#737373;font-size:13px">${escapeHtml(access)}</p>
 </td></tr></table>
 </td></tr></table>
 </body></html>`;
   return { subject, text, html };
+}
+
+function instructionOf(
+  a: { to: string; magicLink?: boolean; registrationLink?: boolean },
+  t: ReturnType<typeof translator>,
+): string {
+  if (a.registrationLink)
+    return t(
+      "Use this link to create a passkey for this email address ({email}), then sign in with it. The link is valid for 7 days.",
+      { email: a.to },
+    );
+  if (a.magicLink) return t("Use this single-use link to sign in. The link is valid for 24 hours.");
+  return t("Sign in using this email address ({email}).", { email: a.to });
+}
+
+function accessEnd(expiresAt: number, lang: string): string {
+  const date = new Date(expiresAt);
+  if (lang === "en") return date.toUTCString();
+  return `${new Intl.DateTimeFormat(lang, { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }).format(date)} UTC`;
 }

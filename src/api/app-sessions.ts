@@ -65,6 +65,7 @@ import {
   type SessionSearchHit,
 } from "./app-types.ts";
 import type { AppHelpers } from "./app-helpers.ts";
+import { appTitle } from "../deploy/deploy-store.ts";
 
 const MAX_SESSION_PINS = 50;
 const MAX_PIN_TEXT_CHARS = 2000;
@@ -110,6 +111,7 @@ export function createSessionMethods(
   | "getSession"
   | "getSessionForViewer"
   | "canViewSessionSnapshot"
+  | "sessionReaders"
   | "getSessionItemForViewer"
   | "pinConversationItem"
   | "listConversationPins"
@@ -716,6 +718,8 @@ export function createSessionMethods(
       return !!(await sessionForViewer(sessionId, principalId));
     },
 
+    sessionReaders: h.sessionReaders,
+
     async getSessionForViewer(sessionId, viewer, window) {
       const principalId = viewer.actorId;
       const audience = await sessionAudienceFor(viewer);
@@ -1221,7 +1225,7 @@ export function createSessionMethods(
           ? [
               {
                 id: d.id,
-                name: d.displayName ?? d.name ?? d.id,
+                name: appTitle(d),
                 status: d.status,
                 permission,
                 currentVersion: d.currentVersion,
@@ -1340,7 +1344,7 @@ export function createSessionMethods(
         const session = await sessionForViewer(sessionId, principalId);
         if (!session?.parentSessionId || !(await principalCanWriteScope(principalId, session.scopeId))) return null;
         await deps.sessions.setParentSession(sessionId, null);
-        return { detached: true as const };
+        return { detached: true as const, scopeId: session.scopeId };
       };
       return deps.advisoryLock.withLock("session-tree-admission", detach);
     },
@@ -1361,7 +1365,7 @@ export function createSessionMethods(
       if (!goal) return { cancelled: false as const, reason: "no_open_goal" as const };
       cancelGoal(goal, "Cancelled from the goal bar.");
       await deps.sessions.setGoal({ sessionId: session.id }, goal, [goalCancelledItem(goal, principalId)]);
-      return { cancelled: true as const };
+      return { cancelled: true as const, scopeId: session.scopeId };
     },
 
     async resumeSessionGoal(sessionId, principalId) {
@@ -1375,7 +1379,7 @@ export function createSessionMethods(
         resumeGoal(goal);
         await deps.sessions.setGoal({ sessionId: session.id }, goal);
       }
-      return { resumed: true as const, goal: goalView(goal) };
+      return { resumed: true as const, goal: goalView(goal), scopeId: session.scopeId };
     },
 
     async regenerateTitle(sessionId, principalId) {
@@ -1385,8 +1389,10 @@ export function createSessionMethods(
     },
 
     async suggestNextPrompt(tenant, sessionId, principalId) {
-      if (!(await sessionForViewer(sessionId, principalId))) return null;
-      return deps.orchestrator.suggestNextPrompt(tenant, sessionId, principalId);
+      const session = await sessionForViewer(sessionId, principalId);
+      if (!session) return null;
+      const out = await deps.orchestrator.suggestNextPrompt(tenant, sessionId, principalId);
+      return out && { ...out, scopeId: session.scopeId };
     },
 
     async forkSession(sessionId, principalId, opts) {
@@ -1575,14 +1581,10 @@ export function createSessionMethods(
       }));
     },
     async revokeGrant(tenant, ownerScopeId, ref, granteeScopeId, revokedBy) {
-      await deps.acl.revoke(
-        tenant,
-        ownerScopeId,
-        ref,
-        granteeScopeId,
-        revokedBy,
-        await artifactAuthor(ownerScopeId, ref),
-      );
+      const target = parseRef(ref);
+      const author = await artifactAuthor(ownerScopeId, ref);
+      const revoke = () => deps.acl.revoke(tenant, ownerScopeId, ref, granteeScopeId, revokedBy, author);
+      await (target.kind === "deploy" ? deps.deploy.withLock(target.id, revoke) : revoke());
       deps.auditLog.record(tenant, {
         at: Date.now(),
         principalId: revokedBy,

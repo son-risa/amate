@@ -1,11 +1,12 @@
 import {
   generalAccessOf,
-  type GeneralAccess,
   orgAccessNote,
   orgDisplayName,
-  PUBLIC_ACCESS_NOTE,
+  publicAccessNote,
+  type GeneralAccess,
 } from "../../plugins/chassis/src/app-access.ts";
 import { parseScopeId, type ScopeKind } from "../types.ts";
+import type { Translate } from "../util/i18n.ts";
 
 export type AppAccess = {
   level: GeneralAccess;
@@ -29,13 +30,13 @@ export function appAccess(opts: {
   grantees: ReadonlyArray<{ scope: string }>;
   canEdit: boolean;
   orgName?: string | undefined;
+  t: Translate;
 }): AppAccess {
-  const { canEdit } = opts;
+  const { canEdit, t } = opts;
   const general = generalAccessOf({ ...opts, owners: [opts.ownerScopeId] });
-  if (general === "public") return { level: "public", label: "Public", detail: PUBLIC_ACCESS_NOTE, canEdit };
-  if (general === "org") {
-    return { level: "org", label: orgDisplayName(opts.orgName), detail: orgAccessNote(opts.orgName), canEdit };
-  }
+  if (general === "public") return { level: "public", label: t("Public"), detail: publicAccessNote(t), canEdit };
+  if (general === "org")
+    return { level: "org", label: orgDisplayName(opts.orgName, t), detail: orgAccessNote(opts.orgName, t), canEdit };
   const owner = parseScopeId(opts.ownerScopeId).kind === "personal" ? [] : [opts.ownerScopeId];
   const kinds = [...new Set([...owner, ...opts.grantees.map((g) => g.scope)])].flatMap(
     (scope) => parseScopeId(scope).kind ?? [],
@@ -43,8 +44,8 @@ export function appAccess(opts: {
   if (!kinds.length)
     return {
       level: general,
-      label: "Restricted",
-      detail: canEdit ? "Only you can open" : "Only the owner can open",
+      label: t("Restricted"),
+      detail: canEdit ? t("Only you can open") : t("Only the owner can open"),
       canEdit,
     };
   const counts = new Map<ScopeKind, number>();

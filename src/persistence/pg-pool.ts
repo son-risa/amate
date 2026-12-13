@@ -508,6 +508,17 @@ export function dbMigrations({ vector = false } = {}): PgMigration[] {
   ];
 }
 
+function forkMigrations(): PgMigration[] {
+  return readdirSync(new URL("fork/", DB_DIR))
+    .filter((name) => name.endsWith(".sql"))
+    .sort()
+    .map((name) => sqlMigration(`fork/${name.slice(0, -4)}`, `fork/${name}`));
+}
+
+export function allPgMigrations({ vector = false } = {}): PgMigration[] {
+  return [...dbMigrations({ vector }), ...forkMigrations()];
+}
+
 export async function pgvectorAvailable(connectionString: string): Promise<boolean> {
   const pool = await retainPool(connectionString, "migration");
   try {
@@ -521,7 +532,7 @@ export function migrateDatabase(connectionString: string, { vector = false } = {
   return migrationQueue(connectionString, async () => {
     const pool = await retainPool(connectionString, "migration");
     try {
-      await applyPgMigrations(pool, dbMigrations({ vector }));
+      await applyPgMigrations(pool, allPgMigrations({ vector }));
     } finally {
       await releasePool(connectionString, pool, "migration");
     }

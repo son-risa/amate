@@ -5,6 +5,8 @@ import { botIdentityFromEnv } from "./delivery.ts";
 import { normalizeAllowFrom, parseAllowFrom } from "./allow-from.ts";
 import { trimTrailing, trimTrailingSlashes } from "../util/text.ts";
 import { errMessage } from "../util/errors.ts";
+import { personaSlackAccount } from "../types.ts";
+import { supportedLanguage, translator, type Translate } from "../util/i18n.ts";
 
 export const NO_RETRY = { retryConfig: { retries: 0 } } as const;
 export const HISTORY_NO_RETRY = { ...NO_RETRY, rejectRateLimitedCalls: true } as const;
@@ -40,6 +42,7 @@ export interface SlackPluginConfig {
   webUiPublicUrl?: string;
   chatWebUrl?: string;
   identityEmail?: string;
+  language?: string;
   logLevel?: string;
   userSnapshotTtlMs?: number;
   channelMembersTtlMs?: number;
@@ -62,6 +65,26 @@ export function parseAckEmoji(raw: string | undefined): string[] {
     out.push(name);
   }
   return out;
+}
+
+export function slackTranslate(cfg: Pick<SlackPluginConfig, "language">): Translate {
+  return translator(supportedLanguage(cfg.language));
+}
+
+export function personaSlackPluginConfig(
+  env: Record<string, string | undefined>,
+  app: { personaId: string; botToken: string },
+  receiverFactory: NonNullable<SlackPluginConfig["receiverFactory"]>,
+): SlackPluginConfig {
+  return {
+    botToken: app.botToken,
+    accountId: personaSlackAccount(app.personaId),
+    personaId: app.personaId,
+    coreSingleton: false,
+    ...(env.PUBLIC_WEB_URL ? { webUiPublicUrl: env.PUBLIC_WEB_URL } : {}),
+    ...(env.DEFAULT_LANGUAGE ? { language: env.DEFAULT_LANGUAGE } : {}),
+    receiverFactory,
+  };
 }
 
 export function slackPluginConfigFromEnv(
@@ -99,6 +122,7 @@ export function slackPluginConfigFromEnv(
     ...opt("webUiPublicUrl", env.PUBLIC_WEB_URL),
     ...opt("sharedServiceUrl", env.QM_SLACK_SERVICE_URL),
     ...opt("identityEmail", env.SLACK_IDENTITY_EMAIL),
+    ...opt("language", env.DEFAULT_LANGUAGE),
     ...(() => {
       const allowFrom = parseAllowFrom(env.SLACK_ALLOW_FROM);
       const denyMessage = env.SLACK_DENY_MESSAGE?.trim();
@@ -158,6 +182,7 @@ export function slackAccountConfigsFromEnv(env: Record<string, string | undefine
       SLACK_HISTORY_LIMIT: env.SLACK_HISTORY_LIMIT,
       PUBLIC_WEB_URL: env.PUBLIC_WEB_URL,
       QM_SLACK_SERVICE_URL: env.QM_SLACK_SERVICE_URL,
+      DEFAULT_LANGUAGE: env.DEFAULT_LANGUAGE,
     };
     const config = slackPluginConfigFromEnv(accountEnv);
     if (!config) throw new Error(`SLACK_ACCOUNTS[${i}] ("${id}") is missing required tokens for its events mode`);

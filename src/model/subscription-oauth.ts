@@ -119,7 +119,7 @@ export async function pollChatGPTLogin(deviceAuthId: string, userCode: string): 
   const raw = (await tokenRes.json()) as Partial<TokenResponse>;
   const accountId = chatgptAccountIdFromToken(raw.id_token) ?? chatgptAccountIdFromToken(raw.access_token);
   if (!raw.access_token || !raw.refresh_token || !accountId) {
-    throw new Error("ChatGPT login completed without a usable subscription token");
+    throw new Error("ChatGPT sign-in completed without a usable subscription token");
   }
   return {
     accessToken: raw.access_token,

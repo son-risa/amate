@@ -2,11 +2,30 @@ import type { OrgBranding, ScopedConfigStore } from "./config-store.ts";
 import type { ScopeId } from "../types.ts";
 import { swallowAs } from "../util/errors.ts";
 import { tenantSettings } from "../tenants/settings.ts";
+import { perTenant } from "../tenants/cache.ts";
+import { boundTenant } from "../tenants/context.ts";
 
 const LABEL_STRIP = /[\u0000-\u001F\u007F-\u009F\u2028\u2029<>{}]/g;
 const ACCENT_RE = /^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const MARK_URL_RE = /^https:\/\/[^\s"'()\\;]+$/;
 const MARK_URL_CAP = 500;
+const UPSTREAM_NAME = /\bQM\b/g;
+
+const resolvedLabel = perTenant<{ selfLabel?: string }>(() => ({}));
+const labelSlot = () => (boundTenant() === undefined ? undefined : resolvedLabel());
+
+export function currentSelfLabel(): string | undefined {
+  return labelSlot()?.selfLabel;
+}
+
+export function brandText(text: string): string {
+  const label = currentSelfLabel();
+  if (!label) return text;
+  return text
+    .split(label)
+    .map((part) => part.replace(UPSTREAM_NAME, () => label))
+    .join(label);
+}
 
 export function cleanBrandingLabel(value: unknown, cap: number): string | undefined {
   const cleaned = (typeof value === "string" ? value : "").replace(LABEL_STRIP, "").trim();
@@ -53,7 +72,7 @@ export async function resolveBranding(
   const stored = config
     ? await config.getBrandingDurable(orgScope).catch(swallowAs<OrgBranding | null>("branding: durable read", null))
     : null;
-  return (
+  const branding =
     sanitizeBranding({
       accent: stored?.accent ?? dflt?.accent,
       mark: stored?.mark ?? dflt?.mark,
@@ -61,6 +80,8 @@ export async function resolveBranding(
       selfLabel: stored?.selfLabel ?? dflt?.selfLabel,
       orgName: stored?.orgName ?? tenantSettings().brandName ?? dflt?.orgName,
       supportSlackUrl: stored?.supportSlackUrl ?? dflt?.supportSlackUrl,
-    }) ?? {}
-  );
+    }) ?? {};
+  const slot = labelSlot();
+  if (slot) slot.selfLabel = branding.selfLabel;
+  return branding;
 }

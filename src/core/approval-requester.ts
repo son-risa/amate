@@ -3,6 +3,7 @@ import type { SessionStore } from "../sessions/session-store.ts";
 import type { AuditEvent, AuditLog } from "../audit/audit-log.ts";
 import type { Tenant } from "../tenants/context.ts";
 import { APPROVAL_LIFETIME_MS, type PendingApprovalRecord, type ScopeId, type TurnResult } from "../types.ts";
+import type { Translate } from "../util/i18n.ts";
 import { deleteApprovalCards } from "../surfaces/approval-store.ts";
 import type { ExpiredApprovalWake } from "../triggers/approval-continuation.ts";
 import { swallowAs } from "../util/errors.ts";
@@ -10,15 +11,13 @@ import { swallowAs } from "../util/errors.ts";
 export const BOT_REQUESTER_APPROVAL_NOTE =
   "This request came from a bot or app, not a person. Only the person who asked can approve a step that needs approval, so no approval was requested and the step did not run. Continue without it, and tell the thread that a person has to ask for this step themselves.";
 
-export const BOT_REQUESTER_REFUSAL =
-  "This request came from a bot or app, and the next step needs a person's approval. A person has to ask for it directly.";
-
 export function unavailableApprovalRefusal(
   audit: (event: Omit<AuditEvent, "at" | "principalId" | "scopeLabel">) => void,
   sessionId: string,
   command: string,
   reason: string,
   botRequester: boolean,
+  t: Translate,
 ): TurnResult {
   audit({
     action: "command_approval.unavailable",
@@ -30,8 +29,10 @@ export function unavailableApprovalRefusal(
     status: "refused",
     sessionId,
     reason: botRequester
-      ? BOT_REQUESTER_REFUSAL
-      : `This step needs approval (${reason}) and has no person who can approve it, so it did not run.`,
+      ? t(
+          "This request came from a bot or app, and the next step needs a person's approval. A person has to ask for it directly.",
+        )
+      : t("This step needs approval ({reason}) and has no person who can approve it, so it did not run.", { reason }),
     ...(botRequester ? { refusalKind: "approval_denied" as const } : {}),
   };
 }

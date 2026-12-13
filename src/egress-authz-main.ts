@@ -23,6 +23,7 @@ import { createSweeper } from "./util/sweeper.ts";
 import { errMessage, reportFailure, swallow } from "./util/errors.ts";
 import { shutdownOnUncaught } from "./util/process-guard.ts";
 import { numEnv } from "./util/env.ts";
+import { trimmedOrUndefined } from "./util/text.ts";
 import type { EgressPolicy, ScopeId } from "./types.ts";
 import { isNeverAllowedHost, isNeverAllowedIp, isPrivateNetworkIp } from "./util/network.ts";
 import { withTenant } from "./tenants/context.ts";
@@ -236,15 +237,22 @@ export function tenantRecorder(sink: EgressAuditSink): EgressAuditRecorder {
 
 function main(): void {
   const port = numEnv(process.env.AUTHZ_PORT) ?? 48081;
-  const capabilitySecret = verificationKeys(process.env.CAPABILITY_SECRET, process.env.CAPABILITY_SECRET_PREVIOUS);
-  const databaseUrl = process.env.DATABASE_URL;
-  const coreApiUrl = process.env.CORE_API_URL;
-  const relaySecret = process.env.CORE_SIGNING_SECRET;
+  const capabilitySecret = verificationKeys(
+    trimmedOrUndefined(process.env.CAPABILITY_SECRET),
+    trimmedOrUndefined(process.env.CAPABILITY_SECRET_PREVIOUS),
+  );
+  const databaseUrl = trimmedOrUndefined(process.env.DATABASE_URL);
+  const coreApiUrl = trimmedOrUndefined(process.env.CORE_API_URL);
+  const relaySecret = trimmedOrUndefined(process.env.CORE_SIGNING_SECRET);
   if (!capabilitySecret) console.warn("[egress-authz] CAPABILITY_SECRET unset — signed traffic will be denied");
   if (coreApiUrl && !relaySecret)
     console.warn("[egress-authz] CORE_API_URL set without CORE_SIGNING_SECRET — audit relay disabled");
   const relay = coreApiUrl && relaySecret ? createRelayAuditSink(coreApiUrl, relaySecret) : null;
   relay?.start();
+  if (trimmedOrUndefined(process.env.NODE_ENV) === "production" && !relay && !databaseUrl)
+    console.warn(
+      "[egress-authz] no DATABASE_URL or CORE_API_URL in production — egress audit records live in a bounded in-memory ring that evicts oldest-first on write, so anyone who can make the sidecar write can push earlier entries out. Set DATABASE_URL (Postgres) for records that survive.",
+    );
   const audit: EgressAuditRecorder =
     relay ?? (databaseUrl ? tenantRecorder(createPostgresEgressAuditSink(databaseUrl)) : createEgressAuditSink());
 

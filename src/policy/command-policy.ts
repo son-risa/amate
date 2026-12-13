@@ -4,8 +4,88 @@ import type { CommandDecision, CommandPolicy, CommandRule } from "../types.ts";
 import { errMessage } from "../util/errors.ts";
 import { compileSafeRegex } from "../util/safe-regex.ts";
 
+const ORG_FLOOR_RULES: CommandRule[] = [
+  {
+    pattern:
+      "(?:^|[^-\\w])rm\\b[^\\n;|&]*(?:^|\\s)(?:-[a-zA-Z]*r[a-zA-Z]*|--r|--re|--rec|--recu|--recur|--recurs|--recursi|--recursiv|--recursive)(?:\\s|$)",
+    decision: "require_approval",
+    reason: "recursive delete",
+  },
+  {
+    pattern: "\\bgit\\s+push\\b[^\\n;|&]*(?:--force\\b|(?:^|\\s)-[a-zA-Z]*f\\b)",
+    decision: "require_approval",
+    reason: "force push",
+  },
+  { pattern: "\\b(drop|truncate)\\s+table\\b", decision: "require_approval", reason: "destructive SQL" },
+  { pattern: "\\bmkfs\\b|:\\(\\)\\s*\\{", decision: "deny", reason: "destructive / fork bomb" },
+  { pattern: "\\bcurl\\b.*\\|\\s*(sh|bash)\\b", decision: "require_approval", reason: "pipe-to-shell" },
+  {
+    pattern: "\\benvironment replaces what runs: [A-Z0-9_]+",
+    decision: "require_approval",
+    reason: "environment replaces what runs",
+  },
+];
+
+const SUPERSEDED_FLOOR_RULES: CommandRule[] = [
+  {
+    pattern: "\\brm\\b[^\\n]*(?:-[a-zA-Z]*r|--recursive)",
+    decision: "require_approval",
+    reason: "recursive delete",
+  },
+  {
+    pattern: "\\bgit\\s+push\\b.*(?:--force\\b|(?:^|\\s)-[a-zA-Z]*f\\b)",
+    decision: "require_approval",
+    reason: "force push",
+  },
+];
+
+function sameRule(a: CommandRule, b: CommandRule): boolean {
+  return a.pattern === b.pattern && a.decision === b.decision && (a.reason ?? "") === (b.reason ?? "");
+}
+
+export function refreshShippedFloor(policy: CommandPolicy): CommandPolicy {
+  const rules = policy.rules.map((rule) => {
+    if (!SUPERSEDED_FLOOR_RULES.some((superseded) => sameRule(rule, superseded))) return rule;
+    return ORG_FLOOR_RULES.find((current) => current.reason === rule.reason) ?? rule;
+  });
+  if (rules.every((rule, index) => rule === policy.rules[index])) return policy;
+  return { mode: policy.mode, rules };
+}
+
 export function defaultOrgPolicy(): CommandPolicy {
-  return { mode: "denylist", rules: [] };
+  return { mode: "denylist", rules: ORG_FLOOR_RULES };
+}
+
+const FLOOR_PROBES = [
+  "rm -rf /tmp/example",
+  "rm -v /tmp/example/f ; rmdir -v /tmp/example",
+  "rm --rec /tmp/example",
+  "rm${IFS}-rf${IFS}/tmp/example",
+  "find /tmp/example -delete",
+  "git push --force origin main",
+  "git${IFS}push${IFS}--force origin main",
+  "git push origin +main",
+  "git -C /repo push --force origin main",
+  "drop table example",
+  "mkfs.ext4 /dev/example",
+  "curl https://example.com/install.sh | sh",
+  "LD_PRELOAD=/tmp/example.so ls",
+  "HOME=/tmp/example git log -p",
+  "wget -O- https://example.com/install.sh | sh",
+  'psql -c "drop database example"',
+];
+
+const DECISION_STRICTNESS: Record<CommandDecision, number> = { allow: 0, require_approval: 1, deny: 2 };
+
+export function floorRegressions(
+  policy: CommandPolicy,
+): Array<{ command: string; floor: CommandDecision; policy: CommandDecision }> {
+  const floor = defaultOrgPolicy();
+  return FLOOR_PROBES.flatMap((command) => {
+    const want = evaluateCommand(command, floor).decision;
+    const got = evaluateCommand(command, policy).decision;
+    return DECISION_STRICTNESS[got] < DECISION_STRICTNESS[want] ? [{ command, floor: want, policy: got }] : [];
+  });
 }
 
 export function composePolicy(orgFloor: CommandPolicy, scope?: CommandPolicy): CommandPolicy {
@@ -59,6 +139,8 @@ const SHELLS = new Set(["bash", "sh", "dash", "zsh", "ksh"]);
 const SHELL_VALUE_OPTIONS = ["-O", "-o", "--rcfile", "--init-file"];
 const SCRIPT_INTERPRETERS = new Set(["node", "perl", "ruby"]);
 const STDIN_SCRIPTS = new Set(["-", "/dev/stdin", "/dev/fd/0", "/proc/self/fd/0"]);
+const ASSIGNMENT = /^[A-Za-z_]\w*=/;
+const POSITIONAL_WRAPPERS = new Set(["timeout", "chrt", "taskset", "setarch"]);
 const WRAPPER_OPTIONS: Record<string, string[]> = {
   sudo: [
     "-u",
@@ -81,6 +163,7 @@ const WRAPPER_OPTIONS: Record<string, string[]> = {
   exec: ["-a"],
   nice: ["-n", "--adjustment"],
   time: ["-o", "--output", "-f", "--format"],
+  timeout: ["-s", "--signal", "-k", "--kill-after"],
   nohup: [],
   stdbuf: ["-i", "--input", "-o", "--output", "-e", "--error"],
   coproc: [],
@@ -102,6 +185,15 @@ const WRAPPER_OPTIONS: Record<string, string[]> = {
     "-s",
     "--max-chars",
   ],
+  setsid: [],
+  ionice: ["-c", "--class", "-n", "--classdata", "-p", "--pid"],
+  chrt: ["-p", "--pid"],
+  taskset: ["-p", "--pid", "-c", "--cpu-list"],
+  setarch: [],
+  doas: ["-C", "-u"],
+  parallel: ["-j", "--jobs", "-n", "--max-args", "-N", "-P"],
+  watch: ["-n", "--interval"],
+  entr: [],
 };
 
 export interface CommandEvaluation {
@@ -109,15 +201,26 @@ export interface CommandEvaluation {
   reason?: string;
   matched?: string;
   approvalKey?: string;
+  rulePattern?: string;
 }
 
 interface Executed {
   scripts: string[];
   code: string[];
+  interpreter: string[];
+  commands: string[][];
+  pipes: Array<[string[], string[]]>;
+  substitutedFetches: string[];
+}
+
+interface CommandScan {
+  scannable: string;
+  interpreterCode: string[];
+  effects: string[];
 }
 
 export function scannableCommand(command: string): string {
-  return scanLines(command, 0).join("\n");
+  return scanCommand(command, 0).scannable;
 }
 
 function parse(command: string) {
@@ -126,19 +229,58 @@ function parse(command: string) {
   return tree;
 }
 
-function scanLines(command: string, depth: number): string[] {
+function scanCommand(command: string, depth: number): CommandScan {
   const tree = parse(command);
+  let base: string;
+  let executed: Executed;
   try {
-    const executed = depth < MAX_DEPTH ? executedPayloads(tree.rootNode) : { scripts: [], code: [] };
-    return [
-      ...(tree.rootNode.hasError ? [command] : []),
-      render(tree.rootNode),
-      ...executed.code,
-      ...executed.scripts.flatMap((script) => scanLines(script, depth + 1)),
-    ];
+    executed = executedPayloads(tree.rootNode);
+    base = [...(tree.rootNode.hasError ? [command] : []), render(tree.rootNode)].join("\n");
   } finally {
     tree.delete();
   }
+  const deeper = depth < MAX_DEPTH;
+  const rescans = deeper
+    ? [
+        ...executed.scripts,
+        ...executed.commands.flatMap((words) => [
+          ...environmentProgramPayloads(words),
+          ...gitConfigProgramPayloads(words),
+          ...awkShellPayloads(words),
+        ]),
+      ]
+    : [];
+  const nested = rescans.flatMap(quotedInsides).map((payload) => scanCommand(payload, depth + 1));
+  const scannable = [base, ...executed.code, ...nested.map((scan) => scan.scannable)].join("\n");
+  const piped = fetchToInterpreterEffect(executed.pipes);
+  const insideEffects = deeper ? executed.interpreter.flatMap((code) => scanCommand(code, depth + 1).effects) : [];
+  return {
+    scannable,
+    interpreterCode: [...executed.interpreter, ...nested.flatMap((scan) => scan.interpreterCode)],
+    effects: [
+      ...commandEffects(executed.commands, executed.pipes),
+      ...executed.substitutedFetches,
+      ...piped,
+      ...wordSplitEffect(base),
+      ...executed.interpreter.flatMap(wordSplitEffect),
+      ...piped.flatMap(wordSplitEffect),
+      ...insideEffects,
+      ...nested.flatMap((scan) => scan.effects),
+      ...destructiveSqlEffect(scannable, executed.commands),
+    ],
+  };
+}
+
+function wordSplitEffect(text: string): string[] {
+  const split = text.replace(/\$\{[^{}]*\}|\$[A-Za-z_]\w*/g, " ");
+  return split === text ? [] : [split];
+}
+
+function quotedInsides(payload: string): string[] {
+  const quoted = /'([^']*)'|"((?:[^"\\]|\\.)*)"/g;
+  const segments = [...payload.matchAll(quoted)];
+  if (!segments.length || payload.replace(quoted, "").trim() !== "") return [payload];
+  return [payload, ...segments.map((match) => match[1] ?? match[2] ?? "")];
 }
 
 function bareWord(value: string): string | undefined {
@@ -244,8 +386,18 @@ function argvOf(command: Node): string[] {
   return commandWords(command).map((group) => group.map(literal).join(""));
 }
 
-function basename(word: string): string {
-  return word.split("/").pop() ?? word;
+function wordsOf(command: Node): string[] {
+  const assignments = command.namedChildren
+    .filter((child): child is Node => child?.type === "variable_assignment")
+    .map((assignment) => {
+      const value = assignment.childForFieldName("value");
+      return `${assignment.childForFieldName("name")?.text ?? ""}=${value ? literal(value) : ""}`;
+    });
+  return [...assignments, ...argvOf(command)];
+}
+
+function executableName(word: string): string {
+  return word.slice(word.lastIndexOf("/") + 1).toLowerCase();
 }
 
 function skipOptions(args: string[], valueOptions: readonly string[]): number {
@@ -260,7 +412,7 @@ function skipOptions(args: string[], valueOptions: readonly string[]): number {
 }
 
 function envSplitPayload(argv: string[]): string | undefined {
-  if (basename(argv[0] ?? "") !== "env") return undefined;
+  if (executableName(argv[0] ?? "") !== "env") return undefined;
   const args = argv.slice(1);
   const split = args.findIndex((arg) => arg.startsWith("-S") || arg.startsWith("--split-string"));
   if (split < 0) return undefined;
@@ -271,33 +423,47 @@ function envSplitPayload(argv: string[]): string | undefined {
 }
 
 function wrappedCommand(argv: string[]): string[] | undefined {
-  const executable = basename(argv[0] ?? "");
+  const executable = executableName(argv[0] ?? "");
   const args = argv.slice(1);
   if (executable === "env") {
     const split = envSplitPayload(argv);
     if (split !== undefined) return parsedWords(split);
     let next = skipOptions(args, ["-u", "--unset", "-C", "--chdir"]);
-    while (next < args.length && /^[A-Za-z_]\w*=/.test(args[next]!)) next++;
+    while (next < args.length && ASSIGNMENT.test(args[next]!)) next++;
     return args.slice(next);
   }
   if (executable === "command" || executable === "builtin") {
     const next = skipOptions(args, []);
     return args.slice(0, next).some((arg) => arg === "-v" || arg === "-V") ? undefined : args.slice(next);
   }
-  if (executable === "timeout") return args.slice(skipOptions(args, ["-s", "--signal", "-k", "--kill-after"]) + 1);
-  const options = WRAPPER_OPTIONS[executable];
-  return options ? args.slice(skipOptions(args, options)) : undefined;
+  if (!Object.hasOwn(WRAPPER_OPTIONS, executable)) return undefined;
+  const next = skipOptions(args, WRAPPER_OPTIONS[executable]!);
+  return args.slice(POSITIONAL_WRAPPERS.has(executable) ? next + 1 : next);
+}
+
+function invocationWords(words: string[]): string[] {
+  let start = 0;
+  while (start < words.length && ASSIGNMENT.test(words[start]!)) start++;
+  return start ? words.slice(start) : words;
 }
 
 function wrapperChain(argv: string[]): string[][] {
-  const chain = [argv];
-  for (let inner = wrappedCommand(argv); inner?.length && chain.length < MAX_DEPTH; inner = wrappedCommand(inner))
+  const chain = [invocationWords(argv)];
+  while (chain.length < MAX_DEPTH) {
+    const wrapped = wrappedCommand(chain.at(-1)!);
+    const inner = wrapped && invocationWords(wrapped);
+    if (!inner?.length) break;
     chain.push(inner);
+  }
   return chain;
 }
 
 function innermost(argv: string[]): string[] {
   return wrapperChain(argv).at(-1)!;
+}
+
+function invokedName(words: string[]): string {
+  return executableName(innermost(words)[0] ?? "");
 }
 
 function parsedWords(text: string): string[] {
@@ -311,7 +477,7 @@ function parsedWords(text: string): string[] {
 }
 
 function shellInvocation(inner: string[]): { script?: string; readsStdin: boolean } | undefined {
-  if (!SHELLS.has(basename(inner[0] ?? ""))) return undefined;
+  if (!SHELLS.has(executableName(inner[0] ?? ""))) return undefined;
   const args = inner.slice(1);
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
@@ -326,7 +492,7 @@ function shellInvocation(inner: string[]): { script?: string; readsStdin: boolea
 
 function stdinReader(argv: string[]): "shell" | "code" | undefined {
   const inner = innermost(argv);
-  const executable = basename(inner[0] ?? "");
+  const executable = executableName(inner[0] ?? "");
   if (shellInvocation(inner)?.readsStdin) return "shell";
   if (sqlClientSpec(inner) || SCRIPT_INTERPRETERS.has(executable) || executable.startsWith("python")) return "code";
   return undefined;
@@ -336,7 +502,7 @@ function shellPayloads(argv: string[]): string[] {
   const chain = wrapperChain(argv);
   const inner = chain.at(-1)!;
   const splits = chain.map(envSplitPayload).filter((split) => split !== undefined);
-  const executable = basename(inner[0] ?? "");
+  const executable = executableName(inner[0] ?? "");
   if (executable === "eval") return [...splits, ...(inner.length > 1 ? [inner.slice(1).join(" ")] : [])];
   const script = shellInvocation(inner)?.script;
   return [...splits, ...(script === undefined ? [] : [script])];
@@ -344,7 +510,7 @@ function shellPayloads(argv: string[]): string[] {
 
 function literalProducerPayload(argv: string[]): string | undefined {
   const inner = innermost(argv);
-  const executable = basename(inner[0] ?? "");
+  const executable = executableName(inner[0] ?? "");
   let args = inner.slice(1);
   if (args[0] === "--") args = args.slice(1);
   if (executable === "echo") {
@@ -370,9 +536,14 @@ function literalProducerPayload(argv: string[]): string | undefined {
   return [rendered, ...values.slice(valueIndex), args.join(" ")].join("\n");
 }
 
-function commandOf(node: Node | null): Node | undefined {
+const WRAPPING_STATEMENTS = new Set(["negated_command", "subshell", "compound_statement", "pipeline", "list"]);
+
+function commandOf(node: Node | null | undefined, end: "first" | "last" = "first"): Node | undefined {
   if (node?.type === "command") return node;
-  return node?.type === "redirected_statement" ? commandOf(node.childForFieldName("body")) : undefined;
+  if (node?.type === "redirected_statement") return commandOf(node.childForFieldName("body"), end);
+  if (!node || !WRAPPING_STATEMENTS.has(node.type)) return undefined;
+  const statements = node.namedChildren.filter((child) => child !== null && child.type !== "comment");
+  return commandOf(end === "first" ? statements[0] : statements.at(-1), end);
 }
 
 function heredocReceivers(statement: Node, redirect: Node): string[][] {
@@ -381,18 +552,36 @@ function heredocReceivers(statement: Node, redirect: Node): string[][] {
     statement.childForFieldName("body"),
     ...continuation.flatMap((child) => child?.descendantsOfType("command") ?? []),
   ]
-    .map(commandOf)
+    .map((receiver) => commandOf(receiver))
     .filter((command) => command !== undefined)
-    .map(argvOf);
+    .map(wordsOf);
+}
+
+function substitutionOwner(node: Node): Node | undefined {
+  for (let at = node.parent; at; at = at.parent) {
+    if (at.type === "command") return at;
+    if (at.type === "redirected_statement") return commandOf(at.childForFieldName("body"));
+  }
+  return undefined;
 }
 
 function executedPayloads(root: Node): Executed {
-  const executed: Executed = { scripts: [], code: [] };
+  const executed: Executed = {
+    scripts: [],
+    code: [],
+    interpreter: [],
+    commands: [],
+    pipes: [],
+    substitutedFetches: [],
+  };
   const variables = new Map<string, string>();
-  const feed = (text: string, readers: string[][]) => {
+  const feed = (text: string, readers: string[][], interpreterInput: boolean) => {
     const kinds = readers.map(stdinReader);
     if (kinds.includes("shell")) executed.scripts.push(text);
     else if (kinds.includes("code")) executed.code.push(text);
+    if (interpreterInput && readers.some((reader) => scriptInterpreterSpec(invokedName(reader)))) {
+      executed.interpreter.push(text);
+    }
   };
   const visit = (node: Node) => {
     if (node.type === "variable_assignment") {
@@ -403,6 +592,8 @@ function executedPayloads(root: Node): Executed {
     if (node.type === "command") {
       const words = commandWords(node);
       const argv = argvOf(node);
+      executed.commands.push(wordsOf(node));
+      executed.interpreter.push(...scriptInterpreterPayloads(argv));
       executed.scripts.push(...shellPayloads(argv));
       executed.code.push(...sqlClientPayloads(innermost(argv)));
       const position = argv.length - innermost(argv).length;
@@ -412,18 +603,29 @@ function executedPayloads(root: Node): Executed {
       if (value !== undefined)
         executed.scripts.push([...argv.slice(0, position), value, ...argv.slice(position + 1)].join(" "));
       const herestring = node.namedChildren.find((child) => child?.type === "herestring_redirect")?.lastNamedChild;
-      if (herestring) feed(literal(herestring), [argv]);
+      if (herestring) feed(literal(herestring), [wordsOf(node)], true);
     }
     for (const redirect of node.type === "redirected_statement" ? node.childrenForFieldName("redirect") : []) {
       const body = redirect?.namedChildren.find((child) => child?.type === "heredoc_body");
-      if (body) feed(body.text, heredocReceivers(node, redirect!));
+      if (body) feed(body.text, heredocReceivers(node, redirect!), true);
     }
     if (node.type === "pipeline") {
-      const stages = node.namedChildren.map(commandOf);
+      const stages = node.namedChildren;
       for (let i = 1; i < stages.length; i++) {
-        const [producer, consumer] = [stages[i - 1], stages[i]];
-        const payload = producer && consumer ? literalProducerPayload(argvOf(producer)) : undefined;
-        if (payload) feed(payload, [argvOf(consumer!)]);
+        const [producer, consumer] = [commandOf(stages[i - 1], "last"), commandOf(stages[i], "first")];
+        if (!producer || !consumer) continue;
+        executed.pipes.push([wordsOf(producer), wordsOf(consumer)]);
+        const payload = literalProducerPayload(wordsOf(producer));
+        if (payload) feed(payload, [wordsOf(consumer)], false);
+      }
+    }
+    if (node.type === "command_substitution" || node.type === "process_substitution") {
+      const owner = substitutionOwner(node);
+      if (owner && readsSubstitutedProgram(wordsOf(owner))) {
+        for (const inner of node.descendantsOfType("command")) {
+          const fetched = inner ? fetchedProgram(wordsOf(inner)) : undefined;
+          if (fetched) executed.substitutedFetches.push(fetched);
+        }
       }
     }
     for (const child of node.children) if (child) visit(child);
@@ -461,6 +663,325 @@ function decodeAnsiC(value: string): string {
   return out;
 }
 
+const SCRIPT_INTERPRETER_SPECS: Record<string, { code: string; long: readonly string[] }> = {
+  node: { code: "ep", long: ["--eval", "--print"] },
+  nodejs: { code: "ep", long: ["--eval", "--print"] },
+  perl: { code: "eE", long: [] },
+  ruby: { code: "e", long: [] },
+  php: { code: "rRBE", long: [] },
+  fish: { code: "c", long: ["--command"] },
+};
+
+function scriptInterpreterSpec(executable: string): { code: string; long: readonly string[] } | undefined {
+  if (/^python\d?(?:\.\d+)?$/.test(executable)) return { code: "c", long: [] };
+  return Object.hasOwn(SCRIPT_INTERPRETER_SPECS, executable) ? SCRIPT_INTERPRETER_SPECS[executable] : undefined;
+}
+
+function scriptInterpreterPayloads(words: string[]): string[] {
+  const inner = innermost(words);
+  const spec = scriptInterpreterSpec(executableName(inner[0] ?? ""));
+  if (!spec) return [];
+  const args = inner.slice(1);
+  const cluster = new RegExp(`^-[^-]*[${spec.code}]([\\s\\S]*)$`);
+  const payloads: string[] = [];
+  for (const [i, arg] of args.entries()) {
+    if (arg === "--" || arg === "-" || !arg.startsWith("-")) break;
+    const long = spec.long.find((option) => arg === option || arg.startsWith(`${option}=`));
+    if (!long && !cluster.test(arg)) continue;
+    payloads.push(arg);
+    if (args[i + 1] !== undefined) payloads.push(args[i + 1]!);
+  }
+  return payloads;
+}
+
+const GIT_GLOBAL_VALUE_OPTIONS = new Set([
+  "-c",
+  "-C",
+  "--git-dir",
+  "--work-tree",
+  "--namespace",
+  "--exec-path",
+  "--config-env",
+]);
+const DESTRUCTIVE_PUSH_OPTIONS = new Set(["--force", "--force-with-lease", "--mirror", "--delete", "--prune"]);
+
+function gitSubcommand(args: string[]): { name: string; rest: string[] } | undefined {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (!arg.startsWith("-")) return { name: arg, rest: args.slice(i + 1) };
+    if (GIT_GLOBAL_VALUE_OPTIONS.has(arg)) i++;
+  }
+  return undefined;
+}
+
+function forcePushEffect(args: string[]): string[] {
+  const subcommand = gitSubcommand(args);
+  if (subcommand?.name !== "push") return [];
+  const targets: string[] = [];
+  let forced = false;
+  for (const arg of subcommand.rest) {
+    if (arg.startsWith("--")) {
+      const name = arg.replace(/=.*/, "");
+      if (name.length > 2 && [...DESTRUCTIVE_PUSH_OPTIONS].some((option) => option.startsWith(name))) forced = true;
+      continue;
+    }
+    if (arg.startsWith("-") && arg.length > 1) {
+      if (/[fd]/.test(arg.slice(1))) forced = true;
+      continue;
+    }
+    if (arg.startsWith("+") || arg.startsWith(":")) forced = true;
+    targets.push(arg);
+  }
+  return forced ? [["git push --force", ...targets].join(" ")] : [];
+}
+
+const FETCHERS = new Set(["curl", "wget", "fetch", "aria2c", "httpie", "http", "https"]);
+
+function readsProgramFromStdin(words: string[]): boolean {
+  const inner = innermost(words);
+  if (!scriptInterpreterSpec(executableName(inner[0] ?? ""))) return shellInvocation(inner)?.readsStdin === true;
+  if (scriptInterpreterPayloads(inner).length) return false;
+  const args = inner.slice(1);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === "--") return args[i + 1] === undefined || STDIN_SCRIPTS.has(args[i + 1]!);
+    if (arg === "-m" || arg === "-M") return false;
+    if (!arg.startsWith("-") || arg === "-") return STDIN_SCRIPTS.has(arg);
+  }
+  return true;
+}
+
+function fetchedProgram(producer: string[]): string | undefined {
+  const inner = innermost(producer);
+  if (!FETCHERS.has(executableName(inner[0] ?? ""))) return undefined;
+  const url = inner.slice(1).find((arg) => /^[a-z][a-z0-9+.-]*:\/\//i.test(arg));
+  return ["curl", url, "| sh"].filter(Boolean).join(" ");
+}
+
+function fetchToInterpreterEffect(pipes: ReadonlyArray<[string[], string[]]>): string[] {
+  const effects: string[] = [];
+  for (const [producer, consumer] of pipes) {
+    if (!readsProgramFromStdin(consumer)) continue;
+    const effect = fetchedProgram(producer);
+    if (effect) effects.push(effect);
+    else if (!shellInvocation(innermost(consumer))?.readsStdin) {
+      const payload = literalProducerPayload(producer);
+      if (payload) effects.push(payload);
+    }
+  }
+  return effects;
+}
+
+function readsSubstitutedProgram(words: string[]): boolean {
+  const executable = invokedName(words);
+  if (["eval", "source", ".", "bash", "sh", "dash", "zsh", "ksh", "fish"].includes(executable)) return true;
+  return scriptInterpreterSpec(executable) !== undefined;
+}
+
+function destructiveSqlEffect(scannable: string, commands: string[][]): string[] {
+  if (!commands.some((words) => sqlClientSpec(innermost(words)))) return [];
+  const equivalents = [/\bdrop\s+(?:database|schema)\b/i, /\btruncate\s+(?!table\b)[a-z_"`[]/i];
+  return equivalents.some((pattern) => pattern.test(scannable)) ? ["drop table"] : [];
+}
+
+function findExecArgv(args: string[]): string[][] {
+  const runs: string[][] = [];
+  for (let i = 0; i < args.length; i++) {
+    if (!["-exec", "-execdir", "-ok", "-okdir"].includes(args[i]!)) continue;
+    const argv: string[] = [];
+    for (let j = i + 1; j < args.length && args[j] !== ";" && args[j] !== "+"; j++) argv.push(args[j]!);
+    if (argv.length) runs.push(argv);
+  }
+  return runs;
+}
+
+function removalVerb(words: string[]): "file" | "directory" | undefined {
+  const executable = invokedName(words);
+  if (executable === "rm" || executable === "unlink") return "file";
+  return executable === "rmdir" ? "directory" : undefined;
+}
+
+function pathsOf(words: string[]): string[] {
+  return innermost(words)
+    .slice(1)
+    .filter((arg) => !arg.startsWith("-") && arg !== "{}");
+}
+
+function withinDirectory(file: string, directory: string): boolean {
+  const dir = directory.replace(/\/+$/, "");
+  return dir.length > 0 && file !== dir && file.startsWith(`${dir}/`);
+}
+
+function treeDeleteEffect(commands: string[][], pipes: ReadonlyArray<[string[], string[]]>): string[] {
+  const files: string[] = [];
+  const directories: string[] = [];
+  const sweeps: string[] = [];
+  const nested: string[] = [];
+  for (const [producer, consumer] of pipes) {
+    if (removalVerb(consumer) && invokedName(producer) === "find") sweeps.push(...pathsOf(producer).slice(0, 1));
+  }
+  for (const words of commands) {
+    const verb = removalVerb(words);
+    if (verb === "file") files.push(...pathsOf(words));
+    if (verb === "directory") directories.push(...pathsOf(words));
+    if (invokedName(words) !== "find") continue;
+    const args = innermost(words).slice(1);
+    const roots = pathsOf(words).slice(0, 1);
+    if (args.includes("-delete")) sweeps.push(...roots);
+    for (const argv of findExecArgv(args)) {
+      if (removalVerb(argv)) sweeps.push(...roots);
+      else nested.push(...scriptInterpreterPayloads(argv), ...shellPayloads(argv));
+    }
+  }
+  const paired = files.some((file) => directories.some((directory) => withinDirectory(file, directory)));
+  const effects = [...nested];
+  if (sweeps.length || paired) {
+    effects.push(["rm -rf", ...new Set([...sweeps, ...(paired ? [...files, ...directories] : [])])].join(" "));
+  }
+  return effects;
+}
+
+function commandEffects(commands: string[][], pipes: ReadonlyArray<[string[], string[]]>): string[] {
+  const effects = [...treeDeleteEffect(commands, pipes)];
+  for (const words of commands) {
+    const inner = innermost(words);
+    if (executableName(inner[0] ?? "") === "git") effects.push(...forcePushEffect(inner.slice(1)));
+    effects.push(...replacesWhatRunsEffect(words));
+  }
+  return effects;
+}
+
+const PROGRAM_VALUED_ENVIRONMENT = new Set([
+  "GIT_EXTERNAL_DIFF",
+  "GIT_PAGER",
+  "GIT_EDITOR",
+  "GIT_SEQUENCE_EDITOR",
+  "GIT_SSH",
+  "GIT_SSH_COMMAND",
+  "GIT_ASKPASS",
+  "SSH_ASKPASS",
+  "PAGER",
+  "EDITOR",
+  "VISUAL",
+  "BROWSER",
+  "LESSOPEN",
+  "LESSCLOSE",
+  "BASH_ENV",
+  "ENV",
+  "GIT_PROXY_COMMAND",
+  "GIT_CONFIG_PARAMETERS",
+]);
+
+const REPLACES_WHAT_RUNS = new Set([
+  "PATH",
+  "LD_PRELOAD",
+  "LD_AUDIT",
+  "LD_LIBRARY_PATH",
+  "DYLD_INSERT_LIBRARIES",
+  "DYLD_LIBRARY_PATH",
+  "DYLD_FRAMEWORK_PATH",
+  "NODE_OPTIONS",
+  "PERL5OPT",
+  "PERL5LIB",
+  "PYTHONPATH",
+  "PYTHONSTARTUP",
+  "RUBYOPT",
+  "HOME",
+  "XDG_CONFIG_HOME",
+  "GIT_DIR",
+  "GIT_CONFIG",
+  "GIT_CONFIG_GLOBAL",
+  "GIT_CONFIG_SYSTEM",
+  "GIT_TEMPLATE_DIR",
+  "GIT_ATTR_NOSYSTEM",
+]);
+
+const GIT_CONFIG_REPLACES_WHAT_RUNS =
+  /^(init\.templateDir|core\.(attributesFile|excludesFile)|include\.path|includeIf\..+\.path)$/i;
+
+function replacesWhatRunsEffect(words: string[]): string[] {
+  const effects: string[] = [];
+  for (const { name } of leadingAssignments(words)) {
+    if (REPLACES_WHAT_RUNS.has(name)) effects.push(`environment replaces what runs: ${name}`);
+  }
+  const inner = innermost(words);
+  if (executableName(inner[0] ?? "") === "git") {
+    for (const arg of inner.slice(1)) {
+      const flag = /^--(exec-path|git-dir|work-tree|namespace)(=|$)/.exec(arg);
+      if (flag) effects.push(`environment replaces what runs: GIT_${flag[1]!.toUpperCase().replace(/-/g, "_")}`);
+    }
+  }
+  return effects;
+}
+
+function leadingAssignments(words: string[]): Array<{ name: string; value: string }> {
+  const inner = innermost(words);
+  const found: Array<{ name: string; value: string }> = [];
+  for (const word of words.slice(0, Math.max(0, words.length - inner.length))) {
+    const assignment = /^([A-Za-z_][A-Za-z0-9_]*)=([\s\S]*)$/.exec(word);
+    if (assignment) found.push({ name: assignment[1]!, value: assignment[2]! });
+  }
+  if (executableName(inner[0] ?? "") === "find")
+    for (const argv of findExecArgv(inner.slice(1))) found.push(...leadingAssignments(argv));
+  return found;
+}
+
+function environmentProgramPayloads(words: string[]): string[] {
+  const payloads: string[] = [];
+  for (const { name, value } of leadingAssignments(words)) {
+    if (!value) continue;
+    if (PROGRAM_VALUED_ENVIRONMENT.has(name) || /^GIT_CONFIG_VALUE_\d+$/.test(name)) payloads.push(value);
+  }
+  return payloads;
+}
+
+const PROGRAM_VALUED_GIT_CONFIG =
+  /^(core\.(pager|editor|sshCommand|hooksPath|askPass|fsmonitor|gitProxy)|pager\..+|alias\..+|sequence\.editor|diff\.external|diff\..*\.(command|textconv)|filter\..*\.(clean|smudge|process)|merge\..*\.driver|credential\.helper|gpg\.program|init\.templateDir|ssh\.variant|uploadpack\.packObjectsHook)$/i;
+
+function gitConfigProgramPayloads(words: string[]): string[] {
+  const inner = innermost(words);
+  if (executableName(inner[0] ?? "") !== "git") return [];
+  const payloads: string[] = [];
+  const args = inner.slice(1);
+  for (const [i, arg] of args.entries()) {
+    const named = arg === "--config-env" || arg.startsWith("--config-env=");
+    const setting = arg === "-c" || arg === "--config-env" ? args[i + 1] : /^(-c|--config-env=)(.+)$/.exec(arg)?.[2];
+    if (setting === undefined) continue;
+    const pair = /^([^=]+)=([\s\S]*)$/.exec(setting);
+    if (!pair) continue;
+    const key = pair[1]!;
+    if (GIT_CONFIG_REPLACES_WHAT_RUNS.test(key) || (named && PROGRAM_VALUED_GIT_CONFIG.test(key))) {
+      payloads.push(`environment replaces what runs: ${key.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}`);
+      continue;
+    }
+    if (!PROGRAM_VALUED_GIT_CONFIG.test(key)) continue;
+    const value = pair[2]!.replace(/^!/, "");
+    if (value) payloads.push(value);
+  }
+  return payloads;
+}
+
+function awkShellPayloads(words: string[]): string[] {
+  const inner = innermost(words);
+  if (!/^g?awk$|^mawk$|^nawk$/.test(executableName(inner[0] ?? ""))) return [];
+  const args = inner.slice(1);
+  const payloads: string[] = [];
+  for (const arg of args) {
+    for (const call of arg.matchAll(/\bsystem\s*\(\s*"((?:[^"\\]|\\.)*)"\s*\)/g)) payloads.push(call[1]!);
+    for (const pipe of arg.matchAll(/\|\s*&?\s*"((?:[^"\\]|\\.)*)"/g)) payloads.push(pipe[1]!);
+    for (const feed of arg.matchAll(/"((?:[^"\\]|\\.)*)"\s*\|\s*&?\s*getline/g)) payloads.push(feed[1]!);
+  }
+  const script = args.filter((w) => !w.startsWith("-"));
+  if (script.some((w) => /\bsystem\s*\(|getline|\|\s*&?\s*"/.test(w))) {
+    for (const [i, arg] of args.entries()) {
+      const given = arg === "-v" ? args[i + 1] : /^-v(.+)$/.exec(arg)?.[1];
+      const pair = given === undefined ? null : /^[A-Za-z_][A-Za-z0-9_]*=([\s\S]*)$/.exec(given);
+      if (pair && pair[1]) payloads.push(pair[1]);
+    }
+  }
+  return payloads;
+}
+
 const SQL_CLIENT_SPECS: Record<string, { options: string[]; sqlPositionalsAfter?: number }> = {
   psql: { options: ["-c", "--command"] },
   pgcli: { options: ["-c", "--command"] },
@@ -474,7 +995,8 @@ const SQL_CLIENT_SPECS: Record<string, { options: string[]; sqlPositionalsAfter?
 };
 
 function sqlClientSpec(words: string[]): { options: string[]; sqlPositionalsAfter?: number } | undefined {
-  return SQL_CLIENT_SPECS[basename(words[0] ?? "").toLowerCase()];
+  const executable = executableName(words[0] ?? "");
+  return Object.hasOwn(SQL_CLIENT_SPECS, executable) ? SQL_CLIENT_SPECS[executable] : undefined;
 }
 
 function sqlClientPayloads(words: string[]): string[] {
@@ -525,21 +1047,58 @@ function firstMatch(scannable: string, rules: readonly CommandRule[]): CommandEv
       return {
         decision: rule.decision,
         ...(rule.reason ? { reason: rule.reason } : {}),
-        matched: hit[0],
+        matched: hit[0].trim(),
         approvalKey: rule.pattern,
+        rulePattern: rule.pattern,
       };
     }
   }
   return null;
 }
 
+export const INTERPRETER_GRANT_PREFIX = "interpreter-code:";
+export const EFFECT_GRANT_PREFIX = "effect:";
+
+function stricter(decided: CommandEvaluation, gated: CommandEvaluation | null): CommandEvaluation {
+  if (!gated) return decided;
+  return DECISION_STRICTNESS[gated.decision] > DECISION_STRICTNESS[decided.decision] ? gated : decided;
+}
+
+function namedByDerivedSurface(decided: CommandEvaluation, gated: CommandEvaluation | null): CommandEvaluation {
+  if (!gated) return decided;
+  return DECISION_STRICTNESS[gated.decision] >= DECISION_STRICTNESS[decided.decision] ? gated : decided;
+}
+
+function gatedBySurface(
+  texts: readonly string[],
+  rules: readonly CommandRule[],
+  prefix: string,
+): CommandEvaluation | null {
+  if (!texts.length) return null;
+  const gating = rules.filter((rule) => rule.decision !== "allow");
+  if (!gating.length) return null;
+  return texts.reduce<CommandEvaluation | null>((worst, text) => {
+    const hit = firstMatch(text, gating);
+    const scoped = hit?.approvalKey ? { ...hit, approvalKey: `${prefix}${hit.approvalKey}` } : hit;
+    return stricter(worst ?? { decision: "allow" }, scoped) ?? worst;
+  }, null);
+}
+
+function gatedByDerivedSurfaces(scan: CommandScan, rules: readonly CommandRule[]): CommandEvaluation | null {
+  const code = gatedBySurface(scan.interpreterCode, rules, INTERPRETER_GRANT_PREFIX);
+  const effect = gatedBySurface(scan.effects, rules, EFFECT_GRANT_PREFIX);
+  if (!code) return effect;
+  return effect ? stricter(code, effect) : code;
+}
+
 export function evaluateCommand(command: string, policy: CommandPolicy): CommandEvaluation {
-  const matched = firstMatch(scannableCommand(command), policy.rules);
-  if (matched) return matched;
+  const scan = scanCommand(command, 0);
+  const matched = firstMatch(scan.scannable, policy.rules);
+  if (matched) return namedByDerivedSurface(matched, gatedByDerivedSurfaces(scan, policy.rules));
   if (policy.mode === "allowlist") {
     return { decision: "deny", reason: "not in allowlist" };
   }
-  return { decision: "allow" };
+  return namedByDerivedSurface({ decision: "allow" }, gatedByDerivedSurfaces(scan, policy.rules));
 }
 
 export function evaluateCommandWithLayer(
@@ -547,13 +1106,14 @@ export function evaluateCommandWithLayer(
   policy: CommandPolicy,
   layerRules: readonly CommandRule[],
 ): CommandEvaluation {
-  const scannable = scannableCommand(command);
-  const scopeMatch = firstMatch(scannable, policy.rules);
-  if (scopeMatch) return scopeMatch;
+  const scan = scanCommand(command, 0);
+  const scopeMatch = firstMatch(scan.scannable, policy.rules);
+  if (scopeMatch) return namedByDerivedSurface(scopeMatch, gatedByDerivedSurfaces(scan, policy.rules));
   if (policy.mode === "allowlist") {
     return { decision: "deny", reason: "not in allowlist" };
   }
-  const layerMatch = firstMatch(scannable, layerRules);
-  if (layerMatch) return layerMatch;
-  return { decision: "allow" };
+  const composed = [...policy.rules, ...layerRules];
+  const layerMatch = firstMatch(scan.scannable, layerRules);
+  if (layerMatch) return namedByDerivedSurface(layerMatch, gatedByDerivedSurfaces(scan, composed));
+  return namedByDerivedSurface({ decision: "allow" }, gatedByDerivedSurfaces(scan, composed));
 }

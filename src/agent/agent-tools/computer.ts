@@ -11,7 +11,8 @@ import { errMessage, swallow } from "../../util/errors.ts";
 import { withAbort } from "../../util/async.ts";
 import { redactSecrets } from "../../../plugins/chassis/src/redact-secrets.ts";
 import { SANDBOX_CAPABILITY_TTL_MS } from "../../auth/capability-token.ts";
-import { text, type ToolKit } from "./kit.ts";
+import { IN_READER_LANGUAGE } from "../../api/contract.ts";
+import { AS_HEADING, FOUR_WORDS, text, type ToolKit } from "./kit.ts";
 import { BACKGROUND_LIST_LIMIT } from "../../connectors/background-exec-broker.ts";
 
 const POLL_SLICE_SECONDS = 60;
@@ -55,8 +56,7 @@ export function computerTools(kit: ToolKit) {
       }),
     ),
     purpose: Type.String({
-      description:
-        'Intent label, at most 4 words, starting with an -ing verb (e.g. "Checking disk space"), describing the purpose not the code; shown in activity and approval requests.',
+      description: `Intent label, ${FOUR_WORDS}, starting with an -ing verb (e.g. "Checking disk space"), describing the purpose not the code; shown in activity and approval requests. ${AS_HEADING}`,
     }),
     timeout_seconds: Type.Optional(
       Type.Integer({
@@ -256,7 +256,7 @@ export function computerTools(kit: ToolKit) {
             ),
           }
         : {}),
-      purpose: Type.String({ description: "As for execute." }),
+      purpose: Type.String({ description: `As for execute: ${FOUR_WORDS}. ${AS_HEADING}` }),
     }),
     async execute(callId, params) {
       const tc = ref.current;
@@ -414,7 +414,9 @@ export function computerTools(kit: ToolKit) {
         Type.Literal("watch"),
         Type.Literal("unwatch"),
       ]),
-      purpose: Type.Optional(Type.String({ description: "Short job description, about 5 words." })),
+      purpose: Type.Optional(
+        Type.String({ description: `Short job description, ${FOUR_WORDS}. ${IN_READER_LANGUAGE}` }),
+      ),
       process_id: Type.Optional(Type.String({ description: "The process_id execute returned." })),
       data: Type.Optional(Type.String({ description: "send_input: stdin text; include \\n to submit a line." })),
       since_cursor: Type.Optional(

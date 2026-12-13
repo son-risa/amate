@@ -5,6 +5,7 @@ import { samePerson } from "../directory/person.ts";
 import { approvalDeliveryRecipient, approvalMessage, type ApprovalRequester } from "./approval-cards.ts";
 import { deliverKeychainCard } from "./keychain-approvals.ts";
 import { errMessage, errText, swallow, swallowAs } from "../util/errors.ts";
+import { translator, type Translate } from "../util/i18n.ts";
 import { performance } from "node:perf_hooks";
 import {
   originContext,
@@ -107,6 +108,7 @@ export function createSlackDeliverer(deps: {
   continuePrivate?: (runId: string, task: string) => Promise<void>;
   core: SlackCoreClient;
   webUiPublicUrl?: string;
+  t?: Translate;
   chatWebUrl?: string;
   flow: TurnFlow;
   threads: ReturnType<typeof createThreadTracker>;
@@ -121,6 +123,8 @@ export function createSlackDeliverer(deps: {
   const ackDelivery = (id: string, body?: unknown): Promise<void> =>
     core.ackDelivery(id, body as { recipientThreadRef?: string; slackApiMs?: number; messageTs?: string } | undefined);
 
+  const t = deps.t ?? translator("en");
+
   async function deliveryFooter(
     d: Delivery,
     at: { channel: string; threadTs?: string; before?: string },
@@ -133,11 +137,12 @@ export function createSlackDeliverer(deps: {
       source = { page: "webhooks", id: p.sourceId, title: p.sourceTitle };
     const sender = d.destination.relaySender?.trim().replace(/^@+/, "");
     const attribution = [
-      ...(sender ? [plainContext(`Sent for @${sender}`)] : []),
+      ...(sender ? [plainContext(t("Sent for @{sender}", { sender }))] : []),
       ...(d.destination.editNote ? [plainContext(d.destination.editNote)] : []),
     ];
     const continues = await personaContinues(core.readSurfaceMessages?.bind(core), at, d.destination.persona);
     const origin = originContext({
+      t,
       ...(continues ? {} : { persona: d.destination.persona }),
       appPersonaId: appPersonaOf(d),
       chatWebUrl: deps.chatWebUrl,
@@ -303,7 +308,8 @@ export function createSlackDeliverer(deps: {
               console.error("%s", `[slack-plugin] delivery ${d.id} attachment upload failed:`, errMessage(err));
               await client.chat
                 .postMessage(
-                  slackPersonaReplyArgs(channel, uploadFailureNote(err), root, {
+                  slackPersonaReplyArgs(channel, uploadFailureNote(err, t), root, {
+                    t,
                     persona: d.destination.persona,
                     appPersonaId: appPersonaOf(d),
                     chatWebUrl: deps.chatWebUrl,
@@ -313,7 +319,7 @@ export function createSlackDeliverer(deps: {
             }
           };
           const messageFooter = await deliveryFooter(d, { channel, threadTs, ...(editRef ? { before: editRef } : {}) });
-          if (!text.trim() && !messageFooter.length && d.attachments?.length) text = "Files attached.";
+          if (!text.trim() && !messageFooter.length && d.attachments?.length) text = t("Files attached.");
           const footer = [
             ...messageFooter,
             ...(d.destination.debugFooter ? [{ type: "mrkdwn", text: d.destination.debugFooter }] : []),
@@ -428,12 +434,12 @@ export function createSlackDeliverer(deps: {
           const recipient = requester ? await slackUserIdFor(client, d.destination.target) : d.destination.target;
           if (requester && ![d.destination.target, recipient].some((id) => samePerson(requester, id))) return undefined;
           let card: { text: string; blocks: Array<Record<string, unknown>> } | null = null;
-          if (d.destination.deploymentAccess) card = deployAccessMessage(d.destination.deploymentAccess, d.text);
+          if (d.destination.deploymentAccess) card = deployAccessMessage(t, d.destination.deploymentAccess, d.text);
           if (commandApproval)
-            card = approvalMessage([
+            card = approvalMessage(t, [
               {
                 ...commandApproval,
-                reason: commandApproval.reason ?? "Approval required",
+                reason: commandApproval.reason ?? t("Approval required"),
                 ...(deps.webUiPublicUrl && commandApproval.sessionId
                   ? {
                       originUrl: `${trimTrailingSlashes(deps.webUiPublicUrl.trim())}/s/${encodeURIComponent(commandApproval.sessionId)}`,
@@ -446,7 +452,7 @@ export function createSlackDeliverer(deps: {
           const channel = await openConversationFor(client, [recipient]);
           const threadTs = d.destination.threadTs;
           const footer = await deliveryFooter(d, { channel, threadTs });
-          if (!text.trim() && !footer.length && d.attachments?.length) text = "Files attached.";
+          if (!text.trim() && !footer.length && d.attachments?.length) text = t("Files attached.");
           const blocks = card?.blocks ?? (footer.length ? blocksWithContext(text, footer) : undefined);
           let uploadError: unknown;
           let reused = false;
@@ -480,7 +486,8 @@ export function createSlackDeliverer(deps: {
           if (uploadError) {
             await client.chat
               .postMessage(
-                slackPersonaReplyArgs(channel, uploadFailureNote(uploadError), threadTs, {
+                slackPersonaReplyArgs(channel, uploadFailureNote(uploadError, t), threadTs, {
+                  t,
                   persona: d.destination.persona,
                   appPersonaId: appPersonaOf(d),
                   chatWebUrl: deps.chatWebUrl,

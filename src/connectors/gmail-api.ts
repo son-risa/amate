@@ -20,6 +20,7 @@ export function gmailApi(token: string, fetchImpl: typeof fetch = fetch) {
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      redirect: "error",
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok)

@@ -18,17 +18,27 @@ export interface AuditLog {
   recordMany?(t: Tenant, events: readonly AuditEvent[]): void;
   recordOnce?(t: Tenant, key: string, e: AuditEvent): Promise<void>;
   events(t: Tenant): Promise<readonly AuditEvent[]>;
-  tail(
-    t: Tenant,
-    opts: {
-      limit: number;
-      scopeLabel?: ScopeId;
-      action?: string | readonly string[];
-      since?: number;
-      resourceContains?: string;
-      principalId?: string;
-    },
-  ): Promise<readonly AuditEvent[]>;
+  tail(t: Tenant, opts: AuditQuery): Promise<readonly AuditEvent[]>;
+}
+
+export interface AuditQuery {
+  limit: number;
+  scopeLabel?: ScopeId;
+  principalId?: string;
+  action?: string | readonly string[];
+  since?: number;
+  until?: number;
+  runIds?: readonly string[];
+  resourceContains?: string;
+}
+
+export function auditRunId(e: AuditEvent): string | undefined {
+  if (!e.detail?.startsWith("{")) return undefined;
+  try {
+    return (JSON.parse(e.detail) as { runId?: string }).runId;
+  } catch {
+    return undefined;
+  }
 }
 
 export const SECURITY_FLAGGED = "security_posture.flagged";

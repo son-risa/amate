@@ -14,7 +14,12 @@ import bolt from "@slack/bolt";
 import { WebClient } from "@slack/web-api";
 import { createDeduper, createThreadTracker } from "./lib.ts";
 import { installDevIntrospection } from "./dev-introspection.ts";
-import { setDefaultBotIdentity, createSurfaceHeaderEnsurer, type SurfaceHeaderClient } from "./delivery.ts";
+import {
+  setDefaultBotIdentity,
+  createDmTopicRetirer,
+  createSurfaceHeaderEnsurer,
+  type SurfaceHeaderClient,
+} from "./delivery.ts";
 import {
   NO_RETRY,
   HISTORY_NO_RETRY,
@@ -22,6 +27,7 @@ import {
   normalizeSlackApiUrl,
   slackAccountConfigsFromEnv,
   slackPluginConfigFromEnv,
+  slackTranslate,
 } from "./config.ts";
 import { createTurnFlow } from "../surfaces/turn-flow.ts";
 import { createActorGate, createDenyResponder } from "./allow-from.ts";
@@ -73,6 +79,7 @@ export async function startSlackPlugin(
 ): Promise<{ stop(): Promise<void> }> {
   const accounts = slackAccountClients();
   const EVENTS_MODE = cfg.eventsMode ?? "socket";
+  const t = slackTranslate(cfg);
   if (!cfg.botToken) {
     throw new Error("Slack plugin needs botToken (SLACK_BOT_TOKEN, xoxb-…)");
   }
@@ -267,6 +274,7 @@ export async function startSlackPlugin(
   };
   const rateLimitNotice = createSlackRateLimitNotice({
     ...historyRateLimitOptions,
+    t,
     client: new WebClient(BOT_TOKEN, { ...CLIENT_OPTIONS, ...HISTORY_NO_RETRY, timeout: 5000 }),
   });
   const historyApi = new WebClient(BOT_TOKEN, { ...CLIENT_OPTIONS, ...HISTORY_NO_RETRY });
@@ -311,17 +319,19 @@ export async function startSlackPlugin(
     flow,
     directory,
     threads,
+    t,
     externalAccess: !!cfg.externalAccess,
     ...(cfg.chatWebUrl ? { chatWebUrl: cfg.chatWebUrl } : {}),
   });
-  registerKeychainApprovalActions(app, { core, directory, chatWebUrl: cfg.chatWebUrl });
-  registerDeployAccessActions(app, { core, directory });
+  registerKeychainApprovalActions(app, { core, directory, t, chatWebUrl: cfg.chatWebUrl });
+  registerDeployAccessActions(app, { core, directory, t });
   const ensureHeader = createSurfaceHeaderEnsurer({
     appPersonaId: cfg.personaId,
     headerFacts: (scope) => core.surfaceHeaderFacts(scope),
     channelPinEnabled: (scope) => core.channelHeaderPinEnabled(scope),
     chatWebUrl: cfg.chatWebUrl,
     ids,
+    t,
   });
   const headerClient = app.client as unknown as SurfaceHeaderClient;
   if (CORE_SINGLETON)
@@ -329,6 +339,7 @@ export async function startSlackPlugin(
       const { kind, ref } = parseScopeId(scope);
       if (kind === "channel" && ref) ensureHeader(headerClient, ref, scope, "channel");
     });
+  const retireDmTopic = createDmTopicRetirer({ ids });
   if (CORE_SINGLETON)
     core.onChannelHeaderPinChanged((scope) => {
       const { kind, ref } = parseScopeId(scope);
@@ -386,7 +397,7 @@ export async function startSlackPlugin(
     siblings,
     ...(cfg.externalAccess ? { externalAccess: cfg.externalAccess } : {}),
     continuePrivate: (runId, task) =>
-      continueInPrivate(core, runId, task, (id) => slackAccountClients().get(id), cfg.chatWebUrl),
+      continueInPrivate(core, runId, task, (id) => slackAccountClients().get(id), t, cfg.chatWebUrl),
     onEngaged: (runId, channel, threadTs) => {
       void core.sessionStatus
         ?.start(statusClient, statusAccount(), runId, channel, threadTs)
@@ -415,6 +426,8 @@ export async function startSlackPlugin(
     ...(allowActor ? { allowActor } : {}),
     ...(devIntrospection ? { markEvent: () => devIntrospection.markEvent() } : {}),
     botToken: BOT_TOKEN,
+    t,
+    retireDmTopic,
     ...(TRUSTED_FILE_HOST ? { trustedFileHost: TRUSTED_FILE_HOST } : {}),
     ...(cfg.chatWebUrl ? { chatWebUrl: cfg.chatWebUrl } : {}),
     ensureHeader,
@@ -465,6 +478,7 @@ export async function startSlackPlugin(
     siblings,
     ...(denyResponder ? { denyResponder } : {}),
     ...(cfg.chatWebUrl ? { chatWebUrl: cfg.chatWebUrl } : {}),
+    t,
     ...(!cfg.externalAccess
       ? { backfillHistory: (client: unknown, channel: string) => readHistory(client, channel) }
       : {}),
@@ -498,12 +512,13 @@ export async function startSlackPlugin(
       return account?.policy ? externalSlackNamespace(account.teamId, account.policy) : undefined;
     },
     continuePrivate: (runId, task) =>
-      continueInPrivate(core, runId, task, (id) => slackAccountClients().get(id), cfg.chatWebUrl),
+      continueInPrivate(core, runId, task, (id) => slackAccountClients().get(id), t, cfg.chatWebUrl),
     core,
     flow,
     threads,
     clientForIdentity,
     webUiPublicUrl: cfg.webUiPublicUrl,
+    t,
     chatWebUrl: cfg.chatWebUrl,
     card: statusCard,
   });

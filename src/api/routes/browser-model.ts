@@ -1,9 +1,11 @@
 import { loadPersonalModelAuth } from "../../core/individual-auth-routing.ts";
 import { BROWSER_MODEL_AUD } from "../../auth/capability-token.ts";
+import { estimateCostUsd } from "../../ratelimit/budget.ts";
 import { routeLabel } from "../../model/model-route.ts";
+import { swallowAs } from "../../util/errors.ts";
 import { sendJson } from "../http.ts";
 import { respondChatCompletion } from "./chat-completion-response.ts";
-import type { ApiCtx, Route } from "./route.ts";
+import { tenantOf, type ApiCtx, type Route } from "./route.ts";
 
 const REQUEST_FIELDS = new Set([
   "model",
@@ -60,7 +62,14 @@ async function browserModel(ctx: ApiCtx): Promise<void> {
         "Claude subscription access does not support the browser agent. Choose company access, ChatGPT, or a Claude API key in Settings.",
     });
   if (!deps.modelRoutes.servable(route)) return sendJson(res, 503, { error: `${routeLabel(route)} has no credential` });
-  await respondChatCompletion(ctx, route, input, "browser", (error) => ({ error }), 120_000);
+  const budget = account === "company" ? deps.browserModelBudget : undefined;
+  if (budget && !(await budget.check(tenantOf(ctx), capability.actorId)).allowed)
+    return sendJson(res, 429, { error: "AI usage budget reached; try again later" });
+  const usage = await respondChatCompletion(ctx, route, input, "browser", (error) => ({ error }), 120_000);
+  if (budget && usage && usage.prompt_tokens > 0)
+    void budget
+      .record(tenantOf(ctx), capability.actorId, estimateCostUsd(usage.prompt_tokens))
+      .catch(swallowAs("browser model: record budget spend", undefined));
 }
 
 export const browserModelRoutes: Route[] = [

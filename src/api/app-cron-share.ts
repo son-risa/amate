@@ -4,7 +4,7 @@ import type { App, AppDeps, CronCopy, VisibleCron } from "./app-types.ts";
 import type { CronPatch } from "../cron/cron-store.ts";
 import type { Cron, CronOrigin, CronSchedule } from "../triggers/types.ts";
 import { isSharedScope, parseScopeId, scopeId, type Destination, type ScopeId } from "../types.ts";
-import { personaWornBy } from "../personas/persona-service.ts";
+import { heldPersona, personaWornBy } from "../personas/persona-service.ts";
 import { principalDestination, withWebTranscriptText } from "../reach/reach.ts";
 import { formatCronRuntime } from "../cron/runtime.ts";
 import { samePerson } from "../directory/person.ts";
@@ -146,8 +146,8 @@ export function createCronShareMethods(
   ): Promise<{ toRecipient?: string; toSharer: string } | undefined> {
     const personas = deps.personas;
     if (!personaId || !personas) return undefined;
-    const worn = await personas.forTurn(personaId, by, homeScope);
-    if (!worn || typeof worn !== "object") return undefined;
+    const worn = heldPersona(await personas.forTurn(personaId, by, homeScope));
+    if (!worn) return undefined;
     const name = worn.persona.name;
     if (await personas.role(recipient, personaId))
       return { toRecipient: `It posts as the persona ${name}.`, toSharer: `Their copy posts as the persona ${name}.` };

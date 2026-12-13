@@ -1,3 +1,4 @@
+import { languageName, translator, type Translate } from "../util/i18n.ts";
 import { parseSuggestedActivities, type SuggestedActivity } from "../../plugins/chassis/src/suggested-activities.ts";
 import type { DurableMap } from "../persistence/durable-map.ts";
 import type { SessionStore } from "../sessions/session-store.ts";
@@ -45,6 +46,10 @@ export interface SuggestedActivityResult {
   pending: boolean;
 }
 
+export function suggestedActivitiesTitle(t: Translate): string {
+  return t("Refresh my suggested activities");
+}
+
 const REFRESH_AFTER_MS = 4 * 60 * 60_000;
 const GENERATED_COUNT = 5;
 const VISIBLE_COUNT = 3;
@@ -56,14 +61,20 @@ export function createSuggestedActivityService(deps: {
   crons: CronStore;
   scheduler: Pick<Scheduler, "notifyChanged" | "runNow">;
   enabled: boolean;
+  title: string;
   context?: string;
+  language?: string;
   now?: () => number;
 }) {
   const now = deps.now ?? Date.now;
   const owned = (cron: Cron | null, principalId: string): cron is Cron =>
     !!cron && cron.owner === principalId && cron.ownerScopeId === scopeId("personal", principalId);
 
-  const managedPrefix = `${SUGGESTED_ACTIVITIES_TASK}\n\nDeployment guidance:\n`;
+  const writtenIn = languageName(deps.language);
+  const languageLine = writtenIn
+    ? `\nWrite every title and prompt in ${writtenIn}. Phrase each prompt in ${writtenIn} from its first word; the English examples above show the form, not the wording.`
+    : "";
+  const managedPrefix = `${SUGGESTED_ACTIVITIES_TASK}${languageLine}\n\nDeployment guidance:\n`;
   const actionFor = (seeds: SuggestedActivity[], dismissed: DismissedActivity[] = []) =>
     `${managedPrefix}${deps.context ?? "No special deployment context."}\n\nFallback seed activities:\n${JSON.stringify(seeds.map(({ id, title }) => ({ id, title })))}${
       dismissed.length
@@ -137,7 +148,7 @@ export function createSuggestedActivityService(deps: {
             owner: principalId,
             createdBy: principalId,
             ownerScopeId: scopeId("personal", principalId),
-            title: "Refresh my suggested activities",
+            title: deps.title,
             schedule: { cron: nightlyAt(principalId, 2), timezone: profile.timezone },
             action: actionFor(seeds, profile.dismissed),
           },
@@ -147,6 +158,8 @@ export function createSuggestedActivityService(deps: {
       const fallback = { activities: undismissed(seeds, profile).slice(0, GENERATED_COUNT), pending: false };
       const cron = await deps.crons.get(profile.cronId!);
       if (!owned(cron, principalId) || cron.archived) return fallback;
+      if (cron.title === suggestedActivitiesTitle(translator("en")) && deps.title !== cron.title)
+        await deps.crons.update(cron.id, { title: deps.title });
       await syncAction(cron, profile);
       const { runs, activities: latest, firedAt: latestAt } = await latestResult(cron, principalId);
       let pending = runs.some((run) => run.status === "running");

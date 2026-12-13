@@ -2,6 +2,7 @@ import type { CapabilityClaims } from "../auth/capability-token.ts";
 import { selfReadAudience } from "../auth/self-read-audience.ts";
 import { carriesPersonAuthority } from "./artifact-share.ts";
 import { matchesSearchTerms, searchTerms } from "../sessions/entry-search.ts";
+import { IN_READER_LANGUAGE } from "./contract.ts";
 
 interface AgentApiRoute {
   method: string;
@@ -156,17 +157,18 @@ const FAMILIES: AgentApiFamily[] = [
         method: "POST",
         path: "/v1/personas/:id/slack/create",
         summary:
-          "{configToken?,refreshToken?,orgDeploy?} creates a dedicated HTTP-Events Slack app via Slack's App Manifest API (uses saved org config token if omitted), automatically applies the persona's icon (emoji, custom emoji or image, resized to 512px) via apps.icon.set if set, and returns oauthAuthorizeUrl for one-click install (org admin or persona owner)",
+          "{configToken?,refreshToken?,orgDeploy?} creates a dedicated HTTP-Events Slack app via Slack's App Manifest API (uses saved org config token if omitted), automatically applies the persona's icon (emoji, custom emoji or image, resized to 512px) via apps.icon.set if set, and returns oauthAuthorizeUrl for one-click install (org admin, from a human-authorized turn)",
       },
       {
         method: "PUT",
         path: "/v1/personas/:id/slack",
-        summary: "{botToken,signingSecret} attaches an existing Slack app to this persona (org admin or persona owner)",
+        summary:
+          "{botToken,signingSecret} attaches an existing Slack app to this persona (org admin, from a human-authorized turn)",
       },
       {
         method: "DELETE",
         path: "/v1/personas/:id/slack",
-        summary: "{deleteRemote?} disconnects the persona's Slack app (org admin or persona owner)",
+        summary: "{deleteRemote?} disconnects the persona's Slack app (org admin, from a human-authorized turn)",
       },
       {
         method: "POST",
@@ -259,7 +261,7 @@ const FAMILIES: AgentApiFamily[] = [
         method: "POST",
         path: "/v1/search",
         summary:
-          "search configured knowledge backends with {query, limit?}; results are visible to every person in this conversation",
+          "search configured knowledge backends with {query, limit?}; results are visible to every person in this conversation; a file or conversation result carries a `url` that opens it in the web app",
       },
     ],
   },
@@ -303,7 +305,7 @@ const FAMILIES: AgentApiFamily[] = [
         method: "POST",
         path: "/v1/loops/:id/items",
         summary:
-          'upsert ledger items — body {"items":[…]}. For a loop with a known source, each item is that source\'s own shape: {source:"gmail"|"slack", sourceKey, title, from, fromDetail?, snippet, context?:[{author,at?,text}], receivedAt(ms), externalUrl?, draft?:{to?,cc?,subject?,body}, gmail?:{threadId,messageId?,rfcMessageId?,to?,cc?,subject?}, slack?:{channelId,channelLabel?,ts,threadTs?}}. Otherwise: {dedupeKey, sourcePayload:{…}, sourceAt?, summary?, proposal?:{…}}. Dedupes by dedupeKey per loop, never resurrects items the person already handled unless a newer source event arrived, keeps a proposal the person edited, and stamps the drafting session automatically',
+          'upsert ledger items — body {"items":[…]}. For a loop with a known source, each item is that source\'s own shape: {source:"gmail"|"slack"|"outlook", sourceKey, title, from, fromDetail?, snippet, context?:[{author,at?,text}], receivedAt(ms), externalUrl?, draft?:{to?,cc?,subject?,body}, gmail?:{threadId,messageId?,rfcMessageId?,to?,cc?,subject?}, slack?:{channelId,channelLabel?,ts,threadTs?}, outlook?:{conversationId,messageId?,subject?,to?,cc?}}. Otherwise: {dedupeKey, sourcePayload:{…}, sourceAt?, summary?, proposal?:{…}}. Dedupes by dedupeKey per loop, never resurrects items the person already handled unless a newer source event arrived, keeps a proposal the person edited, and stamps the drafting session automatically',
       },
       {
         method: "GET",
@@ -320,7 +322,7 @@ const FAMILIES: AgentApiFamily[] = [
         method: "POST",
         path: "/v1/loops/:id/items/:itemId/followup",
         summary:
-          "chat about one held item — body {message}; the reply lands on the item's thread and may revise its proposal",
+          "chat about one held item — body {message}; the reply lands on the item's thread and may revise its proposal. Only the person writes to an item whose source can send; to change such an item's draft, use the action route with kind \"edit\"",
       },
     ],
   },
@@ -331,8 +333,7 @@ const FAMILIES: AgentApiFamily[] = [
       {
         method: "POST",
         path: "/v1/loops",
-        summary:
-          'create a loop — body {name, icon?, persona? (name, id or persona:<id> of a persona that owns it; write or owner on it), playbook, successCondition, shipActions: [{action, gate: "hold"|"auto"}], schedule?, destinationKey?, caps?, governor?: {maxConsecutiveFailedFires?, maxReturnRate?, returnRateMinDecisions?, maxQueueAgeMs?, maxQueueDepth?, staleFireMs?}, successChecks?, purpose?}; a schedule creates a bound child cron that fires the loop; setting an escalation destination requires a live human',
+        summary: `create a loop — body {name, icon?, persona? (name, id or persona:<id> of a persona that owns it; write or owner on it), playbook, successCondition, shipActions: [{action, gate: "hold"|"auto"}], schedule?, destinationKey?, caps?, governor?: {maxConsecutiveFailedFires?, maxReturnRate?, returnRateMinDecisions?, maxQueueAgeMs?, maxQueueDepth?, staleFireMs?}, successChecks?, purpose?}; a schedule creates a bound child cron that fires the loop; setting an escalation destination requires a live human. name is the loop's heading on the person's screen. ${IN_READER_LANGUAGE}`,
       },
       {
         method: "DELETE",
@@ -343,8 +344,7 @@ const FAMILIES: AgentApiFamily[] = [
       {
         method: "GET|PATCH|DELETE",
         path: "/v1/loops/:id",
-        summary:
-          "inspect a loop (items, held outputs, vitals), edit it (icon sets a named icon such as bug or slack, or an uploaded PNG data URL up to 64 KiB and 128×128 pixels; null restores the default; playbook edits are versioned; destinationKey sets escalation delivery and null clears it; state: enabled|paused clears or sets the pause; clearing quarantine or changing destination requires a live human), or delete it and its child cron",
+        summary: `inspect a loop (items, held outputs, vitals), edit it (name renames its heading on the person's screen; icon sets a named icon such as bug or slack, or an uploaded PNG data URL up to 64 KiB and 128×128 pixels; null restores the default; playbook edits are versioned; destinationKey sets escalation delivery and null clears it; state: enabled|paused clears or sets the pause; clearing quarantine or changing destination requires a live human), or delete it and its child cron. ${IN_READER_LANGUAGE}`,
       },
       { method: "POST", path: "/v1/loops/:id/fire", summary: "fire a loop now (intake → work → judge → hold/ship)" },
       {
@@ -404,7 +404,7 @@ const FAMILIES: AgentApiFamily[] = [
       {
         method: "POST",
         path: "/v1/conversations/:id",
-        summary: `${CONVERSATION_UPDATE} 404 for a conversation not on their list`,
+        summary: `${CONVERSATION_UPDATE} The title is their sidebar heading. ${IN_READER_LANGUAGE} 404 for a conversation not on their list`,
       },
       {
         method: "GET",
@@ -443,9 +443,13 @@ const FAMILIES: AgentApiFamily[] = [
         method: "GET",
         path: "/v1/files",
         summary:
-          "list files the asking person can reach across their contexts, split into owned and shared files, newest first; q=<text> matches file names, owner=<scope id> keeps one owner's files (persona:<id> for a bot's), and limit and cursor page owned files",
+          "list files the asking person can reach across their contexts, split into owned and shared files, newest first; q=<text> matches file names, owner=<scope id> keeps one owner's files (persona:<id> for a bot's), and limit and cursor page owned files; each file carries a `url` that opens it in the web app, so link that url",
       },
-      { method: "GET", path: "/v1/files/:id", summary: "a file's name, type and size" },
+      {
+        method: "GET",
+        path: "/v1/files/:id",
+        summary: "a file's name, type, size and the `url` that opens it in the web app",
+      },
       {
         method: "GET",
         path: "/v1/files/:id/content",
@@ -465,13 +469,13 @@ const FAMILIES: AgentApiFamily[] = [
   },
   {
     guidance:
-      'To see the published apps you can reach across scopes, GET /v1/apps (each row carries your permission and a clone/push gitUrl). Read what an app renders as the asking person with GET /v1/apps/:id/fetch. A published app (`apps` action `publish`) is reachable only by its owner plus whoever the owner shares it with. For authenticated access, POST /v1/shares/deploy/:id with `scope:"org"`, `recipient:"<name>"`, or an exact `email:"person@example.com"` with `access:"view"`; email grants to people outside the organization are view-only, send an invitation with the app link, and are refused unless an org admin has enabled external app sharing (off by default). Check `invitation.emailSent` and surface `emailProblem` if delivery fails. This does not make the recipient an instance member. To make the app reachable without sign-in, POST the same endpoint with `{public:true}`; `{public:false}` restricts it again. Public access is never the default, only the owner may change it, and it is refused (and existing public links require sign-in) unless an org admin has enabled external app sharing. POST /v1/apps/:id/embed-ancestors with `{embedAncestors:["https://tools.example.com", ...]}` lets those sites embed the app; pass `[]` to forbid embedding again. To rename, archive, restore, or change always-on behavior, use the corresponding endpoint.',
+      'To see the published apps you can reach across scopes, GET /v1/apps (each row carries your permission and a clone/push gitUrl). A gitUrl carries no credential: run every git clone, fetch and push against it as git -c http.extraHeader="x-agent-capability: $AGENT_API_TOKEN" <command>, so git acts as the person of this turn and nothing usable is left in the git config of the sandbox. Run git in the own sandbox of this turn, where $AGENT_API_TOKEN is set, and never store the header in a git config. The token works only while this turn runs, so in a long job take $AGENT_API_TOKEN at the moment you run git. Where $AGENT_API_TOKEN is not handed over (inside a reached app, in a sandbox_id of another scope, or in a run under the authorization of its owner), app git stays closed: tell the person instead of retrying. Read what an app renders as the asking person with GET /v1/apps/:id/fetch. A published app (`apps` action `publish`) is reachable only by its owner plus whoever the owner shares it with. For authenticated access, POST /v1/shares/deploy/:id with `scope:"org"`, `recipient:"<name>"`, or an exact `email:"person@example.com"` with `access:"view"`; email grants to people outside the organization are view-only, send an invitation with the app link, and are refused unless an org admin has enabled external app sharing (off by default). Check `invitation.emailSent` and surface `emailProblem` if delivery fails. This does not make the recipient an instance member. To make the app reachable without sign-in, POST the same endpoint with `{public:true}`; `{public:false}` restricts it again. Public access is never the default, only the owner may change it, and it is refused (and existing public links require sign-in) unless an org admin has enabled external app sharing. POST /v1/apps/:id/embed-ancestors with `{embedAncestors:["https://tools.example.com", ...]}` lets those sites embed the app; pass `[]` to forbid embedding again. To rename, archive, restore, or change always-on behavior, use the corresponding endpoint.',
     routes: [
       {
         method: "GET",
         path: "/v1/apps",
         summary:
-          "list the published apps you can reach across scopes — each row carries your effective permission (read|write) and a ready-to-clone/push gitUrl; find app ids here for share / name / display-name / archive / git-url",
+          "list the published apps you can reach across scopes — each row carries your effective permission (read|write) and a gitUrl to clone or push with this turn's x-agent-capability header; find app ids here for share / name / display-name / archive / git-url",
       },
       {
         method: "GET",
@@ -495,7 +499,7 @@ const FAMILIES: AgentApiFamily[] = [
         method: "GET",
         path: "/v1/apps/:id/git-url",
         summary:
-          "get an authed git remote URL for an app you can reach (clone its source; push a new version if you have write access) — returns {url, permission}",
+          'get the git remote URL for an app you can reach (clone its source; push a new version if you have write access) — returns {url, permission}; the URL carries no credential, so pass -c http.extraHeader="x-agent-capability: $AGENT_API_TOKEN" to each git command',
       },
       {
         method: "GET",
@@ -517,7 +521,7 @@ const FAMILIES: AgentApiFamily[] = [
       {
         method: "POST",
         path: "/v1/apps/:id/display-name",
-        summary: "set an app's human-friendly display name — body {displayName} (empty clears it)",
+        summary: `set an app's human-friendly display name — body {displayName} (empty clears it); people see it as the app's title. ${IN_READER_LANGUAGE}`,
       },
       {
         method: "POST",
@@ -658,8 +662,7 @@ const FAMILIES: AgentApiFamily[] = [
       {
         method: "POST",
         path: "/v1/keychain/drops",
-        summary:
-          "mint a single-use, expiring link for someone to enter a new credential into their keychain (pass `host` whenever the key's host is known, and `grantMode` once or standing in shared conversations), or (body {memoryBrain, purpose}, for an org admin, org owner for org brains, or the brain's own member) a memory brain's client secret, which QM's core keeps and never puts in a keychain — follow the `secret-drop` skill",
+        summary: `mint a single-use, expiring link for someone to enter a new credential into their keychain (pass \`host\` whenever the key's host is known, and \`grantMode\` once or standing in shared conversations), or (body {memoryBrain, purpose}, for an org admin, org owner for org brains, or the brain's own member) a memory brain's client secret, which QM's core keeps and never puts in a keychain — follow the \`secret-drop\` skill. The page shows that person the purpose and each field label. ${IN_READER_LANGUAGE}`,
       },
     ],
   },
@@ -684,7 +687,8 @@ const FAMILIES: AgentApiFamily[] = [
       {
         method: "GET",
         path: "/v1/environments",
-        summary: "list the org's named environments (computers) and which scopes are attached",
+        summary:
+          "list the named environments (computers) you can see — your own and those attached to conversations you are in — and which of those conversations are attached; an environment's id is the conversation it was created in, so it appears only when the environment is yours or you are in that conversation",
       },
       {
         method: "POST",
@@ -929,7 +933,7 @@ const FAMILIES: AgentApiFamily[] = [
   {
     when: (v) => v.isAdmin && v.role !== "owner" && carriesPersonAuthority(v.claims),
     guidance:
-      "Admin plane: you act AS this org admin — authorized per call under their own standing (every turn carries its owner's authority, typed or fired), audited under their name; confirm before any mutation (bodies/params in the admin skill). Enforced limits: content reads require a DM or effective Open sharing for the admin (organization, personal, and conversation restrictions all apply); configuration mutations and role changes raise an approval card to the admin, and approving it runs that exact change; impersonation and identity links are portal-only. Open admin reads can expose private data to the conversation; retrieve and report only what the request needs.",
+      "Admin plane: you act AS this org admin — authorized per call under their own standing (every turn carries its owner's authority, typed or fired), audited under their name; confirm before any mutation (bodies/params in the admin skill). Enforced limits: content reads require a DM or effective Open sharing for the admin (organization, personal, and conversation restrictions all apply), and so do writes to a non-org scope's memory notebook or files and setting a person's onboarding or resetting them to brand new; configuration mutations and role changes raise an approval card to the admin, and approving it runs that exact change; impersonation and identity links are portal-only. Open admin reads can expose private data to the conversation; retrieve and report only what the request needs.",
     routes: [
       { method: "GET", path: "/v1/admin/whoami", summary: "this user's admin status" },
       {
@@ -958,7 +962,7 @@ const FAMILIES: AgentApiFamily[] = [
         method: "GET|POST|PATCH|DELETE",
         path: "/v1/admin/memory?scope=",
         summary:
-          "read any scope's notebook facts, add ({facts:[text]}), edit ({facts:[{id,text}]}) or forget ({ids}) them (e.g. fix poisoned memory; non-org reads: DM or effective Open sharing)",
+          "read any scope's notebook facts, add ({facts:[text]}), edit ({facts:[{id,text}]}) or forget ({ids}) them (e.g. fix poisoned memory; non-org reads and changes: DM or effective Open sharing)",
       },
       {
         method: "GET",

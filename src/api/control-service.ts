@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { Destination } from "../types.ts";
 import type { Cron, CronFireLogEntry, CronSchedule, CronScript, Webhook } from "../triggers/types.ts";
 import { cronScriptFrom, scriptTrialRefusal } from "../cron/script.ts";
-import { selfReadAudience } from "../auth/self-read-audience.ts";
+import { ADMIN_PRIVATE_READ, selfReadAudience } from "../auth/self-read-audience.ts";
 import type { CreateCronInput, CronPatch } from "../cron/cron-store.ts";
 import {
   invalidWebhookFilters,
@@ -34,6 +34,7 @@ import { withSlackUnfurlOption, principalDestination } from "../reach/reach.ts";
 import { resolveRoomAudience, type ResolvedRoomAudience } from "../reach/room-audience.ts";
 import { notifyOwnerOfCronEdit, type CronEditDetail } from "../triggers/edit-notice.ts";
 import { errMessage, swallowAs } from "../util/errors.ts";
+import { rosterSnapshot, samePersonInDirectory } from "../directory/person.ts";
 import { SoulUpdateDeniedError, SoulVersionConflictError, type SessionViewer } from "./app-types.ts";
 import { AdminError } from "../admin/admin-service.ts";
 import { DeployAccessError } from "../deploy/deploy-service.ts";
@@ -286,6 +287,15 @@ async function mayShare(
   );
 }
 
+async function readsPrivateContent(
+  app: Pick<App, "isOrgAdmin">,
+  administers: Promise<boolean>,
+  capability: CapabilityClaims,
+): Promise<boolean> {
+  if (await administers) return true;
+  return (await asOrgAdmin(app, capability)) && selfReadAudience(capability, capability.actorId).inOwnPrivate;
+}
+
 export async function administersWebhook(
   app: Parameters<typeof canAdministerWebhook>[0] & Pick<App, "isOrgAdmin">,
   webhook: Webhook,
@@ -305,6 +315,20 @@ export async function cronTaskRewrite(
   if (actsAsScope(cron.owner, cron.ownerScopeId) || (await ownsCron(app, cron, editorId))) return {};
   if (await asOrgAdmin(app, { actorId: editorId })) return {};
   return { owner: editorId, ...(cron.script ? { script: null } : {}) };
+}
+
+export async function webhookEditorAsOwner(
+  app: Pick<App, "directoryRowsFor" | "isOrgAdmin">,
+  editor: ActingClaims,
+  webhooks: readonly Pick<Webhook, "owner">[],
+): Promise<boolean[]> {
+  if (await asOrgAdmin(app, editor)) return webhooks.map(() => true);
+  const { roster } = await rosterSnapshot(
+    (ids) => app.directoryRowsFor(ids),
+    [editor.actorId, ...webhooks.map((webhook) => webhook.owner)],
+    "webhook editor: directory lookup",
+  );
+  return Promise.all(webhooks.map((webhook) => samePersonInDirectory(roster, webhook.owner, editor.actorId)));
 }
 
 const WEBHOOK_OWNER_ONLY =
@@ -328,7 +352,7 @@ async function applyWebhookEdit(
   patch: WebhookPatch,
   editor: ActingClaims,
 ): Promise<ControlOk<{ webhook: Webhook }> | ControlErr<"not_found" | "forbidden" | "bad_request">> {
-  if (!(await app.samePerson(webhook.owner, editor.actorId)) && !(await asOrgAdmin(app, editor)))
+  if (!(await webhookEditorAsOwner(app, editor, [webhook]))[0])
     return { ok: false, code: "forbidden", message: WEBHOOK_OWNER_ONLY };
   const updated = await app.updateWebhook(webhook.id, patch);
   return updated
@@ -685,16 +709,20 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
       if (!(await inInternalRoom(capability))) return { ok: false, code: "not_found", message: `no cron ${id}` };
       const cron = await app.getCron(id);
       if (!cron) return { ok: false, code: "not_found", message: `no cron ${id}` };
-      if (await administersCron(app, cron, capability)) return { ok: true, cron: await app.cronSharing(cron) };
+      if (await readsPrivateContent(app, canAdministerCron(app, cron, capability), capability))
+        return { ok: true, cron: await app.cronSharing(cron) };
       const { visible } = await app.listCronsForViewer(capability.actorId);
       if (visible.some((c) => c.id === id)) return { ok: true, cron };
-      return { ok: false, code: "forbidden", message: "not your cron" };
+      const message = (await asOrgAdmin(app, capability)) ? ADMIN_PRIVATE_READ : "not your cron";
+      return { ok: false, code: "forbidden", message };
     },
 
     async getCronRuns(id, req, capability) {
       const auth = await authorizedCron(id, capability);
       if (!auth.ok) return auth;
       const { cron } = auth;
+      if (!(await readsPrivateContent(app, canAdministerCron(app, cron, capability), capability)))
+        return { ok: false, code: "forbidden", message: ADMIN_PRIVATE_READ };
       if (req.limit !== undefined && (!Number.isSafeInteger(req.limit) || req.limit < 1)) {
         return { ok: false, code: "bad_request", message: "limit must be a positive integer" };
       }
@@ -912,6 +940,8 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
     async listWebhookEvents(id, capability) {
       const auth = await authorizedWebhook(id, capability);
       if (!auth.ok) return auth;
+      if (!(await readsPrivateContent(app, canAdministerWebhook(app, auth.webhook, capability), capability)))
+        return { ok: false, code: "forbidden", message: ADMIN_PRIVATE_READ };
       return { ok: true, events: await app.listWebhookEvents(auth.webhook.id, capability.actorId) };
     },
 
@@ -1051,7 +1081,10 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
         return {
           ok: false,
           code: "bad_request",
-          message: "a personal cron runs with your whole keychain, so it can't be shared for editing",
+          message:
+            parseScopeId(home.ownerScopeId).kind === "personal"
+              ? "a personal cron runs with your whole keychain, so it can't be shared for editing"
+              : "a persona's cron is managed by whoever can edit that persona, so it can't be shared for editing",
         };
       const ceding = !orgSkillCede || (personAuthority && (await app.administersScope(capability.actorId, toScope)));
       if (!ceding || !(await mayShare(app, req.type, home, cron, capability))) {
@@ -1153,6 +1186,7 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
         const invite =
           req.type === "deploy" && req.email !== undefined && permission === "read" && !remove
             ? await app.inviteToApp(
+                tenant,
                 home.id,
                 req.email,
                 { createdBy: capability.actorId, botActor: capability.botActor },

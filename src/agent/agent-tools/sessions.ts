@@ -1,6 +1,6 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { text, type ToolKit } from "./kit.ts";
+import { AS_HEADING, text, type ToolKit } from "./kit.ts";
 import { renderSubagentActivity } from "../../sessions/subagent-status.ts";
 import { isolationLabel } from "../../sessions/child-isolation.ts";
 import type { ChildIsolationMode } from "../../types.ts";
@@ -62,7 +62,7 @@ export function sessionTools(kit: ToolKit) {
             "open: talk to a bot by name or id, using the access granted to you or the bot you are wearing. Replies come back here.",
         }),
       ),
-      name: Type.Optional(Type.String({ description: "open: short title (default: from task)." })),
+      name: Type.Optional(Type.String({ description: `open: short title (default: from task). ${AS_HEADING}` })),
       noComputer: Type.Optional(
         Type.Boolean({
           description:
@@ -299,7 +299,7 @@ export function sessionTools(kit: ToolKit) {
           description: "send_message: the note. new: first message (required). fork: optional next message.",
         }),
       ),
-      title: Type.Optional(Type.String({ description: "new/fork: optional sidebar title." })),
+      title: Type.Optional(Type.String({ description: `new/fork: optional sidebar title. ${AS_HEADING}` })),
       wake: Type.Optional(
         Type.Boolean({
           description:

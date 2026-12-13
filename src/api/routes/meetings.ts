@@ -20,7 +20,7 @@ import {
 } from "../meeting-calendar.ts";
 import { MEETING_CHECK_IN, meetingThread, shareableAttendees, sharedWith } from "../meeting-header.ts";
 import { type ApiCtx, type Route, tenantOf } from "./route.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj, orgScope } from "./shared.ts";
 import { transcribeUpload, voiceKey } from "./voice.ts";
 import { webTurnBase } from "./web-turns.ts";
 
@@ -454,6 +454,12 @@ async function shareMeeting(ctx: ApiCtx): Promise<void> {
     opened.meeting.sessionId,
     sharedWith(opened.meeting.calendar),
   );
+  audit(ctx, {
+    principalId: ctx.actor!.p,
+    action: "meeting.share",
+    resource: "meetings",
+    scopeLabel: orgScope(ctx.deps),
+  });
   return sendJson(ctx.res, 200, {});
 }
 

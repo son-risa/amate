@@ -99,8 +99,34 @@ export interface PostgresEventSinkConfig<E> {
 
   columns: readonly EventColumn<keyof E & string>[];
   defaultLimit: number;
-  equalityFilters: Record<string, string>;
+  equalityFilters: Partial<Record<(keyof E & string) | "scopeId", string>>;
+  inFilters?: Record<string, string>;
   persistErrorMessage: string;
+}
+
+export function buildEventWhere(
+  cfg: { equalityFilters: Readonly<Record<string, string | undefined>>; inFilters?: Record<string, string> },
+  opts: Record<string, unknown>,
+): { where: string; params: unknown[] } {
+  const conds: string[] = [];
+  const params: unknown[] = [];
+  for (const [opt, db] of Object.entries(cfg.equalityFilters)) {
+    if (db === undefined || opts[opt] === undefined) continue;
+    params.push(opts[opt]);
+    conds.push(`${db} = $${params.length}`);
+  }
+  for (const [opt, db] of Object.entries(cfg.inFilters ?? {})) {
+    const values = opts[opt];
+    if (values === undefined) continue;
+    if (!Array.isArray(values)) throw new TypeError(`${opt} must be an array of values to match`);
+    params.push([...values]);
+    conds.push(`${db} = ANY($${params.length})`);
+  }
+  if (opts.since !== undefined) {
+    params.push(opts.since);
+    conds.push(`ts >= $${params.length}`);
+  }
+  return { where: conds.length ? `WHERE ${conds.join(" AND ")}` : "", params };
 }
 
 export interface PostgresEventSink<E> {
@@ -128,18 +154,10 @@ export function createPostgresEventSink<E>(cfg: PostgresEventSinkConfig<E>): Pos
   };
 
   function buildWhere(tenant: Tenant, opts: Record<string, unknown>): { where: string; params: unknown[] } {
-    const conds: string[] = ["tenant_id = $1"];
-    const params: unknown[] = [tenant.id];
-    for (const [opt, db] of Object.entries(cfg.equalityFilters)) {
-      if (opts[opt] === undefined) continue;
-      params.push(opts[opt]);
-      conds.push(`${db} = $${params.length}`);
-    }
-    if (opts.since !== undefined) {
-      params.push(opts.since);
-      conds.push(`ts >= $${params.length}`);
-    }
-    return { where: `WHERE ${conds.join(" AND ")}`, params };
+    const { where, params } = buildEventWhere(cfg, opts);
+    params.push(tenant.id);
+    const tenantCond = `tenant_id = $${params.length}`;
+    return { where: where ? `${where} AND ${tenantCond}` : `WHERE ${tenantCond}`, params };
   }
 
   return {

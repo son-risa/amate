@@ -1,3 +1,4 @@
+import { joinSentences, SUPPORTED_LANGUAGES, translator, type Translate } from "../util/i18n.ts";
 import { errMessage, reportFailure, reportFailureAs, swallowAs } from "../util/errors.ts";
 import { safeChunks, safeClip } from "./safe-cut.ts";
 import { isExternallyShared, isMpim, type ChannelMeta } from "./identity.ts";
@@ -61,25 +62,29 @@ export function botIdentityArgs(
 }
 
 export function originContext(opts: {
+  t: Translate;
   persona?: WornPersona;
   appPersonaId: string | undefined;
   chatWebUrl?: string;
   source?: { page: "crons" | "webhooks"; id: string; title?: string };
 }): Record<string, unknown> | undefined {
+  const { t } = opts;
   const base = trimTrailingSlashes(opts.chatWebUrl?.trim() ?? "");
   const linked = (name: string, path: string): string => {
     const label = escapeSlackText(name);
     return base ? `<${base}/${path}|${label}>` : label;
   };
-  const origin =
+  const personaLink =
     opts.persona && opts.persona.id !== opts.appPersonaId
-      ? [linked(opts.persona.name.trim() || "Persona", `personas/${encodeURIComponent(opts.persona.id)}`)]
-      : [];
-  const answered = origin.length && opts.source?.page !== "crons";
-  const parts = answered ? [`Answered as ${origin.join(" in ")}`] : [];
+      ? linked(opts.persona.name.trim() || t("Persona"), `personas/${encodeURIComponent(opts.persona.id)}`)
+      : undefined;
+  const parts: string[] = [];
+  if (personaLink && opts.source?.page !== "crons") parts.push(t("Answered as {origin}", { origin: personaLink }));
   if (base && opts.source) {
-    const title = escapeSlackText(opts.source.title?.trim() || (opts.source.page === "crons" ? "Cron" : "Webhook"));
-    parts.push(`${title} · <${base}/${opts.source.page}/${encodeURIComponent(opts.source.id)}|Settings>`);
+    const title = escapeSlackText(
+      opts.source.title?.trim() || (opts.source.page === "crons" ? t("Cron") : t("Webhook")),
+    );
+    parts.push(`${title} · <${base}/${opts.source.page}/${encodeURIComponent(opts.source.id)}|${t("Settings")}>`);
   }
   return parts.length ? { type: "mrkdwn", text: parts.join(" · "), verbatim: true } : undefined;
 }
@@ -130,6 +135,7 @@ export function slackPersonaReplyArgs(
   text: string,
   replyThreadTs: string | undefined,
   opts: {
+    t: Translate;
     threadOnly?: boolean;
     unfurlLinks?: boolean;
     persona?: WornPersona;
@@ -141,7 +147,12 @@ export function slackPersonaReplyArgs(
 ): PostMessageArgs {
   const origin =
     opts.persona && !opts.hideOrigin
-      ? originContext({ persona: opts.persona, appPersonaId: opts.appPersonaId, chatWebUrl: opts.chatWebUrl })
+      ? originContext({
+          t: opts.t,
+          persona: opts.persona,
+          appPersonaId: opts.appPersonaId,
+          chatWebUrl: opts.chatWebUrl,
+        })
       : undefined;
   const footer = [...(opts.footer ?? []), ...(origin ? [origin] : [])];
   return {
@@ -154,34 +165,35 @@ export function channelSurfaceUrl(chatWebUrl: string | undefined, channelId: str
   return scopeSurfaceUrl(chatWebUrl, `channel:${channelId}`);
 }
 
-export function channelWelcomeMessage(surfaceUrl: string | undefined): string {
+export function channelWelcomeMessage(t: Translate, surfaceUrl: string | undefined): string {
   if (!surfaceUrl) {
-    return "QM here, ready to assist.";
+    return t(
+      "Hi! I'm the agent for this channel. Mention me and I'll help out — scheduled jobs, skills, files, and apps I run here are shared with everyone in the channel.",
+    );
   }
-  return `QM here, ready to assist. Access my data and channel settings <${surfaceUrl}|here>.`;
+  return t(
+    "Hi! I'm the agent for this channel. Everyone here can see and manage what I'm doing — scheduled jobs, skills, files, and apps — on this channel's shared page: {url}",
+    { url: surfaceUrl },
+  );
 }
 
-export function surfaceHeaderText(facts: { modelName?: string }, projectUrl: string | undefined): string | undefined {
+export function surfaceHeaderText(
+  t: Translate,
+  facts: { agentLabel?: string; modelName?: string },
+  projectUrl: string | undefined,
+): string | undefined {
+  const agent = (facts.agentLabel ?? "").trim();
   const model = (facts.modelName ?? "").trim();
   const url = (projectUrl ?? "").trim();
-  const modelText = model ? `Using ${model} here.` : "";
-  const link = url ? `<${url}|More settings>` : "";
-  return [modelText, link].filter(Boolean).join(" ") || undefined;
+  let modelText = "";
+  if (model && agent) modelText = t("{agent} is using {model} here.", { agent, model });
+  else if (model) modelText = t("Using {model} here.", { model });
+  const link = url ? `<${url}|${t("More settings")}>` : "";
+  return joinSentences(modelText, link) || undefined;
 }
 
 function unwrapSlackLinks(text: string): string {
   return text.replace(/<([^<>|]+)(?:\|[^<>]*)?>/g, "$1");
-}
-
-export function headerUpdate(
-  existing: { value?: string; creator?: string } | undefined,
-  botUserId: string,
-  desired: string,
-): "set" | "skip" {
-  const value = (existing?.value ?? "").trim();
-  if (unwrapSlackLinks(value) === unwrapSlackLinks(desired)) return "skip";
-  if (!value) return "set";
-  return existing?.creator === botUserId ? "set" : "skip";
 }
 
 const SURFACE_HEADER_MAX_TRACKED = 1000;
@@ -199,7 +211,37 @@ export interface SurfaceHeaderClient {
   };
   conversations: {
     info: (args: { channel: string }) => Promise<{ channel?: ChannelMeta }>;
+  };
+}
+
+export interface DmTopicClient {
+  conversations: {
+    info: (args: { channel: string }) => Promise<{ channel?: ChannelMeta }>;
     setTopic: (args: { channel: string; topic: string }) => Promise<unknown>;
+  };
+}
+
+export function createDmTopicRetirer(opts: {
+  ids: { botUserId: string };
+  maxTracked?: number;
+}): (client: DmTopicClient, channel: string) => void {
+  const maxTracked = opts.maxTracked ?? SURFACE_HEADER_MAX_TRACKED;
+  const seen = new Set<string>();
+  return function retire(client, channel) {
+    if (!channel || seen.has(channel)) return;
+    seen.add(channel);
+    if (seen.size > maxTracked) seen.delete(seen.values().next().value as string);
+    void (async () => {
+      try {
+        const topic = (await client.conversations.info({ channel })).channel?.topic;
+        if (!(topic?.value ?? "").trim()) return;
+        if (topic?.creator !== opts.ids.botUserId) return;
+        await client.conversations.setTopic({ channel, topic: "" });
+      } catch (err) {
+        seen.delete(channel);
+        console.error("[slack] retiring a DM topic failed:", errMessage(err));
+      }
+    })();
   };
 }
 
@@ -207,10 +249,29 @@ export interface PinnedItem {
   message?: { ts?: string; user?: string; text?: string };
 }
 
+const SHAPE_SLOT = "\u0001";
+
+const HEADER_SHAPE = ((): RegExp => {
+  const escape = (v: string): string => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const sentences: string[] = [];
+  const settings: string[] = [];
+  for (const language of SUPPORTED_LANGUAGES) {
+    const t = translator(language);
+    for (const form of [
+      t("{agent} is using {model} here.", { agent: SHAPE_SLOT, model: SHAPE_SLOT }),
+      t("Using {model} here.", { model: SHAPE_SLOT }),
+    ]) {
+      sentences.push(escape(form).split(SHAPE_SLOT).join(".+"));
+    }
+    settings.push(escape(t("More settings")));
+  }
+  return new RegExp(`^(?:${sentences.join("|")})?\\s*(?:<[^<>|]+\\|(?:${settings.join("|")})>)?$`);
+})();
+
 export function isSurfaceHeaderMessage(text: string | undefined): boolean {
-  const t = (text ?? "").trim();
-  if (!t) return false;
-  return /^(Using .+ here\.)?\s*(<[^<>|]+\|More settings>)?$/.test(t);
+  const value = (text ?? "").trim();
+  if (!value) return false;
+  return HEADER_SHAPE.test(value);
 }
 
 export function findHeaderPin(
@@ -232,6 +293,7 @@ export function createSurfaceHeaderEnsurer(opts: {
   channelPinEnabled?(scope: string): Promise<boolean>;
   chatWebUrl: string | undefined;
   ids: { botUserId: string };
+  t: Translate;
   maxTracked?: number;
 }): (
   client: SurfaceHeaderClient,
@@ -245,6 +307,7 @@ export function createSurfaceHeaderEnsurer(opts: {
   const inFlight = new Set<string>();
   const requeued = new Map<string, { pinNew?: boolean }>();
   return function ensure(client, channel, scopeId, kind, ensureOpts) {
+    if (kind === "dm") return;
     if (inFlight.has(channel)) {
       const prior = requeued.get(channel);
       requeued.set(channel, { pinNew: Boolean(prior?.pinNew) || Boolean(ensureOpts?.pinNew) });
@@ -253,32 +316,31 @@ export function createSurfaceHeaderEnsurer(opts: {
     inFlight.add(channel);
     void (async () => {
       try {
-        const desired = surfaceHeaderText(await opts.headerFacts(scopeId), scopeSurfaceUrl(opts.chatWebUrl, scopeId));
+        const desired = surfaceHeaderText(
+          opts.t,
+          await opts.headerFacts(scopeId),
+          scopeSurfaceUrl(opts.chatWebUrl, scopeId),
+        );
         if (!desired) return;
-        const enabled = kind === "dm" || ((await opts.channelPinEnabled?.(scopeId)) ?? false);
+        const enabled = (await opts.channelPinEnabled?.(scopeId)) ?? false;
         const goal = enabled ? desired : HEADER_PIN_OFF;
         if (settled.get(channel) === goal) return;
         const info = (await client.conversations.info({ channel })).channel;
-        if (kind === "dm") {
-          if (headerUpdate(info?.topic, opts.ids.botUserId, desired) === "set")
-            await client.conversations.setTopic({ channel, topic: desired });
-        } else {
-          if (isExternallyShared(info) || isMpim(info)) return;
-          const pinned = findHeaderPin((await client.pins.list({ channel })).items, opts.ids.botUserId);
-          if (!enabled) {
-            if (pinned) {
-              await client.pins.remove({ channel, timestamp: pinned.ts });
-              await client.chat.delete({ channel, ts: pinned.ts });
-            }
-          } else if (pinned) {
-            if (unwrapSlackLinks(pinned.text) !== unwrapSlackLinks(desired))
-              await client.chat.update({ channel, ts: pinned.ts, text: desired });
-          } else if (ensureOpts?.pinNew) {
-            const posted = await client.chat.postMessage(
-              slackReplyArgs(channel, desired, undefined, { unfurlLinks: false, appPersonaId: opts.appPersonaId }),
-            );
-            if (posted.ts) await client.pins.add({ channel, timestamp: posted.ts });
+        if (isExternallyShared(info) || isMpim(info)) return;
+        const pinned = findHeaderPin((await client.pins.list({ channel })).items, opts.ids.botUserId);
+        if (!enabled) {
+          if (pinned) {
+            await client.pins.remove({ channel, timestamp: pinned.ts });
+            await client.chat.delete({ channel, ts: pinned.ts });
           }
+        } else if (pinned) {
+          if (unwrapSlackLinks(pinned.text) !== unwrapSlackLinks(desired))
+            await client.chat.update({ channel, ts: pinned.ts, text: desired });
+        } else if (ensureOpts?.pinNew) {
+          const posted = await client.chat.postMessage(
+            slackReplyArgs(channel, desired, undefined, { unfurlLinks: false, appPersonaId: opts.appPersonaId }),
+          );
+          if (posted.ts) await client.pins.add({ channel, timestamp: posted.ts });
         }
         settled.set(channel, goal);
         capMap(settled, maxTracked);
@@ -308,16 +370,17 @@ export async function onBotJoinedChannel(opts: {
   botUserId: string;
   chatWebUrl: string | undefined;
   syncDirectory: () => Promise<void>;
+  t: Translate;
   ensureHeader?: (channel: string) => void;
 }): Promise<void> {
-  const { client, channel, joinerUserId, botUserId, chatWebUrl, syncDirectory, ensureHeader } = opts;
+  const { client, channel, joinerUserId, botUserId, chatWebUrl, syncDirectory, t, ensureHeader } = opts;
   if (!channel || !joinerUserId || joinerUserId !== botUserId) return;
   const surfaceUrl = channelSurfaceUrl(chatWebUrl, channel);
   try {
     const info = (await client.conversations.info({ channel })).channel;
     if (!isExternallyShared(info)) {
       await client.chat.postMessage(
-        slackReplyArgs(channel, channelWelcomeMessage(surfaceUrl), undefined, {
+        slackReplyArgs(channel, channelWelcomeMessage(t, surfaceUrl), undefined, {
           unfurlLinks: false,
           appPersonaId: undefined,
         }),

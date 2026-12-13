@@ -8,15 +8,27 @@ async function listEnvironments(ctx: ApiCtx): Promise<void> {
   const { res, app, capability } = ctx;
   if (!capability)
     return sendJson(res, 403, { error: "forbidden", message: "environments require an agent capability token" });
+  const viewer = capability.actorId;
   const rows = await app.listEnvironments();
-  return sendJson(res, 200, {
-    environments: rows.map(({ environment, attachments }) => ({
-      id: environment.id,
-      name: environment.name,
-      ownerActorId: environment.ownerActorId,
-      attachedScopes: attachments.map((a) => a.scopeId),
-    })),
-  });
+  const views = await Promise.all(
+    rows.map(async ({ environment, attachments }) => {
+      const owned = environment.ownerActorId !== null && samePerson(environment.ownerActorId, viewer);
+      const attachedScopes: string[] = [];
+      for (const { scopeId } of attachments)
+        if (owned || (await app.belongsToScope(viewer, scopeId))) attachedScopes.push(scopeId);
+      const idVisible = owned || (await app.belongsToScope(viewer, environment.id));
+      const listed = idVisible || environment.ownerActorId === null || attachedScopes.length > 0;
+      return listed
+        ? {
+            ...(idVisible ? { id: environment.id } : {}),
+            name: environment.name,
+            ownerActorId: environment.ownerActorId,
+            attachedScopes,
+          }
+        : null;
+    }),
+  );
+  return sendJson(res, 200, { environments: views.filter((view) => view !== null) });
 }
 
 async function createEnvironment(ctx: ApiCtx): Promise<void> {

@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { swallowAs } from "./errors.ts";
+import { errMessage, swallowAs } from "./errors.ts";
 
 export const sleep = (ms: number, opts?: { unref?: boolean }): Promise<void> =>
   new Promise((r) => {
@@ -41,6 +41,21 @@ export function createKeyedQueue<K = string>(): <T>(key: K, fn: () => Promise<T>
     });
     return run;
   };
+}
+
+export async function retrying<T>(
+  fn: () => Promise<T>,
+  opts: { delaysMs: readonly number[]; label: string },
+): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (attempt >= opts.delaysMs.length) throw error;
+      console.error(`${opts.label}: attempt ${attempt + 1} failed, retrying: ${errMessage(error)}`);
+      await sleep(opts.delaysMs[attempt]!);
+    }
+  }
 }
 
 export function createTtlRefresh(ttlMs: number, load: () => Promise<void>): (force?: boolean) => Promise<void> {

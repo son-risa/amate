@@ -1,3 +1,4 @@
+import { supportedLanguage } from "../../util/i18n.ts";
 import { bootTenant, inBootTenant } from "../../tenants/boot.ts";
 import { browserModelRoutes } from "./browser-model.ts";
 import { sandboxModelRoutes } from "./sandbox-model.ts";
@@ -28,6 +29,7 @@ import { pushDeviceRoutes } from "./push-devices.ts";
 import { voiceRoutes } from "./voice.ts";
 import { meetingRoutes } from "./meetings.ts";
 import { credentialRoutes } from "./credentials.ts";
+import { mailRoutes } from "./mail-broker.ts";
 import { brokerGitHttp, GIT_HTTP_BROKER_PREFIX } from "../git-http-broker.ts";
 import { keychainRoutes } from "./keychain.ts";
 import { secretDropRoutes } from "./secret-drop.ts";
@@ -45,7 +47,6 @@ import { directoryRoutes } from "./directory.ts";
 import { contextRoutes } from "./context.ts";
 import { pinRoutes } from "./pins.ts";
 import { uiCanvasRoutes } from "./ui-canvas.ts";
-import { desktopCallRoutes } from "./desktop-calls.ts";
 import { desktopDownloadRoutes } from "./desktop-download.ts";
 import { surfaceCacheRoutes } from "./surface-cache.ts";
 import { environmentRoutes } from "./environments.ts";
@@ -54,6 +55,7 @@ import { autoPilotRoutes } from "./auto-pilot.ts";
 import { contextPolicyRoutes } from "./context-policy.ts";
 import { deploymentLayerRoutes } from "./deployment-layer.ts";
 import { egressAuditRoutes } from "./egress-audit.ts";
+import { authAuditRoutes } from "./auth-audit.ts";
 import { slackEventRawRoutes } from "./slack-events.ts";
 import { genericChatEventRawRoutes } from "./generic-chat-events.ts";
 import { authBrokerRoutes } from "./auth-broker.ts";
@@ -70,7 +72,10 @@ export const rawRoutes: ReadonlyArray<Route<BaseCtx>> = [
     path: "/healthz",
     auth: "public",
     tenant: "none",
-    handle: ({ res, deps }) => sendJson(res, deps.draining?.aborted ? 503 : 200, { ok: !deps.draining?.aborted }),
+    handle: ({ res, deps }) => {
+      res.setHeader("x-qm-language", supportedLanguage(deps.defaultLanguage));
+      sendJson(res, deps.draining?.aborted ? 503 : 200, { ok: !deps.draining?.aborted });
+    },
   },
   {
     method: "GET",
@@ -141,6 +146,7 @@ export const apiRoutes: ReadonlyArray<Route<ApiCtx>> = [
   ...meetingRoutes,
   ...runEventRoutes,
   ...credentialRoutes,
+  ...mailRoutes,
   ...keychainRoutes,
   ...secretDropRoutes,
   ...memoryBrainRoutes,
@@ -162,7 +168,6 @@ export const apiRoutes: ReadonlyArray<Route<ApiCtx>> = [
   ...contextRoutes,
   ...pinRoutes,
   ...uiCanvasRoutes,
-  ...desktopCallRoutes,
   ...desktopDownloadRoutes,
   ...surfaceCacheRoutes,
   ...environmentRoutes,
@@ -176,6 +181,7 @@ export const apiRoutes: ReadonlyArray<Route<ApiCtx>> = [
   ...todoRoutes,
   ...sharingRoutes,
   ...egressAuditRoutes,
+  ...authAuditRoutes,
   ...authBrokerRoutes,
   ...userModelAuthRoutes,
 ];

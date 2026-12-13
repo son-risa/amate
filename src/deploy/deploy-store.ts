@@ -9,6 +9,7 @@ import { NAME_INDEX } from "./page-views.ts";
 import { tenantAppHandle } from "../tenants/settings.ts";
 import { APP_HOSTS_KEY, appAddressTakenError, appHostLabel } from "../tenants/app-handle.ts";
 import { samePerson } from "../directory/person.ts";
+import type { Translate } from "../util/i18n.ts";
 import type { Icon } from "../util/icon.ts";
 import {
   createDeployGitStore,
@@ -49,6 +50,20 @@ export function appSubdomainUrlOf(
   if (!appsDomain || !handle) return undefined;
   const label = appHostLabel(handle, d.name ?? d.id);
   return isDnsLabel(label) ? `https://${label}.${appsDomain.toLowerCase()}/` : undefined;
+}
+
+export function appName(
+  d: { name?: string; displayName?: string; seed?: string },
+  t: Translate = (key) => key,
+): string | undefined {
+  return d.displayName?.trim() || (d.seed === "calendar" ? t("Calendar") : undefined) || d.name || undefined;
+}
+
+export function appTitle(
+  d: { id: string; name?: string; displayName?: string; seed?: string },
+  t: Translate = (key) => key,
+): string {
+  return appName(d, t) ?? d.id;
 }
 
 export function appUrlOf(

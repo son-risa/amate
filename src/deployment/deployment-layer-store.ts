@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import type { DurableMap } from "../persistence/durable-map.ts";
+import { recordErrorInBinding, type ErrorLog } from "../admin/error-log.ts";
+import { orgScope } from "../config.ts";
 import { safeSkillFilePath, type CatalogSkill, type SkillFile, type SkillManifest } from "../skills/skill-store.ts";
 import { parseSeedSkill } from "../skills/seed.ts";
 import { detectPathCollisions, skillRecordPaths } from "../skills/skill-collision.ts";
-import { createKeyedQueue, sleep } from "../util/async.ts";
+import { createKeyedQueue, retrying as retryingWith } from "../util/async.ts";
 import { errMessage } from "../util/errors.ts";
 import { parseToolDescriptor, type ToolDescriptor } from "./deployment-layer.ts";
 import {
@@ -241,6 +243,7 @@ export function createDeploymentLayerStore(opts: {
   retryDelaysMs?: readonly number[];
   auditPersisted?: (record: StoredDeploymentLayer) => Promise<void>;
   published?: () => void;
+  errors?: ErrorLog;
 }): DeploymentLayerStore {
   const now = opts.now ?? Date.now;
   const retryDelaysMs = opts.retryDelaysMs ?? [250, 1000, 4000];
@@ -261,17 +264,8 @@ export function createDeploymentLayerStore(opts: {
   };
   useLayerSkills(opts.fallbackSkills ?? []);
 
-  const retrying = async <T>(fn: () => Promise<T>): Promise<T> => {
-    for (let attempt = 0; ; attempt++) {
-      try {
-        return await fn();
-      } catch (error) {
-        if (attempt >= retryDelaysMs.length) throw error;
-        console.error(`[deployment-layer] attempt ${attempt + 1} failed, retrying: ${errMessage(error)}`);
-        await sleep(retryDelaysMs[attempt]!);
-      }
-    }
-  };
+  const retrying = <T>(fn: () => Promise<T>): Promise<T> =>
+    retryingWith(fn, { delaysMs: retryDelaysMs, label: "[deployment-layer]" });
 
   const apply = (record: StoredDeploymentLayer): void => {
     if (appliedHash === record.contentHash || failedHash === record.contentHash) return;
@@ -307,6 +301,12 @@ export function createDeploymentLayerStore(opts: {
         console.error(
           `[deployment-layer] could not reconcile audit for stored layer revision ${revision.version} (${revision.contentHash}): ${errMessage(error)}`,
         );
+        recordErrorInBinding(opts.errors, {
+          category: "audit",
+          code: "audit_reconcile_failed",
+          message: `deployment_layer.updated for revision ${revision.version} (${revision.contentHash}) is still unrecorded: ${errMessage(error)}`,
+          scopeLabel: orgScope(),
+        });
         return;
       }
     }

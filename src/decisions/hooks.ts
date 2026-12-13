@@ -4,7 +4,7 @@ import type { AuditLog } from "../audit/audit-log.ts";
 import {
   asError,
   classifierKey,
-  expandPersonaRule,
+  expandPersonaOptions,
   hasWildcardPersona,
   runHook,
   settle,
@@ -101,7 +101,13 @@ export interface DecisionTurn {
   cancel?: AbortSignal;
 }
 
-export function auditDecision(audit: AuditLog, hook: DecisionHook, result: DecisionResult, turn: DecisionTurn): void {
+export function auditDecision(
+  audit: AuditLog,
+  hook: DecisionHook,
+  result: DecisionResult,
+  turn: DecisionTurn,
+  personasCut?: { clipped: number },
+): void {
   audit.record(turn.tenant, {
     at: Date.now(),
     principalId: turn.actorId ?? "system",
@@ -113,6 +119,7 @@ export function auditDecision(audit: AuditLog, hook: DecisionHook, result: Decis
       hook,
       ...(turn.sessionId ? { sessionId: turn.sessionId } : {}),
       ...(turn.runId ? { runId: turn.runId } : {}),
+      ...(personasCut ? { personasCut } : {}),
       ...result,
     }),
   });
@@ -129,11 +136,21 @@ export function createDecisionHooks(
     const signal = hookSignal(turn);
     let active = rules;
     let failed: DecisionResult[] = [];
+    const personasCut = new Map<string, { clipped: number }>();
     if (rules.some(hasWildcardPersona)) {
       try {
         const list =
           turn.actorId && personas ? await personas(turn.tenant, turn.actorId, turn.scopeLabel as ScopeId) : [];
-        active = rules.map((r) => expandPersonaRule(r, list)).filter((r): r is DecisionRule => r !== undefined);
+        active = rules.flatMap((r) => {
+          const expanded = expandPersonaOptions(r, list);
+          if (!expanded) return [];
+          if ("error" in expanded) {
+            failed.push(settle(r, new Error(expanded.error)));
+            return [];
+          }
+          if (expanded.clipped) personasCut.set(r.id, { clipped: expanded.clipped });
+          return [expanded.rule];
+        });
       } catch (error) {
         failed = rules.filter(hasWildcardPersona).map((r) => settle(r, asError(error)));
         active = rules.filter((r) => !hasWildcardPersona(r));
@@ -141,7 +158,7 @@ export function createDecisionHooks(
     }
     const { results } = await runHook(turn.tenant, active, hook, state, backend, signal);
     results.push(...failed);
-    for (const result of results) auditDecision(audit, hook, result, turn);
+    for (const result of results) auditDecision(audit, hook, result, turn, personasCut.get(result.ruleId));
     const confidence = (r: DecisionResult) => (r.error ? -1 : (r.probabilities[r.option] ?? 0));
     return results.filter((r) => r.mode === "enforce").sort((a, b) => confidence(b) - confidence(a));
   };

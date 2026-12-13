@@ -4,6 +4,7 @@ import type { TurnStream } from "../../runs/turn-stream.ts";
 import { CURATED_ACK_EMOJI, DEFAULT_ACK_REACTIONS } from "../../slack/ack-emoji.ts";
 import type { Delivery, GatewayContext } from "../../types.ts";
 import { reportFailureAs } from "../../util/errors.ts";
+import type { Translate } from "../../util/i18n.ts";
 import { reactionDetectGuidance, reactionInstruction } from "../reactions.ts";
 import { createRunWaiter } from "../run-wait.ts";
 import { HANDOFF_INSTRUCTION, runSurfaceTurn, type SurfaceTurnBody } from "../turn-driver.ts";
@@ -45,6 +46,7 @@ export function createGenericChatTurns(
     >;
     runs: Pick<RunStore, "get" | "watchSession">;
     turnStream: TurnStream;
+    t: Translate;
     pickAckEmoji?: (text: string, candidates: readonly string[]) => Promise<string | undefined>;
     shutdown?: () => AbortSignal;
   },
@@ -77,7 +79,7 @@ export function createGenericChatTurns(
     const label = `chat=${where.chat} at=${turn.trigger}`;
     const transport = createGenericChatTransport(deps, turn);
     return new Promise<void>((resolve, reject) => {
-      const done = runSurfaceTurn({ flow, label: GENERIC_CHAT, reportEditRef }, transport, {
+      const done = runSurfaceTurn({ flow, t: deps.t, label: GENERIC_CHAT, reportEditRef }, transport, {
         kind: where.kind === "dm" ? "dm" : "channel",
         trigger: turn.trigger,
         where: label,

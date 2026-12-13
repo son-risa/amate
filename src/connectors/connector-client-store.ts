@@ -1,7 +1,7 @@
 import { orgId as configOrgId } from "../config.ts";
 import { randomBytes, createCipheriv, createDecipheriv, createHash, hkdfSync } from "node:crypto";
 import type { ConsentMode, OAuthClientResolver, ResolvedClient } from "./oauth.ts";
-import { PROVIDERS, createSecretClientResolver } from "./oauth.ts";
+import { oauthProvider, createSecretClientResolver } from "./oauth.ts";
 import type { SecretSource } from "../credentials/secret-source.ts";
 
 export interface StoredConnectorClient {
@@ -128,7 +128,7 @@ export function createConnectorClientResolver(opts: {
 }): OAuthClientResolver {
   const envResolver = createSecretClientResolver(opts.secrets);
   return async (providerName, ctx): Promise<ResolvedClient> => {
-    if (!PROVIDERS[providerName]) throw new Error(`unknown OAuth provider: ${providerName}`);
+    if (!oauthProvider(providerName)) throw new Error(`unknown OAuth provider: ${providerName}`);
     const orgId = configOrgId();
     const rec = await opts.reader.getConnectorClientSecret(opts.orgScopeId(orgId), providerName);
     if (rec) {

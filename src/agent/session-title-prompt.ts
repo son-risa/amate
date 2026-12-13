@@ -3,6 +3,8 @@ import { TitleRejected } from "../core/turn-error.ts";
 export const TITLE_GENERATION_PROMPT = [
   "You write the sidebar title for a chat conversation. Its owner scans dozens of similar chats and must recognize this one from what they themselves asked when they started it.",
   "Given the transcript, output ONLY the title: one line, 2–5 words, under 35 characters.",
+  "Write the title in the language the user writes in, even when the transcript also holds English names or",
+  "@-mentions: a Japanese conversation gets a Japanese title of about 8 to 20 characters.",
   "Summarize what the user asked or kicked off, in the user's framing — what they wanted, not what the assistant did. Target style:",
   '"Maria\'s sidebar sorted by activity"',
   '"Dumb things in billing PR #412"',
@@ -31,11 +33,12 @@ export function titleUserPrompt(transcript: string): string {
     transcript.slice(0, 4000),
     "</transcript>",
     "",
-    "Output ONLY the title for the transcript above (one line, or exactly NONE).",
+    "Output ONLY the title for the transcript above (one line, about 8 to 20 characters in Japanese, or exactly NONE).",
   ].join("\n");
 }
 
 export const MAX_TITLE_CHARS = 60;
+const TRAILING_PUNCTUATION = /[\s.,;:!。、！]+$/;
 
 export function sanitizeTitle(out = ""): string | undefined {
   let t = (out.trim().split("\n")[0] ?? "").trim();
@@ -44,7 +47,8 @@ export function sanitizeTitle(out = ""): string | undefined {
   if (/^none$/i.test(t)) throw new TitleRejected("none", out);
   t = t.replace(/^(?:title|chat title)\s*[:-]\s*/i, "");
   t = t.replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, "").trim();
-  t = t.replace(/[\s.,;:!]+$/g, "").trim();
+  t = t.replace(TRAILING_PUNCTUATION, "").trim();
+  if (/^「[^「」]*」$|^『[^『』]*』$/.test(t)) t = t.slice(1, -1).replace(TRAILING_PUNCTUATION, "").trim();
   if (!t) throw new TitleRejected("empty", out);
   if (t.length > MAX_TITLE_CHARS) throw new TitleRejected("too_long", out);
   if (/\*\*|^#/.test(t)) throw new TitleRejected("markdown", out);

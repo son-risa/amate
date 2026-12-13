@@ -414,6 +414,7 @@ export async function putAdminSessionPersona(ctx: ApiCtx): Promise<void> {
     action: "session.persona.update",
     resource: id,
     scopeLabel: session.scopeId,
+    detail: personaId ?? "none",
   });
   return sendJson(res, 200, { session: { id: session.id, personaId } });
 }

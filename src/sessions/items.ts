@@ -67,7 +67,7 @@ export const ITEM_COLUMNS = [
   ["body", "body", "jsonb"],
 ] as const;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const normalizeTurnId = (value: string | null | undefined): string | null =>
   value && UUID.test(value) ? value.toLowerCase() : null;
 const str = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);

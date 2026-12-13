@@ -5,11 +5,13 @@ import type { LoopItem } from "../types.ts";
 import { isObj, tokenFor, type ConnectorTokenSource } from "../sources/adapter.ts";
 import { gmailAccountOf, gmailThreadOf, gmailToken } from "../sources/gmail.ts";
 import { slackConversationOf } from "../sources/slack.ts";
+import { outlookAccountOf, outlookConversationOf, outlookToken, outlookWebLink } from "../sources/outlook.ts";
 import { normalizeSlackApiUrl } from "../../slack/config.ts";
 import { slackMessageContent } from "../../slack/message-content.ts";
 import { slackBotName } from "../../slack/payloads.ts";
 import { slackWebClient } from "../../slack/web-client.ts";
 import { GmailApiError, gmailApi } from "../../connectors/gmail-api.ts";
+import { GRAPH_HOST, GRAPH_ME, GraphApiError, graphOwnAddresses, graphRead } from "../../connectors/graph-api.ts";
 import { TransientTurnFailure } from "../../core/turn-error.ts";
 import { perTenant } from "../../tenants/cache.ts";
 import {
@@ -64,6 +66,10 @@ export interface SourceClients {
   gmailToken(owner: string, item?: LoopItem): Promise<string | null>;
   gmailRead<T>(owner: string, token: string, path: string): Promise<T>;
   gmailAddress(owner: string, token: string, item: LoopItem): Promise<string | undefined>;
+  outlookToken(owner: string, item?: LoopItem): Promise<string | null>;
+  outlookRead<T>(owner: string, token: string, path: string, prefer?: string): Promise<T>;
+  outlookPages(owner: string, token: string, path: string, prefer?: string): Promise<Array<Record<string, unknown>>>;
+  outlookAddresses(owner: string, token: string, account?: string): Promise<string[]>;
 }
 
 export type ConversationFetcher = (owner: string, item: LoopItem) => Promise<FetchOutcome>;
@@ -72,6 +78,8 @@ const IDENTITY_TTL = 60 * 60 * 1000;
 const DAY_TTL = 24 * 60 * 60 * 1000;
 const SOURCE_TIMEOUT_MS = 10_000;
 const SLACK_PAGE = 200;
+const OUTLOOK_PAGE = 50;
+const OUTLOOK_TEXT_BODY = 'outlook.body-content-type="text"';
 
 export function changedSinceLastLook(item: Pick<LoopItem, "verdict">, conversation: Conversation): boolean {
   const newest = newestTs(conversation);
@@ -106,7 +114,7 @@ export function createSourceClients(deps: SourceClientDeps): SourceClients {
     ((token: string) =>
       slackWebClient(token, (t, options) => new WebClient(t, { ...options, slackApiUrl }), SOURCE_TIMEOUT_MS));
   const identities = perTenant(() => new LRUCache<string, SlackIdentity>({ max: 500, ttl: IDENTITY_TTL }));
-  const addresses = perTenant(() => new LRUCache<string, string>({ max: 500, ttl: IDENTITY_TTL }));
+  const addresses = perTenant(() => new LRUCache<string, string[]>({ max: 500, ttl: IDENTITY_TTL }));
   const channels = perTenant(() => new LRUCache<string, SlackChannel>({ max: 5000, ttl: DAY_TTL }));
   const users = perTenant(() => new LRUCache<string, Participant>({ max: 5000, ttl: DAY_TTL }));
   const limited = perTenant(() => new LRUCache<string, boolean>({ max: 100 }));
@@ -176,13 +184,48 @@ export function createSourceClients(deps: SourceClientDeps): SourceClients {
       }
     },
     async gmailAddress(owner, token, item) {
-      const key = `${owner}:${gmailAccountOf(item) ?? ""}`;
+      const key = `gmail:${owner}:${gmailAccountOf(item) ?? ""}`;
       const cached = addresses().get(key);
-      if (cached) return cached;
+      if (cached) return cached[0];
       const profile = await clients.gmailRead<{ emailAddress?: string }>(owner, token, "profile");
       const address = profile.emailAddress?.toLowerCase();
-      if (address) addresses().set(key, address);
+      if (address) addresses().set(key, [address]);
       return address;
+    },
+    outlookToken: (owner, item) =>
+      item ? outlookToken(deps.tokens, owner, item) : tokenFor(deps.tokens, GRAPH_HOST, owner),
+    async outlookRead(owner, token, path, prefer) {
+      if (limited().has(`${owner}:Outlook`)) throw new SourceRateLimited("Outlook");
+      try {
+        return await graphRead(fetchImpl, token, path, { timeoutMs: SOURCE_TIMEOUT_MS, ...(prefer ? { prefer } : {}) });
+      } catch (error) {
+        if (error instanceof GraphApiError && error.status === 429)
+          limitFor(owner, "Outlook", error.retryAfterSeconds || 60);
+        throw error;
+      }
+    },
+    async outlookPages(owner, token, path, prefer) {
+      const collected: Array<Record<string, unknown>> = [];
+      let next: string | undefined = path;
+      while (next) {
+        const body: Record<string, unknown> = await clients.outlookRead(owner, token, next, prefer);
+        if (Array.isArray(body.value)) collected.push(...body.value.filter(isObj));
+        const link = body["@odata.nextLink"];
+        if (typeof link === "string" && !link.startsWith(GRAPH_ME))
+          throw new Error("Outlook answered with a next page that is not on Microsoft Graph");
+        next = typeof link === "string" ? link.slice(GRAPH_ME.length) : undefined;
+      }
+      return collected;
+    },
+    async outlookAddresses(owner, token, account) {
+      const key = `outlook:${owner}:${account ?? ""}`;
+      const cached = addresses().get(key);
+      if (cached) return cached;
+      const found = (await graphOwnAddresses((path) => clients.outlookRead(owner, token, path))).map((v) =>
+        v.toLowerCase(),
+      );
+      if (found.length) addresses().set(key, found);
+      return found;
     },
   };
   return clients;
@@ -228,6 +271,26 @@ function mailboxes(value: string): Array<{ address: string; name: string }> {
 
 function formatMailbox(box: { address: string; name: string }): string {
   return box.name ? `${box.name} <${box.address}>` : box.address;
+}
+
+function graphMailbox(v: unknown): { address: string; name: string } | undefined {
+  const box = isObj(v) && isObj(v.emailAddress) ? v.emailAddress : {};
+  return typeof box.address === "string" && box.address
+    ? { address: box.address, name: typeof box.name === "string" ? box.name : "" }
+    : undefined;
+}
+
+function graphMailboxes(v: unknown): Array<{ address: string; name: string }> {
+  return Array.isArray(v) ? v.flatMap((entry) => graphMailbox(entry) ?? []) : [];
+}
+
+function graphTime(v: unknown): number {
+  const at = typeof v === "string" ? Date.parse(v) : NaN;
+  return Number.isFinite(at) ? at : 0;
+}
+
+function graphText(v: unknown): string {
+  return isObj(v) && typeof v.content === "string" ? v.content.trim() : "";
 }
 
 export function slackPermalink(teamUrl: string, channelId: string, ts: string, threadTs?: string): string | undefined {
@@ -403,10 +466,70 @@ export function createConversationFetcher(clients: SourceClients): ConversationF
     };
   }
 
+  async function outlook(owner: string, item: LoopItem): Promise<FetchOutcome> {
+    const conversationId = outlookConversationOf(item);
+    if (!conversationId) return { kind: "skipped", reason: "bad_item" };
+    const token = await clients.outlookToken(owner, item);
+    if (!token) return { kind: "skipped", reason: "not_connected" };
+    const mine = await clients.outlookAddresses(owner, token, outlookAccountOf(item));
+    const filter = `conversationId eq '${conversationId.replaceAll("'", "''")}'`;
+    const select = "id,subject,from,toRecipients,ccRecipients,receivedDateTime,uniqueBody,webLink,isDraft";
+    const raw = (
+      await clients.outlookPages(
+        owner,
+        token,
+        `messages?${new URLSearchParams({ $filter: filter, $select: select, $top: String(OUTLOOK_PAGE) })}`,
+        OUTLOOK_TEXT_BODY,
+      )
+    ).filter((m) => m.isDraft !== true);
+    if (!raw.length)
+      return { kind: "skipped", reason: "source_gone", message: "The conversation is no longer available in Outlook." };
+    raw.sort((a, b) => graphTime(a.receivedDateTime) - graphTime(b.receivedDateTime));
+    const isOwner = (box: { address: string }) => mine.includes(box.address.toLowerCase());
+    let subject = "";
+    const messages = raw.map((m): TranscriptMessage => {
+      subject ||= typeof m.subject === "string" ? m.subject : "";
+      const at = graphTime(m.receivedDateTime);
+      const from = graphMailbox(m.from);
+      const owner = from !== undefined && isOwner(from);
+      const to = graphMailboxes(m.toRecipients).filter((box) => !isOwner(box));
+      const cc = graphMailboxes(m.ccRecipients).filter((box) => !isOwner(box));
+      return {
+        ts: String(at),
+        at,
+        author: from?.name || from?.address || "unknown sender",
+        ...(from ? { authorId: from.address, authorDetail: from.address } : {}),
+        owner,
+        text: graphText(m.uniqueBody),
+        ...(!owner && typeof m.id === "string"
+          ? {
+              reply: {
+                messageId: m.id,
+                to: [...new Set([from, ...to].flatMap((box) => (box ? [box.address] : [])))],
+                cc: [...new Set(cc.map((box) => box.address))],
+              },
+            }
+          : {}),
+      };
+    });
+    const externalUrl = outlookWebLink(raw.at(-1)?.webLink);
+    return {
+      kind: "conversation",
+      conversation: {
+        source: "outlook",
+        label: subject || "Email thread",
+        ...(externalUrl ? { externalUrl } : {}),
+        messages,
+        outlook: { conversationId, ...(subject ? { subject } : {}) },
+      },
+    };
+  }
+
   return async (owner, item) => {
     try {
       if (item.source === "slack") return await slack(owner, item);
       if (item.source === "gmail") return await gmail(owner, item);
+      if (item.source === "outlook") return await outlook(owner, item);
     } catch (error) {
       const message = sourceGone(error);
       if (message) return { kind: "skipped", reason: "source_gone", message };

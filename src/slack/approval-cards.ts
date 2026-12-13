@@ -1,3 +1,4 @@
+import type { Translate } from "../util/i18n.ts";
 import { clip, inlineCode } from "./util.ts";
 import { escapeSlackText, slackSectionBlocks } from "./mrkdwn.ts";
 import { isSystemActor, wornOn, type Destination, type Session, type TurnRequest } from "../types.ts";
@@ -7,7 +8,7 @@ import { principalDestination } from "../reach/reach.ts";
 import { parseDeliveryTarget } from "./delivery.ts";
 import { turnSurface } from "../surfaces/turn-flow.ts";
 import {
-  APPROVAL_DECISION_LABEL,
+  approvalDecisionLabel,
   type ApprovalDecisionRecord,
   type CardButton,
   type PendingApproval,
@@ -104,42 +105,50 @@ function toolTitle(view: ToolCallView): string {
     : inlineCode(escapeSlackText(view.label));
 }
 
-export function approvalMessage(approvals: readonly PendingApproval[]): SlackApprovalMessage {
+export function approvalMessage(t: Translate, approvals: readonly PendingApproval[]): SlackApprovalMessage {
   const items = approvals.length
     ? approvals
-    : [{ requestId: "", command: "unknown command", reason: "requires approval" }];
+    : [{ requestId: "", command: t("unknown command"), reason: t("requires approval") }];
   const describe = (p: (typeof items)[number]): string => {
-    if (p.kind === "input") return "My security screen flagged part of this message. Allow it?";
-    if (p.purpose) return `Approval needed: ${clip(p.purpose, 400)}`;
+    if (p.kind === "input") return t("My security screen flagged part of this message. Allow it?");
+    if (p.purpose) return t("Approval needed: {purpose}", { purpose: clip(p.purpose, 400) });
     const view = toolCallView(p);
-    if (view) return `Approval needed: ${toolTitle(view)}`;
-    return `Approval needed before I can run ${inlineCode(p.command)}.`;
+    if (view) return t("Approval needed: {tool}", { tool: toolTitle(view) });
+    return t("Approval needed before I can run {command}.", { command: inlineCode(p.command) });
   };
   const text = items.map(describe).join("\n");
   const blocks: Array<Record<string, unknown>> = [];
   for (const p of items) {
     const view = toolCallView(p);
     const viewArgs = view ? argLines(view.args) : [];
-    let heading = view ? `:lock: *Approval needed:* ${toolTitle(view)}` : ":lock: *Approval needed.*";
-    if (p.kind === "input") heading = ":lock: *My security screen flagged part of this message. Allow it?*";
+    let heading = view
+      ? `:lock: ${t("*Approval needed:* {tool}", { tool: toolTitle(view) })}`
+      : `:lock: ${t("*Approval needed.*")}`;
+    if (p.kind === "input") heading = `:lock: ${t("*My security screen flagged part of this message. Allow it?*")}`;
     const lines = [heading];
-    if (p.summary && !view) lines.push(clip(p.summary, 400));
-    if (p.purpose) lines.push(`*Why:* ${clip(p.purpose, 400)}`);
+    if (p.summary && !view) lines.push(clip(t(p.summary), 400));
+    if (p.purpose) lines.push(`${t("*Why:*")} ${clip(p.purpose, 400)}`);
     const shownArgs = view !== null && viewArgs.join("\n").length <= INLINE_COMMAND_MAX;
     const longText = view ? JSON.stringify(view.args, null, 2) : p.command;
     const longCommand = p.kind !== "input" && !shownArgs && p.command.length > INLINE_COMMAND_MAX;
     const sections = longCommand ? slackSectionBlocks(longText, { code: true }) : [];
     const shown = sections.length <= COMMAND_SECTIONS_MAX;
-    const commandHeading = view ? "*Arguments:*" : "*Command:*";
+    const commandHeading = view ? t("*Arguments:*") : t("*Command:*");
     if (shownArgs) lines.push(...viewArgs);
     else if (longCommand)
       lines.push(
         shown
           ? commandHeading
-          : `${commandHeading} too long to show in Slack. Open ${p.originUrl && /^https?:\/\//.test(p.originUrl) ? `<${p.originUrl.replaceAll("|", "%7C").replaceAll(">", "%3E")}|this conversation in QM>` : "this conversation in QM"} on the web to review and approve it.`,
+          : t("{heading} too long to show in Slack. Open {link} on the web to review and approve it.", {
+              heading: commandHeading,
+              link:
+                p.originUrl && /^https?:\/\//.test(p.originUrl)
+                  ? `<${p.originUrl.replaceAll("|", "%7C").replaceAll(">", "%3E")}|${t("this conversation in QM")}>`
+                  : t("this conversation in QM"),
+            }),
       );
-    else if (p.kind !== "input") lines.push(`*Command:* ${inlineCode(p.command)}`);
-    lines.push(`*Flagged as:* ${clip(p.reason, 200)}`);
+    else if (p.kind !== "input") lines.push(`${t("*Command:*")} ${inlineCode(p.command)}`);
+    lines.push(`${t("*Flagged as:*")} ${clip(t(p.reason), 200)}`);
     blocks.push({
       type: "section",
       text: { type: "mrkdwn", text: clip(lines.join("\n"), 2900) },
@@ -148,16 +157,20 @@ export function approvalMessage(approvals: readonly PendingApproval[]): SlackApp
     blocks.push({
       type: "actions",
       block_id: `${APPROVAL_BLOCK_PREFIX}${p.requestId || "unknown"}`.slice(0, 255),
-      elements: approvalButtons(p, !longCommand || shown).map(slackButton),
+      elements: approvalButtons(t, p, !longCommand || shown).map((b) => slackButton(b)),
     });
   }
   return { text, blocks };
 }
 
-function approvalDecisionStatus(kind: string | undefined, record: ApprovalDecisionRecord): string {
-  const what = kind === "input" ? " · flagged message" : "";
-  const label = `${APPROVAL_DECISION_LABEL[record.decision]}${what}`;
-  if (record.state === "pending") return record.decision === "deny" ? `⏳ Denying${what}…` : `⏳ ${label} — running…`;
+function approvalDecisionStatus(t: Translate, kind: string | undefined, record: ApprovalDecisionRecord): string {
+  const flagged = kind === "input" ? t("flagged message") : "";
+  const decision = approvalDecisionLabel(t, record.decision);
+  const label = flagged ? `${decision} · ${flagged}` : decision;
+  if (record.state === "pending")
+    return record.decision === "deny"
+      ? `⏳ ${flagged ? t("Denying · {subject}…", { subject: flagged }) : t("Denying…")}`
+      : `⏳ ${t("{decision} — running…", { decision: label })}`;
   return record.decision === "deny" ? label : `✅ ${label}`;
 }
 
@@ -178,11 +191,12 @@ function approvalDecisionDetail(p: { command: string; summary?: string; kind?: s
 }
 
 export function approvalDecisionMessage(
+  t: Translate,
   p: { command: string; summary?: string; kind?: string },
   record: ApprovalDecisionRecord,
   extra: string[] = [],
 ): SlackApprovalMessage {
-  const status = approvalDecisionStatus(p.kind, record);
+  const status = approvalDecisionStatus(t, p.kind, record);
   const subject = approvalDecisionSubject(p);
   const detail = approvalDecisionDetail(p);
   const quoted = subject ? subject.split("\n").map((line) => `> ${escapeSlackText(line)}`) : [];

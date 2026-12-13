@@ -7,11 +7,13 @@ import type { PersonaService } from "../personas/persona-service.ts";
 import type { TeamStore } from "../teams/teams.ts";
 import type { CronScriptTrial } from "../cron/script.ts";
 import type { ExternalSlackPolicies } from "../resolution/external-slack.ts";
+import type { IdpAccounts } from "../admin/invite-email.ts";
 import type { Mailer } from "../../plugins/chassis/src/resend.ts";
 import type { AppInvitation } from "../deploy/email-access.ts";
 import type { SeededApp } from "../deploy/seeded-apps.ts";
 import type { AdmittedWork } from "../util/admitted-work.ts";
 import type { EventBus, SubscribeOptions } from "../util/event-bus.ts";
+import type { Translate } from "../util/i18n.ts";
 import type { RunStreamEvent } from "../runs/run-stream-events.ts";
 import type { ResourceSearchStore, ResourceSearchHit } from "../search/resource-search.ts";
 import type { ModelOverlayStore } from "../model/model-overlay-store.ts";
@@ -64,7 +66,7 @@ import { type IngestPlan, type ImportResult } from "../skills/ingest.ts";
 import { type SkillBundleStore } from "../skills/skill-bundle-store.ts";
 import type { AuditLog } from "../audit/audit-log.ts";
 import type { CapabilityClaims, ScopeAuthorizationClaims } from "../auth/capability-token.ts";
-import type { ScopedConfigStore } from "../resolution/config-store.ts";
+import type { OrgBranding, ScopedConfigStore } from "../resolution/config-store.ts";
 import { type AdminService } from "../admin/admin-service.ts";
 import type { CronStore, CreateCronInput, CronPatch } from "../cron/cron-store.ts";
 import type { CronFireRecord } from "../cron/fire-store.ts";
@@ -136,6 +138,7 @@ export interface AppView {
   createdInScope?: ScopeId;
   name?: string;
   displayName?: string;
+  seed?: string;
   icon?: Icon;
   currentVersion: number;
   appliedVersion?: number;
@@ -172,6 +175,7 @@ export function appView(d: PublishedApp): AppView {
     ...(d.createdInScope ? { createdInScope: d.createdInScope } : {}),
     ...(d.name ? { name: d.name } : {}),
     ...(d.displayName ? { displayName: d.displayName } : {}),
+    ...(d.seed ? { seed: d.seed } : {}),
     ...(d.icon ? { icon: d.icon } : {}),
     currentVersion: d.currentVersion,
     ...(d.appliedVersion !== undefined ? { appliedVersion: d.appliedVersion } : {}),
@@ -245,24 +249,15 @@ type ChatMembersMutation =
   | { status: "confirm_audience"; gains: Array<{ principalId: string; displayName: string }> }
   | { status: "not_found" | "forbidden" | "invalid_member" };
 
-export interface AppGitUrl {
+interface AppGitUrl {
   url: string;
   permission: "read" | "write";
 }
 
-export type AppGitCaller = Pick<CapabilityClaims, "actorId" | "botActor" | "ephemeral"> | CapabilityClaims;
+type AppGitCaller = Pick<CapabilityClaims, "actorId" | "botActor" | "ephemeral"> | CapabilityClaims;
 
-export interface AppGitUrlOptions {
-  secret: string;
+interface AppGitUrlOptions {
   baseUrl: string;
-  ttlMs?: number;
-}
-
-interface AppGitAccessScope {
-  scopeId?: ScopeId;
-  scopeVersion?: string;
-  botActor?: true;
-  attestedRoomActor?: true;
 }
 
 interface SessionBackgroundView {
@@ -334,12 +329,23 @@ export interface SessionSearchHit {
   archived?: boolean;
 }
 
+export interface RunActionRow {
+  principalId: string;
+  scopeLabel: string;
+  detail?: string;
+}
+
 export interface App {
   tenantFor: import("../tenants/lookup.ts").TenantLookup["tenantFor"];
   swarms?: SwarmService;
   personas?: PersonaService;
   personaHandover?: PersonaHandover;
-  turn(req: TurnRequest, replay?: { signalDedupKey: string }): Promise<TurnResult>;
+  turn(
+    req: TurnRequest,
+    replay?: {
+      signalDedupKey?: string;
+    },
+  ): Promise<TurnResult>;
   getApproval(
     requestId: string,
     viewer?: string,
@@ -398,7 +404,7 @@ export interface App {
     text: string,
     expectedText: string,
     viewer?: string,
-  ): Promise<{ edited: boolean; reason?: string }>;
+  ): Promise<{ edited: boolean; reason?: string; row?: RunActionRow }>;
   withdrawRun(runId: string, viewer?: string): Promise<{ withdrawn: boolean; reason?: string }>;
   signalRun(
     runId: string,
@@ -426,6 +432,7 @@ export interface App {
     latestPromptAt?: number;
   } | null>;
   canViewSessionSnapshot(sessionId: string, principalId: string): Promise<boolean>;
+  sessionReaders(sessionId: string): Promise<(principalId: string) => boolean>;
   getSessionItemForViewer(sessionId: string, principalId: string, seq: number): Promise<{ item: Item } | null>;
   pinConversationItem(
     threadRef: string,
@@ -444,6 +451,7 @@ export interface App {
     tenant: Tenant,
     principalId: string,
     query: string,
+    t?: Translate,
   ): Promise<{ hits: ResourceSearchHit[]; failed: string[]; limited: string[] }>;
   searchConversations: CoreSearch["search"];
   searchSessions(
@@ -495,16 +503,18 @@ export interface App {
     tenant: Tenant,
     sessionId: string,
     principalId: string,
-  ): Promise<{ suggestion: string | null } | null>;
-  detachSession(sessionId: string, principalId: string): Promise<{ detached: true } | null>;
+  ): Promise<{ suggestion: string | null; scopeId: ScopeId } | null>;
+  detachSession(sessionId: string, principalId: string): Promise<{ detached: true; scopeId: ScopeId } | null>;
   cancelSessionGoal(
     sessionId: string,
     principalId: string,
-  ): Promise<{ cancelled: true } | { cancelled: false; reason: "no_open_goal" | "busy" } | null>;
+  ): Promise<{ cancelled: true; scopeId: ScopeId } | { cancelled: false; reason: "no_open_goal" | "busy" } | null>;
   resumeSessionGoal(
     sessionId: string,
     principalId: string,
-  ): Promise<{ resumed: true; goal: GoalView } | { resumed: false; reason: "no_open_goal" | "busy" } | null>;
+  ): Promise<
+    { resumed: true; goal: GoalView; scopeId: ScopeId } | { resumed: false; reason: "no_open_goal" | "busy" } | null
+  >;
   spawnSession(
     principalId: string,
     opts: { scopeId: ScopeId; title?: string; threadRef?: string },
@@ -759,6 +769,7 @@ export interface App {
   resolveChannel(query: string): Promise<ChannelResolution>;
   directoryMember(principalId: string): Promise<DirectoryMember | null>;
   directoryMembersFor(principalIds: readonly string[]): Promise<Map<string, DirectoryMember>>;
+  directoryRowsFor(principalIds: readonly string[]): Promise<Map<string, DirectoryMember>>;
   samePerson(a: string, b: string): Promise<boolean>;
   personMatcher(actorId: string): Promise<(id: string) => Promise<boolean>>;
   cronAdminUrl(cron: Cron): string | undefined;
@@ -877,6 +888,7 @@ export interface App {
     opts?: { notify?: boolean },
   ): Promise<AppGrantee[]>;
   inviteToApp(
+    tenant: Tenant,
     idOrName: string,
     email: string,
     actor: AppActor,
@@ -892,15 +904,9 @@ export interface App {
     id: string,
     actor: string | undefined,
     runReceivePack: () => Promise<{ result: T; ok: boolean }>,
-    scope?: Pick<AppGitAccessScope, "scopeId" | "scopeVersion">,
-  ): Promise<T | null>;
+  ): Promise<T>;
+  runAppGitFetch<T>(id: string, runUploadPack: () => Promise<T>): Promise<T>;
   appGitUrlFor(idOrName: string, caller: AppGitCaller, opts: AppGitUrlOptions): Promise<AppGitUrl | null>;
-  authorizesAppGitAccess(
-    id: string,
-    principalId: string,
-    permission: "read" | "write",
-    scope?: AppGitAccessScope,
-  ): Promise<boolean>;
   reapIdleApps(ttlMs: number, now?: number): Promise<number>;
   listEnvironments(): Promise<{ environment: Environment; attachments: EnvironmentAttachment[] }[]>;
   createEnvironment(input: { scopeId: ScopeId; name: string; actorId: string }): Promise<Environment>;
@@ -932,8 +938,12 @@ export interface AppDeps {
   identity: IdentityService;
   users: UserStore;
   publicWebUrl?: string;
+  publicUrl: string | undefined;
   chatWebUrl?: string;
   inviteMailer: Mailer | undefined;
+  isMemberEmail?: (email: string) => Promise<boolean>;
+  idpAccounts?: IdpAccounts;
+  defaultLanguage?: string;
   sessions: SessionStore;
   orchestrator: Orchestrator;
   runs: RunStore;
@@ -962,6 +972,7 @@ export interface AppDeps {
   advisoryLock: AdvisoryLock;
   auditLog: AuditLog;
   config: ScopedConfigStore;
+  brandingDefault?: OrgBranding;
   crons: CronStore;
   webhooks: WebhookStore;
   deliveries: DeliveryStore;

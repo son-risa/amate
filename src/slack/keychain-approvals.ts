@@ -7,6 +7,7 @@ import { escapeSlackText } from "./mrkdwn.ts";
 import { findPostedByKey, postWithVerify, slackReplyArgs } from "./delivery.ts";
 import { errMessage, swallowAs } from "../util/errors.ts";
 import { trimTrailingSlashes } from "../util/text.ts";
+import { joinSentences, type Translate } from "../util/i18n.ts";
 import { slackButton } from "./approval-cards.ts";
 import {
   KEYCHAIN_ACTION_IDS,
@@ -94,7 +95,7 @@ export async function deliverKeychainCard(
 
 export function registerKeychainApprovalActions(
   app: { action(pattern: RegExp, handler: (args: any) => Promise<void>): void },
-  deps: { core: SlackCoreClient; directory: Directory; chatWebUrl?: string },
+  deps: { core: SlackCoreClient; directory: Directory; t: Translate; chatWebUrl?: string },
 ): void {
   app.action(/^keychain_/, async ({ ack, body, action, client }) => {
     await ack();
@@ -115,7 +116,7 @@ export function registerKeychainApprovalActions(
       }
     };
     if (!deps.core.keychainApprovals) {
-      await tell("Couldn't complete this approval: approvals aren't available right now. Try again shortly.");
+      await tell(deps.t("Couldn't complete this approval: approvals aren't available right now. Try again shortly."));
       return;
     }
     try {
@@ -130,7 +131,13 @@ export function registerKeychainApprovalActions(
         await tell(card.text);
       }
     } catch (error) {
-      await tell(`Couldn't complete this approval: ${errMessage(error)} You can try the button again.`);
+      await tell(
+        joinSentences(
+          deps.t("Couldn't complete this approval."),
+          errMessage(error),
+          deps.t("You can try the button again."),
+        ),
+      );
     }
   });
 }

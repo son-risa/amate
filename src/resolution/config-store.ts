@@ -1,6 +1,6 @@
 import type { CommandPolicy, EgressPolicy, ScopeId } from "../types.ts";
 import { scopeId } from "../types.ts";
-import { defaultOrgPolicy } from "../policy/command-policy.ts";
+import { defaultOrgPolicy, refreshShippedFloor } from "../policy/command-policy.ts";
 import { randomBytes } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { DurableMap } from "../persistence/durable-map.ts";
@@ -622,7 +622,10 @@ export function createConfigStore(
     restoreSoulCacheSnapshot(id, snapshot) {
       loadSoulCache(id, cloneSoul(snapshot));
     },
-    getCommandPolicy: (id) => settings.commandPolicies.get(id) ?? (id === org ? orgDefaultPolicy : null),
+    getCommandPolicy: (id) => {
+      const policy = settings.commandPolicies.get(id) ?? (id === org ? orgDefaultPolicy : null);
+      return policy ? refreshShippedFloor(policy) : null;
+    },
     setCommandPolicy: (id, policy) => settings.commandPolicies.set(id, policy),
     async getSecurityPostureDurable(id) {
       const orgPosture = (await settings.securityPostures.durable(org)) ?? defaultSecurityPosture;

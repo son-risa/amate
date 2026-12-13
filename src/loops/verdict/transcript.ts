@@ -18,7 +18,7 @@ export interface Participant {
 }
 
 export interface Conversation {
-  source: "slack" | "gmail";
+  source: "slack" | "gmail" | "outlook";
   label: string;
   externalUrl?: string;
   rootTs?: string;
@@ -27,6 +27,7 @@ export interface Conversation {
   participants?: Participant[];
   slack?: { channelId: string; threadTs?: string; isDirectMessage: boolean; channelLabel: string };
   gmail?: { threadId: string; subject?: string; accountEmail?: string };
+  outlook?: { conversationId: string; subject?: string };
 }
 
 export const TRANSCRIPT_TAIL = 30;

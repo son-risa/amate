@@ -164,6 +164,14 @@ export async function completeChatRequest(
         : (raw) => {
             const payload = object(raw);
             if (!payload) throw new ChatCompletionError("Invalid model request");
+            if (modelApi === "google-generative-ai" && choice === structuredChoice)
+              return {
+                ...payload,
+                config: {
+                  ...object(payload.config),
+                  toolConfig: { functionCallingConfig: { mode: "ANY", allowedFunctionNames: ["structured_result"] } },
+                },
+              };
             return { ...payload, ...toolOptions(modelApi, unforced ? "auto" : choice, body.parallel_tool_calls) };
           },
   });

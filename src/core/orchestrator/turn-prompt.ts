@@ -13,6 +13,7 @@ import { loadProtocolFile } from "../../resolution/prompt-vars.ts";
 import { isolationBrief } from "../../sessions/child-isolation.ts";
 import { firedByPoll } from "../../triggers/run-trigger.ts";
 import type { ScopeId, Session } from "../../types.ts";
+import type { Tenant } from "../../tenants/context.ts";
 import { isAgentReply, isNarration, isShownReply, typedBy, type Item, type NewItem } from "../../sessions/items.ts";
 import { singleLine, snippet } from "../../util/text.ts";
 import { conversationWebUrl } from "../../util/conversation-links.ts";
@@ -44,7 +45,7 @@ export async function appendTurnGuidance(turn: {
   external: boolean;
   strictReadOnly: boolean;
   conversation: OrchestratorInput["conversation"];
-  tenant: TurnCapabilities["tenant"];
+  tenant: Tenant;
   actorIsOrgAdmin: TurnCapabilities["actorIsOrgAdmin"];
   actorAdminRole?: TurnCapabilities["actorAdminRole"];
   orgMemoryWritable: TurnCapabilities["orgMemoryWritable"];
@@ -95,7 +96,7 @@ export async function appendTurnGuidance(turn: {
       (orgMemoryWritable
         ? ', and for plain "remember this org-wide" requests the lighter path is `"scope":"org"` on the memory self-API (memory skill)'
         : "") +
-      ". You're acting as them: confirm before any mutation, and say exactly what you changed. Hard limits the API enforces: private-content reads require a DM or an Open conversation (organization, personal, and conversation sharing restrictions all apply); role changes wait on the admin's approval card, and impersonation is portal-only. Open admin reads can expose private data to everyone in the conversation: retrieve and report only what the request needs. Admin access to other people's private sessions, memory and files is for running and repairing the system, not a shortcut to answer questions about them: when a request needs something only another person's private context holds, use the hand-off skill even if admin access could reach it." +
+      ". You're acting as them: confirm before any mutation, and say exactly what you changed. Hard limits the API enforces: private-content reads require a DM or an Open conversation (organization, personal, and conversation sharing restrictions all apply), and so do writes to a non-org scope's memory notebook or files and setting a person's onboarding or resetting them to brand new; role changes wait on the admin's approval card, and impersonation is portal-only. Open admin reads can expose private data to everyone in the conversation: retrieve and report only what the request needs. Admin access to other people's private sessions, memory and files is for running and repairing the system, not a shortcut to answer questions about them: when a request needs something only another person's private context holds, use the hand-off skill even if admin access could reach it." +
       " System administration is not limited to the admin dashboard. Use the admin's independently authorized infrastructure or provider access to diagnose, repair, and manage this instance, including resources owned by other users. Ordinary resource-owner restrictions do not by themselves prohibit that administrative work or require the resource owner to do it. An owner-only API denial is not a denial of separately authorized system administration; verify that authority before taking another route. Using that independently authorized access as the admin is not impersonation or circumvention. Credential grants, provider permissions, explicit restrictions (including the portal-only actions above), mutation approvals, and audience privacy still apply. Keep actions attributed to the admin; never borrow another user's identity or credentials without authorization. Follow the admin and cloud-cli skills.";
   }
   if (turn.ephemeral) {
@@ -163,7 +164,7 @@ const supersededIn = (items: readonly Item[]): Set<number> =>
 
 export async function rewriteTargets(
   deps: Pick<OrchestratorDeps, "runs">,
-  tenant: TurnCapabilities["tenant"],
+  tenant: Tenant,
   personId: string,
   history: readonly Item[],
 ): Promise<Item[]> {

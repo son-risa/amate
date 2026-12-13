@@ -97,6 +97,7 @@ export interface AgentTurnInput {
     speakerId?: string;
     authorName?: string;
     withheld?: boolean;
+    declined?: boolean;
   }>;
   documents?: DocumentInput[];
   runtime?: Partial<RuntimeChoice>;

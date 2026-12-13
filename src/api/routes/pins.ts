@@ -1,7 +1,7 @@
 import { isSidebarSession, isSubagentThreadRef, sessionTreeRoot } from "../../sessions/session-syscalls.ts";
 import { sessionVisibleTo } from "../../sessions/session-rows.ts";
 import { sendJson } from "../http.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj } from "./shared.ts";
 import { type ApiCtx, type Route } from "./route.ts";
 
 export async function conversationRef(ctx: ApiCtx): Promise<string | null> {
@@ -66,6 +66,13 @@ async function addPin(ctx: ApiCtx): Promise<void> {
       message: "this conversation already has the maximum number of pins — unpin something first",
     });
   }
+  audit(ctx, {
+    principalId: capability!.actorId,
+    action: "conversation.pin",
+    resource: out.pin.id,
+    scopeLabel: capability!.scopeId,
+    detail: JSON.stringify({ threadRef, ...(seq !== undefined ? { entrySeq: seq } : {}) }),
+  });
   return sendJson(res, 200, { ok: true, pin: out.pin });
 }
 
@@ -79,12 +86,19 @@ async function listPins(ctx: ApiCtx): Promise<void> {
 }
 
 async function removePin(ctx: ApiCtx): Promise<void> {
-  const { res, app } = ctx;
+  const { res, app, capability } = ctx;
   const threadRef = await conversationRef(ctx);
   if (!threadRef) return;
   const removed = await app.unpinConversationItem(threadRef, ctx.params.id!);
   if (removed === null) return sendJson(res, 404, { error: "not_found", message: "no such conversation" });
   if (!removed) return sendJson(res, 404, { error: "not_found", message: "no such pin" });
+  audit(ctx, {
+    principalId: capability!.actorId,
+    action: "conversation.unpin",
+    resource: ctx.params.id!,
+    scopeLabel: capability!.scopeId,
+    detail: JSON.stringify({ threadRef }),
+  });
   return sendJson(res, 200, { ok: true });
 }
 

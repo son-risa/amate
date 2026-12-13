@@ -1,3 +1,4 @@
+import { translator } from "../util/i18n.ts";
 import type {
   DeliveryProvenance,
   Destination,
@@ -20,7 +21,6 @@ import { reachEnqueue } from "../reach/reach.ts";
 import { isVisible, type VisibilityDirectory } from "../directory/visibility.ts";
 import type { DirectoryMember, DirectoryStore, RecipientResolution } from "../directory/directory-store.ts";
 import { ownsWebThread, samePerson } from "../directory/person.ts";
-import type { PersonaService } from "../personas/persona-service.ts";
 import {
   resolveScopeActor,
   type CurrentScopeMembers,
@@ -41,8 +41,8 @@ export interface TriggerDeps {
   identity: IdentityService;
   run: (req: TurnRequest) => Promise<TurnResult>;
   currentScopeMembers?: CurrentScopeMembers;
+  managesScope: (principalId: string, scope: ScopeId) => Promise<boolean>;
   managedGroups?: Pick<ManagedGroupDirectory, "recognizes" | "members">;
-  personas?: Pick<PersonaService, "role">;
   directory?: VisibilityDirectory & {
     get(principalId: string): Promise<{ displayName: string; principalId?: string; slackId?: string } | null>;
     channelPrivacy?(channelId: string): Promise<boolean | undefined>;
@@ -338,11 +338,20 @@ export function ownerPersona(ownerScopeId: ScopeId): Pick<TriggerSpec, "personaI
   return kind === "persona" ? { personaId: ref } : {};
 }
 
+export const OWNER_GONE = "owner is no longer an internal principal";
+
+export async function ownerGone(
+  identity: Pick<IdentityService, "refresh" | "classify">,
+  owner: string,
+  ownerScopeId: ScopeId,
+): Promise<boolean> {
+  await identity.refresh();
+  return !actsAsScope(owner, ownerScopeId) && identity.classify(owner).type !== "internal";
+}
+
 export async function runTrigger(deps: TriggerDeps, spec: TriggerSpec): Promise<TriggerOutcome> {
-  await deps.identity.refresh();
   const runsAsScope = actsAsScope(spec.owner, spec.ownerScopeId);
   const scheduled = SCHEDULED_SURFACES.has(spec.surface);
-  const actorId = spec.owner;
   if (!runsAsScope && isSystemActor(spec.owner)) {
     return {
       authzFailed: true,
@@ -351,20 +360,13 @@ export async function runTrigger(deps: TriggerDeps, spec: TriggerSpec): Promise<
       note: "scope actor does not match trigger scope",
     };
   }
-  if (!runsAsScope && deps.identity.classify(spec.owner).type !== "internal") {
-    return { authzFailed: true, ran: false, note: "owner is no longer an internal principal" };
+  if (await ownerGone(deps.identity, spec.owner, spec.ownerScopeId)) {
+    return { authzFailed: true, ran: false, note: OWNER_GONE };
   }
+  const actorId = spec.owner;
   const { kind: ownerKind, ref: ownerRef } = parseScopeId(spec.ownerScopeId);
-  if (ownerKind === "persona" && !runsAsScope) {
-    if (!ownerRef || !deps.personas) throw new Error("Cannot verify the persona role for this trigger");
-    if (!(await deps.personas.role(actorId, ownerRef)))
-      return {
-        authzFailed: true,
-        ...(scheduled ? { ownerLeft: true } : {}),
-        ran: false,
-        note: "the owner no longer has access to this persona",
-      };
-  }
+  if (ownerKind === "persona" && !runsAsScope && !(await deps.managesScope(actorId, spec.ownerScopeId)))
+    return { authzFailed: true, ...(scheduled ? { ownerLeft: true } : {}), ran: false, note: MEMBERSHIP_SKIP_NOTE };
   const threadRef = spec.threadRef ?? spec.fireKey;
   const isRoom = ownerKind === "channel" || ownerKind === "group";
   const roomAccess = runsAsScope && isRoom ? await resolveScopeActor(deps, ownerKind, ownerRef) : undefined;
@@ -528,7 +530,7 @@ export async function runTrigger(deps: TriggerDeps, spec: TriggerSpec): Promise<
       idempotencyKey: spec.fireKey,
     });
     if (res.status === "queued") {
-      if (!spec.redrivesHandOff) await sendErrorNotice(userFacingFailureClause(res));
+      if (!spec.redrivesHandOff) await sendErrorNotice(userFacingFailureClause(res, translator("en")));
       throw new TransientTurnFailure(`turn ${res.runId ?? ""} was still waiting to finish when this process shut down`);
     }
     status = res.status;
@@ -566,7 +568,7 @@ export async function runTrigger(deps: TriggerDeps, spec: TriggerSpec): Promise<
     if (res.status === "ok") note = "produced no reply";
     else {
       note = res.reason ? `${res.status}: ${res.reason}` : res.status;
-      userNote = userFacingFailureClause(res);
+      userNote = userFacingFailureClause(res, translator("en"));
     }
   });
 

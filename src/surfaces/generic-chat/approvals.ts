@@ -5,11 +5,11 @@ import { samePerson } from "../../directory/person.ts";
 import { automationDestination } from "../../core/turn-origin.ts";
 import { isSystemActor, type ActorAssertion, type Delivery, type Destination, type TurnRequest } from "../../types.ts";
 import { errMessage } from "../../util/errors.ts";
+import { joinSentences, type Translate } from "../../util/i18n.ts";
+import { pendingApprovalNote } from "../refusals.ts";
 import {
   APPROVAL_ACTION_IDS,
-  APPROVAL_DECISION_LABEL,
-  APPROVAL_REQUESTER_ONLY,
-  AWAITING_APPROVAL,
+  approvalDecisionLabel,
   KEYCHAIN_ACTION_IDS,
   approvalButtons,
   approvalDecision,
@@ -94,10 +94,10 @@ function toolTitle(p: ApprovalSubject): string | undefined {
   return view.tool ? `${view.label} · ${inline(view.tool)}` : inline(view.label);
 }
 
-function commandDetail(p: ApprovalSubject): string {
+function commandDetail(t: Translate, p: ApprovalSubject): string {
   if (p.kind === "input") return "";
   const view = toolCallView(p);
-  if (!view) return `**Command:**\n${block(p.command)}`;
+  if (!view) return `**${t("Command:")}**\n${block(p.command)}`;
   return Object.entries(view.args)
     .map(([key, value]) => {
       const text = argText(value);
@@ -106,27 +106,28 @@ function commandDetail(p: ApprovalSubject): string {
     .join("\n");
 }
 
-function commandApprovalCard(p: PendingApproval, userIds: string[] | undefined): Card {
+function commandApprovalCard(t: Translate, p: PendingApproval, userIds: string[] | undefined): Card {
   const title = toolTitle(p);
-  let heading = title ? `🔒 **Approval needed:** ${title}` : "🔒 **Approval needed.**";
-  if (p.kind === "input") heading = "🔒 **My security screen flagged part of this message. Allow it?**";
+  let heading = title ? `🔒 **${t("Approval needed:")}** ${title}` : `🔒 **${t("Approval needed.")}**`;
+  if (p.kind === "input") heading = `🔒 **${t("My security screen flagged part of this message. Allow it?")}**`;
   const lines = [
     heading,
-    p.summary && !title ? p.summary : "",
-    p.purpose ? `**Why:** ${p.purpose}` : "",
-    commandDetail(p),
-    `**Flagged as:** ${p.reason}`,
+    p.summary && !title ? t(p.summary) : "",
+    p.purpose ? `**${t("Why:")}** ${p.purpose}` : "",
+    commandDetail(t, p),
+    `**${t("Flagged as:")}** ${t(p.reason)}`,
   ];
   return {
     body: lines.filter(Boolean).join("\n\n"),
-    actions: approvalButtons(p).map((b) => surfaceAction(b, userIds)),
+    actions: approvalButtons(t, p).map((b) => surfaceAction(b, userIds)),
   };
 }
 
-function commandDecisionBody(p: ApprovalSubject, decision: ApprovalDecision, by?: string): string {
-  const subject = p.kind === "input" ? "flagged message" : (toolTitle(p) ?? inline(p.command));
-  const who = by ? ` by ${by}` : "";
-  return `${decision === "deny" ? "" : "✅ "}${APPROVAL_DECISION_LABEL[decision]}${who} · ${subject}`;
+function commandDecisionBody(t: Translate, p: ApprovalSubject, decision: ApprovalDecision, by?: string): string {
+  const subject = p.kind === "input" ? t("flagged message") : (toolTitle(p) ?? inline(p.command));
+  const label = approvalDecisionLabel(t, decision);
+  const decided = by ? t("{decision} by {who}", { decision: label, who: by }) : label;
+  return `${decision === "deny" ? "" : "✅ "}${decided} · ${subject}`;
 }
 
 function keychainCard(view: KeychainApprovalView, account: string | undefined): Card {
@@ -156,7 +157,7 @@ export function genericChatApprovalCardRoute(request: TurnRequest): Destination 
 }
 
 export async function genericChatCard(
-  deps: { app: Pick<App, "getApproval">; keychainApprovals?: Pick<KeychainApprovals, "card"> },
+  deps: { app: Pick<App, "getApproval">; keychainApprovals?: Pick<KeychainApprovals, "card">; t: Translate },
   d: Pick<Delivery, "destination" | "idempotencyKey">,
 ): Promise<GenericChatCard | null | undefined> {
   const { commandApprovalId, keychainAskId } = d.destination;
@@ -167,6 +168,7 @@ export async function genericChatCard(
     const userIds = account ? genericChatUserIds(record.request?.surfaceOrigin?.author, account) : undefined;
     return {
       ...commandApprovalCard(
+        deps.t,
         { ...record, requestId: commandApprovalId, reason: record.reason ?? "Approval required" },
         userIds,
       ),
@@ -186,7 +188,9 @@ export function createGenericChatApprovals(deps: {
   client: GenericChatClient;
   app: Pick<App, "turn" | "getApproval" | "ingestSurfaceEvents" | "readSurfaceMessages">;
   keychainApprovals?: Pick<KeychainApprovals, "decide">;
+  t: Translate;
 }) {
+  const { t } = deps;
   async function invoke(click: GenericChatActionClick): Promise<void> {
     const parsed = parseAction(click.actionId);
     if (!parsed) return;
@@ -213,7 +217,8 @@ export function createGenericChatApprovals(deps: {
       const ref = target ? parseGenericChatRef(target) : null;
       if (!record || !request || ref?.account !== click.account || ref.chat !== click.chat)
         return deleteGenericChatMessage(deps, where, click.messageId);
-      if (!samePerson(request.actor.externalId, click.actor.externalId)) return tell(APPROVAL_REQUESTER_ONLY);
+      if (!samePerson(request.actor.externalId, click.actor.externalId))
+        return tell(t("Only the person who requested this command can approve or deny it."));
       const decision = approvalDecision(command);
       const queued = await deps.app.turn({
         ...replayableTurn(request),
@@ -229,14 +234,17 @@ export function createGenericChatApprovals(deps: {
       });
       if (!queued.runId && queued.status === "pending_approval")
         return tell(
-          `${queued.reason ?? AWAITING_APPROVAL} This approval stays pending; try again once the conversation is unblocked.`,
+          joinSentences(
+            pendingApprovalNote(queued, t),
+            t("This approval stays pending; try again once the conversation is unblocked."),
+          ),
         );
-      const line = commandDecisionBody(record, decision, click.actor.displayName);
+      const line = commandDecisionBody(t, record, decision, click.actor.displayName);
       return settle({
         body:
           queued.runId || queued.status === "queued"
             ? line
-            : `${line}\n\nI can't continue — ${userFacingFailureClause(queued)}.`,
+            : `${line}\n\n${t("I can't continue — {clause}.", { clause: userFacingFailureClause(queued, t) })}`,
         actions: [],
       });
     }
@@ -244,12 +252,14 @@ export function createGenericChatApprovals(deps: {
     const keychain = KEYCHAIN_ACTION_IDS.find((id) => id === parsed.actionId);
     if (!keychain) return;
     if (!deps.keychainApprovals)
-      return tell("Couldn't complete this approval: approvals aren't available right now. Try again shortly.");
+      return tell(t("Couldn't complete this approval: approvals aren't available right now. Try again shortly."));
     let view: KeychainApprovalView;
     try {
       view = await deps.keychainApprovals.decide(parsed.value, click.actor, keychainDecision(keychain));
     } catch (error) {
-      return tell(`Couldn't complete this approval: ${errMessage(error)} You can try the button again.`);
+      return tell(
+        joinSentences(t("Couldn't complete this approval."), errMessage(error), t("You can try the button again.")),
+      );
     }
     return settle(keychainCard(view, click.account));
   }

@@ -108,7 +108,6 @@ const RESOURCE_TOOL_NAMES = new Set([
 ]);
 const TOOL_APPROVAL_EXEMPT = new Set(["finish_silently", "tool_search", "mcp_call", "withdraw_approval"]);
 const STRICT_TOOL_APPROVAL_REASON = "strict posture: this tool call requires human approval";
-const DECLARED_TOOL_APPROVAL_REASON = "this tool asks for approval before each call";
 const APPROVAL_ARGS_MAX_CHARS = 16_000;
 const CALL_LABEL_FIELD = "purpose";
 const CALL_LABEL_SCHEMA = Type.Optional(
@@ -133,7 +132,7 @@ interface ToolApprovalDeclaration {
 async function declaredApprovalReason(tool: ToolApprovalDeclaration, params: unknown): Promise<string | undefined> {
   const needed =
     typeof tool.needsApproval === "function" ? await tool.needsApproval(params) : tool.needsApproval === true;
-  return needed ? (tool.approvalReason ?? DECLARED_TOOL_APPROVAL_REASON) : undefined;
+  return needed ? (tool.approvalReason ?? "this tool asks for approval before each call") : undefined;
 }
 
 function keyedApprovalBlockedText(reason: string, callKey: string): string {

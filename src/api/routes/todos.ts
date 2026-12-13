@@ -1,7 +1,8 @@
+import { personalScope } from "../../types.ts";
 import { sendJson } from "../http.ts";
 import { forInboxLoopsPeople } from "./loops.ts";
 import { withInternalAudience, type ApiCtx, type Route } from "./route.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj } from "./shared.ts";
 
 function validTimezone(timezone: string): boolean {
   try {
@@ -41,6 +42,12 @@ export const todoRoutes: ReadonlyArray<Route<ApiCtx>> = withInternalAudience(
         if (status !== "done" && status !== "dismissed") return sendJson(ctx.res, 400, { error: "bad_request" });
         if (!(await ctx.deps.todos.close(person, ctx.params.id!, status)))
           return sendJson(ctx.res, 404, { error: "not_found" });
+        audit(ctx, {
+          principalId: person,
+          action: `todo.${status}`,
+          resource: ctx.params.id!,
+          scopeLabel: personalScope(person),
+        });
         return sendJson(ctx.res, 200, { id: ctx.params.id, status });
       },
     },

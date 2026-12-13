@@ -1,4 +1,5 @@
 import type { Tenant } from "../tenants/context.ts";
+import { headSlice } from "../util/text.ts";
 const DECISION_MODES = ["off", "observe", "enforce"] as const;
 type DecisionMode = (typeof DECISION_MODES)[number];
 const DECISION_HOOK_POINTS = {
@@ -335,11 +336,19 @@ export const asError = (error: unknown): Error =>
 export const hasWildcardPersona = (rule: DecisionRule): boolean =>
   Object.values(rule.options).some((o) => o.persona === WILDCARD_PERSONA);
 
-export function expandPersonaRule(
+export const expandPersonaRule = (
   rule: DecisionRule,
   personas: readonly { id: string; name: string; description: string }[],
-): DecisionRule | undefined {
-  if (!hasWildcardPersona(rule)) return rule;
+): DecisionRule | undefined => {
+  const expanded = expandPersonaOptions(rule, personas);
+  return expanded && "rule" in expanded ? expanded.rule : undefined;
+};
+
+export function expandPersonaOptions(
+  rule: DecisionRule,
+  personas: readonly { id: string; name: string; description: string }[],
+): { rule: DecisionRule; clipped: number } | { error: string } | undefined {
+  if (!hasWildcardPersona(rule)) return { rule, clipped: 0 };
   const options: Record<string, DecisionOption> = {};
   const fixed = new Set<string>();
   for (const [key, opt] of Object.entries(rule.options)) {
@@ -347,14 +356,21 @@ export function expandPersonaRule(
     options[key] = opt;
     if (opt.persona) fixed.add(opt.persona);
   }
+  const granted = personas.filter(({ id }) => !fixed.has(id));
+  if (Object.keys(options).length + granted.length > MAX_OPTIONS)
+    return {
+      error: `${rule.id}: ${granted.length} granted personas exceed the limit of ${MAX_OPTIONS} options this rule can send`,
+    };
   let n = 1;
-  for (const { id, name, description } of personas) {
-    if (fixed.has(id)) continue;
+  let clipped = 0;
+  for (const { id, name, description } of granted) {
     while (Object.hasOwn(options, `p${n}`)) n++;
     const desc = description.trim();
-    options[`p${n++}`] = { description: desc ? `${name}: ${desc}` : name, action: "use_persona", persona: id };
+    const text = desc ? `${name}: ${desc}` : name;
+    if (text.length > MAX_TEXT_CHARS) clipped++;
+    options[`p${n++}`] = { description: headSlice(text, MAX_TEXT_CHARS), action: "use_persona", persona: id };
   }
-  return Object.keys(options).length >= 2 ? { ...rule, options } : undefined;
+  return Object.keys(options).length >= 2 ? { rule: { ...rule, options }, clipped } : undefined;
 }
 
 export const classifierKey = (rule: DecisionRule): string => JSON.stringify([rule.model.provider, rule.model.model]);

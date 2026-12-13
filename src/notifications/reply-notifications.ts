@@ -78,12 +78,16 @@ export function createNoticeSender(deps: {
 export function watchReplyNotices(deps: {
   bus: SessionStateBus;
   sessions: Pick<SessionStore, "claimReplyNotifications">;
+  readersOf: (sessionId: string) => Promise<(principalId: string) => boolean>;
   send: SendNotices;
 }): () => void {
   const notify = async (event: SessionStateEvent): Promise<void> => {
     if ((event.state !== "idle" && event.state !== "awaiting_approval") || !event.sessionId) return;
     const sessionId = event.sessionId;
-    const claims = await deps.sessions.claimReplyNotifications(sessionId, event.state === "idle" ? LONG_WORK_MS : 0);
+    const mayRead = await deps.readersOf(sessionId);
+    const claims = (
+      await deps.sessions.claimReplyNotifications(sessionId, event.state === "idle" ? LONG_WORK_MS : 0)
+    ).filter((claim) => mayRead(claim.principalId));
     if (!claims.length) return;
     await deps.send(
       claims.map((claim) => ({

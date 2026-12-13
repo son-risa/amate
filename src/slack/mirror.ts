@@ -1,4 +1,10 @@
-import { isBotAuthored, isOwnStatusCard, mentionsAny, writtenByAny } from "./message-gating.ts";
+import {
+  isBotAuthored,
+  isOwnStatusCard,
+  mentionsAny,
+  writtenByAny,
+  type SlackConversationKind,
+} from "./message-gating.ts";
 import { swallow } from "../util/errors.ts";
 import { decodeSlackEntities, isGroupMembershipMessage } from "./lib.ts";
 import { mentionedUserIds } from "./mrkdwn.ts";
@@ -94,9 +100,9 @@ export function createMirror(deps: {
 }): Mirror {
   const { account, core, ids, directory, externalParticipantsEnabled } = deps;
 
-  async function canMirrorRoom(client: any, container: string): Promise<boolean> {
+  async function canMirrorRoom(client: any, container: string, kind?: SlackConversationKind): Promise<boolean> {
     if (await externalParticipantsEnabled()) return true;
-    return isAllInternalRoom(directory, client, container, { authz: "ambient-work" });
+    return isAllInternalRoom(directory, client, container, { authz: "ambient-work", ...(kind ? { kind } : {}) });
   }
 
   const sourceOf = () =>
@@ -147,7 +153,7 @@ export function createMirror(deps: {
     if (!opts.kind && type !== "channel" && type !== "group" && type !== "mpim") return;
     const kind = opts.kind ?? (type === "mpim" ? "group" : "channel");
     try {
-      if (!(await canMirrorRoom(client, container))) return;
+      if (!(await canMirrorRoom(client, container, kind))) return;
     } catch (err) {
       if (isGroupMembershipMessage(m)) {
         swallow("slack: group membership mirror room gate", err);

@@ -7,9 +7,11 @@ import { brokerCredentialReader, personalCredentialId } from "../credentials/per
 import {
   admitBrokerDailyCall,
   brokerAuditError,
+  brokerReportableError,
   brokerRequestDenial,
   brokerRequestHeaders,
   grantedCredential,
+  upstreamOutcome,
   UPSTREAM_UNREACHABLE,
 } from "./credential-broker.ts";
 import { sendJson } from "./http.ts";
@@ -17,7 +19,7 @@ import { relayStream } from "../../plugins/chassis/src/http.ts";
 import { tenantOf, type BaseCtx } from "./routes/route.ts";
 import { appBorrows } from "./routes/credentials.ts";
 import { proxyHeaders } from "../util/http-proxy.ts";
-import { errMessage } from "../util/errors.ts";
+import { errMessage, reportFailure } from "../util/errors.ts";
 import { PrivateNetworkAddressError, publicFetch } from "../util/network.ts";
 
 export const GIT_HTTP_BROKER_PREFIX = "/v1/credentials/git/";
@@ -91,6 +93,18 @@ function responseHeaders(headers: Record<string, string> | undefined): Record<st
   return proxyHeaders(headers ?? {}, ["content-encoding", "content-length"]);
 }
 
+function auditDenied(ctx: BaseCtx, claims: CapabilityClaims, resource: string, code: string): void {
+  ctx.deps.auditLog.record(tenantOf(ctx), {
+    at: Date.now(),
+    principalId: claims.actorId,
+    action: "credential.git.denied",
+    resource,
+    scopeLabel: claims.scopeId,
+    status: "denied",
+    detail: code,
+  });
+}
+
 function recordDenied(ctx: BaseCtx, claims: CapabilityClaims, slug: string, host: string, code: string): void {
   ctx.deps.credentialUsage.record(tenantOf(ctx), {
     slug,
@@ -99,15 +113,7 @@ function recordDenied(ctx: BaseCtx, claims: CapabilityClaims, slug: string, host
     scopeLabel: claims.scopeId,
     principalId: claims.actorId,
   });
-  ctx.deps.auditLog.record(tenantOf(ctx), {
-    at: Date.now(),
-    principalId: claims.actorId,
-    action: "credential.git.denied",
-    resource: slug || "(none)",
-    scopeLabel: claims.scopeId,
-    status: "denied",
-    detail: code,
-  });
+  auditDenied(ctx, claims, slug || "(none)", code);
 }
 
 function sendDenied(
@@ -171,7 +177,12 @@ export async function brokerGitHttp(ctx: BaseCtx): Promise<void> {
   const reader = brokerCredentialReader(slug, ctx.deps, claims.actorId, "git");
   if (!reader) return sendJson(ctx.res, 404, { error: "not_found" });
   const grant = await grantedCredential(claims, slug, reader, makeScopeId("org", configOrgId()), appBorrows(ctx));
-  if (!grant.rec) return sendDenied(ctx, claims, grant.status, grant.code, grant.message, slug, grant.host);
+  if (!grant.rec) {
+    if (grant.code !== "not_entitled")
+      return sendDenied(ctx, claims, grant.status, grant.code, grant.message, slug, grant.host);
+    auditDenied(ctx, claims, slug, grant.code);
+    return sendJson(ctx.res, grant.status, { error: grant.code, message: grant.message });
+  }
   const { rec, actor } = grant;
   if (!rec.host) return sendDenied(ctx, claims, 403, "host_not_allowed", "credential host is invalid", slug, rec.host);
   let upstream: URL;
@@ -228,6 +239,11 @@ export async function brokerGitHttp(ctx: BaseCtx): Promise<void> {
     if (err instanceof PrivateNetworkAddressError) {
       return sendDenied(ctx, claims, 403, "host_not_allowed", err.message, slug, rec.host);
     }
+    reportFailure(
+      "git broker: upstream unreachable",
+      brokerReportableError(err, rec.secret),
+      `${method} ${upstream.host}`,
+    );
     ctx.deps.credentialUsage.record(tenantOf(ctx), {
       slug,
       host: rec.host,
@@ -247,22 +263,27 @@ export async function brokerGitHttp(ctx: BaseCtx): Promise<void> {
     return sendJson(ctx.res, UPSTREAM_UNREACHABLE.status, UPSTREAM_UNREACHABLE.json);
   }
 
+  const outcome = upstreamOutcome(upstreamResp.status);
   ctx.deps.credentialUsage.record(tenantOf(ctx), {
     slug,
     host: rec.host,
-    status: "ok",
+    status: outcome,
     upstreamStatus: upstreamResp.status,
     scopeLabel: claims.scopeId,
     principalId: claims.actorId,
   });
+  const detail = [
+    ...(claims.deployment ? [`deployment:${claims.deployment}`] : []),
+    ...(outcome === "ok" ? [] : [`upstream ${upstreamResp.status}`]),
+  ].join("; ");
   ctx.deps.auditLog.record(tenantOf(ctx), {
     at: Date.now(),
     principalId: claims.actorId,
     action: "credential.git.use",
     resource: slug,
     scopeLabel: claims.scopeId,
-    status: "ok",
-    ...(claims.deployment ? { detail: `deployment:${claims.deployment}` } : {}),
+    status: outcome,
+    ...(detail ? { detail } : {}),
   });
   ctx.res.writeHead(upstreamResp.status, responseHeaders(upstreamResp.headers));
   if (!upstreamResp.body) {

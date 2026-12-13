@@ -1,7 +1,7 @@
 import type { Principal, ScopeId } from "../types.ts";
 import { atLeast, type PersonaRole } from "../personas/persona-schema.ts";
 import { actsAsScope, parseScopeId, scopeId } from "../types.ts";
-import { canonicalPerson, rosterIds, samePerson } from "../directory/person.ts";
+import { rosterIds, rosterSnapshot, samePerson } from "../directory/person.ts";
 import type {
   ChannelMembershipFacts,
   DirectoryMember,
@@ -302,7 +302,7 @@ export type CanManageScope = (principalId: string, scope: ScopeId) => Promise<bo
 export function createMembershipControlsScope(deps: ScopeMembershipDeps) {
   return async function membershipControlsScope(scope: ScopeId): Promise<boolean> {
     const { kind, ref } = parseScopeId(scope);
-    if (kind === "group") return true;
+    if (kind === "group" || kind === "persona") return true;
     return kind === "channel" && (await channelPrivacy(deps, ref)) === true;
   };
 }
@@ -346,10 +346,13 @@ export async function rosterAudience(
   memberIds: readonly string[],
   actor: Principal,
 ): Promise<Principal[]> {
-  const known = await deps.directory.getMany(memberIds.filter((memberId) => !samePerson(memberId, actor.id)));
+  const actorNamed = !!actor.displayName?.trim();
+  const known = await deps.directory.getMany(
+    memberIds.filter((memberId) => !actorNamed || !samePerson(memberId, actor.id)),
+  );
   return memberIds.map((memberId) => {
-    if (samePerson(memberId, actor.id)) return actor;
-    const principal = deps.identity.classify(memberId);
+    if (samePerson(memberId, actor.id) && actorNamed) return actor;
+    const principal = samePerson(memberId, actor.id) ? actor : deps.identity.classify(memberId);
     const displayName = known.get(memberId)?.displayName;
     return displayName ? { ...principal, displayName } : principal;
   });
@@ -382,9 +385,11 @@ export async function scopeMembershipSnapshot(
   const groups = refs("group");
   const teamIds = refs("team");
   const { directory, managedGroups, personas, teams } = sources;
-  const members = await directory
-    .getMany([...new Set([principalId, ...people].flatMap((id) => [id, canonicalPerson(id)]))])
-    .catch(swallowAs("scope membership: directory lookup", new Map<string, DirectoryMember>()));
+  const { rows: members, roster } = await rosterSnapshot(
+    (ids) => directory.getMany(ids),
+    [principalId, ...people],
+    "scope membership: directory lookup",
+  );
   const member = members.get(principalId);
   const aliases = [...new Set([principalId, member?.principalId, member?.slackId].filter((id): id is string => !!id))];
   const [channelFacts, groupFacts, rosters, roles, memberTeams] = await Promise.all([
@@ -432,7 +437,7 @@ export async function scopeMembershipSnapshot(
         }
       : {}),
     directory: {
-      get: async (id: string) => members.get(id) ?? null,
+      get: roster.get,
       channelMember: async (ref: string, id: string) => channelsBy.get(id)?.get(ref)?.member === true,
       channelMembership: async (ref: string, id: string) => channelsBy.get(id)?.get(ref)?.membership,
       channelPrivacy: async (ref: string) => channelsBy.get(principalId)?.get(ref)?.isPrivate,

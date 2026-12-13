@@ -1,24 +1,26 @@
 import { validEmail } from "../identity/external-members.ts";
 import { INVITE_EMAIL_NOT_CONFIGURED, renderInviteEmail } from "../admin/invite-email.ts";
 import { appShareScope } from "../deploy/email-access.ts";
-import { errMessage } from "../util/errors.ts";
+import { errMessage, swallow } from "../util/errors.ts";
 import { DeployAccessError, type Reach } from "../deploy/deploy-service.ts";
-import { mintDeployGitAccess, RENDER_DEPLOY_PRINCIPAL_PREFIX, type DeployGitAccess } from "../deploy/access-token.ts";
 import { ensureSeededApp } from "../deploy/seeded-apps.ts";
-import { selfReadAudience } from "../auth/self-read-audience.ts";
-import {
-  hydrateCapabilityMembers,
-  scopeAuthorizationClaims,
-  type CapabilityClaims,
-  type ScopeAuthorizationClaims,
-} from "../auth/capability-token.ts";
 
 import type { Tenant } from "../tenants/context.ts";
-import type { App, AppDeps, AppGitCaller, AppGitUrl, AppGitUrlOptions, ViewerApp } from "./app-types.ts";
+
+const GUEST_INVITES_PER_DAY = 20;
+const DAY_MS = 86_400_000;
+
+function appGitUrl(id: string, baseUrl: string): string {
+  return new URL(`/v1/apps/${encodeURIComponent(id)}/git`, baseUrl).toString();
+}
+import type { App, AppDeps, ViewerApp } from "./app-types.ts";
 import { appView } from "./app-types.ts";
 import type { AppHelpers } from "./app-helpers.ts";
-import { appSubdomainUrlOf, type PublishedApp } from "../deploy/deploy-store.ts";
-import { parseScopeId, personalScope } from "../types.ts";
+import type { CapabilityClaims } from "../auth/capability-token.ts";
+import { appName, appUrlOf, type PublishedApp } from "../deploy/deploy-store.ts";
+import { trimTrailingSlashes } from "../util/text.ts";
+import { supportedLanguage, translator } from "../util/i18n.ts";
+import { personalScope } from "../types.ts";
 
 export function createAppMethods(
   deps: AppDeps,
@@ -59,24 +61,15 @@ export function createAppMethods(
   | "appLogsFor"
   | "appGitRepoPath"
   | "runAppGitPush"
+  | "runAppGitFetch"
   | "appGitUrlFor"
-  | "authorizesAppGitAccess"
   | "reapIdleApps"
   | "listEnvironments"
   | "createEnvironment"
   | "resolveEnvironmentByName"
   | "attachScope"
 > {
-  const {
-    authorizesCapabilityScope,
-    authorizesInternalRoom,
-    hasAttestedInternalActor,
-    effectiveAppPermission,
-    principalCanReadApp,
-    principalGitPermission,
-    appPermissions,
-  } = h;
-  type AppGitTokenBinding = Pick<DeployGitAccess, "scopeId" | "scopeVersion" | "botActor" | "attestedRoomActor">;
+  const { effectiveAppPermission, principalCanReadApp, principalGitPermission, appPermissions } = h;
   async function forCaller(
     d: PublishedApp,
     caller: Pick<CapabilityClaims, "actorId" | "botActor" | "ephemeral">,
@@ -100,53 +93,6 @@ export function createAppMethods(
   ): Promise<"read" | "write" | null> {
     return forCaller(d, caller, await principalGitPermission(d, caller.actorId));
   }
-  async function resolveAppGitBinding(
-    caller: AppGitCaller,
-  ): Promise<{ ok: true; binding: AppGitTokenBinding } | { ok: false }> {
-    const botActor: Pick<AppGitTokenBinding, "botActor"> = caller.botActor ? { botActor: true } : {};
-    await deps.identity.refresh?.(true);
-    if (!("scopeId" in caller)) {
-      if (!deps.identity.isInternal(deps.identity.classify(caller.actorId))) return { ok: false };
-      return { ok: true, binding: botActor };
-    }
-    const { inOwnPrivate, roomScope, internalRoom } = selfReadAudience(caller, caller.actorId);
-    if (inOwnPrivate) {
-      return (await authorizesCapabilityScope(scopeAuthorizationClaims(caller)))
-        ? { ok: true, binding: botActor }
-        : { ok: false };
-    }
-    if (!internalRoom || !roomScope || caller.scopeId !== roomScope) return { ok: false };
-    const claims = await hydrateCapabilityMembers(scopeAuthorizationClaims(caller), deps.runs);
-    if (!(await authorizesInternalRoom(claims))) return { ok: false };
-    return {
-      ok: true,
-      binding: {
-        scopeId: roomScope,
-        ...(caller.scopeVersion ? { scopeVersion: caller.scopeVersion } : {}),
-        ...botActor,
-        ...(hasAttestedInternalActor(claims) ? { attestedRoomActor: true } : {}),
-      },
-    };
-  }
-  async function mintGitUrl(
-    deploymentId: string,
-    permission: "read" | "write",
-    principalId: string,
-    binding: AppGitTokenBinding,
-    opts: AppGitUrlOptions,
-  ): Promise<AppGitUrl> {
-    const token = await mintDeployGitAccess(opts.secret, {
-      deploymentId,
-      permission,
-      principalId,
-      ...binding,
-      exp: Date.now() + (opts.ttlMs ?? 60 * 60 * 1000),
-    });
-    const url = new URL(`/v1/apps/${encodeURIComponent(deploymentId)}/git`, opts.baseUrl);
-    url.username = "app";
-    url.password = token;
-    return { url: url.toString(), permission };
-  }
   const invitationLock = deps.advisoryLock;
   return {
     deploy(input) {
@@ -164,50 +110,116 @@ export function createAppMethods(
     shareApp(idOrName, grantee, permission, actor, opts) {
       return deps.deploy.shareApp(idOrName, grantee, permission, actor, opts);
     },
-    async inviteToApp(idOrName, rawEmail, actor, opts) {
+    async inviteToApp(tenant, idOrName, rawEmail, actor, opts) {
       const email = rawEmail.trim().toLowerCase();
       if (!validEmail(email)) throw new Error("a valid email address is required");
       const grantee = await appShareScope(personalScope(email), "read");
       const publishedApp = await deps.deploy.getApp(idOrName);
       if (!publishedApp) throw new DeployAccessError("not_found", `no such app: ${idOrName}`);
       await deps.deploy.assertAppOwner(publishedApp, actor);
-      return invitationLock.withLock(`deployment-invite:${publishedApp.id}:${email}`, async () => {
-        const previous = await deps.deploy.appGrantees(publishedApp.id);
-        const alreadyShared = previous.some((g) => g.scope === grantee);
-        const grantees = previous.some((g) => g.scope === grantee && g.permission === "read")
-          ? previous
-          : await deps.deploy.shareApp(publishedApp.id, grantee, "read", actor, opts);
-        const appUrl = appSubdomainUrlOf(publishedApp, deps.deployAppsDomain);
-        if (alreadyShared)
-          return { grantees, invitation: { emailSent: false, alreadyShared: true, ...(appUrl ? { appUrl } : {}) } };
-        let emailSent = false;
-        let emailProblem: string | undefined;
-        if (opts?.notify === false) emailProblem = "notify was false";
-        else if (!deps.inviteMailer) emailProblem = INVITE_EMAIL_NOT_CONFIGURED;
-        else if (!appUrl)
-          emailProblem = "app URLs are not configured (set DEPLOY_APPS_DOMAIN); share the app link manually";
-        else {
-          try {
-            await deps.inviteMailer.send({
-              to: email,
-              ...renderInviteEmail({
-                to: email,
-                brandName: publishedApp.displayName ?? publishedApp.name ?? "a shared app",
-                invitedBy: actor.createdBy,
-                signInUrl: appUrl,
-                expiresAt: null,
-                magicLink: false,
-              }),
-            });
-            emailSent = true;
-          } catch (e) {
-            emailProblem = errMessage(e);
+      const member = Boolean(await deps.isMemberEmail?.(email));
+      if (!deps.deployAppsDomain && deps.publicWebUrl && !member)
+        throw new Error(
+          "this person is not a user here yet, and apps are opened only after signing in; invite them as a user from the admin screen first",
+        );
+      const appUrl = appUrlOf(publishedApp, { sharedWebUrl: deps.publicWebUrl, appsDomain: deps.deployAppsDomain });
+      const guest = !member && Boolean(deps.deployAppsDomain);
+      const invite = () =>
+        invitationLock.withLock(`deployment-invite:${publishedApp.id}:${email}`, async () => {
+          const previous = await deps.deploy.appGrantees(publishedApp.id);
+          const alreadyShared = previous.some((g) => g.scope === grantee);
+          const grantees = previous.some((g) => g.scope === grantee && g.permission === "read")
+            ? previous
+            : await deps.deploy.shareApp(publishedApp.id, grantee, "read", actor, opts);
+          if (alreadyShared)
+            return {
+              grantees,
+              invitation: { emailSent: false, alreadyShared: true as const, ...(appUrl ? { appUrl } : {}) },
+            };
+          let emailSent = false;
+          let emailProblem: string | undefined;
+          let link = appUrl;
+          let registration = false;
+          if (guest && appUrl && deps.idpAccounts && deps.publicWebUrl) {
+            const signIn = `${trimTrailingSlashes(deps.publicWebUrl)}/auth/login?returnTo=${encodeURIComponent(appUrl)}`;
+            try {
+              const account = await deps.idpAccounts.invite(email, signIn);
+              if (account.frozen) {
+                link = undefined;
+                emailProblem = "this address is frozen at the identity provider; unfreeze it there before sharing";
+              } else if (account.registrationUrl) {
+                link = account.registrationUrl;
+                registration = true;
+              }
+            } catch (e) {
+              link = undefined;
+              emailProblem = errMessage(e);
+            }
           }
-        }
-        return {
-          grantees,
-          invitation: { emailSent, ...(emailProblem ? { emailProblem } : {}), ...(appUrl ? { appUrl } : {}) },
-        };
+          if (emailProblem) emailSent = false;
+          else if (opts?.notify === false) emailProblem = "notify was false";
+          else if (!deps.inviteMailer) emailProblem = INVITE_EMAIL_NOT_CONFIGURED;
+          else if (!link)
+            emailProblem = "app URLs are not configured (set DEPLOY_APPS_DOMAIN); share the app link manually";
+          else {
+            try {
+              await deps.inviteMailer.send({
+                to: email,
+                ...renderInviteEmail({
+                  to: email,
+                  brandName:
+                    appName(publishedApp, translator(supportedLanguage(deps.defaultLanguage))) ?? "a shared app",
+                  invitedBy: actor.createdBy,
+                  signInUrl: link,
+                  expiresAt: null,
+                  magicLink: false,
+                  registrationLink: registration,
+                  ...(deps.defaultLanguage ? { language: deps.defaultLanguage } : {}),
+                }),
+              });
+              emailSent = true;
+            } catch (e) {
+              emailProblem = errMessage(e);
+            }
+          }
+          if (guest && emailSent) {
+            const row = {
+              at: Date.now(),
+              principalId: actor.createdBy,
+              action: "deployment.invite_guest",
+              resource: publishedApp.id,
+              scopeLabel: publishedApp.ownerScopeId,
+              detail: JSON.stringify({ registration }),
+            };
+            try {
+              if (deps.auditLog?.recordOnce)
+                await deps.auditLog.recordOnce(
+                  tenant,
+                  `deployment.invite_guest|${publishedApp.id}|${email}|${row.at}`,
+                  row,
+                );
+              else h.recordAudit(row);
+            } catch (e) {
+              swallow("guest invitation audit", e);
+            }
+          }
+          return {
+            grantees,
+            invitation: { emailSent, ...(emailProblem ? { emailProblem } : {}), ...(appUrl ? { appUrl } : {}) },
+          };
+        });
+      if (!guest) return invite();
+      return invitationLock.withLock(`guest-invite:${actor.createdBy}`, async () => {
+        const recent =
+          (await deps.auditLog?.tail(tenant, {
+            principalId: actor.createdBy,
+            action: "deployment.invite_guest",
+            since: Date.now() - DAY_MS,
+            limit: GUEST_INVITES_PER_DAY,
+          })) ?? [];
+        if (recent.length >= GUEST_INVITES_PER_DAY)
+          throw new Error("too many invitations to people outside the organization in the last day; try again later");
+        return invite();
       });
     },
     appGrantees(idOrName) {
@@ -219,24 +231,13 @@ export function createAppMethods(
     async listAppsForViewer(tenant, viewer, git) {
       const publishedApps = await deps.deploy.listApps();
       const permissions = await callerGitPermissions(tenant, publishedApps, viewer);
-      const binding =
-        git && permissions.some((permission) => permission !== null) ? await resolveAppGitBinding(viewer) : null;
-      return Promise.all(
-        publishedApps.flatMap((d, i) => {
-          const permission = permissions[i];
-          if (!permission) return [];
-          const webUrl = deps.deploy.appUrl?.(d);
-          return [
-            (async (): Promise<ViewerApp> => {
-              const gitUrl =
-                git && binding?.ok
-                  ? (await mintGitUrl(d.id, permission, viewer.actorId, binding.binding, git)).url
-                  : undefined;
-              return { ...appView(d), permission, ...(webUrl ? { webUrl } : {}), ...(gitUrl ? { gitUrl } : {}) };
-            })(),
-          ];
-        }),
-      );
+      return publishedApps.flatMap((d, i): ViewerApp[] => {
+        const permission = permissions[i];
+        if (!permission) return [];
+        const webUrl = deps.deploy.appUrl?.(d);
+        const gitUrl = git ? appGitUrl(d.id, git.baseUrl) : undefined;
+        return [{ ...appView(d), permission, ...(webUrl ? { webUrl } : {}), ...(gitUrl ? { gitUrl } : {}) }];
+      });
     },
     effectiveAppPermission(d, principalId) {
       return effectiveAppPermission(d, principalId);
@@ -327,54 +328,18 @@ export function createAppMethods(
     appGitRepoPath(id) {
       return deps.deploy.gitRepoPath(id);
     },
-    async runAppGitPush(id, actor, runReceivePack, scope) {
-      const parsed = scope?.scopeId ? parseScopeId(scope.scopeId) : null;
-      const groupRef = parsed?.kind === "group" && deps.managedGroups.recognizes(parsed.ref) ? parsed.ref : null;
-      if (!groupRef) return deps.deploy.pushGit(id, runReceivePack, actor);
-      return deps.deploy.pushGit(
-        id,
-        async () => {
-          const fenced = await deps.managedGroups.withVersion(groupRef, scope!.scopeVersion, runReceivePack);
-          return fenced ?? { result: null as Awaited<ReturnType<typeof runReceivePack>>["result"], ok: false };
-        },
-        actor,
-      );
+    runAppGitPush(id, actor, runReceivePack) {
+      return deps.deploy.pushGit(id, runReceivePack, actor);
+    },
+    runAppGitFetch(id, runUploadPack) {
+      return deps.deploy.withLock(id, runUploadPack);
     },
     async appGitUrlFor(idOrName, caller, opts) {
-      const resolved = await resolveAppGitBinding(caller);
-      if (!resolved.ok) return null;
       const d = await deps.deploy.getApp(idOrName);
       if (!d) return null;
       const permission = await callerGitPermission(d, caller);
       if (!permission) return null;
-      return mintGitUrl(d.id, permission, caller.actorId, resolved.binding, opts);
-    },
-    async authorizesAppGitAccess(id, principalId, permission, scope) {
-      const d = await deps.deploy.getApp(id);
-      if (!d) return false;
-      if (!scope?.scopeId && (await deps.appGitPrincipals?.authorizes(d, principalId, permission)) === true) {
-        return true;
-      }
-      if (principalId.startsWith(RENDER_DEPLOY_PRINCIPAL_PREFIX)) return false;
-      await deps.identity.refresh?.(true);
-      if (!scope?.scopeId) {
-        if (!deps.identity.isInternal(deps.identity.classify(principalId))) return false;
-      } else {
-        const roomClaims: ScopeAuthorizationClaims = {
-          actorId: principalId,
-          scopeId: scope.scopeId,
-          internalAudience: true,
-          ...(scope.scopeVersion ? { scopeVersion: scope.scopeVersion } : {}),
-          ...(scope.botActor ? { botActor: true } : {}),
-          ...(scope.attestedRoomActor ? { members: [{ id: principalId, type: "internal" }] } : {}),
-        };
-        if (!(await authorizesInternalRoom(roomClaims))) return false;
-      }
-      const current = await callerGitPermission(d, {
-        actorId: principalId,
-        ...(scope?.botActor ? { botActor: true } : {}),
-      });
-      return permission === "write" ? current === "write" : current !== null;
+      return { url: appGitUrl(d.id, opts.baseUrl), permission };
     },
     reapIdleApps(ttlMs, now) {
       return deps.deploy.reapIdleApps(ttlMs, now);

@@ -8,6 +8,7 @@ import type {
   LoopTriageConfig,
   ShipActionPolicy,
 } from "./types.ts";
+import { type Translate } from "../util/i18n.ts";
 import type { DurableMap } from "../persistence/durable-map.ts";
 import { canonicalJson } from "../../cli/src/canonical-json.ts";
 import {
@@ -66,6 +67,7 @@ interface PlaybookEdit {
 export interface LoopStore {
   create(input: CreateLoopInput): Promise<{ loop: Loop; created: boolean }>;
   get(id: string): Promise<Loop | null>;
+  getMany(ids: string[]): Promise<Loop[]>;
   list(): Promise<Loop[]>;
   claimTenants(): Promise<ClaimedRow[]>;
   update(id: string, patch: LoopPatch): Promise<Loop | null>;
@@ -90,8 +92,11 @@ export function isRunnable(loop: Loop): boolean {
   return RUNNABLE_STATES.has(loop.state);
 }
 
-export const LOOP_ICON_ERROR =
-  "icon must be a lowercase icon name, a PNG data URL up to 64 KiB and 128×128 pixels, or null for the default";
+export function loopIconError(t: Translate = (key) => key): string {
+  return t(
+    "icon must be a lowercase icon name, a PNG data URL up to 64 KiB and 128×128 pixels, or null for the default",
+  );
+}
 
 export function validLoopIcon(value: unknown): value is string | null {
   if (value === null) return true;
@@ -109,7 +114,7 @@ export function validLoopIcon(value: unknown): value is string | null {
 }
 
 function normalizeIcon(value: string | null): string | undefined {
-  if (!validLoopIcon(value)) throw new Error(LOOP_ICON_ERROR);
+  if (!validLoopIcon(value)) throw new Error(loopIconError());
   return value ?? undefined;
 }
 
@@ -193,6 +198,7 @@ export function createLoopStore(backing: DurableMap<Loop>): LoopStore {
       return { loop: created ? candidate : ((await backing.get(contentId)) ?? candidate), created };
     },
     get: (id) => backing.get(id),
+    getMany: (ids) => backing.getMany(ids),
     list: () => backing.all(),
     claimTenants: () => backing.claimTenants(),
     async update(id, patch) {

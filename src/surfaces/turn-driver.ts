@@ -1,10 +1,10 @@
 import { replyEditNote } from "../delivery/run-result-delivery.ts";
 import type { OutgoingAttachment, TurnResult, WornPersona } from "../types.ts";
 import { errMessage, swallowAs } from "../util/errors.ts";
-import { AWAITING_APPROVAL } from "./approval-cards.ts";
+import type { Translate } from "../util/i18n.ts";
 import { unreadFilesNotice } from "./attachments.ts";
 import type { ReplyReaction } from "./reactions.ts";
-import { postThenAckRunDelivery, refusalDelivery, refusalNote } from "./refusals.ts";
+import { pendingApprovalNote, postThenAckRunDelivery, refusalDelivery, refusalNote } from "./refusals.ts";
 import { turnFailureText, type CoreTurnBody, type TurnFlow } from "./turn-flow.ts";
 import {
   createAckPresenter,
@@ -69,11 +69,11 @@ function turnOrigin(turn: SurfaceTurn): NonNullable<CoreTurnBody["origin"]> {
 }
 
 export async function runSurfaceTurn(
-  deps: { flow: TurnFlow; label: string; reportEditRef?(runId: string, ref: string): Promise<void> },
+  deps: { flow: TurnFlow; t: Translate; label: string; reportEditRef?(runId: string, ref: string): Promise<void> },
   transport: SurfaceTransport,
   turn: SurfaceTurn,
 ): Promise<void> {
-  const { label } = deps;
+  const { label, t } = deps;
   const { callCore, inFlightRuns, ackRunDelivery } = deps.flow;
   const unprompted = turn.unprompted === true;
   let queuedRunId: string | undefined;
@@ -179,7 +179,7 @@ export async function runSurfaceTurn(
       console.error(`[${label}] unprompted turn errored (staying quiet) ${turn.where}: ${errMessage(err)}`);
     } else {
       console.error(`[${label}] turn errored ${turn.where}: ${errMessage(err)}`);
-      const note = `⚠️ ${turnFailureText(err)}`;
+      const note = `⚠️ ${turnFailureText(err, deps.t)}`;
       if (ack?.postedAck()) await transport.post(note);
       else await transport.postPrivate(note);
     }
@@ -193,7 +193,7 @@ export async function runSurfaceTurn(
 
   if (result.steered) {
     await settleAck();
-    if (result.stopped) await transport.postPrivate("Stopped.", { transient: true });
+    if (result.stopped) await transport.postPrivate(t("Stopped."), { transient: true });
     return;
   }
 
@@ -256,7 +256,7 @@ export async function runSurfaceTurn(
   } else if (result.status === "pending_approval") {
     await settleAck();
     if (!result.pendingApprovals?.length) {
-      const note = result.reason ?? AWAITING_APPROVAL;
+      const note = pendingApprovalNote(result, t);
       if (unprompted) console.error(`[${label}] turn.pending_approval (no card) ${turn.where}: ${note}`);
       else if (ack?.postedAck()) await transport.post(note);
       else await transport.postPrivate(note);
@@ -264,7 +264,7 @@ export async function runSurfaceTurn(
   } else {
     await settleAck();
     const delivery = refusalDelivery(result, unprompted);
-    const note = refusalNote(result, turn.kind);
+    const note = refusalNote(result, turn.kind, t);
     const runKey = queuedRunId ? { idempotencyKey: `run:${queuedRunId}` } : undefined;
     if (delivery === "thread") {
       if (!queuedRunId) {

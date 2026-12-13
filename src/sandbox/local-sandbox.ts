@@ -158,17 +158,27 @@ export function createLocalSandbox(opts: LocalSandboxOptions = {}): Sandbox {
 
   async function containerState(
     name: string,
-  ): Promise<{ running: boolean; imageId: string; rawSocketsDisabled: boolean } | null> {
+  ): Promise<{ running: boolean; imageId: string; rawSocketsDisabled: boolean; initless: boolean } | null> {
     const r = await dexec([
       "inspect",
       "-f",
-      "[{{json .State.Running}},{{json .Image}},{{json .HostConfig.CapDrop}}]",
+      "[{{json .State.Running}},{{json .Image}},{{json .HostConfig.CapDrop}},{{json .HostConfig.Init}}]",
       name,
     ]);
     if (r.code !== 0) return null;
     try {
-      const [running, imageId, droppedCapabilities] = JSON.parse(r.stdout) as [boolean, string, string[] | null];
-      return { running, imageId, rawSocketsDisabled: droppedCapabilities?.includes("CAP_NET_RAW") ?? false };
+      const [running, imageId, droppedCapabilities, init] = JSON.parse(r.stdout) as [
+        boolean,
+        string,
+        string[] | null,
+        boolean | null,
+      ];
+      return {
+        running,
+        imageId,
+        rawSocketsDisabled: droppedCapabilities?.includes("CAP_NET_RAW") ?? false,
+        initless: init !== true,
+      };
     } catch (cause) {
       throw new Error(`docker inspect ${name} returned invalid container state: ${r.stdout}`, { cause });
     }
@@ -306,6 +316,7 @@ export function createLocalSandbox(opts: LocalSandboxOptions = {}): Sandbox {
     const args = [
       "run",
       "-d",
+      "--init",
       "--name",
       name,
       "--label",
@@ -319,7 +330,7 @@ export function createLocalSandbox(opts: LocalSandboxOptions = {}): Sandbox {
       net,
       "--cap-drop=CAP_NET_RAW",
       ...(withVolume && scope ? ["-v", `${localVolumeName(scope)}:${homeDir}`] : []),
-      ...(opts.coreContainer ? [] : ["-p", `127.0.0.1:0:${AGENT_PORT}`]),
+      ...(opts.coreContainer ? [] : ["-p", `127.0.0.1::${AGENT_PORT}`]),
       "--add-host=host.docker.internal:host-gateway",
       ...(opts.cpus ? ["--cpus", String(opts.cpus)] : []),
       ...(memoryGb ? ["--memory", `${memoryGb}g`] : []),
@@ -332,7 +343,18 @@ export function createLocalSandbox(opts: LocalSandboxOptions = {}): Sandbox {
     await waitDaemon(name);
   }
 
-  async function ensureContainer(scope: string, memoryGb?: number): Promise<{ name: string; coldStart: boolean }> {
+  function inFlight(name: string): boolean {
+    return (activeByContainer.get(name) ?? 0) > 0;
+  }
+
+  function safeToReplace(name: string, state: { running: boolean }): boolean {
+    return !inFlight(name) && !state.running;
+  }
+
+  async function ensureContainer(
+    scope: string,
+    memoryGb?: number,
+  ): Promise<{ name: string; coldStart: boolean; imageId: string; image: string }> {
     const name = localContainerName(scope);
     return provisionQueue(name, async () => {
       let imageId = await preflight();
@@ -345,11 +367,12 @@ export function createLocalSandbox(opts: LocalSandboxOptions = {}): Sandbox {
       }
       scopeByContainer.set(name, scope);
       const state = await containerState(name);
-      if (state && state.imageId === imageId && state.rawSocketsDisabled) {
+      const stale = state !== null && (state.imageId !== imageId || state.initless);
+      if (state && state.rawSocketsDisabled && !(stale && safeToReplace(name, state))) {
         if (!state.running) await startContainer(name);
         else await connectCore(await ensureNetwork(name));
         activeByContainer.set(name, (activeByContainer.get(name) ?? 0) + 1);
-        return { name, coldStart: false };
+        return { name, coldStart: false, imageId: state.imageId, image: chosen ?? image };
       }
       if (state) await removeDockerResource(["rm", "-f", name]);
       const volume = localVolumeName(scope);
@@ -360,25 +383,27 @@ export function createLocalSandbox(opts: LocalSandboxOptions = {}): Sandbox {
       }
       await runContainer(name, scope, true, memoryGb, chosen);
       activeByContainer.set(name, (activeByContainer.get(name) ?? 0) + 1);
-      return { name, coldStart: !hadVolume };
+      return { name, coldStart: !hadVolume, imageId, image: chosen ?? image };
     });
   }
 
-  async function ensureScratch(key: string): Promise<{ name: string; coldStart: boolean }> {
+  async function ensureScratch(
+    key: string,
+  ): Promise<{ name: string; coldStart: boolean; imageId: string; image: string }> {
     const name = localScratchName(key);
     return provisionQueue(name, async () => {
-      await preflight();
+      const imageId = await preflight();
       const state = await containerState(name);
-      if (state?.rawSocketsDisabled) {
+      if (state?.rawSocketsDisabled && !(state.initless && safeToReplace(name, state))) {
         if (!state.running) await startContainer(name);
         else await connectCore(await ensureNetwork(name));
         activeByContainer.set(name, (activeByContainer.get(name) ?? 0) + 1);
-        return { name, coldStart: false };
+        return { name, coldStart: false, imageId: state.imageId, image };
       }
       if (state) await removeDockerResource(["rm", "-f", name]);
       await runContainer(name, undefined, false);
       activeByContainer.set(name, (activeByContainer.get(name) ?? 0) + 1);
-      return { name, coldStart: true };
+      return { name, coldStart: true, imageId, image };
     });
   }
 
@@ -460,6 +485,8 @@ export function createLocalSandbox(opts: LocalSandboxOptions = {}): Sandbox {
         rootDir: workspaceDir,
         homeDir,
         coldStart: body.coldStart,
+        image: body.image,
+        ...(body.imageId ? { imageId: body.imageId } : {}),
         ...(scratch ? { scratch: true } : {}),
         ...(env ? { env } : {}),
       };

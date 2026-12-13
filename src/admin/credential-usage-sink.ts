@@ -11,12 +11,13 @@ export interface CredentialUsageSample {
   principalId: string;
 }
 
-interface CredentialUsageQuery {
+type CredentialUsageQuery = {
   scopeId?: string;
   slug?: string;
+  status?: string;
   since?: number;
   limit?: number;
-}
+};
 
 export const CREDENTIAL_USAGE_WINDOW = 5000;
 

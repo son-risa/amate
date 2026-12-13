@@ -23,6 +23,7 @@ import {
 } from "../../voice/voice.ts";
 import { VOICE_PROMPTS } from "../../../plugins/chassis/src/voice-prompts.ts";
 import { extendBodyDeadline, sendJson } from "../http.ts";
+import { audit, orgScope } from "./shared.ts";
 import type { ApiCtx, Route } from "./route.ts";
 
 const TRANSCRIBE_TIMEOUT_MS = 600_000;
@@ -171,6 +172,10 @@ async function callProvider(
   }
 }
 
+function auditVoice(ctx: ApiCtx, action: string): void {
+  audit(ctx, { principalId: ctx.actor!.p, action, resource: "voice", scopeLabel: orgScope(ctx.deps) });
+}
+
 export async function transcribeUpload(
   ctx: ApiCtx,
   apiKey: string,
@@ -202,9 +207,16 @@ export async function transcribeUpload(
       });
     }
     try {
-      text = audio.size
-        ? await transcribe(audio.file, audio.size, mimeType, caller(TRANSCRIBE_TIMEOUT_MS), prompt)
-        : null;
+      text = null;
+      if (audio.size) {
+        audit(ctx, {
+          principalId: ctx.actor!.p,
+          action: `voice.${kind}`,
+          resource: "voice",
+          scopeLabel: orgScope(ctx.deps),
+        });
+        text = await transcribe(audio.file, audio.size, mimeType, caller(TRANSCRIBE_TIMEOUT_MS), prompt);
+      }
     } finally {
       await rm(audio.file, { force: true }).catch((error: unknown) => reportVoiceError(error, "dictation_cleanup"));
     }
@@ -254,6 +266,7 @@ async function chooseVoice(ctx: ApiCtx): Promise<void> {
     value: voice,
     updatedAt: Date.now(),
   });
+  auditVoice(ctx, "voice.choose");
   return sendJson(ctx.res, 200, { voice });
 }
 
@@ -277,7 +290,8 @@ async function liveVoice(ctx: ApiCtx): Promise<void> {
   const sdp = offer?.sdp;
   if (typeof sdp !== "string" || !sdp.startsWith("v=0") || sdp.length > 60_000)
     return sendJson(res, 400, { error: "invalid_offer" });
-  return callProvider(ctx, apiKey, "voice", async (caller) =>
+  return callProvider(ctx, apiKey, "voice", async (caller) => {
+    auditVoice(ctx, "voice.live_session");
     sendJson(
       res,
       201,
@@ -287,8 +301,8 @@ async function liveVoice(ctx: ApiCtx): Promise<void> {
         typeof offer?.briefing === "string" ? offer.briefing : undefined,
         await savedVoice(ctx),
       ),
-    ),
-  );
+    );
+  });
 }
 
 export const voiceRoutes: ReadonlyArray<Route<ApiCtx>> = [

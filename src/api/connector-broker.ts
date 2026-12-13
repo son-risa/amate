@@ -6,11 +6,9 @@ import {
   brokerAuditError,
   brokerPathAllowed,
   callerHeaders,
-  relayedResult,
-  UPSTREAM_UNREACHABLE,
+  relayToUpstream,
   type BrokerAudit,
   type BrokerFetch,
-  type BrokerFetchResponse,
   type BrokerRequest,
   type BrokerResult,
 } from "./credential-broker.ts";
@@ -69,18 +67,22 @@ export async function brokerConnectorCall(opts: {
   const token = await tokenFor(opts.tokens, host, publishedApp.createdBy);
   if (!token) return deny(409, "connector_unavailable", "the publisher's connection is missing or needs reconnecting");
 
-  let resp: BrokerFetchResponse;
-  try {
-    resp = await opts.fetchImpl(parsed.toString(), {
+  const relay = await relayToUpstream(
+    opts.fetchImpl,
+    parsed.toString(),
+    {
       method,
       headers: { ...callerHeaders(body.headers), authorization: `Bearer ${token}` },
       ...(typeof body.body === "string" ? { body: body.body } : {}),
-    });
-  } catch (err) {
-    if (err instanceof PrivateNetworkAddressError) return deny(403, "host_not_allowed", err.message);
-    record("connector.broker.error", "error", brokerAuditError(err, token));
-    return UPSTREAM_UNREACHABLE;
+    },
+    "the connector's host could not be reached",
+    token,
+  );
+  if (relay.upstreamStatus === null) {
+    if (relay.error instanceof PrivateNetworkAddressError) return deny(403, "host_not_allowed", relay.error.message);
+    record("connector.broker.error", "error", brokerAuditError(relay.error, token));
+    return relay.result;
   }
-  record("connector.broker.use", "ok", `upstream:${resp.status}`);
-  return relayedResult(resp);
+  record("connector.broker.use", relay.outcome, `upstream:${relay.upstreamStatus}`);
+  return relay.result;
 }

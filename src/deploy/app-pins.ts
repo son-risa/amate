@@ -1,6 +1,6 @@
 import type { DurableMap } from "../persistence/durable-map.ts";
 import type { AdvisoryLock } from "../persistence/advisory-lock.ts";
-import type { PublishedApp } from "./deploy-store.ts";
+import { appTitle, type PublishedApp } from "./deploy-store.ts";
 
 export const APP_PIN_LIMIT = 4;
 
@@ -53,10 +53,7 @@ export class AppPinError extends Error {
   }
 }
 
-const SEED_TITLES: Readonly<Record<string, string>> = { calendar: "Calendar", todos: "To-dos" };
-
 const pinId = (pin: AppPin): string => pin.appId ?? `seed:${pin.seed}`;
-const titleOf = (app: PublishedApp): string => app.displayName ?? app.name ?? app.id;
 const docKey = (person: string): string => person.trim().toLowerCase();
 
 function embeddable(app: PublishedApp, origins: readonly string[]): boolean {
@@ -87,8 +84,8 @@ export function createAppPins(deps: AppPinDeps) {
       if (app && pins.some((pin) => pin.appId === app.id)) continue;
       pins.push(
         app
-          ? { appId: app.id, seed, title: titleOf(app), pinnedAt: now() }
-          : { seed, title: SEED_TITLES[seed] ?? seed, pinnedAt: now() },
+          ? { appId: app.id, seed, title: appTitle(app), pinnedAt: now() }
+          : { seed, title: appTitle({ id: seed, seed }), pinnedAt: now() },
       );
     }
     return { ...doc, pins, seedDefaults };
@@ -96,14 +93,15 @@ export function createAppPins(deps: AppPinDeps) {
 
   async function view(pin: AppPin, position: number, access: AppPinAccess): Promise<AppPinView> {
     const base = { ...pin, id: pinId(pin), position, embeddable: true, manage: false };
-    if (!pin.appId) return { ...base, state: "seed_pending", manage: true };
+    if (!pin.appId)
+      return { ...base, title: appTitle({ id: pin.seed ?? "", seed: pin.seed }), state: "seed_pending", manage: true };
     const app = await access.app(pin.appId);
     const permission = app ? await access.permission(app) : null;
     if (!app || !permission) return { ...base, state: "no_access", embeddable: false };
     const manage = await access.canManage(app);
     return {
       ...base,
-      title: titleOf(app),
+      title: appTitle(app),
       state: app.status === "archived" ? "archived" : "ok",
       embeddable: embeddable(app, deps.origins),
       manage,
@@ -140,7 +138,7 @@ export function createAppPins(deps: AppPinDeps) {
           await access.allowEmbedding(app, [...new Set([...(app.embedAncestors ?? []), ...deps.origins])]);
         const seed = app.seed && app.createdBy?.toLowerCase() === docKey(person) ? { seed: app.seed } : {};
         return save(
-          { ...doc, pins: [...doc.pins, { appId: app.id, ...seed, title: titleOf(app), pinnedAt: now() }] },
+          { ...doc, pins: [...doc.pins, { appId: app.id, ...seed, title: appTitle(app), pinnedAt: now() }] },
           access,
         );
       });

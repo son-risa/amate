@@ -434,11 +434,14 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
       const coldStart = body.coldStart;
 
       const env = turnEnv(opts.egressProxyUrl, provOpts);
+      const runningImageVersion = scratch ? undefined : (await store.get(scope))?.imageVersion;
       const handle: SandboxHandle = {
         id,
         rootDir: WORKSPACE_DIR,
         homeDir: HOME_DIR,
         coldStart,
+        image: opts.imageIdentifier,
+        ...(runningImageVersion ? { imageId: runningImageVersion } : {}),
         ...(scratch ? { scratch: true } : {}),
         ...(Object.keys(env).length ? { env } : {}),
       };

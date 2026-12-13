@@ -32,6 +32,7 @@ export type ApnsSender = Pick<ApnsClient, "send">;
 export interface ApnsPush {
   register(principalId: string, device: Pick<ApnsDeviceRecord, "token" | "topic" | "environment">): Promise<void>;
   unregister(principalId: string, token: string): Promise<void>;
+  forget(principalIds: readonly string[]): Promise<void>;
   markWebActive(principalId: string): Promise<void>;
   send(notices: readonly AddressedReplyNotice[]): Promise<void>;
   releaseDue(): Promise<void>;
@@ -77,17 +78,21 @@ export function createApnsPush(deps: {
     });
   const senders = deps.senders ?? { development: client("development"), production: client("production") };
   const deliver = async (device: ApnsDeviceRecord, threadRef: string, notice: ReplyNotice): Promise<void> => {
+    const delivery = `[apns] session ${notice.sessionId} to device ${device.token.slice(0, 8)}… of ${device.principalId} (${device.environment}, topic ${device.topic})`;
     try {
-      await senders[device.environment].send(apnsNotification(device, threadRef, notice));
+      const { statusCode } = await senders[device.environment].send(apnsNotification(device, threadRef, notice));
+      console.log(`${delivery}: ${statusCode}`);
     } catch (error) {
-      if (!(error instanceof ApnsError)) throw error;
+      if (!(error instanceof ApnsError)) {
+        console.warn(`${delivery}: ${errMessage(error)}`);
+        throw error;
+      }
       if (DEAD_TOKEN_REASONS.has(error.reason)) {
-        console.warn(
-          `[apns] forgetting device ${device.token.slice(0, 8)}… of ${device.principalId} (${device.environment}, topic ${device.topic}): ${error.statusCode} ${error.reason}`,
-        );
+        console.warn(`${delivery}: ${error.statusCode} ${error.reason}, forgetting the device`);
         await deps.devices.deleteIf(device.token, (stored) => stored.token === device.token);
         return;
       }
+      console.warn(`${delivery}: ${error.statusCode} ${error.reason}`);
       throw new Error(
         `APNs ${device.environment} answered ${error.statusCode} for topic ${device.topic}: ${error.reason}`,
         { cause: error },
@@ -141,6 +146,15 @@ export function createApnsPush(deps: {
       const owner = personKey(principalId);
       await deps.devices.deleteIf(token, (stored) => personKey(stored.principalId) === owner);
     },
+    async forget(principalIds) {
+      const owners = new Set(principalIds.map(personKey));
+      const owned = await deps.devices.select({ where: { field: "principalId", anyOfFold: [...owners] } });
+      await Promise.all(
+        owned.map((device) =>
+          deps.devices.deleteIf(device.token, (stored) => owners.has(personKey(stored.principalId))),
+        ),
+      );
+    },
     async markWebActive(principalId) {
       await deps.activity.put(personKey(principalId), { principalId: canonicalPerson(principalId), at: now() });
     },
@@ -148,6 +162,9 @@ export function createApnsPush(deps: {
       if (!notices.length) return;
       const devices = await devicesOf(notices);
       const owners = new Set(devices.map((device) => personKey(device.principalId)));
+      for (const { principalId, notice } of notices)
+        if (!owners.has(personKey(principalId)))
+          console.log(`[apns] session ${notice.sessionId} for ${principalId}: no registered device`);
       const reachable = notices.filter(({ principalId }) => owners.has(personKey(principalId)));
       if (!reachable.length) return;
       const active = await activeSince(

@@ -5,7 +5,7 @@ import { samePerson } from "../../directory/person.ts";
 import { LINKED_CHAT_QUEUE_ONLY } from "../linked-web-session.ts";
 import { isTerminal } from "../../runs/run-store.ts";
 import { sendJson } from "../http.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj } from "./shared.ts";
 import { isClientSurface, SURFACE_BRIEFING_STATE_MAX } from "../../../plugins/chassis/src/client-surface.ts";
 import { type ApiCtx, type Route } from "./route.ts";
 
@@ -84,7 +84,7 @@ const surfaceBriefingSchema = z.object({
 
 export const CLIENT_RESULT_MAX_BODY_BYTES = 6_000_000;
 
-export const clientResultSchema = z.object({
+const clientResultSchema = z.object({
   callId: z.string().min(1),
   result: z.object({
     content: z.string(),
@@ -102,7 +102,7 @@ export const clientResultSchema = z.object({
   }),
 });
 
-export function zodMessage(field: string, error: z.ZodError): string {
+function zodMessage(field: string, error: z.ZodError): string {
   const issue = error.issues[0]!;
   return `${[field, ...issue.path.map(String)].join(".")}: ${issue.message}`;
 }
@@ -112,6 +112,7 @@ function sanitizedTurnRequest(body: TurnRequest): { request: TurnRequest } | { e
     surfaceOrigin: _surfaceOrigin,
     linkedWebContinuation: _linkedWebContinuation,
     spawned: _spawned,
+    systemDisplay: _systemDisplay,
     cronScript: _cronScript,
     infrequentCron: _infrequentCron,
     redeliveryKey: _redeliveryKey,
@@ -122,8 +123,6 @@ function sanitizedTurnRequest(body: TurnRequest): { request: TurnRequest } | { e
   const { clientTools: rawClientTools, surfaceBriefing: rawSurfaceBriefing, ...rest } = safeBody;
   if (!z.enum(["steer", "queue"]).optional().safeParse(rest.midTurn).success)
     return { error: "midTurn must be steer or queue" };
-  if (rest.desktopClientId !== undefined && !z.uuid().safeParse(rest.desktopClientId).success)
-    return { error: "desktopClientId must be a UUID" };
   if (rest.clientSurface !== undefined && !isClientSurface(rest.clientSurface))
     return { error: "clientSurface must be browser, desktop or ios" };
   let clientTools: ClientToolDeclaration[] | undefined;
@@ -281,7 +280,16 @@ async function patchQueuedRun(ctx: ApiCtx): Promise<void> {
   const { res, app, actor, body } = ctx;
   if (!isObj(body) || typeof body.text !== "string" || typeof body.expectedText !== "string")
     return sendJson(res, 400, { error: "bad_request", message: "text and expectedText required" });
-  const outcome = await app.editQueuedRun(ctx.params.id!, body.text, body.expectedText, actor?.p);
+  const { row, ...outcome } = await app.editQueuedRun(ctx.params.id!, body.text, body.expectedText, actor?.p);
+  if (!row) return sendJson(res, 404, { error: "not_found" });
+  audit(ctx, {
+    principalId: row.principalId,
+    action: "run_edit",
+    resource: ctx.params.id!,
+    scopeLabel: row.scopeLabel,
+    status: outcome.edited ? "edited" : (outcome.reason ?? "refused"),
+    ...(row.detail ? { detail: row.detail } : {}),
+  });
   if (outcome.edited) return sendJson(res, 200, outcome);
   if (outcome.reason === "not_found") return sendJson(res, 404, { error: "not_found" });
   return sendJson(res, outcome.reason === "empty_text" ? 400 : 409, outcome);

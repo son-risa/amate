@@ -2,6 +2,7 @@ import { githubRepoUrl, isGitBranchName } from "../../cli/src/render-source.ts";
 import { porterLocatorPresent, porterApiBaseUrl } from "../sandbox/sandbox-settings.ts";
 import { numEnvStrict, optNum } from "../util/env.ts";
 import { commitShaSchema } from "../util/ids.ts";
+import { trimmedOrUndefined } from "../util/text.ts";
 import { isDnsName } from "../../plugins/chassis/src/dns-label.ts";
 
 export interface DeploySettings {
@@ -103,9 +104,13 @@ function porterDeployEnv(env: NodeJS.ProcessEnv): PorterDeployEnv {
     ...(token ? { token } : {}),
     ...(baseUrl ? { baseUrl } : {}),
     ...(runnerImage ? { runnerImage } : {}),
-    ...(env.PORTER_DEPLOY_APPS_DOMAIN ? { appsDomain: env.PORTER_DEPLOY_APPS_DOMAIN } : {}),
+    ...(trimmedOrUndefined(env.PORTER_DEPLOY_APPS_DOMAIN)
+      ? { appsDomain: trimmedOrUndefined(env.PORTER_DEPLOY_APPS_DOMAIN) }
+      : {}),
     ...(visibility ? { visibility } : {}),
-    ...(env.PORTER_SANDBOX_NAME_PREFIX ? { namePrefix: env.PORTER_SANDBOX_NAME_PREFIX } : {}),
+    ...(trimmedOrUndefined(env.PORTER_SANDBOX_NAME_PREFIX)
+      ? { namePrefix: trimmedOrUndefined(env.PORTER_SANDBOX_NAME_PREFIX) }
+      : {}),
     ...(ttlSec !== undefined ? { ttlSec } : {}),
   };
 }
@@ -206,8 +211,11 @@ function deployAppsDomainEnv(env: NodeJS.ProcessEnv, deployProvider: string): st
     }
     return canonical;
   }
-  if (deployProvider === "porter" && env.PORTER_DEPLOY_APPS_DOMAIN) return env.PORTER_DEPLOY_APPS_DOMAIN;
-  return env.AWS_DEPLOY_APPS_DOMAIN;
+  if (deployProvider === "porter") {
+    const porter = trimmedOrUndefined(env.PORTER_DEPLOY_APPS_DOMAIN);
+    if (porter) return porter;
+  }
+  return trimmedOrUndefined(env.AWS_DEPLOY_APPS_DOMAIN);
 }
 
 function awsDeployEnv(env: NodeJS.ProcessEnv): AwsDeployEnv {
@@ -221,9 +229,13 @@ function awsDeployEnv(env: NodeJS.ProcessEnv): AwsDeployEnv {
   const ingress = csv(env.AWS_DEPLOY_INGRESS_CONNECTORS);
   const egress = csv(env.AWS_DEPLOY_EGRESS_CONNECTORS);
   return {
-    region: env.AWS_DEPLOY_REGION ?? env.AWS_REGION ?? env.AWS_DEFAULT_REGION ?? "us-west-2",
+    region:
+      trimmedOrUndefined(env.AWS_DEPLOY_REGION) ??
+      trimmedOrUndefined(env.AWS_REGION) ??
+      trimmedOrUndefined(env.AWS_DEFAULT_REGION) ??
+      "us-west-2",
     ...(env.AWS_DEPLOY_PROFILE ? { profile: env.AWS_DEPLOY_PROFILE } : {}),
-    imageIdentifier: env.AWS_DEPLOY_IMAGE ?? "qm-microvm-sandbox",
+    imageIdentifier: trimmedOrUndefined(env.AWS_DEPLOY_IMAGE) ?? "qm-microvm-sandbox",
     ...(env.AWS_DEPLOY_IMAGE_VERSION ? { imageVersion: env.AWS_DEPLOY_IMAGE_VERSION } : {}),
     ...(env.AWS_DEPLOY_EXEC_ROLE_ARN ? { executionRoleArn: env.AWS_DEPLOY_EXEC_ROLE_ARN } : {}),
     ...(ingress ? { ingressConnectorArns: ingress } : {}),
@@ -265,13 +277,13 @@ interface FlyDeployEnv {
 
 function flyDeployEnv(env: NodeJS.ProcessEnv): FlyDeployEnv {
   return {
-    token: env.FLY_DEPLOY_API_TOKEN ?? "",
-    appPrefix: env.FLY_DEPLOY_APP_PREFIX ?? "",
+    token: trimmedOrUndefined(env.FLY_DEPLOY_API_TOKEN) ?? "",
+    appPrefix: trimmedOrUndefined(env.FLY_DEPLOY_APP_PREFIX) ?? "",
     ...(env.FLY_DEPLOY_SHARED_APP_NAME ? { sharedAppName: env.FLY_DEPLOY_SHARED_APP_NAME } : {}),
     ...(env.FLY_DEPLOY_WIREGUARD_PEERS ? { wireguardPeers: env.FLY_DEPLOY_WIREGUARD_PEERS } : {}),
     ...(env.ECS_CONTAINER_METADATA_URI_V4 ? { metadataUri: env.ECS_CONTAINER_METADATA_URI_V4 } : {}),
-    baseImage: env.FLY_DEPLOY_BASE_IMAGE ?? "",
-    org: env.FLY_ORG ?? "",
+    baseImage: trimmedOrUndefined(env.FLY_DEPLOY_BASE_IMAGE) ?? "",
+    org: trimmedOrUndefined(env.FLY_ORG) ?? "",
     ...(env.FLY_REGION ? { region: env.FLY_REGION } : {}),
     ...(env.FLY_DEPLOY_DATA_VOLUME_SIZE_GB !== undefined
       ? { dataVolumeSizeGb: Number(env.FLY_DEPLOY_DATA_VOLUME_SIZE_GB) }
@@ -280,20 +292,24 @@ function flyDeployEnv(env: NodeJS.ProcessEnv): FlyDeployEnv {
 }
 
 export function deploySettings(env: NodeJS.ProcessEnv, publicUrl: string | undefined): DeploySettings {
-  const deployAppsDomain = deployAppsDomainEnv(env, env.DEPLOY_PROVIDER ?? "docker");
-  if (env.DEPLOY_PROVIDER === "porter" && !env.PORTER_DEPLOY_APPS_DOMAIN && !env.DEPLOY_APPS_DOMAIN) {
+  const deployProvider = trimmedOrUndefined(env.DEPLOY_PROVIDER) ?? "docker";
+  const deployAppsDomain = deployAppsDomainEnv(env, deployProvider);
+  if (
+    deployProvider === "porter" &&
+    !trimmedOrUndefined(env.PORTER_DEPLOY_APPS_DOMAIN) &&
+    !trimmedOrUndefined(env.DEPLOY_APPS_DOMAIN)
+  ) {
     console.warn(
       "[config] DEPLOY_PROVIDER=porter without an apps domain — published apps are reachable signed-in at /d/<app>/ only; set DEPLOY_APPS_DOMAIN to a domain you control to serve each app on its own subdomain.",
     );
   }
-  if (env.DEPLOY_PROVIDER === "porter" && !porterLocatorPresent(env)) {
+  if (deployProvider === "porter" && !porterLocatorPresent(env)) {
     throw new Error(
       "DEPLOY_PROVIDER=porter requires PORTER_DEPLOY_PROJECT_ID and PORTER_DEPLOY_CLUSTER_ID (or PORTER_SANDBOX_BASE_URL, or PORTER_CLUSTER_ID) to locate the Porter sandbox API.",
     );
   }
-  if (env.DEPLOY_PROVIDER === "render" && !env.RENDER_WORKSPACE_ID?.trim())
+  if (deployProvider === "render" && !env.RENDER_WORKSPACE_ID?.trim())
     throw new Error("Render providers require RENDER_WORKSPACE_ID");
-  const deployProvider = env.DEPLOY_PROVIDER ?? "docker";
   if (
     deployProvider !== "aws" &&
     deployProvider !== "docker" &&

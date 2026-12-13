@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { ConnectorTokenSource } from "./sources/adapter.ts";
 import { conversationChanged, type IngressEntry } from "./ingress.ts";
+import { isDotSegment } from "../util/paths.ts";
 import { GmailApiError, gmailApi } from "../connectors/gmail-api.ts";
 
 export interface GmailPushConfig {
@@ -73,7 +74,7 @@ export function createGmailPushClient(tokens: ConnectorTokenSource, config: Gmai
       if (profile.emailAddress.toLowerCase() !== cursor.email)
         throw new Error("Connected Gmail account changed; reconnect this ingestion source.");
       const importMessages = async (ids: string[]) => {
-        for (const id of new Set(ids)) {
+        for (const id of new Set(ids.filter((id) => !isDotSegment(id)))) {
           let message: GmailMessage;
           try {
             message = await request<GmailMessage>(`messages/${encodeURIComponent(id)}?format=metadata`);

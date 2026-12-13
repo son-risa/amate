@@ -1,6 +1,12 @@
 import { sendJson, readRawBody, PayloadTooLargeError } from "../http.ts";
-import { forInboxLoopsPeople, inboxPreviewEnabled, loadAdministrable, requireSignOff } from "./loops.ts";
-import { isObj } from "./shared.ts";
+import {
+  forInboxLoopsPeople,
+  inboxPreviewEnabled,
+  loadAdministrable,
+  ownerInstructs,
+  requireSignOff,
+} from "./loops.ts";
+import { audit, isObj } from "./shared.ts";
 import { withActor, type ApiCtx, type BaseCtx, type Route } from "./route.ts";
 import type { LoopIngress, IngressSetup } from "../../loops/ingress.ts";
 import { errMessage } from "../../util/errors.ts";
@@ -31,13 +37,25 @@ async function change(ctx: ApiCtx) {
     return sendJson(ctx.res, 403, { error: "feature_disabled" });
   const ingress = ctx.deps.loopIngress;
   if (!ingress) return sendJson(ctx.res, 404, { error: "unavailable" });
-  if (!(await requireSignOff(ctx, `Change inbox sources for loop "${loaded.loop.name}"`, true))) return;
+  const switchesOff = Boolean(ctx.params.sourceId) && isObj(ctx.body) && ctx.body.enabled === false;
+  if (!switchesOff && !(await ownerInstructs(ctx, loaded.loop, loaded.acting.actorId))) return;
+  if (
+    !(await requireSignOff(ctx, (t) => t('Change inbox sources for loop "{name}"', { name: loaded.loop.name }), true))
+  )
+    return;
   if (loaded.loop.state === "archived") return sendJson(ctx.res, 409, { error: "archived" });
   if (!isObj(ctx.body)) return sendJson(ctx.res, 400, { error: "bad_request" });
   try {
     if (ctx.params.sourceId) {
       if (typeof ctx.body.enabled !== "boolean") return sendJson(ctx.res, 400, { error: "bad_request" });
       await ingress.setEnabled(loaded.loop.id, ctx.params.sourceId, ctx.body.enabled);
+      audit(ctx, {
+        principalId: loaded.acting.actorId,
+        action: "loop_ingress_set_enabled",
+        resource: loaded.loop.id,
+        scopeLabel: loaded.loop.ownerScopeId,
+        detail: JSON.stringify({ sourceId: ctx.params.sourceId, enabled: ctx.body.enabled }),
+      });
       return sendJson(ctx.res, 200, { ok: true });
     }
     if (
@@ -51,6 +69,13 @@ async function change(ctx: ApiCtx) {
     )
       return sendJson(ctx.res, 400, { error: "bad_request", message: "Invalid ingestion settings" });
     const source = await ingress.create(loaded.loop, ctx.body as unknown as IngressSetup);
+    audit(ctx, {
+      principalId: loaded.acting.actorId,
+      action: "loop_ingress_create",
+      resource: loaded.loop.id,
+      scopeLabel: loaded.loop.ownerScopeId,
+      detail: JSON.stringify({ sourceId: source.id, kind: source.kind }),
+    });
     return sendJson(ctx.res, 201, {
       source: view(source, ctx.deps.publicUrl),
       ...(source.kind === "webhook" ? { secret: source.secret } : {}),

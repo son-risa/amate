@@ -42,6 +42,15 @@ export function jsonbStringify(value: unknown): string {
   return JSON.stringify(value, jsonbSafe);
 }
 
+export function trimmedOrUndefined(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+export function verbatimUnlessBlank(value: string | undefined): string | undefined {
+  return value?.trim() ? value : undefined;
+}
+
 export function outermostJsonObject(text: string): string | undefined {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");

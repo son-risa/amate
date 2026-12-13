@@ -68,6 +68,32 @@ export function resolveSelfRead(
   return { principalId, ...audience };
 }
 
+async function runIsActive(ctx: Pick<ApiCtx, "deps" | "capability">): Promise<boolean> {
+  const cap = ctx.capability;
+  if (!cap) return true;
+  const run = cap.runId ? await ctx.deps.runs?.get(cap.runId) : null;
+  return (
+    !!run &&
+    run.status === "running" &&
+    !!cap.runLeaseToken &&
+    run.leaseToken === cap.runLeaseToken &&
+    run.attempts === cap.runAttempt &&
+    run.sessionId === cap.threadRef &&
+    samePerson(run.request.actor.id, cap.actorId) &&
+    (run.leaseExpiresAt ?? 0) > Date.now()
+  );
+}
+
+export async function activeRun(ctx: Pick<ApiCtx, "capability" | "deps" | "res">): Promise<boolean> {
+  if (await runIsActive(ctx)) return true;
+  sendJson(ctx.res, 403, {
+    error: "inactive_run",
+    message:
+      "This call needs the current token of a running turn: the turn that issued this token is no longer running, or the token belongs to another run. A background job or script that outlives its turn loses this access; make the call from a foreground command while the turn is running.",
+  });
+  return false;
+}
+
 export function requirePersonAuthority(ctx: Pick<ApiCtx, "capability" | "res">): boolean {
   if (!ctx.capability || carriesPersonAuthority(ctx.capability)) return true;
   refuseWithoutPerson(ctx.res);
@@ -162,7 +188,7 @@ export async function authorizeAdmin(
       since: Date.now() - SESSIONS_UNLOCK_MS,
       principalId: actor.id,
     });
-    if (!unlock) {
+    if (unlock?.scopeLabel !== scope) {
       sendJson(res, 403, { error: "locked", message: SESSIONS_LOCKED });
       return null;
     }

@@ -361,6 +361,17 @@ export function parseOutboundFiles(
   };
 }
 
+export function recentDeliveryNote(history: readonly Item[]): string {
+  const recent: string[] = [];
+  for (let i = history.length - 1; i >= 0; i--) {
+    const e = history[i]!;
+    if (e.kind !== "AgentMessage" || e.variant !== "files_delivered") break;
+    if (e.text) recent.unshift(e.text);
+  }
+  if (!recent.length) return "";
+  return `For your reference — file(s) you delivered to this conversation in your previous turn: ${recent.join("; ")}`;
+}
+
 export async function collectNamedOutbound(
   sandbox: Sandbox | undefined,
   handle: SandboxHandle | (() => Promise<SandboxHandle>),

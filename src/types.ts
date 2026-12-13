@@ -123,12 +123,6 @@ export function scopeLabel(id: ScopeId): string {
   return kind === "personal" ? `${kind}:${ref}` : id;
 }
 
-export function isManageableCreationScope(id: ScopeId | undefined): boolean {
-  if (!id) return false;
-  const { kind } = parseScopeId(id);
-  return kind === "channel" || kind === "team";
-}
-
 export function isSharedScope(id: ScopeId | undefined): boolean {
   if (!id) return false;
   const { kind } = parseScopeId(id);
@@ -463,8 +457,6 @@ export interface ClientToolResult {
 
 export interface TurnRequest {
   linkedWebContinuation?: true | { sourceRunId: string };
-  desktopClientId?: string;
-  desktopName?: string;
   clientSurface?: ClientSurface;
   midTurn?: "steer" | "queue";
   surfaceOrigin?: TurnSurfaceOrigin;
@@ -517,6 +509,7 @@ export interface TurnRequest {
   liveReplies?: boolean;
   envelopeWrapped?: boolean;
   displayText?: string;
+  systemDisplay?: boolean;
   turnWallClockMs?: number;
   timezone?: string;
   approval?: { requestId: string; approved: boolean; scope?: ApprovalScope; also?: string[] };

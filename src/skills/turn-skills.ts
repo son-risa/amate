@@ -8,11 +8,13 @@ import {
   packRoot,
   rehomeSkillPaths,
   renderSkillBody,
+  safeSkillDirName,
   skillDir,
   SKILLS_ROOT,
 } from "./materialize.ts";
 import { safeSkillFilePath, type SkillResolution } from "./skill-store.ts";
 import { isSafeSkillName } from "./skill-name.ts";
+import type { SkillUseVia } from "./usage-log.ts";
 import type { SkillResult } from "../tools/primitives.ts";
 import { errMessage, swallow, swallowAs } from "../util/errors.ts";
 import { loadActiveBundles } from "../core/orchestrator/turn-helpers.ts";
@@ -20,9 +22,11 @@ import type { OrchestratorDeps } from "../core/orchestrator/types.ts";
 
 export interface TurnSkillsContext {
   tenant: Tenant;
-  deps: Pick<OrchestratorDeps, "sandbox" | "skills" | "skillBundles" | "errors">;
+  deps: Pick<OrchestratorDeps, "sandbox" | "skills" | "skillBundles" | "errors" | "auditLog">;
   scopeId: ScopeId;
   sessionId: string;
+  actorId: string;
+  runId: string | undefined;
   turnSessionKey: string;
   visibleSkillsForTurn: (sources?: readonly string[]) => Promise<SkillResolution[]>;
   accessResource: (id: string) => Promise<SandboxAccessPlan>;
@@ -36,6 +40,8 @@ export function createTurnSkills(ctx: TurnSkillsContext) {
     deps,
     scopeId,
     sessionId,
+    actorId,
+    runId,
     turnSessionKey,
     visibleSkillsForTurn,
     accessResource,
@@ -67,6 +73,34 @@ export function createTurnSkills(ctx: TurnSkillsContext) {
       throw err;
     }
   };
+  const skillUsesRecorded = new Set<string>();
+  const recordSkillUse = (
+    resolution: SkillResolution,
+    via: SkillUseVia,
+    file: string,
+    handle?: SandboxHandle,
+  ): void => {
+    const dir = safeSkillDirName(resolution.skill!.manifest.name);
+    const key = `${dir}\u0000${via}`;
+    if (skillUsesRecorded.has(key)) return;
+    skillUsesRecorded.add(key);
+    deps.auditLog?.record(tenant, {
+      at: Date.now(),
+      principalId: actorId,
+      action: "skills.use",
+      resource: dir,
+      scopeLabel: scopeId,
+      detail: JSON.stringify({
+        sessionId,
+        ...(runId ? { runId } : {}),
+        via,
+        file,
+        ...(handle?.backend ? { backend: handle.backend } : {}),
+        ...(handle?.image ? { image: handle.image } : {}),
+        ...(handle?.imageId ? { image_id: handle.imageId } : {}),
+      }),
+    });
+  };
   const useSkill = async (name: string, file: string, sandboxId?: string, source?: string): Promise<SkillResult> => {
     const missing = { content: null, sourceScopeId: null };
     if (!isSafeSkillName(name)) return missing;
@@ -94,10 +128,18 @@ export function createTurnSkills(ctx: TurnSkillsContext) {
       file === "SKILL.md"
         ? renderSkillBody(resolution, root)
         : rehomeSkillPaths(resolution, asset!, root ?? skillsRoot(resolution));
-    if (!shipsFiles) return { content: render(), sourceScopeId: resolution.skill.scopeId };
-    const access = sandboxId !== undefined ? await accessResource(sandboxId) : undefined;
-    if (access?.crossScope) return { content: render(skillsRoot(resolution)), sourceScopeId: resolution.skill.scopeId };
-    const handle = access ? await provisionResource(access) : await provision();
+    if (!shipsFiles) {
+      recordSkillUse(resolution, "read", file);
+      return { content: render(), sourceScopeId: resolution.skill.scopeId };
+    }
+    let handle: SandboxHandle | undefined;
+    try {
+      const access = sandboxId !== undefined ? await accessResource(sandboxId) : undefined;
+      if (!access?.crossScope) handle = access ? await provisionResource(access) : await provision();
+    } finally {
+      recordSkillUse(resolution, "exec", file, handle);
+    }
+    if (!handle) return { content: render(skillsRoot(resolution)), sourceScopeId: resolution.skill.scopeId };
     await materializeSkillTree(handle, resolution);
     const root = `${handle.rootDir}/${skillsRoot(resolution)}`;
     const pack = packRoot(root, resolution);

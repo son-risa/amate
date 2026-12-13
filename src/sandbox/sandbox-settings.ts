@@ -4,7 +4,7 @@ import type { LegacySandboxScopeDefaults } from "./sandbox-resource-upgrade.ts";
 import type { SandboxBackendName } from "./sandbox-routing.ts";
 import { parseScopeId } from "../types.ts";
 import { numEnvStrict, optNum } from "../util/env.ts";
-import { trimTrailingSlashes } from "../util/text.ts";
+import { trimmedOrUndefined, trimTrailingSlashes } from "../util/text.ts";
 
 export interface SandboxSettings {
   sandboxBackend: SandboxBackendName;
@@ -57,16 +57,24 @@ function awsSandboxEnv(env: NodeJS.ProcessEnv): AwsSandboxEnv {
   const ingress = csv(env.AWS_SANDBOX_INGRESS_CONNECTORS);
   const egress = csv(env.AWS_SANDBOX_EGRESS_CONNECTORS);
   return {
-    region: env.AWS_SANDBOX_REGION ?? env.AWS_REGION ?? env.AWS_DEFAULT_REGION ?? "us-west-2",
+    region:
+      trimmedOrUndefined(env.AWS_SANDBOX_REGION) ??
+      trimmedOrUndefined(env.AWS_REGION) ??
+      trimmedOrUndefined(env.AWS_DEFAULT_REGION) ??
+      "us-west-2",
     ...(env.AWS_SANDBOX_PROFILE ? { profile: env.AWS_SANDBOX_PROFILE } : {}),
-    imageIdentifier: env.AWS_SANDBOX_IMAGE ?? "qm-microvm-sandbox",
+    imageIdentifier: trimmedOrUndefined(env.AWS_SANDBOX_IMAGE) ?? "qm-microvm-sandbox",
     ...(env.AWS_SANDBOX_IMAGE_VERSION ? { imageVersion: env.AWS_SANDBOX_IMAGE_VERSION } : {}),
     ...(env.AWS_SANDBOX_EXEC_ROLE_ARN ? { executionRoleArn: env.AWS_SANDBOX_EXEC_ROLE_ARN } : {}),
     ...(ingress ? { ingressConnectorArns: ingress } : {}),
     ...(egress ? { egressConnectorArns: egress } : {}),
     ...egressProxyFor(env, "aws"),
-    ...(env.AWS_SANDBOX_S3_BUCKET ? { s3Bucket: env.AWS_SANDBOX_S3_BUCKET } : {}),
-    ...(env.AWS_SANDBOX_S3_PREFIX ? { s3Prefix: env.AWS_SANDBOX_S3_PREFIX } : {}),
+    ...(trimmedOrUndefined(env.AWS_SANDBOX_S3_BUCKET)
+      ? { s3Bucket: trimmedOrUndefined(env.AWS_SANDBOX_S3_BUCKET) }
+      : {}),
+    ...(trimmedOrUndefined(env.AWS_SANDBOX_S3_PREFIX)
+      ? { s3Prefix: trimmedOrUndefined(env.AWS_SANDBOX_S3_PREFIX) }
+      : {}),
     ...optNum(env, "AWS_SANDBOX_AGENT_PORT", "agentPort"),
     ...optNum(env, "AWS_SANDBOX_MAX_IDLE_SEC", "maxIdleDurationSeconds"),
     ...optNum(env, "AWS_SANDBOX_SUSPENDED_SEC", "suspendedDurationSeconds"),
@@ -116,9 +124,8 @@ const csvList = (value: string | undefined): string[] | undefined => {
 };
 
 function egressProxyFor(env: NodeJS.ProcessEnv, backend: string): { egressProxyUrl?: string } {
-  return env.EGRESS_PROXY_URL && !csvList(env.EGRESS_PROXY_EXEMPT_BACKENDS)?.includes(backend)
-    ? { egressProxyUrl: env.EGRESS_PROXY_URL }
-    : {};
+  const egressProxyUrl = trimmedOrUndefined(env.EGRESS_PROXY_URL);
+  return egressProxyUrl && !csvList(env.EGRESS_PROXY_EXEMPT_BACKENDS)?.includes(backend) ? { egressProxyUrl } : {};
 }
 
 const retiredEgressProxyKeys = {
@@ -337,22 +344,30 @@ export function porterApiBaseUrl(env: NodeJS.ProcessEnv): string | undefined {
     deployProjectId !== undefined && deployClusterId !== undefined
       ? `${trimTrailingSlashes(env.PORTER_DEPLOY_URL ?? "https://dashboard.porter.run")}/api/v2/alpha/projects/${deployProjectId}/clusters/${deployClusterId}`
       : undefined;
-  return env.PORTER_SANDBOX_BASE_URL ?? derived;
+  return trimmedOrUndefined(env.PORTER_SANDBOX_BASE_URL) ?? derived;
 }
 
 export const porterLocatorPresent = (env: NodeJS.ProcessEnv): boolean =>
-  Boolean(porterApiBaseUrl(env) || env.PORTER_CLUSTER_ID || env.KUBERNETES_SERVICE_HOST);
+  Boolean(
+    porterApiBaseUrl(env) ||
+    trimmedOrUndefined(env.PORTER_CLUSTER_ID) ||
+    trimmedOrUndefined(env.KUBERNETES_SERVICE_HOST),
+  );
+
+const porterSandboxSelected = (env: NodeJS.ProcessEnv): boolean => trimmedOrUndefined(env.SANDBOX_BACKEND) === "porter";
 
 function porterSandboxEnv(env: NodeJS.ProcessEnv): PorterSandboxEnv {
   const token = env.PORTER_DEPLOY_API_TOKEN;
   const baseUrl = porterApiBaseUrl(env);
   const ttlSec = numEnvStrict("PORTER_SANDBOX_TTL_SEC", env.PORTER_SANDBOX_TTL_SEC);
   return {
-    ...(env.PORTER_SANDBOX_IMAGE ? { image: env.PORTER_SANDBOX_IMAGE } : {}),
+    ...(trimmedOrUndefined(env.PORTER_SANDBOX_IMAGE) ? { image: trimmedOrUndefined(env.PORTER_SANDBOX_IMAGE) } : {}),
     ...(token ? { token } : {}),
     ...(baseUrl ? { baseUrl } : {}),
-    ...(env.PORTER_SANDBOX_NAME_PREFIX ? { namePrefix: env.PORTER_SANDBOX_NAME_PREFIX } : {}),
-    ...(env.PORTER_SANDBOX_HOME ? { homeDir: env.PORTER_SANDBOX_HOME } : {}),
+    ...(trimmedOrUndefined(env.PORTER_SANDBOX_NAME_PREFIX)
+      ? { namePrefix: trimmedOrUndefined(env.PORTER_SANDBOX_NAME_PREFIX) }
+      : {}),
+    ...(trimmedOrUndefined(env.PORTER_SANDBOX_HOME) ? { homeDir: trimmedOrUndefined(env.PORTER_SANDBOX_HOME) } : {}),
     ...(ttlSec !== undefined ? { ttlSec } : {}),
     ...egressProxyFor(env, "porter"),
     ...optNum(env, "SANDBOX_TIMEOUT_SEC", "defaultTimeoutSec"),
@@ -525,13 +540,10 @@ function sandboxBackendEnvStrict(value: string | undefined, name = "SANDBOX_BACK
 }
 
 function warnUnprotectedSandboxes(env: NodeJS.ProcessEnv): void {
-  if (
-    env.SANDBOX_BACKEND &&
-    !["local", "superserve"].includes(env.SANDBOX_BACKEND) &&
-    !egressProxyFor(env, env.SANDBOX_BACKEND).egressProxyUrl
-  ) {
+  const backend = trimmedOrUndefined(env.SANDBOX_BACKEND) ?? "";
+  if (backend && !["local", "superserve"].includes(backend) && !egressProxyFor(env, backend).egressProxyUrl) {
     console.warn(
-      `[config] SANDBOX_BACKEND=${env.SANDBOX_BACKEND} has no egress proxy — sandboxes run with NO egress enforcement (fail-open); set EGRESS_PROXY_URL to the public egress proxy and keep ${env.SANDBOX_BACKEND} out of EGRESS_PROXY_EXEMPT_BACKENDS to force sandbox traffic through it.`,
+      `[config] SANDBOX_BACKEND=${backend} has no egress proxy — sandboxes run with NO egress enforcement (fail-open); set EGRESS_PROXY_URL to the public egress proxy and keep ${backend} out of EGRESS_PROXY_EXEMPT_BACKENDS to force sandbox traffic through it.`,
     );
   }
   if (env.E2B_API_KEY && !env.E2B_SNAPSHOT_S3_BUCKET) {
@@ -564,12 +576,12 @@ function warnUnprotectedSandboxes(env: NodeJS.ProcessEnv): void {
 export function sandboxSettings(env: NodeJS.ProcessEnv): SandboxSettings {
   checkRetiredEgressProxyKeys(env);
   warnUnprotectedSandboxes(env);
-  if (env.SANDBOX_BACKEND === "porter" && !porterLocatorPresent(env)) {
+  if (porterSandboxSelected(env) && !porterLocatorPresent(env)) {
     throw new Error(
       "SANDBOX_BACKEND=porter requires PORTER_DEPLOY_PROJECT_ID and PORTER_DEPLOY_CLUSTER_ID (or PORTER_SANDBOX_BASE_URL, or PORTER_CLUSTER_ID) to locate the Porter sandbox API.",
     );
   }
-  if (env.NODE_ENV === "production" && !env.SANDBOX_BACKEND?.trim()) {
+  if (trimmedOrUndefined(env.NODE_ENV) === "production" && !trimmedOrUndefined(env.SANDBOX_BACKEND)) {
     throw new Error(
       "SANDBOX_BACKEND must be set explicitly in production — use sprites, smolmachines, e2b, modal, porter, agent37, superserve, do-managed-agents, render, aws, or local.",
     );

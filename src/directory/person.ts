@@ -158,6 +158,17 @@ async function rosterRow(directory: RosterLookup, id: string, label: string): Pr
   return row ?? (canonical === id ? null : await directory.get(id).catch(swallowAs(label, null)));
 }
 
+export async function rosterSnapshot(
+  getMany: (principalIds: readonly string[]) => Promise<Map<string, RosterPerson>>,
+  people: readonly string[],
+  label: string,
+): Promise<{ rows: Map<string, RosterPerson>; roster: RosterLookup }> {
+  const rows = await getMany([...new Set(people.flatMap((id) => [id, canonicalPerson(id)]))]).catch(
+    swallowAs(label, new Map<string, RosterPerson>()),
+  );
+  return { rows, roster: { get: async (id) => rows.get(id) ?? null } };
+}
+
 export async function samePersonInDirectory(directory: RosterLookup, a: string, b: string): Promise<boolean> {
   if (samePerson(a, b)) return true;
   if (!personKey(a) || !personKey(b)) return false;

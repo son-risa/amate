@@ -2,6 +2,7 @@ import type { LoopVerdictState } from "../types.ts";
 import { outermostJsonObject, quotedData } from "../../util/text.ts";
 import { fencedCodeBlocks } from "../../util/markdown.ts";
 import { clipMarked, renderTranscript, transcriptWindow, type Conversation } from "./transcript.ts";
+import { languageName } from "../../util/i18n.ts";
 
 export interface VerdictModel {
   verdict(systemPrompt: string, prompt: string): Promise<string | undefined>;
@@ -13,6 +14,7 @@ export interface VerdictInput {
   conversation: Conversation;
   previousDraft?: string;
   voiceProfile?: string;
+  language?: string;
   now?: number;
 }
 
@@ -124,7 +126,9 @@ function parseDraft(reply: string | undefined): string {
 }
 
 export async function runVerdict(model: VerdictModel, input: VerdictInput): Promise<Verdict> {
-  const parsed = parseVerdict(await model.verdict(VERDICT_PROMPT, renderVerdictPrompt(input)));
+  const reasonLanguage = languageName(input.language);
+  const system = reasonLanguage ? `${VERDICT_PROMPT}\nWrite reason in ${reasonLanguage}.` : VERDICT_PROMPT;
+  const parsed = parseVerdict(await model.verdict(system, renderVerdictPrompt(input)));
   if (!parsed.ok) throw new Error(parsed.error);
   return parsed.verdict;
 }

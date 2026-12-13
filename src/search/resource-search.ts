@@ -15,6 +15,9 @@ export interface ResourceCandidate {
   createdBy: string;
   owner: string;
   status?: string;
+  seed?: string | null;
+  displayName?: string | null;
+  name?: string | null;
   destination?: Cron["destination"];
 }
 export interface ResourceSearchHit {
@@ -42,7 +45,7 @@ const sources = {
   apps: {
     table: "deployments",
     title: "coalesce(json->>'displayName', json->>'name', '')",
-    description: "coalesce(json->>'name', '')",
+    description: "coalesce(json->>'name', '') || ' ' || coalesce(json->>'seed', '')",
   },
   webhooks: {
     table: "webhooks",
@@ -80,7 +83,8 @@ export function createPostgresResourceSearch(pg: PgPool): ResourceSearchStore {
         `SELECT id, ${source.title} AS title, ${source.description} AS description,
         json->>'scopeId' AS "scopeId", json->>'ownerScopeId' AS "ownerScopeId",
         json->>'createdInScope' AS "createdInScope", json->>'createdBy' AS "createdBy",
-        json->>'owner' AS owner, json->>'status' AS status,
+        json->>'owner' AS owner, json->>'status' AS status, json->>'seed' AS seed,
+        json->>'displayName' AS "displayName", json->>'name' AS name,
         json->'members' AS members, json->'destination' AS destination
         FROM ${source.table} WHERE ${vector} @@ to_tsquery('simple', $1)
         ORDER BY ts_rank(${vector}, to_tsquery('simple', $1)) DESC, id

@@ -14,11 +14,11 @@ import {
   slackPluginConfigFromEnv,
   startSlackPlugin,
 } from "./slack/index.ts";
+import { personaSlackPluginConfig } from "./slack/config.ts";
 import { slackWebClientFactory } from "./slack/web-client.ts";
 import { createSlackRuntimeReconciler } from "./surfaces/slack-runtime.ts";
 import { createTenantSlackRuntimes } from "./surfaces/slack-tenants.ts";
 import type { SlackPluginConfig } from "./slack/config.ts";
-import { personaSlackAccount } from "./types.ts";
 import { cronQueueMisconfigured, installCronQueue } from "./cron/job-queue.ts";
 import { migrateDatabase } from "./persistence/pg-pool.ts";
 import { bindBootTenant, inBootTenant, readBootTenant } from "./tenants/boot.ts";
@@ -224,14 +224,9 @@ export async function startQm(
       for (const [personaId, app] of desired) {
         if (!running || personas.has(personaId)) continue;
         const plugin = await startSlack(
-          {
-            botToken: app.botToken,
-            accountId: personaSlackAccount(personaId),
-            personaId,
-            coreSingleton: false,
-            ...(env.PUBLIC_WEB_URL ? { webUiPublicUrl: env.PUBLIC_WEB_URL } : {}),
-            receiverFactory: (staging) => built.slackInstallation.receiver(personaId, app.signingSecret!, staging),
-          },
+          personaSlackPluginConfig(env, { personaId, botToken: app.botToken }, (staging) =>
+            built.slackInstallation.receiver(personaId, app.signingSecret!, staging),
+          ),
           slackTenant,
         );
         if (!running) {

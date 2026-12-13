@@ -1,6 +1,7 @@
 import { parseScopeId, scopeId as toScopeId, type ScopeId } from "../types.ts";
 import { perTenant } from "../tenants/cache.ts";
 import type { SpendRow } from "../sessions/session-store.ts";
+import { brandText } from "../resolution/branding.ts";
 
 export interface SpendLimit {
   dailyUsd?: number;
@@ -119,7 +120,9 @@ function usageParts(s: SpendLimitStatus): string[] {
 
 export function spendLimitRefusal(s: SpendLimitStatus): string {
   const resets = s.over === "daily" ? "at midnight UTC" : "on the 1st (UTC)";
-  return `This has reached its QM spend limit (${usageParts(s).join(", ")}), so I can't run until it resets ${resets}. An admin can raise the limit.`;
+  return brandText(
+    `This has reached its QM spend limit (${usageParts(s).join(", ")}), so I can't run until it resets ${resets}. An admin can raise the limit.`,
+  );
 }
 
 export function spendLimitNote(s: SpendLimitStatus): string {

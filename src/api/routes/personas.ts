@@ -14,6 +14,7 @@ import { isOwnScopeBotWork } from "../../resolution/context-filter.ts";
 import { sessionVisibleTo } from "../../sessions/session-rows.ts";
 import { isSharedScope, isSystemActor, parseScopeId, scopeId, type ScopeId } from "../../types.ts";
 import { actionApproved } from "../action-approval.ts";
+import { supportedLanguage, translator } from "../../util/i18n.ts";
 import { viewerScopeLabels } from "./directory.ts";
 
 function principalOf(ctx: ApiCtx, from: "query" | "body"): string | null {
@@ -318,14 +319,19 @@ async function createPersona(ctx: ApiCtx): Promise<void> {
   const body = isObj(ctx.body) ? ctx.body : {};
   const slack = body.slack;
   const hasSharedSetup = body.access !== undefined || slack !== undefined;
-  if (!hasSharedSetup) return respond(ctx, await personas.create(principalId, ctx.body), "persona", 201);
+  const createAudited = async () => {
+    const result = await personas.create(principalId, ctx.body);
+    if (result.status === "ok") auditPersona(ctx, principalId, result.value.id, "persona.create", result.value.id);
+    respond(ctx, result, "persona", 201);
+  };
+  if (!hasSharedSetup) return createAudited();
   if (slack !== undefined && (!isObj(slack) || slack.createChannel === undefined))
     return sendJson(ctx.res, 400, { error: "invalid", message: "slack.createChannel is required" });
 
   const checked = await personas.validateCreate(principalId, body);
   if (checked.status !== "ok") return respond(ctx, checked, "persona");
   if (!(await requirePinnedScopeMembership(ctx, principalId, checked.value.access))) return;
-  if (slack === undefined) return respond(ctx, await personas.create(principalId, ctx.body), "persona", 201);
+  if (slack === undefined) return createAudited();
 
   const provisioned = await provisionPersonaSlackChannel(
     {
@@ -350,6 +356,7 @@ async function createPersona(ctx: ApiCtx): Promise<void> {
     if ("personaResult" in provisioned) return respond(ctx, provisioned.personaResult, "persona");
     return sendJson(ctx.res, provisioned.status, { error: provisioned.error, message: provisioned.message });
   }
+  auditPersona(ctx, principalId, provisioned.persona.id, "persona.create", provisioned.persona.id);
   return sendJson(ctx.res, 201, {
     persona: provisioned.persona,
     slackChannel: provisioned.slackChannel,
@@ -373,7 +380,10 @@ async function routePersona(ctx: ApiCtx): Promise<void> {
   const personas = service(ctx);
   const principalId = personas && principalOf(ctx, "body");
   if (!personas || !principalId) return;
-  respond(ctx, await personas.route(tenantOf(ctx), principalId, isObj(ctx.body) ? ctx.body.draft : undefined), null);
+  const routed = await personas.route(tenantOf(ctx), principalId, isObj(ctx.body) ? ctx.body.draft : undefined);
+  if (routed.status === "ok")
+    audit(ctx, { principalId, action: "persona.route", resource: "personas", scopeLabel: orgScope(ctx.deps) });
+  respond(ctx, routed, null);
 }
 
 async function resolvePersonaIconUrl(ctx: ApiCtx, icon: Icon | undefined): Promise<string | undefined> {
@@ -403,6 +413,7 @@ async function updatePersona(ctx: ApiCtx): Promise<void> {
   const principalId = personas && principalOf(ctx, "body");
   if (!personas || !principalId || !requirePersonaManagement(ctx, principalId)) return;
   const result = await personas.update(principalId, ctx.params.id!, ctx.body);
+  if (result.status === "ok") auditPersona(ctx, principalId, ctx.params.id!, "persona.update", ctx.params.id!);
   if (result.status === "ok" && isObj(ctx.body) && "icon" in ctx.body && result.value.icon) {
     const slackIconWarning = await syncPersonaSlackIcon(ctx, result.value.id, result.value.icon, principalId);
     if (slackIconWarning) return sendJson(ctx.res, 200, { persona: result.value, slackIconWarning });
@@ -419,7 +430,8 @@ async function deletePersona(ctx: ApiCtx): Promise<void> {
   const principalId = personas && principalOf(ctx, "body");
   if (!personas || !principalId || !requirePersonaManagement(ctx, principalId)) return;
   const id = ctx.params.id!;
-  if (!(await actionApproved(ctx, { summary: `Delete persona ${id}` }))) return;
+  const t = translator(supportedLanguage(ctx.deps.defaultLanguage));
+  if (!(await actionApproved(ctx, { summary: t("Delete persona {id}", { id }) }))) return;
   const result = await personas.remove(tenantOf(ctx), principalId, id, (grantId) =>
     auditPersona(ctx, principalId, id, "keychain.revoke", grantId),
   );
@@ -469,6 +481,7 @@ async function restorePersonaVersion(ctx: ApiCtx): Promise<void> {
   if (version === undefined)
     return sendJson(ctx.res, 400, { error: "bad_request", message: "version must be a positive integer" });
   const result = await personas.restore(principalId, ctx.params.id!, version);
+  if (result.status === "ok") auditPersona(ctx, principalId, ctx.params.id!, "persona.restore", ctx.params.id!);
   if (result.status === "ok" && result.value.icon) {
     const slackIconWarning = await syncPersonaSlackIcon(ctx, result.value.id, result.value.icon, principalId);
     if (slackIconWarning) return sendJson(ctx.res, 200, { persona: result.value, slackIconWarning });
@@ -522,6 +535,7 @@ async function setPersonaAccess(ctx: ApiCtx): Promise<void> {
       : await personas.setAccess(principalId, id, access);
     if (result.status !== "ok") return respond(ctx, result, "access");
     if (chatBot) auditPersona(ctx, principalId, id, "persona.grant_chat", scopeId("persona", chatBot));
+    else auditPersona(ctx, principalId, id, "persona.access.set", id);
     respond(ctx, { status: "ok", value: await labelPersonaAccess(ctx, principalId, result.value) }, "access");
   });
 }
@@ -542,7 +556,8 @@ async function attachCredential(ctx: ApiCtx): Promise<void> {
   const body = isObj(ctx.body) ? ctx.body : {};
   const credentialId = body.credentialId;
   const id = ctx.params.id!;
-  const summary = `Lend credential ${String(credentialId)} to persona ${id}`;
+  const t = translator(supportedLanguage(ctx.deps.defaultLanguage));
+  const summary = t("Lend credential {credentialId} to persona {id}", { credentialId: String(credentialId), id });
   if (!(await actionApproved(ctx, { summary }))) return;
   await withPersonaAccessLock(ctx, id, async () => {
     if (body.confirmPublicCredentialAccess !== true && typeof credentialId === "string" && credentialId) {
@@ -610,19 +625,30 @@ async function setSessionPersona(ctx: ApiCtx): Promise<void> {
   if (personaId !== null && (typeof personaId !== "string" || !personaId))
     return sendJson(ctx.res, 400, { error: "bad_request", message: "personaId (string or null) required" });
   const scope = await resolvePersonaReadScope(ctx, principalId);
-  respond(ctx, await personas.assign(principalId, viewed.session, personaId, scope.onlyScopes), "persona");
+  const result = await personas.assign(principalId, viewed.session, personaId, scope.onlyScopes);
+  if (result.status === "ok")
+    audit(ctx, {
+      principalId,
+      action: "session.persona.set",
+      resource: sessionId,
+      scopeLabel: viewed.session.scopeId,
+      detail: personaId ?? "none",
+    });
+  respond(ctx, result, "persona");
 }
 
 async function authorizePersonaSlack(
   ctx: ApiCtx,
   principalId: string,
+  access: "status" | "install",
 ): Promise<{ id: string; name: string; description: string; icon?: Icon } | null> {
   const personas = service(ctx);
   if (!personas || !requirePersonaManagement(ctx, principalId)) return null;
   const id = ctx.params.id!;
   const detail = await personas.detail(principalId, id);
   if (detail.status === "ok") {
-    if (detail.value.role === "owner" || (await isOrgAdmin(ctx, principalId))) {
+    const ownerReadsStatus = access === "status" && detail.value.role === "owner";
+    if (ownerReadsStatus || (await isOrgAdmin(ctx, principalId))) {
       return {
         id: detail.value.id,
         name: detail.value.name,
@@ -630,7 +656,11 @@ async function authorizePersonaSlack(
         icon: detail.value.icon,
       };
     }
-    sendJson(ctx.res, 403, { error: "forbidden", message: "only an org admin or persona owner can manage Slack apps" });
+    sendJson(ctx.res, 403, {
+      error: "forbidden",
+      message:
+        access === "status" ? "only an org admin or persona owner can manage Slack apps" : "org admin access required",
+    });
     return null;
   }
   respond(ctx, detail, "persona");
@@ -640,7 +670,7 @@ async function authorizePersonaSlack(
 async function getPersonaSlack(ctx: ApiCtx): Promise<void> {
   const principalId = principalOf(ctx, "query");
   if (!principalId) return;
-  const persona = await authorizePersonaSlack(ctx, principalId);
+  const persona = await authorizePersonaSlack(ctx, principalId, "status");
   if (!persona) return;
   sendJson(ctx.res, 200, await ctx.deps.slackInstallation.appStatus(persona.id, persona.name));
 }
@@ -648,7 +678,7 @@ async function getPersonaSlack(ctx: ApiCtx): Promise<void> {
 async function createPersonaSlack(ctx: ApiCtx): Promise<void> {
   const principalId = principalOf(ctx, "body");
   if (!principalId) return;
-  const persona = await authorizePersonaSlack(ctx, principalId);
+  const persona = await authorizePersonaSlack(ctx, principalId, "install");
   if (!persona) return;
   const body = isObj(ctx.body) ? ctx.body : {};
   let configToken: string | undefined;
@@ -684,7 +714,7 @@ async function createPersonaSlack(ctx: ApiCtx): Promise<void> {
 async function putPersonaSlack(ctx: ApiCtx): Promise<void> {
   const principalId = principalOf(ctx, "body");
   if (!principalId) return;
-  const persona = await authorizePersonaSlack(ctx, principalId);
+  const persona = await authorizePersonaSlack(ctx, principalId, "install");
   if (!persona) return;
   const body = isObj(ctx.body) ? ctx.body : {};
   const botToken = typeof body.botToken === "string" ? body.botToken : "";
@@ -711,7 +741,7 @@ async function putPersonaSlack(ctx: ApiCtx): Promise<void> {
 async function deletePersonaSlack(ctx: ApiCtx): Promise<void> {
   const principalId = principalOf(ctx, "body");
   if (!principalId) return;
-  const persona = await authorizePersonaSlack(ctx, principalId);
+  const persona = await authorizePersonaSlack(ctx, principalId, "install");
   if (!persona) return;
   const deleteRemote =
     ctx.url.searchParams.get("deleteRemote") === "true" || (isObj(ctx.body) && ctx.body.deleteRemote === true);

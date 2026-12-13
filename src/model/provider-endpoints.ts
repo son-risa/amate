@@ -46,8 +46,8 @@ export function parseProviderBaseUrl(envName: string, value: string): string {
   if (url.protocol !== "http:" && url.protocol !== "https:")
     throw new Error(`${envName} must be an http(s) URL, got ${url.protocol}//`);
   if (url.username || url.password) throw new Error(`${envName} must not contain credentials`);
-  if (url.search) throw new Error(`${envName} must not contain a query string`);
-  if (url.hash) throw new Error(`${envName} must not contain a fragment`);
+  if (trimmed.includes("?")) throw new Error(`${envName} must not contain a query string`);
+  if (trimmed.includes("#")) throw new Error(`${envName} must not contain a fragment`);
   return trimmed;
 }
 

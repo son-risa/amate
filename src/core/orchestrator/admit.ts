@@ -8,6 +8,7 @@ import { isSubagentThreadRef } from "../../sessions/session-syscalls.ts";
 import { isSharedChat, sharedChatRequest } from "../../sessions/shared-chat.ts";
 import { scopeId as toScopeId, type ScopeId, type Session, type TurnResult } from "../../types.ts";
 import { errMessage, swallowAs } from "../../util/errors.ts";
+import type { Translate } from "../../util/i18n.ts";
 import type { OrchestratorDeps, OrchestratorInput } from "./types.ts";
 import type { Tenant } from "../../tenants/context.ts";
 
@@ -117,6 +118,7 @@ export async function admitAudienceAndBudget(
   actor: Actor,
   surface: ReturnType<OrchestratorDeps["surfaces"]["get"]>,
   external: boolean,
+  t: Translate,
 ): Promise<TurnResult | undefined> {
   if (conversation.kind !== "dm" && !deps.identity.audienceIsAllInternal(conversation.audience)) {
     const externalAllowed =
@@ -137,7 +139,10 @@ export async function admitAudienceAndBudget(
     if (!b.allowed) {
       return {
         status: "refused",
-        reason: `budget exceeded ($${b.spentUsd.toFixed(2)} of $${b.limitUsd}); try again later`,
+        reason: t("budget exceeded ({spent} of {limit}); try again later", {
+          spent: `$${b.spentUsd.toFixed(2)}`,
+          limit: `$${b.limitUsd}`,
+        }),
       };
     }
   }

@@ -1,4 +1,4 @@
-import { externalSlackCapabilityAllowed } from "./external-slack-capability.ts";
+import { verifyCapability } from "./capability-gate.ts";
 import { MemoryDisclosureDenied } from "../memory/disclosure.ts";
 import { MemoryFactsMissing, MemoryForgetRefused } from "../memory/facts.ts";
 import { nameRequest, reportBackendError, withRequestContext } from "../../plugins/chassis/src/error-reporting.ts";
@@ -22,9 +22,10 @@ import {
   SOURCE_AUTH_REPLAY_WINDOW_MS,
   type SourceAuth,
 } from "../auth/source-auth.ts";
-import { CONTROL_PLANE_AUD, scopeAuthorizationClaims, type CapabilityClaims } from "../auth/capability-token.ts";
+import { CONTROL_PLANE_AUD, type CapabilityClaims } from "../auth/capability-token.ts";
+import { ADMIN_PRIVATE_READ } from "../auth/self-read-audience.ts";
 import { bootTenant } from "../tenants/boot.ts";
-import { capabilityToken, identityTenant, requestCapability, withRequestTenant } from "./request-tenant.ts";
+import { capabilityToken, identityTenant, withRequestTenant } from "./request-tenant.ts";
 import type { Tenant } from "../tenants/context.ts";
 import { inboundKey, withInboundTenant } from "./inbound-tenant.ts";
 import { verifyPortalIdentity, PORTAL_IDENTITY_HEADER, type PortalIdentity } from "../auth/portal-identity.ts";
@@ -87,7 +88,7 @@ async function capabilityAdminDenied(
       (!carriesPersonAuthority(claims) ||
         (await config.resolveSharingPostureDurable(scopeId("personal", claims.actorId), claims.scopeId)) !== "open")
     ) {
-      return "this admin read returns private content — ask the agent in a DM";
+      return ADMIN_PRIVATE_READ;
     }
   }
   return null;
@@ -106,6 +107,7 @@ interface GateResult {
   body: unknown;
   capability: CapabilityClaims | null;
   actor: PortalIdentity | null;
+  pathname: string;
   recheckBrowserSession?: () => Promise<{ status: 401 | 403 | 503; error: string; message: string } | null>;
 }
 
@@ -129,81 +131,6 @@ declare module "fastify" {
 }
 
 const rawBodies = new WeakMap<IncomingMessage, string>();
-
-async function verifyCapability(
-  req: IncomingMessage,
-  res: ServerResponse,
-  { app, deps, capabilityKeys }: Wiring,
-  method: string,
-  pathname: string,
-  required: { aud: string; bearer?: true } | null,
-  tenant: Tenant | undefined,
-): Promise<CapabilityClaims | null> {
-  const requiredAud = required?.aud ?? null;
-  const capToken = capabilityToken(req, required?.bearer === true);
-  if (!capToken) {
-    sendJson(res, 401, { error: "unauthorized", message: `${requiredAud} capability token required` });
-    return null;
-  }
-  const capability = await requestCapability(req, capToken, capabilityKeys);
-  if (!capability) {
-    sendJson(res, 401, { error: "unauthorized", message: "invalid or expired capability token" });
-    return null;
-  }
-  if (!tenant || capability.tenant !== tenant.id) {
-    sendJson(res, 401, { error: "unauthorized", message: "capability token does not belong to this tenant" });
-    return null;
-  }
-  if (
-    capability.externalSlack &&
-    !(
-      capability.aud === "credential-broker" &&
-      ((method === "POST" && pathname === "/v1/credentials/broker") ||
-        ((method === "GET" || method === "POST") && pathname.startsWith("/v1/credentials/git/")))
-    )
-  ) {
-    sendJson(res, 403, { error: "forbidden", message: "This operation requires a private conversation." });
-    return null;
-  }
-  if (deps.identity) {
-    await deps.identity.refresh();
-    if (deps.identity.classify(capability.actorId).type !== "internal") {
-      sendJson(res, 401, { error: "unauthorized", message: "principal is no longer active" });
-      return null;
-    }
-  }
-  if (capability.deployment !== undefined) {
-    const publishedApp = await app.getApp(capability.deployment);
-    if (
-      !publishedApp ||
-      publishedApp.id !== capability.deployment ||
-      publishedApp.status !== "running" ||
-      publishedApp.createdBy !== capability.actorId
-    ) {
-      sendJson(res, 401, { error: "unauthorized", message: "the published app behind this token is not running" });
-      return null;
-    }
-  }
-  if (
-    !(capability.externalSlack
-      ? tenant !== undefined && (await externalSlackCapabilityAllowed(tenant, capability, deps))
-      : await app.authorizesCapabilityScope(scopeAuthorizationClaims(capability)))
-  ) {
-    sendJson(res, 403, {
-      error: "forbidden",
-      message: "the acting user is not currently authorized for this conversation",
-    });
-    return null;
-  }
-  if (requiredAud && capability.aud !== requiredAud) {
-    sendJson(res, 403, {
-      error: "forbidden",
-      message: `this route requires a capability token with audience "${requiredAud}"`,
-    });
-    return null;
-  }
-  return capability;
-}
 
 const EPHEMERAL_READ_POST_PATHS = new Set(["/v1/search", "/v1/memory/search"]);
 
@@ -262,14 +189,14 @@ async function gate(
       res,
       signingKeys,
       auth,
-      canonicalPayload(method, pathname + new URL(req.url ?? "/", "http://localhost").search, raw),
+      canonicalPayload(method, url.pathname + rawUrl(req).search, raw),
       method !== "GET",
       allowUnsignedSourceAuth,
     ))
   ) {
     return null;
   }
-  if (!route) return { body: {}, capability, actor: null };
+  if (!route) return { body: {}, capability, actor: null, pathname };
   let body: unknown = {};
   if (raw) {
     try {
@@ -390,7 +317,7 @@ async function gate(
           return null;
         }
       : undefined;
-  return { body, capability, actor, ...(recheckBrowserSession ? { recheckBrowserSession } : {}) };
+  return { body, capability, actor, pathname, ...(recheckBrowserSession ? { recheckBrowserSession } : {}) };
 }
 
 function assertedActorValues(field: string, url: URL, body: unknown): unknown[] {
@@ -491,6 +418,14 @@ function paramsSchema(path: string): object {
   };
 }
 
+function routedPathname(request: FastifyRequest): string {
+  const params = request.params as Record<string, string>;
+  return request.routeOptions
+    .url!.split("/")
+    .map((seg) => (seg.startsWith(":") ? encodeURIComponent(params[seg.slice(1)]!) : seg))
+    .join("/");
+}
+
 function buildFastify(wiring: Wiring, server: Server): { fastify: FastifyInstance; routing: RequestListener } {
   const matchRoutes = apiRoutes.filter(
     (route): route is Route<ApiCtx> & { match: (m: string, p: string) => boolean } => !("path" in route),
@@ -570,13 +505,18 @@ function buildFastify(wiring: Wiring, server: Server): { fastify: FastifyInstanc
       request.raw,
       requestTenants.get(request.raw)?.tenant ? wiring.deps.identity : undefined,
     );
+    if (Object.values(request.params as Record<string, string>).includes("")) {
+      reply.hijack();
+      sendJson(reply.raw, 404, { error: "not_found", message: `${request.raw.method ?? "GET"} ${url.pathname}` });
+      return;
+    }
     const raw = rawBodies.get(request.raw) ?? "";
     const result = await gate(
       request.raw,
       reply.raw,
       wiring,
       request.raw.method ?? "GET",
-      url.pathname,
+      routedPathname(request),
       url,
       raw,
       request.routeOptions.config.route,
@@ -601,6 +541,7 @@ function buildFastify(wiring: Wiring, server: Server): { fastify: FastifyInstanc
     );
     const ctx: ApiCtx = {
       ...baseCtx(request.raw, reply.raw, wiring, url),
+      pathname: g.pathname,
       body: g.body,
       capability: g.capability,
       actor: g.actor,

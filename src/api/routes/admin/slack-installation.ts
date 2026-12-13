@@ -108,38 +108,40 @@ export async function putSlackInstallation(ctx: ApiCtx): Promise<void> {
   const botToken = typeof body.botToken === "string" ? body.botToken.trim() : "";
   const appToken = typeof body.appToken === "string" ? body.appToken.trim() : "";
   const signingSecret = typeof body.signingSecret === "string" ? body.signingSecret.trim() : "";
+  let status;
   try {
-    if (signingSecret && !appToken) {
-      const prov = await ctx.deps.slackInstallation.attachHttpApp({
-        botToken,
-        signingSecret,
-        updatedBy: actor.id,
-      });
-      audit(ctx, {
-        principalId: actor.id,
-        action: "slack-installation.update",
-        resource: "slack-installation",
-        scopeLabel: scope,
-      });
-      return sendJson(ctx.res, 200, { ...prov, configured: true, managed: true, source: "admin" });
-    }
-    const workspace = await validateSlackInstallation(
-      botToken,
-      appToken,
-      ctx.deps.slackInstallationFetch,
-      ctx.deps.slackInstallationSocketAppId,
-    );
-    const status = await ctx.deps.slackInstallation.set({ botToken, appToken, ...workspace, updatedBy: actor.id });
-    audit(ctx, {
-      principalId: actor.id,
-      action: "slack-installation.update",
-      resource: "slack-installation",
-      scopeLabel: scope,
-    });
-    return sendJson(ctx.res, 200, { ...status, source: "admin" });
+    status =
+      signingSecret && !appToken
+        ? {
+            ...(await ctx.deps.slackInstallation.attachHttpApp({
+              botToken,
+              signingSecret,
+              updatedBy: actor.id,
+            })),
+            configured: true,
+            managed: true,
+          }
+        : await ctx.deps.slackInstallation.set({
+            botToken,
+            appToken,
+            ...(await validateSlackInstallation(
+              botToken,
+              appToken,
+              ctx.deps.slackInstallationFetch,
+              ctx.deps.slackInstallationSocketAppId,
+            )),
+            updatedBy: actor.id,
+          });
   } catch (error) {
     return sendJson(ctx.res, 400, { error: "invalid_slack_installation", message: errMessage(error) });
   }
+  audit(ctx, {
+    principalId: actor.id,
+    action: "slack-installation.update",
+    resource: "slack-installation",
+    scopeLabel: scope,
+  });
+  return sendJson(ctx.res, 200, { ...status, source: "admin" });
 }
 
 export async function deleteSlackInstallation(ctx: ApiCtx): Promise<void> {
@@ -191,7 +193,8 @@ export async function getSlackEmojiList(ctx: ApiCtx): Promise<void> {
 }
 
 export async function startSlackInstallation(ctx: ApiCtx): Promise<void> {
-  const actor = await authorizeSlackConnect(ctx, orgScope(ctx.deps));
+  const scope = orgScope(ctx.deps);
+  const actor = await authorizeSlackConnect(ctx, scope);
   if (!actor) return;
   if (!ctx.deps.managedSlack) return sendJson(ctx.res, 404, { error: "not_configured" });
   try {
@@ -199,6 +202,13 @@ export async function startSlackInstallation(ctx: ApiCtx): Promise<void> {
     if (step !== "setup" && step !== "install") return sendJson(ctx.res, 400, { error: "invalid_step" });
     const origin = ctx.req.headers.origin;
     const result = await ctx.deps.managedSlack.start(step, typeof origin === "string" ? origin : undefined);
+    audit(ctx, {
+      principalId: actor.id,
+      action: "slack-installation.managed-start",
+      resource: "slack-installation",
+      scopeLabel: scope,
+      detail: JSON.stringify({ step }),
+    });
     return sendJson(ctx.res, 200, result);
   } catch (error) {
     reportFailure("slack-installation: start", error);

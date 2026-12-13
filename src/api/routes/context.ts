@@ -230,7 +230,7 @@ async function notVisible(ctx: Pick<BaseCtx, "res" | "app">, actorId: string, la
     error: known ? "not_visible" : "identity_unverified",
     message: known
       ? `I can only read a private channel you're in, and I can't confirm you're in ${label}.`
-      : `I can't confirm your identity in this workspace — your login may not be linked to Slack — so I can't check whether you're in ${label}. Connecting / signing in with Slack should fix it.`,
+      : `I can't confirm your identity in this workspace — your sign-in may not be linked to Slack — so I can't check whether you're in ${label}. Connecting / signing in with Slack should fix it.`,
   });
 }
 

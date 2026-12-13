@@ -3,13 +3,14 @@ import { LRUCache } from "lru-cache";
 import { swallow } from "../util/errors.ts";
 import { slackHistoryRateLimitMessage } from "./history-rate-limit.ts";
 import { parseDeliveryTarget } from "./lib.ts";
+import type { Translate } from "../util/i18n.ts";
 
 interface Recipient {
   target: string;
   user: string;
 }
 
-export function createSlackRateLimitNotice(opts: { managed?: boolean; setupUrl?: string; client?: any }) {
+export function createSlackRateLimitNotice(opts: { managed?: boolean; setupUrl?: string; client?: any; t: Translate }) {
   const recentlyNotified = new LRUCache<string, true>({ max: 1000, ttl: 60_000, ttlResolution: 0 });
   const active = new AsyncLocalStorage<{ client: any; recipient: Recipient; sent: boolean } | undefined>();
   return {

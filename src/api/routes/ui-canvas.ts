@@ -219,6 +219,12 @@ async function observeResult(ctx: ApiCtx): Promise<void> {
     result: { content: "web UI snapshot", structured: b.snapshot },
     dedupeKey: `ui-observe:${run.id}:${params.callId}`,
   });
+  audit(ctx, {
+    principalId,
+    action: "ui.observe.result",
+    resource: `run:${run.id}`,
+    scopeLabel: scopeId("personal", principalId),
+  });
   return sendJson(res, 200, { ok: true });
 }
 
@@ -293,6 +299,12 @@ async function userCanvas(ctx: ApiCtx): Promise<void> {
   const patch = b.dismiss === true ? null : { pinned: b.pinned as boolean };
   const canvas = await writeUiCanvas(deps.uiState, principalId, sessionId, patch);
   if (patch && !canvas) return sendJson(res, 404, { error: "not_found" });
+  audit(ctx, {
+    principalId,
+    action: patch ? "ui.canvas.pin" : "ui.canvas.dismiss",
+    resource: sessionId === ALWAYS_ON_CANVAS ? "ui:always-on" : `session:${sessionId}`,
+    scopeLabel: scopeId("personal", principalId),
+  });
   if (target.kind === "session")
     signalBrowser(ctx, { actorId: principalId, sessionId, threadRef: target.threadRef }, { kind: "canvas" });
   return sendJson(res, 200, { canvas: canvasSummary(canvas) });

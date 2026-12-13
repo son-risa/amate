@@ -1,3 +1,4 @@
+import { supportedLanguage, translator } from "./util/i18n.ts";
 import { createMergeQuestionStore } from "./auto-pilot/merge-questions.ts";
 import type { ReviewRecord } from "./auto-pilot/review.ts";
 import { assertReviewFits } from "./auto-pilot/service.ts";
@@ -54,7 +55,11 @@ import type { TaskAckState } from "./slack/task-ack.ts";
 import { createLoopIngress, type LoopIngressService, type LoopIngress, type IngressDelivery } from "./loops/ingress.ts";
 import { createGmailPushClient } from "./loops/gmail-push.ts";
 import { createGatewayCatalog } from "./model/gateway-catalog.ts";
-import { createSuggestedActivityService, type SuggestedActivityProfile } from "./suggestions/activities.ts";
+import {
+  createSuggestedActivityService,
+  suggestedActivitiesTitle,
+  type SuggestedActivityProfile,
+} from "./suggestions/activities.ts";
 import { createTodoService, type TodoProfile } from "./suggestions/todos.ts";
 import { createMemoryTidyService, withMemoryTidy, type MemoryTidyProfile } from "./memory/tidy.ts";
 import { createRuntimeService } from "./agent/runtime-control.ts";
@@ -106,8 +111,10 @@ import { createPostgresUserStore } from "./identity/user-store.ts";
 import type { SlackAccountLink, ComposioReturn } from "./api/routes/composio.ts";
 import { installPrincipalLinks } from "./directory/person.ts";
 import type { ExternalMember } from "./identity/external-members.ts";
+import { createIdpAccounts } from "./admin/invite-email.ts";
 import { resendMailer } from "../plugins/chassis/src/resend.ts";
 import { configStoreMaps, createConfigStore } from "./resolution/config-store.ts";
+import { resolveBranding } from "./resolution/branding.ts";
 import { createResolutionService } from "./resolution/resolution-service.ts";
 import { createAclStore } from "./acl/acl-store.ts";
 import { createPostgresGrantStore } from "./acl/postgres-grant-store.ts";
@@ -136,6 +143,7 @@ import type { Cron, Monitor, Webhook } from "./triggers/types.ts";
 import type { Loop, LoopItem, LoopOutput, ShipGrant } from "./loops/types.ts";
 import type { SurfaceContextRequest } from "./reach/reach.ts";
 import { personalScope, scopeId } from "./types.ts";
+import { ownerGone } from "./triggers/run-trigger.ts";
 import { createPostgresAuditLog } from "./admin/postgres-audit-log.ts";
 import { createPostgresAppPageViewLog, type AppPageViewLog } from "./deploy/page-views.ts";
 import type { BudgetTracker } from "./ratelimit/budget.ts";
@@ -516,6 +524,7 @@ export interface Core extends ReturnType<typeof coreSettings>, AppDeps {
   oauthFlows: OAuthFlowStore;
   secretDrops: SecretDropStore;
   modelGatewayTransport?: ModelGatewayTransportConfig;
+  browserModelBudget: BudgetTracker | undefined;
   modelRoutes: ModelRoutes;
   modelVerifier: ModelVerifier;
   memoryRegistry: MemoryRegistryStore;
@@ -588,7 +597,7 @@ function coreSettings(config: Config, sandbox: Sandbox, drain: DrainController) 
     portalIdentitySecret: config.portalIdentitySecret,
     trustedOidcIssuer: config.trustedOidcAdminIssuer,
     requireSignedPortalIdentity: config.requireSignedPortalIdentity,
-    brandingDefault: config.brandingDefault,
+    ...(config.brandingDefault ? { brandingDefault: config.brandingDefault } : {}),
     companySubscriptionAuth: companySubscriptionAuth(config),
     slackEventsPort: config.slackEventsPort,
     apiBaseUrl: config.apiBaseUrl,
@@ -602,6 +611,7 @@ function coreSettings(config: Config, sandbox: Sandbox, drain: DrainController) 
     deployAppsSessionSecret: config.deployAppsSessionSecret,
     deployAppsLoginUrl: config.deployAppsLoginUrl,
     deployAppsLoginPath: config.deployAppsLoginPath,
+    deployAppsReservedNames: config.deployAppsReservedNames,
     sandboxBackend: sandbox.profile.backend,
     egressDeclaredEnforcement: sandbox.profile.egressEnforcement ?? "none",
     egressEnforcement: effectiveEgressEnforcement(sandbox.profile, config),
@@ -661,10 +671,11 @@ export function buildApp(
     canManageScope?: CanManageScope;
     canUseSandboxScope?: CanManageScope;
     managesArtifactHome?: ManagesArtifactHome;
+    administers?: (tenant: Tenant, principalId: string, scope: ScopeId) => Promise<boolean>;
   } = {};
   const acl = createAclStore(createPostgresGrantStore(databaseUrl), {
-    manages: (principalId, scopeId, authoredBy) =>
-      membership.managesArtifactHome!(scopeId, authoredBy ?? "", principalId),
+    manages: (principalId, scope, authoredBy) => membership.managesArtifactHome!(scope, authoredBy ?? "", principalId),
+    administers: (tenant, principalId, scope) => membership.administers!(tenant, principalId, scope),
     resolveFiles: (refs) => files.resolveByIds(refs),
   });
   const pgArtifactMap = createPostgresMapFactory(databaseUrl);
@@ -760,7 +771,8 @@ export function buildApp(
   const layerSkillsDir = config.deploymentLayerDir ? resolve(deploymentLayer.dir, "skills") : undefined;
   const brokeredTools = deploymentLayer.brokeredTools;
   const orgScope = scopeId("org", config.orgId);
-  const auditLog = createPostgresAuditLog(databaseUrl);
+  const errors = withErrorReporting(createPostgresErrorLog(databaseUrl));
+  const auditLog = createPostgresAuditLog(databaseUrl, errors);
   const layerChanges = createPostgresNotifyBus<Record<string, never>>(
     databaseUrl,
     DEPLOYMENT_LAYER_CHANNEL,
@@ -782,6 +794,7 @@ export function buildApp(
         ]
       : [],
     published: () => layerChanges.emit({}),
+    errors,
     auditPersisted: (record) =>
       auditLog.recordOnce!(ambientTenant(), `deployment-layer:${orgScope}:${record.version}`, {
         at: record.updatedAt,
@@ -796,6 +809,15 @@ export function buildApp(
     advisoryLock,
     catalog: { scopeId: orgScope, skills: () => deploymentLayerStore.skills() },
     ...(config.skillSigningSecret ? { signingSecret: config.skillSigningSecret } : {}),
+    onTampered: (skill) =>
+      void auditLog.recordOnce!(ambientTenant(), `skill-signature-mismatch:${skill.id}:${skill.signature}`, {
+        at: Date.now(),
+        principalId: "system",
+        action: "skill.signature_mismatch",
+        resource: skill.id,
+        scopeLabel: skill.scopeId,
+        detail: JSON.stringify({ name: skill.manifest.name, version: skill.version }),
+      }).catch(swallowAs("skills: record a tampered skill", undefined)),
   });
   let deploymentLayerLoad: Promise<unknown> | null = null;
   const deploymentLayerReady = (): Promise<unknown> => (deploymentLayerLoad ??= deploymentLayerStore.hydrate());
@@ -888,7 +910,6 @@ export function buildApp(
     (scope) => memoryTidy.ensure(scope),
   );
   const mcpServers = createMcpServerStore(artifactMap<McpServer>("mcp_servers"));
-  const errors = withErrorReporting(createPostgresErrorLog(databaseUrl));
   const recordAmbientError = (event: Omit<ErrorEvent, "ts">, error?: unknown): void =>
     recordErrorInBinding(errors, event, error);
   const sandboxOnError = (
@@ -1348,6 +1369,7 @@ export function buildApp(
     key: credentialKey,
     secrets: secretStore,
     lock: advisoryLock,
+    ownerActive: async (ownerId) => !(await ownerGone(identity, ownerId, personalScope(ownerId))),
     refreshConnector: (() => {
       const base = makeRefresh({ resolveClient });
       return async (host: string, token: OAuthToken, ctx?: { accountType?: string; clientRef?: string }) => {
@@ -1468,7 +1490,10 @@ export function buildApp(
     ]),
   );
   const stopSettingsLoad = onTenantLoad(
-    () => loadTenantSettings(pgArtifactMap.pool).catch(reported("tenant load: hydrate tenant settings")),
+    () =>
+      loadTenantSettings(pgArtifactMap.pool)
+        .catch(reported("tenant load: hydrate tenant settings"))
+        .then(() => resolveBranding(configStore, scopeId("org", config.orgId), config.brandingDefault)),
     TENANT_SETTINGS_REFRESH_MS,
   );
   const refreshModels = async () => {
@@ -1968,6 +1993,7 @@ export function buildApp(
     memberOf: (principalId, scopes) =>
       currentSharedScopesOf({ managedGroups, directory, identity }, principalId, scopes),
     config: configStore,
+    ...(config.brandingDefault ? { brandingDefault: config.brandingDefault } : {}),
     settingModelId: async (scope) => {
       const settings = await readChatRuntimeSettings(configStore, runtimeOrgScope, scope, fallback);
       await hydrateRuntimeCandidates(settings.catalogModelIds, hydrateModelCatalog);
@@ -2005,6 +2031,8 @@ export function buildApp(
     identity.isInternal(identity.classify(actorId)) &&
     ((await isOrgAdmin(actorId)) || (await canWriteScope(actorId, scopeId)));
   membership.managesArtifactHome = managesArtifactHome;
+  membership.administers = (tenant, principalId, scope) =>
+    admin.canAdminister(tenant, identity.classify(principalId), scope);
   const deployGitSecret = config.signingSecret;
   const deployGitBase = config.apiBaseUrl;
   const deliveries = withOffChatRecipients(
@@ -2015,10 +2043,14 @@ export function buildApp(
       signInMembers: () => signInMembers({ identity, ...(emailAuthMembers?.length ? { emailAuthMembers } : {}) }),
     },
   );
-
+  const isMemberEmail = async (email: string): Promise<boolean> =>
+    (await vouchedInternalEmail(email)) ||
+    (identity.isInternal(identity.classify(email)) && identity.externalMember(email) !== undefined);
   const deployService = createDeployService({
     deliveries,
+    ...(config.defaultLanguage ? { defaultLanguage: config.defaultLanguage } : {}),
     deployAppsDomain: config.awsDeploy.appsDomain,
+    deployAppsReservedNames: config.deployAppsReservedNames,
     publicLinksAvailable: !!(config.awsDeploy.appsDomain && config.awsDeploy.gateSecret),
     publicWebUrl: config.publicWebUrl,
     deployStore,
@@ -2031,9 +2063,7 @@ export function buildApp(
     canReadScope,
     canWriteScope,
     externalSharingAllowed: (ownerScopeId) => externalAppSharingAllowed(featureFlags, ownerScopeId),
-    canManageEmail: async (email) =>
-      (await vouchedInternalEmail(email)) ||
-      (identity.isInternal(identity.classify(email)) && identity.externalMember(email) !== undefined),
+    canManageEmail: isMemberEmail,
     managesArtifactHome,
     isOrgAdmin,
     ...(deployGitSecret && deployGitBase
@@ -2347,6 +2377,7 @@ export function buildApp(
     capabilitySecret: config.capabilitySecret,
     capabilityTokenCompression: config.capabilityTokenCompression,
     apiBaseUrl: config.apiBaseUrl,
+    defaultLanguage: config.defaultLanguage,
     publicWebUrl: config.publicWebUrl,
     chatWebUrl: config.chatWebUrl,
     webhookPublicUrl: config.publicUrl,
@@ -2405,12 +2436,14 @@ export function buildApp(
     ? (sessionId: string): string | undefined =>
         uuidSchema.safeParse(sessionId).success ? adminSessionUrl(recoveryAdminBase, sessionId) : undefined
     : undefined;
+  const deploymentT = translator(supportedLanguage(config.defaultLanguage));
   const runResultRecovery = wireRunResultDeliveries(
     runs,
     deliveries,
     recoveryAdminUrlFor,
     sessions,
-    genericChatRunNotice,
+    genericChatRunNotice(deploymentT),
+    deploymentT,
   );
   const idempotency = createIdempotencyStore(
     createPostgresMap<IdempotencyRecord>(pgArtifactMap.pool, "idempotency", [], { versioned: false }),
@@ -2513,9 +2546,19 @@ export function buildApp(
     advisoryLock,
     monitors,
   };
+  const idpAccounts = config.idpInvite
+    ? createIdpAccounts(
+        config.idpInvite.url,
+        config.idpInvite.clientId,
+        config.idpInvite.clientSecret,
+        fetch,
+        config.idpInvite.assertion,
+      )
+    : undefined;
   const appDeps: AppDeps = {
     ...(config.genericChat?.webContinuation ? { linkedWebContinuation: { issuer: config.genericChat.issuer } } : {}),
     inviteMailer,
+    brandingDefault: config.brandingDefault,
     errors,
     settleTreeWakes: (root, botRunsOnly) => settleTreeWakes(subagentMail, root, botRunsOnly),
     teams,
@@ -2527,6 +2570,7 @@ export function buildApp(
     identity,
     users,
     publicWebUrl: config.publicWebUrl,
+    publicUrl: config.publicUrl,
     chatWebUrl: config.chatWebUrl,
     sessions,
     orchestrator,
@@ -2568,6 +2612,9 @@ export function buildApp(
     environments,
     deploy: deployService,
     deployAppsDomain: config.awsDeploy.appsDomain,
+    isMemberEmail,
+    idpAccounts,
+    defaultLanguage: config.defaultLanguage,
     appGitPrincipals: renderArtifacts,
     deploymentLayer,
     processes,
@@ -2618,6 +2665,7 @@ export function buildApp(
   const slackCore = createSlackCoreClient({
     shutdown: () => turnWaitShutdown.signal,
     identity,
+    t: deploymentT,
     memory,
     ...(keychainApprovals ? { keychainApprovals } : {}),
     surfaceCache,
@@ -2680,7 +2728,12 @@ export function buildApp(
       if (root) await settle(root);
     })().catch(swallowAs("session-state: terminal emit", undefined));
   });
-  watchReplyNotices({ bus: sessionStateBus, sessions, send: sendNotices });
+  watchReplyNotices({
+    bus: sessionStateBus,
+    sessions,
+    readersOf: (sessionId) => app.sessionReaders(sessionId),
+    send: sendNotices,
+  });
   let lastSignalPrune = 0;
   const returnSessionRun = (run: Run) =>
     advisoryLock.withLock("session-tree-admission", () => returnSubagentRun(subagentMail, run));
@@ -2698,7 +2751,7 @@ export function buildApp(
       afterId = batch.at(-1)!.id;
     }
   };
-  const genericChatNotices = config.genericChat ? createGenericChatNotices({ deliveries }) : null;
+  const genericChatNotices = config.genericChat ? createGenericChatNotices({ deliveries, t: deploymentT }) : null;
   const genericChatClient = config.genericChat ? createGenericChatClient(config.genericChat) : null;
   const genericChatIssuer = config.genericChat?.issuer;
   const genericChatAccountTenant =
@@ -2706,6 +2759,7 @@ export function buildApp(
   const genericChatTurns = genericChatClient
     ? createGenericChatTurns({
         app,
+        t: deploymentT,
         client: genericChatClient,
         blobs: slackCore,
         runs,
@@ -2737,6 +2791,7 @@ export function buildApp(
           onAction: createGenericChatApprovals({
             client: genericChatClient,
             app,
+            t: deploymentT,
             ...(keychainApprovals ? { keychainApprovals } : {}),
           }).invoke,
         })
@@ -2750,6 +2805,7 @@ export function buildApp(
             client: genericChatClient,
             blobs: slackCore,
             app,
+            t: deploymentT,
             ...(keychainApprovals ? { keychainApprovals } : {}),
           }),
           fail: (id, reason) => app.failDelivery(id, reason),
@@ -2848,8 +2904,8 @@ export function buildApp(
     run: runTriggered,
     directory,
     currentScopeMembers,
+    managesScope: canManageScope,
     managedGroups,
-    personas,
     sessions,
     resolveRecipient,
   };
@@ -2872,7 +2928,7 @@ export function buildApp(
   const inboxClients =
     keychain &&
     createSourceClients({
-      tokens: keychain,
+      tokens: connectorTokens,
       ...(config.slack?.apiUrl ? { slackApiUrl: config.slack.apiUrl } : {}),
     });
   const loopFire: LoopFireService = createLoopFireService({
@@ -2892,6 +2948,7 @@ export function buildApp(
             errors,
             fetch: createConversationFetcher(inboxClients),
             discover: createDiscoverer(inboxClients),
+            ...(config.defaultLanguage ? { language: config.defaultLanguage } : {}),
             model: {
               verdict: (system, prompt) => agent.oneShot?.(system, prompt, "decision") ?? Promise.resolve(undefined),
               draft: async (system, prompt) => {
@@ -2910,7 +2967,9 @@ export function buildApp(
     trigger: triggerDeps,
   });
   const loopIngress = createLoopIngress({
-    enabledFor: (owner) => featureFlags.enabled("inbox_loops", scopeId("personal", owner)),
+    enabledFor: async (owner) =>
+      !(await ownerGone(identity, owner, personalScope(owner))) &&
+      featureFlags.enabled("inbox_loops", scopeId("personal", owner)),
     sources: artifactMap<LoopIngress>("loop_ingress", ["loopId"]),
     deliveries: artifactMap<IngressDelivery>("loop_ingress_deliveries", ["queueKey"]),
     loops: loopStore,
@@ -2986,7 +3045,9 @@ export function buildApp(
     crons,
     scheduler,
     enabled: config.suggestedActivitiesEnabled === true,
+    title: suggestedActivitiesTitle(deploymentT),
     ...(config.suggestedActivitiesContext ? { context: config.suggestedActivitiesContext } : {}),
+    language: config.defaultLanguage,
   });
   const todos = createTodoService({ store: artifactMap<TodoProfile>("todo_profiles"), sessions, crons, scheduler });
   cronChanged.notify = (id) => scheduler.notifyChanged(id);
@@ -3090,9 +3151,12 @@ export function buildApp(
     : null;
   const ephemeralSessionSweeper = createSweeper(
     () =>
-      leaderLease.hold("ephemeral-sessions:retention", async () => {
+      leaderLease.hold("ephemeral-sessions:retention", async (lost) => {
+        let leaseLost = false;
+        void lost.then(() => (leaseLost = true));
         const purged = await app.purgeExpiredEphemeralSessions(Date.now() - EPHEMERAL_SESSION_TTL_MS, {
           deadline: Date.now() + LLM_CAPTURE_SWEEP_BUDGET_MS,
+          stop: () => leaseLost,
         });
         if (purged) console.log(`[ephemeral] purged ${purged} expired ephemeral session(s)`);
       }),
@@ -3411,6 +3475,7 @@ export function buildApp(
     modelGatewayTransport: gatewayTransport,
     modelRoutes,
     budget,
+    browserModelBudget: budget,
     modelVerifier,
     memoryRegistry,
     scheduler,

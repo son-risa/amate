@@ -1,3 +1,4 @@
+import { isDotSegment } from "../util/paths.ts";
 import { GmailApiError, gmailApi } from "./gmail-api.ts";
 
 export interface SentEmail {
@@ -38,7 +39,7 @@ export async function listSentEmails(
   const page = await get<{ messages?: { id: string }[]; nextPageToken?: string }>(`messages?${params}`);
   const profile = await get<{ emailAddress: string }>("profile");
   const messages: SentEmail[] = [];
-  const ids = page.messages ?? [];
+  const ids = (page.messages ?? []).filter(({ id }) => !isDotSegment(id));
   for (let i = 0; i < ids.length; i += 5) {
     const batch = await Promise.all(
       ids.slice(i, i + 5).map(async ({ id }) => {
@@ -81,6 +82,7 @@ export async function getSentEmail(
   SentEmail & { from: string; cc: string; body: string; rfcMessageId: string; html: boolean; attachments: string[] }
 > {
   const path = `messages/${encodeURIComponent(id)}?format=full`;
+  if (isDotSegment(id)) throw new GmailApiError(path, 404, 0, "");
   const message = await gmailApi(token, fetchImpl)<GmailMessage>(path, { timeoutMs: 15_000 });
   if (!message.labelIds?.includes("SENT")) throw new GmailApiError(path, 404, 0, "");
   const header = (name: string): string =>

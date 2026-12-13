@@ -17,6 +17,7 @@ import {
 } from "./lib.ts";
 import { applyAndLogReactions, cleanAgentReplyForSlack, updateSlackMessage } from "./messaging.ts";
 import { escapeSlackText } from "./mrkdwn.ts";
+import type { Translate } from "../util/i18n.ts";
 import type { SlackStatusCard } from "./session-status.ts";
 
 const noticeBlocks = (text: string): Array<Record<string, unknown>> => [
@@ -32,6 +33,7 @@ export function createSlackTurnTransport(at: {
   triggerTs: string;
   threadTs: string | undefined;
   reactable(): ReadonlySet<string>;
+  t: Translate;
   chatWebUrl?: string;
   appPersonaId: string | undefined;
   readSurfaceMessages?: SurfaceMessageReader;
@@ -53,6 +55,7 @@ export function createSlackTurnTransport(at: {
       ? { ...slackReplyArgs(channel, msg, threadTs, baseOpts), blocks: noticeBlocks(msg) }
       : slackPersonaReplyArgs(channel, msg, threadTs, {
           ...baseOpts,
+          t: at.t,
           chatWebUrl: at.chatWebUrl,
           ...(opts.note ? { footer: [plainContext(opts.note)] } : {}),
           hideOrigin: await personaContinues(at.readSurfaceMessages, { channel, threadTs }, opts.persona),
@@ -114,7 +117,7 @@ export function createSlackTurnTransport(at: {
           { surface: "slack-plugin", chat: channel },
           `files=${attachmentList(attachments)} reason=${errMessage(err)}`,
         );
-        return { failureNote: uploadFailureNote(err) };
+        return { failureNote: uploadFailureNote(err, at.t) };
       }
     },
     render: toSlackMrkdwn,

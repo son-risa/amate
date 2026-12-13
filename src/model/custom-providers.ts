@@ -2,7 +2,7 @@ import { isModelProvider, parseProviderBaseUrl } from "./provider-endpoints.ts";
 import { perTenant } from "../tenants/cache.ts";
 import { boundTenant } from "../tenants/context.ts";
 
-export const CUSTOM_PROVIDER_PROTOCOLS = ["openai", "openai-responses", "anthropic", "ollama"] as const;
+export const CUSTOM_PROVIDER_PROTOCOLS = ["openai", "openai-responses", "anthropic", "google", "ollama"] as const;
 export type CustomProviderProtocol = (typeof CUSTOM_PROVIDER_PROTOCOLS)[number];
 
 export interface CustomModelSpec {
@@ -24,6 +24,15 @@ export interface CustomProviderSpec {
 }
 
 const SLUG_RE = /^[a-z][a-z0-9-]+$/;
+const MODEL_TEXT_FORBIDDEN = /[|\r\n]/;
+
+export function isValidCustomModelText(text: string): boolean {
+  return !MODEL_TEXT_FORBIDDEN.test(text);
+}
+
+export function isValidCustomModelId(id: string): boolean {
+  return id !== "" && id === id.trim() && isValidCustomModelText(id);
+}
 
 export function validateCustomProviderSpec(spec: CustomProviderSpec): void {
   if (!SLUG_RE.test(spec.id)) {
@@ -40,8 +49,10 @@ export function validateCustomProviderSpec(spec: CustomProviderSpec): void {
   }
   const seen = new Set<string>();
   for (const m of spec.models) {
-    if (!m.id?.trim()) throw new Error("every model needs an id");
-    if (m.name !== undefined && typeof m.name !== "string") throw new Error(`model "${m.id}": name must be a string`);
+    if (typeof m.id !== "string" || !isValidCustomModelId(m.id))
+      throw new Error('every model needs an id without "|", line breaks or surrounding spaces');
+    if (m.name !== undefined && (typeof m.name !== "string" || !isValidCustomModelText(m.name)))
+      throw new Error(`model "${m.id}": name must not contain "|" or line breaks`);
     if (m.reasoning !== undefined && typeof m.reasoning !== "boolean")
       throw new Error(`model "${m.id}": reasoning must be a boolean`);
     if (seen.has(m.id)) throw new Error(`duplicate model id "${m.id}"`);
@@ -70,13 +81,14 @@ export interface CustomRuntimeModel {
   upstreamId: string;
   name: string;
   provider: string;
-  api: "openai-completions" | "openai-responses" | "anthropic-messages";
+  api: "openai-completions" | "openai-responses" | "anthropic-messages" | "google-generative-ai";
   baseUrl: string;
   reasoning: boolean;
   input: ("text" | "image")[];
   cost: { input: number; output: number; cacheRead: number; cacheWrite: number };
   contextWindow: number;
   maxTokens: number;
+  compat?: { supportsStore: false };
 }
 
 const CUSTOM_MODEL_PREFIX = "custom/";
@@ -87,7 +99,12 @@ const DEFAULT_MAX_TOKENS = 8_192;
 function customProviderApi(protocol: CustomProviderProtocol): CustomRuntimeModel["api"] {
   if (protocol === "anthropic") return "anthropic-messages";
   if (protocol === "openai-responses") return "openai-responses";
+  if (protocol === "google") return "google-generative-ai";
   return "openai-completions";
+}
+
+function customProviderCompat(protocol: CustomProviderProtocol): Pick<CustomRuntimeModel, "compat"> {
+  return protocol === "openai" ? { compat: { supportsStore: false } } : {};
 }
 
 export function customProviderEndpoint(provider: Pick<CustomProviderSpec, "protocol" | "baseUrl">): string {
@@ -107,6 +124,7 @@ function toRuntimeModel(provider: CustomProviderSpec, m: CustomModelSpec): Custo
     cost: { input: m.input ?? 0, output: m.output ?? 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: m.contextWindow ?? DEFAULT_CONTEXT_WINDOW,
     maxTokens: m.maxTokens ?? DEFAULT_MAX_TOKENS,
+    ...customProviderCompat(provider.protocol),
   };
 }
 
@@ -162,6 +180,7 @@ export function customModelsJson(): { providers: Record<string, unknown> } | und
           name: spec.name,
           baseUrl: customProviderEndpoint(spec),
           api: customProviderApi(spec.protocol),
+          ...customProviderCompat(spec.protocol),
           models: [...registry.values()]
             .filter((m) => m.provider === spec.id)
             .map(({ id, name, reasoning, contextWindow, maxTokens, cost }) => ({

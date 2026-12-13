@@ -3,39 +3,45 @@ import { unfinishedTurnText, userFacingFailureClause } from "../../core/failure-
 import { reachEnqueue } from "../../reach/reach.ts";
 import type { Run } from "../../runs/run-store.ts";
 import type { Destination, TurnResult } from "../../types.ts";
-
-import { AWAITING_APPROVAL } from "../approval-cards.ts";
+import type { Translate } from "../../util/i18n.ts";
+import type { RunNotice } from "../../delivery/run-result-delivery.ts";
 import { drivenLive } from "../turn-flow.ts";
 import { GENERIC_CHAT } from "./protocol.ts";
+import { pendingApprovalNote } from "../refusals.ts";
 
-function noticeText(result: Partial<TurnResult>, cards = false): string | undefined {
+function noticeText(t: Translate, result: Partial<TurnResult>, cards = false): string | undefined {
   if (result.status === "pending_approval")
-    return cards && result.pendingApprovals?.length ? undefined : (result.reason ?? AWAITING_APPROVAL);
+    return cards && result.pendingApprovals?.length ? undefined : pendingApprovalNote(result, t);
   if (result.status === "refused" && result.refusalKind !== "approval_denied")
-    return unfinishedTurnText(userFacingFailureClause(result));
+    return unfinishedTurnText(userFacingFailureClause(result, t), t);
   return undefined;
 }
 
-export function genericChatRunNotice(run: Run): string | undefined {
-  if (
-    run.request.surface !== GENERIC_CHAT ||
-    run.request.origin.kind !== "human" ||
-    drivenLive(run.request) ||
-    !run.result
-  )
-    return undefined;
-  return noticeText(run.result, run.request.liveReplies === true);
+export function genericChatRunNotice(t: Translate): RunNotice {
+  return (run: Run) => {
+    if (
+      run.request.surface !== GENERIC_CHAT ||
+      run.request.origin.kind !== "human" ||
+      drivenLive(run.request) ||
+      !run.result
+    )
+      return undefined;
+    return noticeText(t, run.result, run.request.liveReplies === true);
+  };
 }
 
-const GENERIC_CHAT_GUEST_NOTICE = "I only take requests from the team I work for, so I can't help with this one here.";
-
-export function createGenericChatNotices(deps: { deliveries: DeliveryStore }) {
+export function createGenericChatNotices(deps: { deliveries: DeliveryStore; t: Translate }) {
   return {
     async guest(destination: Destination, idempotencyKey: string): Promise<void> {
-      await reachEnqueue({ deliveries: deps.deliveries, destination, text: GENERIC_CHAT_GUEST_NOTICE, idempotencyKey });
+      await reachEnqueue({
+        deliveries: deps.deliveries,
+        destination,
+        text: deps.t("I only take requests from the team I work for, so I can't help with this one here."),
+        idempotencyKey,
+      });
     },
     async unanswered(result: Partial<TurnResult>, destination: Destination, idempotencyKey: string): Promise<void> {
-      const text = noticeText(result);
+      const text = noticeText(deps.t, result);
       if (text) await reachEnqueue({ deliveries: deps.deliveries, destination, text, idempotencyKey });
     },
   };

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
+import { brandText } from "../resolution/branding.ts";
 
 export const LIVE_MODEL = "gpt-live-1";
 export const DEFAULT_LIVE_VOICE = "marin";
@@ -197,8 +198,9 @@ function liveVoiceConfiguration(briefing: string | undefined, voice: string) {
     delegation: { type: "client", acknowledgement_delay_ms: 800 },
     audio: { output: { voice } },
     instructions:
-      'You are QM, the user\'s assistant, speaking with them out loud. Speak as yourself in the first person: you are QM, so never mention handing off to, asking, or waiting on QM or any other assistant, agent, or system. Start with a brief greeting and ask what the user wants to work on. Be fast, warm, and brief: answer in a sentence or two, and keep small talk short. When a request needs reasoning, current facts, workspace information, or actions, delegate it right away; while that work runs, say something short and natural like "Let me check" or "On it", then stop talking until the result arrives. Ask for clarification when speech is unclear. Never say a task is done until a confirmed result arrives. Approvals happen in the QM conversation on screen; agreeing out loud does not grant tool permissions. Interrupting you does not cancel work already started. Explain this when relevant.' +
-      conversationContext(briefing),
+      brandText(
+        'You are QM, the user\'s assistant, speaking with them out loud. Speak as yourself in the first person: you are QM, so never mention handing off to, asking, or waiting on QM or any other assistant, agent, or system. Start with a brief greeting and ask what the user wants to work on. Be fast, warm, and brief: answer in a sentence or two, and keep small talk short. When a request needs reasoning, current facts, workspace information, or actions, delegate it right away; while that work runs, say something short and natural like "Let me check" or "On it", then stop talking until the result arrives. Ask for clarification when speech is unclear. Never say a task is done until a confirmed result arrives. Approvals happen in the QM conversation on screen; agreeing out loud does not grant tool permissions. Interrupting you does not cancel work already started. Explain this when relevant.',
+      ) + conversationContext(briefing),
   };
 }
 

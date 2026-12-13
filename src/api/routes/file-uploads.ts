@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { sendJson } from "../http.ts";
-import { fileWebUrl } from "../../util/conversation-links.ts";
+import { fileWebUrlFor } from "../../util/conversation-links.ts";
 import { scopeId, type ScopeId } from "../../types.ts";
 import { FileUploadError } from "../../files/file-upload-store.ts";
 import { selfReadAudience } from "../../auth/self-read-audience.ts";
@@ -140,7 +140,7 @@ const completeUpload = ownedUpload(async (ctx, uploads, upload, actorId) => {
     { deps: ctx.deps, tenant },
     { principalId: actorId, action: "file.upload", resource: file.path, scopeLabel: upload.scopeId },
   );
-  const url = fileWebUrl(ctx.deps.portalUrl ?? ctx.deps.publicUrl, file.id);
+  const url = fileWebUrlFor(ctx.deps, file.id);
   return sendJson(ctx.res, 200, { file, contentUrl: `/v1/files/${file.id}/content`, ...(url ? { url } : {}) });
 });
 

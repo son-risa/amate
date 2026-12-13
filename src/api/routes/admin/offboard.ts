@@ -11,6 +11,7 @@ import { audit, authorizeAdmin, isObj, orgScope, type AuthorizedAdmin } from "..
 import { tenantOf, type ApiCtx } from "../route.ts";
 import { resolveAdminUser } from "./users.ts";
 import { syncLoopSchedule } from "../loops.ts";
+import { appTitle } from "../../../deploy/deploy-store.ts";
 
 interface Change {
   kind: string;
@@ -117,6 +118,8 @@ async function plan(
 
   if (deps.identity.deactivationSource(principalId) !== "manual")
     step("principal", principalId, "sign-in", "deactivate", () => deactivateAndSignOut(deps, principalId, emails));
+  const { apns } = deps;
+  if (apns) step("push_devices", principalId, "iPhone notifications", "forget", () => apns.forget(emails));
   const { runs, signals } = deps;
   for (const run of await runs.inFlight(tenantOf(ctx), [...new Set(emails)]))
     step("turn", run.id, run.sessionId, "stop", async () => {
@@ -160,7 +163,7 @@ async function plan(
       step("keychain_grant", g.id, g.purpose, "revoke", () => deps.keychain!.revokeGrant(g.ownerId, g.id));
   for (const d of await app.listApps())
     if (d.status !== "archived" && (await personal(d.ownerScopeId)))
-      step("app", d.id, d.displayName || d.name, "archive", () => app.archiveApp(d.id));
+      step("app", d.id, appTitle(d), "archive", () => app.archiveApp(d.id));
   for (const s of await app.listSkills())
     if (s.status !== "archived" && (await personal(s.scopeId)))
       step("skill", s.id, s.manifest.name, "archive", () => app.archiveSkill(s.id));

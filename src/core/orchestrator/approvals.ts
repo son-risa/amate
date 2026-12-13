@@ -18,6 +18,7 @@ import { principalEntitledToScope } from "../../resolution/context-filter.ts";
 import { errMessage, reportFailure, swallowAs } from "../../util/errors.ts";
 import { deleteApprovalCards } from "../../surfaces/approval-store.ts";
 import { headSlice } from "../../util/text.ts";
+import type { Translate } from "../../util/i18n.ts";
 import { approvalGrantId, replayableRequest } from "./turn-helpers.ts";
 import type { OrchestratorDeps, OrchestratorInput } from "./types.ts";
 import { approvalCardId, approvedCallId } from "../approval-id.ts";
@@ -386,6 +387,7 @@ export interface ApprovalDecisionTurn {
   approvedCalls: ApprovedToolCall[];
   turnEvents: string[];
   setReleasedToolOutput: (output: PendingApprovalRecord["screenedOutput"]) => void;
+  t: Translate;
 }
 
 export type ApprovalDecisions = ReturnType<typeof createApprovalDecisions>;
@@ -524,7 +526,7 @@ async function decideApproval(
   decisions: ApprovalDecisions,
   approval: NonNullable<OrchestratorInput["approval"]>,
 ): Promise<TurnResult | undefined> {
-  const { deps, actor, session, writer, audit, withManagedRosterVersion } = turn;
+  const { deps, actor, session, writer, audit, withManagedRosterVersion, t } = turn;
   const { recordApprovalDecision, alreadyDecided } = decisions;
   const pending = deps.approvals;
   const p = await pending.get(approval.requestId);
@@ -580,7 +582,7 @@ async function decideApproval(
     return {
       status: "refused",
       sessionId: session.id,
-      reason: `approval declined for ${p.command}`,
+      reason: t("approval declined for {command}", { command: p.command }),
       refusalKind: "approval_denied",
     };
   }
@@ -595,7 +597,7 @@ async function approveDecision(
 ): Promise<TurnResult | undefined> {
   const { deps, input, actor, conversation, session, scopeId, resolution, writer, audit, withManagedRosterVersion } =
     turn;
-  const { commandUses, approvedCalls, turnEvents, setReleasedToolOutput } = turn;
+  const { commandUses, approvedCalls, turnEvents, setReleasedToolOutput, t } = turn;
   const { recordApprovalDecision, alreadyDecided } = decisions;
   const approvalGrants = deps.approvalGrants;
   const scope = approval.scope ?? "once";
@@ -603,11 +605,14 @@ async function approveDecision(
     p.approvalKey?.startsWith("security-screen-release:") === true || p.approvalKey?.startsWith("quarantine:") === true;
   const recordDisallowsScope = scope !== "once" && (quarantineRelease || p.grantModes?.[scope] === false);
   if (scope !== "once" && (!resolution.approvalGrantModes[scope] || recordDisallowsScope)) {
-    let reason = `the "${scope}" approval option is disabled by an admin here — approve once or decline`;
+    const option = t(scope === "session" ? "Allow session" : "Allow always");
+    let reason = t('the "{scope}" approval option is disabled by an admin here — approve once or decline', {
+      scope: option,
+    });
     if (recordDisallowsScope && resolution.approvalGrantModes[scope]) {
       reason = quarantineRelease
-        ? `quarantined content can only be released once — approve once or decline`
-        : `this approval does not allow the "${scope}" option — approve once or decline`;
+        ? t("quarantined content can only be released once — approve once or decline")
+        : t('this approval does not allow the "{scope}" option — approve once or decline', { scope: option });
     }
     audit({
       action: `command_approval.${scope}`,

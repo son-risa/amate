@@ -1,6 +1,7 @@
 import { hashId } from "../util/crypto.ts";
 import { createEnvSecretSource, type SecretSource } from "./secret-source.ts";
 import type { ConnectorTokenStore } from "./keychain.ts";
+import { isPersonalMailHost, mailBrokerEnvKey, mailBrokerRoutes } from "../connectors/oauth.ts";
 
 export function envKey(host: string, principalId?: string): string {
   const normalizedHost = host.toUpperCase().replace(/[^A-Z0-9]/g, "_");
@@ -8,6 +9,10 @@ export function envKey(host: string, principalId?: string): string {
   const normalizedPrincipal = principalId.toUpperCase().replace(/[^A-Z0-9]/g, "_");
   const tag = hashId([principalId], 8).toUpperCase();
   return `VAULT_TOKEN_${normalizedHost}__${normalizedPrincipal}_${tag}`;
+}
+
+export function connectorEnvKey(host: string): string {
+  return mailBrokerRoutes(host) ? mailBrokerEnvKey(host) : envKey(host);
 }
 
 export function withOperatorTokenFallback(
@@ -34,6 +39,7 @@ export function withOperatorTokenFallback(
       if (!serviceHosts.some((s) => host === s || host.endsWith(`.${s}`))) return null;
       const perUser = principalId ? await secrets.get(envKey(host, principalId)) : undefined;
       if (perUser) return perUser;
+      if (isPersonalMailHost(host)) return null;
       return (await secrets.get(envKey(host))) || null;
     },
   };

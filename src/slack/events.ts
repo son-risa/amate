@@ -1,3 +1,4 @@
+import type { Translate } from "../util/i18n.ts";
 import {
   channelPrivacyChange,
   createDeduper,
@@ -59,6 +60,7 @@ export function registerSlackEvents(
     siblings?(): BotIdentity[];
     denyResponder?: DenyResponder;
     chatWebUrl?: string;
+    t: Translate;
     backfillHistory?: (client: unknown, channel: string) => Promise<unknown>;
     ensureHeader?: (
       client: SurfaceHeaderClient,
@@ -389,6 +391,7 @@ export function registerSlackEvents(
         botUserId: ids.botUserId,
         chatWebUrl: deps.chatWebUrl,
         syncDirectory: () => forceDirectorySync(client),
+        t: deps.t,
         ...(deps.ensureHeader
           ? {
               ensureHeader: (channel: string) =>

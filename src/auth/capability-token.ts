@@ -36,6 +36,7 @@ export const EGRESS_PROXY_AUD = "egress-proxy";
 export const AUTO_PILOT_REVIEW_AUD = "auto-pilot-review";
 export const BLOB_TRANSFER_AUD = "blob-transfer";
 export const SECRET_DROP_AUD = "secret-drop";
+export const MAIL_BROKER_AUD = "mail-broker";
 export const MEMORY_BRAIN_DROP_AUD = "memory-brain-drop";
 
 interface BlobGrant {
@@ -135,6 +136,7 @@ export interface CapabilityClaims {
   destinations?: CandidateDestination[];
   defaultDestinationKey?: string;
   credentials?: string[];
+  mail?: { host: string; accountType?: string };
   ownerConnections?: boolean;
   members?: Principal[];
   keychainMembers?: Principal[];
@@ -244,6 +246,14 @@ export async function verifyCapabilityToken(
   if (claims.destinations !== undefined && !Array.isArray(claims.destinations)) return null;
   if (claims.ownerConnections !== undefined && typeof claims.ownerConnections !== "boolean") return null;
   if (claims.credentials !== undefined && !Array.isArray(claims.credentials)) return null;
+  if (
+    claims.mail !== undefined &&
+    (typeof claims.mail !== "object" ||
+      claims.mail === null ||
+      typeof claims.mail.host !== "string" ||
+      (claims.mail.accountType !== undefined && typeof claims.mail.accountType !== "string"))
+  )
+    return null;
   if (claims.keychainMembers !== undefined && !Array.isArray(claims.keychainMembers)) return null;
   if (claims.memory !== undefined && !Array.isArray(claims.memory?.read)) return null;
   if (claims.internalAudience !== undefined && typeof claims.internalAudience !== "boolean") return null;
@@ -269,6 +279,7 @@ export async function verifyCapabilityToken(
         OAUTH_CONSENT_AUD,
         CREDENTIAL_BROKER_AUD,
         EGRESS_PROXY_AUD,
+        MAIL_BROKER_AUD,
         SANDBOX_MODEL_AUD,
         AUTO_PILOT_REVIEW_AUD,
       ].includes(claims.aud ?? "")

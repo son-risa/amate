@@ -207,6 +207,7 @@ async function parentTurn(
     origin: sessionTurnOrigin(meta.origin, text),
     text,
     displayText,
+    systemDisplay: true,
     envelopeWrapped: true,
   };
   for (const key of [

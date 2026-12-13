@@ -1,5 +1,6 @@
 import type { VaultSettings } from "./credentials/vault-secret-store.ts";
 import { isClaudeSubscriptionToken } from "./model/claude-subscription.ts";
+import { clientAssertionFrom, type ClientAssertion } from "../plugins/chassis/src/client-assertion.ts";
 import { isDnsLabel } from "../plugins/chassis/src/dns-label.ts";
 import {
   deploymentBrokerCredentialsFromEnv,
@@ -24,19 +25,19 @@ import {
 } from "./model/provider-endpoints.ts";
 import { join, resolve } from "node:path";
 import {
-  parseMemoryCaptureMode,
-  parseMemoryCardMode,
-  parseMemoryRecallMode,
+  DEFAULT_MEMORY_POLICY,
   type MemoryCaptureMode,
   type MemoryCardMode,
   type MemoryRecallMode,
 } from "./memory/policy.ts";
-import { parseMemoryStrategyKind, type MemoryStrategyKind } from "./memory/strategy.ts";
+import { DEFAULT_MEMORY_STRATEGY, type MemoryStrategyKind } from "./memory/strategy.ts";
 import { parseMemoryProviderConfig, type MemoryProviderConfig } from "./memory/provider-config.ts";
+import { catalogFor, SUPPORTED_LANGUAGES } from "./util/i18n.ts";
 import { parsePrivateNetworkOrigins } from "./util/network.ts";
 import { sanitizeBranding } from "./resolution/branding.ts";
 import type { OrgBranding } from "./resolution/config-store.ts";
 import { CORE_SECRET_SPECS, validateCoreSecretEnv } from "./deployment/secret-schema.ts";
+import { trimmedOrUndefined, verbatimUnlessBlank } from "./util/text.ts";
 import { DEFAULT_CAPTURE_QUIET_MS } from "./memory/strategies/per-turn.ts";
 import {
   parseSecurityPosture,
@@ -66,6 +67,7 @@ export interface Config extends SandboxSettings, DeploySettings {
   publicPort?: number;
   dataDir: string;
   orgId: string;
+  defaultLanguage?: string;
   databaseUrl?: string;
   databaseCaCert?: string;
   databaseCaCertFile?: string;
@@ -98,6 +100,7 @@ export interface Config extends SandboxSettings, DeploySettings {
   emailAuthDomain?: string;
   resendApiKey?: string;
   emailFrom?: string;
+  idpInvite?: { url: string; clientId: string; clientSecret: string; assertion?: ClientAssertion };
   budgetUsdPerWindow?: number;
   orgBudgetUsdPerWindow?: number;
   budgetWindowMs: number;
@@ -188,6 +191,7 @@ export interface Config extends SandboxSettings, DeploySettings {
     token: string;
   };
   surfaceDebugFooter: boolean;
+  deployAppsReservedNames: string[];
 }
 
 export function configuredModel(config: Config): string | undefined {
@@ -221,10 +225,28 @@ export function companySubscriptionAuth(config: Config): ModelProvider | undefin
   return undefined;
 }
 
+function deployAppsReservedNamesEnv(env: NodeJS.ProcessEnv, appsDomain: string | undefined): string[] {
+  const names = (env.DEPLOY_APPS_RESERVED_NAMES ?? "")
+    .split(",")
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean);
+  const bad = names.filter((name) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(name));
+  if (bad.length)
+    throw new Error(
+      `DEPLOY_APPS_RESERVED_NAMES holds ${bad.join(", ")}, which cannot be a host name label — list bare labels like www,api`,
+    );
+  const portalHost = URL.canParse(env.PUBLIC_WEB_URL ?? "") ? new URL(env.PUBLIC_WEB_URL!).hostname.toLowerCase() : "";
+  if (appsDomain && portalHost.endsWith(`.${appsDomain}`)) {
+    const label = portalHost.slice(0, -(appsDomain.length + 1));
+    if (!label.includes(".")) names.push(label);
+  }
+  return [...new Set(names)];
+}
+
 const DEFAULT_ORG_ID = "default-org";
 
 export function orgId(): string {
-  return process.env.ORG_ID ?? DEFAULT_ORG_ID;
+  return trimmedOrUndefined(process.env.ORG_ID) ?? DEFAULT_ORG_ID;
 }
 
 export function orgScope(): string {
@@ -276,6 +298,45 @@ function orgBrandingFromEnv(env: NodeJS.ProcessEnv): Config["brandingDefault"] {
     selfLabel: env.ORG_BRAND_SELF_LABEL,
     orgName: env.ORG_BRAND_ORG_NAME,
   });
+}
+
+function languageEnvStrict(value: string | undefined): string | undefined {
+  if (value === undefined || value.trim() === "") return undefined;
+  const catalog = catalogFor(value);
+  if (catalog) return catalog;
+  throw new Error(
+    `DEFAULT_LANGUAGE=${JSON.stringify(value)} has no catalog — use ${SUPPORTED_LANGUAGES.join(", ")}, or unset it. ` +
+      "Left unchecked the instance boots clean and serves English while you believe otherwise.",
+  );
+}
+
+const MEMORY_RECALL_MODES: Record<MemoryRecallMode, true> = { off: true, writable: true, visible: true };
+const MEMORY_CAPTURE_MODES: Record<MemoryCaptureMode, true> = { off: true, writable: true };
+const MEMORY_CARD_MODES: Record<MemoryCardMode, true> = { off: true, on: true };
+const MEMORY_STRATEGY_KINDS: Record<MemoryStrategyKind, true> = {
+  "per-turn": true,
+  "agent-only": true,
+};
+
+function memoryEnvStrict<T extends string>(
+  name: string,
+  raw: string | undefined,
+  allowed: Record<T, true>,
+  fallback: T,
+): T {
+  const spelling = trimmedOrUndefined(raw);
+  if (spelling === undefined) return fallback;
+  if (Object.hasOwn(allowed, spelling)) return spelling as T;
+  throw new Error(
+    `${name}=${JSON.stringify(raw)} is not recognized — use ${Object.keys(allowed).join(", ")}, or unset it.`,
+  );
+}
+
+function byteStoreEnvStrict(name: "SNAPSHOT_STORE" | "TRANSFER_STORE", value: string | undefined): "s3" | "local" {
+  const store = trimmedOrUndefined(value);
+  if (store === undefined) return "local";
+  if (store === "s3" || store === "local") return store;
+  throw new Error(`${name}=${JSON.stringify(value)} is not recognized — use ${name}=s3 or ${name}=local.`);
 }
 
 function secretsBackendEnvStrict(value: string | undefined, prefix: string): Config["secretsBackend"] {
@@ -449,6 +510,11 @@ function vaultEnv(env: NodeJS.ProcessEnv): Pick<Config, "vault"> {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  if (trimmedOrUndefined(env.DEPLOY_PROVIDER) === "render") {
+    throw new Error(
+      "DEPLOY_PROVIDER=render is not supported by this build: its deployment Git endpoint does not accept the Render runner's access token, so a Render app could not fetch its source. Use docker, aws, fly, porter, or e2b.",
+    );
+  }
   const s3Endpoint = env.AWS_ENDPOINT_URL_S3?.trim();
   if (s3Endpoint) {
     let endpoint: URL;
@@ -495,8 +561,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   );
   const codexAuthCredential = env.CODEX_AUTH_CREDENTIAL?.trim() || undefined;
   const claudeAuthCredential = env.CLAUDE_AUTH_CREDENTIAL?.trim() || undefined;
-  const publicApiUrl = env.PUBLIC_API_URL ?? env.AGENT_API_URL;
-  const publicUrl = env.PUBLIC_WEB_URL || publicApiUrl;
+  const publicApiUrl = trimmedOrUndefined(env.PUBLIC_API_URL) ?? trimmedOrUndefined(env.AGENT_API_URL);
+  const publicUrl = trimmedOrUndefined(env.PUBLIC_WEB_URL) ?? publicApiUrl;
   const deploy = deploySettings(env, publicUrl);
   const missingSecrets = validateCoreSecretEnv(env);
   if (missingSecrets.length) {
@@ -506,15 +572,31 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     });
     throw new Error(`missing or insecure required core secrets: ${described.join(", ")}`);
   }
-  if (env.NODE_ENV === "production" && !env.PUBLIC_PORT?.trim())
+  if (trimmedOrUndefined(env.NODE_ENV) === "production" && !env.PUBLIC_PORT?.trim())
     throw new Error("PUBLIC_PORT is required in production: core serves the web UI and sign-in on it");
   if (env.PUBLIC_PORT?.trim() && env.PUBLIC_PORT.trim() === (env.PORT?.trim() || "8080"))
     throw new Error(
       `PUBLIC_PORT and PORT are both ${env.PUBLIC_PORT.trim()}; core's API and its public front door need separate ports`,
     );
   const modelProvider = modelProviderEnvStrict(env);
+  const snapshotStore = byteStoreEnvStrict("SNAPSHOT_STORE", env.SNAPSHOT_STORE);
+  const transferStore = byteStoreEnvStrict("TRANSFER_STORE", env.TRANSFER_STORE);
+  for (const [key, store] of [
+    ["SNAPSHOT_STORE", snapshotStore],
+    ["TRANSFER_STORE", transferStore],
+  ] as const) {
+    if (store === "s3" && !trimmedOrUndefined(env.S3_BUCKET)) {
+      throw new Error(`${key}=s3 needs S3_BUCKET — without it the store falls back to the container's local disk.`);
+    }
+  }
   const sandbox = sandboxSettings(env);
-  const dataDir = resolve(env.DATA_DIR ?? "./data");
+  const dataDir = resolve(trimmedOrUndefined(env.DATA_DIR) ?? "./data");
+  const secretsPrefix = trimmedOrUndefined(env.SECRETS_PREFIX) ?? "";
+  const coreSigningSecret = verbatimUnlessBlank(env.CORE_SIGNING_SECRET);
+  const capabilitySecret = verbatimUnlessBlank(env.CAPABILITY_SECRET) ?? coreSigningSecret;
+  const portalIdentitySecret = verbatimUnlessBlank(env.PORTAL_IDENTITY_SECRET) ?? coreSigningSecret;
+  const signingSecretPrevious = verbatimUnlessBlank(env.CORE_SIGNING_SECRET_PREVIOUS);
+  const capabilitySecretPrevious = verbatimUnlessBlank(env.CAPABILITY_SECRET_PREVIOUS);
 
   const securityScreen = choiceEnvStrict("SECURITY_SCREEN", env.SECURITY_SCREEN, SECURITY_SCREEN_MODES);
   const securityScreenClassifier = choiceEnvStrict("SECURITY_SCREEN_CLASSIFIER", env.SECURITY_SCREEN_CLASSIFIER, [
@@ -600,14 +682,24 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const memoryProviderConfig = parseMemoryProviderConfig(env.MEMORY_PROVIDER_CONFIG, env);
   return {
     suggestedActivitiesEnabled: boolEnvStrict("SUGGESTED_ACTIVITIES_ENABLED", env.SUGGESTED_ACTIVITIES_ENABLED) ?? true,
-    ...(env.SUGGESTED_ACTIVITIES_CONTEXT ? { suggestedActivitiesContext: env.SUGGESTED_ACTIVITIES_CONTEXT } : {}),
-    production: env.NODE_ENV === "production",
+    ...(() => {
+      const context = trimmedOrUndefined(env.SUGGESTED_ACTIVITIES_CONTEXT);
+      return context ? { suggestedActivitiesContext: context } : {};
+    })(),
+    production: trimmedOrUndefined(env.NODE_ENV) === "production",
     allowUnauthenticatedCore: boolEnvStrict("ALLOW_UNAUTHENTICATED_CORE", env.ALLOW_UNAUTHENTICATED_CORE) ?? false,
     port: numEnvStrict("PORT", env.PORT) ?? CONFIG_DEFAULTS.port,
     ...optNum(env, "PUBLIC_PORT", "publicPort"),
     dataDir,
-    orgId: env.ORG_ID ?? DEFAULT_ORG_ID,
-    ...(env.DATABASE_URL ? { databaseUrl: env.DATABASE_URL } : {}),
+    orgId: trimmedOrUndefined(env.ORG_ID) ?? DEFAULT_ORG_ID,
+    ...(() => {
+      const language = languageEnvStrict(env.DEFAULT_LANGUAGE);
+      return language ? { defaultLanguage: language } : {};
+    })(),
+    ...(() => {
+      const databaseUrl = trimmedOrUndefined(env.DATABASE_URL);
+      return databaseUrl ? { databaseUrl } : {};
+    })(),
     ...(env.DATABASE_POOL_URL ? { databasePoolUrl: env.DATABASE_POOL_URL } : {}),
     ...optNum(env, "DATABASE_POOL_PROCESSES", "databasePoolProcesses"),
     ...(env.DATABASE_POOL_CA_CERT ? { databasePoolCaCert: env.DATABASE_POOL_CA_CERT } : {}),
@@ -667,6 +759,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       : {}),
     ...(env.RESEND_API_KEY?.trim() ? { resendApiKey: env.RESEND_API_KEY.trim() } : {}),
     ...(env.AUTH_EMAIL_FROM?.trim() ? { emailFrom: env.AUTH_EMAIL_FROM.trim() } : {}),
+    ...(env.IDP_INVITE_URL?.trim() && env.IDP_INVITE_CLIENT_ID?.trim() && env.IDP_INVITE_CLIENT_SECRET?.trim()
+      ? {
+          idpInvite: {
+            url: env.IDP_INVITE_URL.trim(),
+            clientId: env.IDP_INVITE_CLIENT_ID.trim(),
+            clientSecret: env.IDP_INVITE_CLIENT_SECRET.trim(),
+            assertion: clientAssertionFrom(env, env.OIDC_ISSUER),
+          },
+        }
+      : {}),
     captureLlmRequests: boolEnvStrict("PI_CAPTURE_REQUESTS", env.PI_CAPTURE_REQUESTS) ?? true,
     ...optNum(env, "BUDGET_USD_PER_WINDOW", "budgetUsdPerWindow"),
     ...optNum(env, "ORG_BUDGET_USD_PER_WINDOW", "orgBudgetUsdPerWindow"),
@@ -699,18 +801,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     skillSyncPollMs: numEnvStrict("SKILL_SYNC_POLL_MS", env.SKILL_SYNC_POLL_MS) ?? CONFIG_DEFAULTS.skillSyncPollMs,
     monitorHeartbeatMs:
       (numEnvStrict("MONITOR_HEARTBEAT_SEC", env.MONITOR_HEARTBEAT_SEC) ?? CONFIG_DEFAULTS.monitorHeartbeatSec) * 1000,
-    ...(env.CORE_SIGNING_SECRET ? { signingSecret: env.CORE_SIGNING_SECRET } : {}),
-    ...(env.CORE_SIGNING_SECRET_PREVIOUS ? { signingSecretPrevious: env.CORE_SIGNING_SECRET_PREVIOUS } : {}),
-    ...(env.CAPABILITY_SECRET_PREVIOUS ? { capabilitySecretPrevious: env.CAPABILITY_SECRET_PREVIOUS } : {}),
-    ...((env.CAPABILITY_SECRET ?? env.CORE_SIGNING_SECRET)
-      ? { capabilitySecret: env.CAPABILITY_SECRET ?? env.CORE_SIGNING_SECRET }
-      : {}),
-    ...((env.PORTAL_IDENTITY_SECRET ?? env.CORE_SIGNING_SECRET)
-      ? { portalIdentitySecret: env.PORTAL_IDENTITY_SECRET ?? env.CORE_SIGNING_SECRET }
-      : {}),
+    ...(coreSigningSecret ? { signingSecret: coreSigningSecret } : {}),
+    ...(signingSecretPrevious ? { signingSecretPrevious } : {}),
+    ...(capabilitySecretPrevious ? { capabilitySecretPrevious } : {}),
+    ...(capabilitySecret ? { capabilitySecret } : {}),
+    ...(portalIdentitySecret ? { portalIdentitySecret } : {}),
     capabilityTokenCompression:
       boolEnvStrict("CAPABILITY_TOKEN_COMPRESSION", env.CAPABILITY_TOKEN_COMPRESSION) ?? false,
-    requireSignedPortalIdentity: env.REQUIRE_SIGNED_PORTAL_IDENTITY === "1",
+    requireSignedPortalIdentity:
+      boolEnvStrict("REQUIRE_SIGNED_PORTAL_IDENTITY", env.REQUIRE_SIGNED_PORTAL_IDENTITY) ?? false,
     ...(env.CONNECTOR_SECRET_KEY ? { connectorSecretKey: env.CONNECTOR_SECRET_KEY } : {}),
     ...(slackEventsPort !== undefined ? { slackEventsPort } : {}),
     ...(env.GENERIC_CHAT_URL?.trim() && env.GENERIC_CHAT_SECRET?.trim() && env.GENERIC_CHAT_ISSUER?.trim()
@@ -728,9 +827,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ...(apnsKeyId && apnsTeamId && apnsPrivateKey
       ? { apns: { keyId: apnsKeyId, teamId: apnsTeamId, privateKey: apnsPrivateKey } }
       : {}),
-    secretsBackend: secretsBackendEnvStrict(env.SECRETS_BACKEND, env.SECRETS_PREFIX ?? ""),
-    secretsPrefix: env.SECRETS_PREFIX ?? "",
-    layerEnv: { ...env },
+    secretsBackend: secretsBackendEnvStrict(env.SECRETS_BACKEND, secretsPrefix),
+    secretsPrefix,
     ...(publicApiUrl ? { apiBaseUrl: publicApiUrl } : {}),
     ...(publicUrl ? { publicUrl } : {}),
     ...(env.GMAIL_PUBSUB_TOPIC && env.GMAIL_PUBSUB_AUDIENCE && env.GMAIL_PUBSUB_SERVICE_ACCOUNT
@@ -750,25 +848,41 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     externalSlackPolicies,
     ...(env.SKILL_SIGNING_SECRET ? { skillSigningSecret: env.SKILL_SIGNING_SECRET } : {}),
     seedSkills: boolEnvStrict("SEED_SKILLS", env.SEED_SKILLS) ?? true,
-    skillsSeedDir: resolve(env.SKILLS_SEED_DIR ?? "./skills-seed"),
+    skillsSeedDir: resolve(trimmedOrUndefined(env.SKILLS_SEED_DIR) ?? "./skills-seed"),
     pluginSkillDirs: csvPaths(env.PLUGIN_SKILLS_DIRS) ?? defaultPluginSkillDirs(),
     ...(env.DEPLOYMENT_LAYER ? { deploymentLayerDir: resolve(env.DEPLOYMENT_LAYER) } : {}),
-    memoryRecall: parseMemoryRecallMode(env.MEMORY_RECALL),
-    memoryCapture: parseMemoryCaptureMode(env.MEMORY_CAPTURE),
-    memoryCard: parseMemoryCardMode(env.MEMORY_CARD),
-    memoryStrategy: parseMemoryStrategyKind(env.MEMORY_STRATEGY),
+    layerEnv: { ...env },
+    memoryRecall: memoryEnvStrict(
+      "MEMORY_RECALL",
+      env.MEMORY_RECALL,
+      MEMORY_RECALL_MODES,
+      DEFAULT_MEMORY_POLICY.recall,
+    ),
+    memoryCapture: memoryEnvStrict(
+      "MEMORY_CAPTURE",
+      env.MEMORY_CAPTURE,
+      MEMORY_CAPTURE_MODES,
+      DEFAULT_MEMORY_POLICY.capture,
+    ),
+    memoryCard: memoryEnvStrict("MEMORY_CARD", env.MEMORY_CARD, MEMORY_CARD_MODES, DEFAULT_MEMORY_POLICY.card),
+    memoryStrategy: memoryEnvStrict(
+      "MEMORY_STRATEGY",
+      env.MEMORY_STRATEGY,
+      MEMORY_STRATEGY_KINDS,
+      DEFAULT_MEMORY_STRATEGY,
+    ),
     ...(memoryProviderConfig ? { memoryProviderConfig } : {}),
     privateNetworkAllowedOrigins,
     memoryCaptureQuietMs:
       numEnvStrict("MEMORY_CAPTURE_QUIET_MS", env.MEMORY_CAPTURE_QUIET_MS) ?? DEFAULT_CAPTURE_QUIET_MS,
     ...optNum(env, "MEMORY_CAPTURE_MAX_TURNS", "memoryCaptureMaxTurns"),
-    snapshotStore: env.SNAPSHOT_STORE === "s3" ? "s3" : "local",
-    transferStore: env.TRANSFER_STORE === "s3" ? "s3" : "local",
-    ...(env.S3_BUCKET ? { s3Bucket: env.S3_BUCKET } : {}),
+    snapshotStore,
+    transferStore,
+    ...(trimmedOrUndefined(env.S3_BUCKET) ? { s3Bucket: trimmedOrUndefined(env.S3_BUCKET) } : {}),
     ...vaultEnv(env),
-    ...(env.S3_REGION ? { s3Region: env.S3_REGION } : {}),
+    ...(trimmedOrUndefined(env.S3_REGION) ? { s3Region: trimmedOrUndefined(env.S3_REGION) } : {}),
     ...(s3Endpoint ? { s3Endpoint } : {}),
-    ...(env.S3_PREFIX ? { s3Prefix: env.S3_PREFIX } : {}),
+    ...(trimmedOrUndefined(env.S3_PREFIX) ? { s3Prefix: trimmedOrUndefined(env.S3_PREFIX) } : {}),
     ...optNum(env, "DEPLOY_IDLE_TTL_MS", "deployIdleTtlMs"),
     deployGitDir: env.DEPLOY_GIT_DIR ? resolve(env.DEPLOY_GIT_DIR) : join(dataDir, "deploy-git"),
     deployDialTimeoutMs:
@@ -797,5 +911,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     surfaceDebugFooter: boolEnvStrict("SURFACE_DEBUG_FOOTER", env.SURFACE_DEBUG_FOOTER) ?? false,
     ...sandbox,
     ...deploy,
+    deployAppsReservedNames: deployAppsReservedNamesEnv(env, deploy.deployAppsDomain),
   };
 }

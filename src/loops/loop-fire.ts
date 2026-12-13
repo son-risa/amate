@@ -1,3 +1,4 @@
+import { translator } from "../util/i18n.ts";
 import { WorkAdmissionClosed, type AdmittedWork } from "../util/admitted-work.ts";
 import { inboxSource, loadInboxVoiceProfile } from "./inbox-loop.ts";
 import type { FileArtifactStore } from "../files/file-artifact-store.ts";
@@ -8,6 +9,8 @@ import type { TurnRequest, TurnResult } from "../types.ts";
 import type { Loop, LoopItem, LoopOutput } from "./types.ts";
 import {
   destinationVisible,
+  OWNER_GONE,
+  ownerGone,
   ownerPersona,
   runTrigger,
   type TriggerDeps,
@@ -228,7 +231,7 @@ export function createLoopFireService(deps: LoopFireDeps): LoopFireService {
       const message = `${stage}: turn ${outcome.status ?? "failed"}${outcome.note ? ` — ${outcome.note}` : ""}`;
       return {
         error: transientOutcome(outcome) ? new TransientTurnFailure(message) : new Error(message),
-        userMessage: outcome.userNote ?? userFacingFailureClause({ status: outcome.status }),
+        userMessage: outcome.userNote ?? userFacingFailureClause({ status: outcome.status }, translator("en")),
       };
     }
     return null;
@@ -315,6 +318,8 @@ export function createLoopFireService(deps: LoopFireDeps): LoopFireService {
   ): Promise<LoopFireResult> {
     const loop = await deps.loops.get(loopId);
     if (!loop) return { status: "failed", note: "loop not found" };
+    if (await ownerGone(deps.trigger.identity, loop.owner, loop.ownerScopeId))
+      return { status: "refused", note: OWNER_GONE };
     try {
       await boundLoopCron(loop, deps.crons, cronId);
     } catch (e) {

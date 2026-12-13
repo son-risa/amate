@@ -611,6 +611,8 @@ export function createSwarmService(deps: {
                 "swarm",
               ),
             );
+            if (!rosterMatches(await step(() => sessions.participantsOf(swarm!.id)), swarm.participants))
+              throw new Error("swarm roster changed");
             await Promise.all(
               swarm.participants.map((principalId) => step(() => sessions.addParticipant(session.id, principalId))),
             );
@@ -1152,6 +1154,7 @@ export function createSwarmService(deps: {
       if (!input.swarm) {
         if (
           !(await sessions.participantsOf(session.id)).includes(input.actor.id) ||
+          !(await sessions.participantsOf(swarm.id)).includes(input.actor.id) ||
           conversationScope(input.conversation, input.actor.id) !== session.scopeId ||
           !(await deps.authorize({
             actorId: input.actor.id,

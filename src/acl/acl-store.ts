@@ -38,12 +38,8 @@ function ownerOf(scopeId: ScopeId): string | null {
   return kind === "personal" ? ref : null;
 }
 
-function isMembershipManaged(scopeId: ScopeId): boolean {
-  const { kind } = parseScopeId(scopeId);
-  return kind === "channel" || kind === "group";
-}
-
 export interface AclStore {
+  canManage(tenant: Tenant, scopeId: ScopeId, principalId: string, authoredBy?: string): Promise<boolean>;
   grant(tenant: Tenant, g: Grant | readonly Grant[], authoredBy?: string): Promise<void>;
   revoke(
     tenant: Tenant,
@@ -103,8 +99,14 @@ type GrantQuery = {
   | { resources: readonly { ownerScopeId: ScopeId; ref: string }[] }
 );
 
+function isAdminManaged(scopeId: ScopeId): boolean {
+  const { kind } = parseScopeId(scopeId);
+  return kind === "org" || kind === "team" || kind === "persona";
+}
+
 export interface AclStoreOptions {
   manages?: ScopeManagement;
+  administers?: (tenant: Tenant, principalId: string, scopeId: ScopeId) => Promise<boolean>;
   resolveFiles?: (refs: readonly FileArtifactRef[]) => Promise<FileArtifact[]>;
 }
 
@@ -172,32 +174,39 @@ export function createAclStore(persist: GrantPersistence, opts: AclStoreOptions 
     return result;
   }
 
-  async function canManage(scopeId: ScopeId, principalId: string, authoredBy?: string): Promise<boolean> {
+  async function canManage(
+    tenant: Tenant,
+    scopeId: ScopeId,
+    principalId: string,
+    authoredBy?: string,
+  ): Promise<boolean> {
     const owner = ownerOf(scopeId);
     if (owner !== null) return samePerson(principalId, owner);
-    if (isMembershipManaged(scopeId) && opts.manages) return opts.manages(principalId, scopeId, authoredBy);
-    return true;
+    if (!opts.manages) return true;
+    if (await opts.manages(principalId, scopeId, authoredBy)) return true;
+    return isAdminManaged(scopeId) && (await opts.administers?.(tenant, principalId, scopeId)) === true;
   }
   return {
+    canManage,
     async grant(tenant, g, authoredBy) {
       const grants = [g].flat();
       const grantors = new Map(grants.map((x) => [`${x.ownerScopeId}\n${x.grantedBy}`, x]));
       for (const x of grantors.values())
-        if (!(await canManage(x.ownerScopeId, x.grantedBy, authoredBy))) {
+        if (!(await canManage(tenant, x.ownerScopeId, x.grantedBy, authoredBy))) {
           throw new Error("only a manager of this scope may grant access (no transitive re-share)");
         }
       await validateFileGrants(grants);
       await persist.put(tenant, grants);
     },
     async revoke(tenant, ownerScopeId, ref, granteeScopeId, revokedBy, authoredBy) {
-      if (!(await canManage(ownerScopeId, revokedBy, authoredBy))) {
+      if (!(await canManage(tenant, ownerScopeId, revokedBy, authoredBy))) {
         throw new Error("only a manager of this scope may revoke access");
       }
       const matches = await persist.find(tenant, { ownerScopeId, ref, granteeScopeIds: [granteeScopeId] });
       for (const g of matches) await persist.remove(tenant, g);
     },
     async replaceGrantsIfCurrent(tenant, ownerScopeId, ref, expected, replacement, changedBy, authoredBy) {
-      if (!(await canManage(ownerScopeId, changedBy, authoredBy))) {
+      if (!(await canManage(tenant, ownerScopeId, changedBy, authoredBy))) {
         throw new Error("only a manager of this scope may replace access grants");
       }
       if (

@@ -25,6 +25,8 @@ import {
   type ReachResolution,
 } from "../reach/reach.ts";
 import { signInMembers } from "../directory/sign-in-members.ts";
+
+const PRINCIPAL_IS_OWNER = JSON.stringify({ principal: "owner" });
 import { hasRevisionEvents, recordMessageRevisions } from "../slack/message-revisions.ts";
 import { answerWebContextRequest } from "./web-context.ts";
 import { availableRuntimeError, validateRuntimeChoice } from "./runtime-config.ts";
@@ -137,6 +139,7 @@ export function createMessagingMethods(
   | "directoryChannelsFor"
   | "directoryMember"
   | "directoryMembersFor"
+  | "directoryRowsFor"
   | "loopAdministration"
   | "cronAdministration"
   | "samePerson"
@@ -295,8 +298,18 @@ export function createMessagingMethods(
       await deps.crons.delete(id);
       if (before) auditCron("cron_delete", before, by);
     },
-    setCronEnabled(id, enabled) {
-      return deps.crons.setEnabled(id, enabled);
+    async setCronEnabled(id, enabled) {
+      const before = await deps.crons.get(id);
+      await deps.crons.setEnabled(id, enabled);
+      if (before)
+        h.recordAudit({
+          at: Date.now(),
+          principalId: before.owner,
+          action: enabled ? "cron_enable" : "cron_disable",
+          resource: id,
+          scopeLabel: before.ownerScopeId,
+          detail: PRINCIPAL_IS_OWNER,
+        });
     },
     async setCronFireNote(id, note, by) {
       const before = await deps.crons.get(id);
@@ -340,8 +353,18 @@ export function createMessagingMethods(
     listWebhooks() {
       return deps.webhooks.list();
     },
-    setWebhookEnabled(id, enabled) {
-      return deps.webhooks.setEnabled(id, enabled);
+    async setWebhookEnabled(id, enabled) {
+      const before = await deps.webhooks.get(id);
+      await deps.webhooks.setEnabled(id, enabled);
+      if (before)
+        h.recordAudit({
+          at: Date.now(),
+          principalId: before.owner,
+          action: enabled ? "webhook_enable" : "webhook_disable",
+          resource: id,
+          scopeLabel: before.ownerScopeId,
+          detail: PRINCIPAL_IS_OWNER,
+        });
     },
     updateWebhook(id, patch) {
       return deps.webhooks.update(id, patch);
@@ -567,6 +590,7 @@ export function createMessagingMethods(
     },
     directoryMember: async (principalId) => (await directoryMembersFor([principalId])).get(principalId) ?? null,
     directoryMembersFor,
+    directoryRowsFor: (principalIds) => deps.directory.getMany(principalIds),
     loopAdministration: (actor, loops, scopeManagers) => loopAdministration(deps, actor, loops, scopeManagers),
     cronAdministration: (tenant, actor, crons) => cronAdministration(deps, tenant, actor, crons),
     samePerson(a, b) {

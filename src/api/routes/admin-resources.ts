@@ -5,7 +5,7 @@ import { parseAckEmoji } from "../../slack/config.ts";
 import { orgId as configOrgId } from "../../config.ts";
 import type { ServerDeps } from "../deps.ts";
 import { tenantOf, type ApiCtx } from "./route.ts";
-import { parseCommandPolicy } from "../../policy/command-policy.ts";
+import { floorRegressions, parseCommandPolicy } from "../../policy/command-policy.ts";
 import { parseScopeId, scopeId, scopeLabel, type CommandPolicy, type Grant, type ScopeId } from "../../types.ts";
 import {
   defaultModel,
@@ -36,7 +36,7 @@ import {
   type ServiceCredentialInput,
 } from "../../credentials/keychain.ts";
 import { parseTriggerBots, policyView } from "../../surface-cache/channel-policy-store.ts";
-import { PROVIDERS, type ConsentMode } from "../../connectors/oauth.ts";
+import { oauthProvider, type ConsentMode } from "../../connectors/oauth.ts";
 import { encodeRef, serviceCredRef } from "../../acl/resource-ref.ts";
 import { audit, orgScope } from "./shared.ts";
 import { errMessage, reportFailure, swallowAs } from "../../util/errors.ts";
@@ -200,9 +200,17 @@ export const ADMIN_RESOURCES: readonly AdminResource[] = [
     readKey: "commandPolicy",
     get: (deps, scope) => deps.config.getCommandPolicy(scope),
     apply: generic<CommandPolicy>(
-      (body) => {
+      (body, { scope }) => {
         const p = parseCommandPolicy(body);
-        return "error" in p ? { error: p.error } : { value: p.policy };
+        if ("error" in p) return { error: p.error };
+        const weakened = parseScopeId(scope).kind === "org" ? floorRegressions(p.policy) : [];
+        if (weakened.length)
+          return {
+            error: `this policy stops gating commands the organization floor gates: ${weakened
+              .map((w) => `"${w.command}" would be ${w.policy} instead of ${w.floor}`)
+              .join("; ")}`,
+          };
+        return { value: p.policy };
       },
       (deps, scope, policy) => deps.config.setCommandPolicy(scope, policy),
     ),
@@ -774,7 +782,7 @@ export const ADMIN_RESOURCES: readonly AdminResource[] = [
         delete?: unknown;
       };
       const provider = typeof b.provider === "string" ? b.provider : "";
-      if (!PROVIDERS[provider]) return { error: `unknown OAuth provider: ${provider}` };
+      if (!oauthProvider(provider)) return { error: `unknown OAuth provider: ${provider}` };
       if (b.delete === true) {
         await deps.config.deleteConnectorClient(scope, provider);
         return { ok: true };
@@ -953,6 +961,13 @@ export const ADMIN_RESOURCES: readonly AdminResource[] = [
       };
       const mutationFailed = async (operation: string): Promise<ApplyResult> => {
         const rolledBack = await rollback();
+        if (!rolledBack)
+          deps.errors?.record(tenant, {
+            category: "audit",
+            code: "credential_mutation_inconsistent",
+            message: `${operation} of ${ref} by ${actor.id} could not be rolled back, so it may stand with no audit row`,
+            scopeLabel: scope,
+          });
         return {
           error: rolledBack
             ? `Credential ${operation} failed; the previous credential and grants were restored.`

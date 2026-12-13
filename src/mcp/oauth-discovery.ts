@@ -3,6 +3,7 @@ import { OAuthMetadataSchema, type OAuthMetadata } from "@modelcontextprotocol/s
 import { errMessage } from "../util/errors.ts";
 import { publicFetch, type AddressFetch } from "../util/network.ts";
 import { trimTrailingSlashes } from "../util/text.ts";
+import { brandText } from "../resolution/branding.ts";
 
 const OAUTH_REQUEST_TIMEOUT_MS = 5_000;
 
@@ -93,7 +94,7 @@ export async function registerPublicClient(
   const client = await registerClient(metadata.issuer, {
     metadata,
     clientMetadata: {
-      client_name: "QM",
+      client_name: brandText("QM"),
       redirect_uris: redirectUris,
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],

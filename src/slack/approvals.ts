@@ -2,6 +2,8 @@ import { isSubagentThreadRef } from "../sessions/session-syscalls.ts";
 import { samePerson } from "../directory/person.ts";
 import { automationDestination } from "../core/turn-origin.ts";
 import { errMessage, swallowAs } from "../util/errors.ts";
+import { joinSentences, type Translate } from "../util/i18n.ts";
+import { pendingApprovalNote } from "../surfaces/refusals.ts";
 import { repliesOffSlack, turnFailureText } from "../surfaces/turn-flow.ts";
 import type { WornPersona } from "../types.ts";
 import { slackSectionBlocks } from "./mrkdwn.ts";
@@ -20,13 +22,7 @@ import {
   uploadAttachments,
   uploadFailureNote,
 } from "./lib.ts";
-import {
-  APPROVAL_ACTION_IDS,
-  APPROVAL_REQUESTER_ONLY,
-  AWAITING_APPROVAL,
-  type ApprovalDecisionRecord,
-  approvalDecision,
-} from "../surfaces/approval-cards.ts";
+import { APPROVAL_ACTION_IDS, type ApprovalDecisionRecord, approvalDecision } from "../surfaces/approval-cards.ts";
 import { stripAckPrefix } from "../core/orchestrator/turn-helpers.ts";
 import { parseBlockAction, parseInteractionBody } from "./payloads.ts";
 import type { SlackCoreClient } from "../api/slack-core-client.ts";
@@ -36,7 +32,7 @@ import type { CoreTurnBody, TurnFlow } from "../surfaces/turn-flow.ts";
 import type { Directory } from "./directory.ts";
 import { applyAndLogReactions, cleanAgentReplyForSlack, updateSlackMessage } from "./messaging.ts";
 
-const RESULTS_RETURN = "Results will return to the original conversation.";
+const resultsReturn = (t: Translate): string => t("Results will return to the original conversation.");
 
 interface ActionArgs {
   ack: () => Promise<void>;
@@ -80,9 +76,10 @@ export function createApprovals(deps: {
   flow: TurnFlow;
   directory: Directory;
   threads: ReturnType<typeof createThreadTracker>;
+  t: Translate;
   chatWebUrl?: string;
 }): Approvals {
-  const { core, flow, directory, threads } = deps;
+  const { core, flow, directory, threads, t } = deps;
 
   interface TurnOutcome {
     result: TurnResult;
@@ -94,7 +91,7 @@ export function createApprovals(deps: {
     hooks: { onQueued?: (runId: string) => void; deferDeliveryAck?: boolean } = {},
   ): Promise<TurnOutcome> {
     if (deps.externalAccess && body.conversation.kind !== "dm")
-      throw new Error("Continue this request privately instead of resuming a shared approval.");
+      throw new Error(t("Continue this request privately instead of resuming a shared approval."));
     let runId: string | undefined;
     const result = await flow.callCore(body, {
       ...hooks,
@@ -151,6 +148,7 @@ export function createApprovals(deps: {
     persona?: WornPersona,
   ): Promise<void> {
     const args = slackPersonaReplyArgs(ctx.channel, text, ctx.replyThreadTs, {
+      t,
       threadOnly: ctx.threadOnly,
       unfurlLinks: false,
       persona,
@@ -172,16 +170,14 @@ export function createApprovals(deps: {
     const click = parseInteractionBody(body);
     const { clickerId, messageTs, messageThreadTs } = click;
     const channel = click.channel ?? ctx?.channel ?? "";
+    const tellClicker = (text: string) =>
+      client.chat
+        .postEphemeral({ channel, user: clickerId, text })
+        .catch(swallowAs("slack: chat.postEphemeral", undefined));
 
     if (pendingSlackApprovals.busy(requestId)) {
       if (channel && clickerId) {
-        await client.chat
-          .postEphemeral({
-            channel,
-            user: clickerId,
-            text: "This approval is being resolved right now — give it a moment.",
-          })
-          .catch(swallowAs("slack: chat.postEphemeral", undefined));
+        await tellClicker(t("This approval is being resolved right now — give it a moment."));
       }
       return;
     }
@@ -189,13 +185,7 @@ export function createApprovals(deps: {
     const fetched = channel ? await fetchStoredApproval(requestId) : ({ state: "unavailable" } as const);
     if (fetched.state === "unavailable" && !ctx) {
       if (channel && clickerId) {
-        await client.chat
-          .postEphemeral({
-            channel,
-            user: clickerId,
-            text: "I couldn't check on that approval just now — try the button again in a moment.",
-          })
-          .catch(swallowAs("slack: chat.postEphemeral", undefined));
+        await tellClicker(t("I couldn't check on that approval just now — try the button again in a moment."));
       }
       return;
     }
@@ -238,25 +228,13 @@ export function createApprovals(deps: {
       (ctx.recovered === true &&
         samePerson((await directory.classifyActor(client, clickerId)).externalId, ctx.requesterId));
     if (!requesterMatches) {
-      await client.chat
-        .postEphemeral({
-          channel,
-          user: clickerId,
-          text: APPROVAL_REQUESTER_ONLY,
-        })
-        .catch(swallowAs("slack: chat.postEphemeral", undefined));
+      await tellClicker(t("Only the person who requested this command can approve or deny it."));
       return;
     }
 
     const begun = pendingSlackApprovals.begin(requestId);
     if (begun.state === "busy") {
-      await client.chat
-        .postEphemeral({
-          channel,
-          user: clickerId,
-          text: "Still working on your previous click — give it a moment.",
-        })
-        .catch(swallowAs("slack: chat.postEphemeral", undefined));
+      await tellClicker(t("Still working on your previous click — give it a moment."));
       return;
     }
     if (begun.state !== "ready") return;
@@ -280,10 +258,10 @@ export function createApprovals(deps: {
     const cardChannel = ctx.approvalChannel;
     const cardIsRemote = cardChannel !== ctx.channel;
     const decided: ApprovalDecisionRecord = { decision: selected, state: "done" };
-    const decisionCard = (extra: string[] = []) => approvalDecisionMessage(ctx, decided, extra);
+    const decisionCard = (extra: string[] = []) => approvalDecisionMessage(t, ctx, decided, extra);
     const updateCard = (card: { text: string; blocks: Array<Record<string, unknown>> }) =>
       updateSlackMessage(client, cardChannel, messageTs, card.text, card.blocks);
-    await updateCard(approvalDecisionMessage(ctx, { ...decided, state: "pending" })).catch(
+    await updateCard(approvalDecisionMessage(t, ctx, { ...decided, state: "pending" })).catch(
       swallowAs("slack: update approval message", undefined),
     );
     try {
@@ -300,8 +278,8 @@ export function createApprovals(deps: {
         const retained = result.pendingApprovals?.find((item) => item.requestId === requestId);
         if (result.status !== "pending_approval" || (result.pendingApprovals?.length && !retained)) return false;
         pendingSlackApprovals.remember(requestId, ctx);
-        const note = result.reason ?? AWAITING_APPROVAL;
-        const retry = approvalMessage([
+        const note = pendingApprovalNote(result, t);
+        const retry = approvalMessage(t, [
           {
             requestId,
             command: ctx.command,
@@ -317,7 +295,7 @@ export function createApprovals(deps: {
           client,
           cardChannel,
           messageTs,
-          `${note} This approval stays pending; try again once the conversation is unblocked.`,
+          joinSentences(note, t("This approval stays pending; try again once the conversation is unblocked.")),
           [{ type: "section", text: { type: "mrkdwn", text: note } }, ...retry.blocks],
         ).catch(swallowAs("slack: update approval message", undefined));
         return true;
@@ -350,8 +328,10 @@ export function createApprovals(deps: {
         await updateCard(
           decisionCard([
             result.status === "failed" || result.status === "refused"
-              ? `The delegated task could not continue: ${result.reason ?? "execution failed"}`
-              : RESULTS_RETURN,
+              ? t("The delegated task could not continue: {reason}", {
+                  reason: userFacingFailureClause(result, t),
+                })
+              : resultsReturn(t),
           ]),
         );
         return;
@@ -360,7 +340,7 @@ export function createApprovals(deps: {
       if (result.status === "ok") {
         if (deliversElsewhere) {
           await updateCard(
-            decisionCard([automated ? "Results will be delivered to the destination." : RESULTS_RETURN]),
+            decisionCard([automated ? t("Results will be delivered to the destination.") : resultsReturn(t)]),
           );
           return;
         }
@@ -372,9 +352,9 @@ export function createApprovals(deps: {
           await updateCard(decisionCard());
           return;
         }
-        let reply = result.stopped ? "" : "(no response)";
+        let reply = result.stopped ? "" : t("(no response)");
         if (replyBody) reply = toSlackMrkdwn(replyBody);
-        else if (result.attachments?.length || reactions.length) reply = "Done.";
+        else if (result.attachments?.length || reactions.length) reply = t("Done.");
         if (cardIsRemote || !reply || result.persona) {
           await updateCard(decisionCard());
           if (reply) await postApprovalFollowup(client, ctx, reply, result.persona);
@@ -385,7 +365,7 @@ export function createApprovals(deps: {
             cardChannel,
             messageTs,
             reply,
-            replyBlocks.length < 48 ? [...replyBlocks, ...approvalDecisionMessage(ctx, decided).blocks] : undefined,
+            replyBlocks.length < 48 ? [...replyBlocks, ...approvalDecisionMessage(t, ctx, decided).blocks] : undefined,
           );
         }
         if (result.attachments?.length) {
@@ -393,7 +373,7 @@ export function createApprovals(deps: {
             await uploadAttachments(client, ctx.channel, ctx.replyThreadTs, result.attachments, core);
           } catch (err) {
             console.error("[slack-plugin] file upload failed:", errMessage(err));
-            await postApprovalFollowup(client, ctx, uploadFailureNote(err), result.persona);
+            await postApprovalFollowup(client, ctx, uploadFailureNote(err, t), result.persona);
           }
         }
         const { directives } = resolveReactionTargets(reactions, ctx.allowedTs ?? new Set());
@@ -420,17 +400,23 @@ export function createApprovals(deps: {
           ...(ctx.slackIdsByPrincipal ? { slackIdsByPrincipal: ctx.slackIdsByPrincipal } : {}),
           ...(ctx.recovered ? { recovered: true } : {}),
         });
-        await updateCard(decisionCard(["A new command needs approval; its card will arrive separately."]));
+        await updateCard(decisionCard([t("A new command needs approval; its card will arrive separately.")]));
         return;
       }
 
       const failLink = result.refusalKind === "internal_only" ? null : (result.adminUrl ?? null);
-      const failDetail = failLink ? ` Full error: ${failLink}` : "";
-      await updateCard(decisionCard([`I can't continue — ${userFacingFailureClause(result)}.${failDetail}`]));
+      await updateCard(
+        decisionCard([
+          joinSentences(
+            t("I can't continue — {clause}.", { clause: userFacingFailureClause(result, t) }),
+            failLink ? t("Full error: {url}", { url: failLink }) : "",
+          ),
+        ]),
+      );
       ackConveyedQuarantine(outcome);
     } catch (err) {
       console.error("%s", `[slack] approval ${requestId} action failed:`, errMessage(err));
-      const msg = turnFailureText(err);
+      const msg = turnFailureText(err, t);
       if (settled) {
         await updateSlackMessage(client, cardChannel, messageTs, `⚠️ ${msg}`).catch(
           swallowAs("slack: update approval message", undefined),
@@ -438,7 +424,7 @@ export function createApprovals(deps: {
         return;
       }
       pendingSlackApprovals.release(requestId);
-      const retry = approvalMessage([
+      const retry = approvalMessage(t, [
         {
           requestId,
           command: ctx.command,
@@ -453,11 +439,14 @@ export function createApprovals(deps: {
         client,
         cardChannel,
         messageTs,
-        `⚠️ ${clip(msg, 300)} — the approval is still pending; use the buttons to try again.`,
+        `⚠️ ${t("{error} — the approval is still pending; use the buttons to try again.", { error: clip(msg, 300) })}`,
         [
           {
             type: "section",
-            text: { type: "mrkdwn", text: `⚠️ ${clip(msg, 300)} — the approval is still pending; try again:` },
+            text: {
+              type: "mrkdwn",
+              text: `⚠️ ${t("{error} — the approval is still pending; try again:", { error: clip(msg, 300) })}`,
+            },
           },
           ...retry.blocks,
         ],

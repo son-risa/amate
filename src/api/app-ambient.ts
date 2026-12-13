@@ -23,6 +23,8 @@ import type { AmbientJudgmentStore } from "../surface-cache/ambient-judgment-sto
 import { errMessage, reportFailureAs } from "../util/errors.ts";
 import { buildWakeEnvelope, type WakeMessage } from "../wake/wake-envelope.ts";
 import { liveTurnOf, routeIncoming } from "../wake/route-incoming.ts";
+import type { Run } from "../runs/run-store.ts";
+import { senderMayWearRunPersona } from "../personas/persona-service.ts";
 import type { AppHelpers } from "./app-helpers.ts";
 import { swallow, swallowAs } from "../util/errors.ts";
 import { withModelRequestContext } from "../model/request-context.ts";
@@ -417,11 +419,14 @@ export function createAmbientHelpers(deps: AppDeps, app: App, h: AppHelpers) {
       ...(req.idempotencyKey ? { dedupKey: req.idempotencyKey } : {}),
       routed: false,
     };
-    const target = [...live.values()].find(
-      (run) =>
-        run.request.actor.id === ambientActorId() &&
-        routeIncoming(incoming, liveTurnOf(run), { midTurn: "steer" }).kind === "steer",
-    );
+    let target: Run | undefined;
+    for (const run of live.values()) {
+      if (run.request.actor.id !== ambientActorId()) continue;
+      if (routeIncoming(incoming, liveTurnOf(run, true), { midTurn: "steer" }).kind !== "steer") continue;
+      if (!(await senderMayWearRunPersona(deps, run, incoming.actorId))) continue;
+      target = run;
+      break;
+    }
     if (!target) return false;
     await h.steerRun(target, {
       kind: "steer",

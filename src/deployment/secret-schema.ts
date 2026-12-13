@@ -1,4 +1,5 @@
 import { isBearerSecret, isStrongSigningSecret } from "../auth/source-auth.ts";
+import { trimmedOrUndefined } from "../util/text.ts";
 
 type SecretGate =
   | "production"
@@ -71,7 +72,7 @@ function sandboxBackendSelected(env: NodeJS.ProcessEnv, backend: string): boolea
 }
 
 const GATE_PREDICATES: Readonly<Record<SecretGate, (env: NodeJS.ProcessEnv) => boolean>> = {
-  production: (env) => env.NODE_ENV === "production",
+  production: (env) => trimmedOrUndefined(env.NODE_ENV) === "production",
   "background-work-control": (env) => Boolean(env.BACKGROUND_DEPLOYMENT_ID?.trim()),
   sprites: (env) => sandboxBackendSelected(env, "sprites"),
   smolmachines: (env) => sandboxBackendSelected(env, "smolmachines"),
@@ -82,11 +83,13 @@ const GATE_PREDICATES: Readonly<Record<SecretGate, (env: NodeJS.ProcessEnv) => b
   superserve: (env) => sandboxBackendSelected(env, "superserve"),
   render: (env) => sandboxBackendSelected(env, "render") || env.DEPLOY_PROVIDER === "render",
   "do-managed-agents": (env) => sandboxBackendSelected(env, "do-managed-agents"),
-  "porter-deploy": (env) => env.DEPLOY_PROVIDER === "porter",
-  "e2b-deploy": (env) => env.DEPLOY_PROVIDER === "e2b",
-  "fly-shared-deploy": (env) => env.DEPLOY_PROVIDER === "fly" && Boolean(env.FLY_DEPLOY_SHARED_APP_NAME?.trim()),
-  "fly-deploy": (env) => env.DEPLOY_PROVIDER === "fly",
-  "aws-deploy-gate": (env) => Boolean(env.AWS_DEPLOY_APPS_DOMAIN || env.DEPLOY_APPS_DOMAIN),
+  "porter-deploy": (env) => trimmedOrUndefined(env.DEPLOY_PROVIDER) === "porter",
+  "e2b-deploy": (env) => trimmedOrUndefined(env.DEPLOY_PROVIDER) === "e2b",
+  "fly-shared-deploy": (env) =>
+    trimmedOrUndefined(env.DEPLOY_PROVIDER) === "fly" && Boolean(env.FLY_DEPLOY_SHARED_APP_NAME?.trim()),
+  "fly-deploy": (env) => trimmedOrUndefined(env.DEPLOY_PROVIDER) === "fly",
+  "aws-deploy-gate": (env) =>
+    Boolean(trimmedOrUndefined(env.AWS_DEPLOY_APPS_DOMAIN) || trimmedOrUndefined(env.DEPLOY_APPS_DOMAIN)),
   "google-oauth": (env) => Boolean(env.GOOGLE_OAUTH_CLIENT_ID),
   "dropbox-oauth": (env) => Boolean(env.DROPBOX_OAUTH_CLIENT_ID),
   "linear-oauth": (env) => Boolean(env.LINEAR_OAUTH_CLIENT_ID),

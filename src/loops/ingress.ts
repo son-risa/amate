@@ -450,7 +450,18 @@ export function createLoopIngress(deps: LoopIngressDeps) {
       }
       const sources = await claimThenBind(deps.sources.claimTenants, async (_claim, tenant) => {
         const enabled = (await deps.sources.entries()).filter(([, source]) => source.enabled);
-        for (const [, source] of enabled) if (await deps.enabledFor(source.owner)) await renew(source);
+        const loops = new Map(
+          (await deps.loops.getMany([...new Set(enabled.map(([, source]) => source.loopId))])).map((loop) => [
+            loop.id,
+            loop,
+          ]),
+        );
+        for (const [id, source] of enabled) {
+          const ownerEnabled = await deps.enabledFor(source.owner);
+          const loop = loops.get(source.loopId);
+          if (!loop) await deps.sources.merge(id, { enabled: false });
+          else if (ownerEnabled && loop.state === "enabled") await renew(source);
+        }
         return enabled.map(([id]) => ({ tenantId: tenant.id, id }));
       });
       for (const source of sources.flat())

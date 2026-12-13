@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { slackBotDisplayName } from "../../cli/src/slack-bot-name.ts";
 
 interface SlackBotManifestTemplate {
   display_information: { name: string; description: string };
@@ -34,7 +35,7 @@ export function buildSlackAppManifest(opts: {
   const desc = [...(opts.description?.trim() || `${label} workspace agent`)].slice(0, 140).join("");
   manifest.display_information.name = label;
   manifest.display_information.description = desc;
-  manifest.features.bot_user.display_name = label;
+  manifest.features.bot_user.display_name = slackBotDisplayName(label);
   if (opts.eventsUrl) {
     manifest.settings = {
       ...manifest.settings,

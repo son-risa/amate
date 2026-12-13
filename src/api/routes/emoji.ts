@@ -1,6 +1,6 @@
 import { runEmojiUpload, saveSlackSession, type EmojiUploadDeps } from "../../connectors/emoji-upload-service.ts";
 import { sendJson } from "../http.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj } from "./shared.ts";
 import type { ApiCtx, Route } from "./route.ts";
 
 async function addEmoji(ctx: ApiCtx): Promise<void> {
@@ -34,6 +34,17 @@ async function addEmoji(ctx: ApiCtx): Promise<void> {
     imageBase64,
     ...(workspaceArg ? { workspace: workspaceArg } : {}),
   });
+  audit(ctx, {
+    principalId: capability.actorId,
+    action: "emoji_upload",
+    resource: name,
+    scopeLabel: capability.scopeId,
+    status: result.ok ? "ok" : "failed",
+    detail: JSON.stringify({
+      workspace: result.ok ? result.workspace : (workspaceArg ?? connectorWorkspace ?? null),
+      credential: "stored browser session",
+    }),
+  });
   return sendJson(res, result.ok ? 200 : 422, result);
 }
 
@@ -65,6 +76,13 @@ async function putSlackSession(ctx: ApiCtx): Promise<void> {
       ...(typeof b.workspace === "string" ? { workspace: b.workspace } : {}),
     },
   );
+  audit(ctx, {
+    principalId: capability.actorId,
+    action: "emoji_session_save",
+    resource: result.ok ? result.workspace : "slack",
+    scopeLabel: capability.scopeId,
+    status: result.ok ? "ok" : "failed",
+  });
   return sendJson(res, result.ok ? 200 : 422, result);
 }
 

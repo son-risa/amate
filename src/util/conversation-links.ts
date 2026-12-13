@@ -20,3 +20,10 @@ export function conversationWebUrl(publicWebUrl: string | undefined, sessionId: 
 export function fileWebUrl(publicWebUrl: string | undefined, fileId: string): string | undefined {
   return webUiUrl(publicWebUrl, `/files/${encodeURIComponent(fileId)}`);
 }
+
+export function fileWebUrlFor(
+  urls: { portalUrl?: string | undefined; publicUrl?: string | undefined },
+  fileId: string,
+): string | undefined {
+  return fileWebUrl(urls.portalUrl ?? urls.publicUrl, fileId);
+}

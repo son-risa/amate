@@ -42,6 +42,7 @@ import { providerTurnError } from "./provider-error.ts";
 import { PrivateNetworkAddressError, publicFetch } from "../util/network.ts";
 import { errMessage } from "../util/errors.ts";
 import { perTenant } from "../tenants/cache.ts";
+import { brandText, currentSelfLabel } from "../resolution/branding.ts";
 
 export function piUsageToCallUsage(
   u: Partial<Usage> | undefined,
@@ -244,6 +245,10 @@ export async function buildModelRuntime(
       }),
     };
   };
+  const named =
+    purpose === "sandbox" || purpose === "browser"
+      ? (context: Context) => context
+      : (context: Context) => branded(context, purpose === "turn" || purpose === "compaction");
   const stream = runtime.stream.bind(runtime);
   runtime.stream = (<TApi extends Api>(
     model: Model<TApi>,
@@ -251,14 +256,34 @@ export async function buildModelRuntime(
     options?: ModelsApiStreamOptions<TApi>,
   ) => {
     const routed = route(model, options as ModelsSimpleStreamOptions | undefined);
-    return stream(routed.model as Model<TApi>, context, routed.options as unknown as ModelsApiStreamOptions<TApi>);
+    return stream(
+      routed.model as Model<TApi>,
+      named(context),
+      routed.options as unknown as ModelsApiStreamOptions<TApi>,
+    );
   }) as typeof runtime.stream;
   const streamSimple = runtime.streamSimple.bind(runtime);
   runtime.streamSimple = ((model: Model<Api>, context: Context, options?: ModelsSimpleStreamOptions) => {
     const routed = route(model, options);
-    return streamSimple(routed.model, context, routed.options);
+    return streamSimple(routed.model, named(context), routed.options);
   }) as typeof runtime.streamSimple;
   return runtime;
+}
+
+function branded(context: Context, speaksAsSelf: boolean): Context {
+  const label = currentSelfLabel();
+  if (!label) return context;
+  const named = context.systemPrompt === undefined ? undefined : brandText(context.systemPrompt);
+  const systemPrompt = speaksAsSelf
+    ? `${named ?? ""}\n\nWhere QM appears in a tool result, a note, or earlier messages, it means ${label}, which is you.`
+    : named;
+  return {
+    ...context,
+    ...(systemPrompt === undefined ? {} : { systemPrompt }),
+    ...(context.tools
+      ? { tools: context.tools.map((tool) => ({ ...tool, description: brandText(tool.description) })) }
+      : {}),
+  };
 }
 
 export async function probeModel(

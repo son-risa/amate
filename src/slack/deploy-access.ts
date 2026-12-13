@@ -7,8 +7,10 @@ import type { Directory } from "./directory.ts";
 import { parseBlockAction, parseInteractionBody } from "./payloads.ts";
 import { updateSlackMessage } from "./messaging.ts";
 import { errMessage, swallowAs } from "../util/errors.ts";
+import { joinSentences, type Translate } from "../util/i18n.ts";
 import { uuidSchema } from "../util/ids.ts";
 import type { Tenant } from "../tenants/context.ts";
+import { appTitle } from "../deploy/deploy-store.ts";
 
 const ACTIONS = ["deploy_access_approve", "deploy_access_decline"] as const;
 type Request = NonNullable<Destination["deploymentAccess"]>;
@@ -29,6 +31,7 @@ export function parseDeployAccess(value: string): Request {
 }
 
 export function deployAccessMessage(
+  t: Translate,
   request: Request,
   text: string,
 ): { text: string; blocks: Array<Record<string, unknown>> } {
@@ -44,7 +47,7 @@ export function deployAccessMessage(
           type: "button",
           action_id,
           value,
-          text: { type: "plain_text", text: i === 0 ? "Approve" : "Decline" },
+          text: { type: "plain_text", text: i === 0 ? t("Approve") : t("Decline") },
           style: i === 0 ? "primary" : "danger",
         })),
       },
@@ -59,11 +62,12 @@ export async function decideAppAccess(
   value: string,
   assertion: ActorAssertion,
   approve: boolean,
+  t: Translate,
 ): Promise<string> {
   const { deploymentId: publishedAppId, requesterId } = parseDeployAccess(value);
   await identity.refresh(true);
   const actor = identity.resolve(assertion);
-  if (!identity.isInternal(actor)) throw new Error("Only the app's owner can decide this request.");
+  if (!identity.isInternal(actor)) throw new Error(t("Only the app's owner can decide this request."));
   const home = await app.getArtifactHome("deploy", publishedAppId);
   if (
     !home ||
@@ -71,10 +75,10 @@ export async function decideAppAccess(
       ? app.belongsToScope(actor.id, home.ownerScopeId)
       : app.canManageArtifactHome(home.ownerScopeId, home.createdBy, actor.id)))
   )
-    throw new Error("Only the app's owner can decide this request.");
+    throw new Error(t("Only the app's owner can decide this request."));
   const d = await app.getApp(publishedAppId);
-  if (!d) throw new Error("That app no longer exists.");
-  const label = d.displayName ?? d.name ?? d.id;
+  if (!d) throw new Error(t("That app no longer exists."));
+  const label = appTitle(d, t);
   if (approve) {
     const grantee = scopeId("personal", requesterId);
     const existing = (await app.appGrantees(publishedAppId)).find(
@@ -87,19 +91,19 @@ export async function decideAppAccess(
       permission: existing?.permission ?? "read",
       grantedBy: actor.id,
     });
-    return `Approved. ${requesterId} can now open "${label}".`;
+    return t('Approved. {requester} can now open "{label}".', { requester: requesterId, label });
   }
   await app.enqueueDelivery({
     destination: principalDestination(requesterId, actor.id),
-    text: `${actor.id} declined your request for access to "${label}".`,
+    text: t('{actor} declined your request for access to "{label}".', { actor: actor.id, label }),
     idempotencyKey: `deploy-declined:${publishedAppId}:${requesterId.toLowerCase()}:${Math.floor(Date.now() / 86_400_000)}`,
   });
-  return `Declined. ${requesterId} was told.`;
+  return t("Declined. {requester} was told.", { requester: requesterId });
 }
 
 export function registerDeployAccessActions(
   app: { action(pattern: RegExp, handler: (args: any) => Promise<void>): void },
-  deps: { core: SlackCoreClient; directory: Directory },
+  deps: { core: SlackCoreClient; directory: Directory; t: Translate },
 ): void {
   app.action(/^deploy_access_/, async ({ ack, body, action, client }) => {
     await ack();
@@ -117,7 +121,11 @@ export function registerDeployAccessActions(
         .postEphemeral({
           channel,
           user: clickerId,
-          text: `Couldn't complete that: ${errMessage(error)} You can try the button again.`,
+          text: joinSentences(
+            deps.t("Couldn't complete that."),
+            errMessage(error),
+            deps.t("You can try the button again."),
+          ),
         })
         .catch(swallowAs("slack: app access decision failure", undefined));
     }

@@ -1,5 +1,5 @@
 import { errMessage, swallow } from "../util/errors.ts";
-import { GENERIC_FAILURE_CLAUSE } from "../../plugins/chassis/src/failure-copy.ts";
+import { genericFailureClause } from "../../plugins/chassis/src/failure-copy.ts";
 import { conversationScope } from "../resolution/resolution-service.ts";
 import { NonRetryableTurnError } from "../core/turn-error.ts";
 import type { TurnRuntimePurpose } from "../resolution/config-store.ts";
@@ -326,7 +326,7 @@ export async function turnModelRefusal(
     ]);
   } catch (error) {
     swallow("turn: runtime resolution", error);
-    return `I couldn't set up that runtime choice — ${GENERIC_FAILURE_CLAUSE}`;
+    return `I couldn't set up that runtime choice — ${genericFailureClause((key) => key)}`;
   }
   if (providers && !modelServiceable(runtime.modelId, providers))
     return "that model isn't available on this deployment (its provider isn't configured)";

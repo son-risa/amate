@@ -3,7 +3,7 @@ import { composioSlackConnection, hasSlackAccount } from "./slack-composio.ts";
 import { parseSlackThreadRef } from "../../slack/message-gating.ts";
 import { sendJson } from "../http.ts";
 import { reportFailure } from "../../util/errors.ts";
-import { activePrincipal } from "./shared.ts";
+import { activePrincipal, audit } from "./shared.ts";
 import type { ApiCtx } from "./route.ts";
 
 const MAX_SLACK_FILES = 10;
@@ -65,6 +65,13 @@ export async function slackReply(ctx: ApiCtx, send: boolean): Promise<void> {
   const recordReply = async (ts: unknown, name: string) => {
     slackConfirmed = true;
     if (typeof ts !== "string" || !/^\d+\.\d+$/.test(ts)) throw new Error("Slack response missing timestamp");
+    audit(ctx, {
+      principalId: ctx.actor!.p,
+      action: "slack.reply",
+      resource: target.container,
+      scopeLabel: source.session.scopeId,
+      detail: ts,
+    });
     await ctx.deps.deliveries.enqueue({
       destination: {
         type: "web",

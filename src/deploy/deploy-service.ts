@@ -7,7 +7,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, dirname, resolve, relative, isAbsolute } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Grant, Permission, ScopeId } from "../types.ts";
-import { isManageableCreationScope, parseScopeId, scopeId, personalScope } from "../types.ts";
+import { parseScopeId, scopeId, personalScope } from "../types.ts";
 import type { AclStore } from "../acl/acl-store.ts";
 import { deployRef, encodeRef } from "../acl/resource-ref.ts";
 import { bytes, normalizeRelPath } from "./deploy-fs.ts";
@@ -164,6 +164,7 @@ export interface DeployService {
     actor: string,
     edit: (read: (paths: string[]) => Promise<AppSource>) => Promise<SourceEdit>,
   ): Promise<SourceSaved>;
+  withLock<T>(id: string, fn: () => Promise<T>): Promise<T>;
   reapIdleApps(ttlMs: number, now?: number): Promise<number>;
   deployOrUpdate(input: DeployOrUpdateInput): Promise<PublishedAppWithLiveEdit>;
   appGrantees(idOrName: string): Promise<AppGrantee[]>;
@@ -198,9 +199,6 @@ export interface AppGrantee {
   permission: Permission;
 }
 
-const PUBLIC_LINKS_UNAVAILABLE =
-  "This instance serves apps at /d/<app>/ on its own domain, which always requires sign-in, so a public link would still ask visitors to sign in. Public links need an apps domain: set DEPLOY_APPS_DOMAIN to a domain with a wildcard DNS record routed to the portal, and AWS_DEPLOY_GATE_SECRET.";
-
 export type DeployAccessErrorCode =
   "not_found" | "forbidden" | "external_sharing_disabled" | "public_links_unavailable" | "unknown_connector";
 
@@ -215,7 +213,9 @@ export class DeployAccessError extends Error {
 
 export interface DeployServiceDeps {
   deliveries?: DeliveryStore;
+  defaultLanguage?: string;
   deployAppsDomain?: string;
+  deployAppsReservedNames?: readonly string[];
   publicLinksAvailable?: boolean;
   publicWebUrl?: string;
   deployStore: DeployStore;
@@ -249,8 +249,10 @@ function assertAppSize(sizes: readonly number[], maxBytes: number | undefined): 
 const fileSizes = (files: readonly DeployFile[] | undefined): number[] =>
   (files ?? []).map((f) => (typeof f.data === "string" ? Buffer.byteLength(f.data) : f.data.byteLength));
 
-function validateName(name: string): void {
+function validateName(name: string, reserved: readonly string[] = []): void {
   if (uuidSchema.safeParse(name).success) throw new Error(`invalid app name (looks like an id): ${name}`);
+  if (reserved.includes(name.toLowerCase()))
+    throw new Error("this app name is kept for another use on this deployment; choose another name");
   if (!NAME_RE.test(name)) {
     throw new Error(
       `invalid app name "${name}": use 2-40 chars, lowercase letters/digits/hyphens, no leading/trailing hyphen`,
@@ -289,6 +291,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
   const leaderLease = deps.leaderLease;
   const advisoryLock = deps.advisoryLock;
   const deployQueue = createKeyedQueue();
+  const noticeDeps = { ...deps, ...(deps.canManageEmail ? { isMemberEmail: deps.canManageEmail } : {}) };
   const externalSharingAllowed = (ownerScopeId: ScopeId): Promise<boolean> =>
     deps.externalSharingAllowed?.(ownerScopeId) ?? Promise.resolve(false);
   async function assertShareAllowed(
@@ -504,14 +507,9 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     return scope === personalScope(callerId) || scope === actingScopeId;
   }
 
-  async function managesHome(d: PublishedApp, callerId: string, actingScopeId?: ScopeId): Promise<boolean> {
+  async function managesHome(d: PublishedApp, callerId: string): Promise<boolean> {
     if (d.ownerScopeId === personalScope(callerId)) return true;
     if (deps.managesArtifactHome && (await deps.managesArtifactHome(d.ownerScopeId, d.createdBy, callerId)))
-      return true;
-    if (
-      isManageableCreationScope(d.createdInScope) &&
-      (await canWriteScope(callerId, d.createdInScope!, actingScopeId))
-    )
       return true;
     return false;
   }
@@ -522,7 +520,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     actingScopeId?: ScopeId,
   ): Promise<boolean> {
     if (!(await personOrOwningBot(caller, async () => samePerson(d.createdBy, caller.actorId)))) return false;
-    if (await managesHome(d, caller.actorId, actingScopeId)) return true;
+    if (await managesHome(d, caller.actorId)) return true;
     for (const grant of await grantsOn(ambientTenant(), d)) {
       if (grant.permission !== "write") continue;
       if (await canWriteScope(caller.actorId, grant.granteeScopeId, actingScopeId)) return true;
@@ -540,7 +538,10 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
 
   function publicLinkBlocker(d: PublishedApp): DeployAccessError | null {
     if (deps.publicLinksAvailable === false)
-      return new DeployAccessError("public_links_unavailable", PUBLIC_LINKS_UNAVAILABLE);
+      return new DeployAccessError(
+        "public_links_unavailable",
+        "This instance serves apps at /d/<app>/ on its own domain, which always requires sign-in, so a public link would still ask visitors to sign in. Public links need an apps domain: set DEPLOY_APPS_DOMAIN to a domain with a wildcard DNS record routed to the portal, and AWS_DEPLOY_GATE_SECRET.",
+      );
     if (d.connectors)
       return new DeployAccessError("forbidden", "an app that borrows connectors cannot be public; withdraw them first");
     return null;
@@ -553,7 +554,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
 
     async deploy(input) {
       if (input.name !== undefined) {
-        validateName(input.name);
+        validateName(input.name, deps.deployAppsReservedNames);
         if (await deps.deployStore.getByName(input.name)) throw new Error(`app name taken: ${input.name}`);
       }
       if (input.thumbnail !== undefined) validateThumbnail(input.thumbnail);
@@ -563,15 +564,6 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
       const snapshotDir = await snapshotFiles(deps.deployDir, input.files);
       const homeDir = input.homeFiles?.length ? await snapshotFiles(deps.deployDir, input.homeFiles) : undefined;
       const env = input.stampEnv ? { ...input.env, ...input.stampEnv } : input.env;
-      if (input.createdInScope && parseScopeId(input.createdInScope).kind === "channel") {
-        await deps.acl.grant(ambientTenant(), {
-          ownerScopeId: input.ownerScopeId,
-          ref: appRef(id),
-          granteeScopeId: input.createdInScope,
-          permission: "read",
-          grantedBy: input.createdBy,
-        });
-      }
       const d = await deps.deployStore.create({
         id,
         ownerScopeId: input.ownerScopeId,
@@ -719,7 +711,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
 
     async renameApp(id, name) {
       return withDeployLock(id, async () => {
-        validateName(name);
+        validateName(name, deps.deployAppsReservedNames);
         const d = await deps.deployStore.get(id);
         if (!d) throw new Error(`unknown app: ${id}`);
         const clash = await deps.deployStore.getByName(name);
@@ -929,6 +921,10 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
       return d ? await deps.deployStore.repoUrl(d.id) : null;
     },
 
+    withLock(id, fn) {
+      return withDeployLock(id, fn);
+    },
+
     async pushGit(id, runReceivePack, actor) {
       return withDeployLock(id, async () => {
         const { result, ok } = await runReceivePack();
@@ -1053,7 +1049,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
 
       if (input.renameFrom !== undefined) {
         if (input.name === undefined) throw new Error("rename requires a target name");
-        validateName(input.name);
+        validateName(input.name, deps.deployAppsReservedNames);
         const existing = await deps.deployStore.getByName(input.renameFrom);
         if (!existing) throw new Error(`no app named: ${input.renameFrom}`);
         if (!(await canManage(existing, caller, input.createdInScope)))
@@ -1137,58 +1133,58 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     },
 
     async shareApp(idOrName, grantee, permission, actor, opts) {
-      const d = await getApp(idOrName);
-      if (!d) throw new DeployAccessError("not_found", `no such app: ${idOrName}`);
-      await this.assertAppOwner(d, actor);
-      grantee = await appShareScope(grantee, permission, deps.canManageEmail);
-      await assertShareAllowed(d, grantee, permission, actor.createdBy);
-      const ref = appRef(d.id);
       const tenant = ambientTenant();
-      await deps.acl.revoke(tenant, d.ownerScopeId, ref, grantee, actor.createdBy);
-      if (permission === null) {
-        deps.auditLog.record(tenant, {
-          at: Date.now(),
-          principalId: actor.createdBy,
-          action: "deploy_unshare",
-          resource: ref,
-          scopeLabel: grantee,
-        });
-      } else {
-        await deps.acl.grant(tenant, {
-          ownerScopeId: d.ownerScopeId,
-          ref,
-          granteeScopeId: grantee,
-          permission,
-          grantedBy: actor.createdBy,
-        });
-        deps.auditLog.record(tenant, {
-          at: Date.now(),
-          principalId: actor.createdBy,
-          action: "deploy_share",
-          resource: ref,
-          scopeLabel: grantee,
-        });
-      }
-      if (opts?.notify !== false) await notifyAppShared(deps, d, grantee, permission, actor.createdBy);
-      return (await grantsOn(tenant, d)).map((g) => ({ scope: g.granteeScopeId, permission: g.permission }));
+      const shared = await withLockedApp(idOrName, async (d) => {
+        await this.assertAppOwner(d, actor);
+        grantee = await appShareScope(grantee, permission, deps.canManageEmail);
+        await assertShareAllowed(d, grantee, permission, actor.createdBy);
+        const ref = appRef(d.id);
+        await deps.acl.revoke(tenant, d.ownerScopeId, ref, grantee, actor.createdBy);
+        if (permission === null) {
+          deps.auditLog.record(tenant, {
+            at: Date.now(),
+            principalId: actor.createdBy,
+            action: "deploy_unshare",
+            resource: ref,
+            scopeLabel: grantee,
+          });
+        } else {
+          await deps.acl.grant(tenant, {
+            ownerScopeId: d.ownerScopeId,
+            ref,
+            granteeScopeId: grantee,
+            permission,
+            grantedBy: actor.createdBy,
+          });
+          deps.auditLog.record(tenant, {
+            at: Date.now(),
+            principalId: actor.createdBy,
+            action: "deploy_share",
+            resource: ref,
+            scopeLabel: grantee,
+          });
+        }
+        return d;
+      });
+      if (opts?.notify !== false) await notifyAppShared(noticeDeps, shared, grantee, permission, actor.createdBy);
+      return (await grantsOn(tenant, shared)).map((g) => ({ scope: g.granteeScopeId, permission: g.permission }));
     },
 
     async transferAppOwner(idOrName, toScope, actor) {
       return withLockedApp(idOrName, async (d) => {
-        if (
-          !(await managesHome(d, actor.callerId, actor.actingScopeId)) &&
-          !(await asOrgAdmin(deps, { actorId: actor.callerId }))
-        ) {
+        if (!(await managesHome(d, actor.callerId)) && !(await asOrgAdmin(deps, { actorId: actor.callerId }))) {
           throw new DeployAccessError("forbidden", `only the owner can transfer "${d.name ?? d.id}"`);
         }
         if (d.ownerScopeId === toScope) return d;
+        const tenant = ambientTenant();
+        const newOwnerId = parseScopeId(toScope).kind === "personal" ? parseScopeId(toScope).ref! : actor.callerId;
+        if (!(await deps.acl.canManage(tenant, toScope, newOwnerId, d.createdBy)))
+          throw new DeployAccessError("forbidden", `only a manager of ${toScope} can move "${d.name ?? d.id}" there`);
         if (toScope !== scopeId("personal", d.createdBy))
           await withdrawLoan(d, actor.callerId, "withdrawn: the app moved out of its publisher's library");
         const ref = appRef(d.id);
         const fromScope = d.ownerScopeId;
-        const tenant = ambientTenant();
         const prior = await grantsOn(tenant, d);
-        const newOwnerId = parseScopeId(toScope).kind === "personal" ? parseScopeId(toScope).ref! : actor.callerId;
         const oldOwnerId = parseScopeId(fromScope).kind === "personal" ? parseScopeId(fromScope).ref! : actor.callerId;
         for (const g of prior) {
           if (g.granteeScopeId === toScope) continue;

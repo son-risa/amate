@@ -1,7 +1,10 @@
 import { sendJson } from "../../http.ts";
 import { bearerToken } from "../../request-tenant.ts";
 import { inTenant } from "../../../tenants/claim.ts";
+import type { Tenant } from "../../../tenants/context.ts";
 import { bootTenant } from "../../../tenants/boot.ts";
+import { MANAGED_SLACK_SERVICE, type ManagedSlack } from "../../../surfaces/slack-managed.ts";
+import { audit, orgScope } from "../shared.ts";
 import type { ApiCtx } from "../route.ts";
 
 async function resolveManagedSlackTenant(
@@ -27,6 +30,21 @@ function slackTeam(value: unknown): string | undefined {
   return typeof team === "string" ? team : undefined;
 }
 
+async function handleAudited(ctx: ApiCtx, slack: ManagedSlack, tenant: Tenant): Promise<void> {
+  const changed = await slack.handle(ctx.req, ctx.res, ctx.body);
+  if (!changed) return;
+  audit(
+    { ...ctx, tenant },
+    {
+      principalId: MANAGED_SLACK_SERVICE,
+      action: changed.action,
+      resource: "slack-installation",
+      scopeLabel: orgScope(ctx.deps),
+      detail: JSON.stringify({ installId: changed.installId }),
+    },
+  );
+}
+
 export async function managedSlackRequest(ctx: ApiCtx): Promise<void> {
   const slack = ctx.deps.managedSlack;
   if (!slack) return sendJson(ctx.res, 404, { error: "not_configured" });
@@ -42,7 +60,7 @@ export async function managedSlackRequest(ctx: ApiCtx): Promise<void> {
     const owner = await ctx.app.tenantFor("slack_team", teamId);
     if (owner && owner !== tenant) return sendJson(ctx.res, 409, { error: "installation_conflict" });
   }
-  return inTenant(tenant, () => slack.handle(ctx.req, ctx.res, ctx.body));
+  return inTenant(tenant, (bound) => handleAudited(ctx, slack, bound));
 }
 
 export async function managedSlackEvent(ctx: ApiCtx): Promise<void> {
@@ -59,5 +77,5 @@ export async function managedSlackEvent(ctx: ApiCtx): Promise<void> {
     );
     return sendJson(ctx.res, 409, { error: "installation_mismatch" });
   }
-  return inTenant(tenant, () => slack.handle(ctx.req, ctx.res, ctx.body));
+  return inTenant(tenant, (bound) => handleAudited(ctx, slack, bound));
 }

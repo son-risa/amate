@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { isBearerSecret, isStrongSigningSecret } from "../../auth/source-auth.ts";
 import { sendJson } from "../http.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj, orgScope } from "./shared.ts";
 import { uuidSchema } from "../../util/ids.ts";
 import type { ApiCtx, Route } from "./route.ts";
 
@@ -72,6 +72,14 @@ async function deploymentLiveSmoke(ctx: ApiCtx): Promise<void> {
     } catch {
       error = "deployment_smoke_failed";
     }
+    audit(ctx, {
+      principalId: "unattributable",
+      action: "deployment_live_smoke",
+      resource: smoke.deploymentId,
+      scopeLabel: orgScope(ctx.deps),
+      status: error ?? "ok",
+      detail: JSON.stringify({ via: "source", ...identity }),
+    });
     if (!ctx.res.destroyed)
       ctx.res.end(`${JSON.stringify({ ok: !error, ...identity, ...(error ? { error } : {}) })}\n`);
   } finally {

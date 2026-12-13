@@ -11,6 +11,7 @@ import {
 } from "../surfaces/attachments.ts";
 import type { OutgoingAttachment } from "../types.ts";
 import { swallow } from "../util/errors.ts";
+import { translator, type Translate } from "../util/i18n.ts";
 
 export interface SlackFile extends InboundFile {
   filetype?: string;
@@ -140,12 +141,14 @@ export async function uploadAttachments(
   return { uploaded: true, ...(messageTs ? { messageTs } : {}) };
 }
 
-export function uploadFailureNote(err: unknown): string {
+export function uploadFailureNote(err: unknown, t: Translate = translator("en")): string {
   const e = err as { data?: { needed?: string } };
   const code = slackErrorCode(err) ?? "";
   if (code === "missing_scope" || code === "not_allowed_token_type" || code === "access_denied") {
     const needed = e?.data?.needed ?? "files:write";
-    return `⚠️ I couldn't attach the file(s) — check my upload permission (${needed}).`;
+    return t("⚠️ I couldn't attach the file(s) — check my upload permission ({needed}).", { needed });
   }
-  return `⚠️ I couldn't attach the file(s)${code ? ` (Slack said: ${code})` : ""}. Try again in a moment.`;
+  return code
+    ? t("⚠️ I couldn't attach the file(s) (Slack said: {code}). Try again in a moment.", { code })
+    : t("⚠️ I couldn't attach the file(s). Try again in a moment.");
 }

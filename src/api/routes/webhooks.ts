@@ -3,10 +3,10 @@ import type { Webhook } from "../../triggers/types.ts";
 import { WEBHOOK_SCHEMES } from "../../webhooks/verifiers.ts";
 import type { CreateWebhookInput, WebhookPatch } from "../../webhooks/webhook-store.ts";
 import { errMessage } from "../../util/errors.ts";
-import { administersWebhook, editWebhook } from "../control-service.ts";
+import { administersWebhook, editWebhook, webhookEditorAsOwner } from "../control-service.ts";
 import { PayloadTooLargeError, readRawBody, sendJson } from "../http.ts";
 import { bearerToken } from "../request-tenant.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj } from "./shared.ts";
 import { withInternalAudience, type ApiCtx, type BaseCtx, type Route } from "./route.ts";
 import { actionApproved } from "../action-approval.ts";
 import { personalScope } from "../../types.ts";
@@ -169,12 +169,18 @@ function inboundUrl(publicBase: string | undefined, id: string): string {
 }
 
 async function listWebhooks(ctx: ApiCtx): Promise<void> {
-  const { res, deps, capability, actor, url } = ctx;
+  const { res, app, deps, capability, actor, url } = ctx;
   const viewer = capability?.actorId ?? actor?.p ?? url.searchParams.get("viewer");
   if (!viewer) return sendJson(res, 400, { error: "bad_request", message: "viewer required" });
-  const visible = await deps.control.listWebhooks(capability ?? { actorId: viewer });
+  const editor = capability ?? { actorId: viewer };
+  const visible = await deps.control.listWebhooks(editor);
+  const canEdit = await webhookEditorAsOwner(app, editor, visible);
   return sendJson(res, 200, {
-    webhooks: visible.map((webhook) => ({ ...redactWebhook(webhook), url: inboundUrl(deps.publicUrl, webhook.id) })),
+    webhooks: visible.map((webhook, index) => ({
+      ...redactWebhook(webhook),
+      url: inboundUrl(deps.publicUrl, webhook.id),
+      canEdit: canEdit[index],
+    })),
   });
 }
 
@@ -230,6 +236,12 @@ async function updateWebhook(ctx: ApiCtx): Promise<void> {
     ? await deps.control.updateWebhook(params.id!, patch, capability)
     : await editWebhook(app, params.id!, patch, { actorId: principalId! });
   if (!r.ok) return sendJson(res, WEBHOOK_ERROR_STATUS[r.code] ?? 400, { error: r.code, message: r.message });
+  audit(ctx, {
+    principalId: capability?.actorId ?? principalId!,
+    action: "webhook.update",
+    resource: r.webhook.id,
+    scopeLabel: r.webhook.ownerScopeId,
+  });
   return sendJson(res, 200, { webhook: redactWebhook(r.webhook), url: inboundUrl(deps.publicUrl, r.webhook.id) });
 }
 

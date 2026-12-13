@@ -1,8 +1,9 @@
 import { sendJson } from "../http.ts";
 import { errMessage } from "../../util/errors.ts";
 import type { SwarmCaller } from "../../swarms/swarm-service.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj } from "./shared.ts";
 import { withActor, type ApiCtx, type Route } from "./route.ts";
+import type { ScopeId } from "../../types.ts";
 import { SPAWN_RUNTIME_FIELDS } from "../../swarms/swarm-runtime.ts";
 
 const ACTION_FIELDS: Record<string, string[]> = { context: ["context"], control: ["memberId", "state"] };
@@ -11,10 +12,17 @@ async function swarmRequest(ctx: ApiCtx): Promise<void> {
   const { app, res, body, capability, actor, params, method, url } = ctx;
   if (!app.swarms) return sendJson(res, 503, { error: "swarm service unavailable" });
   let caller: SwarmCaller;
-  if (capability && !params.id) caller = { kind: "agent", claims: capability };
-  else if (actor && params.id && !capability) {
-    if (!(await app.getSessionForViewer(params.id, { actorId: actor.p })))
-      return sendJson(res, 403, { error: "session access denied" });
+  let principalId: string;
+  let scopeLabel: ScopeId;
+  if (capability && !params.id) {
+    caller = { kind: "agent", claims: capability };
+    principalId = capability.actorId;
+    scopeLabel = capability.scopeId;
+  } else if (actor && params.id && !capability) {
+    const session = await app.getSessionForViewer(params.id, { actorId: actor.p });
+    if (!session) return sendJson(res, 403, { error: "session access denied" });
+    principalId = actor.p;
+    scopeLabel = session.session.scopeId;
     caller = { kind: "human", actorId: actor.p, sessionId: params.id };
   } else return sendJson(res, 403, { error: "session-bound authentication required" });
   try {
@@ -72,6 +80,13 @@ async function swarmRequest(ctx: ApiCtx): Promise<void> {
         ...Object.fromEntries(
           SPAWN_RUNTIME_FIELDS.filter((field) => field in body).map((field) => [field, body[field]]),
         ),
+      });
+      audit(ctx, {
+        principalId,
+        action: "swarm.spawn",
+        resource: params.id ?? "swarm",
+        scopeLabel,
+        detail: JSON.stringify({ requestId: body.requestId }),
       });
       return sendJson(res, 202, { members });
     }

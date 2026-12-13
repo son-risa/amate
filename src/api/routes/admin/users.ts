@@ -12,6 +12,7 @@ import { INVITE_EMAIL_NOT_CONFIGURED, renderInviteEmail } from "../../../admin/i
 import { externalMemberActive, validEmail, type ExternalMember } from "../../../identity/external-members.ts";
 import { resolveBranding } from "../../../resolution/branding.ts";
 import { errMessage } from "../../../util/errors.ts";
+import { supportedLanguage, translator } from "../../../util/i18n.ts";
 import { normalizeInboundExpiresAt } from "../../expiry.ts";
 import { detectOnboardingStatus, setOnboardingStatus, type OnboardingStatus } from "../../../onboarding/onboarding.ts";
 import { sendJson } from "../../http.ts";
@@ -268,10 +269,13 @@ async function inviteUser(ctx: ApiCtx, teammate: boolean): Promise<void> {
   )}`;
   let emailSent = false;
   let emailProblem: string | undefined;
+  let registrationLinkProblem: string | undefined;
   if (sendInvite) {
     if (!deps.inviteMailer) emailProblem = INVITE_EMAIL_NOT_CONFIGURED;
     else {
       const branding = await resolveBranding(deps.config, scope, deps.brandingDefault);
+      const passkey = await passkeyLink(deps, email);
+      registrationLinkProblem = passkey?.problem;
       try {
         await deps.inviteMailer.send({
           to: email,
@@ -279,9 +283,11 @@ async function inviteUser(ctx: ApiCtx, teammate: boolean): Promise<void> {
             to: email,
             brandName: branding.selfLabel ?? "qm",
             invitedBy: actor.id,
-            signInUrl,
+            signInUrl: passkey?.url ?? signInUrl,
             expiresAt: member.expiresAt,
-            magicLink: true,
+            magicLink: !passkey,
+            registrationLink: passkey?.registration === true,
+            ...(deps.defaultLanguage ? { language: deps.defaultLanguage } : {}),
           }),
         });
         emailSent = true;
@@ -296,8 +302,33 @@ async function inviteUser(ctx: ApiCtx, teammate: boolean): Promise<void> {
     created,
     emailSent,
     ...(emailProblem ? { emailProblem } : {}),
+    ...(registrationLinkProblem ? { registrationLinkProblem } : {}),
     ...(emailSent ? {} : { signInUrl: ctx.capability ? signInUrlOf(deps) : signInUrl }),
   });
+}
+
+async function passkeyLink(
+  deps: ApiCtx["deps"],
+  email: string,
+): Promise<{ url: string; registration: boolean; problem?: string } | undefined> {
+  const loginUrl = signInUrlOf(deps);
+  if (!deps.idpAccounts || !loginUrl) return undefined;
+  try {
+    const { registrationUrl, frozen } = await deps.idpAccounts.invite(email, loginUrl);
+    if (frozen) {
+      const t = translator(supportedLanguage(deps.defaultLanguage));
+      return {
+        url: loginUrl,
+        registration: false,
+        problem: t(
+          "This address is frozen at the identity provider. Unfreeze it in the identity provider's admin screen, then invite again.",
+        ),
+      };
+    }
+    return registrationUrl ? { url: registrationUrl, registration: true } : { url: loginUrl, registration: false };
+  } catch (e) {
+    return { url: loginUrl, registration: false, problem: errMessage(e) };
+  }
 }
 
 export async function revokeExternalUser(ctx: ApiCtx): Promise<void> {
@@ -343,10 +374,32 @@ export async function revokeExternalUser(ctx: ApiCtx): Promise<void> {
     await deps.identity.putExternalMember(tombstone);
     audit(ctx, { principalId: actor.id, action: "external_user.revoke", resource: existing.email, scopeLabel: scope });
   }
-  if (existing.kind === "teammate" || now - tombstone.expiresAt! < FORGET_AFTER_MS)
-    return sendJson(res, 200, { ok: true, removed: false });
+  if (now - tombstone.expiresAt! < FORGET_AFTER_MS) return sendJson(res, 200, { ok: true, removed: false });
+  let idp: string | undefined;
+  if (deps.idpAccounts) {
+    try {
+      idp = await deps.idpAccounts.disable(existing.email);
+    } catch (e) {
+      return sendJson(res, 502, { error: "idp_disable_failed", message: errMessage(e) });
+    }
+    if (idp === "protected") {
+      const t = translator(supportedLanguage(deps.defaultLanguage));
+      return sendJson(res, 409, {
+        error: "idp_protected",
+        message: t(
+          "The identity provider will not freeze this address because it is one of its admins. Revoke the admin role there first, then remove again.",
+        ),
+      });
+    }
+  }
   await deps.identity.removeExternalMember(existing.email);
-  audit(ctx, { principalId: actor.id, action: "external_user.forget", resource: existing.email, scopeLabel: scope });
+  audit(ctx, {
+    principalId: actor.id,
+    action: "external_user.forget",
+    resource: existing.email,
+    scopeLabel: scope,
+    ...(idp ? { detail: `idp=${idp}` } : {}),
+  });
   return sendJson(res, 200, { ok: true, removed: true });
 }
 

@@ -15,7 +15,7 @@ import { inboxView } from "./inbox.ts";
 import { meetingHeader, meetingIdOf } from "../meeting-header.ts";
 import { inboxPreviewEnabled } from "./loops.ts";
 import { CLIENT_RESULT_MAX_BODY_BYTES, postRunSignal, postTurn } from "./turns.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj, orgScope } from "./shared.ts";
 import { freshWebThread, ownsWebThread, samePerson } from "../../directory/person.ts";
 import { type ApiCtx, type Route, tenantOf, usesBrowserSession } from "./route.ts";
 
@@ -294,8 +294,6 @@ async function webTurn(ctx: ApiCtx): Promise<void> {
         .then((s) => s?.ephemeral || s?.sideChat || (s && isSharedChat(s)))))
   )
     return sendJson(ctx.res, 403, { error: "forbidden", message: "fire and forget is not available for this chat" });
-  const desktopClientId =
-    typeof p.desktopClientId === "string" && p.desktopClientId.length === 36 ? p.desktopClientId : undefined;
   const surfaceBriefing = isObj(p.surfaceBriefing) && !Array.isArray(p.surfaceBriefing) ? p.surfaceBriefing : undefined;
   return submitTurn(ctx, {
     ...(await webTurnBase(ctx, user, resolved.conversation, threadRef, text)),
@@ -308,8 +306,6 @@ async function webTurn(ctx: ApiCtx): Promise<void> {
     ...(ephemeral ? { ephemeral: true } : {}),
     ...(fireAndForget ? { fireAndForget: true } : {}),
     ...(proactiveOpener ? { proactiveOpener: true } : {}),
-    ...(desktopClientId && !proactiveOpener ? { desktopClientId } : {}),
-    ...(typeof p.desktopName === "string" ? { desktopName: p.desktopName } : {}),
     ...(idempotencyKey ? { idempotencyKey } : {}),
     ...(p.midTurn ? { midTurn: p.midTurn } : {}),
   } as TurnRequest);
@@ -406,6 +402,14 @@ async function webDeleteEphemeral(ctx: ApiCtx): Promise<void> {
   const threadRef = webThreadRef(ctx.url.searchParams.get("threadRef"));
   if (!threadRef || !ownsWebThread(threadRef, user)) return sendJson(ctx.res, 403, { error: "forbidden" });
   const result = await ctx.app.deleteEphemeralSession(tenantOf(ctx), threadRef, user);
+  if (result.deleted || result.reason === "in_flight")
+    audit(ctx, {
+      principalId: user,
+      action: "session.ephemeral.delete",
+      resource: threadRef,
+      scopeLabel: orgScope(ctx.deps),
+      status: result.deleted ? "ok" : "in_flight",
+    });
   return sendJson(ctx.res, 200, result);
 }
 

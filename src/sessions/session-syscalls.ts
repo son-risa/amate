@@ -1,5 +1,5 @@
 import { isAgentReply, type Item, proseText } from "./items.ts";
-import { answersPersonInChat, isSessionTurn, sessionTurnOrigin } from "../core/turn-origin.ts";
+import { answersPersonInChat, isSessionTurn, runStarter, sessionTurnOrigin } from "../core/turn-origin.ts";
 import type { ScopePinResult } from "../api/app-types.ts";
 import type { SessionMailbox, SessionMessage } from "./session-mailbox.ts";
 import { conversationScope } from "../resolution/resolution-service.ts";
@@ -602,7 +602,20 @@ export const ANCESTOR_STOP = "because the parent session was stopped";
 export const USER_STOP = "by user";
 export const USER_STOP_ALL = "by user (subagents too)";
 
-type StopRequest = { reason?: string | undefined; scope?: StopScope; botRunsOnly?: boolean };
+type StopRequest = {
+  reason?: string | undefined;
+  scope?: StopScope;
+  botRunsOnly?: boolean;
+  viewer?: string | undefined;
+};
+
+const unstarted = (run: Run): boolean => run.status === "pending" && run.attempts === 0 && run.turnUserSeq === null;
+
+export const withdrawsAnothersQueuedTurn = (run: Run, viewer: string | undefined): boolean =>
+  viewer !== undefined &&
+  unstarted(run) &&
+  runStarter(run.request, false) === "person" &&
+  !samePerson(run.request.actor.id, viewer);
 
 export const sparesDescendants = (scope: StopScope | undefined): boolean => scope === "run" || scope === "session";
 
@@ -634,7 +647,6 @@ export async function runStopped(
   return self ? "self" : undefined;
 }
 
-const unstarted = (run: Run): boolean => run.status === "pending" && run.attempts === 0 && run.turnUserSeq === null;
 const interruptible = (run: Run): boolean => !unstarted(run) || Boolean(run.request.sessionSenderId);
 
 export async function stopSessionRuns(
@@ -645,7 +657,12 @@ export async function stopSessionRuns(
 ): Promise<{ id: string; withdrawn: boolean }[]> {
   const stopped: { id: string; withdrawn: boolean }[] = [];
   for (const run of await deps.runs.inFlightForThread(session.threadRef)) {
-    if ((interrupt && !interruptible(run)) || (stop.botRunsOnly && !run.request.botActor)) continue;
+    if (
+      (interrupt && !interruptible(run)) ||
+      (stop.botRunsOnly && !run.request.botActor) ||
+      withdrawsAnothersQueuedTurn(run, stop.viewer)
+    )
+      continue;
     const sender = interrupt && unstarted(run) ? run.request.sessionSenderId : undefined;
     const foreign = interrupt && sender && sender !== interrupt.by ? { mailbox: interrupt.mailbox, sender } : undefined;
     if (foreign)
@@ -725,11 +742,14 @@ export async function stopSessionTree(
   root: Session,
   reason?: string,
   botRunsOnly?: boolean,
+  viewer?: string,
 ): Promise<boolean> {
   let stopped = false;
   for (const session of await treeSessions(deps.sessions, root)) {
     const stop: StopRequest =
-      session.id === root.id ? { reason, botRunsOnly } : { reason: ANCESTOR_STOP, scope: "ancestor", botRunsOnly };
+      session.id === root.id
+        ? { reason, botRunsOnly, viewer }
+        : { reason: ANCESTOR_STOP, scope: "ancestor", botRunsOnly, viewer };
     if (session.scopeId === root.scopeId && (await stopSessionRuns(deps, session, stop)).length) stopped = true;
   }
   return stopped;

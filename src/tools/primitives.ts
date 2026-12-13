@@ -12,7 +12,12 @@ import {
 } from "../credentials/execute-files.ts";
 import { disclosedMemory } from "../memory/disclosure.ts";
 import { lookupText } from "../memory/mcp-memory-provider.ts";
-import { MaskedExecutionError, executionSecretEnv, createExactSecretValueMasker } from "../security/secret-masking.ts";
+import {
+  MaskedExecutionError,
+  RUN_IDENTITY_ENV_KEYS,
+  executionSecretEnv,
+  createExactSecretValueMasker,
+} from "../security/secret-masking.ts";
 import { withAbort, withTimeout } from "../util/async.ts";
 import type { RuntimeRequest, RuntimeResult } from "../agent/runtime-types.ts";
 import { readContextFile } from "../resolution/context-files.ts";
@@ -109,7 +114,6 @@ import type { WebhookPatch } from "../webhooks/webhook-store.ts";
 import type { CapabilityClaims } from "../auth/capability-token.ts";
 import type { VisibleCron } from "../api/app.ts";
 import { createPlaygroundArtifact, type PlaygroundArtifact } from "../playgrounds/playground.ts";
-import { DESKTOP_UNAVAILABLE_TEXT, type DesktopCall } from "../surfaces/desktop-calls.ts";
 
 export interface PublishInput {
   dir?: string;
@@ -175,9 +179,13 @@ export class NeedsApproval extends Error {
 }
 
 export class CommandDenied extends Error {
+  readonly command: string;
+  readonly reason: string;
   constructor(command: string, reason: string) {
     super(`command denied (${reason}): ${command}`);
     this.name = "CommandDenied";
+    this.command = command;
+    this.reason = reason;
   }
 }
 
@@ -520,7 +528,6 @@ export const CONTROL_UNAVAILABLE: ControlUnavailable = {
 
 export interface ToolContextDeps {
   tenant: Tenant;
-  desktopCall?: DesktopCall | undefined;
   admin?: AdminToolAccess;
   selfApi?: SelfApiCall;
   sandbox: Sandbox;
@@ -759,6 +766,7 @@ export function createToolContext(deps: ToolContextDeps): ToolContext {
   ) => {
     const commandEnv: Record<string, string> = {};
     const addCommandEnv = (key: string, value: string) => {
+      if (RUN_IDENTITY_ENV_KEYS.has(key)) throw new Error(`requested credentials cannot set the run identity: ${key}`);
       if (DROPPED_PROXY_ENV.has(key) || Object.hasOwn(handle.env ?? {}, key))
         throw new Error(`requested credentials may not override the computer's environment key: ${key}`);
       if (Object.hasOwn(commandEnv, key) && commandEnv[key] !== value)
@@ -1353,6 +1361,7 @@ export function createToolContext(deps: ToolContextDeps): ToolContext {
         approval,
         deps.audienceScopeId,
         { actAsActor: deps.actAsActor, botActor: deps.botActor, messageId: deps.messageId, source: deps.mcpSource },
+        { scopeId: writableScopeId, runId },
         onToolsChanged,
       );
     },
@@ -1388,18 +1397,17 @@ export function createToolContext(deps: ToolContextDeps): ToolContext {
 
     async mcpToolNeedsApproval(name: string, args: Record<string, unknown>): Promise<boolean> {
       if (!deps.mcp) throw new Error("no MCP connectors are configured");
-      return deps.mcp.needsApproval(name, args, deps.createdBy, deps.audienceScopeId, {
-        actAsActor: deps.actAsActor,
-        botActor: deps.botActor,
-        source: deps.mcpSource,
-      });
+      return deps.mcp.needsApproval(
+        name,
+        args,
+        deps.createdBy,
+        deps.audienceScopeId,
+        { actAsActor: deps.actAsActor, botActor: deps.botActor, source: deps.mcpSource },
+        { scopeId: writableScopeId, runId },
+      );
     },
 
-    async awaitClientResult(callId, timeoutMs, signal, toolName, args) {
-      if (toolName === "desktop")
-        return deps.desktopCall
-          ? deps.desktopCall(args, timeoutMs, signal)
-          : { content: DESKTOP_UNAVAILABLE_TEXT, isError: true };
+    async awaitClientResult(callId, timeoutMs, signal) {
       if (!deps.signals || runId === undefined) throw new Error("client tools need a queued run");
       return waitForClientResult(deps.signals, runId, callId, { timeoutMs, ...(signal ? { signal } : {}) });
     },

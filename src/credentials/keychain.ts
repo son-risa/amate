@@ -13,8 +13,8 @@ import { hashId } from "../util/crypto.ts";
 import { mergeCredentialFiles, type CredentialFileMerge } from "./file-merge.ts";
 import { shq } from "../util/shell.ts";
 import { homeRelativePath } from "./paths.ts";
-import { envKey } from "./connector-token.ts";
-import { connectorHostLabel } from "../connectors/oauth.ts";
+import { connectorEnvKey } from "./connector-token.ts";
+import { connectorHostLabel, mailBrokerRoutes } from "../connectors/oauth.ts";
 import { credentialInjectionError, type CredentialInjection } from "./credential-injection.ts";
 import { claimThenBind } from "../tenants/claim.ts";
 import { personalGitRemote } from "./personal-git.ts";
@@ -590,6 +590,7 @@ export function createKeychain(deps: {
   key: SecretKey;
   secrets?: SecretStoreFactory;
   lock: AdvisoryLock;
+  ownerActive: (ownerId: string) => Promise<boolean>;
   refreshConnector?: OAuthRefresh;
   oauthSkewMs?: number;
   oauthRefreshMarginMs?: number;
@@ -964,6 +965,7 @@ export function createKeychain(deps: {
   }
 
   async function connectorTokenForRecord(rec: KeychainCredential): Promise<string | null> {
+    if (!(await deps.ownerActive(rec.ownerId))) return null;
     const refresh = deps.refreshConnector;
     if (refresh && rec.refresh?.refreshTokenEnc && rec.host && refreshDue(rec)) {
       const refreshKey = `${currentTenant()}\0${rec.id}`;
@@ -1083,7 +1085,7 @@ export function createKeychain(deps: {
       credentialId: cred.id,
       ownerId: cred.ownerId,
       service: cred.service,
-      env: [{ key: envKey(cred.host), value }],
+      env: [{ key: connectorEnvKey(cred.host), value }],
       ...extra,
     };
   }
@@ -1130,6 +1132,7 @@ export function createKeychain(deps: {
     if (cred.kind === "broker") {
       throw new KeychainError(403, "broker credentials are not grantable — they are used via the credential broker");
     }
+    if (!(await deps.ownerActive(cred.ownerId))) throw new KeychainError(410, "credential owner was deactivated");
     if (cred.managed !== "connector" && credExpired(cred, now())) {
       throw new KeychainError(410, "credential is expired");
     }
@@ -1348,7 +1351,7 @@ export function createKeychain(deps: {
 
     async readOwnSecret(ownerId, id) {
       const rec = await getOwned(ownerId, id);
-      if (!rec || rec.kind !== "env") return null;
+      if (!rec || rec.kind !== "env" || !(await deps.ownerActive(rec.ownerId))) return null;
       return tryDecrypt(rec, (r) => secrets.get(r.secretEnc));
     },
 
@@ -1682,6 +1685,7 @@ export function createKeychain(deps: {
     async composioKey(ownerId, credentialId) {
       const cred = await getOwned(ownerId, credentialId);
       if (!cred || cred.kind !== "env" || !isBackendCredential(cred) || credExpired(cred, now())) return null;
+      if (!(await deps.ownerActive(cred.ownerId))) return null;
       return (await tryDecrypt(cred, decryptToEnv))?.env.find((e) => e.key === COMPOSIO_ENV_KEY)?.value ?? null;
     },
     prepareMaterialize,
@@ -1698,6 +1702,7 @@ export function createKeychain(deps: {
       if (cred.kind === "broker") {
         throw new KeychainError(403, "broker credentials are used via the credential broker, never materialized");
       }
+      if (!(await deps.ownerActive(cred.ownerId))) throw new KeychainError(410, "credential owner was deactivated");
       if (cred.managed === "connector") return materializeConnectorEnv(cred);
       if (credExpired(cred, now())) throw new KeychainError(410, "credential is expired");
       return materializeDecrypted(cred);
@@ -1729,6 +1734,7 @@ export function createKeychain(deps: {
         standing.map(async (grant): Promise<MaterializedEnvCred | null> => {
           const cred = await deps.creds.get(grant.credentialId);
           if (!cred || cred.kind !== "env" || isBackendCredential(cred)) return null;
+          if (!(await deps.ownerActive(cred.ownerId))) return null;
           if (cred.managed === "connector") {
             const value = cred.host ? await connectorTokenForRecord(cred) : null;
             if (!value || !cred.host) return null;
@@ -1736,7 +1742,7 @@ export function createKeychain(deps: {
               credentialId: cred.id,
               ownerId: cred.ownerId,
               service: cred.service,
-              env: [{ key: envKey(cred.host), value }],
+              env: [{ key: connectorEnvKey(cred.host), value }],
               grantId: grant.id,
               purpose: grant.purpose,
             };
@@ -1839,6 +1845,8 @@ export const credentialLineText = (line: CredentialLine): string => {
 export const connectorHandle = (host: string, accountType?: string): string =>
   `connector:${host}:${accountType ?? "default"}`;
 
+const MAIL_BROKER_SESSION = " (mail broker session)";
+
 export function connectorLine(
   host: string,
   accountType?: string,
@@ -1848,7 +1856,7 @@ export function connectorLine(
   const account = accountType && accountType !== "default" ? ` (${accountType})` : "";
   return {
     label: `${connectorHostLabel(host)}${account}`,
-    use: `env \`${envKey(host)}\``,
+    use: `env \`${connectorEnvKey(host)}\`${mailBrokerRoutes(host) ? MAIL_BROKER_SESSION : ""}`,
     expired,
     ...(expired && refreshError ? { refreshError } : {}),
   };
@@ -1968,6 +1976,7 @@ export function renderKeychainManifest(
       ownerId: string;
       line: CredentialLine;
       connector?: string;
+      host?: string;
       screened?: { id: string; ownerId: string; label: string };
     }
   >();
@@ -1988,16 +1997,20 @@ export function renderKeychainManifest(
         ownerId: member.id,
         line: connectorLine(connector.host, connector.accountType, connector.needsReconnect, connector.refreshError),
         connector: connectorHandle(connector.host, connector.accountType),
+        host: connector.host,
       });
     const registered = new Set((input.entriesByOwner.get(member.id) ?? []).map((c) => c.service.toLowerCase()));
     for (const service of input.detectedByOwner?.get(member.id) ?? [])
       if (!registered.has(service.toLowerCase()))
         add(member.id, `- ${service} — detected on their computer, NOT registered or grantable`);
   }
-  for (const [credentialId, { ownerId, line, connector, screened }] of rows) {
+  let brokered = false;
+  for (const [credentialId, { ownerId, line, connector, host, screened }] of rows) {
     const shown = handles(credentialId);
     if (shown) add(ownerId, `- ${shown} — ${credentialLineText(line)}`, screened);
     else if (connector && line.expired && !handleNames.has(connector)) add(ownerId, `- ${credentialLineText(line)}`);
+    else continue;
+    brokered ||= Boolean(host && mailBrokerRoutes(host));
   }
   for (const entry of execution)
     if (!entry.credentialId || !rows.has(entry.credentialId)) {
@@ -2012,7 +2025,7 @@ export function renderKeychainManifest(
     }
   const lines = [
     "## Credentials",
-    "Select handles in execute.credentials. Send tokens yourself (connectors as `Authorization: Bearer`); proxy handles via the use-shared-credential skill.",
+    `Select handles in execute.credentials. Send tokens yourself (connectors as \`Authorization: Bearer\`${brokered ? "; a mail broker session only through its mail skill, never to the provider" : ""}); proxy handles via the use-shared-credential skill.`,
   ];
   const manifestEntries: KeychainManifestEntry[] = [];
   const owners = [...groups.keys()].sort(

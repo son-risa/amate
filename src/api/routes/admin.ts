@@ -65,7 +65,12 @@ import {
   startSlackInstallation,
 } from "./admin/slack-installation.ts";
 import { managedSlackEvent, managedSlackRequest } from "./admin/slack-relay.ts";
-import { deleteModelProvider, getModelProviders, putModelProvider } from "./admin/model-providers.ts";
+import {
+  deleteModelProvider,
+  getModelProviders,
+  putModelProvider,
+  resetModelProvider,
+} from "./admin/model-providers.ts";
 import { deleteCustomProvider, getCustomProviders, putCustomProvider } from "./admin/custom-providers.ts";
 import { deleteMcpServer, getMcpServers, putMcpServer } from "./admin/mcp-servers.ts";
 import {
@@ -219,6 +224,13 @@ const routes: Route<ApiCtx>[] = [
       auth: "either",
       admin: { owner: true },
       handle: deleteModelProvider,
+    },
+    {
+      method: "DELETE",
+      path: "/v1/admin/model-providers/:provider/saved",
+      auth: "either",
+      admin: { owner: true },
+      handle: resetModelProvider,
     },
     {
       method: "POST",
@@ -409,7 +421,14 @@ const routes: Route<ApiCtx>[] = [
       },
       handle: listAdminFiles,
     },
-    { method: "POST", path: "/v1/admin/files/upload", auth: "either", streamBody: true, handle: uploadAdminFile },
+    {
+      method: "POST",
+      path: "/v1/admin/files/upload",
+      auth: "either",
+      streamBody: true,
+      admin: { privateRead: "unless-org-scope" },
+      handle: uploadAdminFile,
+    },
     {
       method: "GET",
       path: "/v1/admin/errors",
@@ -464,7 +483,13 @@ const routes: Route<ApiCtx>[] = [
       handle: getAdminSkill,
     },
     { method: "DELETE", path: "/v1/admin/skills/:id", auth: "either", handle: archiveAdminSkill },
-    { method: "GET", path: "/v1/admin/memory/scopes", auth: "either", handle: listMemoryScopes },
+    {
+      method: "GET",
+      path: "/v1/admin/memory/scopes",
+      auth: "either",
+      admin: { privateRead: "always" },
+      handle: listMemoryScopes,
+    },
     {
       method: "GET",
       path: "/v1/admin/memory",
@@ -528,9 +553,27 @@ const routes: Route<ApiCtx>[] = [
       admin: { privateRead: "always", owner: true },
       handle: putMemberBrains,
     },
-    { method: "POST", path: "/v1/admin/memory", auth: "either", admin: { owner: true }, handle: adminMemory },
-    { method: "PATCH", path: "/v1/admin/memory", auth: "either", admin: { owner: true }, handle: adminMemory },
-    { method: "DELETE", path: "/v1/admin/memory", auth: "either", admin: { owner: true }, handle: adminMemory },
+    {
+      method: "POST",
+      path: "/v1/admin/memory",
+      auth: "either",
+      admin: { privateRead: "unless-org-scope", owner: true },
+      handle: adminMemory,
+    },
+    {
+      method: "PATCH",
+      path: "/v1/admin/memory",
+      auth: "either",
+      admin: { privateRead: "unless-org-scope", owner: true },
+      handle: adminMemory,
+    },
+    {
+      method: "DELETE",
+      path: "/v1/admin/memory",
+      auth: "either",
+      admin: { privateRead: "unless-org-scope", owner: true },
+      handle: adminMemory,
+    },
     { method: "GET", path: "/v1/admin/users", auth: "either", admin: { owner: true }, handle: listUsers },
     { method: "GET", path: "/v1/admin/directory", auth: "either", admin: { owner: true }, handle: searchDirectory },
     {
@@ -548,8 +591,20 @@ const routes: Route<ApiCtx>[] = [
       admin: { privateRead: "always" },
       handle: getUserDetail,
     },
-    { method: "PUT", path: "/v1/admin/users/:principalId/onboarding", auth: "either", handle: setUserOnboarding },
-    { method: "POST", path: "/v1/admin/users/:principalId/reset", auth: "either", handle: resetUserToBrandNew },
+    {
+      method: "PUT",
+      path: "/v1/admin/users/:principalId/onboarding",
+      auth: "either",
+      admin: { privateRead: "always" },
+      handle: setUserOnboarding,
+    },
+    {
+      method: "POST",
+      path: "/v1/admin/users/:principalId/reset",
+      auth: "either",
+      admin: { privateRead: "always" },
+      handle: resetUserToBrandNew,
+    },
     {
       method: "POST",
       path: "/v1/admin/users/:principalId/offboard",
@@ -630,8 +685,20 @@ const routes: Route<ApiCtx>[] = [
       admin: { privateRead: "always" },
       handle: listSecurityFlags,
     },
-    { method: "GET", path: "/v1/admin/sandboxes/:scopeId", auth: "either", handle: manageSandboxResources },
-    { method: "POST", path: "/v1/admin/sandboxes/:scopeId", auth: "either", handle: manageSandboxResources },
+    {
+      method: "GET",
+      path: "/v1/admin/sandboxes/:scopeId",
+      auth: "either",
+      admin: { privateRead: "always" },
+      handle: manageSandboxResources,
+    },
+    {
+      method: "POST",
+      path: "/v1/admin/sandboxes/:scopeId",
+      auth: "either",
+      admin: { privateRead: "always" },
+      handle: manageSandboxResources,
+    },
     {
       method: "POST",
       path: "/v1/admin/impersonate/stop",

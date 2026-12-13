@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { OutgoingAttachment } from "../../types.ts";
 import { errMessage, httpFailure } from "../../util/errors.ts";
+import type { Translate } from "../../util/i18n.ts";
 import { publicFetch, type AddressFetch } from "../../util/network.ts";
 import {
   attachmentList,
@@ -18,10 +19,10 @@ export interface GenericChatUploads {
   client: GenericChatClient;
   blobs: BlobSource;
   storageFetch?: AddressFetch;
+  t: Translate;
 }
 
 const TRANSFER_TIMEOUT_MS = 300_000;
-const UPLOAD_FAILED = "I couldn't attach the file(s). Try again in a moment.";
 
 const storageUrl = z.string().startsWith("https://");
 const downloadSchema = z.object({ url: storageUrl });
@@ -104,6 +105,6 @@ export async function uploadGenericChatFiles(
       { surface: "generic-chat", ...where },
       `files=${attachmentList(attachments)} reason=${errMessage(e)}`,
     );
-    return { failureNote: UPLOAD_FAILED };
+    return { failureNote: deps.t("I couldn't attach the file(s). Try again in a moment.") };
   }
 }

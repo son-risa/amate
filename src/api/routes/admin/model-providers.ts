@@ -42,6 +42,7 @@ export async function validateProviderApiKey(ctx: ApiCtx, provider: ModelProvide
   try {
     const response = await (ctx.deps.modelCredentialFetch ?? fetch)(validationUrl(provider), {
       headers: VALIDATION_REQUESTS[provider].headers(apiKey),
+      redirect: "error",
       signal: AbortSignal.timeout(5_000),
     });
     if (!response.ok && response.status !== 401 && response.status !== 403)
@@ -118,6 +119,22 @@ export async function deleteModelProvider(ctx: ApiCtx): Promise<void> {
   audit(ctx, {
     principalId: authorized.id,
     action: "model-providers.delete",
+    resource: provider,
+    scopeLabel: orgScope(ctx.deps),
+  });
+  return sendJson(ctx.res, 200, { ok: true });
+}
+
+export async function resetModelProvider(ctx: ApiCtx): Promise<void> {
+  const authorized = await actor(ctx);
+  if (!authorized) return;
+  if (!ctx.deps.modelCredentials) return sendJson(ctx.res, 404, { error: "not_found" });
+  const provider = ctx.params.provider;
+  if (!isModelProvider(provider)) return sendJson(ctx.res, 404, { error: "not_found" });
+  await ctx.deps.modelCredentials.reset(provider);
+  audit(ctx, {
+    principalId: authorized.id,
+    action: "model-providers.reset",
     resource: provider,
     scopeLabel: orgScope(ctx.deps),
   });

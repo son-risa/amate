@@ -141,9 +141,10 @@ export interface ShareOffers {
 }
 
 export function shareOffers(type: ArtifactType, home: ArtifactHome, canSetPublic = false): ShareOffers {
+  const { kind } = parseScopeId(home.ownerScopeId);
   return {
     org: type !== "skill",
-    manage: type !== "cron" || !home.ownerScopeId.startsWith("personal:"),
+    manage: type !== "cron" || (kind !== "personal" && kind !== "persona"),
     email: type === "deploy",
     public: type === "deploy" && canSetPublic,
   };

@@ -1,8 +1,15 @@
+import type { ScopeId } from "../types.ts";
 import type { ConnectorTokenStore } from "../credentials/keychain.ts";
 import { recordAuditInBinding, type AuditLog } from "../audit/audit-log.ts";
 import { errMessage, reportFailureAs } from "../util/errors.ts";
 import { snippet } from "../util/text.ts";
-import { setPublicOAuthClientSource, setPublicOAuthClients, type PublicOAuthClient } from "../connectors/oauth.ts";
+import {
+  canonicalHost,
+  isPersonalMailHost,
+  setPublicOAuthClientSource,
+  setPublicOAuthClients,
+  type PublicOAuthClient,
+} from "../connectors/oauth.ts";
 import { LRUCache } from "lru-cache";
 import { onTenantLoad, perTenant } from "../tenants/cache.ts";
 import {
@@ -28,9 +35,9 @@ import {
   type AttestingTurn,
 } from "../directory/person.ts";
 import type { AddressFetch } from "../util/network.ts";
-import type { ScopeId } from "../types.ts";
 
 const REFRESH_INTERVAL_MS = 5 * 60_000;
+const SYSTEM_SCOPE = "mcp-connectors" as ScopeId;
 const CATALOG_SEARCH_LIMIT = 50;
 const CATALOG_SUMMARY_CHARS = 512;
 const CATALOG_OPERATIONS = ["search", "describe", "invoke"];
@@ -110,6 +117,11 @@ export interface McpToolDescriptor {
   shared?: { scope: ScopeId; sourceId: string; endpoint: string };
 }
 
+interface McpCaller {
+  scopeId?: ScopeId;
+  runId?: string;
+}
+
 interface McpAppConnection extends ConnectorApp {
   connected: boolean;
 }
@@ -124,6 +136,7 @@ export interface McpToolService {
     approval?: string,
     audienceScopeId?: ScopeId,
     turn?: AttestingTurn,
+    caller?: McpCaller,
     onToolsChanged?: () => void,
   ): Promise<string>;
   needsApproval(
@@ -132,6 +145,7 @@ export interface McpToolService {
     principalId?: string,
     audienceScopeId?: ScopeId,
     turn?: AttestingTurn,
+    caller?: McpCaller,
   ): Promise<boolean>;
   refresh(): Promise<void>;
   probe(server: McpServer, principalId?: string): Promise<McpListing>;
@@ -335,14 +349,15 @@ export function createMcpToolService(opts: {
   }
   let closed = false;
 
-  function record(action: string, resource: string, status: string, principalId?: string): void {
+  function record(action: string, resource: string, status: string, principalId?: string, caller?: McpCaller): void {
     recordAuditInBinding(opts.audit, {
       at: now(),
       principalId: principalId || "system",
       action: `mcp.${action}`,
       resource,
-      scopeLabel: "mcp-connectors",
+      scopeLabel: caller?.scopeId ?? SYSTEM_SCOPE,
       status,
+      ...(caller?.runId ? { detail: JSON.stringify({ runId: caller.runId }) } : {}),
     });
   }
 
@@ -370,6 +385,10 @@ export function createMcpToolService(opts: {
     if (!principalId || !server.credentialHost || !opts.userTokens) {
       throw new Error(`MCP server ${server.id} requires a connected user account`);
     }
+    if (canonicalHost(server.credentialHost) === null)
+      throw new Error(`MCP server ${server.id} needs a credentialHost written as a lowercase host name`);
+    if (isPersonalMailHost(server.credentialHost))
+      throw new Error(`MCP server ${server.id} cannot use a mail account; mail stays with its owner`);
     const token = await opts.userTokens.connectorAccessToken(
       server.credentialHost,
       principalId,
@@ -459,6 +478,7 @@ export function createMcpToolService(opts: {
     principalId: string | undefined,
     approval: string | undefined,
     turn: AttestingTurn | undefined,
+    caller: McpCaller | undefined,
   ): Promise<string> {
     if (args.operation === "search") {
       const query = typeof args.query === "string" ? args.query : "";
@@ -484,7 +504,7 @@ export function createMcpToolService(opts: {
       input as Record<string, unknown>,
       headersFor(server, principalId, approval, turn),
     );
-    record("call", `${server.id}/${entry.name}`, approval ? "ok approved" : "ok", principalId);
+    record("call", `${server.id}/${entry.name}`, approval ? "ok approved" : "ok", principalId, caller);
     return answered(server, client, result, principalId);
   }
 
@@ -665,7 +685,7 @@ export function createMcpToolService(opts: {
   return {
     toolDefs: async () => (await loaded()).snapshot,
     toolDefsFor,
-    async needsApproval(name, args, principalId, audienceScopeId, turn) {
+    async needsApproval(name, args, principalId, audienceScopeId, turn, caller) {
       const def = (await loaded()).snapshot.find((t) => t.name === name);
       if (!def) throw new Error(`unknown MCP tool: ${name}`);
       if (!def.catalog) return def.needsApproval;
@@ -678,34 +698,34 @@ export function createMcpToolService(opts: {
         return entry ? mcpToolNeedsApproval(server, entry.annotations) : false;
       } catch (e) {
         if (e instanceof SignInRequired) return false;
-        record("call", callResource(def, args), `approval check error: ${errMessage(e)}`, principalId);
+        record("call", callResource(def, args), `approval check error: ${errMessage(e)}`, principalId, caller);
         throw e;
       }
     },
-    async call(name, args, principalId, approval, audienceScopeId, turn, onToolsChanged) {
+    async call(name, args, principalId, approval, audienceScopeId, turn, caller, onToolsChanged) {
       const def = (await loaded()).snapshot.find((t) => t.name === name);
       if (!def) throw new Error(`unknown MCP tool: ${name}`);
       const server = await opts.servers.get(def.serverId);
       if (!server || !server.enabled) throw new Error(`MCP server ${def.serverId} is not available`);
       try {
         refuseOutsideAudience(server, principalId, audienceScopeId, turn);
-        if (def.catalog) return await callCatalog(server, args, principalId, approval, turn);
+        if (def.catalog) return await callCatalog(server, args, principalId, approval, turn, caller);
         const client = await callerClient(server, principalId);
         if (def.signIn) {
           const tools = await storeCallerTools(server, client);
           await refresh();
-          record("call", `${def.serverId}/sign_in`, `ok tools=${tools.length}`, principalId);
+          record("call", `${def.serverId}/sign_in`, `ok tools=${tools.length}`, principalId, caller);
           return `Signed in to ${server.name}. Tools now available on server "${server.id}": ${tools.map((t) => t.name).join(", ")}`;
         }
         const result = await client.callTool(def.remoteName, args, headersFor(server, principalId, approval, turn));
-        record("call", `${def.serverId}/${def.remoteName}`, approval ? "ok approved" : "ok", principalId);
+        record("call", `${def.serverId}/${def.remoteName}`, approval ? "ok approved" : "ok", principalId, caller);
         return await answered(server, client, result, principalId, onToolsChanged);
       } catch (e) {
         if (e instanceof SignInRequired) {
-          record("call", callResource(def, args), "sign-in required", principalId);
+          record("call", callResource(def, args), "sign-in required", principalId, caller);
           return e.message;
         }
-        record("call", callResource(def, args), `error: ${errMessage(e)}`, principalId);
+        record("call", callResource(def, args), `error: ${errMessage(e)}`, principalId, caller);
         throw e;
       }
     },

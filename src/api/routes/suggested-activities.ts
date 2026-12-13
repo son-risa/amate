@@ -2,7 +2,7 @@ import { samePerson } from "../../directory/person.ts";
 import { sendJson } from "../http.ts";
 import { tenantOf, type Route } from "./route.ts";
 import { starterActivities } from "../../suggestions/company-seeds.ts";
-import { isObj, orgScope } from "./shared.ts";
+import { audit, isObj, orgScope } from "./shared.ts";
 
 export const suggestedActivityRoutes: Route[] = [
   {
@@ -36,15 +36,20 @@ export const suggestedActivityRoutes: Route[] = [
         { ...deps, fallback: deps.web?.me.suggestedActivities ?? [] },
         orgScope(deps),
       );
-      return sendJson(
-        res,
-        200,
-        await deps.suggestedActivities.get(tenantOf(ctx), body.principalId, starters.activities, {
-          timezone,
-          poll: body.poll === true,
-          refresh: body.refresh === true,
-        }),
-      );
+      const result = await deps.suggestedActivities.get(tenantOf(ctx), body.principalId, starters.activities, {
+        timezone,
+        poll: body.poll === true,
+        refresh: body.refresh === true,
+      });
+      audit(ctx, {
+        principalId: body.principalId,
+        action: "suggested_activities_profile",
+        resource: body.principalId,
+        scopeLabel: orgScope(deps),
+        status: result.pending ? "pending" : "ready",
+        detail: JSON.stringify({ via: actor ? "actor" : "source", timezone, seeds: starters.activities.length }),
+      });
+      return sendJson(res, 200, result);
     },
   },
   {
@@ -53,7 +58,8 @@ export const suggestedActivityRoutes: Route[] = [
     browser: true,
     actor: "body.principalId",
     auth: "source",
-    handle: async ({ res, deps, body, actor }) => {
+    handle: async (ctx) => {
+      const { res, deps, body, actor } = ctx;
       if (!deps.suggestedActivities) return sendJson(res, 404, { error: "not_found" });
       if (
         !isObj(body) ||
@@ -69,6 +75,13 @@ export const suggestedActivityRoutes: Route[] = [
       if (!(await deps.suggestedActivities.dismiss(body.principalId, body.id))) {
         return sendJson(res, 404, { error: "not_found" });
       }
+      audit(ctx, {
+        principalId: body.principalId,
+        action: "suggested_activity_dismiss",
+        resource: body.id,
+        scopeLabel: orgScope(deps),
+        detail: JSON.stringify({ via: actor ? "actor" : "source" }),
+      });
       return sendJson(res, 200, { dismissed: true });
     },
   },

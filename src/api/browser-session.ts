@@ -119,8 +119,6 @@ export const API_ALIASES: ReadonlyMap<string, string> = new Map([
   ["DELETE /api/ephemeral", "/v1/web/ephemeral"],
   ["POST /api/approvals/:requestId", "/v1/web/approvals/:requestId"],
   ["POST /api/runs/:id/signal", "/v1/web/runs/:id/signal"],
-  ["POST /api/desktop/calls/:callId/claim", "/v1/web/desktop/calls/:callId/claim"],
-  ["POST /api/desktop/calls/:callId/result", "/v1/web/desktop/calls/:callId/result"],
   ["GET /api/desktop/download", "/v1/web/desktop/download"],
   ["GET /api/deliveries/events", "/v1/web/events"],
   ["GET /me", "/v1/web/me"],
@@ -199,6 +197,8 @@ export const API_ALIASES: ReadonlyMap<string, string> = new Map([
   ["POST /api/inbox/sync-cron", "/v1/loops/inbox/sync-cron"],
   ["GET /api/inbox/sent", "/v1/connectors/gmail/sent"],
   ["GET /api/inbox/sent/:messageId", "/v1/connectors/gmail/sent/:messageId"],
+  ["GET /api/inbox/outlook/sent", "/v1/connectors/outlook/sent"],
+  ["GET /api/inbox/outlook/sent/:messageId", "/v1/connectors/outlook/sent/:messageId"],
   ["GET /api/loops", "/v1/loops"],
   ["POST /api/loops", "/v1/loops"],
   ["GET /api/loops/:id", "/v1/loops/:id"],
@@ -248,10 +248,13 @@ export function apiAlias(method: string, pathname: string): string | null {
 
 export function appHostRequest(
   req: IncomingMessage,
-  deps: Pick<ServerDeps, "deployAppsDomain" | "deployGateSecret">,
+  deps: Pick<ServerDeps, "deployAppsDomain" | "deployAppsReservedNames" | "deployGateSecret">,
 ): boolean {
   if (req.headers["x-qm-app-host"] === "1") return true;
-  return !!deps.deployGateSecret && labelOfAppHost(req.headers.host, deps.deployAppsDomain) !== undefined;
+  return (
+    !!deps.deployGateSecret &&
+    labelOfAppHost(req.headers.host, deps.deployAppsDomain, deps.deployAppsReservedNames) !== undefined
+  );
 }
 
 export function sessionCookieTenant(req: IncomingMessage, secret: string, maxAgeSeconds: number): string | undefined {

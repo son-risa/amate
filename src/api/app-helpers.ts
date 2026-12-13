@@ -16,14 +16,7 @@ import type {
   TurnResult,
 } from "../types.ts";
 import { orgId as orgIdOf } from "../config.ts";
-import {
-  actsAsScope,
-  isManageableCreationScope,
-  isSystemActor,
-  parseScopeId,
-  scopeId,
-  personalScope,
-} from "../types.ts";
+import { actsAsScope, isSystemActor, parseScopeId, scopeId, personalScope } from "../types.ts";
 import { type ListOwnedOptions } from "../files/file-artifact-store.ts";
 import { isTerminal, RUN_WAIT_FALLBACK_MS, type Run, type SessionWatch } from "../runs/run-store.ts";
 import type {
@@ -84,7 +77,7 @@ import { SLACK } from "../surfaces/registry.ts";
 import { personLabel } from "../identity/person-names.ts";
 import type { PersonaRole } from "../personas/persona-schema.ts";
 
-type AppAccess = Pick<PublishedApp, "id" | "ownerScopeId" | "createdBy" | "createdInScope">;
+type AppAccess = Pick<PublishedApp, "id" | "ownerScopeId" | "createdBy">;
 
 function once<T>(decided: Map<string, Promise<T>>, key: string, decide: () => Promise<T>): Promise<T> {
   if (!decided.has(key)) decided.set(key, decide());
@@ -352,22 +345,28 @@ export function createAppHelpers(deps: AppDeps, app: App) {
     };
   }
 
+  const isInternalPerson = (principalId: string) => deps.identity.isInternal(deps.identity.classify(principalId));
+
+  const seatedIn = (members: readonly string[] | undefined, principalId: string) =>
+    isInternalPerson(principalId) && (!members || members.some((id) => samePerson(id, principalId)));
+
+  async function chatRosters(chatScopes: readonly ScopeId[]): Promise<Map<ScopeId, readonly string[]>> {
+    const refs = new Map(chatScopes.map((scope) => [scope, parseScopeId(scope).ref] as const));
+    const rosters = await deps.managedGroups.rostersMany([...new Set(refs.values())]);
+    return new Map([...refs].map(([scope, ref]) => [scope, rosters.get(ref)?.members ?? []] as const));
+  }
+
   async function managedGroupMemberships(
     scopes: readonly ScopeId[],
     principalId: string,
   ): Promise<Map<ScopeId, boolean>> {
-    const chatScopes = new Map<ScopeId, string>();
-    for (const scope of scopes) {
-      if (isSharedChatScope(scope)) chatScopes.set(scope, parseScopeId(scope).ref);
-    }
-    if (!chatScopes.size) return new Map();
-    const internal = deps.identity.isInternal(deps.identity.classify(principalId));
-    const rosters = internal ? await deps.managedGroups.rostersMany([...new Set(chatScopes.values())]) : undefined;
+    const chatScopes = scopes.filter((scope) => isSharedChatScope(scope));
+    if (!chatScopes.length) return new Map();
+    const rosters = isInternalPerson(principalId)
+      ? await chatRosters(chatScopes)
+      : new Map<ScopeId, readonly string[]>();
     return new Map<ScopeId, boolean>(
-      [...chatScopes].map(
-        ([scope, ref]) =>
-          [scope, rosters?.get(ref)?.members.some((id) => samePerson(id, principalId)) === true] as const,
-      ),
+      chatScopes.map((scope) => [scope, seatedIn(rosters.get(scope) ?? [], principalId)] as const),
     );
   }
 
@@ -652,6 +651,16 @@ export function createAppHelpers(deps: AppDeps, app: App) {
     return member === false ? null : session;
   }
 
+  async function sessionReaders(sessionId: string): Promise<(principalId: string) => boolean> {
+    await deps.identity.refresh?.();
+    const session = await deps.sessions.get(sessionId);
+    if (!session) return () => false;
+    const members = isSharedChatScope(session.scopeId)
+      ? ((await deps.managedGroups.members(parseScopeId(session.scopeId).ref)) ?? [])
+      : undefined;
+    return (principalId) => seatedIn(members, principalId);
+  }
+
   async function contextsFor(principalId: string): Promise<ContextSummary[]> {
     const personal = scopeId("personal", principalId);
     const byScope = new Map<ScopeId, ContextSummary>();
@@ -872,8 +881,6 @@ export function createAppHelpers(deps: AppDeps, app: App) {
       if (!principalId) return null;
       const { kind } = parseScopeId(d.ownerScopeId);
       if (await managesArtifactHome(d.ownerScopeId, d.createdBy, principalId)) return "write";
-      if (isManageableCreationScope(d.createdInScope) && (await canWriteScope(principalId, d.createdInScope!)))
-        return "write";
       let canRead = kind === "org" && (await canAccessCurrentScope(principalId, d.ownerScopeId));
       for (const g of await grantsOf()) {
         if (g.permission !== "read" && g.permission !== "write") continue;
@@ -1178,10 +1185,7 @@ export function createAppHelpers(deps: AppDeps, app: App) {
   ): Promise<Array<"read" | "write" | null>> {
     if (!principalId || !publishedApps.length) return publishedApps.map(() => null);
     const grants = await appGrants(tenant, publishedApps);
-    const scopes = [
-      ...publishedApps.flatMap((d) => [d.ownerScopeId, ...(d.createdInScope ? [d.createdInScope] : [])]),
-      ...grants.map((g) => g.granteeScopeId),
-    ];
+    const scopes = [...publishedApps.map((d) => d.ownerScopeId), ...grants.map((g) => g.granteeScopeId)];
     const rules = await snapshotRules(tenant, principalId, scopes);
     const byResource = Map.groupBy(grants, resourceKey);
     return Promise.all(
@@ -1290,13 +1294,7 @@ export function createAppHelpers(deps: AppDeps, app: App) {
           let outcome: SignalReplayOutcome;
           let turnRequest: TurnRequest | undefined;
           if (signal.request) {
-            const {
-              approval,
-              redeliveryKey: _redeliveryKey,
-              clientTools: _clientTools,
-              desktopClientId: _desktopClientId,
-              ...base
-            } = signal.request;
+            const { approval, redeliveryKey: _redeliveryKey, clientTools: _clientTools, ...base } = signal.request;
             const prior = completed?.request;
             turnRequest = approval
               ? { ...base, approval, async: true }
@@ -1356,7 +1354,6 @@ export function createAppHelpers(deps: AppDeps, app: App) {
               attachments: _attachments,
               displayText: _display,
               clientTools: _clientTools,
-              desktopClientId: _desktopClientId,
               ...request
             } = completed.request;
             const { run } = await deps.runs.enqueue({
@@ -1424,6 +1421,7 @@ export function createAppHelpers(deps: AppDeps, app: App) {
     sessionsForViewer,
     scopesForViewer,
     sessionForViewer,
+    sessionReaders,
     contextsFor,
     filesForViewer,
     currentResourceScopesForViewer,

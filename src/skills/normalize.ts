@@ -37,6 +37,16 @@ function isTruthy(v: unknown): boolean {
   return false;
 }
 
+function fromMetadata(metadata: unknown, key: string): string[] {
+  if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) return [];
+  const raw = (metadata as Record<string, unknown>)[key];
+  if (typeof raw !== "string") return asStringArray(raw);
+  return raw
+    .split(/\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 function asStringArray(v: unknown): string[] {
   if (Array.isArray(v))
     return v
@@ -93,6 +103,7 @@ export function normalizeSkill(raw: string, path: string, cfg?: PackConfig): Nor
   const description = fmDescription || deriveDescription(body, name);
 
   let requiredCapabilities = asStringArray(attrs.requiredCapabilities);
+  if (requiredCapabilities.length === 0) requiredCapabilities = fromMetadata(attrs.metadata, "requiredCapabilities");
   if (requiredCapabilities.length === 0 && attrs.egress !== undefined) {
     requiredCapabilities = asStringArray(attrs.egress).map((h) => (h.includes(":") ? h : `egress:${h}`));
   }

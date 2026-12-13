@@ -17,7 +17,7 @@ import type { AdminRole } from "../../admin/admin-grant-store.ts";
 import type { MemoryPolicy } from "../../memory/policy.ts";
 import type { resolveTurnContext } from "../../resolution/turn-context.ts";
 import type { EgressPolicy, ScopeId, Session } from "../../types.ts";
-import { ambientTenant } from "../../tenants/context.ts";
+import type { Tenant } from "../../tenants/context.ts";
 import { swallow } from "../../util/errors.ts";
 import { trimTrailingSlashes } from "../../util/text.ts";
 import type { SystemContextBlocks } from "./prompt-blocks.ts";
@@ -38,6 +38,7 @@ function withoutRoster<T extends Pick<CapabilityClaims, "members" | "keychainMem
 
 export interface CapabilityTurn {
   deps: OrchestratorDeps;
+  tenant: Tenant;
   input: OrchestratorInput;
   actor: OrchestratorInput["actor"];
   conversation: OrchestratorInput["conversation"];
@@ -71,6 +72,7 @@ export interface CapabilityTurn {
 export async function mintTurnCapabilities(turn: CapabilityTurn) {
   const {
     deps,
+    tenant,
     input,
     actor,
     conversation,
@@ -98,7 +100,6 @@ export async function mintTurnCapabilities(turn: CapabilityTurn) {
     ...(input.botActor ? { botActor: true } : {}),
     ...(actAsActor ? { actAsActor: true } : {}),
   };
-  const tenant = ambientTenant();
   const { actorIsOrgAdmin, actorAdminRole, orgMemoryWritable, controlClaims, scopeAttestation } =
     await mintControlPlaneTokens(tenant, turn, attestation, sandboxTokenExpiry);
   const securityPolicy = resolution.securityPolicy;
@@ -120,7 +121,6 @@ export async function mintTurnCapabilities(turn: CapabilityTurn) {
     actorIsOrgAdmin,
     actorAdminRole,
     orgMemoryWritable,
-    tenant,
     controlClaims,
     sandboxTokenExpiry,
     scopeAttestation,
@@ -129,7 +129,7 @@ export async function mintTurnCapabilities(turn: CapabilityTurn) {
 }
 
 async function mintControlPlaneTokens(
-  tenant: ReturnType<typeof ambientTenant>,
+  tenant: Tenant,
   turn: CapabilityTurn,
   attestation: Omit<CapabilityClaims, "exp">,
   sandboxTokenExpiry: number,

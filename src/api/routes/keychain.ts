@@ -196,22 +196,28 @@ const saveCredential = keychainRoute(async (ctx, kc, { actorId, scopeId, botActo
   return sendJson(res, 200, { credential: meta });
 });
 
-const claimWriter = keychainRoute(async ({ res, body, params }, kc, { actorId }) => {
+const claimWriter = keychainRoute(async (ctx, kc, { actorId, scopeId }) => {
+  const { res, body, params } = ctx;
   const b = body as { holder?: unknown; until?: unknown };
   const until = normalizeInboundExpiresAt(b.until, "until");
   if (typeof b.holder !== "string" || !b.holder.trim() || !until.ok || until.value === undefined)
     return sendJson(res, 400, { error: "bad_request", message: "expected { holder, until }" });
   const claimed = await kc.claimWriter(actorId, params.id!, { holder: b.holder.trim(), until: until.value });
   if (claimed === null) return sendJson(res, 404, { error: "not_found" });
-  return claimed ? sendJson(res, 200, { ok: true }) : sendJson(res, 409, { error: "writer_held" });
+  if (!claimed) return sendJson(res, 409, { error: "writer_held" });
+  audit(ctx, { principalId: actorId, action: "keychain.writer.claim", resource: params.id!, scopeLabel: scopeId });
+  return sendJson(res, 200, { ok: true });
 });
 
-const releaseWriter = keychainRoute(async ({ res, url, params }, kc, { actorId }) => {
+const releaseWriter = keychainRoute(async (ctx, kc, { actorId, scopeId }) => {
+  const { res, url, params } = ctx;
   const holder = url.searchParams.get("holder")?.trim();
   if (!holder) return sendJson(res, 400, { error: "bad_request", message: "holder required" });
   const released = await kc.releaseWriter(actorId, params.id!, holder);
   if (released === null) return sendJson(res, 404, { error: "not_found" });
-  return released ? sendJson(res, 200, { ok: true }) : sendJson(res, 409, { error: "writer_held" });
+  if (!released) return sendJson(res, 409, { error: "writer_held" });
+  audit(ctx, { principalId: actorId, action: "keychain.writer.release", resource: params.id!, scopeLabel: scopeId });
+  return sendJson(res, 200, { ok: true });
 });
 
 const listCredentials = keychainRoute(async ({ res }, kc, { actorId }) => {

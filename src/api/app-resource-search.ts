@@ -12,6 +12,8 @@ import {
 } from "../search/resource-search.ts";
 import { matchesSearchTerms, searchTerms } from "../sessions/entry-search.ts";
 import { scopeId } from "../types.ts";
+import { appTitle } from "../deploy/deploy-store.ts";
+import type { Translate } from "../util/i18n.ts";
 
 export function createResourceSearchMethods(
   deps: AppDeps,
@@ -20,7 +22,7 @@ export function createResourceSearchMethods(
 ): Pick<App, "searchResources"> {
   const store = deps.resourceSearch;
   return {
-    async searchResources(tenant, principalId, query) {
+    async searchResources(tenant, principalId, query, t: Translate = (key) => key) {
       query = query.slice(0, 500);
       if (query.trim().length < 2 || !searchTerms(query).length) return { hits: [], failed: [], limited: [] };
       let visibleSkills = new Set<string>();
@@ -61,7 +63,27 @@ export function createResourceSearchMethods(
               ? appPermissions.slice(i, i + 20).map((permission) => permission !== null)
               : await Promise.all(batch.map((row) => canSee(kind, row)));
           for (const [j, row] of batch.entries()) {
-            if (allowed[j]) hits.push(resourceHit(kind, row, query));
+            if (allowed[j])
+              hits.push(
+                resourceHit(
+                  kind,
+                  kind === "apps"
+                    ? {
+                        ...row,
+                        title: appTitle(
+                          {
+                            id: row.id,
+                            seed: row.seed ?? undefined,
+                            displayName: row.displayName ?? undefined,
+                            name: row.name ?? undefined,
+                          },
+                          t,
+                        ),
+                      }
+                    : row,
+                  query,
+                ),
+              );
             if (hits.length === 8) {
               if (!limited.includes(kind)) limited.push(kind);
               return hits;

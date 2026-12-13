@@ -1,4 +1,5 @@
 import { samePerson } from "../../../directory/person.ts";
+import { selfReadAudience } from "../../../auth/self-read-audience.ts";
 import { parseScopeId, personalScope, type ScopeId } from "../../../types.ts";
 import type { Cron } from "../../../triggers/types.ts";
 import type { SessionOrigin, SessionStore, SpendRow } from "../../../sessions/session-store.ts";
@@ -607,7 +608,7 @@ export async function spend(ctx: ApiCtx): Promise<void> {
     tenantOf(ctx),
     rows.map((r) => r.scopeId),
   );
-  const fullAdmin = actor.role === "org_admin";
+  const fullAdmin = actor.role === "org_admin" && selfReadAudience(ctx.capability, actor.id).inOwnPrivate;
   const crons =
     format === "csv" && breakdown !== "cron" ? new Map<string, SpendCronInfo>() : await cronInfoLookup(app, rows);
   const visibleCron = (cronId: string): SpendCronInfo | null => {

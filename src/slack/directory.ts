@@ -22,6 +22,7 @@ import {
 import { forEachConcurrent } from "../util/async.ts";
 import { errMessage, swallowAs } from "../util/errors.ts";
 import type { SlackCoreClient } from "../api/slack-core-client.ts";
+import type { SlackConversationKind } from "./message-gating.ts";
 
 export interface BotIdentity {
   ownTeamId: string;
@@ -70,6 +71,7 @@ type RosterKind = {
 type RoomGateOptions = {
   info?: ChannelMeta;
   authz?: string;
+  kind?: SlackConversationKind;
 };
 
 const MEMBERS_PAGE_LIMIT = 200;
@@ -78,13 +80,19 @@ const ROOM_GATE_TTL_MS = 5_000;
 
 async function internalRoomMembersUncached(
   getChannelInfo: Directory["getChannelInfo"],
-  fetchMembers: (client: any, channel: string, info: ChannelMeta, authz: string) => Promise<string[] | null>,
+  fetchMembers: (
+    client: any,
+    channel: string,
+    info: ChannelMeta | undefined,
+    authz: string,
+  ) => Promise<string[] | null>,
   client: any,
   channel: string,
   opts: RoomGateOptions = {},
 ): Promise<string[] | null> {
+  const lookupRequired = opts.kind !== "group";
   const info = opts.info ?? (await getChannelInfo(client, channel));
-  if (!info) throw new Error("Slack mirror room lookup unavailable");
+  if (lookupRequired && !info) throw new Error("Slack mirror room lookup unavailable");
   if (isExternallyShared(info)) return null;
   return fetchMembers(client, channel, info, opts.authz ?? "room-access");
 }
@@ -100,7 +108,7 @@ export async function isAllInternalRoom(
     directory.getChannelInfo,
     async (c, ch, info, authz) =>
       (
-        await directory.allInternalRosters(c, [{ id: ch, info }], {
+        await directory.allInternalRosters(c, [{ id: ch, ...(info ? { info } : {}) }], {
           plural: "rooms",
           authz,
           item: "room",
@@ -644,6 +652,15 @@ export function createDirectory(deps: {
   const roomGateInFlight = new Map<string, Promise<string[] | null>>();
   let roomGateVersion = 0;
 
+  const roomGateKeys = (channel: string) => [channel, `group:${channel}`];
+
+  function forgetRoomGate(channel: string): void {
+    for (const key of roomGateKeys(channel)) {
+      roomGateCache.delete(key);
+      roomGateInFlight.delete(key);
+    }
+  }
+
   async function checkInternalChannelMembers(
     client: any,
     channel: string,
@@ -651,19 +668,22 @@ export function createDirectory(deps: {
   ): Promise<string[] | null> {
     if (isExternallyShared(opts.info)) {
       roomGateVersion++;
-      roomGateCache.set(channel, { memberIds: null, at: Date.now() });
-      roomGateInFlight.delete(channel);
+      for (const key of roomGateKeys(channel)) {
+        roomGateCache.set(key, { memberIds: null, at: Date.now() });
+        roomGateInFlight.delete(key);
+      }
       return null;
     }
-    const cached = roomGateCache.get(channel);
+    const key = opts.kind === "group" ? `group:${channel}` : channel;
+    const cached = roomGateCache.get(key);
     if (cached && Date.now() - cached.at <= ROOM_GATE_TTL_MS) return cached.memberIds;
-    const inflight = roomGateInFlight.get(channel);
+    const inflight = roomGateInFlight.get(key);
     if (inflight) return inflight;
     const version = roomGateVersion;
     const promise = internalRoomMembersUncached(
       getChannelInfo,
       async (c, ch, info, authz) => {
-        const classified = await allClassifiedRosters(c, [{ id: ch, info }], {
+        const classified = await allClassifiedRosters(c, [{ id: ch, ...(info ? { info } : {}) }], {
           plural: "rooms",
           authz,
           item: "room",
@@ -679,13 +699,13 @@ export function createDirectory(deps: {
       opts,
     )
       .then((memberIds) => {
-        if (roomGateVersion === version) roomGateCache.set(channel, { memberIds, at: Date.now() });
+        if (roomGateVersion === version) roomGateCache.set(key, { memberIds, at: Date.now() });
         return memberIds;
       })
       .finally(() => {
-        if (roomGateInFlight.get(channel) === promise) roomGateInFlight.delete(channel);
+        if (roomGateInFlight.get(key) === promise) roomGateInFlight.delete(key);
       });
-    roomGateInFlight.set(channel, promise);
+    roomGateInFlight.set(key, promise);
     return promise;
   }
 
@@ -700,8 +720,7 @@ export function createDirectory(deps: {
   ): Promise<void> {
     roomGateVersion++;
     if (invalidateChannelId) {
-      roomGateCache.delete(invalidateChannelId);
-      roomGateInFlight.delete(invalidateChannelId);
+      forgetRoomGate(invalidateChannelId);
     } else {
       roomGateCache.clear();
       roomGateInFlight.clear();

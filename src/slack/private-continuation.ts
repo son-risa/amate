@@ -1,3 +1,4 @@
+import type { Translate } from "../util/i18n.ts";
 import { uploadAttachments } from "./attachments.ts";
 import { cleanAgentReplyForSlack } from "./messaging.ts";
 import { toSlackMrkdwn } from "./mrkdwn.ts";
@@ -15,8 +16,6 @@ import {
   slackReplyArgs,
 } from "./delivery.ts";
 
-export const PRIVATE_CONTINUATION_ACK = "I'll continue this in your DM, where I can use your private context.";
-
 export async function continueInPrivate(
   core: SlackCoreClient,
   runId: string,
@@ -30,6 +29,7 @@ export async function continueInPrivate(
         personaId?: string;
       }
     | undefined,
+  t: Translate,
   chatWebUrl?: string,
 ): Promise<void> {
   const source = await core.privateContinuationSource?.(runId);
@@ -53,7 +53,7 @@ export async function continueInPrivate(
   await postWithVerify(
     client,
     {
-      ...slackReplyArgs(channel, PRIVATE_CONTINUATION_ACK, threadTs, {
+      ...slackReplyArgs(channel, t("I'll continue this in your DM, where I can use your private context."), threadTs, {
         threadOnly: true,
         appPersonaId: current.personaId,
       }),
@@ -109,6 +109,7 @@ export async function continueInPrivate(
         await postWithVerify(
           client,
           slackPersonaReplyArgs(dm, text, undefined, {
+            t,
             unfurlLinks: false,
             persona: outcome.persona,
             appPersonaId: current.personaId,
@@ -123,7 +124,7 @@ export async function continueInPrivate(
         {
           ...slackReplyArgs(
             dm,
-            `I couldn't finish the private continuation: ${userFacingFailureClause(outcome)}`,
+            t("I couldn't finish the private continuation: {clause}", { clause: userFacingFailureClause(outcome, t) }),
             undefined,
             { appPersonaId: current.personaId },
           ),

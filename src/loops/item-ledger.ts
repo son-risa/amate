@@ -10,7 +10,7 @@ import type {
   LoopSourcePayload,
   LoopThreadMessage,
 } from "./types.ts";
-import { isResolved } from "./ledger-view.ts";
+import { isResolved, isSentChat } from "./ledger-view.ts";
 import type { DurableMap } from "../persistence/durable-map.ts";
 import { contentPart } from "../triggers/trigger-store.ts";
 import { hashId } from "../util/crypto.ts";
@@ -190,6 +190,7 @@ function withAgentDraft(
 }
 
 function mergeIngest(item: LoopItem, entry: IngestEntryInput, now: number): LoopItem | null {
+  if (item.source !== undefined && entry.source !== item.source) return null;
   const newerSource = entry.sourceAt !== undefined && entry.sourceAt > (item.sourceAt ?? 0);
   if (isResolved(item) && !newerSource) return null;
   if (!isResolved(item) && !newerSource && !entry.proposal) return null;
@@ -454,7 +455,7 @@ export function createLoopItemLedger(
           (incoming !== undefined && item.proposal?.by === "agent" && sameDraft(item.proposal, incoming));
         const proposal = keepCurrent ? item.proposal : incoming;
         const reopened = isResolved(item) && newer && input.verdict.state === "needs_reply";
-        const replied = input.replied !== undefined && !isResolved(item);
+        const replied = input.replied !== undefined && !isResolved(item) && !isSentChat(item);
         return {
           ...item,
           verdict: input.verdict,
@@ -496,6 +497,7 @@ export function createLoopItemLedger(
       let applied = false;
       const after = await update(id, (item) => {
         if (item.status === "shipped") return item;
+        if (input.kind === "replied" && isSentChat(item)) return item;
         applied = true;
         const now = Date.now();
         return {
@@ -516,7 +518,8 @@ export function createLoopItemLedger(
     async reopen(id, opts) {
       let applied = false;
       const after = await update(id, (item) => {
-        const sentReply = opts?.sentReply === true && item.source === "gmail" && item.sourcePayload?.sentChat === true;
+        const sentReply =
+          opts?.sentReply === true && (item.source === "gmail" || item.source === "outlook") && isSentChat(item);
         if (item.status !== "skipped" && item.status !== "failed" && !(sentReply && item.status === "shipped"))
           return item;
         applied = true;

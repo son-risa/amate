@@ -1,6 +1,7 @@
 import parseRange from "range-parser";
 import { relayStream, withVary } from "../../../plugins/chassis/src/http.ts";
 import { errMessage } from "../../util/errors.ts";
+import { fileWebUrlFor } from "../../util/conversation-links.ts";
 import {
   contentTypeWithUtf8Charset,
   frameAncestorsDirective,
@@ -76,7 +77,9 @@ async function getFile(ctx: ApiCtx): Promise<void> {
     ctx.capability,
     usesBrowserSession(ctx.req, { browser: true }),
   );
-  return file ? sendJson(ctx.res, 200, file) : sendJson(ctx.res, 404, { error: "not_found" });
+  if (!file) return sendJson(ctx.res, 404, { error: "not_found" });
+  const url = fileWebUrlFor(ctx.deps, file.id);
+  return sendJson(ctx.res, 200, url ? { ...file, url } : file);
 }
 
 async function getFileContent(ctx: ApiCtx): Promise<void> {

@@ -180,6 +180,7 @@ async function reactInSlack(deps: SourceActionDeps, item: LoopItem, raw: unknown
 
 export const slackAdapter: LoopSourceAdapter = {
   id: "slack",
+  host: SLACK_HOST,
   actions: ["send", "react"],
   parse(raw) {
     const common = parseCommonFields(raw);

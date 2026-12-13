@@ -9,8 +9,12 @@ import { swallowAs } from "../../util/errors.ts";
 import { APPROVAL_LIFETIME_MS } from "../../types.ts";
 import type { ToolContextRef, AgentToolsOptions } from "../agent-tools.ts";
 
+import { IN_READER_LANGUAGE } from "../../api/contract.ts";
 import { createRecorder } from "./record.ts";
 
+export const AS_HEADING = `Shown to people as a heading. ${IN_READER_LANGUAGE}`;
+export const FOUR_WORDS =
+  "at most 4 words (about 15 characters in Japanese or another language written without spaces)";
 export function blockedForApprovalText(reason: string): string {
   return `[blocked: needs human approval] ${reason}. If nobody answers the card within ${APPROVAL_LIFETIME_MS / 60_000} minutes, it expires and can no longer be approved.`;
 }

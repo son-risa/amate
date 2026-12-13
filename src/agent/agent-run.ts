@@ -509,8 +509,9 @@ export function createAgent(opts?: AgentOptions): Agent {
         await stopOpening?.();
       }
       const turn = resumed ? { ...approvedTurn, history: resumed.history } : approvedTurn;
+      let modelAtSpeed = (fast: boolean) => withRequestHeaders(route.model, route.billing !== "model_gateway", fast);
       const { entry } = await createTurnSession(
-        withRequestHeaders(route.model, route.billing !== "model_gateway", wantFast),
+        modelAtSpeed(wantFast),
         turn.session.id,
         turn.systemPrompt,
         turn.history,
@@ -699,6 +700,7 @@ export function createAgent(opts?: AgentOptions): Agent {
                     if (ts && steeredSeen.has(ts)) return;
                     if (!entry.agentSession.isStreaming || toolAbort.signal.aborted) return false;
                     const prepared = await turn.prepareSteer?.(text, request);
+                    if (prepared?.declined) return false;
                     const prompt = prepared?.text ?? text;
                     if (!entry.agentSession.isStreaming || toolAbort.signal.aborted) return false;
                     const steer = {
@@ -788,9 +790,8 @@ export function createAgent(opts?: AgentOptions): Agent {
           );
           try {
             const wantFast = wantsFastMode(fallback.runtime.fastMode ?? turn.runtime?.fastMode, fallback.modelId);
-            await entry.agentSession.setModel(
-              withRequestHeaders(fallback.model, fallback.billing !== "model_gateway", wantFast),
-            );
+            modelAtSpeed = (fast) => withRequestHeaders(fallback.model, fallback.billing !== "model_gateway", fast);
+            await entry.agentSession.setModel(modelAtSpeed(wantFast));
             entry.ref.fast = wantFast;
             entry.ref.effortLevel =
               fallback.runtime.effortLevel ??
@@ -804,7 +805,9 @@ export function createAgent(opts?: AgentOptions): Agent {
             );
             if (userAborted || (outcome === "aborted" && turn.cancel?.aborted)) return false;
             if (outcome !== "ok") throw new Error(`the retry ended ${outcome}`);
-            const failed = piAssistantFailure(messagesSince(entry.agentSession, messagesBefore));
+            let failed = piAssistantFailure(messagesSince(entry.agentSession, messagesBefore));
+            if (failed && (await retryAtStandardSpeed(failed)))
+              failed = piAssistantFailure(messagesSince(entry.agentSession, messagesBefore));
             if (failed) throw failed;
             return true;
           } catch (e) {
@@ -847,7 +850,27 @@ export function createAgent(opts?: AgentOptions): Agent {
             );
           return true;
         };
+        const retryAtStandardSpeed = async (thrown?: Error): Promise<boolean> => {
+          if (!entry.ref.fast || userAborted || turn.cancel?.aborted || !roomToReprompt()) return false;
+          const failure = thrown ?? piAssistantFailure(messagesSince(entry.agentSession, messagesBefore));
+          if (!(failure instanceof ProviderTurnError && failure.code === "rate_limit")) return false;
+          entry.ref.fast = false;
+          await entry.agentSession.setModel(modelAtSpeed(false));
+          applyTurnEffort(entry.agentSession, entry.ref.effortLevel);
+          console.error(
+            `[pi] fast mode refused (${failure.message}) — retrying at standard speed session=${turn.session.id}`,
+          );
+          dropFailedAssistant(entry.agentSession, messagesBefore);
+          wallClock = await raceTurnWallClock(continueAssistantTurn(entry.agentSession), {
+            capMs: raceCapMs(),
+            extendMs: floorCap.extendMs,
+            abort: () => entry.agentSession.abort(),
+          });
+          return wallClock === "ok" && !userAborted;
+        };
         const recoverFailedRound = async (thrown?: Error): Promise<boolean> => {
+          if (await retryAtStandardSpeed(thrown))
+            return (await recoverFailedRound()) || !piRoundFailed(entry.agentSession, messagesBefore);
           const retried = await retryWithoutDocuments();
           const failure =
             (retried ? null : thrown) ?? piAssistantFailure(messagesSince(entry.agentSession, messagesBefore));

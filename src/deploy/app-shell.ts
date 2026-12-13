@@ -1,3 +1,4 @@
+import type { Translate } from "../util/i18n.ts";
 import { SHARE_BUTTON, SHARE_CSS, SHARE_JS, shareMarkup } from "./app-share-control.ts";
 
 export const APP_SHELL_PATH_PREFIX = "/__claw__/";
@@ -6,12 +7,21 @@ function escAttr(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
 
-export function appShellHtml(opts: { slug: string; name?: string; portalUrl: string; path: string }): string {
+export function appShellHtml(opts: {
+  slug: string;
+  name?: string;
+  portalUrl: string;
+  path: string;
+  accent?: string;
+  t: Translate;
+  lang: string;
+}): string {
+  const t = opts.t;
   const slug = escAttr(opts.slug);
   const path = escAttr(opts.path);
   const name = escAttr(opts.name ?? opts.slug);
   return `<!doctype html>
-<html lang="en">
+<html lang="${escAttr(opts.lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -85,14 +95,14 @@ ${SHARE_CSS}
   <span class="ver" id="ver"></span>
   <span class="grow"></span>
   ${SHARE_BUTTON}
-  <button type="button" class="upd" id="upd">Updated &#8635; Reload</button>
-  <button type="button" class="chat-btn" id="chat-toggle" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H8l-5 3V4a1 1 0 0 1 1-1Z"/></svg><span>Chat</span></button>
-  <button type="button" class="hide-btn" id="hide" title="Hide bar (⌘⇧. to bring it back)" aria-label="Hide bar">&#10005;</button>
+  <button type="button" class="upd" id="upd">${escAttr(t("Updated ↻ Reload"))}</button>
+  <button type="button" class="chat-btn" id="chat-toggle" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H8l-5 3V4a1 1 0 0 1 1-1Z"/></svg><span>${escAttr(t("Chat"))}</span></button>
+  <button type="button" class="hide-btn" id="hide" title="${escAttr(t("Hide bar (⌘⇧. to bring it back)"))}" aria-label="${escAttr(t("Hide bar"))}">&#10005;</button>
 </header>
 <main>
   <iframe id="app" src="${path}" title="${slug}"></iframe>
   ${shareMarkup(name)}
-  <aside id="panel"><div class="drag" id="drag" role="separator" tabindex="0" aria-label="Resize chat" aria-orientation="vertical"></div><iframe id="chat" title="Chat about ${slug}"></iframe></aside>
+  <aside id="panel"><div class="drag" id="drag" role="separator" tabindex="0" aria-label="${escAttr(t("Resize chat"))}" aria-orientation="vertical"></div><iframe id="chat" title="${escAttr(t("Chat about {slug}", { slug: opts.slug }))}"></iframe></aside>
 </main>
 <script>
 (() => {

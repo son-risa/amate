@@ -30,9 +30,15 @@ export function appAddressTakenError(label: string): string {
   return `the app address "${label}" is already taken by another workspace's app; choose a different app name`;
 }
 
-export function labelOfAppHost(host: string | undefined, appsDomain: string | undefined): string | undefined {
+export function labelOfAppHost(
+  host: string | undefined,
+  appsDomain: string | undefined,
+  reservedNames: readonly string[] | undefined,
+): string | undefined {
   if (!appsDomain) return undefined;
   const bare = (host ?? "").split(":")[0]!.toLowerCase();
   const suffix = `.${appsDomain.toLowerCase()}`;
-  return bare.endsWith(suffix) ? bare.slice(0, -suffix.length) : undefined;
+  if (!bare.endsWith(suffix)) return undefined;
+  const label = bare.slice(0, -suffix.length);
+  return reservedNames?.includes(label) ? undefined : label;
 }

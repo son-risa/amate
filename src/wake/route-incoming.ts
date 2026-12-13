@@ -31,6 +31,7 @@ export type LiveTurn =
       modelAccount?: string;
       dedupKey?: string | null;
       handlesThisMessage: boolean;
+      senderMayWearPersona: boolean;
       bot?: boolean;
     }
   | { kind: "descendants"; actorIds: string[] };
@@ -49,7 +50,8 @@ type TurnReason =
   | "unprompted-live"
   | "queue-preference"
   | "bot-message"
-  | "bot-turn";
+  | "bot-turn"
+  | "persona";
 
 export type IncomingRoute =
   { kind: "turn"; reason: TurnReason } | { kind: "steer" } | { kind: "abort" } | { kind: "drop"; reason: "empty" };
@@ -65,7 +67,7 @@ export function stopsLiveWork(message: Pick<Incoming, "origin" | "text" | "selfH
   );
 }
 
-export function liveTurnOf(run: Run, handlesThisMessage = false): LiveTurn {
+export function liveTurnOf(run: Run, senderMayWearPersona: boolean, handlesThisMessage = false): LiveTurn {
   return {
     kind: "run",
     origin: run.request.origin.kind,
@@ -73,6 +75,7 @@ export function liveTurnOf(run: Run, handlesThisMessage = false): LiveTurn {
     modelAccount: run.request.modelAccount ?? "company",
     dedupKey: run.dedupKey ?? null,
     handlesThisMessage,
+    senderMayWearPersona,
     ...(run.request.botActor ? { bot: true } : {}),
   };
 }
@@ -96,6 +99,7 @@ export function routeIncoming(message: Incoming, live: LiveTurn | null, prefs: I
   if (!message.text.trim() && !message.hasFiles) return { kind: "drop", reason: "empty" };
   if (live.bot && message.person && !message.bot && !live.handlesThisMessage)
     return { kind: "turn", reason: "bot-turn" };
+  if (!live.senderMayWearPersona) return { kind: "turn", reason: "persona" };
   const sameAccount =
     message.modelAccount !== undefined &&
     message.modelAccount === live.modelAccount &&

@@ -8,6 +8,7 @@ import { audit, requireScopedAdmin } from "../shared.ts";
 import { type ApiCtx } from "../route.ts";
 import { notifyOwnerOfCronEdit } from "../../../triggers/edit-notice.ts";
 import { namer, personNamer, requireScopedResource } from "./common.ts";
+import { appTitle } from "../../../deploy/deploy-store.ts";
 
 function adminCronDestination(v: unknown, current: Destination | undefined): Destination | null {
   if (typeof v !== "object" || v === null) return null;
@@ -47,7 +48,7 @@ export async function listAdminArtifacts(ctx: ApiCtx): Promise<void> {
       .map((d) => ({
         id: d.id,
         ownerScopeId: d.ownerScopeId,
-        name: d.displayName || d.name,
+        name: appTitle(d),
         status: d.status,
         currentVersion: d.currentVersion,
         versions: d.versions.length,

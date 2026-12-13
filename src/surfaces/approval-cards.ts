@@ -1,3 +1,4 @@
+import type { Translate } from "../util/i18n.ts";
 import { isObj } from "../util/objects.ts";
 import { parseScopeId, type PendingApprovalRecord } from "../types.ts";
 import type { KeychainApprovalView } from "../credentials/keychain-approval.ts";
@@ -7,9 +8,6 @@ export type ApprovalActionId = (typeof APPROVAL_ACTION_IDS)[number];
 
 export const KEYCHAIN_ACTION_IDS = ["keychain_allow_once", "keychain_allow_always", "keychain_deny"] as const;
 export type KeychainActionId = (typeof KEYCHAIN_ACTION_IDS)[number];
-
-export const APPROVAL_REQUESTER_ONLY = "Only the person who requested this command can approve or deny it.";
-export const AWAITING_APPROVAL = "This conversation is waiting on a pending approval.";
 
 export interface PendingApproval {
   requestId: string;
@@ -29,17 +27,24 @@ export interface CardButton {
   style?: "primary" | "danger";
 }
 
-export function approvalButtons(p: Pick<PendingApproval, "requestId" | "grantModes">, reviewable = true): CardButton[] {
+export function approvalButtons(
+  t: Translate,
+  p: Pick<PendingApproval, "requestId" | "grantModes">,
+  reviewable = true,
+): CardButton[] {
   const allow: CardButton[] = [
-    { actionId: "hilo_allow_once", value: p.requestId, label: "Allow once", style: "primary" },
+    { actionId: "hilo_allow_once", value: p.requestId, label: t("Allow once"), style: "primary" },
     ...(p.grantModes?.session === false
       ? []
-      : [{ actionId: "hilo_allow_session", value: p.requestId, label: "Allow session" }]),
+      : [{ actionId: "hilo_allow_session", value: p.requestId, label: t("Allow session") }]),
     ...(p.grantModes?.always === false
       ? []
-      : [{ actionId: "hilo_allow_always", value: p.requestId, label: "Allow always" }]),
+      : [{ actionId: "hilo_allow_always", value: p.requestId, label: t("Allow always") }]),
   ];
-  return [...(reviewable ? allow : []), { actionId: "hilo_deny", value: p.requestId, label: "Deny", style: "danger" }];
+  return [
+    ...(reviewable ? allow : []),
+    { actionId: "hilo_deny", value: p.requestId, label: t("Deny"), style: "danger" },
+  ];
 }
 
 type ReplayedFields = "async" | "idempotencyKey" | "redeliveryKey" | "approval";
@@ -69,12 +74,12 @@ export interface ApprovalDecisionRecord {
   state: "pending" | "done";
 }
 
-export const APPROVAL_DECISION_LABEL: Record<ApprovalDecision, string> = {
-  deny: "Denied",
-  once: "Allowed once",
-  session: "Allowed for this conversation",
-  always: "Allowed always",
-};
+export function approvalDecisionLabel(t: Translate, decision: ApprovalDecision): string {
+  if (decision === "deny") return t("Denied");
+  if (decision === "once") return t("Allowed once");
+  if (decision === "session") return t("Allowed for this conversation");
+  return t("Allowed always");
+}
 
 export interface ToolCallView {
   label: string;

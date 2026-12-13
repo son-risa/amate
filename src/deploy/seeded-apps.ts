@@ -10,14 +10,13 @@ import type { PublishedApp } from "./deploy-store.ts";
 const SEEDS_DIR = fileURLToPath(new URL("../../apps-seed/", import.meta.url));
 
 interface SeedSpec {
-  displayName: string;
   entrypoint: string;
   connectors: string[];
 }
 
 const SEEDS: Readonly<Record<string, SeedSpec>> = {
-  calendar: { displayName: "Calendar", entrypoint: "node server.mjs", connectors: ["www.googleapis.com"] },
-  todos: { displayName: "To-dos", entrypoint: "node server.mjs", connectors: [] },
+  calendar: { entrypoint: "node server.mjs", connectors: ["www.googleapis.com"] },
+  todos: { entrypoint: "node server.mjs", connectors: [] },
 };
 
 async function seedFiles(seed: string): Promise<DeployFile[]> {
@@ -82,7 +81,6 @@ export async function ensureSeededApp(
             })
           ).id;
       if (current) await deps.deploy.setAppSeedHash(id, latest);
-      if (!current?.displayName) await deps.deploy.setAppDisplayName(id, spec.displayName);
       const origins = webUiOrigins(deps.publicWebUrl);
       if (origins.length) await deps.deploy.setAppEmbedAncestors(id, origins);
       const app = await deps.deploy.setAppConnectors(id, spec.connectors, lend);

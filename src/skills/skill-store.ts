@@ -82,6 +82,7 @@ export interface CatalogSkill {
 export interface SkillStoreOptions {
   signingSecret?: string;
   backing: DurableMap<Skill>;
+  onTampered?: (skill: Skill) => void;
   advisoryLock: AdvisoryLock;
   catalog?: { scopeId: ScopeId; skills(): readonly CatalogSkill[] };
 }
@@ -238,6 +239,7 @@ export function createSkillStore(opts: SkillStoreOptions): SkillStore {
       wanted,
     );
   };
+  const verifiesAtUse = opts.signingSecret !== undefined;
   const advisoryLock = opts.advisoryLock;
   const withNameLock = <T>(scopeId: ScopeId, name: string, fn: () => Promise<T>) =>
     advisoryLock.withLock(`skill-name:${scopeId}:${name}`, fn);
@@ -252,6 +254,15 @@ export function createSkillStore(opts: SkillStoreOptions): SkillStore {
       ...(files.length ? { files } : {}),
     });
     return createHmac("sha256", secret).update(canonical).digest("hex");
+  }
+
+  function untampered(all: Skill[]): Skill[] {
+    if (!verifiesAtUse) return all;
+    return all.filter((skill) => {
+      if (skill.status !== "published" || sign(skill.manifest) === skill.signature) return true;
+      opts.onTampered?.(skill);
+      return false;
+    });
   }
 
   return {
@@ -358,11 +369,11 @@ export function createSkillStore(opts: SkillStoreOptions): SkillStore {
     },
 
     async resolve(name, orderedScopes) {
-      return resolveFromIndex(publishedByScopeAndName(await inScopes(orderedScopes)), name, orderedScopes);
+      return resolveFromIndex(publishedByScopeAndName(untampered(await inScopes(orderedScopes))), name, orderedScopes);
     },
 
     async visibleFor(orderedScopes, granted) {
-      const all = await inScopes([...orderedScopes, ...(granted ?? []).map((ref) => ref.ownerScopeId)]);
+      const all = untampered(await inScopes([...orderedScopes, ...(granted ?? []).map((ref) => ref.ownerScopeId)]));
       return visibleSkillRows(all, orderedScopes, granted);
     },
 

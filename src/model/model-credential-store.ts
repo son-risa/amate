@@ -30,6 +30,7 @@ export interface ModelCredentialStore {
   resolve(provider: ModelProvider): Promise<string | null>;
   set(provider: ModelProvider, apiKey: string, updatedBy: string): Promise<void>;
   delete(provider: ModelProvider, updatedBy: string): Promise<void>;
+  reset(provider: ModelProvider): Promise<void>;
   statuses(): Promise<ModelCredentialStatus[]>;
   availability(): Promise<ModelProviderAvailability>;
 }
@@ -81,6 +82,10 @@ export function createModelCredentialStore(input: {
         updatedBy,
       });
       if (saved?.secretEnc) await secrets.delete(saved.secretEnc);
+    },
+
+    async reset(provider) {
+      await input.backing.delete(provider);
     },
 
     async statuses() {

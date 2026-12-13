@@ -15,6 +15,13 @@ import { swallow, swallowAs } from "../util/errors.ts";
 import { boundTenant } from "../tenants/context.ts";
 import { tenantSettings } from "../tenants/settings.ts";
 
+export const MANAGED_SLACK_SERVICE = "slack-installation-service";
+
+export interface ManagedSlackChange {
+  action: "slack-installation.managed-set" | "slack-installation.managed-removed";
+  installId: string;
+}
+
 export class SlackInstallStartError extends Error {}
 
 export function createManagedSlack(opts: {
@@ -106,27 +113,36 @@ export function createManagedSlack(opts: {
         },
       } as Receiver;
     },
-    async handle(req: IncomingMessage, res: ServerResponse, value: unknown): Promise<void> {
-      if (!authenticated(req)) return sendJson(res, 401, { error: "unauthorized" });
-      if (!value || typeof value !== "object" || Array.isArray(value))
-        return sendJson(res, 400, { error: "invalid_body" });
+    async handle(req: IncomingMessage, res: ServerResponse, value: unknown): Promise<ManagedSlackChange | undefined> {
+      if (!authenticated(req)) {
+        sendJson(res, 401, { error: "unauthorized" });
+        return;
+      }
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        sendJson(res, 400, { error: "invalid_body" });
+        return;
+      }
       const input = { ...(value as Record<string, unknown>) };
       const stored = await opts.store.get();
       if (input.installId === undefined && relayed(req) && stored && stored.teamId === input.teamId) {
         if (req.method === "DELETE") {
-          if (typeof input.eventTime !== "number" || input.eventTime * 1000 <= (stored.installedAt ?? 0))
-            return sendJson(res, 200, { ok: true });
+          if (typeof input.eventTime !== "number" || input.eventTime * 1000 <= (stored.installedAt ?? 0)) {
+            sendJson(res, 200, { ok: true });
+            return;
+          }
         }
         input.installId = stored.installId;
       }
       if (typeof input.installId !== "string" || !input.installId || input.installId.length > 200) {
-        return sendJson(res, 400, { error: "invalid_installation" });
+        sendJson(res, 400, { error: "invalid_installation" });
+        return;
       }
       if ((req.url ?? "").split("?")[0] === "/v1/slack/managed/installation") {
         if (req.method === "DELETE") {
-          await opts.store.disableManaged(input.installId);
+          const removed = await opts.store.disableManaged(input.installId);
           void opts.reconcile?.().catch(swallowAs("slack-managed: reconcile installation", undefined));
-          return sendJson(res, 200, { ok: true });
+          sendJson(res, 200, { ok: true });
+          return removed ? { action: "slack-installation.managed-removed", installId: input.installId } : undefined;
         }
         if (
           typeof input.installedAt !== "number" ||
@@ -141,7 +157,8 @@ export function createManagedSlack(opts: {
           !input.botToken.startsWith("xoxb-") ||
           (input.teamName !== undefined && typeof input.teamName !== "string")
         ) {
-          return sendJson(res, 400, { error: "invalid_installation" });
+          sendJson(res, 400, { error: "invalid_installation" });
+          return;
         }
         const accepted = await opts.store.setManaged({
           botToken: input.botToken,
@@ -151,10 +168,14 @@ export function createManagedSlack(opts: {
           teamId: input.teamId,
           ...(typeof input.teamName === "string" ? { teamName: input.teamName } : {}),
         });
-        if (!accepted) return sendJson(res, 409, { error: "installation_conflict" });
+        if (!accepted) {
+          sendJson(res, 409, { error: "installation_conflict" });
+          return;
+        }
         void opts.reconcile?.().catch(swallowAs("slack-managed: reconcile installation", undefined));
         const ready = active.get(tenantKey())?.installId === input.installId;
-        return sendJson(res, ready ? 200 : 202, { ok: true, ready });
+        sendJson(res, ready ? 200 : 202, { ok: true, ready });
+        return { action: "slack-installation.managed-set", installId: input.installId };
       }
       const body = input.body as Record<string, unknown> | undefined;
       const bodyTeam =
@@ -177,7 +198,8 @@ export function createManagedSlack(opts: {
             optsAppId: opts.appId ?? null,
           }),
         );
-        return sendJson(res, 409, { error: "installation_mismatch" });
+        sendJson(res, 409, { error: "installation_mismatch" });
+        return;
       }
       if (
         !body ||
@@ -186,10 +208,14 @@ export function createManagedSlack(opts: {
         body.api_app_id !== stored.appId ||
         bodyTeam !== stored.teamId
       ) {
-        return sendJson(res, 400, { error: "workspace_mismatch" });
+        sendJson(res, 400, { error: "workspace_mismatch" });
+        return;
       }
       const runtime = active.get(tenantKey());
-      if (!runtime || runtime.installId !== input.installId) return sendJson(res, 503, { error: "slack_not_ready" });
+      if (!runtime || runtime.installId !== input.installId) {
+        sendJson(res, 503, { error: "slack_not_ready" });
+        return;
+      }
       await new Promise<void>((resolve) => {
         const respond = (status: number, payload: unknown) => {
           sendJson(res, status, payload);

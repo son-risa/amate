@@ -38,7 +38,8 @@ export function createApp(deps: AppDeps): App {
     try {
       return await deps.admittedWork.run(() => turn(req, replay));
     } catch (error) {
-      if (error instanceof WorkAdmissionClosed) return { status: "refused", reason: error.message };
+      if (error instanceof WorkAdmissionClosed)
+        return { status: "refused", reason: "This deployment is not accepting synchronous work" };
       throw error;
     }
   };

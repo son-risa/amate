@@ -53,7 +53,16 @@ async function recordProfile(ctx: ApiCtx): Promise<void> {
   const displayName = cleanDisplayName(b.displayName);
   if (!principalId || !displayName)
     return sendJson(res, 400, { error: "bad_request", message: "principalId and displayName required" });
-  const changed = await deps.users.setDisplayName(canonicalPerson(principalId), displayName);
+  const person = canonicalPerson(principalId);
+  const changed = await deps.users.setDisplayName(person, displayName);
+  if (changed)
+    audit(ctx, {
+      principalId: person,
+      action: "principal.profile",
+      resource: "principal",
+      scopeLabel: orgScope(deps),
+      detail: JSON.stringify({ displayName }),
+    });
   return sendJson(res, 200, { ok: true, changed });
 }
 

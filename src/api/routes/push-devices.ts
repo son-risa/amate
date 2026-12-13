@@ -1,7 +1,7 @@
 import { APNS_ENVIRONMENTS, type ApnsEnvironment } from "../../notifications/apns.ts";
 import { sendJson } from "../http.ts";
 import type { ApiCtx, Route } from "./route.ts";
-import { isObj } from "./shared.ts";
+import { audit, isObj, orgScope } from "./shared.ts";
 
 const isApnsToken = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && Buffer.from(value, "hex").toString("hex") === value;
@@ -25,6 +25,13 @@ async function registerDevice(ctx: ApiCtx): Promise<void> {
       message: `pass the APNs device token as lowercase hex, the app's bundle ID as topic, and environment ${APNS_ENVIRONMENTS.join(" or ")}`,
     });
   await push.register(ctx.actor.p, { token, topic: topic.trim(), environment });
+  audit(ctx, {
+    principalId: ctx.actor.p,
+    action: "push.device.register",
+    resource: "push",
+    scopeLabel: orgScope(ctx.deps),
+    detail: JSON.stringify({ topic: topic.trim(), environment }),
+  });
   sendJson(ctx.res, 200, { ok: true });
 }
 
@@ -35,6 +42,12 @@ async function unregisterDevice(ctx: ApiCtx): Promise<void> {
   if (!isApnsToken(token))
     return sendJson(ctx.res, 400, { error: "bad_request", message: "pass the APNs device token as lowercase hex" });
   await push.unregister(ctx.actor.p, token);
+  audit(ctx, {
+    principalId: ctx.actor.p,
+    action: "push.device.unregister",
+    resource: "push",
+    scopeLabel: orgScope(ctx.deps),
+  });
   sendJson(ctx.res, 200, { ok: true });
 }
 

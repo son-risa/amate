@@ -6,6 +6,7 @@ import { isSystemActor } from "../types.ts";
 import { asError, reportFailure, reportFailureAs } from "../util/errors.ts";
 import type { UserLink, UserLinkStore } from "./user-store.ts";
 import DataLoader from "dataloader";
+import { translator, type Translate } from "../util/i18n.ts";
 
 interface PrincipalLinkInput {
   principalId: unknown;
@@ -14,13 +15,16 @@ interface PrincipalLinkInput {
   linkedBy: string;
 }
 
-export const APP_IS_NOT_A_PERSON = "that principal is a Slack bot or app, not a person, so it cannot be linked to one";
+export const appIsNotAPerson = (t: Translate): string =>
+  t("that principal is a Slack bot or app, not a person, so it cannot be linked to one");
 
 export class PrincipalLinkError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
-    super(message);
+  readonly text: (t: Translate) => string;
+  constructor(status: number, text: (t: Translate) => string) {
+    super(text(translator("en")));
     this.status = status;
+    this.text = text;
   }
 }
 
@@ -132,36 +136,46 @@ export function createPrincipalLinkService(store: UserLinkStore, lock: AdvisoryL
     async link(input) {
       return lock.withLock("principal-links", async () => {
         if (!validId(input.principalId) || !validId(input.canonicalId))
-          throw new PrincipalLinkError(
-            400,
-            `principalId and canonicalId must be non-empty ids of at most ${MAX_ID_LENGTH} characters`,
+          throw new PrincipalLinkError(400, (t) =>
+            t("principalId and canonicalId must be non-empty ids of at most {max} characters", { max: MAX_ID_LENGTH }),
           );
         const principalId = input.principalId.trim();
         const canonicalId = input.canonicalId.trim();
         const aliasKey = foldPrincipalId(principalId);
         const canonicalKey = foldPrincipalId(canonicalId);
         if (isSystemActor(aliasKey) || isSystemActor(canonicalKey))
-          throw new PrincipalLinkError(400, "a system actor is QM itself, not a person, so it cannot be linked to one");
+          throw new PrincipalLinkError(400, (t) =>
+            t("a system actor is QM itself, not a person, so it cannot be linked to one"),
+          );
         const evidence = typeof input.evidence === "string" ? input.evidence.trim() : "";
         if (!evidence || evidence.length > MAX_EVIDENCE_LENGTH)
-          throw new PrincipalLinkError(400, `evidence must say how the two identities were verified as one person`);
-        if (aliasKey === canonicalKey) throw new PrincipalLinkError(400, "a principal cannot be linked to itself");
+          throw new PrincipalLinkError(400, (t) =>
+            t("evidence must say how the two identities were verified as one person"),
+          );
+        if (aliasKey === canonicalKey)
+          throw new PrincipalLinkError(400, (t) => t("a principal cannot be linked to itself"));
         await refresh(true);
         const existing = links().byAlias.get(aliasKey);
         if (existing) {
           if (foldPrincipalId(existing.canonicalId) === canonicalKey) return existing;
-          throw new PrincipalLinkError(409, `${principalId} is already linked to ${existing.canonicalId}`);
+          throw new PrincipalLinkError(409, (t) =>
+            t("{principalId} is already linked to {canonicalId}", {
+              principalId,
+              canonicalId: existing.canonicalId,
+            }),
+          );
         }
         const canonicalIsAlias = links().byAlias.get(canonicalKey);
         if (canonicalIsAlias)
-          throw new PrincipalLinkError(
-            400,
-            `${canonicalId} is itself linked to ${canonicalIsAlias.canonicalId}; link to that principal instead`,
+          throw new PrincipalLinkError(400, (t) =>
+            t("{canonicalId} is itself linked to {target}; link to that principal instead", {
+              canonicalId,
+              target: canonicalIsAlias.canonicalId,
+            }),
           );
         if (links().byCanonical.has(aliasKey))
-          throw new PrincipalLinkError(
-            400,
-            `${principalId} is the canonical principal of other links; unlink those first`,
+          throw new PrincipalLinkError(400, (t) =>
+            t("{principalId} is the canonical principal of other links; unlink those first", { principalId }),
           );
         const stored = await store.link({
           principalId: aliasKey,
@@ -172,7 +186,12 @@ export function createPrincipalLinkService(store: UserLinkStore, lock: AdvisoryL
         });
         await refresh(true);
         if (foldPrincipalId(stored.canonicalId) !== canonicalKey)
-          throw new PrincipalLinkError(409, `${principalId} is already linked to ${stored.canonicalId}`);
+          throw new PrincipalLinkError(409, (t) =>
+            t("{principalId} is already linked to {canonicalId}", {
+              principalId,
+              canonicalId: stored.canonicalId,
+            }),
+          );
         return stored;
       });
     },

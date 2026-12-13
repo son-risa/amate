@@ -4,7 +4,7 @@ import type { CronFireLogEntry } from "../../triggers/types.ts";
 import { formatCronRuntime } from "../../cron/runtime.ts";
 import { CRON_FIRE_NOTE_MAX_CHARS } from "../../api/control-service.ts";
 import { utcMinute } from "../../util/time.ts";
-import { text, type ToolKit } from "./kit.ts";
+import { AS_HEADING, text, type ToolKit } from "./kit.ts";
 import { listOrder, pageOf, previewText, previewTrims } from "./listing.ts";
 
 function fmtCronSchedule(c: {
@@ -124,7 +124,7 @@ export function cronTools(kit: ToolKit) {
       'Otherwise set `recipient` (teammate → DM), `channel`, `participants` (member ids → an existing group DM; reach it once first), or `destinationKey` (from the "Where scheduled tasks post" menu); ' +
       'scope="personal" runs it at the asker\'s own scope and DMs them. Never put the destination inside `task`. retarget changes the destinationKey.\n' +
       "AUTHORITY: a fire runs as its owner with the owner's own standing — the same credentials, connections and (for org admins) admin authority the owner has; private-content admin reads still need the cron to live in the owner's DM or an Open conversation. Before a cron that will read admin data posts anywhere but its owner's DM, tell the owner who will see that output and act only on their explicit yes. Whoever rewrites a shared cron's task becomes its owner, except an org admin, whose rewrite keeps the owner. A cron bot work made or edited carries no person's authority.\n" +
-      "ACCESS: a cron belongs to its creator (or active persona) and runs as its owner; everyone here can see it, only the owner, a persona write/owner holder, or an org admin can change it unless shared with permission=write; deleted at its next fire if the owner has left its private channel or group.\n" +
+      "ACCESS: a cron belongs to its creator (or active persona) and runs as its owner; everyone here can see it, only the owner, a persona write/owner holder, or an org admin can change it unless shared with permission=write; in a private channel, group or persona, nobody but an org admin can change it once they are no longer a member or lose write on the persona. Deleted at its next fire if the owner has left its private channel or group; its fires are skipped while the owner of a persona's cron lacks write on that persona.\n" +
       'list: 25 per page. get: one in full. runs: the fire log (a fire shows as "running" from the moment it starts). ' +
       "patch: edit in place; it keeps its destination (after →), so retarget it or create one to post here instead. `task` is the standing instructions; durable run-state goes in this conversation's Files with the file ID left in the note (recurring non-loop crons only), never only in `task` or on sandbox disk; small progress state can live in the note itself. " +
       "delete: remove for good. run: fire once now (refused while a fire is running). disable: pause.\n" +
@@ -145,7 +145,9 @@ export function cronTools(kit: ToolKit) {
       id: Type.Optional(Type.String({ description: "The cron id (all actions except create/list)." })),
       title: Type.Optional(
         Type.String({
-          description: 'create/patch: distinctive 2-5 word label for what it is FOR, e.g. "Gmail unread digest".',
+          description:
+            'create/patch: distinctive 2-5 word label (about 6-20 characters in Japanese or another language written without spaces) for what it is FOR, e.g. "Gmail unread digest". ' +
+            AS_HEADING,
         }),
       ),
       schedule: Type.Optional(

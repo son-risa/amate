@@ -1,4 +1,5 @@
 import type { LoopItem, LoopSourcePayload } from "../types.ts";
+import { isAccountType, type AccountType } from "../../connectors/oauth.ts";
 
 export interface ConnectorTokenSource {
   connectorAccessToken(host: string, principalId: string, accountType?: string): Promise<string | null>;
@@ -43,6 +44,7 @@ export interface ParsedEntry {
 
 export interface LoopSourceAdapter {
   id: string;
+  host: string;
   actions: readonly string[];
   parse(raw: Record<string, unknown>): ParsedEntry | { error: string };
 
@@ -186,6 +188,22 @@ export function parseCommonFields(raw: Record<string, unknown>): CommonSourceFie
     ...(externalUrl ? { externalUrl } : {}),
     ...(images ? { images } : {}),
   };
+}
+
+export type SourceAccountType = AccountType;
+
+export function accountTypeField(v: unknown): SourceAccountType | undefined | null {
+  if (v === undefined) return undefined;
+  return isAccountType(v) ? v : null;
+}
+
+export function tokenForAccount(
+  tokens: ConnectorTokenSource,
+  host: string,
+  owner: string,
+  accountType: SourceAccountType | undefined,
+): Promise<string | null> {
+  return accountType ? tokens.connectorAccessToken(host, owner, accountType) : tokenFor(tokens, host, owner);
 }
 
 export async function tokenFor(tokens: ConnectorTokenSource, host: string, owner: string): Promise<string | null> {

@@ -141,6 +141,7 @@ export interface OrchestratorDeps {
   capabilitySecret?: string;
   capabilityTokenCompression?: boolean;
   apiBaseUrl?: string;
+  defaultLanguage?: string;
   publicWebUrl?: string;
   chatWebUrl?: string;
   webhookPublicUrl?: string;

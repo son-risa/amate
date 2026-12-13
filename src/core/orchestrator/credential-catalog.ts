@@ -1,7 +1,12 @@
 import type { AuditEvent } from "../../audit/audit-log.ts";
-import { CREDENTIAL_BROKER_AUD, mintCapabilityToken, type CapabilityClaims } from "../../auth/capability-token.ts";
-import { CONNECTOR_HOSTS } from "../../connectors/oauth.ts";
-import { envKey } from "../../credentials/connector-token.ts";
+import {
+  CREDENTIAL_BROKER_AUD,
+  MAIL_BROKER_AUD,
+  mintCapabilityToken,
+  type CapabilityClaims,
+} from "../../auth/capability-token.ts";
+import { CONNECTOR_HOSTS, isPersonalMailHost, mailBrokerRoutes } from "../../connectors/oauth.ts";
+import { connectorEnvKey } from "../../credentials/connector-token.ts";
 import {
   connectorHandle,
   connectorLine,
@@ -23,7 +28,19 @@ import type { IsCurrentSharedScopeMember } from "../../resolution/scope-membersh
 import type { CommandCredential } from "../../tools/primitives.ts";
 import { personalScope, type ScopeId } from "../../types.ts";
 import type { OrchestratorDeps, OrchestratorInput } from "./types.ts";
+import { atLeast, type PersonaRole } from "../../personas/persona-schema.ts";
 import type { Tenant } from "../../tenants/context.ts";
+
+export const wearerWrites = (worn: { role: PersonaRole } | null | undefined): boolean =>
+  !worn || atLeast(worn.role, "write");
+
+export function keychainGrantsForWearer<T extends { grantScope: ScopeId; credential: { kind: string } }>(
+  rows: T[],
+  worn: { scope: ScopeId; role: PersonaRole } | undefined,
+): T[] {
+  if (wearerWrites(worn)) return rows;
+  return rows.filter(({ grantScope, credential }) => grantScope !== worn?.scope || credential.kind === "broker");
+}
 
 export interface CredentialCatalogTurn {
   tenant: Tenant;
@@ -224,6 +241,7 @@ export async function registerKeychainCredentials(
   const ownIds = new Set(own.map((credential) => credential.id));
   for (const { grant, credential, grantScope } of await scopeKeychainGrants()) {
     if (credential.kind === "broker" || isBackendCredential(credential)) continue;
+    if (isPersonalMailHost(credential.service)) continue;
     if (grantScope === scopeId && ownIds.has(credential.id)) continue;
     addCredential(
       {
@@ -276,14 +294,31 @@ export async function registerKeychainCredentials(
 export async function registerConnectorCredentials(
   catalog: CredentialCatalog,
   addCredential: AddCredential,
+  capability: () => {
+    scopeAttestation: Omit<CapabilityClaims, "exp">;
+    sandboxTokenExpiry: number;
+    sessionId: string;
+    origin: CapabilityClaims["origin"];
+  },
 ): Promise<void> {
-  const { deps, actor, external, strictReadOnly, ownCredentialsAllowed, authorizeOwnerCredentials } = catalog;
+  const {
+    deps,
+    input,
+    actor,
+    conversation,
+    scopeId,
+    external,
+    strictReadOnly,
+    ownCredentialsAllowed,
+    authorizeOwnerCredentials,
+  } = catalog;
   if (!external && !strictReadOnly && deps.connectorTokens && ownCredentialsAllowed) {
     const tokens = deps.connectorTokens;
     const inventory = tokens.listConnectorsByOwners
       ? ((await tokens.listConnectorsByOwners([actor.id])).get(actor.id) ?? [])
       : undefined;
     for (const host of CONNECTOR_HOSTS) {
+      if (isPersonalMailHost(host) && scopeId !== personalScope(actor.id)) continue;
       for (const accountType of ["personal", undefined, "company"]) {
         const status = inventory
           ? inventory.find(
@@ -302,13 +337,35 @@ export async function registerConnectorCredentials(
             github: isGitHubCredential({ host }),
             resolve: async () => {
               await authorizeOwnerCredentials();
+              if (mailBrokerRoutes(host)) {
+                const secret = deps.capabilitySecret ?? deps.signingSecret;
+                if (!secret) throw new Error(`Mail for ${host} needs the broker, and no signing secret is set`);
+                const { scopeAttestation, sandboxTokenExpiry, sessionId, origin } = capability();
+                const value = await mintCapabilityToken(
+                  {
+                    ...scopeAttestation,
+                    aud: MAIL_BROKER_AUD,
+                    mail: { host, ...(accountType ? { accountType } : {}) },
+                    ...(input.runId ? { runId: input.runId } : {}),
+                    runAttempt: input.attempt,
+                    runLeaseToken: input.runLeaseToken,
+                    threadRef: conversation.threadRef,
+                    sessionId,
+                    origin,
+                    exp: sandboxTokenExpiry,
+                  },
+                  secret,
+                  deps.capabilityTokenCompression,
+                );
+                return { env: [{ key: connectorEnvKey(host), value }] };
+              }
               const token = await tokens.connectorAccessToken(host, actor.id, accountType);
               if (!token) throw new Error(`Connector is no longer available: ${host}`);
-              return { env: [{ key: envKey(host), value: token }] };
+              return { env: [{ key: connectorEnvKey(host), value: token }] };
             },
           },
           !healthy && operatorFallback
-            ? `${host}, configured operator fallback${status?.refreshError ? ` (own connection's refresh failed: ${status.refreshError})` : ""}; availability checked on use; env \`${envKey(host)}\``
+            ? `${host}, configured operator fallback${status?.refreshError ? ` (own connection's refresh failed: ${status.refreshError})` : ""}; availability checked on use; ${connectorLine(host, accountType).use}`
             : credentialLineText(connectorLine(host, accountType)),
           healthy && status && "credentialId" in status ? status.credentialId : undefined,
           actor.id,
@@ -513,16 +570,18 @@ export async function loadServiceCredentialGrants(turn: {
   resolution: CredentialCatalogTurn["resolution"];
   strictReadOnly: boolean;
   serviceAllowed: (slug: string) => boolean;
+  personaWrites: boolean;
 }) {
-  const { tenant, deps, conversation, scopeId, resolution, strictReadOnly, serviceAllowed } = turn;
+  const { tenant, deps, conversation, scopeId, resolution, strictReadOnly, serviceAllowed, personaWrites } = turn;
   const orgServiceCreds =
     !strictReadOnly && deps.serviceCreds ? await deps.serviceCreds.listServiceCredentials(resolution.orgScopeId) : [];
   const entitled: ReturnType<typeof entitledScopes> = (...member) => [
     ...entitledScopes(false)(...member),
     ...(resolution.personaScopeId ? [resolution.personaScopeId] : []),
   ];
-  const aclGrantedServiceCredSlugs = async (): Promise<ServiceCredGrants> => {
+  const aclServiceCredGrants = async () => {
     const granted: ServiceCredGrants = new Map();
+    const outsidePersona = new Set<string>();
     for (const g of await deps.acl.grantsOfKind(
       tenant,
       "service-cred",
@@ -533,13 +592,18 @@ export async function loadServiceCredentialGrants(turn: {
     )) {
       const slug = parseRef(g.ref).id;
       const worn = g.granteeScopeId === resolution.personaScopeId ? g.granteeScopeId : undefined;
+      if (!worn) outsidePersona.add(slug);
       granted.set(slug, granted.get(slug) ?? worn);
     }
-    return granted;
+    return { granted, outsidePersona };
   };
+  const aclGrantedServiceCredSlugs = async (): Promise<ServiceCredGrants> => (await aclServiceCredGrants()).granted;
   const orgWideAudience = entitledOrgWide(conversation.audience, scopeId, resolution.orgScopeId);
   const grantedServiceCredSlugs = async (records: readonly PublicServiceCredential[]): Promise<ServiceCredGrants> => {
-    const granted = await aclGrantedServiceCredSlugs();
+    const { granted, outsidePersona } = await aclServiceCredGrants();
+    if (!personaWrites)
+      for (const record of records)
+        if (record.delivery === "env" && !outsidePersona.has(record.slug)) granted.delete(record.slug);
     if (orgWideAudience)
       for (const record of records)
         if (record.source === "deployment") granted.set(record.slug, granted.get(record.slug));

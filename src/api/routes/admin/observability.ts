@@ -1,13 +1,19 @@
+import type { ServerResponse } from "node:http";
 import { parseScopeId, type ScopeId } from "../../../types.ts";
 import { sendJson } from "../../http.ts";
-import { audit, requireScopedAdmin } from "../shared.ts";
+import { audit, requireScopedAdmin, SESSIONS_UNLOCK } from "../shared.ts";
+import type { AuditQuery } from "../../../audit/audit-log.ts";
 import { tenantOf, type ApiCtx } from "../route.ts";
+import { collectSkillUsage, SKILL_USAGE_FILENAME } from "../../../skills/usage-log.ts";
 import { personNamer, threadRefLabel } from "./common.ts";
 
 const EGRESS_LIST_LIMIT = 1000;
 const ERRORS_LIST_LIMIT = 200;
 const AUDIT_TAIL_LIMIT = 200;
+const AUDIT_EXPORT_LIMIT = 10000;
 const AUDIT_FILTERED_LIMIT = 2000;
+const AUDIT_READ_RESOURCE: Record<string, string> = { csv: "audit.csv", "usage-log": "audit.usage-log" };
+const DETAIL_IS_OPERATIONAL = new Set(["sign_in", "sign_out", "sign_in_denied", "skills.materialize", SESSIONS_UNLOCK]);
 
 export async function egress(ctx: ApiCtx): Promise<void> {
   const { res, deps } = ctx;
@@ -76,43 +82,120 @@ export async function listAdminErrors(ctx: ApiCtx): Promise<void> {
   return sendJson(res, 200, { scopeId: scope, errors, total, limit, offset });
 }
 
+const millis = (raw: string | null): number | undefined => {
+  if (!raw) return undefined;
+  const asNumber = Number(raw);
+  const at = Number.isFinite(asNumber) && raw.trim() !== "" ? asNumber : Date.parse(raw);
+  return Number.isFinite(at) ? at : undefined;
+};
+
+const csvField = (value: string | number | undefined): string => {
+  const text = value === undefined ? "" : String(value);
+  const guarded = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${guarded.replace(/"/g, '""')}"`;
+};
+
+async function sendUsageLog(ctx: ApiCtx, res: ServerResponse, scope: string): Promise<void> {
+  const { deps } = ctx;
+  const tenant = tenantOf(ctx);
+  const { since, until, ...scoped } = auditFilters(ctx, scope);
+  const lines = await collectSkillUsage(
+    {
+      supplies: async (q) =>
+        (await deps.auditLog.tail(tenant, { ...q, ...scoped, action: "skills.materialize" })) ?? [],
+      uses: async (q) => (await deps.auditLog.tail(tenant, { ...q, ...scoped, action: "skills.use" })) ?? [],
+    },
+    { ...(since !== undefined ? { since } : {}), ...(until !== undefined ? { until } : {}) },
+  );
+  res.writeHead(200, {
+    "content-type": "application/x-ndjson; charset=utf-8",
+    "content-disposition": `attachment; filename="skill-usage-${new Date().toISOString().slice(0, 10)}-${SKILL_USAGE_FILENAME}"`,
+    "cache-control": "no-store",
+  });
+  res.end(lines.length ? `${lines.join("\n")}\n` : "");
+}
+
+function auditFilters(ctx: ApiCtx, scope: string): Omit<AuditQuery, "limit"> {
+  const { url } = ctx;
+  const principalId = url.searchParams.get("principal")?.trim() || undefined;
+  const action = url.searchParams.get("action")?.trim() || undefined;
+  const since = millis(url.searchParams.get("since"));
+  const until = millis(url.searchParams.get("until"));
+  return {
+    ...(parseScopeId(scope).kind === "org" ? {} : { scopeLabel: scope as ScopeId }),
+    ...(principalId ? { principalId } : {}),
+    ...(action ? { action } : {}),
+    ...(since !== undefined ? { since } : {}),
+    ...(until !== undefined ? { until } : {}),
+  };
+}
+
 export async function listAdminAudit(ctx: ApiCtx): Promise<void> {
-  const { res, deps } = ctx;
+  const { res, deps, url } = ctx;
   const authz = await requireScopedAdmin(ctx);
   if (!authz) return;
   const { actor, scope } = authz;
-  audit(ctx, { principalId: actor.id, action: "audit.read", resource: "audit", scopeLabel: scope });
-  const orgWide = parseScopeId(scope).kind === "org";
-  const action = ctx.url.searchParams.get("action") ?? undefined;
-  const resourceContains = ctx.url.searchParams.get("resource") ?? undefined;
-  const filtered = action !== undefined || resourceContains !== undefined;
-  const cap = filtered ? AUDIT_FILTERED_LIMIT : AUDIT_TAIL_LIMIT;
-  const requested = Math.floor(Number(ctx.url.searchParams.get("limit")));
-  const fallback = filtered ? cap : AUDIT_TAIL_LIMIT;
-  const limit = Number.isFinite(requested) && requested > 0 ? Math.min(requested, cap) : fallback;
-  const nameOf = await personNamer(ctx.app, deps);
-  const events = (
-    (await deps.auditLog.tail(tenantOf(ctx), {
-      limit,
-      ...(orgWide ? {} : { scopeLabel: scope as ScopeId }),
-      ...(action === undefined ? {} : { action }),
-      ...(resourceContains === undefined ? {} : { resourceContains }),
-    })) ?? []
-  ).map((e) => {
-    const displayName = nameOf(e.principalId);
-    const resourceLabel = threadRefLabel(e.resource, nameOf);
-    return {
-      ts: e.at,
-      principalId: e.principalId,
-      ...(displayName && displayName !== e.principalId ? { displayName } : {}),
-      action: e.action,
-      scopeLabel: e.scopeLabel,
-      resource: e.resource,
-      ...(resourceLabel ? { resourceLabel } : {}),
-      ...(e.status ? { status: e.status } : {}),
-      ...(e.detail ? { detail: e.detail } : {}),
-      ...(e.impersonatedBy ? { impersonatedBy: e.impersonatedBy } : {}),
-    };
+  const format = url.searchParams.get("format");
+  const csv = format === "csv";
+  const usageLog = format === "usage-log";
+  audit(ctx, {
+    principalId: actor.id,
+    action: "audit.read",
+    resource:
+      (format && Object.hasOwn(AUDIT_READ_RESOURCE, format) ? AUDIT_READ_RESOURCE[format] : undefined) ?? "audit",
+    scopeLabel: scope,
   });
-  return sendJson(res, 200, { scopeId: scope, events });
+  if (usageLog) return sendUsageLog(ctx, res, scope);
+  const filters = auditFilters(ctx, scope);
+  const resourceContains = url.searchParams.get("resource")?.trim() || undefined;
+  const filtered = filters.action !== undefined || resourceContains !== undefined;
+  const filteredCap = filtered ? AUDIT_FILTERED_LIMIT : AUDIT_TAIL_LIMIT;
+  const cap = csv ? AUDIT_EXPORT_LIMIT : filteredCap;
+  const requested = Math.floor(Number(url.searchParams.get("limit")));
+  const limit = Number.isFinite(requested) && requested > 0 ? Math.min(requested, cap) : cap;
+  const query: AuditQuery = { limit, ...filters, ...(resourceContains === undefined ? {} : { resourceContains }) };
+  const rows = (await deps.auditLog.tail(tenantOf(ctx), query)) ?? [];
+  if (!csv) {
+    const nameOf = await personNamer(ctx.app, deps);
+    const events = rows.map((e) => {
+      const displayName = nameOf(e.principalId);
+      const resourceLabel = threadRefLabel(e.resource, nameOf);
+      return {
+        ts: e.at,
+        principalId: e.principalId,
+        ...(displayName && displayName !== e.principalId ? { displayName } : {}),
+        action: e.action,
+        scopeLabel: e.scopeLabel,
+        resource: e.resource,
+        ...(resourceLabel ? { resourceLabel } : {}),
+        ...(e.status ? { status: e.status } : {}),
+        ...(e.impersonatedBy ? { impersonatedBy: e.impersonatedBy } : {}),
+        ...(e.detail && DETAIL_IS_OPERATIONAL.has(e.action) ? { detail: e.detail } : {}),
+      };
+    });
+    return sendJson(res, 200, { scopeId: scope, events, truncated: rows.length >= limit });
+  }
+  const header = ["at", "principalId", "action", "resource", "scopeLabel", "status", "detail"];
+  const body = [
+    header.join(","),
+    ...rows.map((e) =>
+      [
+        new Date(e.at).toISOString(),
+        e.principalId,
+        e.action,
+        e.resource,
+        e.scopeLabel,
+        e.status,
+        DETAIL_IS_OPERATIONAL.has(e.action) ? e.detail : undefined,
+      ]
+        .map(csvField)
+        .join(","),
+    ),
+  ].join("\n");
+  res.writeHead(200, {
+    "content-type": "text/csv; charset=utf-8",
+    "content-disposition": `attachment; filename="audit-${new Date().toISOString().slice(0, 10)}.csv"`,
+    "cache-control": "no-store",
+  });
+  return void res.end(`${body}\n`);
 }

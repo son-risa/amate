@@ -4,7 +4,7 @@ import { authoredUserTurn, msOf } from "../sessions/items.ts";
 import { foldPrincipalId } from "../directory/person.ts";
 import { orgId } from "../config.ts";
 import type { DirectoryMember } from "../directory/directory-store.ts";
-import { APP_IS_NOT_A_PERSON, PrincipalLinkError } from "./principal-links.ts";
+import { appIsNotAPerson, PrincipalLinkError } from "./principal-links.ts";
 import { fold, ts } from "./user-tenancy.ts";
 import { isUuid } from "../../plugins/chassis/src/uuid.ts";
 import { foundingUserId } from "../directory/person-refs.ts";
@@ -258,7 +258,7 @@ async function linkInTransaction(client: PoolClient, link: Omit<UserLink, "userI
   const q = onClient(client);
   await q(`LOCK TABLE user_links IN SHARE ROW EXCLUSIVE MODE`);
   if ((await findBotSignIns(q, [link.principalId, link.canonicalId])).length)
-    throw new PrincipalLinkError(400, APP_IS_NOT_A_PERSON);
+    throw new PrincipalLinkError(400, appIsNotAPerson);
   const target = await ensureUserIn(client, link.canonicalId);
   const current = (
     await q(

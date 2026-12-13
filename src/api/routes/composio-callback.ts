@@ -56,6 +56,7 @@ async function completeAuth(ctx: ApiCtx): Promise<void> {
     action: "composio.connected",
     resource: saved?.toolkit ?? "unknown",
     scopeLabel: scopeId("personal", access.principal),
+    detail: accountId,
   });
   const target =
     saved?.url && saved.expiresAt > Date.now()

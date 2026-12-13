@@ -10,6 +10,7 @@ const FIRST_SCAN_MS = 3 * DAY_MS;
 const SEARCH_DATE_SLACK_MS = 2 * DAY_MS;
 const SLACK_SEARCH_COUNT = 100;
 const GMAIL_PAGE = 100;
+const OUTLOOK_PAGE = 100;
 
 export type Discoverer = (loop: Loop, since: number) => Promise<IngestEntryInput[]>;
 
@@ -108,10 +109,40 @@ export function createDiscoverer(clients: SourceClients): Discoverer {
     return entries;
   }
 
+  async function outlook(loop: Loop, since: number): Promise<IngestEntryInput[]> {
+    const token = await clients.outlookToken(loop.owner);
+    if (!token) return [];
+    const query = new URLSearchParams({
+      $filter: `receivedDateTime ge ${new Date(since).toISOString()}`,
+      $orderby: "receivedDateTime desc",
+      $select: "id,conversationId,subject,from,receivedDateTime",
+      $top: String(OUTLOOK_PAGE),
+    });
+    const messages = await clients.outlookPages(loop.owner, token, `mailFolders/inbox/messages?${query}`);
+    const mine = await clients.outlookAddresses(loop.owner, token);
+    const found = new Map<string, IngestEntryInput>();
+    for (const message of messages) {
+      const conversationId = message.conversationId;
+      if (typeof conversationId !== "string" || !conversationId || found.has(conversationId)) continue;
+      if (message["@odata.type"] === "#microsoft.graph.eventMessageRequest") continue;
+      const from =
+        isObj(message.from) && isObj(message.from.emailAddress) ? message.from.emailAddress.address : undefined;
+      if (typeof from === "string" && mine.includes(from.toLowerCase())) continue;
+      found.set(conversationId, {
+        loopId: loop.id,
+        dedupeKey: conversationId,
+        source: "outlook",
+        sourcePayload: { title: "Email thread", outlook: { conversationId } },
+      });
+    }
+    return [...found.values()];
+  }
+
   return async (loop, since) => {
     const source = loop.sources?.[0];
     if (source === "slack") return slack(loop, since);
     if (source === "gmail") return gmail(loop, since);
+    if (source === "outlook") return outlook(loop, since);
     return [];
   };
 }

@@ -160,10 +160,13 @@ export function toSlackMrkdwn(md: string): string {
   );
 
   text = text.replace(/<(?:https?:\/\/|mailto:|[@#!])[^<>\n\x00]*>/g, keep);
-  text = text.replace(/(?<![a-zA-Z0-9])https?:\/\/[^\s<>|\x00\x01]+/g, (url) => {
-    const kept = trimUrlTail(url);
-    return keep(`<${kept}>`) + url.slice(kept.length);
-  });
+  text = text.replace(
+    /(?<![a-zA-Z0-9])https?:\/\/[^\s<>|\x00\x01\u3000-\u3002\u3008-\u3011\u3014-\u301b\uff01\uff08\uff09\uff0c\uff0e\uff1a\uff1b\uff1f\uff3b\uff3d\uff5b\uff5d\uff61-\uff64]+/g,
+    (url) => {
+      const kept = trimUrlTail(url);
+      return keep(`<${kept}>`) + url.slice(kept.length);
+    },
+  );
 
   text = armUserMentions(text, keep);
 

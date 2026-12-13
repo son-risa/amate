@@ -2,7 +2,6 @@ import { isSystemActor, personaSlackAccount } from "../types.ts";
 import { AUTOMATION_SESSION_SURFACES } from "../../plugins/chassis/src/session-surfaces.ts";
 import { externalSlackRequestAllowed } from "../resolution/external-slack.ts";
 import { createPersonNames } from "../identity/person-names.ts";
-import { cleanDisplayName } from "../identity/user-store.ts";
 import { turnModelRefusal } from "./runtime-config.ts";
 import type { Run } from "../runs/run-store.ts";
 import {
@@ -18,13 +17,15 @@ import {
   sessionTreeRuns,
   stopSessionRuns,
   stopSessionTree,
+  withdrawsAnothersQueuedTurn,
 } from "../sessions/session-syscalls.ts";
 import { isUserItem } from "../sessions/items.ts";
 import type { Conversation, Principal, TurnRequest, TurnResult } from "../types.ts";
+import { scopeId } from "../types.ts";
 import { LINKED_CHAT_QUEUE_ONLY, linkedDirectChatRef } from "./linked-web-session.ts";
 import { conversationWriteAccess } from "./conversation-write-access.ts";
 import { conversationScope } from "../resolution/resolution-service.ts";
-import { unsharedAppRefusal } from "../personas/persona-service.ts";
+import { senderMayWearRunPersona, unsharedAppRefusal } from "../personas/persona-service.ts";
 import {
   liveTurnOf,
   mayMeetLiveTurn,
@@ -37,7 +38,6 @@ import type { OrchestratorInput } from "../core/orchestrator.ts";
 import { replayableRequest } from "../core/orchestrator/turn-helpers.ts";
 import { rosterChanged } from "../core/orchestrator/admit.ts";
 import {
-  desktopClientForTurn,
   isOwnWork,
   isPersonAuthored,
   isSessionTurn,
@@ -55,7 +55,7 @@ import { APPROVAL_DECISION_SIGNAL_TEXT, executesOnApprove } from "../core/orches
 import { sleep } from "../util/async.ts";
 import { APPROVAL_SURFACE } from "../triggers/approval-continuation.ts";
 
-import type { App, AppDeps } from "./app-types.ts";
+import type { App, AppDeps, RunActionRow } from "./app-types.ts";
 import { STALE_LEASE_GRACE_MS } from "./app-types.ts";
 
 const PARTICIPANT_REHYDRATE_TIMEOUT_MS = 5_000;
@@ -106,6 +106,30 @@ export function createTurnMethods(
     steerRun,
   } = h;
   const { shouldRouteToSpine, markTriggerHandled, addressedWakeText } = ambient;
+  const runActionRow = async (
+    run: Run,
+    viewer: string | undefined,
+    extra: Record<string, string> = {},
+  ): Promise<RunActionRow> => {
+    const principalId = viewer ?? run.request.actor.id;
+    const session = await deps.sessions.get(run.sessionId).catch(swallowAs("run action scope", null));
+    const detail: Record<string, string> = { ...extra };
+    if (!viewer) detail.principal = "run owner";
+    if (!session) detail.scope = "no session for this run; fell back to the principal's own";
+    return {
+      principalId,
+      scopeLabel: session?.scopeId ?? scopeId("personal", principalId),
+      ...(Object.keys(detail).length ? { detail: JSON.stringify(detail) } : {}),
+    };
+  };
+  const recordRunAction = async (
+    run: Run,
+    viewer: string | undefined,
+    action: string,
+    extra?: Record<string, string>,
+  ): Promise<void> => {
+    h.recordAudit({ at: Date.now(), action, resource: run.id, ...(await runActionRow(run, viewer, extra)) });
+  };
   async function viewerSteerRequest(run: Run, viewer: string, text: string): Promise<TurnRequest> {
     const displayName = (await deps.directory.get(viewer).catch(swallowAs("signal: steer author display name", null)))
       ?.displayName;
@@ -218,13 +242,19 @@ export function createTurnMethods(
     threadRef: string,
     ambientRef: string | undefined,
     halting: boolean,
+    senderId: string,
   ): Promise<Array<{ run?: Run; turn: LiveTurn }>> {
     const live: Array<{ run?: Run; turn: LiveTurn }> = [];
     const own = await deps.runs.activeForThread(threadRef);
-    if (own && !isTerminal(own.status)) live.push({ run: own, turn: liveTurnOf(own) });
+    if (own && !isTerminal(own.status))
+      live.push({ run: own, turn: liveTurnOf(own, await senderMayWearRunPersona(deps, own, senderId)) });
     if (ambientRef && (await deps.sessions.getByThread(ambientRef))) {
       const worker = await deps.runs.activeForThread(ambientRef);
-      if (worker && !isTerminal(worker.status)) live.push({ run: worker, turn: liveTurnOf(worker, true) });
+      if (worker && !isTerminal(worker.status))
+        live.push({
+          run: worker,
+          turn: liveTurnOf(worker, await senderMayWearRunPersona(deps, worker, senderId), true),
+        });
     }
     if (live.length || !halting) return live;
     const root = await deps.sessions.getByThread(threadRef);
@@ -238,6 +268,7 @@ export function createTurnMethods(
     run: Run | undefined,
     tree: boolean,
     botRunsOnly = false,
+    viewer?: string,
   ): Promise<boolean> {
     if (!deps.signals) return false;
     const stopDeps = { sessions: deps.sessions, runs: deps.runs, signals: deps.signals };
@@ -246,12 +277,18 @@ export function createTurnMethods(
     const stop = async () => {
       const session = await deps.sessions.getByThread(threadRef);
       if (session && tree) {
-        const stopped = await stopSessionTree(stopDeps, session, reason, botRunsOnly);
+        const stopped = await stopSessionTree(stopDeps, session, reason, botRunsOnly, viewer);
         await deps.settleTreeWakes?.(session, botRunsOnly);
         return stopped;
       }
-      if (session) return (await stopSessionRuns(stopDeps, session, { reason, scope, botRunsOnly })).length > 0;
-      if (!run || run.status === "done" || run.status === "failed" || (botRunsOnly && !run.request.botActor))
+      if (session) return (await stopSessionRuns(stopDeps, session, { reason, scope, botRunsOnly, viewer })).length > 0;
+      if (
+        !run ||
+        run.status === "done" ||
+        run.status === "failed" ||
+        (botRunsOnly && !run.request.botActor) ||
+        withdrawsAnothersQueuedTurn(run, viewer)
+      )
         return false;
       await stopDeps.signals.send(run.id, { kind: "abort", reason, ...(scope ? { scope } : {}) });
       if (run.status === "pending") await deps.runs.withdraw(run.id);
@@ -259,9 +296,10 @@ export function createTurnMethods(
     };
     return deps.advisoryLock.withLock("session-tree-admission", stop);
   }
-  const stopRun = (run: Run, tree: boolean, botRunsOnly = false) => stopThread(run.sessionId, run, tree, botRunsOnly);
+  const stopRun = (run: Run, tree: boolean, botRunsOnly = false, viewer?: string) =>
+    stopThread(run.sessionId, run, tree, botRunsOnly, viewer);
   const methods: ReturnType<typeof createTurnMethods> = {
-    async turn(req: TurnRequest, replay?: { signalDedupKey: string }): Promise<TurnResult> {
+    async turn(req, replay): Promise<TurnResult> {
       const historicalSlack = Object.keys(deps.externalSlackPolicies ?? {}).length
         ? (await deps.sessions.getByThread(req.conversation.threadRef))?.surface === "slack"
         : false;
@@ -277,7 +315,7 @@ export function createTurnMethods(
         const names = await personNames.storedNames(people.filter((p) => !p.displayName?.trim()).map((p) => p.id));
         return people.map((p) => (names.has(p.id) ? { ...p, displayName: names.get(p.id)! } : p));
       };
-      const [actor] = (await withStoredNames([deps.identity.resolve(req.actor)])) as [Principal];
+      let [actor] = (await withStoredNames([deps.identity.resolve(req.actor)])) as [Principal];
       const signIn = req.actor.externalId;
       if (
         personIds(signIn).length > 1 &&
@@ -299,6 +337,7 @@ export function createTurnMethods(
       const access = await conversationWriteAccess(deps, h, req, actor, Boolean(replay));
       if (!access.ok) return { status: "refused", reason: access.reason };
       const roster = access.roster;
+      if (roster) actor = roster.audience.find((member) => member.id === actor.id) ?? actor;
       const conversationRef = req.conversation.channelRef;
       let sessionParticipantIds = roster ? [...roster.memberIds] : undefined;
 
@@ -432,9 +471,6 @@ export function createTurnMethods(
         roster?.audience ??
         req.conversation.publishMembers?.map((a) => deps.identity.classify(a.externalId, a.isExternalGuest));
 
-      const { desktopName: sentDesktopName, ...withoutDesktopName } = req;
-      const desktopName = req.desktopClientId ? cleanDisplayName(sentDesktopName) : undefined;
-      req = desktopName ? { ...withoutDesktopName, desktopName } : withoutDesktopName;
       const conversation: Conversation = {
         kind: req.conversation.kind,
         threadRef: req.conversation.threadRef,
@@ -503,12 +539,11 @@ export function createTurnMethods(
         ...(req.botActor ? { botActor: true } : {}),
         ...(req.surfaceTools ? { surfaceTools: true } : {}),
         ...(req.clientTools?.length ? { clientTools: req.clientTools } : {}),
-        desktopClientId: desktopClientForTurn({ ...req, origin }),
         ...(req.clientSurface ? { clientSurface: req.clientSurface } : {}),
-        ...(req.desktopName ? { desktopName: req.desktopName } : {}),
         ...(req.envelopeWrapped ? { envelopeWrapped: true } : {}),
         ...(req.liveReplies ? { liveReplies: true } : {}),
         ...(typeof req.displayText === "string" && req.displayText ? { displayText: req.displayText } : {}),
+        ...(req.systemDisplay ? { systemDisplay: true } : {}),
         ...(req.addressed || origin.kind === "human" ? { addressed: true } : {}),
         ...(typeof req.turnWallClockMs === "number" ? { turnWallClockMs: req.turnWallClockMs } : {}),
         ...(typeof req.timezone === "string" && req.timezone ? { timezone: req.timezone } : {}),
@@ -580,7 +615,7 @@ export function createTurnMethods(
         if (req.approval) dedupKey = `${dedupKey}:approval:${req.approval.requestId}:${req.approval.approved}`;
       }
 
-      if (replay && !(req.approval && req.idempotencyKey)) dedupKey = replay.signalDedupKey;
+      if (replay?.signalDedupKey && !(req.approval && req.idempotencyKey)) dedupKey = replay.signalDedupKey;
 
       if (origin.kind === "human" && !isSessionTurn(input) && !req.approval) deps.reaperPoke?.();
 
@@ -623,7 +658,12 @@ export function createTurnMethods(
           spineRouted && origin.kind === "human" && origin.messageTs
             ? `${req.surface}:${conversation.channelRef ?? conversation.threadRef}:ambient:${origin.messageTs}`
             : undefined;
-        const candidates = await liveTurnsFor(conversation.threadRef, ambientRef, stopsLiveWork(incoming, true));
+        const candidates = await liveTurnsFor(
+          conversation.threadRef,
+          ambientRef,
+          stopsLiveWork(incoming, true),
+          actor.id,
+        );
         if (redeliveryKey && candidates.some(({ run }) => run?.dedupKey === redeliveryKey)) return { status: "silent" };
         const prefs = req.midTurn ? { midTurn: req.midTurn } : {};
         const routes = candidates.map((candidate) => ({
@@ -635,10 +675,11 @@ export function createTurnMethods(
         if (route.kind === "abort") {
           const stopped = await withCurrentRoster(async () => {
             const own = candidates.find(({ run }) => run?.sessionId === conversation.threadRef)?.run;
-            let any = await stopThread(conversation.threadRef, own, true, incoming.bot);
+            const stopper = incoming.bot ? undefined : actor.id;
+            let any = await stopThread(conversation.threadRef, own, true, incoming.bot, stopper);
             for (const { run } of routes.filter((r) => r.route.kind === "abort"))
               if (run && run.sessionId !== conversation.threadRef)
-                any = (await stopRun(run, true, incoming.bot)) || any;
+                any = (await stopRun(run, true, incoming.bot, stopper)) || any;
             return any;
           });
           if (stopped === null) return rosterChanged();
@@ -896,21 +937,26 @@ export function createTurnMethods(
 
     async editQueuedRun(runId, text, expectedText, viewer) {
       const run = await deps.runs.get(runId);
-      if (!run || (viewer && (!samePerson(run.request.actor.id, viewer) || !(await viewerMayUseRun(run, viewer)))))
-        return { edited: false, reason: "not_found" };
+      if (!run) return { edited: false, reason: "not_found" };
+      const row = await runActionRow(run, viewer);
+      if (viewer && (!samePerson(run.request.actor.id, viewer) || !(await viewerMayUseRun(run, viewer))))
+        return { edited: false, reason: "not_found", row };
       if (run.request.surface !== "web" || run.request.envelopeWrapped || !isPersonAuthored(run.request.origin.kind))
-        return { edited: false, reason: "not_editable" };
-      if (!text.trim() && !run.request.attachments?.length) return { edited: false, reason: "empty_text" };
-      return (await deps.runs.editPendingText(runId, text, expectedText))
-        ? { edited: true }
-        : { edited: false, reason: "changed_or_started" };
+        return { edited: false, reason: "not_editable", row };
+      if (!text.trim() && !run.request.attachments?.length) return { edited: false, reason: "empty_text", row };
+      if (!(await deps.runs.editPendingText(runId, text, expectedText)))
+        return { edited: false, reason: "changed_or_started", row };
+      return { edited: true, row };
     },
 
     async withdrawRun(runId, viewer) {
       const run = await deps.runs.get(runId);
       if (!run) return { withdrawn: false, reason: "not_found" };
-      if (viewer && !(await viewerMayUseRun(run, viewer))) return { withdrawn: false, reason: "not_found" };
-      return (await deps.runs.withdraw(runId)) ? { withdrawn: true } : { withdrawn: false, reason: "started" };
+      if (viewer && (withdrawsAnothersQueuedTurn(run, viewer) || !(await viewerMayUseRun(run, viewer))))
+        return { withdrawn: false, reason: "not_found" };
+      if (!(await deps.runs.withdraw(runId))) return { withdrawn: false, reason: "started" };
+      await recordRunAction(run, viewer, "run_withdraw");
+      return { withdrawn: true };
     },
 
     async signalRun(runId, { remark, ...signal }, viewer) {
@@ -945,13 +991,22 @@ export function createTurnMethods(
           : undefined;
       if (queuedKey) {
         const prior = await resolveDedupedSteer(queuedKey, run.sessionId);
-        if (prior)
-          return "mismatch" in prior ? { accepted: false, reason: "conversation_mismatch" } : signalSteerReply(prior);
+        if (prior) {
+          const mismatch = "mismatch" in prior;
+          await recordRunAction(run, viewer, "run_steer", {
+            result: mismatch ? "mismatch" : classifySteerResult(prior),
+          });
+          return mismatch ? { accepted: false, reason: "conversation_mismatch" } : signalSteerReply(prior);
+        }
       }
-      if (signal.kind === "abort" && (signal.tree || !isTerminal(run.status)))
-        return (await stopRun(run, signal.tree === true))
-          ? { accepted: true }
-          : { accepted: false, reason: "terminal" };
+      const stopper = viewer ?? signal.request?.actor.externalId;
+      const withdrawsAnothersRun = withdrawsAnothersQueuedTurn(run, stopper);
+      if (signal.kind === "abort" && (signal.tree || !isTerminal(run.status))) {
+        if (withdrawsAnothersRun) return { accepted: false, reason: "not_found" };
+        if (!(await stopRun(run, signal.tree === true, false, stopper))) return { accepted: false, reason: "terminal" };
+        await recordRunAction(run, viewer, "run_abort");
+        return { accepted: true };
+      }
       if (isTerminal(run.status)) return { accepted: false, reason: "terminal" };
       if (signal.kind === "client_result") {
         if (viewer && !samePerson(run.request.actor.id, viewer)) return { accepted: false, reason: "not_found" };
@@ -977,6 +1032,7 @@ export function createTurnMethods(
           queued.request.conversation.threadRef !== run.request.conversation.threadRef
         )
           return { accepted: false, reason: "conversation_mismatch" };
+        if (!samePerson(queued.request.actor.id, stopper)) return { accepted: false, reason: "not_found" };
         if (queued.id === run.id || queued.status !== "pending") return { accepted: false, reason: "queued_started" };
         const text = queued.request.displayText ?? queued.request.text;
         signal = {
@@ -990,7 +1046,7 @@ export function createTurnMethods(
       if (signal.request && signal.request.conversation.threadRef !== run.request.conversation.threadRef) {
         return { accepted: false, reason: "conversation_mismatch" };
       }
-      const principal = viewer ?? signal.request?.actor.externalId ?? run.request.actor.id;
+      const principal = stopper ?? run.request.actor.id;
       const route = routeIncoming(
         {
           origin: "human",
@@ -1001,12 +1057,15 @@ export function createTurnMethods(
           modelAccount: await deps.config.getModelAccountDurable(principal),
           routed: false,
         },
-        liveTurnOf(run),
+        liveTurnOf(run, await senderMayWearRunPersona(deps, run, principal)),
         { midTurn: "steer" },
       );
       if (route.kind === "abort") {
+        if (withdrawsAnothersRun) return { accepted: false, reason: "not_found" };
         if (signal.queuedRunId) await deps.runs.withdraw(signal.queuedRunId);
-        return (await stopRun(run, true)) ? { accepted: true } : { accepted: false, reason: "terminal" };
+        if (!(await stopRun(run, true, false, stopper))) return { accepted: false, reason: "terminal" };
+        await recordRunAction(run, viewer, "run_abort");
+        return { accepted: true };
       }
       if (route.kind === "drop") return { accepted: false, reason: "text_required" };
       if (route.kind === "turn") {
@@ -1038,6 +1097,7 @@ export function createTurnMethods(
         const queued = await deps.runs.get(signal.queuedRunId);
         return { accepted: false, reason: queued?.status === "pending" ? "queued_changed" : "queued_started" };
       }
+      await recordRunAction(run, viewer, "run_steer", { result: classifySteerResult(steered) });
       return signalSteerReply(steered);
     },
 

@@ -1,4 +1,5 @@
 import type { TurnResult } from "../types.ts";
+import { joinSentences, type Translate } from "../util/i18n.ts";
 import { standaloneFailureText, userFacingFailureClause } from "../core/failure-copy.ts";
 
 export function refusalDelivery(
@@ -23,21 +24,32 @@ export async function postThenAckRunDelivery(opts: {
   opts.ack();
 }
 
+export function personaAccessRefusal(t: Translate): string {
+  return t("I'm not shared with you, so I can't answer. One of my owners can give you access.");
+}
+
+export function pendingApprovalNote(result: { reason?: string }, t: Translate): string {
+  return result.reason ? t(result.reason) : t("This conversation is waiting on a pending approval.");
+}
+
 export function refusalNote(
   result: { status?: string; reason?: string; adminUrl?: string; refusalKind?: TurnResult["refusalKind"] },
   kind: "dm" | "channel",
+  t: Translate,
 ): string {
+  if (result.refusalKind === "persona_access") return personaAccessRefusal(t);
   if (result.refusalKind === "internal_only") {
-    const reason = result.reason ?? "refused";
+    const reason = result.reason ? t(result.reason) : t("refused");
     return kind === "dm"
-      ? `I can't respond just now — ${reason}.`
-      : `I can't respond here — ${reason}. Try a DM or a fully-internal channel.`;
+      ? t("I can't respond just now — {reason}.", { reason })
+      : t("I can't respond here — {reason}. Try a DM or a fully-internal channel.", { reason });
   }
-  const standalone = standaloneFailureText(result);
+  const standalone = standaloneFailureText(result, t);
   if (standalone) return standalone;
-  const clause = userFacingFailureClause(result);
-  const detail = result.adminUrl ? ` Full error: ${result.adminUrl}` : "";
-  return kind === "dm"
-    ? `I hit an error and couldn't finish — ${clause}.${detail}`
-    : `I hit an error and couldn't finish — ${clause}.${detail} Try again, or DM me.`;
+  const clause = userFacingFailureClause(result, t);
+  return joinSentences(
+    t("I hit an error and couldn't finish — {clause}.", { clause }),
+    result.adminUrl ? t("Full error: {url}", { url: result.adminUrl }) : "",
+    kind === "dm" ? "" : t("Try again, or DM me."),
+  );
 }

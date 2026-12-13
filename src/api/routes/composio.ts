@@ -19,7 +19,7 @@ import { refuseImpersonated, sendJson } from "../http.ts";
 import { redactSecrets } from "../../../plugins/chassis/src/redact-secrets.ts";
 import { createExactSecretValueMasker } from "../../security/secret-masking.ts";
 import { errMessage, httpFailure, reportFailure, reportFailureAs, swallow } from "../../util/errors.ts";
-import { activePrincipal, audit, requirePersonAuthority } from "./shared.ts";
+import { activePrincipal, activeRun, audit, requirePersonAuthority } from "./shared.ts";
 import { tenantOf, type ApiCtx, type Route } from "./route.ts";
 import { connectorApps, isToolkitId, withConnectorApps, type ConnectorApp } from "../../mcp/connector-apps.ts";
 
@@ -72,6 +72,7 @@ export async function credential(
   ctx: ApiCtx,
   optional = false,
 ): Promise<{ key: string | null; principal: string } | null> {
+  if (!(await activeRun(ctx))) return null;
   const principal = ctx.capability?.actorId ?? ctx.actor?.p;
   if (!principal) {
     sendJson(ctx.res, 401, { error: "unauthorized" });
@@ -428,6 +429,7 @@ async function disconnect(ctx: ApiCtx): Promise<void> {
     const owned = await ownedAccount(ctx, access, accountId);
     if (!owned) return sendJson(ctx.res, 403, { error: "connection_not_authorized" });
     const { toolkit } = owned;
+    if (!(await activeRun(ctx))) return;
     if (!(await actionApproved(ctx, { summary: `Disconnect ${toolkit} account ${accountId}` }))) return;
     await request(ctx, access.key, `/connected_accounts/${encodeURIComponent(accountId)}`, undefined, 20_000, "DELETE");
     audit(ctx, {
@@ -525,6 +527,7 @@ async function execute(ctx: ApiCtx): Promise<void> {
       tool.version !== body.version
     )
       return sendJson(ctx.res, 403, { error: "tool_not_authorized" });
+    if (!(await activeRun(ctx))) return;
     if (!composioUserIds(access.principal).includes(String(account.user_id)))
       return sendJson(ctx.res, 403, { error: "connection_not_authorized" });
     audit(ctx, {

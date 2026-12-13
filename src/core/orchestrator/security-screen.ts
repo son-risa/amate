@@ -46,6 +46,7 @@ import {
 } from "../../security/security-posture.ts";
 import { quarantineFullText, quarantinePreview, type createApprovalLedger } from "./approvals.ts";
 import type { Tenant } from "../../tenants/context.ts";
+import { hasTranslation, translator, type Translate } from "../../util/i18n.ts";
 
 type ApprovalLedger = Awaited<ReturnType<typeof createApprovalLedger>>;
 
@@ -59,11 +60,20 @@ const unscreenedVerdict = (): SecurityScreenVerdict => ({
   reason: UNSCREENED_REASON,
 });
 
+const oversizeText = (t: Translate): string =>
+  t("too long for the security screen to read, over {chars} characters", { chars: MAX_DOCUMENT_TEXT_CHARS });
+const OVERSIZE_REASON = oversizeText(translator("en"));
+
 const oversizeVerdict = (): SecurityScreenVerdict => ({
   decision: "strict",
   unscreened: true,
-  reason: `too long for the security screen to read, over ${MAX_DOCUMENT_TEXT_CHARS} characters`,
+  reason: OVERSIZE_REASON,
 });
+
+export function screenReasonText(reason: string, t: Translate, language: string): string {
+  if (reason === OVERSIZE_REASON) return oversizeText(t);
+  return language === "en" || hasTranslation(language, reason) ? t(reason) : t("strict security screen verdict");
+}
 
 const flaggedAudit = (resource: string, status: string, reason: string | undefined, sources: string[]) => ({
   action: SECURITY_FLAGGED,
@@ -670,6 +680,8 @@ export interface ToolResultScreenTurn {
   authorizeCommand: ApprovalLedger["authorizeCommand"];
   audit: InboundScreenTurn["audit"];
   quarantineReleaseApprovals: ApprovalLedger["quarantineReleaseApprovals"];
+  t: Translate;
+  language: string;
 }
 
 export function createToolResultScreen(turn: ToolResultScreenTurn) {
@@ -682,6 +694,7 @@ export function createToolResultScreen(turn: ToolResultScreenTurn) {
     authorizeCommand,
     audit,
     quarantineReleaseApprovals,
+    t,
   } = turn;
   return async ({
     tool,
@@ -752,12 +765,17 @@ export function createToolResultScreen(turn: ToolResultScreenTurn) {
         )
       ) {
         quarantineReleaseApprovals.push({
-          command: `release quarantined ${toolLabel} output`,
+          command: t("release quarantined {tool} output", { tool: toolLabel }),
           reason: verdict.reason
-            ? `security screen flagged this ${toolLabel} output: ${verdict.reason}`
-            : `security screen flagged this ${toolLabel} output`,
-          purpose: `Release the quarantined ${toolLabel} output into the conversation (once), or keep it blocked.`,
-          summary: `Blocked content preview: ${quarantinePreview(result)}`,
+            ? t("security screen flagged this {tool} output: {reason}", {
+                tool: toolLabel,
+                reason: screenReasonText(verdict.reason, t, turn.language),
+              })
+            : t("security screen flagged this {tool} output", { tool: toolLabel }),
+          purpose: t("Release the quarantined {tool} output into the conversation (once), or keep it blocked.", {
+            tool: toolLabel,
+          }),
+          summary: t("Blocked content preview: {preview}", { preview: quarantinePreview(result) }),
           summaryDetail: quarantineFullText(result),
           ...(!toolLabel.startsWith("session_message_")
             ? {

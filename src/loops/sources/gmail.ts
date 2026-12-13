@@ -1,9 +1,11 @@
 import MailComposer from "nodemailer/lib/mail-composer";
 import type { LoopItem, LoopSourcePayload } from "../types.ts";
-import { isAccountType } from "../../connectors/oauth.ts";
 import { GmailApiError, gmailApi } from "../../connectors/gmail-api.ts";
 import { errMessage } from "../../util/errors.ts";
+import { isDotSegment } from "../../util/paths.ts";
+import { isSentChat } from "../ledger-view.ts";
 import {
+  accountTypeField,
   addressList,
   clip,
   clipOpt,
@@ -11,12 +13,13 @@ import {
   isObj,
   parseCommonFields,
   parseReplyDraft,
-  tokenFor,
+  tokenForAccount,
   type ConnectorTokenSource,
   type LoopSourceAdapter,
   type ParsedEntry,
   type ReplyDraft,
   type SourceActionDeps,
+  type SourceAccountType,
   type SourceActionResult,
 } from "./adapter.ts";
 
@@ -24,7 +27,7 @@ const GMAIL_HOST = "gmail.googleapis.com";
 
 interface GmailMeta {
   threadId: string;
-  accountType?: "default" | "personal" | "company";
+  accountType?: SourceAccountType;
   messageId?: string;
   rfcMessageId?: string;
   to?: string[];
@@ -35,9 +38,9 @@ interface GmailMeta {
 function parseGmailMeta(v: unknown): GmailMeta | undefined {
   if (!isObj(v)) return undefined;
   const threadId = clip(v.threadId, 200);
-  if (!threadId) return undefined;
-  if (v.accountType !== undefined && !isAccountType(v.accountType)) return undefined;
-  const accountType = v.accountType as GmailMeta["accountType"];
+  if (!threadId || isDotSegment(threadId)) return undefined;
+  const accountType = accountTypeField(v.accountType);
+  if (accountType === null) return undefined;
   const messageId = clipOpt(v.messageId, 200);
   const rfcMessageId = clipOpt(v.rfcMessageId, 400);
   const to = addressList(v.to);
@@ -67,11 +70,8 @@ export function gmailAccountOf(item: LoopItem): GmailMeta["accountType"] {
   return metaOf(item)?.accountType;
 }
 
-export async function gmailToken(tokens: ConnectorTokenSource, owner: string, item: LoopItem): Promise<string | null> {
-  const accountType = gmailAccountOf(item);
-  return accountType
-    ? await tokens.connectorAccessToken(GMAIL_HOST, owner, accountType)
-    : await tokenFor(tokens, GMAIL_HOST, owner);
+export function gmailToken(tokens: ConnectorTokenSource, owner: string, item: LoopItem): Promise<string | null> {
+  return tokenForAccount(tokens, GMAIL_HOST, owner, gmailAccountOf(item) ?? (isSentChat(item) ? "default" : undefined));
 }
 
 function titleOf(item: LoopItem): string {
@@ -132,6 +132,7 @@ async function sendGmail(deps: SourceActionDeps, item: LoopItem, draft: ReplyDra
 
 export const gmailAdapter: LoopSourceAdapter = {
   id: "gmail",
+  host: GMAIL_HOST,
   actions: ["send"],
   parse(raw) {
     const common = parseCommonFields(raw);

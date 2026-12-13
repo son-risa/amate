@@ -10,6 +10,7 @@ import type { SessionStore } from "../sessions/session-store.ts";
 import { turnRecordedFailure } from "./web-transcript-delivery.ts";
 import { reportFailureAs } from "../util/errors.ts";
 import { withTenant } from "../tenants/context.ts";
+import { joinSentences, translator, type Translate } from "../util/i18n.ts";
 
 export interface RunResultDelivery {
   destination: Destination;
@@ -35,7 +36,12 @@ export function replyEditNote(retracted: readonly string[] | undefined): string 
 
 export type RunNotice = (run: Run) => string | undefined;
 
-export function runResultDelivery(run: Run, adminUrlFor?: AdminUrlFor, notice?: RunNotice): RunResultDelivery | null {
+export function runResultDelivery(
+  run: Run,
+  adminUrlFor?: AdminUrlFor,
+  notice?: RunNotice,
+  t: Translate = translator("en"),
+): RunResultDelivery | null {
   if (isSubagentThreadRef(run.sessionId) || run.request.swarm || run.request.privateSessionMessage) return null;
   const origin = run.request.origin;
   const surfaceOrigin = run.request.surfaceOrigin;
@@ -86,15 +92,15 @@ export function runResultDelivery(run: Run, adminUrlFor?: AdminUrlFor, notice?: 
     (run.result.refusalKind === "security_quarantine" || run.result.refusalKind === "model_budget") &&
     run.request.addressed
   ) {
-    return { destination, text: standaloneFailureText(run.result)!, provenance, idempotencyKey };
+    return { destination, text: standaloneFailureText(run.result, t)!, provenance, idempotencyKey };
   }
   if (run.request.surfaceTools && run.result?.status !== "failed" && !run.result?.attachments?.length) return null;
   if (failed) {
     if (origin.kind === "ambient" && !isSessionTurn(run.request)) return null;
-    const clause = userFacingFailureClause(run.result ?? { status: "failed" });
+    const clause = userFacingFailureClause(run.result ?? { status: "failed" }, t);
     const adminUrl = run.result?.sessionId ? adminUrlFor?.(run.result.sessionId) : undefined;
-    const detail = adminUrl ? ` — full error: ${adminUrl}` : "";
-    return { destination, text: unfinishedTurnText(`${clause}${detail}`), provenance, idempotencyKey };
+    const detail = adminUrl ? t("— full error: {url}", { url: adminUrl }) : "";
+    return { destination, text: joinSentences(unfinishedTurnText(clause, t), detail), provenance, idempotencyKey };
   }
   if (run.result?.status === "ok" && (run.result.reply || run.result.attachments?.length)) {
     const editNote = replyEditNote(run.result.retracted);
@@ -119,6 +125,7 @@ export async function recordRunFailureEntry(
   sessions: TurnFailureSessions,
   runs: Pick<RunStore, "inFlightForThread">,
   run: Run,
+  t: Translate = translator("en"),
 ): Promise<boolean> {
   if (run.status !== "failed" || run.request.swarm) return false;
   const session = await sessions.getByThread(run.sessionId);
@@ -134,7 +141,9 @@ export async function recordRunFailureEntry(
   }
   const tail = await sessions.getItems(session.id, { limit: FAILURE_RECORD_SCAN_LIMIT });
   if (turnRecordedFailure(tail, { notBefore: run.startedAt ?? run.createdAt, runId: run.id })) return false;
-  const message = `I couldn't finish that turn: ${userFacingFailureClause(run.result ?? { status: "failed" })}`;
+  const message = t("I couldn't finish that turn: {clause}", {
+    clause: userFacingFailureClause(run.result ?? { status: "failed" }, t),
+  });
   await sessions.append({ sessionId: session.id }, turnFailureItem(message, run.id));
   return true;
 }
@@ -153,14 +162,15 @@ export function wireRunResultDeliveries(
   adminUrlFor?: AdminUrlFor,
   sessions?: TurnFailureSessions,
   notice?: RunNotice,
+  t: Translate = translator("en"),
 ): RunResultRecovery {
   const recover = async (run: Run): Promise<boolean> => {
     if (sessions) {
-      void recordRunFailureEntry(sessions, runs, run).catch(
+      void recordRunFailureEntry(sessions, runs, run, t).catch(
         reportFailureAs("delivery: record turn_failure entry", undefined, `run=${run.id}`),
       );
     }
-    const delivery = runResultDelivery(run, adminUrlFor, notice);
+    const delivery = runResultDelivery(run, adminUrlFor, notice, t);
     if (!delivery) return false;
     await deliveries.enqueue(delivery);
     return true;

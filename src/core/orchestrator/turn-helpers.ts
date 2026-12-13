@@ -52,6 +52,7 @@ const GATED_SKILLS: Readonly<Record<string, { provider: string; appConnection?: 
   "google-workspace": { provider: "google", appConnection: true },
   linear: { provider: "linear", appConnection: true },
   "morning-digest": { provider: "x" },
+  "outlook-mail": { provider: "microsoft" },
   "auto-pilot": "review-gate",
   "slack-drafts": { provider: "slack" },
   x: { provider: "x" },
@@ -66,7 +67,8 @@ export function filterAvailableSkills(
 ): SkillResolution[] {
   const available = new Set(availableProviders);
   return resolved.filter((entry) => {
-    const skill = GATED_SKILLS[entry.skill?.manifest.name ?? ""];
+    const name = entry.skill?.manifest.name;
+    const skill = name && Object.hasOwn(GATED_SKILLS, name) ? GATED_SKILLS[name] : undefined;
     if (skill === "review-gate") return reviewGate;
     return !skill || available.has(skill.provider) || (appConnections && skill.appConnection === true);
   });
@@ -244,6 +246,7 @@ export function replayableRequest(input: OrchestratorInput): TurnRequest {
     ...(input.envelopeWrapped ? { envelopeWrapped: true } : {}),
     ...(input.liveReplies ? { liveReplies: true } : {}),
     ...(input.displayText ? { displayText: input.displayText } : {}),
+    ...(input.systemDisplay ? { systemDisplay: true } : {}),
     ...(typeof input.turnWallClockMs === "number" ? { turnWallClockMs: input.turnWallClockMs } : {}),
     ...(input.timezone ? { timezone: input.timezone } : {}),
   };

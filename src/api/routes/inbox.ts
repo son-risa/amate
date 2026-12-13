@@ -1,6 +1,6 @@
 import type { Loop } from "../../loops/types.ts";
 import type { LoopItemSummary } from "../../loops/item-ledger.ts";
-import { ensureDefaultInboxLoops, inboxSource } from "../../loops/inbox-loop.ts";
+import { ensureInboxLoops, inboxSource } from "../../loops/inbox-loop.ts";
 import {
   compareKeys,
   consolidates,
@@ -69,7 +69,7 @@ export async function inboxView(ctx: ApiCtx): Promise<InboxView | null> {
   const acting = actingPrincipal(ctx);
   if (!acting) return null;
   if (!(await inboxPreviewEnabled(ctx.deps, acting.actorId))) return reply(403, { error: "feature_disabled" });
-  const defaults = await ensureDefaultInboxLoops(deps.store, acting.actorId);
+  const defaults = await ensureInboxLoops(deps.store, acting.actorId, ctx.deps.keychain);
   const id = uiStateId(acting.actorId, "inbox-loops");
   const pref = await preferences.putIfAbsent(id, {
     value: defaults.map((loop) => loop.id),

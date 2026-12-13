@@ -43,6 +43,29 @@ type OAuthExchangeAdapter = (
 ) => Promise<{ hosts: string[]; token: OAuthToken }>;
 type OAuthRefreshAdapter = (args: OAuthAdapterArgs & { token: OAuthToken }) => Promise<OAuthToken>;
 
+export interface MailBrokerRoute {
+  method: "GET" | "POST" | "PATCH";
+  path: RegExp;
+  fields?: readonly string[];
+  precheck?: "draft" | "soloEvent";
+  livePersonOnly?: true;
+}
+
+const ITEM_ID = String.raw`(?:[A-Za-z0-9_-]|%2B|%2F|%3D)+`;
+
+const EVENT_FIELDS = [
+  "subject",
+  "body",
+  "start",
+  "end",
+  "isAllDay",
+  "location",
+  "showAs",
+  "isReminderOn",
+  "reminderMinutesBeforeStart",
+  "sensitivity",
+];
+
 export interface OAuthProviderConfig {
   label: string;
   hosts: string[];
@@ -53,6 +76,7 @@ export interface OAuthProviderConfig {
   clientSecretEnv: string;
   redirectPath: string;
   consentMode: ConsentMode;
+  mail: boolean;
   egressRule: string[];
   setupGuide: OAuthSetupGuide;
   scopeParam?: string;
@@ -60,6 +84,7 @@ export interface OAuthProviderConfig {
   exchange?: OAuthExchangeAdapter;
   refresh?: OAuthRefreshAdapter | null;
   pkce?: boolean;
+  mailBroker?: readonly MailBrokerRoute[];
   mcpLabel?: string;
 }
 
@@ -203,6 +228,24 @@ const github = makeTokenAdapters({ acceptJson: true, rejectErrorBody: true, labe
 
 const x = makeTokenAdapters({ acceptJson: true, rejectErrorBody: true, label: "x", clientAuth: "basic" });
 
+function inTenant(provider: OAuthProviderConfig, client: ResolvedClient): OAuthProviderConfig {
+  if (!provider.authUrl.includes("{tenant}")) return provider;
+  if (!client.hostedDomain)
+    throw new Error("this provider needs the directory (tenant) ID or domain the app is registered in");
+  if (["common", "organizations", "consumers"].includes(client.hostedDomain.toLowerCase()))
+    throw new Error("the directory must be one organization, not a multi-tenant alias");
+  const tenant = encodeURIComponent(client.hostedDomain);
+  return {
+    ...provider,
+    authUrl: provider.authUrl.replace("{tenant}", tenant),
+    tokenUrl: provider.tokenUrl.replace("{tenant}", tenant),
+  };
+}
+
+const microsoftExchange: OAuthExchangeAdapter = (args) =>
+  defaultExchange({ ...args, provider: inTenant(args.provider, args.client) });
+const microsoftRefresh: OAuthRefreshAdapter = (args) =>
+  defaultRefresh({ ...args, provider: inTenant(args.provider, args.client) });
 const zoom = makeTokenAdapters({ acceptJson: true, rejectErrorBody: true, label: "zoom", clientAuth: "basic" });
 
 const slackExchange: OAuthExchangeAdapter = async ({ provider, client, code, redirectUri, fetchImpl }) => {
@@ -265,6 +308,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     clientSecretEnv: "GOOGLE_OAUTH_CLIENT_SECRET",
     redirectPath: "google/callback",
     consentMode: "standard",
+    mail: true,
     egressRule: [
       "gmail.googleapis.com",
       "www.googleapis.com",
@@ -312,6 +356,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
       "files:write",
       "canvases:read",
       "canvases:write",
+      "files:read",
       "search:read",
       "search:read.im",
       "search:read.mpim",
@@ -320,6 +365,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     clientSecretEnv: "SLACK_OAUTH_CLIENT_SECRET",
     redirectPath: "slack/callback",
     consentMode: "standard",
+    mail: false,
     egressRule: ["slack.com"],
     scopeParam: "user_scope",
     exchange: slackExchange,
@@ -349,6 +395,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     clientSecretEnv: "NOTION_OAUTH_CLIENT_SECRET",
     redirectPath: "notion/callback",
     consentMode: "standard",
+    mail: false,
     egressRule: ["api.notion.com"],
     authParams: { owner: "user" },
     exchange: notionExchange,
@@ -376,6 +423,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     clientSecretEnv: "LINEAR_OAUTH_CLIENT_SECRET",
     redirectPath: "linear/callback",
     consentMode: "standard",
+    mail: false,
     egressRule: ["api.linear.app"],
     setupGuide: {
       console: "Linear → Settings → API → OAuth applications",
@@ -407,6 +455,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     clientSecretEnv: "DROPBOX_OAUTH_CLIENT_SECRET",
     redirectPath: "dropbox/callback",
     consentMode: "standard",
+    mail: false,
     egressRule: ["api.dropboxapi.com", "content.dropboxapi.com", "www.dropbox.com"],
     authParams: { token_access_type: "offline" },
     setupGuide: {
@@ -433,6 +482,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     clientSecretEnv: "GITHUB_OAUTH_CLIENT_SECRET",
     redirectPath: "github/callback",
     consentMode: "github_app",
+    mail: false,
     egressRule: ["api.github.com", "github.com"],
     exchange: github.exchange,
     refresh: github.refresh,
@@ -449,6 +499,75 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     },
   },
 
+  microsoft: {
+    label: "Microsoft",
+    hosts: ["graph.microsoft.com"],
+    authUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+    tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+    scopes: [
+      "https://graph.microsoft.com/Mail.ReadWrite",
+      "https://graph.microsoft.com/Mail.Send",
+      "https://graph.microsoft.com/Calendars.ReadWrite",
+      "https://graph.microsoft.com/Calendars.Read.Shared",
+      "offline_access",
+    ],
+    clientIdEnv: "MICROSOFT_OAUTH_CLIENT_ID",
+    clientSecretEnv: "MICROSOFT_OAUTH_CLIENT_SECRET",
+    redirectPath: "microsoft/callback",
+    consentMode: "standard",
+    mail: true,
+    egressRule: ["graph.microsoft.com", "login.microsoftonline.com"],
+    exchange: microsoftExchange,
+    refresh: microsoftRefresh,
+    mailBroker: [
+      { method: "GET", path: /^\/v1\.0\/me$/ },
+      { method: "GET", path: /^\/v1\.0\/me\/mailFolders\/inbox\/messages$/ },
+      { method: "GET", path: new RegExp(String.raw`^/v1\.0/me/messages(/${ITEM_ID})?$`) },
+      { method: "POST", path: /^\/v1\.0\/me\/messages$/, fields: ["subject", "body", "toRecipients", "ccRecipients"] },
+      {
+        method: "POST",
+        path: new RegExp(String.raw`^/v1\.0/me/messages/${ITEM_ID}/createReply(All)?$`),
+        fields: ["comment"],
+      },
+      {
+        method: "PATCH",
+        path: new RegExp(String.raw`^/v1\.0/me/messages/(${ITEM_ID})$`),
+        fields: ["subject", "body", "toRecipients", "ccRecipients"],
+        precheck: "draft",
+      },
+      {
+        method: "POST",
+        path: new RegExp(String.raw`^/v1\.0/me/messages/(${ITEM_ID})/send$`),
+        precheck: "draft",
+        livePersonOnly: true,
+      },
+      { method: "GET", path: /^\/v1\.0\/me\/calendars$/ },
+      { method: "GET", path: /^\/v1\.0\/me\/calendarView$/ },
+      { method: "GET", path: new RegExp(String.raw`^/v1\.0/me/calendars/${ITEM_ID}/calendarView$`) },
+      { method: "GET", path: new RegExp(String.raw`^/v1\.0/me/events/${ITEM_ID}$`) },
+      { method: "POST", path: /^\/v1\.0\/me\/events$/, fields: EVENT_FIELDS },
+      {
+        method: "PATCH",
+        path: new RegExp(String.raw`^/v1\.0/me/events/(${ITEM_ID})$`),
+        fields: EVENT_FIELDS,
+        precheck: "soloEvent",
+      },
+    ],
+    setupGuide: {
+      console: "Microsoft Entra admin center → App registrations",
+      url: "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
+      steps: [
+        "Register an app for accounts in this organizational directory only.",
+        "Add the redirect URI shown below as a Web redirect URI.",
+        "Under API permissions, add the delegated Microsoft Graph permissions Mail.ReadWrite, Mail.Send, Calendars.ReadWrite, Calendars.Read.Shared and offline_access.",
+        "Create a client secret under Certificates & secrets.",
+        "Paste the Client ID, the Client secret and the Directory (tenant) ID below.",
+      ],
+      scopesRationale:
+        "Mail.ReadWrite lets the agent read the connecting user's mail and write drafts there, and nobody else's. Mail.Send lets a draft go out, from the inbox or when the person asks the agent to send it; the agent reaches mail only through the mail broker, which sends drafts and nothing else, and never holds the token. Calendars.ReadWrite lets the agent read the person's calendar and add or change their own events; the broker refuses attendees and any change to an event with attendees, so no invitation goes out. Calendars.Read.Shared lets it read calendars other people shared with the person, and never write them. offline_access issues a refresh token so the one-hour access token renews.",
+    },
+  },
+
   x: {
     label: "X",
     hosts: ["api.x.com"],
@@ -459,6 +578,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     clientSecretEnv: "X_OAUTH_CLIENT_SECRET",
     redirectPath: "x/callback",
     consentMode: "standard",
+    mail: false,
     egressRule: ["api.x.com"],
     pkce: true,
     exchange: x.exchange,
@@ -487,6 +607,7 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     clientSecretEnv: "ZOOM_OAUTH_CLIENT_SECRET",
     redirectPath: "zoom/callback",
     consentMode: "standard",
+    mail: false,
     egressRule: ["api.zoom.us"],
     exchange: zoom.exchange,
     refresh: zoom.refresh,
@@ -504,6 +625,39 @@ export const PROVIDERS: Record<string, OAuthProviderConfig> = {
     },
   },
 };
+
+const PERSONAL_MAIL_HOSTS: readonly string[] = Object.values(PROVIDERS)
+  .filter((provider) => provider.mail)
+  .flatMap((provider) => provider.hosts);
+
+function hostnameOf(host: string): string {
+  try {
+    return new URL(`https://${host.trim()}`).hostname;
+  } catch {
+    return host.trim().toLowerCase();
+  }
+}
+
+export function canonicalHost(host: string): string | null {
+  try {
+    return new URL(`https://${host}`).hostname === host && !host.endsWith(".") ? host : null;
+  } catch {
+    return null;
+  }
+}
+
+export function isPersonalMailHost(host: string): boolean {
+  const name = hostnameOf(host).replace(/\.+$/, "");
+  return PERSONAL_MAIL_HOSTS.some((mail) => name === mail || name.endsWith(`.${mail}`));
+}
+
+export function mailBrokerEnvKey(host: string): string {
+  return `MAIL_BROKER_TOKEN_${host.toUpperCase().replace(/[^A-Z0-9]/g, "_")}`;
+}
+
+export function mailBrokerRoutes(host: string): readonly MailBrokerRoute[] | undefined {
+  return Object.values(PROVIDERS).find((provider) => provider.mailBroker && provider.hosts.includes(host))?.mailBroker;
+}
 
 export function keychainRowPath(provider: string): string {
   return `/keychain/${encodeURIComponent(provider)}`;
@@ -558,7 +712,7 @@ export function setPublicOAuthClients(clients: PublicOAuthClient[]): void {
   publicClients.clear();
   publicProviders.clear();
   for (const c of clients) {
-    if (PROVIDERS[c.name]) continue;
+    if (Object.hasOwn(PROVIDERS, c.name)) continue;
     publicClients.set(c.name, c);
     publicProviders.set(c.name, {
       label: c.label,
@@ -570,6 +724,7 @@ export function setPublicOAuthClients(clients: PublicOAuthClient[]): void {
       clientSecretEnv: "",
       redirectPath: `${c.name}/callback`,
       consentMode: "standard",
+      mail: false,
       egressRule: [],
       pkce: true,
       mcpLabel: c.label,
@@ -584,7 +739,7 @@ export function oauthProviderEntries(): Array<[string, OAuthProviderConfig]> {
 }
 
 export function oauthProvider(name: string): OAuthProviderConfig | undefined {
-  return PROVIDERS[name] ?? publicOAuth().providers.get(name);
+  return (Object.hasOwn(PROVIDERS, name) ? PROVIDERS[name] : undefined) ?? publicOAuth().providers.get(name);
 }
 
 export function withPublicOAuthClients(resolve: OAuthClientResolver): OAuthClientResolver {
@@ -608,7 +763,7 @@ export type OAuthClientResolver = (provider: string, ctx: { accountType?: Accoun
 
 export function createSecretClientResolver(secrets: SecretSource = createEnvSecretSource()): OAuthClientResolver {
   return async (providerName) => {
-    const p = PROVIDERS[providerName];
+    const p = oauthProvider(providerName);
     if (!p) throw new Error(`unknown OAuth provider: ${providerName}`);
     const [id, secret, hostedDomain] = await Promise.all([
       secrets.get(p.clientIdEnv),
@@ -712,8 +867,9 @@ export function authorizeUrl(
   }
   q.set(p.scopeParam ?? "scope", scopes.join(" "));
   for (const [k, v] of Object.entries(p.authParams ?? {})) q.set(k, v);
-  if (accountType === "company" && opts.client.hostedDomain) q.set("hd", opts.client.hostedDomain);
-  return `${p.authUrl}?${q.toString()}`;
+  if (provider === "google" && accountType === "company" && opts.client.hostedDomain)
+    q.set("hd", opts.client.hostedDomain);
+  return `${inTenant(p, opts.client).authUrl}?${q.toString()}`;
 }
 
 export async function exchangeCode(
