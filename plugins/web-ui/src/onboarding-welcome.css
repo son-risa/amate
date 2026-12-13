@@ -1,0 +1,358 @@
+.custom-chat-shell .chat-scroll:has(qm-onboarding-welcome) {
+  display: block;
+  padding-top: clamp(16px, 3vh, 32px);
+  overflow-anchor: none;
+}
+.message-stack.empty-stack:has(qm-onboarding-welcome) {
+  justify-content: flex-start;
+}
+qm-onboarding-welcome {
+  display: block;
+  width: 100%;
+}
+.welcome-content {
+  max-width: 560px;
+  padding: 12px 0;
+}
+qm-onboarding-welcome.inline-setup > .welcome-content {
+  padding-block: 0;
+}
+:is(.streaming-text, .inline-setup) + qm-onboarding-welcome.inline-setup,
+qm-onboarding-welcome.inline-setup + .streaming-text {
+  margin-top: 1rem;
+}
+.inline-setup :is(.welcome-slack, .slack-connected) {
+  margin-bottom: 0;
+}
+.inline-setup qm-slack-account {
+  margin-top: 12px;
+}
+.welcome-content h1 {
+  font-size: 26px;
+  letter-spacing: -0.7px;
+  font-weight: 550;
+  margin: 0 0 14px;
+}
+.welcome-content > p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 18px;
+}
+.welcome-load {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.welcome-load p {
+  margin: 0 0 10px;
+}
+.welcome-rolling .welcome-beat {
+  animation: onboarding-arrive 600ms var(--welcome-delay) cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+@keyframes onboarding-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-rolling .welcome-beat {
+    animation: none;
+  }
+}
+
+.welcome-connection-status {
+  font-size: 12px;
+  line-height: 1.5;
+  padding-top: 10px;
+  color: var(--muted-foreground);
+}
+.connection-preview-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin-bottom: 20px;
+}
+.connection-preview-label button {
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.connection-result {
+  max-width: 480px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.connection-connected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 10px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted-foreground);
+}
+.connection-connected span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.connection-connected svg {
+  color: var(--success);
+  flex: none;
+}
+.connection-connected .stale svg,
+.connection-picker-app.stale .connection-picker-trailing {
+  color: var(--warning);
+}
+.connection-connected .kc-text-action {
+  padding: 0 2px;
+  font-size: inherit;
+}
+.connector-widget.connection-card {
+  flex-wrap: wrap;
+  min-width: min(100%, 300px);
+  max-width: min(100%, 480px);
+  margin: 0;
+}
+.connection-card:not(.compact) .connector-widget-text {
+  max-width: calc(100% - 52px);
+}
+.connector-widget.connection-card.compact {
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px 6px 6px;
+  border-radius: 10px;
+}
+.connection-card .kc-text-action {
+  font-size: 11px;
+  font-weight: inherit;
+}
+.connection-card.compact .kc-text-action {
+  padding: 0 2px;
+}
+.connection-card.compact .connector-logo {
+  flex-basis: 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.connection-card.compact .connector-logo :is(svg, img) {
+  width: 14px;
+  height: 14px;
+}
+.connection-card.compact .connector-widget-text {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.connection-card-status,
+.connection-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.connection-card-actions {
+  gap: 8px;
+  margin-left: auto;
+}
+.connection-card-status svg {
+  flex: none;
+}
+.connection-card.pending {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.connection-card.pending .connection-card-status {
+  visibility: hidden;
+}
+.connection-card[data-tone="success"] .connection-card-status svg {
+  color: var(--success);
+}
+.connection-card.just-connected {
+  animation: slack-installed-card 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.connection-card.just-connected .connector-logo {
+  position: relative;
+}
+.connection-card.just-connected .connector-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--success);
+  opacity: 0;
+  animation: slack-installed-ring 0.7s ease-out 0.15s both;
+}
+.connection-card.just-connected .connection-card-status svg {
+  animation: slack-installed-check 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s both;
+}
+.connection-card.just-connected .connection-card-status {
+  animation: slack-installed-text 0.35s ease-out 0.25s both;
+}
+.connection-card.just-connected .connection-card-actions {
+  animation: slack-installed-text 0.35s ease-out 0.35s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .connection-card.just-connected,
+  .connection-card.just-connected .connector-logo::after,
+  .connection-card.just-connected .connection-card-status,
+  .connection-card.just-connected .connection-card-status svg,
+  .connection-card.just-connected .connection-card-actions {
+    animation: none;
+  }
+}
+.connection-card[data-tone="warning"] .connection-card-status {
+  color: var(--warning);
+}
+.connection-card[data-tone="error"] .connection-card-status {
+  color: var(--destructive);
+}
+.connection-result strong {
+  font-weight: 550;
+}
+.welcome-greeting .connection-result p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.connection-result button {
+  margin-top: 10px;
+}
+.connection-consent-preview {
+  max-width: 480px;
+  padding: 24px 0;
+}
+.connection-consent-preview h1 {
+  margin-bottom: 16px;
+}
+.connection-consent-preview p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.connection-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0;
+}
+.connection-consent-preview details {
+  margin: 24px 0;
+  font-size: 12px;
+}
+.connection-consent-preview code {
+  display: block;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.connection-consent-preview a {
+  font-size: 13px;
+  color: var(--foreground);
+}
+
+.welcome-more-ideas {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.welcome-more-ideas:hover,
+.welcome-more-ideas:focus-visible {
+  color: var(--foreground);
+  text-decoration-color: currentColor;
+}
+
+.welcome-content.welcome-seeded {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.welcome-hero {
+  text-align: center;
+  margin-bottom: clamp(26px, 4.5vh, 46px);
+}
+.welcome-hero p {
+  margin: 0 0 12px;
+  font-size: var(--font-15);
+}
+.welcome-content .welcome-hero h1 {
+  margin: 0 0 0.5em;
+  font-size: clamp(30px, 4.1cqi, 48px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.welcome-section {
+  margin-bottom: clamp(20px, 3vh, 32px);
+  text-align: center;
+}
+.welcome-section + .welcome-section {
+  margin-top: clamp(56px, 9vh, 96px);
+}
+.welcome-section h2 {
+  margin: 0 0 18px;
+  font-size: clamp(19px, 2.2cqi, 25px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.custom-chat-shell.empty-chat .welcome-section .suggested-activities {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+.welcome-section h3 {
+  margin: 0 0 8px;
+  padding: 0 10px;
+  font-size: var(--font-14);
+  font-weight: 600;
+  text-align: left;
+}
+.welcome-seeded > :not(.welcome-hero, .welcome-section, .connection-preview-label) {
+  max-width: 480px;
+  margin-inline: auto;
+}
+.welcome-seeded > .welcome-apps {
+  max-width: 640px;
+}
+.welcome-seeded .welcome-apps .connection-picker {
+  max-width: none;
+}
+.welcome-seeded .welcome-apps .connection-picker-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: none;
+}
+.welcome-seeded .welcome-apps .connection-picker > .connection-picker-search {
+  width: min(100%, 240px);
+  margin-inline: auto;
+}
+@container chat (max-width: 560px) {
+  .welcome-seeded .welcome-apps .connection-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container chat (min-width: 471px) {
+  .message-stack.empty-stack:has(.welcome-seeded) {
+    width: min(720px, 100%);
+  }
+}

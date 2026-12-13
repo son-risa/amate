@@ -1,0 +1,210 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  assertSandboxExecution,
+  sandboxProviders,
+  sandboxProviderScenarios,
+  selectSandboxProviderScenarios,
+} from "./live-slack/scenarios-sandbox-providers.ts";
+import type { Ctx } from "./live-slack/harness.ts";
+import { REVIEW_GATE_ENV } from "../src/sandbox/review-gate.ts";
+import { storedItem, type Item, type NewItem } from "../src/sessions/items.ts";
+
+const at = { sessionId: "s", seq: 0, createdAt: 0 };
+const stored = (item: NewItem) => storedItem(item, at);
+
+function evidence(sandboxId = "box", stdout = "nonce\n"): Item[] {
+  return [
+    stored({ kind: "ToolCall", tool: "execute", callId: "call", body: { sandbox_id: sandboxId } }),
+    stored({
+      kind: "ToolResult",
+      tool: "execute",
+      callId: "call",
+      isError: false,
+      text: `${stdout}\n[exit 0]\n\n[skill coding, loaded with the first computer call]`,
+      body: { code: 0, timedOut: false },
+    }),
+  ];
+}
+
+const patched = (item: Item, patch: Partial<Item> & { body?: Record<string, unknown> }): Item =>
+  ({ ...item, ...patch, body: { ...item.body, ...patch.body } }) as Item;
+
+test("provider execution requires correlated success on the exact sandbox", () => {
+  assert.doesNotThrow(() => assertSandboxExecution(evidence(), "box", "nonce\n"));
+  for (const patch of [
+    { tool: "read" },
+    { body: { background: true } },
+    { callId: "unrelated" },
+    { isError: true },
+    { body: { code: 1 } },
+    { body: { timedOut: true } },
+    { text: "wrong\n\n[exit 0]" },
+    { text: "nonce\n" },
+    { text: null, body: { stdout: "nonce\n" } },
+  ]) {
+    const [call, result] = evidence();
+    assert.throws(() => assertSandboxExecution([call!, patched(result!, patch)], "box", "nonce\n"));
+  }
+  assert.throws(() => assertSandboxExecution(evidence("other"), "box", "nonce\n"));
+  assert.throws(() => assertSandboxExecution([stored({ kind: "AgentMessage", text: "nonce" })], "box", "nonce\n"));
+});
+
+test("projected sandbox results require exact successful execution evidence", () => {
+  const [call, full] = evidence();
+  const result = { ...full!, body: {}, text: "nonce\n\n[exit 0]" };
+  assert.doesNotThrow(() => assertSandboxExecution([call!, result], "box", "nonce\n"));
+  for (const patch of [
+    { text: "nonce\n" },
+    { text: "nonce\n\n[exit 1]" },
+    { text: "nonce\n\n[exit 0 timed-out]" },
+    { text: "wrong\n\n[exit 0]" },
+    { text: "nonce\n\n[stderr]\nfailed\n[exit 0]" },
+    { isError: true },
+    { callId: "unrelated" },
+    { body: { code: 1 } },
+    { body: { timedOut: true } },
+    { body: { background: true } },
+  ]) {
+    assert.throws(() => assertSandboxExecution([call!, patched(result, patch)], "box", "nonce\n"));
+  }
+  assert.throws(() => assertSandboxExecution([result, call!], "box", "nonce\n"));
+});
+
+test("a failed provider execution reports what the execute call returned", () => {
+  const token = "eyJhbGciOiJIUzI1NiIsImtpZCI6ImsxIn0.eyJvcmdJZCI6InFhIn0.c2lnbmF0dXJlMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1u";
+  const [call, result] = evidence();
+  const failed = patched(result!, {
+    text: `${"x".repeat(500)}\n[stderr]\nproxy https://x:${token}@proxy.example.com refused\nProxy-Authorization: Basic eDpzZWNyZXQ=\n[exit 1]`,
+    body: { code: 1 },
+  });
+  assert.throws(
+    () => assertSandboxExecution([call!, failed], "box", "nonce\n"),
+    (error: Error) =>
+      error.message.includes('"code":1') &&
+      error.message.includes("@proxy.example.com refused") &&
+      error.message.includes("[exit 1]") &&
+      !error.message.includes("x".repeat(151)) &&
+      !error.message.includes("eyJvcmdJZCI6InFhIn0") &&
+      !error.message.includes("c2lnbmF0dXJl") &&
+      !error.message.includes("eDpzZWNyZXQ"),
+  );
+  assert.throws(() => assertSandboxExecution(evidence().slice(0, 1), "box", "nonce\n"), /no result recorded/);
+});
+
+test("every provider has its own parallel execution scenario", () => {
+  assert.deepEqual(sandboxProviders.toSorted(), [
+    "agent37",
+    "aws",
+    "do-managed-agents",
+    "e2b",
+    "local",
+    "modal",
+    "porter",
+    "render",
+    "smolmachines",
+    "sprites",
+    "superserve",
+  ]);
+  assert.equal(sandboxProviderScenarios.length, sandboxProviders.length);
+  assert.ok(sandboxProviderScenarios.every((s) => s.lane === "parallel" && s.tags?.includes("provider-execution")));
+});
+
+test("a provider scenario fails qualification when its provider is unavailable", async () => {
+  const ctx = {
+    freshChannel: async () => ({ id: "test" }),
+    core: {
+      withSignal() {
+        return this;
+      },
+      listSandboxes: async () => ({ providers: [], sandboxes: [] }),
+    },
+  } as unknown as Ctx;
+  await assert.rejects(sandboxProviderScenarios[0]!.run(ctx), /required sandbox provider .* is unavailable/);
+});
+
+for (const failExecution of [false, true]) {
+  test(`provider execution cleans up its sandbox after ${failExecution ? "failure" : "success"}`, async () => {
+    const actions: Record<string, unknown>[] = [];
+    let expected = "";
+    const ctx = {
+      env: { qaUserId: "UQA" },
+      marker: () => "owned-test-box",
+      freshChannel: async () => ({
+        id: "test",
+        mention: async () => "root",
+        waitForBotReply: async (_root: string, opts: { match: RegExp }) => {
+          if (failExecution) throw new Error("agent could not execute");
+          expected = `${REVIEW_GATE_ENV.GIT_CONFIG_VALUE_0}\n${opts.match.source}\n`;
+          return {};
+        },
+      }),
+      core: {
+        withSignal() {
+          return this;
+        },
+        listSandboxes: async () => ({
+          providers: [{ name: "sprites", actions: ["create", "retire"] }],
+          sandboxes: actions.some((a) => a.action === "create")
+            ? [{ id: "box", backend: "sprites", name: "owned-test-box" }]
+            : [],
+        }),
+        waitForChannelMembership: async (channel: string, actor: string) => {
+          assert.equal(channel, "test");
+          assert.equal(actor, "UQA");
+          assert.equal(actions.length, 0);
+        },
+        manageSandbox: async (_scope: string, body: Record<string, unknown>) => {
+          actions.push(body);
+          return { id: "box", backend: "sprites" };
+        },
+        findSessionTreeByThread: async () => ({ id: "session", items: evidence("box", expected) }),
+      },
+    } as unknown as Ctx;
+    const run = sandboxProviderScenarios.find((s) => s.name === "sandbox-execute-sprites")!.run(ctx);
+    if (failExecution) await assert.rejects(run, /agent could not execute/);
+    else await run;
+    assert.deepEqual(actions.slice(-2), [
+      { action: "default", sandboxId: null },
+      { action: "retire", sandboxId: "box" },
+    ]);
+  });
+}
+
+test("explicit provider selection retains strict coverage without treating deferred providers as failed skips", () => {
+  const selected = selectSandboxProviderScenarios("sprites,aws,local,smolmachines,e2b,modal");
+  assert.deepEqual(
+    selected.map((s) => s.name),
+    [
+      "sandbox-execute-sprites",
+      "sandbox-execute-aws",
+      "sandbox-execute-local",
+      "sandbox-execute-smolmachines",
+      "sandbox-execute-e2b",
+      "sandbox-execute-modal",
+    ],
+  );
+  assert.equal(selectSandboxProviderScenarios("all").length, 11);
+  assert.deepEqual(selectSandboxProviderScenarios(undefined), []);
+  for (const value of ["", "sprites,", "typo", "sprites,sprites", "all,sprites", "constructor", "__proto__"])
+    assert.throws(() => selectSandboxProviderScenarios(value));
+});
+
+test("a provider scenario does not create or execute a sandbox before directory readiness", async () => {
+  const backend = sandboxProviders[0]!;
+  const ctx = {
+    env: { qaUserId: "UQA" },
+    freshChannel: async () => ({ id: "test", mention: () => assert.fail("agent must not run") }),
+    core: {
+      withSignal() {
+        return this;
+      },
+      listSandboxes: async () => ({ providers: [{ name: backend, actions: ["create", "retire"] }] }),
+      waitForChannelMembership: async () => {
+        throw new Error("directory readiness expired");
+      },
+      manageSandbox: () => assert.fail("sandbox must not be created"),
+    },
+  } as unknown as Ctx;
+  await assert.rejects(sandboxProviderScenarios[0]!.run(ctx), /directory readiness expired/);
+});

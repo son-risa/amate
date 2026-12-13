@@ -1,0 +1,78 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  renderGatewayContext,
+  renderSandboxProviders,
+  sharedFilesSystemSection,
+} from "../src/core/orchestrator/prompt-blocks.ts";
+import {
+  deliveryMenu,
+  renderConversationRoster,
+  renderStandingObligations,
+} from "../src/core/orchestrator/prompt-blocks.ts";
+import type { GrantedHandle, CandidateDestination } from "../src/types.ts";
+import type { Cron, Webhook, Monitor } from "../src/triggers/types.ts";
+import type { DirectoryMember } from "../src/directory/directory-store.ts";
+import { personalScope } from "../src/types.ts";
+
+function checkOrder<T>(items: T[], render: (items: T[]) => string | null): void {
+  const before = structuredClone(items);
+  const expected = render(items);
+  assert.equal(render(items.toReversed()), expected);
+  assert.equal(render([...items.slice(3), ...items.slice(0, 3)]), expected);
+  assert.deepEqual(items, before);
+}
+
+test("prompt inventories keep identical bytes across permutations, including capped subsets", () => {
+  const ids = Array.from({ length: 105 }, (_, i) => `id-${String(i).padStart(3, "0")}`);
+  checkOrder<DirectoryMember>(
+    ids.map((id) => ({ principalId: id, displayName: "Same name", type: "internal" })),
+    renderConversationRoster,
+  );
+  checkOrder<CandidateDestination>(
+    ids.map((id) => ({ key: id, label: id, type: "slack", target: id })),
+    (items) => deliveryMenu(items, ids[5]),
+  );
+  checkOrder<GrantedHandle>(
+    ids.map((id) => ({
+      handlePath: `shared/${id}`,
+      ownerScopeId: personalScope("U1"),
+      fileId: id,
+      permission: "read",
+    })),
+    sharedFilesSystemSection,
+  );
+  const base = ids.map((id) => ({
+    id,
+    ownerScopeId: personalScope("U1"),
+    owner: "U1",
+    createdBy: "U1",
+    createdAt: 1,
+    enabled: true,
+  }));
+  checkOrder<Cron>(
+    base.map((b) => ({ ...b, schedule: { everyMs: 60_000 }, action: b.id })),
+    (items) => renderStandingObligations(items, [], []),
+  );
+  checkOrder<Webhook>(
+    base.map((b) => ({ ...b, action: b.id, verification: { scheme: "github" } })),
+    (items) => renderStandingObligations([], items, []),
+  );
+  checkOrder<Monitor>(
+    base.map((b) => ({ ...b, processId: b.id, command: b.id, threadRef: "t", cursor: 0, expiresAt: 100 })),
+    (items) => renderStandingObligations([], [], items),
+  );
+  assert.match(deliveryMenu([{ key: "x", label: "X", type: "slack", target: "x" }], "x"), /X \(default/);
+});
+
+test("environment and location facts are independent of discovery order", () => {
+  checkOrder(["sprites", "e2b", "modal", "smolmachines"], (items) => renderSandboxProviders(items, "modal"));
+  checkOrder(
+    [
+      ["thread", "t"],
+      ["channel", "c"],
+      ["team", "t"],
+    ],
+    (items) => renderGatewayContext("slack", { details: Object.fromEntries(items) }),
+  );
+});
