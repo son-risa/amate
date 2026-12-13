@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -17,6 +18,8 @@ import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../sr
 import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../src/auth/portal-identity.ts";
 import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
 import { scopeId } from "../src/types.ts";
+import { createPostgresAuditLog } from "../src/admin/postgres-audit-log.ts";
+import type { ServerDeps } from "../src/api/deps.ts";
 import { singleProcessDeps } from "./support/single-process.ts";
 import { createPostgresDirectoryStore } from "../src/directory/postgres-directory-store.ts";
 import { createPostgresSessionStore } from "../src/sessions/postgres-session-store.ts";
@@ -57,10 +60,13 @@ async function fixture() {
     sessions,
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
   } as unknown as Parameters<typeof createApp>[0]);
+  const auditLog = createPostgresAuditLog(testDatabaseUrl());
   const server: Server = createServer(app, {
     ...testCore(),
     replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
     signingSecret: SECRET,
+    auditLog,
+    runs: runStore,
   });
   server.listen(0);
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -70,13 +76,25 @@ async function fixture() {
     acl,
     directory,
     sessions,
+    auditLog,
     base,
     close: () => new Promise<void>((r) => server.close(() => r())),
   };
 }
 
-const capFor = (actorId: string, scope = scopeId("personal", actorId)) =>
-  mintCapabilityToken(
+const runs = new Map<string, { status: string; leaseExpiresAt: number; [field: string]: unknown }>();
+const runStore = { get: async (id: string) => runs.get(id) ?? null } as unknown as ServerDeps["runs"];
+const capFor = (actorId: string, scope = scopeId("personal", actorId), botActor?: boolean) => {
+  const runId = randomUUID();
+  runs.set(runId, {
+    status: "running",
+    sessionId: `turn:${runId}`,
+    attempts: 1,
+    leaseToken: "lease",
+    leaseExpiresAt: Date.now() + 600_000,
+    request: { actor: { id: actorId } },
+  });
+  return mintCapabilityToken(
     {
       actorId,
       scopeId: scope,
@@ -84,10 +102,16 @@ const capFor = (actorId: string, scope = scopeId("personal", actorId)) =>
       aud: CONTROL_PLANE_AUD,
       internalAudience: true,
       personAuthority: true,
+      ...(botActor ? { botActor: true } : {}),
       exp: Date.now() + CAPABILITY_TTL_MS,
+      runId,
+      threadRef: `turn:${runId}`,
+      runAttempt: 1,
+      runLeaseToken: "lease",
     },
     SECRET,
   );
+};
 
 const gitPerm = async (base: string, id: string, actor: string): Promise<{ status: number; permission?: string }> => {
   const r = await fetch(`${base}/v1/apps/${encodeURIComponent(id)}/git-url`, {
@@ -105,16 +129,13 @@ const gitUrl = async (base: string, id: string, actor: string): Promise<string> 
   return ((await r.json()) as { url: string }).url;
 };
 
-async function pushStatus(url: string): Promise<number> {
+async function pushStatus(url: string, capability: string): Promise<number> {
   const parsed = new URL(url);
-  const authorization = `Basic ${Buffer.from(`${decodeURIComponent(parsed.username)}:${decodeURIComponent(parsed.password)}`).toString("base64")}`;
-  parsed.username = "";
-  parsed.password = "";
   parsed.pathname += "/git-receive-pack";
   return (
     await fetch(parsed, {
       method: "POST",
-      headers: { authorization, "content-type": "application/x-git-receive-pack-request" },
+      headers: { "x-agent-capability": capability, "content-type": "application/x-git-receive-pack-request" },
       body: Buffer.alloc(0),
     })
   ).status;
@@ -145,10 +166,18 @@ async function setup() {
   return { f, d };
 }
 
-test("principalGitPermission: a member of the channel the app was created in gets write", async () => {
+test("principalGitPermission: a member of the channel the app was created in gets no git access without a share", async () => {
   const { f, d } = await setup();
   try {
     assert.equal((await gitPerm(f.base, d.id, "U1")).permission, "write");
+    assert.equal((await gitPerm(f.base, d.id, "U2")).status, 403);
+    await f.acl.grant(tenant, {
+      ownerScopeId: d.ownerScopeId,
+      ref: `deployment:${d.id}`,
+      granteeScopeId: scopeId("personal", "U2"),
+      permission: "write",
+      grantedBy: "U1",
+    });
     assert.equal((await gitPerm(f.base, d.id, "U2")).permission, "write");
     const headers = { "x-agent-capability": await capFor("U1", scopeId("channel", CH)) };
     const mk = (id: string, type: "internal" | "guest" = "internal") => ({ principalId: id, displayName: id, type });
@@ -160,6 +189,26 @@ test("principalGitPermission: a member of the channel the app was created in get
     assert.equal((await fetch(`${f.base}/v1/apps`, { headers })).status, 403);
     assert.equal((await fetch(`${f.base}/v1/apps/${d.id}/git-url`, { headers })).status, 403);
     assert.equal((await fetch(`${f.base}/v1/apps/${d.id}/archive`, { method: "POST", headers })).status, 403);
+  } finally {
+    await f.close();
+  }
+});
+
+test("the app's sharing guards the running app and its deployment git: a creation-channel member without a share is refused at every door", async () => {
+  const { f, d } = await setup();
+  try {
+    const member = await capFor("U2");
+    const ask = (path: string) => fetch(`${f.base}${path}`, { headers: { "x-agent-capability": member } });
+    const id = encodeURIComponent(d.id);
+    assert.equal((await ask(`/v1/apps/${id}/git-url`)).status, 403);
+    assert.equal((await ask(`/v1/apps/${id}/fetch?path=/`)).status, 404);
+    assert.equal((await ask(`/v1/apps/${id}`)).status, 404);
+    const listed = (await (await ask("/v1/apps")).json()) as { apps: Array<{ id: string }> };
+    assert.equal(
+      listed.apps.some((row) => row.id === d.id),
+      false,
+    );
+    assert.equal((await ask(`/v1/apps/${id}/git/info/refs?service=git-upload-pack`)).status, 403);
   } finally {
     await f.close();
   }
@@ -233,9 +282,26 @@ test("an explicit public-channel write grant retains write permission", async ()
   }
 });
 
-test("canManage: a member acting in the creation channel's context may rename", async () => {
+test("canManage: a member acting in the creation channel's context cannot rename without a write share", async () => {
   const { f, d } = await setup();
   try {
+    await assert.rejects(
+      f.deploy.deployOrUpdate({
+        ownerScopeId: scopeId("personal", "U2"),
+        createdBy: "U2",
+        renameFrom: d.name ?? d.id,
+        name: "renamed-by-teammate",
+        createdInScope: scopeId("channel", CH),
+      }),
+      /not authorized to manage/i,
+    );
+    await f.acl.grant(tenant, {
+      ownerScopeId: d.ownerScopeId,
+      ref: `deployment:${d.id}`,
+      granteeScopeId: scopeId("personal", "U2"),
+      permission: "write",
+      grantedBy: "U1",
+    });
     const renamed = await f.deploy.deployOrUpdate({
       ownerScopeId: scopeId("personal", "U2"),
       createdBy: "U2",
@@ -307,12 +373,22 @@ test("an org write grant gives active org members git write and manage authority
   }
 });
 
-test("removed channel members keep stale-session read reach but lose write and manage authority", async () => {
+test("removed channel members lose the git write and manage authority a channel write share gave them", async () => {
   const { f, d } = await setup();
   try {
     const session = await f.sessions.getOrCreateByThread("stale-channel-session", "channel", scopeId("channel", CH));
     await f.sessions.addParticipant(session.id, "U2");
+    await f.acl.grant(tenant, {
+      ownerScopeId: d.ownerScopeId,
+      ref: `deployment:${d.id}`,
+      granteeScopeId: scopeId("channel", CH),
+      permission: "write",
+      grantedBy: "U1",
+    });
+    assert.equal((await gitPerm(f.base, d.id, "U2")).permission, "write");
+    assert.equal(await f.deploy.canManageApp(d.id, { actorId: "U2" }, scopeId("personal", "U2")), true);
     const beforeRemovalUrl = await gitUrl(f.base, d.id, "U2");
+    const beforeRemovalCap = await capFor("U2");
     await f.directory.replaceChannels(
       [
         { channelId: CH, name: "built", isPrivate: true },
@@ -325,7 +401,11 @@ test("removed channel members keep stale-session read reach but lose write and m
     );
 
     assert.equal((await gitPerm(f.base, d.id, "U2")).status, 403);
-    assert.equal(await pushStatus(beforeRemovalUrl), 403, "a write URL minted before removal is revoked at push time");
+    assert.equal(
+      await pushStatus(beforeRemovalUrl, beforeRemovalCap),
+      403,
+      "a turn that got the URL before removal is refused at push time",
+    );
     assert.equal(await f.deploy.canManageApp(d.id, { actorId: "U2" }, scopeId("personal", "U2")), false);
 
     await f.acl.grant(tenant, {
@@ -368,21 +448,16 @@ test("a Slack bot's turn in the creation channel gets neither git write nor mana
       [{ channelId: CH, name: "built", isPrivate: true }],
       ["U1", "U2", "release-bot"].map((principalId) => ({ channelId: CH, principalId })),
     );
+    await f.acl.grant(tenant, {
+      ownerScopeId: d.ownerScopeId,
+      ref: `deployment:${d.id}`,
+      granteeScopeId: scopeId("channel", CH),
+      permission: "write",
+      grantedBy: "U1",
+    });
     const bot = {
       "content-type": "application/json",
-      "x-agent-capability": await mintCapabilityToken(
-        {
-          actorId: "release-bot",
-          scopeId: scopeId("channel", CH),
-          audienceScopeId: scopeId("channel", CH),
-          aud: CONTROL_PLANE_AUD,
-          internalAudience: true,
-          personAuthority: true,
-          botActor: true,
-          exp: Date.now() + CAPABILITY_TTL_MS,
-        },
-        SECRET,
-      ),
+      "x-agent-capability": await capFor("release-bot", scopeId("channel", CH), true),
     };
     const git = await fetch(`${f.base}/v1/apps/${encodeURIComponent(d.id)}/git-url`, { headers: bot });
     assert.equal(git.status === 200 ? ((await git.json()) as { permission: string }).permission : git.status, "read");
@@ -457,9 +532,22 @@ test("bot work that runs as a shared system actor cannot republish, open up or s
   }
 });
 
-test("authority follows the person: a creation-channel member manages the app from their DM (web routes + share); a non-member may not", async () => {
+test("authority follows the share: a creation-channel member cannot manage the app from their DM until the owner shares write; a non-member may not", async () => {
   const { f, d } = await setup();
   try {
+    const refused = await fetch(`${f.base}/v1/apps/${d.id}/name`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-agent-capability": await capFor("U2") },
+      body: JSON.stringify({ name: "renamed-from-dm" }),
+    });
+    assert.equal(refused.status, 403, await refused.text());
+    await f.acl.grant(tenant, {
+      ownerScopeId: d.ownerScopeId,
+      ref: `deployment:${d.id}`,
+      granteeScopeId: scopeId("personal", "U2"),
+      permission: "write",
+      grantedBy: "U1",
+    });
     const rename = await fetch(`${f.base}/v1/apps/${d.id}/name`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-agent-capability": await capFor("U2") },
@@ -487,6 +575,177 @@ test("authority follows the person: a creation-channel member manages the app fr
   }
 });
 
+test("archiving a deployment leaves an audit row — the one deploy* action that had none", async () => {
+  const f = await fixture();
+  try {
+    const d = await f.app.deploy({
+      ownerScopeId: scopeId("personal", "U1"),
+      createdBy: "U1",
+      entrypoint: "server.js",
+      files: [{ path: "server.js", data: "console.log('v1')" }],
+    });
+    const archived = await fetch(`${f.base}/v1/apps/${d.id}/archive`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-agent-capability": await capFor("U1") },
+      body: "{}",
+    });
+    assert.equal(archived.status, 200, await archived.text());
+
+    const rows = (await f.auditLog.events(tenant)).filter((e) => e.resource === d.id);
+    assert.deepEqual(
+      rows.map((e) => e.action),
+      ["deploy_archive"],
+      "destroying a running app is recorded; twelve deploy* actions existed and this was the one without a row",
+    );
+    assert.equal(rows[0]!.principalId, "U1", "the row names whoever archived it, not the deployment's creator");
+    assert.equal(rows[0]!.scopeLabel, scopeId("personal", "U1"));
+  } finally {
+    await f.close();
+  }
+});
+
+test("changing who may embed an app names the manager who changed it, not the app's creator", async () => {
+  const f = await fixture();
+  try {
+    const d = await f.app.deploy({
+      ownerScopeId: scopeId("personal", "U1"),
+      createdBy: "U1",
+      entrypoint: "server.js",
+      files: [{ path: "server.js", data: "console.log('v1')" }],
+    });
+    await f.acl.grant(tenant, {
+      ownerScopeId: d.ownerScopeId,
+      ref: `deployment:${d.id}`,
+      granteeScopeId: scopeId("personal", "U2"),
+      permission: "write",
+      grantedBy: "U1",
+    });
+    const changed = await fetch(`${f.base}/v1/apps/${d.id}/embed-ancestors`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-agent-capability": await capFor("U2") },
+      body: JSON.stringify({ embedAncestors: ["https://tools.example.com"] }),
+    });
+    assert.equal(changed.status, 200, await changed.text());
+    const rows = (await f.auditLog.events(tenant)).filter(
+      (e) => e.resource === d.id && e.action === "deploy_embed_ancestors_change",
+    );
+    assert.deepEqual(
+      rows.map((e) => e.principalId),
+      ["U2"],
+      "a manager other than the creator changed it, so the row names them",
+    );
+  } finally {
+    await f.close();
+  }
+});
+
+test("renaming, relabelling and keeping an app warm name the manager who did it; a signed rollback that names no one is refused", async () => {
+  const f = await fixture();
+  try {
+    const d = await f.app.deploy({
+      ownerScopeId: scopeId("personal", "U1"),
+      createdBy: "U1",
+      entrypoint: "server.js",
+      files: [{ path: "server.js", data: "console.log('v1')" }],
+    });
+    await f.app.redeploy(d.id, { entrypoint: "server.js", files: [{ path: "server.js", data: "console.log('v2')" }] });
+    await f.acl.grant(tenant, {
+      ownerScopeId: d.ownerScopeId,
+      ref: `deployment:${d.id}`,
+      granteeScopeId: scopeId("personal", "U2"),
+      permission: "write",
+      grantedBy: "U1",
+    });
+    const asU2 = async (path: string, body: unknown) => {
+      const r = await fetch(`${f.base}/v1/apps/${d.id}/${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-agent-capability": await capFor("U2") },
+        body: JSON.stringify(body),
+      });
+      assert.equal(r.status, 200, await r.text());
+    };
+    await asU2("name", { name: "renamed-by-u2" });
+    await asU2("display-name", { displayName: "Renamed by U2" });
+    await asU2("always-on", { alwaysOn: true });
+    const redeployPath = withSourceAuthNonce(`/v1/apps/${d.id}/redeploy`, SECRET);
+    const redeployBody = JSON.stringify({
+      entrypoint: "server.js",
+      files: [{ path: "server.js", data: "console.log('v3')" }],
+    });
+    const redeployed = await fetch(`${f.base}${redeployPath}`, {
+      method: "POST",
+      headers: {
+        ...signedHeaders(SECRET, "POST", redeployPath, redeployBody),
+        [PORTAL_IDENTITY_HEADER]: await mintPortalIdentity({ p: "U2", exp: Date.now() + 60_000 }, SECRET),
+      },
+      body: redeployBody,
+    });
+    assert.equal(redeployed.status, 200, await redeployed.text());
+    const body = JSON.stringify({ version: 1 });
+    const anonymousPath = withSourceAuthNonce(`/v1/apps/${d.id}/rollback`, SECRET);
+    const anonymous = await fetch(`${f.base}${anonymousPath}`, {
+      method: "POST",
+      headers: signedHeaders(SECRET, "POST", anonymousPath, body),
+      body,
+    });
+    assert.equal(anonymous.status, 403, await anonymous.text());
+    const path = withSourceAuthNonce(`/v1/apps/${d.id}/rollback`, SECRET);
+    const rolled = await fetch(`${f.base}${path}`, {
+      method: "POST",
+      headers: {
+        ...signedHeaders(SECRET, "POST", path, body),
+        [PORTAL_IDENTITY_HEADER]: await mintPortalIdentity({ p: "U2", exp: Date.now() + 60_000 }, SECRET),
+      },
+      body,
+    });
+    assert.equal(rolled.status, 200, await rolled.text());
+
+    const rows = (await f.auditLog.events(tenant)).filter((e) => e.resource === d.id && e.action.endsWith("_change"));
+    const by = Object.fromEntries(rows.map((e) => [e.action, e]));
+    for (const action of [
+      "deploy_rename_change",
+      "deploy_display_name_change",
+      "deploy_always_on_change",
+      "deploy_version_change",
+    ])
+      assert.equal(by[action]?.principalId, "U2", `${action} names the manager who acted, not the app's creator`);
+    assert.equal(JSON.parse(by["deploy_always_on_change"]!.detail ?? "{}").alwaysOn, true);
+    assert.equal(JSON.parse(by["deploy_version_change"]!.detail ?? "{}").version, 3);
+    const rollbacks = rows.filter((e) => e.action === "deploy_rollback_change");
+    assert.equal(rollbacks.length, 1, "the refused rollback leaves no row");
+    assert.equal(rollbacks[0]!.principalId, "U2");
+    assert.deepEqual(JSON.parse(rollbacks[0]!.detail ?? "{}"), { version: 1 });
+  } finally {
+    await f.close();
+  }
+});
+
+test("someone who cannot manage an app cannot change who may embed it, and the app keeps its embed list", async () => {
+  const f = await fixture();
+  try {
+    const d = await f.app.deploy({
+      ownerScopeId: scopeId("personal", "U1"),
+      createdBy: "U1",
+      entrypoint: "server.js",
+      files: [{ path: "server.js", data: "console.log('v1')" }],
+    });
+    const change = async (actor: string) =>
+      fetch(`${f.base}/v1/apps/${d.id}/embed-ancestors`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-agent-capability": await capFor(actor) },
+        body: JSON.stringify({ embedAncestors: ["https://tools.example.com"] }),
+      });
+    const refused = await change("U3");
+    assert.equal(refused.status, 403);
+    assert.equal(((await refused.json()) as { error: string }).error, "forbidden");
+    assert.equal((await f.deploy.getApp(d.id))?.embedAncestors, undefined);
+    assert.equal((await change("U1")).status, 200);
+    assert.deepEqual((await f.deploy.getApp(d.id))?.embedAncestors, ["https://tools.example.com"]);
+  } finally {
+    await f.close();
+  }
+});
+
 test("app detail carries the same sharing and ownership fields as its list row", async () => {
   const { f, d } = await setup();
   try {
@@ -501,6 +760,13 @@ test("app detail carries the same sharing and ownership fields as its list row",
     };
     const owner = await read("U1");
     assert.deepEqual([owner.canShare, owner.ownedByCreator, owner.ownerName], [true, true, "U1"]);
+    await f.acl.grant(tenant, {
+      ownerScopeId: d.ownerScopeId,
+      ref: `deployment:${d.id}`,
+      granteeScopeId: scopeId("personal", "U2"),
+      permission: "write",
+      grantedBy: "U1",
+    });
     const member = await read("U2");
     assert.deepEqual([member.manage, member.canShare], [true, false]);
   } finally {

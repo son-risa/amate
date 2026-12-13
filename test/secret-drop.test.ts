@@ -103,6 +103,7 @@ describe("SecretDropStore", () => {
 
 describe("fireDropResolution", () => {
   const depsWith = (run: (req: TurnRequest) => Promise<TurnResult>) => ({
+    managesScope: async () => false,
     deliveries: createDeliveryStore(),
     idempotency: createIdempotencyStore(testMap<IdempotencyRecord>()),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
@@ -158,6 +159,7 @@ describe("fireDropResolution", () => {
   it("enqueues a fallback delivery when the resume turn doesn't land (drop is single-use, no sweep)", async () => {
     const deliveries = createDeliveryStore();
     const deps = {
+      managesScope: async () => false,
       deliveries,
       idempotency: createIdempotencyStore(testMap<IdempotencyRecord>()),
       identity: createIdentityService(testMap(), { externalMembers: testMap() }),

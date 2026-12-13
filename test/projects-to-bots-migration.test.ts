@@ -14,7 +14,7 @@ import {
 import { createPostgresMapFactory } from "../src/persistence/durable-map.ts";
 import { createPostgresAdvisoryLock } from "../src/persistence/advisory-lock.ts";
 import { createPostgresPersonaStore } from "../src/personas/persona-store.ts";
-import { createPersonaService } from "../src/personas/persona-service.ts";
+import { createPersonaService, type PersonaService } from "../src/personas/persona-service.ts";
 import { createPostgresTeamStore } from "../src/teams/teams.ts";
 import { createPostgresSessionStore } from "../src/sessions/postgres-session-store.ts";
 import { createPostgresUserStore } from "../src/identity/user-store.ts";
@@ -44,7 +44,7 @@ import {
 import { ownerPersona, runTrigger } from "../src/triggers/run-trigger.ts";
 import { conversationScope } from "../src/resolution/resolution-service.ts";
 import { DEFAULT_MEMORY_POLICY, recallMemoryScopes } from "../src/memory/policy.ts";
-import { actsAsScope, personalScope, type ScopeId, type TurnRequest } from "../src/types.ts";
+import { actsAsScope, parseScopeId, personalScope, type ScopeId, type TurnRequest } from "../src/types.ts";
 import { ambientTenant, withTenant } from "../src/tenants/context.ts";
 import { hashId } from "../src/util/crypto.ts";
 import { legacySandboxId } from "../src/sandbox/sandbox-resource-upgrade.ts";
@@ -85,6 +85,10 @@ const HIST_COLS = new Set([
 ]);
 
 const ps = (id: string): ScopeId => `group:web-project-${id}` as ScopeId;
+const writesPersona =
+  (personas: Pick<PersonaService, "role">) =>
+  async (principalId: string, scope: ScopeId): Promise<boolean> =>
+    ["owner", "write"].includes((await personas.role(principalId, parseScopeId(scope).ref)) ?? "");
 const qi = (n: string) => `"${n.replaceAll('"', '""')}"`;
 const js = (v: unknown) => JSON.stringify(v).replaceAll("'", "''");
 const lines = (s: string) =>
@@ -1386,6 +1390,7 @@ SELECT to_regclass('public.project_bot_map') IS NULL WHERE $1::uuid IS NOT NULL 
         asks: maps.map<KeychainAsk>("keychain_asks"),
         key: KC_KEY,
         lock: createPostgresAdvisoryLock(h.app),
+        ownerActive: async () => true,
       });
       const idSvc = createIdentityService(maps.map<DeactivationRecord>("deactivated_principals"), {
         externalMembers: maps.map<ExternalMember>("external_members"),
@@ -1424,6 +1429,7 @@ SELECT to_regclass('public.project_bot_map') IS NULL WHERE $1::uuid IS NOT NULL 
             } as never,
             identity: idSvc,
             personas,
+            managesScope: writesPersona(personas),
             run: async (r: TurnRequest) => ((cap = r), { status: "ok" as const, reply: "Done." }),
           };
           const out = await runTrigger(deps, {
@@ -1529,6 +1535,7 @@ SELECT to_regclass('public.project_bot_map') IS NULL WHERE $1::uuid IS NOT NULL 
           isActive: (p) => p !== rev && p !== "U01REV",
           memberOf: async () => [],
         });
+        let runs = 0;
         const out = await runTrigger(
           {
             deliveries: { enqueue: async () => ({ id: "d1", deduped: false }) } as never,
@@ -1537,8 +1544,8 @@ SELECT to_regclass('public.project_bot_map') IS NULL WHERE $1::uuid IS NOT NULL 
               committed: async () => false,
             } as never,
             identity: idSvc,
-            personas,
-            run: async () => ({ status: "ok" as const, reply: "nope" }),
+            managesScope: writesPersona(personas),
+            run: async () => ((runs += 1), { status: "ok" as const, reply: "nope" }),
           },
           {
             owner: C,
@@ -1549,8 +1556,8 @@ SELECT to_regclass('public.project_bot_map') IS NULL WHERE $1::uuid IS NOT NULL 
             personaId: pAuto,
           },
         );
-        assert.equal(out.authzFailed, true);
-        assert.equal(out.ran, false);
+        assert.deepEqual([out.authzFailed, out.ownerLeft, runs], [true, true, 0]);
+        assert.match(out.note ?? "", /run skipped/);
       });
       await maps.pool.close();
       await assertClean(h.owner, t.tid);

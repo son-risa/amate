@@ -15,6 +15,7 @@ import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../sr
 import { testConfig } from "./support/test-config.ts";
 import { createPostgresReplayDedupe } from "../src/auth/replay-dedupe.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
+import { signRequest } from "../src/auth/source-auth.ts";
 import type { Item } from "../src/sessions/items.ts";
 import { freePort } from "../scripts/dev/lib/proc.ts";
 import { signOffs } from "./support/signed-off-action.ts";
@@ -366,6 +367,14 @@ describe("agent conversations self-API", async () => {
     const { conversation } = (await res.json()) as { conversation: { title: string | null; pinned: boolean } };
     assert.equal(conversation.title, "Launch plan");
     assert.equal(conversation.pinned, true);
+  });
+
+  it("a server-signed call without a capability token is not answered as an agent's conversation list", async () => {
+    const ts = Math.floor(Date.now() / 1000);
+    const res = await fetch(`${base}/v1/conversations`, {
+      headers: { "x-timestamp": String(ts), "x-signature": signRequest(SECRET, ts, "GET\n/v1/conversations\n") },
+    });
+    assert.equal(res.status, 401);
   });
 
   it("inspects own fire sessions from a DM, not from shared rooms or for other users", async () => {

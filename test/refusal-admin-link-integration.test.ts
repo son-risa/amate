@@ -1,3 +1,4 @@
+import { translator } from "../src/util/i18n.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
@@ -115,7 +116,7 @@ test("a failed turn surfaces a refusal whose admin link points at the real sessi
   assert.notEqual(got?.result?.sessionId, threadRef);
   assert.equal(got?.result?.adminUrl, `${ADMIN}/settings/history/s/${session!.id}`);
 
-  const note = refusalNote(got!.result!, "channel");
+  const note = refusalNote(got!.result!, "channel", translator("en"));
   console.log("\n  Slack would post:\n  " + note + "\n");
   assert.equal(note.split("Full error: ")[1], `${ADMIN}/settings/history/s/${session!.id} Try again, or DM me.`);
   assert.doesNotMatch(note, /ch:C_UUID_FIXTURE/, "the link must not contain the threadRef");

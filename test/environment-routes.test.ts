@@ -95,6 +95,93 @@ describe("environment verbs (list / create / attach, owner-gated)", async () => 
     assert.equal(body.ownerActorId, "U-owner");
   });
 
+  it("list shows only what the asking person can see: their own environments, and attachments in conversations they are in", async () => {
+    await built.directory.replaceChannels(
+      [
+        { channelId: "C-eng", name: "eng", isPrivate: false },
+        { channelId: "C-secret", name: "secret", isPrivate: true },
+      ],
+      [
+        { channelId: "C-eng", principalId: "U-owner" },
+        { channelId: "C-secret", principalId: "U-owner" },
+      ],
+    );
+    const secretCap = await mintCapabilityToken(
+      { actorId: "U-owner", scopeId: scopeId("channel", "C-secret"), exp: Date.now() + CAPABILITY_TTL_MS },
+      SECRET,
+    );
+    assert.equal(
+      (await post("/v1/environments/attach", { name: "prod" }, { "x-agent-capability": secretCap })).status,
+      200,
+    );
+    assert.equal(
+      (await post("/v1/environments", { name: "other-box" }, { "x-agent-capability": await cap("U-other") })).status,
+      200,
+    );
+    const listFor = async (actorId: string) =>
+      ((await (await get("/v1/environments", { "x-agent-capability": await cap(actorId) })).json()) as any)
+        .environments as Array<{ name: string; attachedScopes: string[] }>;
+
+    const owner = await listFor("U-owner");
+    assert.deepEqual(owner.find((e) => e.name === "prod")?.attachedScopes.sort(), [
+      scopeId("channel", "C-eng"),
+      scopeId("channel", "C-secret"),
+    ]);
+    assert.equal(
+      owner.find((e) => e.name === "other-box"),
+      undefined,
+    );
+
+    const stranger = await listFor("U-stranger");
+    assert.equal(
+      stranger.find((e) => e.name === "other-box"),
+      undefined,
+    );
+    assert.ok(!JSON.stringify(stranger).includes("C-secret"), "a private channel the stranger is not in stays hidden");
+
+    const other = await listFor("U-other");
+    assert.deepEqual(
+      other.find((e) => e.name === "other-box"),
+      { id: scopeId("personal", "U-other"), name: "other-box", ownerActorId: "U-other", attachedScopes: [] },
+    );
+    assert.ok(!JSON.stringify(other).includes("C-secret"));
+  });
+
+  it("someone in an attached public channel does not learn the private channel an environment was created in", async () => {
+    await built.directory.replaceChannels(
+      [
+        { channelId: "C-eng", name: "eng", isPrivate: false },
+        { channelId: "C-secret", name: "secret", isPrivate: true },
+      ],
+      [
+        { channelId: "C-eng", principalId: "U-owner" },
+        { channelId: "C-eng", principalId: "U-viewer" },
+        { channelId: "C-secret", principalId: "U-owner" },
+      ],
+    );
+    const ownerIn = (channel: string) =>
+      mintCapabilityToken(
+        { actorId: "U-owner", scopeId: scopeId("channel", channel), exp: Date.now() + CAPABILITY_TTL_MS },
+        SECRET,
+      );
+    assert.equal(
+      (await post("/v1/environments", { name: "vault" }, { "x-agent-capability": await ownerIn("C-secret") })).status,
+      200,
+    );
+    assert.equal(
+      (await post("/v1/environments/attach", { name: "vault" }, { "x-agent-capability": await ownerIn("C-eng") }))
+        .status,
+      200,
+    );
+    const res = await get("/v1/environments", { "x-agent-capability": await cap("U-viewer") });
+    const { environments } = (await res.json()) as any;
+    assert.deepEqual(
+      environments.find((e: any) => e.name === "vault"),
+      { name: "vault", ownerActorId: "U-owner", attachedScopes: [scopeId("channel", "C-eng")] },
+    );
+    assert.ok(!JSON.stringify(environments).includes("C-secret"));
+  });
+
   it("attach to an unknown environment is a 404", async () => {
     const res = await post(
       "/v1/environments/attach",

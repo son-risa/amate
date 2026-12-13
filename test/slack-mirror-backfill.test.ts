@@ -6,6 +6,7 @@ import { createTurnStream } from "../src/runs/turn-stream.ts";
 import type { BotIdentity } from "../src/slack/directory.ts";
 import { registerSlackEvents } from "../src/slack/events.ts";
 import { createDeduper } from "../src/slack/lib.ts";
+import { translatorFor } from "../src/util/i18n.ts";
 import { createPostgresSurfaceCache } from "../src/surface-cache/surface-cache.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
 
@@ -179,6 +180,7 @@ test("the bot joining a channel backfills it once, and a failed pull never block
     deduper: createDeduper(),
     externalParticipantsEnabled: async () => true,
     allowActor: () => true,
+    t: translatorFor("en-US"),
     backfillHistory: async (_client, channel) => {
       pulled.push(channel);
       if (channel === "C2") throw new Error("rate limited");

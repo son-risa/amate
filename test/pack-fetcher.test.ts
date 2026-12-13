@@ -127,9 +127,21 @@ test("resolveRef returns the default-branch HEAD and sees a pinned pack's line a
 test("resolveRef resolves a branch ref to that branch's HEAD", async () => {
   const { dir } = makeSourceRepo();
   try {
-    const branch = gitOut(dir, "rev-parse", "--abbrev-ref", "HEAD");
+    const main = gitOut(dir, "rev-parse", "--abbrev-ref", "HEAD");
     const head = gitOut(dir, "rev-parse", "HEAD");
-    assert.equal(await createGitFetcher({ allowLocalRepos: true }).resolveRef(src({ url: dir, ref: branch })), head);
+    assert.equal(await createGitFetcher({ allowLocalRepos: true }).resolveRef(src({ url: dir, ref: main })), head);
+    gitOut(dir, "checkout", "-q", "-b", "side");
+    writeFileSync(join(dir, "skills", "demo", "side.md"), "side");
+    gitOut(dir, "add", "-A");
+    gitOut(dir, "commit", "-q", "-m", "side");
+    const sideTip = gitOut(dir, "rev-parse", "HEAD");
+    gitOut(dir, "checkout", "-q", main);
+    assert.notEqual(sideTip, head);
+    assert.equal(
+      await createGitFetcher({ allowLocalRepos: true }).resolveRef(src({ url: dir, ref: "side" })),
+      sideTip,
+      "a branch other than the checked-out one resolves to its own tip, not HEAD",
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -335,5 +347,30 @@ test("accepts a public IPv6-literal repository without DNS resolution", async ()
     assert.equal(env.GIT_CONFIG_VALUE_1, "");
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a failed fetch never shows the pack token in its error", async () => {
+  const bin = mkdtempSync(join(tmpdir(), "qm-fake-git-"));
+  const fakeGit = join(bin, "git");
+  writeFileSync(fakeGit, '#!/bin/sh\nenv >&2\necho "$@" >&2\nexit 128\n');
+  chmodSync(fakeGit, 0o755);
+  const secret = "pack-token-do-not-leak";
+  try {
+    const fetcher = createGitFetcher({
+      allowLocalRepos: true,
+      gitBin: fakeGit,
+      resolveAuth: async () => ({ headers: { Authorization: `Bearer ${secret}` }, secret }),
+    });
+    const failure = await fetcher.fetch(src({ url: "/tmp/qm-no-such-repo", ref: "" })).then(
+      () => null,
+      (e: unknown) => e as Error & { stdout?: string; stderr?: string },
+    );
+    assert.ok(failure, "the fake git fails the fetch");
+    const shown = [failure.message, failure.stdout ?? "", failure.stderr ?? "", String(failure.cause ?? "")].join("\n");
+    assert.ok(!shown.includes(secret), "the token is not in the error");
+    assert.match(shown, /\*\*\*/);
+  } finally {
+    rmSync(bin, { recursive: true, force: true });
   }
 });

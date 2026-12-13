@@ -53,3 +53,35 @@ test("a just-recorded event is immediately visible to tail (read-your-write)", a
     ["grant"],
   );
 });
+
+test("tail can ask for the runs named in the detail, and a row holding no JSON is simply not one of them", async () => {
+  const log = createPostgresAuditLog(testDatabaseUrl());
+  const s = scopeId("personal", "U1");
+  const row = (at: number, detail?: string): void =>
+    log.record(testTenant, {
+      at,
+      principalId: "U1",
+      action: "skills.use",
+      resource: "alpha",
+      scopeLabel: s,
+      ...(detail ? { detail } : {}),
+    });
+  row(1, JSON.stringify({ runId: "run-1", via: "read" }));
+  row(2, JSON.stringify({ runId: "run-2", via: "exec" }));
+  row(3, "not json at all");
+  row(4, "{oops");
+  row(5);
+
+  const picked = await log.tail(testTenant, { limit: 100, runIds: ["run-1"] });
+  assert.deepEqual(
+    picked.map((e) => e.at),
+    [1],
+    "without this filter every use in the store spends the log's budget",
+  );
+  assert.deepEqual(
+    await log.tail(testTenant, { limit: 100, runIds: [] }),
+    [],
+    "naming no run must not mean naming every run",
+  );
+  assert.equal((await log.tail(testTenant, { limit: 100 })).length, 5, "no runIds is unfiltered");
+});

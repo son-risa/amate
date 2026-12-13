@@ -46,6 +46,7 @@ async function fixture(run: (request: TurnRequest) => Promise<TurnResult>) {
     expiresAt: Date.now() + 60_000,
   };
   const deps: AskResolutionDeps = {
+    managesScope: async () => false,
     deliveries,
     idempotency,
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
@@ -111,6 +112,7 @@ test("a concurrent sweep cannot mark an in-flight resume notified before it fini
   const asks = testMap<KeychainAsk>();
   await asks.put(f.ask.id, f.ask);
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),

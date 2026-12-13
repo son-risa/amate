@@ -58,7 +58,8 @@ async function cronReplyInto(
     desktop: async () => ["Alice@example.com"],
     ...(send ? { push: send } : {}),
   });
-  for (let instance = 0; instance < 2; instance++) watchReplyNotices({ bus, sessions, send: sendNotices });
+  for (let instance = 0; instance < 2; instance++)
+    watchReplyNotices({ bus, sessions, readersOf: async () => () => true, send: sendNotices });
   const reply = async (text: string) => {
     await deliveries.enqueue({
       destination: { type: "web", target: threadRef, audienceScopeId: SCOPE },
@@ -238,6 +239,109 @@ test("a claimed reply is pushed to the person's iPhones over APNs, and a dead de
     threadRef,
   });
   assert.deepEqual((await devices.all()).map((d) => d.token).sort(), ["aaaa", "cccc"]);
+});
+
+test("a reply whose readers could not be checked is notified on the next attempt instead of lost", async () => {
+  const sessions = createPostgresSessionStore(testDatabaseUrl());
+  const bus: SessionStateBus = createMemoryEventBus<SessionStateEvent>("test");
+  const deliveries = withWebTranscriptDeliveries(createDeliveryStore(), sessions, testRuns(), bus);
+  const threadRef = `web:alice@example.com:${randomUUID()}`;
+  const session = await sessions.getOrCreateByThread(threadRef, "dm", SCOPE, undefined, "web");
+  for (const who of ["alice@example.com", "bob@example.com"]) await sessions.addParticipant(session.id, who);
+  const shown: SessionStateEvent[] = [];
+  bus.subscribe((event) => void (event.state === "notify" && shown.push(event)));
+  let failures = 1;
+  const readersOf = async () => {
+    if (failures-- > 0) throw new Error("transient database error");
+    return () => true;
+  };
+  watchReplyNotices({ bus, sessions, readersOf, send: createNoticeSender({ bus, desktop: async () => "everyone" }) });
+  await deliveries.enqueue({
+    destination: { type: "web", target: threadRef, audienceScopeId: SCOPE },
+    text: "hello",
+    idempotencyKey: randomUUID(),
+    provenance: {
+      trigger: "cron",
+      surface: "cron",
+      fireKey: `agent:main:cron:c1:${randomUUID()}`,
+      sourceScopeId: SCOPE,
+      sourceThreadRef: "agent:main:cron:c1",
+    },
+  });
+  await deliveries.pending("web");
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(shown.length, 0);
+  bus.emit({ threadRef, sessionId: session.id, state: "idle", at: Date.now() });
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.deepEqual(shown.map(({ participants, notice }) => [participants, notice?.body]).sort(), [
+    [["alice@example.com"], "hello"],
+    [["bob@example.com"], "hello"],
+  ]);
+});
+
+test("every APNs delivery leaves one log line with its session, device prefix, environment and answer", async (t) => {
+  const devices = testMap<ApnsDeviceRecord>(["principalId"]);
+  const refusals: Record<string, [number, string]> = {
+    bbbb2222ffff: [410, "Unregistered"],
+    cccc3333ffff: [429, "TooManyRequests"],
+  };
+  const sender: ApnsSender = {
+    send: async (notification) => {
+      if (notification.deviceToken === "dddd4444ffff") throw new Error("socket hang up");
+      const refusal = refusals[notification.deviceToken];
+      if (!refusal) return { notification, statusCode: 200, headers: {} };
+      throw new ApnsError({
+        statusCode: refusal[0],
+        notification,
+        response: { reason: refusal[1], timestamp: 0 },
+      });
+    },
+  };
+  const push = createApnsPush({
+    devices,
+    activity: testMap<WebActivityRecord>(),
+    held: testMap<AddressedReplyNotice>(),
+    unread: async (pairs) => pairs.map(() => true),
+    key: { keyId: "KEY123", teamId: "TEAM456", privateKey: "unused" },
+    senders: { development: sender, production: sender },
+  });
+  await push.register("alice@example.com", {
+    token: "aaaa1111ffff",
+    topic: "org.example.qm",
+    environment: "production",
+  });
+  await push.register("alice@example.com", {
+    token: "bbbb2222ffff",
+    topic: "org.example.qm",
+    environment: "development",
+  });
+  await push.register("bob@example.com", { token: "cccc3333ffff", topic: "org.example.qm", environment: "production" });
+  await push.register("dave@example.com", {
+    token: "dddd4444ffff",
+    topic: "org.example.qm",
+    environment: "production",
+  });
+  const lines: string[] = [];
+  t.mock.method(console, "log", (line: string) => void lines.push(line));
+  t.mock.method(console, "warn", (line: string) => void lines.push(line));
+  const notice = { sessionId: "s-1", title: "Standups", body: "Standup in 10 minutes" };
+  await assert.rejects(
+    push.send(
+      ["alice@example.com", "bob@example.com", "carol@example.com", "dave@example.com"].map((principalId) => ({
+        principalId,
+        threadRef: "t-1",
+        notice,
+      })),
+    ),
+    /APNs failed for 2 of 4 deliveries/,
+  );
+  assert.deepEqual(lines.sort(), [
+    "[apns] session s-1 for carol@example.com: no registered device",
+    "[apns] session s-1 to device aaaa1111… of alice@example.com (production, topic org.example.qm): 200",
+    "[apns] session s-1 to device bbbb2222… of alice@example.com (development, topic org.example.qm): 410 Unregistered, forgetting the device",
+    "[apns] session s-1 to device cccc3333… of bob@example.com (production, topic org.example.qm): 429 TooManyRequests",
+    "[apns] session s-1 to device dddd4444… of dave@example.com (production, topic org.example.qm): socket hang up",
+  ]);
 });
 
 test("while a person uses QM on the web a plain reply skips their iPhone, and a mention or approval waits until they go quiet unless they read it first", async () => {

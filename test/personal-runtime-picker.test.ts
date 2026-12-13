@@ -119,3 +119,34 @@ test("personal picker keeps org restrictions and shared-scope caller isolation",
     await s.close();
   }
 });
+
+test("the channel header pin answers only for the caller's own scope or one they belong to, and a refused change keeps the pin", async () => {
+  const built = buildApp(testConfig());
+  const server = createInsecureTestServer(built.app, { ...testCore(), config: built.config });
+  server.listen(0);
+  const base = `http://localhost:${(server.address() as AddressInfo).port}`;
+  try {
+    await built.directory.replaceGroups([{ groupId: "room", principalId: "U1" }]);
+    const read = (user: string, scope: string) =>
+      fetch(`${base}/v1/channel-header-pin?principalId=${user}&scopeId=${encodeURIComponent(scope)}`);
+    const write = (user: string, scope: string) =>
+      fetch(`${base}/v1/channel-header-pin`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ principalId: user, scopeId: scope, on: true }),
+      });
+    assert.equal((await read("U1", "personal:U1")).status, 200);
+    assert.equal((await read("U1", "group:room")).status, 200);
+    assert.equal((await read("U2", "personal:U1")).status, 403);
+    assert.equal((await read("U2", "group:room")).status, 403);
+    assert.equal((await read("U1", "org:default-org")).status, 403);
+    assert.equal((await write("U2", "personal:U1")).status, 403);
+    assert.equal((await write("U2", "group:room")).status, 403);
+    assert.equal(await built.config.getChannelHeaderPinOverrideDurable("personal:U1"), null);
+    assert.equal(await built.config.getChannelHeaderPinOverrideDurable("group:room"), null);
+    assert.equal((await write("U1", "group:room")).status, 200);
+    assert.equal(await built.config.getChannelHeaderPinOverrideDurable("group:room"), true);
+  } finally {
+    await new Promise<void>((r) => server.close(() => r()));
+  }
+});

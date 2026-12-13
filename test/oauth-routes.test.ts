@@ -19,6 +19,7 @@ import {
 } from "../src/connectors/oauth.ts";
 import { createEnvSecretSource } from "../src/credentials/secret-source.ts";
 import { testConfig } from "./support/test-config.ts";
+import type { AuditLog } from "../src/audit/audit-log.ts";
 import { browserSessionCookie, browserSessionDeps, signedPortalHeaders } from "./support/browser-session.ts";
 
 const SECRET = "oauth-route-test-secret".repeat(3);
@@ -49,7 +50,7 @@ async function startGoogleState(base: string, principalId = "U1"): Promise<strin
 
 function start(
   fetchImpl: FetchLike,
-  opts: { oauthEnv?: NodeJS.ProcessEnv } = {},
+  opts: { oauthEnv?: NodeJS.ProcessEnv; auditLog?: AuditLog } = {},
 ): { base: string; built: Core; close: () => Promise<void> } {
   const built = buildApp(
     testConfig({
@@ -61,6 +62,7 @@ function start(
     ...browserSessionDeps,
     signingSecret: SECRET,
     resolveClient: withPublicOAuthClients(createSecretClientResolver(createEnvSecretSource(opts.oauthEnv ?? oauthEnv))),
+    ...(opts.auditLog ? { auditLog: opts.auditLog } : {}),
     oauthFetch: fetchImpl,
   });
   server.listen(0);
@@ -332,6 +334,63 @@ test("authorize state stays inside the tightest provider limit and still carries
       redirect: "manual",
     });
     assert.equal(replayed.status, 400, "the state is single-use");
+  } finally {
+    await srv.close();
+  }
+});
+
+const refuseOn = (action: string): AuditLog => ({
+  record: (_tenant, e) => {
+    if (e.action === action) throw new Error("audit sink is down");
+  },
+  events: async () => [],
+  tail: async () => [],
+});
+
+const exchangeOk: FetchLike = async () => ({
+  ok: true,
+  status: 200,
+  json: async () => ({ access_token: "at-google", refresh_token: "rt-google", expires_in: 3600 }),
+});
+
+test("a refusing audit sink does not make the start route report the provider as unconfigured", async () => {
+  const srv = start(exchangeOk, { auditLog: refuseOn("connector.oauth.start") });
+  try {
+    const redirectUri = `${srv.base}/v1/connectors/oauth/google/callback`;
+    const path = `/v1/connectors/oauth/google/start?principalId=U8&redirectUri=${encodeURIComponent(redirectUri)}`;
+    const res = await fetch(`${srv.base}${path}`, { headers: sign("GET", path) });
+    assert.notEqual(
+      ((await res.json()) as { error?: string }).error,
+      "oauth_not_configured",
+      "the provider is configured; a refusing audit sink must not be reported as a missing client",
+    );
+  } finally {
+    await srv.close();
+  }
+});
+
+test("a refusing audit sink does not make the callback report a connection that stands as a failed exchange", async () => {
+  const srv = start(exchangeOk, { auditLog: refuseOn("connector.oauth.connected") });
+  try {
+    const redirectUri = `${srv.base}/v1/connectors/oauth/google/callback`;
+    const startPath = `/v1/connectors/oauth/google/start?principalId=U7&redirectUri=${encodeURIComponent(redirectUri)}`;
+    const startRes = await fetch(`${srv.base}${startPath}`, { headers: sign("GET", startPath) });
+    assert.equal(startRes.status, 200, "this sink refuses only the connected row, so the start route is untouched");
+    const state = new URL(((await startRes.json()) as { authorizeUrl: string }).authorizeUrl).searchParams.get("state");
+    assert.ok(state);
+
+    const callbackPath = `/v1/connectors/oauth/google/callback?code=code-7&state=${encodeURIComponent(state)}`;
+    const callbackRes = await fetch(`${srv.base}${callbackPath}`, { headers: signAs(callbackPath, "U7") });
+    assert.equal(
+      await srv.built.connectorTokens.connectorAccessToken("gmail.googleapis.com", "U7"),
+      "at-google",
+      "the tokens are written before the row, so the connection stands whatever the sink does",
+    );
+    assert.notEqual(
+      ((await callbackRes.json()) as { error?: string }).error,
+      "oauth_callback_failed",
+      "the exchange succeeded and the tokens are stored; a refusing audit sink must not be reported as a failed callback",
+    );
   } finally {
     await srv.close();
   }

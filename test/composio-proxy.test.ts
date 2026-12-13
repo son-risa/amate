@@ -37,6 +37,7 @@ const proxied = (data: unknown, status = 200, headers: Record<string, string> = 
 
 async function fixture() {
   const keychain = createKeychain({
+    ownerActive: async () => true,
     creds: testMap(),
     grants: testMap(),
     asks: testMap(),
@@ -132,6 +133,25 @@ test("forwards a raw request through the caller's only matching connection and r
     method: "POST",
     body: { message: { raw: "abc" } },
   });
+});
+
+test("ending the run during account lookup prevents the raw request", async () => {
+  const f = await fixture();
+  const original = f.deps.composioFetch!;
+  f.deps.composioFetch = (async (...args: Parameters<typeof fetch>) => {
+    const response = await original(...args);
+    f.deps.runs = { get: async () => ({ status: "done" }) } as unknown as ServerDeps["runs"];
+    return response;
+  }) as typeof fetch;
+  f.replies.push(accounts(gmail), proxied({ id: "r1" }));
+  const result = await f.send({
+    method: "POST",
+    url: "https://gmail.googleapis.com/gmail/v1/users/me/drafts",
+    body: {},
+  });
+  assert.equal(result.status, 403);
+  assert.equal(f.calls.length, 1);
+  assert.doesNotMatch(f.calls[0]!.url, /execute\/proxy/);
 });
 
 test("provider errors keep their own status and body", async () => {
@@ -240,6 +260,7 @@ test("only an app's own API hosts are reachable, and only with that app's connec
   assert.equal(result.status, 403);
   assert.equal(result.data.error, "url_not_allowed");
   assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0]!.url, "https://backend.composio.dev/api/v3.1/connected_accounts/ca_gmail");
 
   const c = await fixture();
   c.replies.push(accounts(calendar), proxied({ timeZone: "UTC" }));
@@ -255,6 +276,7 @@ test("an explicit account of another app cannot reach this app's API", async () 
   assert.equal(result.status, 403);
   assert.equal(result.data.error, "url_not_allowed");
   assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0]!.url, "https://backend.composio.dev/api/v3.1/connected_accounts/ca_cal");
 });
 
 test("lookup ignores other owners' or inactive accounts and asks the agent to connect or choose", async () => {

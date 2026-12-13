@@ -30,6 +30,7 @@ const KEY_MATERIAL = "test-key-material-that-is-long-enough";
 
 function testStore() {
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),
@@ -101,6 +102,7 @@ test("an OpenRouter API key the store accepts is reported as a connection", asyn
 test("stale subscription tokens refresh once (single-flight) inside the keychain", async () => {
   let refreshCalls = 0;
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),

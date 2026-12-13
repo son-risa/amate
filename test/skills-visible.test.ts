@@ -128,3 +128,91 @@ test("visibleFor reads the requested scopes once, not once per skill name", asyn
   assert.equal(shadowed.shadowed.length, 1);
   assert.equal(shadowed.shadowed[0]!.scopeId, org);
 });
+
+test("a draft skill cannot be published until it is reviewed", async () => {
+  const skills = createSkillStore({ advisoryLock: testAdvisoryLock(), backing: testMap() });
+  const sk = await skills.create({
+    scopeId: scopeId("org", "acme"),
+    manifest: { name: "draft-only", description: "d", requiredCapabilities: [], body: "# b" },
+    createdBy: "u1",
+  });
+  await assert.rejects(skills.publish(sk.id), /must be reviewed before it is published/);
+  assert.equal((await skills.get(sk.id))?.status, "draft");
+});
+
+test("a skill whose required capabilities are not all granted cannot be published, and the error names them", async () => {
+  const skills = createSkillStore({ advisoryLock: testAdvisoryLock(), backing: testMap() });
+  const sk = await skills.create({
+    scopeId: scopeId("org", "acme"),
+    manifest: { name: "needs-net", description: "d", requiredCapabilities: ["net", "fs"], body: "# b" },
+    createdBy: "u1",
+  });
+  await skills.review(sk.id, "reviewer", ["fs"]);
+  await assert.rejects(skills.publish(sk.id), /ungranted capabilities: net/);
+  assert.notEqual((await skills.get(sk.id))?.status, "published");
+});
+
+test("a skill whose content changed after it was signed cannot be reviewed", async () => {
+  const table = testMap<Skill>();
+  const skills = createSkillStore({ advisoryLock: testAdvisoryLock(), backing: table });
+  const sk = await skills.create({
+    scopeId: scopeId("org", "acme"),
+    manifest: { name: "signed", description: "d", requiredCapabilities: [], body: "# b" },
+    createdBy: "u1",
+  });
+  const stored = (await table.get(sk.id))!;
+  await table.put(sk.id, { ...stored, manifest: { ...stored.manifest, body: "# changed" } });
+  await assert.rejects(skills.review(sk.id, "reviewer", []), /tampered/);
+  assert.equal((await skills.get(sk.id))?.status, "draft");
+});
+
+test("with a signing key configured, a published skill changed after signing is withheld from use and reported, but stays listed", async () => {
+  const table = testMap<Skill>();
+  const tampered: string[] = [];
+  const skills = createSkillStore({
+    advisoryLock: testAdvisoryLock(),
+    backing: table,
+    signingSecret: "k",
+    onTampered: (s) => tampered.push(s.id),
+  });
+  const org = scopeId("org", "acme");
+  const make = async (name: string) => {
+    const sk = await skills.create({
+      scopeId: org,
+      manifest: { name, description: "d", requiredCapabilities: [], body: "# b" },
+      createdBy: "u1",
+    });
+    await skills.review(sk.id, "reviewer", []);
+    return skills.publish(sk.id);
+  };
+  const kept = await make("kept");
+  const changed = await make("changed");
+  const stored = (await table.get(changed.id))!;
+  await table.put(changed.id, { ...stored, manifest: { ...stored.manifest, body: "# rewritten" } });
+  const visible = (await skills.visibleFor([org], [])).map((r) => r.skill?.manifest.name);
+  assert.deepEqual(visible, ["kept"]);
+  assert.equal((await skills.resolve("changed", [org])).skill, null);
+  assert.equal((await skills.resolve("kept", [org])).skill?.id, kept.id);
+  assert.ok(tampered.includes(changed.id));
+  assert.ok(!tampered.includes(kept.id));
+  assert.ok(
+    (await skills.list()).some((s) => s.id === changed.id),
+    "an admin still sees it",
+  );
+});
+
+test("without a configured signing key the store keeps serving every published skill", async () => {
+  const table = testMap<Skill>();
+  const skills = createSkillStore({ advisoryLock: testAdvisoryLock(), backing: table });
+  const org = scopeId("org", "acme");
+  const sk = await skills.create({
+    scopeId: org,
+    manifest: { name: "dev-only", description: "d", requiredCapabilities: [], body: "# b" },
+    createdBy: "u1",
+  });
+  await skills.review(sk.id, "reviewer", []);
+  await skills.publish(sk.id);
+  const stored = (await table.get(sk.id))!;
+  await table.put(sk.id, { ...stored, signature: "from-another-process" });
+  assert.equal((await skills.resolve("dev-only", [org])).skill?.id, sk.id);
+});

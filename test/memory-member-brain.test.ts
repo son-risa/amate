@@ -28,7 +28,7 @@ const notebook: MemoryService = {
   read: async () => "",
 };
 
-function ownedBy(url: string, owner: string): MemoryRegistry {
+function ownedBy(url: string, owner: string, timeoutMs = 10_000): MemoryRegistry {
   const registered = putBrain(
     EMPTY_MEMORY_REGISTRY,
     BRAIN,
@@ -38,7 +38,7 @@ function ownedBy(url: string, owner: string): MemoryRegistry {
       clientId: "qm-member",
       clientSecret: "member-secret",
       label: "Alice's brain",
-      timeoutMs: 300,
+      timeoutMs,
     },
     change,
   );
@@ -107,7 +107,7 @@ test("a stalled member brain ends at its deadline, and QM cancels the request it
     return loopbackFetch(input, init);
   };
   const started = Date.now();
-  const { value, outcomes } = await serving(ownedBy(brain.url, "U1"), watched).search();
+  const { value, outcomes } = await serving(ownedBy(brain.url, "U1", 300), watched).search();
   const elapsed = Date.now() - started;
   assert.deepEqual(value, ["notebook hit"]);
   assert.deepEqual(

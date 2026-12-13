@@ -30,6 +30,7 @@ describe("managed Slack relayed to a shared host without per-company credentials
   let port = 0;
   const starts: unknown[] = [];
   const received: string[] = [];
+  const audited: [string, string][] = [];
   let store: ReturnType<typeof createSlackInstallationStore>;
   let slack: ReturnType<typeof createManagedSlack>;
   let close: () => Promise<void> = async () => {};
@@ -54,7 +55,11 @@ describe("managed Slack relayed to a shared host without per-company credentials
         return Response.json({ url: "https://bridge.example/install/launch?ticket=x" });
       }) as typeof fetch,
     });
-    const deps = { managedSlack: slack, slackInstallation: store };
+    const deps = {
+      managedSlack: slack,
+      slackInstallation: store,
+      auditLog: { record: (tenant: { id: string }, e: { action: string }) => audited.push([tenant.id, e.action]) },
+    };
     const app = { tenantFor: lookup.tenantFor };
     const server = createServer(async (req, res) => {
       let raw = "";
@@ -112,6 +117,10 @@ describe("managed Slack relayed to a shared host without per-company credentials
       (await call("installation", { ...install(0), tenant: db.tenants[1], installId: "steal" })).status,
       409,
     );
+    assert.deepEqual(audited, [
+      [db.tenants[0], "slack-installation.managed-set"],
+      [db.tenants[1], "slack-installation.managed-set"],
+    ]);
   });
 
   it("routes relayed events by workspace without an installation id", async (t) => {
@@ -129,11 +138,18 @@ describe("managed Slack relayed to a shared host without per-company credentials
   });
 
   it("removes a relayed installation only for uninstalls newer than it", async () => {
+    const before = audited.length;
     assert.equal((await call("installation", { teamId: TEAMS[0], eventTime: 0.5 }, "DELETE")).status, 200);
     assert.equal((await inTenant(db.tenants[0], () => store.get()))?.installId, "relay-0");
+    assert.equal(audited.length, before);
     assert.equal((await call("installation", { teamId: TEAMS[0], eventTime: 5 }, "DELETE")).status, 200);
+    assert.deepEqual(audited.slice(before), [[db.tenants[0], "slack-installation.managed-removed"]]);
     assert.equal((await inTenant(db.tenants[0], () => store.get()))?.installId, undefined);
     assert.equal((await inTenant(db.tenants[1], () => store.get()))?.installId, "relay-1");
+    const settled = audited.length;
+    assert.equal((await call("installation", { teamId: TEAMS[1], installId: "not-installed" }, "DELETE")).status, 200);
+    assert.equal((await inTenant(db.tenants[1], () => store.get()))?.installId, "relay-1");
+    assert.equal(audited.length, settled);
   });
 
   it("tells the relay which tenant and page origin started an install", async () => {

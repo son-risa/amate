@@ -28,6 +28,7 @@ function setup() {
     deliveries: createDeliveryStore(),
     idempotency: createIdempotencyStore(testMap<IdempotencyRecord>()),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
+    managesScope: async () => false,
     run: async (req: TurnRequest) => {
       runs.push(req);
       finished();

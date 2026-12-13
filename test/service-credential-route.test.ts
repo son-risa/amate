@@ -30,12 +30,21 @@ import { settle } from "./support/settle.ts";
 import { testTenant as tenant } from "./support/test-tenant.ts";
 
 const SECRET = "svc-cred-route-secret".repeat(3);
+import type { AuditLog } from "../src/audit/audit-log.ts";
+
 const ADMIN = { "content-type": "application/json", "x-admin-actor": "admin-alice@default-org" };
 
-function start(wrapAcl?: (acl: AclStore) => AclStore): { base: string; built: Core; close: () => Promise<void> } {
+function start(
+  wrapAcl?: (acl: AclStore) => AclStore,
+  auditLog?: AuditLog,
+): { base: string; built: Core; close: () => Promise<void> } {
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "svc-cred-route-")) }));
   const acl = wrapAcl?.(built.acl) ?? built.acl;
-  const server = createInsecureTestServer(built.app, { ...testCore(built), acl });
+  const server = createInsecureTestServer(built.app, {
+    ...testCore(built),
+    acl,
+    ...(auditLog ? { auditLog } : {}),
+  });
   server.listen(0);
   const base = `http://localhost:${(server.address() as AddressInfo).port}`;
   return { base, built, close: () => new Promise<void>((r) => server.close(() => r())) };
@@ -99,6 +108,52 @@ const getCfg = async (base: string) =>
       allowedPathPrefixes?: string[];
     }>;
   };
+
+test("denied rows cannot push a real use out of the admin view's window", async () => {
+  const srv = start();
+  try {
+    const r = await putCred(srv.base, {
+      slug: "x-firehose",
+      name: "X firehose",
+      secret: "super-secret-bearer",
+      host: "api.x.com",
+      allowedMethods: ["GET"],
+      allowedPathPrefixes: ["/2/tweets/search/"],
+    });
+    assert.equal(r.status, 200);
+
+    srv.built.credentialUsage.record(tenant, {
+      slug: "x-firehose",
+      host: "api.x.com",
+      status: "ok",
+      scopeLabel: "org:default-org",
+      principalId: "real@user",
+    });
+    for (let i = 0; i < 5000; i += 1) {
+      srv.built.credentialUsage.record(tenant, {
+        slug: "x-firehose",
+        host: "",
+        status: "denied",
+        scopeLabel: "personal:ATTACKER",
+        principalId: "attacker",
+      });
+    }
+
+    const response = await fetch(`${srv.base}/v1/admin/scopes/org:default-org/credential-usage`, {
+      headers: ADMIN,
+    });
+    assert.equal(response.status, 200);
+    const body = (await response.json()) as {
+      summaries: { slug: string; usageCount?: number; usageTruncated?: boolean }[];
+    };
+    const cred = body.summaries.find((c) => c.slug === "x-firehose");
+    assert.ok(cred);
+    assert.equal(cred!.usageCount, 1, "the real use is still counted");
+    assert.equal(cred!.usageTruncated, false);
+  } finally {
+    await srv.close();
+  }
+});
 
 test("admin creates a credential (default org-wide); GET projects it WITHOUT the secret", async () => {
   const srv = start();
@@ -426,13 +481,13 @@ test("a partial ACL failure rolls a credential edit and its grants back to the v
   }));
   try {
     await putCred(srv.base, { slug: "k", name: "K", secret: "s", host: "h.example" });
-    await srv.built.acl.revoke(tenant, "org:default-org", "service-cred:k", "org:default-org", "seed");
+    await srv.built.acl.revoke(tenant, "org:default-org", "service-cred:k", "org:default-org", "admin-alice");
     await srv.built.acl.grant(tenant, {
       ownerScopeId: "org:default-org",
       ref: "service-cred:k",
       granteeScopeId: "org:default-org",
       permission: "write",
-      grantedBy: "original-governor",
+      grantedBy: "admin-bob",
     });
     const grantsBefore = await srv.built.acl.grantsFor(tenant, "org:default-org", "service-cred:k");
     const before = (await getCfg(srv.base)).serviceCredentials[0]!;
@@ -604,7 +659,7 @@ test("credential rollback preserves a concurrent grant tuple instead of replacin
           ref,
           granteeScopeId: "team:concurrent",
           permission: "write",
-          grantedBy: "concurrent-governor",
+          grantedBy: "admin-bob",
         });
       }
       return acl.replaceGrantsIfCurrent(tenant, ownerScopeId, ref, expected, replacement, changedBy, authoredBy);
@@ -632,7 +687,7 @@ test("credential rollback preserves a concurrent grant tuple instead of replacin
         ref: "service-cred:k",
         granteeScopeId: "team:concurrent",
         permission: "write",
-        grantedBy: "concurrent-governor",
+        grantedBy: "admin-bob",
       },
     );
   } finally {
@@ -1049,7 +1104,7 @@ test("orchestrator vends a capability for only the requested org credential", as
     ref: "service-cred:x-firehose",
     granteeScopeId: "org:default-org",
     permission: "read",
-    grantedBy: "admin",
+    grantedBy: "admin-alice",
   });
 
   await built.serviceCreds.setServiceCredential("org:default-org", {
@@ -1063,7 +1118,7 @@ test("orchestrator vends a capability for only the requested org credential", as
     ref: "service-cred:unselected",
     granteeScopeId: "org:default-org",
     permission: "read",
-    grantedBy: "admin",
+    grantedBy: "admin-alice",
   });
   await selectDefaultSandbox(built, "U1", personalScope("U1"));
   await selectDefaultSandbox(built, "B-LEGACY", "channel:C1");
@@ -1115,7 +1170,7 @@ test("orchestrator does NOT stamp a credential granted only to someone else", as
     ref: "service-cred:x-firehose",
     granteeScopeId: personalScope("U2"),
     permission: "read",
-    grantedBy: "admin",
+    grantedBy: "admin-alice",
   });
   await selectDefaultSandbox(built, "U1", personalScope("U1"));
 
@@ -1141,7 +1196,7 @@ test("a channel grantee stamps the credential in that channel's conversations an
     ref: "service-cred:x-firehose",
     granteeScopeId: "channel:C1",
     permission: "read",
-    grantedBy: "admin",
+    grantedBy: "admin-alice",
   });
 
   const channelTurn = (channelRef: string): TurnRequest => ({
@@ -1215,7 +1270,7 @@ test("the system prompt advertises an entitled credential (host/methods/paths) s
     ref: "service-cred:x-firehose",
     granteeScopeId: "org:default-org",
     permission: "read",
-    grantedBy: "admin",
+    grantedBy: "admin-alice",
   });
   const res = await built.app.turn(dm("!sysprompt"));
   const reply = res.reply ?? "";
@@ -1238,7 +1293,7 @@ test("the system prompt does NOT advertise a credential the session isn't entitl
     ref: "service-cred:x-firehose",
     granteeScopeId: personalScope("U2"),
     permission: "read",
-    grantedBy: "admin",
+    grantedBy: "admin-alice",
   });
   const res = await built.app.turn(dm("!sysprompt"));
   assert.doesNotMatch(res.reply ?? "", /### Organization/);
@@ -1285,6 +1340,76 @@ test("the published-apps switch defaults on, round-trips, survives a partial upd
       expectedUpdatedAt: loaded.updatedAt,
     });
     assert.equal(bad.status, 400);
+  } finally {
+    await srv.close();
+  }
+});
+
+const GRANT_ACTIONS = ["share", "unshare"].map((verb) => ["service", "credential"].join("_") + "." + verb);
+
+test("a refusing audit sink undoes the whole change rather than leaving an act with no row", async () => {
+  const refusing: AuditLog = {
+    record: (_tenant, e) => {
+      if (GRANT_ACTIONS.includes(e.action)) throw new Error("audit sink is down");
+    },
+    events: async () => [],
+    tail: async () => [],
+  };
+  const srv = start(undefined, refusing);
+  try {
+    const r = await putCred(srv.base, { slug: "y-stream", name: "Y stream", secret: "s3cr3t", host: "api.y.com" });
+    const body = (await r.json()) as { error?: string };
+    assert.equal(r.status, 500);
+    assert.equal(
+      body.error,
+      "credential_mutation_rolled_back",
+      "the row could not be written, so the change is undone and the caller is told which way it went",
+    );
+    const cfg = await getCfg(srv.base);
+    assert.equal(
+      cfg.serviceCredentials.find((c) => c.slug === "y-stream"),
+      undefined,
+      "nothing is left standing without its audit row — moving this audit out of the try would break that",
+    );
+  } finally {
+    await srv.close();
+  }
+});
+
+test("a rollback that cannot be verified reaches the operator, because that is the one path where an act can stand with no row", async () => {
+  const refusing: AuditLog = {
+    record: (_tenant, e) => {
+      if (GRANT_ACTIONS.includes(e.action)) throw new Error("audit sink is down");
+    },
+    events: async () => [],
+    tail: async () => [],
+  };
+  let calls = 0;
+  const srv = start(
+    (acl) => ({
+      ...acl,
+      async replaceGrantsIfCurrent(ownerScopeId, ref, expected, replacement, changedBy, authoredBy) {
+        calls += 1;
+        if (calls > 1) throw new Error("injected rollback failure");
+        return acl.replaceGrantsIfCurrent(ownerScopeId, ref, expected, replacement, changedBy, authoredBy);
+      },
+    }),
+    refusing,
+  );
+  try {
+    const r = await putCred(srv.base, { slug: "z-stream", name: "Z stream", secret: "s3cr3t", host: "api.z.com" });
+    assert.equal(r.status, 500);
+    assert.equal(
+      ((await r.json()) as { error?: string }).error,
+      "credential_mutation_inconsistent",
+      "the rollback could not be verified, so the change may stand without its row",
+    );
+    const recorded = await srv.built.errors.list(tenant, { limit: 10 });
+    assert.equal(
+      recorded.filter((e) => e.code === "credential_mutation_inconsistent").length,
+      1,
+      "this is the only path here where an act can outlive its audit row, so it must reach a surface an operator reads",
+    );
   } finally {
     await srv.close();
   }
@@ -1377,7 +1502,7 @@ test("credential inventory and policy reordering leave the system prompt byte-id
       ref: `service-cred:${slug}`,
       granteeScopeId: "org:default-org",
       permission: "read",
-      grantedBy: "admin",
+      grantedBy: "admin-alice",
     });
   }
   const first = await built.app.turn(dm("!sysprompt"));

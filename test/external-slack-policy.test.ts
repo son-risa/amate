@@ -1,5 +1,6 @@
 import { createSlackCoreClient, type SlackCoreClientDeps } from "../src/api/slack-core-client.ts";
 import assert from "node:assert/strict";
+import { translator } from "../src/util/i18n.ts";
 import { test } from "node:test";
 import { slackSurfaceOrigin } from "../src/surfaces/slack/adapter.ts";
 import {
@@ -9,7 +10,7 @@ import {
   parseExternalSlackAccess,
 } from "../src/slack/external-access.ts";
 import { slackAccountConfigsFromEnv, slackPluginConfigFromEnv } from "../src/slack/config.ts";
-import { continueInPrivate, PRIVATE_CONTINUATION_ACK } from "../src/slack/private-continuation.ts";
+import { continueInPrivate } from "../src/slack/private-continuation.ts";
 import { createSlackDeliverer } from "../src/slack/deliveries.ts";
 import type { SlackCoreClient } from "../src/api/slack-core-client.ts";
 import type { TurnRequest } from "../src/types.ts";
@@ -17,7 +18,6 @@ import { createDirectory } from "../src/slack/directory.ts";
 import { createTurnHandler } from "../src/slack/turn-handler.ts";
 import { createPostgresRunStore } from "../src/runs/postgres-run-store.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
-import { personalScope } from "../src/types.ts";
 
 const policy = {
   companyDomains: ["company.example"],
@@ -158,7 +158,11 @@ test("external account directory lookups admit only company workspace DMs", asyn
       client,
     );
     assert.equal(turns.length, trusted ? 1 : 0);
-    assert.deepEqual(personalScopes, trusted ? [personalScope("employee@company.example")] : []);
+    assert.deepEqual(
+      personalScopes,
+      [],
+      "this deployment retires DM topics instead of setting a personal header, so no DM gets one",
+    );
     if (trusted) {
       assert.equal(turns[0]?.surfaceOrigin?.policyNamespace, externalSlackNamespace("TPARTNER", policy));
       assert.equal(turns[0]?.surfaceOrigin?.audience, "internal");
@@ -243,12 +247,12 @@ test("handoff preserves request and participant list, runs in requester DM, and 
     assert.equal(id, "partner");
     return { client: f.client, teamId: "TPARTNER", policy };
   };
-  await continueInPrivate(f.core, "source-run", "Create the invite using my calendar", lookup);
-  await continueInPrivate(f.core, "source-run", "Create the invite using my calendar", lookup);
+  await continueInPrivate(f.core, "source-run", "Create the invite using my calendar", lookup, translator("en"));
+  await continueInPrivate(f.core, "source-run", "Create the invite using my calendar", lookup, translator("en"));
   assert.deepEqual(f.opened, ["UEMPLOYEE", "UEMPLOYEE"]);
   assert.equal(f.work.size, 1);
   assert.equal(f.posts.length, 2);
-  assert.equal(f.posts[0]?.text, PRIVATE_CONTINUATION_ACK);
+  assert.equal(f.posts[0]?.text, "I'll continue this in your DM, where I can use your private context.");
   assert.equal(f.posts[1]?.channel, "DPRIVATE");
   assert.equal(f.posts[1]?.text, "Synthetic private answer");
   const request = f.submissions[0]!;
@@ -274,11 +278,17 @@ test("handoff fails closed on revoked identity, wrong workspace, and missing DM"
       f.client.users.info = async () => ({ user: { ...employee, team_id: "TPARTNER" } });
     if (scenario === "no-dm") f.client.conversations.open = async () => ({ channel: { id: "CNOTADM" } });
     await assert.rejects(
-      continueInPrivate(f.core, "source", "private task", () => ({
-        client: f.client,
-        teamId: scenario === "workspace" ? "TOTHER" : "TPARTNER",
-        policy,
-      })),
+      continueInPrivate(
+        f.core,
+        "source",
+        "private task",
+        () => ({
+          client: f.client,
+          teamId: scenario === "workspace" ? "TOTHER" : "TPARTNER",
+          policy,
+        }),
+        translator("en"),
+      ),
     );
     assert.equal(f.submissions.length, 0);
     assert.equal(f.posts.length, 0);

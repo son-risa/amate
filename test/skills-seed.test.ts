@@ -8,6 +8,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createHmac } from "node:crypto";
 import { parseSeedSkill, readSeedSkills, upsertSeedSkill } from "../src/skills/seed.ts";
+import { IN_READER_LANGUAGE } from "../src/api/contract.ts";
+import { renderAgentApis } from "../src/api/agent-api-catalog.ts";
 import { materializeSkillTree } from "../src/skills/materialize.ts";
 import { createSkillStore, safeSkillFilePath } from "../src/skills/skill-store.ts";
 import type { Sandbox, SandboxHandle } from "../src/sandbox/sandbox.ts";
@@ -278,5 +280,37 @@ test("safeSkillFilePath rejects traversal / absolute / dot segments", () => {
   assert.equal(safeSkillFilePath("./refs/x.md"), "refs/x.md");
   for (const bad of ["../escape", "scripts/../../etc/passwd", "/abs/path", "a/./b", "a/../b", ""]) {
     assert.throws(() => safeSkillFilePath(bad), /invalid skill file path/, `should reject ${JSON.stringify(bad)}`);
+  }
+});
+
+test("request-access asks for the purpose in the language of the owner who reads it", () => {
+  const path = "skills-seed/request-access/SKILL.md";
+  const skill = parseSeedSkill(readFileSync(path, "utf8"), path);
+  const bullet = skill.body.split("\n- ").find((line) => line.startsWith("`purpose`"));
+  assert.ok(bullet);
+  assert.ok(bullet.replace(/\s+/g, " ").includes(`The owner sees it in their keychain. ${IN_READER_LANGUAGE}`));
+});
+
+test("every seed skill that calls an endpoint whose catalog entry asks for the reader's language asks for it too", () => {
+  const askingPaths = renderAgentApis(
+    { actorId: "user:U1", scopeId: scopeId("org", "default-org"), surface: "web", exp: Date.now() + 60_000 },
+    { isAdmin: true },
+    { swarmsEnabled: true },
+  )
+    .endpoints.filter((route) => route.summary.includes(IN_READER_LANGUAGE))
+    .map((route) => new RegExp(`\\$AGENT_API_URL${route.path.replace(/:\w+/g, "[^/\\s\"']+")}(?![\\w/-])`));
+  const skillText = (dir: string): string =>
+    readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"))
+      .join("\n");
+  const asking = readdirSync("skills-seed").filter((name) =>
+    askingPaths.some((path) => path.test(skillText(join("skills-seed", name)))),
+  );
+  assert.deepEqual(asking, ["secret-drop"]);
+  for (const name of asking) {
+    const path = join("skills-seed", name, "SKILL.md");
+    const body = parseSeedSkill(readFileSync(path, "utf8"), path).body;
+    assert.ok(body.replace(/\s+/g, " ").includes(IN_READER_LANGUAGE), `${name} must ask for the reader's language`);
   }
 });

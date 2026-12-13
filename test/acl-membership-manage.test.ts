@@ -66,14 +66,12 @@ test("without a membership predicate, channel/group grants pass unguarded (narro
   assert.equal((await acl.grantsFor(tenant, CHAN, ref)).length, 1);
 });
 
-test("org/team home scopes are not membership-managed: grants pass unguarded as before", async () => {
+test("org, team and persona home scopes answer to the same management predicate", async () => {
   const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()), { manages });
-  const org = scopeId("org", "default-org");
-  const team = scopeId("team", "eng");
-  await acl.grant(tenant, grant({ ownerScopeId: org, grantedBy: "admin" }));
-  await acl.grant(tenant, grant({ ownerScopeId: team, grantedBy: "someone" }));
-  assert.equal((await acl.grantsFor(tenant, org, ref)).length, 1);
-  assert.equal((await acl.grantsFor(tenant, team, ref)).length, 1);
+  for (const home of [scopeId("org", "default-org"), scopeId("team", "eng"), scopeId("persona", "p1")]) {
+    await assert.rejects(acl.grant(tenant, grant({ ownerScopeId: home, grantedBy: "someone" })), /only a manager/);
+    assert.equal((await acl.grantsFor(tenant, home, ref)).length, 0);
+  }
 });
 
 const PUBCHAN = scopeId("channel", "PUB");

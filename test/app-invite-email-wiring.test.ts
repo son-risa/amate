@@ -9,6 +9,7 @@ import { testConfig } from "./support/test-config.ts";
 import { personalScope } from "../src/types.ts";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
 import { testDeployBackings } from "./support/test-database.ts";
+import { testTenant } from "./support/test-tenant.ts";
 
 companyTest("inviting by email to a published app sends through the configured Resend mailer", async (t) => {
   const sent: { to: string[]; from: string }[] = [];
@@ -40,7 +41,7 @@ companyTest("inviting by email to a published app sends through the configured R
     entrypoint: "x",
     snapshotDir: config.dataDir,
   });
-  const result = await built.app.inviteToApp(app.id, "Invitee@Example.com", owner);
+  const result = await built.app.inviteToApp(testTenant, app.id, "Invitee@Example.com", owner);
   assert.deepEqual(result.invitation, { emailSent: true, appUrl: "https://acme1-status.apps.example.com/" });
   assert.deepEqual(
     sent.map((m) => [m.to, m.from]),

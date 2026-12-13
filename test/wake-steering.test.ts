@@ -229,6 +229,76 @@ test("an un-mentioned bare 'stop' from the person who started the run stops it",
   );
 });
 
+test("a starter's un-live ambient 'stop' leaves another person's queued turn pending", async () => {
+  const built = freshApp();
+  const channel = "C18B";
+  const root = "1800.9";
+  const threadRef = `ch:${channel}:${root}`;
+  const first = await built.app.turn(mention("@bot do a long thing", channel, root));
+  const liveRunId = first.runId!;
+  assert.ok(await built.runs.claimById(liveRunId, "worker", 30_000));
+  await built.sessions.getOrCreateByThread(threadRef, "channel", personalScope("U1"));
+  const other = { id: "U9", type: "internal" as const };
+  const { run: queued } = await built.runs.enqueue({
+    sessionId: threadRef,
+    request: {
+      actor: other,
+      conversation: { kind: "channel", threadRef, channelRef: channel, audience: [other] },
+      text: "@bot and then the notes",
+      origin: { kind: "human" },
+    },
+  });
+
+  const stop = await built.app.turn({
+    ...overheard("stop", channel, root),
+    actor,
+    origin: { kind: "ambient", entryTs: "1800.95" },
+  });
+  assert.deepEqual(
+    {
+      stopped: stop.stopped ?? false,
+      live: (await takeSignals(built.signals, liveRunId)).map((signal) => signal.kind),
+      queued: (await built.runs.get(queued.id))?.status,
+    },
+    { stopped: true, live: ["abort"], queued: "pending" },
+  );
+});
+
+test("an identity-less signal steer 'stop' naming the starter leaves another person's queued turn pending", async () => {
+  const built = freshApp();
+  const channel = "C18C";
+  const root = "1801.9";
+  const threadRef = `ch:${channel}:${root}`;
+  const first = await built.app.turn(mention("@bot do a long thing", channel, root));
+  const liveRunId = first.runId!;
+  assert.ok(await built.runs.claimById(liveRunId, "worker", 30_000));
+  await built.sessions.getOrCreateByThread(threadRef, "channel", personalScope("U1"));
+  const other = { id: "U9", type: "internal" as const };
+  const { run: queued } = await built.runs.enqueue({
+    sessionId: threadRef,
+    request: {
+      actor: other,
+      conversation: { kind: "channel", threadRef, channelRef: channel, audience: [other] },
+      text: "@bot and then the notes",
+      origin: { kind: "human" },
+    },
+  });
+
+  const stop = await built.app.signalRun(liveRunId, {
+    kind: "steer",
+    text: "stop",
+    request: { ...mention("stop", channel, root), actor },
+  });
+  assert.deepEqual(
+    {
+      stop,
+      live: (await takeSignals(built.signals, liveRunId)).map((s) => s.kind),
+      queued: (await built.runs.get(queued.id))?.status,
+    },
+    { stop: { accepted: true }, live: ["abort"], queued: "pending" },
+  );
+});
+
 test("spine ON: an overheard bare 'stop' folds in as steer text (a bystander does NOT abort)", async () => {
   const built = freshApp();
   const channel = "C7";
@@ -633,6 +703,7 @@ test("reverse race: an addressed mention steers into the live ambient run, not a
   assert.equal(signals.length, 1);
   assert.equal(signals[0]!.kind, "steer");
   assert.equal(signals[0]!.text, "@bot are you on it?");
+  assert.equal(signals[0]!.request?.actor.externalId, actor.externalId, "the steer names the person who wrote it");
 });
 
 for (const personalSide of ["ambient", "mention"] as const) {
@@ -978,6 +1049,32 @@ test("screening off delivers ambient updates to the existing run without a class
   assert.equal(built.modelCalls.filter((rec) => rec.model === "mock-security").length, 0);
 });
 
+test("a session store that rejects costs the row its scope, never the edit", async () => {
+  const built = freshApp();
+  const threadRef = "web:U1:store-blip";
+  const first = await built.app.turn(web("first", threadRef));
+  await built.runs.claimById(first.runId!, "worker", 30000);
+  const second = await built.app.turn(web("second", threadRef));
+  const owner = (await built.runs.get(second.runId!))!.request.actor.id;
+
+  const real = built.sessions.get.bind(built.sessions);
+  built.sessions.get = async () => {
+    throw new Error("session store unavailable");
+  };
+  try {
+    const outcome = await built.app.editQueuedRun(second.runId!, "edited", "second", owner);
+    assert.equal(outcome.edited, true, "the edit lands even when the row cannot learn its scope");
+    assert.equal(outcome.row?.scopeLabel, personalScope(owner));
+  } finally {
+    built.sessions.get = real;
+  }
+  assert.deepEqual((await built.app.activeRunForThread(threadRef, owner))?.queued, [
+    { runId: second.runId, text: "edited" },
+  ]);
+});
+
+const SCOPE_FELL_BACK = `{"scope":"no session for this run; fell back to the principal's own"}`;
+
 test("queued web edits require the author and preserve queue identity", async () => {
   const built = freshApp();
   const threadRef = "web:U1:edit";
@@ -988,22 +1085,29 @@ test("queued web edits require the author and preserve queue identity", async ()
   assert.deepEqual(await built.app.editQueuedRun(second.runId!, "edited", "second", "internal:other"), {
     edited: false,
     reason: "not_found",
+    row: { principalId: "internal:other", scopeLabel: personalScope("internal:other"), detail: SCOPE_FELL_BACK },
   });
   assert.deepEqual(await built.app.editQueuedRun(second.runId!, "", "second", owner), {
     edited: false,
     reason: "empty_text",
+    row: { principalId: owner, scopeLabel: personalScope(owner), detail: SCOPE_FELL_BACK },
   });
-  assert.deepEqual(await built.app.editQueuedRun(second.runId!, "edited", "second", owner), { edited: true });
+  assert.deepEqual(await built.app.editQueuedRun(second.runId!, "edited", "second", owner), {
+    edited: true,
+    row: { principalId: owner, scopeLabel: personalScope(owner), detail: SCOPE_FELL_BACK },
+  });
   assert.deepEqual((await built.app.activeRunForThread(threadRef, owner))?.queued, [
     { runId: second.runId, text: "edited" },
   ]);
   assert.deepEqual(await built.app.editQueuedRun(second.runId!, "stale", "second", owner), {
     edited: false,
     reason: "changed_or_started",
+    row: { principalId: owner, scopeLabel: personalScope(owner), detail: SCOPE_FELL_BACK },
   });
   assert.deepEqual(await built.app.editQueuedRun(first.runId!, "late", "first", owner), {
     edited: false,
     reason: "changed_or_started",
+    row: { principalId: owner, scopeLabel: personalScope(owner), detail: SCOPE_FELL_BACK },
   });
 });
 

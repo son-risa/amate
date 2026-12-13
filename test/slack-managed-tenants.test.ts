@@ -64,7 +64,7 @@ describe("managed Slack on a shared host", () => {
         return Response.json({ companyOwned: false, appReady: true, connected: true });
       }) as typeof fetch,
     });
-    const deps = { managedSlack: slack, slackInstallation: store };
+    const deps = { managedSlack: slack, slackInstallation: store, auditLog: { record() {} } };
     const app = { tenantFor: lookup.tenantFor };
     const server = createServer(async (req, res) => {
       let raw = "";

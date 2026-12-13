@@ -27,6 +27,8 @@ test("parseProviderBaseUrl rejects bad values", () => {
   assert.throws(() => parseProviderBaseUrl("X", "https://user:pw@gw.example.com"));
   assert.throws(() => parseProviderBaseUrl("X", "https://gw.example.com/?a=b"));
   assert.throws(() => parseProviderBaseUrl("X", "https://gw.example.com/#frag"));
+  assert.throws(() => parseProviderBaseUrl("X", "https://gw.example.com/v1?"));
+  assert.throws(() => parseProviderBaseUrl("X", "https://gw.example.com/v1#"));
 });
 
 test("providerBaseUrlsFromEnv reads the three provider variables", () => {

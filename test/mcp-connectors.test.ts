@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { createMcpClient, McpCallError, mcpResultText, toolListings } from "../src/mcp/mcp-client.ts";
 import { createMcpServerStore, isValidMcpServerId, type McpServer } from "../src/mcp/mcp-server-store.ts";
 import { createMcpToolService } from "../src/mcp/mcp-tool-service.ts";
+import type { AuditEvent, AuditLog } from "../src/audit/audit-log.ts";
+import { scopeId } from "../src/types.ts";
 import { createKeychain, type KeychainCredential } from "../src/credentials/keychain.ts";
 import { deriveConnectorKey } from "../src/connectors/connector-client-store.ts";
 import { createServer } from "node:http";
@@ -594,6 +596,7 @@ test("unknown tool call rejects", async () => {
 
 function tokenStore() {
   return createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap<KeychainCredential>(),
     grants: testMap(),
@@ -822,6 +825,86 @@ test("optional intent and locale parameters are left out of the schema the model
   assert.deepEqual(Object.keys(schemas.crm_translate!.properties as object), ["text", "locale"]);
   assert.equal(await service.call("crm_search", { query: "tacos" }), "ok");
   assert.deepEqual(sent, [{ query: "tacos" }]);
+});
+
+test("a call with no caller context still records, under the connector's own label", async (t) => {
+  const mcp = await startMcpTestServer(t);
+  const store = createMcpServerStore(testMap<McpServer>());
+  const rows: AuditEvent[] = [];
+  const service = createMcpToolService({
+    fetch: loopbackFetch,
+    servers: store,
+    refreshIntervalMs: 3600_000,
+    audit: { record: (_t: unknown, e: AuditEvent) => rows.push(e) } as unknown as AuditLog,
+  });
+  await store.put(server({ url: mcp.url }));
+  await service.refresh();
+  await service.call("crm_query", { q: "hello" }, "internal:U1");
+  const call = rows.find((r) => r.action === "mcp.call");
+  assert.equal(call?.scopeLabel, "mcp-connectors");
+  assert.equal(call?.detail, undefined, "an absent run must not be claimed as a known one");
+  service.close();
+});
+
+test("a per-user MCP server never sends anyone's mail token, even when the caller has one", async (t) => {
+  for (const host of [
+    "gmail.googleapis.com",
+    "graph.microsoft.com",
+    "GRAPH.MICROSOFT.COM",
+    "graph.microsoft.com:443",
+    "graph.microsoft.com\u200D",
+  ]) {
+    const mcp = await startMcpTestServer(t);
+    const store = createMcpServerStore(testMap<McpServer>());
+    const users = tokenStore();
+    await users.setConnectorToken(host, "internal:alice", { accessToken: "alice-mail" });
+    const service = createMcpToolService({ fetch: loopbackFetch, servers: store, userTokens: users });
+    t.after(() => service.close());
+    await store.put(
+      server({
+        url: mcp.url,
+        auth: "bearer",
+        bearerToken: "catalog-only",
+        credentialScope: "per-user",
+        credentialHost: host,
+      }),
+    );
+    await service.refresh();
+    await assert.rejects(
+      service.call("crm_query", { q: "x" }, "internal:alice"),
+      /mail stays with its owner|lowercase host name/,
+      host,
+    );
+    assert.ok(mcp.requests.length > 0, host);
+    assert.ok(!mcp.requests.some((r) => r.authorization === "Bearer alice-mail"), host);
+  }
+});
+
+test("a tool call is audited against the scope that made it, and names its run", async (t) => {
+  const mcp = await startMcpTestServer(t);
+  const store = createMcpServerStore(testMap<McpServer>());
+  const rows: AuditEvent[] = [];
+  const service = createMcpToolService({
+    fetch: loopbackFetch,
+    servers: store,
+    refreshIntervalMs: 3600_000,
+    audit: { record: (_t: unknown, e: AuditEvent) => rows.push(e) } as unknown as AuditLog,
+  });
+  await store.put(server({ url: mcp.url }));
+  await service.refresh();
+  await service.call("crm_query", { q: "hello" }, "internal:U1", undefined, scopeId("channel", "C1"), undefined, {
+    scopeId: scopeId("channel", "C1"),
+    runId: "run-7",
+  });
+  const call = rows.find((r) => r.action === "mcp.call");
+  assert.equal(
+    call?.scopeLabel,
+    "channel:C1",
+    "a call outside any scope cannot be reconciled with the turn it came from",
+  );
+  assert.deepEqual(JSON.parse(call?.detail ?? "{}"), { runId: "run-7" });
+  assert.equal(call?.principalId, "internal:U1");
+  service.close();
 });
 
 test("a connector set to attest in any audience acts as the signed-in person who asked, wherever they ask, and never for anyone else", async (t) => {

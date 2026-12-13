@@ -14,6 +14,9 @@ import { createIdentityService } from "../src/identity/identity-service.ts";
 import { createCanReadScope, createCanWriteScope } from "../src/resolution/scope-membership.ts";
 import { createHmac } from "node:crypto";
 import { scopeId, personalScope } from "../src/types.ts";
+import { translator } from "../src/util/i18n.ts";
+import { appAccess } from "../src/deploy/app-access.ts";
+import { orgAccessNote, orgDisplayName, publicAccessNote } from "../plugins/chassis/src/app-access.ts";
 
 import { createFeatureFlagStore, type FeatureFlagRecord } from "../src/feature-flags.ts";
 import { singleProcessDeps } from "./support/single-process.ts";
@@ -21,7 +24,11 @@ import { createPostgresDirectoryStore } from "../src/directory/postgres-director
 import { createPostgresSessionStore } from "../src/sessions/postgres-session-store.ts";
 import { testConfigStore, testDatabaseUrl, testMap, testDeployBackings } from "./support/test-database.ts";
 import { createPostgresGrantStore } from "../src/acl/postgres-grant-store.ts";
-import { testTenant as tenant } from "./support/test-tenant.ts";
+import { createPgPool } from "../src/persistence/pg-pool.ts";
+import { onTenantLoad } from "../src/tenants/cache.ts";
+import { loadTenantSettings } from "../src/tenants/settings.ts";
+import { withTenant } from "../src/tenants/context.ts";
+import { ownerUrl, TEST_TENANT } from "./support/test-tenant.ts";
 import { orgId } from "../src/config.ts";
 import { testCore } from "./support/build-app.ts";
 
@@ -364,27 +371,29 @@ test("app shell: manage grants are checked on every navigation and version reque
   }
 });
 
-test("app shell: a manager from the creation scope can load the app and its assets without a read grant", async () => {
+test("app shell: a member of the creation channel cannot manage or open the app or its assets without a read grant", async () => {
   const f = await widgetFixture();
   try {
-    await f.acl.revoke(tenant, f.d.ownerScopeId, `deployment:${f.d.id}`, scopeId("channel", "CBUILT"), "U1");
     await f.directory.replaceChannels(
       [{ channelId: "CBUILT", name: "builders", isPrivate: true }],
       [{ channelId: "CBUILT", principalId: "U2" }],
     );
-    assert.equal(await f.app.canManageApp("mysite", { actorId: "U2" }), true);
+    assert.equal(await f.app.canManageApp("mysite", { actorId: "U2" }), false);
     assert.equal((await f.app.reachApp("mysite", "U2")).status, "denied");
     const headers = { Host: HOST, Cookie: `portal_session=${mintPortalSession("U2")}` };
     const page = await httpGet(f.port, "/", { ...headers, "Sec-Fetch-Dest": "document" });
-    assert.match(page.body, /__qmAppShell/);
+    assert.equal(page.status, 403);
+    assert.doesNotMatch(page.body, /__qmAppShell/);
     for (const dest of ["iframe", "script", "empty"]) {
       const resource = await httpGet(f.port, "/asset", { ...headers, "Sec-Fetch-Dest": dest });
-      assert.equal(resource.status, 200);
-      assert.equal(resource.body, "<html><body>APP</body></html>");
+      assert.equal(resource.status, 403, dest);
+      assert.notEqual(resource.body, "<html><body>APP</body></html>", dest);
     }
-    await f.directory.replaceChannels([{ channelId: "CBUILT", name: "builders", isPrivate: true }], []);
-    const denied = await httpGet(f.port, "/", headers);
-    assert.equal(denied.status, 403);
+    const owner = { Host: HOST, Cookie: `portal_session=${mintPortalSession("U1")}` };
+    const ownerPage = await httpGet(f.port, "/", { ...owner, "Sec-Fetch-Dest": "document" });
+    assert.match(ownerPage.body, /__qmAppShell/);
+    const ownerAsset = await httpGet(f.port, "/asset", { ...owner, "Sec-Fetch-Dest": "iframe" });
+    assert.equal(ownerAsset.body, "<html><body>APP</body></html>");
   } finally {
     await f.close();
   }
@@ -444,21 +453,72 @@ test("app shell: the version poll tells the top bar who can open the app", async
     const before = JSON.parse((await httpGet(f.port, "/__claw__/version", headers)).body).access;
     assert.deepEqual(
       { level: before.level, label: before.label, canEdit: before.canEdit },
-      { level: "restricted", label: "Shared", canEdit: true },
-      "the fixture app is shared with a viewer and the channel it was built in",
+      { level: "restricted", label: "1 person", canEdit: true },
+      "the fixture app is shared with one viewer, and the channel it was built in gets no grant of its own",
     );
     await f.app.shareApp(f.d.id, "org:acme", "read", { createdBy: "U1" });
     const after = JSON.parse((await httpGet(f.port, "/__claw__/version", headers)).body).access;
     assert.equal(after.level, "org", "a sharing change shows up on the next poll");
     assert.equal(after.label, "Your organization");
+    const inJapanese = JSON.parse(
+      (await httpGet(f.port, "/__claw__/version", { ...headers, "Accept-Language": "ja" })).body,
+    ).access;
+    assert.deepEqual(
+      [inJapanese.label, inJapanese.detail],
+      ["あなたの組織", "あなたの組織 にログインしている人なら誰でも開けます"],
+    );
   } finally {
     await f.close();
   }
 });
 
+test("app shell: the top bar titles and explains an unnamed organization through the chassis helpers the share dialog also calls", () => {
+  for (const language of ["en", "ja"]) {
+    const t = translator(language);
+    const base = { ownerScopeId: "personal:U1", canEdit: true, t };
+    for (const orgName of [undefined, "", "  "]) {
+      const org = appAccess({ ...base, public: false, grantees: [{ scope: "org:acme" }], orgName });
+      assert.deepEqual([org.label, org.detail], [orgDisplayName(orgName, t), orgAccessNote(orgName, t)]);
+    }
+    assert.equal(appAccess({ ...base, public: true, grantees: [] }).detail, publicAccessNote(t));
+  }
+  const en = appAccess({
+    ownerScopeId: "personal:U1",
+    canEdit: true,
+    t: translator("en"),
+    public: false,
+    grantees: [{ scope: "org" }],
+  });
+  assert.deepEqual([en.label, en.detail], ["Your organization", "Anyone signed in to your organization can open"]);
+});
+
+test("app shell: the version poll names the organization by the tenant's brand name when no branding name is stored", async () => {
+  const backings = testDeployBackings();
+  const owner = createPgPool(ownerUrl(backings.databaseUrl).toString());
+  const appPool = createPgPool(backings.databaseUrl);
+  const stopLoad = onTenantLoad(() => loadTenantSettings(appPool));
+  const f = await widgetFixture();
+  try {
+    await owner.q(`UPDATE tenants SET settings = settings || '{"brandName":"Acme Robotics"}'::jsonb WHERE id = $1`, [
+      TEST_TENANT,
+    ]);
+    await f.app.shareApp(f.d.id, "org:acme", "read", { createdBy: "U1" });
+    const headers = { Host: HOST, Cookie: `portal_session=${mintPortalSession("U1")}` };
+    const access = JSON.parse((await httpGet(f.port, "/__claw__/version", headers)).body).access;
+    assert.deepEqual([access.level, access.label], ["org", "Acme Robotics"]);
+  } finally {
+    await f.close();
+    await owner.q(`UPDATE tenants SET settings = settings - 'brandName' WHERE id = $1`, [TEST_TENANT]);
+    await withTenant(TEST_TENANT, () => loadTenantSettings(appPool));
+    stopLoad();
+    await owner.close();
+    await appPool.close();
+  }
+});
+
 test("app shell: access summary wording", async () => {
   const { appAccess } = await import("../src/deploy/app-access.ts");
-  const base = { ownerScopeId: personalScope("U1"), public: false, grantees: [], canEdit: true };
+  const base = { ownerScopeId: personalScope("U1"), public: false, grantees: [], canEdit: true, t: translator("en") };
   assert.equal(appAccess(base).label, "Restricted");
   assert.equal(appAccess(base).detail, "Only you can open");
   assert.equal(appAccess({ ...base, public: true, grantees: [{ scope: "org:acme" }] }).level, "public");
@@ -474,6 +534,14 @@ test("app shell: access summary wording", async () => {
   assert.equal(mixed.detail, "Shared with 1 channel and 1 person");
   const org = appAccess({ ...base, grantees: [{ scope: "org:acme" }], orgName: "Acme" });
   assert.deepEqual([org.label, org.detail], ["Acme", "Anyone signed in to Acme can open"]);
+  const ja = { ...base, t: translator("ja") };
+  const open = appAccess({ ...ja, public: true });
+  assert.deepEqual([open.label, open.detail], ["公開", "リンクを知っていれば誰でも開けます"]);
+  assert.deepEqual([appAccess(ja).label, appAccess(ja).detail], ["制限付き", "あなただけが開けます"]);
+  assert.equal(appAccess({ ...ja, ownerScopeId: "channel:C1", canEdit: false, grantees: [] }).label, "Channel");
+  assert.equal(appAccess({ ...ja, canEdit: false }).detail, "持ち主だけが開けます");
+  const jaOrg = appAccess({ ...ja, grantees: [{ scope: "org:acme" }], orgName: "Acme" });
+  assert.deepEqual([jaOrg.label, jaOrg.detail], ["Acme", "Acme にログインしている人なら誰でも開けます"]);
   const orgOwned = appAccess({
     ...base,
     ownerScopeId: "org:acme",

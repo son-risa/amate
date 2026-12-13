@@ -93,6 +93,7 @@ async function drive(
   act: (call: Call, run: Run) => Promise<Record<string, unknown>>,
   jobs: Pick<OrchestratorDeps, "processes" | "monitors"> = {},
 ): Promise<Record<string, unknown>> {
+  const database = testDatabaseUrl();
   let calls = 0;
   let observed: Record<string, unknown> = {};
   const agent: Agent = {
@@ -109,11 +110,11 @@ async function drive(
       return { reply: "done", modelCalls: 1 };
     },
   };
-  const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
-  const auditLog = createPostgresAuditLog(testDatabaseUrl());
+  const acl = createAclStore(createPostgresGrantStore(database));
+  const auditLog = createPostgresAuditLog(database);
   const config = testConfigStore("org");
   const orchestrator = createOrchestrator({
-    ...orchestratorTestDeps(),
+    ...orchestratorTestDeps(database),
     config,
     runtime: createRuntimeService(
       { config, baseModelDefault: "claude-opus-5" },
@@ -123,17 +124,17 @@ async function drive(
     resolution: createResolutionService("org", config, acl),
     sessions: f.sessions,
     runs: f.runs,
-    files: createPostgresFileArtifactStore(testDatabaseUrl(), createMemoryDurableByteStore()),
+    files: createPostgresFileArtifactStore(database, createMemoryDurableByteStore()),
     sandbox: f.sandbox,
     sandboxResources: f.sandboxes,
     swarms: f.service,
     ...jobs,
     auditLog,
     agent,
-    memory: createPostgresMemoryService(testDatabaseUrl()),
+    memory: createPostgresMemoryService(database),
     deploy: createDeployService({
       ...singleProcessDeps(),
-      deployStore: createDeployStore(testDeployBackings()),
+      deployStore: createDeployStore(testDeployBackings({}, database)),
       provider: createDockerDeployProvider(),
       deployDir: join(tmpdir(), "swarm-bot-computers-deploy"),
       auditLog,
@@ -740,6 +741,7 @@ async function workerJob(f: Fixture, processes: ProcessRegistry, output: Map<str
 
 function jobPoller(f: Fixture, processes: ProcessRegistry, monitors: MonitorStore, wakes: TurnRequest[]) {
   return createMonitorPoller({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     monitors,
     processes,

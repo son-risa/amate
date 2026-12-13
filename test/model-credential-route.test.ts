@@ -15,6 +15,7 @@ import { createModelCredentialStore, type StoredModelCredential } from "../src/m
 import { getRequiredModel, modelServiceable, resolveModel } from "../src/model/pi-models.ts";
 import { MODEL_REGISTRY } from "../src/model/model-registry.ts";
 import { testMap } from "./support/test-database.ts";
+import { testTenant } from "./support/test-tenant.ts";
 import { personalScope } from "../src/types.ts";
 
 const buildApp = (...args: Parameters<typeof buildProductionApp>) => stopAtEnd(buildProductionApp(...args));
@@ -476,6 +477,81 @@ test("a rejected rotation preserves the prior key and disabling suppresses envir
   }
 });
 
+test("resetting a saved key returns the provider to the environment key", async () => {
+  const srv = start({ anthropicApiKey: "deployment-anthropic-key" });
+  try {
+    const saved = await fetch(`${srv.base}/v1/admin/model-providers/anthropic`, {
+      method: "PUT",
+      headers: ADMIN,
+      body: JSON.stringify({ apiKey: "admin-anthropic-key" }),
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(await srv.built.modelCredentials.resolve("anthropic"), "admin-anthropic-key");
+
+    const reset = await fetch(`${srv.base}/v1/admin/model-providers/anthropic/saved`, {
+      method: "DELETE",
+      headers: ADMIN,
+    });
+    assert.equal(reset.status, 200);
+    assert.deepEqual(await reset.json(), { ok: true });
+    assert.equal(await srv.built.modelCredentials.resolve("anthropic"), "deployment-anthropic-key");
+    const listed = await fetch(`${srv.base}/v1/admin/model-providers`, { headers: ADMIN });
+    assert.equal(listed.status, 200);
+    const { providers } = (await listed.json()) as {
+      providers: Array<{ provider: string; configured: boolean; source: string }>;
+    };
+    assert.deepEqual(
+      providers.find((item) => item.provider === "anthropic"),
+      { provider: "anthropic", configured: true, source: "environment" },
+    );
+    const resets = (await srv.built.auditLog.events(testTenant)).filter((e) => e.action === "model-providers.reset");
+    assert.deepEqual(
+      resets.map((e) => [e.principalId, e.resource]),
+      [["admin-alice", "anthropic"]],
+    );
+  } finally {
+    await srv.close();
+  }
+});
+
+test("disabling after a reset still suppresses the environment key", async () => {
+  const srv = start({ anthropicApiKey: "deployment-anthropic-key" });
+  try {
+    await srv.built.modelCredentials.set("anthropic", "admin-anthropic-key", "admin-alice");
+    const reset = await fetch(`${srv.base}/v1/admin/model-providers/anthropic/saved`, {
+      method: "DELETE",
+      headers: ADMIN,
+    });
+    assert.equal(reset.status, 200);
+    const disabled = await fetch(`${srv.base}/v1/admin/model-providers/anthropic`, {
+      method: "DELETE",
+      headers: ADMIN,
+    });
+    assert.equal(disabled.status, 200);
+    assert.equal(await srv.built.modelCredentials.resolve("anthropic"), null);
+    const status = (await srv.built.modelCredentials.statuses()).find((item) => item.provider === "anthropic")!;
+    assert.equal(status.configured, false);
+    assert.equal(status.source, "admin");
+  } finally {
+    await srv.close();
+  }
+});
+
+test("a non-admin cannot reset a saved model key", async () => {
+  const srv = start({ anthropicApiKey: "deployment-anthropic-key" });
+  try {
+    await srv.built.modelCredentials.set("anthropic", "admin-anthropic-key", "admin-alice");
+    const denied = await fetch(`${srv.base}/v1/admin/model-providers/anthropic/saved`, {
+      method: "DELETE",
+      headers: { "content-type": "application/json", "x-admin-actor": "nobody@default-org" },
+    });
+    assert.equal(denied.status, 403);
+    assert.equal(await srv.built.modelCredentials.resolve("anthropic"), "admin-anthropic-key");
+  } finally {
+    await srv.close();
+  }
+});
+
 test("surface-config reports whether any model provider is configured", async () => {
   const srv = start();
   try {
@@ -544,6 +620,28 @@ test("admin model credentials survive a second app instance on the same durable 
   assert.equal(await second.resolve("openrouter"), "durable-openrouter-key");
   assert.doesNotMatch(JSON.stringify(await backing.all()), /durable-openrouter-key/);
   assert.doesNotMatch(JSON.stringify(await second.statuses()), /durable-openrouter-key/);
+});
+
+test("resetting the store removes the saved record so a disabled provider falls back again", async () => {
+  const backing = testMap<StoredModelCredential>();
+  const store = createModelCredentialStore({
+    backing,
+    keyMaterial: "shared-model-key",
+    fallback: { openai: "deployment-openai-key" },
+  });
+  await store.delete("openai", "admin-alice");
+  assert.equal(await store.resolve("openai"), null);
+  await store.reset("openai");
+  assert.equal(await backing.get("openai"), null);
+  assert.equal(await store.resolve("openai"), "deployment-openai-key");
+  assert.deepEqual(
+    (await store.statuses()).find((item) => item.provider === "openai"),
+    {
+      provider: "openai",
+      configured: true,
+      source: "environment",
+    },
+  );
 });
 
 test("a stored scope runtime remains usable outside the legacy configured picker", async () => {

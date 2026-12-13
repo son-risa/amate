@@ -38,6 +38,7 @@ function fixture(extra: Partial<Parameters<typeof createScheduler>[0]> = {}) {
   };
   const service = createMemoryTidyService(deps);
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),

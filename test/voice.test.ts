@@ -31,11 +31,16 @@ test("session creation keeps credentials and authoritative configuration on serv
     assert.equal(headers.get("authorization"), "Bearer server-only-key");
     assert.match(headers.get("OpenAI-Safety-Identifier")!, /^[a-f0-9]{64}$/);
     const body = JSON.parse(String(init?.body));
-    assert.equal(body.session.model, "gpt-live-1");
-    assert.equal(body.session.store, false);
-    assert.deepEqual(body.session.delegation, { type: "client", acknowledgement_delay_ms: 800 });
-    assert.deepEqual(body.session.audio, { output: { voice: "marin" } });
-    assert.equal(body.transport.sdp, "v=0\r\no=offer");
+    assert.deepEqual(Object.keys(body).sort(), ["session", "transport"]);
+    const { instructions, ...session } = body.session;
+    assert.equal(typeof instructions, "string");
+    assert.deepEqual(session, {
+      model: "gpt-live-1",
+      store: false,
+      delegation: { type: "client", acknowledgement_delay_ms: 800 },
+      audio: { output: { voice: "marin" } },
+    });
+    assert.deepEqual(body.transport, { type: "webrtc", sdp: "v=0\r\no=offer" });
     assert.equal(String(init?.body).includes("private-user"), false);
     return Response.json({
       session: { id: "live_123", secret: "never-forward" },

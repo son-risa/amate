@@ -47,6 +47,7 @@ test("keychain: the record keeps the store's ref, and deleting the credential de
   const secrets = memorySecretStore();
   const creds = testMap<KeychainCredential>();
   const keychain = createKeychain({
+    ownerActive: async () => true,
     creds,
     grants: testMap(),
     asks: testMap(),

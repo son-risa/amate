@@ -78,6 +78,37 @@ function signedHeaders(secret: string, body: string, ts = Math.floor(Date.now() 
 }
 
 describe("unified slackInstallationStore provisioning", () => {
+  it("keeps a Japanese bot name as the app name and gives Slack a bot display name it accepts", () => {
+    const slackAccepts = /^[A-Za-z0-9 ._-]{1,80}$/;
+    const shapes = (name: string) => {
+      const m = buildSlackAppManifest({ name }) as {
+        display_information: { name: string };
+        features: { bot_user: { display_name: string } };
+      };
+      return [m.display_information.name, m.features.bot_user.display_name];
+    };
+    assert.deepEqual(shapes("qa用ボット"), ["qa用ボット", "qa"]);
+    assert.deepEqual(shapes("仕様の相談係"), ["仕様の相談係", "bot"]);
+    assert.deepEqual(shapes("QA Bot"), ["QA Bot", "QA Bot"]);
+    assert.deepEqual(shapes("Sales Bot 営業"), ["Sales Bot 営業", "Sales Bot"]);
+    assert.deepEqual(shapes("..."), ["...", "bot"]);
+    for (const name of [
+      "qa用ボット",
+      "仕様の相談係",
+      "QA Bot",
+      "営業 アシスタント v2",
+      "ﾃｽﾄ.bot",
+      "Café bot",
+      "e\u0301clair",
+      "🤖 helper 🤖",
+      " .-. ",
+      "-lead-",
+      "x".repeat(60),
+      "あ".repeat(60),
+    ])
+      assert.match(shapes(name)[1]!, slackAccepts, name);
+  });
+
   it("builds an HTTP Events manifest with name, callback, and optional orgDeploy", () => {
     const manifest = buildSlackAppManifest({
       name: "Bosun",

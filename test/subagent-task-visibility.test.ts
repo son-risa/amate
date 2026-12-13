@@ -47,7 +47,11 @@ test("a subagent shows its delegated tasks while the parent's completion wake st
     const items = await built.sessions.getItems(session.id);
     const { hidden, body } = items.find((item) => USER_ITEM_KINDS.includes(item.kind) && item.seq === run.turnUserSeq)!;
     assert.equal(body.speakerId, undefined, "delegated input is not a new human message");
-    return { hidden: hidden === true, display: body.display as string | undefined };
+    return {
+      hidden: hidden === true,
+      display: body.display as string | undefined,
+      systemDisplay: body.systemDisplay === true,
+    };
   };
 
   const opened = await syscalls.open({ task: "Summarize the repo", name: "repo summary", persistent: true });
@@ -56,14 +60,14 @@ test("a subagent shows its delegated tasks while the parent's completion wake st
   built.runtime.start();
   const first = await finished(() => built.runs.list({ threadRef: child.threadRef, limit: 1 }).then(([run]) => run));
   assert.equal(first.request.origin.kind, "human");
-  assert.deepEqual(await userEntry(first), { hidden: false, display: "Summarize the repo" });
+  assert.deepEqual(await userEntry(first), { hidden: false, display: "Summarize the repo", systemDisplay: false });
   const wake = await finished(() => built.runs.getByDedupKey(`subagent-return:${first.id}`));
-  assert.equal((await userEntry(wake)).hidden, true);
+  assert.deepEqual(await userEntry(wake), { hidden: true, display: "Delegated task completed", systemDisplay: true });
   assert.equal(wake.request.origin.kind, "human");
 
   assert.ok((await syscalls.write({ wake: true, target: child.id, text: "Check the tests too" })).ok);
   const second = await finished(() => built.runs.list({ threadRef: child.threadRef, limit: 1 }).then(([run]) => run));
-  assert.deepEqual(await userEntry(second), { hidden: false, display: "Check the tests too" });
+  assert.deepEqual(await userEntry(second), { hidden: false, display: "Check the tests too", systemDisplay: false });
 });
 
 test("a wake's reply in a web conversation replaces the agent's reply since the person last typed", async () => {
@@ -149,11 +153,12 @@ test("a wake's reply in a web conversation replaces the agent's reply since the 
     ...turn,
     conversation: chat,
     actor: { externalId: "U2" },
+    text: "@QM hello",
   });
   const theirs = await lastReply(shared.session.id);
   const added = await subagentReply(shared);
   assert.ok(added.seq > theirs.seq && added.body.supersedes === undefined, "a reply to someone else is not replaced");
-  await built.app.turn({ ...turn, conversation: chat });
+  await built.app.turn({ ...turn, conversation: chat, text: "@QM hello" });
   const mine = await lastReply(shared.session.id);
   assert.equal((await subagentReply(second)).body.supersedes, undefined, "their wake leaves my reply alone");
   assert.deepEqual((await subagentReply(shared)).body.supersedes, [mine.seq], "my wake passes over their report");

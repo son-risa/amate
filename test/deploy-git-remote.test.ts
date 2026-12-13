@@ -10,7 +10,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "../src/api/server.ts";
 import type { App } from "../src/api/app.ts";
-import { mintDeployGitAccess } from "../src/deploy/access-token.ts";
+import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../src/auth/capability-token.ts";
+import type { ServerDeps } from "../src/api/deps.ts";
 import { createDeployStore, type PublishedApp } from "../src/deploy/deploy-store.ts";
 import type { DeployGitArchive } from "../src/deploy/deploy-git-store.ts";
 import { scopeId } from "../src/types.ts";
@@ -50,25 +51,52 @@ async function fixture(): Promise<{
   });
   const app = {
     tenantFor: async () => TEST_TENANT,
-    listApps: async () => [publishedApp],
+    getApp: async (idOrName: string) =>
+      idOrName === publishedApp.id || idOrName === publishedApp.name ? publishedApp : null,
     appGitRepoPath: async (id: string) => (id === publishedApp.id ? await readerStore.repoUrl(id) : null),
+    appGitPermissionFor: async (id: string, who: { actorId: string }) =>
+      id === publishedApp.id && who.actorId === "U1" ? "read" : null,
+    authorizesCapabilityScope: async () => true,
   } as unknown as App;
+  const runs = {
+    get: async (id: string) =>
+      id === "run-1"
+        ? {
+            status: "running",
+            sessionId: "turn:run-1",
+            attempts: 1,
+            leaseToken: "lease",
+            leaseExpiresAt: Date.now() + 600_000,
+            request: { actor: { id: "U1" } },
+          }
+        : null,
+  } as unknown as ServerDeps["runs"];
   const server: Server = createServer(app, {
     ...testCore(),
     replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
     signingSecret: SECRET,
+    runs,
   });
   server.listen(0);
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return { base, deployment: publishedApp, close: () => new Promise<void>((r) => server.close(() => r())) };
 }
 
-async function authedGitUrl(base: string, appId: string, permission: "read" | "write" = "read"): Promise<string> {
-  const token = await mintDeployGitAccess(SECRET, { deploymentId: appId, permission, exp: Date.now() + 60_000 });
-  const url = new URL(`/v1/apps/${encodeURIComponent(appId)}/git`, base);
-  url.username = "app";
-  url.password = token;
-  return url.toString();
+function turnCapability(): Promise<string> {
+  return mintCapabilityToken(
+    {
+      actorId: "U1",
+      scopeId: scopeId("personal", "U1"),
+      aud: CONTROL_PLANE_AUD,
+      personAuthority: true,
+      exp: Date.now() + CAPABILITY_TTL_MS,
+      runId: "run-1",
+      threadRef: "turn:run-1",
+      runAttempt: 1,
+      runLeaseToken: "lease",
+    },
+    SECRET,
+  );
 }
 
 test("app git remote serves the current ref to a real git client", async () => {
@@ -76,8 +104,10 @@ test("app git remote serves the current ref to a real git client", async () => {
   try {
     const v = f.deployment.versions[0]!;
     const { stdout } = await execFileP("git", [
+      "-c",
+      `http.extraHeader=x-agent-capability: ${await turnCapability()}`,
       "ls-remote",
-      await authedGitUrl(f.base, f.deployment.id),
+      `${f.base}/v1/apps/${encodeURIComponent(f.deployment.id)}/git`,
       "refs/heads/current",
     ]);
     assert.equal(stdout.trim(), `${v.commit}\trefs/heads/current`);

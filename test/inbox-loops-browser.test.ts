@@ -188,3 +188,28 @@ test("an inbox item image is served only as a sandboxed image, sending the Slack
   assert.deepEqual(Object.fromEntries(imageAuth), { [file]: "Bearer xoxp-ivy", [api]: null });
   await flag("ivy", false);
 });
+
+test("a browser opens only the signed-in person's own inbox loops and refuses a request naming someone else", async () => {
+  await flag("kim", true);
+  await flag("lee", true);
+  const kims = await firstInboxLoop("kim");
+  const own = (await (await browser("lee", "GET", "/api/inbox")).json()) as { available: { id: string }[] };
+  const ids = own.available.map((loop) => loop.id);
+  assert.ok(ids.length > 0 && !ids.includes(kims));
+  const mismatch = [403, { error: "forbidden", message: "portal identity does not match the requested actor" }];
+  for (const [method, path, body] of [
+    ["GET", "/api/inbox?principalId=kim", undefined],
+    ["GET", "/api/loops?principalId=kim", undefined],
+    ["POST", "/api/inbox/selection", { principalId: "kim", loopIds: [kims] }],
+    ["POST", "/api/inbox/sync-cron", { principalId: "kim", loopId: kims }],
+  ] as const) {
+    const refused = await browser("lee", method, path, body);
+    assert.deepEqual([refused.status, await refused.json()], mismatch, `${method} ${path}`);
+  }
+  const chosen = await browser("lee", "POST", "/api/inbox/selection", { loopIds: [kims] });
+  assert.deepEqual([chosen.status, await chosen.json()], [403, { error: "forbidden" }]);
+  const cron = await browser("lee", "POST", "/api/inbox/sync-cron", { loopId: kims });
+  assert.deepEqual([cron.status, await cron.json()], [404, { error: "not_found" }]);
+  await flag("kim", false);
+  await flag("lee", false);
+});

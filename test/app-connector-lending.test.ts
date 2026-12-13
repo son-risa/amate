@@ -18,6 +18,7 @@ import {
   mintCapabilityToken,
 } from "../src/auth/capability-token.ts";
 import type { AuditEvent } from "../src/audit/audit-log.ts";
+import { relayToUpstream, upstreamOutcome, type BrokerFetch } from "../src/api/credential-broker.ts";
 import { singleProcessDeps } from "./support/single-process.ts";
 import { createPostgresSessionStore } from "../src/sessions/postgres-session-store.ts";
 import { createPostgresDirectoryStore } from "../src/directory/postgres-directory-store.ts";
@@ -75,6 +76,9 @@ async function agent(t: { after: (fn: () => Promise<void>) => void }) {
     name: "mailer",
   });
   const upstream: Array<{ url: string; method: string; headers: Record<string, string>; body?: string }> = [];
+  const reply: { fetch: BrokerFetch } = {
+    fetch: async () => ({ status: 200, contentType: "application/json", text: async () => '{"ok":true}' }),
+  };
   const signOff = signOffs({ getItems: async () => [] });
   const server = createServer(app, {
     ...testCore(),
@@ -90,7 +94,7 @@ async function agent(t: { after: (fn: () => Promise<void>) => void }) {
     } as never,
     brokerFetch: async (url, init) => {
       upstream.push({ url, ...init });
-      return { status: 200, contentType: "application/json", text: async () => '{"ok":true}' };
+      return reply.fetch(url, init);
     },
   });
   await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -143,7 +147,7 @@ async function agent(t: { after: (fn: () => Promise<void>) => void }) {
     );
   const lend = (actorId: string, connectors: unknown, approved = true) =>
     control(`/v1/apps/${d.id}/connectors`, { connectors }, {}, actorId, approved);
-  return { d, app, deploy, deployStore, audits, upstream, broker, lend, control };
+  return { d, app, deploy, deployStore, audits, upstream, reply, broker, lend, control };
 }
 
 const get = (host: string, path = "/v1/me") => ({ connector: host, url: `https://${host}${path}` });
@@ -289,6 +293,39 @@ test("a new running version from anyone but the publisher withdraws the loan", a
   await h.lend(PUBLISHER, ["slack.com"]);
   await h.app.rollbackApp(h.d.id, 1, CO_MANAGER);
   assert.equal((await h.broker(get("slack.com"))).json.error, "connector_not_lent", "a rollback counts too");
+});
+
+test("a connector call relays and audits the upstream answer the same way as every other broker", async (t) => {
+  const h = await agent(t);
+  await h.lend(PUBLISHER, ["slack.com"]);
+  const throttled: BrokerFetch = async () => ({ status: 429, retryAfter: "30", text: async () => "slow down" });
+  h.reply.fetch = throttled;
+  const res = await h.broker(get("slack.com"));
+  const same = await relayToUpstream(throttled, "https://slack.com/v1/me", { method: "GET", headers: {} }, "", "");
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.json, same.result.json);
+  assert.equal((res.json as { retryAfter?: string }).retryAfter, "30");
+  const use = h.audits.filter((e) => e.action === "connector.broker.use").at(-1)!;
+  assert.equal(use.status, same.outcome);
+  assert.equal(use.status, upstreamOutcome(429));
+  assert.match(use.detail ?? "", / upstream:429$/);
+
+  const logged = t.mock.method(console, "error", () => {});
+  h.reply.fetch = async () => {
+    throw new Error(`Bearer ${tokenOf("slack.com")}: connect ECONNREFUSED`);
+  };
+  const down = await h.broker(get("slack.com"));
+  const lines = logged.mock.calls.map((c) => c.arguments.map(String).join(" "));
+  assert.ok(
+    lines.some((line) => line.includes("ECONNREFUSED")),
+    lines.join("\n"),
+  );
+  for (const line of lines) assert.ok(!line.includes(tokenOf("slack.com")), line);
+  assert.equal(down.status, 502);
+  assert.equal(down.json.error, "upstream_unreachable");
+  const err = h.audits.filter((e) => e.action === "connector.broker.error").at(-1)!;
+  assert.equal(err.status, "error");
+  assert.match(err.detail ?? "", /ECONNREFUSED$/);
 });
 
 test("moving the app out of its publisher's library withdraws the loan", async (t) => {

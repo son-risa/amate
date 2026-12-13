@@ -9,7 +9,12 @@ import type { ProcessRecord } from "../src/processes/process-registry.ts";
 import type { Session, WornPersona } from "../src/types.ts";
 import type { Monitor } from "../src/triggers/types.ts";
 import { isTerminal, type Run } from "../src/runs/run-store.ts";
+import { translator } from "../src/util/i18n.ts";
 import { testMap } from "./support/test-database.ts";
+import { resolveBranding } from "../src/resolution/branding.ts";
+import { withTenant } from "../src/tenants/context.ts";
+import { scopeId } from "../src/types.ts";
+import { TEST_TENANT } from "./support/test-tenant-id.ts";
 
 function deferred() {
   let resolve!: () => void;
@@ -27,7 +32,7 @@ const ACK = {
   ],
 };
 
-function fixture() {
+function fixture(language = "en") {
   let at = 1_000;
   let persona: WornPersona | null = null;
   const store = testMap<SlackSessionStatusState>();
@@ -104,7 +109,7 @@ function fixture() {
     () => at,
   );
   const manager = (rows = store, chatWebUrl = "https://qm.example.test/web-ui/") =>
-    createSlackSessionStatus(rows, createNoopLeaderLease(), runs, () => at, {
+    createSlackSessionStatus(rows, createNoopLeaderLease(), runs, translator(language), () => at, {
       work,
       chatWebUrl,
       persona: () => persona,
@@ -226,6 +231,20 @@ test("concurrent starts share one card, terminal runs cannot clear active work, 
   await f.start("later");
   assert.equal(f.cards.at(-1)?.method, "chat.postMessage");
   assert.notEqual(f.card()[0]?.task_id, oldCard);
+});
+
+test("the card speaks the deployment's language", async () => {
+  const f = fixture("ja");
+  const run = f.add("r1");
+  run.leaseExpiresAt = 0;
+  await f.start(run.id);
+  assert.equal(f.card()[0]?.title, "順番待ち");
+  const g = fixture("ja");
+  const done = g.add("r1");
+  g.background();
+  done.status = "done";
+  await g.start(done.id);
+  assert.equal(g.card()[0]?.title, "バックグラウンドの処理");
 });
 
 test("restart preserves card identity and pending or expired-lease work is waiting, not working", async () => {
@@ -572,6 +591,7 @@ test("delayed insert after lease loss cannot replace a newer card", async () => 
     },
     { hold: async (_key, fn) => fn(lost.promise) },
     f.runs,
+    translator("en"),
     f.now,
     { work: f.work },
   );
@@ -595,9 +615,16 @@ for (const method of ["chat.postMessage", "chat.update"]) {
     const lost = deferred(),
       blocked = deferred(),
       begun = deferred();
-    const first = createSlackSessionStatus(f.store, { hold: async (_key, fn) => fn(lost.promise) }, f.runs, f.now, {
-      work: f.work,
-    });
+    const first = createSlackSessionStatus(
+      f.store,
+      { hold: async (_key, fn) => fn(lost.promise) },
+      f.runs,
+      translator("en"),
+      f.now,
+      {
+        work: f.work,
+      },
+    );
     if (method === "chat.update") {
       await f.start(run.id);
       run.status = "done";
@@ -658,3 +685,22 @@ test("core engagement is signaled once for local or durable replies, never quiet
     stream.end("r1");
   }
 });
+
+test("the card's link names the organization's selfLabel instead of QM", () =>
+  withTenant(TEST_TENANT, async () => {
+    const org = scopeId("org", "acme");
+    await resolveBranding({ getBrandingDurable: async () => ({ selfLabel: "AMATE" }) }, org);
+    try {
+      for (const [language, text] of [
+        ["en", "Open in AMATE"],
+        ["ja", "AMATE で開く"],
+      ] as const) {
+        const f = fixture(language);
+        const run = f.add("r1");
+        await f.start(run.id);
+        assert.deepEqual(line(f.card()[0]), [{ ...OPEN, text }]);
+      }
+    } finally {
+      await resolveBranding({ getBrandingDurable: async () => null }, org);
+    }
+  }));

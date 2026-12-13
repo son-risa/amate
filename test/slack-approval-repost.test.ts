@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { translator } from "../src/util/i18n.ts";
 import test from "node:test";
 import { createApprovals } from "../src/slack/approvals.ts";
 import { createTurnFlow } from "../src/surfaces/turn-flow.ts";
@@ -8,7 +9,7 @@ import type { TurnResult } from "../src/types.ts";
 
 type ActionHandler = (args: any) => Promise<void>;
 
-function fixture() {
+function fixture(language = "en") {
   const submitted: any[] = [];
   const posts: any[] = [];
   const state: {
@@ -58,7 +59,8 @@ function fixture() {
     classifyActor: async (_client: any, userId: string) => ({ externalId: userId, displayName: userId }),
     classifyUserCached: async (_client: any, userId: string) => ({ actor: { externalId: userId } }),
   } as never;
-  const approvals = createApprovals({ core, flow, directory, threads: createThreadTracker() });
+  const t = translator(language);
+  const approvals = createApprovals({ core, flow, directory, threads: createThreadTracker(), t });
   const handlers: Array<{ pattern: RegExp; handler: ActionHandler }> = [];
   approvals.registerActions({ action: (pattern, handler) => void handlers.push({ pattern, handler }) });
   const ephemerals: any[] = [];
@@ -191,6 +193,28 @@ test("an approval sealed behind another pending approval keeps an honest, live c
   assert.match(String(f.updates.at(-1)?.text ?? ""), /done/);
 });
 
+test("the still-working note speaks the org's language", async () => {
+  const f = fixture("ja");
+  let release!: () => void;
+  f.state.hold = new Promise<void>((resolve) => (release = resolve));
+  const firstClick = f.click("U2");
+  await new Promise((resolve) => setImmediate(resolve));
+  await f.click("U2");
+  assert.equal(f.ephemerals[0]?.text, "この承認はいま処理中です。少し待ってください。");
+  release();
+  await firstClick;
+});
+
+test("a sealed-out card with no reason from core speaks the org's language", async () => {
+  const f = fixture("ja");
+  f.state.result = { status: "pending_approval", sessionId: "S1" };
+  await f.click("U2");
+  assert.equal(
+    String(f.updates.at(-1)?.text ?? ""),
+    "この会話は、承認を待っています。この承認は保留のままです。会話の待ちが解けたら、もう一度試してください。",
+  );
+});
+
 test("a sealed-out deny never claims the command was denied", async () => {
   const f = fixture();
   f.state.result = {
@@ -223,6 +247,16 @@ test("cold delegated approval resumes the child without posting its reply a seco
   assert.equal(f.submitted[0].conversation.threadRef, "agent:main:subagent:child");
   assert.equal(f.posts.length, 0);
   assert.match(JSON.stringify(f.updates), /original conversation/);
+});
+
+test("a delegated task that fails tells a Japanese reader why in Japanese, not with the raw run error", async () => {
+  const f = fixture("ja");
+  f.state.stored = { requesterId: "U2", text: "run delegated command", threadRef: "agent:main:subagent:child" };
+  f.state.result = { status: "failed", reason: "run parked after 3 claims without completing (suspected crash loop)" };
+  await f.click("U2");
+  const card = JSON.stringify(f.updates.at(-1));
+  assert.match(card, /任せた作業を続けられませんでした/);
+  assert.doesNotMatch(card, /run parked/);
 });
 
 test("a rejected grant scope preserves the same approval card instead of promising a replacement", async () => {

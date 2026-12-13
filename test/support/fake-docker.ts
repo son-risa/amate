@@ -6,6 +6,7 @@ export interface FakeContainer {
   running: boolean;
   labels: Record<string, string>;
   volume?: string;
+  init?: boolean;
   args: string[];
 }
 
@@ -48,10 +49,11 @@ export function installFakeDocker(daemonPort: number): FakeDocker {
   const fail = (stderr: string) => ({ code: 1, stdout: "", stderr });
 
   function parseRun(args: string[]): FakeContainer {
-    const c: FakeContainer = { name: "", imageId: self.imageId, running: true, labels: {}, args };
+    const c: FakeContainer = { name: "", imageId: self.imageId, running: true, labels: {}, init: false, args };
     for (let i = 0; i < args.length; i++) {
       const a = args[i]!;
-      if (a === "--name") c.name = args[++i]!;
+      if (a === "--init") c.init = true;
+      else if (a === "--name") c.name = args[++i]!;
       else if (a === "--label") {
         const [k = "", v = ""] = args[++i]!.split("=");
         c.labels[k] = v;
@@ -88,7 +90,12 @@ export function installFakeDocker(daemonPort: number): FakeDocker {
         const c = containers.get(name);
         if (!c) return fail(`Error: No such object: ${name}`);
         return ok(
-          JSON.stringify([c.running, c.imageId, c.args.includes("--cap-drop=CAP_NET_RAW") ? ["CAP_NET_RAW"] : []]),
+          JSON.stringify([
+            c.running,
+            c.imageId,
+            c.args.includes("--cap-drop=CAP_NET_RAW") ? ["CAP_NET_RAW"] : [],
+            c.init ? true : null,
+          ]),
         );
       }
       case "ps": {

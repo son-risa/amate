@@ -8,6 +8,7 @@ const KEY = deriveConnectorKey("test-connector-key-aaaaaaaaaaaaaaaa");
 
 function makeKeychain() {
   return createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap<KeychainCredential>(),
     grants: testMap(),

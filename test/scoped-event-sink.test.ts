@@ -3,7 +3,7 @@ import { testTenant } from "./support/test-tenant.ts";
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createScopedEventSink } from "../src/admin/scoped-event-sink.ts";
+import { buildEventWhere, createScopedEventSink } from "../src/admin/scoped-event-sink.ts";
 import { scopeId } from "../src/types.ts";
 import { createPostgresErrorLog } from "../src/admin/postgres-error-log.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
@@ -62,6 +62,38 @@ test("error log records and lists scope-filtered newest-first", async () => {
   assert.ok(typeof mine[0]?.ts === "number");
   assert.equal(await log.count(testTenant), 2, "count totals every event");
   assert.equal(await log.count(testTenant, { scopeId: s1 }), 1, "count honors the scope filter");
+});
+
+test("the where clause numbers its placeholders in the order it pushes them", () => {
+  const cfg = { equalityFilters: { scopeId: "scope_label", sessionId: "session_id" }, inFilters: { runIds: "run_id" } };
+  const { where, params } = buildEventWhere(cfg, {
+    scopeId: "personal:U1",
+    sessionId: "sess-A",
+    runIds: ["r1", "r2"],
+    since: 1000,
+    limit: 50,
+  });
+  assert.equal(where, "WHERE scope_label = $1 AND session_id = $2 AND run_id = ANY($3) AND ts >= $4");
+  assert.deepEqual(params, ["personal:U1", "sess-A", ["r1", "r2"], 1000]);
+});
+
+test("an in-filter the caller left out adds no clause, and an empty one matches nothing", () => {
+  const cfg = { equalityFilters: { scopeId: "scope_label" }, inFilters: { runIds: "run_id" } };
+  assert.deepEqual(buildEventWhere(cfg, { since: 7 }), { where: "WHERE ts >= $1", params: [7] });
+  assert.deepEqual(buildEventWhere(cfg, { runIds: [] }), { where: "WHERE run_id = ANY($1)", params: [[]] });
+});
+
+test("an in-filter given a bare value throws instead of matching its characters", () => {
+  const cfg = { equalityFilters: {}, inFilters: { runIds: "run_id" } };
+  assert.throws(() => buildEventWhere(cfg, { runIds: "r1" }), /runIds must be an array/);
+});
+
+test("a sink that declares no in-filters is untouched by the mechanism", () => {
+  const cfg = { equalityFilters: { scopeId: "scope_label" } };
+  assert.deepEqual(buildEventWhere(cfg, { scopeId: "s", runIds: ["r1"] }), {
+    where: "WHERE scope_label = $1",
+    params: ["s"],
+  });
 });
 
 test("error log pages beyond the former 200-record window after filtering", async () => {

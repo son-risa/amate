@@ -15,6 +15,7 @@ function deps(fired: string[], turns: TurnRequest[]) {
   return {
     crons,
     scheduler: createScheduler({
+      managesScope: async () => false,
       ...singleProcessDeps(),
       crons,
       deliveries: { enqueue: async () => ({ id: "d" }) } as never,
@@ -61,6 +62,7 @@ test("a failing loop fire is recorded on the cron's fire log and the schedule ad
   const turns: TurnRequest[] = [];
   const crons = createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) });
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: { enqueue: async () => ({ id: "d" }) } as never,
@@ -88,6 +90,7 @@ test("a loop-backed cron fails closed when the loop service is unavailable", asy
   const turns: TurnRequest[] = [];
   const crons = createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) });
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: { enqueue: async () => ({ id: "d" }) } as never,

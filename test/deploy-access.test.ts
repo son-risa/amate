@@ -1,3 +1,4 @@
+import { translator } from "../src/util/i18n.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -96,13 +97,13 @@ async function fixture(t: { after(fn: () => void): void }) {
     value,
     auditLog,
     decide: (id = owner, approve = true, extra: Partial<ActorAssertion> = {}) =>
-      decideAppAccess(tenant, app, identity, value, { externalId: id, ...extra }, approve),
+      decideAppAccess(tenant, app, identity, value, { externalId: id, ...extra }, approve, translator("en")),
   };
 }
 
 test("card is plain text with only app and requester in bounded JSON buttons", () => {
   const text = '<@everyone> asks to open "A & B"';
-  const card = deployAccessMessage(request, text);
+  const card = deployAccessMessage(translator("en"), request, text);
   assert.equal(card.text, text);
   assert.deepEqual(card.blocks[0], { type: "section", text: { type: "plain_text", text } });
   const buttons = card.blocks[1]!.elements as Array<{ action_id: string; value: string }>;
@@ -177,7 +178,10 @@ test("tampering the app ID cannot authorize another owner's app", async (t) => {
   const other = await f.app.deploy(publishInput(requester, "other"));
   const value = JSON.stringify({ ...request, deploymentId: other.id });
   for (const approve of [true, false])
-    await assert.rejects(decideAppAccess(tenant, f.app, f.identity, value, { externalId: owner }, approve), /owner/);
+    await assert.rejects(
+      decideAppAccess(tenant, f.app, f.identity, value, { externalId: owner }, approve, translator("en")),
+      /owner/,
+    );
 });
 
 test("decline only notifies and leaves access unchanged; duplicate clicks dedupe", async (t) => {
@@ -271,6 +275,50 @@ companyTest("notify:false grants access on every direct share path without a DM 
   assert.equal((await f.notices()).length, 1);
 });
 
+companyTest(
+  "an invitation email names an unnamed app as a shared app, even with a seed that has no name, and a seeded calendar in the default language",
+  async (t) => {
+    const f = await fixture(t);
+    const subjects: string[] = [];
+    const app = createApp({
+      deploy: f.deploy,
+      acl: createAclStore(createPostgresGrantStore(testDatabaseUrl())),
+      identity: f.identity,
+      deliveries: f.deliveries,
+      auditLog: f.auditLog,
+      directory: f.directory,
+      sessions: createPostgresSessionStore(testDatabaseUrl()),
+      advisoryLock: testAdvisoryLock(),
+      deployAppsDomain: "apps.example.com",
+      defaultLanguage: "ja",
+      inviteMailer: { send: async (m: { subject: string }) => void subjects.push(m.subject) },
+    } as unknown as Parameters<typeof createApp>[0]);
+    const control = createControlService(app);
+    const cap = {
+      actorId: owner,
+      scopeId: person(owner),
+      audienceScopeId: person(owner),
+      internalAudience: true,
+      personAuthority: true,
+    } as CapabilityClaims;
+    const { name: _name, ...unnamedInput } = publishInput();
+    const unnamed = await app.deploy(unnamedInput);
+    const calendar = await app.deploy({ ...unnamedInput, seed: "calendar" });
+    const unknownSeed = await app.deploy({ ...unnamedInput, seed: "notebook" });
+    for (const d of [unnamed, calendar, unknownSeed])
+      assert.ok(
+        (await control.shareArtifact({ type: "deploy", id: d.id, email: "carol@example.com" }, cap, async () => true))
+          .ok,
+      );
+    assert.equal(subjects.length, 3);
+    assert.ok(subjects[0]!.includes("a shared app"), subjects[0]);
+    assert.ok(subjects[1]!.includes(translator("ja")("Calendar")), subjects[1]);
+    assert.ok(!subjects[1]!.includes(calendar.id), subjects[1]);
+    assert.ok(subjects[2]!.includes("a shared app"), subjects[2]);
+    assert.ok(!subjects[2]!.includes(unknownSeed.id), subjects[2]);
+  },
+);
+
 test("button dispatch classifies the clicker, settles the card, and keeps failed cards actionable", async (t) => {
   const f = await fixture(t);
   let handler!: (a: any) => Promise<void>;
@@ -287,8 +335,9 @@ test("button dispatch classifies the clicker, settles the card, and keeps failed
       directory: { classifyActor: async (_c: unknown, id: string) => ({ externalId: id }) } as never,
       core: {
         decideAppAccess: (value: string, actor: ActorAssertion, approve: boolean) =>
-          decideAppAccess(tenant, f.app, f.identity, value, actor, approve),
+          decideAppAccess(tenant, f.app, f.identity, value, actor, approve, translator("en")),
       } as never,
+      t: translator("en"),
     },
   );
   const click = (id: string) =>

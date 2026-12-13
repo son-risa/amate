@@ -264,3 +264,68 @@ test("HTTP retry after a lost initial response exposes only a complete pool and 
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
   }
 });
+
+test("a person reads a conversation's swarm only while the conversation lets them see it, and the bare swarm route needs a capability", async () => {
+  const fixture = await swarmFixture();
+  const secret = "source-auth-test-secret".repeat(3);
+  const capabilitySecret = "capability-test-secret".repeat(3);
+  const portalIdentitySecret = "portal-test-secret".repeat(3);
+  let aliceMaySee = true;
+  const app = {
+    swarms: fixture.service,
+    authorizesCapabilityScope: async () => true,
+    getSessionForViewer: async (id: string, viewer: { actorId: string }) => {
+      if (viewer.actorId === "alice" && !aliceMaySee) return null;
+      const session = await fixture.sessions.getForParticipant(id, viewer.actorId);
+      return session ? { session, items: [] } : null;
+    },
+  } as unknown as App;
+  const server = createServer(app, {
+    ...testCore(),
+    replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
+    signingSecret: secret,
+    capabilitySecret,
+    portalIdentitySecret,
+    requireSignedPortalIdentity: true,
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    if (fixture.caller.kind !== "agent") throw new Error("wrong caller");
+    const token = await mintCapabilityToken(fixture.caller.claims, capabilitySecret);
+    const headers = { "x-agent-capability": token, "content-type": "application/json" };
+    const spawn = JSON.stringify({ action: "spawn", requestId: "pool", count: 1, text: "Work" });
+    assert.equal((await fetch(`${base}/v1/swarm`, { method: "POST", headers, body: spawn })).status, 202);
+    await fixture.service.sweep();
+
+    const path = `/v1/sessions/${fixture.root.id}/swarm`;
+    const asPerson = async (p: string) =>
+      fetch(`${base}${path}`, {
+        headers: signedRequestHeaders(secret, "GET", path, undefined, {
+          "x-portal-identity": await mintPortalIdentity({ p, exp: Date.now() + 60_000 }, portalIdentitySecret),
+        }),
+      });
+    assert.equal((await asPerson("alice")).status, 200);
+    aliceMaySee = false;
+    const hidden = await asPerson("alice");
+    assert.equal(hidden.status, 403);
+    assert.deepEqual(await hidden.json(), { error: "session access denied" });
+    const stranger = await asPerson("mallory");
+    assert.equal(stranger.status, 403);
+    assert.deepEqual(await stranger.json(), { error: "session access denied" });
+
+    const unsigned = await fetch(`${base}/v1/swarm`, { headers: signedRequestHeaders(secret, "GET", "/v1/swarm") });
+    assert.equal(unsigned.status, 403);
+    assert.deepEqual(await unsigned.json(), { error: "session-bound authentication required" });
+    const portalOnly = await fetch(`${base}/v1/swarm`, {
+      headers: signedRequestHeaders(secret, "GET", "/v1/swarm", undefined, {
+        "x-portal-identity": await mintPortalIdentity({ p: "alice", exp: Date.now() + 60_000 }, portalIdentitySecret),
+      }),
+    });
+    assert.equal(portalOnly.status, 403);
+    assert.deepEqual(await portalOnly.json(), { error: "session-bound authentication required" });
+    assert.equal((await fetch(`${base}/v1/swarm`, { headers })).status, 200);
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+  }
+});

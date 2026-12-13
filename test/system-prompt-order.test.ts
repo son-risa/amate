@@ -614,6 +614,7 @@ test("a shared thread keeps one byte-identical system prompt until compaction or
   const teammate: Principal = { id: "U2", type: "internal", displayName: "Teammate" };
   const crons = createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) });
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),
@@ -641,6 +642,7 @@ test("a shared thread keeps one byte-identical system prompt until compaction or
       activePersona && {
         persona: { ...activePersona, description: "", createdBy: actor.id, createdAt: 1, updatedAt: 1, version: 1 },
         scope: scopeId("persona", activePersona.id),
+        role: "owner",
       },
     startOnDefaultModel: async (s) => s,
     adopt: async (s) => s,
@@ -858,10 +860,10 @@ test("a shared thread keeps one byte-identical system prompt until compaction or
   assert.doesNotMatch(diff, /SECRET_LINE|ONLY_SECRET|fake|### t/);
 });
 
-test("every message says which app and which Mac it was sent from", async () => {
+test("every message says which app it was sent from", async () => {
   const { orchestrator, sessions } = buildOrchestrator({});
   const threadRef = "web:U1:clients";
-  const turn = async (clientSurface: "desktop" | "browser", desktopName?: string) => {
+  const turn = async (clientSurface: "desktop" | "browser") => {
     const result = await orchestrator.handleTurn({
       surface: "web",
       actor,
@@ -869,7 +871,6 @@ test("every message says which app and which Mac it was sent from", async () => 
       text: "!sysprompt",
       origin: { kind: "human" },
       clientSurface,
-      ...(desktopName ? { desktopClientId: crypto.randomUUID(), desktopName } : {}),
     });
     const reply = result.reply ?? "";
     const system = reply.split("\n\n<environment>")[0]!;
@@ -878,13 +879,6 @@ test("every message says which app and which Mac it was sent from", async () => 
   const desktop = await turn("desktop");
   assert.match(desktop.environment, /^Client: desktop app\.$/m);
   assert.doesNotMatch(desktop.system, /Client: desktop app\.|web app|Web DM/);
-  const laptop = await turn("desktop", "Ada's MacBook Pro");
-  assert.equal(laptop.system, desktop.system);
-  assert.match(laptop.environment, /^Client: desktop app on Ada's MacBook Pro\.$/m);
-  const laptopAgain = await turn("desktop", "Ada's MacBook Pro");
-  assert.match(laptopAgain.environment, /^Client: desktop app on Ada's MacBook Pro\.$/m);
-  const studio = await turn("desktop", "Ada's Mac Studio");
-  assert.match(studio.environment, /^Client: desktop app on Ada's Mac Studio\.$/m);
   const browser = await turn("browser");
   assert.equal(browser.system, desktop.system);
   assert.match(browser.environment, /^Client: browser\.$/m);
@@ -892,18 +886,8 @@ test("every message says which app and which Mac it was sent from", async () => 
   const session = await sessions.getByThread(threadRef);
   const stored = (await sessions.getItems(session!.id))
     .filter((item) => item.kind === "UserMessage")
-    .map((item) => item.body.clientSurface as { client: string; desktopName?: string; desktopClientId?: string });
-  assert.deepEqual(
-    stored.map(({ client, desktopName }) => [client, desktopName]),
-    [
-      ["desktop", undefined],
-      ["desktop", "Ada's MacBook Pro"],
-      ["desktop", "Ada's MacBook Pro"],
-      ["desktop", "Ada's Mac Studio"],
-      ["browser", undefined],
-    ],
-  );
-  assert.equal(typeof stored[3]!.desktopClientId, "string");
+    .map((item) => (item.body.clientSurface as { client: string }).client);
+  assert.deepEqual(stored, ["desktop", "browser"]);
 });
 
 test("consecutive automated resumes keep stored surface, gateway context, and cron destinations", async () => {
@@ -1055,7 +1039,7 @@ test("prompt snapshots handle deeply nested/setext/HTML Markdown, preserve keepF
   assert.equal(snapshotUpdates, 0);
 });
 
-test("every turn declares the desktop tool, whichever app or trigger sent it", async (t) => {
+test("no turn offers the AI the desktop app tool, whichever app or trigger sent it", async (t) => {
   const requests = recordRequests(t);
   const gateway = { url: "https://gateway.test", apiKey: "k", apiKeyHeader: "api-key", actorKey: "test-actor-key" };
   const routes = createModelRoutes({
@@ -1071,9 +1055,18 @@ test("every turn declares the desktop tool, whichever app or trigger sent it", a
   for (const input of [
     slackDm("slack:D1:desktop-tool", "hi", { origin: { kind: "human" } }),
     dm("cron:c1:desktop-tool", "tick", { origin: { kind: "automation" } }),
-    dm("web:U1:desktop-tool", "hi", { surface: "web", origin: { kind: "human" }, clientSurface: "browser" }),
-  ])
-    assert.ok((await tools(input)).includes("desktop"), input.conversation.threadRef);
+    dm("web:U1:desktop-tool", "hi", { surface: "web", origin: { kind: "human" }, clientSurface: "desktop" }),
+  ]) {
+    const names = await tools(input);
+    assert.ok(names.length > 0, `${input.conversation.threadRef}: ${names.join(",")}`);
+    assert.ok(!names.includes("desktop"), input.conversation.threadRef);
+  }
+  const macTool = { name: "ui__mac_desk_read", description: "List open apps", inputSchema: { type: "object" } };
+  const offered = await tools(
+    dm("web:U1:mac-tool", "hi", { surface: "web", origin: { kind: "human" }, clientTools: [macTool] }),
+  );
+  assert.ok(offered.includes("ui__mac_desk_read"), offered.join(","));
+  assert.ok(!offered.includes("desktop"), offered.join(","));
 });
 
 test("a live turn in an app edit chat gets a small prompt of its own and six tools, whatever prompt that chat had saved", async (t) => {

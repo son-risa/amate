@@ -18,6 +18,7 @@ import { testAdvisoryLock, testMap } from "./support/test-database.ts";
 function start() {
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "admin-keychain-")) }));
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),

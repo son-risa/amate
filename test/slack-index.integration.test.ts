@@ -399,6 +399,7 @@ async function fixture(
     allowFrom?: string[];
     denyMessage?: string;
     coreSingleton?: boolean;
+    language?: string;
     personaApp?: string;
     externalAccess?: import("../src/slack/external-access.ts").ExternalSlackAccess;
   } = {},
@@ -418,6 +419,7 @@ async function fixture(
         ...(options.webUiPublicUrl
           ? { webUiPublicUrl: options.webUiPublicUrl, chatWebUrl: options.webUiPublicUrl }
           : {}),
+        ...(options.language ? { language: options.language } : {}),
         ...(options.personaApp ? { accountId: `persona:${options.personaApp}`, personaId: options.personaApp } : {}),
       },
       core,
@@ -430,6 +432,7 @@ async function fixture(
   app.client.usersById.set("U2", internalUser("U2", "Bob"));
   app.client.usersById.set("UX", { id: "UX", team_id: "T2", name: "mallory", profile: { display_name: "Mallory" } });
   app.client.channelsById.set("C1", { id: "C1", name: "engineering", is_member: true, is_private: false });
+  app.client.channelsById.set("D1", { id: "D1", is_im: true, user: "U1" });
   app.client.channelsById.set("CX", {
     id: "CX",
     name: "shared",
@@ -931,20 +934,12 @@ test("Slack Connect directory rosters contain only internal principals", async (
   }
 });
 
-test("a human's DM sets the conversation header to the serving model + web surface", async () => {
+test("a human's DM gets no header — a DM topic is announced to the conversation as a system message", async () => {
   const f = await fixture({ webUiPublicUrl: "https://claw.example.dev" });
   try {
     await f.app.emitMessage({ channel: "D1", channel_type: "im", user: "U1", text: "hello", ts: "100.1" });
     await new Promise((resolve) => setImmediate(resolve));
-    assert.deepEqual(f.client.topics, [
-      {
-        channel: "D1",
-        topic: `Using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=${encodeURIComponent(personalScope("U1"))}|More settings>`,
-      },
-    ]);
-    await f.app.emitMessage({ channel: "D1", channel_type: "im", user: "U1", text: "again", ts: "100.2" });
-    await new Promise((resolve) => setImmediate(resolve));
-    assert.equal(f.client.topics.length, 1);
+    assert.deepEqual(f.client.topics, []);
   } finally {
     await f.stop();
   }
@@ -958,7 +953,9 @@ test("joining a channel posts the welcome and a pinned header naming the model a
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(
       f.client.pinnedByChannel.get("C1")?.map((m) => m.text),
-      ["Using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>"],
+      [
+        "Quartermaster is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
+      ],
     );
     assert.deepEqual(f.client.topics, [], "a channel's topic stays the members' own scratch space");
   } finally {
@@ -987,7 +984,9 @@ test("flipping the toggle on creates the pinned header; flipping it off removes 
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(
       f.client.pinnedByChannel.get("C1")?.map((m) => m.text),
-      ["Using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>"],
+      [
+        "Quartermaster is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
+      ],
       "toggle-on posts and pins the header",
     );
     f.core.headerPinScopes.delete("channel:C1");
@@ -1023,7 +1022,7 @@ test("a scope's model change rewrites its channel's pinned header without waitin
       {
         ts: "50.0",
         user: "UBOT",
-        text: "Using Claude Sonnet 5 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
+        text: "Quartermaster is using Claude Sonnet 5 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
       },
     ]);
     for (const listener of f.core.modelChangeListeners) withTenant(TENANT, () => listener("channel:C1"));
@@ -1034,7 +1033,7 @@ test("a scope's model change rewrites its channel's pinned header without waitin
         {
           channel: "C1",
           ts: "50.0",
-          text: "Using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
+          text: "Quartermaster is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
         },
       ],
     );
@@ -1282,6 +1281,20 @@ test("a blocked-thread result without approval details tells only the sender ins
     assert.equal(f.client.ephemerals.length, 1);
     assert.match(f.client.ephemerals[0].text, /waiting for someone else/);
     assert.equal(f.client.ephemerals[0].blocks, undefined);
+  } finally {
+    await f.stop();
+  }
+});
+
+test("a blocked-thread result with no reason from core is told in the org's language", async () => {
+  const f = await fixture({ language: "ja" });
+  try {
+    f.core.result = { status: "pending_approval", sessionId: "S1" };
+    const event = { channel: "C1", channel_type: "channel", user: "U2", text: "<@UBOT> any update?", ts: "105.2" };
+    f.client.messagesByChannel.set("C1", [event]);
+    await f.app.emitEvent("app_mention", event);
+    assert.equal(f.client.ephemerals.length, 1);
+    assert.equal(f.client.ephemerals[0].text, "この会話は、承認を待っています。");
   } finally {
     await f.stop();
   }

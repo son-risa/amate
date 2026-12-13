@@ -11,6 +11,7 @@ import { createInsecureTestServer } from "../src/api/server.ts";
 import { type Core } from "../src/wiring.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { testConfig } from "./support/test-config.ts";
+import { defaultOrgPolicy } from "../src/policy/command-policy.ts";
 import { configureCommandRules } from "./support/command-rules.ts";
 import { personalScope } from "../src/types.ts";
 
@@ -163,7 +164,7 @@ test("admin command-policy write validates the body and rejects invalid regexes"
   try {
     const ok = await putPolicy(srv.base, {
       mode: "denylist",
-      rules: [{ pattern: "^curl\\b", decision: "require_approval", reason: "network" }],
+      rules: [...defaultOrgPolicy().rules, { pattern: "^curl\\b", decision: "require_approval", reason: "network" }],
     });
     assert.equal(ok.status, 200);
 
@@ -185,34 +186,68 @@ test("admin command-policy write validates the body and rejects invalid regexes"
   }
 });
 
-test("no command rules ship by default; an admin-configured rule gates the same command", async () => {
+test("the org policy write refuses a policy that stops gating what the floor gates", async () => {
   const srv = start();
   try {
-    await selectDefaultSandbox(srv.built, "U3", personalScope("U3"));
-    const turn = (threadRef: string) =>
-      fetch(`${srv.base}/v1/turns`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          surface: "slack",
-          actor: { externalId: "U3", displayName: "Carol" },
-          conversation: { kind: "dm", threadRef },
-          text: "!run rm -rf build",
-        }),
-      }).then((r) => r.json() as Promise<{ status: string; pendingApprovals?: { reason: string }[] }>);
-
-    const unconfigured = await turn("dm:U3:t-default");
-    assert.equal(unconfigured.status, "ok");
-    assert.equal(unconfigured.pendingApprovals, undefined);
-
-    const configured = await putPolicy(srv.base, {
+    const r = await putPolicy(srv.base, {
       mode: "denylist",
-      rules: [{ pattern: "\\brm\\b[^\\n]*-[a-zA-Z]*r", decision: "require_approval", reason: "recursive delete" }],
+      rules: [
+        { pattern: "\\bgit\\s+push\\b", decision: "require_approval", reason: "review before pushing" },
+        { pattern: "\\bgh\\s+pr\\s+create\\b", decision: "require_approval", reason: "review before opening" },
+      ],
     });
-    assert.equal(configured.status, 200);
-    const gated = await turn("dm:U3:t-configured");
-    assert.equal(gated.status, "pending_approval");
-    assert.equal(gated.pendingApprovals?.[0]?.reason, "recursive delete");
+    assert.equal(r.status, 400);
+    const body = (await r.json()) as { message: string };
+    assert.match(body.message, /rm -rf/);
+    assert.match(body.message, /mkfs/);
+    assert.match(body.message, /allow instead of/);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("the org policy write refuses a broad allow placed ahead of the floor", async () => {
+  const srv = start();
+  try {
+    const r = await putPolicy(srv.base, {
+      mode: "denylist",
+      rules: [{ pattern: "\\brm\\b", decision: "allow" }, ...defaultOrgPolicy().rules],
+    });
+    assert.equal(r.status, 400);
+    assert.match(((await r.json()) as { message: string }).message, /rm -rf/);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("the org policy write accepts rules that tighten the floor or add to it", async () => {
+  const srv = start();
+  try {
+    const tightened = defaultOrgPolicy().rules.map((rule) =>
+      rule.reason === "recursive delete" ? { ...rule, decision: "deny", reason: "no recursive delete at all" } : rule,
+    );
+    const r = await putPolicy(srv.base, {
+      mode: "denylist",
+      rules: [
+        ...tightened,
+        { pattern: "\\bgit\\s+push\\b", decision: "require_approval", reason: "review before pushing" },
+      ],
+    });
+    assert.equal(r.status, 200);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("a lower scope may still relax its own rules — the org floor is evaluated first anyway", async () => {
+  const srv = start();
+  try {
+    const r = await fetch(`${srv.base}/v1/admin/scopes/channel:C1/command-policy`, {
+      method: "PUT",
+      headers: ADMIN,
+      body: JSON.stringify({ mode: "denylist", rules: [{ pattern: "\\brm\\b", decision: "allow" }] }),
+    });
+    assert.equal(r.status, 200);
   } finally {
     await srv.close();
   }

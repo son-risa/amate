@@ -81,11 +81,12 @@ export async function rig(opts?: {
   prepareRequest?: (request: OrchestratorInput) => Promise<OrchestratorInput>;
   liveReplies?: true;
 }): Promise<Rig> {
-  const sessions = createPostgresSessionStore(testDatabaseUrl());
-  const { runs } = createPostgresRunStore(testDatabaseUrl());
-  const signals = createPostgresRunSignalStore(testDatabaseUrl());
+  const database = testDatabaseUrl();
+  const sessions = createPostgresSessionStore(database);
+  const { runs } = createPostgresRunStore(database);
+  const signals = createPostgresRunSignalStore(database);
   const mailbox = createSessionMailbox(testMap<SessionMessage>(["recipientId", "wake"]));
-  const advisoryLock = testAdvisoryLock();
+  const advisoryLock = testAdvisoryLock(database);
   const steerRun: SessionSyscallDeps["steerRun"] = async (run, signal) => ({
     sent: Boolean(await signals.send(run.id, signal)),
   });

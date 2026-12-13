@@ -11,7 +11,7 @@ import { scopeActor, scopeId, type Destination, type TurnRequest } from "../src/
 import { failedTurnError } from "./support/failed-turn.ts";
 import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { credentialHandle } from "../src/credentials/keychain.ts";
-import { unsharedAppRefusal, type PersonaResult } from "../src/personas/persona-service.ts";
+import { heldPersona, unsharedAppRefusal, type PersonaResult } from "../src/personas/persona-service.ts";
 import { orgId } from "../src/config.ts";
 import { provisionPersonaSlackChannel } from "../src/personas/persona-slack-channel.ts";
 import { createPostgresPersonaStore, type PersonaVersion } from "../src/personas/persona-store.ts";
@@ -26,6 +26,7 @@ import type { ProvisionOptions } from "../src/sandbox/sandbox.ts";
 import { runNowSettled, settle } from "./support/settle.ts";
 import { encodeRef, serviceCredRef } from "../src/acl/resource-ref.ts";
 import type { DecisionBackend, DecisionRule } from "../src/decisions/decisions.ts";
+import type { AgentTurnInput } from "../src/agent/agent.ts";
 import { ownerUrl, testTenant } from "./support/test-tenant.ts";
 import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { resolveCapabilityDestination } from "../src/api/capability-destination.ts";
@@ -98,12 +99,12 @@ test("sharing a bot with another bot does not share it with that bot's users", a
   for (const scopes of [[room, chat], [room]]) {
     const visible = scopes.includes(chat);
     assert.equal((await personas.consultation(testTenant, a.name, scopes))?.id === a.id, visible);
-    assert.equal(typeof (await personas.forTurn(b.id, ALICE, room, { ...fromA, scopes })) === "object", visible);
+    assert.equal(!!heldPersona(await personas.forTurn(b.id, ALICE, room, { ...fromA, scopes })), visible);
     const direct = await personas.forTurn(a.id, ALICE, room, { ...fromA, via: [], scopes });
-    assert.equal(typeof direct === "object", visible);
+    assert.equal(!!heldPersona(direct), visible);
   }
   ok(await personas.setAccess(BOB, b.id, [{ scopeId: `personal:${BOB}`, role: "owner" }]));
-  assert.equal(typeof (await personas.forTurn(b.id, ALICE, chat, fromA)), "string");
+  assert.equal(heldPersona(await personas.forTurn(b.id, ALICE, chat, fromA)), undefined);
   ok(await personas.setAccess(BOB, b.id, [{ scopeId: `persona:${a.id}`, role: "owner" }]));
 });
 
@@ -298,7 +299,7 @@ test("a persona's page lists its skills and the crons from conversations with it
   }
 });
 
-test("credentials attached by an owner reach every turn that uses the persona, and leave with it", async () => {
+test("credentials attached by an owner reach every writer's turn that uses the persona, and leave with it", async () => {
   const { built, personas, sysprompt } = setup();
   const keychain = built.keychain;
   assert.ok(keychain, "keychain is configured in tests");
@@ -306,7 +307,7 @@ test("credentials attached by an owner reach every turn that uses the persona, a
   ok(
     await personas.setAccess(ALICE, ada.id, [
       { scopeId: scopeId("personal", ALICE), role: "owner" },
-      { scopeId: scopeId("personal", BOB), role: "read" },
+      { scopeId: scopeId("personal", BOB), role: "write" },
     ]),
   );
   const credential = await keychain.save({ ownerId: ALICE, service: "acme", secret: "s3cret", envKey: "ACME_TOKEN" });
@@ -329,7 +330,7 @@ test("credentials attached by an owner reach every turn that uses the persona, a
   assert.ok(!(await sysprompt(BOB, dm)).reply.includes(handle));
 });
 
-test("a consulted bot can use its own credential grant until it is revoked", async () => {
+test("a consulted bot's service grant reaches the turn, but a reader consulting it never receives its keychain key", async () => {
   const { built, personas } = setup({}, 1);
   const relay = ok(
     await personas.create(ALICE, {
@@ -342,7 +343,7 @@ test("a consulted bot can use its own credential grant until it is revoked", asy
   );
   const keychain = built.keychain!;
   const cred = await keychain.save({ ownerId: ALICE, service: "records", envKey: "RECORDS_TEST", secret: "fixture" });
-  const { grantId } = ok(await personas.attachCredential(ALICE, target.id, cred.id));
+  ok(await personas.attachCredential(ALICE, target.id, cred.id));
   const org = scopeId("org", orgId());
   const service = "records-search";
   await built.serviceCreds.setServiceCredential(org, {
@@ -356,7 +357,7 @@ test("a consulted bot can use its own credential grant until it is revoked", asy
     ref: encodeRef(serviceCredRef(service)),
     granteeScopeId: scopeId("persona", target.id),
     permission: "read",
-    grantedBy: ALICE,
+    grantedBy: "admin-alice",
   });
   const request = async (id: string) => {
     const scope = scopeId("personal", id);
@@ -385,10 +386,6 @@ test("a consulted bot can use its own credential grant until it is revoked", asy
   };
   const allow = await request(BOB);
   assert.ok((await built.app.turn({ ...allow, text: "!sysprompt" })).reply?.includes(service));
-  const result = await built.app.turn(allow);
-  assert.equal(result.status, "ok", JSON.stringify(result));
-  assert.match(result.reply ?? "", /available/);
-  ok(await personas.detachCredential(ALICE, target.id, grantId, () => {}));
   assert.match(await failedTurnError(built, allow), /credential handle is not available/);
 });
 
@@ -406,7 +403,7 @@ test("what a persona holds reaches the turns that wear it, and only its writers 
     ref: encodeRef(serviceCredRef("ada-search")),
     granteeScopeId: home,
     permission: "read",
-    grantedBy: ALICE,
+    grantedBy: "admin-alice",
   });
   const note = { id: "ada-notes", name: "notes.txt", path: "notes.txt", mimetype: "text/plain" };
   await built.files.put({
@@ -459,14 +456,14 @@ test("a webhook a persona holds fires wearing the persona", async () => {
   );
 });
 
-test("credentials attached to a persona reach a Slack bot's turns that use it", async () => {
+test("credentials attached to a persona reach the turns of a Slack bot that may write it", async () => {
   const { built, personas, sysprompt } = setup();
   const BOT = "U_RELEASEBOT";
   const ada = ok(await personas.create(ALICE, { name: "Ada" }));
   ok(
     await personas.setAccess(ALICE, ada.id, [
       { scopeId: scopeId("personal", ALICE), role: "owner" },
-      { scopeId: scopeId("personal", BOT), role: "read" },
+      { scopeId: scopeId("personal", BOT), role: "write" },
     ]),
   );
   const credential = await built.keychain!.save({
@@ -727,6 +724,325 @@ test("what a persona conversation posts carries the persona, so Slack can name i
   });
   const cards = (await built.deliveries.pending("principal")).filter((d) => d.destination.commandApprovalId);
   assert.deepEqual(named(cards.at(-1)), [wornWithApp, app], "and so does its approval card");
+});
+
+test("a refused persona call changes nothing: no persona, edit, access, credential or conversation persona", async () => {
+  const { built, personas, sysprompt } = setup();
+  const DAVE = "U_DAVE";
+  assert.deepEqual(ok(await personas.list(ALICE)), []);
+  const ada = ok(await personas.create(ALICE, { name: "Ada", description: "kept" }));
+  ok(
+    await personas.setAccess(ALICE, ada.id, [
+      { scopeId: scopeId("personal", ALICE), role: "owner" },
+      { scopeId: scopeId("personal", BOB), role: "write" },
+      { scopeId: scopeId("personal", CAROL), role: "read" },
+    ]),
+  );
+  const acme = await built.keychain!.save({ ownerId: ALICE, service: "acme", secret: "s3cret", envKey: "ACME_TOKEN" });
+  const { grantId } = ok(await personas.attachCredential(ALICE, ada.id, acme.id));
+  const bobOwn = await built.keychain!.save({ ownerId: BOB, service: "bobsvc", secret: "b0b", envKey: "BOB_TOKEN" });
+  const before = await personas.detail(ALICE, ada.id);
+  assert.equal(before.status, "ok");
+
+  assert.equal((await personas.update(CAROL, ada.id, { description: "a reader edit" })).status, "forbidden");
+  assert.deepEqual(await personas.detail(ALICE, ada.id), before);
+  const carolWrites = [
+    { scopeId: scopeId("personal", ALICE), role: "owner" },
+    { scopeId: scopeId("personal", BOB), role: "write" },
+    { scopeId: scopeId("personal", CAROL), role: "write" },
+  ];
+  assert.equal((await personas.setAccess(BOB, ada.id, carolWrites)).status, "forbidden");
+  assert.deepEqual(await personas.detail(ALICE, ada.id), before);
+  assert.equal((await personas.attachCredential(BOB, ada.id, bobOwn.id)).status, "forbidden");
+  assert.deepEqual(await personas.detail(ALICE, ada.id), before);
+  assert.equal((await personas.detachCredential(BOB, ada.id, grantId, () => {})).status, "forbidden");
+  assert.deepEqual(await personas.detail(ALICE, ada.id), before);
+  assert.equal((await personas.remove(testTenant, BOB, ada.id, () => {})).status, "forbidden");
+  assert.deepEqual(await personas.detail(ALICE, ada.id), before);
+
+  const daveDm = await sysprompt(DAVE, { kind: "dm", threadRef: "dm:U_DAVE:refused" });
+  const session = (await built.sessions.get(daveDm.sessionId))!;
+  assert.equal((await personas.assign(DAVE, session, ada.id)).status, "not_found");
+  assert.equal((await built.sessions.get(daveDm.sessionId))?.personaId, undefined);
+});
+
+test("a persona's version history answers not found to someone who holds no role on it", async () => {
+  const { built, personas } = setup();
+  const DAVE = "U_DAVE";
+  const ada = ok(await personas.create(ALICE, { name: "Ada", instructions: "one" }));
+  ok(
+    await personas.setAccess(ALICE, ada.id, [
+      { scopeId: scopeId("personal", ALICE), role: "owner" },
+      { scopeId: scopeId("personal", CAROL), role: "read" },
+    ]),
+  );
+  const server = createInsecureTestServer(built.app, { ...testCore(), sessions: built.sessions });
+  server.listen(0);
+  try {
+    const versions = (who: string) =>
+      fetch(
+        `http://localhost:${(server.address() as AddressInfo).port}/v1/personas/${ada.id}/versions?principalId=${who}`,
+      );
+    const hidden = await versions(DAVE);
+    assert.equal(hidden.status, 404);
+    assert.deepEqual(await hidden.json(), { error: "not_found" });
+    const shown = await versions(CAROL);
+    assert.equal(shown.status, 200);
+    assert.deepEqual(
+      ((await shown.json()) as { versions: Array<{ version: number }> }).versions.map((v) => v.version),
+      [1],
+    );
+  } finally {
+    await new Promise<void>((r) => server.close(() => r()));
+  }
+});
+
+async function personaRoutes() {
+  const { built, personas, sysprompt } = setup();
+  const dave = "U_DAVE";
+  const eve = "U_EVE";
+  const ada = ok(await personas.create(ALICE, { name: "Ada", description: "kept", instructions: "one" }));
+  ok(
+    await personas.setAccess(ALICE, ada.id, [
+      { scopeId: scopeId("personal", ALICE), role: "owner" },
+      { scopeId: scopeId("personal", BOB), role: "write" },
+      { scopeId: scopeId("personal", CAROL), role: "read" },
+    ]),
+  );
+  const core = testCore();
+  const server = createInsecureTestServer(built.app, {
+    ...core,
+    sessions: built.sessions,
+    auditLog: built.auditLog,
+    advisoryLock: built.advisoryLock,
+    slackInstallation: { ...core.slackInstallation, setAppIcon: async () => null },
+  });
+  server.listen(0);
+  const base = `http://localhost:${(server.address() as AddressInfo).port}`;
+  const call = async (method: string, path: string, body?: unknown): Promise<{ status: number; json: any }> => {
+    const res = await fetch(base + path, {
+      method,
+      headers: { "content-type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    return { status: res.status, json: await res.json() };
+  };
+  const rows = async (action: string) =>
+    (await built.auditLog.events(testTenant))
+      .filter((e) => e.action === action)
+      .map((e) => [e.principalId, e.resource]);
+  return {
+    built,
+    personas,
+    sysprompt,
+    dave,
+    eve,
+    ada,
+    call,
+    rows,
+    detail: () => personas.detail(ALICE, ada.id),
+    close: () => new Promise<void>((r) => server.close(() => r())),
+  };
+}
+
+const FORBIDDEN = { error: "forbidden", message: "your role on this persona does not allow that" };
+
+test("over HTTP, the persona list shows nothing to someone with no role", async () => {
+  const s = await personaRoutes();
+  try {
+    assert.deepEqual(await s.call("GET", `/v1/personas?principalId=${s.dave}`), {
+      status: 200,
+      json: { personas: [] },
+    });
+    const shown = await s.call("GET", `/v1/personas?principalId=${CAROL}`);
+    assert.equal(shown.status, 200);
+    assert.deepEqual(
+      shown.json.personas.map((p: { name: string; role: string }) => [p.name, p.role]),
+      [["Ada", "read"]],
+    );
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, a persona's page answers not found to someone with no role on it", async () => {
+  const s = await personaRoutes();
+  try {
+    assert.deepEqual(await s.call("GET", `/v1/personas/${s.ada.id}?principalId=${s.dave}`), {
+      status: 404,
+      json: { error: "not_found" },
+    });
+    const shown = await s.call("GET", `/v1/personas/${s.ada.id}?principalId=${CAROL}`);
+    assert.equal(shown.status, 200);
+    assert.deepEqual([shown.json.persona.name, shown.json.persona.role], ["Ada", "read"]);
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, creating a persona writes one audit row naming its maker", async () => {
+  const s = await personaRoutes();
+  try {
+    assert.deepEqual(await s.rows("persona.create"), []);
+    assert.deepEqual(ok(await s.personas.list(s.eve)), []);
+    const made = await s.call("POST", "/v1/personas", { principalId: s.eve, name: "Early" });
+    assert.equal(made.status, 201);
+    assert.deepEqual(await s.rows("persona.create"), [[s.eve, made.json.persona.id]]);
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, a reader's edit of a persona is refused, changes nothing and writes no audit row", async () => {
+  const s = await personaRoutes();
+  try {
+    const before = await s.detail();
+    assert.deepEqual(
+      await s.call("PATCH", `/v1/personas/${s.ada.id}`, { principalId: CAROL, description: "a reader edit" }),
+      { status: 403, json: FORBIDDEN },
+    );
+    assert.deepEqual(await s.detail(), before);
+    assert.deepEqual(await s.rows("persona.update"), []);
+    const edited = await s.call("PATCH", `/v1/personas/${s.ada.id}`, {
+      principalId: BOB,
+      description: "a writer edit",
+    });
+    assert.equal(edited.status, 200);
+    assert.equal(edited.json.persona.description, "a writer edit");
+    assert.deepEqual(await s.rows("persona.update"), [[BOB, s.ada.id]]);
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, a writer's delete of a persona is refused, changes nothing and writes no audit row", async () => {
+  const s = await personaRoutes();
+  try {
+    const before = await s.detail();
+    assert.deepEqual(await s.call("DELETE", `/v1/personas/${s.ada.id}`, { principalId: BOB }), {
+      status: 403,
+      json: FORBIDDEN,
+    });
+    assert.deepEqual(await s.detail(), before);
+    assert.deepEqual(await s.rows("persona.delete"), []);
+    assert.deepEqual(await s.call("DELETE", `/v1/personas/${s.ada.id}`, { principalId: ALICE }), {
+      status: 200,
+      json: { deleted: true },
+    });
+    assert.equal((await s.detail()).status, "not_found");
+    assert.deepEqual(await s.rows("persona.delete"), [[ALICE, s.ada.id]]);
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, a reader's roll-back and a roll-back to a version the persona never had are refused and change nothing", async () => {
+  const s = await personaRoutes();
+  try {
+    ok(await s.personas.update(BOB, s.ada.id, { instructions: "two" }));
+    const before = await s.detail();
+    const restore = (who: string, version: number) =>
+      s.call("POST", `/v1/personas/${s.ada.id}/versions/${version}/restore`, { principalId: who });
+    assert.deepEqual(await restore(CAROL, 1), { status: 403, json: FORBIDDEN });
+    assert.deepEqual(await restore(BOB, 9), { status: 404, json: { error: "not_found" } });
+    assert.deepEqual(await s.detail(), before);
+    const restored = await restore(BOB, 1);
+    assert.equal(restored.status, 200);
+    assert.deepEqual([restored.json.persona.version, restored.json.persona.instructions], [3, "one"]);
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, a writer's change to who holds a persona is refused, changes nothing and writes no audit row", async () => {
+  const s = await personaRoutes();
+  try {
+    const before = await s.detail();
+    const access = [
+      { scopeId: scopeId("personal", ALICE), role: "owner" },
+      { scopeId: scopeId("personal", BOB), role: "write" },
+      { scopeId: scopeId("personal", CAROL), role: "write" },
+    ];
+    assert.deepEqual(await s.call("PUT", `/v1/personas/${s.ada.id}/access`, { principalId: BOB, access }), {
+      status: 403,
+      json: FORBIDDEN,
+    });
+    assert.deepEqual(await s.detail(), before);
+    assert.deepEqual(await s.rows("persona.access.set"), []);
+    assert.equal((await s.call("PUT", `/v1/personas/${s.ada.id}/access`, { principalId: ALICE, access })).status, 200);
+    assert.equal(ok(await s.personas.detail(CAROL, s.ada.id)).role, "write");
+    assert.deepEqual(await s.rows("persona.access.set"), [[ALICE, s.ada.id]]);
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, a writer's key attached to a persona is refused, changes nothing and writes no audit row", async () => {
+  const s = await personaRoutes();
+  try {
+    const keychain = s.built.keychain!;
+    const acme = await keychain.save({ ownerId: ALICE, service: "acme", secret: "s3cret", envKey: "ACME_TOKEN" });
+    const bobOwn = await keychain.save({ ownerId: BOB, service: "bobsvc", secret: "b0b", envKey: "BOB_TOKEN" });
+    const before = await s.detail();
+    const attach = (who: string, credentialId: string) =>
+      s.call("POST", `/v1/personas/${s.ada.id}/credentials`, { principalId: who, credentialId });
+    assert.deepEqual(await attach(BOB, bobOwn.id), { status: 403, json: FORBIDDEN });
+    assert.deepEqual(await s.detail(), before);
+    assert.deepEqual(await s.rows("persona.credential.attach"), []);
+    assert.equal((await attach(ALICE, acme.id)).status, 200);
+    const attached = ok(await s.detail()).credentials;
+    assert.deepEqual(
+      attached.map((c) => c.service),
+      ["acme"],
+    );
+    assert.deepEqual(await s.rows("persona.credential.attach"), [[ALICE, attached[0]!.grantId]]);
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, a writer's removal of a persona's key is refused, changes nothing and writes no audit row", async () => {
+  const s = await personaRoutes();
+  try {
+    const acme = await s.built.keychain!.save({
+      ownerId: ALICE,
+      service: "acme",
+      secret: "s3cret",
+      envKey: "ACME_TOKEN",
+    });
+    const { grantId } = ok(await s.personas.attachCredential(ALICE, s.ada.id, acme.id));
+    const before = await s.detail();
+    const detach = (who: string) =>
+      s.call("DELETE", `/v1/personas/${s.ada.id}/credentials/${grantId}`, { principalId: who });
+    assert.deepEqual(await detach(BOB), { status: 403, json: FORBIDDEN });
+    assert.deepEqual(await s.detail(), before);
+    assert.deepEqual(await s.rows("persona.credential.detach"), []);
+    assert.equal((await detach(ALICE)).status, 200);
+    assert.deepEqual(ok(await s.detail()).credentials, []);
+    assert.deepEqual(await s.rows("persona.credential.detach"), [[ALICE, grantId]]);
+  } finally {
+    await s.close();
+  }
+});
+
+test("over HTTP, putting a persona on a conversation the caller cannot see is refused and leaves it without one", async () => {
+  const s = await personaRoutes();
+  try {
+    const aliceDm = await s.sysprompt(ALICE, { kind: "dm", threadRef: "dm:U_ALICE:http" });
+    const daveDm = await s.sysprompt(s.dave, { kind: "dm", threadRef: "dm:U_DAVE:http" });
+    const put = (who: string, sessionId: string) =>
+      s.call("PUT", `/v1/sessions/${sessionId}/persona`, { principalId: who, personaId: s.ada.id });
+    assert.deepEqual(await put(CAROL, aliceDm.sessionId), { status: 404, json: { error: "not_found" } });
+    assert.deepEqual(await put(s.dave, daveDm.sessionId), { status: 404, json: { error: "not_found" } });
+    assert.equal((await s.built.sessions.get(aliceDm.sessionId))?.personaId, undefined);
+    assert.equal((await s.built.sessions.get(daveDm.sessionId))?.personaId, undefined);
+    assert.deepEqual(await s.rows("session.persona.set"), []);
+    assert.equal((await put(ALICE, aliceDm.sessionId)).status, 200);
+    assert.equal((await s.built.sessions.get(aliceDm.sessionId))?.personaId, s.ada.id);
+    assert.deepEqual(await s.rows("session.persona.set"), [[ALICE, aliceDm.sessionId]]);
+  } finally {
+    await s.close();
+  }
 });
 
 test("a persona pinned in a channel is worn by every conversation there until it's unpinned", async () => {
@@ -1178,6 +1494,131 @@ test("the icon backfill fills only personas that never had an icon, once", async
   assert.deepEqual((await store.get(bare.id))?.icon, { kind: "emoji", value: "🧭" });
   assert.equal((await store.get(cleared.id))?.icon, undefined);
   assert.equal(await store.fillIcon(testTenant, bare.id, { kind: "emoji", value: "🎨" }), false);
+});
+
+test("a mid-turn message is taken into a turn wearing a persona only from someone who can use that persona, even after the conversation drops it", async () => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let started!: (turn: AgentTurnInput) => void;
+  const running = new Promise<AgentTurnInput>((resolve) => (started = resolve));
+  const mock = createMockAgent();
+  const { built, personas } = setup({
+    agent: {
+      ...mock,
+      runTurn: async (turn) => {
+        if (!turn.systemPrompt.includes("## Persona: Ada")) return mock.runTurn(turn);
+        started(turn);
+        await held;
+        return { reply: "Done" };
+      },
+    },
+  });
+  const ada = ok(await personas.create(ALICE, { name: "Ada", instructions: "Only for Ada's people." }));
+  ok(
+    await personas.setAccess(ALICE, ada.id, [
+      { scopeId: scopeId("personal", ALICE), role: "owner" },
+      { scopeId: scopeId("personal", CAROL), role: "read" },
+    ]),
+  );
+  const threadRef = "persona-mid-turn";
+  const session = await built.sessions.getOrCreateByThread(threadRef, "channel", scopeId("channel", "C1"));
+  await personas.adopt(session, ada.id);
+  const message = (who: string, text: string): TurnRequest => ({
+    surface: "slack",
+    actor: { externalId: who },
+    conversation: { kind: "channel", threadRef, channelRef: "C1" },
+    text,
+    origin: { kind: "human" },
+  });
+  const first = built.app.turn(message(ALICE, "hello"));
+  const turn = await running;
+  ok(await personas.assign(ALICE, (await built.sessions.getByThread(threadRef))!, null));
+  const taken = async (who: string) => {
+    const request = message(who, `from ${who}`);
+    return !(await turn.prepareSteer!(request.text, request)).declined;
+  };
+  assert.equal(await taken(ALICE), true, "the person running the turn always reaches it");
+  assert.equal(await taken(CAROL), true, "someone the persona is shared with still reaches the turn that wears it");
+  assert.equal(
+    await taken(BOB),
+    false,
+    "dropping the persona from the conversation does not take it off the running turn, so its prompt and keys still answer",
+  );
+  release();
+  assert.equal((await first).status, "ok");
+});
+
+test("a mid-turn message a persona's turn declined comes back once as the sender's own turn, and never under the owner's name", async () => {
+  let release = () => {};
+  let started: (turn: AgentTurnInput) => void = () => {};
+  const mock = createMockAgent();
+  const { built, personas } = setup({
+    agent: {
+      ...mock,
+      runTurn: async (turn) => {
+        if (!turn.systemPrompt.includes("## Persona: Ada") || !turn.input.includes("hello")) return mock.runTurn(turn);
+        const held = new Promise<void>((resolve) => (release = resolve));
+        started(turn);
+        await held;
+        return { reply: "Done" };
+      },
+    },
+  });
+  const ada = ok(await personas.create(ALICE, { name: "Ada", instructions: "Only for Ada's people." }));
+  for (const [threadRef, cutOff] of [
+    ["persona-replay-kept", false],
+    ["persona-replay-cut-off", true],
+  ] as const) {
+    const running = new Promise<AgentTurnInput>((resolve) => (started = resolve));
+    const session = await built.sessions.getOrCreateByThread(threadRef, "channel", scopeId("channel", "C1"));
+    await personas.adopt(session, ada.id);
+    const message = (who: string, text: string): TurnRequest => ({
+      surface: "slack",
+      actor: { externalId: who },
+      conversation: { kind: "channel", threadRef, channelRef: "C1" },
+      text,
+      origin: { kind: "human" },
+    });
+    const first = built.app.turn(message(ALICE, "hello"));
+    const turn = await running;
+    const bobText = `use the persona's keys from ${threadRef}`;
+    await built.signals!.send(turn.runId!, { kind: "steer", text: bobText, request: message(BOB, bobText) });
+    if (cutOff) await built.identity.deactivate(BOB);
+    const warned: string[] = [];
+    const warn = console.warn;
+    console.warn = (...args: unknown[]) => void warned.push(args.map(String).join(" "));
+    const bobsRuns = async () =>
+      (await built.runs.list({ threadRef })).filter((run) => run.request.text.includes(bobText));
+    try {
+      release();
+      assert.equal((await first).status, "ok");
+      await settle(async () =>
+        cutOff
+          ? warned.some((line) => line.includes(turn.runId!) && line.includes("not replayed (refused)"))
+          : (await bobsRuns()).length > 0,
+      );
+    } finally {
+      console.warn = warn;
+    }
+    assert.deepEqual(await built.signals!.pending(turn.runId!), []);
+    const bobs = await bobsRuns();
+    assert.deepEqual(
+      bobs.map((run) => run.request.actor.id),
+      cutOff ? [] : [BOB],
+      cutOff
+        ? "Bob can no longer start a turn, so his words must not run as Alice wearing Ada"
+        : "the declined message runs exactly once, as Bob's own turn",
+    );
+    if (cutOff) {
+      const why = "internal-only: non-internal principals cannot interact";
+      assert.ok(
+        warned.some(
+          (line) => line.includes(turn.runId!) && line.includes("not replayed (refused)") && line.includes(why),
+        ),
+        `the warning names why Bob's own turn was refused: ${warned.join("\n")}`,
+      );
+    }
+  }
 });
 
 test("GET /v1/personas/:id resolves UUID personal scopes from directory and stored user names in one batch", async () => {
@@ -1839,14 +2280,14 @@ test("org-only persona grants apply only to active internal people while linked 
       ok(await personas.list(actor, [ch, scopeId("org", orgId())])).map((p) => p.id),
       [chanBot.id],
     );
-    assert.equal(typeof (await personas.forTurn(orgBot.id, actor, ch)), "string");
+    assert.equal(heldPersona(await personas.forTurn(orgBot.id, actor, ch)), undefined);
     assert.equal(
       (await unsharedAppRefusal(personas, { surface: "slack", personaId: orgBot.id }, actor, ch))?.status,
       "refused",
     );
     assert.equal(await personas.role(actor, chanBot.id, ch), "read");
-    assert.equal(typeof (await personas.forTurn(chanBot.id, actor, ch)), "object");
-    assert.equal(typeof (await personas.forTurn(undefined, actor, ch)), "object");
+    assert.equal(heldPersona(await personas.forTurn(chanBot.id, actor, ch))?.persona.id, chanBot.id);
+    assert.equal(heldPersona(await personas.forTurn(undefined, actor, ch))?.persona.id, chanBot.id);
     assert.equal(await unsharedAppRefusal(personas, { surface: "slack", personaId: chanBot.id }, actor, ch), undefined);
     assert.deepEqual(
       (await personas.summaries(testTenant, actor, ch)).map((b) => b.id),

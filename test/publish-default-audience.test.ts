@@ -115,7 +115,7 @@ test("D1: a channel publish is owned by personal:<initiator>, channel recorded a
   const d = (await deployStore.getByName("site"))!;
   assert.equal(d.ownerScopeId, scopeId("personal", "U1"), "owned by the initiator, not the channel");
   assert.equal(d.createdInScope, scopeId("channel", "C1"), "channel recorded as origin metadata");
-  assert.deepEqual(r.audience, { kind: "members", channelRef: "C1" });
+  assert.equal(r.audience?.kind, "owner", "a new app is private to its owner");
 });
 
 test("D1: owner always reaches their own app; canManage recognizes the owner acting from the channel", async () => {
@@ -135,18 +135,38 @@ test("D1: owner always reaches their own app; canManage recognizes the owner act
   assert.equal((await deployStore.get(d.id))!.currentVersion, 2);
 });
 
-test("D1: a member acting in the creation channel may manage the app (recover/re-share)", async () => {
+test("D1: a member acting in the creation channel cannot manage the app until the owner shares write", async () => {
   const { deploy, deployStore, acl } = svc();
   const config = testConfigStore(ORG);
-  await channel(deploy, acl, config, "U1", "C1", { isPrivate: false }).publish({
+  const first = await channel(deploy, acl, config, "U1", "C1", { isPrivate: false }).publish({
     entrypoint: "node server.js",
     name: "site",
+  });
+  await assert.rejects(
+    () =>
+      channel(deploy, acl, config, "U2", "C1", { isPrivate: false }).publish({
+        entrypoint: "node server.js",
+        name: "site",
+      }),
+    /app name taken: site/,
+  );
+  assert.equal(
+    (await deployStore.getByName("site"))!.currentVersion,
+    first.version,
+    "a refused redeploy changes nothing",
+  );
+  await acl.grant(testTenant, {
+    ownerScopeId: scopeId("personal", "U1"),
+    ref: `deployment:${(await deployStore.getByName("site"))!.id}`,
+    granteeScopeId: scopeId("personal", "U2"),
+    permission: "write",
+    grantedBy: "U1",
   });
   const again = await channel(deploy, acl, config, "U2", "C1", { isPrivate: false }).publish({
     entrypoint: "node server.js",
     name: "site",
   });
-  assert.equal(again.version, 2, "channel co-member redeploys the app created in their channel");
+  assert.equal(again.version, 2, "a channel co-member with a write share redeploys the app");
   const renamed = await channel(deploy, acl, config, "U2", "C1").publish({ renameFrom: "site", name: "site-v2" });
   assert.equal(renamed.name, "site-v2");
   assert.equal(
@@ -177,7 +197,7 @@ test("Defect-2: acting in a different channel than the one the app was created i
   );
 });
 
-test("first publish grants channel read access but keeps group DMs private", async () => {
+test("first publish is owner-only in every conversation kind", async () => {
   const { deploy, acl } = svc();
   const config = testConfigStore(ORG);
   const cases = [
@@ -192,11 +212,8 @@ test("first publish grants channel read access but keeps group DMs private", asy
   ];
   for (const [i, ctx] of cases.entries()) {
     const r = await ctx.publish({ entrypoint: "node server.js", name: `app-${i}` });
-    assert.equal(r.audience?.kind, i < 2 ? "members" : "owner");
-    assert.deepEqual(
-      await deploy.appGrantees(`app-${i}`),
-      i < 2 ? [{ scope: scopeId("channel", `C${i + 1}`), permission: "read" }] : [],
-    );
+    assert.equal(r.audience?.kind, "owner");
+    assert.deepEqual(await deploy.appGrantees(`app-${i}`), []);
     assert.equal((await deploy.getApp(`app-${i}`))?.public, undefined);
     assert.notEqual((await deploy.reachApp(`app-${i}`, "U2")).status, "ok");
   }
@@ -234,8 +251,5 @@ test("sharing after publish grants access separately", async () => {
     name: "site",
   });
   assert.equal(again.version, 2);
-  assert.deepEqual(await deploy.appGrantees("site"), [
-    { scope: scopeId("channel", "C1"), permission: "read" },
-    { scope: scopeId("personal", "U2"), permission: "read" },
-  ]);
+  assert.deepEqual(await deploy.appGrantees("site"), [{ scope: scopeId("personal", "U2"), permission: "read" }]);
 });

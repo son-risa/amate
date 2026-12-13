@@ -126,6 +126,6 @@ export async function grantCred(acl: AclStore, org: ScopeId, slug: string, grant
     ref: encodeRef(serviceCredRef(slug)),
     granteeScopeId: grantee,
     permission: "read",
-    grantedBy: "admin@default-org",
+    grantedBy: "admin-alice",
   });
 }

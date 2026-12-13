@@ -33,6 +33,7 @@ function fixture() {
     deliveries: createDeliveryStore(),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
     idempotency: createIdempotencyStore(testMap()),
+    managesScope: async () => false,
     run: async (request) => {
       const scope = scopeId("personal", request.actor.externalId);
       const session = await sessions.getOrCreateByThread(

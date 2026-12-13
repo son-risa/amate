@@ -82,6 +82,7 @@ test("a background-job watch a Slack bot's turn arms wakes it as the bot's work"
   const built = buildApp(testConfig({}), { agent });
   const processes = built.processes!;
   const poller = createMonitorPoller({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     monitors: built.monitors,
     processes,

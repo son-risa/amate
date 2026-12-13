@@ -103,6 +103,7 @@ function fixture(
       sandboxResources: resources,
       processes: { listLive: async () => state.liveJobs },
       config,
+      auditLog: { record: () => {} },
       isCurrentSharedScopeMember: async () => state.member,
     },
     actor: { id: "alice", type: "internal" },

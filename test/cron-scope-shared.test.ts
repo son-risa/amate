@@ -23,6 +23,7 @@ function captureDeps(): { deps: TriggerDeps; seen: TurnRequest[] } {
   };
   return {
     deps: {
+      managesScope: async () => false,
       deliveries: createDeliveryStore(),
       idempotency: createIdempotencyStore(testMap()),
       identity: createIdentityService(testMap(), { externalMembers: testMap() }),
@@ -147,34 +148,44 @@ describe("runTrigger: a cron runs as whoever owns it", () => {
     );
   });
 
-  it("human-owned persona triggers recheck role before idempotency, delivery, action or error notice", async () => {
+  it("human-owned persona triggers run only while the owner manages the persona, and otherwise skip without a run, delivery or error notice", async () => {
     const scope = scopeId("persona", "P1");
-    const fire = async (personas: TriggerDeps["personas"], spec: Partial<Parameters<typeof runTrigger>[1]>) => {
+    const fire = async (managesScope: TriggerDeps["managesScope"], spec: Partial<Parameters<typeof runTrigger>[1]>) => {
       const { deps, seen } = captureDeps();
-      deps.personas = personas;
+      deps.managesScope = managesScope;
       let claimed = false;
       const base = { owner: "U-carol", ownerScopeId: scope, input: "run", fireKey: "k", surface: "cron" };
       const extras = { destination: toChannel, errorNotice: (r: string) => r, ...spec };
       const out = await runTrigger(deps, { ...base, onClaimed: async () => void (claimed = true), ...extras });
       const side = [claimed, await deps.idempotency.committed("k"), seen.length];
-      return [out.authzFailed, out.ownerLeft, out.ran, ...side, (await deps.deliveries.pending("slack")).length];
+      return [
+        out.authzFailed,
+        out.ownerLeft,
+        out.ran,
+        ...side,
+        (await deps.deliveries.pending("slack")).length,
+        out.note,
+      ];
     };
-    const [rev, boom] = [{ role: async () => null }, { role: async () => Promise.reject(new Error("db down")) }];
-    const read = { role: async (id: string, p: string) => (id === "U-carol" && p === "P1" ? ("read" as const) : null) };
-    for (const x of [{ message: "ping" }, {}]) {
-      assert.deepEqual(await fire(rev, x), [true, true, false, false, false, 0, 0]);
-      await assert.rejects(fire(undefined, x), { message: "Cannot verify the persona role for this trigger" });
-      await assert.rejects(fire(boom, x), { message: "db down" });
+    const skipped = /no longer a member of this trigger's home scope — run skipped/;
+    const left = async () => false;
+    const boom = async () => Promise.reject(new Error("db down"));
+    const manages = async (id: string, s: string) => id === "U-carol" && s === scope;
+    for (const surface of ["cron", "webhook"]) {
+      const out = await fire(left, { surface });
+      assert.deepEqual(out.slice(0, 7), [true, surface === "cron" ? true : undefined, false, false, false, 0, 0]);
+      assert.match(String(out[7]), skipped);
+      await assert.rejects(fire(boom, { surface }), { message: "db down" });
     }
-    assert.deepEqual((await fire(rev, { surface: "webhook" })).slice(0, 5), [true, undefined, false, false, false]);
-    assert.deepEqual(await fire(read, { message: "hi" }), [false, undefined, true, true, true, 0, 1]);
-    assert.deepEqual((await fire(undefined, { owner: "system:persona:P1" })).slice(0, 3), [false, undefined, true]);
-    assert.deepEqual((await fire(read, { owner: "system:persona:P2" })).slice(0, 3), [true, true, false]);
+    assert.deepEqual((await fire(manages, {})).slice(0, 7), [false, undefined, true, true, true, 1, 1]);
+    assert.deepEqual((await fire(manages, { message: "hi" })).slice(0, 7), [false, undefined, true, true, true, 0, 1]);
+    assert.deepEqual((await fire(left, { owner: "system:persona:P1" })).slice(0, 3), [false, undefined, true]);
+    assert.deepEqual((await fire(manages, { owner: "system:persona:P2" })).slice(0, 3), [true, true, false]);
   });
 
   it("persona triggers check destination visibility separately from Bot role and never send error notices to hidden rooms", async () => {
     const scope = scopeId("persona", "P1");
-    const read = { role: async (id: string, p: string) => (id === "U-carol" && p === "P1" ? ("read" as const) : null) };
+    const manages = async (id: string, s: string) => id === "U-carol" && s === scope;
     const dir: NonNullable<TriggerDeps["directory"]> = {
       channelMember: async (c, who) => c === "C-vis" && who === "U-carol",
       groupMember: async (g, who) => g === "G-vis" && who === "U-carol",
@@ -198,7 +209,7 @@ describe("runTrigger: a cron runs as whoever owns it", () => {
       result: TurnResult = { status: "ok", reply: "digest" },
     ) => {
       const { deps, seen } = captureDeps();
-      deps.personas = read;
+      deps.managesScope = manages;
       deps.directory = dir;
       deps.sessions = sessions;
       deps.run = async (req) => (seen.push(req), result);

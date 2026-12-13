@@ -1,5 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, lstatSync, mkdtempSync, statSync } from "node:fs";
@@ -151,8 +152,10 @@ test("teardown parks the container and the next provision restarts it warm", asy
 test("a stale-image container is recreated while its home volume survives", async () => {
   const fake = installFakeDocker(daemonPort);
   const scope = scopeId("personal", "U3");
-  const h1 = await makeSandbox(fake).provision(scope);
+  const first = makeSandbox(fake);
+  const h1 = await first.provision(scope);
   const volume = fake.containers.get(h1.id)!.volume!;
+  await first.teardown(h1);
 
   fake.imageId = "sha256:image-v2";
   const h2 = await makeSandbox(fake).provision(scope);
@@ -279,6 +282,135 @@ test("concurrent teardown and provision for one scope serialize (no stop of a fr
   assert.equal(r.stdout.trim(), "alive");
   await sb.teardown(h2);
   assert.equal(fake.containers.get(h2.id)!.running, false);
+});
+
+test("the agent port is published with the syntax both container CLIs accept", () => {
+  const source = readFileSync(new URL("../src/sandbox/local-sandbox.ts", import.meta.url), "utf8");
+  assert.match(
+    source,
+    /`127\.0\.0\.1::\$\{AGENT_PORT\}`/,
+    "podman rejects an explicit host port of 0; omitting it asks both CLIs for a free port",
+  );
+  assert.doesNotMatch(source, /127\.0\.0\.1:0:/, "an explicit 0 is a docker-only spelling");
+});
+
+test("a sandbox created before the init reaper is rebuilt with one", async () => {
+  const fake = installFakeDocker(daemonPort);
+  const sb = makeSandbox(fake);
+  const scope = scopeId("personal", "U33");
+  const h1 = await sb.provision(scope);
+  assert.equal(fake.containers.get(h1.id)!.init, true);
+
+  fake.containers.get(h1.id)!.init = false;
+  await sb.teardown(h1);
+  const h2 = await sb.provision(scope);
+  assert.equal(h2.id, h1.id);
+  assert.equal(fake.containers.get(h2.id)!.init, true, "the initless container is replaced, not reused");
+  await sb.teardown(h2);
+});
+
+test("a running scratch container is reused even without an init", async () => {
+  const fake = installFakeDocker(daemonPort);
+  const sb = makeSandbox(fake);
+  const h1 = await sb.provision(scopeId("personal", "U43"), { scratch: { key: "k1" } });
+  const before = fake.runCount;
+  fake.containers.get(h1.id)!.init = false;
+  const h2 = await sb.provision(scopeId("personal", "U43"), { scratch: { key: "k1" } });
+  assert.equal(h2.id, h1.id);
+  assert.equal(fake.runCount, before, "a scratch container another process may be using is never removed");
+  await sb.teardown(h1);
+  await sb.teardown(h2);
+});
+
+test("a pooled container with a live turn in it is not torn out from under that turn", async () => {
+  const fake = installFakeDocker(daemonPort);
+  const sb = makeSandbox(fake);
+  const scope = scopeId("personal", "U34");
+
+  const held = await sb.provision(scope);
+  const runs = fake.runCount;
+
+  fake.containers.get(held.id)!.init = false;
+  const second = await sb.provision(scope);
+
+  assert.equal(second.id, held.id);
+  assert.equal(fake.runCount, runs, "the container is reused while a turn still holds it");
+  assert.ok(fake.containers.has(held.id), "it was not removed");
+
+  await sb.teardown(second);
+  await sb.teardown(held);
+
+  const later = await sb.provision(scope);
+  assert.equal(fake.containers.get(later.id)!.init, true, "once nothing holds it, the initless container is replaced");
+  await sb.teardown(later);
+});
+
+test("an idle container the agent left work running in is not rebuilt just to gain an init", async () => {
+  const fake = installFakeDocker(daemonPort);
+  const sb = makeSandbox(fake);
+  const scope = scopeId("personal", "U35");
+
+  const first = await sb.provision(scope);
+  await sb.teardown(first);
+  const runs = fake.runCount;
+
+  fake.containers.get(first.id)!.init = false;
+  fake.containers.get(first.id)!.running = true;
+
+  const second = await sb.provision(scope);
+  assert.equal(second.id, first.id);
+  assert.equal(fake.runCount, runs, "a running container keeps whatever the agent backgrounded in it");
+  await sb.teardown(second);
+});
+
+test("a stopped container without an init is still replaced — nothing is running to lose", async () => {
+  const fake = installFakeDocker(daemonPort);
+  const sb = makeSandbox(fake);
+  const scope = scopeId("personal", "U36");
+
+  const first = await sb.provision(scope);
+  await sb.teardown(first);
+  fake.containers.get(first.id)!.init = false;
+  fake.containers.get(first.id)!.running = false;
+
+  const second = await sb.provision(scope);
+  assert.equal(fake.containers.get(second.id)!.init, true, "the initless container is replaced");
+  await sb.teardown(second);
+});
+
+test("a running pooled container is kept even when the image moved — the turn in it outranks the upgrade", async () => {
+  const fake = installFakeDocker(daemonPort);
+  const sb = makeSandbox(fake);
+  const scope = scopeId("personal", "U37");
+
+  const first = await sb.provision(scope);
+  await sb.teardown(first);
+  const runs = fake.runCount;
+
+  fake.containers.get(first.id)!.running = true;
+  fake.imageId = "sha256:moved";
+
+  const second = await sb.provision(scope);
+  assert.equal(second.id, first.id);
+  assert.equal(fake.runCount, runs, "the upgrade waits for the container to stop");
+  await sb.teardown(second);
+});
+
+test("a stopped scratch container a handle still points at is not destroyed", async () => {
+  const fake = installFakeDocker(daemonPort);
+  const sb = makeSandbox(fake);
+
+  const held = await sb.provision(scopeId("personal", "U44"), { scratch: { key: "k9" } });
+  const runs = fake.runCount;
+
+  fake.containers.get(held.id)!.init = false;
+  fake.containers.get(held.id)!.running = false;
+
+  const second = await sb.provision(scopeId("personal", "U44"), { scratch: { key: "k9" } });
+  assert.equal(second.id, held.id);
+  assert.equal(fake.runCount, runs, "a live handle keeps the container alive even while it is stopped");
+  await sb.teardown(second);
+  await sb.teardown(held);
 });
 
 test("a replacement core reattaches to an already-running sandbox", async () => {

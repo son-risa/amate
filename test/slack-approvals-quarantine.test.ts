@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { translator } from "../src/util/i18n.ts";
 import test from "node:test";
 import { createApprovals } from "../src/slack/approvals.ts";
 import { createTurnFlow } from "../src/surfaces/turn-flow.ts";
@@ -25,7 +26,8 @@ function fixture(results: { submit: TurnResult; wait: TurnResult | null }, surfa
     classifyActor: async () => ({ externalId: "U1", displayName: "Alice" }),
     classifyUserCached: async () => ({ actor: { externalId: "U1", displayName: "Alice" } }),
   } as never;
-  const approvals = createApprovals({ core, flow, directory, threads: createThreadTracker() });
+  const EN = translator("en");
+  const approvals = createApprovals({ core, flow, directory, threads: createThreadTracker(), t: EN });
   const handlers: Array<{ pattern: RegExp; handler: ActionHandler }> = [];
   approvals.registerActions({ action: (pattern, handler) => void handlers.push({ pattern, handler }) });
   approvals.rememberSlackApprovals([{ requestId: "req-1", command: "rm -rf /tmp/x", reason: "destructive" }], {
@@ -144,6 +146,7 @@ test("a recovered approval for a web-started turn settles on its card and posts 
     flow: createTurnFlow(core, "slack"),
     directory,
     threads: createThreadTracker(),
+    t: translator("en"),
   });
   const handlers: Array<{ pattern: RegExp; handler: ActionHandler }> = [];
   approvals.registerActions({ action: (pattern, handler) => void handlers.push({ pattern, handler }) });

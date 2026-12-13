@@ -125,6 +125,19 @@ test("spec validation rejects reserved ids, bad slugs, bad URLs, and empty model
   assert.throws(() => validateCustomProviderSpec({ ...GATEWAY, baseUrl: "https://x?y=1" }), /query/);
   assert.throws(() => validateCustomProviderSpec({ ...GATEWAY, models: [] }), /at least one model/);
   assert.throws(() => validateCustomProviderSpec({ ...GATEWAY, models: [{ id: "a" }, { id: "a" }] }), /duplicate/);
+  for (const id of ["a|b", "a\nb", "a\rb", " a", "a "]) {
+    assert.throws(
+      () => validateCustomProviderSpec({ ...GATEWAY, models: [{ id }] }),
+      /needs an id/,
+      JSON.stringify(id),
+    );
+  }
+  for (const name of ["a|b", "a\nb"]) {
+    assert.throws(
+      () => validateCustomProviderSpec({ ...GATEWAY, models: [{ id: "a", name }] }),
+      /name must not contain/,
+    );
+  }
 });
 
 test("spec validation accepts large catalogs and long names", () => {

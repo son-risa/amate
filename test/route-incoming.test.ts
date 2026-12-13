@@ -18,6 +18,7 @@ const live: LiveTurn = {
   actorId: "U1",
   modelAccount: "company",
   handlesThisMessage: false,
+  senderMayWearPersona: true,
 };
 const steer = { midTurn: "steer" } as const;
 
@@ -37,7 +38,7 @@ test("a different model account queues; a personal account steers only its owner
   });
   assert.equal(routeIncoming({ ...person, actorId: "U2" }, live, steer).kind, "steer");
   const unrecorded = { request: { origin: { kind: "human" }, actor: { id: "U1" } }, dedupKey: null } as unknown as Run;
-  assert.equal(routeIncoming(person, liveTurnOf(unrecorded), steer).kind, "steer");
+  assert.equal(routeIncoming(person, liveTurnOf(unrecorded, true), steer).kind, "steer");
 });
 
 test("the turn already handling this very message takes it past the origin gates and the Queue preference", () => {
@@ -60,6 +61,18 @@ test("an unprompted batch, or the turn already handling the message, still joins
   const bot = { ...live, bot: true };
   assert.equal(routeIncoming({ ...person, origin: "ambient", person: false }, bot, {}).kind, "steer");
   assert.equal(routeIncoming(person, { ...bot, handlesThisMessage: true }, {}).kind, "steer");
+});
+
+test("someone who cannot use the persona a live turn wears gets their own turn, yet a bare stop still stops it", () => {
+  const worn = { ...live, senderMayWearPersona: false };
+  const other = { ...person, actorId: "U2" };
+  assert.deepEqual(routeIncoming(other, worn, steer), { kind: "turn", reason: "persona" });
+  assert.deepEqual(routeIncoming(other, { ...worn, handlesThisMessage: true }, steer), {
+    kind: "turn",
+    reason: "persona",
+  });
+  assert.deepEqual(routeIncoming({ ...other, text: "stop" }, worn, steer), { kind: "abort" });
+  assert.deepEqual(routeIncoming(other, live, steer), { kind: "steer" });
 });
 
 test("when only a conversation's subagents are running, a bare stop stops them and anything else is a new turn", () => {

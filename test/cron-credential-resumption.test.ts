@@ -36,6 +36,7 @@ async function fixture() {
   const deliveries = createDeliveryStore();
   const requests: TurnRequest[] = [];
   const deps: AskResolutionDeps = {
+    managesScope: async () => false,
     deliveries,
     idempotency: createIdempotencyStore(testMap()),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),

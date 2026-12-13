@@ -147,6 +147,8 @@ test("ephemeral sessions stay out of listings/search and hard-delete on clear an
       ephemeral: true,
     });
     await sessions.addParticipant(expired.id, user);
+    assert.equal(await app.purgeExpiredEphemeralSessions(Date.now() + 10_000, { stop: () => true }), 0);
+    assert.ok(await sessions.get(expired.id), "a stopped sweep must leave expired sessions for the next leader");
     assert.equal(await app.purgeExpiredEphemeralSessions(Date.now() + 10_000), 1);
     assert.equal(await sessions.get(expired.id), null);
     assert.ok(await sessions.get(stuck.id), "in-flight ephemeral session must not be purged while active");

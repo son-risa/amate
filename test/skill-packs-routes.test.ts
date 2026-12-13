@@ -1029,3 +1029,67 @@ test("a pack skill whose name collides with a native skill in ANOTHER scope stil
     await s.close();
   }
 });
+
+const NOBODY = { "x-admin-actor": "nobody@default-org", "content-type": "application/json" };
+
+async function withRegisteredPack(check: (base: string, id: string) => Promise<void>): Promise<void> {
+  const repo = makeFixtureRepo();
+  const s = start();
+  try {
+    const reg = await json(
+      await fetch(`${s.base}/v1/admin/skill-packs`, {
+        method: "POST",
+        headers: ADMIN,
+        body: JSON.stringify({ url: repo.dir, ref: repo.sha }),
+      }),
+    );
+    await check(s.base, reg.pack.id as string);
+  } finally {
+    rmSync(repo.dir, { recursive: true, force: true });
+    await s.close();
+  }
+}
+
+test("a non-admin cannot browse a pack's catalog", async () => {
+  await withRegisteredPack(async (base, id) => {
+    assert.equal((await fetch(`${base}/v1/admin/skill-packs/${id}/catalog`, { headers: NOBODY })).status, 403);
+  });
+});
+
+test("a non-admin cannot edit a pack, and the pack keeps its settings", async () => {
+  await withRegisteredPack(async (base, id) => {
+    const refused = await fetch(`${base}/v1/admin/skill-packs/${id}`, {
+      method: "PATCH",
+      headers: NOBODY,
+      body: JSON.stringify({ syncMode: "tracked" }),
+    });
+    assert.equal(refused.status, 403);
+    const packs = (await json(await fetch(`${base}/v1/admin/skill-packs`, { headers: ADMIN }))).packs;
+    assert.equal(packs[0].syncMode, "pinned");
+  });
+});
+
+test("a non-admin cannot remove a pack, and the pack stays registered", async () => {
+  await withRegisteredPack(async (base, id) => {
+    assert.equal(
+      (await fetch(`${base}/v1/admin/skill-packs/${id}`, { method: "DELETE", headers: NOBODY })).status,
+      403,
+    );
+    const packs = (await json(await fetch(`${base}/v1/admin/skill-packs`, { headers: ADMIN }))).packs;
+    assert.deepEqual(
+      packs.map((p: any) => p.id),
+      [id],
+    );
+  });
+});
+
+test("a non-admin cannot sync a pack", async () => {
+  await withRegisteredPack(async (base, id) => {
+    const refused = await fetch(`${base}/v1/admin/skill-packs/${id}/sync`, {
+      method: "POST",
+      headers: NOBODY,
+      body: "{}",
+    });
+    assert.equal(refused.status, 403);
+  });
+});

@@ -24,7 +24,12 @@ import {
   safeAttachmentName,
   turnFileId,
 } from "../src/core/attachments.ts";
-import { environmentNote, senderNote, sharedFilesSystemSection } from "../src/core/orchestrator/prompt-blocks.ts";
+import {
+  approvedCommandNote,
+  environmentNote,
+  senderNote,
+  sharedFilesSystemSection,
+} from "../src/core/orchestrator/prompt-blocks.ts";
 import { createAttachStaging } from "../src/core/orchestrator/attach-tool.ts";
 import { storedItem } from "../src/sessions/items.ts";
 import { testAdvisoryLock, testMap } from "./support/test-database.ts";
@@ -544,6 +549,15 @@ test("a binary file round-trips through the sandbox (base64-over-exec) without u
   await sandbox.writeFileBytes(handle, "keep.bin", raw);
   const read = await sandbox.readFileBytes(handle, "keep.bin");
   assert.deepEqual(new Uint8Array(read!), raw);
+});
+
+test("approvedCommandNote tells the model the paused command is approved and must not be swapped", () => {
+  const note = approvedCommandNote("rm -rf /tmp/build");
+  assert.match(note, /approved/);
+  assert.match(note, /rm -rf \/tmp\/build/);
+  assert.match(note, /do not substitute a different command/i);
+  assert.equal(approvedCommandNote(undefined), "");
+  assert.equal(approvedCommandNote("   "), "");
 });
 
 test("materializeInbound never touches a computer and drops an upload it could not save to Files", async () => {

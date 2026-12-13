@@ -15,6 +15,7 @@ import {
 } from "../src/auth/capability-token.ts";
 import { testConfig, TEST_CAPABILITY_SECRET } from "./support/test-config.ts";
 import type { ProvisionOptions } from "../src/sandbox/sandbox.ts";
+import { estimateCostUsd } from "../src/ratelimit/budget.ts";
 import { personalScope } from "../src/types.ts";
 
 const model = "claude-opus-5";
@@ -54,6 +55,7 @@ test("company browser inference runs on the session route through the gateway", 
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ data: [{ id: "anthropic/claude-opus-5" }] }));
     }
+    req.url = new URL(req.url!, "http://upstream").pathname;
     calls.push({
       url: req.url!,
       auth: req.headers.authorization,
@@ -325,4 +327,222 @@ test("company browsing without a gateway uses current deployment credentials and
   await built.modelCredentials.delete("anthropic", "U1");
   assert.equal((await post()).status, 503);
   assert.equal(calls.length, 2);
+});
+
+test("company browser inference counts against the AI budget and stops when the budget is spent", async (t) => {
+  const calls: string[] = [];
+  const upstream = httpServer(async (req, res) => {
+    for await (const chunk of req) void chunk;
+    if (req.method === "GET") {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ data: [{ id: "anthropic/claude-opus-5" }] }));
+    }
+    calls.push(req.url!);
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    const events = [
+      {
+        type: "message_start",
+        message: {
+          id: "test",
+          type: "message",
+          role: "assistant",
+          model,
+          content: [],
+          stop_reason: null,
+          stop_sequence: null,
+          usage: { input_tokens: 1_000_000, output_tokens: 0 },
+        },
+      },
+      { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+      { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "done" } },
+      { type: "content_block_stop", index: 0 },
+      { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
+      { type: "message_stop" },
+    ];
+    res.end(events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(""));
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => upstream.close(() => resolve())));
+  const config = testConfig({
+    signingSecret: "ingress-secret".repeat(3),
+    modelGateway: {
+      url: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`,
+      apiKey: `Bearer ${key}`,
+      apiKeyHeader: "Authorization",
+      models: { [model]: "anthropic/claude-opus-5" },
+    },
+  });
+  const built = buildApp(config);
+  assert.equal(built.browserModelBudget, built.budget, "the server is handed the core's budget");
+  const recorded: Array<[string, number]> = [];
+  let allowed = true;
+  const server = createServer(built.app, {
+    ...built,
+    browserModelBudget: {
+      check: async () => ({ allowed, spentUsd: 0, limitUsd: 1 }),
+      record: async (_tenant, principalId, costUsd) => void recorded.push([principalId, costUsd]),
+    },
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  const endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/browser-model/chat/completions`;
+  const token = await mintCapabilityToken(
+    {
+      actorId: "U1",
+      scopeId: "personal:U1" as const,
+      browserModel: model,
+      aud: BROWSER_MODEL_AUD,
+      browserAccount: "company" as const,
+      exp: Date.now() + 60_000,
+    },
+    TEST_CAPABILITY_SECRET,
+  );
+  const post = () =>
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-agent-capability": token },
+      body: JSON.stringify({ model, messages: [{ role: "user", content: "browse" }] }),
+    });
+  assert.equal((await post()).status, 200);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(recorded, [["U1", estimateCostUsd(1_000_000)]]);
+  allowed = false;
+  const refused = await post();
+  assert.equal(refused.status, 429);
+  assert.equal(calls.length, 1, "a request over budget never reaches the model");
+});
+
+test("company browser inference without a gateway counts against the AI budget too", async (t) => {
+  let calls = 0;
+  const upstream = httpServer(async (req, res) => {
+    for await (const chunk of req) void chunk;
+    calls += 1;
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    const events = [
+      {
+        type: "message_start",
+        message: {
+          id: "test",
+          type: "message",
+          role: "assistant",
+          model,
+          content: [],
+          stop_reason: null,
+          stop_sequence: null,
+          usage: { input_tokens: 1_000_000, output_tokens: 0 },
+        },
+      },
+      { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+      { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "NATIVE_OK" } },
+      { type: "content_block_stop", index: 0 },
+      { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
+      { type: "message_stop" },
+    ];
+    res.end(events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(""));
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => upstream.close(() => resolve())));
+  const config = testConfig({
+    signingSecret: "ingress-secret".repeat(3),
+    anthropicApiKey: "deployment-key",
+    providerBaseUrls: { anthropic: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}` },
+  });
+  const built = buildApp(config);
+  const recorded: Array<[string, number]> = [];
+  let allowed = true;
+  assert.equal(built.modelGatewayTransport, undefined, "this deployment has no gateway, so the native path answers");
+  const server = createServer(built.app, {
+    ...built,
+    browserModelBudget: {
+      check: async () => ({ allowed, spentUsd: 0, limitUsd: 1 }),
+      record: async (_tenant, principalId, costUsd) => void recorded.push([principalId, costUsd]),
+    },
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  const token = await mintCapabilityToken(
+    {
+      actorId: "U1",
+      scopeId: "personal:U1" as const,
+      browserModel: model,
+      aud: BROWSER_MODEL_AUD,
+      browserAccount: "company" as const,
+      exp: Date.now() + 60_000,
+    },
+    TEST_CAPABILITY_SECRET,
+  );
+  const post = () =>
+    fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/browser-model/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-agent-capability": token },
+      body: JSON.stringify({ model, messages: [{ role: "user", content: "browse" }] }),
+    });
+  const first = await post();
+  assert.equal(first.status, 200);
+  assert.equal(
+    ((await first.json()) as { choices: Array<{ message: { content: string } }> }).choices[0]?.message.content,
+    "NATIVE_OK",
+  );
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(recorded, [["U1", estimateCostUsd(1_000_000)]]);
+  allowed = false;
+  assert.equal((await post()).status, 429);
+  assert.equal(calls, 1, "a request over budget never reaches the model");
+});
+
+test("a budget record that fails after company browser inference leaves a named warning instead of vanishing", async (t) => {
+  const upstream = httpServer(async (req, res) => {
+    for await (const chunk of req) void chunk;
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.end(anthropicStream("NATIVE_OK"));
+  });
+  await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => upstream.close(() => resolve())));
+  const config = testConfig({
+    signingSecret: "ingress-secret".repeat(3),
+    anthropicApiKey: "deployment-key",
+    providerBaseUrls: { anthropic: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}` },
+  });
+  const built = buildApp(config);
+  const server = createServer(built.app, {
+    ...built,
+    browserModelBudget: {
+      check: async () => ({ allowed: true, spentUsd: 0, limitUsd: 1 }),
+      record: async () => {
+        throw new Error("spend ledger unreachable");
+      },
+    },
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  const warned: string[] = [];
+  t.mock.method(console, "warn", (line: unknown) => void warned.push(String(line)));
+  const token = await mintCapabilityToken(
+    {
+      actorId: "U1",
+      scopeId: "personal:U1" as const,
+      browserModel: model,
+      aud: BROWSER_MODEL_AUD,
+      browserAccount: "company" as const,
+      exp: Date.now() + 60_000,
+    },
+    TEST_CAPABILITY_SECRET,
+  );
+  const response = await fetch(
+    `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/browser-model/chat/completions`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-agent-capability": token },
+      body: JSON.stringify({ model, messages: [{ role: "user", content: "browse" }] }),
+    },
+  );
+  assert.equal(response.status, 200);
+  await response.text();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(
+    warned.some(
+      (line) => line.includes("browser model: record budget spend") && line.includes("spend ledger unreachable"),
+    ),
+    `no named warning for the failed budget record: ${JSON.stringify(warned)}`,
+  );
 });

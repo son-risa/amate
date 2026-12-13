@@ -8,6 +8,7 @@ import { createLoopItemLedger } from "../src/loops/item-ledger.ts";
 import { createLoopOutputStore } from "../src/loops/output-store.ts";
 import { testMap } from "./support/test-database.ts";
 import { createNoopAdvisoryLock } from "../src/persistence/advisory-lock.ts";
+import { testTenant } from "./support/test-tenant.ts";
 
 test("sent chats are durable, idempotent, and isolated to the signed-in owner", async () => {
   const store = createLoopStore(testMap());
@@ -19,6 +20,7 @@ test("sent chats are durable, idempotent, and isolated to the signed-in owner", 
     actor: { p: "alice" },
     url: new URL("http://localhost/?principalId=bob"),
     body: { threadId: "sent-only-thread", subject: "No inbox match", from: "Alice", text: "The sent email body" },
+    tenant: testTenant,
     deps: { loops: { store, items }, featureFlags: { enabled: async () => previewEnabled } },
     res: {
       setHeader() {},
@@ -31,6 +33,7 @@ test("sent chats are durable, idempotent, and isolated to the signed-in owner", 
       },
     },
   } as unknown as ApiCtx;
+  Object.assign(ctx.deps, { auditLog: { record() {} } });
   const sentChat = findRoute(loopItemRoutes, "POST", "/v1/loops/inbox/sent-chat")!.route.handle;
   await sentChat(ctx);
   assert.equal(status, 403);
@@ -92,10 +95,12 @@ test("a sent email draft saves and sends into the original Gmail thread exactly 
       rfcMessageId: "<original@example.com>",
       text: "Original sent message",
     },
+    tenant: testTenant,
     deps: {
       loops: { lock: createNoopAdvisoryLock(), store, items, outputs: createLoopOutputStore(testMap()) },
       keychain: { connectorAccessToken: async () => "test-token" },
       featureFlags: { enabled: async () => true },
+      auditLog: { record() {} },
     },
     app: {
       membershipControlsScope: async () => false,
@@ -172,7 +177,8 @@ test("sent chat preserves long quoted recipient headers and rejects oversized in
   const ctx = {
     actor: { p: "alice" },
     body: { threadId: "t", to, cc },
-    deps: { loops: { store, items }, featureFlags: { enabled: async () => true } },
+    tenant: testTenant,
+    deps: { loops: { store, items }, featureFlags: { enabled: async () => true }, auditLog: { record() {} } },
     res: {
       setHeader() {},
       getHeader() {},

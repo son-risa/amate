@@ -159,3 +159,43 @@ test("isOrgEligibleScope: eligible unless explicitly personal; missing scope is 
   assert.equal(isOrgEligibleScope("person"), false);
   assert.equal(isOrgEligibleScope("private"), false);
 });
+
+test("spec-shaped frontmatter: capabilities come from metadata, and metadata stays in meta", () => {
+  const r = ok(
+    normalizeSkill(
+      `---
+name: dropbox
+description: Read and write files in Dropbox. Use when the user mentions Dropbox.
+license: Apache-2.0
+compatibility: Requires network access to the Dropbox API
+metadata:
+  requiredCapabilities: egress:api.dropboxapi.com egress:content.dropboxapi.com
+  author: example-org
+---
+# Body here`,
+      "skills/dropbox/SKILL.md",
+    ),
+  );
+  assert.deepEqual(r.manifest.requiredCapabilities, ["egress:api.dropboxapi.com", "egress:content.dropboxapi.com"]);
+  assert.deepEqual((r.meta.metadata as Record<string, unknown>).author, "example-org");
+  assert.equal(r.meta.license, "Apache-2.0");
+  assert.equal(r.meta.compatibility, "Requires network access to the Dropbox API");
+});
+
+test("the top-level field still wins, so skills written before the spec keep working", () => {
+  const r = ok(
+    normalizeSkill(
+      `---
+name: linear
+description: Query Linear issues. Use when the user mentions Linear.
+requiredCapabilities:
+  - egress:api.linear.app
+metadata:
+  requiredCapabilities: egress:should-not-win.example.com
+---
+# Body here`,
+      "skills/linear/SKILL.md",
+    ),
+  );
+  assert.deepEqual(r.manifest.requiredCapabilities, ["egress:api.linear.app"]);
+});

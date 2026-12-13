@@ -20,6 +20,7 @@ const automationOrigin = (request?: { origin?: TurnOrigin }) =>
 
 function keychain(now = Date.now) {
   return createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),
@@ -56,6 +57,7 @@ async function fixture(scope: ScopeId = "channel:C_SHARED") {
   const requests: TurnRequest[] = [];
   const deliveries = createDeliveryStore();
   const deps: AskResolutionDeps = {
+    managesScope: async () => false,
     deliveries,
     idempotency: createIdempotencyStore(testMap()),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),

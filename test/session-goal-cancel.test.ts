@@ -64,7 +64,10 @@ for (const status of ["active", "paused"] as const) {
       "the chat's goal bar reads the open goal from the session",
     );
 
-    assert.deepEqual(await built.app.cancelSessionGoal(session.id, "U1"), { cancelled: true });
+    assert.deepEqual(await built.app.cancelSessionGoal(session.id, "U1"), {
+      cancelled: true,
+      scopeId: personalScope("U1"),
+    });
 
     const entries = await built.sessions.getItems(session.id);
     const last = entries.at(-1)!;
@@ -121,7 +124,7 @@ for (const status of ["active", "paused"] as const) {
     await built.sessions.setGoal(writer, final);
     await built.runs.complete(run!.id, run!.leaseToken ?? "", { status: "ok", reply: "done" });
 
-    assert.deepEqual(await cancelling, { cancelled: true });
+    assert.deepEqual(await cancelling, { cancelled: true, scopeId: personalScope("U1") });
     const goal = await sessionGoal(built, session.id);
     assert.equal(goal?.status, "cancelled");
     assert.equal(goal?.tokensUsed, 77, "the cancel builds on the turn's final save");
@@ -188,6 +191,9 @@ test("the owner resumes a paused goal from the goal bar; a running reply or a cl
   assert.deepEqual(await built.app.resumeSessionGoal(session.id, "U1"), { resumed: false, reason: "busy" });
   await built.runs.complete(run.id, run.leaseToken ?? "", { status: "ok", reply: "done" });
 
-  assert.deepEqual(await built.app.cancelSessionGoal(session.id, "U1"), { cancelled: true });
+  assert.deepEqual(await built.app.cancelSessionGoal(session.id, "U1"), {
+    cancelled: true,
+    scopeId: personalScope("U1"),
+  });
   assert.deepEqual(await built.app.resumeSessionGoal(session.id, "U1"), { resumed: false, reason: "no_open_goal" });
 });

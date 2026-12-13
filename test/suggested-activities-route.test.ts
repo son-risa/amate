@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { suggestedActivityRoutes } from "../src/api/routes/suggested-activities.ts";
 import type { ApiCtx } from "../src/api/routes/route.ts";
+import { findRoute, run } from "../src/api/routes/route.ts";
 import { testTenant } from "./support/test-tenant.ts";
 
 const SEEDS = [{ id: "app", title: "Build an app", prompt: "Build a private project tracker.", icon: "app" }];
@@ -20,6 +21,7 @@ async function request(body: unknown, enabled: boolean, actor = "alice") {
     deps: enabled
       ? {
           web: { me: { suggestedActivities: SEEDS } },
+          auditLog: { record() {} },
           suggestedActivities: {
             get: async (_tenant: unknown, _principalId: string, configured: unknown) => {
               calls++;
@@ -70,4 +72,41 @@ test("generation validates inputs before invoking the model and uses the configu
     calls: 1,
     seeds: SEEDS,
   });
+});
+
+test("a signed actor cannot dismiss another principal's suggestion", async () => {
+  const dismissed: string[] = [];
+  const found = findRoute(suggestedActivityRoutes, "POST", "/v1/suggested-activities/dismiss")!;
+  const dismiss = async (principalId: string) => {
+    let status = 0;
+    let result: unknown;
+    await run(found.route, found.params, {
+      body: { principalId, id: "s1" },
+      tenant: testTenant,
+      actor: { p: "alice", exp: Date.now() + 1000 },
+      deps: {
+        auditLog: { record() {} },
+        suggestedActivities: {
+          dismiss: async (owner: string, id: string) => {
+            dismissed.push(`${owner} ${id}`);
+            return true;
+          },
+        },
+      },
+      res: {
+        getHeader: () => undefined,
+        writeHead: (code: number) => {
+          status = code;
+        },
+        end: (text: string) => {
+          result = JSON.parse(text);
+        },
+      },
+    } as unknown as ApiCtx);
+    return { status, result };
+  };
+  assert.deepEqual(await dismiss("bob"), { status: 403, result: { error: "forbidden" } });
+  assert.deepEqual(dismissed, []);
+  assert.deepEqual(await dismiss("alice"), { status: 200, result: { dismissed: true } });
+  assert.deepEqual(dismissed, ["alice s1"]);
 });

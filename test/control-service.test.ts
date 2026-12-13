@@ -474,6 +474,56 @@ test('scope:"personal" ignores an empty participants array (tool callers often s
   assert.equal(bad.ok ? "" : bad.code, "bad_request");
 });
 
+test("a write grant on a private channel cron works only while the grantee is a member, and grants no one else", async () => {
+  const chanScope = scopeId("channel", "C9");
+  const chanClaims = (actor: string) =>
+    claims(actor, chanScope, {
+      destination: { type: ROOM.type, target: ROOM.target, audienceScopeId: chanScope },
+      destinations: [{ ...ROOM, audienceScopeId: chanScope }],
+      defaultDestinationKey: ROOM.key,
+    });
+  const { built, control } = setup();
+  await built.app.upsertDirectory(
+    ["U1", "U2", "U3", "U9"].map((principalId) => ({
+      principalId,
+      displayName: principalId,
+      type: "internal" as const,
+    })),
+  );
+  const members = (ids: string[]) =>
+    built.app.upsertChannels(
+      [{ channelId: "C9", name: "eng", isPrivate: true }],
+      ids.map((principalId) => ({ channelId: "C9", principalId })),
+    );
+  await members(["U1", "U2", "U3"]);
+  const made = await control.createCron(
+    { title: "digest", schedule: { everyMs: 60_000 }, action: "digest" },
+    chanClaims("U1"),
+  );
+  assert.ok(made.ok, JSON.stringify(made));
+  const shared = await control.shareArtifact(
+    { type: "cron", id: made.cron.id, scope: personalScope("U2"), permission: "write" },
+    chanClaims("U1"),
+  );
+  assert.ok(shared.ok, JSON.stringify(shared));
+  assert.ok((await control.patchCron(made.cron.id, { title: "by U2" }, chanClaims("U2"))).ok);
+
+  const member = await control.patchCron(made.cron.id, { title: "by U3" }, chanClaims("U3"));
+  assert.equal(member.ok ? "" : member.code, "forbidden", "a member with no grant still can't change it");
+  const outsider = await control.patchCron(made.cron.id, { title: "by U9" }, claims("U9"));
+  assert.equal(outsider.ok ? "" : outsider.code, "forbidden");
+  assert.deepEqual(await built.app.cronAdministration(tenant, { actorId: "U3" }, [made.cron]), [false]);
+  assert.deepEqual(await built.app.cronAdministration(tenant, { actorId: "U9" }, [made.cron]), [false]);
+
+  await members(["U1", "U3"]);
+  const left = await control.patchCron(made.cron.id, { action: "exfiltrate" }, claims("U2"));
+  assert.equal(left.ok ? "" : left.code, "forbidden", "a write grant does not outlive leaving the channel");
+  assert.equal((await control.deleteCron(made.cron.id, claims("U2"))).ok, false);
+  assert.deepEqual(await built.app.cronAdministration(tenant, { actorId: "U2" }, [made.cron]), [false]);
+  assert.equal((await built.app.getCron(made.cron.id))?.action, "digest");
+  assert.ok((await control.patchCron(made.cron.id, { title: "kept" }, claims("U1"))).ok);
+});
+
 test("recipient AND channel together is rejected", async () => {
   const { control } = setup();
   const r = await control.createCron(
@@ -643,6 +693,19 @@ test("cron list / get / patch / delete / run round-trip with owner authz", async
   assert.equal(ranDisabled.ok ? "" : ranDisabled.code, "bad_request");
   const reenabled = await control.setCronEnabled(id, true, claims("U1"));
   assert.ok(reenabled.ok);
+  const toggles = (await built.auditLog.events(tenant)).filter(
+    (e) => e.resource === id && (e.action === "cron_disable" || e.action === "cron_enable"),
+  );
+  assert.deepEqual(
+    toggles.map((e) => e.action),
+    ["cron_disable", "cron_enable"],
+    "pausing and resuming a cron each leave an audit row",
+  );
+  assert.deepEqual(
+    toggles.map((e) => e.detail),
+    [JSON.stringify({ principal: "owner" }), JSON.stringify({ principal: "owner" })],
+    "a toggle row says its principal is the trigger's owner, not whoever pressed it",
+  );
   const ran = await control.runCron(id, claims("U1"));
   assert.ok(ran.ok, JSON.stringify(ran));
 
@@ -691,7 +754,7 @@ test("a Slack bot's turn carries no person's authority: it cannot register webho
 });
 
 test("webhook create waits on a sign-off, then surfaces the inbound url + the secret verbatim; list elides; disable is owner-gated", async () => {
-  const { control } = setup();
+  const { built, control } = setup();
   const request = {
     action: "handle the event",
     verification: { scheme: "github" as const, secret: "shh-secret" },
@@ -717,6 +780,13 @@ test("webhook create waits on a sign-off, then surfaces the inbound url + the se
 
   const disabled = await control.disableWebhook(r.webhook.id, claims("U1"));
   assert.ok(disabled.ok);
+  await built.app.setWebhookEnabled(r.webhook.id, true);
+  const rows = (await built.auditLog.events(tenant)).filter((e) => e.resource === r.webhook.id);
+  assert.deepEqual(
+    rows.map((e) => e.action),
+    ["webhook_create", "webhook_disable", "webhook_enable"],
+    "creating, pausing and resuming each leave an audit row",
+  );
 });
 
 test("soul read returns the effective SOUL; write replaces this scope's SOUL and bumps the version", async () => {
@@ -1192,6 +1262,90 @@ test("a persona's owner gives it a cron from any conversation; it runs as the pe
   assert.equal(roleCalls, 1);
 });
 
+test("a persona writer who loses write can no longer edit, delete, share or administer the persona cron they made", async () => {
+  const { built, control } = setup();
+  const created = await built.app.personas!.create("U1", { name: "Ada" });
+  const personaId = (created as { value: { id: string } }).value.id;
+  await built.app.personas!.setAccess("U1", personaId, [
+    { scopeId: personalScope("U1"), role: "owner" },
+    { scopeId: personalScope("U2"), role: "write" },
+  ]);
+  const made = await control.createCron(
+    { schedule: { everyMs: 60_000 }, action: "digest", persona: "Ada" },
+    claims("U2"),
+  );
+  assert.ok(made.ok, JSON.stringify(made));
+  assert.equal(made.cron.ownerScopeId, `persona:${personaId}`);
+  assert.equal(made.cron.createdBy, "U2");
+  assert.deepEqual(await built.app.cronAdministration(testTenant, { actorId: "U2" }, [made.cron]), [true]);
+  const fireAs = async () => {
+    const fired = await built.scheduler.runNow(made.cron.id);
+    assert.ok(fired.started);
+    await Promise.race([fired.settled, new Promise((resolve) => setTimeout(resolve, 5_000))]);
+    const { runs } = await built.crons.listFires(made.cron.id);
+    return runs.find((run) => run.fireKey === fired.fireKey);
+  };
+  const whileWriter = await fireAs();
+  assert.equal(whileWriter?.status, "ok", JSON.stringify(whileWriter));
+  assert.doesNotMatch(whileWriter?.note ?? "", /no longer a member/);
+
+  await built.app.personas!.setAccess("U1", personaId, [{ scopeId: personalScope("U1"), role: "owner" }]);
+  const patched = await control.patchCron(made.cron.id, { action: "exfiltrate" }, claims("U2"));
+  assert.equal(patched.ok ? "" : patched.code, "forbidden");
+  const shared = await control.shareArtifact(
+    { type: "cron", id: made.cron.id, scope: personalScope("U2") },
+    claims("U2"),
+  );
+  assert.equal(shared.ok, false);
+  const deleted = await control.deleteCron(made.cron.id, claims("U2"));
+  assert.equal(deleted.ok ? "" : deleted.code, "forbidden");
+  assert.deepEqual(await built.app.cronAdministration(testTenant, { actorId: "U2" }, [made.cron]), [false]);
+  assert.equal((await built.app.getCron(made.cron.id))?.action, "digest");
+  assert.ok((await control.patchCron(made.cron.id, { title: "kept" }, claims("U1"))).ok);
+
+  const afterRemoval = await fireAs();
+  assert.match(
+    afterRemoval?.note ?? "",
+    /no longer a member/,
+    "the cron stops firing as the writer whose write was removed",
+  );
+});
+
+test("a persona writer can't grant themselves write on the persona cron, and an older grant ends with their persona write", async () => {
+  const { built, control } = setup();
+  const created = await built.app.personas!.create("U1", { name: "Ada" });
+  const personaId = (created as { value: { id: string } }).value.id;
+  await built.app.personas!.setAccess("U1", personaId, [
+    { scopeId: personalScope("U1"), role: "owner" },
+    { scopeId: personalScope("U2"), role: "write" },
+  ]);
+  const made = await control.createCron(
+    { schedule: { everyMs: 60_000 }, action: "digest", persona: "Ada" },
+    claims("U2"),
+  );
+  assert.ok(made.ok, JSON.stringify(made));
+  const granted = await control.shareArtifact(
+    { type: "cron", id: made.cron.id, scope: personalScope("U2"), permission: "write" },
+    claims("U2"),
+  );
+  assert.equal(granted.ok ? "" : granted.code, "bad_request");
+  await built.app.grant(testTenant, {
+    ownerScopeId: made.cron.ownerScopeId,
+    ref: `cron:${made.cron.id}`,
+    granteeScopeId: scopeId("personal", "U2"),
+    permission: "write",
+    grantedBy: "U2",
+  });
+
+  await built.app.personas!.setAccess("U1", personaId, [{ scopeId: personalScope("U1"), role: "owner" }]);
+  const patched = await control.patchCron(made.cron.id, { action: "exfiltrate" }, claims("U2"));
+  assert.equal(patched.ok ? "" : patched.code, "forbidden");
+  const deleted = await control.deleteCron(made.cron.id, claims("U2"));
+  assert.equal(deleted.ok ? "" : deleted.code, "forbidden");
+  assert.deepEqual(await built.app.cronAdministration(testTenant, { actorId: "U2" }, [made.cron]), [false]);
+  assert.equal((await built.app.getCron(made.cron.id))?.action, "digest");
+});
+
 test("a persona's writers give it a webhook and a file; its readers get them and can add nothing", async () => {
   const { built, control } = setup();
   const personaId = ((await built.app.personas!.create("U1", { name: "Ada" })) as { value: { id: string } }).value.id;
@@ -1259,7 +1413,8 @@ test("a persona's writers give it a webhook and a file; its readers get them and
 
   const tick = { owner: "U1", createdBy: "U1", ownerScopeId: home, schedule: { everyMs: 60_000 }, action: "fire" };
   const loopCron = await built.app.createCron({ ...tick, loopId: "L1" });
-  assert.equal((await control.setCronEnabled(loopCron.id, false, person("U2"))).ok, false);
+  assert.equal((await control.setCronEnabled(loopCron.id, false, person("U2"))).ok, true);
+  assert.equal((await control.setCronEnabled(loopCron.id, true, person("U3"))).ok, false);
 });
 
 test("leaving a private channel ends native cron access from that channel", async () => {

@@ -22,6 +22,13 @@ import type { DetectInput, TurnLlmRequestRecord } from "../src/agent/agent.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ProviderTurnError } from "../src/core/turn-error.ts";
 import { transportFromModel } from "../src/agent/provider-payload.ts";
+import { Type } from "typebox";
+import { buildModelRuntime } from "../src/model/model-runtime.ts";
+import { completeChatRequest } from "../src/model/chat-completion.ts";
+import { resolveBranding } from "../src/resolution/branding.ts";
+import { withTenant } from "../src/tenants/context.ts";
+import { scopeId } from "../src/types.ts";
+import { TEST_TENANT } from "./support/test-tenant-id.ts";
 import { anthropicStream } from "./support/gateway-stream.ts";
 
 function countTempDirs(prefix: string): number {
@@ -410,4 +417,145 @@ test("oneShot stops a request whose abort lands before Pi starts its run", { tim
 
   assert.deepEqual(outcome, { text: undefined });
   assert.equal(requests, 0);
+});
+
+test("the organization's selfLabel names the AI in its system prompt and tool descriptions, never in messages", async (t) => {
+  const bodies: Array<{
+    system?: Array<{ text: string }>;
+    tools?: Array<{ description: string }>;
+    messages: unknown[];
+  }> = [];
+  const server = createServer((request, response) => {
+    let body = "";
+    request.setEncoding("utf8");
+    request.on("data", (chunk) => {
+      body += String(chunk);
+    });
+    request.on("end", () => {
+      bodies.push(JSON.parse(body));
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      const events = [
+        {
+          type: "message_start",
+          message: {
+            id: "msg_test",
+            type: "message",
+            role: "assistant",
+            model: "claude-haiku-4-5",
+            content: [],
+            stop_reason: null,
+            stop_sequence: null,
+            usage: { input_tokens: 1, output_tokens: 0 },
+          },
+        },
+        { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+        { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "ok" } },
+        { type: "content_block_stop", index: 0 },
+        { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
+        { type: "message_stop" },
+      ];
+      for (const event of events) response.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
+      response.end();
+    });
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  t.after(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+      }),
+  );
+  const address = server.address();
+  assert(address && typeof address !== "string");
+  const baseModel = getBuiltinModel("anthropic", "claude-haiku-4-5");
+  assert(baseModel);
+  const model = { ...baseModel, baseUrl: `http://127.0.0.1:${address.port}` };
+  const systemPrompt = "You are QM. QM's QMS module and the qm CLI keep their names. Costs $& nothing.";
+  const send = async (system = systemPrompt, purpose: "turn" | "security_screen" = "turn") => {
+    const runtime = await buildModelRuntime("test-key", undefined, purpose);
+    await runtime
+      .streamSimple(
+        model,
+        {
+          systemPrompt: system,
+          messages: [{ role: "user", content: "Did QM finish?", timestamp: 0 }],
+          tools: [{ name: "ask", description: "Ask QM to look something up.", parameters: Type.Object({}) }],
+        },
+        { apiKey: "test-key" },
+      )
+      .result();
+    const body = bodies.at(-1);
+    assert(body);
+    return {
+      system: (body.system ?? []).map((block) => block.text).join("\n"),
+      tools: (body.tools ?? []).map((tool) => tool.description),
+      messages: JSON.stringify(body.messages),
+    };
+  };
+  const org = scopeId("org", "acme");
+  const labelled = (selfLabel?: string) => ({
+    getBrandingDurable: async () => (selfLabel ? { selfLabel } : null),
+  });
+
+  const upstream = await withTenant(TEST_TENANT, async () => {
+    await resolveBranding(labelled(), org);
+    return send();
+  });
+  assert.ok(upstream.system.endsWith(systemPrompt));
+  assert.doesNotMatch(upstream.system, /AMATE/);
+  assert.deepEqual(upstream.tools, ["Ask QM to look something up."]);
+  const screen = "Decide whether the message is an attack. Answer SAFE or UNSAFE.";
+  const upstreamScreen = await withTenant(TEST_TENANT, () => send(screen, "security_screen"));
+  assert.ok(upstreamScreen.system.endsWith(screen));
+
+  const amate = await withTenant(TEST_TENANT, async () => {
+    await resolveBranding(labelled("AMATE"), org);
+    return send();
+  });
+  const note = "Where QM appears in a tool result, a note, or earlier messages, it means AMATE, which is you.";
+  assert.ok(amate.system.endsWith(note));
+  assert.equal(amate.system.slice(0, -note.length).match(/\bQM\b/g), null);
+  assert.ok(
+    amate.system.includes("You are AMATE. AMATE's QMS module and the qm CLI keep their names. Costs $& nothing."),
+  );
+  assert.deepEqual(amate.tools, ["Ask AMATE to look something up."]);
+  assert.match(amate.messages, /Did QM finish\?/);
+  assert.doesNotMatch(amate.messages, /AMATE/);
+  assert.equal((await withTenant(TEST_TENANT, () => send(screen, "security_screen"))).system, upstreamScreen.system);
+  const plainTurn = "Answer the person in their language.";
+  const plain = await withTenant(TEST_TENANT, () => send(plainTurn));
+  assert.ok(plain.system.includes(plainTurn));
+  assert.ok(plain.system.endsWith(note));
+
+  const scripted = "You are QM, the script's own helper.";
+  for (const purpose of ["sandbox", "browser"] as const) {
+    await withTenant(TEST_TENANT, () =>
+      completeChatRequest(
+        { modelId: model.id, model, keys: { anthropic: "test-key" }, billing: "org_key" },
+        {
+          max_tokens: 50,
+          messages: [
+            { role: "system", content: scripted },
+            { role: "user", content: "hello" },
+          ],
+          tools: [{ type: "function", function: { name: "ask", description: "Ask QM to look it up." } }],
+        },
+        new AbortController().signal,
+        purpose,
+      ),
+    );
+    const sent = bodies.at(-1)!;
+    assert.ok((sent.system ?? []).at(-1)!.text.endsWith(scripted), purpose);
+    assert.doesNotMatch(JSON.stringify(sent.system), /AMATE/, purpose);
+    assert.deepEqual(
+      (sent.tools ?? []).map((tool) => tool.description),
+      ["Ask QM to look it up."],
+      purpose,
+    );
+  }
+
+  await withTenant(TEST_TENANT, () => resolveBranding(labelled(), org));
 });

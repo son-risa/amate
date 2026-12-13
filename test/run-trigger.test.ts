@@ -34,6 +34,7 @@ function directory(member: boolean) {
 
 function deps(run: (req: TurnRequest) => Promise<TurnResult>, dir?: ReturnType<typeof directory>): TriggerDeps {
   return {
+    managesScope: async () => false,
     deliveries: createDeliveryStore(),
     idempotency: createIdempotencyStore(testMap()),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),

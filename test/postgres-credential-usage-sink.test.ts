@@ -90,17 +90,17 @@ function windowSummary(
   events: readonly { ts: number; status: string; principalId: string }[],
   window: number,
 ) {
-  const recent = events
+  const ok = events
     .map((event, id) => ({ ...event, id }))
+    .filter((event) => event.status === "ok")
     .sort((x, y) => y.ts - x.ts || y.id - x.id)
     .slice(0, window);
-  const ok = recent.filter((event) => event.status === "ok");
   const principals: string[] = [];
   for (const event of ok) if (!principals.includes(event.principalId)) principals.push(event.principalId);
   return {
     slug,
     usageCount: ok.length,
-    usageTruncated: recent.length === window,
+    usageTruncated: ok.length === window,
     usageSince: ok.length ? Math.min(...ok.map((event) => event.ts)) : null,
     lastUsedAt: ok.length ? Math.max(...ok.map((event) => event.ts)) : null,
     recentUsagePrincipals: principals.slice(0, 12),
@@ -113,13 +113,14 @@ test("pg credential summaries aggregate a bounded window without transferring ra
   const pg = (await import("pg")).default;
   const pool = new pg.Pool({ connectionString: URL });
   t.after(() => pool.end());
+  const total = 2 * CREDENTIAL_USAGE_WINDOW + 10;
   await pool.query(
     `INSERT INTO credential_usage(ts, slug, host, status, scope_label, principal_id)
     SELECT n, 'summary-window', 'example.com', CASE WHEN n % 3 = 0 THEN 'denied' ELSE 'ok' END,
       'personal:summary', 'person-' || (n % 20) FROM generate_series(1, $1::int) n ORDER BY n`,
-    [CREDENTIAL_USAGE_WINDOW + 10],
+    [total],
   );
-  const windowEvents = Array.from({ length: CREDENTIAL_USAGE_WINDOW + 10 }, (_, i) => ({
+  const windowEvents = Array.from({ length: total }, (_, i) => ({
     ts: i + 1,
     status: (i + 1) % 3 === 0 ? "denied" : "ok",
     principalId: "person-" + ((i + 1) % 20),

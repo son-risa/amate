@@ -9,7 +9,7 @@ import type { AddressInfo } from "node:net";
 import { type Core } from "../src/wiring.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { createInsecureTestServer, createServer } from "../src/api/server.ts";
-import { PROVIDERS, createSecretClientResolver, sealOAuthState } from "../src/connectors/oauth.ts";
+import { isPersonalMailHost, PROVIDERS, createSecretClientResolver, sealOAuthState } from "../src/connectors/oauth.ts";
 import { createEnvSecretSource } from "../src/credentials/secret-source.ts";
 import { credentialHandle } from "../src/credentials/keychain.ts";
 import { envKey, withOperatorTokenFallback } from "../src/credentials/connector-token.ts";
@@ -37,7 +37,7 @@ test("C3 — no catalog host appears in serviceHosts / egressServiceHosts (least
 });
 
 test("C3 — a catalog host wrongly listed as a service host is detectable via the real token-store contract", async () => {
-  const offending = CATALOG_HOSTS[0]!;
+  const offending = CATALOG_HOSTS.find((host) => !isPersonalMailHost(host))!;
 
   const envName = envKey(offending);
   const prior = process.env[envName];
@@ -69,6 +69,23 @@ test("C3 — a catalog host wrongly listed as a service host is detectable via t
   } finally {
     if (prior === undefined) delete process.env[envName];
     else process.env[envName] = prior;
+  }
+});
+
+test("a mail host never falls back to a deployment-wide token, even when an operator lists it as a service host", async () => {
+  for (const host of ["gmail.googleapis.com", "graph.microsoft.com"]) {
+    const envName = envKey(host);
+    const prior = process.env[envName];
+    process.env[envName] = "shared-mail-token";
+    try {
+      const built = buildApp(
+        testConfig({ dataDir: mkdtempSync(join(tmpdir(), "mail-fallback-")), egressServiceHosts: [host] }),
+      );
+      assert.equal(await built.connectorTokens.connectorAccessToken(host, "nobody"), null, host);
+    } finally {
+      if (prior === undefined) delete process.env[envName];
+      else process.env[envName] = prior;
+    }
   }
 });
 
@@ -354,7 +371,7 @@ for (const mixedOAuth of [false, true, "expired-default"] as const)
     test(`configured operator fallback is lazy with mixedOAuth=${mixedOAuth} and available=${value !== undefined}`, async () => {
       const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "fallback-catalog-")), maxAttempts: 1 }));
       await selectDefaultSandbox(built, "U1", personalScope("U1"));
-      const host = "gmail.googleapis.com";
+      const host = "api.github.com";
       if (mixedOAuth === true)
         await built.connectorTokens.setConnectorToken(host, "U1", { accessToken: "personal-token" }, "personal");
       if (mixedOAuth === "expired-default")
@@ -367,7 +384,7 @@ for (const mixedOAuth of [false, true, "expired-default"] as const)
       let reads = 0;
       Object.assign(
         built.connectorTokens,
-        withOperatorTokenFallback(built.keychain!, ["googleapis.com"], {
+        withOperatorTokenFallback(built.keychain!, ["api.github.com"], {
           get: async () => {
             reads++;
             return value;
@@ -375,10 +392,10 @@ for (const mixedOAuth of [false, true, "expired-default"] as const)
         }),
       );
       const prompt = await built.app.turn({ ...turn("dm", "!sysprompt"), origin: { kind: "human" } });
-      assert.match(prompt.reply ?? "", /connector:gmail.googleapis.com:default.*configured operator fallback/);
-      if (mixedOAuth === true) assert.match(prompt.reply ?? "", /connector:gmail.googleapis.com:personal/);
+      assert.match(prompt.reply ?? "", /connector:api.github.com:default.*configured operator fallback/);
+      if (mixedOAuth === true) assert.match(prompt.reply ?? "", /connector:api.github.com:personal/);
       assert.equal(reads, 0);
-      const text = `!execute ${JSON.stringify({ command: `test "$${envKey(host)}" = operator-fallback-token && echo selected`, credentials: ["connector:gmail.googleapis.com:default"] })}`;
+      const text = `!execute ${JSON.stringify({ command: `test "$${envKey(host)}" = operator-fallback-token && echo selected`, credentials: ["connector:api.github.com:default"] })}`;
       if (value)
         assert.equal((await built.app.turn({ ...turn("dm", text), origin: { kind: "human" } })).reply, "selected");
       else

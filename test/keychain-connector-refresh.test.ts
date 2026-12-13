@@ -11,6 +11,7 @@ const HOST = "gmail.googleapis.com";
 
 function keychain(creds: DurableMap<KeychainCredential>, lock: AdvisoryLock, refreshConnector: OAuthRefresh) {
   return createKeychain({
+    ownerActive: async () => true,
     creds,
     grants: testMap(),
     asks: testMap(),

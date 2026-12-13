@@ -9,6 +9,8 @@ import type { AddressInfo } from "node:net";
 import { createServer } from "../src/api/server.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { scopeId, type ScopeId, personalScope } from "../src/types.ts";
+import { renderAgentApis } from "../src/api/agent-api-catalog.ts";
+import { IN_READER_LANGUAGE } from "../src/api/contract.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS } from "../src/auth/capability-token.ts";
 import { testConfig } from "./support/test-config.ts";
 import { createPostgresReplayDedupe } from "../src/auth/replay-dedupe.ts";
@@ -223,6 +225,56 @@ test("disabled swarms are absent from discovery and reject direct API calls", as
   }
 });
 
+test("renaming a conversation asks for a title in its reader's language on every surface", () => {
+  for (const surface of ["web", "slack"] as const) {
+    const renames = renderAgentApis(
+      { actorId: "user:U1", scopeId: ORG, surface, exp: Date.now() + 60_000 },
+      { isAdmin: false },
+      { swarmsEnabled: false },
+    ).endpoints.filter((route) => /rename \(/.test(route.summary));
+    assert.equal(renames.length, 1, surface);
+    assert.ok(renames[0]!.summary.includes(IN_READER_LANGUAGE), surface);
+  }
+});
+
+test("every name or purpose the agent writes or renames for a person's screen asks for its reader's language", () => {
+  const routes = renderAgentApis(
+    { actorId: "user:U1", scopeId: ORG, surface: "web", exp: Date.now() + 60_000 },
+    { isAdmin: false },
+    { swarmsEnabled: false },
+  ).endpoints;
+  for (const [method, path] of [
+    ["POST", "/v1/loops"],
+    ["GET|PATCH|DELETE", "/v1/loops/:id"],
+    ["POST", "/v1/conversations/:id"],
+    ["POST", "/v1/apps/:id/display-name"],
+    ["POST", "/v1/keychain/drops"],
+  ] as const) {
+    const route = routes.find((r) => r.method === method && r.path === path);
+    assert.ok(route, path);
+    assert.ok(route.summary.includes(IN_READER_LANGUAGE), path);
+  }
+});
+
+test("the language asked for is the reader's, not only the person whose turn it is", () => {
+  assert.match(
+    IN_READER_LANGUAGE,
+    /^Write it in the language of whoever reads it: the language they write in, .*or the user's when you have not seen them write/,
+  );
+  const drops = renderAgentApis(
+    { actorId: "user:U1", scopeId: ORG, surface: "web", exp: Date.now() + 60_000 },
+    { isAdmin: false },
+    { swarmsEnabled: false },
+  ).endpoints.find((r) => r.path === "/v1/keychain/drops");
+  assert.ok(drops);
+  assert.ok(
+    drops.summary.includes(`The page shows that person the purpose and each field label. ${IN_READER_LANGUAGE}`),
+  );
+});
+
+test("when several people read it, the language asked for is the one most of the conversation is in", () => {
+  assert.match(IN_READER_LANGUAGE, /the language most of the conversation is in when several people read it/);
+});
 test("swarm routes are listed for internal people and hidden from callers the swarm API refuses", async () => {
   const { base, built, close } = await start();
   try {

@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createSlackRateLimitNotice } from "../src/slack/rate-limit-notice.ts";
+import { translator } from "../src/util/i18n.ts";
 import { slackAccountConfigsFromEnv, slackPluginConfigFromEnv } from "../src/slack/config.ts";
 import { testSurfaces } from "./support/single-process.ts";
 
 const rateLimit = { code: "slack_webapi_rate_limited_error", retryAfter: 59.1 };
 const setupUrl = "https://qm.example/admin/?setup=slack";
-const options = { managed: true, setupUrl };
+const options = { managed: true, setupUrl, t: translator("en") };
 
 function fixture() {
   const ephemeral: any[] = [];
@@ -46,6 +47,16 @@ test("channel history failures notify requester in channel before a thread exist
   assert.equal(messages.length, 0);
 });
 
+test("the notice a person reads is in the org's language", async () => {
+  const { client, ephemeral } = fixture();
+  const notice = createSlackRateLimitNotice({ ...options, t: translator("ja") });
+  await notice.run(client, { target: "C1:1700.1", user: "U1" }, () => notice.observe(rateLimit));
+  assert.equal(
+    ephemeral[0]?.text,
+    "Slack が履歴の読み取りを一時的に制限しているため、前の流れを読み落としているかもしれません。 60 秒後にもう一度試すか、<https://qm.example/admin/?setup=slack|自分の Slack アプリを設定してください>。",
+  );
+});
+
 test("DM notice is a normal reply and concurrent channel requester stays isolated", async () => {
   const { client, ephemeral, messages } = fixture();
   const notice = createSlackRateLimitNotice(options);
@@ -63,7 +74,7 @@ test("DM notice is a normal reply and concurrent channel requester stays isolate
 test("no shared URL, unsafe setup URL, non429 and background requests stay quiet", async () => {
   const { client, ephemeral, messages } = fixture();
   for (const opts of [{ setupUrl }, { managed: true }, { managed: true, setupUrl: "http://qm.example" }]) {
-    const notice = createSlackRateLimitNotice(opts);
+    const notice = createSlackRateLimitNotice({ ...opts, t: translator("en") });
     await notice.run(client, { target: "C1", user: "U1" }, () => notice.observe(rateLimit));
   }
   const notice = createSlackRateLimitNotice(options);

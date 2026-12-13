@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createAgentTools, type ToolContextRef } from "../src/agent/agent-tools.ts";
 import { reconcile } from "../src/core/turn-resume.ts";
 import { CommandDenied, NeedsApproval, type ToolContext } from "../src/tools/primitives.ts";
+import { IN_READER_LANGUAGE } from "../src/api/contract.ts";
 import { personalScope } from "../src/types.ts";
 import {
   type Emitted,
@@ -279,6 +280,43 @@ test("background process guidance reflects the configured sandbox token lifetime
   const unlimited = guidance({ sandboxCapabilityTtlMs: 0 });
   assert.match(unlimited, /turn tokens do not expire here/);
   assert.doesNotMatch(unlimited, /turn tokens expire \d+ hours/);
+});
+
+test("every label the agent writes for a heading asks for its reader's language", () => {
+  const ref: ToolContextRef = { current: fakeToolContext(), scopeLabel: "personal:U1" };
+  const shapes = [
+    { controlTools: true, scratchExec: true, surfaceName: "web", sandboxResources: true },
+    { controlTools: true, scratchExec: true, surfaceName: "web" },
+  ] as const;
+  const headings = new Set(["purpose", "subagents.name", "sessions.title", "cron.title"]);
+  const found = new Map<string, string[]>();
+  const walk = (tool: string, schema: unknown): void => {
+    if (!schema || typeof schema !== "object") return;
+    const node = schema as { properties?: Record<string, unknown>; anyOf?: unknown[]; oneOf?: unknown[] };
+    for (const [key, child] of Object.entries(node.properties ?? {})) {
+      const where = `${tool}.${key}`;
+      if (headings.has(key) || headings.has(where)) {
+        found.set(where, [...(found.get(where) ?? []), (child as { description?: string }).description ?? ""]);
+      }
+      walk(tool, child);
+    }
+    for (const branch of [...(node.anyOf ?? []), ...(node.oneOf ?? [])]) walk(tool, branch);
+  };
+  for (const shape of shapes) for (const tool of createAgentTools(ref, shape)) walk(tool.name, tool.parameters);
+  assert.deepEqual([...found.keys()].sort(), [
+    "background.purpose",
+    "cron.title",
+    "execute.purpose",
+    "sandbox.purpose",
+    "sessions.title",
+    "subagents.name",
+  ]);
+  for (const [where, descriptions] of found) {
+    for (const description of descriptions) assert.ok(description.includes(IN_READER_LANGUAGE), where);
+  }
+  for (const where of ["execute.purpose", "sandbox.purpose", "background.purpose", "cron.title"]) {
+    for (const description of found.get(where)!) assert.match(description, /characters in Japanese/, where);
+  }
 });
 
 test("a tool result produced after shutdown is marked interrupted; user Stop and plain completion record it", async () => {

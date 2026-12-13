@@ -141,6 +141,142 @@ test("the active-run lookup finds a Slack DM or private-channel run only for som
   }
 });
 
+async function aliceSharedChannelRun(running = false): Promise<{ runId: string; threadRef: string }> {
+  const channelId = `PRIVSHARED${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  await built.app.upsertChannels(
+    [{ channelId, name: `shared-${channelId.toLowerCase()}`, isPrivate: true }],
+    [
+      { channelId, principalId: "alice" },
+      { channelId, principalId: "bob" },
+    ],
+  );
+  const threadRef = `ch:${channelId}:${crypto.randomUUID()}`;
+  const { run } = await built.runs.enqueue({
+    sessionId: threadRef,
+    request: {
+      surface: "web",
+      actor: { id: "alice", type: "internal" },
+      origin: { kind: "human" },
+      conversation: { kind: "channel", channelRef: channelId, threadRef, audience: [] },
+      text: "alice queued text",
+    },
+  });
+  if (running) assert.equal((await built.runs.claimById(run.id, "ownership-worker", 60_000))?.status, "running");
+  return { runId: run.id, threadRef };
+}
+
+const abortsOn = async (runId: string) =>
+  (await built.signals.pending(runId)).filter(({ signal }) => signal.kind === "abort").length;
+const abort = JSON.stringify({ kind: "abort" });
+
+test("a fellow channel member sees alice's queued run but can neither edit nor withdraw it", async () => {
+  const { runId, threadRef } = await aliceSharedChannelRun();
+  const lookup = (await fetch(
+    `${coreBase}/api/runs/active?threadRef=${encodeURIComponent(threadRef)}`,
+    browser("bob"),
+  ).then((r) => r.json())) as { runId: string | null; run: { status?: string } | null };
+  assert.deepEqual([lookup.runId, lookup.run?.status], [runId, "pending"]);
+  const edit = await fetch(
+    `${coreBase}/api/runs/${runId}/input`,
+    browser("bob", { method: "PATCH", body: JSON.stringify({ text: "rewritten", expectedText: "alice queued text" }) }),
+  );
+  const withdraw = await fetch(`${coreBase}/api/runs/${runId}/withdraw`, browser("bob", { method: "POST" }));
+  const signalled = await fetch(
+    `${coreBase}/api/runs/${runId}/signal`,
+    browser("bob", { method: "POST", body: abort }),
+  );
+  const stored = await built.runs.get(runId);
+  assert.deepEqual(
+    {
+      edit: edit.status,
+      withdraw: withdraw.status,
+      abort: signalled.status,
+      aborts: await abortsOn(runId),
+      run: [stored?.status, stored?.request.text],
+    },
+    { edit: 404, withdraw: 404, abort: 404, aborts: 0, run: ["pending", "alice queued text"] },
+  );
+  const own = await fetch(`${coreBase}/api/runs/${runId}/withdraw`, browser("alice", { method: "POST" }));
+  assert.equal(own.status, 200, await own.text());
+  assert.notEqual((await built.runs.get(runId))?.status, "pending");
+});
+
+test("a fellow channel member cannot withdraw alice's queued run with a tree abort either", async () => {
+  const { runId } = await aliceSharedChannelRun();
+  const signalled = await fetch(
+    `${coreBase}/api/runs/${runId}/signal`,
+    browser("bob", { method: "POST", body: JSON.stringify({ kind: "abort", tree: true }) }),
+  );
+  assert.deepEqual([signalled.status, (await built.runs.get(runId))?.status], [404, "pending"]);
+});
+
+test("a fellow channel member cannot withdraw alice's queued run by steering a stop either", async () => {
+  const { runId } = await aliceSharedChannelRun();
+  const signalled = await fetch(
+    `${coreBase}/api/runs/${runId}/signal`,
+    browser("bob", { method: "POST", body: JSON.stringify({ kind: "steer", text: "stop" }) }),
+  );
+  assert.deepEqual([signalled.status, (await built.runs.get(runId))?.status], [404, "pending"]);
+});
+
+test("a fellow channel member may stop alice's running run, as a Slack stop would, but an outsider may not", async () => {
+  const outsider = await aliceSharedChannelRun(true);
+  const refused = await fetch(
+    `${coreBase}/api/runs/${outsider.runId}/signal`,
+    browser("carol", { method: "POST", body: abort }),
+  );
+  assert.equal(refused.status, 404, await refused.text());
+  assert.equal(await abortsOn(outsider.runId), 0);
+  for (const who of ["bob", "alice"]) {
+    const { runId } = await aliceSharedChannelRun(true);
+    const stopped = await fetch(`${coreBase}/api/runs/${runId}/signal`, browser(who, { method: "POST", body: abort }));
+    assert.equal(stopped.status, 200, `${who}: ${await stopped.text()}`);
+    assert.equal(await abortsOn(runId), 1, who);
+  }
+});
+
+async function queueInto(threadRef: string, channelId: string, origin: { kind: "human" } | { kind: "automation" }) {
+  const { run } = await built.runs.enqueue({
+    sessionId: threadRef,
+    request: {
+      surface: "web",
+      actor: { id: "alice", type: "internal" },
+      origin,
+      conversation: { kind: "channel", channelRef: channelId, threadRef, audience: [] },
+      text: "alice second text",
+    },
+  });
+  return run.id;
+}
+
+test("stopping alice's running run leaves her queued turn in the same thread queued", async () => {
+  const { runId, threadRef } = await aliceSharedChannelRun(true);
+  const channelId = threadRef.split(":")[1]!;
+  await built.sessions.getOrCreateByThread(threadRef, "channel", scopeId("channel", channelId));
+  const queued = await queueInto(threadRef, channelId, { kind: "human" });
+  const stopped = await fetch(`${coreBase}/api/runs/${runId}/signal`, browser("bob", { method: "POST", body: abort }));
+  assert.equal(stopped.status, 200, await stopped.text());
+  assert.deepEqual([await abortsOn(runId), (await built.runs.get(queued))?.status], [1, "pending"]);
+});
+
+test("a fellow channel member may still withdraw a queued automation run, as before", async () => {
+  const { threadRef } = await aliceSharedChannelRun(true);
+  const channelId = threadRef.split(":")[1]!;
+  const queued = await queueInto(threadRef, channelId, { kind: "automation" });
+  const stopped = await fetch(`${coreBase}/api/runs/${queued}/signal`, browser("bob", { method: "POST", body: abort }));
+  assert.equal(stopped.status, 200, await stopped.text());
+  assert.notEqual((await built.runs.get(queued))?.status, "pending");
+});
+
+test("a fellow channel member may withdraw a queued automation run through the withdraw route too", async () => {
+  const { threadRef } = await aliceSharedChannelRun(true);
+  const channelId = threadRef.split(":")[1]!;
+  const queued = await queueInto(threadRef, channelId, { kind: "automation" });
+  const withdrawn = await fetch(`${coreBase}/api/runs/${queued}/withdraw`, browser("bob", { method: "POST" }));
+  assert.equal(withdrawn.status, 200, await withdrawn.text());
+  assert.notEqual((await built.runs.get(queued))?.status, "pending");
+});
+
 test("session deletion refuses in-flight runs and atomically purges terminal runs, signals, and activity", async () => {
   const threadRef = `web:alice:${crypto.randomUUID()}`;
   const session = await built.sessions.getOrCreateByThread(threadRef, "dm", scopeId("personal", "alice"));

@@ -45,6 +45,38 @@ function start(withLayer = true): { base: string; built: Core; close: () => Prom
   return { base, built, close: () => new Promise<void>((r) => server.close(() => r())) };
 }
 
+test("security flags survive ordinary audit traffic piling up after them", async () => {
+  const srv = start();
+  try {
+    srv.built.auditLog.record(testTenant, {
+      at: 1,
+      principalId: "U1",
+      action: "security_posture.flagged",
+      resource: "slack",
+      scopeLabel: "channel:C1",
+    });
+    for (let i = 0; i < 250; i += 1)
+      srv.built.auditLog.record(testTenant, {
+        at: 100 + i,
+        principalId: "U2",
+        action: "skills.use",
+        resource: "skill:demo",
+        scopeLabel: "personal:U2",
+      });
+
+    const res = await fetch(`${srv.base}/v1/admin/security/flags`, { headers: ADMIN });
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as { flags: { surface: string }[] };
+    assert.deepEqual(
+      body.flags.map((f) => f.surface),
+      ["slack"],
+      "the flag is still on the screen",
+    );
+  } finally {
+    await srv.close();
+  }
+});
+
 test("security flags are visible to an org admin", async () => {
   const srv = start();
   try {
@@ -283,6 +315,49 @@ test("runtime-config lets a person set, keep, and inherit an approved personal r
       body: JSON.stringify({ principalId: "alice", scopeId: personalScope("alice"), keep: true }),
     });
     assert.equal(((await racedKeep.json()) as { scopeOverride: { modelId: string } }).scopeOverride.modelId, "gpt-5.5");
+  } finally {
+    await srv.close();
+  }
+});
+
+test("a saved company runtime the web allowlist no longer covers is offered as unavailable, matching the turn that refuses it", async () => {
+  const srv = start();
+  try {
+    await srv.built.config.setWebuiModels("org:default-org", ["claude-sonnet-4-6"]);
+    await srv.built.config.setRuntimeSelection("org:default-org", { modelId: "claude-opus-4-8" });
+    const url = `${srv.base}/v1/runtime-config?principalId=alice&scopeId=personal:alice`;
+    const pinned = await fetch(`${srv.base}/v1/runtime-config`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        principalId: "alice",
+        scopeId: "personal:alice",
+        modelId: "claude-opus-4-8",
+      }),
+    });
+    assert.equal(pinned.status, 200);
+
+    await srv.built.config.setRuntimeSelection("org:default-org", { modelId: "claude-sonnet-4-6" });
+    const stale = (await fetch(url).then((r) => r.json())) as {
+      effective: { modelId: string };
+      models: string[];
+      unavailableReason?: string;
+      upgradeAvailable: boolean;
+    };
+    assert.equal(stale.effective.modelId, "claude-opus-4-8");
+    assert.deepEqual(stale.models, ["claude-sonnet-4-6"]);
+    assert.ok(stale.unavailableReason);
+    assert.equal(stale.upgradeAvailable, true);
+    const refused = await srv.built.app.turn({
+      surface: "web",
+      actor: { externalId: "alice" },
+      conversation: { kind: "dm", threadRef: "web:alice:stale-company-runtime" },
+      text: "hello",
+      origin: { kind: "human" },
+      async: true,
+      model: "claude-opus-4-8",
+    });
+    assert.equal(refused.status, "refused");
   } finally {
     await srv.close();
   }
@@ -755,6 +830,30 @@ test("org purpose runtimes round-trip, validate, and clear independently", async
       assert.equal((await get())[`${purpose}Runtime`], null);
     }
     assert.equal((await get()).runtime, null);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("a non-admin cannot read the admin resource manifest", async () => {
+  const srv = start();
+  try {
+    const r = await fetch(`${srv.base}/v1/admin/resources`, {
+      headers: { ...ADMIN, "x-admin-actor": "nobody@default-org" },
+    });
+    assert.equal(r.status, 403);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("a non-admin cannot read the security flags", async () => {
+  const srv = start();
+  try {
+    const r = await fetch(`${srv.base}/v1/admin/security/flags`, {
+      headers: { ...ADMIN, "x-admin-actor": "nobody@default-org" },
+    });
+    assert.equal(r.status, 403);
   } finally {
     await srv.close();
   }

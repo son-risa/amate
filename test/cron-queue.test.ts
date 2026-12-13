@@ -59,6 +59,7 @@ function instance(
     return { status: "ok", reply: "QUEUE-OUTPUT" };
   };
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),

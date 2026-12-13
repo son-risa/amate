@@ -446,3 +446,19 @@ test("a brain link stays usable when saving the secret fails, and works once on 
   assert.equal(await servedSecret(), "brain-secret-retry");
   assert.equal((await link.redeem("brain-secret-again")).status, 404);
 });
+
+test("the brain link page names the organization's selfLabel where it would say QM", async (t) => {
+  const { built, mint } = await setup(t);
+  await built.config.setBranding(scopeId("org", orgId()), { selfLabel: "AMATE" });
+  await built.app.upsertDirectory([{ principalId: "admin-alice", displayName: "Alice", type: "internal" }]);
+  const link = await mint("admin-alice", { memoryBrain: "acme-personal", purpose: "connect Acme personal memory" });
+  assert.equal(link.status, 200);
+  const form = await link.form();
+  assert.equal(form.status, 200);
+  assert.match(form.text, /AMATE sends recall queries to this brain/);
+  assert.match(
+    form.text,
+    /straight to AMATE&#39;s memory registry over TLS and is encrypted at rest\. Only AMATE&#39;s core/,
+  );
+  assert.doesNotMatch(form.text, /\bQM\b/);
+});

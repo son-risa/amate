@@ -84,6 +84,7 @@ describeTwoTenants("monitor, approval, skill and swarm sweeps bind each row's te
     const monitors = createMonitorStore(backing);
     const turns: string[] = [];
     const poller = createMonitorPoller({
+      managesScope: async () => false,
       ...singleProcessDeps(),
       monitors,
       processes,

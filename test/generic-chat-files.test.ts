@@ -10,6 +10,7 @@ import { runSurfaceTurn } from "../src/surfaces/turn-driver.ts";
 import type { TurnFlow } from "../src/surfaces/turn-flow.ts";
 import type { Delivery, TurnRequest } from "../src/types.ts";
 import { withTenant } from "../src/tenants/context.ts";
+import { translator } from "../src/util/i18n.ts";
 import { TEST_TENANT } from "./support/test-tenant.ts";
 
 const SECRET = "generic-chat-test-secret-0123456789abcdef";
@@ -99,12 +100,13 @@ test("files attached to a chat message reach the turn as staged attachments, and
   );
 });
 
-function sending(respond: Parameters<typeof chatHost>[0]) {
+function sending(respond: Parameters<typeof chatHost>[0], t = translator("en")) {
   const host = chatHost(respond);
   const stored: Array<{ url: string; fields: Record<string, string> }> = [];
   const send = genericChatSender({
     accountTenant,
     client: host.client,
+    t,
     app: {
       getApproval: async () => null,
       readSurfaceMessages: async () => [],
@@ -206,6 +208,21 @@ test("a delivery whose files cannot be uploaded still posts its text, says the f
   );
 });
 
+test("the note about files that could not be attached is written in the configured language", async () => {
+  const { calls, deliver } = sending(
+    (path) =>
+      path === "/agent_app/files/upload"
+        ? Response.json({ error: "file too large" }, { status: 413 })
+        : Response.json({ message_id: "42" }),
+    translator("ja"),
+  );
+  await deliver("Here you go.", [{ name: "huge.bin", mimetype: "application/zip", sizeBytes: 11, blobId: "live" }]);
+  assert.equal(
+    calls.at(-1)?.body.body,
+    "Here you go.\n\nファイルを添付できませんでした。少し待ってからもう一度お試しください。",
+  );
+});
+
 test("a live turn names unread files, shows typing, posts its status, then the reply with its files once and its reaction", async () => {
   const { client, calls } = chatHost((path, body) =>
     Response.json(
@@ -220,6 +237,7 @@ test("a live turn names unread files, shows typing, posts its status, then the r
       app: { readSurfaceMessages: async () => [], ingestSurfaceEvents: async () => ({ upserted: 1 }) },
       blobs: { readBlob: async () => Buffer.from("chart bytes"), readFileArtifact: async () => Buffer.alloc(0) },
       storageFetch: async () => new Response(null, { status: 204 }),
+      t: translator("en"),
     },
     { where: { account: "7001", kind: "dm", chat: "88" }, authorId: "5", trigger: "1793649600.00000000000000001001" },
   );
@@ -238,7 +256,12 @@ test("a live turn names unread files, shows typing, posts its status, then the r
     },
   };
   await runSurfaceTurn(
-    { flow, label: "partner-chat", reportEditRef: async (runId, ref) => void editRefs.push([runId, ref]) },
+    {
+      flow,
+      t: translator("en"),
+      label: "partner-chat",
+      reportEditRef: async (runId, ref) => void editRefs.push([runId, ref]),
+    },
     transport,
     {
       kind: "dm",

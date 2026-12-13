@@ -323,6 +323,79 @@ test("a missing slug or url is a 400 bad_request", async () => {
   assert.equal((await brokerCredentialCall(base({ body: { credential: "x-firehose" } }))).status, 400);
 });
 
+test("a slug that is not a slug never reaches the usage record", async () => {
+  const usage = createPostgresCredentialUsageSink(testDatabaseUrl());
+  const victim = "keychain:Stripe:cred1";
+  const r = await brokerCredentialCall({
+    tenant: testTenant,
+    claims: claims(["stripe"]),
+    body: { credential: victim, url: "https://api.x.com/v1/me" },
+    orgScopeId: "org:acme",
+    reader: reader({ slug: "stripe" }),
+    appBorrows: async () => true,
+    fetchImpl: captureFetch().fetch,
+    usage,
+  });
+  assert.equal(r.status, 400);
+  assert.deepEqual(await usage.list(testTenant, { slug: victim }), []);
+});
+
+test("a caller who is not entitled cannot write a usage row against that credential", async () => {
+  const usage = createPostgresCredentialUsageSink(testDatabaseUrl());
+  const audited: Array<{ action: string; resource: string; principalId: string }> = [];
+  const r = await brokerCredentialCall({
+    tenant: testTenant,
+    claims: { ...claims(["mine"]), actorId: "attacker", scopeId: "personal:ATTACKER" },
+    body: { credential: "stripe", url: "https://api.x.com/v1/me" },
+    orgScopeId: "org:acme",
+    reader: reader({ slug: "stripe" }),
+    appBorrows: async () => true,
+    fetchImpl: captureFetch().fetch,
+    usage,
+    audit: (e) => audited.push({ action: e.action, resource: e.resource, principalId: e.principalId }),
+  });
+  assert.equal(r.status, 403);
+  assert.deepEqual(await usage.list(testTenant, { slug: "stripe" }), []);
+  assert.deepEqual(audited, [{ action: "credential.broker.denied", resource: "stripe", principalId: "attacker" }]);
+});
+
+test("a denial after entitlement still records the use", async () => {
+  const usage = createPostgresCredentialUsageSink(testDatabaseUrl());
+  const r = await brokerCredentialCall({
+    tenant: testTenant,
+    claims: claims(["stripe"]),
+    body: { credential: "stripe", url: "https://api.x.com/v1/me" },
+    orgScopeId: "org:acme",
+    reader: reader({ slug: "stripe", enabled: false }),
+    appBorrows: async () => true,
+    fetchImpl: captureFetch().fetch,
+    usage,
+  });
+  assert.equal(r.status, 404);
+  const rows = await usage.list(testTenant, { slug: "stripe" });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]!.status, "denied");
+});
+
+test("a malformed slug leaves a trace under the caller, not under a credential", async () => {
+  const usage = createPostgresCredentialUsageSink(testDatabaseUrl());
+  const audited: Array<{ resource: string; principalId: string }> = [];
+  const r = await brokerCredentialCall({
+    tenant: testTenant,
+    claims: claims(["stripe"]),
+    body: { credential: "keychain:Stripe:cred1", url: "https://api.x.com/v1/me" },
+    orgScopeId: "org:acme",
+    reader: reader({ slug: "stripe" }),
+    appBorrows: async () => true,
+    fetchImpl: captureFetch().fetch,
+    usage,
+    audit: (e) => audited.push({ resource: e.resource, principalId: e.principalId }),
+  });
+  assert.equal(r.status, 400);
+  assert.deepEqual(await usage.list(testTenant), []);
+  assert.deepEqual(audited, [{ resource: "(malformed)", principalId: "U1" }]);
+});
+
 test("actor attestation is opt-in and taken from capability claims", async (t) => {
   installPrincipalLinks({
     canonical: () => undefined,

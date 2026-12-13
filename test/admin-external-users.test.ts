@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
 import { mintSignedPayload, verifySignedPayload } from "../src/auth/signed-token.ts";
 import "./support/auto-fake-sprites.ts";
@@ -11,7 +11,12 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import { createInsecureTestServer, createServer } from "../src/api/server.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
-import { INVITE_EMAIL_NOT_CONFIGURED, renderInviteEmail } from "../src/admin/invite-email.ts";
+import {
+  createIdpAccounts,
+  INVITE_EMAIL_NOT_CONFIGURED,
+  renderInviteEmail,
+  type IdpAccounts,
+} from "../src/admin/invite-email.ts";
 import type { Mailer } from "../plugins/chassis/src/resend.ts";
 import { adminStatusFromGrants } from "../src/admin/admin-service.ts";
 import { coreEmailAdmission, coreEmailAllowed } from "../plugins/chassis/src/external-members.ts";
@@ -45,7 +50,13 @@ function stubMailer(fail?: string): { sent: Sent[]; mailer: Mailer } {
 }
 
 function start(
-  opts: { mailer?: Mailer; signed?: boolean; emailAuthDomain?: string; emailAuthPrincipals?: string[] } = {},
+  opts: {
+    mailer?: Mailer;
+    idpAccounts?: IdpAccounts;
+    signed?: boolean;
+    emailAuthDomain?: string;
+    emailAuthPrincipals?: string[];
+  } = {},
 ) {
   const built = buildApp(
     testConfig({
@@ -60,6 +71,7 @@ function start(
     replayDedupe: { durable: true, claim: built.replayDedupe.claim.bind(built.replayDedupe) },
     brandingDefault: { selfLabel: "Acme Bot" },
     ...(opts.mailer ? { inviteMailer: opts.mailer } : {}),
+    ...(opts.idpAccounts ? { idpAccounts: opts.idpAccounts } : {}),
     ...(opts.emailAuthDomain ? { emailAuthDomain: opts.emailAuthDomain } : {}),
     ...(opts.emailAuthPrincipals ? { emailAuthPrincipals: opts.emailAuthPrincipals } : {}),
   };
@@ -429,6 +441,47 @@ test("renderInviteEmail escapes HTML and names the sign-in URL and expiry", () =
   assert.doesNotMatch(mail.html, /<Acme>/);
   assert.match(mail.text, /https:\/\/portal\.example\.com\/auth\/login/);
   assert.match(mail.text, /02 Jan 2030/);
+});
+
+test("renderInviteEmail writes the invitation in the deployment's language", () => {
+  const mail = renderInviteEmail({
+    to: "pat@partner.example",
+    brandName: "AMATE",
+    invitedBy: "admin-alice",
+    signInUrl: "https://portal.example.com/auth/login",
+    expiresAt: Date.UTC(2030, 0, 2),
+    magicLink: true,
+    language: "ja",
+  });
+  assert.equal(mail.subject, "AMATE に招待されました");
+  assert.match(mail.html, /<html lang="ja">/);
+  for (const shown of [
+    "admin-alice さんから AMATE に招待されました。",
+    "このリンクから一度だけログインできます。",
+    ">ログイン</a>",
+    "または、このアドレスをブラウザに貼り付けてください",
+    "2030年1月2日",
+  ]) {
+    assert.ok(mail.html.includes(shown), `the Japanese invitation lost ${shown}`);
+  }
+  assert.match(mail.text, /利用の期限は 2030年1月2日 .*UTC までです。/);
+  for (const english of ["invited you", "Sign in", "Or paste", "Your access", "single-use"]) {
+    assert.ok(
+      !mail.html.includes(english) && !mail.text.includes(english),
+      `the Japanese invitation still shows ${english}`,
+    );
+  }
+  assert.match(
+    renderInviteEmail({
+      to: "a@b.example",
+      brandName: "AMATE",
+      invitedBy: "x",
+      signInUrl: "https://p",
+      expiresAt: null,
+    }).subject,
+    /^You've been invited to AMATE$/,
+    "without a language the invitation stays in English",
+  );
 });
 
 test("an agent token may invite a member but never grant, demote, or revoke an org_admin external", async () => {
@@ -829,4 +882,314 @@ test("teammate invites reject manual deactivation before changing access or send
   } finally {
     await s.close();
   }
+});
+
+function stubIdp(
+  answer: (email: string) => { registrationUrl?: string; frozen?: true } | Error,
+  frozen: (email: string) => "disabled" | "already_disabled" | "not_found" | "protected" | Error = () => "disabled",
+) {
+  const asked: Array<{ email: string; returnTo: string }> = [];
+  const disabled: string[] = [];
+  const inviter: IdpAccounts = {
+    async invite(email, returnTo) {
+      asked.push({ email, returnTo });
+      const a = answer(email);
+      if (a instanceof Error) throw a;
+      return a;
+    },
+    async disable(email) {
+      const a = frozen(email);
+      if (a instanceof Error) throw a;
+      disabled.push(email);
+      return a;
+    },
+  };
+  return { asked, disabled, inviter };
+}
+
+test("forgetting a revoked member, teammate or guest, freezes their identity provider account first", async () => {
+  const idp = stubIdp(() => ({}));
+  const s = start({ idpAccounts: idp.inviter });
+  try {
+    const now = Date.now();
+    for (const [email, kind] of [
+      ["mate@corp.example", "teammate"],
+      ["guest@partner.example", undefined],
+    ] as const) {
+      await s.built.identity.putExternalMember({
+        email,
+        role: "member",
+        expiresAt: now - 2 * DAY_MS,
+        invitedBy: "admin-alice",
+        createdAt: now - 30 * DAY_MS,
+        updatedAt: now - 2 * DAY_MS,
+        ...(kind ? { kind } : {}),
+      });
+      assert.deepEqual(await (await revoke(s.base, email)).json(), { ok: true, removed: true });
+      assert.equal(s.built.identity.externalMember(email), undefined);
+    }
+    assert.deepEqual(idp.disabled, ["mate@corp.example", "guest@partner.example"]);
+    const forgets = (await s.built.auditLog.events(tenant)).filter((e) => e.action === "external_user.forget");
+    assert.deepEqual(
+      forgets.map((e) => [e.resource, e.detail]),
+      [
+        ["mate@corp.example", "idp=disabled"],
+        ["guest@partner.example", "idp=disabled"],
+      ],
+    );
+  } finally {
+    await s.close();
+  }
+});
+
+test("a member stays listed when the identity provider will not freeze them, so the admin can retry", async () => {
+  const idp = stubIdp(
+    () => ({}),
+    () => new Error("the identity provider refused to freeze the account: HTTP 503"),
+  );
+  const s = start({ idpAccounts: idp.inviter });
+  try {
+    const now = Date.now();
+    await s.built.identity.putExternalMember({
+      email: "mate@corp.example",
+      kind: "teammate",
+      role: "member",
+      expiresAt: now - 2 * DAY_MS,
+      invitedBy: "admin-alice",
+      createdAt: now - 30 * DAY_MS,
+      updatedAt: now - 2 * DAY_MS,
+    });
+    const r = await revoke(s.base, "mate@corp.example");
+    assert.equal(r.status, 502);
+    assert.match(((await r.json()) as any).message, /HTTP 503/);
+    assert.ok(s.built.identity.externalMember("mate@corp.example"));
+    assert.ok(!(await s.built.auditLog.events(tenant)).some((e) => e.action === "external_user.forget"));
+  } finally {
+    await s.close();
+  }
+});
+
+test("an identity provider admin is not forgotten, and the admin is told why", async () => {
+  const idp = stubIdp(
+    () => ({}),
+    () => "protected",
+  );
+  const s = start({ idpAccounts: idp.inviter });
+  try {
+    const now = Date.now();
+    await s.built.identity.putExternalMember({
+      email: "boss@corp.example",
+      kind: "teammate",
+      role: "member",
+      expiresAt: now - 2 * DAY_MS,
+      invitedBy: "admin-alice",
+      createdAt: now - 30 * DAY_MS,
+      updatedAt: now - 2 * DAY_MS,
+    });
+    const r = await revoke(s.base, "boss@corp.example");
+    assert.equal(r.status, 409);
+    const body = (await r.json()) as any;
+    assert.equal(body.error, "idp_protected");
+    assert.match(body.message, /one of its admins/);
+    assert.ok(s.built.identity.externalMember("boss@corp.example"));
+    assert.ok(!(await s.built.auditLog.events(tenant)).some((e) => e.action === "external_user.forget"));
+  } finally {
+    await s.close();
+  }
+});
+
+test("inviting an address the identity provider has frozen says so instead of sending a registration link", async () => {
+  const { sent, mailer } = stubMailer();
+  const s = start({ mailer, idpAccounts: stubIdp(() => ({ frozen: true })).inviter });
+  try {
+    const d: any = await (await inviteTeammate(s.base, { email: "gone@corp.example" })).json();
+    assert.match(d.registrationLinkProblem, /frozen at the identity provider/);
+    assert.ok(sent[0]!.text.includes(`${PORTAL}/auth/login`));
+    assert.doesNotMatch(sent[0]!.text, /create a passkey/);
+  } finally {
+    await s.close();
+  }
+});
+
+test("revoking does not freeze the identity provider account; only forgetting a day later does", async () => {
+  const idp = stubIdp(() => ({}));
+  const s = start({ idpAccounts: idp.inviter });
+  try {
+    await s.built.identity.putExternalMember({
+      email: "mate@corp.example",
+      kind: "teammate",
+      role: "member",
+      expiresAt: null,
+      invitedBy: "admin-alice",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+    assert.deepEqual(await (await revoke(s.base, "mate@corp.example")).json(), { ok: true, removed: false });
+    assert.deepEqual(await (await revoke(s.base, "mate@corp.example")).json(), { ok: true, removed: false });
+    assert.deepEqual(idp.disabled, []);
+  } finally {
+    await s.close();
+  }
+});
+
+test("with an identity provider the invitation carries its passkey registration link instead of a magic link", async () => {
+  const { sent, mailer } = stubMailer();
+  const idp = stubIdp((email) => ({ registrationUrl: `https://idp.example/invite?t=tok-${email}` }));
+  const s = start({ mailer, idpAccounts: idp.inviter, emailAuthDomain: "corp.example" });
+  try {
+    const teammate: any = await (await inviteTeammate(s.base, { email: "new@corp.example" })).json();
+    assert.equal(teammate.emailSent, true);
+    assert.equal(teammate.registrationLinkProblem, undefined);
+    assert.deepEqual(idp.asked, [{ email: "new@corp.example", returnTo: `${PORTAL}/auth/login` }]);
+    assert.ok(sent[0]!.text.includes("https://idp.example/invite?t=tok-new@corp.example"));
+    assert.doesNotMatch(sent[0]!.text, /auth\/invite#token=/);
+    assert.doesNotMatch(sent[0]!.text, /single-use/);
+    assert.match(sent[0]!.text, /create a passkey/);
+    assert.match(sent[0]!.html, />Create a passkey<\/a>/);
+
+    const external: any = await (
+      await invite(s.base, { email: "pat@partner.example", expiresAt: Date.now() + DAY_MS })
+    ).json();
+    assert.equal(external.emailSent, true);
+    assert.ok(sent[1]!.text.includes("https://idp.example/invite?t=tok-pat@partner.example"));
+  } finally {
+    await s.close();
+  }
+});
+
+test("a registered address gets the sign-in page, and a failing identity provider still sends a passkey sign-in, not a magic link", async () => {
+  const registered = stubMailer();
+  const r = start({ mailer: registered.mailer, idpAccounts: stubIdp(() => ({})).inviter });
+  try {
+    const d: any = await (await inviteTeammate(r.base, { email: "known@corp.example" })).json();
+    assert.equal(d.emailSent, true);
+    assert.ok(registered.sent[0]!.text.includes(`${PORTAL}/auth/login`));
+    assert.doesNotMatch(registered.sent[0]!.text, /auth\/invite#token=/);
+    assert.match(registered.sent[0]!.html, />Sign in<\/a>/);
+  } finally {
+    await r.close();
+  }
+
+  const failing = stubMailer();
+  const f = start({
+    mailer: failing.mailer,
+    idpAccounts: stubIdp(() => new Error("the identity provider refused the registration link: HTTP 403")).inviter,
+  });
+  try {
+    const d: any = await (await inviteTeammate(f.base, { email: "late@corp.example" })).json();
+    assert.equal(d.emailSent, true);
+    assert.match(d.registrationLinkProblem, /HTTP 403/);
+    assert.ok(failing.sent[0]!.text.includes(`${PORTAL}/auth/login`));
+    assert.doesNotMatch(failing.sent[0]!.text, /auth\/invite#token=/);
+  } finally {
+    await f.close();
+  }
+});
+
+test("createIdpAccounts asks with the client's basic credentials and reads the three answers", async () => {
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  const reply = (status: number, body: unknown) => async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), init: init! });
+    return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  };
+  const endpoint = "https://idp.example/oidc/invites";
+  const invited = createIdpAccounts(
+    endpoint,
+    "amate",
+    "s3cret",
+    reply(201, { status: "invited", url: "https://idp.example/invite?t=abc" }) as typeof fetch,
+  );
+  assert.deepEqual(await invited.invite("a@b.example", `${PORTAL}/auth/login`), {
+    registrationUrl: "https://idp.example/invite?t=abc",
+  });
+  assert.equal(calls[0]!.url, endpoint);
+  assert.equal(
+    (calls[0]!.init.headers as Record<string, string>).authorization,
+    `Basic ${Buffer.from("amate:s3cret").toString("base64")}`,
+  );
+  const form = new URLSearchParams(String(calls[0]!.init.body));
+  assert.equal(form.get("email"), "a@b.example");
+  assert.equal(form.get("return_to"), `${PORTAL}/auth/login`);
+
+  const known = createIdpAccounts(endpoint, "amate", "s3cret", reply(200, { status: "registered" }) as typeof fetch);
+  assert.deepEqual(await known.invite("a@b.example", PORTAL), {});
+
+  const refused = createIdpAccounts(endpoint, "amate", "wrong", reply(401, "invalid client") as typeof fetch);
+  await assert.rejects(refused.invite("a@b.example", PORTAL), /HTTP 401/);
+
+  const frozenInvite = createIdpAccounts(
+    endpoint,
+    "amate",
+    "s3cret",
+    reply(200, { status: "disabled" }) as typeof fetch,
+  );
+  assert.deepEqual(await frozenInvite.invite("a@b.example", PORTAL), { frozen: true });
+});
+
+test("createIdpAccounts names the client with a fresh signed assertion on both endpoints", async () => {
+  const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+  const calls: RequestInit[] = [];
+  const idp = createIdpAccounts(
+    "https://idp.example/oidc/invites",
+    "amate",
+    "s3cret",
+    (async (_url: string | URL | Request, init?: RequestInit) => {
+      calls.push(init!);
+      return new Response(JSON.stringify({ status: calls.length === 1 ? "registered" : "disabled" }), { status: 200 });
+    }) as typeof fetch,
+    { key: privateKey, kid: "k1", audience: "https://idp.example/oidc" },
+  );
+  assert.deepEqual(await idp.invite("a@b.example", PORTAL), {});
+  assert.equal(await idp.disable("a@b.example"), "disabled");
+  const jtis = calls.map((init) => {
+    assert.equal((init.headers as Record<string, string>).authorization, undefined);
+    const form = new URLSearchParams(String(init.body));
+    assert.equal(form.get("client_id"), "amate");
+    assert.equal(form.get("email"), "a@b.example");
+    return JSON.parse(Buffer.from(form.get("client_assertion")!.split(".")[1]!, "base64url").toString()).jti;
+  });
+  assert.equal(new Set(jtis).size, 2);
+});
+
+test("createIdpAccounts freezes an account beside the invite endpoint with the same credentials", async () => {
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  const reply = (status: number, body: unknown) => async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), init: init! });
+    return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  };
+  const endpoint = "https://idp.example/oidc/invites";
+  for (const status of ["disabled", "already_disabled", "not_found"] as const) {
+    const idp = createIdpAccounts(endpoint, "amate", "s3cret", reply(200, { status }) as typeof fetch);
+    assert.equal(await idp.disable("a@b.example"), status);
+  }
+  assert.equal(calls[0]!.url, "https://idp.example/oidc/accounts/disable");
+  assert.equal(calls[0]!.init.method, "POST");
+  assert.equal(
+    (calls[0]!.init.headers as Record<string, string>).authorization,
+    `Basic ${Buffer.from("amate:s3cret").toString("base64")}`,
+  );
+  assert.equal(new URLSearchParams(String(calls[0]!.init.body)).get("email"), "a@b.example");
+
+  const refused = createIdpAccounts(endpoint, "amate", "s3cret", reply(403, "client not allowed") as typeof fetch);
+  await assert.rejects(refused.disable("a@b.example"), /HTTP 403/);
+  const odd = createIdpAccounts(endpoint, "amate", "s3cret", reply(200, { status: "maybe" }) as typeof fetch);
+  await assert.rejects(odd.disable("a@b.example"), /HTTP 200/);
+  const admin = createIdpAccounts(endpoint, "amate", "s3cret", reply(409, { status: "protected" }) as typeof fetch);
+  assert.equal(await admin.disable("a@b.example"), "protected");
+});
+
+test("the passkey registration invitation is written in the deployment's language", () => {
+  const mail = renderInviteEmail({
+    to: "pat@partner.example",
+    brandName: "AMATE",
+    invitedBy: "admin-alice",
+    signInUrl: "https://idp.example/invite?t=abc",
+    expiresAt: null,
+    registrationLink: true,
+    language: "ja",
+  });
+  for (const shown of [">passkey を作成</a>", "passkey を作成し、その passkey でログインしてください", "7 日"]) {
+    assert.ok(mail.html.includes(shown), `the Japanese invitation lost ${shown}`);
+  }
+  assert.doesNotMatch(mail.html, /Create a passkey|single-use|一度だけ/);
 });

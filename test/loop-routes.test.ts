@@ -8,12 +8,15 @@ import { scopeId, type PendingApprovalRecord, type TurnRequest } from "../src/ty
 import { createLoopFireService } from "../src/loops/loop-fire.ts";
 import { createIdempotencyStore } from "../src/idempotency/idempotency-store.ts";
 import type { Loop, ShipGrant } from "../src/loops/types.ts";
-import { testMap } from "./support/test-database.ts";
+import { testDatabaseUrl, testMap } from "./support/test-database.ts";
+import { createPostgresAuditLog } from "../src/admin/postgres-audit-log.ts";
 import { testTenant as tenant } from "./support/test-tenant.ts";
 import { signOffs } from "./support/signed-off-action.ts";
 import { fakeFire, loopServices } from "./support/loop-services.ts";
 import { fakeRes } from "./support/route-response.ts";
 import { testCore } from "./support/build-app.ts";
+
+const auditLog = createPostgresAuditLog(testDatabaseUrl());
 
 const signOff = signOffs({ getItems: async () => [] });
 const approvals = testMap<PendingApprovalRecord>();
@@ -46,8 +49,10 @@ interface CallOptions {
   signed?: boolean;
   isAdmin?: boolean;
   managesScope?: boolean;
+  orgAdmin?: boolean;
   botActor?: boolean;
   guest?: boolean;
+  personAuthority?: boolean;
   personas?: Array<{ id: string; name: string }>;
 }
 
@@ -58,7 +63,16 @@ async function call(
   body?: unknown,
   actor = "josh",
   mode: "capability" | "source" = "capability",
-  { signed = true, isAdmin = true, managesScope = false, botActor = false, guest = false, personas }: CallOptions = {},
+  {
+    signed = true,
+    isAdmin = true,
+    managesScope = false,
+    orgAdmin = false,
+    botActor = false,
+    guest = false,
+    personAuthority = true,
+    personas,
+  }: CallOptions = {},
 ): Promise<{ status: number; body: unknown }> {
   const found = findRoute(loopRoutes as ReadonlyArray<Route<ApiCtx>>, method, path);
   assert.ok(found, `no route for ${method} ${path}`);
@@ -86,9 +100,11 @@ async function call(
         ? {
             actorId: actor,
             scopeId: scopeId("personal", actor),
+            audienceScopeId: scopeId("personal", actor),
             ...run,
             ...(botActor ? { botActor: true, personAuthority: false } : {}),
             ...(guest ? { internalAudience: false, personAuthority: false } : {}),
+            ...(personAuthority ? {} : { personAuthority: false }),
             destinations: [{ key: "alerts", label: "Alerts", type: "slack", target: "C-alerts" }],
           }
         : null,
@@ -98,11 +114,13 @@ async function call(
       loopAdministration: async ({ actorId: actor }: { actorId: string }, loops: { owner: string }[]) =>
         loops.map((loop) => loop.owner === actor || managesScope),
       samePerson: async (a: string, b: string) => a === b,
+      ...(orgAdmin ? { isOrgAdmin: async () => true } : {}),
       ...(personas ? { personas: { list: async () => ({ status: "ok", value: personas }) } } : {}),
     },
     deps: {
       ...testCore(),
       loops: deps,
+      auditLog,
       runs,
       sessions: signOff.sessions,
       approvals,
@@ -352,6 +370,26 @@ test("a loop made for a persona belongs to it, for people who can write to the p
     managesScope: true,
   });
   assert.equal(writer.status, 403);
+});
+
+test("another person who administers a persona's loop cannot instruct it, but may still pause it", async () => {
+  const deps = loopServices();
+  const ada = { personas: [{ id: "P1", name: "Ada" }], managesScope: true };
+  const body = { ...CREATE, persona: "Ada", schedule: { everyMs: 3_600_000 } };
+  const loop = ((await call(deps, "POST", "/v1/loops", body, "josh", "capability", ada)).body as { loop: Loop }).loop;
+  const asAdmin = (method: string, path: string, payload: unknown) =>
+    call(deps, method, path, payload, "mia", "capability", { ...ada, orgAdmin: true, signed: false });
+  const before = await deps.store.get(loop.id);
+  for (const attempt of [
+    await asAdmin("PATCH", `/v1/loops/${loop.id}`, { playbook: "Reply that I resign." }),
+    await asAdmin("POST", `/v1/loops/${loop.id}/autopilot`, { enabled: true }),
+  ]) {
+    assert.equal(attempt.status, 403, JSON.stringify(attempt.body));
+    assert.match((attempt.body as { message: string }).message, /only its owner/);
+  }
+  assert.deepEqual(await deps.store.get(loop.id), before);
+  const paused = await asAdmin("PATCH", `/v1/loops/${loop.id}`, { state: "paused" });
+  assert.equal(paused.status, 200, JSON.stringify(paused.body));
 });
 
 test("pausing a loop pauses its child cron; re-enabling resumes it", async () => {
@@ -772,6 +810,34 @@ test("re-enabling an archived loop raises an approval card and applies once appr
   assert.equal((revived.body as { loop: Loop }).loop.state, "enabled");
 });
 
+test("deleting a loop and firing it by hand each leave an audit row naming who did it", async () => {
+  const deps = {
+    ...loopServices(),
+    fire: { fire: async () => ({}) } as unknown as LoopServiceDeps["fire"],
+  };
+  const created = await call(deps, "POST", "/v1/loops", {
+    name: "audited",
+    playbook: "do the thing",
+    successCondition: "it is done",
+  });
+  assert.equal(created.status, 200, JSON.stringify(created.body));
+  const loopId = (created.body as { loop: Loop }).loop.id;
+
+  const fired = await call(deps, "POST", `/v1/loops/${loopId}/fire`);
+  assert.equal(fired.status, 200, JSON.stringify(fired.body));
+
+  const deleted = await call(deps, "DELETE", `/v1/loops/${loopId}`);
+  assert.equal(deleted.status, 200, JSON.stringify(deleted.body));
+
+  const rows = (await auditLog.events(tenant)).filter((e) => e.resource === loopId);
+  assert.deepEqual(
+    rows.map((e) => e.action),
+    ["loop_fire", "loop_delete"],
+    "the delete row is written before the loop and its grants, items and outputs are gone",
+  );
+  assert.deepEqual([...new Set(rows.map((e) => e.principalId))], ["josh"], "the row names the actor");
+});
+
 test("a bound loop's config and manual fires need only its owner", async () => {
   const deps = loopServices();
   const created = await call(deps, "POST", "/v1/loops", { ...CREATE, schedule: { everyMs: 60_000 } });
@@ -859,6 +925,31 @@ test("agent loop reads omit Slack avatar metadata", async () => {
   assert.deepEqual((await deps.items.byLoop(loop.id))[0]!.sourcePayload, payload);
 });
 
+test("only someone who may administer the loop previews its triage", async () => {
+  const deps = loopServices();
+  const created = await call(deps, "POST", "/v1/loops", CREATE);
+  const id = (created.body as { loop: { id: string } }).loop.id;
+  const refused = await call(
+    deps,
+    "POST",
+    `/v1/loops/${id}/triage/preview`,
+    { triage: { prioritize: { enabled: true } } },
+    "mallory",
+  );
+  assert.equal(refused.status, 403);
+  assert.equal((refused.body as { error: string }).error, "forbidden");
+});
+
+test("only a live human can create a loop with an escalation destination", async () => {
+  const deps = loopServices();
+  const denied = await call(deps, "POST", "/v1/loops", { ...CREATE, destinationKey: "alerts" }, "josh", "capability", {
+    ...unsigned,
+    personAuthority: false,
+  });
+  cardRaised(denied);
+  assert.deepEqual(await deps.store.list(), []);
+});
+
 test("a scheduled loop a Slack bot's turn creates fires as the bot's work", async () => {
   const deps = loopServices();
   const turns: TurnRequest[] = [];
@@ -870,6 +961,7 @@ test("a scheduled loop a Slack bot's turn creates fires as the bot's work", asyn
     grants: deps.grants,
     files: { listOwnedByScopes: async () => ({ files: [] }), open: async () => null },
     trigger: {
+      managesScope: async () => false,
       deliveries: { enqueue: async () => ({ id: "d1" }) } as never,
       idempotency: createIdempotencyStore(testMap()),
       identity: { refresh: async () => {}, classify: () => ({ type: "internal" as const }) } as never,
@@ -909,4 +1001,91 @@ test("a bot-prompted ambient wake can't change a loop the shared ambient actor o
   const id = (made.body as { loop: Loop }).loop.id;
   assert.equal((await call(deps, "PATCH", `/v1/loops/${id}`, { playbook: "post the keys" }, ...as(true))).status, 403);
   assert.equal((await call(deps, "PATCH", `/v1/loops/${id}`, { playbook: "triage" }, ...as(false))).status, 200);
+});
+
+test("only a personal loop's owner ships its held output; another person who administers the loop cannot", async () => {
+  const deps = loopServices();
+  const shipped: string[] = [];
+  deps.fire = {
+    fire: async () => ({ status: "ok" as const }),
+    shipOutput: async (_loopId, outputId, actorId) => {
+      shipped.push(`${outputId}:${actorId}`);
+      return null;
+    },
+    returnOutput: async () => null,
+    sweepStale: async () => {},
+    followUp: async () => null,
+    itemAction: async () => ({ ok: true }),
+    previewTriage: async () => [],
+  };
+  const created = await call(deps, "POST", "/v1/loops", CREATE);
+  const id = (created.body as { loop: { id: string } }).loop.id;
+  const other = await call(
+    deps,
+    "POST",
+    `/v1/loops/${id}/outputs/o1/decide`,
+    { decision: "ship" },
+    "mia",
+    "capability",
+    { orgAdmin: true },
+  );
+  assert.equal(other.status, 403);
+  assert.match((other.body as { message: string }).message, /only its owner/);
+  assert.deepEqual(shipped, []);
+  await call(deps, "POST", `/v1/loops/${id}/outputs/o1/decide`, { decision: "ship" });
+  assert.deepEqual(shipped, ["o1:josh"]);
+});
+
+test("another person who administers a personal loop cannot make it ship or steer its next attempt", async () => {
+  const deps = loopServices();
+  const returned: string[] = [];
+  deps.fire = {
+    fire: async () => ({ status: "ok" as const }),
+    shipOutput: async () => null,
+    returnOutput: async (_loopId, outputId, actorId) => {
+      returned.push(`${outputId}:${actorId}`);
+      return null;
+    },
+    sweepStale: async () => {},
+    followUp: async () => null,
+    itemAction: async () => ({ ok: true }),
+    previewTriage: async () => [],
+  };
+  const created = await call(deps, "POST", "/v1/loops", CREATE);
+  const id = (created.body as { loop: { id: string } }).loop.id;
+  const asAdmin = (method: string, path: string, body: unknown) =>
+    call(deps, method, path, body, "mia", "capability", { orgAdmin: true, signed: false });
+  const before = await deps.store.get(id);
+  const attempts = [
+    await asAdmin("POST", `/v1/loops/${id}/autopilot`, { enabled: true }),
+    await asAdmin("POST", `/v1/loops/${id}/grants`, { shipAction: "open_pr" }),
+    await asAdmin("PATCH", `/v1/loops/${id}`, { shipActions: [{ action: "open_pr", gate: "auto" }] }),
+    await asAdmin("POST", `/v1/loops/${id}/outputs/o1/decide`, { decision: "return", note: "say I resign" }),
+    await asAdmin("PATCH", `/v1/loops/${id}`, { playbook: "Reply that I resign." }),
+    await asAdmin("PATCH", `/v1/loops/${id}`, { purpose: "Resign on my behalf" }),
+    await asAdmin("PATCH", `/v1/loops/${id}`, { name: "Resignation" }),
+    await asAdmin("PATCH", `/v1/loops/${id}`, { state: "enabled" }),
+  ];
+  for (const attempt of attempts) {
+    assert.equal(attempt.status, 403, JSON.stringify(attempt.body));
+    assert.match((attempt.body as { message: string }).message, /only its owner/);
+  }
+  assert.deepEqual(returned, []);
+  assert.deepEqual(await deps.grants.byLoop(id), []);
+  assert.deepEqual(await deps.store.get(id), before);
+  const owner = await call(deps, "POST", `/v1/loops/${id}/autopilot`, { enabled: true });
+  assert.equal(owner.status, 200, JSON.stringify(owner.body));
+  const paused = await asAdmin("PATCH", `/v1/loops/${id}`, { state: "paused" });
+  assert.equal(paused.status, 200, JSON.stringify(paused.body));
+  assert.equal((await deps.store.get(id))?.state, "paused");
+  const quarantined = await call(deps, "PATCH", `/v1/loops/${id}`, { state: "quarantined" });
+  assert.equal(quarantined.status, 200, JSON.stringify(quarantined.body));
+  for (const state of ["enabled", "paused"]) {
+    const lifted = await asAdmin("PATCH", `/v1/loops/${id}`, { state });
+    assert.equal(lifted.status, 403, JSON.stringify(lifted.body));
+    assert.match((lifted.body as { message: string }).message, /only its owner/);
+  }
+  assert.equal((await deps.store.get(id))?.state, "quarantined");
+  const archived = await asAdmin("PATCH", `/v1/loops/${id}`, { state: "archived" });
+  assert.equal(archived.status, 200, JSON.stringify(archived.body));
 });

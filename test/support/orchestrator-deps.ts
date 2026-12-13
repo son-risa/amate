@@ -9,15 +9,15 @@ import { singleProcessDeps } from "./single-process.ts";
 import { testConfig } from "./test-config.ts";
 import { testDatabaseUrl, testPgPool } from "./test-database.ts";
 
-export const orchestratorTestDeps = () => {
+export const orchestratorTestDeps = (database = testDatabaseUrl()) => {
   const config = testConfig();
   return {
     ...singleProcessDeps(),
-    errors: createPostgresErrorLog(testDatabaseUrl()),
-    signals: createPostgresRunSignalStore(testDatabaseUrl()),
+    errors: createPostgresErrorLog(database),
+    signals: createPostgresRunSignalStore(database),
     turnStream: createTurnStream(),
     deliveries: createDeliveryStore(),
-    directory: createPostgresDirectoryStore(testDatabaseUrl()),
+    directory: createPostgresDirectoryStore(database),
     toolOutput: createPostgresToolOutputStore({ pool: testPgPool(), bytesFor: () => createMemoryDurableByteStore() }),
     defaultTurnWallClockMs: config.turnWallClockMs,
     execTimeoutMs: config.execTimeoutDefaultMs,

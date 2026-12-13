@@ -12,7 +12,6 @@ import { createAclStore, type AclStore } from "../src/acl/acl-store.ts";
 import { createIdentityService } from "../src/identity/identity-service.ts";
 import { scopeId } from "../src/types.ts";
 import { signedRequestHeaders } from "../plugins/chassis/src/source-auth-sign.ts";
-import { verifyDeployGitAccess } from "../src/deploy/access-token.ts";
 import { singleProcessDeps } from "./support/single-process.ts";
 import { createPostgresTeamStore } from "../src/teams/teams.ts";
 import { createPostgresDirectoryStore } from "../src/directory/postgres-directory-store.ts";
@@ -380,7 +379,7 @@ test("HTTP: /v1/apps/:id shows an app only to principals who can see it", async 
   }
 });
 
-test("HTTP: each /v1/apps row carries an authed, clonable gitUrl when ingress is configured", async () => {
+test("HTTP: each /v1/apps row carries a clonable gitUrl with no credential when ingress is configured", async () => {
   const { app, acl, directory } = appWithFakeRuntime();
   const shared = await app.deploy({
     ownerScopeId: scopeId("personal", "U1"),
@@ -422,9 +421,8 @@ test("HTTP: each /v1/apps row carries an authed, clonable gitUrl when ingress is
     const gitUrl = new URL(row.gitUrl!);
     assert.equal(gitUrl.host, "core.test");
     assert.equal(gitUrl.pathname, `/v1/apps/${shared.id}/git`);
-    assert.ok(gitUrl.password.length > 0);
-    const access = await verifyDeployGitAccess(secret, gitUrl.password);
-    assert.equal(access?.deploymentId, shared.id);
+    assert.equal(gitUrl.username, "");
+    assert.equal(gitUrl.password, "");
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

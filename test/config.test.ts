@@ -9,6 +9,10 @@ import {
   providerKeysPresent,
   CONFIG_DEFAULTS,
 } from "../src/config.ts";
+import { DEFAULT_MEMORY_POLICY, parseMemoryCaptureMode, parseMemoryRecallMode } from "../src/memory/policy.ts";
+import { DEFAULT_MEMORY_STRATEGY } from "../src/memory/strategy.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
 import { boolEnv, numEnv } from "../src/util/env.ts";
 import { withoutTenant } from "../src/tenants/context.ts";
 import { enabledSandboxBackends } from "../src/sandbox/sandbox-settings.ts";
@@ -152,6 +156,15 @@ test("agent security posture defaults to auto and validates named modes", () => 
 
 test("QM_CORE_CONTAINER reaches the local sandbox settings", () => {
   assert.equal(loadConfig({ QM_CORE_CONTAINER: "qm-acme-core" }).localSandbox.coreContainer, "qm-acme-core");
+});
+
+test("production treats a blank DATABASE_URL as missing", () => {
+  assert.throws(
+    () => loadConfig({ ...productionEnv, DATABASE_URL: "   " }),
+    /missing or insecure required core secrets: DATABASE_URL/,
+    "a blank URL means the same thing to the guard and to the store selection",
+  );
+  assert.equal(loadConfig({ ...productionEnv, DATABASE_URL: " postgres://test " }).databaseUrl, "postgres://test");
 });
 
 test("sharing posture defaults to isolated and accepts only isolated or open", () => {
@@ -562,6 +575,329 @@ test("baseModelProviders constrains the base model only when a provider is decla
   );
 });
 
+test("DEFAULT_LANGUAGE names a catalog, in any of the shapes an operator writes it", () => {
+  for (const written of ["ja", "ja-JP", "ja_JP", "JA", " ja "]) {
+    assert.equal(loadConfig({ DEFAULT_LANGUAGE: written }).defaultLanguage, "ja", written);
+  }
+  assert.equal(loadConfig({}).defaultLanguage, undefined);
+  assert.equal(loadConfig({ DEFAULT_LANGUAGE: "  " }).defaultLanguage, undefined);
+  assert.equal(loadConfig({ DEFAULT_LANGUAGE: "en" }).defaultLanguage, "en");
+});
+
+test("DEFAULT_LANGUAGE with no catalog stops the boot instead of quietly serving English", () => {
+  for (const written of ["jp", "japanese", "xx", "ja JP"]) {
+    assert.throws(
+      () => loadConfig({ DEFAULT_LANGUAGE: written }),
+      /DEFAULT_LANGUAGE=.* has no catalog/,
+      `${written} would have booted clean and served English`,
+    );
+  }
+});
+
+test("whitespace around SANDBOX_BACKEND does not silently disarm the sprites egress guard", () => {
+  const sprites = { ...productionEnv, SANDBOX_BACKEND: "sprites", SPRITES_TOKEN: "sprites-token-0123456789abcdef" };
+  const warnings: string[] = [];
+  const original = console.warn;
+  console.warn = (msg: unknown) => void warnings.push(String(msg));
+  try {
+    for (const raw of ["sprites", "sprites\n", "  sprites  "])
+      assert.equal(
+        loadConfig({ ...sprites, SANDBOX_BACKEND: raw }).sandboxBackend,
+        "sprites",
+        `${JSON.stringify(raw)} resolves to sprites`,
+      );
+  } finally {
+    console.warn = original;
+  }
+  assert.equal(
+    warnings.filter((w) => w.includes("SANDBOX_BACKEND=sprites has no egress proxy")).length,
+    3,
+    "every spelling that resolves to sprites also warns about the egress proxy",
+  );
+});
+
+const NORMALIZED_READ = /trimmedOrUndefined\(\s*(?:process\.)?env\s*\.\s*NODE_ENV\s*,?\s*\)/g;
+
+const VENDORED_BROWSER_BUNDLES = "src/deploy/vendor/";
+
+function coreSourcesNamingNodeEnv(): string[] {
+  const root = resolve(import.meta.dirname, "..");
+  const listed = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "src"], {
+    cwd: root,
+    encoding: "utf8",
+  })
+    .split("\0")
+    .filter(
+      (name) =>
+        /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/.test(name) &&
+        !name.startsWith(VENDORED_BROWSER_BUNDLES) &&
+        existsSync(resolve(root, name)) &&
+        readFileSync(resolve(root, name), "utf8").includes("NODE_ENV"),
+    );
+  for (const required of ["src/config.ts", "src/deployment/secret-schema.ts", "src/egress-authz-main.ts"]) {
+    assert.ok(listed.includes(required), `${required} fell out of the list this test walks`);
+  }
+  return listed;
+}
+
+test("every NODE_ENV read under src/ is normalized, so no guard can fall out of step", () => {
+  const root = resolve(import.meta.dirname, "..");
+  for (const name of coreSourcesNamingNodeEnv()) {
+    const source = readFileSync(resolve(root, name), "utf8");
+    const raw = source
+      .replaceAll(NORMALIZED_READ, "")
+      .split("\n")
+      .map((line, index) => [index + 1, line] as const)
+      .filter(([, line]) => line.includes("NODE_ENV"));
+    assert.deepEqual(
+      raw,
+      [],
+      `${name}: a read of NODE_ENV must go through trimmedOrUndefined(env.NODE_ENV), or it drifts from the others the first time a value carries whitespace. This gate reads text, not syntax, so a comment or a message that merely spells the name fails it too — the only exemption is ${VENDORED_BROWSER_BUNDLES}, third-party browser code served as-is that never reads this process's environment; reword the prose so the name is not spelled`,
+    );
+  }
+});
+
+test("a byte-store name the config does not know is refused, never quietly answered with the local disk", () => {
+  const answers: Array<[string, "s3" | "local" | "throws"]> = [
+    ["s3", "s3"],
+    ["s3\n", "s3"],
+    [" s3 ", "s3"],
+    ["local", "local"],
+    ["local\n", "local"],
+    ["", "local"],
+    [" ", "local"],
+    ["S3", "throws"],
+    ["Local", "throws"],
+    ["aws", "throws"],
+    ["bogus", "throws"],
+  ];
+  for (const key of ["SNAPSHOT_STORE", "TRANSFER_STORE"] as const) {
+    const field = key === "SNAPSHOT_STORE" ? "snapshotStore" : "transferStore";
+    for (const [spelling, answer] of answers) {
+      const env = { ...productionEnv, DATABASE_URL: "postgres://u:p@h/db", S3_BUCKET: "acme", [key]: spelling };
+      if (answer === "throws") {
+        assert.throws(
+          () => loadConfig(env),
+          /is not recognized/,
+          `${key}=${JSON.stringify(spelling)} fell through to the container's local disk, which a deploy wipes`,
+        );
+        continue;
+      }
+      assert.equal(loadConfig(env)[field], answer, `${key}=${JSON.stringify(spelling)}`);
+    }
+  }
+});
+
+test("an s3 byte store without a bucket is refused, never quietly answered with the local disk", () => {
+  const durable = { ...productionEnv, DATABASE_URL: "postgres://u:p@h/db" };
+  for (const key of ["SNAPSHOT_STORE", "TRANSFER_STORE"] as const) {
+    for (const bucket of [undefined, "", " ", "\n"]) {
+      assert.throws(
+        () => loadConfig({ ...durable, [key]: "s3", ...(bucket === undefined ? {} : { S3_BUCKET: bucket }) }),
+        /needs S3_BUCKET/,
+        `${key}=s3 with S3_BUCKET=${JSON.stringify(bucket)} wrote to the container disk instead`,
+      );
+    }
+    assert.equal(
+      loadConfig({ ...durable, [key]: "s3", S3_BUCKET: "acme" })[
+        key === "SNAPSHOT_STORE" ? "snapshotStore" : "transferStore"
+      ],
+      "s3",
+    );
+  }
+  assert.equal(loadConfig({ ...durable, SNAPSHOT_STORE: "s3", S3_BUCKET: " acme\n" }).s3Bucket, "acme");
+  assert.equal(loadConfig({ ...durable, S3_REGION: " ap-northeast-1 " }).s3Region, "ap-northeast-1");
+  assert.equal(loadConfig({ ...durable, S3_PREFIX: "p/\n" }).s3Prefix, "p/");
+});
+
+test("every S3 identifier is read past the whitespace a secret store adds", () => {
+  const durable = { ...productionEnv, DATABASE_URL: "postgres://u:p@h/db" };
+  for (const [key, field] of [
+    ["S3_BUCKET", "s3Bucket"],
+    ["S3_REGION", "s3Region"],
+    ["S3_PREFIX", "s3Prefix"],
+  ] as const) {
+    assert.equal(loadConfig({ ...durable, [key]: " value\n" })[field], "value", key);
+    assert.equal(loadConfig({ ...durable, [key]: "  " })[field], undefined, `${key} holding only whitespace`);
+  }
+  for (const key of ["AWS_SANDBOX_S3_BUCKET", "AWS_SANDBOX_S3_PREFIX"] as const) {
+    const field = key === "AWS_SANDBOX_S3_BUCKET" ? "s3Bucket" : "s3Prefix";
+    assert.equal(
+      loadConfig({ ...durable, [key]: " value\n" }).awsSandbox[field],
+      "value",
+      `${key} — the same identifier, the same secret store`,
+    );
+    assert.equal(loadConfig({ ...durable, [key]: "  " }).awsSandbox[field], undefined, `${key} holding whitespace`);
+  }
+});
+
+test("the portal-identity requirement reads every spelling boolEnvStrict names, and refuses the rest", () => {
+  const durable = { ...productionEnv, DATABASE_URL: "postgres://u:p@h/db" };
+  for (const spelling of ["1", "true", "TRUE", "yes", "on"]) {
+    assert.equal(
+      loadConfig({ ...durable, REQUIRE_SIGNED_PORTAL_IDENTITY: spelling }).requireSignedPortalIdentity,
+      true,
+      `REQUIRE_SIGNED_PORTAL_IDENTITY=${JSON.stringify(spelling)} left portal identity unenforced`,
+    );
+  }
+  for (const spelling of ["0", "false", "no", "off"]) {
+    assert.equal(
+      loadConfig({ ...durable, REQUIRE_SIGNED_PORTAL_IDENTITY: spelling }).requireSignedPortalIdentity,
+      false,
+    );
+  }
+  assert.throws(
+    () => loadConfig({ ...durable, REQUIRE_SIGNED_PORTAL_IDENTITY: "bogus" }),
+    /REQUIRE_SIGNED_PORTAL_IDENTITY/,
+  );
+  assert.equal(loadConfig(durable).requireSignedPortalIdentity, false, "unset stays off");
+});
+
+test("a memory switch the operator set is read past whitespace, and an unknown spelling is refused", () => {
+  const durable = { ...productionEnv, DATABASE_URL: "postgres://u:p@h/db" };
+  const answers: Array<[string, string, string | "throws"]> = [
+    ["MEMORY_CAPTURE", "off", "off"],
+    ["MEMORY_CAPTURE", "off\n", "off"],
+    ["MEMORY_CAPTURE", " off ", "off"],
+    ["MEMORY_CAPTURE", "writable", "writable"],
+    ["MEMORY_CAPTURE", "OFF", "throws"],
+    ["MEMORY_CAPTURE", "none", "throws"],
+    ["MEMORY_RECALL", "off", "off"],
+    ["MEMORY_RECALL", "off\n", "off"],
+    ["MEMORY_RECALL", "writable", "writable"],
+    ["MEMORY_RECALL", "visible", "visible"],
+    ["MEMORY_RECALL", "OFF", "throws"],
+    ["MEMORY_STRATEGY", "agent-only", "agent-only"],
+    ["MEMORY_STRATEGY", "agent-only\n", "agent-only"],
+    ["MEMORY_STRATEGY", "scratch-promote", "throws"],
+    ["MEMORY_STRATEGY", "per-turn", "per-turn"],
+    ["MEMORY_STRATEGY", "off", "throws"],
+    ["MEMORY_STRATEGY", "Agent-Only", "throws"],
+    ["MEMORY_STRATEGY", "bogus", "throws"],
+  ];
+  const field = {
+    MEMORY_CAPTURE: "memoryCapture",
+    MEMORY_RECALL: "memoryRecall",
+    MEMORY_STRATEGY: "memoryStrategy",
+  } as const;
+  for (const [key, spelling, answer] of answers) {
+    const env = { ...durable, [key]: spelling };
+    if (answer === "throws") {
+      assert.throws(
+        () => loadConfig(env),
+        /is not recognized/,
+        `${key}=${JSON.stringify(spelling)} kept the permissive default — agent-only is the only strategy that saves nothing`,
+      );
+      continue;
+    }
+    assert.equal(loadConfig(env)[field[key as keyof typeof field]], answer, `${key}=${JSON.stringify(spelling)}`);
+  }
+  const unset = loadConfig(durable);
+  assert.equal(unset.memoryCapture, "writable");
+  assert.equal(unset.memoryRecall, "visible");
+  assert.equal(unset.memoryStrategy, "per-turn");
+});
+
+test("whitespace around NODE_ENV does not silently switch production off", () => {
+  for (const raw of ["production", "production\n", "  production  "]) {
+    assert.throws(
+      () => loadConfig({ NODE_ENV: raw }),
+      /missing or insecure required core secrets/,
+      `${JSON.stringify(raw)} still demands the production secrets`,
+    );
+    assert.equal(loadConfig({ ...productionEnv, NODE_ENV: raw }).production, true);
+  }
+});
+
+test("the memory defaults come from upstream, so a default it moves is not silently frozen here", () => {
+  const unset = loadConfig({});
+  assert.equal(unset.memoryRecall, DEFAULT_MEMORY_POLICY.recall);
+  assert.equal(unset.memoryCapture, DEFAULT_MEMORY_POLICY.capture);
+  assert.equal(unset.memoryStrategy, DEFAULT_MEMORY_STRATEGY);
+});
+
+test("every memory value this config accepts still means itself upstream, so a moved default fails here and not in production", () => {
+  for (const spelling of ["off", "writable", "visible"] as const) {
+    assert.equal(
+      parseMemoryRecallMode(spelling),
+      spelling,
+      `upstream no longer answers MEMORY_RECALL=${spelling} with itself — it moved a default, and this fork would hand the operator a mode they did not ask for`,
+    );
+    assert.equal(loadConfig({ MEMORY_RECALL: ` ${spelling}\n` }).memoryRecall, spelling);
+  }
+  for (const spelling of ["off", "writable"] as const) {
+    assert.equal(
+      parseMemoryCaptureMode(spelling),
+      spelling,
+      `upstream no longer answers MEMORY_CAPTURE=${spelling} with itself — it moved a default, and this fork would keep capturing when told not to`,
+    );
+    assert.equal(loadConfig({ MEMORY_CAPTURE: ` ${spelling}\n` }).memoryCapture, spelling);
+  }
+  assert.equal(parseMemoryRecallMode("bogus"), DEFAULT_MEMORY_POLICY.recall);
+  assert.equal(parseMemoryCaptureMode("bogus"), DEFAULT_MEMORY_POLICY.capture);
+});
+
+test("an env set to nothing falls back to the default, because ?? does not catch the empty string", () => {
+  const durable = { ...productionEnv, DATABASE_URL: "postgres://u:p@h/db" };
+  for (const blank of ["", " ", "\n", "\t"]) {
+    assert.equal(
+      loadConfig({ ...durable, ORG_ID: blank }).orgId,
+      loadConfig(durable).orgId,
+      `ORG_ID=${JSON.stringify(blank)} did not fall back to the same default an unset ORG_ID gets`,
+    );
+    assert.equal(
+      loadConfig({ ...durable, DATA_DIR: blank }).dataDir,
+      resolve("./data"),
+      `DATA_DIR=${JSON.stringify(blank)} resolved to the process cwd`,
+    );
+    assert.equal(
+      loadConfig({ ...durable, SKILLS_SEED_DIR: blank }).skillsSeedDir,
+      resolve("./skills-seed"),
+      `SKILLS_SEED_DIR=${JSON.stringify(blank)}`,
+    );
+    const dev = { CORE_SIGNING_SECRET: durable.CORE_SIGNING_SECRET };
+    assert.equal(
+      loadConfig({ ...dev, CAPABILITY_SECRET: blank }).capabilitySecret,
+      dev.CORE_SIGNING_SECRET,
+      `CAPABILITY_SECRET=${JSON.stringify(blank)} dropped the documented fallback to CORE_SIGNING_SECRET`,
+    );
+    assert.equal(
+      loadConfig({ ...dev, PORTAL_IDENTITY_SECRET: blank }).portalIdentitySecret,
+      dev.CORE_SIGNING_SECRET,
+      `PORTAL_IDENTITY_SECRET=${JSON.stringify(blank)} dropped the documented fallback`,
+    );
+    assert.equal(loadConfig({ ...durable, DEPLOY_PROVIDER: blank }).deployProvider, "docker");
+  }
+});
+
+test("the signing secret this config hands out is byte-identical to the one the plugins sign with", () => {
+  const padded = "  core-signing-secret-0123456789abcdef\n";
+  const probe = `
+    process.env.CORE_SIGNING_SECRET = ${JSON.stringify(padded)};
+    const m = await import("./plugins/chassis/src/env.ts");
+    process.stdout.write(JSON.stringify([m.CORE_SIGNING_SECRET, m.PORTAL_IDENTITY_SECRET]));
+  `;
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", probe], {
+    cwd: resolve(import.meta.dirname, ".."),
+    env: { ...process.env, NODE_ENV: "test", CORE_SIGNING_SECRET: padded },
+    encoding: "utf8",
+    timeout: 30_000,
+  });
+  assert.equal(r.signal, null, "the probe was killed, so its answer says nothing");
+  assert.equal(r.status, 0, r.stderr);
+  const [chassisSigning, chassisPortal] = JSON.parse(r.stdout) as [string, string];
+  const core = loadConfig({ CORE_SIGNING_SECRET: padded });
+  assert.equal(
+    core.signingSecret,
+    chassisSigning,
+    "core and the plugins derive different keys from the same CORE_SIGNING_SECRET — portal signs with one and core verifies with the other, so every request that needs an actor answers 401",
+  );
+  assert.equal(
+    core.portalIdentitySecret,
+    chassisPortal,
+    "core and the plugins derive different portal-identity keys — mintPortalIdentity and verifyPortalIdentity would not agree",
+  );
+});
 test("DEPLOY_PROVIDER=porter selects the Porter deploy provider and reads its env", () => {
   const config = loadConfig({
     DEPLOY_PROVIDER: "porter",
@@ -599,6 +935,34 @@ test("the deploy runner image falls back to the sandbox image", () => {
     PORTER_SANDBOX_IMAGE: "localhost:5000/qm-sandbox:latest",
   });
   assert.equal(config.porterDeploy.runnerImage, "localhost:5000/qm-sandbox:latest");
+});
+
+test("an apps domain holding only whitespace behaves exactly like an unset one, in the warning and in what is stored", () => {
+  const porter = {
+    DEPLOY_PROVIDER: "porter",
+    PORTER_DEPLOY_PROJECT_ID: "7",
+    PORTER_DEPLOY_CLUSTER_ID: "9",
+    PORTER_DEPLOY_API_TOKEN: "tok",
+  };
+  const seen = (env: Record<string, string>) => {
+    const warnings: string[] = [];
+    const original = console.warn;
+    console.warn = (msg: unknown) => void warnings.push(String(msg));
+    try {
+      const config = loadConfig({ ...porter, ...env });
+      return { stored: config.deployAppsDomain, warned: warnings.some((w) => w.includes("without an apps domain")) };
+    } finally {
+      console.warn = original;
+    }
+  };
+  const unset = seen({});
+  assert.deepEqual(unset, { stored: undefined, warned: true });
+  const gate = { AWS_DEPLOY_GATE_SECRET: "0123456789abcdef0123456789abcdef" };
+  for (const key of ["PORTER_DEPLOY_APPS_DOMAIN", "AWS_DEPLOY_APPS_DOMAIN", "DEPLOY_APPS_DOMAIN"]) {
+    assert.equal(seen({ [key]: "apps.example.com", ...gate }).stored, "apps.example.com", `${key} set`);
+    assert.deepEqual(seen({ [key]: "  " }), unset, `${key} holding only whitespace, and no gate secret to go with it`);
+  }
+  assert.equal(loadConfig({ AWS_DEPLOY_APPS_DOMAIN: "  " }).deployAppsDomain, undefined);
 });
 
 test("DEPLOY_PROVIDER=porter refuses to boot without a cluster and tolerates a missing apps domain", () => {
@@ -901,7 +1265,7 @@ test("Render app region defaults to the core region and accepts a separate creat
   assert.equal(config.renderDeploy.appRegion, "virginia");
 });
 
-test("Render app publishing needs a complete source, project, and environment", () => {
+test("DEPLOY_PROVIDER=render is refused at startup, because the deployment Git endpoint takes no Render runner token", () => {
   const env = {
     DEPLOY_PROVIDER: "render",
     RENDER_API_KEY: "rnd_key",
@@ -913,13 +1277,10 @@ test("Render app publishing needs a complete source, project, and environment", 
     RENDER_ENVIRONMENT_ID: "evm-test",
     GIT_SHA: "a".repeat(40),
   };
-  const source = loadConfig(env).renderDeploy.source;
-  assert.deepEqual(source, { repo: "https://github.com/acme/qm", branch: "main", commit: "a".repeat(40) });
-  assert.throws(
-    () => loadConfig({ ...env, GIT_SHA: "main" }),
-    /requires RENDER_DEPLOY_REPO, RENDER_DEPLOY_BRANCH, and GIT_SHA/,
-  );
-  assert.throws(() => loadConfig({ ...env, RENDER_ENVIRONMENT_ID: "" }), /requires RENDER_ENVIRONMENT_ID/);
+  for (const provider of ["render", " render "])
+    assert.throws(() => loadConfig({ ...env, DEPLOY_PROVIDER: provider }), /DEPLOY_PROVIDER=render is not supported/);
+  assert.throws(() => loadConfig({ DEPLOY_PROVIDER: "render" }), /DEPLOY_PROVIDER=render is not supported/);
+  assert.equal(loadConfig({ ...env, DEPLOY_PROVIDER: "docker" }).deployProvider, "docker");
 });
 
 test("SANDBOX_IMAGES maps image names to each provider's image reference and refuses what cannot boot", () => {

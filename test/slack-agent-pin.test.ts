@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerSlackEvents } from "../src/slack/events.ts";
 import { createDeduper } from "../src/slack/lib.ts";
+import { translatorFor } from "../src/util/i18n.ts";
 import type { TurnHandler } from "../src/slack/turn-handler.ts";
 
 function fakeApp() {
@@ -31,6 +32,7 @@ test("assistant events are acknowledged as no-ops and pane messages dispatch as 
     mirror: { mirrorMessageEvent: async () => {}, mirrorDeletionEvent: async () => {} } as any,
     directory: { syncForUnseenGroup: () => {}, forceDirectorySync: async () => {} } as any,
     ids: { botUserId: "UBOT", ownBotId: "BBOT" } as any,
+    t: translatorFor("en-US"),
     deduper: createDeduper(),
     externalParticipantsEnabled: async () => false,
   });

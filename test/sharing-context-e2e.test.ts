@@ -1,13 +1,17 @@
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { createServer } from "../src/api/server.ts";
-import { credentialHandle } from "../src/credentials/keychain.ts";
+import { connectorHandle, credentialHandle } from "../src/credentials/keychain.ts";
+import { envKey } from "../src/credentials/connector-token.ts";
 import { sessionVisibleTo } from "../src/sessions/session-rows.ts";
 import { encodeRef, serviceCredRef } from "../src/acl/resource-ref.ts";
+import { PROVIDERS } from "../src/connectors/oauth.ts";
 import "./support/auto-fake-sprites.ts";
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { buildApp } from "./support/build-app.ts";
+import { createMockAgent } from "./support/mock-agent.ts";
+import { settle } from "./support/settle.ts";
 import { testConfig, TEST_CAPABILITY_SECRET } from "./support/test-config.ts";
 import { failedTurnError } from "./support/failed-turn.ts";
 import { testTenant } from "./support/test-tenant.ts";
@@ -594,6 +598,239 @@ test("sharing e2e: screening off preserves carried skills without model calls", 
   assert.equal(b.modelCalls.filter((rec) => rec.model === "mock-security").length, 0);
 });
 
+test("a person's own Outlook reaches the computer as a mail broker session, never as the token", async (t) => {
+  const b = await fixture(t, { signingSecret: "mail-broker-test-signing-key", apiBaseUrl: "http://core.test" });
+  assert.ok(b.keychain);
+  await b.keychain.setConnectorToken("graph.microsoft.com", "U1", {
+    accessToken: "graph_U1",
+    expiresAt: Date.now() + 3600000,
+  });
+  const probe = [
+    "python3 -c 'import os, json, base64",
+    't = os.getenv("MAIL_BROKER_TOKEN_GRAPH_MICROSOFT_COM", "")',
+    'p = t.split(".")[1] if t.count(".") == 2 else ""',
+    'c = json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4))) if p else {}',
+    'print(os.getenv("VAULT_TOKEN_GRAPH_MICROSOFT_COM", "unset"), c.get("aud"), c.get("actorId"), (c.get("mail") or {}).get("host"), "run" if c.get("runId") and c.get("runLeaseToken") else "norun", c.get("origin"), "session" if c.get("sessionId") else "nosession", sep="/")\'',
+  ].join("\n");
+  const reply = await b.turn(
+    `!execute ${JSON.stringify({ command: probe, credentials: ["connector:graph.microsoft.com:default"] })}`,
+  );
+  assert.ok(!reply.includes("graph_U1"));
+  assert.equal(
+    reply.trim().split("\n")[0],
+    "unset/mail-broker/U1/graph.microsoft.com/run/conversation/session",
+    "the Microsoft token is not on the computer; a session for the mail broker, for this person and this host, is",
+  );
+  const fired = await b.turn(
+    `!execute ${JSON.stringify({ command: probe, credentials: ["connector:graph.microsoft.com:default"] })}`,
+    false,
+    "U1",
+    { origin: { kind: "automation", fire: true } },
+  );
+  assert.equal(
+    fired.trim().split("\n")[0],
+    "unset/mail-broker/U1/graph.microsoft.com/run/None/session",
+    "a fire in the person's own conversation, such as a monitor or a continuation, gets a mail broker session that is not a conversation turn's",
+  );
+});
+
+test("of every turn origin in the person's DM, only their own spoken turn carries a conversation origin to the mail broker", async (t) => {
+  const b = await fixture(t, { signingSecret: "mail-broker-test-signing-key", apiBaseUrl: "http://core.test" });
+  assert.ok(b.keychain);
+  await b.keychain.setConnectorToken("graph.microsoft.com", "U1", {
+    accessToken: "graph_U1",
+    expiresAt: Date.now() + 3600000,
+  });
+  const probe = [
+    "python3 -c 'import os, json, base64",
+    't = os.getenv("MAIL_BROKER_TOKEN_GRAPH_MICROSOFT_COM", "")',
+    'p = t.split(".")[1] if t.count(".") == 2 else ""',
+    'c = json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4))) if p else {}',
+    'print(c.get("aud"), c.get("origin"), sep="/")\'',
+  ].join("\n");
+  const command = `!execute ${JSON.stringify({ command: probe, credentials: ["connector:graph.microsoft.com:default"] })}`;
+  const origins: Array<[TurnRequest["origin"], string]> = [
+    [{ kind: "human" }, "mail-broker/conversation"],
+    [{ kind: "ambient", live: true }, "mail-broker/None"],
+    [{ kind: "ambient" }, "mail-broker/None"],
+    [{ kind: "automation" }, "mail-broker/None"],
+    [{ kind: "automation", fire: true }, "mail-broker/None"],
+    [{ kind: "direct" }, "mail-broker/None"],
+  ];
+  for (const [origin, expected] of origins) {
+    const reply = await b.turn(command, false, "U1", { origin });
+    assert.equal(reply.trim().split("\n")[0], expected, JSON.stringify(origin));
+  }
+});
+
+test("a subagent's completion waking the person's DM after their turn ended gets a mail broker session that is not a conversation turn's", async (t) => {
+  const mock = createMockAgent();
+  let execute = "";
+  let releaseChild!: () => void;
+  const childGate = new Promise<void>((resolve) => (releaseChild = resolve));
+  let childHeld = false;
+  const b = buildApp(
+    testConfig({ memoryCapture: "off", signingSecret: "mail-broker-test-signing-key", apiBaseUrl: "http://core.test" }),
+    {
+      agent: {
+        ...mock,
+        runTurn: async (turn) => {
+          if (turn.input.startsWith("!spawn-child")) {
+            await turn.tools.sessionSyscalls!.open({ task: "!hold child" });
+            return mock.runTurn({ ...turn, input: "spawned" });
+          }
+          if (turn.input.includes("!hold child")) {
+            childHeld = true;
+            await childGate;
+            return mock.runTurn({ ...turn, input: "child done" });
+          }
+          if (turn.input.startsWith("A delegated task finished")) return mock.runTurn({ ...turn, input: execute });
+          return mock.runTurn(turn);
+        },
+      },
+    },
+  );
+  await b.config.hydrate?.();
+  await b.identity.refresh();
+  await b.deploymentLayerReady();
+  t.after(async () => {
+    b.scheduler.stop();
+    await b.runtime.stop();
+  });
+  const computer = await b.sandboxResources.create("U1", personalScope("U1"), "sprites", "default");
+  await b.sandboxResources.setDefault("U1", personalScope("U1"), computer.id);
+  assert.ok(b.keychain);
+  await b.keychain.setConnectorToken("graph.microsoft.com", "U1", {
+    accessToken: "graph_U1",
+    expiresAt: Date.now() + 3600000,
+  });
+  const probe = [
+    "python3 -c 'import os, json, base64",
+    't = os.getenv("MAIL_BROKER_TOKEN_GRAPH_MICROSOFT_COM", "")',
+    'p = t.split(".")[1] if t.count(".") == 2 else ""',
+    'c = json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4))) if p else {}',
+    'print(c.get("aud"), c.get("actorId"), c.get("origin"), sep="/")\'',
+  ].join("\n");
+  execute = `!execute ${JSON.stringify({ command: probe, credentials: ["connector:graph.microsoft.com:default"] })}`;
+  const request = (text: string): TurnRequest => ({
+    surface: "test",
+    actor: { externalId: "U1" },
+    origin: { kind: "human" },
+    conversation: { kind: "dm", threadRef: "dm:U1:shared-test" },
+    text,
+  });
+  const own = await b.app.turn(request(execute));
+  assert.equal(own.reply?.trim().split("\n")[0], "mail-broker/U1/conversation");
+  b.runtime.start();
+  const spawned = await b.app.turn(request("!spawn-child"));
+  assert.equal(spawned.status, "ok", JSON.stringify(spawned));
+  await settle(async () => childHeld);
+  const parentSession = await b.sessions.getByThread("dm:U1:shared-test");
+  assert.ok(parentSession);
+  assert.equal((await b.runs.inFlightForThread(parentSession.threadRef)).length, 0);
+  releaseChild();
+  const [child] = await b.sessions.childrenOf(parentSession.id);
+  assert.ok(child);
+  const wakeRun = async () => {
+    const [task] = await b.runs.list({ threadRef: child.threadRef, limit: 1 });
+    return task ? b.runs.getByDedupKey(`subagent-return:${task.id}`) : null;
+  };
+  await settle(async () => ["done", "failed"].includes((await wakeRun())?.status ?? ""));
+  const wake = await wakeRun();
+  assert.equal(wake?.status, "done", JSON.stringify(wake));
+  assert.equal(
+    wake?.result?.reply?.trim().split("\n")[0],
+    "mail-broker/U1/None",
+    "the person did not speak in this run, so the mail broker session cannot send as their live turn",
+  );
+});
+
+test("a person's own Outlook connector is not an own key either: in their DM it reaches the computer only as a mail broker session", async (t) => {
+  const b = await fixture(t, {
+    signingSecret: "mail-own-test-signing-key",
+    apiBaseUrl: "http://core.test",
+    maxAttempts: 1,
+  });
+  assert.ok(b.keychain);
+  await b.keychain.setConnectorToken("graph.microsoft.com", "U1", {
+    accessToken: "raw_graph_U1",
+    expiresAt: Date.now() + 3600000,
+  });
+  const own = await b.keychain.save({ ownerId: "U1", service: "github", secret: "ghp_U1", envKey: "GITHUB_TOKEN" });
+  const connectorId = (await b.keychain.listConnectorsByOwners(["U1"]))
+    .get("U1")!
+    .find((c) => c.host === "graph.microsoft.com")!.credentialId;
+  const connector = (await b.keychain.getCredential(connectorId))!;
+  const probe = `python3 -c 'import os; print("|".join("set" if os.getenv(k) else "unset" for k in ["VAULT_TOKEN_GRAPH_MICROSOFT_COM", "GITHUB_TOKEN"]))'`;
+  assert.match(
+    await b.failure(`!execute ${JSON.stringify({ command: probe, credentials: [credentialHandle(connector)] })}`),
+    /credential handle is not available on this turn/,
+  );
+  const reply = await b.turn(`!execute ${JSON.stringify({ command: probe, credentials: [credentialHandle(own)] })}`);
+  assert.equal(reply.trim().split("\n")[0], "unset|set");
+});
+
+test("one Google connection stores its mail-capable token on every Google host, so none of them reaches a shared conversation, even an Open one, while the person's DM gets each", async (t) => {
+  const b = await fixture(t, {
+    signingSecret: "google-hosts-test-signing-key",
+    apiBaseUrl: "http://core.test",
+    maxAttempts: 1,
+  });
+  assert.ok(b.keychain);
+  const hosts = PROVIDERS.google!.hosts;
+  for (const host of [...hosts, "api.github.com"])
+    await b.keychain.setConnectorToken(host, "U1", { accessToken: "token_U1", expiresAt: Date.now() + 3600000 });
+  const probe = (host: string) => `python3 -c 'import os; print(os.getenv("${envKey(host)}") == "token_U1")'`;
+  const handle = (host: string) => connectorHandle(host);
+  const run = (host: string, room: boolean) =>
+    b.turn(`!execute ${JSON.stringify({ command: probe(host), credentials: [handle(host)] })}`, room);
+  const roomPrompt = await b.turn("!sysprompt", true);
+  for (const host of hosts) {
+    assert.match(
+      await b.failure(`!execute ${JSON.stringify({ command: probe(host), credentials: [handle(host)] })}`, true),
+      /not available/,
+      `${host}: stays out of the shared conversation`,
+    );
+    assert.ok(!roomPrompt.includes(handle(host)), `${host}: not offered to the shared conversation`);
+    assert.equal((await run(host, false)).trim().split("\n")[0], "True", `${host}: reaches the person's own DM`);
+  }
+  assert.equal((await run("api.github.com", true)).trim().split("\n")[0], "True");
+});
+
+test("a mail connector granted to a room never reaches the room's computer, not even as a mail broker session, while another connector granted the same way does", async (t) => {
+  const b = await fixture(t, {
+    signingSecret: "mail-grant-test-signing-key",
+    apiBaseUrl: "http://core.test",
+    maxAttempts: 1,
+  });
+  assert.ok(b.keychain);
+  const hosts = ["graph.microsoft.com", "gmail.googleapis.com", "www.googleapis.com", "api.github.com"];
+  for (const host of hosts)
+    await b.keychain.setConnectorToken(host, "U2", { accessToken: `raw_${host}`, expiresAt: Date.now() + 3600000 });
+  const connectors = (await b.keychain.listConnectorsByOwners(["U2"])).get("U2")!;
+  const handles: string[] = [];
+  for (const host of hosts) {
+    const credentialId = connectors.find((c) => c.host === host)!.credentialId;
+    await b.keychain.createGrant({
+      credentialId,
+      ownerId: "U2",
+      audienceScopeId: "channel:C1",
+      mode: "standing",
+      purpose: "read my mail",
+    });
+    handles.push(credentialHandle((await b.keychain.getCredential(credentialId))!));
+  }
+  const vars = hosts.map((host) => envKey(host));
+  const probe = `python3 -c 'import os; print("|".join("set" if os.getenv(k) else "unset" for k in ${JSON.stringify(vars)}))'`;
+  for (const handle of handles.slice(0, 3))
+    assert.match(
+      await b.failure(`!execute ${JSON.stringify({ command: probe, credentials: [handle] })}`, true),
+      /credential handle is not available on this turn/,
+    );
+  const reply = await b.turn(`!execute ${JSON.stringify({ command: probe, credentials: [handles[3]] })}`, true);
+  assert.equal(reply.trim().split("\n")[0], "unset|unset|unset|set");
+});
+
 test("Open speaker keychain uses a disposable computer, follows the speaker, and never grants the room", async (t) => {
   const b = await fixture(t, {
     signingSecret: "open-keychain-test-signing-key",
@@ -610,6 +847,10 @@ test("Open speaker keychain uses a disposable computer, follows the speaker, and
       files: [{ path: ".custom-cli/auth", contentBase64: Buffer.from(`file_${id}`).toString("base64") }],
     });
     handles.set(id, [credentialHandle(credential), credentialHandle(login)]);
+    await b.keychain.setConnectorToken("api.github.com", id, {
+      accessToken: `github_${id}`,
+      expiresAt: Date.now() + 3600000,
+    });
     await b.keychain.setConnectorToken("gmail.googleapis.com", id, {
       accessToken: `gmail_${id}`,
       expiresAt: Date.now() + 3600000,
@@ -619,9 +860,9 @@ test("Open speaker keychain uses a disposable computer, follows the speaker, and
   assert.match(prompt, /### U1\n(?:(?!###)[\s\S])*`npm:/);
   assert.doesNotMatch(prompt, /### U2\n/);
   assert.ok(!prompt.includes("npm_U1"));
-  const probe = `python3 -c 'import os,pathlib; p=pathlib.Path.home()/".custom-cli/auth"; print("|".join([os.getenv("NPM_TOKEN","unset"),os.getenv("VAULT_TOKEN_GMAIL_GOOGLEAPIS_COM","unset"),p.read_text() if p.exists() else "absent",str(bool(os.getenv("AGENT_API_TOKEN"))),"room" if pathlib.Path("room-only.txt").exists() else "isolated"]))'`;
+  const probe = `python3 -c 'import os,pathlib; p=pathlib.Path.home()/".custom-cli/auth"; print("|".join([os.getenv("NPM_TOKEN","unset"),os.getenv("VAULT_TOKEN_API_GITHUB_COM","unset"),p.read_text() if p.exists() else "absent",str(bool(os.getenv("AGENT_API_TOKEN"))),"room" if pathlib.Path("room-only.txt").exists() else "isolated"]))'`;
   const selected = (id = "U1") =>
-    `!execute ${JSON.stringify({ command: probe.replace('os.getenv("NPM_TOKEN","unset")', `str(os.getenv("NPM_TOKEN") == "npm_${id}")`).replace('os.getenv("VAULT_TOKEN_GMAIL_GOOGLEAPIS_COM","unset")', `str(os.getenv("VAULT_TOKEN_GMAIL_GOOGLEAPIS_COM") == "gmail_${id}")`), credentials: [...handles.get(id)!, "connector:gmail.googleapis.com:default"] })}`;
+    `!execute ${JSON.stringify({ command: probe.replace('os.getenv("NPM_TOKEN","unset")', `str(os.getenv("NPM_TOKEN") == "npm_${id}")`).replace('os.getenv("VAULT_TOKEN_API_GITHUB_COM","unset")', `str(os.getenv("VAULT_TOKEN_API_GITHUB_COM") == "github_${id}")`), credentials: [...handles.get(id)!, "connector:api.github.com:default"] })}`;
   assert.equal(await b.turn(selected(), true), "True|True|file_U1|True|isolated");
   assert.equal(await b.turn(selected("U2"), true, "U2"), "True|True|file_U2|True|isolated");
   for (const id of ["U1", "U2", "U1"]) {
@@ -652,6 +893,16 @@ test("Open speaker keychain uses a disposable computer, follows the speaker, and
       }),
       "True|True|file_U1|True|isolated",
     );
+  }
+  for (const host of ["gmail.googleapis.com", "graph.microsoft.com"]) {
+    await b.keychain.setConnectorToken(host, "U1", { accessToken: `mail_U1`, expiresAt: Date.now() + 3600000 });
+    const handle = connectorHandle(host);
+    assert.match(
+      await b.failure(`!execute ${JSON.stringify({ command: "true", ownerAuth: true, credentials: [handle] })}`, true),
+      /not available/,
+      `${host}: a speaker's own mail token stays out of a shared conversation, even an Open one`,
+    );
+    assert.doesNotMatch(await b.turn("!sysprompt", true), new RegExp(handle));
   }
   assert.deepEqual(await b.keychain.grantsForScope("group:G1", { includePersonGrants: true }), []);
   assert.deepEqual(await b.keychain.grantsForScope("channel:C1", { includePersonGrants: true }), []);
@@ -781,7 +1032,7 @@ test("shared conversations run named credentials on the turn's scratch computer 
       ref: encodeRef(serviceCredRef(slug)),
       granteeScopeId: "org:default-org",
       permission: "read",
-      grantedBy: "U1",
+      grantedBy: "admin-alice",
     });
   }
   const scratchBoxes = new Set<string>();

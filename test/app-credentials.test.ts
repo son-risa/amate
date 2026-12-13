@@ -72,7 +72,7 @@ test("a published app borrows a credential only when one grant covers its publis
   );
   assert.deepEqual(
     await slugs({ ownerScopeId: DEVS, createdInScope: scopeId("team", "ops") }),
-    ["acme-data"],
-    "writers of the team the app was created in must be covered too",
+    ["acme-data", "e2b"],
+    "writers of the team the app was created in neither manage nor open it, so they need not be covered",
   );
 });

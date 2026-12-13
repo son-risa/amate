@@ -513,3 +513,26 @@ test("an isolated channel environment does not disclose the actor's private sand
   assert.ok(!(result.reply ?? "").includes(privateName), "the private sandbox name must not reach the shared turn");
   assert.ok(!(result.reply ?? "").includes(personal.id), "the private sandbox ID must not reach the shared turn");
 });
+
+test("every turn that can see skills leaves one skills.materialize row naming them", async () => {
+  const built = freshApp();
+  const { app, auditLog } = built;
+  const first = await app.turn(dm("hello"));
+  assert.equal(first.status, "ok");
+  await app.turn(dm("hello again"));
+  const rows = (await auditLog.events(tenant)).filter((event) => event.action === "skills.materialize");
+  assert.equal(
+    rows.length,
+    2,
+    "the supply is recorded on the first turn and again when the projection is already current",
+  );
+  for (const row of rows) {
+    const names = row.resource.split(",");
+    assert.ok(names.length > 0 && names.every(Boolean), "the row names the skills the turn could see");
+    assert.deepEqual(names, [...names].sort());
+    const detail = JSON.parse(row.detail ?? "{}") as { sessionId?: string; count?: number; detector?: string };
+    assert.equal(detail.sessionId, first.sessionId);
+    assert.equal(detail.count, names.length);
+    assert.ok(detail.detector, "the row says which detector will later report use");
+  }
+});

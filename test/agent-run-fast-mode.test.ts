@@ -328,6 +328,16 @@ const ANTHROPIC_WIRE_USAGE = {
   cache_creation_input_tokens: 0,
 };
 
+function fastModeRefusal(): Response {
+  return new Response(
+    JSON.stringify({
+      type: "error",
+      error: { type: "rate_limit_error", message: "Usage credits are required for fast mode." },
+    }),
+    { status: 429, headers: { "content-type": "application/json" } },
+  );
+}
+
 async function runTurn(
   sessionId: string,
   modelId: string,
@@ -335,7 +345,12 @@ async function runTurn(
   respond: (payload: Record<string, unknown>, index: number) => Response,
   gateway = false,
   extra: ModelRouteOptions = {},
-): Promise<{ rows: TurnLlmRequestRecord[]; payloads: Array<Record<string, unknown>>; betas: Array<string | null> }> {
+): Promise<{
+  rows: TurnLlmRequestRecord[];
+  payloads: Array<Record<string, unknown>>;
+  betas: Array<string | null>;
+  reply: string;
+}> {
   const rows: TurnLlmRequestRecord[] = [];
   const payloads: Array<Record<string, unknown>> = [];
   const betas: Array<string | null> = [];
@@ -371,8 +386,9 @@ async function runTurn(
     return respond(payload, payloads.length - 1);
   }) as typeof globalThis.fetch;
   let seq = 0;
+  let reply: string;
   try {
-    await agent.runTurn({
+    ({ reply } = await agent.runTurn({
       session: { id: sessionId } as AgentTurnInput["session"],
       input: "price this turn",
       systemPrompt: "BASE",
@@ -387,11 +403,11 @@ async function runTurn(
       recordLlmRequest: (rec: TurnLlmRequestRecord) => {
         rows.push(rec);
       },
-    });
+    }));
   } finally {
     globalThis.fetch = realFetch;
   }
-  return { rows, payloads, betas };
+  return { rows, payloads, betas, reply };
 }
 
 for (const [name, gateway, fastMode, expected, echoedTier] of [
@@ -479,6 +495,91 @@ test("a refusal fallback prices each step on its actual model and tier", async (
   );
   assertUsd(rows[0]!.usage!.costUsd, 0.03);
   assertUsd(rows[1]!.usage!.costUsd, 0.15);
+});
+
+test("a fast request the provider refuses with 429 is sent again at standard speed", async () => {
+  const { payloads, betas, reply } = await runTurn("fast-429-standard-retry", "claude-opus-5-5", true, (payload) =>
+    payload.speed === "fast" ? fastModeRefusal() : anthropicReply("recovered", ANTHROPIC_WIRE_USAGE),
+  );
+  assert.equal(reply, "recovered");
+  assert.equal(payloads[0]?.speed, "fast");
+  assert.deepEqual(
+    payloads.map((p) => "speed" in p),
+    [...payloads.slice(0, -1).map(() => true), false],
+  );
+  assert.equal(payloads.at(-1)?.model, payloads[0]?.model);
+  assert.deepEqual(
+    betas.map((b) => (b ?? "").split(",").includes("fast-mode-2026-02-01")),
+    [...betas.slice(0, -1).map(() => true), false],
+  );
+});
+
+function rateLimited(body: Record<string, unknown>): Response {
+  return new Response(JSON.stringify(body), { status: 429, headers: { "content-type": "application/json" } });
+}
+
+async function assertStandardRetry(
+  modelId: string,
+  isFast: (p: Record<string, unknown>) => boolean,
+  refused: () => Response,
+  recovered: () => Response,
+): Promise<void> {
+  const { payloads, reply } = await runTurn(`fast-429-${modelId}`, modelId, true, (payload) =>
+    isFast(payload) ? refused() : recovered(),
+  );
+  assert.equal(reply, "recovered");
+  assert.deepEqual(
+    payloads.map((p) => isFast(p)),
+    [...payloads.slice(0, -1).map(() => true), false],
+  );
+}
+
+test("an Anthropic per-minute rate limit on a fast request is also sent again at standard speed", async () => {
+  await assertStandardRetry(
+    "claude-opus-5-5",
+    (p) => p.speed === "fast",
+    () =>
+      rateLimited({
+        type: "error",
+        error: {
+          type: "rate_limit_error",
+          message: "Number of request tokens has exceeded your per-minute rate limit",
+        },
+      }),
+    () => anthropicReply("recovered", ANTHROPIC_WIRE_USAGE),
+  );
+});
+
+test("an OpenAI priority-tier rate limit on a fast request is also sent again at standard speed", async () => {
+  await assertStandardRetry(
+    "gpt-5.6-sol",
+    (p) => p.service_tier === "priority",
+    () =>
+      rateLimited({
+        error: { type: "rate_limit_exceeded", code: "rate_limit_exceeded", message: "Rate limit reached" },
+      }),
+    () => responsesReply("recovered", ASTRA_WIRE_USAGE),
+  );
+});
+
+test("a refusal fallback whose fast request is refused with 429 is sent again at standard speed", async () => {
+  const { payloads, betas, reply } = await runTurn(
+    "refusal-fallback-fast-429",
+    "claude-sonnet-5",
+    true,
+    (payload, index) => {
+      if (index === 0) return anthropicReply("", ANTHROPIC_WIRE_USAGE, "refusal");
+      return payload.speed === "fast" ? fastModeRefusal() : anthropicReply("recovered", ANTHROPIC_WIRE_USAGE);
+    },
+    false,
+    { resolveFallbackRuntime: () => ({ modelId: "claude-opus-5" }) },
+  );
+  assert.equal(reply, "recovered");
+  assert.equal(payloads[1]?.speed, "fast");
+  assert.equal((betas[1] ?? "").split(",").includes("fast-mode-2026-02-01"), true);
+  assert.equal(payloads.at(-1)?.model, "claude-opus-5");
+  assert.equal("speed" in payloads.at(-1)!, false);
+  assert.equal((betas.at(-1) ?? "").split(",").includes("fast-mode-2026-02-01"), false);
 });
 
 for (const [baseId, cost] of [

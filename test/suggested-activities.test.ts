@@ -30,6 +30,7 @@ function fixture(used = true) {
   const calls: TurnRequest[] = [];
   const settled: Promise<void>[] = [];
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     now: () => time,
     crons,
@@ -55,6 +56,7 @@ function fixture(used = true) {
     sessions: used ? { ...sessions, personHasAuthoredTurns: async () => true } : sessions,
     crons,
     enabled: true,
+    title: "Refresh my suggested activities",
     now: () => time,
     scheduler: {
       notifyChanged: (id: string) => scheduler.notifyChanged(id),
@@ -214,6 +216,19 @@ test("guidance updates managed task text while preserving user edits", async () 
   assert.equal((await f.crons.get(id))!.action, "My custom research task");
 });
 
+test("the deployment language reaches the task of an existing managed cron", async () => {
+  const f = fixture();
+  await f.service.get(tenant, "alice", []);
+  await f.settle();
+  const id = (await f.crons.list())[0]!.id;
+  assert.doesNotMatch((await f.crons.get(id))!.action!, /Write every title and prompt in/);
+  await createSuggestedActivityService({ ...f.deps, language: "ja" }).get(tenant, "alice", []);
+  assert.match((await f.crons.get(id))!.action!, /Write every title and prompt in Japanese\./);
+  await f.crons.update(id, { action: "My custom research task" });
+  await createSuggestedActivityService({ ...f.deps, language: "en" }).get(tenant, "alice", []);
+  assert.equal((await f.crons.get(id))!.action, "My custom research task");
+});
+
 test("a task edited and later reverted to the standard instructions is managed again", async () => {
   const f = fixture();
   await f.service.get(tenant, "alice", []);
@@ -280,6 +295,18 @@ test("fire results cannot point at another personal scope or an unrelated thread
     });
     assert.deepEqual(await f.service.get(tenant, "alice", []), { activities: [], pending: false });
   }
+});
+
+test("the managed cron is named in the org's language, and an existing English name follows it without touching a name the owner chose", async () => {
+  const f = fixture();
+  await f.service.get(tenant, "alice", []);
+  const english = (await f.deps.crons.list()).find((cron) => cron.owner === "alice");
+  assert.equal(english?.title, "Refresh my suggested activities");
+  await createSuggestedActivityService({ ...f.deps, title: "おすすめの作業を更新する" }).get(tenant, "alice", []);
+  assert.equal((await f.deps.crons.get(english!.id))?.title, "おすすめの作業を更新する");
+  await f.deps.crons.update(english!.id, { title: "My own name" });
+  await createSuggestedActivityService({ ...f.deps, title: "おすすめの作業を更新する" }).get(tenant, "alice", []);
+  assert.equal((await f.deps.crons.get(english!.id))?.title, "My own name", "a name the owner chose is theirs");
 });
 
 test("dismissed suggestions stay hidden across restarts, leave the reserve, and reach the next run's task", async () => {

@@ -178,8 +178,17 @@ async function setup(): Promise<{ app: App; deps: ReturnType<typeof makeDeps> }>
   return { app: createApp(deps as unknown as AppDeps), deps };
 }
 
-test("a member sees a channel's files (incl. personally-owned deliverables), webhooks, crons, apps and skills", async () => {
-  const { app } = await setup();
+test("a member sees a channel's files (incl. personally-owned deliverables), webhooks, crons and skills, and an app made in the channel only once it is shared with them", async () => {
+  const { app, deps } = await setup();
+  const before = await app.listScopeResources(tenant, U1, channelScope);
+  assert.deepEqual(before!.apps, [], "an app made in the channel is not listed to a member it was never shared with");
+  await deps.acl.grant(tenant, {
+    ownerScopeId: scopeId("personal", "U2"),
+    ref: "deployment:d-c1",
+    granteeScopeId: scopeId("personal", "U1"),
+    permission: "write",
+    grantedBy: "U2",
+  });
   const out = await app.listScopeResources(tenant, U1, channelScope);
   assert.ok(out, "U1 is a member of C1");
   assert.deepEqual(

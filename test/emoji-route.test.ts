@@ -17,6 +17,7 @@ import {
 import { createPostgresDirectoryStore } from "../src/directory/postgres-directory-store.ts";
 import { testDatabaseUrl, testMap } from "./support/test-database.ts";
 import { createPostgresReplayDedupe } from "../src/auth/replay-dedupe.ts";
+import { testTenant } from "./support/test-tenant.ts";
 
 const SECRET = "emoji-route-secret".repeat(3);
 const ACTOR = "U_E1";
@@ -124,5 +125,26 @@ describe("POST /v1/emoji", async () => {
     const res = await put({ cookies: [{ name: "x", value: "y", domain: ".slack.com" }] });
     assert.equal(res.status, 422);
     assert.match(((await res.json()) as any).error, /isn't signed in to Slack yet/);
+    const rows = (await built.auditLog.events(testTenant)).filter((e) => e.action === "emoji_session_save");
+    assert.deepEqual(
+      rows.map((e) => [e.principalId, e.status]),
+      [[ACTOR, "failed"]],
+    );
+  });
+
+  it("an emoji upload leaves an audit row naming who did it, even when it fails", async () => {
+    const res = await post(
+      base,
+      { name: "partyparrot", image: PNG_B64 },
+      { "x-agent-capability": await capFor(ACTOR) },
+    );
+    assert.equal(res.status, 422);
+    const rows = (await built.auditLog.events(testTenant)).filter((e) => e.action === "emoji_upload");
+    assert.ok(rows.length > 0, "the attempt is recorded; a credential was spent either way");
+    const row = rows[rows.length - 1]!;
+    assert.equal(row.principalId, ACTOR);
+    assert.equal(row.resource, "partyparrot");
+    assert.equal(row.status, "failed");
+    assert.match(row.detail ?? "", /stored browser session/);
   });
 });

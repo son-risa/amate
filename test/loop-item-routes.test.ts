@@ -4,15 +4,23 @@ import { test } from "node:test";
 import { loopItemRoutes } from "../src/api/routes/loop-items.ts";
 import type { LoopServiceDeps } from "../src/api/routes/loops.ts";
 import { findRoute, run, type ApiCtx } from "../src/api/routes/route.ts";
-import { ensureDefaultInboxLoops, inboxSyncCronAction } from "../src/loops/inbox-loop.ts";
+import { loopItemThreadRef } from "../src/loops/loop-stages.ts";
+import { ensureDefaultInboxLoops, ensureInboxLoops, inboxSyncCronAction } from "../src/loops/inbox-loop.ts";
 import type { Cron } from "../src/triggers/types.ts";
 import type { Loop, LoopItem } from "../src/loops/types.ts";
 import type { LedgerItemView } from "../src/loops/ledger-view.ts";
 import type { SlackUserClient } from "../src/loops/sources/adapter.ts";
+import { sourceAdapter } from "../src/loops/sources/index.ts";
+import type { AddressFetch } from "../src/util/network.ts";
+import { createPostgresAuditLog } from "../src/admin/postgres-audit-log.ts";
 import { sleep } from "../src/util/async.ts";
+import { testDatabaseUrl } from "./support/test-database.ts";
+import { testTenant } from "./support/test-tenant.ts";
 import { fakeFire, loopServices } from "./support/loop-services.ts";
 import { fakeRes } from "./support/route-response.ts";
 import { personalScope } from "../src/types.ts";
+
+const auditLog = createPostgresAuditLog(testDatabaseUrl());
 
 interface World {
   loops: LoopServiceDeps;
@@ -74,6 +82,7 @@ async function call(
     actor?: string;
     sessionForThread?: string;
     flagEnabled?: (flag: string, scope: string) => Promise<boolean>;
+    itemImageFetch?: AddressFetch;
     managers?: string[];
   },
 ): Promise<{ status: number; body: unknown }> {
@@ -110,10 +119,13 @@ async function call(
     method: over.method,
     body: over.body ?? null,
     params: found.params,
-    capability: over.capability === undefined ? CAP : over.capability,
+    tenant: testTenant,
+    capability: over.capability === undefined ? itemTurnCap(found) : over.capability,
     deps: {
       featureFlags: { enabled: over.flagEnabled ?? (async () => true) },
       loops: w.loops,
+      auditLog,
+      ...(over.itemImageFetch ? { itemImageFetch: over.itemImageFetch } : {}),
       sessions: {
         getByThread: async (threadRef: string) =>
           over.sessionForThread && threadRef === "thread-9" ? { id: over.sessionForThread } : null,
@@ -139,6 +151,19 @@ const CAP = {
   personAuthority: true,
   exp: 0,
 };
+
+function itemTurnCap({
+  route,
+  params,
+}: {
+  route: (typeof loopItemRoutes)[number];
+  params: Record<string, string>;
+}): (typeof CAP & { threadRef?: string }) | null {
+  const path = "path" in route ? route.path : "";
+  if (path === "/v1/loops/:id/items/:itemId/followup") return null;
+  if (path !== "/v1/loops/:id/items/:itemId/action") return CAP;
+  return { ...CAP, threadRef: loopItemThreadRef(params.id!, params.itemId!) };
+}
 
 const PORTAL = null;
 
@@ -462,6 +487,7 @@ test("dismiss, reopen and the actioned end-state", async () => {
 test("react adds the emoji, records it on the item, and leaves the item held", async () => {
   const w = world();
   const { loop, item } = await seed(w);
+  const before = (await auditLog.events(testTenant)).length;
   const out = await call(w, {
     method: "POST",
     path: `/v1/loops/${loop.id}/items/${item.id}/action`,
@@ -473,6 +499,12 @@ test("react adds the emoji, records it on the item, and leaves the item held", a
   assert.deepEqual(view.sourcePayload.reactions, ["eyes"]);
   assert.equal(view.actionKind, undefined);
   assert.deepEqual(w.sent, [{ host: "reactions.add", body: { channel: "C1", timestamp: "1.2", name: "eyes" } }]);
+  const reacted = (await auditLog.events(testTenant)).slice(before).filter((e) => e.resource === item.id);
+  assert.deepEqual(
+    reacted.map((e) => e.status),
+    ["annotated"],
+    "the reaction wrote to the item, so it leaves a row even though the item stays held",
+  );
   const again = await call(w, {
     method: "POST",
     path: `/v1/loops/${loop.id}/items/${item.id}/action`,
@@ -553,7 +585,7 @@ test("follow-up runs an agent turn scoped to the item and lands on its thread", 
   const { loop, item } = await seed(w);
   const out = await call(w, {
     method: "POST",
-    path: `/v1/loops/${loop.id}/items/${item.id}/followup`,
+    path: `/v1/loops/${loop.id}/items/${item.id}/followup?principalId=josh`,
     body: { message: "make it shorter" },
   });
   assert.equal(out.status, 200);
@@ -575,13 +607,13 @@ test("follow-up needs a message and a wired fire service", async () => {
   const { loop, item } = await seed(w);
   const empty = await call(w, {
     method: "POST",
-    path: `/v1/loops/${loop.id}/items/${item.id}/followup`,
+    path: `/v1/loops/${loop.id}/items/${item.id}/followup?principalId=josh`,
     body: { message: "   " },
   });
   assert.equal(empty.status, 400);
   const long = await call(w, {
     method: "POST",
-    path: `/v1/loops/${loop.id}/items/${item.id}/followup`,
+    path: `/v1/loops/${loop.id}/items/${item.id}/followup?principalId=josh`,
     body: { message: "x".repeat(4_001) },
   });
   assert.equal(long.status, 400);
@@ -622,7 +654,7 @@ test("sync-cron is created once, refreshes stale task text, and disables on requ
   assert.equal(after.id, syncCron.id);
   assert.equal(w.crons.get(syncCron.id)!.action, current);
   assert.equal(after.enabled, true);
-  assert.equal(w.crons.size, 2);
+  assert.equal(w.crons.size, 3);
   const disabled = await call(w, { method: "POST", path: "/v1/loops/inbox/sync-cron", body: { enabled: false } });
   assert.equal((disabled.body as { syncCron: { enabled: boolean } }).syncCron.enabled, false);
   const tooFast = await call(w, { method: "POST", path: "/v1/loops/inbox/sync-cron", body: { everyMs: 30_000 } });
@@ -733,6 +765,33 @@ test("a capability caller's edit is stored as the agent's draft, so its mentions
   assert.equal((w.sent.at(-1)!.body as { text: string }).text, "Everyone @\u200bhere please look");
 });
 
+test("acting on a ledger item leaves an audit row naming who did it and what kind", async () => {
+  const w = world();
+  const { loop, item } = await seed(w);
+  const before = (await auditLog.events(testTenant)).length;
+  const dismissed = await call(w, {
+    method: "POST",
+    path: `/v1/loops/${loop.id}/items/${item.id}/action`,
+    body: { kind: "dismiss" },
+  });
+  assert.equal(dismissed.status, 200);
+  const reopened = await call(w, {
+    method: "POST",
+    path: `/v1/loops/${loop.id}/items/${item.id}/action`,
+    body: { kind: "reopen" },
+  });
+  assert.equal(reopened.status, 200);
+
+  const rows = (await auditLog.events(testTenant)).slice(before).filter((e) => e.resource === item.id);
+  assert.deepEqual(
+    rows.map((e) => e.status),
+    ["dismissed", "reopened"],
+    "each outcome leaves its own row, so a dismissal is not silent",
+  );
+  assert.deepEqual([...new Set(rows.map((e) => e.action))], ["loop_item_action"]);
+  assert.match(rows[0]!.detail ?? "", /"kind":"dismiss"/);
+  assert.ok(rows[0]!.principalId, "the row names an actor, not just agent-or-human");
+});
 test("concurrent source sends share a durable decision claim", async () => {
   const w = world();
   const { loop, item } = await seed(w);
@@ -749,7 +808,7 @@ test("a conversational send refuses a stale draft before starting an agent turn"
   const { loop, item } = await seed(w);
   const out = await call(w, {
     method: "POST",
-    path: `/v1/loops/${loop.id}/items/${item.id}/followup`,
+    path: `/v1/loops/${loop.id}/items/${item.id}/followup?principalId=josh`,
     body: { message: "Send it", expectedProposalAt: item.proposal!.at - 1 },
   });
   assert.equal(out.status, 409);
@@ -758,7 +817,7 @@ test("a conversational send refuses a stale draft before starting an agent turn"
   assert.deepEqual(w.sent, []);
   const accepted = await call(w, {
     method: "POST",
-    path: `/v1/loops/${loop.id}/items/${item.id}/followup`,
+    path: `/v1/loops/${loop.id}/items/${item.id}/followup?principalId=josh`,
     body: { message: "Send it", expectedProposalAt: item.proposal!.at },
   });
   assert.equal(accepted.status, 200);
@@ -844,7 +903,12 @@ test("followup accepts only typed runtime and staged attachment fields", async (
   assert.equal(out.status, 200);
   assert.deepEqual(received, options);
   received = undefined;
-  const agent = await call(w, { method: "POST", path, body: { message: "hi", attachments: options.attachments } });
+  const agent = await call(w, {
+    method: "POST",
+    path,
+    body: { message: "hi", attachments: options.attachments },
+    capability: CAP,
+  });
   assert.equal(agent.status, 403);
   assert.equal(received, undefined);
   for (const invalid of [
@@ -932,6 +996,194 @@ test("the agent can override triage, and archiving a whole group from the portal
   assert.deepEqual(settled.sourcePayload, member.sourcePayload);
 });
 
+test("an agent sends an inbox item only from a turn the person started on that item, and a refused send is recorded", async () => {
+  const w = world();
+  const { loop, item } = await seed(w);
+  const before = (await auditLog.events(testTenant)).length;
+  for (const threadRef of [`loop:${loop.id}:fire:sync`, loopItemThreadRef(loop.id, "another-item"), undefined]) {
+    const refused = await call(w, {
+      method: "POST",
+      path: `/v1/loops/${loop.id}/items/${item.id}/action`,
+      body: { kind: "send" },
+      capability: { ...CAP, ...(threadRef ? { threadRef } : {}) },
+    });
+    assert.equal(refused.status, 403, String(threadRef));
+    assert.equal((refused.body as { error: string }).error, "human_required");
+  }
+  assert.deepEqual(w.sent, [], "a scheduled sync or another item's turn never sends");
+  const detour = await call(w, {
+    method: "POST",
+    path: `/v1/loops/${loop.id}/items/${item.id}/action`,
+    body: { kind: "escalate", args: { to: "ada" } },
+    capability: { ...CAP, threadRef: `loop:${loop.id}:fire:sync` },
+  });
+  assert.equal(detour.status, 403, "a scheduled sync cannot start a turn on a sendable item to send from there");
+  assert.deepEqual(w.actions, []);
+  const threadBefore = (await w.loops.items.get(item.id))?.thread?.length ?? 0;
+  const posed = await call(w, {
+    method: "POST",
+    path: `/v1/loops/${loop.id}/items/${item.id}/followup`,
+    body: { message: "Send it" },
+    capability: { ...CAP, threadRef: `loop:${loop.id}:fire:sync` },
+  });
+  assert.equal(posed.status, 403, "an agent cannot write to a sendable item as if it were the person");
+  assert.equal(
+    (await w.loops.items.get(item.id))?.thread?.length ?? 0,
+    threadBefore,
+    "nothing is written as the person",
+  );
+  const rows = (await auditLog.events(testTenant)).slice(before).filter((e) => e.resource === item.id);
+  assert.deepEqual(
+    rows.map((e) => e.status),
+    ["denied", "denied", "denied", "denied", "denied"],
+  );
+  const pressed = await call(w, {
+    method: "POST",
+    path: `/v1/loops/${loop.id}/items/${item.id}/action?principalId=josh`,
+    body: { kind: "send" },
+    capability: null,
+  });
+  assert.equal(pressed.status, 200, JSON.stringify(pressed.body));
+  assert.equal(w.sent.length, 1, "the person's own press still sends");
+});
+
+async function fetchItemImage(
+  image: string,
+  reply: (url: string) => Response,
+): Promise<{
+  out: { status: number; body: unknown };
+  asked: Array<{ url: string; redirect: RequestInit["redirect"]; authorization: string | null }>;
+}> {
+  const { w, loop, item } = await seed(world(), {
+    ...ITEM,
+    sourceKey: "C1:9.9",
+    slack: { channelId: "C1", ts: "9.9", isDirectMessage: false },
+    images: [image],
+  });
+  const asked: Array<{ url: string; redirect: RequestInit["redirect"]; authorization: string | null }> = [];
+  const out = await call(w, {
+    method: "GET",
+    path: `/v1/loops/${loop.id}/items/${item.id}/image?ctx=-1&i=0`,
+    itemImageFetch: async (input, init) => {
+      asked.push({
+        url: String(input),
+        redirect: init?.redirect,
+        authorization: new Headers(init?.headers).get("authorization"),
+      });
+      return reply(String(input));
+    },
+  });
+  return { out, asked };
+}
+
+const SLACK_IMAGE = "https://files.slack.com/files-pri/T1-F1/a.png";
+const SLACK_ORIGIN_IMAGE = "https://files-origin.slack.com/files-pri/T1-F1/a.png";
+const png = () => new Response("png", { status: 200, headers: { "content-type": "image/png" } });
+const moved = (location: string) => new Response("moved", { status: 302, headers: { location } });
+
+test("the item image proxy follows Slack's redirect to another Slack host and sends the person's token on every request", async () => {
+  const { out, asked } = await fetchItemImage(SLACK_IMAGE, (url) =>
+    url === SLACK_IMAGE ? moved(SLACK_ORIGIN_IMAGE) : png(),
+  );
+  assert.equal(out.status, 200, JSON.stringify(out.body));
+  assert.equal(Buffer.from(out.body as Uint8Array).toString(), "png");
+  assert.deepEqual(asked, [
+    { url: SLACK_IMAGE, redirect: "manual", authorization: "Bearer tok" },
+    { url: SLACK_ORIGIN_IMAGE, redirect: "manual", authorization: "Bearer tok" },
+  ]);
+});
+
+test("the item image proxy follows a redirect to a Slack host that serves no files without the person's token", async () => {
+  const elsewhere = "https://app.slack.com/a.png";
+  const { out, asked } = await fetchItemImage(SLACK_IMAGE, (url) => (url === SLACK_IMAGE ? moved(elsewhere) : png()));
+  assert.equal(out.status, 200, JSON.stringify(out.body));
+  assert.deepEqual(asked, [
+    { url: SLACK_IMAGE, redirect: "manual", authorization: "Bearer tok" },
+    { url: elsewhere, redirect: "manual", authorization: null },
+  ]);
+});
+
+test("the item image proxy refuses a Slack redirect that leaves Slack or drops to http, and never asks the next host", async () => {
+  for (const location of [
+    "https://evil.example.com/a.png",
+    "https://slack.com.evil.example.com/a.png",
+    "http://files-origin.slack.com/files-pri/T1-F1/a.png",
+    "http://10.0.0.1/admin",
+  ]) {
+    const { out, asked } = await fetchItemImage(SLACK_IMAGE, () => moved(location));
+    assert.equal(out.status, 502, location);
+    assert.deepEqual(
+      asked.map((a) => a.url),
+      [SLACK_IMAGE],
+      location,
+    );
+  }
+});
+
+test("the item image proxy stops following Slack's redirects after three", async () => {
+  const { out, asked } = await fetchItemImage(SLACK_IMAGE, (url) => moved(`${url}x`));
+  assert.equal(out.status, 502);
+  assert.equal(asked.length, 4);
+});
+
+test("the item image proxy refuses to follow a redirect from a URL that is not Slack's, so the agent's URL cannot hop to another host", async () => {
+  const outside = "https://images.example.com/a.png";
+  const straight = await fetchItemImage(outside, () => png());
+  assert.equal(straight.out.status, 200, "an image that comes straight back is still shown");
+  assert.deepEqual(straight.asked, [{ url: outside, redirect: "manual", authorization: null }]);
+  for (const location of ["https://images.example.com/b.png", "https://files.slack.com/files-pri/T1-F1/a.png"]) {
+    const { out, asked } = await fetchItemImage(outside, () => moved(location));
+    assert.equal(out.status, 502, location);
+    assert.deepEqual(
+      asked.map((a) => a.url),
+      [outside],
+      location,
+    );
+  }
+});
+
+test("the inbox resolver answers with the asker's own Gmail inbox loop and never another person's", async () => {
+  const w = world();
+  const joshs = await inboxLoop(w, "gmail");
+  const own = await call(w, { method: "GET", path: "/v1/loops/inbox" });
+  assert.equal(own.status, 200);
+  assert.equal((own.body as { loop: Loop }).loop.id, joshs.id);
+  const other = await call(w, {
+    method: "GET",
+    path: "/v1/loops/inbox",
+    capability: { ...CAP, actorId: "ada", scopeId: personalScope("ada") },
+  });
+  assert.equal(other.status, 200);
+  assert.deepEqual(other.body, { loop: null, syncCron: null });
+});
+
+test("the inbox resolver answers with no loop when the asker has every inbox kind except Gmail", async () => {
+  const w = world();
+  const loops = await ensureInboxLoops(w.loops.store, "josh", { connectorAccessToken: async () => "tok" });
+  assert.deepEqual(loops.map((loop) => loop.surface).sort(), ["inbox:gmail", "inbox:outlook", "inbox:slack"]);
+  await w.loops.store.delete(loops.find((loop) => loop.surface === "inbox:gmail")!.id);
+  const out = await call(w, { method: "GET", path: "/v1/loops/inbox" });
+  assert.equal(out.status, 200);
+  assert.deepEqual(out.body, { loop: null, syncCron: null });
+});
+
+test("the inbox resolver summarises the Gmail inbox loop's sync cron", async () => {
+  const w = world();
+  const schedule = { everyMs: 600_000 };
+  w.crons.set("cron-sync", { id: "cron-sync", enabled: true, schedule, lastFiredAt: 1234 } as unknown as Cron);
+  const loop = await inboxLoop(w, "gmail");
+  await w.loops.store.update(loop.id, { cronId: "cron-sync" });
+  const out = await call(w, { method: "GET", path: "/v1/loops/inbox" });
+  assert.equal(out.status, 200);
+  assert.equal((out.body as { loop: Loop }).loop.id, loop.id);
+  assert.deepEqual((out.body as { syncCron: unknown }).syncCron, {
+    id: "cron-sync",
+    enabled: true,
+    schedule,
+    lastFiredAt: 1234,
+  });
+});
+
 test("an item's image never reaches core's own loopback, by address or by name", async (t) => {
   const warned: string[] = [];
   t.mock.method(console, "warn", (line: string) => warned.push(line));
@@ -953,4 +1205,92 @@ test("an item's image never reaches core's own loopback, by address or by name",
     assert.match(warned.at(-1) ?? "", /private network address/);
   }
   assert.deepEqual(dialed, []);
+});
+
+async function opaqueLoop(w: World): Promise<Loop> {
+  const { loop } = await w.loops.store.create({
+    owner: "josh",
+    createdBy: "josh",
+    ownerScopeId: personalScope("josh"),
+    name: "Sentry triage",
+    playbook: "triage",
+    successCondition: "fixed",
+  });
+  return loop;
+}
+
+test("an item cannot pose as a known source without being parsed as one, nor overwrite one that was", async () => {
+  const w = world();
+  const opaque = await opaqueLoop(w);
+  const posing = await call(w, {
+    method: "POST",
+    path: `/v1/loops/${opaque.id}/items`,
+    body: { items: [{ dedupeKey: "C1:1.2", sourcePayload: { source: "slack", slack: ITEM.slack } }] },
+  });
+  assert.equal(posing.status, 400);
+  assert.match(String((posing.body as { message: string }).message), /names it in source/);
+  assert.deepEqual(await w.loops.items.byLoop(opaque.id), []);
+
+  const { loop } = await seed(w);
+  const [before] = await w.loops.items.byLoop(loop.id);
+  await w.loops.items.ingest([
+    {
+      loopId: loop.id,
+      dedupeKey: ITEM.sourceKey,
+      sourceAt: 5000,
+      proposal: { data: { body: "overwritten" }, by: "agent" },
+      sourcePayload: { slack: { channelId: "C9", ts: "9.9" } },
+    },
+  ]);
+  const [after] = await w.loops.items.byLoop(loop.id);
+  assert.deepEqual(after?.sourcePayload, before?.sourcePayload);
+  assert.equal(after?.sourceAt, ITEM.receivedAt);
+  assert.equal(after?.source, "slack");
+});
+
+test("a press is acted on only by the source it was checked against, so an item adopted midway sends nothing", async () => {
+  const w = world();
+  const loop = await opaqueLoop(w);
+  const ledger = w.loops.items;
+  await ledger.ingest([
+    {
+      loopId: loop.id,
+      dedupeKey: ITEM.sourceKey,
+      summary: "launch post",
+      sourceAt: 1000,
+      sourcePayload: {},
+      proposal: { data: { body: "first" }, by: "agent" },
+    },
+  ]);
+  const [generic] = await ledger.byLoop(loop.id);
+  assert.equal(generic?.source, undefined);
+  assert.equal(generic?.status, "ready");
+  const parsed = sourceAdapter("slack")!.parse(ITEM);
+  assert.ok(!("error" in parsed));
+  w.loops.items = {
+    ...ledger,
+    setProposal: async (...args: Parameters<typeof ledger.setProposal>) => {
+      await ledger.ingest([
+        {
+          loopId: loop.id,
+          dedupeKey: ITEM.sourceKey,
+          source: "slack",
+          summary: parsed.summary,
+          sourceAt: 2000,
+          sourcePayload: parsed.sourcePayload,
+        },
+      ]);
+      return ledger.setProposal(...args);
+    },
+  };
+  const out = await call(w, {
+    method: "POST",
+    path: `/v1/loops/${loop.id}/items/${generic!.id}/action`,
+    body: { kind: "send", args: { proposal: { body: "Looking now" } } },
+  });
+  assert.equal(out.status, 409);
+  assert.equal((out.body as { error: string }).error, "draft_changed");
+  assert.deepEqual(w.sent, []);
+  assert.deepEqual(w.actions, []);
+  assert.equal((await ledger.get(generic!.id))?.source, "slack");
 });

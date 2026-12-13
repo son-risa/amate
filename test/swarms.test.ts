@@ -617,6 +617,50 @@ test("unrelated sessions, forged capabilities, and revoked scope membership fail
   await assert.rejects(service.read(caller, {}), /roster changed/);
 });
 
+test("a participant who leaves the root conversation loses the swarm and breaks its roster", async () => {
+  const { service, caller, sessions, root } = await swarmFixture();
+  await sessions.addParticipant(root.id, "bob");
+  await service.spawn(caller, { requestId: "one", text: "Work" });
+  assert.ok((await service.inspect({ kind: "human", actorId: "bob", sessionId: root.id })).peers.length > 0);
+  await sessions.removeParticipant(root.id, "bob");
+  await assert.rejects(service.inspect({ kind: "human", actorId: "bob", sessionId: root.id }), /session access denied/);
+  await assert.rejects(service.read(caller, {}), /roster changed/);
+});
+
+test("a worker still reserved when a participant leaves the root does not open its conversation to them", async () => {
+  const { service, caller, sessions, root, store } = await swarmFixture();
+  await sessions.addParticipant(root.id, "bob");
+  const [worker] = await service.spawn(caller, { requestId: "one", text: "Work" });
+  await sessions.removeParticipant(root.id, "bob");
+  await service.sweep();
+  const member = (await store.get(root.id))!.members.find((peer) => peer.id === worker!.id)!;
+  assert.notEqual(member.state, "ready");
+  assert.match(member.error ?? "", /roster changed/);
+  const session = await sessions.getByThread(member.threadRef);
+  assert.ok(!session || !(await sessions.participantsOf(session.id)).includes("bob"));
+});
+
+test("a participant who leaves the root after the worker opens can no longer speak in the worker's conversation", async () => {
+  const { service, caller, sessions, root, store } = await swarmFixture({ channel: "C-swarm" });
+  await sessions.addParticipant(root.id, "bob");
+  const [worker] = await service.spawn(caller, { requestId: "one", text: "Work" });
+  await service.sweep();
+  const member = (await store.get(root.id))!.members.find((peer) => peer.id === worker!.id)!;
+  assert.equal(member.state, "ready");
+  const bob = { id: "bob", type: "internal" as const };
+  const speak = () =>
+    service.binding(testTenant, {
+      actor: bob,
+      conversation: { kind: "channel", channelRef: "C-swarm", threadRef: member.threadRef, audience: [bob] },
+      origin: { kind: "human" },
+      text: "hi",
+      surface: "slack",
+    });
+  assert.ok(await speak());
+  await sessions.removeParticipant(root.id, "bob");
+  await assert.rejects(speak(), /swarm session access denied/);
+});
+
 test("eligible recipients exclude a session whose roster changes", async () => {
   const { service, caller, sessions, workerCaller, runs } = await swarmFixture();
   const [worker] = await service.spawn(caller, { requestId: "one", text: "Work" });
@@ -1044,7 +1088,9 @@ for (const action of ["spawn", "send", "context"] as const) {
 
 test("an old session credential cannot attach to a replacement session on the same thread", async () => {
   const fixture = await swarmFixture();
-  await fixture.sessions.deleteSession(fixture.root.id);
+  const { runId, runLeaseToken } = fixture.caller.claims;
+  await fixture.runs.complete(runId!, runLeaseToken!, { status: "ok", reply: "done" });
+  assert.equal(await fixture.sessions.deleteSession(fixture.root.id), true);
   const replacement = await fixture.sessions.getOrCreateByThread(fixture.root.threadRef, "dm", fixture.root.scopeId);
   await fixture.sessions.addParticipant(replacement.id, "alice");
   await assert.rejects(fixture.service.spawn(fixture.caller, { requestId: "replacement", text: "Work" }), /mismatch/);

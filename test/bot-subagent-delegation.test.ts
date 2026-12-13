@@ -149,7 +149,7 @@ test("subagents a Slack bot's turns open and message keep the bot marker and its
   await execute((await runs.get(personRun.id))!);
   const retried = (await runs.get(personRun.id))!;
   assert.deepEqual(
-    [retried.request.botActor, retried.botLimited, "bot" in liveTurnOf(retried)],
+    [retried.request.botActor, retried.botLimited, "bot" in liveTurnOf(retried, true)],
     [undefined, true, false],
   );
   const stops = async (botRunsOnly: boolean) =>

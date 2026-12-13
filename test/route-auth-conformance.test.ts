@@ -6,6 +6,7 @@ import {
   OAUTH_CONSENT_AUD,
   CREDENTIAL_BROKER_AUD,
   BROWSER_MODEL_AUD,
+  MAIL_BROKER_AUD,
   SANDBOX_MODEL_AUD,
   AUTO_PILOT_REVIEW_AUD,
 } from "../src/auth/capability-token.ts";
@@ -19,6 +20,7 @@ const AUD_ROUTES = new Map<string, string>([
   ["POST /v1/sandbox-model/v1/embeddings", SANDBOX_MODEL_AUD],
   ["POST /v1/connectors/oauth/consent/mint", OAUTH_CONSENT_AUD],
   ["POST /v1/credentials/broker", CREDENTIAL_BROKER_AUD],
+  ["POST /v1/mail/broker", MAIL_BROKER_AUD],
   ["GET /v1/auto-pilot/reviews/abc", AUTO_PILOT_REVIEW_AUD],
 ]);
 test("every pinned dedicated-audience route actually resolves in the table", () => {

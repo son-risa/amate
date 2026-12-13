@@ -23,6 +23,7 @@ function makeKeychain(
   } = {},
 ) {
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: opts.creds ?? testMap<KeychainCredential>(),
     grants: testMap(),
@@ -333,11 +334,24 @@ test("connector tokens are hidden from keychain listings and own-credential mate
 });
 
 test("operator token fallback: an empty per-user secret falls through to the host-wide token", async () => {
-  const tokens = withOperatorTokenFallback(makeKeychain(), ["gmail.googleapis.com"], {
+  const tokens = withOperatorTokenFallback(makeKeychain(), ["api.github.com"], {
     get: async (name) => {
-      if (name === envKey("gmail.googleapis.com", "U1")) return "";
-      return name === envKey("gmail.googleapis.com") ? "host-wide" : undefined;
+      if (name === envKey("api.github.com", "U1")) return "";
+      return name === envKey("api.github.com") ? "host-wide" : undefined;
     },
   });
-  assert.equal(await tokens.connectorAccessToken("gmail.googleapis.com", "U1"), "host-wide");
+  assert.equal(await tokens.connectorAccessToken("api.github.com", "U1"), "host-wide");
+});
+
+test("operator token fallback: a mail host keeps a person's own token and never hands out a host-wide one", async () => {
+  for (const host of ["gmail.googleapis.com", "graph.microsoft.com"]) {
+    const tokens = withOperatorTokenFallback(makeKeychain(), [host], {
+      get: async (name) => {
+        if (name === envKey(host, "U1")) return "u1-own";
+        return name === envKey(host) ? "host-wide" : undefined;
+      },
+    });
+    assert.equal(await tokens.connectorAccessToken(host, "U1"), "u1-own", host);
+    assert.equal(await tokens.connectorAccessToken(host, "U2"), null, host);
+  }
 });

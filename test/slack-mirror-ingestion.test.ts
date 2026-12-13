@@ -9,6 +9,7 @@ import { toEvent } from "../src/api/routes/surface-cache.ts";
 import { createSlackHistoryReader } from "../src/slack/history.ts";
 import { createDeduper, createThreadTracker } from "../src/slack/lib.ts";
 import { createDeferredEnvelopeAck } from "../src/slack/deferred-ack.ts";
+import { translatorFor } from "../src/util/i18n.ts";
 import { createPostgresSurfaceCache } from "../src/surface-cache/surface-cache.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
 import { settle } from "./support/settle.ts";
@@ -92,6 +93,7 @@ function fixture(
     ids,
     mirror,
     directory,
+    t: translatorFor("en-US"),
     deduper: createDeduper(),
     externalParticipantsEnabled: async () => options.external ?? false,
     handler: {
@@ -315,6 +317,47 @@ test("actual Bolt swallowed listener errors still withhold ack and preserve stag
   assert.equal(acknowledged, 1);
 });
 
+test("a group is looked up, but a lookup Slack cannot answer does not refuse it", async () => {
+  const lookups: string[] = [];
+  const f = fixture({
+    directory: {
+      getChannelInfo: async (_client: unknown, channel: string) => (lookups.push(channel), undefined),
+      allInternalRosters: async () => new Map([["G1", []]]),
+    },
+  });
+  await f.mirror.mirrorMessageEvent(
+    { channel: "G1", ts: "2", text: "hi", user: "U1", channel_type: "mpim" },
+    {} as never,
+    { kind: "group", handled: true },
+  );
+  assert.deepEqual(lookups, ["G1"]);
+});
+
+test("a DM is a room the mirror looks up, so an unavailable lookup fails closed", async () => {
+  for (const unavailable of [true, false]) {
+    const f = fixture({
+      directory: {
+        getChannelInfo: async () => (unavailable ? undefined : { id: "D1" }),
+        allInternalRosters: async () => new Map([["D1", []]]),
+      },
+    });
+    const mirrored = f.mirror.mirrorMessageEvent(
+      { channel: "D1", ts: "2", text: "hi", user: "U1", channel_type: "im" },
+      {} as never,
+      { kind: "dm", handled: true },
+    );
+    if (unavailable) {
+      await assert.rejects(
+        mirrored,
+        /room lookup unavailable/,
+        "a DM Slack cannot describe must fail closed, not slip past the external-participant gate",
+      );
+    } else {
+      await mirrored;
+    }
+  }
+});
+
 test("unavailable room authorization retries; genuine room denial never ingests", async () => {
   for (const unavailable of [true, false]) {
     let withheld = 0;
@@ -337,6 +380,74 @@ test("unavailable room authorization retries; genuine room denial never ingests"
     assert.equal(f.events.length, 0);
     assert.equal(withheld, Number(unavailable));
   }
+});
+
+test("a group the mirror let through without a lookup does not let a room read skip the lookup", async () => {
+  const directory = createDirectory({ core: {} as any, ids });
+  const client = {
+    conversations: {
+      members: {},
+      info: async () => {
+        throw new Error("unavailable");
+      },
+    },
+    users: { info: async () => ({ user: { id: "U1", team_id: "T1", profile: { email: "one@example.test" } } }) },
+    paginate: async function* () {
+      yield { members: ["U1"] };
+    },
+  };
+  assert.equal(await directory.isAllInternalRoom!(client, "G1", { kind: "group" }), true);
+  await assert.rejects(directory.isAllInternalRoom!(client, "G1"), /room lookup unavailable/);
+});
+
+test("a busy group room is answered from the room gate's cache instead of reading Slack per message", async () => {
+  const reads = async (checks: number) => {
+    const directory = createDirectory({ core: {} as any, ids });
+    const count = { info: 0, members: 0 };
+    const client = {
+      conversations: {
+        members: {},
+        info: async () => {
+          count.info++;
+          return { channel: { id: "G1", is_mpim: true } };
+        },
+      },
+      users: { info: async () => ({ user: { id: "U1", team_id: "T1", profile: { email: "one@example.test" } } }) },
+      paginate: async function* () {
+        count.members++;
+        yield { members: ["U1"] };
+      },
+    };
+    const answers = await Promise.all(
+      Array.from({ length: checks }, () => directory.isAllInternalRoom!(client, "G1", { kind: "group" })),
+    );
+    for (let i = 0; i < checks; i++) answers.push(await directory.isAllInternalRoom!(client, "G1", { kind: "group" }));
+    assert.deepEqual(answers, Array(checks * 2).fill(true));
+    return count;
+  };
+  const once = await reads(1);
+  assert.ok(once.info > 0 && once.members > 0, JSON.stringify(once));
+  assert.deepEqual(await reads(5), once);
+});
+
+test("invalidating a room drops the group room gate's cached answer too, so a newly joined outsider is seen at once", async () => {
+  const directory = createDirectory({ core: {} as any, ids });
+  let members = ["U1"];
+  const client = {
+    conversations: { members: {}, info: async () => ({ channel: { id: "G1", is_mpim: true } }) },
+    users: {
+      info: async ({ user }: { user: string }) => ({
+        user: { id: user, team_id: user === "U1" ? "T1" : "T2", profile: { email: `${user}@example.test` } },
+      }),
+    },
+    paginate: async function* () {
+      yield { members };
+    },
+  };
+  assert.equal(await directory.isAllInternalRoom!(client, "G1", { kind: "group" }), true);
+  members = ["U1", "U2"];
+  void directory.forceDirectorySync(client, "G1").catch(() => {});
+  assert.equal(await directory.isAllInternalRoom!(client, "G1", { kind: "group" }), false);
 });
 
 test("strict directory roster distinguishes unavailable members from denied rooms", async () => {

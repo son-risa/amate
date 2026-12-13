@@ -4,6 +4,7 @@ import { createTurnHandler } from "../src/slack/turn-handler.ts";
 import { createConversationSerializer } from "../src/slack/conversation-view.ts";
 import { createThreadTracker, createDeduper } from "../src/slack/lib.ts";
 import type { BotIdentity, Directory } from "../src/slack/directory.ts";
+import { translator } from "../src/util/i18n.ts";
 
 const ids = { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "qm" } as BotIdentity;
 const actor = { externalId: "U1", displayName: "Teammate" };
@@ -69,6 +70,7 @@ function agent(run: (hooks: any) => Promise<unknown>) {
     threads: createThreadTracker(),
     deduper: createDeduper(),
     externalParticipantsEnabled: async () => false,
+    t: translator("en"),
   } as unknown as Parameters<typeof createTurnHandler>[0]);
   const followup = {
     kind: "channel" as const,

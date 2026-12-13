@@ -1129,3 +1129,15 @@ test("a wake that found its parent busy starts one parent turn when that turn en
   assert.deepEqual([repeated.delivered, repeated.busy], ["queued_message", false]);
   assert.deepEqual(await r.runs.inFlightForThread(r.room.threadRef), []);
 });
+
+test("another member's Stop ends a person's turn that ran and is parked for retry, and leaves their unstarted turn queued", async () => {
+  const r = await rig();
+  const p = await parentRun(r);
+  assert.ok(await r.runs.releaseLease(p.run.id, p.leaseToken));
+  const { run: queued } = await r.runs.enqueue({
+    sessionId: r.room.threadRef,
+    request: { actor, conversation, surface: "slack", deliveryTarget: "D1", origin: { kind: "human" }, text: "next" },
+  });
+  const stopped = await stopSessionRuns(r, r.room, { reason: USER_STOP, scope: "session", viewer: "U2" });
+  assert.deepEqual([stopped.map(({ id }) => id), (await r.runs.get(queued.id))?.status], [[p.run.id], "pending"]);
+});

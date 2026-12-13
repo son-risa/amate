@@ -186,6 +186,16 @@ test("a scratch turn runs on a separate volumeless box with scoped capability to
   );
 });
 
+test("the scratch box carries the run's identity, like the scoped box", async () => {
+  const { app } = await freshApp();
+  const scoped = await app.turn(dm("!run printenv QM_SCOPE"));
+  const scratch = await app.turn(dm("!scratch printenv QM_SCOPE"));
+  assert.ok(scoped.reply && !scoped.reply.startsWith("(exit"), "the scoped box names its scope");
+  assert.equal(scratch.reply, scoped.reply, "the scratch box names the same scope");
+  const actor = await app.turn(dm("!scratch printenv QM_ACTOR"));
+  assert.ok(actor.reply && !actor.reply.startsWith("(exit"), "the scratch box names who the run acts as");
+});
+
 test("nothing on the scratch box survives the turn", async () => {
   const { app } = await freshApp();
   const first = await app.turn(dm('!scratch sh -c "echo leak > leak.txt && cat leak.txt"'));
@@ -245,6 +255,7 @@ test("execute rejects unavailable and conflicting credential requests", async ()
     commandCredentials: [
       { handle: "kc_one12345678", env: [{ key: "TOKEN", value: "one" }] },
       { handle: "kc_two12345678", env: [{ key: "TOKEN", value: "two" }] },
+      { handle: "kc_actor123456", env: [{ key: "QM_ACTOR", value: "someone-else" }] },
     ],
   });
 
@@ -252,6 +263,10 @@ test("execute rejects unavailable and conflicting credential requests", async ()
   await assert.rejects(
     ctx.execute("true", { credentials: ["kc_one12345678", "kc_two12345678"] }),
     /conflicting environment key/,
+  );
+  await assert.rejects(
+    ctx.execute("true", { credentials: ["kc_actor123456"] }),
+    /cannot set the run identity: QM_ACTOR/,
   );
 });
 

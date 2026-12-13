@@ -30,7 +30,7 @@ for (const checkResult of ["passed", "failed", "missing", "gated"] as const) {
       ref: encodeRef(serviceCredRef("error-source")),
       granteeScopeId: org,
       permission: "read",
-      grantedBy: "admin@default-org",
+      grantedBy: "admin-alice",
     });
     const { store: loops, items, outputs, grants } = built.loops;
     const check = checkResult === "failed" ? "test ! -s loop-proposal.txt" : "test -s loop-proposal.txt";
@@ -43,6 +43,7 @@ for (const checkResult of ["passed", "failed", "missing", "gated"] as const) {
       grants,
       files: built.files,
       trigger: {
+        managesScope: async () => false,
         identity: built.identity,
         deliveries: built.deliveries,
         idempotency: createIdempotencyStore(testMap()),

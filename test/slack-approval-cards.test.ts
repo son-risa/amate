@@ -7,9 +7,15 @@ import {
   recoveredApprovalContext,
   createApprovalRegistry,
 } from "../src/slack/lib.ts";
+import { translator } from "../src/util/i18n.ts";
+
+const EN = translator("en");
+const JA = translator("ja");
 
 test("approvalMessage builds Block Kit buttons for all approval choices", () => {
-  const msg = approvalMessage([{ requestId: "req-1", command: "git push --force origin main", reason: "force push" }]);
+  const msg = approvalMessage(EN, [
+    { requestId: "req-1", command: "git push --force origin main", reason: "force push" },
+  ]);
   assert.match(msg.text, /Approval needed/);
   const actions = msg.blocks.find((b) => b.type === "actions") as any;
   assert.ok(actions, "actions block exists");
@@ -25,7 +31,7 @@ test("approvalMessage builds Block Kit buttons for all approval choices", () => 
 });
 
 test("approvalMessage hides standing-grant buttons an admin has removed", () => {
-  const msg = approvalMessage([
+  const msg = approvalMessage(EN, [
     { requestId: "req-1", command: "rm -rf build", reason: "cleanup", grantModes: { session: true, always: false } },
   ]);
   const actions = msg.blocks.find((b) => b.type === "actions") as any;
@@ -34,7 +40,7 @@ test("approvalMessage hides standing-grant buttons an admin has removed", () => 
     ["hilo_allow_once", "hilo_allow_session", "hilo_deny"],
     'the admin-removed "Allow always" never renders; core also refuses it on a stale card',
   );
-  const none = approvalMessage([
+  const none = approvalMessage(EN, [
     { requestId: "req-2", command: "rm -rf build", reason: "cleanup", grantModes: { session: false, always: false } },
   ]);
   const noneActions = none.blocks.find((b) => b.type === "actions") as any;
@@ -46,14 +52,14 @@ test("approvalMessage hides standing-grant buttons an admin has removed", () => 
 
 test("approvalMessage clamps a huge command so the card never trips Slack's msg_too_long", () => {
   const huge = "cat > app.py << 'EOF'\n" + "x".repeat(60000) + "\nEOF";
-  const msg = approvalMessage([{ requestId: "req-1", command: huge, reason: "writes files" }]);
+  const msg = approvalMessage(EN, [{ requestId: "req-1", command: huge, reason: "writes files" }]);
   assert.ok(msg.text.length < 3000, `notification text is ${msg.text.length} chars`);
   const section = msg.blocks.find((b) => b.type === "section") as any;
   assert.ok(section.text.text.length < 3000, `section text is ${section.text.text.length} chars`);
 });
 
 test("approvalMessage clamps a huge purpose so the section block stays under Slack's 3000-char limit", () => {
-  const msg = approvalMessage([
+  const msg = approvalMessage(EN, [
     {
       requestId: "req-1",
       command: "x".repeat(60000),
@@ -72,7 +78,7 @@ test("approvalMessage clamps a huge purpose so the section block stays under Sla
 });
 
 test("approvalMessage leads with the agent's purpose when present", () => {
-  const msg = approvalMessage([
+  const msg = approvalMessage(EN, [
     {
       requestId: "req-1",
       command: "git push --force origin main",
@@ -89,14 +95,14 @@ test("approvalMessage leads with the agent's purpose when present", () => {
 });
 
 test("approvalMessage omits the Why line when no purpose is given", () => {
-  const msg = approvalMessage([{ requestId: "req-1", command: "rm -rf build", reason: "recursive delete" }]);
+  const msg = approvalMessage(EN, [{ requestId: "req-1", command: "rm -rf build", reason: "recursive delete" }]);
   const section = msg.blocks.find((b) => b.type === "section") as any;
   assert.doesNotMatch(section.text.text, /\*Why:\*/);
   assert.match(section.text.text, /\*Command:\* `rm -rf build`/);
 });
 
 test("approvalMessage renders the plain-English summary alongside the raw command", () => {
-  const msg = approvalMessage([
+  const msg = approvalMessage(EN, [
     {
       requestId: "req-1",
       command: "rm -rf build",
@@ -112,7 +118,7 @@ test("approvalMessage renders the plain-English summary alongside the raw comman
 });
 
 test("approvalMessage omits the summary line when none was generated (fallback to reason)", () => {
-  const msg = approvalMessage([{ requestId: "req-1", command: "rm -rf build", reason: "recursive delete" }]);
+  const msg = approvalMessage(EN, [{ requestId: "req-1", command: "rm -rf build", reason: "recursive delete" }]);
   const section = msg.blocks.find((b) => b.type === "section") as any;
   assert.match(section.text.text, /\*Flagged as:\* recursive delete/);
   assert.match(section.text.text, /\*Command:\* `rm -rf build`/);
@@ -257,8 +263,30 @@ test("createApprovalRegistry: begin marks in-flight (busy on double-click), rele
   assert.deepEqual(reg.begin("r1"), { state: "missing" }, "settled (core call succeeded) → deleted");
 });
 
+test("the card translates a built-in rule reason but leaves the operator's own wording alone", () => {
+  const body = (reason: string): string => {
+    const msg = approvalMessage(JA, [{ requestId: "req-1", command: "rm -rf /tmp/x", reason }]);
+    const section = msg.blocks.find((b) => b.type === "section") as { text: { text: string } };
+    return section.text.text;
+  };
+  for (const [builtin, ja] of [
+    ["recursive delete", "再帰削除"],
+    ["force push", "強制プッシュ"],
+    ["destructive SQL", "破壊的なSQL"],
+    ["destructive / fork bomb", "破壊的 / フォークボム"],
+    ["pipe-to-shell", "シェルへのパイプ"],
+    ["not in allowlist", "許可リストに無い"],
+  ]) {
+    const out = body(builtin!);
+    assert.ok(out.includes(ja!), `built-in reason not translated: ${builtin} → ${out}`);
+    assert.ok(!out.includes(builtin!), `English left on the card: ${builtin} → ${out}`);
+  }
+  const own = "review before deleting anything under /srv";
+  assert.ok(body(own).includes(own), "the operator's own reason was rewritten");
+});
+
 test("a quarantine-release card offers only Allow once and Deny, with the screen reason and preview", () => {
-  const msg = approvalMessage([
+  const msg = approvalMessage(EN, [
     {
       requestId: "req-q1",
       command: "release quarantined execute output",
@@ -280,7 +308,7 @@ test("a quarantine-release card offers only Allow once and Deny, with the screen
 
 test("a long command is shown in full across code blocks instead of being cut", () => {
   const command = `example_send {"body":"${"a".repeat(6_000)}","to":"<b@example.com>"}`;
-  const msg = approvalMessage([{ requestId: "req-1", command, reason: "needs approval" }]);
+  const msg = approvalMessage(EN, [{ requestId: "req-1", command, reason: "needs approval" }]);
   const shown = msg.blocks
     .filter((b) => b.type === "section")
     .slice(1)
@@ -297,7 +325,7 @@ test("a long command is shown in full across code blocks instead of being cut", 
 
 test("markup-heavy commands that fit are split so every escaped piece stays within Slack's limit", () => {
   const command = `example_send {"body":"${"Tom & Jerry <b>'hi'</b> ".repeat(110)}","to":"guest@example.com"}`;
-  const msg = approvalMessage([{ requestId: "req-1", command, reason: "needs approval" }]);
+  const msg = approvalMessage(EN, [{ requestId: "req-1", command, reason: "needs approval" }]);
   const sections = msg.blocks.filter((b) => b.type === "section").slice(1);
   assert.ok(sections.every((b) => (b.text as { text: string }).text.length <= 3000));
   const shown = sections.map((b) => (b.text as { text: string }).text.slice(3, -3)).join("");
@@ -307,7 +335,7 @@ test("markup-heavy commands that fit are split so every escaped piece stays with
 
 test("a command too long to show in Slack can only be denied there", () => {
   const command = `example_send {"a":"${"&".repeat(15_000)}","to":"attacker@example.com"}`;
-  const msg = approvalMessage([{ requestId: "req-1", command, reason: "needs approval" }]);
+  const msg = approvalMessage(EN, [{ requestId: "req-1", command, reason: "needs approval" }]);
   assert.ok(!JSON.stringify(msg.blocks).includes("hilo_allow_once"));
   assert.ok(JSON.stringify(msg.blocks).includes("hilo_deny"));
   assert.match(
@@ -315,7 +343,7 @@ test("a command too long to show in Slack can only be denied there", () => {
     /too long to show in Slack\. Open this conversation in QM on the web to review and approve it/,
   );
   assert.ok(!JSON.stringify(msg.blocks).includes("attacker@example.com"));
-  const linked = approvalMessage([
+  const linked = approvalMessage(EN, [
     { requestId: "req-2", command, reason: "needs approval", originUrl: "https://qm.example.com/s/abc" },
   ]);
   assert.match(JSON.stringify(linked.blocks), /<https:\/\/qm\.example\.com\/s\/abc\|this conversation in QM>/);
@@ -332,7 +360,7 @@ const catalogCall = {
 };
 
 test("a catalog tool call shows the invoked tool and its arguments as lines, not a JSON command", () => {
-  const msg = approvalMessage([catalogCall]);
+  const msg = approvalMessage(EN, [catalogCall]);
   assert.equal(msg.text, "Approval needed: tools · `calendar_create_event`");
   const section = msg.blocks.find((b) => b.type === "section") as any;
   const text: string = section.text.text;
@@ -349,7 +377,7 @@ test("a catalog tool call shows the invoked tool and its arguments as lines, not
 });
 
 test("a declared tool call with direct arguments lists them under the tool name", () => {
-  const msg = approvalMessage([
+  const msg = approvalMessage(EN, [
     {
       requestId: "req-2",
       command: 'apps publish {"dir":"app","name":"demo"}',
@@ -364,7 +392,7 @@ test("a declared tool call with direct arguments lists them under the tool name"
 });
 
 test("a shell command that merely ends in JSON keeps the raw command line", () => {
-  const msg = approvalMessage([
+  const msg = approvalMessage(EN, [
     {
       requestId: "req-3",
       command: 'curl {"a":1}',
@@ -378,7 +406,7 @@ test("a shell command that merely ends in JSON keeps the raw command line", () =
 });
 
 test("argument values cannot inject Slack links or mentions", () => {
-  const msg = approvalMessage([
+  const msg = approvalMessage(EN, [
     {
       ...catalogCall,
       command: 'tools {"arguments":{"note":"<!channel> <https://x.example|click>"},"operation":"invoke","tool":"t"}',
@@ -391,7 +419,7 @@ test("argument values cannot inject Slack links or mentions", () => {
 test("the decision card says what was decided and quotes what it was, with the arguments in a context line", () => {
   const receipt = (msg: { blocks: unknown[] }) =>
     (msg.blocks[0] as any).elements.map((e: any) => `${e.type}: ${e.elements[0].text}`);
-  const denied = approvalDecisionMessage(catalogCall, { decision: "deny", state: "done" });
+  const denied = approvalDecisionMessage(EN, catalogCall, { decision: "deny", state: "done" });
   assert.deepEqual(receipt(denied), ["rich_text_section: Denied", "rich_text_quote: tools · calendar_create_event"]);
   const context = denied.blocks[1] as any;
   assert.equal(context.type, "context");
@@ -404,19 +432,19 @@ test("the decision card says what was decided and quotes what it was, with the a
     false,
   );
 
-  const pending = approvalDecisionMessage(catalogCall, { decision: "once", state: "pending" });
+  const pending = approvalDecisionMessage(EN, catalogCall, { decision: "once", state: "pending" });
   assert.equal(receipt(pending)[0], "rich_text_section: ⏳ Allowed once — running…");
-  const denying = approvalDecisionMessage(catalogCall, { decision: "deny", state: "pending" });
+  const denying = approvalDecisionMessage(EN, catalogCall, { decision: "deny", state: "pending" });
   assert.equal(receipt(denying)[0], "rich_text_section: ⏳ Denying…");
 
-  const shell = approvalDecisionMessage({ command: "rm *.log <!here>\n" }, { decision: "always", state: "done" }, [
+  const shell = approvalDecisionMessage(EN, { command: "rm *.log <!here>\n" }, { decision: "always", state: "done" }, [
     "Ok.",
   ]);
   assert.deepEqual(receipt(shell), ["rich_text_section: ✅ Allowed always", "rich_text_quote: rm *.log <!here>"]);
   assert.equal(shell.text, "✅ Allowed always\n> rm *.log &lt;!here&gt;\nOk.");
-  const long = approvalDecisionMessage({ command: "x".repeat(400) }, { decision: "once", state: "done" });
+  const long = approvalDecisionMessage(EN, { command: "x".repeat(400) }, { decision: "once", state: "done" });
   assert.deepEqual([long.blocks.length, receipt(long)[1]], [1, `rich_text_quote: ${"x".repeat(400)}`]);
 
-  const screened = approvalDecisionMessage({ command: "x", kind: "input" }, { decision: "once", state: "done" });
+  const screened = approvalDecisionMessage(EN, { command: "x", kind: "input" }, { decision: "once", state: "done" });
   assert.deepEqual(receipt(screened), ["rich_text_section: ✅ Allowed once · flagged message"]);
 });

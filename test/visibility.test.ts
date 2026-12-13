@@ -81,6 +81,7 @@ describe("isVisible: the shared action gate", () => {
 
 function triggerDeps(run: (req: TurnRequest) => Promise<TurnResult>): TriggerDeps {
   return {
+    managesScope: async () => false,
     deliveries: createDeliveryStore(),
     idempotency: createIdempotencyStore(testMap()),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),

@@ -43,6 +43,11 @@ test("MCP admin validates and preserves credential scope, without returning secr
       .status,
     400,
   );
+  for (const credentialHost of ["gmail.googleapis.com", "graph.microsoft.com"]) {
+    const refused = await put({ credentialScope: "per-user", credentialHost });
+    assert.equal(refused.status, 400, credentialHost);
+    assert.match(((await refused.json()) as { message: string }).message, /mail stays with its owner/);
+  }
   for (const credentialHost of ["", " accounts.example.com", "accounts.example.com/path", "host@evil", 1]) {
     assert.equal((await put({ credentialScope: "per-user", credentialHost })).status, 400);
   }
@@ -361,5 +366,38 @@ test("MCP admin save takes the server's text from the probe, replacing an about 
   assert.deepEqual(
     { about, instructions },
     { about: undefined, instructions: "Search and update CRM records.\nAlways query first." },
+  );
+});
+
+test("a non-admin can neither list nor remove registered MCP servers, and the server stays registered", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "mcp-admin-nobody-"));
+  const built = buildApp(testConfig({ dataDir: dir }));
+  const store = createMcpServerStore(testMap<McpServer>());
+  const server = createInsecureTestServer(built.app, {
+    ...testCore(),
+    admin: built.admin,
+    auditLog: built.auditLog,
+    mcpServers: store,
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await rm(dir, { recursive: true, force: true });
+  });
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/admin/mcp-servers`;
+  const nobody = { ...ADMIN, "x-admin-actor": "nobody@default-org" };
+  const saved = await fetch(`${base}/crm`, {
+    method: "PUT",
+    headers: ADMIN,
+    body: JSON.stringify({ url: "https://tools.example.com/mcp", validate: false }),
+  });
+  assert.equal(saved.status, 200);
+
+  assert.equal((await fetch(base, { headers: nobody })).status, 403);
+  assert.equal((await fetch(`${base}/crm`, { method: "DELETE", headers: nobody })).status, 403);
+  assert.deepEqual(
+    (await store.list()).map((s) => s.id),
+    ["crm"],
   );
 });

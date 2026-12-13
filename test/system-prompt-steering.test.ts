@@ -139,7 +139,6 @@ test("a mid-turn message says which app and which Mac it was sent from", async (
             text: "and this",
             origin: { kind: "human" },
             clientSurface: client,
-            desktopName: "Ada's Mac Studio",
           })
         ).text,
       );
@@ -150,7 +149,7 @@ test("a mid-turn message says which app and which Mac it was sent from", async (
   assert.deepEqual(
     prepared.map((text) => text.split("\n").slice(-2)),
     [
-      ["Client: desktop app on Ada's Mac Studio.", "and this"],
+      ["Client: desktop app.", "and this"],
       ["Client: browser.", "and this"],
     ],
   );

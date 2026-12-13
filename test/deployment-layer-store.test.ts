@@ -14,6 +14,7 @@ import { emptyDeploymentLayer, resolvedDeploymentLayer } from "../src/deployment
 import { type DurableMap } from "../src/persistence/durable-map.ts";
 import { createSkillStore, type Skill } from "../src/skills/skill-store.ts";
 import { scopeId } from "../src/types.ts";
+import { createPostgresErrorLog } from "../src/admin/postgres-error-log.ts";
 import { createPostgresAuditLog } from "../src/admin/postgres-audit-log.ts";
 import { testDatabaseUrl, testMap, testAdvisoryLock } from "./support/test-database.ts";
 
@@ -514,4 +515,37 @@ test("a bundle may carry the files a tool declares under install.files, and noth
     ),
     /tool path must be tools\/<id>\/tool\.json: tools\/acme\/notes\.txt/,
   );
+});
+
+test("an audit row the store could not reconcile lands in the error log, not only the console", async () => {
+  const backing = testMap<StoredDeploymentLayer>();
+  const refusing = async () => {
+    throw new Error("audit unavailable");
+  };
+  const strictStore = createDeploymentLayerStore({
+    backing,
+    runtime: emptyDeploymentLayer(),
+    retryDelaysMs: [],
+    auditPersisted: refusing,
+  });
+  await assert.rejects(strictStore.put({ contract: 1, tools: [], skills: [] }, "one"));
+  assert.equal((await backing.get("current"))?.pendingAudits?.length, 1, "the revision is left waiting for its row");
+
+  const errors = createPostgresErrorLog(testDatabaseUrl());
+  const reader = createDeploymentLayerStore({
+    backing,
+    runtime: emptyDeploymentLayer(),
+    retryDelaysMs: [],
+    auditPersisted: refusing,
+    errors,
+  });
+  await reader.get();
+  const recorded = await errors.list(testTenant, { limit: 10 });
+  assert.equal(
+    recorded.length,
+    1,
+    "the non-strict path swallows the failure, so without this the only trace is a console line nobody reads",
+  );
+  assert.equal(recorded[0]!.code, "audit_reconcile_failed");
+  assert.match(recorded[0]!.message, /deployment_layer\.updated/, "the entry names the row that is still missing");
 });

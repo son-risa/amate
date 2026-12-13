@@ -25,7 +25,7 @@ test("detaching a subagent session requires current channel membership", async (
   assert.equal(await built.app.detachSession(child.id, "U1"), null);
   assert.equal((await built.sessions.get(child.id))?.parentSessionId, parent.id);
   await built.app.upsertChannels(channels, [{ channelId: "C1", principalId: "U1" }], Date.now() + 2, ["C1"]);
-  assert.deepEqual(await built.app.detachSession(child.id, "U1"), { detached: true });
+  assert.deepEqual(await built.app.detachSession(child.id, "U1"), { detached: true, scopeId: "channel:C1" });
 });
 
 test("a replayed steer on a scheduled turn's subagent keeps where its answer goes", async () => {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveBranding, sanitizeBranding } from "../src/resolution/branding.ts";
+import { brandText, resolveBranding, sanitizeBranding } from "../src/resolution/branding.ts";
 import { scopeId } from "../src/types.ts";
 import { withTenant } from "../src/tenants/context.ts";
 import { TEST_TENANT } from "./support/test-tenant.ts";
@@ -64,4 +64,29 @@ test("resolveBranding degrades to the default identity when the durable read fai
 test("resolveBranding sanitizes stored values that predate write-side sanitization", async () => {
   const config = { getBrandingDurable: async () => ({ selfLabel: "{{legacy}}", orgName: "Acme <{Corp}>" }) };
   assert.deepEqual(await resolveBranding(config, ORG), { selfLabel: "legacy", orgName: "Acme Corp" });
+});
+
+test("brandText names the organization's selfLabel where QM stands alone, and only for the tenant that resolved it", async () => {
+  const text = "Open in QM. QM's QMS export and the qm CLI keep their names.";
+  const labelled = (selfLabel: string | null) => ({
+    getBrandingDurable: async () => (selfLabel ? { selfLabel } : null),
+  });
+  await withTenant(TEST_TENANT, async () => {
+    await resolveBranding(labelled("AMATE"), ORG);
+    assert.equal(brandText(text), "Open in AMATE. AMATE's QMS export and the qm CLI keep their names.");
+    await resolveBranding(labelled("$&-$1 bot"), ORG);
+    assert.equal(brandText("Ask QM"), "Ask $&-$1 bot");
+    await resolveBranding(labelled("QM Pro"), ORG);
+    assert.equal(brandText("Ask QM, then thank QM Pro."), "Ask QM Pro, then thank QM Pro.");
+    assert.equal(brandText(brandText("Ask QM")), "Ask QM Pro");
+  });
+  await withTenant("00000000-0000-4000-8000-0000000000aa", async () => {
+    assert.equal(brandText(text), text);
+  });
+  await withTenant(TEST_TENANT, async () => {
+    await resolveBranding(undefined, ORG, { selfLabel: "envbot" });
+    assert.equal(brandText("Ask QM"), "Ask envbot");
+    await resolveBranding(labelled(null), ORG);
+    assert.equal(brandText(text), text);
+  });
 });

@@ -41,8 +41,21 @@ function fixture(defaultSeeds: string[] = []) {
     allowEmbedding: async (app, embedAncestors) => void Object.assign(app, { embedAncestors }),
   });
   const withSeeds = (seeds: string[]) => createAppPins({ store, lock, origins: [ORIGIN], defaultSeeds: seeds });
-  return { pins: withSeeds(defaultSeeds), withSeeds, apps, readers, add, access };
+  return { pins: withSeeds(defaultSeeds), withSeeds, apps, readers, add, access, docs };
 }
+
+test("a seed pin not yet resolved is titled from its seed, not from the title saved with it", async () => {
+  const { pins, docs, access } = fixture();
+  docs.set("ada@example.com", {
+    person: "ada@example.com",
+    pins: [{ seed: "calendar", title: "Saved earlier", pinnedAt: 1 }],
+    seedDefaults: ["calendar"],
+  });
+  assert.deepEqual(
+    (await pins.list("ada@example.com", access("ada@example.com"))).map((p) => [p.id, p.state, p.title]),
+    [["seed:calendar", "seed_pending", "Calendar"]],
+  );
+});
 
 test("Calendar is pinned once by default, resolves to the seeded app, and unpinning sticks", async () => {
   const { pins, add, access } = fixture(["calendar"]);

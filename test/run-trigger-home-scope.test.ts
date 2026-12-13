@@ -42,6 +42,7 @@ function deps(
     return { status: "ok", reply: "posted" };
   };
   return {
+    managesScope: async () => false,
     deliveries: createDeliveryStore(),
     idempotency: createIdempotencyStore(testMap()),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
@@ -180,6 +181,7 @@ describe("runTrigger home-scope gate for group homes", () => {
       participantScopes: async (): Promise<readonly { scopeId: ScopeId }[]> => [{ scopeId: GSCOPE }],
     };
     const d: TriggerDeps = {
+      managesScope: async () => false,
       deliveries: createDeliveryStore(),
       idempotency: createIdempotencyStore(testMap()),
       identity: createIdentityService(testMap(), { externalMembers: testMap() }),
@@ -193,6 +195,52 @@ describe("runTrigger home-scope gate for group homes", () => {
     const out = await runTrigger(d, groupSpec("tri-state"));
     assert.equal(ranTurn, false);
     assert.match(out.note ?? "", /no longer a member/);
+  });
+});
+
+const PSCOPE = scopeId("persona", "p-ada");
+
+describe("runTrigger home-scope gate for persona homes", () => {
+  const personaRun = async (owner: string, writers: readonly string[] | undefined) => {
+    let ranTurn = false;
+    const d: TriggerDeps = {
+      ...deps(unknownChannelDirectory(), { onRun: () => (ranTurn = true) }),
+      ...(writers
+        ? { managesScope: async (pid: string, scope: ScopeId) => scope === PSCOPE && writers.includes(pid) }
+        : {}),
+    };
+    const out = await runTrigger(d, {
+      owner,
+      ownerScopeId: PSCOPE,
+      input: "check apps",
+      fireKey: `cron:phome:${owner}:${writers?.join(",") ?? "unwired"}`,
+      surface: "cron",
+    });
+    return { ranTurn, out };
+  };
+
+  it("a person's cron in a persona runs while they hold write on it", async () => {
+    const { ranTurn, out } = await personaRun(OWNER, [OWNER]);
+    assert.equal(ranTurn, true);
+    assert.equal(out.note, undefined);
+  });
+
+  it("a person's cron in a persona skips as lost membership once their write is removed", async () => {
+    const { ranTurn, out } = await personaRun(OWNER, []);
+    assert.equal(ranTurn, false);
+    assert.match(out.note ?? "", /no longer a member/);
+  });
+
+  it("a person's cron in a persona skips when nothing can say they still manage it", async () => {
+    const { ranTurn, out } = await personaRun(OWNER, undefined);
+    assert.equal(ranTurn, false);
+    assert.match(out.note ?? "", /no longer a member/);
+  });
+
+  it("the persona's own cron keeps running", async () => {
+    const { ranTurn, out } = await personaRun(scopeActor(PSCOPE), []);
+    assert.equal(ranTurn, true);
+    assert.equal(out.note, undefined);
   });
 });
 

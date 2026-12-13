@@ -20,6 +20,7 @@ import {
 } from "../src/surfaces/generic-chat/messages.ts";
 import { genericChatSender } from "../src/surfaces/generic-chat/outbound.ts";
 import { NON_WEB_PATHS } from "../src/surfaces/contract.ts";
+import { approvalDeliveryKey } from "../src/surfaces/approval-cards.ts";
 import { createGenericChatApprovals, genericChatCard } from "../src/surfaces/generic-chat/approvals.ts";
 import type { KeychainApprovalView } from "../src/credentials/keychain-approval.ts";
 import { setGenericChatReaction } from "../src/surfaces/generic-chat/reactions.ts";
@@ -32,6 +33,7 @@ import { testConfig } from "./support/test-config.ts";
 import { loadConfig } from "../src/config.ts";
 import { scopeId } from "../src/types.ts";
 import { createGenericChatNotices, genericChatRunNotice } from "../src/surfaces/generic-chat/notices.ts";
+import { translator } from "../src/util/i18n.ts";
 import { runResultDelivery, wireRunResultDeliveries } from "../src/delivery/run-result-delivery.ts";
 import type { Run } from "../src/runs/run-store.ts";
 import { withTenant } from "../src/tenants/context.ts";
@@ -521,6 +523,7 @@ function outboundFor(url: string, deliveries = createDeliveryStore(), mirrored: 
     accountTenant,
     client: createGenericChatClient({ url, secret: SECRET }),
     blobs: NO_BLOBS,
+    t: translator("en"),
     app: {
       getApproval: async () => null,
       readSurfaceMessages: async () => [],
@@ -712,9 +715,38 @@ test("generic-chat config requires the url, secret and issuer together", () => {
   assert.throws(() => loadConfig({ ...base, GENERIC_CHAT_MARK: '<svg onload="x()"/>' }), /SVG path data/);
 });
 
+test("the pending-approval notice speaks the deployment's language", async () => {
+  const deliveries = createDeliveryStore();
+  const destination = { type: "partner-chat", target: `${CONTAINER}:1002` };
+  await createGenericChatNotices({ deliveries, t: translator("ja") }).unanswered(
+    { status: "pending_approval" },
+    destination,
+    "notice:ja",
+  );
+  const run = {
+    id: "00000000-0000-4000-8000-000000000021",
+    sessionId: "s",
+    status: "done",
+    request: {
+      surface: "partner-chat",
+      deliveryTarget: destination.target,
+      origin: { kind: "human" },
+      actor: { externalId: "ada@example.com" },
+      conversation: { kind: "group", threadRef: destination.target, channelRef: CONTAINER, audience: [] },
+      text: "hi",
+    },
+    result: { status: "pending_approval" },
+  } as unknown as Run;
+  assert.equal(genericChatRunNotice(translator("ja"))(run), "この会話は、承認を待っています。");
+  assert.deepEqual(
+    (await deliveries.pending("partner-chat")).map((d) => d.text),
+    ["この会話は、承認を待っています。"],
+  );
+});
+
 test("a direct run that ends refused or waiting on an approval, or a message answered without a run, gets one notice in its reply thread", async () => {
   const deliveries = createDeliveryStore();
-  const notices = createGenericChatNotices({ deliveries });
+  const notices = createGenericChatNotices({ deliveries, t: translator("en") });
   const destination = { type: "partner-chat", target: `${CONTAINER}:1002` };
   const id = (n: number) => `00000000-0000-4000-8000-00000000001${n}`;
   const run = (n: number, opts: { kind?: string; result?: Record<string, unknown> }) =>
@@ -743,7 +775,7 @@ test("a direct run that ends refused or waiting on an approval, or a message ans
     run(7, { result: { status: "pending_approval", reason: "Waiting on approval to run it." } }),
   ];
   for (const r of ran) {
-    const d = runResultDelivery(r, undefined, genericChatRunNotice);
+    const d = runResultDelivery(r, undefined, genericChatRunNotice(translator("en")));
     if (d) await deliveries.enqueue(d);
   }
   notices.unanswered(
@@ -1107,7 +1139,7 @@ test("a run-end notice lost before its enqueue is recovered by the run-result sw
     deliveries,
     undefined,
     undefined,
-    genericChatRunNotice,
+    genericChatRunNotice(translator("en")),
   );
   assert.equal(await recovery.sweep(), 1);
   assert.equal(await recovery.sweep(), 0);
@@ -1123,6 +1155,7 @@ test("a retryable failure holds back later posts to the same chat target only", 
   const send = genericChatSender({
     accountTenant,
     blobs: NO_BLOBS,
+    t: translator("en"),
     app: {
       getApproval: async () => null,
       readSurfaceMessages: async () => [],
@@ -1248,7 +1281,14 @@ test("a credential request is a card its owner decides from the chat, and a deci
     ingestSurfaceEvents: async () => ({ upserted: 1 }),
   };
   const deliveries = createDeliveryStore();
-  const send = genericChatSender({ client, blobs: NO_BLOBS, app, accountTenant, keychainApprovals });
+  const send = genericChatSender({
+    client,
+    blobs: NO_BLOBS,
+    app,
+    accountTenant,
+    keychainApprovals,
+    t: translator("en"),
+  });
   const destination = { type: "partner-chat", target: `${CONTAINER}:1002`, keychainAskId: "ask1" };
   try {
     await deliveries.enqueue({ destination, text: "notice", idempotencyKey: "ask:ask1:notice" });
@@ -1268,7 +1308,7 @@ test("a credential request is a card its owner decides from the chat, and a deci
       ],
     );
     const actor = { externalId: "ada@example.com" };
-    await createGenericChatApprovals({ client, app: app as never, keychainApprovals }).invoke({
+    await createGenericChatApprovals({ client, app: app as never, keychainApprovals, t: translator("en") }).invoke({
       eventId: "ev-1",
       account: "7001",
       kind: "group",
@@ -1301,12 +1341,74 @@ test("a card names no allowed clicker when the owner's chat identity is unknown 
     const keychainApprovals = { card: async () => ({ ask, service: "github", conversation: "c" }) as never };
     const destination = { type: "partner-chat", target: `${CONTAINER}:1002`, keychainAskId: "a" };
     return genericChatCard(
-      { app: { getApproval: async () => null }, keychainApprovals },
+      { app: { getApproval: async () => null }, keychainApprovals, t: translator("en") },
       { destination, idempotencyKey: "k" },
     );
   };
   for (const owner of [undefined, { surface: "partner-chat", account: "7002", id: "5" }])
     assert.ok((await card(owner))!.actions.every((a) => !a.userIds));
+});
+
+test("a command approval card reads in Japanese for a Japanese deployment, buttons included", async () => {
+  const record = {
+    command: "git push origin main",
+    reason: "Approval required",
+    grantModes: { session: true, always: true },
+    deliveries: [],
+  };
+  const destination = { type: "partner-chat", target: `${CONTAINER}:1002`, commandApprovalId: "r1" };
+  const app = { getApproval: async () => record as never };
+  const card = await genericChatCard(
+    { app, t: translator("ja") },
+    { destination, idempotencyKey: approvalDeliveryKey("r1", record as never) },
+  );
+  assert.match(card!.body, /承認が必要です/);
+  assert.match(card!.body, /検出理由:\*\* 承認が必要です/);
+  assert.doesNotMatch(card!.body, /Approval|Flagged|Command:/);
+  assert.deepEqual(
+    card!.actions.map((a) => a.label),
+    ["1回だけ許可", "この会話の間は許可", "常に許可", "拒否"],
+  );
+  const mcp = { ...record, reason: "this tool asks for approval before each call" };
+  const mcpCard = await genericChatCard(
+    { app: { getApproval: async () => mcp as never }, t: translator("ja") },
+    { destination, idempotencyKey: approvalDeliveryKey("r1", mcp as never) },
+  );
+  assert.match(mcpCard!.body, /検出理由:\*\* このツールは呼び出しのたびに承認が必要です/);
+});
+
+test("a credential decision that fails tells a Japanese reader in whole sentences, the error between them", async () => {
+  const genericChat = await fakeGenericChat();
+  const keychainApprovals = {
+    decide: async () => {
+      throw new Error("Only the credential owner can decide this request.");
+    },
+  };
+  const client = createGenericChatClient({ url: genericChat.url, secret: SECRET });
+  const app = {
+    getApproval: async () => null,
+    readSurfaceMessages: async () => [],
+    ingestSurfaceEvents: async () => ({ upserted: 1 }),
+  };
+  try {
+    await createGenericChatApprovals({ client, app: app as never, keychainApprovals, t: translator("ja") }).invoke({
+      eventId: "ev-1",
+      account: "7001",
+      kind: "group",
+      chat: "88",
+      messageId: "42",
+      actionId: "keychain_allow_once:ask1",
+      userId: "6",
+      actor: { externalId: "bob@example.com" },
+    });
+    await settle(async () => genericChat.received.length > 0);
+    assert.equal(
+      genericChat.received.at(-1)!.body.body,
+      "この承認を終えられませんでした。Only the credential owner can decide this request. もう一度ボタンを押してください。",
+    );
+  } finally {
+    await genericChat.close();
+  }
 });
 
 test("a status post becomes the final reply in place, and the agent can revise or delete what it posted", async () => {
@@ -1316,7 +1418,7 @@ test("a status post becomes the final reply in place, and the agent can revise o
     client: createGenericChatClient({ url: genericChat.url, secret: SECRET }),
     app: built.app,
   };
-  const send = genericChatSender({ ...ops, app: built.app, accountTenant, blobs: NO_BLOBS });
+  const send = genericChatSender({ ...ops, app: built.app, accountTenant, blobs: NO_BLOBS, t: translator("en") });
   const thread = { account: "7001", kind: "group" as const, chat: "88", thread: "1009" };
   const status = () =>
     withTenant(TEST_TENANT, () => postGenericChatMessage(ops, thread, { text: "On it", idempotencyKey: "status:r1" }));

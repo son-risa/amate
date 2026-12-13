@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gmailSent } from "../src/api/routes/connectors.ts";
 import type { ApiCtx } from "../src/api/routes/route.ts";
+import { testTenant } from "./support/test-tenant.ts";
 
 test("sent mail requires portal identity and ignores a forged principal query", async () => {
   let status = 0;
@@ -101,6 +102,7 @@ test("Gmail upstream failures map to reconnect, not found, or retry responses wi
       let body = "";
       globalThis.fetch = async () => new Response("secret upstream detail", { status: upstream });
       await gmailSent({
+        tenant: testTenant,
         actor: { p: "eve@example.com" },
         url: new URL("http://localhost/v1/connectors/gmail/sent/m1"),
         params: { messageId: "m1" },
@@ -114,7 +116,10 @@ test("Gmail upstream failures map to reconnect, not found, or retry responses wi
             body = value;
           },
         },
-        deps: { connectorTokens: { connectorDerivedAuth: async () => ({ accessToken: "token" }) } },
+        deps: {
+          connectorTokens: { connectorDerivedAuth: async () => ({ accessToken: "token" }) },
+          errors: { record() {} },
+        },
       } as unknown as ApiCtx);
       assert.equal(code, status);
       assert.deepEqual(JSON.parse(body), { error: "gmail_unavailable", message });

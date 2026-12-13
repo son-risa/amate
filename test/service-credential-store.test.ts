@@ -11,6 +11,7 @@ const KEY = deriveConnectorKey("test-connector-key-aaaaaaaaaaaaaaaa");
 
 function store(opts: { creds?: DurableMap<KeychainCredential> } = {}) {
   return createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: opts.creds ?? testMap<KeychainCredential>(),
     grants: testMap(),

@@ -27,23 +27,28 @@ import { createEnvSecretSource } from "../src/credentials/secret-source.ts";
 import { testCore } from "./support/build-app.ts";
 
 function fixture() {
+  const database = testDatabaseUrl();
   const keychain = createKeychain({
-    lock: testAdvisoryLock(),
+    ownerActive: async () => true,
+    lock: testAdvisoryLock(database),
     creds: testMap(),
     grants: testMap(),
     asks: testMap(),
     key: deriveConnectorKey("composio-test"),
   });
-  const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
+  const acl = createAclStore(createPostgresGrantStore(database));
   const app = { getSessionForViewer: async (_id: string, _viewer: { actorId: string }): Promise<unknown> => null };
   const calls: Array<{ url: string; init?: RequestInit }> = [];
   const replies: unknown[] = [];
-  const audits: Array<{ action: string; resource?: string }> = [];
+  const audits: Array<{ principalId?: string; action: string; resource?: string; detail?: string }> = [];
   const signOff = signOffs({ getItems: async () => [] });
   const deps: Partial<ServerDeps> = {
     ...testCore(),
     approvals: testMap<PendingApprovalRecord>(),
     sessions: signOff.sessions as unknown as ServerDeps["sessions"],
+    auditLog: {
+      record: (_t: unknown, row: (typeof audits)[number]) => audits.push(row),
+    } as unknown as ServerDeps["auditLog"],
     keychain,
     deliveries: createDeliveryStore(),
     serviceCreds: keychain,
@@ -52,9 +57,6 @@ function fixture() {
     composioReturns: testMap(),
     connectionWake: () => {},
     portalUrl: "https://qm.example",
-    auditLog: {
-      record: (_t: unknown, e: { action: string; resource?: string }) => audits.push(e),
-    } as unknown as ServerDeps["auditLog"],
     runs: {
       get: async () => ({
         status: "running",
@@ -143,7 +145,7 @@ function fixture() {
   }
   const link = (account = "ca_test", url = "https://connect.composio.dev/link/lk_test") =>
     replies.push({ session_id: "trs_test" }, { redirect_url: url, connected_account_id: account });
-  return { invoke, own, shared, link, calls, replies, deps, app, audits, signOff };
+  return { invoke, own, shared, link, calls, replies, deps, app, audits, signOff, database };
 }
 
 const SETTINGS = "https://qm.example/?view=settings";
@@ -522,22 +524,27 @@ test("connections require credential access and fail visibly on upstream errors"
   assert.doesNotMatch(r.text, /private-key/);
 });
 
-test("Slack connection links verified workspace identity to the web owner and persists status", async () => {
+async function slackLinkFixture() {
   const f = fixture();
   await f.own();
   const { createPrincipalLinkService } = await import("../src/identity/principal-links.ts");
   const { installPrincipalLinks, canonicalPerson } = await import("../src/directory/person.ts");
-  f.deps.principalLinks = createPrincipalLinkService(testUserStore(), testAdvisoryLock());
+  f.deps.principalLinks = createPrincipalLinkService(testUserStore(), testAdvisoryLock(f.database));
   installPrincipalLinks(f.deps.principalLinks);
-  f.deps.slackAccounts = testMap();
+  const slackAccounts = (f.deps.slackAccounts = testMap());
   f.deps.signingSecret = "qa-slack-link-secret";
-  f.deps.directory = createPostgresDirectoryStore(testDatabaseUrl());
+  f.deps.directory = createPostgresDirectoryStore(f.database);
   await f.deps.directory.replace([
     { principalId: "work@example.test", slackId: "U123", displayName: "Alice", type: "internal" },
   ]);
   f.deps.slackEnvBotToken = "bot-test";
   f.deps.slackEnvTenant = tenant.id;
   f.deps.slackInstallationFetch = (async () => Response.json({ ok: true, team_id: "T123" })) as typeof fetch;
+  return { f, slackAccounts, installPrincipalLinks, canonicalPerson };
+}
+
+test("Slack connection links verified workspace identity to the web owner and persists status", async () => {
+  const { f, slackAccounts, installPrincipalLinks, canonicalPerson } = await slackLinkFixture();
   const wakes: unknown[] = [];
   f.deps.connectionWake = (connection) => wakes.push(connection);
   try {
@@ -557,7 +564,7 @@ test("Slack connection links verified workspace identity to the web owner and pe
     const linked = await f.invoke("/v1/composio/slack/complete", { ticket: started.data.ticket });
     assert.equal(linked.status, 200);
     assert.equal(canonicalPerson("work@example.test"), "alice");
-    assert.equal((await f.deps.slackAccounts.get("alice"))?.accountId, "ca_test");
+    assert.equal((await slackAccounts.get("alice"))?.accountId, "ca_test");
     assert.deepEqual(wakes, [{ principal: "alice", connector: "slack", linkId: "composio:ca_test", sessionId: null }]);
     f.replies.push(account);
     assert.equal((await f.invoke("/v1/composio/slack")).data.connected, true);
@@ -573,8 +580,7 @@ test("Slack connection links verified workspace identity to the web owner and pe
 
 test("Slack status tells an agent caller the workspace install is missing", async () => {
   const f = fixture();
-  const agent = { actorId: "alice", scopeId: personalScope("alice"), ownerConnections: true } as CapabilityClaims;
-  const status = await f.invoke("/v1/composio/slack", undefined, null, agent);
+  const status = await f.invoke("/v1/composio/slack", undefined, null, privateCap);
   assert.deepEqual(
     [status.status, status.data],
     [200, { connected: false, workspaceInstalled: false, nativeOAuth: false, linkAvailable: false }],
@@ -586,8 +592,8 @@ test("Slack status reports linking unavailable instead of failing when no app-co
   const f = fixture();
   f.deps.slackEnvBotToken = "xoxb-installed";
   f.deps.slackEnvTenant = tenant.id;
-  for (const capability of [undefined, { actorId: "alice", scopeId: personalScope("alice"), ownerConnections: true }]) {
-    const status = await f.invoke("/v1/composio/slack", undefined, "alice", capability as CapabilityClaims | undefined);
+  for (const capability of [undefined, privateCap]) {
+    const status = await f.invoke("/v1/composio/slack", undefined, "alice", capability);
     assert.deepEqual(
       [status.status, status.data],
       [200, { connected: false, workspaceInstalled: true, nativeOAuth: false, linkAvailable: false }],
@@ -613,9 +619,9 @@ test("Slack link rejects changed browser accounts, wrong owner, bots, other work
     await f.own();
     await f.own("bob");
     f.deps.signingSecret = "slack-test";
-    f.deps.principalLinks = createPrincipalLinkService(testUserStore(), testAdvisoryLock());
+    f.deps.principalLinks = createPrincipalLinkService(testUserStore(), testAdvisoryLock(f.database));
     f.deps.slackAccounts = testMap();
-    f.deps.directory = createPostgresDirectoryStore(testDatabaseUrl());
+    f.deps.directory = createPostgresDirectoryStore(f.database);
     await f.deps.directory.replace([
       { principalId: "work@example.test", slackId: "U123", displayName: "Alice", type: "internal" },
     ]);
@@ -826,6 +832,7 @@ test("callback completion is browser-only and preserves the durable return URL",
   const f = fixture();
   await f.own();
   assert.equal((await f.invoke("/v1/composio/callback?session_uri=opaque", undefined, null, privateCap)).status, 403);
+  assert.equal(f.audits.length, 0, "a refused completion connected nothing");
   const url = RETURN_URL;
   f.link();
   const body = { toolkit: "gmail", returnTo: "/s/chat", state: STATE, callbackUrl: "https://evil.example/" };
@@ -838,6 +845,11 @@ test("callback completion is browser-only and preserves the durable return URL",
     session_uri: "opaque",
     user_id: composioUserId(orgId(), "alice"),
   });
+  assert.deepEqual(
+    f.audits.filter((row) => row.action === "composio.connected").map((row) => [row.principalId, row.detail]),
+    [["alice", "ca_test"]],
+    "the connection that binds an outside account to this person names them",
+  );
   assert.equal((await f.deps.composioReturns!.entries()).length, 0);
   assert.deepEqual(
     f.audits.filter((e) => e.action.startsWith("composio.conn")).map((e) => [e.action, e.resource]),
@@ -865,12 +877,57 @@ test("connects without a return page are still audited on completion, and failed
   );
 });
 
-test("a token whose run has ended keeps its connection access", async () => {
+test("finished runs and stale lease capabilities cannot reuse backend connection access", async () => {
+  for (const patch of [
+    { runId: undefined },
+    { runLeaseToken: "stale" },
+    { runAttempt: 2 },
+    { threadRef: undefined },
+    { threadRef: "another" },
+  ]) {
+    const f = fixture();
+    await f.own();
+    assert.equal((await f.invoke("/v1/composio/execute", execution, null, { ...privateCap, ...patch })).status, 403);
+    assert.equal(f.calls.length, 0);
+  }
   const f = fixture();
   await f.own();
   f.deps.runs = { get: async () => ({ status: "done" }) } as unknown as ServerDeps["runs"];
-  f.replies.push({ items: [] });
-  assert.equal((await f.invoke("/v1/composio/connections", undefined, null, privateCap)).status, 200);
+  assert.equal((await f.invoke("/v1/composio/connections", undefined, null, privateCap)).status, 403);
+  assert.equal(f.calls.length, 0);
+});
+
+test("ending the run during account lookup prevents execution", async () => {
+  const f = fixture();
+  await f.own();
+  const original = f.deps.composioFetch!;
+  f.deps.composioFetch = async (...args) => {
+    const response = await original(...args);
+    f.deps.runs = { get: async () => ({ status: "done" }) } as unknown as ServerDeps["runs"];
+    return response;
+  };
+  f.replies.push(aliceAccount, gmailTool);
+  assert.equal((await f.invoke("/v1/composio/execute", execution, null, privateCap)).status, 403);
+  assert.equal(f.calls.length, 2);
+  assert.ok(f.calls.every((call) => call.init?.method === "GET"));
+});
+
+test("ending the run during account lookup prevents disconnecting", async () => {
+  const f = fixture();
+  await f.own();
+  const original = f.deps.composioFetch!;
+  f.deps.composioFetch = async (...args) => {
+    const response = await original(...args);
+    f.deps.runs = { get: async () => ({ status: "done" }) } as unknown as ServerDeps["runs"];
+    return response;
+  };
+  f.replies.push(aliceAccount);
+  assert.equal((await f.invoke("/v1/composio/disconnect", { accountId: "ca_alice" }, null, privateCap)).status, 403);
+  assert.deepEqual(
+    f.calls.map((call) => call.init?.method),
+    ["GET"],
+  );
+  assert.equal((await f.deps.approvals!.entries()).length, 0);
 });
 
 test("shared org connections recheck grants for every audience member", async () => {
@@ -1089,7 +1146,7 @@ test("linked identities retain provider accounts and Slack status until unlinked
   const { installPrincipalLinks } = await import("../src/directory/person.ts");
   const f = fixture();
   await f.shared();
-  f.deps.principalLinks = createPrincipalLinkService(testUserStore(), testAdvisoryLock());
+  f.deps.principalLinks = createPrincipalLinkService(testUserStore(), testAdvisoryLock(f.database));
   f.deps.slackAccounts = testMap();
   installPrincipalLinks(f.deps.principalLinks);
   const canonical = composioUserId(orgId(), "alice");
@@ -1226,6 +1283,10 @@ test("Slack replies use only the viewer's verified user connection and server-si
     name: "Alice",
     speakerId: "alice",
   });
+  assert.deepEqual(
+    f.audits.filter((a) => a.action === "slack.reply").map((a) => [a.principalId, a.resource, a.detail]),
+    [["alice", "C123", "123.789"]],
+  );
   const request = JSON.parse(String(f.calls.at(-1)!.init!.body));
   assert.equal(request.connected_account_id, "ca_alice");
   assert.equal(request.endpoint, "https://slack.com/api/chat.postMessage");
@@ -1246,6 +1307,7 @@ test("Slack reply status verifies personal access without posting or checking th
   assert.equal((await f.invoke("/v1/composio/slack/reply-status", f.message)).data.connected, true);
   assert.equal(f.calls.length, 2);
   assert.doesNotMatch(f.calls.map((c) => String(c.init?.body)).join("\n"), /conversations\.info|chat\.postMessage/);
+  assert.equal(f.audits.filter((a) => a.action === "slack.reply").length, 0);
 });
 
 test("Slack replies cannot target hidden sessions or accept blank messages", async () => {
@@ -1320,7 +1382,7 @@ async function nativeSlackFixture(linked = true) {
   f.deps.resolveClient = createSecretClientResolver(
     createEnvSecretSource({ SLACK_OAUTH_CLIENT_ID: "native-client", SLACK_OAUTH_CLIENT_SECRET: "native-secret" }),
   );
-  f.deps.directory = createPostgresDirectoryStore(testDatabaseUrl());
+  f.deps.directory = createPostgresDirectoryStore(f.database);
   await f.deps.directory.replace([{ principalId: "alice", slackId: "U123", displayName: "Alice", type: "internal" }]);
   f.deps.slackEnvBotToken = "workspace-bot";
   f.deps.slackEnvTenant = tenant.id;
@@ -1473,6 +1535,35 @@ test("Slack reply failures redact both provider credentials from diagnostics", a
   assert.equal((await native.invoke("/v1/composio/slack/reply", native.message)).status, 502);
   assert.match(logged.join("\n"), /provider rejected/);
   assert.doesNotMatch(logged.join("\n"), /private-key|alice-user/);
+});
+
+test("finishing a Slack link while impersonating is refused and links nothing", async () => {
+  const { f, slackAccounts, installPrincipalLinks, canonicalPerson } = await slackLinkFixture();
+  try {
+    f.link();
+    const started = await f.invoke("/v1/composio/slack/authorize", { returnTo: "/settings", state: STATE });
+    assert.equal(started.status, 200);
+    f.replies.push(
+      { id: "ca_test", user_id: composioUserId(orgId(), "alice"), toolkit: { slug: "slack" }, status: "ACTIVE" },
+      { data: { ok: true, user_id: "U123", team_id: "T123", user: "alice", team: "Acme" } },
+      { items: [] },
+    );
+    const callsBefore = f.calls.length;
+    const refused = await f.invoke(
+      "/v1/composio/slack/complete",
+      { ticket: started.data.ticket },
+      "alice",
+      undefined,
+      true,
+    );
+    assert.equal(refused.status, 403);
+    assert.equal(refused.data.error, "link_unavailable");
+    assert.equal(canonicalPerson("work@example.test"), "work@example.test");
+    assert.equal(f.calls.length, callsBefore);
+    assert.equal(await slackAccounts.get("alice"), null);
+  } finally {
+    installPrincipalLinks(null);
+  }
 });
 
 test("apps a connector serves elsewhere link to their own connect page and report that connector's status", async () => {

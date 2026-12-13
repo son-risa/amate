@@ -135,6 +135,7 @@ test("persona deletes, attaches and detaches are audited with the grants they re
       `persona.credential.attach ${dropped} alice -`,
       `persona.credential.attach ${first} alice -`,
       `persona.credential.attach ${second} alice -`,
+      `persona.create ${id} alice -`,
       `persona.credential.detach ${dropped} alice -`,
       `persona.delete ${id} alice -`,
     ].sort(),

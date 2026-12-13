@@ -16,13 +16,16 @@ import {
   channelSurfaceUrl,
   channelWelcomeMessage,
   surfaceHeaderText,
-  headerUpdate,
+  createDmTopicRetirer,
   isSurfaceHeaderMessage,
   findHeaderPin,
   createSurfaceHeaderEnsurer,
   scopeSurfaceUrl,
   onBotJoinedChannel,
 } from "../src/slack/lib.ts";
+import { SUPPORTED_LANGUAGES, translator } from "../src/util/i18n.ts";
+
+const EN = translator("en");
 
 test("slackReplyArgs keeps channel replies thread-only and never broadcasts them", () => {
   assert.deepEqual(slackReplyArgs("C1", "reply", "123.45", { threadOnly: true, appPersonaId: undefined }), {
@@ -301,8 +304,8 @@ test("channelSurfaceUrl builds the context deep link and degrades when unset", (
 
 test("channelWelcomeMessage includes the link when present, omits it cleanly when not", () => {
   const url = channelSurfaceUrl(WEB_BASE, "C1")!;
-  assert.ok(channelWelcomeMessage(url).includes(url));
-  const linkless = channelWelcomeMessage(undefined);
+  assert.ok(channelWelcomeMessage(EN, url).includes(url));
+  const linkless = channelWelcomeMessage(EN, undefined);
   assert.ok(!linkless.includes("http"));
   assert.ok(linkless.length > 0);
 });
@@ -312,6 +315,7 @@ test("onBotJoinedChannel: posts welcome with the deep link and asks the ensurer 
   let synced = 0;
   const ensured: string[] = [];
   await onBotJoinedChannel({
+    t: EN,
     client,
     channel: "C123",
     joinerUserId: BOT,
@@ -334,6 +338,7 @@ test("onBotJoinedChannel: ignores a human joining (only the bot itself triggers 
   const { client, calls } = fakeJoinClient();
   let synced = 0;
   await onBotJoinedChannel({
+    t: EN,
     client,
     channel: "C123",
     joinerUserId: "UHUMAN",
@@ -352,6 +357,7 @@ test("onBotJoinedChannel: an ensureHeader failure is swallowed and never blocks 
   let synced = 0;
   await assert.doesNotReject(
     onBotJoinedChannel({
+      t: EN,
       client,
       channel: "C123",
       joinerUserId: BOT,
@@ -374,6 +380,7 @@ test("onBotJoinedChannel: a welcome-post failure still runs the directory sync",
   let synced = 0;
   await assert.doesNotReject(
     onBotJoinedChannel({
+      t: EN,
       client,
       channel: "C123",
       joinerUserId: BOT,
@@ -392,6 +399,7 @@ test("onBotJoinedChannel: stays silent in an externally-shared (Slack Connect) c
   const { client, calls } = fakeJoinClient({ extShared: true });
   let synced = 0;
   await onBotJoinedChannel({
+    t: EN,
     client,
     channel: "C123",
     joinerUserId: BOT,
@@ -410,6 +418,7 @@ test("onBotJoinedChannel: welcomes a normal internal channel and hands the pinne
   let synced = 0;
   const ensured: string[] = [];
   await onBotJoinedChannel({
+    t: EN,
     client,
     channel: "C123",
     joinerUserId: BOT,
@@ -611,17 +620,31 @@ test("postWithVerify: threaded post verifies via conversations.replies", async (
 
 test("surfaceHeaderText names the model and the context link without branding — degrading gracefully", () => {
   assert.equal(
-    surfaceHeaderText({ modelName: "Claude Opus 4.8" }, "https://claw.acme.dev/contexts?scope=channel%3AC1"),
-    "Using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
+    surfaceHeaderText(
+      EN,
+      { agentLabel: "Quartermaster", modelName: "Claude Opus 4.8" },
+      "https://claw.acme.dev/contexts?scope=channel%3AC1",
+    ),
+    "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
   );
-  assert.equal(surfaceHeaderText({ modelName: "Claude Opus 4.8" }, undefined), "Using Claude Opus 4.8 here.");
-  assert.equal(surfaceHeaderText({}, "https://claw.acme.dev"), "<https://claw.acme.dev|More settings>");
-  assert.equal(surfaceHeaderText({ modelName: "  " }, "  "), undefined);
+  assert.equal(
+    surfaceHeaderText(EN, { agentLabel: "QM", modelName: "Claude Opus 4.8" }, undefined),
+    "QM is using Claude Opus 4.8 here.",
+  );
+  assert.equal(
+    surfaceHeaderText(EN, { modelName: "Claude Opus 4.8" }, undefined),
+    "Using Claude Opus 4.8 here.",
+    "an unbranded deployment keeps the bare model line",
+  );
+  assert.equal(surfaceHeaderText(EN, {}, "https://claw.acme.dev"), "<https://claw.acme.dev|More settings>");
+  assert.equal(surfaceHeaderText(EN, { agentLabel: "QM", modelName: "  " }, "  "), undefined);
 });
 
 test("isSurfaceHeaderMessage recognizes only the bot's own header shapes", () => {
-  assert.ok(isSurfaceHeaderMessage("Using Claude Opus 4.8 here. <https://claw.acme.dev|More settings>"));
-  assert.ok(isSurfaceHeaderMessage("Using Claude Opus 4.8 here."));
+  assert.ok(
+    isSurfaceHeaderMessage("Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev|More settings>"),
+  );
+  assert.ok(isSurfaceHeaderMessage("Quartermaster is using Claude Opus 4.8 here."));
   assert.ok(isSurfaceHeaderMessage("<https://claw.acme.dev|More settings>"));
   assert.ok(!isSurfaceHeaderMessage("Reminder: standup at 10"));
   assert.ok(!isSurfaceHeaderMessage(""));
@@ -633,35 +656,25 @@ test("findHeaderPin picks only the bot's own pinned header message", () => {
     { message: { ts: "1.0", user: "U0HUMAN", text: "Using X here." } },
     { message: { ts: "2.0", user: "U0BOT", text: "team norms doc" } },
     {
-      message: { ts: "3.0", user: "U0BOT", text: "Using Claude Opus 4.8 here. <https://claw.acme.dev|More settings>" },
+      message: {
+        ts: "3.0",
+        user: "U0BOT",
+        text: "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev|More settings>",
+      },
     },
   ];
   assert.deepEqual(findHeaderPin(items, "U0BOT"), {
     ts: "3.0",
-    text: "Using Claude Opus 4.8 here. <https://claw.acme.dev|More settings>",
+    text: "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev|More settings>",
   });
   assert.equal(findHeaderPin(items, "U0OTHER"), undefined);
   assert.equal(findHeaderPin(undefined, "U0BOT"), undefined);
 });
 
-test("headerUpdate rewrites only an empty or self-authored header", () => {
-  const BOT = "U0BOT";
-  const desired = "Using Claude Opus 4.8 here. <https://claw.acme.dev|More settings>";
-  assert.equal(headerUpdate(undefined, BOT, desired), "set");
-  assert.equal(headerUpdate({ value: "" }, BOT, desired), "set");
-  assert.equal(headerUpdate({ value: "Model: Claude Sonnet 5", creator: BOT }, BOT, desired), "set");
-  assert.equal(headerUpdate({ value: desired, creator: BOT }, BOT, desired), "skip");
-  assert.equal(headerUpdate({ value: "my own notes", creator: "U0HUMAN" }, BOT, desired), "skip");
-  assert.equal(
-    headerUpdate({ value: "Using Claude Opus 4.8 here. <https://claw.acme.dev>", creator: BOT }, BOT, desired),
-    "skip",
-  );
-});
-
 function headerHarness(
   existing?: { value?: string; creator?: string },
   model = "Claude Opus 4.8",
-  kind: "dm" | "channel" = "dm",
+  kind: "dm" | "channel" = "channel",
   pinnedText?: string,
 ) {
   const calls = {
@@ -723,7 +736,8 @@ function headerHarness(
   };
   const flags = { channelPinEnabled: true };
   const raw = createSurfaceHeaderEnsurer({
-    headerFacts: async () => ({ modelName: model }),
+    t: EN,
+    headerFacts: async () => ({ agentLabel: "Quartermaster", modelName: model }),
     channelPinEnabled: async () => flags.channelPinEnabled,
     chatWebUrl: "https://claw.acme.dev",
     ids: { botUserId: "U0BOT" },
@@ -737,19 +751,29 @@ function headerHarness(
   return { client, calls, ensure, flush, read: () => current, readPin: () => pinned, scope, flags };
 }
 
-test("surface header ensurer writes the header once, then goes quiet", async () => {
+test("surface header ensurer pins the header once, then goes quiet", async () => {
   const h = headerHarness();
-  h.ensure(h.client, "D1");
+  h.flags.channelPinEnabled = true;
+  h.ensure(h.client, "C1", { pinNew: true });
   await h.flush();
-  assert.equal(h.calls.set, 1);
-  assert.equal(
-    h.read()?.value,
-    `Using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=${encodeURIComponent(personalScope("josh@acme.dev"))}|More settings>`,
-  );
-  h.ensure(h.client, "D1");
+  assert.deepEqual(h.calls.posted, [
+    "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
+  ]);
+  assert.deepEqual(h.calls.pinned, ["99.0"]);
+  h.ensure(h.client, "C1", { pinNew: true });
   await h.flush();
-  assert.equal(h.calls.info, 1, "the settled memo spares a steady-state DM both calls");
-  assert.equal(h.calls.set, 1);
+  assert.equal(h.calls.info, 1, "the settled memo spares a steady-state channel both calls");
+  assert.equal(h.calls.posted.length, 1);
+});
+
+test("a DM never gets a header — Slack announces a topic change to the conversation", async () => {
+  const h = headerHarness(undefined, "Claude Opus 4.8", "dm");
+  h.flags.channelPinEnabled = true;
+  h.ensure(h.client, "D1", { pinNew: true });
+  await h.flush();
+  assert.equal(h.calls.info, 0, "a DM is left alone before any call is made");
+  assert.equal(h.calls.set, 0);
+  assert.deepEqual(h.calls.posted, []);
 });
 
 test("surface header ensurer collapses a burst on one channel into a single write", async () => {
@@ -762,19 +786,29 @@ test("surface header ensurer collapses a burst on one channel into a single writ
         await new Promise((r) => setTimeout(r, 5));
         return { channel: {} };
       },
-      setTopic: async () => {
+      setPurpose: async () => {
         sets += 1;
         return {};
       },
     },
+    chat: {
+      postMessage: async () => {
+        sets += 1;
+        return { ts: "1.0" };
+      },
+      update: async () => ({}),
+      delete: async () => ({}),
+    },
+    pins: { list: async () => ({ items: [] }), add: async () => ({}), remove: async () => ({}) },
   };
   const ensure = createSurfaceHeaderEnsurer({
+    t: EN,
     headerFacts: async () => ({ modelName: "Claude Opus 4.8" }),
     channelPinEnabled: async () => true,
     chatWebUrl: "https://claw.acme.dev",
     ids: { botUserId: "U0BOT" },
   });
-  for (let i = 0; i < 5; i++) ensure(client as any, "D1", "personal:user.one@acme.dev", "dm");
+  for (let i = 0; i < 5; i++) ensure(client as any, "C1", "channel:C1", "channel", { pinNew: true });
   await new Promise((r) => setTimeout(r, 60));
   assert.equal(infos, 1, "the in-flight guard spares the concurrent probes");
   assert.equal(sets, 1);
@@ -810,7 +844,8 @@ test("a model change during an in-flight ensure is re-run, not dropped", async (
     },
   };
   const ensure = createSurfaceHeaderEnsurer({
-    headerFacts: async () => ({ modelName: model }),
+    t: EN,
+    headerFacts: async () => ({ agentLabel: "Quartermaster", modelName: model }),
     channelPinEnabled: async () => true,
     chatWebUrl: "https://claw.acme.dev",
     ids: { botUserId: "U0BOT" },
@@ -821,16 +856,17 @@ test("a model change during an in-flight ensure is re-run, not dropped", async (
   await new Promise((r) => setTimeout(r, 150));
   assert.deepEqual(
     writes.map((p) => p.split(" <")[0]),
-    ["Using Claude Opus 4.8 here.", "Using Claude Haiku 4.5 here."],
+    ["Quartermaster is using Claude Opus 4.8 here.", "Quartermaster is using Claude Haiku 4.5 here."],
     "the change that landed mid-probe still reaches the pinned header",
   );
 });
 
 test("surface header ensurer caps its per-channel memo", async () => {
   const client = {
-    conversations: { info: async () => ({ channel: {} }), setTopic: async () => ({}) },
+    conversations: { info: async () => ({ channel: {} }), setPurpose: async () => ({}) },
   };
   const ensure = createSurfaceHeaderEnsurer({
+    t: EN,
     headerFacts: async () => ({ modelName: "Claude Opus 4.8" }),
     channelPinEnabled: async () => true,
     chatWebUrl: "https://claw.acme.dev",
@@ -838,7 +874,7 @@ test("surface header ensurer caps its per-channel memo", async () => {
     maxTracked: 3,
   });
   for (let i = 0; i < 10; i++) {
-    ensure(client as any, `D${i}`, "personal:user.one@acme.dev", "dm");
+    ensure(client as any, `C${i}`, "channel:CSHARED", "channel");
     await new Promise((r) => setTimeout(r, 2));
   }
   let reprobed = 0;
@@ -848,10 +884,12 @@ test("surface header ensurer caps its per-channel memo", async () => {
         reprobed += 1;
         return { channel: {} };
       },
-      setTopic: async () => ({}),
+      setPurpose: async () => ({}),
     },
+    chat: { postMessage: async () => ({ ts: "1.0" }), update: async () => ({}), delete: async () => ({}) },
+    pins: { list: async () => ({ items: [] }), add: async () => ({}), remove: async () => ({}) },
   };
-  ensure(spy as any, "D0", "personal:user.one@acme.dev", "dm");
+  ensure(spy as any, "C0", "channel:CSHARED", "channel");
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(reprobed, 1, "an evicted channel is re-probed, so the map cannot grow forever");
 });
@@ -862,7 +900,7 @@ test("surface header ensurer posts and pins a channel's header message when aske
   await h.flush();
   assert.equal(h.calls.set, 0, "a channel's topic and description are left alone");
   assert.deepEqual(h.calls.posted, [
-    "Using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
+    "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
   ]);
   assert.deepEqual(h.calls.pinned, ["99.0"], "the posted header message is pinned");
 });
@@ -872,15 +910,15 @@ test("surface header ensurer updates an existing pinned header in place instead 
     undefined,
     "Claude Haiku 4.5",
     "channel",
-    "Using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
+    "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
   );
   h.ensure(h.client, "C1");
   await h.flush();
   assert.deepEqual(h.calls.posted, [], "no new message when a pinned header already exists");
   assert.deepEqual(h.calls.updated, [
-    "Using Claude Haiku 4.5 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
+    "Quartermaster is using Claude Haiku 4.5 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
   ]);
-  assert.equal(h.readPin()?.text.startsWith("Using Claude Haiku 4.5"), true);
+  assert.equal(h.readPin()?.text.startsWith("Quartermaster is using Claude Haiku 4.5"), true);
 });
 
 test("the pinned header is off by default — join creates nothing until the scope opts in", async () => {
@@ -908,6 +946,7 @@ test("the pinned header is off by default — join creates nothing until the sco
     conversations: { info: async () => ({ channel: {} }), setTopic: async () => ({}) },
   };
   const ensure = createSurfaceHeaderEnsurer({
+    t: EN,
     headerFacts: async () => ({ modelName: "Claude Opus 4.8" }),
     chatWebUrl: "https://claw.acme.dev",
     ids: { botUserId: "U0BOT" },
@@ -922,7 +961,7 @@ test("disabling the toggle unpins and deletes the bot's header message", async (
     undefined,
     "Claude Opus 4.8",
     "channel",
-    "Using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
+    "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
   );
   h.flags.channelPinEnabled = false;
   h.ensure(h.client, "C1");
@@ -943,17 +982,9 @@ test("re-enabling the toggle re-creates the pinned header on the next create-fla
   h.ensure(h.client, "C1", { pinNew: true });
   await h.flush();
   assert.deepEqual(h.calls.posted, [
-    "Using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
+    "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev/contexts?scope=channel%3AC1|More settings>",
   ]);
   assert.deepEqual(h.calls.pinned, ["99.0"]);
-});
-
-test("a DM topic ignores the channel toggle entirely", async () => {
-  const h = headerHarness();
-  h.flags.channelPinEnabled = false;
-  h.ensure(h.client, "D1");
-  await h.flush();
-  assert.equal(h.calls.set, 1, "the DM topic is still written with the toggle off");
 });
 
 test("surface header ensurer never posts into an existing channel without the create flag", async () => {
@@ -995,6 +1026,7 @@ test("surface header ensurer writes no channel header where an external member c
       },
     };
     const ensure = createSurfaceHeaderEnsurer({
+      t: EN,
       headerFacts: async () => ({ modelName: "Claude Opus 4.8" }),
       channelPinEnabled: async () => true,
       chatWebUrl: "https://claw.acme.dev",
@@ -1026,6 +1058,7 @@ test("surface header ensurer never edits a pinned message the bot does not own",
     },
   };
   const ensure = createSurfaceHeaderEnsurer({
+    t: EN,
     headerFacts: async () => ({ modelName: "Claude Opus 4.8" }),
     channelPinEnabled: async () => true,
     chatWebUrl: "https://claw.acme.dev",
@@ -1059,16 +1092,9 @@ test("scopeSurfaceUrl deep-links each context to its own context page", () => {
   assert.equal(scopeSurfaceUrl("https://claw.acme.dev", ""), undefined);
 });
 
-test("surface header ensurer never clobbers a human-written topic", async () => {
-  const h = headerHarness({ value: "standup notes", creator: "U0HUMAN" });
-  h.ensure(h.client, "D1");
-  await h.flush();
-  assert.equal(h.calls.set, 0);
-  assert.equal(h.read()?.value, "standup notes");
-});
-
 test("surface header ensurer swallows a Slack failure instead of surfacing it to the turn", async () => {
   const ensure = createSurfaceHeaderEnsurer({
+    t: EN,
     headerFacts: async () => {
       throw new Error("core unreachable");
     },
@@ -1077,6 +1103,96 @@ test("surface header ensurer swallows a Slack failure instead of surfacing it to
   });
   assert.doesNotThrow(() => ensure({} as any, "D1", "personal:user.one@acme.dev", "dm"));
   for (let i = 0; i < 12; i++) await Promise.resolve();
+});
+
+function topicHarness(topic?: { value?: string; creator?: string }) {
+  const calls: string[] = [];
+  const client = {
+    conversations: {
+      info: async () => ({ channel: topic ? { topic } : {} }),
+      setTopic: async ({ topic: value }: { channel: string; topic: string }) => {
+        calls.push(value);
+        return {};
+      },
+    },
+  };
+  const retire = createDmTopicRetirer({ ids: { botUserId: "U0BOT" } });
+  const flush = async (): Promise<void> => {
+    for (let i = 0; i < 12; i++) await Promise.resolve();
+  };
+  return { client, calls, retire, flush };
+}
+
+test("a DM topic the bot wrote in an older deploy is cleared, once", async () => {
+  const h = topicHarness({ value: "Quartermaster is using Claude Opus 4.8 here.", creator: "U0BOT" });
+  h.retire(h.client as never, "D1");
+  await h.flush();
+  assert.deepEqual(h.calls, [""], "the stale topic is removed");
+
+  h.retire(h.client as never, "D1");
+  await h.flush();
+  assert.equal(h.calls.length, 1, "a DM is only visited once per process");
+});
+
+test("a DM topic a person wrote is left alone", async () => {
+  const h = topicHarness({ value: "standup notes", creator: "U0HUMAN" });
+  h.retire(h.client as never, "D2");
+  await h.flush();
+  assert.deepEqual(h.calls, []);
+});
+
+test("a DM with no topic costs no write", async () => {
+  const h = topicHarness();
+  h.retire(h.client as never, "D3");
+  await h.flush();
+  assert.deepEqual(h.calls, []);
+});
+
+test("a DM topic Slack refused to clear is tried again on the next turn", async () => {
+  let calls = 0;
+  let fail = true;
+  const client = {
+    conversations: {
+      info: async () => ({ channel: { topic: { value: "stale", creator: "U0BOT" } } }),
+      setTopic: async () => {
+        calls += 1;
+        if (fail) throw new Error("ratelimited");
+        return {};
+      },
+    },
+  };
+  const retire = createDmTopicRetirer({ ids: { botUserId: "U0BOT" } });
+  const flush = async (): Promise<void> => {
+    for (let i = 0; i < 12; i++) await Promise.resolve();
+  };
+
+  retire(client as never, "D9");
+  await flush();
+  assert.equal(calls, 1);
+
+  fail = false;
+  retire(client as never, "D9");
+  await flush();
+  assert.equal(calls, 2, "a failure does not burn the one attempt this DM gets");
+
+  retire(client as never, "D9");
+  await flush();
+  assert.equal(calls, 2, "once it succeeds the DM is left alone");
+});
+
+test("a header pinned in one language is still recognized after the instance switches languages", () => {
+  const english = "Quartermaster is using Claude Opus 4.8 here. <https://claw.acme.dev|More settings>";
+  const japanese = translator("ja")("{agent} is using {model} here.", {
+    agent: "Quartermaster",
+    model: "Claude Opus 4.8",
+  });
+  assert.ok(isSurfaceHeaderMessage(english), "the English pin an earlier deploy left behind");
+  assert.ok(isSurfaceHeaderMessage(japanese), "the Japanese pin this deploy writes");
+  assert.ok(!isSurfaceHeaderMessage("Reminder: standup at 10"));
+  for (const language of SUPPORTED_LANGUAGES) {
+    const t = translator(language);
+    assert.ok(isSurfaceHeaderMessage(`<https://claw.acme.dev|${t("More settings")}>`), language);
+  }
 });
 
 test("postWithVerify: a reply over Slack's server-split threshold becomes sequential parts with derived marker keys", async () => {

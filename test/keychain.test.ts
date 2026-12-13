@@ -24,6 +24,7 @@ import {
 } from "../src/credentials/keychain.ts";
 import { type DurableMap, type DurableMapSelect } from "../src/persistence/durable-map.ts";
 import { envKey } from "../src/credentials/connector-token.ts";
+import { registerConnectorCredentials, type CredentialCatalog } from "../src/core/orchestrator/credential-catalog.ts";
 import { deriveConnectorKey } from "../src/connectors/connector-client-store.ts";
 import { hashId } from "../src/util/crypto.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS, type CapabilityClaims } from "../src/auth/capability-token.ts";
@@ -33,13 +34,17 @@ import { testConfig } from "./support/test-config.ts";
 import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { materializeGrant } from "./support/materialize-grant.ts";
 import { testAdvisoryLock, testMap, testDatabaseUrl } from "./support/test-database.ts";
+import { testTenant } from "./support/test-tenant.ts";
 import { createPostgresReplayDedupe } from "../src/auth/replay-dedupe.ts";
+import { signRequest } from "../src/auth/source-auth.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
+import { signOffs } from "./support/signed-off-action.ts";
 
 const KEY = deriveConnectorKey("keychain-test-key");
 
 function kc(now?: () => number): Keychain {
   return createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),
@@ -109,6 +114,7 @@ test("listing and per-owner reads use the store's projected select and never a f
     },
   };
   const k = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds,
     grants: testMap(),
@@ -238,6 +244,7 @@ test("concurrent materialization consumes a once grant exactly once", async () =
 test("legacy retry grants remain consumed and invalidate prepared uses", async () => {
   const grants = testMap<KeychainGrant>();
   const k = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants,
@@ -305,7 +312,14 @@ test("materializeOwnById: the owner's own credential needs no grant — scope, o
 test("a grant row pointing at a broker credential cannot materialize (defense in depth)", async () => {
   const creds = testMap<import("../src/credentials/keychain.ts").KeychainCredential>();
   const grants = testMap<import("../src/credentials/keychain.ts").KeychainGrant>();
-  const k = createKeychain({ lock: testAdvisoryLock(), creds, grants, asks: testMap(), key: KEY });
+  const k = createKeychain({
+    ownerActive: async () => true,
+    lock: testAdvisoryLock(),
+    creds,
+    grants,
+    asks: testMap(),
+    key: KEY,
+  });
   const ORG = scopeId("org", "default-org");
   await k.setServiceCredential(ORG, { slug: "serp", name: "SERP", secret: "s3", host: "api.serper.dev" });
   const broker = (await creds.all()).find((c) => c.kind === "broker")!;
@@ -336,6 +350,7 @@ describe("connectors are grantable like any keychain record", () => {
   type Rec = import("../src/credentials/keychain.ts").KeychainCredential;
   function kcWithRefresh(freshToken: string): Keychain {
     return createKeychain({
+      ownerActive: async () => true,
       lock: testAdvisoryLock(),
       creds: testMap<Rec>(),
       grants: testMap(),
@@ -506,7 +521,14 @@ describe("connectors are grantable like any keychain record", () => {
 test("a save keeps a writer lease claimed while the save runs", async () => {
   const creds = testMap<KeychainCredential>();
   const keychain = (map: DurableMap<KeychainCredential>) =>
-    createKeychain({ lock: testAdvisoryLock(), creds: map, grants: testMap(), asks: testMap(), key: KEY });
+    createKeychain({
+      ownerActive: async () => true,
+      lock: testAdvisoryLock(),
+      creds: map,
+      grants: testMap(),
+      asks: testMap(),
+      key: KEY,
+    });
   const k = keychain(creds);
   const { id } = await k.save(GH);
   const writer = { holder: "A", until: Date.now() + 60_000 };
@@ -520,7 +542,14 @@ test("a save keeps a writer lease claimed while the save runs", async () => {
 
 test("revoking a once-grant that is claimed mid-revoke keeps it used", async () => {
   const grants = testMap<KeychainGrant>();
-  const k = createKeychain({ lock: testAdvisoryLock(), creds: testMap(), grants, asks: testMap(), key: KEY });
+  const k = createKeychain({
+    ownerActive: async () => true,
+    lock: testAdvisoryLock(),
+    creds: testMap(),
+    grants,
+    asks: testMap(),
+    key: KEY,
+  });
   const cred = await k.save(GH);
   const grant = await k.createGrant({
     credentialId: cred.id,
@@ -740,6 +769,7 @@ test("materializeOwn skips a row that doesn't decrypt under the current key inst
   const creds = testMap<import("../src/credentials/keychain.ts").KeychainCredential>();
   const OTHER = deriveConnectorKey("a-different-master-key");
   const writer = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds,
     grants: testMap(),
@@ -749,6 +779,7 @@ test("materializeOwn skips a row that doesn't decrypt under the current key inst
   await writer.save({ ownerId: "U1", service: "stripe", secret: "sk_bad", envKey: "STRIPE_KEY" });
 
   const reader = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds,
     grants: testMap(),
@@ -770,6 +801,7 @@ test("single-grant materialize surfaces a 422 (not a raw crypto 500) when the ro
   const grants = testMap<import("../src/credentials/keychain.ts").KeychainGrant>();
   const OTHER = deriveConnectorKey("a-different-master-key");
   const writer = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds,
     grants,
@@ -778,7 +810,14 @@ test("single-grant materialize surfaces a 422 (not a raw crypto 500) when the ro
   });
   const cred = await writer.save({ ownerId: "U1", service: "stripe", secret: "sk_bad", envKey: "STRIPE_KEY" });
 
-  const reader = createKeychain({ lock: testAdvisoryLock(), creds, grants, asks: testMap(), key: KEY });
+  const reader = createKeychain({
+    ownerActive: async () => true,
+    lock: testAdvisoryLock(),
+    creds,
+    grants,
+    asks: testMap(),
+    key: KEY,
+  });
   const grant = await reader.createGrant({
     credentialId: cred.id,
     ownerId: "U1",
@@ -889,6 +928,7 @@ test("multi-input login: re-save upserts the same slot, and unique/non-empty fie
 test("back-compat: a legacy record carrying a plaintext username still materializes the paired env var", async () => {
   const creds = testMap<import("../src/credentials/keychain.ts").KeychainCredential>();
   const k = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds,
     grants: testMap(),
@@ -1323,6 +1363,42 @@ describe("/v1/keychain routes (capability-authed)", () => {
     assert.equal(body.grants.find((entry: any) => entry.id === grant!.id)?.status, "active");
     assert.ok(!JSON.stringify(body).includes("never-return-this-connector"));
   });
+
+  it("deleting a credential needs a capability token and never reaches another person's credential", async (t) => {
+    const signOff = signOffs({ getItems: built.sessions.getItems.bind(built.sessions) });
+    t.mock.method(built.sessions, "getItems", signOff.sessions.getItems);
+    const saved = await post(
+      "/v1/keychain/credentials",
+      { service: "linear", secret: "lin_del_owner" },
+      await capFor("DEL_OWNER"),
+    );
+    assert.equal(saved.status, 200);
+    const { credential } = (await saved.json()) as any;
+    const path = `/v1/keychain/credentials/${credential.id}`;
+    const remove = (cap?: string, approved: Record<string, string> = {}) => {
+      const ts = Math.floor(Date.now() / 1000);
+      return fetch(`${base}${path}`, {
+        method: "DELETE",
+        headers: cap
+          ? { "x-agent-capability": cap, ...approved }
+          : { "x-timestamp": String(ts), "x-signature": signRequest(SECRET, ts, `DELETE\n${path}\n`) },
+      });
+    };
+    const signedOff = async (actorId: string) => {
+      const run = { ...liveRunClaims(actorId), sessionId: `dm:${actorId}` };
+      const approved = signOff.approve({ actorId, ...run }, { method: "DELETE", path, body: {} });
+      return remove(await capFor(actorId, undefined, run), approved);
+    };
+    assert.equal((await remove()).status, 401);
+    assert.equal((await signedOff("DEL_OTHER")).status, 404);
+    const kept = (await (await get("/v1/keychain/credentials", await capFor("DEL_OWNER"))).json()) as any;
+    assert.deepEqual(
+      kept.credentials.map((c: any) => c.id),
+      [credential.id],
+    );
+    assert.equal((await signedOff("DEL_OWNER")).status, 200);
+  });
+
   it("an owner's fire replaces their saved login, but work a bot started cannot", async () => {
     const owner = "RELOGIN_OWNER";
     const later = await capFor(owner, undefined, {
@@ -1364,6 +1440,15 @@ describe("/v1/keychain routes (capability-authed)", () => {
     assert.equal(await release("a"), 200);
     assert.equal(await claim("b", Date.now() - 1), 200);
     assert.equal(await claim("c"), 200);
+    const rows = (await built.auditLog.events(testTenant))
+      .filter((e) => e.action.startsWith("keychain.writer.") && e.resource === credential.id)
+      .map((e) => [e.action, e.principalId]);
+    assert.deepEqual(rows, [
+      ["keychain.writer.claim", owner],
+      ["keychain.writer.release", owner],
+      ["keychain.writer.claim", owner],
+      ["keychain.writer.claim", owner],
+    ]);
   });
 });
 
@@ -1492,6 +1577,7 @@ test("prepared grants reject credential rotation without consuming a single use"
 test("connector refresh during preparation binds the refreshed version and later rotation invalidates it", async () => {
   let refreshes = 0;
   const k = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),
@@ -1559,6 +1645,7 @@ test("Composio keys remain backend-only across all materialization paths includi
 test("manifest timestamps stay stable until credentials and pending asks actually expire", async () => {
   let now = Date.parse("2030-01-01T00:00:00Z");
   const k = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),
@@ -1801,6 +1888,84 @@ test("granted connector keeps account and refresh semantics when owner is absent
   ).text;
   assert.match(rendered, /### U_OWNER\n- `[^`]+` — Google \(company\); env `VAULT_TOKEN_GMAIL_GOOGLEAPIS_COM`$/);
   assert.doesNotMatch(rendered, /expired|Not granted|refresh-token|old-token/);
+});
+
+test("a brokered mail connector names the broker session the computer holds, not a provider token it never gets", () => {
+  const rendered = renderKeychainManifest({
+    scopeId: personalScope("U1"),
+    conversationKind: "dm",
+    actorId: "U1",
+    members: [{ id: "U1" }],
+    entriesByOwner: new Map(),
+    connectorsByOwner: new Map([
+      [
+        "U1",
+        [{ credentialId: "c1", ownerId: "U1", host: "graph.microsoft.com", connected: true, needsReconnect: false }],
+      ],
+    ]),
+    scopeGrants: [],
+    execution: [
+      { handle: "connector:graph.microsoft.com:default", ownerId: "U1", credentialId: "c1", description: "" },
+    ],
+  }).text;
+  assert.match(rendered, /`connector:graph\.microsoft\.com:default` — .*env `MAIL_BROKER_TOKEN_GRAPH_MICROSOFT_COM`/);
+  assert.doesNotMatch(rendered, /VAULT_TOKEN_GRAPH_MICROSOFT_COM/);
+  assert.match(rendered, /never to the provider/);
+});
+
+test("a credential list without a brokered mail connector does not spend the broker sentence every turn", () => {
+  const rendered = renderKeychainManifest({
+    scopeId: personalScope("U1"),
+    conversationKind: "dm",
+    actorId: "U1",
+    members: [{ id: "U1" }],
+    entriesByOwner: new Map(),
+    connectorsByOwner: new Map([
+      [
+        "U1",
+        [{ credentialId: "c1", ownerId: "U1", host: "gmail.googleapis.com", connected: true, needsReconnect: false }],
+      ],
+    ]),
+    scopeGrants: [],
+    execution: [
+      { handle: "connector:gmail.googleapis.com:default", ownerId: "U1", credentialId: "c1", description: "" },
+    ],
+  }).text;
+  assert.match(rendered, /env `VAULT_TOKEN_GMAIL_GOOGLEAPIS_COM`/);
+  assert.doesNotMatch(rendered, /mail broker/);
+});
+
+test("an operator fallback for brokered mail names the broker session, not a provider token", async () => {
+  const lines: string[] = [];
+  const catalog = {
+    deps: {
+      connectorTokens: {
+        listConnectorsByOwners: async () => new Map([["U1", []]]),
+        operatorFallbackHosts: ["graph.microsoft.com"],
+      },
+    },
+    input: {},
+    actor: { id: "U1" },
+    conversation: {},
+    scopeId: personalScope("U1"),
+    external: false,
+    strictReadOnly: false,
+    ownCredentialsAllowed: true,
+    authorizeOwnerCredentials: async () => {},
+  } as unknown as CredentialCatalog;
+  await registerConnectorCredentials(
+    catalog,
+    (_credential, description) => {
+      lines.push(description);
+    },
+    () => {
+      throw new Error("not resolved");
+    },
+  );
+  const graph = lines.filter((line) => line.startsWith("graph.microsoft.com"));
+  assert.equal(graph.length, 1);
+  assert.match(graph[0]!, /env `MAIL_BROKER_TOKEN_GRAPH_MICROSOFT_COM`/);
+  assert.doesNotMatch(graph[0]!, /VAULT_TOKEN_/);
 });
 
 test("a connector whose refresh was rejected shows the provider's error, not just expired", () => {

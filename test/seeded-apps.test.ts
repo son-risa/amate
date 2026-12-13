@@ -12,7 +12,8 @@ import { singleProcessDeps } from "./support/single-process.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
 import { ensureSeededApp, seedFingerprint } from "../src/deploy/seeded-apps.ts";
 import type { DeployService } from "../src/deploy/deploy-service.ts";
-import { createDeployStore, type PublishedApp } from "../src/deploy/deploy-store.ts";
+import { appTitle, createDeployStore, type PublishedApp } from "../src/deploy/deploy-store.ts";
+import { translator } from "../src/util/i18n.ts";
 import { testDeployBackings } from "./support/test-database.ts";
 import type { AdvisoryLock } from "../src/persistence/advisory-lock.ts";
 import { personalScope } from "../src/types.ts";
@@ -69,7 +70,7 @@ test("a person's seeded calendar is created once, lent Google, and reset in plac
     [
       "calendar",
       personalScope("ada@example.com"),
-      "Calendar",
+      undefined,
       ["www.googleapis.com"],
       ["https://qm.example.com"],
       { QM_APP_OWNER: "ada@example.com" },
@@ -77,9 +78,12 @@ test("a person's seeded calendar is created once, lent Google, and reset in plac
   );
   assert.ok(first.paths?.includes("server.mjs") && first.paths.includes("public/app.js"));
   assert.equal((await ensureSeededApp(deps, "ada@example.com", "calendar", { signOff })).app.id, first.id);
+  assert.deepEqual([appTitle(first), appTitle(first, translator("ja"))], ["Calendar", "予定表"]);
+  assert.equal(appTitle({ ...first, displayName: "  " }, translator("ja")), "予定表");
   first.displayName = "My week";
   assert.equal((await ensureSeededApp(deps, "ada@example.com", "calendar", { reset: true, signOff })).app.id, first.id);
   assert.equal(first.displayName, "My week", "a reset keeps the name its owner gave the app");
+  assert.equal(appTitle(first, translator("ja")), "My week");
   assert.notEqual((await ensureSeededApp(deps, "bo@example.com", "calendar", { signOff })).app.id, first.id);
   assert.deepEqual(calls, ["deploy", "redeploy", "deploy"]);
   await assert.rejects(

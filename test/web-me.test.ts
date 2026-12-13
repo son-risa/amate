@@ -25,6 +25,7 @@ const webMe = webMeConfig({
   }),
   SENTRY_BROWSER_DSN: "https://public@sentry.example.com/1",
   SENTRY_RELEASE: "release-1",
+  WEB_UI_PROFILE_URL: " https://id.example.com/account ",
   WEB_UI_SUGGESTED_ACTIVITIES: JSON.stringify(activities),
 });
 
@@ -62,6 +63,7 @@ test("/me describes the signed-in person, the company and the web app's settings
   const body = await me(browserSessionCookie("bob@example.com", { name: " Bob " }));
   assert.deepEqual(body, {
     user: "bob@example.com",
+    principalId: "bob@example.com",
     personalScope: personalScope("bob@example.com"),
     org: orgId(),
     companyName: "Acme",
@@ -77,6 +79,7 @@ test("/me describes the signed-in person, the company and the web app's settings
     modelAuthConnected: false,
     impersonatedBy: null,
     displayName: "Bob",
+    profileUrl: "https://id.example.com/account",
     hasSentWebMessage: false,
     supportSlackUrl: "https://acme.slack.com/archives/C1",
     suggestedActivities: activities,
@@ -94,6 +97,8 @@ test("an impersonating admin sees the target's /me, marked as impersonated and w
   assert.equal(body.displayName, null);
   assert.equal(body.analytics, undefined);
   assert.equal(body.browserErrors, undefined);
+  assert.equal(body.profileUrl, undefined);
+  assert.equal(body.principalId, "carol@example.com");
   assert.deepEqual(body.permissions, []);
   assert.deepEqual((await me(browserSessionCookie("admin-alice"))).permissions, ["admin"]);
 });
@@ -134,6 +139,15 @@ test("with suggestion generation on, /me leaves the fallback suggestions to the 
   const body = await me(browserSessionCookie("bob@example.com"), generating);
   assert.equal(body.suggestedActivitiesGeneration, true);
   assert.equal(body.suggestedActivities, undefined);
+});
+
+test("the profile link is offered only for an https WEB_UI_PROFILE_URL", () => {
+  assert.equal(
+    webMeConfig({ WEB_UI_PROFILE_URL: "https://id.example.com/me" }).profileUrl,
+    "https://id.example.com/me",
+  );
+  for (const raw of ["http://id.example.com/me", "javascript:alert(1)", "not a url", " ", undefined])
+    assert.equal(webMeConfig({ WEB_UI_PROFILE_URL: raw }).profileUrl, undefined, String(raw));
 });
 
 test("/me carries the activity seeds set on the organization, and a rejected write names the entry", async () => {

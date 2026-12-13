@@ -81,7 +81,7 @@ test("external Slack strips private and org preloads before the prompt, but keep
       ref: encodeRef(serviceCredRef(slug)),
       granteeScopeId: "org:default-org",
       permission: "read",
-      grantedBy: "U1",
+      grantedBy: "admin-alice",
     });
   }
   const mustNotRead = async (): Promise<never> => {
@@ -313,7 +313,7 @@ test("external sandbox API token cannot reach private APIs, while its safe broke
     ref: encodeRef(serviceCredRef("safe")),
     granteeScopeId: "org:default-org",
     permission: "read",
-    grantedBy: "U1",
+    grantedBy: "admin-alice",
   });
   const req = request("test");
   const { run: queued } = await b.runs.enqueue({

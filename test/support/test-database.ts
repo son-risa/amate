@@ -130,8 +130,8 @@ export function testPgPool(): PgPool {
   return createPgPool(sharedDatabase().url);
 }
 
-export function testAdvisoryLock(): AdvisoryLock {
-  return createPostgresAdvisoryLock(createPgPool(testDatabaseUrl()));
+export function testAdvisoryLock(database = testDatabaseUrl()): AdvisoryLock {
+  return createPostgresAdvisoryLock(createPgPool(database));
 }
 
 export function testCountedAdvisoryLock(): { lock: AdvisoryLock; held: () => number; close: () => Promise<void> } {
@@ -171,8 +171,8 @@ export function testAdminGrantStore(
 
 export function testDeployBackings(
   backings: Partial<Parameters<typeof import("../../src/deploy/deploy-store.ts").createDeployStore>[0]> = {},
+  databaseUrl = testDatabaseUrl(),
 ) {
-  const databaseUrl = testDatabaseUrl();
   const maps = createPostgresMapFactory(databaseUrl);
   return {
     databaseUrl,

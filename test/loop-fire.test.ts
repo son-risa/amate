@@ -59,10 +59,10 @@ function service(
     grants?: ReturnType<typeof createShipGrantStore>;
     triageEnabledFor?: (owner: string) => Promise<boolean>;
     directory?: DirectoryStore;
-    personas?: TriggerDeps["personas"];
     resolveRecipient?: TriggerDeps["resolveRecipient"];
     files?: Parameters<typeof createLoopFireService>[0]["files"];
     inboxPass?: InboxPass;
+    managesScope?: TriggerDeps["managesScope"];
   },
 ) {
   const loops = createLoopStore(testMap());
@@ -86,11 +86,11 @@ function service(
       overrides?.inboxPass ??
       (async (_loop, options) => ({ discovered: 0, checked: 0, verdicts: 0, failures: [], scanned: options.discover })),
     trigger: {
+      managesScope: overrides?.managesScope ?? (async () => false),
       deliveries: deliveries.store as never,
       idempotency,
       identity: fakeIdentity() as never,
       ...(overrides?.directory ? { directory: overrides.directory } : {}),
-      ...(overrides?.personas ? { personas: overrides.personas } : {}),
       ...(overrides?.resolveRecipient ? { resolveRecipient: overrides.resolveRecipient } : {}),
       run: async (req): Promise<TurnResult> => {
         const run = async (): Promise<TurnResult> => {
@@ -174,10 +174,9 @@ test("a playbook that points at its own loop reaches the agent with the real id"
 });
 
 test("every stage of a persona-owned loop's fire runs as its owner, wearing the persona", async () => {
-  const s = service(HAPPY, {
-    personas: { role: async (id, personaId) => (id === "josh" && personaId === "P1" ? "write" : null) },
-  });
-  const loop = await makeLoop(s.loops, { ownerScopeId: scopeId("persona", "P1") });
+  const persona = scopeId("persona", "P1");
+  const s = service(HAPPY, { managesScope: async (actorId, scope) => actorId === "josh" && scope === persona });
+  const loop = await makeLoop(s.loops, { ownerScopeId: persona });
   await s.fire.fire(loop.id, "f1");
   const worn = s.turns.map((turn) => [stage(turn), turn.actor.externalId, turn.personaId]);
   assert.deepEqual(
@@ -758,6 +757,7 @@ test("bound scheduled and manual loop turns run as the owner", async () => {
   const loop = await makeLoop(s.loops);
   const cron = await bindCron(s, loop, { destination: { type: "slack", target: "C-alerts" } });
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons: s.crons,
     deliveries: s.deliveries.store as never,

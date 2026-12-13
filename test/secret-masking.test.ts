@@ -103,6 +103,17 @@ test("conflicting public metadata cannot exempt an explicitly secret value", () 
   );
 });
 
+test("the run identity a box carries is not a secret, so output that names it stays readable", () => {
+  const env = {
+    QM_ACTOR: "person@example.test",
+    QM_SCOPE: "personal:person@example.test",
+    QM_RUN_ID: "run-0123456789",
+  };
+  const line = "file_person@example.test run-0123456789";
+  assert.equal(createSecretValueMasker(env)(line), line);
+  assert.equal(createExactSecretValueMasker(Object.values(executionSecretEnv(env)))(line), line);
+});
+
 test("MaskedExecutionError keeps the original error class, code and masked stack", () => {
   const mask = createExactSecretValueMasker(["s3cr3t-value"]);
   const original = Object.assign(new TypeError("connect failed for s3cr3t-value"), { code: "ECONNRESET" });

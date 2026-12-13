@@ -243,3 +243,62 @@ test("egress-audit ingest requires source auth: unsigned is 401, signed lands â€
     await srv.close();
   }
 });
+
+test("with a signing secret, unsigned surface plumbing calls answer 401 and a refused write changes nothing", async () => {
+  const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "auth-plumbing-")) }));
+  const server = createServer(built.app, {
+    ...testCore(),
+    replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
+    signingSecret: SECRET,
+  });
+  server.listen(0);
+  const base = `http://localhost:${(server.address() as AddressInfo).port}`;
+  const unsigned = (method: string, path: string, body?: unknown) =>
+    fetch(`${base}${path}`, {
+      method,
+      headers: { "content-type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  const signed = (path: string, body: unknown) => {
+    const raw = JSON.stringify(body);
+    return fetch(`${base}${path}`, { method: "POST", headers: sign("POST", path, raw), body: raw });
+  };
+  try {
+    for (const path of ["/v1/surface-cache/policy?container=C1", "/v1/surface-context/pending", "/v1/custom-emoji"]) {
+      assert.equal((await unsigned("GET", path)).status, 401, `GET ${path}`);
+    }
+
+    const actor = { id: "internal:U1", type: "internal" as const };
+    const { run } = await built.runs.enqueue({
+      sessionId: "auth-plumbing-run",
+      request: {
+        actor,
+        conversation: { kind: "dm", threadRef: "auth-plumbing-run", audience: [actor] },
+        origin: { kind: "direct" },
+        text: "test request",
+      },
+    });
+    const deliveryPath = `/v1/runs/${run.id}/delivery-state`;
+    assert.equal((await unsigned("POST", deliveryPath, { editRef: "171.001" })).status, 401);
+    assert.equal((await built.runs.get(run.id))?.deliveryState, null);
+    assert.equal((await signed(deliveryPath, { editRef: "171.002" })).status, 200);
+    assert.equal((await built.runs.get(run.id))?.deliveryState?.editRef, "171.002");
+
+    assert.equal(
+      (await unsigned("POST", "/v1/surface-cache/policy", { container: "C1", orders: "forged orders" })).status,
+      401,
+    );
+    assert.equal(await built.channelPolicy.get("C1"), null);
+    assert.equal((await signed("/v1/surface-cache/policy", { container: "C1", orders: "be brief" })).status, 200);
+    assert.equal((await built.channelPolicy.get("C1"))?.orders, "be brief");
+
+    const request = await built.app.createContextRequest("slack", { channelId: "C1", count: 5 });
+    const resultPath = `/v1/surface-context/${request.id}/result`;
+    assert.equal((await unsigned("POST", resultPath, { messages: [] })).status, 401);
+    assert.equal((await built.app.getContextRequest(request.id))?.status, "pending");
+    assert.equal((await signed(resultPath, { messages: [] })).status, 200);
+    assert.equal((await built.app.getContextRequest(request.id))?.status, "done");
+  } finally {
+    await new Promise<void>((r) => server.close(() => r()));
+  }
+});

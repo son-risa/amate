@@ -79,12 +79,13 @@ export async function buildOrchestrator(
   if (opts.orgSoul !== undefined) await config.setSoul(scopeId("org", ORG), opts.orgSoul);
   if (opts.branding) await config.setBranding(scopeId("org", ORG), opts.branding);
 
-  const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
-  const auditLog = createPostgresAuditLog(testDatabaseUrl());
-  const memory = createPostgresMemoryService(testDatabaseUrl());
+  const database = testDatabaseUrl();
+  const acl = createAclStore(createPostgresGrantStore(database));
+  const auditLog = createPostgresAuditLog(database);
+  const memory = createPostgresMemoryService(database);
   const deploy = createDeployService({
     ...singleProcessDeps(),
-    deployStore: createDeployStore(testDeployBackings()),
+    deployStore: createDeployStore(testDeployBackings({}, database)),
     provider: createDockerDeployProvider(),
     deployDir: join(tmpdir(), "pm-deploy"),
     auditLog,
@@ -98,13 +99,13 @@ export async function buildOrchestrator(
   }
 
   return createOrchestrator({
-    ...orchestratorTestDeps(),
+    ...orchestratorTestDeps(database),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
     sessionSyscalls: opts.sessionSyscalls,
     featureFlags: opts.featureFlags,
     resolution,
-    sessions: opts.sessions ?? createPostgresSessionStore(testDatabaseUrl()),
-    files: createPostgresFileArtifactStore(testDatabaseUrl(), createMemoryDurableByteStore()),
+    sessions: opts.sessions ?? createPostgresSessionStore(database),
+    files: createPostgresFileArtifactStore(database, createMemoryDurableByteStore()),
     sandbox: fakeSandbox(),
     auditLog,
     agent: createMockAgent(),

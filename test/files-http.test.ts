@@ -623,3 +623,21 @@ test("file grants name one Files record, not its path or another generation", as
   assert.deepEqual((await app.listFilesForViewer(tenant, "U2")).shared, []);
   assert.equal(await app.openFileForViewer(tenant, replacement.id, "U2", false), null);
 });
+
+test("uploadFileForViewer refuses a context the uploader cannot use and stores nothing", async () => {
+  const files = createPostgresFileArtifactStore(testDatabaseUrl(), createMemoryDurableByteStore());
+  const app = makeUploadApp(
+    files,
+    createAclStore(createPostgresGrantStore(testDatabaseUrl()), { resolveFiles: (refs) => files.resolveByIds(refs) }),
+  );
+  for (const scope of [channel, scopeId("personal", "U1")]) {
+    const file = await app.uploadFileForViewer(tenant, "U3", {
+      scopeId: scope,
+      name: "outside.txt",
+      mimetype: "text/plain",
+      data: chunks(Buffer.from("outside")),
+    });
+    assert.equal(file, null);
+  }
+  assert.deepEqual((await app.listFilesForViewer(tenant, "U3")).owned, []);
+});

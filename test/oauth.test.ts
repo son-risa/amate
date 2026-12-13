@@ -8,6 +8,8 @@ import {
   sealOAuthState,
   createSecretClientResolver,
   scopesFor,
+  isPersonalMailHost,
+  canonicalHost,
   generateCodeVerifier,
   codeChallengeS256,
   PROVIDERS,
@@ -120,6 +122,54 @@ test("refresh dispatches by host (calendar host → google provider)", async () 
   const refresh = makeRefresh({ resolveClient: resolve, fetchImpl });
   await refresh("www.googleapis.com", { accessToken: "x", refreshToken: "rt" });
   assert.equal(hit, PROVIDERS.google!.tokenUrl);
+});
+
+test("microsoft consent, exchange and refresh go to the directory the app is registered in", async () => {
+  const client: ResolvedClient = {
+    id: "mid",
+    secret: "msecret",
+    hostedDomain: "90e4b7f7-f6af-4a2a-b8d3-942714b0d6f2",
+    clientRef: "org:o:microsoft",
+  };
+  const tenant = "https://login.microsoftonline.com/90e4b7f7-f6af-4a2a-b8d3-942714b0d6f2/oauth2/v2.0";
+  const consent = new URL(authorizeUrl("microsoft", { redirectUri: "https://app/cb", state: "s", client }));
+  assert.equal(consent.origin + consent.pathname, `${tenant}/authorize`);
+  assert.equal(
+    consent.searchParams.get("scope"),
+    "https://graph.microsoft.com/Mail.ReadWrite https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/Calendars.ReadWrite https://graph.microsoft.com/Calendars.Read.Shared offline_access",
+  );
+  assert.equal(consent.searchParams.get("hd"), null);
+  const hits: string[] = [];
+  const fetchImpl: FetchLike = async (url) => {
+    hits.push(url);
+    return { ok: true, status: 200, json: async () => ({ access_token: "at", refresh_token: "rt", expires_in: 3600 }) };
+  };
+  const { hosts } = await exchangeCode("microsoft", "code", "https://app/cb", { client, fetchImpl, now: 1 });
+  assert.deepEqual(hosts, ["graph.microsoft.com"]);
+  await makeRefresh({ resolveClient: async () => client, fetchImpl })("graph.microsoft.com", {
+    accessToken: "old",
+    refreshToken: "rt",
+  });
+  assert.deepEqual(hits, [`${tenant}/token`, `${tenant}/token`]);
+});
+
+test("microsoft without the directory ID refuses instead of sending consent to a placeholder", async () => {
+  const client: ResolvedClient = { id: "mid", secret: "msecret", clientRef: "org:o:microsoft" };
+  assert.throws(
+    () => authorizeUrl("microsoft", { redirectUri: "https://app/cb", state: "s", client }),
+    /directory \(tenant\) ID/,
+  );
+});
+
+test("microsoft refuses a multi-tenant alias, so only the registered organization can connect", () => {
+  for (const alias of ["common", "organizations", "Consumers"]) {
+    const client: ResolvedClient = { id: "mid", secret: "msecret", hostedDomain: alias, clientRef: "org:o:microsoft" };
+    assert.throws(
+      () => authorizeUrl("microsoft", { redirectUri: "https://app/cb", state: "s", client }),
+      /one organization/,
+      alias,
+    );
+  }
 });
 
 test("google company-slot exchange verifies the id_token hosted domain server-side", async () => {
@@ -279,6 +329,14 @@ test("Slack consent requests the canvas scopes so fresh connections can edit can
   const scopes = (url.searchParams.get("user_scope") ?? "").split(" ");
   assert.ok(scopes.includes("canvases:read"), "canvases:read missing from Slack user_scope");
   assert.ok(scopes.includes("canvases:write"), "canvases:write missing from Slack user_scope");
+});
+
+test("Slack consent requests files:read so the inbox can show the images on a person's Slack messages", async () => {
+  const url = new URL(
+    authorizeUrl("slack", { redirectUri: "https://app/cb", state: "s", client: await resolve("slack", {}) }),
+  );
+  const scopes = (url.searchParams.get("user_scope") ?? "").split(" ");
+  assert.ok(scopes.includes("files:read"), "files:read missing from Slack user_scope");
 });
 
 test("Slack surfaces a provider-side oauth error", async () => {
@@ -567,4 +625,42 @@ test("oauth flow store — a short opaque state resolves once, then expires", as
   const stale = createOAuthFlowStore(testMap<OAuthState>(), { now: () => 1_000, ttlMs: 10 });
   const staleId = await stale.start({ provider: "x", principalId: "U1", redirectUri: "https://example.test/cb" }, 0);
   assert.equal(await stale.finish(staleId), null, "expired");
+});
+
+test("a mail host such as graph.microsoft.com is recognised however it is spelled (case, trailing dots, a port, full-width or invisible characters), so a per-user MCP server cannot be pointed at a mail token", () => {
+  for (const host of [
+    "graph.microsoft.com",
+    "GRAPH.MICROSOFT.COM",
+    "graph.microsoft.com.",
+    " Gmail.GoogleAPIs.com ",
+    "graph.microsoft.com:443",
+    "graph.microsoft.com..",
+    "ｇｒａｐｈ.microsoft.com",
+    "graph。microsoft。com",
+    "graph.microsoft.com\u200B",
+  ])
+    assert.equal(isPersonalMailHost(host), true, host);
+  for (const name of ["api.github.com", "googleapis.com", "gmail", "outlook", "Microsoft Graph", "stripe"])
+    assert.equal(isPersonalMailHost(name), false, name);
+});
+
+test("every host a Google connection stores its mail-capable token on counts as a mail host, so that token stays with its owner whichever host names it", () => {
+  for (const host of [...PROVIDERS.google!.hosts, "WWW.GoogleAPIs.com.", "sheets.googleapis.com:443"])
+    assert.equal(isPersonalMailHost(host), true, host);
+});
+
+test("only a lowercase host name such as graph.microsoft.com is canonical, so an MCP server cannot name a host by an odd spelling", () => {
+  assert.equal(canonicalHost("accounts.example.com"), "accounts.example.com");
+  for (const host of [
+    "GRAPH.MICROSOFT.COM",
+    "graph.microsoft.com.",
+    "graph.microsoft.com:443",
+    "graph.microsoft.com\u200D",
+    "ｇｒａｐｈ.microsoft.com",
+    " accounts.example.com",
+    "accounts.example.com/x",
+    "u@accounts.example.com",
+    "",
+  ])
+    assert.equal(canonicalHost(host), null, host);
 });

@@ -20,6 +20,7 @@ function harness(recent: string[]) {
     deliveries: createDeliveryStore(),
     idempotency: createIdempotencyStore(testMap()),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
+    managesScope: async () => false,
     run: async (req) => {
       turns.push(req);
       arrived();

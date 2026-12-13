@@ -143,7 +143,11 @@ test("a saved override removed from the model picker cannot be newly selected", 
   const { config, service } = await setup();
   await config.setRuntimeSelection(claims.scopeId, { ...active, modelId: "gpt-6-astra" });
   await config.setWebuiModels("org:default-org", ["claude-sonnet-5"]);
-  assert.equal((await service(claims, active, { action: "set", model: "Astra" })).error, "model_unavailable");
+  assert.deepEqual(await service(claims, active, { action: "set", model: "Astra" }), {
+    ok: false,
+    error: "model_unavailable",
+    candidates: ["claude-sonnet-5", "claude-opus-5"],
+  });
 });
 
 test("cancellation during validation prevents a scope write", async () => {

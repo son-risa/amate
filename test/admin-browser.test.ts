@@ -1,9 +1,14 @@
 import "./support/auto-fake-sprites.ts";
 import { test, type TestContext } from "node:test";
+import { createServer as createHttpServer } from "node:http";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { apiAlias } from "../src/api/browser-session.ts";
 import { apiRoutes } from "../src/api/routes/index.ts";
+import { orgScope } from "../src/config.ts";
+import { resolveBranding } from "../src/resolution/branding.ts";
+import type { ScopeId } from "../src/types.ts";
+import { createWebShell } from "../src/web/shell.ts";
 import { createServer } from "../src/api/server.ts";
 import { buildApp, stopAtEnd } from "./support/build-app.ts";
 import { testConfig } from "./support/test-config.ts";
@@ -54,6 +59,7 @@ const ADMIN_PAGES = [
   "GET /v1/admin/model-providers",
   "PUT /v1/admin/model-providers/:provider",
   "DELETE /v1/admin/model-providers/:provider",
+  "DELETE /v1/admin/model-providers/:provider/saved",
   "GET /v1/admin/model-registry",
   "POST /v1/admin/model-registry/lookup",
   "PUT /v1/admin/model-registry/:model",
@@ -167,6 +173,41 @@ async function serve(t: TestContext) {
     });
 }
 
+async function serveAdminFiles(t: TestContext) {
+  const config = testConfig({ signingSecret: "admin-browser-signing-secret-0123456789" });
+  const built = stopAtEnd(buildApp(config));
+  const server = createServer(built.app, { ...built, ...browserSessionDeps });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const download = (id: string) =>
+    fetch(`${base}/api/admin/files/download?id=${id}`, { headers: { cookie: browserSessionCookie("admin-alice") } });
+  return { files: built.files, download };
+}
+
+async function servePage(t: TestContext, env: NodeJS.ProcessEnv, path: string): Promise<Headers> {
+  const config = testConfig({ signingSecret: "admin-browser-signing-secret-0123456789" });
+  const built = stopAtEnd(buildApp(config));
+  const shell = createWebShell(
+    { ...config, publicPort: 0 },
+    env,
+    () => resolveBranding(built.config, orgScope() as ScopeId),
+    async () => undefined,
+    {
+      live: async () => "release-a1",
+      document: async () => "<!doctype html><html><head></head><body></body></html>",
+      file: async () => null,
+    },
+  );
+  const front = createHttpServer((req, res) => void shell.serve(req, res));
+  await new Promise<void>((resolve) => front.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => front.close(() => resolve())));
+  const page = await fetch(`http://127.0.0.1:${(front.address() as AddressInfo).port}${path}`);
+  assert.equal(page.status, 200, path);
+  await page.arrayBuffer();
+  return page.headers;
+}
+
 test("an admin's cookie works the admin pages, naming other people as the subject", async (t) => {
   const call = await serve(t);
   const admin = browserSessionCookie("admin-alice");
@@ -219,4 +260,78 @@ test("admin routes the pages never used stay unreachable from a cookie", async (
     const direct = await call(admin, method, concrete(path), method === "GET" ? undefined : {});
     assert.equal(direct.status, 401, key);
   }
+});
+
+test("every admin page refuses a browser that is not signed in, and an unsigned grant changes nobody's role", async (t) => {
+  const call = await serve(t);
+  const now = Math.floor(Date.now() / 1000);
+  const signedOut = {
+    none: "",
+    expired: browserSessionCookie("admin-alice", { iat: now - 60, exp: now - 1 }),
+    otherOrg: browserSessionCookie("admin-alice", { org: "other-org" }),
+  };
+  const grant = { principalId: "carol", role: "org_admin", scopeId: "org:default-org" };
+  for (const [label, cookie] of Object.entries(signedOut)) {
+    for (const key of ADMIN_PAGES) {
+      const [method, path] = key.split(" ") as [string, string];
+      const refused = await call(cookie, method, concrete(browserPath(path)), method === "GET" ? undefined : {});
+      assert.equal(refused.status, 401, `${label} ${key}`);
+      await refused.arrayBuffer();
+    }
+    const granted = await call(cookie, "POST", "/api/admin/grants", grant);
+    assert.equal(granted.status, 401, label);
+    await granted.arrayBuffer();
+  }
+  assert.equal((await call(browserSessionCookie("carol"), "GET", "/api/admin/scopes")).status, 403);
+});
+
+test("an admin's file download opens viewable files in a sandbox and hands everything else over as an opaque attachment", async (t) => {
+  const { files, download } = await serveAdminFiles(t);
+  const stored = { ownerScopeId: "org:default-org", createdBy: "U1", direction: "out" as const };
+  await files.put({
+    ...stored,
+    id: "pic-1",
+    name: "pic.png",
+    path: "notes/pic.png",
+    mimetype: "image/png",
+    data: Buffer.from("png-bytes"),
+  });
+  await files.put({
+    ...stored,
+    id: "page-1",
+    name: "page.html",
+    path: "notes/page.html",
+    mimetype: "text/html",
+    data: Buffer.from("<script>alert(1)</script>"),
+  });
+  const picture = await download("pic-1");
+  assert.equal(picture.status, 200, await picture.clone().text());
+  assert.deepEqual(
+    [picture.headers.get("content-security-policy"), picture.headers.get("x-content-type-options")],
+    ["sandbox", "nosniff"],
+  );
+  assert.match(picture.headers.get("content-disposition") ?? "", /^inline/);
+  await picture.arrayBuffer();
+  const page = await download("page-1");
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get("content-type"), "application/octet-stream");
+  assert.match(page.headers.get("content-disposition") ?? "", /^attachment/);
+  assert.equal(page.headers.get("x-content-type-options"), "nosniff");
+  await page.arrayBuffer();
+});
+
+test("the admin pages keep their address from other sites, and only a Slack-managed install adds Slack to the form targets and sends the site's origin", async (t) => {
+  const plain = await servePage(t, {}, "/settings/users");
+  assert.equal(plain.get("referrer-policy"), "no-referrer");
+  assert.match(plain.get("content-security-policy") ?? "", /form-action 'self'; /);
+  const slack = await servePage(
+    t,
+    { QM_SLACK_SERVICE_URL: "https://slack-service.example/install" },
+    "/settings/users",
+  );
+  assert.equal(slack.get("referrer-policy"), "strict-origin");
+  assert.match(
+    slack.get("content-security-policy") ?? "",
+    /form-action 'self' https:\/\/slack-service\.example https:\/\/slack\.com; /,
+  );
 });

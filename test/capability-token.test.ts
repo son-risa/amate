@@ -229,7 +229,7 @@ test("sandbox capability TTL defaults to 48 hours and accepts hours or no expiry
 });
 
 test("no-expiry capabilities are restricted to sandbox audiences and retain signature checks", async () => {
-  for (const aud of ["control-plane", "oauth-consent", "credential-broker", "egress-proxy"]) {
+  for (const aud of ["control-plane", "oauth-consent", "credential-broker", "egress-proxy", "mail-broker"]) {
     const token = await mintCapabilityToken(claims({ aud, exp: 0 }), SECRET);
     assert.ok(await verifyCapabilityToken(token, SECRET, Number.MAX_SAFE_INTEGER));
     assert.equal(await verifyCapabilityToken(token, "rotated-secret"), null);

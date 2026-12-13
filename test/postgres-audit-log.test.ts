@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { createPostgresAuditLog } from "../src/admin/postgres-audit-log.ts";
 import type { AuditEvent } from "../src/audit/audit-log.ts";
 import { scopeId } from "../src/types.ts";
+import { createPostgresErrorLog } from "../src/admin/postgres-error-log.ts";
+import { testDatabaseUrl } from "./support/test-database.ts";
 
 const URL = process.env.DATABASE_URL;
 const skip = URL ? false : "set DATABASE_URL (a Postgres) to run the Postgres audit-log tests";
@@ -70,6 +72,82 @@ test("pg audit log: recordOnce is durable and idempotent across instances", { sk
   const events = await first.events(testTenant);
   assert.equal(events.length, 1);
   assert.equal(events[0]?.action, "layer-updated");
+});
+
+test(
+  "pg audit log: runIds matches inside the detail JSON without tripping over rows that hold none",
+  { skip },
+  async () => {
+    await reset();
+    const log = createPostgresAuditLog(URL!);
+    const s = scopeId("personal", "U1");
+    log.record(testTenant, { ...ev(1, "skills.use", s), detail: JSON.stringify({ runId: "run-1", via: "read" }) });
+    log.record(testTenant, { ...ev(2, "skills.use", s), detail: JSON.stringify({ runId: "run-2", via: "exec" }) });
+    log.record(testTenant, { ...ev(3, "keychain.save", s), detail: "not json at all" });
+    log.record(testTenant, { ...ev(6, "keychain.save", s), detail: "{oops" });
+    log.record(testTenant, { ...ev(7, "skills.use", s), detail: '{"runId":"run-3","note":"a\\u0000b"}' });
+    log.record(testTenant, { ...ev(4, "sign_in", s) });
+    log.record(testTenant, { ...ev(5, "skills.use", s), detail: JSON.stringify({ via: "read" }) });
+
+    const picked = await log.tail(testTenant, { limit: 100, runIds: ["run-1"] });
+    assert.deepEqual(
+      picked.map((e) => e.detail),
+      [JSON.stringify({ runId: "run-1", via: "read" })],
+      "a row that starts with { but is not JSON, and one holding a NUL escape, must not take the query down",
+    );
+
+    assert.deepEqual(
+      await log.tail(testTenant, { limit: 100, runIds: [] }),
+      [],
+      "naming no run must not mean naming every run",
+    );
+    assert.equal((await log.tail(testTenant, { limit: 100 })).length, 7, "no runIds is unfiltered");
+    assert.equal(
+      (await log.tail(testTenant, { limit: 100, runIds: ["run-1", "run-2"], action: "skills.use", since: 2 })).length,
+      1,
+      "runIds composes with the other filters; the placeholders must not collide",
+    );
+  },
+);
+
+test("pg audit log: a row that cannot be persisted lands in the error log instead of only the console", async () => {
+  const errors = createPostgresErrorLog(testDatabaseUrl());
+  const log = createPostgresAuditLog("postgres://nobody@127.0.0.1:1/nowhere", errors);
+  log.record(testTenant, ev(1, "loss_is_visible"));
+  const deadline = Date.now() + 30000;
+  while ((await errors.count(testTenant)) === 0 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 50));
+  const recorded = await errors.list(testTenant, { limit: 10 });
+  assert.equal(
+    recorded.length,
+    1,
+    "a dropped audit row is the one loss this fork exists to prevent, so it must reach a surface an operator reads",
+  );
+  assert.equal(recorded[0]!.code, "audit_persist_failed");
+  assert.match(recorded[0]!.message, /loss_is_visible/, "the entry names the act whose row was lost");
+  assert.equal(recorded[0]!.scopeLabel, scopeId("personal", "U1"), "and the scope it belonged to");
+});
+
+test("a value carrying a NUL still lands, because a text column can never take one", { skip }, async () => {
+  await reset();
+  const errors = createPostgresErrorLog(testDatabaseUrl());
+  const log = createPostgresAuditLog(URL!, errors);
+  const scope = scopeId("personal", "U1");
+  log.record(testTenant, {
+    at: 1,
+    principalId: "U1",
+    action: "nul_in_detail",
+    resource: "r",
+    scopeLabel: scope,
+    detail: "before\u0000after",
+  });
+  const rows = await log.events(testTenant);
+  const row = rows.find((r) => r.action === "nul_in_detail");
+  assert.ok(
+    row,
+    "a NUL is a permanent refusal, not a transient one: retrying cannot save this row, only sanitizing can",
+  );
+  assert.equal(row!.detail, "beforeafter", "the NUL is dropped rather than taking the whole row down");
+  assert.equal(await errors.count(testTenant), 0, "and nothing is reported as lost, because nothing was");
 });
 
 test("pg audit log: resource filter treats % and _ as literal characters", { skip }, async () => {

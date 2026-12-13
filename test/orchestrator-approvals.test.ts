@@ -4,11 +4,7 @@ import assert from "node:assert/strict";
 import { freshApp, internalActor, dm, channel } from "./support/orchestrator-app.ts";
 import { mockHeldTurns } from "./support/mock-agent.ts";
 import { approvalCardId } from "../src/core/approval-id.ts";
-import {
-  BOT_REQUESTER_APPROVAL_NOTE,
-  BOT_REQUESTER_REFUSAL,
-  undeliverableApprovalNote,
-} from "../src/core/approval-requester.ts";
+import { BOT_REQUESTER_APPROVAL_NOTE, undeliverableApprovalNote } from "../src/core/approval-requester.ts";
 import { scopeId } from "../src/types.ts";
 import { withCommandRules } from "./support/command-rules.ts";
 import { isHidden, isUserItem } from "../src/sessions/items.ts";
@@ -72,7 +68,10 @@ test("a bot-requested turn never opens an approval when a command is gated", asy
   const built = await withCommandRules(freshApp());
   const res = await built.app.turn(dm("!run git push --force origin main", { botActor: true }));
   assert.equal(res.status, "refused");
-  assert.equal(res.reason, BOT_REQUESTER_REFUSAL);
+  assert.equal(
+    res.reason,
+    "This request came from a bot or app, and the next step needs a person's approval. A person has to ask for it directly.",
+  );
   assert.equal(res.pendingApprovals, undefined);
   assert.equal((await built.deliveries.pending("principal")).length, 0);
 });
@@ -356,6 +355,22 @@ test("Dangerous posture keeps predeclared command approvals and hard denials", a
   const denied = await app.turn(dm("!run forbidden"));
   assert.equal(denied.status, "refused");
   assert.match(denied.reason ?? "", /hard denial/i);
+});
+
+test("a Japanese reader is told which approval button an admin turned off, by its button label", async () => {
+  const { app, config } = await withCommandRules(freshApp({ defaultLanguage: "ja" }));
+  await config.setApprovalGrantModes(scopeId("org", "default-org"), { session: false, always: true });
+  const first = await app.turn(dm("!run git push --force origin main"));
+  const pending = first.pendingApprovals![0]!;
+  const refused = await app.turn(
+    dm("!run git push --force origin main", {
+      approval: { requestId: pending.requestId, approved: true, scope: "session" },
+    }),
+  );
+  assert.equal(
+    refused.reason,
+    "ここでは管理者が「この会話の間は許可」を無効にしています。今回だけ認めるか、断ってください",
+  );
 });
 
 test("an admin-removed grant mode is refused, filters the offer, and leaves the approval pending", async () => {
@@ -866,4 +881,26 @@ test("a turn that PAUSED on an approval keeps a blocking card even when it carri
 
   const followUp = await app.turn(dm("unrelated follow-up"));
   assert.equal(followUp.status, "ok", "the card never holds up the next message");
+});
+
+test("a resumed turn tells the model the command is approved, so it re-runs it instead of working around", async () => {
+  const { app } = freshApp();
+  const command = "rm -rf /tmp/build";
+
+  const blocked = await app.turn(dm(`!approval-env ${command}`));
+  const requestId = blocked.pendingApprovals?.[0]?.requestId;
+  assert.ok(requestId, "the first turn must leave an approval pending");
+  assert.equal(
+    (blocked.reply ?? "").includes("has been approved"),
+    false,
+    "nothing was approved yet, so the turn must not claim it was",
+  );
+
+  const resumed = await app.turn(
+    dm(`!approval-env ${command}`, { approval: { requestId, approved: true, scope: "once" } }),
+  );
+  const env = resumed.reply ?? "";
+  assert.match(env, /has been approved/, "the resumed turn must tell the model the command was approved");
+  assert.ok(env.includes(command), "and must name the exact approved command");
+  assert.match(env, /do not substitute a different command/i, "and must rule out a gate-avoiding rewrite");
 });

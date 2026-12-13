@@ -50,6 +50,7 @@ function agent(runResult: TurnResult = { status: "ok", reply: "DID-THE-WORK" }) 
     return runResult;
   };
   const receiver = createWebhookReceiver({
+    managesScope: async () => false,
     webhooks,
     deliveries,
     idempotency: tracked(createIdempotencyStore(testMap())),
@@ -433,6 +434,7 @@ test("a shutdown hand-off does not post a false error and redriveHandedOff deliv
     deliveries,
     idempotency,
     identity,
+    managesScope: async () => false,
     now: () => clock,
     run: async (req) => {
       calls.push(req);

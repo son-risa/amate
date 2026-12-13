@@ -54,7 +54,7 @@ function findLegacyNames(
   for (const [index, line] of text.split(/\r?\n/).entries()) {
     const searchableLine = line
       .replace(/(["']integrity["']\s*:\s*["'])[^"'\r\n]*(["'])/gi, "$1$2")
-      .replace(/GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}/gi, "");
+      .replace(/\bGHSA(?:-[23456789cfghjmpqrvwx]{4}){3}(?![0-9a-z])/gi, "");
 
     camelShortPattern.lastIndex = 0;
     if (shortPrefixPattern.test(searchableLine) || camelShortPattern.test(searchableLine)) {
@@ -195,6 +195,7 @@ test("brand guard recognizes legacy variants", () => {
     ["prefix_", shortName, "_suffix"].join(""),
     ["PrefixW", shortName.slice(1), "ProdSuffix"].join(""),
     ["prefixW", shortName.slice(1), "Prod"].join(""),
+    ["GHSA-2222-2222-", shortName, "prod"].join(""),
     ["myW", shortName.slice(1), "Config"].join(""),
     ["my", shortName.toUpperCase(), "DEVConfig"].join(""),
     ["my", shortName, "Prod"].join(""),
@@ -258,4 +259,5 @@ test("brand guard recognizes legacy variants", () => {
   assert.deepEqual(findLegacyNames("WCAG2Config"), []);
   assert.deepEqual(findLegacyNames("wcagConfig"), []);
   assert.deepEqual(findLegacyNames("myWCAGConfig"), []);
+  assert.deepEqual(findLegacyNames(['"GHSA-mpg7-vg3p-', shortName, '3m",'].join("")), []);
 });

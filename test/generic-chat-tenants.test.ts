@@ -7,6 +7,7 @@ import { genericChatSender } from "../src/surfaces/generic-chat/outbound.ts";
 import { genericChatAccount, signGenericChat } from "../src/surfaces/generic-chat/protocol.ts";
 import { boundTenant, withTenant } from "../src/tenants/context.ts";
 import { tenantLookup } from "../src/tenants/lookup.ts";
+import { translator } from "../src/util/i18n.ts";
 import { describeTwoTenants } from "./support/two-tenants.ts";
 
 const secret = "generic-chat-shared-secret-0123456789abcdef";
@@ -59,7 +60,7 @@ describeTwoTenants("generic chat on a shared host", (db) => {
     onAction: async () => {},
   });
   const blobs = { readBlob: async () => Buffer.alloc(0), readFileArtifact: async () => Buffer.alloc(0) };
-  const send = genericChatSender({ app, accountTenant, client, blobs });
+  const send = genericChatSender({ app, accountTenant, client, blobs, t: translator("en") });
 
   async function deliver(account: string, origin?: string): Promise<number> {
     const ada = { id: "5", email: "ada@x.test" };

@@ -73,21 +73,22 @@ const skills = {
 
 export function buildOrchestrator(extra: Partial<OrchestratorDeps> = {}) {
   const config = extra.config ?? testConfigStore(ORG);
-  const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
-  const auditLog = createPostgresAuditLog(testDatabaseUrl());
-  const memory = extra.memory ?? createPostgresMemoryService(testDatabaseUrl());
+  const database = testDatabaseUrl();
+  const acl = createAclStore(createPostgresGrantStore(database));
+  const auditLog = createPostgresAuditLog(database);
+  const memory = extra.memory ?? createPostgresMemoryService(database);
   const deploy = createDeployService({
     ...singleProcessDeps(),
-    deployStore: createDeployStore(testDeployBackings()),
+    deployStore: createDeployStore(testDeployBackings({}, database)),
     provider: createDockerDeployProvider(),
     deployDir: join(tmpdir(), "spo-deploy"),
     auditLog,
     acl,
   });
-  const sessions = extra.sessions ?? createPostgresSessionStore(testDatabaseUrl());
-  const files = createPostgresFileArtifactStore(testDatabaseUrl(), createMemoryDurableByteStore());
+  const sessions = extra.sessions ?? createPostgresSessionStore(database);
+  const files = createPostgresFileArtifactStore(database, createMemoryDurableByteStore());
   const orchestrator = createOrchestrator({
-    ...orchestratorTestDeps(),
+    ...orchestratorTestDeps(database),
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
     resolution: createResolutionService(ORG, config, acl),
     sessions,

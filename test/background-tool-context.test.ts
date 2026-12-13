@@ -6,19 +6,23 @@ import { scopeId } from "../src/types.ts";
 import type { CommandPolicy } from "../src/types.ts";
 import type { SandboxHandle, Sandbox } from "../src/sandbox/sandbox.ts";
 import type { BackgroundExecBroker, BackgroundPollResult } from "../src/connectors/background-exec-broker.ts";
+import type { SandboxAccessPlan, SandboxResource, SandboxResources } from "../src/sandbox/sandbox-resources.ts";
 
 const handle: SandboxHandle = { id: "h", rootDir: "/workspace" };
 
-function recordingBroker() {
+function recordingBroker(handleFor?: BackgroundExecBroker["handleFor"]) {
   const calls = { start: 0, poll: 0, write: 0, stop: 0, list: 0 };
+  const seen: { handleId: string; arg: unknown }[] = [];
   let pollState: "running" | "exited" = "running";
   const broker: BackgroundExecBroker = {
+    ...(handleFor ? { handleFor } : {}),
     async start(_h, _command) {
       calls.start += 1;
       return { processId: "p-1", output: "started", cursor: 6, status: { state: "running" }, reattached: false };
     },
-    async poll(_h, processId) {
+    async poll(h, processId, opts) {
       calls.poll += 1;
+      seen.push({ handleId: h.id, arg: opts?.waitMs });
       return {
         processId,
         chunks: pollState === "exited" ? "final" : "partial",
@@ -26,12 +30,14 @@ function recordingBroker() {
         status: pollState === "exited" ? { state: "exited", code: 0 } : { state: "running" },
       } satisfies BackgroundPollResult;
     },
-    async write(_h, processId, data) {
+    async write(h, processId, data) {
       calls.write += 1;
+      seen.push({ handleId: h.id, arg: data });
       return { processId, bytes: data.length, status: { state: "running" } };
     },
-    async stop(_h, processId) {
+    async stop(h, processId, signal) {
       calls.stop += 1;
+      seen.push({ handleId: h.id, arg: signal });
       return { processId, status: { state: "exited", code: 0 }, stopped: true };
     },
     async list() {
@@ -39,7 +45,7 @@ function recordingBroker() {
       return [];
     },
   };
-  return { broker, calls, setPollState: (s: "running" | "exited") => void (pollState = s) };
+  return { broker, calls, seen, setPollState: (s: "running" | "exited") => void (pollState = s) };
 }
 
 function ctxFor(extra: Partial<ToolContextDeps>) {
@@ -118,4 +124,158 @@ test("off-Fly degradation: with NO broker the four mutating methods throw the 'u
 
   const list = await ctx.backgroundList();
   assert.deepEqual(list, []);
+});
+
+const jobBox: SandboxHandle = { id: "job-box", rootDir: "/workspace", resourceId: "r-job" };
+
+function jobLookup(own: string) {
+  return async (processId: string) => {
+    if (processId !== own) throw new Error("no such background job");
+    return jobBox;
+  };
+}
+
+function sandboxRecord(id: string, extra: Partial<SandboxResource> = {}): SandboxResource {
+  return {
+    id,
+    backend: "local",
+    ownerScopeId: scopeId("personal", "U1"),
+    backingScopeId: id,
+    name: id,
+    createdBy: "U1",
+    createdAt: "2026-11-08T00:00:00.000Z",
+    legacy: false,
+    state: "ready",
+    ...extra,
+  };
+}
+
+function recordingInventory(records: SandboxResource[]) {
+  const calls = {
+    list: [] as unknown[][],
+    retire: [] as unknown[][],
+    create: [] as unknown[][],
+    provision: [] as unknown[],
+  };
+  const inventory = {
+    async list(actorId: string, scope: string) {
+      calls.list.push([actorId, scope]);
+      return { sandboxes: records, defaultSandboxId: null, defaultMode: "none", providers: [] };
+    },
+    async get(id: string) {
+      return records.find((r) => r.id === id) ?? null;
+    },
+    async retire(actorId: string, id: string) {
+      calls.retire.push([actorId, id]);
+    },
+    async create(actorId: string, scope: string, backend: string, name?: string) {
+      calls.create.push([actorId, scope, backend, name]);
+      return sandboxRecord("r-new", { name: name ?? "r-new" });
+    },
+  } as unknown as SandboxResources;
+  const access = async (id: string): Promise<SandboxAccessPlan> => {
+    const resource = records.find((r) => r.id === id);
+    if (!resource || id === "r-b") throw new Error(`not authorized for sandbox ${id}`);
+    return { resource, crossScope: false, egress: {} as never, commandPolicy: null };
+  };
+  const usable = async (listed: readonly SandboxResource[]) => {
+    const allowed = await Promise.all(
+      listed.map((r) =>
+        access(r.id).then(
+          () => r,
+          () => null,
+        ),
+      ),
+    );
+    return allowed.filter((r) => r !== null);
+  };
+  const provisionResource = async (input: string | SandboxAccessPlan) => {
+    calls.provision.push(input);
+    return handle;
+  };
+  return {
+    calls,
+    deps: {
+      sandboxResources: inventory,
+      accessSandboxResource: access,
+      usableSandboxResources: usable,
+      provisionResource,
+    },
+  };
+}
+
+test("backgroundPoll asks the broker which computer runs the job and never polls a job the broker refuses", async () => {
+  const { broker, calls, seen } = recordingBroker(jobLookup("p-1"));
+  const ctx = ctxFor({ backgroundBroker: broker });
+
+  await assert.rejects(ctx.backgroundPoll("p-other"), /no such background job/);
+  assert.equal(calls.poll, 0);
+
+  await ctx.backgroundPoll("p-1", { waitSeconds: 2 });
+  assert.deepEqual(seen, [{ handleId: "job-box", arg: 2000 }]);
+});
+
+test("backgroundStop asks the broker which computer runs the job and never stops a job the broker refuses", async () => {
+  const { broker, calls, seen } = recordingBroker(jobLookup("p-1"));
+  const ctx = ctxFor({ backgroundBroker: broker });
+
+  await assert.rejects(ctx.backgroundStop("p-other"), /no such background job/);
+  assert.equal(calls.stop, 0);
+
+  await ctx.backgroundStop("p-1", "INT");
+  assert.deepEqual(seen, [{ handleId: "job-box", arg: "INT" }]);
+});
+
+test("backgroundWrite refuses input to a job whose computer is a job-only sandbox", async () => {
+  const jobOnly = recordingBroker(jobLookup("p-1"));
+  const refused = ctxFor({
+    backgroundBroker: jobOnly.broker,
+    ...recordingInventory([sandboxRecord("r-job", { jobOnly: true })]).deps,
+  });
+  await assert.rejects(refused.backgroundWrite("p-1", "ABCD-1234\n"), /uses private .* does not accept input/);
+  assert.equal(jobOnly.calls.write, 0);
+
+  const open = recordingBroker(jobLookup("p-1"));
+  const accepted = ctxFor({
+    backgroundBroker: open.broker,
+    ...recordingInventory([sandboxRecord("r-job", { jobOnly: false })]).deps,
+  });
+  await accepted.backgroundWrite("p-1", "ABCD-1234\n");
+  assert.deepEqual(open.seen, [{ handleId: "job-box", arg: "ABCD-1234\n" }]);
+});
+
+test("the sandbox list answers only the sandboxes the asker may access", async () => {
+  const { calls, deps } = recordingInventory([sandboxRecord("r-a"), sandboxRecord("r-b")]);
+  const ctx = ctxFor(deps);
+
+  const listed = (await ctx.sandboxResources!("list")) as { sandboxes: SandboxResource[] };
+  assert.deepEqual(
+    listed.sandboxes.map((s) => s.id),
+    ["r-a"],
+  );
+  assert.deepEqual(calls.list, [["U1", scopeId("personal", "U1")]]);
+});
+
+test("the sandbox retire retires only a sandbox the asker may access", async () => {
+  const { calls, deps } = recordingInventory([sandboxRecord("r-a"), sandboxRecord("r-b")]);
+  const ctx = ctxFor(deps);
+
+  await assert.rejects(ctx.sandboxResources!("retire", { sandboxId: "r-b" }), /not authorized for sandbox r-b/);
+  assert.deepEqual(calls.retire, []);
+
+  assert.deepEqual(await ctx.sandboxResources!("retire", { sandboxId: "r-a" }), { retired: "r-a" });
+  assert.deepEqual(calls.retire, [["U1", "r-a"]]);
+});
+
+test("the sandbox create needs a backend, creates in the asker's own scope and provisions what it created", async () => {
+  const { calls, deps } = recordingInventory([]);
+  const ctx = ctxFor(deps);
+
+  await assert.rejects(ctx.sandboxResources!("create", { name: "box" }), /create requires an available backend/);
+  assert.deepEqual(calls.create, []);
+
+  const created = (await ctx.sandboxResources!("create", { backend: "docker", name: "box" })) as SandboxResource;
+  assert.deepEqual(calls.create, [["U1", scopeId("personal", "U1"), "docker", "box"]]);
+  assert.deepEqual(calls.provision, ["r-new"]);
+  assert.equal(created.id, "r-new");
 });

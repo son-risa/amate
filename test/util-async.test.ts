@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {
   sleep,
   createKeyedQueue,
+  retrying,
   createTtlRefresh,
   fetchWithRetry,
   jitteredBackoffMs,
@@ -105,6 +106,50 @@ test("createKeyedQueue ops queued at drain time are not lost to the cleanup race
   );
   assert.equal(await second, "ok");
   assert.deepEqual(order, ["first", "second"]);
+});
+
+test("retrying hands back the value once an attempt stops failing", async () => {
+  let attempts = 0;
+  const value = await retrying(
+    async () => {
+      attempts += 1;
+      if (attempts < 3) throw new Error(`attempt ${attempts} refused`);
+      return "written";
+    },
+    { delaysMs: [1, 1, 1], label: "[test]" },
+  );
+  assert.equal(value, "written");
+  assert.equal(attempts, 3, "a transient refusal is the case this exists for: it must not be reported as a loss");
+});
+
+test("retrying gives up after its delays are spent and lets the caller see the last error", async () => {
+  let attempts = 0;
+  await assert.rejects(
+    retrying(
+      async () => {
+        attempts += 1;
+        throw new Error("refused every time");
+      },
+      { delaysMs: [1, 1], label: "[test]" },
+    ),
+    /refused every time/,
+  );
+  assert.equal(attempts, 3, "one attempt per delay, plus the first: giving up silently would hide the loss");
+});
+
+test("retrying with no delays attempts exactly once", async () => {
+  let attempts = 0;
+  await assert.rejects(
+    retrying(
+      async () => {
+        attempts += 1;
+        throw new Error("refused");
+      },
+      { delaysMs: [], label: "[test]" },
+    ),
+    /refused/,
+  );
+  assert.equal(attempts, 1);
 });
 
 test("createTtlRefresh serves the cache within its TTL and coalesces forced refreshes into one later load", async () => {

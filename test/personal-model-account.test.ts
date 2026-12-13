@@ -7,6 +7,7 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import { type PersistedScopedFlag } from "../src/resolution/config-store.ts";
 import { createServer } from "../src/api/server.ts";
+import { installPrincipalLinks } from "../src/directory/person.ts";
 import { mintPortalIdentity } from "../src/auth/portal-identity.ts";
 import { signRequest } from "../src/auth/source-auth.ts";
 import { buildApp as buildProductionApp } from "../src/wiring.ts";
@@ -74,6 +75,7 @@ test("account API binds choice to the signed-in person, preserves connections, f
     const enabled = await request("personal");
     assert.equal(enabled.status, 200);
     assert.deepEqual(await enabled.json(), {
+      principalId: "alice@default-org",
       individualModelAuth: true,
       required: false,
       account: "personal",
@@ -103,6 +105,48 @@ test("account API binds choice to the signed-in person, preserves connections, f
     assert.equal((await request("personal", alice, alice, { provider: "anthropic" })).status, 200);
     assert.equal((await disconnect("anthropic")).account, "openai");
   } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
+
+test("the account status names the person by the id their sign-in is linked to, so the screen can tell its own messages", async () => {
+  const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "personal-account-alias-")) }));
+  const server = createServer(built.app, {
+    ...testCore(),
+    replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
+    signingSecret: SECRET,
+    requireSignedPortalIdentity: true,
+    capabilitySecret: SECRET + "capability",
+    portalIdentitySecret: SECRET + "portal",
+    config: built.config,
+    userModelCredentials: built.userModelCredentials,
+    auditLog: built.auditLog,
+  });
+  server.listen(0);
+  const base = `http://localhost:${(server.address() as AddressInfo).port}`;
+  installPrincipalLinks({
+    canonical: (key) => (key === "alias@default-org" ? "alice@default-org" : undefined),
+    aliases: () => [],
+    userId: () => undefined,
+    claim: () => {},
+  });
+  try {
+    const path = "/v1/user-model-auth/status?principalId=alias%40default-org";
+    const ts = Math.floor(Date.now() / 1000);
+    const status = await fetch(base + path, {
+      headers: {
+        "x-timestamp": String(ts),
+        "x-signature": signRequest(SECRET, ts, `GET\n${path}\n`),
+        "x-portal-identity": await mintPortalIdentity(
+          { p: "alias@default-org", exp: Date.now() + 60_000 },
+          SECRET + "portal",
+        ),
+      },
+    });
+    assert.equal(status.status, 200);
+    assert.equal(((await status.json()) as { principalId?: string }).principalId, "alice@default-org");
+  } finally {
+    installPrincipalLinks(null);
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
@@ -149,4 +193,48 @@ test("shared chat messages queue instead of borrowing another person's account",
   assert.notEqual(other.steered, true);
   assert.equal((await built.runs.get(other.runId!))?.request.modelAccount, "company");
   assert.equal((await built.signals.pending(first.runId!)).length, 0);
+});
+
+test("each personal AI connection route refuses a body naming someone other than the signed-in person", async () => {
+  const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "personal-connection-routes-")) }));
+  const server = createServer(built.app, {
+    ...testCore(),
+    replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
+    signingSecret: SECRET,
+    requireSignedPortalIdentity: true,
+    capabilitySecret: SECRET + "capability",
+    portalIdentitySecret: SECRET + "portal",
+    config: built.config,
+    userModelCredentials: built.userModelCredentials,
+    auditLog: built.auditLog,
+  });
+  server.listen(0);
+  const base = `http://localhost:${(server.address() as AddressInfo).port}`;
+  async function post(path: string, fields: Record<string, unknown>) {
+    const body = JSON.stringify({ ...fields, principalId: "bob@default-org", nonce: crypto.randomUUID() });
+    const ts = Math.floor(Date.now() / 1000);
+    return fetch(base + path, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-timestamp": String(ts),
+        "x-signature": signRequest(SECRET, ts, `POST\n${path}\n${body}`),
+        "x-portal-identity": await mintPortalIdentity(
+          { p: "alice@default-org", exp: Date.now() + 60_000 },
+          SECRET + "portal",
+        ),
+      },
+      body,
+    });
+  }
+  try {
+    assert.equal((await post("/v1/user-model-auth/api-key", { provider: "unknown", apiKey: "k" })).status, 403);
+    assert.equal((await post("/v1/user-model-auth/disconnect", { provider: "unknown" })).status, 403);
+    assert.equal((await post("/v1/user-model-auth/chatgpt/start", {})).status, 403);
+    assert.equal((await post("/v1/user-model-auth/chatgpt/poll", {})).status, 403);
+    assert.equal((await post("/v1/user-model-auth/claude/start", {})).status, 403);
+    assert.equal((await post("/v1/user-model-auth/claude/complete", {})).status, 403);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
 });

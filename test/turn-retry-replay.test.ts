@@ -83,13 +83,14 @@ function buildScenario(interruptAfterToolResult = false, runTurn?: Agent["runTur
     },
     ...(runTurn ? { runTurn } : {}),
   };
-  const sessions = createPostgresSessionStore(testDatabaseUrl());
-  const { runs } = createPostgresRunStore(testDatabaseUrl());
-  const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
-  const auditLog = createPostgresAuditLog(testDatabaseUrl());
+  const database = testDatabaseUrl();
+  const sessions = createPostgresSessionStore(database);
+  const { runs } = createPostgresRunStore(database);
+  const acl = createAclStore(createPostgresGrantStore(database));
+  const auditLog = createPostgresAuditLog(database);
   const deliveries = createDeliveryStore();
-  const files = createPostgresFileArtifactStore(testDatabaseUrl(), createMemoryDurableByteStore());
-  const baseDeps = orchestratorTestDeps();
+  const files = createPostgresFileArtifactStore(database, createMemoryDurableByteStore());
+  const baseDeps = orchestratorTestDeps(database);
   const orchestrator = createOrchestrator({
     ...baseDeps,
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
@@ -101,10 +102,10 @@ function buildScenario(interruptAfterToolResult = false, runTurn?: Agent["runTur
     sandbox,
     auditLog,
     agent,
-    memory: createPostgresMemoryService(testDatabaseUrl()),
+    memory: createPostgresMemoryService(database),
     deploy: createDeployService({
       ...singleProcessDeps(),
-      deployStore: createDeployStore(testDeployBackings()),
+      deployStore: createDeployStore(testDeployBackings({}, database)),
       provider: createDockerDeployProvider(),
       deployDir: join(tmpdir(), "retry-replay-deploy"),
       auditLog,

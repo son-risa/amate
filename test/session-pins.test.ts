@@ -11,6 +11,7 @@ import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../sr
 import { testConfig } from "./support/test-config.ts";
 import { createPostgresReplayDedupe } from "../src/auth/replay-dedupe.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
+import { testTenant } from "./support/test-tenant.ts";
 
 const SECRET = "session-pins-secret-value!".repeat(2);
 
@@ -257,5 +258,26 @@ describe("conversation pins self-API", async () => {
     const overflow = await call("POST", "/v1/pins", { text: "one too many" }, token);
     assert.equal(overflow.status, 409);
     assert.equal(((await overflow.json()) as { error: string }).error, "pin_limit");
+  });
+
+  it("pinning and unpinning each leave an audit row naming who did it", async () => {
+    const thread = "t-pin-audit";
+    await built.app.turn(dm("U1", "a conversation of its own", thread));
+    const token = await capFor("U1", thread);
+    const added = await call("POST", "/v1/pins", { text: "audit me" }, token);
+    assert.equal(added.status, 200);
+    const pinId = ((await added.json()) as { pin: { id: string } }).pin.id;
+
+    const removed = await call("DELETE", `/v1/pins/${pinId}`, undefined, token);
+    assert.equal(removed.status, 200);
+
+    const rows = (await built.auditLog.events(testTenant)).filter((e) => e.resource === pinId);
+    assert.deepEqual(
+      rows.map((e) => e.action),
+      ["conversation.pin", "conversation.unpin"],
+      "both halves are recorded, and removing one is not silent",
+    );
+    assert.deepEqual([...new Set(rows.map((e) => e.principalId))], ["U1"], "the row names the actor");
+    assert.equal(rows[0]!.scopeLabel, scopeId("personal", "U1"));
   });
 });

@@ -1021,6 +1021,33 @@ test("Alice's own turn into a notebook-only subagent leaves her brain alone, and
   assert.equal(brain.calls.length, before);
 });
 
+test("a member without an admin grant reaches no registry route and changes nothing", async (t) => {
+  const built = buildApp(testConfig());
+  const api = serve(built);
+  t.after(api.close);
+  await built.memoryRegistry.update((record) =>
+    putBinding(personalBrain()(record), "alice", { brain: "acme-personal", scope: "personal:U1" }, change),
+  );
+  const record = async () => JSON.stringify((await built.memoryRegistry.current()).record);
+  const before = await record();
+  const routes = [
+    ["GET", "/v1/admin/memory-registry", undefined],
+    ["GET", "/v1/admin/memory-registry/brains/acme-personal", undefined],
+    ["PUT", "/v1/admin/memory-registry/brains/acme-personal", { label: "Taken over" }],
+    ["DELETE", "/v1/admin/memory-registry/brains/acme-personal", undefined],
+    ["GET", "/v1/admin/memory-registry/bindings/alice", undefined],
+    ["PUT", "/v1/admin/memory-registry/bindings/alice", { brain: "acme-personal", scope: "personal:U2" }],
+    ["DELETE", "/v1/admin/memory-registry/bindings/alice", undefined],
+    ["PUT", "/v1/admin/memory-registry/member-brains", { enabled: false }],
+  ] as const;
+  for (const [method, path, body] of routes) {
+    const refused = await api.call(method, path, "U-nobody@default-org", body);
+    assert.equal(refused.status, 403, `${method} ${path}`);
+    assert.doesNotMatch(refused.text, /personal:U1|brain\.acme\.example|qm-personal/, `${method} ${path}`);
+  }
+  assert.equal(await record(), before);
+});
+
 test("a brain fact is forgotten only after Alice's sign-off, whether her DM turn or her subagent asks; a fixture with no approval store cannot raise the card", async (t) => {
   const { brain, built, api, bind } = await boundToBrain(t);
   await bind();

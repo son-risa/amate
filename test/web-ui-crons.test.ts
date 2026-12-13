@@ -354,3 +354,25 @@ test("a browser cron edit accepts only the fields the web app edits", async () =
   assert.equal((await built.app.getCron(cron.id))!.owner, "alice", "an owner editing their own task stays owner");
   await built.app.deleteCron(cron.id, { actorId: cron.owner });
 });
+
+test("a person who does not own a stopped cron cannot enable it, and it stays stopped", async () => {
+  const cron = await built.app.createCron({
+    title: "Stopped digest",
+    action: "summarize my inbox",
+    schedule: { everyMs: 3_600_000 },
+    owner: "alice",
+    createdBy: "alice",
+    ownerScopeId: "personal:alice",
+  });
+  await built.app.setCronEnabled(cron.id, false);
+
+  const bobEnable = await fetch(`${coreBase}/api/crons/${cron.id}/enable`, asUser("bob", { method: "POST" }));
+  assert.deepEqual([bobEnable.status, await bobEnable.json()], [404, { error: "not_found" }]);
+  assert.equal((await built.app.getCron(cron.id))!.enabled, false);
+
+  const aliceEnable = await fetch(`${coreBase}/api/crons/${cron.id}/enable`, asUser("alice", { method: "POST" }));
+  assert.equal(aliceEnable.status, 200);
+  assert.equal((await built.app.getCron(cron.id))!.enabled, true);
+
+  await built.app.deleteCron(cron.id, { actorId: cron.owner });
+});

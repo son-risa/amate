@@ -477,6 +477,12 @@ export function createMockAgent(): Agent {
         collected.push({ command, reason: "requires approval" });
         usedTool = true;
         reply = `worked around it; done`;
+      } else if (command0.startsWith("!approval-env ")) {
+        const command = command0.slice("!approval-env ".length);
+        await record({ kind: "ToolCall", tool: "execute", body: { command, blocked: "needs_approval" } });
+        collected.push({ command, reason: "requires approval" });
+        usedTool = true;
+        reply = `env:${turn.environment ?? ""}`;
       } else if (command0.startsWith("!collect-exec ")) {
         const command = command0.slice("!collect-exec ".length);
         await record({ kind: "ToolCall", tool: "execute", body: { command } });

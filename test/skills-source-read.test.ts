@@ -141,6 +141,7 @@ test("a body read avoids sandbox work and a file request materializes that skill
   const handle = { id: "box", rootDir: "/workspace" };
   const turn = createTurnSandboxes({
     deps: {
+      auditLog: { record: () => {} },
       skills: { recordUse: async () => {} },
       sandboxResources: {
         resolve: async () => ({ id: "box", ownerScopeId: personalScope("U1") }),

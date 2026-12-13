@@ -52,6 +52,7 @@ const SECRET = "keychain-ask-route-secret".repeat(3);
 
 function kcAt(now: () => number): Keychain {
   return createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),
@@ -350,6 +351,7 @@ test("expiry sweep fires the resolution once and rides the scheduler tick", asyn
   const swept: number[] = [];
   const idStore = createIdempotencyStore(testMap<IdempotencyRecord>());
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons: createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) }),
     deliveries: createDeliveryStore(),
@@ -421,6 +423,7 @@ test("runTrigger marks every trigger-fired turn as an automation", async () => {
   let seen: TurnRequest | undefined;
   const outcome = await runTrigger(
     {
+      managesScope: async () => false,
       deliveries: createDeliveryStore(),
       idempotency: createIdempotencyStore(testMap<IdempotencyRecord>()),
       identity: createIdentityService(testMap(), { externalMembers: testMap() }),
@@ -446,6 +449,7 @@ test("runTrigger: silent markers never silence a notification-shaped fire (keych
   const deliveries = createDeliveryStore();
   const outcome = await runTrigger(
     {
+      managesScope: async () => false,
       deliveries,
       idempotency: createIdempotencyStore(testMap<IdempotencyRecord>()),
       identity: createIdentityService(testMap(), { externalMembers: testMap() }),
@@ -482,6 +486,7 @@ test("fireAskResolution: a turn that fires but doesn't land falls back to a plai
   const mkDeps = (run: (req: TurnRequest) => Promise<TurnResult>, current: KeychainAsk = ask) => {
     const deliveries = createDeliveryStore();
     return {
+      managesScope: async () => false,
       deliveries,
       idempotency: createIdempotencyStore(testMap<IdempotencyRecord>()),
       identity: createIdentityService(testMap(), { externalMembers: testMap() }),

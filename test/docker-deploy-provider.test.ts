@@ -60,6 +60,84 @@ test("a transient docker failure does not report the app missing", async () => {
   await assert.rejects(provider.resolveEndpoint!(running, running.versions[0]!), /daemon unavailable/);
 });
 
+test("a container left stopped by a host restart is reported missing, so the deployment is started again", async () => {
+  const calls: string[][] = [];
+  let containerName = "";
+  const dockerExec: DockerExec = async (args) => {
+    calls.push(args);
+    if (args[0] === "ps") return { code: 0, stdout: `${containerName}\t${containerName}-net\n`, stderr: "" };
+    if (args[0] === "inspect" && args.includes("{{.State.Running}}")) return { code: 0, stdout: "false\n", stderr: "" };
+    if (args[0] === "inspect") return { code: 0, stdout: "{}", stderr: "" };
+    return { code: 0, stdout: "", stderr: "" };
+  };
+  const store = createDeployStore(testDeployBackings());
+  const deployment = await store.create({
+    ownerScopeId: scopeId("personal", "U1"),
+    createdBy: "U1",
+    entrypoint: "node server.js",
+    snapshotDir: "/snap/stopped",
+  });
+  containerName = `agent-deploy-${deployment.id.slice(0, 12)}`;
+  await store.setEndpoint(deployment.id, { host: "127.0.0.1", port: 9200 });
+  const stopped = (await store.get(deployment.id))!;
+  const provider = createDockerDeployProvider({ dockerExec });
+
+  assert.equal(await provider.resolveEndpoint!(stopped, stopped.versions[0]!), null);
+  assert.ok(!calls.some((args) => args[0] === "network" && args[1] === "connect"));
+});
+
+test("a host port another container already holds is skipped, so a deployment after a core restart still starts", async () => {
+  const runs: string[] = [];
+  const dockerExec: DockerExec = async (args) => {
+    if (args[0] === "network" && args[1] === "inspect") return { code: 1, stdout: "", stderr: "missing" };
+    if (args[0] === "run") {
+      const publish = args[args.indexOf("-p") + 1]!;
+      runs.push(publish);
+      if (publish.startsWith("127.0.0.1:9200:"))
+        return {
+          code: 125,
+          stdout: "",
+          stderr: "Bind for 127.0.0.1:9200 failed: port is already allocated",
+        };
+    }
+    return { code: 0, stdout: "", stderr: "" };
+  };
+  const store = createDeployStore(testDeployBackings());
+  const deployment = await store.create({
+    ownerScopeId: scopeId("personal", "U1"),
+    createdBy: "U1",
+    entrypoint: "node server.js",
+    snapshotDir: "/snap/after-restart",
+  });
+  const provider = createDockerDeployProvider({ dockerExec });
+
+  assert.deepEqual(await provider.apply(deployment, deployment.versions[0]!), { host: "127.0.0.1", port: 9201 });
+  assert.deepEqual(runs, ["127.0.0.1:9200:8080", "127.0.0.1:9201:8080"]);
+});
+
+test("a deployment that fails for another reason is not retried on other ports", async () => {
+  let runs = 0;
+  const dockerExec: DockerExec = async (args) => {
+    if (args[0] === "network" && args[1] === "inspect") return { code: 1, stdout: "", stderr: "missing" };
+    if (args[0] === "run") {
+      runs++;
+      return { code: 125, stdout: "", stderr: "no such image" };
+    }
+    return { code: 0, stdout: "", stderr: "" };
+  };
+  const store = createDeployStore(testDeployBackings());
+  const deployment = await store.create({
+    ownerScopeId: scopeId("personal", "U1"),
+    createdBy: "U1",
+    entrypoint: "node server.js",
+    snapshotDir: "/snap/broken",
+  });
+  const provider = createDockerDeployProvider({ dockerExec });
+
+  await assert.rejects(provider.apply(deployment, deployment.versions[0]!), /deploy run failed: no such image/);
+  assert.equal(runs, 1);
+});
+
 test("an app is missing unless docker lists a container with exactly its name", async () => {
   const dockerExec: DockerExec = async (args) => {
     if (args[0] === "ps") return { code: 0, stdout: "agent-deploy-other\tbridge\n", stderr: "" };

@@ -48,6 +48,7 @@ function agent(
     return { status: "ok", reply };
   };
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries,
@@ -255,6 +256,7 @@ test("only the leader instance fires due crons on tick (non-leader skips)", asyn
   };
   let leader = false;
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries,
@@ -459,6 +461,7 @@ test("a cron whose attempt marker cannot persist is held back and cannot starve 
     },
   };
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons: flaky,
     deliveries,
@@ -494,6 +497,7 @@ test("capped rotation survives a scheduler restart mid-cycle", async () => {
   };
   const mk = () =>
     createScheduler({
+      managesScope: async () => false,
       ...singleProcessDeps(),
       crons,
       deliveries,
@@ -634,6 +638,7 @@ test("cron fires do not replay prior sessions or inline prior fire context", asy
     return { status: "ok", reply: replies[sessionIds.length - 1] ?? "ok", sessionId: session.id };
   };
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),
@@ -666,6 +671,7 @@ test("an idempotency-skipped cron fire does not create fire log history", async 
   const crons = createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) });
   const calls: TurnRequest[] = [];
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),
@@ -741,6 +747,7 @@ test("a failing cron fire is logged, not swallowed", async (t) => {
   });
   const crons = createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) });
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),
@@ -777,6 +784,7 @@ test("queue mode: fires claim the slot before running, and stale or lost claims 
   let onFire: ((job: CronFireJob) => Promise<void>) | undefined;
   const enqueued: Array<CronFireJob> = [];
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),
@@ -845,6 +853,7 @@ for (const queued of [false, true]) {
       async stop() {},
     };
     const scheduler = createScheduler({
+      managesScope: async () => false,
       ...singleProcessDeps(),
       crons,
       deliveries: createDeliveryStore(),
@@ -951,6 +960,7 @@ test("queue mode: concurrent reconciliation cannot consume an overdue slot while
   const enqueued: CronFireJob[] = [];
   const calls: TurnRequest[] = [];
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),
@@ -1021,6 +1031,7 @@ test("queue mode: while the queue runs, the interval scheduler's leader lease is
   t.mock.timers.enable({ apis: ["setInterval"] });
   const heldKeys: string[] = [];
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons: createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) }),
     deliveries: createDeliveryStore(),
@@ -1058,6 +1069,7 @@ test("queue mode: an authz-failed fire disables the cron but gives the slot back
   let onFire: ((job: CronFireJob) => Promise<void>) | undefined;
   const calls: TurnRequest[] = [];
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),
@@ -1281,6 +1293,7 @@ test("scheduler stop waits for delayed queue startup and supports an awaited res
   let starts = 0;
   let stops = 0;
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons: createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) }),
     deliveries: createDeliveryStore(),
@@ -1319,6 +1332,7 @@ test("scheduler cannot resume after uncertain queue shutdown until a stop retry 
   let starts = 0;
   let stops = 0;
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons: createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) }),
     deliveries: createDeliveryStore(),
@@ -1354,6 +1368,7 @@ test("scheduler relinquishes queue claims before a long turn drains and preserve
   let claimsStopped = false;
   let queueClosed = false;
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),
@@ -1439,6 +1454,7 @@ test("scheduler resumes new queue claims while an older admitted turn remains al
   let starts = 0;
   let closed = false;
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     crons,
     deliveries: createDeliveryStore(),
@@ -1518,6 +1534,7 @@ test("manual cron preparation and detached fire retain admission across pause", 
     return get(id);
   };
   const scheduler = createScheduler({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     admittedWork: work,
     crons,

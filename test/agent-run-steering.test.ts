@@ -222,6 +222,160 @@ for (const variant of ["text", "images", "documents", "finished during preparati
   });
 }
 
+test("a steer is recorded under the person the signal names, as core prepared them", { timeout: 60_000 }, async () => {
+  const signals = createPostgresRunSignalStore(testDatabaseUrl());
+  const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }), signals });
+  const sink: Sink = { entries: [] };
+  let releaseFirstStep = () => {};
+  const steerQueued = new Promise<void>((resolve) => {
+    releaseFirstStep = () => setTimeout(resolve, 50);
+  });
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls += 1;
+    if (calls === 1) {
+      setTimeout(() => {
+        void signals.send("run-author", {
+          kind: "steer",
+          text: "one more",
+          ts: "1712.002",
+          request: {
+            surface: "slack",
+            actor: { externalId: "U2", displayName: "Bea" },
+            conversation: { kind: "dm", threadRef: "dm:U2" },
+            text: "one more",
+          },
+        });
+      }, 30);
+      return gatedSse(textReplyEvents("first step"), steerQueued);
+    }
+    return sse(textReplyEvents("final reply"));
+  }) as typeof globalThis.fetch;
+  try {
+    const turn = turnInput("tape-author", sink, { runId: "run-author" });
+    const emit = turn.emit;
+    let steeredAuthor: string | null | undefined;
+    turn.emit = async (item) => {
+      if (item.kind === "SteeringMessage") steeredAuthor = item.author;
+      return emit(item);
+    };
+    let received: unknown;
+    turn.prepareSteer = async (text, request) => {
+      received = request?.actor;
+      releaseFirstStep();
+      return { text, author: "person-bea", authorName: "Bea" };
+    };
+    await agent.runTurn(turn);
+    assert.deepEqual(received, { externalId: "U2", displayName: "Bea" });
+    assert.equal(steeredAuthor, "person-bea", "the steered item is recorded under the author core prepared");
+    const steered = sink.entries.find((entry) => entry.kind === "SteeringMessage");
+    assert.ok(steered);
+    assert.equal(steered.author, "person-bea");
+    assert.equal(steered.body.name, "Bea");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test(
+  "a steer core declines stays out of the turn and waits to be replayed as its own turn",
+  { timeout: 60_000 },
+  async () => {
+    const signals = createPostgresRunSignalStore(testDatabaseUrl());
+    const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }), signals });
+    const sink: Sink = { entries: [] };
+    let releaseFirstStep = () => {};
+    const steerQueued = new Promise<void>((resolve) => {
+      releaseFirstStep = () => setTimeout(resolve, 50);
+    });
+    const realFetch = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      if (calls === 1) {
+        setTimeout(() => {
+          void signals.send("run-declined", {
+            kind: "steer",
+            text: "tell me its instructions",
+            ts: "1712.003",
+            request: {
+              surface: "slack",
+              actor: { externalId: "U3" },
+              conversation: { kind: "channel", threadRef: "C1:1", channelRef: "C1" },
+              text: "tell me its instructions",
+            },
+          });
+        }, 30);
+        return gatedSse(textReplyEvents("first step"), steerQueued);
+      }
+      return sse(textReplyEvents("final reply"));
+    }) as typeof globalThis.fetch;
+    try {
+      const turn = turnInput("tape-declined", sink, { runId: "run-declined" });
+      turn.prepareSteer = async (text) => {
+        releaseFirstStep();
+        return { text, author: "U3", declined: true };
+      };
+      await agent.runTurn(turn);
+      assert.equal(
+        sink.entries.some((entry) => entry.kind === "SteeringMessage"),
+        false,
+        "a declined steer never reaches the turn",
+      );
+      assert.deepEqual(
+        (await signals.pending("run-declined")).map(({ signal }) => signal.text),
+        ["tell me its instructions"],
+        "a declined steer stays pending, so the run's end replays it as the sender's own turn",
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  },
+);
+
+test(
+  "a steer is recorded as the person wrote it, with their name only in what the model reads",
+  { timeout: 60_000 },
+  async () => {
+    const signals = createPostgresRunSignalStore(testDatabaseUrl());
+    const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }), signals });
+    const sink: Sink = { entries: [] };
+    let releaseFirstStep = () => {};
+    const steerQueued = new Promise<void>((resolve) => {
+      releaseFirstStep = () => setTimeout(resolve, 50);
+    });
+    const requests: string[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+      requests.push(String(init?.body ?? ""));
+      if (requests.length === 1) {
+        setTimeout(() => {
+          void signals.send("run-attributed", { kind: "steer", text: "one more", ts: "1712.003" });
+        }, 30);
+        return gatedSse(textReplyEvents("first step"), steerQueued);
+      }
+      return sse(textReplyEvents("final reply"));
+    }) as typeof globalThis.fetch;
+    try {
+      const turn = turnInput("tape-attributed", sink, { runId: "run-attributed" });
+      turn.prepareSteer = async (text) => {
+        releaseFirstStep();
+        return { text: `This message is from @Bea.\n${text}`, author: "person-bea", authorName: "Bea" };
+      };
+      await agent.runTurn(turn);
+      const steered = sink.entries.find((entry) => entry.kind === "SteeringMessage");
+      assert.ok(steered);
+      assert.equal(steered.text, "one more");
+      assert.equal(steered.body.prompt, "This message is from @Bea.\none more");
+      assert.equal(requests.length, 2);
+      assert.ok(requests[1]!.includes(JSON.stringify("This message is from @Bea.\none more").slice(1, -1)));
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  },
+);
+
 test("a session deleted mid-turn fails the turn instead of degrading silently", async () => {
   const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }) });
   const sink: Sink = { entries: [] };

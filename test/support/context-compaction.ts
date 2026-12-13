@@ -67,33 +67,34 @@ export function buildOrchestrator(
 ) {
   if (maxContextTokens !== undefined) agent.contextTokenBudget = () => maxContextTokens;
   const config = testConfigStore(ORG);
-  const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
-  const auditLog = createPostgresAuditLog(testDatabaseUrl());
-  const errors = createPostgresErrorLog(testDatabaseUrl());
-  const sessions = swarm?.sessions ?? createPostgresSessionStore(testDatabaseUrl());
+  const database = testDatabaseUrl();
+  const acl = createAclStore(createPostgresGrantStore(database));
+  const auditLog = createPostgresAuditLog(database);
+  const errors = createPostgresErrorLog(database);
+  const sessions = swarm?.sessions ?? createPostgresSessionStore(database);
   const deploy = createDeployService({
     ...singleProcessDeps(),
-    deployStore: createDeployStore(testDeployBackings()),
+    deployStore: createDeployStore(testDeployBackings({}, database)),
     provider: createDockerDeployProvider(),
     deployDir: join(tmpdir(), "cc-deploy"),
     auditLog,
     acl,
   });
   const orch = createOrchestrator({
-    ...orchestratorTestDeps(),
+    ...orchestratorTestDeps(database),
     config,
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
     resolution: createResolutionService(ORG, config, acl),
     sessions,
     ...(runs ? { runs } : {}),
-    files: createPostgresFileArtifactStore(testDatabaseUrl(), createMemoryDurableByteStore()),
+    files: createPostgresFileArtifactStore(database, createMemoryDurableByteStore()),
     sandbox: swarm?.sandbox ?? fakeSandbox(),
     ...(swarm ? { swarms: swarm.service, sandboxResources: swarm.sandboxes } : {}),
     ...(teams ? { teams } : {}),
     auditLog,
     errors,
     agent,
-    memory: createPostgresMemoryService(testDatabaseUrl()),
+    memory: createPostgresMemoryService(database),
     deploy,
     acl,
     ...(defaultTurnWallClockMs !== undefined ? { defaultTurnWallClockMs } : {}),

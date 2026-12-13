@@ -207,6 +207,7 @@ describe("person primitives fold a linked sign-in to its canonical principal", (
     await installed();
     const creds = testMap<KeychainCredential>();
     const keychain = createKeychain({
+      ownerActive: async () => true,
       lock: testAdvisoryLock(),
       creds,
       grants: testMap(),

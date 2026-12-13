@@ -29,9 +29,11 @@ export async function swarmFixture(
     channel?: string;
   } = {},
 ) {
-  const sessions = options.sessions ?? createPostgresSessionStore(testDatabaseUrl());
-  const runs = options.runs ?? createPostgresRunStore(testDatabaseUrl()).runs;
-  const lock = options.lock ?? testAdvisoryLock();
+  let database: string | undefined;
+  const shared = () => (database ??= testDatabaseUrl());
+  const sessions = options.sessions ?? createPostgresSessionStore(shared());
+  const runs = options.runs ?? createPostgresRunStore(shared()).runs;
+  const lock = options.lock ?? testAdvisoryLock(shared());
   const store = options.store ?? createSwarmStore(testMap(["pending"]), { runs, sessions });
   const records = testMap<SandboxResource>();
   const disks = new Map<string, Map<string, string>>();

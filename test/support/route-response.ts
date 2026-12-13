@@ -9,8 +9,8 @@ export function fakeRes() {
         out.status = status;
         return this;
       },
-      end(data?: string) {
-        out.body = data ? JSON.parse(data) : undefined;
+      end(data?: string | Uint8Array) {
+        out.body = typeof data === "string" ? JSON.parse(data) : data;
       },
     } as unknown as ApiCtx["res"],
     out,

@@ -323,6 +323,7 @@ test("pg map: indexed fields accept wide values through migration and later writ
 test("pg keychain: listByOwner is a per-owner projected read with no secret material", { skip }, async () => {
   const factory = createPostgresMapFactory(URL!);
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: factory.map<KeychainCredential>("map_keychain_creds", ["ownerId"]),
     grants: factory.map<KeychainGrant>("map_keychain_grants", ["ownerId"]),
@@ -360,6 +361,7 @@ test("pg keychain: separate processes refresh a rotating connector token once", 
   const provider = { valid: "rt-0", calls: 0 };
   const keychains = factories.map((factory) =>
     createKeychain({
+      ownerActive: async () => true,
       lock: createPostgresAdvisoryLock(factory.pool, { pollMs: 10 }),
       creds: factory.map<KeychainCredential>("map_keychain_creds", ["ownerId"]),
       grants: factory.map<KeychainGrant>("map_keychain_grants", ["ownerId"]),
@@ -395,6 +397,7 @@ test("pg map: concurrent keychain instances claim a once grant exactly once", { 
   const key = deriveConnectorKey("postgres-keychain-test-key");
   const build = (factory: ReturnType<typeof createPostgresMapFactory>) =>
     createKeychain({
+      ownerActive: async () => true,
       lock: testAdvisoryLock(),
       creds: factory.map<KeychainCredential>("map_keychain_creds", ["ownerId"]),
       grants: factory.map<KeychainGrant>("map_keychain_grants", ["ownerId"]),

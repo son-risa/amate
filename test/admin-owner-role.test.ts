@@ -39,6 +39,7 @@ async function start(overrides: Record<string, unknown> = {}) {
     }),
   );
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),

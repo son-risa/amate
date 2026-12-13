@@ -212,6 +212,48 @@ for (const surface of ["web", "slack"]) {
   }
 }
 
+test("a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame", async () => {
+  const web = (kind: "dm" | "group" | "channel", participants: string[] = [actor.id]): OrchestratorInput => ({
+    surface: "web",
+    actor,
+    conversation: { kind, threadRef: `web:${kind}:pm1`, audience: [actor] },
+    sessionParticipantIds: participants,
+    text: "",
+    origin: { kind: "direct" },
+  });
+  for (const kind of ["group", "channel"] as const) {
+    const prompt = await sysprompt(await buildOrchestrator(), web(kind, [actor.id, "bob@acme.com"]));
+    assertNoTemplateTokens(prompt, `web ${kind}`);
+    assert.match(
+      prompt,
+      /one participant in a live conversation among several people, where each message says who wrote it, over/,
+    );
+    assert.match(prompt, /delivered to everyone here/);
+    assert.match(
+      prompt,
+      /In your final message, put the answer or conclusion first, then at most three short paragraphs/,
+    );
+    assert.match(
+      prompt,
+      /Summarize where they agree and where they differ, or ask the one question that moves them forward/,
+    );
+    assert.match(
+      prompt,
+      /A question reaches only the person it names\. When you need an answer from one person, write @/,
+    );
+    assert.doesNotMatch(prompt, /private 1:1/);
+  }
+  for (const alone of [web("dm"), web("channel"), web("group"), web("dm", [actor.id, "bob@acme.com"])]) {
+    const prompt = await sysprompt(await buildOrchestrator(), alone);
+    assert.match(prompt, /live private 1:1 with Alice/);
+    assert.match(prompt, /delivered to them,/);
+    assert.doesNotMatch(
+      prompt,
+      /several people|at most three short paragraphs|where they agree|reaches only the person/,
+    );
+  }
+});
+
 test("web group conversations are not described as private 1:1s", async () => {
   const prompt = await sysprompt(await buildOrchestrator(), {
     surface: "web",

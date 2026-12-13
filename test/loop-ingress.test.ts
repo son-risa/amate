@@ -17,6 +17,7 @@ import { loopIngressRoutes } from "../src/api/routes/loop-ingress.ts";
 import type { ApiCtx } from "../src/api/routes/route.ts";
 import { testAdvisoryLock, testMap } from "./support/test-database.ts";
 import { TEST_TENANT } from "./support/test-tenant.ts";
+import { withTenant } from "../src/tenants/context.ts";
 import { personalScope } from "../src/types.ts";
 
 async function world() {
@@ -334,18 +335,23 @@ test("Gmail history pagination advances only after durable ingestion, and expire
 test("ingestion configuration rejects nonowners and accepts its owner", async () => {
   const w = await world();
   const route = loopIngressRoutes.find((route) => "method" in route && route.method === "POST")!;
+  const post = route;
   for (const [actor, expected] of [
     ["mallory", 403],
     [null, 403],
     ["alice", 201],
   ] as const) {
     let status = 0;
+    const route = {
+      handle: (ctx: ApiCtx) => post.handle(Object.assign(ctx, { deps: { ...ctx.deps, auditLog: { record() {} } } })),
+    };
     await route.handle({
       params: { id: w.loop.id },
       url: new URL("http://local?principalId=alice"),
       actor: actor ? { p: actor } : null,
       capability: null,
       body: { kind: "webhook" },
+      tenant: withTenant(TEST_TENANT, (t) => t),
       deps: { loops: { store: w.loops }, loopIngress: w.ingress, featureFlags: { enabled: async () => true } },
       app: {
         samePerson: async (a: string, b: string) => a === b,
@@ -363,6 +369,56 @@ test("ingestion configuration rejects nonowners and accepts its owner", async ()
     assert.equal(status, expected);
   }
   assert.equal((await w.sources.all()).length, 1);
+});
+
+test("configuring ingestion leaves one row naming the owner, and a refused call leaves none", async () => {
+  const w = await world();
+  const rows: Array<{ principalId?: string; action: string; resource?: string; detail?: string }> = [];
+  const call = async (method: string, actor: string, body: unknown, sourceId?: string) => {
+    const route = loopIngressRoutes.find((route) => "method" in route && route.method === method)!;
+    let status = 0;
+    await route.handle({
+      params: { id: w.loop.id, ...(sourceId ? { sourceId } : {}) },
+      url: new URL("http://local"),
+      actor: { p: actor },
+      tenant: withTenant(TEST_TENANT, (t) => t),
+      capability: null,
+      body,
+      deps: {
+        loops: { store: w.loops },
+        loopIngress: w.ingress,
+        featureFlags: { enabled: async () => true },
+        auditLog: { record: (_tenant: unknown, row: (typeof rows)[number]) => rows.push(row) },
+      },
+      app: {
+        samePerson: async (a: string, b: string) => a === b,
+        membershipControlsScope: async () => false,
+        managesScope: async () => false,
+      },
+      res: {
+        getHeader() {},
+        writeHead: (value: number) => {
+          status = value;
+        },
+        end: () => {},
+      },
+    } as unknown as ApiCtx);
+    return status;
+  };
+  assert.equal(await call("POST", "mallory", { kind: "webhook" }), 403);
+  assert.equal(rows.length, 0, "a refused call acted on nothing");
+  assert.equal(await call("POST", "alice", { kind: "webhook" }), 201);
+  const [source] = await w.sources.all();
+  assert.ok(source);
+  assert.equal(await call("PATCH", "alice", { enabled: false }, source.id), 200);
+  assert.deepEqual(
+    rows.map((row) => [row.principalId, row.action, row.resource]),
+    [
+      ["alice", "loop_ingress_create", w.loop.id],
+      ["alice", "loop_ingress_set_enabled", w.loop.id],
+    ],
+  );
+  assert.doesNotMatch(rows.map((row) => row.detail).join(""), /secret/i, "the row never carries the webhook secret");
 });
 
 test("new conversation input supersedes held outputs and preserves an edited draft", async () => {
@@ -465,6 +521,14 @@ test("revoking rollout blocks new deliveries and processing already queued work"
   await assert.rejects(denied.setEnabled(w.loop.id, source.id, true), /not enabled/);
 });
 
+test("a source whose loop is gone stops even while its owner is outside the rollout", async () => {
+  const w = await world();
+  const source = await w.ingress.create(w.loop, { kind: "webhook" });
+  await w.deps.loops.delete(w.loop.id);
+  await createLoopIngress({ ...w.deps, enabledFor: async () => false }).maintain();
+  assert.equal((await w.sources.get(source.id))?.enabled, false);
+});
+
 test("conversation changes reopen a known item once the source moves, ignore stale ones, and never invent one", async () => {
   const w = await world();
   await w.items.ingest([
@@ -565,4 +629,87 @@ test("Gmail sent mail bumps the known thread instead of creating a card", async 
   });
   assert.equal(entries[1].merge, undefined);
   assert.equal(entries[1].sourcePayload.snippet, "Thanks!");
+});
+
+test("only someone who may administer the loop lists its ingestion sources, and only while inbox loops are on", async () => {
+  const w = await world();
+  const route = loopIngressRoutes.find((route) => "method" in route && route.method === "GET")!;
+  await w.ingress.create(w.loop, { kind: "webhook" });
+  const list = async (actor: string, inboxLoops = true) => {
+    const out = { status: 0, body: {} as { error?: string; sources?: unknown[] } };
+    await route.handle({
+      params: { id: w.loop.id },
+      url: new URL("http://local"),
+      actor: { p: actor },
+      capability: null,
+      deps: { loops: { store: w.loops }, loopIngress: w.ingress, featureFlags: { enabled: async () => inboxLoops } },
+      app: {
+        samePerson: async (a: string, b: string) => a === b,
+        membershipControlsScope: async () => false,
+        managesScope: async () => false,
+      },
+      res: {
+        getHeader() {},
+        writeHead: (value: number) => {
+          out.status = value;
+        },
+        end: (data?: string) => {
+          out.body = data ? JSON.parse(data) : {};
+        },
+      },
+    } as unknown as ApiCtx);
+    return out;
+  };
+  const refused = await list("mallory");
+  assert.equal(refused.status, 403);
+  assert.equal(refused.body.error, "forbidden");
+  const off = await list("alice", false);
+  assert.equal(off.status, 403);
+  assert.equal(off.body.error, "feature_disabled");
+  const listed = await list("alice");
+  assert.equal(listed.status, 200);
+  assert.equal(listed.body.sources?.length, 1);
+});
+
+test("an org admin who is not its owner may only switch off a personal loop's ingestion sources", async () => {
+  const w = await world();
+  const existing = await w.ingress.create(w.loop, { kind: "webhook" });
+  const route = (method: string) => loopIngressRoutes.find((route) => "method" in route && route.method === method)!;
+  const call = async (actor: string, method: string, body: unknown, sourceId?: string) => {
+    let status = 0;
+    await route(method).handle({
+      params: { id: w.loop.id, ...(sourceId ? { sourceId } : {}) },
+      url: new URL("http://local"),
+      actor: { p: actor },
+      capability: null,
+      tenant: withTenant(TEST_TENANT, (t) => t),
+      body,
+      deps: {
+        loops: { store: w.loops },
+        loopIngress: w.ingress,
+        featureFlags: { enabled: async () => true },
+        auditLog: { record() {} },
+      },
+      app: {
+        samePerson: async (a: string, b: string) => a === b,
+        isOrgAdmin: async (id: string) => id === "admin",
+        membershipControlsScope: async () => false,
+        managesScope: async () => false,
+      },
+      res: {
+        getHeader() {},
+        writeHead: (value: number) => {
+          status = value;
+        },
+        end() {},
+      },
+    } as unknown as ApiCtx);
+    return status;
+  };
+  assert.equal(await call("admin", "POST", { kind: "webhook" }), 403);
+  assert.equal((await w.ingress.list(w.loop.id)).length, 1);
+  assert.equal(await call("admin", "PATCH", { enabled: false }, existing.id), 200);
+  assert.equal(await call("admin", "PATCH", { enabled: true }, existing.id), 403);
+  assert.equal((await w.ingress.list(w.loop.id))[0]!.enabled, false);
+  assert.equal(await call("alice", "PATCH", { enabled: true }, existing.id), 200);
 });

@@ -231,7 +231,7 @@ test("a scheduled turn attests its owner only when the answer goes back to the o
     credentialToken = undefined;
     const before = knowledge.requests.length;
     const out = await runTrigger(
-      { deliveries, idempotency, identity, run: (req) => app.turn(req) },
+      { managesScope: async () => false, deliveries, idempotency, identity, run: (req) => app.turn(req) },
       {
         owner: "U1",
         ownerScopeId,
@@ -544,6 +544,10 @@ test("an org admin's turn carries org-notebook write (token claim + prompt hint)
   assert.match(adminPrompt.reply ?? "", /System administration is not limited to the admin dashboard/);
   assert.match(adminPrompt.reply ?? "", /including resources owned by other users/);
   assert.match(adminPrompt.reply ?? "", /Ordinary resource-owner restrictions do not by themselves prohibit/);
+  assert.match(
+    adminPrompt.reply ?? "",
+    /private-content reads require a DM or an Open conversation \(organization, personal, and conversation sharing restrictions all apply\), and so do writes to a non-org scope's memory notebook or files and setting a person's onboarding or resetting them to brand new/,
+  );
   assert.match(
     adminPrompt.reply ?? "",
     /role changes wait on the admin's approval card, and impersonation is portal-only/,

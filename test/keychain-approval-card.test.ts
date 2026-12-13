@@ -16,6 +16,7 @@ import type { SlackCoreClient } from "../src/api/slack-core-client.ts";
 import { createPostgresSessionStore } from "../src/sessions/postgres-session-store.ts";
 import { testAdvisoryLock, testDatabaseUrl, testMap } from "./support/test-database.ts";
 import { personalScope } from "../src/types.ts";
+import { translator } from "../src/util/i18n.ts";
 
 async function fixture() {
   let now = Date.now();
@@ -23,6 +24,7 @@ async function fixture() {
   const grants = testMap<KeychainGrant>();
   const asks = testMap<KeychainAsk>();
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants,
@@ -186,6 +188,7 @@ test("Slack action records the authenticated clicker before displaying success",
           externalId: id === "UOWNER" ? "alice@example.com" : "other@example.com",
         }),
       } as Directory,
+      t: translator("en"),
     },
   );
   const errors: unknown[] = [];
@@ -211,6 +214,44 @@ test("Slack action records the authenticated clicker before displaying success",
   assert.equal(errors.length, 1);
   await handler({ ...args, body: { ...args.body, user: { id: "UOWNER" } } });
   assert.equal(updates.length, 1);
+});
+
+test("a ja deployment tells the Slack clicker in Japanese when a credential decision fails", async () => {
+  let handler: (args: any) => Promise<void> = async () => {};
+  registerKeychainApprovalActions(
+    {
+      action: (_pattern, fn) => {
+        handler = fn;
+      },
+    },
+    {
+      core: {
+        keychainApprovals: {
+          decide: async () => {
+            throw new Error("Only the owner can decide this request.");
+          },
+        },
+      } as unknown as SlackCoreClient,
+      directory: { classifyActor: async () => ({ externalId: "alice@example.com" }) } as unknown as Directory,
+      t: translator("ja"),
+    },
+  );
+  const told: string[] = [];
+  await handler({
+    ack: async () => {},
+    body: { user: { id: "UOWNER" }, channel: { id: "D1" }, message: { ts: "1.2" } },
+    action: { action_id: "keychain_allow_always", value: "ask-1" },
+    client: {
+      chat: {
+        postEphemeral: async (body: { text: string }) => {
+          told.push(body.text);
+        },
+      },
+    },
+  });
+  assert.deepEqual(told, [
+    "この承認を終えられませんでした。Only the owner can decide this request. もう一度ボタンを押してください。",
+  ]);
 });
 
 test("a crash after grant persistence recovers approval before denial or expiry", async () => {
@@ -386,6 +427,7 @@ test("a delivered interaction without source message metadata still decides and 
           externalId: id === "UOWNER" ? "alice@example.com" : "other@example.com",
         }),
       } as Directory,
+      t: translator("en"),
     },
   );
   const updates: unknown[] = [];

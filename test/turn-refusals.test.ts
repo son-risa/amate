@@ -1,3 +1,4 @@
+import { translator } from "../src/util/i18n.ts";
 import "./support/auto-fake-sprites.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -59,7 +60,7 @@ test("a web turn starts new threads only under the caller's own IDs and refuses 
   const bot = (id: string) => webTurn(id, { botActor: true, actor: { externalId: id, isBot: true } });
   for (const turn of [bot("B0BOT"), bot("B1BOT"), webTurn("sso:b"), webTurn("sso:c")]) {
     const refused = await built.app.turn(turn);
-    assert.equal(refusalNote(refused, "channel"), refused.reason);
+    assert.equal(refusalNote(refused, "channel", translator("en")), refused.reason);
     assert.match(refused.reason ?? "", /^I can't run this: a sign-in in this principal link is marked as a bot/);
   }
   assert.notEqual((await built.app.turn(webTurn("sso:a", { botActor: true }))).status, "refused");

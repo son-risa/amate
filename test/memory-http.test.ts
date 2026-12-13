@@ -137,3 +137,19 @@ test("the admin memory directory lists every known scope, notebooks-first (power
     await s.close();
   }
 });
+
+test("a non-admin's DELETE of a scope's facts is refused with 403 and the notebook keeps them", async () => {
+  const s = start();
+  try {
+    const scope = "channel:C9";
+    const path = `/v1/admin/memory?scope=${encodeURIComponent(scope)}`;
+    await s.built.memory.capture(scope, ["The standup is at 10am"], Date.parse("2026-05-31"));
+    const [fact] = (await json(await fetch(`${s.base}${path}`, { headers: ALICE_ADMIN }))).facts;
+
+    const refused = await send(s.base, path, "DELETE", { ids: [fact.id] }, { "x-admin-actor": "nobody@default-org" });
+    assert.equal(refused.status, 403);
+    assert.equal(await s.built.memory.read(scope), "- (2026-05-31) The standup is at 10am");
+  } finally {
+    await s.close();
+  }
+});

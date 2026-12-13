@@ -96,6 +96,7 @@ async function agent(opts?: {
   };
   const identity = createIdentityService(testMap(), { externalMembers: testMap() });
   const poller = createMonitorPoller({
+    managesScope: async () => false,
     ...singleProcessDeps(),
     monitors,
     processes,

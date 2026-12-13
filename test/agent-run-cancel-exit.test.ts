@@ -45,7 +45,7 @@ function abortShapedError(): Error {
   return error;
 }
 
-test("a mid-prompt cancel takes the stopped exit and persists the stopped partial", async () => {
+test("a mid-prompt cancel takes the stopped exit and persists the stopped partial", { timeout: 30_000 }, async () => {
   const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }) });
   const controller = new AbortController();
   const sink = { entries: [] as Item[] };
@@ -98,6 +98,32 @@ test("a cancel that lands before the model request starts still stops the turn",
 
     assert.equal(result.stopped, true);
     assert.equal(result.reply, "");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("a cancel that lands before the model run starts still takes the stopped exit", { timeout: 30_000 }, async () => {
+  const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }) });
+  const controller = new AbortController();
+  controller.abort();
+  const sink = { entries: [] as Item[] };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = ((_url: string | URL | Request, init?: RequestInit) =>
+    new Promise((_resolve, reject) => {
+      const signal = init?.signal;
+      if (signal?.aborted) {
+        reject(abortShapedError());
+        return;
+      }
+      signal?.addEventListener("abort", () => reject(abortShapedError()), { once: true });
+    })) as typeof globalThis.fetch;
+  try {
+    const result = await agent.runTurn(cancelTurn("cancel-exit-early", controller.signal, sink));
+
+    assert.equal(result.stopped, true);
+    assert.equal(result.reply, "");
+    assert.equal(sink.entries.at(-1)?.kind, "Stop");
   } finally {
     globalThis.fetch = realFetch;
   }

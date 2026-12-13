@@ -39,6 +39,7 @@ describeTwoTenants("background sweeps claim across tenants and bind each row's t
       return { status: "ok", reply: "OUT" };
     };
     const deps = {
+      managesScope: async () => false,
       ...singleProcessDeps(),
       crons,
       deliveries: createDeliveryStore(),
@@ -186,6 +187,7 @@ describeTwoTenants("background sweeps claim across tenants and bind each row's t
     await withTenant(b, () => asks.put("ask-b", pending("ask-b")));
     await assert.rejects(asks.get("ask-a"), /No tenant is bound/);
     const keychain = createKeychain({
+      ownerActive: async () => true,
       lock: createNoopAdvisoryLock(),
       creds: db.maps.map("keychain_credentials", ["ownerId"]),
       grants: db.maps.map("keychain_grants", ["ownerId"]),
@@ -271,6 +273,7 @@ describeTwoTenants("background sweeps claim across tenants and bind each row's t
       grants: createShipGrantStore(db.maps.map("loop_ship_grants")),
       files: {} as never,
       trigger: {
+        managesScope: async () => false,
         deliveries: {
           enqueue: async (d: { text: string }) => {
             sent.push([d.text, currentTenant()]);

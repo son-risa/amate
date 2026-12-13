@@ -513,6 +513,61 @@ describe("user-scoped routes require a portal-verified actor when enforcement is
       401,
     );
   });
+
+  it("deleting memory, starting a web conversation and starting an OAuth link bind their named principal to the portal actor", async () => {
+    const alice = await token("U1");
+    const bob = await token("U2");
+    const bobSessions = async () => (await built.sessions.listByScope(scopeId("personal", "U2"))).length;
+    const spawn = { principalId: "U2", scopeId: "personal:U2" };
+    const bobHad = await bobSessions();
+    assert.equal((await post("/v1/sessions", spawn)).status, 401);
+    assert.equal((await post("/v1/sessions", spawn, { "x-portal-identity": alice })).status, 403);
+    assert.equal(await bobSessions(), bobHad);
+    assert.equal((await post("/v1/sessions", spawn, { "x-portal-identity": bob })).status, 201);
+    assert.equal(await bobSessions(), bobHad + 1);
+
+    const start = "/v1/connectors/oauth/google/start?principalId=";
+    assert.equal((await fetch(`${base}${start}U1`)).status, 401);
+    assert.equal((await fetch(`${base}${start}U2`, { headers: { "x-portal-identity": alice } })).status, 403);
+    const mine = await fetch(`${base}${start}U1`, { headers: { "x-portal-identity": alice }, redirect: "manual" });
+    assert.ok(mine.status !== 401 && mine.status !== 403, `own OAuth start answered ${mine.status}`);
+
+    const memoryServer = createInsecureTestServer(built.app, {
+      ...testCore(),
+      capabilitySecret: CAP,
+      portalIdentitySecret: PID,
+      requireSignedPortalIdentity: true,
+      identity: built.identity,
+      memory: built.memory,
+    });
+    await new Promise<void>((resolve) => memoryServer.listen(0, resolve));
+    const memoryBase = `http://localhost:${(memoryServer.address() as AddressInfo).port}`;
+    try {
+      const bobFacts = async () =>
+        (
+          (await (
+            await fetch(`${memoryBase}/v1/memory?principalId=U2`, { headers: { "x-portal-identity": bob } })
+          ).json()) as { facts: { id: string; text: string }[] }
+        ).facts;
+
+      await built.memory.capture(scopeId("personal", "U2"), ["Bob keeps a private fact"], Date.parse("2026-05-31"));
+      const [fact] = await bobFacts();
+      const forget = (headers: Record<string, string> = {}) =>
+        fetch(`${memoryBase}/v1/memory`, {
+          method: "DELETE",
+          headers: { "content-type": "application/json", ...headers },
+          body: JSON.stringify({ principalId: "U2", ids: [fact!.id] }),
+        });
+      assert.equal((await forget()).status, 401);
+      assert.equal((await forget({ "x-portal-identity": alice })).status, 403);
+      assert.deepEqual(
+        (await bobFacts()).map((f) => f.text),
+        ["Bob keeps a private fact"],
+      );
+    } finally {
+      await new Promise<void>((resolve) => memoryServer.close(() => resolve()));
+    }
+  });
 });
 
 describe("service-to-service writes are classified", () => {

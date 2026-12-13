@@ -28,6 +28,32 @@ after(async () => {
   await built.runtime.stop();
 });
 
+test("POST /v1/turns drops the core-only systemDisplay mark from an external body", async () => {
+  const body = JSON.stringify({
+    surface: "cron",
+    actor: { externalId: "internal:owner" },
+    conversation: {
+      kind: "channel",
+      channelRef: "C9",
+      threadRef: "t-system-display-guard",
+      audience: [{ externalId: "internal:owner" }],
+    },
+    text: "x",
+    displayText: "Task completed.",
+    systemDisplay: true,
+    triggered: true,
+    async: true,
+  });
+  const r = await fetch(`${base}/v1/turns`, {
+    method: "POST",
+    headers: { ...signedHeaders(SECRET, "POST", "/v1/turns", body), "content-type": "application/json" },
+    body,
+  });
+  assert.equal(r.status, 202);
+  const run = await built.runs.get(((await r.json()) as { runId: string }).runId);
+  assert.equal(run?.request.systemDisplay, undefined, "only core may mark a display line as its own fixed text");
+  assert.equal(run?.request.displayText, "Task completed.");
+});
 test("POST /v1/turns strips spawned: an external body can't opt out of mid-turn steer folding", async () => {
   const turnBody = (text: string, extra: Record<string, unknown> = {}): string =>
     JSON.stringify({

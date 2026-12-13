@@ -50,6 +50,7 @@ async function start() {
   );
   const signOff = signOffs(built.sessions);
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),
@@ -460,6 +461,83 @@ test("impersonation refuses agent tokens outright — acting as another user sta
       body: JSON.stringify({ target: "U9" }),
     });
     assert.equal(stop1.status, 403);
+  } finally {
+    await s.close();
+  }
+});
+
+test("rewriting another scope's notebook or uploading into its files needs a DM-scoped token, like reading them", async () => {
+  const s = await start();
+  try {
+    const target = encodeURIComponent(scopeId("personal", "U1"));
+    const fromChannel = await capFor("admin-alice", { scope: scopeId("channel", "C1") });
+    const channelPut = await fetch(`${s.base}/v1/admin/memory?scope=${target}`, {
+      method: "POST",
+      headers: { "x-agent-capability": fromChannel, "content-type": "application/json" },
+      body: JSON.stringify({ facts: ["planted from a channel"] }),
+    });
+    assert.equal(channelPut.status, 403);
+    assert.match(((await channelPut.json()) as any).message, /ask the agent in a DM/);
+    assert.doesNotMatch(await s.built.memory.read(scopeId("personal", "U1")), /planted/);
+    const channelUpload = await fetch(`${s.base}/v1/admin/files/upload?scope=${target}`, {
+      method: "POST",
+      headers: { "x-agent-capability": fromChannel, "content-type": "application/json" },
+      body: JSON.stringify({ blobId: "staged-blob", name: "planted.txt" }),
+    });
+    assert.equal(channelUpload.status, 403);
+    assert.match(((await channelUpload.json()) as any).message, /ask the agent in a DM/);
+
+    const dmPut = await fetch(`${s.base}/v1/admin/memory?scope=${target}`, {
+      method: "POST",
+      headers: { "x-agent-capability": await capFor("admin-alice"), "content-type": "application/json" },
+      body: JSON.stringify({ facts: ["fixed from the admin's DM"] }),
+    });
+    assert.equal(dmPut.status, 200);
+    assert.match(await s.built.memory.read(scopeId("personal", "U1")), /fixed from the admin's DM/);
+  } finally {
+    await s.close();
+  }
+});
+
+test("setting another person's onboarding from a channel is refused, even with an org scope in the query", async () => {
+  const s = await start();
+  try {
+    const personal = scopeId("personal", "U1");
+    await s.built.memory.capture(personal, ["U1 private fact"], Date.now(), { actorId: "U1", context: "conversation" });
+    const before = await s.built.memory.read(personal);
+    const fromChannel = await capFor("admin-alice", { scope: scopeId("channel", "C1") });
+    for (const query of ["", `?scope=${encodeURIComponent(ORG)}`]) {
+      const res = await fetch(`${s.base}/v1/admin/users/U1/onboarding${query}`, {
+        method: "PUT",
+        headers: { "x-agent-capability": fromChannel, "content-type": "application/json" },
+        body: JSON.stringify({ status: "dismissed" }),
+      });
+      assert.equal(res.status, 403, query);
+      assert.match(((await res.json()) as any).message, /ask the agent in a DM/);
+    }
+    assert.equal(await s.built.memory.read(personal), before);
+  } finally {
+    await s.close();
+  }
+});
+
+test("resetting another person to brand new from a channel is refused", async () => {
+  const s = await start();
+  try {
+    const personal = scopeId("personal", "U1");
+    await s.built.memory.capture(personal, ["U1 private fact"], Date.now(), { actorId: "U1", context: "conversation" });
+    const before = await s.built.memory.read(personal);
+    const res = await fetch(`${s.base}/v1/admin/users/U1/reset`, {
+      method: "POST",
+      headers: {
+        "x-agent-capability": await capFor("admin-alice", { scope: scopeId("channel", "C1") }),
+        "content-type": "application/json",
+      },
+      body: "{}",
+    });
+    assert.equal(res.status, 403);
+    assert.match(((await res.json()) as any).message, /ask the agent in a DM/);
+    assert.equal(await s.built.memory.read(personal), before);
   } finally {
     await s.close();
   }
@@ -970,6 +1048,13 @@ test("org admin can set and clear another user's session persona", async () => {
     assert.equal((await s.built.sessions.get(session.id))?.personaId, undefined);
     const audited = (await s.built.auditLog.events(tenant)).filter((e) => e.action === "session.persona.update");
     assert.equal(audited.length, 2);
+    assert.deepEqual(
+      audited.map((e) => [e.principalId, e.resource, e.scopeLabel, e.detail]).sort(),
+      [
+        ["admin-alice", session.id, session.scopeId, created.value.id],
+        ["admin-alice", session.id, session.scopeId, "none"],
+      ].sort(),
+    );
   } finally {
     await s.close();
   }

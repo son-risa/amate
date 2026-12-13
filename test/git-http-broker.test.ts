@@ -52,6 +52,7 @@ function ctx(
   method: string,
   deps: ServerDeps,
   body: string | Buffer = "",
+  credentials: string[] = ["gitlab"],
 ): BaseCtx & { res: ReturnType<typeof res> } {
   const url = new URL(path, "http://core.test");
   const out = res();
@@ -80,7 +81,7 @@ function ctx(
       scopeId: personalScope("U1"),
       audienceScopeId: personalScope("U1"),
       aud: CREDENTIAL_BROKER_AUD,
-      credentials: ["gitlab"],
+      credentials,
       exp: Date.now() + CAPABILITY_TTL_MS,
     },
   };
@@ -182,6 +183,40 @@ test("git HTTP broker refuses encoded parent traversal past the repo path", asyn
     assert.match(await text(c.res), /path_not_allowed/);
     assert.equal(seen.length, 0, "no upstream git fetch happens");
   }
+});
+
+test("git HTTP broker: a caller who is not entitled cannot write a usage row against that credential", async () => {
+  const usage: Array<{ slug: string; status: string; principalId: string }> = [];
+  const audited: Array<{ resource: string; principalId: string }> = [];
+  let fetched = false;
+  const deps: ServerDeps = {
+    ...testCore(),
+    control: {} as ServerDeps["control"],
+    serviceCreds: {
+      getServiceCredentialSecret: async () => null,
+    } as unknown as ServerDeps["serviceCreds"],
+    credentialUsage: {
+      record: (_tenant: unknown, s: { slug: string; status: string; principalId: string }) => usage.push(s),
+      list: async () => [],
+    } as unknown as ServerDeps["credentialUsage"],
+    auditLog: {
+      record: (_tenant: unknown, e: { resource: string; principalId: string }) => audited.push(e),
+    } as unknown as ServerDeps["auditLog"],
+    gitHttpFetch: async () => {
+      fetched = true;
+      return { status: 200, headers: {}, body: Readable.from(["0000"]) };
+    },
+  };
+  const c = {
+    ...ctx("/v1/credentials/git/stripe/acme/repo.git/info/refs?service=git-upload-pack", "GET", deps, "", ["mine"]),
+    tenant: testTenant,
+  };
+  await brokerGitHttp(c);
+  assert.equal(c.res.statusCode, 403);
+  assert.equal(fetched, false, "no upstream git fetch happens");
+  assert.deepEqual(usage, [], "no usage row is written against a credential the caller cannot use");
+  assert.equal(audited.length, 1, "the attempt is still audited under the caller");
+  assert.equal(audited[0]!.resource, "stripe");
 });
 
 test("git HTTP broker cannot use a Composio key for project-wide discovery or execution", async () => {

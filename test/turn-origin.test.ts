@@ -2,30 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   answersPersonInChat,
-  desktopClientForTurn,
   introducesUser,
-  mayDriveDesktop,
   personSpokeTurn,
   runStarter,
   sessionTurnOrigin,
 } from "../src/core/turn-origin.ts";
-
-test("desktop execution requires a human web turn with a live desktop binding", () => {
-  const human = { origin: { kind: "human" as const }, surface: "web", desktopClientId: "desktop-turn" };
-  assert.equal(desktopClientForTurn(human), "desktop-turn");
-  for (const kind of ["direct", "ambient", "automation"] as const)
-    assert.equal(desktopClientForTurn({ ...human, origin: { kind } }), undefined);
-  for (const patch of [
-    { desktopClientId: undefined },
-    { surface: "slack" },
-    { proactiveOpener: true },
-    { spawned: true },
-    { botActor: true },
-    { origin: undefined },
-    { attempt: 2 },
-  ])
-    assert.equal(desktopClientForTurn({ ...human, ...patch }), undefined);
-});
 
 test("only a person's own message introduces them to the roster", () => {
   assert.equal(introducesUser({ kind: "direct" }, {}), true);
@@ -39,14 +20,6 @@ test("only a person's own message introduces them to the roster", () => {
     false,
     "someone from another Slack workspace is not one of ours",
   );
-});
-
-test("only messages a person sent may drive their desktop, from any client", () => {
-  assert.equal(mayDriveDesktop({ origin: { kind: "human" } }), true);
-  for (const kind of ["direct", "ambient", "automation"] as const)
-    assert.equal(mayDriveDesktop({ origin: { kind } }), false);
-  for (const patch of [{ botActor: true }, { proactiveOpener: true }, { surfaceOrigin: { audience: "external" } }])
-    assert.equal(mayDriveDesktop({ origin: { kind: "human" }, ...patch } as never), false);
 });
 
 test("a session message from a fire does not carry the fire marker", () => {

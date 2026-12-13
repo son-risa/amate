@@ -692,6 +692,122 @@ test("orphaned signal replay stays durable across errors/OCC, deduplicates retri
   assert.ok(replayedAppr && replayedAppr.id !== appr2.run.id);
 });
 
+test("an orphaned steer whose replay fails is kept pending for the next sweep instead of acknowledged", async () => {
+  const threadRef = "t-orphan-replay-throws";
+  await built.sessions.getOrCreateByThread(threadRef, "dm", scopeId("personal", actor.id));
+  const { run } = await built.runs.enqueue({ sessionId: threadRef, request: request("hi", threadRef) });
+  await built.signals.send(run.id, {
+    kind: "steer",
+    text: "keep me",
+    ts: "1712.008",
+    request: steererRequest("web-eve", threadRef, "keep me"),
+  });
+  const claimed = await built.runs.claimById(run.id, "test-worker", 5_000);
+  assert.ok(claimed);
+  await built.runs.complete(run.id, claimed!.leaseToken!, { status: "ok", reply: "done" });
+  const turn = built.app.turn;
+  built.app.turn = async () => {
+    throw new Error("connection terminated");
+  };
+  try {
+    await assert.rejects(built.app.replayOrphanedRunSignals(run.id), /connection terminated/);
+  } finally {
+    built.app.turn = turn;
+  }
+  assert.deepEqual(
+    (await built.signals.pending(run.id)).map(({ signal }) => signal.text),
+    ["keep me"],
+    "a replay that failed leaves the steer for the next sweep instead of acknowledging it",
+  );
+});
+
+test("a failure partway through replaying a run's orphaned steers leaves the unfinished ones pending", async () => {
+  const threadRef = "t-orphan-partial";
+  const { run } = await built.runs.enqueue({ sessionId: threadRef, request: request("hi", threadRef) });
+  await built.signals.send(run.id, { kind: "steer", text: "first", ts: "1712.101" });
+  await built.signals.send(run.id, { kind: "steer", text: "second", ts: "1712.102" });
+  const acknowledge = built.signals.acknowledge;
+  built.signals.acknowledge = async () => {
+    throw new Error("connection reset");
+  };
+  try {
+    await assert.rejects(built.app.replayOrphanedRunSignals(run.id), /connection reset/);
+  } finally {
+    built.signals.acknowledge = acknowledge;
+  }
+  assert.deepEqual(
+    (await built.signals.pending(run.id)).map(({ signal }) => signal.text),
+    ["first", "second"],
+    "a replay cut short keeps every steer it had not finished, so the next replay still finds them",
+  );
+  await built.app.replayOrphanedRunSignals(run.id);
+  assert.deepEqual(await built.signals.pending(run.id), []);
+});
+
+test("an approval decision replayed again after its acknowledgement failed starts one turn, not two", async () => {
+  const threadRef = `web:web-eve:${crypto.randomUUID()}`;
+  const { run } = await built.runs.enqueue({ sessionId: threadRef, request: request("hi", threadRef) });
+  await built.signals.send(run.id, {
+    kind: "steer",
+    text: "approve",
+    ts: "1712.201",
+    request: {
+      ...steererRequest("web-eve", threadRef, "approve"),
+      approval: { requestId: "req-replayed", approved: true },
+    },
+  });
+  const claimed = await built.runs.claimById(run.id, "test-worker", 5_000);
+  assert.ok(claimed);
+  await built.runs.complete(run.id, claimed!.leaseToken!, { status: "ok", reply: "done" });
+  const started: string[] = [];
+  const enqueue = built.runs.enqueue;
+  built.runs.enqueue = async (input) => {
+    const result = await enqueue(input);
+    if (input.request.approval) started.push(result.run.id);
+    return result;
+  };
+  const acknowledge = built.signals.acknowledge;
+  built.signals.acknowledge = async () => {
+    throw new Error("connection reset");
+  };
+  try {
+    await assert.rejects(built.app.replayOrphanedRunSignals(run.id), /connection reset/);
+    built.signals.acknowledge = acknowledge;
+    await built.app.replayOrphanedRunSignals(run.id);
+  } finally {
+    built.signals.acknowledge = acknowledge;
+    built.runs.enqueue = enqueue;
+  }
+  assert.ok(started.length >= 2, "both replays reached the run queue");
+  assert.equal(new Set(started).size, 1, "the second replay found the first one's turn instead of starting another");
+  assert.deepEqual(await built.signals.pending(run.id), []);
+});
+
+test("a steer queued by someone else cannot be pulled into a run under the caller's name", async () => {
+  const threadRef = "t-queued-other-author";
+  const { run } = await built.runs.enqueue({ sessionId: threadRef, request: request("working", threadRef) });
+  const bob: Principal = { id: "internal:bob", type: "internal" };
+  const { run: queued } = await built.runs.enqueue({
+    sessionId: threadRef,
+    request: { ...request("bob secret words", threadRef), actor: bob },
+  });
+  const sent = await built.app.signalRun(run.id, {
+    kind: "steer",
+    text: "x",
+    queuedRunId: queued.id,
+    request: {
+      surface: "web",
+      actor: { externalId: "internal:U1" },
+      conversation: { kind: "dm", threadRef },
+      origin: { kind: "human" },
+      text: "x",
+    },
+  });
+  assert.deepEqual(sent, { accepted: false, reason: "not_found" });
+  assert.ok(await built.runs.get(queued.id), "Bob's queued turn is left where it was");
+  assert.deepEqual(await built.signals.pending(run.id), [], "Bob's words were not put on the run as anyone else's");
+});
+
 test("core route: steer without text is rejected 400", async () => {
   const { run } = await built.runs.enqueue({ sessionId: "t-notext", request: request("hi") });
   for (const body of [{ kind: "steer" }, { kind: "steer", text: "   " }]) {
@@ -1047,6 +1163,72 @@ test("web: a shared-chat member can resolve their own approval in another member
   assert.ok(((await approved.json()) as { runId?: string }).runId);
 });
 
+test("web: a steer into a shared chat whose run ends just after the send comes back and is replayed as its own turn", async () => {
+  await built.app.upsertDirectory([
+    { principalId: "steer-owner", displayName: "Steer Owner", type: "internal" },
+    { principalId: "steer-member", displayName: "Steer Member", type: "internal" },
+  ]);
+  const chat = (await built.app.spawnSession("steer-owner", { scopeId: personalScope("steer-owner") }))!.session;
+  assert.equal(
+    (await built.app.addSessionParticipants(testTenant, chat.id, "steer-owner", ["steer-member"], ["steer-member"]))
+      .status,
+    "ok",
+  );
+  const threadRef = chat.threadRef;
+  const conversation = { kind: "group" as const, channelRef: threadRef, threadRef, audience: [] };
+  const first = await built.app.turn({
+    surface: "web",
+    actor: { externalId: "steer-owner" },
+    conversation,
+    text: "start",
+    origin: { kind: "human" },
+    async: true,
+  });
+  assert.ok(first.runId);
+  const claimed = await built.runs.claimById(first.runId!, "test-worker", 30_000);
+  assert.ok(claimed);
+  const send = built.signals.send;
+  let sentInto = false;
+  built.signals.send = async (runId, signal) => {
+    const sent = await send(runId, signal);
+    if (runId === first.runId) {
+      sentInto = sent !== undefined;
+      await built.runs.complete(runId, claimed!.leaseToken!, { status: "ok", reply: "done" });
+    }
+    return sent;
+  };
+  let steered: Awaited<ReturnType<typeof built.app.turn>> | "stuck";
+  try {
+    steered = await Promise.race([
+      built.app.turn({
+        surface: "web",
+        actor: { externalId: "steer-owner" },
+        conversation,
+        text: "and this",
+        origin: { kind: "human" },
+        midTurn: "steer",
+        async: true,
+      }),
+      new Promise<"stuck">((resolve) => setTimeout(() => resolve("stuck"), 10_000)),
+    ]);
+  } finally {
+    built.signals.send = send;
+  }
+  assert.ok(sentInto, `the second message was not steered into the live run: ${JSON.stringify(steered)}`);
+  assert.ok(steered !== "stuck", "the steer's own turn never came back");
+  assert.equal(steered.status, "queued");
+  let replayed = (await built.runs.list()).find(
+    (run) => run.sessionId === threadRef && run.request.text === "and this",
+  );
+  for (let i = 0; !replayed && i < 50; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    replayed = (await built.runs.list()).find((run) => run.sessionId === threadRef && run.request.text === "and this");
+  }
+  assert.ok(replayed, "the steer became its own turn after the run ended");
+  assert.equal(steered.runId, replayed.id, "the sender was handed the ended run instead of its own turn");
+  assert.deepEqual(await built.signals.pending(first.runId!), []);
+});
+
 test("web: approving a Slack card resumes it with the card's Slack source", async () => {
   const surfaceOrigin = slackSurfaceOrigin({ accountId: "default", teamId: "T1", userId: "U1" });
   const conversation = { kind: "dm" as const, threadRef: "D1:slack-card", audience: [] };
@@ -1175,6 +1357,106 @@ test("web: /api/runs/active tracks queued runs — the live one first, the queue
   assert.equal(active2.runId, second, "once the live run finishes, the queued one becomes active");
 });
 
+test("aborting, steering and withdrawing a run each leave an audit row naming who did it", async () => {
+  const { run } = await built.runs.enqueue({ sessionId: "t-audit", request: request("hi", "t-audit") });
+  await built.app.signalRun(run.id, { kind: "steer", text: "go left" }, "internal:U1");
+  await built.app.signalRun(run.id, { kind: "abort" }, "internal:U1");
+
+  const { run: second } = await built.runs.enqueue({ sessionId: "t-audit-2", request: request("hi", "t-audit-2") });
+  await built.app.withdrawRun(second.id, "internal:U1");
+
+  const rows = (await built.auditLog.events(testTenant)).filter(
+    (e) => e.resource === run.id || e.resource === second.id,
+  );
+  assert.deepEqual(
+    rows.map((e) => e.action),
+    ["run_steer", "run_abort", "run_withdraw"],
+    "each of the three leaves its own row",
+  );
+  assert.deepEqual([...new Set(rows.map((e) => e.principalId))], ["internal:U1"], "the row names the caller");
+});
+
+async function coreEdit(
+  runId: string,
+  text: string,
+  expectedText: string,
+  user?: string,
+): Promise<{ status: number; json: Record<string, unknown> }> {
+  const path = `/v1/runs/${encodeURIComponent(runId)}/input`;
+  const raw = JSON.stringify({ text, expectedText });
+  const r = await fetch(`${coreBase}${path}`, {
+    method: "PATCH",
+    headers: {
+      ...signedHeaders(SECRET, "PATCH", path, raw),
+      ...(user ? { [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: user, exp: Date.now() + 60_000 }, SECRET) } : {}),
+    },
+    body: raw,
+  });
+  return { status: r.status, json: (await r.json()) as Record<string, unknown> };
+}
+
+test("every edit the route answers leaves one row, whether it lands or is refused", async () => {
+  const web = (text: string) => ({ ...request(text, "t-audit-3"), surface: "web" as const });
+  const session = await built.sessions.getOrCreateByThread("t-audit-3", "channel", "channel:C-AUDIT", "C-AUDIT", "web");
+  assert.notEqual(
+    session.scopeId,
+    scopeId("personal", "internal:U1"),
+    "the scope must differ from the fallback, or this test cannot tell them apart",
+  );
+  await built.runs.enqueue({ sessionId: session.id, request: web("first") });
+  const { run: second } = await built.runs.enqueue({ sessionId: session.id, request: web("second") });
+  const rowsFor = async (id: string) => (await built.auditLog.events(testTenant)).filter((e) => e.resource === id);
+
+  const landed = await coreEdit(second.id, "edited", "second", "internal:U1");
+  assert.equal(landed.status, 200);
+  assert.deepEqual(landed.json, { edited: true }, "who the row should name is for the audit log, never for the wire");
+
+  assert.equal((await coreEdit(second.id, "stale", "second", "internal:U1")).status, 409);
+  assert.equal((await coreEdit("run-that-is-not-there", "x", "y", "internal:U1")).status, 404);
+
+  const { run: theirs } = await built.runs.enqueue({ sessionId: "t-audit-4", request: web("theirs") });
+  assert.equal((await coreEdit(theirs.id, "peek", "theirs", "internal:other")).status, 404);
+
+  const rows = await rowsFor(second.id);
+  assert.deepEqual(
+    rows.map((e) => [e.action, e.status]),
+    [
+      ["run_edit", "edited"],
+      ["run_edit", "changed_or_started"],
+    ],
+    "a refused edit is an attempt on a queue, so it leaves a row saying why; only counting the ones that land hides them",
+  );
+  assert.deepEqual([...new Set(rows.map((e) => e.principalId))], ["internal:U1"], "the row names the caller");
+  assert.deepEqual(
+    [...new Set(rows.map((e) => e.scopeLabel))],
+    [session.scopeId],
+    "the row lands in the run's own session scope, the one its siblings use — asserting the personal fallback here would pass whether or not the session was ever read",
+  );
+
+  const missing = await rowsFor("run-that-is-not-there");
+  assert.deepEqual(
+    missing,
+    [],
+    "an id that names no run gives the row nothing real to point at, and the caller chose that string: writing it lands an unbounded attacker-chosen value in the durable log",
+  );
+
+  const probed = await rowsFor(theirs.id);
+  assert.deepEqual(
+    probed.map((e) => [e.action, e.status, e.principalId]),
+    [["run_edit", "not_found", "internal:other"]],
+    "reaching for a run that exists but is not yours is the attempt worth recording, and the row names the prober",
+  );
+  assert.equal(probed[0]!.scopeLabel, scopeId("personal", "internal:other"));
+});
+
+test("a run whose session is gone still leaves a row, and says the scope was a fallback", async () => {
+  const { run } = await built.runs.enqueue({ sessionId: "t-no-session", request: request("hi", "t-no-session") });
+  await built.app.withdrawRun(run.id, "internal:U1");
+  const row = (await built.auditLog.events(testTenant)).find((e) => e.resource === run.id);
+  assert.ok(row, "the act is recorded even when the scope cannot be resolved");
+  assert.match(row!.detail ?? "", /fell back/);
+  assert.equal(row!.scopeLabel, scopeId("personal", "internal:U1"));
+});
 test("web steering atomically transfers file-only queues and deduplicates retries", async () => {
   const threadRef = "web:U1:steer-files";
   const attachments = [{ name: "report.txt", mimetype: "text/plain", sizeBytes: 6, blobId: "steer-blob" }];
@@ -1534,6 +1816,27 @@ test("subagent orphan replay never carries client tools into the new run", async
   assert.equal(replayed!.request.clientTools, undefined);
 });
 
+test("a steer into a subagent run that the background replay already turned into its own turn hands the sender that turn", async () => {
+  const threadRef = `agent:main:subagent:${crypto.randomUUID()}`;
+  const { run } = await built.runs.enqueue({ sessionId: threadRef, request: request("hi", threadRef) });
+  const signal = { kind: "steer" as const, text: "keep going", ts: "1712.301" };
+  const id = await built.signals.send(run.id, signal);
+  const claimed = await built.runs.claimById(run.id, "test-worker", 5_000);
+  await built.runs.complete(run.id, claimed!.leaseToken!, { status: "ok", reply: "done" });
+  await built.app.replayOrphanedRunSignals(run.id);
+  let replayed = await built.runs.activeForThread(threadRef);
+  for (let i = 0; !replayed && i < 50; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    replayed = await built.runs.activeForThread(threadRef);
+  }
+  assert.ok(replayed, "the background replay turned the steer into its own turn");
+  assert.deepEqual(
+    await built.signals.outcome(run.id, { id: id! }),
+    { id, status: "replayed", runId: replayed!.id },
+    "the sender was not handed the turn its steer became",
+  );
+});
+
 test("subagent orphan replay drops a late client_result instead of starting a turn", async () => {
   const threadRef = `agent:main:subagent:${crypto.randomUUID()}`;
   const { run } = await built.runs.enqueue({ sessionId: threadRef, request: request("hi", threadRef) });
@@ -1548,6 +1851,31 @@ test("subagent orphan replay drops a late client_result instead of starting a tu
   await built.app.replayOrphanedRunSignals(run.id);
   await settleNoReplay(threadRef);
   assert.deepEqual(await built.signals.pending(run.id), [], "the late answer is acknowledged");
+});
+
+test("subagent orphan replay of a files-only steer is never dropped without a word", async () => {
+  const threadRef = `agent:main:subagent:${crypto.randomUUID()}`;
+  const { run } = await built.runs.enqueue({ sessionId: threadRef, request: request("hi", threadRef) });
+  const id = await built.signals.send(run.id, {
+    kind: "steer",
+    ts: "1712.201",
+    request: {
+      surface: "web",
+      actor: { externalId: "internal:U1" },
+      conversation: { kind: "dm", threadRef },
+      origin: { kind: "human" },
+      text: "",
+      attachments: [{ name: "report.txt", mimetype: "text/plain", sizeBytes: 6, blobId: "subagent-files-only" }],
+    },
+  });
+  const claimed = await built.runs.claimById(run.id, "test-worker", 5_000);
+  await built.runs.complete(run.id, claimed!.leaseToken!, { status: "ok", reply: "done" });
+  await built.app.replayOrphanedRunSignals(run.id);
+  const outcome = await built.signals.outcome(run.id, { id: id! });
+  assert.ok(
+    outcome?.status === "replayed" || outcome?.status === "result",
+    `the sender was told their files were taken, so they either run or the refusal is kept: ${JSON.stringify(outcome)}`,
+  );
 });
 
 test("web: Stop stops only the run's own conversation; tree:true stops its subagents too, even after that run ended", async () => {

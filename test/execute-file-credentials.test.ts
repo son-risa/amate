@@ -29,6 +29,7 @@ async function fixture(t: TestContext) {
   const root = await mkdtemp(join(tmpdir(), "qm-file-execution-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),

@@ -161,7 +161,7 @@ test("only anthropic-protocol custom models take on a known model's thinking tra
   register("https://llm.example.test/v1", [{ id: "claude-opus-5-5" }], "openai");
   const model = resolveModel("custom/direct/claude-opus-5-5");
   assert.equal(model?.api, "openai-completions");
-  assert.equal(model?.compat, undefined);
+  assert.deepEqual(model?.compat, { supportsStore: false });
   assert.equal(model?.thinkingLevelMap, undefined);
 });
 

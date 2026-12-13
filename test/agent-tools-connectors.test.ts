@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { fromJSONSchema, z, type ZodObject } from "zod";
 import { createAgentTools, type ToolContextRef } from "../src/agent/agent-tools.ts";
 import { personalScope } from "../src/types.ts";
+import type { PendingApprovalRecord } from "../src/types.ts";
+import { testMap } from "./support/test-database.ts";
+import { withdrawCallApprovals } from "../src/core/orchestrator/approvals.ts";
+import { approvalCardId, toolCallApprovalKey } from "../src/core/approval-id.ts";
 import type { McpToolDescriptor } from "../src/mcp/mcp-tool-service.ts";
 import {
   CONNECTORS_TOKENS,
@@ -551,4 +555,52 @@ test("a connector note over its budget shows every server, fills shorter tool li
   const twinAt = twins.indexOf(`- Z shop2 [shop2] (300 tools, ${twinShown} shown)`);
   assert.equal(twins[twinAt + 1], "  - the same tools as [shop]");
   assert.equal(twins.filter((line) => line === "  - a // Do it.").length, 2);
+});
+
+test("withdraw_approval leaves a card another person asked for pending and answers not found", async () => {
+  const pending = testMap<PendingApprovalRecord>(["sessionId"]);
+  const input = { to: "a@example.com", body: "hi" };
+  const approvalKey = toolCallApprovalKey("example_send", input);
+  const card = approvalCardId(approvalKey);
+  await pending.put("req-alice", {
+    sessionId: "S-shared",
+    command: "example_send",
+    summary: "example_send",
+    approvalKey,
+    call: { tool: "example_send", input },
+    request: {
+      surface: "slack",
+      actor: { externalId: "alice" },
+      conversation: { kind: "channel", threadRef: "C1:1" },
+      text: "send it",
+    },
+  });
+  const audited: string[] = [];
+  const withdrawAs = async (actorId: string) => {
+    const ref: ToolContextRef = {
+      current: {
+        ...fakeToolContext(),
+        withdrawApproval: (c) =>
+          withdrawCallApprovals(pending, "S-shared", actorId, c, (event) => audited.push(event.action)),
+      },
+      emit: sink([]),
+      scopeLabel: "personal:bob",
+    };
+    const result = (await call(
+      createAgentTools(ref).find((t) => t.name === "withdraw_approval"),
+      { card },
+    )) as { content: Array<{ text?: string }> };
+    return result.content[0]?.text;
+  };
+
+  assert.equal(
+    await withdrawAs("bob"),
+    `[not found] no pending approval card ${card} in this conversation; it may already be resolved.`,
+  );
+  assert.equal((await pending.get("req-alice"))?.approvalKey, approvalKey);
+  assert.deepEqual(audited, []);
+
+  assert.equal(await withdrawAs("alice"), "[withdrawn] example_send — the card can no longer be approved.");
+  assert.equal(await pending.get("req-alice"), null);
+  assert.deepEqual(audited, ["command_approval.withdraw"]);
 });

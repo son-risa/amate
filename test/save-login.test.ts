@@ -17,6 +17,7 @@ const script = fileURLToPath(new URL("../skills-seed/interactive-login/scripts/s
 
 test("save-login uploads a private login home and re-saving keeps the entry and its grants", async (t) => {
   const keychain = createKeychain({
+    ownerActive: async () => true,
     lock: testAdvisoryLock(),
     creds: testMap(),
     grants: testMap(),

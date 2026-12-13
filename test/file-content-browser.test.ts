@@ -346,3 +346,10 @@ test("a file body cut off mid-stream fails only that response and leaves the ser
   assert.equal(ok.status, 200);
   assert.equal(await ok.text(), "%PDF-1.4 fake");
 });
+
+test("a playground of a file the viewer cannot see answers not found", async (t) => {
+  const base = await frontDoor(t);
+  const response = await fetch(`${base}/api/playgrounds/${ids.bobs}`, asAlice);
+  assert.equal(response.status, 404);
+  assert.equal(((await response.json()) as { error?: string }).error, "not_found");
+});
