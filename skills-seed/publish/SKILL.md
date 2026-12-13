@@ -133,9 +133,9 @@ publish:
 
 ## Sharing — say who can reach it
 
-New apps made in a channel are shared with that channel for authenticated read/use.
-Apps made in DMs stay private. Republishing never changes access; anonymous access is
-never enabled by default. Grant additional access separately with the app ID or handle:
+Publishing is always private to you: a new app is reachable only by its owner, and
+republishing never changes who can reach it. Grant access as a separate step with the app
+ID or handle:
 
 ```
 apps({ action: "share", id: "status-board", toScope: "org", permission: "read" })

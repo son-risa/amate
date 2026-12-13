@@ -49,8 +49,10 @@ Limits the API enforces (don't offer what it will refuse):
   can read on the admin plane what the admin can, audited as the owner
   and re-checked on every call (revoking their admin grant closes it). The audience
   rule still applies to private-content reads, so such a fire must live in the owner's
-  DM or an Open conversation. Mutations work anywhere, including from the admin's own
-  fires; the room sees what changed, by design.
+  DM or an Open conversation. Rewriting a non-org scope's notebook, uploading into its
+  files, setting a person's onboarding, or resetting them to brand new follows the same
+  DM or Open rule as reading them. Other mutations work anywhere, including from the
+  admin's own fires; the room sees what changed, by design.
 - **Impersonation is portal-only** through you. Role changes go through you on an
   approval card (see [Admin grants](#admin-grants-promote--revoke)).
 - **`owner` vs `org_admin`**: an `owner` can manage org-wide configuration, org memory, org memory-brain registry config, models, connectors, spend, retention, the user roster/external invites, and access-only member removal/reactivation (cannot remove an `org_admin` or the last owner), but cannot access other people's private content (sessions, transcripts, personal memory, member-owned memory brains, files, logs, keychain, sandboxes, user detail/reset, persona/cron handovers, principal links, or impersonation). An `owner` can view or disconnect the Slack installation, and can connect, replace or reinstall it only while no active admin outranks them (an `org_admin`, or a `developer` for a plain owner): the connected workspace decides who Slack messages run as, so it must not let an owner act as someone with more access.

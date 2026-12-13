@@ -156,7 +156,7 @@ ${bold("DEPLOY (operator)")} ${dim("— runs in the deployment directory")}
   config get <dot.path>                    print one config value (raw scalar, JSON otherwise)
   slack render                             render the bot manifest (+ SSO manifest for Slack OIDC)
   outputs [--json]                         print the Web UI, health, and Slack app creation links
-  admin-login [--email <admin-email>]      print a single-use admin login link, valid for five minutes
+  admin-login [--email <admin-email>]      print a single-use admin sign-in link, valid for five minutes
   ui publish --dir <dist-web>              upload a built web UI and make it live without restarting core
   ui publish --release <id>                make an earlier web UI release live again (roll back)
   proof scope-key <scope-id>               derive the provider snapshot key for an exact scope

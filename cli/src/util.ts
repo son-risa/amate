@@ -242,6 +242,8 @@ export function tail(file: string, lines = 20): string {
 
 export const isEnvVarName = (name: string): boolean => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name);
 
+export const wantsS3Store = (value: string | undefined): boolean => value?.trim() === "s3";
+
 export function isMissingOrPlaceholder(value: string | undefined): boolean {
   const candidate = value?.trim();
   return !candidate || /^(replace-me|placeholder|changeme|todo)$/i.test(candidate);
@@ -332,7 +334,9 @@ export function writeEnvValue(path: string, key: string, value: string): void {
 }
 
 export function deploymentSecretValue(name: string, fileValue: string | undefined): string | undefined {
-  return fileValue === undefined || fileValue.trim() === "" ? process.env[name] : fileValue;
+  if (fileValue !== undefined && fileValue.trim() !== "") return fileValue;
+  const fromEnv = process.env[name];
+  return fromEnv === undefined || fromEnv.trim() === "" ? undefined : fromEnv;
 }
 
 export function which(bin: string): boolean {
@@ -380,24 +384,34 @@ export function resolveBuildRepoRoot(explicit?: string, requiredServices: readon
 
 export function promptHidden(name: string): Promise<string> {
   if (!process.stdin.isTTY || !process.stdin.setRawMode) {
-    throw new CliError(`missing ${name} in .env; an interactive terminal is required to prompt`);
+    throw new CliError(
+      `${name} is blank or absent in both the env-file and the environment;` +
+        " an interactive terminal is required to prompt",
+    );
   }
   return new Promise((resolve, reject) => {
     const bytes: number[] = [];
     const stdin = process.stdin;
-    const finish = (error?: Error): void => {
+    const stop = (): void => {
       stdin.setRawMode(false);
       stdin.pause();
       stdin.off("data", onData);
       process.stdout.write("\n");
-      if (error) reject(error);
-      else resolve(Buffer.from(bytes).toString("utf8"));
+    };
+    const finish = (terminator: number, rest: Buffer): void => {
+      stop();
+      const next = terminator === 13 && rest[0] === 10 ? rest.subarray(1) : rest;
+      if (next.length) stdin.unshift(next);
+      resolve(Buffer.from(bytes).toString("utf8"));
+    };
+    const cancel = (): void => {
+      stop();
+      reject(new CliError("secret entry cancelled"));
     };
     const onData = (chunk: Buffer): void => {
-      for (const byte of chunk) {
-        if (byte === 3) return finish(new CliError("secret entry cancelled"));
-        if (byte === 4) return bytes.length ? finish() : finish(new CliError("secret entry cancelled"));
-        if (byte === 13 || byte === 10) return finish();
+      for (const [index, byte] of chunk.entries()) {
+        if (byte === 3 || (byte === 4 && bytes.length === 0)) return cancel();
+        if (byte === 4 || byte === 13 || byte === 10) return finish(byte, chunk.subarray(index + 1));
         if (byte === 127 || byte === 8) {
           let dropped = bytes.pop();
           while (dropped !== undefined && (dropped & 0b1100_0000) === 0b1000_0000) dropped = bytes.pop();

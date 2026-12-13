@@ -167,7 +167,10 @@ test("ReDoS guard: catastrophic-backtracking approval patterns are rejected; nor
     () => P({ id: "acmecli", approvals: [{ pattern: "\\bacmecli\\b\\s+" + "(a*|b)".repeat(12) + "$" }] }),
     /catastrophic backtracking/,
   );
-  assert.throws(() => P({ id: "acmecli", approvals: [{ pattern: "\\bacmecli\\b" + "a".repeat(300) }] }), /too long/);
+  assert.throws(
+    () => P({ id: "acmecli", approvals: [{ pattern: "\\bacmecli\\b" + "a".repeat(300) }] }),
+    /1-256 characters/,
+  );
   for (const adjacent of ["\\s+[a-z]+", "[0-9]+[a-z]+"]) {
     assert.doesNotThrow(() => P({ id: "acmecli", approvals: [{ pattern: `\\bacmecli\\b:${adjacent}$` }] }));
   }
@@ -181,6 +184,21 @@ test("ReDoS guard: catastrophic-backtracking approval patterns are rejected; nor
     P({ id: "acmecli", approvals: [{ pattern: "\\bacmecli\\b\\s+" + "(read|remove)".repeat(12) + "$" }] }),
   );
   assert.doesNotThrow(() => P({ id: "acmecli", approvals: [{ command: "deploy prod" }] }));
+});
+
+test("a pattern the runtime matcher would drop is refused at load, not silently ignored", () => {
+  for (const pattern of [
+    "\\bacmecli\\b(?=[^\\n]*--force)",
+    "\\bacmecli\\b(?![^\\n]*--dry-run)",
+    "\\bacmecli\\b(?<=x)y",
+  ]) {
+    assert.throws(() => P({ id: "acmecli", approvals: [{ pattern }] }), /lookarounds are not supported/, pattern);
+    assert.throws(
+      () => canonical.parseToolDescriptor(JSON.stringify({ id: "acmecli", approvals: [{ pattern }] }), "t.json"),
+      /lookarounds are not supported/,
+      `core disagrees with the cli copy: ${pattern}`,
+    );
+  }
 });
 
 test("approvals: command|pattern (exactly one), decision enum, reason optional", () => {
@@ -309,7 +327,7 @@ test("parser rejects broker blocks, traversal, paths inside built-in credentials
   });
   assert.throws(() => P(cred(".ssh/id_rsa")), /overlaps the built-in credential path ".ssh"/);
   assert.throws(() => P(cred("a//b")), /must be a \$HOME-relative path with no traversal/);
-  assert.throws(() => P({ id: "x", approvals: [{ pattern: "(" }] }), /is not a valid regex/);
+  assert.throws(() => P({ id: "x", approvals: [{ pattern: "(" }] }), /is not a pattern the matcher accepts/);
 });
 
 test("install.files: shape-checked and mode defaulted by destination", () => {

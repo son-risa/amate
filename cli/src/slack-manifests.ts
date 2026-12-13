@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import type { QmConfig } from "./config.ts";
+import { slackBotDisplayName } from "./slack-bot-name.ts";
 
 function template(name: string): string {
   const source = new URL(`../templates/${name}`, import.meta.url);
@@ -11,7 +12,11 @@ function toYaml(value: unknown, indent = 0): string {
   const pad = "  ".repeat(indent);
   const scalar = (item: unknown): string => {
     if (typeof item !== "string") return String(item);
-    const plain = /^[A-Za-z0-9][A-Za-z0-9 _:./-]*$/.test(item) && !item.includes(": ") && !item.endsWith(" ");
+    const plain =
+      /^[A-Za-z][A-Za-z0-9 _:./-]*$/.test(item) &&
+      !item.includes(": ") &&
+      !/[ :]$/.test(item) &&
+      !/^(?:true|false|null|yes|no|on|off|y|n)$/i.test(item);
     return plain ? item : JSON.stringify(item);
   };
   if (Array.isArray(value)) return value.map((item) => `${pad}- ${scalar(item)}`).join("\n");
@@ -57,7 +62,7 @@ export function renderSlackManifests(config: QmConfig): SlackManifests {
   };
   bot.display_information.name = name;
   bot.display_information.description = `${name} workspace agent for ${config.orgId}`;
-  bot.features.bot_user.display_name = name;
+  bot.features.bot_user.display_name = slackBotDisplayName(name);
 
   const sso = JSON.parse(template("slack-sso-manifest.json")) as {
     display_information: { name: string; description: string };

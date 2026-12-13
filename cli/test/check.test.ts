@@ -86,6 +86,37 @@ test("every Fly deployment requires durable S3-compatible stores", () => {
   }
 });
 
+test("a store name the core reads past whitespace is read the same way here, so a deploy cannot outrun it", () => {
+  const base = {
+    target: "fly" as const,
+    region: "sjc",
+    flyOrg: "personal",
+    services: ["core", "portal"] as QmConfig["services"],
+  };
+  const padded = deployment(() => {}, {
+    ...base,
+    env: { core: { SNAPSHOT_STORE: " s3", TRANSFER_STORE: "s3\n", S3_BUCKET: "acme-data", S3_REGION: "auto" } },
+  });
+  const paddedNoBucket = deployment(() => {}, {
+    ...base,
+    env: { core: { SNAPSHOT_STORE: " s3", TRANSFER_STORE: " s3", S3_REGION: "auto" } },
+  });
+  try {
+    assert.doesNotThrow(
+      () => check(padded),
+      "the core trims this to s3, so refusing it here would reject a config the core accepts",
+    );
+    assert.throws(
+      () => check(paddedNoBucket),
+      /S3_BUCKET/,
+      'SNAPSHOT_STORE=" s3" skipped the bucket requirement, so the deploy would land and every core machine would crash-loop',
+    );
+  } finally {
+    rmSync(padded.dir, { recursive: true, force: true });
+    rmSync(paddedNoBucket.dir, { recursive: true, force: true });
+  }
+});
+
 test("a malformed tool.json fails the check", () => {
   const d = deployment((dir) => {
     mkdirSync(join(dir, "sandbox", "tools", "bad"), { recursive: true });

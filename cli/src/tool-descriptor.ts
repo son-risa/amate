@@ -218,18 +218,17 @@ export function parseToolDescriptor(raw: string, sourcePath: string): ToolDescri
   }
   for (const [i, approval] of (out.approvals ?? []).entries()) {
     const compiled = compileApproval(binary, approval);
-    try {
-      new RegExp(compiled.pattern, "i");
-    } catch (e) {
-      throw new Error(`${sourcePath}: approvals[${i}] is not a valid regex: ${(e as Error).message}`, { cause: e });
-    }
-    if (compiled.pattern.length > MAX_APPROVAL_PATTERN_LEN) {
-      throw new Error(`${sourcePath}: approvals[${i}] pattern is too long (max ${MAX_APPROVAL_PATTERN_LEN} chars)`);
-    }
     if (approvalPatternTooSlow(compiled.pattern)) {
       throw new Error(
         `${sourcePath}: approvals[${i}] pattern is too slow to evaluate — it may cause catastrophic backtracking`,
       );
+    }
+    try {
+      compileSafeRegex(compiled.pattern, "i");
+    } catch (e) {
+      throw new Error(`${sourcePath}: approvals[${i}] is not a pattern the matcher accepts: ${(e as Error).message}`, {
+        cause: e,
+      });
     }
     if (approval.pattern !== undefined && !rawApprovalTargetsTool(binary, approval.pattern)) {
       throw new Error(
@@ -366,7 +365,74 @@ const TOOL_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const SPLIT_ENV_KEY_RE = /^[A-Z][A-Z0-9_]*$/;
 const POSIX_FUNCTION_NAME_RE = /^[a-z_][a-z0-9_]*$/;
 
-const MAX_APPROVAL_PATTERN_LEN = 256;
+const MAX_PATTERN_CHARS = 256;
+
+function compileSafeRegex(pattern: string, flags = ""): RegExp {
+  if (!pattern || pattern.length > MAX_PATTERN_CHARS)
+    throw new Error(`pattern must be 1-${MAX_PATTERN_CHARS} characters`);
+  if (/\\[1-9]|\\k<|\(\?[=!<]/.test(pattern)) throw new Error("backreferences and lookarounds are not supported");
+
+  const groups: Array<{ quantified: boolean; alternation: boolean }> = [];
+  let escaped = false;
+  let inClass = false;
+  let previousQuantifier = false;
+  let closed: { quantified: boolean; alternation: boolean } | null = null;
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i]!;
+    if (escaped) {
+      escaped = false;
+      previousQuantifier = false;
+      closed = null;
+      continue;
+    }
+    if (ch === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (ch === "[") {
+      inClass = true;
+      previousQuantifier = false;
+      closed = null;
+      continue;
+    }
+    if (ch === "]" && inClass) {
+      inClass = false;
+      continue;
+    }
+    if (inClass) continue;
+    if (ch === "(") {
+      groups.push({ quantified: false, alternation: false });
+      previousQuantifier = false;
+      closed = null;
+      continue;
+    }
+    if (ch === "|") {
+      if (groups.length) groups[groups.length - 1]!.alternation = true;
+      previousQuantifier = false;
+      closed = null;
+      continue;
+    }
+    if (ch === ")") {
+      closed = groups.pop() ?? { quantified: false, alternation: false };
+      previousQuantifier = false;
+      continue;
+    }
+    const quantifier = ch === "*" || ch === "+" || (ch === "?" && pattern[i - 1] !== "(") || ch === "{";
+    if (quantifier) {
+      if (previousQuantifier || (closed && (closed.quantified || closed.alternation))) {
+        throw new Error("nested or ambiguous repetition is not supported");
+      }
+      if (groups.length) groups[groups.length - 1]!.quantified = true;
+      previousQuantifier = true;
+      closed = null;
+      continue;
+    }
+    previousQuantifier = false;
+    closed = null;
+  }
+  return new RegExp(pattern, flags);
+}
+
 function approvalPatternTooSlow(pattern: string): boolean {
   if (/\\[1-9]|\\k<[^>]+>/.test(pattern)) return true;
   type AtomChars = { ascii: Set<number>; asciiOnly: boolean };

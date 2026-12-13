@@ -70,7 +70,7 @@ test("docker up delivers secrets via a 0600 env-file, never on the docker argv",
   const dir = mkdtempSync(join(tmpdir(), "qm-docker-secrets-"));
   const priorPath = process.env.PATH;
   const priorDb = process.env.DATABASE_URL;
-  const priorSecrets = new Map(Object.keys(SECRETS).map((name) => [name, process.env[name]]));
+  const priorSecrets = new Map([...Object.keys(SECRETS), "EMPTY_TOKEN"].map((name) => [name, process.env[name]]));
   const log = console.log,
     warn = console.warn;
   const lines: string[] = [];
@@ -138,6 +138,7 @@ test("docker up delivers secrets via a 0600 env-file, never on the docker argv",
     process.env.DATABASE_URL = "postgres://external/db";
     for (const name of Object.keys(SECRETS)) delete process.env[name];
     process.env.ANTHROPIC_API_KEY = ambientAnthropic;
+    process.env.EMPTY_TOKEN = "   ";
     console.log = (...parts: unknown[]): void => void lines.push(parts.join(" "));
     console.warn = console.log;
     const { config } = loadConfigAt(join(dir, CONFIG_FILENAME));
@@ -198,7 +199,11 @@ test("docker up delivers secrets via a 0600 env-file, never on the docker argv",
       new RegExp(`^ANTHROPIC_API_KEY=${ambientAnthropic}$`, "m"),
       "a blank scaffold entry falls back to the ambient secret",
     );
-    assert.doesNotMatch(envFiles, /^EMPTY_TOKEN=/m, "a blank optional secret with no ambient value remains unset");
+    assert.doesNotMatch(
+      envFiles,
+      /^EMPTY_TOKEN=/m,
+      "a blank optional secret stays unset even when the environment holds whitespace",
+    );
     assert.ok(
       envFiles.includes(`PUBLIC_API_URL=${SECRETS.PUBLIC_API_URL}`),
       "the sandbox-reachable self-API URL reaches core",
@@ -307,6 +312,86 @@ test(
       else process.env.XDG_CONFIG_HOME = priorXdg;
       rmSync(dir, { recursive: true, force: true });
       rmSync(xdg, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  "a blank DATABASE_URL in the environment does not beat a real one in the env-file",
+  { timeout: 60_000 },
+  async () => {
+    for (const [blank, fileUrl, fileNamesOne] of [
+      ["", "postgres://real/db", true],
+      ["   ", "postgres://real/db", true],
+      ["", '"   "', false],
+    ] as const) {
+      const dir = mkdtempSync(join(tmpdir(), "qm-docker-blank-db-"));
+      const xdg = mkdtempSync(join(tmpdir(), "qm-docker-blank-xdg-"));
+      const priorPath = process.env.PATH;
+      const priorDb = process.env.DATABASE_URL;
+      const priorXdg = process.env.XDG_CONFIG_HOME;
+      const log = console.log,
+        warn = console.warn;
+      try {
+        writeFileSync(
+          join(dir, CONFIG_FILENAME),
+          JSON.stringify({
+            contract: 1,
+            orgId: "blankdb",
+            publicUrl: "http://localhost:8082",
+            target: "docker",
+            services: ["core"],
+          }),
+        );
+        writeFileSync(
+          join(dir, ".env"),
+          `${Object.entries(SECRETS)
+            .map(([k, v]) => `${k}=${v}`)
+            .join("\n")}\nDATABASE_URL=${fileUrl}\n`,
+        );
+        const fake = fakeDocker(dir);
+        process.env.PATH = `${dir}:${priorPath}`;
+        process.env.XDG_CONFIG_HOME = xdg;
+        process.env.DATABASE_URL = blank;
+        console.log = (): void => {};
+        console.warn = console.log;
+        const { config } = loadConfigAt(join(dir, CONFIG_FILENAME));
+        await dockerUp(config, dir, {});
+        const shipped = readFileSync(fake.envCopy, "utf8");
+        const label = `env=${JSON.stringify(blank)} file=${fileUrl}`;
+        assert.doesNotMatch(shipped, /^DATABASE_URL=\s*$/m, `${label}: a whitespace-only URL never ships`);
+        if (!fileNamesOne) {
+          assert.ok(
+            readFileSync(fake.argvLog, "utf8")
+              .split("\n")
+              .filter(Boolean)
+              .some((line) => {
+                const args = JSON.parse(line) as string[];
+                return args[0] === "run" && args.includes("pgvector/pgvector:0.8.1-pg16");
+              }),
+            `${label}: with no URL anywhere, a local Postgres is built instead`,
+          );
+          continue;
+        }
+        assert.ok(shipped.includes("DATABASE_URL=postgres://real/db"), `${label}: the file's URL ships`);
+        for (const line of readFileSync(fake.argvLog, "utf8").split("\n").filter(Boolean)) {
+          const args = JSON.parse(line) as string[];
+          assert.ok(
+            !(args[0] === "run" && args.includes("pgvector/pgvector:0.8.1-pg16")),
+            `${label}: no local Postgres is built when the file already names one`,
+          );
+        }
+      } finally {
+        console.log = log;
+        console.warn = warn;
+        process.env.PATH = priorPath;
+        if (priorDb === undefined) delete process.env.DATABASE_URL;
+        else process.env.DATABASE_URL = priorDb;
+        if (priorXdg === undefined) delete process.env.XDG_CONFIG_HOME;
+        else process.env.XDG_CONFIG_HOME = priorXdg;
+        rmSync(dir, { recursive: true, force: true });
+        rmSync(xdg, { recursive: true, force: true });
+      }
     }
   },
 );

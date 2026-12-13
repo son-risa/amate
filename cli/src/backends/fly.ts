@@ -14,6 +14,7 @@ import {
   readEnvFile,
   settleAll,
   streamLabeled,
+  wantsS3Store,
   which,
 } from "../util.ts";
 import {
@@ -41,6 +42,7 @@ import {
 } from "../config.ts";
 import { discoverPlugins, type ResolvedPlugin } from "../plugins.ts";
 import {
+  type ComputedSecret,
   computedSecrets,
   validatedSecrets,
   runtimeSecretNames,
@@ -460,7 +462,7 @@ function secretNames(app: string): Set<string> | undefined {
 function flyProviderSecrets(config: QmConfig, workload: string): string[] {
   if (workload !== "core") return [];
   const core = config.env.core ?? {};
-  if (core.SNAPSHOT_STORE !== "s3" && core.TRANSFER_STORE !== "s3") return [];
+  if (!wantsS3Store(core.SNAPSHOT_STORE) && !wantsS3Store(core.TRANSFER_STORE)) return [];
   return ["AWS_ACCESS_KEY_ID", "AWS_ENDPOINT_URL_S3", "AWS_SECRET_ACCESS_KEY"];
 }
 
@@ -1668,7 +1670,7 @@ export async function flyCheckLive(
   }
 
   const coreEnv = config.env.core ?? {};
-  if (coreEnv.SNAPSHOT_STORE === "s3" || coreEnv.TRANSFER_STORE === "s3") {
+  if (wantsS3Store(coreEnv.SNAPSHOT_STORE) || wantsS3Store(coreEnv.TRANSFER_STORE)) {
     if (!coreMachineId) {
       failures.push(`${ctx.appPrefix}-core: cannot run the S3 durability probe without an identified machine`);
     } else {
@@ -1718,14 +1720,28 @@ export async function flySecretsPush(config: QmConfig, configDir: string, envFil
   const pluginNames = plugins.map((plugin) => plugin.name);
   const corePluginNames = plugins.filter((plugin) => plugin.coreAccess !== false).map((plugin) => plugin.name);
   const operatorSecrets = computedSecrets(config).filter((item) => item.managedBy === "operator");
-  for (const secret of operatorSecrets) {
-    const supplied = deploymentSecretValue(secret.name, values.get(secret.name));
-    if (secret.required && supplied !== undefined && isInvalidSecret(secret.name, supplied)) {
+  const rejectIfInvalid = (secret: ComputedSecret, value: string): void => {
+    if (secret.required && isInvalidSecret(secret.name, value)) {
       throw new CliError(`required secret ${secret.name} is missing, a placeholder, or too short`);
     }
+  };
+  for (const secret of operatorSecrets) {
+    const supplied = deploymentSecretValue(secret.name, values.get(secret.name));
+    if (supplied !== undefined) rejectIfInvalid(secret, supplied);
   }
   const ctx = buildCtx(config, configDir, {});
   requireFlyAuth();
+  const resolved = new Map<string, string>();
+  for (const secret of operatorSecrets) {
+    const supplied = deploymentSecretValue(secret.name, values.get(secret.name));
+    if (!secret.required && !supplied) {
+      step(`${secret.name}: optional, not supplied`);
+      continue;
+    }
+    const value = supplied ?? (await promptHidden(secret.name));
+    rejectIfInvalid(secret, value);
+    resolved.set(secret.name, value);
+  }
   for (const workload of runnableServices(config.services))
     ensureApp(`${prefix}-${workload}`, ctx.flyOrg, ctx.orgId, ctx.appPrefix);
   for (const plugin of pluginNames) ensureApp(`${prefix}-${plugin}`, ctx.flyOrg, ctx.orgId, ctx.appPrefix);
@@ -1734,15 +1750,8 @@ export async function flySecretsPush(config: QmConfig, configDir: string, envFil
   unsetCorelessPluginCoreSecrets(plugins, prefix);
   const stagedApps = new Set<string>();
   for (const secret of operatorSecrets) {
-    const supplied = deploymentSecretValue(secret.name, values.get(secret.name));
-    if (!secret.required && !supplied) {
-      step(`${secret.name}: optional, not supplied`);
-      continue;
-    }
-    const value = supplied ?? (await promptHidden(secret.name));
-    if (secret.required && isInvalidSecret(secret.name, value)) {
-      throw new CliError(`required secret ${secret.name} is missing, a placeholder, or too short`);
-    }
+    const value = resolved.get(secret.name);
+    if (value === undefined) continue;
     const destinations = new Map<string, Set<string>>();
     for (const [workload, names] of secretDestinations(secret, corePluginNames)) {
       destinations.set(`${prefix}-${workload}`, names);

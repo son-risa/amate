@@ -268,7 +268,7 @@ function persistRestart(name: string): void {
 }
 
 function externalDatabaseUrl(ctx: DockerCtx): string | undefined {
-  return process.env.DATABASE_URL ?? readEnvValue(ctx.envFile, "DATABASE_URL");
+  return process.env.DATABASE_URL?.trim() || readEnvValue(ctx.envFile, "DATABASE_URL")?.trim() || undefined;
 }
 
 async function ensurePostgres(ctx: DockerCtx, dryRun: boolean): Promise<string> {

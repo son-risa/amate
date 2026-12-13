@@ -154,6 +154,22 @@ test("fly secrets push rejects weak signing keys before staging anything", async
   assert.equal(run.calls(), "");
 });
 
+test("fly secrets push stages nothing when a required secret has no value to prompt for", async (t) => {
+  const run = await pushSecrets(
+    t,
+    flyConfig(),
+    () => 'if (a.startsWith("auth")) console.log("someone@example.test");',
+    {
+      SKILL_SIGNING_SECRET: "",
+      FLY_SANDBOX_API_TOKEN: "fly-sandbox-token",
+    },
+  );
+  withProcessEnv(t, "SKILL_SIGNING_SECRET", "");
+  await assert.rejects(run.push, /SKILL_SIGNING_SECRET is blank or absent in both the env-file and the environment/);
+  assert.doesNotMatch(run.calls(), /secrets set/, "no secret is staged when one of them cannot be resolved");
+  assert.doesNotMatch(run.calls(), /apps create/, "no app is created either");
+});
+
 test("fly secrets push refuses an unmarked pre-existing app", async (t) => {
   const run = await pushSecrets(
     t,

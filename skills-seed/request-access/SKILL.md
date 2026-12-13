@@ -20,7 +20,10 @@ curl -sS -X POST "$AGENT_API_URL/v1/keychain/asks" \
 
 - The server finds the credential from `owner` and `service`. If it can't tell which one you mean,
   it answers 404 or 409 with `candidates`; pick one and send `{"credential":"<its credential id>", ...}` instead.
-- `purpose` is one plain sentence about the command, not the whole task.
+- `purpose` is one plain sentence about the command, not the whole task. The owner sees it in their
+  keychain. Write it in the language of whoever reads it: the language they write in, the language
+  most of the conversation is in when several people read it, or the user's when you have not seen
+  them write (e.g. Japanese when they write Japanese), not English by default.
 - If a request for that credential is already pending, the same one comes back. Don't ask twice.
 
 ## Where the card shows up

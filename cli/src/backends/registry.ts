@@ -14,6 +14,7 @@ import {
 } from "../provider-scaffold.ts";
 import type { ResolvedPlugin } from "../plugins.ts";
 import { runnableServices, serviceHost } from "../services.ts";
+import { wantsS3Store } from "../util.ts";
 import {
   awsCheckLive,
   awsDoctor,
@@ -215,7 +216,7 @@ const fly: HostingProvider = {
     if (!config.flyOrg?.trim())
       errors.push({ clause: "config.v1", message: 'contract config.fly.flyOrg: target "fly" requires "flyOrg"' });
     const core = config.env.core ?? {};
-    if (core.SNAPSHOT_STORE !== "s3" || core.TRANSFER_STORE !== "s3") {
+    if (!wantsS3Store(core.SNAPSHOT_STORE) || !wantsS3Store(core.TRANSFER_STORE)) {
       errors.push({
         clause: "config.v1",
         message:
