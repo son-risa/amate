@@ -1,0 +1,72 @@
+site_name: AMATE
+site_description: A multiplayer agent harness for teams, in Slack and on the web.
+site_url: !ENV [SITE_URL, "https://docs.amate.ai/amate/"]
+repo_url: https://github.com/son-risa/amate
+repo_name: son-risa/amate
+edit_uri: ""
+copyright: AMATE is released under the MIT License, with no warranty.
+
+docs_dir: .build/en
+site_dir: public
+use_directory_urls: true
+
+theme:
+  name: material
+  variant: modern
+  custom_dir: overrides
+  language: en
+  font: false
+  features:
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: lucide/moon
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: lucide/sun
+        name: Light mode
+
+extra_css:
+  - assets/site.css
+
+extra:
+  generator: false
+  alternate:
+    - name: English
+      link: ./
+      lang: en
+    - name: 日本語
+      link: ja/
+      lang: ja
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Try it: get-started.md
+  - AMATE documents: amate-docs.md
+  - Requirements:
+      - Requirement lists (Japanese): requirements/
+      - Requirements and details (Japanese): ja/amate/requirements/
+  - Engine documents (from upstream QM): engine-docs.md
+  - License and no warranty: license.md

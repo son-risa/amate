@@ -2,7 +2,7 @@
 
 A multiplayer agent harness for teams, in Slack and on the web. It runs in your own cloud, with your own models and keys, and gives each person and each room its own scoped memory, files, keychain view, permissions, crons, web apps and durable sandbox.
 
-Status: a modified version of [QM](https://github.com/yc-software/qm) (based on upstream commit `af37af4d9`) · running in one production deployment · MIT · no warranty. This repository is a public export without history. Fixes for security issues that we have reported upstream, and that are not yet fixed there, are left out of this export; they will be added on or after 2027-01-04. AMATE is developed independently and is not affiliated with or endorsed by the upstream project.
+Status: a modified version of [QM](https://github.com/yc-software/qm) (based on upstream commit `690a35934`) · running in one production deployment · MIT · no warranty. This repository is a public export without history. It includes our fixes for the security issues we have reported upstream. AMATE is developed independently and is not affiliated with or endorsed by the upstream project.
 
 チームで使う AI エージェントの土台です。Slack と Web から使い、自分たちのクラウドで、自分たちのモデルと鍵で動かします。上流の QM（MIT ライセンス）を元にした改変版で、無保証です。日本語の断りは末尾の「無保証 / No warranty」の節にあります。
 

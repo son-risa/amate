@@ -22,13 +22,11 @@ you can safely provide. We will acknowledge the report, investigate it, and coor
 disclosure with you. Do not access data that is not yours or test against deployments
 you do not own.
 
-## Fixes this export leaves out
+## Fixes for issues reported upstream
 
-We have reported security issues to upstream QM that are not yet fixed there. So that
-this export does not disclose them before upstream's disclosure window ends, the fixes
-for those issues are left out of this export and will be added on or after 2027-01-04.
-Until then this export has those issues, and the deployment we operate is not identical
-to it.
+We have reported security issues to upstream QM. This export includes our fixes for
+them, including fixes for issues that upstream has not yet fixed, and the deployment
+we operate runs the same fixes.
 
 ## Threat model and limitations
 

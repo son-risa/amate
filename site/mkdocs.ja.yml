@@ -1,0 +1,77 @@
+site_name: AMATE
+site_description: チームで使う AI エージェントの土台。Slack と Web から使う。
+site_url: !ENV [SITE_URL_JA, "https://docs.amate.ai/amate/ja/"]
+repo_url: https://github.com/son-risa/amate
+repo_name: son-risa/amate
+edit_uri: ""
+copyright: AMATE は MIT License で公開し、無保証です。
+
+docs_dir: .build/ja
+site_dir: public/ja
+use_directory_urls: true
+
+theme:
+  name: material
+  variant: modern
+  custom_dir: overrides
+  language: ja
+  font: false
+  features:
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: lucide/moon
+        name: 暗い表示へ
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: lucide/sun
+        name: 明るい表示へ
+
+extra_css:
+  - assets/site.css
+
+extra:
+  generator: false
+  alternate:
+    - name: English
+      link: ../
+      lang: en
+    - name: 日本語
+      link: ./
+      lang: ja
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - ホーム: index.md
+  - 試し方: get-started.md
+  - AMATE の文書:
+      - 文書の一覧: amate-docs.md
+      - 概要と構成: amate/index.md
+      - 構成と外部システムの図: amate/architecture.md
+      - 用語: amate/glossary.md
+  - 要件:
+      - 要件 7 覧: ../requirements/
+      - 要件: amate/requirements.md
+      - 要件詳細: amate/details.md
+  - エンジンの文書（上流 QM から）: engine-docs.md
+  - ライセンスと無保証: license.md
