@@ -2,18 +2,18 @@
 template: home.html
 hide:
   - footer
-title: AMATE, an agent harness for teams
-description: AMATE is a multiplayer agent harness for teams, in Slack and on the web. It runs in your own cloud, with your own models and keys. It is a modified version of QM, provided with no warranty.
+title: AMATE, an AI bot colleague for everyone at work
+description: AMATE gives each person at a company an AI bot colleague, used from the web, Slack, and iPhone and Mac apps. It is built by RISA Inc. on the open-source QM, with a Japanese interface, passkey sign-in and multi-tenancy. Provided with no warranty.
 ---
 
 <header class="rh-hero">
-  <p class="rh-eyebrow">AMATE <span aria-hidden="true">·</span> agent harness for teams <a class="rh-lang" href="ja/" hreflang="ja" lang="ja">日本語</a></p>
-  <h1>A multiplayer agent harness for teams</h1>
-  <p class="rh-lead">Used from Slack and the web. It runs in your own cloud, with your own models and keys, and gives each person and each room its own scoped memory, files, keychain view, permissions, crons, web apps and durable sandbox.</p>
+  <p class="rh-eyebrow">AMATE <span aria-hidden="true">·</span> built by RISA Inc. <a class="rh-lang" href="ja/" hreflang="ja" lang="ja">日本語</a></p>
+  <h1>An AI bot colleague for everyone at work</h1>
+  <p class="rh-lead">AMATE's AI bot does not just wait to be asked; it moves work forward on its own. It looks through mail, calendars, documents and company data, and drafts replies and materials. It keeps working on schedules and incoming events while nobody is around. People ask it from the web, Slack, or the iPhone and Mac apps, and it acts only within the permissions of the person who asked.</p>
   <p class="rh-actions">
-    <a class="rh-button rh-button--primary" href="get-started/">Try it</a>
-    <a class="rh-button" href="requirements/">Requirement lists</a>
+    <a class="rh-button rh-button--primary" href="#documents">Documents</a>
     <a class="rh-button" href="https://github.com/son-risa/amate">GitHub</a>
+    <a class="rh-button" href="mailto:info@sonrisa.co.jp">Contact (info@sonrisa.co.jp)</a>
   </p>
   <ul class="rh-status" aria-label="Project status">
     <li>Modified version of QM (upstream commit <code>690a35934</code>)</li>
@@ -23,10 +23,50 @@ description: AMATE is a multiplayer agent harness for teams, in Slack and on the
   </ul>
 </header>
 
-<section class="rh-section" aria-labelledby="status">
-  <h2 id="status">Status</h2>
-  <p>This repository is a public export without history. It includes our fixes for the security issues we have reported upstream.</p>
-  <p>AMATE is developed independently and is not affiliated with or endorsed by the upstream project. QM is the name of the upstream project and is used here only to say where the code comes from.</p>
+<section class="rh-section" aria-labelledby="uses">
+  <h2 id="uses">What it does</h2>
+  <ul class="rh-list">
+    <li><strong>Mail sorting and reply drafts:</strong> at set times it checks incoming mail, sorts it, and drafts replies in a style learned from mail you have sent. Works with both Gmail and Microsoft 365 (Outlook).</li>
+    <li><strong>Calendars:</strong> it reads Google and Microsoft 365 (Outlook) calendars with the person's own permissions.</li>
+    <li><strong>A morning summary:</strong> routine work such as a morning summary keeps running while nobody is around.</li>
+    <li><strong>Research and materials:</strong> it searches notes, mail, documents, data and the web together, and writes up the results.</li>
+    <li><strong>Small internal web apps:</strong> ask, and it builds a web app and publishes it to the people who need it.</li>
+    <li><strong>Working as a team:</strong> besides each person's own space, it works as a member of the team in Slack channels and projects.</li>
+  </ul>
+</section>
+
+<section class="rh-section" aria-labelledby="features">
+  <h2 id="features">Features</h2>
+  <ul class="rh-list">
+    <li><strong>Personal and team spaces:</strong> each person has a private space, and the same AI bot also works in Slack channels and projects.</li>
+    <li><strong>Tools per person and per room:</strong> memory, files, keys, scheduled work, and a computer for the AI bot to work on, for each person and each room.</li>
+    <li><strong>Works while nobody is around:</strong> the AI bot keeps working on schedules and incoming events.</li>
+    <li><strong>Acts with the person's own permissions:</strong> the AI bot uses the logins and permissions of the person who asked, and does nothing that person could not do.</li>
+    <li><strong>Runs on your own infrastructure:</strong> run it in your own cloud or on your own servers. Admins choose which AI models are available.</li>
+    <li><strong>Multi-tenant:</strong> one AMATE can serve several companies. Each company's data is separated in the database, so one company cannot see another's.</li>
+    <li><strong>Audit records:</strong> when, who and what is recorded, so actions can be traced later.</li>
+    <li><strong>Japanese interface:</strong> the user screens, admin screens, sign-in screens and error messages are in Japanese. Pressing Enter to confirm Japanese text input does not send the message by mistake.</li>
+    <li><strong>Passkey sign-in:</strong> no passwords; people sign in with a fingerprint or face. <a href="https://docs.amate.ai/idp/">rust-idp</a> handles sign-in, and the web and the iPhone and Mac apps share the same entrance.</li>
+    <li><strong>Security fixes:</strong> we found security weaknesses in QM and reported them privately to its maintainers. AMATE includes our fixes.</li>
+    <li><strong>Requirements ledger:</strong> the promises AMATE keeps and seven requirement lists (objects × operations × permissions, screens, settings, external systems, external objects × operations, data model, procedures) are held as data, and each promise is checked by tests.</li>
+  </ul>
+  <p>AMATE is based on <a href="https://labs.ycombinator.com/qm/">QM</a>, an open-source harness that gives each member of a team their own AI. For more about QM, see the <a href="https://labs.ycombinator.com/qm/">QM website</a>.</p>
+</section>
+
+<section class="rh-section" aria-labelledby="family">
+  <h2 id="family">Related projects</h2>
+  <div class="rh-grid rh-grid--2">
+    <article class="rh-card">
+      <h3>iPhone and Mac apps</h3>
+      <p>A way to ask AMATE's AI from iPhone and Mac. On the Mac you can ask without leaving the app you are using.</p>
+      <p class="rh-src"><a href="https://docs.amate.ai/apple/">App documents</a></p>
+    </article>
+    <article class="rh-card">
+      <h3>Sign-in (rust-idp)</h3>
+      <p>The passkey sign-in service. Sign-in to AMATE and the apps goes through it.</p>
+      <p class="rh-src"><a href="https://docs.amate.ai/idp/">rust-idp documents</a></p>
+    </article>
+  </div>
 </section>
 
 <section class="rh-section" aria-labelledby="documents">
@@ -45,9 +85,15 @@ description: AMATE is a multiplayer agent harness for teams, in Slack and on the
     <article class="rh-card">
       <h3>Engine documents (from upstream QM)</h3>
       <p>The documents of the engine AMATE is built on, kept as they came from upstream.</p>
-      <p class="rh-src"><a href="engine-docs/">Engine documents</a></p>
+      <p class="rh-src"><a href="engine-docs/">Engine documents</a> · <a href="get-started/">Try it</a></p>
     </article>
   </div>
+</section>
+
+<section class="rh-section" aria-labelledby="status">
+  <h2 id="status">Status</h2>
+  <p>This repository is a public export without history. It includes our fixes for the security issues we have reported upstream.</p>
+  <p>AMATE is developed independently and is not affiliated with or endorsed by the upstream project. QM is the name of the upstream project and is used here only to say where the code comes from.</p>
 </section>
 
 <section class="rh-section" aria-labelledby="license">
