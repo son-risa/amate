@@ -72,23 +72,24 @@ interface HostResponse {
   status: number;
   location: string;
   cookies: string[];
+  body: string;
 }
 
-function onHost(host: string, path: string, cookie = ""): Promise<HostResponse> {
+function onHost(host: string, path: string, cookie = "", language = "en"): Promise<HostResponse> {
   return new Promise((resolve, reject) => {
-    const req = request(
-      { host: "127.0.0.1", port, path, headers: { host, accept: "text/html", ...(cookie ? { cookie } : {}) } },
-      (res) => {
-        res.resume();
-        res.on("end", () =>
-          resolve({
-            status: res.statusCode ?? 0,
-            location: String(res.headers.location ?? ""),
-            cookies: ([] as string[]).concat(res.headers["set-cookie"] ?? []),
-          }),
-        );
-      },
-    );
+    const headers = { host, accept: "text/html", "accept-language": language, ...(cookie ? { cookie } : {}) };
+    const req = request({ host: "127.0.0.1", port, path, headers }, (res) => {
+      let body = "";
+      res.on("data", (chunk) => (body += String(chunk)));
+      res.on("end", () =>
+        resolve({
+          status: res.statusCode ?? 0,
+          location: String(res.headers.location ?? ""),
+          cookies: ([] as string[]).concat(res.headers["set-cookie"] ?? []),
+          body,
+        }),
+      );
+    });
     req.on("error", reject);
     req.end();
   });
@@ -153,4 +154,14 @@ test("another company's app host gets no handoff and is sent to sign in", async 
     session(alpha),
   );
   assert.equal(unknown.status, 400);
+});
+
+test("a spent app sign-in link and an unknown app address answer in the visitor's language", async () => {
+  const spent = await onHost("nitroduck-dash.qm.test", "/auth/handoff?token=spent", "", "ja");
+  assert.equal(spent.status, 400);
+  assert.match(spent.body, /ログインのリンクが期限切れか/);
+  const to = encodeURIComponent("http://nosuch-dash.qm.test/");
+  const unknown = await onHost("mt.qm.test", `/auth/host?to=${to}`, session(alpha), "ja");
+  assert.equal(unknown.status, 400);
+  assert.match(unknown.body, /このアプリのアドレスは登録されていません/);
 });

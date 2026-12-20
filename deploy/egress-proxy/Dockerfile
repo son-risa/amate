@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends iptables && rm 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-COPY deploy/layers/amate/vendor/earendil-works-pi-ai-0.82.0-qm.5-amate.1.tgz ./deploy/layers/amate/vendor/
+COPY deploy/layers/amate/vendor/earendil-works-pi-ai-0.82.0-qm.7-amate.1.tgz ./deploy/layers/amate/vendor/
 RUN npm ci --omit=dev --ignore-scripts
 
 COPY src ./src

@@ -213,25 +213,16 @@ async function erase(client: StatusClient, row: SlackSessionStatusState) {
   else await client.apiCall("chat.delete", at);
 }
 
-function stillWorking(t: Translate, step: string): string {
-  const second = step.charAt(1);
-  const lower = second && second === second.toLowerCase() ? step.charAt(0).toLowerCase() + step.slice(1) : step;
-  return t("Still working: {step}", { step: lower });
-}
-
 function headlineOf(t: Translate, work: SessionWork | undefined): [string, string] {
-  if (work?.running) return [stillWorking(t, work.running.purpose ?? t("Thinking it through")), t("Working on it")];
+  if (work?.running) return [work.running.purpose ?? t("Thinking it through"), t("Working on it")];
   if (work?.queued) return [work.queued.purpose ?? t("Queued"), t("Picking back up shortly")];
   const branch = work?.branches.find((b) => b.step) ?? work?.branches[0];
   if (branch)
     return [
-      stillWorking(
-        t,
-        branch.step ?? (branch.background ? backgroundStep(t, branch.background) : t("Thinking it through")),
-      ),
+      branch.step ?? (branch.background ? backgroundStep(t, branch.background) : t("Thinking it through")),
       t("Working on it"),
     ];
-  if (work?.returning) return [stillWorking(t, t("Wrapping up")), t("Working on it")];
+  if (work?.returning) return [t("Wrapping up"), t("Working on it")];
   if (work?.background?.kind === "watch")
     return [work.background.purpose ?? backgroundStep(t, "watch"), t("Keeping watch")];
   if (work?.background) return [work.background.purpose ?? backgroundStep(t, "job"), t("Running in the background")];

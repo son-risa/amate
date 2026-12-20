@@ -114,7 +114,6 @@ route:POST /v1/web/meetings/:id/stop
 route:POST /v1/web/meetings/:id/alive
 route:GET /v1/web/meetings/:id
 route:PUT /v1/web/meetings/:id/notes
-route:POST /v1/web/meetings/:id/share
 dependency:@codemirror/commands
 outbound-host:api.github.com
 route:DELETE /v1/scope-pins/:id
@@ -146,3 +145,17 @@ tool-action:sessions.pin
 tool-action:sessions.unpin
 tool:auto_pilot
 tool:edit_source_message
+route:POST /v1/surfaces/teams/activities
+plugin-route:portal POST /v1/surfaces/teams/activities
+route:POST /v1/surfaces/ando/events
+plugin-route:portal POST /v1/surfaces/ando/events
+route:GET /v1/admin/teams
+route:PUT /v1/admin/teams
+route:DELETE /v1/admin/teams
+route:GET /v1/admin/teams/app-package
+route:GET /v1/admin/discord-tenant
+route:PUT /v1/admin/discord-tenant
+route:DELETE /v1/admin/discord-tenant
+route:GET /v1/keychain/unshared
+route:GET /v1/web/shared-meetings
+tool-action:auto_pilot.policy

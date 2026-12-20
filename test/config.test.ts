@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import {
@@ -202,7 +202,13 @@ test("EGRESS_PROXY_URL forces every proxy-capable provider through the proxy unl
   assert.equal(loadConfig({}).e2bSandbox.egressProxyUrl, undefined);
 });
 
-test("a retired per-provider egress proxy setting stops boot only when EGRESS_PROXY_URL would leave that provider unproxied", () => {
+const warnings = (t: TestContext): string[] => {
+  const warned: string[] = [];
+  t.mock.method(console, "warn", (msg: unknown) => void warned.push(String(msg)));
+  return warned;
+};
+
+test("a retired per-provider egress proxy setting stops boot only when EGRESS_PROXY_URL would leave that provider unproxied", (t) => {
   assert.throws(
     () => loadConfig({ MODAL_EGRESS_PROXY_URL: "https://egress.test" }),
     /No longer read: MODAL_EGRESS_PROXY_URL\..*Set EGRESS_PROXY_URL/,
@@ -220,35 +226,23 @@ test("a retired per-provider egress proxy setting stops boot only when EGRESS_PR
     () => loadConfig({ DO_AGENTS_EGRESS_PROXY_URL: "https://egress.test" }),
     /No longer read: DO_AGENTS_EGRESS_PROXY_URL\..*Set EGRESS_PROXY_URL/,
   );
-  const warnings: string[] = [];
-  const original = console.warn;
-  console.warn = (msg: unknown) => void warnings.push(String(msg));
-  try {
-    const config = loadConfig({ MODAL_EGRESS_PROXY_URL: "https://old.test", EGRESS_PROXY_URL: "https://egress.test" });
-    assert.equal(config.modalSandbox.egressProxyUrl, "https://egress.test");
-  } finally {
-    console.warn = original;
-  }
-  assert.equal(warnings.filter((w) => w.includes("No longer read: MODAL_EGRESS_PROXY_URL.")).length, 1);
+  const warned = warnings(t);
+  const config = loadConfig({ MODAL_EGRESS_PROXY_URL: "https://old.test", EGRESS_PROXY_URL: "https://egress.test" });
+  assert.equal(config.modalSandbox.egressProxyUrl, "https://egress.test");
+  assert.equal(warned.filter((w) => w.includes("No longer read: MODAL_EGRESS_PROXY_URL.")).length, 1);
 });
 
-test("a default sandbox backend left outside the egress proxy warns that it runs fail-open", () => {
-  const warnings: string[] = [];
-  const original = console.warn;
-  console.warn = (msg: unknown) => void warnings.push(String(msg));
-  try {
-    loadConfig({ SANDBOX_BACKEND: "e2b", E2B_API_KEY: "e2b_test" });
-    loadConfig({ SANDBOX_BACKEND: "e2b", E2B_API_KEY: "e2b_test", EGRESS_PROXY_URL: "https://egress.test" });
-    loadConfig({
-      SANDBOX_BACKEND: "e2b",
-      E2B_API_KEY: "e2b_test",
-      EGRESS_PROXY_URL: "https://egress.test",
-      EGRESS_PROXY_EXEMPT_BACKENDS: "e2b",
-    });
-  } finally {
-    console.warn = original;
-  }
-  assert.equal(warnings.filter((w) => w.includes("SANDBOX_BACKEND=e2b has no egress proxy")).length, 2);
+test("a default sandbox backend left outside the egress proxy warns that it runs fail-open", (t) => {
+  const warned = warnings(t);
+  loadConfig({ SANDBOX_BACKEND: "e2b", E2B_API_KEY: "e2b_test" });
+  loadConfig({ SANDBOX_BACKEND: "e2b", E2B_API_KEY: "e2b_test", EGRESS_PROXY_URL: "https://egress.test" });
+  loadConfig({
+    SANDBOX_BACKEND: "e2b",
+    E2B_API_KEY: "e2b_test",
+    EGRESS_PROXY_URL: "https://egress.test",
+    EGRESS_PROXY_EXEMPT_BACKENDS: "e2b",
+  });
+  assert.equal(warned.filter((w) => w.includes("SANDBOX_BACKEND=e2b has no egress proxy")).length, 2);
 });
 
 test("boolEnv: one vocabulary for every boolean env knob", () => {
@@ -1347,6 +1341,13 @@ test("a workspace provisioner needs a strong signing secret and no deployment mo
     () => loadConfig({ ...signed, OPENAI_API_KEY: "sk-x", CODEX_AUTH_CREDENTIAL: "c" }),
     /cannot be combined with deployment model credentials: OPENAI_API_KEY, CODEX_AUTH_CREDENTIAL/,
   );
+});
+
+test("OpenAI workload identity needs both ids and no OpenAI key", () => {
+  const ids = { OPENAI_IDENTITY_PROVIDER_ID: "idp_1", OPENAI_SERVICE_ACCOUNT_ID: "user-1" };
+  assert.deepEqual(loadConfig(ids).openaiFederation, { identityProviderId: "idp_1", serviceAccountId: "user-1" });
+  assert.throws(() => loadConfig({ OPENAI_IDENTITY_PROVIDER_ID: "idp_1" }), /must be set together/);
+  assert.throws(() => loadConfig({ ...ids, OPENAI_API_KEY: "sk-x" }), /cannot be combined with OPENAI_API_KEY/);
 });
 
 test("rotating with a previous secret requires a separate CAPABILITY_SECRET", () => {

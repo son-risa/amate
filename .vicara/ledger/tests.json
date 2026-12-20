@@ -1520,7 +1520,7 @@
   },
   "TST-656": {
     "file": "test/background-exec-broker.test.ts",
-    "name": "a secret-bearing command is stored REDACTED but does NOT reattach (a redacted key aliases distinct secrets)",
+    "name": "reattach keys on the whole whitespace-normalized command and never on a redacted secret",
     "promises": ["PRM-162"]
   },
   "TST-657": {
@@ -2363,19 +2363,8 @@
   },
   "TST-825": {
     "file": "test/admin-whoami.test.ts",
-    "name": "whoami reports an ungranted actor as not-admin",
+    "name": "whoami reports ungranted, foreign-org and missing actors as not-admin (200)",
     "runner": "core:admin-whoami",
-    "promises": ["PRM-202"]
-  },
-  "TST-826": {
-    "file": "test/admin-whoami.test.ts",
-    "name": "whoami reports a foreign-org actor as not-admin (resolveActor null → 200, not 500/403)",
-    "runner": "core:admin-whoami",
-    "promises": ["PRM-202"]
-  },
-  "TST-827": {
-    "file": "test/admin-whoami.test.ts",
-    "name": "whoami with no x-admin-actor is not-admin (200)",
     "promises": ["PRM-202"]
   },
   "TST-828": {
@@ -4158,12 +4147,6 @@
     "name": "deleteDefunct spares a monitor re-enabled after the candidate scan",
     "promises": ["PRM-297"]
   },
-  "TST-1249": {
-    "file": "test/acl-revoke-authz.test.ts",
-    "name": "revoke has the same owner check as grant: a non-owner cannot revoke a personal-scope grant",
-    "runner": "core:acl-revoke-authz",
-    "promises": ["PRM-302"]
-  },
   "TST-1252": {
     "file": "test/memory-http.test.ts",
     "name": "an admin edits any scope's facts by id; non-admins are refused without a write",
@@ -5064,7 +5047,7 @@
   },
   "TST-1631": {
     "file": "plugins/web-ui/test/admin/custom-providers.test.ts",
-    "name": "the key column of the custom provider table is written in Japanese",
+    "name": "each custom provider row says whether its key is set in Japanese",
     "runner": "web-ui:admin-custom-providers",
     "promises": ["PRM-410"]
   },
@@ -6228,7 +6211,7 @@
   },
   "TST-1930": {
     "file": "test/share-app.test.ts",
-    "name": "app permissions are visible only to the owner, including for managers",
+    "name": "app permissions are visible to the owner and managers, not to viewers",
     "runner": "core:share-app",
     "promises": ["PRM-521"]
   },
@@ -6591,7 +6574,7 @@
   },
   "TST-1996": {
     "file": "test/share-verb.test.ts",
-    "name": "only the owner may share a personal-homed artifact — a non-creator is forbidden (no transitive re-share)",
+    "name": "a teammate with view access cannot share a personal-homed artifact",
     "runner": "core:share-verb",
     "promises": ["PRM-576"]
   },
@@ -7324,7 +7307,7 @@
   "TST-2267": {
     "file": "test/keychain.test.ts",
     "runner": "core:keychain",
-    "promises": ["PRM-749", "PRM-1177", "PRM-1178", "PRM-1179"]
+    "promises": ["PRM-749", "PRM-1177", "PRM-1178", "PRM-1179", "PRM-1344", "PRM-1345"]
   },
   "TST-2268": {
     "file": "test/agent-conversations-route.test.ts",
@@ -8824,7 +8807,7 @@
     "file": "test/meeting-routes.test.ts",
     "name": "a meeting opens with a brief, stores speech once as overheard lines, checks in, and is written up",
     "runner": "core:meeting-routes",
-    "promises": ["PRM-1123", "PRM-1124", "PRM-1132"]
+    "promises": ["PRM-1123", "PRM-1124"]
   },
   "TST-3114": {
     "file": "test/meeting-routes.test.ts",
@@ -8882,8 +8865,7 @@
       "PRM-1128",
       "PRM-1129",
       "PRM-1130",
-      "PRM-1131",
-      "PRM-1132"
+      "PRM-1131"
     ]
   },
   "TST-3122": {
@@ -8948,7 +8930,7 @@
   "TST-3132": {
     "file": "test/trusted-self-serve.test.ts",
     "runner": "core:trusted-self-serve",
-    "promises": ["PRM-1135", "PRM-1136", "PRM-1137", "PRM-1138", "PRM-1143"]
+    "promises": ["PRM-1135", "PRM-1136", "PRM-1137", "PRM-1138", "PRM-1143", "PRM-1331", "PRM-1332", "PRM-1333"]
   },
   "TST-3133": {
     "file": "test/admin-external-users.test.ts",
@@ -9056,7 +9038,7 @@
   },
   "TST-3240": {
     "file": "test/desktop-download.test.ts",
-    "name": "Download for Mac follows the desktop update feed to its current release",
+    "name": "every download serves the verified installer or a 503",
     "runner": "core:desktop-download",
     "promises": ["PRM-1218"]
   },
@@ -9083,7 +9065,7 @@
   },
   "TST-3245": {
     "file": "test/deploy-rename-display.test.ts",
-    "name": "HTTP: the /name (slug) route does not shadow /display-name",
+    "name": "HTTP: changing the slug or display name returns the writer's app detail",
     "runner": "core:deploy-rename-display",
     "promises": ["PRM-1222"]
   },
@@ -9447,12 +9429,12 @@
     "file": "test/admin-owner-role.test.ts",
     "name": "owner whoami, org management, private-read denial, and privilege-escalation refusal",
     "runner": "core:admin-owner-role",
-    "promises": ["PRM-1158"]
+    "promises": ["PRM-1158", "PRM-1346"]
   },
   "TST-3153": {
     "file": "test/admin-owner-role.test.ts",
     "runner": "core:admin-owner-role",
-    "promises": ["PRM-1158"]
+    "promises": ["PRM-1158", "PRM-1346"]
   },
   "TST-3286": {
     "file": "test/spend-export.test.ts",
@@ -9510,13 +9492,13 @@
   },
   "TST-3298": {
     "file": "test/org-admin-private-reads.test.ts",
-    "name": "an org admin's agent reads another person's cron and its run replies only from the admin's own DM",
+    "name": "an org admin's agent reads another person's cron only from the admin's own DM, and never its run replies",
     "runner": "core:org-admin-private-reads",
     "promises": ["PRM-1258", "PRM-1259"]
   },
   "TST-3299": {
     "file": "test/org-admin-private-reads.test.ts",
-    "name": "a cron's owner still reads it from a shared channel, and a member who is not an admin still cannot",
+    "name": "a cron's run replies are read only from its owner's own private conversation",
     "runner": "core:org-admin-private-reads",
     "promises": ["PRM-1258", "PRM-1259"]
   },
@@ -9918,5 +9900,112 @@
     "file": "test/local-sandbox-build-script.test.ts",
     "runner": "core:local-sandbox-build-script",
     "promises": ["PRM-1330"]
+  },
+  "TST-3411": {
+    "file": "test/background-exec-broker.test.ts",
+    "name": "stored commands mask injected env values and redact secret arguments",
+    "runner": "core:background-exec-broker",
+    "promises": ["PRM-162"]
+  },
+  "TST-3412": {
+    "file": "test/trusted-self-serve.test.ts",
+    "name": "a company's workspace is found for its members and for no one else",
+    "runner": "core:trusted-self-serve",
+    "promises": ["PRM-1331", "PRM-1332", "PRM-1333"]
+  },
+  "TST-3413": {
+    "file": "test/browser-api-aliases.test.ts",
+    "name": "a person lists and revokes only their own standing approvals",
+    "runner": "core:browser-api-aliases",
+    "promises": ["PRM-1334", "PRM-1335", "PRM-1336"]
+  },
+  "TST-3414": {
+    "file": "test/browser-api-aliases.test.ts",
+    "runner": "core:browser-api-aliases",
+    "promises": ["PRM-1334", "PRM-1335", "PRM-1336"]
+  },
+  "TST-3415": {
+    "file": "test/agent-meetings-route.test.ts",
+    "name": "people find their own and shared recordings by title, attendee, transcript text and time, newest first",
+    "runner": "core:agent-meetings-route",
+    "promises": ["PRM-1337"]
+  },
+  "TST-3416": {
+    "file": "test/agent-meetings-route.test.ts",
+    "name": "a recording reads back with notes and a pageable transcript only for its owner and shared attendees",
+    "runner": "core:agent-meetings-route",
+    "promises": ["PRM-1338", "PRM-1339"]
+  },
+  "TST-3417": {
+    "file": "test/agent-meetings-route.test.ts",
+    "runner": "core:agent-meetings-route",
+    "promises": ["PRM-1337", "PRM-1338", "PRM-1339", "PRM-1353"]
+  },
+  "TST-3418": {
+    "file": "test/teams-surface.test.ts",
+    "name": "turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens",
+    "runner": "core:teams-surface",
+    "promises": ["PRM-1340", "PRM-1341"]
+  },
+  "TST-3419": {
+    "file": "test/teams-surface.test.ts",
+    "runner": "core:teams-surface",
+    "promises": ["PRM-1340", "PRM-1341"]
+  },
+  "TST-3420": {
+    "file": "test/ando-surface.test.ts",
+    "name": "turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest",
+    "runner": "core:ando-surface",
+    "promises": ["PRM-1342", "PRM-1343"]
+  },
+  "TST-3421": {
+    "file": "test/ando-surface.test.ts",
+    "runner": "core:ando-surface",
+    "promises": ["PRM-1342", "PRM-1343"]
+  },
+  "TST-3422": {
+    "file": "test/discord-integration.test.ts",
+    "name": "uses write-only secrets, reserves a bot to one tenant, and treats even mapped server participants as external",
+    "runner": "core:discord-integration",
+    "promises": ["PRM-1347", "PRM-1348"]
+  },
+  "TST-3423": {
+    "file": "test/discord-integration.test.ts",
+    "runner": "core:discord-integration",
+    "promises": ["PRM-1347", "PRM-1348"]
+  },
+  "TST-3424": {
+    "file": "test/teams-admin.test.ts",
+    "name": "an admin connects a Teams bot Microsoft accepts, downloads its app, and disconnects it",
+    "runner": "core:teams-admin",
+    "promises": ["PRM-1349", "PRM-1350", "PRM-1351", "PRM-1352"]
+  },
+  "TST-3425": {
+    "file": "test/teams-admin.test.ts",
+    "runner": "core:teams-admin",
+    "promises": ["PRM-1349", "PRM-1350", "PRM-1351", "PRM-1352"]
+  },
+  "TST-3426": {
+    "file": "test/keychain.test.ts",
+    "name": "GET /v1/keychain/unshared lists current members' unshared credentials, metadata only",
+    "runner": "core:keychain",
+    "promises": ["PRM-1344", "PRM-1345"]
+  },
+  "TST-3427": {
+    "file": "test/agent-meetings-route.test.ts",
+    "name": "the web lists a recording shared with a person for that person, and for no one else, the recorder included",
+    "runner": "core:agent-meetings-route",
+    "promises": ["PRM-1353"]
+  },
+  "TST-3428": {
+    "file": "test/share-verb.test.ts",
+    "name": "an org admin cannot share or unshare a teammate's personal artifact",
+    "runner": "core:share-verb",
+    "promises": ["PRM-302"]
+  },
+  "TST-3429": {
+    "file": "test/share-verb.test.ts",
+    "runner": "core:share-verb",
+    "promises": ["PRM-578", "PRM-580"]
   }
 }

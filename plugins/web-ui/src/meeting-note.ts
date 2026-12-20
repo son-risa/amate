@@ -14,6 +14,7 @@ import { listBackLink } from "./list-page";
 import { type MeetingLine, tidyMeetingTranscript } from "./meeting-transcript";
 import { markdown } from "./message-markdown";
 import { suggestedActivities } from "./suggested-activities";
+import { shareButton } from "./share-dialog";
 import { tip } from "./tooltip";
 import { brandName, locale, serverText, t } from "./i18n.ts";
 import type { SuggestedActivity } from "../../chassis/src/suggested-activities.ts";
@@ -42,7 +43,7 @@ interface Note {
   event: { title: string; attendees: { name: string; email: string; member: boolean }[] } | null;
   brief: string | null;
   briefing: boolean;
-  shareable: string[];
+  canShare: boolean;
   notes: string;
   transcript: MeetingLine[];
   flags: { at: number; text: string }[];
@@ -292,10 +293,6 @@ function transcriptView(rows: ReturnType<typeof transcriptRows>): TemplateResult
 
 const connectCalendar = (): Promise<string | null> => startGoogleConnect().then(() => null, problem);
 
-function shareLabel(count: number): string {
-  return count === 1 ? t("Share with 1 attendee") : t("Share with {count} attendees", { count });
-}
-
 function people(n: Note): TemplateResult | typeof nothing {
   if (!n.event?.attendees.length) return nothing;
   return html`<p class="meeting-people">
@@ -338,8 +335,6 @@ export function mountMeetingNote(
   let saveTimer: number | undefined;
   let saveError: string | null = null;
   let connectError: string | null = null;
-  let sharing = false;
-  let shareError: string | null = null;
   let tidy: MeetingLine[] | null = null;
   let showTidy = false;
   let copyStatus: "" | "copied" | "failed" = "";
@@ -423,39 +418,9 @@ export function mountMeetingNote(
     return html`<div class="meeting-note">
       <article class="meeting-body">
         ${back} ${inPane ? nothing : html`<h1 dir="auto">${title}</h1>`} ${people(n)}
-        ${
-          n.shareable.length
-            ? html`<p class="meeting-connect meeting-share">
-                <button
-                  type="button"
-                  ?disabled=${sharing}
-                  title=${n.shareable.join(", ")}
-                  @click=${async () => {
-                    sharing = true;
-                    shareError = null;
-                    draw();
-                    try {
-                      await api(`/api/meetings/${encodeURIComponent(id)}/share`, { method: "POST" });
-                      await load();
-                    } catch (error) {
-                      shareError = problem(error);
-                    } finally {
-                      sharing = false;
-                      draw();
-                    }
-                  }}
-                >
-                  ${sharing ? t("Sharing…") : shareLabel(n.shareable.length)}
-                </button>
-                <span
-                  >${t("{attendees} · They can read earlier notes, which may contain your private information", { attendees: n.shareable.join(", ") })}</span
-                >
-                ${shareError ? html`<span role="alert">${shareError}</span>` : nothing}
-              </p>`
-            : nothing
-        }
         <div class="meeting-meta">
           ${status(n, ours())}<span>${day}, ${clock(n.startedAt)}</span>
+          ${n.canShare ? shareButton({ type: "meeting", id, title }) : nothing}
           ${
             ours()
               ? html`<button
@@ -505,7 +470,7 @@ export function mountMeetingNote(
         <textarea
           class="meeting-mine"
           aria-label=${t("Your notes")}
-          placeholder=${t("Write notes… QM fills in the rest when the meeting ends.")}
+          placeholder=${n.canShare ? t("Write notes… QM fills in the rest when the meeting ends.") : t("Write your own notes…")}
           .value=${live(notes ?? n.notes)}
           @input=${onNotes}
           @blur=${() => void save()}

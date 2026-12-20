@@ -1,10 +1,11 @@
 import { addDays, isSameDay } from "date-fns";
 import { locale, t } from "./i18n.ts";
 import { TZDate } from "@date-fns/tz";
+import { nextIntervalSlot } from "../../chassis/src/cron.ts";
 import { relTime } from "./ui.ts";
 
 export interface CronTimingView {
-  schedule: { everyMs?: number; firstFireAt?: number; cron?: string; timezone?: string };
+  schedule: { everyMs?: number; until?: number; firstFireAt?: number; cron?: string; timezone?: string };
   enabled: boolean;
   archived?: boolean;
   createdAt: number;
@@ -26,10 +27,14 @@ function humanizeCronInterval(ms: number): string {
   return `${Math.round(ms / 1000)}s`;
 }
 
+function intervalEnd({ until }: CronTimingView["schedule"]): string {
+  return until == null ? "" : " " + t("until {when}", { when: formatCronDateTime(until) });
+}
+
 export function cronScheduleSummary(c: Pick<CronTimingView, "schedule">): string {
   if (c.schedule.cron) return `cron ${c.schedule.cron.trim().replace(/\s+/g, " ")}`;
   return c.schedule.everyMs != null
-    ? t("every {interval}", { interval: humanizeCronInterval(c.schedule.everyMs) })
+    ? t("every {interval}", { interval: humanizeCronInterval(c.schedule.everyMs) }) + intervalEnd(c.schedule)
     : t("one-time");
 }
 
@@ -55,8 +60,7 @@ export function cronNextFire(c: CronTimingView): number | null {
   if (c.nextFireAt != null && Number.isFinite(c.nextFireAt)) return c.nextFireAt;
   if (c.schedule.cron) return null;
   if (c.lastFiredAt == null) return c.schedule.firstFireAt ?? c.createdAt;
-  if (c.schedule.everyMs == null) return null;
-  return c.lastFiredAt + c.schedule.everyMs;
+  return nextIntervalSlot(c.schedule, c.lastFiredAt) ?? null;
 }
 
 export function cronRunSummary(c: CronTimingView, now = Date.now()): string {
@@ -237,7 +241,7 @@ export function describeSchedule(schedule: CronTimingView["schedule"]): string {
     if (preset.kind === "weekdays") return t("Weekdays at {time}", { time });
     return t("Every {day} at {time}", { day: weekdayNames()[preset.day]!, time });
   }
-  if (schedule.everyMs != null) return everyPhrase(schedule.everyMs);
+  if (schedule.everyMs != null) return everyPhrase(schedule.everyMs) + intervalEnd(schedule);
   return schedule.firstFireAt != null
     ? t("Once, {when}", { when: formatCronDateTime(schedule.firstFireAt, Date.now(), schedule.timezone) })
     : t("Once");

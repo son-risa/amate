@@ -360,7 +360,7 @@
 - RD-518: POST /v1/auth/broker/sessions/revoke は、ポータルの身元のない署名つきの求めに 401 を返し、user@example.com が other@example.com の取り消しを求めても 200 を返さず、user@example.com が user@example.com を取り消すときは、ブローカーの保存先は user@example.com だけを取り消すよう求められる（A-011・A-013）
 - RD-519: POST /v1/auth/broker/sessions は、ソースの署名のない求めに 401 を返す（A-011）
 - RD-520: GET /v1/contexts は、非公開チャンネル C2 のメンバーでない bob には personal:bob と公開チャンネル C1 だけを一覧し、alice が Slack で G1 で話したがディレクトリが彼女のメンバーシップを記録していないときは、alice に group:G1 を一覧しない（A-054）
-- RD-521: GET /v1/deployments/:id/share は、持ち主 U1 が管理の権限を与えた U2 の能力に 403 を返し、U1 には、受け手 personal:U2 が write であると答えて 200 を返す（A-086）
+- RD-521: GET /v1/shares/app/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 と、能力の無い求めには 403 を返す（A-086）
 - RD-523: U1 の個人の範囲の control-plane のトークンでの GET /v1/conversations/:id は、U1 が参加していない U2 の個人の Web の会話に 404 を返す（A-056・A-057）
 - RD-524: チャンネルの範囲の U1 の能力トークンでの POST /v1/files/uploads/:id/parts/1 は、U1 の個人のアップロードに 404 を返し、どの part にも署名しない（A-118）
 - RD-525: チャンネルの範囲の U1 の能力トークンでの DELETE /v1/files/uploads/:id は、U1 の個人のアップロードに 404 を返し、何も中止しない（A-118）
@@ -410,7 +410,7 @@
 - RD-572: チャンネル C で U1 が作った cron への、destinationKey k-root つきの POST /v1/crons/:id/destination は、U2 のチャンネル C のトークンに 403 を返す（A-073）
 - RD-573: チャンネル C で U1 が作った cron への POST /v1/crons/:id/destination は、destinationKey nope の U1 のチャンネル C のトークンと、destinationKey k-root で唯一の送り先が U1 の DM である U1 のトークンに 400 を返す（A-073）
 - RD-574: U1 の個人の cron を write 権限つきで personal:U2 に共有する control.shareArtifact は、bad_request を返す（A-068）
-- RD-575: 非公開チャンネル C9 の U1 の cron への write の付与を持つ U2 が、それを write 権限つきで personal:U9 に共有する control.shareArtifact は、forbidden を返す（A-068）
+- RD-575: 非公開チャンネル C9 の U1 の cron への write の付与を持つ U2 が、それを write 権限つきで personal:U9 に共有する control.shareArtifact は、成功する（A-068）
 - RD-576: U1 の個人の範囲に属するファイル F1 を、U2 がいるチャンネル C1 に U2 が共有する control.shareArtifact は、forbidden を返す（A-276）
 - RD-577: U1 がいないチャンネル C9 またはチーム T9 に、U1 がファイル F1 を共有する control.shareArtifact は、forbidden を返し、C9 への共有は付与を記録しない（A-276）
 - RD-578: チャンネル C7 にいるがスキル TS を持つチーム alpha にいない U3 が、TS を write 権限つきで C7 に共有する control.shareArtifact は、ok でないと答える（A-276）
@@ -548,7 +548,7 @@
 - RD-987: alice の keychain に鍵が保存されているとき、bob のブラウザのセッションを通した GET /v1/keychain/overview は、資格情報も付与も頼みもなしで 200 を返し、?principalId=alice つきではメッセージ portal identity does not match the requested actor つきで 403 forbidden を返し、alice のブラウザのセッションはその 1 つの資格情報を一覧して、答えにその秘密を含まない（A-150）
 - RD-988: bob のブラウザのセッションを通した alice のループの POST /v1/loops/:id/fire は、メッセージ you may not administer this loop つきで 403 forbidden を返し、起動せず loop_fire イベントも書かず、alice の同じ求めは ok true で 200 を返し、ループを 1 度起動して loop_fire イベントを 1 つ書く（A-176）
 - RD-989: carol のブラウザのセッションを通した DELETE /v1/admin/principal-links/:principalId は、メッセージ admin grant required for this scope つきで 403 forbidden を返し、リンクを残して principal_link.delete イベントを書かず、admin-alice の同じ求めは 200 を返し、リンクを取り除いて principal_link.delete イベントを 1 つ書く（A-209）
-- RD-990: alice の cron を bob に read で共有する POST /v1/share は、能力トークンのない alice の署名されたポータルの身元に、メッセージ sharing requires an agent capability token つきで 403 forbidden を返し、bob の能力トークンに、メッセージ only the cron's owner can share it つきで 403 forbidden を返して bob に cron の写しを残さず、alice の能力トークンは 200 を返して bob に cron の無効な写しを与える（A-276）
+- RD-990: alice の cron を bob に read で共有する POST /v1/share は、能力トークンのない alice の署名されたポータルの身元に、メッセージ sharing requires an agent capability token つきで 403 forbidden を返し、bob の能力トークンに、メッセージ only someone who manages this cron can share it つきで 403 forbidden を返して bob に cron の写しを残さず、alice の能力トークンは 200 を返して bob に cron の無効な写しを与える（A-276）
 - RD-991: 組織の範囲の alice の個人のスキルの GET /v1/admin/skills/:id は、carol のブラウザのセッションを通すと、メッセージ admin grant required for this scope つきで 403 forbidden を返して skill.read イベントを書かず、admin-alice の同じ求めはスキルの本文つきで 200 を返し、skill.read イベントを 1 つ書く（A-293）
 - RD-992: carol のブラウザのセッションを通した GET /v1/admin/slack-installation は、メッセージ admin grant required for this scope つきで 403 forbidden を返して slack-installation.read イベントを書かず、admin-alice の同じ求めは 200 を返して 1 つ書く（A-296）
 - RD-993: carol のブラウザのセッションを通した POST /v1/admin/slack-installation/start は、メッセージ admin grant required for this scope つきで 403 forbidden を返し、導入を始めず slack-installation.managed-start イベントを書かず、admin-alice の同じ求めは導入の URL つきで 200 を返し、導入の手順を 1 度始めて slack-installation.managed-start イベントを 1 つ書く（A-299）
@@ -631,7 +631,6 @@
 - RD-1129: GET /v1/web/meetings/:id は、会議を録音した人でも共有された人でもない人には 404 を返す。共有された参加者にはノートを返し、calendar は null、notes には録音した人のメモが入らない（A-591）
 - RD-1130: GET /v1/web/meetings/:id で、まとめの中の followups の塊は writeup から外れて、録音した人には followUps に並ぶ。共有された参加者には同じ writeup と空の followUps が返る。読めない followups の塊は writeup に残り、followUps は空になる（A-591）
 - RD-1131: PUT /v1/web/meetings/:id/notes は、notes が文字でないと 400 を返し、文字のメモは前後の空白を除いて送った人のものとして残す。共有された参加者も、録音した人のメモとは別に自分のメモを残せる（A-592）
-- RD-1132: POST /v1/web/meetings/:id/share は、会議に入っていない人からは 404 を返す。録音した人からは 200 を返し、カレンダーの参加者のうちワークスペースのメンバーを会議の会話に加える。録音した人自身・Bot・外の人は加えない（A-593）
 - RD-1133: POST /v1/auth/invitations/redeem は、署名の無い求めには 401 を返す。署名した求めで招待のトークンを渡すと、200 と招待したメールと組織の id を返し、同じトークンの 2 度目には 400 と invitation_used を返す。同じトークンを同時に 2 度送っても、200 になるのは 1 度だけ（A-015）
 - RD-1134: POST /v1/auth/invitations/redeem は、期限の切れた・別の組織宛ての・別の portal 宛ての・正しい組織の id を持たない招待のトークンには 400 を返し、招待を取り消した後は、その招待のトークンに 403 を返す（A-015）
 - RD-1135: POST /v1/auth/broker/self-serve は、別の目的の・別の組織宛ての・期限の切れた・email がアドレスの形でない・externalOrg の無い主張を 400 以上で断り、受け付けた主張と同じ主張の 2 度目には 409 を返す。portal の身元の鍵を持たない配備では 503 を返す（A-545）
@@ -657,7 +656,7 @@
 - RD-1215: OpenAI の鍵を持つ配備で、POST /v1/web/voice/sessions は、OpenAI が返した session の id と transport（type と sdp）だけを 201 で返し、OpenAI の答えにあった api_key は返さない。PUT /v1/web/voice で声を選んだ人（試験では carol）にはその声で、選んでいない人（dave）には marin で OpenAI に頼む（A-456）
 - RD-1216: OpenAI の鍵を持つ配備で、PUT /v1/web/voice は、試した選べる声に無い voice（無し・nova・3・**proto**）に 400 と invalid_voice を返す。なりすましでない本人が同じ origin から選べる声（vesper）を送ると 200 を返し、その後の GET /v1/web/voice は、選んだ人（carol）にその声を、選んでいない別の人（dave）には marin を返す（A-584）
 - RD-1217: OpenAI の鍵を持つ配備で、GET /v1/web/voice は、声を選んでいないサインインした人（試験では bob）に、enabled true・model gpt-live-1・voice marin と、voices に選べる声の一覧、prompts に声の会話の決まり文句を、cache-control no-store で返す（A-457）
-- RD-1218: GET /v1/web/desktop/download は、サインインの無い求めにも 302 を返し、location は https://github.com/yc-software/qm/releases で始まる（A-567）
+- RD-1218: GET /v1/web/desktop/download は、サインインの無い求めにも、https://github.com/yc-software/qm/releases の配布の一覧が名指す installer を、大きさと sha256 が一覧と合ったときだけ 200 で返し、検証できないときは 503 を返す（検証していない物は渡さない）（A-567）
 - RD-1219: /v1/app-return の経路は、state と、同じサイトの道（試した /settings）の returnTo を渡すと、303 で qm://connection/callback へ送り、その state と、returnTo の道に returnTo の composioReturn と求めの status・error を付けた returnTo を渡す（試した token と code は付けない）。returnTo が https://evil.example/ か //evil.example/ のときは 400 を返す（A-535）
 - RD-1220: 署名した portal の身元を求める配備で、U1 が公開したアプリについて、GET /v1/apps/:id/thumbnail は、サムネイルを持たないアプリと、共有を受けていない U2 と、sec-fetch-dest が document の求めには 404 を返す（A-573）
 - RD-1221: 署名した portal の身元を求める配備で、アプリを公開した U1 がトップの document でない求め（試したのは iframe）で GET /v1/apps/:id/thumbnail を求めると、サムネイルの HTML で終わる本文を text/html で、content-security-policy を sandbox; default-src 'none' で始めて返す。at にサムネイルの時刻を渡すと cache-control に immutable を含め、at を渡さないと no-store にする（A-573）
@@ -727,8 +726,8 @@
 - RD-1255: DELETE /v1/scope-pins/:id は、Bot の持ち主からの求めに 200 を返して会話をその Bot の範囲から外し、その後の持ち主の GET /v1/scope-pins はその範囲に会話を並べない（A-601）
 - RD-1256: GET /v1/scope-pins は、Bot の範囲に何の権限も無い人には 404 を返す。その Bot に読む権限だけを持つ人には canPin false を返し、そこに留めた会話のうちその人が入っていないものを並べない（A-602）
 - RD-1257: 署名した GET /v1/resources/search は、問いに合う、その人の持つアプリ 4 つを kind apps に含める。カレンダーの種から作り表示名が無いか空白だけのアプリには、名前があっても、Accept-Language が en なら Calendar、ja なら 予定表 の題を付ける。種が無く表示名が空白だけのアプリには、その名前を題にする（A-223）
-- RD-1258: GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が共有のチャンネルから求めると、DM で頼むよう伝える文を付け、定期実行の私的な文を含めずに 403 を返す。管理者でないチャンネルのメンバーの AI にも 403 を返す（A-060）
-- RD-1259: GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が自分の DM から求めると、200 と定期実行の script と実行の返事を返し、定期実行の持ち主の AI には、共有のチャンネルからでも実行の返事を返す（A-060）
+- RD-1258: GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が共有のチャンネルから求めても自分の DM から求めても、定期実行の持ち主の AI が共有のチャンネルから求めても、管理者でないチャンネルのメンバーの AI が求めても、定期実行の私的な文を含めずに 403 を返す（A-060）
+- RD-1259: GET /v1/crons/:id/runs は、ある人の定期実行について、定期実行の持ち主の AI が自分の私的な会話から求めたときだけ、200 と定期実行の script と実行の返事を返す（A-060）
 - RD-1260: サインインしたブラウザからの GET /v1/crons/:id/runs（/api/crons/:id/runs を通す）は、定期実行の持ち主には limit までの実行と全体の数を返し（試したのは 21 回と limit 20）、安全な整数でない limit には 400 を、その定期実行を管理できないほかの人（試したのは 1 人）には 404 を返す（A-060）
 - RD-1261: GET /v1/loops/:id/items/:itemId は、ループの持ち主の AI が自分の DM から求めると、その id の項目を返し、存在しない項目の id には 404 を返す（A-166）
 - RD-1262: 名簿が Slack のチャンネル C_ENG・Slack のグループ G_OPS・Generic Chat のグループ 1 つを、それぞれ社内の人 Maya と Sam の部屋として覆う配備（試験の配備）で、受け身の取り込みの見回りは、1 回で、各部屋の投稿からモデルが抜いた事柄をその部屋のノート（チャンネル C_ENG、グループ G_OPS、Generic Chat のグループの範囲）に書き、読んだ投稿を取り込み済みにして、2 回目の見回りではモデルに何も聞かない
@@ -772,6 +771,29 @@
 - RD-1328: U1 の既定の作業場が範囲の箱のとき、U1 の DM の回で使い捨ての箱（scratch）で走らせた printenv QM_SCOPE は、範囲の箱で走らせたものと同じ値を返し、使い捨ての箱の printenv QM_ACTOR は値を返す（A-239）
 - RD-1329: execute は、回に無い資格の handle を頼むと not available の、同じ env の鍵に違う値を持つ 2 つの資格を頼むと conflicting environment key の、QM_ACTOR を決める資格を頼むと cannot set the run identity のエラーで止まる（A-239）
 - RD-1330: scripts/local-sandbox-build.sh の頭の変数の決め方では、LOCAL_SANDBOX_PLATFORM に linux/arm64 を渡すと PLATFORM が linux/arm64 になり、DOCKER は LOCAL_SANDBOX_DOCKER_BIN の値（試したのは podman）になり、渡さないと docker になる（S-208）
+- RD-1331: GET /v1/auth/broker/org-tenant は、設定した issuer の下の会社の外の組織について、その組織のワークスペースの tenant を、そこに入っている人にだけ返し、同じ組織を問うほかの人・別の issuer の同じ組織・知らない組織には、200 で tenant null を返す（A-612）
+- RD-1332: GET /v1/auth/broker/org-tenant は、まだ入っていない人にも、渡したメールが大文字小文字を区別せずにそのワークスペースに居る人のメールに当たるときは、その組織の tenant を返す（A-612）
+- RD-1333: GET /v1/auth/broker/org-tenant は、issuer と org を名指して principal の無い署名つきの呼び出しに 400 を返す（A-612）
+- RD-1334: GET /v1/web/approval-grants は、サインインした本人の常設の承認の許しだけを返し（Alice@Example.com で保存された許しは alice@example.com に出る）、ほかの人の許しは返さない（A-615）
+- RD-1335: ほかの人の許しの id で DELETE /v1/web/approval-grants/:id を求めると 404 が返り、その許しは消えずに残る（A-616）
+- RD-1336: 自分の許しの id で DELETE /v1/web/approval-grants/:id を求めると 200 が返り、その許しはもう保存されていない（A-616）
+- RD-1337: GET /v1/meetings が返すのは、求めた人が録音した会議と、参加者として共有された会議だけである。他人の録音は出ず、共有された参加者には共有された会議が出るが、録音した人のほかの会議は出ない（A-613）
+- RD-1338: GET /v1/meetings/:id は、録音した人と、共有された参加者には文字起こしつきで会議を返し、それ以外の人には 404 を返す。同じ録音者の別の会議に共有された人も 404 になる（A-614）
+- RD-1339: GET /v1/meetings と GET /v1/meetings/:id は、本人の権限を持たない回の求めには、本人の個人の会話からでも、自分が録音した会議でも 403 を返す（A-613・A-614）
+- RD-1340: POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない（A-618）
+- RD-1341: 結んだ Microsoft の組織からの署名つきの出来事は、その組織の会話の出来事として AI に届き、会話に居るほかの Microsoft の組織のゲストは社内の人の印を持たない（A-618）
+- RD-1342: POST /v1/surfaces/ando/events は、結んだワークスペースの送り手の鍵でない印の届けと、どのワークスペースも結んでいない Ando のワークスペースあての届けに 401 を返し、どちらも AI に渡さない（A-617）
+- RD-1343: ほかの組織と共有された会話からの届けは 200 を返して AI には何も渡らず、AI に渡る会話に居るワークスペースのゲストは社内の人の印を持たない（A-617）
+- RD-1344: GET /v1/keychain/unshared は、求めた人と会話に今いる人の資格のうち、ここで共有されていないものだけを、持ち主の名前・サービス・handle で、秘密の値とアカウントの名札を出さずに返す。会話を抜けた人の資格は出ず、この会話か、回が動くペルソナに許した資格も出ない（A-620）
+- RD-1345: GET /v1/keychain/unshared は、bot が始めた回、相手が社内だけでない回、会話に今いない人に 403 を返す（A-620）
+- RD-1346: GET・PUT・DELETE /v1/admin/discord-tenant は、組織の管理者でないワークスペースの owner に 403 を返し、組織の管理者の本人の権限を持つ AI の回にも identity links are portal-only の 403 を返す。組織の管理者の GET には 200 を返す（A-621・A-622・A-623）
+- RD-1347: Discord のサーバーをつなぐと、bot の鍵は秘密の置き場にだけ入り、答えにもワークスペースの設定の行にも出ない。同じサーバーと bot をほかのワークスペースがつなごうとすると already connected で断られ、鍵を差し替えると置き場には新しい鍵だけが残る（A-622）
+- RD-1348: Discord のサーバーを外すと、人の結び付けが消えてそれぞれに principal_link.delete が記録され、bot の鍵は置き場から消え、その後の bot の出来事は 404 になる（A-623）
+- RD-1349: bot をつないでいないとき、GET /v1/admin/teams は configured false と、portal のアドレスの下の受け口 /v1/surfaces/teams/activities とサインインの戻り先 /auth/callback を返す（A-624）
+- RD-1350: PUT /v1/admin/teams は、Microsoft がその client secret に印を出したときだけ bot を保存する。Microsoft が断る secret には Microsoft の理由つきの 400 を、GUID でない bot の id には 400 を返し、同じ bot を secret なしで保存すると保存済みの secret を使い続け、管理者でない人には 403 を返す（A-625）
+- RD-1351: bot をつないでいるとき、GET /v1/admin/teams/app-package は manifest.json・color.png・outline.png の zip を返し、その manifest はアプリと bot に bot の app id を名指し、有効なドメインに portal の host だけを並べ、ChannelMessage.Read.Group と ChatMessage.Read.Chat の許しを求める（A-627）
+- RD-1352: DELETE /v1/admin/teams は configured false を返し、その後の GET /v1/admin/teams/app-package は 404 を返す（A-626・A-627）
+- RD-1353: GET /v1/web/shared-meetings は、ほかの人が自分に共有した会議を、id・録音した人・題名つきで並べ、録音した本人と、共有されていない人には何も並べない（A-619）
 
 ## 行ごとの要件詳細
 
@@ -1241,7 +1263,6 @@
 - A-590: RD-1128
 - A-591: RD-1129・RD-1130
 - A-592: RD-1131
-- A-593: RD-1132
 - A-598: RD-1192・RD-1193・RD-1270
 - A-599: RD-123・RD-501・RD-505・RD-1269・RD-1270
 - A-600: RD-1254
@@ -1255,6 +1276,22 @@
 - A-609: RD-1168
 - A-610: RD-1175
 - A-611: RD-1107
+- A-612: RD-1331・RD-1332・RD-1333
+- A-613: RD-1337・RD-1339
+- A-614: RD-1338・RD-1339
+- A-615: RD-1334
+- A-616: RD-1335・RD-1336
+- A-617: RD-1342・RD-1343
+- A-618: RD-1340・RD-1341
+- A-619: RD-1353
+- A-620: RD-1344・RD-1345
+- A-621: RD-1346
+- A-622: RD-1346・RD-1347
+- A-623: RD-1346・RD-1348
+- A-624: RD-1349
+- A-625: RD-1350
+- A-626: RD-1352
+- A-627: RD-1351・RD-1352
 
 ### 設定項目
 

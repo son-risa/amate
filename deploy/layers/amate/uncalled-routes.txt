@@ -8,6 +8,7 @@ route:GET /healthz
 route:GET /readyz
 route:GET /v1/admin/deliveries/shadow
 route:GET /v1/admin/files/download
+route:GET /v1/admin/teams/app-package
 route:GET /v1/admin/principal-links
 route:GET /v1/approvals/pending
 route:GET /v1/blobs/:id
@@ -64,6 +65,8 @@ route:POST /v1/surface-cache/ingest
 route:POST /v1/surface-cache/policy
 route:POST /v1/surface-context/:id/result
 route:POST /v1/surfaces/generic-chat/events
+route:POST /v1/surfaces/ando/events
+route:POST /v1/surfaces/teams/activities
 route:POST /v1/ui/canvas
 route:POST /v1/ui/observe
 route:POST /v1/web/meetings

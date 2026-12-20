@@ -18,7 +18,7 @@ import { testDatabaseUrl } from "./support/test-database.ts";
 import { signRequest } from "../src/auth/source-auth.ts";
 import type { Item } from "../src/sessions/items.ts";
 import { freePort } from "../scripts/dev/lib/proc.ts";
-import { signOffs } from "./support/signed-off-action.ts";
+import { sendApproved, signOffs } from "./support/signed-off-action.ts";
 import { testTenant } from "./support/test-tenant.ts";
 
 const asU1 = { actorId: "U1" };
@@ -210,11 +210,13 @@ describe("agent conversations self-API", async () => {
   it("deletes an own conversation and its subagents for good once the person signs off", async () => {
     const [run] = await built.runs.list({ threadRef: "web:U1:c1", limit: 1 });
     const turn = { sessionId: mineId, runId: run!.id };
-    const del = async (id: string, personAuthority = true, approved = {}) =>
-      fetch(`${base}/v1/conversations/${id}`, {
-        method: "DELETE",
-        headers: { "x-agent-capability": await capFor("U1", undefined, personAuthority, turn), ...approved },
-      });
+    const del = async (id: string, personAuthority = true, approved?: string) => {
+      const token = await capFor("U1", undefined, personAuthority, turn);
+      const path = `/v1/conversations/${id}`;
+      return approved
+        ? sendApproved(built.inProcessApi, token, { method: "DELETE", path }, approved)
+        : fetch(`${base}${path}`, { method: "DELETE", headers: { "x-agent-capability": token } });
+    };
     const goneId = (await built.app.turn(dm("U1", "scratch notes", "web:U1:gone"))).sessionId!;
     const childId = (await built.app.turn(dm("U1", "dig into it", "web:U1:gone-child"))).sessionId!;
     await built.sessions.setParentSession(childId, goneId);

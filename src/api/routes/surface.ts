@@ -1,4 +1,5 @@
 import { atLeast } from "../../personas/persona-schema.ts";
+import { hasGenericChatReply } from "../../surfaces/generic-chat/messages.ts";
 import { isSideChatAnchor } from "../../sessions/side-chat.ts";
 import type { CapabilityClaims } from "../../auth/capability-token.ts";
 import { canContinueLinkedOnWeb } from "../linked-web-session.ts";
@@ -24,7 +25,9 @@ import { sessionSharingRoutes } from "./session-sharing.ts";
 import { sessionParticipantRoutes } from "./session-participants.ts";
 import { SHARE_ERROR_STATUS } from "./sharing.ts";
 import type { ScopeId, Session } from "../../types.ts";
-import { parseScopeId, scopeId as makeScopeId } from "../../types.ts";
+import { parseScopeId, personalScope, scopeId as makeScopeId } from "../../types.ts";
+import { botFirstEnabled } from "../../sessions/main-chat.ts";
+import { BOT_OVERVIEW, mainChatBot, mainChatThreadRef, PERSONAL_BOT } from "../../../plugins/chassis/src/main-chat.ts";
 import type { Skill, SkillResolution } from "../../skills/skill-store.ts";
 import type { ItemKind } from "../../sessions/items-schema.ts";
 import { compactItem } from "../../sessions/items.ts";
@@ -168,12 +171,50 @@ async function resumeSessionGoal(ctx: ApiCtx): Promise<void> {
 }
 
 async function spawnWebSession(ctx: ApiCtx): Promise<void> {
-  const b = (isObj(ctx.body) ? ctx.body : {}) as { principalId?: unknown; scopeId?: unknown };
+  const b = (isObj(ctx.body) ? ctx.body : {}) as {
+    principalId?: unknown;
+    scopeId?: unknown;
+    mainChatBot?: unknown;
+    restoreArchived?: unknown;
+  };
   if (typeof b.principalId !== "string" || !b.principalId || typeof b.scopeId !== "string" || !b.scopeId)
     return sendJson(ctx.res, 400, { error: "bad_request", message: "principalId and scopeId required" });
+  if (b.mainChatBot !== undefined)
+    return spawnMainChat(ctx, b.principalId, b.scopeId, b.mainChatBot, b.restoreArchived === true);
   const out = await ctx.app.spawnSession(b.principalId, { scopeId: b.scopeId });
   if (!out) return sendJson(ctx.res, 403, { error: "forbidden", message: "you can't start a conversation there" });
   return sendJson(ctx.res, 201, out);
+}
+
+async function spawnMainChat(
+  ctx: ApiCtx,
+  principalId: string,
+  scope: string,
+  bot: unknown,
+  restoreArchived: boolean,
+): Promise<void> {
+  const { res, app, deps } = ctx;
+  const threadRef = typeof bot === "string" ? mainChatThreadRef(principalId, bot) : "";
+  if (typeof bot !== "string" || mainChatBot(threadRef, principalId) !== bot || scope !== personalScope(principalId))
+    return sendJson(res, 400, { error: "bad_request", message: "mainChatBot needs your private scope and a bot" });
+  if (!(await botFirstEnabled(deps.featureFlags, principalId)))
+    return sendJson(res, 403, { error: "feature_disabled", message: "bot-first is not enabled for you" });
+  const personaId = bot === PERSONAL_BOT ? null : bot;
+  if (personaId && !(await app.personas?.role(principalId, personaId, scope)))
+    return sendJson(res, 404, { error: "not_found", message: "no such bot" });
+  const out = await app.spawnSession(principalId, { scopeId: scope, threadRef });
+  if (!out) return sendJson(res, 403, { error: "forbidden", message: "you can't start a conversation there" });
+  if ((out.session.personaId ?? null) !== personaId) {
+    const worn = await app.personas?.assign(principalId, out.session, personaId);
+    if (worn?.status !== "ok") return sendJson(res, 404, { error: "not_found", message: "no such bot" });
+  }
+  const viewed = await deps.sessions.getForParticipant(out.session.id, principalId);
+  const session =
+    viewed?.archived && restoreArchived
+      ? await app.updateSession(out.session.id, { actorId: principalId }, { archived: false }, tenantOf(ctx))
+      : viewed;
+  if (!session) return sendJson(res, 404, { error: "not_found" });
+  return sendJson(res, 201, { session: { ...session, canContinue: session.canContinue ?? out.session.canContinue } });
 }
 
 async function forkSession(ctx: ApiCtx): Promise<void> {
@@ -350,8 +391,10 @@ async function listSessionApprovals(ctx: ApiCtx): Promise<void> {
   const id = ctx.params.id!;
   const viewer = url.searchParams.get("viewer");
   if (!viewer) return sendJson(res, 400, { error: "bad_request", message: "viewer required" });
-  const approvals = await app.listSessionApprovals(id, viewer);
-  return sendJson(res, 200, { approvals: [...approvals, ...(await cardsShownInSession(ctx, id, viewer))] });
+  const cards = await cardsShownInSession(ctx, id, viewer);
+  const carded = new Set(cards.map((card) => card.requestId));
+  const raised = await app.listSessionApprovals(tenantOf(ctx), id, viewer);
+  return sendJson(res, 200, { approvals: [...raised.filter((a) => !carded.has(a.requestId)), ...cards] });
 }
 
 async function getSessionBackground(ctx: ApiCtx): Promise<void> {
@@ -579,6 +622,7 @@ async function listSessions(ctx: ApiCtx): Promise<void> {
   const { res, app, url } = ctx;
   const principalId = url.searchParams.get("principalId");
   if (!principalId) return sendJson(res, 400, { error: "bad_request", message: "principalId required" });
+  if (url.searchParams.get("bot") === BOT_OVERVIEW) return listBotOverview(ctx, principalId);
   const n = Number(url.searchParams.get("limit") ?? DEFAULT_SESSION_PAGE);
   const before = parseSessionCursor(url.searchParams.get("before"));
   const status = url.searchParams.get("status") ?? "active";
@@ -595,6 +639,7 @@ async function listSessions(ctx: ApiCtx): Promise<void> {
     ...(url.searchParams.get("surface") ? { surface: url.searchParams.get("surface")! } : {}),
     ...(url.searchParams.get("scope") ? { scopeId: url.searchParams.get("scope")! } : {}),
     ...(url.searchParams.get("q")?.trim() ? { titleQuery: url.searchParams.get("q")!.trim() } : {}),
+    ...(url.searchParams.get("bot") ? { bot: url.searchParams.get("bot")! } : {}),
   });
   const decisions = new Map<string, Promise<boolean>>();
   const decorate = (sessions: Session[]) =>
@@ -608,6 +653,18 @@ async function listSessions(ctx: ApiCtx): Promise<void> {
     ...(page.hasArchived !== undefined ? { hasArchived: page.hasArchived } : {}),
     nextCursor: page.next ? `${page.next.activity}.${page.next.id}` : null,
   });
+}
+
+async function listBotOverview(ctx: ApiCtx, principalId: string): Promise<void> {
+  if (!(await botFirstEnabled(ctx.deps.featureFlags, principalId)))
+    return sendJson(ctx.res, 403, { error: "feature_disabled", message: "bot-first is not enabled for you" });
+  const surface = ctx.url.searchParams.get("surface");
+  const rows = await ctx.app.botOverview(tenantOf(ctx), principalId, surface ? { surface } : {});
+  const decisions = new Map<string, Promise<boolean>>();
+  const sessions = ctx.deps.linkedWebContinuation
+    ? await Promise.all(rows.map((session) => webSession(ctx, principalId, session, decisions)))
+    : rows;
+  return sendJson(ctx.res, 200, { sessions, nextCursor: null });
 }
 
 function isSessionPageStatus(value: string): value is SessionPageStatus {
@@ -657,10 +714,12 @@ async function getSessionRow(ctx: ApiCtx): Promise<void> {
   const principalId = url.searchParams.get("principalId");
   const id = url.searchParams.get("id") ?? undefined;
   const threadRef = url.searchParams.get("threadRef") ?? undefined;
+  const surfaceMessageId = url.searchParams.get("surfaceMessageId");
   if (!principalId || (!id && !threadRef))
     return sendJson(res, 400, { error: "bad_request", message: "principalId and id or threadRef required" });
   const session = await app.sessionRow(principalId, id ? { id } : { threadRef });
-  if (!session) return sendJson(res, 404, { error: "not_found" });
+  if (!session || (surfaceMessageId !== null && !(await hasGenericChatReply(app, session.threadRef, surfaceMessageId))))
+    return sendJson(res, 404, { error: "not_found" });
   return sendJson(res, 200, { session: await webSession(ctx, principalId, session) });
 }
 

@@ -5,6 +5,7 @@ import { htmlLang, languageFrom, supportedLanguage, translator, translatorFor } 
 import { ja } from "../src/util/i18n-ja.ts";
 import { appShellHtml } from "../src/deploy/app-shell.ts";
 import { approvalMessage, channelWelcomeMessage } from "../src/slack/lib.ts";
+import { approvalOriginBlock } from "../src/slack/approval-cards.ts";
 import { slackPluginConfigFromEnv } from "../src/slack/config.ts";
 import { resolveBranding } from "../src/resolution/branding.ts";
 import { withTenant } from "../src/tenants/context.ts";
@@ -102,10 +103,10 @@ test("the Slack surface renders its own strings in the configured language", () 
   assert.ok(channelWelcomeMessage(ja, "https://example.test/c").includes("https://example.test/c"));
 
   const card = approvalMessage(ja, [{ requestId: "r1", command: "rm -rf /", reason: "destructive" }]);
-  assert.match(card.text, /承認/);
+  assert.match(card.text, /検出理由/);
   const labels = JSON.stringify(card.blocks);
-  assert.match(labels, /1回だけ許可/);
-  assert.match(labels, /拒否/);
+  assert.match(labels, /"許可"/);
+  assert.match(labels, /"辞退"/);
   assert.ok(labels.includes("rm -rf /"), "the command itself is never translated");
 });
 
@@ -210,6 +211,7 @@ const shownTextShapes: Array<{ name: string; pattern: string; only?: RegExp }> =
     { name: "command rule", pattern: String.raw`decision:\s*"(?:deny|require_approval)"${block}reason:\s*${literal}` },
     { name: "approval constant", pattern: String.raw`_APPROVAL_REASON\s*=\s*${literal}` },
     { name: "tool approval default", pattern: String.raw`approvalReason\s*\?\?\s*${literal}` },
+    { name: "grant coverage", pattern: String.raw`covers:\s*${literal},\s*coversVars` },
   ];
 })();
 
@@ -242,23 +244,14 @@ test("a Slack approval card names the organization's selfLabel where it would sa
   withTenant(TEST_TENANT, async () => {
     const org = scopeId("org", "acme");
     const card = (language: string) =>
-      JSON.stringify(
-        approvalMessage(translator(language), [
-          {
-            requestId: "r1",
-            command: "x".repeat(40_000),
-            reason: "destructive",
-            originUrl: "https://qm.example.test/web-ui/s/QM",
-          },
-        ]).blocks,
-      );
+      JSON.stringify(approvalOriginBlock(translator(language), {}, "https://qm.example.test/web-ui/s/QM"));
     await resolveBranding({ getBrandingDurable: async () => null }, org);
-    assert.ok(card("en").includes("|this conversation in QM>"));
-    assert.ok(card("ja").includes("|QM のこの会話>"));
+    assert.ok(card("en").includes("|a conversation in QM>"));
+    assert.ok(card("ja").includes("|QM の会話>"));
 
     await resolveBranding({ getBrandingDurable: async () => ({ selfLabel: "AMATE" }) }, org);
-    assert.ok(card("en").includes("<https://qm.example.test/web-ui/s/QM|this conversation in AMATE>"));
-    assert.ok(card("ja").includes("|AMATE のこの会話>"));
+    assert.ok(card("en").includes("<https://qm.example.test/web-ui/s/QM|a conversation in AMATE>"));
+    assert.ok(card("ja").includes("|AMATE の会話>"));
     assert.equal(translator("en")("{name} asked", { name: "QM" }), "QM asked");
     await resolveBranding({ getBrandingDurable: async () => null }, org);
   }));

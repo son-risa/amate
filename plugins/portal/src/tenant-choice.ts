@@ -23,6 +23,7 @@ export interface VerifiedSignIn {
 export interface TrustedSignIn {
   sub: string;
   name: string;
+  freshAuth?: boolean;
 }
 
 export interface EmailTenants {
@@ -67,6 +68,21 @@ function corePrincipalTenants(
   principal: string,
 ): Promise<EmailTenants> {
   return coreTenants(coreApiUrl, signingSecret, `principal-tenants?principal=${encodeURIComponent(principal)}`);
+}
+
+export async function coreCompanyTenant(
+  coreApiUrl: string,
+  signingSecret: string | undefined,
+  query: { issuer: string; org: string; principal: string; email?: string },
+): Promise<string | null> {
+  const path = withSourceAuthNonce(`/v1/auth/broker/org-tenant?${new URLSearchParams(query)}`, signingSecret);
+  const r = await fetch(`${coreApiUrl}${path}`, {
+    headers: signedHeaders(signingSecret, "GET", path),
+    signal: AbortSignal.timeout(4_000),
+  });
+  if (!r.ok) throw new Error(`company workspace lookup failed: HTTP ${r.status}`);
+  const { tenant } = (await r.json()) as { tenant?: unknown };
+  return isTenantId(tenant) ? tenant : null;
 }
 
 export interface WorkspaceLink {
@@ -265,8 +281,10 @@ export interface TenantChoiceDeps {
   sameOrigin: (req: IncomingMessage) => boolean;
   pin: (returnTo: string) => Promise<string | undefined>;
   cardPage: (o: CardPage) => string;
-  signInErrorHtml: (detail: string) => string;
+  signInErrorHtml: (t: Translate, lang: string, detail: string) => string;
   noWorkspaceHtml: (email: string | null) => string;
+  noCompanyHtml: (t: Translate, lang: string, signedIn: boolean) => string;
+  companyTenant?: (company: string, principal: string, email: string | null) => Promise<string | null>;
   sendHtml: (res: ServerResponse, status: number, html: string, scriptHash?: string) => void;
   finishSignIn: (res: ServerResponse, signIn: VerifiedSignIn, returnTo: string, tenant?: string) => Promise<void>;
   finishTrustedSignIn: (
@@ -380,13 +398,21 @@ export function createTenantChoice(deps: TenantChoiceDeps) {
       returnTo: string;
       subject?: string;
       orgs?: ExternalOrg[];
+      company?: string;
     },
   ): Promise<void> {
     const found = await coreSignInTenants(deps.core, deps.signingSecret, {
       email: identity.email,
       principal: identity.sub,
     });
-    const who = { sub: identity.sub, name: identity.name };
+    const who = { sub: identity.sub, name: identity.name, ...(identity.freshAuth ? { freshAuth: true } : {}) };
+    if (identity.company !== undefined) {
+      const tenant = await companyWorkspace(identity.company, identity, found.selfServe === true);
+      const accepted = req?.headers["accept-language"];
+      return tenant
+        ? finish(res, { trusted: who }, identity.returnTo, tenant)
+        : deps.sendHtml(res, 403, deps.noCompanyHtml(translatorFor(accepted), htmlLang(accepted), false));
+    }
     const pin = await deps.pin(identity.returnTo);
     const orgs = identity.orgs ?? [];
     if (
@@ -421,9 +447,30 @@ export function createTenantChoice(deps: TenantChoiceDeps) {
     await settle(res, { trusted: who }, identity.returnTo, found.tenants, pin, req, identity.email);
   }
 
+  async function companyWorkspace(
+    company: string,
+    identity: { sub: string; email: string | null; subject?: string; orgs?: ExternalOrg[] },
+    selfServe: boolean,
+  ): Promise<string | null> {
+    const member = await deps.companyTenant?.(company, identity.sub, identity.email);
+    if (member) return member;
+    const org = identity.orgs?.find(({ id }) => id === company);
+    if (!org || !selfServe || !deps.selfServe || !identity.subject) return null;
+    return deps.selfServe({ subject: identity.subject, email: identity.email }, org);
+  }
+
   const expired = (res: ServerResponse): void => {
     res.setHeader("set-cookie", [clearCookie("portal_tenant_choice", "/auth", deps.secureCookies)]);
-    deps.sendHtml(res, 400, deps.signInErrorHtml("workspace choice expired, please sign in again"));
+    const t = translatorFor(res.req.headers["accept-language"]);
+    deps.sendHtml(
+      res,
+      400,
+      deps.signInErrorHtml(
+        t,
+        htmlLang(res.req.headers["accept-language"]),
+        t("workspace choice expired, please sign in again"),
+      ),
+    );
   };
 
   async function choose(req: IncomingMessage, res: ServerResponse): Promise<void> {

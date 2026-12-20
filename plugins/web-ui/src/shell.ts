@@ -3,6 +3,7 @@ import { initializeBrowserErrors, reportHandledError, stopBrowserErrors } from "
 import { showAppShare } from "./embedder";
 import { initializeAnalytics, capturePageview, stopAnalytics } from "./product-analytics";
 import { captureSlackReturn } from "./slack-account";
+import { captureHostReturn } from "./host-return";
 import { clearTranscriptCache } from "./transcript-cache";
 import { captureConnectionReturn } from "./connection-return";
 import "./model-connect";
@@ -105,6 +106,7 @@ import {
   openNewChat,
   openConversationIds,
 } from "./sessions";
+import { landOnMainChat } from "./bot-details";
 import { openCronById, renderCronsPage, resetActiveCron, routeCronsHistory } from "./crons";
 import { renderLoopsPage, resetActiveLoop } from "./loops";
 import { meetingsNavRow } from "./meeting-note";
@@ -283,14 +285,16 @@ if (!appEl) throw new Error("missing #app");
 let sidebarOpen = !isPhone();
 trackVisualViewport();
 
-const SIDEBAR_MIN_W = 200;
-const SIDEBAR_MAX_W = 520;
-const SIDEBAR_W_KEY = "webui:sidebar-w";
+function sidebarPane(): string {
+  return botRailShown() ? "bot-rail" : "sidebar";
+}
 
 function applySavedSidebarWidth(): void {
-  const saved = Number(localStorage.getItem(SIDEBAR_W_KEY));
-  if (Number.isFinite(saved) && saved >= SIDEBAR_MIN_W && saved <= SIDEBAR_MAX_W) {
-    document.documentElement.style.setProperty("--sidebar-w", `${saved}px`);
+  for (const pane of ["sidebar", "bot-rail"]) {
+    const saved = Number(localStorage.getItem(`webui:${pane}-w`));
+    if (Number.isFinite(saved) && saved > 0) {
+      document.documentElement.style.setProperty(`--${pane}-w`, `${saved}px`);
+    }
   }
 }
 
@@ -298,22 +302,24 @@ function startSidebarResize(e: PointerEvent): void {
   e.preventDefault();
   const handle = e.currentTarget as HTMLElement;
   const startX = e.clientX;
-  const sidebar = (appEl as HTMLElement).querySelector<HTMLElement>(".sidebar");
+  const pane = sidebarPane();
+  const sidebar = (appEl as HTMLElement).querySelector<HTMLElement>(`.${pane}`);
   if (!sidebar) return;
   const startW = sidebar.getBoundingClientRect().width;
   handle.setPointerCapture(e.pointerId);
   document.body.classList.add("resizing-sidebar");
-  let w = startW;
   const onMove = (ev: PointerEvent) => {
-    w = Math.min(SIDEBAR_MAX_W, Math.max(SIDEBAR_MIN_W, startW + (ev.clientX - startX)));
-    document.documentElement.style.setProperty("--sidebar-w", `${w}px`);
+    const w = Math.max(0, startW + ev.clientX - startX);
+    document.documentElement.style.setProperty(`--${pane}-w`, `${w}px`);
   };
   const onUp = () => {
     handle.removeEventListener("pointermove", onMove);
     handle.removeEventListener("pointerup", onUp);
     handle.removeEventListener("lostpointercapture", onUp);
     document.body.classList.remove("resizing-sidebar");
-    localStorage.setItem(SIDEBAR_W_KEY, String(Math.round(w)));
+    const width = sidebar.offsetWidth;
+    document.documentElement.style.setProperty(`--${pane}-w`, `${width}px`);
+    localStorage.setItem(`webui:${pane}-w`, String(width));
   };
   handle.addEventListener("pointermove", onMove);
   handle.addEventListener("pointerup", onUp);
@@ -321,8 +327,9 @@ function startSidebarResize(e: PointerEvent): void {
 }
 
 function resetSidebarWidth(): void {
-  document.documentElement.style.removeProperty("--sidebar-w");
-  localStorage.removeItem(SIDEBAR_W_KEY);
+  const pane = sidebarPane();
+  document.documentElement.style.removeProperty(`--${pane}-w`);
+  localStorage.removeItem(`webui:${pane}-w`);
 }
 
 const ICON = {
@@ -524,11 +531,13 @@ export function mountShell(): void {
   render(
     html`
       ${banner}
-      <div class="layout ${sidebarOpen ? "" : "sidebar-closed"} ${banner !== nothing ? "bannered" : ""}">
+      <div
+        class="layout ${navExpanded() ? "" : "sidebar-closed"} ${botRailLayout() ? "bot-layout" : ""} ${botRailShown() ? "bot-rail-shown" : ""} ${banner !== nothing ? "bannered" : ""}"
+      >
         <aside
           class="sidebar"
           aria-label=${t("Navigation")}
-          data-tip-placement=${sidebarOpen ? "top" : "right"}
+          data-tip-placement=${navExpanded() ? "top" : "right"}
           @keydown=${onSidebarKeydown}
         >
           <div class="brand">
@@ -549,6 +558,7 @@ export function mountShell(): void {
           <div class="sidebar-footer" id="sidebar-footer"></div>
         </aside>
         <button class="sidebar-scrim" type="button" aria-label=${t("Close sidebar")} @click=${toggleSidebar}></button>
+        <aside class="bot-rail" id="bot-rail" aria-label=${t("Bots")}></aside>
         <div
           class="sidebar-resize-handle"
           role="separator"
@@ -568,6 +578,7 @@ export function mountShell(): void {
         <section class="main" id="main" tabindex="-1">
           <div class="empty">${t("Pick a conversation, or start a new chat.")}</div>
         </section>
+        <aside class="bot-details" id="bot-details" aria-label=${t("Bot details")} hidden></aside>
       </div>
     `,
     appEl as HTMLElement,
@@ -575,6 +586,8 @@ export function mountShell(): void {
   appState.topEl = (appEl as HTMLElement).querySelector("#sidebar-top");
   appState.listEl = (appEl as HTMLElement).querySelector("#sidebar-body");
   appState.mainEl = (appEl as HTMLElement).querySelector("#main");
+  appState.botRailEl = (appEl as HTMLElement).querySelector("#bot-rail");
+  appState.botDetailsEl = (appEl as HTMLElement).querySelector("#bot-details");
   footerEl = (appEl as HTMLElement).querySelector("#sidebar-footer");
   renderSidebarFooter();
   renderSidebarTop();
@@ -587,7 +600,7 @@ const actionRow = (glyph: IconNode | TemplateResult, label: string, run: (event:
     class="navrow ${active ? "active" : ""}"
     type="button"
     aria-label=${label}
-    ${tip(sidebarOpen ? "" : label)}
+    ${tip(navExpanded() ? "" : label)}
     @click=${(event: MouseEvent) => {
       closeSidebarOnNarrowView();
       run(event);
@@ -684,7 +697,7 @@ export function renderSidebarTop(): void {
       href=${deepLinkPath(UI_BASE, v, null)}
       data-view=${v}
       aria-label=${label}
-      ${tip(sidebarOpen ? "" : label)}
+      ${tip(navExpanded() ? "" : label)}
     >
       ${icon(glyph, 17)}<span>${label}</span>
     </a>`;
@@ -702,7 +715,7 @@ export function renderSidebarTop(): void {
         ${getStartedRow()}
         ${pinnedRows({
           activeId: appState.currentView === "app" ? pinnedAppTarget() : null,
-          collapsed: !sidebarOpen,
+          collapsed: !navExpanded(),
         })}
         ${actionRow(Search, t("Search"), () => {
           hideTooltip();
@@ -711,7 +724,7 @@ export function renderSidebarTop(): void {
         ${sidebarDestinations().map((d) => navRow(d.view, d.glyph, d.label))}
         ${meetingsNavRow({
           active: highlighted("meetings"),
-          collapsed: !sidebarOpen,
+          collapsed: !navExpanded(),
           open: (sessionId) => {
             closeSidebarOnNarrowView();
             openMeetingSession(sessionId);
@@ -1002,6 +1015,27 @@ function showConversationError(unavailable: boolean): void {
   document.title = `${unavailable ? t("Couldn't load conversation") : t("Conversation not found")} · ${brandName()}`;
 }
 
+export function botRailLayout(): boolean {
+  return can("bot-first") && !isPhone();
+}
+
+function navExpanded(): boolean {
+  return sidebarOpen && !botRailLayout();
+}
+
+function botRailShown(): boolean {
+  return sidebarOpen && botRailLayout();
+}
+
+function syncSidebarLayout(): void {
+  const root = appEl as HTMLElement;
+  const layout = root.querySelector(".layout");
+  layout?.classList.toggle("sidebar-closed", !navExpanded());
+  layout?.classList.toggle("bot-layout", botRailLayout());
+  layout?.classList.toggle("bot-rail-shown", botRailShown());
+  root.querySelector(".sidebar")?.setAttribute("data-tip-placement", navExpanded() ? "top" : "right");
+}
+
 function toggleSidebar(): void {
   setSidebarOpen(!sidebarOpen);
 }
@@ -1048,17 +1082,22 @@ appEl.addEventListener("touchcancel", () => (swipe = null), { passive: true });
 
 onPhoneChange((phone) => {
   if (phone && sidebarOpen) setSidebarOpen(false, false);
-  else syncSidebarAccessibility(false);
+  else {
+    syncSidebarLayout();
+    renderSidebarTop();
+    renderList();
+    syncSidebarAccessibility(false);
+  }
 });
 
 function setSidebarOpen(open: boolean, moveFocus = true): void {
   if (open && isPhone()) document.dispatchEvent(new CustomEvent("qm:close-overlays"));
   if (!open) closeFormMenus();
   sidebarOpen = open;
-  (appEl as HTMLElement).querySelector(".layout")?.classList.toggle("sidebar-closed", !sidebarOpen);
-  (appEl as HTMLElement).querySelector(".sidebar")?.setAttribute("data-tip-placement", open ? "top" : "right");
+  syncSidebarLayout();
   updateSidebarToggleLabels();
   renderSidebarTop();
+  renderList();
   syncSidebarAccessibility(moveFocus);
 }
 
@@ -1094,6 +1133,7 @@ function onSidebarKeydown(event: KeyboardEvent): void {
 }
 
 function sidebarToggleLabel(): string {
+  if (botRailLayout()) return sidebarOpen ? t("Hide bots") : t("Show bots");
   return sidebarOpen ? t("Hide sidebar") : t("Show sidebar");
 }
 
@@ -1197,6 +1237,7 @@ document.addEventListener("click", (e) => {
 
 export async function boot(): Promise<void> {
   if (new URLSearchParams(location.search).get("themeOnly") === "1") return;
+  captureHostReturn(location.href);
   captureConnectionReturn(location.href);
   captureSlackReturn(location.href);
   const params = new URLSearchParams(location.search);
@@ -1219,7 +1260,11 @@ export async function boot(): Promise<void> {
   document.body.classList.toggle("app-edit-embed", appEditEmbed);
   markDesktopEmbed(appEditEmbed);
   let wantedSession = sessionFromUrl;
-  const linkedThread = wanted === "chats" && !wantedSession ? params.get("threadRef") : null;
+  const surfaceMessageId = params.get("surfaceMessageId") ?? undefined;
+  const linkedThread =
+    wanted === "chats" && !wantedSession
+      ? params.get(surfaceMessageId === undefined ? "threadRef" : "surfaceThreadRef")
+      : null;
   const prefillRoute = wanted === null || wanted === "new";
   const prefill = prefillRoute && !wantedSession ? params.get("q") : null;
   const onboard = wanted === "onboard" && !wantedSession;
@@ -1282,8 +1327,11 @@ export async function boot(): Promise<void> {
   const sessions = refreshSessions({ showLoading: true });
   const fallbackThread = params.get("fallbackThreadRef");
   const linkedSession = linkedThread
-    ? fetchSessionRow({ threadRef: linkedThread })
-        .then((session) => session ?? (fallbackThread ? fetchSessionRow({ threadRef: fallbackThread }) : null))
+    ? fetchSessionRow({ threadRef: linkedThread, surfaceMessageId })
+        .then(
+          (session) =>
+            session ?? (fallbackThread ? fetchSessionRow({ threadRef: fallbackThread, surfaceMessageId }) : null),
+        )
         .catch((error: unknown) => reportHandledError("web-ui: resolve linked thread", error))
     : null;
   const personalScope = appState.me.personalScope;
@@ -1400,8 +1448,9 @@ export async function boot(): Promise<void> {
     if (restoreLast) openNewChat(null, null, welcomeThreadRef(me.user));
     else mainConversation().newChat(undefined, welcomeThreadRef(me.user));
     renderSidebarTop();
-  } else if (!(restoreLast && mountRestoredCanvas()) && !mainConversation().state.threadRef) {
-    mainConversation().newChat();
+  } else {
+    if (!(restoreLast && mountRestoredCanvas()) && !mainConversation().state.threadRef) mainConversation().newChat();
+    if (bareEntry && restoreLast) void landOnMainChat();
   }
 }
 

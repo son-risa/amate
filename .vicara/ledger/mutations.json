@@ -134,14 +134,14 @@
   {
     "id": "app-url-list",
     "file": "src/api/routes/apps.ts",
-    "find": "      return withAppUrl(ctx.deps, {\n        ...d,\n        canShare,",
-    "replace": "      return ({\n        ...d,\n        canShare,",
+    "find": "    return withAppUrl(ctx.deps, {\n      ...d,\n      ...(owner &&",
+    "replace": "    return ({\n      ...d,\n      ...(owner &&",
     "expect_red": ["TST-69"],
     "runner": "core:share-app",
     "promise": "PRM-14",
     "aim": "the deployment list carries the same address as the detail",
     "why": "the list and the detail disagree about where the app lives",
-    "by": "hand, 2026-10-01, patch 0349; find moved on sync (upstream af37af4d9)"
+    "by": "hand, 2026-10-01, patch 0349; find moved on sync (upstream af37af4d9); find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "app-url-needs-gate",
@@ -1394,7 +1394,7 @@
   {
     "id": "deploy-manage-by-read-grant",
     "file": "src/deploy/deploy-service.ts",
-    "find": "      if (grant.permission !== \"write\") continue;\n",
+    "find": "      .filter((g) => g.permission === \"write\")\n",
     "replace": "",
     "expect_red": ["TST-894"],
     "runner": "core:deploy-publish-gate-parity",
@@ -3254,14 +3254,14 @@
   {
     "id": "deploy-unshare-outside-push-lock",
     "file": "src/deploy/deploy-service.ts",
-    "find": "      const shared = await withLockedApp(idOrName, async (d) => {\n        await this.assertAppOwner(d, actor);\n",
-    "replace": "      const shared = await (async <T>(fn: (d: PublishedApp) => Promise<T>) => { const d = await getApp(idOrName); if (!d) throw new DeployAccessError(\"not_found\", `no such app: ${idOrName}`); return fn(d); })(async (d) => {\n        await this.assertAppOwner(d, actor);\n",
+    "find": "      const shared = await withLockedApp(idOrName, async (d) => {\n        if (!(await deps.acl.canManage(tenant, d.ownerScopeId, actor.createdBy, d.createdBy)))\n",
+    "replace": "      const shared = await (async <T>(fn: (d: PublishedApp) => Promise<T>) => { const d = await getApp(idOrName); if (!d) throw new DeployAccessError(\"not_found\", `no such app: ${idOrName}`); return fn(d); })(async (d) => {\n        if (!(await deps.acl.canManage(tenant, d.ownerScopeId, actor.createdBy, d.createdBy)))\n",
     "expect_red": ["TST-1514", "TST-1540", "TST-1542"],
     "runner": "core:deploy-git-rw",
     "promise": "PRM-370",
     "aim": "an explicit unshare takes the app's deploy lock, so it lines up with a push that already passed its in-lock check",
     "why": "an unshare landing between the push's last check and receive-pack's ref write returned success while that push still went in",
-    "by": "hand, 2026-10-18, PR #313 review round 2; expect_red widened to the same promise's tests it also fails once its runner moved to run-pg-tests (2026-11-14)"
+    "by": "hand, 2026-10-18, PR #313 review round 2; expect_red widened to the same promise's tests it also fails once its runner moved to run-pg-tests (2026-11-14); find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "deploy-git-push-checked-only-at-head",
@@ -3338,14 +3338,14 @@
   {
     "id": "deploy-unshare-reads-owner-outside-lock",
     "file": "src/deploy/deploy-service.ts",
-    "find": "      const shared = await withLockedApp(idOrName, async (d) => {\n        await this.assertAppOwner(d, actor);\n",
-    "replace": "      const ownerBefore = (await getApp(idOrName))?.ownerScopeId;\n      const shared = await withLockedApp(idOrName, async (fresh) => {\n        const d = { ...fresh, ownerScopeId: ownerBefore ?? fresh.ownerScopeId };\n        await this.assertAppOwner(d, actor);\n",
+    "find": "      const shared = await withLockedApp(idOrName, async (d) => {\n        if (!(await deps.acl.canManage(tenant, d.ownerScopeId, actor.createdBy, d.createdBy)))\n",
+    "replace": "      const ownerBefore = (await getApp(idOrName))?.ownerScopeId;\n      const shared = await withLockedApp(idOrName, async (fresh) => {\n        const d = { ...fresh, ownerScopeId: ownerBefore ?? fresh.ownerScopeId };\n        if (!(await deps.acl.canManage(tenant, d.ownerScopeId, actor.createdBy, d.createdBy)))\n",
     "expect_red": ["TST-1544"],
     "runner": "core:share-app",
     "promise": "PRM-370",
     "aim": "an unshare reads the app's owner inside the deploy lock, so a transfer that ran first makes it fail instead of revoking under the old owner",
     "why": "an unshare that read the owner before a transfer revoked under the old owner, removed nothing, and still returned success with an audit row",
-    "by": "hand, 2026-10-19, PR #313 review round 4"
+    "by": "hand, 2026-10-19, PR #313 review round 4; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "custom-runtime-model-sends-store",
@@ -4093,9 +4093,9 @@
   },
   {
     "id": "provider-key-cell-not-chrome",
-    "file": "plugins/web-ui/src/admin/settings-providers.ts",
-    "find": "<td data-i18n-term>${keyLabel(p, compact)}</td>",
-    "replace": "<td>${keyLabel(p, compact)}</td>",
+    "file": "plugins/web-ui/src/admin/i18n-ja.ts",
+    "find": "  \"No key\": \"なし\",\n",
+    "replace": "",
     "expect_red": ["TST-1631"],
     "runner": "web-ui:admin-custom-providers",
     "promise": "PRM-410",
@@ -5054,14 +5054,14 @@
   {
     "id": "slack-approval-any-clicker",
     "file": "src/slack/approvals.ts",
-    "find": "    if (!requesterMatches) {",
-    "replace": "    if (false) {",
+    "find": "    if (!requesterMatches) return { state: \"foreign\" };\n",
+    "replace": "    if (false) return { state: \"foreign\" };\n",
     "expect_red": ["TST-1788"],
     "runner": "core:slack-approval-repost",
     "promise": "PRM-1105",
     "aim": "any clicker can resume the approval",
     "why": "someone other than the requester approves a command",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "slack-approval-gone-submitted",
@@ -5078,18 +5078,18 @@
   {
     "id": "consumed-approval-card-kept",
     "file": "src/slack/approvals.ts",
-    "find": "      pendingSlackApprovals.settle(requestId);\n      return deleteInactiveCard();\n",
-    "replace": "      pendingSlackApprovals.settle(requestId);\n      return;\n",
+    "find": "        if (resolved.state === \"gone\") await deleteInactiveCard(posted);\n        if (resolved.state === \"gone\") return null;\n",
+    "replace": "        if (resolved.state === \"gone\") return null;\n",
     "expect_red": ["TST-1789"],
     "runner": "core:slack-approval-repost",
     "promise": "PRM-1105",
     "aim": "a click on a consumed approval card deletes the card",
     "why": "leaves the card of a consumed approval in place instead of deleting it",
-    "by": "hand, 2026-12-14, on sync V2 (upstream cca4ad07e); replaces consumed-approval-card-no-expiry"
+    "by": "hand, 2026-12-14, on sync V2 (upstream cca4ad07e); replaces consumed-approval-card-no-expiry; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "slack-emoji-catalog-ignored",
-    "file": "src/api/routes/admin/slack-installation.ts",
+    "file": "src/api/routes/admin/slack-emoji.ts",
     "find": "if (cached && Object.keys(cached.emoji).length) {",
     "replace": "if (false) {",
     "expect_red": ["TST-1790"],
@@ -5101,7 +5101,7 @@
   },
   {
     "id": "slack-emoji-catalog-no-standard",
-    "file": "src/api/routes/admin/slack-installation.ts",
+    "file": "src/api/routes/admin/slack-emoji.ts",
     "find": "return sendJson(ctx.res, 200, { emoji: cached.emoji, standard: standardEmoji() });",
     "replace": "return sendJson(ctx.res, 200, { emoji: cached.emoji, standard: [] });",
     "expect_red": ["TST-1790"],
@@ -5329,26 +5329,26 @@
   {
     "id": "slack-reply-client-channel",
     "file": "src/api/routes/slack-reply.ts",
-    "find": "      channel: target.container,\n      ...(target.root",
-    "replace": "      channel: (body as { channel?: string }).channel ?? target.container,\n      ...(target.root",
+    "find": "      channel: target.container,\n      ...(target.root ? { thread_ts: target.root } : {}),\n",
+    "replace": "      channel: (body as { channel?: string }).channel ?? target.container,\n      ...(target.root ? { thread_ts: target.root } : {}),\n",
     "expect_red": ["TST-1809", "TST-1812"],
     "runner": "core:composio-route",
     "promise": "PRM-474",
     "aim": "the request's channel overrides the session's",
     "why": "a person posts into any channel by naming it",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "slack-composio-client-account",
     "file": "src/api/routes/slack-composio.ts",
-    "find": "        connected_account_id: record.accountId,\n",
-    "replace": "        connected_account_id: (ctx.body as { accountId?: string }).accountId ?? record.accountId,\n",
+    "find": "        connected_account_id: account.id,\n        user_id: account.user_id,\n        endpoint: `https://slack.com/api/${method}`,\n",
+    "replace": "        connected_account_id: (ctx.body as { accountId?: string }).accountId ?? account.id,\n        user_id: account.user_id,\n        endpoint: `https://slack.com/api/${method}`,\n",
     "expect_red": ["TST-1809"],
     "runner": "core:composio-route",
     "promise": "PRM-474",
     "aim": "the request's account overrides the stored connection",
     "why": "a person posts through a Composio account that is not theirs",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "slack-native-bot-allowed",
@@ -5629,8 +5629,8 @@
   {
     "id": "composio-catalog-cursor-dropped",
     "file": "src/api/routes/composio.ts",
-    "find": "  if (cursor) query.set(\"cursor\", cursor);\n  try {\n    let data = NO_COMPOSIO;\n",
-    "replace": "  try {\n    let data = NO_COMPOSIO;\n",
+    "find": "  if (cursor) query.set(\"cursor\", cursor);\n  try {\n    let page: CatalogPage",
+    "replace": "  try {\n    let page: CatalogPage",
     "expect_red": ["TST-1833"],
     "runner": "core:composio-route",
     "promise": "PRM-477",
@@ -5641,8 +5641,8 @@
   {
     "id": "composio-catalog-raw-fields",
     "file": "src/api/routes/composio.ts",
-    "find": "          id: item.slug,\n          logoUrl",
-    "replace": "          ...item,\n          id: item.slug,\n          logoUrl",
+    "find": "        id: item.slug,\n        logoUrl",
+    "replace": "        ...item,\n        id: item.slug,\n        logoUrl",
     "expect_red": ["TST-1833"],
     "runner": "core:composio-route",
     "promise": "PRM-477",
@@ -5868,15 +5868,15 @@
   },
   {
     "id": "composio-slack-link-not-linked",
-    "file": "src/api/routes/composio.ts",
-    "find": "      await deps.principalLinks.link({\n        principalId: member.principalId,",
-    "replace": "      void ({\n        principalId: member.principalId,",
+    "file": "src/api/routes/slack-link.ts",
+    "find": "    await deps.principalLinks.link({\n      principalId: member.principalId,",
+    "replace": "    void ({\n      principalId: member.principalId,",
     "expect_red": ["TST-1848"],
     "runner": "core:composio-route",
     "promise": "PRM-482",
     "aim": "the Slack identity is not linked to the person",
     "why": "the person's Slack and web identities stay apart after a successful link",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "composio-slack-link-expired-ticket",
@@ -5893,14 +5893,14 @@
   {
     "id": "composio-slack-link-other-owner",
     "file": "src/api/routes/composio.ts",
-    "find": "      !composioUserIds(access.principal).includes(String(account.user_id)) ||\n      toolkit?.slug !== \"slack\" ||",
+    "find": "      !hasAccountOwner(account, composioUserIds(access.principal)) ||\n      toolkit?.slug !== \"slack\" ||",
     "replace": "      toolkit?.slug !== \"slack\" ||",
     "expect_red": ["TST-1849"],
     "runner": "core:composio-route",
     "promise": "PRM-482",
     "aim": "another owner's Composio account links",
     "why": "a person binds someone else's Slack connection to themselves",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "composio-slack-link-pending",
@@ -5916,39 +5916,39 @@
   },
   {
     "id": "composio-slack-link-bot",
-    "file": "src/api/routes/composio.ts",
-    "find": "      slack?.ok !== true ||\n      slack.bot_id ||",
-    "replace": "      slack?.ok !== true ||",
+    "file": "src/api/routes/slack-link.ts",
+    "find": "  if (slack.bot_id || !/^[UW]",
+    "replace": "  if (!/^[UW]",
     "expect_red": ["TST-1849"],
     "runner": "core:composio-route",
     "promise": "PRM-482",
     "aim": "a bot identity links",
     "why": "a bot account is linked as a person",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "composio-slack-link-other-workspace",
-    "file": "src/api/routes/composio.ts",
-    "find": "    if (teamId !== slack.team_id)\n",
-    "replace": "    if (false)\n",
+    "file": "src/api/routes/slack-link.ts",
+    "find": "  if (teamId !== slack.team_id) return",
+    "replace": "  if (false) return",
     "expect_red": ["TST-1849"],
     "runner": "core:composio-route",
     "promise": "PRM-482",
     "aim": "another workspace links",
     "why": "a Slack identity from another workspace is linked",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "composio-slack-link-established-identity",
-    "file": "src/api/routes/composio.ts",
-    "find": "      if (existingCredentials.length || hasPriorAccounts)",
-    "replace": "      if (false)",
+    "file": "src/api/routes/slack-link.ts",
+    "find": "  if (existingCredentials.length || hasPriorAccounts) return",
+    "replace": "  if (false) return",
     "expect_red": ["TST-1849"],
     "runner": "core:composio-route",
     "promise": "PRM-482",
     "aim": "an identity that already has connections is linked over",
     "why": "the Slack identity's existing connections are stranded under the old principal",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "sandbox-model-strict-posture-ignored",
@@ -6372,15 +6372,15 @@
   },
   {
     "id": "room-granted-entries-dropped",
-    "file": "src/core/orchestrator.ts",
-    "find": "                (await deps.keychain?.grantsForScope(grantScope, {\n                  includePersonGrants: input.botActor !== true || grantScope === personaScope,\n                })) ?? []\n",
-    "replace": "                [] as never[]\n",
+    "file": "src/credentials/keychain.ts",
+    "find": "          await keychain.grantsForScope(grantScope, { includePersonGrants: !botActor || grantScope === personaScope })\n",
+    "replace": "          [] as never[]\n",
     "expect_red": ["TST-1260", "TST-1866"],
     "runner": "core:sharing-context-e2e",
     "promise": "PRM-490",
     "aim": "entries granted to the room are no longer offered",
     "why": "a connector granted to a channel never reaches the channel's commands",
-    "by": "hand, 2026-11-04; find moved to the current tree on sync (24); find moved on sync 2026-11-20 r2"
+    "by": "hand, 2026-11-04; find moved to the current tree on sync (24); find moved on sync 2026-11-20 r2; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "claude-login-authorize-host-moved",
@@ -6828,7 +6828,7 @@
   },
   {
     "id": "slack-emoji-unconfigured-empty",
-    "file": "src/api/routes/admin/slack-installation.ts",
+    "file": "src/api/routes/admin/slack-emoji.ts",
     "find": "    }\n    return sendJson(ctx.res, 404, { error: \"not_configured\" });\n  }\n  const doFetch",
     "replace": "    }\n    return sendJson(ctx.res, 200, { emoji: {}, standard: [] });\n  }\n  const doFetch",
     "expect_red": ["TST-1790"],
@@ -7742,14 +7742,14 @@
   {
     "id": "deploy-shares-any-capability",
     "file": "src/api/control-service.ts",
-    "find": "      if (!(await mayShare(app, type, home, cron, capability)))\n        return {\n          ok: false,\n          code: \"forbidden\",\n          message: `only the ${ARTIFACT_NOUN[type]}'s owner can see",
-    "replace": "      if (false)\n        return {\n          ok: false,\n          code: \"forbidden\",\n          message: `only the ${ARTIFACT_NOUN[type]}'s owner can see",
+    "find": "      if (!(await canShareArtifact(app, type, home, cron, capability)))\n        return {\n          ok: false,\n          code: \"forbidden\",\n          message: `only someone who manages this ${ARTIFACT_NOUN[type]} can see",
+    "replace": "      if (false)\n        return {\n          ok: false,\n          code: \"forbidden\",\n          message: `only someone who manages this ${ARTIFACT_NOUN[type]} can see",
     "expect_red": ["TST-1930"],
     "runner": "core:share-app",
     "promise": "PRM-521",
-    "aim": "the grantee list of an app is returned to anyone with a capability, including a manager who is not the owner",
-    "why": "a co-manager or any agent reads who the app is shared with",
-    "by": "hand, 2026-11-04, B2 prep 2; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync (upstream af37af4d9)"
+    "aim": "the grantee list of an app is returned to a viewer who neither owns nor manages it",
+    "why": "a person given only view access reads who else the app is shared with",
+    "by": "hand, 2026-11-04, B2 prep 2; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync (upstream af37af4d9); find moved on sync 2026-12-19 (upstream bba5fd088b); owner decision 2026-12-19 (A): PRM-521 follows upstream 073b686db, managers see the share list, so the mutation now aims at a viewer"
   },
   {
     "id": "conversation-read-any-session",
@@ -8234,14 +8234,14 @@
   {
     "id": "home-snapshot-aborts-upload",
     "file": "src/sandbox/home-snapshot.ts",
-    "find": "            new CompleteMultipartUploadCommand({ Bucket, Key, UploadId, MultipartUpload: { Parts: parts } }),",
-    "replace": "            new AbortMultipartUploadCommand({ Bucket, Key, UploadId }),",
+    "find": "          await s3.send(new CompleteMultipartUploadCommand({ ...upload, MultipartUpload: { Parts } }), {",
+    "replace": "          await s3.send(new AbortMultipartUploadCommand(upload), {",
     "expect_red": ["TST-1966"],
     "runner": "core:aws-sandbox",
     "promise": "PRM-557",
     "aim": "the S3 home snapshot aborts its multipart upload instead of completing it",
     "why": "no snapshot ever lands in S3, so a workspace cannot be restored on a new body.",
-    "by": "hand, 2026-11-06, infra rows 1"
+    "by": "hand, 2026-11-06, infra rows 1; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "aws-teardown-no-suspend",
@@ -8546,14 +8546,14 @@
   {
     "id": "cron-run-any-person",
     "file": "src/api/control-service.ts",
-    "find": "    async runCron(id, capability) {\n      const auth = await authorizedCron(id, capability);\n",
+    "find": "    async runCron(id, capability) {\n      const auth = await authorizedCronRun(id, capability);\n",
     "replace": "    async runCron(id, capability) {\n      const found = await app.getCron(id);\n      const auth = found ? { ok: true, cron: found, ownFire: false } : { ok: false, code: \"not_found\", message: `no cron ${id}` };\n",
     "expect_red": ["TST-1986", "TST-1987"],
     "runner": "core:capability-routes",
     "promise": "PRM-567",
     "aim": "firing a cron on demand skips the check that the caller may administer it",
     "why": "a person fires another person's cron, with its keys",
-    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 2026-11-20 r2; find moved on sync (upstream e0729fa2c, 2026-11-22), where upstream let an org admin pass the same gate; find moved on sync 2026-12-04"
+    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 2026-11-20 r2; find moved on sync (upstream e0729fa2c, 2026-11-22), where upstream let an org admin pass the same gate; find moved on sync 2026-12-04; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "cron-retarget-any-person",
@@ -8606,62 +8606,62 @@
   {
     "id": "cron-share-by-grantee",
     "file": "src/api/control-service.ts",
-    "find": "      (await ownsCron(app, cron, capability.actorId)) ||\n",
-    "replace": "      (await canAdministerCron(app, cron, capability)) ||\n",
+    "find": "      if (!(await canShareArtifact(app, req.type, home, cron, capability)))\n        return { ok: false, code: \"forbidden\", message: `only someone who manages this ${noun} can share it` };\n      if (req.move && !(await managesHome(app, req.type, home, capability)))\n        return { ok: false, code: \"forbidden\", message: `only the ${noun}'s owner can move it; share it instead` };\n      if (!req.move && !orgSkillCede && !(await app.managesGrants(tenant, home, capability.actorId)))\n",
+    "replace": "      if (req.type === \"cron\" || !(await canShareArtifact(app, req.type, home, cron, capability)))\n        return { ok: false, code: \"forbidden\", message: `only someone who manages this ${noun} can share it` };\n      if (req.move && !(await managesHome(app, req.type, home, capability)))\n        return { ok: false, code: \"forbidden\", message: `only the ${noun}'s owner can move it; share it instead` };\n      if (!req.move && !orgSkillCede && !(await app.managesGrants(tenant, home, capability.actorId)))\n",
     "expect_red": ["TST-1988"],
     "runner": "core:control-service",
     "promise": "PRM-575",
-    "aim": "a cron is shared by someone who only holds a write grant on it",
-    "why": "a person with edit rights hands someone else's cron to more people",
-    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync (upstream e0729fa2c, 2026-11-22), where upstream let an org admin pass the same gate; find moved on sync (upstream 995db4a78, 2026-11-23), where upstream let a persona's manager share a persona-owned cron on the next line"
+    "aim": "a write grantee on a channel cron can no longer pass write access on",
+    "why": "following upstream bba5fd088b, a write grantee shares a channel cron onward; a refusal here breaks that",
+    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync (upstream e0729fa2c, 2026-11-22), where upstream let an org admin pass the same gate; find moved on sync (upstream 995db4a78, 2026-11-23), where upstream let a persona's manager share a persona-owned cron on the next line; find moved on sync 2026-12-19 (upstream bba5fd088b); promise reversed to upstream's rule by the owner's decision of 2026-12-19 (A)"
   },
   {
     "id": "file-share-by-non-manager",
     "file": "src/api/control-service.ts",
-    "find": "      if (!ceding || !(await mayShare(app, req.type, home, cron, capability))) {",
-    "replace": "      if (!ceding || !(req.type === \"file\") && !(await mayShare(app, req.type, home, cron, capability))) {",
+    "find": "      if (!(await canShareArtifact(app, req.type, home, cron, capability)))\n        return { ok: false, code: \"forbidden\", message: `only someone who manages this ${noun} can share it` };\n      if (req.move && !(await managesHome(app, req.type, home, capability)))\n        return { ok: false, code: \"forbidden\", message: `only the ${noun}'s owner can move it; share it instead` };\n      if (!req.move && !orgSkillCede && !(await app.managesGrants(tenant, home, capability.actorId)))\n",
+    "replace": "      if (req.type !== \"file\" && !(await canShareArtifact(app, req.type, home, cron, capability)))\n        return { ok: false, code: \"forbidden\", message: `only someone who manages this ${noun} can share it` };\n      if (req.move && !(await managesHome(app, req.type, home, capability)))\n        return { ok: false, code: \"forbidden\", message: `only the ${noun}'s owner can move it; share it instead` };\n      if (req.type !== \"file\" && !req.move && !orgSkillCede && !(await app.managesGrants(tenant, home, capability.actorId)))\n",
     "expect_red": ["TST-1996"],
     "runner": "core:share-verb",
     "promise": "PRM-576",
     "aim": "a file is shared by someone who does not manage its home",
     "why": "a person shares another person's file",
-    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 4 (upstream 5700b0ba6, 2026-11-25)"
+    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 4 (upstream 5700b0ba6, 2026-11-25); find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "skill-share-by-non-manager",
     "file": "src/api/control-service.ts",
-    "find": "      if (!ceding || !(await mayShare(app, req.type, home, cron, capability))) {",
-    "replace": "      if (!ceding || (!(req.type === \"skill\" && !req.move) && !(await mayShare(app, req.type, home, cron, capability)))) {",
+    "find": "      if (!(await canShareArtifact(app, req.type, home, cron, capability)))\n        return { ok: false, code: \"forbidden\", message: `only someone who manages this ${noun} can share it` };\n      if (req.move && !(await managesHome(app, req.type, home, capability)))\n        return { ok: false, code: \"forbidden\", message: `only the ${noun}'s owner can move it; share it instead` };\n      if (!req.move && !orgSkillCede && !(await app.managesGrants(tenant, home, capability.actorId)))\n",
+    "replace": "      if (!(req.type === \"skill\" && !req.move) && !(await canShareArtifact(app, req.type, home, cron, capability)))\n        return { ok: false, code: \"forbidden\", message: `only someone who manages this ${noun} can share it` };\n      if (req.move && !(await managesHome(app, req.type, home, capability)))\n        return { ok: false, code: \"forbidden\", message: `only the ${noun}'s owner can move it; share it instead` };\n      if (!(req.type === \"skill\" && !req.move) && !req.move && !orgSkillCede && !(await app.managesGrants(tenant, home, capability.actorId)))\n",
     "expect_red": ["TST-1997"],
     "runner": "core:share-verb",
     "promise": "PRM-578",
     "aim": "a skill is shared by someone who does not manage its home",
     "why": "a person shares another person's skill",
-    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 4 (upstream 5700b0ba6, 2026-11-25); find moved on sync 2026-12-14 (upstream cca4ad07e, mayShare takes the type)"
+    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 4 (upstream 5700b0ba6, 2026-11-25); find moved on sync 2026-12-14 (upstream cca4ad07e, mayShare takes the type); find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "file-share-into-foreign-room",
     "file": "src/api/control-service.ts",
-    "find": "        (toKind === \"channel\" || toKind === \"group\" || toKind === \"team\" || toKind === \"persona\") &&\n        !(await app.belongsToScope(capability.actorId, toScope))\n",
-    "replace": "        req.type !== \"file\" &&\n        (toKind === \"channel\" || toKind === \"group\" || toKind === \"team\" || toKind === \"persona\") &&\n        !(await app.belongsToScope(capability.actorId, toScope))\n",
+    "find": "        !remove &&\n        (toKind === \"channel\" || toKind === \"group\" || toKind === \"team\" || toKind === \"persona\") &&\n        !(await reachesTarget())\n",
+    "replace": "        !remove &&\n        req.type !== \"file\" &&\n        (toKind === \"channel\" || toKind === \"group\" || toKind === \"team\" || toKind === \"persona\") &&\n        !(await reachesTarget())\n",
     "expect_red": ["TST-1998", "TST-1999"],
     "runner": "core:share-verb",
     "promise": "PRM-577",
     "aim": "a file is shared into a room the person is not in",
     "why": "a person pushes a file into a channel they do not belong to",
-    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync (upstream 995db4a78, 2026-11-23), where upstream added persona to the same room check"
+    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync (upstream 995db4a78, 2026-11-23), where upstream added persona to the same room check; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "skill-move-into-foreign-scope",
     "file": "src/api/control-service.ts",
-    "find": "          if (!deployPersonTransfer && !(await app.belongsToScope(capability.actorId, toScope))) {\n",
-    "replace": "          if (!deployPersonTransfer && req.type !== \"skill\" && !(await app.belongsToScope(capability.actorId, toScope))) {\n",
+    "find": "          if (!deployPersonTransfer && !(await reachesTarget())) {\n",
+    "replace": "          if (!deployPersonTransfer && req.type !== \"skill\" && !(await reachesTarget())) {\n",
     "expect_red": ["TST-2000"],
     "runner": "core:share-verb",
     "promise": "PRM-579",
     "aim": "a skill is moved into a context the person does not belong to",
     "why": "a person moves a skill into someone else's conversation",
-    "by": "hand, 2026-11-05, B2 prep 4"
+    "by": "hand, 2026-11-05, B2 prep 4; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "skill-move-shared-by-trigger",
@@ -11606,14 +11606,14 @@
   {
     "id": "partner-chat-events-unverified",
     "file": "src/surfaces/generic-chat/inbound.ts",
-    "find": "    if (!verifyGenericChat(deps.secret, timestamp, signature, rawBody, now()))\n      return { status: 401, body: { error: \"unauthorized\" } };\n",
+    "find": "    if (!verifyGenericChat(secret, timestamp, signature, rawBody, now()))\n      return { status: 401, body: { error: \"unauthorized\" } };\n",
     "replace": "",
     "expect_red": ["TST-2510"],
     "runner": "core:generic-chat-surface",
     "promise": "PRM-906",
     "aim": "partner-chat inbound no longer checks the signature",
     "why": "anyone posts events as the partner chat",
-    "by": "hand, 2026-11-10, n49 b1 apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21)"
+    "by": "hand, 2026-11-10, n49 b1 apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "partner-chat-events-stale",
@@ -13046,8 +13046,8 @@
   {
     "id": "live-turn-membership-any-scope",
     "file": "src/resolution/scope-membership.ts",
-    "find": "(turn.verified && scope === turn.scopeId && samePerson(principalId, turn.actorId)) ||",
-    "replace": "(turn.verified && samePerson(principalId, turn.actorId)) ||",
+    "find": "    turn.verified && scope === turn.scopeId && samePerson(principalId, turn.actorId);",
+    "replace": "    turn.verified && samePerson(principalId, turn.actorId);",
     "expect_red": ["TST-1220"],
     "runner": "core:scope-membership-speaker",
     "promise": "PRM-293",
@@ -13430,14 +13430,14 @@
   {
     "id": "approval-sweep-never-redelivers",
     "file": "src/surfaces/approval-store.ts",
-    "find": "      for (const [id, record] of await backing.entries()) await deliver(id, record);\n",
-    "replace": "      await backing.entries();\n",
+    "find": "        const entries = new Map(await backing.entries());\n",
+    "replace": "        await backing.entries();\n        const entries = new Map<string, PendingApprovalRecord>();\n",
     "expect_red": ["TST-1431"],
     "runner": "core:approval-store",
     "promise": "PRM-363",
     "aim": "an approval whose first enqueue failed is queued again by the delivery sweep",
     "why": "the sweep reads the pending approvals but never re-enqueues them, so a failed first delivery is never retried",
-    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 4)"
+    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 4); find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "approval-web-request-enqueued",
@@ -13504,7 +13504,7 @@
     "file": "src/admin/admin-service.ts",
     "find": "      if (org !== orgId) return null;\n",
     "replace": "",
-    "expect_red": ["TST-826"],
+    "expect_red": ["TST-825"],
     "runner": "core:admin-whoami",
     "promise": "PRM-202",
     "aim": "an actor from another organization is not resolved as an admin of this one",
@@ -13848,16 +13848,16 @@
     "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 5)"
   },
   {
-    "id": "acl-revoke-skips-owner-check",
-    "file": "src/acl/acl-store.ts",
-    "find": "      if (!(await canManage(tenant, ownerScopeId, revokedBy, authoredBy))) {\n        throw new Error(\"only a manager of this scope may revoke access\");\n",
-    "replace": "      if (false) {\n        throw new Error(\"only a manager of this scope may revoke access\");\n",
-    "expect_red": ["TST-1249"],
-    "runner": "core:acl-revoke-authz",
+    "id": "share-revoke-skips-manager-check",
+    "file": "src/api/control-service.ts",
+    "find": "      if (!req.move && !orgSkillCede && !(await app.managesGrants(tenant, home, capability.actorId)))\n",
+    "replace": "      if (false)\n",
+    "expect_red": ["TST-3428"],
+    "runner": "core:share-verb",
     "promise": "PRM-302",
     "aim": "a non-owner's request cannot remove a share placed on a personal resource",
-    "why": "revoke no longer checks that the requester manages the personal scope, so anyone's revoke request removes the owner's share",
-    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 5)"
+    "why": "sharing no longer asks whether the requester manages the artifact's home, so an org admin removes the share an owner placed on a personal artifact",
+    "by": "hand, sync 2026-12-19 (upstream bba5fd088b): upstream deleted test/acl-revoke-authz.test.ts and moved the revoke check out of acl-store to the callers; this replaces acl-revoke-skips-owner-check"
   },
   {
     "id": "acl-revoke-org-grant-kept",
@@ -14534,14 +14534,14 @@
   {
     "id": "x-media-finalize-skipped",
     "file": "src/api/routes/composio-twitter-media.ts",
-    "find": "    const finished = await xMedia(ctx, access.key, accountId, `${X_MEDIA_UPLOAD}/${mediaId}/finalize`);\n",
+    "find": "    const finished = await xMedia(ctx, access.key, owned.account, `${X_MEDIA_UPLOAD}/${mediaId}/finalize`);\n",
     "replace": "    const finished = started;\n",
     "expect_red": ["TST-1819"],
     "runner": "core:composio-twitter-media",
     "promise": "PRM-475",
     "aim": "finalize is sent after the appends",
     "why": "the upload answers 200 without ever sending finalize, so X never completes the media",
-    "by": "hand, 2026-11-14, mutation per clause of long promises (batch 1)"
+    "by": "hand, 2026-11-14, mutation per clause of long promises (batch 1); find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "x-media-v1-upload-host",
@@ -14570,14 +14570,14 @@
   {
     "id": "x-media-connection-dropped",
     "file": "src/api/routes/composio-twitter-media.ts",
-    "find": "    { connected_account_id: accountId, endpoint, method: \"POST\",",
-    "replace": "    { endpoint, method: \"POST\",",
+    "find": "    { connected_account_id: account.id, user_id: account.user_id, endpoint, method: \"POST\",",
+    "replace": "    { user_id: account.user_id, endpoint, method: \"POST\",",
     "expect_red": ["TST-1819"],
     "runner": "core:composio-twitter-media",
     "promise": "PRM-475",
     "aim": "the upload steps are proxied with the caller's connection ca_alice",
     "why": "the proxy calls carry no connected account, so the upload is not tied to the caller's X connection",
-    "by": "hand, 2026-11-14, mutation per clause of long promises (batch 1)"
+    "by": "hand, 2026-11-14, mutation per clause of long promises (batch 1); find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "x-media-answer-base64-length",
@@ -14882,8 +14882,8 @@
   {
     "id": "meetings-status-ignores-flag",
     "file": "src/api/routes/meetings.ts",
-    "find": "    (await ctx.deps.featureFlags?.enabled(\"meeting_recorder\", scopeId(\"personal\", user))),\n",
-    "replace": "    true,\n",
+    "find": "    (await ctx.deps.featureFlags?.enabled(\"meeting_recorder\", scopeId(\"personal\", user)));\n",
+    "replace": "    true;\n",
     "expect_red": ["TST-3112"],
     "runner": "core:meeting-routes",
     "promise": "PRM-1121",
@@ -14894,8 +14894,8 @@
   {
     "id": "meetings-status-hides-openai",
     "file": "src/api/routes/meetings.ts",
-    "find": "    sendJson(ctx.res, 200, enabled ? { enabled, openaiTranscription: Boolean(voiceKey(ctx)) } : { enabled });\n",
-    "replace": "    sendJson(ctx.res, 200, enabled ? { enabled, openaiTranscription: false } : { enabled });\n",
+    "find": "openaiTranscription: Boolean(voiceCredential(ctx)) }",
+    "replace": "openaiTranscription: false }",
     "expect_red": ["TST-3112"],
     "runner": "core:meeting-routes",
     "promise": "PRM-1121",
@@ -14906,8 +14906,8 @@
   {
     "id": "meeting-start-without-flag",
     "file": "src/api/routes/meetings.ts",
-    "find": "  if (!(await meetingsEnabled(ctx))) {\n",
-    "replace": "  if (!(await meetingsEnabled(ctx)) && false) {\n",
+    "find": "  const user = await meetingUser(ctx);\n  if (!user) {\n    sendJson(ctx.res, 404, { error: \"meetings_disabled\"",
+    "replace": "  const user = (await meetingUser(ctx)) ?? ctx.actor?.p;\n  if (!user) {\n    sendJson(ctx.res, 404, { error: \"meetings_disabled\"",
     "expect_red": ["TST-3112"],
     "runner": "core:meeting-routes",
     "promise": "PRM-1122",
@@ -15074,26 +15074,26 @@
   {
     "id": "meeting-note-open-to-anyone",
     "file": "src/api/routes/meetings.ts",
-    "find": "  if (meeting && (own || (attendees && (await sessions.getForParticipant(meeting.sessionId, person.user)))))\n",
+    "find": "  if (meeting && (own || (readers && (await readable(ctx, meeting, person.user)))))\n",
     "replace": "  if (meeting)\n",
     "expect_red": ["TST-3117"],
     "runner": "core:meeting-routes",
     "promise": "PRM-1129",
     "aim": "anyone with the meeting id reads the note",
     "why": "a person neither recording nor shared into the meeting reads its note",
-    "by": "hand, 2026-12-15, meeting routes without a promise"
+    "by": "hand, 2026-12-15, meeting routes without a promise; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "meeting-note-shows-recorder-notes",
     "file": "src/api/routes/meetings.ts",
-    "find": "    notes: meeting.notes[opened.user] ?? \"\",\n",
+    "find": "    notes: inOwnPrivate(ctx, opened.user) ? (meeting.notes[opened.user] ?? \"\") : \"\",\n",
     "replace": "    notes: meeting.notes[meeting.owner] ?? \"\",\n",
     "expect_red": ["TST-3117"],
     "runner": "core:meeting-routes",
     "promise": "PRM-1129",
     "aim": "an attendee sees the recorder's notes",
     "why": "the note shows a shared attendee the recorder's private notes instead of their own",
-    "by": "hand, 2026-12-15, meeting routes without a promise"
+    "by": "hand, 2026-12-15, meeting routes without a promise; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "meeting-note-calendar-to-attendee",
@@ -15189,30 +15189,6 @@
     "promise": "PRM-1131",
     "aim": "an attendee's notes overwrite the recorder's",
     "why": "notes a shared attendee saves land under the recorder's name",
-    "by": "hand, 2026-12-15, meeting routes without a promise"
-  },
-  {
-    "id": "meeting-share-by-anyone",
-    "file": "src/api/routes/meetings.ts",
-    "find": "  const own = Boolean(meeting && samePerson(meeting.owner, person.user));\n",
-    "replace": "  const own = Boolean(meeting);\n",
-    "expect_red": ["TST-3113"],
-    "runner": "core:meeting-routes",
-    "promise": "PRM-1132",
-    "aim": "anyone with the meeting id can share it",
-    "why": "a calendar attendee who did not record the meeting shares it",
-    "by": "hand, 2026-12-15, meeting routes without a promise"
-  },
-  {
-    "id": "meeting-share-adds-nobody",
-    "file": "src/api/routes/meetings.ts",
-    "find": "    sharedWith(opened.meeting.calendar),\n",
-    "replace": "    [],\n",
-    "expect_red": ["TST-3113"],
-    "runner": "core:meeting-routes",
-    "promise": "PRM-1132",
-    "aim": "sharing adds no one",
-    "why": "the recorder's share answers 200 but adds no attendee to the conversation",
     "by": "hand, 2026-12-15, meeting routes without a promise"
   },
   {
@@ -15866,8 +15842,8 @@
   {
     "id": "web-voice-keyless-session",
     "file": "src/api/routes/voice.ts",
-    "find": "  if (!apiKey) return sendJson(res, 404, { error: \"voice_disabled\" });",
-    "replace": "  if (!apiKey) return sendJson(res, 503, { error: \"voice_disabled\" });",
+    "find": "  if (!credential) return sendJson(res, 404, { error: \"voice_disabled\" });",
+    "replace": "  if (!credential) return sendJson(res, 503, { error: \"voice_disabled\" });",
     "expect_red": ["TST-3231"],
     "runner": "core:voice-routes",
     "promise": "PRM-1210",
@@ -15890,8 +15866,8 @@
   {
     "id": "web-dictation-impersonator-enabled",
     "file": "src/api/routes/voice.ts",
-    "find": "  return !ctx.actor?.imp && Boolean(ctx.deps.openaiApiKey?.trim());",
-    "replace": "  return Boolean(ctx.deps.openaiApiKey?.trim());",
+    "find": "  return !ctx.actor?.imp && Boolean(openaiCredential(ctx.deps));",
+    "replace": "  return Boolean(openaiCredential(ctx.deps));",
     "expect_red": ["TST-3230"],
     "runner": "core:voice-routes",
     "promise": "PRM-1211",
@@ -15902,8 +15878,8 @@
   {
     "id": "web-dictation-impersonator-posts",
     "file": "src/api/routes/voice.ts",
-    "find": "  return !ctx.actor?.imp && Boolean(ctx.deps.openaiApiKey?.trim());",
-    "replace": "  return Boolean(ctx.deps.openaiApiKey?.trim());",
+    "find": "  return !ctx.actor?.imp && Boolean(openaiCredential(ctx.deps));",
+    "replace": "  return Boolean(openaiCredential(ctx.deps));",
     "expect_red": ["TST-3230"],
     "runner": "core:voice-routes",
     "promise": "PRM-1212",
@@ -15986,8 +15962,8 @@
   {
     "id": "web-voice-session-impersonator",
     "file": "src/api/routes/voice.ts",
-    "find": "  return !ctx.actor?.imp && Boolean(ctx.deps.openaiApiKey?.trim());",
-    "replace": "  return Boolean(ctx.deps.openaiApiKey?.trim());",
+    "find": "  return !ctx.actor?.imp && Boolean(openaiCredential(ctx.deps));",
+    "replace": "  return Boolean(openaiCredential(ctx.deps));",
     "expect_red": ["TST-3235"],
     "runner": "core:voice-routes",
     "promise": "PRM-1214",
@@ -16114,6 +16090,18 @@
     "aim": "the download needs a sign-in",
     "why": "the Download for Mac link fails for someone who is not signed in",
     "by": "hand, 2026-12-15, web and app routes without a promise"
+  },
+  {
+    "id": "web-desktop-download-hash-unchecked",
+    "file": "src/api/routes/desktop-download.ts",
+    "find": "  if (size !== limit || hash.digest(\"hex\") !== sha256)",
+    "replace": "  if (size !== limit)",
+    "expect_red": ["TST-3240"],
+    "runner": "core:desktop-download",
+    "promise": "PRM-1218",
+    "aim": "an installer of the feed's size but another sha256 is refused with a 503",
+    "why": "hands over an installer whose bytes differ from the feed's checksum when only its size matches",
+    "by": "hand, 2026-12-17, sync review: same-size wrong-hash installer"
   },
   {
     "id": "web-desktop-download-elsewhere",
@@ -18252,76 +18240,52 @@
     "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
   },
   {
-    "id": "loop-cron-runs-admin-from-channel",
+    "id": "cron-runs-outside-owner-private",
     "file": "src/api/control-service.ts",
-    "find": "      const { cron } = auth;\n      if (!(await readsPrivateContent(app, canAdministerCron(app, cron, capability), capability)))\n        return { ok: false, code: \"forbidden\", message: ADMIN_PRIVATE_READ };\n      if (req.limit",
-    "replace": "      const { cron } = auth;\n      if (req.limit",
+    "find": "    if (\n      capability.audienceScopeId !== auth.cron.ownerScopeId ||\n      !selfReadAudience(capability, capability.actorId).inOwnPrivate\n    )\n",
+    "replace": "    if (false)\n",
+    "expect_red": ["TST-3298", "TST-3299"],
+    "runner": "core:org-admin-private-reads",
+    "promise": "PRM-1258",
+    "aim": "a personal cron's runs are read outside its owner's own private conversation",
+    "why": "an org admin's DM and the owner's agent in a shared channel get the private run replies",
+    "by": "hand, sync 2026-12-19; owner decision 2026-12-19: PRM-1258/1259 follow upstream f6fff0b1e (#5077), tighter: a personal cron's runs only from the owner's own private conversation; replaces loop-cron-runs-admin-from-channel, -refusal-unexplained, -admin-dm-refused and -owner-refused, whose checks a personal cron no longer reaches"
+  },
+  {
+    "id": "cron-runs-other-person-private",
+    "file": "src/api/control-service.ts",
+    "find": "      capability.audienceScopeId !== auth.cron.ownerScopeId ||\n",
+    "replace": "",
     "expect_red": ["TST-3298"],
     "runner": "core:org-admin-private-reads",
     "promise": "PRM-1258",
-    "aim": "an admin reads private runs from a shared channel",
-    "why": "a person's private cron replies show up in a shared channel",
-    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
+    "aim": "a personal cron's runs are read from another person's own private conversation",
+    "why": "an org admin reads a person's private cron replies from the admin's own DM",
+    "by": "hand, sync 2026-12-19; owner decision 2026-12-19: PRM-1258/1259 follow upstream f6fff0b1e (#5077), tighter: a personal cron's runs only from the owner's own private conversation"
   },
   {
     "id": "loop-cron-runs-any-member",
     "file": "src/api/control-service.ts",
-    "find": "    async getCronRuns(id, req, capability) {\n      const auth = await authorizedCron(id, capability);\n      if (!auth.ok) return auth;\n      const { cron } = auth;\n      if (!(await readsPrivateContent(app, canAdministerCron(app, cron, capability), capability)))\n        return { ok: false, code: \"forbidden\", message: ADMIN_PRIVATE_READ };\n",
+    "find": "    async getCronRuns(id, req, capability) {\n      const auth = await authorizedCronRun(id, capability);\n      if (!auth.ok) return auth;\n      const { cron } = auth;\n      if (!(await readsPrivateContent(app, canAdministerCron(app, cron, capability), capability)))\n        return { ok: false, code: \"forbidden\", message: ADMIN_PRIVATE_READ };\n",
     "replace": "    async getCronRuns(id, req, capability) {\n      const auth = await authorizedCron(id, capability, false, async () => true);\n      if (!auth.ok) return auth;\n      const { cron } = auth;\n",
     "expect_red": ["TST-3299"],
     "runner": "core:org-admin-private-reads",
     "promise": "PRM-1258",
     "aim": "any member reads a cron's runs",
     "why": "a channel member reads another person's private cron replies",
-    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
-  },
-  {
-    "id": "loop-cron-runs-refusal-unexplained",
-    "file": "src/api/control-service.ts",
-    "find": "      if (!(await readsPrivateContent(app, canAdministerCron(app, cron, capability), capability)))\n        return { ok: false, code: \"forbidden\", message: ADMIN_PRIVATE_READ };\n      if (req.limit",
-    "replace": "      if (!(await readsPrivateContent(app, canAdministerCron(app, cron, capability), capability)))\n        return { ok: false, code: \"forbidden\", message: \"forbidden\" };\n      if (req.limit",
-    "expect_red": ["TST-3298"],
-    "runner": "core:org-admin-private-reads",
-    "promise": "PRM-1258",
-    "aim": "the refusal does not say to ask in a DM",
-    "why": "the admin cannot tell where the read would work",
-    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
-  },
-  {
-    "id": "loop-cron-runs-admin-dm-refused",
-    "file": "src/api/control-service.ts",
-    "find": "  return (await asOrgAdmin(app, capability)) && selfReadAudience(capability, capability.actorId).inOwnPrivate;",
-    "replace": "  return false;",
-    "expect_red": ["TST-3298"],
-    "runner": "core:org-admin-private-reads",
-    "promise": "PRM-1259",
-    "aim": "an admin cannot read from their own DM",
-    "why": "an org admin cannot read a person's cron runs anywhere",
-    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
-  },
-  {
-    "id": "loop-cron-runs-owner-refused",
-    "file": "src/api/control-service.ts",
-    "find": "  if (await administers) return true;\n  return (await asOrgAdmin",
-    "replace": "  await administers;\n  return (await asOrgAdmin",
-    "expect_red": ["TST-3299"],
-    "runner": "core:org-admin-private-reads",
-    "promise": "PRM-1259",
-    "aim": "the owner cannot read their runs from a channel",
-    "why": "a cron's owner loses their own run replies in a shared channel",
-    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
+    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise; find moved on sync 2026-12-19 (upstream bba5fd088b); owner decision 2026-12-19: PRM-1258/1259 follow upstream f6fff0b1e (#5077), tighter: a personal cron's runs only from the owner's own private conversation"
   },
   {
     "id": "loop-cron-runs-empty",
     "file": "src/api/control-service.ts",
     "find": "      const { runs, total } = await app.listCronFires(id, req.limit !== undefined ? { limit: req.limit } : {});\n      return { ok: true, cron, runs, total };",
     "replace": "      const { total } = await app.listCronFires(id, req.limit !== undefined ? { limit: req.limit } : {});\n      return { ok: true, cron, runs: [], total };",
-    "expect_red": ["TST-3298", "TST-3299"],
+    "expect_red": ["TST-3299"],
     "runner": "core:org-admin-private-reads",
     "promise": "PRM-1259",
     "aim": "runs are left out of the answer",
     "why": "the cron's run replies never reach the reader",
-    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
+    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise; owner decision 2026-12-19: PRM-1258/1259 follow upstream f6fff0b1e (#5077), tighter: a personal cron's runs only from the owner's own private conversation, so only the owner reads runs"
   },
   {
     "id": "loop-cron-runs-browser-any-person",
@@ -19238,14 +19202,14 @@
   {
     "id": "rq-c-memory-deleted-shown",
     "file": "src/memory/postgres-memory-service.ts",
-    "find": "FROM memory_facts WHERE scope_id = $1 AND deleted_at IS NULL ORDER BY id`",
-    "replace": "FROM memory_facts WHERE scope_id = $1 ORDER BY id`",
+    "find": "  FROM memory_facts WHERE scope_id = $1 AND deleted_at IS NULL`;\n",
+    "replace": "  FROM memory_facts WHERE scope_id = $1`;\n",
     "expect_red": ["TST-3367"],
     "runner": "core:postgres-memory-service",
     "promise": "PRM-1305",
     "aim": "a deleted fact is read back",
     "why": "a forgotten fact comes back",
-    "by": "hand, 2026-12-16, mail, inbox, memory and screen requirements without a promise"
+    "by": "hand, 2026-12-16, mail, inbox, memory and screen requirements without a promise; find moved on sync 2026-12-19 (upstream bba5fd088b)"
   },
   {
     "id": "rq-c-memory-hard-delete",
@@ -19870,5 +19834,437 @@
     "aim": "the build uses the container CLI the core is set to drive",
     "why": "the image is built with docker while the core runs podman, so the core never sees it",
     "by": "hand, 2026-12-16, audit, entitlement, invitation and box requirements without a promise"
+  },
+  {
+    "id": "org-tenant-skips-membership",
+    "file": "src/api/routes/auth-broker.ts",
+    "find": "const member = tenant !== undefined && (await memberships()).some(({ id }) => id === tenant);",
+    "replace": "const member = tenant !== undefined;",
+    "expect_red": ["TST-3412"],
+    "runner": "core:trusted-self-serve",
+    "promise": "PRM-1331",
+    "aim": "answer the org's tenant to anyone who asks",
+    "why": "a principal who is not in the company's workspace learns which workspace the company's org maps to",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874)"
+  },
+  {
+    "id": "org-tenant-ignores-email",
+    "file": "src/api/routes/auth-broker.ts",
+    "find": "...(email ? ((await ctx.deps.directory.tenantsForEmail?.(email)) ?? []) : []),",
+    "replace": "...[],",
+    "expect_red": ["TST-3412"],
+    "runner": "core:trusted-self-serve",
+    "promise": "PRM-1332",
+    "aim": "drop the email path",
+    "why": "a person signing in under a new subject whose email is already in the company's workspace is told there is no workspace",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874)"
+  },
+  {
+    "id": "org-tenant-principal-optional",
+    "file": "src/api/routes/auth-broker.ts",
+    "find": "if (!issuer || !org || !principal)",
+    "replace": "if (!issuer || !org)",
+    "expect_red": ["TST-3412"],
+    "runner": "core:trusted-self-serve",
+    "promise": "PRM-1333",
+    "aim": "accept a call with no principal",
+    "why": "a lookup with no principal runs and answers 200 instead of refusing the malformed call",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874)"
+  },
+  {
+    "id": "approval-grants-list-everyones",
+    "file": "src/api/routes/approval-grants.ts",
+    "find": "const mine = await approvalGrantsOf(deps.approvalGrants, user);",
+    "replace": "const mine = await deps.approvalGrants.entries();",
+    "expect_red": ["TST-3413"],
+    "runner": "core:browser-api-aliases",
+    "promise": "PRM-1334",
+    "aim": "the grant list is not narrowed to the caller",
+    "why": "a person's Settings lists another person's standing approvals, showing what tools they always allow",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874)"
+  },
+  {
+    "id": "approval-grants-revoke-anyones",
+    "file": "src/api/routes/approval-grants.ts",
+    "find": "(stored) => samePerson(stored.actorId, user)",
+    "replace": "() => true",
+    "expect_red": ["TST-3413"],
+    "runner": "core:browser-api-aliases",
+    "promise": "PRM-1335",
+    "aim": "a grant is revoked without checking whose it is",
+    "why": "anyone who knows or guesses a grant id can remove another person's standing approval",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874)"
+  },
+  {
+    "id": "approval-grants-revoke-keeps-grant",
+    "file": "src/api/routes/approval-grants.ts",
+    "find": "!(await deps.approvalGrants.deleteIf(id, (stored) => samePerson(stored.actorId, user)))",
+    "replace": "!samePerson(grant.actorId, user)",
+    "expect_red": ["TST-3413"],
+    "runner": "core:browser-api-aliases",
+    "promise": "PRM-1336",
+    "aim": "revoke answers 200 but leaves the grant in place",
+    "why": "the person presses Revoke, sees success, and the AI keeps running the tool with no approval card",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874)"
+  },
+  {
+    "id": "meetings-list-shows-others",
+    "file": "src/sessions/session-meetings.ts",
+    "find": "              AND (m.owner = ANY($2::text[]) OR m.id = ANY($9::uuid[]) OR m.session_id IN (\n",
+    "replace": "              AND (TRUE OR m.session_id IN (\n",
+    "expect_red": ["TST-3415"],
+    "runner": "core:agent-meetings-route",
+    "promise": "PRM-1337",
+    "aim": "the meeting search ignores who recorded the meeting",
+    "why": "every person's agent lists every recording in the tenant, including meetings they neither recorded nor were shared into",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874); find moved on sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "meetings-list-drops-shared",
+    "file": "src/sessions/session-meetings.ts",
+    "find": "AND p.principal_id = ANY($2::text[])))\n",
+    "replace": "AND FALSE))\n",
+    "expect_red": ["TST-3415"],
+    "runner": "core:agent-meetings-route",
+    "promise": "PRM-1337",
+    "aim": "meetings shared with an attendee are left out of the search",
+    "why": "an attendee's agent cannot find a meeting that was shared with them",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874)"
+  },
+  {
+    "id": "meeting-read-closed-to-attendees",
+    "file": "src/api/routes/meetings.ts",
+    "find": "  const opened = await openMeeting(ctx, ctx.params.id, true);\n  if (!opened) return;\n  const { meeting } = opened;\n",
+    "replace": "  const opened = await openMeeting(ctx, ctx.params.id, false);\n  if (!opened) return;\n  const { meeting } = opened;\n",
+    "expect_red": ["TST-3416"],
+    "runner": "core:agent-meetings-route",
+    "promise": "PRM-1338",
+    "aim": "an attendee shared into a meeting cannot read it through the agent API",
+    "why": "an attendee's agent gets 404 for a meeting that was shared with them",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874)"
+  },
+  {
+    "id": "meeting-read-open-to-anyone",
+    "file": "src/api/routes/meetings.ts",
+    "find": "  if (meeting && (own || (readers && (await readable(ctx, meeting, person.user)))))\n",
+    "replace": "  if (meeting)\n",
+    "expect_red": ["TST-3416"],
+    "runner": "core:agent-meetings-route",
+    "promise": "PRM-1338",
+    "aim": "anyone in the tenant can read any recording by id",
+    "why": "a person's agent reads the transcript of a meeting they neither recorded nor were shared into",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874); find moved on sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "meetings-read-without-person",
+    "file": "src/api/routes/meetings.ts",
+    "find": "  return Boolean(resolveSelfRead(ctx)) && requirePersonAuthority(ctx);\n",
+    "replace": "  return Boolean(resolveSelfRead(ctx));\n",
+    "expect_red": ["TST-3416"],
+    "runner": "core:agent-meetings-route",
+    "promise": "PRM-1339",
+    "aim": "the meeting routes do not require person authority",
+    "why": "a bot-limited run in a person's scope reads that person's recordings",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874); find moved on sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "meetings-search-ungated",
+    "file": "src/api/routes/meetings.ts",
+    "find": "  if (!agentReader(ctx)) return;\n  const user = await meetingUser(ctx);\n",
+    "replace": "  const user = await meetingUser(ctx);\n",
+    "expect_red": ["TST-3416"],
+    "runner": "core:agent-meetings-route",
+    "promise": "PRM-1339",
+    "aim": "the meeting search skips the private-conversation and person-authority gate",
+    "why": "a run without person authority lists and searches the person's recordings",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874); find moved on sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "meeting-read-ungated",
+    "file": "src/api/routes/meetings.ts",
+    "find": "  if (!agentReader(ctx)) return;\n  const limit",
+    "replace": "  const limit",
+    "expect_red": ["TST-3416"],
+    "runner": "core:agent-meetings-route",
+    "promise": "PRM-1339",
+    "aim": "reading one meeting skips the private-conversation and person-authority gate",
+    "why": "a run without person authority reads a recording's transcript and notes",
+    "by": "hand, 2026-12-19, after sync 2026-12-17 (upstream 3f0a4dd874); find moved on sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-activity-any-audience",
+    "file": "src/surfaces/teams/inbound.ts",
+    "find": "        audience: bot.appId,\n",
+    "replace": "",
+    "expect_red": ["TST-3418"],
+    "runner": "core:teams-surface",
+    "promise": "PRM-1340",
+    "aim": "accept a Bot Framework token signed for any audience",
+    "why": "a token Microsoft issued for another bot is taken as this workspace's bot and its activity reaches the agent",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-activity-unknown-tenant-accepted",
+    "file": "src/surfaces/teams/inbound.ts",
+    "find": "      return { status: 404, body: { error: \"unknown_account\" } };",
+    "replace": "      return { status: 200, body: { ok: true, ignored: \"activity\" } };",
+    "expect_red": ["TST-3418"],
+    "runner": "core:teams-surface",
+    "promise": "PRM-1340",
+    "aim": "answer an activity from an unbound Microsoft tenant as if it were handled",
+    "why": "Microsoft is told an activity no workspace serves was delivered, so a misrouted bot looks healthy",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-guest-as-member",
+    "file": "src/surfaces/teams/inbound.ts",
+    "find": "      member: m.tenantId === bot.tenantId && m.userRole !== \"guest\" && m.userRole !== \"anonymous\",",
+    "replace": "      member: true,",
+    "expect_red": ["TST-3418"],
+    "runner": "core:teams-surface",
+    "promise": "PRM-1341",
+    "aim": "mark everyone in a Teams chat as a member",
+    "why": "a guest from another Microsoft tenant is treated as a colleague and gets internal answers",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "ando-any-sender-key",
+    "file": "src/surfaces/ando/inbound.ts",
+    "find": "      if (!senderKey || !constantTimeEqual(presented, senderKey)) {",
+    "replace": "      if (!senderKey) {",
+    "expect_red": ["TST-3420"],
+    "runner": "core:ando-surface",
+    "promise": "PRM-1342",
+    "aim": "accept a delivery whatever bearer it carries",
+    "why": "anyone who knows the workspace id can post events that the agent takes as Ando messages",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "ando-bridge-passed",
+    "file": "src/surfaces/ando/inbound.ts",
+    "find": "    const { conversation, members: listed } = await deps.client.readers(conversationId);",
+    "replace": "    const { conversation, members: read } = await deps.client.readers(conversationId);\n    const listed = read ?? [];",
+    "expect_red": ["TST-3420"],
+    "runner": "core:ando-surface",
+    "promise": "PRM-1343",
+    "aim": "pass on a chat shared with another organization",
+    "why": "a message from a chat bridged to another organization reaches the agent with no roster to judge who is outside",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "ando-guest-member",
+    "file": "src/surfaces/ando/inbound.ts",
+    "find": "const TEAMMATE_ROLES = [\"member\", \"admin\", \"owner\"];",
+    "replace": "const TEAMMATE_ROLES = [\"member\", \"admin\", \"owner\", \"guest\"];",
+    "expect_red": ["TST-3420"],
+    "runner": "core:ando-surface",
+    "promise": "PRM-1343",
+    "aim": "count an Ando guest as a teammate",
+    "why": "a workspace guest is treated as a colleague and gets internal answers",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "unshared-lists-departed",
+    "file": "src/api/routes/keychain.ts",
+    "find": "  const keychainMembers = (capability.keychainMembers ?? []).filter((p) => here.has(personKey(p.id)));",
+    "replace": "  const keychainMembers = capability.keychainMembers ?? [];",
+    "expect_red": ["TST-3426"],
+    "runner": "core:keychain",
+    "promise": "PRM-1344",
+    "aim": "list credentials of people no longer in the conversation",
+    "why": "the agent tells the room about the credentials of someone who has left it",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "unshared-ignores-grants",
+    "file": "src/api/routes/keychain.ts",
+    "find": "  const shared = new Set(grants.map((row) => row.credential.id));",
+    "replace": "  const shared = new Set<string>();",
+    "expect_red": ["TST-3426"],
+    "runner": "core:keychain",
+    "promise": "PRM-1344",
+    "aim": "list a credential already shared here as unshared",
+    "why": "the agent asks the owner to share a credential the conversation can already use",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "unshared-outside-audience",
+    "file": "src/api/routes/keychain.ts",
+    "find": "  if (!mayListUnshared(capability))",
+    "replace": "  if (capability.botActor)",
+    "expect_red": ["TST-3426"],
+    "runner": "core:keychain",
+    "promise": "PRM-1345",
+    "aim": "list unshared credentials to a turn whose audience is not internal",
+    "why": "what credentials colleagues hold is told to a conversation with outside guests",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "unshared-nonmember",
+    "file": "src/api/routes/keychain.ts",
+    "find": "  if (!member) throw new KeychainError(403, \"listing needs current membership in this conversation\");",
+    "replace": "",
+    "expect_red": ["TST-3426"],
+    "runner": "core:keychain",
+    "promise": "PRM-1345",
+    "aim": "list unshared credentials to someone who is not in the conversation",
+    "why": "a person who left the room still learns what credentials its members hold",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "discord-tenant-agent-allowed",
+    "file": "src/api/routes/admin.ts",
+    "find": "  agent: { portalOnly: \"identity links are portal-only — the agent cannot decide which sign-ins belong to one person\" },",
+    "replace": "  agent: \"anyone\",",
+    "expect_red": ["TST-3152"],
+    "runner": "core:admin-owner-role",
+    "promise": "PRM-1346",
+    "aim": "let the agent change the Discord connection",
+    "why": "the agent decides which Discord accounts are which people, a choice only an admin in the portal may make",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "discord-tenant-owner-allowed",
+    "file": "src/api/routes/admin.ts",
+    "find": "const IDENTITY_LINKS = {\n",
+    "replace": "const IDENTITY_LINKS = {\n  owner: true,\n",
+    "expect_red": ["TST-3152"],
+    "runner": "core:admin-owner-role",
+    "promise": "PRM-1346",
+    "aim": "let a workspace owner who is not an org admin manage the Discord connection",
+    "why": "the owner role, which the fork keeps below org admin for identity links, maps Discord accounts to people",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "discord-token-old-kept",
+    "file": "src/surfaces/discord/admin.ts",
+    "find": "    await deleteReplacedSecrets(secrets, [prior?.tokenRef], [next.tokenRef]);\n",
+    "replace": "",
+    "expect_red": ["TST-3422"],
+    "runner": "core:discord-integration",
+    "promise": "PRM-1347",
+    "aim": "keep the old bot token when it is replaced",
+    "why": "a token the admin replaced stays stored and usable",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "discord-bot-shared",
+    "file": "src/surfaces/discord/admin.ts",
+    "find": "      if (typeof cause === \"object\" && cause && \"code\" in cause && cause.code === \"23505\")",
+    "replace": "      if (typeof cause === \"object\" && cause && \"code\" in cause && cause.code === \"none\")",
+    "expect_red": ["TST-3422"],
+    "runner": "core:discord-integration",
+    "promise": "PRM-1347",
+    "aim": "drop the already-connected refusal",
+    "why": "an admin connecting a bot another workspace holds gets a database error instead of the reason",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "discord-disconnect-keeps-token",
+    "file": "src/surfaces/discord/admin.ts",
+    "find": "        if (deps.secrets) await deleteReplacedSecrets(deps.secrets, [prior?.tokenRef], []);\n",
+    "replace": "",
+    "expect_red": ["TST-3422"],
+    "runner": "core:discord-integration",
+    "promise": "PRM-1348",
+    "aim": "keep the bot token after disconnecting",
+    "why": "a disconnected bot's token stays in the secret store",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "discord-disconnect-keeps-links",
+    "file": "src/surfaces/discord/admin.ts",
+    "find": "        await syncLinks(tenant, [], { server: prior?.guildName ?? \"\", linkedBy: actor, record });\n",
+    "replace": "",
+    "expect_red": ["TST-3422"],
+    "runner": "core:discord-integration",
+    "promise": "PRM-1348",
+    "aim": "keep the Discord person links after disconnecting",
+    "why": "Discord accounts stay linked to people after the server is disconnected",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-endpoint-path",
+    "file": "src/api/routes/admin/teams.ts",
+    "find": "const ACTIVITIES_PATH = \"/v1/surfaces/teams/activities\";",
+    "replace": "const ACTIVITIES_PATH = \"/v1/surfaces/teams/events\";",
+    "expect_red": ["TST-3424"],
+    "runner": "core:teams-admin",
+    "promise": "PRM-1349",
+    "aim": "show a messaging endpoint the core does not serve",
+    "why": "the admin pastes into Azure an endpoint that answers 404, and no Teams message arrives",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-put-skips-microsoft",
+    "file": "src/api/routes/admin/teams.ts",
+    "find": "    await requestTeamsToken(bot, ctx.deps.teamsNetworkClient);\n",
+    "replace": "",
+    "expect_red": ["TST-3424"],
+    "runner": "core:teams-admin",
+    "promise": "PRM-1350",
+    "aim": "save the bot without asking Microsoft for a token",
+    "why": "a wrong client secret is saved and every reply fails later",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-put-forgets-secret",
+    "file": "src/api/routes/admin/teams.ts",
+    "find": "(current?.appId === parsed.data.appId ? current.appSecret : undefined)",
+    "replace": "undefined",
+    "expect_red": ["TST-3424"],
+    "runner": "core:teams-admin",
+    "promise": "PRM-1350",
+    "aim": "require the secret again on every save",
+    "why": "an admin editing the tenant id must paste the client secret again",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-put-any-member",
+    "file": "src/api/routes/admin/teams.ts",
+    "find": "  if (!(await admin(ctx, \"teams.update\"))) return;\n",
+    "replace": "",
+    "expect_red": ["TST-3424"],
+    "runner": "core:teams-admin",
+    "promise": "PRM-1350",
+    "aim": "let any signed-in person connect a Teams bot",
+    "why": "a member who is not an admin points the workspace at a bot of their choosing",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-package-wrong-domain",
+    "file": "src/surfaces/teams/manifest.ts",
+    "find": "    validDomains: [new URL(o.origin).host],",
+    "replace": "    validDomains: [],",
+    "expect_red": ["TST-3424"],
+    "runner": "core:teams-admin",
+    "promise": "PRM-1351",
+    "aim": "leave the portal's host out of the app's valid domains",
+    "why": "Teams refuses the sign-in redirect to the portal from the installed app",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "teams-delete-keeps-bot",
+    "file": "src/api/routes/admin/teams.ts",
+    "find": "  await ctx.deps.directory.setTeamsBot(tenantOf(ctx), null);\n",
+    "replace": "",
+    "expect_red": ["TST-3424"],
+    "runner": "core:teams-admin",
+    "promise": "PRM-1352",
+    "aim": "answer the disconnect without removing the bot",
+    "why": "the admin is told Teams is disconnected while the bot keeps serving the workspace",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
+  },
+  {
+    "id": "shared-meetings-lists-all",
+    "file": "src/api/routes/meetings.ts",
+    "find": "{ limit: shared.length, shared })",
+    "replace": "{ limit: 50 })",
+    "expect_red": ["TST-3427"],
+    "runner": "core:agent-meetings-route",
+    "promise": "PRM-1353",
+    "aim": "list every recording once anything is shared with the person",
+    "why": "a person someone shared one recording with sees every recording in the workspace on the meetings page",
+    "by": "hand, 2026-12-19, after sync 2026-12-19 (upstream bba5fd088b)"
   }
 ]
