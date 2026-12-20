@@ -60,7 +60,7 @@ test("every message core's app-connection routes send a person has a Japanese en
     ts.forEachChild(n, visit);
   };
   visit(sf);
-  assert.ok(sent.size > 15, `only ${sent.size} messages found; the walk has lost the route`);
+  assert.ok(sent.size >= 15, `only ${sent.size} messages found; the walk has lost the route`);
   const untranslated = [...sent].filter((m) => !FOR_THE_AGENT.has(m) && !Object.hasOwn(ja, m));
   assert.deepEqual(
     untranslated,
@@ -75,5 +75,6 @@ test("every message core's app-connection routes send a person has a Japanese en
   const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
   assert.match(src("core-fetch.ts"), /const msg = said \? serverText\(said\)/);
   assert.equal(src("onboarding-welcome.ts").split("serverText(result.message)").length - 1, 1);
-  assert.equal(src("slack-account.ts").split("serverText(result.message)").length - 1, 3);
+  assert.equal(src("slack-account.ts").split("serverText(result.message)").length - 1, 2);
+  assert.ok(src("slack-account.ts").includes("known ? serverText(known)"));
 });

@@ -5,7 +5,7 @@ AMATE の要件 7 覧（物×処理×権限・画面一覧・設定項目・外�
 ## file
 
 - `config.json`: 頁の文と凡例。権限の列（誰と関係）は書かず、`export.ts` が `../../six-lists-grid.ts` から足す
-- `export.ts`: 正本から、頁に載せるデータ（`lists.json`・`steps.json`・`config.json`）を作る。行ごとの印（`PA`・`PV`・`XPV`）は外す。頁に出せない語が 1 つでも残れば、在りか（鍵を番号で書いた値の道、例 `.#0[3].#1`）と語の種類の名を並べて止まる（語の字面は鍵の名も含めて出さない）。`--page` は作った頁の file を同じ語で調べる。語の一覧はこの repo に置かず、`--words` で spec-qa の `targets/amate/private-words.json` を渡す（`../../private-words.ts` と同じ一覧と同じ照らし方）
+- `export.ts`: 正本から、頁に載せるデータ（`lists.json`・`steps.json`・`config.json`）を作る。行ごとの印（`PA`・`PV`・`XPV`）は外す。頁に出せない語が 1 つでも残れば、在りか（鍵を番号で書いた値の道、例 `.#0[3].#1`）と語の種類の名を並べて止まる（語の字面は鍵の名も含めて出さない）。`--page` は作った頁の file を同じ語で調べる。語の一覧は `--words` で渡す（`../../private-words.ts` と同じ一覧と同じ照らし方）
 
 ## 作り直し
 

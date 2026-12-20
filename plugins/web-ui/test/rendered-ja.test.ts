@@ -201,6 +201,14 @@ test("描画した画面に、訳し損ねた英語が残っていない", async
     if (path.startsWith("/api/scope-resources"))
       return Response.json({ files: [{ id: "f1", name: "報告.pdf", sizeBytes: 1, createdAt: at }], apps: [] });
     if (path.startsWith("/api/sessions")) return Response.json({ sessions: rows.sessions });
+    if (path.startsWith("/api/approval-grants"))
+      return Response.json({
+        grants: [
+          { id: "g1", covers: "共有ドライブの読み取り", scope: "session", createdAt: at, sessionId: "x1" },
+          { id: "g2", covers: "予定表への書き込み", scope: "always", createdAt: at },
+        ],
+        sessions: rows.sessions,
+      });
     if (path.startsWith("/api/webhooks")) return Response.json({ webhooks: rows.webhooks });
     if (path.startsWith("/api/skills")) return Response.json({ skills: rows.skills });
     if (path.startsWith("/api/crons")) return Response.json({ crons: rows.crons });

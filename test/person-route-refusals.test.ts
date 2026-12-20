@@ -533,7 +533,7 @@ test("a person without the agent's token cannot share a cron, and no copy reache
   });
   assert.deepEqual(await h.agent(bob, "POST", "/v1/share", share), {
     status: 403,
-    json: { error: "forbidden", message: "only the cron's owner can share it" },
+    json: { error: "forbidden", message: "only someone who manages this cron can share it" },
   });
   assert.deepEqual(await copies(), []);
   const shared = await h.agent(alice, "POST", "/v1/share", share);

@@ -16,6 +16,7 @@ import {
   renderAskResolutions,
   renderKeychainManifest,
   resolvedAsksSince,
+  unsharedCredentials,
   fileCredentialEnvironment,
   KeychainError,
   type Keychain,
@@ -38,7 +39,7 @@ import { testTenant } from "./support/test-tenant.ts";
 import { createPostgresReplayDedupe } from "../src/auth/replay-dedupe.ts";
 import { signRequest } from "../src/auth/source-auth.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
-import { signOffs } from "./support/signed-off-action.ts";
+import { sendApproved, signOffs } from "./support/signed-off-action.ts";
 
 const KEY = deriveConnectorKey("keychain-test-key");
 
@@ -515,6 +516,15 @@ describe("connectors are grantable like any keychain record", () => {
       scopeGrants: [],
     }).text;
     assert.doesNotMatch(md, /Alex|gmail|[a-f0-9]{16}/);
+    const turn = { actorId: "carol@x", keychainMembers: [{ id: "alex@x", displayName: "Alex" }] };
+    const view = { entriesByOwner: new Map(), connectorsByOwner };
+    const gmail = connectorsByOwner.get("alex@x")![0]!;
+    assert.deepEqual(unsharedCredentials(turn, view, new Set()), [
+      { owner: "Alex", service: "Google", handle: "connector:gmail.googleapis.com:default" },
+    ]);
+    assert.deepEqual(unsharedCredentials(turn, view, new Set([gmail.credentialId])), [], "shared here");
+    gmail.needsReconnect = true;
+    assert.deepEqual(unsharedCredentials(turn, view, new Set()), [], "a connector needing reconnect is not askable");
   });
 });
 
@@ -959,7 +969,7 @@ test("manifest: explains itself in a bare channel, lists credentials + protocol 
     scopeGrants: [],
   }).text;
   assert.match(empty, /## Credentials/);
-  assert.match(empty, /No credentials available/);
+  assert.match(empty, /No credentials currently shared with this conversation/);
   assert.doesNotMatch(empty, /Teammate keychains/);
   assert.ok(!empty.includes("/v1/keychain/grants"), "no chat-driven approval route");
 
@@ -1095,6 +1105,29 @@ test("manifest: own credentials need no grant but require explicit execution req
     scopeGrants: [],
   }).text;
   assert.doesNotMatch(channel, /Alice|npm|request-access/);
+
+  await k.save({ ownerId: "U1", service: "composio", secret: "project-key", envKey: "COMPOSIO_API_KEY" });
+  const view = { members: [{ id: "U1", displayName: "Alice" }], entriesByOwner: await k.listByOwners(["U1"]) };
+  const listed = unsharedCredentials({ actorId: "U2", keychainMembers: view.members }, view, new Set());
+  assert.deepEqual(
+    listed.map((c) => `${c.owner}/${c.service}`).sort(),
+    ["Alice/file-login", "Alice/github"],
+    "expired and backend credentials are not askable",
+  );
+  const counted = (unshared: number) =>
+    renderKeychainManifest({
+      scopeId: "channel:C1",
+      conversationKind: "channel",
+      actorId: "U1",
+      scopeGrants: [],
+      ...view,
+      unshared,
+    }).text;
+  assert.match(counted(1), /^1 credential is owned by someone here but not shared\..*GET \/v1\/keychain\/unshared/m);
+  assert.match(
+    counted(listed.length),
+    /^2 credentials are owned by people here but not shared\..*GET \/v1\/keychain\/unshared/m,
+  );
 });
 
 const SECRET = "keychain-route-secret".repeat(3);
@@ -1109,8 +1142,13 @@ describe("/v1/keychain routes (capability-authed)", () => {
 
   before(async () => {
     built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "kc-routes-")), signingSecret: SECRET }));
+    await built.directory.replace(
+      ["A_UNSHARED", "B_UNSHARED"].map((principalId) => ({ principalId, displayName: principalId, type: "internal" })),
+    );
     await built.directory.replaceChannels(
       [
+        { channelId: "C_UNSHARED", name: "unshared", isPrivate: false },
+        { channelId: "C_EXTERNAL", name: "external", isPrivate: false, isExternal: true },
         { channelId: "C_SECONDS", name: "seconds", isPrivate: false },
         { channelId: "C_BAD_EXP", name: "bad-exp", isPrivate: false },
         { channelId: "C7", name: "grants", isPrivate: false },
@@ -1120,6 +1158,8 @@ describe("/v1/keychain routes (capability-authed)", () => {
         { channelId: "C8", name: "file-grants", isPrivate: false },
       ],
       [
+        { channelId: "C_UNSHARED", principalId: "A_UNSHARED" },
+        { channelId: "C_EXTERNAL", principalId: "A_UNSHARED" },
         { channelId: "C_SECONDS", principalId: "U_SECONDS" },
         { channelId: "C_BAD_EXP", principalId: "U_BAD_EXP" },
         { channelId: "C7", principalId: "OWNER" },
@@ -1134,6 +1174,8 @@ describe("/v1/keychain routes (capability-authed)", () => {
     await built.directory.replaceGroups([
       { groupId: "G_CONN", principalId: "alex@conn" },
       { groupId: "G_CONN", principalId: "carol@conn" },
+      { groupId: "G_UNSHARED", principalId: "A_UNSHARED" },
+      { groupId: "G_UNSHARED", principalId: "B_UNSHARED" },
     ]);
     server = createServer(built.app, {
       ...testCore(built),
@@ -1208,6 +1250,54 @@ describe("/v1/keychain routes (capability-authed)", () => {
     assert.equal(claimed.status, "used");
     assert.ok(claimed.usedAt !== undefined);
     await assert.rejects(prepared.commit(), (e: KeychainError) => e.status === 410);
+  });
+
+  it("GET /v1/keychain/unshared lists current members' unshared credentials, metadata only", async () => {
+    const GROUP = scopeId("group", "G_UNSHARED");
+    const asc = await built.keychain!.save({
+      ownerId: "A_UNSHARED",
+      service: "app-store-connect",
+      secret: "asc-private-key",
+      envKey: "ASC_PRIVATE_KEY",
+      accountLabel: "Acme Apps",
+    });
+    await built.keychain!.save({ ownerId: "LEFT_UNSHARED", service: "npm", secret: "npm_out", envKey: "NPM_TOKEN" });
+    const keychainMembers = ["A_UNSHARED", "B_UNSHARED", "LEFT_UNSHARED"].map((id) => ({
+      id,
+      type: "internal" as const,
+      displayName: id === "A_UNSHARED" ? "Alice" : id,
+    }));
+    const unshared = async (actorId: string, scope: CapabilityClaims["scopeId"], extra: Partial<CapabilityClaims>) => {
+      const cap = await capFor(actorId, scope, { internalAudience: true, ...extra });
+      const res = await get("/v1/keychain/unshared", cap);
+      const text = await res.text();
+      assert.doesNotMatch(text, /asc-private-key|npm_out|Acme Apps/);
+      return res.status === 200 ? (JSON.parse(text) as { credentials: unknown[] }).credentials : res.status;
+    };
+    const listed = [{ owner: "Alice", service: "app-store-connect", handle: credentialHandle(asc) }];
+    assert.deepEqual(
+      await unshared("B_UNSHARED", GROUP, { keychainMembers }),
+      listed,
+      "someone who left is not listed",
+    );
+    assert.equal(await unshared("B_UNSHARED", GROUP, { keychainMembers, botActor: true }), 403);
+    assert.equal(await unshared("B_UNSHARED", GROUP, { keychainMembers, internalAudience: false }), 403);
+    assert.equal(await unshared("LEFT_UNSHARED", GROUP, { keychainMembers }), 403);
+    const channel = scopeId("channel", "C_UNSHARED");
+    assert.equal(await unshared("B_UNSHARED", channel, { keychainMembers }), 403);
+    assert.deepEqual(await unshared("A_UNSHARED", channel, { keychainMembers }), [
+      { ...listed[0], owner: "A_UNSHARED" },
+    ]);
+    assert.equal(await unshared("A_UNSHARED", scopeId("channel", "C_EXTERNAL"), { keychainMembers }), 403);
+    const OWN = personalScope("A_UNSHARED");
+    assert.deepEqual(await unshared("A_UNSHARED", OWN, {}), [{ ...listed[0], owner: "A_UNSHARED" }]);
+    assert.deepEqual(await unshared("A_UNSHARED", OWN, { ownerConnections: true }), [], "usable own logins");
+    const PERSONA = scopeId("persona", "P_UNSHARED");
+    await grantHere(asc.id, "A_UNSHARED", PERSONA, "standing", "upload builds");
+    assert.deepEqual(await unshared("B_UNSHARED", GROUP, { keychainMembers, personaScope: PERSONA }), []);
+    assert.deepEqual(await unshared("B_UNSHARED", GROUP, { keychainMembers }), listed);
+    await grantHere(asc.id, "A_UNSHARED", GROUP, "standing", "upload builds");
+    assert.deepEqual(await unshared("B_UNSHARED", GROUP, { keychainMembers }), [], "a grant here shares it");
   });
 
   it("a participant's granted connector is materialized under the host env var", async () => {
@@ -1375,21 +1465,19 @@ describe("/v1/keychain routes (capability-authed)", () => {
     assert.equal(saved.status, 200);
     const { credential } = (await saved.json()) as any;
     const path = `/v1/keychain/credentials/${credential.id}`;
-    const remove = (cap?: string, approved: Record<string, string> = {}) => {
-      const ts = Math.floor(Date.now() / 1000);
-      return fetch(`${base}${path}`, {
+    const ts = Math.floor(Date.now() / 1000);
+    const unsigned = () =>
+      fetch(`${base}${path}`, {
         method: "DELETE",
-        headers: cap
-          ? { "x-agent-capability": cap, ...approved }
-          : { "x-timestamp": String(ts), "x-signature": signRequest(SECRET, ts, `DELETE\n${path}\n`) },
+        headers: { "x-timestamp": String(ts), "x-signature": signRequest(SECRET, ts, `DELETE\n${path}\n`) },
       });
-    };
     const signedOff = async (actorId: string) => {
       const run = { ...liveRunClaims(actorId), sessionId: `dm:${actorId}` };
-      const approved = signOff.approve({ actorId, ...run }, { method: "DELETE", path, body: {} });
-      return remove(await capFor(actorId, undefined, run), approved);
+      const action = { method: "DELETE", path, body: {} };
+      const approved = signOff.approve({ actorId, ...run }, action);
+      return sendApproved(built.inProcessApi, await capFor(actorId, undefined, run), action, approved);
     };
-    assert.equal((await remove()).status, 401);
+    assert.equal((await unsigned()).status, 401);
     assert.equal((await signedOff("DEL_OTHER")).status, 404);
     const kept = (await (await get("/v1/keychain/credentials", await capFor("DEL_OWNER"))).json()) as any;
     assert.deepEqual(

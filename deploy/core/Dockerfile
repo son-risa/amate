@@ -40,7 +40,7 @@ COPY --from=wireproxy-build /out/wireproxy /usr/local/bin/wireproxy
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-COPY deploy/layers/amate/vendor/earendil-works-pi-ai-0.82.0-qm.5-amate.1.tgz ./deploy/layers/amate/vendor/
+COPY deploy/layers/amate/vendor/earendil-works-pi-ai-0.82.0-qm.7-amate.1.tgz ./deploy/layers/amate/vendor/
 COPY scripts/audit-prod.ts ./scripts/audit-prod.ts
 RUN npm ci --omit=dev --ignore-scripts && npm run audit:prod \
   && rm -rf /root/.npm /tmp/node-compile-cache

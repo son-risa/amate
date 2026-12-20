@@ -36,7 +36,9 @@ const save = async (admin: Page) => {
   await admin.settle();
 };
 const edit = async (admin: Page, row: number) => {
-  const buttons = [...admin.document.querySelectorAll<HTMLButtonElement>("#model-custom-provider-rows button")];
+  const buttons = [
+    ...admin.document.querySelectorAll<HTMLButtonElement>("#custom-providers .settings-row-action button"),
+  ];
   buttons.filter((b) => b.textContent!.trim() === "Edit")[row]!.click();
   await admin.settle();
 };
@@ -116,7 +118,7 @@ test("switching the protocol or the key check redraws whether google models are 
   admin.close();
 });
 
-test("the key column of the custom provider table is written in Japanese", async () => {
+test("each custom provider row says whether its key is set in Japanese", async () => {
   const admin = await mountPage(
     "/settings/models",
     {
@@ -131,8 +133,8 @@ test("the key column of the custom provider table is written in Japanese", async
     { setup: (window) => window.localStorage.setItem("language", "ja") },
   );
   await admin.settle();
-  const keys = [...admin.document.querySelectorAll("#model-custom-provider-rows tr")].map((row) =>
-    row.children[4]?.textContent?.trim(),
+  const keys = [...admin.document.querySelectorAll("#custom-providers .settings-row-note")].map((note) =>
+    note.textContent!.trim().split(" · ").at(-1),
   );
   assert.deepEqual(keys, ["設定済み（書き込み専用）", "なし"]);
   admin.close();

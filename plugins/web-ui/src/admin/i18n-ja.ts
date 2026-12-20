@@ -19,6 +19,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   Onboarding: "初期設定",
   General: "一般",
   "My spend": "自分の費用",
+  "My connections": "自分の接続",
   "Not ready": "未完了",
   "1. Model provider": "1. モデルプロバイダ",
   "Add the key QM will use for its base model.": "QM がベースモデルに使うキーを追加します。",
@@ -27,7 +28,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Create the QM app, install it, then add its bot and Socket Mode tokens.":
     "QM アプリを作成・インストールし、ボットと Socket Mode のトークンを追加します。",
   "Enter Slack tokens": "Slack トークンを入力",
-  "3. OAuth apps": "3. OAuth アプリ",
+  "4. OAuth apps": "4. OAuth アプリ",
   "Add Google, GitHub, Notion, or other OAuth clients to make those connectors available.":
     "Google・GitHub・Notion などの OAuth クライアントを追加すると、対応コネクタが使えるようになります。",
   "Configure OAuth apps": "OAuth アプリを設定",
@@ -725,6 +726,9 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Desktop notifications (experimental)": "デスクトップの通知（試験中）",
   "Offers the selected people desktop app notifications in web conversations they aren't viewing: mentions, approvals, and replies after long work. iPhone app notifications don't need this flag. Turning it off stops their desktop notifications at the next one; the prompt and setting disappear on their next page load.":
     "選んだ人が見ていない Web の会話で、メンション・承認・長い作業のあとの返事があったとき、デスクトップのアプリの通知を出せるようにします。iPhone のアプリの通知には、このフラグは要りません。オフにすると、次の通知からデスクトップの通知が止まります。通知の確認と設定は、その人が次にページを開いたときに消えます。",
+  "Bot-first sidebar": "ボット中心のサイドバー",
+  "Each bot opens a private main chat that delegates work to persistent sessions. Phone widths keep the sessions sidebar. Turning this off restores the ordinary sidebar on reload and ordinary chat behavior on the next turn. Trial: review by 2027-01-15 and remove the flag when the layout is settled.":
+    "ボットごとに自分だけのメインのチャットを開き、仕事は続けて動くセッションに任せます。スマートフォンの幅では、セッションのサイドバーのままです。オフにすると、再読み込みでいつものサイドバーに、次の番でいつものチャットの動きに戻ります。試しの旗です。2027-01-15 までに見直し、画面の形が決まったら旗を消します。",
   "Auto-pilot": "自動運転",
   "Shows the selected people's agent the auto-pilot skill and holds their code on the agent's computers until it is reviewed: a git push or an app publish from one is refused until a review of that exact content is recorded. With a steer decision rule saved, it also adds the guardrails that fit their current work to their agent's tool results. Applies on their next turn. Temporary, for rollout: by 2026-12-16 the flag is deleted and the hold applies to everyone.":
     "選んだ人のエージェントに自動運転のスキルを見せ、その人のコードをレビューが済むまでエージェントのコンピュータに留めます。そこからの git push やアプリの公開は、その内容そのもののレビューが記録されるまで断られます。舵取りの判断の規則が保存されていれば、その人のいまの仕事に合うガードレールも、エージェントの道具の結果に加えます。その人の次の番から効きます。展開のための一時的なフラグで、2026-12-16 までにフラグは消え、留め置きは全員に効きます。",
@@ -907,15 +911,15 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Cron runtime": "定期実行のランタイム",
   "Fallback runtime": "代わりのランタイム",
   "Subagent runtime": "サブエージェントのランタイム",
-  "Recall runtime": "記憶の呼び出しのランタイム",
   "Job's scope default": "ジョブのスコープの既定",
   "Child's scope default": "子のスコープの既定",
   "Built-in fallback": "組み込みの代わり",
+  "Built-in rotation": "組み込みの順番",
   "Off — newest facts (recency)": "オフ（新しい事実を使う）",
   "Recall uses the newest facts when no model is selected, the saved model is unavailable, or an embedding call fails.":
     "モデルを選んでいないとき、保存したモデルが使えないとき、埋め込みの呼び出しに失敗したときは、新しい事実を使います。",
-  "Embedding model verified. Select it under Models → Recall runtime.":
-    "埋め込みのモデルを検証しました。「モデル」の「記憶の呼び出しのランタイム」で選んでください。",
+  "Embedding model verified. Select it under Models → Recall.":
+    "埋め込みのモデルを検証しました。「モデル」の「記憶の呼び出し」で選んでください。",
   "Model verified and enabled with organization credentials. Personal-key access may differ.":
     "組織の認証情報でモデルを検証して有効化しました。個人キーでのアクセスは異なる場合があります。",
   "Retries a turn or compaction when the model refuses it or is unavailable.":
@@ -1586,6 +1590,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Run test": "試験を実行",
   Session: "セッション",
   "Set up Slack": "Slack を設定",
+  "Set up Microsoft Teams": "Microsoft Teams を設定",
   "Sharing posture": "共有の姿勢",
   "Skill packs": "スキルパック",
   "(configured)": "（設定済み）",
@@ -2050,4 +2055,181 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "紐づけるには、その Slack チャンネルのメンバーである必要があります。",
   "body is { subject: string, apply?: boolean, tenant?: string }; omit apply to preview, omit tenant for every workspace":
     "本文は { subject: string, apply?: boolean, tenant?: string } の形にしてください。下見なら apply を省き、すべてのワークスペースなら tenant を省きます",
+  "Default models": "既定のモデル",
+  "The model each kind of work uses unless someone picks another.":
+    "誰かが別のモデルを選ばない限り、仕事の種類ごとに使うモデルです。",
+  "The default model for conversations.": "会話に使う既定のモデルです。",
+  "Frequent crons": "頻繁な定期実行",
+  "Crons that run more than once a day. Unset, each uses its job's scope default.":
+    "1 日に 2 回以上動く定期実行です。未設定なら、それぞれジョブのスコープの既定を使います。",
+  Subagents: "サブエージェント",
+  "Unset, each subagent uses its child scope's default.":
+    "未設定なら、各サブエージェントは子のスコープの既定を使います。",
+  Fallback: "代わり",
+  "A turn retries on this model when its provider fails. Unset, there is no fallback.":
+    "プロバイダが失敗したとき、ターンをこのモデルでやり直します。未設定なら、代わりはありません。",
+  "Memory and history": "記憶と履歴",
+  "How a chat finds saved facts and how much of its history each turn keeps.":
+    "会話が保存した事実をどう探すか、各ターンが履歴をどれだけ残すかを決めます。",
+  Recall: "記憶の呼び出し",
+  "Recall model": "記憶の呼び出しのモデル",
+  "Model gateway": "モデルゲートウェイ",
+  "Models people can pick": "選べるモデル",
+  "Any model this deployment can run. It joins the end of the list.":
+    "このデプロイで動かせるモデルならどれでも追加できます。一覧の最後に加わります。",
+  "No models enabled": "有効なモデルはありません",
+  "Empty, the picker shows the built-in set.": "空なら、選択肢には組み込みのモデルを出します。",
+  "OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini and Ollama endpoints. Their models join the pickers on this page.":
+    "OpenAI Chat Completions・OpenAI Responses・Anthropic Messages・Google Gemini・Ollama のエンドポイントです。そのモデルは、このページの選択肢に加わります。",
+  "Key set (write-only)": "設定済み（書き込み専用）",
+  "No key": "なし",
+  "Search scopes": "スコープを検索",
+  "No matching scopes.": "一致するスコープはありません。",
+  "Type to narrow the list.": "入力して一覧を絞り込んでください。",
+  "Where QM’s bot lives.": "QM のボットがいる場所です。",
+  "Whether the agent answers in Slack rooms that include people from outside the organization.":
+    "組織の外の人がいる Slack のルームで、エージェントが返事をするかどうかです。",
+  "Add QM to your workspace so people can mention it in channels and message it directly.":
+    "QM をワークスペースに追加すると、チャンネルでメンションしたり、直接メッセージを送ったりできます。",
+  "Create a Slack app from QM’s manifest and paste its two tokens. People can then mention QM in channels and message it directly.":
+    "QM のマニフェストから Slack アプリを作り、2 つのトークンを貼り付けます。その後、チャンネルで QM にメンションしたり、直接メッセージを送ったりできます。",
+  "How QM shows up": "Slack での QM の見え方",
+  "What the bot posts and reacts with in Slack.": "ボットが Slack で投稿するものと、付けるリアクションです。",
+  "Connect Slack": "Slack に接続",
+  "Use your own Slack app instead": "代わりに自分の Slack アプリを使う",
+  "Replace this Slack app": "この Slack アプリを置き換える",
+  "To switch back to the QM app, disconnect here first, then choose Connect Slack.":
+    "QM のアプリに戻すには、まずここで接続を解除し、Slack に接続 を選んでください。",
+  "Create the app from QM’s manifest": "QM のマニフェストからアプリを作成",
+  "Choose your company workspace, review the permissions and click {0}. The manifest sets up the bot, message events, buttons and Socket Mode.":
+    "会社のワークスペースを選び、権限を確かめて {0} を押します。ボット・メッセージのイベント・ボタン・Socket Mode は、マニフェストが設定します。",
+  "Install it to your workspace": "ワークスペースにインストール",
+  "In {0}, click {1} and approve access. Copy the {2}, which starts with {3}.":
+    "{0} で {1} を押し、アクセスを承認します。{2}（{3} で始まるもの）をコピーします。",
+  "Make an app-level token": "アプリレベルトークンを作る",
+  "In {0}, click {1}. Name it {2}, add {3} and copy the token, which starts with {4}.":
+    "{0} で {1} を押します。名前を {2} にし、{3} を足して、トークン（{4} で始まるもの）をコピーします。",
+  "Paste both tokens": "2 つのトークンを貼り付け",
+  "They must come from the same app. QM checks them before it connects.":
+    "どちらも同じアプリのものが要ります。QM は接続する前に確かめます。",
+  "Discord server": "Discord サーバ",
+  "Connect one Discord bot to one server for this tenant. Token values are write-only and never displayed.":
+    "このテナントでは、1 つの Discord ボットを 1 つのサーバに接続します。トークンの値は書き込み専用で、表示されることはありません。",
+  "Connect Discord": "Discord に接続",
+  "Paste a bot token, server ID, and the users to link to connect Discord.":
+    "Discord に接続するには、ボットのトークン・サーバ ID・紐づけるユーザを貼り付けます。",
+  "Setup instructions": "設定の手順",
+  "Create a Discord application and bot in the Discord Developer Portal.":
+    "Discord Developer Portal で、Discord のアプリケーションとボットを作ります。",
+  "Enable {0}. Server Members Intent is not required when each linked user is fetched by ID.":
+    "{0} を有効にします。紐づけたユーザを 1 人ずつ ID で取得するので、Server Members Intent は要りません。",
+  "Invite the bot to exactly one server for this tenant, then copy the bot token and server ID.":
+    "このテナント用に、ボットをちょうど 1 つのサーバに招待し、ボットのトークンとサーバ ID をコピーします。",
+  "Link each Discord user ID to an existing QM email. In Discord, enable Developer Mode and use Copy User ID.":
+    "Discord の各ユーザ ID を、既存の QM のメールアドレスに紐づけます。Discord で Developer Mode を有効にし、Copy User ID を使います。",
+  "Save below. Later link changes do not require re-entering the token while the server stays the same.":
+    "下で保存します。サーバが同じなら、後で紐づけを変えるときにトークンを入れ直す必要はありません。",
+  "Bot token": "ボットのトークン",
+  "Discord bot token": "Discord のボットのトークン",
+  "Server ID": "サーバ ID",
+  "Discord server ID": "Discord のサーバ ID",
+  "Linked users": "紐づけたユーザ",
+  "A Discord user ID links to one existing QM email.":
+    "Discord のユーザ ID 1 つを、既存の QM のメールアドレス 1 つに紐づけます。",
+  "Discord user ID": "Discord のユーザ ID",
+  "QM email": "QM のメールアドレス",
+  "Remove link": "紐づけを外す",
+  "+ Link a user": "+ ユーザを紐づける",
+  Stopped: "停止中",
+  "Leave blank to keep current token": "空欄なら今のトークンを使い続けます",
+  "Save Discord settings": "Discord の設定を保存",
+  "Failed to load Discord setup.": "Discord の設定を読み込めませんでした。",
+  "Saving Discord settings…": "Discord の設定を保存しています…",
+  "Connecting Discord…": "Discord に接続しています…",
+  "Discord setup failed.": "Discord の設定に失敗しました。",
+  "Discord settings saved.": "Discord の設定を保存しました。",
+  "Disconnect Discord for this tenant? QM will stop replying in that Discord server.":
+    "このテナントの Discord との接続を解除しますか？QM はその Discord サーバで返事をしなくなります。",
+  "Disconnecting Discord…": "Discord との接続を解除しています…",
+  "Disconnect failed.": "接続の解除に失敗しました。",
+  "Discord disconnected.": "Discord との接続を解除しました。",
+  "Loading Discord setup": "Discord の設定を読み込み中",
+  "Checking the current tenant configuration…": "テナントの今の設定を確かめています…",
+  "Your Teams bot": "あなたの Teams ボット",
+  "Not connected": "未接続",
+  "Follow the steps below to give this workspace its own Teams bot.":
+    "下の手順に沿って、このワークスペース専用の Teams ボットを用意します。",
+  "Change bot": "ボットを変更",
+  "Setup steps": "設定の手順",
+  "Bot {0} in Microsoft organization {1}.": "ボット {0}（Microsoft の組織 {1}）。",
+  "Available once this deployment has a public URL.": "このデプロイに公開 URL ができると表示されます。",
+  "Directory (tenant) ID": "ディレクトリ（テナント）ID",
+  "Bot ID": "ボット ID",
+  "leave empty to keep the current secret": "空欄なら今のシークレットを使い続けます",
+  "Verify and connect": "確かめて接続",
+  "Create your bot.": "ボットを作ります。",
+  "Sign in to the": "Microsoft の組織の管理者として",
+  "as an admin of your Microsoft organization, open": "にログインし、",
+  "and choose": "を開いて",
+  ". Name it after your agent.": "を選びます。名前はエージェントに合わせます。",
+  Under: "画面の",
+  ", pick": "で",
+  ", paste this address and choose": "を選び、下のアドレスを貼り付けて次を押します:",
+  "Under {0}, create a secret and copy it. Microsoft shows it only once.":
+    "{0} でシークレットを作り、コピーします。Microsoft が表示するのは 1 回だけです。",
+  "Copy the bot ID from the bot's page or the browser address bar.":
+    "ボット ID を、ボットのページかブラウザのアドレスバーからコピーします。",
+  "{0} on the {1} page.": "{0}。{1} のページにあります。",
+  "Find your directory (tenant) ID": "ディレクトリ（テナント）ID を探します",
+  "Connect the bot to this workspace.": "ボットをこのワークスペースに接続します。",
+  "Paste the three values below and choose": "下の 3 つの値を貼り付けて",
+  ". QM checks them with Microsoft before saving.": "を押します。QM は保存する前に Microsoft で確かめます。",
+  "Add the app to Teams.": "アプリを Teams に追加します。",
+  "Download the app below once the bot is connected. It already carries your bot, your branding and the permission to read messages in the teams and chats it is added to, so QM can follow conversations and join in when it can help. In the":
+    "ボットを接続したら、下からアプリをダウンロードします。アプリにはボット・ブランド・追加されたチームとチャットのメッセージを読む権限が入っているので、QM は会話を追い、役に立てるときに加われます。",
+  ", open": "で",
+  "and choose the downloaded file. If uploads are blocked, turn on":
+    "を開き、ダウンロードしたファイルを選びます。アップロードが止められている場合は、次をオンにします:",
+  ". Download and upload again whenever you change the bot.":
+    "。ボットを変えたら、そのたびにダウンロードとアップロードをやり直します。",
+  "Download the Teams app": "Teams アプリをダウンロード",
+  "{0} In Teams, open {1}, add the app, send it a direct message, then add it to a team and mention it in a channel.":
+    "{0} Teams で {1} を開いてアプリを追加し、ダイレクトメッセージを送ります。その後、チームに追加してチャンネルでメンションします。",
+  "Try it.": "試します。",
+  "Sign your employees in with Microsoft.": "社員が Microsoft でログインできるようにします。",
+  ", open the registration whose application ID matches your bot ID.":
+    "で、アプリケーション ID がボット ID と一致する登録を開きます。",
+  ", add a": "で",
+  "platform with this redirect URI:": "プラットフォームを追加し、次のリダイレクト URI を設定します:",
+  "Under {0}, add the optional ID token claims {1} and {2}. QM only trusts an email address Microsoft confirms your organization owns.":
+    "{0} で、任意の ID トークンのクレーム {1} と {2} を追加します。QM が信頼するのは、組織が持つと Microsoft が確かめたメールアドレスだけです。",
+  "Ask whoever runs this QM deployment to switch sign-in to Microsoft for your directory and limit it to your email domain. People outside that domain are refused.":
+    "この QM のデプロイを運用している人に、あなたのディレクトリのログインを Microsoft に切り替え、あなたのメールのドメインに限るよう頼みます。そのドメインの外の人は拒否されます。",
+  "Failed to load Microsoft Teams status.": "Microsoft Teams の状態を読み込めませんでした。",
+  "Enter both the directory (tenant) ID and the bot ID.":
+    "ディレクトリ（テナント）ID とボット ID の両方を入力してください。",
+  "Checking these details with Microsoft…": "Microsoft でこの内容を確かめています…",
+  "Microsoft Teams validation failed.": "Microsoft Teams での確認に失敗しました。",
+  "Connected. Download the Teams app below and add it to Teams.":
+    "接続しました。下から Teams アプリをダウンロードし、Teams に追加してください。",
+  "Disconnect Microsoft Teams? QM stops answering in Teams until you connect a bot again.":
+    "Microsoft Teams との接続を解除しますか？ボットをもう一度接続するまで、QM は Teams で返事をしません。",
+  "Microsoft Teams disconnected.": "Microsoft Teams との接続を解除しました。",
+  "Discord tenant administration is not available on this deployment.":
+    "このデプロイでは Discord のテナント管理を使えません。",
+  "Discord accounts are linked in the Discord settings, which check the server and the member":
+    "Discord のアカウントは Discord の設定で紐づけます。そこでサーバとメンバーを確かめます",
+  "Another workspace is already connected to this Microsoft organization.":
+    "この Microsoft の組織には、別のワークスペースがすでに接続されています。",
+  "Paste the bot's client secret.": "ボットのクライアントシークレットを貼り付けてください。",
+  "Discord rejected the bot token. Save a new token.":
+    "Discord がボットのトークンを拒否しました。新しいトークンを保存してください。",
+  "Enable Message Content Intent, then save the bot token again.":
+    "Message Content Intent を有効にしてから、ボットのトークンをもう一度保存してください。",
+  "Reinstall this bot in the configured server, then save the token again.":
+    "設定したサーバにこのボットを入れ直してから、トークンをもう一度保存してください。",
+  "Install this bot in the configured server, then save the token again.":
+    "設定したサーバにこのボットを入れてから、トークンをもう一度保存してください。",
+  "Register your own Teams bot, connect it here, and add the generated app to Teams.":
+    "自分の Teams ボットを登録してここでつなぎ、作られたアプリを Teams に追加します。",
 } satisfies Record<string, string>);

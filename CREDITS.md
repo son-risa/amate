@@ -7,7 +7,7 @@ AMATE は QM の改変版です。この repository のソースの大半は QM 
 ## QM: the engine AMATE is built on
 
 - Project: https://github.com/yc-software/qm
-- Based on: upstream commit `690a3593413da2d697dd1d8de62eeca57c5ad9e4`
+- Based on: upstream commit `bba5fd088bf613f890eee9b0360be99b8beea081`
 - License: MIT
 - What AMATE changes: the organization layer under `deploy/layers/amate/`, the requirement ledger under `.vicara/`, and changes to core, plugins, CLI, tests and documents. Files that were not changed are as upstream published them.
 
@@ -47,7 +47,7 @@ Runtime and development dependencies are npm packages recorded in `package.json`
 
 ## pi-ai (bundled)
 
-`vendor/pi-ai/` and `deploy/layers/amate/vendor/earendil-works-pi-ai-0.82.0-qm.5-amate.1.tgz` contain a patched build of pi-ai 0.82.0 ([earendil-works/pi](https://github.com/earendil-works/pi), `packages/ai`). pi-ai is under the MIT License:
+`vendor/pi-ai/` and `deploy/layers/amate/vendor/earendil-works-pi-ai-0.82.0-qm.7-amate.1.tgz` contain a patched build of pi-ai 0.82.0 ([earendil-works/pi](https://github.com/earendil-works/pi), `packages/ai`). pi-ai is under the MIT License:
 
 ```text
 MIT License

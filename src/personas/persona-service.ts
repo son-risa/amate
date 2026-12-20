@@ -31,7 +31,6 @@ import {
 import { ambientTenant, type Tenant } from "../tenants/context.ts";
 import { resolveBranding } from "../resolution/branding.ts";
 import { MAX_BRIEF_CHARS, suggestPersona, type PersonaSuggestion, type SuggestModel } from "./persona-suggest.ts";
-import { routePersona } from "./persona-route.ts";
 import { personaAccessRefusal } from "../surfaces/refusals.ts";
 import { translator } from "../util/i18n.ts";
 
@@ -105,7 +104,6 @@ export interface PersonaService {
     brief: unknown,
     onlyScopes?: readonly ScopeId[],
   ): Promise<PersonaResult<PersonaSuggestion>>;
-  route(tenant: Tenant, principalId: string, draft: unknown): Promise<PersonaResult<{ personaId: string | null }>>;
   fillMissingIcons(tenant: Tenant): Promise<number>;
   update(principalId: string, id: string, input: unknown): Promise<PersonaResult<PersonaView>>;
   remove(
@@ -244,7 +242,6 @@ export function createPersonaService(deps: {
   brandingDefault?: OrgBranding;
   settingModelId?: (scope: ScopeId) => Promise<string | undefined>;
   suggestModel?: SuggestModel;
-  routeModel?: SuggestModel;
   hasApp?: (personaId: string) => Promise<boolean>;
 }): PersonaService {
   const { store } = deps;
@@ -434,12 +431,6 @@ export function createPersonaService(deps: {
           botNames: bots.map((bot) => bot.name),
         }),
       };
-    },
-    async route(tenant, principalId, draft) {
-      if (typeof draft !== "string" || !draft.trim()) return { status: "invalid", message: "draft required" };
-      const grantees = await granteeScopes(principalId, undefined, tenant);
-      const bots = grantees.length ? await store.summariesFor(tenant, grantees) : [];
-      return { status: "ok", value: { personaId: await routePersona(deps.routeModel, draft, bots) } };
     },
     async fillMissingIcons(tenant) {
       let filled = 0;

@@ -125,6 +125,7 @@ test("a message another member puts into a running turn records that member, not
     const live = await heldTurn(built, () => built.app.turn(request("owner", "@QM まとめて")));
     const steer = (text: string, actor: { externalId: string; displayName?: string }, viewer?: string) =>
       built.app.signalRun(
+        testTenant,
         live.runId,
         { kind: "steer", text, request: { ...request(actor.externalId, text), actor } },
         viewer,
@@ -176,7 +177,7 @@ test("a message another member puts into a running turn without a request still 
   try {
     const live = await heldTurn(built, () => built.app.turn(request("owner", "@QM まとめて")));
     assert.equal(
-      (await built.app.signalRun(live.runId, { kind: "steer", text: "割り込みます" }, "member")).accepted,
+      (await built.app.signalRun(testTenant, live.runId, { kind: "steer", text: "割り込みます" }, "member")).accepted,
       true,
     );
     assert.equal(((await live.finish()) as { status: string }).status, "ok");
@@ -215,7 +216,12 @@ test("a reader of a public channel who puts a message into its running turn is r
         origin: { kind: "human" as const },
       }),
     );
-    const sent = await built.app.signalRun(live.runId, { kind: "steer", text: "横から失礼します" }, "member");
+    const sent = await built.app.signalRun(
+      testTenant,
+      live.runId,
+      { kind: "steer", text: "横から失礼します" },
+      "member",
+    );
     assert.equal(sent.accepted, true);
     assert.equal(((await live.finish()) as { status: string }).status, "ok");
     const session = await built.sessions.getByThread(conversation.threadRef);
@@ -275,7 +281,7 @@ test("a message another member put in without a request is replayed under their 
   try {
     const live = await heldTurn(built, () => built.app.turn(request("owner", "@QM まとめて")), false);
     assert.equal(
-      (await built.app.signalRun(live.runId, { kind: "steer", text: "割り込みます" }, "member")).accepted,
+      (await built.app.signalRun(testTenant, live.runId, { kind: "steer", text: "割り込みます" }, "member")).accepted,
       true,
     );
     exercise = async () => {};

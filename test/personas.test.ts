@@ -33,6 +33,7 @@ import { resolveCapabilityDestination } from "../src/api/capability-destination.
 import { createMockAgent } from "./support/mock-agent.ts";
 import { ambientTenant, withTenant } from "../src/tenants/context.ts";
 import { TEST_TENANT } from "./support/test-tenant-id.ts";
+import type { TurnExtra } from "./support/turn-extra.ts";
 
 const ALICE = "U_ALICE";
 const BOB = "U_BOB";
@@ -231,7 +232,7 @@ test("skills written into a persona show for everyone with a role on it, and nob
   await built.app.updateOwnedSkill(skill!.id, ALICE, { body: "Check tests last." }, { personAuthority: true });
   assert.equal(await sees(BOB), true);
   const person = { origin: { kind: "human" as const } };
-  const ask = async (who: string, text: string, as: Partial<TurnRequest> = person, thread = "plain") =>
+  const ask = async (who: string, text: string, as: TurnExtra = person, thread = "plain") =>
     (
       await built.app.turn({
         surface: "test",
@@ -387,6 +388,9 @@ test("a consulted bot's service grant reaches the turn, but a reader consulting 
   const allow = await request(BOB);
   assert.ok((await built.app.turn({ ...allow, text: "!sysprompt" })).reply?.includes(service));
   assert.match(await failedTurnError(built, allow), /credential handle is not available/);
+  const relayOwner = { scopeId: scopeId("personal", ALICE), role: "owner" as const };
+  ok(await personas.setAccess(ALICE, relay.id, [relayOwner]));
+  assert.equal((await built.app.turn({ ...(await request(BOB)), text: "!sysprompt" })).status, "refused");
 });
 
 const ownerOf = (who: string) => ({ scopeId: scopeId("personal", who), role: "owner" as const });
@@ -1286,7 +1290,7 @@ test("a channel's grant follows its members, and a persona's own Slack app answe
   ok(await personas.setAccess(ALICE, ada.id, [owner, { scopeId: "channel:C_LAB", role: "read" }]));
   const author = { id: "U_ADA", account: `persona:${ada.id}`, surface: "slack" as const };
   const origin = { surfaceOrigin: { author, workspace: "T1", audience: "internal" as const }, personaId: ada.id };
-  const dm = (who: string, extra: Partial<TurnRequest> = {}) => {
+  const dm = (who: string, extra: TurnExtra = {}) => {
     const conversation = { kind: "dm" as const, threadRef: `dm:D_${who}` };
     return built.app.turn({
       surface: "slack",
@@ -1310,7 +1314,7 @@ test("a channel's grant follows its members, and a persona's own Slack app answe
   assert.equal((await dm(BOB, stop)).refusalKind, "persona_access");
   await holdThread(built.runs, `dm:D_${BOB}`);
   assert.equal((await dm(BOB, stop)).stopped, true);
-  const followUp = (who: string, channel: string, through: Partial<TurnRequest> = {}) =>
+  const followUp = (who: string, channel: string, through: TurnExtra = {}) =>
     dm(who, { conversation: { kind: "channel", threadRef: `ch:${channel}:1.0` }, text: "and then?", ...through });
   assert.deepEqual(
     [
@@ -1432,36 +1436,6 @@ test("a brief suggests a name, description and emoji, and anything the model get
   } finally {
     await new Promise<void>((r) => server.close(() => r()));
   }
-});
-
-test("a draft is routed only to a bot its sender can use", async () => {
-  let pick: string | null = "b1";
-  const listings: string[] = [];
-  const { personas } = setup({
-    agent: {
-      ...createMockAgent(),
-      oneShot: async (_system: string, prompt: string) => {
-        listings.push(prompt);
-        return JSON.stringify({ bot: pick });
-      },
-    },
-  });
-  const icon = { kind: "emoji", value: "🧭" };
-  const atlas = ok(await personas.create(ALICE, { name: "Atlas", description: "Books travel", icon }));
-  ok(await personas.create(BOB, { name: "Ledger", description: "Files expenses", icon }));
-  const route = async (draft: unknown) => {
-    const result = await personas.route(testTenant, ALICE, draft);
-    return result.status === "ok" ? result.value.personaId : result.status;
-  };
-  assert.equal(await route("book me a flight"), atlas.id);
-  assert.equal(listings.length, 1);
-  assert.ok(listings[0]!.includes("Atlas: Books travel") && listings[0]!.includes("book me a flight"));
-  assert.ok(!listings[0]!.includes("Ledger"), "another person's bot is never offered");
-  pick = "b2";
-  assert.equal(await route("file my expenses"), null);
-  pick = null;
-  assert.equal(await route("what's the weather"), null);
-  assert.equal(await route(" "), "invalid");
 });
 
 test("a persona created without an icon gets one picked, and a model outage never blocks creation", async () => {

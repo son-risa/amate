@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { LRUCache } from "lru-cache";
 import { signedHeaders, withSourceAuthNonce } from "../../chassis/src/core-client.ts";
 import { isTenantId } from "../../chassis/src/tenant.ts";
+import { htmlLang, translatorFor, type Translate } from "./i18n.ts";
 import { open, seal } from "./session.ts";
 
 interface AppTarget {
@@ -38,7 +39,7 @@ export interface AppHandoffDeps {
   signOut(res: ServerResponse): void;
   signInApp(res: ServerResponse, who: { sub: string; name?: string; t: string }): void;
   page(res: ServerResponse, status: number, html: string): void;
-  errorHtml(detail: string): string;
+  errorHtml(t: Translate, lang: string, detail: string): string;
 }
 
 const HANDOFF_TTL_S = 60;
@@ -111,6 +112,11 @@ export function createAppHandoff(deps: AppHandoffDeps) {
     return tenant ? { tenant, host: hostName(url.host), origin: url.origin } : null;
   }
 
+  function errorPage(req: IncomingMessage, detail: string): string {
+    const t = translatorFor(req.headers["accept-language"]);
+    return deps.errorHtml(t, htmlLang(req.headers["accept-language"]), t(detail));
+  }
+
   return {
     async pin(returnTo: string): Promise<string | undefined> {
       const url = new URL(returnTo, shared);
@@ -124,7 +130,7 @@ export function createAppHandoff(deps: AppHandoffDeps) {
       const tenant = await deps.lookup(host);
       const claims = tenant ? openHandoff(url.searchParams.get("token"), deps.handoffKey, tenant, host) : null;
       if (!claims || !(await deps.claim(claims.jti))) {
-        deps.page(res, 400, deps.errorHtml("sign-in link expired or already used"));
+        deps.page(res, 400, errorPage(req, "sign-in link expired or already used"));
         return true;
       }
       deps.signInApp(res, claims);
@@ -135,7 +141,7 @@ export function createAppHandoff(deps: AppHandoffDeps) {
     async start(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
       const to = url.searchParams.get("to") ?? "";
       const app = await target(to);
-      if (!app) return deps.page(res, 400, deps.errorHtml("unknown app address"));
+      if (!app) return deps.page(res, 400, errorPage(req, "unknown app address"));
       const session = deps.session(req);
       if (!session || session.appOnly || session.t !== app.tenant) {
         deps.signOut(res);

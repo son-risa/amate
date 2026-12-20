@@ -20,6 +20,7 @@ import { hashId } from "../../util/crypto.ts";
 import type { PersonaForTurn } from "../../personas/persona-service.ts";
 import { deliveryMenu } from "./prompt-blocks.ts";
 import type { OrchestratorDeps, OrchestratorInput } from "./types.ts";
+import { surfaceClient } from "../../../plugins/chassis/src/client-surface.ts";
 
 export const MAX_AUTO_ATTACHMENT_SCREEN_BYTES = 12_000;
 
@@ -51,6 +52,7 @@ const GATED_SKILLS: Readonly<Record<string, { provider: string; appConnection?: 
   "google-drive-sheets": { provider: "google", appConnection: true },
   "google-workspace": { provider: "google", appConnection: true },
   linear: { provider: "linear", appConnection: true },
+  "microsoft-365": { provider: "microsoft" },
   "morning-digest": { provider: "x" },
   "outlook-mail": { provider: "microsoft" },
   "auto-pilot": "review-gate",
@@ -202,8 +204,9 @@ function principalAssertion(p: Principal): ActorAssertion {
 export function replayableRequest(input: OrchestratorInput): TurnRequest {
   const c = input.conversation;
   return {
-    surface: input.surface ?? "unknown",
+    ...surfaceClient(input.surface ?? "unknown", input.clientSurface),
     ...(input.surfaceOrigin ? { surfaceOrigin: input.surfaceOrigin } : {}),
+    ...(input.typedOn ? { typedOn: input.typedOn } : {}),
     ...(input.personaId ? { personaId: input.personaId } : {}),
     ...(input.sessionSenderId ? { sessionSenderId: input.sessionSenderId } : {}),
     ...(input.delegatingRunId ? { delegatingRunId: input.delegatingRunId } : {}),
@@ -253,9 +256,9 @@ export function replayableRequest(input: OrchestratorInput): TurnRequest {
 }
 
 export function approvalGrantId(
-  grant: Pick<CommandApprovalGrant, "actorId" | "command" | "scope" | "sessionId" | "approvalKey">,
+  grant: Pick<CommandApprovalGrant, "actorId" | "scope" | "sessionId" | "approvalKey">,
 ): string {
-  return hashId([grant.actorId, grant.scope, grant.sessionId ?? "*", grant.approvalKey ?? grant.command], 24);
+  return hashId([grant.actorId, grant.scope, grant.sessionId ?? "*", grant.approvalKey], 24);
 }
 
 function candidateKey(target: string, audienceScopeId: ScopeId): string {
@@ -370,7 +373,10 @@ export function deliveryCandidatesFor(
 
 export function resolveTurnDelivery(turn: {
   deps: Pick<OrchestratorDeps, "signingSecret" | "apiBaseUrl">;
-  input: OrchestratorInput;
+  input: Pick<
+    OrchestratorInput,
+    "surface" | "deliveryTarget" | "deliveryCandidates" | "surfaceOrigin" | "surfaceTools" | "origin"
+  >;
   scopeId: ScopeId;
   persona: PersonaForTurn | null;
 }) {

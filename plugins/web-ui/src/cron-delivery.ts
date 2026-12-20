@@ -1,5 +1,6 @@
 import { isOrgScope, orgDisplayName } from "../../chassis/src/app-access.ts";
 import { html, nothing, type TemplateResult } from "lit";
+import { canReconfigureCron } from "../../chassis/src/cron";
 import { Plus } from "lucide";
 import type { CronView } from "./crons";
 import { avatarTpl } from "./ui";
@@ -95,7 +96,7 @@ export function cronDeliveryList(
     )}
     ${shares.map((g) => deliveryRow(granteeName(g.scope), g.permission === "write" ? t("Can view and edit") : t("Can view")))}
     ${
-      mine
+      mine && canReconfigureCron(c)
         ? html`<button class="cron-delivery-add" type="button" @click=${onAdd}>
             ${icon(Plus, 15)}<span>${t("Add people")}</span>
           </button>`

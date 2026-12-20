@@ -140,6 +140,9 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Admin access could not be checked. Please try again.": "管理者権限を確認できませんでした。もう一度お試しください。",
   "This account does not have admin access.": "このアカウントには管理者権限がありません。",
   "Sign-in is temporarily unavailable. Please try again.": "ログインは一時的に利用できません。もう一度お試しください。",
+  "workspace choice expired, please sign in again": "組織の選択が期限切れになりました。もう一度ログインしてください。",
+  "sign-in link expired or already used": "ログインのリンクが期限切れか、既に使用済みです。",
+  "unknown app address": "このアプリのアドレスは登録されていません。",
   "Still signed in": "まだログインしています",
   "Use Sign out from the account menu to end this session.":
     "このセッションを終えるには、アカウントのメニューの「ログアウト」を使ってください。",
@@ -163,4 +166,19 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "You signed in, but this account isn't a member of this workspace.":
     "ログインはできましたが、このアカウントはこの組織のメンバーではありません。",
   "Ask an admin of this workspace to add you.": "この組織の管理者に、追加を頼んでください。",
+  "This account can't open that company's workspace": "このアカウントでは、その会社の組織を開けません",
+  "The link you followed is for a company this account isn't a member of.":
+    "開いたリンクは、このアカウントがメンバーでない会社のものです。",
+  "Sign out": "ログアウト",
+  "Sign out, then open the link again to sign in as a member of that company.":
+    "ログアウトしてからもう一度リンクを開き、その会社のメンバーとしてログインしてください。",
+  "If you expected access, ask someone in that company's workspace to add you.":
+    "使えるはずの場合は、その会社の組織の人に追加を頼んでください。",
+  "Open in QM": "QM で開く",
+  "Open {host} in QM": "{host} を QM で開く",
+  "This points the QM iPhone app at this workspace. QM asks you to confirm before it switches.":
+    "QM の iPhone アプリの接続先をこの組織にします。切り替える前に QM が確認します。",
+  "Get the app": "アプリを入手",
+  "Nothing happened? Install the QM iPhone app, then come back here and tap Open in QM.":
+    "何も起きない場合は、QM の iPhone アプリを入れてからここに戻り、「QM で開く」をタップしてください。",
 } satisfies Record<string, string>);

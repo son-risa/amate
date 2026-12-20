@@ -109,6 +109,10 @@ const UNTRANSLATABLE_REASONS = new Map([
     "not in the catalog, so the page shows the fixed sentence; the raw text goes to the log and the denial audit row",
   ],
   [
+    "tenant-choice.ts: `company workspace lookup failed: HTTP ${r.status}`",
+    "the company install and trusted sign-in routes show their fixed sentence; the raw text goes to the log only",
+  ],
+  [
     "tenant-choice.ts: `link workspace lookup failed: HTTP ${r.status}`",
     "the connect link and secret drop routes show their fixed unavailable sentence; the raw text goes to the log only",
   ],

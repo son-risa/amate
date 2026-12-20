@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { escapeHtml, json } from "../../chassis/src/http.ts";
 import { errMessage } from "../../chassis/src/errors.ts";
 import { HARBOUR_SCENE_PATH, HARBOUR_STYLE, harbourScene } from "../../chassis/src/harbour.ts";
+import { DESKTOP_LAUNCH_SCRIPT } from "./desktop-login.ts";
 import type { Translate } from "./i18n.ts";
 
 let brandSource: () => string | undefined = () => undefined;
@@ -83,6 +84,22 @@ export function noWorkspaceHtml(email: string | null): string {
   });
 }
 
+export function noCompanyHtml(t: Translate, lang: string, signedIn: boolean): string {
+  return cardPage({
+    lang,
+    title: t("No access"),
+    heading: t("This account can't open that company's workspace"),
+    msg: t("The link you followed is for a company this account isn't a member of."),
+    icon: LOCK_ICON,
+    actions: signedIn
+      ? `<form method="post" action="/auth/logout"><button class="btn primary" type="submit">${escapeHtml(t("Sign out"))}</button></form>`
+      : `<a class="btn primary" href="/auth/login">${escapeHtml(t("Sign in with a different account"))}</a>`,
+    help: signedIn
+      ? t("Sign out, then open the link again to sign in as a member of that company.")
+      : t("If you expected access, ask someone in that company's workspace to add you."),
+  });
+}
+
 export function signInErrorHtml(
   t: Translate,
   lang: string,
@@ -101,6 +118,28 @@ export function signInErrorHtml(
     actions: `<a class="btn primary" href="${retryPath}">${escapeHtml(t("Try signing in again"))}</a>
         ${retryPath === "/auth/trusted/login" && offerPrimary ? `<a class="btn ghost" href="/auth/login?provider=primary">${escapeHtml(t("Use another sign-in method"))}</a>` : `<a class="btn ghost" href="/">${escapeHtml(t("Back to start"))}</a>`}`,
     help: t("Still stuck? Check that your account has access, then contact your admin."),
+  });
+}
+
+export function iosInstallUrl(raw: string | undefined): string | null {
+  const url = URL.parse(raw?.trim() ?? "");
+  return url?.protocol === "https:" && !url.username && !url.password ? url.href : null;
+}
+
+export function iosLinkHtml(t: Translate, lang: string, origin: string, installUrl: string | null): string {
+  const link = new URL("qm://workspace");
+  link.searchParams.set("origin", origin);
+  const install = installUrl
+    ? `<a class="btn ghost" href="${escapeHtml(installUrl)}">${escapeHtml(t("Get the app"))}</a>`
+    : "";
+  return cardPage({
+    lang,
+    title: t("Open in QM"),
+    heading: t("Open {host} in QM", { host: new URL(origin).host }),
+    msg: t("This points the QM iPhone app at this workspace. QM asks you to confirm before it switches."),
+    icon: LOCK_ICON,
+    actions: `<a id="desktop-launch" class="btn primary" href="${escapeHtml(link.href)}">${escapeHtml(t("Open in QM"))}</a>${install}<script>${DESKTOP_LAUNCH_SCRIPT}</script>`,
+    help: t("Nothing happened? Install the QM iPhone app, then come back here and tap Open in QM."),
   });
 }
 
