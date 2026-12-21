@@ -39,9 +39,11 @@ description: AMATE gives each person at a company an AI bot colleague, used from
   <h2 id="features">Features</h2>
   <ul class="rh-list">
     <li><strong>Personal and team spaces:</strong> each person has a private space, and the same AI bot also works in Slack channels and projects.</li>
+    <li><strong>Side chats:</strong> select a passage of a conversation and ask a quick question about it in a side chat, apart from the main conversation.</li>
     <li><strong>Tools per person and per room:</strong> memory, files, keys, scheduled work, and a computer for the AI bot to work on, for each person and each room.</li>
     <li><strong>Works while nobody is around:</strong> the AI bot keeps working on schedules and incoming events.</li>
     <li><strong>Acts with the person's own permissions:</strong> the AI bot uses the logins and permissions of the person who asked, and does nothing that person could not do.</li>
+    <li><strong>Choose how far an approval reaches:</strong> when the AI bot asks for confirmation to use a tool, you can allow it once, for this conversation, or always (in some cases fewer of these are offered). Tools allowed always are listed under standing approvals in settings, and can be revoked at any time.</li>
     <li><strong>Runs on your own infrastructure:</strong> run it in your own cloud or on your own servers. Admins choose which AI models are available.</li>
     <li><strong>Multi-tenant:</strong> one AMATE can serve several companies. Each company's data is separated in the database, so one company cannot see another's.</li>
     <li><strong>Audit records:</strong> when, who and what is recorded, so actions can be traced later.</li>
