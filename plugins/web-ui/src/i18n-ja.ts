@@ -716,6 +716,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Lets the agent browse, download, and upload files in your Dropbox on your behalf, and manage shared links.":
     "エージェントがあなたの代わりにDropboxのファイルを閲覧・ダウンロード・アップロードし、共有リンクを管理できるようにします。",
   "Posts & profile": "投稿とプロフィール",
+  "Outlook mail & OneDrive": "Outlook のメールと OneDrive",
   "Lets the agent read X and post, like, and follow as you — used when an action should come from your account rather than the org's.":
     "エージェントがあなたとしてXを読み、投稿・いいね・フォローできるようにします。組織ではなくあなたのアカウントから行うべき操作に使います。",
   "No audited use yet": "監査対象の利用はまだありません",
@@ -3039,6 +3040,28 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Fork the {name} bot for me.": "{name} のボットを分岐してください。",
   "Loading bots…": "ボットを読み込み中…",
   "New bot": "新しいボット",
+  "Main chat": "メインのチャット",
+  Routines: "定期実行",
+  "Hide details": "詳細を隠す",
+  "Private to you": "自分だけ",
+  "Bot settings": "ボットの設定",
+  "{name} settings": "{name} の設定",
+  "{n} thing needs you": "{n} 件があなた待ち",
+  "{n} things need you": "{n} 件があなた待ち",
+  "Open {name}, {state}": "{name} を開く（{state}）",
+  "{n} more bot with no updates this week": "今週の更新がないボット、ほか {n} 件",
+  "{n} more bots with no updates this week": "今週の更新がないボット、ほか {n} 件",
+  "Shared chats without a bot": "ボットのない共有チャット",
+  "Bot details": "ボットの詳細",
+  "Shared by {name}": "{name} が共有",
+  "Your personal QM. Everything here is private to you.":
+    "あなた専用の QM です。ここにあるものはすべて自分だけが見られます。",
+  "Your personal QM. Everything here is private to you, including your direct messages with it on {surfaces}.":
+    "あなた専用の QM です。{surfaces} での QM とのダイレクトメッセージも含め、ここにあるものはすべて自分だけが見られます。",
+  "Couldn't open your chat with {name}.": "{name} とのチャットを開けませんでした。",
+  "Slack authorized, but your QM account was not linked. {reason}":
+    "Slack の承認は済みましたが、QM のアカウントにはつながっていません。{reason}",
+  "Try again.": "もう一度試してください。",
   "No bots match your search.": "検索に合うボットはありません。",
   "No bots yet. Create one to give QM a reusable role you can chat with anywhere.":
     "ボットはまだありません。作ると、どこでも会話できる再利用可能な役割を QM に持たせられます。",
@@ -3399,8 +3422,8 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "startedAt and a valid timezone are required.": "startedAt（始めた時刻）と正しいタイムゾーンが要ります。",
   "The meeting id must be a UUID.": "会議の id は UUID で送ってください。",
   "This meeting has already been ended.": "この会議はもう終わっています。",
-  "This server has no OpenAI key, so meetings can only be transcribed on the Mac.":
-    "このサーバには OpenAI の鍵が無いので、会議は Mac で書き起こすしかありません。",
+  "This server has no OpenAI access, so meetings can only be transcribed on the Mac.":
+    "このサーバは OpenAI を使えないので、会議は Mac で書き起こすしかありません。",
   "this operation requires an all-internal conversation": "この操作は、組織の中の人だけの会話でしかできません。",
   "OpenAI refused this instance's transcription requests, so the meeting cannot be transcribed.":
     "OpenAI がこのインスタンスの書き起こしの依頼を断ったので、会議を書き起こせません。",
@@ -3767,4 +3790,91 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "principalId と memberIds が要ります。audience を送るときは principal の id の一覧にしてください",
   "You can't change who is in this chat.": "このチャットのメンバーは変えられません。",
   "scopeId required": "scopeId が要ります",
+  "Always approve": "常に承認",
+  "Approve session": "この会話の間は承認",
+  "Always approve all {count}": "{count} 件すべて常に承認",
+  "Approve all {count} for this session": "{count} 件すべてこの会話の間は承認",
+  "Approve for this session": "この会話の間は承認",
+  "This session": "この会話の間",
+  Always: "常に",
+  "Only these exact requests.": "これらの依頼だけに効きます。",
+  "Only this exact request.": "この依頼だけに効きます。",
+  "Stays available here until you revoke it in Keychain.": "キーチェーンで取り消すまで、ここで使えます。",
+  "won't ask again in this session.": "は、この会話の間はもう確かめません。",
+  "won't ask again in any session.": "は、どの会話でももう確かめません。",
+  "Revoke in Settings.": "設定で取り消せます。",
+  "How long this approval lasts": "この承認が効く長さ",
+  "needs your approval for {count} calls": "が {count} 件の呼び出しの承認を待っています",
+  "needs your approval": "が承認を待っています",
+  "Covers {covers} in this session.": "この会話の間は {covers} に効きます。",
+  "Covers {covers} in every session.": "どの会話でも {covers} に効きます。",
+  "{service} connected. Add another account": "{service} に接続済み。別のアカウントを追加",
+  "Connected apps": "接続済みのアプリ",
+  Approvals: "承認",
+  "Connect your Slack account to reply": "返信するには Slack アカウントを連携",
+  "QM is in your Slack workspace, but your own account isn’t linked yet. Link it to send replies here as yourself.":
+    "QM は Slack のワークスペースに入っていますが、あなたのアカウントはまだ連携されていません。連携すると、ここからあなたとして返信を送れます。",
+  "Could not load your standing approvals: {problem}": "常設の承認を読み込めませんでした: {problem}",
+  "Could not revoke that approval: {problem}": "その承認を取り消せませんでした: {problem}",
+  "since {time}": "{time} から",
+  "Always, in every session": "常に、どの会話でも",
+  "a chat": "ある会話",
+  "Only in": "次の会話だけ:",
+  "Nothing runs without asking. Choose “This session” or “Always” on an approval card to add one.":
+    "確かめずに動くものはありません。承認カードで「この会話の間」か「常に」を選ぶと足せます。",
+  "These run without asking. Revoke one and QM asks again.":
+    "これらは確かめずに動きます。取り消すと、QM はまた確かめます。",
+  "Standing approvals": "常設の承認",
+  "Posts to Slack as {name}": "{name} として Slack に投稿",
+  "Posts to Slack as you": "あなたとして Slack に投稿",
+  "Reply…": "返信…",
+  "Share meeting": "会議を共有",
+  "Hide bots": "ボットを隠す",
+  "Show bots": "ボットを表示",
+  "until {when}": "{when} まで",
+  "Write your own notes…": "自分のメモを書く…",
+  "QM could not check your Slack account just now. Try again in a moment.":
+    "QM はいま Slack アカウントを確かめられませんでした。少し待ってからもう一度試してください。",
+  "Failed to load sessions.": "セッションを読み込めませんでした。",
+  "Show more sessions": "セッションをもっと表示",
+  "bot-first is not enabled for you": "あなたには bot-first が有効になっていません",
+  "mainChatBot needs your private scope and a bot": "mainChatBot には、あなたの個人のスコープとボットが要ります",
+  "no such bot": "そのボットはありません",
+  "only someone who manages this file can share it": "このファイルを共有できるのは、管理する人だけです",
+  "only someone who manages this file can see and change who it is shared with":
+    "このファイルの共有先を見て変えられるのは、管理する人だけです",
+  "only the file's owner can move it; share it instead": "ファイルを移せるのは持ち主だけです。代わりに共有してください",
+  "only the file's owner, or someone who manages where it lives, can change who it is shared with":
+    "ファイルの共有先を変えられるのは、持ち主か、置き場を管理する人だけです",
+  "only the file's owner can change their own access": "ファイルの持ち主の権限を変えられるのは、持ち主だけです",
+  "only someone who manages this skill can share it": "このスキルを共有できるのは、管理する人だけです",
+  "only someone who manages this skill can see and change who it is shared with":
+    "このスキルの共有先を見て変えられるのは、管理する人だけです",
+  "only the skill's owner can move it; share it instead": "スキルを移せるのは持ち主だけです。代わりに共有してください",
+  "only the skill's owner, or someone who manages where it lives, can change who it is shared with":
+    "スキルの共有先を変えられるのは、持ち主か、置き場を管理する人だけです",
+  "only the skill's owner can change their own access": "スキルの持ち主の権限を変えられるのは、持ち主だけです",
+  "only someone who manages this app can share it": "このアプリを共有できるのは、管理する人だけです",
+  "only someone who manages this app can see and change who it is shared with":
+    "このアプリの共有先を見て変えられるのは、管理する人だけです",
+  "only the app's owner can move it; share it instead": "アプリを移せるのは持ち主だけです。代わりに共有してください",
+  "only the app's owner, or someone who manages where it lives, can change who it is shared with":
+    "アプリの共有先を変えられるのは、持ち主か、置き場を管理する人だけです",
+  "only the app's owner can change their own access": "アプリの持ち主の権限を変えられるのは、持ち主だけです",
+  "only someone who manages this cron can share it": "この定期実行を共有できるのは、管理する人だけです",
+  "only someone who manages this cron can see and change who it is shared with":
+    "この定期実行の共有先を見て変えられるのは、管理する人だけです",
+  "only the cron's owner can move it; share it instead": "定期実行を移せるのは持ち主だけです。代わりに共有してください",
+  "only the cron's owner, or someone who manages where it lives, can change who it is shared with":
+    "定期実行の共有先を変えられるのは、持ち主か、置き場を管理する人だけです",
+  "only the cron's owner can change their own access": "定期実行の持ち主の権限を変えられるのは、持ち主だけです",
+  "only someone who manages this meeting can share it": "この会議を共有できるのは、管理する人だけです",
+  "only someone who manages this meeting can see and change who it is shared with":
+    "この会議の共有先を見て変えられるのは、管理する人だけです",
+  "only the meeting's owner can move it; share it instead": "会議を移せるのは持ち主だけです。代わりに共有してください",
+  "only the meeting's owner, or someone who manages where it lives, can change who it is shared with":
+    "会議の共有先を変えられるのは、持ち主か、置き場を管理する人だけです",
+  "only the meeting's owner can change their own access": "会議の持ち主の権限を変えられるのは、持ち主だけです",
+  "a meeting can only be shared for viewing": "会議は閲覧用にだけ共有できます",
+  "Failed to load meetings shared with you.": "共有された会議を読み込めませんでした。",
 } satisfies Record<string, string>);

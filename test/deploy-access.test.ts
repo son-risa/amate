@@ -43,7 +43,9 @@ const request = { deploymentId: "00000000-0000-4000-8000-000000000001", requeste
 async function fixture(t: { after(fn: () => void): void }) {
   const dir = mkdtempSync(join(tmpdir(), "deploy-access-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
+  const acl = createAclStore(createPostgresGrantStore(testDatabaseUrl()), {
+    manages: (principalId, scope, createdBy) => app.canManageArtifactHome(scope, createdBy ?? "", principalId),
+  });
   const auditLog = createPostgresAuditLog(testDatabaseUrl());
   const deliveries = createDeliveryStore();
   const identity = createIdentityService(testMap(), { externalMembers: testMap() });
@@ -58,6 +60,7 @@ async function fixture(t: { after(fn: () => void): void }) {
   const deploy = createDeployService({
     ...singleProcessDeps(),
     canManageEmail: async (email) => (await directory.get(email))?.type === "internal",
+    managesArtifactHome: (home, createdBy, principalId) => app.canManageArtifactHome(home, createdBy, principalId),
     deliveries,
     deployAppsDomain: "apps.example.com",
     deployStore: createDeployStore(testDeployBackings()),
@@ -147,7 +150,7 @@ companyTest("approve is audited and idempotent, preserves manage access, and res
   assert.ok((await f.auditLog.events(tenant)).some((e) => e.action === "grant"));
   await f.share(null);
   assert.deepEqual(await f.grants(), []);
-  await assert.rejects(f.decide(requester), /owner/);
+  await assert.rejects(f.decide(requester), /manages the app/);
   await f.decide();
   assert.equal((await f.grants()).length, 1);
   assert.equal((await f.notices()).length, 1);
@@ -156,19 +159,19 @@ companyTest("approve is audited and idempotent, preserves manage access, and res
   assert.deepEqual(await f.grants(), [{ scope: person(requester), permission: "write" }]);
   assert.equal((await f.notices()).length, 2);
   await f.app.moveArtifactHome(tenant, "deploy", f.d.id, person(requester), owner);
-  await assert.rejects(f.decide(), /owner/);
-  await assert.rejects(f.decide(owner, false), /owner/);
+  await assert.rejects(f.decide(owner, false), /manages the app/, "a personal app's requests are its owner's alone");
+  await assert.rejects(f.decide("carol@example.com", false), /manages the app/);
 });
 
 test("requester, stranger, guest and deactivated owner cannot approve or decline", async (t) => {
   const f = await fixture(t);
   for (const approve of [true, false]) {
-    for (const id of [requester, "carol@example.com"]) await assert.rejects(f.decide(id, approve), /owner/);
-    await assert.rejects(f.decide(owner, approve, { isExternalGuest: true }), /owner/);
+    for (const id of [requester, "carol@example.com"]) await assert.rejects(f.decide(id, approve), /manages the app/);
+    await assert.rejects(f.decide(owner, approve, { isExternalGuest: true }), /manages the app/);
   }
   await f.identity.deactivate(owner);
-  await assert.rejects(f.decide(), /owner/);
-  await assert.rejects(f.decide(owner, false), /owner/);
+  await assert.rejects(f.decide(), /manages the app/);
+  await assert.rejects(f.decide(owner, false), /manages the app/);
   assert.deepEqual(await f.grants(), []);
   assert.deepEqual(await f.notices(), []);
 });
@@ -180,7 +183,7 @@ test("tampering the app ID cannot authorize another owner's app", async (t) => {
   for (const approve of [true, false])
     await assert.rejects(
       decideAppAccess(tenant, f.app, f.identity, value, { externalId: owner }, approve, translator("en")),
-      /owner/,
+      /manages the app/,
     );
 });
 
@@ -370,5 +373,5 @@ test("shared-home members can approve and decline, outsiders cannot", async (t) 
   await f.app.moveArtifactHome(tenant, "deploy", f.d.id, scopeId("group", "G1"), owner);
   assert.match(await f.decide("carol@example.com", false), /^Declined\./);
   assert.match(await f.decide("carol@example.com"), /^Approved\./);
-  await assert.rejects(f.decide(requester, false), /owner/);
+  await assert.rejects(f.decide(requester, false), /manages the app/);
 });

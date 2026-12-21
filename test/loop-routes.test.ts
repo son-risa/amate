@@ -11,7 +11,7 @@ import type { Loop, ShipGrant } from "../src/loops/types.ts";
 import { testDatabaseUrl, testMap } from "./support/test-database.ts";
 import { createPostgresAuditLog } from "../src/admin/postgres-audit-log.ts";
 import { testTenant as tenant } from "./support/test-tenant.ts";
-import { signOffs } from "./support/signed-off-action.ts";
+import { approvedRequest, signOffs } from "./support/signed-off-action.ts";
 import { fakeFire, loopServices } from "./support/loop-services.ts";
 import { fakeRes } from "./support/route-response.ts";
 import { testCore } from "./support/build-app.ts";
@@ -80,15 +80,15 @@ async function call(
   const url = new URL(`http://x${path}`);
   if (mode === "source") url.searchParams.set("principalId", actor);
   const run = runOf(actor);
-  const headers =
+  const approved =
     mode === "capability" && signed
       ? signOff.approve(
           { actorId: actor, sessionId: run.sessionId, runId: run.runId },
           { method, path: `${url.pathname}${url.search}`, ...(body === undefined ? {} : { body }) },
         )
-      : {};
+      : undefined;
   const ctx = {
-    req: { headers },
+    req: approvedRequest(approved),
     res,
     method,
     url,

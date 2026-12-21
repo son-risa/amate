@@ -47,6 +47,8 @@ const ADMIN_TOOLS = "src/tools/admin.ts";
 const ALIASES = "src/api/browser-session.ts";
 const ADMIN_ALIAS_GUARD = 'route.browser && route.path.startsWith("/v1/admin/")';
 const ADMIN_ALIAS = '`${route.method} /api/admin/${route.path.slice("/v1/admin/".length)}`';
+const ADMIN_SCREEN_API = "plugins/web-ui/src/admin/sections.ts";
+const ADMIN_SCREEN_BASE = 'base + (path.startsWith("/api/") ? path.slice("/api".length) : path)';
 const ALIAS_ENTRY = /\["([A-Z]+) (\/[^"]*)", "(\/v1\/[^"]+)"\]/g;
 const isAdminScreen = (f: string): boolean => f.startsWith("plugins/web-ui/src/admin/") && plain(f);
 const isWebScreen = (f: string): boolean => f.startsWith("plugins/web-ui/src/") && plain(f);
@@ -198,9 +200,12 @@ export function callsIn(tree: Tree): Calls {
   const aliased = browserAdminRoutes(texts, routeTexts, read);
   const aliases = browserAliases(texts);
   anchor(texts, ADMIN_TOOLS, "`/v1/admin${path}?${query}`");
+  anchor(texts, ADMIN_SCREEN_API, ADMIN_SCREEN_BASE);
   const reached = (file: string, method: string, path: string): string[] => {
     const relayed =
-      isAdminScreen(file) && path.startsWith("/api/") ? `/v1/admin/${path.slice("/api/".length)}` : undefined;
+      isAdminScreen(file) && path.startsWith("/") && !path.startsWith("/v1/")
+        ? `/v1/admin${path.startsWith("/api/") ? path.slice("/api".length) : path}`
+        : undefined;
     const parts = routeShape(`${method} ${callShape(path)}`).split(/[ /]/);
     const viaAlias = isWebScreen(file) ? aliases.filter((alias) => sameShape(alias.parts, parts)) : [];
     return [

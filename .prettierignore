@@ -12,7 +12,9 @@ deploy/layers/amate/README.md
 deploy/layers/amate/glossary.md
 deploy/layers/amate/patches/README.md
 deploy/layers/amate/oidc-clients.md
+deploy/layers/amate/requirements/qa/
 .vicara/ledger/generated/requirements.md
 
 .generated/
 docs/contracts/qm-memory-provider/v5.json
+ios/QM/Resources/voice.js

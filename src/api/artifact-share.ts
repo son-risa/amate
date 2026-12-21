@@ -49,7 +49,7 @@ export function carriesPersonAuthority(c: { personAuthority?: boolean; botActor?
   return c?.botActor !== true && c?.personAuthority === true;
 }
 
-export const ARTIFACT_TYPES = ["file", "skill", "deploy", "cron"] as const;
+export const ARTIFACT_TYPES = ["file", "skill", "deploy", "cron", "meeting"] as const;
 export type ArtifactType = (typeof ARTIFACT_TYPES)[number] & ResourceKind;
 
 export const ARTIFACT_NOUN: Record<ArtifactType, string> = {
@@ -57,6 +57,7 @@ export const ARTIFACT_NOUN: Record<ArtifactType, string> = {
   skill: "skill",
   deploy: "app",
   cron: "cron",
+  meeting: "meeting",
 };
 
 export function isArtifactType(s: string): s is ArtifactType {
@@ -144,7 +145,7 @@ export function shareOffers(type: ArtifactType, home: ArtifactHome, canSetPublic
   const { kind } = parseScopeId(home.ownerScopeId);
   return {
     org: type !== "skill",
-    manage: type !== "cron" || (kind !== "personal" && kind !== "persona"),
+    manage: type !== "meeting" && (type !== "cron" || (kind !== "personal" && kind !== "persona")),
     email: type === "deploy",
     public: type === "deploy" && canSetPublic,
   };

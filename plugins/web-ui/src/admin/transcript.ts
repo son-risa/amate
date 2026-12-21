@@ -1,10 +1,11 @@
 import { html, nothing, render } from "lit";
+import { conversationSource, messageSourceLabel, readMessageSource } from "../../../chassis/src/client-surface.ts";
 import { markdown } from "../message-markdown.ts";
 import { formatMessageTime } from "../message-time.ts";
 import { relTime } from "../ui.ts";
 import { datum, empty, pageHeader, skeleton, skeletonCard } from "./shared.ts";
 import type { AdminPage } from "./sections.ts";
-import { loadScopes, lockedSessions, shortName } from "./history.ts";
+import { loadScopeLabels, lockedSessions, shortName } from "./history.ts";
 import { isUserMessage, type Item, type ItemKind } from "../items.ts";
 
 type Row = Record<string, any>;
@@ -62,6 +63,8 @@ function units(data: Row) {
 const head = (label: unknown, at: number, extra: unknown = nothing) =>
   html`<span class="entry-label">${label}</span>${extra}<span class="when">${formatMessageTime(at)}</span>`;
 
+const itemSource = (item: Item): string | null => messageSourceLabel(readMessageSource(item.body.source));
+
 function unit(u: Row, session: Row, fullItem: (item: Item) => Promise<Item>) {
   if (u.event) {
     const e = u.event;
@@ -87,8 +90,12 @@ function unit(u: Row, session: Row, fullItem: (item: Item) => Promise<Item>) {
     const name =
       type === "assistant" ? "" : e.body.name || (session.origin && e === session.first ? session.origin.label : "");
     const label = (name && datum(name)) || (type === "assistant" ? "Assistant" : "User");
+    const source = type === "user" ? itemSource(e) : null;
+    const meta = html`${source ? html`<span class="dense-tag">${source}</span>` : nothing}<span class="when"
+        >#${e.seq}</span
+      >`;
     return html`<div class=${"entry message-entry " + type + "-entry"}>
-      <div class="who">${head(label, e.createdAt, html`<span class="when">#${e.seq}</span>`)}</div>
+      <div class="who">${head(label, e.createdAt, meta)}</div>
       <div class="message-body" data-i18n-skip>${markdown(itemText(e))}</div>
     </div>`;
   }
@@ -99,6 +106,8 @@ function unit(u: Row, session: Row, fullItem: (item: Item) => Promise<Item>) {
     type === "tool_call"
       ? html`${tool ? datum(tool) : "tool"}${outcome ? html` · <span>${outcome}</span>` : nothing}`
       : type.replaceAll("_", " ");
+  const source = itemSource(e);
+  const meta = source ? html`<span class="dense-tag">${source}</span>` : nothing;
   let shown: Item[] = u.result ? [e, u.result] : [e];
   let failure = "";
   const draw = (details: HTMLDetailsElement) =>
@@ -130,7 +139,7 @@ function unit(u: Row, session: Row, fullItem: (item: Item) => Promise<Item>) {
     class=${"entry " + ({ thinking: "thinking-entry", system: "system-entry" }[type] ?? "tool-entry")}
     @toggle=${toggle}
   >
-    <summary class="who">${head(label, e.createdAt)}</summary>
+    <summary class="who">${head(label, e.createdAt, meta)}</summary>
     <div></div>
   </details>`;
 }
@@ -158,7 +167,7 @@ export async function mount(page: AdminPage) {
   const [result, errors] = await Promise.all([
     page.api("GET", "/api/sessions/" + encodeURIComponent(id) + "?" + query + "&limit=" + limit),
     page.fullAdmin ? page.api("GET", "/api/errors?" + query + "&sessionId=" + encodeURIComponent(id)) : null,
-    loadScopes(page),
+    loadScopeLabels(page, [page.scope]),
   ]);
   if (!page.current()) return;
   if (!result.ok)
@@ -177,8 +186,11 @@ export async function mount(page: AdminPage) {
   const session = { ...data.session, origin: data.hasMore ? null : data.origin };
   session.first = (data.items || []).find(isUserMessage);
   const scope = within ?? (session.scopeId || page.scope);
+  await loadScopeLabels(page, [scope]);
+  if (!page.current()) return;
   const list = units(data);
   const errorRows: Row[] = errors?.ok ? errors.data?.errors || [] : [];
+  const source = messageSourceLabel(conversationSource(session.firstUserSource, session.surface));
   render(
     html`${pageHeader({
         back: {
@@ -186,7 +198,9 @@ export async function mount(page: AdminPage) {
           href: page.href("history", { scope: scope.startsWith("org:") ? null : scope }),
         },
         title: data.origin?.label ? datum(data.origin.label) : "Conversation",
-        context: html`${datum(shortName(scope))}${session.createdAt ? html` · <span>${"created " + relTime(session.createdAt)}</span>` : nothing}`,
+        context: html`${datum(shortName(scope))}${
+          source ? html` · <span>${source}</span>` : nothing
+        }${session.createdAt ? html` · <span>${"created " + relTime(session.createdAt)}</span>` : nothing}`,
       })}
       <div class="detail">
         ${

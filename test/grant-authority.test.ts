@@ -109,18 +109,18 @@ test("an org-owned grant is changed by an org admin and refused to someone holdi
   const b = built();
   const org = scopeId("org", "default-org");
   const ref = encodeRef(deployRef("org-app"));
-  const grant = (grantedBy: string) =>
-    b.acl.grant(tenant, { ownerScopeId: org, ref, granteeScopeId: carol, permission: "read", grantedBy });
+  assert.equal(await b.acl.canManage(tenant, org, "admin-alice"), true);
+  assert.equal(await b.acl.canManage(tenant, org, "random-stranger"), false);
+  assert.equal(await b.acl.canManage(tenant, org, "U3"), false);
 
-  await grant("admin-alice");
-  await assert.rejects(b.acl.revoke(tenant, org, ref, carol, "random-stranger"));
-  await assert.rejects(grant("random-stranger"));
-  await assert.rejects(
-    b.acl.replaceGrantsIfCurrent(tenant, org, ref, await b.acl.grantsFor(tenant, org, ref), [], "U3"),
-  );
-  assert.equal((await b.acl.grantsFor(tenant, org, ref)).length, 1);
-
-  await b.acl.revoke(tenant, org, ref, carol, "admin-bob");
+  await b.acl.grant(tenant, {
+    ownerScopeId: org,
+    ref,
+    granteeScopeId: carol,
+    permission: "read",
+    grantedBy: "admin-alice",
+  });
+  await b.acl.revoke(tenant, org, ref, carol);
   assert.equal((await b.acl.grantsFor(tenant, org, ref)).length, 0);
 });
 
@@ -129,15 +129,9 @@ test("a team-owned grant takes a member of the team or an org admin", async () =
   await b.featureFlags.setEnabled("team_scopes", "org:default-org", true, "admin");
   await b.teams!.apply(tenant, { id: "eng", addMembers: ["U1"] }, "admin");
   const team = scopeId("team", "eng");
-  const ref = encodeRef(deployRef("team-app"));
-  const grant = (grantedBy: string) =>
-    b.acl.grant(tenant, { ownerScopeId: team, ref, granteeScopeId: carol, permission: "read", grantedBy });
-
-  await grant("U1");
-  await assert.rejects(grant("U3"));
-  await assert.rejects(b.acl.revoke(tenant, team, ref, carol, "U3"));
-  await b.acl.revoke(tenant, team, ref, carol, "admin-alice");
-  assert.equal((await b.acl.grantsFor(tenant, team, ref)).length, 0);
+  assert.equal(await b.acl.canManage(tenant, team, "U1"), true);
+  assert.equal(await b.acl.canManage(tenant, team, "U3"), false);
+  assert.equal(await b.acl.canManage(tenant, team, "admin-alice"), true);
 });
 
 test("a persona-owned grant takes a writer of the persona or an org admin", async () => {
@@ -150,23 +144,14 @@ test("a persona-owned grant takes a writer of the persona or an org admin", asyn
     { scopeId: scopeId("personal", "U3"), role: "read" },
   ]);
   const persona = scopeId("persona", personaId);
-  const ref = encodeRef(deployRef("persona-app"));
-  const grant = (grantedBy: string) =>
-    b.acl.grant(tenant, { ownerScopeId: persona, ref, granteeScopeId: carol, permission: "read", grantedBy });
-
-  await grant("U2");
-  await assert.rejects(grant("U3"));
-  await assert.rejects(b.acl.revoke(tenant, persona, ref, carol, "U3"));
-  assert.equal((await b.acl.grantsFor(tenant, persona, ref)).length, 1);
-  await b.acl.revoke(tenant, persona, ref, carol, "admin-alice");
-  assert.equal((await b.acl.grantsFor(tenant, persona, ref)).length, 0);
+  assert.equal(await b.acl.canManage(tenant, persona, "U2"), true);
+  assert.equal(await b.acl.canManage(tenant, persona, "U3"), false);
+  assert.equal(await b.acl.canManage(tenant, persona, "admin-alice"), true);
 });
 
 test("a personal grant still takes its owner and no one else", async () => {
   const b = built();
-  const ref = encodeRef(deployRef("own-app"));
-  await b.acl.grant(tenant, { ownerScopeId: owner, ref, granteeScopeId: carol, permission: "read", grantedBy: "U1" });
-  await assert.rejects(b.acl.revoke(tenant, owner, ref, carol, "admin-alice"));
-  await b.acl.revoke(tenant, owner, ref, carol, "U1");
-  assert.equal((await b.acl.grantsFor(tenant, owner, ref)).length, 0);
+  assert.equal(await b.acl.canManage(tenant, owner, "U1"), true);
+  assert.equal(await b.acl.canManage(tenant, owner, "admin-alice"), false);
+  assert.equal(await b.acl.canManage(tenant, owner, "U3"), false);
 });

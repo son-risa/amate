@@ -249,43 +249,41 @@ test("an org admin's agent lists or retires another person's computer only from 
   }
 });
 
-test("an org admin's agent reads another person's cron and its run replies only from the admin's own DM", async () => {
+test("an org admin's agent reads another person's cron only from the admin's own DM, and never its run replies", async () => {
   const s = await start();
   try {
     const cron = await plantCron(s);
-    for (const path of [`/v1/crons/${cron.id}`, `/v1/crons/${cron.id}/runs`]) {
-      const channel = await agent(s, await fromChannel(ADMIN), path);
-      assert.equal(channel.status, 403, `${path} ${channel.text}`);
-      assert.match(channel.text, /ask the agent in a DM/);
-      assert.doesNotMatch(channel.text, /VICTIM-PRIVATE/);
+    const channel = await agent(s, await fromChannel(ADMIN), `/v1/crons/${cron.id}`);
+    assert.equal(channel.status, 403, channel.text);
+    assert.match(channel.text, /ask the agent in a DM/);
+    for (const claims of [await fromChannel(ADMIN), await fromOwnDm(ADMIN)]) {
+      const runs = await agent(s, claims, `/v1/crons/${cron.id}/runs`);
+      assert.equal(runs.status, 403, runs.text);
+      assert.doesNotMatch(runs.text, /VICTIM-PRIVATE/);
     }
 
     const one = await agent(s, await fromOwnDm(ADMIN), `/v1/crons/${cron.id}`);
     assert.equal(one.status, 200, one.text);
     assert.equal(JSON.parse(one.text).cron.action, CRON_TASK);
-    const runs = await agent(s, await fromOwnDm(ADMIN), `/v1/crons/${cron.id}/runs`);
-    assert.equal(runs.status, 200, runs.text);
-    const body = JSON.parse(runs.text);
-    assert.equal(body.cron.script.command, CRON_SCRIPT);
-    assert.equal(body.runs[0].reply, CRON_REPLY);
   } finally {
     await s.close();
   }
 });
 
-test("a cron's owner still reads it from a shared channel, and a member who is not an admin still cannot", async () => {
+test("a cron's run replies are read only from its owner's own private conversation", async () => {
   const s = await start();
   try {
     const cron = await plantCron(s);
-    const owner = await agent(s, await fromChannel(OWNER), `/v1/crons/${cron.id}/runs`);
+    for (const claims of [await fromChannel(OWNER), await fromChannel(MEMBER)]) {
+      const runs = await agent(s, claims, `/v1/crons/${cron.id}/runs`);
+      assert.equal(runs.status, 403, runs.text);
+      assert.doesNotMatch(runs.text, /VICTIM-PRIVATE/);
+    }
+    const owner = await agent(s, await fromOwnDm(OWNER), `/v1/crons/${cron.id}/runs`);
     assert.equal(owner.status, 200, owner.text);
-    assert.equal(JSON.parse(owner.text).runs[0].reply, CRON_REPLY);
-    const ownerOne = await agent(s, await fromChannel(OWNER), `/v1/crons/${cron.id}`);
-    assert.equal(ownerOne.status, 200, ownerOne.text);
-
-    const member = await agent(s, await fromChannel(MEMBER), `/v1/crons/${cron.id}/runs`);
-    assert.equal(member.status, 403, member.text);
-    assert.doesNotMatch(member.text, /VICTIM-PRIVATE/);
+    const body = JSON.parse(owner.text);
+    assert.equal(body.cron.script.command, CRON_SCRIPT);
+    assert.equal(body.runs[0].reply, CRON_REPLY);
   } finally {
     await s.close();
   }

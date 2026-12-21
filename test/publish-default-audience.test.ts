@@ -128,6 +128,7 @@ test("D1: owner always reaches their own app; canManage recognizes the owner act
   const d = (await deployStore.getByName("site"))!;
   assert.equal((await deploy.reachApp("site", "U1")).status, "ok");
   const again = await channel(deploy, acl, config, "U1", "C1", { isPrivate: false }).publish({
+    expected: { id: d.id, version: d.currentVersion },
     entrypoint: "node server.js",
     name: "site",
   });
@@ -150,24 +151,26 @@ test("D1: a member acting in the creation channel cannot manage the app until th
       }),
     /app name taken: site/,
   );
-  assert.equal(
-    (await deployStore.getByName("site"))!.currentVersion,
-    first.version,
-    "a refused redeploy changes nothing",
-  );
+  const d = (await deployStore.getByName("site"))!;
+  assert.equal(d.currentVersion, first.version, "a refused redeploy changes nothing");
   await acl.grant(testTenant, {
     ownerScopeId: scopeId("personal", "U1"),
-    ref: `deployment:${(await deployStore.getByName("site"))!.id}`,
+    ref: `deployment:${d.id}`,
     granteeScopeId: scopeId("personal", "U2"),
     permission: "write",
     grantedBy: "U1",
   });
   const again = await channel(deploy, acl, config, "U2", "C1", { isPrivate: false }).publish({
+    expected: { id: d.id, version: d.currentVersion },
     entrypoint: "node server.js",
     name: "site",
   });
   assert.equal(again.version, 2, "a channel co-member with a write share redeploys the app");
-  const renamed = await channel(deploy, acl, config, "U2", "C1").publish({ renameFrom: "site", name: "site-v2" });
+  const renamed = await channel(deploy, acl, config, "U2", "C1").publish({
+    renameFrom: "site",
+    name: "site-v2",
+    expected: { id: again.id, version: again.version },
+  });
   assert.equal(renamed.name, "site-v2");
   assert.equal(
     (await deployStore.getByName("site-v2"))!.ownerScopeId,
@@ -240,13 +243,14 @@ test("publish refuses visibility inputs and points to the share action", async (
 test("sharing after publish grants access separately", async () => {
   const { deploy, acl } = svc();
   const config = testConfigStore(ORG);
-  await channel(deploy, acl, config, "U1", "C1", { isPrivate: false }).publish({
+  const first = await channel(deploy, acl, config, "U1", "C1", { isPrivate: false }).publish({
     entrypoint: "node server.js",
     name: "site",
   });
   await deploy.shareApp("site", scopeId("personal", "U2"), "read", { createdBy: "U1" });
   assert.equal((await deploy.reachApp("site", "U2")).status, "ok");
   const again = await channel(deploy, acl, config, "U1", "C1", { isPrivate: false }).publish({
+    expected: { id: first.id, version: first.version },
     entrypoint: "node server.js",
     name: "site",
   });

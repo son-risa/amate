@@ -466,7 +466,7 @@ test("the compaction and history budget fields are named, and their hints name t
     );
     await admin.settle();
     const hint = (key: string) =>
-      admin.document.querySelector(`[data-runtime-row="${key}"]`)!.nextElementSibling!.textContent!.trim();
+      admin.document.querySelector(`[data-runtime-row="${key}"] .settings-row-note`)!.textContent!.trim();
     const named = (key: string) =>
       admin.document.querySelector(`[data-runtime-row="${key}"] input`)!.getAttribute("aria-label");
     const shown = [hint("compaction-keep-percent"), hint("history-budget-tokens")];
@@ -536,7 +536,7 @@ test("the models view saves runtime rows chosen in the composer picker", async (
     budget.dispatchEvent(new admin.window.Event("input"));
   };
   const saveAll = async () => {
-    doc.getElementById("runtimes-save")!.click();
+    for (const save of doc.querySelectorAll<HTMLButtonElement>(".settings-section-save")) save.click();
     await admin.settle(10);
   };
 

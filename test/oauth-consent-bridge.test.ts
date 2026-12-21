@@ -8,13 +8,13 @@ import { type Core } from "../src/wiring.ts";
 import { buildApp } from "./support/build-app.ts";
 import { PROVIDERS, type FetchLike } from "../src/connectors/oauth.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS, OAUTH_CONSENT_AUD } from "../src/auth/capability-token.ts";
-import type { TurnRequest } from "../src/types.ts";
 import { testConfig } from "./support/test-config.ts";
 import { selectDefaultSandbox } from "./support/default-sandbox.ts";
-import { signOffs } from "./support/signed-off-action.ts";
+import { sendApproved, signOffs } from "./support/signed-off-action.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { testTenant } from "./support/test-tenant.ts";
 import { personalScope } from "../src/types.ts";
+import type { TurnExtra } from "./support/turn-extra.ts";
 import { signedPortalHeaders } from "./support/browser-session.ts";
 
 const SECRET = "consent-bridge-secret".repeat(3);
@@ -280,7 +280,7 @@ test("the consent-mint route takes only an oauth-consent token carrying a person
       return provision(owner, options);
     };
     const members = [{ externalId: "U1" }];
-    const turns: Partial<TurnRequest>[] = [
+    const turns: TurnExtra[] = [
       {},
       {
         origin: { kind: "ambient", live: true },
@@ -344,14 +344,15 @@ test("removing a connection, a saved login or a persona needs a person's authori
         { ...run, actorId: "U1", scopeId: personalScope("U1"), audienceScopeId: personalScope("U1"), exp, ...claims },
         SECRET,
       );
-      const approval = signed
-        ? srv.signOff.approve({ actorId: "U1", ...run }, { method, path, body: body(method, principalId) ?? {} })
-        : {};
-      const res = await fetch(`${srv.base}${path}`, {
-        method,
-        headers: { "content-type": "application/json", "x-agent-capability": cap, ...approval },
-        body: method === "DELETE" ? null : JSON.stringify(body(method, principalId)),
-      });
+      const action = { method, path, body: body(method, principalId) };
+      const approved = () => srv.signOff.approve({ actorId: "U1", ...run }, { ...action, body: action.body ?? {} });
+      const res = signed
+        ? await sendApproved(srv.built.inProcessApi, cap, action, approved())
+        : await fetch(`${srv.base}${path}`, {
+            method,
+            headers: { "content-type": "application/json", "x-agent-capability": cap },
+            body: method === "DELETE" ? null : JSON.stringify(action.body),
+          });
       const json = (await res.json()) as { error?: string; principalId?: string; deleted?: boolean; access?: [] };
       return `${res.status} ${json.error ?? json.principalId ?? json.deleted ?? json.access?.length}`;
     };

@@ -2,13 +2,14 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import pg from "pg";
 import assert from "node:assert/strict";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
 import { createDeployService } from "../src/deploy/deploy-service.ts";
 import { createAclStore, type AclStore } from "../src/acl/acl-store.ts";
 import { type DirectoryStore } from "../src/directory/directory-store.ts";
 import { createIdentityService } from "../src/identity/identity-service.ts";
-import { createCanReadScope, createCanWriteScope } from "../src/resolution/scope-membership.ts";
+import { createCanReadScope, createCanWriteAnyScope } from "../src/resolution/scope-membership.ts";
 import { scopeId } from "../src/types.ts";
 import { singleProcessDeps } from "./support/single-process.ts";
 import { createPostgresDirectoryStore } from "../src/directory/postgres-directory-store.ts";
@@ -19,7 +20,7 @@ import { testTenant as tenant } from "./support/test-tenant.ts";
 const CH = "CBUILT";
 const CH_OTHER = "CSHARED";
 
-async function setup(opts: { withResolver: boolean } = { withResolver: true }) {
+async function service(opts: { withResolver: boolean } = { withResolver: true }) {
   const deployStore = createDeployStore(
     testDeployBackings({ git: { repoRoot: mkdtempSync(join(tmpdir(), "parity-repo-")) } }),
   );
@@ -52,10 +53,15 @@ async function setup(opts: { withResolver: boolean } = { withResolver: true }) {
     ...(opts.withResolver
       ? {
           canReadScope: createCanReadScope({ directory, identity }),
-          canWriteScope: createCanWriteScope({ directory, identity }),
+          canWriteAnyScope: createCanWriteAnyScope({ directory, identity }),
         }
       : {}),
   });
+  return { deploy, deployStore, acl };
+}
+
+async function setup(opts?: { withResolver: boolean }) {
+  const { deploy, acl } = await service(opts);
   const d = await deploy.deployOrUpdate({
     ownerScopeId: scopeId("personal", "U1"),
     createdBy: "U1",
@@ -66,6 +72,44 @@ async function setup(opts: { withResolver: boolean } = { withResolver: true }) {
   });
   return { deploy, acl, d };
 }
+
+test("guarded rename uses constant Postgres queries for repeated and distinct write grants", async (t) => {
+  const { deploy, deployStore, acl } = await service();
+  const ownerScopeId = scopeId("personal", "U1");
+  const queries = t.mock.method(pg.Client.prototype, "query");
+  const rename = async (name: string, channels: string[]) => {
+    const { id } = await deployStore.create({
+      ownerScopeId,
+      createdBy: "U1",
+      name,
+      entrypoint: "x",
+      snapshotDir: "/snap",
+    });
+    for (const channel of channels)
+      await acl.grant(tenant, {
+        ownerScopeId,
+        ref: `deployment:${id}`,
+        granteeScopeId: scopeId("channel", channel),
+        permission: "write",
+        grantedBy: "U1",
+      });
+    const input = {
+      ownerScopeId: scopeId("personal", "U3"),
+      createdBy: "U3",
+      renameFrom: name,
+      name: `${name}-next`,
+      expected: { id, version: 1 },
+    };
+    await assert.rejects(deploy.deployOrUpdate({ ...input, expected: { id, version: 2 } }), /changed/);
+    queries.mock.resetCalls();
+    assert.equal((await deploy.deployOrUpdate(input)).name, input.name);
+    return queries.mock.callCount();
+  };
+  const small = await rename("small", [CH, CH_OTHER]);
+  assert.ok(small > 0);
+  assert.equal(await rename("distinct", [CH, "C2", "C3", "C4", CH_OTHER]), small);
+  assert.equal(await rename("repeat", [CH, CH, CH_OTHER, CH_OTHER]), small);
+});
 
 test("canManage: a channel-creation member cannot manage from a DM/other context until the owner shares write", async () => {
   const { deploy, acl, d } = await setup();
@@ -91,6 +135,7 @@ test("canManage: a channel-creation member cannot manage from a DM/other context
     createdBy: "U2",
     renameFrom: d.name ?? d.id,
     name: "renamed-from-dm",
+    expected: { id: d.id, version: 1 },
     createdInScope: scopeId("personal", "U2"),
   });
   assert.equal(renamed.name, "renamed-from-dm");
@@ -138,6 +183,7 @@ test("canManage: the creator may still manage from a DM context", async () => {
     createdBy: "U1",
     renameFrom: d.name ?? d.id,
     name: "renamed-by-creator-dm",
+    expected: { id: d.id, version: 1 },
     createdInScope: scopeId("personal", "U1"),
   });
   assert.equal(renamed.name, "renamed-by-creator-dm");

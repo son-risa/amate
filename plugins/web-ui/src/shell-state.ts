@@ -22,7 +22,8 @@ export interface Me {
   slackWorkspaceUrl?: string | null;
   slackAppIconUrl?: string | null;
   slackConnected?: boolean;
-  chatSurfaces?: { kind: string; label: string; mark?: string }[];
+  appConnections?: boolean;
+  chatSurfaces?: { kind: string; label: string; mark?: string; url?: string }[];
   impersonatedBy?: string | null;
   displayName?: string | null;
   profileUrl?: string | null;
@@ -63,6 +64,8 @@ export const appState = {
   topEl: null as HTMLElement | null,
   listEl: null as HTMLElement | null,
   mainEl: null as HTMLElement | null,
+  botRailEl: null as HTMLElement | null,
+  botDetailsEl: null as HTMLElement | null,
 };
 
 export function freshThreadRef(): string {

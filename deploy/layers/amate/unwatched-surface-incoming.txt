@@ -1,11 +1,21 @@
-# base 690a3593413da2d697dd1d8de62eeca57c5ad9e4
-export-gone	updateConfigCoreEnv	upstream 7dfe8fc11 folded the CLI config writers into one; nothing of the fork names it
-export-gone	updateConfigUrls	upstream 7dfe8fc11 folded the CLI config writers into one; nothing of the fork names it
-export-gone	deploymentLayerRequest	upstream c3cafe284 calls the deployment layer transport directly; nothing of the fork names it
-export-gone	FrontmatterFenceError	upstream 0ad390b68 shares one skill frontmatter parser and keeps the error inside it; nothing of the fork names it
-export-gone	MINT_JWK	upstream 48f538b76 reshaped the CLI secret specs; nothing of the fork names it
-export-gone	serviceSecretValue	upstream 48f538b76 reshaped the CLI secret specs; nothing of the fork names it
-export-gone	DEFAULT_FIRE_RUNNING_STALE_MS	upstream ed7055137 stopped exporting the constant its trimmed tests read; nothing of the fork names it
-export-gone	resolveMentionsInText	upstream 88e7cc9a6 moved Slack mentions to one tokenizer; nothing of the fork names it
-env-gone	BRANDING_DEBUG	upstream 03e4018ec logs portal and branding fetch failures instead of a debug switch; start-all.sh never set it, and the setting rows drop it in this sync
-export-gone	updateConfigImageOverrides	upstream 7dfe8fc11 folded the CLI config writers into updateConfigStrings; the fork calls neither, and PRM-1078 and TST-2954 now name updateConfigStrings
+# base bba5fd088bf613f890eee9b0360be99b8beea081
+env	MICROSOFT_OAUTH_CLIENT_ID	upstream c25c28e87 reads it in the secret schema to switch on the Microsoft OAuth secrets, beside the connector client table in src/connectors/oauth.ts that already named it; start-all.sh does not set it, so the Microsoft connector stays off in this deployment
+copy	plugins/web-ui: Connected to bot	the onboarding summary joins this text with the Teams app id, so no dictionary key matches it; the admin localizer's "Connected to" entry renders it half English, and it waits on an approved pattern entry. No gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: Set up Microsoft Teams	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this key and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: Microsoft Teams	the admin section title is the product's name and stays as written in Japanese; no gate walks plugins/web-ui/src/admin
+route-gone	POST /v1/web/meetings/:id/share	upstream afd6ee6f5 shares meetings through the share service the way files are shared; no fork screen calls the route, and the fork's route lists drop it in this sync
+route-gone	POST /v1/grants	upstream 073b686db removed the source-signed grant route with one share rule; test/grant-authority.test.ts asserts it now answers 404 and grants nothing (PRM-302)
+route-gone	POST /v1/grants/revoke	upstream 073b686db removed the source-signed revoke route with one share rule; test/grant-authority.test.ts asserts it now answers 404 and revokes nothing (PRM-302)
+export-gone	slackComposerForm	upstream 7ef244f5f sends Slack replies on web through the normal composer; nothing of the fork names it
+export-gone	APPROVED_ACTION_HEADER	upstream be5c49568 runs approved API replays in process, so no request carries an approval header; nothing of the fork names it
+export-gone	managesPersonaCron	upstream 073b686db made it a module-local helper of the one share rule; it is still in src/api/cron-administration.ts, unexported, and nothing of the fork imports it
+export-gone	shareableAttendees	upstream afd6ee6f5 shares meetings through the share service; nothing of the fork names it
+export-gone	sharedWith	upstream afd6ee6f5 shares meetings through the share service; nothing of the fork names it
+export-gone	SnapshotTooLargeError	upstream eb14bd12f streams homes to S3 and dropped the fixed snapshot cap; nothing of the fork names it
+export-gone	createMemorySnapshotStore	upstream eb14bd12f streams homes to S3; nothing of the fork names it
+export-gone	keychainApprovalOrigin	upstream e44e52926 rebuilt the Slack approval and credential cards; nothing of the fork names it
+export-gone	NO_DESKTOP_TEXT	upstream 350c747af offers the browser or the computer before handing steps back; nothing of the fork names it
+screen	plugins/chassis/src/cron.ts	upstream 6cabd231e adds shared cron schedule helpers for core and plugins; it holds no screen text and no route
+screen	plugins/chassis/src/main-chat.ts	upstream 7a9e81faa adds the main chat thread key helpers for the bot-first sidebar; it holds no screen text and no route
+screen	plugins/web-ui/src/admin/discord.ts	upstream baf90074f adds the admin Discord page; its fixed copy is translated in the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts, strings with an id or a count stay English until an approved pattern entry, and no gate walks plugins/web-ui/src/admin
+screen	plugins/web-ui/src/admin/teams.ts	upstream c25c28e87 adds the admin Microsoft Teams page; its fixed copy is translated in the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts, strings with an id or a count stay English until an approved pattern entry, and no gate walks plugins/web-ui/src/admin
