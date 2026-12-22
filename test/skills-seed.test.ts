@@ -7,7 +7,8 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileS
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createHmac } from "node:crypto";
-import { parseSeedSkill, readSeedSkills, upsertSeedSkill } from "../src/skills/seed.ts";
+import { parseSkillFrontmatter } from "../cli/src/frontmatter.ts";
+import { readSeedSkills, upsertSeedSkill } from "../src/skills/seed.ts";
 import { IN_READER_LANGUAGE } from "../src/api/contract.ts";
 import { renderAgentApis } from "../src/api/agent-api-catalog.ts";
 import { materializeSkillTree } from "../src/skills/materialize.ts";
@@ -20,7 +21,7 @@ import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { testAdvisoryLock, testMap } from "./support/test-database.ts";
 
 test("seed skill parser reads the repo frontmatter subset", () => {
-  const manifest = parseSeedSkill(
+  const manifest = parseSkillFrontmatter(
     `---
 name: demo
 description: demo skill
@@ -285,7 +286,7 @@ test("safeSkillFilePath rejects traversal / absolute / dot segments", () => {
 
 test("request-access asks for the purpose in the language of the owner who reads it", () => {
   const path = "skills-seed/request-access/SKILL.md";
-  const skill = parseSeedSkill(readFileSync(path, "utf8"), path);
+  const skill = parseSkillFrontmatter(readFileSync(path, "utf8"), path);
   const bullet = skill.body.split("\n- ").find((line) => line.startsWith("`purpose`"));
   assert.ok(bullet);
   assert.ok(bullet.replace(/\s+/g, " ").includes(`The owner sees it in their keychain. ${IN_READER_LANGUAGE}`));
@@ -310,7 +311,7 @@ test("every seed skill that calls an endpoint whose catalog entry asks for the r
   assert.deepEqual(asking, ["secret-drop"]);
   for (const name of asking) {
     const path = join("skills-seed", name, "SKILL.md");
-    const body = parseSeedSkill(readFileSync(path, "utf8"), path).body;
+    const body = parseSkillFrontmatter(readFileSync(path, "utf8"), path).body;
     assert.ok(body.replace(/\s+/g, " ").includes(IN_READER_LANGUAGE), `${name} must ask for the reader's language`);
   }
 });

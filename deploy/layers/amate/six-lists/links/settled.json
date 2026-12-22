@@ -26,11 +26,6 @@
       "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
     },
     {
-      "id": "A-384",
-      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
-      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
-    },
-    {
       "id": "A-386",
       "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（実装なし）",
       "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
@@ -128,11 +123,6 @@
     {
       "id": "A-412",
       "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（戻す処理が無く訳だけ残る）",
-      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
-    },
-    {
-      "id": "A-476",
-      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（参加者の一覧を返す道が無い）",
       "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
     },
     {
@@ -331,11 +321,6 @@
       "en": "Only display text, with no behavior to promise."
     },
     {
-      "id": "S-103",
-      "ja": "検査の道具（CI の instance）の設定で、配備した本体の振る舞いでない（CI 用 instance の置き場）",
-      "en": "A setting of the test tooling (the CI instance), not a behavior of the deployed service."
-    },
-    {
       "id": "S-104",
       "ja": "検査の道具（CI の instance）の設定で、配備した本体の振る舞いでない（CI 用 instance のポート）",
       "en": "A setting of the test tooling (the CI instance), not a behavior of the deployed service."
@@ -374,6 +359,236 @@
       "id": "T-01-1c",
       "ja": "外部の提供元の画面での操作で、AMATE の振る舞いでない（Entra 管理センターでのアプリ登録で、AMATE の振る舞いでない）",
       "en": "An action in an outside provider's console, not something AMATE does."
+    },
+    {
+      "id": "A-154",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（ループの出来事を足す入口が無い）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-348",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（無人の権限の一覧を返す入口が無い）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "A-422",
+      "ja": "実装が無く、守る振る舞いが無い。欠けとして別に追う（プロジェクトの機能が引退し、Slack の部屋を見る道が無い）",
+      "en": "Not implemented, so there is no behavior to promise. It is tracked separately as a gap."
+    },
+    {
+      "id": "S-0026",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（S-0003 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0003)."
+    },
+    {
+      "id": "S-0027",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（S-0004 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0004)."
+    },
+    {
+      "id": "S-0036",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（S-0008 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0008)."
+    },
+    {
+      "id": "S-0063",
+      "ja": "画面を移るだけのリンクで、本体を呼ばない。中身は行き先の画面の側で結ぶ（S-0081 を開くだけ）",
+      "en": "A link that only moves to another screen and calls nothing in the service. What happens there is tied through the destination screen (S-0081)."
+    },
+    {
+      "id": "S-021",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に ARTIFACT_STORE を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads ARTIFACT_STORE."
+    },
+    {
+      "id": "S-359",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に RUN_STORE を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads RUN_STORE."
+    },
+    {
+      "id": "S-385",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に SESSION_STORE を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads SESSION_STORE."
+    },
+    {
+      "id": "S-366",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に SANDBOX_SECONDARY_BACKEND を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads SANDBOX_SECONDARY_BACKEND."
+    },
+    {
+      "id": "T-01-1d",
+      "ja": "外部の提供元の画面での操作で、AMATE の振る舞いでない（Slack の OAuth アプリの作成）",
+      "en": "An action in an outside provider's console, not something AMATE does."
+    },
+    {
+      "id": "T-02-1",
+      "ja": "外部の提供元の画面での操作で、AMATE の振る舞いでない（モデルの提供元でのアカウントと鍵の用意）",
+      "en": "An action in an outside provider's console, not something AMATE does."
+    },
+    {
+      "id": "project_bot_map",
+      "ja": "移行 0037 が、消した Projects と新しい Bot の対応を 1 度だけ書き残す記録の表で、今の本体の処理は読みも書きもしない",
+      "en": "A record table: migration 0037 wrote once which retired project became which bot, and no current code reads or writes it"
+    },
+    {
+      "id": "ai_role_spend",
+      "ja": "支払い元ごとの費用の古い表で、今の本体と plugin の処理は読みも書きもしない。表だけが残っている",
+      "en": "An old table of spend by payer: no code in the core or the plugins reads or writes it, only the table remains"
+    },
+    {
+      "id": "project_recorder_state",
+      "ja": "引退した Projects の記録係の表で、今の本体と plugin の処理は読みも書きもしない。表だけが残っている",
+      "en": "The state table of the retired Projects recorder: no code in the core or the plugins reads or writes it, only the table remains"
+    },
+    {
+      "id": "soul_history",
+      "ja": "移行 0064 で前の版を soul_configs の history に移した後の空いた表で、今の処理は読みも書きもしない",
+      "en": "Left over after migration 0064 moved the earlier versions into the history of soul_configs: no current code reads or writes it"
+    },
+    {
+      "id": "S-0041",
+      "ja": "画面の中だけの動きで、core の操作を呼ばない。足したモデルの並び方は約束 PRM-1403 が見る",
+      "en": "Stays inside the browser and calls no core operation; how the added model is listed is checked by PRM-1403"
+    },
+    {
+      "id": "S-0052",
+      "ja": "画面の中だけの動きで、core の操作を呼ばない。写すリンクの形は約束 PRM-1404 が見る",
+      "en": "Stays inside the browser and calls no core operation; the shape of the copied link is checked by PRM-1404"
+    },
+    {
+      "id": "S-0137",
+      "ja": "窓の見え方と留め方は Slack が決め、AMATE は manifest の説明文を渡すだけ。中の会話は S-0136 と同じ道を通る",
+      "en": "Slack decides how this window looks and is pinned; AMATE only supplies the description in the manifest, and the conversation takes the same path as S-0136"
+    },
+    {
+      "id": "T-03-1",
+      "ja": "組織を足す前に運用者が自分で確かめる手順で、AMATE の振る舞いでない",
+      "en": "A check the operator makes before adding an organization, not something AMATE does"
+    },
+    {
+      "id": "A-408",
+      "ja": "消えた処理で、守る振る舞いが無い（Projects の引退で記録係が無くなった）",
+      "en": "The operation is gone: the recorder went away with the retired Projects"
+    },
+    {
+      "id": "S-0152",
+      "ja": "消えた文で、守る振る舞いが無い（記録係はもう会議の記録を書かない）",
+      "en": "The text is gone: the recorder no longer writes meeting records"
+    },
+    {
+      "id": "S-0044",
+      "ja": "消えたメニューの行で、守る振る舞いが無い（定期実行は Browse の一覧の S-0030 から開く）",
+      "en": "The menu row is gone: Crons opens from S-0030 in the Browse list"
+    },
+    {
+      "id": "S-0045",
+      "ja": "消えたメニューの行で、守る振る舞いが無い（アプリは Browse の一覧から開く）",
+      "en": "The menu row is gone: Apps opens from the Browse list"
+    },
+    {
+      "id": "S-0051",
+      "ja": "消えたメニューの行で、守る振る舞いが無い（Projects の引退で名前の変更は会話の S-0055 だけになった）",
+      "en": "The menu row is gone with the retired Projects; only conversations are renamed (S-0055)"
+    },
+    {
+      "id": "S-0058",
+      "ja": "消えたメニューの行で、守る振る舞いが無い（左の列の下の利用者のメニューはサインアウトだけ）",
+      "en": "The menu row is gone: the user menu holds only Sign out"
+    },
+    {
+      "id": "A-419",
+      "ja": "行が指す authz-gate という関数は今のコードに無く、どの処理を指すか決められない（一覧でも未確認の印）。route が呼べる相手を示すことは PRM-3 が見る",
+      "en": "The authz-gate function the row names is not in the current code, so no behaviour can be tied to it (the list marks it unconfirmed). PRM-3 checks that every route says who may call it."
+    },
+    {
+      "id": "T-02-10",
+      "ja": "承認を決める処理は T-02-9 の A-523 が持つ。決めの後に AI が何をするかは AI の選び次第で、約束にしない",
+      "en": "The decision itself is A-523 in T-02-9. What the AI does after the decision is the model's choice, so it is not promised."
+    },
+    {
+      "id": "S-097",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に BRANDING_DEBUG を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads BRANDING_DEBUG."
+    },
+    {
+      "id": "S-107",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に CLAUDE_BIN を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads CLAUDE_BIN."
+    },
+    {
+      "id": "S-109",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に CLAUDE_MODEL を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads CLAUDE_MODEL."
+    },
+    {
+      "id": "S-111",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に CODEX_AUTH_FILE を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads CODEX_AUTH_FILE."
+    },
+    {
+      "id": "S-191",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に HARNESS を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads HARNESS."
+    },
+    {
+      "id": "S-297",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に PORTAL_PLAYGROUND_MINTS_PER_IP を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads PORTAL_PLAYGROUND_MINTS_PER_IP."
+    },
+    {
+      "id": "S-298",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に PORTAL_PLAYGROUND_MINT_WINDOW_S を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads PORTAL_PLAYGROUND_MINT_WINDOW_S."
+    },
+    {
+      "id": "S-473",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に WEB_UI_WELCOME_COHORT を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads WEB_UI_WELCOME_COHORT."
+    },
+    {
+      "id": "S-634",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に ANALYTICS_EVENTS_TOKEN を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads ANALYTICS_EVENTS_TOKEN."
+    },
+    {
+      "id": "S-635",
+      "ja": "消えた設定で、守る振る舞いが無い（src・plugins・cli に ANALYTICS_EVENTS_URL を読む行が無い）",
+      "en": "A removed setting with no behavior to promise. No line in src, plugins or cli reads ANALYTICS_EVENTS_URL."
+    },
+    {
+      "id": "S-661",
+      "ja": "設定の型に欄があるだけで、読むコードが無く、守る振る舞いが無い",
+      "en": "The field exists only in the settings schema; no code reads it, so there is no behavior to promise."
+    },
+    {
+      "id": "S-096",
+      "ja": "建てる道具（Vite）が決める値で、AMATE が決める振る舞いではない",
+      "en": "A value the build tool (Vite) supplies as import.meta.env.BASE_URL, not a setting AMATE reads from its environment."
+    },
+    {
+      "id": "S-611",
+      "ja": "消えた機能の旗で、守る振る舞いが無い（src/feature-flags.ts の FEATURES に slack_loading_indicator が無く、src・plugins・cli に使う行が無い）",
+      "en": "A removed feature flag with no behavior to promise. FEATURES in src/feature-flags.ts does not list slack_loading_indicator, and no line in src, plugins or cli uses it."
+    },
+    {
+      "id": "S-647",
+      "ja": "消えた機能の旗で、守る振る舞いが無い（src/feature-flags.ts の FEATURES に sidebar_last_message_titles が無く、src・plugins・cli に使う行が無い）",
+      "en": "A removed feature flag with no behavior to promise. FEATURES in src/feature-flags.ts does not list sidebar_last_message_titles, and no line in src, plugins or cli uses it."
+    },
+    {
+      "id": "S-659",
+      "ja": "消えた機能の旗で、守る振る舞いが無い（src/feature-flags.ts の FEATURES に company_welcome が無く、src・plugins・cli に使う行が無い）",
+      "en": "A removed feature flag with no behavior to promise. FEATURES in src/feature-flags.ts does not list company_welcome, and no line in src, plugins or cli uses it."
+    },
+    {
+      "id": "S-660",
+      "ja": "消えた機能の旗で、守る振る舞いが無い（src/feature-flags.ts の FEATURES に next_prompt_suggestions が無く、src・plugins・cli に使う行が無い）",
+      "en": "A removed feature flag with no behavior to promise. FEATURES in src/feature-flags.ts does not list next_prompt_suggestions, and no line in src, plugins or cli uses it."
+    },
+    {
+      "id": "S-646",
+      "ja": "消えた機能の旗で、守る振る舞いが無い（src/feature-flags.ts の FEATURES に personas が無く、ボットは旗なしで使える）",
+      "en": "A removed feature flag with no behavior to promise. FEATURES in src/feature-flags.ts does not list personas, and bots work without a flag."
     }
   ]
 }

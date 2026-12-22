@@ -44,6 +44,7 @@ test("Slack conversations show directory Slack photos on messages and in the hea
     ],
   });
   try {
+    localStorage.setItem("language", "ja");
     h.releaseSessions();
     await h.boot();
     const srcs = () => [...document.querySelectorAll(".speaker-label img")].map((i) => i.getAttribute("src"));
@@ -53,6 +54,7 @@ test("Slack conversations show directory Slack photos on messages and in the hea
       [...document.querySelectorAll(".chat-participants img")].map((i) => i.getAttribute("src")),
       [photos["eve@example.com"], photos["regan@example.com"]],
     );
+    assert.equal(document.querySelector(".chat-participants")?.ariaLabel, "参加者 2 人");
     assert.equal(document.querySelector(".chat-participant-names")?.textContent, "Eve, Regan");
     assert.equal(document.querySelector(".chat-subtitle"), null);
     assert.deepEqual(lookups.sort(), ["eve@example.com", "regan@example.com"], "one lookup per person");

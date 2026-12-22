@@ -203,17 +203,24 @@ jobs:
       - select
       - core-typecheck
       - core-tests
+      - dependency-audit
     steps:
       - name: Core checks passed
         env:
           SELECT: ${{ needs.select.result }}
+          AUDIT: ${{ needs.dependency-audit.result }}
           TYPECHECK: ${{ needs.core-typecheck.result }}
           TESTS: ${{ needs.core-tests.result }}
           SHARDS: ${{ needs.select.outputs.shard-count }}
         run: |
-          echo "Select tests: $SELECT, core typecheck: $TYPECHECK, root test shards: $TESTS ($SHARDS)"
-          test "$SELECT" = success && test "$TYPECHECK" = success
-          test "$TESTS" = success || { test "$TESTS" = skipped && test "$SHARDS" = 0; }
+          echo "Select tests: $SELECT, dependency audit: $AUDIT, core typecheck: $TYPECHECK, root test shards: $TESTS ($SHARDS)"
+          test "$SELECT" = success
+          test "$AUDIT" = success
+          test "$TYPECHECK" = success
+          if test "$TESTS" != success; then
+            test "$TESTS" = skipped
+            test "$SHARDS" = 0
+          fi
 
   cli:
     name: CLI
