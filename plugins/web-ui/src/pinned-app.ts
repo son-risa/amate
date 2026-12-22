@@ -14,7 +14,7 @@ import { appTitle, seedTitle, type AppView } from "./app-view";
 import { appChat, appChatButton, toggleAppChat } from "./app-chat";
 import { appGlyph, findPin, onPinsChange, pinsState, refreshPins, unpinApp } from "./app-pins";
 import { openProjectIconPicker } from "./project-icon";
-import { t } from "./i18n.ts";
+import { locale, t } from "./i18n.ts";
 import { handleTodosMessage } from "./todos-app";
 
 type FramedApp = AppView & { webUrl?: string; permission?: "read" | "write"; manage?: boolean };
@@ -157,6 +157,7 @@ async function connectGoogle(): Promise<void> {
 function frameSrc(app: FramedApp): string {
   const url = new URL(app.webUrl ?? `/d/${encodeURIComponent(app.name ?? app.id)}/`, location.href);
   url.searchParams.set("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+  url.searchParams.set("lang", locale());
   return url.href;
 }
 

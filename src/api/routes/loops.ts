@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { canAdministerLoop } from "../loop-administration.ts";
 import { personaOwner } from "../../personas/persona-owner.ts";
 import { loopIconError, validLoopIcon } from "../../loops/loop-store.ts";
@@ -562,7 +563,7 @@ async function fireLoopNow(ctx: ApiCtx): Promise<void> {
   if (!loaded) return;
   const { deps, loop, acting } = loaded;
   if (!(await requireLoopAuthority(ctx, deps, loop))) return;
-  const fireKey = `loop:${loop.id}:manual:${Date.now()}`;
+  const fireKey = `loop:${loop.id}:manual:${randomUUID()}`;
   audit(ctx, {
     principalId: acting.actorId,
     action: "loop_fire",

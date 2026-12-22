@@ -2,6 +2,7 @@ import { html } from "lit";
 import { AsyncDirective } from "lit/async-directive.js";
 import { directive } from "lit/directive.js";
 import { workPausedForApproval, type WorkBlock } from "./core-bridge.ts";
+import { t } from "./i18n.ts";
 import { currentTextPhase } from "./timeline.ts";
 import { workDurationParts, workSeconds } from "./work-duration.ts";
 
@@ -31,7 +32,7 @@ class LiveWorkDuration extends AsyncDirective {
     const { lead, seconds } = workDurationParts(
       this.seconds + (this.ticking ? (Date.now() - this.sampledAt) / 1000 : 0),
     );
-    return html`${lead}<span class="work-elapsed-seconds">${seconds}</span>s`;
+    return html`${lead}<span class="work-elapsed-seconds">${seconds}</span>${t("{s}s", { s: "" })}`;
   }
 
   protected disconnected() {

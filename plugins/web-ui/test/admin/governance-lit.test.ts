@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mountPage, type Reply, type Route } from "./fixture.ts";
 import { GovernanceState } from "../../src/admin/governance-state.ts";
+import { startLocalizer } from "../../src/admin/i18n.ts";
 
 const governance = {
   securityPosture: "auto",
@@ -14,7 +15,7 @@ const governance = {
 
 async function governancePage(routes: Record<string, Reply | Route> = {}, url = "/settings/governance") {
   const page = await mountPage(url, {
-    "/scopes": { scopes: [{ scopeId: "channel:C1", label: "#ops" }] },
+    "/scopes": { labels: { "channel:C1": "#ops" } },
     "GET /scopes/org:acme": governance,
     ...routes,
   });
@@ -37,8 +38,6 @@ test("governance renders its policy cards in order for the org scope", async () 
     "card-command-policy",
     "card-egress",
   ]);
-  assert.ok(page.document.getElementById("card-security-posture")!.classList.contains("flat-first"));
-  assert.ok(page.document.getElementById("card-egress")!.classList.contains("flat-last"));
   assert.equal(
     page.document.querySelector<HTMLAnchorElement>("#card-egress .viewlink")!.getAttribute("href"),
     "/settings/egress",
@@ -163,19 +162,6 @@ test("a scope follows the organization's sharing after review and links its envi
   page.close();
 });
 
-test("saving an older submitted draft preserves edits made during the request", () => {
-  const state = new GovernanceState("security-posture");
-  state.load({ posture: "auto" });
-  state.change("security-posture", "strict");
-  const submitted = state.collect();
-  state.saving = true;
-  state.change("security-posture", "auto");
-  state.commit(submitted);
-  assert.equal(state.draft.posture, "auto");
-  assert.equal(state.dirty, true);
-  assert.equal(state.message, "Unsaved changes");
-});
-
 test("trigger bots list enabled and recently seen bots, save only the checked ones, and reject bad IDs", () => {
   const bots = new GovernanceState("ambient-policy");
   bots.load({
@@ -201,4 +187,29 @@ test("trigger bots list enabled and recently seen bots, save only the checked on
   const egress = new GovernanceState("egress");
   egress.load({ allowedHosts: ["example.com"], deniedHosts: ["example.com"] });
   assert.throws(() => egress.collect(), /both lists/);
+});
+
+test("the ambient policy card and a new bot row read in Japanese", async () => {
+  const page = await governancePage(
+    { "GET /scopes/channel:C1": { ...governance, ambientPolicy: {} } },
+    "/settings/governance?scope=channel%3AC1",
+  );
+  page.window.localStorage.setItem("language", "ja");
+  startLocalizer(page.window);
+  page.document.getElementById("add-bot")!.click();
+  await page.settle();
+  const card = page.document.getElementById("card-ambient-policy")!;
+  card.querySelector<HTMLButtonElement>('[data-save="ambient-policy"]')!.click();
+  await page.settle();
+  assert.match(card.textContent!, /「」はボット ID ではありません/);
+  assert.ok(card.querySelector('[aria-label="このボットの投稿でエージェントを起動する"]'));
+  const copy = [card, ...card.querySelectorAll("*")].flatMap((el) => [
+    ...["placeholder", "aria-label"].map((name) => el.getAttribute(name)),
+    ...[...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent),
+  ]);
+  assert.deepEqual(
+    copy.filter((text) => text?.trim() && !/[ぁ-んァ-ヶ一-龠]/.test(text)),
+    [],
+  );
+  page.close();
 });

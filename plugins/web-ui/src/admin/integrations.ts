@@ -11,6 +11,7 @@ import { putSetting } from "./setting-state.ts";
 import { classMap } from "lit/directives/class-map.js";
 import { slackMark } from "../slack-mark.ts";
 import { connectorLogo } from "../connector-logo.ts";
+import { connectorName } from "../keychain-state.ts";
 import { repeat } from "lit/directives/repeat.js";
 import {
   states,
@@ -18,7 +19,6 @@ import {
   installation,
   emoji,
   context,
-  connectorName,
   loadScope,
   type SlackSetting,
 } from "./integrations-state.ts";

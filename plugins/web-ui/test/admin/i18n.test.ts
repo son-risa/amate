@@ -107,6 +107,12 @@ test("composed sentences are translated by pattern when no exact entry matches",
     "claude-opus-5 は Anthropic のキーが設定されるまで実行できません。",
   );
   assert.equal(render("something entirely unrelated"), null);
+  assert.equal(render("Let Deploy bot's posts wake the agent"), "Deploy bot の投稿でエージェントを起動する");
+  assert.equal(render("Bot B9 is listed twice."), "ボット B9 が 2 回入っています。");
+  assert.match(
+    render("standing order is capped at 20000 characters — it is rendered into every ambient judgment")!,
+    /20000 文字まで/,
+  );
   assert.equal(
     render("Acme Robotics adds the secret to outgoing requests. It never enters a sandbox."),
     "Acme Robotics が外向きの要求にシークレットを付けます。シークレットがサンドボックスに渡ることはありません。",
@@ -865,4 +871,19 @@ test("count tabs and expiry dates are written in Japanese", async () => {
   assert.equal(text("expired"), "2026/1/2 12:04:05 に期限切れ");
   assert.equal(text("expires"), "2027/11/30 9:00:00 まで有効");
   assert.equal(text("named"), "Expired soon", "only a rendered date follows Expired");
+});
+
+test("a refused or failed admin save, skill load and skill removal are explained in Japanese", async () => {
+  const lines = [
+    ["admin grant required for this scope", "このスコープの管理権限がありません。"],
+    ["Save failed (502).", "保存に失敗しました（502）。"],
+    ["Couldn't load this skill (502).", "このスキルを読み込めませんでした（502）。"],
+    ["Could not remove skill (502).", "スキルを削除できませんでした（502）。"],
+    ["Network request failed.", "通信できませんでした。接続を確かめて、もう一度お試しください。"],
+  ];
+  const doc = await localized(lines.map(([english]) => `<p>${english}</p>`).join(""));
+  assert.deepEqual(
+    [...doc.querySelectorAll("p")].map((p) => p.textContent),
+    lines.map(([, japanese]) => japanese),
+  );
 });

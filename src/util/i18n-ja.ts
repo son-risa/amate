@@ -240,7 +240,24 @@ export const ja: Record<string, string> = {
   'Revoke a ship grant on loop "{name}"': "ループ「{name}」の出す許可を取り消す",
   'Change inbox sources for loop "{name}"': "ループ「{name}」の受信元を変える",
   "Delete persona {id}": "ペルソナ {id} を削除する",
-  "Lend credential {credentialId} to persona {id}": "資格情報 {credentialId} をペルソナ {id} に貸す",
+  "Allow {holders} to use {services} through {name}?":
+    "{holders} が {name} を通して {services} を使えるようにしますか？",
+  "your {services} credential": "あなたの {services} の認証情報",
+  "your {services} credentials": "あなたの {services} の認証情報",
+  "the attached {services} credential": "付けられた {services} の認証情報",
+  "the attached {services} credentials": "付けられた {services} の認証情報",
+  "Anyone in {org} can join {channels} and use {credentials} through {name}.":
+    "{org} の人はだれでも {channels} に参加して、{name} を通して{credentials}を使えます。",
+  "anyone in {org}": "{org} の人全員",
+  "anyone in {org} who joins {channels}": "{channels} に参加する {org} の人",
+  "people outside {org} in {channels}": "{channels} にいる {org} の外の人",
+  "members of unverified channel {channels}": "公開の範囲を確かめられないチャンネル {channels} のメンバー",
+  "members of unverified channels {channels}": "公開の範囲を確かめられないチャンネル {channels} のメンバー",
+  "{audiences} can use {credentials} through {name}.": "{audiences}が、{name} を通して{credentials}を使えます。",
+  "Enable webhook {id}": "ウェブフック {id} を有効にする",
+  "Disable webhook {id}": "ウェブフック {id} を止める",
+  "Update webhook {id}": "ウェブフック {id} を変更する",
+  "{editor} paused your shared webhook {id}.": "{editor} が、あなたの共有ウェブフック {id} を止めました。",
   "I couldn't act because my security screen flagged part of this message or its conversation context. Please retry without the flagged context, or ask an admin to review the quarantine.":
     "このメッセージか会話の文脈の一部をセキュリティ検査が検出したため、動けませんでした。検出された文脈を除いてやり直すか、管理者に隔離の確認を頼んでください。",
   "Something went wrong on my end and I couldn't finish that. Try again in a moment.":
@@ -252,7 +269,8 @@ export const ja: Record<string, string> = {
   "I couldn't finish that: {clause}.": "最後まで終えられませんでした（{clause}）。",
   "— full error: {url}": "エラーの詳細（{url}）",
   "I couldn't finish that turn: {clause}": "そのターンを終えられませんでした（{clause}）",
-  "I couldn't finish the private continuation: {clause}": "非公開の続きを終えられませんでした（{clause}）",
+  "Could not verify access to the watched connection or its standing grant.":
+    "見張り先の接続と、その継続の許可を確かめられませんでした。",
   "internal-only: non-internal principals cannot interact": "社内の人だけが使えます。社外の人とはやり取りできません",
   "internal-only: shared audience includes a non-internal participant":
     "社内の人だけが使えます。共有の相手に社外の人が含まれています",
@@ -325,6 +343,11 @@ export const ja: Record<string, string> = {
   overheard: "周りの発言",
   attachment: "添付ファイル",
   "inbound-file-note": "受け取ったファイルの注記",
+  "command exceeds policy scan derived script budget": "コマンドの中のスクリプトが多すぎて、決まりを確かめきれません",
+  "command exceeds policy scan input byte budget": "コマンドが長すぎて、決まりを確かめきれません",
+  "command exceeds policy scan output byte budget": "コマンドを読み解いた結果が長すぎて、決まりを確かめきれません",
+  "command exceeds policy scan script depth": "コマンドの中のスクリプトの入れ子が深すぎて、決まりを確かめきれません",
+  "command exceeds policy scan wrapper depth": "コマンドを包むコマンドの重なりが深すぎて、決まりを確かめきれません",
   "requires sandbox approval": "サンドボックスの承認が必要",
   "needs your sign-off": "サインオフが必要",
   "Needs your sign-off": "サインオフが必要です",
@@ -389,4 +412,15 @@ export const ja: Record<string, string> = {
   "Every {tool} call": "{tool} のすべての呼び出し",
   "Commands matching {rule}": "{rule} に当てはまるコマンド",
   "Messages the security screen flags on {place}": "{place} でセキュリティ検査が検出するメッセージ",
+  "{title} reported back": "「{title}」から報告が届きました",
+  "Watch {route}": "{route} を見張る",
+  "Pause {route}": "{route} の見張りを一時停止する",
+  "Update watch instructions or model for {route}": "{route} の見張りの指示またはモデルを変更する",
+  "Switch connection or feed for {route}": "{route} の接続またはフィードを切り替える",
+  "Enable the app’s inbox trigger (may deliver full emails to this server even while paused) for {route}":
+    "{route} でアプリの受信トリガーを有効にする（一時停止中でも、メールの全文がこのサーバに届くことがあります）",
+  "Pause local checks only (the app trigger stays active) for {route}":
+    "{route} の手元の確認だけを一時停止する（アプリのトリガーは有効なままです）",
+  "Allow registration and renewal (may replace an existing feed) for {route}":
+    "{route} の登録と更新を許可する（既存のフィードを置き換えることがあります）",
 };

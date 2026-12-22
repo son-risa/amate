@@ -26,11 +26,11 @@ export function goalFloorLabel(floor: Record<string, unknown> | null): string | 
 
 export function goalElapsedLabel(startedAt: number, now: number): string {
   const s = Math.max(0, Math.round((now - startedAt) / 1000));
-  if (s < 60) return `${s}s`;
+  if (s < 60) return t("{s}s", { s });
   const m = Math.floor(s / 60);
-  if (m < 60) return s % 60 ? `${m}m ${s % 60}s` : `${m}m`;
+  if (m < 60) return s % 60 ? `${t("{m}m", { m })} ${t("{s}s", { s: s % 60 })}` : t("{m}m", { m });
   const h = Math.floor(m / 60);
-  return m % 60 ? `${h}h ${m % 60}m` : `${h}h`;
+  return m % 60 ? t("{h}h {m}m", { h, m: m % 60 }) : t("{h}h", { h });
 }
 
 export function goalObjectiveLabel(objective: string, max = 120): string {

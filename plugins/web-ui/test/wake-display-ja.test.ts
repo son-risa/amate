@@ -6,8 +6,9 @@ import { item } from "./item-fixture.ts";
 test("a display line core wrote reads in the reader's language, and every other display stays as written", async () => {
   const env = await browserEnv();
   try {
-    const { userItemMessage } = await env.vite.ssrLoadModule("/src/core-bridge.ts");
+    const { forkOriginDetails, userItemMessage } = await env.vite.ssrLoadModule("/src/core-bridge.ts");
     const { refreshLanguage } = await env.vite.ssrLoadModule("/src/i18n.ts");
+    const { sessionTitle } = await env.vite.ssrLoadModule("/src/sessions.ts");
     const fromCore = (display: string) =>
       userItemMessage(item("UserMessage", { text: "<wake/>", body: { display, systemDisplay: true } }))?.content;
     const relayed = (display: string) =>
@@ -21,6 +22,10 @@ test("a display line core wrote reads in the reader's language, and every other 
     globalThis.localStorage.setItem("language", "ja");
     refreshLanguage();
     try {
+      assert.equal(sessionTitle({ title: "Main chat" }), "メインのチャット");
+      assert.equal(sessionTitle({ title: "Main chatter" }), "Main chatter");
+      const fork = { forkedFrom: { sessionId: "main", title: "Main chat" }, forkBoundarySeq: 1 };
+      assert.equal(forkOriginDetails(fork, 0)?.title, "メインのチャット");
       assert.equal(fromCore("Subagent sent a message"), "サブエージェントからメッセージが届きました");
       assert.equal(fromCore("Another conversation handed over a task"), "別の会話からタスクが渡されました");
       assert.equal(fromCore("Delegated task completed"), "任せたタスクが終わりました");
