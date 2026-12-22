@@ -3230,8 +3230,8 @@
     "settings": ["S-586", "S-617"]
   },
   "PRM-468": {
-    "name": "downloadSlackFile makes no request for a file at https://evil.example.com and rejects it as not Slack-hosted; rejects a file whose mode is external; and for a files.slack.com file rejects a text/html answer, a 403 or a 302 answer, and a Content-Length one byte over the attachment cap",
-    "ja": "downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 や 302 の答え、添付の上限を 1 バイト超える Content-Length を断る",
+    "name": "downloadSlackFile makes no request for a file at https://evil.example.com and rejects it as not Slack-hosted; rejects a file whose mode is external; and for a files.slack.com file rejects a text/html answer, a 403 answer, and a Content-Length one byte over the attachment cap",
+    "ja": "downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 の答え、添付の上限を 1 バイト超える Content-Length を断る",
     "requirement": "REQ-226",
     "origin": "upstream",
     "state": "current",
@@ -3266,13 +3266,13 @@
     "settings": []
   },
   "PRM-472": {
-    "name": "The Slack emoji uploader uses the asking person's stored Slack browser session even when a fallback account is set, and otherwise the stored session of the SLACK_EMOJI_FALLBACK_PRINCIPAL account; with neither it answers that there is no Slack session for you and makes no request; of stored cookies d and d-s on .slack.com and junk on example.com it sends the Cookie header d=<d>; d-s=<d-s> without junk, and a session without a d cookie gets the session-expired answer with no request; it takes https://acme.slack.com/ and acme.slack.com as the workspace acme.slack.com, and takes no workspace from http://acme.slack.com, https://attacker.example, https://acme.slack.com.attacker.example, https://user@acme.slack.com, https://acme.slack.com:444, a path, a query, a fragment or a blank value; and its token request to https://<workspace>/ does not follow redirects",
-    "ja": "Slack の絵文字のアップローダーは、代わりのアカウントが設定されていても求めた人が保存した Slack のブラウザのセッションを使い、なければ SLACK_EMOJI_FALLBACK_PRINCIPAL のアカウントの保存したセッションを使う。どちらもなければ、あなたの Slack のセッションがないと答え、求めを出さない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない",
+    "name": "The Slack emoji uploader uses only the asking person's own stored Slack browser session; with none it answers that there is no Slack session for you, makes no request and never uses the session of another person; of stored cookies d and d-s on .slack.com and junk on example.com it sends the Cookie header d=<d>; d-s=<d-s> without junk, and a session without a d cookie gets the session-expired answer with no request; it takes https://acme.slack.com/ and acme.slack.com as the workspace acme.slack.com, and takes no workspace from http://acme.slack.com, https://attacker.example, https://acme.slack.com.attacker.example, https://user@acme.slack.com, https://acme.slack.com:444, a path, a query, a fragment or a blank value; and its token request to https://<workspace>/ does not follow redirects",
+    "ja": "Slack の絵文字のアップローダーは、求めた人自身が保存した Slack のブラウザのセッションだけを使う。なければ、あなたの Slack のセッションがないと答え、求めを出さず、ほかの人のセッションも使わない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない",
     "requirement": "REQ-230",
     "origin": "upstream",
     "state": "current",
     "operations": ["A-107", "A-540"],
-    "settings": ["S-401"]
+    "settings": []
   },
   "PRM-473": {
     "name": "Slack installation validation rejects a 429 answer with retry-after 30 saying to try again in 30 seconds and that the existing connection has not changed; when auth.test succeeds and the app-level token answers missing_scope, says the App-level token needs connections:write; for token_revoked, says the Bot token was rejected and to copy a current token, without the token text; and an admin PUT /v1/admin/slack-installation with bot and Socket Mode tokens from different apps answers 400 naming different Slack apps and stores no installation",
@@ -6479,8 +6479,8 @@
     "settings": ["S-384"]
   },
   "PRM-1104": {
-    "name": "The agent tools behave as follows. The goal tool's get returns text matching `No goal registered` before a goal exists, and text matching `\"objective\": \"obj\"` after create with objective `obj`. On a tool context without appFiles (the test's fakeToolContext), createAgentTools with `controlTools: true, readOnly: true` returns exactly `finish_silently`, `history`, `memory`, `runtime`, `sessions` and `subagents`. createAgentTools with `readOnly: true` has no `context` tool. When the context tool's compact with mode `recent` is called while one execute call is still running, and a second execute is called after it, the execute effect count is 1 while the first is still running; once the first execute finishes, with no abort and no failure emitting the tool result, compact returns terminate true, runtimeHandoff is `{ context: \"recent\" }` and the goal created with objective `finish verification` is unchanged.",
-    "ja": "agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `\"objective\": \"obj\"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を mode `recent` で呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: \"recent\" }` になり、objective `finish verification` で作った goal は変わらない。",
+    "name": "The agent tools behave as follows. The goal tool's get returns text matching `No goal registered` before a goal exists, and text matching `\"objective\": \"obj\"` after create with objective `obj`. On a tool context without appFiles (the test's fakeToolContext), createAgentTools with `controlTools: true, readOnly: true` returns exactly `finish_silently`, `history`, `memory`, `runtime`, `sessions` and `subagents`. createAgentTools with `readOnly: true` has no `context` tool. When the context tool's compact is called while one execute call is still running, and a second execute is called after it, the execute effect count is 1 while the first is still running; once the first execute finishes, with no abort and no failure emitting the tool result, compact returns terminate true, runtimeHandoff is `{ context: \"recent\" }` and the goal created with objective `finish verification` is unchanged.",
+    "ja": "agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `\"objective\": \"obj\"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: \"recent\" }` になり、objective `finish verification` で作った goal は変わらない。",
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
@@ -8132,6 +8132,177 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-619"],
+    "settings": []
+  },
+  "PRM-1354": {
+    "name": "A watch is saved only after its owner approves it. With watch_without_approval off, POST /v1/watchers returns 202 and saves nothing until the approval. A capability without the person's authority, without their own connections, from a bot, or for a channel scope gets 403 on GET /v1/watchers, and a deployment capability gets 401. Two simultaneous notices for one mailbox start one run, as the owner, in a direct conversation. Turning the watch off and approving it again keeps its cursor.",
+    "ja": "見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-628", "A-629"],
+    "settings": []
+  },
+  "PRM-1355": {
+    "name": "Only a member of a private Slack channel can save a watch on it: a non-member's save is rejected for membership. After the owner leaves the channel, a run that was already prepared is refused and the watch records a membership error. With watch_without_approval on, POST /v1/watchers saves with 201 and no approval. The run's text carries the post's id and not the post's text.",
+    "ja": "非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": ["S-683"]
+  },
+  "PRM-1356": {
+    "name": "When a Gmail watch fails partway through the history pages, it keeps the position it reached and records one error that does not contain the credential's value. When Gmail no longer has that history (404), the watch rebuilds from recent mail, moves its cursor to the current one and clears the error; the failed check and the rebuild together start one run. When the connected mailbox is a different address, saving is rejected with `mailbox changed` and the watch stays off.",
+    "ja": "Gmail の見張りは、履歴の頁を読む途中で失敗すると、そこまで読み進めた位置を保ち、資格の値を含まない失敗を 1 件記録する。Gmail にその履歴がもう無い（404）ときは、最近のメールから立て直し、位置を今のところへ進め、失敗の印を消す。失敗した回と立て直しの回を合わせて、起こす実行は 1 本。つながった受信箱が別のアドレスなら、保存は `mailbox changed` で断られ、見張りは切れたままになる。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": []
+  },
+  "PRM-1357": {
+    "name": "A watch on a colleague's Gmail through a standing grant works only in the group the grant names. Approving it for another group, or with a one-time grant, returns 400, and saving it from a personal scope returns 403. It does not read Gmail while its owner is out of the group. After the grant is revoked it reads nothing more, turns off, and a run already waiting is refused for the standing grant, even when a new grant to the same group exists.",
+    "ja": "常設の許しで同僚の Gmail を見る見張りは、許しが名指すグループでだけ動く。ほかのグループでの承認と、1 回だけの許しでの承認は 400 を返し、個人の範囲からの保存は 403 を返す。持ち主がグループを外れているあいだは Gmail を読まない。許しが取り消されると、それ以上は読まず、見張りは切れ、待っていた実行は常設の許しを理由に断られる。同じグループへの新しい許しがあっても断られる。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "retired",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1358": {
+    "name": "A Gmail notice's history id is kept digit for digit: 9007199254740993 stays `9007199254740993` and the string `00123` stays `00123`. A value that is not a plain run of digits, such as `1e3`, `-1`, `0x10` or an empty string, is rejected.",
+    "ja": "Gmail の知らせの履歴の番号は、桁をそのまま保つ。9007199254740993 は `9007199254740993` のまま、文字列 `00123` は `00123` のままになる。`1e3`、`-1`、`0x10`、空の文字列のように、数字だけの並びでない値は断る。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": []
+  },
+  "PRM-1359": {
+    "name": "POST /v1/composio/push returns 401 for a wrong signature or an old timestamp. A signed notice whose trigger, account or user does not match the watch returns 202 and does not wake that watch. Two matching notices at once both return 202 and start one run. The run's text carries the account id and the message ids, and not the message text in the notice.",
+    "ja": "POST /v1/composio/push は、署名が違うとき、時刻が古いときに 401 を返す。署名は合っていても、きっかけ・アカウント・利用者のどれかが見張りと合わない知らせには 202 を返し、その見張りを起こさない。合う知らせが同時に 2 本来ると、どちらにも 202 を返し、実行は 1 本だけ起きる。実行の文にはアカウントの id とメッセージの id が入り、知らせの中のメッセージの本文は入らない。",
+    "requirement": "REQ-428",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-631"],
+    "settings": ["S-682"]
+  },
+  "PRM-1360": {
+    "name": "An unsigned POST to /v1/gmail/push or /v1/composio/push returns 401.",
+    "ja": "署名の無い POST は、/v1/gmail/push でも /v1/composio/push でも 401 を返す。",
+    "requirement": "REQ-428",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-630", "A-631"],
+    "settings": []
+  },
+  "PRM-1361": {
+    "name": "The portal relays app notices to core without a portal session. For POST /v1/gmail/push it passes the authorization header and no cookie. For POST /v1/composio/push it passes the three webhook signature headers and neither the cookie nor the authorization header. GET /v1/gmail/push returns 404.",
+    "ja": "portal は、外のアプリの知らせを portal のセッション無しで core へ渡す。POST /v1/gmail/push では authorization のヘッダを渡し、cookie は渡さない。POST /v1/composio/push では webhook の署名の 3 つのヘッダを渡し、cookie も authorization も渡さない。GET /v1/gmail/push は 404 を返す。",
+    "requirement": "REQ-428",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-630", "A-631"],
+    "settings": []
+  },
+  "PRM-1362": {
+    "name": "Clearing a bot's main chat with POST /v1/sessions/:id/clear returns 200, after which messages from before the clear are neither shown on the page's latest view nor given to the model, and later messages are. While the chat has an open goal it returns 409. For a session that is not a main chat it returns 404. Clearing twice returns 200 both times.",
+    "ja": "bot との主な会話を POST /v1/sessions/:id/clear で片付けると 200 を返し、それより前の発言は、画面の最新の表示にもモデルに渡す文脈にも出なくなる。片付けたあとの発言は出る。開いた目標があるあいだは 409 を返す。主な会話でない会話には 404 を返す。続けて 2 回片付けても、どちらも 200 を返す。",
+    "requirement": "REQ-429",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-632"],
+    "settings": []
+  },
+  "PRM-1363": {
+    "name": "Asked for the tail of a session, sessionTails returns nothing for a person who does not take part in it, and returns the session's id and preview for its owner.",
+    "ja": "会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。",
+    "requirement": "REQ-430",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-633"],
+    "settings": []
+  },
+  "PRM-1364": {
+    "name": "POST /api/voice/control returns 404 to someone without web_voice and to an impersonating admin, and 403 to a request from another origin. When it connects it returns 201 with OpenAI's answer, and the briefing the browser sent is not passed to OpenAI. When OpenAI rejects the request it returns 502 `voice_rejected`, and the log keeps OpenAI's request id and error code without its message text.",
+    "ja": "POST /api/voice/control は、旗 web_voice の無い人と、代理で入っている管理者には 404 を、別の origin からの頼みには 403 を返す。つながると 201 と OpenAI の答えを返し、ブラウザが送った briefing は OpenAI に渡さない。OpenAI が断ると 502 の `voice_rejected` を返し、記録には OpenAI の request id と失敗の code を残し、失敗の文は残さない。",
+    "requirement": "REQ-398",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-634"],
+    "settings": []
+  },
+  "PRM-1365": {
+    "name": "An approval card replaces GitHub token values, bearer headers and the value of `--password` with a redaction mark in the command, summary and tool input, and shows `$GH_TOKEN`, uuids and long run ids as written.",
+    "ja": "承認カードは、コマンド・要約・道具の入力の中の GitHub の token の値、bearer のヘッダ、`--password` の値を伏せ字に替え、`$GH_TOKEN`、uuid、長い実行の id は書かれたとおりに出す。",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1366": {
+    "name": "Migration 0064 moves every old SOUL revision into the history inside its SOUL row, newest first, with no version repeated and the row's own copy kept when both have one. Running it a second time changes nothing.",
+    "ja": "移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。",
+    "requirement": "REQ-151",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1367": {
+    "name": "A turn's Pi session offers the model QM's own tools only. Instruction files, settings, MCP servers, extensions and skills planted under the home directory and the working directory neither add a tool nor reach the request.",
+    "ja": "Pi で動くターンがモデルに渡す道具は、QM の道具だけ。home の dir と作業の dir に置かれた指示の file・設定・MCP・拡張・スキルは、道具を増やさず、モデルへの送信にも入らない。",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1368": {
+    "name": "With history seeded into a Pi session, the system prompt is sent as the system prompt and not among the messages, and messages omitted from the model's context are absent from the next request.",
+    "ja": "履歴を入れた Pi の session では、system の指示は system として送られ、発言の並びには入らない。モデルの文脈から外した発言は、次の送信に入らない。",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1369": {
+    "name": "Welcome and connection events recorded before the analytics module loads are sent once it has loaded. They carry only labels: variant, idea index and source, toolkit, origin and failure reason, plus an insert id. Nothing is sent after analytics stops.",
+    "ja": "歓迎の頁と接続の出来事は、分析の部品が読み込まれる前に起きた分も、読み込まれたあとに送られる。運ぶのは、型、案の番号と出どころ、つなぐ先の種類、始めた場所、失敗の理由という札と、重なりを防ぐ id だけ。分析を止めたあとは何も送らない。",
+    "requirement": "REQ-278",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1370": {
+    "name": "POST /v1/watchers answers 403 with wrong_watch_scope and saves nothing when a group asks to watch a Gmail inbox, its member's own or one a colleague gave the group a standing grant for, and when a person's private chat asks to watch a colleague's inbox through that grant.",
+    "ja": "POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。",
+    "requirement": "REQ-427",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": []
+  },
+  "PRM-1371": {
+    "name": "When the agent searches a session's messages, a Japanese word inside a sentence with no spaces finds the message, an English word written directly against Japanese text finds it too, and the excerpt of a long message contains the Japanese word searched for.",
+    "ja": "AI が会話の発言を検索すると、空白の無い日本語の文の途中にある言葉でも、その発言が見つかる。日本語の文字のすぐ隣に書いた英語の言葉でも見つかる。長い発言の抜き出しには、検索した日本語の言葉が入る。",
+    "requirement": "REQ-48",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1372": {
+    "name": "Secret masking on an approval card replaces a password= or Bearer value that starts with a dollar sign, such as $ummer2026!, and leaves the value as written only when all of it up to the next space is a shell reference: $TOKEN, ${TOKEN} or $(pass show x). Masking in logs and errors does not leave a reference either.",
+    "ja": "承認カードの伏せ字は、`password=` と Bearer の値が `$ummer2026!` のように `$` で始まるパスワードなら伏せ字に替え、空白までの値が `$TOKEN`・`${TOKEN}`・`$(pass show x)` のようなシェルの参照のときだけ、書かれたとおりに残す。ログとエラーの伏せ字は、参照でも残さない。",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
     "settings": []
   }
 }

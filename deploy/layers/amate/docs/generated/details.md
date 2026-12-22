@@ -311,10 +311,10 @@
 - RD-465: Slack の bot のチャンネル一覧が、既知のチャンネルを非公開と印付けて名前を変えたとき、ディレクトリはそのチャンネルを非公開として保存して新しい名前を押し出し、一覧が公開と示せば再び公開として保存する。そのチャンネルの強制同期がメンバーを一覧できないときは、保存されたメンバーを消し、部屋とその公開範囲は残す。全体の更新がチャンネルを一覧できないときは、保存された公開範囲を残し、後の全体の更新がチャンネルを無事に一覧し、そのチャンネルがないときは、その公開範囲とメンバーを取り除く（A-100・A-103・A-509）
 - RD-466: Slack は、DM のトピックを bot ユーザーが書いたときに消し、プロセスごとに各 DM を 1 度だけ訪れ、人が書いたトピックは残し、Slack が消すことを断ったときは次の回にやり直し、消せた後は DM に触れない
 - RD-467: チャンネルの見出しを整える処理は、Slack が is_ext_shared または is_mpim と報告する会話では、見出しを作るよう頼まれても、Slack への書き込みも pins.list の呼び出しも行わない。findHeaderPin は、bot ユーザーが書いた固定された見出しの形のメッセージを返し、別の bot ユーザー id には何も返さず、固定した見出しを切ると、bot の固定した見出しは固定を外して削除し、何も投稿しない（A-026・A-027・S-586・S-617）
-- RD-468: downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 や 302 の答え、添付の上限を 1 バイト超える Content-Length を断る（A-303）
+- RD-468: downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 の答え、添付の上限を 1 バイト超える Content-Length を断る（A-303）
 - RD-469: https の設定 URL を持つ管理された配備で、人の回に Slack の履歴のレート制限が出たとき、チャンネル C1 か G1 ではその人に一時的な通知を送り、メールで与えられた依頼者は Slack のユーザーに引いて調べ、DM D1 ではその回のスレッドに通常のメッセージを送る。http の設定 URL とレート制限以外のエラーは何も送らない。1 つのチャンネルと人には 60 秒以内に通知が 1 つで、人が id で与えられてもメールで与えられても同じであり、別の人やチャンネルには自分の通知があり、60 秒後には再び通知がある。明示的な Slack の読み取りの道具は、その回の送り先と依頼者を、人の回に限って通知の受け手として渡し、周囲の回や自動化の回には渡さない（A-308・A-310）
 - RD-471: Slack の bot トークンがないとき、管理者の GET /v1/admin/slack-emoji は、Slack プラグインが絵文字のカタログを公開するまで 404 not_configured を返し、その後は公開されたカスタム絵文字と 1000 を超える標準の絵文字を伴って 200 を返す（A-295）
-- RD-472: Slack の絵文字のアップローダーは、代わりのアカウントが設定されていても求めた人が保存した Slack のブラウザのセッションを使い、なければ SLACK_EMOJI_FALLBACK_PRINCIPAL のアカウントの保存したセッションを使う。どちらもなければ、あなたの Slack のセッションがないと答え、求めを出さない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない（A-107・A-540・S-401）
+- RD-472: Slack の絵文字のアップローダーは、求めた人自身が保存した Slack のブラウザのセッションだけを使う。なければ、あなたの Slack のセッションがないと答え、求めを出さず、ほかの人のセッションも使わない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない（A-107・A-540）
 - RD-473: Slack の導入の検証は、retry-after 30 の 429 の答えを、30 秒後に試し直すことと既存の接続は変わっていないことを述べて断る。auth.test が成功し app レベルのトークンが missing_scope を返すときは、App レベルのトークンに connections:write が要ると述べ、token_revoked のときは、トークンの文面を出さずに、Bot トークンが断られたので現在のトークンをコピーするよう述べる。別々のアプリの bot と Socket Mode のトークンを持つ管理者の PUT /v1/admin/slack-installation は、別の Slack アプリを名指して 400 を返し、導入を保存しない（A-297）
 - RD-474: POST /v1/composio/slack/reply は、なりすましたセッションに、提供元の呼び出しなしで 403 を返す。alice の Composio の Slack 接続 ca_alice を通して、求めがチャンネル CATTACK とアカウント ca_other を名指しても、チャンネル C123 のスレッド 123.456（セッション自身のスレッド）に as_user true で chat.postMessage を投稿し、conversations.info が channel_not_found を返すときは、投稿せずに 403 を返す。alice 自身の Slack のユーザートークン alice-user では、求めがチャンネル COTHER を名指しても、そのトークンで C123 のスレッド 123.456 に as_user true で chat.postMessage を投稿し、auth.test が bot_id B123、user UOTHER、team TOTHER を返すときは、chat.postMessage なしで 409 を返す（A-033）
 - RD-475: POST /v1/composio/twitter/media は、ブラウザのセッション、能力のない求め、古い回のリースの能力に、提供元の呼び出しなしで 403 を返す。alice の ACTIVE な twitter 接続 ca_alice と PNG については、その接続で Composio のプロキシを通して api.x.com/2/media/upload に、initialize（media_type image/png、バイト数、media_category tweet_image）、segment_index 0 の append、finalize を送り、メディア id 1001、image/png、バイト数、86400 を伴って 200 を返し、composio.twitter_media.started に続いて composio.twitter_media.completed を監査する。5 MB の画像は、segment 0、1、2 として append される。アカウントの検索だけの後に、アカウントが別の id である、EXPIRED か無効である、gmail の接続である、検索の間に回が終わったときは、403 を返す。endpoint や user_id を足す本文は 400、GIF は 415 を、提供元の呼び出しなしで返す。initialize の後に回が終わると、append せずに 403 inactive_run を返す。X の 403 は、providerStatus 403、詳細 Missing media.write、X をつなぎ直す旨のメッセージを伴って 502 を返し、started に続いて composio.twitter_media.failed を監査し、詳細が Composio の鍵を名指す X の 400 は、providerStatus 400 とその鍵を除いた詳細を伴って 502 を返す（A-037・A-518）
@@ -611,7 +611,7 @@
 - RD-1101: connectorAccessToken は、次のように返す。保存先と錠を共有する 2 つの keychain が、更新トークン "rt-0" で期限切れとして保存されたトークンを同時に求めると、両方に "at-1" を返す。このとき rotating provider の呼び出しは 1 回、同時の更新は最大 1 本で、保存先には provider の有効な更新トークンが残る。更新そのものが、"refreshed"／"rt-stale" を返す前に setConnectorToken で "reconnected"／"rt-new" を保存すると、"reconnected" を返し、保存先には "rt-new" が残る。期限切れのトークンの更新が "provider unavailable" を投げ、その後、keychain が保存先に次の merge か update をする直前に、同じ保存先の別の keychain が "rotated"／"rt-rotated" を保存すると、null を返す。このとき保存先には "rt-rotated" が残り、connectorTokenStatus の refreshFailedAt は undefined である。更新が "provider unavailable" を投げるときは、U1 の 5 分後に期限が切れるトークンには "still-valid" を返し、その後の U1 の connectorTokenStatus は数値の refreshFailedAt と refreshError "provider unavailable" を返す。U2 の期限切れのトークンには null を返す。withLock が "timeout acquiring advisory lock" を投げるときは、U1 の 5 分後に期限が切れるトークンには "still-valid" を、U2 の期限切れのトークンには null を返す。
 - RD-1102: 移行を済ませた試験の DB で、持ち主が current_schema() の relkind 'r' または 'p' の表を問い合わせると、sessions、items、runs、crons、budget_spend、file_uploads、app_page_views、superserve_config_epochs が見つかる。試験の組織なしの一覧（qm_schema_migrations、tenants、qm_settings、source_auth_replay、instance_heartbeats、auth_broker_sessions、deployment_layer、render_sandbox_bases、superserve_config_epochs、fly_peer_claims、fly_deploy_ports、app_hosts、tenant_external_orgs）の外の表は、どれも NOT NULL の tenant_id 列・有効な行単位の守り（RLS）・名 tenant_isolation の policy・すべての一意の索引の先頭の列が tenant_id、のどれも欠けていない。一覧の表のうち tenants 以外は、どれも NOT NULL の tenant_id 列を持たない。tenants の表は RLS が有効で、tenant_isolation の policy を持つ。持ち主が表 tenant_probe を行単位の守り（RLS）と tenant_isolation の policy つきで作り、tenants に tenantA と tenantB を登録した上で、持ち主の login に表を持たない役 qm_app を置いて入る app の pool で開いた createPostgresMap（"tenant_probe"）は、tenantA が "same-id" に { who: "a" }、"only-a" に { who: "a" } を、tenantB が "same-id" に { who: "b" } を put した後、"same-id" を tenantA では { who: "a" }、tenantB では { who: "b" } で返し、tenantA だけが書いた "only-a" には tenantB で null を返す。tenantB が "same-id" を消した後も、tenantA には { who: "a" } を返す。
 - RD-1103: SENTRY_TRACES_SAMPLE_RATE を持たない試験の process の env を引き継ぎ、SENTRY_DSN を試験の受け口に向けて TRACED_REQUESTS を走らせる報告の run は、試験が SENTRY_TRACES_SAMPLE_RATE を足さないとき、"5" を足すとき、"0" を足すときのどれでも、code 0 で終わり、受け口には transaction が 0 件、誤りの event が 3 件届く。（S-384）
-- RD-1104: agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `"objective": "obj"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を mode `recent` で呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: "recent" }` になり、objective `finish verification` で作った goal は変わらない。（A-256・A-269）
+- RD-1104: agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `"objective": "obj"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: "recent" }` になり、objective `finish verification` で作った goal は変わらない。（A-256・A-269）
 - RD-1105: キャッシュされたカードが依頼者として名指すが保存された記録は名指さない人による Slack の承認カードのクリックは、回を送らず、コマンドを求めた人だけが承認または拒否できるという一時的な通知を得る。保存された記録の依頼者によるクリックは、保存された求めを承認済みで再生する回を 1 つ送り、保存された記録がなくなったカードのクリックは、回を送らず、何も投稿せず、カードを消す（A-337）
 - RD-1106: 人の To-dos の一覧は、その人が済み・見送りにしたものを出さず、その人の最新の一覧に無い id や、自分の To-dos を持たない人の閉じる求めは false を返して何も変えない（A-607・A-608）
 - RD-1107: PUT /v1/files/:id/content は、ファイルを管理する人が If-Match に今の中身の強い ETag を書いたとき、テキストのファイルをその場で保存する。次の保存はどれも断る。そのファイルを開けない人の保存は 404。管理する人の png の画像への保存は 415。管理する人のテキストのファイルへの保存で、If-Match が無ければ 428、読めない If-Match なら 400、弱い ETag だけなら 412 weak_validator、空の If-Match なら 412、その後に中身が替わった版の ETag なら 412（A-611）
@@ -794,6 +794,24 @@
 - RD-1351: bot をつないでいるとき、GET /v1/admin/teams/app-package は manifest.json・color.png・outline.png の zip を返し、その manifest はアプリと bot に bot の app id を名指し、有効なドメインに portal の host だけを並べ、ChannelMessage.Read.Group と ChatMessage.Read.Chat の許しを求める（A-627）
 - RD-1352: DELETE /v1/admin/teams は configured false を返し、その後の GET /v1/admin/teams/app-package は 404 を返す（A-626・A-627）
 - RD-1353: GET /v1/web/shared-meetings は、ほかの人が自分に共有した会議を、id・録音した人・題名つきで並べ、録音した本人と、共有されていない人には何も並べない（A-619）
+- RD-1354: 見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。（A-628・A-629）
+- RD-1355: 非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。（A-629・S-683）
+- RD-1356: Gmail の見張りは、履歴の頁を読む途中で失敗すると、そこまで読み進めた位置を保ち、資格の値を含まない失敗を 1 件記録する。Gmail にその履歴がもう無い（404）ときは、最近のメールから立て直し、位置を今のところへ進め、失敗の印を消す。失敗した回と立て直しの回を合わせて、起こす実行は 1 本。つながった受信箱が別のアドレスなら、保存は `mailbox changed` で断られ、見張りは切れたままになる。（A-629）
+- RD-1358: Gmail の知らせの履歴の番号は、桁をそのまま保つ。9007199254740993 は `9007199254740993` のまま、文字列 `00123` は `00123` のままになる。`1e3`、`-1`、`0x10`、空の文字列のように、数字だけの並びでない値は断る。（A-629）
+- RD-1359: POST /v1/composio/push は、署名が違うとき、時刻が古いときに 401 を返す。署名は合っていても、きっかけ・アカウント・利用者のどれかが見張りと合わない知らせには 202 を返し、その見張りを起こさない。合う知らせが同時に 2 本来ると、どちらにも 202 を返し、実行は 1 本だけ起きる。実行の文にはアカウントの id とメッセージの id が入り、知らせの中のメッセージの本文は入らない。（A-631・S-682）
+- RD-1360: 署名の無い POST は、/v1/gmail/push でも /v1/composio/push でも 401 を返す。（A-630・A-631）
+- RD-1361: portal は、外のアプリの知らせを portal のセッション無しで core へ渡す。POST /v1/gmail/push では authorization のヘッダを渡し、cookie は渡さない。POST /v1/composio/push では webhook の署名の 3 つのヘッダを渡し、cookie も authorization も渡さない。GET /v1/gmail/push は 404 を返す。（A-630・A-631）
+- RD-1362: bot との主な会話を POST /v1/sessions/:id/clear で片付けると 200 を返し、それより前の発言は、画面の最新の表示にもモデルに渡す文脈にも出なくなる。片付けたあとの発言は出る。開いた目標があるあいだは 409 を返す。主な会話でない会話には 404 を返す。続けて 2 回片付けても、どちらも 200 を返す。（A-632）
+- RD-1363: 会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。（A-633）
+- RD-1364: POST /api/voice/control は、旗 web_voice の無い人と、代理で入っている管理者には 404 を、別の origin からの頼みには 403 を返す。つながると 201 と OpenAI の答えを返し、ブラウザが送った briefing は OpenAI に渡さない。OpenAI が断ると 502 の `voice_rejected` を返し、記録には OpenAI の request id と失敗の code を残し、失敗の文は残さない。（A-634）
+- RD-1365: 承認カードは、コマンド・要約・道具の入力の中の GitHub の token の値、bearer のヘッダ、`--password` の値を伏せ字に替え、`$GH_TOKEN`、uuid、長い実行の id は書かれたとおりに出す。
+- RD-1366: 移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。
+- RD-1367: Pi で動くターンがモデルに渡す道具は、QM の道具だけ。home の dir と作業の dir に置かれた指示の file・設定・MCP・拡張・スキルは、道具を増やさず、モデルへの送信にも入らない。
+- RD-1368: 履歴を入れた Pi の session では、system の指示は system として送られ、発言の並びには入らない。モデルの文脈から外した発言は、次の送信に入らない。
+- RD-1369: 歓迎の頁と接続の出来事は、分析の部品が読み込まれる前に起きた分も、読み込まれたあとに送られる。運ぶのは、型、案の番号と出どころ、つなぐ先の種類、始めた場所、失敗の理由という札と、重なりを防ぐ id だけ。分析を止めたあとは何も送らない。
+- RD-1370: POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。（A-629）
+- RD-1371: AI が会話の発言を検索すると、空白の無い日本語の文の途中にある言葉でも、その発言が見つかる。日本語の文字のすぐ隣に書いた英語の言葉でも見つかる。長い発言の抜き出しには、検索した日本語の言葉が入る。
+- RD-1372: 承認カードの伏せ字は、`password=` と Bearer の値が `$ummer2026!` のように `$` で始まるパスワードなら伏せ字に替え、空白までの値が `$TOKEN`・`${TOKEN}`・`$(pass show x)` のようなシェルの参照のときだけ、書かれたとおりに残す。ログとエラーの伏せ字は、参照でも残さない。
 
 ## 行ごとの要件詳細
 
@@ -1292,6 +1310,13 @@
 - A-625: RD-1350
 - A-626: RD-1352
 - A-627: RD-1351・RD-1352
+- A-628: RD-1354
+- A-629: RD-1354・RD-1355・RD-1356・RD-1358・RD-1370
+- A-630: RD-1360・RD-1361
+- A-631: RD-1359・RD-1360・RD-1361
+- A-632: RD-1362
+- A-633: RD-1363
+- A-634: RD-1364
 
 ### 設定項目
 
@@ -1417,7 +1442,6 @@
 - S-387: RD-1055
 - S-388: RD-263
 - S-392: RD-184
-- S-401: RD-472
 - S-406: RD-183
 - S-410: RD-181
 - S-428: RD-450
@@ -1486,3 +1510,5 @@
 - S-671: RD-1064
 - S-672: RD-1064
 - S-678: RD-1036
+- S-682: RD-1359
+- S-683: RD-1355

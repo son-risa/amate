@@ -31,6 +31,7 @@ test("matchesSearchTerms mirrors prefix semantics", () => {
   assert.ok(!matchesSearchTerms("anything", []));
   assert.ok(matchesSearchTerms("the qm deployment", ["qm"]), "short terms match whole words");
   assert.ok(!matchesSearchTerms("the deployment", ["de"]), "short terms do not prefix-match");
+  assert.ok(matchesSearchTerms("明日の会議は10時から", ["会議", "10時"]), "Japanese has no word breaks");
 });
 
 test("itemSearchAuthor only reads user items", () => {
@@ -54,4 +55,6 @@ test("searchSnippet anchors on a word-prefix match, not a mid-word substring", (
   const text = `a smart plan ${filler} we planted artichoke rows ${filler}`;
   const snip = searchSnippet(text, ["art"]);
   assert.ok(snip.includes("artichoke"), `snippet should contain the prefix hit: ${snip}`);
+  assert.ok(searchSnippet(text, ["mart", "artichoke"]).includes("artichoke"));
+  assert.ok(searchSnippet(text, ["ichoke"]).includes("artichoke"));
 });

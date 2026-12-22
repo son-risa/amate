@@ -1,7 +1,14 @@
 import type { AdvisoryLock } from "../persistence/advisory-lock.ts";
 import { orgId as configOrgId } from "../config.ts";
 import { hkdfSync, randomBytes } from "node:crypto";
-import { actingScope, scopeId as toScopeId, parseScopeId, type Destination, type ScopeId } from "../types.ts";
+import {
+  actingScope,
+  scopeId as toScopeId,
+  parseScopeId,
+  type Destination,
+  type ScopeId,
+  type ScopeKind,
+} from "../types.ts";
 import type { DurableMap } from "../persistence/durable-map.ts";
 import type { SurfaceUser } from "../surfaces/contract.ts";
 import { deriveConnectorKey, type SecretKey } from "../connectors/connector-client-store.ts";
@@ -516,7 +523,7 @@ function defaultEnvKey(service: string): string {
 
 const ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
-function isPersonalCredentialEnvKey(envKey: string): boolean {
+export function isPersonalCredentialEnvKey(envKey: string): boolean {
   return ENV_KEY_RE.test(envKey) && !envKey.startsWith("AGENT_");
 }
 
@@ -525,8 +532,13 @@ function legacyUsernameEnvKey(passwordEnvKey: string): string {
   return `${base || passwordEnvKey}_USERNAME`;
 }
 
-function consumedGrant(grant: KeychainGrant): boolean {
-  return grant.status === "used" || (grant.mode === "once" && grant.usedAt !== undefined);
+function grantRefusal(grant: KeychainGrant, scopeId: ScopeId, t: number): KeychainError | undefined {
+  if (grant.audienceScopeId !== scopeId) return new KeychainError(403, "grant is for a different conversation");
+  if (grant.status === "revoked") return new KeychainError(410, "grant was revoked");
+  if (grant.status === "used" || (grant.mode === "once" && grant.usedAt !== undefined))
+    return new KeychainError(410, "one-time grant already used");
+  if (expired(grant, t)) return new KeychainError(410, "grant is expired");
+  return undefined;
 }
 
 function askTask(a: {
@@ -686,12 +698,18 @@ export function createKeychain(deps: {
     return new Map(recs.map((rec) => [rec.id, toMeta(rec)]));
   }
 
+  const grantsWhere = async (field: "audienceScopeId" | "credentialId", value: string) =>
+    (await deps.grants.select({ where: { field, anyOfFold: [value] } })).filter((g) => g[field] === value);
+
   async function activeGrantsFor(scopeId: ScopeId): Promise<KeychainGrant[]> {
     const t = now();
-    return (await deps.grants.all()).filter(
-      (g) => g.audienceScopeId === scopeId && g.status === "active" && !consumedGrant(g) && !expired(g, t),
+    return (await grantsWhere("audienceScopeId", scopeId)).filter(
+      (g) => g.status === "active" && !grantRefusal(g, scopeId, t),
     );
   }
+
+  const credentialsOf = async (grants: readonly KeychainGrant[]) =>
+    new Map((await deps.creds.getMany([...new Set(grants.map((g) => g.credentialId))])).map((c) => [c.id, c]));
 
   async function freshAsk(rec: KeychainAsk, t: number): Promise<KeychainAsk> {
     if (rec.status !== "pending" && rec.status !== "expired") return rec;
@@ -1119,10 +1137,8 @@ export function createKeychain(deps: {
     if (grant.mode !== "once") return;
     const usedAt = now();
     const claimed = await deps.grants.update(grant.id, (current) => {
-      if (current.audienceScopeId !== scopeId) throw new KeychainError(403, "grant is for a different conversation");
-      if (current.status === "revoked") throw new KeychainError(410, "grant was revoked");
-      if (consumedGrant(current)) throw new KeychainError(410, "one-time grant already used");
-      if (expired(current, usedAt)) throw new KeychainError(410, "grant is expired");
+      const refusal = grantRefusal(current, scopeId, usedAt);
+      if (refusal) throw refusal;
       return { ...current, status: "used", usedAt, usedBy };
     });
     if (!claimed) throw new KeychainError(404, "unknown grant");
@@ -1131,10 +1147,8 @@ export function createKeychain(deps: {
   async function authorizedGrant(grantId: string, scopeId: ScopeId) {
     const grant = await deps.grants.get(grantId);
     if (!grant) throw new KeychainError(404, "unknown grant");
-    if (grant.audienceScopeId !== scopeId) throw new KeychainError(403, "grant is for a different conversation");
-    if (grant.status === "revoked") throw new KeychainError(410, "grant was revoked");
-    if (consumedGrant(grant)) throw new KeychainError(410, "one-time grant already used");
-    if (expired(grant, now())) throw new KeychainError(410, "grant is expired");
+    const refusal = grantRefusal(grant, scopeId, now());
+    if (refusal) throw refusal;
     const cred = await deps.creds.get(grant.credentialId);
     if (!cred) throw new KeychainError(404, "credential no longer exists");
     if (cred.kind === "broker") {
@@ -1211,15 +1225,13 @@ export function createKeychain(deps: {
     return grant;
   }
 
-  const revokeActiveGrant = (id: string) =>
-    deps.grants.update(id, (current) =>
-      current.status === "active" ? { ...current, status: "revoked", revokedAt: now() } : current,
-    );
+  const revoked = (current: KeychainGrant): KeychainGrant =>
+    current.status === "active" ? { ...current, status: "revoked", revokedAt: now() } : current;
+  const revokeActiveGrant = (id: string) => deps.grants.update(id, revoked);
 
   async function deleteCredential(id: string): Promise<void> {
-    for (const grant of await deps.grants.all()) {
-      if (grant.credentialId === id && grant.status === "active") await revokeActiveGrant(grant.id);
-    }
+    const active = (await grantsWhere("credentialId", id)).filter((g) => g.status === "active");
+    await deps.grants.mutateMany(active.map((g) => ({ id: g.id, apply: (current) => current && revoked(current) })));
     await deleteDroppedSecrets(await deps.creds.take(id), null);
   }
 
@@ -1372,16 +1384,10 @@ export function createKeychain(deps: {
       const cred = await connectorRecord(host, principalId, accountType);
       if (!cred) return null;
       const id = cred.id;
-      for (const g of await deps.grants.all()) {
-        if (
-          g.credentialId === id &&
-          g.audienceScopeId === audienceScopeId &&
-          g.mode === "standing" &&
-          g.status === "active"
-        ) {
-          return g;
-        }
-      }
+      const existing = (await grantsWhere("audienceScopeId", audienceScopeId)).find(
+        (g) => g.credentialId === id && g.mode === "standing" && g.status === "active",
+      );
+      if (existing) return existing;
       return mintGrant({ credentialId: id, ownerId: cred.ownerId, audienceScopeId, mode: "standing", purpose });
     },
 
@@ -1409,17 +1415,14 @@ export function createKeychain(deps: {
     },
 
     async grantsForScope(scopeId, opts) {
-      const out: Array<{ grant: KeychainGrant; credential: KeychainCredentialMeta }> = [];
-      const grants = (await activeGrantsFor(scopeId)).filter(
-        (grant) => opts?.includePersonGrants || grant.botActor === true,
-      );
+      const grants = (await activeGrantsFor(scopeId)).filter((g) => opts?.includePersonGrants || g.botActor === true);
       const credentials = await getCredentials(grants.map((grant) => grant.credentialId));
-      for (const grant of grants) {
+      return grants.flatMap((grant) => {
         const credential = credentials.get(grant.credentialId);
-        if (credential && (credential.managed === "connector" || !credExpired(credential, now())))
-          out.push({ grant, credential });
-      }
-      return out;
+        return credential && (credential.managed === "connector" || !credExpired(credential, now()))
+          ? [{ grant, credential }]
+          : [];
+      });
     },
 
     async createAsk(input) {
@@ -1610,20 +1613,8 @@ export function createKeychain(deps: {
     async getServiceCredentialSecret(orgScopeId, slug) {
       const rec = await brokerRecord(orgScopeId, slug);
       if (!rec?.secretEnc) return null;
-      const b = rec.broker ?? { name: rec.service, enabled: true };
-      return {
-        slug: rec.service,
-        name: b.name,
-        secret: await secrets.get(rec.secretEnc),
-        delivery: b.delivery ?? "broker",
-        ...(b.envKey ? { envKey: b.envKey } : {}),
-        host: rec.host ?? "",
-        ...(b.injection ? { injection: b.injection } : {}),
-        ...(b.allowedMethods ? { allowedMethods: b.allowedMethods } : {}),
-        ...(b.allowedPathPrefixes ? { allowedPathPrefixes: b.allowedPathPrefixes } : {}),
-        deployments: b.deployments !== false,
-        enabled: b.enabled,
-      };
+      const { hasSecret: _, updatedBy: __, updatedAt: ___, ...credential } = brokerToPublic(rec);
+      return { ...credential, secret: await secrets.get(rec.secretEnc) };
     },
 
     async setConnectorToken(host, principalId, token, accountType) {
@@ -1638,18 +1629,20 @@ export function createKeychain(deps: {
     async connectorTokenStatus(host, principalId, accountType) {
       const rec = await connectorRecord(host, principalId, accountType);
       if (!rec) return { connected: false };
-      const hasRefresh = !!rec.refresh?.refreshTokenEnc;
+      const {
+        credentialId: _,
+        ownerId: __,
+        host: ___,
+        refreshError: ____,
+        ...meta
+      } = connectorMeta(rec, now(), oauthSkew);
       const refreshFailedAt = rec.refresh?.refreshFailedAt;
       const refreshFailed = typeof refreshFailedAt === "number";
-      const tokenExpired = oauthExpired(rec, now(), oauthSkew);
       return {
-        connected: true,
-        ...(rec.expiresAt !== undefined ? { expiresAt: rec.expiresAt } : {}),
-        ...(hasRefresh ? { hasRefreshToken: true } : {}),
-        ...(tokenExpired && (!hasRefresh || refreshFailed) ? { needsReconnect: true } : {}),
+        ...meta,
+        ...(rec.refresh?.refreshTokenEnc ? { hasRefreshToken: true } : {}),
         ...(refreshFailed ? { refreshFailedAt } : {}),
         ...(refreshFailed && rec.refresh?.refreshError ? { refreshError: rec.refresh.refreshError } : {}),
-        ...(rec.refresh?.accountType ? { accountType: rec.refresh.accountType } : {}),
         ...(rec.refresh?.grantedScopes ? { grantedScopes: rec.refresh.grantedScopes } : {}),
       };
     },
@@ -1734,9 +1727,10 @@ export function createKeychain(deps: {
 
     async materializeStanding(scopeId) {
       const standing = (await activeGrantsFor(scopeId)).filter((g) => g.mode === "standing");
+      const creds = await credentialsOf(standing);
       const results = await Promise.all(
         standing.map(async (grant): Promise<MaterializedEnvCred | null> => {
-          const cred = await deps.creds.get(grant.credentialId);
+          const cred = creds.get(grant.credentialId);
           if (!cred || cred.kind !== "env" || isBackendCredential(cred)) return null;
           if (!(await deps.ownerActive(cred.ownerId))) return null;
           if (cred.managed === "connector") {
@@ -1783,6 +1777,12 @@ export function fileCredentialEnvironment(files: CredentialFile[], home: string)
   return env;
 }
 
+const ASK_PLACES: Partial<Record<ScopeKind, string>> = {
+  group: "a group conversation",
+  channel: "a Slack channel",
+  personal: "their own conversation",
+};
+
 function hoursLeft(expiresAt: number, now: number): number {
   return Math.max(1, Math.round((expiresAt - now) / 3_600_000));
 }
@@ -1800,16 +1800,14 @@ export function renderAskNotice(
 ): string {
   const { ask, credential } = input;
   const who = input.requesterName ? `${input.requesterName} (${ask.requesterId})` : ask.requesterId;
+  const kind = parseScopeId(ask.requesterScopeId).kind;
   let where: string;
   if (input.channelName) where = `**#${input.channelName.replace(/^#/, "")}**`;
   else if (input.scopeName) where = `**${input.scopeName}**`;
-  else if (ask.requesterScopeId.startsWith("group:")) where = "a group conversation";
-  else if (ask.requesterScopeId.startsWith("channel:")) where = "a Slack channel";
-  else if (ask.requesterScopeId.startsWith("personal:")) where = "their own conversation";
-  else where = "a shared conversation";
+  else where = (kind && ASK_PLACES[kind]) ?? "a shared conversation";
   const task = input.taskTitle ? `Scheduled task "${input.taskTitle}": ` : "";
   const account = credential.accountLabel ? ` (${credential.accountLabel})` : "";
-  const self = ask.requesterScopeId.startsWith("personal:") && samePerson(ask.ownerId, ask.requesterId);
+  const self = kind === "personal" && samePerson(ask.ownerId, ask.requesterId);
   return (
     `${task}${self ? "A task in your personal conversation" : `${who} in ${where}`} wants to use your **${credential.service}** credential${account}. ` +
     `Approve or deny on the card (expires in ${hoursLeft(ask.expiresAt, now)}h).`
@@ -1817,10 +1815,6 @@ export function renderAskNotice(
 }
 
 export interface KeychainManifestInput {
-  scopeId: ScopeId;
-  conversationKind: "dm" | "channel" | "group";
-  openOwnerKeychain?: boolean;
-  actorId: string;
   members: Array<{ id: string; displayName?: string }>;
   entriesByOwner: Map<string, KeychainCredentialMeta[]>;
   connectorsByOwner?: Map<string, ConnectorMeta[]>;
@@ -1946,7 +1940,7 @@ export async function turnScopeGrants(
   scopeId: ScopeId,
   personaScope: ScopeId | undefined,
   botActor: boolean,
-  keep: (row: Awaited<ReturnType<Keychain["grantsForScope"]>>[number]) => boolean = () => true,
+  requiredGrantId?: string,
 ): Promise<Array<Awaited<ReturnType<Keychain["grantsForScope"]>>[number] & { grantScope: ScopeId }>> {
   const rows = (
     await Promise.all(
@@ -1956,10 +1950,26 @@ export async function turnScopeGrants(
         ).map((row) => ({ ...row, grantScope })),
       ),
     )
-  )
-    .flat()
-    .filter(keep);
+  ).flat();
+  const required = requiredGrantId && rows.find((row) => row.grant.id === requiredGrantId);
+  if (required) rows.unshift(required);
   return rows.filter((row, i) => rows.findIndex((r) => r.credential.id === row.credential.id) === i);
+}
+
+export async function standingConnectorGrant(
+  keychain: Pick<Keychain, "grantsForScope">,
+  scope: ScopeId,
+  host: string,
+  grantId?: string,
+) {
+  const grants = await keychain.grantsForScope(scope, { includePersonGrants: true });
+  return grants.find(
+    ({ grant, credential }) =>
+      grant.mode === "standing" &&
+      credential.managed === "connector" &&
+      credential.host === host &&
+      (grantId === undefined || grant.id === grantId),
+  );
 }
 
 export const mayListUnshared = (turn: { botActor?: boolean; internalAudience?: boolean }): boolean =>

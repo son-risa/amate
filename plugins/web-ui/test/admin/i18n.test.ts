@@ -866,3 +866,18 @@ test("count tabs and expiry dates are written in Japanese", async () => {
   assert.equal(text("expires"), "2027/11/30 9:00:00 まで有効");
   assert.equal(text("named"), "Expired soon", "only a rendered date follows Expired");
 });
+
+test("a refused or failed admin save, skill load and skill removal are explained in Japanese", async () => {
+  const lines = [
+    ["admin grant required for this scope", "このスコープの管理権限がありません。"],
+    ["Save failed (502).", "保存に失敗しました（502）。"],
+    ["Couldn't load this skill (502).", "このスキルを読み込めませんでした（502）。"],
+    ["Could not remove skill (502).", "スキルを削除できませんでした（502）。"],
+    ["Network request failed.", "通信できませんでした。接続を確かめて、もう一度お試しください。"],
+  ];
+  const doc = await localized(lines.map(([english]) => `<p>${english}</p>`).join(""));
+  assert.deepEqual(
+    [...doc.querySelectorAll("p")].map((p) => p.textContent),
+    lines.map(([, japanese]) => japanese),
+  );
+});

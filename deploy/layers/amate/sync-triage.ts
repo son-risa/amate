@@ -1,9 +1,11 @@
 import ts from "typescript";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseRedRows } from "./red-rows.ts";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const RED_ROWS = fileURLToPath(new URL("./red-rows.ts", import.meta.url));
 
 export type Verdict =
   | "the branch did not touch it"
@@ -107,28 +109,18 @@ function outsideAnyTestRunner(): NodeJS.ProcessEnv {
 }
 
 export function failuresOf(gate: string): Failure[] {
-  let output: string;
-  try {
-    execFileSync(process.execPath, ["--test", "--test-reporter=spec", gate], {
-      cwd: REPO,
-      encoding: "utf8",
-      env: outsideAnyTestRunner(),
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    return [];
-  } catch (error) {
-    const failure = error as { status?: number; stdout?: string; stderr?: string };
-    output = `${String(failure.stdout ?? "")}\n${String(failure.stderr ?? "")}`;
-    const named = [...output.matchAll(/AssertionError \[ERR_ASSERTION\]: ([^\n]+)/g)].map((m) => ({
-      message: m[1]!.trim(),
-      assertion: true,
-    }));
-    if (named.length) return named;
-    return [
-      { message: `the gate ended with status ${failure.status ?? "unknown"} and named no assertion`, assertion: false },
-    ];
-  }
+  const run = spawnSync(process.execPath, ["--test", `--test-reporter=${RED_ROWS}`, gate], {
+    cwd: REPO,
+    encoding: "utf8",
+    env: outsideAnyTestRunner(),
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (run.status === 0) return [];
+  const named = parseRedRows(run.stdout).filter((row) => row.assertion);
+  if (named.length) return named.map(({ message }) => ({ message: message.split("\n")[0]!, assertion: true }));
+  return [
+    { message: `the gate ended with status ${run.status ?? "unknown"} and named no assertion`, assertion: false },
+  ];
 }
 
 export function triage(base: string, gates: string[], head = "HEAD"): Triage[] {

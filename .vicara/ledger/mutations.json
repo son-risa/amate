@@ -1622,14 +1622,14 @@
   {
     "id": "chat-discard-session-with-entries",
     "file": "src/sessions/postgres-session-store.ts",
-    "find": "              AND NOT EXISTS (SELECT 1 FROM items WHERE tenant_id = $1 AND session_id = $2)\n",
-    "replace": "",
+    "find": "session_id = ANY($3::text[])) AS busy`",
+    "replace": "session_id = ANY($3::text[]) AND false) AS busy`",
     "expect_red": ["TST-2099"],
     "runner": "core:postgres-store",
     "promise": "PRM-283",
     "aim": "a conversation that already has messages is discarded as an empty one",
     "why": "the person's conversation and its messages are deleted when it is cleaned up as an unused chat",
-    "by": "hand, 2026-10-10; find moved to the current tree on sync (24); expect_red rebound to the current test on sync (24)"
+    "by": "hand, 2026-10-10; find moved to the current tree on sync (24); expect_red rebound to the current test on sync (24); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "chat-failure-entry-recorded-twice",
@@ -2377,15 +2377,15 @@
   },
   {
     "id": "gmail-push-dot-id",
-    "file": "src/loops/gmail-push.ts",
-    "find": "        for (const id of new Set(ids.filter((id) => !isDotSegment(id)))) {",
-    "replace": "        for (const id of new Set(ids)) {",
+    "file": "src/connectors/gmail-api.ts",
+    "find": "  if (isDotSegment(id)) return null;\n  try {\n    return await request<GmailMessage>",
+    "replace": "  try {\n    return await request<GmailMessage>",
     "expect_red": ["TST-1327"],
     "runner": "core:provider-request-safety",
     "promise": "PRM-317",
     "aim": "a pushed message id from Gmail is read only if it names one message",
     "why": "a dot-segment id would read another resource than the message the history names",
-    "by": "hand, 2026-10-13, patch 0441 (C3 review)"
+    "by": "hand, 2026-10-13, patch 0441 (C3 review); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "skill-invitations-one-page",
@@ -3410,14 +3410,14 @@
   {
     "id": "custom-google-key-sent-as-bearer",
     "file": "src/api/routes/admin/custom-providers.ts",
-    "find": "  if (protocol === \"google\") headers = { \"x-goog-api-key\": apiKey };\n",
-    "replace": "",
+    "find": "protocol === \"google\" ? { \"x-goog-api-key\": apiKey } : validationRequest(protocol).headers(apiKey);",
+    "replace": "validationRequest(protocol).headers(apiKey);",
     "expect_red": ["TST-1616", "TST-1619"],
     "runner": "core:custom-provider-google",
     "promise": "PRM-407",
     "aim": "the key check of a google-protocol provider sends the key in x-goog-api-key and no bearer token",
     "why": "a bearer token is not how the Gemini API takes an API key, so the check would judge the key by the wrong header",
-    "by": "hand, 2026-10-19, patch 0466"
+    "by": "hand, 2026-10-19, patch 0466; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "custom-google-browser-choice-unforced",
@@ -3458,14 +3458,14 @@
   {
     "id": "custom-google-list-keeps-prefix",
     "file": "src/api/routes/admin/custom-providers.ts",
-    "find": "const modelId = model.name.replace(/^models\\//, \"\");",
+    "find": "const modelId = model.name.startsWith(\"models/\") ? model.name.slice(\"models/\".length) : model.name;",
     "replace": "const modelId = model.name;",
     "expect_red": ["TST-1619", "TST-1627", "TST-1628"],
     "runner": "core:custom-provider-google",
     "promise": "PRM-408",
     "aim": "a listed model's id is its name without the models/ prefix",
     "why": "the id would carry models/ and the request path would name models/models/<id>",
-    "by": "hand, 2026-10-21, patch 0478"
+    "by": "hand, 2026-10-21, patch 0478; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "custom-google-list-ignores-refusal",
@@ -3542,26 +3542,26 @@
   {
     "id": "custom-google-list-wrong-header",
     "file": "src/api/routes/admin/custom-providers.ts",
-    "find": "if (protocol === \"google\") headers = { \"x-goog-api-key\": apiKey };",
-    "replace": "if (protocol === \"google\") headers = { \"x-api-key\": apiKey };",
+    "find": "protocol === \"google\" ? { \"x-goog-api-key\": apiKey } : validationRequest(protocol).headers(apiKey);",
+    "replace": "protocol === \"google\" ? { \"x-api-key\": apiKey } : validationRequest(protocol).headers(apiKey);",
     "expect_red": ["TST-1616", "TST-1619"],
     "runner": "core:custom-provider-google",
     "promise": "PRM-408",
     "aim": "the listing sends the key in the x-goog-api-key header",
     "why": "Gemini would not see the key and every listing would be refused",
-    "by": "hand, 2026-10-21, patch 0478"
+    "by": "hand, 2026-10-21, patch 0478; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "custom-google-list-adds-bearer",
     "file": "src/api/routes/admin/custom-providers.ts",
-    "find": "if (protocol === \"google\") headers = { \"x-goog-api-key\": apiKey };",
-    "replace": "if (protocol === \"google\") headers = { \"x-goog-api-key\": apiKey, authorization: `Bearer ${apiKey}` };",
+    "find": "protocol === \"google\" ? { \"x-goog-api-key\": apiKey } : validationRequest(protocol).headers(apiKey);",
+    "replace": "protocol === \"google\" ? { \"x-goog-api-key\": apiKey, authorization: `Bearer ${apiKey}` } : validationRequest(protocol).headers(apiKey);",
     "expect_red": ["TST-1616", "TST-1619"],
     "runner": "core:custom-provider-google",
     "promise": "PRM-408",
     "aim": "the listing sends no bearer token",
     "why": "Gemini reads a bearer token as an OAuth credential and refuses an API key sent that way",
-    "by": "hand, 2026-10-21, patch 0478"
+    "by": "hand, 2026-10-21, patch 0478; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "custom-google-list-drops-display-name",
@@ -4226,14 +4226,14 @@
   {
     "id": "model-lookup-non-admin-passes",
     "file": "src/api/routes/admin/model-registry.ts",
-    "find": "  if (!(await authorizeAdmin(ctx, orgScope(ctx.deps)))) return;\n  const input = modelLookupInput",
+    "find": "  if (!(await requireOrgAdmin(ctx))) return;\n  const input = modelLookupInput",
     "replace": "  if (false) return;\n  const input = modelLookupInput",
     "expect_red": ["TST-1692"],
     "runner": "core:admin-model-lookup",
     "promise": "PRM-422",
     "aim": "a person who is not an org admin looks a model up live with the provider",
     "why": "anyone signed in spends the org's provider key on lookups and learns which models it can reach",
-    "by": "hand, 2026-11-02, bundle B-1 on a throwaway Postgres"
+    "by": "hand, 2026-11-02, bundle B-1 on a throwaway Postgres; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "builtin-model-enable-non-admin-passes",
@@ -4634,14 +4634,14 @@
   {
     "id": "slack-oauth-user-scopes-dropped",
     "file": "src/connectors/oauth.ts",
-    "find": "parseScopes(authedUser.scope) ?? parseScopes(raw.scope)",
-    "replace": "parseScopes(raw.scope)",
+    "find": "grantedScopesOf(authedUser.scope) ?? grantedScopesOf(raw.scope)",
+    "replace": "grantedScopesOf(raw.scope)",
     "expect_red": ["TST-1754"],
     "runner": "core:oauth",
     "promise": "PRM-460",
     "aim": "the authed user's scopes are not recorded",
     "why": "the connection does not know which Slack scopes the person granted",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "slack-oauth-wrong-host",
@@ -4972,7 +4972,7 @@
     "file": "src/surfaces/attachments.ts",
     "find": "  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n",
     "replace": "",
-    "expect_red": ["TST-1780", "TST-1783"],
+    "expect_red": ["TST-1780"],
     "runner": "core:slack-attachments",
     "promise": "PRM-468",
     "aim": "a non-2xx answer is taken as the file",
@@ -5112,51 +5112,16 @@
     "by": "hand, 2026-11-04"
   },
   {
-    "id": "slack-emoji-fallback-first",
-    "file": "src/connectors/emoji-upload-service.ts",
-    "find": "  if (await hasSession(deps.principalId)) return deps.principalId;\n",
-    "replace": "",
-    "expect_red": [
-      "TST-1791",
-      "TST-1792",
-      "TST-1793",
-      "TST-1794",
-      "TST-1795",
-      "TST-1796",
-      "TST-1797",
-      "TST-1798",
-      "TST-1799",
-      "TST-1800"
-    ],
-    "runner": "core:emoji-upload-service",
-    "promise": "PRM-472",
-    "aim": "the asking person's own session is not tried first",
-    "why": "emoji are uploaded under the fallback account or not at all though the person is signed in",
-    "by": "hand, 2026-11-04"
-  },
-  {
-    "id": "slack-emoji-fallback-ignored",
-    "file": "src/connectors/emoji-upload-service.ts",
-    "find": "  if (fallback && (await hasSession(fallback))) return fallback;",
-    "replace": "",
-    "expect_red": ["TST-1801"],
-    "runner": "core:emoji-upload-service",
-    "promise": "PRM-472",
-    "aim": "the fallback account's session is never used",
-    "why": "emoji upload fails for everyone without their own session though a fallback is set up",
-    "by": "hand, 2026-11-04"
-  },
-  {
     "id": "slack-emoji-no-session-borrows-actor",
     "file": "src/connectors/emoji-upload-service.ts",
-    "find": "  if (fallback && (await hasSession(fallback))) return fallback;\n  return null;\n",
-    "replace": "  if (fallback && (await hasSession(fallback))) return fallback;\n  return deps.principalId;\n",
+    "find": "deps.sessionStore.get(deps.principalId).catch",
+    "replace": "(deps.sessionStore.get(deps.principalId).then((own) => own ?? deps.sessionStore!.get(\"U_OTHER\"))).catch",
     "expect_red": ["TST-1802"],
     "runner": "core:emoji-upload-service",
     "promise": "PRM-472",
-    "aim": "with no session the asking person is still chosen",
-    "why": "a person with no Slack session gets a confusing session error instead of being told to sign in",
-    "by": "hand, 2026-11-04"
+    "aim": "with no session of their own the asking person uploads under the session another person saved",
+    "why": "emoji are uploaded under an account the asking person never signed in with",
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "slack-emoji-any-cookie-domain",
@@ -5557,14 +5522,14 @@
   {
     "id": "composio-ambiguous-key-picked",
     "file": "src/api/routes/composio.ts",
-    "find": "if (candidates.length > 1) {",
-    "replace": "if (false) {",
+    "find": "  if (candidates.length > 1)\n",
+    "replace": "  if (false)\n",
     "expect_red": ["TST-1830"],
     "runner": "core:composio-route",
     "promise": "PRM-476",
     "aim": "two personal keys do not stop the call",
     "why": "the call silently runs on one of two keys the person holds",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-11-04; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "composio-capability-without-owner-connections",
@@ -6613,14 +6578,14 @@
   {
     "id": "slack-edit-ref-still-probes",
     "file": "src/slack/deliveries.ts",
-    "find": "          if (!editRef && runId) {\n",
-    "replace": "          if (runId) {\n",
+    "find": "if (!editRef && runId && !d.destination.outboxOnly) {",
+    "replace": "if (runId && !d.destination.outboxOnly) {",
     "expect_red": ["TST-1763"],
     "runner": "core:slack-delivery-recovery",
     "promise": "PRM-463",
     "aim": "a delivery with a recorded editRef still probes the thread for a placeholder",
     "why": "every recovered reply pays an extra Slack history call it does not need",
-    "by": "hand, 2026-11-04, review round 1; find moved on sync 3 (upstream 19704e6bb, 2026-11-21)"
+    "by": "hand, 2026-11-04, review round 1; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "slack-rate-limit-cooldown-per-channel",
@@ -6745,14 +6710,14 @@
   {
     "id": "sandbox-model-query-dropped",
     "file": "src/api/routes/sandbox-model.ts",
-    "find": "  if (!ctx.url.search && !(ctx.req.url ?? \"\").includes(\"?\")) return false;\n",
+    "find": "  if (query === \"\" || query === allowed) return false;\n",
     "replace": "  return false;\n",
     "expect_red": ["TST-1850"],
     "runner": "core:sandbox-model",
     "promise": "PRM-483",
     "aim": "a sandbox model call with a query string is let through instead of answering 400",
     "why": "query parameters the gateway would act on reach the sandbox model routes unchecked",
-    "by": "hand, 2026-11-04, review round 1; moved on sync (upstream 7162e6530) to the guard upstream put in its place"
+    "by": "hand, 2026-11-04, review round 1; moved on sync (upstream 7162e6530) to the guard upstream put in its place; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "sandbox-model-metadata-replaced",
@@ -6937,14 +6902,14 @@
   {
     "id": "composio-company-key-disabled-used",
     "file": "src/api/routes/composio.ts",
-    "find": "    (c) => isUsableComposioKey(c) && (allowed.has(c.slug) || (orgWide && c.source === \"deployment\")),\n  );\n\n  if (!records.length && optional) return { key: null, principal };\n  if (records.length !== 1) {\n    composioUnavailable(ctx, records.length ? 409 : 403);\n    return null;\n  }\n  const record = await ctx.deps.serviceCreds.getServiceCredentialSecret(org, records[0]!.slug);\n  if (!record?.enabled || record.delivery",
-    "replace": "    (c) => c.hasSecret && c.delivery === \"env\" && c.envKey === COMPOSIO_ENV_KEY && (allowed.has(c.slug) || (orgWide && c.source === \"deployment\")),\n  );\n\n  if (!records.length && optional) return { key: null, principal };\n  if (records.length !== 1) {\n    composioUnavailable(ctx, records.length ? 409 : 403);\n    return null;\n  }\n  const record = await ctx.deps.serviceCreds.getServiceCredentialSecret(org, records[0]!.slug);\n  if (!record || record.delivery",
+    "find": "    (c) => isUsableComposioKey(c) && (allowed.has(c.slug) || (orgWide && c.source === \"deployment\")),\n  );\n\n  if (!records.length) return null;\n  if (records.length !== 1) return { status: 409, error: \"composio_unavailable\" };\n  const record = await ctx.deps.serviceCreds.getServiceCredentialSecret(org, records[0]!.slug);\n  if (!record?.enabled",
+    "replace": "    (c) => c.hasSecret && c.delivery === \"env\" && c.envKey === COMPOSIO_ENV_KEY && (allowed.has(c.slug) || (orgWide && c.source === \"deployment\")),\n  );\n\n  if (!records.length) return null;\n  if (records.length !== 1) return { status: 409, error: \"composio_unavailable\" };\n  const record = await ctx.deps.serviceCreds.getServiceCredentialSecret(org, records[0]!.slug);\n  if (!record",
     "expect_red": ["TST-1829"],
     "runner": "core:composio-route",
     "promise": "PRM-476",
     "aim": "a disabled company key is used",
     "why": "a company key an administrator disabled still calls Composio",
-    "by": "hand, 2026-11-04, review round 1; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); refit on sync 3 (upstream 19704e6bb, 2026-11-21): upstream added a second enabled check after the secret is read, so the mutation drops both; find moved on sync 5 (upstream 1fd5fed19, 2026-11-28)"
+    "by": "hand, 2026-11-04, review round 1; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); refit on sync 3 (upstream 19704e6bb, 2026-11-21): upstream added a second enabled check after the secret is read, so the mutation drops both; find moved on sync 5 (upstream 1fd5fed19, 2026-11-28); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "composio-key-as-bearer",
@@ -7134,14 +7099,12 @@
     "expect_red": [
       "TST-1791",
       "TST-1792",
-      "TST-1794",
       "TST-1795",
       "TST-1796",
       "TST-1797",
       "TST-1798",
       "TST-1799",
       "TST-1800",
-      "TST-1801",
       "TST-1802",
       "TST-1804"
     ],
@@ -7286,14 +7249,14 @@
   {
     "id": "slack-events-signature-dropped",
     "file": "src/api/routes/slack-events.ts",
-    "find": "for (const name of HOP_BY_HOP) delete headers[name];",
-    "replace": "for (const name of HOP_BY_HOP) delete headers[name];\n    delete headers[\"x-slack-signature\"];",
+    "find": "{ ...proxyHeaders(ctx.req.headers), host",
+    "replace": "{ ...proxyHeaders(ctx.req.headers), \"x-slack-signature\": \"\", host",
     "expect_red": ["TST-1888"],
     "runner": "core:slack-events-proxy",
     "promise": "PRM-492",
     "aim": "the core drops the x-slack-signature header when it forwards a Slack event to the receiver",
     "why": "every genuine Slack event is refused by the signature authority, so the Slack app stops hearing anything",
-    "by": "hand, 2026-11-04, B2 prep 1"
+    "by": "hand, 2026-11-04, B2 prep 1; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "approvals-pending-any-viewer",
@@ -7718,14 +7681,14 @@
   {
     "id": "contexts-group-without-membership",
     "file": "src/api/app-helpers.ts",
-    "find": "        !deps.managedGroups.recognizes(ref) &&\n        (await deps.directory.groupMember(ref, principalId))\n",
-    "replace": "        !deps.managedGroups.recognizes(ref)\n",
+    "find": "if (!ctx && kind === \"group\" && groupFacts.get(ref)?.member === true) {",
+    "replace": "if (!ctx && kind === \"group\") {",
     "expect_red": ["TST-1928"],
     "runner": "core:web-contexts",
     "promise": "PRM-520",
     "aim": "a group the person once spoke in is listed as their context without current directory membership",
     "why": "a person who left a group keeps it in their web context list",
-    "by": "hand, 2026-11-04, B2 prep 2; find moved on sync (upstream d64c5fedf, 2026-12-13), where upstream split the condition across lines and skipped managed groups"
+    "by": "hand, 2026-11-04, B2 prep 2; find moved on sync (upstream d64c5fedf, 2026-12-13), where upstream split the condition across lines and skipped managed groups; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "contexts-private-channel-any",
@@ -8210,14 +8173,14 @@
   {
     "id": "tool-output-s3-prefix-dropped",
     "file": "src/wiring.ts",
-    "find": "            prefix: `${config.s3Prefix ?? \"\"}${prefix}`,",
-    "replace": "            prefix: config.s3Prefix ?? \"\",",
+    "find": "prefix: `${config.s3Prefix ?? \"\"}${s3Prefix}`,",
+    "replace": "prefix: config.s3Prefix ?? \"\",",
     "expect_red": ["TST-1965"],
     "runner": "core:render-tool-output-wiring",
     "promise": "PRM-556",
     "aim": "the tool output byte store is wired to S3 without its tool-output prefix",
     "why": "parked tool output lands at the bucket root, mixed with other stores' keys",
-    "by": "hand, 2026-11-06, infra rows 1"
+    "by": "hand, 2026-11-06, infra rows 1; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "aws-teardown-no-home-snapshot",
@@ -9254,14 +9217,14 @@
   {
     "id": "deep-idle-sweeper-not-started",
     "file": "src/wiring.ts",
-    "find": "      deepIdleSweeper?.start();\n",
-    "replace": "",
+    "find": "    liveEditPublishSweeper,\n    deepIdleSweeper,\n    wakeSweep,",
+    "replace": "    liveEditPublishSweeper,\n    wakeSweep,",
     "expect_red": ["TST-2060"],
     "runner": "core:sandbox-maintenance-wiring",
     "promise": "PRM-622",
     "aim": "background start never starts sandbox maintenance",
     "why": "idle computers are never stopped",
-    "by": "hand, 2026-11-05, B2 prep 6"
+    "by": "hand, 2026-11-05, B2 prep 6; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "deep-idle-sweeper-not-immediate",
@@ -9722,50 +9685,50 @@
   {
     "id": "deploy-rollback-unmanaged",
     "file": "src/api/routes/apps.ts",
-    "find": "  if (!(await callerMayManageApp(ctx, id))) return sendJson(res, 403, { error: \"forbidden\" });\n  const b = body as { version?: unknown };\n",
-    "replace": "  const b = body as { version?: unknown };\n",
+    "find": "  const id = await managedAppId(ctx);\n  if (!id) return;\n  const { version } = ctx.body as { version?: unknown };\n",
+    "replace": "  const id = await appId(ctx.app, ctx.params.id!);\n  if (!id) return;\n  const { version } = ctx.body as { version?: unknown };\n",
     "expect_red": ["TST-2085"],
     "runner": "core:source-routes-fake-app",
     "promise": "PRM-634",
     "aim": "someone who cannot manage a deployment rolls it back",
     "why": "anyone who can reach the route rolls back an app they may not change",
-    "by": "hand, 2026-11-06, C2b apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21)"
+    "by": "hand, 2026-11-06, C2b apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "deploy-rollback-version-unchecked",
     "file": "src/api/routes/apps.ts",
-    "find": "  if (typeof b.version !== \"number\")\n",
+    "find": "  if (typeof version !== \"number\")\n",
     "replace": "  if (false)\n",
     "expect_red": ["TST-2086"],
     "runner": "core:source-routes-fake-app",
     "promise": "PRM-634",
     "aim": "a rollback with a version that is not a number reaches the deploy service",
     "why": "a rollback to a version that is not a number is passed to the deploy service instead of being refused",
-    "by": "hand, 2026-11-06, C2b apply"
+    "by": "hand, 2026-11-06, C2b apply; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "deploy-redeploy-unmanaged",
     "file": "src/api/routes/apps.ts",
-    "find": "  if (!(await callerMayManageApp(ctx, id))) return sendJson(res, 403, { error: \"forbidden\" });\n  if (!isRedeployInput(body)) {\n",
-    "replace": "  if (!isRedeployInput(body)) {\n",
+    "find": "  const id = await managedAppId(ctx);\n  if (!id) return;\n  if (!isRedeployInput(body)) {\n",
+    "replace": "  const id = await appId(ctx.app, ctx.params.id!);\n  if (!id) return;\n  if (!isRedeployInput(body)) {\n",
     "expect_red": ["TST-2085"],
     "runner": "core:source-routes-fake-app",
     "promise": "PRM-635",
     "aim": "someone who cannot manage a deployment redeploys it",
     "why": "anyone who can reach the route replaces the code of an app they may not change",
-    "by": "hand, 2026-11-06, C2b apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21)"
+    "by": "hand, 2026-11-06, C2b apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "deploy-redeploy-drops-actor",
     "file": "src/api/routes/apps.ts",
-    "find": "    const input = actor ? { ...body, actor } : body;\n",
-    "replace": "    const input = body;\n",
+    "find": "ctx.app.redeploy(id, actor ? { ...body, actor } : body)",
+    "replace": "ctx.app.redeploy(id, body)",
     "expect_red": ["TST-2087"],
     "runner": "core:source-routes-fake-app",
     "promise": "PRM-635",
     "aim": "a redeploy reaches the deploy service without the person who asked",
     "why": "the new version is recorded without the manager who deployed it",
-    "by": "hand, 2026-11-06, C2b apply"
+    "by": "hand, 2026-11-06, C2b apply; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "admin-invite-unconfirmed",
@@ -10238,62 +10201,62 @@
   {
     "id": "mcp-servers-list-non-admin",
     "file": "src/api/routes/admin/mcp-servers.ts",
-    "find": "export async function getMcpServers(ctx: ApiCtx): Promise<void> {\n  const authorized = await actor(ctx);\n",
+    "find": "export async function getMcpServers(ctx: ApiCtx): Promise<void> {\n  const authorized = await requireOrgAdmin(ctx);\n",
     "replace": "export async function getMcpServers(ctx: ApiCtx): Promise<void> {\n  const authorized = (await import(\"../shared.ts\")).adminActorFrom(ctx) ?? { id: \"anyone\", type: \"internal\" as const };\n",
     "expect_red": ["TST-2145"],
     "runner": "core:mcp-admin",
     "promise": "PRM-665",
     "aim": "GET /v1/admin/mcp-servers skips the admin grant check",
     "why": "a person who is not an admin sees every registered MCP server, its address and its tools",
-    "by": "hand, 2026-11-09, C2i apply"
+    "by": "hand, 2026-11-09, C2i apply; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "mcp-servers-list-refuses-404",
     "file": "src/api/routes/admin/mcp-servers.ts",
-    "find": "export async function getMcpServers(ctx: ApiCtx): Promise<void> {\n  const authorized = await actor(ctx);\n",
-    "replace": "export async function getMcpServers(ctx: ApiCtx): Promise<void> {\n  const authorized = !(await import(\"../../../admin/admin-service.ts\")).adminStatusFromGrants(await ctx.deps.admin!.listGrants(), (await import(\"../shared.ts\")).adminActorFrom(ctx)?.id ?? \"\").isAdmin ? (sendJson(ctx.res, 404, { error: \"not_found\" }), null) : await actor(ctx);\n",
+    "find": "export async function getMcpServers(ctx: ApiCtx): Promise<void> {\n  const authorized = await requireOrgAdmin(ctx);\n",
+    "replace": "export async function getMcpServers(ctx: ApiCtx): Promise<void> {\n  const authorized = !(await import(\"../../../admin/admin-service.ts\")).adminStatusFromGrants(await ctx.deps.admin!.listGrants(), (await import(\"../shared.ts\")).adminActorFrom(ctx)?.id ?? \"\").isAdmin ? (sendJson(ctx.res, 404, { error: \"not_found\" }), null) : await requireOrgAdmin(ctx);\n",
     "expect_red": ["TST-2145"],
     "runner": "core:mcp-admin",
     "promise": "PRM-665",
     "aim": "GET /v1/admin/mcp-servers refuses a person who is not an admin with 404 instead of 403",
     "why": "the admin screen tells a refused person there are no MCP servers rather than that they lack the grant",
-    "by": "hand, 2026-11-09, C2i apply"
+    "by": "hand, 2026-11-09, C2i apply; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "mcp-server-delete-non-admin",
     "file": "src/api/routes/admin/mcp-servers.ts",
-    "find": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = await actor(ctx);\n",
+    "find": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = await requireOrgAdmin(ctx);\n",
     "replace": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = (await import(\"../shared.ts\")).adminActorFrom(ctx) ?? { id: \"anyone\", type: \"internal\" as const };\n",
     "expect_red": ["TST-2145"],
     "runner": "core:mcp-admin",
     "promise": "PRM-666",
     "aim": "DELETE /v1/admin/mcp-servers/:id skips the admin grant check",
     "why": "a person who is not an admin removes an MCP server every scope's agents call",
-    "by": "hand, 2026-11-09, C2i apply"
+    "by": "hand, 2026-11-09, C2i apply; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "mcp-server-delete-refuses-404",
     "file": "src/api/routes/admin/mcp-servers.ts",
-    "find": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = await actor(ctx);\n",
-    "replace": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = !(await import(\"../../../admin/admin-service.ts\")).adminStatusFromGrants(await ctx.deps.admin!.listGrants(), (await import(\"../shared.ts\")).adminActorFrom(ctx)?.id ?? \"\").isAdmin ? (sendJson(ctx.res, 404, { error: \"not_found\" }), null) : await actor(ctx);\n",
+    "find": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = await requireOrgAdmin(ctx);\n",
+    "replace": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = !(await import(\"../../../admin/admin-service.ts\")).adminStatusFromGrants(await ctx.deps.admin!.listGrants(), (await import(\"../shared.ts\")).adminActorFrom(ctx)?.id ?? \"\").isAdmin ? (sendJson(ctx.res, 404, { error: \"not_found\" }), null) : await requireOrgAdmin(ctx);\n",
     "expect_red": ["TST-2145"],
     "runner": "core:mcp-admin",
     "promise": "PRM-666",
     "aim": "DELETE /v1/admin/mcp-servers/:id refuses a person who is not an admin with 404 instead of 403",
     "why": "the admin screen tells a refused person the server is missing rather than that they lack the grant",
-    "by": "hand, 2026-11-09, C2i apply"
+    "by": "hand, 2026-11-09, C2i apply; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "mcp-server-delete-before-check",
     "file": "src/api/routes/admin/mcp-servers.ts",
-    "find": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = await actor(ctx);\n",
-    "replace": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  await ctx.deps.mcpServers?.delete(ctx.params.id ?? \"\");\n  const authorized = await actor(ctx);\n",
+    "find": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  const authorized = await requireOrgAdmin(ctx);\n",
+    "replace": "export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {\n  await ctx.deps.mcpServers?.delete(ctx.params.id ?? \"\");\n  const authorized = await requireOrgAdmin(ctx);\n",
     "expect_red": ["TST-2145"],
     "runner": "core:mcp-admin",
     "promise": "PRM-666",
     "aim": "DELETE /v1/admin/mcp-servers/:id removes the server before it checks the admin grant",
     "why": "a refused person still removes the server, and the 403 hides that it happened",
-    "by": "hand, 2026-11-09, C2i apply"
+    "by": "hand, 2026-11-09, C2i apply; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "admin-resources-non-admin",
@@ -11414,26 +11377,26 @@
   {
     "id": "embed-ancestors-any-caller",
     "file": "src/api/routes/apps.ts",
-    "find": "  if (!(await callerMayManageApp(ctx, id)))\n    return sendJson(res, 403, { error: \"forbidden\", message: \"only someone who manages this app can change this\" });\n  const ancestors = parseEmbedAncestors(",
-    "replace": "  const ancestors = parseEmbedAncestors(",
+    "find": "async function setAppEmbedAncestors(ctx: ApiCtx): Promise<void> {\n  const id = await managedAppId(ctx, \"change this\");\n",
+    "replace": "async function setAppEmbedAncestors(ctx: ApiCtx): Promise<void> {\n  const id = await appId(ctx.app, ctx.params.id!);\n",
     "expect_red": ["TST-2410"],
     "runner": "core:deploy-createdin-manage",
     "promise": "PRM-851",
     "aim": "POST /v1/deployments/:id/embed-ancestors changes the embed list for anyone",
     "why": "anyone lets a site of their choosing frame someone else's app",
-    "by": "hand, 2026-11-09, C2y apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21)"
+    "by": "hand, 2026-11-09, C2y apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "embed-ancestors-before-check",
     "file": "src/api/routes/apps.ts",
-    "find": "  if (!(await callerMayManageApp(ctx, id)))\n    return sendJson(res, 403, { error: \"forbidden\", message: \"only someone who manages this app can change this\" });\n  const ancestors = parseEmbedAncestors((body as { embedAncestors?: unknown }).embedAncestors);",
-    "replace": "  const early = parseEmbedAncestors((body as { embedAncestors?: unknown }).embedAncestors);\n  if (early) await app.setDeploymentEmbedAncestors(id, early);\n  if (!(await callerMayManageApp(ctx, id)))\n    return sendJson(res, 403, { error: \"forbidden\", message: \"only someone who manages this app can change this\" });\n  const ancestors = parseEmbedAncestors((body as { embedAncestors?: unknown }).embedAncestors);",
+    "find": "async function setAppEmbedAncestors(ctx: ApiCtx): Promise<void> {\n  const id = await managedAppId(ctx, \"change this\");\n",
+    "replace": "async function setAppEmbedAncestors(ctx: ApiCtx): Promise<void> {\n  const early = parseEmbedAncestors((ctx.body as { embedAncestors?: unknown }).embedAncestors);\n  if (early) await ctx.app.setAppEmbedAncestors(ctx.params.id!, early);\n  const id = await managedAppId(ctx, \"change this\");\n",
     "expect_red": ["TST-2410"],
     "runner": "core:deploy-createdin-manage",
     "promise": "PRM-851",
     "aim": "POST /v1/deployments/:id/embed-ancestors stores the embed list before it refuses the caller",
     "why": "a refused caller still changes who may frame the app, and the 403 hides that it happened",
-    "by": "hand, 2026-11-09, C2y apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21)"
+    "by": "hand, 2026-11-09, C2y apply; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "session-swarm-hidden-viewer",
@@ -12206,26 +12169,26 @@
   {
     "id": "persona-attach-route-audits-refusal",
     "file": "src/api/routes/personas.ts",
-    "find": "        if (result.status === \"ok\")\n          auditPersona(ctx, principalId, id, \"persona.credential.attach\", result.value.grantId);\n",
-    "replace": "        auditPersona(ctx, principalId, id, \"persona.credential.attach\", id);\n",
+    "find": "    if (result.status === \"ok\") auditPersona(ctx, principalId, id, \"persona.credential.attach\", result.value.grantId);\n",
+    "replace": "    auditPersona(ctx, principalId, id, \"persona.credential.attach\", id);\n",
     "expect_red": ["TST-2616"],
     "runner": "core:personas",
     "promise": "PRM-967",
     "aim": "POST /v1/personas/:id/credentials writes a persona.credential.attach audit row for an attach the service refused",
     "why": "the audit log says a writer put their own key on someone else's persona",
-    "by": "hand, 2026-11-10, n49 persona-http; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync (upstream d64c5fedf, 2026-12-13), where upstream wrapped the attach in a lock and keychainResult"
+    "by": "hand, 2026-11-10, n49 persona-http; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync (upstream d64c5fedf, 2026-12-13), where upstream wrapped the attach in a lock and keychainResult; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "persona-detach-route-audits-refusal",
     "file": "src/api/routes/personas.ts",
-    "find": "      if (result.status === \"ok\") auditPersona(ctx, principalId, id, \"persona.credential.detach\", grantId);\n",
-    "replace": "      auditPersona(ctx, principalId, id, \"persona.credential.detach\", grantId);\n",
+    "find": "  if (result.status === \"ok\") auditPersona(ctx, principalId, id, \"persona.credential.detach\", grantId);\n",
+    "replace": "  auditPersona(ctx, principalId, id, \"persona.credential.detach\", grantId);\n",
     "expect_red": ["TST-2617"],
     "runner": "core:personas",
     "promise": "PRM-968",
     "aim": "DELETE /v1/personas/:id/credentials/:grantId writes a persona.credential.detach audit row for a removal the service refused",
     "why": "the audit log says a writer took the owner's key off a persona that still has it",
-    "by": "hand, 2026-11-10, n49 persona-http; find moved on sync 3 (upstream 19704e6bb, 2026-11-21)"
+    "by": "hand, 2026-11-10, n49 persona-http; find moved on sync 3 (upstream 19704e6bb, 2026-11-21); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "session-persona-route-any-session",
@@ -12482,14 +12445,14 @@
   {
     "id": "composio-key-none-passes",
     "file": "src/api/routes/composio.ts",
-    "find": "  if (records.length !== 1) {\n",
-    "replace": "  if (records.length > 1) {\n",
+    "find": "  if (!records.length) return null;\n  if (records.length !== 1) return",
+    "replace": "  if (records.length > 1) return",
     "expect_red": ["TST-2634"],
     "runner": "core:person-route-refusals",
     "promise": "PRM-982",
     "aim": "the Composio key lookup goes on when neither the person nor the organization has a key",
     "why": "a person with no Composio key of their own is answered 500 internal_error instead of 403 composio_unavailable",
-    "by": "hand, 2026-11-11, bundle e"
+    "by": "hand, 2026-11-11, bundle e; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "shadow-deliveries-any-member",
@@ -13525,7 +13488,7 @@
   },
   {
     "id": "memory-said-in-kept-as-provenance",
-    "file": "src/memory/memory-service.ts",
+    "file": "src/memory/facts.ts",
     "find": "    .replace(/\\s+\\(said in ([^()]+)\\)\\s*$/i, \" [claimed source: $1]\");\n",
     "replace": ";\n",
     "expect_red": ["TST-609"],
@@ -13533,11 +13496,11 @@
     "promise": "PRM-151",
     "aim": "a source the model writes into a fact never becomes a real provenance tag",
     "why": "stores a model-written (said in ...) tag verbatim, so it reads back as genuine provenance",
-    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 4); find moved on sync 4 (upstream 5700b0ba6, 2026-11-25)"
+    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 4); find moved on sync 4 (upstream 5700b0ba6, 2026-11-25); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "memory-forged-date-kept",
-    "file": "src/memory/memory-service.ts",
+    "file": "src/memory/facts.ts",
     "find": "    .replace(DATED, \"on $1: \")\n",
     "replace": "",
     "expect_red": ["TST-609"],
@@ -13545,7 +13508,7 @@
     "promise": "PRM-151",
     "aim": "a date the model writes into a fact never becomes the platform's date marker",
     "why": "keeps a model-written (YYYY-MM-DD) prefix verbatim, so it reads back as a genuine capture date",
-    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 4); find moved on sync 4 (upstream 5700b0ba6, 2026-11-25)"
+    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 4); find moved on sync 4 (upstream 5700b0ba6, 2026-11-25); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "wake-event-payload-markup-unescaped",
@@ -13562,8 +13525,8 @@
   {
     "id": "audit-tail-ignores-scope",
     "file": "src/admin/postgres-audit-log.ts",
-    "find": "      if (scopeLabel !== undefined) {\n        const userId = ",
-    "replace": "      if (false) {\n        const userId = ",
+    "find": "  if (scopeLabel !== undefined) {\n    const userId = ",
+    "replace": "  if (false) {\n    const userId = ",
     "expect_red": ["TST-426"],
     "runner": "core:postgres-audit-log",
     "promise": "PRM-86",
@@ -13754,14 +13717,14 @@
   {
     "id": "modal-destroy-scope-swallows-failure",
     "file": "src/sandbox/modal-sandbox.ts",
-    "find": "        if (!(error instanceof ModalSandboxGoneError)) throw error;\n      }\n    }\n    await store.delete(scope);\n",
-    "replace": "      }\n    }\n    await store.delete(scope);\n",
+    "find": "client.terminate(id).catch(swallowGone);\n    await store.delete(scope);",
+    "replace": "client.terminate(id).catch(() => undefined);\n    await store.delete(scope);",
     "expect_red": ["TST-703"],
     "runner": "core:modal-sandbox",
     "promise": "PRM-175",
     "aim": "a failed Modal terminate during destroyScope is ignored and the scope record is deleted",
     "why": "a computer that could not be deleted is forgotten, so nothing reports the failure or retries the deletion",
-    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 5)"
+    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 5); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "superserve-destroy-scope-ignores-list-failure",
@@ -13994,14 +13957,14 @@
   {
     "id": "session-search-any-participant",
     "file": "src/sessions/session-search.ts",
-    "find": "WHERE p.principal_id = ANY($1::text[]) AND ${preferredParticipant(\"p\", \"$1\")}${filter.sql}",
-    "replace": "WHERE $1::text[] IS NOT NULL AND ${preferredParticipant(\"p\", \"$1\")}${filter.sql}",
+    "find": "p.principal_id = ANY($1::text[]) AND ${preferredParticipant(\"p\", \"$1\")}${filter.sql}",
+    "replace": "$1::text[] IS NOT NULL AND ${preferredParticipant(\"p\", \"$1\")}${filter.sql}",
     "expect_red": ["TST-501", "TST-502"],
     "runner": "core:session-search",
     "promise": "PRM-122",
     "aim": "conversation search returns nothing to non-participants and removed participants",
     "why": "the entry search joins any participant row instead of the searcher's, so people outside the conversation get its hits",
-    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 5); find moved on sync 5 (upstream 1fd5fed19, 2026-11-28); find moved on sync 2026-12-04; find moved on sync (upstream af37af4d9)"
+    "by": "hand, 2026-11-14, mutation backfill for upstream promises (batch 5); find moved on sync 5 (upstream 1fd5fed19, 2026-11-28); find moved on sync 2026-12-04; find moved on sync (upstream af37af4d9); find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "budget-window-never-expires",
@@ -14702,14 +14665,14 @@
   {
     "id": "composio-proxy-lookup-run-unchecked",
     "file": "src/api/routes/composio-proxy.ts",
-    "find": "    if (!account) return;\n    if (!(await activeRun(ctx))) return;\n",
-    "replace": "    if (!account) return;\n",
+    "find": "if (!account || !(await activeRun(ctx))) return;\n    await executeProxy",
+    "replace": "if (!account) return;\n    await executeProxy",
     "expect_red": ["TST-2769"],
     "runner": "core:composio-proxy",
     "promise": "PRM-1019",
     "aim": "a run that ended during the account lookup still sends the raw request",
     "why": "the provider is written to after the run that asked for it was stopped",
-    "by": "hand, 2026-11-26, patch 0701; restored on sync 4 after upstream c6056de14 removed the run check"
+    "by": "hand, 2026-11-26, patch 0701; restored on sync 4 after upstream c6056de14 removed the run check; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "todos-closed-still-listed",
@@ -14870,14 +14833,14 @@
   {
     "id": "inbox-verdict-language-not-wired",
     "file": "src/wiring.ts",
-    "find": "            ...(config.defaultLanguage ? { language: config.defaultLanguage } : {}),\n",
-    "replace": "",
+    "find": "      discover: createDiscoverer(inboxClients),\n      ...(config.defaultLanguage ? { language: config.defaultLanguage } : {}),\n",
+    "replace": "      discover: createDiscoverer(inboxClients),\n",
     "expect_red": ["TST-3110"],
     "runner": "core:departed-owner-automation",
     "promise": "PRM-1120",
     "aim": "the deployment language never reaches the inbox pass",
     "why": "the verdict code can name a language, but the running app never hands it one, so reasons stay English",
-    "by": "hand, 2026-12-15, patch 0851"
+    "by": "hand, 2026-12-15, patch 0851; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "meetings-status-ignores-flag",
@@ -15614,14 +15577,14 @@
   {
     "id": "email-allowed-deactivation-ignored",
     "file": "src/api/routes/auth-broker.ts",
-    "find": "  if (deps.identity.deactivationSource(email) === \"manual\") return { allowed: false };\n  const member = deps.identity.externalMember(email);\n  const configured = await rosterAdmits(ctx, email, listed);\n  const allowed =\n    deps.identity.classify(email).type === \"internal\" && ",
-    "replace": "  const member = deps.identity.externalMember(email);\n  const configured = await rosterAdmits(ctx, email, listed);\n  const allowed =\n    ",
+    "find": "  if (deps.identity.deactivationSource(email) === \"manual\") return { allowed: false };\n  const member = deps.identity.externalMember(email);\n  const configured = await signInAdmits(ctx, email, listed);\n  const allowed =\n    deps.identity.classify(email).type === \"internal\" && ",
+    "replace": "  const member = deps.identity.externalMember(email);\n  const configured = await signInAdmits(ctx, email, listed);\n  const allowed =\n    ",
     "expect_red": ["TST-3135"],
     "runner": "core:admin-external-users",
     "promise": "PRM-1140",
     "aim": "deactivation does not refuse",
     "why": "an outside person deactivated by hand still signs in",
-    "by": "hand, 2026-12-15, sign-in broker routes without a promise"
+    "by": "hand, 2026-12-15, sign-in broker routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "email-allowed-unsigned",
@@ -15722,14 +15685,14 @@
   {
     "id": "host-tenant-nested-label",
     "file": "src/api/routes/auth-broker.ts",
-    "find": "  return label && !label.includes(\".\") ? ctx.deps.directory.tenantForAppHost?.(label) : undefined;\n",
-    "replace": "  return label ? ctx.deps.directory.tenantForAppHost?.(label.split(\".\").at(-1)!) : undefined;\n",
+    "find": "label && !label.includes(\".\") ? ctx.deps.sessions.tenantLookup.tenantFor(\"app_host\", label)",
+    "replace": "label ? ctx.deps.sessions.tenantLookup.tenantFor(\"app_host\", label.split(\".\").at(-1)!)",
     "expect_red": ["TST-3125"],
     "runner": "core:tenant-sign-in",
     "promise": "PRM-1144",
     "aim": "a host one label further down maps to the app's tenant",
     "why": "x.<handle>-<app>.<apps domain> is taken for the app's tenant",
-    "by": "hand, 2026-12-15, sign-in broker routes without a promise"
+    "by": "hand, 2026-12-15, sign-in broker routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "link-tenant-any-kind",
@@ -15854,38 +15817,38 @@
   {
     "id": "web-dictation-capability-cacheable",
     "file": "src/api/routes/voice.ts",
-    "find": "  ctx.res.setHeader(\"cache-control\", \"no-store\");\n  return voiceUsable",
-    "replace": "  return voiceUsable",
+    "find": "  ctx.res.setHeader(\"cache-control\", \"no-store\");\n  return ctx.actor?.imp ? undefined : openaiCredential(ctx.deps);",
+    "replace": "  return ctx.actor?.imp ? undefined : openaiCredential(ctx.deps);",
     "expect_red": ["TST-3230"],
     "runner": "core:voice-routes",
     "promise": "PRM-1211",
     "aim": "the dictation capability answer may be cached",
     "why": "a browser keeps showing dictation after it was switched off",
-    "by": "hand, 2026-12-15, web and app routes without a promise"
+    "by": "hand, 2026-12-15, web and app routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "web-dictation-impersonator-enabled",
     "file": "src/api/routes/voice.ts",
-    "find": "  return !ctx.actor?.imp && Boolean(openaiCredential(ctx.deps));",
-    "replace": "  return Boolean(openaiCredential(ctx.deps));",
+    "find": "  return ctx.actor?.imp ? undefined : openaiCredential(ctx.deps);",
+    "replace": "  return openaiCredential(ctx.deps);",
     "expect_red": ["TST-3230"],
     "runner": "core:voice-routes",
     "promise": "PRM-1211",
     "aim": "an impersonating admin is offered dictation",
     "why": "an admin acting as someone else spends on dictation in their name",
-    "by": "hand, 2026-12-15, web and app routes without a promise"
+    "by": "hand, 2026-12-15, web and app routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "web-dictation-impersonator-posts",
     "file": "src/api/routes/voice.ts",
-    "find": "  return !ctx.actor?.imp && Boolean(openaiCredential(ctx.deps));",
-    "replace": "  return Boolean(openaiCredential(ctx.deps));",
+    "find": "  return ctx.actor?.imp ? undefined : openaiCredential(ctx.deps);",
+    "replace": "  return openaiCredential(ctx.deps);",
     "expect_red": ["TST-3230"],
     "runner": "core:voice-routes",
     "promise": "PRM-1212",
     "aim": "an impersonating admin can post a recording",
     "why": "an admin acting as someone else sends audio to OpenAI in their name",
-    "by": "hand, 2026-12-15, web and app routes without a promise"
+    "by": "hand, 2026-12-15, web and app routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "web-dictation-cross-origin",
@@ -15962,14 +15925,14 @@
   {
     "id": "web-voice-session-impersonator",
     "file": "src/api/routes/voice.ts",
-    "find": "  return !ctx.actor?.imp && Boolean(openaiCredential(ctx.deps));",
-    "replace": "  return Boolean(openaiCredential(ctx.deps));",
+    "find": "  return ctx.actor?.imp ? undefined : openaiCredential(ctx.deps);",
+    "replace": "  return openaiCredential(ctx.deps);",
     "expect_red": ["TST-3235"],
     "runner": "core:voice-routes",
     "promise": "PRM-1214",
     "aim": "an impersonating admin opens a voice session",
     "why": "an admin acting as someone else talks to OpenAI in their name",
-    "by": "hand, 2026-12-15, web and app routes without a promise"
+    "by": "hand, 2026-12-15, web and app routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "web-voice-session-any-sdp",
@@ -15998,14 +15961,14 @@
   {
     "id": "web-voice-session-ignores-choice",
     "file": "src/api/routes/voice.ts",
-    "find": "        await savedVoice(ctx),\n      ),",
-    "replace": "        undefined,\n      ),",
+    "find": "createLiveVoice(sdp, caller, briefing, await savedVoice(ctx))",
+    "replace": "createLiveVoice(sdp, caller, briefing, undefined)",
     "expect_red": ["TST-3238"],
     "runner": "core:voice-routes",
     "promise": "PRM-1215",
     "aim": "a session ignores the chosen voice",
     "why": "the person hears the default voice after choosing another",
-    "by": "hand, 2026-12-15, web and app routes without a promise"
+    "by": "hand, 2026-12-15, web and app routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "web-voice-choose-any",
@@ -16070,14 +16033,14 @@
   {
     "id": "web-voice-settings-cacheable",
     "file": "src/api/routes/voice.ts",
-    "find": "  ctx.res.setHeader(\"cache-control\", \"no-store\");\n  return voiceUsable",
-    "replace": "  return voiceUsable",
+    "find": "  ctx.res.setHeader(\"cache-control\", \"no-store\");\n  return ctx.actor?.imp ? undefined : openaiCredential(ctx.deps);",
+    "replace": "  return ctx.actor?.imp ? undefined : openaiCredential(ctx.deps);",
     "expect_red": ["TST-3235"],
     "runner": "core:voice-routes",
     "promise": "PRM-1217",
     "aim": "the voice settings answer may be cached",
     "why": "a browser keeps an old voice setting",
-    "by": "hand, 2026-12-15, web and app routes without a promise"
+    "by": "hand, 2026-12-15, web and app routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "web-desktop-download-signed",
@@ -16370,14 +16333,14 @@
   {
     "id": "dir-meta-keeps-slash",
     "file": "src/api/routes/directory.ts",
-    "find": "typeof b.workspaceUrl === \"string\" ? trimTrailingSlashes(b.workspaceUrl) : \"\"",
-    "replace": "typeof b.workspaceUrl === \"string\" ? b.workspaceUrl : \"\"",
+    "find": "url.href === `${url.origin}/` ? url.origin : null",
+    "replace": "url.href === `${url.origin}/` ? url.href : null",
     "expect_red": ["TST-3256"],
     "runner": "core:web-contexts",
     "promise": "PRM-1226",
     "aim": "the workspace URL keeps its trailing slash",
     "why": "a workspace URL ending in a slash is not kept, so the meta never names the workspace",
-    "by": "hand, 2026-12-15, directory and principal routes without a promise"
+    "by": "hand, 2026-12-15, directory and principal routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "dir-meta-drops-icon",
@@ -16708,7 +16671,7 @@
     "file": "src/api/routes/admin/files.ts",
     "find": "  const content = Buffer.concat(chunks).toString(\"utf8\");\n",
     "replace": "  const content = \"\";\n",
-    "expect_red": ["TST-3168", "TST-3170"],
+    "expect_red": ["TST-3168"],
     "runner": "core:admin-observability",
     "promise": "PRM-1172",
     "aim": "the file read answers no content",
@@ -16718,26 +16681,26 @@
   {
     "id": "adm-download-all-inline",
     "file": "src/api/routes/admin/files.ts",
-    "find": "  const inline = /^(image\\/(png|jpeg|gif|webp|avif|bmp)|application\\/pdf|text\\/plain)$/.test(mime);\n",
-    "replace": "  const inline = mime !== \"\";\n",
+    "find": "const inline = INLINE_MIMES.has(mime);",
+    "replace": "const inline = mime !== \"\";",
     "expect_red": ["TST-3168"],
     "runner": "core:admin-observability",
     "promise": "PRM-1173",
     "aim": "every type is served inline",
     "why": "an uploaded html page runs on the admin origin",
-    "by": "hand, 2026-12-15, admin and keychain routes without a promise"
+    "by": "hand, 2026-12-15, admin and keychain routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "adm-download-never-inline",
     "file": "src/api/routes/admin/files.ts",
-    "find": "  const inline = /^(image\\/(png|jpeg|gif|webp|avif|bmp)|application\\/pdf|text\\/plain)$/.test(mime);\n",
-    "replace": "  const inline = mime === \"\";\n",
+    "find": "const inline = INLINE_MIMES.has(mime);",
+    "replace": "const inline = mime === \"\";",
     "expect_red": ["TST-3168"],
     "runner": "core:admin-observability",
     "promise": "PRM-1173",
     "aim": "no type is served inline",
     "why": "an admin's text or image file downloads instead of opening in the browser",
-    "by": "hand, 2026-12-15, admin and keychain routes without a promise"
+    "by": "hand, 2026-12-15, admin and keychain routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "adm-download-no-sandbox",
@@ -16756,7 +16719,7 @@
     "file": "src/api/routes/admin/files.ts",
     "find": "  relayStream(opened.stream, res);\n  return;\n}\n\nexport async function listAdminFiles",
     "replace": "  opened.stream.destroy();\n  res.destroy();\n  return;\n}\n\nexport async function listAdminFiles",
-    "expect_red": ["TST-3168", "TST-3170"],
+    "expect_red": ["TST-3168"],
     "runner": "core:admin-observability",
     "promise": "PRM-1173",
     "aim": "the download breaks off before its bytes",
@@ -16849,7 +16812,7 @@
   },
   {
     "id": "adm-kc-grant-unapproved",
-    "file": "src/api/routes/admin/users.ts",
+    "file": "src/api/routes/admin/keychain.ts",
     "find": "  const summary = `Grant ${credential.ownerId}'s ${credential.service} credential to ${audience}`;\n  if (!(await actionApproved(ctx, { summary }))) return;\n",
     "replace": "  const summary = `Grant ${credential.ownerId}'s ${credential.service} credential to ${audience}`;\n",
     "expect_red": ["TST-2770"],
@@ -16857,11 +16820,11 @@
     "promise": "PRM-1176",
     "aim": "the agent lends a credential without the admin's sign-off",
     "why": "an agent turn lends a person's credential with no approval card",
-    "by": "hand, 2026-12-15, admin and keychain routes without a promise"
+    "by": "hand, 2026-12-15, admin and keychain routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "adm-kc-grant-as-admin",
-    "file": "src/api/routes/admin/users.ts",
+    "file": "src/api/routes/admin/keychain.ts",
     "find": "      credentialId: credential.id,\n      ownerId: credential.ownerId,\n      audienceScopeId: audience as ScopeId,\n      mode: \"standing\",\n",
     "replace": "      credentialId: credential.id,\n      ownerId: actor.id,\n      audienceScopeId: audience as ScopeId,\n      mode: \"standing\",\n",
     "expect_red": ["TST-2770"],
@@ -16869,7 +16832,7 @@
     "promise": "PRM-1176",
     "aim": "the grant is made in the admin's name",
     "why": "the signed lend makes no grant on the owner's credential",
-    "by": "hand, 2026-12-15, admin and keychain routes without a promise"
+    "by": "hand, 2026-12-15, admin and keychain routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "adm-writer-always-claims",
@@ -18182,14 +18145,14 @@
   {
     "id": "loop-scope-pins-others-chats",
     "file": "src/sessions/session-participants.ts",
-    "find": "            AND ${samePerson(\"p.principal_id\", \"$2\")}\n            AND ${preferredParticipant(\"p\", \"$2\")}\n",
-    "replace": "",
+    "find": "            AND ${inRoster(\"p.principal_id\", \"$2\")}\n            AND ${preferredParticipant(\"p\", \"$2\")}\n            AND ${OWN_CHAT(\"s\")}\n            AND ${LISTED_SIDE_CHAT}",
+    "replace": "            AND ${OWN_CHAT(\"s\")}\n            AND ${LISTED_SIDE_CHAT}",
     "expect_red": ["TST-3294"],
     "runner": "core:scope-pins",
     "promise": "PRM-1256",
     "aim": "pinned chats are not limited to the viewer's",
     "why": "a reader sees someone else's private chat pinned to a bot",
-    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
+    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "loop-search-apps-hidden",
@@ -18338,14 +18301,14 @@
   {
     "id": "loop-item-get-wrong-item",
     "file": "src/api/routes/loop-items.ts",
-    "find": "    await itemDetail(ctx, loaded.deps, loaded.loop, (await loaded.deps.items.get(loaded.item.id)) ?? loaded.item),\n  );",
-    "replace": "    { item: { id: \"another\" } },\n  );",
+    "find": "sendJson(ctx.res, 200, await itemDetail(ctx, loaded.deps, loaded.loop, loaded.item));",
+    "replace": "sendJson(ctx.res, 200, { item: { id: \"another\" } });",
     "expect_red": ["TST-3302"],
     "runner": "core:loop-item-routes",
     "promise": "PRM-1261",
     "aim": "another item is answered",
     "why": "the owner opens an item and sees something else",
-    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise"
+    "by": "hand, 2026-12-15, export, Gmail ingress, scope pin, resource search, cron run and loop item routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "loop-item-missing-answered",
@@ -18362,14 +18325,14 @@
   {
     "id": "sess-next-prompt-leaks-scope",
     "file": "src/api/routes/surface.ts",
-    "find": "  const { scopeId, ...suggestion } = out;\n  audit(ctx, { principalId, action: \"session.next_prompt\", resource: ctx.params.id!, scopeLabel: scopeId });\n  return sendJson(res, 200, suggestion);",
-    "replace": "  const { scopeId } = out;\n  audit(ctx, { principalId, action: \"session.next_prompt\", resource: ctx.params.id!, scopeLabel: scopeId });\n  return sendJson(res, 200, out);",
+    "find": "  const { scopeId, ...suggestion } = out;\n  audit(ctx, { principalId, action: \"session.next_prompt\", resource: ctx.params.id!, scopeLabel: scopeId });\n  return sendJson(ctx.res, 200, suggestion);",
+    "replace": "  const { scopeId } = out;\n  audit(ctx, { principalId, action: \"session.next_prompt\", resource: ctx.params.id!, scopeLabel: scopeId });\n  return sendJson(ctx.res, 200, out);",
     "expect_red": ["TST-3202"],
     "runner": "core:surface-session-audit",
     "promise": "PRM-1189",
     "aim": "the response carries scopeId",
     "why": "the browser receives the internal scope of the conversation",
-    "by": "hand, 2026-12-15, conversation and sharing routes without a promise"
+    "by": "hand, 2026-12-15, conversation and sharing routes without a promise; find moved on sync 2026-12-23 (upstream cd77a7478a)"
   },
   {
     "id": "sess-next-prompt-unaudited",

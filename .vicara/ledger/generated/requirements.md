@@ -13,21 +13,21 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 81（上流 13、AMATE 68）
-- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 6（上流 3、AMATE 3）
+- L1 REQ-42 AI と会話する: 区分 15、約束 88（上流 19、AMATE 69）
+- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 17（上流 3、AMATE 14）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 4（上流 4、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 6（上流 1、AMATE 5）
+- L5 REQ-48 記憶と検索: 区分 2、約束 7（上流 1、AMATE 6）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 24（上流 5、AMATE 19）
-- L7 REQ-17 外部サービスと鍵: 区分 3、約束 45（上流 6、AMATE 39）
+- L7 REQ-17 外部サービスと鍵: 区分 3、約束 48（上流 8、AMATE 40）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 22（上流 5、AMATE 17）
 - L9 REQ-49 Slack で使う: 区分 5、約束 42（上流 6、AMATE 36）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 39（上流 2、AMATE 37）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 23（上流 6、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 11（上流 4、AMATE 7）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 21（上流 5、AMATE 16）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 22（上流 6、AMATE 16）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 42（上流 26、AMATE 16）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 14（上流 3、AMATE 11）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 15（上流 4、AMATE 11）
 
 ## 要件
 
@@ -377,6 +377,15 @@
     - PRM-1345 GET /v1/keychain/unshared は、bot が始めた回、相手が社内だけでない回、会話に今いない人に 403 を返す（AMATE）—— 変異 2 本
       - 検査 TST-2267 `test/keychain.test.ts`
       - 検査 TST-3426 `test/keychain.test.ts` `GET /v1/keychain/unshared lists current members' unshared credentials, metadata only`
+  - **REQ-428 外のアプリの知らせ（Gmail・Composio）は、署名の合うものだけを受け、合う見張りを起こすだけで、知らせの本文を AI に渡さない**（上流）
+    - 面: `route:POST /v1/gmail/push`、`route:POST /v1/composio/push`、`plugin-route:chassis POST /v1/composio/push`、`plugin-route:chassis POST /v1/gmail/push`、`plugin-route:portal POST <INBOX_PUSH.path>`、`plugin-route:portal POST <APP_PUSH.path>`、`env:COMPOSIO_WEBHOOK_SECRET`
+    - PRM-1359 POST /v1/composio/push は、署名が違うとき、時刻が古いときに 401 を返す。署名は合っていても、きっかけ・アカウント・利用者のどれかが見張りと合わない知らせには 202 を返し、その見張りを起こさない。合う知らせが同時に 2 本来ると、どちらにも 202 を返し、実行は 1 本だけ起きる。実行の文にはアカウントの id とメッセージの id が入り、知らせの中のメッセージの本文は入らない。（上流）—— 変異 0 本
+      - 検査 TST-3435 `test/watchers.test.ts` `a signed app delivery triggers a history batch on the approved account without direct push`
+    - PRM-1360 署名の無い POST は、/v1/gmail/push でも /v1/composio/push でも 401 を返す。（上流）—— 変異 0 本
+      - 検査 TST-3430 `test/watchers.test.ts` `only the owner can approve a feed, replay is safe and pausing retains its checkpoint`
+    - PRM-1361 portal は、外のアプリの知らせを portal のセッション無しで core へ渡す。POST /v1/gmail/push では authorization のヘッダを渡し、cookie は渡さない。POST /v1/composio/push では webhook の署名の 3 つのヘッダを渡し、cookie も authorization も渡さない。GET /v1/gmail/push は 404 を返す。（AMATE）—— 変異 0 本
+      - 検査 TST-1423 `plugins/portal/test/router.test.ts`
+      - 検査 TST-1683 `plugins/portal/test/router.test.ts` `Loop ingress forwards signed events and Google identity without a portal session`
 - **REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）**（上流）
   - 区分: `plugins/portal`、`src/deploy`
   - 面: `admin-view:apps`、`route:GET /v1/apps/:id/fetch`、`route:POST /v1/apps/:id/archive`、`route:POST /v1/apps/:id/display-name`、`route:POST /v1/apps/:id/name`、`route:POST /v1/apps/:id/restore`、`route:POST /v1/shares/:type/:id`、`dependency:@aws-sdk/client-ecs`、`dependency:socks-proxy-agent`、`identity-header:forwarded`、`identity-header:x-forwarded-for`、`identity-header:x-forwarded-host`、`identity-header:x-forwarded-proto`、`identity-header:x-qm-app-host`、`identity-header:x-qm-client-ip`、`outbound-host:api.machines.dev`、`outbound-host:dashboard.porter.run`、`route:POST /v1/apps`、`route:match proxyAdminApp /v1/admin/apps/ /proxy GET HEAD POST PUT PATCH DELETE`、`route:match proxyApp /d/`、`spawn:git`、`tool-action:apps.publish`、`tool-action:apps.share`、`tool:apps`、`web-ui-view:apps`、`web-ui-view:app`、`route:POST /v1/apps/:id/connectors`、`identity-header:x-qm-render-app-token`、`outbound-host:api.render.com`、`outbound-host:dashboard.render.com`
@@ -535,7 +544,7 @@
     - PRM-794 POST /v1/user-model-auth/claude/complete は、alice@default-org の確認済みのポータルの身元のもとで principalId bob@default-org を名指す本文に 403 を返す（AMATE、retired）—— 変異 0 本
 - **REQ-42 AI と会話する**（上流）
   - 区分: `plugins/web-ui`、`src/api`、`src/agent`、`src/core`、`src/notifications`、`src/personas`、`src/policy`、`src/resolution`、`src/runs`、`src/security`、`src/sessions`、`src/swarms`、`src/tools`、`src/web`、`src/voice`
-  - 面: `route:GET /v1/admin/sessions`、`route:GET /v1/admin/sessions/:id`、`route:GET /v1/conversations`、`route:GET /v1/conversations/:id`、`route:POST /v1/conversations/:id`、`dependency:@earendil-works/pi-agent-core`、`dependency:@earendil-works/pi-web-ui`、`dependency:@mariozechner/mini-lit`、`dependency:@tanstack/ai-client`、`dependency:dockview-core`、`dependency:dompurify`、`dependency:fastify`、`dependency:lit`、`dependency:lru-cache`、`dependency:lucide`、`dependency:marked`、`dependency:mermaid`、`dependency:morphdom`、`dependency:typebox`、`dependency:zod`、`route:GET /v1/web/shares/internal/:token`、`route:GET /v1/web/shares/external/:token`、`route:GET /v1/sessions`、`route:GET /v1/sessions/:id/items/:seq`、`route:POST /v1/runs/:id/signal`、`route:POST /v1/sessions/:id`、`route:POST /v1/sessions/:id/fork`、`route:POST /v1/sessions/:id/share`、`route:POST /v1/sessions/:id/title`、`route:POST /v1/web/turn`、`plugin:web-ui`、`route:GET /v1/admin/sessions/:id/llm`、`route:GET /v1/runs`、`route:GET /v1/runs/:id`、`route:GET /v1/runs/:id/events`、`route:GET /v1/web/events`、`route:GET /v1/sessions/:id`、`route:GET /v1/sessions/search`、`route:GET /v1/shared-sessions/:token`、`route:GET /v1/shared-sessions/:token/files/:fileId`、`route:GET /v1/public-shares/:token`、`route:GET /v1/public-shares/:token/files/:fileId`、`route:POST /v1/turns`、`sweeper:approval-deliveries`、`sweeper:deploy-drain`、`sweeper:lease:REAPER_LEASE_KEY`、`sweeper:orphaned-signals`、`sweeper:run-results`、`sweeper:session-returns`、`sweeper:wake-sweep`、`tool-action:context.compact`、`tool-action:goal.create`、`tool-action:goal.get`、`tool-action:goal.update`、`tool-action:sessions.fork`、`tool-action:sessions.list`、`tool-action:sessions.read`、`tool-action:sessions.send_message`、`tool-action:subagents.open`、`tool-action:subagents.read`、`tool-action:subagents.send_message`、`tool-action:subagents.wait`、`tool:context`、`tool:finish_silently`、`tool:goal`、`tool:history`、`tool:sessions`、`tool:subagents`、`web-ui-view:chats`、`web-ui-view:contexts`、`web-ui-view:personas`、`route:POST /v1/reach`、`route:POST /v1/web/runs/:id/signal`、`route:POST /v1/sessions/:id/expand`、`route:GET /v1/sessions/:id/side-chats`、`web-ui-view:meetings`、`route:GET /v1/web/meetings`、`route:POST /v1/web/meetings`、`route:GET /v1/web/meeting-calendar`、`route:GET /v1/web/meeting-agenda`、`route:POST /v1/web/meetings/:id/speech`、`route:POST /v1/web/meetings/:id/stop`、`route:POST /v1/web/meetings/:id/alive`、`route:GET /v1/web/meetings/:id`、`route:PUT /v1/web/meetings/:id/notes`、`route:GET /v1/admin/sessions/:id/items/:seq`
+  - 面: `route:GET /v1/admin/sessions`、`route:GET /v1/admin/sessions/:id`、`route:GET /v1/conversations`、`route:GET /v1/conversations/:id`、`route:POST /v1/conversations/:id`、`dependency:@earendil-works/pi-agent-core`、`dependency:@earendil-works/pi-web-ui`、`dependency:@mariozechner/mini-lit`、`dependency:@tanstack/ai-client`、`dependency:dockview-core`、`dependency:dompurify`、`dependency:fastify`、`dependency:lit`、`dependency:lru-cache`、`dependency:lucide`、`dependency:marked`、`dependency:mermaid`、`dependency:morphdom`、`dependency:typebox`、`dependency:zod`、`route:GET /v1/web/shares/internal/:token`、`route:GET /v1/web/shares/external/:token`、`route:GET /v1/sessions`、`route:GET /v1/sessions/:id/items/:seq`、`route:POST /v1/runs/:id/signal`、`route:POST /v1/sessions/:id`、`route:POST /v1/sessions/:id/fork`、`route:POST /v1/sessions/:id/share`、`route:POST /v1/sessions/:id/title`、`route:POST /v1/web/turn`、`plugin:web-ui`、`route:GET /v1/admin/sessions/:id/llm`、`route:GET /v1/runs`、`route:GET /v1/runs/:id`、`route:GET /v1/runs/:id/events`、`route:GET /v1/web/events`、`route:GET /v1/sessions/:id`、`route:GET /v1/sessions/search`、`route:GET /v1/shared-sessions/:token`、`route:GET /v1/shared-sessions/:token/files/:fileId`、`route:GET /v1/public-shares/:token`、`route:GET /v1/public-shares/:token/files/:fileId`、`route:POST /v1/turns`、`sweeper:approval-deliveries`、`sweeper:deploy-drain`、`sweeper:lease:REAPER_LEASE_KEY`、`sweeper:orphaned-signals`、`sweeper:run-results`、`sweeper:session-returns`、`sweeper:wake-sweep`、`tool-action:goal.create`、`tool-action:goal.get`、`tool-action:goal.update`、`tool-action:sessions.fork`、`tool-action:sessions.list`、`tool-action:sessions.read`、`tool-action:sessions.send_message`、`tool-action:subagents.open`、`tool-action:subagents.read`、`tool-action:subagents.send_message`、`tool-action:subagents.wait`、`tool:context`、`tool:finish_silently`、`tool:goal`、`tool:history`、`tool:sessions`、`tool:subagents`、`web-ui-view:chats`、`web-ui-view:contexts`、`web-ui-view:personas`、`route:POST /v1/reach`、`route:POST /v1/web/runs/:id/signal`、`route:POST /v1/sessions/:id/expand`、`route:GET /v1/sessions/:id/side-chats`、`web-ui-view:meetings`、`route:GET /v1/web/meetings`、`route:POST /v1/web/meetings`、`route:GET /v1/web/meeting-calendar`、`route:GET /v1/web/meeting-agenda`、`route:POST /v1/web/meetings/:id/speech`、`route:POST /v1/web/meetings/:id/stop`、`route:POST /v1/web/meetings/:id/alive`、`route:GET /v1/web/meetings/:id`、`route:PUT /v1/web/meetings/:id/notes`、`route:GET /v1/admin/sessions/:id/items/:seq`
   - PRM-83 Pi の回のモデル実行が始まる前に届いた停止は、実行が始まるときに適用され、回は最後まで走らず停止として終わる（AMATE）—— 変異 1 本、升 GRD-7
     - 検査 TST-417 `test/agent-run-cancel-exit.test.ts`
     - 検査 TST-418 `test/agent-run-cancel-exit.test.ts` `a cancel that lands before the model run starts still takes the stopped exit`
@@ -560,7 +569,7 @@
   - PRM-363 命令の承認の頼みは、本人向けの知らせの列に積むのに失敗しても頼みは残って見回りが積み直し、見回りを繰り返しても列の行は 1 つのまま（上流）—— 変異 1 本、升 GRD-7
     - 検査 TST-1431 `test/approval-store.test.ts` `persisted approvals recover after enqueue failure and restart without failing the turn`
   - PRM-416 音声入力とライブの音声セッションが音声の提供元に届くのは、ポータルを通してサインインし、音声の許可リストにあり、アプリ自身の origin から求める人だけである。音声入力は、別の人として動く管理者も断る。サインインのない求めは 401、許可リストにない人と音声入力を求めるなりすました管理者は、音声が切れているかのように 404、別の origin からの求めは 403 で返す（上流、retired）—— 変異 0 本
-  - PRM-1104 agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `"objective": "obj"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を mode `recent` で呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: "recent" }` になり、objective `finish verification` で作った goal は変わらない。（上流）—— 変異 0 本
+  - PRM-1104 agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `"objective": "obj"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: "recent" }` になり、objective `finish verification` で作った goal は変わらない。（上流）—— 変異 0 本
     - 検査 TST-2994 `test/goal-tools.test.ts` `get reports the record or its absence`
     - 検査 TST-2995 `test/agent-tools-surface.test.ts` `readOnly exposes observation and constrained session coordination without execution tools`
     - 検査 TST-2996 `test/agent-tools-runtime.test.ts` `context recovery drains in-flight effects, preserves an active goal, and blocks subsequent calls`
@@ -626,7 +635,7 @@
     - 検査 TST-3236 `test/voice-routes.test.ts` `voice rejects invalid and oversized offers`
     - 検査 TST-3239 `test/voice-routes.test.ts`
   - PRM-1215 OpenAI の鍵を持つ配備で、POST /v1/web/voice/sessions は、OpenAI が返した session の id と transport（type と sdp）だけを 201 で返し、OpenAI の答えにあった api_key は返さない。PUT /v1/web/voice で声を選んだ人（試験では carol）にはその声で、選んでいない人（dave）には marin で OpenAI に頼む（AMATE）—— 変異 2 本
-    - 検査 TST-3237 `test/voice-routes.test.ts` `voice relays only a sanitized SDP result and never a provider key`
+    - 検査 TST-3237 `test/voice-routes.test.ts` `native voice works without web_voice and relays only a sanitized SDP result`
     - 検査 TST-3238 `test/voice-routes.test.ts` `a chosen voice is validated, remembered per person, and used for new sessions`
     - 検査 TST-3239 `test/voice-routes.test.ts`
   - PRM-1216 OpenAI の鍵を持つ配備で、PUT /v1/web/voice は、試した選べる声に無い voice（無し・nova・3・__proto__）に 400 と invalid_voice を返す。なりすましでない本人が同じ origin から選べる声（vesper）を送ると 200 を返し、その後の GET /v1/web/voice は、選んだ人（carol）にその声を、選んでいない別の人（dave）には marin を返す（AMATE）—— 変異 3 本
@@ -635,6 +644,15 @@
   - PRM-1217 OpenAI の鍵を持つ配備で、GET /v1/web/voice は、声を選んでいないサインインした人（試験では bob）に、enabled true・model gpt-live-1・voice marin と、voices に選べる声の一覧、prompts に声の会話の決まり文句を、cache-control no-store で返す（AMATE）—— 変異 3 本
     - 検査 TST-3235 `test/voice-routes.test.ts` `voice sessions authenticate and refuse foreign origins and impersonation before spending`
     - 検査 TST-3239 `test/voice-routes.test.ts`
+  - PRM-1365 承認カードは、コマンド・要約・道具の入力の中の GitHub の token の値、bearer のヘッダ、`--password` の値を伏せ字に替え、`$GH_TOKEN`、uuid、長い実行の id は書かれたとおりに出す。（上流）—— 変異 0 本
+    - 検査 TST-3438 `test/approval-view-masking.test.ts` `an approval card masks token-shaped values and shows env refs, uuids and long ids as written`
+  - PRM-1367 Pi で動くターンがモデルに渡す道具は、QM の道具だけ。home の dir と作業の dir に置かれた指示の file・設定・MCP・拡張・スキルは、道具を増やさず、モデルへの送信にも入らない。（上流）—— 変異 0 本
+    - 検査 TST-3440 `test/pi-session.test.ts` `a turn's Pi session exposes only QM tools and loads nothing from disk`
+  - PRM-1368 履歴を入れた Pi の session では、system の指示は system として送られ、発言の並びには入らない。モデルの文脈から外した発言は、次の送信に入らない。（上流）—— 変異 0 本
+    - 検査 TST-3441 `test/pi-session.test.ts` `seeded history keeps the system prompt on top, and omitted messages are absent from the next full request`
+  - PRM-1372 承認カードの伏せ字は、`password=` と Bearer の値が `$ummer2026!` のように `$` で始まるパスワードなら伏せ字に替え、空白までの値が `$TOKEN`・`${TOKEN}`・`$(pass show x)` のようなシェルの参照のときだけ、書かれたとおりに残す。ログとエラーの伏せ字は、参照でも残さない。（AMATE）—— 変異 0 本
+    - 検査 TST-3445 `test/shell-reference-masking.test.ts` `only a whole shell reference stays readable where a secret goes`
+    - 検査 TST-3448 `test/shell-reference-masking.test.ts`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -828,7 +846,9 @@
       - 検査 TST-3309 `test/side-chat-edit.test.ts` `a side chat edits its anchored reply in place, and every reader sees the current text`
       - 検査 TST-3310 `test/side-chat-edit.test.ts`
   - **REQ-398 声で話す（Web と desktop の音声入力と、声で AI と話す）**（上流）
-    - 面: `route:GET /v1/web/dictation`、`route:POST /v1/web/dictation`、`route:GET /v1/web/voice`、`route:PUT /v1/web/voice`、`route:POST /v1/web/voice/sessions`
+    - 面: `route:GET /v1/web/dictation`、`route:POST /v1/web/dictation`、`route:GET /v1/web/voice`、`route:PUT /v1/web/voice`、`route:POST /v1/web/voice/sessions`、`route:POST /v1/web/voice/control`
+    - PRM-1364 POST /api/voice/control は、旗 web_voice の無い人と、代理で入っている管理者には 404 を、別の origin からの頼みには 403 を返す。つながると 201 と OpenAI の答えを返し、ブラウザが送った briefing は OpenAI に渡さない。OpenAI が断ると 502 の `voice_rejected` を返し、記録には OpenAI の request id と失敗の code を残し、失敗の文は残さない。（上流）—— 変異 0 本
+      - 検査 TST-3437 `test/voice-routes.test.ts` `desktop control requires web_voice and negotiates Realtime without chat context`
   - **REQ-402 Web の検索の窓で、選ばれた行とクリック・Enter が開く行を、キーボードのフォーカスの行に揃える**（上流）
     - PRM-1111 Web の検索の窓で、結果の行にキーボードのフォーカスがあるあいだは、遅れて届いた結果で行の並びが変わっても、ポインタが別の行の上を動いても、選ばれた行はそのフォーカスの行のままで、その行を押すとその行の会話が開く。矢印キーや Tab で選びを動かしていなければ、ポインタが別の行の上を動いた後で検索欄にフォーカスを戻しても、一番上の行が選ばれる（AMATE）—— 変異 3 本
       - 検査 TST-3101 `plugins/web-ui/test/search-race.test.ts` `a focused row keeps its target and the selection through late results and pointer movement`
@@ -891,6 +911,14 @@
     - PRM-1353 GET /v1/web/shared-meetings は、ほかの人が自分に共有した会議を、id・録音した人・題名つきで並べ、録音した本人と、共有されていない人には何も並べない（AMATE）—— 変異 1 本
       - 検査 TST-3417 `test/agent-meetings-route.test.ts`
       - 検査 TST-3427 `test/agent-meetings-route.test.ts` `the web lists a recording shared with a person for that person, and for no one else, the recorder included`
+  - **REQ-429 bot との主な会話は、片付けるとそれより前の発言が画面とモデルの文脈から外れ、開いた目標があるあいだは片付けられない**（上流）
+    - 面: `route:POST /v1/sessions/:id/clear`
+    - PRM-1362 bot との主な会話を POST /v1/sessions/:id/clear で片付けると 200 を返し、それより前の発言は、画面の最新の表示にもモデルに渡す文脈にも出なくなる。片付けたあとの発言は出る。開いた目標があるあいだは 409 を返す。主な会話でない会話には 404 を返す。続けて 2 回片付けても、どちらも 200 を返す。（上流）—— 変異 0 本
+      - 検査 TST-3436 `test/main-chat.test.ts` `each bot's main chat opens once titled, wears its bot, lists only its own sessions and hands work to sessions that report back`
+  - **REQ-430 会話の末尾の下見は、参加している人にだけ返す**（上流）
+    - 面: `route:GET /v1/sessions/tails`
+    - PRM-1363 会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。（上流）—— 変異 0 本
+      - 検査 TST-500 `test/session-metadata-authz.test.ts` `getSessionForViewer withholds metadata from a non-participant (no session-metadata IDOR)`
 - **REQ-43 作業場と道具（サンドボックス・ファイル）**（上流）
   - 区分: `src/acl`、`src/auto-pilot`、`src/egress-authz-main.ts`、`src/environments`、`src/files`、`src/playgrounds`、`src/processes`、`src/sandbox`、`src/sandbox-provider.ts`
   - 面: `route:POST /v1/environments`、`route:POST /v1/environments/attach`、`dependency:@aws-crypto/sha256-js`、`dependency:@aws-sdk/credential-provider-node`、`dependency:@fly/sprites`、`dependency:@grpc/grpc-js`、`dependency:@grpc/proto-loader`、`dependency:@smithy/signature-v4`、`dependency:@superserve/sdk`、`dependency:e2b`、`dependency:modal`、`dependency:porter-sandbox`、`dependency:tar-stream`、`dependency:ws`、`identity-header:proxy-authorization`、`identity-header:x-aws-proxy-auth`、`outbound-host:agent37.com`、`outbound-host:api.agent37.com`、`outbound-host:api.digitalocean.com`、`outbound-host:api.smolmachines.com`、`outbound-host:awscli.amazonaws.com`、`outbound-host:console.superserve.ai`、`outbound-host:smolmachines.com`、`route:GET /v1/sessions/:id/background`、`route:GET /v1/sessions/:id/background/:pid/output`、`route:GET /v1/admin/egress`、`route:GET /v1/admin/sandboxes/:scopeId`、`route:POST /v1/admin/sandboxes/:scopeId`、`sandbox-backend:agent37`、`sandbox-backend:aws`、`sandbox-backend:do-managed-agents`、`sandbox-backend:e2b`、`sandbox-backend:local`、`sandbox-backend:modal`、`sandbox-backend:porter`、`sandbox-backend:smolmachines`、`sandbox-backend:sprites`、`sandbox-backend:superserve`、`sweeper:egress-audit-relay`、`sweeper:lease:PROCESS_REAPER_LEASE_KEY`、`sweeper:lease:sandbox:deep-idle-reaper`、`tool-action:background.stop`、`tool:background`、`tool:execute`、`tool:sandbox`、`sandbox-backend:render`、`dependency:@renderinc/sdk`
@@ -1008,6 +1036,20 @@
     - PRM-105 暦の実行は決めた土地の時刻で動き、夏時間の切り替えでも時刻がずれない（上流）—— 変異 1 本
       - 検査 TST-462 `test/cron-store.test.ts` `a calendar cron fires at weekday 9am Pacific and reports the scheduled instant`
       - 検査 TST-463 `test/cron-store.test.ts` `calendar crons preserve local wall-clock time across DST shifts`
+  - **REQ-427 見張り（watcher）は、持ち主が認めた元だけを持ち主の資格で読み、認めた範囲の外では動かず、取り消しや会員の外れで止まる**（上流）
+    - 面: `route:GET /v1/watchers`、`route:POST /v1/watchers`、`trigger:Watcher`
+    - PRM-1354 見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。（上流）—— 変異 0 本
+      - 検査 TST-3430 `test/watchers.test.ts` `only the owner can approve a feed, replay is safe and pausing retains its checkpoint`
+    - PRM-1355 非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。（上流）—— 変異 0 本
+      - 検査 TST-3431 `test/watchers.test.ts` `a private watch batches new posts per owner and rechecks channel membership`
+    - PRM-1356 Gmail の見張りは、履歴の頁を読む途中で失敗すると、そこまで読み進めた位置を保ち、資格の値を含まない失敗を 1 件記録する。Gmail にその履歴がもう無い（404）ときは、最近のメールから立て直し、位置を今のところへ進め、失敗の印を消す。失敗した回と立て直しの回を合わせて、起こす実行は 1 本。つながった受信箱が別のアドレスなら、保存は `mailbox changed` で断られ、見張りは切れたままになる。（上流）—— 変異 0 本
+      - 検査 TST-3432 `test/watchers.test.ts` `sync renews without skipping pages, recovers expired history and rejects account changes`
+    - PRM-1357 常設の許しで同僚の Gmail を見る見張りは、許しが名指すグループでだけ動く。ほかのグループでの承認と、1 回だけの許しでの承認は 400 を返し、個人の範囲からの保存は 403 を返す。持ち主がグループを外れているあいだは Gmail を読まない。許しが取り消されると、それ以上は読まず、見張りは切れ、待っていた実行は常設の許しを理由に断られる。同じグループへの新しい許しがあっても断られる。（上流、retired）—— 変異 0 本
+    - PRM-1358 Gmail の知らせの履歴の番号は、桁をそのまま保つ。9007199254740993 は `9007199254740993` のまま、文字列 `00123` は `00123` のままになる。`1e3`、`-1`、`0x10`、空の文字列のように、数字だけの並びでない値は断る。（上流）—— 変異 0 本
+      - 検査 TST-3434 `test/watchers.test.ts` `mail cursors preserve exact integers`
+    - PRM-1370 POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。（AMATE）—— 変異 0 本
+      - 検査 TST-3443 `test/watchers.test.ts` `a group cannot watch a member's Gmail, not even through that member's standing grant`
+      - 検査 TST-3446 `test/watchers.test.ts`
 - **REQ-45 受信箱（届いた仕事を AI が片付ける）**（上流）
   - 区分: `src/loops`、`src/suggestions`
   - 面: `route:GET /v1/loops/:id/items`、`route:GET /v1/loops/:id/items/:itemId`、`route:PATCH /v1/loops/:id`、`route:POST /v1/loops/:id/fire`、`route:POST /v1/loops/:id/outputs/:outputId/decide`、`loop-source:slack`、`route:GET /v1/inbox`、`route:GET /v1/loops/:id/items/:itemId/image`、`trigger:Loop`、`web-ui-pane:inboxView`、`web-ui-view:inbox`、`web-ui-view:loops`
@@ -1109,6 +1151,9 @@
   - PRM-1257 署名した GET /v1/resources/search は、問いに合う、その人の持つアプリ 4 つを kind apps に含める。カレンダーの種から作り表示名が無いか空白だけのアプリには、名前があっても、Accept-Language が en なら Calendar、ja なら 予定表 の題を付ける。種が無く表示名が空白だけのアプリには、その名前を題にする（AMATE）—— 変異 4 本
     - 検査 TST-3296 `test/seeded-calendar-search.test.ts` `an app found by search is titled in the reader's Accept-Language, falling back past a blank name`
     - 検査 TST-3297 `test/seeded-calendar-search.test.ts`
+  - PRM-1371 AI が会話の発言を検索すると、空白の無い日本語の文の途中にある言葉でも、その発言が見つかる。日本語の文字のすぐ隣に書いた英語の言葉でも見つかる。長い発言の抜き出しには、検索した日本語の言葉が入る。（AMATE）—— 変異 0 本
+    - 検査 TST-3444 `test/japanese-session-search.test.ts` `a word inside a Japanese sentence finds the message and anchors its excerpt`
+    - 検査 TST-3447 `test/japanese-session-search.test.ts`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -1158,13 +1203,12 @@
       - 検査 TST-1774 `test/slack-delivery.test.ts` `disabling the toggle unpins and deletes the bot's header message`
       - 検査 TST-1872 `test/slack-delivery.test.ts`
   - **REQ-226 Slack のファイルは、Slack の host からだけ取る**（上流）
-    - PRM-468 downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 や 302 の答え、添付の上限を 1 バイト超える Content-Length を断る（上流）—— 変異 5 本
+    - PRM-468 downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 の答え、添付の上限を 1 バイト超える Content-Length を断る（上流）—— 変異 5 本
       - 検査 TST-1778 `test/slack-attachments.test.ts` `downloadSlackFile refuses a non-Slack host without fetching (SSRF/token-leak guard)`
       - 検査 TST-1779 `test/slack-attachments.test.ts` `downloadSlackFile rejects an HTML sign-in page (files:read missing)`
       - 検査 TST-1780 `test/slack-attachments.test.ts` `downloadSlackFile rejects a non-2xx response`
       - 検査 TST-1781 `test/slack-attachments.test.ts` `downloadSlackFile rejects by Content-Length before buffering`
       - 検査 TST-1782 `test/slack-attachments.test.ts` `downloadSlackFile refuses external/remote-mode files`
-      - 検査 TST-1783 `test/slack-attachments.test.ts` `downloadSlackFile refuses a redirect instead of following it off-Slack`
   - **REQ-227 Slack が履歴の読み取りを制限したとき、頼んだ人に知らせる**（上流）
     - PRM-469 https の設定 URL を持つ管理された配備で、人の回に Slack の履歴のレート制限が出たとき、チャンネル C1 か G1 ではその人に一時的な通知を送り、メールで与えられた依頼者は Slack のユーザーに引いて調べ、DM D1 ではその回のスレッドに通常のメッセージを送る。http の設定 URL とレート制限以外のエラーは何も送らない。1 つのチャンネルと人には 60 秒以内に通知が 1 つで、人が id で与えられてもメールで与えられても同じであり、別の人やチャンネルには自分の通知があり、60 秒後には再び通知がある。明示的な Slack の読み取りの道具は、その回の送り先と依頼者を、人の回に限って通知の受け手として渡し、周囲の回や自動化の回には渡さない（AMATE）—— 変異 9 本
       - 検査 TST-1784 `test/slack-rate-limit-notice.test.ts` `DM notice is a normal reply and concurrent channel requester stays isolated`
@@ -1184,20 +1228,18 @@
   - **REQ-229 管理画面の Slack の絵文字の一覧は、bot の鍵が無ければ plugin が載せた写しを返す**（上流）
     - PRM-471 Slack の bot トークンがないとき、管理者の GET /v1/admin/slack-emoji は、Slack プラグインが絵文字のカタログを公開するまで 404 not_configured を返し、その後は公開されたカスタム絵文字と 1000 を超える標準の絵文字を伴って 200 を返す（上流）—— 変異 4 本
       - 検査 TST-1790 `test/admin-resources.test.ts` `GET /v1/admin/slack-emoji surfaces 404 without a token, and serves the plugin-published catalog once one exists`
-  - **REQ-230 AI が Slack に絵文字を登録するときは、本人か予備の人の Slack の session だけを使う**（上流）
-    - PRM-472 Slack の絵文字のアップローダーは、代わりのアカウントが設定されていても求めた人が保存した Slack のブラウザのセッションを使い、なければ SLACK_EMOJI_FALLBACK_PRINCIPAL のアカウントの保存したセッションを使う。どちらもなければ、あなたの Slack のセッションがないと答え、求めを出さない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない（上流）—— 変異 16 本
+  - **REQ-230 AI が Slack に絵文字を登録するときは、本人の Slack の session だけを使う**（上流）
+    - PRM-472 Slack の絵文字のアップローダーは、求めた人自身が保存した Slack のブラウザのセッションだけを使う。なければ、あなたの Slack のセッションがないと答え、求めを出さず、ほかの人のセッションも使わない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない（上流）—— 変異 14 本
       - 検査 TST-1791 `test/emoji-upload-service.test.ts` `successful upload: mints a token from the cookie, POSTs emoji.add with mode/name/token/image`
       - 検査 TST-1792 `test/emoji-upload-service.test.ts` `a GIF image is sent with a .gif filename and image/gif type`
       - 検査 TST-1793 `test/emoji-upload-service.test.ts` `an explicit workspace overrides the connector workspace`
-      - 検査 TST-1794 `test/emoji-upload-service.test.ts` `principal selection (a): actor has a session → uploads under the ACTOR's cookie`
       - 検査 TST-1795 `test/emoji-upload-service.test.ts` `a stored session that can't mint a token (signed out) → session-expired, no emoji.add`
       - 検査 TST-1796 `test/emoji-upload-service.test.ts` `a stored session with no d cookie → session-expired before any network call`
       - 検査 TST-1797 `test/emoji-upload-service.test.ts` `Slack auth error from emoji.add maps to session-expired`
       - 検査 TST-1798 `test/emoji-upload-service.test.ts` `error_name_taken is treated as success — the emoji already exists and is ready to use`
       - 検査 TST-1799 `test/emoji-upload-service.test.ts` `a too-large image error is surfaced with sizing guidance`
       - 検査 TST-1800 `test/emoji-upload-service.test.ts` `a network failure while minting the token is surfaced as a real result, not a throw`
-      - 検査 TST-1801 `test/emoji-upload-service.test.ts` `principal selection (b): actor has no session but fallback seeded → uploads under the FALLBACK`
-      - 検査 TST-1802 `test/emoji-upload-service.test.ts` `principal selection (c): neither actor nor fallback → clear unavailable error, no network call`
+      - 検査 TST-1802 `test/emoji-upload-service.test.ts` `an actor with no saved session gets a clear error and never borrows another principal's session`
       - 検査 TST-1803 `test/emoji-upload-service.test.ts` `slackCookieHeader keeps every *.slack.com cookie, drops others, requires a d cookie`
       - 検査 TST-1804 `test/emoji-upload-service.test.ts` `normalizeWorkspace accepts only Slack HTTPS origins`
     - PRM-976 alice の署名されたポータルの身元でエージェントの能力トークンのない POST /v1/emoji は、メッセージ agent capability token required つきで 401 unauthorized を返し、emoji_upload イベントを書かず、alice の能力トークンはアップローダーに届いて、Slack のブラウザのセッションが保存されていないときは ok false で 422 を返し、emoji_upload イベントを 1 つ書く（AMATE）—— 変異 1 本
@@ -1512,11 +1554,9 @@
     - 検査 TST-3178 `test/admin-developer-role.test.ts`
   - PRM-1172 組織の管理者が GET /v1/admin/files/read に保存した文書（試した text/plain と text/csv）の id を渡すと、その中身を content に入れて返す（AMATE）—— 変異 1 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
-    - 検査 TST-3170 `test/admin-observability.test.ts` `a saved document is read and downloaded by artifact id`
     - 検査 TST-3177 `test/admin-observability.test.ts`
   - PRM-1173 GET /v1/admin/files/download は、組織の管理者に保存した文書（試した text/plain と text/csv）のバイトを 200 で返す。text/plain と image/png は inline で返して png には content-security-policy sandbox を付け、text/html と image/svg+xml は application/octet-stream の attachment で返す（AMATE）—— 変異 4 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
-    - 検査 TST-3170 `test/admin-observability.test.ts` `a saved document is read and downloaded by artifact id`
     - 検査 TST-3177 `test/admin-observability.test.ts`
   - PRM-1174 組織の管理者の GET /v1/admin/files/read は file.read として監査の記録に残る。組織の管理者が GET /v1/admin/files/download で inline で返す型（試した text/plain と image/png）と attachment で返す型（試した text/html と image/svg+xml）を落とすと、file.view と file.download の両方が監査の記録に残る（AMATE）—— 変異 3 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
@@ -1545,6 +1585,8 @@
     - PRM-1201 その配備で、GET /v1/soul は、AI の印を持たない求めのうち、bob が自分の個人の範囲を読む求めと、チャンネル C に入っている alice が C を読む求めに、200 とその範囲の SOUL を返し、alice が組織の範囲を読む求めに 200 を返す（AMATE）—— 変異 2 本
       - 検査 TST-3211 `test/soul-read-membership.test.ts` `source-authenticated SOUL reads require the portal-verified principal to belong to the scope`
       - 検査 TST-3212 `test/soul-read-membership.test.ts`
+    - PRM-1366 移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。（上流）—— 変異 0 本
+      - 検査 TST-3439 `test/fold-soul-history-migration.test.ts` `0049 folds old soul_history rows and the current revision into each SOUL row's embedded history`
   - **REQ-213 組織の見た目（色・マーク・AI の名前・組織の名前）は、管理画面で保存した欄があればそれを使い、無い欄は env の ORG_BRAND_* を使う（欄ごと）**（上流）
   - **REQ-217 portal が管理の権限を確かめられないときは「一時的に使えない」を出し、断りとして覚えない**（上流）
     - PRM-454 管理画面の whoami が 502 か空の JSON オブジェクトで答えるとき、管理者のポータルの /auth/impersonate への POST は 403 になり、whoami が再び答えると同じ人の次の POST は 200 になり、1 度の 502 に続いて良い答えがあれば、whoami の求め 2 回の後に 200 になる（上流）—— 変異 1 本
@@ -1794,6 +1836,8 @@
   - **REQ-278 web-ui の初回の歓迎の頁で、権限の足りない接続を繋ぎ直させ、外すのは本人が確かめてからにする**（上流）
     - PRM-623 ようこその部品の Gmail アプリの選択で、gmail.send を欠く Gmail の接続 ca_old は、Reconnect Gmail というラベルの有効なボタンと、Gmail は新しい権限が要るという表示を出す。押すと gmail のための /api/composio/authorize を POST し、/api/composio/connections を除く /api/composio/ の下にほかの POST はなく、ca_new が ca_old を置き換えると記録する。Disconnect を押して確認を断ると、20 ms 以内に /api/composio/connections を除く /api/composio/ の下に何も POST せず、確認すると ca_old のための /api/composio/disconnect を POST し、その後ボタンは Connect Gmail とラベルされる（上流）—— 変異 2 本
       - 検査 TST-2066 `plugins/web-ui/test/connection-reconnect.test.ts` `a connection missing configured permissions can be reconnected or disconnected`
+    - PRM-1369 歓迎の頁と接続の出来事は、分析の部品が読み込まれる前に起きた分も、読み込まれたあとに送られる。運ぶのは、型、案の番号と出どころ、つなぐ先の種類、始めた場所、失敗の理由という札と、重なりを防ぐ id だけ。分析を止めたあとは何も送らない。（上流）—— 変異 0 本
+      - 検査 TST-3442 `plugins/web-ui/test/product-analytics.test.ts` `welcome and connection events wait for the analytics module and carry only labels`
   - **REQ-279 プレイグラウンドの名の無い人は、接続と秘密の受け渡しの頁を使えない**（上流、retired）
     - PRM-624 PORTAL_PLAYGROUND=1 のとき、/ への HTML の訪問が作る匿名のセッションは、/connect/redeem/tok123、/connect/google/self-connect、/drop/tok123/form の HTML の GET と、/drop/tok123 への同一オリジンの POST に、playground に触れるメッセージつきで 403 を得る（AMATE、retired）—— 変異 0 本
   - **REQ-363 パートナーチャットから届く事象は、共有の秘密の署名が合い、時刻が古すぎないものだけを受ける**（上流）
@@ -2801,7 +2845,7 @@
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-271 finish_silently は、見張りの fire でも surface の道具の回でもない回（人が答えを待つ回）では何もしない**（上流）
     - PRM-607 poll の起動での finish_silently は terminate を返して無言の求めを記録し、surface の道具なしで作られた道具での、poll の起動でない回では、terminate なしで何もしない文を返し、無言の求めを未設定のままにする（上流）—— 変異 1 本、升 GRD-1
-      - 検査 TST-2032 `test/agent-tools-surface.test.ts` `finish_silently on a poll fire terminates the turn at the tool contract; off one it no-ops`
+      - 検査 TST-2032 `test/agent-tools-surface.test.ts` `finish_silently terminates poll fires and surface turns; anywhere else it no-ops`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-272 サインインしていない人が portal を開くと、画面はサインインへ戻り先つきで送られ、API は 401 とサインインの場所を受け取る**（AMATE）
     - PRM-612 セッションなしで、ポータルは GET /api/sessions に 401 と loginUrl /auth/login を返し、text/html を求める GET / に /auth/login?returnTo=… への 302 を返す（AMATE）—— 変異 2 本、升 GRD-1
@@ -3653,7 +3697,7 @@
       - 検査 TST-647 `test/smolmachines-sandbox.test.ts` `force-through fails closed on a machine that was created with open networking`
       - 検査 TST-648 `test/smolmachines-sandbox.test.ts` `an egress proxy url without a hostname is rejected at creation, never fail-open`
       - 検査 TST-649 `test/sprites-sandbox.test.ts` `force-through strips agent-supplied proxy vars`
-      - 検査 TST-650 `test/sprites-sandbox.test.ts` `force-through fails closed if the policy readback doesn't bind`
+      - 検査 TST-650 `test/sprites-sandbox.test.ts` `proxy migration rejects mismatched provider policy and invalid configuration`
       - 検査 TST-651 `test/superserve-sandbox.test.ts` `a paused sandbox under a different egress policy is destroyed and replaced, never resumed`
     - PRM-1057 loadConfig は、{} では spritesSandbox.egressProxyAdditionalUrls に undefined を返す。EGRESS_PROXY_URL "https://primary.example.com" と SPRITES_EGRESS_PROXY_ADDITIONAL_URLS " https://old.example.com, ,https://next.example.com " を与えると、egressProxyUrl に "https://primary.example.com"、egressProxyAdditionalUrls に ["https://old.example.com", "https://next.example.com"] を返す。（上流）—— 変異 0 本、升 GRD-10
       - 検査 TST-2842 `test/config.test.ts` `Sprites proxy transition URLs are optional and parsed independently of the primary`

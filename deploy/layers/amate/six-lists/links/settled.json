@@ -331,11 +331,6 @@
       "en": "Only display text, with no behavior to promise."
     },
     {
-      "id": "S-103",
-      "ja": "検査の道具（CI の instance）の設定で、配備した本体の振る舞いでない（CI 用 instance の置き場）",
-      "en": "A setting of the test tooling (the CI instance), not a behavior of the deployed service."
-    },
-    {
       "id": "S-104",
       "ja": "検査の道具（CI の instance）の設定で、配備した本体の振る舞いでない（CI 用 instance のポート）",
       "en": "A setting of the test tooling (the CI instance), not a behavior of the deployed service."

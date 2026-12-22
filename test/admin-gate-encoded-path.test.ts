@@ -1,3 +1,4 @@
+import { testTenant } from "./support/test-tenant.ts";
 import "./support/auto-fake-sprites.ts";
 
 import { test } from "node:test";
@@ -29,6 +30,7 @@ async function start() {
     }),
   );
   await built.directory.replaceChannels(
+    testTenant,
     [{ channelId: "C1", name: "agent-admin", isPrivate: false }],
     [
       { channelId: "C1", principalId: "admin-alice" },

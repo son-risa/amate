@@ -893,7 +893,7 @@
     "file": "test/session-metadata-authz.test.ts",
     "name": "getSessionForViewer withholds metadata from a non-participant (no session-metadata IDOR)",
     "runner": "core:session-metadata-authz",
-    "promises": ["PRM-121"]
+    "promises": ["PRM-121", "PRM-1363"]
   },
   "TST-501": {
     "file": "test/session-search.test.ts",
@@ -1489,7 +1489,7 @@
   },
   "TST-650": {
     "file": "test/sprites-sandbox.test.ts",
-    "name": "force-through fails closed if the policy readback doesn't bind",
+    "name": "proxy migration rejects mismatched provider policy and invalid configuration",
     "promises": ["PRM-161"]
   },
   "TST-651": {
@@ -4766,7 +4766,7 @@
   "TST-1423": {
     "file": "plugins/portal/test/router.test.ts",
     "runner": "portal:router",
-    "promises": ["PRM-339", "PRM-417", "PRM-608", "PRM-609", "PRM-612"]
+    "promises": ["PRM-339", "PRM-417", "PRM-608", "PRM-609", "PRM-612", "PRM-1361"]
   },
   "TST-1483": {
     "file": "test/publish-default-audience.test.ts",
@@ -5095,7 +5095,7 @@
     "file": "plugins/portal/test/router.test.ts",
     "name": "Loop ingress forwards signed events and Google identity without a portal session",
     "runner": "portal:router",
-    "promises": ["PRM-417"]
+    "promises": ["PRM-417", "PRM-1361"]
   },
   "TST-1684": {
     "file": "plugins/portal/test/desktop-login.test.ts",
@@ -5405,12 +5405,6 @@
     "runner": "core:slack-attachments",
     "promises": ["PRM-468"]
   },
-  "TST-1783": {
-    "file": "test/slack-attachments.test.ts",
-    "name": "downloadSlackFile refuses a redirect instead of following it off-Slack",
-    "runner": "core:slack-attachments",
-    "promises": ["PRM-468"]
-  },
   "TST-1784": {
     "file": "test/slack-rate-limit-notice.test.ts",
     "name": "DM notice is a normal reply and concurrent channel requester stays isolated",
@@ -5471,12 +5465,6 @@
     "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
-  "TST-1794": {
-    "file": "test/emoji-upload-service.test.ts",
-    "name": "principal selection (a): actor has a session → uploads under the ACTOR's cookie",
-    "runner": "core:emoji-upload-service",
-    "promises": ["PRM-472"]
-  },
   "TST-1795": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "a stored session that can't mint a token (signed out) → session-expired, no emoji.add",
@@ -5513,15 +5501,9 @@
     "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
-  "TST-1801": {
-    "file": "test/emoji-upload-service.test.ts",
-    "name": "principal selection (b): actor has no session but fallback seeded → uploads under the FALLBACK",
-    "runner": "core:emoji-upload-service",
-    "promises": ["PRM-472"]
-  },
   "TST-1802": {
     "file": "test/emoji-upload-service.test.ts",
-    "name": "principal selection (c): neither actor nor fallback → clear unavailable error, no network call",
+    "name": "an actor with no saved session gets a clear error and never borrows another principal's session",
     "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
@@ -6778,7 +6760,7 @@
   },
   "TST-2032": {
     "file": "test/agent-tools-surface.test.ts",
-    "name": "finish_silently on a poll fire terminates the turn at the tool contract; off one it no-ops",
+    "name": "finish_silently terminates poll fires and surface turns; anywhere else it no-ops",
     "runner": "core:agent-tools",
     "promises": ["PRM-607"]
   },
@@ -8083,7 +8065,8 @@
     "file": "test/deploy-path-serving.test.ts",
     "name": "a company without an app handle keeps /d/ document navigations in place",
     "runner": "core:deploy-path-serving",
-    "promises": ["PRM-224"]
+    "promises": ["PRM-224"],
+    "built_at_runtime": true
   },
   "TST-2691": {
     "file": "test/deploy-path-serving.test.ts",
@@ -9011,7 +8994,7 @@
   },
   "TST-3237": {
     "file": "test/voice-routes.test.ts",
-    "name": "voice relays only a sanitized SDP result and never a provider key",
+    "name": "native voice works without web_voice and relays only a sanitized SDP result",
     "runner": "core:voice-routes",
     "promises": ["PRM-1215"]
   },
@@ -9159,12 +9142,6 @@
     "name": "admin transcripts project oversized tool output",
     "runner": "core:admin-observability",
     "promises": ["PRM-1168"]
-  },
-  "TST-3170": {
-    "file": "test/admin-observability.test.ts",
-    "name": "a saved document is read and downloaded by artifact id",
-    "runner": "core:admin-observability",
-    "promises": ["PRM-1172", "PRM-1173"]
   },
   "TST-3171": {
     "file": "test/admin-developer-role.test.ts",
@@ -10007,5 +9984,92 @@
     "file": "test/share-verb.test.ts",
     "runner": "core:share-verb",
     "promises": ["PRM-578", "PRM-580"]
+  },
+  "TST-3430": {
+    "file": "test/watchers.test.ts",
+    "name": "only the owner can approve a feed, replay is safe and pausing retains its checkpoint",
+    "promises": ["PRM-1354", "PRM-1360"]
+  },
+  "TST-3431": {
+    "file": "test/watchers.test.ts",
+    "name": "a private watch batches new posts per owner and rechecks channel membership",
+    "promises": ["PRM-1355"]
+  },
+  "TST-3432": {
+    "file": "test/watchers.test.ts",
+    "name": "sync renews without skipping pages, recovers expired history and rejects account changes",
+    "promises": ["PRM-1356"]
+  },
+  "TST-3434": {
+    "file": "test/watchers.test.ts",
+    "name": "mail cursors preserve exact integers",
+    "promises": ["PRM-1358"]
+  },
+  "TST-3435": {
+    "file": "test/watchers.test.ts",
+    "name": "a signed app delivery triggers a history batch on the approved account without direct push",
+    "promises": ["PRM-1359"]
+  },
+  "TST-3436": {
+    "file": "test/main-chat.test.ts",
+    "name": "each bot's main chat opens once titled, wears its bot, lists only its own sessions and hands work to sessions that report back",
+    "promises": ["PRM-1362"]
+  },
+  "TST-3437": {
+    "file": "test/voice-routes.test.ts",
+    "name": "desktop control requires web_voice and negotiates Realtime without chat context",
+    "promises": ["PRM-1364"]
+  },
+  "TST-3438": {
+    "file": "test/approval-view-masking.test.ts",
+    "name": "an approval card masks token-shaped values and shows env refs, uuids and long ids as written",
+    "promises": ["PRM-1365"]
+  },
+  "TST-3439": {
+    "file": "test/fold-soul-history-migration.test.ts",
+    "name": "0049 folds old soul_history rows and the current revision into each SOUL row's embedded history",
+    "promises": ["PRM-1366"]
+  },
+  "TST-3440": {
+    "file": "test/pi-session.test.ts",
+    "name": "a turn's Pi session exposes only QM tools and loads nothing from disk",
+    "promises": ["PRM-1367"]
+  },
+  "TST-3441": {
+    "file": "test/pi-session.test.ts",
+    "name": "seeded history keeps the system prompt on top, and omitted messages are absent from the next full request",
+    "promises": ["PRM-1368"]
+  },
+  "TST-3442": {
+    "file": "plugins/web-ui/test/product-analytics.test.ts",
+    "name": "welcome and connection events wait for the analytics module and carry only labels",
+    "promises": ["PRM-1369"]
+  },
+  "TST-3443": {
+    "file": "test/watchers.test.ts",
+    "name": "a group cannot watch a member's Gmail, not even through that member's standing grant",
+    "promises": ["PRM-1370"]
+  },
+  "TST-3444": {
+    "file": "test/japanese-session-search.test.ts",
+    "name": "a word inside a Japanese sentence finds the message and anchors its excerpt",
+    "promises": ["PRM-1371"]
+  },
+  "TST-3445": {
+    "file": "test/shell-reference-masking.test.ts",
+    "name": "only a whole shell reference stays readable where a secret goes",
+    "promises": ["PRM-1372"]
+  },
+  "TST-3446": {
+    "file": "test/watchers.test.ts",
+    "promises": ["PRM-1370"]
+  },
+  "TST-3447": {
+    "file": "test/japanese-session-search.test.ts",
+    "promises": ["PRM-1371"]
+  },
+  "TST-3448": {
+    "file": "test/shell-reference-masking.test.ts",
+    "promises": ["PRM-1372"]
   }
 }
