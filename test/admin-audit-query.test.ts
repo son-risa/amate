@@ -19,7 +19,7 @@ const DAY = 86_400_000;
 function start() {
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "audit-query-")) }));
   const server = createInsecureTestServer(built.app, {
-    ...testCore(),
+    ...testCore(built),
     admin: built.admin,
     sessions: built.sessions,
     auditLog: built.auditLog,
@@ -71,6 +71,23 @@ test("audit: an action filter ending in a dot reads as the whole family", async 
       "keychain.save",
     ]);
     assert.deepEqual(actionsOf(await ask(s.base, "action=keychain")), [], "a bare name is not a prefix");
+  } finally {
+    await s.close();
+  }
+});
+
+test("audit: a resource search keeps the action family, person and period filters", async () => {
+  const s = start();
+  try {
+    assert.deepEqual(actionsOf(await ask(s.base, "resource=r&action=keychain.")).sort(), [
+      "keychain.delete",
+      "keychain.save",
+      "keychain.save",
+    ]);
+    const d = await ask(s.base, `resource=r&action=keychain.&principal=alice%40example.com&since=${s.at + 1}&limit=1`);
+    assert.deepEqual(actionsOf(d), ["keychain.delete"]);
+    assert.equal(d.nextCursor, undefined);
+    assert.equal(d.truncated, false);
   } finally {
     await s.close();
   }

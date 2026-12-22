@@ -37,7 +37,14 @@ type Promise = {
   note?: string;
 };
 type Test = { file: string; name?: string; built_at_runtime?: true; runner?: string; promises: string[] };
-type Mutation = { id: string; promise: string; runner: string; expect_red: string[] };
+type Mutation = {
+  id: string;
+  file: string;
+  find: string;
+  promise: string;
+  runner: string;
+  expect_red: string[];
+};
 
 export type Ledger = {
   requirements: Record<string, Requirement>;

@@ -1,4 +1,5 @@
 import { translator } from "../src/util/i18n.ts";
+import { storeMembers } from "./support/directory-fixtures.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -9,7 +10,7 @@ import { createDeployStore } from "../src/deploy/deploy-store.ts";
 import { createDeployService } from "../src/deploy/deploy-service.ts";
 import { createAclStore } from "../src/acl/acl-store.ts";
 import { createIdentityService } from "../src/identity/identity-service.ts";
-import { createDeliveryStore } from "../src/delivery/delivery-store.ts";
+import { createMemoryDeliveryStore } from "../src/delivery/delivery-store.ts";
 import { createControlService } from "../src/api/control-service.ts";
 import {
   decideAppAccess,
@@ -47,10 +48,11 @@ async function fixture(t: { after(fn: () => void): void }) {
     manages: (principalId, scope, createdBy) => app.canManageArtifactHome(scope, createdBy ?? "", principalId),
   });
   const auditLog = createPostgresAuditLog(testDatabaseUrl());
-  const deliveries = createDeliveryStore();
+  const deliveries = createMemoryDeliveryStore();
   const identity = createIdentityService(testMap(), { externalMembers: testMap() });
   const directory = createPostgresDirectoryStore(testDatabaseUrl());
-  await directory.replace(
+  await storeMembers(
+    directory,
     [owner, requester, "carol@example.com"].map((principalId) => ({
       principalId,
       displayName: principalId,
@@ -369,7 +371,7 @@ test("button dispatch classifies the clicker, settles the card, and keeps failed
 
 test("shared-home members can approve and decline, outsiders cannot", async (t) => {
   const f = await fixture(t);
-  await f.directory.upsertGroup("G1", [owner, "carol@example.com"], "slack");
+  await f.directory.upsertGroup(tenant, "G1", [owner, "carol@example.com"], "slack");
   await f.app.moveArtifactHome(tenant, "deploy", f.d.id, scopeId("group", "G1"), owner);
   assert.match(await f.decide("carol@example.com", false), /^Declined\./);
   assert.match(await f.decide("carol@example.com"), /^Approved\./);

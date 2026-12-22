@@ -40,7 +40,7 @@ describe("POST /v1/directory", () => {
 
   before(async () => {
     const app = {
-      upsertDirectory: async (members: unknown) => {
+      upsertDirectory: async (_tenant: unknown, members: unknown) => {
         upserts.push(members);
       },
     } as unknown as App;
