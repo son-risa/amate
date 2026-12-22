@@ -98,7 +98,7 @@ node cli/bin/qm.ts check --config deploy/layers/<org>/qm.config.jsonc
 
 For deployments outside the checkout, substitute their config paths. If a config reports
 an unsupported contract major, adapting it is part of the sync. Verify non-trivial behavior
-changes in a live dev instance before opening the PR, per AGENTS.md. Production service
+changes in a live dev instance before opening the PR, per the `open-pr` skill. Production service
 builds must use `--build-from` against this checkout (or deliberately published custom
 images); merging source does not update published runtime images. See the README source
 deployment procedure.
@@ -148,7 +148,7 @@ audit call, tenant isolation, header stripping, masking, or translation of user-
 text. Keep a hunk in scope unless you can show it reaches no fork-changed line. Split the
 scope into bundles one reviewer can read whole, keeping a file's hunks and the fork lines
 that use them in one bundle. One reviewer per bundle covers correctness and the relevant
-Wall of shame lenses, in place of the correctness and group reviewers AGENTS.md describes.
+Wall of shame lenses, in place of the correctness and group reviewers the `open-pr` skill describes.
 
 ## Never do these
 

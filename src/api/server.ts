@@ -1,6 +1,7 @@
 import { verifyCapability } from "./capability-gate.ts";
 import { MemoryDisclosureDenied } from "../memory/disclosure.ts";
 import { MemoryFactsMissing, MemoryForgetRefused } from "../memory/facts.ts";
+import { KeychainError } from "../credentials/keychain.ts";
 import { nameRequest, reportBackendError, withRequestContext } from "../../plugins/chassis/src/error-reporting.ts";
 import {
   createServer as createHttpServer,
@@ -161,9 +162,7 @@ async function gate(
   const requiredAud = requiredAuth?.aud ?? null;
   let capability: CapabilityClaims | null = null;
   const capToken = capabilityToken(req, false);
-  if (isPublicRoute) {
-    void isPublicRoute;
-  } else if (requiredAud || capToken) {
+  if (!isPublicRoute && (requiredAud || capToken)) {
     capability = await verifyCapability(req, res, wiring, method, pathname, requiredAuth, tenant);
     if (!capability) return null;
     if (routeAuth === "either") {
@@ -183,6 +182,7 @@ async function gate(
       return null;
     }
   } else if (
+    !isPublicRoute &&
     !browser &&
     !(await verifyOrReject(
       req,
@@ -326,7 +326,7 @@ function assertedActorValues(field: string, url: URL, body: unknown): unknown[] 
   return body && typeof body === "object" && Object.hasOwn(body, name) ? [(body as Record<string, unknown>)[name]] : [];
 }
 
-const requestTenants = new WeakMap<IncomingMessage, { tenant?: Tenant; boot?: string }>();
+const requestTenants = new WeakMap<IncomingMessage, { tenant?: Tenant; boot?: string; url: URL }>();
 
 const SCOPE_KEYS = new Set([
   "scope",
@@ -395,6 +395,11 @@ function respondError(req: IncomingMessage, res: ServerResponse, err: unknown): 
     else res.destroy();
     return;
   }
+  if (err instanceof KeychainError) {
+    if (!res.headersSent) sendJson(res, err.status, { error: "keychain", message: err.message });
+    else res.destroy();
+    return;
+  }
   if (err instanceof PayloadTooLargeError) {
     if (!res.headersSent) sendJson(res, 413, { error: "payload_too_large", message: errMessage(err) });
     else res.destroy();
@@ -436,8 +441,8 @@ function buildFastify(wiring: Wiring, server: Server): { fastify: FastifyInstanc
     const req = request.raw;
     const res = reply.raw;
     try {
-      const url = await requestUrl(req, requestTenants.get(req)?.tenant ? wiring.deps.identity : undefined);
-      const base = baseCtx(req, res, wiring, url);
+      const bound = requestTenants.get(req)!;
+      const base = baseCtx(req, res, wiring, bound.url);
       const raw = rawBodies.get(req) ?? "";
       const found = findRoute(matchRoutes, base.method, base.pathname);
       const g = await gate(
@@ -451,7 +456,7 @@ function buildFastify(wiring: Wiring, server: Server): { fastify: FastifyInstanc
         found?.route,
         found?.params ?? {},
         base.tenant,
-        requestTenants.get(req)?.boot,
+        bound.boot,
       );
       if (!g) return;
       if (found) {
@@ -501,10 +506,7 @@ function buildFastify(wiring: Wiring, server: Server): { fastify: FastifyInstanc
   });
 
   const gateHook = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
-    const url = await requestUrl(
-      request.raw,
-      requestTenants.get(request.raw)?.tenant ? wiring.deps.identity : undefined,
-    );
+    const { url, tenant, boot } = requestTenants.get(request.raw)!;
     if (Object.values(request.params as Record<string, string>).includes("")) {
       reply.hijack();
       sendJson(reply.raw, 404, { error: "not_found", message: `${request.raw.method ?? "GET"} ${url.pathname}` });
@@ -521,8 +523,8 @@ function buildFastify(wiring: Wiring, server: Server): { fastify: FastifyInstanc
       raw,
       request.routeOptions.config.route,
       request.params as Record<string, string>,
-      requestTenants.get(request.raw)?.tenant,
-      requestTenants.get(request.raw)?.boot,
+      tenant,
+      boot,
     );
     if (!result) {
       reply.hijack();
@@ -535,12 +537,8 @@ function buildFastify(wiring: Wiring, server: Server): { fastify: FastifyInstanc
     reply.hijack();
     const route = request.routeOptions.config.route!;
     const g = request.gate!;
-    const url = await requestUrl(
-      request.raw,
-      requestTenants.get(request.raw)?.tenant ? wiring.deps.identity : undefined,
-    );
     const ctx: ApiCtx = {
-      ...baseCtx(request.raw, reply.raw, wiring, url),
+      ...baseCtx(request.raw, reply.raw, wiring, requestTenants.get(request.raw)!.url),
       pathname: g.pathname,
       body: g.body,
       capability: g.capability,
@@ -650,10 +648,10 @@ function buildServer(app: App, deps: ServerOptions, allowUnsignedSourceAuth: boo
     const route = found?.route;
     const boot = bootTenant();
     const next = async (tenant: Tenant | undefined): Promise<void> => {
-      requestTenants.set(req, { tenant, boot });
+      base.url = await requestUrl(req, tenant ? deps.identity : undefined);
+      requestTenants.set(req, { tenant, boot, url: base.url });
       if (tenant) base.tenant = tenant;
       if (boot) base.bootTenant = boot;
-      base.url = await requestUrl(req, tenant ? deps.identity : undefined);
       return then();
     };
     const inbound = inboundKey(req, deps, found, base.url);

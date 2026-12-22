@@ -79,9 +79,11 @@ export function compareBotStatus(a: BotStatus, b: BotStatus): number {
 export function elapsedLabel(since: number, now = Date.now()): string {
   const seconds = Math.floor(Math.max(0, now - since) / 1000);
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 1) return `${seconds}s`;
-  if (minutes < 60) return `${minutes}m ${String(seconds % 60).padStart(2, "0")}s`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  if (minutes < 1) return t("{s}s", { s: seconds });
+  if (minutes < 60) {
+    return t("{m}m {ss}s", { m: minutes, s: seconds % 60, ss: String(seconds % 60).padStart(2, "0") });
+  }
+  return t("{h}h {m}m", { h: Math.floor(minutes / 60), m: minutes % 60 });
 }
 
 function nextRunLabel(at: number, cron: BotCron, now = Date.now()): string {
@@ -107,7 +109,7 @@ export function botStatusText(
     }));
     const many = jobs.length > 1;
     return {
-      lead: many ? `Working on ${jobs.length} things` : "Working on",
+      lead: many ? t("Working on {count} things", { count: jobs.length }) : t("Working on"),
       subject: many ? "" : jobs[0]!.title,
       time: elapsedLabel(Math.min(...jobs.map((job) => job.since)), now),
     };
@@ -115,17 +117,19 @@ export function botStatusText(
   if (status.state === "waiting") {
     const many = status.waiting.length > 1;
     return {
-      lead: many ? `Waiting on you in ${status.waiting.length} chats` : "Waiting on you in",
+      lead: many ? t("Waiting on you in {count} chats", { count: status.waiting.length }) : t("Waiting on you in"),
       subject: many ? "" : titleOf(status.waiting[0]!),
       time: "",
     };
   }
   if (status.state === "scheduled") {
     const next = status.upcoming[0]!;
-    const lead = `Next run ${nextRunLabel(next.at, next.cron, now)}`;
+    const lead = t("Next run {when}", { when: nextRunLabel(next.at, next.cron, now) });
     return { lead, subject: cronTitleOf(next.cron), time: "" };
   }
-  const lead = status.lastActiveAt ? `Last active ${relTime(status.lastActiveAt)}` : "Not used yet";
+  const lead = status.lastActiveAt
+    ? t("Last active {when}", { when: relTime(status.lastActiveAt) })
+    : t("Not used yet");
   return { lead, subject: status.recent[0] ? titleOf(status.recent[0]) : "", time: "" };
 }
 

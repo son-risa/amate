@@ -5764,3 +5764,94 @@ test("controlled AWS stacks allocate identities, verify the running stack in pla
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+function skipPollWaits(t: TestContext, ...pollMs: number[]): number[] {
+  const waits: number[] = [];
+  const realSetTimeout = globalThis.setTimeout;
+  const start = Date.now();
+  let skipped = 0;
+  t.mock.method(Date, "now", () => start + skipped);
+  t.mock.method(globalThis, "setTimeout", ((fn: () => void, ms?: number) => {
+    if (ms === undefined || !pollMs.includes(ms)) return realSetTimeout(fn, ms);
+    waits.push(ms);
+    skipped += ms;
+    return realSetTimeout(fn, 0);
+  }) as typeof setTimeout);
+  return waits;
+}
+
+test("AWS live check retries a failing probe every QM_AWS_LIVE_PROBE_POLL_MS until QM_AWS_LIVE_PROBE_DEADLINE_MS", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "qm-aws-live-probe-wait-"));
+  fakeDocker(t, dir, DOCKER_DIGEST);
+  const single = oneServiceConfig();
+  const fake = statefulAws(dir, single);
+  restoreEnvAfter(t, "AWS_FAKE_HTTP_STATUS", "QM_AWS_LIVE_PROBE_POLL_MS", "QM_AWS_LIVE_PROBE_DEADLINE_MS");
+  try {
+    await awsUp(single, dir, { yes: true });
+    process.env.AWS_FAKE_HTTP_STATUS = "503";
+    const waits = skipPollWaits(t, 60_000, 5_000);
+    const failingCheck = (): Promise<void> =>
+      assert.rejects(() => awsCheckLive(single, { report: false }), /public network drift: .*HTTP 503/);
+    process.env.QM_AWS_LIVE_PROBE_POLL_MS = "60000";
+    process.env.QM_AWS_LIVE_PROBE_DEADLINE_MS = "150000";
+    await failingCheck();
+    assert.deepEqual(waits.splice(0), [60_000, 60_000, 60_000]);
+    delete process.env.QM_AWS_LIVE_PROBE_POLL_MS;
+    delete process.env.QM_AWS_LIVE_PROBE_DEADLINE_MS;
+    await failingCheck();
+    assert.deepEqual(waits, Array(24).fill(5_000));
+  } finally {
+    fake.restore();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("AWS migration asks after its task every QM_AWS_ROLLOUT_POLL_MS, or every 5 seconds when it is unset", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "qm-aws-rollout-poll-"));
+  const candidatePath = join(dir, "candidate.json");
+  writeCandidate(candidatePath);
+  const single = oneServiceConfig();
+  const fake = statefulAws(dir, single);
+  const runningPolls = (count: number): void =>
+    writeFileSync(fake.state, JSON.stringify({ ...JSON.parse(readFileSync(fake.state, "utf8")), runningPolls: count }));
+  restoreEnvAfter(t, "QM_AWS_ROLLOUT_POLL_MS");
+  try {
+    const waits = skipPollWaits(t, 7, 5_000);
+    process.env.QM_AWS_ROLLOUT_POLL_MS = "7";
+    runningPolls(2);
+    await awsMigrateCandidate(single, dir, candidatePath);
+    assert.deepEqual(waits.splice(0), [7, 7]);
+    delete process.env.QM_AWS_ROLLOUT_POLL_MS;
+    runningPolls(2);
+    await awsMigrateCandidate(single, dir, candidatePath);
+    assert.deepEqual(waits, [5_000, 5_000]);
+  } finally {
+    fake.restore();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("AWS up accepts a restore point as old as QM_AWS_DB_MAX_RESTORE_LAG_MS allows, 10 minutes when it is unset", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "qm-aws-restore-lag-"));
+  fakeDocker(t, dir, DOCKER_DIGEST);
+  const single = oneServiceConfig();
+  const fake = statefulAws(dir, single);
+  restoreEnvAfter(t, "AWS_FAKE_DB_RESTORABLE_AT", "QM_AWS_DB_MAX_RESTORE_LAG_MS");
+  const minutesAgo = (minutes: number): string => new Date(Date.now() - minutes * 60_000).toISOString();
+  const behind = /its continuous backup stream is behind/;
+  try {
+    delete process.env.QM_AWS_DB_MAX_RESTORE_LAG_MS;
+    process.env.AWS_FAKE_DB_RESTORABLE_AT = minutesAgo(12);
+    await assert.rejects(() => awsUp(single, dir, { yes: true }), behind);
+    process.env.QM_AWS_DB_MAX_RESTORE_LAG_MS = String(60 * 60_000);
+    await assert.doesNotReject(() => awsUp(single, dir, { yes: true }));
+    process.env.QM_AWS_DB_MAX_RESTORE_LAG_MS = String(5 * 60_000);
+    process.env.AWS_FAKE_DB_RESTORABLE_AT = minutesAgo(8);
+    await assert.rejects(() => awsUp(single, dir, { yes: true }), behind);
+    delete process.env.QM_AWS_DB_MAX_RESTORE_LAG_MS;
+    await assert.doesNotReject(() => awsUp(single, dir, { yes: true }));
+  } finally {
+    fake.restore();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

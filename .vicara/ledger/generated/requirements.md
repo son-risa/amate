@@ -13,21 +13,21 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 81（上流 13、AMATE 68）
-- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 6（上流 3、AMATE 3）
+- L1 REQ-42 AI と会話する: 区分 15、約束 96（上流 23、AMATE 73）
+- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 17（上流 3、AMATE 14）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 4（上流 4、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 6（上流 1、AMATE 5）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 24（上流 5、AMATE 19）
-- L7 REQ-17 外部サービスと鍵: 区分 3、約束 45（上流 6、AMATE 39）
-- L8 REQ-1 メールとカレンダー: 区分 0、約束 22（上流 5、AMATE 17）
+- L5 REQ-48 記憶と検索: 区分 2、約束 8（上流 2、AMATE 6）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 27（上流 7、AMATE 20）
+- L7 REQ-17 外部サービスと鍵: 区分 3、約束 51（上流 8、AMATE 43）
+- L8 REQ-1 メールとカレンダー: 区分 0、約束 23（上流 5、AMATE 18）
 - L9 REQ-49 Slack で使う: 区分 5、約束 42（上流 6、AMATE 36）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 39（上流 2、AMATE 37）
-- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 23（上流 6、AMATE 17）
-- L14 REQ-27 モデルと費用: 区分 2、約束 11（上流 4、AMATE 7）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 21（上流 5、AMATE 16）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 42（上流 26、AMATE 16）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 14（上流 3、AMATE 11）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 52（上流 10、AMATE 42）
+- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
+- L14 REQ-27 モデルと費用: 区分 2、約束 12（上流 4、AMATE 8）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 32（上流 11、AMATE 21）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 58（上流 31、AMATE 27）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 15（上流 4、AMATE 11）
 
 ## 要件
 
@@ -94,6 +94,9 @@
     - 検査 TST-1280 `test/outlook-mail-skill.test.ts` `outlook-mail adds an event with no attendees, and changes only the fields it was given`
     - 検査 TST-1282 `test/mail-broker-calendar.test.ts` `the mail broker changes only an event on the person's own default calendar`
     - 検査 TST-1291 `test/mail-broker-calendar.test.ts` `the mail broker treats an event check it cannot read as a failure`
+  - PRM-1398 GET /v1/web/meeting-agenda は、本人の Google カレンダーのこの先の予定を返す。Google がつながっていなければ not_connected、Google が誤りを返せば unavailable と空の予定、代理中は 404 を返す（AMATE）—— 変異 3 本
+    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-3489 `test/meeting-routes.test.ts` `the agenda route answers a person's coming events, and says when Google is not connected or fails`
   - **REQ-2 Gmail**（上流）
     - 面: `outbound-host:gmail.googleapis.com`、`outbound-host:mail.google.com`
     - PRM-58 `GET /v1/connectors/gmail/sent` と `GET /v1/connectors/gmail/sent/:messageId` が共有する送信済みメールの処理は、ポータルの操作者がおらず問い合わせが principalId=someone-else を名指す求めには 403 を返してコネクタのトークンを求めず、サインインした操作者 signed-in-user には signed-in-user のトークンを求める（上流）—— 変異 2 本、升 GRD-1・GRD-2・GRD-5
@@ -210,6 +213,17 @@
     - 検査 TST-3173 `test/keychain-ask.test.ts` `personal scheduled request waits for approval, resumes its original thread, and respects standing grants`
     - 検査 TST-3175 `test/web-ui-keychain.test.ts` `a signed-in person adds, lists and removes only their own keychain entries from the browser`
     - 検査 TST-3181 `test/keychain-ask.test.ts`
+  - PRM-1378 本人の能力トークンでの GET /v1/keychain/grants は、本人が出した付与と、そのトークンの会話へ貸された付与を並べ、ほかの人がよそへ貸した付与は出さない（AMATE）—— 変異 3 本
+    - 検査 TST-3461 `test/web-route-answers.test.ts` `a grant list holds the asker's own grants and those lent to this conversation, and nobody else's`
+    - 検査 TST-3534 `test/web-route-answers.test.ts`
+  - PRM-1392 管理者が共有のサービスの鍵を直すとき、読み込んだ版なら 200、古い版なら 409 を返す。2 人を名指すと組織全体への共有がその 2 人に替わり、読み込んだ版で消すと鍵が無くなる（AMATE）—— 変異 3 本
+    - 検査 TST-3176 `test/service-credential-route.test.ts`
+    - 検査 TST-3480 `test/service-credential-route.test.ts` `admin credential edits reject a stale loaded revision`
+    - 検査 TST-3481 `test/service-credential-route.test.ts` `re-sharing reconciles the ACL allow-list (org-wide → specific people → delete)`
+  - PRM-1402 GOOGLE_WORKSPACE_DOMAIN を example.com にすると、会社の Google アカウントをつなぐときその domain を Google に求め、id_token がその domain を名指すアカウントを受け、そうでないアカウントを断る（AMATE）—— 変異 3 本
+    - 検査 TST-16 `test/oauth.test.ts`
+    - 検査 TST-3493 `test/oauth.test.ts` `the env resolver pins the Google hosted-domain for the company account-type`
+    - 検査 TST-3494 `test/oauth.test.ts` `google company-slot exchange verifies the id_token hosted domain server-side`
   - **REQ-18 OAuth アプリの登録（管理画面）**（上流）
     - 面: `admin-view:connectors`
     - PRM-22 管理者は OAuth app を登録するとき、カタログのどの提供元でも選べる（AMATE）—— 変異 1 本、升 GRD-1
@@ -226,7 +240,7 @@
     - PRM-367 1 日の呼び出し数の上限がある認証情報は、JSON ブローカーを通る呼び出しでも git ブローカーを通る呼び出しでも、上限を超えて上流へ中継されることがなく、上限を超えた呼び出しは 429 で断られ、利用記録と監査ログに断りとして記録される（AMATE）—— 変異 1 本
       - 検査 TST-1486 `test/broker-daily-cap-git.test.ts`
       - 検査 TST-1487 `test/broker-daily-cap-git.test.ts` `a credential with a daily cap is not relayed past it through the git broker either`
-    - PRM-1101 connectorAccessToken は、次のように返す。保存先と錠を共有する 2 つの keychain が、更新トークン "rt-0" で期限切れとして保存されたトークンを同時に求めると、両方に "at-1" を返す。このとき rotating provider の呼び出しは 1 回、同時の更新は最大 1 本で、保存先には provider の有効な更新トークンが残る。更新そのものが、"refreshed"／"rt-stale" を返す前に setConnectorToken で "reconnected"／"rt-new" を保存すると、"reconnected" を返し、保存先には "rt-new" が残る。期限切れのトークンの更新が "provider unavailable" を投げ、その後、keychain が保存先に次の merge か update をする直前に、同じ保存先の別の keychain が "rotated"／"rt-rotated" を保存すると、null を返す。このとき保存先には "rt-rotated" が残り、connectorTokenStatus の refreshFailedAt は undefined である。更新が "provider unavailable" を投げるときは、U1 の 5 分後に期限が切れるトークンには "still-valid" を返し、その後の U1 の connectorTokenStatus は数値の refreshFailedAt と refreshError "provider unavailable" を返す。U2 の期限切れのトークンには null を返す。withLock が "timeout acquiring advisory lock" を投げるときは、U1 の 5 分後に期限が切れるトークンには "still-valid" を、U2 の期限切れのトークンには null を返す。（上流）—— 変異 0 本
+    - PRM-1101 connectorAccessToken は、次のように返す。保存先と錠を共有する 2 つの keychain が、更新トークン "rt-0" で期限切れとして保存されたトークンを同時に求めると、両方に "at-1" を返す。このとき rotating provider の呼び出しは 1 回、同時の更新は最大 1 本で、保存先には provider の有効な更新トークンが残る。更新そのものが、"refreshed"／"rt-stale" を返す前に setConnectorToken で "reconnected"／"rt-new" を保存すると、"reconnected" を返し、保存先には "rt-new" が残る。期限切れのトークンの更新が "provider unavailable" を投げ、その後、keychain が保存先に次の merge か update をする直前に、同じ保存先の別の keychain が "rotated"／"rt-rotated" を保存すると、null を返す。このとき保存先には "rt-rotated" が残り、connectorTokenStatus の refreshFailedAt は undefined である。更新が "provider unavailable" を投げるときは、U1 の 5 分後に期限が切れるトークンには "still-valid" を返し、その後の U1 の connectorTokenStatus は数値の refreshFailedAt と refreshError "provider unavailable" を返す。U2 の期限切れのトークンには null を返す。withLock が "timeout acquiring advisory lock" を投げるときは、U1 の 5 分後に期限が切れるトークンには "still-valid" を、U2 の期限切れのトークンには null を返す。（上流）—— 変異 12 本
       - 検査 TST-3084 `test/keychain-connector-refresh.test.ts` `processes sharing a store refresh a rotating token once and keep the live refresh token`
       - 検査 TST-3085 `test/keychain-connector-refresh.test.ts` `a reconnect that lands during a refresh is not overwritten by the refreshed token`
       - 検査 TST-3086 `test/keychain-connector-refresh.test.ts` `recording a refresh failure never overwrites a rotation that landed concurrently`
@@ -377,13 +391,22 @@
     - PRM-1345 GET /v1/keychain/unshared は、bot が始めた回、相手が社内だけでない回、会話に今いない人に 403 を返す（AMATE）—— 変異 2 本
       - 検査 TST-2267 `test/keychain.test.ts`
       - 検査 TST-3426 `test/keychain.test.ts` `GET /v1/keychain/unshared lists current members' unshared credentials, metadata only`
+  - **REQ-428 外のアプリの知らせ（Gmail・Composio）は、署名の合うものだけを受け、合う見張りを起こすだけで、知らせの本文を AI に渡さない**（上流）
+    - 面: `route:POST /v1/gmail/push`、`route:POST /v1/composio/push`、`plugin-route:chassis POST /v1/composio/push`、`plugin-route:chassis POST /v1/gmail/push`、`plugin-route:portal POST <INBOX_PUSH.path>`、`plugin-route:portal POST <APP_PUSH.path>`、`env:COMPOSIO_WEBHOOK_SECRET`
+    - PRM-1359 POST /v1/composio/push は、署名が違うとき、時刻が古いときに 401 を返す。署名は合っていても、きっかけ・アカウント・利用者のどれかが見張りと合わない知らせには 202 を返し、その見張りを起こさない。合う知らせが同時に 2 本来ると、どちらにも 202 を返し、実行は 1 本だけ起きる。実行の文にはアカウントの id とメッセージの id が入り、知らせの中のメッセージの本文は入らない。（上流）—— 変異 8 本
+      - 検査 TST-3435 `test/watchers.test.ts` `a signed app delivery triggers a history batch on the approved account without direct push`
+    - PRM-1360 署名の無い POST は、/v1/gmail/push でも /v1/composio/push でも 401 を返す。（上流）—— 変異 2 本
+      - 検査 TST-3430 `test/watchers.test.ts` `only the owner can approve a feed, replay is safe and pausing retains its checkpoint`
+    - PRM-1361 portal は、外のアプリの知らせを portal のセッション無しで core へ渡す。POST /v1/gmail/push では authorization のヘッダを渡し、cookie は渡さない。POST /v1/composio/push では webhook の署名の 3 つのヘッダを渡し、cookie も authorization も渡さない。GET /v1/gmail/push は 404 を返す。（AMATE）—— 変異 6 本
+      - 検査 TST-1423 `plugins/portal/test/router.test.ts`
+      - 検査 TST-1683 `plugins/portal/test/router.test.ts` `Loop ingress forwards signed events and Google identity without a portal session`
 - **REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）**（上流）
   - 区分: `plugins/portal`、`src/deploy`
   - 面: `admin-view:apps`、`route:GET /v1/apps/:id/fetch`、`route:POST /v1/apps/:id/archive`、`route:POST /v1/apps/:id/display-name`、`route:POST /v1/apps/:id/name`、`route:POST /v1/apps/:id/restore`、`route:POST /v1/shares/:type/:id`、`dependency:@aws-sdk/client-ecs`、`dependency:socks-proxy-agent`、`identity-header:forwarded`、`identity-header:x-forwarded-for`、`identity-header:x-forwarded-host`、`identity-header:x-forwarded-proto`、`identity-header:x-qm-app-host`、`identity-header:x-qm-client-ip`、`outbound-host:api.machines.dev`、`outbound-host:dashboard.porter.run`、`route:POST /v1/apps`、`route:match proxyAdminApp /v1/admin/apps/ /proxy GET HEAD POST PUT PATCH DELETE`、`route:match proxyApp /d/`、`spawn:git`、`tool-action:apps.publish`、`tool-action:apps.share`、`tool:apps`、`web-ui-view:apps`、`web-ui-view:app`、`route:POST /v1/apps/:id/connectors`、`identity-header:x-qm-render-app-token`、`outbound-host:api.render.com`、`outbound-host:dashboard.render.com`
-  - PRM-1030 loadConfig は DEPLOY_APPS_SESSION_SECRET と PUBLIC_WEB_URL https://qm.example.com/ で、公開アプリのサインインの宛先を https://qm.example.com、道を /auth/login にする。DEPLOY_APPS_LOGIN_PATH の /auth/trusted/login は受け、//evil.example は断る。DEPLOY_APPS_LOGIN_URL https://portal.example.com/ は末尾の斜線を除いて宛先になる。どちらの宛先も無い DEPLOY_APPS_SESSION_SECRET と、DEPLOY_APPS_SESSION_SECRET の無い DEPLOY_APPS_LOGIN_URL は断る。PUBLIC_WEB_URL のある PORTAL_SESSION_SECRET は閲覧の秘密になり、宛先が無ければ何も付けず、DEPLOY_APPS_SESSION_SECRET があればそちらが勝つ（上流）—— 変異 0 本
+  - PRM-1030 loadConfig は DEPLOY_APPS_SESSION_SECRET と PUBLIC_WEB_URL https://qm.example.com/ で、公開アプリのサインインの宛先を https://qm.example.com、道を /auth/login にする。DEPLOY_APPS_LOGIN_PATH の /auth/trusted/login は受け、//evil.example は断る。DEPLOY_APPS_LOGIN_URL https://portal.example.com/ は末尾の斜線を除いて宛先になる。どちらの宛先も無い DEPLOY_APPS_SESSION_SECRET と、DEPLOY_APPS_SESSION_SECRET の無い DEPLOY_APPS_LOGIN_URL は断る。PUBLIC_WEB_URL のある PORTAL_SESSION_SECRET は閲覧の秘密になり、宛先が無ければ何も付けず、DEPLOY_APPS_SESSION_SECRET があればそちらが勝つ（上流）—— 変異 10 本
     - 検査 TST-2784 `test/config.test.ts` `the deploy-apps sign-in address defaults to the public web URL`
     - 検査 TST-2785 `test/config.test.ts` `the portal session secret doubles as the deploy-apps viewer secret when a login URL exists`
-  - PRM-1058 Fly の公開の係は、token、appPrefix、baseImage、org のどれかが "" のとき、apply と destroy をそれぞれ /FLY_DEPLOY_API_TOKEN not set \(DEPLOY_PROVIDER=fly\)/、/FLY_DEPLOY_APP_PREFIX not set \(DEPLOY_PROVIDER=fly\)/、/FLY_DEPLOY_BASE_IMAGE not set \(DEPLOY_PROVIDER=fly\)/、/FLY_ORG not set \(DEPLOY_PROVIDER=fly\)/ で断る。appPrefix が "Bad_Prefix" か "a" を 27 個並べた文字列のとき、apply を /FLY_DEPLOY_APP_PREFIX must be a lowercase DNS label no longer than 26 characters/ で断る。どの場合も fetch を 1 度も呼ばない。（上流）—— 変異 0 本
+  - PRM-1058 Fly の公開の係は、token、appPrefix、baseImage、org のどれかが "" のとき、apply と destroy をそれぞれ /FLY_DEPLOY_API_TOKEN not set \(DEPLOY_PROVIDER=fly\)/、/FLY_DEPLOY_APP_PREFIX not set \(DEPLOY_PROVIDER=fly\)/、/FLY_DEPLOY_BASE_IMAGE not set \(DEPLOY_PROVIDER=fly\)/、/FLY_ORG not set \(DEPLOY_PROVIDER=fly\)/ で断る。appPrefix が "Bad_Prefix" か "a" を 27 個並べた文字列のとき、apply を /FLY_DEPLOY_APP_PREFIX must be a lowercase DNS label no longer than 26 characters/ で断る。どの場合も fetch を 1 度も呼ばない。（上流）—— 変異 7 本
     - 検査 TST-2843 `test/fly-deploy-provider.test.ts` `missing fly configuration fails at the point of use with the env var that is missing`
     - 検査 TST-2844 `test/fly-deploy-provider.test.ts` `an invalid app prefix fails before reaching Fly`
   - PRM-1222 署名した portal の身元を求める配備で、アプリを公開した U1 が POST /v1/apps/:id/icon に 1 つの emoji の icon（試した 📌）を渡すと、その icon を付けたアプリを返す。emoji の値が 2 語の icon と icon の無い本文には 400 を返し、保存した icon を変えない。icon null には icon の無いアプリを返す（AMATE）—— 変異 3 本
@@ -399,6 +422,9 @@
   - PRM-1251 費用の書き出しの鍵を渡すと、GET /v1/apps/export は、principalId の人自身の範囲にあるアプリに owned true を付け、その人が作ったが他人の範囲にあるアプリには付けない。書き出すと、その人とアプリの数を書いた監査の行を 1 つ残す（AMATE）—— 変異 2 本
     - 検査 TST-3288 `test/spend-export.test.ts` `app export: lists the person's live Apps page apps with their addresses`
     - 検査 TST-3292 `test/spend-export.test.ts`
+  - PRM-1458 アプリの手形（handle）を持つ会社のアプリの住所は https://<手形>-<アプリ>.<アプリのドメイン>/ になり、手形の無い会社のアプリは、組織の slug があっても、共有の Web の住所になる。DB は、予約された手形と形の悪い手形を断り、正しい手形を保存する（上流）—— 変異 4 本
+    - 検査 TST-3573 `test/tenant-settings.test.ts` `links a company's apps as <handle>-<app> on the apps domain from its handle alone, never its org slug`
+    - 検査 TST-3574 `test/tenant-settings.test.ts` `refuses a handle that is malformed, reserved or already another company's`
   - **REQ-23 来客（組織の外の人で、アプリにだけサインインできる人）の招待とサインイン**（上流）
     - PRM-10 サインインは、予約された名前やポータルの host を app であるかのように戻り先にしない（AMATE）—— 変異 2 本
       - 検査 TST-10 `plugins/portal/test/session.test.ts`
@@ -431,7 +457,7 @@
       - 検査 TST-14 `test/docker-deploy-provider.test.ts`
       - 検査 TST-52 `test/docker-deploy-provider.test.ts` `a container left stopped by a host restart is reported missing`
       - 検査 TST-53 `test/docker-deploy-provider.test.ts` `a host port another container already holds is skipped`
-    - PRM-340 使われていないアプリは、決めた時間を過ぎると止まった状態になり、アドレスも外れるが、箱を自分で眠らせて起こす提供元では動いている状態とアドレスを残し、いつも動かすと決めたアプリは止めず、その箱が無くなっていれば起こし直す（上流）—— 変異 0 本
+    - PRM-340 使われていないアプリは、決めた時間を過ぎると止まった状態になり、アドレスも外れるが、箱を自分で眠らせて起こす提供元では動いている状態とアドレスを残し、いつも動かすと決めたアプリは止めず、その箱が無くなっていれば起こし直す（上流）—— 変異 6 本
       - 検査 TST-1424 `test/deploy-reap.test.ts` `unmanaged provider: an idle app is reaped (destroyed, stopped, endpoint cleared)`
       - 検査 TST-1425 `test/deploy-reap.test.ts` `managed provider: reap is a no-op — the platform sleeps/wakes it, endpoint stays valid`
       - 検査 TST-1426 `test/deploy-reap.test.ts` `unmanaged provider: an always-on app is never reaped`
@@ -445,6 +471,15 @@
     - PRM-562 偽の API を使う AWS の配備提供元で、rotationDue は、適用したばかりの本体には false を、その本体が suspend され 7 時間 1 分前に作られたときは true を返す。次の apply は古い本体を終了する前に置き換えを走らせ、その後 rotationDue は false を返し、park は alwaysOn true の配備の機械を RUNNING のままにして、alwaysOn のない同じ配備の機械を suspend する（上流）—— 変異 2 本
       - 検査 TST-1975 `test/aws-deploy-provider.test.ts` `rotation: the replacement body is launched before the old one is terminated, and the old one stays resumable until then`
       - 検査 TST-1976 `test/aws-deploy-provider.test.ts` `park: suspends the app's machine unless it is always-on`
+    - PRM-1373 ECS のタスクとして動く本体が、設定された Fly の peer（Fly の私設の網につなぐ口）を使うとき、peer が a と b の所で同時に求めた 2 つのタスクは別々の peer を受け、もう一度求めたタスクには自分の peer が返り、3 つ目のタスクは `confirmed stopped` を含むエラーで断られる。ほかのタスクが持つ peer は、ECS がそのタスクを `STOPPED` と答えるか、止まったことが前に記録されていれば、新しいタスクに渡る。ECS が止まったと答えない持ち主は peer を持ち続け、ECS への問い合わせが失敗する（`AWS unavailable`）と、求めも失敗して持ち主は変わらない。止まったと数えない ECS の答えとして試したのは、`RUNNING` のタスク、別のタスク、タスクなし、`MISSING` の失敗。ECS に尋ねている間に peer が別のタスクに渡っていれば、求めも、止まった記録も、新しい持ち主に触れない（上流）—— 変異 14 本
+      - 検査 TST-3449 `test/fly-peer-claims.test.ts` `overlapping tasks get distinct peers and reconnect to their existing claim`
+      - 検査 TST-3450 `test/fly-peer-claims.test.ts` `only confirmed stopped tasks relinquish a peer`
+      - 検査 TST-3451 `test/fly-peer-claims.test.ts` `persisted termination evidence permits reuse after ECS history disappears`
+      - 検査 TST-3452 `test/fly-peer-claims.test.ts` `a stale stopped-task observation cannot replace a newly assigned owner`
+      - 検査 TST-3453 `test/fly-peer-claims.test.ts` `ECS termination requires the exact task and STOPPED status without failures`
+      - 検査 TST-3454 `test/fly-peer-claims.test.ts` `termination evidence is never copied to a replacement task`
+    - PRM-1409 Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。（上流）—— 変異 2 本
+      - 検査 TST-3502 `test/render-deploy-provider.test.ts` `Render app create, update, rollback, and archive retain one service with a persistent disk and scoped data`
   - **REQ-182 アプリを社外の来客に共有すると、招待に IdP の登録リンクを付け、1 日に送れる通数に上限がある**（AMATE）
     - PRM-1326 IdP の招待の口と招待のメールの送り手があり、外への共有が使える配備で、アプリの持ち主 U1 が組織の外の guest@partner.test にアプリを共有すると、IdP にその宛先と <PUBLIC_WEB_URL>/auth/login?returnTo=<アプリの住所> を渡し、その人に IdP の返した登録の URL を載せたメールを 1 通送り、deployment.invite_guest の監査の行を 1 行残す（AMATE）—— 変異 3 本
       - 検査 TST-12 `test/share-app.test.ts`
@@ -489,6 +524,9 @@
     - 検査 TST-3289 `test/spend-export.test.ts` `spend export: rows keep the ledger grain with canonical people, sources and the org scope, in code-point order`
     - 検査 TST-3290 `test/spend-export.test.ts` `spend export: lists each billed cron's title, owner and schedule without its task`
     - 検査 TST-3292 `test/spend-export.test.ts`
+  - PRM-1478 会社の Claude のサインインがキーチェーンにあるとき、会社の Claude のモデルへの呼び出しは、その中の CLAUDE_CODE_OAUTH_TOKEN を使い、無ければ ANTHROPIC_AUTH_TOKEN を使い、どちらも無ければ Anthropic の鍵を持たない（AMATE）—— 変異 3 本
+    - 検査 TST-3600 `test/company-claude-login.test.ts` `company Claude calls use CLAUDE_CODE_OAUTH_TOKEN of the saved login, ANTHROPIC_AUTH_TOKEN without it, and no key without either`
+    - 検査 TST-3608 `test/company-claude-login.test.ts`
   - **REQ-149 管理者は、OpenAI の Chat Completions と同じ形の口を持つ、OpenAI 以外の提供元（Gemini など）を足して使える**（AMATE）
     - PRM-344 管理者が OpenAI Chat Completions プロトコルで足した提供元のモデルには、その求めにも pi 実行時のモデル一覧にも store フィールドを送らず、組み込みの OpenAI 提供元と OpenAI Responses プロトコルで足した提供元には、引き続き store false を送る（AMATE）—— 変異 3 本
       - 検査 TST-1453 `test/custom-provider-store-field.test.ts` `an OpenAI-compatible custom provider is not sent store, while OpenAI and Responses requests still send store false`
@@ -535,12 +573,13 @@
     - PRM-794 POST /v1/user-model-auth/claude/complete は、alice@default-org の確認済みのポータルの身元のもとで principalId bob@default-org を名指す本文に 403 を返す（AMATE、retired）—— 変異 0 本
 - **REQ-42 AI と会話する**（上流）
   - 区分: `plugins/web-ui`、`src/api`、`src/agent`、`src/core`、`src/notifications`、`src/personas`、`src/policy`、`src/resolution`、`src/runs`、`src/security`、`src/sessions`、`src/swarms`、`src/tools`、`src/web`、`src/voice`
-  - 面: `route:GET /v1/admin/sessions`、`route:GET /v1/admin/sessions/:id`、`route:GET /v1/conversations`、`route:GET /v1/conversations/:id`、`route:POST /v1/conversations/:id`、`dependency:@earendil-works/pi-agent-core`、`dependency:@earendil-works/pi-web-ui`、`dependency:@mariozechner/mini-lit`、`dependency:@tanstack/ai-client`、`dependency:dockview-core`、`dependency:dompurify`、`dependency:fastify`、`dependency:lit`、`dependency:lru-cache`、`dependency:lucide`、`dependency:marked`、`dependency:mermaid`、`dependency:morphdom`、`dependency:typebox`、`dependency:zod`、`route:GET /v1/web/shares/internal/:token`、`route:GET /v1/web/shares/external/:token`、`route:GET /v1/sessions`、`route:GET /v1/sessions/:id/items/:seq`、`route:POST /v1/runs/:id/signal`、`route:POST /v1/sessions/:id`、`route:POST /v1/sessions/:id/fork`、`route:POST /v1/sessions/:id/share`、`route:POST /v1/sessions/:id/title`、`route:POST /v1/web/turn`、`plugin:web-ui`、`route:GET /v1/admin/sessions/:id/llm`、`route:GET /v1/runs`、`route:GET /v1/runs/:id`、`route:GET /v1/runs/:id/events`、`route:GET /v1/web/events`、`route:GET /v1/sessions/:id`、`route:GET /v1/sessions/search`、`route:GET /v1/shared-sessions/:token`、`route:GET /v1/shared-sessions/:token/files/:fileId`、`route:GET /v1/public-shares/:token`、`route:GET /v1/public-shares/:token/files/:fileId`、`route:POST /v1/turns`、`sweeper:approval-deliveries`、`sweeper:deploy-drain`、`sweeper:lease:REAPER_LEASE_KEY`、`sweeper:orphaned-signals`、`sweeper:run-results`、`sweeper:session-returns`、`sweeper:wake-sweep`、`tool-action:context.compact`、`tool-action:goal.create`、`tool-action:goal.get`、`tool-action:goal.update`、`tool-action:sessions.fork`、`tool-action:sessions.list`、`tool-action:sessions.read`、`tool-action:sessions.send_message`、`tool-action:subagents.open`、`tool-action:subagents.read`、`tool-action:subagents.send_message`、`tool-action:subagents.wait`、`tool:context`、`tool:finish_silently`、`tool:goal`、`tool:history`、`tool:sessions`、`tool:subagents`、`web-ui-view:chats`、`web-ui-view:contexts`、`web-ui-view:personas`、`route:POST /v1/reach`、`route:POST /v1/web/runs/:id/signal`、`route:POST /v1/sessions/:id/expand`、`route:GET /v1/sessions/:id/side-chats`、`web-ui-view:meetings`、`route:GET /v1/web/meetings`、`route:POST /v1/web/meetings`、`route:GET /v1/web/meeting-calendar`、`route:GET /v1/web/meeting-agenda`、`route:POST /v1/web/meetings/:id/speech`、`route:POST /v1/web/meetings/:id/stop`、`route:POST /v1/web/meetings/:id/alive`、`route:GET /v1/web/meetings/:id`、`route:PUT /v1/web/meetings/:id/notes`、`route:GET /v1/admin/sessions/:id/items/:seq`
+  - 面: `route:GET /v1/admin/sessions`、`route:GET /v1/admin/sessions/:id`、`route:GET /v1/conversations`、`route:GET /v1/conversations/:id`、`route:POST /v1/conversations/:id`、`dependency:@earendil-works/pi-agent-core`、`dependency:@earendil-works/pi-web-ui`、`dependency:@mariozechner/mini-lit`、`dependency:@tanstack/ai-client`、`dependency:dockview-core`、`dependency:dompurify`、`dependency:fastify`、`dependency:lit`、`dependency:lru-cache`、`dependency:lucide`、`dependency:marked`、`dependency:mermaid`、`dependency:morphdom`、`dependency:typebox`、`dependency:zod`、`route:GET /v1/web/shares/internal/:token`、`route:GET /v1/web/shares/external/:token`、`route:GET /v1/sessions`、`route:GET /v1/sessions/:id/items/:seq`、`route:POST /v1/runs/:id/signal`、`route:POST /v1/sessions/:id`、`route:POST /v1/sessions/:id/fork`、`route:POST /v1/sessions/:id/share`、`route:POST /v1/sessions/:id/title`、`route:POST /v1/web/turn`、`plugin:web-ui`、`route:GET /v1/admin/sessions/:id/llm`、`route:GET /v1/runs`、`route:GET /v1/runs/:id`、`route:GET /v1/runs/:id/events`、`route:GET /v1/web/events`、`route:GET /v1/sessions/:id`、`route:GET /v1/sessions/search`、`route:GET /v1/shared-sessions/:token`、`route:GET /v1/shared-sessions/:token/files/:fileId`、`route:GET /v1/public-shares/:token`、`route:GET /v1/public-shares/:token/files/:fileId`、`route:POST /v1/turns`、`sweeper:approval-deliveries`、`sweeper:deploy-drain`、`sweeper:lease:REAPER_LEASE_KEY`、`sweeper:orphaned-signals`、`sweeper:run-results`、`sweeper:session-returns`、`sweeper:wake-sweep`、`tool-action:goal.create`、`tool-action:goal.get`、`tool-action:goal.update`、`tool-action:sessions.fork`、`tool-action:sessions.list`、`tool-action:sessions.read`、`tool-action:sessions.send_message`、`tool-action:subagents.open`、`tool-action:subagents.read`、`tool-action:subagents.send_message`、`tool-action:subagents.wait`、`tool:context`、`tool:finish_silently`、`tool:goal`、`tool:history`、`tool:sessions`、`tool:subagents`、`web-ui-view:chats`、`web-ui-view:contexts`、`web-ui-view:personas`、`route:POST /v1/reach`、`route:POST /v1/web/runs/:id/signal`、`route:POST /v1/sessions/:id/expand`、`route:GET /v1/sessions/:id/side-chats`、`web-ui-view:meetings`、`route:GET /v1/web/meetings`、`route:POST /v1/web/meetings`、`route:GET /v1/web/meeting-calendar`、`route:GET /v1/web/meeting-agenda`、`route:POST /v1/web/meetings/:id/speech`、`route:POST /v1/web/meetings/:id/stop`、`route:POST /v1/web/meetings/:id/alive`、`route:GET /v1/web/meetings/:id`、`route:PUT /v1/web/meetings/:id/notes`、`route:GET /v1/admin/sessions/:id/items/:seq`
   - PRM-83 Pi の回のモデル実行が始まる前に届いた停止は、実行が始まるときに適用され、回は最後まで走らず停止として終わる（AMATE）—— 変異 1 本、升 GRD-7
     - 検査 TST-417 `test/agent-run-cancel-exit.test.ts`
     - 検査 TST-418 `test/agent-run-cancel-exit.test.ts` `a cancel that lands before the model run starts still takes the stopped exit`
+    - 検査 TST-3613 `test/agent-run-cancel-exit.test.ts` `a cancel that lands while the prompt is being prepared stops the turn before any model request`
   - PRM-84 OpenCode の回がプロンプトの送信前に止められると、プロンプトは送られず、回は停止として終わる（AMATE、retired）—— 変異 0 本
-  - PRM-125 共有の写しには、利用者に見える文と届けた返事、利用者が付けた添付と届けを確かめた添付だけが載り、考えの途中・道具の中身・承認の決め・隠した発言は載らない（上流）—— 変異 0 本、升 GRD-1
+  - PRM-125 共有の写しには、利用者に見える文と届けた返事、利用者が付けた添付と届けを確かめた添付だけが載り、考えの途中・道具の中身・承認の決め・隠した発言は載らない（上流）—— 変異 12 本、升 GRD-1
     - 検査 TST-506 `test/session-sharing.test.ts` `shared transcript allowlists visible message fields and published replies`
     - 検査 TST-507 `test/session-sharing.test.ts` `work phases and approval decisions remain outside the shared message snapshot`
     - 検査 TST-508 `test/session-sharing.test.ts` `attachment projection includes only user and delivered attachments`
@@ -560,7 +599,7 @@
   - PRM-363 命令の承認の頼みは、本人向けの知らせの列に積むのに失敗しても頼みは残って見回りが積み直し、見回りを繰り返しても列の行は 1 つのまま（上流）—— 変異 1 本、升 GRD-7
     - 検査 TST-1431 `test/approval-store.test.ts` `persisted approvals recover after enqueue failure and restart without failing the turn`
   - PRM-416 音声入力とライブの音声セッションが音声の提供元に届くのは、ポータルを通してサインインし、音声の許可リストにあり、アプリ自身の origin から求める人だけである。音声入力は、別の人として動く管理者も断る。サインインのない求めは 401、許可リストにない人と音声入力を求めるなりすました管理者は、音声が切れているかのように 404、別の origin からの求めは 403 で返す（上流、retired）—— 変異 0 本
-  - PRM-1104 agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `"objective": "obj"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を mode `recent` で呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: "recent" }` になり、objective `finish verification` で作った goal は変わらない。（上流）—— 変異 0 本
+  - PRM-1104 agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `"objective": "obj"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: "recent" }` になり、objective `finish verification` で作った goal は変わらない。（上流）—— 変異 9 本
     - 検査 TST-2994 `test/goal-tools.test.ts` `get reports the record or its absence`
     - 検査 TST-2995 `test/agent-tools-surface.test.ts` `readOnly exposes observation and constrained session coordination without execution tools`
     - 検査 TST-2996 `test/agent-tools-runtime.test.ts` `context recovery drains in-flight effects, preserves an active goal, and blocks subsequent calls`
@@ -626,7 +665,7 @@
     - 検査 TST-3236 `test/voice-routes.test.ts` `voice rejects invalid and oversized offers`
     - 検査 TST-3239 `test/voice-routes.test.ts`
   - PRM-1215 OpenAI の鍵を持つ配備で、POST /v1/web/voice/sessions は、OpenAI が返した session の id と transport（type と sdp）だけを 201 で返し、OpenAI の答えにあった api_key は返さない。PUT /v1/web/voice で声を選んだ人（試験では carol）にはその声で、選んでいない人（dave）には marin で OpenAI に頼む（AMATE）—— 変異 2 本
-    - 検査 TST-3237 `test/voice-routes.test.ts` `voice relays only a sanitized SDP result and never a provider key`
+    - 検査 TST-3237 `test/voice-routes.test.ts` `native voice works without web_voice and relays only a sanitized SDP result`
     - 検査 TST-3238 `test/voice-routes.test.ts` `a chosen voice is validated, remembered per person, and used for new sessions`
     - 検査 TST-3239 `test/voice-routes.test.ts`
   - PRM-1216 OpenAI の鍵を持つ配備で、PUT /v1/web/voice は、試した選べる声に無い voice（無し・nova・3・__proto__）に 400 と invalid_voice を返す。なりすましでない本人が同じ origin から選べる声（vesper）を送ると 200 を返し、その後の GET /v1/web/voice は、選んだ人（carol）にその声を、選んでいない別の人（dave）には marin を返す（AMATE）—— 変異 3 本
@@ -635,6 +674,28 @@
   - PRM-1217 OpenAI の鍵を持つ配備で、GET /v1/web/voice は、声を選んでいないサインインした人（試験では bob）に、enabled true・model gpt-live-1・voice marin と、voices に選べる声の一覧、prompts に声の会話の決まり文句を、cache-control no-store で返す（AMATE）—— 変異 3 本
     - 検査 TST-3235 `test/voice-routes.test.ts` `voice sessions authenticate and refuse foreign origins and impersonation before spending`
     - 検査 TST-3239 `test/voice-routes.test.ts`
+  - PRM-1365 承認カードは、コマンド・要約・道具の入力の中の GitHub の token の値、bearer のヘッダ、`--password` の値を伏せ字に替え、`$GH_TOKEN`、uuid、長い実行の id は書かれたとおりに出す。（上流）—— 変異 8 本
+    - 検査 TST-3438 `test/approval-view-masking.test.ts` `an approval card masks token-shaped values and shows env refs, uuids and long ids as written`
+  - PRM-1367 Pi で動くターンがモデルに渡す道具は、QM の道具だけ。home の dir と作業の dir に置かれた指示の file・設定・MCP・拡張・スキルは、道具を増やさず、モデルへの送信にも入らない。（上流）—— 変異 2 本
+    - 検査 TST-3440 `test/pi-session.test.ts` `a turn's Pi session exposes only QM tools and loads nothing from disk`
+  - PRM-1368 履歴を入れた Pi の session では、system の指示は system として送られ、発言の並びには入らない。モデルの文脈から外した発言は、次の送信に入らない。（上流）—— 変異 3 本
+    - 検査 TST-3441 `test/pi-session.test.ts` `seeded history keeps the system prompt on top, and omitted messages are absent from the next full request`
+  - PRM-1372 承認カードの伏せ字は、`password=` と Bearer の値が `$ummer2026!` のように `$` で始まるパスワードなら伏せ字に替え、空白までの値が `$TOKEN`・`${TOKEN}`・`$(pass show x)` のようなシェルの参照のときだけ、書かれたとおりに残す。ログとエラーの伏せ字は、参照でも残さない。（AMATE）—— 変異 7 本
+    - 検査 TST-3445 `test/shell-reference-masking.test.ts` `only a whole shell reference stays readable where a secret goes`
+    - 検査 TST-3448 `test/shell-reference-masking.test.ts`
+  - PRM-1376 iPhone への知らせがある配備で、静かにする時間の内に web で AMATE を使っていた人へのふつうの返事の知らせは、そのときも後でもその人の iPhone に送られず、急ぎの知らせ（名指しや承認の求め）は取り置かれる。最近 web を使っていない人には、どちらもすぐに送られる。取り置いた知らせは、その人が web を使っていると数えられる間は出ず、静かにする時間が過ぎると、会話がまだ未読なら送ることを 1 度だけ試み、もう読んでいれば送られずに捨てられる（AMATE）—— 変異 8 本
+    - 検査 TST-3460 `test/reply-notifications.test.ts` `while a person uses QM on the web a plain reply skips their iPhone, and a mention or approval waits until they go quiet unless they read it first`
+    - 検査 TST-3533 `test/reply-notifications.test.ts`
+  - PRM-1379 知らせの流れ（GET /v1/web/events、画面からは /api/deliveries/events）は、サインインした人に 200 を返す。ループの項目の知らせは、そのループを治められる見る人に届き、治められない人には届かない（個人のループとグループのループで試した）（上流）—— 変異 3 本
+    - 検査 TST-3462 `test/web-events.test.ts` `the live-update stream answers with the relay's SSE headers and only to a signed-in person`
+    - 検査 TST-3463 `test/web-events.test.ts` `inbox items reach exactly the active watchers who can administer the loop, including group scopes and aliases`
+  - PRM-1399 POST /v1/web/push/active は、サインインした本人を web を使用中と記録し、管理者の代理中はだれも記録しない（AMATE）—— 変異 2 本
+    - 検査 TST-3490 `test/web-route-answers.test.ts` `using the web marks the signed-in person active, and an impersonating admin marks nobody`
+    - 検査 TST-3534 `test/web-route-answers.test.ts`
+  - PRM-1403 入力欄のプリセットにモデルを足すと一覧の終わりに入り、すでにあるモデルはその場で書き換わって 2 つ並ばない（上流）—— 変異 2 本
+    - 検査 TST-3495 `plugins/web-ui/test/composer-loadout.test.ts` `adding appends the newly selected model and never duplicates an existing setup`
+  - PRM-1404 web UI が作る会話のリンクは、配っている住所と土台の道の下の /s/<id> になる（土台の道が在る形と無い形で試した）（上流）—— 変異 1 本
+    - 検査 TST-3496 `plugins/web-ui/test/deep-link.test.ts` `sessionLink builds an absolute link under the serving base`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -699,7 +760,7 @@
     - PRM-357 群れの根の会話（群れを起こした会話）は停止できず、子は自分と自分の下の子しか操れず、群れの Web の画面の口は、群れを見る求めと子を操る求めだけを、本人の署名を付けて AMATE の本体に渡し、子を起こす求めと伝言を送る求めと子の文脈を変える求めは、本体に渡さずに断る（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1135 `test/swarm-board-controls.test.ts` `pausing holds delivery, resuming releases it, and stopping is terminal`
       - 検査 TST-1136 `test/swarm-board-controls.test.ts` `a worker cannot control a sibling`
-    - PRM-358 運用者が群れを切ると（SWARMS_ENABLED=false。ほかの裏の仕事は切れず、true と false のほかの値は設定を読むときに断る）、群れの伝言の回と、群れの子の会話への人の回は、モデルを呼ばずに 1 度で失敗して終わり、群れの伝言の回は、会話に失敗の知らせを書かず、送り出しも作らない（上流）—— 変異 0 本、升 GRD-9
+    - PRM-358 運用者が群れを切ると（SWARMS_ENABLED=false。ほかの裏の仕事は切れず、入り切りとして読めない値は設定を読むときに断る）、群れの伝言の回と、群れの子の会話への人の回は、モデルを呼ばずに 1 度で失敗して終わり、群れの伝言の回は、会話に失敗の知らせを書かず、送り出しも作らない（上流）—— 変異 6 本、升 GRD-9
       - 検査 TST-1146 `test/swarm-orchestrator.test.ts` `disabled swarms park queued notifications once without running the model or writing failures`
       - 検査 TST-1148 `test/swarm-settings.test.ts` `operators can disable swarms without changing other background work`
     - PRM-548 POST /v1/swarm は、memberId、swarmId、actorId、sessionId、threadRef、scopeId、runId、senderId、swarm、origin、claims、sandboxId を足す spawn・send・context の本文に 400 を返す（上流）—— 変異 1 本
@@ -709,8 +770,11 @@
     - PRM-1108 人が始めた群れでは、ほかの参加者の回は、仕事を送る・便を置く・目標を渡す・子を起こすのどれもできず、どれも断られ、群れは子の数を変えず、その参加者の便を持たず、その参加者の文で子の回は始まらない。その参加者も群れを見ることはできる（AMATE）—— 変異 1 本
       - 検査 TST-3097 `test/swarm-owner-directs.test.ts` `another participant's turn cannot send, assign goals to or spawn workers in a person's swarm`
       - 検査 TST-3098 `test/swarm-owner-directs.test.ts`
+    - PRM-1443 SWARM_DEFAULTS が無ければ、loadConfig は AMATE に組み込みの群れの設定を使い、伝言・知らせ・子を起こす求めの数と寿命の上限は付けない。SWARM_DEFAULTS があれば、そこに書いた値を使い、残りは組み込みの値のままにする。JSON のオブジェクトでない値、知らない設定の名前、1 より小さい数は断る（上流）—— 変異 6 本
+      - 検査 TST-3552 `test/swarm-settings.test.ts` `backend defaults validate every setting and preserve unspecified defaults`
+      - 検査 TST-3553 `test/swarm-settings.test.ts` `budget settings are optional, off by default, and honored from SWARM_DEFAULTS`
   - **REQ-150 新しい会話の画面の提案（AI が次にできることを示す）**（上流）
-    - PRM-1042 parseSuggestedActivities は、無い・空・空白だけ・[] の値では活動を返さない。設定した活動は、title の前後の空白を除き、関係の無い secret の欄を捨てて返す。JSON でない値・{}・null・null の項目・重なる活動・icon <script>・空白だけの prompt・66 文字の title・1201 文字の prompt・id ../private・13 個の活動・20001 文字の値は、「WEB_UI_SUGGESTED_ACTIVITIES must be a JSON array of up to 12 unique activities with id, title, prompt, and icon」で断る。icon の 🛠️・👩🏽‍💻・📊・🇺🇸・1️⃣・yc は受け、hello・📊📚・<img src=x>・URL・「📊 text」は断る（上流）—— 変異 0 本
+    - PRM-1042 parseSuggestedActivities は、無い・空・空白だけ・[] の値では活動を返さない。設定した活動は、title の前後の空白を除き、関係の無い secret の欄を捨てて返す。JSON でない値・{}・null・null の項目・重なる活動・icon <script>・空白だけの prompt・66 文字の title・1201 文字の prompt・id ../private・13 個の活動・20001 文字の値は、「WEB_UI_SUGGESTED_ACTIVITIES must be a JSON array of up to 12 unique activities with id, title, prompt, and icon」で断る。icon の 🛠️・👩🏽‍💻・📊・🇺🇸・1️⃣・yc は受け、hello・📊📚・<img src=x>・URL・「📊 text」は断る（上流）—— 変異 16 本
       - 検査 TST-2811 `plugins/web-ui/test/suggested-activities.test.ts` `suggested activities are off unless explicitly configured`
       - 検査 TST-2812 `plugins/web-ui/test/suggested-activities.test.ts` `configured activities preserve order and discard unrelated fields`
       - 検査 TST-2813 `plugins/web-ui/test/suggested-activities.test.ts` `invalid configuration fails without echoing its contents`
@@ -754,18 +818,21 @@
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2532 `test/personas.test.ts` `skills written into a persona show for everyone with a role on it, and nobody else`
     - PRM-921 GET /v1/personas/:id/versions は、personas の旗が入っていて U_ALICE の persona Ada への役割を持たない U_DAVE に 404 not_found を返し、Ada を読む U_CAROL に version 1 つきで 200 を返す（AMATE、retired）—— 変異 0 本
-    - PRM-960 GET /v1/personas は、U_ALICE の persona Ada への役割を持たない U_DAVE に persona なしで 200 を、Ada を読む U_CAROL に役割 read つきで Ada を一覧して 200 を返す（AMATE）—— 変異 0 本
+    - PRM-960 GET /v1/personas は、U_ALICE の persona Ada への役割を持たない U_DAVE に persona なしで 200 を、Ada を読む U_CAROL に役割 read つきで Ada を一覧して 200 を返す（AMATE）—— 変異 3 本
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2609 `test/personas.test.ts` `over HTTP, the persona list shows nothing to someone with no role`
     - PRM-961 U_ALICE の persona Ada の GET /v1/personas/:id は、Ada への役割を持たない U_DAVE に 404 not_found を、Ada を読む U_CAROL に Ada と役割 read つきで 200 を返す（AMATE）—— 変異 1 本
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2610 `test/personas.test.ts` `over HTTP, a persona's page answers not found to someone with no role on it`
-    - PRM-962 POST /v1/personas は、persona を持たない U_EVE に 201 を返し、U_EVE と新しい persona を名指す persona.create の監査の行を 1 つ書く（AMATE）—— 変異 0 本
+    - PRM-962 POST /v1/personas は、persona を持たない U_EVE に 201 を返し、U_EVE と新しい persona を名指す persona.create の監査の行を 1 つ書く（AMATE）—— 変異 3 本
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2611 `test/personas.test.ts` `over HTTP, creating a persona writes one audit row naming its maker`
     - PRM-969 U_ALICE の persona Ada の PUT /v1/sessions/:id/persona は、U_CAROL が見られない U_ALICE の DM について Ada を読む U_CAROL に、また U_DAVE 自身の DM について Ada への役割を持たない U_DAVE に 404 not_found を返し、どちらの DM も persona を持たず、session.persona.set の監査の行も書かれない。U_ALICE の DM への U_ALICE の PUT は 200 を返し、その DM は Ada をまとい、U_ALICE とその DM を名指す行が 1 つ書かれる（AMATE）—— 変異 2 本
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2618 `test/personas.test.ts` `over HTTP, putting a persona on a conversation the caller cannot see is refused and leaves it without one`
+    - PRM-1480 ペルソナの持ち主は、ペルソナを持つ人の設定でチャンネルかグループに留められる。留めたチャンネルはペルソナの詳細に出て、そこで始まるメンバーの会話は、別のペルソナを付けられた会話を除き、外すまでそのペルソナをまとう。人に留めることと、別のペルソナが留まっているチャンネルに留めることは断られる（AMATE）—— 変異 2 本
+      - 検査 TST-2329 `test/personas.test.ts`
+      - 検査 TST-3610 `test/personas.test.ts` `a persona pinned in a channel is worn by every conversation there until it's unpinned`
   - **REQ-339 ペルソナの編集は書く人以上、共有先の変更と削除は持ち主だけができ、断られた変更はペルソナを変えない**（上流）
     - PRM-798 読み取りだけを持つ U_CAROL への、U_ALICE の persona Ada の personas.update は、forbidden を返し、Ada の詳細は元のままである（AMATE、retired）—— 変異 0 本
     - PRM-799 書き込みを持つ U_BOB への、U_ALICE の persona Ada の personas.setAccess は、forbidden を返し、アクセスを含む Ada の詳細は元のままである（AMATE、retired）—— 変異 0 本
@@ -811,6 +878,9 @@
     - PRM-1270 その会話で、owner が member を加え、その後外すと、members_changed の行が added、removed の順に 2 行残り、どちらも変えた人に owner、メンバーに member を名指す。どちらの行もモデルに渡す履歴に載らない（AMATE）—— 変異 4 本
       - 検査 TST-3206 `test/shared-chat.test.ts` `adding a colleague turns a private chat into a group chat in place, after confirmation`
       - 検査 TST-3207 `test/shared-chat.test.ts`
+    - PRM-1400 GET /v1/sessions/:id/participants は、参加者に会話の人々を 200 で返し、参加していない人には 404 を返す（AMATE）—— 変異 3 本
+      - 検査 TST-3491 `test/web-route-answers.test.ts` `a conversation's people are listed to its member and hidden from anyone else`
+      - 検査 TST-3534 `test/web-route-answers.test.ts`
   - **REQ-390 会話を Bot・チーム・人の範囲に留め、留めた会話を一覧で見る**（上流）
     - 面: `route:GET /v1/scope-pins`、`route:PUT /v1/scope-pins/:id`、`route:DELETE /v1/scope-pins/:id`、`tool-action:sessions.pin`、`tool-action:sessions.unpin`
     - PRM-1254 PUT /v1/scope-pins/:id は、Bot の持ち主が自分の会話をその Bot の範囲に留めると 200 を返し、その Bot に読む権限だけを持つ人には 403 を返す（AMATE）—— 変異 3 本
@@ -828,7 +898,9 @@
       - 検査 TST-3309 `test/side-chat-edit.test.ts` `a side chat edits its anchored reply in place, and every reader sees the current text`
       - 検査 TST-3310 `test/side-chat-edit.test.ts`
   - **REQ-398 声で話す（Web と desktop の音声入力と、声で AI と話す）**（上流）
-    - 面: `route:GET /v1/web/dictation`、`route:POST /v1/web/dictation`、`route:GET /v1/web/voice`、`route:PUT /v1/web/voice`、`route:POST /v1/web/voice/sessions`
+    - 面: `route:GET /v1/web/dictation`、`route:POST /v1/web/dictation`、`route:GET /v1/web/voice`、`route:PUT /v1/web/voice`、`route:POST /v1/web/voice/sessions`、`route:POST /v1/web/voice/control`
+    - PRM-1364 POST /api/voice/control は、旗 web_voice の無い人と、代理で入っている管理者には 404 を、別の origin からの頼みには 403 を返す。つながると 201 と OpenAI の答えを返し、ブラウザが送った briefing は OpenAI に渡さない。OpenAI が断ると 502 の `voice_rejected` を返し、記録には OpenAI の request id と失敗の code を残し、失敗の文は残さない。（上流）—— 変異 9 本
+      - 検査 TST-3437 `test/voice-routes.test.ts` `desktop control requires web_voice and negotiates Realtime without chat context`
   - **REQ-402 Web の検索の窓で、選ばれた行とクリック・Enter が開く行を、キーボードのフォーカスの行に揃える**（上流）
     - PRM-1111 Web の検索の窓で、結果の行にキーボードのフォーカスがあるあいだは、遅れて届いた結果で行の並びが変わっても、ポインタが別の行の上を動いても、選ばれた行はそのフォーカスの行のままで、その行を押すとその行の会話が開く。矢印キーや Tab で選びを動かしていなければ、ポインタが別の行の上を動いた後で検索欄にフォーカスを戻しても、一番上の行が選ばれる（AMATE）—— 変異 3 本
       - 検査 TST-3101 `plugins/web-ui/test/search-race.test.ts` `a focused row keeps its target and the selection through late results and pointer movement`
@@ -891,6 +963,14 @@
     - PRM-1353 GET /v1/web/shared-meetings は、ほかの人が自分に共有した会議を、id・録音した人・題名つきで並べ、録音した本人と、共有されていない人には何も並べない（AMATE）—— 変異 1 本
       - 検査 TST-3417 `test/agent-meetings-route.test.ts`
       - 検査 TST-3427 `test/agent-meetings-route.test.ts` `the web lists a recording shared with a person for that person, and for no one else, the recorder included`
+  - **REQ-429 bot との主な会話は、片付けるとそれより前の発言が画面とモデルの文脈から外れ、開いた目標があるあいだは片付けられない**（上流）
+    - 面: `route:POST /v1/sessions/:id/clear`
+    - PRM-1362 bot との主な会話を POST /v1/sessions/:id/clear で片付けると 200 を返し、それより前の発言は、画面の最新の表示にもモデルに渡す文脈にも出なくなる。片付けたあとの発言は出る。開いた目標があるあいだは 409 を返す。主な会話でない会話には 404 を返す。続けて 2 回片付けても、どちらも 200 を返す。（上流）—— 変異 6 本
+      - 検査 TST-3436 `test/main-chat.test.ts` `each bot's main chat opens once titled, wears its bot, lists only its own sessions and hands work to sessions that report back`
+  - **REQ-430 会話の末尾の下見は、参加している人にだけ返す**（上流）
+    - 面: `route:GET /v1/sessions/tails`
+    - PRM-1363 会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。（上流）—— 変異 2 本
+      - 検査 TST-500 `test/session-metadata-authz.test.ts` `getSessionForViewer withholds metadata from a non-participant (no session-metadata IDOR)`
 - **REQ-43 作業場と道具（サンドボックス・ファイル）**（上流）
   - 区分: `src/acl`、`src/auto-pilot`、`src/egress-authz-main.ts`、`src/environments`、`src/files`、`src/playgrounds`、`src/processes`、`src/sandbox`、`src/sandbox-provider.ts`
   - 面: `route:POST /v1/environments`、`route:POST /v1/environments/attach`、`dependency:@aws-crypto/sha256-js`、`dependency:@aws-sdk/credential-provider-node`、`dependency:@fly/sprites`、`dependency:@grpc/grpc-js`、`dependency:@grpc/proto-loader`、`dependency:@smithy/signature-v4`、`dependency:@superserve/sdk`、`dependency:e2b`、`dependency:modal`、`dependency:porter-sandbox`、`dependency:tar-stream`、`dependency:ws`、`identity-header:proxy-authorization`、`identity-header:x-aws-proxy-auth`、`outbound-host:agent37.com`、`outbound-host:api.agent37.com`、`outbound-host:api.digitalocean.com`、`outbound-host:api.smolmachines.com`、`outbound-host:awscli.amazonaws.com`、`outbound-host:console.superserve.ai`、`outbound-host:smolmachines.com`、`route:GET /v1/sessions/:id/background`、`route:GET /v1/sessions/:id/background/:pid/output`、`route:GET /v1/admin/egress`、`route:GET /v1/admin/sandboxes/:scopeId`、`route:POST /v1/admin/sandboxes/:scopeId`、`sandbox-backend:agent37`、`sandbox-backend:aws`、`sandbox-backend:do-managed-agents`、`sandbox-backend:e2b`、`sandbox-backend:local`、`sandbox-backend:modal`、`sandbox-backend:porter`、`sandbox-backend:smolmachines`、`sandbox-backend:sprites`、`sandbox-backend:superserve`、`sweeper:egress-audit-relay`、`sweeper:lease:PROCESS_REAPER_LEASE_KEY`、`sweeper:lease:sandbox:deep-idle-reaper`、`tool-action:background.stop`、`tool:background`、`tool:execute`、`tool:sandbox`、`sandbox-backend:render`、`dependency:@renderinc/sdk`
@@ -901,6 +981,13 @@
     - 検査 TST-1971 `test/computer-status-probe.test.ts` `computerStatus reports the guest as answering only when a command survives the real provision path`
     - 検査 TST-1972 `test/computer-status-probe.test.ts` `a provision failure turns a healthy-looking machine into NOT answering and names the cause`
     - 検査 TST-1973 `test/computer-status-probe.test.ts` `a command that exits non-zero on the provisioned box is NOT answering without a probe error`
+  - PRM-1374 作業場を Superserve で動かす配備では、それぞれの版が最初に起きたときに番号を取る。release-1 は 1、release-2 は 2 を取り、もう一度起きた release-1 は、release-2 の前でも後でも 1 のまま。release-1 が使わないときに止まるまでを 600 秒にして作った作業場は、release-2 が使うと 1800 秒になり、起こし直した release-1 が使っても 1800 秒と release-2 の番号のまま（上流）—— 変異 4 本
+    - 検査 TST-3455 `test/superserve-sandbox.test.ts` `the config epoch is claimed once per deployment generation, so a restarted core cannot outrank a newer one`
+  - PRM-1375 作業場を Render で動かす配備では、自分の土台のスナップショットがまだ用意できていない版は、前の版の用意できた土台から作業場を起こし、自分の土台が用意できた後はそれから起こす。新しい版の土台を用意すると前の版のスナップショットは消え、前の像を使う作業場が終わった後にもう一度用意すると、その像も消える。土台を用意し直した古い版は自分の土台を使い、新しい版の土台を片づけない。用意できた土台が 1 つもないときは、できるまで待ち、待つ時間が尽きると `is still being prepared after` を含むエラーで失敗する（上流）—— 変異 7 本
+    - 検査 TST-3456 `test/render-base.test.ts` `Render base serves the previous golden until a new one is ready, then retires it and its unused image`
+    - 検査 TST-3457 `test/render-base.test.ts` `Render base lets a restarted older release rebuild its golden without retiring the newer one`
+    - 検査 TST-3458 `test/render-base.test.ts` `Render base waits for the first golden snapshot`
+    - 検査 TST-3459 `test/render-base.test.ts` `Render base gives up waiting when no golden snapshot appears`
   - **REQ-46 ファイル**（上流）
     - 面: `admin-view:files`、`route:GET /v1/admin/files`、`route:GET /v1/admin/files/download`、`route:GET /v1/admin/files/read`、`route:GET /v1/files`、`route:GET /v1/files/:id/content`、`dependency:@aws-sdk/client-s3`、`dependency:@aws-sdk/s3-request-presigner`、`dependency:@codemirror/language`、`dependency:@codemirror/language-data`、`dependency:@codemirror/search`、`dependency:@codemirror/state`、`dependency:@codemirror/view`、`dependency:@lezer/highlight`、`dependency:jszip`、`dependency:officeparser`、`dependency:papaparse`、`identity-header:x-amz-checksum-sha256`、`route:GET /v1/files/by-name/content`、`route:POST /v1/admin/files/upload`、`sweeper:file uploads`、`sweeper:var:blobSweeper`、`tool-action:files.read`、`tool-action:files.share`、`tool-action:files.write`、`tool:attach`、`tool:files`、`web-ui-view:files`
     - PRM-400 画面から上げたファイルは、名前から道の部分を外して上げた人の個人のファイルになり、その人の一覧に出て開け、プロジェクト（共有の会話）に上げたファイルは、その仲間の一覧にも出て開ける（上流）—— 変異 2 本
@@ -985,10 +1072,13 @@
       - 検査 TST-3306 `test/auto-pilot-review.test.ts` `core reviews HEAD against the base branch's guardrails and this repo's facts, then records the verdict`
       - 検査 TST-3307 `test/auto-pilot-review.test.ts` `a clean app change goes to the tier reviewer with the org's approval policy and other notebooks' holds, and may merge only on its low-risk answer`
       - 検査 TST-3308 `test/auto-pilot-review.test.ts`
+    - PRM-1401 GET /v1/auto-pilot/reviews/:id は、自動の査読の token があれば、verdict が accept の査読と、指摘が全部免除された査読に 200、verdict が request-changes で指摘が無いか免除されていない指摘の残る査読に 409、知らない id に 404 を返す（AMATE）—— 変異 5 本
+      - 検査 TST-3492 `test/web-route-answers.test.ts` `a review answers 200 only when it cleared the change, 409 when it did not and 404 when unknown`
+      - 検査 TST-3534 `test/web-route-answers.test.ts`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`
-  - PRM-110 見張りは新しい出力のときだけ起こす（上流）—— 変異 0 本、升 GRD-2・GRD-4
+  - PRM-110 見張りは新しい出力のときだけ起こす（上流）—— 変異 2 本、升 GRD-2・GRD-4
     - 検査 TST-475 `test/monitor-poller.test.ts` `no new output means no wake, and already-seen output never refires`
   - PRM-355 見張りが起こすときの出力は、囲いを破って指示にならない（上流）—— 変異 1 本、升 GRD-1
     - 検査 TST-474 `test/monitor-poller.test.ts` `the wake is an escaped <wake> envelope the job's output cannot break out of`
@@ -1008,6 +1098,20 @@
     - PRM-105 暦の実行は決めた土地の時刻で動き、夏時間の切り替えでも時刻がずれない（上流）—— 変異 1 本
       - 検査 TST-462 `test/cron-store.test.ts` `a calendar cron fires at weekday 9am Pacific and reports the scheduled instant`
       - 検査 TST-463 `test/cron-store.test.ts` `calendar crons preserve local wall-clock time across DST shifts`
+  - **REQ-427 見張り（watcher）は、持ち主が認めた元だけを持ち主の資格で読み、認めた範囲の外では動かず、取り消しや会員の外れで止まる**（上流）
+    - 面: `route:GET /v1/watchers`、`route:POST /v1/watchers`、`trigger:Watcher`
+    - PRM-1354 見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。（上流）—— 変異 9 本
+      - 検査 TST-3430 `test/watchers.test.ts` `only the owner can approve a feed, replay is safe and pausing retains its checkpoint`
+    - PRM-1355 非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。（上流）—— 変異 5 本
+      - 検査 TST-3431 `test/watchers.test.ts` `a private watch batches new posts per owner and rechecks channel membership`
+    - PRM-1356 Gmail の見張りは、履歴の頁を読む途中で失敗すると、そこまで読み進めた位置を保ち、資格の値を含まない失敗を 1 件記録する。Gmail にその履歴がもう無い（404）ときは、最近のメールから立て直し、位置を今のところへ進め、失敗の印を消す。失敗した回と立て直しの回を合わせて、起こす実行は 1 本。つながった受信箱が別のアドレスなら、保存は `mailbox changed` で断られ、見張りは切れたままになる。（上流）—— 変異 10 本
+      - 検査 TST-3432 `test/watchers.test.ts` `sync renews without skipping pages, recovers expired history and rejects account changes`
+    - PRM-1357 常設の許しで同僚の Gmail を見る見張りは、許しが名指すグループでだけ動く。ほかのグループでの承認と、1 回だけの許しでの承認は 400 を返し、個人の範囲からの保存は 403 を返す。持ち主がグループを外れているあいだは Gmail を読まない。許しが取り消されると、それ以上は読まず、見張りは切れ、待っていた実行は常設の許しを理由に断られる。同じグループへの新しい許しがあっても断られる。（上流、retired）—— 変異 0 本
+    - PRM-1358 Gmail の知らせの履歴の番号は、桁をそのまま保つ。9007199254740993 は `9007199254740993` のまま、文字列 `00123` は `00123` のままになる。`1e3`、`-1`、`0x10`、空の文字列のように、数字だけの並びでない値は断る。（上流）—— 変異 4 本
+      - 検査 TST-3434 `test/watchers.test.ts` `mail cursors preserve exact integers`
+    - PRM-1370 POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。（AMATE）—— 変異 3 本
+      - 検査 TST-3443 `test/watchers.test.ts` `a group cannot watch a member's Gmail, not even through that member's standing grant`
+      - 検査 TST-3446 `test/watchers.test.ts`
 - **REQ-45 受信箱（届いた仕事を AI が片付ける）**（上流）
   - 区分: `src/loops`、`src/suggestions`
   - 面: `route:GET /v1/loops/:id/items`、`route:GET /v1/loops/:id/items/:itemId`、`route:PATCH /v1/loops/:id`、`route:POST /v1/loops/:id/fire`、`route:POST /v1/loops/:id/outputs/:outputId/decide`、`loop-source:slack`、`route:GET /v1/inbox`、`route:GET /v1/loops/:id/items/:itemId/image`、`trigger:Loop`、`web-ui-pane:inboxView`、`web-ui-view:inbox`、`web-ui-view:loops`
@@ -1104,11 +1208,16 @@
 - **REQ-48 記憶と検索**（上流）
   - 区分: `src/memory`、`src/search`
   - 面: `admin-view:memory`、`route:GET /v1/admin/memory`、`route:POST /v1/memory/facts`、`route:POST /v1/memory/search`、`route:POST /v1/search`、`route:GET /v1/resources/search`、`route:GET /v1/admin/memory/scopes`、`tool-action:memory.search`、`tool:memory`、`web-ui-view:memory`
-  - PRM-1060 parseMemoryProviderConfig は、passEnv が ["MEMORABLE_STORE_KEY"] の memorable の提供元と、env { DATABASE_URL: "postgres://qm", PATH: "/usr/bin", ANTHROPIC_API_KEY: "sk-never", MEMORABLE_API_KEY: "mk", MEMORABLE_STORE_KEY: "aa" } を受けると、provider.env を { PATH: "/usr/bin", MEMORABLE_API_KEY: "mk", MEMORABLE_STORE_KEY: "aa", MEMORABLE_BACKEND: "qm", MEMORABLE_DB_URL: "postgres://qm" } にし、redactValues.ANTHROPIC_API_KEY を "sk-never" にする。（上流）—— 変異 0 本
+  - PRM-1060 parseMemoryProviderConfig は、passEnv が ["MEMORABLE_STORE_KEY"] の memorable の提供元と、env { DATABASE_URL: "postgres://qm", PATH: "/usr/bin", ANTHROPIC_API_KEY: "sk-never", MEMORABLE_API_KEY: "mk", MEMORABLE_STORE_KEY: "aa" } を受けると、provider.env を { PATH: "/usr/bin", MEMORABLE_API_KEY: "mk", MEMORABLE_STORE_KEY: "aa", MEMORABLE_BACKEND: "qm", MEMORABLE_DB_URL: "postgres://qm" } にし、redactValues.ANTHROPIC_API_KEY を "sk-never" にする。（上流）—— 変異 6 本
     - 検査 TST-2880 `test/memory-provider-config.test.ts` `provider config accepts a memorable provider with an allow-listed child environment`
   - PRM-1257 署名した GET /v1/resources/search は、問いに合う、その人の持つアプリ 4 つを kind apps に含める。カレンダーの種から作り表示名が無いか空白だけのアプリには、名前があっても、Accept-Language が en なら Calendar、ja なら 予定表 の題を付ける。種が無く表示名が空白だけのアプリには、その名前を題にする（AMATE）—— 変異 4 本
     - 検査 TST-3296 `test/seeded-calendar-search.test.ts` `an app found by search is titled in the reader's Accept-Language, falling back past a blank name`
     - 検査 TST-3297 `test/seeded-calendar-search.test.ts`
+  - PRM-1371 AI が会話の発言を検索すると、空白の無い日本語の文の途中にある言葉でも、その発言が見つかる。日本語の文字のすぐ隣に書いた英語の言葉でも見つかる。長い発言の抜き出しには、検索した日本語の言葉が入る。（AMATE）—— 変異 3 本
+    - 検査 TST-3444 `test/japanese-session-search.test.ts` `a word inside a Japanese sentence finds the message and anchors its excerpt`
+    - 検査 TST-3447 `test/japanese-session-search.test.ts`
+  - PRM-1457 memory-embedding-model に、確かめた埋め込みのモデルを PUT すると保存し、モデルの一覧に選んだものとして出る。会話のモデル（試したのは gpt-5.5）には 400 を返し、null で消える（上流）—— 変異 3 本
+    - 検査 TST-3572 `test/embedding-models.test.ts` `HTTP embedding selection accepts only known embedding models and survives a new recall`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -1158,13 +1267,12 @@
       - 検査 TST-1774 `test/slack-delivery.test.ts` `disabling the toggle unpins and deletes the bot's header message`
       - 検査 TST-1872 `test/slack-delivery.test.ts`
   - **REQ-226 Slack のファイルは、Slack の host からだけ取る**（上流）
-    - PRM-468 downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 や 302 の答え、添付の上限を 1 バイト超える Content-Length を断る（上流）—— 変異 5 本
+    - PRM-468 downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 の答え、添付の上限を 1 バイト超える Content-Length を断る（上流）—— 変異 5 本
       - 検査 TST-1778 `test/slack-attachments.test.ts` `downloadSlackFile refuses a non-Slack host without fetching (SSRF/token-leak guard)`
       - 検査 TST-1779 `test/slack-attachments.test.ts` `downloadSlackFile rejects an HTML sign-in page (files:read missing)`
       - 検査 TST-1780 `test/slack-attachments.test.ts` `downloadSlackFile rejects a non-2xx response`
       - 検査 TST-1781 `test/slack-attachments.test.ts` `downloadSlackFile rejects by Content-Length before buffering`
       - 検査 TST-1782 `test/slack-attachments.test.ts` `downloadSlackFile refuses external/remote-mode files`
-      - 検査 TST-1783 `test/slack-attachments.test.ts` `downloadSlackFile refuses a redirect instead of following it off-Slack`
   - **REQ-227 Slack が履歴の読み取りを制限したとき、頼んだ人に知らせる**（上流）
     - PRM-469 https の設定 URL を持つ管理された配備で、人の回に Slack の履歴のレート制限が出たとき、チャンネル C1 か G1 ではその人に一時的な通知を送り、メールで与えられた依頼者は Slack のユーザーに引いて調べ、DM D1 ではその回のスレッドに通常のメッセージを送る。http の設定 URL とレート制限以外のエラーは何も送らない。1 つのチャンネルと人には 60 秒以内に通知が 1 つで、人が id で与えられてもメールで与えられても同じであり、別の人やチャンネルには自分の通知があり、60 秒後には再び通知がある。明示的な Slack の読み取りの道具は、その回の送り先と依頼者を、人の回に限って通知の受け手として渡し、周囲の回や自動化の回には渡さない（AMATE）—— 変異 9 本
       - 検査 TST-1784 `test/slack-rate-limit-notice.test.ts` `DM notice is a normal reply and concurrent channel requester stays isolated`
@@ -1184,20 +1292,18 @@
   - **REQ-229 管理画面の Slack の絵文字の一覧は、bot の鍵が無ければ plugin が載せた写しを返す**（上流）
     - PRM-471 Slack の bot トークンがないとき、管理者の GET /v1/admin/slack-emoji は、Slack プラグインが絵文字のカタログを公開するまで 404 not_configured を返し、その後は公開されたカスタム絵文字と 1000 を超える標準の絵文字を伴って 200 を返す（上流）—— 変異 4 本
       - 検査 TST-1790 `test/admin-resources.test.ts` `GET /v1/admin/slack-emoji surfaces 404 without a token, and serves the plugin-published catalog once one exists`
-  - **REQ-230 AI が Slack に絵文字を登録するときは、本人か予備の人の Slack の session だけを使う**（上流）
-    - PRM-472 Slack の絵文字のアップローダーは、代わりのアカウントが設定されていても求めた人が保存した Slack のブラウザのセッションを使い、なければ SLACK_EMOJI_FALLBACK_PRINCIPAL のアカウントの保存したセッションを使う。どちらもなければ、あなたの Slack のセッションがないと答え、求めを出さない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない（上流）—— 変異 16 本
+  - **REQ-230 AI が Slack に絵文字を登録するときは、本人の Slack の session だけを使う**（上流）
+    - PRM-472 Slack の絵文字のアップローダーは、求めた人自身が保存した Slack のブラウザのセッションだけを使う。なければ、あなたの Slack のセッションがないと答え、求めを出さず、ほかの人のセッションも使わない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない（上流）—— 変異 14 本
       - 検査 TST-1791 `test/emoji-upload-service.test.ts` `successful upload: mints a token from the cookie, POSTs emoji.add with mode/name/token/image`
       - 検査 TST-1792 `test/emoji-upload-service.test.ts` `a GIF image is sent with a .gif filename and image/gif type`
       - 検査 TST-1793 `test/emoji-upload-service.test.ts` `an explicit workspace overrides the connector workspace`
-      - 検査 TST-1794 `test/emoji-upload-service.test.ts` `principal selection (a): actor has a session → uploads under the ACTOR's cookie`
       - 検査 TST-1795 `test/emoji-upload-service.test.ts` `a stored session that can't mint a token (signed out) → session-expired, no emoji.add`
       - 検査 TST-1796 `test/emoji-upload-service.test.ts` `a stored session with no d cookie → session-expired before any network call`
       - 検査 TST-1797 `test/emoji-upload-service.test.ts` `Slack auth error from emoji.add maps to session-expired`
       - 検査 TST-1798 `test/emoji-upload-service.test.ts` `error_name_taken is treated as success — the emoji already exists and is ready to use`
       - 検査 TST-1799 `test/emoji-upload-service.test.ts` `a too-large image error is surfaced with sizing guidance`
       - 検査 TST-1800 `test/emoji-upload-service.test.ts` `a network failure while minting the token is surfaced as a real result, not a throw`
-      - 検査 TST-1801 `test/emoji-upload-service.test.ts` `principal selection (b): actor has no session but fallback seeded → uploads under the FALLBACK`
-      - 検査 TST-1802 `test/emoji-upload-service.test.ts` `principal selection (c): neither actor nor fallback → clear unavailable error, no network call`
+      - 検査 TST-1802 `test/emoji-upload-service.test.ts` `an actor with no saved session gets a clear error and never borrows another principal's session`
       - 検査 TST-1803 `test/emoji-upload-service.test.ts` `slackCookieHeader keeps every *.slack.com cookie, drops others, requires a d cookie`
       - 検査 TST-1804 `test/emoji-upload-service.test.ts` `normalizeWorkspace accepts only Slack HTTPS origins`
     - PRM-976 alice の署名されたポータルの身元でエージェントの能力トークンのない POST /v1/emoji は、メッセージ agent capability token required つきで 401 unauthorized を返し、emoji_upload イベントを書かず、alice の能力トークンはアップローダーに届いて、Slack のブラウザのセッションが保存されていないときは ok false で 422 を返し、emoji_upload イベントを 1 つ書く（AMATE）—— 変異 1 本
@@ -1377,6 +1483,19 @@
   - PRM-1145 GET /v1/auth/broker/link-tenant は、kind consent_link と同意のリンクの id を渡すと、そのリンクのある組織の id を返し、同じ id でも kind secret_drop には tenant null を返す。kind share には 400 を返す（AMATE）—— 変異 3 本
     - 検査 TST-3126 `test/tenant-sign-in.test.ts` `the broker names the workspace a connect or drop link belongs to, and refuses other kinds`
     - 検査 TST-3127 `test/tenant-sign-in.test.ts`
+  - PRM-1393 運用の命令 tenant list は、作った組織を名前つきで出す。tenant members add に --admin を付けると、その人をその組織のメンバー兼管理者にし、メールの形でない引数は断る（上流）—— 変異 4 本
+    - 検査 TST-3482 `test/tenant-settings.test.ts` `creates a tenant with a member and an admin that only that tenant can see`
+    - 検査 TST-3483 `test/tenant-settings.test.ts` `prints usage for unknown commands and flags`
+  - PRM-1394 運用の命令 tenant settings set は、知らない鍵・形の違う値・JSON でない文字・組織の id の形でない引数を断り、値 null はその鍵を消す（上流）—— 変異 5 本
+    - 検査 TST-3484 `test/tenant-settings.test.ts` `refuses invalid settings and removes a key set to null`
+  - PRM-1459 会社ごとの brandName は組織の名前に、modelGatewayKey はモデルの関所を呼ぶ鍵に、配備の値より先に使う。自分の鍵の無い会社は配備の鍵を使い、deploymentModelKey が false で自分の鍵も無い会社は断る（上流）—— 変異 4 本
+    - 検査 TST-3575 `test/tenant-settings.test.ts` `reads each bound tenant's own brand name and gateway key under the app login`
+  - PRM-1464 orgSlug のある会社は、外部アプリの接続のサービス（Composio）でその名を名乗るので、その会社の人は移る前の身元のままでいられる。無い会社は自分の id を名乗り、受け入れ先の組織の id は名乗らない（上流）—— 変異 2 本
+    - 検査 TST-3580 `test/tenant-external-ids.test.ts` `keeps a moved company's Composio identity from before the move`
+    - 検査 TST-3581 `test/tenant-external-ids.test.ts` `gives each tenant its own Composio identity for the same person, never the host's`
+  - PRM-1465 パートナーチャットから届いた、つないだ会社あての事象は、会社に serving の設定が無い間は 200 で受け、serving が false になると 404 を返す（AMATE）—— 変異 2 本
+    - 検査 TST-3582 `test/generic-chat-tenants.test.ts` `routes an account to the workspace its organization is linked to, and posts only for the sender's own`
+    - 検査 TST-3603 `test/generic-chat-tenants.test.ts`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -1409,8 +1528,32 @@
       - 検査 TST-1870 `plugins/portal/test/oidc.test.ts`
   - **REQ-181 1 つのブラウザで、複数の利用者を切り替えて使う**（AMATE、planned）
   - **REQ-210 入口の認証は、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
-    - PRM-1033 本番で、portal の起動の検査は PORTAL_SESSION_TTL_S が 5184000 で PORTAL_SESSION_MAX_TTL_S が無ければ通り、PORTAL_SESSION_MAX_TTL_S が 86400 なら「PORTAL_SESSION_MAX_TTL_S must be a finite number」と言って落ちる（上流）—— 変異 0 本
+    - PRM-1033 本番で、portal の起動の検査は PORTAL_SESSION_TTL_S が 5184000 で PORTAL_SESSION_MAX_TTL_S が無ければ通り、PORTAL_SESSION_MAX_TTL_S が 86400 なら「PORTAL_SESSION_MAX_TTL_S must be a finite number」と言って落ちる（上流）—— 変異 3 本
       - 検査 TST-2789 `plugins/portal/test/entry.test.ts` `a session TTL above the default max ceiling still boots, but a contradictory pair does not`
+    - PRM-1466 OIDC_CLIENT_ID だけを入れたとき、入口のサインインは、openid profile email の範囲を prompt なしで求め、Slack の token の住所で空の client secret を使って引き換え、Slack の利用者情報の住所から人を読み、管理者がほかの人として使える時間を 1 時間とし、提供元のサインアウトの住所は出さない。OIDC_SCOPES・OIDC_PROMPT・OIDC_TOKEN_ENDPOINT・OIDC_CLIENT_SECRET・OIDC_USERINFO_ENDPOINT・PORTAL_IMPERSONATE_TTL_S・OIDC_END_SESSION_ENDPOINT は、入れるとそれぞれその値に替わる（AMATE）—— 変異 14 本
+      - 検査 TST-3583 `plugins/portal/test/sign-in-settings.test.ts` `with only a client id, sign-in uses the Slack addresses, the standard scopes and a one-hour impersonation`
+      - 検査 TST-3584 `plugins/portal/test/sign-in-settings.test.ts` `each sign-in setting replaces its default`
+      - 検査 TST-3604 `plugins/portal/test/sign-in-settings.test.ts`
+    - PRM-1467 AUTH_EMBEDDED が無ければ、入口は自分の口だけを開く。AUTH_EMBEDDED が 1 なら、先にサインインの係を 127.0.0.1 の 8099 番で起こし、AUTH_BROKER_UPSTREAM がその住所でないときは、口を 1 つも開かずに起動を断る（AMATE）—— 変異 4 本
+      - 検査 TST-3585 `plugins/portal/test/embedded-sign-in.test.ts` `without AUTH_EMBEDDED the portal starts no sign-in service of its own`
+      - 検査 TST-3586 `plugins/portal/test/embedded-sign-in.test.ts` `AUTH_EMBEDDED=1 starts the sign-in service on loopback port 8099 before the portal`
+      - 検査 TST-3587 `plugins/portal/test/embedded-sign-in.test.ts` `AUTH_EMBEDDED=1 refuses any other sign-in service address and opens no port`
+      - 検査 TST-3605 `plugins/portal/test/embedded-sign-in.test.ts`
+    - PRM-1468 PORTAL_XFF_TRUSTED_HOPS が 2 のとき、入口は X-Forwarded-For の後ろから 2 番目の住所を利用者の住所とし、並びが足りなければ接続そのものの住所を使い、Fly のヘッダーは無視する。FLY_APP_NAME があるときは Fly のヘッダーを使い、それが無ければ接続そのものの住所を使って、X-Forwarded-For は使わない（上流）—— 変異 4 本
+      - 検査 TST-3588 `plugins/portal/test/client-ip.test.ts` `with two trusted proxies the client is the hop the inner proxy recorded, not the one a client can prepend`
+      - 検査 TST-3589 `plugins/portal/test/client-ip.test.ts` `on Fly the edge header is the identity and a client-supplied X-Forwarded-For is ignored`
+    - PRM-1469 PORTAL_COOKIE_DOMAIN があれば、入口はサインインの cookie をそのドメインあてに出し、その下のアプリの住所にも届く（上流）—— 変異 1 本
+      - 検査 TST-3590 `plugins/portal/test/apps-subdomain-signin.test.ts` `the session cookie is scoped to the parent domain so app subdomains receive it`
+    - PRM-1470 PORTAL_COOKIE_DOMAIN が無ければ、アプリのドメインを入れていても、サインインの cookie は入口の host だけに留まる（上流）—— 変異 1 本
+      - 検査 TST-3591 `plugins/portal/test/apps-domain-host-cookie.test.ts` `an apps domain under the portal host keeps the session cookie on the portal host`
+    - PRM-1471 PORTAL_TRUSTED_OIDC_LABEL があれば、信頼する提供元からサインインした人は、サインアウトの後でも、次のサインインでその提供元に送られる（AMATE）—— 変異 1 本
+      - 検査 TST-3592 `plugins/portal/test/trusted-entry-routes.test.ts` `trusted sign-in preference survives logout and preserves the requested destination`
+      - 検査 TST-3606 `plugins/portal/test/trusted-entry-routes.test.ts`
+    - PRM-1472 PORTAL_TRUSTED_OIDC_LABEL が無ければ、信頼する提供元からサインインした人も、次のサインインは主の提供元に送られる（AMATE）—— 変異 1 本
+      - 検査 TST-3593 `plugins/portal/test/trusted-entry-routes.test.ts` `without an opt-in label trusted sessions do not change primary login routing`
+      - 検査 TST-3606 `plugins/portal/test/trusted-entry-routes.test.ts`
+    - PRM-1473 信頼する提供元があるとき、AUTH_EMAIL_SIGN_IN を off にすると、サインインはその提供元へ直接送られ、メールでのサインインの求めには 503 を返してメールを送らない。設定が無ければ、サインインの頁は提供元とメールのリンクの両方を出す（上流）—— 変異 2 本
+      - 検査 TST-3594 `plugins/auth/test/password-flow.test.ts` `with email sign-in off, sign-in goes straight to the trusted provider`
   - **REQ-215 サインインのメールを SMTP で送る（送り方を SMTP にした配備）**（上流）
     - PRM-450 サインインのメールを SMTP で送るとき、認証プラグインは、設定された送り手・宛先・認証情報で SMTP のやりとり全体を走らせ、自動生成の印を付けたテキストと HTML のマルチパートのメッセージを届ける。件名の CR LF の改行はヘッダーを足せず、断られた宛先や断られた認証情報はエラーとして返り、STARTTLS モードでは、STARTTLS を出さないサーバーに認証情報を送らない（AMATE）—— 変異 5 本
       - 検査 TST-1722 `plugins/auth/test/smtp.test.ts` `the sign-in email is delivered as multipart/alternative over the full SMTP conversation`
@@ -1512,11 +1655,9 @@
     - 検査 TST-3178 `test/admin-developer-role.test.ts`
   - PRM-1172 組織の管理者が GET /v1/admin/files/read に保存した文書（試した text/plain と text/csv）の id を渡すと、その中身を content に入れて返す（AMATE）—— 変異 1 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
-    - 検査 TST-3170 `test/admin-observability.test.ts` `a saved document is read and downloaded by artifact id`
     - 検査 TST-3177 `test/admin-observability.test.ts`
   - PRM-1173 GET /v1/admin/files/download は、組織の管理者に保存した文書（試した text/plain と text/csv）のバイトを 200 で返す。text/plain と image/png は inline で返して png には content-security-policy sandbox を付け、text/html と image/svg+xml は application/octet-stream の attachment で返す（AMATE）—— 変異 4 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
-    - 検査 TST-3170 `test/admin-observability.test.ts` `a saved document is read and downloaded by artifact id`
     - 検査 TST-3177 `test/admin-observability.test.ts`
   - PRM-1174 組織の管理者の GET /v1/admin/files/read は file.read として監査の記録に残る。組織の管理者が GET /v1/admin/files/download で inline で返す型（試した text/plain と image/png）と attachment で返す型（試した text/html と image/svg+xml）を落とすと、file.view と file.download の両方が監査の記録に残る（AMATE）—— 変異 3 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
@@ -1524,6 +1665,21 @@
   - PRM-1175 GET /v1/admin/crons/:id は、組織の管理者に、指した範囲（試した personal:U1）の定期実行を一覧と同じ行で返す。その定期実行の入っていない範囲（試した personal:OTHER）を指した求めと無い id には 404 を返し、管理者でない人（試した 1 人）には 403 を返す（AMATE）—— 変異 4 本
     - 検査 TST-993 `test/admin-artifact-pages.test.ts` `per-kind artifact reads are scope-filtered, authz-gated, and audited`
     - 検査 TST-3179 `test/admin-artifact-pages.test.ts`
+  - PRM-1451 組織の、定期実行・子の AI・代わりのモデルの動かし方（モデル・考える深さ・速いモード）は、それぞれ PUT したとおりに読め、inherit か空の PUT でその 1 つが消える。個人の範囲・知らないモデル・知らない深さ・速いモードの無いモデルでの速いモードには 400 を返す（AMATE）—— 変異 6 本
+    - 検査 TST-387 `test/admin-resources.test.ts`
+    - 検査 TST-1981 `test/admin-resources.test.ts` `org purpose runtimes round-trip, validate, and clear independently`
+  - PRM-1453 組織の受け取りの印の絵文字は、消すまで、入れたとおりに読める。入っている間、Slack の bot はその中からだけ選び、入っていなければ、AMATE が選んだ絵文字と既定の絵文字が候補に入る（上流）—— 変異 4 本
+    - 検査 TST-3564 `test/slack-ack-emoji.test.ts` `config store: ack emoji set/get/clear roundtrip, durable read included`
+    - 検査 TST-3565 `test/slack-ack-emoji.test.ts` `ackPickCandidates: a live org override fully replaces the stock candidate set`
+    - 検査 TST-3566 `test/slack-ack-emoji.test.ts` `ackPickCandidates: without an override the curated + default sets remain`
+  - PRM-1454 GET /v1/runtime-config は、アプリを直す会話のモデルとして、管理者が別のものを PUT するまで gpt-6.1-sol-ultrafast を返し、入っている間は管理者のモデルと深さを、inherit の後はまた既定を返す。そのモデルを出していない配備では、アプリを直す会話のモデルを返さず、モデルの名前と理由を記録に出す（上流）—— 変異 5 本
+    - 検査 TST-3567 `test/app-edit-runtime.test.ts` `app edit chats default to Sol Ultrafast, the org setting replaces it, and clearing it restores the default`
+    - 検査 TST-3568 `test/app-edit-runtime.test.ts` `a deployment that does not offer Sol Ultrafast falls back to the conversation runtime and logs why`
+  - PRM-1455 GET /me は、組織の活動の種（はじめの提案）が入るまで welcome を返さず、入ると種を welcome に入れて返し、消すとまた返さなくなる。個人の範囲への書き込みと、絵文字の無い活動を含む書き込みは断り、後のほうはどの項目かを挙げる（AMATE）—— 変異 4 本
+    - 検査 TST-2336 `test/web-me.test.ts`
+    - 検査 TST-3569 `test/web-me.test.ts` `/me carries the activity seeds set on the organization, and a rejected write names the entry`
+  - PRM-1456 組織の compaction-keep-percent と history-budget-tokens は、PUT した値（試したのは 25 と 60000）がそのまま読め、空の PUT で null になる。チャンネルの範囲と、範囲の外の値（割合は 0・70・2.5・abc、トークンは 0・-5・20000.5・abc）には 400 を返す（上流）—— 変異 7 本
+    - 検査 TST-3570 `test/admin-observability.test.ts` `round-trips, validates, and is org-scoped`
   - **REQ-151 範囲の設定（人・チャンネル・プロジェクト・組織ごとの SOUL・見出しのピン・モデルの既定・AI が自分から話す決まり・機能の旗）**（上流）
     - 面: `route:GET /v1/admin/scopes`、`route:GET /v1/admin/scopes/:scope`、`route:PUT /v1/admin/scopes/:scope/:resource`、`route:PUT /v1/runtime-config`、`tool-action:guidance.edit`、`tool-action:guidance.read`、`tool-action:guidance.replace`、`tool:guidance`
     - PRM-271 機能の旗は、入れていない範囲では切れていて、入れたチャンネルか人の範囲だけで入り、切ると切れ、組織の範囲で入れると、どの範囲でも入り、廃止した旗の記録が保存先に残っていても、設定できる旗の一覧には出ない（上流）—— 変異 1 本
@@ -1545,6 +1701,22 @@
     - PRM-1201 その配備で、GET /v1/soul は、AI の印を持たない求めのうち、bob が自分の個人の範囲を読む求めと、チャンネル C に入っている alice が C を読む求めに、200 とその範囲の SOUL を返し、alice が組織の範囲を読む求めに 200 を返す（AMATE）—— 変異 2 本
       - 検査 TST-3211 `test/soul-read-membership.test.ts` `source-authenticated SOUL reads require the portal-verified principal to belong to the scope`
       - 検査 TST-3212 `test/soul-read-membership.test.ts`
+    - PRM-1366 移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。（上流）—— 変異 0 本
+      - 検査 TST-3439 `test/fold-soul-history-migration.test.ts` `0049 folds old soul_history rows and the current revision into each SOUL row's embedded history`
+    - PRM-1382 guidance の道具の edit は、チャンネルと会話のどちらの指示でも、名指した 1 か所だけを書き換える。その文が無いときと 2 か所以上あるときは断り、指示は元のまま残す（上流）—— 変異 2 本
+      - 検査 TST-3466 `test/agent-tools-control.test.ts` `guidance edit swaps one exact passage in either scope and refuses ambiguous or missing matches`
+    - PRM-1447 管理者が組織の SOUL を PUT すると 200 が返り、範囲を読むと、新しい文、1 つ進んだ版の番号、文と書いた人の載った履歴が返る。古い版をもとにした PUT には 409 を返す（AMATE）—— 変異 2 本
+      - 検査 TST-387 `test/admin-resources.test.ts`
+      - 検査 TST-3558 `test/admin-resources.test.ts` `a generic resource round-trips through the registry dispatch + read loop`
+    - PRM-1448 チャンネルには、管理者が決めるまで、自分の既定のモデルが無い。知っているモデルを base-model に PUT すると、そのチャンネルの値として読め、空のモデルで消え、知らないモデルには 400 を返す（AMATE）—— 変異 4 本
+      - 検査 TST-387 `test/admin-resources.test.ts`
+      - 検査 TST-3559 `test/admin-resources.test.ts` `base-model is a sparse per-scope override: a channel pins its own model, empty clears back to inherit`
+    - PRM-1449 チャンネルの見張りの方針は、管理者が PUT するまで空である。PUT した指示と、きっかけにする bot は、そのまま読める。組織の範囲への PUT と、bot を ID でなく名前で書いた PUT には 400、古い写しをもとにした PUT には 409 を返し、方針を変えない（AMATE）—— 変異 5 本
+      - 検査 TST-387 `test/admin-resources.test.ts`
+      - 検査 TST-3560 `test/admin-resources.test.ts` `ambient-policy edits a channel's standing order and trigger bots through the registry`
+    - PRM-1452 組織の、人の回を速いモードで回す設定は、入れるまで切れていて、入れると、同じ保存先を読む別の core でも入っている。入っているとき、人の回は、自分で選んでいない場合だけ速いモードになり、人が始めていない回は速いモードにならない（上流）—— 変異 5 本
+      - 検査 TST-3562 `test/interactive-fast-mode.test.ts` `interactive fast mode defaults off and persists across instances`
+      - 検査 TST-3563 `test/interactive-fast-mode.test.ts` `the org default reaches only human turns that expressed no preference`
   - **REQ-213 組織の見た目（色・マーク・AI の名前・組織の名前）は、管理画面で保存した欄があればそれを使い、無い欄は env の ORG_BRAND_* を使う（欄ごと）**（上流）
   - **REQ-217 portal が管理の権限を確かめられないときは「一時的に使えない」を出し、断りとして覚えない**（上流）
     - PRM-454 管理画面の whoami が 502 か空の JSON オブジェクトで答えるとき、管理者のポータルの /auth/impersonate への POST は 403 になり、whoami が再び答えると同じ人の次の POST は 200 になり、1 度の 502 に続いて良い答えがあれば、whoami の求め 2 回の後に 200 になる（上流）—— 変異 1 本
@@ -1580,7 +1752,7 @@
   - 面: `admin-view:egress`、`admin-view:errors`、`admin-view:history`、`agent-api:GET /v1/admin/audit|errors|egress?scope=`、`route:GET /v1/admin/errors`、`route:GET /v1/admin/retention`、`dependency:pg`、`route:GET /readyz`、`route:GET /v1/admin/deliveries/shadow`、`dependency:pg-connection-string`
   - PRM-1053 resolvePgCaTrust は、{} と { cert: "  " } に {} を返す。{ cert: PEM }、PEM を書いた file を指す { certFile }、{ cert: PEM, certFile: "/nope" } には { ssl: { ca: PEM } } を返す。{ certFile: "/does/not/exist.crt" } では /unreadable/ に合う例外を投げる。configurePgCaTrust({ cert: PEM }) の後は、次のようになる。
   - URL に sslmode=verify-full、sslmode=require、sslmode=disable、sslmode=no-verify、ssl=0、ssl=true、ssl=no-verify、sslnegotiation=direct のどれかを付けて pgConnectionOptions から作った pg.Client の ssl は { ca: PEM } になる。
-  - sslmode=verify-full に、"client-certificate" と "client-key" を書いた file を sslcert と sslkey で付けると、ssl は { ca: PEM, cert: "client-certificate" } になり、key は "client-key" になる。（上流）—— 変異 0 本
+  - sslmode=verify-full に、"client-certificate" と "client-key" を書いた file を sslcert と sslkey で付けると、ssl は { ca: PEM, cert: "client-certificate" } になり、key は "client-key" になる。（上流）—— 変異 9 本
     - 検査 TST-2833 `test/pg-ca-options.test.ts` `no CA configured → no ssl override (connection string semantics untouched)`
     - 検査 TST-2834 `test/pg-ca-options.test.ts` `PEM content wires into ssl.ca`
     - 検査 TST-2835 `test/pg-ca-options.test.ts` `a cert file is read; inline PEM wins when both are set`
@@ -1598,52 +1770,97 @@
       - 検査 TST-1200 `test/admin-audit-query.test.ts`
   - **REQ-153 AMATE を配備し、点検し、外のサービスにつなぐ道具（管理の CLI。配備先の箱・鍵の置き場・送り手を整え、つながるかを確かめる）**（上流）
     - 面: `outbound-host:fly.io`、`outbound-host:resend.com`、`outbound-host:token.actions.githubusercontent.com`、`spawn:/bin/sh`、`spawn:aws`、`spawn:cloudflared`、`spawn:docker`、`spawn:npm`、`spawn:taskkill`
-    - PRM-1029 DOCKER_HOST が unix:// と読める file の道なら、hostDockerSocket はその道と file の group の id を返す。file を消した後は「cannot read the Docker socket」で断り、DOCKER_HOST が tcp://localhost:2375 なら「requires a Unix Docker socket」で断る（上流）—— 変異 0 本
+    - PRM-1029 DOCKER_HOST が unix:// と読める file の道なら、hostDockerSocket はその道と file の group の id を返す。file を消した後は「cannot read the Docker socket」で断り、DOCKER_HOST が tcp://localhost:2375 なら「requires a Unix Docker socket」で断る（上流）—— 変異 4 本
       - 検査 TST-2783 `cli/test/docker-socket.test.ts` `Docker socket group uses the configured host path without platform-specific commands`
-    - PRM-1031 Fly の API が FLY_SANDBOX_API_TOKEN に 404 を返すと、flySandboxTokenPreflight は「fly apps create acme-sandboxes --org personal」と「fly tokens create deploy -a acme-sandboxes」を含む文で断る。200 を返すと「FLY_SANDBOX_API_TOKEN ok」と出し、鍵が無ければ何も出さず、求めも送らない（上流）—— 変異 0 本
+    - PRM-1031 Fly の API が FLY_SANDBOX_API_TOKEN に 404 を返すと、flySandboxTokenPreflight は「fly apps create acme-sandboxes --org personal」と「fly tokens create deploy -a acme-sandboxes」を含む文で断る。200 を返すと「FLY_SANDBOX_API_TOKEN ok」と出し、鍵が無ければ何も出さず、求めも送らない（上流）—— 変異 6 本
       - 検査 TST-2786 `cli/test/preflight.test.ts` `fly sandbox preflight fails with the exact fix when the token cannot reach the app`
       - 検査 TST-2787 `cli/test/preflight.test.ts` `fly sandbox preflight passes a live token and skips when no token is present`
-    - PRM-1035 QM_DEPLOY_PROGRESS_FILE と QM_DEPLOY_PROGRESS_TOKEN attempt-unique-token があると、AWS の候補の配備は、最後の update-service までの標本を公開しないで書く。成功すると次の標本は公開になり、file は phase monitoring・その token・orgId・各サービスの task definition を持ち、mode は 0600 になる。file がある間の配備は「must not already exist」で断り、AWS を呼ばない。file を消した後の配備は ecs update-service を走らせず、token をまた書く。移行か更新が失敗すると配備は断られ、file は書かれない。相対の道・空の token・空の道・候補の無い配備は「deployment progress requires」で断り、AWS を呼ばない（上流）—— 変異 0 本
+    - PRM-1035 QM_DEPLOY_PROGRESS_FILE と QM_DEPLOY_PROGRESS_TOKEN attempt-unique-token があると、AWS の候補の配備は、最後の update-service までの標本を公開しないで書く。成功すると次の標本は公開になり、file は phase monitoring・その token・orgId・各サービスの task definition を持ち、mode は 0600 になる。file がある間の配備は「must not already exist」で断り、AWS を呼ばない。file を消した後の配備は ecs update-service を走らせず、token をまた書く。移行か更新が失敗すると配備は断られ、file は書かれない。相対の道・空の token・空の道・候補の無い配備は「deployment progress requires」で断り、AWS を呼ばない（上流）—— 変異 18 本
       - 検査 TST-2791 `cli/test/aws.test.ts` `AWS candidate deployment progress receipt: `
       - 検査 TST-2792 `cli/test/aws.test.ts` `AWS deployment progress rejects invalid options before AWS calls`
-    - PRM-1039 botName straylight と orgName Acme Corp があると、orgEnv の core の env は ORG_BRAND_SELF_LABEL straylight・ORG_BRAND_ORG_NAME Acme Corp・AUTH_BRAND_NAME straylight を持つ。botName と orgName が無いと、orgEnv の core の env は この 3 つのどれも持たない。botName と orgName があると、services に core と auth がある設定の Fly の core の toml は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、services が core だけの例の設定の Fly の core の toml は、ORG_BRAND_SELF_LABEL も AUTH_BRAND_NAME も持たない。botName と orgName があると、AWS の core の task の env は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、ORG_BRAND_SELF_LABEL を持たない。botName と orgName があると、docker の core の env は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、ORG_BRAND_SELF_LABEL も AUTH_BRAND_NAME も持たない。botName と orgName があっても、orgEnv の egress-proxy の env と AWS の egress-proxy の env は ORG_BRAND_SELF_LABEL を持たない。orgId acme の設定の AWS の core の env は ORG_ID acme を持つ（上流）—— 変異 0 本
+    - PRM-1039 botName straylight と orgName Acme Corp があると、orgEnv の core の env は ORG_BRAND_SELF_LABEL straylight・ORG_BRAND_ORG_NAME Acme Corp・AUTH_BRAND_NAME straylight を持つ。botName と orgName が無いと、orgEnv の core の env は この 3 つのどれも持たない。botName と orgName があると、services に core と auth がある設定の Fly の core の toml は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、services が core だけの例の設定の Fly の core の toml は、ORG_BRAND_SELF_LABEL も AUTH_BRAND_NAME も持たない。botName と orgName があると、AWS の core の task の env は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、ORG_BRAND_SELF_LABEL を持たない。botName と orgName があると、docker の core の env は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、ORG_BRAND_SELF_LABEL も AUTH_BRAND_NAME も持たない。botName と orgName があっても、orgEnv の egress-proxy の env と AWS の egress-proxy の env は ORG_BRAND_SELF_LABEL を持たない。orgId acme の設定の AWS の core の env は ORG_ID acme を持つ（上流）—— 変異 13 本
       - 検査 TST-2801 `cli/test/fly-derive.test.ts` `brand env reaches core as ORG_BRAND_* and AUTH_BRAND_NAME, and only when configured`
       - 検査 TST-2802 `cli/test/fly-derive.test.ts` `a configured bot identity lands in the derived core fly toml`
       - 検査 TST-2803 `cli/test/aws.test.ts` `a configured bot identity lands in the AWS core task env and only there`
       - 検査 TST-2804 `cli/test/aws.test.ts` `AWS environment derives identity, public URLs, private wiring, and MicroVM coordinates`
       - 検査 TST-2805 `cli/test/auth-broker.test.ts` `a configured botName brands the docker core env, including the sign-in pages`
-    - PRM-1040 securityScreenEnv は、securityScreen が無ければ SECURITY_SCREEN off、mode の off・observe・enforce だけなら SECURITY_SCREEN をその mode にする。classifier proxy の無い provider と、classifier proxy の無い SECURITY_SCREEN_PROXY_TOKEN の秘密は断る。backend off は SECURITY_SCREEN off として読み、backend model・allPostures・rollout は「retired」で断る。mode enforce と classifier proxy・provider fixture・endpoint、secretEnv.core の SECURITY_SCREEN_PROXY_TOKEN の秘密があると、securityScreenEnv は SECURITY_SCREEN enforce・SECURITY_SCREEN_CLASSIFIER proxy・その provider と endpoint になる。env.core の SECURITY_SCREEN_PROXY_ENDPOINT か SECURITY_SCREEN_PROXY_TOKEN、secretEnv.core の SECURITY_SCREEN_PROXY_ENDPOINT、secretEnv.slack の SECURITY_SCREEN_CLASSIFIER を併せて書いた設定は「managed by securityScreen」で断り、secretEnv.slack の SECURITY_SCREEN_PROXY_TOKEN は core にしか送れないとして断る。AWS では、core の env が分類器・provider・endpoint を持ち、egress-proxy の env は SECURITY_SCREEN_ の変数を持たず、core の task definition の SECURITY_SCREEN_ の秘密は ARN からの SECURITY_SCREEN_PROXY_TOKEN だけになる（上流）—— 変異 0 本
+    - PRM-1040 securityScreenEnv は、securityScreen が無ければ SECURITY_SCREEN off、mode の off・observe・enforce だけなら SECURITY_SCREEN をその mode にする。classifier proxy の無い provider と、classifier proxy の無い SECURITY_SCREEN_PROXY_TOKEN の秘密は断る。backend off は SECURITY_SCREEN off として読み、backend model・allPostures・rollout は「retired」で断る。mode enforce と classifier proxy・provider fixture・endpoint、secretEnv.core の SECURITY_SCREEN_PROXY_TOKEN の秘密があると、securityScreenEnv は SECURITY_SCREEN enforce・SECURITY_SCREEN_CLASSIFIER proxy・その provider と endpoint になる。env.core の SECURITY_SCREEN_PROXY_ENDPOINT か SECURITY_SCREEN_PROXY_TOKEN、secretEnv.core の SECURITY_SCREEN_PROXY_ENDPOINT、secretEnv.slack の SECURITY_SCREEN_CLASSIFIER を併せて書いた設定は「managed by securityScreen」で断り、secretEnv.slack の SECURITY_SCREEN_PROXY_TOKEN は core にしか送れないとして断る。AWS では、core の env が分類器・provider・endpoint を持ち、egress-proxy の env は SECURITY_SCREEN_ の変数を持たず、core の task definition の SECURITY_SCREEN_ の秘密は ARN からの SECURITY_SCREEN_PROXY_TOKEN だけになる（上流）—— 変異 17 本
       - 検査 TST-2806 `cli/test/config.test.ts` `screening defaults off and the model classifier needs no proxy settings`
       - 検査 TST-2807 `cli/test/config.test.ts` `securityScreen owns its derived environment and keeps its token on core`
       - 検査 TST-2808 `cli/test/config.test.ts` `proxy deployment rendering names the mode and classifier`
       - 検査 TST-2809 `cli/test/aws.test.ts` `AWS routes security screen proxy configuration and its token only to core`
-    - PRM-1041 例の設定から作る Fly の core の toml は、primary_region ord・FLY_ORG example-org・PI_MODEL example-model・QM_DEPLOYMENT_ID qm-v2:example-org:example:example-stack を持ち、OIDC_ALLOWED_EMAIL_DOMAIN も OIDC_AUTH_ENDPOINT も持たない（上流）—— 変異 0 本
+    - PRM-1041 例の設定から作る Fly の core の toml は、primary_region ord・FLY_ORG example-org・PI_MODEL example-model・QM_DEPLOYMENT_ID qm-v2:example-org:example:example-stack を持ち、OIDC_ALLOWED_EMAIL_DOMAIN も OIDC_AUTH_ENDPOINT も持たない（上流）—— 変異 5 本
       - 検査 TST-2810 `cli/test/fly-derive.test.ts` `derived Fly configs contain only the deployment's region, org, sandbox, and sign-in policy`
-    - PRM-1061 syncDeploymentLayer は、FLY_BIN を偽の fly に向けて走らせると、その偽物を引数 ["status", "-a", "acme-core", "--json"] で呼ぶ。（上流）—— 変異 0 本
+    - PRM-1061 syncDeploymentLayer は、FLY_BIN を偽の fly に向けて走らせると、その偽物を引数 ["status", "-a", "acme-core", "--json"] で呼ぶ。（上流）—— 変異 1 本
       - 検査 TST-2881 `cli/test/deployment-layer-fly.test.ts` `fly sync carries the exact bundle in bounded exec arguments`
-    - PRM-1070 `QM_AWS_ROLLOUT_DEADLINE_MS = "50"` で、偽の AWS の `ecs describe-tasks` が移行の task をずっと `RUNNING` と返す（`runningPolls` が `1e9`）とき、`awsMigrateCandidate` は `/task\/canary is still RUNNING and was left running/` で断り、そのとき記録に `ecs stop-task` は無く、`ecs deregister-task-definition` と `dynamodb delete-item` は有る。`QM_AWS_LEASE_RENEW_MS = "10"` で、`transientFailedTaskPolls` を `3` にして作った試験の状態つきの偽の AWS（更新の後の最初の 3 回の service の問い合わせが、task の一時的な失敗を返す）と、digest を出す偽の `docker` に対して動かした `awsUp` は、`dynamodb delete-item` より前に `dynamodb update-item --table-name acme-qm-deploy-locks --key {"lockKey":{"S":"deploy"}} --update-expression SET expiresAt = :expiresAt --condition-expression holder = :holder` を記録に残す。`QM_AWS_LEASE_RENEW_MS = "5"` で、本体が 40 ms 待ち、update-item が `ConditionalCheckFailedException` で失敗する `withAwsLease` は、`"deploy" lease in acme-qm-deploy-locks was taken over by another QM operation` と警告し、`dynamodb update-item` は 1 回だけ記録に残る。（上流）—— 変異 0 本
+    - PRM-1070 `QM_AWS_ROLLOUT_DEADLINE_MS = "50"` で、偽の AWS の `ecs describe-tasks` が移行の task をずっと `RUNNING` と返す（`runningPolls` が `1e9`）とき、`awsMigrateCandidate` は `/task\/canary is still RUNNING and was left running/` で断り、そのとき記録に `ecs stop-task` は無く、`ecs deregister-task-definition` と `dynamodb delete-item` は有る。`QM_AWS_LEASE_RENEW_MS = "10"` で、`transientFailedTaskPolls` を `3` にして作った試験の状態つきの偽の AWS（更新の後の最初の 3 回の service の問い合わせが、task の一時的な失敗を返す）と、digest を出す偽の `docker` に対して動かした `awsUp` は、`dynamodb delete-item` より前に `dynamodb update-item --table-name acme-qm-deploy-locks --key {"lockKey":{"S":"deploy"}} --update-expression SET expiresAt = :expiresAt --condition-expression holder = :holder` を記録に残す。`QM_AWS_LEASE_RENEW_MS = "5"` で、本体が 40 ms 待ち、update-item が `ConditionalCheckFailedException` で失敗する `withAwsLease` は、`"deploy" lease in acme-qm-deploy-locks was taken over by another QM operation` と警告し、`dynamodb update-item` は 1 回だけ記録に残る。（上流）—— 変異 8 本
       - 検査 TST-2930 `cli/test/aws.test.ts` `AWS migration polls a long-running task to its deadline without stopping it`
       - 検査 TST-2931 `cli/test/aws.test.ts` `AWS up renews the deploy lease with a holder-conditioned update while it runs`
       - 検査 TST-2932 `cli/test/aws.test.ts` `a lease renewal that loses the holder condition warns loudly and stops renewing`
-    - PRM-1071 `loadConfigAt` は、`target: "fly"`、`appPrefix: "qm"`、`region: "sjc"`、`flyOrg: "personal"`、`imageFrom: "qm"`、`deployAppPrefix: "qm-d"` を、設定の上に `"qm"`、`"sjc"`、`"personal"`、`"qm"`、`"qm-d"` として読む。（上流）—— 変異 0 本
+    - PRM-1071 `loadConfigAt` は、`target: "fly"`、`appPrefix: "qm"`、`region: "sjc"`、`flyOrg: "personal"`、`imageFrom: "qm"`、`deployAppPrefix: "qm-d"` を、設定の上に `"qm"`、`"sjc"`、`"personal"`、`"qm"`、`"qm-d"` として読む。（上流）—— 変異 5 本
       - 検査 TST-2933 `cli/test/config.test.ts` `model, skills, and the fly keys parse onto the config`
-    - PRM-1072 `awsWorkloadArchitecture` は、`aws.services` の欄が `{}` のとき、`core` と `egress-proxy` には `"amd64"`、`linear` には `"arm64"` を返し、明示した `"arm64"` か `"amd64"` は書いたとおりに返す。`core` の `renderTaskDefinition` は、`awslogs-group` を `"/ecs/acme-core"`、`stopTimeout` を `60`（排水 `"90000"` で `120`、`""` で `60`、`/SHUTDOWN_DRAIN_MS=90001/` と `/SHUTDOWN_DRAIN_MS=soon/` で断る）、`cpuArchitecture` を `"X86_64"`、`executionRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-task-execution"`、`taskRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-core-task"` にする。書いた `logGroup: "/ecs/legacy-core"` と `stopTimeout: 120` はそのとおりに出す（排水 `"100000"` でも `120`）。`"repo:latest"` は `/must be pinned by digest/` で断る。（上流）—— 変異 0 本
+    - PRM-1072 `awsWorkloadArchitecture` は、`aws.services` の欄が `{}` のとき、`core` と `egress-proxy` には `"amd64"`、`linear` には `"arm64"` を返し、明示した `"arm64"` か `"amd64"` は書いたとおりに返す。`core` の `renderTaskDefinition` は、`awslogs-group` を `"/ecs/acme-core"`、`stopTimeout` を `60`（排水 `"90000"` で `120`、`""` で `60`、`/SHUTDOWN_DRAIN_MS=90001/` と `/SHUTDOWN_DRAIN_MS=soon/` で断る）、`cpuArchitecture` を `"X86_64"`、`executionRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-task-execution"`、`taskRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-core-task"` にする。書いた `logGroup: "/ecs/legacy-core"` と `stopTimeout: 120` はそのとおりに出す（排水 `"100000"` でも `120`）。`"repo:latest"` は `/must be pinned by digest/` で断る。（上流）—— 変異 15 本
       - 検査 TST-2934 `cli/test/config-aws.test.ts` `AWS built-in architecture defaults match published images and retain explicit choices`
       - 検査 TST-2935 `cli/test/aws.test.ts` `AWS renders adopted logGroup and stopTimeout pins; the defaults stay derived`
       - 検査 TST-2936 `cli/test/aws.test.ts` `AWS task definitions are digest-pinned and route only computed secrets`
-    - PRM-1073 `model` が `"anthropic/claude-sonnet-4-5"` のとき、`serviceEnvironment` は `core` の `PI_MODEL` を `"anthropic/claude-sonnet-4-5"` にする。`exampleFlyConfig()` の `core` について、`derivedTomlFor` は `PI_MODEL = "example-model"` を含む。`model: "claude-opus-4-8"` の配備では、`plan` が `PI_MODEL` を出す。（上流）—— 変異 0 本
+    - PRM-1073 `model` が `"anthropic/claude-sonnet-4-5"` のとき、`serviceEnvironment` は `core` の `PI_MODEL` を `"anthropic/claude-sonnet-4-5"` にする。`exampleFlyConfig()` の `core` について、`derivedTomlFor` は `PI_MODEL = "example-model"` を含む。`model: "claude-opus-4-8"` の配備では、`plan` が `PI_MODEL` を出す。（上流）—— 変異 3 本
       - 検査 TST-2937 `cli/test/aws.test.ts` `AWS core receives the configured model and virtual-service environment`
       - 検査 TST-2938 `cli/test/fly-derive.test.ts` `derived Fly configs contain only the deployment's region, org, sandbox, and sign-in policy`
       - 検査 TST-2939 `cli/test/layer-wiring.test.ts` `model → PI_MODEL and host ports follow the offset map (core API+0, core front door+2, egress proxy+4)`
-    - PRM-1075 source `{ repo: "https://github.com/acme/qm", branch: "main" }` で作った配備では、`core` の `renderServiceEnv` は、`RENDER_DEPLOY_REPO` を `config.render.source.repo`、`RENDER_DEPLOY_BRANCH` をその source の branch `"main"` にする。`appRegion` が `undefined` のときは、`RENDER_APP_REGION` を `config.render.region` にする。同じ配備（`render.region` は `"oregon"`）で `appRegion` が `"oregon"`、`"ohio"`、`"virginia"`、`"frankfurt"`、`"singapore"` のときは、`RENDER_APP_REGION` をその値、`RENDER_REGION` を `"oregon"` にし、`reports` には `RENDER_APP_REGION` を渡さない。`loadConfigAt` は、`"us-east-1"`、`"Virginia"`、`""`、`null`、`3`、`{}` を `/render.appRegion must be a Render region/` で断る。`config.render.source` を `{ repo: "https://github.com/acme/qm", branch: "render-test" }` にした配備で `up` した後、`srv-acme-core` は `RENDER_DEPLOY_REPO` が `"https://github.com/acme/qm"`、`RENDER_DEPLOY_BRANCH` が `"render-test"` になる。その雛形の `render.region` が `"oregon"` の配備で、`up` の後に `config.render.appRegion` を `"virginia"` にしてもう一度 `up` すると、`srv-acme-core` は `RENDER_APP_REGION` が `"virginia"`、`RENDER_REGION` が `"oregon"` になる。（上流）—— 変異 0 本
+    - PRM-1075 source `{ repo: "https://github.com/acme/qm", branch: "main" }` で作った配備では、`core` の `renderServiceEnv` は、`RENDER_DEPLOY_REPO` を `config.render.source.repo`、`RENDER_DEPLOY_BRANCH` をその source の branch `"main"` にする。`appRegion` が `undefined` のときは、`RENDER_APP_REGION` を `config.render.region` にする。同じ配備（`render.region` は `"oregon"`）で `appRegion` が `"oregon"`、`"ohio"`、`"virginia"`、`"frankfurt"`、`"singapore"` のときは、`RENDER_APP_REGION` をその値、`RENDER_REGION` を `"oregon"` にし、`reports` には `RENDER_APP_REGION` を渡さない。`loadConfigAt` は、`"us-east-1"`、`"Virginia"`、`""`、`null`、`3`、`{}` を `/render.appRegion must be a Render region/` で断る。`config.render.source` を `{ repo: "https://github.com/acme/qm", branch: "render-test" }` にした配備で `up` した後、`srv-acme-core` は `RENDER_DEPLOY_REPO` が `"https://github.com/acme/qm"`、`RENDER_DEPLOY_BRANCH` が `"render-test"` になる。その雛形の `render.region` が `"oregon"` の配備で、`up` の後に `config.render.appRegion` を `"virginia"` にしてもう一度 `up` すると、`srv-acme-core` は `RENDER_APP_REGION` が `"virginia"`、`RENDER_REGION` が `"oregon"` になる。（上流）—— 変異 12 本
       - 検査 TST-2945 `cli/test/render-services.test.ts` `Render uses Git builds for all services and rejects image overrides`
       - 検査 TST-2946 `cli/test/render-services.test.ts` `Render appRegion accepts supported regions without changing the core region`
       - 検査 TST-2947 `cli/test/render-up.test.ts` `Render appRegion changes the app creation default without moving deployment resources`
       - 検査 TST-2948 `cli/test/render-up.test.ts` `Render builds QM services and MinIO from Git`
-    - PRM-1077 `imageFromStack` の設定（`imageFrom` は `"qm"`）の `core` について、`derivedTomlFor` は `app = "beta-core"`、`ORG_ID = "beta"`、`PUBLIC_WEB_URL = "https://beta-core.fly.dev"`、`STACK_MARKER = "beta-sandboxes"` を含む。（上流）—— 変異 0 本
+    - PRM-1077 `imageFromStack` の設定（`imageFrom` は `"qm"`）の `core` について、`derivedTomlFor` は `app = "beta-core"`、`ORG_ID = "beta"`、`PUBLIC_WEB_URL = "https://beta-core.fly.dev"`、`STACK_MARKER = "beta-sandboxes"` を含む。（上流）—— 変異 5 本
       - 検査 TST-2953 `cli/test/fly-derive.test.ts` `an imageFrom stack reuses the reference images and overrides only its own keys`
-    - PRM-1079 `imageFromStack` の設定の `core` について、`derivedTomlFor` は `size = "shared-cpu-2x"` と `memory = "4gb"` を持つ `[[vm]]` を含み、`performance-2x` を含まない。（上流）—— 変異 0 本
+    - PRM-1079 `imageFromStack` の設定の `core` について、`derivedTomlFor` は `size = "shared-cpu-2x"` と `memory = "4gb"` を持つ `[[vm]]` を含み、`performance-2x` を含まない。（上流）—— 変異 2 本
       - 検査 TST-2955 `cli/test/fly-derive.test.ts` `a vms override rewrites the core [[vm]] size/memory`
+    - PRM-1412 `aws.services.core.desiredCount` が 2 のとき、`awsUp` は ECS のサービスを 2 タスクにし、`awsCheckLive` は、サービスが 1 タスクになっていると失敗する。CLI は `desiredCount` が `0`・`-1`・`1.5`・`"2"` の file を断る。（AMATE）—— 変異 3 本
+      - 検査 TST-3505 `cli/test/aws.test.ts` `AWS up scales services to the configured desired count and live check flags drift from it`
+      - 検査 TST-3506 `cli/test/config-aws.test.ts` `AWS validates service desired counts and adopted target groups`
+      - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1413 `awsUp` が本体をソースから作るとき、`aws.services.core.buildArgs` の各項目を Docker のビルドに `--build-arg` で渡し、`aws.services.core.dockerfile` の file で作る。（AMATE）—— 変異 2 本
+      - 検査 TST-3507 `cli/test/aws.test.ts` `AWS source builds honor configured build args and record git provenance`
+      - 検査 TST-3508 `cli/test/aws.test.ts` `AWS source builds honor a per-service dockerfile override and stamp GIT_SHA, suffixed -dirty on a dirty checkout`
+      - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1419 AWS の動いている環境の点検は、失敗した確かめを `QM_AWS_LIVE_PROBE_POLL_MS` ごとに、`QM_AWS_LIVE_PROBE_DEADLINE_MS` が過ぎるまで繰り返し、過ぎたらその確かめの失敗で終わる。入れなければ、5 秒ごとに 2 分間繰り返す。（AMATE）—— 変異 4 本
+      - 検査 TST-3514 `cli/test/aws.test.ts` `AWS live check retries a failing probe every QM_AWS_LIVE_PROBE_POLL_MS until QM_AWS_LIVE_PROBE_DEADLINE_MS`
+      - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1420 AWS でのマイグレーションは、そのタスクが動いている間、状態を `QM_AWS_ROLLOUT_POLL_MS` ごとに尋ね、これが入っていなければ 5 秒ごとに尋ねる。（AMATE）—— 変異 2 本
+      - 検査 TST-3515 `cli/test/aws.test.ts` `AWS migration asks after its task every QM_AWS_ROLLOUT_POLL_MS, or every 5 seconds when it is unset`
+      - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1421 `awsUp` は、データベースを戻せる最も新しい時刻が `QM_AWS_DB_MAX_RESTORE_LAG_MS`、入っていなければ 10 分より古いと配備を断り、そうでなければ配備する（8 分と 12 分の古さを、上限 5 分・60 分・未設定で確かめた）。（AMATE）—— 変異 4 本
+      - 検査 TST-3516 `cli/test/aws.test.ts` `AWS up accepts a restore point as old as QM_AWS_DB_MAX_RESTORE_LAG_MS allows, 10 minutes when it is unset`
+      - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1422 Docker 向けに出す計画で、本体のホスト側のポートは `QM_BASE_PORT` になり、これも `basePort` も入っていなければ 8080 になる。（上流）—— 変異 2 本
+      - 検査 TST-2939 `cli/test/layer-wiring.test.ts` `model → PI_MODEL and host ports follow the offset map (core API+0, core front door+2, egress proxy+4)`
+      - 検査 TST-3517 `cli/test/layer-wiring.test.ts` `QM_BASE_PORT overrides the host port base for one run`
+    - PRM-1423 `qm sync` が配備の層を Fly の本体に送るとき、`FLY_API_TOKEN` を bearer トークンにしてその要求を認証する。（上流）—— 変異 2 本
+      - 検査 TST-2881 `cli/test/deployment-layer-fly.test.ts` `fly sync carries the exact bundle in bounded exec arguments`
+    - PRM-1424 Render では、本体がファイルの置き場に入るための秘密は、MinIO のサービスが持つ `QM_STORAGE_SECRET_KEY` と同じ値であり、途中で止まった配備を続けても、この値は変わらない。（上流）—— 変異 2 本
+      - 検査 TST-3518 `cli/test/render-up.test.ts` `Render creates one project and wires MinIO credentials, URLs, Postgres, and repeat deployments`
+      - 検査 TST-3519 `cli/test/render-recovery.test.ts` `Render resumes a suspended service with a no-op command and keeps its credentials across an interrupted resume`
+    - PRM-1425 AWS では、`env.core` と `env.slack` のどちらも本体の環境変数に届き、同じ名前があれば `env.core` が勝つ。CLI は、`env` に知らないサービスの項目がある file を断る。（AMATE）—— 変異 3 本
+      - 検査 TST-2937 `cli/test/aws.test.ts` `AWS core receives the configured model and virtual-service environment`
+      - 検査 TST-2949 `cli/test/config.test.ts` `env (per-service) and imageOverrides validate by service name`
+      - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1426 AWS では、`secretEnv.core` と `secretEnv.slack` の各項目が、書いた環境変数の名前で、Secrets Manager への参照として本体のタスクに届き、保管先の秘密の名前が違っていてもそうなる。CLI は、知らないサービス、どちらかの側の環境変数の形でない名前、文字でない値、`PORT` を断る。（AMATE）—— 変異 6 本
+      - 検査 TST-3520 `cli/test/aws.test.ts` `AWS renders config secretEnv extras and aliases as Secrets Manager references`
+      - 検査 TST-3521 `cli/test/config.test.ts` `secretEnv (per-service) validates service keys, env-var names, and managed ports`
+      - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1427 AWS では、プラグインのタスクは、本体の住所と署名の秘密、書いた `secrets`（`required` が false のものは、その秘密があるときだけ）を受け取る。`coreAccess` が false なら、本体の住所も署名の秘密も受け取らない。（AMATE）—— 変異 6 本
+      - 検査 TST-3522 `cli/test/aws.test.ts` `AWS renders third-party plugins as private ECS workloads with scoped secrets`
+      - 検査 TST-3523 `cli/test/aws.test.ts` `AWS coreless workloads receive no core endpoint or source-auth secret`
+      - 検査 TST-3524 `cli/test/aws.test.ts` `AWS routes optional plugin secrets only when the secret exists`
+      - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1429 Docker 向けの計画で、`image` のあるプラグインはそこから取得し、`plugins/<name>/Dockerfile` だけがあるプラグインは作る。CLI は、`image` が空、`name` が `core` かほかと同じ、`coreAccess` が `"no"`、`coreAccess` が false なのに `CORE_API_URL` か `CORE_SIGNING_SECRET` を入れたプラグインを断る。（上流）—— 変異 7 本
+      - 検査 TST-3526 `cli/test/layer-wiring.test.ts` `source + image plugins both appear in the plan`
+      - 検査 TST-3527 `cli/test/config.test.ts` `plugins: image is OPTIONAL (source plugins); env attaches to either; bad image rejected`
+    - PRM-1430 `sandbox.env` と、`sandbox.secretEnv` で名指した秘密は、`FLY_RESIDENT_ENV_<名前>` として本体に届き、名指した秘密に値が無ければ、代わりに無いと知らせる。`local` のとき `sandbox.image` は `LOCAL_SANDBOX_IMAGE` として本体に届く。`sandbox` の塊が無ければ何も足さない。（上流）—— 変異 5 本
+      - 検査 TST-3528 `cli/test/config.test.ts` `sandbox.env (literals) + sandbox.secretEnv (resolved) become FLY_RESIDENT_ENV_<KEY>`
+      - 検査 TST-3529 `cli/test/config.test.ts` `no sandbox block → no injected env, lenient undefined app`
+      - 検査 TST-3530 `cli/test/config.test.ts` `docker accepts an explicit local sandbox image without Fly coordinates`
   - **REQ-154 使われ方の計測（画面と AI の使われ方を、PostHog に送って数える）**（上流）
     - 面: `env:WEB_UI_ANALYTICS`
     - PRM-451 利用の分析の鍵がなければ、core は分析を送らない。鍵があれば、app の公開と人の会話の返信の終わりを、決まったイベントのフィールドの横に会社・人・重複排除の印だけを運び、返信や app の文は載せずに報告し、リダイレクトを断り、送信に失敗しても公開や返信を失敗させず、自動化・AI どうし・停止・未完了・抑止された実行、再試行される失敗、実行がまだ続いているあいだの古いリースでの完了には何も送らない（上流、retired）—— 変異 0 本
@@ -1656,10 +1873,10 @@
       - 検査 TST-3378 `plugins/web-ui/test/analytics-config.test.ts`
   - **REQ-155 エラーの報告（core・各 plugin・画面で起きた失敗を、Sentry に送る）**（上流）
     - 面: `dependency:@sentry/browser`、`dependency:@sentry/node`
-    - PRM-1038 browserErrorConfig は、SENTRY_DSN だけなら何も返さない。SENTRY_BROWSER_DSN https://public@sentry.example.com/1 と GIT_SHA abc1234 なら、その DSN と release abc1234 を返し、tracesSampleRate は持たない。壊れた DSN・http の DSN・秘密を持つ DSN・公開の鍵の無い DSN・project でない道の DSN・query か fragment を持つ DSN は「public HTTPS DSN」で断る。SENTRY_BROWSER_TRACES_SAMPLE_RATE の 0.1 は 0.1 になり、2・-1・nope・空は付けない（上流）—— 変異 0 本
+    - PRM-1038 browserErrorConfig は、SENTRY_DSN だけなら何も返さない。SENTRY_BROWSER_DSN https://public@sentry.example.com/1 と GIT_SHA abc1234 なら、その DSN と release abc1234 を返し、tracesSampleRate は持たない。壊れた DSN・http の DSN・秘密を持つ DSN・公開の鍵の無い DSN・project でない道の DSN・query か fragment を持つ DSN は「public HTTPS DSN」で断る。SENTRY_BROWSER_TRACES_SAMPLE_RATE の 0.1 は 0.1 になり、2・-1・nope・空は付けない（上流）—— 変異 16 本
       - 検査 TST-2798 `plugins/web-ui/test/browser-errors.test.ts` `browser config is opt-in and does not expose a backend secret DSN`
       - 検査 TST-2799 `plugins/web-ui/test/browser-timing.test.ts` `browser trace sampling is opt-in, bounded, and omitted when zero`
-    - PRM-1103 SENTRY_TRACES_SAMPLE_RATE を持たない試験の process の env を引き継ぎ、SENTRY_DSN を試験の受け口に向けて TRACED_REQUESTS を走らせる報告の run は、試験が SENTRY_TRACES_SAMPLE_RATE を足さないとき、"5" を足すとき、"0" を足すときのどれでも、code 0 で終わり、受け口には transaction が 0 件、誤りの event が 3 件届く。（AMATE）—— 変異 0 本
+    - PRM-1103 SENTRY_TRACES_SAMPLE_RATE を持たない試験の process の env を引き継ぎ、SENTRY_DSN を試験の受け口に向けて TRACED_REQUESTS を走らせる報告の run は、試験が SENTRY_TRACES_SAMPLE_RATE を足さないとき、"5" を足すとき、"0" を足すときのどれでも、code 0 で終わり、受け口には transaction が 0 件、誤りの event が 3 件届く。（AMATE）—— 変異 4 本
       - 検査 TST-3091 `test/error-reporting.test.ts` `tracing is off unless a valid sample rate is configured; errors still report`
       - 検査 TST-3092 `test/error-reporting.test.ts`
   - **REQ-166 監査の行を書く（どの操作を残し、書けなかった行をどう見せるか）**（AMATE、retired）
@@ -1705,23 +1922,32 @@
   - **REQ-200 起動の道具は、web-ui を建ててから core を起こし、core が /healthz に答えるのを上限の秒まで待ってから公開の口を待ち、無い Sentry・Slack の鍵は無しで起こすと言う**（AMATE）
   - **REQ-201 公開の道具は、サインインを求めない口を tailnet に出さない**（AMATE）
   - **REQ-208 AMATE の本体は、env で決める設定が入っていないとき、決めた既定の値で動く**（上流）
-    - PRM-1052 loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、ORG_ID が ""、" "、"\n"、"\t" のときに、ORG_ID を与えないときと同じ orgId を返す。（上流）—— 変異 0 本
+    - PRM-1052 loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、ORG_ID が ""、" "、"\n"、"\t" のときに、ORG_ID を与えないときと同じ orgId を返す。（上流）—— 変異 1 本
       - 検査 TST-2832 `test/config.test.ts` `an env set to nothing falls back to the default, because ?? does not catch the empty string`
     - PRM-1055 loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、DATA_DIR だけを ""、" "、"\n"、"\t" のそれぞれにすると dataDir に resolve("./data") を返し、SKILLS_SEED_DIR だけをその 4 つのそれぞれにすると skillsSeedDir に resolve("./skills-seed") を返す。productionEnv を与えずに呼んだ loadConfig は、pluginSkillDirs に env に応じて次の値を返す。
   - PLUGIN_SKILLS_DIRS "plugins/onboarding/skills, custom/skills" だけの env には [resolve("plugins/onboarding/skills"), resolve("custom/skills")]
   - PLUGIN_SKILLS_DIRS "0" だけの env には []
-  - この repository の根で走らせ、plugins の下で skills の dir を持つのが plugins/onboarding だけのとき、空の env {} には [resolve("plugins/onboarding/skills")]（上流）—— 変異 0 本
+  - この repository の根で走らせ、plugins の下で skills の dir を持つのが plugins/onboarding だけのとき、空の env {} には [resolve("plugins/onboarding/skills")]（上流）—— 変異 5 本
       - 検査 TST-2832 `test/config.test.ts` `an env set to nothing falls back to the default, because ?? does not catch the empty string`
       - 検査 TST-2840 `test/config.test.ts` `plugin skill directories can be overridden or disabled`
   - **REQ-209 AMATE の本体は、env で入れた設定の値を、その値のまま使う（数は数のまま）**（上流）
-    - PRM-1050 loadConfig は、DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok"、PORTER_DEPLOY_APPS_DOMAIN "apps.example.com"、PORTER_SANDBOX_IMAGE "localhost:5000/qm-sandbox:latest" を与えられ、PORTER_DEPLOY_RUNNER_IMAGE を与えられないとき、porterDeploy.runnerImage に "localhost:5000/qm-sandbox:latest" を返す。（上流）—— 変異 0 本
+    - PRM-1050 loadConfig は、DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok"、PORTER_DEPLOY_APPS_DOMAIN "apps.example.com"、PORTER_SANDBOX_IMAGE "localhost:5000/qm-sandbox:latest" を与えられ、PORTER_DEPLOY_RUNNER_IMAGE を与えられないとき、porterDeploy.runnerImage に "localhost:5000/qm-sandbox:latest" を返す。（上流）—— 変異 1 本
       - 検査 TST-2830 `test/config.test.ts` `the deploy runner image falls back to the sandbox image`
-    - PRM-1051 loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、AWS_SANDBOX_S3_PREFIX が " value\n" なら awsSandbox.s3Prefix に "value" を返し、"  " なら undefined を返す。（上流）—— 変異 0 本
+    - PRM-1051 loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、AWS_SANDBOX_S3_PREFIX が " value\n" なら awsSandbox.s3Prefix に "value" を返し、"  " なら undefined を返す。（上流）—— 変異 2 本
       - 検査 TST-2831 `test/config.test.ts` `every S3 identifier is read past the whitespace a secret store adds`
     - PRM-1056 loadConfig は、SMOLMACHINES_TOKEN "smk_test"、SMOLMACHINES_AUTOSTOP_SEC "900"、EGRESS_PROXY_URL "https://proxy.example.com"、SMOLMACHINES_SNAPSHOT_INTERVAL_SEC "300" と一緒に SMOLMACHINES_SNAPSHOT_S3_BUCKET "qm-home-snapshots" を与えると、smolmachinesSandbox.snapshotS3Bucket に "qm-home-snapshots" を返す。SMOLMACHINES_TOKEN "smk_test" だけを与えると undefined を返す。（上流、retired）—— 変異 0 本
+    - PRM-1408 `loadConfig` は、Render の地域を `RENDER_REGION` にする。公開したアプリの地域は、前後の空白を除いた `RENDER_APP_REGION`、入っていなければ Render の地域にし、どちらも無ければ `oregon` にする。（AMATE）—— 変異 3 本
+      - 検査 TST-3346 `test/config.test.ts`
+      - 検査 TST-3501 `test/config.test.ts` `Render app region defaults to the core region and accepts a separate creation region`
+    - PRM-1440 loadConfig は、S3_REGION の前後の空白を除いた値を使い、空白だけの値なら地域を未設定のままにする（AMATE）—— 変異 2 本
+      - 検査 TST-2831 `test/config.test.ts` `every S3 identifier is read past the whitespace a secret store adds`
+      - 検査 TST-3346 `test/config.test.ts`
+    - PRM-1444 パートナーチャットを設定した配備で、loadConfig は GENERIC_CHAT_LABEL を呼び名に、GENERIC_CHAT_MARK を印に使う。印が未設定なら付けず、SVG の path の値でない印（試したのはスクリプトを含む svg の要素）は断る（AMATE）—— 変異 4 本
+      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
+      - 検査 TST-3554 `test/generic-chat-surface.test.ts` `generic-chat config requires the url, secret and issuer together`
   - **REQ-212 AMATE の本体は、サンドボックスの基盤や Dropbox の口を選んだのにその秘密が無いと、無い秘密を名指して起動を断り、選んでいなければ求めない**（上流）
   - **REQ-214 配備の設定の file に型や範囲の外の値を書くと、cli はその欄を名指して読み込みを断り、正しい値なら通す**（上流）
-    - PRM-1078 `loadConfigAt` は `imageOverrides: { core: "ghcr.io/x:1" }` を書いたとおりに読む。`updateConfigStrings` は道 `imageOverrides` に対して `// deployment` を残し、渡された `registry.fly.io/acme-core@sha256:` の digest を `imageOverrides.core` に書く。`imageOverrides.core` が `"example.test/core:custom"` のとき、`renderConfigErrors` は `/remove imageOverrides/` を返す。（上流）—— 変異 0 本
+    - PRM-1078 `loadConfigAt` は `imageOverrides: { core: "ghcr.io/x:1" }` を書いたとおりに読む。`updateConfigStrings` は道 `imageOverrides` に対して `// deployment` を残し、渡された `registry.fly.io/acme-core@sha256:` の digest を `imageOverrides.core` に書く。`imageOverrides.core` が `"example.test/core:custom"` のとき、`renderConfigErrors` は `/remove imageOverrides/` を返す。（上流）—— 変異 4 本
       - 検査 TST-2945 `cli/test/render-services.test.ts` `Render uses Git builds for all services and rejects image overrides`
       - 検査 TST-2949 `cli/test/config.test.ts` `env (per-service) and imageOverrides validate by service name`
       - 検査 TST-2954 `cli/test/config.test.ts` `updateConfigStrings preserves JSONC while recording immutable service pins`
@@ -1794,6 +2020,8 @@
   - **REQ-278 web-ui の初回の歓迎の頁で、権限の足りない接続を繋ぎ直させ、外すのは本人が確かめてからにする**（上流）
     - PRM-623 ようこその部品の Gmail アプリの選択で、gmail.send を欠く Gmail の接続 ca_old は、Reconnect Gmail というラベルの有効なボタンと、Gmail は新しい権限が要るという表示を出す。押すと gmail のための /api/composio/authorize を POST し、/api/composio/connections を除く /api/composio/ の下にほかの POST はなく、ca_new が ca_old を置き換えると記録する。Disconnect を押して確認を断ると、20 ms 以内に /api/composio/connections を除く /api/composio/ の下に何も POST せず、確認すると ca_old のための /api/composio/disconnect を POST し、その後ボタンは Connect Gmail とラベルされる（上流）—— 変異 2 本
       - 検査 TST-2066 `plugins/web-ui/test/connection-reconnect.test.ts` `a connection missing configured permissions can be reconnected or disconnected`
+    - PRM-1369 歓迎の頁と接続の出来事は、分析の部品が読み込まれる前に起きた分も、読み込まれたあとに送られる。運ぶのは、型、案の番号と出どころ、つなぐ先の種類、始めた場所、失敗の理由という札と、重なりを防ぐ id だけ。分析を止めたあとは何も送らない。（上流）—— 変異 8 本
+      - 検査 TST-3442 `plugins/web-ui/test/product-analytics.test.ts` `welcome and connection events wait for the analytics module and carry only labels`
   - **REQ-279 プレイグラウンドの名の無い人は、接続と秘密の受け渡しの頁を使えない**（上流、retired）
     - PRM-624 PORTAL_PLAYGROUND=1 のとき、/ への HTML の訪問が作る匿名のセッションは、/connect/redeem/tok123、/connect/google/self-connect、/drop/tok123/form の HTML の GET と、/drop/tok123 への同一オリジンの POST に、playground に触れるメッセージつきで 403 を得る（AMATE、retired）—— 変異 0 本
   - **REQ-363 パートナーチャットから届く事象は、共有の秘密の署名が合い、時刻が古すぎないものだけを受ける**（上流）
@@ -1857,7 +2085,7 @@
       - 検査 TST-480 `test/monitor-poller.test.ts` `fire-time authz fails closed: a deactivated owner disarms the watch without running a turn`
 - 掛かる業務の節: REQ-17 外部サービスと鍵
   - **REQ-73 外部サービスの鍵を使う頼みは、持ち主だけが決められ、決まるのも期限切れになるのも 1 度だけ**（上流）
-    - PRM-112 鍵を使う頼みを認める・断るのは持ち主だけで、決まりは 1 度しか起きない（上流）—— 変異 0 本、升 GRD-1・GRD-2・GRD-4・GRD-5
+    - PRM-112 鍵を使う頼みを認める・断るのは持ち主だけで、決まりは 1 度しか起きない（上流）—— 変異 6 本、升 GRD-1・GRD-2・GRD-4・GRD-5
       - 検査 TST-481 `test/keychain-ask.test.ts` `approveAsk: same createGrant owner gate, audience from the record, single resolution`
       - 検査 TST-482 `test/keychain-ask.test.ts` `declineAsk is owner-gated and single-resolution`
     - PRM-113 期限の切れた頼みは読んだ時点で期限切れになり、知らせたと印を付けるまでは、知らせる頼みとして返され続け、見回りが 2 度動いても、知らせを出す処理は 1 度だけ呼ばれる（上流）—— 変異 1 本、升 GRD-1・GRD-2・GRD-7
@@ -1865,10 +2093,10 @@
       - 検査 TST-484 `test/keychain-ask.test.ts` `expiry sweep fires the resolution once and rides the scheduler tick`
 - 掛かる業務の節: REQ-17 外部サービスと鍵
   - **REQ-74 鍵の承認のカードは、持ち主でない人・外れた人・期限の切れた頼みに許しを出さず、頼みの出た場所にだけ届く**（上流）
-    - PRM-114 承認のカードは、持ち主でない人・外れた人・期限の切れた頼みに許しを出さず、1 回限りと拒否はその意味のまま残る（上流）—— 変異 0 本、升 GRD-1・GRD-2・GRD-4・GRD-5
+    - PRM-114 承認のカードは、持ち主でない人・外れた人・期限の切れた頼みに許しを出さず、1 回限りと拒否はその意味のまま残る（上流）—— 変異 5 本、升 GRD-1・GRD-2・GRD-4・GRD-5
       - 検査 TST-485 `test/keychain-approval-card.test.ts` `wrong owner, revoked membership, and expired requests never grant access`
       - 検査 TST-486 `test/keychain-approval-card.test.ts` `one-time and denial decisions keep their exact meaning`
-    - PRM-115 承認のカードは鍵の持ち主に届き、頼みの出た場所に届くのは、同じチャンネルの Slack から頼んだときだけで、ほかの人の DM には届かず、見る権限の無い会話の題名を出さない（上流）—— 変異 0 本、升 GRD-1・GRD-2
+    - PRM-115 承認のカードは鍵の持ち主に届き、頼みの出た場所に届くのは、同じチャンネルの Slack から頼んだときだけで、ほかの人の DM には届かず、見る権限の無い会話の題名を出さない（上流）—— 変異 5 本、升 GRD-1・GRD-2
       - 検査 TST-487 `test/keychain-approval-card.test.ts` `the card goes where the request came from, never to someone else's DM`
       - 検査 TST-488 `test/keychain-approval-card.test.ts` `approval labels use the owner's session title without exposing inaccessible titles`
 - 掛かる業務の節: REQ-17 外部サービスと鍵
@@ -1878,7 +2106,7 @@
       - 検査 TST-490 `test/oauth-consent-bridge.test.ts` `redeem refuses without a verified clicker (the portal's session gate)`
       - 検査 TST-491 `test/oauth-consent-bridge.test.ts` `a wrong-recipient click is refused, leaves the link usable, and reports whether they're already connected`
       - 検査 TST-492 `test/oauth-consent-bridge.test.ts` `an expired consent link reports an expiry status`
-    - PRM-117 同意のリンクは自分宛てにしか作れず、チャンネルから初めてつないでも、その接続はチャンネルに共有されない（上流）—— 変異 0 本、升 GRD-1・GRD-2
+    - PRM-117 同意のリンクは自分宛てにしか作れず、チャンネルから初めてつないでも、その接続はチャンネルに共有されない（上流）—— 変異 2 本、升 GRD-1・GRD-2
       - 検査 TST-493 `test/oauth-consent-bridge.test.ts` `connecting from a channel never re-grants a previously private connector`
       - 検査 TST-494 `test/oauth-consent-bridge.test.ts` `mint refuses naming anyone but the actor, and points at the self-connect page`
     - PRM-118 同意のリンクを作る口は同意用の印しか受け付けず、同意用の印で定期実行などの操作はできない（上流）—— 変異 1 本、升 GRD-1・GRD-5
@@ -1893,7 +2121,7 @@
     - PRM-122 会話の検索は、いま参加している人には、その人が入る前の発言も含めて当たりを返し、参加していない人と外された人には何も返さず、app の検索は、道具の結果を当たりに入らず、その人の会話の当たりだけを、題名・発言の番号・検索語を含む抜き出し・書いた人を付けて返し、空の検索語には何も返さない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-501 `test/session-search.test.ts` `session store: search follows current membership and identity`
       - 検査 TST-502 `test/session-search.test.ts` `app.searchSessions decorates hits with session metadata and enforces visibility`
-    - PRM-123 プロジェクトから外れた人は、その会話を 1 つずつ読むことも、検索で見つけることも、題名を変えることも、捨てることもできない（上流）—— 変異 0 本、升 GRD-1・GRD-2
+    - PRM-123 プロジェクトから外れた人は、その会話を 1 つずつ読むことも、検索で見つけることも、題名を変えることも、捨てることもできない（上流）—— 変異 4 本、升 GRD-1・GRD-2
       - 検査 TST-503 `test/session-metadata-authz.test.ts` `the single-session read applies the shared-chat membership check the session list applies`
       - 検査 TST-504 `test/session-metadata-authz.test.ts` `a dropped shared-chat member cannot discard or retitle a session they can no longer read`
     - PRM-124 チャンネルで始めた他の人の Web の会話は、そのチャンネルの人だけが続けられ、チャンネルの外の人と、自分だけの会話として名乗る人は断られる（上流）—— 変異 1 本、升 GRD-1・GRD-2
@@ -1919,8 +2147,10 @@
     - PRM-975 alice の会話の名前を変える POST /v1/conversations/:id は、エージェントの能力トークンのない alice の署名されたポータルの身元に 401 capability_required を、bob の能力トークンにメッセージ not a conversation you can see つきで 404 not_found を返し、題は元のままで、alice の能力トークンは 200 を返し、題は Renamed になる（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2627 `test/person-route-refusals.test.ts` `a conversation keeps its title when a person without the agent's token or an outsider's agent renames it`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
-    - PRM-1085 非公開の部屋 `C-LIVE` の Slack の thread `slack:C-LIVE:1` での `U1` の番から取った subagents の裏の syscalls は、その thread の子の session（題 `Secret Child Plan`、本文 `SECRET_CHILD_BODY`）に対して次のように答える。`U1` は `alice@example.com` に結ばれ、名簿では `alice@example.com`・`U2`・`U3` が内部の人、`G1` がゲストである。ここで名指す session にはどれも `U1` と `U2` が参加者として足され、番の会話は audience が `U1` と `U2`、publishMembers が `alice@example.com` と `U2` で、子の session に run が 1 本積まれている。部屋の同期した参加者が `alice@example.com` と `U2` で、部屋が外部と共有されていないうちは、read({ target: child.id }) を ok にして `Secret Child Plan` と `SECRET_CHILD_BODY` を含め、read({}) は mode `children` で子を 1 件返す。同期した参加者が `alice@example.com`・`U2`・`U3` になったとき、`alice@example.com`・`U2`・`G1` になったとき、`alice@example.com` と `U2` のままで部屋が外部と共有された印を持ったときは、read({ target: child.id }) を ok にせず `activity` を含めず、read({}) は mode `children` で子を 0 件返す。この 4 つの状態のどれでも、部屋 `C-LIVE` の channel の範囲に web の面で thread の鍵 `web:U1:priv-room` で作った題 `Private Web Note` の session と、同じ部屋の範囲に thread `slack:C-LIVE:2` の子として `agent:main:subagent:other` で作った題 `Other Tree Helper` の session には、read({ target }) も write({ target, text: "x" }) も ok にせず、`Private Web Note` も `Other Tree Helper` も含めない。（上流）—— 変異 0 本、升 GRD-1
+    - PRM-1085 非公開の部屋 `C-LIVE` の Slack の thread `slack:C-LIVE:1` での `U1` の番から取った subagents の裏の syscalls は、その thread の子の session（題 `Secret Child Plan`、本文 `SECRET_CHILD_BODY`）に対して次のように答える。`U1` は `alice@example.com` に結ばれ、名簿では `alice@example.com`・`U2`・`U3` が内部の人、`G1` がゲストである。ここで名指す session にはどれも `U1` と `U2` が参加者として足され、番の会話は audience が `U1` と `U2`、publishMembers が `alice@example.com` と `U2` で、子の session に run が 1 本積まれている。部屋の同期した参加者が `alice@example.com` と `U2` で、部屋が外部と共有されていないうちは、read({ target: child.id }) を ok にして `Secret Child Plan` と `SECRET_CHILD_BODY` を含め、read({}) は mode `children` で子を 1 件返す。同期した参加者が `alice@example.com`・`U2`・`U3` になったとき、`alice@example.com`・`U2`・`G1` になったとき、`alice@example.com` と `U2` のままで部屋が外部と共有された印を持ったときは、read({ target: child.id }) を ok にせず `activity` を含めず、read({}) は mode `children` で子を 0 件返す。この 4 つの状態のどれでも、部屋 `C-LIVE` の channel の範囲に web の面で thread の鍵 `web:U1:priv-room` で作った題 `Private Web Note` の session と、同じ部屋の範囲に thread `slack:C-LIVE:2` の子として `agent:main:subagent:other` で作った題 `Other Tree Helper` の session には、read({ target }) も write({ target, text: "x" }) も ok にせず、`Private Web Note` も `Other Tree Helper` も含めない。（上流）—— 変異 8 本、升 GRD-1
       - 検査 TST-2998 `test/agent-conversations-route.test.ts` `native session tools enforce live room audience, person-key matching, metadata withholding, and cross-tree checks`
+    - PRM-1380 AI の sessions の道具は、new で会話を始めてその名前を返す。subagents の道具には new は無い（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3464 `test/agent-tools-sessions.test.ts` `subagents and sessions are separate tools with one noun each`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-78 共有した会話の写しには、見せてよい発言と届けた添付だけが載り、見られるのは、写した部分のすべてに参加していた人が作った写しだけ**（上流）
     - PRM-126 会話の共有の写しは、写しを作る人がいまその会話を見られるときだけ作れ（見られない人には 404、audience が internal と external 以外なら 400）、写しは秘密の欄（SECRET・blobKey・createdBy・attachmentIds）を載せず、添付を元と違う番号で返し、作った時点の発言のまま後の発言を入れず、社内向けの写しは、読む人の分からない求めと無効にされた人の求めを 403 で断り、社外向けの道では 404 になり、社外向けの写しは読む人なしで読めて社内向けの道では 404 になり、配達の添付は届いたと確かめた配達のものだけが写しに入り、元の無い添付を指す会話の写しは 409 で断り、写した後に元の添付が消えても写しの添付は attachment として返り、写しを作った人が会話を見られなくなると社外向けの写しは 404 になる（上流）—— 変異 1 本、升 GRD-1
@@ -1953,7 +2183,7 @@
       - 検査 TST-555 `test/loop-governor.test.ts` `consecutive failed fires quarantine by arithmetic alone`
       - 検査 TST-556 `test/loop-governor.test.ts` `an undeclared ship action quarantines a loop that set no caps at all`
       - 検査 TST-557 `test/loop-governor.test.ts` `unconfirmed undeclared outputs quarantine the loop`
-    - PRM-140 ループは、手順書に無い送り出しをせず、手順書にある送り出しも許しが無ければ人の決めを待ち、別のループの許しを使わない（上流）—— 変異 0 本、升 GRD-1
+    - PRM-140 ループは、手順書に無い送り出しをせず、手順書にある送り出しも許しが無ければ人の決めを待ち、別のループの許しを使わない（上流）—— 変異 5 本、升 GRD-1
       - 検査 TST-558 `test/loop-ship-gate.test.ts` `a declared ship action is held for a person by default`
       - 検査 TST-559 `test/loop-ship-gate.test.ts` `an action the playbook never declared is neither held nor shipped — it is undeclared`
       - 検査 TST-560 `test/loop-ship-gate.test.ts` `a grant for another loop never leaks across loops`
@@ -2030,7 +2260,7 @@
       - 検査 TST-638 `test/sandbox-routing.test.ts` `a resource on an unconstructed backend refuses to substitute`
       - 検査 TST-639 `test/sandbox-routing.test.ts` `scratch picks the default resource's backend but stays isolated from the persistent box`
       - 検査 TST-640 `test/sandbox-routing.test.ts` `scratch honours an explicit sandboxId for backend choice only`
-    - PRM-305 組織の構えが open のとき、個人の作業場は、持ち主が共有のチャンネルの会話から使え、同じチャンネルのほかの人とチャンネルの外の人の求めでは使えず、持ち主が個人の範囲を isolated の構えにすると、共有の会話からは持ち主でも使えず（DM からは使え）、組織の外の来客がいる会話からは、持ち主の求めでも断られる（上流）—— 変異 0 本、升 GRD-1・GRD-2
+    - PRM-305 組織の構えが open のとき、個人の作業場は、持ち主が共有のチャンネルの会話から使え、同じチャンネルのほかの人とチャンネルの外の人の求めでは使えず、持ち主が個人の範囲を isolated の構えにすると、共有の会話からは持ち主でも使えず（DM からは使え）、組織の外の来客がいる会話からは、持ち主の求めでも断られる（上流）—— 変異 5 本、升 GRD-1・GRD-2
       - 検査 TST-1255 `test/open-continuity-http.test.ts` `HTTP Open continuity: personal sandbox follows owner into shared channel and back, never another member`
     - PRM-564 personal:B のバックグラウンドのブローカーは、personal:A のブローカーが同じ registry で起こしたジョブを、そのようなバックグラウンドジョブはないとして polling を断り、personal:A のブローカーはそれを poll する（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-632 `test/background-exec-broker.test.ts` `CROSS-SCOPE GUARD: poll/stop of another scope's processId is refused (invariant 1)`
@@ -2041,17 +2271,24 @@
     - PRM-598 mallory が personal:alice の alice のコンピューターを退役させようとすると権限エラーで拒まれ、alice が作ったジョブのコンピューターの退役は、alice に対しても admin に対しても、非公開の認証情報を使うバックグラウンドジョブのものとして拒まれる（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2018 `test/sandbox-resources.test.ts` `a job computer is invisible and untargetable for everyone, and only the job sweep retires it`
       - 検査 TST-2019 `test/sandbox-resources.test.ts` `retirement preserves core live-work and owning-scope guards before direct deletion`
-    - PRM-1036 組織の sandboxScopeBackends が personal sprites・channel superserve なら、その組織の tenantSandboxChoice は backend sprites とその表を返し、channel の scope は superserve に、org の scope は sprites に行く。組織の設定は sandboxBackend superserve と personal sprites・channel modal を受け、sandboxBackend vm・scope の backend vm・scope の種類 desk を断る。loadConfig は SANDBOX_SCOPE_BACKENDS {"personal":"modal","channel":"sprites"} を legacySandboxScopeDefaults に読み、[]・null・鍵 personal:someone・backend missing・鍵 unknown・空の backend を断る（上流）—— 変異 0 本、升 GRD-1
+    - PRM-1036 組織の sandboxScopeBackends が personal sprites・channel superserve なら、その組織の tenantSandboxChoice は backend sprites とその表を返し、channel の scope は superserve に、org の scope は sprites に行く。組織の設定は sandboxBackend superserve と personal sprites・channel modal を受け、sandboxBackend vm・scope の backend vm・scope の種類 desk を断る。loadConfig は SANDBOX_SCOPE_BACKENDS {"personal":"modal","channel":"sprites"} を legacySandboxScopeDefaults に読み、[]・null・鍵 personal:someone・backend missing・鍵 unknown・空の backend を断る（上流）—— 変異 15 本、升 GRD-1
       - 検査 TST-2793 `test/tenant-sandbox-backend.test.ts` `a tenant's scope backends replace the deployment's scope map`
       - 検査 TST-2794 `test/tenant-sandbox-backend.test.ts` `tenant sandbox settings accept backend names and scope kinds only`
       - 検査 TST-2795 `test/config.test.ts` `legacy sandbox scope defaults are parsed for upgrade`
-    - PRM-1064 配備の形 { appName: "qm-shared", environment: "shared" } の上に作った tenantModalClient は、設定に modalAppName "qm-moved" と modalEnvironment "qm-moved" を持つ組織では名 "x" を形 { appName: "qm-moved", environment: "qm-moved" } で引き、その設定を持たない組織では名 "y" を配備の形で引く。その client で作った Modal の sandbox が、前者の組織で "sleep 5" を走らせ、組織に結んでいない文脈（withoutTenant）からその走行の signal を abort すると、"kill -KILL" を含むコマンドが appName "qm-moved" で送られる。（上流）—— 変異 0 本、升 GRD-1
+    - PRM-1064 配備の形 { appName: "qm-shared", environment: "shared" } の上に作った tenantModalClient は、設定に modalAppName "qm-moved" と modalEnvironment "qm-moved" を持つ組織では名 "x" を形 { appName: "qm-moved", environment: "qm-moved" } で引き、その設定を持たない組織では名 "y" を配備の形で引く。その client で作った Modal の sandbox が、前者の組織で "sleep 5" を走らせ、組織に結んでいない文脈（withoutTenant）からその走行の signal を abort すると、"kill -KILL" を含むコマンドが appName "qm-moved" で送られる。（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-2887 `test/tenant-sandbox-shape.test.ts` `Modal lookups use the tenant's own app, environment and name prefix, and aborts keep tenant context`
-    - PRM-1067 tenantSpritesShape・tenantModalNamePrefix・tenantSuperserveSandbox は次のように振る舞う。 Sprites で配備の sandbox が token FAKE_SPRITES_TOKEN・namePrefix "qmt" のとき: 設定に spritesToken "moved-company-sprites-token" と spritesNamePrefix "qm-moved-sandbox" を持つ組織の sprite の id は sandboxScopeName("qm-moved-sandbox", scope) で、"moved-company-sprites-token" で届く。そのどちらも持たない組織 b の id は sandboxScopeName(tenantNamePrefix("qmt", b), scope) で、FAKE_SPRITES_TOKEN で届く。 Superserve で配備の鍵が "deploy-key"・配備の namePrefix が "qm": 設定に superserveApiKey "moved-key" を持つ組織は "moved-key" で、持たない組織は "deploy-key" で走る。どちらの組織も設定に superserveNamePrefix を持たないうちは、名の頭はどちらも tenantNamePrefix("qm", 組織) になる。"moved-key" を持つ組織が superserveNamePrefix "qm-moved" も設定すると、その組織の名の頭は "qm-moved" になる。 Superserve で配備に鍵が無い: 鍵を持たない組織は /superserve has no API key for this tenant/ で断られる。 組織に結んでいない作業（tenancy の起動が済み、起動の組織が undefined のとき）: tenantSpritesShape・tenantModalNamePrefix・provision で得ていない handle への sandbox.run はどれも /needs a bound tenant/ で断られる。（上流）—— 変異 0 本、升 GRD-1
+    - PRM-1067 tenantSpritesShape・tenantModalNamePrefix・tenantSuperserveSandbox は次のように振る舞う。 Sprites で配備の sandbox が token FAKE_SPRITES_TOKEN・namePrefix "qmt" のとき: 設定に spritesToken "moved-company-sprites-token" と spritesNamePrefix "qm-moved-sandbox" を持つ組織の sprite の id は sandboxScopeName("qm-moved-sandbox", scope) で、"moved-company-sprites-token" で届く。そのどちらも持たない組織 b の id は sandboxScopeName(tenantNamePrefix("qmt", b), scope) で、FAKE_SPRITES_TOKEN で届く。 Superserve で配備の鍵が "deploy-key"・配備の namePrefix が "qm": 設定に superserveApiKey "moved-key" を持つ組織は "moved-key" で、持たない組織は "deploy-key" で走る。どちらの組織も設定に superserveNamePrefix を持たないうちは、名の頭はどちらも tenantNamePrefix("qm", 組織) になる。"moved-key" を持つ組織が superserveNamePrefix "qm-moved" も設定すると、その組織の名の頭は "qm-moved" になる。 Superserve で配備に鍵が無い: 鍵を持たない組織は /superserve has no API key for this tenant/ で断られる。 組織に結んでいない作業（tenancy の起動が済み、起動の組織が undefined のとき）: tenantSpritesShape・tenantModalNamePrefix・provision で得ていない handle への sandbox.run はどれも /needs a bound tenant/ で断られる。（上流）—— 変異 12 本、升 GRD-1
       - 検査 TST-2898 `test/tenant-sandbox-shape.test.ts` `the same scope reaches a different sprite per tenant, each with its own credential`
       - 検査 TST-2899 `test/tenant-sandbox-shape.test.ts` `sandbox work without a bound tenant is refused once tenancy has booted`
       - 検査 TST-2900 `test/tenant-sandbox-backend.test.ts` `Superserve uses the tenant's own key, template and prefix, else the deployment key with a tenant prefix`
       - 検査 TST-2901 `test/tenant-sandbox-backend.test.ts` `Superserve without any key for the tenant is refused, and unbound work fails closed`
+    - PRM-1461 会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-3577 `test/tenant-sandbox-backend.test.ts` `a tenant's backend replaces the deployment's for every scope; others keep the deployment's`
+      - 検査 TST-3578 `test/tenant-sandbox-backend.test.ts` `new computers route to the tenant's backend and an unavailable one is refused`
+    - PRM-1462 会社の Superserve の sandbox は、その会社の superserveTemplate から作り、無ければ配備のひな形から作る（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-2900 `test/tenant-sandbox-backend.test.ts` `Superserve uses the tenant's own key, template and prefix, else the deployment key with a tenant prefix`
+    - PRM-1463 会社の modalNamePrefix は、その会社の Modal のアプリか環境が配備のものと違うときだけ、sandbox の名前に使う。同じときは、会社ごとの符号の付いた名前になる（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3579 `test/tenant-sandbox-shape.test.ts` `a Modal name prefix without a distinct app or environment still gets the tenant hash`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
@@ -2069,7 +2306,7 @@
       - 検査 TST-666 `test/scope-resources-authz.test.ts` `personal contexts are isolated: a viewer sees their own, never a teammate's`
       - 検査 TST-667 `test/scope-resources-authz.test.ts` `every file a context lists is one the viewer is authorized to open`
       - 検査 TST-1489 `test/scope-resources-authz.test.ts`
-    - PRM-165 AI が今の回の持ち主の外でアップロードを始めようとすると断られ、チャンネルなど共有の会話の回からは本人のアップロードを読むことも続けることもできず、別の人にはアップロードが見つからず、消したファイルは、止まったアップロードを続け直しても戻らない（上流）—— 変異 0 本、升 GRD-1・GRD-2
+    - PRM-165 AI が今の回の持ち主の外でアップロードを始めようとすると断られ、チャンネルなど共有の会話の回からは本人のアップロードを読むことも続けることもできず、別の人にはアップロードが見つからず、消したファイルは、止まったアップロードを続け直しても戻らない（上流）—— 変異 4 本、升 GRD-1・GRD-2
       - 検査 TST-668 `test/file-upload-routes.test.ts` `an agent can initiate only inside the token scope even when actor belongs elsewhere`
       - 検査 TST-669 `test/file-upload-routes.test.ts` `shared-scope tokens cannot read, sign, finish or abort the actor's personal uploads`
       - 検査 TST-670 `test/file-upload-routes.test.ts` `another actor cannot discover an upload or obtain its signed URLs`
@@ -2107,7 +2344,7 @@
       - 検査 TST-3210 `test/file-upload-routes.test.ts`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-101 名前を付けた作業場に別の会話をつなげられるのは、名前を付けた人だけ**（上流）
-    - PRM-180 名前を付けた作業場に別の会話をつなげられるのは名前を付けた人だけで、ほかの人は断られて名前を付けた人に頼むよう告げられ、無い名前は見つからないと返し、AI の求めの印が無い求めは、一覧を見る・名前を付ける・つなげるのどれも断られる（上流）—— 変異 0 本、升 GRD-1
+    - PRM-180 名前を付けた作業場に別の会話をつなげられるのは名前を付けた人だけで、ほかの人は断られて名前を付けた人に頼むよう告げられ、無い名前は見つからないと返し、AI の求めの印が無い求めは、一覧を見る・名前を付ける・つなげるのどれも断られる（上流）—— 変異 9 本、升 GRD-1
       - 検査 TST-724 `test/environment-routes.test.ts` `create names THIS conversation's computer; the actor becomes its owner`
       - 検査 TST-725 `test/environment-routes.test.ts` `the owner attaches another conversation freely`
       - 検査 TST-726 `test/environment-routes.test.ts` `a non-owner is refused and told to ask the owner (owner mediation)`
@@ -2126,19 +2363,22 @@
     - PRM-184 許す人の一覧を置いた AMATE は、一覧に書いたメールの人と、書いたドメインのメールの人の頼みだけで動き、一覧に載っていてもゲストとボットの頼みでは動かない（上流）—— 変異 1 本、升 GRD-1・GRD-2・GRD-9
       - 検査 TST-742 `test/slack-allow-from.test.ts` `createActorGate admits exact emails and whole domains, nothing else`
     - PRM-185 社内の人として扱うゲストの一覧に書いたゲストだけが社内の人になり、ほかのゲストは外の人のままで、この一覧が無ければゲストの扱いは変わらない（上流、retired）—— 変異 0 本、升 GRD-1
+    - PRM-1445 SLACK_ACCOUNTS が無ければ、追加の Slack のアカウントは無い。あれば、各項目が 1 つのアカウントになり、それぞれの id・受け取り方・許す人の一覧・断りの文を持つ。JSON でないか配列でないとき、id の無い項目があるとき、2 つの項目の id が同じとき、受け取り方に要る鍵が項目に足りないときは断る（上流）—— 変異 7 本、升 GRD-1
+      - 検査 TST-3555 `test/slack-allow-from.test.ts` `slackAccountConfigsFromEnv parses accounts as non-singleton email-keyed configs`
+      - 検査 TST-3556 `test/slack-allow-from.test.ts` `slackAccountConfigsFromEnv is empty without SLACK_ACCOUNTS and fails closed on bad input`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-106 AI の投稿は名指した人だけを呼び、チャンネルの全員を呼ぶ呼び出し（@here など）ではだれも呼ばない**（上流）
     - PRM-190 AI の投稿の中の @here・@channel・@everyone の呼び出しは、コードの中を除いて、だれも呼ばない文字に変えられ、名簿に here という名前の人がいても呼ばない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-770 `test/slack-mrkdwn.test.ts` `toSlackMrkdwn disarms encoded mass mentions outside code, leaves real mentions alone`
       - 検査 TST-771 `test/slack-mrkdwn.test.ts` `neutralizeMassMentions only touches the encoded broadcast forms`
       - 検査 TST-772 `test/slack-mrkdwn.test.ts` `armUserMentions: reserved broadcast names never arm`
-    - PRM-191 AI の投稿の @名前 は名簿にある人だけを呼び、メールのアドレス・URL・コードの中の @ では呼ばず、Slack の投稿を引いて書くときは、その中の呼び出しを名前の文字に変えて呼ばない（上流）—— 変異 0 本、升 GRD-1
+    - PRM-191 AI の投稿の @名前 は名簿にある人だけを呼び、メールのアドレス・URL・コードの中の @ では呼ばず、Slack の投稿を引いて書くときは、その中の呼び出しを名前の文字に変えて呼ばない（上流）—— 変異 5 本、升 GRD-1
       - 検査 TST-773 `test/slack-mrkdwn.test.ts` `armUserMentions: plain @name arms to <@id> via toSlackMrkdwn`
       - 検査 TST-774 `test/slack-mrkdwn.test.ts` `wire mentions can be disarmed wholesale or only for the identities another author wrote`
       - 検査 TST-775 `test/slack-mrkdwn.test.ts` `a label-less wire mention is disarmed to the person's name when the directory knows it`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-107 AI がほかの人・チャンネル・グループ DM に送るのは、頼んだ人が自分で送れる相手だけ**（上流）
-    - PRM-192 AI が頼まれて送る先は、社内の人への DM ならだれでもよく、だれでも入れるチャンネルは社内の人ならだれの頼みでもよく、プライベートチャンネルとグループ DM は頼んだ人が入っているときだけで、AMATE の名簿で見分けられない人の頼みは断られる（上流）—— 変異 0 本、升 GRD-1
+    - PRM-192 AI が頼まれて送る先は、社内の人への DM ならだれでもよく、だれでも入れるチャンネルは社内の人ならだれの頼みでもよく、プライベートチャンネルとグループ DM は頼んだ人が入っているときだけで、AMATE の名簿で見分けられない人がプライベートチャンネルへ頼むと、本人を確かめられないという理由で断られる（上流）—— 変異 8 本、升 GRD-1
       - 検査 TST-776 `test/reach.test.ts` `DMs any internal teammate (no membership gate — a human could DM anyone)`
       - 検査 TST-777 `test/reach.test.ts` `public channel: any internal member may post; private channel: only a member (403 otherwise)`
       - 検査 TST-778 `test/reach.test.ts` `denial is legible: a known non-member → not_a_member; an actor not in the directory → identity_unverified`
@@ -2159,7 +2399,7 @@
       - 検査 TST-800 `plugins/auth/test/password-flow.test.ts` `password sign-in fails closed when core cannot record attempt claims`
       - 検査 TST-801 `plugins/auth/test/password.test.ts` `verifyPassword accepts the right password and refuses the wrong one`
       - 検査 TST-802 `plugins/auth/test/password.test.ts` `verifyPassword refuses when no hash or a malformed hash is stored, taking the same code path`
-    - PRM-197 前にサインインしたブラウザでも、覚えた期限が切れたとき・覚えたことを取り消したとき・サインインし直すよう求められたとき・その人のメールでのサインインを許さなくなったときは、黙ってはサインインできず、覚えた記録を AMATE が読めないときも入れない（上流）—— 変異 0 本、升 GRD-1
+    - PRM-197 前にサインインしたブラウザでも、覚えた期限が切れたとき・覚えたことを取り消したとき・サインインし直すよう求められたとき・その人のメールでのサインインを許さなくなったときは、黙ってはサインインできず、覚えた記録を AMATE が読めないときも入れない（上流）—— 変異 8 本、升 GRD-1
       - 検査 TST-803 `plugins/auth/test/flow.test.ts` `fresh-auth requests, expired sessions, revocation and invalid requests cannot silently sign in`
       - 検査 TST-804 `plugins/auth/test/flow.test.ts` `remembered-session backend failures fail closed`
       - 検査 TST-805 `plugins/auth/test/flow.test.ts` `a remembered browser loses access when email eligibility is withdrawn`
@@ -2186,6 +2426,11 @@
     - PRM-621 CORE_SIGNING_SECRET を設定すると、公開の Web の入口に cookie でのサインインはなくなる。principal を名指す POST /signin は、署名されたセッションなしでは 401、alice の署名されたセッションでは 404 を返し、どちらでも cookie を設定しない（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2331 `test/browser-relay-moves.test.ts` `with a signing secret set, the public door has no cookie sign-in to name a principal through`
       - 検査 TST-2335 `test/browser-relay-moves.test.ts`
+    - PRM-1387 サインインのサーバーの GET /userinfo は、正しい access token にサインインした人の subject とメールを返し、token が無い・形が違う・期限切れのときは 401 を返す（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-3471 `plugins/auth/test/flow.test.ts` `the whole authorization-code flow the portal drives succeeds`
+      - 検査 TST-3472 `plugins/auth/test/flow.test.ts` `userinfo refuses a missing, malformed, or expired access token`
+    - PRM-1460 会社の allowedEmails は、挙げた住所（大文字と小文字は区別しない）と、@ を付けて挙げたドメインの住所だけを許す。一覧の無い会社では、配備の決めに任せる（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-3576 `test/tenant-settings.test.ts` `checks allowed emails per tenant and leaves tenants without a list to the deployment`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-110 AMATE の画面からの読み書きは、サインインした本人の名前でだけ動き、ほかの人の名前では動かない**（上流）
     - PRM-198 AMATE の画面が AMATE の本体に渡す本人の署名が無い求めと、画面のものでない秘密の値で作った署名の求めは断られ、署名の人と違う人の名前で読む・書く・AI に話す求めも断られ、管理の求めも本人の署名が無ければ断られる（上流）—— 変異 1 本、升 GRD-1
@@ -2227,6 +2472,9 @@
     - PRM-1199 portal の署名した身元を求める配備で、GET /v1/suggested-activities は、身元の無い求めに 401 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2295 `test/portal-identity-gate.test.ts`
       - 検査 TST-2602 `test/portal-identity-gate.test.ts` `binds the caller-named principalId of every person-scoped route to the portal actor`
+    - PRM-1383 POST /v1/surface-cache/ingest は、署名の無い求めに 401、署名があって出来事が無い求めに 400、署名があって出来事が 1 件の求めに 200 と upserted 1 を返す（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-3467 `test/web-route-answers.test.ts` `a signed surface event is stored for search, and an unsigned one is refused`
+      - 検査 TST-3534 `test/web-route-answers.test.ts`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-111 外した人（退職した人など）は、社内の人として扱われない**（上流）
     - PRM-199 外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま（上流）—— 変異 1 本、升 GRD-1
@@ -2235,11 +2483,12 @@
       - 検査 TST-816 `test/identity.test.ts` `deactivation is durable: a fresh service over the same backing rehydrates it`
       - 検査 TST-817 `test/identity.test.ts` `a running instance refreshes deactivations written by another instance`
       - 検査 TST-818 `test/identity.test.ts` `a manual deactivation survives roster churn — only reactivate() clears it`
-    - PRM-200 Slack の名簿から消えた人は外され、名簿に戻れば戻り、メールでサインインする人は Slack の名簿に無くても外されず、外す操作と戻す操作は監査に残り、AI の求めの印では外す操作ができない（上流）—— 変異 0 本、升 GRD-1・GRD-4
+    - PRM-200 Slack の名簿から消えた人は外され、名簿に戻れば戻り、メールでサインインする人は Slack の名簿に無くても外されず、外す操作と戻す操作は監査に残り、AI の求めの印では外す操作ができない（上流）—— 変異 9 本、升 GRD-1・GRD-4
       - 検査 TST-819 `test/identity-offboarding.test.ts` `a roster swap that drops a member deactivates them; reappearing reactivates`
       - 検査 TST-820 `test/identity-offboarding.test.ts` `a Slack roster omission does not deactivate or hide a configured email-auth principal`
       - 検査 TST-821 `test/identity-offboarding.test.ts` `the deactivate/reactivate routes flip classification and are audited`
       - 検査 TST-822 `test/identity-offboarding.test.ts` `an agent capability token cannot reach the principals routes (source-auth only)`
+      - 検査 TST-3614 `test/identity-offboarding.test.ts` `a signed-in member's agent capability token is refused by the principals routes`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-112 管理者として扱われるのは、管理者の権限を与えた人だけ**（上流）
     - PRM-201 AMATE が信頼すると決めたサインインの出どころから、組織を始めた人を管理者にする知らせが来ても、偽の知らせ・ほかの組織やほかの出どころの知らせ・期限の切れた知らせ・ほかの人になりすました知らせ・使い回した知らせは断られ、AMATE の設定で許していなければ断られ、外した人は管理者にならない（上流）—— 変異 1 本、升 GRD-1・GRD-4
@@ -2248,13 +2497,15 @@
     - PRM-202 管理者かを尋ねる求めに、AMATE は、権限を与えていない人・ほかの組織の人・名前を書いていない求めを管理者でないと答え、署名が無いか合わない求めは断る（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-825 `test/admin-whoami.test.ts` `whoami reports ungranted, foreign-org and missing actors as not-admin (200)`
       - 検査 TST-828 `test/admin-whoami.test.ts` `with a signing secret set, a whoami GET with a BAD/missing signature is 401`
+    - PRM-1385 管理者の表は、種をまく組織に初めて触れたとき、管理者が 1 人もいなければ設定の最初の管理者を置く。外した管理者は戻さず、すでに管理者がいる組織には足さない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3468 `test/admin-grant-store.test.ts` `grant store: seed applies only when empty and never undoes a revoke`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-113 2 つのサインイン（Slack とメールなど）を同じ人としてつなぐのは管理者だけで、つないでも、ほかの人の名前では動かない**（上流）
-    - PRM-203 サインインをつなげるのは組織の管理者だけで、AI はつなげず、サインインをそれ自身につなぐことも、つないだサインインにさらにつなぐことも、根拠を書かずにつなぐことも、つないだサインインを別の人につなぎ直すことも断られ、管理者のサインインを管理者でない人につないでその人を管理者にすることもできず、管理者が 2 つのサインインを切り離すと、別々の人に戻る（上流）—— 変異 0 本、升 GRD-1・GRD-4
+    - PRM-203 サインインをつなげるのは組織の管理者だけで、AI はつなげず、サインインをそれ自身につなぐことも、つないだサインインにさらにつなぐことも、根拠を書かずにつなぐことも、つないだサインインを別の人につなぎ直すことも断られ、管理者のサインインを管理者でない人につないでその人を管理者にすることもできず、管理者が 2 つのサインインを切り離すと、別々の人に戻る（上流）—— 変異 8 本、升 GRD-1・GRD-4
       - 検査 TST-829 `test/principal-links.test.ts` `refuses self-links, chains, reversed links, missing evidence, and conflicting re-links`
       - 検査 TST-830 `test/principal-links.test.ts` `only an org admin manages links, the agent never does, and a directory member stays canonical`
       - 検査 TST-831 `test/principal-links.test.ts` `deleting the link restores two separate principals`
-    - PRM-204 つないだ 2 つのサインインは、どちらの名前でも同じ人として読め、ほかの人の名前では断られ、切り離すと、つないでいた間に作った本人の署名は断られる（上流）—— 変異 0 本、升 GRD-1
+    - PRM-204 つないだ 2 つのサインインは、どちらの名前でも同じ人として読め、ほかの人の名前では断られ、切り離すと、つないでいた間に作った本人の署名は断られる（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-832 `test/principal-links.test.ts` `passes for the canonical viewer, the sign-in itself, and rejects another person`
       - 検査 TST-833 `test/principal-links.test.ts` `accepts a linked sign-in and rejects its stale canonical claim after unlink`
     - PRM-989 carol のブラウザのセッションを通した DELETE /v1/admin/principal-links/:principalId は、メッセージ admin grant required for this scope つきで 403 forbidden を返し、リンクを残して principal_link.delete イベントを書かず、admin-alice の同じ求めは 200 を返し、リンクを取り除いて principal_link.delete イベントを 1 つ書く（AMATE）—— 変異 1 本、升 GRD-1
@@ -2341,7 +2592,7 @@
       - 検査 TST-1542 `test/deploy-git-rw.test.ts` `a fetch through the app's name waits for an unshare the same as one through its id, so no pack goes out after the unshare returns`
       - 検査 TST-1543 `test/share-app.test.ts` `a transfer queued behind an unshare reads the shares under the lock, so the revoked share does not come back under the new owner`
       - 検査 TST-1544 `test/share-app.test.ts` `an unshare queued behind a transfer reads the owner under the lock, so it never reports success while the share survives`
-    - PRM-1082 `POST /v1/apps/:id/thumbnail` は、ownerScopeId が `scopeId("personal", "U1")`、createdBy が `U1` で配った app について、署名された portal の身元で呼ぶと次のように答える。`U2` には 403 を返す。`U1` には thumbnail が `7` なら 400、card の HTML なら 200 を返す。`acl.grant` で `deployment:<id>` の `write` を `scopeId("personal", "U3")` に与えたあとは、`U3` に 200 を返し、最後の `deploy_thumbnail` の監査の principalId を `U3` にする。（上流）—— 変異 0 本、升 GRD-1
+    - PRM-1082 `POST /v1/apps/:id/thumbnail` は、ownerScopeId が `scopeId("personal", "U1")`、createdBy が `U1` で配った app について、署名された portal の身元で呼ぶと次のように答える。`U2` には 403 を返す。`U1` には thumbnail が `7` なら 400、card の HTML なら 200 を返す。`acl.grant` で `deployment:<id>` の `write` を `scopeId("personal", "U3")` に与えたあとは、`U3` に 200 を返し、最後の `deploy_thumbnail` の監査の principalId を `U3` にする。（上流）—— 変異 5 本、升 GRD-1
       - 検査 TST-2986 `test/deploy-thumbnail.test.ts` `a published thumbnail survives republishing, is replaced over HTTP by a manager, and is served as sandboxed HTML`
 - 掛かる業務の節: REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）
   - **REQ-127 スキルを直して片づけられるのは、個人のスキルでは持ち主の人、プライベートチャンネルとグループのスキルでは今の参加者だけで、組織を持ち主にしたスキルにできるのは管理者だけ**（上流）
@@ -2382,6 +2633,8 @@
       - 検査 TST-949 `test/share-verb.test.ts` `a token without the person's authority cannot MOVE a personal skill INTO a shared scope either — a move that authors a group-wide skill is guarded like create`
       - 検査 TST-1997 `test/share-verb.test.ts` `a team member who didn't create a team-owned skill can share it onward; a token without their authority cannot move it out`
       - 検査 TST-3429 `test/share-verb.test.ts`
+    - PRM-1381 AI の skills の道具の share は、その id のスキルを名指した相手へ共有するよう頼み、断られたとき（持ち主でない）はその理由を AI に見せる（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3465 `test/agent-tools-resources.test.ts` `resource actions preserve sharing targets and file contents`
 - 掛かる業務の節: REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）
   - **REQ-128 片づけたスキル（使うのを止めて、記録だけ残したスキル）は AI に渡らず、戻せるのは、そのスキルを直せる人だけ**（上流）
     - PRM-236 片づけたスキルは、AI が名前を指しても渡らず、AI に示すスキルの一覧にも出ないが、記録は残り、もう一度公開するか、直せる人が戻すと使え、片づけたスキルの名前で新しいスキルを作れ、管理者が片づけたチャンネルのスキルは、参加者が直しても戻らず、中身も変わらない（上流）—— 変異 2 本、升 GRD-1
@@ -2398,7 +2651,7 @@
       - 検査 TST-968 `test/skills-materialize.test.ts` `unsafe asset paths are skipped rather than escaping the skill directory`
       - 検査 TST-969 `test/skills-materialize.test.ts` `materializeSkillTree confines a pack's shared bundle below its pack root`
       - 検査 TST-970 `test/skills-materialize.test.ts` `text assets get the same path rewrite as the body and cannot shadow SKILL.md`
-    - PRM-239 2 つのパックが同じ道の共有のファイルを持っても互いに書き換えず、ほかの持ち主のスキルがすでに持つ道のファイルを持つパックは取り込まれず、書き出すと置き場所の外に出るか、ほかのスキルの置き場所と紛れる名前（..・/ や \ を含む名前・空白を含む名前など）のスキルは作れず、保存した記録にそういう名前があっても公開できず、AI にも示されない（上流）—— 変異 0 本、升 GRD-1
+    - PRM-239 2 つのパックが同じ道の共有のファイルを持っても互いに書き換えず、ほかの持ち主のスキルがすでに持つ道のファイルを持つパックは取り込まれず、書き出すと置き場所の外に出るか、ほかのスキルの置き場所と紛れる名前（..・/ や \ を含む名前・空白を含む名前など）のスキルは作れず、保存した記録にそういう名前があっても公開できず、AI にも示されない（上流）—— 変異 5 本、升 GRD-1
       - 検査 TST-971 `test/skill-packs-routes.test.ts` `supporting files are namespaced per pack, so same paths never clobber`
       - 検査 TST-972 `test/ingest.test.ts` `a shared bundle cannot clobber a skill record in another scope`
       - 検査 TST-973 `test/durable-stores.test.ts` `skill mutations reject names that could escape or collide when materialized`
@@ -2420,7 +2673,7 @@
       - 検査 TST-997 `test/admin-grants.test.ts` `the last-admin guard counts one person's case-variant grants as ONE admin`
       - 検査 TST-998 `test/admin-grants.test.ts` `a non-admin cannot revoke (403)`
       - 検査 TST-999 `test/admin-grants.test.ts` `the last org admin cannot be revoked (400 lock-out guard)`
-    - PRM-244 なりすましを始められるのは組織の管理者だけで、管理者でない人は始めることも終えることもできず、管理者は自分自身にはなりすませず、だれになりすますかが無い求めは断られ、始めたことと終えたことは監査の記録に残る（上流）—— 変異 0 本、升 GRD-1・GRD-4
+    - PRM-244 なりすましを始められるのは組織の管理者だけで、管理者でない人は始めることも終えることもできず、管理者は自分自身にはなりすませず、だれになりすますかが無い求めは断られ、始めたことと終えたことは監査の記録に残る（上流）—— 変異 7 本、升 GRD-1・GRD-4
       - 検査 TST-1000 `test/admin-impersonate.test.ts` `an org admin can start impersonating a user; audited`
       - 検査 TST-1001 `test/admin-impersonate.test.ts` `a non-admin cannot impersonate (403) — gated by the live grant store`
       - 検査 TST-1002 `test/admin-impersonate.test.ts` `an admin cannot impersonate themselves (400)`
@@ -2493,7 +2746,7 @@
       - 検査 TST-2119 `test/skill-packs-routes.test.ts` `a non-admin cannot remove a pack, and the pack stays registered`
       - 検査 TST-2120 `test/skill-packs-routes.test.ts` `a non-admin cannot sync a pack`
       - 検査 TST-2122 `test/skill-packs-routes.test.ts`
-    - PRM-1100 GET /me は、alice@example.com に permissions [] を返し、alice@example.com の inbox_loops の旗を入れた後は ["loops", "inbox"] を返す。このとき bob@example.com には [] を返す。admin-alice が carol@example.com になりすますと、permissions []、user "carol@example.com"、impersonatedBy "admin-alice"、displayName null を返し、analytics と browserErrors は返さない（undefined）。admin-alice が admin-bob になりすますと、permissions [] と user "admin-bob" を返す。なりすまさない admin-alice と admin-bob には ["admin"] を返す。admin-bob になりすました cookie での GET /api/admin/users は 403 を返す。canView("loops") は appState.me.permissions が [] のとき false、["loops"] のとき true を返し、canView("chats") は permissions が [] のとき true を返す。（上流）—— 変異 0 本、升 GRD-1
+    - PRM-1100 GET /me は、alice@example.com に permissions [] を返し、alice@example.com の inbox_loops の旗を入れた後は ["loops", "inbox"] を返す。このとき bob@example.com には [] を返す。admin-alice が carol@example.com になりすますと、permissions []、user "carol@example.com"、impersonatedBy "admin-alice"、displayName null を返し、analytics と browserErrors は返さない（undefined）。admin-alice が admin-bob になりすますと、permissions [] と user "admin-bob" を返す。なりすまさない admin-alice と admin-bob には ["admin"] を返す。admin-bob になりすました cookie での GET /api/admin/users は 403 を返す。canView("loops") は appState.me.permissions が [] のとき false、["loops"] のとき true を返し、canView("chats") は permissions が [] のとき true を返す。（上流）—— 変異 13 本、升 GRD-1
       - 検査 TST-3080 `test/web-me.test.ts` `loops and inbox permissions follow the person's inbox_loops flag`
       - 検査 TST-3081 `test/web-me.test.ts` `an impersonating admin sees the target's /me, marked as impersonated and without analytics or error reporting`
       - 検査 TST-3082 `test/web-me.test.ts` `an admin impersonating another admin gets no admin pages, since every admin route refuses impersonation`
@@ -2501,6 +2754,9 @@
     - PRM-1158 admin-alice が org_admin を持つあいだ、POST /v1/admin/slack-installation/create は、owner の役を持つ owner-pat に 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-3152 `test/admin-owner-role.test.ts` `owner whoami, org management, private-read denial, and privilege-escalation refusal`
       - 検査 TST-3153 `test/admin-owner-role.test.ts`
+    - PRM-1395 GET・PUT・DELETE /v1/admin/slack-config-token は、組織の管理者でないサインイン済みの人に 403 を返す。管理者には、access token の PUT に 200 を返し、その後の GET は token を見せずに設定済みと答え、DELETE の後の GET は未設定と答える（AMATE）—— 変異 6 本、升 GRD-1
+      - 検査 TST-3485 `test/web-route-answers.test.ts` `the workspace Slack token is shown, saved and removed only by an org admin`
+      - 検査 TST-3534 `test/web-route-answers.test.ts`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-131 AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める**（上流）
     - PRM-245 AI の求めの印を付けた管理画面の求めは、印の人が今も管理者のときだけ通り、管理者でない人の印に管理者の名前を足しても管理者にならず、印の宛先（印をどこで使ってよいか）が管理画面でない印・宛先の無い印・人の権限を持たない印は、印の人が管理者でも通らず、管理者を外すと、外す前に作った印もすぐ通らなくなる（上流）—— 変異 1 本、升 GRD-1
@@ -2510,7 +2766,7 @@
       - 検査 TST-1008 `test/admin-agent-capability.test.ts` `a token carrying no person's authority cannot act as an admin, even when its actor holds the grant`
       - 検査 TST-1009 `test/admin-agent-capability.test.ts` `an aud-less token never opens the admin door`
       - 検査 TST-1010 `test/admin-agent-capability.test.ts` `revoking the admin grant cuts off an already-minted token immediately`
-    - PRM-246 なりすましの始めは、管理者本人の AI の求めの印でも 403（portal-only）で断られ、終わりも 403 で断られる（上流）—— 変異 0 本、升 GRD-1・GRD-4
+    - PRM-246 なりすましの始めは、管理者本人の AI の求めの印でも 403（portal-only）で断られ、終わりも 403 で断られる（上流）—— 変異 2 本、升 GRD-1・GRD-4
       - 検査 TST-1012 `test/admin-agent-capability.test.ts` `impersonation refuses agent tokens outright — acting as another user stays in the portal`
     - PRM-247 ほかの人の中身（会話の記録・記憶のノート・利用者ごとの記録・外部サービスの鍵・Slack の写しなど）を読む管理画面の求めは、AI の求めの印が管理者の DM のものでなければ断られ、組織の記憶のノートの読み書きと利用者の一覧はチャンネルからでも通り、共有の設定を確かめられないときは断られ、チャンネルからほかの人の定期実行の設定を直したときの答えに、その定期実行の頼みの文は入らない（上流）—— 変異 2 本、升 GRD-1・GRD-2
       - 検査 TST-1015 `test/admin-agent-capability.test.ts` `content reads need a DM-scoped token`
@@ -2554,6 +2810,10 @@
     - PRM-1167 鍵の使用の記録に通った 1 回と断られた 5000 回があるとき、組織の管理者への GET /v1/admin/scopes/:scope/credential-usage は、その鍵の usageCount を 1、usageTruncated を false で返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-3167 `test/service-credential-route.test.ts` `denied rows cannot push a real use out of the admin view's window`
       - 検査 TST-3176 `test/service-credential-route.test.ts`
+    - PRM-1391 管理者が新しい共有のサービスの鍵を PUT すると 200 を返し、その後の範囲の設定の GET は、それを秘密の値が在るものとして、値そのものは出さずに並べる。管理者でない人の PUT は断る（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-3176 `test/service-credential-route.test.ts`
+      - 検査 TST-3478 `test/service-credential-route.test.ts` `admin creates a credential (default org-wide); GET projects it WITHOUT the secret`
+      - 検査 TST-3479 `test/service-credential-route.test.ts` `a non-admin cannot vend a credential (authz unchanged)`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-133 管理画面のページは、開いたファイルの中の台本（ページの中で動くプログラム）を管理画面の権限で動かさず、フォーム（ページから書いて送る欄）の送り先とページのアドレスを外に広げず、管理者を増やす操作と、社内の人として扱う人の一覧を変える操作は、画面で管理者に尋ねてから送る**（上流）
     - PRM-250 管理画面からファイルを取り出す route は、画像を閉じた箱の決まり（sandbox）と中身の推測の禁止（nosniff）を付けて画面で開かせ、HTML は中身を読まない添付（application/octet-stream）で渡し、管理画面のページは、ページのアドレスをほかのサイトに渡さず（no-referrer）、フォームの送り先を AMATE 自身に絞り、Slack を AMATE の手配でつなぐ設定のときだけ、送り先に Slack を足し、アドレスのうちサイトの所だけを渡す（strict-origin）（上流）—— 変異 3 本、升 GRD-1
@@ -2561,7 +2821,7 @@
       - 検査 TST-2340 `test/admin-browser.test.ts` `the admin pages keep their address from other sites, and only a Slack-managed install adds Slack to the form targets and sends the site's origin`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-146 参加していない人には会話の裏の仕事が見えず、参加していない人は会話を枝分かれさせられず、参加者から外れた人は会話に付ける一言を変えられず、Web の画面の口は、回の様子を見せてよいかを AMATE の本体に決めさせる**（上流）
-    - PRM-287 会話の裏の仕事（会話から起こした処理と見張り）の中身は、その会話の参加者にだけ見え、参加していない人と無い会話には、会話が有るかどうかも分からない形で何も返さず、処理の出力は、処理を起こした会話から参加者が読むときだけ返り、同じ持ち主の別の会話からは読めず、参加していない人と無い処理には何も返さず、会話を枝分かれさせる（fork: それまでの発言を持った、別の新しい会話を作る）のは参加者だけで、参加していない人と無い会話には作らず、Web の画面の口は、回の様子を尋ねる求めに、本人の署名をそのまま付けて AMATE の本体に渡し、本体が無いと答えた回は無いと答える（上流）—— 変異 0 本、升 GRD-1・GRD-2
+    - PRM-287 会話の裏の仕事（会話から起こした処理と見張り）の中身は、その会話の参加者にだけ見え、参加していない人と無い会話には、会話が有るかどうかも分からない形で何も返さず、処理の出力は、処理を起こした会話から参加者が読むときだけ返り、同じ持ち主の別の会話からは読めず、参加していない人と無い処理には何も返さず、会話を枝分かれさせる（fork: それまでの発言を持った、別の新しい会話を作る）のは参加者だけで、参加していない人と無い会話には作らない（上流）—— 変異 12 本、升 GRD-1・GRD-2
       - 検査 TST-1194 `test/sessions-background-activity.test.ts` `sessionBackground spells the badge out for the viewer — and stays invisible to strangers`
       - 検査 TST-1195 `test/sessions-background-activity.test.ts` `readSessionBackgroundOutput binds the job to the conversation, not just the scope`
       - 検査 TST-1196 `test/session-fork.test.ts` `a stranger cannot fork someone else's conversation`
@@ -2618,6 +2878,9 @@
     - PRM-971 bob のブラウザのセッションを通して、alice の止めた cron への POST /api/crons/:id/enable は 404 not_found を返し、cron は無効のままであり、alice の同じ求めは 200 を返して cron は有効になる（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2620 `test/web-ui-crons.test.ts` `a person who does not own a stopped cron cannot enable it, and it stays stopped`
       - 検査 TST-2623 `test/web-ui-crons.test.ts`
+    - PRM-1481 非公開チャンネルにある他の人の cron に write の付与を持つ、管理者でない人が、cron のやることを書き換えると、cron の持ち主はその人に替わり、前の持ち主の script は消え、前の持ち主に知らせが 1 通届く。作った人の記録と、cron が属するチャンネルは変わらない（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-2015 `test/control-service.test.ts`
+      - 検査 TST-3612 `test/control-service.test.ts` `a write grantee who rewrites a shared cron's task becomes its owner, and the previous owner hears about it`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-246 Web の画面から回を見る・回の出来事を読む・待ちの文を直す・取り下げる・合図を送るのは、その回を使える人だけで、ほかの人には無い回として答える**（上流）
     - PRM-494 Web UI を通して、bob が alice の待ち行列にある回の入力を PATCH すると 404 を返し、回は pending のままで、その本文は alice private second のままである（上流、retired）—— 変異 0 本、升 GRD-1
@@ -2699,15 +2962,27 @@
     - PRM-1224 PUT /v1/app-pins は、order が一覧でないと 400 を返す。inbox_loops の旗が立ち、pins が既定の seed:todos・seed:calendar だけの人が order に [seed:calendar] を渡すと、seed:calendar・seed:todos の順の pins を返し、その後の GET /v1/app-pins も同じ順を返す（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-3248 `test/inbox-loops-browser.test.ts` `a person reorders their default pins and the order survives a reload`
       - 検査 TST-3249 `test/inbox-loops-browser.test.ts`
+    - PRM-1396 読めるアプリを留めると本人の留めに 1 度だけ足され、4 つまで留められる。読めないアプリと片づけたアプリは断る。外すと留めから消え、初めから留めてあったものも外したままになる（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-3486 `test/app-pins.test.ts` `pins are personal, capped at four, and idempotent; archived and unreadable apps are refused`
+      - 検査 TST-3487 `test/app-pins.test.ts` `Calendar is pinned once by default, resolves to the seeded app, and unpinning sticks`
+      - 検査 TST-3536 `test/app-pins.test.ts`
+    - PRM-1397 本人の予定表のアプリを頼むと 1 度だけ作り、次からは同じアプリを返す。作り直しを頼むと同じアプリのまま戻し、無い種は断る（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-3488 `test/seeded-apps.test.ts` `a person's seeded calendar is created once, lent Google, and reset in place`
+      - 検査 TST-3537 `test/seeded-apps.test.ts`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-254 本人の AI の使い方（本人の AI のアカウントか会社の AI か）を変えられるのは本人の名前の求めだけで、組織が本人の AI のアカウントを求めているときは会社の AI に戻せない**（上流）
     - PRM-515 POST /v1/user-model-auth/account は、alice@default-org の確認済みのポータルの身元のもとで principalId bob@default-org を名指す本文に 403 を返し、組織が個人の AI アカウントを要るようになった後は、company を選ぶ alice@default-org に 403 を返す（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-1924 `test/personal-model-account.test.ts` `account API binds choice to the signed-in person, preserves connections, fails closed after disconnect, and moves off a disconnected account`
+    - PRM-1384 POST /v1/user-model-auth/chatgpt/start は、サインインした本人でない人を名指す body に 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
+      - 検査 TST-2322 `test/personal-model-account.test.ts` `each personal AI connection route refuses a body naming someone other than the signed-in person`
+      - 検査 TST-3535 `test/personal-model-account.test.ts`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-255 サインインの仲介の会話は、署名した求めでだけ作られ、取り消しはサインインした本人の名前でだけ動く**（上流）
     - PRM-518 POST /v1/auth/broker/sessions/revoke は、ポータルの身元のない署名つきの求めに 401 を返し、user@example.com が other@example.com の取り消しを求めても 200 を返さず、user@example.com が user@example.com を取り消すときは、ブローカーの保存先は user@example.com だけを取り消すよう求められる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-1927 `test/auth-broker-claim.test.ts` `broker sessions cross the production identity gate, but revocation requires the owner`
     - PRM-519 POST /v1/auth/broker/sessions は、ソースの署名のない求めに 401 を返す（上流）—— 変異 1 本、升 GRD-1
+      - 検査 TST-1927 `test/auth-broker-claim.test.ts` `broker sessions cross the production identity gate, but revocation requires the owner`
+    - PRM-1377 source の署名が付き portal の名乗りが無い POST /v1/auth/broker/sessions/use は、形の正しい token に 200 を返す（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1927 `test/auth-broker-claim.test.ts` `broker sessions cross the production identity gate, but revocation requires the owner`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-256 Web の画面に出す話す場（チャンネル・グループ）は、その場に今入っている人にだけ出る**（上流）
@@ -2801,17 +3076,25 @@
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-271 finish_silently は、見張りの fire でも surface の道具の回でもない回（人が答えを待つ回）では何もしない**（上流）
     - PRM-607 poll の起動での finish_silently は terminate を返して無言の求めを記録し、surface の道具なしで作られた道具での、poll の起動でない回では、terminate なしで何もしない文を返し、無言の求めを未設定のままにする（上流）—— 変異 1 本、升 GRD-1
-      - 検査 TST-2032 `test/agent-tools-surface.test.ts` `finish_silently on a poll fire terminates the turn at the tool contract; off one it no-ops`
+      - 検査 TST-2032 `test/agent-tools-surface.test.ts` `finish_silently terminates poll fires and surface turns; anywhere else it no-ops`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-272 サインインしていない人が portal を開くと、画面はサインインへ戻り先つきで送られ、API は 401 とサインインの場所を受け取る**（AMATE）
     - PRM-612 セッションなしで、ポータルは GET /api/sessions に 401 と loginUrl /auth/login を返し、text/html を求める GET / に /auth/login?returnTo=… への 302 を返す（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-1423 `plugins/portal/test/router.test.ts`
       - 検査 TST-2038 `plugins/portal/test/router.test.ts` `no session: JSON request is 401, HTML navigation is 302 to login`
       - 検査 TST-2039 `plugins/portal/test/router.test.ts` `root: a signed-in session proxies straight to the web UI; signed-out bounces to login`
+    - PRM-1389 portal は、サインインした人の求め（GET /api/x?q=1）を本人の session の cookie つきで web UI へ渡す。共有のアプリだけのサインインで普通の画面を開くと（/・/settings/・/d/demo/ を試した）、共有のアプリしか開けないと書いた頁を 403 で返す（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-1423 `plugins/portal/test/router.test.ts`
+      - 検査 TST-3474 `plugins/portal/test/router.test.ts` `valid session: the browser request reaches core's web shell with its own session cookie`
+      - 検査 TST-3475 `plugins/portal/test/app-only.test.ts` `a browser opening an ordinary screen with an app-only sign-in gets a page in its language, not raw JSON`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-273 サインアウトの頁は、まだサインインしているブラウザに、サインアウトしたと言わない**（上流）
     - PRM-613 GET /auth/signed-out は、ポータルのセッションがまだあるブラウザに、Still signed in で 409 を返す（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2040 `plugins/portal/test/logout-routes.test.ts` `signed-out landing does not falsely claim an authenticated session ended`
+    - PRM-1390 POST /auth/logout は、portal と同じ origin からなら session の cookie を消す。origin が無いとき、everywhere=1 をほかのサイトから送ったときは 403、session が無い everywhere=1 には 401 を返す（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-1423 `plugins/portal/test/router.test.ts`
+      - 検査 TST-3476 `plugins/portal/test/router.test.ts` `auth/logout requires same-origin and clears the session cookie`
+      - 検査 TST-3477 `plugins/portal/test/broker-proxy.test.ts` `logout clears the remembered cookie and everywhere requires an authenticated caller`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-274 共有した会話の頁は、外向けの写しならサインインも名前も渡さずに開け、内向けの写しはサインインした人にだけ開く**（上流）
     - PRM-610 サインインなしで、ポータルは GET /share/external/<id>、/share/external/<id>/files/<id>?inline=1、/assets/shared-Abc123.js を、ブラウザの cookie と送られた x-portal-identity ヘッダーを落として、同じ道の Web UI に中継して 200 を返す。GET の /share/internal/<id>、/api/sessions、/src/shared-session.ts、/@fs/etc/passwd、/share/external/<id>/other と、POST の /share/external/<id> は 401 を返し、Web UI に届かない（上流）—— 変異 3 本、升 GRD-1
@@ -2823,6 +3106,8 @@
     - PRM-957 GET /share/external/:token は、alice の社外向けの共有に、サインインなしで shared-transcript を載せたページつきの 200 を返し、彼女の社内向けの共有のトークンには、null の shared-transcript つきの 404 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2606 `test/web-shell.test.ts` `share pages render the frozen snapshot from core for their audience only`
       - 検査 TST-2608 `test/web-shell.test.ts`
+    - PRM-1388 core は web UI の版にある /assets/ の file を配り、版に無い file には 404、符号にして上の階へ出る道には 403 を返す（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3473 `test/web-shell.test.ts` `assets stream from their precompressed sibling or the raw file, and paths stay inside the release`
 - 掛かる業務の節: REQ-157 画面と API（web-ui・admin・外から使う口）
   - **REQ-275 portal は、古い /web-ui の住所を頭を外した同じ住所へ恒久に移し、画面の資産はブラウザの受け取れる圧縮のまま取り次ぐ**（上流）
     - PRM-609 セッションなしで、ポータルは /web-ui/api/sessions?q=1 に /api/sessions?q=1 への 308 を、/web-ui に / への 308 を返す（AMATE）—— 変異 1 本、升 GRD-1
@@ -2871,7 +3156,7 @@
     - PRM-101 別のチャンネルの作業場で動かす命令も、命令の方針（拒む・承認を求める）を通る（上流、retired）—— 変異 0 本、升 GRD-2
 - 掛かる業務の節: REQ-48 記憶と検索
   - **REQ-87 個人の記憶は、本人の会話と本人の画面にだけ出て、チャンネルの会話や別の人には出ない**（上流）
-    - PRM-145 個人の記憶は本人の DM の会話でだけ思い出し、チャンネルの会話では思い出さず、組織の記憶まで思い出す既定の設定でも、個人の記憶には入らない（上流）—— 変異 0 本、升 GRD-1・GRD-2
+    - PRM-145 個人の記憶は本人の DM の会話でだけ思い出し、チャンネルの会話では思い出さず、組織の記憶まで思い出す既定の設定でも、個人の記憶には入らない（上流）—— 変異 4 本、升 GRD-1・GRD-2
       - 検査 TST-579 `test/memory.test.ts` `personal memory does NOT surface in a channel (boundary / differentiator)`
       - 検査 TST-580 `test/memory.test.ts` `default memory policy recalls visible org memory without crossing into personal memory`
       - 検査 TST-581 `test/memory.test.ts` `memory recall policy can be tightened to writable scope only`
@@ -2920,11 +3205,12 @@
     - PRM-229 個人のスキルは、持ち主の DM で AI に示されて読み込めるが、チャンネルの会話では、持ち主がそのチャンネルにいても AI に示されない（上流）—— 変異 1 本、升 GRD-2
       - 検査 TST-924 `test/skills-callable.test.ts` `a published personal skill is advertised and loads in the owner's DM`
       - 検査 TST-925 `test/skills-callable.test.ts` `a channel session does NOT see a personal skill (scope boundary)`
-    - PRM-230 人から人へ共有したスキルは、会話にいる人がみな持ち主か共有を受けた人のときだけ AI が使え、共有を受けていない人が 1 人でもいると使えず、その会話で見える本人・チャンネル・組織のスキルに同じ名前のものがあるときは、そちらが使われ、まだ公開していないスキルの共有と、共有の記録に書いた持ち主がスキルの本当の持ち主と違う共有は、無いものとして扱われる（上流）—— 変異 1 本、升 GRD-2
+    - PRM-230 人から人へ共有したスキルは、会話にいる人がみな持ち主か共有を受けた人のときだけ AI が使え、共有を受けていない人が 1 人でもいると使えず、その会話で見える本人・チャンネル・組織のスキルに同じ名前のものがあるときは、そちらが使われ、まだ公開していないスキルの共有と、共有の記録に書いた持ち主がスキルの本当の持ち主と違う共有は、無いものとして扱われる（上流）—— 変異 2 本、升 GRD-2
       - 検査 TST-926 `test/skill-grant-autoload.test.ts` `person-to-person skill grant reaches the grantee's audience`
       - 検査 TST-927 `test/skill-grant-autoload.test.ts` `visibleFor includes granted skills, shadowed by scope-owned skills of the same name`
       - 検査 TST-928 `test/skill-grant-autoload.test.ts` `a grant redundant with scope visibility does not self-shadow`
       - 検査 TST-929 `test/skill-grant-autoload.test.ts` `a grant whose claimed owner scope does not match the skill's home is ignored`
+      - 検査 TST-3611 `test/skill-grant-autoload.test.ts` `a forged grant beside a real one brings only the real one's skill`
     - PRM-231 外部サービスを使うためのスキル（Google・Dropbox・Linear・Slack などのスキル）は、管理者がその外部サービスをつないだときだけ AI に示される（上流）—— 変異 1 本、升 GRD-2・GRD-9
       - 検査 TST-930 `test/connector-skill-filter.test.ts` `provider skills are visible only for connectors configured by the admin`
     - PRM-232 スキルの一覧は名前と説明だけを返して本文を返さず、本文は見てよい人にだけ返し、ほかの人の個人のスキルを見る求めと戻す求めには、無いスキルと同じ答えを返し、だれからか分からない求めは断り、AI の求めの印を付けた求めでは、求めの中身に別の人の名前を書いても、印の人の求めとして扱い、ほかの持ち主のスキルは直せない（上流）—— 変異 1 本、升 GRD-1・GRD-2
@@ -3075,7 +3361,7 @@
       - 検査 TST-716 `test/resident-paths.test.ts` `quarantined credentials are pruned from the backup archive, not just filtered after it`
       - 検査 TST-717 `test/resident-paths.test.ts` `a symlinked quarantine root cannot walk displaced credentials out of quarantine`
       - 検査 TST-718 `test/resident-paths.test.ts` `concurrent quarantine healing never moves the real quarantine onto the backup surface`
-    - PRM-179 鍵の置き場を整える手順は、ホームと鍵のファイルを消す命令を含まず、同時に何度動いても互いが退けたファイルを壊さず、退けられなかったファイルも、同じ名前で前に退けたファイルも消さない（上流）—— 変異 0 本、升 GRD-5
+    - PRM-179 鍵の置き場を整える手順は、ホームと鍵のファイルを消す命令を含まず、同時に何度動いても互いが退けたファイルを壊さず、退けられなかったファイルも、同じ名前で前に退けたファイルも消さない（上流）—— 変異 8 本、升 GRD-5
       - 検査 TST-719 `test/resident-paths.test.ts` `prep never emits a command that could delete $HOME or a credential bundle`
       - 検査 TST-720 `test/resident-paths.test.ts` `prep contains no deletion that can reach $HOME outside the quarantine`
       - 検査 TST-721 `test/resident-paths.test.ts` `concurrent preps on one box both succeed and neither destroys the other's displaced state`
@@ -3190,6 +3476,10 @@
       - 検査 TST-1107 `test/readiness.test.ts` `readiness bounds a blackholed Postgres handshake and cleans up the pending connection`
       - 検査 TST-1108 `test/readiness.test.ts` `a stalled Postgres query discards its client and the next readiness probe recovers`
       - 検査 TST-1109 `test/readiness.test.ts` `pool saturation fails readiness and a late acquired client is released before recovery`
+    - PRM-1386 portal の GET /healthz はサインイン無しで 200 を返し、サインインのサーバーの /healthz も鍵無しで答える（AMATE）—— 変異 2 本、升 GRD-6
+      - 検査 TST-1423 `plugins/portal/test/router.test.ts`
+      - 検査 TST-3469 `plugins/portal/test/router.test.ts` `healthz is unauthenticated`
+      - 検査 TST-3470 `plugins/auth/test/flow.test.ts` `discovery, JWKS, and health answer without credentials`
 
 ## 升 GRD-7 に移した要件
 
@@ -3214,7 +3504,7 @@
       - 検査 TST-461 `test/cron-scheduler.test.ts` `a cron turn carries its fire key as the run idempotency key (atomic DB-level dedupe)`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-79 利用者の止めは、回（人が AI に頼んでから AI が答えるまで）を受け持つ側が替わっても、伝えるのに失敗しても消えず、必ず効く**（上流）
-    - PRM-127 利用者の止めは、受け持ちを失った側が消さずに残し、受け持ちを取り直した側へ止めの合図として届き、回が終わるときにだけ消える（上流）—— 変異 0 本、升 GRD-7
+    - PRM-127 利用者の止めは、受け持ちを失った側が消さずに残し、受け持ちを取り直した側へ止めの合図として届き、回が終わるときにだけ消える（上流）—— 変異 5 本、升 GRD-7
       - 検査 TST-512 `test/run-signal-store.test.ts` `store: pending retains steers until acknowledged and leaves aborts for terminal drain`
       - 検査 TST-513 `test/run-signal-store.test.ts` `startSignalPoll: a user stop outlives a lease-losing poller, is honored by the reclaiming poller, and dies with the terminal drain`
       - 検査 TST-514 `test/run-signal-store.test.ts` `startSignalPoll: stop consumes nothing more — an undrained signal stays pending for the terminal drain`
@@ -3228,7 +3518,7 @@
       - 検査 TST-518 `test/run-store.test.ts` `[memory] claim is one-run-per-session and FIFO`
       - 検査 TST-519 `test/run-store.test.ts` `a targeted claim cannot overtake an earlier pending run`
       - 検査 TST-520 `test/run-store.test.ts` `same-instant submissions keep send order, and the claim takes the displayed head`
-    - PRM-130 受け持ちの印が合わない側は、回を続けることも終えることも手放すこともできず、終わった回と続いている回は取り直されない（上流）—— 変異 0 本、升 GRD-7
+    - PRM-130 受け持ちの印が合わない側は、回を続けることも終えることも手放すこともできず、終わった回と続いている回は取り直されない（上流）—— 変異 6 本、升 GRD-7
       - 検査 TST-521 `test/run-store.test.ts` `lease fencing on heartbeat/complete`
       - 検査 TST-522 `test/run-store.test.ts` `releaseLease with a wrong/stale token is a no-op`
       - 検査 TST-523 `test/run-store.test.ts` `reaper does not requeue a run that completed after its lease expired`
@@ -3236,7 +3526,7 @@
       - 検査 TST-1169 `test/worker-reaper.test.ts` `a heartbeat landing between SELECT and retire leaves the run untouched`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-81 同じ頼みとやり直した回は、二度動かず、同じ投稿を二度出さない**（上流）
-    - PRM-131 重複を見分ける番号が同じ頼みは 1 つの回にまとまり、違う番号の頼みは別の回になり、取り下げた頼みは同じ番号で送り直すと新しい回になり、断られた（refused）頼みは同じ番号で送り直しても元の回にまとまる（上流）—— 変異 0 本、升 GRD-7
+    - PRM-131 重複を見分ける番号が同じ頼みは 1 つの回にまとまり、違う番号の頼みは別の回になり、取り下げた頼みは同じ番号で送り直すと新しい回になり、断られた（refused）頼みは同じ番号で送り直しても元の回にまとまる（上流）—— 変異 4 本、升 GRD-7
       - 検査 TST-525 `test/run-store.test.ts` `enqueue dedups by dedup key`
       - 検査 TST-526 `test/run-store.test.ts` `a withdrawn run frees its dedup key`
       - 検査 TST-527 `test/run-store.test.ts` `a refused run keeps its dedup key`
@@ -3322,7 +3612,7 @@
       - 検査 TST-734 `test/slack-message-gating.test.ts` `dedupedRun (the dispatch flow): handler failure un-marks the key so a same-process redelivery reprocesses`
       - 検査 TST-735 `test/slack-message-gating.test.ts` `dedupeKey keys on the stable channel:ts identity, not the delivery envelope`
       - 検査 TST-736 `test/slack-message-gating.test.ts` `createDeduper suppresses a redelivery of the same message with a different envelope (incident regression)`
-    - PRM-1065 tenants[0] と tenants[1] の設定がそれぞれ slackBridgeToken TOKENS[0] と TOKENS[1] を持つとき、組織の slackBridgeToken は次のように扱われる。 入れ込み: TOKENS[0] での install(0) と TOKENS[1] での install(1) は 202 で受けられ、TEAMS[0] と TEAMS[1] をそれぞれ tenants[0] と tenants[1] に結ぶ。"unknown-bridge-token" は 401 になる。TOKENS[1] で installId を "steal"、installedAt を 2000 に替えた install(0) を送ると 409 になり、TEAMS[0] は tenants[0] のまま残る。 出来事: 各 token が自分の install に送る出来事は 200 で、その組織の受け手に届く。token と install を入れ違えると 409 になり、その 1 件目（TOKENS[1] と install-0）は teamId が TEAMS[0]、tenant が tenants[1]、resolvedTenant が tenants[0] で "[slack-installation] installation_mismatch" を記録する。"unknown-bridge-token" は 401 になる。入れ違えた 2 件と "unknown-bridge-token" の 1 件は、どの受け手にも届かない。 setupStatus: 各組織は "Bearer " に自分の token を付けて Slack のサービスを呼ぶ。（上流）—— 変異 0 本、升 GRD-7
+    - PRM-1065 tenants[0] と tenants[1] の設定がそれぞれ slackBridgeToken TOKENS[0] と TOKENS[1] を持つとき、組織の slackBridgeToken は次のように扱われる。 入れ込み: TOKENS[0] での install(0) と TOKENS[1] での install(1) は 202 で受けられ、TEAMS[0] と TEAMS[1] をそれぞれ tenants[0] と tenants[1] に結ぶ。"unknown-bridge-token" は 401 になる。TOKENS[1] で installId を "steal"、installedAt を 2000 に替えた install(0) を送ると 409 になり、TEAMS[0] は tenants[0] のまま残る。 出来事: 各 token が自分の install に送る出来事は 200 で、その組織の受け手に届く。token と install を入れ違えると 409 になり、その 1 件目（TOKENS[1] と install-0）は teamId が TEAMS[0]、tenant が tenants[1]、resolvedTenant が tenants[0] で "[slack-installation] installation_mismatch" を記録する。"unknown-bridge-token" は 401 になる。入れ違えた 2 件と "unknown-bridge-token" の 1 件は、どの受け手にも届かない。 setupStatus: 各組織は "Bearer " に自分の token を付けて Slack のサービスを呼ぶ。（上流）—— 変異 9 本、升 GRD-7
       - 検査 TST-2888 `test/slack-managed-tenants.test.ts` `binds each installation handoff to the tenant named by its own bridge token`
       - 検査 TST-2889 `test/slack-managed-tenants.test.ts` `refuses to let one tenant's token claim another tenant's workspace`
       - 検査 TST-2890 `test/slack-managed-tenants.test.ts` `delivers each tenant's events only to that tenant's own listener`
@@ -3410,9 +3700,9 @@
     - PRM-269 起こすときに、設定と人の記録の読み込みが失敗すると、AMATE の本体は、どちらの読み込みかを名指してログに書き、読み込みをはっきり求めた所には、何度求めても同じ失敗を返し、DB は最初に使った組織のものと記録され、ほかの組織の本体は、その DB の読み込みを断る（上流）—— 変異 2 本、升 GRD-7
       - 検査 TST-1110 `test/startup-hydration.test.ts` `tenant load failures are reported and fail closed until the stores recover`
       - 検査 TST-1111 `test/config-store-org.test.ts` `a durable database is pinned to one organization`
-    - PRM-270 用途ごとの AI の設定（定期実行と、AI が仕事を分けて渡す下の AI に、それぞれ選んだ、AI を動かす仕組みとモデル）は、組織の会話の既定を作らずに、用途ごとに保存され、起こし直した本体が読み戻し、読み戻した値を書き換えても保存した値は変わらず、1 つの用途の設定を消しても、ほかの用途の設定は残る（上流）—— 変異 0 本、升 GRD-7・GRD-8
+    - PRM-270 用途ごとの AI の設定（定期実行と、AI が仕事を分けて渡す下の AI に、それぞれ選んだ、AI を動かす仕組みとモデル）は、組織の会話の既定を作らずに、用途ごとに保存され、起こし直した本体が読み戻し、読み戻した値を書き換えても保存した値は変わらず、1 つの用途の設定を消しても、ほかの用途の設定は残る（上流）—— 変異 6 本、升 GRD-7・GRD-8
       - 検査 TST-1113 `test/config-store-org.test.ts` `purpose runtimes persist independently without manufacturing a conversation default`
-    - PRM-1102 移行を済ませた試験の DB で、持ち主が current_schema() の relkind 'r' または 'p' の表を問い合わせると、sessions、items、runs、crons、budget_spend、file_uploads、app_page_views、superserve_config_epochs が見つかる。試験の組織なしの一覧（qm_schema_migrations、tenants、qm_settings、source_auth_replay、instance_heartbeats、auth_broker_sessions、deployment_layer、render_sandbox_bases、superserve_config_epochs、fly_peer_claims、fly_deploy_ports、app_hosts、tenant_external_orgs）の外の表は、どれも NOT NULL の tenant_id 列・有効な行単位の守り（RLS）・名 tenant_isolation の policy・すべての一意の索引の先頭の列が tenant_id、のどれも欠けていない。一覧の表のうち tenants 以外は、どれも NOT NULL の tenant_id 列を持たない。tenants の表は RLS が有効で、tenant_isolation の policy を持つ。持ち主が表 tenant_probe を行単位の守り（RLS）と tenant_isolation の policy つきで作り、tenants に tenantA と tenantB を登録した上で、持ち主の login に表を持たない役 qm_app を置いて入る app の pool で開いた createPostgresMap（"tenant_probe"）は、tenantA が "same-id" に { who: "a" }、"only-a" に { who: "a" } を、tenantB が "same-id" に { who: "b" } を put した後、"same-id" を tenantA では { who: "a" }、tenantB では { who: "b" } で返し、tenantA だけが書いた "only-a" には tenantB で null を返す。tenantB が "same-id" を消した後も、tenantA には { who: "a" } を返す。（上流）—— 変異 0 本、升 GRD-7
+    - PRM-1102 移行を済ませた試験の DB で、持ち主が current_schema() の relkind 'r' または 'p' の表を問い合わせると、sessions、items、runs、crons、budget_spend、file_uploads、app_page_views、superserve_config_epochs が見つかる。試験の組織なしの一覧（qm_schema_migrations、tenants、qm_settings、source_auth_replay、instance_heartbeats、auth_broker_sessions、deployment_layer、render_sandbox_bases、superserve_config_epochs、fly_peer_claims、fly_deploy_ports、app_hosts、tenant_external_orgs）の外の表は、どれも NOT NULL の tenant_id 列・有効な行単位の守り（RLS）・名 tenant_isolation の policy・すべての一意の索引の先頭の列が tenant_id、のどれも欠けていない。一覧の表のうち tenants 以外は、どれも NOT NULL の tenant_id 列を持たない。tenants の表は RLS が有効で、tenant_isolation の policy を持つ。持ち主が表 tenant_probe を行単位の守り（RLS）と tenant_isolation の policy つきで作り、tenants に tenantA と tenantB を登録した上で、持ち主の login に表を持たない役 qm_app を置いて入る app の pool で開いた createPostgresMap（"tenant_probe"）は、tenantA が "same-id" に { who: "a" }、"only-a" に { who: "a" } を、tenantB が "same-id" に { who: "b" } を put した後、"same-id" を tenantA では { who: "a" }、tenantB では { who: "b" } で返し、tenantA だけが書いた "only-a" には tenantB で null を返す。tenantB が "same-id" を消した後も、tenantA には { who: "a" } を返す。（上流）—— 変異 9 本、升 GRD-7
       - 検査 TST-3089 `test/tenant-tables.test.ts` `gives every table a tenant column, tenant-first keys and the tenant_isolation policy unless listed`
       - 検査 TST-3090 `test/tenant-tables.test.ts` `keeps two tenants' key-value rows apart`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
@@ -3446,7 +3736,7 @@
     - PRM-283 記録のある会話は空の会話として捨てられず、捨てるのを断られた会話はそのまま残り、記録の無い会話は捨てられ、捨てた会話は読めず、捨てた会話には後から書けず、捨てた会話の記録は 1 行も残らない（上流）—— 変異 1 本、升 GRD-1・GRD-7
       - 検査 TST-1179 `test/session-store.test.ts` `deleteSessionIfEmpty refuses after entries land, and a discarded session takes no appends`
       - 検査 TST-2099 `test/postgres-store.test.ts` `pg deleteSessionIfEmpty: landed entries refuse the discard atomically`
-    - PRM-284 終わった回の返事は、その場で送れたと記録された返事のほかは、送り出しを待つ列に入り、列に入らないまま終わった回は、見回りが、終わってから決まった待ちの時間を過ぎたものを、取りこぼさずに列に入れ、すでに列にある回と、その場で送れた回と、返事の無い回は入れ直さず、2 度目の見回りは何も入れない（上流）—— 変異 0 本、升 GRD-7
+    - PRM-284 終わった回の返事は、その場で送れたと記録された返事のほかは、送り出しを待つ列に入り、列に入らないまま終わった回は、見回りが、終わってから決まった待ちの時間を過ぎたものを、取りこぼさずに列に入れ、すでに列にある回と、その場で送れた回と、返事の無い回は入れ直さず、2 度目の見回りは何も入れない（上流）—— 変異 6 本、升 GRD-7
       - 検査 TST-1180 `test/run-result-delivery.test.ts` `wired stores: a completed turn lands in the outbox unless the live path acked it`
       - 検査 TST-1181 `test/run-result-delivery.test.ts` `sweep enqueues the recovery delivery for a terminal run whose outbox row never landed`
       - 検査 TST-1182 `test/run-result-delivery.test.ts` `sweep leaves runs alone when their delivery already exists, was acked live, or is still inside the grace window`
@@ -3460,7 +3750,7 @@
       - 検査 TST-1187 `test/run-result-delivery.test.ts` `a web-drain-recorded failure delivery suppresses the onTerminal entry by its key`
       - 検査 TST-1188 `test/run-result-delivery.test.ts` `a done run records nothing`
       - 検査 TST-1189 `test/run-result-delivery.test.ts` `wired stores: a parked Slack run gets both the durable session entry and the recovery note`
-    - PRM-286 会話の状態の知らせ（会話が動いている・承認を待っている・手が空いた、を見ている画面に伝える知らせ）は、1 つの回では、動いているの後に 1 度だけ手が空いたと伝え、同じ会話にまだ待っている回があるうちは、先の回が終わっても手が空いたと伝えず、最後の回が終わってから伝え、失敗で終わった回でも、保存した記録に、まだ決まっていない承認が残っていれば承認を待っていると伝え、知らせには会話の番号と、回が終わった時として保存した時を付ける（上流）—— 変異 0 本、升 GRD-7
+    - PRM-286 会話の状態の知らせ（会話が動いている・承認を待っている・手が空いた、を見ている画面に伝える知らせ）は、1 つの回では、動いているの後に 1 度だけ手が空いたと伝え、同じ会話にまだ待っている回があるうちは、先の回が終わっても手が空いたと伝えず、最後の回が終わってから伝え、失敗で終わった回でも、保存した記録に、まだ決まっていない承認が残っていれば承認を待っていると伝え、知らせには会話の番号と、回が終わった時として保存した時を付ける（上流）—— 変異 6 本、升 GRD-7
       - 検査 TST-1190 `test/session-state-events.test.ts` `a plain turn emits working then idle`
       - 検査 TST-1191 `test/session-state-events.test.ts` `a terminal run with another run still queued on the thread emits no settle — the LAST live run owns it`
       - 検査 TST-1192 `test/session-state-events.test.ts` `a FAILED (parked) run still settles from durable truth: leftover blocking approval wins, UUID intact`
@@ -3481,6 +3771,9 @@
       - 検査 TST-388 `test/admin-resources.test.ts` `a saved company runtime the web allowlist no longer covers is offered as unavailable, matching the turn that refuses it`
       - 検査 TST-389 `plugins/web-ui/test/runtime-unavailable-copy.test.ts` `the reasons core gives for refusing or withholding a model reach a person in Japanese`
       - 検査 TST-390 `test/runtime-tool.test.ts` `a saved override removed from the model picker cannot be newly selected`
+    - PRM-1450 組織の webui-models に PUT すると、並べたモデルを順のまま、重なりを除いて保存し、範囲の読み取りと GET /v1/surface-config のどちらもその一覧を返す。空の一覧で消え、個人の範囲と知らないモデルには 400 を返す（AMATE）—— 変異 5 本、升 GRD-8
+      - 検査 TST-387 `test/admin-resources.test.ts`
+      - 検査 TST-3561 `test/admin-resources.test.ts` `webui-models is an org-wide string-list read back via admin GET and surface-config`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-116 管理者が足したモデルは、AI の提供元（Anthropic・OpenAI など、モデルを出す会社）で使えると確かめた後にだけ使え、確かめた後に設定かモデルの鍵（AI の提供元のモデルを使うための鍵）が変わると、確かめ直すまで使えない**（上流）
     - PRM-209 管理者がモデルを足すと、AMATE は提供元に試しの求めを送って確かめ、確かめていないモデル・確かめて失敗したモデル・確かめている途中のモデルは使えず、確かめて失敗しても、前に確かめた設定は残り、確かめた印（確かめたときの設定とモデルの鍵から作る印）は管理画面に出ない（上流）—— 変異 1 本、升 GRD-5・GRD-8
@@ -3566,18 +3859,18 @@
       - 検査 TST-1132 `test/secret-schema-drift.test.ts` `deploy/core/Dockerfile pins NODE_ENV=production — the "production" secret gate is load-bearing on that line`
       - 検査 TST-1133 `test/secret-schema-drift.test.ts` `both porter roles share PORTER_DEPLOY_API_TOKEN`
       - 検査 TST-1134 `test/secret-schema-drift.test.ts` `shared Fly publishing validates its private peer secret`
-    - PRM-1028 parseProviderBaseUrl は「 https://gw.example.com/v1// 」を https://gw.example.com/v1 にし、URL でない値・ftp の URL・利用者とパスワードを持つ URL・query か fragment を持つ URL を断る。providerBaseUrlsFromEnv は ANTHROPIC_BASE_URL と OPENAI_BASE_URL を末尾の斜線を除いて読み、空白だけの OPENROUTER_BASE_URL は入れない。loadConfig も ANTHROPIC_BASE_URL と OPENAI_BASE_URL から同じように providerBaseUrls を作り、どちらも無ければ空にし、nope という OPENAI_BASE_URL を断る（上流）—— 変異 0 本、升 GRD-9
+    - PRM-1028 parseProviderBaseUrl は「 https://gw.example.com/v1// 」を https://gw.example.com/v1 にし、URL でない値・ftp の URL・利用者とパスワードを持つ URL・query か fragment を持つ URL を断る。providerBaseUrlsFromEnv は ANTHROPIC_BASE_URL と OPENAI_BASE_URL を末尾の斜線を除いて読み、空白だけの OPENROUTER_BASE_URL は入れない。loadConfig も ANTHROPIC_BASE_URL と OPENAI_BASE_URL から同じように providerBaseUrls を作り、どちらも無ければ空にし、nope という OPENAI_BASE_URL を断る（上流）—— 変異 14 本、升 GRD-9
       - 検査 TST-2777 `test/provider-endpoints.test.ts` `parseProviderBaseUrl normalizes trailing slashes and whitespace`
       - 検査 TST-2778 `test/provider-endpoints.test.ts` `parseProviderBaseUrl rejects bad values`
       - 検査 TST-2779 `test/provider-endpoints.test.ts` `providerBaseUrlsFromEnv reads the three provider variables`
       - 検査 TST-2780 `test/provider-endpoints.test.ts` `loadConfig parses provider base URLs`
       - 検査 TST-2781 `test/provider-endpoints.test.ts` `loadConfig rejects an invalid provider base URL`
       - 検査 TST-2782 `test/provider-endpoints.test.ts` `loadConfig leaves provider base URLs empty when no override is set`
-    - PRM-1032 永続のデータベースのある本番の設定で、loadConfig は MEMORY_STRATEGY の agent-only・改行の付いた agent-only・per-turn を agent-only と per-turn として読み、無ければ per-turn にし、scratch-promote・off・Agent-Only・bogus は「is not recognized」で断る（上流）—— 変異 0 本、升 GRD-9
+    - PRM-1032 永続のデータベースのある本番の設定で、loadConfig は MEMORY_STRATEGY の agent-only・改行の付いた agent-only・per-turn を agent-only と per-turn として読み、無ければ per-turn にし、scratch-promote・off・Agent-Only・bogus は「is not recognized」で断る（上流）—— 変異 4 本、升 GRD-9
       - 検査 TST-2788 `test/config.test.ts` `a memory switch the operator set is read past whitespace, and an unknown spelling is refused`
-    - PRM-1034 loadConfig は PORTER_DEPLOY_API_TOKEN だけの SANDBOX_BACKEND porter を、PORTER_DEPLOY_PROJECT_ID を名指して断る。DEPLOY_PROVIDER porter・PORTER_CLUSTER_ID 3・PORTER_SANDBOX_TTL_SEC 120 なら読み込み、Porter のサンドボックスと Porter の配備は同じ鍵を使い、サンドボックスの寿命は 120 秒になる（上流）—— 変異 0 本、升 GRD-9
+    - PRM-1034 loadConfig は PORTER_DEPLOY_API_TOKEN だけの SANDBOX_BACKEND porter を、PORTER_DEPLOY_PROJECT_ID を名指して断る。DEPLOY_PROVIDER porter・PORTER_CLUSTER_ID 3・PORTER_SANDBOX_TTL_SEC 120 なら読み込み、Porter のサンドボックスと Porter の配備は同じ鍵を使い、サンドボックスの寿命は 120 秒になる（上流）—— 変異 4 本、升 GRD-9
       - 検査 TST-2790 `test/config.test.ts` `SANDBOX_BACKEND=porter locates the API and shares the deploy provider's token`
-    - PRM-1037 loadConfig は、SECURITY_SCREEN_CLASSIFIER proxy で proxy の変数が 1 つも無いと、SECURITY_SCREEN_PROXY_PROVIDER・SECURITY_SCREEN_PROXY_ENDPOINT・SECURITY_SCREEN_PROXY_TOKEN を名指して断る。3 つともあれば securityScreenProxy をその provider・endpoint・token にし、どれも無ければ undefined にする。proxy の分類器の無い SECURITY_SCREEN_PROXY_PROVIDER は断る。provider の Bad Provider・surface・origin・-leading・64 文字のものは断り、endpoint の http・利用者とパスワードを持つもの・fragment を持つもの・host が点で終わるものも断る。qm.config では、secretEnv.core.SECURITY_SCREEN_PROXY_TOKEN のある proxy の securityScreen は書いたとおりに読み、その秘密が無ければ断り、securityScreen の無いその秘密も断る。classifier sdk・mode shadow・backend の鍵・provider の Bad Provider・surface・origin・http の endpoint・余分な鍵も断る（上流）—— 変異 0 本、升 GRD-9
+    - PRM-1037 loadConfig は、SECURITY_SCREEN_CLASSIFIER proxy で proxy の変数が 1 つも無いと、SECURITY_SCREEN_PROXY_PROVIDER・SECURITY_SCREEN_PROXY_ENDPOINT・SECURITY_SCREEN_PROXY_TOKEN を名指して断る。3 つともあれば securityScreenProxy をその provider・endpoint・token にし、どれも無ければ undefined にする。proxy の分類器の無い SECURITY_SCREEN_PROXY_PROVIDER は断る。provider の Bad Provider・surface・origin・-leading・64 文字のものは断り、endpoint の http・利用者とパスワードを持つもの・fragment を持つもの・host が点で終わるものも断る。qm.config では、secretEnv.core.SECURITY_SCREEN_PROXY_TOKEN のある proxy の securityScreen は書いたとおりに読み、その秘密が無ければ断り、securityScreen の無いその秘密も断る。classifier sdk・mode shadow・backend の鍵・provider の Bad Provider・surface・origin・http の endpoint・余分な鍵も断る（上流）—— 変異 19 本、升 GRD-9
       - 検査 TST-2796 `test/config.test.ts` `agent security posture defaults to auto and validates named modes`
       - 検査 TST-2797 `cli/test/config.test.ts` `securityScreen declares one external proxy and requires secret-store routing`
     - PRM-1059 loadConfig は、どの場合も DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok" に場合ごとの変数を足したとき、次のように振る舞う。
@@ -3586,16 +3879,26 @@
   - PORTER_DEPLOY_APPS_DOMAIN "apps.example.com" と AWS_DEPLOY_GATE_SECRET "0123456789abcdef0123456789abcdef" を足すと、deployAppsDomain は "apps.example.com" になる。
   - PORTER_DEPLOY_APPS_DOMAIN "  " を足し、AWS_DEPLOY_GATE_SECRET を足さないと、何も足さないときと同じ結果になる。
   - DEPLOY_APPS_DOMAIN "apps.example.com" と AWS_DEPLOY_GATE_SECRET "0123456789abcdef0123456789abcdef" を足すと、porterDeploy.appsDomain は undefined になる。そこに PORTER_DEPLOY_APPS_DOMAIN "apps.other.example.com" を足すと "apps.other.example.com" になる。
-  - PORTER_DEPLOY_VISIBILITY "internal" を足すと visibility は "internal" になり、そこに PORTER_DEPLOY_APPS_DOMAIN "apps.example.com" を足すと /PORTER_DEPLOY_APPS_DOMAIN/ で例外を投げる。（上流）—— 変異 0 本、升 GRD-9
+  - PORTER_DEPLOY_VISIBILITY "internal" を足すと visibility は "internal" になり、そこに PORTER_DEPLOY_APPS_DOMAIN "apps.example.com" を足すと /PORTER_DEPLOY_APPS_DOMAIN/ で例外を投げる。（上流）—— 変異 10 本、升 GRD-9
       - 検査 TST-2845 `test/config.test.ts` `DEPLOY_PROVIDER=porter selects the Porter deploy provider and reads its env`
       - 検査 TST-2846 `test/config.test.ts` `an apps domain holding only whitespace behaves exactly like an unset one, in the warning and in what is stored`
       - 検査 TST-2847 `test/config.test.ts` `PORTER_DEPLOY_VISIBILITY=internal is accepted and refuses an apps domain`
       - 検査 TST-2848 `test/config.test.ts` `DEPLOY_APPS_DOMAIN is the one-var apps setup: it feeds the gate and defaults every provider's domain`
-    - PRM-1063 parseMemoryProviderConfig は、提供元 "missing" への route を /unknown memory provider/、env が PRIVATE_NETWORK_ALLOWED_ORIGINS を持たないとき、MCP の提供元の url が "http://example.com:48081" のものを /HTTPS or a recognized private HTTP host/、memorable の route の capture "explicit" を /does not support capture "explicit"/、型 "memorable" の提供元の passEnv ["lower"] を /passEnv/、型 "memorable" の提供元の bin [] を /bin/ で投げる。putBrain は overlayIds に在る id "gbrain" を 409 と /MEMORY_PROVIDER_CONFIG/ で断る。resolveMemoryRegistry は、overlayIds に在る brain "acme-personal" への結び "p1" だけを持つ保存済みの記録を、routes [] と disabled [["p1", "id_taken"]] にする。（上流）—— 変異 0 本、升 GRD-9
+    - PRM-1063 parseMemoryProviderConfig は、提供元 "missing" への route を /unknown memory provider/、env が PRIVATE_NETWORK_ALLOWED_ORIGINS を持たないとき、MCP の提供元の url が "http://example.com:48081" のものを /HTTPS or a recognized private HTTP host/、memorable の route の capture "explicit" を /does not support capture "explicit"/、型 "memorable" の提供元の passEnv ["lower"] を /passEnv/、型 "memorable" の提供元の bin [] を /bin/ で投げる。putBrain は overlayIds に在る id "gbrain" を 409 と /MEMORY_PROVIDER_CONFIG/ で断る。resolveMemoryRegistry は、overlayIds に在る brain "acme-personal" への結び "p1" だけを持つ保存済みの記録を、routes [] と disabled [["p1", "id_taken"]] にする。（上流）—— 変異 7 本、升 GRD-9
       - 検査 TST-2883 `test/memory-provider-config.test.ts` `provider config rejects unknown providers and public cleartext MCP URLs`
       - 検査 TST-2884 `test/memory-provider-config.test.ts` `provider config rejects explicit capture on a memorable route`
       - 検査 TST-2885 `test/memory-provider-config.test.ts` `provider config rejects malformed passEnv names and empty bin`
       - 検査 TST-2886 `test/memory-registry.test.ts` `env provider ids are read-only and a stored collision disables the route`
+    - PRM-1438 SANDBOX_BACKEND が render のとき、loadConfig は、RENDER_SANDBOX_IMAGE が無ければその名前を書いて断り、タグの無いイメージも断り、タグと digest の付いたイメージはそのまま使う。ほかの sandbox を使う配備では、Render の鍵・作業場・RENDER_SANDBOX_IMAGE がそろったときだけ、Render を 2 つ目の提供元として使える（AMATE）—— 変異 4 本、升 GRD-9
+      - 検査 TST-3346 `test/config.test.ts`
+      - 検査 TST-3547 `test/config.test.ts` `The Render sandbox backend needs a tagged, digest-pinned RENDER_SANDBOX_IMAGE`
+    - PRM-1439 loadConfig は、TRANSFER_STORE の s3 と local（前後の空白は無視する）をそのまま読み、空の値は local とする。S3・Local・aws・bogus は is not recognized と断り、s3 なのに S3_BUCKET が無いか空白だけのときも断る（AMATE）—— 変異 4 本、升 GRD-9
+      - 検査 TST-3346 `test/config.test.ts`
+      - 検査 TST-3548 `test/config.test.ts` `a byte-store name the config does not know is refused, never quietly answered with the local disk`
+      - 検査 TST-3549 `test/config.test.ts` `an s3 byte store without a bucket is refused, never quietly answered with the local disk`
+    - PRM-1442 loadConfig は、CORE_SIGNING_SECRET が十分に強ければ WORKSPACE_PROVISIONER_URL をそのまま使う。CORE_SIGNING_SECRET が空なら断り、配備そのもののモデルの鍵と一緒に置いたときも、その名前を挙げて断る（試したのは OPENAI_API_KEY と CODEX_AUTH_CREDENTIAL の組）（AMATE）—— 変異 3 本、升 GRD-9
+      - 検査 TST-3346 `test/config.test.ts`
+      - 検査 TST-3551 `test/config.test.ts` `a workspace provisioner needs a strong signing secret and no deployment model credentials`
 
 ## 升 GRD-10 に移した要件
 
@@ -3609,10 +3912,13 @@
       - 検査 TST-2676 `test/security-screen-chunks.test.ts` `a strict chunk wins over an earlier failed-open chunk and stops screening`
       - 検査 TST-2677 `test/security-screen-chunks.test.ts` `batches screen in parallel and stop after the batch holding a strict verdict`
       - 検査 TST-2678 `test/security-screen-chunks.test.ts` `a failed-open or missing verdict makes the whole result unscreened`
-    - PRM-1043 loadConfig は、EGRESS_PROXY_URL https://egress.test で、sprites・e2b・modal・smolmachines・porter・agent37・render・managed-agents のサンドボックスにその proxy の URL を付ける。EGRESS_PROXY_EXEMPT_BACKENDS が e2b, smolmachines, do-managed-agents なら、その 3 つには付けず、modal には付ける。EGRESS_PROXY_URL が無ければ e2b に付けない。MODAL_EGRESS_PROXY_URL か DO_AGENTS_EGRESS_PROXY_URL だけなら「No longer read」と「Set EGRESS_PROXY_URL」で断り、smolmachines を外した SMOLMACHINES_EGRESS_PROXY_URL は「No longer read」で断る。EGRESS_PROXY_URL のある MODAL_EGRESS_PROXY_URL は読み込み、modal を EGRESS_PROXY_URL にし、「No longer read」を 1 回警告する。SANDBOX_BACKEND e2b を、EGRESS_PROXY_URL 無し・proxy あり・e2b を外す、の 3 通りで読み込むと、「has no egress proxy」を合わせて 2 回警告する（上流）—— 変異 0 本、升 GRD-10
+    - PRM-1043 loadConfig は、EGRESS_PROXY_URL https://egress.test で、sprites・e2b・modal・smolmachines・porter・agent37・render・managed-agents のサンドボックスにその proxy の URL を付ける。EGRESS_PROXY_EXEMPT_BACKENDS が e2b, smolmachines, do-managed-agents なら、その 3 つには付けず、modal には付ける。EGRESS_PROXY_URL が無ければ e2b に付けない。MODAL_EGRESS_PROXY_URL か DO_AGENTS_EGRESS_PROXY_URL だけなら「No longer read」と「Set EGRESS_PROXY_URL」で断り、smolmachines を外した SMOLMACHINES_EGRESS_PROXY_URL は「No longer read」で断る。EGRESS_PROXY_URL のある MODAL_EGRESS_PROXY_URL は読み込み、modal を EGRESS_PROXY_URL にし、「No longer read」を 1 回警告する。SANDBOX_BACKEND e2b を、EGRESS_PROXY_URL 無し・proxy あり・e2b を外す、の 3 通りで読み込むと、「has no egress proxy」を合わせて 2 回警告する（上流）—— 変異 8 本、升 GRD-10
       - 検査 TST-2815 `test/config.test.ts` `EGRESS_PROXY_URL forces every proxy-capable provider through the proxy unless exempted`
       - 検査 TST-2816 `test/config.test.ts` `a retired per-provider egress proxy setting stops boot only when EGRESS_PROXY_URL would leave that provider unproxied`
       - 検査 TST-2817 `test/config.test.ts` `a default sandbox backend left outside the egress proxy warns that it runs fail-open`
+    - PRM-1479 GIT_SSH_COMMAND・GIT_PAGER・GIT_EXTERNAL_DIFF・PAGER・LESSOPEN に、ファイルを消すプログラムを入れて走らせる命令は、既定の方針で、そのプログラムを直に走らせるときと同じく承認が要る。害の無い値（PAGER=cat・EDITOR=vi）と、プログラムを指さない変数は通す（AMATE）—— 変異 2 本、升 GRD-10
+      - 検査 TST-3601 `test/command-policy.test.ts` `a program named by an environment prefix is scanned, not treated as a value`
+      - 検査 TST-3609 `test/command-policy.test.ts`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10
@@ -3633,6 +3939,9 @@
       - 検査 TST-438 `test/egress-authz.test.ts` `a name RESOLVING to link-local / denied IP is denied (rebind guard)`
       - 検査 TST-439 `test/egress-authz.test.ts` `loopback destinations are denied even under an open policy, by literal and by resolved IP`
       - 検査 TST-440 `test/egress-authz.test.ts` `isNeverAllowedIp catches non-canonical spellings of blocked addresses`
+    - PRM-1441 loadConfig は、PRIVATE_NETWORK_ALLOWED_ORIGINS が未設定なら内部の住所を 1 つも許さず、設定すれば、コンマで区切って並べた住所だけを許す。利用者名とパスワードを含む項目があれば読み込みを止め、エラーには何番目の項目かと住所だけを書き、利用者名もパスワードも出さない（AMATE）—— 変異 4 本、升 GRD-10
+      - 検査 TST-3346 `test/config.test.ts`
+      - 検査 TST-3550 `test/config.test.ts` `PRIVATE_NETWORK_ALLOWED_ORIGINS is parsed at startup and a bad entry stops core without echoing it`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-65 通行証の無い・偽の・期限切れの通信と、名前を引けない通信は、止める側に倒れる**（上流）
     - PRM-96 通行証の無い通信は既定で止め、偽・宛先違い・期限切れの通行証も止める（上流）—— 変異 1 本、升 GRD-5・GRD-10
@@ -3640,6 +3949,8 @@
       - 検査 TST-442 `test/egress-authz.test.ts` `wrong-secret / wrong-audience / expired presented tokens fail closed`
     - PRM-97 名前を引けなかった通信は止める（上流）—— 変異 1 本、升 GRD-5・GRD-10
       - 検査 TST-443 `test/egress-authz.test.ts` `DNS failure => fail closed (403)`
+    - PRM-1446 ORG_ID が無く CORE_ORG_ID があるとき、外への通信の門は、その組織に出した通行証に 200、別の組織に出した通行証に 403 を返す。どちらも無いときは、組織を問わず、正しい通行証に 200 を返す（上流）—— 変異 3 本、升 GRD-10
+      - 検査 TST-3557 `test/egress-authz.test.ts` `egress authz enforces CORE_ORG_ID when set and allows tokens when no org env is set`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-93 作業場の中からは、作業場の外のファイルと、許していない外の宛先には届かない**（上流）
     - PRM-160 作業場のファイルを読む・書く・送る・公開するとき、上の階層へ上がる「..」を含む名前は断られ、作業場の外のファイルを読む前に止まる（上流）—— 変異 1 本、升 GRD-1・GRD-10
@@ -3653,9 +3964,9 @@
       - 検査 TST-647 `test/smolmachines-sandbox.test.ts` `force-through fails closed on a machine that was created with open networking`
       - 検査 TST-648 `test/smolmachines-sandbox.test.ts` `an egress proxy url without a hostname is rejected at creation, never fail-open`
       - 検査 TST-649 `test/sprites-sandbox.test.ts` `force-through strips agent-supplied proxy vars`
-      - 検査 TST-650 `test/sprites-sandbox.test.ts` `force-through fails closed if the policy readback doesn't bind`
+      - 検査 TST-650 `test/sprites-sandbox.test.ts` `proxy migration rejects mismatched provider policy and invalid configuration`
       - 検査 TST-651 `test/superserve-sandbox.test.ts` `a paused sandbox under a different egress policy is destroyed and replaced, never resumed`
-    - PRM-1057 loadConfig は、{} では spritesSandbox.egressProxyAdditionalUrls に undefined を返す。EGRESS_PROXY_URL "https://primary.example.com" と SPRITES_EGRESS_PROXY_ADDITIONAL_URLS " https://old.example.com, ,https://next.example.com " を与えると、egressProxyUrl に "https://primary.example.com"、egressProxyAdditionalUrls に ["https://old.example.com", "https://next.example.com"] を返す。（上流）—— 変異 0 本、升 GRD-10
+    - PRM-1057 loadConfig は、{} では spritesSandbox.egressProxyAdditionalUrls に undefined を返す。EGRESS_PROXY_URL "https://primary.example.com" と SPRITES_EGRESS_PROXY_ADDITIONAL_URLS " https://old.example.com, ,https://next.example.com " を与えると、egressProxyUrl に "https://primary.example.com"、egressProxyAdditionalUrls に ["https://old.example.com", "https://next.example.com"] を返す。（上流）—— 変異 3 本、升 GRD-10
       - 検査 TST-2842 `test/config.test.ts` `Sprites proxy transition URLs are optional and parsed independently of the primary`
 
 ## 層の決まり
