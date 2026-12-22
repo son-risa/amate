@@ -11,24 +11,23 @@ import { parseProviderBaseUrl } from "../../../model/provider-endpoints.ts";
 import { errMessage, httpFailure } from "../../../util/errors.ts";
 import { sendJson } from "../../http.ts";
 import type { ApiCtx } from "../route.ts";
-import { audit, authorizeAdmin, orgScope } from "../shared.ts";
+import { audit, requireOrgAdmin, orgScope } from "../shared.ts";
 import { trimTrailingSlashes } from "../../../util/text.ts";
 import { publicFetch } from "../../../util/network.ts";
 import { discoverOllamaModels } from "../../../model/ollama.ts";
+import { VALIDATION_REQUESTS } from "./model-providers.ts";
 
-async function actor(ctx: ApiCtx) {
-  const scope = orgScope(ctx.deps);
-  return authorizeAdmin(ctx, scope);
+function validationRequest(protocol: CustomProviderProtocol) {
+  return VALIDATION_REQUESTS[protocol === "anthropic" ? "anthropic" : "openai"];
 }
 
 function modelsUrl(protocol: CustomProviderProtocol, baseUrl: string): string {
-  return protocol === "anthropic" ? `${baseUrl}/v1/models` : `${customProviderEndpoint({ protocol, baseUrl })}/models`;
+  return `${customProviderEndpoint({ protocol, baseUrl })}${validationRequest(protocol).path}`;
 }
 
 function fetchModels(ctx: ApiCtx, protocol: CustomProviderProtocol, url: string, apiKey: string): Promise<Response> {
-  let headers: Record<string, string> = { authorization: `Bearer ${apiKey}` };
-  if (protocol === "anthropic") headers = { "x-api-key": apiKey, "anthropic-version": "2023-06-01" };
-  if (protocol === "google") headers = { "x-goog-api-key": apiKey };
+  const headers: Record<string, string> =
+    protocol === "google" ? { "x-goog-api-key": apiKey } : validationRequest(protocol).headers(apiKey);
   return (ctx.deps.modelCredentialFetch ?? publicFetch)(url, {
     headers,
     redirect: "error",
@@ -118,7 +117,7 @@ async function listGeminiModels(
       const methods = Array.isArray(model.supportedGenerationMethods) ? model.supportedGenerationMethods : [];
       if (typeof model.name !== "string" || !methods.includes("generateContent")) continue;
       generative++;
-      const modelId = model.name.replace(/^models\//, "");
+      const modelId = model.name.startsWith("models/") ? model.name.slice("models/".length) : model.name;
       if (!isValidCustomModelId(modelId)) continue;
       if (seen.has(modelId)) continue;
       seen.add(modelId);
@@ -145,7 +144,7 @@ async function listGeminiModels(
 }
 
 export async function getCustomProviders(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   audit(ctx, {
     principalId: authorized.id,
@@ -157,7 +156,7 @@ export async function getCustomProviders(ctx: ApiCtx): Promise<void> {
 }
 
 export async function putCustomProvider(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   const id = ctx.params.provider;
   if (!id) return sendJson(ctx.res, 404, { error: "not_found" });
@@ -266,7 +265,7 @@ export async function putCustomProvider(ctx: ApiCtx): Promise<void> {
 }
 
 export async function deleteCustomProvider(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   const id = ctx.params.provider;
   if (!id) return sendJson(ctx.res, 404, { error: "not_found" });

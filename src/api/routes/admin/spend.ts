@@ -1,3 +1,4 @@
+import { DATE_ONLY } from "../../../util/time.ts";
 import { samePerson } from "../../../directory/person.ts";
 import { selfReadAudience } from "../../../auth/self-read-audience.ts";
 import { parseScopeId, personalScope, type ScopeId } from "../../../types.ts";
@@ -23,7 +24,6 @@ const DAY_MS = 86_400_000;
 const DEFAULT_WINDOW_DAYS = 30;
 const MAX_SPEND_DAYS = 93;
 const SPEND_EXPORT_PRINCIPAL = "spend-export";
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const EPOCH_MS = /^\d+$/;
 const CSV_FORMULA_LEAD = /^[=+\-@\t\r]/;
 const CSV_NEEDS_QUOTES = /["\r\n,]/;

@@ -346,7 +346,7 @@
       "w": []
     },
     "A-071": {
-      "t": "なし",
+      "t": "未確認",
       "s": [],
       "w": []
     },
@@ -1741,7 +1741,7 @@
       "w": []
     },
     "A-385": {
-      "t": "なし",
+      "t": "未確認",
       "s": [],
       "w": []
     },
@@ -2121,7 +2121,7 @@
       "w": []
     },
     "A-476": {
-      "t": "なし",
+      "t": "未確認",
       "s": [],
       "w": []
     },
@@ -2836,6 +2836,41 @@
       "w": []
     },
     "A-627": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-628": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-629": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-630": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-631": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-632": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-633": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-634": {
       "t": "未確認",
       "s": [],
       "w": []
@@ -3830,10 +3865,6 @@
       "t": "なし",
       "p": []
     },
-    "S-103": {
-      "t": "なし",
-      "p": []
-    },
     "S-104": {
       "t": "なし",
       "p": []
@@ -4494,10 +4525,6 @@
       "t": "なし",
       "p": []
     },
-    "S-279": {
-      "t": "なし",
-      "p": []
-    },
     "S-280": {
       "t": "なし",
       "p": []
@@ -4954,10 +4981,6 @@
       "t": "なし",
       "p": []
     },
-    "S-401": {
-      "t": "なし",
-      "p": []
-    },
     "S-402": {
       "t": "なし",
       "p": []
@@ -4979,10 +5002,6 @@
       "p": []
     },
     "S-407": {
-      "t": "なし",
-      "p": []
-    },
-    "S-408": {
       "t": "なし",
       "p": []
     },
@@ -6423,6 +6442,14 @@
     },
     "S-681": {
       "t": "なし",
+      "p": []
+    },
+    "S-682": {
+      "t": "なし",
+      "p": []
+    },
+    "S-683": {
+      "t": "未確認",
       "p": []
     }
   },
@@ -11771,9 +11798,30 @@
       "via": "未",
       "mid": "",
       "children": [],
-      "label": "実装なし（機能の欠け）",
+      "label": "権限・関係・条件は読んでいない（未確認）",
       "status": "",
-      "note": "持ち主を移す処理が無い"
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": [],
+      "note": "持ち主だけを選んで移す操作は無い（share の move は cron を断る。src/api/app-sessions.ts:1852-1853）。直す権限を付けられた人がやることを書き換えると、持ち主がその人に替わる（src/api/cron-administration.ts:51-61）"
     },
     {
       "id": "A-072",
@@ -25525,7 +25573,7 @@
       "children": [
         {
           "kind": "AI の道具",
-          "name": "tool:context.compact",
+          "name": "tool:context",
           "cells": [
             "該当しない",
             "該当しない",
@@ -33086,8 +33134,16 @@
       "orig": "",
       "via": "未",
       "mid": "",
-      "children": [],
-      "label": "実装なし（機能の欠け）",
+      "children": [
+        {
+          "kind": "内部のきっかけ",
+          "name": "会話を始めるとき: ペルソナを付けられないか最初の発言が断られると、中身の無い会話を捨てる",
+          "at": ["src/api/start-session.ts:26-61", "src/api/app-sessions.ts:1681-1693"],
+          "trigger": "ほかの操作の中",
+          "tenant": "名乗り"
+        }
+      ],
+      "label": "内部のきっかけで動く",
       "status": "",
       "note": ""
     },
@@ -33100,9 +33156,30 @@
       "via": "未",
       "mid": "",
       "children": [],
-      "label": "実装なし（機能の欠け）",
+      "label": "権限・関係・条件は読んでいない（未確認）",
       "status": "",
-      "note": "1 件を選んで消す口は無い。ただし管理者の POST /v1/admin/users/:principalId/reset が、その人の個人の範囲の会話を中身ごと全部消す（別の操作。src/api/routes/admin.ts:432-438、src/api/routes/admin/users.ts:530-553）"
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": [],
+      "note": "会話の場の DELETE /v1/conversations/:id（A-579、src/api/routes/surface.ts）が、個人の会話 1 件を子の会話と side chat ごと消す。管理者の POST /v1/admin/users/:principalId/reset は、その人の個人の範囲の会話を中身ごと全部消す（別の操作。src/api/routes/admin.ts:432-438、src/api/routes/admin/users.ts:530-553）"
     },
     {
       "id": "A-386",
@@ -37236,9 +37313,30 @@
       "via": "親",
       "mid": "participants",
       "children": [],
-      "label": "実装なし（機能の欠け）",
+      "label": "権限・関係・条件は読んでいない（未確認）",
       "status": "",
-      "note": "会話の参加者の一覧を返す道も道具も画面も無い。participantsOf は内部だけ（app-turn.ts:556-561 の状態の知らせの宛先、session-title.ts:58、swarm-service.ts:246,288,358、wiring.ts:1560,1568,2489、orchestrator.ts:818）。admin の users は listParticipants を集計に使うだけで会話ごとの一覧は返さない（admin/users.ts:95 の orgMember）。retention（admin/scope-config.ts）はいま listParticipants を使わない"
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": [],
+      "note": "A-597 の GET /v1/sessions/:id/participants が、会話の参加者の一覧を参加者に返す"
     },
     {
       "id": "A-477",
@@ -47387,6 +47485,468 @@
       ],
       "deny": "未確認",
       "differ": []
+    },
+    {
+      "id": "A-628",
+      "obj": "見張り（watchers）",
+      "type": "取得",
+      "verb": "見る",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "GET /v1/watchers",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/watchers.ts:73"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-629",
+      "obj": "見張り（watchers）",
+      "type": "更新",
+      "verb": "決める・止める",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/watchers",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/watchers.ts:74"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-630",
+      "obj": "メールの知らせ（gmail push）",
+      "type": "動作",
+      "verb": "受ける",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/gmail/push",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/gmail-push.ts:30"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-631",
+      "obj": "アプリの知らせ（composio push）",
+      "type": "動作",
+      "verb": "受ける",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/composio/push",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/gmail-push.ts:30"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-632",
+      "obj": "会話（sessions）",
+      "type": "更新",
+      "verb": "片付ける",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/sessions/:id/clear",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/surface.ts:1718"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-633",
+      "obj": "会話（sessions）",
+      "type": "一覧",
+      "verb": "末尾の下見を読む",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "GET /v1/sessions/tails",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/surface.ts:1757"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-634",
+      "obj": "声（voice）",
+      "type": "動作",
+      "verb": "画面を操作する session を始める",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/web/voice/control",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/voice.ts:365"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
     }
   ],
   "GATE": {
@@ -51561,7 +52121,7 @@
       "parent": "S-0001",
       "show_when": ["欄 me.permissions に inbox を含む（plugins/web-ui/src/shell-state.ts の can）"],
       "opens": [],
-      "ops": [],
+      "ops": ["A-577"],
       "direct": null,
       "file": "plugins/web-ui/src/app-view.ts",
       "root": null
@@ -51833,7 +52393,7 @@
       "parent": "S-0001",
       "show_when": [],
       "opens": [],
-      "ops": [],
+      "ops": ["A-038", "A-040", "A-030"],
       "direct": "メニューの行が無い（ボタンか URL で開く）",
       "file": "plugins/web-ui/src/onboarding-welcome.ts",
       "root": null
@@ -53385,7 +53945,7 @@
       "parent": "S-0117",
       "show_when": [],
       "opens": [],
-      "ops": [],
+      "ops": ["A-444"],
       "direct": "共有のアプリだけのサインイン（appOnly）で、サインインの道以外の頁を開くと出る（HTML を求める GET。ほかは JSON の 403）",
       "file": "plugins/portal/src/index.ts",
       "root": null
@@ -53595,7 +54155,7 @@
       "parent": null,
       "show_when": [],
       "opens": [],
-      "ops": [],
+      "ops": ["A-302", "A-337"],
       "direct": null,
       "file": "src/slack/manifest.json",
       "root": true
@@ -53795,7 +54355,7 @@
       "parent": null,
       "show_when": [],
       "opens": [],
-      "ops": [],
+      "ops": ["A-361", "A-090"],
       "direct": null,
       "file": "plugins/auth/src/email.ts",
       "root": null
@@ -53809,7 +54369,7 @@
       "parent": null,
       "show_when": [],
       "opens": [],
-      "ops": [],
+      "ops": ["A-337"],
       "direct": null,
       "file": "src/core/orchestrator.ts",
       "root": null
@@ -56073,10 +56633,6 @@
       "c": "④土台",
       "s": "確か"
     },
-    "S-103": {
-      "c": "④土台",
-      "s": "確か"
-    },
     "S-104": {
       "c": "④土台",
       "s": "確か"
@@ -56826,11 +57382,6 @@
       "c": "④土台",
       "s": "見込み"
     },
-    "S-279": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "AI の実行（モデル・文脈）"
-    },
     "S-280": {
       "c": "②結果",
       "s": "見込み",
@@ -57378,11 +57929,6 @@
       "s": "見込み",
       "w": "Slack 面の受け答え"
     },
-    "S-401": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "Slack 面の受け答え"
-    },
     "S-402": {
       "c": "①入口",
       "s": "確か",
@@ -57415,11 +57961,6 @@
     "S-407": {
       "c": "④土台",
       "s": "確か"
-    },
-    "S-408": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "Slack 面の受け答え"
     },
     "S-409": {
       "c": "②結果",
@@ -58280,6 +58821,15 @@
       "s": "見込み"
     },
     "S-681": {
+      "c": "未確認",
+      "s": "見込み"
+    },
+    "S-682": {
+      "c": "②結果",
+      "s": "見込み",
+      "w": "Composio の知らせで見張りが起きるか"
+    },
+    "S-683": {
       "c": "未確認",
       "s": "見込み"
     }
@@ -61513,19 +62063,6 @@
       "parent": null
     },
     {
-      "id": "S-103",
-      "name": "env:CI_INSTANCE_DIR",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "infra",
-      "default": "\".ci-instance\"",
-      "effect": "CI 用の instance の置き場",
-      "reader": "cli/src/backends/dev-ci.ts:7",
-      "parent": null
-    },
-    {
       "id": "S-104",
       "name": "env:CI_INSTANCE_PORT",
       "place": "環境",
@@ -63672,19 +64209,6 @@
       "parent": null
     },
     {
-      "id": "S-279",
-      "name": "env:PI_JUDGE_MODEL",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "behavior-of-external",
-      "default": "読み口の行に無し",
-      "effect": "pi の実行系で採点に使うモデル",
-      "reader": "src/config.ts:637",
-      "parent": null
-    },
-    {
       "id": "S-280",
       "name": "env:PI_MODEL",
       "place": "環境",
@@ -65167,19 +65691,6 @@
       "parent": null
     },
     {
-      "id": "S-401",
-      "name": "env:SLACK_EMOJI_FALLBACK_PRINCIPAL",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "behavior-of-external",
-      "default": "読み口の行に無し",
-      "effect": "Slack に絵文字を上げるときの代わりの利用者",
-      "reader": "src/connectors/emoji-upload-service.ts:80",
-      "parent": null
-    },
-    {
       "id": "S-402",
       "name": "env:SLACK_EVENTS_MODE",
       "place": "環境",
@@ -65255,19 +65766,6 @@
       "default": "読み口の行に無し",
       "effect": "Slack の部品の記録の細かさ",
       "reader": "src/slack/config.ts:106",
-      "parent": null
-    },
-    {
-      "id": "S-408",
-      "name": "env:SLACK_MAX_PRIVATE_CHANNELS",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "behavior-of-external",
-      "default": "読み口の行に無し",
-      "effect": "Slack の非公開 channel を何個まで扱うか",
-      "reader": "src/slack/config.ts:109",
       "parent": null
     },
     {
@@ -68554,6 +69052,32 @@
       "effect": "組織が 1 つ（boot の組織が在る）か 2 つ以上か。2 つ以上では boot の組織が無い（src/tenants/migrations.ts:65-68）。self-serve が動く（1 つでは 403、src/tenants/self-serve.ts:109）。2 つ以上になると最初の組織も組織の設定で作業場の形を読む（src/sandbox/tenant-sandbox-shape.ts:23）が、組織の設定が無ければ Sprites の token・Modal のアプリと環境・Superserve の鍵と雛形・作業場の置き場は env の値のまま（:44・57-58・101-102・115-116）。変わるのは作業場の名の頭。Sprites と Superserve は組織の設定に頭（spritesNamePrefix・superserveNamePrefix）が無ければ「env の頭＋組織の id の hash 8 桁」になる（:31・45・119）。Modal は組織の設定に modalNamePrefix が在っても、modalAppName と modalEnvironment のどちらも組織に無ければ同じく hash の頭になる（:64-66）。Sprites と Superserve は作業場を名で引く（src/sandbox/sprites-sandbox.ts:140-145・326・454、src/sandbox/superserve-sandbox.ts:251・330、src/sandbox/superserve-client.ts:250-252）ので、それまでの頭で作った作業場は引けず、新しい名で作り直す。Modal は scope ごとに控えた作業場の id で先に引く（src/sandbox/modal-sandbox.ts:316-318）ので、その作業場が残る間は引けるが、名で探す手（:322）はそれまでの頭の作業場を見つけない。boot の組織は起動時に 1 回だけ読む（src/tenants/boot.ts:24-28、src/start.ts:67、src/runs/worker-main.ts:12）ので、ここまでは立て直すまで変わらない。止めた組織（serving が false）を外す DB の判定 qm_serving_tenants は、組織の数が変わったときからすぐ効く（src/tenants/migrations.ts:79）。効き先は ④土台",
       "reader": "db/schema.sql:1395-1400",
       "parent": null
+    },
+    {
+      "id": "S-682",
+      "name": "env:COMPOSIO_WEBHOOK_SECRET",
+      "place": "環境",
+      "scope": "配備全体",
+      "who": "運用者",
+      "entry": "無し（env を直して立て直す）",
+      "kind": "behavior-of-external",
+      "default": "未確認",
+      "effect": "Composio が押し込む知らせの署名を確かめる鍵",
+      "reader": "src/config.ts:850",
+      "parent": null
+    },
+    {
+      "id": "S-683",
+      "name": "feature-flag:watch_without_approval",
+      "place": "DB",
+      "scope": "未確認",
+      "who": "組織の管理者",
+      "entry": "未確認",
+      "kind": "機能の旗",
+      "default": "未確認",
+      "effect": "入ると、個人の範囲の見張りを承認カードなしで保存できる（src/feature-flags.ts:14、src/api/routes/watchers.ts:46）",
+      "reader": "src/api/routes/watchers.ts:46",
+      "parent": null
     }
   ],
   "OV": [
@@ -70150,14 +70674,12 @@
         "env:SLACK_CHANNEL_MEMBERS_TTL_MS",
         "env:SLACK_COPILOT_BOT_TOKEN",
         "env:SLACK_DENY_MESSAGE",
-        "env:SLACK_EMOJI_FALLBACK_PRINCIPAL",
         "env:SLACK_EVENTS_MODE",
         "env:SLACK_EVENTS_PORT",
         "env:SLACK_EXTERNAL_ACCESS",
         "env:SLACK_HISTORY_LIMIT",
         "env:SLACK_IDENTITY_EMAIL",
         "env:SLACK_LOG_LEVEL",
-        "env:SLACK_MAX_PRIVATE_CHANNELS",
         "env:SLACK_RECENT_MESSAGES",
         "env:SLACK_SIGNING_SECRET",
         "env:SLACK_USER_CACHE_TTL_MS",
@@ -71030,7 +71552,7 @@
       "uses": ["道具の仲介", "Composio 経由の Slack・X"],
       "auth": ["鍵", "OAuth"],
       "who": ["組織", "本人"],
-      "settings": [],
+      "settings": ["env:COMPOSIO_WEBHOOK_SECRET"],
       "links": [
         {
           "id": "A-028",
@@ -71495,7 +72017,7 @@
       "who": ["配備"],
       "settings": ["env:SMTP_HOST", "env:SMTP_PASSWORD", "env:SMTP_PORT", "env:SMTP_TLS", "env:SMTP_USERNAME"],
       "links": [],
-      "parents": [],
+      "parents": ["A-436"],
       "word_only": ["A-447", "A-448", "A-449", "A-450", "A-451", "A-452", "A-465"],
       "fail": {
         "look": "断",
@@ -71567,7 +72089,7 @@
         "env:GENERIC_CHAT_MARK"
       ],
       "links": [],
-      "parents": [],
+      "parents": ["A-522"],
       "word_only": [],
       "exits": [],
       "outside": [],
@@ -74838,19 +75360,18 @@
       "kind": "基盤",
       "dir": "出る",
       "uses": [
-        "本体から、人が頼んだ回の応答の完了・失敗（response_completed・response_failed）と公開アプリの発行（app_published）を送る（src/wiring.ts:1616-1617・1859 → src/deploy/deploy-service.ts:383・417・699）",
         "WEB_UI_ANALYTICS は画面が読み込む計測モジュールの指定で、ブラウザから出る（plugins/chassis/src/analytics-config.ts:1-26）"
       ],
       "auth": ["鍵"],
       "who": ["配備"],
-      "settings": ["env:ANALYTICS_EVENTS_URL", "env:ANALYTICS_EVENTS_TOKEN", "env:WEB_UI_ANALYTICS"],
+      "settings": ["env:WEB_UI_ANALYTICS"],
       "links": [],
-      "parents": [],
+      "parents": ["A-515", "A-459"],
       "word_only": [],
       "exits": [],
       "outside": [],
       "note": "結んだ操作: 公開アプリの発行の操作（id は辿らず）",
-      "relay": ["src/config.ts:601-605", "plugins/chassis/src/analytics-config.ts:9"]
+      "relay": ["plugins/chassis/src/analytics-config.ts:9"]
     }
   ],
   "XO": {
@@ -75277,7 +75798,7 @@
       "amate_gate": "仕組み（本人の接続で回すとき）",
       "external_gate": "本人の refresh token",
       "destination": "鍵束（本人だけ）",
-      "a_ops": [],
+      "a_ops": ["A-526", "A-337"],
       "certainty": "確か",
       "note": ""
     },
@@ -75333,7 +75854,7 @@
       "amate_gate": "仕組み（本人か組織の購読で回すとき）",
       "external_gate": "本人か組織の refresh token",
       "destination": "鍵束（持ち主だけ）",
-      "a_ops": [],
+      "a_ops": ["A-526", "A-337"],
       "certainty": "確か",
       "note": ""
     },
@@ -75344,7 +75865,7 @@
       "object": "声の会話のセッション（realtime）",
       "verb": "作る",
       "tool": "POST /api/voice/sessions → createLiveVoice（src/voice/voice.ts:168-194）→ openai（src/voice/voice.ts:77-126、api.openai.com/v1/live/sessions）",
-      "amate_gate": "組織の OpenAI の資格（OPENAI_API_KEY か workload identity federation）があり、代理でないときだけ（src/api/routes/voice.ts:79-86 voiceUsable・voiceCredential）。無ければ 404 voice_disabled（src/api/routes/voice.ts:282）。名簿は無い",
+      "amate_gate": "組織の OpenAI の資格（OPENAI_API_KEY か workload identity federation）があり、代理でないときだけ（src/api/routes/voice.ts:77-85 openaiCredential・voiceCredential）。無ければ 404 voice_disabled（src/api/routes/voice.ts:282）。名簿は無い",
       "external_gate": "組織の OPENAI_API_KEY",
       "destination": "入らない（音声は WebRTC で相手と直に。会話への記録は辿れていない）",
       "a_ops": ["A-456"],
@@ -75431,7 +75952,7 @@
       "amate_gate": "capability の aud sandbox-model。印は sandboxModels があり、会話の全員が社内で、posture が strict でないときだけ配る（orchestrator.ts:1931-1937）",
       "external_gate": "組織の MODEL_GATEWAY_API_KEY",
       "destination": "作業場のプログラムへ返す（会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-541"],
       "certainty": "確か",
       "note": "既存表に API の道が無く A-xxx に結べない"
     },
@@ -75459,7 +75980,7 @@
       "amate_gate": "判定の設定（decisions の providers）。管理者が組織の範囲で設定する（PUT の scope-config、src/api/routes/admin/scope-config.ts:40 authorizeAdmin → src/api/routes/decisions-resource.ts:26 org の範囲だけ）",
       "external_gate": "関所の鍵か、組織のサービスの資格情報の slug（src/wiring.ts:1481-1485 getServiceCredentialSecret(org の範囲)）。baseUrl を空にすれば関所（wiring.ts:1480）",
       "destination": "判定の結果（割り込みの判断 A-003 などに残る見込み）",
-      "a_ops": [],
+      "a_ops": ["A-526", "A-337"],
       "certainty": "見込み",
       "note": ""
     },
@@ -75473,7 +75994,7 @@
       "amate_gate": "仕組み。モデルの実行の組み立てごと（src/model/model-runtime.ts:118・218）、作業場のモデルの呼び出しごと（src/api/routes/sandbox-model.ts:55）、モデルの一覧の取り直し（src/wiring.ts:630・1363）で refresh を呼び、期限（gateway-catalog.ts:181）と失敗後の待ち（gateway-catalog.ts:197）の間は取り直さない",
       "external_gate": "組織の MODEL_GATEWAY_API_KEY",
       "destination": "入らない（process の中の目録）",
-      "a_ops": [],
+      "a_ops": ["A-526", "A-337", "A-243"],
       "certainty": "確か",
       "note": ""
     },
@@ -75515,7 +76036,7 @@
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新）。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
-      "a_ops": [],
+      "a_ops": ["A-239", "A-178", "A-043", "A-044", "A-167"],
       "certainty": "確か",
       "note": ""
     },
@@ -75609,11 +76130,11 @@
       "system_name": "Google",
       "object": "Google の公開鍵（JWKS）",
       "verb": "読む",
-      "tool": "createRemoteJWKSet（src/loops/gmail-push.ts:19、www.googleapis.com/oauth2/v3/certs）",
+      "tool": "createRemoteJWKSet（src/connectors/gmail-push.ts:9、www.googleapis.com/oauth2/v3/certs）",
       "amate_gate": "仕組み（通知を確かめるとき）",
       "external_gate": "鍵なし",
       "destination": "入らない",
-      "a_ops": [],
+      "a_ops": ["A-536", "A-630"],
       "certainty": "確か",
       "note": ""
     },
@@ -75641,7 +76162,7 @@
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: gmail.modify・calendar・drive・spreadsheets・tasks。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239", "A-178"],
       "certainty": "確か",
       "note": "Google の host は全部（gmail・www・sheets・docs・slides の googleapis.com）本人の範囲（DM）でだけ差す。mail: true の提供元の host は全部 PERSONAL_MAIL_HOSTS に入り、共有の会話では飛ばす（orchestrator.ts:1714、src/connectors/oauth.ts:286-294・310・627-629・647-650）。なので共有の会話で本人の Google の token は作業場に入らない"
     },
@@ -75669,7 +76190,7 @@
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新）。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
-      "a_ops": [],
+      "a_ops": ["A-239", "A-178", "A-049", "A-050", "A-167"],
       "certainty": "確か",
       "note": ""
     },
@@ -75935,7 +76456,7 @@
       "amate_gate": "仕組み。reaction_added・removed（src/slack/events.ts:419・424）を受け、bot の発言か追っている糸の根か DM のときだけ（turn-handler.ts:810-824 shouldSurfaceReaction）、外部ゲストと allowFrom に無い人は外して（turn-handler.ts:841-842）、getReactedMessage で reactions.get（turn-handler.ts:772-781）",
       "external_gate": "組織の bot token（Slack の入れ込み）（reactions:read）",
       "destination": "回の文（buildReactionTurnText、turn-handler.ts:870）。会話（AI の文脈）",
-      "a_ops": [],
+      "a_ops": ["A-302"],
       "certainty": "確か",
       "note": ""
     },
@@ -75991,7 +76512,7 @@
       "amate_gate": "仕組み。bot が書いたトピックだけ（src/slack/delivery.ts:173）",
       "external_gate": "組織の bot token（Slack の入れ込み）",
       "destination": "入らない",
-      "a_ops": [],
+      "a_ops": ["A-302"],
       "certainty": "確か",
       "note": "層のパッチ 0175-core-slack-dm-topic-retire が足した"
     },
@@ -76019,7 +76540,7 @@
       "amate_gate": "受けたメッセージに付いたファイルだけ、Slack の host だけ（attachments.ts:59-66・103）。AI の道具の入口は無い（slack の action は post・reach・react・edit・delete・read_thread・whats_new・search だけ、src/agent/agent-tools/surface.ts:28-37）",
       "external_gate": "組織の bot token（Slack の入れ込み）（files:read）",
       "destination": "会話の添付（ファイル。会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-302"],
       "certainty": "確か",
       "note": ""
     },
@@ -76047,7 +76568,7 @@
       "amate_gate": "仕組み（Slack の流量の制限に当たったときの知らせ）",
       "external_gate": "組織の bot token（Slack の入れ込み）",
       "destination": "Slack の会話（本人だけに見える）",
-      "a_ops": [],
+      "a_ops": ["A-308", "A-310", "A-302"],
       "certainty": "確か",
       "note": ""
     },
@@ -76087,11 +76608,11 @@
       "verb": "作る（登録）",
       "tool": "POST /v1/emoji → emoji-upload-service（src/connectors/emoji-upload-service.ts:117-155、ワークスペースの頁から xoxc を取り /api/emoji.add）",
       "amate_gate": "AI の印だけ（emoji.ts:6-14）、browserSessionStore がある配備",
-      "external_gate": "頼んだ人の Slack のブラウザの session cookie、無ければ SLACK_EMOJI_FALLBACK_PRINCIPAL の人の cookie（emoji-upload-service.ts:74-82）",
+      "external_gate": "頼んだ人の Slack のブラウザの session cookie（src/connectors/emoji-upload-service.ts:172-176）",
       "destination": "Slack のワークスペース（全員）",
       "a_ops": ["A-107"],
       "certainty": "確か",
-      "note": "bot でなく人の cookie で登録する。代わりの人の cookie を使う道がある"
+      "note": "bot でなく本人の cookie で登録する。無ければ断る"
     },
     {
       "id": "XO-064",
@@ -76159,7 +76680,7 @@
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: 上の user_scope。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": "受信箱の同期の回は持ち主の DM の範囲で走る（inbox-loop.ts の手順）"
     },
@@ -76229,7 +76750,7 @@
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": "相手が refresh token を出すかは相手の設定次第"
     },
@@ -76243,7 +76764,7 @@
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: repo・read:org。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": ""
     },
@@ -76299,7 +76820,7 @@
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: 同意で選んだ頁。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": ""
     },
@@ -76327,7 +76848,7 @@
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": "相手が refresh token を出すかは相手の設定次第"
     },
@@ -76341,7 +76862,7 @@
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: read・write。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": ""
     },
@@ -76383,7 +76904,7 @@
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": "相手が refresh token を出すかは相手の設定次第"
     },
@@ -76397,7 +76918,7 @@
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: files.*・sharing.*。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": ""
     },
@@ -76425,7 +76946,7 @@
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": "相手が refresh token を出すかは相手の設定次第"
     },
@@ -76439,7 +76960,7 @@
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: tweet.read・tweet.write・users.read。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": ""
     },
@@ -76481,7 +77002,7 @@
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": "相手が refresh token を出すかは相手の設定次第"
     },
@@ -76495,7 +77016,7 @@
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: app に設定した meeting・user の scope。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": ""
     },
@@ -76705,7 +77226,7 @@
       "amate_gate": "仕組み（portal の起動時、issuer が Slack でないときだけ。環境変数で決めた端点は上書きしない）（plugins/portal/src/index.ts:249-270）",
       "external_gate": "鍵なし",
       "destination": "入らない（portal の設定）",
-      "a_ops": [],
+      "a_ops": ["A-449", "A-448"],
       "certainty": "確か",
       "note": "層のパッチ 0183-core-portal-oidc-discovery が足した"
     },
@@ -76747,7 +77268,7 @@
       "amate_gate": "仕組み",
       "external_gate": "鍵なし",
       "destination": "入らない",
-      "a_ops": [],
+      "a_ops": ["A-448", "A-451"],
       "certainty": "確か",
       "note": ""
     },
@@ -76845,7 +77366,7 @@
       "amate_gate": "外の Slack の回でなく strictReadOnly でない。範囲への付与（keychain grants）の分（orchestrator.ts:1663-1683）、本人の鍵は ownCredentialsAllowed のとき（orchestrator.ts:1684-1704、使う度に authorizeOwnerCredentials）。broker の鍵と Composio などの裏の鍵は差さない（orchestrator.ts:1664・1686）。個人のメールの host を外すのは付与の分だけ（orchestrator.ts:1665）",
       "external_gate": "付与された鍵か本人の鍵",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
-      "a_ops": [],
+      "a_ops": ["A-239"],
       "certainty": "確か",
       "note": "付与を作る操作は既存表にあるが（A-149 は取り消し）、回に差す判定そのものは A に無い"
     },
@@ -82316,6 +82837,107 @@
         "@check project_bot_map: (action = 'skip') = (bot_id IS NULL)"
       ],
       "gap": []
+    },
+    {
+      "id": "watchers",
+      "kind": "durable-map",
+      "ncol": 2,
+      "pk": ["id"],
+      "ms": [],
+      "shapes": ["Watcher"],
+      "rels": [],
+      "skip": [],
+      "note": "",
+      "src": [
+        "?{watchers}: [{id:string}], {json:json<Watcher>!}",
+        "% ?{Watcher}: {source:json!}, {instruction:string!}, {runtime:json}, {route:string!}, {lastReceivedAt:datetime(ms)}, {lastError:string}  # src/triggers/watchers.ts:26。ほかの欄は TriggerBase と WatchState",
+        "@pg index watchers(((json->>'nextCheckAt')::bigint)) where json->>'enabled' = 'true' name=watchers_due",
+        "@pg index watchers(lower(json->>'ownerScopeId')) name=watchers_owner",
+        "@pg index watchers((json->>'route'), id) where json->>'enabled' = 'true' name=watchers_route"
+      ],
+      "did": "D-198",
+      "parent": null,
+      "pg": [
+        "@pg index watchers(((json->>'nextCheckAt')::bigint)) where json->>'enabled' = 'true' name=watchers_due",
+        "@pg index watchers(lower(json->>'ownerScopeId')) name=watchers_owner",
+        "@pg index watchers((json->>'route'), id) where json->>'enabled' = 'true' name=watchers_route"
+      ],
+      "dirs": [],
+      "gap": []
+    },
+    {
+      "id": "watch_receipts",
+      "kind": "専用の列",
+      "ncol": 5,
+      "pk": ["watch_id", "id"],
+      "ms": [],
+      "shapes": [],
+      "rels": [
+        {
+          "sym": "--",
+          "to": "watchers",
+          "via": "watch_id",
+          "cf": "decl",
+          "why": "親が消えると消える（DB の CASCADE）"
+        },
+        {
+          "sym": "--",
+          "to": "runs",
+          "via": "run_key",
+          "cf": "decl",
+          "why": "親が消えると消える（DB の CASCADE）"
+        }
+      ],
+      "skip": [],
+      "note": "",
+      "src": [
+        "    -- ?{watch_receipts via watch_id}: [({watch_id:string})], [{id:string}], {thread_id:string}, {claimed:boolean!=false}, ({run_key:string})",
+        "-- runs{runs via run_key}  # 親が消えると消える（DB の CASCADE）",
+        "@pg index watch_receipts(watch_id, claimed desc, id) where run_key is null name=watch_receipts_pending",
+        "@pg index watch_receipts(run_key) where run_key is not null name=watch_receipts_run"
+      ],
+      "did": "D-199",
+      "parent": "watchers",
+      "pg": [
+        "@pg index watch_receipts(watch_id, claimed desc, id) where run_key is null name=watch_receipts_pending",
+        "@pg index watch_receipts(run_key) where run_key is not null name=watch_receipts_run"
+      ],
+      "dirs": [],
+      "gap": []
+    },
+    {
+      "id": "daily_user_turns",
+      "kind": "専用の列",
+      "ncol": 3,
+      "pk": ["author", "day"],
+      "ms": [],
+      "shapes": [],
+      "rels": [],
+      "skip": [],
+      "note": "",
+      "src": ["?{daily_user_turns}: [{author:string}], [{day:date}], {turns:bigint!}"],
+      "did": "D-200",
+      "parent": null,
+      "pg": [],
+      "dirs": [],
+      "gap": []
+    },
+    {
+      "id": "session_counts",
+      "kind": "専用の列",
+      "ncol": 1,
+      "pk": [],
+      "ms": [],
+      "shapes": [],
+      "rels": [],
+      "skip": [],
+      "note": "",
+      "src": ["?{session_counts}: {sessions:bigint!}  # 主キーは tenant_id だけ"],
+      "did": "D-201",
+      "parent": null,
+      "pg": [],
+      "dirs": [],
+      "gap": []
     }
   ],
   "DMOP": {
@@ -82483,12 +83105,12 @@
       "u": ""
     },
     "app_page_views": {
-      "o": [],
+      "o": ["A-534", "A-440", "A-221"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "辿り切れなかった（呼び元が解けない）。deployments.ts:940。A-440 の範囲は portal の中継で止まる"
+      "u": ""
     },
     "approval_grant_modes": {
       "o": ["A-155", "A-177", "A-245"],
@@ -82499,12 +83121,12 @@
       "u": ""
     },
     "approval_grants": {
-      "o": [],
+      "o": ["A-615", "A-616", "A-526", "A-337"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "非同期の境の先（AI の回・Slack の処理）。orchestrator.ts:306 読む・2371 書く。回は runs の待ち行列の先の worker（5 段目で A-337 に届く: src/api/routes/turns.ts:179-191）"
+      "u": ""
     },
     "approvals": {
       "o": ["A-005", "A-006", "A-055", "A-232", "A-250", "A-253", "A-260", "A-263", "A-264", "A-267", "A-337"],
@@ -83286,12 +83908,12 @@
       "u": ""
     },
     "deploy_git_repos": {
-      "o": [],
+      "o": ["A-128", "A-088"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "辿り切れなかった（4 段目以降で届く）。段の上限の外（4 段目で A-128 に届く: src/api/routes/deployments.ts:1229-1243）"
+      "u": ""
     },
     "deployment_access": {
       "o": ["A-083", "A-084", "A-085", "A-087", "A-088", "A-089", "A-090", "A-128", "A-221", "A-240", "A-469"],
@@ -83302,12 +83924,12 @@
       "u": ""
     },
     "deployment_identity": {
-      "o": [],
+      "o": ["A-245", "A-243"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "内部の仕組み（起動・見回り・移行）。起動の hydrate config-store.ts:481"
+      "u": ""
     },
     "deployment_layer": {
       "o": ["A-081", "A-082"],
@@ -83861,12 +84483,12 @@
       "u": ""
     },
     "fly_peer_claims": {
-      "o": [],
+      "o": ["A-440", "A-221"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "内部の仕組み（起動・見回り・移行）。fly-tunnel-manager.ts:79、起動の monitor wiring.ts:2982"
+      "u": ""
     },
     "idempotency": {
       "o": ["A-363"],
@@ -84130,12 +84752,12 @@
       "u": ""
     },
     "memory_fact_vectors": {
-      "o": [],
+      "o": ["A-186", "A-526", "A-337"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "辿り切れなかった（呼び元が解けない）。書くのは vector-indexer.ts:23 の裏の索引係、読む検索 postgres-vector-store.ts:70 の呼び元 cross-scope.ts:37 に届かない"
+      "u": ""
     },
     "memory_facts": {
       "o": [
@@ -84161,12 +84783,12 @@
       "u": ""
     },
     "memory_tidy_profiles": {
-      "o": [],
+      "o": ["A-415", "A-067"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "辿り切れなかった（4 段目以降で届く）。段の上限の外（4 段目で A-067 に届く: src/api/routes/crons.ts:301-323）"
+      "u": ""
     },
     "modal_sandbox_bodies": {
       "o": ["A-122", "A-222", "A-251", "A-284", "A-286", "A-406", "A-407", "A-470", "A-471", "A-472", "A-473", "A-474"],
@@ -84470,12 +85092,12 @@
       "u": ""
     },
     "render_app_storage": {
-      "o": [],
+      "o": ["A-088", "A-097"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "辿り切れなかった（呼び元が解けない）。render-app-storage.ts:83,133、ensure の呼び元が解けない"
+      "u": ""
     },
     "render_deploy_bodies": {
       "o": ["A-083", "A-085", "A-095", "A-221"],
@@ -84486,12 +85108,12 @@
       "u": ""
     },
     "render_deploy_credentials": {
-      "o": [],
+      "o": ["A-088", "A-097", "A-095"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "辿り切れなかった（4 段目以降で届く）。段の上限の外（4 段目で A-095 に届く: src/api/routes/deployments.ts:1495-1500）"
+      "u": ""
     },
     "render_sandbox_bodies": {
       "o": [
@@ -84743,12 +85365,12 @@
       "u": ""
     },
     "sandbox_routing": {
-      "o": [],
+      "o": ["A-470", "A-471", "A-473", "A-474"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "内部の仕組み（起動・見回り・移行）。upgradeLegacySandboxes sandbox-resource-upgrade.ts:37（4 段目で A-470 に届く: src/sandbox/sandbox-resources.ts:139-154）"
+      "u": ""
     },
     "secret_drops": {
       "o": ["A-145", "A-146", "A-147"],
@@ -85082,12 +85704,12 @@
       "u": ""
     },
     "slack_session_status": {
-      "o": [],
+      "o": ["A-302"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "非同期の境の先（AI の回・Slack の処理）。src/slack/session-status.ts:57,202"
+      "u": ""
     },
     "slack_staged_envelopes": {
       "o": ["A-304", "A-305", "A-306"],
@@ -85098,12 +85720,12 @@
       "u": ""
     },
     "slack_task_acknowledgements": {
-      "o": [],
+      "o": ["A-302"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "非同期の境の先（AI の回・Slack の処理）。src/slack/task-ack.ts:44,129、src/slack/deliveries.ts:548 から"
+      "u": ""
     },
     "smolmachines_sandbox_bodies": {
       "o": ["A-222", "A-251", "A-407", "A-470", "A-471", "A-472", "A-473", "A-474"],
@@ -85138,12 +85760,12 @@
       "u": ""
     },
     "spend_limit_configs": {
-      "o": [],
+      "o": ["A-243", "A-245", "A-526", "A-337"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "sprites_initialization": {
       "o": ["A-222", "A-251", "A-407", "A-470", "A-471", "A-472", "A-473", "A-474"],
@@ -85162,12 +85784,12 @@
       "u": ""
     },
     "superserve_config_epochs": {
-      "o": [],
+      "o": ["A-239"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "内部の仕組み（起動・見回り・移行）。superserve-sandbox.ts:84,182、backend を作る時"
+      "u": ""
     },
     "superserve_sandbox_bodies": {
       "o": ["A-251", "A-407", "A-470", "A-471", "A-472", "A-473", "A-474"],
@@ -85266,108 +85888,108 @@
       "u": ""
     },
     "memory_registry": {
-      "o": [],
+      "o": ["A-494", "A-497"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "render_sandbox_bases": {
-      "o": [],
+      "o": ["A-239"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "app_hosts": {
-      "o": [],
+      "o": ["A-440", "A-544"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "tenant_external_orgs": {
-      "o": [],
+      "o": ["A-545", "A-612"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "activity_seeds_configs": {
-      "o": [],
+      "o": ["A-243", "A-245", "A-324"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "deployment_drafts": {
-      "o": [],
+      "o": ["A-128", "A-089"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "prompt_snapshots": {
-      "o": [],
+      "o": ["A-526", "A-337"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "sandbox_loads": {
-      "o": [],
+      "o": ["A-239", "A-526", "A-337"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "app_pins": {
-      "o": [],
+      "o": ["A-574", "A-606"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "deployment_thumbnails": {
-      "o": [],
+      "o": ["A-572", "A-573"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "apns_devices": {
-      "o": [],
+      "o": ["A-582", "A-583"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "meetings": {
-      "o": [],
+      "o": ["A-585", "A-586", "A-588", "A-589", "A-590", "A-591", "A-592", "A-613", "A-614", "A-619"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "web_activity": {
-      "o": [],
+      "o": ["A-526", "A-337"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "auto_pilot_reviews": {
       "o": [],
@@ -85378,28 +86000,108 @@
       "u": "未確認（読み書きする操作は辿っていない）"
     },
     "held_pushes": {
-      "o": [],
+      "o": ["A-526", "A-337"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "pinned_sessions": {
-      "o": [],
+      "o": ["A-600", "A-601", "A-602"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
     },
     "todo_profiles": {
-      "o": [],
+      "o": ["A-607", "A-608"],
       "m": [],
       "c": 0,
       "e": 0,
       "x": false,
-      "u": "未確認（読み書きする操作は辿っていない）"
+      "u": ""
+    },
+    "watchers": {
+      "o": ["A-628", "A-629", "A-630", "A-631"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": "内部の仕組み（見回りと実行）の読み書きは辿っていない"
+    },
+    "watch_receipts": {
+      "o": ["A-629"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": "見張りの保存（src/triggers/watchers.ts:114）が、前の受け取りを消す。新着を足す・まとめる内部の仕組み（src/triggers/watch-batches.ts と src/connectors/watch-sources.ts）の読み書きは辿っていない"
+    },
+    "daily_user_turns": {
+      "o": ["A-225", "A-358"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": "読む操作だけを結んだ（src/identity/user-store.ts:147 を通る）。書くのは DB の trigger で、items の行が増減すると数える"
+    },
+    "session_counts": {
+      "o": ["A-225"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": "読む操作だけを結んだ（src/sessions/session-admin-reads.ts:37 を通る）。書くのは DB の trigger で、sessions の行が増減すると数える"
+    },
+    "channel": {
+      "o": ["A-103", "A-509", "A-100"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": ""
+    },
+    "group": {
+      "o": ["A-103"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": ""
+    },
+    "org": {
+      "o": ["A-545", "A-612", "A-544"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": ""
+    },
+    "principal": {
+      "o": ["A-210", "A-537", "A-359"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": ""
+    },
+    "team": {
+      "o": ["A-603"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": ""
+    },
+    "file_edit_blobs": {
+      "o": ["A-611"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": ""
     }
   },
   "NR": [

@@ -22,6 +22,7 @@ async function webChat(label: string, overrides: Partial<Config> = {}) {
     }),
   );
   await built.app.upsertDirectory(
+    testTenant,
     ["owner@example.com", "bob@example.com", "carol@example.com"].map((principalId) => ({
       principalId,
       displayName: principalId,

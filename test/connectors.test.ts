@@ -54,10 +54,11 @@ test("operator token fallback can model per-user credentials and host-wide servi
 });
 
 test("envKey: the host-wide form keeps its documented shape; per-user keys never collide across principals", () => {
-  assert.equal(envKey("gmail.googleapis.com"), "VAULT_TOKEN_GMAIL_GOOGLEAPIS_COM");
-  assert.notEqual(envKey("gmail.googleapis.com", "a.b@c.com"), envKey("gmail.googleapis.com", "a-b@c.com"));
-  assert.notEqual(envKey("gmail.googleapis.com", "a.b@c.com"), envKey("gmail.googleapis.com", "a_b@c.com"));
-  assert.equal(envKey("gmail.googleapis.com", "a.b@c.com"), envKey("gmail.googleapis.com", "a.b@c.com"));
+  const gmail = (principal?: string) => envKey("gmail.googleapis.com", principal);
+  assert.equal(gmail(), "VAULT_TOKEN_GMAIL_GOOGLEAPIS_COM");
+  assert.notEqual(gmail("a.b@c.com"), gmail("a-b@c.com"));
+  assert.notEqual(gmail("a.b@c.com"), gmail("a_b@c.com"));
+  assert.equal(gmail("a.b@c.com"), gmail("a.b@c.com"));
 });
 
 test("connector tokens: per-user token + refresh; least-privilege (no shared fallback by default)", async () => {
