@@ -12,6 +12,8 @@ app-pins.ts PUT /v1/app-pins async
 app-pins.ts PUT /v1/app-pins/:id pinsRoute
 app-sharing.ts POST /v1/apps/:id/connectors setAppConnectors
 apps.ts POST /v1/apps createPublishedApp
+apps.ts POST /v1/apps/:id/display-name setAppDisplayName
+apps.ts POST /v1/apps/:id/name renameApp
 apps.ts POST /v1/apps/:id/restore restoreApp
 apps.ts POST /v1/apps/:id/thumbnail setAppThumbnail
 auth-broker.ts POST /v1/auth/broker/claim claimBrokerNonce
@@ -36,7 +38,11 @@ egress-audit.ts POST /v1/egress-audit ingestEgressAudit
 environments.ts POST /v1/environments createEnvironment
 environments.ts POST /v1/environments/attach attachEnvironment
 file-uploads.ts POST /v1/files/uploads/:id/parts/:part signPart
+generic-chat-events.ts POST /v1/surfaces/ando/events andoEvents
 generic-chat-events.ts POST /v1/surfaces/generic-chat/events genericChatEvents
+generic-chat-events.ts POST /v1/surfaces/teams/activities teamsActivities
+gmail-push.ts POST /v1/composio/push receivePush
+gmail-push.ts POST /v1/gmail/push receivePush
 inbox.ts POST /v1/inbox/selection inbox
 keychain.ts POST /v1/keychain/approvals/:id handleApproval
 loop-ingress.ts POST /v1/loop-ingress/:id receive
@@ -73,7 +79,6 @@ surface.ts POST /v1/share shareArtifact
 surface.ts POST /v1/skills createSkill
 surface.ts POST /v1/soul postSoul
 surface.ts PUT /v1/skills/:id updateSkill
-surface.ts PUT /v1/ui-state putUiState
 turns.ts POST /v1/deliveries/:id/ack ackDelivery
 turns.ts POST /v1/deliveries/ack-by-key ackDeliveryByKey
 turns.ts POST /v1/runs/:id/delivery-state postRunDeliveryState

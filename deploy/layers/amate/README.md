@@ -16,6 +16,8 @@ is run by CI. See the no-warranty notice at the end of the top-level `README.md`
 - `surfaces.ts`, `new-surface.ts`, `plugin-routes.ts`, `route-callers.ts`,
   `route-tenancy.ts`, `tenancy.ts`, `setting-names.ts`, `scan-text.ts`, `program.ts`:
   readers that list the routes, surfaces and settings of the code for the ledger.
+- `red-rows.ts`: a `node --test` reporter that writes one JSON row per failed test.
+- `cut-card.ts`: cuts the code, the failure and the ledger rows one judgment needs into one text.
 - `*.txt`: lists those readers compare against (routes without an audit row, surfaces
   without a requirement, and so on).
 - `app-role.ts`: creates and checks the database role the app connects as.
@@ -27,7 +29,6 @@ is run by CI. See the no-warranty notice at the end of the top-level `README.md`
 - `runner-slices.ts`: narrows the test runners in `.vicara/ledger/runners.json`.
 - `private-words.ts`: matches a word list against text; the list itself is not in this repo.
 - `glossary.md`: words whose meaning in qm collided with another project.
-- `vendor/`: the packed `@earendil-works/pi-ai` that `package.json` installs.
 
 ## Machine requirements a runner names
 

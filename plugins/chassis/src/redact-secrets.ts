@@ -36,8 +36,27 @@ function redactStructuredDiagnostics(value: string): string {
   }
 }
 
-export function redactSecrets(value: string): string {
-  return redactStructuredDiagnostics(value)
+export const GITHUB_TOKEN_PREFIXES = ["ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_"];
+
+const REFERENCE_END = String.raw`["'\x60)}\]\\]*(?:[,;&|]*(?:\s|$)|\\[nrt]|",["{\[])|&[\w.-]+=`;
+const SHELL_REFERENCE = String.raw`\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\}|\([^)]*\))(?=${REFERENCE_END})`;
+
+const unquotedCredentials = (spared: string): [RegExp, string][] => [
+  [
+    new RegExp(
+      String.raw`(["']?(?:access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|apikey|client[_-]?secret|credential|credentials|password|passphrase|secret|token|authorization|proxy-authorization|cookie|set-cookie)["']?\s*[:=]\s*)(?!["'[])${spared}[^,\r\n}\]]+`,
+      "gi",
+    ),
+    "$1[redacted]",
+  ],
+  [new RegExp(String.raw`\b(?:Basic|Digest)\s+${spared}\S+`, "gi"), "[redacted]"],
+  [new RegExp(String.raw`\bBearer\s+${spared}\S+`, "gi"), "Bearer [redacted]"],
+];
+const EVERY_CREDENTIAL = unquotedCredentials("");
+const CREDENTIALS_EXCEPT_REFERENCES = unquotedCredentials(`(?!${SHELL_REFERENCE})`);
+
+function maskCredentials(value: string, unquoted: [RegExp, string][]): string {
+  const masked = redactStructuredDiagnostics(value)
     .replace(
       /(["']?(?:access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|apikey|client[_-]?secret|credential|credentials|password|passphrase|secret|token|authorization|proxy-authorization|cookie|set-cookie)["']?\s*[:=]\s*)\[[\s\S]*?(?:\]|$)/gi,
       "$1[redacted]",
@@ -49,14 +68,17 @@ export function redactSecrets(value: string): string {
     .replace(
       /(["']?(?:access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|apikey|client[_-]?secret|credential|credentials|password|passphrase|secret|token|authorization|proxy-authorization|cookie|set-cookie)["']?\s*[:=]\s*)(["'])(?:(?:\\[\s\S])|(?!\2)[\s\S])*(?:\2|$)/gi,
       "$1$2[redacted]$2",
-    )
-    .replace(
-      /(["']?(?:access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|apikey|client[_-]?secret|credential|credentials|password|passphrase|secret|token|authorization|proxy-authorization|cookie|set-cookie)["']?\s*[:=]\s*)(?!(?:["']|\[))[^,\r\n}\]]+/gi,
-      "$1[redacted]",
-    )
-    .replace(/\b(?:Basic|Digest)\s+\S+/gi, "[redacted]")
-    .replace(/\bBearer\s+\S+/gi, "Bearer [redacted]")
-    .replace(/\bsk-[A-Za-z0-9._-]{8,}/g, "[redacted]")
-    .replace(/\b[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[redacted]")
-    .replace(/\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{32,}\b/g, "[redacted]");
+    );
+  return unquoted
+    .reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), masked)
+    .replace(/\b(?:ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|xox[a-z]-|sk-|AKIA)[\w.-]{8,}/g, "[redacted]")
+    .replace(/\b[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[redacted]");
+}
+
+export function maskSecretLiterals(value: string): string {
+  return maskCredentials(value, CREDENTIALS_EXCEPT_REFERENCES);
+}
+
+export function redactSecrets(value: string): string {
+  return maskCredentials(value, EVERY_CREDENTIAL).replace(/\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{32,}\b/g, "[redacted]");
 }

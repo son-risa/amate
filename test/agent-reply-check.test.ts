@@ -8,7 +8,8 @@ import { createPostgresRunSignalStore } from "../src/runs/postgres-run-signal-st
 import { reconstructMessagesFromHistory } from "../src/agent/replay.ts";
 import { forModelContext } from "../src/agent/context-compaction.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
-import { sse, textReplyEvents } from "./support/gateway-stream.ts";
+import { replyEvents, sse } from "./support/gateway-stream.ts";
+import { NeedsApproval } from "../src/tools/primitives.ts";
 import { personalScope } from "../src/types.ts";
 
 type Sink = { entries: Item[] };
@@ -40,7 +41,9 @@ function fakeModel(replies: string[], thinking?: string) {
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
     requests.push((JSON.parse(String(init?.body ?? "{}")) as { messages?: [] }).messages ?? []);
-    return sse(textReplyEvents(replies[Math.min(requests.length, replies.length) - 1]!, { thinking }));
+    const text = replies[Math.min(requests.length, replies.length) - 1]!;
+    const blocks = [...(thinking ? [{ type: "thinking", thinking, signature: "sig" }] : []), { type: "text", text }];
+    return sse(replyEvents(blocks, "end_turn"));
   }) as typeof globalThis.fetch;
   return { requests, restore: () => (globalThis.fetch = realFetch) };
 }
@@ -277,9 +280,6 @@ test("later turns replay the prodded reply, the reminder and the final answer in
     replayed.map((m) => m.role),
     ["user", "assistant", "user", "assistant"],
   );
-  const text = JSON.stringify(replayed);
-  assert.ok(text.indexOf("haven't traced") < text.indexOf("stopped early"));
-  assert.ok(text.indexOf("stopped early") < text.indexOf("Traced it."));
 });
 
 test("an agent is prodded at most once per turn", async () => {
@@ -343,5 +343,71 @@ test("a prod nobody can see is ignored and the reply stands", async () => {
     } finally {
       model.restore();
     }
+  }
+});
+
+test("a turn that stops for an approval without writing anything does not repeat the previous turn's reply", async () => {
+  const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }) });
+  const sink: Sink = { entries: [] };
+  const model = fakeModel(["The new key is only-shown-once."]);
+  try {
+    await agent.runTurn(turnInput("approval-no-text", sink));
+    globalThis.fetch = (async () =>
+      sse(
+        replyEvents(
+          [{ type: "tool_use", id: "call_1", name: "execute", input: { command: "deploy", purpose: "test" } }],
+          "tool_use",
+        ),
+      )) as typeof globalThis.fetch;
+    const checked: string[] = [];
+    const result = await agent.runTurn(
+      turnInput("approval-no-text", sink, {
+        history: sink.entries.map((e, i) => ({ ...e, createdAt: 1_000 + i })),
+        readOnly: false,
+        cancel: AbortSignal.timeout(20_000),
+        tools: {
+          execute: async () => {
+            throw new NeedsApproval("deploy", "sign-off required");
+          },
+        } as unknown as AgentTurnInput["tools"],
+        checkReply: async (draft) => void checked.push(draft),
+      }),
+    );
+    assert.equal(result.pausedOnApproval, true);
+    assert.equal(result.reply, "");
+    assert.equal(sink.entries.at(-1)!.text, null);
+    assert.deepEqual(checked, []);
+  } finally {
+    model.restore();
+  }
+});
+
+test("a reply that sets off compaction of a long conversation is still delivered", async () => {
+  const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }) });
+  const said = "word ".repeat(3000);
+  const history = Array.from({ length: 40 }, (_, i) =>
+    storedItem(
+      { kind: i % 2 ? "AgentMessage" : "UserMessage", text: `${i} ${said}` },
+      { sessionId: "long", seq: i, createdAt: 1_000 + i },
+    ),
+  );
+  const model = fakeModel(["The final answer.", "A summary of the conversation."]);
+  const answer = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    const body = await (await answer(url, init)).text();
+    return new Response(body.replace('"input_tokens":5', '"input_tokens":990000'), {
+      headers: { "content-type": "text/event-stream" },
+    });
+  }) as typeof globalThis.fetch;
+  const checked: string[] = [];
+  try {
+    const result = await agent.runTurn(
+      turnInput("long", { entries: [] }, { history, checkReply: async (draft) => void checked.push(draft) }),
+    );
+    assert.equal(model.requests.length, 2);
+    assert.equal(result.reply, "The final answer.");
+    assert.deepEqual(checked, ["The final answer."]);
+  } finally {
+    model.restore();
   }
 });

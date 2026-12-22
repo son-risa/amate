@@ -86,18 +86,25 @@ export function piLastAssistantTextOrThrow(session: AssistantTextSession): strin
   return session.getLastAssistantText();
 }
 
-export function messagesSince(session: AssistantTextSession, messagesBefore?: number): AssistantTextSession {
-  return messagesBefore === undefined
-    ? session
-    : ({ messages: session.messages.slice(messagesBefore) } as AssistantTextSession);
+export type EarlierMessages = ReadonlySet<AssistantTextSession["messages"][number]>;
+
+export function messagesSince(session: AssistantTextSession, earlier: EarlierMessages): AssistantTextSession {
+  return {
+    messages: session.messages.filter((message) => !earlier.has(message)),
+    getLastAssistantText: session.getLastAssistantText,
+  };
 }
 
-export function piRoundFailed(session: AssistantTextSession, messagesBefore: number): boolean {
-  return !!piFailedAssistant(messagesSince(session, messagesBefore));
+export function piRoundFailed(session: AssistantTextSession, earlier: EarlierMessages): boolean {
+  return !!piFailedAssistant(messagesSince(session, earlier));
 }
 
-export function piTurnError(session: AssistantTextSession, thrown: unknown, messagesBefore?: number): Error {
-  const detailed = piAssistantFailure(messagesSince(session, messagesBefore));
+export function piTurnError(
+  session: AssistantTextSession,
+  thrown: unknown,
+  earlier: EarlierMessages = new Set(),
+): Error {
+  const detailed = piAssistantFailure(messagesSince(session, earlier));
   if (detailed) return detailed;
   return thrown instanceof Error ? thrown : new Error(String(thrown));
 }

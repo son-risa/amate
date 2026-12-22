@@ -90,7 +90,7 @@ jobs:
       - name: Install the TypeScript parser alone
         run: |
           version=$(node -p 'require("./package-lock.json").packages["node_modules/typescript"].version')
-          npm install --prefix "$RUNNER_TEMP/parser" --no-audit --no-fund --ignore-scripts "typescript@$version"
+          npm install --prefix "$RUNNER_TEMP/parser" --no-audit --no-fund --ignore-scripts --min-release-age=3 "typescript@$version"
           mkdir -p node_modules
           ln -s "$RUNNER_TEMP/parser/node_modules/typescript" node_modules/typescript
       - name: Select the tests this change can reach
@@ -203,17 +203,24 @@ jobs:
       - select
       - core-typecheck
       - core-tests
+      - dependency-audit
     steps:
       - name: Core checks passed
         env:
           SELECT: ${{ needs.select.result }}
+          AUDIT: ${{ needs.dependency-audit.result }}
           TYPECHECK: ${{ needs.core-typecheck.result }}
           TESTS: ${{ needs.core-tests.result }}
           SHARDS: ${{ needs.select.outputs.shard-count }}
         run: |
-          echo "Select tests: $SELECT, core typecheck: $TYPECHECK, root test shards: $TESTS ($SHARDS)"
-          test "$SELECT" = success && test "$TYPECHECK" = success
-          test "$TESTS" = success || { test "$TESTS" = skipped && test "$SHARDS" = 0; }
+          echo "Select tests: $SELECT, dependency audit: $AUDIT, core typecheck: $TYPECHECK, root test shards: $TESTS ($SHARDS)"
+          test "$SELECT" = success
+          test "$AUDIT" = success
+          test "$TYPECHECK" = success
+          if test "$TESTS" != success; then
+            test "$TESTS" = skipped
+            test "$SHARDS" = 0
+          fi
 
   cli:
     name: CLI
@@ -414,8 +421,7 @@ jobs:
           MEMORABLE_E2E_DB_URL: postgres://postgres:postgres@localhost:5432/qm
           MEMORABLE_E2E_BIN: node node_modules/memorable-cli/dist/cli.js
         run: |
-          # Pinned vendor CLI under test; not shipped, so the repo's release-age guard is bypassed for this install only.
-          npm i --no-save --no-audit --no-fund --min-release-age=0 memorable-cli@0.5.15
+          npm i --no-save --no-audit --no-fund memorable-cli@0.5.15
           node --test test/e2e/memorable-cli.e2e.test.ts
 
   web-ui-checks:
