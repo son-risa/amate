@@ -125,7 +125,7 @@ export function main(argv: string[]): number {
     options: { words: { type: "string" }, places: { type: "boolean", default: false } },
   });
   if (values.words === undefined) {
-    writeSync(2, "usage: node deploy/layers/amate/private-words.ts --words <word list outside this repo> [--places]\n");
+    writeSync(2, "usage: node deploy/layers/amate/private-words.ts --words <word list> [--places]\n");
     return 2;
   }
   const list = readWordList(readFileSync(values.words, "utf8"));

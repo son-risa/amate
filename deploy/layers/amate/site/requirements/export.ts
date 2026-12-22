@@ -88,7 +88,7 @@ export function loadPublicLists(list: WordList): PublicLists {
 }
 
 const USAGE =
-  "usage: node deploy/layers/amate/site/requirements/export.ts --words <word list outside this repo> (--out <dir> | --page <index.html>)\n";
+  "usage: node deploy/layers/amate/site/requirements/export.ts --words <word list> (--out <dir> | --page <index.html>)\n";
 
 function main(): number {
   const { values } = parseArgs({

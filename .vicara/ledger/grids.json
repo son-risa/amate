@@ -14331,8 +14331,20 @@
                 "text": "断 [C13] 約束無し"
               },
               "運用の印": {
-                "verdict": "未確かめ",
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1528,
+                    "to": 1541
+                  },
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1227,
+                    "to": 1230
+                  }
+                ],
+                "text": "断（署名だけで共有を足す口は無い。/v1/share は capability が要り、署名だけでは 403）"
               },
               "取り消せるか": {
                 "verdict": "働き無し",
@@ -39581,8 +39593,15 @@
                 ]
               },
               "運用の印": {
-                "verdict": "未確かめ",
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "断",
+                "text": "断。アプリの共有の口 POST /v1/shares/:type/:id は capability が要り署名だけでは 403。署名だけで共有する・外す口は無い",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1528,
+                    "to": 1541
+                  }
+                ]
               },
               "取り消せるか": {
                 "verdict": "断",
@@ -40848,8 +40867,20 @@
                 ]
               },
               "運用の印": {
-                "verdict": "未確かめ",
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "断",
+                "text": "断。署名だけで分け与える口は無い",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1528,
+                    "to": 1541
+                  },
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1227,
+                    "to": 1230
+                  }
+                ]
               },
               "取り消せるか": {
                 "verdict": "働き無し",
@@ -40870,8 +40901,15 @@
             "requirement": "REQ-46",
             "cells": {
               "作った人": {
-                "verdict": "未確かめ",
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "断",
+                "text": "断（人の口は無い。許しを外す route は無い）",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1528,
+                    "to": 1541
+                  }
+                ]
               },
               "持ち主": {
                 "verdict": "断",
@@ -40960,8 +40998,15 @@
                 ]
               },
               "運用の印": {
-                "verdict": "未確かめ",
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "断",
+                "text": "断。署名だけで許しを外す口は無い",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1528,
+                    "to": 1541
+                  }
+                ]
               },
               "取り消せるか": {
                 "verdict": "働き無し",
@@ -44924,8 +44969,20 @@
                 ]
               },
               "運用の印": {
-                "verdict": "未確かめ",
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "断",
+                "text": "断。署名だけで共有する口は無い。capability で来る /v1/share は capability が無いと 403。",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1528,
+                    "to": 1541
+                  },
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1227,
+                    "to": 1230
+                  }
+                ]
               },
               "取り消せるか": {
                 "verdict": "働き無し",
@@ -44951,8 +45008,25 @@
             "requirement": "REQ-47",
             "cells": {
               "作った人": {
-                "verdict": "未確かめ",
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "断",
+                "text": "断（口が無い。共有を外す route は無い。acl の canManage は個人の持ち主か、範囲を管理できる人か組織の管理者を通す）",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1528,
+                    "to": 1541
+                  },
+                  {
+                    "file": "src/acl/acl-store.ts",
+                    "from": 171,
+                    "to": 175
+                  },
+                  {
+                    "file": "src/wiring.ts",
+                    "from": 648,
+                    "to": 652
+                  }
+                ]
               },
               "持ち主": {
                 "verdict": "断",
@@ -45096,8 +45170,15 @@
                 ]
               },
               "運用の印": {
-                "verdict": "未確かめ",
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "断",
+                "text": "断。署名だけで共有を外す口は無い。",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/surface.ts",
+                    "from": 1528,
+                    "to": 1541
+                  }
+                ]
               },
               "取り消せるか": {
                 "verdict": "働き無し",
@@ -74999,10 +75080,11 @@
       },
       {
         "rows_are": "admin の画面（plugins/web-ui/src/admin/sections.ts の ADMIN_SECTIONS と、その後に ADMIN_VIEWS が足す画面。web-ui の設定の中に出る）",
-        "read_at": "84d3a915761cee95ccdc4c6ee3c568535bd271fb",
+        "read_at": "cc810a7e7ea0de6b1bf1628e3380822d82d6ed66",
         "columns": [
           "メンバー",
           "組織の管理者",
+          "所有者",
           "外の人",
           "旗で隠れる",
           "表示名 ja",
@@ -75027,13 +75109,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -75043,29 +75125,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -75075,13 +75183,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -75091,13 +75199,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 53,
-                    "to": 53
+                    "from": 54,
+                    "to": 54
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Governance に当てる訳"
@@ -75107,40 +75215,40 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 27,
-                    "to": 27
+                    "from": 44,
+                    "to": 44
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、Organization の節の 1 番目（管理者にだけ出る）",
+                "value": "設定の左の列、Organization の節の 1 番目（管理者と所有者に出る）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
               },
               "遷移先": {
                 "value": "/settings/governance",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -75157,13 +75265,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -75173,29 +75281,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -75205,13 +75339,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -75221,13 +75355,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 43,
-                    "to": 43
+                    "from": 44,
+                    "to": 44
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Models に当てる訳"
@@ -75237,40 +75371,40 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 28,
-                    "to": 28
+                    "from": 45,
+                    "to": 45
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、Organization の節の 2 番目（管理者にだけ出る）",
+                "value": "設定の左の列、Organization の節の 2 番目（管理者と所有者に出る）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
               },
               "遷移先": {
                 "value": "/settings/models",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -75287,13 +75421,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -75303,29 +75437,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -75335,13 +75495,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -75351,13 +75511,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 68,
-                    "to": 68
+                    "from": 69,
+                    "to": 69
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Credentials に当てる訳"
@@ -75367,40 +75527,40 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 29,
-                    "to": 29
+                    "from": 46,
+                    "to": 46
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、Organization の節の 3 番目（管理者にだけ出る）",
+                "value": "設定の左の列、Organization の節の 3 番目（管理者と所有者に出る）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
               },
               "遷移先": {
                 "value": "/settings/credentials",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -75417,13 +75577,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -75433,29 +75593,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -75465,13 +75651,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -75481,13 +75667,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 244,
-                    "to": 244
+                    "from": 245,
+                    "to": 245
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Connectors に当てる訳"
@@ -75497,40 +75683,45 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 31,
-                    "to": 31
+                    "from": 48,
+                    "to": 48
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、Organization の節の 4 番目（管理者にだけ出る）",
+                "value": "設定の左の列、Organization の節の 4 番目（管理者と所有者に出る。組織に使える Composio の鍵があるときは出ない）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
+                  },
+                  {
+                    "file": "src/api/routes/web-me.ts",
+                    "from": 84,
+                    "to": 87
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る。appConnections は組織の Composio の鍵が使えるときに立つ"
               },
               "遷移先": {
                 "value": "/settings/connectors",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -75547,13 +75738,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -75563,29 +75754,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -75595,72 +75812,394 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
               },
               "表示名 ja": {
-                "value": "Slack",
+                "value": "Slack ワークスペース",
                 "evidence": [
                   {
-                    "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 45,
-                    "to": 45
+                    "file": "plugins/web-ui/src/admin/i18n-ja.ts",
+                    "from": 1599,
+                    "to": 1599
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
-                "text": "管理画面の辞書に Slack の鍵が無く、英語のまま出る"
+                "text": "設定のメニューを訳す管理画面の辞書が Slack workspace に当てる訳"
               },
               "表示名 en": {
-                "value": "Slack",
+                "value": "Slack workspace",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 45,
-                    "to": 45
+                    "from": 62,
+                    "to": 62
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、Organization の節の 5 番目（管理者にだけ出る）",
+                "value": "設定の左の列、Organization の節の 5 番目（管理者と所有者に出る）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
               },
               "遷移先": {
                 "value": "/settings/slack-settings",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
+                  }
+                ],
+                "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
+              }
+            }
+          },
+          "ROW-743": {
+            "name": "admin の discord-settings",
+            "requirement": "REQ-424",
+            "surfaces": ["admin-view:discord-settings"],
+            "cells": {
+              "メンバー": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 167,
+                    "to": 177
+                  }
+                ],
+                "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
+              },
+              "組織の管理者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 503,
+                    "to": 518
+                  }
+                ],
+                "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/admin.ts",
+                    "from": 161,
+                    "to": 181
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "ORGANIZATION_VIEWS がこの画面を org_admin と書くので OWNER_VIEWS に無く、所有者には settingsSection がこの画面を開かず General を出し、settingsNav もメニューに出さない。中継の先の core の /v1/admin/discord-tenant は owner の印を持たないので、authorizeAdmin が所有者を 403 で断る"
+              },
+              "外の人": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/portal/src/index.ts",
+                    "from": 1034,
+                    "to": 1038
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 167,
+                    "to": 177
+                  }
+                ],
+                "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
+              },
+              "旗で隠れる": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 77,
+                    "to": 90
+                  }
+                ],
+                "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
+              },
+              "表示名 ja": {
+                "value": "Discord",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 63,
+                    "to": 63
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 591,
+                    "to": 592
+                  }
+                ],
+                "text": "管理画面の辞書（i18n-ja.ts）に Discord の訳が無いので、設定のメニューを訳す localizer は英語のまま残す"
+              },
+              "表示名 en": {
+                "value": "Discord",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 63,
+                    "to": 63
+                  }
+                ],
+                "text": "画面の札の英語（VIEW_TITLE）"
+              },
+              "メニューの節と順": {
+                "value": "設定の左の列、Organization の節の 6 番目（管理者にだけ出る）",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 22
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 503,
+                    "to": 518
+                  }
+                ],
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
+              },
+              "遷移先": {
+                "value": "/settings/discord-settings",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 433,
+                    "to": 433
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 482,
+                    "to": 483
+                  }
+                ],
+                "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
+              }
+            }
+          },
+          "ROW-744": {
+            "name": "admin の teams-settings",
+            "requirement": "REQ-423",
+            "surfaces": ["admin-view:teams-settings"],
+            "cells": {
+              "メンバー": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 167,
+                    "to": 177
+                  }
+                ],
+                "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
+              },
+              "組織の管理者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 503,
+                    "to": 518
+                  }
+                ],
+                "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/admin.ts",
+                    "from": 182,
+                    "to": 191
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "ORGANIZATION_VIEWS がこの画面を owner と書くので OWNER_VIEWS にあり、所有者にも settingsSection がこの画面を開く。中継の先の core の /v1/admin/teams の道は owner の印を持ち、所有者を組織の範囲に限って通す"
+              },
+              "外の人": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/portal/src/index.ts",
+                    "from": 1034,
+                    "to": 1038
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 167,
+                    "to": 177
+                  }
+                ],
+                "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
+              },
+              "旗で隠れる": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 77,
+                    "to": 90
+                  }
+                ],
+                "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
+              },
+              "表示名 ja": {
+                "value": "Microsoft Teams",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 64,
+                    "to": 64
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 591,
+                    "to": 592
+                  }
+                ],
+                "text": "管理画面の辞書（i18n-ja.ts）に Microsoft Teams の訳が無いので、設定のメニューを訳す localizer は英語のまま残す"
+              },
+              "表示名 en": {
+                "value": "Microsoft Teams",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 64,
+                    "to": 64
+                  }
+                ],
+                "text": "画面の札の英語（VIEW_TITLE）"
+              },
+              "メニューの節と順": {
+                "value": "設定の左の列、Organization の節の 7 番目（管理者と所有者に出る）",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 22
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 503,
+                    "to": 518
+                  }
+                ],
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
+              },
+              "遷移先": {
+                "value": "/settings/teams-settings",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 433,
+                    "to": 433
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -75677,13 +76216,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -75693,29 +76232,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -75725,13 +76290,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -75741,13 +76306,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 1477,
-                    "to": 1477
+                    "from": 1518,
+                    "to": 1518
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Customize に当てる訳"
@@ -75757,40 +76322,40 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 30,
-                    "to": 30
+                    "from": 47,
+                    "to": 47
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、Organization の節の 6 番目（管理者にだけ出る）",
+                "value": "設定の左の列、Organization の節の 8 番目（管理者と所有者に出る）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
               },
               "遷移先": {
                 "value": "/settings/customize",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -75807,13 +76372,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -75823,29 +76388,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -75855,13 +76446,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -75871,13 +76462,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 242,
-                    "to": 242
+                    "from": 243,
+                    "to": 243
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Users に当てる訳"
@@ -75887,40 +76478,40 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 32,
-                    "to": 32
+                    "from": 49,
+                    "to": 49
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、Organization の節の 7 番目（管理者にだけ出る）",
+                "value": "設定の左の列、Organization の節の 9 番目（管理者と所有者に出る）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
               },
               "遷移先": {
                 "value": "/settings/users",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -75937,13 +76528,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -75953,29 +76544,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -75985,13 +76602,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -76001,13 +76618,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 901,
-                    "to": 901
+                    "from": 935,
+                    "to": 935
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Spend に当てる訳"
@@ -76017,40 +76634,40 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 35,
-                    "to": 35
+                    "from": 52,
+                    "to": 52
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、Organization の節の 8 番目（管理者にだけ出る）",
+                "value": "設定の左の列、Organization の節の 10 番目（管理者と所有者に出る）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節のうち OWNER_VIEWS にある画面だけが出る"
               },
               "遷移先": {
                 "value": "/settings/spend",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -76067,13 +76684,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -76083,29 +76700,45 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 195
+                  }
+                ],
+                "text": "所有者には settingsSection がこの画面を開かず General を出す。ただし開発者の印も持つ所有者は、組織でない範囲を指す道に限って開ける。そのとき中継の先の core は、その範囲に 1 時間以内の解錠（sessions.unlock）の記録があるときだけ通し、無ければ 403 で断る"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -76115,13 +76748,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -76131,13 +76764,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 253,
-                    "to": 253
+                    "from": 254,
+                    "to": 254
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Sessions に当てる訳"
@@ -76147,8 +76780,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 37,
-                    "to": 37
+                    "from": 54,
+                    "to": 54
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -76159,28 +76792,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/history",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -76197,13 +76830,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -76213,29 +76846,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -76245,13 +76899,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -76261,13 +76915,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 262,
-                    "to": 262
+                    "from": 263,
+                    "to": 263
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Judgments に当てる訳"
@@ -76277,8 +76931,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 46,
-                    "to": 46
+                    "from": 65,
+                    "to": 65
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -76289,28 +76943,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/judgments",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -76327,13 +76981,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -76343,29 +76997,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -76375,13 +77050,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -76391,13 +77066,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 1490,
-                    "to": 1490
+                    "from": 1538,
+                    "to": 1538
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Errors に当てる訳"
@@ -76407,8 +77082,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 40,
-                    "to": 40
+                    "from": 57,
+                    "to": 57
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -76419,28 +77094,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/errors",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -76457,13 +77132,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -76473,29 +77148,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -76505,13 +77201,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -76521,13 +77217,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 257,
-                    "to": 257
+                    "from": 258,
+                    "to": 258
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Audit に当てる訳"
@@ -76537,8 +77233,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 41,
-                    "to": 41
+                    "from": 58,
+                    "to": 58
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -76549,28 +77245,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/audit",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -76587,13 +77283,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -76603,29 +77299,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -76635,13 +77352,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -76651,13 +77368,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 122,
-                    "to": 122
+                    "from": 123,
+                    "to": 123
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Egress に当てる訳"
@@ -76667,8 +77384,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 36,
-                    "to": 36
+                    "from": 53,
+                    "to": 53
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -76679,28 +77396,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/egress",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -76717,13 +77434,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -76733,29 +77450,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -76765,13 +77503,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -76781,13 +77519,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 254,
-                    "to": 254
+                    "from": 255,
+                    "to": 255
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Files に当てる訳"
@@ -76797,8 +77535,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 38,
-                    "to": 38
+                    "from": 55,
+                    "to": 55
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -76809,28 +77547,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/files",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -76847,13 +77585,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -76863,29 +77601,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -76895,13 +77654,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -76911,13 +77670,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 258,
-                    "to": 258
+                    "from": 259,
+                    "to": 259
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Skills に当てる訳"
@@ -76927,8 +77686,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 42,
-                    "to": 42
+                    "from": 59,
+                    "to": 59
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -76939,28 +77698,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/skills",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -76977,13 +77736,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -76993,29 +77752,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -77025,13 +77805,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -77041,13 +77821,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 255,
-                    "to": 255
+                    "from": 256,
+                    "to": 256
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Memory に当てる訳"
@@ -77057,8 +77837,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 39,
-                    "to": 39
+                    "from": 56,
+                    "to": 56
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -77069,28 +77849,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/memory",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -77107,13 +77887,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -77123,29 +77903,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -77155,13 +77956,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -77171,13 +77972,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 1459,
-                    "to": 1459
+                    "from": 1500,
+                    "to": 1500
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Apps に当てる訳"
@@ -77187,8 +77988,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 44,
-                    "to": 44
+                    "from": 61,
+                    "to": 61
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -77199,28 +78000,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
-                "value": "/settings/deployments",
+                "value": "/settings/apps",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -77237,13 +78038,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -77253,29 +78054,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "管理者なら開ける"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -77285,13 +78107,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -77301,13 +78123,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 259,
-                    "to": 259
+                    "from": 260,
+                    "to": 260
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Crons に当てる訳"
@@ -77317,8 +78139,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 43,
-                    "to": 43
+                    "from": 60,
+                    "to": 60
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -77329,28 +78151,28 @@
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
-                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び。所有者には Organization の節だけが出る"
               },
               "遷移先": {
                 "value": "/settings/crons",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -77367,13 +78189,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -77383,29 +78205,55 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 14,
-                    "to": 21
+                    "from": 29,
+                    "to": 37
                   }
                 ],
                 "text": "管理者なら開ける。メニューには出ない"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  },
+                  {
+                    "file": "src/api/routes/shared.ts",
+                    "from": 178,
+                    "to": 183
+                  }
+                ],
+                "text": "所有者（owner の役）にも settingsSection がこの画面を開く。OWNER_VIEWS は ORGANIZATION_VIEWS が owner と書いた画面と onboarding。中継の先の core は、所有者を owner の印を持つ道で、組織の範囲に限って通す。メニューには出ない"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -77415,13 +78263,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -77436,8 +78284,8 @@
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Onboarding に当てる訳"
@@ -77447,8 +78295,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 26,
-                    "to": 26
+                    "from": 43,
+                    "to": 43
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -77458,13 +78306,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 14,
-                    "to": 21
+                    "from": 29,
+                    "to": 37
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   }
                 ],
                 "text": "ADMIN_VIEWS にあって ADMIN_SECTIONS に無い"
@@ -77474,18 +78322,18 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 604,
-                    "to": 605
+                    "from": 463,
+                    "to": 464
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 148,
-                    "to": 158
+                    "from": 171,
+                    "to": 181
                   }
                 ],
                 "text": "settingsHref が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -77502,13 +78350,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -77518,29 +78366,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 14,
-                    "to": 21
+                    "from": 29,
+                    "to": 37
                   }
                 ],
                 "text": "管理者なら開ける。メニューには出ない"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -77550,13 +78419,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -77566,13 +78435,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 251,
-                    "to": 251
+                    "from": 252,
+                    "to": 252
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が User に当てる訳"
@@ -77582,8 +78451,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 34,
-                    "to": 34
+                    "from": 51,
+                    "to": 51
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -77593,13 +78462,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 14,
-                    "to": 21
+                    "from": 29,
+                    "to": 37
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   }
                 ],
                 "text": "ADMIN_VIEWS にあって ADMIN_SECTIONS に無い"
@@ -77609,18 +78478,18 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 604,
-                    "to": 605
+                    "from": 463,
+                    "to": 464
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 148,
-                    "to": 158
+                    "from": 171,
+                    "to": 181
                   }
                 ],
                 "text": "settingsHref が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -77637,13 +78506,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -77653,29 +78522,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 14,
-                    "to": 21
+                    "from": 29,
+                    "to": 37
                   }
                 ],
                 "text": "管理者なら開ける。メニューには出ない"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -77685,13 +78575,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -77701,13 +78591,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 263,
-                    "to": 263
+                    "from": 264,
+                    "to": 264
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Ack emoji に当てる訳"
@@ -77717,8 +78607,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 47,
-                    "to": 47
+                    "from": 66,
+                    "to": 66
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -77728,13 +78618,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 14,
-                    "to": 21
+                    "from": 29,
+                    "to": 37
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   }
                 ],
                 "text": "ADMIN_VIEWS にあって ADMIN_SECTIONS に無い"
@@ -77744,18 +78634,18 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 604,
-                    "to": 605
+                    "from": 463,
+                    "to": 464
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 148,
-                    "to": 158
+                    "from": 171,
+                    "to": 181
                   }
                 ],
                 "text": "settingsHref が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -77772,13 +78662,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "管理者でない人には、settingsSection がこの画面を開かず General を出す。中継 /api/admin の先の core も、admin の許しが無い人を 403 で断る"
@@ -77788,29 +78678,50 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 14,
-                    "to": 21
+                    "from": 29,
+                    "to": 37
                   }
                 ],
                 "text": "管理者なら開ける。メニューには出ない"
+              },
+              "所有者": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 5,
+                    "to": 16
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 24,
+                    "to": 27
+                  }
+                ],
+                "text": "OWNER_VIEWS に無いので、所有者にも settingsSection がこの画面を開かず General を出す"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   },
                   {
                     "file": "src/api/routes/shared.ts",
-                    "from": 59,
-                    "to": 64
+                    "from": 167,
+                    "to": 177
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る。中継の先の core も、admin の許しが無い人を 403 で断る"
@@ -77820,13 +78731,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
@@ -77836,13 +78747,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-                    "from": 243,
-                    "to": 243
+                    "from": 244,
+                    "to": 244
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
                 "text": "設定のメニューを訳す管理画面の辞書が Keychain に当てる訳"
@@ -77852,8 +78763,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 33,
-                    "to": 33
+                    "from": 50,
+                    "to": 50
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
@@ -77863,13 +78774,13 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 14,
-                    "to": 21
+                    "from": 29,
+                    "to": 37
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
                     "from": 5,
-                    "to": 12
+                    "to": 22
                   }
                 ],
                 "text": "ADMIN_VIEWS にあって ADMIN_SECTIONS に無い"
@@ -77879,18 +78790,18 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 604,
-                    "to": 605
+                    "from": 463,
+                    "to": 464
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 148,
-                    "to": 158
+                    "from": 171,
+                    "to": 181
                   }
                 ],
                 "text": "settingsHref が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
@@ -77907,8 +78818,8 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 584,
-                    "to": 589
+                    "from": 438,
+                    "to": 448
                   }
                 ],
                 "text": "個人の節（PERSONAL_SECTIONS）に入るので、管理者でなくても開ける"
@@ -77918,19 +78829,30 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 584,
-                    "to": 589
+                    "from": 438,
+                    "to": 448
                   }
                 ],
                 "text": "管理者も開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 438,
+                    "to": 448
+                  }
+                ],
+                "text": "個人の節（PERSONAL_SECTIONS）に入るので、所有者も開ける"
               },
               "外の人": {
                 "verdict": "断",
                 "evidence": [
                   {
                     "file": "plugins/portal/src/index.ts",
-                    "from": 1116,
-                    "to": 1120
+                    "from": 1034,
+                    "to": 1038
                   }
                 ],
                 "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る"
@@ -77940,56 +78862,56 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 586,
-                    "to": 589
+                    "from": 442,
+                    "to": 448
                   },
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 58,
-                    "to": 71
+                    "from": 77,
+                    "to": 90
                   }
                 ],
                 "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
               },
               "表示名 ja": {
-                "value": "My spend",
+                "value": "自分の費用",
                 "evidence": [
                   {
-                    "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 25,
-                    "to": 25
+                    "file": "plugins/web-ui/src/admin/i18n-ja.ts",
+                    "from": 21,
+                    "to": 21
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 706,
-                    "to": 707
+                    "from": 592,
+                    "to": 593
                   }
                 ],
-                "text": "管理画面の辞書に My spend の鍵が無く、英語のまま出る"
+                "text": "設定のメニューを訳す管理画面の辞書が My spend に当てる訳"
               },
               "表示名 en": {
                 "value": "My spend",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/admin/sections.ts",
-                    "from": 25,
-                    "to": 25
+                    "from": 42,
+                    "to": 42
                   }
                 ],
                 "text": "画面の札の英語（VIEW_TITLE）"
               },
               "メニューの節と順": {
-                "value": "設定の左の列、見出しの無い上の節の 2 番目（General の次）",
+                "value": "設定の左の列、見出しの無い上の節の 3 番目（My connections の次）",
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 584,
-                    "to": 584
+                    "from": 438,
+                    "to": 438
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 642,
-                    "to": 654
+                    "from": 503,
+                    "to": 518
                   }
                 ],
                 "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
@@ -77999,13 +78921,139 @@
                 "evidence": [
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 579,
-                    "to": 579
+                    "from": 433,
+                    "to": 433
                   },
                   {
                     "file": "plugins/web-ui/src/settings.ts",
-                    "from": 621,
-                    "to": 622
+                    "from": 482,
+                    "to": 483
+                  }
+                ],
+                "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"
+              }
+            }
+          },
+          "ROW-742": {
+            "name": "admin の connections",
+            "requirement": "REQ-17",
+            "surfaces": ["admin-view:connections"],
+            "cells": {
+              "メンバー": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 438,
+                    "to": 448
+                  }
+                ],
+                "text": "個人の節（PERSONAL_SECTIONS）に入るので、管理者でなくても開ける"
+              },
+              "組織の管理者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 438,
+                    "to": 448
+                  }
+                ],
+                "text": "管理者も開ける"
+              },
+              "所有者": {
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 438,
+                    "to": 448
+                  }
+                ],
+                "text": "個人の節（PERSONAL_SECTIONS）に入るので、所有者も開ける"
+              },
+              "外の人": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/portal/src/index.ts",
+                    "from": 1034,
+                    "to": 1038
+                  }
+                ],
+                "text": "共有のアプリだけに入れる来客（appOnly のサインイン）は、portal が web-ui の画面をどれも 403 で断る"
+              },
+              "旗で隠れる": {
+                "verdict": "断",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 442,
+                    "to": 448
+                  },
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 77,
+                    "to": 90
+                  }
+                ],
+                "text": "開ける画面を決める行（settingsSection と settingsRoute）は旗を見ない"
+              },
+              "表示名 ja": {
+                "value": "自分の接続",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/admin/i18n-ja.ts",
+                    "from": 22,
+                    "to": 22
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 592,
+                    "to": 593
+                  }
+                ],
+                "text": "設定のメニューを訳す管理画面の辞書が My connections に当てる訳"
+              },
+              "表示名 en": {
+                "value": "My connections",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/admin/sections.ts",
+                    "from": 41,
+                    "to": 41
+                  }
+                ],
+                "text": "画面の札の英語（VIEW_TITLE）"
+              },
+              "メニューの節と順": {
+                "value": "設定の左の列、見出しの無い上の節の 2 番目（General の次）",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 438,
+                    "to": 438
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 503,
+                    "to": 518
+                  }
+                ],
+                "text": "PERSONAL_SECTIONS と ADMIN_SECTIONS の並び"
+              },
+              "遷移先": {
+                "value": "/settings/connections",
+                "evidence": [
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 433,
+                    "to": 433
+                  },
+                  {
+                    "file": "plugins/web-ui/src/settings.ts",
+                    "from": 482,
+                    "to": 483
                   }
                 ],
                 "text": "navItem が作る道（UI の基点からの道。SETTINGS_BASE は UI_BASE/settings）"

@@ -36,7 +36,8 @@ import { FRAME_SESSION_COOKIE, portalSession, portalSessionFrom } from "../../de
 import { appHostLabel, appNameFromLabel, labelOfAppHost } from "../../tenants/app-handle.ts";
 import { isDnsLabel } from "../../../plugins/chassis/src/dns-label.ts";
 import { tenantAppHandle } from "../../tenants/settings.ts";
-import { appSubdomainUrlOf, appTitle, isPublicApp } from "../../deploy/deploy-store.ts";
+import { appSubdomainUrlOf, appTitle, isPublicApp, type PublishedApp } from "../../deploy/deploy-store.ts";
+import type { AppGitCaller } from "../app-types.ts";
 import { canonicalPerson } from "../../directory/person.ts";
 import { ICON_HINT, validIcon } from "../../util/icon.ts";
 import { EMBED_ANCESTORS_HINT, parseEmbedAncestors } from "../../deploy/embed-ancestors.ts";
@@ -1002,10 +1003,9 @@ export async function proxyAppSubdomain(ctx: BaseCtx): Promise<boolean> {
     }
     if (isShellRequest) {
       if (pathname === "/__claw__/version" && publishedApp) {
-        const [draft, grantees, canEdit] = await Promise.all([
+        const [draft, grantees] = await Promise.all([
           app.appLiveEdit(publishedApp.id).then((edit) => edit?.draft),
           app.appGrantees(publishedApp.id),
-          app.canManageArtifactHome(publishedApp.ownerScopeId, publishedApp.createdBy, sub!),
         ]);
         const { orgName } = await resolveBranding(deps.config, orgScope(deps), deps.brandingDefault);
         const { ownerScopeId } = publishedApp;
@@ -1015,7 +1015,7 @@ export async function proxyAppSubdomain(ctx: BaseCtx): Promise<boolean> {
             ownerScopeId,
             public: isPublic,
             grantees,
-            canEdit,
+            canEdit: canManage,
             orgName,
             t: translatorFor(ctx.req.headers["accept-language"]),
           }),
@@ -1393,11 +1393,9 @@ async function createPublishedApp(ctx: ApiCtx): Promise<void> {
   }
 }
 
-async function withViewerContext<T extends { id: string; name?: string; ownerScopeId?: string; createdBy: string }>(
-  ctx: ApiCtx,
-  apps: readonly T[],
-  principalId: string,
-) {
+async function withViewerContext<
+  T extends { id: string; name?: string; ownerScopeId?: string; createdBy: string; canShare: boolean },
+>(ctx: ApiCtx, apps: readonly T[]) {
   const ownerOf = (d: { ownerScopeId?: string }) => {
     const { kind, ref } = parseScopeId(d.ownerScopeId ?? "");
     return kind === "personal" ? ref : undefined;
@@ -1405,25 +1403,15 @@ async function withViewerContext<T extends { id: string; name?: string; ownerSco
   const names = await createPersonNames({ users: ctx.deps.users, directory: ctx.deps.directory }).labels(
     apps.flatMap((d) => [ownerOf(d), d.createdBy].filter((id): id is string => !!id)),
   );
-  const managed = new Map<string, Promise<boolean>>();
-  const canShareFor = (ownerScopeId: string, createdBy: string) => {
-    const key = `${ownerScopeId}\n${createdBy}`;
-    if (!managed.has(key)) managed.set(key, ctx.app.canManageArtifactHome(ownerScopeId, createdBy, principalId));
-    return managed.get(key)!;
-  };
-  return Promise.all(
-    apps.map(async (d) => {
-      const owner = ownerOf(d);
-      const canShare = !!d.ownerScopeId && (await canShareFor(d.ownerScopeId, d.createdBy));
-      return withAppUrl(ctx.deps, {
-        ...d,
-        canShare,
-        ...(owner && names.get(owner) !== UNKNOWN_PERSON ? { ownerName: names.get(owner)! } : {}),
-        ...(d.createdBy && names.get(d.createdBy) !== UNKNOWN_PERSON ? { createdByName: names.get(d.createdBy)! } : {}),
-        ...(d.createdBy && d.ownerScopeId === personalScope(d.createdBy) ? { ownedByCreator: true } : {}),
-      });
-    }),
-  );
+  return apps.map((d) => {
+    const owner = ownerOf(d);
+    return withAppUrl(ctx.deps, {
+      ...d,
+      ...(owner && names.get(owner) !== UNKNOWN_PERSON ? { ownerName: names.get(owner)! } : {}),
+      ...(d.createdBy && names.get(d.createdBy) !== UNKNOWN_PERSON ? { createdByName: names.get(d.createdBy)! } : {}),
+      ...(d.createdBy && d.ownerScopeId === personalScope(d.createdBy) ? { ownedByCreator: true } : {}),
+    });
+  });
 }
 
 async function listApps(ctx: ApiCtx): Promise<void> {
@@ -1433,7 +1421,13 @@ async function listApps(ctx: ApiCtx): Promise<void> {
   if (!principalId) return sendJson(res, 400, { error: "bad_request", message: "principalId required" });
   const viewer = capability ?? { actorId: principalId };
   const visible = await app.listAppsForViewer(tenantOf(ctx), viewer, secret ? { baseUrl: gitUrlBase(ctx) } : undefined);
-  return sendJson(res, 200, { apps: await withViewerContext(ctx, visible, principalId) });
+  const rows = await Promise.all(
+    visible.map(async (d) => ({
+      ...d,
+      canShare: await app.managesGrants(tenantOf(ctx), d, principalId),
+    })),
+  );
+  return sendJson(res, 200, { apps: await withViewerContext(ctx, rows) });
 }
 
 function textContentType(contentType: string): boolean {
@@ -1514,16 +1508,27 @@ function servedBy(
 
 export async function getApp(ctx: ApiCtx): Promise<void> {
   const { res, app, url, capability, actor, params } = ctx;
-  const secret = ctx.deps.signingSecret;
   const principalId = capability?.actorId ?? actor?.p ?? url.searchParams.get("principalId");
   if (!principalId) return sendJson(res, 400, { error: "bad_request", message: "principalId required" });
   const stored = await app.getApp(params.id!);
   const viewer = capability ?? { actorId: principalId };
   const permission = stored ? await app.appGitPermissionFor(stored.id, viewer) : null;
   if (!stored || !permission) return sendJson(res, 404, { error: "not_found" });
-  const [manage, [view]] = await Promise.all([
-    app.canManageApp(stored.id, viewer, capability?.scopeId),
-    withViewerContext(ctx, [appView(stored)], principalId),
+  const manage = await app.canManageApp(stored.id, viewer, capability?.scopeId);
+  return sendAppDetail(ctx, stored, viewer, permission, manage);
+}
+
+async function sendAppDetail(
+  ctx: ApiCtx,
+  stored: PublishedApp,
+  viewer: AppGitCaller,
+  permission: Permission,
+  manage: boolean,
+): Promise<void> {
+  const { app, res } = ctx;
+  const secret = ctx.deps.signingSecret;
+  const [view] = await withViewerContext(ctx, [
+    { ...appView(stored), canShare: await app.managesGrants(tenantOf(ctx), stored, viewer.actorId) },
   ]);
   const draft = permission === "write" || manage ? (await app.appLiveEdit(stored.id))?.draft : null;
   const webUrl = app.appUrl(stored);
@@ -1536,6 +1541,7 @@ export async function getApp(ctx: ApiCtx): Promise<void> {
     ...(draft
       ? {
           savedEdits: {
+            commit: draft.commit,
             savedAt: draft.savedAt,
             ...(draft.publishAt ? { publishAt: draft.publishAt } : {}),
             ...(draft.failure ? { publishFailure: draft.failure } : {}),
@@ -1590,11 +1596,13 @@ async function redeployApp(ctx: ApiCtx): Promise<void> {
   return sendJson(res, 200, { app: appView(publishedApp) });
 }
 
+async function appManager(ctx: ApiCtx, id: string): Promise<AppGitCaller | null> {
+  const viewer = ctx.capability ?? (ctx.actor && { actorId: ctx.actor.p });
+  return viewer?.actorId && (await ctx.app.canManageApp(id, viewer, ctx.capability?.scopeId)) ? viewer : null;
+}
+
 async function callerMayManageApp(ctx: ApiCtx, id: string): Promise<boolean> {
-  const principalId = ctx.capability?.actorId ?? ctx.actor?.p;
-  return principalId
-    ? ctx.app.canManageApp(id, ctx.capability ?? { actorId: principalId }, ctx.capability?.scopeId)
-    : false;
+  return (await appManager(ctx, id)) !== null;
 }
 
 function auditCaller(
@@ -1649,42 +1657,31 @@ export async function restoreApp(ctx: ApiCtx): Promise<void> {
   }
 }
 
-export async function renameApp(ctx: ApiCtx): Promise<void> {
-  const { res, app, params, body } = ctx;
-  const id = await appId(app, params.id!);
-  if (!id) return sendJson(res, 404, { error: "not_found" });
-  if (!(await callerMayManageApp(ctx, id)))
-    return sendJson(res, 403, { error: "forbidden", message: "only someone who manages this app can rename it" });
-  const b = body as { name?: unknown };
-  if (typeof b.name !== "string")
-    return sendJson(res, 400, { error: "bad_request", message: "name (string) required" });
-  let publishedApp;
-  try {
-    publishedApp = await app.renameApp(id, b.name);
-  } catch (e) {
-    return sendJson(res, 400, { error: "rename_failed", message: errMessage(e) });
-  }
-  auditCaller(ctx, "deploy_rename_change", id, publishedApp, { name: publishedApp.name });
-  return sendJson(res, 200, { app: publishedApp });
-}
+export const renameApp = (ctx: ApiCtx) => updateAppName(ctx, "name");
+export const setAppDisplayName = (ctx: ApiCtx) => updateAppName(ctx, "displayName");
 
-export async function setAppDisplayName(ctx: ApiCtx): Promise<void> {
+async function updateAppName(ctx: ApiCtx, field: "name" | "displayName"): Promise<void> {
   const { res, app, params, body } = ctx;
   const id = await appId(app, params.id!);
   if (!id) return sendJson(res, 404, { error: "not_found" });
-  if (!(await callerMayManageApp(ctx, id)))
+  const viewer = await appManager(ctx, id);
+  if (!viewer)
     return sendJson(res, 403, { error: "forbidden", message: "only someone who manages this app can rename it" });
-  const b = body as { displayName?: unknown };
-  if (typeof b.displayName !== "string")
-    return sendJson(res, 400, { error: "bad_request", message: "displayName (string) required" });
-  let publishedApp;
+  const permission = await app.appGitPermissionFor(id, viewer);
+  if (!permission) return sendJson(res, 404, { error: "not_found" });
+  const value = isObj(body) && body[field];
+  if (typeof value !== "string")
+    return sendJson(res, 400, { error: "bad_request", message: `${field} (string) required` });
+  let updated: PublishedApp;
   try {
-    publishedApp = await app.setAppDisplayName(id, b.displayName);
+    updated = field === "name" ? await app.renameApp(id, value) : await app.setAppDisplayName(id, value);
   } catch (e) {
-    return sendJson(res, 400, { error: "display_name_failed", message: errMessage(e) });
+    const error = field === "name" ? "rename_failed" : "display_name_failed";
+    return sendJson(res, 400, { error, message: errMessage(e) });
   }
-  auditCaller(ctx, "deploy_display_name_change", id, publishedApp, { displayName: b.displayName });
-  return sendJson(res, 200, { app: publishedApp });
+  if (field === "name") auditCaller(ctx, "deploy_rename_change", id, updated, { name: updated.name });
+  else auditCaller(ctx, "deploy_display_name_change", id, updated, { displayName: value });
+  return sendAppDetail(ctx, updated, viewer, permission, true);
 }
 
 async function setAppIcon(ctx: ApiCtx): Promise<void> {

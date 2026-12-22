@@ -842,6 +842,31 @@ function tools(texts: Map<string, string>): { tools: string[]; actions: string[]
       )
         bound.set(node.name.text, node.initializer);
     });
+  const returned = new Map<string, ts.ObjectLiteralExpression>();
+  for (const part of parts)
+    visit(part, (node) => {
+      if (!ts.isFunctionDeclaration(node) || !node.name || !node.body) return;
+      const last = node.body.statements.at(-1);
+      if (last && ts.isReturnStatement(last) && last.expression && ts.isObjectLiteralExpression(bare(last.expression)))
+        returned.set(node.name.text, bare(last.expression) as ts.ObjectLiteralExpression);
+    });
+  const declared = new Map<string, ts.Expression[]>();
+  visit(source, (node) => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer)
+      declared.set(node.name.text, [...(declared.get(node.name.text) ?? []), node.initializer]);
+  });
+  const membersOf = (node: ts.Expression): ts.ObjectLiteralExpression[] => {
+    const objects = objectsIn(node);
+    if (objects.length) return objects;
+    const value = bare(node);
+    if (ts.isCallExpression(value) && value.expression.getText() === "Object.fromEntries") return [];
+    const [one, ...more] = ts.isIdentifier(value) ? (declared.get(value.text) ?? []) : [];
+    if (one && !more.length) return membersOf(one);
+    const built =
+      ts.isCallExpression(value) && ts.isIdentifier(value.expression) && returned.get(value.expression.text);
+    if (built) return [built];
+    throw new Error(`${TOOLS}: resourceTool の動き ${node.getText().slice(0, 60)} が読めない形。0 件と読まずに止める`);
+  };
   let table: ts.ArrayLiteralExpression | undefined;
   visit(source, (node) => {
     if (
@@ -881,7 +906,7 @@ function tools(texts: Map<string, string>): { tools: string[]; actions: string[]
       if (name === undefined) throw new Error(`${TOOLS}: resourceTool の名前 ${node.getText()} が読めない形`);
       names.add(name);
       const members = node.arguments[1];
-      for (const object of members ? objectsIn(members) : [])
+      for (const object of members ? membersOf(members) : [])
         for (const member of object.properties) {
           if (ts.isSpreadAssignment(member)) {
             if (member.expression.getText().includes("Object.fromEntries")) continue;
@@ -949,9 +974,17 @@ function adminViews(texts: Map<string, string>): string[] {
     if (!ts.isObjectLiteralExpression(section)) throw unread(section);
     const own = section.properties.filter((p) => propertyNameOf(p.name) === "views");
     const [one] = own;
-    if (own.length !== 1 || !ts.isPropertyAssignment(one!) || !ts.isArrayLiteralExpression(one.initializer))
-      throw unread(section);
-    return listedNames(ADMIN_PAGE, sections, one.initializer.elements);
+    if (own.length !== 1 || !ts.isPropertyAssignment(one!)) throw unread(section);
+    const value = bare(one.initializer);
+    if (ts.isArrayLiteralExpression(value)) return listedNames(ADMIN_PAGE, sections, value.elements);
+    const [keyed] = ts.isCallExpression(value) && value.expression.getText() === "Object.keys" ? value.arguments : [];
+    if (!keyed || !ts.isIdentifier(keyed)) throw unread(section);
+    const mark = `const ${keyed.text} = `;
+    const table = valueAt(mark);
+    if (!ts.isObjectLiteralExpression(table)) throw unread(table);
+    return listedNames(ADMIN_PAGE, mark, table.properties, (p) =>
+      ts.isPropertyAssignment(p) ? propertyNameOf(p.name) : undefined,
+    );
   });
   const set = valueAt(extra);
   const items = ts.isNewExpression(set) && set.expression.getText() === "Set" ? set.arguments?.[0] : undefined;

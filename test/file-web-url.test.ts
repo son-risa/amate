@@ -73,17 +73,13 @@ describe("a file the agent API returns carries the web address that opens it", a
       data: Buffer.from("team memo"),
       direction: "out",
     });
-    await built.acl.grant(
-      testTenant,
-      {
-        ownerScopeId: scopeId("personal", "U2"),
-        ref: sharedId,
-        granteeScopeId: scopeId("personal", "U1"),
-        permission: "read",
-        grantedBy: "U2",
-      },
-      "U2",
-    );
+    await built.acl.grant(testTenant, {
+      ownerScopeId: scopeId("personal", "U2"),
+      ref: sharedId,
+      granteeScopeId: scopeId("personal", "U1"),
+      permission: "read",
+      grantedBy: "U2",
+    });
     const base = `http://localhost:${(server.address() as AddressInfo).port}`;
     return async (method: string, path: string, body?: unknown) =>
       (await (

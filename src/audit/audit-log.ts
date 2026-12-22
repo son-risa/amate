@@ -44,7 +44,7 @@ export function auditRunId(e: AuditEvent): string | undefined {
 export const SECURITY_FLAGGED = "security_posture.flagged";
 export const SECURITY_TOOL_RESULT_QUARANTINE = "security_posture.tool_result_quarantine";
 
-function recordAuditManyInBinding(
+export function recordAuditManyInBinding(
   auditLog: Pick<AuditLog, "record" | "recordMany"> | undefined,
   events: readonly AuditEvent[],
 ): void {

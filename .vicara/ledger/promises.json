@@ -3707,8 +3707,8 @@
     "settings": []
   },
   "PRM-521": {
-    "name": "GET /v1/deployments/:id/share answers 403 to the capability of U2, to whom the owner U1 gave manage access, and answers U1 200 with the grantee personal:U2 at write",
-    "ja": "GET /v1/deployments/:id/share は、持ち主 U1 が管理の権限を与えた U2 の能力に 403 を返し、U1 には、受け手 personal:U2 が write であると答えて 200 を返す",
+    "name": "GET /v1/shares/app/:id answers U1, the owner, 200 with the grantee personal:U2 at write, answers 200 to U2, to whom U1 gave manage access, and answers 403 to U3, to whom U1 gave view access, and to a request with no capability",
+    "ja": "GET /v1/shares/app/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 と、能力の無い求めには 403 を返す",
     "requirement": "REQ-257",
     "origin": "amate",
     "state": "current",
@@ -4193,8 +4193,8 @@
     "settings": []
   },
   "PRM-575": {
-    "name": "control.shareArtifact from U2, who holds a write grant on U1's cron in private channel C9, sharing it to personal:U9 with write permission answers forbidden",
-    "ja": "非公開チャンネル C9 の U1 の cron への write の付与を持つ U2 が、それを write 権限つきで personal:U9 に共有する control.shareArtifact は、forbidden を返す",
+    "name": "control.shareArtifact from U2, who holds a write grant on U1's cron in private channel C9, sharing it to personal:U9 with write permission succeeds",
+    "ja": "非公開チャンネル C9 の U1 の cron への write の付与を持つ U2 が、それを write 権限つきで personal:U9 に共有する control.shareArtifact は、成功する",
     "requirement": "REQ-148",
     "origin": "amate",
     "state": "current",
@@ -4223,7 +4223,7 @@
     "name": "control.shareArtifact from U3, who is in channel C7 but not in team alpha that owns skill TS, sharing TS into C7 with write permission answers not ok",
     "ja": "チャンネル C7 にいるがスキル TS を持つチーム alpha にいない U3 が、TS を write 権限つきで C7 に共有する control.shareArtifact は、ok でないと答える",
     "requirement": "REQ-127",
-    "origin": "upstream",
+    "origin": "amate",
     "state": "current",
     "operations": ["A-276"],
     "settings": []
@@ -4241,7 +4241,7 @@
     "name": "A trigger without the person's authority is refused and moves nothing when it moves skill CM from private channel C1 to group G9, skill S1 from U1's personal scope to channel C1, or team alpha's skill TS to personal:U2, answering forbidden for CM and S1, while the same CM and S1 moves carrying the person's authority go through",
     "ja": "人の権限のない起動は、非公開チャンネル C1 からグループ G9 へのスキル CM、U1 の個人の範囲からチャンネル C1 へのスキル S1、チーム alpha のスキル TS から personal:U2 への移動を、断って何も動かさず、CM と S1 には forbidden を返す。人の権限を運ぶ同じ CM と S1 の移動は通る",
     "requirement": "REQ-127",
-    "origin": "upstream",
+    "origin": "amate",
     "state": "current",
     "operations": ["A-276"],
     "settings": []
@@ -5894,8 +5894,8 @@
     "settings": []
   },
   "PRM-990": {
-    "name": "POST /v1/share of alice's cron to bob for read answers 403 forbidden with the message sharing requires an agent capability token to alice's signed portal identity without a capability token, and 403 forbidden with the message only the cron's owner can share it to bob's capability token, leaving bob no copy of the cron, while alice's capability token answers 200 and gives bob a disabled copy of the cron",
-    "ja": "alice の cron を bob に read で共有する POST /v1/share は、能力トークンのない alice の署名されたポータルの身元に、メッセージ sharing requires an agent capability token つきで 403 forbidden を返し、bob の能力トークンに、メッセージ only the cron's owner can share it つきで 403 forbidden を返して bob に cron の写しを残さず、alice の能力トークンは 200 を返して bob に cron の無効な写しを与える",
+    "name": "POST /v1/share of alice's cron to bob for read answers 403 forbidden with the message sharing requires an agent capability token to alice's signed portal identity without a capability token, and 403 forbidden with the message only someone who manages this cron can share it to bob's capability token, leaving bob no copy of the cron, while alice's capability token answers 200 and gives bob a disabled copy of the cron",
+    "ja": "alice の cron を bob に read で共有する POST /v1/share は、能力トークンのない alice の署名されたポータルの身元に、メッセージ sharing requires an agent capability token つきで 403 forbidden を返し、bob の能力トークンに、メッセージ only someone who manages this cron can share it つきで 403 forbidden を返して bob に cron の写しを残さず、alice の能力トークンは 200 を返して bob に cron の無効な写しを与える",
     "requirement": "REQ-259",
     "origin": "amate",
     "state": "current",
@@ -6663,8 +6663,8 @@
     "ja": "POST /v1/web/meetings/:id/share は、会議に入っていない人からは 404 を返す。録音した人からは 200 を返し、カレンダーの参加者のうちワークスペースのメンバーを会議の会話に加える。録音した人自身・Bot・外の人は加えない",
     "requirement": "REQ-42",
     "origin": "amate",
-    "state": "current",
-    "operations": ["A-593"],
+    "state": "retired",
+    "operations": [],
     "settings": []
   },
   "PRM-1133": {
@@ -6893,8 +6893,8 @@
     "settings": []
   },
   "PRM-1218": {
-    "name": "GET /v1/web/desktop/download answers a request with no sign-in 302, with a location beginning https://github.com/yc-software/qm/releases",
-    "ja": "GET /v1/web/desktop/download は、サインインの無い求めにも 302 を返し、location は https://github.com/yc-software/qm/releases で始まる",
+    "name": "GET /v1/web/desktop/download answers a request with no sign-in with the installer the desktop release feed under https://github.com/yc-software/qm/releases names, as 200 only once its size and sha256 match the feed, and with 503 when it cannot verify one, never handing over an unverified file",
+    "ja": "GET /v1/web/desktop/download は、サインインの無い求めにも、https://github.com/yc-software/qm/releases の配布の一覧が名指す installer を、大きさと sha256 が一覧と合ったときだけ 200 で返し、検証できないときは 503 を返す（検証していない物は渡さない）",
     "requirement": "REQ-157",
     "origin": "amate",
     "state": "current",
@@ -7523,8 +7523,8 @@
     "settings": []
   },
   "PRM-1258": {
-    "name": "GET /v1/crons/:id/runs, for one person's cron, answers 403 to an org admin's agent asking from a shared channel, with a message to ask in a DM and without the cron's private text, and 403 to the agent of a channel member who is not an admin",
-    "ja": "GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が共有のチャンネルから求めると、DM で頼むよう伝える文を付け、定期実行の私的な文を含めずに 403 を返す。管理者でないチャンネルのメンバーの AI にも 403 を返す",
+    "name": "GET /v1/crons/:id/runs, for one person's cron, answers 403 without the cron's private text to an org admin's agent asking from a shared channel or from the admin's own DM, to the cron owner's agent asking from a shared channel, and to the agent of a channel member who is not an admin",
+    "ja": "GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が共有のチャンネルから求めても自分の DM から求めても、定期実行の持ち主の AI が共有のチャンネルから求めても、管理者でないチャンネルのメンバーの AI が求めても、定期実行の私的な文を含めずに 403 を返す",
     "requirement": "REQ-44",
     "origin": "amate",
     "state": "current",
@@ -7532,8 +7532,8 @@
     "settings": []
   },
   "PRM-1259": {
-    "name": "GET /v1/crons/:id/runs, for one person's cron, answers 200 with the cron's script and its run replies to an org admin's agent asking from the admin's own DM, and the run replies to the cron owner's agent even from a shared channel",
-    "ja": "GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が自分の DM から求めると、200 と定期実行の script と実行の返事を返し、定期実行の持ち主の AI には、共有のチャンネルからでも実行の返事を返す",
+    "name": "GET /v1/crons/:id/runs, for one person's cron, answers 200 with the cron's script and its run replies only to the cron owner's agent asking from the owner's own private conversation",
+    "ja": "GET /v1/crons/:id/runs は、ある人の定期実行について、定期実行の持ち主の AI が自分の私的な会話から求めたときだけ、200 と定期実行の script と実行の返事を返す",
     "requirement": "REQ-44",
     "origin": "amate",
     "state": "current",
@@ -7926,5 +7926,212 @@
     "state": "current",
     "operations": [],
     "settings": ["S-208"]
+  },
+  "PRM-1331": {
+    "name": "GET /v1/auth/broker/org-tenant answers, for a company's external org under the configured issuer, that org's workspace tenant only to a principal who is a member of it; another principal asking about the same org, the same org under another issuer, and an unknown org all get tenant null with status 200",
+    "ja": "GET /v1/auth/broker/org-tenant は、設定した issuer の下の会社の外の組織について、その組織のワークスペースの tenant を、そこに入っている人にだけ返し、同じ組織を問うほかの人・別の issuer の同じ組織・知らない組織には、200 で tenant null を返す",
+    "requirement": "REQ-418",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-612"],
+    "settings": []
+  },
+  "PRM-1332": {
+    "name": "GET /v1/auth/broker/org-tenant also answers the org's tenant to a principal who is not yet a member when the email it passes, compared case-insensitively, already belongs to someone in that workspace",
+    "ja": "GET /v1/auth/broker/org-tenant は、まだ入っていない人にも、渡したメールが大文字小文字を区別せずにそのワークスペースに居る人のメールに当たるときは、その組織の tenant を返す",
+    "requirement": "REQ-418",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-612"],
+    "settings": []
+  },
+  "PRM-1333": {
+    "name": "GET /v1/auth/broker/org-tenant answers 400 to a signed call that names an issuer and an org but no principal",
+    "ja": "GET /v1/auth/broker/org-tenant は、issuer と org を名指して principal の無い署名つきの呼び出しに 400 を返す",
+    "requirement": "REQ-418",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-612"],
+    "settings": []
+  },
+  "PRM-1334": {
+    "name": "GET /v1/web/approval-grants returns only the signed-in person's own standing approval grants, matched case-insensitively on the person (a grant stored for Alice@Example.com is listed for alice@example.com), and never another person's grant",
+    "ja": "GET /v1/web/approval-grants は、サインインした本人の常設の承認の許しだけを返し（Alice@Example.com で保存された許しは alice@example.com に出る）、ほかの人の許しは返さない",
+    "requirement": "REQ-419",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-615"],
+    "settings": []
+  },
+  "PRM-1335": {
+    "name": "DELETE /v1/web/approval-grants/:id for a grant that belongs to another person answers 404 and leaves that grant stored",
+    "ja": "ほかの人の許しの id で DELETE /v1/web/approval-grants/:id を求めると 404 が返り、その許しは消えずに残る",
+    "requirement": "REQ-419",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-616"],
+    "settings": []
+  },
+  "PRM-1336": {
+    "name": "DELETE /v1/web/approval-grants/:id for the person's own grant answers 200 and the grant is no longer stored",
+    "ja": "自分の許しの id で DELETE /v1/web/approval-grants/:id を求めると 200 が返り、その許しはもう保存されていない",
+    "requirement": "REQ-419",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-616"],
+    "settings": []
+  },
+  "PRM-1337": {
+    "name": "GET /v1/meetings lists only the recordings the asking person recorded or was shared into as an attendee: a person does not see a recording another person made unless it was shared with them, and an attendee sees the meeting shared with them but not the recorder's other recordings",
+    "ja": "GET /v1/meetings が返すのは、求めた人が録音した会議と、参加者として共有された会議だけである。他人の録音は出ず、共有された参加者には共有された会議が出るが、録音した人のほかの会議は出ない",
+    "requirement": "REQ-420",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-613"],
+    "settings": []
+  },
+  "PRM-1338": {
+    "name": "GET /v1/meetings/:id returns the recording with its transcript to the person who recorded it and to an attendee it was shared with, and answers 404 to anyone else, including an attendee of a different meeting by the same recorder",
+    "ja": "GET /v1/meetings/:id は、録音した人と、共有された参加者には文字起こしつきで会議を返し、それ以外の人には 404 を返す。同じ録音者の別の会議に共有された人も 404 になる",
+    "requirement": "REQ-420",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-614"],
+    "settings": []
+  },
+  "PRM-1339": {
+    "name": "GET /v1/meetings and GET /v1/meetings/:id answer 403 to an agent run whose capability does not carry person authority, even in the person's own private conversation and for a meeting they recorded",
+    "ja": "GET /v1/meetings と GET /v1/meetings/:id は、本人の権限を持たない回の求めには、本人の個人の会話からでも、自分が録音した会議でも 403 を返す",
+    "requirement": "REQ-420",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-613", "A-614"],
+    "settings": []
+  },
+  "PRM-1340": {
+    "name": "POST /v1/surfaces/teams/activities answers 401 to an activity whose bearer token Microsoft signed for an audience other than the bound workspace's bot, answers 404 to an activity from a Microsoft tenant no workspace is bound to, and passes neither to the agent",
+    "ja": "POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない",
+    "requirement": "REQ-421",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-618"],
+    "settings": []
+  },
+  "PRM-1341": {
+    "name": "A signed activity from the bound Microsoft tenant reaches the agent as a chat event of that tenant, and a guest from another Microsoft tenant in the chat is not marked a member",
+    "ja": "結んだ Microsoft の組織からの署名つきの出来事は、その組織の会話の出来事として AI に届き、会話に居るほかの Microsoft の組織のゲストは社内の人の印を持たない",
+    "requirement": "REQ-421",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-618"],
+    "settings": []
+  },
+  "PRM-1342": {
+    "name": "POST /v1/surfaces/ando/events answers 401 to a delivery whose bearer is not the bound workspace's sender key and to a delivery for an Ando workspace no workspace is bound to, and passes neither to the agent",
+    "ja": "POST /v1/surfaces/ando/events は、結んだワークスペースの送り手の鍵でない印の届けと、どのワークスペースも結んでいない Ando のワークスペースあての届けに 401 を返し、どちらも AI に渡さない",
+    "requirement": "REQ-422",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-617"],
+    "settings": []
+  },
+  "PRM-1343": {
+    "name": "A delivery from a chat shared with another organization answers 200 and reaches the agent as nothing, and a workspace guest in a chat that does reach the agent is not marked a member",
+    "ja": "ほかの組織と共有された会話からの届けは 200 を返して AI には何も渡らず、AI に渡る会話に居るワークスペースのゲストは社内の人の印を持たない",
+    "requirement": "REQ-422",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-617"],
+    "settings": []
+  },
+  "PRM-1344": {
+    "name": "GET /v1/keychain/unshared lists, for the asker and the conversation's current members, only the credentials not shared here, each as owner name, service and handle without the secret or account label; a person who has left the conversation is not listed, and a credential granted to this conversation or to the persona the turn runs as is not listed",
+    "ja": "GET /v1/keychain/unshared は、求めた人と会話に今いる人の資格のうち、ここで共有されていないものだけを、持ち主の名前・サービス・handle で、秘密の値とアカウントの名札を出さずに返す。会話を抜けた人の資格は出ず、この会話か、回が動くペルソナに許した資格も出ない",
+    "requirement": "REQ-425",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-620"],
+    "settings": []
+  },
+  "PRM-1345": {
+    "name": "GET /v1/keychain/unshared answers 403 to a turn a bot started, to a turn whose audience is not internal, and to a person who is not a current member of the conversation",
+    "ja": "GET /v1/keychain/unshared は、bot が始めた回、相手が社内だけでない回、会話に今いない人に 403 を返す",
+    "requirement": "REQ-425",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-620"],
+    "settings": []
+  },
+  "PRM-1346": {
+    "name": "GET, PUT and DELETE /v1/admin/discord-tenant answer 403 to a workspace owner who is not an org admin, and 403 with identity links are portal-only to an agent run carrying an org admin's own authority; an org admin's GET answers 200",
+    "ja": "GET・PUT・DELETE /v1/admin/discord-tenant は、組織の管理者でないワークスペースの owner に 403 を返し、組織の管理者の本人の権限を持つ AI の回にも identity links are portal-only の 403 を返す。組織の管理者の GET には 200 を返す",
+    "requirement": "REQ-424",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-621", "A-622", "A-623"],
+    "settings": []
+  },
+  "PRM-1347": {
+    "name": "Connecting a Discord server keeps the bot token only in the secret store, so neither the answer nor the workspace's settings row holds it; a second workspace connecting the same server and bot is refused as already connected, and replacing the token leaves only the new token stored",
+    "ja": "Discord のサーバーをつなぐと、bot の鍵は秘密の置き場にだけ入り、答えにもワークスペースの設定の行にも出ない。同じサーバーと bot をほかのワークスペースがつなごうとすると already connected で断られ、鍵を差し替えると置き場には新しい鍵だけが残る",
+    "requirement": "REQ-424",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-622"],
+    "settings": []
+  },
+  "PRM-1348": {
+    "name": "Disconnecting a Discord server removes its person links, recording principal_link.delete for each, deletes the stored bot token, and the bot's next event answers 404",
+    "ja": "Discord のサーバーを外すと、人の結び付けが消えてそれぞれに principal_link.delete が記録され、bot の鍵は置き場から消え、その後の bot の出来事は 404 になる",
+    "requirement": "REQ-424",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-623"],
+    "settings": []
+  },
+  "PRM-1349": {
+    "name": "GET /v1/admin/teams with no bot connected answers configured false with the messaging endpoint /v1/surfaces/teams/activities and the sign-in redirect /auth/callback under the portal's address",
+    "ja": "bot をつないでいないとき、GET /v1/admin/teams は configured false と、portal のアドレスの下の受け口 /v1/surfaces/teams/activities とサインインの戻り先 /auth/callback を返す",
+    "requirement": "REQ-423",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-624"],
+    "settings": []
+  },
+  "PRM-1350": {
+    "name": "PUT /v1/admin/teams saves a bot only after Microsoft issues a token for its client secret: a secret Microsoft refuses answers 400 carrying Microsoft's reason, a bot id that is not a GUID answers 400, a save without a secret for the same bot keeps the stored secret, and a member who is not an admin gets 403",
+    "ja": "PUT /v1/admin/teams は、Microsoft がその client secret に印を出したときだけ bot を保存する。Microsoft が断る secret には Microsoft の理由つきの 400 を、GUID でない bot の id には 400 を返し、同じ bot を secret なしで保存すると保存済みの secret を使い続け、管理者でない人には 403 を返す",
+    "requirement": "REQ-423",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-625"],
+    "settings": []
+  },
+  "PRM-1351": {
+    "name": "GET /v1/admin/teams/app-package for a connected bot downloads a zip of manifest.json, color.png and outline.png whose manifest names the bot's app id as app and bot, lists the portal's host as its only valid domain, and asks for the ChannelMessage.Read.Group and ChatMessage.Read.Chat permissions",
+    "ja": "bot をつないでいるとき、GET /v1/admin/teams/app-package は manifest.json・color.png・outline.png の zip を返し、その manifest はアプリと bot に bot の app id を名指し、有効なドメインに portal の host だけを並べ、ChannelMessage.Read.Group と ChatMessage.Read.Chat の許しを求める",
+    "requirement": "REQ-423",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-627"],
+    "settings": []
+  },
+  "PRM-1352": {
+    "name": "DELETE /v1/admin/teams answers configured false, after which GET /v1/admin/teams/app-package answers 404",
+    "ja": "DELETE /v1/admin/teams は configured false を返し、その後の GET /v1/admin/teams/app-package は 404 を返す",
+    "requirement": "REQ-423",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-626", "A-627"],
+    "settings": []
+  },
+  "PRM-1353": {
+    "name": "GET /v1/web/shared-meetings lists for a person the recordings another person shared with them, each with its id, owner and title, and lists nothing to the recorder or to anyone it was not shared with",
+    "ja": "GET /v1/web/shared-meetings は、ほかの人が自分に共有した会議を、id・録音した人・題名つきで並べ、録音した本人と、共有されていない人には何も並べない",
+    "requirement": "REQ-426",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-619"],
+    "settings": []
   }
 }

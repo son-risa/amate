@@ -15,6 +15,7 @@ export interface SandboxHandle {
   scopeId?: string;
   image?: string;
   imageId?: string;
+  runId?: string;
 }
 
 export class SandboxProvisionCleanupError extends AggregateError {

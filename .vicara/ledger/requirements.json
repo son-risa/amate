@@ -183,7 +183,8 @@
       "route:GET /v1/admin/mcp-servers",
       "route:GET /v1/connectors/oauth/consent/redeem/:linkId",
       "route:PUT /v1/admin/mcp-servers/:id",
-      "sweeper:Composio consent returns"
+      "sweeper:Composio consent returns",
+      "admin-view:connections"
     ],
     "origin": "upstream",
     "state": "current"
@@ -571,7 +572,6 @@
       "route:POST /v1/web/meetings/:id/alive",
       "route:GET /v1/web/meetings/:id",
       "route:PUT /v1/web/meetings/:id/notes",
-      "route:POST /v1/web/meetings/:id/share",
       "route:GET /v1/admin/sessions/:id/items/:seq"
     ],
     "origin": "upstream",
@@ -3255,6 +3255,7 @@
       "tool:auto_pilot",
       "tool-action:auto_pilot.review",
       "tool-action:auto_pilot.waive",
+      "tool-action:auto_pilot.policy",
       "route:GET /v1/auto-pilot/reviews/:id",
       "sweeper:held-pushes",
       "outbound-host:api.github.com"
@@ -3410,5 +3411,94 @@
     "origin": "upstream",
     "state": "current",
     "note": "操作の一覧の A-305（POST /v1/slack/managed/installation）・A-306（DELETE /v1/slack/managed/installation）。src/api/routes/admin/slack-relay.ts の managedSlackRequest と src/surfaces/slack-managed.ts の handle。約束は上流の試験 test/slack-managed-relay.test.ts が持つ。組織ごとの橋の鍵での受け渡しは PRM-1065（test/slack-managed-tenants.test.ts）が持つ。管理された Slack を使わない配備（中継の鍵の無い配備）は、この 2 つの道に 404 not_configured を返すが、それを確かめる試験は無い。約束の origin は amate。"
+  },
+  "REQ-418": {
+    "name": "Mac 版の入れ口のリンクが名指す会社の組織を、そのワークスペースに入っている人と、そこに居る人のメールで来た人にだけ、そのワークスペースとして答える",
+    "level": "medium",
+    "parent": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 3f0a4dd874 までの取り込みで上流が足した（fd79eabd18）。src/api/routes/auth-broker.ts の orgTenant、道 GET /v1/auth/broker/org-tenant（操作の一覧の A-612）。呼び手は plugins/portal/src/tenant-choice.ts の coreCompanyTenant で、portal は PORTAL_TRUSTED_OIDC があるときだけこの道を引く。desktop/ は呼ばない。メールで当たるのは qm_tenants_for_email（メンバー・管理者・つないだ人のメール）。招待した人も、招待で作られる利用者の記録で当たるが、それを確かめる試験は無い。署名の無い呼び出しを断ることは試験が無く、約束にしていない。"
+  },
+  "REQ-419": {
+    "name": "常設の承認の許しは、本人だけが一覧で見て取り消せ、ほかの人の許しは見えず取り消せない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 3f0a4dd874 までの取り込みで上流が足した（1b0ebd0743）。src/api/routes/approval-grants.ts、道 GET /v1/web/approval-grants（A-615）と DELETE /v1/web/approval-grants/:id（A-616）。Web の設定の画面が引く。取り消した許しで次の呼び出しが再び承認を求めることは test/orchestrator-approvals.test.ts が道を通さずに確かめるだけで、約束にしていない。"
+  },
+  "REQ-420": {
+    "name": "AI が、本人の録音した会議と共有された会議を探して読む",
+    "level": "medium",
+    "parent": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 3f0a4dd874 までの取り込みで上流が足した（3e7fb7d9b4）。src/api/routes/meetings.ts と src/sessions/session-meetings.ts、道 GET /v1/meetings（A-613）と GET /v1/meetings/:id（A-614）。「本人の個人の会話からだけ読める」決まりは試験が届かず（チャンネルの 403 は src/api/capability-gate.ts の門から出る）、約束にしていない。"
+  },
+  "REQ-421": {
+    "name": "Microsoft Teams の会話から届く出来事は、ワークスペースに結んだ bot あてに Microsoft が署名したものだけを AI に渡し、ゲストやほかの Microsoft の組織の人を社内の人として扱わない",
+    "level": "medium",
+    "parent": "REQ-49",
+    "surfaces": ["route:POST /v1/surfaces/teams/activities", "plugin-route:portal POST /v1/surfaces/teams/activities"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（c25c28e876）。操作の一覧の A-618（POST /v1/surfaces/teams/activities）。道は src/api/routes/generic-chat-events.ts の teamsActivities が、受けた authorization と本文を src/surfaces/teams/inbound.ts の handle にそのまま渡す。約束は上流の試験 test/teams-surface.test.ts が持つが、試験は createTeamsInbound の handle を直に呼び、道の配線は通らない。Teams を使わない配備でこの道が 404 not_found を返すことを確かめる試験は無く、約束にしていない。portal がこの道を session の cookie を付けずに core へ渡すことは plugins/portal/test/router.test.ts が確かめるが、portal の道なのでこの要件の約束にしていない。約束の origin は amate。"
+  },
+  "REQ-422": {
+    "name": "Ando の会話から届く出来事は、結んだワークスペースの送り手の鍵を持つものだけを AI に渡し、ほかの組織と共有された会話のものは渡さず、ゲストを社内の人として扱わない",
+    "level": "medium",
+    "parent": "REQ-49",
+    "surfaces": ["route:POST /v1/surfaces/ando/events", "plugin-route:portal POST /v1/surfaces/ando/events"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（cd9bb5a2b0）。操作の一覧の A-617（POST /v1/surfaces/ando/events）。道は src/api/routes/generic-chat-events.ts の andoEvents が、受けた authorization と本文を src/surfaces/ando/inbound.ts の handle にそのまま渡す。約束は上流の試験 test/ando-surface.test.ts が持つが、試験は createAndoInbound の handle を直に呼び、道の配線は通らない。Ando を使わない配備でこの道が 404 not_found を返すことを確かめる試験は無く、約束にしていない。約束の origin は amate。"
+  },
+  "REQ-423": {
+    "name": "ワークスペースのオーナーだけが Microsoft Teams の bot をつなぎ、Microsoft が鍵を認めた bot だけを保存し、Teams に入れるアプリの包みを落とし、外せる",
+    "level": "medium",
+    "parent": "REQ-49",
+    "surfaces": [
+      "route:GET /v1/admin/teams",
+      "route:PUT /v1/admin/teams",
+      "route:DELETE /v1/admin/teams",
+      "route:GET /v1/admin/teams/app-package",
+      "admin-view:teams-settings"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（c25c28e876）。操作の一覧の A-624（GET /v1/admin/teams）・A-625（PUT /v1/admin/teams）・A-626（DELETE /v1/admin/teams）・A-627（GET /v1/admin/teams/app-package）。src/api/routes/admin/teams.ts と src/surfaces/teams/manifest.ts。約束は上流の試験 test/teams-admin.test.ts が持つ。道の札は owner にも開いている（admin: { owner: true }）が、owner の人で確かめる試験は無く、約束にしていない。別のワークスペースが同じ Microsoft の組織につないでいるときの 409 teams_tenant_taken も、試験が道を通さず（test/teams-surface.test.ts は表の制約だけを見る）、約束にしていない。約束の origin は amate。"
+  },
+  "REQ-424": {
+    "name": "Discord のサーバーをつなぎ外すのは、管理画面の組織の管理者だけで、bot の鍵は秘密の置き場にだけ置き、1 つの bot は 1 つのワークスペースにだけつながる",
+    "level": "medium",
+    "parent": "REQ-49",
+    "surfaces": [
+      "route:GET /v1/admin/discord-tenant",
+      "route:PUT /v1/admin/discord-tenant",
+      "route:DELETE /v1/admin/discord-tenant",
+      "admin-view:discord-settings"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（baf90074fd）。操作の一覧の A-621（GET /v1/admin/discord-tenant）・A-622（PUT /v1/admin/discord-tenant）・A-623（DELETE /v1/admin/discord-tenant）。src/api/routes/admin/discord-tenant.ts と src/surfaces/discord/admin.ts。だれが呼べるかは上流の試験 test/admin-owner-role.test.ts が道を通して確かめる。つなぐ・外すの中身は test/discord-integration.test.ts が createDiscordIntegration の admin を直に呼んで確かめ、道は通らない。CONNECTOR_SECRET_KEY の無い配備で断ること・人の結び付けの断り・つないだ後に server を変える断りは試験が無く、約束にしていない。約束の origin は amate。"
+  },
+  "REQ-425": {
+    "name": "AI は、会話に今いる人が持ち、その会話でまだ共有されていない資格を、値を見せずに一覧でき、bot が始めた回と外の人のいる回と、会話に居ない人には見せない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "surfaces": ["route:GET /v1/keychain/unshared"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（2bd8a2759d）。操作の一覧の A-620（GET /v1/keychain/unshared）。src/api/routes/keychain.ts の listUnshared と src/credentials/keychain.ts の unsharedCredentials。約束は上流の試験 test/keychain.test.ts が持つ。約束の origin は amate。"
+  },
+  "REQ-426": {
+    "name": "Web の会議の画面は、ほかの人が共有した会議を、共有された人にだけ並べ、録音した本人には共有されたものとして出さない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "surfaces": ["route:GET /v1/web/shared-meetings"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（afd6ee6f58）。操作の一覧の A-619（GET /v1/web/shared-meetings）。src/api/routes/meetings.ts の sharedMeetings。上流に試験が無かったので、AMATE が test/agent-meetings-route.test.ts に道を portal の署名で呼ぶ試験を足した。録音の機能の旗が切れた人に 404 meetings_disabled を返すことは試験が無く、約束にしていない。約束の origin は amate。"
   }
 }

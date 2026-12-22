@@ -1,4 +1,4 @@
-import type { PendingApproval } from "./core-bridge.ts";
+import type { ApprovalDecision, PendingApproval } from "./core-bridge.ts";
 import { knownText, t } from "./i18n.ts";
 
 const SHORT_TEXT = 64;
@@ -44,8 +44,39 @@ function unwrapCatalog(tool: string, input: Record<string, unknown>): ApprovalCa
   return { tool, via: null, args: input };
 }
 
+const API_REQUEST_TOOL = "api_request";
+
+const PATH_DELIMITERS = "/?#%";
+
+function plainPathChar(ch: string): boolean {
+  const code = ch.charCodeAt(0);
+  return code > 0x20 && code < 0x7f && !PATH_DELIMITERS.includes(ch);
+}
+
+function readableSegment(segment: string): string {
+  try {
+    const decoded = decodeURIComponent(segment);
+    return Array.from(decoded).every(plainPathChar) ? decoded : segment;
+  } catch {
+    return segment;
+  }
+}
+
+function apiRequest(input: Record<string, unknown>): ApprovalCall | null {
+  const { method, path, body } = input;
+  if (typeof method !== "string" || typeof path !== "string") return null;
+  const [pathname = "", ...query] = path.split("?");
+  const shown = [pathname.split("/").map(readableSegment).join("/"), ...query].join("?");
+  let args: Record<string, unknown> = {};
+  if (isRecord(body)) args = body;
+  else if (body !== undefined) args = { body };
+  return { tool: `${method} ${shown}`, via: null, args };
+}
+
 export function approvalCall(a: Pick<PendingApproval, "call">): ApprovalCall | null {
-  return a.call && isRecord(a.call.input) ? unwrapCatalog(a.call.tool, a.call.input) : null;
+  if (!a.call || !isRecord(a.call.input)) return null;
+  const request = a.call.tool === API_REQUEST_TOOL ? apiRequest(a.call.input) : null;
+  return request ?? unwrapCatalog(a.call.tool, a.call.input);
 }
 
 function keyLabel(key: string): string {
@@ -126,12 +157,16 @@ function toolWords(call: ApprovalCall): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export function approvalHeading(a: PendingApproval, call: ApprovalCall | null): string {
+export function approvalAsk(a: PendingApproval): string | null {
   const summary = a.summary?.trim();
-  if (a.purpose?.trim()) return a.purpose.trim();
-  if (summary && summary !== a.call?.tool) return knownText(summary);
+  return a.purpose?.trim() || (summary && summary !== a.call?.tool ? knownText(summary) : null);
+}
+
+export function approvalHeading(a: PendingApproval, call: ApprovalCall | null): string {
+  const ask = approvalAsk(a);
+  if (ask) return ask;
   if (call) return toolWords(call);
-  return summary || t("Run a command");
+  return a.summary?.trim() || t("Run a command");
 }
 
 type Leaf = { path: string[]; value: unknown };
@@ -177,4 +212,21 @@ export function approvalBatch(approvals: PendingApproval[]): ApprovalBatch | nul
     call: first,
     differing: flat.map((list) => argView(rebuild(list.filter((leaf) => differing.has(pathKey(leaf.path)))))),
   };
+}
+
+export type GrantScope = NonNullable<ApprovalDecision["scope"]>;
+
+export function offeredScopes(approvals: PendingApproval[]): GrantScope[] {
+  const units = new Set(approvals.map((a) => a.grantCovers));
+  if (units.size > 1 || (approvals.length > 1 && units.has(undefined))) return ["once"];
+  const wider = (["session", "always"] as const).filter((m) => approvals.every((a) => a.grantModes?.[m] !== false));
+  return ["once", ...wider];
+}
+
+export function approveLabel(count: number, scope: GrantScope, short = false): string {
+  if (short && scope !== "once") return scope === "always" ? t("Always approve") : t("Approve session");
+  if (scope === "always") return count > 1 ? t("Always approve all {count}", { count }) : t("Always approve");
+  if (scope === "session")
+    return count > 1 ? t("Approve all {count} for this session", { count }) : t("Approve for this session");
+  return count > 1 ? t("Approve all {count}", { count }) : t("Approve");
 }
