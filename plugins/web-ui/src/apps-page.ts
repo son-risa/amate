@@ -15,7 +15,6 @@ import { listBackLink, listDivider, listPageTpl } from "./list-page";
 import { contextsState, ensureContexts, scopeChip } from "./contexts";
 import { appState } from "./shell";
 import { focusDialogCancel, restoreDialogFocus, trapDialogFocus } from "./dialog-focus";
-import { withAppDetailNotice, withAppListNotice, withoutAppDetailNotice, type AppNotices } from "./app-notices";
 import {
   appAfterRestore,
   appActionView,
@@ -55,7 +54,7 @@ const APP_EDIT_FIELDS: Record<AppEditField, { endpoint: string; savedValue: (d: 
 };
 
 let appList: AppView[] = [];
-let appNotices: AppNotices = { list: "", detail: null };
+const appNotices: { list: string; detail: { id: string; text: string } | null } = { list: "", detail: null };
 let appLoading = false;
 let appScope: string | null = null;
 let appQuery = "";
@@ -378,7 +377,7 @@ async function openApp(d: AppView): Promise<void> {
   visibleVersionCount = 10;
   editingApp = null;
   appDraft = "";
-  appNotices = withoutAppDetailNotice(appNotices);
+  appNotices.detail = null;
   missingApp = null;
   activeApp = d;
   history.replaceState(null, "", deepLinkPath(UI_BASE, "apps", null, null, d.id));
@@ -391,7 +390,7 @@ async function openApp(d: AppView): Promise<void> {
   } catch (error) {
     if (activeApp?.id !== d.id) return;
     if (!appList.some((listed) => listed.id === d.id)) missingApp = d.id;
-    appNotices = withAppDetailNotice(appNotices, d.id, errMessage(error, t("Could not load app details.")));
+    appNotices.detail = { id: d.id, text: errMessage(error, t("Could not load app details.")) };
     drawAppDetail(d);
   }
 }
@@ -555,7 +554,7 @@ function drawAppDetail(d: AppView, loading = false): void {
 function returnToAppsList(): void {
   editingApp = null;
   appDraft = "";
-  appNotices = withoutAppDetailNotice(appNotices);
+  appNotices.detail = null;
   activeApp = null;
   history.replaceState(null, "", deepLinkPath(UI_BASE, "apps", null));
   drawAppsPage();
@@ -712,7 +711,7 @@ function startEditApp(d: AppView, field: AppEditField): void {
   editingApp = { id: d.id, field };
   if (field === "embedAncestors") embedDraft = [...(d.embedAncestors ?? []), ""];
   else appDraft = APP_EDIT_FIELDS[field].savedValue(d);
-  appNotices = withoutAppDetailNotice(appNotices);
+  appNotices.detail = null;
   drawAppDetail(d);
   requestAnimationFrame(() => {
     const input = document.querySelector<HTMLInputElement>(".app-edit-input");
@@ -747,7 +746,7 @@ async function commitEditApp(d: AppView): Promise<void> {
   const next = field === "embedAncestors" ? embedAncestors.join("\n") : value;
   if (next === current) return cancelEditApp();
   if (field === "name" && !value) {
-    appNotices = withAppDetailNotice(appNotices, d.id, t("A URL slug is required."));
+    appNotices.detail = { id: d.id, text: t("A URL slug is required.") };
     return drawAppDetail(d);
   }
   appSaving = true;
@@ -777,10 +776,10 @@ async function commitEditApp(d: AppView): Promise<void> {
     appSaving = false;
     const message = errMessage(error, t("Could not save app settings."));
     if (currentAppActionView(d.id) === "target") {
-      appNotices = withAppDetailNotice(appNotices, d.id, message);
+      appNotices.detail = { id: d.id, text: message };
       drawAppDetail(activeApp!);
     } else {
-      appNotices = withAppListNotice(appNotices, "");
+      appNotices.list = "";
       appToast = { app: d, text: message };
       drawCurrentAppView();
     }
@@ -874,8 +873,8 @@ function archiveDialog(d: AppView): TemplateResult {
 async function archiveApp(d: AppView): Promise<void> {
   if (appSaving) return;
   appSaving = true;
-  if (activeApp?.id === d.id) appNotices = withAppDetailNotice(appNotices, d.id, t("Archiving app…"));
-  else appNotices = withAppListNotice(appNotices, t("Archiving app…"));
+  if (activeApp?.id === d.id) appNotices.detail = { id: d.id, text: t("Archiving app…") };
+  else appNotices.list = t("Archiving app…");
   setAppBackgroundInert(false);
   archiveCandidate = null;
   drawCurrentAppView();
@@ -900,10 +899,10 @@ async function archiveApp(d: AppView): Promise<void> {
     appSaving = false;
     const message = errMessage(error, t("Could not archive app."));
     if (currentAppActionView(d.id) === "target") {
-      appNotices = withAppDetailNotice(appNotices, d.id, message);
+      appNotices.detail = { id: d.id, text: message };
       drawAppDetail(activeApp!);
     } else {
-      appNotices = withAppListNotice(appNotices, "");
+      appNotices.list = "";
       appToast = { app: d, text: message };
       drawCurrentAppView();
     }
@@ -914,8 +913,8 @@ async function restoreApp(d: AppView): Promise<void> {
   if (appSaving) return;
   const restoringActive = activeApp?.id === d.id;
   appSaving = true;
-  if (restoringActive) appNotices = withAppDetailNotice(appNotices, d.id, t("Restoring app…"));
-  else if (!activeApp) appNotices = withAppListNotice(appNotices, t("Restoring app…"));
+  if (restoringActive) appNotices.detail = { id: d.id, text: t("Restoring app…") };
+  else if (!activeApp) appNotices.list = t("Restoring app…");
   if (restoringActive || !activeApp) drawCurrentAppView();
   try {
     const response = await api<{ app?: AppView }>(`/api/apps/${encodeURIComponent(d.id)}/restore`, {
@@ -944,10 +943,10 @@ async function restoreApp(d: AppView): Promise<void> {
     appSaving = false;
     const message = errMessage(error, t("Could not restore app."));
     if (currentAppActionView(d.id) === "target") {
-      appNotices = withAppDetailNotice(appNotices, d.id, message);
+      appNotices.detail = { id: d.id, text: message };
       drawAppDetail(activeApp!);
     } else {
-      appNotices = withAppListNotice(appNotices, "");
+      appNotices.list = "";
       appToast = { app: d, text: message };
       drawCurrentAppView();
     }
@@ -979,11 +978,11 @@ async function refreshApps(): Promise<"updated" | "failed" | "superseded"> {
     const response = await api<{ apps?: AppView[] }>("/api/apps");
     if (seq !== appRefreshSeq) return "superseded";
     appList = response.apps ?? [];
-    appNotices = withAppListNotice(appNotices, "");
+    appNotices.list = "";
     return "updated";
   } catch (error) {
     if (seq !== appRefreshSeq) return "superseded";
-    appNotices = withAppListNotice(appNotices, errMessage(error, t("Failed to load apps.")));
+    appNotices.list = errMessage(error, t("Failed to load apps."));
     return "failed";
   } finally {
     if (seq === appRefreshSeq) appLoading = false;
@@ -1006,7 +1005,7 @@ export async function renderApps(): Promise<void> {
   const seq = appState.viewRenderSeq;
   await ensureContexts();
   appLoading = appList.length === 0;
-  appNotices = withAppListNotice(appNotices, "");
+  appNotices.list = "";
   drawAppsPage();
   await refreshApps();
   if (seq !== appState.viewRenderSeq || appState.currentView !== "apps") return;

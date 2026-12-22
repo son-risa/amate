@@ -5,7 +5,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
+import { inspect, parseArgs } from "node:util";
 import pg from "pg";
 import { pgvectorAvailable } from "../src/persistence/pg-pool.ts";
 import { errMessage } from "../src/util/errors.ts";
@@ -97,7 +97,7 @@ function runFile(file, env) {
       killGroup(child);
     }, timeoutSeconds * 1000);
     child.on("error", (error) => {
-      output += `\n${file} could not run: ${errMessage(error)}\n`;
+      output += `\n${file} could not run: ${inspect(error)}\n`;
       finish(false);
     });
     child.on("exit", () => killGroup(child));

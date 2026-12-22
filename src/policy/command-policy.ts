@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { Language, Parser, type Node } from "web-tree-sitter";
 import type { CommandDecision, CommandPolicy, CommandRule } from "../types.ts";
 import { errMessage } from "../util/errors.ts";
+import { SHELL_ARG_MAX_BYTES } from "../util/shell.ts";
 import { compileSafeRegex } from "../util/safe-regex.ts";
 
 const ORG_FLOOR_RULES: CommandRule[] = [
@@ -135,6 +136,7 @@ const parser = new Parser();
 parser.setLanguage(await Language.load(require.resolve("tree-sitter-bash/tree-sitter-bash.wasm")));
 
 const MAX_DEPTH = 8;
+const MAX_DERIVED_SCRIPTS = 64;
 const SHELLS = new Set(["bash", "sh", "dash", "zsh", "ksh"]);
 const SHELL_VALUE_OPTIONS = ["-O", "-o", "--rcfile", "--init-file"];
 const SCRIPT_INTERPRETERS = new Set(["node", "perl", "ruby"]);
@@ -219,8 +221,40 @@ interface CommandScan {
   effects: string[];
 }
 
+class ScanLimit extends Error {}
+
+class ScanBudget {
+  #scripts = MAX_DERIVED_SCRIPTS;
+  #input = SHELL_ARG_MAX_BYTES;
+  #output: number;
+  #effects?: ScanBudget;
+
+  constructor(output = SHELL_ARG_MAX_BYTES + 1) {
+    this.#output = output;
+  }
+
+  forEffects(): ScanBudget {
+    return (this.#effects ??= new ScanBudget(Infinity));
+  }
+
+  takeScripts(count: number): void {
+    this.#scripts -= count;
+    if (this.#scripts < 0) throw new ScanLimit("command exceeds policy scan derived script budget");
+  }
+
+  takeInput(text: string): void {
+    this.#input -= Buffer.byteLength(text);
+    if (this.#input < 0) throw new ScanLimit("command exceeds policy scan input byte budget");
+  }
+
+  takeOutput(line: string): void {
+    this.#output -= Buffer.byteLength(line) + 1;
+    if (this.#output < 0) throw new ScanLimit("command exceeds policy scan output byte budget");
+  }
+}
+
 export function scannableCommand(command: string): string {
-  return scanCommand(command, 0).scannable;
+  return scanCommand(command, 0, new ScanBudget()).scannable;
 }
 
 function parse(command: string) {
@@ -229,7 +263,9 @@ function parse(command: string) {
   return tree;
 }
 
-function scanCommand(command: string, depth: number): CommandScan {
+function scanCommand(command: string, depth: number, budget: ScanBudget): CommandScan {
+  if (depth > MAX_DEPTH) throw new ScanLimit("command exceeds policy scan script depth");
+  budget.takeInput(command);
   const tree = parse(command);
   let base: string;
   let executed: Executed;
@@ -239,24 +275,26 @@ function scanCommand(command: string, depth: number): CommandScan {
   } finally {
     tree.delete();
   }
-  const deeper = depth < MAX_DEPTH;
-  const rescans = deeper
-    ? [
-        ...executed.scripts,
-        ...executed.commands.flatMap((words) => [
-          ...environmentProgramPayloads(words),
-          ...gitConfigProgramPayloads(words),
-          ...awkShellPayloads(words),
-        ]),
-      ]
-    : [];
-  const nested = rescans.flatMap(quotedInsides).map((payload) => scanCommand(payload, depth + 1));
+  for (const line of [base, ...executed.code]) budget.takeOutput(line);
+  const rescans = [
+    ...executed.scripts,
+    ...executed.commands.flatMap((words) => [
+      ...environmentProgramPayloads(words),
+      ...gitConfigProgramPayloads(words),
+      ...awkShellPayloads(words),
+    ]),
+  ].flatMap(quotedInsides);
+  budget.takeScripts(rescans.length);
+  const nested = rescans.map((payload) => scanCommand(payload, depth + 1, budget));
   const scannable = [base, ...executed.code, ...nested.map((scan) => scan.scannable)].join("\n");
   const piped = fetchToInterpreterEffect(executed.pipes);
-  const insideEffects = deeper ? executed.interpreter.flatMap((code) => scanCommand(code, depth + 1).effects) : [];
+  const insideEffects = executed.interpreter.flatMap(
+    (code) => scanCommand(code, depth + 1, budget.forEffects()).effects,
+  );
+  const interpreterCode = executed.interpreter.flatMap((code) => [...new Set([code, code.replaceAll("\\\n", "")])]);
   return {
     scannable,
-    interpreterCode: [...executed.interpreter, ...nested.flatMap((scan) => scan.interpreterCode)],
+    interpreterCode: [...interpreterCode, ...nested.flatMap((scan) => scan.interpreterCode)],
     effects: [
       ...commandEffects(executed.commands, executed.pipes),
       ...executed.substitutedFetches,
@@ -342,6 +380,18 @@ function render(node: Node): string {
   return out + sourceBetween(node, at, node.endIndex);
 }
 
+function doubleQuotedText(node: Node): string {
+  let out = "";
+  let at = node.startIndex + 1;
+  for (const child of node.namedChildren) {
+    if (!child) continue;
+    out += sourceBetween(node, at, child.startIndex);
+    out += child.type === "string_content" ? unescapeDoubleQuoted(child.text) : child.text;
+    at = child.endIndex;
+  }
+  return out + sourceBetween(node, at, node.endIndex - 1);
+}
+
 function literal(node: Node): string {
   switch (node.type) {
     case "word":
@@ -351,10 +401,7 @@ function literal(node: Node): string {
     case "ansi_c_string":
       return decodeAnsiC(node.text.slice(2, -1));
     case "string":
-      return node.children
-        .slice(1, -1)
-        .map((child) => (child?.type === "string_content" ? unescapeDoubleQuoted(child.text) : (child?.text ?? "")))
-        .join("");
+      return doubleQuotedText(node);
     case "concatenation":
       return node.children.map((child) => (child ? literal(child) : "")).join("");
   }
@@ -383,7 +430,8 @@ function commandWords(command: Node): Node[][] {
 }
 
 function argvOf(command: Node): string[] {
-  return commandWords(command).map((group) => group.map(literal).join(""));
+  const words = commandWords(command).map((group) => group.map(literal).join(""));
+  return words.map((word, index) => (index === 0 ? word.trimStart() : word));
 }
 
 function wordsOf(command: Node): string[] {
@@ -397,7 +445,10 @@ function wordsOf(command: Node): string[] {
 }
 
 function executableName(word: string): string {
-  return word.slice(word.lastIndexOf("/") + 1).toLowerCase();
+  return word
+    .slice(word.lastIndexOf("/") + 1)
+    .trim()
+    .toLowerCase();
 }
 
 function skipOptions(args: string[], valueOptions: readonly string[]): number {
@@ -449,10 +500,11 @@ function invocationWords(words: string[]): string[] {
 
 function wrapperChain(argv: string[]): string[][] {
   const chain = [invocationWords(argv)];
-  while (chain.length < MAX_DEPTH) {
+  for (;;) {
     const wrapped = wrappedCommand(chain.at(-1)!);
     const inner = wrapped && invocationWords(wrapped);
     if (!inner?.length) break;
+    if (chain.length >= MAX_DEPTH) throw new ScanLimit("command exceeds policy scan wrapper depth");
     chain.push(inner);
   }
   return chain;
@@ -575,6 +627,12 @@ function executedPayloads(root: Node): Executed {
     substitutedFetches: [],
   };
   const variables = new Map<string, string>();
+  const runsSubstitution = new Map<number, boolean>();
+  const runsItsSubstitutions = (owner: Node): boolean => {
+    const known = runsSubstitution.get(owner.id) ?? readsSubstitutedProgram(wordsOf(owner));
+    runsSubstitution.set(owner.id, known);
+    return known;
+  };
   const feed = (text: string, readers: string[][], interpreterInput: boolean) => {
     const kinds = readers.map(stdinReader);
     if (kinds.includes("shell")) executed.scripts.push(text);
@@ -621,7 +679,7 @@ function executedPayloads(root: Node): Executed {
     }
     if (node.type === "command_substitution" || node.type === "process_substitution") {
       const owner = substitutionOwner(node);
-      if (owner && readsSubstitutedProgram(wordsOf(owner))) {
+      if (owner && runsItsSubstitutions(owner)) {
         for (const inner of node.descendantsOfType("command")) {
           const fetched = inner ? fetchedProgram(wordsOf(inner)) : undefined;
           if (fetched) executed.substitutedFetches.push(fetched);
@@ -1092,13 +1150,7 @@ function gatedByDerivedSurfaces(scan: CommandScan, rules: readonly CommandRule[]
 }
 
 export function evaluateCommand(command: string, policy: CommandPolicy): CommandEvaluation {
-  const scan = scanCommand(command, 0);
-  const matched = firstMatch(scan.scannable, policy.rules);
-  if (matched) return namedByDerivedSurface(matched, gatedByDerivedSurfaces(scan, policy.rules));
-  if (policy.mode === "allowlist") {
-    return { decision: "deny", reason: "not in allowlist" };
-  }
-  return namedByDerivedSurface({ decision: "allow" }, gatedByDerivedSurfaces(scan, policy.rules));
+  return evaluateCommandWithLayer(command, policy, []);
 }
 
 export function evaluateCommandWithLayer(
@@ -1106,7 +1158,13 @@ export function evaluateCommandWithLayer(
   policy: CommandPolicy,
   layerRules: readonly CommandRule[],
 ): CommandEvaluation {
-  const scan = scanCommand(command, 0);
+  let scan: CommandScan;
+  try {
+    scan = scanCommand(command, 0, new ScanBudget());
+  } catch (error) {
+    if (!(error instanceof ScanLimit)) throw error;
+    return { decision: "deny", reason: error.message };
+  }
   const scopeMatch = firstMatch(scan.scannable, policy.rules);
   if (scopeMatch) return namedByDerivedSurface(scopeMatch, gatedByDerivedSurfaces(scan, policy.rules));
   if (policy.mode === "allowlist") {

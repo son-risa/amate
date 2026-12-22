@@ -8,7 +8,7 @@ import { parseBlockAction, parseInteractionBody } from "./payloads.ts";
 import { updateSlackMessage } from "./messaging.ts";
 import { errMessage, swallowAs } from "../util/errors.ts";
 import { joinSentences, type Translate } from "../util/i18n.ts";
-import { uuidSchema } from "../util/ids.ts";
+import { isUuid } from "../../plugins/chassis/src/uuid.ts";
 import type { Tenant } from "../tenants/context.ts";
 import { appTitle } from "../deploy/deploy-store.ts";
 
@@ -22,7 +22,7 @@ export function parseDeployAccess(value: string): Request {
     !r ||
     Object.keys(r).length !== 2 ||
     typeof r.deploymentId !== "string" ||
-    !uuidSchema.safeParse(r.deploymentId).success ||
+    !isUuid(r.deploymentId) ||
     typeof r.requesterId !== "string" ||
     !/^[^\s\p{Cc}<>|:]{1,320}$/u.test(r.requesterId)
   )

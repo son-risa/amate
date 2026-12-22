@@ -35,13 +35,13 @@ export function workDurationParts(secs: number): { lead: string; seconds: number
   const hours = Math.floor(whole / 3600);
   const minutes = Math.floor((whole % 3600) / 60);
   const seconds = whole % 60;
-  if (hours) return { lead: `${hours}h ${minutes}m `, seconds };
-  return { lead: minutes ? `${minutes}m ` : "", seconds };
+  if (hours) return { lead: `${t("{h}h {m}m", { h: hours, m: minutes })} `, seconds };
+  return { lead: minutes ? `${t("{m}m", { m: minutes })} ` : "", seconds };
 }
 
 function workDuration(secs: number): string {
   const { lead, seconds } = workDurationParts(secs);
-  return `${lead}${seconds}s`;
+  return `${lead}${t("{s}s", { s: seconds })}`;
 }
 
 export function workedLabel(prefix: string, secs: number): string {

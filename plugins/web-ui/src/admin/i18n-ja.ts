@@ -117,7 +117,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   Handling: "扱い",
   "Rollup hours": "まとめ間隔（時間）",
   "No bots in the ledger yet.": "登録されたボットはまだありません。",
-  "+ Add bot": "+ ボットを追加",
   "What can leave a scope, which audiences can see it, and how deployment authority is carried.":
     "スコープの外に出せるもの、閲覧できる対象、デプロイ権限の引き継ぎ方。",
   Egress: "外向き通信",
@@ -322,6 +321,9 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Local override": "ローカル上書き",
   "Effective default": "実効既定値",
   "You don't administer this scope.": "このスコープの管理権限がありません。",
+  "admin grant required for this scope": "このスコープの管理権限がありません。",
+  "this principal is no longer active": "このユーザは無効になっています。",
+  "skill is outside the requested scope": "このスキルは指定したスコープの外にあります。",
   "Failed to load.": "読み込めませんでした。",
   "Saved version": "保存済みバージョン",
   "No saved revision": "保存されたリビジョンはありません",
@@ -636,6 +638,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "No skills match.": "一致するスキルはありません。",
   "You don't administer this skill's scope.": "このスキルのスコープを管理する権限がありません。",
   "Couldn't load this skill.": "このスキルを読み込めませんでした。",
+  "Network request failed.": "通信できませんでした。接続を確かめて、もう一度お試しください。",
   "Every scope this skill is installed in. Remove takes it out of that scope only.":
     "このスキルが導入されている全スコープ。削除はそのスコープからのみ取り除きます。",
   Capabilities: "権限",
@@ -712,10 +715,12 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "選んだ人に、アプリの文へのコメントと注釈の道具を出します。次にアプリのページを開いたときから効きます。アプリを管理する権限は引き続き要ります。",
   "Inbox Loops": "受信箱のループ",
   "Meeting recorder": "会議の録音",
-  "Dictation and Talk to QM on web and desktop (experimental)":
-    "Web とデスクトップでの音声入力と QM との通話（試験中）",
-  "Shows the selected people dictation and Talk to QM in the web UI and the desktop app. Their microphone audio goes to OpenAI with the instance's OpenAI key, and neither appears without that key. The iPhone app offers both without this flag. Turning it off hides them on their next page load. Temporary, for rollout: by 2027-01-15 the flag is deleted and both appear for everyone on an instance with an OpenAI key.":
-    "選んだ人に、Web UI とデスクトップアプリで音声入力と QM との通話を出します。マイクの音声は、インスタンスの OpenAI のキーで OpenAI に送ります。そのキーが無いと、どちらも出ません。iPhone のアプリは、この旗が無くても両方を出します。オフにすると、その人が次にページを開いたときに隠れます。展開のための一時的な旗です。2027-01-15 までに旗を消し、OpenAI のキーがあるインスタンスでは全員に両方が出ます。",
+  "Web and desktop voice and Mac Live Control (experimental)": "Web とデスクトップの音声と Mac のライブ操作（試験中）",
+  "Shows the selected people dictation and Talk to QM on web and desktop. Also enables Mac Live Control, including text-only requests. OpenAI receives microphone audio if enabled and, for Live Control, snapshots of the selected window and its pop-ups. All require an OpenAI credential. On iPhone, dictation and Talk to QM do not require this flag. Turning it off blocks new Live Control sessions and hides web voice controls on reload. Temporary rollout through 2027-01-15.":
+    "選んだ人に、Web とデスクトップで音声入力と QM との通話を出します。Mac のライブ操作も、文字だけの頼みを含めて使えるようにします。マイクを有効にしていれば音声を OpenAI に送り、ライブ操作では選んだウィンドウとそのポップアップの画像も送ります。どれも OpenAI の認証情報が要ります。iPhone の音声入力と QM との通話には、この旗は要りません。オフにすると、新しいライブ操作のセッションは始められず、Web の音声の操作は再読み込みで隠れます。2027-01-15 までの一時的な展開です。",
+  "Allow private watches without an approval card": "自分だけの見張りを承認カードなしで許可",
+  "Skip confirmation for private watches on existing feeds. Shared watches, feed registration and connection changes still require approval. This does not grant access to any account.":
+    "既にあるフィードへの自分だけの見張りは、確認なしで始めます。共有の見張り、フィードの登録、接続の変更には引き続き承認が要ります。どのアカウントへのアクセスも与えません。",
   "Leave blank to add every model on the server that can call tools":
     "空のままにすると、サーバにあるモデルのうち道具を呼べるものをすべて足します",
   "Lets the selected people's QM desktop app record their meetings into a private conversation, where QM briefs them, checks claims and writes the meeting up. Their Mac transcribes the microphone and computer audio itself and sends only text, unless they choose OpenAI transcription in the app, which sends the audio to OpenAI, needs the instance's OpenAI key, and keeps none of it. The desktop app ignores meetings while this is off.":
@@ -727,8 +732,8 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Offers the selected people desktop app notifications in web conversations they aren't viewing: mentions, approvals, and replies after long work. iPhone app notifications don't need this flag. Turning it off stops their desktop notifications at the next one; the prompt and setting disappear on their next page load.":
     "選んだ人が見ていない Web の会話で、メンション・承認・長い作業のあとの返事があったとき、デスクトップのアプリの通知を出せるようにします。iPhone のアプリの通知には、このフラグは要りません。オフにすると、次の通知からデスクトップの通知が止まります。通知の確認と設定は、その人が次にページを開いたときに消えます。",
   "Bot-first sidebar": "ボット中心のサイドバー",
-  "Each bot opens a private main chat that delegates work to persistent sessions. Phone widths keep the sessions sidebar. Turning this off restores the ordinary sidebar on reload and ordinary chat behavior on the next turn. Trial: review by 2027-01-15 and remove the flag when the layout is settled.":
-    "ボットごとに自分だけのメインのチャットを開き、仕事は続けて動くセッションに任せます。スマートフォンの幅では、セッションのサイドバーのままです。オフにすると、再読み込みでいつものサイドバーに、次の番でいつものチャットの動きに戻ります。試しの旗です。2027-01-15 までに見直し、画面の形が決まったら旗を消します。",
+  "Each bot opens a private main chat that can work directly or start separate sessions. Phone widths keep the sessions sidebar. Turning this off restores the ordinary sidebar on reload and ordinary chat behavior on the next turn. Trial: review by 2027-01-15 and remove the flag when the layout is settled.":
+    "ボットごとに自分だけのメインのチャットを開きます。そのチャットは、直接仕事をすることも、別のセッションを始めることもできます。スマートフォンの幅では、セッションのサイドバーのままです。オフにすると、再読み込みでいつものサイドバーに、次の番でいつものチャットの動きに戻ります。試しの旗です。2027-01-15 までに見直し、画面の形が決まったら旗を消します。",
   "Auto-pilot": "自動運転",
   "Shows the selected people's agent the auto-pilot skill and holds their code on the agent's computers until it is reviewed: a git push or an app publish from one is refused until a review of that exact content is recorded. With a steer decision rule saved, it also adds the guardrails that fit their current work to their agent's tool results. Applies on their next turn. Temporary, for rollout: by 2026-12-16 the flag is deleted and the hold applies to everyone.":
     "選んだ人のエージェントに自動運転のスキルを見せ、その人のコードをレビューが済むまでエージェントのコンピュータに留めます。そこからの git push やアプリの公開は、その内容そのもののレビューが記録されるまで断られます。舵取りの判断の規則が保存されていれば、その人のいまの仕事に合うガードレールも、エージェントの道具の結果に加えます。その人の次の番から効きます。展開のための一時的なフラグで、2026-12-16 までにフラグは消え、留め置きは全員に効きます。",
@@ -1236,8 +1241,14 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "スコープのポリシーを試すためのサンプルコマンドを入力してください。デプロイ側のルールでさらに制限される場合があります。",
   "Write the standing instructions composed into every system prompt for this scope. Saving creates a durable revision; restoring an older revision creates a new one.":
     "このスコープの全システムプロンプトに組み込まれる常設指示を記述します。保存すると永続的なリビジョンが作成され、古いリビジョンを復元すると新しいリビジョンが作られます。",
-  "What the agent proactively acts on in this channel. The standing order is plain prose the ambient judge weighs each batch of new messages against. Empty means it stays silent unless addressed. The bot ledger says how each automated poster is treated:":
-    "このチャンネルでエージェントが能動的に反応する対象。常設指示は平文で記述し、アンビエント判定が新着メッセージのまとまりごとに照合します。空欄なら、話しかけられない限り沈黙します。ボット台帳は各自動投稿者の扱いを定めます:",
+  "What the agent proactively acts on in this channel. The standing order is plain prose the ambient judge weighs each batch of new messages against. Empty means it stays silent unless addressed. Bot posts are context when a person speaks and never wake the agent on their own, except from bots switched on below as triggers.":
+    "このチャンネルでエージェントが能動的に反応する対象。常設指示は平文で記述し、アンビエント判定が新着メッセージのまとまりごとに照合します。空欄なら、話しかけられない限り沈黙します。ボットの投稿は、人が発言したときの文脈として扱います。下でオンにしたボットを除き、ボットの投稿だけでエージェントが起動することはありません。",
+  "(none, the agent stays silent here unless addressed)": "（なし。話しかけられない限り、ここでは沈黙します）",
+  Trigger: "起動",
+  "e.g. B0123456789": "例: B0123456789",
+  "this channel's policy changed since you loaded it — reload and re-apply your edit":
+    "読み込んだ後に、このチャンネルのポリシーが変わりました。読み込み直してから、もう一度編集してください。",
+  "+ Add bot by ID": "+ ID でボットを追加",
   "When off, the agent never wakes on overheard messages in this channel; it only responds to direct @mentions. Default: on for channels with 8 or fewer members, off for larger ones.":
     "オフにすると、このチャンネルで耳にしたメッセージでエージェントが起動することはなくなり、直接の @メンションにのみ応答します。既定: メンバー8人以下のチャンネルはオン、それより大きいチャンネルはオフ。",
   "Outbound host controls for this scope. Enforcement depends on the active sandbox backend; this page reports that capability instead of implying every saved rule is live.":
@@ -2030,7 +2041,8 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Slack bot ID": "Slack のボット ID",
   "No bots have posted here recently.": "最近ここに投稿したボットはありません。",
   "Unnamed bot": "名前のないボット",
-  "Posts wake the agent": "投稿でエージェントを起こす",
+  "Posts wake the agent": "投稿でエージェントを起動する",
+  "Let this bot's posts wake the agent": "このボットの投稿でエージェントを起動する",
   "Unlocking opens them to you for one hour and is recorded in the audit log.":
     "ロックを解除すると、1 時間だけあなたが開けるようになります。解除は監査ログに記録されます。",
   "What you are debugging": "何をデバッグしているか",
@@ -2079,7 +2091,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "このデプロイで動かせるモデルならどれでも追加できます。一覧の最後に加わります。",
   "No models enabled": "有効なモデルはありません",
   "Empty, the picker shows the built-in set.": "空なら、選択肢には組み込みのモデルを出します。",
-  "OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini and Ollama endpoints. Their models join the pickers on this page.":
+  "OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini, and Ollama endpoints. Their models join the pickers on this page.":
     "OpenAI Chat Completions・OpenAI Responses・Anthropic Messages・Google Gemini・Ollama のエンドポイントです。そのモデルは、このページの選択肢に加わります。",
   "Key set (write-only)": "設定済み（書き込み専用）",
   "No key": "なし",
@@ -2232,4 +2244,5 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "設定したサーバにこのボットを入れてから、トークンをもう一度保存してください。",
   "Register your own Teams bot, connect it here, and add the generated app to Teams.":
     "自分の Teams ボットを登録してここでつなぎ、作られたアプリを Teams に追加します。",
+  "Invalid audit cursor": "監査の一覧の位置が正しくありません",
 } satisfies Record<string, string>);

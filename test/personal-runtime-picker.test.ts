@@ -1,3 +1,5 @@
+import { testTenant } from "./support/test-tenant.ts";
+import { groupPair, storeGroups } from "./support/directory-fixtures.ts";
 import "./support/auto-fake-sprites.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -93,10 +95,7 @@ test("personal picker keeps org restrictions and shared-scope caller isolation",
     await s.built.userModelCredentials.setApiKey("U2", "anthropic", "synthetic-anthropic");
     await s.built.config.setPersonalModelAuth("U1", true, "openai");
     await s.built.config.setPersonalModelAuth("U2", true, "anthropic");
-    await s.built.directory.replaceGroups([
-      { groupId: "room", principalId: "U1" },
-      { groupId: "room", principalId: "U2" },
-    ]);
+    await storeGroups(s.built.directory, [groupPair("room", "U1"), groupPair("room", "U2")]);
     assert.ok((await s.get("U1", "group:room")).models.includes("gpt-5.6-terra"));
     assert.ok(!(await s.get("U2", "group:room")).models.includes("gpt-5.6-terra"));
     await s.built.config.setRuntimeSelection(personalScope("U1"), { modelId: "gpt-5.6-terra" });
@@ -126,7 +125,7 @@ test("the channel header pin answers only for the caller's own scope or one they
   server.listen(0);
   const base = `http://localhost:${(server.address() as AddressInfo).port}`;
   try {
-    await built.directory.replaceGroups([{ groupId: "room", principalId: "U1" }]);
+    await built.directory.replaceGroups(testTenant, [{ groupId: "room", principalId: "U1" }]);
     const read = (user: string, scope: string) =>
       fetch(`${base}/v1/channel-header-pin?principalId=${user}&scopeId=${encodeURIComponent(scope)}`);
     const write = (user: string, scope: string) =>

@@ -19,6 +19,7 @@ import { withTenant, withoutTenant } from "../src/tenants/context.ts";
 import { loadTenantSettings } from "../src/tenants/settings.ts";
 import { scopeId } from "../src/types.ts";
 import { installFakeSprites, FAKE_SPRITES_TOKEN } from "./support/fake-sprites.ts";
+import { settle } from "./support/settle.ts";
 import { testAdvisoryLock, createTestMapTables } from "./support/test-database.ts";
 import { describeTwoTenants } from "./support/two-tenants.ts";
 
@@ -75,9 +76,11 @@ describeTwoTenants("per-tenant sandbox shape", (db) => {
       const ac = new AbortController();
       const execsBefore = fake.calls.filter((c) => c.path === `/v1/sprites/${ha.id}/exec`).length;
       const aborted = withTenant(a, () => sandbox.run(ha, "sleep 5", { signal: ac.signal }));
-      await new Promise((r) => setTimeout(r, 100));
+      const execs = () => fake.calls.filter((c) => c.path === `/v1/sprites/${ha.id}/exec`).length;
+      await settle(() => execs() > execsBefore);
       withoutTenant(() => ac.abort());
       await aborted;
+      await settle(() => execs() >= execsBefore + 2);
       assert.ok(fake.calls.filter((c) => c.path === `/v1/sprites/${ha.id}/exec`).length >= execsBefore + 2);
       const tokensFor = (name: string) =>
         new Set(fake.calls.filter((c) => c.path.includes(`/sprites/${name}`) && c.token).map((c) => c.token));
