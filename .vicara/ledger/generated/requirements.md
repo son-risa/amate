@@ -13,16 +13,16 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 78（上流 13、AMATE 65）
+- L1 REQ-42 AI と会話する: 区分 15、約束 81（上流 13、AMATE 68）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 6（上流 3、AMATE 3）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 17（上流 3、AMATE 14）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 4（上流 4、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 6（上流 1、AMATE 5）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 24（上流 5、AMATE 19）
-- L7 REQ-17 外部サービスと鍵: 区分 3、約束 40（上流 6、AMATE 34）
+- L7 REQ-17 外部サービスと鍵: 区分 3、約束 45（上流 6、AMATE 39）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 22（上流 5、AMATE 17）
-- L9 REQ-49 Slack で使う: 区分 5、約束 31（上流 6、AMATE 25）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 36（上流 2、AMATE 34）
+- L9 REQ-49 Slack で使う: 区分 5、約束 42（上流 6、AMATE 36）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 39（上流 2、AMATE 37）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 23（上流 6、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 11（上流 4、AMATE 7）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 21（上流 5、AMATE 16）
@@ -175,7 +175,7 @@
   - **REQ-184 Outlook の送信済みを読み、そこから開いた会話で返事を送る**（AMATE）
 - **REQ-17 外部サービスと鍵**（上流）
   - 区分: `src/connectors`、`src/credentials`、`src/mcp`
-  - 面: `route:POST /v1/connectors/oauth/consent/mint`、`dependency:@composio/core`、`oauth:dropbox`、`oauth:github`、`oauth:google`、`oauth:linear`、`oauth:notion`、`oauth:slack`、`oauth:x`、`outbound-host:api.dropboxapi.com`、`outbound-host:api.linear.app`、`outbound-host:api.notion.com`、`outbound-host:api.x.com`、`outbound-host:app.composio.dev`、`outbound-host:backend.composio.dev`、`outbound-host:connect.composio.dev`、`outbound-host:console.cloud.google.com`、`outbound-host:developer.x.com`、`outbound-host:entra.microsoft.com`、`outbound-host:github.com`、`outbound-host:linear.app`、`outbound-host:login.microsoftonline.com`、`outbound-host:logos.composio.dev`、`outbound-host:oauth2.googleapis.com`、`outbound-host:www.dropbox.com`、`outbound-host:www.googleapis.com`、`outbound-host:www.notion.so`、`outbound-host:x.com`、`route:GET /v1/connectors/catalog`、`plugin-route:portal GET /connect/redeem/:`、`route:DELETE /v1/admin/mcp-servers/:id`、`route:GET /v1/admin/mcp-servers`、`route:GET /v1/connectors/oauth/consent/redeem/:linkId`、`route:PUT /v1/admin/mcp-servers/:id`、`sweeper:Composio consent returns`
+  - 面: `route:POST /v1/connectors/oauth/consent/mint`、`dependency:@composio/core`、`oauth:dropbox`、`oauth:github`、`oauth:google`、`oauth:linear`、`oauth:notion`、`oauth:slack`、`oauth:x`、`outbound-host:api.dropboxapi.com`、`outbound-host:api.linear.app`、`outbound-host:api.notion.com`、`outbound-host:api.x.com`、`outbound-host:app.composio.dev`、`outbound-host:backend.composio.dev`、`outbound-host:connect.composio.dev`、`outbound-host:console.cloud.google.com`、`outbound-host:developer.x.com`、`outbound-host:entra.microsoft.com`、`outbound-host:github.com`、`outbound-host:linear.app`、`outbound-host:login.microsoftonline.com`、`outbound-host:logos.composio.dev`、`outbound-host:oauth2.googleapis.com`、`outbound-host:www.dropbox.com`、`outbound-host:www.googleapis.com`、`outbound-host:www.notion.so`、`outbound-host:x.com`、`route:GET /v1/connectors/catalog`、`plugin-route:portal GET /connect/redeem/:`、`route:DELETE /v1/admin/mcp-servers/:id`、`route:GET /v1/admin/mcp-servers`、`route:GET /v1/connectors/oauth/consent/redeem/:linkId`、`route:PUT /v1/admin/mcp-servers/:id`、`sweeper:Composio consent returns`、`admin-view:connections`
   - PRM-317 core は、メールや予定表の id を Google または Microsoft の URL に入れるのは、その id が 1 つの資源を指すときだけにする。. や .. の id は、提供元に尋ねる前に断る（AMATE）—— 変異 4 本、升 GRD-10
     - 検査 TST-1323 `test/provider-request-safety.test.ts`
     - 検査 TST-1324 `test/provider-request-safety.test.ts` `a stored id that is a dot segment never reaches a provider, because the URL would resolve to another resource`
@@ -359,6 +359,24 @@
     - PRM-1271 別の組織（other）に封じた state を、state が名指す本人（U1）のサインインで渡すと、GET /v1/connectors/oauth/google/callback は、別の組織と述べる message 付きの 400 を返し、提供元とコードを交換しない（AMATE）—— 変異 4 本
       - 検査 TST-2071 `test/connector-invariants.test.ts`
       - 検査 TST-3313 `test/connector-invariants.test.ts` `cross-org — the callback rejects sealed state minted for a different org BEFORE exchange`
+  - **REQ-419 常設の承認の許しは、本人だけが一覧で見て取り消せ、ほかの人の許しは見えず取り消せない**（上流）
+    - PRM-1334 GET /v1/web/approval-grants は、サインインした本人の常設の承認の許しだけを返し（Alice@Example.com で保存された許しは alice@example.com に出る）、ほかの人の許しは返さない（AMATE）—— 変異 1 本
+      - 検査 TST-3413 `test/browser-api-aliases.test.ts` `a person lists and revokes only their own standing approvals`
+      - 検査 TST-3414 `test/browser-api-aliases.test.ts`
+    - PRM-1335 ほかの人の許しの id で DELETE /v1/web/approval-grants/:id を求めると 404 が返り、その許しは消えずに残る（AMATE）—— 変異 1 本
+      - 検査 TST-3413 `test/browser-api-aliases.test.ts` `a person lists and revokes only their own standing approvals`
+      - 検査 TST-3414 `test/browser-api-aliases.test.ts`
+    - PRM-1336 自分の許しの id で DELETE /v1/web/approval-grants/:id を求めると 200 が返り、その許しはもう保存されていない（AMATE）—— 変異 1 本
+      - 検査 TST-3413 `test/browser-api-aliases.test.ts` `a person lists and revokes only their own standing approvals`
+      - 検査 TST-3414 `test/browser-api-aliases.test.ts`
+  - **REQ-425 AI は、会話に今いる人が持ち、その会話でまだ共有されていない資格を、値を見せずに一覧でき、bot が始めた回と外の人のいる回と、会話に居ない人には見せない**（上流）
+    - 面: `route:GET /v1/keychain/unshared`
+    - PRM-1344 GET /v1/keychain/unshared は、求めた人と会話に今いる人の資格のうち、ここで共有されていないものだけを、持ち主の名前・サービス・handle で、秘密の値とアカウントの名札を出さずに返す。会話を抜けた人の資格は出ず、この会話か、回が動くペルソナに許した資格も出ない（AMATE）—— 変異 2 本
+      - 検査 TST-2267 `test/keychain.test.ts`
+      - 検査 TST-3426 `test/keychain.test.ts` `GET /v1/keychain/unshared lists current members' unshared credentials, metadata only`
+    - PRM-1345 GET /v1/keychain/unshared は、bot が始めた回、相手が社内だけでない回、会話に今いない人に 403 を返す（AMATE）—— 変異 2 本
+      - 検査 TST-2267 `test/keychain.test.ts`
+      - 検査 TST-3426 `test/keychain.test.ts` `GET /v1/keychain/unshared lists current members' unshared credentials, metadata only`
 - **REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）**（上流）
   - 区分: `plugins/portal`、`src/deploy`
   - 面: `admin-view:apps`、`route:GET /v1/apps/:id/fetch`、`route:POST /v1/apps/:id/archive`、`route:POST /v1/apps/:id/display-name`、`route:POST /v1/apps/:id/name`、`route:POST /v1/apps/:id/restore`、`route:POST /v1/shares/:type/:id`、`dependency:@aws-sdk/client-ecs`、`dependency:socks-proxy-agent`、`identity-header:forwarded`、`identity-header:x-forwarded-for`、`identity-header:x-forwarded-host`、`identity-header:x-forwarded-proto`、`identity-header:x-qm-app-host`、`identity-header:x-qm-client-ip`、`outbound-host:api.machines.dev`、`outbound-host:dashboard.porter.run`、`route:POST /v1/apps`、`route:match proxyAdminApp /v1/admin/apps/ /proxy GET HEAD POST PUT PATCH DELETE`、`route:match proxyApp /d/`、`spawn:git`、`tool-action:apps.publish`、`tool-action:apps.share`、`tool:apps`、`web-ui-view:apps`、`web-ui-view:app`、`route:POST /v1/apps/:id/connectors`、`identity-header:x-qm-render-app-token`、`outbound-host:api.render.com`、`outbound-host:dashboard.render.com`
@@ -369,7 +387,7 @@
     - 検査 TST-2843 `test/fly-deploy-provider.test.ts` `missing fly configuration fails at the point of use with the env var that is missing`
     - 検査 TST-2844 `test/fly-deploy-provider.test.ts` `an invalid app prefix fails before reaching Fly`
   - PRM-1222 署名した portal の身元を求める配備で、アプリを公開した U1 が POST /v1/apps/:id/icon に 1 つの emoji の icon（試した 📌）を渡すと、その icon を付けたアプリを返す。emoji の値が 2 語の icon と icon の無い本文には 400 を返し、保存した icon を変えない。icon null には icon の無いアプリを返す（AMATE）—— 変異 3 本
-    - 検査 TST-3245 `test/deploy-rename-display.test.ts` `HTTP: the /name (slug) route does not shadow /display-name`
+    - 検査 TST-3245 `test/deploy-rename-display.test.ts` `HTTP: changing the slug or display name returns the writer's app detail`
     - 検査 TST-3246 `test/deploy-rename-display.test.ts`
   - PRM-1249 費用の書き出しの鍵を持たない配備で、GET /v1/apps/export は 404 を返す。鍵を持つ配備では、試した「Bearer とその鍵」でない求め（費用の書き出しと同じ 6 つ）に 401 を返し、それらの求めではアプリの一覧を読まない（AMATE）—— 変異 2 本
     - 検査 TST-3286 `test/spend-export.test.ts` `spend export: absent unless a token is configured`
@@ -517,7 +535,7 @@
     - PRM-794 POST /v1/user-model-auth/claude/complete は、alice@default-org の確認済みのポータルの身元のもとで principalId bob@default-org を名指す本文に 403 を返す（AMATE、retired）—— 変異 0 本
 - **REQ-42 AI と会話する**（上流）
   - 区分: `plugins/web-ui`、`src/api`、`src/agent`、`src/core`、`src/notifications`、`src/personas`、`src/policy`、`src/resolution`、`src/runs`、`src/security`、`src/sessions`、`src/swarms`、`src/tools`、`src/web`、`src/voice`
-  - 面: `route:GET /v1/admin/sessions`、`route:GET /v1/admin/sessions/:id`、`route:GET /v1/conversations`、`route:GET /v1/conversations/:id`、`route:POST /v1/conversations/:id`、`dependency:@earendil-works/pi-agent-core`、`dependency:@earendil-works/pi-web-ui`、`dependency:@mariozechner/mini-lit`、`dependency:@tanstack/ai-client`、`dependency:dockview-core`、`dependency:dompurify`、`dependency:fastify`、`dependency:lit`、`dependency:lru-cache`、`dependency:lucide`、`dependency:marked`、`dependency:mermaid`、`dependency:morphdom`、`dependency:typebox`、`dependency:zod`、`route:GET /v1/web/shares/internal/:token`、`route:GET /v1/web/shares/external/:token`、`route:GET /v1/sessions`、`route:GET /v1/sessions/:id/items/:seq`、`route:POST /v1/runs/:id/signal`、`route:POST /v1/sessions/:id`、`route:POST /v1/sessions/:id/fork`、`route:POST /v1/sessions/:id/share`、`route:POST /v1/sessions/:id/title`、`route:POST /v1/web/turn`、`plugin:web-ui`、`route:GET /v1/admin/sessions/:id/llm`、`route:GET /v1/runs`、`route:GET /v1/runs/:id`、`route:GET /v1/runs/:id/events`、`route:GET /v1/web/events`、`route:GET /v1/sessions/:id`、`route:GET /v1/sessions/search`、`route:GET /v1/shared-sessions/:token`、`route:GET /v1/shared-sessions/:token/files/:fileId`、`route:GET /v1/public-shares/:token`、`route:GET /v1/public-shares/:token/files/:fileId`、`route:POST /v1/turns`、`sweeper:approval-deliveries`、`sweeper:deploy-drain`、`sweeper:lease:REAPER_LEASE_KEY`、`sweeper:orphaned-signals`、`sweeper:run-results`、`sweeper:session-returns`、`sweeper:wake-sweep`、`tool-action:context.compact`、`tool-action:goal.create`、`tool-action:goal.get`、`tool-action:goal.update`、`tool-action:sessions.fork`、`tool-action:sessions.list`、`tool-action:sessions.read`、`tool-action:sessions.send_message`、`tool-action:subagents.open`、`tool-action:subagents.read`、`tool-action:subagents.send_message`、`tool-action:subagents.wait`、`tool:context`、`tool:finish_silently`、`tool:goal`、`tool:history`、`tool:sessions`、`tool:subagents`、`web-ui-view:chats`、`web-ui-view:contexts`、`web-ui-view:personas`、`route:POST /v1/reach`、`route:POST /v1/web/runs/:id/signal`、`route:POST /v1/sessions/:id/expand`、`route:GET /v1/sessions/:id/side-chats`、`web-ui-view:meetings`、`route:GET /v1/web/meetings`、`route:POST /v1/web/meetings`、`route:GET /v1/web/meeting-calendar`、`route:GET /v1/web/meeting-agenda`、`route:POST /v1/web/meetings/:id/speech`、`route:POST /v1/web/meetings/:id/stop`、`route:POST /v1/web/meetings/:id/alive`、`route:GET /v1/web/meetings/:id`、`route:PUT /v1/web/meetings/:id/notes`、`route:POST /v1/web/meetings/:id/share`、`route:GET /v1/admin/sessions/:id/items/:seq`
+  - 面: `route:GET /v1/admin/sessions`、`route:GET /v1/admin/sessions/:id`、`route:GET /v1/conversations`、`route:GET /v1/conversations/:id`、`route:POST /v1/conversations/:id`、`dependency:@earendil-works/pi-agent-core`、`dependency:@earendil-works/pi-web-ui`、`dependency:@mariozechner/mini-lit`、`dependency:@tanstack/ai-client`、`dependency:dockview-core`、`dependency:dompurify`、`dependency:fastify`、`dependency:lit`、`dependency:lru-cache`、`dependency:lucide`、`dependency:marked`、`dependency:mermaid`、`dependency:morphdom`、`dependency:typebox`、`dependency:zod`、`route:GET /v1/web/shares/internal/:token`、`route:GET /v1/web/shares/external/:token`、`route:GET /v1/sessions`、`route:GET /v1/sessions/:id/items/:seq`、`route:POST /v1/runs/:id/signal`、`route:POST /v1/sessions/:id`、`route:POST /v1/sessions/:id/fork`、`route:POST /v1/sessions/:id/share`、`route:POST /v1/sessions/:id/title`、`route:POST /v1/web/turn`、`plugin:web-ui`、`route:GET /v1/admin/sessions/:id/llm`、`route:GET /v1/runs`、`route:GET /v1/runs/:id`、`route:GET /v1/runs/:id/events`、`route:GET /v1/web/events`、`route:GET /v1/sessions/:id`、`route:GET /v1/sessions/search`、`route:GET /v1/shared-sessions/:token`、`route:GET /v1/shared-sessions/:token/files/:fileId`、`route:GET /v1/public-shares/:token`、`route:GET /v1/public-shares/:token/files/:fileId`、`route:POST /v1/turns`、`sweeper:approval-deliveries`、`sweeper:deploy-drain`、`sweeper:lease:REAPER_LEASE_KEY`、`sweeper:orphaned-signals`、`sweeper:run-results`、`sweeper:session-returns`、`sweeper:wake-sweep`、`tool-action:context.compact`、`tool-action:goal.create`、`tool-action:goal.get`、`tool-action:goal.update`、`tool-action:sessions.fork`、`tool-action:sessions.list`、`tool-action:sessions.read`、`tool-action:sessions.send_message`、`tool-action:subagents.open`、`tool-action:subagents.read`、`tool-action:subagents.send_message`、`tool-action:subagents.wait`、`tool:context`、`tool:finish_silently`、`tool:goal`、`tool:history`、`tool:sessions`、`tool:subagents`、`web-ui-view:chats`、`web-ui-view:contexts`、`web-ui-view:personas`、`route:POST /v1/reach`、`route:POST /v1/web/runs/:id/signal`、`route:POST /v1/sessions/:id/expand`、`route:GET /v1/sessions/:id/side-chats`、`web-ui-view:meetings`、`route:GET /v1/web/meetings`、`route:POST /v1/web/meetings`、`route:GET /v1/web/meeting-calendar`、`route:GET /v1/web/meeting-agenda`、`route:POST /v1/web/meetings/:id/speech`、`route:POST /v1/web/meetings/:id/stop`、`route:POST /v1/web/meetings/:id/alive`、`route:GET /v1/web/meetings/:id`、`route:PUT /v1/web/meetings/:id/notes`、`route:GET /v1/admin/sessions/:id/items/:seq`
   - PRM-83 Pi の回のモデル実行が始まる前に届いた停止は、実行が始まるときに適用され、回は最後まで走らず停止として終わる（AMATE）—— 変異 1 本、升 GRD-7
     - 検査 TST-417 `test/agent-run-cancel-exit.test.ts`
     - 検査 TST-418 `test/agent-run-cancel-exit.test.ts` `a cancel that lands before the model run starts still takes the stopped exit`
@@ -582,9 +600,7 @@
     - 検査 TST-3115 `test/meeting-routes.test.ts` `the meeting note carries the brief, lines heard, flags and the person's notes into the write-up`
     - 検査 TST-3117 `test/meeting-routes.test.ts` `an attendee shared into the meeting reads the whole note and keeps their own notes, but cannot run it`
     - 検査 TST-3121 `test/meeting-routes.test.ts`
-  - PRM-1132 POST /v1/web/meetings/:id/share は、会議に入っていない人からは 404 を返す。録音した人からは 200 を返し、カレンダーの参加者のうちワークスペースのメンバーを会議の会話に加える。録音した人自身・Bot・外の人は加えない（AMATE）—— 変異 2 本
-    - 検査 TST-3113 `test/meeting-routes.test.ts` `a meeting opens with a brief, stores speech once as overheard lines, checks in, and is written up`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+  - PRM-1132 POST /v1/web/meetings/:id/share は、会議に入っていない人からは 404 を返す。録音した人からは 200 を返し、カレンダーの参加者のうちワークスペースのメンバーを会議の会話に加える。録音した人自身・Bot・外の人は加えない（AMATE、retired）—— 変異 0 本
   - PRM-1206 DELETE /v1/web/ephemeral は、なりすましでない本人の web の会話の印（web:<本人>:…）が会話を指さないときは、200 と deleted false・reason not_found を返し、監査の行を書かない。本人が参加する一時の web の会話を指し、その会話に走っている run が無いとき（試験の会話）は、200 と deleted true を返し、本人と会話の印を名指す session.ephemeral.delete の監査の行を 1 行書く（AMATE）—— 変異 3 本
     - 検査 TST-2766 `test/web-person-audit.test.ts` `deleting an ephemeral web conversation writes a row naming the person, and a miss writes none`
     - 検査 TST-3250 `test/web-person-audit.test.ts`
@@ -860,6 +876,21 @@
     - PRM-1197 U1 の個人の範囲の、人の権限を持つ U1 の AI の印で U1 の個人の会話を消す DELETE /v1/conversations/:id は、その会話と子の会話と side chat で回が走っていないとき、本人の承認が無いと 202 を返して会話を残し、承認があると 200 を返して、その会話と、その子の会話と side chat を消す（AMATE）—— 変異 2 本
       - 検査 TST-2268 `test/agent-conversations-route.test.ts`
       - 検査 TST-3209 `test/agent-conversations-route.test.ts` `deletes an own conversation and its subagents for good once the person signs off`
+  - **REQ-420 AI が、本人の録音した会議と共有された会議を探して読む**（上流）
+    - PRM-1337 GET /v1/meetings が返すのは、求めた人が録音した会議と、参加者として共有された会議だけである。他人の録音は出ず、共有された参加者には共有された会議が出るが、録音した人のほかの会議は出ない（AMATE）—— 変異 2 本
+      - 検査 TST-3415 `test/agent-meetings-route.test.ts` `people find their own and shared recordings by title, attendee, transcript text and time, newest first`
+      - 検査 TST-3417 `test/agent-meetings-route.test.ts`
+    - PRM-1338 GET /v1/meetings/:id は、録音した人と、共有された参加者には文字起こしつきで会議を返し、それ以外の人には 404 を返す。同じ録音者の別の会議に共有された人も 404 になる（AMATE）—— 変異 2 本
+      - 検査 TST-3416 `test/agent-meetings-route.test.ts` `a recording reads back with notes and a pageable transcript only for its owner and shared attendees`
+      - 検査 TST-3417 `test/agent-meetings-route.test.ts`
+    - PRM-1339 GET /v1/meetings と GET /v1/meetings/:id は、本人の権限を持たない回の求めには、本人の個人の会話からでも、自分が録音した会議でも 403 を返す（AMATE）—— 変異 3 本
+      - 検査 TST-3416 `test/agent-meetings-route.test.ts` `a recording reads back with notes and a pageable transcript only for its owner and shared attendees`
+      - 検査 TST-3417 `test/agent-meetings-route.test.ts`
+  - **REQ-426 Web の会議の画面は、ほかの人が共有した会議を、共有された人にだけ並べ、録音した本人には共有されたものとして出さない**（上流）
+    - 面: `route:GET /v1/web/shared-meetings`
+    - PRM-1353 GET /v1/web/shared-meetings は、ほかの人が自分に共有した会議を、id・録音した人・題名つきで並べ、録音した本人と、共有されていない人には何も並べない（AMATE）—— 変異 1 本
+      - 検査 TST-3417 `test/agent-meetings-route.test.ts`
+      - 検査 TST-3427 `test/agent-meetings-route.test.ts` `the web lists a recording shared with a person for that person, and for no one else, the recorder included`
 - **REQ-43 作業場と道具（サンドボックス・ファイル）**（上流）
   - 区分: `src/acl`、`src/auto-pilot`、`src/egress-authz-main.ts`、`src/environments`、`src/files`、`src/playgrounds`、`src/processes`、`src/sandbox`、`src/sandbox-provider.ts`
   - 面: `route:POST /v1/environments`、`route:POST /v1/environments/attach`、`dependency:@aws-crypto/sha256-js`、`dependency:@aws-sdk/credential-provider-node`、`dependency:@fly/sprites`、`dependency:@grpc/grpc-js`、`dependency:@grpc/proto-loader`、`dependency:@smithy/signature-v4`、`dependency:@superserve/sdk`、`dependency:e2b`、`dependency:modal`、`dependency:porter-sandbox`、`dependency:tar-stream`、`dependency:ws`、`identity-header:proxy-authorization`、`identity-header:x-aws-proxy-auth`、`outbound-host:agent37.com`、`outbound-host:api.agent37.com`、`outbound-host:api.digitalocean.com`、`outbound-host:api.smolmachines.com`、`outbound-host:awscli.amazonaws.com`、`outbound-host:console.superserve.ai`、`outbound-host:smolmachines.com`、`route:GET /v1/sessions/:id/background`、`route:GET /v1/sessions/:id/background/:pid/output`、`route:GET /v1/admin/egress`、`route:GET /v1/admin/sandboxes/:scopeId`、`route:POST /v1/admin/sandboxes/:scopeId`、`sandbox-backend:agent37`、`sandbox-backend:aws`、`sandbox-backend:do-managed-agents`、`sandbox-backend:e2b`、`sandbox-backend:local`、`sandbox-backend:modal`、`sandbox-backend:porter`、`sandbox-backend:smolmachines`、`sandbox-backend:sprites`、`sandbox-backend:superserve`、`sweeper:egress-audit-relay`、`sweeper:lease:PROCESS_REAPER_LEASE_KEY`、`sweeper:lease:sandbox:deep-idle-reaper`、`tool-action:background.stop`、`tool:background`、`tool:execute`、`tool:sandbox`、`sandbox-backend:render`、`dependency:@renderinc/sdk`
@@ -946,7 +977,7 @@
       - 検査 TST-2506 `test/file-content-browser.test.ts`
       - 検査 TST-3096 `test/file-content-browser.test.ts` `a text file is saved in place only from the version that was opened`
   - **REQ-394 Auto-pilot（AI が出した変更を、査読と決まりに照らして人なしでマージしてよいかを決める）**（上流）
-    - 面: `tool:auto_pilot`、`tool-action:auto_pilot.review`、`tool-action:auto_pilot.waive`、`route:GET /v1/auto-pilot/reviews/:id`、`sweeper:held-pushes`、`outbound-host:api.github.com`
+    - 面: `tool:auto_pilot`、`tool-action:auto_pilot.review`、`tool-action:auto_pilot.waive`、`tool-action:auto_pilot.policy`、`route:GET /v1/auto-pilot/reviews/:id`、`sweeper:held-pushes`、`outbound-host:api.github.com`
     - PRM-1263 査読の係が指摘を 1 つ付けて accept と答えたとき（試験の場合）、review は HEAD に request-changes を残し、記録は通らない。waive は、記録に無い指摘の文（no finding）と、空白だけの理由（needs a reason）を断る。理由を付けて指摘を見逃すと記録は通り、見逃しには見逃した人（U1）が残る（AMATE）—— 変異 5 本
       - 検査 TST-3305 `test/auto-pilot-review.test.ts` `findings hold the commit until the person waives each one with a reason`
       - 検査 TST-3308 `test/auto-pilot-review.test.ts`
@@ -961,13 +992,13 @@
     - 検査 TST-475 `test/monitor-poller.test.ts` `no new output means no wake, and already-seen output never refires`
   - PRM-355 見張りが起こすときの出力は、囲いを破って指示にならない（上流）—— 変異 1 本、升 GRD-1
     - 検査 TST-474 `test/monitor-poller.test.ts` `the wake is an escaped <wake> envelope the job's output cannot break out of`
-  - PRM-1258 GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が共有のチャンネルから求めると、DM で頼むよう伝える文を付け、定期実行の私的な文を含めずに 403 を返す。管理者でないチャンネルのメンバーの AI にも 403 を返す（AMATE）—— 変異 3 本
-    - 検査 TST-3298 `test/org-admin-private-reads.test.ts` `an org admin's agent reads another person's cron and its run replies only from the admin's own DM`
-    - 検査 TST-3299 `test/org-admin-private-reads.test.ts` `a cron's owner still reads it from a shared channel, and a member who is not an admin still cannot`
+  - PRM-1258 GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が共有のチャンネルから求めても自分の DM から求めても、定期実行の持ち主の AI が共有のチャンネルから求めても、管理者でないチャンネルのメンバーの AI が求めても、定期実行の私的な文を含めずに 403 を返す（AMATE）—— 変異 3 本
+    - 検査 TST-3298 `test/org-admin-private-reads.test.ts` `an org admin's agent reads another person's cron only from the admin's own DM, and never its run replies`
+    - 検査 TST-3299 `test/org-admin-private-reads.test.ts` `a cron's run replies are read only from its owner's own private conversation`
     - 検査 TST-3300 `test/org-admin-private-reads.test.ts`
-  - PRM-1259 GET /v1/crons/:id/runs は、ある人の定期実行について、組織の管理者の AI が自分の DM から求めると、200 と定期実行の script と実行の返事を返し、定期実行の持ち主の AI には、共有のチャンネルからでも実行の返事を返す（AMATE）—— 変異 3 本
-    - 検査 TST-3298 `test/org-admin-private-reads.test.ts` `an org admin's agent reads another person's cron and its run replies only from the admin's own DM`
-    - 検査 TST-3299 `test/org-admin-private-reads.test.ts` `a cron's owner still reads it from a shared channel, and a member who is not an admin still cannot`
+  - PRM-1259 GET /v1/crons/:id/runs は、ある人の定期実行について、定期実行の持ち主の AI が自分の私的な会話から求めたときだけ、200 と定期実行の script と実行の返事を返す（AMATE）—— 変異 1 本
+    - 検査 TST-3298 `test/org-admin-private-reads.test.ts` `an org admin's agent reads another person's cron only from the admin's own DM, and never its run replies`
+    - 検査 TST-3299 `test/org-admin-private-reads.test.ts` `a cron's run replies are read only from its owner's own private conversation`
     - 検査 TST-3300 `test/org-admin-private-reads.test.ts`
   - PRM-1260 サインインしたブラウザからの GET /v1/crons/:id/runs（/api/crons/:id/runs を通す）は、定期実行の持ち主には limit までの実行と全体の数を返し（試したのは 21 回と limit 20）、安全な整数でない limit には 400 を、その定期実行を管理できないほかの人（試したのは 1 人）には 404 を返す（AMATE）—— 変異 4 本
     - 検査 TST-2623 `test/web-ui-crons.test.ts`
@@ -1254,6 +1285,47 @@
     - PRM-1157 同じ host で、中継の鍵での DELETE /v1/slack/managed/installation は、teamId のワークスペースの入れ込みより前の eventTime の取り外しには 200 を返して入れ込みを残し、後の eventTime の取り外しではその組織の入れ込みを消す。入れ込みに無い installId の取り外しにも 200 を返し、入れ込みを残す（AMATE）—— 変異 3 本
       - 検査 TST-3150 `test/slack-managed-relay.test.ts` `removes a relayed installation only for uninstalls newer than it`
       - 検査 TST-3151 `test/slack-managed-relay.test.ts`
+  - **REQ-421 Microsoft Teams の会話から届く出来事は、ワークスペースに結んだ bot あてに Microsoft が署名したものだけを AI に渡し、ゲストやほかの Microsoft の組織の人を社内の人として扱わない**（上流）
+    - 面: `route:POST /v1/surfaces/teams/activities`、`plugin-route:portal POST /v1/surfaces/teams/activities`
+    - PRM-1340 POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない（AMATE）—— 変異 2 本
+      - 検査 TST-3418 `test/teams-surface.test.ts` `turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens`
+      - 検査 TST-3419 `test/teams-surface.test.ts`
+    - PRM-1341 結んだ Microsoft の組織からの署名つきの出来事は、その組織の会話の出来事として AI に届き、会話に居るほかの Microsoft の組織のゲストは社内の人の印を持たない（AMATE）—— 変異 1 本
+      - 検査 TST-3418 `test/teams-surface.test.ts` `turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens`
+      - 検査 TST-3419 `test/teams-surface.test.ts`
+  - **REQ-422 Ando の会話から届く出来事は、結んだワークスペースの送り手の鍵を持つものだけを AI に渡し、ほかの組織と共有された会話のものは渡さず、ゲストを社内の人として扱わない**（上流）
+    - 面: `route:POST /v1/surfaces/ando/events`、`plugin-route:portal POST /v1/surfaces/ando/events`
+    - PRM-1342 POST /v1/surfaces/ando/events は、結んだワークスペースの送り手の鍵でない印の届けと、どのワークスペースも結んでいない Ando のワークスペースあての届けに 401 を返し、どちらも AI に渡さない（AMATE）—— 変異 1 本
+      - 検査 TST-3420 `test/ando-surface.test.ts` `turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest`
+      - 検査 TST-3421 `test/ando-surface.test.ts`
+    - PRM-1343 ほかの組織と共有された会話からの届けは 200 を返して AI には何も渡らず、AI に渡る会話に居るワークスペースのゲストは社内の人の印を持たない（AMATE）—— 変異 2 本
+      - 検査 TST-3420 `test/ando-surface.test.ts` `turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest`
+      - 検査 TST-3421 `test/ando-surface.test.ts`
+  - **REQ-423 ワークスペースのオーナーだけが Microsoft Teams の bot をつなぎ、Microsoft が鍵を認めた bot だけを保存し、Teams に入れるアプリの包みを落とし、外せる**（上流）
+    - 面: `route:GET /v1/admin/teams`、`route:PUT /v1/admin/teams`、`route:DELETE /v1/admin/teams`、`route:GET /v1/admin/teams/app-package`、`admin-view:teams-settings`
+    - PRM-1349 bot をつないでいないとき、GET /v1/admin/teams は configured false と、portal のアドレスの下の受け口 /v1/surfaces/teams/activities とサインインの戻り先 /auth/callback を返す（AMATE）—— 変異 1 本
+      - 検査 TST-3424 `test/teams-admin.test.ts` `an admin connects a Teams bot Microsoft accepts, downloads its app, and disconnects it`
+      - 検査 TST-3425 `test/teams-admin.test.ts`
+    - PRM-1350 PUT /v1/admin/teams は、Microsoft がその client secret に印を出したときだけ bot を保存する。Microsoft が断る secret には Microsoft の理由つきの 400 を、GUID でない bot の id には 400 を返し、同じ bot を secret なしで保存すると保存済みの secret を使い続け、管理者でない人には 403 を返す（AMATE）—— 変異 3 本
+      - 検査 TST-3424 `test/teams-admin.test.ts` `an admin connects a Teams bot Microsoft accepts, downloads its app, and disconnects it`
+      - 検査 TST-3425 `test/teams-admin.test.ts`
+    - PRM-1351 bot をつないでいるとき、GET /v1/admin/teams/app-package は manifest.json・color.png・outline.png の zip を返し、その manifest はアプリと bot に bot の app id を名指し、有効なドメインに portal の host だけを並べ、ChannelMessage.Read.Group と ChatMessage.Read.Chat の許しを求める（AMATE）—— 変異 1 本
+      - 検査 TST-3424 `test/teams-admin.test.ts` `an admin connects a Teams bot Microsoft accepts, downloads its app, and disconnects it`
+      - 検査 TST-3425 `test/teams-admin.test.ts`
+    - PRM-1352 DELETE /v1/admin/teams は configured false を返し、その後の GET /v1/admin/teams/app-package は 404 を返す（AMATE）—— 変異 1 本
+      - 検査 TST-3424 `test/teams-admin.test.ts` `an admin connects a Teams bot Microsoft accepts, downloads its app, and disconnects it`
+      - 検査 TST-3425 `test/teams-admin.test.ts`
+  - **REQ-424 Discord のサーバーをつなぎ外すのは、管理画面の組織の管理者だけで、bot の鍵は秘密の置き場にだけ置き、1 つの bot は 1 つのワークスペースにだけつながる**（上流）
+    - 面: `route:GET /v1/admin/discord-tenant`、`route:PUT /v1/admin/discord-tenant`、`route:DELETE /v1/admin/discord-tenant`、`admin-view:discord-settings`
+    - PRM-1346 GET・PUT・DELETE /v1/admin/discord-tenant は、組織の管理者でないワークスペースの owner に 403 を返し、組織の管理者の本人の権限を持つ AI の回にも identity links are portal-only の 403 を返す。組織の管理者の GET には 200 を返す（AMATE）—— 変異 2 本
+      - 検査 TST-3152 `test/admin-owner-role.test.ts` `owner whoami, org management, private-read denial, and privilege-escalation refusal`
+      - 検査 TST-3153 `test/admin-owner-role.test.ts`
+    - PRM-1347 Discord のサーバーをつなぐと、bot の鍵は秘密の置き場にだけ入り、答えにもワークスペースの設定の行にも出ない。同じサーバーと bot をほかのワークスペースがつなごうとすると already connected で断られ、鍵を差し替えると置き場には新しい鍵だけが残る（AMATE）—— 変異 2 本
+      - 検査 TST-3422 `test/discord-integration.test.ts` `uses write-only secrets, reserves a bot to one tenant, and treats even mapped server participants as external`
+      - 検査 TST-3423 `test/discord-integration.test.ts`
+    - PRM-1348 Discord のサーバーを外すと、人の結び付けが消えてそれぞれに principal_link.delete が記録され、bot の鍵は置き場から消え、その後の bot の出来事は 404 になる（AMATE）—— 変異 2 本
+      - 検査 TST-3422 `test/discord-integration.test.ts` `uses write-only secrets, reserves a bot to one tenant, and treats even mapped server participants as external`
+      - 検査 TST-3423 `test/discord-integration.test.ts`
 - **REQ-51 サインインと利用者**（上流）
   - 区分: `plugins/auth`、`plugins/onboarding`、`src/auth`、`src/directory`、`src/identity`、`src/onboarding`、`src/teams`
   - 面: `admin-view:user`、`admin-view:users`、`route:GET /v1/admin/directory`、`route:GET /v1/admin/users`、`dependency:jose`、`identity-header:authorization`、`identity-header:cookie`、`identity-header:set-cookie`、`identity-header:x-admin-actor`、`identity-header:x-agent-capability`、`identity-header:x-as-principal`、`identity-header:x-content-sha256`、`identity-header:x-portal-identity`、`identity-header:x-signature`、`identity-header:x-timestamp`、`outbound-host:accounts.google.com`、`outbound-host:api.resend.com`、`plugin-route:auth GET /authorize`、`plugin-route:auth POST /authorize`、`plugin-route:auth GET /readyz`、`plugin-route:auth POST /token`、`plugin-route:auth GET /verify`、`plugin-route:auth POST /verify`、`plugin-route:portal * /auth/admin-login`、`plugin-route:portal GET /auth/callback`、`plugin-route:portal * /auth/desktop`、`plugin-route:portal * /auth/desktop/redeem`、`plugin-route:portal GET /auth/login`、`plugin-route:portal GET /auth/trusted/*`、`plugin-route:portal GET <AUTH_BROKER_PREFIX>/authorize`、`plugin-route:portal GET <AUTH_BROKER_PREFIX>/verify`、`plugin-route:portal POST <AUTH_BROKER_PREFIX>/authorize`、`plugin-route:portal POST <AUTH_BROKER_PREFIX>/verify`、`plugin:auth`、`plugin:chassis`、`plugin:portal`、`route:DELETE /v1/admin/grants/:principalId`、`route:DELETE /v1/admin/principal-links/:principalId`、`route:GET /v1/admin/principal-links`、`route:GET /v1/admin/users/:principalId`、`route:GET /v1/admin/whoami`、`route:GET /v1/auth/broker/email-allowed`、`route:POST /v1/admin/principal-links`、`route:POST /v1/admin/users/invite`、`route:POST /v1/auth-audit`、`route:POST /v1/auth/broker/sessions/use`、`route:POST /v1/principals/:id/deactivate`、`route:DELETE /v1/admin/external-users/:email`、`route:POST /v1/admin/external-users`
@@ -1411,6 +1483,16 @@
     - PRM-1231 GET /v1/scope-labels は、外の人（guest）がメンバーにいる非公開のチャンネルを会話とするエージェントの能力の求めには、403 と internal_audience_required を返す（AMATE）—— 変異 1 本
       - 検査 TST-1920 `test/app-connector-lending.test.ts`
       - 検査 TST-3262 `test/app-connector-lending.test.ts` `a guest in the room blocks a public-link change before it is stored`
+  - **REQ-418 Mac 版の入れ口のリンクが名指す会社の組織を、そのワークスペースに入っている人と、そこに居る人のメールで来た人にだけ、そのワークスペースとして答える**（上流）
+    - PRM-1331 GET /v1/auth/broker/org-tenant は、設定した issuer の下の会社の外の組織について、その組織のワークスペースの tenant を、そこに入っている人にだけ返し、同じ組織を問うほかの人・別の issuer の同じ組織・知らない組織には、200 で tenant null を返す（AMATE）—— 変異 1 本
+      - 検査 TST-3132 `test/trusted-self-serve.test.ts`
+      - 検査 TST-3412 `test/trusted-self-serve.test.ts` `a company's workspace is found for its members and for no one else`
+    - PRM-1332 GET /v1/auth/broker/org-tenant は、まだ入っていない人にも、渡したメールが大文字小文字を区別せずにそのワークスペースに居る人のメールに当たるときは、その組織の tenant を返す（AMATE）—— 変異 1 本
+      - 検査 TST-3132 `test/trusted-self-serve.test.ts`
+      - 検査 TST-3412 `test/trusted-self-serve.test.ts` `a company's workspace is found for its members and for no one else`
+    - PRM-1333 GET /v1/auth/broker/org-tenant は、issuer と org を名指して principal の無い署名つきの呼び出しに 400 を返す（AMATE）—— 変異 1 本
+      - 検査 TST-3132 `test/trusted-self-serve.test.ts`
+      - 検査 TST-3412 `test/trusted-self-serve.test.ts` `a company's workspace is found for its members and for no one else`
 - **REQ-53 管理画面と組織の設定**（上流）
   - 区分: `src/admin`、`src/decisions`、`src/feature-flags.ts`
   - 面: `admin-view:customize`、`admin-view:governance`、`admin-view:onboarding`、`agent-api:GET /v1/admin/crons|apps|skills?scope=`、`plugin-route:portal POST /auth/impersonate`、`route:GET /v1/admin/resources`、`route:GET /v1/admin/security/flags`、`route:POST /v1/admin/grants`、`route:POST /v1/admin/impersonate`、`route:POST /v1/admin/users/:principalId/reset`、`route:PUT /v1/admin/users/:principalId/onboarding`、`route:GET /v1/admin/crons`、`route:GET /v1/admin/apps`、`route:GET /v1/admin/skills`
@@ -1669,8 +1751,8 @@
       - 検査 TST-3342 `test/capability-secret-isolation.test.ts`
       - 検査 TST-3345 `test/capability-secret-isolation.test.ts` `accepts a source-signed request under the previous source secret during rotation`
 - **REQ-157 画面と API（web-ui・admin・外から使う口）**（上流）
-  - PRM-1218 GET /v1/web/desktop/download は、サインインの無い求めにも 302 を返し、location は https://github.com/yc-software/qm/releases で始まる（AMATE）—— 変異 2 本
-    - 検査 TST-3240 `test/desktop-download.test.ts` `Download for Mac follows the desktop update feed to its current release`
+  - PRM-1218 GET /v1/web/desktop/download は、サインインの無い求めにも、https://github.com/yc-software/qm/releases の配布の一覧が名指す installer を、大きさと sha256 が一覧と合ったときだけ 200 で返し、検証できないときは 503 を返す（検証していない物は渡さない）（AMATE）—— 変異 3 本
+    - 検査 TST-3240 `test/desktop-download.test.ts` `every download serves the verified installer or a 503`
     - 検査 TST-3241 `test/desktop-download.test.ts`
   - PRM-1219 /v1/app-return の経路は、state と、同じサイトの道（試した /settings）の returnTo を渡すと、303 で qm://connection/callback へ送り、その state と、returnTo の道に returnTo の composioReturn と求めの status・error を付けた returnTo を渡す（試した token と code は付けない）。returnTo が https://evil.example/ か //evil.example/ のときは 400 を返す（AMATE）—— 変異 4 本
     - 検査 TST-3242 `test/app-return.test.ts` `a finished app sign-in reopens the app with its attempt, context and outcome only`
@@ -1993,13 +2075,13 @@
       - 検査 TST-670 `test/file-upload-routes.test.ts` `another actor cannot discover an upload or obtain its signed URLs`
       - 検査 TST-671 `test/direct-file-upload.test.ts` `recovery cannot resurrect a deleted file when the upload state update failed`
     - PRM-302 個人の持ち物（ファイルなど）に付けた共有の許しは、持ち主でない人や組織の管理者の求めでは外れずに残り、持ち主の求めで外れる。組織の持ち物に付けた許しは、組織の管理者の求めで足し外しでき、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない人の足す・外す・置き換える求めは断られて許しは残る。チームの持ち物の許しは、そのチームの人が足せ、チームの外の人は足すことも外すこともできず、組織の管理者は外せる。ペルソナの持ち物の許しは、そのペルソナに書ける人が足せ、読むだけの人は足すことも外すこともできず、組織の管理者は外せる。運用の署名だけの POST /v1/grants・POST /v1/grants/revoke は 404 を返し、許しは増えも減りもしない（AMATE）—— 変異 4 本、升 GRD-1・GRD-2
-      - 検査 TST-1249 `test/acl-revoke-authz.test.ts` `revoke has the same owner check as grant: a non-owner cannot revoke a personal-scope grant`
       - 検査 TST-2771 `test/grant-authority.test.ts` `the shared signing secret alone cannot grant or revoke in a person's name`
       - 検査 TST-2772 `test/grant-authority.test.ts` `an org-owned grant is changed by an org admin and refused to someone holding no admin grant`
       - 検査 TST-2773 `test/grant-authority.test.ts` `a team-owned grant takes a member of the team or an org admin`
       - 検査 TST-2774 `test/grant-authority.test.ts` `a persona-owned grant takes a writer of the persona or an org admin`
       - 検査 TST-2775 `test/grant-authority.test.ts` `a personal grant still takes its owner and no one else`
       - 検査 TST-2776 `test/grant-authority.test.ts`
+      - 検査 TST-3428 `test/share-verb.test.ts` `an org admin cannot share or unshare a teammate's personal artifact`
     - PRM-524 チャンネルの範囲の U1 の能力トークンでの POST /v1/files/uploads/:id/parts/1 は、U1 の個人のアップロードに 404 を返し、どの part にも署名しない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-669 `test/file-upload-routes.test.ts` `shared-scope tokens cannot read, sign, finish or abort the actor's personal uploads`
     - PRM-525 チャンネルの範囲の U1 の能力トークンでの DELETE /v1/files/uploads/:id は、U1 の個人のアップロードに 404 を返し、何も中止しない（上流）—— 変異 1 本、升 GRD-1
@@ -2009,7 +2091,7 @@
     - PRM-552 personal:U1 への POST /v1/files/uploads は、チャンネル C1 の U1 のエージェントトークンに 403 を返し、アップロード保存先の begin・sign・complete・abort は 1 つも呼ばれない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-668 `test/file-upload-routes.test.ts` `an agent can initiate only inside the token scope even when actor belongs elsewhere`
     - PRM-576 U1 の個人の範囲に属するファイル F1 を、U2 がいるチャンネル C1 に U2 が共有する control.shareArtifact は、forbidden を返す（上流）—— 変異 1 本、升 GRD-1
-      - 検査 TST-1996 `test/share-verb.test.ts` `only the owner may share a personal-homed artifact — a non-creator is forbidden (no transitive re-share)`
+      - 検査 TST-1996 `test/share-verb.test.ts` `a teammate with view access cannot share a personal-homed artifact`
     - PRM-577 U1 がいないチャンネル C9 またはチーム T9 に、U1 がファイル F1 を共有する control.shareArtifact は、forbidden を返し、C9 への共有は付与を記録しない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1998 `test/share-verb.test.ts` `a non-member can't share into a scope they're not in (forbidden)`
       - 検査 TST-1999 `test/share-verb.test.ts` `sharing into a team the actor is NOT on is forbidden`
@@ -2164,9 +2246,7 @@
       - 検査 TST-823 `test/trusted-admin.test.ts` `provisioning rejects forged, unrelated, expired, impersonated, and replayed assertions`
       - 検査 TST-824 `test/trusted-admin.test.ts` `provisioning needs core opt-in and never reactivates a deactivated founder`
     - PRM-202 管理者かを尋ねる求めに、AMATE は、権限を与えていない人・ほかの組織の人・名前を書いていない求めを管理者でないと答え、署名が無いか合わない求めは断る（上流）—— 変異 2 本、升 GRD-1
-      - 検査 TST-825 `test/admin-whoami.test.ts` `whoami reports an ungranted actor as not-admin`
-      - 検査 TST-826 `test/admin-whoami.test.ts` `whoami reports a foreign-org actor as not-admin (resolveActor null → 200, not 500/403)`
-      - 検査 TST-827 `test/admin-whoami.test.ts` `whoami with no x-admin-actor is not-admin (200)`
+      - 検査 TST-825 `test/admin-whoami.test.ts` `whoami reports ungranted, foreign-org and missing actors as not-admin (200)`
       - 検査 TST-828 `test/admin-whoami.test.ts` `with a signing secret set, a whoami GET with a BAD/missing signature is 401`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-113 2 つのサインイン（Slack とメールなど）を同じ人としてつなぐのは管理者だけで、つないでも、ほかの人の名前では動かない**（上流）
@@ -2292,14 +2372,16 @@
       - 検査 TST-955 `test/share-verb.test.ts` `ceding a skill to the org via MOVE is also refused for a non-admin (admin gate, not a frictionless move)`
       - 検査 TST-956 `test/share-verb.test.ts` `SkillStore.move changes the home scope in place; org move is refused (use promote)`
       - 検査 TST-1934 `test/share-verb.test.ts` `POST /v1/share: no capability → 403; bad type/missing fields → 400; non-admin org cede → 403`
-    - PRM-578 チャンネル C7 にいるがスキル TS を持つチーム alpha にいない U3 が、TS を write 権限つきで C7 に共有する control.shareArtifact は、ok でないと答える（上流）—— 変異 1 本、升 GRD-1
+    - PRM-578 チャンネル C7 にいるがスキル TS を持つチーム alpha にいない U3 が、TS を write 権限つきで C7 に共有する control.shareArtifact は、ok でないと答える（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1997 `test/share-verb.test.ts` `a team member who didn't create a team-owned skill can share it onward; a token without their authority cannot move it out`
+      - 検査 TST-3429 `test/share-verb.test.ts`
     - PRM-579 U1 がスキル S1 を受け手 carol に移す control.shareArtifact は、forbidden を返し、何も移さない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2000 `test/share-verb.test.ts` `move into a teammate's personal scope is refused — a move re-homes only into a context you belong to`
-    - PRM-580 人の権限のない起動は、非公開チャンネル C1 からグループ G9 へのスキル CM、U1 の個人の範囲からチャンネル C1 へのスキル S1、チーム alpha のスキル TS から personal:U2 への移動を、断って何も動かさず、CM と S1 には forbidden を返す。人の権限を運ぶ同じ CM と S1 の移動は通る（上流）—— 変異 1 本、升 GRD-1
+    - PRM-580 人の権限のない起動は、非公開チャンネル C1 からグループ G9 へのスキル CM、U1 の個人の範囲からチャンネル C1 へのスキル S1、チーム alpha のスキル TS から personal:U2 への移動を、断って何も動かさず、CM と S1 には forbidden を返す。人の権限を運ぶ同じ CM と S1 の移動は通る（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-948 `test/share-verb.test.ts` `a token without the person's authority cannot MOVE a skill out of its shared home — the move-verb sibling of the shared-skill mutation guard`
       - 検査 TST-949 `test/share-verb.test.ts` `a token without the person's authority cannot MOVE a personal skill INTO a shared scope either — a move that authors a group-wide skill is guarded like create`
       - 検査 TST-1997 `test/share-verb.test.ts` `a team member who didn't create a team-owned skill can share it onward; a token without their authority cannot move it out`
+      - 検査 TST-3429 `test/share-verb.test.ts`
 - 掛かる業務の節: REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）
   - **REQ-128 片づけたスキル（使うのを止めて、記録だけ残したスキル）は AI に渡らず、戻せるのは、そのスキルを直せる人だけ**（上流）
     - PRM-236 片づけたスキルは、AI が名前を指しても渡らず、AI に示すスキルの一覧にも出ないが、記録は残り、もう一度公開するか、直せる人が戻すと使え、片づけたスキルの名前で新しいスキルを作れ、管理者が片づけたチャンネルのスキルは、参加者が直しても戻らず、中身も変わらない（上流）—— 変異 2 本、升 GRD-1
@@ -2523,7 +2605,7 @@
     - PRM-574 U1 の個人の cron を write 権限つきで personal:U2 に共有する control.shareArtifact は、bad_request を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1988 `test/control-service.test.ts` `a channel cron belongs to its creator: members see it, only the owner or a write grantee changes it`
       - 検査 TST-2015 `test/control-service.test.ts`
-    - PRM-575 非公開チャンネル C9 の U1 の cron への write の付与を持つ U2 が、それを write 権限つきで personal:U9 に共有する control.shareArtifact は、forbidden を返す（AMATE）—— 変異 1 本、升 GRD-1
+    - PRM-575 非公開チャンネル C9 の U1 の cron への write の付与を持つ U2 が、それを write 権限つきで personal:U9 に共有する control.shareArtifact は、成功する（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1988 `test/control-service.test.ts` `a channel cron belongs to its creator: members see it, only the owner or a write grantee changes it`
       - 検査 TST-2015 `test/control-service.test.ts`
     - PRM-581 U2 が webhook を作った後の、U1 の個人の範囲の能力トークンでの GET /v1/webhooks は、持ち主が U1 の webhook だけを一覧する（上流）—— 変異 1 本、升 GRD-1
@@ -2634,9 +2716,9 @@
       - 検査 TST-1929 `test/web-contexts.test.ts` `GET /v1/contexts: personal always; public channels and current private memberships`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-257 アプリを分け与えた相手の一覧は、アプリの持ち主にだけ見える**（上流）
-    - PRM-521 GET /v1/deployments/:id/share は、持ち主 U1 が管理の権限を与えた U2 の能力に 403 を返し、U1 には、受け手 personal:U2 が write であると答えて 200 を返す（AMATE）—— 変異 1 本、升 GRD-1
+    - PRM-521 GET /v1/shares/app/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 と、能力の無い求めには 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-12 `test/share-app.test.ts`
-      - 検査 TST-1930 `test/share-app.test.ts` `app permissions are visible only to the owner, including for managers`
+      - 検査 TST-1930 `test/share-app.test.ts` `app permissions are visible to the owner and managers, not to viewers`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-258 会話のピンは、その会話に入っている人の AI の印でだけ読める**（上流）
     - PRM-527 GET /v1/pins は、U1 の会話の下に入れ子になった subagent の会話に結ばれた U2 の能力トークンに 403 を返す（上流）—— 変異 1 本、升 GRD-1
@@ -2651,7 +2733,7 @@
   - **REQ-259 共有の口（POST /v1/share）は、AI の印の無い求めを断る**（上流）
     - PRM-528 src/api/routes/surface.ts の共有の route の処理 shareArtifact は、直接呼ぶと、能力トークンのない呼び出しに 403 を返す（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1934 `test/share-verb.test.ts` `POST /v1/share: no capability → 403; bad type/missing fields → 400; non-admin org cede → 403`
-    - PRM-990 alice の cron を bob に read で共有する POST /v1/share は、能力トークンのない alice の署名されたポータルの身元に、メッセージ sharing requires an agent capability token つきで 403 forbidden を返し、bob の能力トークンに、メッセージ only the cron's owner can share it つきで 403 forbidden を返して bob に cron の写しを残さず、alice の能力トークンは 200 を返して bob に cron の無効な写しを与える（AMATE）—— 変異 1 本、升 GRD-1
+    - PRM-990 alice の cron を bob に read で共有する POST /v1/share は、能力トークンのない alice の署名されたポータルの身元に、メッセージ sharing requires an agent capability token つきで 403 forbidden を返し、bob の能力トークンに、メッセージ only someone who manages this cron can share it つきで 403 forbidden を返して bob に cron の写しを残さず、alice の能力トークンは 200 を返して bob に cron の無効な写しを与える（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2642 `test/person-route-refusals.test.ts` `a person without the agent's token cannot share a cron, and no copy reaches the recipient`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
@@ -2914,7 +2996,7 @@
       - 検査 TST-1402 `plugins/web-ui/test/admin/i18n.test.ts` `the scope picker's filter box is written in Japanese`
       - 検査 TST-1404 `plugins/web-ui/test/admin/i18n.test.ts`
     - PRM-410 管理者は、保存された鍵や秘密が設定済みかどうかを日本語で書く。対象は、両方のカスタム提供元の表の鍵の列、連携の秘密のプレースホルダー、すでに鍵のある導入の提供元の選択で、運用者が入力したモデル id と記録の文は書かれたままにする（AMATE）—— 変異 4 本、升 GRD-3
-      - 検査 TST-1631 `plugins/web-ui/test/admin/custom-providers.test.ts` `the key column of the custom provider table is written in Japanese`
+      - 検査 TST-1631 `plugins/web-ui/test/admin/custom-providers.test.ts` `each custom provider row says whether its key is set in Japanese`
       - 検査 TST-1632 `plugins/web-ui/test/admin/i18n.test.ts` `whether a stored key or secret is set is written in Japanese`
       - 検査 TST-1633 `plugins/web-ui/test/admin/custom-providers.test.ts`
 - 掛かる業務の節: REQ-51 サインインと利用者
@@ -2970,7 +3052,8 @@
       - 検査 TST-653 `test/exec-process-session.test.ts` `listProcesses masks handle.env secrets that appear in the command itself`
       - 検査 TST-654 `test/exec-process-session.test.ts` `redactCommand strips secret-bearing flags`
       - 検査 TST-655 `test/background-exec-broker.test.ts` `start does not leak the foreground turn's env to a durable background job`
-      - 検査 TST-656 `test/background-exec-broker.test.ts` `a secret-bearing command is stored REDACTED but does NOT reattach (a redacted key aliases distinct secrets)`
+      - 検査 TST-656 `test/background-exec-broker.test.ts` `reattach keys on the whole whitespace-normalized command and never on a redacted secret`
+      - 検査 TST-3411 `test/background-exec-broker.test.ts` `stored commands mask injected env values and redact secret arguments`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-97 本人の鍵（話している人のログイン）は、共有の作業場と使い捨ての作業場では使えず、命令に渡す鍵は、命令が動くと決まるまで使った印が付かない**（上流）
     - PRM-169 本人の鍵を頼んだ命令は、共有の作業場でも使い捨ての作業場でも断られて鍵を取り出す前に止まり、本人の鍵を入れるためにその回だけ作る作業場でだけ動く（上流、retired）—— 変異 0 本、升 GRD-5
@@ -3631,7 +3714,7 @@
 
 | 列 | 既定 | 例外 |
 |---|---|---|
-| 運用の印 | 既定は ×（断） | 6/130（働き無しの 27 は省く） |
+| 運用の印 | 既定は ×（断） | 5/130（働き無しの 27 は省く） |
 | 取り消せるか | 既定は ―（働き無し） | 41/130（働き無しの 89 は省く） |
 | 外の人 | 既定は ×（断） | 3/130（働き無しの 25 は省く） |
 | 作った人 | 既定は「持ち主」と同じ | 32/130（働き無しの 43 は省く） |
@@ -3642,7 +3725,6 @@
 - 運用の印: ROW-26 会話 × 続ける（発話） → ○
 - 運用の印: ROW-56 群れと子 × 子の会話に人が話しかける → ○
 - 運用の印: ROW-57 群れと子 × 消す・持ち主を移す・書き出す・共有する → ?
-- 運用の印: ROW-143 定期実行 × 共有する（grant） → ?
 - 運用の印: ROW-152 Webhook × 届けを受ける（外から） → ○
 - 運用の印: ROW-185 外部サービスの接続 × 同意のリンクを使う（押す） → ○
 - 取り消せるか: ROW-22 会話 × 作る（Web の新しい糸） → ×
@@ -4050,7 +4132,7 @@
 
 | 列 | 既定 | 例外 |
 |---|---|---|
-| 運用の印 | 既定は ×（断） | 19/51（働き無しの 7 は省く） |
+| 運用の印 | 既定は ×（断） | 14/51（働き無しの 7 は省く） |
 | 取り消せるか | 既定は ―（働き無し） | 20/51（働き無しの 31 は省く） |
 
 例外の行:
@@ -4066,13 +4148,8 @@
 - 運用の印: ROW-127 アプリ × 消す → ?
 - 運用の印: ROW-128 アプリ × いつも動かす → ?
 - 運用の印: ROW-129 アプリ × 埋め込みを許すサイト → ?
-- 運用の印: ROW-130 アプリ × 共有する・外す（人・ch・組織） → ?
 - 運用の印: ROW-131 アプリ × 外の人を招く・サインインなしで開けるようにする → ?
 - 運用の印: ROW-90 ファイル × 会話で使う（分け与えたものが回に入る） → ○
-- 運用の印: ROW-91 ファイル × 分け与える → ?
-- 運用の印: ROW-92 ファイル × 許しを外す → ?
-- 運用の印: ROW-114 スキル × 共有する（grant） → ?
-- 運用の印: ROW-115 スキル × 共有を外す → ?
 - 運用の印: ROW-42 共有の写し × 見る（外向きの写し） → ○
 - 取り消せるか: ROW-119 アプリ × 公開する（新規） → ×
 - 取り消せるか: ROW-120 アプリ × 公開し直す（同じ名前）・版を戻す → ×
@@ -4112,8 +4189,7 @@
 | ファイル | 一覧・開く・書き出す | ＝ | ○ | ○ | ○ | ○ | ○ | × | REQ-46 | ROW-88・ROW-89・ROW-94 |
 | ファイル | 会話で使う（分け与えたものが回に入る） | ＝ | ○ | ○ | ＝ | ○ | ○ | × | REQ-46 | ROW-90 |
 | ファイル | 分け与える | ○ | ○ | × | ＝ | ○ | ○ | × | REQ-46 | ROW-91 |
-| ファイル | 許しを外す | ? | × | × | × | × | × | × | REQ-46 | ROW-92 |
-| ファイル | 消す | × | × | × | × | × | × | × | REQ-46 | ROW-93 |
+| ファイル | 許しを外す・消す | × | × | × | × | × | × | × | REQ-46 | ROW-92・ROW-93 |
 | 作業場 | 一覧・作る・既定にする・しまう（retire） | ＝ | ○ | × | ○ | ○ | ○ | × | REQ-43 | ROW-95・ROW-96・ROW-98・ROW-100 |
 | 作業場 | 使う（命令を動かす）・状態を見る・再起動 | ＝ | ○ | × | ＝ | ○ | ○ | × | REQ-43 | ROW-97・ROW-99 |
 | 名前を付けた作業場 | 一覧 | ? | ○ | × | ? | ○ | ○ | × | REQ-43 | ROW-103 |
@@ -4125,7 +4201,7 @@
 | スキル | 直す・戻す・共有する（grant）・持ち主を移す（move） | ○ | ○ | × | ＝ | ○ | ○ | × | REQ-47 | ROW-110・ROW-112・ROW-114・ROW-117 |
 | スキル | 片づける | ○ | ○ | × | ○ | ○ | ○ | × | REQ-47 | ROW-111 |
 | スキル | 消す（記録を消す） | ＝ | ○ | × | ○ | ○ | ○ | × | REQ-47 | ROW-113 |
-| スキル | 共有を外す | ? | × | × | × | × | × | × | REQ-47 | ROW-115 |
+| スキル | 共有を外す | × | × | × | × | × | × | × | REQ-47 | ROW-115 |
 | スキル | 組織に上げる（promote）・パックの登録・取り込み・取り込み直し・直す・外す | × | × | × | ○ | ○ | × | × | REQ-47 | ROW-116・ROW-118 |
 | 共有の写し | 作る・見る（内向き） | ○ | ○ | ○ | ＝ | × | × | × | REQ-42 | ROW-39・ROW-41 |
 | 共有の写し | 見る（外向きの写し） | ○ | ○ | ○ | ＝ | × | × | ○ | REQ-42 | ROW-42 |
@@ -4700,25 +4776,41 @@
 
 | 列 | 既定 | 例外 |
 |---|---|---|
-| メンバー | 既定は ×（断） | 1/23 |
-| 組織の管理者 | 既定は ○（許） | 0/23 |
-| 外の人 | 既定は ×（断） | 0/23 |
-| 旗で隠れる | 既定は ×（断） | 0/23 |
+| メンバー | 既定は ×（断） | 2/26 |
+| 組織の管理者 | 既定は ○（許） | 0/26 |
+| 所有者 | 既定は ×（断） | 12/26 |
+| 外の人 | 既定は ×（断） | 0/26 |
+| 旗で隠れる | 既定は ×（断） | 0/26 |
 
 例外の行:
 
 - メンバー: ROW-739 admin の my-spend → ○
+- メンバー: ROW-742 admin の connections → ○
+- 所有者: ROW-697 admin の governance → ○
+- 所有者: ROW-698 admin の models → ○
+- 所有者: ROW-699 admin の credentials → ○
+- 所有者: ROW-700 admin の connectors → ○
+- 所有者: ROW-701 admin の slack-settings → ○
+- 所有者: ROW-744 admin の teams-settings → ○
+- 所有者: ROW-702 admin の customize → ○
+- 所有者: ROW-703 admin の users → ○
+- 所有者: ROW-704 admin の spend → ○
+- 所有者: ROW-717 admin の onboarding → ○
+- 所有者: ROW-739 admin の my-spend → ○
+- 所有者: ROW-742 admin の connections → ○
 
 | 行 | 表示名 ja | 表示名 en | メニューの節と順 | 遷移先 | 要件 |
 |---|---|---|---|---|---|
-| ROW-697 admin の governance | ガバナンス | Governance | 設定の左の列、Organization の節の 1 番目（管理者にだけ出る） | /settings/governance | REQ-53 |
-| ROW-698 admin の models | モデル | Models | 設定の左の列、Organization の節の 2 番目（管理者にだけ出る） | /settings/models | REQ-27 |
-| ROW-699 admin の credentials | 認証情報 | Credentials | 設定の左の列、Organization の節の 3 番目（管理者にだけ出る） | /settings/credentials | REQ-50 |
-| ROW-700 admin の connectors | コネクタ | Connectors | 設定の左の列、Organization の節の 4 番目（管理者にだけ出る） | /settings/connectors | REQ-18 |
-| ROW-701 admin の slack-settings | Slack | Slack | 設定の左の列、Organization の節の 5 番目（管理者にだけ出る） | /settings/slack-settings | REQ-49 |
-| ROW-702 admin の customize | カスタマイズ | Customize | 設定の左の列、Organization の節の 6 番目（管理者にだけ出る） | /settings/customize | REQ-53 |
-| ROW-703 admin の users | ユーザ | Users | 設定の左の列、Organization の節の 7 番目（管理者にだけ出る） | /settings/users | REQ-51 |
-| ROW-704 admin の spend | 費用 | Spend | 設定の左の列、Organization の節の 8 番目（管理者にだけ出る） | /settings/spend | REQ-27 |
+| ROW-697 admin の governance | ガバナンス | Governance | 設定の左の列、Organization の節の 1 番目（管理者と所有者に出る） | /settings/governance | REQ-53 |
+| ROW-698 admin の models | モデル | Models | 設定の左の列、Organization の節の 2 番目（管理者と所有者に出る） | /settings/models | REQ-27 |
+| ROW-699 admin の credentials | 認証情報 | Credentials | 設定の左の列、Organization の節の 3 番目（管理者と所有者に出る） | /settings/credentials | REQ-50 |
+| ROW-700 admin の connectors | コネクタ | Connectors | 設定の左の列、Organization の節の 4 番目（管理者と所有者に出る。組織に使える Composio の鍵があるときは出ない） | /settings/connectors | REQ-18 |
+| ROW-701 admin の slack-settings | Slack ワークスペース | Slack workspace | 設定の左の列、Organization の節の 5 番目（管理者と所有者に出る） | /settings/slack-settings | REQ-49 |
+| ROW-743 admin の discord-settings | Discord | Discord | 設定の左の列、Organization の節の 6 番目（管理者にだけ出る） | /settings/discord-settings | REQ-424 |
+| ROW-744 admin の teams-settings | Microsoft Teams | Microsoft Teams | 設定の左の列、Organization の節の 7 番目（管理者と所有者に出る） | /settings/teams-settings | REQ-423 |
+| ROW-702 admin の customize | カスタマイズ | Customize | 設定の左の列、Organization の節の 8 番目（管理者と所有者に出る） | /settings/customize | REQ-53 |
+| ROW-703 admin の users | ユーザ | Users | 設定の左の列、Organization の節の 9 番目（管理者と所有者に出る） | /settings/users | REQ-51 |
+| ROW-704 admin の spend | 費用 | Spend | 設定の左の列、Organization の節の 10 番目（管理者と所有者に出る） | /settings/spend | REQ-27 |
 | ROW-705 admin の history | セッション | Sessions | 設定の左の列、Logs の節の 1 番目（管理者にだけ出る） | /settings/history | REQ-156 |
 | ROW-707 admin の judgments | 判定 | Judgments | 設定の左の列、Logs の節の 2 番目（管理者にだけ出る） | /settings/judgments | REQ-49 |
 | ROW-708 admin の errors | エラー | Errors | 設定の左の列、Logs の節の 3 番目（管理者にだけ出る） | /settings/errors | REQ-156 |
@@ -4727,13 +4819,14 @@
 | ROW-711 admin の files | ファイル | Files | 設定の左の列、Artifacts の節の 1 番目（管理者にだけ出る） | /settings/files | REQ-46 |
 | ROW-712 admin の skills | スキル | Skills | 設定の左の列、Artifacts の節の 2 番目（管理者にだけ出る） | /settings/skills | REQ-47 |
 | ROW-713 admin の memory | メモリ | Memory | 設定の左の列、Artifacts の節の 3 番目（管理者にだけ出る） | /settings/memory | REQ-48 |
-| ROW-714 admin の deployments | アプリ | Apps | 設定の左の列、Artifacts の節の 4 番目（管理者にだけ出る） | /settings/deployments | REQ-22 |
+| ROW-714 admin の deployments | アプリ | Apps | 設定の左の列、Artifacts の節の 4 番目（管理者にだけ出る） | /settings/apps | REQ-22 |
 | ROW-715 admin の crons | 定期実行 | Crons | 設定の左の列、Artifacts の節の 5 番目（管理者にだけ出る） | /settings/crons | REQ-44 |
 | ROW-717 admin の onboarding | 初期設定 | Onboarding | メニューの外（画面の中のリンクか道から開く） | /settings/onboarding | REQ-53 |
 | ROW-718 admin の user | ユーザ | User | メニューの外（画面の中のリンクか道から開く） | /settings/user | REQ-51 |
 | ROW-719 admin の ackemoji | 確認絵文字 | Ack emoji | メニューの外（画面の中のリンクか道から開く） | /settings/ackemoji | REQ-49 |
 | ROW-720 admin の keychain | キーチェーン | Keychain | メニューの外（画面の中のリンクか道から開く） | /settings/keychain | REQ-50 |
-| ROW-739 admin の my-spend | My spend | My spend | 設定の左の列、見出しの無い上の節の 2 番目（General の次） | /settings/my-spend | REQ-27 |
+| ROW-739 admin の my-spend | 自分の費用 | My spend | 設定の左の列、見出しの無い上の節の 3 番目（My connections の次） | /settings/my-spend | REQ-27 |
+| ROW-742 admin の connections | 自分の接続 | My connections | 設定の左の列、見出しの無い上の節の 2 番目（General の次） | /settings/connections | REQ-17 |
 
 ### GRD-12 門
 

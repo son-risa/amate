@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { format, resolveConfig } from "prettier";
 import { loadLedger, type Ledger } from "../requirements.ts";
 import { promiseFrom } from "../six-lists/links/build.ts";
-import { loadLinks, pick } from "../six-lists/links/links.ts";
+import { loadLinks, pick } from "../../../../.generated/req-tools/links.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "../../../..");

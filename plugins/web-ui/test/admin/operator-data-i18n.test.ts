@@ -153,7 +153,12 @@ const RESPONSES: Record<string, (text: string) => unknown> = {
       {
         totalByCategory: { conversation: 3, background: 3 },
         totalByType: { cron: 1 },
-        sessions: [operatorRecord({ delivered: 0 }, text), operatorRecord({ delivered: 1 }, text)],
+        sessions: [
+          operatorRecord({ delivered: 0 }, text),
+          operatorRecord({ delivered: 1 }, text),
+          operatorRecord({ category: "background", origin: operatorRecord({ kind: "cron" }, text, 1) }, text),
+          operatorRecord({ category: "background" }, text),
+        ],
       },
       text,
     ),
@@ -189,6 +194,8 @@ const RESPONSES: Record<string, (text: string) => unknown> = {
         fallbackRuntime: null,
         memoryEmbeddingModel: text,
         memoryEmbeddingOptions: [{ id: text + text, name: text, provider: "qm:gateway" }],
+        channelHeaderPinDefault: true,
+        ackEmoji: [text],
       },
       text,
     ),

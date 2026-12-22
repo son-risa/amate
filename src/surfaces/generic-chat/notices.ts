@@ -6,7 +6,7 @@ import type { Destination, TurnResult } from "../../types.ts";
 import type { Translate } from "../../util/i18n.ts";
 import type { RunNotice } from "../../delivery/run-result-delivery.ts";
 import { drivenLive } from "../turn-flow.ts";
-import { GENERIC_CHAT } from "./protocol.ts";
+import { parseGenericChatRef } from "./protocol.ts";
 import { pendingApprovalNote } from "../refusals.ts";
 
 function noticeText(t: Translate, result: Partial<TurnResult>, cards = false): string | undefined {
@@ -20,7 +20,9 @@ function noticeText(t: Translate, result: Partial<TurnResult>, cards = false): s
 export function genericChatRunNotice(t: Translate): RunNotice {
   return (run: Run) => {
     if (
-      run.request.surface !== GENERIC_CHAT ||
+      !run.request.surface ||
+      !run.request.deliveryTarget ||
+      !parseGenericChatRef(run.request.surface, run.request.deliveryTarget) ||
       run.request.origin.kind !== "human" ||
       drivenLive(run.request) ||
       !run.result

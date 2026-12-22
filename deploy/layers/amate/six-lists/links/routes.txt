@@ -3,6 +3,8 @@ GET /readyz
 POST /slack/events
 POST /slack/events/app/:target
 POST /v1/surfaces/generic-chat/events
+POST /v1/surfaces/ando/events
+POST /v1/surfaces/teams/activities
 GET /v1/spend/export
 match brokerGitHttp
 GET /v1/apps/export
@@ -33,7 +35,6 @@ GET /v1/personas/:id/versions
 GET /v1/personas/:id/slack
 POST /v1/personas
 POST /v1/personas/suggest
-POST /v1/personas/route
 PATCH /v1/personas/:id
 DELETE /v1/personas/:id
 POST /v1/personas/:id/versions/:version/restore
@@ -64,6 +65,8 @@ POST /v1/web/turn
 DELETE /v1/web/ephemeral
 POST /v1/web/approvals/:requestId
 POST /v1/web/runs/:id/signal
+GET /v1/web/approval-grants
+DELETE /v1/web/approval-grants/:id
 GET /v1/web/events
 GET /v1/web/me
 PUT /v1/web/push/device
@@ -74,16 +77,18 @@ POST /v1/web/dictation
 GET /v1/web/voice
 PUT /v1/web/voice
 POST /v1/web/voice/sessions
+GET /v1/meetings
+GET /v1/meetings/:id
 GET /v1/web/meetings
 POST /v1/web/meetings
 GET /v1/web/meeting-calendar
 GET /v1/web/meeting-agenda
+GET /v1/web/shared-meetings
 POST /v1/web/meetings/:id/speech
 POST /v1/web/meetings/:id/stop
 POST /v1/web/meetings/:id/alive
 GET /v1/web/meetings/:id
 PUT /v1/web/meetings/:id/notes
-POST /v1/web/meetings/:id/share
 GET /v1/runs/:id/events
 POST /v1/credentials/broker
 POST /v1/mail/broker
@@ -91,6 +96,7 @@ POST /v1/keychain/credentials
 POST /v1/keychain/credentials/:id/writer
 DELETE /v1/keychain/credentials/:id/writer
 GET /v1/keychain/credentials
+GET /v1/keychain/unshared
 GET /v1/keychain/overview
 DELETE /v1/keychain/credentials/:id
 GET /v1/keychain/grants
@@ -141,6 +147,13 @@ POST /v1/admin/slack-installation/start
 POST /v1/admin/slack-installation/create
 GET /v1/admin/slack-installation
 GET /v1/admin/slack-emoji
+GET /v1/admin/discord-tenant
+PUT /v1/admin/discord-tenant
+DELETE /v1/admin/discord-tenant
+GET /v1/admin/teams
+PUT /v1/admin/teams
+DELETE /v1/admin/teams
+GET /v1/admin/teams/app-package
 PUT /v1/admin/slack-installation
 DELETE /v1/admin/slack-installation
 GET /v1/admin/slack-config-token
@@ -438,6 +451,7 @@ POST /v1/auth/broker/claim
 GET /v1/auth/broker/email-allowed
 GET /v1/auth/broker/email-tenants
 GET /v1/auth/broker/principal-tenants
+GET /v1/auth/broker/org-tenant
 GET /v1/auth/broker/host-tenant
 GET /v1/auth/broker/link-tenant
 GET /v1/user-model-auth/status

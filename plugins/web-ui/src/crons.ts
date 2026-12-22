@@ -8,6 +8,7 @@ import { draftFromSchedule, schedulePicker, type ScheduleDraft } from "./cron-sc
 import { closeFormMenus, relTime, toggleFormMenu } from "./ui";
 import { userSendMessage } from "./core-bridge";
 import { api } from "./core-fetch";
+import { canReconfigureCron } from "../../chassis/src/cron";
 import { errMessage, swallow } from "../../chassis/src/errors";
 import { icon } from "./icons";
 import { listBackLink, listPageTpl } from "./list-page";
@@ -16,6 +17,7 @@ import { appState } from "./shell";
 import { startNewChat } from "./sessions";
 import { deepLinkPath, isPlainLeftClick, UI_BASE } from "./deep-link";
 import {
+  type CronTimingView,
   cronNextFire,
   cronRunSummary,
   cronRunSummaryTitle,
@@ -35,7 +37,8 @@ export interface CronView {
   title?: string;
   action?: string;
   message?: string;
-  schedule: { everyMs?: number; firstFireAt?: number; cron?: string; timezone?: string };
+  schedule: CronTimingView["schedule"];
+  watchKey?: string;
   destination?: { type: string; target: string; audienceScopeId?: string } | null;
   enabled: boolean;
   archived?: boolean;
@@ -136,6 +139,10 @@ export function routeCronsHistory(cronId: string | null): void {
   else drawCronsPage();
 }
 
+export function fetchCrons() {
+  return api<{ crons: CronView[]; visible?: CronView[] }>("/api/crons");
+}
+
 async function refreshCrons(opts: { showLoading?: boolean } = {}): Promise<boolean> {
   const seq = ++cronRefreshSeq;
   if (opts.showLoading) {
@@ -143,7 +150,7 @@ async function refreshCrons(opts: { showLoading?: boolean } = {}): Promise<boole
     cronsNotice = "";
   }
   try {
-    const r = await api<{ crons: CronView[]; visible?: CronView[] }>("/api/crons");
+    const r = await fetchCrons();
     if (seq !== cronRefreshSeq) return false;
     cronList = r.crons ?? [];
     visibleCronList = r.visible ?? [];
@@ -474,6 +481,7 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
   if (!host) return;
   const mine = cronList.some((x) => x.id === c.id);
   const manageable = canManageCron(c, mine);
+  const reconfigurable = canReconfigureCron(c);
   const notice = cronActionNotice?.cronId === c.id ? cronActionNotice.text : "";
   render(
     html`
@@ -490,7 +498,7 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
                   </button>`
                 : nothing
             }
-            ${mine ? shareButton({ type: "cron", id: c.id, title: cronTitle(c), owner: c.ownerScopeId }, { onChange: () => void loadCronShares(c.id, true) }) : nothing}
+            ${manageable && reconfigurable ? shareButton({ type: "cron", id: c.id, title: cronTitle(c), owner: c.ownerScopeId }, { onChange: () => void loadCronShares(c.id, true) }) : nothing}
             ${manageable || c.permission === "retire" ? cronMenu(c) : nothing}
           </div>
         </div>
@@ -517,7 +525,7 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
                 ${t("Shared from {scope}. You can view it, but not change it.", { scope: cronScopeLabel(c) })}
               </div>`
         }
-        ${cronCopyBanner(c)} ${cronInstructions(c, manageable)} ${cronScheduleSection(c, manageable)}
+        ${cronCopyBanner(c)} ${cronInstructions(c, manageable)} ${cronScheduleSection(c, manageable && reconfigurable)}
         ${cronSection(
           t("Delivers to"),
           cronDeliveryList(c, mine, mine && !c.copies ? (cronShares.get(c.id) ?? []) : [], () =>
@@ -544,7 +552,7 @@ function openCron(c: CronView, opts: { push?: boolean; refreshRuns?: boolean } =
     host,
   );
   if (manageable && (shouldRefreshRuns || !cronRuns.has(c.id)) && !cronRunsLoading.has(c.id)) void loadCronRuns(c.id);
-  if (mine && (shouldRefreshRuns || !cronShares.has(c.id))) void loadCronShares(c.id);
+  if (mine && reconfigurable && (shouldRefreshRuns || !cronShares.has(c.id))) void loadCronShares(c.id);
   const refs = [
     ...(!mine ? [personalScopeOf(c.owner)] : []),
     personalScopeOf(c.sharedBy),

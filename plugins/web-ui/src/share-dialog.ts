@@ -42,7 +42,7 @@ interface Grant {
 const isOrgGrant = (grant: Grant): boolean => isOrgScope(grant.scope);
 
 interface Shareable {
-  type: "deploy" | "cron" | "skill" | "file" | "bot";
+  type: "deploy" | "cron" | "skill" | "file" | "bot" | "meeting";
   id: string;
   title: string;
   owner?: string;
@@ -54,6 +54,7 @@ const SHARE_HEADING: Record<Shareable["type"], () => string> = {
   skill: () => t("Share skill"),
   file: () => t("Share file"),
   bot: () => t("Share bot"),
+  meeting: () => t("Share meeting"),
 };
 
 const grantOf = (entry: PersonaAccessInput): Grant => ({

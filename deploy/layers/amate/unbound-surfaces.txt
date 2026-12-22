@@ -805,7 +805,6 @@ route:DELETE /v1/conversations/:id
 tool:card
 env:DATABASE_POOL_PROCESSES
 route:POST /v1/apps/:id/icon
-route:POST /v1/personas/route
 route:PUT /v1/web/push/device
 route:DELETE /v1/web/push/device
 env:APNS_KEY_ID
@@ -824,3 +823,47 @@ outbound-host:acme.slack.com
 outbound-host:fonts.gstatic.com
 dependency:@napi-rs/canvas
 feature-flag:web_voice
+route:GET /v1/web/approval-grants
+route:DELETE /v1/web/approval-grants/:id
+route:GET /v1/auth/broker/org-tenant
+route:GET /v1/meetings
+route:GET /v1/meetings/:id
+plugin-route:portal GET /ios
+plugin-route:portal GET <DESKTOP_DOWNLOAD_PATH>
+env:PORTAL_IOS_INSTALL_URL
+env:OPENAI_IDENTITY_PROVIDER_ID
+env:OPENAI_SERVICE_ACCOUNT_ID
+outbound-host:docs.github.com
+dependency:diff
+dependency:openai
+dependency:@fontsource-variable/geist
+dependency:@fontsource-variable/geist-mono
+dependency:@tailwindcss/cli
+dependency:chart.js
+dependency:tailwindcss
+tool-action:app_files.list
+tool-action:app_files.read
+tool-action:app_files.edit
+tool-action:app_files.write
+tool-action:app_files.delete
+tool-action:code.read
+tool-action:code.edit
+tool-action:code.write
+tool-action:code.grep
+tool-action:code.find
+env:MICROSOFT_OAUTH_CLIENT_ID
+feature-flag:bot-first
+sweeper:snapshot proxy
+sweeper:Discord bot reconciliation
+sweeper:Discord Gateway ownership
+outbound-host:dev.teams.microsoft.com
+outbound-host:admin.teams.microsoft.com
+outbound-host:api.ando.so
+outbound-host:mcp.ando.so
+outbound-host:smba.trafficmanager.net
+outbound-host:developer.microsoft.com
+dependency:@azure/msal-node
+dependency:@microsoft/teams.api
+dependency:discord.js
+dependency:fflate
+dependency:light-my-request

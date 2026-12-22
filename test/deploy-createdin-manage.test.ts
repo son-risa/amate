@@ -13,7 +13,7 @@ import { createDeployService } from "../src/deploy/deploy-service.ts";
 import { createAclStore, type AclStore } from "../src/acl/acl-store.ts";
 import { type DirectoryStore } from "../src/directory/directory-store.ts";
 import { createIdentityService } from "../src/identity/identity-service.ts";
-import { createCanReadScope, createCanWriteScope } from "../src/resolution/scope-membership.ts";
+import { createCanReadScope, createCanWriteAnyScope } from "../src/resolution/scope-membership.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../src/auth/capability-token.ts";
 import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../src/auth/portal-identity.ts";
 import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
@@ -51,7 +51,7 @@ async function fixture() {
     acl,
     deployDir: mkdtempSync(join(tmpdir(), "createdin-deploy-")),
     canReadScope: createCanReadScope({ directory }),
-    canWriteScope: createCanWriteScope({ directory }),
+    canWriteAnyScope: createCanWriteAnyScope({ directory }),
   });
   const app = createApp({
     deploy,
@@ -307,6 +307,7 @@ test("canManage: a member acting in the creation channel's context cannot rename
       createdBy: "U2",
       renameFrom: d.name ?? d.id,
       name: "renamed-by-teammate",
+      expected: { id: d.id, version: d.currentVersion },
       createdInScope: scopeId("channel", CH),
     });
     assert.equal(renamed.name, "renamed-by-teammate");
@@ -430,6 +431,7 @@ test("canManage: the creator may still rename", async () => {
       createdBy: "U1",
       renameFrom: d.name ?? d.id,
       name: "renamed-by-creator",
+      expected: { id: d.id, version: d.currentVersion },
       createdInScope: scopeId("channel", CH),
     });
     assert.equal(renamed.name, "renamed-by-creator");
@@ -524,7 +526,6 @@ test("bot work that runs as a shared system actor cannot republish, open up or s
       f.deploy.setAppPublic(own.id, true, { ...asBot, signOff: async () => true }),
       /only the owner/,
     );
-    await assert.rejects(f.deploy.shareApp(own.id, scopeId("personal", "U2"), "read", asBot), /only the owner/);
     assert.equal((await f.deploy.getApp(own.id))?.currentVersion, own.currentVersion);
     assert.deepEqual(await f.deploy.appGrantees(own.id), []);
   } finally {
@@ -555,10 +556,7 @@ test("authority follows the share: a creation-channel member cannot manage the a
     });
     assert.equal(rename.status, 200, await rename.text());
 
-    await assert.rejects(
-      f.deploy.shareApp(d.id, scopeId("personal", "U3"), "read", { createdBy: "U2" }),
-      /only the owner/,
-    );
+    assert.equal(await f.app.canManageApp(d.id, { actorId: "U2" }), true);
 
     const denied = await fetch(`${f.base}/v1/apps/${d.id}/archive`, {
       method: "POST",
@@ -566,10 +564,7 @@ test("authority follows the share: a creation-channel member cannot manage the a
       body: "{}",
     });
     assert.equal(denied.status, 403);
-    await assert.rejects(
-      f.deploy.shareApp(d.id, scopeId("org", "default-org"), "read", { createdBy: "U3" }),
-      /only the owner/,
-    );
+    assert.equal(await f.app.canManageApp(d.id, { actorId: "U3" }), false);
   } finally {
     await f.close();
   }

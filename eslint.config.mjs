@@ -43,6 +43,7 @@ export default tseslint.config(
       ".claude/",
       ".context/",
       ".generated/",
+      "ios/QM/Resources/voice.js",
     ],
   },
   js.configs.recommended,

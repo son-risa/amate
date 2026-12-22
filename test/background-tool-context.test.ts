@@ -5,15 +5,14 @@ import { createToolContext, type ToolContextDeps, CommandDenied, NeedsApproval }
 import { scopeId } from "../src/types.ts";
 import type { CommandPolicy } from "../src/types.ts";
 import type { SandboxHandle, Sandbox } from "../src/sandbox/sandbox.ts";
-import type { BackgroundExecBroker, BackgroundPollResult } from "../src/connectors/background-exec-broker.ts";
+import type { BackgroundExecBroker } from "../src/connectors/background-exec-broker.ts";
 import type { SandboxAccessPlan, SandboxResource, SandboxResources } from "../src/sandbox/sandbox-resources.ts";
 
 const handle: SandboxHandle = { id: "h", rootDir: "/workspace" };
 
 function recordingBroker(handleFor?: BackgroundExecBroker["handleFor"]) {
-  const calls = { start: 0, poll: 0, write: 0, stop: 0, list: 0 };
+  const calls = { start: 0, poll: 0, write: 0, stop: 0 };
   const seen: { handleId: string; arg: unknown }[] = [];
-  let pollState: "running" | "exited" = "running";
   const broker: BackgroundExecBroker = {
     ...(handleFor ? { handleFor } : {}),
     async start(_h, _command) {
@@ -23,12 +22,7 @@ function recordingBroker(handleFor?: BackgroundExecBroker["handleFor"]) {
     async poll(h, processId, opts) {
       calls.poll += 1;
       seen.push({ handleId: h.id, arg: opts?.waitMs });
-      return {
-        processId,
-        chunks: pollState === "exited" ? "final" : "partial",
-        cursor: 10,
-        status: pollState === "exited" ? { state: "exited", code: 0 } : { state: "running" },
-      } satisfies BackgroundPollResult;
+      return { processId, chunks: "", cursor: 0, status: { state: "running" } };
     },
     async write(h, processId, data) {
       calls.write += 1;
@@ -41,11 +35,10 @@ function recordingBroker(handleFor?: BackgroundExecBroker["handleFor"]) {
       return { processId, status: { state: "exited", code: 0 }, stopped: true };
     },
     async list() {
-      calls.list += 1;
       return [];
     },
   };
-  return { broker, calls, seen, setPollState: (s: "running" | "exited") => void (pollState = s) };
+  return { broker, calls, seen };
 }
 
 function ctxFor(extra: Partial<ToolContextDeps>) {

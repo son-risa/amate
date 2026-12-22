@@ -20,7 +20,7 @@ admin-setting:branding + config-store:branding_configs + env:ORG_BRAND_ACCENT + 
 admin-setting:browse-max-steps + config-store:browse_max_steps_configs | 勝つ順: config-store:browse_max_steps_configs > 既定 | 上を消すと: 戻る | 戻す口: route:PUT /v1/admin/scopes/:scope/:resource（clearable。src/api/routes/admin-resources.ts:728-731）
 admin-setting:channel-header-pin-default + config-store:channel_header_pin_flag | 勝つ順: config-store:channel_header_pin_flag（範囲 ?? 組織 ?? false。src/resolution/config-store.ts:644-651） | 上を消すと: 戻る（範囲の行を null にすると組織の既定へ） | 戻す口: route:PUT /v1/channel-header-pin（{on:null}。src/api/routes/surface.ts:1403-1408）。組織の既定は真偽値だけを受け消せない（src/api/routes/admin-resources.ts:426-441）
 admin-setting:command-policy + config-store:command_policies | 勝つ順: config-store:command_policies（範囲の行。組織は行が無ければ組み込みの既定。src/resolution/config-store.ts:593-596） | 上を消すと: 消せない（方針の本体だけを受ける。src/api/routes/admin-resources.ts:227-247） | 戻す口: 無し
-admin-setting:connectors + config-store:connector_clients + env:DROPBOX_OAUTH_CLIENT_ID + env:GOOGLE_OAUTH_CLIENT_ID + env:LINEAR_OAUTH_CLIENT_ID | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
+admin-setting:connectors + config-store:connector_clients + env:DROPBOX_OAUTH_CLIENT_ID + env:GOOGLE_OAUTH_CLIENT_ID + env:LINEAR_OAUTH_CLIENT_ID + env:MICROSOFT_OAUTH_CLIENT_ID | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
 admin-setting:decisions
 admin-setting:egress + config-store:egress_policies | 勝つ順: config-store:egress_policies（範囲の行。組織は行が無ければ空の既定。src/resolution/config-store.ts:633） | 上を消すと: 消せない | 戻す口: 無し
 admin-setting:external-slack-participants + config-store:external_slack_participants_flag + env:SLACK_EXTERNAL_ACCESS | 勝つ順: env:SLACK_EXTERNAL_ACCESS（在れば channel の turn に externalSlack が付き、internal-only の門を flag を見ずに通る。src/slack/config.ts:81-82、src/slack/turn-handler.ts:516-525、src/api/slack-core-client.ts:289-290、src/core/orchestrator.ts:570,723-726） > config-store:external_slack_participants_flag（組織 ∨ 範囲。src/resolution/config-store.ts:638-643） | 上を消すと: 戻る（再起動で） | 戻す口: env を外して再起動。config-store の行は真偽値だけを受け消せない（src/api/routes/admin-resources.ts:409-424）
@@ -279,6 +279,8 @@ env:OIDC_SCOPES
 env:OIDC_TOKEN_ENDPOINT
 env:OIDC_USERINFO_ENDPOINT
 env:OPENAI_BASE_URL
+env:OPENAI_IDENTITY_PROVIDER_ID
+env:OPENAI_SERVICE_ACCOUNT_ID
 env:OPENROUTER_API_KEY | 勝つ順: route:PUT /v1/admin/model-providers/:provider > env:OPENROUTER_API_KEY（src/model/model-credential-store.ts:44-48、src/wiring.ts:612-620） | 上を消すと: 止まる（disabled の行を残す。src/model/model-credential-store.ts:64-71） | 戻す口: 無し
 env:OPENROUTER_BASE_URL
 env:ORG_BUDGET_USD_PER_WINDOW
@@ -297,6 +299,7 @@ env:PORTAL_FAVICON_EMOJI
 env:PORTAL_FAVICON_SVG
 env:PORTAL_IDENTITY_SECRET
 env:PORTAL_IMPERSONATE_TTL_S
+env:PORTAL_IOS_INSTALL_URL
 env:PORTAL_LOCAL_AUTH_BYPASS
 env:PORTAL_SESSION_MAX_TTL_S
 env:PORTAL_SESSION_SECRET
@@ -457,6 +460,7 @@ env:WORKERS
 env:WORKSPACE_PROVISIONER_URL
 env:XDG_CONFIG_HOME
 feature-flag:auto_pilot
+feature-flag:bot-first
 feature-flag:external_app_sharing
 feature-flag:inbox_loops
 feature-flag:loop_triage

@@ -1143,6 +1143,7 @@ test("a bot-authored mention can become a turn", async () => {
     });
     assert.equal(f.core.turns.length, 1);
     assert.equal(f.core.turns[0].actor.externalId, "B1");
+    assert.equal(f.core.turns[0].typedOn, undefined, "a post an app wrote is not a person's typed message");
     assert.equal(f.client.posts[0].text, "agent reply");
   } finally {
     await f.stop();
@@ -1385,6 +1386,7 @@ test("a persona app's group-DM thread-follow runs unprompted yet attests its aut
       { kind: "ambient", entryTs: "300.3", live: true },
       "a member's own verbatim follow-up is a live act",
     );
+    assert.equal(f.core.turns[0].typedOn, undefined, "and an unprompted wake is nobody's typed message");
     assert.equal(f.core.turns[0].conversation.kind, "group");
     assert.equal(f.core.turns[0].conversation.threadRef, "grp:G1:300.1");
     const m300 = f.core.ingests.flat().filter((e: any) => e.ts === "300.3");
@@ -1868,7 +1870,7 @@ test("own task-card status events never enter the mirror, but ordinary bot edits
         {
           type: "task_card",
           task_id: "qm_status:test",
-          title: "Still working: reading Slack docs",
+          title: "Reading Slack docs",
           status: "in_progress",
         },
       ],

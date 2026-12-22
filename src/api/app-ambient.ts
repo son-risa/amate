@@ -345,6 +345,7 @@ export function createAmbientHelpers(deps: AppDeps, app: App, h: AppHelpers) {
           .flatMap((m) => (m.files ?? []).map((f) => f.fileId)),
       ),
     ]);
+    const hasBot = batch.messages.some((m) => m.bot);
     const req: TurnRequest = solicited
       ? {
           surface: batch.surface,
@@ -367,7 +368,7 @@ export function createAmbientHelpers(deps: AppDeps, app: App, h: AppHelpers) {
           surface: batch.surface,
           ...(surfaceOrigin ? { surfaceOrigin } : {}),
           actor: { externalId: ambientActorId() },
-          ...(batch.messages.some((m) => m.bot) ? { botActor: true } : {}),
+          ...(hasBot ? { botActor: true } : {}),
           conversation,
           deliveryTarget: batch.container,
           text: buildWakeEnvelope({
@@ -382,6 +383,9 @@ export function createAmbientHelpers(deps: AppDeps, app: App, h: AppHelpers) {
           }),
           origin: {
             kind: "automation",
+            ...(hasBot && batch.messages.some((m) => !m.bot && !m.self && !m.deleted)
+              ? { mixedAmbientBatch: true }
+              : {}),
             screenData: screenDataOf(shown.map(screened)),
           },
           ...fileFields,
