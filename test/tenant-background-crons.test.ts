@@ -4,7 +4,7 @@ import { createScheduler } from "../src/cron/scheduler.ts";
 import { createCronStore } from "../src/cron/cron-store.ts";
 import { createPostgresCronFireStore } from "../src/cron/fire-store.ts";
 import type { CronFireJob, CronJobQueue } from "../src/cron/job-queue.ts";
-import { createDeliveryStore } from "../src/delivery/delivery-store.ts";
+import { createMemoryDeliveryStore } from "../src/delivery/delivery-store.ts";
 import { createIdempotencyStore } from "../src/idempotency/idempotency-store.ts";
 import { createIdentityService } from "../src/identity/identity-service.ts";
 import { createKeychain, type KeychainAsk } from "../src/credentials/keychain.ts";
@@ -42,7 +42,7 @@ describeTwoTenants("background sweeps claim across tenants and bind each row's t
       managesScope: async () => false,
       ...singleProcessDeps(),
       crons,
-      deliveries: createDeliveryStore(),
+      deliveries: createMemoryDeliveryStore(),
       idempotency: createIdempotencyStore(db.maps.map("idempotency")),
       identity: createIdentityService(db.maps.map("deactivated_principals"), {
         externalMembers: db.maps.map("external_members"),

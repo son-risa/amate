@@ -252,7 +252,8 @@ export const ja: Record<string, string> = {
   "I couldn't finish that: {clause}.": "最後まで終えられませんでした（{clause}）。",
   "— full error: {url}": "エラーの詳細（{url}）",
   "I couldn't finish that turn: {clause}": "そのターンを終えられませんでした（{clause}）",
-  "I couldn't finish the private continuation: {clause}": "非公開の続きを終えられませんでした（{clause}）",
+  "Could not verify access to the watched connection or its standing grant.":
+    "見張り先の接続と、その継続の許可を確かめられませんでした。",
   "internal-only: non-internal principals cannot interact": "社内の人だけが使えます。社外の人とはやり取りできません",
   "internal-only: shared audience includes a non-internal participant":
     "社内の人だけが使えます。共有の相手に社外の人が含まれています",
@@ -389,4 +390,15 @@ export const ja: Record<string, string> = {
   "Every {tool} call": "{tool} のすべての呼び出し",
   "Commands matching {rule}": "{rule} に当てはまるコマンド",
   "Messages the security screen flags on {place}": "{place} でセキュリティ検査が検出するメッセージ",
+  "{title} reported back": "「{title}」から報告が届きました",
+  "Watch {route}": "{route} を見張る",
+  "Pause {route}": "{route} の見張りを一時停止する",
+  "Update watch instructions or model for {route}": "{route} の見張りの指示またはモデルを変更する",
+  "Switch connection or feed for {route}": "{route} の接続またはフィードを切り替える",
+  "Enable the app’s inbox trigger (may deliver full emails to this server even while paused) for {route}":
+    "{route} でアプリの受信トリガーを有効にする（一時停止中でも、メールの全文がこのサーバに届くことがあります）",
+  "Pause local checks only (the app trigger stays active) for {route}":
+    "{route} の手元の確認だけを一時停止する（アプリのトリガーは有効なままです）",
+  "Allow registration and renewal (may replace an existing feed) for {route}":
+    "{route} の登録と更新を許可する（既存のフィードを置き換えることがあります）",
 };

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   approvalDecisionMessage,
   approvalMessage,
-  approvalCardDestination,
   recoveredApprovalContext,
   createApprovalRegistry,
 } from "../src/slack/lib.ts";
@@ -55,20 +54,6 @@ test("a card offers Allow, Always allow with no dialog, and Decline, and says wh
     assert.deepEqual(offered(card, { ...other, ...narrower }), ["hilo_allow_once", "hilo_deny"]);
 });
 
-test("a huge command and request stay within Slack's limits on the card, which can still be allowed", () => {
-  const huge = { requestId: "req-1", command: "x".repeat(60000), reason: "writes files" };
-  const msg = approvalMessage(EN, [{ ...huge, purpose: "because ".repeat(2000), summary: "y".repeat(5000) }]);
-  const texts = (value: unknown): string[] => {
-    if (typeof value === "string") return [value];
-    return value && typeof value === "object" ? Object.values(value).flatMap(texts) : [];
-  };
-  assert.ok([msg.text, ...texts(msg.blocks)].every((text) => text.length <= 3000));
-  assert.deepEqual(
-    buttons(msg).map((b) => b.action_id),
-    ["hilo_allow_once", "hilo_deny", "hilo_review"],
-  );
-});
-
 test("a command card leads with what the agent said it is for, then QM's reading, the command and why it was flagged", () => {
   const push = { requestId: "req-1", command: "git push --force origin main", reason: "force push" };
   const purpose = "Overwrite the stale main after rebasing the hotfix";
@@ -89,6 +74,7 @@ test("recoveredApprovalContext carries the durable summary through a restart", (
       command: "rm -rf build",
       reason: "recursive delete",
       summary: "Deletes the entire build/ directory and everything inside it.",
+      summaryDetail: "Removes 412 files.",
       request: {
         surface: "slack",
         actor: { externalId: "U2" },
@@ -100,6 +86,8 @@ test("recoveredApprovalContext carries the durable summary through a restart", (
   );
   assert.ok(ctx);
   assert.equal(ctx!.summary, "Deletes the entire build/ directory and everything inside it.");
+  assert.equal(ctx?.summaryDetail, "Removes 412 files.");
+  assert.equal(ctx && "request" in ctx, false);
 });
 
 test("a recovered approval from a linked principal is answerable by the Slack user who asked", () => {
@@ -117,15 +105,6 @@ test("a recovered approval from a linked principal is answerable by the Slack us
     { channel: "D1" },
   );
   assert.equal(ctx?.requesterId, "U2");
-});
-
-test("approvalCardDestination DMs the requester for a channel turn and stays in place for a DM", () => {
-  const channel = approvalCardDestination(true);
-  assert.equal(channel.toDm, true);
-  assert.match(channel.channelPointer, /DM/, "the channel gets a short pointer to the DM card");
-  const dm = approvalCardDestination(false);
-  assert.equal(dm.toDm, false);
-  assert.equal(dm.channelPointer, "");
 });
 
 test("recoveredApprovalContext rebuilds a button context from core's durable record", () => {
@@ -327,6 +306,12 @@ test("whatever the card cuts is whole behind Review: a long one-line command, a 
   assert.equal(buttons(cut).at(-1).action_id, "hilo_review");
   const wordy = { ...purposedCall, purpose: `${"why ".repeat(900)}the end` };
   assert.ok(!JSON.stringify(approvalMessage(EN, [wordy]).blocks).includes("the end"));
+  const texts = (value: unknown): string[] => {
+    if (typeof value === "string") return [value];
+    return value && typeof value === "object" ? Object.values(value).flatMap(texts) : [];
+  };
+  const huge = approvalMessage(EN, [{ ...wordy, command: "x".repeat(60_000), summary: "y".repeat(5_000) }]);
+  assert.ok(texts(huge).every((text) => text.length <= 3000));
   const modal = approvalReviewView(EN, [wordy, { ...wordy, requestId: "req-2" }], at) as any;
   assert.equal(JSON.stringify(modal.blocks).split("the end").length, 2, "the request the card cut is there once");
   const text = `${"status ".repeat(100)}ETA is ~2 weeks. ${"more ".repeat(300)}the last sentence`;

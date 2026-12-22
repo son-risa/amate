@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { deriveKey, seal } from "../src/session.ts";
+import { seal } from "../../chassis/src/sealed.ts";
+import { deriveKey } from "../src/session.ts";
 
 const secret = "admin-login-route-test-session-secret-long-enough";
 const origin = "http://127.0.0.1:19996";

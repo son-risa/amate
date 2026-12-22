@@ -537,7 +537,6 @@
       "sweeper:run-results",
       "sweeper:session-returns",
       "sweeper:wake-sweep",
-      "tool-action:context.compact",
       "tool-action:goal.create",
       "tool-action:goal.get",
       "tool-action:goal.update",
@@ -2250,7 +2249,7 @@
     "home": "GRD-8",
     "origin": "amate",
     "state": "current",
-    "note": "パッチ 0552。Anthropic は Claude Code 2.1.280 より古い名乗りのサブスクの求めを Opus 5.5 で断る。vendor/pi-ai/anthropic-cc2280.patch が pi-ai 0.82.0 の要求の側を pi-ai 1.0.2 から移す。上流が 2.1.280 以上を名乗る pi-ai に上げたら、パッチと一緒に退ける。"
+    "note": "Anthropic は Claude Code 2.1.280 より古い名乗りのサブスクの求めを Opus 5.5 で断る。上流が標準の pi-ai 1.10.0 に上げたので、fork の pi-ai の写しとパッチ 0552・0553 は退けた。"
   },
   "REQ-208": {
     "name": "AMATE の本体は、env で決める設定が入っていないとき、決めた既定の値で動く",
@@ -2429,12 +2428,12 @@
     "note": "外部の物×処理の一覧のXO-062。src/api/routes/admin/slack-installation.ts。"
   },
   "REQ-230": {
-    "name": "AI が Slack に絵文字を登録するときは、本人か予備の人の Slack の session だけを使う",
+    "name": "AI が Slack に絵文字を登録するときは、本人の Slack の session だけを使う",
     "level": "medium",
     "parent": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-063。src/connectors/emoji-upload-service.ts。操作の一覧の A-107（POST /v1/emoji）は src/api/routes/emoji.ts の addEmoji で、PRM-976 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401 で断り、監査を書かないことを確かめる。本人か予備の人の session だけを使うことは、この試験は見ない（session の店は何も返さない偽物）。"
+    "note": "外部の物×処理の一覧のXO-063。src/connectors/emoji-upload-service.ts。操作の一覧の A-107（POST /v1/emoji）は src/api/routes/emoji.ts の addEmoji で、PRM-976 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401 で断り、監査を書かないことを確かめる。本人の session だけを使うことは、この試験は見ない（session の店は何も返さない偽物）。"
   },
   "REQ-231": {
     "name": "Slack の入れ込みで、bot の鍵と app の鍵を確かめ、断る文に鍵を出さない",
@@ -3300,11 +3299,12 @@
       "route:POST /v1/web/dictation",
       "route:GET /v1/web/voice",
       "route:PUT /v1/web/voice",
-      "route:POST /v1/web/voice/sessions"
+      "route:POST /v1/web/voice/sessions",
+      "route:POST /v1/web/voice/control"
     ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 cca4ad07e までの取り込みで上流が Web と desktop に広げた（487886a26）。旗 web_voice。道はそれより前からあり、どの業務の節も名指していなかったので、ここで合わせて結んだ。src/voice・plugins/web-ui/src/voice。約束はまだ起こしていない。"
+    "note": "上流 cca4ad07e までの取り込みで上流が Web と desktop に広げた（487886a26）。旗 web_voice。道はそれより前からあり、どの業務の節も名指していなかったので、ここで合わせて結んだ。src/voice・plugins/web-ui/src/voice。声で画面を操作する口（操作の一覧の A-634、POST /v1/web/voice/control）は、上流 cd77a7478a までの取り込みで上流が足した（b8c0ae9616）。その約束は PRM-1364。ほかの道の約束はこの要件にはまだ起こしていない。"
   },
   "REQ-399": {
     "name": "署名と能力の秘密を切り替えるあいだ、前の秘密でも確かめる",
@@ -3500,5 +3500,49 @@
     "origin": "upstream",
     "state": "current",
     "note": "上流 bba5fd088b までの取り込みで上流が足した（afd6ee6f58）。操作の一覧の A-619（GET /v1/web/shared-meetings）。src/api/routes/meetings.ts の sharedMeetings。上流に試験が無かったので、AMATE が test/agent-meetings-route.test.ts に道を portal の署名で呼ぶ試験を足した。録音の機能の旗が切れた人に 404 meetings_disabled を返すことは試験が無く、約束にしていない。約束の origin は amate。"
+  },
+  "REQ-427": {
+    "name": "見張り（watcher）は、持ち主が認めた元だけを持ち主の資格で読み、認めた範囲の外では動かず、取り消しや会員の外れで止まる",
+    "level": "medium",
+    "parent": "REQ-44",
+    "surfaces": ["route:GET /v1/watchers", "route:POST /v1/watchers", "trigger:Watcher"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cd77a7478a までの取り込みで上流が足した（7997f2ab99）。操作の一覧の A-628（GET /v1/watchers）と A-629（POST /v1/watchers）。src/api/routes/watchers.ts の manage。約束は上流の試験 test/watchers.test.ts が持つ。グループの範囲と、同僚の許しでの見張りは、メールは持ち主だけが使うという fork の決まりで断る（パッチ 0886、約束 PRM-1370）。"
+  },
+  "REQ-428": {
+    "name": "外のアプリの知らせ（Gmail・Composio）は、署名の合うものだけを受け、合う見張りを起こすだけで、知らせの本文を AI に渡さない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "surfaces": [
+      "route:POST /v1/gmail/push",
+      "route:POST /v1/composio/push",
+      "plugin-route:chassis POST /v1/composio/push",
+      "plugin-route:chassis POST /v1/gmail/push",
+      "plugin-route:portal POST <INBOX_PUSH.path>",
+      "plugin-route:portal POST <APP_PUSH.path>",
+      "env:COMPOSIO_WEBHOOK_SECRET"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cd77a7478a までの取り込みで上流が足した（7997f2ab99）。操作の一覧の A-630（POST /v1/gmail/push）と A-631（POST /v1/composio/push）。src/api/routes/gmail-push.ts の receivePush と plugins/chassis/src/inbox-push.ts。約束は上流の試験 test/watchers.test.ts と plugins/portal/test/router.test.ts が持つ。本文を渡さないことを見ているのは Composio の知らせだけ。約束の origin は amate。"
+  },
+  "REQ-429": {
+    "name": "bot との主な会話は、片付けるとそれより前の発言が画面とモデルの文脈から外れ、開いた目標があるあいだは片付けられない",
+    "level": "medium",
+    "parent": "REQ-42",
+    "surfaces": ["route:POST /v1/sessions/:id/clear"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cd77a7478a までの取り込みで上流が足した（9b09e4c12e）。操作の一覧の A-632（POST /v1/sessions/:id/clear）。src/api/routes/surface.ts の clearMainChat。約束は上流の試験 test/main-chat.test.ts が持つ。約束の origin は amate。"
+  },
+  "REQ-430": {
+    "name": "会話の末尾の下見は、参加している人にだけ返す",
+    "level": "medium",
+    "parent": "REQ-42",
+    "surfaces": ["route:GET /v1/sessions/tails"],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 cd77a7478a までの取り込みで上流が足した（20941cb254）。操作の一覧の A-633（GET /v1/sessions/tails）。src/api/routes/surface.ts の sessionTails。約束は上流の試験 test/session-metadata-authz.test.ts が持つ。道そのものの 400 はこの試験では見ていない。約束の origin は amate。"
   }
 }
