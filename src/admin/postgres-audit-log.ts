@@ -1,14 +1,16 @@
+import { hash } from "node:crypto";
 import { createPgPool } from "../persistence/pg-pool.ts";
 import type { ScopeId } from "../types.ts";
 import { UUID } from "../sessions/items.ts";
 import { principalLinks } from "../directory/person-refs.ts";
-import type { AuditEvent, AuditLog } from "../audit/audit-log.ts";
+import type { AuditEvent, AuditLog, AuditQuery } from "../audit/audit-log.ts";
 import type { Tenant } from "../tenants/context.ts";
 import type { ErrorLog } from "./error-log.ts";
 import { errMessage } from "../util/errors.ts";
 import { retrying } from "../util/async.ts";
 import { pgTextSafe } from "../util/text.ts";
 import { likeContains } from "../persistence/like.ts";
+import { decryptSecret, deriveConnectorKey, encryptSecret } from "../connectors/connector-client-store.ts";
 
 function rowToEvent(r: Record<string, unknown>): AuditEvent {
   return {
@@ -31,7 +33,51 @@ function optionalText(v: string | undefined): string | null {
   return v == null ? null : pgTextSafe(v);
 }
 
-export function createPostgresAuditLog(connectionString: string, errors?: ErrorLog): AuditLog {
+export const AUDIT_FILTERED_LIMIT = 2000;
+
+function auditConditions(
+  params: unknown[],
+  { scopeLabel, principalId, action, since, until, resourceContains }: Omit<AuditQuery, "limit" | "runIds">,
+): string[] {
+  const conds: string[] = [];
+  if (scopeLabel !== undefined) {
+    const userId = scopeLabel.startsWith("personal:") ? scopeLabel.slice("personal:".length) : "";
+    params.push(scopeLabel);
+    const n = params.length;
+    if (principalLinks() && UUID.test(userId)) {
+      params.push(userId);
+      conds.push(
+        `(scope_label = $${n} OR lower(scope_label) IN (SELECT 'personal:' || lower(l.alias_id) FROM user_links l WHERE l.tenant_id = $1 AND l.user_id = $${n + 1}::uuid))`,
+      );
+    } else {
+      conds.push(`scope_label = $${n}`);
+    }
+  }
+  if (principalId !== undefined) {
+    params.push(principalId);
+    conds.push(`principal_id = $${params.length}`);
+  }
+  if (action !== undefined) {
+    const one = typeof action === "string" ? action : action[0]!;
+    params.push(one.endsWith(".") ? `${one}%` : one);
+    conds.push(one.endsWith(".") ? `action LIKE $${params.length}` : `action = $${params.length}`);
+  }
+  if (since !== undefined) {
+    params.push(since);
+    conds.push(`at >= $${params.length}`);
+  }
+  if (until !== undefined) {
+    params.push(until);
+    conds.push(`at <= $${params.length}`);
+  }
+  if (resourceContains !== undefined) {
+    params.push(likeContains(resourceContains));
+    conds.push(`resource LIKE $${params.length} ESCAPE '\\'`);
+  }
+  return conds;
+}
+
+export function createPostgresAuditLog(connectionString: string, cursorSecret?: string, errors?: ErrorLog) {
   const pg = createPgPool(connectionString);
 
   const pendingWrites = new Set<Promise<void>>();
@@ -118,41 +164,10 @@ export function createPostgresAuditLog(connectionString: string, errors?: ErrorL
           .slice(0, limit);
       }
       const params: unknown[] = [tenant.id];
-      const conds: string[] = ["tenant_id = $1"];
-      if (scopeLabel !== undefined) {
-        const userId = scopeLabel.startsWith("personal:") ? scopeLabel.slice("personal:".length) : "";
-        params.push(scopeLabel);
-        const n = params.length;
-        if (principalLinks() && UUID.test(userId)) {
-          params.push(userId);
-          conds.push(
-            `(scope_label = $${n} OR lower(scope_label) IN (SELECT 'personal:' || lower(l.alias_id) FROM user_links l WHERE l.tenant_id = $1 AND l.user_id = $${n + 1}::uuid))`,
-          );
-        } else {
-          conds.push(`scope_label = $${n}`);
-        }
-      }
-      if (principalId !== undefined) {
-        params.push(principalId);
-        conds.push(`principal_id = $${params.length}`);
-      }
-      if (action !== undefined) {
-        const one = typeof action === "string" ? action : action[0]!;
-        params.push(one.endsWith(".") ? `${one}%` : one);
-        conds.push(one.endsWith(".") ? `action LIKE $${params.length}` : `action = $${params.length}`);
-      }
-      if (since !== undefined) {
-        params.push(since);
-        conds.push(`at >= $${params.length}`);
-      }
-      if (until !== undefined) {
-        params.push(until);
-        conds.push(`at <= $${params.length}`);
-      }
-      if (resourceContains !== undefined) {
-        params.push(likeContains(resourceContains));
-        conds.push(`resource LIKE $${params.length} ESCAPE '\\'`);
-      }
+      const conds = [
+        "tenant_id = $1",
+        ...auditConditions(params, { scopeLabel, principalId, action, since, until, resourceContains }),
+      ];
       if (runIds !== undefined) {
         params.push([...runIds]);
         conds.push(`safe_json(replace(detail, '\\u0000', ''))->>'runId' = ANY($${params.length})`);
@@ -167,5 +182,46 @@ export function createPostgresAuditLog(connectionString: string, errors?: ErrorL
       return rows.map(rowToEvent);
     },
   };
-  return log;
+  async function resourcePage(
+    tenant: Tenant,
+    { limit, resourceContains, action, ...span }: Omit<AuditQuery, "runIds">,
+    cursor: string | null,
+  ) {
+    if (!cursorSecret) throw new Error("Missing audit cursor key");
+    const query = hash("sha256", JSON.stringify([tenant.id, resourceContains, action, span]));
+    const key = deriveConnectorKey(cursorSecret, `audit-cursor:${query}`);
+    let before: string[] = [];
+    if (cursor !== null) {
+      if (!cursor.startsWith("v2:")) return null;
+      try {
+        before = decryptSecret(cursor, key).split("~");
+      } catch {
+        return null;
+      }
+    }
+    await Promise.allSettled(pendingWrites);
+    const params: unknown[] = [tenant.id, before[0], before[1], AUDIT_FILTERED_LIMIT + 1, limit + 1];
+    const scanned = [
+      "tenant_id = $1",
+      "($2::bigint IS NULL OR (at, id) <= ($2, $3))",
+      ...auditConditions(params, span),
+    ];
+    const matched = auditConditions(params, { action, resourceContains }).join(" AND ") || "TRUE";
+    const rows = await pg.forTenant(tenant).q(
+      `SELECT * FROM (
+         SELECT id, ${COLS}, row_number() OVER (ORDER BY at DESC, id DESC) AS pos
+         FROM audit_log WHERE ${scanned.join(" AND ")}
+         ORDER BY at DESC, id DESC LIMIT $4
+       ) page WHERE pos = $4 OR (${matched})
+       ORDER BY at DESC, id DESC LIMIT $5`,
+      params,
+    );
+    const next = rows.at(-1);
+    const more = next && (rows.length > limit || Number(next.pos) > AUDIT_FILTERED_LIMIT);
+    return {
+      events: (more ? rows.slice(0, -1) : rows).map(rowToEvent),
+      nextCursor: more ? encryptSecret(`${next.at}~${next.id}`, key) : undefined,
+    };
+  }
+  return { ...log, resourcePage };
 }

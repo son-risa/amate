@@ -3,6 +3,7 @@ import type { LoopItem, LoopSourcePayload } from "../types.ts";
 import { GmailApiError, gmailApi } from "../../connectors/gmail-api.ts";
 import { errMessage } from "../../util/errors.ts";
 import { isDotSegment } from "../../util/paths.ts";
+import { isObj } from "../../util/objects.ts";
 import { isSentChat } from "../ledger-view.ts";
 import {
   accountTypeField,
@@ -10,7 +11,6 @@ import {
   clip,
   clipOpt,
   draftOf,
-  isObj,
   parseCommonFields,
   parseReplyDraft,
   tokenForAccount,

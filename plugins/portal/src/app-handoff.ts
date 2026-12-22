@@ -4,7 +4,7 @@ import { LRUCache } from "lru-cache";
 import { signedHeaders, withSourceAuthNonce } from "../../chassis/src/core-client.ts";
 import { isTenantId } from "../../chassis/src/tenant.ts";
 import { htmlLang, translatorFor, type Translate } from "./i18n.ts";
-import { open, seal } from "./session.ts";
+import { open, seal } from "../../chassis/src/sealed.ts";
 
 interface AppTarget {
   tenant: string;

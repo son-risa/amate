@@ -45,7 +45,7 @@ function withoutMessageId(prompt: string | undefined) {
 
 async function sharedChat(label: string) {
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), `group-chat-speakers-${label}-`)) }));
-  await built.app.upsertDirectory([
+  await built.app.upsertDirectory(testTenant, [
     { principalId: "owner", displayName: "Owner", type: "internal" },
     { principalId: "member", displayName: "Name member", type: "internal" },
   ]);
@@ -197,6 +197,7 @@ test("a message another member puts into a running turn without a request still 
 test("a reader of a public channel who puts a message into its running turn is recorded under their directory name", async () => {
   const { built } = await sharedChat("channel-steer");
   await built.directory.replaceChannels(
+    testTenant,
     [{ channelId: "C-open", name: "open", isPrivate: false }],
     [{ channelId: "C-open", principalId: "owner" }],
   );
@@ -244,11 +245,12 @@ test("an ambient wake beside a live ambient run someone asked for is not recorde
     await settle(async () => (await built.runs.activeForThread(thread)) !== null);
     return built.runs.activeForThread(thread);
   };
-  await built.directory.replace([
+  await built.directory.replace(testTenant, [
     { principalId: "alice@acme.com", displayName: "Alice", type: "internal", slackId: "U1" },
     { principalId: "bob@acme.com", displayName: "Bob", type: "internal", slackId: "U2" },
   ]);
   await built.directory.replaceChannels(
+    testTenant,
     [{ channelId: container, name: "asked", isPrivate: false }],
     [
       { channelId: container, principalId: "alice@acme.com" },

@@ -1,6 +1,7 @@
 # env reads and env helper calls whose key is no string the layer gate can read (file, then the read or call with spaces removed), one per line, a read repeated in one file listed once per time. A helper is a function called by its own name or the get of core's SecretSource. A call that hands a helper function on as an argument is listed as that call, because the callee reads names taken from config, not from the code (sandboxCoreEnv reads the names in sandbox.secretEnv).
 # The setting rows hold only names the gate can read, so a read here can bring in a name no row holds. Empty is the goal: read by a literal or a listed constant, and drop its line here. test/setting-rows.test.ts holds it.
 cli/src/backends/aws.ts deploymentSecretValue(secret.name,values.get(secret.name))
+cli/src/backends/dev-ci.ts process.env[key]
 cli/src/backends/docker.ts deploymentSecretValue(name,values.get(name))
 cli/src/backends/docker.ts deploymentSecretValue(secret.name,fileValue)
 cli/src/backends/docker.ts sandboxCoreEnv(config,lookup)
@@ -21,6 +22,8 @@ cli/src/secrets.ts deploymentSecretValue(secret.name,values.get(secret.name))
 cli/src/services.ts env[hostasDeclaredServiceName]
 cli/src/services.ts env[s]
 cli/src/services.ts env[service]
+src/connectors/gmail-watch.ts materialized.env[0]
+src/connectors/gmail-watch.ts materialized.env[0]
 src/connectors/oauth.ts secrets.get(p.clientIdEnv)
 src/connectors/oauth.ts secrets.get(p.clientSecretEnv)
 src/credentials/connector-token.ts secrets.get(envKey(host,principalId))

@@ -429,7 +429,12 @@ function openWebhook(w: WebhookView, opts: { push?: boolean; editing?: WebhookEd
               ? html`<button class="btn danger" @click=${() => void setWebhookEnabled(w.id, false)}>
                   ${t("Disable")}
                 </button>`
-              : html`<button class="btn" @click=${() => void setWebhookEnabled(w.id, true)}>${t("Re-enable")}</button>`
+              : nothing
+          }
+          ${
+            !w.enabled && w.canEdit
+              ? html`<button class="btn" @click=${() => void setWebhookEnabled(w.id, true)}>${t("Re-enable")}</button>`
+              : nothing
           }
         </div>
       </div>
@@ -439,7 +444,7 @@ function openWebhook(w: WebhookView, opts: { push?: boolean; editing?: WebhookEd
   appState.mainEl.replaceChildren(host);
   if (editingTitle) host.querySelector<HTMLInputElement>('.cron-title-form input[name="title"]')?.focus();
   else if (opts.editing) host.querySelector<HTMLTextAreaElement>(`textarea[name="${opts.editing}"]`)?.focus();
-  void loadWebhookEvents(w.id, eventsHost);
+  if (w.canEdit) void loadWebhookEvents(w.id, eventsHost);
 }
 
 interface WebhookEventView {

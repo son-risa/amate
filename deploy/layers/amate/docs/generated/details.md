@@ -145,7 +145,7 @@
 - RD-189: AMATE を入れ替えた後に送り直すときは、Slack にもう出ている返事と作業中の表示を、投稿に付けた目印で見つけて書き換え、返事をもう 1 つ出さず、添えたファイルも出し直さず、返事が空なら作業中の表示を消す（A-222・A-226・A-311）
 - RD-190: AI の投稿の中の @here・@channel・@everyone の呼び出しは、コードの中を除いて、だれも呼ばない文字に変えられ、名簿に here という名前の人がいても呼ばない（A-222・A-309）
 - RD-191: AI の投稿の @名前 は名簿にある人だけを呼び、メールのアドレス・URL・コードの中の @ では呼ばず、Slack の投稿を引いて書くときは、その中の呼び出しを名前の文字に変えて呼ばない（A-222・A-309）
-- RD-192: AI が頼まれて送る先は、社内の人への DM ならだれでもよく、だれでも入れるチャンネルは社内の人ならだれの頼みでもよく、プライベートチャンネルとグループ DM は頼んだ人が入っているときだけで、AMATE の名簿で見分けられない人の頼みは断られる（A-063）
+- RD-192: AI が頼まれて送る先は、社内の人への DM ならだれでもよく、だれでも入れるチャンネルは社内の人ならだれの頼みでもよく、プライベートチャンネルとグループ DM は頼んだ人が入っているときだけで、AMATE の名簿で見分けられない人がプライベートチャンネルへ頼むと、本人を確かめられないという理由で断られる（A-063）
 - RD-193: サインインのリンクと、リンクを開いた後に AMATE の画面が受け取る引き換えの番号（サインインを終えるのに使う番号）は 1 度だけ使え、使い回したもの・期限の切れたものは断られ、書き換えた引き換えの番号も断られ、リンクは AMATE の 2 つの台にまたがっても 2 度は使えず、リンクを使ったと記録できないときは、AMATE はサインインを止める（S-048）
 - RD-194: サインインのリンクは、サインインを許すメールの一覧に書いたメールの人・一覧に書いたドメインのメールの人・招待した人にだけ送られ、ほかの人には送られず、リンクを送ったと伝える画面は、許した人にもほかの人にも同じに見える（S-024・S-025）
 - RD-195: サインインを始めた画面だけが知る合言葉が無いか合わないとき、合言葉の確かめ方が plain の頼みのとき、サインインの仕組みに登録していない画面が頼んだとき、登録と違う戻り先か合わない秘密の値を送ったときは、サインインは終わらず、合言葉が合わなかった引き換えの番号はもう使えず、署名を書き換えたサインインの結果は、サインインの仕組みが公開する鍵で確かめると本物と認められない（A-433）
@@ -168,7 +168,7 @@
 - RD-213: 組織のモデルの鍵を登録できるのは管理者だけで、登録した鍵は答えにも鍵の状態の一覧にも出ず、保存した記録には暗号にして残り、同じ記録を読むほかの台でも使え、提供元が断る鍵に替えようとすると前の鍵が残り、管理者が消すと、AMATE の設定に書いた鍵にも戻らない（A-194・A-195・A-196・A-245・S-621）
 - RD-214: 管理者が足す提供元（組織が自分で用意した、AI のモデルの口）の一覧を見られるのは管理者だけで、鍵は答えにも提供元の一覧にも出ずに暗号にして保存され、管理者が確かめずに登録すると明示したときを除き、提供元が断る鍵では登録できず、消すとその提供元のモデルは使えなくなる（A-075・A-076・A-077・S-462・S-592・S-622）
 - RD-215: 本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない（S-592）
-- RD-216: 本人のモデルの鍵は人ごと・提供元ごとに保存され、ほかの人は読めず、同じグループの会話でも、モデルを選ぶ一覧には、一覧を開いた人の本人のモデルの鍵で使えるモデルだけが出て、組織が外したモデルは出ず、選んでも断られる（S-589）
+- RD-216: 本人のモデルの鍵は人ごと・提供元ごとに保存され、ほかの人は読めず、同じグループの会話でも、モデルを選ぶ一覧には、一覧を開いた人の本人のモデルの鍵で使えるモデルだけが出て、組織が外したモデルは出ず、選んでも断られる（S-589・S-616）
 - RD-217: 個人のアプリ（1 人が持ち主のアプリ）は、持ち主と、持ち主が共有した人と、共有したチャンネルかグループの名簿に今いる人だけが開け、共有を外すと、その人は開けなくなり、組織のアプリ（組織が持ち主のアプリ）と組織に共有したアプリは、組織のだれでも開け、だれからか分からない求めは、どのアプリも開けない（A-086・A-089・A-090）
 - RD-218: 自分が開けるアプリの一覧には、自分のアプリと、自分に共有されたアプリだけが出て、アプリの記録（ログ）と、AI がアプリの画面を読み取る求めは、そのアプリを開ける人にだけ答え、開けない人には、無いアプリと同じ答えを返し、だれからか分からない求めには答えない（A-083・A-085・A-087・A-089）
 - RD-219: アプリ自身のアドレス（アプリごとに名前の付いたアドレス）で開くと、サインインしていない人はサインインの画面に送られ、偽のサインインはサインインしていないものとして扱われ、サインインした人でも、共有されていない人は断られ、組織に共有したアプリは組織の人だけが開け、組織の外の来客と組織を離れた人は開けず、前の共有のリンクに付けた印だけでは開けず、サインインなしで開けるようにしたアプリでは、開く人の名前はアプリに渡らず、組織の外への共有を止めると、そのアプリにもサインインが要り、サインインの設定が無いときは、だれも入れない（A-090・A-449）
@@ -220,7 +220,7 @@
 - RD-266: 入れ替えの後の点検は、AI との会話を、読むだけで覚え書きを残さない形で 1 度始め、AI の返事が決めた文と違うとき、会話を始める求めが失敗を表す答えの番号を返したとき、会話の題名が 60 秒のうちに付かないときは失敗し、60 秒を過ぎてから付いた題名も失敗と数え、題名を読む求めが止まると打ち切り、題名が付いてから、その会話のエラーの一覧を確かめ、成功しても失敗しても、点検のために作った会話をしまう（会話の一覧から外す）（A-111・A-265・A-272・A-337・A-466）
 - RD-267: 動いている版の点検の求め（入れ替えの手順が、新しい版の AMATE の本体に、AI との会話を試させる求め）は、点検が済むと application/x-ndjson で ok と求めの番号と答えた版（deploymentId）をそのまま返し、同じ求めの番号の 2 度目は 409 で断り、求めた側がつながりを切っても点検を 1 つしか動かさず（その間の次の求めは 409）、点検の途中で新しい版が追い越すと deployment_smoke_superseded と答え、点検が失敗すると deployment_smoke_failed と答えて失敗の生の文を答えに載せない（A-099）
 - RD-268: 準備の問い合わせは、DB が問い合わせに答えるときは、受けられると答え、確かめる先が失敗すると、失敗の文を載せずに受けられないと答え、確かめる先が戻ると、前の答えを使わずに確かめ直して受けられると答え、確かめる先が止まったときと、DB とのつながりの手続きに相手が答えないときは、2 秒のうちに受けられないと答えて、確かめるのをやめ、作りかけのつながりを残さず、DB への SQL 文が止まったときと、つながりの束（DB へのつながりをまとめて貸す仕組み）を使い切ったときも、受けられないと答えてつながりを残さず、その間も、生きているかの問い合わせは DB に触れずにすぐ答える（A-133・A-446）
-- RD-269: 起こすときに、設定と人の記録の読み込みが失敗すると、AMATE の本体は、どちらの読み込みかを名指してログに書き、読み込みをはっきり求めた所には、何度求めても同じ失敗を返し、DB は最初に使った組織のものと記録され、ほかの組織の本体は、その DB の読み込みを断る（S-592）
+- RD-269: 起こすときに、設定と人の記録の読み込みが失敗すると、AMATE の本体は、どちらの読み込みかを名指してログに書き、読み込みをはっきり求めた所には、何度求めても同じ失敗を返し、DB は最初に使った組織のものと記録され、ほかの組織の本体は、その DB の読み込みを断る（S-592・S-603）
 - RD-270: 用途ごとの AI の設定（定期実行と、AI が仕事を分けて渡す下の AI に、それぞれ選んだ、AI を動かす仕組みとモデル）は、組織の会話の既定を作らずに、用途ごとに保存され、起こし直した本体が読み戻し、読み戻した値を書き換えても保存した値は変わらず、1 つの用途の設定を消しても、ほかの用途の設定は残る（S-593・S-594）
 - RD-271: 機能の旗は、入れていない範囲では切れていて、入れたチャンネルか人の範囲だけで入り、切ると切れ、組織の範囲で入れると、どの範囲でも入り、廃止した旗の記録が保存先に残っていても、設定できる旗の一覧には出ない（S-607・S-609・S-610）
 - RD-272: 記録を DB の JSON の欄（jsonb: Postgres の、JSON を収める欄）に書くための文は、値の中と値の名前（キー）の中の NUL（値が 0 の文字）を除き、半分に切れた絵文字の片割れを、置き換えたことを表す印の文字（U+FFFD）に変え、正しい文字・値の名前・並び・入れ子は、そのまま書く
@@ -233,11 +233,11 @@
 - RD-279: 同じ求めの番号で子を起こす求めは、同時に送っても、書き込んだ後に書き込みの返事が失われてやり直しても、起こし直した本体から送っても、同じ子にまとまって子を余分に取らず、同じ求めの番号で伝言を送る求めは、同時に送っても同じ伝言にまとまり、どちらの求めも、同じ番号で中身を変えると断り、伝言を渡す途中で起こし直した本体の見回りが前の見回りと重なっても、子の回を 2 度作らず、子を起こす伝言の数と伝言の数が上限に届くと、それを超える求めは断る（A-262・A-323）
 - RD-281: 回を受け持つ側が落ちて受け持ちの時間が切れると、見回りはその回を待ちに戻し、戻す前に古い受け持ちを締め出すので、古い受け持ちの印では受け持ちを延ばせず会話にも書けず（新しい受け持ちの印では書ける）、決まった間隔の見回りは見回りの番を持つ台だけが行い、ほかの台が受け持っている回は動いていると答え、受け持ちの時間が切れた回は動いていると答えず、受け持ちの時間を過ぎた回と、取られた後に待ちに戻されてまだ取り直されていない回は、受け持つ側がいないと答え、受け持ちを延ばすか取り直すとその答えは消え、まだ取られていない回と終わった回は受け持つ側がいないと答えない（S-592）
 - RD-282: 本体の台を止めるとき、回を受け持つ側は、走っている回にすぐ取り消しを伝え（回は利用者の止めと見分けられる）、取り消しに応じた回が終わるまでは回を待ちに戻さず、その間ほかの側はその回を取れず、終わってから失敗の数を増やさずに待ちに戻し、取り消しに応じない回も猶予の後に待ちに戻すが、古い台が抜けるまではだれもその回を取れず、古い受け持ちの印では会話に書くことも回を終えることもできず、次の側がその回を 2 度目の試みとして 1 度だけ続けて終え、戻した後の古い側は、新しい側の受け持ちを戻すことも、回を終えることも失敗にすることもできず、終えかけている回は、終わるのを待ってから止まる（S-592）
-- RD-283: 記録のある会話は空の会話として捨てられず、捨てるのを断られた会話はそのまま残り、記録の無い会話は捨てられ、捨てた会話は読めず、捨てた会話には後から書けず、捨てた会話の記録は 1 行も残らない
+- RD-283: 記録のある会話は空の会話として捨てられず、捨てるのを断られた会話はそのまま残り、記録の無い会話は捨てられ、捨てた会話は読めず、捨てた会話には後から書けず、捨てた会話の記録は 1 行も残らない（A-384）
 - RD-284: 終わった回の返事は、その場で送れたと記録された返事のほかは、送り出しを待つ列に入り、列に入らないまま終わった回は、見回りが、終わってから決まった待ちの時間を過ぎたものを、取りこぼさずに列に入れ、すでに列にある回と、その場で送れた回と、返事の無い回は入れ直さず、2 度目の見回りは何も入れない（A-079・A-080・A-226）
 - RD-285: やり直しの回数を使い切って失敗で終わった回は、その回の会話に失敗の知らせを 1 つだけ残し（2 度目は書かない）、帯にも回の終わりの印を 1 つだけ書き、回の中ですでに失敗を書いた会話と、Web の画面へ送る所がすでに失敗を書いた会話には書き足さず、成功した回は何も書かず、Slack の会話では、会話に残すのと別に、失敗の知らせを送り出しの列に 1 つ入れる（A-222・A-226）
 - RD-286: 会話の状態の知らせ（会話が動いている・承認を待っている・手が空いた、を見ている画面に伝える知らせ）は、1 つの回では、動いているの後に 1 度だけ手が空いたと伝え、同じ会話にまだ待っている回があるうちは、先の回が終わっても手が空いたと伝えず、最後の回が終わってから伝え、失敗で終わった回でも、保存した記録に、まだ決まっていない承認が残っていれば承認を待っていると伝え、知らせには会話の番号と、回が終わった時として保存した時を付ける（A-249）
-- RD-287: 会話の裏の仕事（会話から起こした処理と見張り）の中身は、その会話の参加者にだけ見え、参加していない人と無い会話には、会話が有るかどうかも分からない形で何も返さず、処理の出力は、処理を起こした会話から参加者が読むときだけ返り、同じ持ち主の別の会話からは読めず、参加していない人と無い処理には何も返さず、会話を枝分かれさせる（fork: それまでの発言を持った、別の新しい会話を作る）のは参加者だけで、参加していない人と無い会話には作らず、Web の画面の口は、回の様子を尋ねる求めに、本人の署名をそのまま付けて AMATE の本体に渡し、本体が無いと答えた回は無いと答える（A-251・A-252・S-592）
+- RD-287: 会話の裏の仕事（会話から起こした処理と見張り）の中身は、その会話の参加者にだけ見え、参加していない人と無い会話には、会話が有るかどうかも分からない形で何も返さず、処理の出力は、処理を起こした会話から参加者が読むときだけ返り、同じ持ち主の別の会話からは読めず、参加していない人と無い処理には何も返さず、会話を枝分かれさせる（fork: それまでの発言を持った、別の新しい会話を作る）のは参加者だけで、参加していない人と無い会話には作らない（A-251・A-252・S-592）
 - RD-293: 確かめた、走っている回の話し手は、範囲の名簿の保存が追いついていなくても、その回の範囲のメンバーとして扱われ（名前の大文字と小文字が違っても）、同じ範囲のほかの人と、ほかの範囲と、確かめていない回は、名簿の保存がメンバーでないと答えればメンバーでない（A-100・A-103）
 - RD-297: 見張りを外せるのは、その見張りの持ち主の範囲からの求めだけで、ほかの持ち主の見張りは外れずに残り、止めた見張りは、7 日を過ぎると消え、期限・最後に起きた時・作った時のどれもが、消えるまでの 7 日の起点になり、止めていない見張りと、7 日の内の見張りと、消す前にまた動かし始めた見張りは消えない（A-022）
 - RD-302: 個人の持ち物（ファイルなど）に付けた共有の許しは、持ち主でない人や組織の管理者の求めでは外れずに残り、持ち主の求めで外れる。組織の持ち物に付けた許しは、組織の管理者の求めで足し外しでき、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない人の足す・外す・置き換える求めは断られて許しは残る。チームの持ち物の許しは、そのチームの人が足せ、チームの外の人は足すことも外すこともできず、組織の管理者は外せる。ペルソナの持ち物の許しは、そのペルソナに書ける人が足せ、読むだけの人は足すことも外すこともできず、組織の管理者は外せる。運用の署名だけの POST /v1/grants・POST /v1/grants/revoke は 404 を返し、許しは増えも減りもしない（A-090）
@@ -270,7 +270,7 @@
 - RD-355: 見張りが起こすときの出力は、囲いを破って指示にならない（A-416・A-418）
 - RD-356: パックを扱えるのは管理者だけで、管理者がパックを扱うと、監査の記録に残る（A-278）
 - RD-357: 群れの根の会話（群れを起こした会話）は停止できず、子は自分と自分の下の子しか操れず、群れの Web の画面の口は、群れを見る求めと子を操る求めだけを、本人の署名を付けて AMATE の本体に渡し、子を起こす求めと伝言を送る求めと子の文脈を変える求めは、本体に渡さずに断る（A-262）
-- RD-358: 運用者が群れを切ると（SWARMS_ENABLED=false。ほかの裏の仕事は切れず、true と false のほかの値は設定を読むときに断る）、群れの伝言の回と、群れの子の会話への人の回は、モデルを呼ばずに 1 度で失敗して終わり、群れの伝言の回は、会話に失敗の知らせを書かず、送り出しも作らない（S-455・S-592）
+- RD-358: 運用者が群れを切ると（SWARMS_ENABLED=false。ほかの裏の仕事は切れず、入り切りとして読めない値は設定を読むときに断る）、群れの伝言の回と、群れの子の会話への人の回は、モデルを呼ばずに 1 度で失敗して終わり、群れの伝言の回は、会話に失敗の知らせを書かず、送り出しも作らない（S-455・S-592）
 - RD-359: エージェントは、人の Outlook の予定表にメールブローカー経由でだけ届き、その人自身の予定表への予定の追加は参加者なしの場合に限り、変えるのは、参加者のいない、その人が主催する 1 回限りの予定だけなので、招待・招待への返事・削除・他人の予定表への書き込みは出ていかない（A-178・A-587）
 - RD-360: 送信済みのタブが出す Outlook の送信済みアイテムは、サインインした人自身のものであり、その読み取りが失敗したときは、提供元と Graph のエラーコードつきで記録する（A-049・S-601）
 - RD-361: Web UI のサイドバーと設定にある、サインインした人の名前（メール）は、日本語では全角括弧を使う
@@ -311,10 +311,10 @@
 - RD-465: Slack の bot のチャンネル一覧が、既知のチャンネルを非公開と印付けて名前を変えたとき、ディレクトリはそのチャンネルを非公開として保存して新しい名前を押し出し、一覧が公開と示せば再び公開として保存する。そのチャンネルの強制同期がメンバーを一覧できないときは、保存されたメンバーを消し、部屋とその公開範囲は残す。全体の更新がチャンネルを一覧できないときは、保存された公開範囲を残し、後の全体の更新がチャンネルを無事に一覧し、そのチャンネルがないときは、その公開範囲とメンバーを取り除く（A-100・A-103・A-509）
 - RD-466: Slack は、DM のトピックを bot ユーザーが書いたときに消し、プロセスごとに各 DM を 1 度だけ訪れ、人が書いたトピックは残し、Slack が消すことを断ったときは次の回にやり直し、消せた後は DM に触れない
 - RD-467: チャンネルの見出しを整える処理は、Slack が is_ext_shared または is_mpim と報告する会話では、見出しを作るよう頼まれても、Slack への書き込みも pins.list の呼び出しも行わない。findHeaderPin は、bot ユーザーが書いた固定された見出しの形のメッセージを返し、別の bot ユーザー id には何も返さず、固定した見出しを切ると、bot の固定した見出しは固定を外して削除し、何も投稿しない（A-026・A-027・S-586・S-617）
-- RD-468: downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 や 302 の答え、添付の上限を 1 バイト超える Content-Length を断る（A-303）
+- RD-468: downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 の答え、添付の上限を 1 バイト超える Content-Length を断る（A-303）
 - RD-469: https の設定 URL を持つ管理された配備で、人の回に Slack の履歴のレート制限が出たとき、チャンネル C1 か G1 ではその人に一時的な通知を送り、メールで与えられた依頼者は Slack のユーザーに引いて調べ、DM D1 ではその回のスレッドに通常のメッセージを送る。http の設定 URL とレート制限以外のエラーは何も送らない。1 つのチャンネルと人には 60 秒以内に通知が 1 つで、人が id で与えられてもメールで与えられても同じであり、別の人やチャンネルには自分の通知があり、60 秒後には再び通知がある。明示的な Slack の読み取りの道具は、その回の送り先と依頼者を、人の回に限って通知の受け手として渡し、周囲の回や自動化の回には渡さない（A-308・A-310）
-- RD-471: Slack の bot トークンがないとき、管理者の GET /v1/admin/slack-emoji は、Slack プラグインが絵文字のカタログを公開するまで 404 not_configured を返し、その後は公開されたカスタム絵文字と 1000 を超える標準の絵文字を伴って 200 を返す（A-295）
-- RD-472: Slack の絵文字のアップローダーは、代わりのアカウントが設定されていても求めた人が保存した Slack のブラウザのセッションを使い、なければ SLACK_EMOJI_FALLBACK_PRINCIPAL のアカウントの保存したセッションを使う。どちらもなければ、あなたの Slack のセッションがないと答え、求めを出さない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない（A-107・A-540・S-401）
+- RD-471: Slack の bot トークンがないとき、管理者の GET /v1/admin/slack-emoji は、Slack プラグインが絵文字のカタログを公開するまで 404 not_configured を返し、その後は公開されたカスタム絵文字と 1000 を超える標準の絵文字を伴って 200 を返す（A-295・S-604）
+- RD-472: Slack の絵文字のアップローダーは、求めた人自身が保存した Slack のブラウザのセッションだけを使う。なければ、あなたの Slack のセッションがないと答え、求めを出さず、ほかの人のセッションも使わない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない（A-107・A-540）
 - RD-473: Slack の導入の検証は、retry-after 30 の 429 の答えを、30 秒後に試し直すことと既存の接続は変わっていないことを述べて断る。auth.test が成功し app レベルのトークンが missing_scope を返すときは、App レベルのトークンに connections:write が要ると述べ、token_revoked のときは、トークンの文面を出さずに、Bot トークンが断られたので現在のトークンをコピーするよう述べる。別々のアプリの bot と Socket Mode のトークンを持つ管理者の PUT /v1/admin/slack-installation は、別の Slack アプリを名指して 400 を返し、導入を保存しない（A-297）
 - RD-474: POST /v1/composio/slack/reply は、なりすましたセッションに、提供元の呼び出しなしで 403 を返す。alice の Composio の Slack 接続 ca_alice を通して、求めがチャンネル CATTACK とアカウント ca_other を名指しても、チャンネル C123 のスレッド 123.456（セッション自身のスレッド）に as_user true で chat.postMessage を投稿し、conversations.info が channel_not_found を返すときは、投稿せずに 403 を返す。alice 自身の Slack のユーザートークン alice-user では、求めがチャンネル COTHER を名指しても、そのトークンで C123 のスレッド 123.456 に as_user true で chat.postMessage を投稿し、auth.test が bot_id B123、user UOTHER、team TOTHER を返すときは、chat.postMessage なしで 409 を返す（A-033）
 - RD-475: POST /v1/composio/twitter/media は、ブラウザのセッション、能力のない求め、古い回のリースの能力に、提供元の呼び出しなしで 403 を返す。alice の ACTIVE な twitter 接続 ca_alice と PNG については、その接続で Composio のプロキシを通して api.x.com/2/media/upload に、initialize（media_type image/png、バイト数、media_category tweet_image）、segment_index 0 の append、finalize を送り、メディア id 1001、image/png、バイト数、86400 を伴って 200 を返し、composio.twitter_media.started に続いて composio.twitter_media.completed を監査する。5 MB の画像は、segment 0、1、2 として append される。アカウントの検索だけの後に、アカウントが別の id である、EXPIRED か無効である、gmail の接続である、検索の間に回が終わったときは、403 を返す。endpoint や user_id を足す本文は 400、GIF は 415 を、提供元の呼び出しなしで返す。initialize の後に回が終わると、append せずに 403 inactive_run を返す。X の 403 は、providerStatus 403、詳細 Missing media.write、X をつなぎ直す旨のメッセージを伴って 502 を返し、started に続いて composio.twitter_media.failed を監査し、詳細が Composio の鍵を名指す X の 400 は、providerStatus 400 とその鍵を除いた詳細を伴って 502 を返す（A-037・A-518）
@@ -417,8 +417,8 @@
 - RD-579: U1 がスキル S1 を受け手 carol に移す control.shareArtifact は、forbidden を返し、何も移さない（A-276）
 - RD-580: 人の権限のない起動は、非公開チャンネル C1 からグループ G9 へのスキル CM、U1 の個人の範囲からチャンネル C1 へのスキル S1、チーム alpha のスキル TS から personal:U2 への移動を、断って何も動かさず、CM と S1 には forbidden を返す。人の権限を運ぶ同じ CM と S1 の移動は通る（A-276）
 - RD-581: U2 が webhook を作った後の、U1 の個人の範囲の能力トークンでの GET /v1/webhooks は、持ち主が U1 の webhook だけを一覧する（A-364・A-365）
-- RD-582: U1 が作った webhook への POST /v1/webhooks/:id/disable は、U2 の個人の範囲のトークンに 403 を、U1 のトークンに 200 を返す（A-365・A-367）
-- RD-583: U1 が作った webhook への control.disableWebhook は、U9 に forbidden を返し、U1 には成功する（A-367）
+- RD-582: U1 が作った webhook への POST /v1/webhooks/:id/disable は、組織の管理者の admin-alice の、人の権限つきの個人の範囲のトークンに 403 を返し、U1 のトークンには U1 がその求めを承認した後に 200 を返す（A-365・A-367）
+- RD-583: U1 が作った webhook への control.setWebhookEnabled(id, false) は、承認があっても U9 に forbidden を返し、U1 には成功する（A-367）
 - RD-584: U1 が見られると確かめられない生のチャンネル id C0RAWID99 についての、U1 の能力トークンからの POST /v1/surface-context は、403 を返し、何も保留しない（A-332）
 - RD-585: U1 の能力トークンからの POST /v1/surface-context は、U1 がいない非公開チャンネル warroom に 403 not_visible を返して何も保留せず、その生の id C-SECRET に 403 not_visible を返し、ディレクトリにいない U-ghost への warroom に 403 identity_unverified を返す（A-332）
 - RD-586: 非公開チャンネル warroom の ts 1.0 の POST /v1/surface-file は、メンバーでない U1 に 403 not_visible を返して何も保留せず、メンバーの U-member に 200 を返す（A-334）
@@ -444,7 +444,7 @@
 - RD-607: poll の起動での finish_silently は terminate を返して無言の求めを記録し、surface の道具なしで作られた道具での、poll の起動でない回では、terminate なしで何もしない文を返し、無言の求めを未設定のままにする（A-338）
 - RD-608: サインインなしで、ポータルは /favicon.ico と /favicon.svg に、海賊旗の絵文字を載せた image/svg+xml として 200 を返す。PORTAL_FAVICON_SVG に SVG 文書を設定すると、その両方でそのマークアップを nosniff つきでそのまま返し、「not an svg document」という文を設定すると、/favicon.svg は絵文字を載せる（A-431・S-291・S-292）
 - RD-609: セッションなしで、ポータルは /web-ui/api/sessions?q=1 に /api/sessions?q=1 への 308 を、/web-ui に / への 308 を返す（A-438・A-459）
-- RD-610: サインインなしで、ポータルは GET /share/external/<id>、/share/external/<id>/files/<id>?inline=1、/assets/shared-Abc123.js を、ブラウザの cookie と送られた x-portal-identity ヘッダーを落として、同じ道の Web UI に中継して 200 を返す。GET の /share/internal/<id>、/api/sessions、/src/shared-session.ts、/@fs/etc/passwd、/share/external/<id>/other と、POST の /share/external/<id> は 401 を返し、Web UI に届かない（A-438・A-439・A-441・A-516・A-517）
+- RD-610: サインインなしで、ポータルは GET /share/external/<id>、/share/external/<id>/files/<id>?inline=1、/assets/shared-Abc123.js を、ブラウザの cookie と送られた x-portal-identity ヘッダーを落として、同じ道の Web UI に中継して 200 を返す。GET の /share/internal/<id>、/api/sessions、/src/shared-session.ts、/@fs/etc/passwd、/share/external/<id>/other と、POST の /share/external/<id> は 401 を返し、Web UI に届かない（A-438・A-439・A-441・A-442・A-516・A-517）
 - RD-612: セッションなしで、ポータルは GET /api/sessions に 401 と loginUrl /auth/login を返し、text/html を求める GET / に /auth/login?returnTo=… への 302 を返す（A-459）
 - RD-613: GET /auth/signed-out は、ポータルのセッションがまだあるブラウザに、Still signed in で 409 を返す（A-447）
 - RD-614: セッションなしで、ポータルは GET /idp/authorize?client_id=qm-portal&state=s を /authorize?client_id=qm-portal&state=s として認証ブローカーに中継してそのページを 200 で返し、同一オリジンの POST /idp/authorize を本文を変えずに中継して 200 を返し、同一オリジンの POST /idp/verify を本文を変えずに /verify に中継して 302 を返し、GET /idp/verify?token=abc の 302 をブローカーの location と 2 つの cookie（最初が qm_idp_session=abc）つきで返す。GET の /idp/token、/idp/userinfo、/idp/.well-known/jwks.json、/idp/healthz は 200 で答えず、/idp/verify の PUT や DELETE と同様に、ブローカーに届かない。brokerRouteFor は、GET と POST の /idp/authorize を /authorize に、GET の /idp/verify を /verify に対応づけ、DELETE の /idp/authorize と、GET の /idp/authorize/extra、/idpauthorize、/idp/、/idp、/idp/token、/authorize は何にも対応づけない。Origin https://evil.test、Origin null で fetch メタデータなし、cross-site の fetch メタデータ、same-site の fetch メタデータだけの /idp/authorize への POST と、Origin も fetch メタデータもない /idp/verify への POST は 403 で断り、Origin null と same-origin の fetch メタデータの /idp/authorize への POST は 200 を返す（A-436・A-437・A-443・S-027）
@@ -516,8 +516,8 @@
 - RD-951: 共有の構えが設定されていないチャンネル C1 で作った admin-alice の live のエージェントの能力で呼んだ、url https://brain.alice.example/mcp と clientId alice-qm を名指す PUT /v1/memory/brain は、返答に personal:U1、brain.acme.example、qm-personal、alice を含めずに 403 「ask the agent in a DM」を返し、memory registry の記録は元のままである。メンバーの brain が入った後は、彼女の DM personal:admin-alice で作った live の能力での同じ呼び出しは 200 を返す（A-503・S-574）
 - RD-952: 共有の構えが設定されていないチャンネル C1 で作った admin-alice の live のエージェントの能力で呼んだ DELETE /v1/memory/brain は、返答に personal:U1、brain.acme.example、qm-personal、alice を含めずに 403 「ask the agent in a DM」を返し、memory registry の記録は元のままである。彼女の brain が put された後は、彼女の DM personal:admin-alice で作った live の能力での同じ呼び出しは 200 を返す（A-504・S-574）
 - RD-954: origin https://qm.test の U1 のブラウザのセッションを通して、POST /api/connectors/google/start は、redirect_uri が https://qm.test/v1/connectors/oauth/google/callback の同意 URL つきで principalId U1 を名指して 200 を返し、その state つきのコールバックは、returnTo /s/chat?layout=single には /s/chat?layout=single&connector=google&status=connected へ、https://evil.example/keychain、//evil.example/keychain、/.//evil.example/keychain、/a/..//evil.example、/\evil.example には /keychain?connector=google&status=connected へリダイレクトする。本文に principalId U2 を持つ同じ開始は 403 を返す（A-513・A-514）
-- RD-956: alice の社内向けの共有の GET /share/internal/:token は、bob のブラウザのセッションに、その固定されたスナップショットつきで 200 を返し、ブラウザのセッションもソースの署名もない呼び出しに 401 を返す（A-516）
-- RD-957: GET /share/external/:token は、alice の社外向けの共有に、サインインなしで shared-transcript を載せたページつきの 200 を返し、彼女の社内向けの共有のトークンには、null の shared-transcript つきの 404 を返す（A-441・A-517）
+- RD-956: alice の社内向けの共有の GET /share/internal/:token は、bob のブラウザのセッションに、その固定されたスナップショットつきで 200 を返し、ブラウザのセッションもソースの署名もない呼び出しに 401 を返す（A-454・A-516）
+- RD-957: GET /share/external/:token は、alice の社外向けの共有に、サインインなしで shared-transcript を載せたページつきの 200 を返し、彼女の社内向けの共有のトークンには、null の shared-transcript つきの 404 を返す（A-441・A-454・A-517）
 - RD-960: GET /v1/personas は、U_ALICE の persona Ada への役割を持たない U_DAVE に persona なしで 200 を、Ada を読む U_CAROL に役割 read つきで Ada を一覧して 200 を返す（A-481）
 - RD-961: U_ALICE の persona Ada の GET /v1/personas/:id は、Ada への役割を持たない U_DAVE に 404 not_found を、Ada を読む U_CAROL に Ada と役割 read つきで 200 を返す（A-482）
 - RD-962: POST /v1/personas は、persona を持たない U_EVE に 201 を返し、U_EVE と新しい persona を名指す persona.create の監査の行を 1 つ書く（A-484）
@@ -582,17 +582,17 @@
 - RD-1040: securityScreenEnv は、securityScreen が無ければ SECURITY_SCREEN off、mode の off・observe・enforce だけなら SECURITY_SCREEN をその mode にする。classifier proxy の無い provider と、classifier proxy の無い SECURITY_SCREEN_PROXY_TOKEN の秘密は断る。backend off は SECURITY_SCREEN off として読み、backend model・allPostures・rollout は「retired」で断る。mode enforce と classifier proxy・provider fixture・endpoint、secretEnv.core の SECURITY_SCREEN_PROXY_TOKEN の秘密があると、securityScreenEnv は SECURITY_SCREEN enforce・SECURITY_SCREEN_CLASSIFIER proxy・その provider と endpoint になる。env.core の SECURITY_SCREEN_PROXY_ENDPOINT か SECURITY_SCREEN_PROXY_TOKEN、secretEnv.core の SECURITY_SCREEN_PROXY_ENDPOINT、secretEnv.slack の SECURITY_SCREEN_CLASSIFIER を併せて書いた設定は「managed by securityScreen」で断り、secretEnv.slack の SECURITY_SCREEN_PROXY_TOKEN は core にしか送れないとして断る。AWS では、core の env が分類器・provider・endpoint を持ち、egress-proxy の env は SECURITY_SCREEN_ の変数を持たず、core の task definition の SECURITY_SCREEN_ の秘密は ARN からの SECURITY_SCREEN_PROXY_TOKEN だけになる（S-562）
 - RD-1041: 例の設定から作る Fly の core の toml は、primary_region ord・FLY_ORG example-org・PI_MODEL example-model・QM_DEPLOYMENT_ID qm-v2:example-org:example:example-stack を持ち、OIDC_ALLOWED_EMAIL_DOMAIN も OIDC_AUTH_ENDPOINT も持たない（S-522・S-539）
 - RD-1042: parseSuggestedActivities は、無い・空・空白だけ・[] の値では活動を返さない。設定した活動は、title の前後の空白を除き、関係の無い secret の欄を捨てて返す。JSON でない値・{}・null・null の項目・重なる活動・icon <script>・空白だけの prompt・66 文字の title・1201 文字の prompt・id ../private・13 個の活動・20001 文字の値は、「WEB_UI_SUGGESTED_ACTIVITIES must be a JSON array of up to 12 unique activities with id, title, prompt, and icon」で断る。icon の 🛠️・👩🏽‍💻・📊・🇺🇸・1️⃣・yc は受け、hello・📊📚・<img src=x>・URL・「📊 text」は断る（S-470）
-- RD-1043: loadConfig は、EGRESS_PROXY_URL https://egress.test で、sprites・e2b・modal・smolmachines・porter・agent37・render・managed-agents のサンドボックスにその proxy の URL を付ける。EGRESS_PROXY_EXEMPT_BACKENDS が e2b, smolmachines, do-managed-agents なら、その 3 つには付けず、modal には付ける。EGRESS_PROXY_URL が無ければ e2b に付けない。MODAL_EGRESS_PROXY_URL か DO_AGENTS_EGRESS_PROXY_URL だけなら「No longer read」と「Set EGRESS_PROXY_URL」で断り、smolmachines を外した SMOLMACHINES_EGRESS_PROXY_URL は「No longer read」で断る。EGRESS_PROXY_URL のある MODAL_EGRESS_PROXY_URL は読み込み、modal を EGRESS_PROXY_URL にし、「No longer read」を 1 回警告する。SANDBOX_BACKEND e2b を、EGRESS_PROXY_URL 無し・proxy あり・e2b を外す、の 3 通りで読み込むと、「has no egress proxy」を合わせて 2 回警告する（S-636・S-637）
+- RD-1043: loadConfig は、EGRESS_PROXY_URL https://egress.test で、sprites・e2b・modal・smolmachines・porter・agent37・render・managed-agents のサンドボックスにその proxy の URL を付ける。EGRESS_PROXY_EXEMPT_BACKENDS が e2b, smolmachines, do-managed-agents なら、その 3 つには付けず、modal には付ける。EGRESS_PROXY_URL が無ければ e2b に付けない。MODAL_EGRESS_PROXY_URL か DO_AGENTS_EGRESS_PROXY_URL だけなら「No longer read」と「Set EGRESS_PROXY_URL」で断り、smolmachines を外した SMOLMACHINES_EGRESS_PROXY_URL は「No longer read」で断る。EGRESS_PROXY_URL のある MODAL_EGRESS_PROXY_URL は読み込み、modal を EGRESS_PROXY_URL にし、「No longer read」を 1 回警告する。SANDBOX_BACKEND e2b を、EGRESS_PROXY_URL 無し・proxy あり・e2b を外す、の 3 通りで読み込むと、「has no egress proxy」を合わせて 2 回警告する（S-145・S-636・S-637）
 - RD-1082: `POST /v1/apps/:id/thumbnail` は、ownerScopeId が `scopeId("personal", "U1")`、createdBy が `U1` で配った app について、署名された portal の身元で呼ぶと次のように答える。`U2` には 403 を返す。`U1` には thumbnail が `7` なら 400、card の HTML なら 200 を返す。`acl.grant` で `deployment:<id>` の `write` を `scopeId("personal", "U3")` に与えたあとは、`U3` に 200 を返し、最後の `deploy_thumbnail` の監査の principalId を `U3` にする。（A-572）
 - RD-1085: 非公開の部屋 `C-LIVE` の Slack の thread `slack:C-LIVE:1` での `U1` の番から取った subagents の裏の syscalls は、その thread の子の session（題 `Secret Child Plan`、本文 `SECRET_CHILD_BODY`）に対して次のように答える。`U1` は `alice@example.com` に結ばれ、名簿では `alice@example.com`・`U2`・`U3` が内部の人、`G1` がゲストである。ここで名指す session にはどれも `U1` と `U2` が参加者として足され、番の会話は audience が `U1` と `U2`、publishMembers が `alice@example.com` と `U2` で、子の session に run が 1 本積まれている。部屋の同期した参加者が `alice@example.com` と `U2` で、部屋が外部と共有されていないうちは、read({ target: child.id }) を ok にして `Secret Child Plan` と `SECRET_CHILD_BODY` を含め、read({}) は mode `children` で子を 1 件返す。同期した参加者が `alice@example.com`・`U2`・`U3` になったとき、`alice@example.com`・`U2`・`G1` になったとき、`alice@example.com` と `U2` のままで部屋が外部と共有された印を持ったときは、read({ target: child.id }) を ok にせず `activity` を含めず、read({}) は mode `children` で子を 0 件返す。この 4 つの状態のどれでも、部屋 `C-LIVE` の channel の範囲に web の面で thread の鍵 `web:U1:priv-room` で作った題 `Private Web Note` の session と、同じ部屋の範囲に thread `slack:C-LIVE:2` の子として `agent:main:subagent:other` で作った題 `Other Tree Helper` の session には、read({ target }) も write({ target, text: "x" }) も ok にせず、`Private Web Note` も `Other Tree Helper` も含めない。（A-320）
-- RD-1070: `QM_AWS_ROLLOUT_DEADLINE_MS = "50"` で、偽の AWS の `ecs describe-tasks` が移行の task をずっと `RUNNING` と返す（`runningPolls` が `1e9`）とき、`awsMigrateCandidate` は `/task\/canary is still RUNNING and was left running/` で断り、そのとき記録に `ecs stop-task` は無く、`ecs deregister-task-definition` と `dynamodb delete-item` は有る。`QM_AWS_LEASE_RENEW_MS = "10"` で、`transientFailedTaskPolls` を `3` にして作った試験の状態つきの偽の AWS（更新の後の最初の 3 回の service の問い合わせが、task の一時的な失敗を返す）と、digest を出す偽の `docker` に対して動かした `awsUp` は、`dynamodb delete-item` より前に `dynamodb update-item --table-name acme-qm-deploy-locks --key {"lockKey":{"S":"deploy"}} --update-expression SET expiresAt = :expiresAt --condition-expression holder = :holder` を記録に残す。`QM_AWS_LEASE_RENEW_MS = "5"` で、本体が 40 ms 待ち、update-item が `ConditionalCheckFailedException` で失敗する `withAwsLease` は、`"deploy" lease in acme-qm-deploy-locks was taken over by another QM operation` と警告し、`dynamodb update-item` は 1 回だけ記録に残る。（S-329）
+- RD-1070: `QM_AWS_ROLLOUT_DEADLINE_MS = "50"` で、偽の AWS の `ecs describe-tasks` が移行の task をずっと `RUNNING` と返す（`runningPolls` が `1e9`）とき、`awsMigrateCandidate` は `/task\/canary is still RUNNING and was left running/` で断り、そのとき記録に `ecs stop-task` は無く、`ecs deregister-task-definition` と `dynamodb delete-item` は有る。`QM_AWS_LEASE_RENEW_MS = "10"` で、`transientFailedTaskPolls` を `3` にして作った試験の状態つきの偽の AWS（更新の後の最初の 3 回の service の問い合わせが、task の一時的な失敗を返す）と、digest を出す偽の `docker` に対して動かした `awsUp` は、`dynamodb delete-item` より前に `dynamodb update-item --table-name acme-qm-deploy-locks --key {"lockKey":{"S":"deploy"}} --update-expression SET expiresAt = :expiresAt --condition-expression holder = :holder` を記録に残す。`QM_AWS_LEASE_RENEW_MS = "5"` で、本体が 40 ms 待ち、update-item が `ConditionalCheckFailedException` で失敗する `withAwsLease` は、`"deploy" lease in acme-qm-deploy-locks was taken over by another QM operation` と警告し、`dynamodb update-item` は 1 回だけ記録に残る。（S-329・S-332）
 - RD-1071: `loadConfigAt` は、`target: "fly"`、`appPrefix: "qm"`、`region: "sjc"`、`flyOrg: "personal"`、`imageFrom: "qm"`、`deployAppPrefix: "qm-d"` を、設定の上に `"qm"`、`"sjc"`、`"personal"`、`"qm"`、`"qm-d"` として読む。（S-478・S-520）
-- RD-1072: `awsWorkloadArchitecture` は、`aws.services` の欄が `{}` のとき、`core` と `egress-proxy` には `"amd64"`、`linear` には `"arm64"` を返し、明示した `"arm64"` か `"amd64"` は書いたとおりに返す。`core` の `renderTaskDefinition` は、`awslogs-group` を `"/ecs/acme-core"`、`stopTimeout` を `60`（排水 `"90000"` で `120`、`""` で `60`、`/SHUTDOWN_DRAIN_MS=90001/` と `/SHUTDOWN_DRAIN_MS=soon/` で断る）、`cpuArchitecture` を `"X86_64"`、`executionRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-task-execution"`、`taskRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-core-task"` にする。書いた `logGroup: "/ecs/legacy-core"` と `stopTimeout: 120` はそのとおりに出す（排水 `"100000"` でも `120`）。`"repo:latest"` は `/must be pinned by digest/` で断る。（S-509・S-510・S-513・S-515）
+- RD-1072: `awsWorkloadArchitecture` は、`aws.services` の欄が `{}` のとき、`core` と `egress-proxy` には `"amd64"`、`linear` には `"arm64"` を返し、明示した `"arm64"` か `"amd64"` は書いたとおりに返す。`core` の `renderTaskDefinition` は、`awslogs-group` を `"/ecs/acme-core"`、`stopTimeout` を `60`（排水 `"90000"` で `120`、`""` で `60`、`/SHUTDOWN_DRAIN_MS=90001/` と `/SHUTDOWN_DRAIN_MS=soon/` で断る）、`cpuArchitecture` を `"X86_64"`、`executionRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-task-execution"`、`taskRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-core-task"` にする。書いた `logGroup: "/ecs/legacy-core"` と `stopTimeout: 120` はそのとおりに出す（排水 `"100000"` でも `120`）。`"repo:latest"` は `/must be pinned by digest/` で断る。（S-501・S-509・S-510・S-513・S-515）
 - RD-1073: `model` が `"anthropic/claude-sonnet-4-5"` のとき、`serviceEnvironment` は `core` の `PI_MODEL` を `"anthropic/claude-sonnet-4-5"` にする。`exampleFlyConfig()` の `core` について、`derivedTomlFor` は `PI_MODEL = "example-model"` を含む。`model: "claude-opus-4-8"` の配備では、`plan` が `PI_MODEL` を出す。（S-525）
-- RD-1075: source `{ repo: "https://github.com/acme/qm", branch: "main" }` で作った配備では、`core` の `renderServiceEnv` は、`RENDER_DEPLOY_REPO` を `config.render.source.repo`、`RENDER_DEPLOY_BRANCH` をその source の branch `"main"` にする。`appRegion` が `undefined` のときは、`RENDER_APP_REGION` を `config.render.region` にする。同じ配備（`render.region` は `"oregon"`）で `appRegion` が `"oregon"`、`"ohio"`、`"virginia"`、`"frankfurt"`、`"singapore"` のときは、`RENDER_APP_REGION` をその値、`RENDER_REGION` を `"oregon"` にし、`reports` には `RENDER_APP_REGION` を渡さない。`loadConfigAt` は、`"us-east-1"`、`"Virginia"`、`""`、`null`、`3`、`{}` を `/render.appRegion must be a Render region/` で断る。`config.render.source` を `{ repo: "https://github.com/acme/qm", branch: "render-test" }` にした配備で `up` した後、`srv-acme-core` は `RENDER_DEPLOY_REPO` が `"https://github.com/acme/qm"`、`RENDER_DEPLOY_BRANCH` が `"render-test"` になる。その雛形の `render.region` が `"oregon"` の配備で、`up` の後に `config.render.appRegion` を `"virginia"` にしてもう一度 `up` すると、`srv-acme-core` は `RENDER_APP_REGION` が `"virginia"`、`RENDER_REGION` が `"oregon"` になる。（S-540）
+- RD-1075: source `{ repo: "https://github.com/acme/qm", branch: "main" }` で作った配備では、`core` の `renderServiceEnv` は、`RENDER_DEPLOY_REPO` を `config.render.source.repo`、`RENDER_DEPLOY_BRANCH` をその source の branch `"main"` にする。`appRegion` が `undefined` のときは、`RENDER_APP_REGION` を `config.render.region` にする。同じ配備（`render.region` は `"oregon"`）で `appRegion` が `"oregon"`、`"ohio"`、`"virginia"`、`"frankfurt"`、`"singapore"` のときは、`RENDER_APP_REGION` をその値、`RENDER_REGION` を `"oregon"` にし、`reports` には `RENDER_APP_REGION` を渡さない。`loadConfigAt` は、`"us-east-1"`、`"Virginia"`、`""`、`null`、`3`、`{}` を `/render.appRegion must be a Render region/` で断る。`config.render.source` を `{ repo: "https://github.com/acme/qm", branch: "render-test" }` にした配備で `up` した後、`srv-acme-core` は `RENDER_DEPLOY_REPO` が `"https://github.com/acme/qm"`、`RENDER_DEPLOY_BRANCH` が `"render-test"` になる。その雛形の `render.region` が `"oregon"` の配備で、`up` の後に `config.render.appRegion` を `"virginia"` にしてもう一度 `up` すると、`srv-acme-core` は `RENDER_APP_REGION` が `"virginia"`、`RENDER_REGION` が `"oregon"` になる。（S-540・S-547）
 - RD-1077: `imageFromStack` の設定（`imageFrom` は `"qm"`）の `core` について、`derivedTomlFor` は `app = "beta-core"`、`ORG_ID = "beta"`、`PUBLIC_WEB_URL = "https://beta-core.fly.dev"`、`STACK_MARKER = "beta-sandboxes"` を含む。（S-523）
 - RD-1078: `loadConfigAt` は `imageOverrides: { core: "ghcr.io/x:1" }` を書いたとおりに読む。`updateConfigStrings` は道 `imageOverrides` に対して `// deployment` を残し、渡された `registry.fly.io/acme-core@sha256:` の digest を `imageOverrides.core` に書く。`imageOverrides.core` が `"example.test/core:custom"` のとき、`renderConfigErrors` は `/remove imageOverrides/` を返す。（S-524）
-- RD-1079: `imageFromStack` の設定の `core` について、`derivedTomlFor` は `size = "shared-cpu-2x"` と `memory = "4gb"` を持つ `[[vm]]` を含み、`performance-2x` を含まない。（S-571・S-572）
+- RD-1079: `imageFromStack` の設定の `core` について、`derivedTomlFor` は `size = "shared-cpu-2x"` と `memory = "4gb"` を持つ `[[vm]]` を含み、`performance-2x` を含まない。（S-570・S-571・S-572）
 - RD-1050: loadConfig は、DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok"、PORTER_DEPLOY_APPS_DOMAIN "apps.example.com"、PORTER_SANDBOX_IMAGE "localhost:5000/qm-sandbox:latest" を与えられ、PORTER_DEPLOY_RUNNER_IMAGE を与えられないとき、porterDeploy.runnerImage に "localhost:5000/qm-sandbox:latest" を返す。（S-320）
 - RD-1051: loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、AWS_SANDBOX_S3_PREFIX が " value\n" なら awsSandbox.s3Prefix に "value" を返し、" " なら undefined を返す。（S-089）
 - RD-1052: loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、ORG_ID が ""、" "、"\n"、"\t" のときに、ORG_ID を与えないときと同じ orgId を返す。（S-275）
@@ -600,18 +600,18 @@
 - RD-1055: loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、DATA_DIR だけを ""、" "、"\n"、"\t" のそれぞれにすると dataDir に resolve("./data") を返し、SKILLS_SEED_DIR だけをその 4 つのそれぞれにすると skillsSeedDir に resolve("./skills-seed") を返す。productionEnv を与えずに呼んだ loadConfig は、pluginSkillDirs に env に応じて次の値を返す。 - PLUGIN_SKILLS_DIRS "plugins/onboarding/skills, custom/skills" だけの env には [resolve("plugins/onboarding/skills"), resolve("custom/skills")] - PLUGIN_SKILLS_DIRS "0" だけの env には [] - この repository の根で走らせ、plugins の下で skills の dir を持つのが plugins/onboarding だけのとき、空の env {} には [resolve("plugins/onboarding/skills")]（S-124・S-282・S-387）
 - RD-1057: loadConfig は、{} では spritesSandbox.egressProxyAdditionalUrls に undefined を返す。EGRESS_PROXY_URL "https://primary.example.com" と SPRITES_EGRESS_PROXY_ADDITIONAL_URLS " https://old.example.com, ,https://next.example.com " を与えると、egressProxyUrl に "https://primary.example.com"、egressProxyAdditionalUrls に ["https://old.example.com", "https://next.example.com"] を返す。（S-433）
 - RD-1058: Fly の公開の係は、token、appPrefix、baseImage、org のどれかが "" のとき、apply と destroy をそれぞれ /FLY_DEPLOY_API_TOKEN not set \(DEPLOY_PROVIDER=fly\)/、/FLY_DEPLOY_APP_PREFIX not set \(DEPLOY_PROVIDER=fly\)/、/FLY_DEPLOY_BASE_IMAGE not set \(DEPLOY_PROVIDER=fly\)/、/FLY_ORG not set \(DEPLOY_PROVIDER=fly\)/ で断る。appPrefix が "Bad_Prefix" か "a" を 27 個並べた文字列のとき、apply を /FLY_DEPLOY_APP_PREFIX must be a lowercase DNS label no longer than 26 characters/ で断る。どの場合も fetch を 1 度も呼ばない。（S-172・S-173・S-177）
-- RD-1059: loadConfig は、どの場合も DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok" に場合ごとの変数を足したとき、次のように振る舞う。 - PORTER_DEPLOY_APPS_DOMAIN "apps.example.com"、PORTER_DEPLOY_RUNNER_IMAGE "ghcr.io/x/runner:1"、PORTER_DEPLOY_VISIBILITY "private"、PORTER_DEPLOY_TTL_SEC "3600" を足すと、porterDeploy に { token: "tok", baseUrl: "https://dashboard.porter.run/api/v2/alpha/projects/7/clusters/9", runnerImage: "ghcr.io/x/runner:1", appsDomain: "apps.example.com", visibility: "private", ttlSec: 3600 } を返す。 - 何も足さないと、deployAppsDomain は undefined で、"without an apps domain" を含む警告を出す（{ stored: undefined, warned: true }）。 - PORTER_DEPLOY_APPS_DOMAIN "apps.example.com" と AWS_DEPLOY_GATE_SECRET "0123456789abcdef0123456789abcdef" を足すと、deployAppsDomain は "apps.example.com" になる。 - PORTER_DEPLOY_APPS_DOMAIN " " を足し、AWS_DEPLOY_GATE_SECRET を足さないと、何も足さないときと同じ結果になる。 - DEPLOY_APPS_DOMAIN "apps.example.com" と AWS_DEPLOY_GATE_SECRET "0123456789abcdef0123456789abcdef" を足すと、porterDeploy.appsDomain は undefined になる。そこに PORTER_DEPLOY_APPS_DOMAIN "apps.other.example.com" を足すと "apps.other.example.com" になる。 - PORTER_DEPLOY_VISIBILITY "internal" を足すと visibility は "internal" になり、そこに PORTER_DEPLOY_APPS_DOMAIN "apps.example.com" を足すと /PORTER_DEPLOY_APPS_DOMAIN/ で例外を投げる。（S-310）
+- RD-1059: loadConfig は、どの場合も DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok" に場合ごとの変数を足したとき、次のように振る舞う。 - PORTER_DEPLOY_APPS_DOMAIN "apps.example.com"、PORTER_DEPLOY_RUNNER_IMAGE "ghcr.io/x/runner:1"、PORTER_DEPLOY_VISIBILITY "private"、PORTER_DEPLOY_TTL_SEC "3600" を足すと、porterDeploy に { token: "tok", baseUrl: "https://dashboard.porter.run/api/v2/alpha/projects/7/clusters/9", runnerImage: "ghcr.io/x/runner:1", appsDomain: "apps.example.com", visibility: "private", ttlSec: 3600 } を返す。 - 何も足さないと、deployAppsDomain は undefined で、"without an apps domain" を含む警告を出す（{ stored: undefined, warned: true }）。 - PORTER_DEPLOY_APPS_DOMAIN "apps.example.com" と AWS_DEPLOY_GATE_SECRET "0123456789abcdef0123456789abcdef" を足すと、deployAppsDomain は "apps.example.com" になる。 - PORTER_DEPLOY_APPS_DOMAIN " " を足し、AWS_DEPLOY_GATE_SECRET を足さないと、何も足さないときと同じ結果になる。 - DEPLOY_APPS_DOMAIN "apps.example.com" と AWS_DEPLOY_GATE_SECRET "0123456789abcdef0123456789abcdef" を足すと、porterDeploy.appsDomain は undefined になる。そこに PORTER_DEPLOY_APPS_DOMAIN "apps.other.example.com" を足すと "apps.other.example.com" になる。 - PORTER_DEPLOY_VISIBILITY "internal" を足すと visibility は "internal" になり、そこに PORTER_DEPLOY_APPS_DOMAIN "apps.example.com" を足すと /PORTER_DEPLOY_APPS_DOMAIN/ で例外を投げる。（S-310・S-313）
 - RD-1060: parseMemoryProviderConfig は、passEnv が ["MEMORABLE_STORE_KEY"] の memorable の提供元と、env { DATABASE_URL: "postgres://qm", PATH: "/usr/bin", ANTHROPIC_API_KEY: "sk-never", MEMORABLE_API_KEY: "mk", MEMORABLE_STORE_KEY: "aa" } を受けると、provider.env を { PATH: "/usr/bin", MEMORABLE_API_KEY: "mk", MEMORABLE_STORE_KEY: "aa", MEMORABLE_BACKEND: "qm", MEMORABLE_DB_URL: "postgres://qm" } にし、redactValues.ANTHROPIC_API_KEY を "sk-never" にする。（S-215・S-218）
 - RD-1061: syncDeploymentLayer は、FLY_BIN を偽の fly に向けて走らせると、その偽物を引数 ["status", "-a", "acme-core", "--json"] で呼ぶ。（S-170）
 - RD-1063: parseMemoryProviderConfig は、提供元 "missing" への route を /unknown memory provider/、env が PRIVATE_NETWORK_ALLOWED_ORIGINS を持たないとき、MCP の提供元の url が "http://example.com:48081" のものを /HTTPS or a recognized private HTTP host/、memorable の route の capture "explicit" を /does not support capture "explicit"/、型 "memorable" の提供元の passEnv ["lower"] を /passEnv/、型 "memorable" の提供元の bin [] を /bin/ で投げる。putBrain は overlayIds に在る id "gbrain" を 409 と /MEMORY_PROVIDER_CONFIG/ で断る。resolveMemoryRegistry は、overlayIds に在る brain "acme-personal" への結び "p1" だけを持つ保存済みの記録を、routes [] と disabled [["p1", "id_taken"]] にする。（S-223）
 - RD-1064: 配備の形 { appName: "qm-shared", environment: "shared" } の上に作った tenantModalClient は、設定に modalAppName "qm-moved" と modalEnvironment "qm-moved" を持つ組織では名 "x" を形 { appName: "qm-moved", environment: "qm-moved" } で引き、その設定を持たない組織では名 "y" を配備の形で引く。その client で作った Modal の sandbox が、前者の組織で "sleep 5" を走らせ、組織に結んでいない文脈（withoutTenant）からその走行の signal を abort すると、"kill -KILL" を含むコマンドが appName "qm-moved" で送られる。（S-671・S-672）
 - RD-1065: tenants[0] と tenants[1] の設定がそれぞれ slackBridgeToken TOKENS[0] と TOKENS[1] を持つとき、組織の slackBridgeToken は次のように扱われる。 入れ込み: TOKENS[0] での install(0) と TOKENS[1] での install(1) は 202 で受けられ、TEAMS[0] と TEAMS[1] をそれぞれ tenants[0] と tenants[1] に結ぶ。"unknown-bridge-token" は 401 になる。TOKENS[1] で installId を "steal"、installedAt を 2000 に替えた install(0) を送ると 409 になり、TEAMS[0] は tenants[0] のまま残る。 出来事: 各 token が自分の install に送る出来事は 200 で、その組織の受け手に届く。token と install を入れ違えると 409 になり、その 1 件目（TOKENS[1] と install-0）は teamId が TEAMS[0]、tenant が tenants[1]、resolvedTenant が tenants[0] で "[slack-installation] installation_mismatch" を記録する。"unknown-bridge-token" は 401 になる。入れ違えた 2 件と "unknown-bridge-token" の 1 件は、どの受け手にも届かない。 setupStatus: 各組織は "Bearer " に自分の token を付けて Slack のサービスを呼ぶ。（S-667）
-- RD-1067: tenantSpritesShape・tenantModalNamePrefix・tenantSuperserveSandbox は次のように振る舞う。 Sprites で配備の sandbox が token FAKE_SPRITES_TOKEN・namePrefix "qmt" のとき: 設定に spritesToken "moved-company-sprites-token" と spritesNamePrefix "qm-moved-sandbox" を持つ組織の sprite の id は sandboxScopeName("qm-moved-sandbox", scope) で、"moved-company-sprites-token" で届く。そのどちらも持たない組織 b の id は sandboxScopeName(tenantNamePrefix("qmt", b), scope) で、FAKE_SPRITES_TOKEN で届く。 Superserve で配備の鍵が "deploy-key"・配備の namePrefix が "qm": 設定に superserveApiKey "moved-key" を持つ組織は "moved-key" で、持たない組織は "deploy-key" で走る。どちらの組織も設定に superserveNamePrefix を持たないうちは、名の頭はどちらも tenantNamePrefix("qm", 組織) になる。"moved-key" を持つ組織が superserveNamePrefix "qm-moved" も設定すると、その組織の名の頭は "qm-moved" になる。 Superserve で配備に鍵が無い: 鍵を持たない組織は /superserve has no API key for this tenant/ で断られる。 組織に結んでいない作業（tenancy の起動が済み、起動の組織が undefined のとき）: tenantSpritesShape・tenantModalNamePrefix・provision で得ていない handle への sandbox.run はどれも /needs a bound tenant/ で断られる。（S-669）
+- RD-1067: tenantSpritesShape・tenantModalNamePrefix・tenantSuperserveSandbox は次のように振る舞う。 Sprites で配備の sandbox が token FAKE_SPRITES_TOKEN・namePrefix "qmt" のとき: 設定に spritesToken "moved-company-sprites-token" と spritesNamePrefix "qm-moved-sandbox" を持つ組織の sprite の id は sandboxScopeName("qm-moved-sandbox", scope) で、"moved-company-sprites-token" で届く。そのどちらも持たない組織 b の id は sandboxScopeName(tenantNamePrefix("qmt", b), scope) で、FAKE_SPRITES_TOKEN で届く。 Superserve で配備の鍵が "deploy-key"・配備の namePrefix が "qm": 設定に superserveApiKey "moved-key" を持つ組織は "moved-key" で、持たない組織は "deploy-key" で走る。どちらの組織も設定に superserveNamePrefix を持たないうちは、名の頭はどちらも tenantNamePrefix("qm", 組織) になる。"moved-key" を持つ組織が superserveNamePrefix "qm-moved" も設定すると、その組織の名の頭は "qm-moved" になる。 Superserve で配備に鍵が無い: 鍵を持たない組織は /superserve has no API key for this tenant/ で断られる。 組織に結んでいない作業（tenancy の起動が済み、起動の組織が undefined のとき）: tenantSpritesShape・tenantModalNamePrefix・provision で得ていない handle への sandbox.run はどれも /needs a bound tenant/ で断られる。（S-669・S-670・S-674・S-676）
 - RD-1100: GET /me は、alice@example.com に permissions [] を返し、alice@example.com の inbox_loops の旗を入れた後は ["loops", "inbox"] を返す。このとき bob@example.com には [] を返す。admin-alice が carol@example.com になりすますと、permissions []、user "carol@example.com"、impersonatedBy "admin-alice"、displayName null を返し、analytics と browserErrors は返さない（undefined）。admin-alice が admin-bob になりすますと、permissions [] と user "admin-bob" を返す。なりすまさない admin-alice と admin-bob には ["admin"] を返す。admin-bob になりすました cookie での GET /api/admin/users は 403 を返す。canView("loops") は appState.me.permissions が [] のとき false、["loops"] のとき true を返し、canView("chats") は permissions が [] のとき true を返す。
 - RD-1101: connectorAccessToken は、次のように返す。保存先と錠を共有する 2 つの keychain が、更新トークン "rt-0" で期限切れとして保存されたトークンを同時に求めると、両方に "at-1" を返す。このとき rotating provider の呼び出しは 1 回、同時の更新は最大 1 本で、保存先には provider の有効な更新トークンが残る。更新そのものが、"refreshed"／"rt-stale" を返す前に setConnectorToken で "reconnected"／"rt-new" を保存すると、"reconnected" を返し、保存先には "rt-new" が残る。期限切れのトークンの更新が "provider unavailable" を投げ、その後、keychain が保存先に次の merge か update をする直前に、同じ保存先の別の keychain が "rotated"／"rt-rotated" を保存すると、null を返す。このとき保存先には "rt-rotated" が残り、connectorTokenStatus の refreshFailedAt は undefined である。更新が "provider unavailable" を投げるときは、U1 の 5 分後に期限が切れるトークンには "still-valid" を返し、その後の U1 の connectorTokenStatus は数値の refreshFailedAt と refreshError "provider unavailable" を返す。U2 の期限切れのトークンには null を返す。withLock が "timeout acquiring advisory lock" を投げるときは、U1 の 5 分後に期限が切れるトークンには "still-valid" を、U2 の期限切れのトークンには null を返す。
 - RD-1102: 移行を済ませた試験の DB で、持ち主が current_schema() の relkind 'r' または 'p' の表を問い合わせると、sessions、items、runs、crons、budget_spend、file_uploads、app_page_views、superserve_config_epochs が見つかる。試験の組織なしの一覧（qm_schema_migrations、tenants、qm_settings、source_auth_replay、instance_heartbeats、auth_broker_sessions、deployment_layer、render_sandbox_bases、superserve_config_epochs、fly_peer_claims、fly_deploy_ports、app_hosts、tenant_external_orgs）の外の表は、どれも NOT NULL の tenant_id 列・有効な行単位の守り（RLS）・名 tenant_isolation の policy・すべての一意の索引の先頭の列が tenant_id、のどれも欠けていない。一覧の表のうち tenants 以外は、どれも NOT NULL の tenant_id 列を持たない。tenants の表は RLS が有効で、tenant_isolation の policy を持つ。持ち主が表 tenant_probe を行単位の守り（RLS）と tenant_isolation の policy つきで作り、tenants に tenantA と tenantB を登録した上で、持ち主の login に表を持たない役 qm_app を置いて入る app の pool で開いた createPostgresMap（"tenant_probe"）は、tenantA が "same-id" に { who: "a" }、"only-a" に { who: "a" } を、tenantB が "same-id" に { who: "b" } を put した後、"same-id" を tenantA では { who: "a" }、tenantB では { who: "b" } で返し、tenantA だけが書いた "only-a" には tenantB で null を返す。tenantB が "same-id" を消した後も、tenantA には { who: "a" } を返す。
 - RD-1103: SENTRY_TRACES_SAMPLE_RATE を持たない試験の process の env を引き継ぎ、SENTRY_DSN を試験の受け口に向けて TRACED_REQUESTS を走らせる報告の run は、試験が SENTRY_TRACES_SAMPLE_RATE を足さないとき、"5" を足すとき、"0" を足すときのどれでも、code 0 で終わり、受け口には transaction が 0 件、誤りの event が 3 件届く。（S-384）
-- RD-1104: agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `"objective": "obj"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を mode `recent` で呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: "recent" }` になり、objective `finish verification` で作った goal は変わらない。（A-256・A-269）
+- RD-1104: agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `"objective": "obj"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: "recent" }` になり、objective `finish verification` で作った goal は変わらない。（A-256・A-269）
 - RD-1105: キャッシュされたカードが依頼者として名指すが保存された記録は名指さない人による Slack の承認カードのクリックは、回を送らず、コマンドを求めた人だけが承認または拒否できるという一時的な通知を得る。保存された記録の依頼者によるクリックは、保存された求めを承認済みで再生する回を 1 つ送り、保存された記録がなくなったカードのクリックは、回を送らず、何も投稿せず、カードを消す（A-337）
 - RD-1106: 人の To-dos の一覧は、その人が済み・見送りにしたものを出さず、その人の最新の一覧に無い id や、自分の To-dos を持たない人の閉じる求めは false を返して何も変えない（A-607・A-608）
 - RD-1107: PUT /v1/files/:id/content は、ファイルを管理する人が If-Match に今の中身の強い ETag を書いたとき、テキストのファイルをその場で保存する。次の保存はどれも断る。そのファイルを開けない人の保存は 404。管理する人の png の画像への保存は 415。管理する人のテキストのファイルへの保存で、If-Match が無ければ 428、読めない If-Match なら 400、弱い ETag だけなら 412 weak_validator、空の If-Match なら 412、その後に中身が替わった版の ETag なら 412（A-611）
@@ -693,8 +693,8 @@
 - RD-1193: member を社内の人として名簿に載せた配備で、owner の個人の範囲の、owner だけが参加する Web の会話（fire-and-forget・side chat・子の会話でないもの）に、owner が audience に member を入れて member を加えると、addSessionParticipants は ok と、owner（owner true）と member を並べた members を返す（A-598）
 - RD-1194: GET /v1/shared-sessions/:token は、写しを作った人がその会話を見られるあいだ、社内向けの写しのトークンで、portal の身元を付けずに読む人（viewer）に bob を渡すと、200 と Cache-Control no-store を返す。読む人を空にした求めと、手で止めた後の bob には 403 を返し、社外向けの写しのトークンには 404 を返す（A-275）
 - RD-1195: GET /v1/public-shares/:token は、社外向けの写しのトークンには読む人なしで 200 を返し、社内向けの写しのトークンには 404 を返す。写しを作った人がその会話を見られなくなった後は、社外向けの写しにも 404 を返す（A-275）
-- RD-1196: DELETE /v1/conversations/:id は、U1 の個人の範囲の、人の権限を持たない U1 の AI の印には 403 を返し、U1 の個人の範囲の、人の権限を持つ U1 の印でも、U2 の会話と、U1 が始めたチャンネルの会話には 404 を返す（A-579）
-- RD-1197: U1 の個人の範囲の、人の権限を持つ U1 の AI の印で U1 の個人の会話を消す DELETE /v1/conversations/:id は、その会話と子の会話と side chat で回が走っていないとき、本人の承認が無いと 202 を返して会話を残し、承認があると 200 を返して、その会話と、その子の会話と side chat を消す（A-579）
+- RD-1196: DELETE /v1/conversations/:id は、U1 の個人の範囲の、人の権限を持たない U1 の AI の印には 403 を返し、U1 の個人の範囲の、人の権限を持つ U1 の印でも、U2 の会話と、U1 が始めたチャンネルの会話には 404 を返す（A-385・A-579）
+- RD-1197: U1 の個人の範囲の、人の権限を持つ U1 の AI の印で U1 の個人の会話を消す DELETE /v1/conversations/:id は、その会話と子の会話と side chat で回が走っていないとき、本人の承認が無いと 202 を返して会話を残し、承認があると 200 を返して、その会話と、その子の会話と side chat を消す（A-385・A-579）
 - RD-1198: 直のアップロードを設定した配備で、DELETE /v1/files/uploads/:id は、U1 の個人の範囲のアップロードに、U1 のチャンネルの範囲の AI の印で来ると 404 を返す（A-119）
 - RD-1199: portal の署名した身元を求める配備で、GET /v1/suggested-activities は、身元の無い求めに 401 を返す（A-324）
 - RD-1200: portal の署名した身元を求める配備で、GET /v1/soul は、AI の印を持たない求めのうち、身元の無い求めに 401 を返し、alice が自分の名で bob の個人の範囲を読む求めと、チャンネル C に入っていない bob が C の範囲を読む求めに 403 を返す（A-314）
@@ -794,6 +794,113 @@
 - RD-1351: bot をつないでいるとき、GET /v1/admin/teams/app-package は manifest.json・color.png・outline.png の zip を返し、その manifest はアプリと bot に bot の app id を名指し、有効なドメインに portal の host だけを並べ、ChannelMessage.Read.Group と ChatMessage.Read.Chat の許しを求める（A-627）
 - RD-1352: DELETE /v1/admin/teams は configured false を返し、その後の GET /v1/admin/teams/app-package は 404 を返す（A-626・A-627）
 - RD-1353: GET /v1/web/shared-meetings は、ほかの人が自分に共有した会議を、id・録音した人・題名つきで並べ、録音した本人と、共有されていない人には何も並べない（A-619）
+- RD-1354: 見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。（A-628・A-629）
+- RD-1355: 非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。（A-629・S-683）
+- RD-1356: Gmail の見張りは、履歴の頁を読む途中で失敗すると、そこまで読み進めた位置を保ち、資格の値を含まない失敗を 1 件記録する。Gmail にその履歴がもう無い（404）ときは、最近のメールから立て直し、位置を今のところへ進め、失敗の印を消す。失敗した回と立て直しの回を合わせて、起こす実行は 1 本。つながった受信箱が別のアドレスなら、保存は `mailbox changed` で断られ、見張りは切れたままになる。（A-629）
+- RD-1358: Gmail の知らせの履歴の番号は、桁をそのまま保つ。9007199254740993 は `9007199254740993` のまま、文字列 `00123` は `00123` のままになる。`1e3`、`-1`、`0x10`、空の文字列のように、数字だけの並びでない値は断る。（A-629）
+- RD-1359: POST /v1/composio/push は、署名が違うとき、時刻が古いときに 401 を返す。署名は合っていても、きっかけ・アカウント・利用者のどれかが見張りと合わない知らせには 202 を返し、その見張りを起こさない。合う知らせが同時に 2 本来ると、どちらにも 202 を返し、実行は 1 本だけ起きる。実行の文にはアカウントの id とメッセージの id が入り、知らせの中のメッセージの本文は入らない。（A-631・S-682）
+- RD-1360: 署名の無い POST は、/v1/gmail/push でも /v1/composio/push でも 401 を返す。（A-630・A-631）
+- RD-1361: portal は、外のアプリの知らせを portal のセッション無しで core へ渡す。POST /v1/gmail/push では authorization のヘッダを渡し、cookie は渡さない。POST /v1/composio/push では webhook の署名の 3 つのヘッダを渡し、cookie も authorization も渡さない。GET /v1/gmail/push は 404 を返す。（A-630・A-631）
+- RD-1362: bot との主な会話を POST /v1/sessions/:id/clear で片付けると 200 を返し、それより前の発言は、画面の最新の表示にもモデルに渡す文脈にも出なくなる。片付けたあとの発言は出る。開いた目標があるあいだは 409 を返す。主な会話でない会話には 404 を返す。続けて 2 回片付けても、どちらも 200 を返す。（A-632）
+- RD-1363: 会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。（A-633）
+- RD-1364: POST /api/voice/control は、旗 web_voice の無い人と、代理で入っている管理者には 404 を、別の origin からの頼みには 403 を返す。つながると 201 と OpenAI の答えを返し、ブラウザが送った briefing は OpenAI に渡さない。OpenAI が断ると 502 の `voice_rejected` を返し、記録には OpenAI の request id と失敗の code を残し、失敗の文は残さない。（A-634）
+- RD-1365: 承認カードは、コマンド・要約・道具の入力の中の GitHub の token の値、bearer のヘッダ、`--password` の値を伏せ字に替え、`$GH_TOKEN`、uuid、長い実行の id は書かれたとおりに出す。
+- RD-1366: 移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。
+- RD-1367: Pi で動くターンがモデルに渡す道具は、QM の道具だけ。home の dir と作業の dir に置かれた指示の file・設定・MCP・拡張・スキルは、道具を増やさず、モデルへの送信にも入らない。
+- RD-1368: 履歴を入れた Pi の session では、system の指示は system として送られ、発言の並びには入らない。モデルの文脈から外した発言は、次の送信に入らない。
+- RD-1369: 歓迎の頁と接続の出来事は、分析の部品が読み込まれる前に起きた分も、読み込まれたあとに送られる。運ぶのは、型、案の番号と出どころ、つなぐ先の種類、始めた場所、失敗の理由という札と、重なりを防ぐ id だけ。分析を止めたあとは何も送らない。
+- RD-1370: POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。（A-629）
+- RD-1371: AI が会話の発言を検索すると、空白の無い日本語の文の途中にある言葉でも、その発言が見つかる。日本語の文字のすぐ隣に書いた英語の言葉でも見つかる。長い発言の抜き出しには、検索した日本語の言葉が入る。
+- RD-1372: 承認カードの伏せ字は、`password=` と Bearer の値が `$ummer2026!` のように `$` で始まるパスワードなら伏せ字に替え、空白までの値が `$TOKEN`・`${TOKEN}`・`$(pass show x)` のようなシェルの参照のときだけ、書かれたとおりに残す。ログとエラーの伏せ字は、参照でも残さない。
+- RD-1373: ECS のタスクとして動く本体が、設定された Fly の peer（Fly の私設の網につなぐ口）を使うとき、peer が a と b の所で同時に求めた 2 つのタスクは別々の peer を受け、もう一度求めたタスクには自分の peer が返り、3 つ目のタスクは `confirmed stopped` を含むエラーで断られる。ほかのタスクが持つ peer は、ECS がそのタスクを `STOPPED` と答えるか、止まったことが前に記録されていれば、新しいタスクに渡る。ECS が止まったと答えない持ち主は peer を持ち続け、ECS への問い合わせが失敗する（`AWS unavailable`）と、求めも失敗して持ち主は変わらない。止まったと数えない ECS の答えとして試したのは、`RUNNING` のタスク、別のタスク、タスクなし、`MISSING` の失敗。ECS に尋ねている間に peer が別のタスクに渡っていれば、求めも、止まった記録も、新しい持ち主に触れない
+- RD-1374: 作業場を Superserve で動かす配備では、それぞれの版が最初に起きたときに番号を取る。release-1 は 1、release-2 は 2 を取り、もう一度起きた release-1 は、release-2 の前でも後でも 1 のまま。release-1 が使わないときに止まるまでを 600 秒にして作った作業場は、release-2 が使うと 1800 秒になり、起こし直した release-1 が使っても 1800 秒と release-2 の番号のまま
+- RD-1375: 作業場を Render で動かす配備では、自分の土台のスナップショットがまだ用意できていない版は、前の版の用意できた土台から作業場を起こし、自分の土台が用意できた後はそれから起こす。新しい版の土台を用意すると前の版のスナップショットは消え、前の像を使う作業場が終わった後にもう一度用意すると、その像も消える。土台を用意し直した古い版は自分の土台を使い、新しい版の土台を片づけない。用意できた土台が 1 つもないときは、できるまで待ち、待つ時間が尽きると `is still being prepared after` を含むエラーで失敗する
+- RD-1376: iPhone への知らせがある配備で、静かにする時間の内に web で AMATE を使っていた人へのふつうの返事の知らせは、そのときも後でもその人の iPhone に送られず、急ぎの知らせ（名指しや承認の求め）は取り置かれる。最近 web を使っていない人には、どちらもすぐに送られる。取り置いた知らせは、その人が web を使っていると数えられる間は出ず、静かにする時間が過ぎると、会話がまだ未読なら送ることを 1 度だけ試み、もう読んでいれば送られずに捨てられる
+- RD-1377: source の署名が付き portal の名乗りが無い POST /v1/auth/broker/sessions/use は、形の正しい token に 200 を返す（A-012）
+- RD-1378: 本人の能力トークンでの GET /v1/keychain/grants は、本人が出した付与と、そのトークンの会話へ貸された付与を並べ、ほかの人がよそへ貸した付与は出さない（A-148）
+- RD-1379: 知らせの流れ（GET /v1/web/events、画面からは /api/deliveries/events）は、サインインした人に 200 を返す。ループの項目の知らせは、そのループを治められる見る人に届き、治められない人には届かない（個人のループとグループのループで試した）（A-153）
+- RD-1380: AI の sessions の道具は、new で会話を始めてその名前を返す。subagents の道具には new は無い（A-264）
+- RD-1381: AI の skills の道具の share は、その id のスキルを名指した相手へ共有するよう頼み、断られたとき（持ち主でない）はその理由を AI に見せる（A-289）
+- RD-1382: guidance の道具の edit は、チャンネルと会話のどちらの指示でも、名指した 1 か所だけを書き換える。その文が無いときと 2 か所以上あるときは断り、指示は元のまま残す（A-316）
+- RD-1383: POST /v1/surface-cache/ingest は、署名の無い求めに 401、署名があって出来事が無い求めに 400、署名があって出来事が 1 件の求めに 200 と upserted 1 を返す（A-329）
+- RD-1384: POST /v1/user-model-auth/chatgpt/start は、サインインした本人でない人を名指す body に 403 を返す（A-349）
+- RD-1385: 管理者の表は、種をまく組織に初めて触れたとき、管理者が 1 人もいなければ設定の最初の管理者を置く。外した管理者は戻さず、すでに管理者がいる組織には足さない（A-417）
+- RD-1386: portal の GET /healthz はサインイン無しで 200 を返し、サインインのサーバーの /healthz も鍵無しで答える（A-432・A-462）
+- RD-1387: サインインのサーバーの GET /userinfo は、正しい access token にサインインした人の subject とメールを返し、token が無い・形が違う・期限切れのときは 401 を返す（A-435）
+- RD-1388: core は web UI の版にある /assets/ の file を配り、版に無い file には 404、符号にして上の階へ出る道には 403 を返す（A-461）
+- RD-1389: portal は、サインインした人の求め（GET /api/x?q=1）を本人の session の cookie つきで web UI へ渡す。共有のアプリだけのサインインで普通の画面を開くと（/・/settings/・/d/demo/ を試した）、共有のアプリしか開けないと書いた頁を 403 で返す（A-444）
+- RD-1390: POST /auth/logout は、portal と同じ origin からなら session の cookie を消す。origin が無いとき、everywhere=1 をほかのサイトから送ったときは 403、session が無い everywhere=1 には 401 を返す（A-465）
+- RD-1391: 管理者が新しい共有のサービスの鍵を PUT すると 200 を返し、その後の範囲の設定の GET は、それを秘密の値が在るものとして、値そのものは出さずに並べる。管理者でない人の PUT は断る（A-477・A-478）
+- RD-1392: 管理者が共有のサービスの鍵を直すとき、読み込んだ版なら 200、古い版なら 409 を返す。2 人を名指すと組織全体への共有がその 2 人に替わり、読み込んだ版で消すと鍵が無くなる（A-479・A-480）
+- RD-1393: 運用の命令 tenant list は、作った組織を名前つきで出す。tenant members add に --admin を付けると、その人をその組織のメンバー兼管理者にし、メールの形でない引数は断る（A-546・A-548）
+- RD-1394: 運用の命令 tenant settings set は、知らない鍵・形の違う値・JSON でない文字・組織の id の形でない引数を断り、値 null はその鍵を消す（A-547）
+- RD-1395: GET・PUT・DELETE /v1/admin/slack-config-token は、組織の管理者でないサインイン済みの人に 403 を返す。管理者には、access token の PUT に 200 を返し、その後の GET は token を見せずに設定済みと答え、DELETE の後の GET は未設定と答える（A-562・A-563・A-564）
+- RD-1396: 読めるアプリを留めると本人の留めに 1 度だけ足され、4 つまで留められる。読めないアプリと片づけたアプリは断る。外すと留めから消え、初めから留めてあったものも外したままになる（A-575・A-576）
+- RD-1397: 本人の予定表のアプリを頼むと 1 度だけ作り、次からは同じアプリを返す。作り直しを頼むと同じアプリのまま戻し、無い種は断る（A-577）
+- RD-1398: GET /v1/web/meeting-agenda は、本人の Google カレンダーのこの先の予定を返す。Google がつながっていなければ not_connected、Google が誤りを返せば unavailable と空の予定、代理中は 404 を返す（A-595）
+- RD-1399: POST /v1/web/push/active は、サインインした本人を web を使用中と記録し、管理者の代理中はだれも記録しない（A-594）
+- RD-1400: GET /v1/sessions/:id/participants は、参加者に会話の人々を 200 で返し、参加していない人には 404 を返す（A-476・A-597）
+- RD-1401: GET /v1/auto-pilot/reviews/:id は、自動の査読の token があれば、verdict が accept の査読と、指摘が全部免除された査読に 200、verdict が request-changes で指摘が無いか免除されていない指摘の残る査読に 409、知らない id に 404 を返す（A-605）
+- RD-1402: GOOGLE_WORKSPACE_DOMAIN を example.com にすると、会社の Google アカウントをつなぐときその domain を Google に求め、id_token がその domain を名指すアカウントを受け、そうでないアカウントを断る（S-190）
+- RD-1403: 入力欄のプリセットにモデルを足すと一覧の終わりに入り、すでにあるモデルはその場で書き換わって 2 つ並ばない
+- RD-1404: web UI が作る会話のリンクは、配っている住所と土台の道の下の /s/<id> になる（土台の道が在る形と無い形で試した）
+- RD-1408: `loadConfig` は、Render の地域を `RENDER_REGION` にする。公開したアプリの地域は、前後の空白を除いた `RENDER_APP_REGION`、入っていなければ Render の地域にし、どちらも無ければ `oregon` にする。（S-348・S-354）
+- RD-1409: Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。（S-336）
+- RD-1412: `aws.services.core.desiredCount` が 2 のとき、`awsUp` は ECS のサービスを 2 タスクにし、`awsCheckLive` は、サービスが 1 タスクになっていると失敗する。CLI は `desiredCount` が `0`・`-1`・`1.5`・`"2"` の file を断る。（S-505）
+- RD-1413: `awsUp` が本体をソースから作るとき、`aws.services.core.buildArgs` の各項目を Docker のビルドに `--build-arg` で渡し、`aws.services.core.dockerfile` の file で作る。（S-503・S-506）
+- RD-1419: AWS の動いている環境の点検は、失敗した確かめを `QM_AWS_LIVE_PROBE_POLL_MS` ごとに、`QM_AWS_LIVE_PROBE_DEADLINE_MS` が過ぎるまで繰り返し、過ぎたらその確かめの失敗で終わる。入れなければ、5 秒ごとに 2 分間繰り返す。（S-330・S-331）
+- RD-1420: AWS でのマイグレーションは、そのタスクが動いている間、状態を `QM_AWS_ROLLOUT_POLL_MS` ごとに尋ね、これが入っていなければ 5 秒ごとに尋ねる。（S-333）
+- RD-1421: `awsUp` は、データベースを戻せる最も新しい時刻が `QM_AWS_DB_MAX_RESTORE_LAG_MS`、入っていなければ 10 分より古いと配備を断り、そうでなければ配備する（8 分と 12 分の古さを、上限 5 分・60 分・未設定で確かめた）。（S-328）
+- RD-1422: Docker 向けに出す計画で、本体のホスト側のポートは `QM_BASE_PORT` になり、これも `basePort` も入っていなければ 8080 になる。（S-334）
+- RD-1423: `qm sync` が配備の層を Fly の本体に送るとき、`FLY_API_TOKEN` を bearer トークンにしてその要求を認証する。（S-168）
+- RD-1424: Render では、本体がファイルの置き場に入るための秘密は、MinIO のサービスが持つ `QM_STORAGE_SECRET_KEY` と同じ値であり、途中で止まった配備を続けても、この値は変わらない。（S-342）
+- RD-1425: AWS では、`env.core` と `env.slack` のどちらも本体の環境変数に届き、同じ名前があれば `env.core` が勝つ。CLI は、`env` に知らないサービスの項目がある file を断る。（S-521）
+- RD-1426: AWS では、`secretEnv.core` と `secretEnv.slack` の各項目が、書いた環境変数の名前で、Secrets Manager への参照として本体のタスクに届き、保管先の秘密の名前が違っていてもそうなる。CLI は、知らないサービス、どちらかの側の環境変数の形でない名前、文字でない値、`PORT` を断る。（S-561）
+- RD-1427: AWS では、プラグインのタスクは、本体の住所と署名の秘密、書いた `secrets`（`required` が false のものは、その秘密があるときだけ）を受け取る。`coreAccess` が false なら、本体の住所も署名の秘密も受け取らない。（S-530・S-534・S-537）
+- RD-1429: Docker 向けの計画で、`image` のあるプラグインはそこから取得し、`plugins/<name>/Dockerfile` だけがあるプラグインは作る。CLI は、`image` が空、`name` が `core` かほかと同じ、`coreAccess` が `"no"`、`coreAccess` が false なのに `CORE_API_URL` か `CORE_SIGNING_SECRET` を入れたプラグインを断る。（S-529・S-532・S-533）
+- RD-1430: `sandbox.env` と、`sandbox.secretEnv` で名指した秘密は、`FLY_RESIDENT_ENV_<名前>` として本体に届き、名指した秘密に値が無ければ、代わりに無いと知らせる。`local` のとき `sandbox.image` は `LOCAL_SANDBOX_IMAGE` として本体に届く。`sandbox` の塊が無ければ何も足さない。（S-554・S-558・S-559・S-560）
+- RD-1438: SANDBOX_BACKEND が render のとき、loadConfig は、RENDER_SANDBOX_IMAGE が無ければその名前を書いて断り、タグの無いイメージも断り、タグと digest の付いたイメージはそのまま使う。ほかの sandbox を使う配備では、Render の鍵・作業場・RENDER_SANDBOX_IMAGE がそろったときだけ、Render を 2 つ目の提供元として使える（S-643）
+- RD-1439: loadConfig は、TRANSFER_STORE の s3 と local（前後の空白は無視する）をそのまま読み、空の値は local とする。S3・Local・aws・bogus は is not recognized と断り、s3 なのに S3_BUCKET が無いか空白だけのときも断る（S-458）
+- RD-1440: loadConfig は、S3_REGION の前後の空白を除いた値を使い、空白だけの値なら地域を未設定のままにする（S-362）
+- RD-1441: loadConfig は、PRIVATE_NETWORK_ALLOWED_ORIGINS が未設定なら内部の住所を 1 つも許さず、設定すれば、コンマで区切って並べた住所だけを許す。利用者名とパスワードを含む項目があれば読み込みを止め、エラーには何番目の項目かと住所だけを書き、利用者名もパスワードも出さない（S-641）
+- RD-1442: loadConfig は、CORE_SIGNING_SECRET が十分に強ければ WORKSPACE_PROVISIONER_URL をそのまま使う。CORE_SIGNING_SECRET が空なら断り、配備そのもののモデルの鍵と一緒に置いたときも、その名前を挙げて断る（試したのは OPENAI_API_KEY と CODEX_AUTH_CREDENTIAL の組）（S-653）
+- RD-1443: SWARM_DEFAULTS が無ければ、loadConfig は AMATE に組み込みの群れの設定を使い、伝言・知らせ・子を起こす求めの数と寿命の上限は付けない。SWARM_DEFAULTS があれば、そこに書いた値を使い、残りは組み込みの値のままにする。JSON のオブジェクトでない値、知らない設定の名前、1 より小さい数は断る（S-456）
+- RD-1444: パートナーチャットを設定した配備で、loadConfig は GENERIC_CHAT_LABEL を呼び名に、GENERIC_CHAT_MARK を印に使う。印が未設定なら付けず、SVG の path の値でない印（試したのはスクリプトを含む svg の要素）は断る（S-649・S-650）
+- RD-1445: SLACK_ACCOUNTS が無ければ、追加の Slack のアカウントは無い。あれば、各項目が 1 つのアカウントになり、それぞれの id・受け取り方・許す人の一覧・断りの文を持つ。JSON でないか配列でないとき、id の無い項目があるとき、2 つの項目の id が同じとき、受け取り方に要る鍵が項目に足りないときは断る（S-390）
+- RD-1446: ORG_ID が無く CORE_ORG_ID があるとき、外への通信の門は、その組織に出した通行証に 200、別の組織に出した通行証に 403 を返す。どちらも無いときは、組織を問わず、正しい通行証に 200 を返す（S-114）
+- RD-1447: 管理者が組織の SOUL を PUT すると 200 が返り、範囲を読むと、新しい文、1 つ進んだ版の番号、文と書いた人の載った履歴が返る。古い版をもとにした PUT には 409 を返す（S-579）
+- RD-1448: チャンネルには、管理者が決めるまで、自分の既定のモデルが無い。知っているモデルを base-model に PUT すると、そのチャンネルの値として読め、空のモデルで消え、知らないモデルには 400 を返す（S-591）
+- RD-1449: チャンネルの見張りの方針は、管理者が PUT するまで空である。PUT した指示と、きっかけにする bot は、そのまま読める。組織の範囲への PUT と、bot を ID でなく名前で書いた PUT には 400、古い写しをもとにした PUT には 409 を返し、方針を変えない（S-580）
+- RD-1450: 組織の webui-models に PUT すると、並べたモデルを順のまま、重なりを除いて保存し、範囲の読み取りと GET /v1/surface-config のどちらもその一覧を返す。空の一覧で消え、個人の範囲と知らないモデルには 400 を返す（S-596）
+- RD-1451: 組織の、定期実行・子の AI・代わりのモデルの動かし方（モデル・考える深さ・速いモード）は、それぞれ PUT したとおりに読め、inherit か空の PUT でその 1 つが消える。個人の範囲・知らないモデル・知らない深さ・速いモードの無いモデルでの速いモードには 400 を返す（S-595）
+- RD-1452: 組織の、人の回を速いモードで回す設定は、入れるまで切れていて、入れると、同じ保存先を読む別の core でも入っている。入っているとき、人の回は、自分で選んでいない場合だけ速いモードになり、人が始めていない回は速いモードにならない（S-588）
+- RD-1453: 組織の受け取りの印の絵文字は、消すまで、入れたとおりに読める。入っている間、Slack の bot はその中からだけ選び、入っていなければ、AMATE が選んだ絵文字と既定の絵文字が候補に入る（S-597）
+- RD-1454: GET /v1/runtime-config は、アプリを直す会話のモデルとして、管理者が別のものを PUT するまで gpt-6.1-sol-ultrafast を返し、入っている間は管理者のモデルと深さを、inherit の後はまた既定を返す。そのモデルを出していない配備では、アプリを直す会話のモデルを返さず、モデルの名前と理由を記録に出す（S-655）
+- RD-1455: GET /me は、組織の活動の種（はじめの提案）が入るまで welcome を返さず、入ると種を welcome に入れて返し、消すとまた返さなくなる。個人の範囲への書き込みと、絵文字の無い活動を含む書き込みは断り、後のほうはどの項目かを挙げる（S-654）
+- RD-1456: 組織の compaction-keep-percent と history-budget-tokens は、PUT した値（試したのは 25 と 60000）がそのまま読め、空の PUT で null になる。チャンネルの範囲と、範囲の外の値（割合は 0・70・2.5・abc、トークンは 0・-5・20000.5・abc）には 400 を返す（S-657・S-658）
+- RD-1457: memory-embedding-model に、確かめた埋め込みのモデルを PUT すると保存し、モデルの一覧に選んだものとして出る。会話のモデル（試したのは gpt-5.5）には 400 を返し、null で消える（S-590）
+- RD-1458: アプリの手形（handle）を持つ会社のアプリの住所は https://<手形>-<アプリ>.<アプリのドメイン>/ になり、手形の無い会社のアプリは、組織の slug があっても、共有の Web の住所になる。DB は、予約された手形と形の悪い手形を断り、正しい手形を保存する（S-656）
+- RD-1459: 会社ごとの brandName は組織の名前に、modelGatewayKey はモデルの関所を呼ぶ鍵に、配備の値より先に使う。自分の鍵の無い会社は配備の鍵を使い、deploymentModelKey が false で自分の鍵も無い会社は断る（S-663・S-664・S-680）
+- RD-1460: 会社の allowedEmails は、挙げた住所（大文字と小文字は区別しない）と、@ を付けて挙げたドメインの住所だけを許す。一覧の無い会社では、配備の決めに任せる（S-662）
+- RD-1461: 会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る（S-677）
+- RD-1462: 会社の Superserve の sandbox は、その会社の superserveTemplate から作り、無ければ配備のひな形から作る（S-675）
+- RD-1463: 会社の modalNamePrefix は、その会社の Modal のアプリか環境が配備のものと違うときだけ、sandbox の名前に使う。同じときは、会社ごとの符号の付いた名前になる（S-673）
+- RD-1464: orgSlug のある会社は、外部アプリの接続のサービス（Composio）でその名を名乗るので、その会社の人は移る前の身元のままでいられる。無い会社は自分の id を名乗り、受け入れ先の組織の id は名乗らない（S-665）
+- RD-1465: パートナーチャットから届いた、つないだ会社あての事象は、会社に serving の設定が無い間は 200 で受け、serving が false になると 404 を返す（S-679）
+- RD-1466: OIDC_CLIENT_ID だけを入れたとき、入口のサインインは、openid profile email の範囲を prompt なしで求め、Slack の token の住所で空の client secret を使って引き換え、Slack の利用者情報の住所から人を読み、管理者がほかの人として使える時間を 1 時間とし、提供元のサインアウトの住所は出さない。OIDC_SCOPES・OIDC_PROMPT・OIDC_TOKEN_ENDPOINT・OIDC_CLIENT_SECRET・OIDC_USERINFO_ENDPOINT・PORTAL_IMPERSONATE_TTL_S・OIDC_END_SESSION_ENDPOINT は、入れるとそれぞれその値に替わる（S-257・S-258・S-262・S-263・S-264・S-265・S-294）
+- RD-1467: AUTH_EMBEDDED が無ければ、入口は自分の口だけを開く。AUTH_EMBEDDED が 1 なら、先にサインインの係を 127.0.0.1 の 8099 番で起こし、AUTH_BROKER_UPSTREAM がその住所でないときは、口を 1 つも開かずに起動を断る（S-034）
+- RD-1468: PORTAL_XFF_TRUSTED_HOPS が 2 のとき、入口は X-Forwarded-For の後ろから 2 番目の住所を利用者の住所とし、並びが足りなければ接続そのものの住所を使い、Fly のヘッダーは無視する。FLY_APP_NAME があるときは Fly のヘッダーを使い、それが無ければ接続そのものの住所を使って、X-Forwarded-For は使わない（S-169・S-307）
+- RD-1469: PORTAL_COOKIE_DOMAIN があれば、入口はサインインの cookie をそのドメインあてに出し、その下のアプリの住所にも届く（S-287）
+- RD-1470: PORTAL_COOKIE_DOMAIN が無ければ、アプリのドメインを入れていても、サインインの cookie は入口の host だけに留まる（S-287）
+- RD-1471: PORTAL_TRUSTED_OIDC_LABEL があれば、信頼する提供元からサインインした人は、サインアウトの後でも、次のサインインでその提供元に送られる（S-306）
+- RD-1472: PORTAL_TRUSTED_OIDC_LABEL が無ければ、信頼する提供元からサインインした人も、次のサインインは主の提供元に送られる（S-306）
+- RD-1473: 信頼する提供元があるとき、AUTH_EMAIL_SIGN_IN を off にすると、サインインはその提供元へ直接送られ、メールでのサインインの求めには 503 を返してメールを送らない。設定が無ければ、サインインの頁は提供元とメールのリンクの両方を出す（S-648）
+- RD-1478: 会社の Claude のサインインがキーチェーンにあるとき、会社の Claude のモデルへの呼び出しは、その中の CLAUDE_CODE_OAUTH_TOKEN を使い、無ければ ANTHROPIC_AUTH_TOKEN を使い、どちらも無ければ Anthropic の鍵を持たない（S-018・S-108）
+- RD-1479: GIT_SSH_COMMAND・GIT_PAGER・GIT_EXTERNAL_DIFF・PAGER・LESSOPEN に、ファイルを消すプログラムを入れて走らせる命令は、既定の方針で、そのプログラムを直に走らせるときと同じく承認が要る。害の無い値（PAGER=cat・EDITOR=vi）と、プログラムを指さない変数は通す（S-185）
+- RD-1480: ペルソナの持ち主は、ペルソナを持つ人の設定でチャンネルかグループに留められる。留めたチャンネルはペルソナの詳細に出て、そこで始まるメンバーの会話は、別のペルソナを付けられた会話を除き、外すまでそのペルソナをまとう。人に留めることと、別のペルソナが留まっているチャンネルに留めることは断られる（A-492・A-493）
+- RD-1481: 非公開チャンネルにある他の人の cron に write の付与を持つ、管理者でない人が、cron のやることを書き換えると、cron の持ち主はその人に替わり、前の持ち主の script は消え、前の持ち主に知らせが 1 通届く。作った人の記録と、cron が属するチャンネルは変わらない（A-071）
+- RD-1483: U1 の人の権限つきのトークンでの、U1 の webhook への POST /v1/webhooks/:id/update は、U1 が承認するまで 202 を返して何も変えない。その承認を別の仕事の文に使うと 403 を返して仕事の文は元のまま、承認した仕事の文に使うと 200 を返して変わる（A-366）
+- RD-1484: U1 がチャンネルで作った webhook を、持ち主でないチャンネルのメンバーの U2 は、人の権限つきなら止められる。止めると、U2 の名で持ち主 U1 を書いた webhook_disable の監査の行が残り、U1 に知らせが届く。同じ U2 が入れることと、届けの記録を読むことは断る（A-367）
 
 ## 行ごとの要件詳細
 
@@ -810,6 +917,7 @@
 - A-009: RD-90・RD-91
 - A-010: RD-1139・RD-1140
 - A-011: RD-518・RD-519
+- A-012: RD-1377
 - A-013: RD-518
 - A-014: RD-542・RD-629
 - A-015: RD-1133・RD-1134
@@ -866,6 +974,7 @@
 - A-067: RD-59・RD-144・RD-349・RD-566・RD-567・RD-1302・RD-1303
 - A-068: RD-574・RD-575
 - A-070: RD-569
+- A-071: RD-1481
 - A-072: RD-571
 - A-073: RD-106・RD-572・RD-573
 - A-074: RD-242・RD-246・RD-247
@@ -936,10 +1045,12 @@
 - A-145: RD-745
 - A-146: RD-744
 - A-147: RD-745
+- A-148: RD-1378
 - A-149: RD-1180・RD-1181
 - A-150: RD-987
 - A-151: RD-247・RD-248
 - A-152: RD-417
+- A-153: RD-1379
 - A-155: RD-536・RD-537・RD-538
 - A-156: RD-538
 - A-157: RD-497・RD-636・RD-637・RD-638
@@ -1034,6 +1145,7 @@
 - A-261: RD-852
 - A-262: RD-276・RD-278・RD-279・RD-357・RD-1108
 - A-263: RD-122・RD-123・RD-506・RD-517・RD-1111・RD-1289
+- A-264: RD-1380
 - A-265: RD-67・RD-121・RD-123・RD-204・RD-266・RD-405・RD-541・RD-1289
 - A-266: RD-126
 - A-267: RD-1186・RD-1187
@@ -1058,6 +1170,7 @@
 - A-286: RD-229・RD-232・RD-238・RD-240・RD-1319
 - A-287: RD-232・RD-233・RD-234・RD-235・RD-236・RD-927
 - A-288: RD-233・RD-234・RD-235・RD-236
+- A-289: RD-1381
 - A-290: RD-232・RD-236
 - A-292: RD-242
 - A-293: RD-991
@@ -1082,6 +1195,7 @@
 - A-313: RD-630
 - A-314: RD-1200・RD-1201
 - A-315: RD-1109
+- A-316: RD-1382
 - A-317: RD-1246・RD-1247・RD-1248
 - A-318: RD-93・RD-207・RD-246
 - A-319: RD-605・RD-606
@@ -1093,6 +1207,7 @@
 - A-326: RD-1021
 - A-327: RD-1025
 - A-328: RD-1025
+- A-329: RD-1383
 - A-330: RD-595
 - A-331: RD-1025
 - A-332: RD-584・RD-585
@@ -1111,6 +1226,7 @@
 - A-345: RD-979
 - A-346: RD-453・RD-514・RD-980
 - A-347: RD-453・RD-980
+- A-349: RD-1384
 - A-350: RD-457・RD-1021
 - A-351: RD-455・RD-1021
 - A-352: RD-455・RD-456・RD-1021
@@ -1127,8 +1243,11 @@
 - A-363: RD-108・RD-109・RD-111・RD-541
 - A-364: RD-198・RD-493・RD-581
 - A-365: RD-198・RD-417・RD-493・RD-541・RD-581・RD-582
-- A-367: RD-111・RD-198・RD-493・RD-582・RD-583
+- A-366: RD-1483
+- A-367: RD-111・RD-198・RD-493・RD-582・RD-583・RD-1484
 - A-368: RD-198・RD-202・RD-245・RD-246・RD-454・RD-804・RD-805
+- A-384: RD-283
+- A-385: RD-1196・RD-1197
 - A-406: RD-167・RD-172・RD-173・RD-174・RD-558・RD-622
 - A-407: RD-168・RD-173・RD-174・RD-175・RD-176・RD-177
 - A-409: RD-238・RD-240
@@ -1136,19 +1255,24 @@
 - A-414: RD-94・RD-95・RD-96・RD-97・RD-1007
 - A-415: RD-59・RD-102・RD-103・RD-104・RD-105・RD-106・RD-111・RD-144・RD-253・RD-255・RD-349・RD-1302・RD-1303
 - A-416: RD-110・RD-111・RD-113・RD-253・RD-255・RD-355
+- A-417: RD-1385
 - A-418: RD-99・RD-355・RD-1008
 - A-420: RD-13
 - A-429: RD-264
 - A-431: RD-608
+- A-432: RD-1386
 - A-433: RD-18・RD-195・RD-462・RD-486
 - A-434: RD-487
+- A-435: RD-1387
 - A-436: RD-614
 - A-437: RD-614
 - A-438: RD-609・RD-610
 - A-439: RD-610
 - A-440: RD-224・RD-225
 - A-441: RD-610・RD-957
+- A-442: RD-610
 - A-443: RD-614
+- A-444: RD-1389
 - A-445: RD-617
 - A-446: RD-264・RD-268
 - A-447: RD-613
@@ -1158,11 +1282,15 @@
 - A-451: RD-615
 - A-452: RD-616
 - A-453: RD-273
+- A-454: RD-956・RD-957
 - A-456: RD-1210・RD-1214・RD-1215
 - A-457: RD-1209・RD-1210・RD-1211・RD-1217
 - A-458: RD-1209・RD-1212・RD-1213
 - A-459: RD-609・RD-612
 - A-460: RD-223
+- A-461: RD-1388
+- A-462: RD-1386
+- A-465: RD-1390
 - A-466: RD-123・RD-266
 - A-467: RD-516
 - A-468: RD-517
@@ -1172,6 +1300,11 @@
 - A-472: RD-560・RD-597
 - A-473: RD-168・RD-175・RD-176・RD-177・RD-557・RD-598・RD-642・RD-643・RD-644
 - A-474: RD-158・RD-159・RD-168
+- A-476: RD-1400
+- A-477: RD-1391
+- A-478: RD-1391
+- A-479: RD-1392
+- A-480: RD-1392
 - A-481: RD-920・RD-960
 - A-482: RD-961・RD-1023
 - A-483: RD-1023
@@ -1183,6 +1316,8 @@
 - A-489: RD-967・RD-1023
 - A-490: RD-968・RD-1023
 - A-491: RD-969・RD-1023
+- A-492: RD-1480
+- A-493: RD-1480
 - A-494: RD-930・RD-931・RD-932
 - A-495: RD-930・RD-931・RD-932
 - A-496: RD-930・RD-931・RD-932・RD-933
@@ -1235,6 +1370,9 @@
 - A-544: RD-1144・RD-1287
 - A-596: RD-1145
 - A-545: RD-1135・RD-1136
+- A-546: RD-1393
+- A-547: RD-1394
+- A-548: RD-1393
 - A-551: RD-181
 - A-552: RD-1146・RD-1147
 - A-553: RD-1147・RD-1148・RD-1149
@@ -1243,6 +1381,9 @@
 - A-556: RD-1206
 - A-560: RD-460
 - A-561: RD-1158
+- A-562: RD-1395
+- A-563: RD-1395
+- A-564: RD-1395
 - A-567: RD-1218
 - A-568: RD-1137・RD-1138
 - A-569: RD-1231
@@ -1251,6 +1392,9 @@
 - A-572: RD-1082
 - A-573: RD-1220・RD-1221
 - A-574: RD-1223
+- A-575: RD-1396
+- A-576: RD-1396
+- A-577: RD-1397
 - A-578: RD-1169・RD-1170・RD-1171
 - A-579: RD-1196・RD-1197
 - A-581: RD-1222
@@ -1258,11 +1402,14 @@
 - A-585: RD-1121
 - A-586: RD-1122・RD-1123
 - A-587: RD-359
+- A-595: RD-1398
 - A-588: RD-1124・RD-1125
 - A-589: RD-1126・RD-1127
 - A-590: RD-1128
 - A-591: RD-1129・RD-1130
 - A-592: RD-1131
+- A-594: RD-1399
+- A-597: RD-1400
 - A-598: RD-1192・RD-1193・RD-1270
 - A-599: RD-123・RD-501・RD-505・RD-1269・RD-1270
 - A-600: RD-1254
@@ -1270,6 +1417,7 @@
 - A-602: RD-1256・RD-1289
 - A-603: RD-1267
 - A-604: RD-1268
+- A-605: RD-1401
 - A-606: RD-1224
 - A-607: RD-1106
 - A-608: RD-1106
@@ -1292,15 +1440,24 @@
 - A-625: RD-1350
 - A-626: RD-1352
 - A-627: RD-1351・RD-1352
+- A-628: RD-1354
+- A-629: RD-1354・RD-1355・RD-1356・RD-1358・RD-1370
+- A-630: RD-1360・RD-1361
+- A-631: RD-1359・RD-1360・RD-1361
+- A-632: RD-1362
+- A-633: RD-1363
+- A-634: RD-1364
 
 ### 設定項目
 
 - S-003: RD-265
 - S-017: RD-263
+- S-018: RD-1478
 - S-019: RD-1028
 - S-024: RD-194・RD-197
 - S-025: RD-194
 - S-027: RD-614
+- S-034: RD-1467
 - S-035: RD-617
 - S-038: RD-196
 - S-039: RD-196
@@ -1317,9 +1474,11 @@
 - S-099: RD-205・RD-207
 - S-100: RD-205・RD-207
 - S-101: RD-261・RD-263・RD-1286・RD-1287
+- S-108: RD-1478
 - S-110: RD-457
 - S-112: RD-119・RD-263
 - S-113: RD-67
+- S-114: RD-1446
 - S-115: RD-261・RD-263・RD-621・RD-1286・RD-1287
 - S-117: RD-1053
 - S-118: RD-1053
@@ -1337,10 +1496,13 @@
 - S-137: RD-275
 - S-139: RD-622
 - S-142: RD-1029
+- S-145: RD-1043
 - S-164: RD-19
 - S-165: RD-96
 - S-166: RD-166
 - S-167: RD-166
+- S-168: RD-1423
+- S-169: RD-1468
 - S-170: RD-1061
 - S-171: RD-275
 - S-172: RD-1058
@@ -1349,6 +1511,8 @@
 - S-176: RD-275
 - S-177: RD-1058
 - S-179: RD-1031
+- S-185: RD-1479
+- S-190: RD-1402
 - S-193: RD-950
 - S-195: RD-178・RD-179
 - S-196: RD-161・RD-162
@@ -1368,8 +1532,14 @@
 - S-246: RD-263
 - S-249: RD-263・RD-275
 - S-256: RD-488
+- S-257: RD-1466
+- S-258: RD-1466
 - S-259: RD-488
 - S-260: RD-488
+- S-262: RD-1466
+- S-263: RD-1466
+- S-264: RD-1466
+- S-265: RD-1466
 - S-266: RD-263
 - S-267: RD-1028
 - S-268: RD-263
@@ -1380,26 +1550,42 @@
 - S-283: RD-264
 - S-285: RD-419
 - S-286: RD-10・RD-419
+- S-287: RD-1469・RD-1470
 - S-291: RD-608
 - S-292: RD-608
 - S-293: RD-261・RD-263
+- S-294: RD-1466
 - S-300: RD-1033
 - S-301: RD-615・RD-616
 - S-302: RD-1033
+- S-306: RD-1471・RD-1472
+- S-307: RD-1468
 - S-308: RD-1034
 - S-309: RD-275
 - S-310: RD-1059
+- S-313: RD-1059
 - S-320: RD-1050
 - S-326: RD-275
 - S-327: RD-616・RD-1288
+- S-328: RD-1421
 - S-329: RD-1070
+- S-330: RD-1419
+- S-331: RD-1419
+- S-332: RD-1070
+- S-333: RD-1420
+- S-334: RD-1422
+- S-336: RD-1409
 - S-337: RD-1035
 - S-338: RD-1035
 - S-341: RD-250
+- S-342: RD-1424
+- S-348: RD-1408
+- S-354: RD-1408
 - S-356: RD-1021
 - S-357: RD-196
 - S-360: RD-556
 - S-361: RD-556
+- S-362: RD-1440
 - S-363: RD-275
 - S-365: RD-1036
 - S-372: RD-1037
@@ -1416,55 +1602,86 @@
 - S-386: RD-252
 - S-387: RD-1055
 - S-388: RD-263
+- S-390: RD-1445
 - S-392: RD-184
-- S-401: RD-472
 - S-406: RD-183
 - S-410: RD-181
 - S-428: RD-450
 - S-430: RD-556
 - S-433: RD-1057
 - S-455: RD-358
+- S-456: RD-1443
+- S-458: RD-1439
 - S-462: RD-214
 - S-468: RD-805
 - S-470: RD-1042
 - S-478: RD-1071
 - S-483: RD-563
+- S-501: RD-1072
+- S-503: RD-1413
+- S-505: RD-1412
+- S-506: RD-1413
 - S-509: RD-1072
 - S-510: RD-1072
 - S-513: RD-1072
 - S-515: RD-1072
 - S-518: RD-1039
 - S-520: RD-1071
+- S-521: RD-1425
 - S-522: RD-1041
 - S-523: RD-1077
 - S-524: RD-1078
 - S-525: RD-1073
 - S-527: RD-1039
 - S-528: RD-1039
+- S-529: RD-1429
+- S-530: RD-1427
+- S-532: RD-1429
+- S-533: RD-1429
+- S-534: RD-1427
+- S-537: RD-1427
 - S-539: RD-1041
 - S-540: RD-1075
+- S-547: RD-1075
+- S-554: RD-1430
+- S-558: RD-1430
+- S-559: RD-1430
+- S-560: RD-1430
+- S-561: RD-1426
 - S-562: RD-1040
+- S-570: RD-1079
 - S-571: RD-1079
 - S-572: RD-1079
 - S-573: RD-98・RD-925
 - S-574: RD-20・RD-305・RD-950・RD-951・RD-952
 - S-576: RD-114・RD-125・RD-148・RD-459
 - S-577: RD-98
+- S-579: RD-1447
+- S-580: RD-1449
 - S-581: RD-94・RD-95・RD-161・RD-242・RD-246・RD-249・RD-1007
 - S-586: RD-467
+- S-588: RD-1452
 - S-589: RD-216・RD-515
+- S-590: RD-1457
+- S-591: RD-1448
 - S-592: RD-74・RD-209・RD-211・RD-214・RD-215・RD-228・RD-247・RD-263・RD-269・RD-275・RD-281・RD-282・RD-287・RD-358・RD-407・RD-408・RD-422
 - S-593: RD-270
 - S-594: RD-270
+- S-595: RD-1451
+- S-596: RD-1450
+- S-597: RD-1453
 - S-600: RD-627
 - S-601: RD-22・RD-37・RD-38・RD-58・RD-63・RD-116・RD-117・RD-118・RD-119・RD-120・RD-231・RD-310・RD-360
 - S-602: RD-227
+- S-603: RD-269
+- S-604: RD-471
 - S-606: RD-12
 - S-607: RD-271・RD-497・RD-741・RD-848・RD-910
 - S-609: RD-271
 - S-610: RD-271
 - S-613: RD-1267
 - S-615: RD-515
+- S-616: RD-216
 - S-617: RD-467
 - S-618: RD-37・RD-38・RD-74・RD-209・RD-407・RD-408・RD-422
 - S-621: RD-213
@@ -1476,13 +1693,38 @@
 - S-630: RD-67
 - S-636: RD-1043
 - S-637: RD-1043
+- S-641: RD-1441
 - S-642: RD-264
+- S-643: RD-1438
 - S-644: RD-1306・RD-1307
+- S-648: RD-1473
+- S-649: RD-1444
+- S-650: RD-1444
 - S-651: RD-906・RD-1289
 - S-652: RD-1289
+- S-653: RD-1442
+- S-654: RD-1455
+- S-655: RD-1454
+- S-656: RD-1458
+- S-657: RD-1456
+- S-658: RD-1456
+- S-662: RD-1460
+- S-663: RD-1459
+- S-664: RD-1459
+- S-665: RD-1464
 - S-666: RD-224
 - S-667: RD-1065
 - S-669: RD-1067
+- S-670: RD-1067
 - S-671: RD-1064
 - S-672: RD-1064
+- S-673: RD-1463
+- S-674: RD-1067
+- S-675: RD-1462
+- S-676: RD-1067
+- S-677: RD-1461
 - S-678: RD-1036
+- S-679: RD-1465
+- S-680: RD-1459
+- S-682: RD-1359
+- S-683: RD-1355

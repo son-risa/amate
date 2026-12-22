@@ -134,7 +134,7 @@ import {
   routeKeychainHistory,
 } from "./keychain";
 import { openAppById, renderApps } from "./apps-page";
-import { renderMemory, resetMemoryState } from "./memory";
+import { linkedMemoryFact, renderMemory, resetMemoryState } from "./memory";
 import { openPinnedApp, pinnedAppTarget, renderPinnedApp } from "./pinned-app";
 import { onPinsChange, pinDropHandlers, pinnedRows, pinsState, refreshPins } from "./app-pins";
 import { renderInbox, resetActiveInboxItem, resetInboxState, routeInboxHistory } from "./inbox";
@@ -227,6 +227,7 @@ const adminHomeUrl = (): string => (can("admin") ? ADMIN_HOME_URL : `${UI_BASE}/
 function viewUrlItem(): string | null {
   if (appState.currentView === "app") return pinnedAppTarget();
   if (appState.currentView === "files") return linkedFileShown();
+  if (appState.currentView === "memory") return linkedMemoryFact();
   return null;
 }
 
@@ -591,7 +592,6 @@ export function mountShell(): void {
   footerEl = (appEl as HTMLElement).querySelector("#sidebar-footer");
   renderSidebarFooter();
   renderSidebarTop();
-  updateSidebarToggleLabels();
   syncSidebarAccessibility(false);
 }
 
@@ -716,6 +716,7 @@ export function renderSidebarTop(): void {
         ${pinnedRows({
           activeId: appState.currentView === "app" ? pinnedAppTarget() : null,
           collapsed: !navExpanded(),
+          botRail: botRailLayout(),
         })}
         ${actionRow(Search, t("Search"), () => {
           hideTooltip();
@@ -1095,7 +1096,6 @@ function setSidebarOpen(open: boolean, moveFocus = true): void {
   if (!open) closeFormMenus();
   sidebarOpen = open;
   syncSidebarLayout();
-  updateSidebarToggleLabels();
   renderSidebarTop();
   renderList();
   syncSidebarAccessibility(moveFocus);
@@ -1108,6 +1108,13 @@ function syncSidebarAccessibility(moveFocus: boolean): void {
   const scrim = root.querySelector<HTMLButtonElement>(".sidebar-scrim");
   const modal = isPhone() && sidebarOpen;
   if (!sidebar || !main || !scrim) return;
+  const label = sidebarToggleLabel();
+  const expanded = String(sidebarOpen);
+  for (const button of root.querySelectorAll(".sidebar-toggle")) {
+    button.setAttribute("aria-expanded", expanded);
+    button.setAttribute("aria-label", label);
+    attachTooltip(button, label);
+  }
   main.inert = modal;
   sidebar.setAttribute("role", modal ? "dialog" : "navigation");
   if (modal) sidebar.setAttribute("aria-modal", "true");
@@ -1135,15 +1142,6 @@ function onSidebarKeydown(event: KeyboardEvent): void {
 function sidebarToggleLabel(): string {
   if (botRailLayout()) return sidebarOpen ? t("Hide bots") : t("Show bots");
   return sidebarOpen ? t("Hide sidebar") : t("Show sidebar");
-}
-
-function updateSidebarToggleLabels(): void {
-  const collapseLabel = sidebarToggleLabel();
-  (appEl as HTMLElement).querySelectorAll<HTMLButtonElement>(".sidebar-toggle").forEach((btn) => {
-    btn.setAttribute("aria-expanded", sidebarOpen ? "true" : "false");
-    btn.setAttribute("aria-label", collapseLabel);
-    attachTooltip(btn, collapseLabel);
-  });
 }
 
 export function replacePanePreservingFocus(host: HTMLElement): void {

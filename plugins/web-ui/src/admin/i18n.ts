@@ -135,6 +135,9 @@ export const PATTERNS: Record<string, Array<[string, string]>> = Object.assign(O
     ["^([\\d,]+) tools?$", "ツール $1 個"],
     ["^turn #(\\d+)$", "ターン #$1"],
     ["^Failed \\((\\d+)\\)\\.?$", "失敗しました（$1）"],
+    ["^Save failed \\((\\d+)\\)\\.$", "保存に失敗しました（$1）。"],
+    ["^Couldn't load this skill \\((\\d+)\\)\\.$", "このスキルを読み込めませんでした（$1）。"],
+    ["^Could not remove skill \\((\\d+)\\)\\.$", "スキルを削除できませんでした（$1）。"],
     ["^Import failed \\((\\d+)\\)\\.$", "取り込みに失敗しました（$1）。"],
     ["^Version (\\d+) restored as a new revision$", "バージョン $1 を新しい版として復元しました"],
     ["^error: ([^·]+)$", "エラー: $1"],
@@ -272,6 +275,16 @@ export const PATTERNS: Record<string, Array<[string, string]>> = Object.assign(O
     ["^Enabled for (.+)\\.$", "$1 に対して有効にしました。"],
     ["^Disabled for (.+)\\.$", "$1 に対して無効にしました。"],
     ["^Disable for (.+)$", "$1 に対して無効にする"],
+    ["^Let (.+)'s posts wake the agent$", "$1 の投稿でエージェントを起動する"],
+    ["^Bot (.*) is listed twice\\.$", "ボット $1 が 2 回入っています。"],
+    [
+      '^"(.*)" isn\'t a bot ID\\. Use the ID shown for the bot, like B0123456789\\.$',
+      "「$1」はボット ID ではありません。B0123456789 のような、ボットに表示されている ID を使ってください。",
+    ],
+    [
+      "^standing order is capped at (\\d+) characters — it is rendered into every ambient judgment$",
+      "常設指示は $1 文字までです。アンビエント判定のたびに読み込まれます。",
+    ],
     [
       "^Slack wasn't connected \\((.+)\\)\\. Try Add to Slack again\\.$",
       "Slack に接続できませんでした（$1）。もう一度「Slack に追加」を試してください。",
