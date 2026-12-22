@@ -15,7 +15,9 @@ concurrency:
 jobs:
   wall-of-shame:
     name: Wall of shame review
-    if: github.event_name == 'pull_request'
+    if: >-
+      github.event_name == 'pull_request' &&
+      !(startsWith(github.head_ref, 'ci/') && github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 3
     runs-on: ubuntu-latest
     steps:

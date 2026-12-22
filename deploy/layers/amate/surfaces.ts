@@ -66,7 +66,7 @@ const ADMIN_PAGE = "plugins/web-ui/src/admin/sections.ts";
 const OAUTH = "src/connectors/oauth.ts";
 const MODELS = "src/model/provider-endpoints.ts";
 const CUSTOM_PROVIDERS = "src/model/custom-providers.ts";
-const SANDBOX_SETTINGS = "src/sandbox/sandbox-settings.ts";
+const SANDBOX_NAMES = "cli/src/sandbox-providers.ts";
 const VERIFIERS = "src/webhooks/verifiers.ts";
 const LOOP_SOURCES = "src/loops/sources/index.ts";
 const TYPES = "src/triggers/types.ts";
@@ -86,7 +86,7 @@ export const ANCHORED = [
   OAUTH,
   MODELS,
   CUSTOM_PROVIDERS,
-  SANDBOX_SETTINGS,
+  SANDBOX_NAMES,
   VERIFIERS,
   LOOP_SOURCES,
   TYPES,
@@ -1004,17 +1004,6 @@ function panes(texts: Map<string, string>): Array<[string, string]> {
   return found;
 }
 
-function sandboxBackends(texts: Map<string, string>): string[] {
-  const mark = "function sandboxBackendEnvStrict";
-  const { text, at } = anchor(texts, SANDBOX_SETTINGS, mark);
-  const end = text.indexOf("throw new Error", at);
-  return nonEmpty(
-    SANDBOX_SETTINGS,
-    mark,
-    [...text.slice(at, end).matchAll(/backend === "([a-z0-9-]+)"/g)].map((m) => m[1]!),
-  );
-}
-
 function loopSources(texts: Map<string, string>): string[] {
   const mark = "const SOURCE_ADAPTERS";
   const { text, at } = anchor(texts, LOOP_SOURCES, mark);
@@ -1590,7 +1579,8 @@ export function catalog(tree: Tree, unreadEnvKeys: string[] = []): Surface[] {
   for (const key of literalsAfter(texts, MODELS, "export const MODEL_PROVIDERS = [")) add("model-provider", key);
   for (const key of literalsAfter(texts, CUSTOM_PROVIDERS, "export const CUSTOM_PROVIDER_PROTOCOLS = ["))
     add("custom-protocol", key);
-  for (const key of sandboxBackends(texts)) add("sandbox-backend", key);
+  for (const key of literalsAfter(texts, SANDBOX_NAMES, "export const SANDBOX_BACKEND_NAMES = ["))
+    add("sandbox-backend", key);
   for (const key of triggers(texts)) add("trigger", key);
   for (const key of objectKeysAfter(texts, VERIFIERS, "const VERIFIERS")) add("webhook-scheme", key);
   for (const key of loopSources(texts)) add("loop-source", key);

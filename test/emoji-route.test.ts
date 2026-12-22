@@ -45,7 +45,7 @@ describe("POST /v1/emoji", async () => {
     });
     await sessions.put(ACTOR, JSON.stringify({ cookies: [] }));
     const directory = createPostgresDirectoryStore(testDatabaseUrl());
-    await directory.setWorkspace({ workspaceUrl: "https://acme.slack.com/", appIconUrl: null });
+    await directory.setWorkspace(testTenant, { workspaceUrl: "https://acme.slack.com/", appIconUrl: null });
     server = createServer(built.app, {
       ...testCore(built),
       replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),

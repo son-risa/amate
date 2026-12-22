@@ -21,6 +21,7 @@ import type {
 import type { Agent, AgentMessage, StreamFn } from "@earendil-works/pi-agent-core";
 import { errChain, errMessage, swallow } from "../../chassis/src/errors.ts";
 import { userFacingFailureText } from "../../chassis/src/failure-copy.ts";
+import { MAIN_CHAT_TITLE } from "../../chassis/src/main-chat.ts";
 import { groupDmText } from "./group-dm-label.ts";
 import { base64ToBytes } from "./paste-text.ts";
 import { WEB_MESSAGE_SENT_EVENT } from "./welcome-session.ts";
@@ -138,7 +139,7 @@ export interface DeliveredFile {
 }
 
 export interface CoreSession {
-  mainChatPreview?: string;
+  replyPreview?: string;
   id: string;
   type: "dm" | "channel" | "group";
   scopeId: string;
@@ -247,6 +248,11 @@ export function inheritedRefreshItems(
   return inherited.length && !inheritedLoaded ? inherited : null;
 }
 
+export function storedTitle(title: string | null | undefined): string | null {
+  if (!title?.trim()) return null;
+  return title === MAIN_CHAT_TITLE ? t("Main chat") : title;
+}
+
 export function forkOriginDetails(
   session: Pick<CoreSession, "forkedFrom" | "forkBoundarySeq">,
   inheritedCount: number,
@@ -254,7 +260,7 @@ export function forkOriginDetails(
   if (!session.forkedFrom || session.forkBoundarySeq === undefined) return null;
   return {
     sessionId: session.forkedFrom.sessionId,
-    title: session.forkedFrom.title?.trim() || t("another conversation"),
+    title: storedTitle(session.forkedFrom.title) ?? t("another conversation"),
     ...(inheritedCount > 0 ? { messageCount: inheritedCount } : {}),
   };
 }
@@ -492,6 +498,10 @@ export async function suggestNextPrompt(id: string): Promise<{ suggestion: strin
   });
 }
 
+export async function clearMainChat(id: string): Promise<void> {
+  await api(`/api/sessions/${encodeURIComponent(id)}/clear`, { method: "POST" });
+}
+
 export async function detachSession(id: string): Promise<{ detached: true }> {
   return api<{ detached: true }>(`/api/sessions/${encodeURIComponent(id)}/detach`, { method: "POST" });
 }
@@ -565,7 +575,7 @@ export function approvalDecidableDuringRun(approval: PendingApproval): boolean {
   return approval.executesOnApprove === true && approval.blocksInput === false;
 }
 
-export interface ApprovalDecision {
+export interface ApprovalAnswer {
   requestId: string;
   approved: boolean;
   scope?: "once" | "session" | "always";
@@ -1148,7 +1158,7 @@ export interface LocatedRun {
 export type ApprovalSubmission =
   { status: "gone" } | { status: "settled" } | { status: "queued" } | { status: "resumed"; runId: string };
 
-export async function resolveApproval(decision: ApprovalDecision): Promise<ApprovalSubmission> {
+export async function resolveApproval(decision: ApprovalAnswer): Promise<ApprovalSubmission> {
   if (decision.requestId.startsWith("keychain:")) {
     if (resolvedCredentialApprovals.has(decision.requestId)) return { status: "settled" };
     const id = decision.requestId.slice("keychain:".length);
@@ -1182,7 +1192,7 @@ export async function resolveApproval(decision: ApprovalDecision): Promise<Appro
 
 export async function runApprovalTurn(
   agent: Agent,
-  decision: ApprovalDecision,
+  decision: ApprovalAnswer,
   onWork: WorkObserver | undefined,
   slot?: RunSlot,
 ): Promise<void> {
@@ -1206,7 +1216,7 @@ function approvalNotAppliedMessage(): string {
 async function driveApproval(
   stream: AssistantMessageEventStream,
   model: Model<Api>,
-  decision: ApprovalDecision,
+  decision: ApprovalAnswer,
   onWork?: WorkObserver,
   slot?: RunSlot,
 ): Promise<void> {
@@ -1979,7 +1989,7 @@ function deliveredFilesFromAttachments(attachments: UserAttachment[] | undefined
     }));
 }
 
-function sleep(ms: number): Promise<void> {
+export function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
@@ -2084,7 +2094,7 @@ export type HistorySystemNote = MessageRevisionNote | GoalCancelledNote | Transc
 export interface HistoryApprovalDecision {
   role: "approval-decision";
   entrySeq?: number;
-  requestId?: string;
+  requestId: string;
   approved: boolean;
   command: string;
   scope?: string;
@@ -2122,24 +2132,21 @@ function approvalDecisionMessage(item: Item): HistoryApprovalDecision | null {
 export function messagesWithStreaming(messages: AgentMessage[], streaming?: AgentMessage | null): AgentMessage[] {
   const source = streaming ? [...messages, streaming] : messages;
   const out: AgentMessage[] = [];
-  const recorded = source.filter(
-    (message) => (message as { role: string }).role === "approval-decision",
-  ) as unknown as HistoryApprovalDecision[];
+  const recorded = new Set<string>();
+  const decidedAt = new Map<string, number>();
+  const record = (decision: HistoryApprovalDecision): void => {
+    recorded.add(`${decision.requestId}\n${decision.timestamp}`);
+    decidedAt.set(decision.requestId, Math.max(decidedAt.get(decision.requestId) ?? -Infinity, decision.timestamp));
+  };
+  for (const message of source)
+    if ((message as { role: string }).role === "approval-decision")
+      record(message as unknown as HistoryApprovalDecision);
   for (const message of source) {
     for (const item of activityItems((message as AssistantWork).work?.activity ?? [])) {
       const decision = approvalDecisionMessage(item);
-      if (!decision) continue;
-      const exists = recorded.some((existing) =>
-        decision.requestId
-          ? existing.requestId === decision.requestId && existing.timestamp === decision.timestamp
-          : existing.timestamp === decision.timestamp &&
-            existing.command === decision.command &&
-            existing.approved === decision.approved,
-      );
-      if (!exists) {
-        out.push(decision as unknown as AgentMessage);
-        recorded.push(decision);
-      }
+      if (!decision || recorded.has(`${decision.requestId}\n${decision.timestamp}`)) continue;
+      out.push(decision as unknown as AgentMessage);
+      record(decision);
     }
     out.push(message);
   }
@@ -2149,8 +2156,7 @@ export function messagesWithStreaming(messages: AgentMessage[], streaming?: Agen
     if (!work?.pendingApprovals?.length) return message;
     const requestedAt = work.activity.length ? Math.max(...work.activity.map(activityCreatedAt)) : assistant.timestamp;
     const pendingApprovals = work.pendingApprovals.filter(
-      (approval) =>
-        !recorded.some((decision) => decision.requestId === approval.requestId && decision.timestamp >= requestedAt),
+      (approval) => !((decidedAt.get(approval.requestId) ?? -Infinity) >= requestedAt),
     );
     if (pendingApprovals.length === work.pendingApprovals.length) return message;
     return { ...assistant, work: { ...work, pendingApprovals } };

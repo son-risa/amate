@@ -3,11 +3,11 @@ import { cachedModelCatalog, selectableModelCatalog } from "../../../model/model
 import { sendJson } from "../../http.ts";
 import { reportFailure } from "../../../util/errors.ts";
 import type { ApiCtx } from "../route.ts";
-import { audit, authorizeAdmin, orgScope } from "../shared.ts";
+import { audit, requireOrgAdmin, orgScope } from "../shared.ts";
 import { moveGatewayDefaultsToProvider } from "../../../model/own-provider-defaults.ts";
 import type { ScopeId } from "../../../types.ts";
 
-const VALIDATION_REQUESTS: Record<
+export const VALIDATION_REQUESTS: Record<
   ModelProvider,
   { baseUrl: string; path: string; headers: (apiKey: string) => Record<string, string> }
 > = {
@@ -31,11 +31,6 @@ const VALIDATION_REQUESTS: Record<
 function validationUrl(provider: ModelProvider): string {
   const request = VALIDATION_REQUESTS[provider];
   return `${providerBaseUrl(provider) ?? request.baseUrl}${request.path}`;
-}
-
-async function actor(ctx: ApiCtx) {
-  const scope = orgScope(ctx.deps);
-  return authorizeAdmin(ctx, scope);
 }
 
 export async function providerKeyRejection(
@@ -63,7 +58,7 @@ export async function providerKeyRejection(
 }
 
 export async function getModelProviders(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   await ctx.deps.refreshModels();
   audit(ctx, {
@@ -87,7 +82,7 @@ export async function getModelProviders(ctx: ApiCtx): Promise<void> {
 }
 
 export async function putModelProvider(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   const provider = ctx.params.provider;
   if (!isModelProvider(provider)) return sendJson(ctx.res, 404, { error: "not_found" });
@@ -118,7 +113,7 @@ export async function putModelProvider(ctx: ApiCtx): Promise<void> {
 }
 
 export async function deleteModelProvider(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   const provider = ctx.params.provider;
   if (!isModelProvider(provider)) return sendJson(ctx.res, 404, { error: "not_found" });
@@ -133,7 +128,7 @@ export async function deleteModelProvider(ctx: ApiCtx): Promise<void> {
 }
 
 export async function resetModelProvider(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   if (!ctx.deps.modelCredentials) return sendJson(ctx.res, 404, { error: "not_found" });
   const provider = ctx.params.provider;
