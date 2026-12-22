@@ -17,7 +17,7 @@ import { errMessage } from "../../../util/errors.ts";
 import { sendJson } from "../../http.ts";
 import { canonicalHost, isPersonalMailHost } from "../../../connectors/oauth.ts";
 import type { ApiCtx } from "../route.ts";
-import { audit, authorizeAdmin, isObj, orgScope } from "../shared.ts";
+import { audit, requireOrgAdmin, isObj, orgScope } from "../shared.ts";
 import { isToolkitId } from "../../../mcp/connector-apps.ts";
 
 const AUTH_MODES: McpServerAuthMode[] = ["none", "bearer", "client-credentials", "oauth-user"];
@@ -36,11 +36,6 @@ function parseApps(value: unknown): McpServerApp[] | null {
   return apps.every((app) => app !== null) ? apps : null;
 }
 
-async function actor(ctx: ApiCtx) {
-  const scope = orgScope(ctx.deps);
-  return authorizeAdmin(ctx, scope);
-}
-
 function redact(server: McpServer): Omit<McpServer, "bearerToken" | "clientSecret"> & {
   hasBearerToken: boolean;
   hasClientSecret: boolean;
@@ -50,7 +45,7 @@ function redact(server: McpServer): Omit<McpServer, "bearerToken" | "clientSecre
 }
 
 export async function getMcpServers(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   audit(ctx, {
     principalId: authorized.id,
@@ -74,7 +69,7 @@ export async function getMcpServers(ctx: ApiCtx): Promise<void> {
 }
 
 export async function putMcpServer(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   const id = ctx.params.id ?? "";
   if (!isValidMcpServerId(id)) {
@@ -293,7 +288,7 @@ export async function putMcpServer(ctx: ApiCtx): Promise<void> {
 }
 
 export async function deleteMcpServer(ctx: ApiCtx): Promise<void> {
-  const authorized = await actor(ctx);
+  const authorized = await requireOrgAdmin(ctx);
   if (!authorized) return;
   const id = ctx.params.id ?? "";
   if (!(await ctx.deps.mcpServers.get(id))) return sendJson(ctx.res, 404, { error: "not_found" });

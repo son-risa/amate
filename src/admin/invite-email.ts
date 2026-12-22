@@ -1,5 +1,5 @@
 import { idpAssertionSigner, postAsClient, type ClientAssertion } from "../../plugins/chassis/src/client-assertion.ts";
-import { escapeHtml } from "../../plugins/chassis/src/http.ts";
+import { escapeHtml } from "../../plugins/chassis/src/html-escape.ts";
 import { supportedLanguage, translator } from "../util/i18n.ts";
 
 export const INVITE_EMAIL_NOT_CONFIGURED =

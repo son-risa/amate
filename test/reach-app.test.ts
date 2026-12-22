@@ -1,3 +1,12 @@
+import {
+  channelPair,
+  groupPair,
+  privateRoom,
+  publicRoom,
+  storeChannels,
+  storeGroups,
+  storeMembers,
+} from "./support/directory-fixtures.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
@@ -124,10 +133,7 @@ test("reachApp: shared-scope read grants require current channel or group member
     permission: "read",
     grantedBy: "U1",
   });
-  await directory.replaceChannels(
-    [{ channelId: "C1", name: "eng", isPrivate: true }],
-    [{ channelId: "C1", principalId: "U2" }],
-  );
+  await storeChannels(directory, [privateRoom("C1", "eng")], [channelPair("C1", "U2")]);
 
   assert.equal((await app.reachApp(personal.id, "U2")).status, "ok");
   assert.equal((await app.reachApp(personal.id, "U3")).status, "denied");
@@ -145,7 +151,7 @@ test("reachApp: shared-scope read grants require current channel or group member
     permission: "read",
     grantedBy: "U1",
   });
-  await directory.replaceGroups([{ groupId: "G1", principalId: "U4" }]);
+  await storeGroups(directory, [groupPair("G1", "U4")]);
   assert.equal((await app.reachApp(groupApp.id, "U4")).status, "ok");
 
   const session = await sessions.getOrCreateByThread("thread-g2", "group", scopeId("group", "G2"));
@@ -193,10 +199,7 @@ test("listAppsForViewer includes owned and ACL-visible apps only", async () => {
     permission: "read",
     grantedBy: "U1",
   });
-  await directory.replaceChannels(
-    [{ channelId: "C1", name: "eng", isPrivate: true }],
-    [{ channelId: "C1", principalId: "U2" }],
-  );
+  await storeChannels(directory, [privateRoom("C1", "eng")], [channelPair("C1", "U2")]);
 
   const rows = await app.listAppsForViewer(tenant, { actorId: "U2" });
   assert.deepEqual(rows.map((d) => d.id).sort(), [own.id, shared.id].sort());
@@ -228,16 +231,15 @@ test("listAppsForViewer matches per-app permissions with store reads independent
   const { app, acl, directory, teams } = appWithFakeRuntime();
   await teams.apply(tenant, { id: "eng", addMembers: ["U2"] }, "admin");
   await teams.apply(tenant, { id: "ops", addMembers: ["U3"] }, "admin");
-  await directory.replace([{ principalId: "u2@example.com", slackId: "U2", displayName: "U2", type: "internal" }]);
-  await directory.replaceChannels(
-    [
-      { channelId: "CPRIV", name: "priv", isPrivate: true },
-      { channelId: "CPUB", name: "pub", isPrivate: false },
-      { channelId: "COUT", name: "out", isPrivate: true },
-    ],
-    [{ channelId: "CPRIV", principalId: "U2" }],
+  await storeMembers(directory, [
+    { principalId: "u2@example.com", slackId: "U2", displayName: "U2", type: "internal" },
+  ]);
+  await storeChannels(
+    directory,
+    [privateRoom("CPRIV", "priv"), publicRoom("CPUB", "pub"), privateRoom("COUT", "out")],
+    [channelPair("CPRIV", "U2")],
   );
-  await directory.replaceGroups([{ groupId: "G1", principalId: "U2" }], Date.now(), ["G1"], ["G1"]);
+  await storeGroups(directory, [groupPair("G1", "U2")], Date.now(), ["G1"], ["G1"]);
   const homes = [
     scopeId("personal", "U1"),
     scopeId("channel", "CPRIV"),
@@ -310,10 +312,7 @@ test("HTTP: /v1/apps?principalId= filters through viewer authz", async () => {
     permission: "read",
     grantedBy: "U1",
   });
-  await directory.replaceChannels(
-    [{ channelId: "C1", name: "eng", isPrivate: true }],
-    [{ channelId: "C1", principalId: "U2" }],
-  );
+  await storeChannels(directory, [privateRoom("C1", "eng")], [channelPair("C1", "U2")]);
   const server = createInsecureTestServer(app, testCore());
   server.listen(0);
   try {
@@ -354,10 +353,7 @@ test("HTTP: /v1/apps/:id shows an app only to principals who can see it", async 
     permission: "read",
     grantedBy: "U1",
   });
-  await directory.replaceChannels(
-    [{ channelId: "C1", name: "eng", isPrivate: true }],
-    [{ channelId: "C1", principalId: "U2" }],
-  );
+  await storeChannels(directory, [privateRoom("C1", "eng")], [channelPair("C1", "U2")]);
   const server = createInsecureTestServer(app, testCore());
   server.listen(0);
   try {
@@ -394,10 +390,7 @@ test("HTTP: each /v1/apps row carries a clonable gitUrl with no credential when 
     permission: "read",
     grantedBy: "U1",
   });
-  await directory.replaceChannels(
-    [{ channelId: "C1", name: "eng", isPrivate: true }],
-    [{ channelId: "C1", principalId: "U2" }],
-  );
+  await storeChannels(directory, [privateRoom("C1", "eng")], [channelPair("C1", "U2")]);
   const secret = "deployments-list-secret".repeat(3);
   const server = createServer(app, {
     ...testCore(),

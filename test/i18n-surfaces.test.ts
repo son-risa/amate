@@ -194,7 +194,7 @@ const shownTextShapes: Array<{ name: string; pattern: string; only?: RegExp }> =
     },
     {
       name: "policy default",
-      pattern: String.raw`new (?:CommandDenied|NeedsApproval)\([^;]*?\.reason\s*\?\?\s*${literal}`,
+      pattern: String.raw`new (?:CommandDenied|(?:Command)?NeedsApproval)\([^;]*?\.reason\s*\?\?\s*${literal}`,
     },
     { name: "screen default", pattern: String.raw`reason:\s*verdict\.reason\s*\?\?\s*${literal}` },
     {
@@ -211,6 +211,7 @@ const shownTextShapes: Array<{ name: string; pattern: string; only?: RegExp }> =
     { name: "command rule", pattern: String.raw`decision:\s*"(?:deny|require_approval)"${block}reason:\s*${literal}` },
     { name: "approval constant", pattern: String.raw`_APPROVAL_REASON\s*=\s*${literal}` },
     { name: "tool approval default", pattern: String.raw`approvalReason\s*\?\?\s*${literal}` },
+    { name: "scan limit", pattern: String.raw`new ScanLimit\(\s*${literal}` },
     { name: "grant coverage", pattern: String.raw`covers:\s*${literal},\s*coversVars` },
   ];
 })();

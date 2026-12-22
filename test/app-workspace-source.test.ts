@@ -1,3 +1,4 @@
+import { testTenant } from "./support/test-tenant.ts";
 import "./support/auto-fake-sprites.ts";
 import { test, mock, type TestContext } from "node:test";
 import assert from "node:assert/strict";
@@ -53,6 +54,7 @@ async function fixture(t: TestContext) {
   await b.config.hydrate?.();
   await b.deploymentLayerReady();
   await b.app.upsertDirectory(
+    testTenant,
     ["alice", "bob", "stranger"].map((principalId) => ({
       principalId,
       displayName: principalId,
@@ -61,6 +63,7 @@ async function fixture(t: TestContext) {
   );
   const roster = (ids: string[]) =>
     b.directory.replaceChannels(
+      testTenant,
       [{ channelId: "public-room", name: "public-room", isPrivate: false }],
       ids.map((principalId) => ({ channelId: "public-room", principalId })),
     );

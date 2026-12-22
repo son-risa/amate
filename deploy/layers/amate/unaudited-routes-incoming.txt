@@ -5,8 +5,3 @@
 # gate fails once the tree's base moves while a line is still here. An empty door names no base.
 # deploy/layers/amate/README.md, "Arrived with an upstream sync and not yet judged",
 # says what each line is waiting on.
-# base bba5fd088bf613f890eee9b0360be99b8beea081
-apps.ts POST /v1/apps/:id/display-name setAppDisplayName
-apps.ts POST /v1/apps/:id/name renameApp
-generic-chat-events.ts POST /v1/surfaces/ando/events andoEvents
-generic-chat-events.ts POST /v1/surfaces/teams/activities teamsActivities

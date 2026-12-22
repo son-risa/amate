@@ -1,3 +1,5 @@
+import { testTenant } from "./support/test-tenant.ts";
+import { channelPair, publicRoom, storeChannels } from "./support/directory-fixtures.ts";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
@@ -39,10 +41,7 @@ describe("environment verbs (list / create / attach, owner-gated)", async () => 
         signingSecret: SECRET,
       }),
     );
-    await built.directory.replaceChannels(
-      [{ channelId: "C-eng", name: "eng", isPrivate: false }],
-      [{ channelId: "C-eng", principalId: "U-owner" }],
-    );
+    await storeChannels(built.directory, [publicRoom("C-eng", "eng")], [channelPair("C-eng", "U-owner")]);
     server = createServer(built.app, {
       ...testCore(built),
       replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
@@ -97,6 +96,7 @@ describe("environment verbs (list / create / attach, owner-gated)", async () => 
 
   it("list shows only what the asking person can see: their own environments, and attachments in conversations they are in", async () => {
     await built.directory.replaceChannels(
+      testTenant,
       [
         { channelId: "C-eng", name: "eng", isPrivate: false },
         { channelId: "C-secret", name: "secret", isPrivate: true },
@@ -149,6 +149,7 @@ describe("environment verbs (list / create / attach, owner-gated)", async () => 
 
   it("someone in an attached public channel does not learn the private channel an environment was created in", async () => {
     await built.directory.replaceChannels(
+      testTenant,
       [
         { channelId: "C-eng", name: "eng", isPrivate: false },
         { channelId: "C-secret", name: "secret", isPrivate: true },
