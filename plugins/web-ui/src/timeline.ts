@@ -1,6 +1,6 @@
 import { postCallText, postResultOk } from "./surface-post.ts";
 import { t } from "./i18n.ts";
-import type { PendingApproval, WorkBlock } from "./core-bridge.ts";
+import { storedTitle, type PendingApproval, type WorkBlock } from "./core-bridge.ts";
 import {
   activityItems,
   isHidden,
@@ -334,7 +334,7 @@ export function sessionToolView(
     sessions.find((row) => row.id === target || row.title === target) ??
     sessions.find((row) => output.includes(`(sessionId ${row.id})`));
   const sessionId = session?.id ?? result.sessionId;
-  let chipTitle = session?.title || result.title || call.name || t("Subagent");
+  let chipTitle = storedTitle(session?.title) || result.title || call.name || t("Subagent");
   let detail = "";
   if (action === "wait") return { action, detail: t("agent messages") };
   if (action === "read" && !target && result.children === undefined) return { action, detail: t("subagents") };

@@ -1,3 +1,4 @@
+import { testTenant } from "./support/test-tenant.ts";
 import "./support/auto-fake-sprites.ts";
 
 import { describe, it, before, after } from "node:test";
@@ -43,7 +44,7 @@ describe("refusing a principal link speaks the admin's language", () => {
     built = buildApp(
       testConfig({ dataDir: mkdtempSync(join(tmpdir(), "principal-links-ja-")), signingSecret: SECRET }),
     );
-    await built.app.upsertDirectory([
+    await built.app.upsertDirectory(testTenant, [
       { principalId: "U0LISTED", displayName: "Listed bot", type: "internal", isBot: true },
     ]);
     server = createServer(built.app, {

@@ -532,6 +532,42 @@ test("the note stops saying Recording when the Mac stops checking in, and an end
   assert.deepEqual([again.status, ((await again.json()) as { error: string }).error], [409, "meeting_ended"]);
 });
 
+test("the agenda route answers a person's coming events, and says when Google is not connected or fails", async (t) => {
+  googleToken = "google-token";
+  const realFetch = globalThis.fetch;
+  let status = 200;
+  t.mock.method(globalThis, "fetch", async (url: string | URL, init?: RequestInit) =>
+    String(url).startsWith("https://www.googleapis.com/")
+      ? Response.json(
+          {
+            items: [
+              {
+                id: "e1",
+                hangoutLink: "https://meet.google.com/abc",
+                summary: "Board call",
+                start: { dateTime: new Date(Date.now() + 3_600_000).toISOString() },
+                end: { dateTime: new Date(Date.now() + 7_200_000).toISOString() },
+              },
+            ],
+          },
+          { status },
+        )
+      : realFetch(url, init),
+  );
+  const agenda = async (cookie = headers.cookie) => {
+    const response = await fetch(`${base}/api/meeting-agenda`, { headers: { cookie } });
+    const body = (await response.json()) as { calendar?: string; events?: Array<{ title: string }> };
+    return [response.status, body.calendar, body.events?.map((event) => event.title)];
+  };
+  assert.deepEqual(await agenda(), [200, "connected", ["Board call"]]);
+  googleToken = null;
+  assert.deepEqual(await agenda(), [200, "not_connected", undefined]);
+  googleToken = "google-token";
+  status = 500;
+  assert.deepEqual(await agenda(), [200, "unavailable", []]);
+  assert.equal((await agenda(`${headers.cookie}; ${browserImpersonationCookie("alice", "bob")}`))[0], 404);
+});
+
 test("the agenda lists meetings that have not ended, with the link to join them", async () => {
   const google = (status: number, items: unknown[]) =>
     (async () => Response.json({ items }, { status })) as unknown as typeof fetch;

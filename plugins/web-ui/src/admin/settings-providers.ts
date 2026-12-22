@@ -13,6 +13,7 @@ const labels: Record<string, string> = {
   google: "Google Gemini",
   ollama: "Ollama",
 };
+const protocolList = (type: Intl.ListFormatType) => new Intl.ListFormat("en", { type }).format(Object.values(labels));
 const provider = {
   draft: {} as Record<string, any>,
   editing: false,
@@ -178,7 +179,7 @@ export function providersSection() {
         </div>`,
     {
       id: "custom-providers",
-      note: "OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini and Ollama endpoints. Their models join the pickers on this page.",
+      note: `${protocolList("conjunction")} endpoints. Their models join the pickers on this page.`,
       action: html`<button class="btn" type="button" id="add-custom-provider" @click=${() => openProvider()}>
         + Add provider
       </button>`,
@@ -223,9 +224,7 @@ function providerDialog() {
           <h2 id="custom-provider-title">
             ${provider.editing ? "Edit " + provider.originalName : "Add custom provider"}
           </h2>
-          <p>
-            Connect an OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, Google Gemini, or Ollama endpoint.
-          </p>
+          <p>${`Connect an ${protocolList("disjunction")} endpoint.`}</p>
         </div>
         <button
           class="project-icon-button"
@@ -249,11 +248,7 @@ function providerDialog() {
               redraw();
             }}
           >
-            <option value="openai">OpenAI Chat Completions</option>
-            <option value="openai-responses">OpenAI Responses</option>
-            <option value="anthropic">Anthropic Messages</option>
-            <option value="google">Google Gemini</option>
-            <option value="ollama">Ollama</option>
+            ${Object.entries(labels).map(([value, label]) => html`<option value=${value}>${label}</option>`)}
           </select></label
         >
         ${input("url", "Base URL", { placeholder: ollama ? "http://ollama:11434" : "https://gateway.internal/v1" })}

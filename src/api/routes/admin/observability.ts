@@ -1,17 +1,18 @@
 import type { ServerResponse } from "node:http";
 import { parseScopeId, type ScopeId } from "../../../types.ts";
+import { AUDIT_FILTERED_LIMIT } from "../../../admin/postgres-audit-log.ts";
 import { sendJson } from "../../http.ts";
 import { audit, requireScopedAdmin, SESSIONS_UNLOCK } from "../shared.ts";
 import type { AuditQuery } from "../../../audit/audit-log.ts";
 import { tenantOf, type ApiCtx } from "../route.ts";
 import { collectSkillUsage, SKILL_USAGE_FILENAME } from "../../../skills/usage-log.ts";
-import { personNamer, threadRefLabel } from "./common.ts";
+import { mergedDirectoryMembers } from "../../../directory/sign-in-members.ts";
+import { memberNamer, threadRefLabel, threadRefOwner } from "./common.ts";
 
 const EGRESS_LIST_LIMIT = 1000;
 const ERRORS_LIST_LIMIT = 200;
 const AUDIT_TAIL_LIMIT = 200;
 const AUDIT_EXPORT_LIMIT = 10000;
-const AUDIT_FILTERED_LIMIT = 2000;
 const AUDIT_READ_RESOURCE: Record<string, string> = { csv: "audit.csv", "usage-log": "audit.usage-log" };
 const DETAIL_IS_OPERATIONAL = new Set(["sign_in", "sign_out", "sign_in_denied", "skills.materialize", SESSIONS_UNLOCK]);
 
@@ -154,48 +155,65 @@ export async function listAdminAudit(ctx: ApiCtx): Promise<void> {
   const requested = Math.floor(Number(url.searchParams.get("limit")));
   const limit = Number.isFinite(requested) && requested > 0 ? Math.min(requested, cap) : cap;
   const query: AuditQuery = { limit, ...filters, ...(resourceContains === undefined ? {} : { resourceContains }) };
-  const rows = (await deps.auditLog.tail(tenantOf(ctx), query)) ?? [];
-  if (!csv) {
-    const nameOf = await personNamer(ctx.app, deps);
-    const events = rows.map((e) => {
-      const displayName = nameOf(e.principalId);
-      const resourceLabel = threadRefLabel(e.resource, nameOf);
-      return {
-        ts: e.at,
-        principalId: e.principalId,
-        ...(displayName && displayName !== e.principalId ? { displayName } : {}),
-        action: e.action,
-        scopeLabel: e.scopeLabel,
-        resource: e.resource,
-        ...(resourceLabel ? { resourceLabel } : {}),
-        ...(e.status ? { status: e.status } : {}),
-        ...(e.impersonatedBy ? { impersonatedBy: e.impersonatedBy } : {}),
-        ...(e.detail && DETAIL_IS_OPERATIONAL.has(e.action) ? { detail: e.detail } : {}),
-      };
+  if (csv) {
+    const rows = (await deps.auditLog.tail(tenantOf(ctx), query)) ?? [];
+    const header = ["at", "principalId", "action", "resource", "scopeLabel", "status", "detail"];
+    const body = [
+      header.join(","),
+      ...rows.map((e) =>
+        [
+          new Date(e.at).toISOString(),
+          e.principalId,
+          e.action,
+          e.resource,
+          e.scopeLabel,
+          e.status,
+          DETAIL_IS_OPERATIONAL.has(e.action) ? e.detail : undefined,
+        ]
+          .map(csvField)
+          .join(","),
+      ),
+    ].join("\n");
+    res.writeHead(200, {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": `attachment; filename="audit-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "cache-control": "no-store",
     });
-    return sendJson(res, 200, { scopeId: scope, events, truncated: rows.length >= limit });
+    return void res.end(`${body}\n`);
   }
-  const header = ["at", "principalId", "action", "resource", "scopeLabel", "status", "detail"];
-  const body = [
-    header.join(","),
-    ...rows.map((e) =>
-      [
-        new Date(e.at).toISOString(),
-        e.principalId,
-        e.action,
-        e.resource,
-        e.scopeLabel,
-        e.status,
-        DETAIL_IS_OPERATIONAL.has(e.action) ? e.detail : undefined,
-      ]
-        .map(csvField)
-        .join(","),
-    ),
-  ].join("\n");
-  res.writeHead(200, {
-    "content-type": "text/csv; charset=utf-8",
-    "content-disposition": `attachment; filename="audit-${new Date().toISOString().slice(0, 10)}.csv"`,
-    "cache-control": "no-store",
+  const cursor = url.searchParams.get("cursor");
+  const newest = resourceContains === undefined && cursor === null;
+  const page = newest
+    ? { events: (await deps.auditLog.tail(tenantOf(ctx), query)) ?? [], nextCursor: undefined }
+    : await deps.auditResourcePage(tenantOf(ctx), query, cursor);
+  if (!page) return sendJson(res, 400, { error: "bad_request", message: "Invalid audit cursor" });
+  const ids = new Set<string>();
+  for (const { principalId, resource } of page.events) {
+    ids.add(principalId);
+    const owner = threadRefOwner(resource);
+    if (owner) ids.add(owner);
+  }
+  const nameOf = memberNamer(await mergedDirectoryMembers(deps, { tenant: tenantOf(ctx), ids: [...ids] }));
+  const events = page.events.map((e) => {
+    const displayName = nameOf(e.principalId);
+    const resourceLabel = threadRefLabel(e.resource, nameOf);
+    return {
+      ts: e.at,
+      principalId: e.principalId,
+      ...(displayName && displayName !== e.principalId ? { displayName } : {}),
+      action: e.action,
+      scopeLabel: e.scopeLabel,
+      resource: e.resource,
+      ...(resourceLabel ? { resourceLabel } : {}),
+      ...(e.status ? { status: e.status } : {}),
+      ...(e.detail && DETAIL_IS_OPERATIONAL.has(e.action) ? { detail: e.detail } : {}),
+      ...(e.impersonatedBy ? { impersonatedBy: e.impersonatedBy } : {}),
+    };
   });
-  return void res.end(`${body}\n`);
+  return sendJson(res, 200, {
+    scopeId: scope,
+    events,
+    truncated: newest ? events.length >= limit : page.nextCursor !== undefined,
+    nextCursor: page.nextCursor,
+  });
 }

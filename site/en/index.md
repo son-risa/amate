@@ -16,7 +16,7 @@ description: AMATE gives each person at a company an AI bot colleague, used from
     <a class="rh-button" href="mailto:info@sonrisa.co.jp">Contact (info@sonrisa.co.jp)</a>
   </p>
   <ul class="rh-status" aria-label="Project status">
-    <li>Modified version of QM (upstream commit <code>bba5fd088</code>)</li>
+    <li>Modified version of QM (upstream commit <code>c21a65e2c</code>)</li>
     <li>Running in one production deployment</li>
     <li>MIT License</li>
     <li>No warranty</li>

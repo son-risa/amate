@@ -94,9 +94,9 @@ test("piTurnError falls back to the thrown error when the session has no structu
 
 test("piTurnError ignores a PRIOR turn's stale error when nothing new was appended this prompt", () => {
   const session = failedSession(overloaded);
-  const err = piTurnError(session, new Error("socket hang up"), 1);
+  const err = piTurnError(session, new Error("socket hang up"), new Set(session.messages));
   assert.equal(err.message, "socket hang up");
-  const recovered = piTurnError(session, new Error("An unknown error occurred"), 0);
+  const recovered = piTurnError(session, new Error("An unknown error occurred"));
   assert.match(recovered.message, /Model provider API error \(overloaded_error\): Overloaded/);
 });
 

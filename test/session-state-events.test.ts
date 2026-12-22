@@ -254,6 +254,13 @@ test("a FAILED (parked) run still settles from durable truth: leftover blocking 
   const settle = got.find((e) => e.threadRef === thread && e.state !== "working");
   assert.equal(settle?.state, "awaiting_approval", "the undecided blocking approval keeps the session awaiting");
   assert.equal(settle?.sessionId, uuid, "the frame carries the durable session UUID, not the threadRef");
+  const failedAt = (await built.runs.get(run.id))!.finishedAt;
+  assert.ok(
+    await waitFor(() =>
+      got.some((e) => e.threadRef === thread && e.state === "awaiting_approval" && e.at === failedAt),
+    ),
+    "the failed run emitted its own settle",
+  );
 });
 
 test("a settle frame is stamped with the run's durable finishedAt — a later enqueue always out-stamps it", async () => {
