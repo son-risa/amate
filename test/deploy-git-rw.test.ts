@@ -12,8 +12,6 @@ import assert from "node:assert/strict";
 import { createApp } from "../src/api/app.ts";
 import { createServer } from "../src/api/server.ts";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
-import { createDeployService } from "../src/deploy/deploy-service.ts";
-import { createAclStore, type AclStore } from "../src/acl/acl-store.ts";
 import { createIdentityService } from "../src/identity/identity-service.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../src/auth/capability-token.ts";
 import { scopeId } from "../src/types.ts";
@@ -26,9 +24,9 @@ import { createPostgresDirectoryStore } from "../src/directory/postgres-director
 import { createPostgresSessionStore } from "../src/sessions/postgres-session-store.ts";
 import { testDatabaseUrl, testDeployBackings, testMap } from "./support/test-database.ts";
 import { createPostgresReplayDedupe } from "../src/auth/replay-dedupe.ts";
-import { createPostgresGrantStore } from "../src/acl/postgres-grant-store.ts";
 import { testTenant as tenant } from "./support/test-tenant.ts";
 import { testCore } from "./support/build-app.ts";
+import { testDeployService } from "./support/deploy-service.ts";
 
 const execFileP = promisify(execFile);
 const SECRET = "deploy-git-rw-secret".repeat(3);
@@ -44,19 +42,8 @@ const GIT_ENV = {
 function fixture(urls: { apiBaseUrl?: string; publicUrl?: string } = {}) {
   const backings = testDeployBackings({ git: { repoRoot: mkdtempSync(join(tmpdir(), "git-rw-repo-")) } });
   const deployStore = createDeployStore(backings);
-  const acl: AclStore = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
-  const deploy = createDeployService({
-    ...singleProcessDeps(),
-    deployStore,
-    provider: {
-      profile: { managedScaleToZero: false },
-      apply: async () => ({ host: "127.0.0.1", port: 19998 }),
-      destroy: async () => {},
-    },
-    auditLog: { record() {}, events: async () => [], tail: async () => [] },
-    acl,
-    deployDir: mkdtempSync(join(tmpdir(), "git-rw-deploy-")),
-  });
+  const single = singleProcessDeps();
+  const { deploy, acl } = testDeployService({ ...single, deployStore });
   const identity = createIdentityService(testMap(), { externalMembers: testMap() });
   const directory = createPostgresDirectoryStore(testDatabaseUrl());
   const auditLog = createPostgresAuditLog(testDatabaseUrl());
@@ -398,6 +385,7 @@ test("a turn's capability opens deployment git only while the turn runs and its 
   const f = fixture();
   try {
     await f.directory.replaceChannels(
+      tenant,
       [{ channelId: "CROOM", name: "room", isPrivate: true }],
       [
         { channelId: "CROOM", principalId: "U1" },
@@ -420,6 +408,7 @@ test("a turn's capability opens deployment git only while the turn runs and its 
     const live = await capFor("U1", scopeId("channel", "CROOM"));
     assert.equal(await lsRemote(live), 200, "the owner's live turn in the room reads");
     await f.directory.replaceChannels(
+      tenant,
       [{ channelId: "CROOM", name: "room", isPrivate: true }],
       [{ channelId: "CROOM", principalId: "U2" }],
     );
@@ -631,6 +620,7 @@ test("a public channel counts as a place everyone in the company is in, so the o
   const f = fixture();
   try {
     await f.directory.replaceChannels(
+      tenant,
       [{ channelId: "CPUB", name: "general", isPrivate: false }],
       [
         { channelId: "CPUB", principalId: "U1" },
@@ -645,6 +635,7 @@ test("a public channel counts as a place everyone in the company is in, so the o
     });
     const capability = await capFor("U1", scopeId("channel", "CPUB"));
     await f.directory.replaceChannels(
+      tenant,
       [{ channelId: "CPUB", name: "general", isPrivate: false }],
       [{ channelId: "CPUB", principalId: "U2" }],
     );

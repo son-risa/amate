@@ -30,7 +30,7 @@ admin-setting:memory-embedding-model
 admin-setting:security-posture + config-store:security_postures + env:HARNESS_SECURITY_POSTURE | 勝つ順: config-store:security_postures（範囲は書くときに組織の床と strict 寄りで合成して焼き込む） > env:HARNESS_SECURITY_POSTURE > 既定 auto（src/resolution/config-store.ts:413,598-609、src/config.ts:598、src/wiring.ts:646） | 上を消すと: 消せない | 戻す口: 無し
 admin-setting:service-credentials + env:BROKER_CREDENTIALS | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
 admin-setting:sharing-posture + config-store:sharing_postures + env:HARNESS_SHARING_POSTURE | 勝つ順: config-store:sharing_postures（範囲は組織と合成し isolated が勝つ） > env:HARNESS_SHARING_POSTURE > 既定 isolated（src/resolution/config-store.ts:414,610-625、src/config.ts:599、src/wiring.ts:647） | 上を消すと: 戻る | 戻す口: route:PUT /v1/admin/scopes/:scope/:resource（{inherit:true}。src/api/routes/admin-resources.ts:173,180）
-admin-setting:soul + config-store:soul_configs + config-store:soul_history | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
+admin-setting:soul + config-store:soul_configs | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
 admin-setting:spend-limit + config-store:spend_limit_configs | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
 admin-setting:teams + feature-flag:team_scopes | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
 admin-setting:webui-models + config-store:webui_model_configs | 勝つ順: config-store:webui_model_configs > 既定 | 上を消すと: 戻る | 戻す口: route:PUT /v1/admin/scopes/:scope/:resource（空の一覧。src/resolution/config-store.ts:735、src/api/routes/admin-resources.ts:609-613）
@@ -134,11 +134,11 @@ env:CAPABILITY_SECRET
 env:CAPABILITY_SECRET_PREVIOUS
 env:CAPABILITY_TOKEN_COMPRESSION
 env:CHAT_WEB_LINKS
-env:CI_INSTANCE_DIR
 env:CI_INSTANCE_PORT
 env:CI_INSTANCE_READY_TIMEOUT
 env:CLAUDE_CODE_OAUTH_TOKEN
 env:CODEX_AUTH_CREDENTIAL + env:OPENAI_API_KEY | 勝つ順: env:CODEX_AUTH_CREDENTIAL の subscription（codexOAuth が立つと openai の model を subscription の model に写し、keychain から読む token で答える。overlay と上書きのある model は写さない。src/config.ts:195、src/wiring.ts:1388-1400,1428-1431,1452、src/agent/agent-run.ts:887-888） > route:PUT /v1/admin/model-providers/:provider > env:OPENAI_API_KEY（src/model/model-credential-store.ts:44-48、src/wiring.ts:612-620） | 上を消すと: 戻る（再起動で。従量の鍵が答える） | 戻す口: env を外して再起動
+env:COMPOSIO_WEBHOOK_SECRET
 env:CONNECTOR_SECRET_KEY
 env:CORE_API_URL
 env:CORE_SIGNING_SECRET
@@ -286,7 +286,6 @@ env:OPENROUTER_BASE_URL
 env:ORG_BUDGET_USD_PER_WINDOW
 env:PATH
 env:PI_CAPTURE_REQUESTS
-env:PI_JUDGE_MODEL
 env:PI_TITLE_MODEL
 env:PLUGIN_SKILLS_DIRS
 env:PORT
@@ -388,13 +387,11 @@ env:SLACK_BOT_ICON_EMOJI
 env:SLACK_CHANNEL_MEMBERS_TTL_MS
 env:SLACK_COPILOT_BOT_TOKEN
 env:SLACK_DENY_MESSAGE
-env:SLACK_EMOJI_FALLBACK_PRINCIPAL
 env:SLACK_EVENTS_MODE
 env:SLACK_EVENTS_PORT
 env:SLACK_HISTORY_LIMIT
 env:SLACK_IDENTITY_EMAIL
 env:SLACK_LOG_LEVEL
-env:SLACK_MAX_PRIVATE_CHANNELS
 env:SLACK_RECENT_MESSAGES
 env:SLACK_SIGNING_SECRET
 env:SLACK_USER_CACHE_TTL_MS
@@ -466,6 +463,7 @@ feature-flag:inbox_loops
 feature-flag:loop_triage
 feature-flag:meeting_recorder
 feature-flag:ui_canvas
+feature-flag:watch_without_approval
 feature-flag:web_notifications
 feature-flag:web_voice
 qm-config:apiUrl

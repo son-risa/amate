@@ -1,4 +1,4 @@
-import type { ApprovalDecision, PendingApproval } from "./core-bridge.ts";
+import type { ApprovalAnswer, PendingApproval } from "./core-bridge.ts";
 import { knownText, t } from "./i18n.ts";
 
 const SHORT_TEXT = 64;
@@ -214,7 +214,7 @@ export function approvalBatch(approvals: PendingApproval[]): ApprovalBatch | nul
   };
 }
 
-export type GrantScope = NonNullable<ApprovalDecision["scope"]>;
+export type GrantScope = NonNullable<ApprovalAnswer["scope"]>;
 
 export function offeredScopes(approvals: PendingApproval[]): GrantScope[] {
   const units = new Set(approvals.map((a) => a.grantCovers));

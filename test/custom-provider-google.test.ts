@@ -5,8 +5,9 @@ import type { AddressInfo } from "node:net";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
-import { Type, type Api, type Context, type Model } from "@earendil-works/pi-ai";
+import { afterEach, test } from "node:test";
+import type { Api, Context, Model } from "@earendil-works/pi-ai";
+import { Type } from "typebox";
 import { createInsecureTestServer } from "../src/api/server.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { testConfig } from "./support/test-config.ts";
@@ -15,6 +16,9 @@ import { buildModelRuntime } from "../src/model/model-runtime.ts";
 import { resolveModel } from "../src/model/pi-models.ts";
 import { customModelsJson, setCustomProviders } from "../src/model/custom-providers.ts";
 import { completeChatRequest } from "../src/model/chat-completion.ts";
+import { configurePublicFetch } from "../src/util/network.ts";
+
+afterEach(() => configurePublicFetch(new Set()));
 
 const ADMIN = { "content-type": "application/json", "x-admin-actor": "admin-alice@default-org" };
 const KEY = "goog-qa-key";
@@ -72,6 +76,7 @@ test("a google-protocol custom provider validates with x-goog-api-key and serves
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "qa-google-")) }), {
     modelCredentialFetch: fetch,
   });
+  configurePublicFetch(new Set([new URL(baseUrl).origin]), () => false);
   const server = createInsecureTestServer(built.app, {
     ...testCore(),
     modelCredentialFetch: fetch,
@@ -198,12 +203,14 @@ test("browser inference on a google-protocol custom model forces the structured 
     });
   });
   await new Promise<void>((r) => upstream.listen(0, "127.0.0.1", r));
+  const baseUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1beta`;
+  configurePublicFetch(new Set([new URL(baseUrl).origin]), () => false);
   setCustomProviders([
     {
       id: "gemcompat",
       name: "Gemini Compat",
       protocol: "google",
-      baseUrl: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1beta`,
+      baseUrl,
       models: [{ id: "gemini-qa" }],
     },
   ]);
@@ -279,6 +286,7 @@ test("a google-protocol custom provider with no models lists generateContent mod
   });
   await new Promise<void>((r) => upstream.listen(0, "127.0.0.1", r));
   const baseUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1beta`;
+  configurePublicFetch(new Set([new URL(baseUrl).origin]), () => false);
   const config = testConfig({ dataDir: mkdtempSync(join(tmpdir(), "qa-google-list-")) });
   const built = buildApp(config, { modelCredentialFetch: fetch });
   const server = createInsecureTestServer(built.app, { ...built, modelCredentialFetch: fetch });
@@ -381,6 +389,7 @@ test("a google listing that repeats a page token, never ends, or names bad entri
   });
   await new Promise<void>((r) => upstream.listen(0, "127.0.0.1", r));
   const baseUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1beta`;
+  configurePublicFetch(new Set([new URL(baseUrl).origin]), () => false);
   const config = testConfig({ dataDir: mkdtempSync(join(tmpdir(), "qa-google-bounds-")) });
   const built = buildApp(config, { modelCredentialFetch: fetch });
   const resolved: string[] = [];
@@ -474,6 +483,7 @@ test("a google listing that fails for a reason other than the key is refused as 
   const sinkUrl = `http://127.0.0.1:${(sink.address() as AddressInfo).port}/v1beta/models`;
   await new Promise<void>((r) => upstream.listen(0, "127.0.0.1", r));
   const baseUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1beta`;
+  configurePublicFetch(new Set([new URL(baseUrl).origin]), () => false);
   const closed = createServer();
   await new Promise<void>((r) => closed.listen(0, "127.0.0.1", r));
   const closedUrl = `http://127.0.0.1:${(closed.address() as AddressInfo).port}/v1beta`;

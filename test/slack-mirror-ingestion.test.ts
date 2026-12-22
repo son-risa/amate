@@ -1,3 +1,4 @@
+import { testTenant } from "./support/test-tenant.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import bolt from "@slack/bolt";
@@ -43,11 +44,7 @@ function fixture(
       refreshes.push(args);
     },
     getChannelInfo: async () => ({ id: "C1" }),
-    allInternalRosters: async () =>
-      new Map([
-        ["C1", []],
-        ["D1", []],
-      ]),
+    isAllInternalRoom: async () => true,
     classifyUserCached: async (_client: unknown, id: string) => ({
       ok: true,
       actor: { externalId: id, displayName: "Teammate" },
@@ -317,44 +314,50 @@ test("actual Bolt swallowed listener errors still withhold ack and preserve stag
   assert.equal(acknowledged, 1);
 });
 
+const roomDirectory = (lookups: string[], known: boolean) => {
+  const directory = createDirectory({ tenant: testTenant, core: {} as any, ids });
+  const client = {
+    conversations: {
+      members: {},
+      info: async ({ channel }: { channel: string }) => {
+        lookups.push(channel);
+        if (!known) throw new Error("unavailable");
+        return { channel: { id: channel } };
+      },
+    },
+    users: { info: async () => ({ user: { id: "U1", team_id: "T1", profile: { email: "one@example.test" } } }) },
+    paginate: async function* () {
+      yield { members: ["U1"] };
+    },
+  };
+  return { directory, client };
+};
+
 test("a group is looked up, but a lookup Slack cannot answer does not refuse it", async () => {
   const lookups: string[] = [];
-  const f = fixture({
-    directory: {
-      getChannelInfo: async (_client: unknown, channel: string) => (lookups.push(channel), undefined),
-      allInternalRosters: async () => new Map([["G1", []]]),
-    },
-  });
+  const { directory, client } = roomDirectory(lookups, false);
+  const f = fixture({ directory });
   await f.mirror.mirrorMessageEvent(
     { channel: "G1", ts: "2", text: "hi", user: "U1", channel_type: "mpim" },
-    {} as never,
+    client as never,
     { kind: "group", handled: true },
   );
-  assert.deepEqual(lookups, ["G1"]);
+  assert.deepEqual([...new Set(lookups)], ["G1"]);
+  assert.equal(f.events.length, 1);
 });
 
 test("a DM is a room the mirror looks up, so an unavailable lookup fails closed", async () => {
-  for (const unavailable of [true, false]) {
-    const f = fixture({
-      directory: {
-        getChannelInfo: async () => (unavailable ? undefined : { id: "D1" }),
-        allInternalRosters: async () => new Map([["D1", []]]),
-      },
-    });
+  for (const known of [false, true]) {
+    const { directory, client } = roomDirectory([], known);
+    const f = fixture({ directory });
     const mirrored = f.mirror.mirrorMessageEvent(
       { channel: "D1", ts: "2", text: "hi", user: "U1", channel_type: "im" },
-      {} as never,
+      client as never,
       { kind: "dm", handled: true },
     );
-    if (unavailable) {
-      await assert.rejects(
-        mirrored,
-        /room lookup unavailable/,
-        "a DM Slack cannot describe must fail closed, not slip past the external-participant gate",
-      );
-    } else {
-      await mirrored;
-    }
+    if (known) await mirrored;
+    else await assert.rejects(mirrored, /room lookup unavailable/);
+    assert.equal(f.events.length, known ? 1 : 0);
   }
 });
 
@@ -364,7 +367,10 @@ test("unavailable room authorization retries; genuine room denial never ingests"
     const f = fixture({
       directory: {
         getChannelInfo: async () => (unavailable ? undefined : {}),
-        allInternalRosters: async () => new Map(),
+        isAllInternalRoom: async () => {
+          if (unavailable) throw new Error("Slack mirror room lookup unavailable");
+          return false;
+        },
       },
     });
     const gate = createDeferredEnvelopeAck(async () => {}, {
@@ -383,26 +389,14 @@ test("unavailable room authorization retries; genuine room denial never ingests"
 });
 
 test("a group the mirror let through without a lookup does not let a room read skip the lookup", async () => {
-  const directory = createDirectory({ core: {} as any, ids });
-  const client = {
-    conversations: {
-      members: {},
-      info: async () => {
-        throw new Error("unavailable");
-      },
-    },
-    users: { info: async () => ({ user: { id: "U1", team_id: "T1", profile: { email: "one@example.test" } } }) },
-    paginate: async function* () {
-      yield { members: ["U1"] };
-    },
-  };
+  const { directory, client } = roomDirectory([], false);
   assert.equal(await directory.isAllInternalRoom!(client, "G1", { kind: "group" }), true);
   await assert.rejects(directory.isAllInternalRoom!(client, "G1"), /room lookup unavailable/);
 });
 
 test("a busy group room is answered from the room gate's cache instead of reading Slack per message", async () => {
   const reads = async (checks: number) => {
-    const directory = createDirectory({ core: {} as any, ids });
+    const directory = createDirectory({ tenant: testTenant, core: {} as any, ids });
     const count = { info: 0, members: 0 };
     const client = {
       conversations: {
@@ -431,7 +425,7 @@ test("a busy group room is answered from the room gate's cache instead of readin
 });
 
 test("invalidating a room drops the group room gate's cached answer too, so a newly joined outsider is seen at once", async () => {
-  const directory = createDirectory({ core: {} as any, ids });
+  const directory = createDirectory({ tenant: testTenant, core: {} as any, ids });
   let members = ["U1"];
   const client = {
     conversations: { members: {}, info: async () => ({ channel: { id: "G1", is_mpim: true } }) },
@@ -451,7 +445,7 @@ test("invalidating a room drops the group room gate's cached answer too, so a ne
 });
 
 test("strict directory roster distinguishes unavailable members from denied rooms", async () => {
-  const directory = createDirectory({ core: {} as any, ids });
+  const directory = createDirectory({ tenant: testTenant, core: {} as any, ids });
   const client = {
     conversations: { members: {} },
     paginate: async function* () {
@@ -460,8 +454,6 @@ test("strict directory roster distinguishes unavailable members from denied room
   };
   await assert.rejects(
     directory.allInternalRosters(client, [{ id: "C1" }], {
-      plural: "rooms",
-      authz: "mirror",
       item: "room",
       requireComplete: true,
     }),
@@ -527,7 +519,7 @@ test("self message deletions reach the mirror without dispatch", async () => {
 });
 
 test("strict roster rejects incomplete user classification rather than treating it as denied", async () => {
-  const directory = createDirectory({ core: {} as any, ids });
+  const directory = createDirectory({ tenant: testTenant, core: {} as any, ids });
   const client = {
     conversations: { members: {} },
     users: {
@@ -541,8 +533,6 @@ test("strict roster rejects incomplete user classification rather than treating 
   };
   await assert.rejects(
     directory.allInternalRosters(client, [{ id: "C1" }], {
-      plural: "rooms",
-      authz: "mirror",
       item: "room",
       requireComplete: true,
     }),
@@ -651,29 +641,26 @@ test("real message handler checks prior stake in the mirror before ingesting the
   assert.equal(await handler.threadFollower(client, "C1", "1.000001", "4.000001"), "self");
 });
 
-test("stake fallback bounds Slack replies while omitted cutoff and negative tracking remain unchanged", async () => {
+test("stake reads pass the cutoff through while negative tracking stays unchanged", async () => {
   const calls: any[] = [];
-  const client = {
-    conversations: {
-      replies: async (args: any) => {
-        calls.push(args);
-        return { messages: [] };
-      },
-    },
-  };
   const handler = createTurnHandler({
     directory: {},
     mirror: {},
     flow: {},
     ids,
     threads: createThreadTracker(),
+    readHistory: async (_c: unknown, channel: string, ts: string, before?: string) => {
+      calls.push([channel, ts, before]);
+      return { raw: [], hasMore: false };
+    },
   } as any);
-  assert.equal(await handler.threadFollower(client, "C1", "1", "3"), undefined);
-  assert.deepEqual(calls[0], { channel: "C1", ts: "1", limit: 200, latest: "3", inclusive: false });
-  assert.equal(await handler.threadFollower(client, "C1", "1", "4"), undefined);
-  assert.equal(calls.length, 1);
-  assert.equal(await handler.threadFollower(client, "C1", "5"), undefined);
-  assert.deepEqual(calls[1], { channel: "C1", ts: "5", limit: 200 });
+  assert.equal(await handler.threadFollower({}, "C1", "1", "3"), undefined);
+  assert.equal(await handler.threadFollower({}, "C1", "1", "4"), undefined);
+  assert.equal(await handler.threadFollower({}, "C1", "5"), undefined);
+  assert.deepEqual(calls, [
+    ["C1", "1", "3"],
+    ["C1", "5", undefined],
+  ]);
 });
 
 test("reaction turns preserve the reacted message in the mirror", async () => {
@@ -723,7 +710,7 @@ test("synthetic reaction turns preserve the canonical message snapshot", async (
   const cache = createPostgresSurfaceCache(testDatabaseUrl());
   const directory = {
     getChannelInfo: async () => ({ id: "D1" }),
-    allInternalRosters: async () => new Map([["D1", []]]),
+    isAllInternalRoom: async () => true,
     classifyUserCached: async (_client: unknown, id: string) => ({
       ok: true,
       actor: { externalId: id, displayName: id },
@@ -839,7 +826,7 @@ test("untyped attachment-only updates and deletions resolve room kind without di
     const f = fixture({
       directory: {
         getChannelInfo: async () => info,
-        allInternalRosters: async () => new Map([["C1", []]]),
+        isAllInternalRoom: async () => true,
         classifyUserCached: async () => ({ ok: true, actor: { externalId: "UBOT", displayName: "QM" } }),
         forceDirectorySync: async () => {},
       },

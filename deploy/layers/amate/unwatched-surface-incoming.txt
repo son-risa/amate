@@ -1,21 +1,60 @@
-# base bba5fd088bf613f890eee9b0360be99b8beea081
-env	MICROSOFT_OAUTH_CLIENT_ID	upstream c25c28e87 reads it in the secret schema to switch on the Microsoft OAuth secrets, beside the connector client table in src/connectors/oauth.ts that already named it; start-all.sh does not set it, so the Microsoft connector stays off in this deployment
-copy	plugins/web-ui: Connected to bot	the onboarding summary joins this text with the Teams app id, so no dictionary key matches it; the admin localizer's "Connected to" entry renders it half English, and it waits on an approved pattern entry. No gate walks plugins/web-ui/src/admin
-copy	plugins/web-ui: Set up Microsoft Teams	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this key and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
-copy	plugins/web-ui: Microsoft Teams	the admin section title is the product's name and stays as written in Japanese; no gate walks plugins/web-ui/src/admin
-route-gone	POST /v1/web/meetings/:id/share	upstream afd6ee6f5 shares meetings through the share service the way files are shared; no fork screen calls the route, and the fork's route lists drop it in this sync
-route-gone	POST /v1/grants	upstream 073b686db removed the source-signed grant route with one share rule; test/grant-authority.test.ts asserts it now answers 404 and grants nothing (PRM-302)
-route-gone	POST /v1/grants/revoke	upstream 073b686db removed the source-signed revoke route with one share rule; test/grant-authority.test.ts asserts it now answers 404 and revokes nothing (PRM-302)
-export-gone	slackComposerForm	upstream 7ef244f5f sends Slack replies on web through the normal composer; nothing of the fork names it
-export-gone	APPROVED_ACTION_HEADER	upstream be5c49568 runs approved API replays in process, so no request carries an approval header; nothing of the fork names it
-export-gone	managesPersonaCron	upstream 073b686db made it a module-local helper of the one share rule; it is still in src/api/cron-administration.ts, unexported, and nothing of the fork imports it
-export-gone	shareableAttendees	upstream afd6ee6f5 shares meetings through the share service; nothing of the fork names it
-export-gone	sharedWith	upstream afd6ee6f5 shares meetings through the share service; nothing of the fork names it
-export-gone	SnapshotTooLargeError	upstream eb14bd12f streams homes to S3 and dropped the fixed snapshot cap; nothing of the fork names it
-export-gone	createMemorySnapshotStore	upstream eb14bd12f streams homes to S3; nothing of the fork names it
-export-gone	keychainApprovalOrigin	upstream e44e52926 rebuilt the Slack approval and credential cards; nothing of the fork names it
-export-gone	NO_DESKTOP_TEXT	upstream 350c747af offers the browser or the computer before handing steps back; nothing of the fork names it
-screen	plugins/chassis/src/cron.ts	upstream 6cabd231e adds shared cron schedule helpers for core and plugins; it holds no screen text and no route
-screen	plugins/chassis/src/main-chat.ts	upstream 7a9e81faa adds the main chat thread key helpers for the bot-first sidebar; it holds no screen text and no route
-screen	plugins/web-ui/src/admin/discord.ts	upstream baf90074f adds the admin Discord page; its fixed copy is translated in the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts, strings with an id or a count stay English until an approved pattern entry, and no gate walks plugins/web-ui/src/admin
-screen	plugins/web-ui/src/admin/teams.ts	upstream c25c28e87 adds the admin Microsoft Teams page; its fixed copy is translated in the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts, strings with an id or a count stay English until an approved pattern entry, and no gate walks plugins/web-ui/src/admin
+# base cd77a7478a96298276e26a7fd9b0b56c586e2c80
+env	COMPOSIO_WEBHOOK_SECRET	upstream 7997f2ab9 reads it to check the signature of a pushed app event; the service launcher sets no value, so the push route answers 401 and nothing is watched through it
+copy	plugins/web-ui: Connect an	the panel joins this text with a list of protocol names, and the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds the whole joined sentence; no gate walks plugins/web-ui/src/admin
+env-gone	cli/src: CI_INSTANCE_DIR	upstream b861941be fixed the directory of the CI dev instance; the setting lists of the layer drop it in the same sync
+env-gone	PI_JUDGE_MODEL	upstream 9f5efe691 dropped the setting while folding duplicated core code; the setting lists of the layer drop it in the same sync
+env-gone	SLACK_EMOJI_FALLBACK_PRINCIPAL	upstream 9f5efe691 dropped the setting while folding duplicated core code; the setting lists of the layer drop it in the same sync
+env-gone	SLACK_MAX_PRIVATE_CHANNELS	upstream 67b77381e removed the cap on private channel rosters; the setting lists of the layer drop it in the same sync
+export-gone	SANDBOX_BACKENDS	upstream 3156047e9 folded duplicated client and web UI code; nothing of the fork names it
+export-gone	isSandboxBackendId	upstream 3156047e9 folded duplicated client and web UI code; nothing of the fork names it
+export-gone	withAppListNotice	upstream 3edd06419 folded duplicated plugin and sandbox code; nothing of the fork names it
+export-gone	withAppDetailNotice	upstream 3edd06419 folded duplicated plugin and sandbox code; nothing of the fork names it
+export-gone	withoutAppDetailNotice	upstream 3edd06419 folded duplicated plugin and sandbox code; nothing of the fork names it
+export-gone	botAbout	upstream 9b09e4c12 groups sessions by bot; nothing of the fork names it
+export-gone	waitingSessions	upstream 9b09e4c12 groups sessions by bot; still in plugins/web-ui/src/bot-details.ts unexported, and nothing imports it
+export-gone	mainPreviews	upstream 9b09e4c12 groups sessions by bot; nothing of the fork names it
+export-gone	MAX_TOOL_RESULT_CHARS	upstream 0d6c7eaaa folded duplicated turn, delivery and cron code; still in src/agent/agent-tools/record.ts unexported, and nothing imports it
+export-gone	listAdminArtifacts	upstream 75014c717 folded the admin and directory reads; nothing of the fork names it
+export-gone	voiceUsable	upstream b8c0ae961 reworked voice for the desktop voice control; nothing of the fork names it
+export-gone	webConversationWindow	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	answerWebContextRequest	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	visibleCall	upstream fcf0f7b2f masks only token-shaped secrets on approval cards; still in src/core/approval-requester.ts unexported, and nothing imports it
+export-gone	envKey	upstream c8f679793 folded duplicated identity, memory, credential and API code; the fork keeps its own envKey and connectorEnvKey pair in place of the removed export
+export-gone	BASE_RESIDENT_AUTH_PATHS	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	residentAuthPaths	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	EPHEMERAL_CRED_PATHS	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	flattenFireNote	upstream 0d6c7eaaa folded duplicated turn, delivery and cron code; nothing of the fork names it
+export-gone	errorChain	upstream 0d6c7eaaa folded duplicated turn, delivery and cron code; nothing of the fork names it
+export-gone	createDeliveryStore	upstream 41321a0ff folded duplicated deploy code; only the recorded list of lost patch lines still quotes it
+export-gone	clampLimit	upstream c8f679793 folded duplicated identity, memory, credential and API code; still a module-local helper in src/surface-cache/surface-cache.ts, and nothing imports it
+export-gone	ts	upstream c8f679793 folded duplicated identity, memory, credential and API code; the word is only a file extension or a message timestamp elsewhere, and nothing imports the helper
+export-gone	RECALL_CHECKED	upstream 8d8d90259 dropped the audience preamble from recalled memory; nothing of the fork names it
+export-gone	renderCards	upstream e7ad0240e renders recalled memory as one fence; nothing of the fork names it
+export-gone	factHash	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	clampChars	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	dateStr	upstream c8f679793 folded duplicated identity, memory, credential and API code; still a module-local helper in src/memory/facts.ts, and nothing imports it
+export-gone	scaleCost	upstream 6d1a5f180 moved to the stock model package; still in src/model/model-runtime.ts unexported, and nothing imports it
+export-gone	retryDelay	upstream 0d6c7eaaa folded duplicated turn, delivery and cron code; still a local name in src/slack/delivery-jobs.ts, and nothing imports it
+export-gone	redactCommandSecrets	upstream 3edd06419 folded duplicated plugin and sandbox code; nothing of the fork names it
+export-gone	processKeepaliveScript	upstream 952d40054 dropped the test that read the script as text; still in src/sandbox/sprites-sandbox.ts unexported, and nothing imports it
+export-gone	quarantineReleaseKey	upstream 0d6c7eaaa folded duplicated turn, delivery and cron code; nothing of the fork names it
+export-gone	WAKE_CAUSES	upstream 3156047e9 folded duplicated client and web UI code; nothing of the fork names it
+export-gone	MAIN_CHAT_FRAME	upstream 9b09e4c12 groups sessions by bot; nothing of the fork names it
+export-gone	parseSeedSkillFrontmatter	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	parseSeedSkill	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	NO_RETRY	upstream e5a5e235e folded duplicated Slack and connector code; nothing of the fork names it
+export-gone	HISTORY_NO_RETRY	upstream e5a5e235e folded duplicated Slack and connector code; nothing of the fork names it
+export-gone	RECENT_HISTORY_LIMIT	upstream e5a5e235e folded duplicated Slack and connector code; nothing of the fork names it
+export-gone	isAllInternalRoom	upstream 75014c717 folded the admin and directory reads; the directory in src/slack/directory.ts carries it as a method, and nothing imports the function
+export-gone	MAX_ATTACHMENTS_PER_TURN	upstream e5a5e235e folded duplicated Slack and connector code; nothing of the fork names it
+export-gone	firedByPoll	upstream 0d6c7eaaa folded duplicated turn, delivery and cron code; nothing of the fork names it
+export-gone	commitShaSchema	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	commitShaPrefixSchema	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	uuidSchema	upstream c8f679793 folded duplicated identity, memory, credential and API code; nothing of the fork names it
+export-gone	capForEscaping	upstream e5a5e235e folded duplicated Slack and connector code; nothing of the fork names it
+screen	plugins/chassis/src/html-escape.ts	upstream 3156047e9 moved a helper the clients share here; it draws no text of its own
+screen	plugins/chassis/src/inbox-push.ts	upstream 7997f2ab9 holds the two push paths the core and the portal share; it draws no text of its own
+screen	plugins/chassis/src/sealed.ts	upstream 3edd06419 holds the sealed cookie helper the plugins share; it draws no text of its own
+screen	plugins/chassis/src/session-items.ts	upstream 3156047e9 moved a helper the clients share here; it draws no text of its own
+screen-gone	plugins/web-ui/src/app-notices.ts	upstream 3edd06419 folded it into shared code; nothing of the fork imports it
+screen-gone	plugins/web-ui/src/html-escape.ts	upstream 3156047e9 folded it into shared code; nothing of the fork imports it

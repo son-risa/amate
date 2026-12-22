@@ -1,3 +1,4 @@
+import { testTenant } from "./support/test-tenant.ts";
 import "./support/auto-fake-sprites.ts";
 
 import { test } from "node:test";
@@ -61,9 +62,11 @@ async function start() {
     ),
   );
   await built.directory.replace(
+    testTenant,
     [ADMIN, OWNER, MEMBER].map((principalId) => ({ principalId, displayName: principalId, type: "internal" })),
   );
   await built.directory.replaceChannels(
+    testTenant,
     [
       { channelId: "C1", name: "all-hands", isPrivate: false },
       { channelId: "CSECRET", name: "board-secret", isPrivate: true },

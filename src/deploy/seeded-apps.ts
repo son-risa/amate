@@ -6,6 +6,7 @@ import type { AdvisoryLock } from "../persistence/advisory-lock.ts";
 import { personalScope } from "../types.ts";
 import { DeployAccessError, type DeployFile, type DeployService, type SigningAppActor } from "./deploy-service.ts";
 import type { PublishedApp } from "./deploy-store.ts";
+import { bytes, gitBlobSha } from "./deploy-fs.ts";
 
 const SEEDS_DIR = fileURLToPath(new URL("../../apps-seed/", import.meta.url));
 
@@ -43,11 +44,6 @@ export interface SeededApp {
   updateAvailable: boolean;
 }
 
-function gitBlobSha(content: string | Uint8Array): string {
-  const data = typeof content === "string" ? Buffer.from(content) : content;
-  return createHash("sha1").update(`blob ${data.byteLength}\0`).update(data).digest("hex");
-}
-
 export function seedFingerprint(tree: ReadonlyArray<{ path: string; sha: string }>): string {
   const lines = tree.map((f) => `${f.path}\0${f.sha}`).sort();
   return createHash("sha256").update(lines.join("\n")).digest("hex");
@@ -62,7 +58,7 @@ export async function ensureSeededApp(
   const spec = Object.hasOwn(SEEDS, seed) ? SEEDS[seed] : undefined;
   if (!spec) throw new DeployAccessError("not_found", `no seeded app named ${seed}`);
   const files = await seedFiles(seed);
-  const latest = seedFingerprint(files.map((f) => ({ path: f.path, sha: gitBlobSha(f.data) })));
+  const latest = seedFingerprint(files.map((f) => ({ path: f.path, sha: gitBlobSha(bytes(f.data)) })));
   const lend = { createdBy: person, signOff: opts.signOff };
   return deps.lock.withLock(`seeded-app:${person.toLowerCase()}:${seed}`, async () => {
     const existing = await deps.deploy.seededApp(person, seed);

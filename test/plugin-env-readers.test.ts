@@ -18,7 +18,7 @@ const CHASSIS_ANSWERS = [
   "nodeEnvIsProduction",
 ];
 
-const EXEMPT_EXACTLY = 359;
+const EXEMPT_EXACTLY = 361;
 
 function withSigningSecret(): () => void {
   const saved = process.env.CORE_SIGNING_SECRET;

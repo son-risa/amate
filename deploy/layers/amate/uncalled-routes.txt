@@ -138,3 +138,4 @@ route:POST /v1/sessions/:id/participants
 route:DELETE /v1/sessions/:id/participants/:memberId
 route:GET /v1/admin/crons/:id
 route:PUT /v1/files/:id/content
+route:POST /v1/web/voice/control

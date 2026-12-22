@@ -70,8 +70,7 @@ test("a gateway turn carries the session, actor, scope, purpose and origin it wo
   });
 
   assert.equal((await withModelRequestContext(cronContext, () => harness.runTurn(turn()))).reply, "ok");
-  assert.equal(new URL(requests.at(-1)!.url).pathname, "/v1/messages");
-  assert.equal(new URL(requests.at(-1)!.url).origin, "https://gateway.test");
+  assert.equal(requests.at(-1)!.url, "https://gateway.test/v1/messages?beta=true");
   assert.equal(requests.at(-1)!.headers.get("api-key"), "gateway-key");
   assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...cronHeaders, "x-qm-purpose": "turn" });
 
@@ -142,14 +141,10 @@ test("turns on a user's or the org's own provider key send no request context", 
     await harness.runTurn(turn({ providerKeys: { anthropic: "user-key" } }));
   });
   assert.deepEqual(
-    requests.map((request) => [
-      new URL(request.url).origin + new URL(request.url).pathname,
-      request.headers.get("x-api-key"),
-      contextHeaders(request.headers),
-    ]),
+    requests.map((request) => [request.url, request.headers.get("x-api-key"), contextHeaders(request.headers)]),
     [
-      ["https://api.anthropic.com/v1/messages", "org-key", {}],
-      ["https://api.anthropic.com/v1/messages", "user-key", {}],
+      ["https://api.anthropic.com/v1/messages?beta=true", "org-key", {}],
+      ["https://api.anthropic.com/v1/messages?beta=true", "user-key", {}],
     ],
   );
 });
@@ -159,7 +154,6 @@ test("every helper call keeps its work's context and names its own purpose", asy
   const harness = createAgent({
     routes: createModelRoutes({ defaultModelId: "claude-haiku-4-5", modelGateway: gateway }),
     titleModelId: "claude-haiku-4-5",
-    judgeModelId: "claude-haiku-4-5",
   });
   const session = { id: "session-cron" } as Session;
   const reportItem = storedItem(
@@ -204,7 +198,6 @@ test("the goal governor judges with its turn's context", async (t) => {
   const requests = recordRequests(t);
   const pi = createAgent({
     routes: createModelRoutes({ defaultModelId: "claude-haiku-4-5", modelGateway: gateway }),
-    judgeModelId: "claude-haiku-4-5",
   });
   const adapter = {
     ...pi,
@@ -253,7 +246,6 @@ async function gatewayApp(
   const config = testConfig({
     modelId: "claude-haiku-4-5",
     titleModelId: "claude-haiku-4-5",
-    judgeModelId: "claude-haiku-4-5",
     ...overrides,
     modelGateway: { ...(overrides.modelGateway ?? gateway), url },
   });

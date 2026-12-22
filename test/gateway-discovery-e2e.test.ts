@@ -25,9 +25,11 @@ const metadata = {
 
 for (const protocol of ["openai", "anthropic", "unknown"] as const)
   test(`live ${protocol} gateway discovery, picker and tool continuation`, async (t) => {
-    const expectedPath = { openai: "/v1/responses", anthropic: "/v1/messages", unknown: "/v1/chat/completions" }[
-      protocol
-    ];
+    const expectedPath = {
+      openai: "/v1/responses",
+      anthropic: "/v1/messages?beta=true",
+      unknown: "/v1/chat/completions",
+    }[protocol];
     const expectedApi = { openai: "openai-responses", anthropic: "anthropic-messages", unknown: "openai-completions" }[
       protocol
     ];
@@ -39,8 +41,7 @@ for (const protocol of ["openai", "anthropic", "unknown"] as const)
       for await (const chunk of req) chunks.push(chunk);
       const raw = Buffer.concat(chunks).toString();
       const body = raw ? JSON.parse(raw) : {};
-      const path = new URL(req.url!, "http://upstream").pathname;
-      requests.push({ path, body, key: req.headers["x-gateway-key"] });
+      requests.push({ path: req.url!, body, key: req.headers["x-gateway-key"] });
       if (req.headers["x-gateway-key"] !== "company-key") {
         res.writeHead(401);
         return res.end();
@@ -63,7 +64,7 @@ for (const protocol of ["openai", "anthropic", "unknown"] as const)
           }),
         );
       }
-      assert.equal(path, expectedPath);
+      assert.equal(req.url, expectedPath);
       assert.equal(body.model, "acme/future");
       assert.equal(body.prompt_cache_retention, undefined);
       assert.equal(body.store, protocol === "openai" ? false : undefined);
