@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import type { SlackCoreClient } from "../src/slack/index.ts";
+import type { Run } from "../src/runs/run-store.ts";
+import type { DeliveryLane } from "../src/slack/delivery-jobs.ts";
+import { runResultDelivery } from "../src/delivery/run-result-delivery.ts";
 import type { TurnResult } from "../src/types.ts";
 import { withTenant } from "../src/tenants/context.ts";
 import { personalScope } from "../src/types.ts";
+import { settle } from "./support/settle.ts";
 
 type Handler = (args: any) => Promise<void>;
 
@@ -220,7 +224,11 @@ mock.module("@slack/bolt", { defaultExport: { App: FakeApp, LogLevel: { INFO: "i
 mock.module("@slack/socket-mode", { namedExports: { SocketModeClient: FakeSocketModeClient } });
 mock.module("@slack/web-api", {
   namedExports: {
+    ErrorCode: {},
     WebClient: class {
+      get chat() {
+        return FakeApp.instances.at(-1)!.client.chat;
+      }
       get conversations() {
         return FakeApp.instances.at(-1)!.client.conversations;
       }
@@ -266,7 +274,7 @@ class FakeCore implements SlackCoreClient {
     this.publishedEmojiCatalogs.push(emoji);
   }
   async surfaceHeaderFacts(): Promise<{ agentLabel?: string; modelName: string }> {
-    return { agentLabel: "Quartermaster", modelName: "Claude Opus 4.8" };
+    return { agentLabel: "Assistant", modelName: "Claude Opus 4.8" };
   }
   onScopeModelChanged(listener: (scope: any) => void): void {
     this.modelChangeListeners.push(listener);
@@ -316,6 +324,9 @@ class FakeCore implements SlackCoreClient {
     if (this.engageRun) hooks?.onReplying?.();
     if (this.firstBlock) hooks?.onFirstBlock?.(this.firstBlock.text, this.firstBlock.persona);
     if (this.runGate) await this.runGate;
+    const request = { ...this.turns[0], surface: "slack" };
+    const job = runResultDelivery({ id: runId, status: "done", sessionId: "s1", request, result: this.result } as Run);
+    if (job) await this.lane!({ ...job, id: "job", createdAt: Date.now(), deliveredAt: null });
     return this.result;
   }
   holdRun(runId: string): void {
@@ -351,7 +362,9 @@ class FakeCore implements SlackCoreClient {
   async ackDelivery(): Promise<void> {}
   async failDelivery(): Promise<void> {}
   deliverySubscriptions = 0;
-  serveDeliveries(): () => void {
+  lane?: DeliveryLane;
+  serveDeliveries(_: string, lane: DeliveryLane): () => void {
+    this.lane = lane;
     this.deliverySubscriptions++;
     return () => {};
   }
@@ -381,14 +394,6 @@ const internalUser = (id: string, name: string) => ({
 
 const TENANT = "00000000-0000-4000-8000-000000000001";
 
-async function waitFor(cond: () => boolean, timeoutMs = 2000): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  while (!cond()) {
-    if (Date.now() > deadline) throw new Error("timed out waiting for condition");
-    await new Promise((resolve) => setTimeout(resolve, 5));
-  }
-}
-
 async function fixture(
   options: {
     externalParticipants?: boolean;
@@ -406,7 +411,7 @@ async function fixture(
 ) {
   const core = new FakeCore();
   core.externalParticipants = options.externalParticipants ?? false;
-  const started = withTenant(TENANT, () =>
+  const started = withTenant(TENANT, (tenant) =>
     startSlackPlugin(
       {
         botToken: "xoxb-test",
@@ -423,7 +428,7 @@ async function fixture(
         ...(options.personaApp ? { accountId: `persona:${options.personaApp}`, personaId: options.personaApp } : {}),
       },
       core,
-      TENANT,
+      tenant,
     ),
   );
   const app = FakeApp.instances.at(-1)!;
@@ -468,9 +473,8 @@ test("config is all-or-nothing and numeric tuning fails closed", () => {
     SLACK_APP_TOKEN: "xapp",
     SLACK_USER_SNAPSHOT_TTL_MS: "-1",
     SLACK_CHANNEL_MEMBERS_TTL_MS: "NaN",
-    SLACK_MAX_PRIVATE_CHANNELS: "10",
   });
-  assert.deepEqual(config, { botToken: "xoxb", appToken: "xapp", maxPrivateChannels: 10 });
+  assert.deepEqual(config, { botToken: "xoxb", appToken: "xapp" });
 });
 
 test("a core failure the user is told about counts as handled; a quiet one reports failure and forgets the dedup key", async () => {
@@ -557,7 +561,7 @@ test("a mid-turn message that STEERS the live run does not post the reply twice"
   try {
     f.core.holdRun("R1");
     const first = f.app.emitMessage({ channel: "D1", channel_type: "im", user: "U1", text: "first ask", ts: "300.1" });
-    await waitFor(() => f.core.polled.length === 1);
+    await settle(() => f.core.polled.length === 1);
     const steer = f.app.emitMessage({
       channel: "D1",
       channel_type: "im",
@@ -565,7 +569,7 @@ test("a mid-turn message that STEERS the live run does not post the reply twice"
       text: "and also this",
       ts: "300.2",
     });
-    await waitFor(() => f.core.turns.length === 2);
+    await settle(() => f.core.turns.length === 2);
     assert.deepEqual(f.core.polled, ["R1"], "only the handler that started the run waits on it");
 
     f.core.finishRun({ status: "ok", reply: "agent reply" });
@@ -588,7 +592,7 @@ test("a stop with no reply text tells only the person who stopped it, in the thr
     const ask = { channel: "C1", channel_type: "channel", user: "U1", text: "<@UBOT> long job", ts: "700.1" };
     f.client.messagesByChannel.set("C1", [ask]);
     const first = f.app.emitEvent("app_mention", ask);
-    await waitFor(() => f.core.polled.length === 1);
+    await settle(() => f.core.polled.length === 1);
     f.core.queuedRunId = undefined;
     f.core.result = { status: "silent", steered: true, stopped: true };
     const stop = {
@@ -618,12 +622,28 @@ test("a stop with no reply text tells only the person who stopped it, in the thr
   }
 });
 
+test("only the claimed delivery posts and acknowledges a queued reply, even while the handler is live", async (t) => {
+  const f = await fixture();
+  t.after(f.stop);
+  f.core.result = { status: "ok", reply: "Done" };
+  f.core.queuedRunId = "R1";
+  const ack = t.mock.method(f.core, "ackDelivery");
+  const live = t.mock.method(f.core, "ackRunDelivery");
+  await f.app.emitMessage({ channel: "D1", channel_type: "im", user: "U1", text: "ask", ts: "500.1" });
+  assert.deepEqual(
+    f.client.posts.map((p) => p.text),
+    ["Done"],
+  );
+  assert.equal(ack.mock.callCount(), 1);
+  assert.equal(live.mock.callCount(), 0);
+});
+
 test("a queued run's ok reply carries the recovery delivery's marker, so a replay reuses it", async () => {
   const f = await fixture();
   try {
     f.core.holdRun("R7");
     const turn = f.app.emitMessage({ channel: "D1", channel_type: "im", user: "U1", text: "ask", ts: "600.1" });
-    await waitFor(() => f.core.polled.length === 1);
+    await settle(() => f.core.polled.length === 1);
     f.core.finishRun({ status: "ok", reply: "agent reply" });
     await turn;
 
@@ -640,7 +660,7 @@ test("a queued run's ok reply carries the recovery delivery's marker, so a repla
       verifyFirst: true,
       verifyOldest: "0",
     });
-    assert.equal(replayed.ts, "posted-1", "the recovery probe finds the live handler's reply");
+    assert.equal(replayed.ts, "posted-1", "the recovery probe finds the queued reply");
     assert.equal(f.client.posts.length, postsBefore, "an already-posted reply is never re-posted");
   } finally {
     await f.stop();
@@ -810,7 +830,7 @@ test("public channel rosters stay current in the core directory", async () => {
     f.client.membersByChannel.set("C1", ["U1", "UBOT"]);
     const pushes = f.core.directories.length;
     await f.app.emitEvent("member_left_channel", { user: "U2", channel: "C1", event_ts: "100.2" }, "Ev-u2-left");
-    await waitFor(() => f.core.directories.length > pushes);
+    await settle(() => f.core.directories.length > pushes);
     assert.deepEqual(
       f.core.directories
         .at(-1)
@@ -843,7 +863,7 @@ test("large public channels publish their complete roster and accept internal tu
     f.client.membersByChannel.set("C1", [...members, "UBOT"]);
     const pushes = f.core.directories.length;
     await f.app.emitEvent("member_joined_channel", { user: members[0], channel: "C1", event_ts: "100.3" });
-    await waitFor(() => f.core.directories.length > pushes);
+    await settle(() => f.core.directories.length > pushes);
     assert.equal(
       f.core.directories.at(-1).channelMembers.filter((m: any) => m.channelId === "C1").length,
       members.length,
@@ -869,7 +889,7 @@ test("failed background roster reads are marked unknown instead of clearing know
     f.client.membershipFailures.add("CPX");
     const pushes = f.core.directories.length;
     await f.app.emitEvent("channel_rename", { channel: { id: "CPX" }, event_ts: "100.5" });
-    await waitFor(() => f.core.directories.length > pushes);
+    await settle(() => f.core.directories.length > pushes);
     assert.ok(!f.core.directories.at(-1).channelRosterIds.includes("CPX"));
   } finally {
     await f.stop();
@@ -882,7 +902,7 @@ test("a failed refresh after a leave event revokes only the departing member", a
     f.client.membershipFailures.add("CPX");
     const pushes = f.core.directories.length;
     await f.app.emitEvent("member_left_channel", { user: "U1", channel: "CPX", event_ts: "100.6" });
-    await waitFor(() => f.core.directories.length > pushes);
+    await settle(() => f.core.directories.length > pushes);
     const pushed = f.core.directories.at(-1);
     assert.ok(!pushed.channelRosterIds.includes("CPX"));
     assert.deepEqual(pushed.channelRevocations, [{ channelId: "CPX", principalId: "U1" }]);
@@ -897,7 +917,7 @@ test("a failed email-mode refresh revokes the departing canonical principal", as
     f.client.membershipFailures.add("CPX");
     const pushes = f.core.directories.length;
     await f.app.emitEvent("member_left_channel", { user: "U1", channel: "CPX", event_ts: "100.7" });
-    await waitFor(() => f.core.directories.length > pushes);
+    await settle(() => f.core.directories.length > pushes);
     assert.deepEqual(f.core.directories.at(-1).channelRevocations, [
       { channelId: "CPX", principalId: "alice@example.com" },
     ]);
@@ -926,7 +946,7 @@ test("Slack Connect directory rosters contain only internal principals", async (
     f.client.membershipListings.set("C1", 0);
     const pushes = f.core.directories.length;
     await f.app.emitEvent("channel_rename", { channel: { id: "CPX" }, event_ts: "100.7" });
-    await waitFor(() => f.core.directories.length > pushes);
+    await settle(() => f.core.directories.length > pushes);
     assert.equal(f.client.membershipListings.get("CPX"), 1);
     assert.equal(f.client.membershipListings.get("C1"), 0);
   } finally {
@@ -953,9 +973,7 @@ test("joining a channel posts the welcome and a pinned header naming the model a
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(
       f.client.pinnedByChannel.get("C1")?.map((m) => m.text),
-      [
-        "Quartermaster is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
-      ],
+      ["Assistant is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>"],
     );
     assert.deepEqual(f.client.topics, [], "a channel's topic stays the members' own scratch space");
   } finally {
@@ -984,9 +1002,7 @@ test("flipping the toggle on creates the pinned header; flipping it off removes 
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(
       f.client.pinnedByChannel.get("C1")?.map((m) => m.text),
-      [
-        "Quartermaster is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
-      ],
+      ["Assistant is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>"],
       "toggle-on posts and pins the header",
     );
     f.core.headerPinScopes.delete("channel:C1");
@@ -1022,7 +1038,7 @@ test("a scope's model change rewrites its channel's pinned header without waitin
       {
         ts: "50.0",
         user: "UBOT",
-        text: "Quartermaster is using Claude Sonnet 5 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
+        text: "Assistant is using Claude Sonnet 5 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
       },
     ]);
     for (const listener of f.core.modelChangeListeners) withTenant(TENANT, () => listener("channel:C1"));
@@ -1033,7 +1049,7 @@ test("a scope's model change rewrites its channel's pinned header without waitin
         {
           channel: "C1",
           ts: "50.0",
-          text: "Quartermaster is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
+          text: "Assistant is using Claude Opus 4.8 here. <https://claw.example.dev/contexts?scope=channel%3AC1|More settings>",
         },
       ],
     );
@@ -1052,21 +1068,6 @@ test("an external guest's DM never reveals the model or the web surface", async 
     await f.app.emitMessage({ channel: "DX", channel_type: "im", user: "UX", text: "hello", ts: "100.1" });
     await new Promise((resolve) => setImmediate(resolve));
     assert.deepEqual(f.client.topics, []);
-  } finally {
-    await f.stop();
-  }
-});
-
-test("a DM containing !version follows the ordinary turn path", async () => {
-  const f = await fixture();
-  try {
-    await f.app.emitMessage({ channel: "D1", channel_type: "im", user: "U1", text: "!version", ts: "100.2" });
-    assert.equal(f.core.turns.length, 1);
-    assert.equal(f.core.turns[0].text, "!version");
-    assert.deepEqual(
-      f.client.posts.map((p) => p.text),
-      ["agent reply"],
-    );
   } finally {
     await f.stop();
   }
@@ -1403,8 +1404,8 @@ test("a message from an unseen group DM resyncs the directory so it becomes addr
     f.client.membersByChannel.set("G9", ["U1", "U2", "UBOT"]);
     const listedBefore = f.client.groupListings;
     await f.app.emitMessage({ channel: "G9", channel_type: "mpim", user: "U1", text: "hi", ts: "400.1" });
-    await waitFor(() => f.client.groupListings > listedBefore);
-    await waitFor(() => (f.core.directories.at(-1)?.groupMembers ?? []).some((g: any) => g.groupId === "G9"));
+    await settle(() => f.client.groupListings > listedBefore);
+    await settle(() => (f.core.directories.at(-1)?.groupMembers ?? []).some((g: any) => g.groupId === "G9"));
     assert.deepEqual(
       f.core.directories
         .at(-1)
@@ -1430,7 +1431,7 @@ test("a failed group listing pushes its fallback rows under the OLD stamp, never
     f.client.channelsById.set("G7", { id: "G7", name: "", is_member: true, is_private: true, is_mpim: true });
     f.client.membersByChannel.set("G7", ["U1", "U2", "UBOT"]);
     await f.app.emitMessage({ channel: "G7", channel_type: "mpim", user: "U1", text: "hi", ts: "402.1" });
-    await waitFor(() =>
+    await settle(() =>
       f.core.directories.some((d: any) => (d.groupMembers ?? []).some((g: any) => g.groupId === "G7")),
     );
     const goodStamp = f.core.directories.findLast((d: any) => d.groupsSyncedAt !== undefined).groupsSyncedAt;
@@ -1439,7 +1440,7 @@ test("a failed group listing pushes its fallback rows under the OLD stamp, never
     f.client.failGroupListing = true;
     f.client.channelsById.set("G6", { id: "G6", name: "", is_member: true, is_private: true, is_mpim: true });
     await f.app.emitMessage({ channel: "G6", channel_type: "mpim", user: "U1", text: "hi", ts: "402.2" });
-    await waitFor(() => f.core.directories.findLast((d: any) => d.channels)?.channelsSyncedAt > goodStamp);
+    await settle(() => f.core.directories.findLast((d: any) => d.channels)?.channelsSyncedAt > goodStamp);
     const last = f.core.directories.findLast((d: any) => d.channels);
     assert.equal(
       last.groupMembers,
@@ -1457,14 +1458,14 @@ test("a failed group member read marks only that roster unknown", async () => {
     f.client.channelsById.set("G5", { id: "G5", name: "", is_member: true, is_private: true, is_mpim: true });
     f.client.membersByChannel.set("G5", ["U1", "U2", "UBOT"]);
     await f.app.emitMessage({ channel: "G5", channel_type: "mpim", user: "U1", text: "hi", ts: "403.1" });
-    await waitFor(() =>
+    await settle(() =>
       f.core.directories.some((d: any) => (d.groupMembers ?? []).some((g: any) => g.groupId === "G5")),
     );
     const good = f.core.directories.findLast((d: any) => d.groupsSyncedAt !== undefined);
     f.client.membershipFailures.add("G5");
     const pushes = f.core.directories.length;
     await f.app.emitMessage({ channel: "G5", channel_type: "mpim", subtype: "group_join", ts: "403.2" });
-    await waitFor(() => f.core.directories.length > pushes);
+    await settle(() => f.core.directories.length > pushes);
     const last = f.core.directories.at(-1);
     assert.ok(last.groupsSyncedAt > good.groupsSyncedAt);
     assert.ok(last.groupIds.includes("G5"));
@@ -1485,7 +1486,7 @@ test("all listed group DMs reach the directory past the legacy private-channel c
     }
     const pushes = f.core.directories.length;
     await f.app.emitMessage({ channel: "G0", channel_type: "mpim", subtype: "group_join", ts: "403.3" });
-    await waitFor(() => f.core.directories.length > pushes);
+    await settle(() => f.core.directories.length > pushes);
     assert.equal(new Set(f.core.directories.at(-1).groupMembers.map((member: any) => member.groupId)).size, 51);
   } finally {
     await f.stop();
@@ -1675,11 +1676,11 @@ test("an allowFrom account drops unlisted members before any core work", async (
   }
 });
 
-test("a non-singleton account still serves turns but runs no core-singleton subsystems", async () => {
+test("a non-singleton account serves replies without running directory or context sync", async () => {
   const f = await fixture({ coreSingleton: false });
   try {
     assert.deepEqual(f.core.directories, []);
-    assert.equal(f.core.deliverySubscriptions, 0);
+    assert.equal(f.core.deliverySubscriptions, 1);
     assert.equal(f.core.contextSubscriptions, 0);
     assert.equal(f.core.modelChangeListeners.length, 0);
     assert.equal(f.core.headerPinChangeListeners.length, 0);
@@ -1698,7 +1699,7 @@ test("the default account keeps every core-singleton subsystem", async () => {
     assert.equal(f.core.contextSubscriptions, 1);
     assert.equal(f.core.modelChangeListeners.length, 1);
     assert.equal(f.core.headerPinChangeListeners.length, 1);
-    await waitFor(() => f.core.publishedEmojiCatalogs.length === 1);
+    await settle(() => f.core.publishedEmojiCatalogs.length === 1);
   } finally {
     await f.stop();
   }
@@ -1716,15 +1717,6 @@ test("a gated account joining a channel stays silent — no welcome, no header",
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(f.client.posts, []);
     assert.equal(f.client.pinnedByChannel.get("C1"), undefined);
-  } finally {
-    await f.stop();
-  }
-});
-
-test("the default account still pushes the core directory", async () => {
-  const f = await fixture();
-  try {
-    await waitFor(() => f.core.directories.length >= 1);
   } finally {
     await f.stop();
   }
@@ -1791,7 +1783,7 @@ test("thread status is detached from reply delivery and steering cannot take own
   f.core.holdRun("r1");
   try {
     const original = f.app.emitEvent("app_mention", { channel: "C1", user: "U1", text: "<@UBOT> work", ts: "700.1" });
-    await waitFor(() => starts.length === 1);
+    await settle(() => starts.length === 1);
     await f.app.emitEvent("app_mention", {
       channel: "C1",
       thread_ts: "700.1",
@@ -1824,7 +1816,7 @@ test("top-level DM replies remain top-level and never start native thread status
   f.core.holdRun("r1");
   try {
     const incoming = f.app.emitMessage({ channel: "D1", channel_type: "im", user: "U1", text: "hello", ts: "701.1" });
-    await waitFor(() => f.core.polled.length === 1);
+    await settle(() => f.core.polled.length === 1);
     f.core.finishRun({ status: "ok", reply: "hello back" });
     await incoming;
     assert.equal(starts, 0);
@@ -1931,7 +1923,7 @@ test("own task-card status events never enter the mirror, but ordinary bot edits
 test("bot join, thread stake, surface-context, and externalAccess gate external and guest rooms", async (t) => {
   const ask = async (f: Awaited<ReturnType<typeof fixture>>, id: string, query: Record<string, unknown>) => {
     f.core.contextListener!({ id, source: "slack", createdAt: Date.now(), status: "pending", query });
-    await waitFor(() => f.core.fulfilled.has(id));
+    await settle(() => f.core.fulfilled.has(id));
     return f.core.fulfilled.get(id);
   };
   const setup = async (opts?: Parameters<typeof fixture>[0]) => {

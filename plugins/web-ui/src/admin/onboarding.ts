@@ -2,9 +2,9 @@ import { html, nothing, render } from "lit";
 import { errMessage, swallowAs } from "../../../chassis/src/errors.ts";
 import { locale } from "../i18n.ts";
 import type { AdminPage } from "./sections.ts";
+import { connectorName } from "../keychain-state.ts";
 type Data = Record<string, any>;
 type Context = Pick<AdminPage, "api" | "orgScope" | "host" | "href" | "current">;
-const connectorName = (id: string) => (id === "x" ? "X" : id.charAt(0).toUpperCase() + id.slice(1));
 const providerLabels: Record<string, string> = {
   anthropic: "Anthropic",
   openai: "OpenAI",
@@ -94,7 +94,7 @@ export class Onboarding {
     if (this.context.host.isConnected) render(this.page(), this.context.host);
   }
   label(provider: string) {
-    return providerLabels[provider] || connectorName(provider);
+    return providerLabels[provider] || provider.charAt(0).toUpperCase() + provider.slice(1);
   }
   resetLookup() {
     this.lookupRequest++;
@@ -227,7 +227,7 @@ export class Onboarding {
           this.mergeModels(fresh.data.models || []);
           this.draw();
         })
-        .catch(() => {});
+        .catch(swallowAs("admin: refresh model catalog", undefined));
     return true;
   }
   async reloadFailure(message: string, tone: string): Promise<[string, string] | null> {

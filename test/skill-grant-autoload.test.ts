@@ -188,3 +188,20 @@ test("a grant whose claimed owner scope does not match the skill's home is ignor
     [victim.id],
   );
 });
+
+test("a forged grant beside a real one brings only the real one's skill", async () => {
+  const store = createSkillStore({ advisoryLock: testAdvisoryLock(), backing: testMap(), signingSecret: "forge-test" });
+  const victim = await publishedSkill(store, JOSH, "victim-skill");
+  const shared = await publishedSkill(store, JOSH, "shared-skill");
+  const visible = await store.visibleFor(
+    [ERIC, ORG],
+    [
+      { id: shared.id, ownerScopeId: JOSH },
+      { id: victim.id, ownerScopeId: ERIC },
+    ],
+  );
+  assert.deepEqual(
+    visible.map((r) => r.skill!.id),
+    [shared.id],
+  );
+});

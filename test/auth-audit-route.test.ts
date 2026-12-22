@@ -14,7 +14,7 @@ import { testTenant } from "./support/test-tenant.ts";
 function start() {
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "auth-audit-")) }));
   const server = createInsecureTestServer(built.app, {
-    ...testCore(),
+    ...testCore(built),
     admin: built.admin,
     sessions: built.sessions,
     auditLog: built.auditLog,

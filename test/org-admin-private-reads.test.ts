@@ -1,3 +1,4 @@
+import { testTenant } from "./support/test-tenant.ts";
 import "./support/auto-fake-sprites.ts";
 
 import { test } from "node:test";
@@ -61,9 +62,11 @@ async function start() {
     ),
   );
   await built.directory.replace(
+    testTenant,
     [ADMIN, OWNER, MEMBER].map((principalId) => ({ principalId, displayName: principalId, type: "internal" })),
   );
   await built.directory.replaceChannels(
+    testTenant,
     [
       { channelId: "C1", name: "all-hands", isPrivate: false },
       { channelId: "CSECRET", name: "board-secret", isPrivate: true },
@@ -289,20 +292,19 @@ test("a cron's run replies are read only from its owner's own private conversati
   }
 });
 
-test("an org admin's agent reads another person's webhook payloads only from the admin's own DM", async () => {
+test("a webhook's payloads are read only by its owner, never by an org admin or from a shared channel", async () => {
   const s = await start();
   try {
     const webhook = await plantWebhook(s);
-    const channel = await agent(s, await fromChannel(ADMIN), `/v1/webhooks/${webhook.id}/events`);
-    assert.equal(channel.status, 404, channel.text);
-    assert.doesNotMatch(channel.text, /VICTIM-PRIVATE/);
+    for (const asker of [await fromChannel(ADMIN), await fromOwnDm(ADMIN), await fromChannel(OWNER)]) {
+      const refused = await agent(s, asker, `/v1/webhooks/${webhook.id}/events`);
+      assert.equal(refused.status, 404, refused.text);
+      assert.doesNotMatch(refused.text, /VICTIM-PRIVATE/);
+    }
 
-    const dm = await agent(s, await fromOwnDm(ADMIN), `/v1/webhooks/${webhook.id}/events`);
-    assert.equal(dm.status, 200, dm.text);
-    assert.equal(JSON.parse(dm.text).events[0].payload, WEBHOOK_PAYLOAD);
-
-    const owner = await agent(s, await fromChannel(OWNER), `/v1/webhooks/${webhook.id}/events`);
+    const owner = await agent(s, await fromOwnDm(OWNER), `/v1/webhooks/${webhook.id}/events`);
     assert.equal(owner.status, 200, owner.text);
+    assert.equal(JSON.parse(owner.text).events[0].payload, WEBHOOK_PAYLOAD);
   } finally {
     await s.close();
   }
