@@ -7,7 +7,6 @@ src/agent/agent-run.ts AgentOptions captureRequests
 src/agent/agent-run.ts AgentOptions controlTools
 src/agent/agent-run.ts AgentOptions execTimeoutCeilingMs
 src/agent/agent-run.ts AgentOptions execTimeoutMs
-src/agent/agent-run.ts AgentOptions judgeModelId
 src/agent/agent-run.ts AgentOptions tempDirPrefix
 src/agent/agent-run.ts AgentOptions titleModelId
 src/agent/agent-run.ts AgentOptions turnWallClockMs
@@ -28,7 +27,6 @@ src/api/deps.ts ServerDeps slackInstallationFetch
 src/api/deps.ts ServerDeps slackInstallationSocketAppId
 src/api/deps.ts ServerDeps teamsNetworkClient
 src/api/surface-context-puller.ts createSurfaceContextPuller(opts) pollMs
-src/api/surface-context-puller.ts createSurfaceContextPuller(opts) searchToken
 src/api/surface-context-puller.ts createSurfaceContextPuller(opts) waitMs
 src/auth/aws-role-broker.ts AwsRoleBrokerOptions assumeRole
 src/auth/aws-role-broker.ts AwsRoleBrokerOptions durationSeconds
@@ -133,6 +131,7 @@ src/notifications/apns.ts createApnsPush(deps) senders
 src/persistence/durable-map.ts createPostgresMap(#3) foldColumns
 src/persistence/durable-map.ts createPostgresMap(#3) tenanted
 src/persistence/durable-map.ts createPostgresMap(#3) versioned
+src/persistence/pg-pool.ts PgQueryOptions jit
 src/persistence/pg-pool.ts PgQueryOptions timeoutMs
 src/persistence/s3.ts S3ClientOptions forcePathStyle
 src/persistence/s3.ts S3ClientOptions maxAttempts
@@ -252,6 +251,7 @@ src/sessions/session-store.ts GetItemsOptions beforeSeq
 src/sessions/session-store.ts GetItemsOptions messagesOnly
 src/sessions/session-store.ts GetItemsOptions resultsFor
 src/sessions/session-store.ts GetItemsOptions seqs
+src/sessions/session-store.ts GetItemsOptions sinceClear
 src/sessions/session-store.ts GetItemsOptions sinceSeq
 src/sessions/session-store.ts GetItemsOptions targetSeqs
 src/sessions/session-store.ts GetItemsOptions transcript
@@ -262,7 +262,6 @@ src/skills/pack-fetcher.ts GitFetcherOptions gitBin
 src/skills/pack-fetcher.ts GitFetcherOptions lookup
 src/skills/pack-fetcher.ts GitFetcherOptions maxFiles
 src/skills/pack-fetcher.ts GitFetcherOptions maxTotalBytes
-src/skills/pack-fetcher.ts GitFetcherOptions resolveAuth
 src/skills/pack-fetcher.ts GitFetcherOptions timeoutMs
 src/skills/skill-pack-store.ts createSkillPackStore(opts) now
 src/suggestions/activities.ts createSuggestedActivityService(deps) now

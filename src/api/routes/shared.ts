@@ -39,7 +39,7 @@ export function personalCapability(ctx: Pick<ApiCtx, "capability" | "actor">): C
 }
 
 export function audit(
-  ctx: Pick<ApiCtx, "deps" | "tenant" | "actor">,
+  ctx: Pick<ApiCtx, "tenant" | "actor"> & { deps: Pick<ServerDeps, "auditLog"> },
   e: Omit<AuditEvent, "at" | "impersonatedBy">,
 ): void {
   const impersonatedBy = ctx.actor?.imp;
@@ -159,6 +159,10 @@ export async function isOrgAdmin(ctx: Pick<ApiCtx, "deps" | "tenant">, principal
   return standing === "org_admin" || standing === "owner";
 }
 
+export function requireOrgAdmin(ctx: ApiCtx): Promise<AuthorizedAdmin | null> {
+  return authorizeAdmin(ctx, orgScope(ctx.deps));
+}
+
 export async function authorizeAdmin(
   ctx: Pick<ApiCtx, "req" | "res" | "deps" | "capability" | "actor" | "tenant" | "adminAccess">,
   scope: string,
@@ -197,7 +201,7 @@ export async function authorizeAdmin(
   return { ...actor, role: standing };
 }
 
-export async function activePrincipal(deps: ServerDeps, principalId: string): Promise<boolean> {
+export async function activePrincipal(deps: Pick<ServerDeps, "identity">, principalId: string): Promise<boolean> {
   await deps.identity.refresh();
   return deps.identity.classify(principalId).type === "internal";
 }

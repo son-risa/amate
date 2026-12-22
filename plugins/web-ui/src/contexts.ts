@@ -555,10 +555,10 @@ async function manageCron(id: string, action: "enable" | "disable" | "delete"): 
   }
 }
 
-async function deleteScopeSkill(id: string): Promise<void> {
+async function archiveScopeSkill(id: string): Promise<void> {
   const key = `skill:${id}`;
   if (resourceBusy.has(key)) return;
-  if (!confirm(t("Delete this skill? This can't be undone."))) return;
+  if (!confirm(t("Archive this skill?"))) return;
   resourceBusy.add(key);
   drawContexts();
   try {
@@ -566,7 +566,7 @@ async function deleteScopeSkill(id: string): Promise<void> {
     const scope = contextsState.resourcesScope;
     if (scope) await loadScopeResources(scope);
   } catch (e) {
-    contextsState.resourcesNotice = errMessage(e, t("Couldn't delete that skill."));
+    contextsState.resourcesNotice = errMessage(e, t("Couldn't archive that skill."));
   } finally {
     resourceBusy.delete(key);
     drawContexts();
@@ -681,9 +681,9 @@ function skillRow(s: ScopeSkill, manage = false): TemplateResult {
                 class="context-resource-action danger"
                 type="button"
                 ?disabled=${busy}
-                @click=${() => void deleteScopeSkill(s.id)}
+                @click=${() => void archiveScopeSkill(s.id)}
               >
-                ${t("Delete")}
+                ${t("Archive")}
               </button>`
             : nothing
         }

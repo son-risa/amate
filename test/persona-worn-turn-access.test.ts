@@ -51,6 +51,7 @@ async function channelWearingAda() {
   const s = await setup([[CAROL, "read"]]);
   const channel = "CWORNPERSONA";
   await s.built.app.upsertChannels(
+    testTenant,
     [{ channelId: channel, name: "worn-persona", isPrivate: true }],
     [ALICE, CAROL, DAVE].map((principalId) => ({ channelId: channel, principalId })),
   );
