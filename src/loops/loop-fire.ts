@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { translator } from "../util/i18n.ts";
 import { WorkAdmissionClosed, type AdmittedWork } from "../util/admitted-work.ts";
 import { inboxSource, loadInboxVoiceProfile } from "./inbox-loop.ts";
@@ -54,7 +55,7 @@ import {
   listField,
   parseIntake,
   parseOutputs,
-  parseVerdict,
+  parseJudgeReply,
   notDone,
   excerptReply,
   excerpt,
@@ -193,7 +194,7 @@ export function createLoopFireService(deps: LoopFireDeps): LoopFireService {
     if (!prioritizes(draft) && !consolidates(draft)) return [];
     const work = previewWork(await deps.items.byLoop(loop.id));
     if (work.open.length === 0) return [];
-    const fireKey = `loop:${loop.id}:triage-preview:${Date.now()}`;
+    const fireKey = `loop:${loop.id}:triage-preview:${randomUUID()}`;
     const patches = await decideTriage(draft, work, fireKey, loopFireThreadRef(loop.id, fireKey));
     return work.open.map((item) => {
       const { priority, reason, groupId } = { ...item.triage, ...patches.get(item.id) };
@@ -430,7 +431,7 @@ export function createLoopFireService(deps: LoopFireDeps): LoopFireService {
             );
             const failure = stageFailure("judge", outcome);
             if (failure) throw failure.error;
-            return parseVerdict(
+            return parseJudgeReply(
               outcome.reply ?? "",
               loop.successChecks ?? [],
               loop.successCondition,
@@ -595,7 +596,7 @@ export function createLoopFireService(deps: LoopFireDeps): LoopFireService {
   ): Promise<LoopItem | null> {
     await deps.items.appendThread(item.id, [{ role: "human", text: message, actorId }]);
     const asked = { ...item, thread: (await deps.items.get(item.id))?.thread ?? item.thread };
-    const fireKey = `loop:${loop.id}:item:${item.id}:followup:${Date.now()}`;
+    const fireKey = `loop:${loop.id}:item:${item.id}:followup:${randomUUID()}`;
     const prompt = followUpPrompt(loop, asked, message, await loadInboxVoiceProfile(deps.files, loop));
     const outcome = await stageTurn(loop, fireKey, loopItemThreadRef(loop.id, item.id), prompt, options);
     const failure = stageFailure("item turn", outcome);
@@ -630,7 +631,7 @@ export function createLoopFireService(deps: LoopFireDeps): LoopFireService {
     args: Record<string, unknown>,
     options?: LoopFollowUpOptions,
   ): Promise<ItemTurnResult> {
-    const fireKey = `loop:${loop.id}:item:${item.id}:action:${kind}:${Date.now()}`;
+    const fireKey = `loop:${loop.id}:item:${item.id}:action:${kind}:${randomUUID()}`;
     const prompt = itemActionPrompt(loop, item, kind, args, await loadInboxVoiceProfile(deps.files, loop));
     const outcome = await stageTurn(loop, fireKey, loopItemThreadRef(loop.id, item.id), prompt, options);
     const failure = stageFailure("item action", outcome) ?? notDone("item action", outcome);

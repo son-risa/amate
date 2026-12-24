@@ -98,7 +98,7 @@ test("my spend: custom windows stay within the 93 days core serves", async () =>
 
 test("my spend: a failed load says so instead of showing numbers", async () => {
   const page = await mountPage("/settings/my-spend", {
-    "GET /api/spend": { status: 503, body: { error: "spend_unavailable" } },
+    "GET /api/spend": Response.json({ error: "spend_unavailable" }, { status: 503 }),
     "GET /api/contexts": { contexts: [] },
   });
   await page.settle();
@@ -111,7 +111,7 @@ test("my spend: a failed name lookup is shown above the report", async () => {
   const page = await mountPage("/settings/my-spend?from=2026-09-01&to=2026-09-04", {
     "GET /api/spend": REPORT,
     "GET /api/contexts": { contexts: [] },
-    "GET /api/scope-labels": { status: 500, body: { message: "names down" } },
+    "GET /api/scope-labels": Response.json({ message: "names down" }, { status: 500 }),
   });
   await page.settle();
   assert.ok(page.requests.some((r) => r.path === "/api/scope-labels"));

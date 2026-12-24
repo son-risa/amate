@@ -244,19 +244,25 @@ can ask for a grant. It cannot give one.
 
 To blunt npm supply-chain attacks (compromised maintainer publishes a malicious
 version that is caught and yanked within hours), newly published package versions must
-age for **3 days** before they can enter the root lockfile. This is enforced by
-`min-release-age=3` in the root `.npmrc` (honored by npm ≥ 11.10.0, pinned via
-`.node-version`). npm reads that file only when the root package is the install prefix, so
-`npm install` or `npm update` run in a nested package (`cli/`, `desktop/`,
-`deploy/connector-sdk/`, `plugins/auth/`, `plugins/chassis/`, `plugins/portal/`,
-`plugins/web-ui/`) or with `--prefix` pointing elsewhere gets no cooldown from it. The
-cooldown gates `npm install`/`npm update`; CI installs with `npm ci` from the committed
-lockfiles and is unaffected, except two ad-hoc installs in `.github/workflows/cicd.yml`
-that run outside the cooldown: the TypeScript parser (`--prefix`, version pinned from the
-root lockfile) and `memorable-cli` (`--min-release-age=0`). A security fix
-may enter after 2 days by installing that exact version with `--min-release-age=2`, once
-the operator approves it; the shorter window applies to every package resolved in that run,
-including the fix's new transitive dependencies.
+age for **3 days** before they can enter a lockfile. This is enforced by
+`min-release-age=3` in the root `.npmrc` and in the `.npmrc` of seven nested packages
+(`cli/`, `desktop/`, `deploy/connector-sdk/`, `plugins/auth/`, `plugins/chassis/`,
+`plugins/portal/`, `plugins/web-ui/`), honored by npm ≥ 11.10.0, pinned via
+`.node-version`. npm reads the `.npmrc` of the install prefix, so a run with `--prefix`
+pointing outside these packages must pass `--min-release-age=3` itself. The cooldown
+gates `npm install`/`npm update`; CI installs with `npm ci` from the committed
+lockfiles and is unaffected. Its two ad-hoc installs in `.github/workflows/cicd.yml` wait
+too: `memorable-cli` through the root setting, and the TypeScript parser, whose version
+comes from the root lockfile, through the flag. A security fix may enter after 2 days by
+installing that exact version with `--min-release-age=2`, once the operator approves it;
+the shorter window applies to every package resolved in that run, including the fix's new
+transitive dependencies. A TypeScript version admitted that way fails the parser install
+until it is 3 days old.
+
+These installs have no cooldown: the global tools and Playwright in the sandbox images
+(`fly/Dockerfile`, `deploy/e2b/e2b.Dockerfile`, `superserve/templates/qm-agent.ts`), the
+packages of an app during a live edit (`src/deploy/live-edits.ts`), and a lockfile refresh
+in `skills-seed/qm-kit/kit/`.
 
 ## Supported versions
 

@@ -17,7 +17,7 @@ const ALICE = "U_ALICE";
 function start() {
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "persona-session-audit-")) }));
   const server = createInsecureTestServer(built.app, {
-    ...testCore(),
+    ...testCore(built),
     sessions: built.sessions,
     auditLog: built.auditLog,
     advisoryLock: built.advisoryLock,

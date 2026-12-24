@@ -48,13 +48,18 @@ const pins = [
   },
 ];
 const { vite, close } = await browserEnv({
-  fetch: async (input) => (String(input) === "/api/apps" ? Response.json({ apps }) : Response.json({ limit: 6, pins })),
+  fetch: async (input) => {
+    if (String(input) === "/api/apps") return Response.json({ apps });
+    if (String(input) === "/api/seeded-apps/calendar") return Response.json({ app: { ...apps[0], webUrl: "/d/cal/" } });
+    return Response.json({ limit: 6, pins });
+  },
 });
 after(close);
 
 const { appState } = await vite.ssrLoadModule("/src/shell-state.ts");
 const { pinnedRows, refreshPins } = await vite.ssrLoadModule("/src/app-pins.ts");
 const { renderApps } = await vite.ssrLoadModule("/src/apps-page.ts");
+const { renderPinnedApp } = await vite.ssrLoadModule("/src/pinned-app.ts");
 const { refreshLanguage } = await vite.ssrLoadModule("/src/i18n.ts");
 const { render } = await vite.ssrLoadModule("lit");
 appState.me = { user: "ada", personalScope: "personal:ada", org: "o", permissions: [] };
@@ -104,4 +109,17 @@ test("an unnamed seeded calendar is titled in the reader's language, while a nam
     ],
     apps: ["Calendar", "Family calendar", "Calendar"],
   });
+});
+
+test("a seeded app's frame is told the reader's language", async () => {
+  appState.currentView = "calendar";
+  for (const language of ["ja", "en"]) {
+    globalThis.localStorage.setItem("language", language);
+    refreshLanguage();
+    appState.mainEl = document.createElement("main");
+    renderPinnedApp();
+    const frame = () => appState.mainEl.querySelector("iframe");
+    for (let i = 0; i < 50 && !frame(); i++) await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(new URL(frame().src).searchParams.get("lang")!.split("-")[0], language);
+  }
 });

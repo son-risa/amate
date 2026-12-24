@@ -42,7 +42,6 @@ test("company browser inference runs on the session route through the gateway", 
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ data: [{ id: "anthropic/claude-opus-5" }] }));
     }
-    req.url = new URL(req.url!, "http://upstream").pathname;
     calls.push({
       url: req.url!,
       auth: req.headers.authorization,
@@ -97,7 +96,7 @@ test("company browser inference runs on the session route through the gateway", 
   assert.equal(result.model, model);
   assert.equal(result.choices[0]?.message.content, "done");
   assert.deepEqual(calls[0], {
-    url: "/v1/messages",
+    url: "/v1/messages?beta=true",
     auth: `Bearer ${key}`,
     model: "anthropic/claude-opus-5",
     context: {

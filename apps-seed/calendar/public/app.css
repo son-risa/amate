@@ -790,6 +790,7 @@ svg.icon {
 .cal-rsvp button {
   min-width: 56px;
   padding: 5px 10px;
+  white-space: nowrap;
 }
 
 @media (max-width: 720px) {

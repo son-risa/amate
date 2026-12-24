@@ -20,6 +20,7 @@ const webhook = {
 };
 
 const updates: unknown[] = [];
+const eventReads: string[] = [];
 
 const { vite, close } = await browserEnv({
   dom: { url: "http://localhost/webhooks" },
@@ -33,7 +34,10 @@ const { vite, close } = await browserEnv({
     }
     if (path === "/api/contexts") return Promise.resolve(Response.json({ contexts: [] }));
     if (path === "/api/webhooks") return Promise.resolve(Response.json({ webhooks: [webhook] }));
-    if (path.endsWith("/events")) return Promise.resolve(Response.json({ events: [] }));
+    if (path.endsWith("/events")) {
+      eventReads.push(path);
+      return Promise.resolve(Response.json({ events: [] }));
+    }
     return Promise.resolve(Response.json({}));
   },
 });
@@ -74,4 +78,26 @@ test("a webhook's action and filters are edited in place, and an emptied filter 
     { filters: [] },
   ]);
   assert.match(main.textContent ?? "", /None — every event fires\./);
+});
+
+test("a member who does not own a webhook can stop it, and is offered neither resume nor its messages", async () => {
+  document.body.innerHTML = '<div id="app"></div><main></main>';
+  const main = document.querySelector("main")!;
+  const { appState } = await vite.ssrLoadModule("/src/shell.ts");
+  const { openWebhookById, renderWebhooksPage } = await vite.ssrLoadModule("/src/webhooks.ts");
+  appState.currentView = "webhooks";
+  appState.mainEl = main;
+  appState.me = { user: "tester", personalScope: "personal:tester", org: "test" };
+  const actions = async (state: { canEdit: boolean; enabled: boolean }) => {
+    Object.assign(webhook, state);
+    openWebhookById("w1");
+    await renderWebhooksPage();
+    return [...main.querySelectorAll(".actions button")].map((button) => button.textContent?.trim());
+  };
+
+  assert.deepEqual(await actions({ canEdit: true, enabled: false }), ["Re-enable"]);
+  eventReads.length = 0;
+  assert.deepEqual(await actions({ canEdit: false, enabled: true }), ["Disable"]);
+  assert.deepEqual(await actions({ canEdit: false, enabled: false }), []);
+  assert.deepEqual(eventReads, []);
 });
