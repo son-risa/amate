@@ -1,18 +1,18 @@
 # optional fields of a deps bag (an interface or type named *Deps or *Options, with the optional fields it inherits from any parent type, or a function's inline parameter type) that src/wiring.ts and src/start.ts do not pass at every place it builds one, as <declaring file> <bag> <field>.
 # This list only shrinks. deploy/layers/amate/README.md, "An optional dependency the wiring leaves out is a listed decision", says what a line means.
 src/admin/admin-service.ts AdminServiceOptions now
-src/agent/agent-run.ts AgentOptions backgroundJobTtlMaxMs
-src/agent/agent-run.ts AgentOptions backgroundJobTtlMs
 src/agent/agent-run.ts AgentOptions captureRequests
-src/agent/agent-run.ts AgentOptions controlTools
-src/agent/agent-run.ts AgentOptions execTimeoutCeilingMs
-src/agent/agent-run.ts AgentOptions execTimeoutMs
 src/agent/agent-run.ts AgentOptions tempDirPrefix
 src/agent/agent-run.ts AgentOptions titleModelId
 src/agent/agent-run.ts AgentOptions turnWallClockMs
 src/agent/agent-run.ts oneShot(opts) recordLlmRequest
 src/agent/agent-run.ts oneShot(opts) signal
 src/agent/agent-run.ts oneShot(opts) thinkingLevel
+src/agent/agent-tools.ts AgentToolsOptions backgroundJobTtlMaxMs
+src/agent/agent-tools.ts AgentToolsOptions backgroundJobTtlMs
+src/agent/agent-tools.ts AgentToolsOptions controlTools
+src/agent/agent-tools.ts AgentToolsOptions execTimeoutCeilingMs
+src/agent/agent-tools.ts AgentToolsOptions execTimeoutMs
 src/api/app-types.ts AppDeps autoPilotAsk
 src/api/app-types.ts AppDeps autoPilotReviews
 src/api/app-types.ts AppDeps mergeQuestions

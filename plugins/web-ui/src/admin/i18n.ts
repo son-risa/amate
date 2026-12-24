@@ -231,6 +231,7 @@ export const PATTERNS: Record<string, Array<[string, string]>> = Object.assign(O
     ["^([\\d,]+) denied hosts?$", "拒否ホスト $1 件"],
     ["^([\\d,]+) active scopes?$", "有効なスコープ $1 件"],
     ["^([\\d,]+) scopes?$", "スコープ $1 件"],
+    ["^([\\d,]+) enabled$", "有効 $1 件"],
     ["^([\\d,]+) enabled, in the order the picker shows them$", "有効 $1 件（選択肢に出る順）"],
     ["^([\\d,]+) background$", "バックグラウンド $1 件"],
     ["^([\\d,]+) mirrored$", "ミラー $1 件"],

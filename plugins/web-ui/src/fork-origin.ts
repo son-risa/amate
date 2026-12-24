@@ -72,7 +72,7 @@ export function forkOriginView(view: ForkOriginView | null): TemplateResult | ty
   return html`<div class="fork-origin-row">
     <button class="fork-origin-badge" type="button" @click=${view.navigate}>
       ${view.icon ?? nothing}<span>${t("Forked from")} <bdi>${view.title}</bdi></span
-      >${view.messageCount ? html`<span>· ${t("{n} messages", { n: view.messageCount })}</span>` : nothing}
+      >${view.messageCount ? html`<span>· ${view.messageCount === 1 ? t("{n} message", { n: 1 }) : t("{n} messages", { n: view.messageCount })}</span>` : nothing}
     </button>
     <button class="fork-origin-toggle" type="button" @click=${view.toggle}>
       ${view.expanded ? t("hide") : t("show")}

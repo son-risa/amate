@@ -1,5 +1,16 @@
-# base c21a65e2c68cf0f9e91cc2feabab526de4595c74
-export-gone	administersWebhook	upstream 333d02a81a lets only the owner act on a webhook, with a manager able to disable it; the promise and the test of the org admin branch move to the cron in the same sync
-export-gone	editWebhook	upstream 333d02a81a folded it into updateWebhook; nothing of the fork names it
-export-gone	visibleText	upstream 6bbf4b73ab screens approval text through one helper; nothing of the fork names it
-export-gone	inboundIssueList	upstream 67fc9a2e93 joined the attachment issue wording; nothing of the fork names it
+# base 387dd01083d7ba3078d397aca7bb3145d3e1678b
+copy	plugins/web-ui: Where apps people publish from QM are served.	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: Brand icon	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: Brand mark	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: The assistant's name everywhere it introduces itself.	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: How the assistant refers to this org.	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: Help link	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: An https Slack URL.	the scan ends at the inner quote; the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds the whole sentence and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: Decision providers	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: No decision providers yet.	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: No decision rules yet.	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+copy	plugins/web-ui: Not enabled	the admin dictionary plugins/web-ui/src/admin/i18n-ja.ts holds this text and the admin localizer translates it on screen; no gate walks plugins/web-ui/src/admin
+export-gone	appHandleCard	upstream 2e47ac5176 laid out Customize as titled sections and drew these settings as rows; nothing of the fork names it
+export-gone	brandingCard	upstream 2e47ac5176 laid out Customize as titled sections and drew these settings as rows; nothing of the fork names it
+export-gone	decisionsCard	upstream 2e47ac5176 laid out Customize as titled sections and drew these settings as rows; nothing of the fork names it
+export-gone	flagsCard	upstream 2e47ac5176 laid out Customize as titled sections and drew these settings as rows; nothing of the fork names it

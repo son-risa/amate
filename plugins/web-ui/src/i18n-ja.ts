@@ -1013,6 +1013,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Org default ({label})": "組織の既定（{label}）",
   "Default effort": "既定の手間",
   "{n} messages": "メッセージ {n} 件",
+  "{n} message": "メッセージ {n} 件",
   "v{applied} live · v{current} pending": "v{applied} 稼働中 · v{current} 待機",
   "{name} · Personal": "{name} · 個人",
   "Open app": "アプリを開く",
