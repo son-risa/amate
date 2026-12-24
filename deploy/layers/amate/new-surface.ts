@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { addedLines } from "./fork-lines-lost.ts";
 import { envReadsIn, gitTree, routesIn } from "./surfaces.ts";
 
 const LAYER = dirname(fileURLToPath(import.meta.url));
@@ -17,7 +18,6 @@ const PLUGIN_FILE = /^plugins\/[^/]+\/(?:src|ui|server|public)\/.+\.(?:ts|html|j
 const TEST_FILE = /(?:^|\/)test\/|\.test\.ts$/;
 const EXPORT_SOURCE = /^(?:src|cli\/src|plugins\/[^/]+\/(?:src|server|ui))\/.+\.ts$/;
 const EXPORTED = /^export (?:async )?(?:function|const|class) ([A-Za-z_$][\w$]*)/gm;
-const PATCHES = "deploy/layers/amate/patches";
 const PROMISE_TESTS = ".vicara/ledger/tests.json";
 const MUTATIONS = ".vicara/ledger/mutations.json";
 const CHECK_RUNS = /^(?:(plugins\/(?:admin|auth|portal|web-ui))\/)?test\/[^/]+\.test\.ts$/;
@@ -256,22 +256,13 @@ export function unpromisedTests(repo: string, oldSha: string, newSha: string): s
   ];
 }
 
-function forkLeansOn(repo: string, names: string[]): Map<string, string[]> {
+function forkLeansOn(repo: string, names: string[], oldSha: string, fork: string): Map<string, string[]> {
   const leans = new Map<string, string[]>();
   if (!names.length) return leans;
-  const where: Array<[string, string]> = [];
-  const patches = join(repo, PATCHES);
-  if (existsSync(patches))
-    for (const name of readdirSync(patches)
-      .filter((n) => n.endsWith(".patch"))
-      .sort())
-      where.push([
-        `${PATCHES}/${name}`,
-        readFileSync(join(patches, name), "utf8")
-          .split("\n")
-          .filter((line) => line.startsWith("+") && !line.startsWith("+++"))
-          .join("\n"),
-      ]);
+  const where: Array<[string, string]> = [...addedLines(repo, oldSha, fork)].map(([file, lines]) => [
+    file,
+    lines.join("\n"),
+  ]);
   for (const file of new Set([...ledgerTests(repo).tests.values()].map((test) => test.file)))
     if (!file.startsWith(LAYER_GATES)) where.push([file, readFileSync(join(repo, file), "utf8")]);
   for (const name of names) {
@@ -291,7 +282,7 @@ function gateFor(repo: string, kind: Kind, file: string): Gate | null {
   return null;
 }
 
-export function newSurface(repo: string, oldSha: string, newSha: string): Item[] {
+export function newSurface(repo: string, oldSha: string, newSha: string, fork = "HEAD"): Item[] {
   const before = surfaceAt(repo, oldSha);
   const after = surfaceAt(repo, newSha);
   const added = new Set(
@@ -311,6 +302,8 @@ export function newSurface(repo: string, oldSha: string, newSha: string): Item[]
   const leans = forkLeansOn(
     repo,
     goneExports.map(([name]) => name),
+    oldSha,
+    fork,
   );
   for (const [name, file] of goneExports)
     items.push({
@@ -430,9 +423,9 @@ function main(): number {
     for (const file of files) process.stdout.write(`${file}\n`);
     return missing.length ? 1 : 0;
   }
-  const [oldSha, newSha] = process.argv.slice(2);
+  const [oldSha, newSha, fork] = process.argv.slice(2);
   if (!oldSha || !newSha) {
-    process.stderr.write("usage: new-surface.ts <取り込む前の上流> <取り込んだ上流>\n");
+    process.stderr.write("usage: new-surface.ts <取り込む前の上流> <取り込んだ上流> [<取り込む前の本線>]\n");
     return 2;
   }
   const [from, to] = [oldSha, newSha].map((ref) =>
@@ -440,7 +433,7 @@ function main(): number {
       .toString()
       .trim(),
   );
-  const items = newSurface(REPO, from!, to!);
+  const items = newSurface(REPO, from!, to!, fork);
   const verdict = judgeSurface(items, existsSync(ACKNOWLEDGED) ? readFileSync(ACKNOWLEDGED, "utf8") : "", to!);
   process.stdout.write(`上流 ${from!.slice(0, 8)}..${to!.slice(0, 8)} で新しく入った面\n`);
   for (const line of report(items, verdict)) process.stdout.write(`  ${line}\n`);

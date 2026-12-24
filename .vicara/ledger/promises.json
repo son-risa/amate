@@ -8260,7 +8260,7 @@
     "state": "current",
     "operations": [],
     "settings": [],
-    "no_target": "移行 0064 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、並びの DESC を外した壊し方で TST-3439 の表明が赤になる（2026-12-24）"
+    "no_target": "移行 0064 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、並びの DESC を外した壊し方で TST-3439 の表明が赤になる"
   },
   "PRM-1367": {
     "name": "A turn's Pi session offers the model QM's own tools only. Instruction files, settings, MCP servers, extensions and skills planted under the home directory and the working directory neither add a tool nor reach the request.",
