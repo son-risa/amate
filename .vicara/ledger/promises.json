@@ -5,7 +5,8 @@
     "`origin` は `upstream`（上流 qm が約束している）か `amate`（AMATE が足した）。",
     "約束を確かめる検査は `tests.json` に持つ（多対多）。約束の側は検査を持たない。",
     "`name` は英語の 1 文（上流の台帳と同じ）、`ja` は同じ約束の日本語の 1 文。日本語の文書（要件の木・README の地図・6 覧の頁）は `ja` を出す。name の中の日本語の字面の値（升の判定の語など）は backtick で囲む。",
-    "`closed` は、守る操作も設定も無いと決めて from を付けない約束の理由の型で、値は requirements.ts の CLOSED_REASONS が持ち、`operations` と `settings` は空にする（オーナーの決め）。"
+    "`closed` は、守る操作も設定も無いと決めて from を付けない約束の理由の型で、値は requirements.ts の CLOSED_REASONS が持ち、`operations` と `settings` は空にする（オーナーの決め）。",
+    "`no_target` は、mutations.json に壊し方を置けない約束の、置けない理由と日付。"
   ],
   "PRM-1": {
     "name": "A route that changes state writes an audit row, or waits on the list that only shrinks",
@@ -1484,8 +1485,8 @@
     "settings": []
   },
   "PRM-192": {
-    "name": "Where the AI sends on request: a DM to an insider is fine for anyone; a channel anyone can join is fine at the request of any insider; a private channel and a group DM only when the requester is in it; and a request from a person AMATE's roster cannot identify is refused",
-    "ja": "AI が頼まれて送る先は、社内の人への DM ならだれでもよく、だれでも入れるチャンネルは社内の人ならだれの頼みでもよく、プライベートチャンネルとグループ DM は頼んだ人が入っているときだけで、AMATE の名簿で見分けられない人の頼みは断られる",
+    "name": "Where the AI sends on request: a DM to an insider is fine for anyone; a channel anyone can join is fine at the request of any insider; a private channel and a group DM only when the requester is in it; and a request to a private channel from a person AMATE's roster cannot identify is refused with the reason that the person could not be verified",
+    "ja": "AI が頼まれて送る先は、社内の人への DM ならだれでもよく、だれでも入れるチャンネルは社内の人ならだれの頼みでもよく、プライベートチャンネルとグループ DM は頼んだ人が入っているときだけで、AMATE の名簿で見分けられない人がプライベートチャンネルへ頼むと、本人を確かめられないという理由で断られる",
     "requirement": "REQ-107",
     "origin": "upstream",
     "state": "current",
@@ -1722,7 +1723,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-589"]
+    "settings": ["S-589", "S-616"]
   },
   "PRM-217": {
     "name": "A personal app (an app one person owns) can be opened only by the owner, the people the owner shared it with, and the people currently in the roster of the channel or group it was shared with, and when the sharing is removed that person can no longer open it; an organization's app (an app the organization owns) and an app shared with the organization can be opened by anyone in the organization, and a request from an unknown source can open no app",
@@ -2242,7 +2243,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-592"]
+    "settings": ["S-592", "S-603"]
   },
   "PRM-270": {
     "name": "The per-purpose AI settings (the AI-running mechanism and model chosen for scheduled runs and for the lower AIs the AI hands work to) are stored per purpose without making the organization's conversation default, the restarted core reads them back, rewriting a value read back does not change the stored value, and deleting one purpose's setting leaves the other purposes' settings",
@@ -2367,7 +2368,7 @@
     "requirement": "REQ-144",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-384"],
     "settings": []
   },
   "PRM-284": {
@@ -2398,8 +2399,8 @@
     "settings": []
   },
   "PRM-287": {
-    "name": "The contents of a conversation's background work (processes and watchers started from the conversation) are visible only to that conversation's participants, and to a person who is not a participant and for a nonexistent conversation nothing is returned in a form that does not even reveal whether the conversation exists; a process's output is returned only when a participant reads it from the conversation that started the process, cannot be read from another conversation of the same owner, and nothing is returned for a person who is not a participant or a nonexistent process; only a participant can fork a conversation (make a new separate conversation holding the statements so far), and none is made for a person who is not a participant or a nonexistent conversation; and the web screen's entry passes a request asking about a round's state to AMATE's core with the person's signature attached as it is, and answers there is none for a round the core said there is none",
-    "ja": "会話の裏の仕事（会話から起こした処理と見張り）の中身は、その会話の参加者にだけ見え、参加していない人と無い会話には、会話が有るかどうかも分からない形で何も返さず、処理の出力は、処理を起こした会話から参加者が読むときだけ返り、同じ持ち主の別の会話からは読めず、参加していない人と無い処理には何も返さず、会話を枝分かれさせる（fork: それまでの発言を持った、別の新しい会話を作る）のは参加者だけで、参加していない人と無い会話には作らず、Web の画面の口は、回の様子を尋ねる求めに、本人の署名をそのまま付けて AMATE の本体に渡し、本体が無いと答えた回は無いと答える",
+    "name": "The contents of a conversation's background work (processes and watchers started from the conversation) are visible only to that conversation's participants, and to a person who is not a participant and for a nonexistent conversation nothing is returned in a form that does not even reveal whether the conversation exists; a process's output is returned only when a participant reads it from the conversation that started the process, cannot be read from another conversation of the same owner, and nothing is returned for a person who is not a participant or a nonexistent process; only a participant can fork a conversation (make a new separate conversation holding the statements so far), and none is made for a person who is not a participant or a nonexistent conversation",
+    "ja": "会話の裏の仕事（会話から起こした処理と見張り）の中身は、その会話の参加者にだけ見え、参加していない人と無い会話には、会話が有るかどうかも分からない形で何も返さず、処理の出力は、処理を起こした会話から参加者が読むときだけ返り、同じ持ち主の別の会話からは読めず、参加していない人と無い処理には何も返さず、会話を枝分かれさせる（fork: それまでの発言を持った、別の新しい会話を作る）のは参加者だけで、参加していない人と無い会話には作らない",
     "requirement": "REQ-146",
     "origin": "upstream",
     "state": "current",
@@ -2805,8 +2806,8 @@
     "settings": []
   },
   "PRM-358": {
-    "name": "When the operator turns swarms off (SWARMS_ENABLED=false; other background work is not turned off, and values other than true and false are refused when the settings are read), a swarm message round and a person's round into a swarm child's conversation fail and end at once without calling the model, and a swarm message round writes no failure notice into the conversation and makes no sending",
-    "ja": "運用者が群れを切ると（SWARMS_ENABLED=false。ほかの裏の仕事は切れず、true と false のほかの値は設定を読むときに断る）、群れの伝言の回と、群れの子の会話への人の回は、モデルを呼ばずに 1 度で失敗して終わり、群れの伝言の回は、会話に失敗の知らせを書かず、送り出しも作らない",
+    "name": "When the operator turns swarms off (SWARMS_ENABLED=false; other background work is not turned off, and a value that cannot be read as on or off is refused when the settings are read), a swarm message round and a person's round into a swarm child's conversation fail and end at once without calling the model, and a swarm message round writes no failure notice into the conversation and makes no sending",
+    "ja": "運用者が群れを切ると（SWARMS_ENABLED=false。ほかの裏の仕事は切れず、入り切りとして読めない値は設定を読むときに断る）、群れの伝言の回と、群れの子の会話への人の回は、モデルを呼ばずに 1 度で失敗して終わり、群れの伝言の回は、会話に失敗の知らせを書かず、送り出しも作らない",
     "requirement": "REQ-142",
     "origin": "upstream",
     "state": "current",
@@ -3230,8 +3231,8 @@
     "settings": ["S-586", "S-617"]
   },
   "PRM-468": {
-    "name": "downloadSlackFile makes no request for a file at https://evil.example.com and rejects it as not Slack-hosted; rejects a file whose mode is external; and for a files.slack.com file rejects a text/html answer, a 403 or a 302 answer, and a Content-Length one byte over the attachment cap",
-    "ja": "downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 や 302 の答え、添付の上限を 1 バイト超える Content-Length を断る",
+    "name": "downloadSlackFile makes no request for a file at https://evil.example.com and rejects it as not Slack-hosted; rejects a file whose mode is external; and for a files.slack.com file rejects a text/html answer, a 403 answer, and a Content-Length one byte over the attachment cap",
+    "ja": "downloadSlackFile は、https://evil.example.com のファイルにはリクエストを出さず、Slack がホストするものでないとして断り、mode が external のファイルを断り、files.slack.com のファイルについては、text/html の答え、403 の答え、添付の上限を 1 バイト超える Content-Length を断る",
     "requirement": "REQ-226",
     "origin": "upstream",
     "state": "current",
@@ -3263,16 +3264,16 @@
     "origin": "upstream",
     "state": "current",
     "operations": ["A-295"],
-    "settings": []
+    "settings": ["S-604"]
   },
   "PRM-472": {
-    "name": "The Slack emoji uploader uses the asking person's stored Slack browser session even when a fallback account is set, and otherwise the stored session of the SLACK_EMOJI_FALLBACK_PRINCIPAL account; with neither it answers that there is no Slack session for you and makes no request; of stored cookies d and d-s on .slack.com and junk on example.com it sends the Cookie header d=<d>; d-s=<d-s> without junk, and a session without a d cookie gets the session-expired answer with no request; it takes https://acme.slack.com/ and acme.slack.com as the workspace acme.slack.com, and takes no workspace from http://acme.slack.com, https://attacker.example, https://acme.slack.com.attacker.example, https://user@acme.slack.com, https://acme.slack.com:444, a path, a query, a fragment or a blank value; and its token request to https://<workspace>/ does not follow redirects",
-    "ja": "Slack の絵文字のアップローダーは、代わりのアカウントが設定されていても求めた人が保存した Slack のブラウザのセッションを使い、なければ SLACK_EMOJI_FALLBACK_PRINCIPAL のアカウントの保存したセッションを使う。どちらもなければ、あなたの Slack のセッションがないと答え、求めを出さない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない",
+    "name": "The Slack emoji uploader uses only the asking person's own stored Slack browser session; with none it answers that there is no Slack session for you, makes no request and never uses the session of another person; of stored cookies d and d-s on .slack.com and junk on example.com it sends the Cookie header d=<d>; d-s=<d-s> without junk, and a session without a d cookie gets the session-expired answer with no request; it takes https://acme.slack.com/ and acme.slack.com as the workspace acme.slack.com, and takes no workspace from http://acme.slack.com, https://attacker.example, https://acme.slack.com.attacker.example, https://user@acme.slack.com, https://acme.slack.com:444, a path, a query, a fragment or a blank value; and its token request to https://<workspace>/ does not follow redirects",
+    "ja": "Slack の絵文字のアップローダーは、求めた人自身が保存した Slack のブラウザのセッションだけを使う。なければ、あなたの Slack のセッションがないと答え、求めを出さず、ほかの人のセッションも使わない。保存された .slack.com の cookie の d と d-s と example.com のごみのうち、ごみなしで Cookie ヘッダー d=<d>; d-s=<d-s> を送り、d の cookie がないセッションには、求めなしでセッション期限切れの答えを返す。https://acme.slack.com/ と acme.slack.com を workspace acme.slack.com と取り、http://acme.slack.com、https://attacker.example、https://acme.slack.com.attacker.example、https://user@acme.slack.com、https://acme.slack.com:444、道、query、fragment、空白の値からは workspace を取らず、https://<workspace>/ へのトークンの求めはリダイレクトを辿らない",
     "requirement": "REQ-230",
     "origin": "upstream",
     "state": "current",
     "operations": ["A-107", "A-540"],
-    "settings": ["S-401"]
+    "settings": []
   },
   "PRM-473": {
     "name": "Slack installation validation rejects a 429 answer with retry-after 30 saying to try again in 30 seconds and that the existing connection has not changed; when auth.test succeeds and the app-level token answers missing_scope, says the App-level token needs connections:write; for token_revoked, says the Bot token was rejected and to copy a current token, without the token text; and an admin PUT /v1/admin/slack-installation with bot and Socket Mode tokens from different apps answers 400 naming different Slack apps and stores no installation",
@@ -4256,8 +4257,8 @@
     "settings": []
   },
   "PRM-582": {
-    "name": "POST /v1/webhooks/:id/disable on a webhook U1 made answers 403 to U2's personal-scope token and 200 to U1's",
-    "ja": "U1 が作った webhook への POST /v1/webhooks/:id/disable は、U2 の個人の範囲のトークンに 403 を、U1 のトークンに 200 を返す",
+    "name": "POST /v1/webhooks/:id/disable on a webhook U1 made answers 403 to the org admin admin-alice's personal-scope token carrying person authority, and 200 to U1's once U1 has approved that request",
+    "ja": "U1 が作った webhook への POST /v1/webhooks/:id/disable は、組織の管理者の admin-alice の、人の権限つきの個人の範囲のトークンに 403 を返し、U1 のトークンには U1 がその求めを承認した後に 200 を返す",
     "requirement": "REQ-148",
     "origin": "upstream",
     "state": "current",
@@ -4265,8 +4266,8 @@
     "settings": []
   },
   "PRM-583": {
-    "name": "control.disableWebhook on a webhook U1 made answers forbidden to U9 and succeeds for U1",
-    "ja": "U1 が作った webhook への control.disableWebhook は、U9 に forbidden を返し、U1 には成功する",
+    "name": "control.setWebhookEnabled(id, false) on a webhook U1 made answers forbidden to U9 even when the call is approved, and succeeds for U1",
+    "ja": "U1 が作った webhook への control.setWebhookEnabled(id, false) は、承認があっても U9 に forbidden を返し、U1 には成功する",
     "requirement": "REQ-148",
     "origin": "amate",
     "state": "current",
@@ -4513,7 +4514,7 @@
     "requirement": "REQ-274",
     "origin": "upstream",
     "state": "current",
-    "operations": ["A-438", "A-439", "A-441", "A-516", "A-517"],
+    "operations": ["A-438", "A-439", "A-441", "A-442", "A-516", "A-517"],
     "settings": []
   },
   "PRM-611": {
@@ -5611,7 +5612,7 @@
     "requirement": "REQ-274",
     "origin": "amate",
     "state": "current",
-    "operations": ["A-516"],
+    "operations": ["A-454", "A-516"],
     "settings": []
   },
   "PRM-957": {
@@ -5620,7 +5621,7 @@
     "requirement": "REQ-274",
     "origin": "amate",
     "state": "current",
-    "operations": ["A-441", "A-517"],
+    "operations": ["A-441", "A-454", "A-517"],
     "settings": []
   },
   "PRM-960": {
@@ -5992,6 +5993,15 @@
     "operations": [],
     "settings": []
   },
+  "PRM-1016": {
+    "name": "admin-alice, an org admin, administers bob's webhook by id while carol does not; a bot turn carrying admin-alice's id does not, and admin-alice's capability minted in channel C1 without her person authority does not while the same capability carrying it does",
+    "ja": "組織の管理者の admin-alice は、bob の webhook を id で管理でき、carol は管理できない。admin-alice の id を運ぶ bot の回は管理できず、人の権限なしにチャンネル C1 で作った admin-alice の能力は管理できないが、それを運ぶ同じ能力は管理できる",
+    "requirement": "REQ-148",
+    "origin": "amate",
+    "state": "retired",
+    "operations": [],
+    "settings": []
+  },
   "PRM-1019": {
     "name": "The POST /v1/composio/proxy handler, called with alice's capability for her only Gmail connection ca_gmail, answers 403 when the run ends while it looks up her connected accounts, and its only Composio call is that lookup, never /tools/execute/proxy",
     "ja": "唯一の Gmail 接続 ca_gmail を持つ alice の能力で呼ばれた POST /v1/composio/proxy の処理は、彼女のつないだアカウントを引いている途中で回が終わると 403 を返し、その唯一の Composio の呼び出しはその検索であり、/tools/execute/proxy は決して呼ばれない",
@@ -6215,7 +6225,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-636", "S-637"]
+    "settings": ["S-145", "S-636", "S-637"]
   },
   "PRM-1082": {
     "name": "`POST /v1/apps/:id/thumbnail` behaves as follows for an app deployed with ownerScopeId `scopeId(\"personal\", \"U1\")` and createdBy `U1`, called with a signed portal identity. It answers 403 to `U2`, 400 to `U1` for thumbnail `7`, and 200 to `U1` for the card HTML. After `acl.grant` gives permission `write` on `deployment:<id>` to `scopeId(\"personal\", \"U3\")`, it answers 200 to `U3` and records the last `deploy_thumbnail` audit entry with principalId `U3`.",
@@ -6242,7 +6252,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-329"]
+    "settings": ["S-329", "S-332"]
   },
   "PRM-1071": {
     "name": "`loadConfigAt` reads `target: \"fly\"`, `appPrefix: \"qm\"`, `region: \"sjc\"`, `flyOrg: \"personal\"`, `imageFrom: \"qm\"`, and `deployAppPrefix: \"qm-d\"` onto the config as `\"qm\"`, `\"sjc\"`, `\"personal\"`, `\"qm\"`, and `\"qm-d\"`.",
@@ -6260,7 +6270,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-509", "S-510", "S-513", "S-515"]
+    "settings": ["S-501", "S-509", "S-510", "S-513", "S-515"]
   },
   "PRM-1073": {
     "name": "`serviceEnvironment` sets `PI_MODEL` to `\"anthropic/claude-sonnet-4-5\"` for `core` when `model` is `\"anthropic/claude-sonnet-4-5\"`, `derivedTomlFor` for `core` of `exampleFlyConfig()` contains `PI_MODEL = \"example-model\"`, and `plan` for a deployment with `model: \"claude-opus-4-8\"` prints `PI_MODEL`.",
@@ -6278,7 +6288,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-540"]
+    "settings": ["S-540", "S-547"]
   },
   "PRM-1077": {
     "name": "`derivedTomlFor` for `core` of the `imageFromStack` config, whose `imageFrom` is `\"qm\"`, contains `app = \"beta-core\"`, `ORG_ID = \"beta\"`, `PUBLIC_WEB_URL = \"https://beta-core.fly.dev\"`, and `STACK_MARKER = \"beta-sandboxes\"`.",
@@ -6305,7 +6315,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-571", "S-572"]
+    "settings": ["S-570", "S-571", "S-572"]
   },
   "PRM-1050": {
     "name": "loadConfig returns porterDeploy.runnerImage \"localhost:5000/qm-sandbox:latest\" when given DEPLOY_PROVIDER \"porter\", PORTER_DEPLOY_PROJECT_ID \"7\", PORTER_DEPLOY_CLUSTER_ID \"9\", PORTER_DEPLOY_API_TOKEN \"tok\", PORTER_DEPLOY_APPS_DOMAIN \"apps.example.com\" and PORTER_SANDBOX_IMAGE \"localhost:5000/qm-sandbox:latest\", without PORTER_DEPLOY_RUNNER_IMAGE.",
@@ -6386,7 +6396,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-310"]
+    "settings": ["S-310", "S-313"]
   },
   "PRM-1060": {
     "name": "parseMemoryProviderConfig, given a memorable provider with passEnv [\"MEMORABLE_STORE_KEY\"] and the environment { DATABASE_URL: \"postgres://qm\", PATH: \"/usr/bin\", ANTHROPIC_API_KEY: \"sk-never\", MEMORABLE_API_KEY: \"mk\", MEMORABLE_STORE_KEY: \"aa\" }, returns provider.env equal to { PATH: \"/usr/bin\", MEMORABLE_API_KEY: \"mk\", MEMORABLE_STORE_KEY: \"aa\", MEMORABLE_BACKEND: \"qm\", MEMORABLE_DB_URL: \"postgres://qm\" } and redactValues.ANTHROPIC_API_KEY equal to \"sk-never\".",
@@ -6440,7 +6450,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-669"]
+    "settings": ["S-669", "S-670", "S-674", "S-676"]
   },
   "PRM-1100": {
     "name": "GET /me returns permissions [] for alice@example.com and [\"loops\", \"inbox\"] after the inbox_loops flag is enabled for her while bob@example.com still gets []; it returns permissions [] with user \"carol@example.com\", impersonatedBy \"admin-alice\", displayName null and no analytics or browserErrors when admin-alice impersonates carol@example.com, and permissions [] with user \"admin-bob\" when admin-alice impersonates admin-bob, while admin-alice and admin-bob alone get [\"admin\"] and GET /api/admin/users with the admin-bob impersonation cookie returns 403; canView(\"loops\") returns false and canView(\"chats\") returns true when appState.me.permissions is [], and canView(\"loops\") returns true when it is [\"loops\"].",
@@ -6479,8 +6489,8 @@
     "settings": ["S-384"]
   },
   "PRM-1104": {
-    "name": "The agent tools behave as follows. The goal tool's get returns text matching `No goal registered` before a goal exists, and text matching `\"objective\": \"obj\"` after create with objective `obj`. On a tool context without appFiles (the test's fakeToolContext), createAgentTools with `controlTools: true, readOnly: true` returns exactly `finish_silently`, `history`, `memory`, `runtime`, `sessions` and `subagents`. createAgentTools with `readOnly: true` has no `context` tool. When the context tool's compact with mode `recent` is called while one execute call is still running, and a second execute is called after it, the execute effect count is 1 while the first is still running; once the first execute finishes, with no abort and no failure emitting the tool result, compact returns terminate true, runtimeHandoff is `{ context: \"recent\" }` and the goal created with objective `finish verification` is unchanged.",
-    "ja": "agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `\"objective\": \"obj\"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を mode `recent` で呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: \"recent\" }` になり、objective `finish verification` で作った goal は変わらない。",
+    "name": "The agent tools behave as follows. The goal tool's get returns text matching `No goal registered` before a goal exists, and text matching `\"objective\": \"obj\"` after create with objective `obj`. On a tool context without appFiles (the test's fakeToolContext), createAgentTools with `controlTools: true, readOnly: true` returns exactly `finish_silently`, `history`, `memory`, `runtime`, `sessions` and `subagents`. createAgentTools with `readOnly: true` has no `context` tool. When the context tool's compact is called while one execute call is still running, and a second execute is called after it, the execute effect count is 1 while the first is still running; once the first execute finishes, with no abort and no failure emitting the tool result, compact returns terminate true, runtimeHandoff is `{ context: \"recent\" }` and the goal created with objective `finish verification` is unchanged.",
+    "ja": "agent の道具は次のように答える。goal の道具の get は、目標が無いうちは `No goal registered` に合う文を返し、objective `obj` で create したあとは `\"objective\": \"obj\"` に合う文を返す。appFiles を持たない道具の文脈（試験の fakeToolContext）の上で、createAgentTools は、`controlTools: true, readOnly: true` のとき、ちょうど `finish_silently`、`history`、`memory`、`runtime`、`sessions`、`subagents` を返す。createAgentTools は、`readOnly: true` のとき `context` の道具を持たない。execute の呼び出しが 1 本走っている最中に context の道具の compact を呼び、その後にもう 1 本 execute を呼ぶと、1 本目が走っている間は execute の効き目の数は 1 にとどまる。取り消しが無く、道具の結果を出すのにも失敗せずに 1 本目が終わると、compact は terminate true を返し、runtimeHandoff は `{ context: \"recent\" }` になり、objective `finish verification` で作った goal は変わらない。",
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
@@ -7231,7 +7241,7 @@
     "requirement": "REQ-410",
     "origin": "amate",
     "state": "current",
-    "operations": ["A-579"],
+    "operations": ["A-385", "A-579"],
     "settings": []
   },
   "PRM-1197": {
@@ -7240,7 +7250,7 @@
     "requirement": "REQ-410",
     "origin": "amate",
     "state": "current",
-    "operations": ["A-579"],
+    "operations": ["A-385", "A-579"],
     "settings": []
   },
   "PRM-1198": {
@@ -8132,6 +8142,1006 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-619"],
+    "settings": []
+  },
+  "PRM-1354": {
+    "name": "A watch is saved only after its owner approves it. With watch_without_approval off, POST /v1/watchers returns 202 and saves nothing until the approval. A capability without the person's authority, without their own connections, from a bot, or for a channel scope gets 403 on GET /v1/watchers, and a deployment capability gets 401. Two simultaneous notices for one mailbox start one run, as the owner, in a direct conversation. Turning the watch off and approving it again keeps its cursor.",
+    "ja": "見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-628", "A-629"],
+    "settings": []
+  },
+  "PRM-1355": {
+    "name": "Only a member of a private Slack channel can save a watch on it: a non-member's save is rejected for membership. After the owner leaves the channel, a run that was already prepared is refused and the watch records a membership error. With watch_without_approval on, POST /v1/watchers saves with 201 and no approval. The run's text carries the post's id and not the post's text.",
+    "ja": "非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": ["S-683"]
+  },
+  "PRM-1356": {
+    "name": "When a Gmail watch fails partway through the history pages, it keeps the position it reached and records one error that does not contain the credential's value. When Gmail no longer has that history (404), the watch rebuilds from recent mail, moves its cursor to the current one and clears the error; the failed check and the rebuild together start one run. When the connected mailbox is a different address, saving is rejected with `mailbox changed` and the watch stays off.",
+    "ja": "Gmail の見張りは、履歴の頁を読む途中で失敗すると、そこまで読み進めた位置を保ち、資格の値を含まない失敗を 1 件記録する。Gmail にその履歴がもう無い（404）ときは、最近のメールから立て直し、位置を今のところへ進め、失敗の印を消す。失敗した回と立て直しの回を合わせて、起こす実行は 1 本。つながった受信箱が別のアドレスなら、保存は `mailbox changed` で断られ、見張りは切れたままになる。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": []
+  },
+  "PRM-1357": {
+    "name": "A watch on a colleague's Gmail through a standing grant works only in the group the grant names. Approving it for another group, or with a one-time grant, returns 400, and saving it from a personal scope returns 403. It does not read Gmail while its owner is out of the group. After the grant is revoked it reads nothing more, turns off, and a run already waiting is refused for the standing grant, even when a new grant to the same group exists.",
+    "ja": "常設の許しで同僚の Gmail を見る見張りは、許しが名指すグループでだけ動く。ほかのグループでの承認と、1 回だけの許しでの承認は 400 を返し、個人の範囲からの保存は 403 を返す。持ち主がグループを外れているあいだは Gmail を読まない。許しが取り消されると、それ以上は読まず、見張りは切れ、待っていた実行は常設の許しを理由に断られる。同じグループへの新しい許しがあっても断られる。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "retired",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1358": {
+    "name": "A Gmail notice's history id is kept digit for digit: 9007199254740993 stays `9007199254740993` and the string `00123` stays `00123`. A value that is not a plain run of digits, such as `1e3`, `-1`, `0x10` or an empty string, is rejected.",
+    "ja": "Gmail の知らせの履歴の番号は、桁をそのまま保つ。9007199254740993 は `9007199254740993` のまま、文字列 `00123` は `00123` のままになる。`1e3`、`-1`、`0x10`、空の文字列のように、数字だけの並びでない値は断る。",
+    "requirement": "REQ-427",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": []
+  },
+  "PRM-1359": {
+    "name": "POST /v1/composio/push returns 401 for a wrong signature or an old timestamp. A signed notice whose trigger, account or user does not match the watch returns 202 and does not wake that watch. Two matching notices at once both return 202 and start one run. The run's text carries the account id and the message ids, and not the message text in the notice.",
+    "ja": "POST /v1/composio/push は、署名が違うとき、時刻が古いときに 401 を返す。署名は合っていても、きっかけ・アカウント・利用者のどれかが見張りと合わない知らせには 202 を返し、その見張りを起こさない。合う知らせが同時に 2 本来ると、どちらにも 202 を返し、実行は 1 本だけ起きる。実行の文にはアカウントの id とメッセージの id が入り、知らせの中のメッセージの本文は入らない。",
+    "requirement": "REQ-428",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-631"],
+    "settings": ["S-682"]
+  },
+  "PRM-1360": {
+    "name": "An unsigned POST to /v1/gmail/push or /v1/composio/push returns 401.",
+    "ja": "署名の無い POST は、/v1/gmail/push でも /v1/composio/push でも 401 を返す。",
+    "requirement": "REQ-428",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-630", "A-631"],
+    "settings": []
+  },
+  "PRM-1361": {
+    "name": "The portal relays app notices to core without a portal session. For POST /v1/gmail/push it passes the authorization header and no cookie. For POST /v1/composio/push it passes the three webhook signature headers and neither the cookie nor the authorization header. GET /v1/gmail/push returns 404.",
+    "ja": "portal は、外のアプリの知らせを portal のセッション無しで core へ渡す。POST /v1/gmail/push では authorization のヘッダを渡し、cookie は渡さない。POST /v1/composio/push では webhook の署名の 3 つのヘッダを渡し、cookie も authorization も渡さない。GET /v1/gmail/push は 404 を返す。",
+    "requirement": "REQ-428",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-630", "A-631"],
+    "settings": []
+  },
+  "PRM-1362": {
+    "name": "Clearing a bot's main chat with POST /v1/sessions/:id/clear returns 200, after which messages from before the clear are neither shown on the page's latest view nor given to the model, and later messages are. While the chat has an open goal it returns 409. For a session that is not a main chat it returns 404. Clearing twice returns 200 both times.",
+    "ja": "bot との主な会話を POST /v1/sessions/:id/clear で片付けると 200 を返し、それより前の発言は、画面の最新の表示にもモデルに渡す文脈にも出なくなる。片付けたあとの発言は出る。開いた目標があるあいだは 409 を返す。主な会話でない会話には 404 を返す。続けて 2 回片付けても、どちらも 200 を返す。",
+    "requirement": "REQ-429",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-632"],
+    "settings": []
+  },
+  "PRM-1363": {
+    "name": "Asked for the tail of a session, sessionTails returns nothing for a person who does not take part in it, and returns the session's id and preview for its owner.",
+    "ja": "会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。",
+    "requirement": "REQ-430",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-633"],
+    "settings": []
+  },
+  "PRM-1364": {
+    "name": "POST /api/voice/control returns 404 to someone without web_voice and to an impersonating admin, and 403 to a request from another origin. When it connects it returns 201 with OpenAI's answer, and the briefing the browser sent is not passed to OpenAI. When OpenAI rejects the request it returns 502 `voice_rejected`, and the log keeps OpenAI's request id and error code without its message text.",
+    "ja": "POST /api/voice/control は、旗 web_voice の無い人と、代理で入っている管理者には 404 を、別の origin からの頼みには 403 を返す。つながると 201 と OpenAI の答えを返し、ブラウザが送った briefing は OpenAI に渡さない。OpenAI が断ると 502 の `voice_rejected` を返し、記録には OpenAI の request id と失敗の code を残し、失敗の文は残さない。",
+    "requirement": "REQ-398",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-634"],
+    "settings": []
+  },
+  "PRM-1365": {
+    "name": "An approval card replaces GitHub token values, bearer headers and the value of `--password` with a redaction mark in the command, summary and tool input, and shows `$GH_TOKEN`, uuids and long run ids as written.",
+    "ja": "承認カードは、コマンド・要約・道具の入力の中の GitHub の token の値、bearer のヘッダ、`--password` の値を伏せ字に替え、`$GH_TOKEN`、uuid、長い実行の id は書かれたとおりに出す。",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1366": {
+    "name": "Migration 0064 moves every old SOUL revision into the history inside its SOUL row, newest first, with no version repeated and the row's own copy kept when both have one. Running it a second time changes nothing.",
+    "ja": "移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。",
+    "requirement": "REQ-151",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "no_target": "移行 0064 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、並びの DESC を外した壊し方で TST-3439 の表明が赤になる（2026-12-24）"
+  },
+  "PRM-1367": {
+    "name": "A turn's Pi session offers the model QM's own tools only. Instruction files, settings, MCP servers, extensions and skills planted under the home directory and the working directory neither add a tool nor reach the request.",
+    "ja": "Pi で動くターンがモデルに渡す道具は、QM の道具だけ。home の dir と作業の dir に置かれた指示の file・設定・MCP・拡張・スキルは、道具を増やさず、モデルへの送信にも入らない。",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1368": {
+    "name": "With history seeded into a Pi session, the system prompt is sent as the system prompt and not among the messages, and messages omitted from the model's context are absent from the next request.",
+    "ja": "履歴を入れた Pi の session では、system の指示は system として送られ、発言の並びには入らない。モデルの文脈から外した発言は、次の送信に入らない。",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1369": {
+    "name": "Welcome and connection events recorded before the analytics module loads are sent once it has loaded. They carry only labels: variant, idea index and source, toolkit, origin and failure reason, plus an insert id. Nothing is sent after analytics stops.",
+    "ja": "歓迎の頁と接続の出来事は、分析の部品が読み込まれる前に起きた分も、読み込まれたあとに送られる。運ぶのは、型、案の番号と出どころ、つなぐ先の種類、始めた場所、失敗の理由という札と、重なりを防ぐ id だけ。分析を止めたあとは何も送らない。",
+    "requirement": "REQ-278",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1370": {
+    "name": "POST /v1/watchers answers 403 with wrong_watch_scope and saves nothing when a group asks to watch a Gmail inbox, its member's own or one a colleague gave the group a standing grant for, and when a person's private chat asks to watch a colleague's inbox through that grant.",
+    "ja": "POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。",
+    "requirement": "REQ-427",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": []
+  },
+  "PRM-1371": {
+    "name": "When the agent searches a session's messages, a Japanese word inside a sentence with no spaces finds the message, an English word written directly against Japanese text finds it too, and the excerpt of a long message contains the Japanese word searched for.",
+    "ja": "AI が会話の発言を検索すると、空白の無い日本語の文の途中にある言葉でも、その発言が見つかる。日本語の文字のすぐ隣に書いた英語の言葉でも見つかる。長い発言の抜き出しには、検索した日本語の言葉が入る。",
+    "requirement": "REQ-48",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1372": {
+    "name": "Secret masking on an approval card replaces a password= or Bearer value that starts with a dollar sign, such as $ummer2026!, and leaves the value as written only when all of it up to the next space is a shell reference: $TOKEN, ${TOKEN} or $(pass show x). Masking in logs and errors does not leave a reference either.",
+    "ja": "承認カードの伏せ字は、`password=` と Bearer の値が `$ummer2026!` のように `$` で始まるパスワードなら伏せ字に替え、空白までの値が `$TOKEN`・`${TOKEN}`・`$(pass show x)` のようなシェルの参照のときだけ、書かれたとおりに残す。ログとエラーの伏せ字は、参照でも残さない。",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1373": {
+    "name": "When a core running as an ECS task needs one of the configured Fly peers, two tasks asking at once with peers a and b get different peers and a task that asks again gets its own peer back; a third task is refused with an error containing confirmed stopped. A peer another task holds goes to a new task once ECS reports that task STOPPED or its stop was recorded earlier; a holder ECS does not report as stopped keeps it, and an ECS lookup that fails (AWS unavailable) fails the claim and leaves the holder. The ECS answers tried that do not count as stopped are a RUNNING task, another task, no task, and a MISSING failure. If the peer went to another task while ECS was being asked, neither the claim nor the recorded stop touches the new holder",
+    "ja": "ECS のタスクとして動く本体が、設定された Fly の peer（Fly の私設の網につなぐ口）を使うとき、peer が a と b の所で同時に求めた 2 つのタスクは別々の peer を受け、もう一度求めたタスクには自分の peer が返り、3 つ目のタスクは `confirmed stopped` を含むエラーで断られる。ほかのタスクが持つ peer は、ECS がそのタスクを `STOPPED` と答えるか、止まったことが前に記録されていれば、新しいタスクに渡る。ECS が止まったと答えない持ち主は peer を持ち続け、ECS への問い合わせが失敗する（`AWS unavailable`）と、求めも失敗して持ち主は変わらない。止まったと数えない ECS の答えとして試したのは、`RUNNING` のタスク、別のタスク、タスクなし、`MISSING` の失敗。ECS に尋ねている間に peer が別のタスクに渡っていれば、求めも、止まった記録も、新しい持ち主に触れない",
+    "requirement": "REQ-26",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1374": {
+    "name": "On a deployment whose computers run on Superserve, each release takes a number when it first starts: release-1 takes 1 and release-2 takes 2, and release-1 started again, before or after release-2, keeps 1. A computer release-1 made with an idle pause of 600 seconds gets 1800 seconds when release-2 uses it, and keeps 1800 seconds and release-2's number when a restarted release-1 uses it",
+    "ja": "作業場を Superserve で動かす配備では、それぞれの版が最初に起きたときに番号を取る。release-1 は 1、release-2 は 2 を取り、もう一度起きた release-1 は、release-2 の前でも後でも 1 のまま。release-1 が使わないときに止まるまでを 600 秒にして作った作業場は、release-2 が使うと 1800 秒になり、起こし直した release-1 が使っても 1800 秒と release-2 の番号のまま",
+    "requirement": "REQ-43",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1375": {
+    "name": "On a deployment whose computers run on Render, a release whose own base snapshot is not ready starts computers from the ready base of the earlier release, and from its own base once that is ready. Preparing the newer release's base deletes the earlier release's snapshot, and preparing it again after the computer using the earlier image has ended deletes that image. An older release that prepares its base again uses its own base and does not retire the newer one. When no base is ready yet, the start waits until one is, and fails with an error containing is still being prepared after when the wait runs out",
+    "ja": "作業場を Render で動かす配備では、自分の土台のスナップショットがまだ用意できていない版は、前の版の用意できた土台から作業場を起こし、自分の土台が用意できた後はそれから起こす。新しい版の土台を用意すると前の版のスナップショットは消え、前の像を使う作業場が終わった後にもう一度用意すると、その像も消える。土台を用意し直した古い版は自分の土台を使い、新しい版の土台を片づけない。用意できた土台が 1 つもないときは、できるまで待ち、待つ時間が尽きると `is still being prepared after` を含むエラーで失敗する",
+    "requirement": "REQ-43",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1376": {
+    "name": "With iPhone push on, a notice of a plain reply to a person who used AMATE on the web within the quiet period is not sent to their iPhone, then or later, and an urgent notice (a mention or an approval request) is held; a person with no recent web use gets both at once. The held notice is not released while the person still counts as using the web; once the quiet period has passed one attempt is made to send it if the conversation is still unread, and it is dropped without being sent if the person has read it",
+    "ja": "iPhone への知らせがある配備で、静かにする時間の内に web で AMATE を使っていた人へのふつうの返事の知らせは、そのときも後でもその人の iPhone に送られず、急ぎの知らせ（名指しや承認の求め）は取り置かれる。最近 web を使っていない人には、どちらもすぐに送られる。取り置いた知らせは、その人が web を使っていると数えられる間は出ず、静かにする時間が過ぎると、会話がまだ未読なら送ることを 1 度だけ試み、もう読んでいれば送られずに捨てられる",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1377": {
+    "name": "POST /v1/auth/broker/sessions/use with a source signature and no portal identity answers 200 for a token of the right shape",
+    "ja": "source の署名が付き portal の名乗りが無い POST /v1/auth/broker/sessions/use は、形の正しい token に 200 を返す",
+    "requirement": "REQ-255",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-012"],
+    "settings": []
+  },
+  "PRM-1378": {
+    "name": "GET /v1/keychain/grants with a person's capability token lists the grants that person made and the grants lent to the token's conversation, and leaves out a grant another person lent elsewhere",
+    "ja": "本人の能力トークンでの GET /v1/keychain/grants は、本人が出した付与と、そのトークンの会話へ貸された付与を並べ、ほかの人がよそへ貸した付与は出さない",
+    "requirement": "REQ-17",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-148"],
+    "settings": []
+  },
+  "PRM-1379": {
+    "name": "The live update stream (GET /v1/web/events, reached as /api/deliveries/events) answers 200 to a signed-in person; a loop's inbox item event reaches a watcher who can administer the loop and not one who cannot (a personal loop and a group loop were tried)",
+    "ja": "知らせの流れ（GET /v1/web/events、画面からは /api/deliveries/events）は、サインインした人に 200 を返す。ループの項目の知らせは、そのループを治められる見る人に届き、治められない人には届かない（個人のループとグループのループで試した）",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-153"],
+    "settings": []
+  },
+  "PRM-1380": {
+    "name": "The agent's sessions tool with action new starts a session and answers with its title, and that action is not offered on the subagents tool",
+    "ja": "AI の sessions の道具は、new で会話を始めてその名前を返す。subagents の道具には new は無い",
+    "requirement": "REQ-77",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-264"],
+    "settings": []
+  },
+  "PRM-1381": {
+    "name": "The agent's skills tool with action share asks to share the skill of that id with the named recipient, and shows a refusal (not the owner) to the AI",
+    "ja": "AI の skills の道具の share は、その id のスキルを名指した相手へ共有するよう頼み、断られたとき（持ち主でない）はその理由を AI に見せる",
+    "requirement": "REQ-127",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-289"],
+    "settings": []
+  },
+  "PRM-1382": {
+    "name": "The guidance tool with action edit replaces the one exact passage named, in channel and in conversation guidance, and refuses a passage that is missing or appears more than once, leaving the guidance as it was",
+    "ja": "guidance の道具の edit は、チャンネルと会話のどちらの指示でも、名指した 1 か所だけを書き換える。その文が無いときと 2 か所以上あるときは断り、指示は元のまま残す",
+    "requirement": "REQ-151",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-316"],
+    "settings": []
+  },
+  "PRM-1383": {
+    "name": "POST /v1/surface-cache/ingest answers 401 to an unsigned request, 400 to a signed one with no events, and 200 with upserted 1 to a signed one carrying one event",
+    "ja": "POST /v1/surface-cache/ingest は、署名の無い求めに 401、署名があって出来事が無い求めに 400、署名があって出来事が 1 件の求めに 200 と upserted 1 を返す",
+    "requirement": "REQ-110",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-329"],
+    "settings": []
+  },
+  "PRM-1384": {
+    "name": "POST /v1/user-model-auth/chatgpt/start answers 403 to a body naming a person other than the signed-in one",
+    "ja": "POST /v1/user-model-auth/chatgpt/start は、サインインした本人でない人を名指す body に 403 を返す",
+    "requirement": "REQ-254",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-349"],
+    "settings": []
+  },
+  "PRM-1385": {
+    "name": "On first touch, the admin store gives the tenant it seeds the configured first admin when that tenant has no admin; it does not bring back an admin that was revoked, and adds nobody to a tenant that already has an admin",
+    "ja": "管理者の表は、種をまく組織に初めて触れたとき、管理者が 1 人もいなければ設定の最初の管理者を置く。外した管理者は戻さず、すでに管理者がいる組織には足さない",
+    "requirement": "REQ-112",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-417"],
+    "settings": []
+  },
+  "PRM-1386": {
+    "name": "GET /healthz on the portal answers 200 without a sign-in, and the sign-in server answers its /healthz without credentials",
+    "ja": "portal の GET /healthz はサインイン無しで 200 を返し、サインインのサーバーの /healthz も鍵無しで答える",
+    "requirement": "REQ-139",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-432", "A-462"],
+    "settings": []
+  },
+  "PRM-1387": {
+    "name": "GET /userinfo on the sign-in server answers the subject and email of the signed-in person to a valid access token, and 401 to a missing, malformed or expired one",
+    "ja": "サインインのサーバーの GET /userinfo は、正しい access token にサインインした人の subject とメールを返し、token が無い・形が違う・期限切れのときは 401 を返す",
+    "requirement": "REQ-109",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-435"],
+    "settings": []
+  },
+  "PRM-1388": {
+    "name": "Core serves a file of the web UI release under /assets/, answers 404 to a file not in the release, and 403 to an encoded path that climbs out of it",
+    "ja": "core は web UI の版にある /assets/ の file を配り、版に無い file には 404、符号にして上の階へ出る道には 403 を返す",
+    "requirement": "REQ-274",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-461"],
+    "settings": []
+  },
+  "PRM-1389": {
+    "name": "The portal passes a signed-in person's request (GET /api/x?q=1) to the web UI with their own session cookie; a sign-in for shared apps only gets 403 on an ordinary screen (/, /settings/ and /d/demo/ were tried), as a page saying it opens shared apps only",
+    "ja": "portal は、サインインした人の求め（GET /api/x?q=1）を本人の session の cookie つきで web UI へ渡す。共有のアプリだけのサインインで普通の画面を開くと（/・/settings/・/d/demo/ を試した）、共有のアプリしか開けないと書いた頁を 403 で返す",
+    "requirement": "REQ-272",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-444"],
+    "settings": []
+  },
+  "PRM-1390": {
+    "name": "POST /auth/logout from the portal's own origin clears the session cookie; from no origin, or with everywhere=1 from another site, it answers 403, and everywhere=1 without a session answers 401",
+    "ja": "POST /auth/logout は、portal と同じ origin からなら session の cookie を消す。origin が無いとき、everywhere=1 をほかのサイトから送ったときは 403、session が無い everywhere=1 には 401 を返す",
+    "requirement": "REQ-273",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-465"],
+    "settings": []
+  },
+  "PRM-1391": {
+    "name": "An admin's PUT of a new shared service credential answers 200 and GET of the scope config then lists it as having a secret, without the secret itself; a non-admin's PUT is refused",
+    "ja": "管理者が新しい共有のサービスの鍵を PUT すると 200 を返し、その後の範囲の設定の GET は、それを秘密の値が在るものとして、値そのものは出さずに並べる。管理者でない人の PUT は断る",
+    "requirement": "REQ-132",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-477", "A-478"],
+    "settings": []
+  },
+  "PRM-1392": {
+    "name": "An admin's edit of a shared service credential answers 200 with the loaded version and 409 with an older one; naming two people replaces organization-wide sharing with those two; deleting it with the loaded version removes the credential",
+    "ja": "管理者が共有のサービスの鍵を直すとき、読み込んだ版なら 200、古い版なら 409 を返す。2 人を名指すと組織全体への共有がその 2 人に替わり、読み込んだ版で消すと鍵が無くなる",
+    "requirement": "REQ-17",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-479", "A-480"],
+    "settings": []
+  },
+  "PRM-1393": {
+    "name": "The operator command tenant list prints a created tenant with its brand name; tenant members add with --admin makes that person a member and an org admin of that tenant, and refuses an argument that is not an email address",
+    "ja": "運用の命令 tenant list は、作った組織を名前つきで出す。tenant members add に --admin を付けると、その人をその組織のメンバー兼管理者にし、メールの形でない引数は断る",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-546", "A-548"],
+    "settings": []
+  },
+  "PRM-1394": {
+    "name": "The operator command tenant settings set refuses an unknown key, a malformed value, text that is not JSON and a tenant argument that is not a tenant id, and the value null removes the key",
+    "ja": "運用の命令 tenant settings set は、知らない鍵・形の違う値・JSON でない文字・組織の id の形でない引数を断り、値 null はその鍵を消す",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-547"],
+    "settings": []
+  },
+  "PRM-1395": {
+    "name": "GET, PUT and DELETE /v1/admin/slack-config-token answer 403 to a signed-in person who is not an org admin; for an admin, PUT of an access token answers 200 and GET then says configured without showing the token, and after DELETE GET says not configured",
+    "ja": "GET・PUT・DELETE /v1/admin/slack-config-token は、組織の管理者でないサインイン済みの人に 403 を返す。管理者には、access token の PUT に 200 を返し、その後の GET は token を見せずに設定済みと答え、DELETE の後の GET は未設定と答える",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-562", "A-563", "A-564"],
+    "settings": []
+  },
+  "PRM-1396": {
+    "name": "Pinning an app the person can read adds it to their own pins once, at most four; an app they cannot read and an archived app are refused; unpinning takes it off, and an unpinned default stays off",
+    "ja": "読めるアプリを留めると本人の留めに 1 度だけ足され、4 つまで留められる。読めないアプリと片づけたアプリは断る。外すと留めから消え、初めから留めてあったものも外したままになる",
+    "requirement": "REQ-253",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-575", "A-576"],
+    "settings": []
+  },
+  "PRM-1397": {
+    "name": "Asking for a person's calendar app makes it once and answers the same app after that, resets it in place when asked, and refuses a seed that does not exist",
+    "ja": "本人の予定表のアプリを頼むと 1 度だけ作り、次からは同じアプリを返す。作り直しを頼むと同じアプリのまま戻し、無い種は断る",
+    "requirement": "REQ-253",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-577"],
+    "settings": []
+  },
+  "PRM-1398": {
+    "name": "GET /v1/web/meeting-agenda answers the person's coming Google Calendar events, not_connected when Google is not connected, unavailable with no events when Google answers an error, and 404 while impersonating",
+    "ja": "GET /v1/web/meeting-agenda は、本人の Google カレンダーのこの先の予定を返す。Google がつながっていなければ not_connected、Google が誤りを返せば unavailable と空の予定、代理中は 404 を返す",
+    "requirement": "REQ-1",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-595"],
+    "settings": []
+  },
+  "PRM-1399": {
+    "name": "POST /v1/web/push/active marks the signed-in person as using the web, and marks nobody while an admin impersonates",
+    "ja": "POST /v1/web/push/active は、サインインした本人を web を使用中と記録し、管理者の代理中はだれも記録しない",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-594"],
+    "settings": []
+  },
+  "PRM-1400": {
+    "name": "GET /v1/sessions/:id/participants answers 200 with the chat's people to a participant and 404 to a person who is not one",
+    "ja": "GET /v1/sessions/:id/participants は、参加者に会話の人々を 200 で返し、参加していない人には 404 を返す",
+    "requirement": "REQ-389",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-476", "A-597"],
+    "settings": []
+  },
+  "PRM-1401": {
+    "name": "With an auto-pilot review token, GET /v1/auto-pilot/reviews/:id answers 200 for a review whose verdict is accept or whose every finding has been waived, 409 for one whose verdict is request-changes with no findings or with a finding not waived, and 404 for an unknown id",
+    "ja": "GET /v1/auto-pilot/reviews/:id は、自動の査読の token があれば、verdict が accept の査読と、指摘が全部免除された査読に 200、verdict が request-changes で指摘が無いか免除されていない指摘の残る査読に 409、知らない id に 404 を返す",
+    "requirement": "REQ-394",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-605"],
+    "settings": []
+  },
+  "PRM-1402": {
+    "name": "With GOOGLE_WORKSPACE_DOMAIN set to example.com, connecting a company Google account asks Google for that domain, accepts an account whose id_token names it, and refuses an account that does not",
+    "ja": "GOOGLE_WORKSPACE_DOMAIN を example.com にすると、会社の Google アカウントをつなぐときその domain を Google に求め、id_token がその domain を名指すアカウントを受け、そうでないアカウントを断る",
+    "requirement": "REQ-17",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-190"]
+  },
+  "PRM-1403": {
+    "name": "Adding a model to the composer's presets puts it at the end of the list, and a model already there is updated in place, not listed twice",
+    "ja": "入力欄のプリセットにモデルを足すと一覧の終わりに入り、すでにあるモデルはその場で書き換わって 2 つ並ばない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1404": {
+    "name": "The link the web UI makes for a conversation opens /s/<id> under the address and base path it is served from (with and without a base path tried)",
+    "ja": "web UI が作る会話のリンクは、配っている住所と土台の道の下の /s/<id> になる（土台の道が在る形と無い形で試した）",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1408": {
+    "name": "`loadConfig` sets the Render region to `RENDER_REGION`, and the region for published apps to the trimmed `RENDER_APP_REGION`, or to the Render region when that is unset, which is `oregon` when neither is set.",
+    "ja": "`loadConfig` は、Render の地域を `RENDER_REGION` にする。公開したアプリの地域は、前後の空白を除いた `RENDER_APP_REGION`、入っていなければ Render の地域にし、どちらも無ければ `oregon` にする。",
+    "requirement": "REQ-209",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-348", "S-354"]
+  },
+  "PRM-1409": {
+    "name": "When Render publishing creates the service of a published app, the environment variables of the creation request are exactly `QM_DEPLOYMENT_ID` set to that app's id.",
+    "ja": "Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。",
+    "requirement": "REQ-26",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-336"]
+  },
+  "PRM-1412": {
+    "name": "`aws.services.core.desiredCount` 2 makes `awsUp` set the ECS service to 2 tasks and makes `awsCheckLive` fail when the service has desired and running count 1, and the CLI refuses a `desiredCount` of `0`, `-1`, `1.5` or `\"2\"`.",
+    "ja": "`aws.services.core.desiredCount` が 2 のとき、`awsUp` は ECS のサービスを 2 タスクにし、`awsCheckLive` は、サービスが 1 タスクになっていると失敗する。CLI は `desiredCount` が `0`・`-1`・`1.5`・`\"2\"` の file を断る。",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-505"]
+  },
+  "PRM-1413": {
+    "name": "When `awsUp` builds core from source, each entry of `aws.services.core.buildArgs` is passed to the Docker build as `--build-arg`, and `aws.services.core.dockerfile` is the file it builds.",
+    "ja": "`awsUp` が本体をソースから作るとき、`aws.services.core.buildArgs` の各項目を Docker のビルドに `--build-arg` で渡し、`aws.services.core.dockerfile` の file で作る。",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-503", "S-506"]
+  },
+  "PRM-1419": {
+    "name": "The AWS live check repeats a failing probe every `QM_AWS_LIVE_PROBE_POLL_MS` until `QM_AWS_LIVE_PROBE_DEADLINE_MS` has passed and then fails with the probe's error; when unset, it repeats every 5 seconds for 2 minutes.",
+    "ja": "AWS の動いている環境の点検は、失敗した確かめを `QM_AWS_LIVE_PROBE_POLL_MS` ごとに、`QM_AWS_LIVE_PROBE_DEADLINE_MS` が過ぎるまで繰り返し、過ぎたらその確かめの失敗で終わる。入れなければ、5 秒ごとに 2 分間繰り返す。",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-330", "S-331"]
+  },
+  "PRM-1420": {
+    "name": "While the migration task runs, the AWS migration asks for its state every `QM_AWS_ROLLOUT_POLL_MS`, or every 5 seconds when that is unset.",
+    "ja": "AWS でのマイグレーションは、そのタスクが動いている間、状態を `QM_AWS_ROLLOUT_POLL_MS` ごとに尋ね、これが入っていなければ 5 秒ごとに尋ねる。",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-333"]
+  },
+  "PRM-1421": {
+    "name": "`awsUp` refuses to deploy when the latest restorable time of the database is older than `QM_AWS_DB_MAX_RESTORE_LAG_MS`, or than 10 minutes when that is unset, and deploys when it is not (checked at 8 and 12 minutes, with limits of 5 minutes, 60 minutes and unset).",
+    "ja": "`awsUp` は、データベースを戻せる最も新しい時刻が `QM_AWS_DB_MAX_RESTORE_LAG_MS`、入っていなければ 10 分より古いと配備を断り、そうでなければ配備する（8 分と 12 分の古さを、上限 5 分・60 分・未設定で確かめた）。",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-328"]
+  },
+  "PRM-1422": {
+    "name": "In the plan the Docker target prints, core is on host port `QM_BASE_PORT`, or on 8080 when neither it nor `basePort` is set.",
+    "ja": "Docker 向けに出す計画で、本体のホスト側のポートは `QM_BASE_PORT` になり、これも `basePort` も入っていなければ 8080 になる。",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-334"]
+  },
+  "PRM-1423": {
+    "name": "When `qm sync` sends the deployment layer to core on Fly, it authenticates the request with `FLY_API_TOKEN` as a bearer token.",
+    "ja": "`qm sync` が配備の層を Fly の本体に送るとき、`FLY_API_TOKEN` を bearer トークンにしてその要求を認証する。",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-168"]
+  },
+  "PRM-1424": {
+    "name": "On Render, core's object-storage secret is the `QM_STORAGE_SECRET_KEY` held by the MinIO service, and resuming an interrupted deployment keeps that value.",
+    "ja": "Render では、本体がファイルの置き場に入るための秘密は、MinIO のサービスが持つ `QM_STORAGE_SECRET_KEY` と同じ値であり、途中で止まった配備を続けても、この値は変わらない。",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-342"]
+  },
+  "PRM-1425": {
+    "name": "On AWS, `env.core` and `env.slack` both reach the environment of core, `env.core` winning where they name the same variable, and the CLI refuses an `env` entry for an unknown service.",
+    "ja": "AWS では、`env.core` と `env.slack` のどちらも本体の環境変数に届き、同じ名前があれば `env.core` が勝つ。CLI は、`env` に知らないサービスの項目がある file を断る。",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-521"]
+  },
+  "PRM-1426": {
+    "name": "On AWS, each `secretEnv.core` and `secretEnv.slack` entry reaches core's task as a Secrets Manager reference under the declared variable name, also when the stored secret has another name; the CLI refuses an unknown service, a name that is not an environment variable name on either side, a value that is not a string, and `PORT`.",
+    "ja": "AWS では、`secretEnv.core` と `secretEnv.slack` の各項目が、書いた環境変数の名前で、Secrets Manager への参照として本体のタスクに届き、保管先の秘密の名前が違っていてもそうなる。CLI は、知らないサービス、どちらかの側の環境変数の形でない名前、文字でない値、`PORT` を断る。",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-561"]
+  },
+  "PRM-1427": {
+    "name": "On AWS, a plugin's task gets core's address and signing secret and the plugin's declared `secrets` (one with `required` false only when that secret exists); with `coreAccess` false it gets neither core's address nor the signing secret.",
+    "ja": "AWS では、プラグインのタスクは、本体の住所と署名の秘密、書いた `secrets`（`required` が false のものは、その秘密があるときだけ）を受け取る。`coreAccess` が false なら、本体の住所も署名の秘密も受け取らない。",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-530", "S-534", "S-537"]
+  },
+  "PRM-1429": {
+    "name": "In the Docker plan, a plugin with an `image` is pulled from it and one found only as `plugins/<name>/Dockerfile` is built, and the CLI refuses a plugin whose `image` is empty, whose `name` is `core` or repeats another, whose `coreAccess` is `\"no\"`, or that sets `CORE_API_URL` or `CORE_SIGNING_SECRET` with `coreAccess` false.",
+    "ja": "Docker 向けの計画で、`image` のあるプラグインはそこから取得し、`plugins/<name>/Dockerfile` だけがあるプラグインは作る。CLI は、`image` が空、`name` が `core` かほかと同じ、`coreAccess` が `\"no\"`、`coreAccess` が false なのに `CORE_API_URL` か `CORE_SIGNING_SECRET` を入れたプラグインを断る。",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-529", "S-532", "S-533"]
+  },
+  "PRM-1430": {
+    "name": "`sandbox.env` and the secrets named by `sandbox.secretEnv` reach core as `FLY_RESIDENT_ENV_<name>`, a named secret with no value is reported missing instead, `sandbox.image` with the `local` backend reaches core as `LOCAL_SANDBOX_IMAGE`, and without a `sandbox` block nothing is added.",
+    "ja": "`sandbox.env` と、`sandbox.secretEnv` で名指した秘密は、`FLY_RESIDENT_ENV_<名前>` として本体に届き、名指した秘密に値が無ければ、代わりに無いと知らせる。`local` のとき `sandbox.image` は `LOCAL_SANDBOX_IMAGE` として本体に届く。`sandbox` の塊が無ければ何も足さない。",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-554", "S-558", "S-559", "S-560"]
+  },
+  "PRM-1438": {
+    "name": "With SANDBOX_BACKEND render, loadConfig refuses a missing RENDER_SANDBOX_IMAGE by name and an image without a tag, and uses a tagged, digest-pinned image as given; on another backend, Render becomes available as a second sandbox provider only when its key, its workspace and RENDER_SANDBOX_IMAGE are all set",
+    "ja": "SANDBOX_BACKEND が render のとき、loadConfig は、RENDER_SANDBOX_IMAGE が無ければその名前を書いて断り、タグの無いイメージも断り、タグと digest の付いたイメージはそのまま使う。ほかの sandbox を使う配備では、Render の鍵・作業場・RENDER_SANDBOX_IMAGE がそろったときだけ、Render を 2 つ目の提供元として使える",
+    "requirement": "REQ-138",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-643"]
+  },
+  "PRM-1439": {
+    "name": "loadConfig reads TRANSFER_STORE s3 and local (surrounding whitespace ignored) as themselves and an empty value as local; it refuses S3, Local, aws and bogus with is not recognized, and refuses s3 when S3_BUCKET is absent or blank",
+    "ja": "loadConfig は、TRANSFER_STORE の s3 と local（前後の空白は無視する）をそのまま読み、空の値は local とする。S3・Local・aws・bogus は is not recognized と断り、s3 なのに S3_BUCKET が無いか空白だけのときも断る",
+    "requirement": "REQ-138",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-458"]
+  },
+  "PRM-1440": {
+    "name": "loadConfig uses S3_REGION with surrounding whitespace removed, and a value of only whitespace leaves the region unset",
+    "ja": "loadConfig は、S3_REGION の前後の空白を除いた値を使い、空白だけの値なら地域を未設定のままにする",
+    "requirement": "REQ-209",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-362"]
+  },
+  "PRM-1441": {
+    "name": "loadConfig allows no private-network origin when PRIVATE_NETWORK_ALLOWED_ORIGINS is unset and exactly the comma-separated origins it lists when set; an entry that carries a username and password stops the load with an error that names the entry's position and origin and shows neither the username nor the password",
+    "ja": "loadConfig は、PRIVATE_NETWORK_ALLOWED_ORIGINS が未設定なら内部の住所を 1 つも許さず、設定すれば、コンマで区切って並べた住所だけを許す。利用者名とパスワードを含む項目があれば読み込みを止め、エラーには何番目の項目かと住所だけを書き、利用者名もパスワードも出さない",
+    "requirement": "REQ-64",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-641"]
+  },
+  "PRM-1442": {
+    "name": "loadConfig uses WORKSPACE_PROVISIONER_URL as given when CORE_SIGNING_SECRET is a strong secret; it refuses the URL when CORE_SIGNING_SECRET is empty, and refuses it together with the deployment's own model keys, naming them (OPENAI_API_KEY with CODEX_AUTH_CREDENTIAL tried)",
+    "ja": "loadConfig は、CORE_SIGNING_SECRET が十分に強ければ WORKSPACE_PROVISIONER_URL をそのまま使う。CORE_SIGNING_SECRET が空なら断り、配備そのもののモデルの鍵と一緒に置いたときも、その名前を挙げて断る（試したのは OPENAI_API_KEY と CODEX_AUTH_CREDENTIAL の組）",
+    "requirement": "REQ-138",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-653"]
+  },
+  "PRM-1443": {
+    "name": "Without SWARM_DEFAULTS, loadConfig uses AMATE's built-in swarm settings, which carry no cap on messages, notifications, spawn requests or lifetime; with SWARM_DEFAULTS it uses the values named there and keeps the built-in ones for the rest, and it refuses a value that is not a JSON object, an unknown setting name and a number below 1",
+    "ja": "SWARM_DEFAULTS が無ければ、loadConfig は AMATE に組み込みの群れの設定を使い、伝言・知らせ・子を起こす求めの数と寿命の上限は付けない。SWARM_DEFAULTS があれば、そこに書いた値を使い、残りは組み込みの値のままにする。JSON のオブジェクトでない値、知らない設定の名前、1 より小さい数は断る",
+    "requirement": "REQ-142",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-456"]
+  },
+  "PRM-1444": {
+    "name": "With the partner chat configured, loadConfig uses GENERIC_CHAT_LABEL as its label and GENERIC_CHAT_MARK as its mark, leaves the mark out when it is unset, and refuses a mark that is not SVG path data (an svg element with a script tried)",
+    "ja": "パートナーチャットを設定した配備で、loadConfig は GENERIC_CHAT_LABEL を呼び名に、GENERIC_CHAT_MARK を印に使う。印が未設定なら付けず、SVG の path の値でない印（試したのはスクリプトを含む svg の要素）は断る",
+    "requirement": "REQ-209",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-649", "S-650"]
+  },
+  "PRM-1445": {
+    "name": "Without SLACK_ACCOUNTS there are no extra Slack accounts; with it, each entry becomes one account with its own id, events mode, allow-list and refusal message. It is refused when it is not JSON or not an array, when an entry has no id, when two entries share an id, and when an entry lacks a token its events mode needs",
+    "ja": "SLACK_ACCOUNTS が無ければ、追加の Slack のアカウントは無い。あれば、各項目が 1 つのアカウントになり、それぞれの id・受け取り方・許す人の一覧・断りの文を持つ。JSON でないか配列でないとき、id の無い項目があるとき、2 つの項目の id が同じとき、受け取り方に要る鍵が項目に足りないときは断る",
+    "requirement": "REQ-103",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-390"]
+  },
+  "PRM-1446": {
+    "name": "With ORG_ID unset and CORE_ORG_ID set, the outbound-traffic gate answers 200 to a pass issued for that organization and 403 to one issued for another; with neither set it answers 200 to a valid pass whatever its organization",
+    "ja": "ORG_ID が無く CORE_ORG_ID があるとき、外への通信の門は、その組織に出した通行証に 200、別の組織に出した通行証に 403 を返す。どちらも無いときは、組織を問わず、正しい通行証に 200 を返す",
+    "requirement": "REQ-65",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-114"]
+  },
+  "PRM-1447": {
+    "name": "An admin's PUT of the organization's SOUL answers 200, and the scope read then gives the new text, the next version number and a history entry with the text and who wrote it; a PUT made from an older version answers 409",
+    "ja": "管理者が組織の SOUL を PUT すると 200 が返り、範囲を読むと、新しい文、1 つ進んだ版の番号、文と書いた人の載った履歴が返る。古い版をもとにした PUT には 409 を返す",
+    "requirement": "REQ-151",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-579"]
+  },
+  "PRM-1448": {
+    "name": "A channel has no base model of its own until an admin sets one; PUT base-model with a known model is then read back for that channel, an empty model clears it, and an unknown model answers 400",
+    "ja": "チャンネルには、管理者が決めるまで、自分の既定のモデルが無い。知っているモデルを base-model に PUT すると、そのチャンネルの値として読め、空のモデルで消え、知らないモデルには 400 を返す",
+    "requirement": "REQ-151",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-591"]
+  },
+  "PRM-1449": {
+    "name": "A channel's ambient policy is empty until an admin PUTs one; the standing order and the trigger bots of the PUT are then read back. A PUT for the organization scope or with a bot given by name instead of its ID answers 400, and one made from an older copy answers 409 and changes nothing",
+    "ja": "チャンネルの見張りの方針は、管理者が PUT するまで空である。PUT した指示と、きっかけにする bot は、そのまま読める。組織の範囲への PUT と、bot を ID でなく名前で書いた PUT には 400、古い写しをもとにした PUT には 409 を返し、方針を変えない",
+    "requirement": "REQ-151",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-580"]
+  },
+  "PRM-1450": {
+    "name": "PUT webui-models for the organization saves the listed models in order without repeats, and both the scope read and GET /v1/surface-config give that list; an empty list clears it, and a personal scope or an unknown model answers 400",
+    "ja": "組織の webui-models に PUT すると、並べたモデルを順のまま、重なりを除いて保存し、範囲の読み取りと GET /v1/surface-config のどちらもその一覧を返す。空の一覧で消え、個人の範囲と知らないモデルには 400 を返す",
+    "requirement": "REQ-59",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-596"]
+  },
+  "PRM-1451": {
+    "name": "The organization's cron, subagent and fallback runtimes (model, effort and fast mode) are each read back as PUT, and an inherit or empty PUT clears that one; a personal scope, an unknown model, an unknown effort and fast mode on a model without it get 400",
+    "ja": "組織の、定期実行・子の AI・代わりのモデルの動かし方（モデル・考える深さ・速いモード）は、それぞれ PUT したとおりに読め、inherit か空の PUT でその 1 つが消える。個人の範囲・知らないモデル・知らない深さ・速いモードの無いモデルでの速いモードには 400 を返す",
+    "requirement": "REQ-53",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-595"]
+  },
+  "PRM-1452": {
+    "name": "The organization's interactive fast mode is off until it is turned on, and stays on for another core that reads the same store; when on, it makes a person's turn fast only if the turn did not choose for itself, and never a turn no person started",
+    "ja": "組織の、人の回を速いモードで回す設定は、入れるまで切れていて、入れると、同じ保存先を読む別の core でも入っている。入っているとき、人の回は、自分で選んでいない場合だけ速いモードになり、人が始めていない回は速いモードにならない",
+    "requirement": "REQ-151",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-588"]
+  },
+  "PRM-1453": {
+    "name": "The organization's acknowledgement emoji are read back as set until cleared; while set, the Slack bot picks only from them, and without them its candidates include AMATE's curated and default sets",
+    "ja": "組織の受け取りの印の絵文字は、消すまで、入れたとおりに読める。入っている間、Slack の bot はその中からだけ選び、入っていなければ、AMATE が選んだ絵文字と既定の絵文字が候補に入る",
+    "requirement": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-597"]
+  },
+  "PRM-1454": {
+    "name": "GET /v1/runtime-config gives gpt-6.1-sol-ultrafast as the runtime of app edit chats until an admin PUTs another, gives the admin's model and effort while set, and the default again after inherit; on a deployment that does not offer the model it gives no app edit runtime and logs the model and the reason",
+    "ja": "GET /v1/runtime-config は、アプリを直す会話のモデルとして、管理者が別のものを PUT するまで gpt-6.1-sol-ultrafast を返し、入っている間は管理者のモデルと深さを、inherit の後はまた既定を返す。そのモデルを出していない配備では、アプリを直す会話のモデルを返さず、モデルの名前と理由を記録に出す",
+    "requirement": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-655"]
+  },
+  "PRM-1455": {
+    "name": "GET /me carries no welcome until the organization's activity seeds are set, then carries the seeds as welcome, and none again once they are cleared; a write for a personal scope or with an activity that lacks an icon is refused, the latter naming the entry",
+    "ja": "GET /me は、組織の活動の種（はじめの提案）が入るまで welcome を返さず、入ると種を welcome に入れて返し、消すとまた返さなくなる。個人の範囲への書き込みと、絵文字の無い活動を含む書き込みは断り、後のほうはどの項目かを挙げる",
+    "requirement": "REQ-53",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-654"]
+  },
+  "PRM-1456": {
+    "name": "The organization's compaction-keep-percent and history-budget-tokens are read back as PUT (25 and 60000 tried) and are null after an empty PUT; a channel scope and out-of-range values (0, 70, 2.5 and abc for the percent; 0, -5, 20000.5 and abc for the tokens) get 400",
+    "ja": "組織の compaction-keep-percent と history-budget-tokens は、PUT した値（試したのは 25 と 60000）がそのまま読め、空の PUT で null になる。チャンネルの範囲と、範囲の外の値（割合は 0・70・2.5・abc、トークンは 0・-5・20000.5・abc）には 400 を返す",
+    "requirement": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-657", "S-658"]
+  },
+  "PRM-1457": {
+    "name": "PUT memory-embedding-model with a verified embedding model saves it and the models view shows it as chosen; a chat model (gpt-5.5 tried) answers 400, and null clears it",
+    "ja": "memory-embedding-model に、確かめた埋め込みのモデルを PUT すると保存し、モデルの一覧に選んだものとして出る。会話のモデル（試したのは gpt-5.5）には 400 を返し、null で消える",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-590"]
+  },
+  "PRM-1458": {
+    "name": "A company with an app handle gets each app at https://<handle>-<app>.<apps domain>/, and one without a handle at the shared web address, even if it has an organization slug; the database refuses a reserved or malformed handle and saves a good one",
+    "ja": "アプリの手形（handle）を持つ会社のアプリの住所は https://<手形>-<アプリ>.<アプリのドメイン>/ になり、手形の無い会社のアプリは、組織の slug があっても、共有の Web の住所になる。DB は、予約された手形と形の悪い手形を断り、正しい手形を保存する",
+    "requirement": "REQ-22",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-656"]
+  },
+  "PRM-1459": {
+    "name": "Each company's brandName is used as its organization name and its modelGatewayKey as its key to the model gateway, before the deployment's; a company without its own gateway key uses the deployment's, and one with deploymentModelKey false and no key of its own is refused",
+    "ja": "会社ごとの brandName は組織の名前に、modelGatewayKey はモデルの関所を呼ぶ鍵に、配備の値より先に使う。自分の鍵の無い会社は配備の鍵を使い、deploymentModelKey が false で自分の鍵も無い会社は断る",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-663", "S-664", "S-680"]
+  },
+  "PRM-1460": {
+    "name": "A company's allowedEmails allows the addresses it lists (letter case ignored) and every address of a domain it lists with @, and no other; a company without the list leaves the decision to the deployment",
+    "ja": "会社の allowedEmails は、挙げた住所（大文字と小文字は区別しない）と、@ を付けて挙げたドメインの住所だけを許す。一覧の無い会社では、配備の決めに任せる",
+    "requirement": "REQ-109",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-662"]
+  },
+  "PRM-1461": {
+    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices, and its new computers are made there; a company without it keeps the deployment's, and one that names a provider this deployment does not run is refused",
+    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-677"]
+  },
+  "PRM-1462": {
+    "name": "A company's Superserve sandboxes are made from its own superserveTemplate, and from the deployment's template when it has none",
+    "ja": "会社の Superserve の sandbox は、その会社の superserveTemplate から作り、無ければ配備のひな形から作る",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-675"]
+  },
+  "PRM-1463": {
+    "name": "A company's modalNamePrefix names its Modal sandboxes only when the company has a Modal app or environment different from the deployment's; otherwise the name carries the company's own hash",
+    "ja": "会社の modalNamePrefix は、その会社の Modal のアプリか環境が配備のものと違うときだけ、sandbox の名前に使う。同じときは、会社ごとの符号の付いた名前になる",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-673"]
+  },
+  "PRM-1464": {
+    "name": "A company with an orgSlug is known by it to the app-connection service (Composio), so its people keep the identity they had before the move; a company without one is known by its own id, never by the host's organization id",
+    "ja": "orgSlug のある会社は、外部アプリの接続のサービス（Composio）でその名を名乗るので、その会社の人は移る前の身元のままでいられる。無い会社は自分の id を名乗り、受け入れ先の組織の id は名乗らない",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-665"]
+  },
+  "PRM-1465": {
+    "name": "A partner-chat event for a linked company is accepted with 200 while the company has no serving setting, and answered 404 once its serving is false",
+    "ja": "パートナーチャットから届いた、つないだ会社あての事象は、会社に serving の設定が無い間は 200 で受け、serving が false になると 404 を返す",
+    "requirement": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-679"]
+  },
+  "PRM-1466": {
+    "name": "With only OIDC_CLIENT_ID set, the portal's sign-in asks for the scopes openid profile email with no prompt, exchanges the code at Slack's token address with an empty client secret, reads the person from Slack's user-info address, lets an admin act as another person for one hour, and offers no provider sign-out address; OIDC_SCOPES, OIDC_PROMPT, OIDC_TOKEN_ENDPOINT, OIDC_CLIENT_SECRET, OIDC_USERINFO_ENDPOINT, PORTAL_IMPERSONATE_TTL_S and OIDC_END_SESSION_ENDPOINT each replace that value when set",
+    "ja": "OIDC_CLIENT_ID だけを入れたとき、入口のサインインは、openid profile email の範囲を prompt なしで求め、Slack の token の住所で空の client secret を使って引き換え、Slack の利用者情報の住所から人を読み、管理者がほかの人として使える時間を 1 時間とし、提供元のサインアウトの住所は出さない。OIDC_SCOPES・OIDC_PROMPT・OIDC_TOKEN_ENDPOINT・OIDC_CLIENT_SECRET・OIDC_USERINFO_ENDPOINT・PORTAL_IMPERSONATE_TTL_S・OIDC_END_SESSION_ENDPOINT は、入れるとそれぞれその値に替わる",
+    "requirement": "REQ-210",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-257", "S-258", "S-262", "S-263", "S-264", "S-265", "S-294"]
+  },
+  "PRM-1467": {
+    "name": "Without AUTH_EMBEDDED the portal opens only its own port; with AUTH_EMBEDDED 1 it first starts the sign-in service on 127.0.0.1 port 8099, and it refuses to start, opening no port, when AUTH_BROKER_UPSTREAM is not that address",
+    "ja": "AUTH_EMBEDDED が無ければ、入口は自分の口だけを開く。AUTH_EMBEDDED が 1 なら、先にサインインの係を 127.0.0.1 の 8099 番で起こし、AUTH_BROKER_UPSTREAM がその住所でないときは、口を 1 つも開かずに起動を断る",
+    "requirement": "REQ-210",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-034"]
+  },
+  "PRM-1468": {
+    "name": "With PORTAL_XFF_TRUSTED_HOPS 2 the portal takes the second address from the end of X-Forwarded-For as the client's, or the connection's own address when the list is shorter, and ignores Fly's header; with FLY_APP_NAME set it takes Fly's header, or the connection's own address without it, and never X-Forwarded-For",
+    "ja": "PORTAL_XFF_TRUSTED_HOPS が 2 のとき、入口は X-Forwarded-For の後ろから 2 番目の住所を利用者の住所とし、並びが足りなければ接続そのものの住所を使い、Fly のヘッダーは無視する。FLY_APP_NAME があるときは Fly のヘッダーを使い、それが無ければ接続そのものの住所を使って、X-Forwarded-For は使わない",
+    "requirement": "REQ-210",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-169", "S-307"]
+  },
+  "PRM-1469": {
+    "name": "With PORTAL_COOKIE_DOMAIN set, the portal issues the session cookie for that domain so that app addresses under it receive it",
+    "ja": "PORTAL_COOKIE_DOMAIN があれば、入口はサインインの cookie をそのドメインあてに出し、その下のアプリの住所にも届く",
+    "requirement": "REQ-210",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-287"]
+  },
+  "PRM-1470": {
+    "name": "Without PORTAL_COOKIE_DOMAIN, the session cookie stays on the portal's own host even when an apps domain is set",
+    "ja": "PORTAL_COOKIE_DOMAIN が無ければ、アプリのドメインを入れていても、サインインの cookie は入口の host だけに留まる",
+    "requirement": "REQ-210",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-287"]
+  },
+  "PRM-1471": {
+    "name": "With PORTAL_TRUSTED_OIDC_LABEL set, a person who signed in through the trusted provider is sent back to it at the next sign-in, even after signing out",
+    "ja": "PORTAL_TRUSTED_OIDC_LABEL があれば、信頼する提供元からサインインした人は、サインアウトの後でも、次のサインインでその提供元に送られる",
+    "requirement": "REQ-210",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-306"]
+  },
+  "PRM-1472": {
+    "name": "Without PORTAL_TRUSTED_OIDC_LABEL, a person who signed in through the trusted provider is sent to the primary provider at the next sign-in",
+    "ja": "PORTAL_TRUSTED_OIDC_LABEL が無ければ、信頼する提供元からサインインした人も、次のサインインは主の提供元に送られる",
+    "requirement": "REQ-210",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-306"]
+  },
+  "PRM-1473": {
+    "name": "With a trusted provider configured, AUTH_EMAIL_SIGN_IN off sends sign-in straight to that provider and an email sign-in request answers 503 and sends no mail; without the setting the sign-in page offers both the provider and an emailed link",
+    "ja": "信頼する提供元があるとき、AUTH_EMAIL_SIGN_IN を off にすると、サインインはその提供元へ直接送られ、メールでのサインインの求めには 503 を返してメールを送らない。設定が無ければ、サインインの頁は提供元とメールのリンクの両方を出す",
+    "requirement": "REQ-210",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-648"]
+  },
+  "PRM-1478": {
+    "name": "With a company Claude login in the keychain, company calls to a Claude model use its CLAUDE_CODE_OAUTH_TOKEN, its ANTHROPIC_AUTH_TOKEN when the first is absent, and no Anthropic key when it holds neither",
+    "ja": "会社の Claude のサインインがキーチェーンにあるとき、会社の Claude のモデルへの呼び出しは、その中の CLAUDE_CODE_OAUTH_TOKEN を使い、無ければ ANTHROPIC_AUTH_TOKEN を使い、どちらも無ければ Anthropic の鍵を持たない",
+    "requirement": "REQ-27",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-018", "S-108"]
+  },
+  "PRM-1479": {
+    "name": "A shell command that sets GIT_SSH_COMMAND, GIT_PAGER, GIT_EXTERNAL_DIFF, PAGER or LESSOPEN to a program that deletes files needs approval under the default policy, as if the program were run directly; harmless values (PAGER=cat, EDITOR=vi) and variables that name no program are allowed",
+    "ja": "GIT_SSH_COMMAND・GIT_PAGER・GIT_EXTERNAL_DIFF・PAGER・LESSOPEN に、ファイルを消すプログラムを入れて走らせる命令は、既定の方針で、そのプログラムを直に走らせるときと同じく承認が要る。害の無い値（PAGER=cat・EDITOR=vi）と、プログラムを指さない変数は通す",
+    "requirement": "REQ-52",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-185"]
+  },
+  "PRM-1480": {
+    "name": "An owner of a persona can pin it in a channel or a group through who holds the persona, the persona's detail then shows that channel as pinned, and a member's conversation started there wears the persona until it is unpinned, unless that conversation was given another persona. Pinning it to a person, or in a channel where another persona is pinned, is refused",
+    "ja": "ペルソナの持ち主は、ペルソナを持つ人の設定でチャンネルかグループに留められる。留めたチャンネルはペルソナの詳細に出て、そこで始まるメンバーの会話は、別のペルソナを付けられた会話を除き、外すまでそのペルソナをまとう。人に留めることと、別のペルソナが留まっているチャンネルに留めることは断られる",
+    "requirement": "REQ-338",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-492", "A-493"],
+    "settings": []
+  },
+  "PRM-1481": {
+    "name": "When a person holding a write grant on another person's cron in a private channel, and who is not an admin, rewrites what the cron does, the cron's owner becomes that person, the previous owner's script is removed, and the previous owner gets one notice. The record of who created the cron and the channel it belongs to stay as they were",
+    "ja": "非公開チャンネルにある他の人の cron に write の付与を持つ、管理者でない人が、cron のやることを書き換えると、cron の持ち主はその人に替わり、前の持ち主の script は消え、前の持ち主に知らせが 1 通届く。作った人の記録と、cron が属するチャンネルは変わらない",
+    "requirement": "REQ-148",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-071"],
+    "settings": []
+  },
+  "PRM-1483": {
+    "name": "POST /v1/webhooks/:id/update with U1's own token carrying person authority answers 202 and changes nothing until U1 approves it; the approval used with another task answers 403 and leaves the task as it was, and used with the approved task answers 200 and changes it",
+    "ja": "U1 の人の権限つきのトークンでの、U1 の webhook への POST /v1/webhooks/:id/update は、U1 が承認するまで 202 を返して何も変えない。その承認を別の仕事の文に使うと 403 を返して仕事の文は元のまま、承認した仕事の文に使うと 200 を返して変わる",
+    "requirement": "REQ-148",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-366"],
+    "settings": []
+  },
+  "PRM-1484": {
+    "name": "A channel member U2 with person authority who does not own the webhook U1 made there can disable it, which writes a webhook_disable audit row naming U2 with U1 as the owner and sends U1 a notice; the same member's enable and read of its events are refused",
+    "ja": "U1 がチャンネルで作った webhook を、持ち主でないチャンネルのメンバーの U2 は、人の権限つきなら止められる。止めると、U2 の名で持ち主 U1 を書いた webhook_disable の監査の行が残り、U1 に知らせが届く。同じ U2 が入れることと、届けの記録を読むことは断る",
+    "requirement": "REQ-148",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-367"],
+    "settings": []
+  },
+  "PRM-1485": {
+    "name": "When the AI stops for an approval without writing anything in a turn, that turn's reply is empty and the previous turn's reply is not delivered again; a reply that sets off compaction of a long conversation is still delivered",
+    "ja": "AI がその回に何も書かずに承認待ちで止まったら、その回の返事は空で、前の回の返事をもう一度届けない。長い会話を短くまとめるきっかけになった返事も、そのまま届く",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-337", "A-526"],
+    "settings": []
+  },
+  "PRM-1486": {
+    "name": "A command that needs approval under the default policy (rm -rf was tried) needs the same approval when it stands on a second or later line of a double-quoted script handed to a shell (bash -c, eval, or echo piped into sh)",
+    "ja": "既定の方針で承認が要る命令（rm -rf で試した）は、シェルに渡す二重引用符の中の 2 行目以降にあっても（bash -c・eval・echo から sh へのパイプ）、1 行で書いたときと同じく承認が要る",
+    "requirement": "REQ-52",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-578"]
+  },
+  "PRM-1487": {
+    "name": "When an agent calls the same action that an agent turn carries out twice on the same loop item in the same instant (the same millisecond), both runs are carried out, and the second does not fail as a repeat of the first",
+    "ja": "AI が、ループの同じ項目に、AI の実行で行う同じ操作を同じ瞬間（同じミリ秒）に 2 回呼んでも、どちらも実行され、2 回目が 1 回目の繰り返しとして失敗しない",
+    "requirement": "REQ-45",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-168"],
     "settings": []
   }
 }

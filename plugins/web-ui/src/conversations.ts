@@ -3,7 +3,7 @@ import { createComposerSurface, type ComposerOptions } from "./composer";
 import { imeComposing } from "./composer-input";
 import { densityTierFor, type DensityTier } from "./density";
 import { reportHandledError } from "./browser-errors";
-import { fetchSessionRow, subscribeDeliveries } from "./core-bridge";
+import { fetchSessionRow, reloadChatPref, subscribeDeliveries } from "./core-bridge";
 import { applySessionState } from "./session-list";
 import { onChatMembersChange, refreshChatMembers } from "./members";
 import {
@@ -193,6 +193,11 @@ export function ensureDeliveryStream(): void {
       if (event.state === "notify") {
         if (event.notice) showReplyNotice(event.notice);
         return;
+      }
+      const ui = event.ui as { kind?: string; key?: string } | undefined;
+      if (event.state === "ui" && ui?.kind === "ui-state") {
+        window.dispatchEvent(new CustomEvent("ui-state-changed", { detail: ui.key }));
+        return reloadChatPref(ui.key);
       }
       if (event.state === "ui") {
         handleUiSignal(event as Parameters<typeof handleUiSignal>[0], [...live], sessionsState.list);

@@ -1,3 +1,5 @@
+import { language } from "./i18n.js";
+
 const DAY_MINUTES = 24 * 60;
 const MIN_BLOCK_MINUTES = 30;
 const MINUTE = 60_000;
@@ -119,7 +121,7 @@ export function dayBlocks(spans, day) {
   return blocks;
 }
 
-export const formatter = (options) => new Intl.DateTimeFormat(undefined, options);
+export const formatter = (options) => new Intl.DateTimeFormat(language, options);
 export const HOUR_ONLY = formatter({ hour: "numeric" });
 const HOUR_MINUTE = formatter({ hour: "numeric", minute: "2-digit" });
 const LONG_DAY = formatter({ weekday: "long", month: "long", day: "numeric" });

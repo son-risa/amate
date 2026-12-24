@@ -14,21 +14,14 @@ import { createMcpMemoryProvider } from "../src/memory/mcp-memory-provider.ts";
 import { recallText } from "./support/recall-text.ts";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { personalScope } from "../src/types.ts";
+import { memoryStub } from "./support/memory-stub.ts";
+import { settle } from "./support/settle.ts";
 
-const notebook: MemoryService = {
-  async recall() {
-    return [{ text: "notebook fact" }];
-  },
-  async capture(_scope, facts) {
-    return facts.length;
-  },
-  async query() {
-    return [{ text: "notebook hit" }];
-  },
-  async read() {
-    return "";
-  },
-};
+const notebook = memoryStub({
+  recall: async () => [{ text: "notebook fact" }],
+  capture: async (_scope, facts) => facts.length,
+  query: async () => [{ text: "notebook hit" }],
+});
 
 const ENV = { RO_ID: "ro", RO_SECRET: "x", RW_ID: "rw", RW_SECRET: "y" };
 const TOOLS = ["search_knowledge", "write_knowledge"].map((name) => ({
@@ -354,10 +347,12 @@ function stalled() {
   return { gate, release };
 }
 
-async function settled(mcp: { requests: Array<{ method: string }> }, deletes: number) {
-  for (let i = 0; i < 200 && mcp.requests.filter((request) => request.method === "DELETE").length < deletes; i++)
-    await new Promise((resolve) => setTimeout(resolve, 10));
-}
+const settled = ({ requests }: { requests: Array<{ method: string; rpc?: string }> }) =>
+  settle(
+    () =>
+      requests.filter((request) => request.method === "DELETE").length >=
+      requests.filter((request) => request.rpc === "tools/call").length,
+  );
 
 test("recall timeouts are recorded and the notebook still answers", async (t) => {
   const { gate, release } = stalled();
@@ -377,7 +372,7 @@ test("recall timeouts are recorded and the notebook still answers", async (t) =>
     configured(mcp.url, { timeoutMs: 50 }).recall(personalScope("U1"), { actorId: "U1", report }),
   );
   release();
-  await settled(mcp, 1);
+  await settled(mcp);
   assert.equal(recallText(rows ?? []), "notebook fact");
   assert.deepEqual(external(outcomes), [{ outcome: "timed_out", code: undefined }]);
   assert.match(problems[0]?.detail ?? "", /timed out after \d+ms, so its results are missing/);
@@ -401,7 +396,7 @@ test("explicit writes record committed, pending and unknown with a stable UUID i
         : { content: [{ type: "text", text: JSON.stringify({ status: "pending" }) }] };
     },
   });
-  const memory = routedWithTimeout(mcp.url, 200);
+  const memory = routedWithTimeout(mcp.url, 2_000);
   const write = (facts: string[], turn?: string) =>
     writeFacts(
       memory,
@@ -427,7 +422,7 @@ test("explicit writes record committed, pending and unknown with a stable UUID i
   );
   const unknown = await write(["slow"], "run-1");
   release();
-  await settled(mcp, 7);
+  await settled(mcp);
   const refused = await write(["unlinked"], "run-1");
   const broken = await write(["broken"], "run-1");
   const rejected = await write(["rejected"], "run-1");
@@ -482,7 +477,7 @@ test("timeoutMs bounds reads, and a write slower than it still commits", async (
     { mode: "explicit" },
     "run-1",
   );
-  await settled(mcp, 2);
+  await settled(mcp);
 
   assert.deepEqual(external(read.outcomes), [{ outcome: "timed_out", code: undefined }]);
   assert.deepEqual(external(written.outcomes), [{ outcome: "committed", code: undefined }]);

@@ -1,3 +1,4 @@
+import { language, t } from "./i18n.js";
 import {
   addDays,
   dayBlocks,
@@ -18,12 +19,11 @@ import {
 
 const HOUR_PX = 48;
 const MORNING_HOUR = 8;
-const SHORT_MONTH = formatter({ month: "short" });
-const LONG_MONTH = formatter({ month: "long" });
+const LONG_MONTH_YEAR = formatter({ month: "long", year: "numeric" });
 const REPLIES = [
-  ["accepted", "Yes"],
-  ["declined", "No"],
-  ["tentative", "Maybe"],
+  ["accepted", t("Yes")],
+  ["declined", t("No")],
+  ["tentative", t("Maybe")],
 ];
 const ICONS = {
   chevronLeft: ['<path d="m15 18-6-6 6-6"/>'],
@@ -62,6 +62,11 @@ const ICONS = {
 const state = { anchor: startOfDay(new Date()), data: null, loading: false, problem: null, popover: null };
 let generation = 0;
 
+const LIST = new Intl.ListFormat(language, { style: "narrow" });
+
+document.documentElement.lang = language;
+document.title = t("Calendar");
+
 const theme = new URLSearchParams(location.search).get("theme");
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 const applyTheme = () =>
@@ -92,15 +97,20 @@ function icon(name, size) {
   return svg;
 }
 
+function failureText(resp, body) {
+  if (body.googleStatus) return t("Google Calendar answered {status}.", { status: body.googleStatus });
+  return body.message ? t(body.message) : t("Request failed ({status})", { status: resp.status });
+}
+
 async function call(path, init) {
   const resp = await fetch(path, { ...init, headers: { "content-type": "application/json" } });
   const body = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw Object.assign(new Error(body.message ?? `Request failed (${resp.status})`), { body });
+  if (!resp.ok) throw Object.assign(new Error(failureText(resp, body)), { body });
   return body;
 }
 
 function problemOf(cause) {
-  const message = cause.message || "Couldn't load your calendar.";
+  const message = cause.message || t("Couldn't load your calendar.");
   if (cause.body?.error === "not_connected") return { kind: "not_connected", message };
   if (cause.body?.reconnect) return { kind: "reconnect", message };
   return { kind: "error", message };
@@ -161,7 +171,7 @@ async function respond(status) {
   } catch (cause) {
     replaceEvent(optimistic, before);
     if (state.popover)
-      state.popover = { ...state.popover, busy: false, error: cause.message || "Couldn't send your reply." };
+      state.popover = { ...state.popover, busy: false, error: cause.message || t("Couldn't send your reply.") };
   }
   draw();
 }
@@ -173,13 +183,10 @@ function askHostToConnect() {
 function titleNodes() {
   const days = weekDays(state.anchor);
   const [first, last] = [days[0], days[6]];
-  if (first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear())
-    return [`${LONG_MONTH.format(first)} `, h("span", { class: "cal-year" }, String(first.getFullYear()))];
-  return [
-    first.getFullYear() === last.getFullYear()
-      ? `${SHORT_MONTH.format(first)} – ${SHORT_MONTH_YEAR.format(last)}`
-      : `${SHORT_MONTH_YEAR.format(first)} – ${SHORT_MONTH_YEAR.format(last)}`,
-  ];
+  if (first.getMonth() !== last.getMonth()) return [SHORT_MONTH_YEAR.formatRange(first, last)];
+  return LONG_MONTH_YEAR.formatToParts(first).map(({ type, value }) =>
+    type === "year" ? h("span", { class: "cal-year" }, value) : value,
+  );
 }
 
 function zoneLabel() {
@@ -217,7 +224,7 @@ function onEventClick(event) {
 
 const embedded = window.parent !== window;
 const isToday = (day) => startOfDay(day).getTime() === startOfDay(new Date()).getTime();
-const titleOf = (event) => event.title || "(No title)";
+const titleOf = (event) => event.title || t("(No title)");
 
 function toolbar() {
   const quiet = state.data && !state.loading && !state.data.events.length;
@@ -232,8 +239,8 @@ function toolbar() {
     h(
       "div",
       { class: "pane-head-actions" },
-      quiet && h("span", { class: "cal-quiet" }, "Nothing scheduled this week"),
-      h("button", { class: "btn", type: "button", onclick: () => go(new Date()) }, "Today"),
+      quiet && h("span", { class: "cal-quiet" }, t("Nothing scheduled this week")),
+      h("button", { class: "btn", type: "button", onclick: () => go(new Date()) }, t("Today")),
       h(
         "span",
         { class: "cal-steppers" },
@@ -242,14 +249,19 @@ function toolbar() {
           {
             class: "icon-btn",
             type: "button",
-            "aria-label": "Previous week",
+            "aria-label": t("Previous week"),
             onclick: () => go(addDays(state.anchor, -7)),
           },
           icon("chevronLeft", 16),
         ),
         h(
           "button",
-          { class: "icon-btn", type: "button", "aria-label": "Next week", onclick: () => go(addDays(state.anchor, 7)) },
+          {
+            class: "icon-btn",
+            type: "button",
+            "aria-label": t("Next week"),
+            onclick: () => go(addDays(state.anchor, 7)),
+          },
           icon("chevronRight", 16),
         ),
       ),
@@ -263,21 +275,23 @@ function connectCard(problem) {
     "div",
     { class: "cal-connect" },
     h("span", { class: "cal-connect-icon" }, icon("calendar", 22)),
-    h("h2", {}, reconnect ? "Reconnect Google Calendar" : "Connect Google Calendar"),
+    h("h2", {}, t(reconnect ? "Reconnect Google Calendar" : "Connect Google Calendar")),
     h(
       "p",
       {},
-      reconnect
-        ? "Google stopped accepting QM's access to your calendar. Sign in again to see your schedule."
-        : "See your schedule here and answer invitations without leaving QM.",
+      t(
+        reconnect
+          ? "Google stopped accepting access to your calendar. Sign in again to see your schedule."
+          : "See your schedule and answer invitations here.",
+      ),
     ),
     embedded
       ? h(
           "button",
           { class: "btn primary", type: "button", onclick: askHostToConnect },
-          `${reconnect ? "Reconnect" : "Connect"} Google`,
+          t(reconnect ? "Reconnect Google" : "Connect Google"),
         )
-      : h("p", { class: "cal-connect-detail" }, "Open the Calendar tab in QM to connect Google."),
+      : h("p", { class: "cal-connect-detail" }, t("Open the Calendar tab to connect Google.")),
   );
 }
 
@@ -321,7 +335,7 @@ function allDayRow(bars) {
   return h(
     "div",
     { class: "cal-allday" },
-    h("div", { class: "cal-gutter cal-allday-label" }, "All day"),
+    h("div", { class: "cal-gutter cal-allday-label" }, t("All day")),
     h("div", { class: "cal-allday-lanes", style: `--lanes:${Math.max(1, lanes)}` }, bars.map(bar)),
   );
 }
@@ -397,9 +411,9 @@ function descriptionText(raw) {
 }
 
 function statusMark(status) {
-  if (status === "accepted") return h("span", { class: "cal-rsvp-mark is-yes", title: "Going" }, icon("check", 9));
-  if (status === "declined") return h("span", { class: "cal-rsvp-mark is-no", title: "Not going" }, icon("x", 9));
-  if (status === "tentative") return h("span", { class: "cal-rsvp-mark is-maybe", title: "Maybe" }, icon("help", 9));
+  if (status === "accepted") return h("span", { class: "cal-rsvp-mark is-yes", title: t("Going") }, icon("check", 9));
+  if (status === "declined") return h("span", { class: "cal-rsvp-mark is-no", title: t("Not going") }, icon("x", 9));
+  if (status === "tentative") return h("span", { class: "cal-rsvp-mark is-maybe", title: t("Maybe") }, icon("help", 9));
   return null;
 }
 
@@ -418,10 +432,10 @@ function guests(event) {
   if (!event.attendees.length) return null;
   const count = (status) => event.attendees.filter((person) => person.responseStatus === status).length;
   const summary = [
-    count("accepted") && `${count("accepted")} yes`,
-    count("declined") && `${count("declined")} no`,
-    count("tentative") && `${count("tentative")} maybe`,
-    count("needsAction") && `${count("needsAction")} awaiting`,
+    count("accepted") && t("{count} yes", { count: count("accepted") }),
+    count("declined") && t("{count} no", { count: count("declined") }),
+    count("tentative") && t("{count} maybe", { count: count("tentative") }),
+    count("needsAction") && t("{count} awaiting", { count: count("needsAction") }),
   ].filter(Boolean);
   return h(
     "div",
@@ -430,8 +444,12 @@ function guests(event) {
     h(
       "div",
       { class: "cal-pop-guests" },
-      h("div", {}, `${event.attendees.length} ${event.attendees.length === 1 ? "guest" : "guests"}`),
-      h("div", { class: "cal-pop-muted" }, summary.join(", ")),
+      h(
+        "div",
+        {},
+        t(event.attendees.length === 1 ? "{count} guest" : "{count} guests", { count: event.attendees.length }),
+      ),
+      h("div", { class: "cal-pop-muted" }, LIST.format(summary)),
       h(
         "ul",
         {},
@@ -448,8 +466,12 @@ function guests(event) {
             h(
               "span",
               { class: "cal-guest-name" },
-              h("span", {}, `${person.name || person.email}${person.self ? " (you)" : ""}`),
-              person.organizer && h("span", { class: "cal-pop-muted" }, "Organizer"),
+              h(
+                "span",
+                {},
+                person.self ? t("{name} (you)", { name: person.name || person.email }) : person.name || person.email,
+              ),
+              person.organizer && h("span", { class: "cal-pop-muted" }, t("Organizer")),
             ),
           ),
         ),
@@ -485,14 +507,14 @@ function popover(pop) {
             class: "icon-btn subtle",
             href: event.htmlLink,
             ...external,
-            "aria-label": "Open in Google Calendar",
-            title: "Open in Google Calendar",
+            "aria-label": t("Open in Google Calendar"),
+            title: t("Open in Google Calendar"),
           },
           icon("arrowUpRight", 15),
         ),
       h(
         "button",
-        { class: "icon-btn subtle", type: "button", "aria-label": "Close", title: "Close", onclick: close },
+        { class: "icon-btn subtle", type: "button", "aria-label": t("Close"), title: t("Close"), onclick: close },
         icon("x", 15),
       ),
     ),
@@ -512,7 +534,7 @@ function popover(pop) {
         "a",
         { class: "btn primary cal-meet", href: event.meetUrl, ...external },
         icon("video", 14),
-        h("span", {}, "Join with Google Meet"),
+        h("span", {}, t("Join with Google Meet")),
       ),
     event.location &&
       h(
@@ -535,10 +557,10 @@ function popover(pop) {
       h(
         "div",
         { class: "cal-pop-foot" },
-        h("span", {}, "Going?"),
+        h("span", {}, t("Going?")),
         h(
           "div",
-          { class: "cron-segments cal-rsvp", role: "radiogroup", "aria-label": "Your response" },
+          { class: "cron-segments cal-rsvp", role: "radiogroup", "aria-label": t("Your response") },
           REPLIES.map(([status, label]) =>
             h(
               "button",
@@ -574,7 +596,7 @@ function page() {
   const problem = state.problem;
   if (problem && problem.kind !== "error")
     return [
-      !embedded && h("div", { class: "pane-head" }, h("h1", { class: "pane-title" }, "Calendar")),
+      !embedded && h("div", { class: "pane-head" }, h("h1", { class: "pane-title" }, t("Calendar"))),
       connectCard(problem),
     ];
   return [
@@ -587,7 +609,7 @@ function page() {
           "div",
           { class: "inbox-notice cal-notice", role: "alert" },
           h("span", {}, problem.message),
-          h("button", { class: "btn", type: "button", onclick: () => void load() }, "Retry"),
+          h("button", { class: "btn", type: "button", onclick: () => void load() }, t("Retry")),
         ),
       grid(),
     ),

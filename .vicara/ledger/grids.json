@@ -60969,11 +60969,6 @@
                     "to": 168
                   },
                   {
-                    "file": "src/runs/retry-delay.ts",
-                    "from": 1,
-                    "to": 4
-                  },
-                  {
                     "file": "src/runs/postgres-run-store.ts",
                     "from": 106,
                     "to": 106
@@ -66481,12 +66476,12 @@
                 "verdict": "断",
                 "evidence": [
                   {
-                    "file": "src/config.ts",
-                    "from": 637,
-                    "to": 637
+                    "file": "src/wiring.ts",
+                    "from": 2629,
+                    "to": 2629
                   }
                 ],
-                "text": "画面なし。`PI_JUDGE_MODEL` だけ（`config.ts:637`）【確】"
+                "text": "画面なし。補助のモデル（`utilityModelId`）を使う（`wiring.ts:2629`）【確】"
               }
             }
           },

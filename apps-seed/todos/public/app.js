@@ -1,3 +1,9 @@
+import { language, t } from "./i18n.js";
+
+document.documentElement.lang = language;
+document.title = t("To-dos");
+document.querySelector("h1").textContent = t("Let's take things off your plate");
+
 const theme = new URLSearchParams(location.search).get("theme");
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 const applyTheme = () =>
@@ -27,11 +33,11 @@ function row(todo) {
       <span class="todo-source"></span>
       <span class="todo-go">${ARROW}</span>
     </button>
-    <button type="button" class="todo-dismiss" title="Dismiss">${CLOSE}</button>`;
+    <button type="button" class="todo-dismiss" title="${t("Dismiss")}">${CLOSE}</button>`;
   item.querySelector(".todo-icon").textContent = todo.icon;
   item.querySelector(".todo-title").textContent = todo.title;
-  item.querySelector(".todo-source").textContent = `from ${todo.source}`;
-  item.querySelector(".todo-dismiss").setAttribute("aria-label", `Dismiss: ${todo.title}`);
+  item.querySelector(".todo-source").textContent = t("from {source}", { source: todo.source });
+  item.querySelector(".todo-dismiss").setAttribute("aria-label", t("Dismiss: {title}", { title: todo.title }));
   item.querySelector(".todo").addEventListener("click", () => ask({ type: "qm:todo-open", id: todo.id }));
   item.querySelector(".todo-dismiss").addEventListener("click", () => {
     todos = todos.filter((candidate) => candidate.id !== todo.id);
@@ -43,9 +49,9 @@ function row(todo) {
 
 function draw(pending) {
   list.replaceChildren(...(todos ?? []).map(row));
-  if (!framed) status.textContent = "Open To-dos from QM's sidebar to see what's waiting on you.";
-  else if (todos === null || (pending && !todos.length)) status.textContent = "Looking across your conversations…";
-  else status.textContent = todos.length ? "" : "Nothing is waiting on you.";
+  if (!framed) status.textContent = t("Open To-dos from the sidebar to see what's waiting on you.");
+  else if (todos === null || (pending && !todos.length)) status.textContent = t("Looking across your conversations…");
+  else status.textContent = todos.length ? "" : t("Nothing is waiting on you.");
 }
 
 window.addEventListener("message", (event) => {

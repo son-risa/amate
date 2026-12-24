@@ -70,7 +70,13 @@ export function brokerClient({ apiUrl, token, fetchImpl = fetch }) {
     if (envelope.status === 404)
       throw new CalendarError(404, "calendar_unavailable", "That event no longer exists.", {}, google);
     if (envelope.status < 200 || envelope.status >= 300)
-      throw new CalendarError(502, "calendar_unavailable", `Google Calendar answered ${envelope.status}.`, {}, google);
+      throw new CalendarError(
+        502,
+        "calendar_unavailable",
+        `Google Calendar answered ${envelope.status}.`,
+        { googleStatus: envelope.status },
+        google,
+      );
     return envelope.body ? JSON.parse(envelope.body) : {};
   };
 }
