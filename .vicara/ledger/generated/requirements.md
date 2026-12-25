@@ -26,7 +26,7 @@
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 93（上流 38、AMATE 55）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 109（上流 54、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 21（上流 9、AMATE 12）
 
 ## 要件
@@ -2138,6 +2138,44 @@
     - PRM-1586 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない（AMATE）—— 変異 1 本
       - 検査 TST-3962 `cli/test/fly-secrets.test.ts` `fly secrets push stages nothing when a required secret has no value to prompt for`
       - 検査 TST-3968 `cli/test/fly-secrets.test.ts`
+    - PRM-1588 Fly の動作点検は、本体と通信の見張りの機械の様子を尋ね、公開の住所では /healthz を尋ねる。報告を切ると、点検が通ったときに何も表示しない（上流）—— 変異 2 本
+      - 検査 TST-3970 `cli/test/fly-live.test.ts` `fly live check requires deployed machines and a healthy public endpoint`
+    - PRM-1589 Fly の動作点検は、別の組織の印を持つ本体の機械を断り、その機械では保管庫の試しをしない（上流）—— 変異 2 本
+      - 検査 TST-3971 `cli/test/fly-live.test.ts` `fly live readiness rejects the wrong organization identity, region, and rendered env`
+    - PRM-1590 Fly の動作点検は、本体の機械が違う地域にあれば両方の地域の名を、設定が構成と違えばその設定の名を挙げて断る（上流）—— 変異 2 本
+      - 検査 TST-3972 `cli/test/fly-live.test.ts` `fly live readiness rejects the wrong region after deployment identity matches`
+      - 検査 TST-3973 `cli/test/fly-live.test.ts` `fly live readiness rejects rendered environment drift after identity and region match`
+    - PRM-1591 Fly の動作点検は、公開の住所が答えていても、本体の機械が止まっているか 1 台も無ければ失敗する（上流）—— 変異 2 本
+      - 検査 TST-3974 `cli/test/fly-live.test.ts` `fly live check rejects stopped workloads even when the public endpoint responds`
+      - 検査 TST-3975 `cli/test/fly-live.test.ts` `fly live check rejects a configured workload with no deployed machine`
+    - PRM-1592 Fly の動作点検は、プラグインの健康の確かめも尋ね、通っていなければそのアプリの名を挙げて失敗する（上流）—— 変異 2 本
+      - 検査 TST-3976 `cli/test/fly-live.test.ts` `fly live readiness requires the generated TCP check for plugins`
+      - 検査 TST-3977 `cli/test/fly-live.test.ts` `fly live readiness rejects a plugin whose TCP check is not passing`
+    - PRM-1593 保管庫に S3 を使う構成では、本体での保管庫の試しが失敗すると、Fly の動作点検は原因を示して失敗する（上流）—— 変異 1 本
+      - 検査 TST-3978 `cli/test/fly-live.test.ts` `fly live readiness fails when core cannot round-trip durable object storage`
+    - PRM-1594 本体のイメージを要約値で固定した構成では、Fly の動作点検は、違う要約値で動く機械を断る。札の名で起こした機械は、Fly がその札に固定した要約値を返せば通る（上流）—— 変異 2 本
+      - 検査 TST-3979 `cli/test/fly-live.test.ts` `fly live readiness rejects a healthy machine on the wrong configured image digest`
+      - 検査 TST-3980 `cli/test/fly-live.test.ts` `fly live readiness resolves deployment tags to their immutable image digest`
+    - PRM-1595 Render の動作点検は、本体のサービスの持ち主が違うとき、API の住所がサービスと合わないとき、内部の名が正しくないときに断り、どの場合も試しの仕事を始めない（上流）—— 変異 3 本
+      - 検査 TST-3981 `cli/test/render-live-checks.test.ts` `Render live checks reject foreign resources and stale URLs before starting a canary`
+    - PRM-1596 試しの仕事が失敗か取り消しで終わると、Render の動作点検は、仕事の名と記録の読み方を挙げて失敗し、取り消しは送らない（上流）—— 変異 2 本
+      - 検査 TST-3982 `cli/test/render-live-checks.test.ts` `Render live checks fail on failed and canceled canaries and identify their logs`
+    - PRM-1597 Render の動作点検は、期限（エラーは 20 分と伝える）が来ても試しの仕事が動いているか、様子を尋ねるのに失敗すると、失敗して仕事を 1 回取り消す。尋ねるのに失敗した後の取り消しも失敗すれば、エラーでそう伝える（上流）—— 変異 3 本
+      - 検査 TST-3983 `cli/test/render-live-checks.test.ts` `Render live checks cancel a job that exceeds the deadline`
+      - 検査 TST-3984 `cli/test/render-live-checks.test.ts` `Render live checks cancel after a polling failure and report cleanup failures`
+    - PRM-1598 AWS では、通信の見張りは TCP の 48080 番で受け、いつも要る秘密は CAPABILITY_SECRET と CORE_SIGNING_SECRET の 2 つである。本体へは API の住所で、それが無ければ公開の住所でつなぐ（上流）—— 変異 1 本
+      - 検査 TST-3985 `cli/test/egress-proxy.test.ts` `AWS runs the egress proxy as plain TCP with the keys it verifies and relays with`
+    - PRM-1599 AWS の通信の見張りの健康の確かめは、Envoy の管理の口が無い間と、Envoy が準備できていないと答える間は通らない。判定の部品が受け付けていて、Envoy が準備できたと答えれば通る（上流）—— 変異 1 本
+      - 検査 TST-3986 `cli/test/egress-proxy.test.ts` `the AWS proxy health check passes only while the decision service listens and Envoy reports ready`
+    - PRM-1600 本体が公開の入口を持つ前の古い AWS のひな型で Terraform の値を求めると、CLI は、ひな型が古いというエラーで止まる（上流）—— 変異 1 本
+      - 検査 TST-3987 `cli/test/egress-proxy.test.ts` `a vendored AWS scaffold without the proxy load balancer refuses the egress proxy`
+    - PRM-1601 AWS の道の点検は、プラグインの実際の規則が、宣言した道の代わりにそれより広い道に当たるとき、また blue/green でプラグインの規則が本体の後ろにあるときに失敗する（上流）—— 変異 2 本
+      - 検査 TST-3988 `cli/test/aws-public-paths.test.ts` `public plugin cannot sit behind core's blue/green front-door route`
+      - 検査 TST-3989 `cli/test/aws-public-paths.test.ts` `public plugin live routing cannot broaden declared paths`
+    - PRM-1602 AWS の道の点検は、通信の見張りが自分の負荷分散器を持つのを許し、ほかの内部のサービスがつながっていれば、その名を挙げて失敗する（上流）—— 変異 2 本
+      - 検査 TST-3990 `cli/test/aws-public-paths.test.ts` `the egress proxy may sit behind its own load balancer while other private services may not`
+    - PRM-1603 ほかの配備と共有しない負荷分散器では、AWS の道の点検は、qm:operator-managed の印が付いた規則とその行き先を外して見る。その印の無い余分な規則や、印の付いた規則の行き先でない余分な行き先の組があれば失敗する（上流）—— 変異 1 本
+      - 検査 TST-3991 `cli/test/aws-public-paths.test.ts` `routing leaves out only listener rules tagged as operator-managed`
   - **REQ-154 使われ方の計測（画面と AI の使われ方を、PostHog に送って数える）**（上流）
     - 面: `env:WEB_UI_ANALYTICS`
     - PRM-451 利用の分析の鍵がなければ、core は分析を送らない。鍵があれば、app の公開と人の会話の返信の終わりを、決まったイベントのフィールドの横に会社・人・重複排除の印だけを運び、返信や app の文は載せずに報告し、リダイレクトを断り、送信に失敗しても公開や返信を失敗させず、自動化・AI どうし・停止・未完了・抑止された実行、再試行される失敗、実行がまだ続いているあいだの古いリースでの完了には何も送らない（上流、retired）—— 変異 0 本

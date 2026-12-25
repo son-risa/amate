@@ -11151,5 +11151,149 @@
     "state": "current",
     "operations": ["A-449"],
     "settings": ["S-295"]
+  },
+  "PRM-1588": {
+    "name": "The Fly live check asks for the state of core's and the egress proxy's machines, and asks for /healthz at the public address. With reporting off, a check that passes prints nothing",
+    "ja": "Fly の動作点検は、本体と通信の見張りの機械の様子を尋ね、公開の住所では /healthz を尋ねる。報告を切ると、点検が通ったときに何も表示しない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1589": {
+    "name": "The Fly live check refuses a core machine that carries another organization's identity, and does not run the storage probe on it",
+    "ja": "Fly の動作点検は、別の組織の印を持つ本体の機械を断り、その機械では保管庫の試しをしない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1590": {
+    "name": "The Fly live check refuses a core machine in another region, naming both regions, and one whose setting differs from the configuration, naming the setting",
+    "ja": "Fly の動作点検は、本体の機械が違う地域にあれば両方の地域の名を、設定が構成と違えばその設定の名を挙げて断る",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1591": {
+    "name": "The Fly live check fails when core's machine is stopped or core has no machine, even though the public address answers",
+    "ja": "Fly の動作点検は、公開の住所が答えていても、本体の機械が止まっているか 1 台も無ければ失敗する",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1592": {
+    "name": "The Fly live check asks for a plugin's own health checks, and fails naming the plugin's app when one is not passing",
+    "ja": "Fly の動作点検は、プラグインの健康の確かめも尋ね、通っていなければそのアプリの名を挙げて失敗する",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1593": {
+    "name": "With an S3 store configured, the Fly live check fails when the storage probe on core fails, and shows the cause",
+    "ja": "保管庫に S3 を使う構成では、本体での保管庫の試しが失敗すると、Fly の動作点検は原因を示して失敗する",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1594": {
+    "name": "When core's image is pinned to a digest, the Fly live check refuses a machine running another digest. A machine started from a tag passes when Fly reports the pinned digest for that tag",
+    "ja": "本体のイメージを要約値で固定した構成では、Fly の動作点検は、違う要約値で動く機械を断る。札の名で起こした機械は、Fly がその札に固定した要約値を返せば通る",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1595": {
+    "name": "The Render live check refuses a core service of another owner, an API address that does not match the service, and an invalid private host name, and starts no trial job in any of the three cases",
+    "ja": "Render の動作点検は、本体のサービスの持ち主が違うとき、API の住所がサービスと合わないとき、内部の名が正しくないときに断り、どの場合も試しの仕事を始めない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1596": {
+    "name": "When the trial job ends as failed or canceled, the Render live check fails, names the job and how to read its logs, and sends no cancel request",
+    "ja": "試しの仕事が失敗か取り消しで終わると、Render の動作点検は、仕事の名と記録の読み方を挙げて失敗し、取り消しは送らない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1597": {
+    "name": "The Render live check fails and cancels the trial job once when the job is still running at the deadline, which the error gives as 20 minutes, or when asking for its state fails. If the cancel after a failed question fails too, the error says so",
+    "ja": "Render の動作点検は、期限（エラーは 20 分と伝える）が来ても試しの仕事が動いているか、様子を尋ねるのに失敗すると、失敗して仕事を 1 回取り消す。尋ねるのに失敗した後の取り消しも失敗すれば、エラーでそう伝える",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1598": {
+    "name": "On AWS the egress proxy listens on plain TCP port 48080, and the secrets it always needs are CAPABILITY_SECRET and CORE_SIGNING_SECRET. It reaches core at the API address, or at the public address when no API address is set",
+    "ja": "AWS では、通信の見張りは TCP の 48080 番で受け、いつも要る秘密は CAPABILITY_SECRET と CORE_SIGNING_SECRET の 2 つである。本体へは API の住所で、それが無ければ公開の住所でつなぐ",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1599": {
+    "name": "The health check of the AWS egress proxy fails while Envoy's admin socket is missing and while Envoy reports not ready. It passes when the decision service listens and Envoy reports ready",
+    "ja": "AWS の通信の見張りの健康の確かめは、Envoy の管理の口が無い間と、Envoy が準備できていないと答える間は通らない。判定の部品が受け付けていて、Envoy が準備できたと答えれば通る",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1600": {
+    "name": "Asked for the Terraform variables of an AWS scaffold that is older than core serving the public front door, the CLI stops with an error that says so",
+    "ja": "本体が公開の入口を持つ前の古い AWS のひな型で Terraform の値を求めると、CLI は、ひな型が古いというエラーで止まる",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1601": {
+    "name": "The AWS routing check fails when a plugin's live rule matches a wider path in place of the declared one, and, with blue/green, when the plugin's rule comes after core's",
+    "ja": "AWS の道の点検は、プラグインの実際の規則が、宣言した道の代わりにそれより広い道に当たるとき、また blue/green でプラグインの規則が本体の後ろにあるときに失敗する",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1602": {
+    "name": "The AWS routing check allows the egress proxy a load balancer of its own, and fails naming any other private service attached to one",
+    "ja": "AWS の道の点検は、通信の見張りが自分の負荷分散器を持つのを許し、ほかの内部のサービスがつながっていれば、その名を挙げて失敗する",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1603": {
+    "name": "On a load balancer that is not shared with other deployments, the AWS routing check leaves out a listener rule tagged qm:operator-managed and its target. It fails for an extra rule without that tag, and for an extra target group that no tagged rule sends to",
+    "ja": "ほかの配備と共有しない負荷分散器では、AWS の道の点検は、qm:operator-managed の印が付いた規則とその行き先を外して見る。その印の無い余分な規則や、印の付いた規則の行き先でない余分な行き先の組があれば失敗する",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
