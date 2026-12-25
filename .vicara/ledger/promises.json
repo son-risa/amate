@@ -12081,8 +12081,8 @@
     "settings": ["S-193", "S-574"]
   },
   "PRM-1691": {
-    "name": "When core asks whether open sharing holds between a person and a channel, the answer is yes only while the person is a member of the channel and none of the organization, the person and the channel is isolated. Each look reads the settings and the membership again. A personal scope is never such a room, not even the person's own",
-    "ja": "ある人とチャンネルのあいだで共有が開いているかを本体が確かめるとき、答えがはいになるのは、その人がそのチャンネルにいて、組織・その人・チャンネルのどれも isolated でないあいだだけ。設定と、チャンネルにいるかどうかは、確かめるたびに読み直す。個人の範囲は、その人自身の物でも、この部屋としては数えない",
+    "name": "When core asks whether open sharing holds between a person and a channel, the answer is yes only while the person counts as a member of the channel and none of the organization, the person and the channel is isolated. Each look reads the settings again. A personal scope is never such a room, not even the person's own",
+    "ja": "ある人とチャンネルのあいだで共有が開いているかを本体が確かめるとき、答えがはいになるのは、その人がそのチャンネルにいると見なされ、組織・その人・チャンネルのどれも isolated でないあいだだけ。設定は、確かめるたびに読み直す。個人の範囲は、その人自身の物でも、この部屋としては数えない",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -12099,8 +12099,8 @@
     "settings": []
   },
   "PRM-1693": {
-    "name": "In a turn in the DM of an internal person whose sharing is open, open sharing adds the rooms of the conversations the person was in, those with the latest activity first and 25 at most. It leaves out the rooms the person is no longer in and the rooms that chose isolated. It asks for 100 conversations and checks no more than 100, even when it is given more and the person is in none of the rooms",
-    "ja": "共有が開いている組織の中の人の DM での回に、この共有で足されるのは、その人が加わった会話の部屋で、動きの新しい順に 25 まで。その人がもういない部屋と、isolated を選んだ部屋は外す。会話は 100 件を求め、もっと多く渡されても、その人がどの部屋にもいなくても、確かめるのは 100 件まで",
+    "name": "In a turn that runs with a person's authority in the DM of an internal person whose sharing is open, open sharing adds the rooms of the conversations the person was in, those with the latest activity first and 25 at most. It leaves out the rooms the person is no longer in and the rooms that chose isolated. It asks for 100 conversations and checks no more than 100, even when it is given more and the person is in none of the rooms",
+    "ja": "共有が開いている組織の中の人の DM で、人の権限で動く回に、この共有で足されるのは、その人が加わった会話の部屋で、動きの新しい順に 25 まで。その人がもういない部屋と、isolated を選んだ部屋は外す。会話は 100 件を求め、もっと多く渡されても、その人がどの部屋にもいなくても、確かめるのは 100 件まで",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -12108,8 +12108,8 @@
     "settings": []
   },
   "PRM-1694": {
-    "name": "When core checks whether an active person is in a channel, it looks both for the id it was given and for the Slack id the directory has for that person. When the directory knows no such person and the channel does not list the id, the person is not in it. A personal scope is not a room anyone is in",
-    "ja": "停止されていない人がチャンネルにいるかを本体が確かめるときは、渡された id と、名簿にあるその人の Slack の id の両方で探す。名簿にその人がおらず、チャンネルにもその id が無ければ、いないと答える。個人の範囲は、誰かがいる部屋とは見なさない",
+    "name": "When core checks for open sharing whether an active person is in a channel, it looks both for the id it was given and for the Slack id the directory has for that person. When the directory knows no such person and the channel does not list the id, the person is not in it. A personal scope is not a room anyone is in",
+    "ja": "開いた共有のために、停止されていない人がチャンネルにいるかを本体が確かめるときは、渡された id と、名簿にあるその人の Slack の id の両方で探す。名簿にその人がおらず、チャンネルにもその id が無ければ、いないと答える。個人の範囲は、誰かがいる部屋とは見なさない",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -12144,8 +12144,8 @@
     "settings": []
   },
   "PRM-1698": {
-    "name": "For a DM and for a group DM, the rule that picks who may read a file registered in a turn picks nobody besides the owner, also when the group DM comes as a channel that is not private",
-    "ja": "DM とグループ DM では、回の中で登録したファイルを誰が読めるかを選ぶ決まりは、持ち主のほかに誰も選ばない。グループ DM が、非公開でないチャンネルの形で来たときも同じ",
+    "name": "For a DM and for a group DM, the rule that picks who may read a file registered in a turn answers that it is for the owner only, also when the group DM comes as a channel that is not private. For a DM it names nobody else",
+    "ja": "DM とグループ DM では、回の中で登録したファイルを誰が読めるかを選ぶ決まりは、持ち主だけと答える。グループ DM が、非公開でないチャンネルの形で来たときも同じ。DM では、ほかの相手を 1 人も挙げない",
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
@@ -12153,8 +12153,8 @@
     "settings": []
   },
   "PRM-1699": {
-    "name": "When it is not known whether a channel is private, or who is in a private channel, the rule that picks who may read a file registered in a turn picks nobody besides the owner and marks its answer as incomplete",
-    "ja": "チャンネルが非公開かどうかがわからないときと、非公開のチャンネルに誰がいるかがわからないとき、回の中で登録したファイルを誰が読めるかを選ぶ決まりは、持ち主のほかに誰も選ばず、答えに、揃っていないという印を付ける",
+    "name": "When it is not known whether a channel is private, or who is in a private channel, the rule that picks who may read a file registered in a turn answers that it is for the owner only and marks its answer as incomplete",
+    "ja": "チャンネルが非公開かどうかがわからないときと、非公開のチャンネルに誰がいるかがわからないとき、回の中で登録したファイルを誰が読めるかを選ぶ決まりは、持ち主だけと答え、答えに、揃っていないという印を付ける",
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
@@ -12180,8 +12180,8 @@
     "settings": []
   },
   "PRM-1702": {
-    "name": "A file shared with a person is offered to that person as shared/ followed by its name, and a file shared with the organization is offered in a channel conversation of two internal people. Taking back a share takes it away whichever permission it gives",
-    "ja": "ある人に分けたファイルは、その人に shared/ の後に名前を付けた道で出る。組織に分けたファイルは、組織の中の人 2 人のチャンネルの会話で出る。分けるのをやめると、与えていた権限がどれでも、なくなる",
+    "name": "A file shared with the organization is offered in a channel conversation of two internal people. Taking back a share takes it away whichever permission it gives",
+    "ja": "組織に分けたファイルは、組織の中の人 2 人のチャンネルの会話で出る。分けるのをやめると、与えていた権限がどれでも、なくなる",
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
@@ -12207,8 +12207,8 @@
     "settings": []
   },
   "PRM-1705": {
-    "name": "A signed request between AMATE's services is taken while its time is no more than five minutes from now, before or after, five minutes itself included, and is refused as stale after that. Where used requests are checked, one used before is refused as a duplicate for all of that time, also when it was signed for five minutes ahead and comes back more than nine minutes later",
-    "ja": "AMATE の部分どうしの署名つきの求めは、その時刻と今との差が、前でも後でも 5 分以内（ちょうど 5 分を含む）のあいだ受け入れ、それを過ぎると古いとして断る。もう使われた物と照らす所では、1 度使った求めは、そのあいだずっと重なりとして断る。5 分先の時刻で署名した物が 9 分あまり後にまた来たときも同じ",
+    "name": "A signed request between AMATE's services is taken when its time is up to five minutes ahead, five minutes itself included, and is refused as stale once more than five minutes have passed since its time. Where used requests are checked, one used before is refused as a duplicate when it comes back exactly five minutes after its time, and also when it was signed for five minutes ahead and comes back more than nine minutes later",
+    "ja": "AMATE の部分どうしの署名つきの求めは、その時刻が 5 分先まで（ちょうど 5 分を含む）なら受け入れ、その時刻から 5 分を過ぎると古いとして断る。もう使われた物と照らす所では、1 度使った求めが、その時刻からちょうど 5 分後にまた来ても、5 分先の時刻で署名した物が 9 分あまり後にまた来ても、重なりとして断る",
     "requirement": "REQ-81",
     "origin": "upstream",
     "state": "current",

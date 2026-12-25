@@ -16928,7 +16928,7 @@
     "file": "test/postgres-grant-store.test.ts",
     "name": "pg-backed AclStore: owner-only grant, dedup, permission-agnostic revoke, handle surfacing",
     "runner": "core:postgres-grant-store",
-    "promises": ["PRM-1702"]
+    "promises": ["PRM-1657", "PRM-1702"]
   },
   "TST-4145": {
     "file": "test/source-auth.test.ts",

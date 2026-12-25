@@ -48030,18 +48030,6 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "shared-file-path-by-id",
-    "file": "src/acl/acl-store.ts",
-    "find": "handlePath: `shared/${file.name}`",
-    "replace": "handlePath: `shared/${file.id}`",
-    "expect_red": ["TST-4144"],
-    "runner": "core:postgres-grant-store",
-    "promise": "PRM-1702",
-    "aim": "the path has the id",
-    "why": "a shared file cannot be found by its name",
-    "by": "hand, 2026-12-26"
-  },
-  {
     "id": "organization-share-not-offered",
     "file": "src/acl/acl-store.ts",
     "find": ".filter((g) => isFileGrant(g) && reaches(g)),\n      );",
