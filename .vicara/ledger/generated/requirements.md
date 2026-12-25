@@ -1234,7 +1234,7 @@
     - 検査 TST-4025 `test/team-artifact-manage.test.ts` `without a team store, team-owned artifacts stay unmanageable (fails closed)`
   - PRM-1643 番号を自分で決めていない配備では、Superserve のサンドボックスの設定を版ごとに表す番号は、組織ごとではなく配備の全体で数える。どの組織の仕事でも、同じ版なら同じ番号になる（上流）—— 変異 1 本
     - 検査 TST-4058 `test/process-level-stores.test.ts` `resolves the same sandbox configuration generation under every tenant`
-  - PRM-1774 AI が作業場から名指ししたファイルは、名前と中身をそのままに、便の文と一緒に届く。それぞれの写しは、保存されたファイルにも残る。ファイルを名指ししない便には何も付かない（上流）—— 変異 4 本
+  - PRM-1774 AI が作業場から名指ししたファイルは、中身をそのままに、便の文と一緒に届く。それぞれの写しは、保存されたファイルにも残る。ファイルを名指ししない便には何も付かない（上流）—— 変異 4 本
     - 検査 TST-4233 `test/reach-files.test.ts` `composes named workspace files into the delivery as attachments (the silent-drop bug)`
     - 検査 TST-4234 `test/reach-files.test.ts` `a plain text-only reach still works unchanged`
     - 検査 TST-4235 `test/reach-files.test.ts` `a delivery composed in one scope carries text AND attachments into another (person-keyed parity, §10)`
@@ -1680,7 +1680,7 @@
     - PRM-1778 汎用のチャット連携でつないだ chat アプリでは、AI がいまの会話の投稿を書き直せるのは、返事が書きながら表示される回だけ。Web の会話では書き直せない（上流）—— 変異 2 本
       - 検査 TST-4242 `test/reach-edit.test.ts` `with no target, edits in this conversation on another chat surface only during a live-reply turn`
       - 検査 TST-4243 `test/reach-edit.test.ts` `refuses an edit outside a chat surface`
-    - PRM-1779 Slack の投稿の書き直しと消しは、会話がどのアプリを使っていても、その投稿を出した Slack アプリを通す。投稿の記録が本体に無ければ、会話のアプリを通し、AI がチャンネルを名指ししたときは共用のアプリを通す（上流）—— 変異 4 本
+    - PRM-1779 Slack の投稿の書き直しと消しは、会話がどのアプリを使っていても、その投稿を出した Slack アプリを通す。投稿の記録が本体に無ければ、会話のアプリを通し、ペルソナの付いていない会話で AI がチャンネルを名指ししたときは共用のアプリを通す（上流）—— 変異 4 本
       - 検査 TST-4244 `test/reach-edit.test.ts` `sends an edit or delete through the app that posted the message, whichever app this conversation names`
     - PRM-1780 投稿を書き直す頼みは、新しい文が無いとき、投稿の Slack の時刻印が無いか形が違うとき、消し・リアクション・スレッドの指定と一緒のとき、場所に人を名指ししたときに断る（上流）—— 変異 5 本
       - 検査 TST-4245 `test/reach-edit.test.ts` `rejects malformed or conflicting edits`
