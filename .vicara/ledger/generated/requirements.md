@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 127（上流 48、AMATE 79）
+- L1 REQ-42 AI と会話する: 区分 15、約束 141（上流 62、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
@@ -856,6 +856,42 @@
     - 検査 TST-4205 `test/side-chat-context.test.ts` `parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn`
   - PRM-1749 横の会話の便は、大きさの上限に収まるなら、何通あっても全部 AI に渡る。収まらないときは、上限の中に収め、省いた便があると知らせる。最後に開いた横の会話から順に、それぞれ新しい便からさかのぼって入れ、初めに収まらない便のところで止める（上流）—— 変異 5 本
     - 検査 TST-4206 `test/side-chat-context.test.ts` `side-chat context pages messages and reports exchanges omitted by the model budget`
+  - PRM-1753 出す場所が決まらず、本体が持ち主あてに送る承認のカードは、持ち主の Web の本人だけの会話に届く。Slack のような chat アプリの名簿にいる持ち主には、そちらにも送る。名簿にいない人には Web だけに届く（上流）—— 変異 3 本
+    - 検査 TST-4208 `test/off-chat-delivery.test.ts` `a homed approval card reaches the owner's web DM whichever directory they come from`
+  - PRM-1754 Slack のような chat アプリの名簿にいる人への便は、そちらにだけ送り、Web には写しを置かない。出す場所が決まらず、本体が持ち主あてに送る承認のカードは別（上流）—— 変異 1 本
+    - 検査 TST-4209 `test/off-chat-delivery.test.ts` `a card with a native principal route gets no web copy`
+  - PRM-1755 人への便をまとめて送るとき、本体は、名簿を引くのも、要る Web の会話を用意するのも、便を並べるのも、それぞれ 1 回の呼び出しで済ませる（上流）—— 変異 3 本
+    - 検査 TST-4209 `test/off-chat-delivery.test.ts` `a card with a native principal route gets no web copy`
+  - PRM-1756 AI は、人の DM に届いた便の覚え書きを受け取る。それぞれに、届いた時刻と、誰の代わりに送られたかが付く。定期実行から来た便には、その番号・題・会話・どの回かも付く（上流）—— 変異 7 本
+    - 検査 TST-4210 `test/recent-delivery-note.test.ts` `a long delivery is capped at 200 chars with an ellipsis, keeping timestamp and sender`
+    - 検査 TST-4211 `test/recent-delivery-note.test.ts` `a short delivery stays verbatim and includes provenance`
+  - PRM-1757 人の DM に届いた便の覚え書きでは、200 字より長い便は初めの 200 字に切って「…」を付け、短い便はそのまま渡す（上流）—— 変異 3 本
+    - 検査 TST-4210 `test/recent-delivery-note.test.ts` `a long delivery is capped at 200 chars with an ellipsis, keeping timestamp and sender`
+    - 検査 TST-4211 `test/recent-delivery-note.test.ts` `a short delivery stays verbatim and includes provenance`
+  - PRM-1758 人の DM に届いた便の覚え書きに並ぶのは、多くても 5 通（上流）—— 変異 1 本
+    - 検査 TST-4212 `test/recent-delivery-note.test.ts` `the note lists at most five deliveries`
+  - PRM-1759 人の DM に届いた便の覚え書きに並ぶのは、求められた時刻より後に届いたものだけ。1 通も無ければ、覚え書きは渡らない（上流）—— 変異 2 本
+    - 検査 TST-4213 `test/recent-delivery-note.test.ts` `only deliveries after the user's previous message are listed`
+  - PRM-1760 AI が返事を書いているあいだ、文は来るたびにすぐ、返事の中での位置と一緒に渡される。文のまとまりの間の空の行も同じように渡され、新しいまとまりの知らせが続けて来ても 1 つしか入らない（上流）—— 変異 3 本
+    - 検査 TST-4214 `test/run-stream-events.test.ts` `text publications push exact offsets immediately, including block boundaries and the buffer cap`
+    - 検査 TST-4215 `test/run-stream-events.test.ts` `a boundary near the cap remains complete and later deltas keep absolute offsets`
+  - PRM-1761 返事の文は、データベースが運べる大きさに分けて、本体のほかの台へ渡る。位置の順につなぐと、絵文字も制御文字もそのままの、元と同じ文になる（上流）—— 変異 3 本
+    - 検査 TST-4216 `test/run-stream-events.test.ts` `cross-process text frames stay under Postgres' payload limit and preserve Unicode and offsets`
+    - 検査 TST-4222 `test/postgres-run-stream.test.ts` `independent worker and API connections replay and push Unicode text over Postgres`
+  - PRM-1762 書いている途中の返事が、本体の持っておける長さを超えると、古い方から手放す。その後の文の位置は、返事の初めから数えたままで、どこから先の文が残っているかも一緒に渡される（上流）—— 変異 3 本
+    - 検査 TST-4214 `test/run-stream-events.test.ts` `text publications push exact offsets immediately, including block boundaries and the buffer cap`
+    - 検査 TST-4215 `test/run-stream-events.test.ts` `a boundary near the cap remains complete and later deltas keep absolute offsets`
+  - PRM-1763 回の道具の呼び出しと結果として返るのは、会話に残ったもののうち、その回を始めた便から、次の回を始める便の前まで。回の途中で、目標に向けて続けるよう AI に知らせが入っても、その後のものまで入る（上流）—— 変異 4 本
+    - 検査 TST-4217 `test/run-tool-entries.test.ts` `a run's tool entries are read from the session, bounded by its turn and its viewer`
+    - 検査 TST-4218 `test/run-tool-entries.test.ts` `a run's tool entries include rounds after a mid-run goal prompt and stop at the next run`
+  - PRM-1765 回の道具の呼び出しと結果を途中まで持っている人は、その後のものだけを求められる（上流）—— 変異 1 本
+    - 検査 TST-4218 `test/run-tool-entries.test.ts` `a run's tool entries include rounds after a mid-run goal prompt and stop at the next run`
+  - PRM-1766 道具の呼び出しや結果が会話に残ると、その回を見ている人に、新しいものがあると知らせる（上流）—— 変異 1 本
+    - 検査 TST-4219 `test/run-tool-entries.test.ts` `each tool entry nudges the run stream once it is durable`
+  - PRM-1767 回がしたこと（道具の呼び出し、その結果、文のまとまりが始まった所）は、本体のどの台からも、記録した順に 1 つずつ、ほかの回のものを混ぜずに読める。まとまりが始まった所には、その段階と、返事の中での位置が残る（上流）—— 変異 5 本
+    - 検査 TST-4220 `test/run-activity-store.test.ts` `append/list preserves arrival order and isolates runs`
+    - 検査 TST-4221 `test/run-activity-store.test.ts` `list returns a copy — mutating it can't corrupt the store`
+    - 検査 TST-4223 `test/postgres-run-activity-store.test.ts` `pg store: activity written by one instance is readable by another, in arrival order`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -2812,6 +2848,8 @@
       - 検査 TST-4204 `test/side-chat-context.test.ts` `side-chat context excludes copied history, tools, footers, private memory, and promoted sessions`
     - PRM-1750 共有の会話に人を加えるか外すと、それより前にそこで AI に渡した印は使えなくなり、403 が返る。外された人の印でも、本人の個人の場のものと Slack のグループのものは、使え続ける（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
+    - PRM-1764 DM での回の道具の呼び出しと結果は、その回の本人には返り、ほかの人には 1 つも返らない（上流）—— 変異 1 本、升 GRD-1
+      - 検査 TST-4217 `test/run-tool-entries.test.ts` `a run's tool entries are read from the session, bounded by its turn and its viewer`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-78 共有した会話の写しには、見せてよい発言と届けた添付だけが載り、見られるのは、写した部分のすべてに参加していた人が作った写しだけ**（上流）
     - PRM-126 会話の共有の写しは、写しを作る人がいまその会話を見られるときだけ作れ（見られない人には 404、audience が internal と external 以外なら 400）、写しは秘密の欄（SECRET・blobKey・createdBy・attachmentIds）を載せず、添付を元と違う番号で返し、作った時点の発言のまま後の発言を入れず、社内向けの写しは、読む人の分からない求めと無効にされた人の求めを 403 で断り、社外向けの道では 404 になり、社外向けの写しは読む人なしで読めて社内向けの道では 404 になり、配達の添付は届いたと確かめた配達のものだけが写しに入り、元の無い添付を指す会話の写しは 409 で断り、写した後に元の添付が消えても写しの添付は attachment として返り、写しを作った人が会話を見られなくなると社外向けの写しは 404 になる（上流）—— 変異 1 本、升 GRD-1

@@ -345,6 +345,8 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "fork が PRM-133 を core の route の形に書き直し、サインインした本人のループだけを開き、別の人を名乗る頼みを断ることを確かめる試験を同じ file に足す。上流の試験は書き換えない",
   "test/admin-browser.test.ts":
     "fork が PRM-241・PRM-250 を core の route の形に書き直し、サインインしていないブラウザを断ること・ファイルの取り出しの決まり・ページの referrer と form-action を確かめる試験を同じ file に足す。上流の試験と setup は書き換えない",
+  "test/postgres-run-activity-store.test.ts":
+    "The fork adds one test on activity older than an hour (PRM-1530), with the import it needs. No upstream line changes",
   "test/postgres-audit-log.test.ts":
     "fork が、監査の行を run で引く・失った行を運用者に見せる・打ち直すことを確かめる試験を同じ file に足す。PRM-86・PRM-87 が名指す上流の 2 本は書き換えない",
   "test/swarms.test.ts":
