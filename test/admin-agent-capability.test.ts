@@ -808,78 +808,74 @@ test("shared-channel admin runtime mutations do not return a private cron prompt
   const s = await start();
   try {
     await s.built.config.setSharingPosture("channel:C1", "isolated");
-    const cronOf = (ownerScopeId: ReturnType<typeof personalScope>) =>
-      s.built.app.createCron({
-        ownerScopeId,
-        owner: "U1",
-        createdBy: "U1",
-        schedule: { everyMs: 60_000 },
-        action: "private task details",
-      });
-    const [own, shared] = await Promise.all([cronOf(personalScope("U1")), cronOf(scopeId("channel", "C1"))]);
-    const skill = await s.built.skills.create({
-      scopeId: personalScope("U1"),
+    const cron = await s.built.app.createCron({
+      ownerScopeId: personalScope("U1"),
+      owner: "U1",
       createdBy: "U1",
-      manifest: { name: "own-notes", description: "d", body: "b", requiredCapabilities: [] },
+      schedule: { everyMs: 60_000 },
+      action: "private task details",
     });
-    const session = await s.built.sessions.getOrCreateByThread(
-      "dm:D_U1",
-      "dm",
-      personalScope("U1"),
-      undefined,
-      "slack",
-    );
-    const send = async (cap: string, path: string, body: object, scope = "personal:U1") => {
-      const response = await fetch(`${s.base}/v1/admin/${path}?scope=${scope}`, {
-        method: path.startsWith("skills") ? "DELETE" : "PUT",
-        headers: { "x-agent-capability": cap, "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      return [response.status, (await response.json()) as { message: string }] as const;
-    };
-    const [room, noPerson, dm] = await Promise.all([
-      capFor("admin-alice", { scope: "channel:C1" }),
-      capFor("admin-alice", { scope: "channel:C1", personAuthority: false }),
-      capFor("admin-alice"),
-    ]);
-    const changes: [string, object, object][] = [
-      [`crons/${own.id}/runtime`, { runtime: null }, { cron: { id: own.id, runtime: null } }],
-      [`crons/${own.id}/destination`, { destination: null }, { cron: { id: own.id } }],
-      [`sessions/${session.id}/persona`, { personaId: null }, { session: { id: session.id, personaId: null } }],
-      [`skills/${skill.id}`, {}, { ok: true }],
-    ];
-    for (const [path, body] of changes)
-      for (const scope of ["personal:U1", ORG]) {
-        const [status, answer] = await send(room, path, body, scope);
-        assert.equal(status, 403, `${path} ${scope}`);
-        assert.match(answer.message, /in a DM or an Open conversation/);
-      }
-    assert.equal((await send(room, `crons/${shared.id}/runtime`, { runtime: null }, "channel:C1"))[0], 200);
+    const cap = await capFor("admin-alice", { scope: "channel:C1" });
+    const headers = { "x-agent-capability": cap, "content-type": "application/json" };
+    const read = await fetch(`${s.base}/v1/admin/crons?scope=personal:U1`, { headers });
+    assert.equal(read.status, 403);
     await s.built.config.setSharingPosture(ORG, "open");
     await s.built.config.setSharingPosture("channel:C1", "open");
-    for (const cap of [room, dm])
-      for (const [path, body, answer] of changes) assert.deepEqual(await send(cap, path, body), [200, answer], path);
-    assert.equal((await send(noPerson, changes[0]![0], { runtime: null }))[0], 403);
+    const updated = await fetch(`${s.base}/v1/admin/crons/${cron.id}/runtime?scope=personal:U1`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ runtime: null }),
+    });
+    assert.equal(updated.status, 200);
+    assert.deepEqual(await updated.json(), { cron: { id: cron.id, runtime: null } });
+    const retargeted = await fetch(`${s.base}/v1/admin/crons/${cron.id}/destination?scope=personal:U1`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ destination: null }),
+    });
+    assert.equal(retargeted.status, 200);
+    assert.deepEqual(await retargeted.json(), { cron: { id: cron.id } });
+    const unauthorized = await capFor("admin-alice", { personAuthority: false, scope: "channel:C1" });
+    const denied = await fetch(`${s.base}/v1/admin/crons/${cron.id}/runtime?scope=personal:U1`, {
+      method: "PUT",
+      headers: { ...headers, "x-agent-capability": unauthorized },
+      body: JSON.stringify({ runtime: null }),
+    });
+    assert.equal(denied.status, 403);
   } finally {
     await s.close();
   }
 });
 
-test("an admin's ordinary cron and skill calls change a person's own from a DM or an Open channel, not a closed one", async () => {
+test("an admin's agent changes a person's own cron, skill or persona from a DM or an Open channel, not a closed one", async () => {
   const s = await start();
   try {
     await storeMembers(s.built.directory, [testMember("admin-alice", "Alice"), testMember("U1", "Una")]);
-    const home = { ownerScopeId: personalScope("U1"), owner: "U1", createdBy: "U1" };
-    const cron = await s.built.app.createCron({ ...home, schedule: { everyMs: 60_000 }, action: "private task" });
+    const home = personalScope("U1");
+    const cronOf = (ownerScopeId: typeof home) =>
+      s.built.app.createCron({
+        ownerScopeId,
+        owner: "U1",
+        createdBy: "U1",
+        schedule: { everyMs: 60_000 },
+        action: "private task",
+      });
+    const [cron, shared] = [await cronOf(home), await cronOf(scopeId("channel", "C1"))];
     const manifest = { name: "own-notes", description: "d", body: "b", requiredCapabilities: [] };
-    const skill = await s.built.skills.create({ scopeId: personalScope("U1"), createdBy: "U1", manifest });
+    const skill = await s.built.skills.create({ scopeId: home, createdBy: "U1", manifest });
+    const session = await s.built.sessions.getOrCreateByThread("dm:D_U1", "dm", home, undefined, "slack");
     const changes: [string, string, object][] = [
-      ["PATCH", `crons/${cron.id}`, { title: "renamed" }],
-      ["POST", `crons/${cron.id}/disable`, {}],
-      ["POST", `crons/${cron.id}/enable`, {}],
+      ["PUT", `admin/crons/${cron.id}/runtime?scope=${home}`, { runtime: null }],
+      ["PUT", `admin/crons/${cron.id}/destination?scope=${ORG}`, { destination: null }],
+      ["PUT", `admin/sessions/${session.id}/persona?scope=${home}`, { personaId: null }],
+      ["DELETE", `admin/skills/${skill.id}?scope=${home}`, {}],
+      ["POST", `skills/${skill.id}/restore`, {}],
       ["PUT", `skills/${skill.id}`, { description: "changed" }],
       ["DELETE", `skills/${skill.id}`, {}],
       ["POST", `skills/${skill.id}/restore`, {}],
+      ["PATCH", `crons/${cron.id}`, { title: "renamed" }],
+      ["POST", `crons/${cron.id}/disable`, {}],
+      ["POST", `crons/${cron.id}/enable`, {}],
     ];
     const send = async (cap: string, [method, path, body]: (typeof changes)[number]) => {
       const headers = { "x-agent-capability": cap, "content-type": "application/json" };
@@ -891,9 +887,17 @@ test("an admin's ordinary cron and skill calls change a person's own from a DM o
     for (const change of changes) {
       const [status, answer] = await send(room, change);
       assert.ok(status === 403 || status === 404, `${change[0]} ${change[1]}: ${status}`);
-      assert.match(answer, change[1].startsWith("crons") ? /in a DM or an Open conversation/ : /not_found|isn't yours/);
+      const refusal = change[1].startsWith("skills") ? /not_found|isn't yours/ : /in a DM or an Open conversation/;
+      assert.match(answer, refusal);
     }
-    assert.equal((await send(await capFor("U1", { scope: "channel:C1" }), changes[0]!))[0], 200);
+    assert.equal(
+      (await send(await capFor("U1", { scope: "channel:C1" }), ["PATCH", `crons/${cron.id}`, { title: "mine" }]))[0],
+      200,
+    );
+    assert.equal(
+      (await send(room, ["PUT", `admin/crons/${shared.id}/runtime?scope=channel:C1`, { runtime: null }]))[0],
+      200,
+    );
     await s.built.config.setSharingPosture(ORG, "open");
     await s.built.config.setSharingPosture("channel:C1", "open");
     for (const cap of [room, await capFor("admin-alice")])

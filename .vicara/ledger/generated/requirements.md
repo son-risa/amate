@@ -3088,7 +3088,7 @@
       - 検査 TST-3616 `deploy/layers/amate/test/org-admin-cron.test.ts` `a bot turn carrying admin-alice's id does not administer bob's personal cron`
       - 検査 TST-3617 `deploy/layers/amate/test/org-admin-cron.test.ts` `admin-alice's capability minted in channel C1 administers a room's cron from there and bob's personal cron only while the channel is Open, neither without her person authority, and the one minted in her own DM administers bob's`
       - 検査 TST-3619 `deploy/layers/amate/test/org-admin-cron.test.ts`
-      - 検査 TST-3759 `test/admin-agent-capability.test.ts` `an admin's ordinary cron and skill calls change a person's own from a DM or an Open channel, not a closed one`
+      - 検査 TST-3759 `test/admin-agent-capability.test.ts` `an admin's agent changes a person's own cron, skill or persona from a DM or an Open channel, not a closed one`
     - PRM-1483 U1 の人の権限つきのトークンでの、U1 の webhook への POST /v1/webhooks/:id/update は、U1 が承認するまで 202 を返して何も変えない。その承認を別の仕事の文に使うと 403 を返して仕事の文は元のまま、承認した仕事の文に使うと 200 を返して変わる（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2002 `test/capability-routes.test.ts` `webhook changes require person authority, the right conversation and approval of the exact request`
     - PRM-1484 U1 がチャンネルで作った webhook を、持ち主でないチャンネルのメンバーの U2 は、人の権限つきなら止められる。止めると、U2 の名で持ち主 U1 を書いた webhook_disable の監査の行が残り、U1 に知らせが届く。同じ U2 が入れることと、届けの記録を読むことは断る（上流）—— 変異 2 本、升 GRD-1

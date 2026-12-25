@@ -14624,7 +14624,7 @@
   },
   "TST-3759": {
     "file": "test/admin-agent-capability.test.ts",
-    "name": "an admin's ordinary cron and skill calls change a person's own from a DM or an Open channel, not a closed one",
+    "name": "an admin's agent changes a person's own cron, skill or persona from a DM or an Open channel, not a closed one",
     "runner": "core:admin-agent-capability",
     "promises": ["PRM-1482"]
   }
