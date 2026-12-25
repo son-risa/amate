@@ -10566,5 +10566,41 @@
     "state": "current",
     "operations": ["A-137", "A-158"],
     "settings": []
+  },
+  "PRM-1526": {
+    "name": "POST /v1/admin/keychain/grants answers 403 to an admin's agent token minted in channel C1, which is not Open, with a message that names a DM or an Open conversation, and lends nothing; the request the admin signs with the token from the admin's own DM answers 200 and makes the one grant",
+    "ja": "POST /v1/admin/keychain/grants は、Open でないチャンネル C1 で作った管理者の AI のトークンには 403 を返し、DM か Open の会話でと案内して、鍵を貸さない。管理者自身の DM のトークンで管理者が承認した求めには 200 を返し、貸し出しを 1 件だけ作る",
+    "requirement": "REQ-131",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-533"],
+    "settings": []
+  },
+  "PRM-1527": {
+    "name": "When U2, who may change U1's app, renames it, changes its display name, icon, embed sites, thumbnail or always-on setting, archives, restores, redeploys or rolls it back, or pushes to its git, the audit rows name U2, not U1 who made the app; a change an admin makes while acting as U2 (thumbnail and restore were tried) also names the admin; a signed rollback that names no person answers 403 and leaves no row",
+    "ja": "U1 のアプリを変えられる U2 が、名前・表示名・アイコン・埋め込み先・見本の絵・常に起こしておく設定を変え、片づけ、戻し、配備し直し、前の版に戻し、git に push したとき、監査の行はアプリを作った U1 でなく U2 を名指す。管理者が U2 になりすまして変えたとき（見本の絵と戻しで試した）は、その管理者も名指す。人を名指さない署名つきの「前の版に戻す」は 403 で、行を残さない",
+    "requirement": "REQ-20",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-091", "A-092", "A-093", "A-094", "A-095", "A-097", "A-572", "A-581"],
+    "settings": []
+  },
+  "PRM-1528": {
+    "name": "Creating, updating, firing and deleting a loop, making and revoking a ship grant, turning autopilot on and off, and deciding a ready output each leave an audit row naming the person who did it; when the org admin carol revokes a grant, turns autopilot off, pauses or deletes josh's loop, the row names carol, not josh; pressing ship on an output already shipped leaves no row",
+    "ja": "ループを作る・変える・動かす・消す、出荷の許しを出す・取り消す、自動運転を入れる・切る、できた出力を決める操作は、どれも、した人を名指す監査の行を残す。組織の管理者の carol が josh のループの許しを取り消し、自動運転を切り、止め、消したときは、josh でなく carol を名指す。もう出荷済みの出力で出荷を押しても、行は残らない",
+    "requirement": "REQ-20",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-155", "A-156", "A-169", "A-172", "A-174", "A-175", "A-176", "A-177"],
+    "settings": []
+  },
+  "PRM-1529": {
+    "name": "Under the default policy, text that a shell or another interpreter reads from a pipe or a here-string, and a command whose name is held in a simple variable, need the approval the plain command needs, also when a pipeline stage is negated, stands in a group, a loop or a conditional, or passes through a stage in between (the forms in the two tests were tried); pipelines of the same shapes that only count, sort or print are allowed",
+    "ja": "既定の方針では、シェルやほかの実行役がパイプや here-string から読む文と、単純な変数に名前を入れた命令は、そのまま書いた命令と同じ承認が要る。パイプの段が否定つきでも、まとまり・繰り返し・条件の中にあっても、間に別の段を挟んでも同じ（2 つの試験にある形で試した）。同じ形でも、数える・並べる・表示するだけのパイプは通す",
+    "requirement": "REQ-52",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-578"]
   }
 }

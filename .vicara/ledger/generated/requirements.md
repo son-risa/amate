@@ -2992,6 +2992,9 @@
       - 検査 TST-3662 `deploy/layers/amate/test/admin-private-read-marks.test.ts`
       - 検査 TST-3663 `deploy/layers/amate/test/admin-private-read-marks.test.ts` `every admin GET either keeps an agent in a shared room out or is named here as carrying no private content`
       - 検査 TST-3664 `deploy/layers/amate/test/admin-private-read-marks.test.ts` `the walk reaches the admin GETs that carry the private-read mark`
+    - PRM-1526 POST /v1/admin/keychain/grants は、Open でないチャンネル C1 で作った管理者の AI のトークンには 403 を返し、DM か Open の会話でと案内して、鍵を貸さない。管理者自身の DM のトークンで管理者が承認した求めには 200 を返し、貸し出しを 1 件だけ作る（AMATE）—— 変異 1 本、升 GRD-1
+      - 検査 TST-2770 `test/admin-agent-capability.test.ts` `a role change or credential grant through the agent runs only once the admin approves that exact request`
+      - 検査 TST-3180 `test/admin-agent-capability.test.ts`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-132 管理画面は、外部サービスの鍵の秘密の値を出さず、管理者が選んだ範囲の外の中身も出さない**（上流）
     - PRM-248 管理画面で外部サービスの鍵を見る求めには、名前などの情報・使ってよいという許し・使いたいという頼みだけを返して秘密の値は返さず、まとめを見る求めには、持つ人の数と、続けて使ってよい許しの数だけを返し、1 人を選んだ求めにはその人のものだけを返し、管理者でない人の求めは断られ、見たことは監査の記録に残る（上流）—— 変異 1 本、升 GRD-1
@@ -3562,6 +3565,13 @@
     - PRM-1208 iPhone の通知の係（APNs）を持つ配備で、通知の端末の経路の DELETE は、偶数桁で小文字の 16 進の token（試した a1b2c3d4）を渡すと 200 を返し、求めた人を名指す push.device.unregister の監査の行を 1 行書く。その行のどこにも token は入らない（AMATE）—— 変異 2 本、升 GRD-4
       - 検査 TST-3228 `deploy/layers/amate/test/push-device-audit.test.ts` `dropping an iPhone from push writes one audit row naming the person, never the token`
       - 検査 TST-3229 `deploy/layers/amate/test/push-device-audit.test.ts`
+    - PRM-1527 U1 のアプリを変えられる U2 が、名前・表示名・アイコン・埋め込み先・見本の絵・常に起こしておく設定を変え、片づけ、戻し、配備し直し、前の版に戻し、git に push したとき、監査の行はアプリを作った U1 でなく U2 を名指す。管理者が U2 になりすまして変えたとき（見本の絵と戻しで試した）は、その管理者も名指す。人を名指さない署名つきの「前の版に戻す」は 403 で、行を残さない（AMATE）—— 変異 2 本、升 GRD-4
+      - 検査 TST-2411 `test/deploy-createdin-manage.test.ts`
+      - 検査 TST-3762 `test/deploy-createdin-manage.test.ts` `every change a manager makes to an app names that manager; a signed rollback that names no one is refused`
+      - 検査 TST-3763 `test/deploy-git-rw.test.ts` `a push names the person who pushed in the audit, not the app's creator`
+    - PRM-1528 ループを作る・変える・動かす・消す、出荷の許しを出す・取り消す、自動運転を入れる・切る、できた出力を決める操作は、どれも、した人を名指す監査の行を残す。組織の管理者の carol が josh のループの許しを取り消し、自動運転を切り、止め、消したときは、josh でなく carol を名指す。もう出荷済みの出力で出荷を押しても、行は残らない（AMATE）—— 変異 2 本、升 GRD-4
+      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-3761 `test/loop-routes.test.ts` `every change to a loop leaves an audit row naming who did it`
 - **REQ-41 監査**（上流、retired）
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-60 監査の記録は、再起動しても消えず、二度書いても 1 行になる**（上流）
@@ -4215,6 +4225,10 @@
     - PRM-1495 記録してある命令と設定の組み合わせでは、AI が打つ命令を止める決まりは、記録したときより、ゆるくならない（AMATE）—— 変異 2 本、升 GRD-10
       - 検査 TST-3655 `test/command-policy-ratchet.test.ts`
       - 検査 TST-3656 `test/command-policy-ratchet.test.ts` `the gate never loosens without the ratchet being re-recorded`
+    - PRM-1529 既定の方針では、シェルやほかの実行役がパイプや here-string から読む文と、単純な変数に名前を入れた命令は、そのまま書いた命令と同じ承認が要る。パイプの段が否定つきでも、まとまり・繰り返し・条件の中にあっても、間に別の段を挟んでも同じ（2 つの試験にある形で試した）。同じ形でも、数える・並べる・表示するだけのパイプは通す（AMATE）—— 変異 3 本、升 GRD-10
+      - 検査 TST-3609 `test/command-policy.test.ts`
+      - 検査 TST-3764 `test/command-policy.test.ts` `a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditional is read the same as the bare stage`
+      - 検査 TST-3765 `test/command-policy.test.ts` `literal stdin executed by a shell and simple command variables stay inside the gate`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10
