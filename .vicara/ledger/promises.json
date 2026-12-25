@@ -12828,8 +12828,8 @@
     "settings": []
   },
   "PRM-1774": {
-    "name": "The workspace files that AI names go out with the text of its message, each with its name and content, and a copy of each is kept in Files. A message for which it names no file carries none",
-    "ja": "AI が作業場から名指ししたファイルは、名前と中身をそのままに、便の文と一緒に届く。それぞれの写しは、保存されたファイルにも残る。ファイルを名指ししない便には何も付かない",
+    "name": "The workspace files that AI names go out with the text of its message, each with its content, and a copy of each is kept in Files. A message for which it names no file carries none",
+    "ja": "AI が作業場から名指ししたファイルは、中身をそのままに、便の文と一緒に届く。それぞれの写しは、保存されたファイルにも残る。ファイルを名指ししない便には何も付かない",
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
@@ -12873,8 +12873,8 @@
     "settings": []
   },
   "PRM-1779": {
-    "name": "Rewriting or deleting a message in Slack goes through the Slack app that posted it, whichever app the conversation uses. When core has no record of the post, it goes through the conversation's app, or through the shared app when AI names a channel",
-    "ja": "Slack の投稿の書き直しと消しは、会話がどのアプリを使っていても、その投稿を出した Slack アプリを通す。投稿の記録が本体に無ければ、会話のアプリを通し、AI がチャンネルを名指ししたときは共用のアプリを通す",
+    "name": "Rewriting or deleting a message in Slack goes through the Slack app that posted it, whichever app the conversation uses. When core has no record of the post, it goes through the conversation's app, or, when AI names a channel in a conversation without a persona, through the shared app",
+    "ja": "Slack の投稿の書き直しと消しは、会話がどのアプリを使っていても、その投稿を出した Slack アプリを通す。投稿の記録が本体に無ければ、会話のアプリを通し、ペルソナの付いていない会話で AI がチャンネルを名指ししたときは共用のアプリを通す",
     "requirement": "REQ-284",
     "origin": "upstream",
     "state": "current",
