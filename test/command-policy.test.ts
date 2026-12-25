@@ -419,7 +419,7 @@ test("text and command names held in variables are read as the values they were 
     `d='rm -rf /tmp/x'; echo "$d" | cat`,
     `d='rm -rf /tmp/x'; bash <<'EOF'\necho '$d'\nEOF`,
     `s=bash; s=cat; echo 'rm -rf /tmp/x' | $s`,
-    `d='${"plain text ".repeat(2000)}'; ${'echo "$d" > f; '.repeat(7)}`,
+    `d='${"plain text ".repeat(2000)}'; ${'echo "$d" > f; '.repeat(4)}`,
     `s=bash; $s run.sh`,
   ])
     assert.equal(evaluateCommand(command, org).decision, "allow", command);
@@ -430,6 +430,7 @@ test("text and command names held in variables are read as the values they were 
     `echo "${many}"`,
     `bash <<EOF\n${many}\nEOF`,
     `echo ${'"$v0" '.repeat(9_000)} | bash`,
+    'ls "$v0"; '.repeat(100),
   ])
     assert.equal(
       evaluateCommand(`v0=${"x".repeat(30_000)}; ${growing}`, org).reason,

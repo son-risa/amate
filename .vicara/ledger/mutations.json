@@ -42656,8 +42656,8 @@
   {
     "id": "variable-growth-unbounded",
     "file": "src/policy/command-policy.ts",
-    "find": "!isWholeWord(node, value)) budget.takeInput(value);",
-    "replace": "!isWholeWord(node, value)) { if (value.length > 1 << 24) break; }",
+    "find": "budget.takeInput(value);",
+    "replace": "if (value.length > 1 << 24) break;",
     "expect_red": ["TST-3766"],
     "runner": "core:command-policy",
     "promise": "PRM-1529",

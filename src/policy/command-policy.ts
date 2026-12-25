@@ -442,20 +442,6 @@ function isKnown(value: Node, bound: BoundText): boolean {
     .every((node) => node && bound.has(node.id));
 }
 
-function enclosing(node: Node, type: string): Node | undefined {
-  for (let at = node.parent; at; at = at.parent) if (at.type === type) return at;
-  return undefined;
-}
-
-function isWholeWord(node: Node, value: string): boolean {
-  const quotes = node.parent?.type === "string" ? node.parent : undefined;
-  const word = quotes ?? node;
-  if (quotes ? quotes.endIndex - quotes.startIndex !== node.endIndex - node.startIndex + 2 : /\s/.test(value))
-    return false;
-  if (word.parent?.type === "concatenation" || word.parent?.type === "heredoc_body") return false;
-  return word.previousNamedSibling?.endIndex !== word.startIndex && word.nextNamedSibling?.startIndex !== word.endIndex;
-}
-
 const isAnyText = (text: string): boolean => text !== "";
 const isBareWords = (text: string): boolean =>
   text.trim() !== "" &&
@@ -467,7 +453,6 @@ const isBareWords = (text: string): boolean =>
 function boundVariables(root: Node, holds: (text: string) => boolean, budget: ScanBudget): BoundText {
   const values = new Map<string, string>();
   const bound = new Map<number, string>();
-  const givenOneValue = new Set<number>();
   const assigns = (node: Node) => Number(node.type === "variable_assignment");
   const nodes = root
     .descendantsOfType(["variable_assignment", "simple_expansion", "expansion"])
@@ -483,9 +468,7 @@ function boundVariables(root: Node, holds: (text: string) => boolean, budget: Sc
     }
     const value = values.get(variableName(node) ?? "");
     if (value === undefined) continue;
-    const command = enclosing(node, "command")?.id;
-    if (command === undefined || givenOneValue.has(command) || !isWholeWord(node, value)) budget.takeInput(value);
-    else givenOneValue.add(command);
+    budget.takeInput(value);
     bound.set(node.id, value);
   }
   return bound;
