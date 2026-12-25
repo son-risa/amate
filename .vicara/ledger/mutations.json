@@ -52418,7 +52418,7 @@
     "runner": "core:request-tenant",
     "promise": "PRM-1819",
     "aim": "the only organization is not used",
-    "why": "older tokens stop working",
+    "why": "a request from a token without an organization is pointed at none",
     "by": "hand, 2026-12-26"
   },
   {
@@ -52563,6 +52563,18 @@
     "promise": "PRM-1825",
     "aim": "only the id of an app counts",
     "why": "an app cannot be opened by its name",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "webhook-rows-of-all-organizations",
+    "file": "db/schema.sql",
+    "find": "CREATE POLICY tenant_isolation ON public.webhooks USING ((tenant_id = public.qm_bound_tenant()))",
+    "replace": "CREATE POLICY tenant_isolation ON public.webhooks USING ((tenant_id = public.qm_bound_tenant() OR true))",
+    "expect_red": ["TST-4323"],
+    "runner": "core:tenant-inbound",
+    "promise": "PRM-1825",
+    "aim": "the row rule of webhooks lets every row through",
+    "why": "a call to one webhook sees the rows of every organization",
     "by": "hand, 2026-12-26"
   },
   {
@@ -52827,6 +52839,18 @@
     "promise": "PRM-1835",
     "aim": "browsers of all organizations are one group",
     "why": "people hear of the inbox of another organization",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "unnamed-inbox-news-to-the-first",
+    "file": "src/api/routes/web-events.ts",
+    "find": "  const forwardInboxItem = async (event: OwnedLedgerEvent): Promise<void> => {\n    const tenant = boundTenant();\n",
+    "replace": "  const forwardInboxItem = async (event: OwnedLedgerEvent): Promise<void> => {\n    const tenant = boundTenant() ?? [...lanes.keys()][0];\n",
+    "expect_red": ["TST-4336"],
+    "runner": "core:web-events-tenants",
+    "promise": "PRM-1835",
+    "aim": "news that names no organization goes to the first one",
+    "why": "a browser hears of an inbox that is not its own",
     "by": "hand, 2026-12-26"
   },
   {

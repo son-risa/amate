@@ -1927,22 +1927,22 @@
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
   - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流）—— 変異 4 本
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
-  - PRM-1819 組織のために動く道では、AI の印の付いた求めを、印に書かれた組織のために扱う。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織のために扱う（上流）—— 変異 3 本
+  - PRM-1819 組織のために動き、住所の中の鍵から組織を見つけるのではない道では、AI の印の付いた求めを、印に書かれた組織に結ぶ。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織に結ぶ。印そのものの確かめは、この後にある（上流）—— 変異 3 本
     - 検査 TST-4313 `test/request-tenant.test.ts` `a capability token binds the tenant it carries, over the boot tenant`
     - 検査 TST-4314 `test/request-tenant.test.ts` `a token minted unbound carries no tenant and falls back to the boot tenant`
-  - PRM-1820 本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織が無くても動く道は別。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない（上流）—— 変異 2 本
+  - PRM-1820 本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない。どちらも、組織が無くても動く道と、住所の中の鍵から組織を見つける道は別（上流）—— 変異 2 本
     - 検査 TST-4315 `test/request-tenant.test.ts` `without a claim or a single boot tenant the request is refused`
     - 検査 TST-4316 `test/request-tenant.test.ts` `a tenantless capability token does not borrow tenant from a co-sent portal identity header`
   - PRM-1821 組織が正しい id の形で書かれていない AI の印は、受け付けない（上流）—— 変異 1 本
     - 検査 TST-4317 `test/request-tenant.test.ts` `a token with a malformed tenant claim does not verify`
-  - PRM-1822 組織なしで動くと決めた道は、組織の書かれた AI の印が付いた求めでも、どの組織にも結ばずに動く（上流）—— 変異 1 本
+  - PRM-1822 組織なしで動くと決めた道は、組織の書かれた AI の印が付いた求めでも、どの組織にも結ばずに始まる（上流）—— 変異 1 本
     - 検査 TST-4318 `test/request-tenant.test.ts` `routes marked tenant none run unbound`
   - PRM-1823 本体は、組織の求めを扱う前に、その組織の設定を読み込む段を呼ぶ（上流）—— 変異 1 本
     - 検査 TST-4319 `test/request-tenant.test.ts` `the bound tenant's settings load before the route runs`
-  - PRM-1824 起動のときに DB の組織が 1 つだけなら、本体は、組織の書かれていない求めをその組織のために扱う。2 つあれば、組織の要る道では、そういう求めに 401 を返す。/healthz と /readyz には 200 を返す（上流）—— 変異 5 本
+  - PRM-1824 組織が要り、住所の中の鍵から組織を見つけるのではない道で、AI の印が無く組織も書かれていない求めが来たとき、起動のときに DB の組織が 1 つだけだった本体は、その組織のために扱う。2 つあった本体は 401 を返す。/healthz と /readyz には 200 を返す（上流）—— 変異 5 本
     - 検査 TST-4320 `test/request-tenant.test.ts` `an install with one tenant serves requests bound to it, and a server started after a second exists refuses them`
     - 検査 TST-4321 `test/request-tenant.test.ts` `bindBootTenant records the tenant boot read so bootTenant names it afterwards`
-  - PRM-1825 本体は、外から来た鍵から、それがどの組織の物かを見つける。鍵は、webhook・ループの受け口・OAuth の流れ・分け合った会話・秘密を渡す頁・同意のリンクの id、Slack のワークスペース、アプリの id か名前。見つけた組織のためにその id やアプリを、行の決まりが効くデータベースのログインで読むと、2 つの組織に同じ id の行があっても、その組織の行だけが見える（上流）—— 変異 2 本
+  - PRM-1825 本体は、外から来た鍵から、それがどの組織の物かを見つける。鍵は、webhook・ループの受け口・OAuth の流れ・分け合った会話・秘密を渡す頁・同意のリンクの id、Slack のワークスペース、アプリの id か名前。見つけた組織のためにその id やアプリを、行の決まりが効くデータベースのログインで読むと、2 つの組織に同じ id の行があっても、その組織の行だけが見える（上流）—— 変異 3 本
     - 検査 TST-4322 `test/tenant-inbound.test.ts` `resolves each key to its own tenant through the definer functions as the app login`
     - 検査 TST-4323 `test/tenant-inbound.test.ts` `binds a key's tenant so the other tenant's rows stay invisible`
   - PRM-1826 webhook・ループの受け口・OAuth の流れ・分け合った会話・秘密を渡す頁・同意のリンクの id は、空のとき、知らない物のとき、2 つの組織が持っているときは、どの組織にも着かない。知らない Slack のワークスペースやアプリも、どの組織にも着かない。知らない id や 2 つの組織が持つ id の webhook への呼び出しは、どの組織の行も見えない所で扱う（上流）—— 変異 2 本
@@ -1959,7 +1959,7 @@
     - 検査 TST-4334 `test/postgres-tenancy.test.ts` `an open transaction refuses work for a different tenant until it has ended`
   - PRM-1834 2 つの組織に同じ id の人がいるとき、それぞれのブラウザには、自分の組織の会話の動きと、自分の組織で届いた便だけが知らされる（上流）—— 変異 2 本
     - 検査 TST-4335 `test/web-events-tenants.test.ts` `the same person in two tenants only hears their own tenant's session states and deliveries`
-  - PRM-1835 ループの受け口の知らせは、別の組織のブラウザには届かない。本体に決まった 1 つの組織が無いとき、組織の書かれていない知らせは、だれにも届かない。本体がループを読めないときは、知らせの組織で開いているブラウザに、受け口を読み直すよう伝える（上流）—— 変異 3 本
+  - PRM-1835 ループの受け口の知らせは、別の組織のブラウザには届かない。本体に決まった 1 つの組織が無いとき、組織の書かれていない知らせは、だれにも届かない。本体がループを読めないときは、知らせの組織で開いているブラウザに、受け口を読み直すよう伝える（上流）—— 変異 4 本
     - 検査 TST-4336 `test/web-events-tenants.test.ts` `an inbox event from one tenant never reaches another tenant's browsers`
     - 検査 TST-4337 `test/web-events-tenants.test.ts` `an inbox event emitted outside any tenant binding is forwarded inside the event's tenant`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
