@@ -53478,15 +53478,15 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "new-messages-given-up",
+    "id": "old-messages-not-given-up",
     "file": "db/schema.sql",
     "find": "  AND created_at <= (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::BIGINT - $1 FOR UPDATE SKIP LOCKED)",
-    "replace": "  AND created_at > (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::BIGINT - $1 FOR UPDATE SKIP LOCKED)",
+    "replace": "  AND created_at <= (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::BIGINT - $1 - 3600000 FOR UPDATE SKIP LOCKED)",
     "expect_red": ["TST-4359"],
     "runner": "core:tenant-background-sweeps",
     "promise": "PRM-1854",
-    "aim": "the wrong side of the time is given up",
-    "why": "old news arrives and new news does not",
+    "aim": "an old message is given an hour more",
+    "why": "news that is too old still goes out",
     "by": "hand, 2026-12-26"
   },
   {
