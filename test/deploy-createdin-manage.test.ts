@@ -694,6 +694,10 @@ test("every change a manager makes to an app names that manager; a signed rollba
         .split(" ")
         .map((a) => `deploy_${a}`),
     );
+    assert.deepEqual(
+      events.filter((e) => e.action === "app.icon.set").map((e) => e.principalId),
+      ["U2"],
+    );
     const rows = events.filter((e) => e.resource === d.id && e.action.endsWith("_change"));
     const by = Object.fromEntries(rows.map((e) => [e.action, e]));
     for (const action of [

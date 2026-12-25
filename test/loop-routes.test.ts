@@ -834,15 +834,17 @@ test("every change to a loop leaves an audit row naming who did it", async () =>
   const created = await call(deps, "POST", "/v1/loops", { ...CREATE, name: "audited" });
   assert.equal(created.status, 200, JSON.stringify(created.body));
   const loopId = (created.body as { loop: Loop }).loop.id;
-  const change = async (method: string, path: string, body?: unknown) => {
-    const { status, body: answer } = await call(deps, method, `/v1/loops/${loopId}${path}`, body);
+  const change = async (method: string, path: string, body?: unknown, actor = "josh") => {
+    const url = `/v1/loops/${loopId}${path}`;
+    const orgAdmin = actor === "carol";
+    const { status, body: answer } = await call(deps, method, url, body, actor, "capability", { orgAdmin });
     assert.equal(status, 200, JSON.stringify(answer));
     return answer;
   };
   const { grant } = (await change("POST", "/grants", { shipAction: "open_pr" })) as { grant: ShipGrant };
-  await change("DELETE", `/grants/${grant.id}`);
+  await change("DELETE", `/grants/${grant.id}`, undefined, "carol");
   await change("POST", "/autopilot", { enabled: true });
-  await change("POST", "/autopilot", { enabled: false });
+  await change("POST", "/autopilot", { enabled: false }, "carol");
   const ready = async (sourceKey: string) => {
     const { item } = await deps.items.enqueue({ loopId, sourceKey });
     const attemptId = (await deps.items.claim(item.id))!.claimToken!;
@@ -860,13 +862,10 @@ test("every change to a loop leaves an audit row naming who did it", async () =>
   assert.equal(failed.status, 502, JSON.stringify(failed.body));
   await change("POST", `/outputs/${unfinished}/decide`, { decision: "ship" });
   await change("POST", `/outputs/${returned}/decide`, { decision: "return", note: "again" });
-  await change("PATCH", "", { state: "paused" });
+  await change("PATCH", "", { state: "paused" }, "carol");
 
-  const fired = await call(deps, "POST", `/v1/loops/${loopId}/fire`);
-  assert.equal(fired.status, 200, JSON.stringify(fired.body));
-
-  const deleted = await call(deps, "DELETE", `/v1/loops/${loopId}`);
-  assert.equal(deleted.status, 200, JSON.stringify(deleted.body));
+  await change("POST", "/fire", undefined, "carol");
+  await change("DELETE", "", undefined, "carol");
 
   const rows = (await auditLog.events(tenant)).filter((e) => [loopId, grant.id].includes(e.resource));
   assert.deepEqual(
@@ -886,7 +885,14 @@ test("every change to a loop leaves an audit row naming who did it", async () =>
     ],
     "the delete row is written before the loop and its grants, items and outputs are gone",
   );
-  assert.deepEqual([...new Set(rows.map((e) => e.principalId))], ["josh"], "the row names the actor");
+  assert.deepEqual(
+    rows.filter((e) => e.principalId !== "josh").map((e) => [e.principalId, e.action]),
+    ["ship_grant_revoke", "loop_autopilot", "loop_update", "loop_fire", "loop_delete"].map((action) => [
+      "carol",
+      action,
+    ]),
+    "the row names the admin who made the change, not the loop's owner",
+  );
   assert.deepEqual(
     rows.filter((e) => e.action === "loop_output_decide").map((e) => JSON.parse(e.detail!)),
     [

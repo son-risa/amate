@@ -8662,7 +8662,8 @@
       "PRM-537",
       "PRM-538",
       "PRM-539",
-      "PRM-743"
+      "PRM-743",
+      "PRM-1528"
     ]
   },
   "TST-1958": {
@@ -9783,7 +9784,7 @@
   },
   "TST-2411": {
     "file": "test/deploy-createdin-manage.test.ts",
-    "promises": ["PRM-851"]
+    "promises": ["PRM-851", "PRM-1527"]
   },
   "TST-2412": {
     "file": "test/swarm-api.test.ts",
@@ -10745,7 +10746,7 @@
     "file": "test/admin-agent-capability.test.ts",
     "name": "a role change or credential grant through the agent runs only once the admin approves that exact request",
     "runner": "core:admin-agent-capability",
-    "promises": ["PRM-1020", "PRM-1176"]
+    "promises": ["PRM-1020", "PRM-1176", "PRM-1526"]
   },
   "TST-2771": {
     "file": "test/grant-authority.test.ts",
@@ -11942,7 +11943,7 @@
   "TST-3180": {
     "file": "test/admin-agent-capability.test.ts",
     "runner": "core:admin-agent-capability",
-    "promises": ["PRM-1176"]
+    "promises": ["PRM-1176", "PRM-1526"]
   },
   "TST-3181": {
     "file": "test/keychain-ask.test.ts",
@@ -13829,7 +13830,7 @@
   "TST-3609": {
     "file": "test/command-policy.test.ts",
     "runner": "core:command-policy",
-    "promises": ["PRM-1479", "PRM-1486"]
+    "promises": ["PRM-1479", "PRM-1486", "PRM-1529"]
   },
   "TST-3610": {
     "file": "test/personas.test.ts",
@@ -14633,5 +14634,35 @@
     "name": "an admin's agent changes a skill pack's personal copies from a DM or an Open channel, not a closed one",
     "runner": "core:admin-agent-capability",
     "promises": ["PRM-1482"]
+  },
+  "TST-3761": {
+    "file": "test/loop-routes.test.ts",
+    "name": "every change to a loop leaves an audit row naming who did it",
+    "runner": "core:loop-routes",
+    "promises": ["PRM-1528"]
+  },
+  "TST-3762": {
+    "file": "test/deploy-createdin-manage.test.ts",
+    "name": "every change a manager makes to an app names that manager; a signed rollback that names no one is refused",
+    "runner": "core:deploy-createdin-manage",
+    "promises": ["PRM-1527"]
+  },
+  "TST-3763": {
+    "file": "test/deploy-git-rw.test.ts",
+    "name": "a push names the person who pushed in the audit, not the app's creator",
+    "runner": "core:deploy-git-rw",
+    "promises": ["PRM-1527"]
+  },
+  "TST-3764": {
+    "file": "test/command-policy.test.ts",
+    "name": "a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditional is read the same as the bare stage",
+    "runner": "core:command-policy",
+    "promises": ["PRM-1529"]
+  },
+  "TST-3765": {
+    "file": "test/command-policy.test.ts",
+    "name": "literal stdin executed by a shell and simple command variables stay inside the gate",
+    "runner": "core:command-policy",
+    "promises": ["PRM-1529"]
   }
 }
