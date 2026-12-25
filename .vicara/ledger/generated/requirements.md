@@ -870,7 +870,7 @@
     - 検査 TST-4211 `test/recent-delivery-note.test.ts` `a short delivery stays verbatim and includes provenance`
   - PRM-1758 人の DM に届いた便の覚え書きに並ぶのは、多くても 5 通（上流）—— 変異 1 本
     - 検査 TST-4212 `test/recent-delivery-note.test.ts` `the note lists at most five deliveries`
-  - PRM-1759 人の DM に届いた便の覚え書きに並ぶのは、本人の最後の便の時刻より後に届いたものだけ。1 通も無ければ、覚え書きは渡らない（上流）—— 変異 2 本
+  - PRM-1759 人の DM に届いた便の覚え書きに並ぶのは、求められた時刻より後に届いたものだけ。1 通も無ければ、覚え書きは渡らない（上流）—— 変異 2 本
     - 検査 TST-4213 `test/recent-delivery-note.test.ts` `only deliveries after the user's previous message are listed`
   - PRM-1760 AI が返事を書いているあいだ、文は来るたびにすぐ、返事の中での位置と一緒に渡される。文のまとまりの間の空の行も同じように渡され、新しいまとまりの知らせが続けて来ても 1 つしか入らない（上流）—— 変異 3 本
     - 検査 TST-4214 `test/run-stream-events.test.ts` `text publications push exact offsets immediately, including block boundaries and the buffer cap`
@@ -886,7 +886,7 @@
     - 検査 TST-4218 `test/run-tool-entries.test.ts` `a run's tool entries include rounds after a mid-run goal prompt and stop at the next run`
   - PRM-1765 回の道具の呼び出しと結果を途中まで持っている人は、その後のものだけを求められる（上流）—— 変異 1 本
     - 検査 TST-4218 `test/run-tool-entries.test.ts` `a run's tool entries include rounds after a mid-run goal prompt and stop at the next run`
-  - PRM-1766 道具の呼び出しや結果が会話に残ると、その回を見ている人に、新しいものがあるとすぐに知らせる。次のものが会話に残るより先に知らせる（上流）—— 変異 1 本
+  - PRM-1766 道具の呼び出しや結果が会話に残ると、その回を見ている人に、新しいものがあると知らせる（上流）—— 変異 1 本
     - 検査 TST-4219 `test/run-tool-entries.test.ts` `each tool entry nudges the run stream once it is durable`
   - PRM-1767 回がしたこと（道具の呼び出し、その結果、文のまとまりが始まった所）は、本体のどの台からも、記録した順に 1 つずつ、ほかの回のものを混ぜずに読める。まとまりが始まった所には、その段階と、返事の中での位置が残る（上流）—— 変異 5 本
     - 検査 TST-4220 `test/run-activity-store.test.ts` `append/list preserves arrival order and isolates runs`

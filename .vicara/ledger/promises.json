@@ -12693,8 +12693,8 @@
     "settings": []
   },
   "PRM-1759": {
-    "name": "AI's note of the messages delivered to a person's direct chat lists only those that came after the time it is asked to start from, which is that of the person's last message. When there are none, AI gets no note",
-    "ja": "人の DM に届いた便の覚え書きに並ぶのは、本人の最後の便の時刻より後に届いたものだけ。1 通も無ければ、覚え書きは渡らない",
+    "name": "AI's note of the messages delivered to a person's direct chat lists only those that came after the time it is asked to start from. When there are none, AI gets no note",
+    "ja": "人の DM に届いた便の覚え書きに並ぶのは、求められた時刻より後に届いたものだけ。1 通も無ければ、覚え書きは渡らない",
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
@@ -12756,8 +12756,8 @@
     "settings": []
   },
   "PRM-1766": {
-    "name": "When a tool call or a result is saved in the conversation, those who follow the run are told at once that there is something new, before anything else is saved",
-    "ja": "道具の呼び出しや結果が会話に残ると、その回を見ている人に、新しいものがあるとすぐに知らせる。次のものが会話に残るより先に知らせる",
+    "name": "When a tool call or a result is saved in the conversation, those who follow the run are told that there is something new",
+    "ja": "道具の呼び出しや結果が会話に残ると、その回を見ている人に、新しいものがあると知らせる",
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
