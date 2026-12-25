@@ -1,6 +1,7 @@
 import { sendJson } from "../http.ts";
 import { withAdmin, type ApiCtx, type Route } from "./route.ts";
 import { audit, authorizeAdmin, orgScope } from "./shared.ts";
+import { refusesPrivateThings } from "./admin/common.ts";
 import type { NewSkillPack, SkillPack } from "../../skills/skill-pack-store.ts";
 import type { PackConfig } from "../../skills/normalize.ts";
 import { parseScopeId, type ScopeId } from "../../types.ts";
@@ -113,6 +114,11 @@ async function packCatalog(ctx: ApiCtx): Promise<void> {
   sendJson(ctx.res, 200, plan);
 }
 
+async function refusesPersonalCopies(ctx: ApiCtx, into: ScopeId[] = []): Promise<boolean> {
+  const copies = (await ctx.app.listSkills()).filter((skill) => skill.pack?.packId === ctx.params.id);
+  return refusesPrivateThings(ctx, [...into, ...copies.map((copy) => copy.scopeId)]);
+}
+
 async function importPack(ctx: ApiCtx): Promise<void> {
   const actor = await authorizeAdmin(ctx, orgScope(ctx.deps));
   if (!actor) return;
@@ -126,6 +132,7 @@ async function importPack(ctx: ApiCtx): Promise<void> {
       error: "bad_request",
       message: "scopeIds must be an array of 'kind:ref' scope ids",
     });
+  if (await refusesPersonalCopies(ctx, scopeIds)) return;
   const result = await ctx.app.importSkillPack(ctx.params.id!, subset, scopeIds);
   audit(ctx, {
     principalId: actor.id,
@@ -139,6 +146,7 @@ async function importPack(ctx: ApiCtx): Promise<void> {
 async function syncPack(ctx: ApiCtx): Promise<void> {
   const actor = await authorizeAdmin(ctx, orgScope(ctx.deps));
   if (!actor) return;
+  if (await refusesPersonalCopies(ctx)) return;
   const result = await ctx.app.syncSkillPack(ctx.params.id!);
   audit(ctx, {
     principalId: actor.id,
@@ -152,6 +160,7 @@ async function syncPack(ctx: ApiCtx): Promise<void> {
 async function patchPack(ctx: ApiCtx): Promise<void> {
   const actor = await authorizeAdmin(ctx, orgScope(ctx.deps));
   if (!actor) return;
+  if (await refusesPersonalCopies(ctx)) return;
   const b = (ctx.body ?? {}) as Record<string, unknown>;
   const patch: Partial<Omit<SkillPack, "id" | "createdAt">> = {};
   if (typeof b.ref === "string" && b.ref.trim()) {
@@ -182,6 +191,7 @@ async function patchPack(ctx: ApiCtx): Promise<void> {
 async function removePack(ctx: ApiCtx): Promise<void> {
   const actor = await authorizeAdmin(ctx, orgScope(ctx.deps));
   if (!actor) return;
+  if (await refusesPersonalCopies(ctx)) return;
   const result = await ctx.app.removeSkillPack(ctx.params.id!);
   audit(ctx, {
     principalId: actor.id,

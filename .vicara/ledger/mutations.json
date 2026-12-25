@@ -17403,7 +17403,7 @@
   {
     "id": "skill-pack-delete-before-check",
     "file": "src/api/routes/skill-packs.ts",
-    "find": "async function removePack(ctx: ApiCtx): Promise<void> {\n  const actor = await authorizeAdmin(ctx, orgScope(ctx.deps));\n  if (!actor) return;\n  const result = await ctx.app.removeSkillPack(ctx.params.id!);\n",
+    "find": "async function removePack(ctx: ApiCtx): Promise<void> {\n  const actor = await authorizeAdmin(ctx, orgScope(ctx.deps));\n  if (!actor) return;\n  if (await refusesPersonalCopies(ctx)) return;\n  const result = await ctx.app.removeSkillPack(ctx.params.id!);\n",
     "replace": "async function removePack(ctx: ApiCtx): Promise<void> {\n  const result = await ctx.app.removeSkillPack(ctx.params.id!);\n  const actor = await authorizeAdmin(ctx, orgScope(ctx.deps));\n  if (!actor) return;\n",
     "expect_red": ["TST-2119"],
     "runner": "core:skill-packs-routes",
@@ -21994,6 +21994,30 @@
     "promise": "PRM-1482",
     "aim": "an org admin's agent changes a person's own skill from a channel that is not Open",
     "why": "someone's private skill is edited and answered in front of everyone in the channel",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "skill-pack-import-into-person-from-closed-room",
+    "file": "src/api/routes/skill-packs.ts",
+    "find": "refusesPersonalCopies(ctx, scopeIds)",
+    "replace": "refusesPersonalCopies(ctx)",
+    "expect_red": ["TST-3760"],
+    "runner": "core:admin-agent-capability",
+    "promise": "PRM-1482",
+    "aim": "an org admin's agent imports a skill pack into a person's own scope from a channel that is not Open",
+    "why": "a person's own skills change in front of everyone in the channel",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "skill-pack-personal-copies-unchecked",
+    "file": "src/api/routes/skill-packs.ts",
+    "find": "skill.pack?.packId === ctx.params.id);\n",
+    "replace": "skill.pack?.packId === \"\");\n",
+    "expect_red": ["TST-3760"],
+    "runner": "core:admin-agent-capability",
+    "promise": "PRM-1482",
+    "aim": "an org admin's agent syncs, edits or removes a pack that has personal copies from a channel that is not Open",
+    "why": "a person's own copy of a skill changes or disappears from in front of everyone in the channel",
     "by": "hand, 2026-12-25"
   },
   {

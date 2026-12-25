@@ -1,6 +1,6 @@
 import type { App } from "../../app.ts";
 import type { ServerDeps } from "../../deps.ts";
-import { parseScopeId, scopeId as makeScopeId } from "../../../types.ts";
+import { parseScopeId, scopeId as makeScopeId, type ScopeId } from "../../../types.ts";
 import type { DistinctScope } from "../../../sessions/session-store.ts";
 import type { Tenant } from "../../../tenants/context.ts";
 import { foldPrincipalId, personIds } from "../../../directory/person.ts";
@@ -9,6 +9,13 @@ import { sendJson } from "../../http.ts";
 import { mayOpenPrivateThings, PRIVATE_THINGS_ELSEWHERE } from "../../../auth/self-read-audience.ts";
 import { orgScope, requireScopedAdmin, type AuthorizedAdmin } from "../shared.ts";
 import { type ApiCtx } from "../route.ts";
+
+export async function refusesPrivateThings(ctx: ApiCtx, homes: ScopeId[]): Promise<boolean> {
+  if (!ctx.capability || !homes.some((home) => parseScopeId(home).kind === "personal")) return false;
+  if (await mayOpenPrivateThings(ctx.capability, ctx.deps.config)) return false;
+  sendJson(ctx.res, 403, { error: "forbidden", message: PRIVATE_THINGS_ELSEWHERE });
+  return true;
+}
 
 export async function requireScopedResource<T>(
   ctx: ApiCtx,
@@ -24,14 +31,7 @@ export async function requireScopedResource<T>(
     sendJson(ctx.res, 404, { error: "not_found" });
     return null;
   }
-  if (
-    ctx.capability &&
-    parseScopeId(scopeOf(record)).kind === "personal" &&
-    !(await mayOpenPrivateThings(ctx.capability, ctx.deps.config))
-  ) {
-    sendJson(ctx.res, 403, { error: "forbidden", message: PRIVATE_THINGS_ELSEWHERE });
-    return null;
-  }
+  if (await refusesPrivateThings(ctx, [scopeOf(record)])) return null;
   if (parseScopeId(authz.scope).kind !== "org" && scopeOf(record) !== authz.scope) {
     if (scopeMismatch === "forbid" || authz.actor.role !== "org_admin") {
       sendJson(ctx.res, 403, { error: "forbidden", message: `${noun} is outside the requested scope` });
