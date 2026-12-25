@@ -822,12 +822,12 @@
     - 検査 TST-4166 `test/turn-outcome.test.ts` `an input pause with no reply still pauses the run but is not awaiting approval`
     - 検査 TST-4167 `test/turn-outcome.test.ts` `outbound files count as visible output`
     - 検査 TST-4168 `test/turn-outcome.test.ts` `a whitespace-only reply is not visible output`
-  - PRM-1716 承認の求めの所で止まった回は、それまでに文を書いていても、質問も一緒に出していても、承認を待っていると数える。求めを避けて進み、答えを出した回は、待っているとは数えない（上流）—— 変異 3 本
+  - PRM-1716 承認の求めの所で止まった回は、それまでに文を書いていても、入力の印が付いた物も一緒に待っていても、承認を待っていると数える。求めを避けて進み、答えを出した回は、待っているとは数えない（上流）—— 変異 3 本
     - 検査 TST-4163 `test/turn-outcome.test.ts` `a parked command with no reply: paused AND awaiting approval`
     - 検査 TST-4164 `test/turn-outcome.test.ts` `the split-brain case — a reply AND a terminating parked command: completed yet still awaiting approval`
     - 検査 TST-4165 `test/turn-outcome.test.ts` `a COLLECTED approval — the agent worked around it and finished — is a non-blocking offer, not a wait`
     - 検査 TST-4169 `test/turn-outcome.test.ts` `a mixed pause (input + command) with no output is awaiting approval`
-  - PRM-1717 一度きりの番号を尋ねるような、AI から人への質問は、待っている承認とは数えず、人が書く物を止めない。命令の承認の求めが止めるのは、その回の承認がふさぐ物であるときだけ（上流）—— 変異 3 本
+  - PRM-1717 回の数え方の決まりでは、入力の印が付いた物は、待っている承認とは数えず、この決まりでは人が書く物を止めない。命令の承認の求めが止めるのは、その回の承認がふさぐ物であるときだけ（上流）—— 変異 3 本
     - 検査 TST-4166 `test/turn-outcome.test.ts` `an input pause with no reply still pauses the run but is not awaiting approval`
     - 検査 TST-4170 `test/turn-outcome.test.ts` `an input pause (2FA prompt) never blocks and never marks the session awaiting approval`
     - 検査 TST-4171 `test/turn-outcome.test.ts` `per-approval blocking: input never blocks; a command blocks only when the turn's approvals block`
@@ -1453,7 +1453,7 @@
     - 検査 TST-3598 `deploy/layers/amate/test/setting-entry-values.test.ts` `the managed Slack service is called with QM_SLACK_SERVICE_TOKEN, and not at all without one`
     - 検査 TST-3599 `deploy/layers/amate/test/setting-entry-values.test.ts` `with QM_SLACK_APP_ID set only that Slack app can be installed, and without it any app can`
     - 検査 TST-3607 `deploy/layers/amate/test/setting-entry-values.test.ts`
-  - PRM-1709 AI が Slack のチャンネルかグループ DM に投稿を送り、メッセージを名指すと、投稿はそのメッセージのスレッドに入る。名指したメッセージが、本体の控えにある返信なら、その返信が入っているスレッドに入る。1 人への DM では、宛先はその人のままで、スレッドを添えて送る。メッセージを名指さないチャンネルへの投稿は、チャンネルそのものに出る（上流）—— 変異 4 本
+  - PRM-1709 AI が reach の API で Slack のチャンネルかグループ DM に投稿を送り、メッセージを名指すと、投稿はそのメッセージのスレッドに入る。名指したメッセージが、本体の控えにある返信なら、その返信が入っているスレッドに入る。1 人への DM では、宛先はその人のままで、スレッドを添えて送る。この道で、メッセージを名指さないチャンネルへの投稿は、チャンネルそのものに出る（上流）—— 変異 4 本
     - 検査 TST-4154 `test/reach-thread.test.ts` `threads a channel or group DM post: the delivery target carries that message's thread`
     - 検査 TST-4155 `test/reach-thread.test.ts` `an unthreaded channel post keeps a bare channel target`
     - 検査 TST-4156 `test/reach-thread.test.ts` `threads a DM to a person without changing its principal target`
@@ -2746,7 +2746,7 @@
       - 検査 TST-3464 `test/agent-tools-sessions.test.ts` `subagents and sessions are separate tools with one noun each`
     - PRM-1706 AI がある人のために会話の中で動くとき、本体は、その人がいまもそこで動いてよいかを確かめる。非公開のチャンネルとグループ DM では、組織の中の人は、メンバーの一覧に載っているあいだは通り、新しい一覧に載っていなければ通らない。公開のチャンネルでは、一覧に載っていなくても通る（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4151 `test/capability-scope.test.ts` `capability scope checks follow current shared rosters`
-    - PRM-1707 同じ確かめで、別のアカウントとつながっている人は、つながりができたときから、そのアカウントがメンバーの一覧にある非公開のチャンネルとグループ DM で通る。それまではそのチャンネルで通らず、つながりの無い人はずっと通らない。チャンネルの一覧からそのアカウントが消えるとそのチャンネルで、つながりを外すとそのグループ DM で、通らなくなる（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1707 同じ確かめで、別のアカウントとつながっている人は、つながりができたときから、そのアカウントがメンバーの一覧にある非公開のチャンネルとグループ DM で通る。それまでは、自分が一覧に載っていなければそのチャンネルで通らない。つながりが無く、一覧にも載っていない人も通らない。チャンネルの一覧からそのアカウントが消えるとそのチャンネルで、つながりを外すとそのグループ DM で、通らなくなる（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4152 `test/capability-scope.test.ts` `capability scope checks honor a linked identity's room membership`
     - PRM-1708 同じ確かめで、公開のチャンネルで通っていた組織の中の人は、管理者に停止されると通らなくなる（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-4153 `test/capability-scope.test.ts` `channel capabilities open a public channel to active internal members and honor deactivation`
@@ -2917,13 +2917,13 @@
       - 検査 TST-4127 `test/sharing-posture.test.ts` `Open examines a bounded candidate window even when every membership is revoked`
     - PRM-1694 開いた共有のために、停止されていない人がチャンネルにいるかを本体が確かめるときは、渡された id と、名簿にあるその人の Slack の id の両方で探す。名簿にその人がおらず、チャンネルにもその id が無ければ、いないと答える。個人の範囲は、誰かがいる部屋とは見なさない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4128 `test/sharing-posture.test.ts` `current membership resolves directory identity aliases and fails closed when none match`
-    - PRM-1711 部屋が持つ物を誰が読めるかを決める本体の決まりは、公開のチャンネルなら、組織の中の人の全員に読ませる。メンバーの一覧がわかっている非公開のチャンネルとグループでは、id が一覧にある人だけに読ませる。一覧がわからない部屋では、そこでの会話に加わったことのある人に読ませる（上流）—— 変異 4 本、升 GRD-1
+    - PRM-1711 部屋が持つ物を誰が読めるかを決める本体の決まりは、公開のチャンネルなら、組織の中の人の全員に読ませる。メンバーの一覧がわかっている非公開のチャンネルとグループでは、id が一覧にある人だけに読ませる。一覧がわからない部屋では、組織の中の人のうち、そこでの会話に加わったことのある人に読ませる（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-4159 `test/scope-membership.test.ts` `scope membership predicates agree with the directory, sessions, teams and managed groups`
     - PRM-1712 部屋に誰が書けるかを決める本体の決まりは、部屋のメンバーの一覧に見つかった人だけに書かせる。公開のチャンネルでも同じ。そこでの会話に加わったことがあるだけでは書けない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4159 `test/scope-membership.test.ts` `scope membership predicates agree with the directory, sessions, teams and managed groups`
-    - PRM-1713 部屋が持つ物についての本体の決まりでは、グループの物は、誰が作ったかに関わらず、そのグループにいる人が管理でき、作った人でも、いなければ管理できない。公開のチャンネルの物は、作った組織の中の人が管理でき、ほかの人は管理できない。別の人が持つ物は、作った人だというだけでは管理できない（上流）—— 変異 5 本、升 GRD-1
+    - PRM-1713 部屋が持つ物についての本体の決まりでは、グループの物は、誰が作ったかに関わらず、そのグループにいる組織の中の人が管理でき、作った人でも、いなければ管理できない。公開のチャンネルの物は、作った組織の中の人が管理でき、ほかの人は管理できない。別の人が持つ物は、作った人だというだけでは管理できない（上流）—— 変異 5 本、升 GRD-1
       - 検査 TST-4159 `test/scope-membership.test.ts` `scope membership predicates agree with the directory, sessions, teams and managed groups`
-    - PRM-1714 非公開のチャンネルに誰がいるかを、本体は、メンバーの一覧を 1 回読んで並べ、1 人ずつ調べには行かない。アドレスの大文字と小文字は区別しない。一覧がそこにいる全員を含んでいないと名簿が答えるチャンネルでは、誰も並べない。そのときも、一覧にある人はそこに書ける（上流）—— 変異 4 本、升 GRD-1
+    - PRM-1714 非公開のチャンネルに誰がいるかを、本体は、メンバーの一覧を 1 回読んで並べ、1 人ずつ調べには行かない。アドレスの大文字と小文字は区別しない。一覧がそこにいる全員を含んでいないと名簿が答えるチャンネルでは、誰も並べない。そのときも、一覧にある組織の中の人はそこに書ける（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-4160 `test/scope-membership.test.ts` `a private shared channel admits its members but never stands in for the full audience`
       - 検査 TST-4161 `test/scope-membership.test.ts` `a private channel's current members come from one roster read, not a lookup per person`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
@@ -4828,7 +4828,7 @@
       - 検査 TST-3884 `test/security-screen-context.test.ts` `HTTP web tool screening carries current request on every output chunk`
       - 検査 TST-3885 `test/security-screen-context.test.ts` `HTTP slack tool screening carries current request on every output chunk`
       - 検査 TST-3886 `test/security-screen-context.test.ts` `HTTP swarm tool screening carries current request on every output chunk`
-    - PRM-1718 1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。次に試すと、聞き直さずに動き、その次はまた承認を求める（上流）—— 変異 2 本、升 GRD-10
+    - PRM-1718 1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次はまた承認を求める（上流）—— 変異 2 本、升 GRD-10
       - 検査 TST-4172 `test/execute-approval-provision-retry.test.ts` `an approved command whose computer is not ready yet keeps its one-time approval for the retry`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
