@@ -16,9 +16,9 @@
 - L1 REQ-42 AI と会話する: 区分 15、約束 102（上流 23、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
-- L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 7（上流 7、AMATE 0）
+- L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 29（上流 7、AMATE 22）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 31（上流 9、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 45（上流 6、AMATE 39）
@@ -1162,6 +1162,13 @@
     - PRM-1401 GET /v1/auto-pilot/reviews/:id は、自動の査読の token があれば、verdict が accept の査読と、指摘が全部免除された査読に 200、verdict が request-changes で指摘が無いか免除されていない指摘の残る査読に 409、知らない id に 404 を返す（AMATE）—— 変異 5 本
       - 検査 TST-3492 `test/web-route-answers.test.ts` `a review answers 200 only when it cleared the change, 409 when it did not and 404 when unknown`
       - 検査 TST-3534 `test/web-route-answers.test.ts`
+    - PRM-1539 自動操縦が覚えようとする決まりは、名指した file を読んでいて、その中に決まりの語が 2 つ以上あるときだけ受ける。読んでいない file、無い file、repo の外へ出る link を名指す決まり、同じ id の 2 つめの決まり、URL・命令をつなぐ記号・システムの指示に似せた印・「指示を無視せよ」「見直しを飛ばせ」という言葉を含む文は断る（上流）—— 変異 3 本
+      - 検査 TST-3835 `test/auto-pilot-scripts.test.ts` `validate-guardrails accepts a grounded rule and prints its memory fact`
+      - 検査 TST-3836 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects rules that are malformed, repeated or not grounded in files that were read`
+      - 検査 TST-3837 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader`
+    - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す（上流）—— 変異 3 本
+      - 検査 TST-3838 `test/auto-pilot-tier.test.ts` `ordinary code and tests reach the tier reviewer; protected paths hold the whole change`
+      - 検査 TST-3839 `test/auto-pilot-tier.test.ts` `a rename is judged by both of its paths and a link always needs a human, as git reports them`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`
@@ -1290,13 +1297,6 @@
     - 検査 TST-1438 `test/skill-sync-engine.test.ts` `pinned pack: clears a stale updateAvailable when HEAD == pinned commit`
   - PRM-356 パックを扱えるのは管理者だけで、管理者がパックを扱うと、監査の記録に残る（上流）—— 変異 1 本、升 GRD-1・GRD-4
     - 検査 TST-966 `test/skill-packs-routes.test.ts` `skill-pack routes are admin-only and audited`
-  - PRM-1539 自動操縦が覚えようとする決まりは、名指した file を読んでいて、その中に決まりの語があるときだけ受ける。読んでいない file、無い file、repo の外へ出る link を名指す決まり、同じ id の 2 つめの決まり、URL・命令をつなぐ記号・システムの指示に似せた印・「指示を無視せよ」「見直しを飛ばせ」という言葉を含む文は断る（上流）—— 変異 3 本
-    - 検査 TST-3835 `test/auto-pilot-scripts.test.ts` `validate-guardrails accepts a grounded rule and prints its memory fact`
-    - 検査 TST-3836 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects rules that are malformed, repeated or not grounded in files that were read`
-    - 検査 TST-3837 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader`
-  - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す（上流）—— 変異 3 本
-    - 検査 TST-3838 `test/auto-pilot-tier.test.ts` `ordinary code and tests reach the tier reviewer; protected paths hold the whole change`
-    - 検査 TST-3839 `test/auto-pilot-tier.test.ts` `a rename is judged by both of its paths and a link always needs a human, as git reports them`
   - PRM-1541 CI の見張りは、待ちの点検があるうちは、飛ばされた点検や取り消された点検が並んでいても見続け、全部の点検が通ったら成功と答える。失敗した点検があれば、ほかが待ちでもすぐに終える。つながらない失敗は決まった回数だけ試し直す。知らない終わり方をした返事は、通ったとは数えない。全体の期限が来れば、固まった求めも、待ちも、試し直しも終える（上流）—— 変異 4 本
     - 検査 TST-3840 `test/ci-watch.test.ts` `pending exit 8 and exit 0 poll until a complete passing snapshot`
     - 検査 TST-3841 `test/ci-watch.test.ts` `pending snapshots can replace skipped or cancelled checks before passing`
@@ -2224,13 +2224,13 @@
   - PRM-1219 /v1/app-return の経路は、state と、同じサイトの道（試した /settings）の returnTo を渡すと、303 で qm://connection/callback へ送り、その state と、returnTo の道に returnTo の composioReturn と求めの status・error を付けた returnTo を渡す（試した token と code は付けない）。returnTo が https://evil.example/ か //evil.example/ のときは 400 を返す（AMATE）—— 変異 4 本
     - 検査 TST-3242 `test/app-return.test.ts` `a finished app sign-in reopens the app with its attempt, context and outcome only`
     - 検査 TST-3243 `test/app-return.test.ts`
-  - PRM-1550 Markdown を画面に出す前に洗う設定は、script の印、出来事で動く属性、javascript の link など、試した仕込み方を取り除き、ふつうの link・コード・埋め込みの画像・数式は残す。共有の写しの設定は、画像と link の行き先も取り除く。作業場の file への link は、file の一覧からのダウンロードに変わる（上流）—— 変異 3 本
+  - PRM-1550 Markdown を画面に出す前に洗う設定は、script の印、出来事で動く属性、javascript の link など、試した仕込み方を取り除き、ふつうの link・コード・埋め込みの画像・数式は残す。共有の写しの設定は、画像、作業場の file への link の行き先、SVG の図の中の link の行き先も取り除く。共有の写しでないときは、作業場の file への link は、file の一覧からのダウンロードに変わる（上流）—— 変異 3 本
     - 検査 TST-3867 `plugins/web-ui/test/markdown-sanitize.test.ts` `strips every script-bearing vector marked would otherwise pass through`
     - 検査 TST-3868 `plugins/web-ui/test/markdown-sanitize.test.ts` `preserves ordinary links (target=_blank), code fences, and inline PNG images`
     - 検査 TST-3869 `plugins/web-ui/test/markdown-sanitize.test.ts` `preserves KaTeX math output (visible render + MathML annotation)`
     - 検査 TST-3870 `plugins/web-ui/test/markdown-sanitize.test.ts` `shared Markdown preserves formatting without media or private file links`
     - 検査 TST-3871 `plugins/web-ui/test/markdown-sanitize.test.ts` `turns sandbox workspace links into real file-library downloads`
-  - PRM-1551 会話に出る試し場と設定の札は、それぞれの道具の結果からだけ作る。失敗した結果と、試し場に似せて書いた文からは試し場を出さず、同じ試し場は 1 回だけ出す。知らない種類の結果と、ほかの道具の結果からは札を出さない（上流）—— 変異 2 本
+  - PRM-1551 会話に出る試し場は、道具の成功した結果から作る。失敗した結果と、試し場に似せて書いた文からは試し場を出さず、同じ試し場は 1 回だけ出す。設定の札は、札の道具の結果からだけ作り、知らない種類の結果からは札を出さない（上流）—— 変異 2 本
     - 検査 TST-3872 `plugins/web-ui/test/playground.test.ts` `playgrounds come only from typed successful tool results`
     - 検査 TST-3873 `plugins/web-ui/test/setup-cards.test.ts` `only successful card tool results become setup cards`
   - **REQ-158 共通の見た目（テーマ・部品）**（上流）
@@ -3861,7 +3861,7 @@
       - 検査 TST-3470 `plugins/auth/test/flow.test.ts` `discovery, JWKS, and health answer without credentials`
     - PRM-1543 入れ替えの後の会話の点検は、試しの会話をしまってから DB を確かめ、どの求めにも DB の操作にも時間の上限を付ける。DB に壊れた索引があれば失敗し、そのときも DB の接続を閉じる（上流）—— 変異 2 本、升 GRD-6
       - 検査 TST-3850 `test/postdeploy-session-command.test.ts` `session command preserves archive then database checks with bounded requests and database operations`
-    - PRM-1544 配備の道具が本物の会話で行う点検は、最後の返事が成功と言い、頼んだ番号と配備の番号が同じときだけ合格にする。その前に届く空白は受ける。あいまいな返事、途中で切れた返事、断りの返事は、頼み直さずに失敗とし、その文にサーバの文や Bearer の鍵を出さない（上流）—— 変異 2 本、升 GRD-6
+    - PRM-1544 配備の道具が本物の会話で行う点検は、最後の返事が成功と言い、頼んだ番号と配備の番号が同じときだけ合格にする。その前に届く空白は受ける。つながりが切れたとき、返事が途中で切れたとき、断りの返事のときは、頼み直さずに失敗とする。最後の返事が成功と言わないときの失敗の文にはサーバの文を出さず、つながりが切れたときの失敗の文には Bearer の鍵を出さない（上流）—— 変異 2 本、升 GRD-6
       - 検査 TST-3851 `cli/test/live-session.test.ts` `live session accepts whitespace heartbeats before the final result`
       - 検査 TST-3852 `cli/test/live-session.test.ts` `live session requires an explicit final success bound to request and deployment`
       - 検査 TST-3853 `cli/test/live-session.test.ts` `live session never retries an ambiguous, truncated or refused response`
@@ -4334,7 +4334,7 @@
       - 検査 TST-3791 `test/audience-floor.test.ts` `audienceEgressFloor combines single-principal scopes and narrows multi-principal reaches`
       - 検査 TST-3792 `test/audience-floor.test.ts` `audienceEgressFloor preserves restrictions across unrestricted, wildcard, and disjoint audiences`
       - 検査 TST-3793 `test/egress-proxy-config.test.ts` `the egress data plane dials only the address vetted by authorization`
-    - PRM-1537 大きさの上限を付けて読む外からの返事は、上限に収まれば、途中でどう切れて届いても全部読める。上限より大きいと名乗る返事は断り、届く途中で上限を越えた返事は、断って流れを取り消す（上流）—— 変異 2 本、升 GRD-10
+    - PRM-1537 大きさの上限を付けて読む外からの返事は、上限に収まれば、分かれて届いても全部読める。上限より大きいと名乗る返事は断り、届く途中で上限を越えた返事は、断って流れを取り消す（上流）—— 変異 2 本、升 GRD-10
       - 検査 TST-3830 `test/util-bytes.test.ts` `readBoundedText returns the whole body when it fits, across chunk boundaries`
       - 検査 TST-3831 `test/util-bytes.test.ts` `readBoundedText refuses a declared oversize body before reading it`
       - 検査 TST-3832 `test/util-bytes.test.ts` `readBoundedText stops reading and cancels the stream once it passes the cap`

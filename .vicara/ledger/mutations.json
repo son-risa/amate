@@ -43230,15 +43230,15 @@
     "by": "hand, 2026-12-25"
   },
   {
-    "id": "screen-failed-piece-dropped",
+    "id": "screen-takes-impossible-threshold",
     "file": "src/security/security-screener.ts",
-    "find": "if (failed) throw failure;",
-    "replace": "",
+    "find": "threshold > 1",
+    "replace": "threshold > 2",
     "expect_red": ["TST-3861"],
     "runner": "core:security-screener",
     "promise": "PRM-1547",
-    "aim": "a piece that failed is left out and the text is judged without it",
-    "why": "a failed screening hides behind the pieces that passed",
+    "aim": "a reply whose threshold no score can reach is taken as a verdict",
+    "why": "a malformed reply lets dangerous text pass as safe",
     "by": "hand, 2026-12-25"
   },
   {

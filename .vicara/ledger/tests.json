@@ -15306,7 +15306,6 @@
   "TST-3874": {
     "file": "test/postgres-hold-bot-loop-ships-migration.test.ts",
     "name": "0001-mark-earlier-links marks and holds earlier work of linked app sign-ins without re-holding unrelated bot loops",
-    "runner": "core:postgres-hold-bot-loop-ships-migration",
     "promises": ["PRM-1552"]
   },
   "TST-3875": {

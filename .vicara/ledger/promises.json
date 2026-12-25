@@ -10692,8 +10692,8 @@
     "settings": []
   },
   "PRM-1537": {
-    "name": "A web reply read under a size limit comes back whole when it fits, however it was cut on the way; a reply that declares a larger size is refused, and one that grows past the limit while arriving is refused and its stream cancelled",
-    "ja": "大きさの上限を付けて読む外からの返事は、上限に収まれば、途中でどう切れて届いても全部読める。上限より大きいと名乗る返事は断り、届く途中で上限を越えた返事は、断って流れを取り消す",
+    "name": "A web reply read under a size limit comes back whole when it fits, also when it arrives in pieces; a reply that declares a larger size is refused, and one that grows past the limit while arriving is refused and its stream cancelled",
+    "ja": "大きさの上限を付けて読む外からの返事は、上限に収まれば、分かれて届いても全部読める。上限より大きいと名乗る返事は断り、届く途中で上限を越えた返事は、断って流れを取り消す",
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",
@@ -10710,9 +10710,9 @@
     "settings": []
   },
   "PRM-1539": {
-    "name": "A rule the auto-pilot wants to remember is accepted only when the files it names were read and hold its keywords. A rule that names an unread file, a missing file or a link out of the repository, a second rule with the same id, and text with a URL, a shell pipeline, imitation system markup, or words telling the reader to ignore instructions or skip review are refused",
-    "ja": "自動操縦が覚えようとする決まりは、名指した file を読んでいて、その中に決まりの語があるときだけ受ける。読んでいない file、無い file、repo の外へ出る link を名指す決まり、同じ id の 2 つめの決まり、URL・命令をつなぐ記号・システムの指示に似せた印・「指示を無視せよ」「見直しを飛ばせ」という言葉を含む文は断る",
-    "requirement": "REQ-47",
+    "name": "A rule the auto-pilot wants to remember is accepted only when the files it names were read and hold at least two of its keywords. A rule that names an unread file, a missing file or a link out of the repository, a second rule with the same id, and text with a URL, a shell pipeline, imitation system markup, or words telling the reader to ignore instructions or skip review are refused",
+    "ja": "自動操縦が覚えようとする決まりは、名指した file を読んでいて、その中に決まりの語が 2 つ以上あるときだけ受ける。読んでいない file、無い file、repo の外へ出る link を名指す決まり、同じ id の 2 つめの決まり、URL・命令をつなぐ記号・システムの指示に似せた印・「指示を無視せよ」「見直しを飛ばせ」という言葉を含む文は断る",
+    "requirement": "REQ-394",
     "origin": "upstream",
     "state": "current",
     "operations": [],
@@ -10721,7 +10721,7 @@
   "PRM-1540": {
     "name": "An auto-pilot change that touches one protected path goes to a person as a whole, even when its other files are ordinary; a file moved out of a protected path still goes to a person, and so does a symbolic link",
     "ja": "自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す",
-    "requirement": "REQ-47",
+    "requirement": "REQ-394",
     "origin": "upstream",
     "state": "current",
     "operations": [],
@@ -10755,8 +10755,8 @@
     "settings": []
   },
   "PRM-1544": {
-    "name": "The deployment tool's live conversation check passes only on a final reply that says success and names the same request and the same deployment. Blank heartbeats before it are accepted. An ambiguous, cut-off or refused reply fails without a second request, and the error does not show the server's own message or a bearer token",
-    "ja": "配備の道具が本物の会話で行う点検は、最後の返事が成功と言い、頼んだ番号と配備の番号が同じときだけ合格にする。その前に届く空白は受ける。あいまいな返事、途中で切れた返事、断りの返事は、頼み直さずに失敗とし、その文にサーバの文や Bearer の鍵を出さない",
+    "name": "The deployment tool's live conversation check passes only on a final reply that says success and names the same request and the same deployment. Blank heartbeats before it are accepted. A dropped connection, a cut-off reply and a refused one fail without a second request. When the final reply does not confirm success, the error leaves out the server's own message; when the connection drops, it leaves out the bearer token",
+    "ja": "配備の道具が本物の会話で行う点検は、最後の返事が成功と言い、頼んだ番号と配備の番号が同じときだけ合格にする。その前に届く空白は受ける。つながりが切れたとき、返事が途中で切れたとき、断りの返事のときは、頼み直さずに失敗とする。最後の返事が成功と言わないときの失敗の文にはサーバの文を出さず、つながりが切れたときの失敗の文には Bearer の鍵を出さない",
     "requirement": "REQ-139",
     "origin": "upstream",
     "state": "current",
@@ -10809,8 +10809,8 @@
     "settings": []
   },
   "PRM-1550": {
-    "name": "The settings that clean Markdown for display remove the tried ways of carrying a script, such as script tags, event attributes and javascript links, and keep ordinary links, code, inline images and formulas. The settings for a shared copy also remove images and every link address, and a link to a workspace file becomes a file-library download",
-    "ja": "Markdown を画面に出す前に洗う設定は、script の印、出来事で動く属性、javascript の link など、試した仕込み方を取り除き、ふつうの link・コード・埋め込みの画像・数式は残す。共有の写しの設定は、画像と link の行き先も取り除く。作業場の file への link は、file の一覧からのダウンロードに変わる",
+    "name": "The settings that clean Markdown for display remove the tried ways of carrying a script, such as script tags, event attributes and javascript links, and keep ordinary links, code, inline images and formulas. The settings for a shared copy also remove images, the address of a link to a workspace file and the address of a link inside an SVG drawing. Outside a shared copy, a link to a workspace file becomes a file-library download",
+    "ja": "Markdown を画面に出す前に洗う設定は、script の印、出来事で動く属性、javascript の link など、試した仕込み方を取り除き、ふつうの link・コード・埋め込みの画像・数式は残す。共有の写しの設定は、画像、作業場の file への link の行き先、SVG の図の中の link の行き先も取り除く。共有の写しでないときは、作業場の file への link は、file の一覧からのダウンロードに変わる",
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
@@ -10818,8 +10818,8 @@
     "settings": []
   },
   "PRM-1551": {
-    "name": "Playgrounds and setup cards in a conversation come only from results of their own tool: a failed result and text that imitates a playground show none, a repeated playground shows once, and a card result of an unknown kind or from another tool shows no card",
-    "ja": "会話に出る試し場と設定の札は、それぞれの道具の結果からだけ作る。失敗した結果と、試し場に似せて書いた文からは試し場を出さず、同じ試し場は 1 回だけ出す。知らない種類の結果と、ほかの道具の結果からは札を出さない",
+    "name": "A playground in a conversation comes from a tool's successful result: a failed result and text that imitates a playground show no playground, and a repeated playground shows once. A setup card comes only from a result of the card tool, and a result of an unknown kind shows no card",
+    "ja": "会話に出る試し場は、道具の成功した結果から作る。失敗した結果と、試し場に似せて書いた文からは試し場を出さず、同じ試し場は 1 回だけ出す。設定の札は、札の道具の結果からだけ作り、知らない種類の結果からは札を出さない",
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
@@ -10842,7 +10842,7 @@
     "requirement": "REQ-110",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1554": {
