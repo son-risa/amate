@@ -59,8 +59,10 @@ or attested, even in that person's own conversation or when the work runs in the
 name: QM does not offer its tools to that turn and refuses its calls.
 
 Per-user mode requires persistent keychain encryption (`CONNECTOR_SECRET_KEY`).
-Connect the user's account using an existing QM OAuth connector, or have a trusted
-integration save its token through the source-authenticated
+`credentialHost` cannot name a host of a built-in connector (Google, Microsoft, Slack, Notion, Linear,
+Dropbox, GitHub, X or Zoom), one of its subdomains or a parent domain: registration refuses it, and a server
+saved with one earlier stops receiving the token, so its calls fail. Have a trusted
+integration save the user's token through the source-authenticated
 `POST /v1/connectors/token` endpoint with `host`, `principalId`, `accessToken`, and
 optional `expiresAt` (Unix milliseconds). Supported OAuth providers can also store
 and refresh a `refreshToken`. An unsupported provider must manage token renewal

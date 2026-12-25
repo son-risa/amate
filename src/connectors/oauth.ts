@@ -648,8 +648,17 @@ export function canonicalHost(host: string): string | null {
   }
 }
 
+function bareHostname(host: string): string {
+  return hostnameOf(host).replace(/\.+$/, "");
+}
+
+export function isConnectorHost(host: string): boolean {
+  const name = bareHostname(host);
+  return CONNECTOR_HOSTS.some((own) => name === own || name.endsWith(`.${own}`) || own.endsWith(`.${name}`));
+}
+
 export function isPersonalMailHost(host: string): boolean {
-  const name = hostnameOf(host).replace(/\.+$/, "");
+  const name = bareHostname(host);
   return PERSONAL_MAIL_HOSTS.some((mail) => name === mail || name.endsWith(`.${mail}`));
 }
 

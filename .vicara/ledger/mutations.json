@@ -3064,7 +3064,7 @@
   {
     "id": "mcp-call-mail-host",
     "file": "src/mcp/mcp-tool-service.ts",
-    "find": "    if (isPersonalMailHost(server.credentialHost))\n",
+    "find": "    if (isConnectorHost(server.credentialHost))\n",
     "replace": "    if (false)\n",
     "expect_red": ["TST-314"],
     "runner": "core:mcp-connectors",
@@ -4444,8 +4444,8 @@
   {
     "id": "mail-host-raw-spelling",
     "file": "src/connectors/oauth.ts",
-    "find": "const name = hostnameOf(host).replace(/\\.+$/, \"\");",
-    "replace": "const name = host.trim().toLowerCase().replace(/\\.$/, \"\");",
+    "find": "return hostnameOf(host).replace(/\\.+$/, \"\");",
+    "replace": "return host.trim().toLowerCase().replace(/\\.$/, \"\");",
     "expect_red": ["TST-1263"],
     "runner": "core:oauth-microsoft",
     "promise": "PRM-21",
