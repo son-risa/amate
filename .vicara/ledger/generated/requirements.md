@@ -548,7 +548,7 @@
   - PRM-1478 会社の Claude のサインインがキーチェーンにあるとき、会社の Claude のモデルへの呼び出しは、その中の CLAUDE_CODE_OAUTH_TOKEN を使い、無ければ ANTHROPIC_AUTH_TOKEN を使い、どちらも無ければ Anthropic の鍵を持たない（AMATE）—— 変異 3 本
     - 検査 TST-3600 `test/company-claude-login.test.ts` `company Claude calls use CLAUDE_CODE_OAUTH_TOKEN of the saved login, ANTHROPIC_AUTH_TOKEN without it, and no key without either`
     - 検査 TST-3608 `test/company-claude-login.test.ts`
-  - PRM-1534 自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の費用の内訳は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになり、bot は断る。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする（上流）—— 変異 3 本
+  - PRM-1534 自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の費用の内訳は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになる。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする（上流）—— 変異 3 本
     - 検査 TST-3794 `test/self-spend.test.ts` `self spend: your personal scope plus the shared scopes you can see, nothing else`
     - 検査 TST-3795 `test/self-spend.test.ts` `self spend: your crons are split from the crons others made that you can see`
     - 検査 TST-3796 `test/self-spend.test.ts` `self spend: a linked sign-in's personal spend is yours`
@@ -1662,7 +1662,7 @@
       - 検査 TST-3606 `plugins/portal/test/trusted-entry-routes.test.ts`
     - PRM-1473 信頼する提供元があるとき、AUTH_EMAIL_SIGN_IN を off にすると、サインインはその提供元へ直接送られ、メールでのサインインの求めには 503 を返してメールを送らない。設定が無ければ、サインインの頁は提供元とメールのリンクの両方を出す（上流）—— 変異 2 本
       - 検査 TST-3594 `plugins/auth/test/password-flow.test.ts` `with email sign-in off, sign-in goes straight to the trusted provider`
-    - PRM-1532 本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人、上限を超えた有効時間や送る回数。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML では記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする（上流）—— 変異 4 本
+    - PRM-1532 本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人、上限を超えた、リンク・コード・アクセス・求めの寿命、送る回数、送る回数を数える時間の幅。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML ではリンクの記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする（上流）—— 変異 4 本
       - 検査 TST-3770 `plugins/auth/test/config.test.ts` `a complete broker configuration boots`
       - 検査 TST-3771 `plugins/auth/test/config.test.ts` `the broker boots without email delivery while keeping its authentication requirements`
       - 検査 TST-3772 `plugins/auth/test/config.test.ts` `production refuses to start without a trust boundary`
@@ -4484,7 +4484,7 @@
       - 検査 TST-3699 `deploy/layers/amate/test/check-migration-drift.test.ts` `psql that fails after printing every row ends with 3, not agreement`
     - PRM-1507 うちで足した表は、先にあった本番のデータベースでも、新しく作ったデータベースでも、同じ形になる（AMATE）—— 変異 0 本
       - 検査 TST-3700 `deploy/layers/amate/test/fork-schema-names.test.ts`
-    - PRM-1536 人の番号をメールの住所に替える移行では、試しの走行は何も書かない。表の行も、鍵と値の記録も移り、250 件でも全部移る。鍵と値の記録は、移し先に違う中身が先にあれば両方を残し、手で合わせるよう知らせる。表の行は、移し先が先に埋まっていれば古い行を消し、移し先の行を残す。途中で落ちた後の走り直しは、同じ中身の余りだけを消す。ほかの接続があるうちは断り、進めると指定したときだけ動く（上流）—— 変異 2 本
+    - PRM-1536 人の番号をメールの住所に替える移行では、試しの走行は表の行を元のまま残す。書き込む走行では、表の行も、鍵と値の記録も移り、250 件でも全部移る。鍵と値の記録は、移し先に違う中身が先にあれば両方を残し、手で合わせるよう知らせる。表の行は、移し先が先に埋まっていれば古い行を消し、移し先の行を残す。途中で落ちた後の走り直しは、同じ中身の余りだけを消す。ほかの接続があるうちは断り、進めると指定したときだけ動く（上流）—— 変異 2 本
       - 検査 TST-3823 `test/migrate-principals.test.ts` `dry run reports but writes nothing`
       - 検査 TST-3824 `test/migrate-principals.test.ts` `re-keys relational columns and kv rows (id + json payload)`
       - 検査 TST-3825 `test/migrate-principals.test.ts` `relational re-key deletes the old row when the email row already exists (PK collision)`
