@@ -17750,5 +17750,191 @@
     "name": "a failed turn surfaces a refusal whose admin link points at the real session UUID",
     "runner": "core:refusal-admin-link-integration",
     "promises": ["PRM-1781", "PRM-1782"]
+  },
+  "TST-4282": {
+    "file": "test/person-identity.test.ts",
+    "name": "trims, and lowercases emails only (the exact formula the connector/secret-drop checks used)",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1802"]
+  },
+  "TST-4283": {
+    "file": "test/person-identity.test.ts",
+    "name": "equates email-case drift, never distinct ids, and never the empty id",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1802"]
+  },
+  "TST-4284": {
+    "file": "test/person-identity.test.ts",
+    "name": "bridges slackId ↔ email principal ONLY via an authoritative roster row",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1803"]
+  },
+  "TST-4285": {
+    "file": "test/person-identity.test.ts",
+    "name": "personKeys collects every id the roster asserts for one person",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1803"]
+  },
+  "TST-4286": {
+    "file": "test/person-identity.test.ts",
+    "name": "an email-cased owner passes for the lowercase capability actor",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1804"]
+  },
+  "TST-4287": {
+    "file": "test/person-identity.test.ts",
+    "name": "a Slack-id owner resolves through the directory for an email-identity actor",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1804"]
+  },
+  "TST-4288": {
+    "file": "test/person-identity.test.ts",
+    "name": "webhooks share the same owner rule",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1804"]
+  },
+  "TST-4289": {
+    "file": "test/person-identity.test.ts",
+    "name": "the list-path matcher agrees with the per-item check, including the roster bridge",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1805"]
+  },
+  "TST-4290": {
+    "file": "test/person-identity.test.ts",
+    "name": "matches the actor's own row's ids without further lookups, and never a stranger",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1805"]
+  },
+  "TST-4291": {
+    "file": "test/person-identity.test.ts",
+    "name": "an actor id with NO row of its own still bridges through the owner's row",
+    "runner": "core:person-identity",
+    "promises": ["PRM-1805"]
+  },
+  "TST-4292": {
+    "file": "test/resolution.test.ts",
+    "name": "DM writes to personal and reads org",
+    "runner": "core:resolution",
+    "promises": ["PRM-1806"]
+  },
+  "TST-4293": {
+    "file": "test/resolution.test.ts",
+    "name": "channel sees ONLY org + that channel — never personal (spec §9)",
+    "runner": "core:resolution",
+    "promises": ["PRM-1806"]
+  },
+  "TST-4294": {
+    "file": "test/resolution.test.ts",
+    "name": "resolution.systemPrompt is the org/scope policy layer only — protocol guidance moved to the orchestrator",
+    "runner": "core:resolution",
+    "promises": ["PRM-1806"]
+  },
+  "TST-4295": {
+    "file": "test/resolution.test.ts",
+    "name": "SOUL composition keeps organization precedence without duplicating identical policy",
+    "runner": "core:resolution",
+    "promises": ["PRM-1807"]
+  },
+  "TST-4296": {
+    "file": "test/resolution.test.ts",
+    "name": "external audiences receive no organization or scope policy",
+    "runner": "core:resolution",
+    "promises": ["PRM-1808"]
+  },
+  "TST-4297": {
+    "file": "test/resolution.test.ts",
+    "name": "egress floor includes the actor's team-scope denylist (resolved to the per-turn token)",
+    "runner": "core:resolution",
+    "promises": ["PRM-1809"]
+  },
+  "TST-4298": {
+    "file": "test/resolution.test.ts",
+    "name": "egress floor includes the conversation scope policy for shared rooms",
+    "runner": "core:resolution",
+    "promises": ["PRM-1809"]
+  },
+  "TST-4299": {
+    "file": "test/resolution.test.ts",
+    "name": "multi-user resolution narrows egress and fails closed on disjoint allowlists",
+    "runner": "core:resolution",
+    "promises": ["PRM-1810"]
+  },
+  "TST-4300": {
+    "file": "test/resolution.test.ts",
+    "name": "resolution carries the durable effective security posture",
+    "runner": "core:resolution",
+    "promises": ["PRM-1811"]
+  },
+  "TST-4301": {
+    "file": "test/resolution.test.ts",
+    "name": "deployment screening mode is capped only by dangerous posture",
+    "runner": "core:resolution",
+    "promises": ["PRM-1811"]
+  },
+  "TST-4302": {
+    "file": "test/resolution.test.ts",
+    "name": "resolution refreshes security config written by another instance",
+    "runner": "core:resolution",
+    "promises": ["PRM-1812"]
+  },
+  "TST-4303": {
+    "file": "test/turn-context.test.ts",
+    "name": "one context recalls capped, source-labelled memory and shares authority with reads, search, and files",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1813"]
+  },
+  "TST-4304": {
+    "file": "test/turn-context.test.ts",
+    "name": "fresh turn re-resolves membership after an earlier successful read",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1814"]
+  },
+  "TST-4305": {
+    "file": "test/turn-context.test.ts",
+    "name": "automatic room enrichment degrades while explicit notebook operations report a storage failure",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1815"]
+  },
+  "TST-4306": {
+    "file": "test/turn-context.test.ts",
+    "name": "skill discovery uses the same included scopes and audience-filtered explicit grants",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1816"]
+  },
+  "TST-4307": {
+    "file": "test/turn-context.test.ts",
+    "name": "skill discovery refreshes carried membership and explicit grants in the same turn",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1816"]
+  },
+  "TST-4308": {
+    "file": "test/turn-context.test.ts",
+    "name": "source selection precedes name shadowing and preserves skill-level grants",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1816"]
+  },
+  "TST-4309": {
+    "file": "test/turn-context.test.ts",
+    "name": "ambiguous file aliases fail closed in the shared reader",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1817"]
+  },
+  "TST-4310": {
+    "file": "test/turn-context.test.ts",
+    "name": "mid-turn revocation blocks all 3 sources with isError=true, preserves #4480 consultation, and batches liveFiles",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1817"]
+  },
+  "TST-4311": {
+    "file": "test/turn-context.test.ts",
+    "name": "semantic recall reuses the turn's memory snapshot instead of reloading notebooks",
+    "runner": "core:turn-context",
+    "promises": ["PRM-1818"]
+  },
+  "TST-4312": {
+    "file": "test/turn-context.test.ts",
+    "name": "Open room turns exclude the owner's personal copy of a room fact",
+    "runner": "core:turn-context",
+    "promises": ["PRM-147"]
   }
 }
