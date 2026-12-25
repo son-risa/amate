@@ -595,7 +595,8 @@ jobs:
           node .generated/req-tools/drift.ts --pr HEAD^1 --root . > "$RUNNER_TEMP/follow.txt" 2>&1 || rc=$?
           cat "$RUNNER_TEMP/follow.txt"
           printf '```text\n%s\n```\n' "$(cat "$RUNNER_TEMP/follow.txt")" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$rc" = 1 ] && [ "$(git merge-base HEAD upstream/main)" != "$(git merge-base HEAD^1 upstream/main)" ]; then
+          if [ "$rc" = 1 ] && grep -q '^# code files' "$RUNNER_TEMP/follow.txt" &&
+            [ "$(git merge-base HEAD upstream/main)" != "$(git merge-base HEAD^1 upstream/main)" ]; then
             echo "Listed only: this change brings in upstream commits."
             exit 0
           fi
