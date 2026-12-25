@@ -51885,11 +51885,11 @@
     "id": "own-instructions-in-a-channel",
     "file": "src/resolution/resolution-service.ts",
     "find": "const scopeSoul = soulScopeId ? config.getSoul(soulScopeId) : null;",
-    "replace": "const scopeSoul = soulScopeId ? config.getSoul(scopeId(\"personal\", actor.id)) : null;",
+    "replace": "const scopeSoul = soulScopeId\n    ? [config.getSoul(soulScopeId), config.getSoul(scopeId(\"personal\", actor.id))].join(\"\\n\")\n    : null;",
     "expect_red": ["TST-4293"],
     "runner": "core:resolution",
     "promise": "PRM-1806",
-    "aim": "the instructions of the person go everywhere",
+    "aim": "the instructions of the person go along everywhere",
     "why": "a channel sees what someone told AI for themselves",
     "by": "hand, 2026-12-26"
   },
@@ -51987,6 +51987,30 @@
     "promise": "PRM-1809",
     "aim": "the teams of a person are not read",
     "why": "a host denied for the team can be reached",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "organization-denials-dropped",
+    "file": "src/resolution/audience-floor.ts",
+    "find": "      recordDenied(s, policy);\n      if (!allowPolicy?.denyAll",
+    "replace": "      if (!s.startsWith(\"org:\")) recordDenied(s, policy);\n      if (!allowPolicy?.denyAll",
+    "expect_red": ["TST-4297"],
+    "runner": "core:resolution",
+    "promise": "PRM-1809",
+    "aim": "the hosts denied for the organization are not read",
+    "why": "a host the organization has denied can be reached",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "own-denials-dropped",
+    "file": "src/resolution/audience-floor.ts",
+    "find": "      recordDenied(s, policy);\n      if (!allowPolicy?.denyAll",
+    "replace": "      if (!s.startsWith(\"personal:\")) recordDenied(s, policy);\n      if (!allowPolicy?.denyAll",
+    "expect_red": ["TST-4297"],
+    "runner": "core:resolution",
+    "promise": "PRM-1809",
+    "aim": "the hosts denied for the person are not read",
+    "why": "a host the person has denied can be reached",
     "by": "hand, 2026-12-26"
   },
   {
@@ -52146,6 +52170,18 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "notes-of-another-person-read",
+    "file": "src/resolution/turn-context.ts",
+    "find": "        if (!rooms.has(scope)) return null;\n",
+    "replace": "",
+    "expect_red": ["TST-4303"],
+    "runner": "core:turn-context",
+    "promise": "PRM-1813",
+    "aim": "any place may be read by name",
+    "why": "AI reads what someone else has told it",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "left-room-still-searched",
     "file": "src/resolution/turn-context.ts",
     "find": "      const rooms = await freshRooms();\n      if (scope !== undefined",
@@ -52206,6 +52242,18 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "skills-of-a-shared-room-dropped",
+    "file": "src/resolution/turn-context.ts",
+    "find": "          ...sharingSources,\n",
+    "replace": "",
+    "expect_red": ["TST-4306"],
+    "runner": "core:turn-context",
+    "promise": "PRM-1816",
+    "aim": "the rooms that open sharing adds are not looked at",
+    "why": "AI does not find the skills of the room",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "skills-of-a-left-room",
     "file": "src/resolution/turn-context.ts",
     "find": "    listSkills: async (sources?: readonly string[]) => {\n      const sharingSources = input.external\n        ? []\n        : await sharingSourcesForTurn({ ...input, posture: resolution.sharingPosture });\n",
@@ -52215,6 +52263,18 @@
     "promise": "PRM-1816",
     "aim": "the rooms from the start of the turn are used",
     "why": "skills of a room the person has left are found",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "given-skills-kept-for-the-turn",
+    "file": "src/resolution/turn-context.ts",
+    "find": "            await input.acl\n              .sharedOfKindForAudience(\n                input.tenant,\n                \"skill\",\n                input.audience,\n                input.targetScope,\n                resolution.orgScopeId,\n                entitledScopes(input.ownScopeBotWork),\n              )\n              .catch(swallowAs(\"context: skill grants for audience\", []))\n",
+    "replace": "            await ((input as { firstSkillGrants?: ReturnType<typeof input.acl.sharedOfKindForAudience> }).firstSkillGrants ??= input.acl\n              .sharedOfKindForAudience(\n                input.tenant,\n                \"skill\",\n                input.audience,\n                input.targetScope,\n                resolution.orgScopeId,\n                entitledScopes(input.ownScopeBotWork),\n              )\n              .catch(swallowAs(\"context: skill grants for audience\", [])))\n",
+    "expect_red": ["TST-4307"],
+    "runner": "core:turn-context",
+    "promise": "PRM-1816",
+    "aim": "the first list of given skills is kept",
+    "why": "a skill given during the turn is not found",
     "by": "hand, 2026-12-26"
   },
   {

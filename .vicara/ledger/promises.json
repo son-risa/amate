@@ -13080,8 +13080,8 @@
     "settings": []
   },
   "PRM-1802": {
-    "name": "Two email addresses that differ only in upper and lower case, or in spaces around them, name the same person. An id that is not an email has to be the same letter for letter, unless an administrator has linked the two. An empty id names nobody",
-    "ja": "大文字と小文字、または前後の空白だけが違うメールアドレスは、同じ人を指す。メールでない id は、管理者が 2 つをつないでいない限り、1 字ずつ同じでなければならない。空の id はだれも指さない",
+    "name": "Two email addresses that differ only in upper and lower case, or in spaces around them, name the same person. An id that is not an email has to be the same letter for letter, apart from spaces around it, unless the two have been linked. An empty id names nobody",
+    "ja": "大文字と小文字、または前後の空白だけが違うメールアドレスは、同じ人を指す。メールでない id は、2 つがつながれていない限り、前後の空白を除いて 1 字ずつ同じでなければならない。空の id はだれも指さない",
     "requirement": "REQ-148",
     "origin": "upstream",
     "state": "current",
@@ -13089,8 +13089,8 @@
     "settings": []
   },
   "PRM-1803": {
-    "name": "A Slack id and an email address count as the same person when one line of the member list holds both. Without such a line they do not, unless an administrator has linked them",
-    "ja": "Slack の id とメールアドレスは、名簿の 1 行に両方が載っていれば、同じ人と数える。そういう行が無ければ、管理者がつないでいない限り、同じ人と数えない",
+    "name": "A Slack id and an email address count as the same person when one line of the member list holds both. Without such a line they do not, unless the two have been linked",
+    "ja": "Slack の id とメールアドレスは、名簿の 1 行に両方が載っていれば、同じ人と数える。そういう行が無ければ、2 つがつながれていない限り、同じ人と数えない",
     "requirement": "REQ-148",
     "origin": "upstream",
     "state": "current",
@@ -13179,8 +13179,8 @@
     "settings": []
   },
   "PRM-1813": {
-    "name": "In someone's own direct chat, where memory is on in full, AI is reminded of a note from a room this person is in only when it matches the request, under the name of the room. All that AI is reminded of stays within 6,000 characters. When AI reads the notes of that room by name it gets them beyond that limit, and it gets none of another person's notes",
-    "ja": "記憶を全部使う設定のとき、本人だけの会話では、本人が居る部屋の覚え書きは、頼みに合う物だけが部屋の名の下に AI に示される。AI に示す覚えは全部で 6,000 字まで。AI が部屋を名指しして覚え書きを読むときは、その長さを超えても読める。ほかの人の覚え書きは読めない",
+    "name": "In someone's own direct chat, where memory is on in full and sharing is open, AI is reminded of a note from a room this person is in only when it matches the request or the last messages before it, under the name of the room. The notes that AI is reminded of stay within 6,000 characters in all. When AI reads the notes of that room by name it gets them beyond that limit, and it gets none of another person's notes",
+    "ja": "記憶を全部使い、共有が開いている設定のとき、本人だけの会話では、本人が居る部屋の覚え書きは、頼みかその直前の数通に合う物だけが部屋の名の下に AI に示される。AI に示す覚え書きは全部で 6,000 字まで。AI が部屋を名指しして覚え書きを読むときは、その長さを超えても読める。ほかの人の覚え書きは読めない",
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
@@ -13188,8 +13188,8 @@
     "settings": []
   },
   "PRM-1814": {
-    "name": "When someone leaves a room while a turn of their own direct chat is going on, AI can no longer search or read the notes of that room in the same turn. In the next turn AI is not reminded of them either, and the files that open sharing brought from the room are gone",
-    "ja": "本人だけの会話の回の途中で本人が部屋を抜けると、同じ回の中でも、AI はその部屋の覚え書きを探すことも読むこともできなくなる。次の回では、AI に示されることも無く、開いた共有でその部屋から来ていたファイルも無くなる",
+    "name": "When someone leaves a room while a turn of their own direct chat is going on, AI can no longer search or read the notes of that room in the same turn. In the next turn AI is not reminded of them either",
+    "ja": "本人だけの会話の回の途中で本人が部屋を抜けると、同じ回の中でも、AI はその部屋の覚え書きを探すことも読むこともできなくなる。次の回では、AI に示されることも無い",
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
@@ -13206,8 +13206,8 @@
     "settings": []
   },
   "PRM-1816": {
-    "name": "In someone's own direct chat under open sharing, AI can also find skills from a room this person is in. A skill given to one person can be found in a chat with that person, but not when someone is present who was not given it. A skill that is given or taken back, and a room that the person leaves, count from the next look in the same turn. When AI asks for the skills of one owner, only those of that owner are looked up",
-    "ja": "開いた共有のとき、本人だけの会話では、AI は本人が居る部屋のスキルも見つけられる。1 人に許されたスキルは、その人との会話で見つけられるが、許されていない人がその場にいるときは外れる。スキルを許す・取り消す、本人が部屋を抜ける、のどれも、同じ回の次に探すときから効く。AI が持ち主を 1 つ選んで探すときは、その持ち主の物だけを調べる",
+    "name": "In someone's own direct chat under open sharing, AI can also find skills from the rooms that open sharing adds for this person. A skill given to one person can be found in a chat with that person, but not when someone is present who was not given it. A skill that is given or taken back, and a room that the person leaves, count from the next look in the same turn. When AI asks for the skills of one owner, only those of that owner are looked up",
+    "ja": "開いた共有のとき、本人だけの会話では、AI は、開いた共有で本人に足された部屋のスキルも見つけられる。1 人に許されたスキルは、その人との会話で見つけられるが、許されていない人がその場にいるときは外れる。スキルを許す・取り消す、本人が部屋を抜ける、のどれも、同じ回の次に探すときから効く。AI が持ち主を 1 つ選んで探すときは、その持ち主の物だけを調べる",
     "requirement": "REQ-126",
     "origin": "upstream",
     "state": "current",
@@ -13215,8 +13215,8 @@
     "settings": []
   },
   "PRM-1817": {
-    "name": "When two files shared with a chat go by the same name, AI gets neither and is told that the name is ambiguous. Once one of them is no longer shared, AI gets the other. When a share is taken back during a turn, or the person leaves the room or loses the use of the Bot that a file came from, AI cannot read that file any more in the same turn, and the audit log keeps the refusal",
-    "ja": "会話に共有された 2 つのファイルが同じ名のとき、AI はどちらも受け取らず、名があいまいだと知らされる。片方の共有が外れれば、残りを受け取れる。回の途中で共有が取り消されるか、ファイルの元の部屋を本人が抜けるか、元のボットを使えなくなると、同じ回の中でも AI はそのファイルを読めなくなり、断ったことが監査に残る",
+    "name": "When two files that people have each given access to go by the same name in a chat, AI gets neither and is told that the name is ambiguous. Once one of them is no longer shared, AI gets the other. When a share is taken back during a turn, or the person leaves the room or loses the use of the Bot that a file came from, AI cannot read that file any more in the same turn, and the audit log keeps the refusal",
+    "ja": "人が許しを付けて会話に共有した 2 つのファイルが同じ名のとき、AI はどちらも受け取らず、名があいまいだと知らされる。片方の共有が外れれば、残りを受け取れる。回の途中で共有が取り消されるか、ファイルの元の部屋を本人が抜けるか、元のボットを使えなくなると、同じ回の中でも AI はそのファイルを読めなくなり、断ったことが監査に残る",
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
@@ -13224,8 +13224,8 @@
     "settings": []
   },
   "PRM-1818": {
-    "name": "Where notes are looked up by meaning, what AI is reminded of comes from the notes that core has already read for the turn. The store is not read again for them",
-    "ja": "覚え書きを意味で探すとき、AI に示す物は、本体がその回のためにもう読んだ覚え書きから選ぶ。そのために置き場を読み直さない",
+    "name": "Where notes are looked up by meaning and the lookup works, the notes of this person and of the organization that AI is reminded of come from those that core has already read for the turn. A notebook that has notes is not read from the store again for them",
+    "ja": "覚え書きを意味で探し、それがうまくいくとき、AI に示す本人と組織の覚え書きは、本体がその回のためにもう読んだ物から選ぶ。中身のある覚え書き帳を、そのために置き場から読み直さない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
