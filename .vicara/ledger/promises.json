@@ -13233,8 +13233,8 @@
     "settings": []
   },
   "PRM-1819": {
-    "name": "On a route that works for an organization and does not find it from a key in the address, a request that carries AI's token is tied to the organization named in the token, also in a deployment that has one organization of its own. When the token names none, the request is tied to that one organization, and the check of the token itself comes after this",
-    "ja": "組織のために動き、住所の中の鍵から組織を見つけるのではない道では、AI の印の付いた求めを、印に書かれた組織に結ぶ。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織に結ぶ。印そのものの確かめは、この後にある",
+    "name": "On a route that works for an organization and does not find it from a key in the address, a request that carries a valid token of AI is tied to the organization named in the token, also in a deployment that has one organization of its own. When a valid token names none, the request is tied to that one organization",
+    "ja": "組織のために動き、住所の中の鍵から組織を見つけるのではない道では、正しい AI の印の付いた求めを、印に書かれた組織に結ぶ。自分の組織が 1 つに決まっている配備でも同じ。正しい印に組織が書かれていなければ、その 1 つの組織に結ぶ",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
