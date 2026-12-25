@@ -589,13 +589,16 @@ jobs:
       - name: Count the requirement rows nothing covers, into the summary
         continue-on-error: true
         run: node .generated/req-tools/links.ts --config deploy/layers/amate/six-lists/links/links.json --root . >> "$GITHUB_STEP_SUMMARY"
-      - name: List the changed code whose promises stayed as they were, into the summary
-        continue-on-error: true
+      - name: Fail when changed code left its promise as it was, unless the change brings in upstream commits
         run: |
           rc=0
-          echo '```text' >> "$GITHUB_STEP_SUMMARY"
-          node .generated/req-tools/drift.ts --pr HEAD^1 --root . >> "$GITHUB_STEP_SUMMARY" 2>&1 || rc=$?
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          node .generated/req-tools/drift.ts --pr HEAD^1 --root . > "$RUNNER_TEMP/follow.txt" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/follow.txt"
+          printf '```text\n%s\n```\n' "$(cat "$RUNNER_TEMP/follow.txt")" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" = 1 ] && [ "$(git merge-base HEAD upstream/main)" != "$(git merge-base HEAD^1 upstream/main)" ]; then
+            echo "Listed only: this change brings in upstream commits."
+            exit 0
+          fi
           exit "$rc"
       - name: Fail when this change opens a requirement hole its base did not have
         run: |
