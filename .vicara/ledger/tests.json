@@ -16791,5 +16791,179 @@
     "name": "/ios opens the app at this deployment's public origin without signing in, whatever the Host header",
     "runner": "portal:ios-link",
     "promises": ["PRM-1689"]
+  },
+  "TST-4122": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "sharing posture is isolated by default and isolated wins composition",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1690"]
+  },
+  "TST-4123": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "durable sharing policy composes organization, personal, and room vetoes and refreshes replicas",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1690"]
+  },
+  "TST-4124": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "Open membership re-checks durable organization, person, room, and membership restrictions",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1691"]
+  },
+  "TST-4125": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "open sources need a person's authority and bind carry to the authenticated actor",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1692"]
+  },
+  "TST-4126": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "DM carry is recent, bounded, non-transitive, source-vetoed, and revoked by current membership",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1693"]
+  },
+  "TST-4127": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "Open examines a bounded candidate window even when every membership is revoked",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1693"]
+  },
+  "TST-4128": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "current membership resolves directory identity aliases and fails closed when none match",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1694"]
+  },
+  "TST-4129": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "carried file handles expose only selected source scopes read-only without mounting them",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1695"]
+  },
+  "TST-4130": {
+    "file": "test/sharing-posture.test.ts",
+    "name": "Open file enumeration is globally capped across selected scopes",
+    "runner": "core:sharing-posture",
+    "promises": ["PRM-1695"]
+  },
+  "TST-4131": {
+    "file": "test/publish-audience.test.ts",
+    "name": "public channel (is_channel && !is_private) → one org read grant",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1696"]
+  },
+  "TST-4132": {
+    "file": "test/publish-audience.test.ts",
+    "name": "private channel → personal grant per internal member ≠ owner; owner excluded",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1697"]
+  },
+  "TST-4133": {
+    "file": "test/publish-audience.test.ts",
+    "name": "private channel grants all other internal members",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1697"]
+  },
+  "TST-4134": {
+    "file": "test/publish-audience.test.ts",
+    "name": "private channel: externals/guests excluded from member grants (defense-in-depth)",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1697"]
+  },
+  "TST-4135": {
+    "file": "test/publish-audience.test.ts",
+    "name": "private channel, only the owner is a member → authoritative owner-only",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1697"]
+  },
+  "TST-4136": {
+    "file": "test/publish-audience.test.ts",
+    "name": "DM → owner-only",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1698"]
+  },
+  "TST-4137": {
+    "file": "test/publish-audience.test.ts",
+    "name": "group / mpim → owner-only, never org (D4)",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1698"]
+  },
+  "TST-4138": {
+    "file": "test/publish-audience.test.ts",
+    "name": "absent public-private signal → never org, and FROZEN (incomplete) — a flaky info call can't revoke reach",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1699"]
+  },
+  "TST-4139": {
+    "file": "test/publish-audience.test.ts",
+    "name": "private channel, members undefined → owner-only AND flagged incomplete (freeze)",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1699"]
+  },
+  "TST-4140": {
+    "file": "test/publish-audience.test.ts",
+    "name": "KNOWN-private without member enumeration is frozen — a missing roster can't revoke reach",
+    "runner": "core:publish-audience",
+    "promises": ["PRM-1699"]
+  },
+  "TST-4141": {
+    "file": "test/postgres-grant-store.test.ts",
+    "name": "pg grant persistence: put is an idempotent upsert that replaces the grantee's permission",
+    "runner": "core:postgres-grant-store",
+    "promises": ["PRM-1700"]
+  },
+  "TST-4142": {
+    "file": "test/postgres-grant-store.test.ts",
+    "name": "pg grant persistence: reads see writes that bypass the store entirely",
+    "runner": "core:postgres-grant-store",
+    "promises": ["PRM-1701"]
+  },
+  "TST-4143": {
+    "file": "test/postgres-grant-store.test.ts",
+    "name": "pg grant persistence: queries select by grantee and resource kind",
+    "runner": "core:postgres-grant-store",
+    "promises": ["PRM-1701"]
+  },
+  "TST-4144": {
+    "file": "test/postgres-grant-store.test.ts",
+    "name": "pg-backed AclStore: owner-only grant, dedup, permission-agnostic revoke, handle surfacing",
+    "runner": "core:postgres-grant-store",
+    "promises": ["PRM-1657", "PRM-1702"]
+  },
+  "TST-4145": {
+    "file": "test/source-auth.test.ts",
+    "name": "a non-numeric timestamp is rejected even when the signature matches the NaN canonical string",
+    "runner": "core:source-auth",
+    "promises": ["PRM-1703"]
+  },
+  "TST-4146": {
+    "file": "test/source-auth.test.ts",
+    "name": "verify: accepts a fresh signed request once, rejects the replay as a duplicate",
+    "runner": "core:source-auth",
+    "promises": ["PRM-1704"]
+  },
+  "TST-4147": {
+    "file": "test/source-auth.test.ts",
+    "name": "a shared dedupe store closes the cross-instance replay window",
+    "runner": "core:source-auth",
+    "promises": ["PRM-1704"]
+  },
+  "TST-4148": {
+    "file": "test/source-auth.test.ts",
+    "name": "dedupe covers the FULL acceptance window: a future-stamped request can't be replayed late in its life",
+    "runner": "core:source-auth",
+    "promises": ["PRM-1705"]
+  },
+  "TST-4149": {
+    "file": "test/source-auth.test.ts",
+    "name": "a replay at the exact staleness boundary (|now - ts| == window) is still a duplicate",
+    "runner": "core:source-auth",
+    "promises": ["PRM-1705"]
+  },
+  "TST-4150": {
+    "file": "test/postgres-grant-store.test.ts",
+    "name": "pg grant persistence serializes competing empty-set conditional replacements",
+    "runner": "core:postgres-grant-store",
+    "promises": ["PRM-1622"]
   }
 }

@@ -2869,6 +2869,18 @@
       - 検査 TST-4089 `test/tenant-background-wakes.test.ts` `wakes each tenant's parent for unread mail under that tenant`
     - PRM-1664 裏で動く仕事のために作ったコンピューターを決まった間隔で確かめる仕事は、本体が受け持っていて、コンピューターの記録がある組織を、それぞれ見る。どの組織のコンピューターも、その組織の名前で見て、記録を整えるのも、組織ごとに 1 回、その組織の名前でする（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4090 `test/tenant-background-wakes.test.ts` `sweeps each tenant's job computers after initializing that tenant`
+    - PRM-1690 人の個人の範囲と部屋のあいだの共有が開くのは、組織の設定が open で、その人も部屋も isolated を選んでいないあいだだけ。誰も選んでおらず、配備も別の既定を決めていなければ、isolated になる。ある本体で変えた選びは、別の本体が次に見たときから効く。人と部屋の選びは、組織が isolated のあいだも残る（上流）—— 変異 7 本、升 GRD-1
+      - 検査 TST-4122 `test/sharing-posture.test.ts` `sharing posture is isolated by default and isolated wins composition`
+      - 検査 TST-4123 `test/sharing-posture.test.ts` `durable sharing policy composes organization, personal, and room vetoes and refreshes replicas`
+    - PRM-1691 ある人とチャンネルのあいだで共有が開いているかを本体が確かめるとき、答えがはいになるのは、その人がそのチャンネルにいると見なされ、組織・その人・チャンネルのどれも isolated でないあいだだけ。設定は、確かめるたびに読み直す。個人の範囲は、その人自身の物でも、この部屋としては数えない（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4124 `test/sharing-posture.test.ts` `Open membership re-checks durable organization, person, room, and membership restrictions`
+    - PRM-1692 共有が開いているチャンネルでの回に、この共有で足される範囲は 1 つ、話している人の個人の範囲だけ。それも、その人が組織の中の人で、回が人の権限で動き、その人がそのチャンネルにいると見なされるときだけで、そうでなければ何も足さない（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4125 `test/sharing-posture.test.ts` `open sources need a person's authority and bind carry to the authenticated actor`
+    - PRM-1693 共有が開いている組織の中の人の DM で、人の権限で動く回に、この共有で足されるのは、その人が加わった会話の部屋で、動きの新しい順に 25 まで。その人がもういない部屋と、isolated を選んだ部屋は外す。会話は 100 件を求め、もっと多く渡されても、その人がどの部屋にもいなくても、確かめるのは 100 件まで（上流）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4126 `test/sharing-posture.test.ts` `DM carry is recent, bounded, non-transitive, source-vetoed, and revoked by current membership`
+      - 検査 TST-4127 `test/sharing-posture.test.ts` `Open examines a bounded candidate window even when every membership is revoked`
+    - PRM-1694 開いた共有のために、停止されていない人がチャンネルにいるかを本体が確かめるときは、渡された id と、名簿にあるその人の Slack の id の両方で探す。名簿にその人がおらず、チャンネルにもその id が無ければ、いないと答える。個人の範囲は、誰かがいる部屋とは見なさない（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4128 `test/sharing-posture.test.ts` `current membership resolves directory identity aliases and fails closed when none match`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
@@ -2926,6 +2938,7 @@
       - 検査 TST-4011 `test/acl-regrant-attribution.test.ts` `re-granting the same access records the latest granter (Postgres store)`
     - PRM-1622 ある物の権限の組は、呼んだ側が思っているとおりの組のままのときだけ、まとめて置き換わる。そのあいだに誰かが権限を足していたら、何も変わらない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4012 `test/acl-conditional-replace.test.ts` `conditional grant compensation preserves a newer full-tuple write`
+      - 検査 TST-4150 `test/postgres-grant-store.test.ts` `pg grant persistence serializes competing empty-set conditional replacements`
     - PRM-1656 ファイルを共有するときは、Files にある id を使い、ファイルが有効なあいだだけ、持ち主の範囲の名前でだけ共有できる。道、ファイルの名、Files に無い id、無効にしたファイル、別の持ち主のファイルの共有は断り、本体がファイルを引けないときの共有も断る。無効にしたファイルの新しい共有を断ったとき、前からの共有はそのまま残る。ファイルを消した後でも、その共有を全部外すことはできる（上流）—— 変異 6 本、升 GRD-1
       - 検査 TST-4077 `test/acl-file-grants.test.ts` `file grants require a real, enabled Files ID owned by the granting scope`
       - 検査 TST-4078 `test/acl-file-grants.test.ts` `missing Files resolver fails closed for grants and replacement grants`
@@ -2933,6 +2946,31 @@
     - PRM-1657 人に共有したファイルは、その人の一覧に、shared/ に Files での名を続けた形で、id と持ち主と許しの種類を付けて出る。ファイルを無効にするか消すと、もう出ない。道、Files に無い id、ファイルの持ち主でない範囲を名指した共有も、一覧に出ない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4080 `test/acl-file-grants.test.ts` `shared handles use the Files name and ID and disappear when the file is disabled or deleted`
       - 検査 TST-4081 `test/acl-file-grants.test.ts` `legacy paths, missing Files records and wrong-owner references never produce handles`
+      - 検査 TST-4144 `test/postgres-grant-store.test.ts` `pg-backed AclStore: owner-only grant, dedup, permission-agnostic revoke, handle surfacing`
+    - PRM-1695 ファイルのうち、開いた共有が回に出すのは、足した範囲が持つ物だけで、読めるが書けず、足した範囲を全部合わせて 200 まで。名前が同じ 2 つのファイルは別の道で出て、開くとそれぞれの中身が読める（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4129 `test/sharing-posture.test.ts` `carried file handles expose only selected source scopes read-only without mounting them`
+      - 検査 TST-4130 `test/sharing-posture.test.ts` `Open file enumeration is globally capped across selected scopes`
+    - PRM-1696 回の中で登録したファイルを誰が読めるかを選ぶ決まりは、公開のチャンネルでは組織の全員を選ぶ（上流）—— 変異 1 本、升 GRD-1
+      - 検査 TST-4131 `test/publish-audience.test.ts` `public channel (is_channel && !is_private) → one org read grant`
+    - PRM-1697 メンバーのわかっている非公開のチャンネルでは、回の中で登録したファイルを誰が読めるかを選ぶ決まりは、組織の中の人であるほかのメンバーを、1 人ずつ選ぶ。持ち主とゲストは選ばず、ほかに組織の中の人がいなければ、誰も選ばない（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4132 `test/publish-audience.test.ts` `private channel → personal grant per internal member ≠ owner; owner excluded`
+      - 検査 TST-4133 `test/publish-audience.test.ts` `private channel grants all other internal members`
+      - 検査 TST-4134 `test/publish-audience.test.ts` `private channel: externals/guests excluded from member grants (defense-in-depth)`
+      - 検査 TST-4135 `test/publish-audience.test.ts` `private channel, only the owner is a member → authoritative owner-only`
+    - PRM-1698 DM とグループ DM では、回の中で登録したファイルを誰が読めるかを選ぶ決まりは、持ち主だけと答える。グループ DM が、非公開でないチャンネルの形で来たときも同じ。DM では、ほかの相手を 1 人も挙げない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4136 `test/publish-audience.test.ts` `DM → owner-only`
+      - 検査 TST-4137 `test/publish-audience.test.ts` `group / mpim → owner-only, never org (D4)`
+    - PRM-1699 チャンネルが非公開かどうかがわからないときと、非公開のチャンネルに誰がいるかがわからないとき、回の中で登録したファイルを誰が読めるかを選ぶ決まりは、持ち主だけと答え、答えに、揃っていないという印を付ける（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4138 `test/publish-audience.test.ts` `absent public-private signal → never org, and FROZEN (incomplete) — a flaky info call can't revoke reach`
+      - 検査 TST-4139 `test/publish-audience.test.ts` `private channel, members undefined → owner-only AND flagged incomplete (freeze)`
+      - 検査 TST-4140 `test/publish-audience.test.ts` `KNOWN-private without member enumeration is frozen — a missing roster can't revoke reach`
+    - PRM-1700 ある物について、1 つの相手が持つ権限は 1 つ。同じ権限をもう一度与えても記録は 1 つのまま、別の権限を与えると前の物と入れ替わり、権限を名指して外しても、違う権限は残る（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4141 `test/postgres-grant-store.test.ts` `pg grant persistence: put is an idempotent upsert that replaces the grantee's permission`
+    - PRM-1701 物に与えた権限は、見るたびにデータベースから読むので、ほかのプログラムがそこに書いた物も、次に見たときには見つかる。受け取った相手と、スキルのような物の種類で絞れる。相手を 1 つも挙げなければ、何も見つからない（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4142 `test/postgres-grant-store.test.ts` `pg grant persistence: reads see writes that bypass the store entirely`
+      - 検査 TST-4143 `test/postgres-grant-store.test.ts` `pg grant persistence: queries select by grantee and resource kind`
+    - PRM-1702 組織に分けたファイルは、組織の中の人 2 人のチャンネルの会話で出る。分けるのをやめると、与えていた権限がどれでも、なくなる（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4144 `test/postgres-grant-store.test.ts` `pg-backed AclStore: owner-only grant, dedup, permission-agnostic revoke, handle surfacing`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-101 名前を付けた作業場に別の会話をつなげられるのは、名前を付けた人だけ**（上流）
     - PRM-180 名前を付けた作業場に別の会話をつなげられるのは名前を付けた人だけで、ほかの人は断られて名前を付けた人に頼むよう告げられ、無い名前は見つからないと返し、AI の求めの印が無い求めは、一覧を見る・名前を付ける・つなげるのどれも断られる（上流）—— 変異 9 本、升 GRD-1
@@ -4294,6 +4332,14 @@
       - 検査 TST-529 `test/turn-delivery-dedup.test.ts` `a resumed turn's NEW post after a completed one is delivered, not swallowed by the dedup`
       - 検査 TST-530 `test/turn-delivery-dedup.test.ts` `a retried automation fire (surface 'monitor') still seeds past its recorded post — the NEW post delivers`
       - 検査 TST-531 `test/turn-delivery-dedup.test.ts` `distinct posts in one turn each get their own key and all deliver`
+    - PRM-1703 AMATE の部分どうしの求めで、時刻が数でない物は、送られた中身に対して署名が正しくても断る（上流）—— 変異 1 本、升 GRD-7
+      - 検査 TST-4145 `test/source-auth.test.ts` `a non-numeric timestamp is rejected even when the signature matches the NaN canonical string`
+    - PRM-1704 AMATE の部分どうしの署名つきの求めを、もう使われた物と照らすとき、本体は 1 度だけ受け入れ、2 度目は重なりとして断る。使われた物の記録を分け合う別の本体でも同じ（上流）—— 変異 2 本、升 GRD-7
+      - 検査 TST-4146 `test/source-auth.test.ts` `verify: accepts a fresh signed request once, rejects the replay as a duplicate`
+      - 検査 TST-4147 `test/source-auth.test.ts` `a shared dedupe store closes the cross-instance replay window`
+    - PRM-1705 AMATE の部分どうしの署名つきの求めは、その時刻が 5 分先まで（ちょうど 5 分を含む）なら受け入れ、その時刻から 5 分を過ぎると古いとして断る。もう使われた物と照らす所では、1 度使った求めが、その時刻からちょうど 5 分後にまた来ても、5 分先の時刻で署名した物が 9 分あまり後にまた来ても、重なりとして断る（上流）—— 変異 4 本、升 GRD-7
+      - 検査 TST-4148 `test/source-auth.test.ts` `dedupe covers the FULL acceptance window: a future-stamped request can't be replayed late in its life`
+      - 検査 TST-4149 `test/source-auth.test.ts` `a replay at the exact staleness boundary (|now - ts| == window) is still a duplicate`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-83 ループは 1 つの項目に 1 度だけ取り組み、1 つの出力を 1 度だけ送り出し、受け持ちを失った側は項目も出力も仕上げられない**（上流）
     - PRM-136 ループは、同じ元の項目を何度取り込んでも仕事を 1 つにまとめ、二度取り組まない（上流）—— 変異 1 本、升 GRD-7
