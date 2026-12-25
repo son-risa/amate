@@ -16521,5 +16521,155 @@
     "name": "pg: a linked identity manages its own cron in a private channel whose roster lists the linked email",
     "runner": "core:postgres-linked-identity-membership",
     "promises": ["PRM-1655"]
+  },
+  "TST-4077": {
+    "file": "test/acl-file-grants.test.ts",
+    "name": "file grants require a real, enabled Files ID owned by the granting scope",
+    "runner": "core:acl-file-grants",
+    "promises": ["PRM-1656"]
+  },
+  "TST-4078": {
+    "file": "test/acl-file-grants.test.ts",
+    "name": "missing Files resolver fails closed for grants and replacement grants",
+    "runner": "core:acl-file-grants",
+    "promises": ["PRM-1656"]
+  },
+  "TST-4079": {
+    "file": "test/acl-file-grants.test.ts",
+    "name": "conditional replacement validates file grants before changing persisted access",
+    "runner": "core:acl-file-grants",
+    "promises": ["PRM-1656"]
+  },
+  "TST-4080": {
+    "file": "test/acl-file-grants.test.ts",
+    "name": "shared handles use the Files name and ID and disappear when the file is disabled or deleted",
+    "runner": "core:acl-file-grants",
+    "promises": ["PRM-1657"]
+  },
+  "TST-4081": {
+    "file": "test/acl-file-grants.test.ts",
+    "name": "legacy paths, missing Files records and wrong-owner references never produce handles",
+    "runner": "core:acl-file-grants",
+    "promises": ["PRM-1657"]
+  },
+  "TST-4082": {
+    "file": "test/postgres-teams.test.ts",
+    "name": "pg teams: members are rows, edited one at a time, looked up by person",
+    "runner": "core:postgres-teams",
+    "promises": ["PRM-1658"]
+  },
+  "TST-4083": {
+    "file": "test/postgres-teams.test.ts",
+    "name": "pg teams: removing a team removes its members and rooms",
+    "runner": "core:postgres-teams",
+    "promises": ["PRM-1659"]
+  },
+  "TST-4084": {
+    "file": "test/postgres-teams.test.ts",
+    "name": "pg teams: the feature flag gates every read",
+    "runner": "core:postgres-teams",
+    "promises": ["PRM-1660"]
+  },
+  "TST-4085": {
+    "file": "test/aws-deploy-tenants.test.ts",
+    "name": "app data on a shared host: each tenant reads only its own snapshot, never a shared key",
+    "runner": "core:aws-deploy-tenants",
+    "promises": ["PRM-1661"]
+  },
+  "TST-4086": {
+    "file": "test/aws-deploy-tenants.test.ts",
+    "name": "app data on a shared host: snapshots land under the tenant's own key",
+    "runner": "core:aws-deploy-tenants",
+    "promises": ["PRM-1661"]
+  },
+  "TST-4087": {
+    "file": "test/aws-deploy-tenants.test.ts",
+    "name": "app data on a shared host: no bound tenant means no data access",
+    "runner": "core:aws-deploy-tenants",
+    "promises": ["PRM-1661"]
+  },
+  "TST-4088": {
+    "file": "test/aws-deploy-tenants.test.ts",
+    "name": "endpoints on a shared host: one tenant's cached app endpoint never answers for another's",
+    "runner": "core:aws-deploy-tenants",
+    "promises": ["PRM-1662"]
+  },
+  "TST-4089": {
+    "file": "test/tenant-background-wakes.test.ts",
+    "name": "wakes each tenant's parent for unread mail under that tenant",
+    "runner": "core:tenant-background-wakes",
+    "promises": ["PRM-1663"]
+  },
+  "TST-4090": {
+    "file": "test/tenant-background-wakes.test.ts",
+    "name": "sweeps each tenant's job computers after initializing that tenant",
+    "runner": "core:tenant-background-wakes",
+    "promises": ["PRM-1664"]
+  },
+  "TST-4091": {
+    "file": "test/person-names.test.ts",
+    "name": "a person's label is their name, then an email, and never a raw sign-in id",
+    "runner": "core:person-names",
+    "promises": ["PRM-1665"]
+  },
+  "TST-4092": {
+    "file": "test/person-names.test.ts",
+    "name": "labels prefer the directory, then the stored name, and survive a failing store",
+    "runner": "core:person-names",
+    "promises": ["PRM-1665", "PRM-1666"]
+  },
+  "TST-4093": {
+    "file": "test/person-namer.test.ts",
+    "name": "a trusted sign-in principal is named through its linked email, falling back to the email itself",
+    "runner": "core:person-namer",
+    "promises": ["PRM-1667"]
+  },
+  "TST-4094": {
+    "file": "test/person-namer.test.ts",
+    "name": "a thread reference in the audit log names its owner and keeps the thread id",
+    "runner": "core:person-namer",
+    "promises": ["PRM-1668"]
+  },
+  "TST-4095": {
+    "file": "test/runtime-config-person-authority.test.ts",
+    "name": "runtime-config accepts a capability carrying a person's authority",
+    "runner": "core:runtime-config-person-authority",
+    "promises": ["PRM-1669"]
+  },
+  "TST-4096": {
+    "file": "test/runtime-config-person-authority.test.ts",
+    "name": "runtime-config refuses a capability without a person's authority",
+    "runner": "core:runtime-config-person-authority",
+    "promises": ["PRM-1669"]
+  },
+  "TST-4097": {
+    "file": "test/session-spawn-route.test.ts",
+    "name": "a surface can open an empty web conversation for the signed-in person, only where they may chat",
+    "runner": "core:session-spawn-route",
+    "promises": ["PRM-1670"]
+  },
+  "TST-4098": {
+    "file": "test/admin-paging-params.test.ts",
+    "name": "admin list endpoints accept fractional limit values",
+    "runner": "core:admin-paging-params",
+    "promises": ["PRM-1671"]
+  },
+  "TST-4099": {
+    "file": "test/util-crypto.test.ts",
+    "name": "constantTimeEqual: equal, unequal, and length-mismatched inputs",
+    "runner": "core:util-crypto",
+    "promises": ["PRM-1672"]
+  },
+  "TST-4100": {
+    "file": "test/util-crypto.test.ts",
+    "name": "hashId: byte-identical to every pre-consolidation call-site shape",
+    "runner": "core:util-crypto",
+    "promises": ["PRM-1673"]
+  },
+  "TST-4101": {
+    "file": "test/util-crypto.test.ts",
+    "name": "hashId: NUL join means part boundaries matter",
+    "runner": "core:util-crypto",
+    "promises": ["PRM-1673"]
   }
 }
