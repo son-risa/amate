@@ -12783,8 +12783,8 @@
     "settings": []
   },
   "PRM-1769": {
-    "name": "In a turn that someone from outside the organization can see, and in a scheduled run whose result goes to a room, AI cannot attach a file that a person keeps for themselves and has not shared, not even a file of the person it works for. In the first, it can attach the files of that room",
-    "ja": "社外の人の目に触れる回と、結果が部屋へ届く定期実行の回では、AI は、人が自分のものとして置き、分け与えていないファイルを便に添えられない。頼んだ本人のファイルでも同じ。社外の人の目に触れる回では、その部屋のファイルは添えられる",
+    "name": "In a turn that someone from outside the organization can see, and in a scheduled run whose result goes to a room, AI cannot attach a file from Files that a person keeps for themselves and has not shared, not even one of the person it works for. In the first, it can attach the files of that room",
+    "ja": "社外の人の目に触れる回と、結果が部屋へ届く定期実行の回では、AI は、保存されたファイルのうち、人が自分のものとして置き、分け与えていないものを便に添えられない。頼んだ本人のファイルでも同じ。社外の人の目に触れる回では、その部屋のファイルは添えられる",
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",

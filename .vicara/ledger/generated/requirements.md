@@ -3146,7 +3146,7 @@
     - PRM-1768 本人だけの会話で働く AI は、その人が開けるファイルを、保存されたファイルから選んで便に添えられる。開けないファイルは断る（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4224 `test/reach-files.test.ts` `attaches a stored Files ID the sender can view`
       - 検査 TST-4225 `test/reach-files.test.ts` `refuses a stored Files ID the sender cannot view, without revealing it`
-    - PRM-1769 社外の人の目に触れる回と、結果が部屋へ届く定期実行の回では、AI は、人が自分のものとして置き、分け与えていないファイルを便に添えられない。頼んだ本人のファイルでも同じ。社外の人の目に触れる回では、その部屋のファイルは添えられる（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1769 社外の人の目に触れる回と、結果が部屋へ届く定期実行の回では、AI は、保存されたファイルのうち、人が自分のものとして置き、分け与えていないものを便に添えられない。頼んだ本人のファイルでも同じ。社外の人の目に触れる回では、その部屋のファイルは添えられる（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4226 `test/reach-files.test.ts` `blocks personal stored file_id from guest or cross-scope turns while allowing current room files`
     - PRM-1773 Slack のボットが、自分だけの会話で始めた回では、AI は、そのボットの id で保存されたファイルを便に添えられない。組織のファイルは添えられる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4232 `test/reach-files.test.ts` `refuses a Slack bot's turn a swarm computer it may not use, named by sandbox_id or as the default`
