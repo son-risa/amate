@@ -1970,7 +1970,7 @@
     - 検査 TST-4337 `test/web-events-tenants.test.ts` `an inbox event emitted outside any tenant binding is forwarded inside the event's tenant`
   - PRM-1850 いくつもの組織の回が待っているとき、働き手は、それぞれの回を、その回の組織のために動かす。会話の id が同じでもそうで、回を動かしている間に見えるのは、その組織の回だけになる（上流）—— 変異 2 本
     - 検査 TST-4355 `test/tenant-background-runs.test.ts` `one worker claims both tenants' runs in the same session id and runs each under its own tenant`
-  - PRM-1864 本体が組織ごとに分けて持つ手元の控えでは、組織に結ばれた仕事は、その組織のために控えた物を読む。別の組織が同じ鍵で控えていてもそうなる。どの組織にも結ばれていない仕事は断られる（上流）—— 変異 2 本
+  - PRM-1864 本体が組織ごとに分けて持つ手元の控えでは、組織に結ばれた仕事は、その組織のために控えた物を読む。別の組織が同じ鍵で控えていてもそうなる。どの組織にも結ばれていない仕事は、組織のために控えた物を受け取らない。断られるか、何も控えていないときと同じ答えになる（上流）—— 変異 2 本
     - 検査 TST-4370 `test/tenant-caches.test.ts` `two tenants reading the same cache get their own values`
     - 検査 TST-4371 `test/tenant-caches.test.ts` `a tenant cache read with no tenant bound throws`
   - PRM-1865 本体が、組織ごとに分けて自分の部品へ流す知らせは、その知らせの組織の聞き手と、全部の組織を聞く聞き手に届き、どちらもその組織に結ばれて扱う。別の組織の聞き手と、聞くのをやめた聞き手には届かない。1 つの聞き手が失敗しても、ほかの聞き手には届く（上流）—— 変異 4 本
@@ -1986,11 +1986,11 @@
     - 検査 TST-4378 `test/tenant-caches.test.ts` `engaged sessions with the same thread are tracked per tenant`
   - PRM-1871 組織に見える、MCP でつないだ外のサービスの道具は、その組織がつないだサービスの物になる。その組織のつなぎ先を読み直しても、別の組織のつなぎ先は読み直さない（上流）—— 変異 1 本
     - 検査 TST-4382 `test/tenant-caches.test.ts` `MCP tool lists are loaded and refreshed per tenant`
-  - PRM-1872 本体は、組織を初めて読み込むときに、その組織が MCP でつないだ外のサービスの道具も調べ始める。その結果が新しく、つなぎ先も変わっていない間に来た回は、調べ直さずにその結果を使う（上流）—— 変異 1 本
+  - PRM-1872 本体は、組織を初めて読み込むときに、その組織が MCP でつないだ外のサービスを読み、その道具の一覧を作り始める。その一覧が新しく、つなぎ先も変わっていない間に来た回は、つなぎ先を読み直さずにその一覧を使う（上流）—— 変異 1 本
     - 検査 TST-4383 `test/tenant-caches.test.ts` `MCP tool lists start loading when a tenant loads`
-  - PRM-1873 いくつもの組織が、サインインの要らない設定で同じ MCP の住所をつないでいるとき、本体は、答えが新しい間は、道具を全部の組織の分まとめて 1 回だけ尋ねる。失敗したときは、後の回をきっかけに尋ね直し、道具が届いた後は、どの組織でも次の回の一覧に出る。後で調べ直して失敗したときは、もう持っている道具を使い続ける。一覧の代わりに検索を AI に渡すつなぎ方と、だれが尋ねているかをサービスに伝えるつなぎ方は、まとめない（上流）—— 変異 2 本
+  - PRM-1873 いくつもの組織が、サインインの要らない設定で同じ MCP の住所をつないでいるとき、本体は、答えが新しい間は、道具を全部の組織の分まとめて 1 回だけ尋ねる。失敗したときは、後の回をきっかけに尋ね直し、道具の届いた答えが新しい間は、どの組織でも次の回の一覧に出る。後で調べ直して失敗したときは、もう持っている道具を使い続ける。一覧の代わりに検索を AI に渡すつなぎ方と、だれが尋ねているかをサービスに伝えるつなぎ方は、まとめない（上流）—— 変異 2 本
     - 検査 TST-4384 `test/tenant-caches.test.ts` `tenants share one failed anonymous MCP listing, and once a turn's retry succeeds each tenant's next turn has it`
-  - PRM-1874 いくつもの組織でまとめて尋ねる MCP の住所から道具を取れず、その後つなぎ先も変わっていないとき、回は、本体に尋ね直させるが、答えは待たない。尋ねている間に来た回は、どの組織の回でも、もう 1 回は尋ねさせず、遅れて来た答えも使われる。本体が決まった鍵で使うサービスは、次の定期の調べまで、回が来ても尋ね直さない（上流）—— 変異 4 本
+  - PRM-1874 本体が組織のサービスを 1 度調べ終えていて、いくつもの組織でまとめて尋ねる MCP の住所からは道具を取れず、その後つなぎ先も変わっていないとき、その組織の回は、本体に尋ね直させるが、答えは待たない。次の定期の調べまでは、尋ねている間に来た回は、どの組織の回でも、もう 1 回は尋ねさせず、遅れて来た答えも使われる。本体が決まった鍵で使うサービスから道具を取れず、その後つなぎ先も変わっていないときは、次の定期の調べまで、回が来ても尋ね直さない（上流）—— 変異 4 本
     - 検査 TST-4385 `test/tenant-caches.test.ts` `turns never wait on an MCP listing retry, a process keeps one shared retry and its late answer, and other servers get none`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
@@ -3526,7 +3526,7 @@
       - 検査 TST-821 `test/identity-offboarding.test.ts` `the deactivate/reactivate routes flip classification and are audited`
       - 検査 TST-822 `test/identity-offboarding.test.ts` `an agent capability token cannot reach the principals routes (source-auth only)`
       - 検査 TST-3614 `test/identity-offboarding.test.ts` `a signed-in member's agent capability token is refused by the principals routes`
-    - PRM-1875 1 つの組織が外した人は、その組織では社内の人として扱われず、別の組織から外れることはない。1 つの組織で同じ人として結んだ 2 つの名前は、別の組織では結ばれない。1 つの組織のために外した人を読み直しても、別の組織の分は読み直さない（上流）—— 変異 2 本、升 GRD-1
+    - PRM-1875 1 つの組織が手で外した人は、その組織では社内の人として扱われず、別の組織から外れることはない。1 つの組織で同じ人として結んだ 2 つの名前は、別の組織では結ばれない。1 つの組織のために外した人を読み直しても、別の組織の分は読み直さない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4386 `test/tenant-caches.test.ts` `identity rosters and principal links are kept and refreshed per tenant`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-112 管理者として扱われるのは、管理者の権限を与えた人だけ**（上流）
@@ -3803,7 +3803,7 @@
       - 検査 TST-3635 `test/admin-gate-encoded-path.test.ts` `a percent-encoded admin path is refused before any route, while its plain spelling meets the gate`
       - 検査 TST-3636 `test/admin-gate-encoded-path.test.ts` `an admin content write spelled with percent-encoding never reaches its route`
       - 検査 TST-3637 `test/admin-gate-encoded-path.test.ts` `a scope percent-encoded into an admin path still reaches its route and its gate`
-    - PRM-1869 配備の設定に書いた管理者は、配備が起動のときに結ばれる組織に、まだ管理者がいないときに書き込まれ、別の組織には書き込まれない（上流）—— 変異 2 本、升 GRD-1
+    - PRM-1869 本体が、配備の設定に書いた管理者を書き込むのは、配備が起動のときに結ばれる組織だけで、別の組織には書き込まない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4379 `test/tenant-caches.test.ts` `admin seed grants go only to the boot tenant, once`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-131 AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める**（上流）
@@ -5028,7 +5028,7 @@
       - 検査 TST-850 `test/model-verification.test.ts` `a failed recheck of the saved definition removes its prior certification`
       - 検査 TST-851 `test/model-verification.test.ts` `endpoint, template metadata, credential revision, and model edits change verification fingerprints`
       - 検査 TST-852 `test/model-verification.test.ts` `environment and gateway credential changes invalidate cached fingerprints`
-    - PRM-1870 管理者が 1 つの組織に足したモデルは、その組織で選べるモデルの一覧にだけ出る。どの組織にも結ばれていない仕事からは見つからず、足したり外したりしても、別の組織のモデルが変わったことにはならない（上流）—— 変異 1 本、升 GRD-8
+    - PRM-1870 管理者が 1 つの組織に足したモデルは、その組織で選べるモデルの一覧にだけ出る。どの組織にも結ばれていない仕事からは見つからず、足したり外したりしても、別の組織のモデルが変わったことにはならない（上流）—— 変異 2 本、升 GRD-8
       - 検査 TST-4380 `test/tenant-caches.test.ts` `a tenant's custom providers neither bump another tenant's version nor resolve deployment-wide`
       - 検査 TST-4381 `test/tenant-caches.test.ts` `each tenant's model catalog lists only its own custom models`
 - 掛かる業務の節: REQ-27 モデルと費用

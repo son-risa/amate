@@ -54006,6 +54006,18 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "added-models-asked-without-an-organization",
+    "file": "src/model/pi-models.ts",
+    "find": "resolveBaseModel(id, () => undefined)",
+    "replace": "resolveBaseModel(id)",
+    "expect_red": ["TST-4380"],
+    "runner": "core:tenant-caches",
+    "promise": "PRM-1870",
+    "aim": "work tied to no organization also asks for the added models",
+    "why": "work that belongs to no organization stops with an error instead of finding no such model",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "one-list-of-outside-tools",
     "file": "src/mcp/mcp-tool-service.ts",
     "find": "const tenantState = perTenant<{",

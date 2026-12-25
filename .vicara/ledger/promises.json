@@ -13638,8 +13638,8 @@
     "settings": []
   },
   "PRM-1864": {
-    "name": "In the memory that core keeps apart by organization, work tied to an organization reads what was kept for that organization, also when another organization kept something under the same key. Work tied to no organization is refused",
-    "ja": "本体が組織ごとに分けて持つ手元の控えでは、組織に結ばれた仕事は、その組織のために控えた物を読む。別の組織が同じ鍵で控えていてもそうなる。どの組織にも結ばれていない仕事は断られる",
+    "name": "In the memory that core keeps apart by organization, work tied to an organization reads what was kept for that organization, also when another organization kept something under the same key. Work tied to no organization never gets what was kept for one: it is refused, or answered as if nothing were kept",
+    "ja": "本体が組織ごとに分けて持つ手元の控えでは、組織に結ばれた仕事は、その組織のために控えた物を読む。別の組織が同じ鍵で控えていてもそうなる。どの組織にも結ばれていない仕事は、組織のために控えた物を受け取らない。断られるか、何も控えていないときと同じ答えになる",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13683,8 +13683,8 @@
     "settings": []
   },
   "PRM-1869": {
-    "name": "The administrators named in the deployment's settings are written for the organization the deployment starts with, when it has no administrator yet, and not for another organization",
-    "ja": "配備の設定に書いた管理者は、配備が起動のときに結ばれる組織に、まだ管理者がいないときに書き込まれ、別の組織には書き込まれない",
+    "name": "Core writes the administrators named in the deployment's settings only for the organization the deployment starts with, and not for another organization",
+    "ja": "本体が、配備の設定に書いた管理者を書き込むのは、配備が起動のときに結ばれる組織だけで、別の組織には書き込まない",
     "requirement": "REQ-130",
     "origin": "upstream",
     "state": "current",
@@ -13710,8 +13710,8 @@
     "settings": []
   },
   "PRM-1872": {
-    "name": "When core first loads an organization, it also starts looking up the tools of the outside services that organization connected by MCP. A turn that comes while that result is fresh and the connections are the same uses it instead of looking them up again",
-    "ja": "本体は、組織を初めて読み込むときに、その組織が MCP でつないだ外のサービスの道具も調べ始める。その結果が新しく、つなぎ先も変わっていない間に来た回は、調べ直さずにその結果を使う",
+    "name": "When core first loads an organization, it also starts reading which outside services that organization connected by MCP and putting together the list of their tools. A turn that comes while that list is fresh and the connections are the same uses it instead of reading the connections again",
+    "ja": "本体は、組織を初めて読み込むときに、その組織が MCP でつないだ外のサービスを読み、その道具の一覧を作り始める。その一覧が新しく、つなぎ先も変わっていない間に来た回は、つなぎ先を読み直さずにその一覧を使う",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13719,8 +13719,8 @@
     "settings": []
   },
   "PRM-1873": {
-    "name": "When several organizations connect the same MCP address set to need no sign-in, core asks it for its tools once for all of them, as long as the answer is fresh. If that fails, a later turn makes core ask again, and once the tools have come, the next turn of each of those organizations has them in its list. If a later look fails, an organization keeps the tools it already had. Connections that give the AI a search instead of the whole list, or that tell the service who is asking, are not shared this way",
-    "ja": "いくつもの組織が、サインインの要らない設定で同じ MCP の住所をつないでいるとき、本体は、答えが新しい間は、道具を全部の組織の分まとめて 1 回だけ尋ねる。失敗したときは、後の回をきっかけに尋ね直し、道具が届いた後は、どの組織でも次の回の一覧に出る。後で調べ直して失敗したときは、もう持っている道具を使い続ける。一覧の代わりに検索を AI に渡すつなぎ方と、だれが尋ねているかをサービスに伝えるつなぎ方は、まとめない",
+    "name": "When several organizations connect the same MCP address set to need no sign-in, core asks it for its tools once for all of them, as long as the answer is fresh. If that fails, a later turn makes core ask again, and while the answer that brought the tools is fresh, the next turn of each of those organizations has them in its list. If a later look fails, an organization keeps the tools it already had. Connections that give the AI a search instead of the whole list, or that tell the service who is asking, are not shared this way",
+    "ja": "いくつもの組織が、サインインの要らない設定で同じ MCP の住所をつないでいるとき、本体は、答えが新しい間は、道具を全部の組織の分まとめて 1 回だけ尋ねる。失敗したときは、後の回をきっかけに尋ね直し、道具の届いた答えが新しい間は、どの組織でも次の回の一覧に出る。後で調べ直して失敗したときは、もう持っている道具を使い続ける。一覧の代わりに検索を AI に渡すつなぎ方と、だれが尋ねているかをサービスに伝えるつなぎ方は、まとめない",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13728,8 +13728,8 @@
     "settings": []
   },
   "PRM-1874": {
-    "name": "When core could not get the tools of an MCP address that it asks once for several organizations, and the connections are the same since, a turn makes core ask again but does not wait for the answer. Turns that come while core is asking, in any of those organizations, do not make it ask once more, and an answer that comes late is still used. For a service that core reaches with a fixed key, a turn does not make core ask again before the next regular look",
-    "ja": "いくつもの組織でまとめて尋ねる MCP の住所から道具を取れず、その後つなぎ先も変わっていないとき、回は、本体に尋ね直させるが、答えは待たない。尋ねている間に来た回は、どの組織の回でも、もう 1 回は尋ねさせず、遅れて来た答えも使われる。本体が決まった鍵で使うサービスは、次の定期の調べまで、回が来ても尋ね直さない",
+    "name": "When core has already looked up an organization's services and could not get the tools of an MCP address that it asks once for several organizations, and the connections are the same since, a turn of that organization makes core ask again but does not wait for the answer. Until the next regular look, turns that come while core is asking, in any of those organizations, do not make it ask once more, and an answer that comes late is still used. When core could not get the tools of a service that it reaches with a fixed key, and the connections are the same since, a turn does not make core ask again before the next regular look",
+    "ja": "本体が組織のサービスを 1 度調べ終えていて、いくつもの組織でまとめて尋ねる MCP の住所からは道具を取れず、その後つなぎ先も変わっていないとき、その組織の回は、本体に尋ね直させるが、答えは待たない。次の定期の調べまでは、尋ねている間に来た回は、どの組織の回でも、もう 1 回は尋ねさせず、遅れて来た答えも使われる。本体が決まった鍵で使うサービスから道具を取れず、その後つなぎ先も変わっていないときは、次の定期の調べまで、回が来ても尋ね直さない",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13737,8 +13737,8 @@
     "settings": []
   },
   "PRM-1875": {
-    "name": "A person whom one organization has removed is not treated as one of its own people there, and this does not remove the person from another organization. Two names tied together as one person in one organization are not tied in another, and reading the removed people again for one organization does not read them for another",
-    "ja": "1 つの組織が外した人は、その組織では社内の人として扱われず、別の組織から外れることはない。1 つの組織で同じ人として結んだ 2 つの名前は、別の組織では結ばれない。1 つの組織のために外した人を読み直しても、別の組織の分は読み直さない",
+    "name": "A person whom one organization has removed by hand is not treated as one of its own people there, and this does not remove the person from another organization. Two names tied together as one person in one organization are not tied in another, and reading the removed people again for one organization does not read them for another",
+    "ja": "1 つの組織が手で外した人は、その組織では社内の人として扱われず、別の組織から外れることはない。1 つの組織で同じ人として結んだ 2 つの名前は、別の組織では結ばれない。1 つの組織のために外した人を読み直しても、別の組織の分は読み直さない",
     "requirement": "REQ-111",
     "origin": "upstream",
     "state": "current",
