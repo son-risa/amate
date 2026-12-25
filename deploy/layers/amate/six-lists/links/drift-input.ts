@@ -117,8 +117,7 @@ for (const file of new Set([...tracked.filter(isTestFile), ...byFile.keys()])) {
   if (!existsSync(join(REPO, file))) continue;
   const { listed, ignored, unbound } = listings[listingKind(file)]!;
   const tests = byFile.get(file) ?? [];
-  const whole = tests.some((t) => t.name === undefined);
-  if (whole) listed.add(file);
+  if (tests.some((t) => t.name === undefined)) listed.add(file);
   const titles = isScript(file) ? undefined : titlesOf(file, sourceOf(file));
   const text = isScript(file) ? sourceOf(file) : "";
   const bound = new Set<string>();
@@ -140,7 +139,6 @@ for (const file of new Set([...tracked.filter(isTestFile), ...byFile.keys()])) {
     listed.add(id);
     if (holders.length && holders.every((h) => titles!.skipped.has(h))) ignored.add(id);
   }
-  if (whole) continue;
   if (!tests.length && !titles?.all.size) {
     listed.add(file);
     unbound[originOf(file)].add(file);

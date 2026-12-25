@@ -4878,7 +4878,7 @@
     - PRM-1531 コードを変えたのに約束がそのままの変更は、GitHub の自動の検査で赤になる。上流の commit を取り込む変更では、一覧に並べるだけにする。見る道具そのものが落ちたときは、どちらの変更でも赤になる（AMATE）—— 変異 3 本
       - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
       - 検査 TST-3769 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `code left behind its promise fails layer-gates, and is only listed when the change brings in upstream commits`
-    - PRM-1555 どの約束にも名の無い試験を、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる（AMATE）—— 変異 2 本
+    - PRM-1555 どの約束にも題名の無い試験を、file ごと約束に結んだ試験 file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる（AMATE）—— 変異 2 本
       - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
       - 検査 TST-3879 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here`
   - **REQ-198 src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える**（AMATE）

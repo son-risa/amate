@@ -16,5 +16,5 @@
   "skipped": "test.skip, test.todo, or a literal skip option",
   "ledgerOnly": [],
   "howto": "deploy/layers/amate/README.md#tests-no-promise-names",
-  "unboundMax": { "tests": 8727 }
+  "unboundMax": { "tests": 10473 }
 }

@@ -1,7 +1,17 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
@@ -278,7 +288,7 @@ test("tests left without a promise or a reason fail layer-gates once they pass t
     return {
       status: run.status,
       red: said.match(/(?<=^Red: ).+$/gm),
-      names: said.match(/^test\/.+::unnamed 0$/gm),
+      names: said.match(/^\S+::unnamed 0$/gm),
       said,
     };
   };
@@ -290,7 +300,7 @@ test("tests left without a promise or a reason fail layer-gates once they pass t
     ).unboundMax.tests;
   const addPastCap = (file: string, config: string) => {
     const titles = Array.from({ length: capIn(config) + 1 }, (_, at) => `test("unnamed ${at}", () => {});\n`);
-    writeFileSync(join(repo, file), titles.join(""));
+    appendFileSync(join(repo, file), titles.join(""));
     git("add", file);
     git("commit", "-q", "-m", file);
   };
@@ -299,9 +309,10 @@ test("tests left without a promise or a reason fail layer-gates once they pass t
   const asIs = judge();
   assert.equal(asIs.status, 0, asIs.said.slice(0, 4000));
 
-  addPastCap("test/added-here.test.ts", "drift.json");
+  const heldWhole = "deploy/layers/amate/test/ci-runs-layer-checks.test.ts";
+  addPastCap(heldWhole, "drift.json");
   const added = judge();
-  assert.deepEqual([added.status, added.red, added.names], [1, ["drift.json"], ["test/added-here.test.ts::unnamed 0"]]);
+  assert.deepEqual([added.status, added.red, added.names], [1, ["drift.json"], [`${heldWhole}::unnamed 0`]]);
 
   git("checkout", "-q", "--detach", base);
   addPastCap("test/arrived.test.ts", "drift-upstream.json");

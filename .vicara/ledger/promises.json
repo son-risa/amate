@@ -10692,8 +10692,8 @@
     "settings": []
   },
   "PRM-1555": {
-    "name": "CI's layer-gates job counts the tests that no promise names, those from upstream and those added here apart, and fails when either count passes its own cap, also when the change brings in upstream commits; a test given a reason in unbound.json is not counted, and a blank reason fails the job",
-    "ja": "どの約束にも名の無い試験を、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる",
+    "name": "CI's layer-gates job counts the tests that no promise names by their title, in every test file, those from upstream and those added here apart, and fails when either count passes its own cap, also when the change brings in upstream commits; a test given a reason in unbound.json is not counted, and a blank reason fails the job",
+    "ja": "どの約束にも題名の無い試験を、file ごと約束に結んだ試験 file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる",
     "requirement": "REQ-37",
     "origin": "amate",
     "state": "current",
