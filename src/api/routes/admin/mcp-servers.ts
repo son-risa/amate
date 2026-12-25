@@ -15,7 +15,7 @@ import {
 } from "../../../mcp/oauth-discovery.ts";
 import { errMessage } from "../../../util/errors.ts";
 import { sendJson } from "../../http.ts";
-import { canonicalHost, isPersonalMailHost } from "../../../connectors/oauth.ts";
+import { canonicalHost, isConnectorHost } from "../../../connectors/oauth.ts";
 import type { ApiCtx } from "../route.ts";
 import { audit, requireOrgAdmin, isObj, orgScope } from "../shared.ts";
 import { isToolkitId } from "../../../mcp/connector-apps.ts";
@@ -155,13 +155,7 @@ export async function putMcpServer(ctx: ApiCtx): Promise<void> {
     });
   }
   const credentialHost = b.credentialHost ?? (oauthUser ? parsed.hostname : undefined);
-  if (
-    oauthUser &&
-    typeof credentialHost === "string" &&
-    Object.values(PROVIDERS).some((p) =>
-      p.hosts.some((h) => credentialHost === h || credentialHost.endsWith(`.${h}`) || h.endsWith(`.${credentialHost}`)),
-    )
-  ) {
+  if (credentialScope === "per-user" && typeof credentialHost === "string" && isConnectorHost(credentialHost)) {
     return sendJson(ctx.res, 400, {
       error: "bad_request",
       message: "credentialHost is already used by another connector",
@@ -186,12 +180,6 @@ export async function putMcpServer(ctx: ApiCtx): Promise<void> {
     (typeof credentialHost !== "string" || credentialHost.length > 253 || canonicalHost(credentialHost) === null)
   ) {
     return sendJson(ctx.res, 400, { error: "bad_request", message: "per-user credentials require a credentialHost" });
-  }
-  if (credentialScope === "per-user" && isPersonalMailHost(credentialHost as string)) {
-    return sendJson(ctx.res, 400, {
-      error: "bad_request",
-      message: "a mail account cannot back an MCP server; mail stays with its owner",
-    });
   }
   if (credentialScope === "per-user" && parsed.protocol !== "https:") {
     return sendJson(ctx.res, 400, { error: "bad_request", message: "per-user credentials require HTTPS" });

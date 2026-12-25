@@ -8,6 +8,7 @@ import type { AuditEvent, AuditLog } from "../src/audit/audit-log.ts";
 import { scopeId } from "../src/types.ts";
 import { createKeychain, type KeychainCredential } from "../src/credentials/keychain.ts";
 import { deriveConnectorKey } from "../src/connectors/connector-client-store.ts";
+import { CONNECTOR_HOSTS } from "../src/connectors/oauth.ts";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
@@ -848,8 +849,7 @@ test("a call with no caller context still records, under the connector's own lab
 
 test("a per-user MCP server never sends anyone's mail token, even when the caller has one", async (t) => {
   for (const host of [
-    "gmail.googleapis.com",
-    "graph.microsoft.com",
+    ...CONNECTOR_HOSTS,
     "GRAPH.MICROSOFT.COM",
     "graph.microsoft.com:443",
     "graph.microsoft.com\u200D",
@@ -857,7 +857,7 @@ test("a per-user MCP server never sends anyone's mail token, even when the calle
     const mcp = await startMcpTestServer(t);
     const store = createMcpServerStore(testMap<McpServer>());
     const users = tokenStore();
-    await users.setConnectorToken(host, "internal:alice", { accessToken: "alice-mail" });
+    await users.setConnectorToken(host, "internal:alice", { accessToken: "alice-own" });
     const service = createMcpToolService({ fetch: loopbackFetch, servers: store, userTokens: users });
     t.after(() => service.close());
     await store.put(
@@ -872,11 +872,11 @@ test("a per-user MCP server never sends anyone's mail token, even when the calle
     await service.refresh();
     await assert.rejects(
       service.call("crm_query", { q: "x" }, "internal:alice"),
-      /mail stays with its owner|lowercase host name/,
+      /account of a built-in connector|lowercase host name/,
       host,
     );
     assert.ok(mcp.requests.length > 0, host);
-    assert.ok(!mcp.requests.some((r) => r.authorization === "Bearer alice-mail"), host);
+    assert.ok(!mcp.requests.some((r) => r.authorization === "Bearer alice-own"), host);
   }
 });
 
