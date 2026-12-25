@@ -19,15 +19,15 @@
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 36（上流 14、AMATE 22）
-- L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
+- L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
-- L9 REQ-49 Slack で使う: 区分 5、約束 46（上流 7、AMATE 39）
+- L9 REQ-49 Slack で使う: 区分 5、約束 47（上流 8、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 79（上流 34、AMATE 45）
-- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 27（上流 10、AMATE 17）
+- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 30（上流 13、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 37（上流 14、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 131（上流 76、AMATE 55）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 21（上流 9、AMATE 12）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 134（上流 79、AMATE 55）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 25（上流 13、AMATE 12）
 
 ## 要件
 
@@ -261,6 +261,18 @@
       - 検査 TST-3086 `test/keychain-connector-refresh.test.ts` `recording a refresh failure never overwrites a rotation that landed concurrently`
       - 検査 TST-3087 `test/keychain-connector-refresh.test.ts` `a failed refresh inside the margin falls back to the still-valid access token`
       - 検査 TST-3088 `test/keychain-connector-refresh.test.ts` `a refresh that cannot take its lock still serves the unexpired token`
+    - PRM-1675 秘密を Vault に置かない配備では、本体は、人の Slack のブラウザのセッションを暗号にしてから保存するので、保存した物からは、どのサイトの物かも、cookie が入っていることも読めない。使っている鍵で開けない物は、保存していないのと同じ扱いにし、エラーは起こさない（上流）—— 変異 2 本
+      - 検査 TST-4104 `test/browser-session-store.test.ts` `the blob is encrypted at rest (plaintext never stored)`
+      - 検査 TST-4105 `test/browser-session-store.test.ts` `a blob that doesn't decrypt under the current key reads as absent (not a throw)`
+    - PRM-1676 配備で足した道具のために本体が受け取る AWS の鍵は、その道具に決めた役割から出て、その人の名前で求めた物で、道具に書いてある動作だけを、どの資源にも許す決まりが付く。動作が 1 つでもいくつでも同じ（上流）—— 変異 4 本
+      - 検査 TST-4106 `test/aws-role-broker.test.ts` `credsForActor assumes the role with the user as session name and a policy scoped to the declared actions`
+      - 検査 TST-4107 `test/aws-role-broker.test.ts` `a multi-action broker emits an Action array in the session policy`
+    - PRM-1677 本体が AWS に鍵を求めるときの名前では、U0EXAMPLE01 のような Slack の id と blair@example.com のようなメールはそのまま、空白と斜線とコロンはハイフンになり、64 文字より後ろは使わない（上流）—— 変異 3 本
+      - 検査 TST-4108 `test/aws-role-broker.test.ts` `brokerSessionName keeps Slack ids and emails, sanitizes the rest, truncates to 64`
+    - PRM-1678 本体は、道具のために受け取った AWS の鍵を、求めたときの名前ごとに取っておく。期限が近くないあいだは、同じ名前にはそれをもう一度使い、期限が切れたら AWS に求め直す。別の名前の分は、別に求める（上流）—— 変異 3 本
+      - 検査 TST-4109 `test/aws-role-broker.test.ts` `credsForActor caches per session name until near expiry, then re-assumes`
+    - PRM-1679 AWS の答えにアクセスキーの id だけがあり、秘密の鍵とセッションの印が無いとき、本体は、鍵が揃っていないというエラーを出し、鍵を渡さない（上流）—— 変異 1 本
+      - 検査 TST-4110 `test/aws-role-broker.test.ts` `credsForActor throws when STS returns incomplete credentials`
   - **REQ-220 本人の外部サービスの接続（Slack・GitHub・Notion・Linear・X）の OAuth の交換と更新**（上流）
     - PRM-460 人が Slack をつなぐとき、接続は、トップレベルの bot トークン（bot-tok）でなく authed_user の user トークン（user-tok）を保ち、authed ユーザーの scope（users:read、chat:write）を付与済みとして記録し、host slack.com の下に置く。ok が false の Slack の答えは、Slack のエラー（invalid_code）を運ぶエラーであり、トークンのない ok の答えは、使えるトークンがないというエラーである（上流）—— 変異 5 本
       - 検査 TST-1754 `test/oauth.test.ts` `Slack uses oauth.v2.access and keeps the USER token, scopes in user_scope`
@@ -446,6 +458,12 @@
   - PRM-1458 アプリの手形（handle）を持つ会社のアプリの住所は https://<手形>-<アプリ>.<アプリのドメイン>/ になり、手形の無い会社のアプリは、組織の slug があっても、共有の Web の住所になる。DB は、予約された手形と形の悪い手形を断り、正しい手形を保存する（上流）—— 変異 4 本
     - 検査 TST-3573 `test/tenant-settings.test.ts` `links a company's apps as <handle>-<app> on the apps domain from its handle alone, never its org slug`
     - 検査 TST-3574 `test/tenant-settings.test.ts` `refuses a handle that is malformed, reserved or already another company's`
+  - PRM-1683 本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・アドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す（上流）—— 変異 3 本
+    - 検査 TST-4115 `test/postgres-app-page-views.test.ts` `pg page-view log stores one row per view with clipped request fields`
+  - PRM-1684 ある人がいくつかのアプリを最後にいつ開いたかには、アプリごとに、その人の一番新しい閲覧の時刻を答える。ほかの人の閲覧は数えず、その人の閲覧が無いアプリは答えに入れない（上流）—— 変異 2 本
+    - 検査 TST-4115 `test/postgres-app-page-views.test.ts` `pg page-view log stores one row per view with clipped request fields`
+  - PRM-1685 データベースは、無いアプリの閲覧の記録を断り、閲覧の記録があるアプリの行を消すことも断る（上流）—— 変異 2 本
+    - 検査 TST-4115 `test/postgres-app-page-views.test.ts` `pg page-view log stores one row per view with clipped request fields`
   - **REQ-23 来客（組織の外の人で、アプリにだけサインインできる人）の招待とサインイン**（上流）
     - PRM-10 サインインは、予約された名前やポータルの host を app であるかのように戻り先にしない（AMATE）—— 変異 2 本
       - 検査 TST-10 `plugins/portal/test/session.test.ts`
@@ -1487,6 +1505,9 @@
     - PRM-976 alice の署名されたポータルの身元でエージェントの能力トークンのない POST /v1/emoji は、メッセージ agent capability token required つきで 401 unauthorized を返し、emoji_upload イベントを書かず、alice の能力トークンはアップローダーに届いて、Slack のブラウザのセッションが保存されていないときは ok false で 422 を返し、emoji_upload イベントを 1 つ書く（AMATE）—— 変異 1 本
       - 検査 TST-2628 `test/person-route-refusals.test.ts` `a person without the agent's token cannot add a Slack emoji, and no upload is attempted`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
+    - PRM-1674 ある人のために保存した Slack のブラウザのセッションは、保存したとおりの形で、その人の物として返る。保存していない人には、ほかの人の物があっても、何も返さない（上流）—— 変異 2 本
+      - 検査 TST-4102 `test/browser-session-store.test.ts` `round-trips a principal's storage_state`
+      - 検査 TST-4103 `test/browser-session-store.test.ts` `is keyed per principal`
   - **REQ-231 Slack の入れ込みで、bot の鍵と app の鍵を確かめ、断る文に鍵を出さない**（上流）
     - PRM-473 Slack の導入の検証は、retry-after 30 の 429 の答えを、30 秒後に試し直すことと既存の接続は変わっていないことを述べて断る。auth.test が成功し app レベルのトークンが missing_scope を返すときは、App レベルのトークンに connections:write が要ると述べ、token_revoked のときは、トークンの文面を出さずに、Bot トークンが断られたので現在のトークンをコピーするよう述べる。別々のアプリの bot と Socket Mode のトークンを持つ管理者の PUT /v1/admin/slack-installation は、別の Slack アプリを名指して 400 を返し、導入を保存しない（AMATE）—— 変異 6 本
       - 検査 TST-1805 `test/slack-installation-validation.test.ts` `Slack validation explains provider throttling without trying to parse a non-JSON response`
@@ -2060,6 +2081,13 @@
   - PRM-1673 本体が文の並びから計算する短い id は、その SHA-256 の値の先頭なので、同じ文の並びからは、前の版と同じ id がいつも出る。同じ文字でも、文の区切り方が違えば、別の id になる（上流）—— 変異 2 本
     - 検査 TST-4100 `test/util-crypto.test.ts` `hashId: byte-identical to every pre-consolidation call-site shape`
     - 検査 TST-4101 `test/util-crypto.test.ts` `hashId: NUL join means part boundaries matter`
+  - PRM-1680 エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、範囲か会話で絞り、件数も限れる。数えるときも、同じ 2 つで絞れる。書き終わるのを本体が待った後は、別の接続からも読める（上流）—— 変異 5 本
+    - 検査 TST-4111 `test/postgres-error-log.test.ts` `pg error log: persists events, filters by scope, newest-first, shape-only`
+    - 検査 TST-4112 `test/postgres-error-log.test.ts` `pg error log: flush makes writes visible to another process`
+  - PRM-1681 時刻が同じエラーの記録は、保存した順の逆に並ぶので、200 件を超えていても、頁ごとに読み進められる（上流）—— 変異 2 本
+    - 検査 TST-4113 `test/postgres-error-log.test.ts` `pg error log pages equal-timestamp records deterministically beyond 200`
+  - PRM-1682 本体は、外への通信を、通した物も断った物も、時刻・範囲・相手の名・ポート・結果と、わかるときはつないだ先のアドレスと人を付けて、データベースに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる（上流）—— 変異 3 本
+    - 検査 TST-4114 `test/postgres-egress-audit-sink.test.ts` `pg egress-audit sink: persists firewall decisions, filters by scope/source/since, newest-first`
   - **REQ-61 管理者は、誰が・いつ・何をしたかを絞り込んで探し、表計算に書き出せる**（AMATE）
     - 面: `admin-view:audit`、`route:GET /v1/admin/audit`
     - PRM-88 管理者は監査ログを、動いた人・操作の種類・期間で絞れ、絞りは置き換わらず重なる（AMATE）—— 変異 1 本
@@ -2493,6 +2521,16 @@
     - 検査 TST-3894 `plugins/web-ui/test/lazy-libs.test.ts` `stub grammar registration is a safe no-op`
   - PRM-1561 HTML の file の下見は、スクリプトを動かすことだけを許した枠の中で開き、ほかの許しは与えない。読む人が畳んだ下見は、描き直しても畳んだままになる（上流）—— 変異 2 本
     - 検査 TST-3895 `plugins/web-ui/test/html-preview.test.ts` `an HTML attachment previews in a sandboxed frame and stays folded once the reader folds it`
+  - PRM-1686 ブラウザが portal に記憶を忘れるよう求めたとき、その DELETE の本文は、欠けずに本体へ届く。ブラウザが長さを言わずに分けて送ったときも同じ（上流）—— 変異 2 本
+    - 検査 TST-4116 `plugins/portal/test/delete-body.test.ts` `forgetting a memory fact reaches core with its body`
+    - 検査 TST-4117 `plugins/portal/test/delete-body.test.ts` `a chunked DELETE body reaches core whole`
+  - PRM-1687 portal は、URL として読めないアドレスへの求めに 400 bad_request を返し、/healthz はそのまま本体へ渡して、本体の 200 を返す（上流）—— 変異 2 本
+    - 検査 TST-4118 `plugins/portal/test/malformed-target.test.ts` `a request target that is not a parseable URL gets 400 instead of a server error`
+    - 検査 TST-4119 `plugins/portal/test/malformed-target.test.ts` `an ordinary path is still routed after the target check`
+  - PRM-1688 サインアウトの後に出る頁には、決めてあるアシスタントの名前と、サインインへのリンクと、港の絵が出る。portal は、その絵をサインインなしで返し、ブラウザや途中の置き場が取っておくことを許す（上流）—— 変異 4 本
+    - 検査 TST-4120 `plugins/portal/test/page-scene.test.ts` `portal pages show the desktop harbour scene, served without a session`
+  - PRM-1689 /ios は、サインインなしで、iPhone のアプリをこの配備に決めた公開のアドレスで開く頁を返す。求めに書かれた相手の名が違っても、それがアプリの住所でなければ、このアドレスは変わらない。入れるための頁が決めてあれば、そこへのリンクも出す。頁に入っている script は、その頁の content security policy が許す物（上流）—— 変異 3 本
+    - 検査 TST-4121 `plugins/portal/test/ios-link.test.ts` `/ios opens the app at this deployment's public origin without signing in, whatever the Host header`
   - **REQ-158 共通の見た目（テーマ・部品）**（上流）
     - PRM-1308 取り込んだ配色は、背景の暗い端末の配色（試した Solarized Dark）では暗い表示を入れて、その背景と文字の色を --background と --foreground にし、背景を明るい色に替えると暗い表示を切り、light と宣言した VS Code のテーマでは、背景が暗くても暗い表示を切る（AMATE）—— 変異 4 本
       - 検査 TST-3369 `plugins/web-ui/test/theme-import.test.ts` `a dark terminal palette turns dark mode on; a light one turns it off`

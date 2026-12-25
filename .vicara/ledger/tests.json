@@ -16671,5 +16671,125 @@
     "name": "hashId: NUL join means part boundaries matter",
     "runner": "core:util-crypto",
     "promises": ["PRM-1673"]
+  },
+  "TST-4102": {
+    "file": "test/browser-session-store.test.ts",
+    "name": "round-trips a principal's storage_state",
+    "runner": "core:browser-session-store",
+    "promises": ["PRM-1674"]
+  },
+  "TST-4103": {
+    "file": "test/browser-session-store.test.ts",
+    "name": "is keyed per principal",
+    "runner": "core:browser-session-store",
+    "promises": ["PRM-1674"]
+  },
+  "TST-4104": {
+    "file": "test/browser-session-store.test.ts",
+    "name": "the blob is encrypted at rest (plaintext never stored)",
+    "runner": "core:browser-session-store",
+    "promises": ["PRM-1675"]
+  },
+  "TST-4105": {
+    "file": "test/browser-session-store.test.ts",
+    "name": "a blob that doesn't decrypt under the current key reads as absent (not a throw)",
+    "runner": "core:browser-session-store",
+    "promises": ["PRM-1675"]
+  },
+  "TST-4106": {
+    "file": "test/aws-role-broker.test.ts",
+    "name": "credsForActor assumes the role with the user as session name and a policy scoped to the declared actions",
+    "runner": "core:aws-role-broker",
+    "promises": ["PRM-1676"]
+  },
+  "TST-4107": {
+    "file": "test/aws-role-broker.test.ts",
+    "name": "a multi-action broker emits an Action array in the session policy",
+    "runner": "core:aws-role-broker",
+    "promises": ["PRM-1676"]
+  },
+  "TST-4108": {
+    "file": "test/aws-role-broker.test.ts",
+    "name": "brokerSessionName keeps Slack ids and emails, sanitizes the rest, truncates to 64",
+    "runner": "core:aws-role-broker",
+    "promises": ["PRM-1677"]
+  },
+  "TST-4109": {
+    "file": "test/aws-role-broker.test.ts",
+    "name": "credsForActor caches per session name until near expiry, then re-assumes",
+    "runner": "core:aws-role-broker",
+    "promises": ["PRM-1678"]
+  },
+  "TST-4110": {
+    "file": "test/aws-role-broker.test.ts",
+    "name": "credsForActor throws when STS returns incomplete credentials",
+    "runner": "core:aws-role-broker",
+    "promises": ["PRM-1679"]
+  },
+  "TST-4111": {
+    "file": "test/postgres-error-log.test.ts",
+    "name": "pg error log: persists events, filters by scope, newest-first, shape-only",
+    "runner": "core:postgres-error-log",
+    "promises": ["PRM-1680"]
+  },
+  "TST-4112": {
+    "file": "test/postgres-error-log.test.ts",
+    "name": "pg error log: flush makes writes visible to another process",
+    "runner": "core:postgres-error-log",
+    "promises": ["PRM-1680"]
+  },
+  "TST-4113": {
+    "file": "test/postgres-error-log.test.ts",
+    "name": "pg error log pages equal-timestamp records deterministically beyond 200",
+    "runner": "core:postgres-error-log",
+    "promises": ["PRM-1681"]
+  },
+  "TST-4114": {
+    "file": "test/postgres-egress-audit-sink.test.ts",
+    "name": "pg egress-audit sink: persists firewall decisions, filters by scope/source/since, newest-first",
+    "runner": "core:postgres-egress-audit-sink",
+    "promises": ["PRM-1682"]
+  },
+  "TST-4115": {
+    "file": "test/postgres-app-page-views.test.ts",
+    "name": "pg page-view log stores one row per view with clipped request fields",
+    "runner": "core:postgres-app-page-views",
+    "promises": ["PRM-1683", "PRM-1684", "PRM-1685"]
+  },
+  "TST-4116": {
+    "file": "plugins/portal/test/delete-body.test.ts",
+    "name": "forgetting a memory fact reaches core with its body",
+    "runner": "portal:delete-body",
+    "promises": ["PRM-1686"]
+  },
+  "TST-4117": {
+    "file": "plugins/portal/test/delete-body.test.ts",
+    "name": "a chunked DELETE body reaches core whole",
+    "runner": "portal:delete-body",
+    "promises": ["PRM-1686"]
+  },
+  "TST-4118": {
+    "file": "plugins/portal/test/malformed-target.test.ts",
+    "name": "a request target that is not a parseable URL gets 400 instead of a server error",
+    "runner": "portal:malformed-target",
+    "promises": ["PRM-1687"]
+  },
+  "TST-4119": {
+    "file": "plugins/portal/test/malformed-target.test.ts",
+    "name": "an ordinary path is still routed after the target check",
+    "runner": "portal:malformed-target",
+    "promises": ["PRM-1687"]
+  },
+  "TST-4120": {
+    "file": "plugins/portal/test/page-scene.test.ts",
+    "name": "portal pages show the desktop harbour scene, served without a session",
+    "runner": "portal:page-scene",
+    "promises": ["PRM-1688"]
+  },
+  "TST-4121": {
+    "file": "plugins/portal/test/ios-link.test.ts",
+    "name": "/ios opens the app at this deployment's public origin without signing in, whatever the Host header",
+    "runner": "portal:ios-link",
+    "promises": ["PRM-1689"]
   }
 }
