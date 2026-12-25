@@ -42630,6 +42630,30 @@
     "by": "hand, 2026-12-25"
   },
   {
+    "id": "unfinished-run-activity-cleared",
+    "file": "src/runs/postgres-run-activity-store.ts",
+    "find": "r.status IN ('pending','running')",
+    "replace": "r.status IN ('pending')",
+    "expect_red": ["TST-3768"],
+    "runner": "core:postgres-run-activity-store",
+    "promise": "PRM-1530",
+    "aim": "clearing old activity also takes the activity of a run that is still going",
+    "why": "a long run loses the earlier part of its activity on screen",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "finished-run-activity-kept",
+    "file": "src/runs/postgres-run-activity-store.ts",
+    "find": "r.id = a.run_id AND r.status IN",
+    "replace": "r.id = a.run_id OR r.status IN",
+    "expect_red": ["TST-3768"],
+    "runner": "core:postgres-run-activity-store",
+    "promise": "PRM-1530",
+    "aim": "activity is kept for every run, finished or not",
+    "why": "the activity table grows without end",
+    "by": "hand, 2026-12-25"
+  },
+  {
     "id": "piped-text-in-variable-unread",
     "file": "src/policy/command-policy.ts",
     "find": "unescapeDoubleQuoted(child.text) : literal(child, bound);",

@@ -14670,5 +14670,15 @@
     "name": "text and command names held in variables are read as the values they were given",
     "runner": "core:command-policy",
     "promises": ["PRM-1529"]
+  },
+  "TST-3767": {
+    "file": "test/postgres-run-activity-store.test.ts",
+    "promises": ["PRM-1530"]
+  },
+  "TST-3768": {
+    "file": "test/postgres-run-activity-store.test.ts",
+    "name": "pg store: a run keeps activity older than an hour until it ends",
+    "runner": "core:postgres-run-activity-store",
+    "promises": ["PRM-1530"]
   }
 }
