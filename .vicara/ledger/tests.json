@@ -14400,7 +14400,7 @@
   },
   "TST-3718": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
-    "promises": ["PRM-1514", "PRM-1531"]
+    "promises": ["PRM-1514", "PRM-1531", "PRM-1555"]
   },
   "TST-3719": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
