@@ -40,6 +40,7 @@ export function authorPublishesSkill(scope: ScopeId): boolean {
 export interface SkillEditor {
   personAuthority?: boolean;
   botActor?: boolean;
+  scopeId?: string;
 }
 
 export function sharedSkillRefused(homeScope: ScopeId, editor: SkillEditor | undefined): boolean {

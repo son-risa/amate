@@ -4203,7 +4203,7 @@
   },
   {
     "id": "admin-content-read-outside-dm",
-    "file": "src/api/routes/shared.ts",
+    "file": "src/auth/self-read-audience.ts",
     "find": "  return (await config.resolveSharingPostureDurable(scopeId(\"personal\", claims.actorId), claims.scopeId)) === \"open\";\n",
     "replace": "  return true;\n",
     "expect_red": ["TST-1015", "TST-1017", "TST-1956"],
@@ -21963,14 +21963,38 @@
   {
     "id": "org-admin-cron-branch-gone",
     "file": "src/api/cron-administration.ts",
-    "find": "  return (await canAdministerCron(app, cron, actor)) || asOrgAdmin(app, actor);\n",
-    "replace": "  return canAdministerCron(app, cron, actor);\n",
+    "find": "  return (await asOrgAdmin(app, actor)) && reachesHome(app, actor, cron.ownerScopeId);\n",
+    "replace": "  return false;\n",
     "expect_red": ["TST-3615", "TST-3617"],
     "runner": "layer:org-admin-cron",
     "promise": "PRM-1482",
     "aim": "an org admin no longer administers someone else's cron by id",
     "why": "an org admin cannot stop a cron its owner left running",
     "by": "hand, 2026-11-22"
+  },
+  {
+    "id": "org-admin-personal-cron-from-closed-room",
+    "file": "src/api/cron-administration.ts",
+    "find": "  return (await asOrgAdmin(app, actor)) && reachesHome(app, actor, cron.ownerScopeId);\n",
+    "replace": "  return asOrgAdmin(app, actor);\n",
+    "expect_red": ["TST-3617"],
+    "runner": "layer:org-admin-cron",
+    "promise": "PRM-1482",
+    "aim": "an org admin's agent changes a person's own cron from a channel that is not Open",
+    "why": "a change to someone's private task is made and answered in front of everyone in the channel",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "org-admin-personal-skill-from-closed-room",
+    "file": "src/auth/capability-token.ts",
+    "find": "    actsAsAdmin(actor) && (await admins.administersScope(actor.actorId, scope)) && reachesHome(admins, actor, scope)\n",
+    "replace": "    actsAsAdmin(actor) && (await admins.administersScope(actor.actorId, scope))\n",
+    "expect_red": ["TST-3759"],
+    "runner": "core:admin-agent-capability",
+    "promise": "PRM-1482",
+    "aim": "an org admin's agent changes a person's own skill from a channel that is not Open",
+    "why": "someone's private skill is edited and answered in front of everyone in the channel",
+    "by": "hand, 2026-12-25"
   },
   {
     "id": "persona-wildcard-options-uncapped",

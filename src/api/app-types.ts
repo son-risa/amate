@@ -66,7 +66,7 @@ import type { SkillPackFetcher } from "../skills/pack-fetcher.ts";
 import { type IngestPlan, type ImportResult } from "../skills/ingest.ts";
 import { type SkillBundleStore } from "../skills/skill-bundle-store.ts";
 import type { AuditLog } from "../audit/audit-log.ts";
-import type { CapabilityClaims, ScopeAuthorizationClaims } from "../auth/capability-token.ts";
+import type { ActingClaims, CapabilityClaims, ScopeAuthorizationClaims } from "../auth/capability-token.ts";
 import type { OrgBranding, ScopedConfigStore } from "../resolution/config-store.ts";
 import { type AdminService } from "../admin/admin-service.ts";
 import type { CronStore, CreateCronInput, CronPatch } from "../cron/cron-store.ts";
@@ -679,6 +679,7 @@ export interface App {
   belongsToScopes(tenant: Tenant, principalId: string, scopes: readonly ScopeId[]): Promise<Map<ScopeId, boolean>>;
   isOrgAdmin(principalId: string): Promise<boolean>;
   administersScope(principalId: string, scope: ScopeId): Promise<boolean>;
+  opensPrivateThings(actor: ActingClaims): Promise<boolean>;
   canManageArtifactHome(homeScopeId: ScopeId, createdBy: string, principalId: string): Promise<boolean>;
   managesGrants(
     tenant: Tenant,

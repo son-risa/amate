@@ -6,13 +6,8 @@ import type { Tenant } from "../../../tenants/context.ts";
 import { foldPrincipalId, personIds } from "../../../directory/person.ts";
 import type { DirectoryMember } from "../../../directory/directory-store.ts";
 import { sendJson } from "../../http.ts";
-import {
-  mayOpenPrivateThings,
-  orgScope,
-  PRIVATE_THINGS_ELSEWHERE,
-  requireScopedAdmin,
-  type AuthorizedAdmin,
-} from "../shared.ts";
+import { mayOpenPrivateThings, PRIVATE_THINGS_ELSEWHERE } from "../../../auth/self-read-audience.ts";
+import { orgScope, requireScopedAdmin, type AuthorizedAdmin } from "../shared.ts";
 import { type ApiCtx } from "../route.ts";
 
 export async function requireScopedResource<T>(

@@ -5,7 +5,7 @@ import { canReconfigureCron } from "../../plugins/chassis/src/cron.ts";
 import type { Destination } from "../types.ts";
 import type { Cron, CronFireLogEntry, CronSchedule, CronScript, Webhook } from "../triggers/types.ts";
 import { cronScriptFrom, scriptTrialRefusal } from "../cron/script.ts";
-import { ADMIN_PRIVATE_READ, selfReadAudience } from "../auth/self-read-audience.ts";
+import { ADMIN_PRIVATE_READ, PRIVATE_THINGS_ELSEWHERE, selfReadAudience } from "../auth/self-read-audience.ts";
 import type { CreateCronInput, CronPatch } from "../cron/cron-store.ts";
 import {
   invalidWebhookFilters,
@@ -497,7 +497,11 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
     if (!allowed) return { ok: false, code: "not_found", message: `no cron ${id}` };
     const cron = await app.getCron(id);
     if (!cron) return { ok: false, code: "not_found", message: `no cron ${id}` };
-    if (!(await mayChange(app, cron, capability))) return { ok: false, code: "forbidden", message: "not your cron" };
+    if (!(await mayChange(app, cron, capability))) {
+      const elsewhere =
+        (await asOrgAdmin(app, capability)) && (await mayChange(app, cron, { actorId: capability.actorId }));
+      return { ok: false, code: "forbidden", message: elsewhere ? PRIVATE_THINGS_ELSEWHERE : "not your cron" };
+    }
     return { ok: true, cron, ownFire };
   }
   async function authorizedCronRun(id: string, capability: CapabilityClaims) {

@@ -52,7 +52,7 @@ import {
   type Route,
 } from "./routes/route.ts";
 import { apiRoutes, rawRoutes } from "./routes/index.ts";
-import { mayOpenPrivateThings, PRIVATE_THINGS_ELSEWHERE } from "./routes/shared.ts";
+import { mayOpenPrivateThings, PRIVATE_THINGS_ELSEWHERE } from "../auth/self-read-audience.ts";
 import { proxyAppSubdomain } from "./routes/apps.ts";
 import { CAPABILITY_HEADER } from "./contract.ts";
 import { carriesPersonAuthority } from "./artifact-share.ts";

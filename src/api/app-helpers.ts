@@ -31,10 +31,11 @@ import type { Skill } from "../skills/skill-store.ts";
 import {
   hydrateCapabilityMembers,
   scopeAuthorizationClaims,
+  type ActingClaims,
   type CapabilityClaims,
   type ScopeAuthorizationClaims,
 } from "../auth/capability-token.ts";
-import { selfReadAudience } from "../auth/self-read-audience.ts";
+import { mayOpenPrivateThings, selfReadAudience } from "../auth/self-read-audience.ts";
 import { isSharedRoomSession, sessionVisibleTo } from "../sessions/session-rows.ts";
 import { filterSessionsByParticipants } from "../sessions/session-participants.ts";
 import type { SessionSearchRoom } from "../sessions/session-store.ts";
@@ -1118,6 +1119,10 @@ export function createAppHelpers(deps: AppDeps, app: App) {
     return deps.admin.canAdminister(ambientTenant(), deps.identity.classify(principalId), scope);
   }
 
+  function opensPrivateThings(actor: ActingClaims): Promise<boolean> {
+    return mayOpenPrivateThings(actor, deps.config);
+  }
+
   async function canManageSkill(
     skill: Pick<Skill, "id" | "scopeId" | "createdBy">,
     principalId: string,
@@ -1532,6 +1537,7 @@ export function createAppHelpers(deps: AppDeps, app: App) {
     principalManagesArtifactHome,
     rulesForRequest,
     administersScope,
+    opensPrivateThings,
     canManageSkill,
     manageableSkills,
     republishIfShared,

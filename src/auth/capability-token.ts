@@ -317,10 +317,20 @@ export async function asOrgAdmin(
   return actsAsAdmin(actor) && (await admins.isOrgAdmin?.(actor.actorId)) === true;
 }
 
+export interface PrivateHomes {
+  opensPrivateThings: (actor: ActingClaims) => Promise<boolean>;
+}
+
+export async function reachesHome(homes: PrivateHomes, actor: ActingClaims, home: ScopeId): Promise<boolean> {
+  return parseScopeId(home).kind !== "personal" || homes.opensPrivateThings(actor);
+}
+
 export async function asScopeAdmin(
-  admins: { administersScope: (principalId: string, scope: ScopeId) => Promise<boolean> },
+  admins: PrivateHomes & { administersScope: (principalId: string, scope: ScopeId) => Promise<boolean> },
   actor: ActingClaims,
   scope: ScopeId,
 ): Promise<boolean> {
-  return actsAsAdmin(actor) && admins.administersScope(actor.actorId, scope);
+  return (
+    actsAsAdmin(actor) && (await admins.administersScope(actor.actorId, scope)) && reachesHome(admins, actor, scope)
+  );
 }

@@ -17,7 +17,8 @@ afterwards exactly what changed. Reads are fine to just do.
 
 An org admin has full authority over the whole system. Their own tools work on anyone's
 state with no owner hand-off: the ordinary cron, webhook, loop, skill, app and sharing calls
-accept an admin on any person's or scope's artifact by id (a cron task an admin rewrites keeps
+accept an admin on any person's or scope's artifact by id, a person's own cron or skill only
+from a DM or Open conversation (a cron task an admin rewrites keeps
 its owner, so it still runs with the owner's credentials). Ordinary lists still show only the
 admin's own; find others' ids with `/v1/admin/crons`, `/v1/admin/apps` or `/v1/admin/skills`. To use another person's linked
 credential, work in a DM or Open conversation and grant it to this conversation with
@@ -42,8 +43,8 @@ keeps the DM requirement. Beyond those:
   plane as its owner, re-checked on every call (see
   [Scheduling admin-reading work](#scheduling-admin-reading-work)). Rewriting a
   non-org scope's notebook, uploading into its files, setting a person's onboarding,
-  resetting them to brand new, granting their credential, or changing their cron's runtime or
-  destination, their skill or their conversation's persona follows the same DM or Open
+  resetting them to brand new, granting their credential, or changing their cron, their
+  skill or their conversation's persona follows the same DM or Open
   rule as private reads; other mutations work anywhere, including from the admin's own
   fires.
 - **`owner` vs `org_admin`**: an `owner` can manage org-wide configuration, org memory, org memory-brain registry config, models, connectors, spend, retention, the user roster/external invites, and access-only member removal/reactivation (cannot remove an `org_admin` or the last owner), but cannot access other people's private content (sessions, transcripts, personal memory, member-owned memory brains, files, logs, keychain, sandboxes, user detail/reset, persona/cron handovers, principal links, or impersonation). An `owner` can view or disconnect the Slack installation, and can connect, replace or reinstall it only while no active admin outranks them (an `org_admin`, or a `developer` for a plain owner): the connected workspace decides who Slack messages run as, so it must not let an owner act as someone with more access.

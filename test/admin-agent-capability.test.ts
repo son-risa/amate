@@ -1,4 +1,5 @@
 import { channelPair, groupPair, publicRoom, storeChannels, storeGroups } from "./support/directory-fixtures.ts";
+import { storeMembers, testMember } from "./support/directory-fixtures.ts";
 import { createAdminCall } from "../src/tools/admin.ts";
 import { createAgentTools } from "../src/agent/agent-tools.ts";
 import type { ToolContext } from "../src/tools/primitives.ts";
@@ -15,7 +16,7 @@ import { createServer } from "../src/api/server.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { createKeychain } from "../src/credentials/keychain.ts";
 import { deriveConnectorKey } from "../src/connectors/connector-client-store.ts";
-import { scopeId, type PendingApprovalRecord, type ScopeId, type TurnRequest, personalScope } from "../src/types.ts";
+import { scopeId, type PendingApprovalRecord, type TurnRequest, personalScope } from "../src/types.ts";
 import {
   mintCapabilityToken,
   CAPABILITY_TTL_MS,
@@ -101,6 +102,7 @@ const capFor = async (
     {
       actorId,
       scopeId: opts.scope ?? scopeId("personal", actorId),
+      audienceScopeId: opts.scope ?? scopeId("personal", actorId),
       ...(aud === null ? {} : { aud }),
       ...liveRunClaims(actorId),
       sessionId: SESSION,
@@ -806,7 +808,7 @@ test("shared-channel admin runtime mutations do not return a private cron prompt
   const s = await start();
   try {
     await s.built.config.setSharingPosture("channel:C1", "isolated");
-    const cronOf = (ownerScopeId: ScopeId) =>
+    const cronOf = (ownerScopeId: ReturnType<typeof personalScope>) =>
       s.built.app.createCron({
         ownerScopeId,
         owner: "U1",
@@ -858,6 +860,44 @@ test("shared-channel admin runtime mutations do not return a private cron prompt
     for (const cap of [room, dm])
       for (const [path, body, answer] of changes) assert.deepEqual(await send(cap, path, body), [200, answer], path);
     assert.equal((await send(noPerson, changes[0]![0], { runtime: null }))[0], 403);
+  } finally {
+    await s.close();
+  }
+});
+
+test("an admin's ordinary cron and skill calls change a person's own from a DM or an Open channel, not a closed one", async () => {
+  const s = await start();
+  try {
+    await storeMembers(s.built.directory, [testMember("admin-alice", "Alice"), testMember("U1", "Una")]);
+    const home = { ownerScopeId: personalScope("U1"), owner: "U1", createdBy: "U1" };
+    const cron = await s.built.app.createCron({ ...home, schedule: { everyMs: 60_000 }, action: "private task" });
+    const manifest = { name: "own-notes", description: "d", body: "b", requiredCapabilities: [] };
+    const skill = await s.built.skills.create({ scopeId: personalScope("U1"), createdBy: "U1", manifest });
+    const changes: [string, string, object][] = [
+      ["PATCH", `crons/${cron.id}`, { title: "renamed" }],
+      ["POST", `crons/${cron.id}/disable`, {}],
+      ["POST", `crons/${cron.id}/enable`, {}],
+      ["PUT", `skills/${skill.id}`, { description: "changed" }],
+      ["DELETE", `skills/${skill.id}`, {}],
+      ["POST", `skills/${skill.id}/restore`, {}],
+    ];
+    const send = async (cap: string, [method, path, body]: (typeof changes)[number]) => {
+      const headers = { "x-agent-capability": cap, "content-type": "application/json" };
+      const response = await fetch(`${s.base}/v1/${path}`, { method, headers, body: JSON.stringify(body) });
+      return [response.status, await response.text()] as const;
+    };
+    const room = await capFor("admin-alice", { scope: "channel:C1" });
+    await s.built.config.setSharingPosture("channel:C1", "isolated");
+    for (const change of changes) {
+      const [status, answer] = await send(room, change);
+      assert.ok(status === 403 || status === 404, `${change[0]} ${change[1]}: ${status}`);
+      assert.match(answer, change[1].startsWith("crons") ? /in a DM or an Open conversation/ : /not_found|isn't yours/);
+    }
+    assert.equal((await send(await capFor("U1", { scope: "channel:C1" }), changes[0]!))[0], 200);
+    await s.built.config.setSharingPosture(ORG, "open");
+    await s.built.config.setSharingPosture("channel:C1", "open");
+    for (const cap of [room, await capFor("admin-alice")])
+      for (const change of changes) assert.equal((await send(cap, change))[0], 200, `${change[0]} ${change[1]}`);
   } finally {
     await s.close();
   }

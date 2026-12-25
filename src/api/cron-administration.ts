@@ -2,6 +2,7 @@ import type { App, AppDeps } from "./app-types.ts";
 import {
   asOrgAdmin,
   personOrOwningBot,
+  reachesHome,
   scopeAuthorizationClaims,
   type ActingClaims,
   type CapabilityClaims,
@@ -96,11 +97,12 @@ export async function canAdministerCron(
 }
 
 export async function administersCron(
-  app: Parameters<typeof canAdministerCron>[0] & Pick<App, "isOrgAdmin">,
+  app: Parameters<typeof canAdministerCron>[0] & Pick<App, "isOrgAdmin" | "opensPrivateThings">,
   cron: Cron,
-  actor: Pick<CapabilityClaims, "actorId" | "botActor">,
+  actor: ActingClaims,
 ): Promise<boolean> {
-  return (await canAdministerCron(app, cron, actor)) || asOrgAdmin(app, actor);
+  if (await canAdministerCron(app, cron, actor)) return true;
+  return (await asOrgAdmin(app, actor)) && reachesHome(app, actor, cron.ownerScopeId);
 }
 
 export async function retiresCron(
