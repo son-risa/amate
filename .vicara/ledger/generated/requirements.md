@@ -4668,11 +4668,11 @@
       - 検査 TST-767 `test/slack-delivery-outcomes.test.ts` `an in-place recovery of a marked task-list reply does not replay attachments`
       - 検査 TST-768 `test/slack-delivery-recovery.test.ts` `a recovered run reply adopts the status placeholder it finds by metadata instead of posting beside it`
       - 検査 TST-769 `test/slack-delivery-recovery.test.ts` `a recovered empty run reply deletes the orphaned placeholder it finds by metadata`
-    - PRM-1792 送る列に便が入る前に、その便の鍵が送り済みと記されていたら、便は送り済みとして入り、送るのを待たない。1 度にまとめて足した便の中に同じ鍵が 2 つあれば、先の便を採る（上流）—— 変異 3 本、升 GRD-7
+    - PRM-1792 鍵を送り済みと記すと、送る列にあるその鍵の便が送り済みになる。その鍵の便がまだ無ければ、後から入る便は送り済みとして入り、送るのを待たない。1 度にまとめて足した便の中に同じ鍵が 2 つあれば、先の便を採る（上流）—— 変異 3 本、升 GRD-7
       - 検査 TST-4271 `test/postgres-delivery-store.test.ts` `pg delivery store: idempotent enqueue, pending-by-type, ack, get`
     - PRM-1794 同じ宛先へ同じ 1000 分の 1 秒に足された便は、足した順に取り出して送る。送るのをあきらめた後でまた足された便は、足し直したときの順番に入る（上流）—— 変異 2 本、升 GRD-7
       - 検査 TST-4273 `test/postgres-delivery-store.test.ts` `pg delivery store: one target's same-millisecond rows are claimed in creation order`
-    - PRM-1796 送り手が送る列から便を受け持つとき、決めた時間より長く待った便は、宛先の種類を問わず、あきらめて渡さず、その時刻を残す。Web の会話へ写す Slack の返事だけは別。列を見るだけでは何もあきらめない。送り手が受け持っている間の便もあきらめない。あきらめた便が後で送れていたと分かれば、送り済みになる（上流）—— 変異 4 本、升 GRD-7
+    - PRM-1796 送り手が、1 つの種類の宛先へ送る、待っている便を送る列から全部受け持つとき、決めた時間より長く待った便は、宛先の種類を問わず、あきらめて渡さず、その時刻を残す。Web の会話へ写す Slack の返事だけは別。列を見るだけでは何もあきらめない。送り手が受け持っている間の便もあきらめない。あきらめた便が後で送れていたと分かれば、送り済みになる（上流）—— 変異 4 本、升 GRD-7
       - 検査 TST-4275 `test/postgres-delivery-store.test.ts` `pg delivery store: undelivered rows expire after the TTL instead of clogging the queue`
     - PRM-1797 長く待ちすぎてあきらめた便は、同じ鍵でまた足せる。そのときは新しい宛先になり、すぐに取り出せる。送り済みの便の鍵は、送り済みのまま。同じ鍵の便がいくつか同時に足されても、待つのは 1 つだけ（上流）—— 変異 4 本、升 GRD-7
       - 検査 TST-4276 `test/postgres-delivery-store.test.ts` `pg delivery store: once-ever keys revive after a TTL drop instead of deadlocking`
