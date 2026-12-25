@@ -17,17 +17,17 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 4（上流 4、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 8（上流 2、AMATE 6）
+- L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 27（上流 7、AMATE 20）
-- L7 REQ-17 外部サービスと鍵: 区分 3、約束 51（上流 8、AMATE 43）
+- L7 REQ-17 外部サービスと鍵: 区分 3、約束 52（上流 8、AMATE 44）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 23（上流 5、AMATE 18）
-- L9 REQ-49 Slack で使う: 区分 5、約束 42（上流 6、AMATE 36）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 52（上流 10、AMATE 42）
+- L9 REQ-49 Slack で使う: 区分 5、約束 45（上流 6、AMATE 39）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 53（上流 10、AMATE 43）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 12（上流 4、AMATE 8）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 32（上流 11、AMATE 21）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 58（上流 31、AMATE 27）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 15（上流 4、AMATE 11）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 83（上流 31、AMATE 52）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 16（上流 4、AMATE 12）
 
 ## 要件
 
@@ -224,6 +224,9 @@
     - 検査 TST-16 `test/oauth.test.ts`
     - 検査 TST-3493 `test/oauth.test.ts` `the env resolver pins the Google hosted-domain for the company account-type`
     - 検査 TST-3494 `test/oauth.test.ts` `google company-slot exchange verifies the id_token hosted domain server-side`
+  - PRM-1476 Google と Linear のサインインのリンクは、GOOGLE_OAUTH_CLIENT_ID と LINEAR_OAUTH_CLIENT_ID の client id を載せ、その設定が無ければ、設定の名前を書いたエラーで断る（AMATE）—— 変異 3 本
+    - 検査 TST-3597 `deploy/layers/amate/test/setting-entry-values.test.ts` `Google and Linear sign-in links carry the client id of their own setting, and are refused by its name without one`
+    - 検査 TST-3607 `deploy/layers/amate/test/setting-entry-values.test.ts`
   - **REQ-18 OAuth アプリの登録（管理画面）**（上流）
     - 面: `admin-view:connectors`
     - PRM-22 管理者は OAuth app を登録するとき、カタログのどの提供元でも選べる（AMATE）—— 変異 1 本、升 GRD-1
@@ -1223,6 +1226,9 @@
   - PRM-1371 AI が会話の発言を検索すると、空白の無い日本語の文の途中にある言葉でも、その発言が見つかる。日本語の文字のすぐ隣に書いた英語の言葉でも見つかる。長い発言の抜き出しには、検索した日本語の言葉が入る。（AMATE）—— 変異 3 本
     - 検査 TST-3444 `test/japanese-session-search.test.ts` `a word inside a Japanese sentence finds the message and anchors its excerpt`
     - 検査 TST-3447 `test/japanese-session-search.test.ts`
+  - PRM-1437 記憶のプログラム memorable は、core の環境にある ALL_PROXY・HTTP_PROXY・NO_PROXY・LANG・LC_ALL・SSL_CERT_DIR・TMPDIR・MEMORABLE_API_URL・MEMORABLE_HOME・MEMORABLE_BACKEND と、PATH・HOME・HTTPS_PROXY・SSL_CERT_FILE・NODE_EXTRA_CA_CERTS・MEMORABLE_API_KEY・MEMORABLE_DB_URL をそのまま受け取る。MEMORABLE_DB_URL が無ければ、DATABASE_URL の値をその名で受け取る。それ以外で passEnv に名の無い変数は渡されず、環境が空のときに受け取るのは MEMORABLE_BACKEND の qm だけになる（AMATE）—— 変異 5 本
+    - 検査 TST-3546 `deploy/layers/amate/test/setting-text-values.test.ts` `the memorable child process gets each of 17 listed environment settings as set, no unlisted one, core's database address when it has none of its own, and with none set only MEMORABLE_BACKEND qm`
+    - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
   - PRM-1457 memory-embedding-model に、確かめた埋め込みのモデルを PUT すると保存し、モデルの一覧に選んだものとして出る。会話のモデル（試したのは gpt-5.5）には 400 を返し、null で消える（上流）—— 変異 3 本
     - 検査 TST-3572 `test/embedding-models.test.ts` `HTTP embedding selection accepts only known embedding models and survives a new recall`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
@@ -1247,7 +1253,17 @@
 - **REQ-49 Slack で使う**（上流）
   - 区分: `src/delivery`、`src/reach`、`src/slack`、`src/surface-cache`、`src/surfaces`
   - 面: `admin-view:ackemoji`、`admin-view:judgments`、`admin-view:slack-settings`、`dependency:@slack/bolt`、`dependency:@slack/socket-mode`、`dependency:@slack/web-api`、`dependency:emoji-datasource`、`identity-header:x-slack-request-timestamp`、`identity-header:x-slack-signature`、`outbound-host:api.slack.com`、`outbound-host:slack.com`、`route:DELETE /v1/admin/slack-installation`、`route:GET /v1/admin/ack-emoji-picks`、`route:GET /v1/admin/ambient-judgments`、`route:GET /v1/admin/slack-emoji`、`route:GET /v1/admin/slack-installation`、`route:GET /v1/admin/slack-mirror`、`route:GET /v1/admin/slack-mirror/messages`、`route:POST /slack/events`、`route:POST /v1/admin/slack-installation/start`、`route:POST /v1/deliveries/:id/ack`、`route:POST /v1/deliveries/ack-by-key`、`route:POST /v1/slack/managed/events`、`route:PUT /v1/admin/slack-installation`、`sweeper:slack envelope replay`、`sweeper:slack session status`、`tool-action:slack.delete`、`tool-action:slack.edit`、`tool-action:slack.post`、`tool-action:slack.reach`、`tool-action:slack.react`、`tool-action:slack.read_thread`、`tool-action:slack.search`、`tool-action:slack.whats_new`、`tool:slack`
+  - PRM-1477 管理された Slack の入れ込みを始めると、QM_SLACK_SERVICE_TOKEN を持たせてサービスを呼び、それも会社ごとの鍵も無ければ、呼ばずに断る。QM_SLACK_APP_ID があれば、別の Slack アプリの入れ込みには 400 を返して保存せず、無ければ、どのアプリの入れ込みも保存する（AMATE）—— 変異 4 本
+    - 検査 TST-3598 `deploy/layers/amate/test/setting-entry-values.test.ts` `the managed Slack service is called with QM_SLACK_SERVICE_TOKEN, and not at all without one`
+    - 検査 TST-3599 `deploy/layers/amate/test/setting-entry-values.test.ts` `with QM_SLACK_APP_ID set only that Slack app can be installed, and without it any app can`
+    - 検査 TST-3607 `deploy/layers/amate/test/setting-entry-values.test.ts`
   - **REQ-211 Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
+    - PRM-446 環境に Slack の bot・app・署名のトークンがあるとき、Slack の設定は 25 の Slack 設定（トークン、イベントのモードとポート、API とサービスの URL、履歴・キャッシュ・メンバーの寿命、許可リスト、拒否のメッセージ、bot の表示名とアイコン、言語、ログの水準、開発用の切り替え）のそれぞれを、設定されていなければ既定のままにし、どれかを設定したときは、その値を使う。数は与えたとおりに、表示名・アイコン・拒否のメッセージ・イベントのモードは前後の空白なしに、許可リストは @ なしの小文字にし、空の bot トークン、ソケットモードでの空の app トークン、HTTP モードでの空の署名の秘密、DEV_INSTANCE_NO_SLACK=1 は Slack を切り、HTTP モードは app トークンなしで動く（AMATE）—— 変異 10 本
+      - 検査 TST-1714 `deploy/layers/amate/test/setting-slack-config.test.ts` `with the bot, app and signing tokens in the env, slackPluginConfigFromEnv leaves each of 25 Slack settings at its default when it is not set, and with one set, uses that value: numbers as given, the display name, icon, deny message and events mode trimmed, the allow list lowercased without @, an empty bot token, an empty app token in socket mode, an empty signing secret in HTTP mode or DEV_INSTANCE_NO_SLACK=1 turning Slack off, and HTTP mode running without an app token`
+      - 検査 TST-1715 `deploy/layers/amate/test/setting-slack-config.test.ts`
+    - PRM-1474 DEV_INTROSPECTION が 1 のとき、Slack の設定は、開発用の調べ口の番号を DEV_HEALTH_PORT とし、無ければ 0（空いている番号）とする。DEV_INTROSPECTION が無ければ、DEV_HEALTH_PORT があっても調べ口は無い（AMATE）—— 変異 3 本
+      - 検査 TST-3595 `deploy/layers/amate/test/setting-entry-values.test.ts` `the Slack debug port is DEV_HEALTH_PORT, or any free port when unset, and only with DEV_INTROSPECTION=1`
+      - 検査 TST-3607 `deploy/layers/amate/test/setting-entry-values.test.ts`
   - **REQ-221 Slack の届けで、記録した編集先がある返事は、置き場所を探さずに直す**（上流）
     - PRM-463 記録された editRef を持つ Slack の配達の行は、キューに入れてから 1 分後に配達されても、仮の表示を探して調べずに、Slack の呼び出しをちょうど 1 つ、chat.update だけ行う（上流）—— 変異 2 本
       - 検査 TST-768 `test/slack-delivery-recovery.test.ts` `a recovered run reply adopts the status placeholder it finds by metadata instead of posting beside it`
@@ -1535,6 +1551,9 @@
       - 検査 TST-1870 `plugins/portal/test/oidc.test.ts`
   - **REQ-181 1 つのブラウザで、複数の利用者を切り替えて使う**（AMATE、planned）
   - **REQ-210 入口の認証は、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
+    - PRM-445 環境に 24 のサインイン設定（リンク・コード・アクセス・求め・セッションの寿命、送信とパスワードの上限、SMTP、クライアント、発行元、ブランド）のどれもないとき、認証プラグインはそれぞれの既定を使い、どれかを設定したときは、その値を使う。数は与えたとおりに、文字列は前後の空白なしに、発行元は末尾のスラッシュなしでその道を公開の道として使い、AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ（AMATE）—— 変異 8 本
+      - 検査 TST-1712 `deploy/layers/amate/test/setting-auth-config.test.ts` `with none of the 24 auth plugin settings in the env, readConfig uses its default, and with one set, it uses that value: numbers as given, strings trimmed, the issuer without its trailing slash and its path as the public path, the smtp transport, and the SMTP TLS mode from SMTP_TLS or from port 465`
+      - 検査 TST-1713 `deploy/layers/amate/test/setting-auth-config.test.ts`
     - PRM-1033 本番で、portal の起動の検査は PORTAL_SESSION_TTL_S が 5184000 で PORTAL_SESSION_MAX_TTL_S が無ければ通り、PORTAL_SESSION_MAX_TTL_S が 86400 なら「PORTAL_SESSION_MAX_TTL_S must be a finite number」と言って落ちる（上流）—— 変異 3 本
       - 検査 TST-2789 `plugins/portal/test/entry.test.ts` `a session TTL above the default max ceiling still boots, but a contradictory pair does not`
     - PRM-1466 OIDC_CLIENT_ID だけを入れたとき、入口のサインインは、openid profile email の範囲を prompt なしで求め、Slack の token の住所で空の client secret を使って引き換え、Slack の利用者情報の住所から人を読み、管理者がほかの人として使える時間を 1 時間とし、提供元のサインアウトの住所は出さない。OIDC_SCOPES・OIDC_PROMPT・OIDC_TOKEN_ENDPOINT・OIDC_CLIENT_SECRET・OIDC_USERINFO_ENDPOINT・PORTAL_IMPERSONATE_TTL_S・OIDC_END_SESSION_ENDPOINT は、入れるとそれぞれその値に替わる（AMATE）—— 変異 14 本
@@ -1725,6 +1744,9 @@
       - 検査 TST-3562 `test/interactive-fast-mode.test.ts` `interactive fast mode defaults off and persists across instances`
       - 検査 TST-3563 `test/interactive-fast-mode.test.ts` `the org default reaches only human turns that expressed no preference`
   - **REQ-213 組織の見た目（色・マーク・AI の名前・組織の名前）は、管理画面で保存した欄があればそれを使い、無い欄は env の ORG_BRAND_* を使う（欄ごと）**（上流）
+    - PRM-448 組織の強調色・印・アシスタント名・組織名は、欄ごとに、保存したブランドにその欄があればそこから、なければ ORG_BRAND_ACCENT、ORG_BRAND_MARK、ORG_BRAND_SELF_LABEL、ORG_BRAND_ORG_NAME から取られ、保存した欄と設定した環境値のどの組み合わせでもそうである（AMATE）—— 変異 17 本
+      - 検査 TST-1718 `deploy/layers/amate/test/setting-branding-overlap.test.ts` `the organization's accent, mark, assistant name and organization name each come from the stored branding when it has that field and from ORG_BRAND_ACCENT, ORG_BRAND_MARK, ORG_BRAND_SELF_LABEL or ORG_BRAND_ORG_NAME when it does not, field by field, for every combination of saved fields and set env values`
+      - 検査 TST-1719 `deploy/layers/amate/test/setting-branding-overlap.test.ts`
   - **REQ-217 portal が管理の権限を確かめられないときは「一時的に使えない」を出し、断りとして覚えない**（上流）
     - PRM-454 管理画面の whoami が 502 か空の JSON オブジェクトで答えるとき、管理者のポータルの /auth/impersonate への POST は 403 になり、whoami が再び答えると同じ人の次の POST は 200 になり、1 度の 502 に続いて良い答えがあれば、whoami の求め 2 回の後に 200 になる（上流）—— 変異 1 本
       - 検査 TST-1740 `plugins/portal/test/proxy-errors.test.ts` `denies access without caching the denial`
@@ -1735,6 +1757,11 @@
       - 検査 TST-1751 `test/decision-rules.test.ts` `gateway provider sends the native typesafe body to the model gateway`
       - 検査 TST-1752 `test/decision-rules.test.ts` `decisions protocol calls the Decisions API and reads its probability array`
       - 検査 TST-1753 `test/decision-rules.test.ts` `systemone protocol posts to /systemone`
+    - PRM-1017 ワイルドカードの選択肢の後ろに 8 つの persona があり、固定の選択肢が 1 つあるとき、turn_start の分類器には尋ねられず、規則は、許された 8 つの persona と上限 8 を名指すエラーとともに onError の選択肢に落ちる。7 つのときは、すべての persona が選択肢として送られ、900 文字の説明は最初の 500 文字に切られ、監査の行は説明を切ったことを 1 件と数え、絵文字を通る切り方は、その前半を捨てる（AMATE）—— 変異 3 本
+      - 検査 TST-2757 `deploy/layers/amate/test/persona-wildcard-cap.test.ts`
+      - 検査 TST-2758 `deploy/layers/amate/test/persona-wildcard-cap.test.ts` `with 8 personas behind a wildcard option beside one fixed option, the turn_start classifier is not asked, the rule falls to its onError option, and the error names the 8 granted personas and the limit of 8`
+      - 検査 TST-2759 `deploy/layers/amate/test/persona-wildcard-cap.test.ts` `with 7 personas behind a wildcard option beside one fixed option, every persona is an option the classifier is sent, a 900-character description is sent as its first 500 characters, and the audit row counts 1 description clipped`
+      - 検査 TST-2760 `deploy/layers/amate/test/persona-wildcard-cap.test.ts` `a description whose 500th character is the first half of an emoji is sent without that half`
   - **REQ-280 web-ui の server は、ADMIN_ENABLED が 0 でなければ、管理画面を /admin の下に載せる**（上流、retired）
     - PRM-625 ADMIN_ENABLED=1 のとき、Web UI のサーバーは、admin@example.com の GET /admin/api/whoami に isAdmin true で 200 を返す（上流、retired）—— 変異 0 本
   - **REQ-281 管理者は、組織のブラウズのモデルと手数の上限を決め、AI を動かす側はその値を読む**（上流）
@@ -1823,6 +1850,9 @@
       - 検査 TST-2953 `cli/test/fly-derive.test.ts` `an imageFrom stack reuses the reference images and overrides only its own keys`
     - PRM-1079 `imageFromStack` の設定の `core` について、`derivedTomlFor` は `size = "shared-cpu-2x"` と `memory = "4gb"` を持つ `[[vm]]` を含み、`performance-2x` を含まない。（上流）—— 変異 2 本
       - 検査 TST-2955 `cli/test/fly-derive.test.ts` `a vms override rewrites the core [[vm]] size/memory`
+    - PRM-1410 `aws.services` のワークロードについて、`ecrRepository`・`ecsService`・`cpu`・`memory`・`publicPaths`・`assumeRoleArns` は Terraform の変数に届き、`ecsService`・`cpu`・`memory` は ECS のタスク定義にも届く。`aws.networking.cloudMapNamespace` はその環境変数の本体の住所になり、`targetGroup` はターゲットグループの名前になり、`aws.deploymentState` はロックの表とロックの鍵の前置きになる。入れなければ、`publicPaths` と `assumeRoleArns` は載らず、ターゲットグループの名前はクラスタとワークロードから作り、表は `<cluster>-deploy-locks`、鍵の前置きは無しになる。（AMATE）—— 変異 15 本
+      - 検査 TST-3503 `deploy/layers/amate/test/setting-qm-config-reach.test.ts` `the services, networking and deploymentState of the aws block reach Terraform, the task definitions, the target group and the deploy lease, and an unset optional field takes its default`
+      - 検査 TST-3539 `deploy/layers/amate/test/setting-qm-config-reach.test.ts`
     - PRM-1412 `aws.services.core.desiredCount` が 2 のとき、`awsUp` は ECS のサービスを 2 タスクにし、`awsCheckLive` は、サービスが 1 タスクになっていると失敗する。CLI は `desiredCount` が `0`・`-1`・`1.5`・`"2"` の file を断る。（AMATE）—— 変異 3 本
       - 検査 TST-3505 `cli/test/aws.test.ts` `AWS up scales services to the configured desired count and live check flags drift from it`
       - 検査 TST-3506 `cli/test/config-aws.test.ts` `AWS validates service desired counts and adopted target groups`
@@ -1831,6 +1861,21 @@
       - 検査 TST-3507 `cli/test/aws.test.ts` `AWS source builds honor configured build args and record git provenance`
       - 検査 TST-3508 `cli/test/aws.test.ts` `AWS source builds honor a per-service dockerfile override and stamp GIT_SHA, suffixed -dirty on a dirty checkout`
       - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1414 Render 向けに `qm up` が出す計画で、`render.corePlan` は本体、`render.servicePlan` はプラグインのサービス、`render.postgresPlan` は Postgres、`render.storage.plan` は MinIO の大きさになる。入れず、`render.storage` も無ければ、順に `2c-4g`・`0.5c-512mb`・`0.5c-1g`・`0.5c-512mb` になる。（AMATE）—— 変異 7 本
+      - 検査 TST-3509 `deploy/layers/amate/test/setting-qm-config-reach.test.ts` `the Render plans of qm.config.jsonc size core, the other services, Postgres and MinIO, and each unset plan takes its default`
+      - 検査 TST-3539 `deploy/layers/amate/test/setting-qm-config-reach.test.ts`
+    - PRM-1415 CLI は、配備 `acme` の状態を、`XDG_CONFIG_HOME` の下の `qm/deployments/acme` に置き、これが入っていなければ `~/.config` の下に置く。（AMATE）—— 変異 2 本
+      - 検査 TST-3510 `deploy/layers/amate/test/setting-cli-env.test.ts` `the CLI keeps its deployment state under XDG_CONFIG_HOME, or under ~/.config when it is unset`
+      - 検査 TST-3541 `deploy/layers/amate/test/setting-cli-env.test.ts`
+    - PRM-1416 AWS での `qm doctor` は、`AWS_BIN` で名指したコマンドで、これが入っていなければ PATH にある `aws` で、呼び出し元のアカウントを読む。（AMATE）—— 変異 2 本
+      - 検査 TST-3511 `deploy/layers/amate/test/setting-cli-env.test.ts` `the CLI calls the AWS program named by AWS_BIN, or aws on the PATH when it is unset`
+      - 検査 TST-3541 `deploy/layers/amate/test/setting-cli-env.test.ts`
+    - PRM-1417 CLI が AWS の配備のロールの信頼先として期待する GitHub の subject は、`GITHUB_REPOSITORY` のリポジトリを名指し、これが入っていなければ `infra/terraform.tfvars` の `github_repository` を名指す。（AMATE）—— 変異 2 本
+      - 検査 TST-3512 `deploy/layers/amate/test/setting-cli-env.test.ts` `the deploy role's expected GitHub repository is GITHUB_REPOSITORY, or the one in terraform.tfvars when it is unset`
+      - 検査 TST-3541 `deploy/layers/amate/test/setting-cli-env.test.ts`
+    - PRM-1418 `GITHUB_ACTIONS` が `true` のとき、AWS での `qm doctor` は、呼び出し元が設定した配備のロールでなければ失敗し、そのロールならそれを理由には失敗しない。入っていなければ、呼び出し元のロールを確かめない。（AMATE）—— 変異 3 本
+      - 検査 TST-3513 `deploy/layers/amate/test/setting-cli-env.test.ts` `qm doctor on AWS requires the caller to be the deploy role only when GITHUB_ACTIONS is true`
+      - 検査 TST-3541 `deploy/layers/amate/test/setting-cli-env.test.ts`
     - PRM-1419 AWS の動いている環境の点検は、失敗した確かめを `QM_AWS_LIVE_PROBE_POLL_MS` ごとに、`QM_AWS_LIVE_PROBE_DEADLINE_MS` が過ぎるまで繰り返し、過ぎたらその確かめの失敗で終わる。入れなければ、5 秒ごとに 2 分間繰り返す。（AMATE）—— 変異 4 本
       - 検査 TST-3514 `cli/test/aws.test.ts` `AWS live check retries a failing probe every QM_AWS_LIVE_PROBE_POLL_MS until QM_AWS_LIVE_PROBE_DEADLINE_MS`
       - 検査 TST-3540 `cli/test/aws.test.ts`
@@ -1861,6 +1906,9 @@
       - 検査 TST-3523 `cli/test/aws.test.ts` `AWS coreless workloads receive no core endpoint or source-auth secret`
       - 検査 TST-3524 `cli/test/aws.test.ts` `AWS routes optional plugin secrets only when the secret exists`
       - 検査 TST-3540 `cli/test/aws.test.ts`
+    - PRM-1428 プラグインに書いた秘密は、そのプラグインに届き、`required` が false でなければ必須になり、説明は `description`、無ければ「そのプラグインが使う」という文になる。（AMATE）—— 変異 5 本
+      - 検査 TST-3525 `deploy/layers/amate/test/setting-qm-config-reach.test.ts` `a plugin's declared secret is delivered to that plugin, required and described by its plugin unless the entry says otherwise`
+      - 検査 TST-3539 `deploy/layers/amate/test/setting-qm-config-reach.test.ts`
     - PRM-1429 Docker 向けの計画で、`image` のあるプラグインはそこから取得し、`plugins/<name>/Dockerfile` だけがあるプラグインは作る。CLI は、`image` が空、`name` が `core` かほかと同じ、`coreAccess` が `"no"`、`coreAccess` が false なのに `CORE_API_URL` か `CORE_SIGNING_SECRET` を入れたプラグインを断る。（上流）—— 変異 7 本
       - 検査 TST-3526 `cli/test/layer-wiring.test.ts` `source + image plugins both appear in the plan`
       - 検査 TST-3527 `cli/test/config.test.ts` `plugins: image is OPTIONAL (source plugins); env attaches to either; bad image rejected`
@@ -1868,6 +1916,9 @@
       - 検査 TST-3528 `cli/test/config.test.ts` `sandbox.env (literals) + sandbox.secretEnv (resolved) become FLY_RESIDENT_ENV_<KEY>`
       - 検査 TST-3529 `cli/test/config.test.ts` `no sandbox block → no injected env, lenient undefined app`
       - 検査 TST-3530 `cli/test/config.test.ts` `docker accepts an explicit local sandbox image without Fly coordinates`
+    - PRM-1431 `qm check` は、`skills` の項目がディレクトリなら受け入れ、無いか file なら、その項目を名指して断る。（AMATE）—— 変異 3 本
+      - 検査 TST-3531 `deploy/layers/amate/test/setting-qm-config-reach.test.ts` `qm check accepts a skills entry that is a directory and refuses one that is missing or a file`
+      - 検査 TST-3539 `deploy/layers/amate/test/setting-qm-config-reach.test.ts`
   - **REQ-154 使われ方の計測（画面と AI の使われ方を、PostHog に送って数える）**（上流）
     - 面: `env:WEB_UI_ANALYTICS`
     - PRM-451 利用の分析の鍵がなければ、core は分析を送らない。鍵があれば、app の公開と人の会話の返信の終わりを、決まったイベントのフィールドの横に会社・人・重複排除の印だけを運び、返信や app の文は載せずに報告し、リダイレクトを断り、送信に失敗しても公開や返信を失敗させず、自動化・AI どうし・停止・未完了・抑止された実行、再試行される失敗、実行がまだ続いているあいだの古いリースでの完了には何も送らない（上流、retired）—— 変異 0 本
@@ -1927,8 +1978,25 @@
   - **REQ-196 MCP サーバを、署名つきの CLI で一覧・登録・削除する**（AMATE）
   - **REQ-199 AMATE を起こし、外へ出す（起動の道具・公開の道具）**（AMATE、retired）
   - **REQ-200 起動の道具は、web-ui を建ててから core を起こし、core が /healthz に答えるのを上限の秒まで待ってから公開の口を待ち、無い Sentry・Slack の鍵は無しで起こすと言う**（AMATE）
+    - PRM-1283 start-all.sh のポートを待つ関数は、本物の process として走らせると、渡したポートに渡した道（試したのは /healthz）を訊き、答えれば 0 を返し、何も答えないポートには、上限 3 秒を渡すと 5 秒以内に 1 を返す（AMATE）—— 変異 2 本
+      - 検査 TST-3335 `deploy/layers/amate/test/boot-readiness.test.ts`
+      - 検査 TST-3336 `deploy/layers/amate/test/boot-readiness.test.ts` `the helpers do what the promises say, run as real processes`
   - **REQ-201 公開の道具は、サインインを求めない口を tailnet に出さない**（AMATE）
+    - PRM-1284 expose.sh --check は、/auth/login がサインインなしで portal_session の cookie を渡すポートには、根がブラウザの問いに 302、API の問いに 401 を答えても（試したポート）、1 で終わる（AMATE）—— 変異 1 本
+      - 検査 TST-3337 `deploy/layers/amate/test/expose.test.ts`
+      - 検査 TST-3338 `deploy/layers/amate/test/expose.test.ts` `a bypassed portal is caught at /auth/login even when its surface disguises the root`
+    - PRM-1285 expose.sh --check は、根がブラウザの問いに 302 とともに portal_session の cookie を渡すポートには 1 で終わり、根がブラウザの問いに 302、API の問いに 401 を答え、根も /auth/login も session の cookie を渡さないポートには、`safe to expose` と言って 0 で終わる（AMATE）—— 変異 2 本
+      - 検査 TST-3337 `deploy/layers/amate/test/expose.test.ts`
+      - 検査 TST-3339 `deploy/layers/amate/test/expose.test.ts` `a playground whose surface redirects the root looks like a sign-in, and is still refused`
+      - 検査 TST-3340 `deploy/layers/amate/test/expose.test.ts` `a portal that really sends the browser to sign in sets no session cookie, so it passes`
+      - 検査 TST-3341 `deploy/layers/amate/test/expose.test.ts` `a portal that sends a browser to sign in and refuses the API may be exposed`
   - **REQ-208 AMATE の本体は、env で決める設定が入っていないとき、決めた既定の値で動く**（上流）
+    - PRM-442 8 つの真偽値の core 設定が環境にないとき、core の設定は ALLOW_UNAUTHENTICATED_CORE、CAPABILITY_TOKEN_COMPRESSION、REQUIRE_SIGNED_PORTAL_IDENTITY、SURFACE_DEBUG_FOOTER を切り、BACKGROUND_WORK_ENABLED、PI_CAPTURE_REQUESTS、SEED_SKILLS、SUGGESTED_ACTIVITIES_ENABLED を入れたままにする（AMATE）—— 変異 2 本
+      - 検査 TST-1705 `deploy/layers/amate/test/setting-defaults.test.ts` `with its env unset, each of the 8 core boolean settings takes its decided default`
+      - 検査 TST-1707 `deploy/layers/amate/test/setting-defaults.test.ts`
+    - PRM-443 25 の数値の core 設定が環境にないとき、core の設定は、試験が固定する既定値を使う。たとえば、リースが 120000 ms、試行が 3 回、ワーカーが 16 で、秒の設定はミリ秒に直し、心拍の間隔はリースの 3 分の 1 の 40000 ms である（AMATE）—— 変異 4 本
+      - 検査 TST-1706 `deploy/layers/amate/test/setting-defaults.test.ts` `with its env unset, each of the 25 core numeric settings takes its decided default, seconds converted to ms`
+      - 検査 TST-1707 `deploy/layers/amate/test/setting-defaults.test.ts`
     - PRM-1052 loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、ORG_ID が ""、" "、"\n"、"\t" のときに、ORG_ID を与えないときと同じ orgId を返す。（上流）—— 変異 1 本
       - 検査 TST-2832 `test/config.test.ts` `an env set to nothing falls back to the default, because ?? does not catch the empty string`
     - PRM-1055 loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、DATA_DIR だけを ""、" "、"\n"、"\t" のそれぞれにすると dataDir に resolve("./data") を返し、SKILLS_SEED_DIR だけをその 4 つのそれぞれにすると skillsSeedDir に resolve("./skills-seed") を返す。productionEnv を与えずに呼んだ loadConfig は、pluginSkillDirs に env に応じて次の値を返す。
@@ -1938,26 +2006,63 @@
       - 検査 TST-2832 `test/config.test.ts` `an env set to nothing falls back to the default, because ?? does not catch the empty string`
       - 検査 TST-2840 `test/config.test.ts` `plugin skill directories can be overridden or disabled`
   - **REQ-209 AMATE の本体は、env で入れた設定の値を、その値のまま使う（数は数のまま）**（上流）
+    - PRM-444 31 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる（AMATE）—— 変異 6 本
+      - 検査 TST-1708 `deploy/layers/amate/test/setting-effects.test.ts` `with each numeric setting set in the env, the config uses that number: 31 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute`
+      - 検査 TST-1711 `deploy/layers/amate/test/setting-effects.test.ts`
     - PRM-1050 loadConfig は、DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok"、PORTER_DEPLOY_APPS_DOMAIN "apps.example.com"、PORTER_SANDBOX_IMAGE "localhost:5000/qm-sandbox:latest" を与えられ、PORTER_DEPLOY_RUNNER_IMAGE を与えられないとき、porterDeploy.runnerImage に "localhost:5000/qm-sandbox:latest" を返す。（上流）—— 変異 1 本
       - 検査 TST-2830 `test/config.test.ts` `the deploy runner image falls back to the sandbox image`
     - PRM-1051 loadConfig は、productionEnv に DATABASE_URL "postgres://u:p@h/db" を足した上で、AWS_SANDBOX_S3_PREFIX が " value\n" なら awsSandbox.s3Prefix に "value" を返し、"  " なら undefined を返す。（上流）—— 変異 2 本
       - 検査 TST-2831 `test/config.test.ts` `every S3 identifier is read past the whitespace a secret store adds`
     - PRM-1056 loadConfig は、SMOLMACHINES_TOKEN "smk_test"、SMOLMACHINES_AUTOSTOP_SEC "900"、EGRESS_PROXY_URL "https://proxy.example.com"、SMOLMACHINES_SNAPSHOT_INTERVAL_SEC "300" と一緒に SMOLMACHINES_SNAPSHOT_S3_BUCKET "qm-home-snapshots" を与えると、smolmachinesSandbox.snapshotS3Bucket に "qm-home-snapshots" を返す。SMOLMACHINES_TOKEN "smk_test" だけを与えると undefined を返す。（上流、retired）—— 変異 0 本
+    - PRM-1405 本体は、AWS でアプリを公開する設定を、書いたとおりに読む。`AWS_DEPLOY_DATA_BUCKET`・`AWS_DEPLOY_DATA_PREFIX`・`AWS_DEPLOY_DATA_ROLE_ARN`・`AWS_DEPLOY_EXEC_ROLE_ARN`・`AWS_DEPLOY_IMAGE_VERSION`・`AWS_DEPLOY_PROFILE` と、カンマ区切りの `AWS_DEPLOY_EGRESS_CONNECTORS`（空の項目は捨てる）は、入れなければ値なし。`AWS_DEPLOY_IMAGE` は、入れなければ `qm-microvm-sandbox`。公開先の地域は `AWS_DEPLOY_REGION`・`AWS_REGION`・`AWS_DEFAULT_REGION` のうち先に入っているもの、どれも無ければ `us-west-2`。AWS のサンドボックスの地域も、後ろの 3 つを同じ順で使う。（AMATE）—— 変異 8 本
+      - 検査 TST-3497 `deploy/layers/amate/test/setting-deploy-env.test.ts` `the AWS app-publishing settings hold what their environment variables say, and the region falls back from the publishing one to AWS_REGION, AWS_DEFAULT_REGION and us-west-2`
+      - 検査 TST-3538 `deploy/layers/amate/test/setting-deploy-env.test.ts`
+    - PRM-1406 本体は、`ECS_CONTAINER_METADATA_URI_V4` と `FLY_REGION` を Fly での公開の設定に、前後の空白を除いた `PORTER_SANDBOX_NAME_PREFIX` を Porter での公開とサンドボックスの両方の設定に入れ、入れていないものは値なしにする。（AMATE）—— 変異 3 本
+      - 検査 TST-3498 `deploy/layers/amate/test/setting-deploy-env.test.ts` `the Fly and Porter app-publishing settings hold what their environment variables say and are absent when unset`
+      - 検査 TST-3538 `deploy/layers/amate/test/setting-deploy-env.test.ts`
+    - PRM-1407 `DEPLOY_PROVIDER=render` のとき、`deploySettings` は、`RENDER_DEPLOY_REPO`・`RENDER_DEPLOY_BRANCH`・`GIT_SHA` をソースに、`RENDER_PROJECT_ID` をプロジェクトに、`RENDER_ENVIRONMENT_ID` を環境に、`RENDER_MINIO_SERVICE_ID` を MinIO のサービスに入れ、この 5 つの `RENDER_` の設定のどれかが無いか形が崩れていると、その設定を名指して断る。（AMATE）—— 変異 11 本
+      - 検査 TST-3499 `deploy/layers/amate/test/setting-deploy-env.test.ts` `the Render app-publishing settings hold the source, project, environment and MinIO service their environment variables name`
+      - 検査 TST-3500 `deploy/layers/amate/test/setting-deploy-env.test.ts` `publishing apps on Render is refused with the name of the setting that is missing or malformed`
+      - 検査 TST-3538 `deploy/layers/amate/test/setting-deploy-env.test.ts`
     - PRM-1408 `loadConfig` は、Render の地域を `RENDER_REGION` にする。公開したアプリの地域は、前後の空白を除いた `RENDER_APP_REGION`、入っていなければ Render の地域にし、どちらも無ければ `oregon` にする。（AMATE）—— 変異 3 本
       - 検査 TST-3346 `test/config.test.ts`
       - 検査 TST-3501 `test/config.test.ts` `Render app region defaults to the core region and accepts a separate creation region`
+    - PRM-1433 10 の sandbox の提供元（Agent37・AWS・ローカル・DigitalOcean・E2B・Modal・Porter・Smolmachines・Sprites・Superserve）の 39 の設定のうち、36 は未設定なら提供元の設定に現れず、AWS の地域は未設定なら us-west-2、AWS のイメージは未設定なら qm-microvm-sandbox になる。この 38 は、値を入れるとその提供元の設定に届き、AWS_SANDBOX_REGION は AWS_REGION より優先される。SANDBOX_BACKEND が porter のとき、KUBERNETES_SERVICE_HOST があれば Porter の sandbox の API の場所が決まったとみなし、core は設定を受け入れる（AMATE）—— 変異 24 本
+      - 検査 TST-3542 `deploy/layers/amate/test/setting-text-values.test.ts` `each of 39 text settings of 10 sandbox providers is absent when unset, except the AWS region and image which have a default, and reaches its provider's settings when set`
+      - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
+    - PRM-1434 PORTER_DEPLOY_PROJECT_ID が 7、PORTER_DEPLOY_CLUSTER_ID が 9 のとき、Porter の sandbox の API の住所は、PORTER_DEPLOY_URL が未設定なら https://dashboard.porter.run/api/v2/alpha/projects/7/clusters/9 になり、PORTER_DEPLOY_URL を入れると末尾の斜線を除いたその住所から始まり、PORTER_SANDBOX_BASE_URL も入れるとその値だけになる（AMATE）—— 変異 4 本
+      - 検査 TST-3543 `deploy/layers/amate/test/setting-text-values.test.ts` `the Porter API address starts at PORTER_DEPLOY_URL, or at dashboard.porter.run when it is unset, and PORTER_SANDBOX_BASE_URL replaces the whole address`
+      - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
+    - PRM-1435 core は環境を読むとき、DATABASE_POOL_URL・DATABASE_POOL_CA_CERT・GIT_SHA・PI_MODEL・PI_TITLE_MODEL・SUGGESTED_ACTIVITIES_CONTEXT が無ければ、プール経由の DB の住所とその CA 証明書・ビルドの commit・既定のモデル・題のモデル・活動の提案の文脈を未設定のままにし、OPENROUTER_BASE_URL が無ければ OpenRouter の住所を替えず、DEPLOY_GIT_DIR が無ければアプリの Git をデータの置き場の下の deploy-git に置き、SECRETS_BACKEND が無ければ秘密を環境から読み、SECRETS_PREFIX が無ければ接頭辞を空にする。10 のどれも、値を入れるとその値を使う（AMATE）—— 変異 8 本
+      - 検査 TST-3544 `deploy/layers/amate/test/setting-text-values.test.ts` `each of 10 core text settings takes its default when unset and its value when set`
+      - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
     - PRM-1440 loadConfig は、S3_REGION の前後の空白を除いた値を使い、空白だけの値なら地域を未設定のままにする（AMATE）—— 変異 2 本
       - 検査 TST-2831 `test/config.test.ts` `every S3 identifier is read past the whitespace a secret store adds`
       - 検査 TST-3346 `test/config.test.ts`
     - PRM-1444 パートナーチャットを設定した配備で、loadConfig は GENERIC_CHAT_LABEL を呼び名に、GENERIC_CHAT_MARK を印に使う。印が未設定なら付けず、SVG の path の値でない印（試したのはスクリプトを含む svg の要素）は断る（AMATE）—— 変異 4 本
       - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-3554 `test/generic-chat-surface.test.ts` `generic-chat config requires the url, secret and issuer together`
+    - PRM-1475 外への通信の門は 127.0.0.1 の 48081 番で待ち受け、AUTHZ_PORT があればその番号で待ち受ける（AMATE）—— 変異 3 本
+      - 検査 TST-3596 `deploy/layers/amate/test/setting-entry-values.test.ts` `the outbound-traffic gate listens on loopback port 48081, or on AUTHZ_PORT when set`
+      - 検査 TST-3607 `deploy/layers/amate/test/setting-entry-values.test.ts`
   - **REQ-212 AMATE の本体は、サンドボックスの基盤や Dropbox の口を選んだのにその秘密が無いと、無い秘密を名指して起動を断り、選んでいなければ求めない**（上流）
+    - PRM-447 core の起動は、sandbox のバックエンド・e2b か Porter の配備提供元・Dropbox のクライアント id のいずれかが設定され、その秘密が欠けているとき、11 の sandbox と OAuth の秘密のそれぞれを名指し、秘密が設定されているとき、それを有効にするものがないとき、またはこれらの設定のほかが有効なときは、どれも名指さない（AMATE）—— 変異 11 本
+      - 検査 TST-1716 `deploy/layers/amate/test/setting-secret-gates.test.ts` `core boot names each of 11 sandbox and OAuth secrets when its sandbox backend, the e2b or Porter deploy provider or the Dropbox client id is set and the secret is missing, and names none of them when the secret is set, when nothing turns it on, or when another of these settings is on`
+      - 検査 TST-1717 `deploy/layers/amate/test/setting-secret-gates.test.ts`
   - **REQ-214 配備の設定の file に型や範囲の外の値を書くと、cli はその欄を名指して読み込みを断り、正しい値なら通す**（上流）
+    - PRM-449 CLI は、配備設定の 38 の欄のそれぞれと、その検査の各条件について、型や範囲の外の欄を持つ qm.config.jsonc を、その欄を名指して断り、その欄の別の妥当な値は受け入れ、これらの欄のほかは名指さない（AMATE）—— 変異 28 本
+      - 検査 TST-1720 `deploy/layers/amate/test/setting-qm-config.test.ts` `the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 38 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields`
+      - 検査 TST-1721 `deploy/layers/amate/test/setting-qm-config.test.ts`
     - PRM-1078 `loadConfigAt` は `imageOverrides: { core: "ghcr.io/x:1" }` を書いたとおりに読む。`updateConfigStrings` は道 `imageOverrides` に対して `// deployment` を残し、渡された `registry.fly.io/acme-core@sha256:` の digest を `imageOverrides.core` に書く。`imageOverrides.core` が `"example.test/core:custom"` のとき、`renderConfigErrors` は `/remove imageOverrides/` を返す。（上流）—— 変異 4 本
       - 検査 TST-2945 `cli/test/render-services.test.ts` `Render uses Git builds for all services and rejects image overrides`
       - 検査 TST-2949 `cli/test/config.test.ts` `env (per-service) and imageOverrides validate by service name`
       - 検査 TST-2954 `cli/test/config.test.ts` `updateConfigStrings preserves JSONC while recording immutable service pins`
+    - PRM-1411 CLI は、そろった AWS の配備の file を受け入れ、`aws` の塊、`aws.networking`、`aws.services`、使うと書いたサービスの項目、項目の `ecrRepository`・`ecsService`・`cpu`・`memory`、`aws.deploymentState` の 2 つのうちのどれかが無い file を、無いところを名指して断る。（AMATE）—— 変異 6 本
+      - 検査 TST-3504 `deploy/layers/amate/test/setting-qm-config-reach.test.ts` `the CLI refuses an AWS deployment file that leaves out the aws block or a required part of it, naming that part`
+      - 検査 TST-3539 `deploy/layers/amate/test/setting-qm-config-reach.test.ts`
+    - PRM-1432 CLI は、`env.core` か `secretEnv.core` に `SECURITY_SCREEN_BACKEND` を書いた配備の file を、`securityScreen` が管理していると告げて断る。（AMATE）—— 変異 2 本
+      - 検査 TST-3532 `deploy/layers/amate/test/setting-qm-config-reach.test.ts` `the CLI refuses SECURITY_SCREEN_BACKEND in env.core or secretEnv.core, naming securityScreen as its owner`
+      - 検査 TST-3539 `deploy/layers/amate/test/setting-qm-config-reach.test.ts`
   - **REQ-265 S3 に置く店は、消した塊を読めなくし、古い塊だけを掃き、受け渡しの塊に期限の規則を置き、大きな中身を分けて送って送りに失敗すると送りかけを捨て、道具の出力を設定した宛先と道に置く**（上流）
     - PRM-553 偽の S3 クライアントで、S3 blob 受け渡し保存先の ../etc/passwd の open と delete は、S3 にコマンドを送らず、sweep(5000) は 60 秒前に置いた blob だけを消して 1 を返し、新しい transfer/<blobId> だけを唯一のキーとして残す（上流）—— 変異 2 本
       - 検査 TST-1959 `test/blob-transfer.test.ts` `s3: a malformed blobId never touches S3 (anti-traversal guard)`
@@ -2004,6 +2109,11 @@
       - 検査 TST-1610 `test/api-validation.test.ts` `malformed request bodies are 400`
       - 検査 TST-1611 `test/api-validation.test.ts` `unknown resources are 404, not silent 200 or 500`
   - **REQ-163 口のエラーの文の言葉（画面に渡る文は訳がある）**（AMATE）
+    - PRM-406 route が画面に渡しうるすべてのメッセージ・理由・エラーは、日本語の訳があるか、記録した未訳の一覧に載っていて、その一覧は減る一方であり、歩きが床より少ない route ファイルやメッセージにしか届かないときは、通さずに止まる（AMATE）—— 変異 2 本
+      - 検査 TST-1612 `deploy/layers/amate/test/core-message-ja.test.ts` `the walk reaches every route file and the messages they send, so this gate cannot pass by looking at nothing`
+      - 検査 TST-1613 `deploy/layers/amate/test/core-message-ja.test.ts` `every message a route can hand a screen is translated, or is recorded as not yet translated`
+      - 検査 TST-1614 `deploy/layers/amate/test/core-message-ja.test.ts` `the recorded list only shrinks, and every entry in it is still a message a route sends untranslated`
+      - 検査 TST-1615 `deploy/layers/amate/test/core-message-ja.test.ts`
   - **REQ-164 口の版（/v1 の道と、版を変えるときの決まり）**（上流、planned）
   - **REQ-191 日本語の IME で変換を確定する Enter では、送らない**（AMATE）
     - PRM-1009 Enter の keydown は、isComposing を運ぶとき、compositionstart の 100 ms から 25 s 後で間に compositionend がないとき、compositionend の 1 ms 後のときに、IME の変換の確定と数え、compositionstart の 30 s 後には数えなくなる。開いた composition の 100 ms 後には、暗黙の送信の防止は Enter の既定の動作を妨げて true を返し、Tab、Escape、ArrowDown、a には触れない（AMATE）—— 変異 1 本
@@ -2066,6 +2176,12 @@
 - **REQ-19 権限・方針・安全**（上流、retired）
 - 掛かる業務の節: REQ-157 画面と API（web-ui・admin・外から使う口）
   - **REQ-21 どの口も、呼べる人を決めている**（上流）
+    - PRM-3 すべての route は呼べる相手を示し、名指しした相手は capability-token.ts が出しているものである（AMATE）—— 変異 7 本、升 GRD-1・GRD-5
+      - 検査 TST-3 `deploy/layers/amate/test/route-auth.test.ts`
+      - 検査 TST-60 `deploy/layers/amate/test/route-auth.test.ts` `an audience named by a constant counts as a literal only when`
+      - 検査 TST-1662 `deploy/layers/amate/test/route-auth.test.ts` `a spread that fans a list of names out into entries yields one entry per name`
+      - 検査 TST-1663 `deploy/layers/amate/test/route-auth.test.ts` `a fan read through .flatMap over a literal list, with or without as const, yields one entry per name`
+      - 検査 TST-1664 `deploy/layers/amate/test/route-auth.test.ts` `a fan the walk does not read is reported, not kept as a template`
 - 掛かる業務の節: REQ-44 定期実行ときっかけ
   - **REQ-70 定期実行は決めた場で動いて決めた相手に届く**（上流）
     - PRM-106 チャンネルの定期実行は、そのチャンネルの範囲で動き、結果をそのチャンネルに届ける（上流）—— 変異 1 本、升 GRD-1・GRD-2
@@ -2886,9 +3002,18 @@
       - 検査 TST-2620 `test/web-ui-crons.test.ts` `a person who does not own a stopped cron cannot enable it, and it stays stopped`
       - 検査 TST-2623 `test/web-ui-crons.test.ts`
     - PRM-1016 組織の管理者の admin-alice は、bob の webhook を id で管理でき、carol は管理できない。admin-alice の id を運ぶ bot の回は管理できず、人の権限なしにチャンネル C1 で作った admin-alice の能力は管理できないが、それを運ぶ同じ能力は管理できる（AMATE、retired）—— 変異 0 本、升 GRD-1
+    - PRM-1018 webhook の一覧は、bob 自身の webhook と bob のプロジェクトの webhook に、bob のために canEdit true を付ける。bob のプロジェクトの webhook には、それを所有しないプロジェクトのメンバーの carol のためにも、それを所有しない組織の管理者でプロジェクトのメンバーの admin-alice のためにも、false を付ける（AMATE）—— 変異 1 本、升 GRD-1
+      - 検査 TST-2761 `deploy/layers/amate/test/webhook-can-edit.test.ts`
+      - 検査 TST-2762 `deploy/layers/amate/test/webhook-can-edit.test.ts` `the webhook list marks canEdit true for bob on his own webhooks, including one owned under a second address whose roster row carries his Slack ID, while the sign-in roster lookup is failing, and false on bob's project webhook for carol, a project member who does not own it`
+      - 検査 TST-2763 `deploy/layers/amate/test/webhook-can-edit.test.ts` `the webhook list marks canEdit false on bob's project webhook for admin-alice, a project member who is an org admin and does not own it`
     - PRM-1481 非公開チャンネルにある他の人の cron に write の付与を持つ、管理者でない人が、cron のやることを書き換えると、cron の持ち主はその人に替わり、前の持ち主の script は消え、前の持ち主に知らせが 1 通届く。作った人の記録と、cron が属するチャンネルは変わらない（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-2015 `test/control-service.test.ts`
       - 検査 TST-3612 `test/control-service.test.ts` `a write grantee who rewrites a shared cron's task becomes its owner, and the previous owner hears about it`
+    - PRM-1482 組織の管理者の admin-alice は、bob の個人の cron を id で管理でき、carol は管理できない。admin-alice の id を運ぶ bot の回は管理できず、人の権限なしにチャンネル C1 で作った admin-alice の能力は管理できないが、それを運ぶ同じ能力は管理できる（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-3615 `deploy/layers/amate/test/org-admin-cron.test.ts` `admin-alice, an org admin, administers bob's personal cron by id, and carol, who is not, does not`
+      - 検査 TST-3616 `deploy/layers/amate/test/org-admin-cron.test.ts` `a bot turn carrying admin-alice's id does not administer bob's personal cron`
+      - 検査 TST-3617 `deploy/layers/amate/test/org-admin-cron.test.ts` `admin-alice's capability minted in channel C1 without her person authority does not administer bob's personal cron, and the same capability carrying it does`
+      - 検査 TST-3619 `deploy/layers/amate/test/org-admin-cron.test.ts`
     - PRM-1483 U1 の人の権限つきのトークンでの、U1 の webhook への POST /v1/webhooks/:id/update は、U1 が承認するまで 202 を返して何も変えない。その承認を別の仕事の文に使うと 403 を返して仕事の文は元のまま、承認した仕事の文に使うと 200 を返して変わる（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2002 `test/capability-routes.test.ts` `webhook changes require person authority, the right conversation and approval of the exact request`
     - PRM-1484 U1 がチャンネルで作った webhook を、持ち主でないチャンネルのメンバーの U2 は、人の権限つきなら止められる。止めると、U2 の名で持ち主 U1 を書いた webhook_disable の監査の行が残り、U1 に知らせが届く。同じ U2 が入れることと、届けの記録を読むことは断る（上流）—— 変異 2 本、升 GRD-1
@@ -3237,8 +3362,15 @@
 - 掛かる業務の節: REQ-157 画面と API（web-ui・admin・外から使う口）
   - **REQ-13 多言語**（AMATE）
     - 適用 → REQ-1 メールとカレンダー
+    - PRM-8 出荷するソースには、カタログの外に日本語を含めない（AMATE）—— 変異 1 本、升 GRD-3
+      - 検査 TST-8 `deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts`
+      - 検査 TST-73 `deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts` `shipped source writes English and leaves Japanese to the catalogs`
 - 掛かる業務の節: REQ-157 画面と API（web-ui・admin・外から使う口）
   - **REQ-14 日本語対応**（AMATE）
+    - PRM-43 core が運用者に渡す文面は、項目があるか、記録した免除がある（AMATE）—— 変異 2 本、升 GRD-3
+      - 検査 TST-34 `deploy/layers/amate/test/core-operator-copy-ja.test.ts`
+      - 検査 TST-120 `deploy/layers/amate/test/core-operator-copy-ja.test.ts` `every English string these files hand the operator has a Japanese entry`
+      - 検査 TST-121 `deploy/layers/amate/test/core-operator-copy-ja.test.ts` `every route file that emits a label is declared here`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-15 Web の画面は日本語**（AMATE）
     - PRM-33 読む人に見える文面は `t()` を通り、下限を下げるのは理由を述べたときだけである（AMATE）—— 変異 2 本、升 GRD-3
@@ -3260,6 +3392,9 @@
     - PRM-38 文面の製品名は、ブランド名の表示に従う（AMATE）—— 変異 1 本、升 GRD-3
       - 検査 TST-30 `plugins/web-ui/test/rendered-ja.test.ts`
       - 検査 TST-116 `plugins/web-ui/test/rendered-ja.test.ts` `描画した画面に、訳し損ねた英語が残っていない`
+    - PRM-39 翻訳は、画面を描画するときに引く（AMATE）—— 変異 1 本、升 GRD-3
+      - 検査 TST-31 `deploy/layers/amate/test/translation-at-call-time.test.ts`
+      - 検査 TST-117 `deploy/layers/amate/test/translation-at-call-time.test.ts` `a translation is looked up when the screen renders`
     - PRM-40 Web UI のカタログは安全に読み込む（AMATE）—— 変異 1 本、升 GRD-3
       - 検査 TST-32 `plugins/web-ui/test/i18n.test.ts`
       - 検査 TST-118 `plugins/web-ui/test/i18n.test.ts` `the catalog has no prototype`
@@ -3307,8 +3442,27 @@
 
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-20 状態を変える操作は、誰がしたかを監査に残す**（上流）
-    - PRM-1 状態を変える route は監査の行を書くか、減る一方の一覧に載って待つ（AMATE）—— 変異 1 本、升 GRD-1・GRD-4
+    - PRM-1 状態を変える route は監査の行を書くか、減る一方の一覧に載って待つ（AMATE）—— 変異 4 本、升 GRD-1・GRD-4
+      - 検査 TST-1 `deploy/layers/amate/test/audit-call-path.test.ts`
+      - 検査 TST-95 `deploy/layers/amate/test/audit-call-path.test.ts` `a route that changes state writes an audit row itself`
+      - 検査 TST-96 `deploy/layers/amate/test/audit-call-path.test.ts` `audit reached directly, through one callee`
       - 検査 TST-2766 `test/web-person-audit.test.ts` `deleting an ephemeral web conversation writes a row naming the person, and a miss writes none`
+    - PRM-2 認証情報の頼みに対する持ち主の決めは、その人の名を入れた監査の行を 1 つ残す（AMATE）—— 変異 2 本、升 GRD-2・GRD-4
+      - 検査 TST-2 `deploy/layers/amate/test/credential-decision-audit.test.ts`
+      - 検査 TST-54 `deploy/layers/amate/test/credential-decision-audit.test.ts` `a credential decision (once)`
+      - 検査 TST-55 `deploy/layers/amate/test/credential-decision-audit.test.ts` `a credential decision (standing)`
+      - 検査 TST-56 `deploy/layers/amate/test/credential-decision-audit.test.ts` `a credential decision (deny)`
+      - 検査 TST-57 `deploy/layers/amate/test/credential-decision-audit.test.ts` `the running core hands the approval service the audit log`
+    - PRM-4 記録した各ファイルで、語彙に当たる書き込みの数は、どの操作でも表の数を下回らない（AMATE）—— 変異 3 本、升 GRD-4・GRD-7
+      - 検査 TST-4 `deploy/layers/amate/test/audit-rows-survive.test.ts`
+      - 検査 TST-97 `deploy/layers/amate/test/audit-rows-survive.test.ts` `in each recorded file, the writes the vocabulary matches do not fall below the table's count for any action`
+    - PRM-1207 iPhone の通知の係（APNs）を持つ配備で、通知の端末の経路の PUT は、なりすましでない人が、偶数桁で小文字の 16 進の token（試した a1b2c3d4）と topic と APNs の environment（試した production）を渡すと 200 を返し、求めた人を名指す push.device.register の監査の行を、topic と environment を detail に入れて 1 行書く。その行のどこにも token は入らない。token が 16 進でないと 400 を返し、監査の行を書かない（AMATE）—— 変異 3 本、升 GRD-4
+      - 検査 TST-3226 `deploy/layers/amate/test/push-device-audit.test.ts` `registering an iPhone for push writes one audit row naming the person, the app and the environment, never the token`
+      - 検査 TST-3227 `deploy/layers/amate/test/push-device-audit.test.ts` `a refused registration writes no audit row`
+      - 検査 TST-3229 `deploy/layers/amate/test/push-device-audit.test.ts`
+    - PRM-1208 iPhone の通知の係（APNs）を持つ配備で、通知の端末の経路の DELETE は、偶数桁で小文字の 16 進の token（試した a1b2c3d4）を渡すと 200 を返し、求めた人を名指す push.device.unregister の監査の行を 1 行書く。その行のどこにも token は入らない（AMATE）—— 変異 2 本、升 GRD-4
+      - 検査 TST-3228 `deploy/layers/amate/test/push-device-audit.test.ts` `dropping an iPhone from push writes one audit row naming the person, never the token`
+      - 検査 TST-3229 `deploy/layers/amate/test/push-device-audit.test.ts`
 - **REQ-41 監査**（上流、retired）
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-60 監査の記録は、再起動しても消えず、二度書いても 1 行になる**（上流）
@@ -3422,6 +3576,9 @@
 
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-30 起動と再起動**（AMATE）
+    - PRM-25 ログイン時に AMATE は Postgres と Docker を待ち、固まった Docker に止められない（AMATE）—— 変異 2 本、升 GRD-6
+      - 検査 TST-23 `deploy/layers/amate/test/boot-readiness.test.ts`
+      - 検査 TST-75 `deploy/layers/amate/test/boot-readiness.test.ts` `a Docker that never answers cannot hold AMATE past the deadline`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-39 受信箱の同期は、持ち主が元に届かないあいだ AI を起こさない**（AMATE）
     - PRM-64 受信箱の同期は、持ち主がその元のどれにも届かないときはエージェントを起こさず、その確認が失敗したときは動く（AMATE、retired）—— 変異 0 本、升 GRD-6
@@ -3714,6 +3871,9 @@
       - 検査 TST-1111 `test/config-store-org.test.ts` `a durable database is pinned to one organization`
     - PRM-270 用途ごとの AI の設定（定期実行と、AI が仕事を分けて渡す下の AI に、それぞれ選んだ、AI を動かす仕組みとモデル）は、組織の会話の既定を作らずに、用途ごとに保存され、起こし直した本体が読み戻し、読み戻した値を書き換えても保存した値は変わらず、1 つの用途の設定を消しても、ほかの用途の設定は残る（上流）—— 変異 6 本、升 GRD-7・GRD-8
       - 検査 TST-1113 `test/config-store-org.test.ts` `purpose runtimes persist independently without manufacturing a conversation default`
+    - PRM-1012 空のデータベースで、start-all.sh の prepare_db は、移行を当て、役割 qm_app を作って付与し、start-all.sh の core_env で走る core のセッションとファイルの保存先は、qm_app として Postgres に届く。テナント tenant-b に結ぶと、テナント tenant-a のセッションとファイルを id で取っても何も返らず、tenant-a に結ぶと両方が返る（AMATE）—— 変異 1 本、升 GRD-7
+      - 検査 TST-2695 `deploy/layers/amate/test/app-role.test.ts` `core started the way start-all.sh starts it, bound to one tenant, cannot see another tenant's session or file`
+      - 検査 TST-2697 `deploy/layers/amate/test/app-role.test.ts`
     - PRM-1102 移行を済ませた試験の DB で、持ち主が current_schema() の relkind 'r' または 'p' の表を問い合わせると、sessions、items、runs、crons、budget_spend、file_uploads、app_page_views、superserve_config_epochs が見つかる。試験の組織なしの一覧（qm_schema_migrations、tenants、qm_settings、source_auth_replay、instance_heartbeats、auth_broker_sessions、deployment_layer、render_sandbox_bases、superserve_config_epochs、fly_peer_claims、fly_deploy_ports、app_hosts、tenant_external_orgs）の外の表は、どれも NOT NULL の tenant_id 列・有効な行単位の守り（RLS）・名 tenant_isolation の policy・すべての一意の索引の先頭の列が tenant_id、のどれも欠けていない。一覧の表のうち tenants 以外は、どれも NOT NULL の tenant_id 列を持たない。tenants の表は RLS が有効で、tenant_isolation の policy を持つ。持ち主が表 tenant_probe を行単位の守り（RLS）と tenant_isolation の policy つきで作り、tenants に tenantA と tenantB を登録した上で、持ち主の login に表を持たない役 qm_app を置いて入る app の pool で開いた createPostgresMap（"tenant_probe"）は、tenantA が "same-id" に { who: "a" }、"only-a" に { who: "a" } を、tenantB が "same-id" に { who: "b" } を put した後、"same-id" を tenantA では { who: "a" }、tenantB では { who: "b" } で返し、tenantA だけが書いた "only-a" には tenantB で null を返す。tenantB が "same-id" を消した後も、tenantA には { who: "a" } を返す。（上流）—— 変異 9 本、升 GRD-7
       - 検査 TST-3089 `test/tenant-tables.test.ts` `gives every table a tenant column, tenant-first keys and the tenant_isolation policy unless listed`
       - 検査 TST-3090 `test/tenant-tables.test.ts` `keeps two tenants' key-value rows apart`
@@ -3826,6 +3986,14 @@
       - 検査 TST-872 `test/personal-runtime-picker.test.ts` `personal picker keeps org restrictions and shared-scope caller isolation`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-207 会社の Claude サブスク（組織が Anthropic と結んだ Claude の定額の契約）でモデルを呼ぶときは、Anthropic が受け付ける版の Claude Code を名乗り、Opus 5.5 も呼べる**（AMATE）
+    - PRM-440 Claude の購読の呼び出しは Claude Code 2.1.280 以上を名乗り（user agent は claude-cli/ とその版、x-app は cli、Claude Code のシステムプロンプトが先頭）、beta の messages エンドポイント /v1/messages?beta=true を通り、購読の beta を anthropic-beta ヘッダーに入れて本文には入れず、設定した beta が無いときは求めが使う beta だけを求める。API キーの呼び出しは Claude Code を名乗らない（AMATE）—— 変異 1 本、升 GRD-8
+      - 検査 TST-1700 `deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts`
+      - 検査 TST-1701 `deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts` `a company subscription call to Opus 5.5 names Claude Code 2.1.280 or newer on the beta messages endpoint`
+      - 検査 TST-1702 `deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts` `without configured betas the subscription asks only for what the request uses, as pi-ai 1.x does`
+      - 検査 TST-1703 `deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts` `a payload hook that drops stream still streams, and an API key call keeps its own identity`
+    - PRM-441 Claude の購読の呼び出しを提供元が断ると、提供元の HTTP の状態とエラーの型を providerError で運ぶ（AMATE）—— 変異 2 本、升 GRD-8
+      - 検査 TST-1700 `deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts`
+      - 検査 TST-1704 `deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts` `a refused subscription call carries the provider's HTTP status and error type`
     - PRM-1005 speed fast を運ぶ求めに 429 rate_limit_error（Usage credits are required for fast mode.）が返る claude-opus-5-5 の fast モードの回は、同じモデルにもう 1 つ、speed なしで fast-mode-2026-02-01 の beta ヘッダーなしの求めを送り、その求めの答えで返信し、それより前のすべての求めは speed fast とそのヘッダーを運ぶ（AMATE）—— 変異 3 本、升 GRD-8
       - 検査 TST-2667 `test/agent-run-fast-mode.test.ts` `a fast request the provider refuses with 429 is sent again at standard speed`
       - 検査 TST-2668 `test/agent-run-fast-mode.test.ts`
@@ -3901,6 +4069,9 @@
       - 検査 TST-2884 `test/memory-provider-config.test.ts` `provider config rejects explicit capture on a memorable route`
       - 検査 TST-2885 `test/memory-provider-config.test.ts` `provider config rejects malformed passEnv names and empty bin`
       - 検査 TST-2886 `test/memory-registry.test.ts` `env provider ids are read-only and a stored collision disables the route`
+    - PRM-1436 core は、SECRETS_BACKEND が aws で SECRETS_PREFIX が空のとき、また SECRETS_BACKEND が知らない値（試したのは vault）のとき、設定の読み込みを断り、エラーに設定の名前を書く（AMATE）—— 変異 2 本、升 GRD-9
+      - 検査 TST-3545 `deploy/layers/amate/test/setting-text-values.test.ts` `core refuses SECRETS_BACKEND aws without a SECRETS_PREFIX and a SECRETS_BACKEND it does not know`
+      - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
     - PRM-1438 SANDBOX_BACKEND が render のとき、loadConfig は、RENDER_SANDBOX_IMAGE が無ければその名前を書いて断り、タグの無いイメージも断り、タグと digest の付いたイメージはそのまま使う。ほかの sandbox を使う配備では、Render の鍵・作業場・RENDER_SANDBOX_IMAGE がそろったときだけ、Render を 2 つ目の提供元として使える（AMATE）—— 変異 4 本、升 GRD-9
       - 検査 TST-3346 `test/config.test.ts`
       - 検査 TST-3547 `test/config.test.ts` `The Render sandbox backend needs a tagged, digest-pinned RENDER_SANDBOX_IMAGE`
@@ -3988,6 +4159,113 @@
 
 - **REQ-33 上流との同期**（AMATE）
   - **REQ-31 版の入れ替え（新しい版の AMATE を起こし、古い版から仕事を引き継ぐこと）と観測**（AMATE）
+    - PRM-29 入れ替えは未観測の項目を残し、次のカナリア実行がそれを名指す（AMATE）—— 変異 4 本
+      - 検査 TST-27 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh`
+      - 検査 TST-79 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `入れ替えた版の借りが無い`
+      - 検査 TST-80 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `前の本番の借りを鳴らさない`
+      - 検査 TST-81 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `obs-fails`
+      - 検査 TST-82 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `obs-ro`
+      - 検査 TST-83 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `巻き戻した先の借りが無い`
+      - 検査 TST-84 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `obs-absent`
+    - PRM-51 myqm-ops の canary 自己試験の約束が成り立つ（赤い門や死んだ面があれば、本番が新しい版のまま残らない）（AMATE）—— 変異 59 本
+      - 検査 TST-40 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh`
+      - 検査 TST-220 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**門が赤なら動いている木を 1 度も動かさない**`
+      - 検査 TST-221 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `門が rc=1 なら動いている木を動かさない`
+      - 検査 TST-222 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**rc=1 を記録していない。上の`
+      - 検査 TST-223 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**記録しない。**壊れた lock の版を見張りの間隔ごとに永久に打ち続ける`
+      - 検査 TST-224 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**在る依存を動かした**`
+      - 検査 TST-225 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `門が緑で約束も満ちれば、入れ替えて再起動する`
+      - 検査 TST-226 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `見出しに約束の値があれば入れ替える`
+      - 検査 TST-227 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `送り先が約束の先頭で始まれば入れ替える`
+      - 検査 TST-228 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**外部 module script しか無い面でも、取りに行って判定する**`
+      - 検査 TST-229 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**インラインの type="module" を JS として数える**`
+      - 検査 TST-230 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**type="application/json" は JS として数えない**`
+      - 検査 TST-231 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `本線が進んだのに入れ替えない`
+      - 検査 TST-232 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**見出しに約束の値が無ければ入れ替えない**`
+      - 検査 TST-233 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**約束が「名前=値」でなければ入れ替えない**（見出しは在っても）`
+      - 検査 TST-234 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**別の所へ送っていれば入れ替えない**（サインインが IdP を通らない）`
+      - 検査 TST-235 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**巻き戻しが、戻す先の版が出さない見出しの約束で止まった**`
+      - 検査 TST-236 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**rc=2 を版の欠陥として記録した。人が MYQM_RETRY=1 を打つまで締め出される**`
+      - 検査 TST-237 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**締め出した。**網の一時不調でその版が永久に打てなくなる`
+      - 検査 TST-238 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**環境の失敗で版を締め出した。**人が MYQM_RETRY=1 を打つまで止まる`
+      - 検査 TST-239 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**走らせられなかっただけの版を締め出した。**同じ形が致命 3 だった`
+      - 検査 TST-240 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**判定が出ていないことと、その rc を名指しする**`
+      - 検査 TST-241 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**指す先が無い置き場で門を走らせた。**check-all.sh はこの状態でも`
+      - 検査 TST-242 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**launchctl の一時失敗で版を締め出した**`
+      - 検査 TST-243 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**新しい版の口は 200 でも、配られた script が壊れていれば戻す**`
+      - 検査 TST-244 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `壊れた面を名指しする`
+      - 検査 TST-245 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `失敗を記録しない`
+      - 検査 TST-246 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**外部 module script が壊れていれば戻す**`
+      - 検査 TST-247 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `壊れた外部 script を名指しする`
+      - 検査 TST-248 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**巻き戻したのに依存が新しい版のまま**`
+      - 検査 TST-249 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**巻き戻し先に戻っていない**`
+      - 検査 TST-250 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `巻き戻せたことを名指しする`
+      - 検査 TST-251 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `門の木が残っている`
+      - 検査 TST-252 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**木が漏れた**`
+      - 検査 TST-253 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `取れない外部 script を名指しする`
+      - 検査 TST-254 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `空の script を名指しする`
+      - 検査 TST-255 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**json-has の 4 語目が無ければ、緑に倒れず赤にする**`
+      - 検査 TST-256 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `何を含むべきか書かれていないと言う`
+      - 検査 TST-257 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `入れ替え先を 2 つ渡したら止まる`
+      - 検査 TST-258 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `共有の置き場が無いときは門を走らせずに止まる`
+      - 検査 TST-259 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**0 byte の外部 script を「通る」と読まない**`
+      - 検査 TST-260 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**script が 1 本も無い面を緑と読まない**`
+      - 検査 TST-261 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `が無いことを名指しする`
+      - 検査 TST-262 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `本線と同じなのに動いた`
+      - 検査 TST-263 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `既に落ちた版をもう一度試した`
+      - 検査 TST-264 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `繰り返さない理由を言う`
+      - 検査 TST-265 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**門の木が動いている木の node_modules を借りている。**その木で建てたものは読まれない`
+      - 検査 TST-266 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**動いている木で npm ci を打った**`
+      - 検査 TST-267 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**新しい版の依存が入っていない**`
+      - 検査 TST-268 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `どの lock が変わったかを名指しする`
+      - 検査 TST-269 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**「plugins/日本 語」の依存が入っていない。**引用された path が走査から黙って消えている`
+      - 検査 TST-270 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**依存ゼロのまま残った**`
+      - 検査 TST-271 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `戻したことを名指しする`
+      - 検査 TST-272 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**古い方を入れた。**HEAD は新しい版なのに依存が合わず、以後どの走行も直さない`
+      - 検査 TST-273 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**MYQM_SELF_* が子に漏れている**`
+      - 検査 TST-274 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `入れ忘れた root が在る`
+      - 検査 TST-275 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `入れた本数を数えて言う`
+      - 検査 TST-276 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**prepare が走る形で npm ci を打った。**husky が動いている木の .git/config に書く`
+      - 検査 TST-277 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**中途半端な dir が残った**`
+      - 検査 TST-278 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `入れ替えが落ちたことを名指しする`
+      - 検査 TST-279 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**lock が消えた版で入れ替えが詰まった**`
+      - 検査 TST-280 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**外部 script が取れなければ戻す**`
+      - 検査 TST-281 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**解けない ref の失敗を記録できない。**/ が入った key を作ろうとしている`
+      - 検査 TST-282 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**docs が実装に無いものを名指ししている**`
+      - 検査 TST-283 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**docs の本数が腐っている**`
+      - 検査 TST-284 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**host の門に渡した範囲が違う**`
+      - 検査 TST-285 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**full の門に渡した範囲が違う**`
+      - 検査 TST-286 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**この走行が本物の状態置き場を書き換えた**`
+    - PRM-52 myqm-ops の observe 自己試験の約束が成り立つ（未観測の項目は、その sha の記録が 1 つ付くまで名指される）（AMATE）—— 変異 10 本
+      - 検査 TST-27 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh`
+      - 検査 TST-287 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `借りを鳴らさない`
+      - 検査 TST-288 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `別の sha の観測を受けた`
+      - 検査 TST-289 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `形の崩れた観測を受けた`
+      - 検査 TST-290 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `記録が違う`
+      - 検査 TST-291 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `記録した後も借りが残る`
+      - 検査 TST-292 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `重なった借りの言い方が違う`
+      - 検査 TST-293 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `置き場が無いのに借りが無いと読んだ`
+      - 検査 TST-294 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `既定の置き場が canary とずれている`
+    - PRM-53 myqm-ops の preflight 自己試験の約束が成り立つ（足りない道具・版・場所は、手順を動かす前に失敗する）（AMATE）—— 変異 12 本
+      - 検査 TST-41 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh`
+      - 検査 TST-295 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `**版が下限に届かなければ不合格**（在るだけで合格にしない）`
+      - 検査 TST-296 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `要る道具が無ければ不合格`
+      - 検査 TST-297 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `任意の道具が無くても合格（そう名指しする）`
+      - 検査 TST-298 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `**任意でも、在るのに下限を満たさなければ不合格**`
+      - 検査 TST-299 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `同梱の実装が欠けていれば不合格`
+      - 検査 TST-300 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `場所が分からなければ不合格`
+      - 検査 TST-301 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `**要求が無いことを満たしたと読まない**`
+      - 検査 TST-302 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `層の門は、場所が渡されないときは確かめられないと名指しする`
+      - 検査 TST-303 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `要求の表が無ければ rc=2 で止まる`
+      - 検査 TST-304 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `要求を全部満たせば合格`
+      - 検査 TST-1289 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `**node_modules が別の木への symlink か、lock の在る dir（plugin・cli）に無ければ不合格**`
+      - 検査 TST-1290 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh` `**connector SDK が組まれていなければ不合格**`
+    - PRM-54 myqm-ops の visible-english 自己試験の約束が成り立つ（未翻訳の英語は数え、名前は数えない）（AMATE）—— 変異 7 本
+      - 検査 TST-42 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh`
+      - 検査 TST-305 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh` `拾い方が違う`
+      - 検査 TST-306 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh` `名前を英語と数えた`
+      - 検査 TST-307 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh` `数え方が違う`
+      - 検査 TST-308 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh` `ブラウザの外で null でない`
     - PRM-264 入れ替えの後の点検は、DB に、並べて走らせてよいという印（proparallel = 's'）の付いた plpgsql の関数のうち EXCEPTION を含む関数と、壊れた索引と作りかけの索引（NOT indisvalid OR NOT indisready）を探す SQL 文を持ち、本体の口（http://127.0.0.1:8080/healthz）、外から入る入口の口（http://127.0.0.1:8000/healthz）、公開の URL（https://qm-core.fly.dev/healthz）の、生きているかの問い合わせ（/healthz）を順に尋ね、入口の口の番号（PUBLIC_PORT）が無いと尋ねる先を決めずに失敗し、どれかが健康でない答えを返すと、そのアドレスと答えの番号（503 など）を名指して失敗する（上流）—— 変異 1 本
       - 検査 TST-1091 `test/postdeploy-smoke.test.ts` `deployed database smoke rejects the parallel exception-handler failure class`
       - 検査 TST-1092 `test/postdeploy-smoke.test.ts` `deployed database smoke rejects invalid or unready indexes`
@@ -4006,12 +4284,378 @@
       - 検査 TST-1102 `test/deployment-live-smoke-routes.test.ts` `live smoke keeps singleflight through client disconnect and cleanup`
       - 検査 TST-1103 `test/deployment-live-smoke-routes.test.ts` `live smoke fails when a newer build supersedes it mid-check and never returns raw errors`
   - **REQ-32 DB（データベース。AMATE では Postgres）の移行（DB の表の形を、新しい版に合わせて変える手順）を壊さない**（AMATE）
+    - PRM-5 木が固定した migration の checksum は書き換えず、足すだけにする（AMATE）—— 変異 3 本、升 GRD-7
+      - 検査 TST-5 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts`
+      - 検査 TST-98 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts` `a released migration's checksum is never edited or removed, only added to`
+      - 検査 TST-99 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts` `the ledger holds every migration the tree declares`
+      - 検査 TST-100 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts` `an edited and a removed migration are both caught`
   - **REQ-34 core の変更はパッチが持つ**（AMATE）
   - **REQ-35 上流の取り込み**（AMATE）
+    - PRM-26 sync.sh --check は、その同期で上流が足したか変えたすべてのテストファイルを動かす（AMATE）—— 変異 10 本
+      - 検査 TST-24 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh`
+      - 検査 TST-61 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `fork の形の src を読む上流の試験が走っていない`
+      - 検査 TST-62 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `src の外の file を読む試験を拾っていない`
+      - 検査 TST-63 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `fork の形の src を読む上流の試験が走っていない`
+      - 検査 TST-68 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `上流が足したか変えた試験の一部しか走らせていない、または数を出していない`
+      - 検査 TST-321 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `上流が触れた plugin の、fork だけが持つ試験を走らせていない`
+      - 検査 TST-348 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `DB の宛先が点検の回す試験に見えた`
+      - 検査 TST-357 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `約束の台帳が名指す web-ui の試験を回していない`
+      - 検査 TST-358 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `台帳を引けないのに黙った`
+      - 検査 TST-362 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `台帳の file が木に無いのに名指さない`
+      - 検査 TST-363 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `名指していない変数が点検の回す試験に見えた`
+      - 検査 TST-364 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `立っている Docker の変数が届かないか、立っていない変数が空で届いた`
+    - PRM-30 sync.sh は未観測の項目を名指し、その上に同期を始めない（AMATE）—— 変異 2 本
+      - 検査 TST-24 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh`
+      - 検査 TST-85 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `記録が見えないことを言わない`
+      - 検査 TST-86 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `点検が観測の借りを鳴らさない`
+      - 検査 TST-87 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `観測の借りがあるのに取り込みを始めた`
+    - PRM-46 myqm-ops の sync 自己試験の約束が成り立つ（merge、check、印、衝突、名指しの試験が在る）（AMATE）—— 変異 19 本
+      - 検査 TST-24 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh`
+      - 検査 TST-61 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `fork の形の src を読む上流の試験が走っていない`
+      - 検査 TST-62 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `src の外の file を読む試験を拾っていない`
+      - 検査 TST-68 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `上流が足したか変えた試験の一部しか走らせていない、または数を出していない`
+      - 検査 TST-86 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `点検が観測の借りを鳴らさない`
+      - 検査 TST-92 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `門の無い新しい環境変数を通した`
+      - 検査 TST-93 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `何も指さない承知の行を通した`
+      - 検査 TST-94 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `前の取り込みの承知が今回も効いた`
+      - 検査 TST-128 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `衝突なしの取り込みが`
+      - 検査 TST-129 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `merge の後に点検が走っていない`
+      - 検査 TST-130 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `枝が origin/main を含まない`
+      - 検査 TST-131 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `赤い点検が`
+      - 検査 TST-132 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `当たらない glob を緑と読んだ`
+      - 検査 TST-133 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `どの試験が赤いかを出していない`
+      - 検査 TST-134 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `赤の後の点検が走っていない`
+      - 検査 TST-135 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `衝突の印を見逃した`
+      - 検査 TST-136 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `区切りだけの解き残しを見逃した`
+      - 検査 TST-137 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `未追跡の file の印を見逃した`
+      - 検査 TST-138 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `見出しの下線で止まった`
+      - 検査 TST-139 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `観測を記録しても鳴りやまない`
+      - 検査 TST-140 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `解けていない衝突を見逃した`
+      - 検査 TST-141 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `衝突の後に点検を案内していない`
+      - 検査 TST-142 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `点検が名指す試験がこの木に無い`
+      - 検査 TST-143 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `承知した項目がまだ赤い`
+      - 検査 TST-144 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `lint か format:check の赤を通した`
+      - 検査 TST-145 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `衝突の後に merge が残っていないか、パッチの手順を案内した`
+    - PRM-49 myqm-ops の upstream-changes 自己試験の約束が成り立つ（新しい route と面が、それを足した commit つきで見つかる）（AMATE）—— 変異 8 本
+      - 検査 TST-38 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh`
+      - 検査 TST-179 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh` `rc=1`
+      - 検査 TST-180 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh` `1 行の経路を、それを足した commit つきで拾う`
+      - 検査 TST-181 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh` `**method と path が別の行に分かれた経路を、server/ の中でも拾う**`
+      - 検査 TST-182 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh` `**pathname === の形の経路を拾う**`
+      - 検査 TST-183 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh` `範囲で足された画面の file を、足した commit つきで拾う`
+      - 検査 TST-184 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh` `範囲の前から在る経路を新しいと読んだ`
+      - 検査 TST-185 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh` `commit が 4 本`
+    - PRM-50 myqm-ops の feature-list 自己試験の約束が成り立つ（すべての commit が 1 度だけ置かれ、新しい面と route がすべて触れられる）（AMATE）—— 変異 29 本
+      - 検査 TST-39 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh`
+      - 検査 TST-186 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `全 commit が 1 か所に振られ、面と経路に触れている。**唯一の緑**`
+      - 検査 TST-187 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `長い sha でも同じ commit と読む`
+      - 検査 TST-188 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `行末の空白と CRLF は外して判定する（正しい一覧を落とさない）`
+      - 検査 TST-189 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `commit を 1 本振り忘れた`
+      - 検査 TST-190 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `同じ commit を 2 つの項目に振った`
+      - 検査 TST-191 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**範囲に無い commit を根拠にした（書き間違いも含む）**`
+      - 検査 TST-192 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**先頭 8 字だけ本物の長い sha を本物と読まない**`
+      - 検査 TST-193 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `新しい面に触れていない`
+      - 検査 TST-194 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `新しい経路に触れていない`
+      - 検査 TST-195 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**前方が同じ別の経路（/v1/admin/spend-report）を、その経路に触れたと読まない**`
+      - 検査 TST-196 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**後ろが同じ別の経路（/x/v1/admin/spend）を、その経路に触れたと読まない**`
+      - 検査 TST-197 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `根拠の commit が無い主張`
+      - 検査 TST-198 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**場所と経路を、それを足していない commit の項目に付けた**`
+      - 検査 TST-199 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**全部をコードの塊に入れて、数えられる項目を 0 にした**`
+      - 検査 TST-200 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**「* 」の箇条も項目として根拠を要る**`
+      - 検査 TST-201 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**字下げした箇条も項目として根拠を要る**`
+      - 検査 TST-202 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `~~~ の塊も書式の外`
+      - 検査 TST-203 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `4 字下げのコードの塊も書式の外`
+      - 検査 TST-204 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `決めていない節に振った項目を通さない`
+      - 検査 TST-205 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**註は書式の外。画面に出ない項目を置かせない**`
+      - 検査 TST-206 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**項目の行末の註も書式の外。根拠を画面から隠させない**`
+      - 検査 TST-207 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `下線の見出しは節を取り違えるので通さない`
+      - 検査 TST-208 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `水平線も書式の外`
+      - 検査 TST-209 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**リンクの行き先に sha を隠させない**`
+      - 検査 TST-210 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**HTML の属性に sha を隠させない**`
+      - 検査 TST-211 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `途中の # 題は、画面では別の節に見えるので通さない`
+      - 検査 TST-212 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `**commit が 0 本の変化を緑と読まない**`
+      - 検査 TST-213 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `p_substring`
+      - 検査 TST-214 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `s_prefix`
+      - 検査 TST-215 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `n_noheading`
+      - 検査 TST-216 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `q_comment`
+      - 検査 TST-217 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `t_tailnote`
+      - 検査 TST-218 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `y_image`
+      - 検査 TST-219 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh` `変化の一覧が無いか空`
+    - PRM-308 myqm-ops の upstream-issues 自己試験の約束が成り立つ（前回読んでから変わった issue が、変わった内容と安全の印つきで並び、読んだ印は、良い読みの後に求めたときだけ動く）（AMATE）—— 変異 9 本
+      - 検査 TST-1283 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh`
+      - 検査 TST-1284 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh` `**印が無ければ rc=2 で止まる**`
+      - 検査 TST-1285 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh` `**印より前のコメントは数えない**`
+      - 検査 TST-1286 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh` `ラベルでも安全の印を付け`
+      - 検査 TST-1287 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh` `--mark で印を今に進める`
+      - 検査 TST-1288 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh` `**一覧を取れなければ rc=2 で、印を進めない**`
+      - 検査 TST-1292 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh` `**一度に引ける上限に届いたら止め、印を進めない**`
+      - 検査 TST-1293 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh` `**gh の標準エラーの警告を一覧に混ぜず、題の改行とタブで 1 件を割らない**`
+      - 検査 TST-1294 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh` `**初めての案内の命令は、そのまま打てて印を作る**`
+    - PRM-1014 myqm-ops の runtime-vulns 自己試験の約束が成り立つ（brew update の後、見える動いているプロセスが brew の Cellar から読み込んだすべての実行ファイルとライブラリは、由来の formula の stable と、revision と文字も含めて照らされ、違えばその pid つきで名指される。root の launchd の動いているサービスは、ラベルによらずそのプログラムが brew の Cellar に解決されるなら、lsof が示さないので測れないものとして名指される。start-all.sh が起こす形の node [options] src/index.ts として始めた動いているすべてのプロセス（core）で、その node が作業ディレクトリの .node-version と違うものは、ずれたものとして名指される。違うものがあれば、測れないものがなければ rc=1 で終わり、測れないものは、失敗した brew・lsof・launchctl・pgrep、services の節のない launchctl の答え、プログラムを読めないか空の root のサービス、brew が説明しない formula、実行ファイルを読めない core、作業ディレクトリを読めない core、作業ディレクトリに .node-version がないか node が版に答えない core を含め、道具自身の言葉で名指され、通さずに rc=2 で終わる）（AMATE）—— 変異 36 本
+      - 検査 TST-2702 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh`
+      - 検査 TST-2703 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**全部が新しければ rc=0 で、見張りの外の古いものは並べない**`
+      - 検査 TST-2704 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**最初に brew update を打つ**`
+      - 検査 TST-2705 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**brew の Cellar から動いている過程の formula を全部見て、Cellar の外の過程は数えない**`
+      - 検査 TST-2706 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**どの木で動く src/index.ts も core とみなし、その木の .node-version と比べ、その node の古さも見る**`
+      - 検査 TST-2707 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**動いている過程の版で比べ、新しい版が入っていても古い過程が動いていれば ✗ と rc=1**`
+      - 検査 TST-2708 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**core の node が .node-version と違えば、版がずれていると言い、その node が来た formula と比べる**`
+      - 検査 TST-2709 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**同じ major でも brew の stable と違えば ✗**`
+      - 検査 TST-2711 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**brew が stable を答えなければ rc=2 で、✓ にしない**`
+      - 検査 TST-2712 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**core の過程が無ければ rc=2 で、Node を測れなかったと言う**`
+      - 検査 TST-2713 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**brew update が失敗すれば rc=2 で、そう言う**`
+      - 検査 TST-2714 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**名指していない formula の過程も、brew の stable と違えば ✗ を 1 行だけ出す**`
+      - 検査 TST-2715 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**brew info が失敗すれば rc=2 で brew の言葉だけを添え、残りの formula は見る**`
+      - 検査 TST-2716 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**core の候補の作業 dir が読めなければ rc=2 で、黙って外さない**`
+      - 検査 TST-2717 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**Cellar の外の node で動く core は、.node-version とだけ比べる**`
+      - 検査 TST-2718 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**brew の formula から動いている過程が 1 つも無ければ rc=2**`
+      - 検査 TST-2719 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**同じ版でも formula の revision が古ければ ✗**`
+      - 検査 TST-2720 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**root の launchd で動く過程は、label の形を問わず program の実体が Cellar なら rc=2 で名指し、Cellar の外の過程と止まっている service は問わない**`
+      - 検査 TST-2721 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**lsof が実行 file を答えなければ rc=2 で、lsof の言葉を添える**`
+      - 検査 TST-2722 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**core の node が版を答えなければ rc=2 で、その言葉を添える**`
+      - 検査 TST-2723 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**pgrep が失敗すれば、過程が無いのと分けて rc=2**`
+      - 検査 TST-2724 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**brew info の答えが JSON でなければ rc=2**`
+      - 検査 TST-2728 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**動いている過程が読み込んだ library も、来た formula の stable と比べる**`
+      - 検査 TST-2729 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**Cellar の外の core の node も、.node-version と違えば ✗**`
+      - 検査 TST-2730 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**版は英字まで含めて brew の stable と突き合わせ、違えば上でも下でも ✗**`
+      - 検査 TST-2731 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**launchctl が system の service を答えなければ rc=2**`
+      - 検査 TST-2732 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**launchctl の答えに services の欄が無ければ、0 件と読まず rc=2**`
+      - 検査 TST-2733 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**root の service の program が引けなければ rc=2**`
+      - 検査 TST-2734 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**core の木に .node-version が無ければ rc=2 で、その道を言う**`
+      - 検査 TST-2735 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**src/index.ts を引数に持っていても node でない過程は core とみなさない**`
+      - 検査 TST-2740 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**lsof が実行 file を見せない core は外さず rc=2 で、測れなかったと言う**`
+      - 検査 TST-2741 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**root の service の program が空なら rc=2 で、program が無いと言う**`
+      - 検査 TST-2742 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**違うものと測れないものが両方あれば rc=2 で、違うものも名指す**`
+      - 検査 TST-2744 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**core の node の --version が版を答えなければ、ずれと言わず rc=2**`
+      - 検査 TST-2747 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**core が居ず、src/index.ts を引数に持つだけの node が居れば、core とみなさず rc=2**`
+      - 検査 TST-2748 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**作業 dir でない木の src/index.ts を走らせる node は、core とみなさない**`
+      - 検査 TST-2749 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**道具が理由を言わずに失敗しても、空の括弧でなく stderr なしと言う**`
+      - 検査 TST-2750 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**argv の途中に /node src/index.ts を持つ node でない過程は core とみなさない**`
+      - 検査 TST-2751 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**src/index.ts の後ろに引数が続く node は core とみなさない**`
+      - 検査 TST-2752 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**名が node で終わるだけの別の実行 file は core とみなさない**`
   - **REQ-36 上流が足した面を見張る**（AMATE）
+    - PRM-31 上流が足した、どの門も歩かない面は、この同期に限って確認済みとしない限り赤になる（AMATE）—— 変異 16 本
+      - 検査 TST-28 `deploy/layers/amate/test/new-surface.test.ts`
+      - 検査 TST-88 `deploy/layers/amate/test/new-surface.test.ts` `the list expires at the next sync: a line stamped with another base, or with none, vouches for nothing`
+      - 検査 TST-89 `deploy/layers/amate/test/new-surface.test.ts` `a line that names nothing new, names a watched item, repeats, or gives no reason is itself red`
+      - 検査 TST-90 `deploy/layers/amate/test/new-surface.test.ts` `each kind lists only what the new base added, names the gate that walks it, and leaves the rest unwatched`
+      - 検査 TST-91 `deploy/layers/amate/test/new-surface.test.ts` `on sync (12) the walk still sees what upstream added`
+      - 検査 TST-359 `deploy/layers/amate/test/new-surface.test.ts` `a gone name is watched only by a promise test that a mutation removing that name turns red, and that sync.sh --check runs; a test that merely spells it vouches for nothing`
+      - 検査 TST-360 `deploy/layers/amate/test/new-surface.test.ts` `the ledger's tests sync.sh --check runs are listed per place, and a ledger row whose file left the tree is named`
+      - 検査 TST-361 `deploy/layers/amate/test/new-surface.test.ts` `the files of the diff no kind walks are counted by declared kind, and a file no declaration covers is named`
+      - 検査 TST-1349 `deploy/layers/amate/test/new-surface.test.ts` `an environment variable read through a helper that takes its name as a string is new surface`
+      - 検査 TST-1350 `deploy/layers/amate/test/new-surface.test.ts` `the tree's environment variables read through a helper given the name as a string are all seen`
+      - 検査 TST-1355 `deploy/layers/amate/test/new-surface.test.ts` `core and cli/src are diffed apart`
+    - PRM-32 sync.sh --check は、見張りのない新しい面で失敗する（AMATE）—— 変異 1 本
+      - 検査 TST-24 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh`
+      - 検査 TST-92 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `門の無い新しい環境変数を通した`
+      - 検査 TST-93 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `何も指さない承知の行を通した`
+      - 検査 TST-94 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `前の取り込みの承知が今回も効いた`
+    - PRM-324 カタログが数えるすべての面（route、道具とその操作、画面、環境変数、接続、トリガー、見回り、プラグイン）は、現行の要件で名指されるか、未結合の一覧で待つ。カタログから消えた名前は赤になり、足場を失った歩きは、0 と数えずに失敗する（AMATE）—— 変異 67 本
+      - 検査 TST-1337 `deploy/layers/amate/test/surface-coverage.test.ts`
+      - 検査 TST-1338 `deploy/layers/amate/test/surface-coverage.test.ts` `every surface the catalog counts is named by a current requirement`
+      - 検査 TST-1339 `deploy/layers/amate/test/surface-coverage.test.ts` `every surface a requirement or the list names is in the catalog`
+      - 検査 TST-1341 `deploy/layers/amate/test/surface-coverage.test.ts` `each kind's count matches the recorded count`
+      - 検査 TST-1342 `deploy/layers/amate/test/surface-coverage.test.ts` `the walk reads every kind from a fixed small tree`
+      - 検査 TST-1343 `deploy/layers/amate/test/surface-coverage.test.ts` `name control`
+      - 検査 TST-1344 `deploy/layers/amate/test/surface-coverage.test.ts` `surface control`
+      - 検査 TST-1345 `deploy/layers/amate/test/surface-coverage.test.ts` `footing control: an anchor renamed, a source file gone, or an anchored list emptied is an error, never zero surfaces`
+      - 検査 TST-1346 `deploy/layers/amate/test/surface-coverage.test.ts` `naming control`
+      - 検査 TST-1347 `deploy/layers/amate/test/surface-coverage.test.ts` `count control`
+      - 検査 TST-1352 `deploy/layers/amate/test/surface-coverage.test.ts` `the gate and the sync check walk the same files`
+      - 検査 TST-1354 `deploy/layers/amate/test/surface-coverage.test.ts` `line control`
+      - 検査 TST-1473 `deploy/layers/amate/test/surface-coverage.test.ts` `read control`
+      - 検査 TST-1524 `deploy/layers/amate/test/surface-coverage.test.ts` `knob binding control`
+      - 検査 TST-1659 `deploy/layers/amate/test/surface-coverage.test.ts` `relay control`
+      - 検査 TST-1660 `deploy/layers/amate/test/surface-coverage.test.ts` `whole binding control`
+      - 検査 TST-1661 `deploy/layers/amate/test/surface-coverage.test.ts` `spawn helper control`
+      - 検査 TST-1665 `deploy/layers/amate/test/surface-coverage.test.ts` `plugin route control: a path compared`
+      - 検査 TST-1667 `deploy/layers/amate/test/surface-coverage.test.ts` `plugin route ledger`
+      - 検査 TST-1668 `deploy/layers/amate/test/surface-coverage.test.ts` `plugin relay control`
+    - PRM-345 面は事業の木の節に結ばれ、升や層に置かれた要件には結ばれず、升の行は、持つ操作によって、現行の事業の節が名指す面だけを、それぞれ 1 度ずつ名指す（AMATE）—— 変異 2 本
+      - 検査 TST-1440 `deploy/layers/amate/test/grids.test.ts` `every grid holds its axes and a full row of cells`
+      - 検査 TST-1456 `deploy/layers/amate/test/grids.test.ts`
+      - 検査 TST-1457 `deploy/layers/amate/test/grids.test.ts` `surface control`
+      - 検査 TST-1461 `deploy/layers/amate/test/requirements.test.ts` `placement control`
+      - 検査 TST-1523 `deploy/layers/amate/test/grids.test.ts` `knob row control`
+    - PRM-365 すべての外向きの口（ソースが呼ぶ host、依存するパッケージ、起こすバイナリ）は、文書の host と開発用の依存を除き、面として数えられ、事業の節に名指され、歩きが宛先を読めないものは数として報告される（AMATE）—— 変異 22 本
+      - 検査 TST-1338 `deploy/layers/amate/test/surface-coverage.test.ts` `every surface the catalog counts is named by a current requirement`
+      - 検査 TST-1341 `deploy/layers/amate/test/surface-coverage.test.ts` `each kind's count matches the recorded count`
+      - 検査 TST-1342 `deploy/layers/amate/test/surface-coverage.test.ts` `the walk reads every kind from a fixed small tree`
+      - 検査 TST-1345 `deploy/layers/amate/test/surface-coverage.test.ts` `footing control: an anchor renamed, a source file gone, or an anchored list emptied is an error, never zero surfaces`
+      - 検査 TST-1478 `deploy/layers/amate/test/surface-coverage.test.ts` `outbound control`
+      - 検査 TST-1479 `deploy/layers/amate/test/surface-coverage.test.ts`
+      - 検査 TST-1660 `deploy/layers/amate/test/surface-coverage.test.ts` `whole binding control`
+      - 検査 TST-1661 `deploy/layers/amate/test/surface-coverage.test.ts` `spawn helper control`
+    - PRM-366 身元を運ぶすべてのヘッダー（認証情報のヘッダー、または誰・どこ・誰の署名かを表す x- ヘッダー）は、ソースが読む・書く・外すどこでも面として数えられ、事業の節に名指され、歩きが名前を読めないヘッダーの読み書きは数として報告される（AMATE）—— 変異 9 本
+      - 検査 TST-1341 `deploy/layers/amate/test/surface-coverage.test.ts` `each kind's count matches the recorded count`
+      - 検査 TST-1342 `deploy/layers/amate/test/surface-coverage.test.ts` `the walk reads every kind from a fixed small tree`
+      - 検査 TST-1480 `deploy/layers/amate/test/surface-coverage.test.ts` `identity name control`
+      - 検査 TST-1481 `deploy/layers/amate/test/surface-coverage.test.ts` `header control`
+      - 検査 TST-1482 `deploy/layers/amate/test/surface-coverage.test.ts`
+    - PRM-374 管理者やユーザーが配備なしで回すすべての摘み（各機能旗、各管理者設定、ユーザーのモデルアカウントと接続する鍵の種類）は、取りうる値（旗や真偽の設定ではオンかオフ、安全と共有の構え設定ではソースが挙げる構え）を持つ面として数えられ、要件ではなく摘みの升 GRD-9 の行に結ばれる。摘みの行が摘み以外の面を名指せるのは、本線の同じ行がすでにそうしていたときだけである。動いた足場、歩きが見つけられない定義、名前として読めない要素を持つ一覧・和・設定は、読めたものを数えずに歩きを止める（AMATE）—— 変異 10 本
+      - 検査 TST-1338 `deploy/layers/amate/test/surface-coverage.test.ts` `every surface the catalog counts is named by a current requirement`
+      - 検査 TST-1339 `deploy/layers/amate/test/surface-coverage.test.ts` `every surface a requirement or the list names is in the catalog`
+      - 検査 TST-1341 `deploy/layers/amate/test/surface-coverage.test.ts` `each kind's count matches the recorded count`
+      - 検査 TST-1342 `deploy/layers/amate/test/surface-coverage.test.ts` `the walk reads every kind from a fixed small tree`
+      - 検査 TST-1345 `deploy/layers/amate/test/surface-coverage.test.ts` `footing control: an anchor renamed, a source file gone, or an anchored list emptied is an error, never zero surfaces`
+      - 検査 TST-1440 `deploy/layers/amate/test/grids.test.ts` `every grid holds its axes and a full row of cells`
+      - 検査 TST-1442 `deploy/layers/amate/test/grids.test.ts` `the derived unsettled only shrinks`
+      - 検査 TST-1523 `deploy/layers/amate/test/grids.test.ts` `knob row control`
+      - 検査 TST-1524 `deploy/layers/amate/test/surface-coverage.test.ts` `knob binding control`
+      - 検査 TST-1526 `deploy/layers/amate/test/surface-coverage.test.ts`
+      - 検査 TST-1527 `deploy/layers/amate/test/surface-coverage.test.ts` `knob value control`
+      - 検査 TST-1530 `deploy/layers/amate/test/grids.test.ts` `knob ledger control`
+    - PRM-414 現行の要件が結ぶすべての面は、環境変数を除き、grids.json のどれかの升の行の surfaces に名指されるか、升にない一覧で待ち、その一覧の行のうち、カタログが持たないもの、升の行が名指すもの、2 度載るものは赤になる（AMATE）—— 変異 8 本
+      - 検査 TST-1654 `deploy/layers/amate/test/surface-coverage.test.ts` `every surface a current requirement binds, other than an environment variable, is named by a row of some grid`
+      - 検査 TST-1655 `deploy/layers/amate/test/surface-coverage.test.ts` `every line on the ungridded list is a surface a current requirement binds`
+      - 検査 TST-1657 `deploy/layers/amate/test/surface-coverage.test.ts` `grid naming control`
+      - 検査 TST-1658 `deploy/layers/amate/test/surface-coverage.test.ts`
+      - 検査 TST-1659 `deploy/layers/amate/test/surface-coverage.test.ts` `relay control`
+    - PRM-1488 AMATE が足していた行が上流の取り込みで消えると、取り込みの点検がその行をファイル名と並べて一覧に出し、ほかのファイルへ移った行は区別して出す（AMATE）—— 変異 3 本
+      - 検査 TST-3625 `deploy/layers/amate/test/fork-lines-lost.test.ts`
+      - 検査 TST-3626 `deploy/layers/amate/test/fork-lines-lost.test.ts` `the lines our fork added and the merge dropped are listed, and the ones it kept, moved or never owned are told apart`
+      - 検査 TST-3627 `deploy/layers/amate/test/fork-lines-lost.test.ts` `a deleted file loses every line our fork added, and a line another file already had is not a move`
+      - 検査 TST-3628 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `消えた fork の行の表が違う`
+    - PRM-1489 AMATE の版と上流の版のどちらにもあった試験が取り込みの後に消えていると、取り込みの点検がその試験の名前をファイル名と並べて一覧に出し、ほかのファイルへ移っただけの試験は出さない（AMATE）—— 変異 2 本
+      - 検査 TST-3629 `deploy/layers/amate/test/fork-lines-lost.test.ts`
+      - 検査 TST-3630 `deploy/layers/amate/test/fork-lines-lost.test.ts` `a test our fork and upstream both had and the merge dropped is listed by name, and one that moved, was renamed on one side or left with upstream is not`
+      - 検査 TST-3631 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh` `両方の版にあったのに消えた試験の表が違う`
   - **REQ-37 門そのものが腐らない**（AMATE）
+    - PRM-7 テンプレートは、閉じタグを改行をまたいで開いたままにしない（AMATE）—— 変異 1 本
+      - 検査 TST-7 `deploy/layers/amate/test/template-closing-tags.test.ts`
+      - 検査 TST-49 `deploy/layers/amate/test/template-closing-tags.test.ts` `no template in the tree leaves a closing tag without its bracket`
+    - PRM-9 この層が約束した apps 領域の約束は、木にまだ残っている（AMATE）—— 変異 2 本
+      - 検査 TST-9 `deploy/layers/amate/test/apps-domain-promises.test.ts`
+      - 検査 TST-109 `deploy/layers/amate/test/apps-domain-promises.test.ts` `the apps domain promises this layer made are still in the tree`
+    - PRM-27 変異表は、runner が読むより前に腐らない（AMATE）—— 変異 2 本
+      - 検査 TST-25 `deploy/layers/amate/test/mutation-table.test.ts`
+      - 検査 TST-110 `deploy/layers/amate/test/mutation-table.test.ts` `every mutation target still finds its text exactly once`
+      - 検査 TST-111 `deploy/layers/amate/test/mutation-table.test.ts` `every runner is used by a target`
+    - PRM-28 配線が省く任意の依存は、一覧に載った決めであり、その一覧は減る一方である（AMATE）—— 変異 3 本
+      - 検査 TST-26 `deploy/layers/amate/test/optional-deps-wired.test.ts`
+      - 検査 TST-78 `deploy/layers/amate/test/optional-deps-wired.test.ts` `every optional dependency field src/wiring.ts and src/start.ts construct is passed at every site, or is on the list that can only shrink`
+    - PRM-47 myqm-ops の gate 自己試験の約束が成り立つ（完全に緑の check-all だけが通り、断られた実行は rc=3 のまま）（AMATE）—— 変異 17 本
+      - 検査 TST-36 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh`
+      - 検査 TST-146 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `全部走って通った。**唯一の緑**`
+      - 検査 TST-147 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `SKIPPED が 1 本。**check-all.sh 自身は rc=0 を返す**`
+      - 検査 TST-148 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `**名前欄が長い SKIPPED を取り落とさない**`
+      - 検査 TST-149 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `ok, but が 1 本。中で一部を飛ばしている`
+      - 検査 TST-150 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `**名指しが違えば通らない**`
+      - 検査 TST-151 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `名指しが空なら通らない`
+      - 検査 TST-152 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `理由を名指しすれば通る`
+      - 検査 TST-153 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `GATE_ALLOW_PARTIAL=1 なら丸ごと通る`
+      - 検査 TST-154 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `NOT RUN の行だけで赤。check-all.sh の rc が 0 でも`
+      - 検査 TST-155 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `FAILED の行だけで赤。check-all.sh の rc が 0 でも`
+      - 検査 TST-156 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `行は全部緑だが rc=1。台帳が数を出せていない等`
+      - 検査 TST-157 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `行が 0 本で rc=0。**形が変わったのを緑と読まない**`
+      - 検査 TST-158 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `**走らせられなかったことを 1 に畳まない**（畳むと版を永久に締め出す）`
+      - 検査 TST-159 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `1 行も出さず rc=3 のとき、出どころを名指しする`
+      - 検査 TST-160 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `**dir が無い場合も同じ扱い**（立っているかだけを見ない）`
+      - 検査 TST-161 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `3 にすると、毎 tick 全 root の npm ci を永久に繰り返す`
+      - 検査 TST-162 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh` `**この対照は「試験 0 本」の枝に入っていない**:`
+    - PRM-60 要件の木と約束の地図は JSON の台帳から生成し、手で編集しない（AMATE）—— 変異 6 本
+      - 検査 TST-48 `deploy/layers/amate/test/requirements.test.ts`
+      - 検査 TST-317 `deploy/layers/amate/test/requirements.test.ts` `the requirement tree and the README promise map are generated from the JSON`
+      - 検査 TST-318 `deploy/layers/amate/test/requirements.test.ts` `each requirement hangs from one level up`
+      - 検査 TST-319 `deploy/layers/amate/test/requirements.test.ts` `each promise belongs to a requirement`
+      - 検査 TST-320 `deploy/layers/amate/test/requirements.test.ts` `each test is a tracked file`
+    - PRM-343 升の台帳のすべての升は、各判定が何を意味するかを述べ、すべての行のすべての欄にセルを持つ。事業の木から引いた行は、横断の章の外にある現行の節を名指す。すべてのセルの根拠は、木がまだ追う file の中の、表を読んだ commit での行の範囲であり、それが名指すすべての約束は現行である。許か断のセルは file:line か約束に、働き無しのセルはそのどちらかか理由の語に裏づけられる。升と要件から導いた、未確かめのセルと、事業の節が名指すが升の行は名指さない面は、本線が同じ形で導くものを超えない。したがって、セルが未確定でなくなるのは裏づけのある判定によるときだけで、面が外れるのは、升の行がそれを名指すか、どの事業の節ももうそれを名指さないときだけである。本線が持つセルは 1 つも消えない（AMATE）—— 変異 20 本
+      - 検査 TST-1439 `deploy/layers/amate/test/grids.test.ts`
+      - 検査 TST-1440 `deploy/layers/amate/test/grids.test.ts` `every grid holds its axes and a full row of cells`
+      - 検査 TST-1442 `deploy/layers/amate/test/grids.test.ts` `the derived unsettled only shrinks`
+      - 検査 TST-1443 `deploy/layers/amate/test/grids.test.ts` `shape control`
+      - 検査 TST-1444 `deploy/layers/amate/test/grids.test.ts` `column control`
+      - 検査 TST-1445 `deploy/layers/amate/test/grids.test.ts` `verdict control`
+      - 検査 TST-1446 `deploy/layers/amate/test/grids.test.ts` `evidence control`
+      - 検査 TST-1447 `deploy/layers/amate/test/grids.test.ts` `promise control`
+      - 検査 TST-1448 `deploy/layers/amate/test/grids.test.ts` `node control`
+      - 検査 TST-1449 `deploy/layers/amate/test/grids.test.ts` `axis control`
+      - 検査 TST-1450 `deploy/layers/amate/test/grids.test.ts` `shrink control`
+      - 検査 TST-1452 `deploy/layers/amate/test/grids.test.ts` `rows control`
+      - 検査 TST-1462 `deploy/layers/amate/test/grids.test.ts` `range control`
+      - 検査 TST-1463 `deploy/layers/amate/test/grids.test.ts` `settle control`
+      - 検査 TST-1492 `deploy/layers/amate/test/grids.test.ts` `unsettled door control`
+      - 検査 TST-1518 `deploy/layers/amate/test/grids.test.ts` `branch control`
+      - 検査 TST-1522 `deploy/layers/amate/test/grids.test.ts` `walk control`
+      - 検査 TST-1669 `deploy/layers/amate/test/grids.test.ts` `plugin route rename control`
+    - PRM-346 すべての要件は、事業の木か、grids.json が持つ升か、層のどれかに置かれ、事業の節は事業の節の下にだけ、層の決まりは層の決まりの下にだけ掛かり、約束が属する升は、その要件が置かれた升と、その約束を引くセルを持つすべての升（それぞれ grids.json が持つもの）である（AMATE）—— 変異 7 本
+      - 検査 TST-1459 `deploy/layers/amate/test/requirements.test.ts`
+      - 検査 TST-1460 `deploy/layers/amate/test/requirements.test.ts` `every requirement sits in the business tree, a grid, or the layer`
+      - 検査 TST-1461 `deploy/layers/amate/test/requirements.test.ts` `placement control`
+      - 検査 TST-1474 `deploy/layers/amate/test/requirements.test.ts` `split control`
+    - PRM-347 myqm-ops の script やその自己試験のために親の殻が設定した摘み（MYQM_ で始まる名と、機械固有のものを除き既定値つきで読むほかのすべての名）は、層の試験が起こす子に届かず、層の試験が起こす git 以外のすべての子は、試験が選んだ環境を得るので、MYQM_RETRY=1 でやり直したカナリアは、最初の試みと同じ自己試験を走らせる（AMATE）—— 変異 8 本
+      - 検査 TST-1464 `deploy/layers/amate/test/layer-skills.test.ts` `no knob a parent shell set for the myqm-ops scripts or their self-tests reaches the self-tests, so a canary retried with MYQM_RETRY=1 cannot turn them red`
+      - 検査 TST-1465 `deploy/layers/amate/test/layer-skills.test.ts`
+      - 検査 TST-1466 `deploy/layers/amate/test/layer-skills.test.ts` `every child a layer test starts, git aside, gets an environment the test chose, never the parent's whole`
+    - PRM-348 働き無しのセルで file:line や約束の代わりに理由の語を置けるのは、欄の当事者がまだ存在しえない「作る前」のときだけで、それ以外の働き無しのセルはすべて、file:line か約束に裏づけられるか、未確かめのままである。升の行が名指す面のうち、その行自身の節の下のどの事業の節も名指さないものは、行と面ごとに升と要件から導き、本線のものを超えない。本線にあるそのような行と面が外れるのは、行がその面を、それを名指す事業の節が下に付く節から名指すようになったとき、別の升の行がまだその面を名指すあいだに行がその面を名指さなくなったとき、どの事業の節ももうその面を名指さないときだけで、行が節を失うことや本線の節の祖先へ上がることでは外れない。本線のファイルの読みは、commit に無いファイルと、失敗した git とを、git の終了状態で見分け、その文言では見分けないので、これらの門はどの locale でも成り立つ（AMATE）—— 変異 6 本
+      - 検査 TST-1442 `deploy/layers/amate/test/grids.test.ts` `the derived unsettled only shrinks`
+      - 検査 TST-1467 `deploy/layers/amate/test/grids.test.ts`
+      - 検査 TST-1468 `deploy/layers/amate/test/grids.test.ts` `reason control`
+      - 検査 TST-1469 `deploy/layers/amate/test/grids.test.ts` `stray control`
+      - 検査 TST-1470 `deploy/layers/amate/test/grids.test.ts` `locale control`
+    - PRM-364 本線の台帳から導かれる約束と升のすべての組は、ここでも導かれ、組が消えるのは、その約束が現行でなくなるか、その升が台帳から消えるときだけである（AMATE）—— 変異 1 本
+      - 検査 TST-1475 `deploy/layers/amate/test/grids.test.ts` `no promise loses a grid against the mainline`
+      - 検査 TST-1476 `deploy/layers/amate/test/grids.test.ts` `pair control`
+      - 検査 TST-1477 `deploy/layers/amate/test/grids.test.ts`
+    - PRM-373 判定や振る舞いが摘みで決まる升のセルは、それを枝で述べる。最後の枝を除くすべての枝は、カタログが数える摘み（環境変数、機能旗、管理者設定、構え、ユーザー自身の設定）だけを when の欄に名指し、その摘みが取りうる文字列の値を 1 つずつ持ち、名指す面はカタログが持つものである。最後の枝は otherwise の枝であり、どの枝も前の枝に隠されない。各枝は自分の判定・根拠・文を持ち、カタログが持つ面だけを選び、セルの約束はセルに置く。升のすべての読み手（セルの検査、根拠の行、未確定のセル、約束の組）は、枝を 1 つの歩きで読む。したがって、未確かめのまま残る枝はそのセルを未確定のままにし、上流が外した面は、それを選ぶセルを赤にする（AMATE）—— 変異 9 本
+      - 検査 TST-1440 `deploy/layers/amate/test/grids.test.ts` `every grid holds its axes and a full row of cells`
+      - 検査 TST-1518 `deploy/layers/amate/test/grids.test.ts` `branch control`
+      - 検査 TST-1519 `deploy/layers/amate/test/grids.test.ts` `branch shape control`
+      - 検査 TST-1520 `deploy/layers/amate/test/grids.test.ts` `knob control`
+      - 検査 TST-1521 `deploy/layers/amate/test/grids.test.ts` `order control`
+      - 検査 TST-1522 `deploy/layers/amate/test/grids.test.ts` `walk control`
+      - 検査 TST-1525 `deploy/layers/amate/test/grids.test.ts`
+    - PRM-375 表が事実の欄と宣言した升の欄は、種類つきで、各セルに事実を置き、判定・約束・枝は決して置かない。事実とは、本番で見た値で、読んだ日と本番が走らせた commit を付けたもの（seen）か、コードが示す値で、表の commit で読んだ file:line を付けたもの（read）であり、引用した値はその行に現れる（quoted）。ほかの欄は、セルにもその枝にも事実を置かず、事実の欄は判定の意味を持たず、本線が判定したセルが事実に変わることはないので、事実を述べても判定は消えず、事実のセルは未確定と数えない。_ で始まる升台帳のキーは、読みが検査せずに捨てるので赤になる（AMATE）—— 変異 12 本
+      - 検査 TST-1440 `deploy/layers/amate/test/grids.test.ts` `every grid holds its axes and a full row of cells`
+      - 検査 TST-1442 `deploy/layers/amate/test/grids.test.ts` `the derived unsettled only shrinks`
+      - 検査 TST-1528 `deploy/layers/amate/test/grids.test.ts` `fact column control`
+      - 検査 TST-1529 `deploy/layers/amate/test/grids.test.ts`
+      - 検査 TST-1531 `deploy/layers/amate/test/grids.test.ts` `hidden key control`
+    - PRM-376 本線が同じ形で決めていなかった（未確かめだった、観測した値だった、本線に無かった、または別の枝が持っていた）升のセルを、枝が許・断・働き無しと決めたときは、cell-checks.jsonl に記録があり、枝のあるセルでは決めた枝ごとに 1 行ある。本線が持つ行は、形が変わったセルの枝の代わりにならない。各記録は決めたセルを名指し、手段（試験・読み・観測）、not_seen（見ないで残したものが無ければ空）、この枝が育った元の commit、確かめた人、分、日を持つので、どう確かめ何を見なかったかを言わずに判定を置くことはできない。本線が持つ記録は決して落とさず、JSON のオブジェクトでない行は読みを止め、記録は判定を持たない。判定を持つのは升だけである（AMATE）—— 変異 20 本
+      - 検査 TST-1532 `deploy/layers/amate/test/grids.test.ts` `every cell a branch decides where the mainline had not has a record`
+      - 検査 TST-1533 `deploy/layers/amate/test/grids.test.ts` `record control`
+      - 検査 TST-1534 `deploy/layers/amate/test/grids.test.ts` `record branch control`
+      - 検査 TST-1535 `deploy/layers/amate/test/grids.test.ts` `unrecorded control`
+      - 検査 TST-1536 `deploy/layers/amate/test/grids.test.ts` `record drop control`
+      - 検査 TST-1537 `deploy/layers/amate/test/grids.test.ts` `record read control`
+      - 検査 TST-1538 `deploy/layers/amate/test/grids.test.ts`
+      - 検査 TST-1539 `deploy/layers/amate/test/grids.test.ts` `record key control`
+    - PRM-404 コードが挙げるすべての画面（plugins/web-ui/src/shell-state.ts の web-ui の VIEWS と、plugins/web-ui/src/admin/sections.ts で管理画面の ADMIN_SECTIONS に続けて ADMIN_VIEWS が足す画面）は、画面メニューの升 GRD-11 のちょうど 1 行であり、その升の各行はちょうど 1 つの画面を名指し、その升の各表は 1 種類の画面を持ち、どの種類も 2 つの表にまたがらず、コードがもう挙げない画面の行は赤になる。カタログがどちらの種類の画面も挙げないときは、歩きは 0 行を読まずに止まる（AMATE）—— 変異 5 本
+      - 検査 TST-1605 `deploy/layers/amate/test/grids.test.ts` `every screen the web-ui's VIEWS and the admin's SECTIONS`
+      - 検査 TST-1607 `deploy/layers/amate/test/grids.test.ts` `screen control`
+      - 検査 TST-1609 `deploy/layers/amate/test/grids.test.ts`
+    - PRM-411 要件の木は、grids.json のすべての升を、grid-views.json が言うとおりに、行が持つ 2 つの軸に沿って畳んで示し、畳んだ表は升のすべてのセルをちょうど 1 度ずつ置くので、畳みがセルを隠すことはない（AMATE）—— 変異 25 本
+      - 検査 TST-1635 `deploy/layers/amate/test/grid-views.test.ts` `the folded tables place every cell of grids.json exactly once`
+      - 検査 TST-1636 `deploy/layers/amate/test/grid-views.test.ts` `every grid has a view, and every view names only the grid's own columns and verdicts`
+      - 検査 TST-1637 `deploy/layers/amate/test/grid-views.test.ts` `a column with a default lists only the rows that depart from it`
+      - 検査 TST-1638 `deploy/layers/amate/test/grid-views.test.ts` `a view that names a column the grid does not hold is a fault`
+      - 検査 TST-1639 `deploy/layers/amate/test/grid-views.test.ts` `a folded axis puts each row's cells under the column its second axis names`
+      - 検査 TST-1640 `deploy/layers/amate/test/grid-views.test.ts`
+      - 検査 TST-1641 `deploy/layers/amate/test/grid-views.test.ts` `a same-as column lists every row whose cell differs from the column it copies`
+      - 検査 TST-1646 `deploy/layers/amate/test/grid-views.test.ts` `a merged table puts the operations of one thing whose marks match on one line`
+      - 検査 TST-1647 `deploy/layers/amate/test/grid-views.test.ts` `a merged row needs two axes that make its name`
+      - 検査 TST-1649 `deploy/layers/amate/test/grid-views.test.ts` `a merged table merges along the two axes a row carries`
+    - PRM-412 権限の升 GRD-1 は、その構えの欄を名指し、column_meanings にその全欄が何かを述べる。構えの規則で読んだ表の構えのセルは、許・断・変わらない・未確かめのどれかを与え、働き無しは決して与えず、その文は判定で始まり、後ろに「（」か「。」が続くか、何も続かない。変わらないのセルは、decided_by に、同じ行の構えの欄のうち判定が許か断のものだけを 1 度ずつ名指し、decided_by を名指すのはそのようなセルだけである。読んだ表の構えのセルは枝を持たず、構えがすべて変わらないの行は赤になり、構えの欄は事実の欄にならない。構えを読むのは GRD-1 だけで、本線のすべての構えを保つ。GRD-1 の表のうち構えの規則でまだ読んでいないものは unrevised を true（決して false でなく）で持ち、本線に対して減る一方で、行は id と name で照らされ、構えのない本線は、その減る判定のために升のすべての行を未読と数える。構えの規則で未読として持っていた行は、決めた構えのセルごとに cell-checks に新しい記録があるときだけ読まれる（AMATE）—— 変異 25 本
+      - 検査 TST-1642 `deploy/layers/amate/test/grids.test.ts` `the permission grid keeps every stance of the mainline, and its tables not yet read under its stance rules only shrink against the mainline`
+      - 検査 TST-1643 `deploy/layers/amate/test/grids.test.ts` `stance control`
+      - 検査 TST-1644 `deploy/layers/amate/test/grids.test.ts` `meaning control`
+      - 検査 TST-1645 `deploy/layers/amate/test/grids.test.ts` `unrevised control`
+      - 検査 TST-1648 `deploy/layers/amate/test/grids.test.ts`
+    - PRM-413 grids.json の升で supported を設定したもの（これは常に true だけである）は、事実のセルを含むすべてのセルに support を持つ。support は問い合わせ窓口が読む文で、設定「X」と書く設定を除き、file・行・コードの識別子・内部の名を名指さず、セルに置いて枝には決して置かず、書いた元（セルの判定・値・文と、各枝の摘み・判定・値・文）のハッシュを of の欄に記録するので、support を書いた後に読みが変わったセルは、support がそこから書き直されるまで赤になる（AMATE）—— 変異 19 本
+      - 検査 TST-1440 `deploy/layers/amate/test/grids.test.ts` `every grid holds its axes and a full row of cells`
+      - 検査 TST-1652 `deploy/layers/amate/test/grids.test.ts`
+      - 検査 TST-1653 `deploy/layers/amate/test/grids.test.ts` `support control: every cell of a supported grid holds support, written for the cell as it reads now, through each branch, naming in Latin letters only the reader's words and the settings it lists, each a knob the catalog counts, while a grid not supported may hold none, and support sits on the cell, never on a branch`
+    - PRM-1013 route の呼び出し元の歩きは、fetch("/v1/stats", { headers: {}, signal }) を /v1/stats の GET の呼び出し元として数え、道の後のオブジェクトに fetch の選択肢でないキーを持つ postAssertion(config, "/v1/allowed", { purpose: "allowed" }) は、メソッドを決められない呼び出しとして一覧し、/v1/allowed の GET の呼び出し元としては決して数えない（AMATE）—— 変異 1 本
+      - 検査 TST-2699 `deploy/layers/amate/test/route-callers.test.ts` `caller body control: an object after the path that holds only fetch options means GET, and one that holds anything else is a request body, so the call's method is undecided`
+      - 検査 TST-2700 `deploy/layers/amate/test/route-callers.test.ts`
   - **REQ-198 src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える**（AMATE）
     - 適用 → REQ-31 版の入れ替え（新しい版の AMATE を起こし、古い版から仕事を引き継ぐこと）と観測
+    - PRM-1281 canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す試験の配備で、src が変わっていない版は、置き場 b の木に置き、入口を b に向け、a の木は古い版のまま残す（AMATE）—— 変異 2 本
+      - 検査 TST-3332 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh`
+      - 検査 TST-3333 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh` `src の変わらない版は空いている側 b に置いて起こし、入口を b に向ける（a の木は動かさない）`
+    - PRM-1282 canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す macOS の試験の配備で、src が変わった版は止める入れ替えに落ち、a の木を新しい版に動かして launchctl kickstart でその job を起こし直し、入口は a のまま、置き場 b は起こさない（AMATE）—— 変異 1 本
+      - 検査 TST-3332 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh`
+      - 検査 TST-3334 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh` `**src の変わる版は、いまの止める入れ替えに落とす**（a の木を入れ替えて再起動、b は起こさない）`
 
 ## 升（読むための畳んだ表）
 
@@ -4561,7 +5205,7 @@
 | アプリの公開と共有 | ○ / ○ / ○ / ○ / ○ | ○ / ○ / ○ / ○ / ○ | REQ-22 |
 | 群れ | ? / ○ / × / ? / ? | ○ / ○ / × / ○ / ? | REQ-42 |
 | 子の AI | ○ / ○ / ? / ○ / ? | ○ / ○ / ? / ○ / ? | REQ-42 |
-| 接続の鍵・キーチェーンの使用 | ? / ? / × / ? / ― | ? / ? / × / ? / ? | REQ-50 |
+| 接続の鍵・キーチェーンの使用 | ○ / ? / × / ○ / ― | ? / ? / × / ? / ? | REQ-50 |
 
 ### GRD-3 言葉
 
@@ -4569,12 +5213,12 @@
 
 | 行 | t() の訳 | 上流の英語の定数 | fork の日本語 | AI の生成 | 要件 |
 |---|---|---|---|---|---|
-| web-ui | ○ / ○ | ? / ? | ? / ? | × / × | REQ-42 |
-| 管理画面 | ○ / ○ | ? / ? | ? / ? | ○ / ○ | REQ-53 |
-| portal | ○ / ? | ? / ? | ? / ? | ? / ? | REQ-51 |
-| サインイン | ○ / ○ | ? / ? | ? / ? | ? / ? | REQ-51 |
-| Slack | ○ / ? | ? / ? | ? / ? | ? / ? | REQ-49 |
-| メール | ? / ? | ? / ? | ? / ? | ? / ? | REQ-51 |
+| web-ui | ○ / ○ | ? / ? | ― / ― | × / × | REQ-42 |
+| 管理画面 | ○ / ○ | ? / ? | ― / ― | ○ / ○ | REQ-53 |
+| portal | ○ / ? | ? / ? | ― / ― | ? / ? | REQ-51 |
+| サインイン | ○ / ○ | ? / ? | ― / ? | ? / ? | REQ-51 |
+| Slack | ○ / ? | ? / ? | ― / ― | ? / ? | REQ-49 |
+| メール | ? / ? | ? / ? | ― / ? | ? / ? | REQ-51 |
 | AI の文 | ○ / ○ | × / ? | ? / ? | ○ / ○ | REQ-42 |
 | 来客の画面 | ○ / ○ | （行が無い） | （行が無い） | （行が無い） | REQ-23 |
 
@@ -4616,14 +5260,13 @@
 
 | 列 | 既定 | 例外 |
 |---|---|---|
-| 通った | 既定は 残る | 22/63 |
+| 通った | 既定は 残る | 21/63 |
 | 断った | 既定は 残らない | 33/63 |
 | 失敗した | 既定は 残らない | 38/63 |
 
 例外の行:
 
 - 通った: ROW-321 A0 認可の門 → ?
-- 通った: ROW-324 K3 頼みの承認・断り（Slack） → ?
 - 通った: ROW-325 K4 頼みの期限切れ → ?
 - 通った: ROW-326 K5 鍵の取り出し → ?
 - 通った: ROW-327 K6 一度だけの鍵の使い切り → 残らない
@@ -4740,7 +5383,7 @@
 | MCP の資格 | ― | 生・本人・配備 | 生・?本人・配備 | ― | 生・本人・配備 | REQ-17 |
 | 配備の環境変数の鍵 | 配備・引数 | 生・配備・引数 | 届かない | 生・仲介・?許し・配備・引数 | 生・配備 | ― |
 | AI の口座の鍵 | 仲介・?許し・引数 | 生・?許し・本人・配備・?引数 | 届かない | 生・?仲介・?本人・?配備・?引数 | ?生・?仲介・?本人・?配備・?引数 | REQ-27 |
-| 仲介役の札 | 生・仲介・許し・本人・配備・?引数 | ?生・配備 | 届かない | 生・仲介・許し・本人・配備 | 生・配備・引数 | ― |
+| 仲介役の札 | 生・仲介・許し・本人・配備・?引数 | 生・配備 | 届かない | 生・仲介・許し・本人・配備 | 生・配備・引数 | ― |
 | 同意用の印（aud=oauth-consent） | （行が無い） | 生・配備 | （行が無い） | （行が無い） | （行が無い） | REQ-17 |
 
 名前が 2 つの軸のほかに札か注を持つ行:
@@ -4757,8 +5400,8 @@
 | Slack | 再・知・黙 | 知・?黙 | 再・黙 | 再・知・黙 | （行が無い） | （行が無い） | （行が無い） | REQ-49 |
 | Gmail・Google | 再・知・黙 | ?知・?黙 | 知・?黙 | ?再・知・?黙 | （行が無い） | （行が無い） | （行が無い） | REQ-2 |
 | Microsoft Graph | 知 | ?知・?黙 | 知・?黙 | ?再・知 | （行が無い） | （行が無い） | （行が無い） | REQ-3 |
-| Postgres | ?再・黙 | ?黙 | 再・?知・黙 | ?知・?黙 | （行が無い） | （行が無い） | （行が無い） | ― |
-| 作業場 | ?再・知・?黙 | ?知 | ?知・?黙 | ?知・?黙 | （行が無い） | （行が無い） | （行が無い） | REQ-43 |
+| Postgres | 再・黙 | ?黙 | 再・?知・黙 | ?知・?黙 | （行が無い） | （行が無い） | （行が無い） | ― |
+| 作業場 | 再・知・?黙 | ?知 | ?知・?黙 | ?知・?黙 | （行が無い） | （行が無い） | （行が無い） | REQ-43 |
 | MCP サーバ | 知・黙 | 知・黙 | 再・知・黙 | ?知・?黙 | （行が無い） | （行が無い） | （行が無い） | REQ-17 |
 | メールの送り手 | ?知・黙 | 知・黙 | ?黙 | 黙 | ?再・?知・?黙 | （行が無い） | （行が無い） | REQ-51・REQ-23 |
 | IdP | 再・知・黙 | ?黙 | ?知・?黙 | ?再・?知・?黙 | （行が無い） | （行が無い） | （行が無い） | REQ-51 |
@@ -4830,7 +5473,7 @@
 | ROW-488 P13 設定の保存（DurableMap） | ○ | ○ | × | ― |
 | ROW-490 P15 ファイルの記録 | ○ | ? | ○ | ― |
 | ROW-491 P16 アプリの記録 | ○ | ○ | × | ― |
-| ROW-493 P18 移行 | ○ | ? | ○ | ― |
+| ROW-493 P18 移行 | ○ | ○ | ○ | ― |
 | ROW-495 R2 記憶の取り込みの溜め | × | × | ○ | ― |
 | ROW-496 R3 設定の写し | × | ○ | × | ― |
 | ROW-498 R5 回の途中の表示 | × | × | ○ | ― |

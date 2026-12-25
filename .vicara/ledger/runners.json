@@ -1,5 +1,66 @@
 [
   {
+    "name": "layer:template-closing-tags",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/template-closing-tags.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.49
+  },
+  {
+    "name": "layer:credential-decision-audit",
+    "command": [
+      "node",
+      "scripts/run-pg-tests.mjs",
+      "--jobs",
+      "1",
+      "deploy/layers/amate/test/credential-decision-audit.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "requires": ["postgres"]
+  },
+  {
+    "name": "layer:route-auth",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/route-auth.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.45
+  },
+  {
     "name": "core:share-app",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/share-app.test.ts"],
     "timeout_s": 120,
@@ -58,6 +119,53 @@
     "whole_s": 0.22
   },
   {
+    "name": "myqm-ops:test_sync",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh"],
+    "timeout_s": 121,
+    "requires": ["curl"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": [
+      "NODE_TEST_CONTEXT",
+      "MYQM_DIR",
+      "MYQM_SYNC_BASE",
+      "MYQM_SYNC_BRANCH",
+      "MYQM_UPSTREAM_REMOTE",
+      "MYQM_UPSTREAM_REF",
+      "MYQM_LAYER_DIR",
+      "MYQM_MAINLINE"
+    ],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_observe",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh"],
+    "timeout_s": 120,
+    "requires": ["curl", "python3-http-server"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": [
+      "NODE_TEST_CONTEXT",
+      "MYQM_DIR",
+      "MYQM_LABEL",
+      "MYQM_STATE_DIR",
+      "MYQM_SELF_COPY",
+      "MYQM_SELF_ORIGIN",
+      "MYQM_MAINLINE",
+      "MYQM_GATE",
+      "MYQM_DRIFT"
+    ],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
     "name": "portal:app-only",
     "command": ["node", "--test", "--test-reporter=tap", "test/app-only.test.ts"],
     "timeout_s": 120,
@@ -86,6 +194,55 @@
     "whole_s": 0.24
   },
   {
+    "name": "layer:no-japanese",
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "LANG", "LC_ALL", "LC_CTYPE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.61
+  },
+  {
+    "name": "layer:boot-readiness",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/boot-readiness.test.ts"],
+    "timeout_s": 120,
+    "requires": ["curl", "python3"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 36.05,
+    "slice": {
+      "cmd": [
+        "node",
+        "-e",
+        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
+        "--",
+        "{{name}}"
+      ],
+      "run": [
+        "bash",
+        "-c",
+        "p=$(cat .ratchet-slice-pattern) && exec 'node' '--test' '--test-reporter=tap' --test-name-pattern=\"$p\" 'deploy/layers/amate/test/boot-readiness.test.ts'"
+      ],
+      "files": [".ratchet-slice-pattern"]
+    }
+  },
+  {
     "name": "core:browser-model",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/browser-model.test.ts"],
     "timeout_s": 120,
@@ -99,6 +256,225 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
+  },
+  {
+    "name": "layer:optional-deps-wired",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/optional-deps-wired.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 4.76,
+    "slice": {
+      "cmd": [
+        "node",
+        "-e",
+        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
+        "--",
+        "{{name}}"
+      ],
+      "run": [
+        "bash",
+        "-c",
+        "p=$(cat .ratchet-slice-pattern) && exec 'node' '--test' '--test-reporter=tap' --test-name-pattern=\"$p\" 'deploy/layers/amate/test/optional-deps-wired.test.ts'"
+      ],
+      "files": [".ratchet-slice-pattern"]
+    }
+  },
+  {
+    "name": "layer:fork-lines-lost",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/fork-lines-lost.test.ts"],
+    "timeout_s": 60,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "layer:new-surface",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/new-surface.test.ts"],
+    "timeout_s": 120,
+    "requires": ["upstream-remote"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 20.62,
+    "slice": {
+      "cmd": [
+        "node",
+        "-e",
+        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
+        "--",
+        "{{name}}"
+      ],
+      "run": [
+        "bash",
+        "-c",
+        "p=$(cat .ratchet-slice-pattern) && exec 'node' '--test' '--test-reporter=tap' --test-name-pattern=\"$p\" 'deploy/layers/amate/test/new-surface.test.ts'"
+      ],
+      "files": [".ratchet-slice-pattern"]
+    }
+  },
+  {
+    "name": "layer:surface-coverage",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/surface-coverage.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 13.93,
+    "slice": {
+      "cmd": [
+        "node",
+        "-e",
+        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
+        "--",
+        "{{name}}"
+      ],
+      "run": [
+        "bash",
+        "-c",
+        "p=$(cat .ratchet-slice-pattern) && exec 'node' '--test' '--test-reporter=tap' --test-name-pattern=\"$p\" 'deploy/layers/amate/test/surface-coverage.test.ts'"
+      ],
+      "files": [".ratchet-slice-pattern"]
+    }
+  },
+  {
+    "name": "layer:grids",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/grids.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 9.58,
+    "slice": {
+      "cmd": [
+        "node",
+        "-e",
+        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
+        "--",
+        "{{name}}"
+      ],
+      "run": [
+        "bash",
+        "-c",
+        "p=$(cat .ratchet-slice-pattern) && exec 'node' '--test' '--test-reporter=tap' --test-name-pattern=\"$p\" 'deploy/layers/amate/test/grids.test.ts'"
+      ],
+      "files": [".ratchet-slice-pattern"]
+    }
+  },
+  {
+    "name": "layer:grid-views",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/grid-views.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.26
+  },
+  {
+    "name": "layer:audit-call-path",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/audit-call-path.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.6
+  },
+  {
+    "name": "layer:audit-rows-survive",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/audit-rows-survive.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.41
+  },
+  {
+    "name": "layer:migration-checksum-ancestry",
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/migration-checksum-ancestry.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.59
+  },
+  {
+    "name": "layer:apps-domain-promises",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/apps-domain-promises.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.42
+  },
+  {
+    "name": "layer:mutation-table",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/mutation-table.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.98
   },
   {
     "name": "web-ui:i18n-source",
@@ -172,6 +548,167 @@
     "whole_s": 0.62
   },
   {
+    "name": "layer:translation-at-call-time",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/translation-at-call-time.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 1.12
+  },
+  {
+    "name": "layer:core-operator-copy-ja",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/core-operator-copy-ja.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.26
+  },
+  {
+    "name": "myqm-ops:test_gate",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh"],
+    "timeout_s": 120,
+    "requires": ["curl"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "MYQM_DIR", "MYQM_GATE_ALLOW", "GATE_ALLOW_PARTIAL", "CHECK_ALL"],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_upstream_changes",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh"],
+    "timeout_s": 120,
+    "requires": ["curl"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "MYQM_DIR"],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_feature_list",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh"],
+    "timeout_s": 120,
+    "requires": ["curl"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT"],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_preflight",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh"],
+    "timeout_s": 120,
+    "requires": ["curl"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "MYQM_DIR", "MYQM_LABEL", "MYQM_PLACE", "CHECK_ALL"],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_upstream_issues",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "MYQM_ISSUES_MARK"],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_runtime_vulns",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT"],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_visible_english",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh"],
+    "timeout_s": 120,
+    "requires": ["curl"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT"],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_canary",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh"],
+    "timeout_s": 794,
+    "requires": ["curl", "python3-http-server"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null",
+      "XDG_STATE_HOME": "${TMP}/xdg",
+      "RATCHET_STATE_DIR": "${TMP}/ratchet"
+    },
+    "unset_env": [
+      "NODE_TEST_CONTEXT",
+      "CI",
+      "QM_ALLOW_OVERLAP",
+      "MYQM_GATE",
+      "MYQM_GATE_SCOPE",
+      "MYQM_GATE_ALLOW",
+      "GATE_ALLOW_PARTIAL",
+      "MYQM_GATE_TESTS",
+      "MYQM_RETRY",
+      "MYQM_DRIFT",
+      "MYQM_MAINLINE",
+      "MYQM_REGISTRY_PROBE",
+      "MYQM_SELF_COPY",
+      "MYQM_SELF_DIR",
+      "MYQM_SELF_ORIGIN",
+      "MYQM_DIR",
+      "MYQM_STATE_DIR",
+      "MYQM_PROMISES",
+      "MYQM_LABEL",
+      "MYQM_DEADLINE"
+    ],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
     "name": "core:oauth-microsoft",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/oauth.test.ts"],
     "timeout_s": 120,
@@ -223,6 +760,41 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
+  },
+  {
+    "name": "layer:requirements",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/requirements.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 6.99,
+    "slice": {
+      "cmd": [
+        "node",
+        "-e",
+        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
+        "--",
+        "{{name}}"
+      ],
+      "run": [
+        "bash",
+        "-c",
+        "p=$(cat .ratchet-slice-pattern) && exec 'node' '--experimental-test-module-mocks' '--test' '--test-reporter=tap' --test-name-pattern=\"$p\" 'deploy/layers/amate/test/requirements.test.ts'"
+      ],
+      "files": [".ratchet-slice-pattern"]
+    }
   },
   {
     "name": "core:mail-broker",
@@ -1647,6 +2219,21 @@
     "requires": ["postgres"]
   },
   {
+    "name": "layer:layer-skills",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/layer-skills.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "MYQM_RUN_SELF_TESTS": "false"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 1.87
+  },
+  {
     "name": "core:deploy-app-shell",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/deploy-app-shell.test.ts"],
     "timeout_s": 180,
@@ -1921,6 +2508,104 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "whole_s": 2.74
+  },
+  {
+    "name": "layer:setting-defaults",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-defaults.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.4
+  },
+  {
+    "name": "layer:setting-effects",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-effects.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.4
+  },
+  {
+    "name": "layer:setting-auth-config",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-auth-config.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.26
+  },
+  {
+    "name": "layer:setting-slack-config",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-slack-config.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.23
+  },
+  {
+    "name": "layer:setting-secret-gates",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-secret-gates.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.47
+  },
+  {
+    "name": "layer:setting-branding-overlap",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-branding-overlap.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.53
+  },
+  {
+    "name": "layer:setting-qm-config",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-qm-config.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.38
   },
   {
     "name": "auth:smtp",
@@ -4358,6 +5043,46 @@
     "select": null
   },
   {
+    "name": "layer:core-message-ja",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/core-message-ja.test.ts"
+    ],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.67
+  },
+  {
+    "name": "layer:pi-ai-claude-code-2280",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts"
+    ],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 1.01
+  },
+  {
     "name": "core:slack-delivery-outcomes",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/slack-delivery-outcomes.test.ts"],
     "timeout_s": 180,
@@ -5457,6 +6182,97 @@
     "select": null
   },
   {
+    "name": "layer:app-role",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "deploy/layers/amate/test/app-role.test.ts"],
+    "cwd": ".",
+    "timeout_s": 300,
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "requires": ["postgres"]
+  },
+  {
+    "name": "layer:route-callers",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/route-callers.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "layer:org-admin-cron",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/org-admin-cron.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "layer:persona-wildcard-cap",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/persona-wildcard-cap.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "layer:webhook-can-edit",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/webhook-can-edit.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
     "name": "core:web-person-audit",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/web-person-audit.test.ts"],
     "timeout_s": 120,
@@ -5555,6 +6371,25 @@
       "NODE_OPTIONS": "--test-reporter=tap"
     },
     "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "layer:push-device-audit",
+    "command": [
+      "node",
+      "--experimental-test-module-mocks",
+      "--test",
+      "--test-reporter=tap",
+      "deploy/layers/amate/test/push-device-audit.test.ts"
+    ],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
     "check_line": "^ *(ok|not ok) \\d+ - ",
     "done_line": "^# fail \\d+$",
     "select": null
@@ -5941,6 +6776,57 @@
       "NODE_OPTIONS": "--test-reporter=tap"
     },
     "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "myqm-ops:test_bluegreen",
+    "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh"],
+    "timeout_s": 300,
+    "requires": ["curl", "python3-http-server"],
+    "cwd": ".",
+    "env": {
+      "GIT_CONFIG_GLOBAL": "/dev/null",
+      "XDG_STATE_HOME": "${TMP}/xdg",
+      "RATCHET_STATE_DIR": "${TMP}/ratchet"
+    },
+    "unset_env": [
+      "NODE_TEST_CONTEXT",
+      "CI",
+      "QM_ALLOW_OVERLAP",
+      "MYQM_GATE",
+      "MYQM_GATE_SCOPE",
+      "MYQM_GATE_ALLOW",
+      "GATE_ALLOW_PARTIAL",
+      "MYQM_GATE_TESTS",
+      "MYQM_RETRY",
+      "MYQM_DRIFT",
+      "MYQM_MAINLINE",
+      "MYQM_REGISTRY_PROBE",
+      "MYQM_SELF_COPY",
+      "MYQM_SELF_DIR",
+      "MYQM_SELF_ORIGIN",
+      "MYQM_DIR",
+      "MYQM_STATE_DIR",
+      "MYQM_PROMISES",
+      "MYQM_LABEL",
+      "MYQM_DEADLINE"
+    ],
+    "check_line": "^ {0,2}(✓|✗) ",
+    "done_line": "^  判定: ",
+    "select": null
+  },
+  {
+    "name": "layer:expose",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/expose.test.ts"],
+    "timeout_s": 120,
+    "requires": ["curl"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
     "check_line": "^ *(ok|not ok) \\d+ - ",
     "done_line": "^# fail \\d+$",
     "select": null
@@ -6496,6 +7382,19 @@
     "select": null
   },
   {
+    "name": "layer:setting-deploy-env",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-deploy-env.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
     "name": "core:render-deploy-provider",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/render-deploy-provider.test.ts"],
     "timeout_s": 180,
@@ -6509,6 +7408,19 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
+  },
+  {
+    "name": "layer:setting-qm-config-reach",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-qm-config-reach.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
   },
   {
     "name": "cli:aws-desired-count",
@@ -6542,6 +7454,19 @@
     ],
     "timeout_s": 300,
     "cwd": "cli",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "layer:setting-cli-env",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-cli-env.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
     "env": {
       "NODE_ENV": "test"
     },
@@ -7221,6 +8146,19 @@
     "requires": ["postgres"]
   },
   {
+    "name": "layer:setting-text-values",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-text-values.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
     "name": "core:interactive-fast-mode",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/interactive-fast-mode.test.ts"],
     "timeout_s": 120,
@@ -7367,6 +8305,19 @@
     "command": ["node", "--test", "--test-reporter=tap", "test/apps-domain-host-cookie.test.ts"],
     "timeout_s": 180,
     "cwd": "plugins/portal",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "layer:setting-entry-values",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-entry-values.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
     "env": {
       "NODE_ENV": "test"
     },

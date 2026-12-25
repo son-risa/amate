@@ -8,7 +8,9 @@ import { gridsMarkdown, type GridView, type ViewGrid } from "./grid-views.ts";
 const LAYER = dirname(fileURLToPath(import.meta.url));
 const REPO = join(LAYER, "..", "..", "..");
 const DIR = join(REPO, ".vicara", "ledger");
+const README = join(LAYER, "README.md");
 const MD = join(DIR, "generated", "requirements.md");
+const MAP_HEADER = "| Promise | Gate | Mutations |";
 
 export type Level = "large" | "medium";
 export const CLOSED_REASONS = ["検査の道具の性質", "表示の文言だけ"] as const;
@@ -207,6 +209,22 @@ export function testsOf(ledger: Ledger, promise: string): string[] {
     .sort(byNumber);
 }
 
+export function holdingFile(ledger: Ledger, promise: string): string {
+  const files = testsOf(ledger, promise).filter((id) => ledger.tests[id]!.name === undefined);
+  if (files.length !== 1) throw new Error(`${promise} is held by ${files.length} test files, not one`);
+  return ledger.tests[files[0]!]!.file;
+}
+
+export function promiseMap(ledger: Ledger): string[] {
+  return Object.keys(ledger.promises)
+    .sort(byNumber)
+    .filter((id) => ledger.promises[id]!.origin === "amate" && ledger.promises[id]!.state === "current")
+    .map((id) => {
+      const p = ledger.promises[id]!;
+      return `| ${p.ja} | \`${holdingFile(ledger, id)}\` | ${mutationsOf(ledger, id).join(", ") || "none"} |`;
+    });
+}
+
 function appliedTo(ledger: Ledger, target: string): string[] {
   const lineage: string[] = [];
   for (let id = target; id; id = ledger.requirements[id]?.parent ?? "") lineage.push(id);
@@ -373,14 +391,28 @@ export function requirementsMarkdown(
   return `${out.join("\n")}\n`;
 }
 
+export function withMap(readme: string, rows: string[]): string {
+  const lines = readme.split("\n");
+  const start = lines.indexOf(MAP_HEADER);
+  if (start === -1) throw new Error("the promise map is gone from the layer README");
+  let end = start + 2;
+  while (lines[end]?.startsWith("| ")) end += 1;
+  return [...lines.slice(0, start + 2), ...rows, ...lines.slice(end)].join("\n");
+}
+
 function main(): number {
   const ledger = loadLedger();
   const md = requirementsMarkdown(ledger);
+  const readme = withMap(readFileSync(README, "utf8"), promiseMap(ledger));
   if (process.argv.includes("--write")) {
     writeFileSync(MD, md);
+    writeFileSync(README, readme);
     return 0;
   }
-  const stale = readFileSync(MD, "utf8") === md ? [] : [MD];
+  const stale = [
+    ...(readFileSync(MD, "utf8") === md ? [] : [MD]),
+    ...(readFileSync(README, "utf8") === readme ? [] : [README]),
+  ];
   for (const file of stale) process.stderr.write(`✗ 生成物が正本と食い違う: ${file}\n`);
   return stale.length ? 1 : 0;
 }

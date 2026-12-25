@@ -1,0 +1,8 @@
+bare-copy
+i18n-source
+ime-composition
+paste-text
+sign-out-source
+theme-import
+precompress-assets
+runtime-unavailable-copy

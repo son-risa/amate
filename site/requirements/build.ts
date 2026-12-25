@@ -23,7 +23,11 @@ const SITE_LINKS: [from: string, to: string][] = [
     "](https://github.com/son-risa/amate/blob/main/deploy/layers/amate/site/requirements/README.md)",
   ],
   ["](generated/", "]("],
-  ["[運用](operations.md)", "運用（公開版には含めない）"],
+  ["](../oidc-clients.md)", "](https://github.com/son-risa/amate/blob/main/deploy/layers/amate/oidc-clients.md)"],
+  [
+    "](../second-machine-bringup.md)",
+    "](https://github.com/son-risa/amate/blob/main/deploy/layers/amate/second-machine-bringup.md)",
+  ],
 ];
 
 function relink(text: string): string {
@@ -34,6 +38,7 @@ async function writeDocs(dir: string): Promise<void> {
   for (const [name, text] of Object.entries(await documents(loadSources()))) write(join(dir, name), relink(text));
   write(join(dir, "index.md"), relink(readFileSync(join(DOCS, "README.md"), "utf8")));
   write(join(dir, "glossary.md"), readFileSync(join(DOCS, "glossary.md"), "utf8"));
+  write(join(dir, "operations.md"), relink(readFileSync(join(DOCS, "operations.md"), "utf8")));
 }
 
 async function writePage(dir: string): Promise<void> {

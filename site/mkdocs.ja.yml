@@ -68,6 +68,7 @@ nav:
       - 文書の一覧: amate-docs.md
       - 概要と構成: amate/index.md
       - 構成と外部システムの図: amate/architecture.md
+      - 運用: amate/operations.md
       - 用語: amate/glossary.md
   - 要件:
       - 要件 7 覧: ../requirements/

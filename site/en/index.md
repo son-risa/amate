@@ -45,7 +45,7 @@ description: AMATE gives each person at a company an AI bot colleague, used from
     <li><strong>Acts with the person's own permissions:</strong> the AI bot uses the logins and permissions of the person who asked, and does nothing that person could not do.</li>
     <li><strong>Choose how far an approval reaches:</strong> when the AI bot asks for confirmation to use a tool, you can allow it once, for this conversation, or always (in some cases fewer of these are offered). Tools allowed always are listed under standing approvals in settings, and can be revoked at any time.</li>
     <li><strong>Runs on your own infrastructure:</strong> run it in your own cloud or on your own servers. Admins choose which AI models are available.</li>
-    <li><strong>Multi-tenant:</strong> one AMATE can serve several companies. Each company's data is separated in the database, so one company cannot see another's.</li>
+    <li><strong>Multi-tenant:</strong> one AMATE can serve several companies. Each company's data is separated in the database, with a rule that returns only the rows of the company that asked.</li>
     <li><strong>Audit records:</strong> when, who and what is recorded, so actions can be traced later.</li>
     <li><strong>Japanese interface:</strong> the user screens, admin screens, sign-in screens and error messages are in Japanese. Pressing Enter to confirm Japanese text input does not send the message by mistake.</li>
     <li><strong>Passkey sign-in:</strong> no passwords; people sign in with a fingerprint or face. <a href="https://docs.amate.ai/idp/">rust-idp</a> handles sign-in, and the web and the iPhone and Mac apps share the same entrance.</li>

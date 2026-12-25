@@ -1,0 +1,53 @@
+const NAMES = new Set(["AMATE", "Slack", "Claude Code", "Codex", "GitHub", "Google", "Google Gemini", "Gmail", "Microsoft", "esc"]);
+const NAME_SHAPES = [
+  /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/,
+  /^https?:\/\/\S+$/,
+  /^(Opus|Sonnet|Haiku|Fable)( \d+(\.\d+)?)?$/,
+  /^[\w-]+\.(ts|js|md|json|png|pdf|csv|txt)$/,
+];
+
+function englishOnly(text) {
+  return /[A-Za-z]{3,}/.test(text) && !/[぀-ヿ一-鿿]/.test(text);
+}
+
+function unexplainedEnglish(entries) {
+  const found = new Map();
+  for (const [where, raw] of entries) {
+    const text = raw.trim();
+    if (!text || !englishOnly(text) || NAMES.has(text) || NAME_SHAPES.some((shape) => shape.test(text))) continue;
+    const key = where ? `${where}: ${text}` : text;
+    found.set(key, (found.get(key) ?? 0) + 1);
+  }
+  return [...found.entries()].sort(([a], [b]) => a.localeCompare(b));
+}
+
+function visibleEntries(root) {
+  const entries = [];
+  const skip = (el) =>
+    el.closest(
+      "code, pre, bdi, script, style, [data-i18n-skip], .message-stack .assistant-body, .message-stack .user-row",
+    );
+  const walker = root.ownerDocument.createTreeWalker(root, 4);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const el = node.parentElement;
+    if (el && (el.checkVisibility?.() ?? true) && !skip(el)) entries.push(["", node.textContent ?? ""]);
+  }
+  for (const label of root.querySelectorAll(".message-stack .assistant-body .tool-row .tool-label:not(.session-message)")) {
+    if (!(label.checkVisibility?.() ?? true) || label.closest("[data-i18n-skip]")) continue;
+    const head = (label.textContent ?? "").split(" · ")[0];
+    if (/^[a-z0-9]+(?:[_.-]+[a-z0-9]+)+(?:\s|$)/.test(head.trim())) continue;
+    entries.push(["@tool-row", head]);
+  }
+  for (const el of root.querySelectorAll("[aria-label], [title], [placeholder]")) {
+    if (!(el.checkVisibility?.() ?? true) || skip(el)) continue;
+    for (const attr of ["aria-label", "title", "placeholder"]) {
+      const value = el.getAttribute(attr);
+      if (value) entries.push([`@${attr}`, value]);
+    }
+  }
+  return entries;
+}
+
+typeof document === "undefined"
+  ? null
+  : JSON.stringify({ path: location.pathname, english: unexplainedEnglish(visibleEntries(document.body)) });

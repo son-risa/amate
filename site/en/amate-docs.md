@@ -12,4 +12,4 @@
 The requirement pages are generated from the seven lists in [`deploy/layers/amate/six-lists/`](https://github.com/son-risa/amate/tree/main/deploy/layers/amate/six-lists). They are written in Japanese.
 
 - [Requirement lists](requirements/): the seven lists on one page
-- [Overview and structure](ja/amate/), [diagram of external systems](ja/amate/architecture/), [requirements](ja/amate/requirements/), [requirement details](ja/amate/details/), [glossary](ja/amate/glossary/)
+- [Overview and structure](ja/amate/), [diagram of external systems](ja/amate/architecture/), [requirements](ja/amate/requirements/), [requirement details](ja/amate/details/), [operations](ja/amate/operations/), [glossary](ja/amate/glossary/)

@@ -1326,7 +1326,6 @@
 {"cell": "ROW-430 実行の引数", "means": "読み", "not_seen": "走らせていない", "commit": "84d3a915761cee95ccdc4c6ee3c568535bd271fb", "by": "AI", "minutes": 2, "at": "2026-11-16"}
 {"cell": "ROW-431 配備全体の鍵", "means": "読み", "not_seen": "走らせていない", "commit": "84d3a915761cee95ccdc4c6ee3c568535bd271fb", "by": "AI", "minutes": 4, "at": "2026-11-16"}
 {"cell": "ROW-435 配備全体の鍵", "means": "読み", "not_seen": "走らせていない", "commit": "84d3a915761cee95ccdc4c6ee3c568535bd271fb", "by": "AI", "minutes": 5, "at": "2026-11-16"}
-{"cell": "ROW-435 実行の引数", "means": "読み", "not_seen": "走らせていない", "commit": "84d3a915761cee95ccdc4c6ee3c568535bd271fb", "by": "AI", "minutes": 4, "at": "2026-11-16"}
 {"cell": "ROW-295 ja を求めた人", "means": "読み", "not_seen": "門を走らせていない。走査は grep で 84d3a9157 の木だけ", "commit": "84d3a915761cee95ccdc4c6ee3c568535bd271fb", "by": "AI", "minutes": 4, "at": "2026-11-16"}
 {"cell": "ROW-496 再起動・配備の入れ替え", "means": "読み", "not_seen": "route が set の失敗を利用者にどう返すかは辿っていない", "commit": "84d3a915761cee95ccdc4c6ee3c568535bd271fb", "by": "AI", "minutes": 6, "at": "2026-11-16"}
 {"cell": "ROW-513 複数の台が同時に動く", "means": "読み", "not_seen": "model-runtime.ts:105 の pi-custom-models の一時 dir は回ごとでなく、消す所を辿っていない", "commit": "84d3a915761cee95ccdc4c6ee3c568535bd271fb", "by": "AI", "minutes": 4, "at": "2026-11-16"}

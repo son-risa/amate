@@ -49685,9 +49685,21 @@
                 "text": "本人の鍵をすべて使える（`:1713-1733`）。personal の許しの鍵も（`:1694`）。接続はメールも含めて使える（`:1738-1749`）。ownerConnections が付く（`:1897`）。頼み（ask）を出せる（`src/api/routes/keychain.ts:304`）。PRM-19、63"
               },
               "非公開チャンネル": {
-                "verdict": "未確かめ",
-                "promises": ["PRM-112", "PRM-113", "PRM-114", "PRM-115"],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "src/api/routes/composio.ts",
+                    "from": 72,
+                    "to": 86
+                  },
+                  {
+                    "file": "src/api/routes/keychain.ts",
+                    "from": 303,
+                    "to": 326
+                  }
+                ],
+                "promises": ["PRM-2", "PRM-112", "PRM-113", "PRM-114", "PRM-115"],
+                "text": "チャンネルの許しの鍵だけ（`:1694-1711`）。本人の鍵・接続・ownerConnections は無く、Composio は 403（`composio.ts:72-86`）。頼みは、頼む人と持ち主の両方がいて両方が社内なら出せる（`routes/keychain.ts:303-326`）。PRM-2、112〜115、117"
               },
               "公開チャンネル": {
                 "verdict": "許",
@@ -49697,7 +49709,7 @@
               },
               "グループ DM": {
                 "verdict": "許",
-                "promises": ["PRM-112", "PRM-113", "PRM-114", "PRM-115"],
+                "promises": ["PRM-2", "PRM-112", "PRM-113", "PRM-114", "PRM-115"],
                 "text": "非公開と同じ。印に privateScope が付く（`:1910-1915`）。PRM-115 かも",
                 "evidence": []
               },
@@ -49719,9 +49731,10 @@
                 "text": "(b) 鍵も接続も使えない（`:1692`・`:1739`）。印の口は鍵の取り次ぎのほか 403（`server.ts:47-57`）。"
               },
               "Web のプロジェクト": {
-                "verdict": "未確かめ",
-                "promises": ["PRM-112", "PRM-113", "PRM-114", "PRM-115"],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "許",
+                "promises": ["PRM-2", "PRM-112", "PRM-113", "PRM-114", "PRM-115"],
+                "text": "非公開と同じ（group の範囲）。PRM-2、112〜115、117（非公開と同じ）",
+                "evidence": []
               },
               "組織の範囲": {
                 "verdict": "働き無し",
@@ -49841,7 +49854,7 @@
                     "to": 76
                   }
                 ],
-                "promises": ["PRM-33", "PRM-34", "PRM-36", "PRM-37", "PRM-40", "PRM-361"],
+                "promises": ["PRM-33", "PRM-34", "PRM-36", "PRM-37", "PRM-39", "PRM-40", "PRM-361"],
                 "text": "合う。`t()`（`plugins/web-ui/src/i18n.ts:69-76`）、目録 2210 鍵、リテラルの `t()` の異なる鍵 1672 で目録に無いものは実質 0（係）。門 i18n-source・rendered-ja・i18n.test【確】。約束 PRM-33・34・36・37・39・40"
               },
               "en を求めた人": {
@@ -49883,14 +49896,27 @@
             "surfaces": ["plugin:web-ui"],
             "cells": {
               "ja を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "evidence": [
+                  {
+                    "file": "deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts",
+                    "from": 9,
+                    "to": 19
+                  },
+                  {
+                    "file": "deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts",
+                    "from": 51,
+                    "to": 62
+                  }
+                ],
+                "promises": ["PRM-8"],
+                "text": "働き無し。web-ui の出す source（`plugins/web-ui/src`・`*.html`・`server`）で、目録（`*i18n-ja.ts` と `plugins/web-ui/src/admin/i18n.ts`）の外に日本語 0 件（84d3a9157 を走査）。門 no-japanese-in-shipped-source（`deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts:9-19`・`:51-62`）【確】。約束 PRM-8"
               },
               "en を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "promises": ["PRM-8"],
+                "text": "働き無し（同じ）【確】。約束 PRM-8",
+                "evidence": []
               }
             }
           },
@@ -49994,8 +50020,9 @@
             "cells": {
               "ja を求めた人": {
                 "verdict": "未確かめ",
-                "promises": ["PRM-45"],
-                "text": "（公開版では覚え書きを省いた）"
+                "promises": ["PRM-43", "PRM-45"],
+                "text": "未確かめ（plugins/admin は上流 881fe45f9 に無く、admin は plugins/web-ui/src/admin にある。英語のままでよい 40 件が `plugins/web-ui/test/admin/untranslated-admin-copy.json` に在り、門 operator-data-i18n が読む。throw・alert・core の文を描く行は読み直していない。約束 PRM-43・45）",
+                "evidence": []
               },
               "en を求めた人": {
                 "verdict": "未確かめ",
@@ -50012,14 +50039,22 @@
             "surfaces": [],
             "cells": {
               "ja を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "evidence": [
+                  {
+                    "file": "deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts",
+                    "from": 10,
+                    "to": 10
+                  }
+                ],
+                "promises": ["PRM-8"],
+                "text": "働き無し。日本語は目録の file だけで、PRM-8 の門が免除する（`no-japanese-in-shipped-source.test.ts:10`）【確】。約束 PRM-8"
               },
               "en を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "promises": ["PRM-8"],
+                "text": "働き無し（同じ）【確】。約束 PRM-8",
+                "evidence": []
               }
             }
           },
@@ -50095,14 +50130,16 @@
             "surfaces": ["plugin:portal"],
             "cells": {
               "ja を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "promises": ["PRM-8"],
+                "text": "働き無し。目録の外に日本語 0 件【確】（係）。約束 PRM-8",
+                "evidence": []
               },
               "en を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "promises": ["PRM-8"],
+                "text": "働き無し（同じ）【確】。約束 PRM-8",
+                "evidence": []
               }
             }
           },
@@ -50221,9 +50258,10 @@
             "surfaces": ["plugin:auth"],
             "cells": {
               "ja を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "promises": ["PRM-8"],
+                "text": "働き無し。目録の外に日本語 0 件【確】（係）。約束 PRM-8",
+                "evidence": []
               },
               "en を求めた人": {
                 "verdict": "未確かめ",
@@ -50355,14 +50393,27 @@
             "requirement": "REQ-49",
             "cells": {
               "ja を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "evidence": [
+                  {
+                    "file": "src/config.ts",
+                    "from": 94,
+                    "to": 94
+                  },
+                  {
+                    "file": "src/slack/allow-from.ts",
+                    "from": 45,
+                    "to": 45
+                  }
+                ],
+                "promises": ["PRM-8"],
+                "text": "働き無し。`src/slack` に日本語 0 件（係）。ただし運用者の断りの 1 文 `SLACK_DENY_MESSAGE` は言語を分けない（`config.ts:94`、`allow-from.ts:45`）【確】（係）。約束 PRM-8"
               },
               "en を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "promises": ["PRM-8"],
+                "text": "働き無し（同じ）【確】。約束 PRM-8",
+                "evidence": []
               }
             }
           },
@@ -50449,9 +50500,10 @@
             "requirement": "REQ-51",
             "cells": {
               "ja を求めた人": {
-                "verdict": "未確かめ",
-                "promises": [],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "働き無し",
+                "promises": ["PRM-8"],
+                "text": "働き無し。core と plugins/auth のメールに目録の外の日本語 0 件【確】（係）。約束 PRM-8",
+                "evidence": []
               },
               "en を求めた人": {
                 "verdict": "未確かめ",
@@ -50867,9 +50919,26 @@
             "surfaces": ["route:POST /v1/keychain/approvals/:id"],
             "cells": {
               "通った": {
-                "verdict": "未確かめ",
-                "promises": ["PRM-112"],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "src/wiring.ts",
+                    "from": 2434,
+                    "to": 2434
+                  },
+                  {
+                    "file": "deploy/layers/amate/test/credential-decision-audit.test.ts",
+                    "from": 53,
+                    "to": 56
+                  },
+                  {
+                    "file": "deploy/layers/amate/test/credential-decision-audit.test.ts",
+                    "from": 76,
+                    "to": 76
+                  }
+                ],
+                "promises": ["PRM-2", "PRM-112"],
+                "text": "audit `keychain.grant.once`・`.standing`・`keychain.ask.decline`【推】（中は読めない。配線 `src/wiring.ts:2434`、層の試験 `credential-decision-audit.test.ts:53-56`・`:76`）。約束 PRM-2・112"
               },
               "断った": {
                 "verdict": "未確かめ",
@@ -60333,9 +60402,21 @@
             "axes": ["仲介役の札", "core"],
             "cells": {
               "生の値": {
-                "verdict": "未確かめ",
-                "promises": ["PRM-261"],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "src/core/orchestrator.ts",
+                    "from": 1847,
+                    "to": 1847
+                  },
+                  {
+                    "file": "src/core/orchestrator.ts",
+                    "from": 1996,
+                    "to": 2013
+                  }
+                ],
+                "promises": ["PRM-3", "PRM-261"],
+                "text": "使う。札は `capabilitySecret ?? signingSecret` で作る（`orchestrator.ts:1996-2013`）。期限は sandboxTokenExpiry で、0 なら期限無し（`orchestrator.ts:1847`）【確】。約束 PRM-3・261"
               },
               "仲介役を通す": {
                 "verdict": "断",
@@ -61845,9 +61926,41 @@
             "surfaces": ["dependency:pg"],
             "cells": {
               "再試行する": {
-                "verdict": "未確かめ",
-                "promises": ["PRM-268"],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "src/runs/worker.ts",
+                    "from": 323,
+                    "to": 330
+                  },
+                  {
+                    "file": "src/persistence/postgres-listener.ts",
+                    "from": 25,
+                    "to": 31
+                  },
+                  {
+                    "file": "src/persistence/postgres-listener.ts",
+                    "from": 95,
+                    "to": 99
+                  },
+                  {
+                    "file": "src/persistence/pg-pool.ts",
+                    "from": 551,
+                    "to": 588
+                  },
+                  {
+                    "file": "src/admin/postgres-audit-log.ts",
+                    "from": 79,
+                    "to": 91
+                  },
+                  {
+                    "file": "src/start.ts",
+                    "from": 30,
+                    "to": 30
+                  }
+                ],
+                "promises": ["PRM-25", "PRM-268"],
+                "text": "際限なし。run の claim は指数の待ち上限 5 秒（`worker.ts:323-330`）、LISTEN は 1 秒固定（`postgres-listener.ts:25-31`・`:95-99`）。query そのものは再試行しない（`pg-pool.ts:551-588`）、監査だけ 3 回（`postgres-audit-log.ts:79-91`）、起動時の移行は落ちる（`src/start.ts:30`）【確】。約束 PRM-25・268"
               },
               "人に知らせる": {
                 "verdict": "断",
@@ -62050,9 +62163,26 @@
             "requirement": "REQ-43",
             "cells": {
               "再試行する": {
-                "verdict": "未確かめ",
-                "promises": ["PRM-159"],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "許",
+                "evidence": [
+                  {
+                    "file": "src/sandbox/local-sandbox.ts",
+                    "from": 108,
+                    "to": 112
+                  },
+                  {
+                    "file": "src/sandbox/local-sandbox.ts",
+                    "from": 182,
+                    "to": 195
+                  },
+                  {
+                    "file": "src/sandbox/e2b-sandbox.ts",
+                    "from": 278,
+                    "to": 286
+                  }
+                ],
+                "promises": ["PRM-25", "PRM-159"],
+                "text": "有限。local は事前の確かめが「requires a running Docker daemon」を throw し次の呼び出しでやり直す（`local-sandbox.ts:108-112`）、exec の口の起動待ちは 30 秒まで（`:182-195`）、e2b は消えた作業場を 1 回作り直す（`e2b-sandbox.ts:278-286`）【確】。約束 PRM-25・159"
               },
               "人に知らせる": {
                 "verdict": "許",
@@ -63299,7 +63429,7 @@
               },
               "再起動・配備の入れ替え": {
                 "verdict": "未確かめ",
-                "promises": ["PRM-86"],
+                "promises": ["PRM-86", "PRM-4"],
                 "text": "（公開版では覚え書きを省いた）"
               },
               "同時の書き込み": {
@@ -63633,9 +63763,21 @@
                 ]
               },
               "再起動・配備の入れ替え": {
-                "verdict": "未確かめ",
-                "promises": ["PRM-257"],
-                "text": "（公開版では覚え書きを省いた）"
+                "verdict": "許",
+                "promises": ["PRM-5", "PRM-257"],
+                "text": "残る。checksum を照らす（`src/persistence/pg-pool.ts:264-267`・`:319-323`）【確】。約束 PRM-5・257",
+                "evidence": [
+                  {
+                    "file": "src/persistence/pg-pool.ts",
+                    "from": 264,
+                    "to": 267
+                  },
+                  {
+                    "file": "src/persistence/pg-pool.ts",
+                    "from": 319,
+                    "to": 323
+                  }
+                ]
               },
               "同時の書き込み": {
                 "verdict": "許",
