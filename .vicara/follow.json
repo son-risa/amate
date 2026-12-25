@@ -1,0 +1,10 @@
+{
+  "mode": "list",
+  "units": [
+    {
+      "code": "^(?:src/|cli/(?!test/)|db/(?:fork|migrations)/|scripts/|plugins/(?!.*/test/)|apps-seed/|skills-seed/|superserve/|deploy/(?!layers/)|deploy/layers/amate/(?!test/|docs/|six-lists/|.*/tests/))(?!.*\\.(?:test|d)\\.ts$).+\\.(?:ts|js|mjs|py|sh|sql|css)$",
+      "name": "$0",
+      "needs": { "promise": { "by": "targets" } }
+    }
+  ]
+}
