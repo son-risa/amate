@@ -10991,8 +10991,8 @@
     "settings": []
   },
   "PRM-1570": {
-    "name": "The portal asks core who a signed-in person is, and uses the answer for one minute without asking again. After that it asks core before using it. While core cannot answer, it goes on using the last answer, marked as old, until five minutes after core last confirmed it, and with no such answer it reports that it cannot tell who the person is. When core answers that it no longer accepts the person, the portal reports that at once and does not use the earlier answer. Requests for one person that arrive together after the minute ask core once",
-    "ja": "portal は、サインインした人が誰かを core に尋ね、その答えを 1 分のあいだ尋ね直さずに使う。その後は、使う前に core に尋ね直す。core が答えられないあいだは、最後の答えを、古い物という印を付けて、core が最後に確かめてから 5 分まで使い、使える答えが無ければ、誰か分からないと返す。core がその人をもう受け入れないと答えたら、すぐにそう返し、前の答えは使わない。1 分を過ぎた後に同じ人の求めが同時に来ても、core には 1 回だけ尋ねる",
+    "name": "The portal asks core who a signed-in person is, and uses the answer for one minute without asking again. After that it asks core before using it. While core cannot answer, it goes on using the last answer, marked as old, until five minutes after core last confirmed it, and with no such answer it reports that it cannot tell who the person is. When core answers that it no longer accepts the person, the portal reports that at once instead of the earlier answer. Requests for one person that arrive together after the minute ask core once",
+    "ja": "portal は、サインインした人が誰かを core に尋ね、その答えを 1 分のあいだ尋ね直さずに使う。その後は、使う前に core に尋ね直す。core が答えられないあいだは、最後の答えを、古い物という印を付けて、core が最後に確かめてから 5 分まで使い、使える答えが無ければ、誰か分からないと返す。core がその人をもう受け入れないと答えたら、前の答えの代わりに、すぐにそう返す。1 分を過ぎた後に同じ人の求めが同時に来ても、core には 1 回だけ尋ねる",
     "requirement": "REQ-416",
     "origin": "upstream",
     "state": "current",
@@ -11027,8 +11027,8 @@
     "settings": []
   },
   "PRM-1574": {
-    "name": "The portal refuses with 403 an invitation that is sent from another site or without an Origin header, and with 400 one that has no token or a token longer than 4,096 characters. None of these reaches core or signs anyone in",
-    "ja": "portal は、ほかのサイトから送られた招待と、Origin の見出しの無い招待を 403 で断り、合言葉の無い招待と、4,096 字より長い合言葉の招待を 400 で断る。どれも core に届かず、誰もサインインさせない",
+    "name": "The portal refuses with 403 an invitation that is sent from another site or without an Origin header, and with 400 one that has no token or, in a form of up to 8,192 bytes, a token longer than 4,096 characters. None of these reaches core or signs anyone in",
+    "ja": "portal は、ほかのサイトから送られた招待と、Origin の見出しの無い招待を 403 で断り、合言葉の無い招待と、8,192 バイトまでの本文で 4,096 字より長い合言葉を送る招待を 400 で断る。どれも core に届かず、誰もサインインさせない",
     "requirement": "REQ-109",
     "origin": "upstream",
     "state": "current",
@@ -11045,8 +11045,8 @@
     "settings": ["S-295"]
   },
   "PRM-1576": {
-    "name": "Without a sign-in, the portal passes to core the managed Slack installation (POST and DELETE), the managed Slack events (POST), the events of one persona's Slack app (POST) and the return from Slack's consent page with its query (GET), and hands back core's answer. The managed requests keep their authorization header and their body, and no browser cookie is passed on. Another method, or a longer path, on the managed addresses answers 404 and does not reach core, and a longer path on the app's events answers 401",
-    "ja": "サインインが無くても、portal は、管理された Slack の入れ込み（POST と DELETE）、管理された Slack の出来事（POST）、1 つのペルソナの Slack アプリの出来事（POST）、Slack の同意の頁からの戻り（GET、? の後ろも付けて）を core へ渡し、core の答えを返す。管理された求めは authorization の見出しと本文を保ち、ブラウザの cookie はどれにも渡さない。管理された住所への別のメソッドと、それより長い道は 404 で、core に届かない。アプリの出来事より長い道は 401 になる",
+    "name": "Without a sign-in, the portal passes to core the managed Slack installation (POST and DELETE), the managed Slack events (POST), the events of one persona's Slack app (POST) and the return from Slack's consent page with its query (GET), and hands back core's answer. The managed requests keep their authorization header and their body, and no browser cookie is passed on. Another method, or a longer path, on the managed addresses answers 404 and does not reach core, and a longer path on the app's events answers 401 to a request that does not ask for a page",
+    "ja": "サインインが無くても、portal は、管理された Slack の入れ込み（POST と DELETE）、管理された Slack の出来事（POST）、1 つのペルソナの Slack アプリの出来事（POST）、Slack の同意の頁からの戻り（GET、? の後ろも付けて）を core へ渡し、core の答えを返す。管理された求めは authorization の見出しと本文を保ち、ブラウザの cookie はどれにも渡さない。管理された住所への別のメソッドと、それより長い道は 404 で、core に届かない。アプリの出来事より長い道は、頁を求めるのでない求めなら 401 になる",
     "requirement": "REQ-405",
     "origin": "upstream",
     "state": "current",
@@ -11054,8 +11054,8 @@
     "settings": []
   },
   "PRM-1577": {
-    "name": "The portal accepts the sign-in link that `qm admin-login` makes for a configured administrator, until the expiry written in it. It refuses the link under another session secret or for another portal address. The link carries its token after #, not in the query, and two links for the same person carry different ids",
-    "ja": "`qm admin-login` が、設定にある管理者のために作るサインインのリンクを、portal は、リンクに書いた期限まで受け入れる。別の session の秘密では断り、別の portal の住所でも断る。合言葉はリンクの # の後ろに入り、? の後ろには入らない。同じ人のための 2 つのリンクは、違う番号を持つ",
+    "name": "The portal's check of the sign-in link that `qm admin-login` makes for a configured administrator passes a fresh link, and refuses it once the expiry written in it has come, under another session secret, or for another portal address. The link carries its token after #, not in the query, and two links for the same person carry different ids",
+    "ja": "`qm admin-login` が、設定にある管理者のために作るサインインのリンクについて、portal の確かめは、作ったばかりのリンクを通す。リンクに書いた期限が来たとき、別の session の秘密のとき、別の portal の住所のときは断る。合言葉はリンクの # の後ろに入り、? の後ろには入らない。同じ人のための 2 つのリンクは、違う番号を持つ",
     "requirement": "REQ-283",
     "origin": "upstream",
     "state": "current",
@@ -11081,8 +11081,8 @@
     "settings": []
   },
   "PRM-1580": {
-    "name": "`qm up` on Docker hands secrets to containers in a file that only its owner can read and that is gone when the command ends. The values of secrets, the database address and the password it makes for its own Postgres never appear among the arguments of the docker command, and that password is kept in a state file only its owner can read. A secret wins over a plain setting of the same name. A plugin without core access gets neither core's address nor the signing secret",
-    "ja": "Docker での `qm up` は、持ち主だけが読める file で秘密を箱に渡し、その file は命令が終わったときには消えている。秘密の値、DB の住所、自分の Postgres のために作った合言葉は、docker の命令の引数に出てこない。その合言葉は、持ち主だけが読める状態の file に残す。同じ名のふつうの設定があっても、秘密の値が勝つ。core を使わないプラグインには、core の住所も署名の秘密も渡さない",
+    "name": "`qm up` on Docker hands secrets to core and the plugins in a file that only its owner can read, and once their containers have been created that file is gone. The values of secrets, the database address and the password it makes for its own Postgres never appear among the arguments of the docker command, and that password is kept in a state file only its owner can read. A secret wins over a plain setting of the same name",
+    "ja": "Docker での `qm up` は、持ち主だけが読める file で秘密を core とプラグインに渡し、その箱ができた後には、その file は消えている。秘密の値、DB の住所、自分の Postgres のために作った合言葉は、docker の命令の引数に出てこない。その合言葉は、持ち主だけが読める状態の file に残す。同じ名のふつうの設定があっても、秘密の値が勝つ",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11117,8 +11117,8 @@
     "settings": []
   },
   "PRM-1584": {
-    "name": "`qm secrets push` on Fly stores nothing when a signing key is too short or when the app of that name is outside the configured Fly organization. When an app of that name exists in the organization but is not marked as this deployment's, it refuses, says so, and does not store CAPABILITY_SECRET there",
-    "ja": "Fly での `qm secrets push` は、署名の鍵が短すぎるとき、同じ名のアプリが設定した Fly の組織の外にあるときは、何も置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない",
+    "name": "`qm secrets push` on Fly calls Fly for nothing when a signing key is too short, and stores none of the deployment's secrets when an app of that name is outside the configured Fly organization. When an app of that name exists in the organization but is not marked as this deployment's, it refuses, says so, and does not store CAPABILITY_SECRET there",
+    "ja": "Fly での `qm secrets push` は、署名の鍵が短すぎるときは、Fly に何も頼まない。同じ名のアプリが設定した Fly の組織の外にあるときは、配備の秘密を 1 つも置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
