@@ -10755,7 +10755,7 @@
     "settings": []
   },
   "PRM-1544": {
-    "name": "The deployment tool's live conversation check passes only on a final reply that says success and names the same request and the same deployment. Blank heartbeats before it are accepted. A dropped connection, a cut-off reply and a refused one fail without a second request. When the final reply does not confirm success, the error leaves out the server's own message; when the connection drops, it leaves out the bearer token",
+    "name": "The deployment tool's live conversation check passes only on a final reply that says success and names the same request and the same deployment. Blank heartbeats before it are accepted. A dropped connection, a cut-off reply and a refused one fail without a second request. When the final reply does not say success, the error leaves out the server's own message; when the connection drops, it leaves out the bearer token",
     "ja": "配備の道具が本物の会話で行う点検は、最後の返事が成功と言い、頼んだ番号と配備の番号が同じときだけ合格にする。その前に届く空白は受ける。つながりが切れたとき、返事が途中で切れたとき、断りの返事のときは、頼み直さずに失敗とする。最後の返事が成功と言わないときの失敗の文にはサーバの文を出さず、つながりが切れたときの失敗の文には Bearer の鍵を出さない",
     "requirement": "REQ-139",
     "origin": "upstream",
@@ -10863,5 +10863,131 @@
     "operations": [],
     "settings": [],
     "closed": "検査の道具の性質"
+  },
+  "PRM-1556": {
+    "name": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output, and the conversation asks a person to release it. An approval for the session or for always is refused with the reason that it can only be released once. A one-time approval hands the saved output to the AI without running the command again, and gives nothing to a second conversation, which asks for its own approval",
+    "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1557": {
+    "name": "Under the auto security posture, when the screening of a command's output fails or runs out of time, the output is still handed back, marked as NOT security-screened, and the audit log holds both the failed screening and the fact that the output went through",
+    "ja": "安全の構えが auto のとき、命令の出力の選別が失敗しても時間切れになっても、出力は「選別していない」という印を付けて渡す。監査の記録には、選別が失敗したことと、出力を通したことの両方が残る",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1558": {
+    "name": "When a long output of a command is screened in pieces, each piece goes to the screening service with the text of the current request and with whether a person or an automation asked, and without the text of the earlier request. This holds for requests from the web, from Slack and from a swarm. The topic of the room and the name of a place the reply may go to are screened as well",
+    "ja": "命令の長い出力を分けて選別するとき、どの部分にも、いまの頼みの文と、頼んだのが人か自動かを付けて選別の係に送り、前の頼みの文は付けない。Web・Slack・AI の群れ（swarm）のどこから来た頼みでも同じ。部屋の話題と、返事の届け先の候補の名も選別する",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1559": {
+    "name": "The rule a shared copy's page sets for images allows only images written into the page, the app's own asset folders and the files of that shared copy. It does not allow the whole site or its API, and it keeps the path the app is installed under",
+    "ja": "共有の写しの頁が画像について決める規則は、頁に埋め込まれた画像、アプリの部品の置き場、その写しの file だけを許す。サイト全体と API は許さず、アプリを置いた道（/qm など）も保つ",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1560": {
+    "name": "Until the library that draws math or the one that colors code has loaded, math and code come out as escaped text. Until then the stand-in for the code library knows no language and accepts a language registration without an error",
+    "ja": "数式を描く部品やコードに色を付ける部品を読み込むまでは、数式とコードを、記号を無害にした文のまま出す。それまでのコードの部品の代わりは、どの言語も知らないと答え、言語の登録を受けても失敗しない",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1561": {
+    "name": "The preview of an HTML file opens in a frame that may run scripts and is given no other permission, and a preview the reader folded stays folded when it is drawn again",
+    "ja": "HTML の file の下見は、台本を動かすことだけを許した枠の中で開き、ほかの許しは与えない。読む人が畳んだ下見は、描き直しても畳んだままになる",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1562": {
+    "name": "A web approval card shows arguments named __proto__ or constructor as ordinary arguments, and they do not change how another request is read. A card does not offer a longer grant its call rules out, and a card for several calls offers only a one-time approval when the calls cover different things or do not say what they cover",
+    "ja": "Web の承認の札は、__proto__ や constructor という名の引数もふつうの引数として見せ、それでほかの頼みの読み方が変わることはない。札は、その呼び出しが認めない長い許しを出さない。いくつかの呼び出しをまとめた札は、許しの範囲が違うときと、範囲を名乗らないときには、1 回だけの承認しか出さない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1563": {
+    "name": "While a reply is streaming on the web, only an approval card whose call runs as soon as it is approved, and that does not hold up the conversation, can be decided. When the decision was handed to the running reply, that card goes away and another one stays",
+    "ja": "Web で返事が流れているあいだに決められる承認の札は、承認するとすぐに呼び出しが走り、会話を止めていない物だけ。決めた答えを走っている返事に渡したら、その札は消え、ほかの札は残る",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1564": {
+    "name": "Where the web screen follows a decision to its reply, it sends the decision by the id of the stored request, with its duration and with a new key each time. If the decision cannot be carried out it fails visibly. When the request is gone, the message says it is no longer available. When the server refuses or is waiting for another approval, the message is the reason it gave, or, for a wait without a reason, that another approval is waiting. The refusal that follows a declined request is not an error. Where the screen only sends the decision, a request that is gone is reported as gone, not as an error",
+    "ja": "Web の画面が、決めた答えの後の返事まで追うときは、しまってある頼みの番号で、長さと、毎回新しい鍵を付けて送る。実行できなければ、はっきり失敗にする。頼みがもう無ければ、使えなくなったと伝える。サーバが断ったときと、別の承認を待っているときは、サーバの返した理由を伝え、待っているのに理由が無ければ、別の承認を待っていると伝える。断った頼みに続く「断られた」という返事は失敗にしない。答えを送るだけのときは、頼みがもう無くても失敗にせず、「もう無い」と返す",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1565": {
+    "name": "On the web, once the decision on a credential request is accepted, its card stays away, even when the next refresh fails or a late answer still lists the request, and deciding it again sends nothing. When sending fails or the answer says the request is still pending, the card stays. In a conversation that is only being read, an approval for one time is sent to the credential's own address as one time",
+    "ja": "Web で鍵の頼みへの答えが受け付けられたら、次の読み直しが失敗しても、遅れて届いた一覧にその頼みがまだ載っていても、札は出てこず、もう一度決めても何も送らない。送るのに失敗したときと、まだ待っているという返事のときは、札が残る。読むだけの会話では、1 回だけの承認を、鍵の頼みの専用の住所へ 1 回だけとして送る",
+    "requirement": "REQ-74",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1566": {
+    "name": "A web approval card for several API calls names the request once, gives each call its own sentence, and repeats no argument that all the calls share. When the calls share one sentence it appears once, above what differs between them. The record of a declined call keeps its sentence and its arguments. A part of the request's path is shown decoded only when the decoded text still reads as the same path",
+    "ja": "いくつかの API の呼び出しをまとめた Web の承認の札は、頼みの名を 1 回だけ出し、呼び出しごとにその文を出し、全部に共通の引数はくり返さない。文が全部同じなら、文を 1 回だけ出し、違う所をその下に並べる。断った呼び出しの記録には、その文と引数が残る。頼みの道の一部を読める字に直して見せるのは、直しても同じ道として読めるときだけ",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1567": {
+    "name": "In a web chat, deciding a request again while its decision is being sent sends nothing more, and its card is gone once the reply continues. When sending fails, the card comes back with the error. A late answer about an earlier decision does not unlock the chat while a newer one is being sent. Approving a whole card sends one decision that names every call on it, one call can be approved on its own, and a conversation that is only being read sends each call separately. Cmd+Enter approves from the body of the page, but not from another field",
+    "ja": "Web の会話では、答えを送っている途中に同じ頼みをもう一度決めても、それ以上は送らない。返事が続き始めれば札は消えている。送るのに失敗したら、札が失敗の文と一緒に戻る。前の答えの遅い返事は、新しい答えを送っている会話の鍵を外さない。札をまるごと承認すると、全部の呼び出しを名指す答えを 1 つ送る。1 つだけ承認することもでき、読むだけの会話では 1 つずつ送る。Cmd+Enter は頁の本体から押せば承認になるが、ほかの入力欄からはならない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1568": {
+    "name": "While a web reply continues after an approval, a person can queue a message and steer the reply with it. After Stop is pressed, Send is back and a message can be queued before the stop is answered, and a stop that failed can be pressed again. If the reply pauses for another approval, that one can be decided, and if the reply fails, the message box opens again",
+    "ja": "承認の後に Web の返事が続いているあいだ、人は文を順番待ちに入れ、それで返事の向きを変えられる。停止を押すと「送る」が戻り、停止の答えが来る前でも文を順番待ちに入れられる。停止に失敗したら、もう一度押せる。返事がまた承認を待って止まれば、その頼みも決められる。返事が失敗したら、入力欄がまた使える",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1569": {
+    "name": "When the model a web chat was using has been deleted, the chat still shows the conversation, names the deleted model, and has no message box until the person picks another model. Picking one sends no message, and the next message uses the model picked",
+    "ja": "Web の会話で使っていたモデルが消されたときも、会話の中身は見え、消えたモデルの名が出る。人が別のモデルを選ぶまで、入力欄は出ない。選んだだけでは何も送らず、次の文は選んだモデルで送る",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
