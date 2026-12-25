@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 101（上流 23、AMATE 78）
+- L1 REQ-42 AI と会話する: 区分 15、約束 102（上流 23、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 4（上流 4、AMATE 0）
@@ -726,6 +726,9 @@
     - 検査 TST-3652 `test/reply-notice-audience.test.ts` `a reply notifies a person deactivated in the organization no longer, on the web or on their iPhone, and the active participant still`
     - 検査 TST-3653 `test/reply-notice-audience.test.ts` `a reply notifies a person deactivated on another instance no longer once the roster refresh window passes`
     - 検査 TST-3654 `test/reply-notice-audience.test.ts` `a reply in a group chat notifies a participant who is not a member of the group no longer, and the member still`
+  - PRM-1530 作業が終わるまで、1 時間より古い経過も消さない。待っている作業と動いている作業の経過は、別の台が古い経過を片づけても残る。終わった作業と失敗した作業の、1 時間より古い経過は片づける（AMATE）—— 変異 2 本
+    - 検査 TST-3767 `test/postgres-run-activity-store.test.ts`
+    - 検査 TST-3768 `test/postgres-run-activity-store.test.ts` `pg store: a run keeps activity older than an hour until it ends`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`

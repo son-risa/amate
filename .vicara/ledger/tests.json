@@ -14664,5 +14664,15 @@
     "name": "literal stdin executed by a shell and simple command variables stay inside the gate",
     "runner": "core:command-policy",
     "promises": ["PRM-1529"]
+  },
+  "TST-3767": {
+    "file": "test/postgres-run-activity-store.test.ts",
+    "promises": ["PRM-1530"]
+  },
+  "TST-3768": {
+    "file": "test/postgres-run-activity-store.test.ts",
+    "name": "pg store: a run keeps activity older than an hour until it ends",
+    "runner": "core:postgres-run-activity-store",
+    "promises": ["PRM-1530"]
   }
 }

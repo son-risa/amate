@@ -10602,5 +10602,14 @@
     "state": "current",
     "operations": [],
     "settings": ["S-578"]
+  },
+  "PRM-1530": {
+    "name": "While a run is pending or running, its recorded activity older than an hour is kept when another instance clears old activity; the activity of a done or failed run older than an hour is cleared",
+    "ja": "作業が終わるまで、1 時間より古い経過も消さない。待っている作業と動いている作業の経過は、別の台が古い経過を片づけても残る。終わった作業と失敗した作業の、1 時間より古い経過は片づける",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
