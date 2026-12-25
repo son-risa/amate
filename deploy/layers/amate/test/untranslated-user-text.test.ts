@@ -38,6 +38,10 @@ const FOR_THE_MODEL = new Map<string, string>([
     "the refusal an agent's capability call reads when an org admin asks it for private content outside the admin's own DM, read only by the model",
   ],
   [
+    "PRIVATE_THINGS_ELSEWHERE",
+    "the refusal an agent's capability call reads when an org admin changes a person's own things from a closed room, read only by the model",
+  ],
+  [
     "MAIL_BROKER_SESSION",
     "the mark on a credential line in the model's credential list for a brokered mail connection, read only by the model",
   ],

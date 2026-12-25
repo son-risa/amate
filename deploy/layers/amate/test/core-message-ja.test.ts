@@ -5,7 +5,7 @@ import { recordKey, routeFiles, shownMessages, translated } from "./core-message
 
 const ROUTE_FILE_FLOOR = 91;
 const SHOWN_FLOOR = 671;
-const UNTRANSLATED_CEILING = 263;
+const UNTRANSLATED_CEILING = 264;
 
 const recorded: string[] = JSON.parse(
   readFileSync(new URL("./core-messages-untranslated.json", import.meta.url), "utf8"),
