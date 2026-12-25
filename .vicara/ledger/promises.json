@@ -10989,5 +10989,149 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1570": {
+    "name": "The portal asks core who a signed-in person is, and uses the answer for one minute without asking again. After that it asks core before using it. While core cannot answer, it goes on using the last answer, marked as old, until five minutes after core last confirmed it, and with no such answer it reports that it cannot tell who the person is. When core answers that it no longer accepts the person, the portal reports that at once and does not use the earlier answer. Requests for one person that arrive together after the minute ask core once",
+    "ja": "portal は、サインインした人が誰かを core に尋ね、その答えを 1 分のあいだ尋ね直さずに使う。その後は、使う前に core に尋ね直す。core が答えられないあいだは、最後の答えを、古い物という印を付けて、core が最後に確かめてから 5 分まで使い、使える答えが無ければ、誰か分からないと返す。core がその人をもう受け入れないと答えたら、すぐにそう返し、前の答えは使わない。1 分を過ぎた後に同じ人の求めが同時に来ても、core には 1 回だけ尋ねる",
+    "requirement": "REQ-416",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-210"],
+    "settings": []
+  },
+  "PRM-1571": {
+    "name": "When one person is signed in to two tenants, the portal asks core who they are in each tenant separately, and does not use one tenant's answer in the other",
+    "ja": "同じ人が 2 つのテナントにサインインしているとき、portal は、その人が誰かをテナントごとに別々に core に尋ね、片方のテナントの答えをもう片方で使わない",
+    "requirement": "REQ-416",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-210"],
+    "settings": []
+  },
+  "PRM-1572": {
+    "name": "Opening an invitation link does not use the invitation and signs nobody in, even when the token is written in the query of the address. The page's script takes the token from the part of the address after #, removes that part from the address the browser keeps, shows the invited email address, and makes the accept button, which starts out disabled, work",
+    "ja": "招待のリンクを開いただけでは、招待は使われず、誰もサインインしない。住所の ? の後ろに合言葉が書いてあっても同じ。頁のスクリプトは、住所の # の後ろから合言葉を取り、ブラウザに残る住所からその部分を消し、招待された人のメールの住所を見せ、はじめは押せない「受ける」のボタンを押せるようにする",
+    "requirement": "REQ-109",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1573": {
+    "name": "When a person accepts an invitation, the portal asks core with a signed request, signs the person in with the email address and the tenant core answered, and clears the cookie for acting as someone else. When core refuses the invitation, the page says it is expired, revoked or already used, and when core fails or the connection drops, that sign-in is temporarily unavailable; neither signs anyone in",
+    "ja": "人が招待を受けると、portal は署名した求めで core に尋ね、core が答えたメールの住所とテナントでその人をサインインさせ、ほかの人として動くための cookie を消す。core が招待を断ったら、頁は「期限切れか、取り消されたか、もう使われた」と言い、core が失敗したか接続が切れたら「いまはサインインできない」と言う。どちらも誰もサインインさせない",
+    "requirement": "REQ-109",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-015"],
+    "settings": []
+  },
+  "PRM-1574": {
+    "name": "The portal refuses with 403 an invitation that is sent from another site or without an Origin header, and with 400 one that has no token or a token longer than 4,096 characters. None of these reaches core or signs anyone in",
+    "ja": "portal は、ほかのサイトから送られた招待と、Origin の見出しの無い招待を 403 で断り、合言葉の無い招待と、4,096 字より長い合言葉の招待を 400 で断る。どれも core に届かず、誰もサインインさせない",
+    "requirement": "REQ-109",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-015"],
+    "settings": []
+  },
+  "PRM-1575": {
+    "name": "With the development sign-in bypass on, a browser on the same machine is signed in as the development person the settings name, without an identity provider, and a sign-in from the sign-in page is sent to the audit log as a bypass with the address it came from. A session cookie the portal cannot open is replaced by one for that person before the request goes on. After signing out, a request that does not ask for a page answers 401 and goes no further, and opening the sign-in page removes the cookie that says the person signed out. Addresses that start with 127., ::1 and an IPv4 127. address written in IPv6 form count as the same machine; 192.168.1.10, in either form, and a missing address do not",
+    "ja": "開発用のサインインの省略を入れているとき、同じ機械のブラウザは、身元の確かめ役を通さずに、設定が名指す開発用の人としてサインインする。サインインの頁からのサインインは、省略した物として、来た所の住所と一緒に監査の記録へ送られる。portal が開けない session の cookie が付いた求めは、その人の cookie に入れ替えてから先へ渡す。サインアウトの後は、頁を求めるのでない求めは 401 になり、先へ進まない。サインインの頁を開くと、サインアウトしたことを表す cookie が消える。同じ機械と数えるのは、127. で始まる住所と ::1 と、IPv6 の形で書いた 127. の住所。192.168.1.10 はどちらの形でも数えず、住所が無いときも数えない",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-465"],
+    "settings": ["S-295"]
+  },
+  "PRM-1576": {
+    "name": "Without a sign-in, the portal passes to core the managed Slack installation (POST and DELETE), the managed Slack events (POST), the events of one persona's Slack app (POST) and the return from Slack's consent page with its query (GET), and hands back core's answer. The managed requests keep their authorization header and their body, and no browser cookie is passed on. Another method, or a longer path, on the managed addresses answers 404 and does not reach core, and a longer path on the app's events answers 401",
+    "ja": "サインインが無くても、portal は、管理された Slack の入れ込み（POST と DELETE）、管理された Slack の出来事（POST）、1 つのペルソナの Slack アプリの出来事（POST）、Slack の同意の頁からの戻り（GET、? の後ろも付けて）を core へ渡し、core の答えを返す。管理された求めは authorization の見出しと本文を保ち、ブラウザの cookie はどれにも渡さない。管理された住所への別のメソッドと、それより長い道は 404 で、core に届かない。アプリの出来事より長い道は 401 になる",
+    "requirement": "REQ-405",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-304", "A-305", "A-306", "A-551", "A-560"],
+    "settings": []
+  },
+  "PRM-1577": {
+    "name": "The portal accepts the sign-in link that `qm admin-login` makes for a configured administrator, until the expiry written in it. It refuses the link under another session secret or for another portal address. The link carries its token after #, not in the query, and two links for the same person carry different ids",
+    "ja": "`qm admin-login` が、設定にある管理者のために作るサインインのリンクを、portal は、リンクに書いた期限まで受け入れる。別の session の秘密では断り、別の portal の住所でも断る。合言葉はリンクの # の後ろに入り、? の後ろには入らない。同じ人のための 2 つのリンクは、違う番号を持つ",
+    "requirement": "REQ-283",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-452"],
+    "settings": []
+  },
+  "PRM-1578": {
+    "name": "`qm admin-login` makes a link only for an email address to which ADMIN_GRANTS gives org_admin. When it names several, the command refuses until --email picks one, whose capital letters and surrounding spaces do not matter. It refuses a session secret that is empty, blank, a placeholder or too short, and a public address that is not HTTPS or that carries a user name, a path or a query. HTTP is accepted for 127.0.0.1",
+    "ja": "`qm admin-login` は、ADMIN_GRANTS が org_admin を与えたメールの住所にだけリンクを作る。いくつも書いてあるときは、--email で 1 人を選ぶまで断る。選ぶときの大文字と前後の空白は気にしない。session の秘密が、空・空白だけ・仮の値・短すぎる物なら断り、公開の住所が、HTTPS でない物か、利用者名・道・? の後ろを持つ物なら断る。127.0.0.1 なら HTTP も受け入れる",
+    "requirement": "REQ-283",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1579": {
+    "name": "`qm admin-login` works from the deployment's config file and its .env, reading the secret and the administrators under the names the config gives them, or from environment variables alone. With the config file, its standard output does not contain the session secret. An email address that is no administrator, an option it does not know and an extra argument each make it fail and print nothing on standard output",
+    "ja": "`qm admin-login` は、配備の設定の file と .env から、秘密と管理者を設定が付けた名で読んで動き、環境変数だけでも動く。設定の file で動かしたとき、標準出力に session の秘密は入らない。管理者でないメールの住所、知らない指定、余分な引数は、どれも失敗になり、標準出力には何も出さない",
+    "requirement": "REQ-283",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1580": {
+    "name": "`qm up` on Docker hands secrets to containers in a file that only its owner can read and that is gone when the command ends. The values of secrets, the database address and the password it makes for its own Postgres never appear among the arguments of the docker command, and that password is kept in a state file only its owner can read. A secret wins over a plain setting of the same name. A plugin without core access gets neither core's address nor the signing secret",
+    "ja": "Docker での `qm up` は、持ち主だけが読める file で秘密を箱に渡し、その file は命令が終わったときには消えている。秘密の値、DB の住所、自分の Postgres のために作った合言葉は、docker の命令の引数に出てこない。その合言葉は、持ち主だけが読める状態の file に残す。同じ名のふつうの設定があっても、秘密の値が勝つ。core を使わないプラグインには、core の住所も署名の秘密も渡さない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1581": {
+    "name": "`qm up` on Docker starts no container while a required secret has no value, and names that secret. It refuses a secret whose value has a line break, and names it",
+    "ja": "Docker での `qm up` は、要る秘密に値が無いあいだは箱を 1 つも起こさず、その秘密を名指す。値に改行が入った秘密も断り、名指す",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1582": {
+    "name": "On Docker, a blank DATABASE_URL in the environment does not replace the address in .env: the containers get that address and no local Postgres is started. When both are blank, a local Postgres is started. A blank address is never handed to a container",
+    "ja": "Docker では、環境の DATABASE_URL が空白でも、.env に書いた住所の代わりにはならない。箱には .env の住所が渡り、手元の Postgres は起こさない。どちらも空白なら、手元の Postgres を起こす。空白の住所が箱に渡ることは無い",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1583": {
+    "name": "`qm secrets push` on Fly stores a secret that core and the sandbox both use under both names on core's app, a secret only the sandbox uses under the sandbox name alone, and an alias under the name it declares. The signing secret goes to a plugin that uses core. A plugin without core access does not get it, and the core address and signing secret it already holds are removed, as is the token for publishing apps to Fly when that is off. A value in .env wins over the environment, which is used when the .env entry is blank",
+    "ja": "Fly での `qm secrets push` は、core とサンドボックスの両方が使う秘密を、core のアプリに両方の名で置き、サンドボックスだけが使う秘密はサンドボックス用の名でだけ置き、別名は、書いてある別名で置く。署名の秘密は、core を使うプラグインに渡る。core を使わないプラグインには渡さず、すでに持っている core の住所と署名の秘密は外す。Fly へのアプリの公開を使わないときは、そのための鍵も外す。.env の値は環境の値に勝ち、.env の行が空なら環境の値を使う",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1584": {
+    "name": "`qm secrets push` on Fly stores nothing when a signing key is too short, when a required secret has no value and nobody can be asked for it, or when the app of that name is outside the configured Fly organization. When an app of that name exists in the organization but is not marked as this deployment's, it refuses, says so, and does not store CAPABILITY_SECRET there",
+    "ja": "Fly での `qm secrets push` は、署名の鍵が短すぎるとき、要る秘密に値が無く、尋ねる相手もいないとき、同じ名のアプリが設定した Fly の組織の外にあるときは、何も置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1585": {
+    "name": "After `qm secrets push` on Fly, when core has machines running, the command warns that the new values are not in use yet and that `qm up` applies them. With no machines it does not warn",
+    "ja": "Fly での `qm secrets push` の後、core の機械が動いていれば、新しい値はまだ使われておらず、`qm up` で効くと知らせる。機械が無ければ知らせない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }

@@ -21,12 +21,12 @@
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 31（上流 9、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
-- L9 REQ-49 Slack で使う: 区分 5、約束 45（上流 6、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 55（上流 11、AMATE 44）
+- L9 REQ-49 Slack で使う: 区分 5、約束 46（上流 7、AMATE 39）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 61（上流 17、AMATE 44）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 86（上流 33、AMATE 53）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 92（上流 39、AMATE 53）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 21（上流 9、AMATE 12）
 
 ## 要件
@@ -1551,6 +1551,9 @@
     - PRM-1157 同じ host で、中継の鍵での DELETE /v1/slack/managed/installation は、teamId のワークスペースの入れ込みより前の eventTime の取り外しには 200 を返して入れ込みを残し、後の eventTime の取り外しではその組織の入れ込みを消す。入れ込みに無い installId の取り外しにも 200 を返し、入れ込みを残す（AMATE）—— 変異 3 本
       - 検査 TST-3150 `test/slack-managed-relay.test.ts` `removes a relayed installation only for uninstalls newer than it`
       - 検査 TST-3151 `test/slack-managed-relay.test.ts`
+    - PRM-1576 サインインが無くても、portal は、管理された Slack の入れ込み（POST と DELETE）、管理された Slack の出来事（POST）、1 つのペルソナの Slack アプリの出来事（POST）、Slack の同意の頁からの戻り（GET、? の後ろも付けて）を core へ渡し、core の答えを返す。管理された求めは authorization の見出しと本文を保ち、ブラウザの cookie はどれにも渡さない。管理された住所への別のメソッドと、それより長い道は 404 で、core に届かない。アプリの出来事より長い道は 401 になる（上流）—— 変異 5 本
+      - 検査 TST-3945 `plugins/portal/test/slack-managed.test.ts` `managed Slack forwards exact methods and paths with service auth but no browser identity`
+      - 検査 TST-3946 `plugins/portal/test/slack-managed.test.ts` `per-app Slack events and OAuth callback forward without a portal session`
   - **REQ-421 Microsoft Teams の会話から届く出来事は、ワークスペースに結んだ bot あてに Microsoft が署名したものだけを AI に渡し、ゲストやほかの Microsoft の組織の人を社内の人として扱わない**（上流）
     - 面: `route:POST /v1/surfaces/teams/activities`、`plugin-route:portal POST /v1/surfaces/teams/activities`
     - PRM-1340 POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない（AMATE）—— 変異 2 本
@@ -1656,6 +1659,10 @@
   - PRM-1465 パートナーチャットから届いた、つないだ会社あての事象は、会社に serving の設定が無い間は 200 で受け、serving が false になると 404 を返す（AMATE）—— 変異 2 本
     - 検査 TST-3582 `test/generic-chat-tenants.test.ts` `routes an account to the workspace its organization is linked to, and posts only for the sender's own`
     - 検査 TST-3603 `test/generic-chat-tenants.test.ts`
+  - PRM-1575 開発用のサインインの省略を入れているとき、同じ機械のブラウザは、身元の確かめ役を通さずに、設定が名指す開発用の人としてサインインする。サインインの頁からのサインインは、省略した物として、来た所の住所と一緒に監査の記録へ送られる。portal が開けない session の cookie が付いた求めは、その人の cookie に入れ替えてから先へ渡す。サインアウトの後は、頁を求めるのでない求めは 401 になり、先へ進まない。サインインの頁を開くと、サインアウトしたことを表す cookie が消える。同じ機械と数えるのは、127. で始まる住所と ::1 と、IPv6 の形で書いた 127. の住所。192.168.1.10 はどちらの形でも数えず、住所が無いときも数えない（上流）—— 変異 3 本
+    - 検査 TST-3942 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass signs in loopback portal requests without OIDC`
+    - 検査 TST-3943 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass only treats loopback client addresses as local`
+    - 検査 TST-3944 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass respects logout until explicit login`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -1757,6 +1764,14 @@
       - 検査 TST-2074 `plugins/portal/test/admin-login-route.test.ts` `a failed admin check answers 503 without a session`
       - 検査 TST-2075 `plugins/portal/test/admin-login-route.test.ts` `an admin's link posted from another origin is refused`
       - 検査 TST-2076 `plugins/portal/test/admin-login-route.test.ts`
+    - PRM-1577 `qm admin-login` が、設定にある管理者のために作るサインインのリンクを、portal は、リンクに書いた期限まで受け入れる。別の session の秘密では断り、別の portal の住所でも断る。合言葉はリンクの # の後ろに入り、? の後ろには入らない。同じ人のための 2 つのリンクは、違う番号を持つ（上流）—— 変異 2 本
+      - 検査 TST-3947 `cli/test/admin-login.test.ts` `CLI-issued links satisfy the portal contract and expire after five minutes`
+    - PRM-1578 `qm admin-login` は、ADMIN_GRANTS が org_admin を与えたメールの住所にだけリンクを作る。いくつも書いてあるときは、--email で 1 人を選ぶまで断る。選ぶときの大文字と前後の空白は気にしない。session の秘密が、空・空白だけ・仮の値・短すぎる物なら断り、公開の住所が、HTTPS でない物か、利用者名・道・? の後ろを持つ物なら断る。127.0.0.1 なら HTTP も受け入れる（上流）—— 変異 4 本
+      - 検査 TST-3948 `cli/test/admin-login.test.ts` `CLI only selects configured administrator emails and requires a choice when ambiguous`
+      - 検査 TST-3949 `cli/test/admin-login.test.ts` `CLI refuses invalid signing keys and unsafe public URLs`
+    - PRM-1579 `qm admin-login` は、配備の設定の file と .env から、秘密と管理者を設定が付けた名で読んで動き、環境変数だけでも動く。設定の file で動かしたとき、標準出力に session の秘密は入らない。管理者でないメールの住所、知らない指定、余分な引数は、どれも失敗になり、標準出力には何も出さない（上流）—— 変異 3 本
+      - 検査 TST-3950 `cli/test/admin-login.test.ts` `the command uses deployment config and local secrets without contacting a provider`
+      - 検査 TST-3951 `cli/test/admin-login.test.ts` `the command runs inside a deployment using environment variables alone`
   - **REQ-285 Slack の名簿の押し込みは、型の正しい人だけを受け、人の id と名前と型と https の画像だけを残す**（上流）
     - PRM-633 members・channels・groupMembers のない、または型が robot のメンバーを持つ、ソース署名つきの POST /v1/directory は、error bad_request で 400 を返し、メンバーを保存しない。avatarUrl http://x.test/a.png、isBot true、extra 1 も運ぶ、名前が Ann で型が internal のメンバー U1 を持つものは、{ok: true, members: 1} で 200 を返し、principalId U1、displayName Ann、type internal のメンバーをちょうど 1 つ保存する（AMATE）—— 変異 3 本
       - 検査 TST-2082 `test/source-routes-fake-app.test.ts` `refuses a push with no members, channels or groupMembers`
@@ -1808,6 +1823,14 @@
     - PRM-1230 組織を 1 つに決めていない、署名した portal の身元を求め、署名の無い source の求めを通す配備で、principalId が内の人である portal の身元の人自身で、まだ名前を記録していない人への POST /v1/principals/profile は、200 と ok true・changed true を返す。その後のその id の GET /v1/principals/:id/canonical は、送った名前の前後の空白を除き、続く空白を 1 つにしたものを displayName に返す（AMATE）—— 変異 4 本
       - 検査 TST-3127 `test/tenant-sign-in.test.ts`
       - 検査 TST-3261 `test/tenant-sign-in.test.ts` `the portal stores a signed-in person's name in their own tenant, and the canonical lookup returns it`
+    - PRM-1570 portal は、サインインした人が誰かを core に尋ね、その答えを 1 分のあいだ尋ね直さずに使う。その後は、使う前に core に尋ね直す。core が答えられないあいだは、最後の答えを、古い物という印を付けて、core が最後に確かめてから 5 分まで使い、使える答えが無ければ、誰か分からないと返す。core がその人をもう受け入れないと答えたら、すぐにそう返し、前の答えは使わない。1 分を過ぎた後に同じ人の求めが同時に来ても、core には 1 回だけ尋ねる（上流）—— 変異 6 本
+      - 検査 TST-3930 `plugins/portal/test/canonical.test.ts` `a failed lookup with no earlier answer reports the identity as unavailable`
+      - 検査 TST-3931 `plugins/portal/test/canonical.test.ts` `an expired answer is refreshed before use, and the last one is reused only when core cannot answer`
+      - 検査 TST-3932 `plugins/portal/test/canonical.test.ts` `an expired answer that core now rejects signs the person out at once`
+      - 検査 TST-3933 `plugins/portal/test/canonical.test.ts` `a last known answer stops being reused five minutes after core last confirmed it`
+      - 検査 TST-3934 `plugins/portal/test/canonical.test.ts` `concurrent stale reads share one background lookup`
+    - PRM-1571 同じ人が 2 つのテナントにサインインしているとき、portal は、その人が誰かをテナントごとに別々に core に尋ね、片方のテナントの答えをもう片方で使わない（上流）—— 変異 1 本
+      - 検査 TST-3935 `plugins/portal/test/canonical.test.ts` `the same person signed in to two tenants resolves separately in each`
   - **REQ-417 会話に出る人・チーム・チャンネルの名札を読む。外の人のいる部屋からのエージェントの読みは断る**（AMATE）
     - PRM-1231 GET /v1/scope-labels は、外の人（guest）がメンバーにいる非公開のチャンネルを会話とするエージェントの能力の求めには、403 と internal_audience_required を返す（AMATE）—— 変異 1 本
       - 検査 TST-1920 `test/app-connector-lending.test.ts`
@@ -2088,6 +2111,27 @@
       - 検査 TST-3855 `cli/test/combined-services.test.ts` `slack and auth run inside core, so only core and the egress proxy are deployed`
       - 検査 TST-3856 `cli/test/combined-services.test.ts` `the broker stays private inside core and keeps its public issuer and callback`
       - 検査 TST-3857 `cli/test/combined-services.test.ts` `the broker client secret reaches core under both of its names`
+    - PRM-1580 Docker での `qm up` は、持ち主だけが読める file で秘密を箱に渡し、その file は命令が終わったときには消えている。秘密の値、DB の住所、自分の Postgres のために作った合言葉は、docker の命令の引数に出てこない。その合言葉は、持ち主だけが読める状態の file に残す。同じ名のふつうの設定があっても、秘密の値が勝つ。core を使わないプラグインには、core の住所も署名の秘密も渡さない（上流）—— 変異 4 本
+      - 検査 TST-3952 `cli/test/docker-secrets.test.ts` `docker up delivers secrets via a 0600 env-file, never on the docker argv`
+      - 検査 TST-3953 `cli/test/docker-secrets.test.ts` `managed Postgres: the generated password and DATABASE_URL never reach the docker argv; state.json is 0600`
+    - PRM-1581 Docker での `qm up` は、要る秘密に値が無いあいだは箱を 1 つも起こさず、その秘密を名指す。値に改行が入った秘密も断り、名指す（上流）—— 変異 2 本
+      - 検査 TST-3954 `cli/test/docker-secrets.test.ts` `docker up gates missing required secrets before any container starts while Slack setup remains optional`
+      - 検査 TST-3955 `cli/test/docker-secrets.test.ts` `a multi-line secret value fails loudly, naming the key (docker --env-file cannot carry newlines)`
+    - PRM-1582 Docker では、環境の DATABASE_URL が空白でも、.env に書いた住所の代わりにはならない。箱には .env の住所が渡り、手元の Postgres は起こさない。どちらも空白なら、手元の Postgres を起こす。空白の住所が箱に渡ることは無い（上流）—— 変異 1 本
+      - 検査 TST-3956 `cli/test/docker-secrets.test.ts` `a blank DATABASE_URL in the environment does not beat a real one in the env-file`
+    - PRM-1583 Fly での `qm secrets push` は、core とサンドボックスの両方が使う秘密を、core のアプリに両方の名で置き、サンドボックスだけが使う秘密はサンドボックス用の名でだけ置き、別名は、書いてある別名で置く。署名の秘密は、core を使うプラグインに渡る。core を使わないプラグインには渡さず、すでに持っている core の住所と署名の秘密は外す。Fly へのアプリの公開を使わないときは、そのための鍵も外す。.env の値は環境の値に勝ち、.env の行が空なら環境の値を使う（上流）—— 変異 6 本
+      - 検査 TST-3957 `cli/test/fly-secrets.test.ts` `fly secrets push stages a dual-role secret under BOTH names on the core app`
+      - 検査 TST-3958 `cli/test/fly-secrets.test.ts` `fly secrets push stages a secretEnv alias under its declared env name on its service's app`
+      - 検査 TST-3959 `cli/test/fly-secrets.test.ts` `fly secrets push removes the disabled Fly app publisher token`
+      - 検査 TST-3960 `cli/test/fly-secrets.test.ts` `fly secrets push falls back to an ambient secret when the scaffold entry is blank`
+    - PRM-1584 Fly での `qm secrets push` は、署名の鍵が短すぎるとき、要る秘密に値が無く、尋ねる相手もいないとき、同じ名のアプリが設定した Fly の組織の外にあるときは、何も置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない（上流）—— 変異 4 本
+      - 検査 TST-3961 `cli/test/fly-secrets.test.ts` `fly secrets push rejects weak signing keys before staging anything`
+      - 検査 TST-3962 `cli/test/fly-secrets.test.ts` `fly secrets push stages nothing when a required secret has no value to prompt for`
+      - 検査 TST-3963 `cli/test/fly-secrets.test.ts` `fly secrets push refuses an unmarked pre-existing app`
+      - 検査 TST-3964 `cli/test/fly-secrets.test.ts` `fly secrets push refuses a same-named app outside the configured Fly organization`
+    - PRM-1585 Fly での `qm secrets push` の後、core の機械が動いていれば、新しい値はまだ使われておらず、`qm up` で効くと知らせる。機械が無ければ知らせない（上流）—— 変異 2 本
+      - 検査 TST-3965 `cli/test/fly-secrets.test.ts` `fly secrets push warns that staged secrets are not live when machines are running`
+      - 検査 TST-3966 `cli/test/fly-secrets.test.ts` `fly secrets push stays quiet about staging when no machines are running`
   - **REQ-154 使われ方の計測（画面と AI の使われ方を、PostHog に送って数える）**（上流）
     - 面: `env:WEB_UI_ANALYTICS`
     - PRM-451 利用の分析の鍵がなければ、core は分析を送らない。鍵があれば、app の公開と人の会話の返信の終わりを、決まったイベントのフィールドの横に会社・人・重複排除の印だけを運び、返信や app の文は載せずに報告し、リダイレクトを断り、送信に失敗しても公開や返信を失敗させず、自動化・AI どうし・停止・未完了・抑止された実行、再試行される失敗、実行がまだ続いているあいだの古いリースでの完了には何も送らない（上流、retired）—— 変異 0 本
@@ -2754,6 +2798,15 @@
       - 検査 TST-3659 `plugins/portal/test/client-assertion.test.ts` `exchangeCode falls back to the shared secret when the provider still refuses the assertion`
       - 検査 TST-3660 `plugins/portal/test/client-assertion.test.ts` `exchangeCode retries with the shared secret on a 400 invalid_client but not on other 400s`
       - 検査 TST-3661 `plugins/portal/test/client-assertion.test.ts` `clientAssertionFrom warns and keeps basic when the settings are partial or the key is not a P-256 private key`
+    - PRM-1572 招待のリンクを開いただけでは、招待は使われず、誰もサインインしない。住所の ? の後ろに合言葉が書いてあっても同じ。頁のスクリプトは、住所の # の後ろから合言葉を取り、ブラウザに残る住所からその部分を消し、招待された人のメールの住所を見せ、はじめは押せない「受ける」のボタンを押せるようにする（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3936 `plugins/portal/test/invite-routes.test.ts` `GET shows an explicit confirmation without redeeming query-string tokens`
+      - 検査 TST-3937 `plugins/portal/test/invite-routes.test.ts` `fragment script removes the token from browser history and waits for confirmation`
+    - PRM-1573 人が招待を受けると、portal は署名した求めで core に尋ね、core が答えたメールの住所とテナントでその人をサインインさせ、ほかの人として動くための cookie を消す。core が招待を断ったら、頁は「期限切れか、取り消されたか、もう使われた」と言い、core が失敗したか接続が切れたら「いまはサインインできない」と言う。どちらも誰もサインインさせない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3938 `plugins/portal/test/invite-routes.test.ts` `redemption signs the core request and issues a session for the verified teammate`
+      - 検査 TST-3939 `plugins/portal/test/invite-routes.test.ts` `invalid, revoked, and unavailable invitations fail without creating sessions`
+    - PRM-1574 portal は、ほかのサイトから送られた招待と、Origin の見出しの無い招待を 403 で断り、合言葉の無い招待と、4,096 字より長い合言葉の招待を 400 で断る。どれも core に届かず、誰もサインインさせない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3940 `plugins/portal/test/invite-routes.test.ts` `cross-origin and missing-origin redemption never reaches core`
+      - 検査 TST-3941 `plugins/portal/test/invite-routes.test.ts` `missing and oversized tokens never reach core`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-110 AMATE の画面からの読み書きは、サインインした本人の名前でだけ動き、ほかの人の名前では動かない**（上流）
     - PRM-198 AMATE の画面が AMATE の本体に渡す本人の署名が無い求めと、画面のものでない秘密の値で作った署名の求めは断られ、署名の人と違う人の名前で読む・書く・AI に話す求めも断られ、管理の求めも本人の署名が無ければ断られる（上流）—— 変異 1 本、升 GRD-1
