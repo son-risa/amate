@@ -4337,7 +4337,7 @@
     - PRM-1704 AMATE の部分どうしの署名つきの求めを、もう使われた物と照らすとき、本体は 1 度だけ受け入れ、2 度目は重なりとして断る。使われた物の記録を分け合う別の本体でも同じ（上流）—— 変異 2 本、升 GRD-7
       - 検査 TST-4146 `test/source-auth.test.ts` `verify: accepts a fresh signed request once, rejects the replay as a duplicate`
       - 検査 TST-4147 `test/source-auth.test.ts` `a shared dedupe store closes the cross-instance replay window`
-    - PRM-1705 AMATE の部分どうしの署名つきの求めは、その時刻が 5 分先まで（ちょうど 5 分を含む）なら受け入れ、その時刻から 5 分を過ぎると古いとして断る。もう使われた物と照らす所では、1 度使った求めが、その時刻からちょうど 5 分後にまた来ても、5 分先の時刻で署名した物が 9 分あまり後にまた来ても、重なりとして断る（上流）—— 変異 3 本、升 GRD-7
+    - PRM-1705 AMATE の部分どうしの署名つきの求めは、その時刻が 5 分先まで（ちょうど 5 分を含む）なら受け入れ、その時刻から 5 分を過ぎると古いとして断る。もう使われた物と照らす所では、1 度使った求めが、その時刻からちょうど 5 分後にまた来ても、5 分先の時刻で署名した物が 9 分あまり後にまた来ても、重なりとして断る（上流）—— 変異 4 本、升 GRD-7
       - 検査 TST-4148 `test/source-auth.test.ts` `dedupe covers the FULL acceptance window: a future-stamped request can't be replayed late in its life`
       - 検査 TST-4149 `test/source-auth.test.ts` `a replay at the exact staleness boundary (|now - ts| == window) is still a duplicate`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）

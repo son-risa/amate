@@ -48124,5 +48124,17 @@
     "aim": "a request signed ahead is not remembered",
     "why": "a request signed ahead is carried out twice",
     "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "signed-edge-not-remembered",
+    "file": "src/auth/source-auth.ts",
+    "find": "if (!(await dedupe.claim(",
+    "replace": "if (t < expiresAtMs && !(await dedupe.claim(",
+    "expect_red": ["TST-4149"],
+    "runner": "core:source-auth",
+    "promise": "PRM-1705",
+    "aim": "a request at exactly five minutes is not looked up",
+    "why": "a copied request is carried out twice at the last moment it is taken",
+    "by": "hand, 2026-12-26"
   }
 ]
