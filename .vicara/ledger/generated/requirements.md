@@ -13,19 +13,19 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 141（上流 62、AMATE 79）
+- L1 REQ-42 AI と会話する: 区分 15、約束 144（上流 65、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 39（上流 17、AMATE 22）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
-- L9 REQ-49 Slack で使う: 区分 5、約束 53（上流 14、AMATE 39）
+- L9 REQ-49 Slack で使う: 区分 5、約束 57（上流 18、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 84（上流 39、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 30（上流 13、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 37（上流 14、AMATE 23）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 38（上流 15、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 134（上流 79、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 25（上流 13、AMATE 12）
 
@@ -892,6 +892,11 @@
     - 検査 TST-4220 `test/run-activity-store.test.ts` `append/list preserves arrival order and isolates runs`
     - 検査 TST-4221 `test/run-activity-store.test.ts` `list returns a copy — mutating it can't corrupt the store`
     - 検査 TST-4223 `test/postgres-run-activity-store.test.ts` `pg store: activity written by one instance is readable by another, in arrival order`
+  - PRM-1781 回の結果は、会話をその会話の番号で示す。回が失敗し、本体が出どころのスレッドしか控えていなかったときも同じ（上流）—— 変異 2 本
+    - 検査 TST-4246 `test/refused-session-uuid.test.ts` `getRun resolves the threadRef to the real UUID and builds the admin link from chatWebUrl`
+    - 検査 TST-4247 `test/refused-session-uuid.test.ts` `getRun leaves an already-UUID refused sessionId untouched (no false rewrite)`
+  - PRM-1783 会話ができる前に回が失敗したとき、その結果は会話を示さず、スレッドを会話の番号として返すこともしない（上流）—— 変異 1 本
+    - 検査 TST-4249 `test/refused-session-uuid.test.ts` `getRun drops an unresolvable threadRef sessionId (turn failed before its session existed)`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -969,6 +974,8 @@
     - PRM-1443 SWARM_DEFAULTS が無ければ、loadConfig は AMATE に組み込みの群れの設定を使い、伝言・知らせ・子を起こす求めの数と寿命の上限は付けない。SWARM_DEFAULTS があれば、そこに書いた値を使い、残りは組み込みの値のままにする。JSON のオブジェクトでない値、知らない設定の名前、1 より小さい数は断る（上流）—— 変異 6 本
       - 検査 TST-3552 `test/swarm-settings.test.ts` `backend defaults validate every setting and preserve unspecified defaults`
       - 検査 TST-3553 `test/swarm-settings.test.ts` `budget settings are optional, off by default, and honored from SWARM_DEFAULTS`
+    - PRM-1772 Slack のボットが始めた回では、AI は、群れの計算機のファイルを便に添えられない。計算機を名指ししても、それが既定の計算機でも同じ。そのボットだけが指図し、人が計算機を使っていない群れは別。人の回では添えられる（上流）—— 変異 3 本
+      - 検査 TST-4232 `test/reach-files.test.ts` `refuses a Slack bot's turn a swarm computer it may not use, named by sandbox_id or as the default`
   - **REQ-150 新しい会話の画面の提案（AI が次にできることを示す）**（上流）
     - PRM-1042 parseSuggestedActivities は、無い・空・空白だけ・[] の値では活動を返さない。設定した活動は、title の前後の空白を除き、関係の無い secret の欄を捨てて返す。JSON でない値・{}・null・null の項目・重なる活動・icon <script>・空白だけの prompt・66 文字の title・1201 文字の prompt・id ../private・13 個の活動・20001 文字の値は、「WEB_UI_SUGGESTED_ACTIVITIES must be a JSON array of up to 12 unique activities with id, title, prompt, and icon」で断る。icon の 🛠️・👩🏽‍💻・📊・🇺🇸・1️⃣・yc は受け、hello・📊📚・<img src=x>・URL・「📊 text」は断る（上流）—— 変異 16 本
       - 検査 TST-2811 `plugins/web-ui/test/suggested-activities.test.ts` `suggested activities are off unless explicitly configured`
@@ -1227,6 +1234,10 @@
     - 検査 TST-4025 `test/team-artifact-manage.test.ts` `without a team store, team-owned artifacts stay unmanageable (fails closed)`
   - PRM-1643 番号を自分で決めていない配備では、Superserve のサンドボックスの設定を版ごとに表す番号は、組織ごとではなく配備の全体で数える。どの組織の仕事でも、同じ版なら同じ番号になる（上流）—— 変異 1 本
     - 検査 TST-4058 `test/process-level-stores.test.ts` `resolves the same sandbox configuration generation under every tenant`
+  - PRM-1774 AI が作業場から名指ししたファイルは、中身をそのままに、便の文と一緒に届く。それぞれの写しは、保存されたファイルにも残る。ファイルを名指ししない便には何も付かない（上流）—— 変異 4 本
+    - 検査 TST-4233 `test/reach-files.test.ts` `composes named workspace files into the delivery as attachments (the silent-drop bug)`
+    - 検査 TST-4234 `test/reach-files.test.ts` `a plain text-only reach still works unchanged`
+    - 検査 TST-4235 `test/reach-files.test.ts` `a delivery composed in one scope carries text AND attachments into another (person-keyed parity, §10)`
   - **REQ-46 ファイル**（上流）
     - 面: `admin-view:files`、`route:GET /v1/admin/files`、`route:GET /v1/admin/files/download`、`route:GET /v1/admin/files/read`、`route:GET /v1/files`、`route:GET /v1/files/:id/content`、`dependency:@aws-sdk/client-s3`、`dependency:@aws-sdk/s3-request-presigner`、`dependency:@codemirror/language`、`dependency:@codemirror/language-data`、`dependency:@codemirror/search`、`dependency:@codemirror/state`、`dependency:@codemirror/view`、`dependency:@lezer/highlight`、`dependency:jszip`、`dependency:officeparser`、`dependency:papaparse`、`identity-header:x-amz-checksum-sha256`、`route:GET /v1/files/by-name/content`、`route:POST /v1/admin/files/upload`、`sweeper:file uploads`、`sweeper:var:blobSweeper`、`tool-action:files.read`、`tool-action:files.share`、`tool-action:files.write`、`tool:attach`、`tool:files`、`web-ui-view:files`
     - PRM-400 画面から上げたファイルは、名前から道の部分を外して上げた人の個人のファイルになり、その人の一覧に出て開け、プロジェクト（共有の会話）に上げたファイルは、その仲間の一覧にも出て開ける（上流）—— 変異 2 本
@@ -1663,6 +1674,16 @@
     - PRM-632 会話の送り先が slack C1:1700.1 のとき、ref 1700.2 の surface の delete の道具は、ok を返し、ちょうど 1 つの配達を積み、その送り先は delete の messageTs 1700.2 つきの slack C1:1700.1 で、その文は空である（AMATE）—— 変異 1 本
       - 検査 TST-2080 `test/surface-react-edit-delete.test.ts` `delete enqueues an empty delivery to the conversation that names the message to remove`
       - 検査 TST-2081 `test/surface-react-edit-delete.test.ts`
+    - PRM-1777 AI は、POST /v1/reach で、Slack の投稿を新しい文に書き直せる。書き直すのは、名指ししたチャンネルの投稿か、場所を名指ししなければ、いまいる Slack の会話の投稿（上流）—— 変異 3 本
+      - 検査 TST-4240 `test/reach-edit.test.ts` `rewrites a message in a named channel in place: edit = ts, text = the new text`
+      - 検査 TST-4241 `test/reach-edit.test.ts` `with no target, edits in this conversation's Slack surface`
+    - PRM-1778 汎用のチャット連携でつないだ chat アプリでは、AI がいまの会話の投稿を書き直せるのは、返事が書きながら表示される回だけ。Web の会話では書き直せない（上流）—— 変異 2 本
+      - 検査 TST-4242 `test/reach-edit.test.ts` `with no target, edits in this conversation on another chat surface only during a live-reply turn`
+      - 検査 TST-4243 `test/reach-edit.test.ts` `refuses an edit outside a chat surface`
+    - PRM-1779 Slack の投稿の書き直しと消しは、会話がどのアプリを使っていても、その投稿を出した Slack アプリを通す。投稿の記録が本体に無ければ、会話のアプリを通し、ペルソナの付いていない会話で AI がチャンネルを名指ししたときは共用のアプリを通す（上流）—— 変異 4 本
+      - 検査 TST-4244 `test/reach-edit.test.ts` `sends an edit or delete through the app that posted the message, whichever app this conversation names`
+    - PRM-1780 投稿を書き直す頼みは、新しい文が無いとき、投稿の Slack の時刻印が無いか形が違うとき、消し・リアクション・スレッドの指定と一緒のとき、場所に人を名指ししたときに断る（上流）—— 変異 5 本
+      - 検査 TST-4245 `test/reach-edit.test.ts` `rejects malformed or conflicting edits`
   - **REQ-297 Slack の入れ込みを外せるのは管理者だけで、断られた求めは入れ込みを残す**（上流）
     - PRM-669 Slack アプリが導入されているときの DELETE /v1/admin/slack-installation は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、導入はなお同じ bot トークンを持つ（AMATE）—— 変異 3 本
       - 検査 TST-2148 `test/connector-byo-route.test.ts` `a non-admin cannot remove the Slack installation, and it stays installed`
@@ -2098,6 +2119,9 @@
     - 検査 TST-4093 `test/person-namer.test.ts` `a trusted sign-in principal is named through its linked email, falling back to the email itself`
   - PRM-1671 管理画面の会話の一覧と監査の記録の一覧は、1 より大きく整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す（上流）—— 変異 3 本
     - 検査 TST-4098 `test/admin-paging-params.test.ts` `admin list endpoints accept fractional limit values`
+  - PRM-1782 回の結果には、管理画面の履歴でその会話を開くリンクが付く。Web の画面の住所が本体に設定されていなければ、リンクは付かない（上流）—— 変異 2 本
+    - 検査 TST-4246 `test/refused-session-uuid.test.ts` `getRun resolves the threadRef to the real UUID and builds the admin link from chatWebUrl`
+    - 検査 TST-4248 `test/refused-session-uuid.test.ts` `getRun omits the admin link when no chat web URL is configured`
   - **REQ-151 範囲の設定（人・チャンネル・プロジェクト・組織ごとの SOUL・見出しのピン・モデルの既定・AI が自分から話す決まり・機能の旗）**（上流）
     - 面: `route:GET /v1/admin/scopes`、`route:GET /v1/admin/scopes/:scope`、`route:PUT /v1/admin/scopes/:scope/:resource`、`route:PUT /v1/runtime-config`、`tool-action:guidance.edit`、`tool-action:guidance.read`、`tool-action:guidance.replace`、`tool:guidance`
     - PRM-271 機能の旗は、入れていない範囲では切れていて、入れたチャンネルか人の範囲だけで入り、切ると切れ、組織の範囲で入れると、どの範囲でも入り、廃止した旗の記録が保存先に残っていても、設定できる旗の一覧には出ない（上流）—— 変異 1 本
@@ -3026,6 +3050,9 @@
     - PRM-1714 非公開のチャンネルに誰がいるかを、本体は、メンバーの一覧を 1 回読んで並べ、1 人ずつ調べには行かない。アドレスの大文字と小文字は区別しない。一覧がそこにいる全員を含んでいないと名簿が答えるチャンネルでは、誰も並べない。そのときも、一覧にある組織の中の人はそこに書ける（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-4160 `test/scope-membership.test.ts` `a private shared channel admits its members but never stands in for the full audience`
       - 検査 TST-4161 `test/scope-membership.test.ts` `a private channel's current members come from one roster read, not a lookup per person`
+    - PRM-1771 AI は、添えるファイルを取る計算機を名指しできる。名指しできるのは、その会話のものだけ。ほかの人のもの、知らないもの、しまったものなら断り、代わりに既定の計算機から取ることもしない。本体が計算機を調べられないときは、断りではなく失敗として返す（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4230 `test/reach-files.test.ts` `reads workspace paths from an explicitly named sandbox_id instead of the default`
+      - 検査 TST-4231 `test/reach-files.test.ts` `refuses an unauthorized, unknown, or retired sandbox_id instead of falling back to the default`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
@@ -3116,6 +3143,13 @@
       - 検査 TST-4143 `test/postgres-grant-store.test.ts` `pg grant persistence: queries select by grantee and resource kind`
     - PRM-1702 組織に分けたファイルは、組織の中の人 2 人のチャンネルの会話で出る。分けるのをやめると、与えていた権限がどれでも、なくなる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4144 `test/postgres-grant-store.test.ts` `pg-backed AclStore: owner-only grant, dedup, permission-agnostic revoke, handle surfacing`
+    - PRM-1768 本人だけの会話で働く AI は、その人が開けるファイルを、保存されたファイルから選んで便に添えられる。開けないファイルは断る（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4224 `test/reach-files.test.ts` `attaches a stored Files ID the sender can view`
+      - 検査 TST-4225 `test/reach-files.test.ts` `refuses a stored Files ID the sender cannot view, without revealing it`
+    - PRM-1769 社外の人の目に触れる回と、結果が部屋へ届く定期実行の回では、AI は、保存されたファイルのうち、人が自分のものとして置き、分け与えていないものを便に添えられない。頼んだ本人のファイルでも同じ。社外の人の目に触れる回では、その部屋のファイルは添えられる（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4226 `test/reach-files.test.ts` `blocks personal stored file_id from guest or cross-scope turns while allowing current room files`
+    - PRM-1773 Slack のボットが、自分だけの会話で始めた回では、AI は、そのボットの id で保存されたファイルを便に添えられない。組織のファイルは添えられる（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4232 `test/reach-files.test.ts` `refuses a Slack bot's turn a swarm computer it may not use, named by sandbox_id or as the default`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-101 名前を付けた作業場に別の会話をつなげられるのは、名前を付けた人だけ**（上流）
     - PRM-180 名前を付けた作業場に別の会話をつなげられるのは名前を付けた人だけで、ほかの人は断られて名前を付けた人に頼むよう告げられ、無い名前は見つからないと返し、AI の求めの印が無い求めは、一覧を見る・名前を付ける・つなげるのどれも断られる（上流）—— 変異 9 本、升 GRD-1
@@ -3159,6 +3193,16 @@
       - 検査 TST-779 `test/reach.test.ts` `group DM: resolved by the participant SET (sender folded in); member-only (parity)`
       - 検査 TST-780 `test/dm-relay.test.ts` `authorizes a private-channel send by membership: member → ok, non-member → 403`
       - 検査 TST-781 `test/dm-relay.test.ts` `refuses a group DM the sender isn't a member of (human parity)`
+    - PRM-1770 AI が便に添えるファイルのうち 1 つでも見つからなければ、文もほかのファイルも送らない。答えは見つからないファイルの名を言い、送るために作ったほかのファイルの写しも残さない（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4227 `test/reach-files.test.ts` `rolls back a staged stored file when a later workspace path in the batch is missing`
+      - 検査 TST-4228 `test/reach-files.test.ts` `is all-or-nothing: a missing path refuses the WHOLE call and enqueues nothing`
+      - 検査 TST-4229 `test/reach-files.test.ts` `rolls back the good file's staging when a mixed list fails — no orphaned blob or artifact behind the 400`
+    - PRM-1775 便の宛先の人は、ファイルを取る前に調べる。組織にその名の人がいなければ断り、保存されたファイルに写しを残さない（上流）—— 変異 1 本、升 GRD-1
+      - 検査 TST-4236 `test/reach-files.test.ts` `resolves the target BEFORE staging files: a bad recipient refuses with nothing created`
+    - PRM-1776 送る頼みは、添えるファイルが、作業場の道と保存されたファイルの番号の並びでないとき、道に .. の段があるとき、リアクションにファイルを付けたときに断る（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4237 `test/reach-files.test.ts` `rejects a malformed files field instead of ignoring it`
+      - 検査 TST-4238 `test/reach-files.test.ts` `rejects a path that climbs out of the workspace (.. segments)`
+      - 検査 TST-4239 `test/reach-files.test.ts` `rejects files on a react/delete (attachments compose into a text post only)`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-109 サインインは、始めた画面と登録した戻り先でだけ終わり、パスワードでも前にサインインしたブラウザでも、許していない人は入れない**（上流）
     - PRM-195 サインインを始めた画面だけが知る合言葉が無いか合わないとき、合言葉の確かめ方が plain の頼みのとき、サインインの仕組みに登録していない画面が頼んだとき、登録と違う戻り先か合わない秘密の値を送ったときは、サインインは終わらず、合言葉が合わなかった引き換えの番号はもう使えず、署名を書き換えたサインインの結果は、サインインの仕組みが公開する鍵で確かめると本物と認められない（上流）—— 変異 2 本、升 GRD-1

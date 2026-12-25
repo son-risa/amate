@@ -17402,5 +17402,161 @@
     "name": "pg store: activity written by one instance is readable by another, in arrival order",
     "runner": "core:postgres-run-activity-store",
     "promises": ["PRM-1767"]
+  },
+  "TST-4224": {
+    "file": "test/reach-files.test.ts",
+    "name": "attaches a stored Files ID the sender can view",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1768"]
+  },
+  "TST-4225": {
+    "file": "test/reach-files.test.ts",
+    "name": "refuses a stored Files ID the sender cannot view, without revealing it",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1768"]
+  },
+  "TST-4226": {
+    "file": "test/reach-files.test.ts",
+    "name": "blocks personal stored file_id from guest or cross-scope turns while allowing current room files",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1769"]
+  },
+  "TST-4227": {
+    "file": "test/reach-files.test.ts",
+    "name": "rolls back a staged stored file when a later workspace path in the batch is missing",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1770"]
+  },
+  "TST-4228": {
+    "file": "test/reach-files.test.ts",
+    "name": "is all-or-nothing: a missing path refuses the WHOLE call and enqueues nothing",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1770"]
+  },
+  "TST-4229": {
+    "file": "test/reach-files.test.ts",
+    "name": "rolls back the good file's staging when a mixed list fails — no orphaned blob or artifact behind the 400",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1770"]
+  },
+  "TST-4230": {
+    "file": "test/reach-files.test.ts",
+    "name": "reads workspace paths from an explicitly named sandbox_id instead of the default",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1771"]
+  },
+  "TST-4231": {
+    "file": "test/reach-files.test.ts",
+    "name": "refuses an unauthorized, unknown, or retired sandbox_id instead of falling back to the default",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1771"]
+  },
+  "TST-4232": {
+    "file": "test/reach-files.test.ts",
+    "name": "refuses a Slack bot's turn a swarm computer it may not use, named by sandbox_id or as the default",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1772", "PRM-1773"]
+  },
+  "TST-4233": {
+    "file": "test/reach-files.test.ts",
+    "name": "composes named workspace files into the delivery as attachments (the silent-drop bug)",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1774"]
+  },
+  "TST-4234": {
+    "file": "test/reach-files.test.ts",
+    "name": "a plain text-only reach still works unchanged",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1774"]
+  },
+  "TST-4235": {
+    "file": "test/reach-files.test.ts",
+    "name": "a delivery composed in one scope carries text AND attachments into another (person-keyed parity, §10)",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1774"]
+  },
+  "TST-4236": {
+    "file": "test/reach-files.test.ts",
+    "name": "resolves the target BEFORE staging files: a bad recipient refuses with nothing created",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1775"]
+  },
+  "TST-4237": {
+    "file": "test/reach-files.test.ts",
+    "name": "rejects a malformed files field instead of ignoring it",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1776"]
+  },
+  "TST-4238": {
+    "file": "test/reach-files.test.ts",
+    "name": "rejects a path that climbs out of the workspace (.. segments)",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1776"]
+  },
+  "TST-4239": {
+    "file": "test/reach-files.test.ts",
+    "name": "rejects files on a react/delete (attachments compose into a text post only)",
+    "runner": "core:reach-files",
+    "promises": ["PRM-1776"]
+  },
+  "TST-4240": {
+    "file": "test/reach-edit.test.ts",
+    "name": "rewrites a message in a named channel in place: edit = ts, text = the new text",
+    "runner": "core:reach-edit",
+    "promises": ["PRM-1777"]
+  },
+  "TST-4241": {
+    "file": "test/reach-edit.test.ts",
+    "name": "with no target, edits in this conversation's Slack surface",
+    "runner": "core:reach-edit",
+    "promises": ["PRM-1777"]
+  },
+  "TST-4242": {
+    "file": "test/reach-edit.test.ts",
+    "name": "with no target, edits in this conversation on another chat surface only during a live-reply turn",
+    "runner": "core:reach-edit",
+    "promises": ["PRM-1778"]
+  },
+  "TST-4243": {
+    "file": "test/reach-edit.test.ts",
+    "name": "refuses an edit outside a chat surface",
+    "runner": "core:reach-edit",
+    "promises": ["PRM-1778"]
+  },
+  "TST-4244": {
+    "file": "test/reach-edit.test.ts",
+    "name": "sends an edit or delete through the app that posted the message, whichever app this conversation names",
+    "runner": "core:reach-edit",
+    "promises": ["PRM-1779"]
+  },
+  "TST-4245": {
+    "file": "test/reach-edit.test.ts",
+    "name": "rejects malformed or conflicting edits",
+    "runner": "core:reach-edit",
+    "promises": ["PRM-1780"]
+  },
+  "TST-4246": {
+    "file": "test/refused-session-uuid.test.ts",
+    "name": "getRun resolves the threadRef to the real UUID and builds the admin link from chatWebUrl",
+    "runner": "core:refused-session-uuid",
+    "promises": ["PRM-1781", "PRM-1782"]
+  },
+  "TST-4247": {
+    "file": "test/refused-session-uuid.test.ts",
+    "name": "getRun leaves an already-UUID refused sessionId untouched (no false rewrite)",
+    "runner": "core:refused-session-uuid",
+    "promises": ["PRM-1781"]
+  },
+  "TST-4248": {
+    "file": "test/refused-session-uuid.test.ts",
+    "name": "getRun omits the admin link when no chat web URL is configured",
+    "runner": "core:refused-session-uuid",
+    "promises": ["PRM-1782"]
+  },
+  "TST-4249": {
+    "file": "test/refused-session-uuid.test.ts",
+    "name": "getRun drops an unresolvable threadRef sessionId (turn failed before its session existed)",
+    "runner": "core:refused-session-uuid",
+    "promises": ["PRM-1783"]
   }
 }

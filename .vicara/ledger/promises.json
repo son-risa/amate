@@ -12772,5 +12772,149 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1768": {
+    "name": "When AI works in someone's own direct chat, it can attach to a message a file from Files that this person can open. Any other file is refused",
+    "ja": "本人だけの会話で働く AI は、その人が開けるファイルを、保存されたファイルから選んで便に添えられる。開けないファイルは断る",
+    "requirement": "REQ-95",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1769": {
+    "name": "In a turn that someone from outside the organization can see, and in a scheduled run whose result goes to a room, AI cannot attach a file from Files that a person keeps for themselves and has not shared, not even one of the person it works for. In the first, it can attach the files of that room",
+    "ja": "社外の人の目に触れる回と、結果が部屋へ届く定期実行の回では、AI は、保存されたファイルのうち、人が自分のものとして置き、分け与えていないものを便に添えられない。頼んだ本人のファイルでも同じ。社外の人の目に触れる回では、その部屋のファイルは添えられる",
+    "requirement": "REQ-95",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1770": {
+    "name": "When AI names several files for a message and one of them cannot be found, nothing is sent, neither the text nor the other files. The answer names the missing file, and no copy made of the others for sending is left behind",
+    "ja": "AI が便に添えるファイルのうち 1 つでも見つからなければ、文もほかのファイルも送らない。答えは見つからないファイルの名を言い、送るために作ったほかのファイルの写しも残さない",
+    "requirement": "REQ-107",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1771": {
+    "name": "AI can name the computer whose files it attaches. It must be one of the conversation's own. For someone else's, an unknown one or one that was retired the request is refused, and the files are not taken from the default computer instead. When core cannot look the computer up, it reports an error and not a refusal",
+    "ja": "AI は、添えるファイルを取る計算機を名指しできる。名指しできるのは、その会話のものだけ。ほかの人のもの、知らないもの、しまったものなら断り、代わりに既定の計算機から取ることもしない。本体が計算機を調べられないときは、断りではなく失敗として返す",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1772": {
+    "name": "In a turn that a Slack bot started, AI cannot attach files from a computer of a swarm, whether it names that computer or it is the default one, unless that bot alone has directed the swarm and no person has used its computers. In a person's turn it can",
+    "ja": "Slack のボットが始めた回では、AI は、群れの計算機のファイルを便に添えられない。計算機を名指ししても、それが既定の計算機でも同じ。そのボットだけが指図し、人が計算機を使っていない群れは別。人の回では添えられる",
+    "requirement": "REQ-142",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1773": {
+    "name": "In a turn that a Slack bot started in a chat of its own, AI cannot attach files from Files that are kept under that bot's own id. It can attach the files of the organization",
+    "ja": "Slack のボットが、自分だけの会話で始めた回では、AI は、そのボットの id で保存されたファイルを便に添えられない。組織のファイルは添えられる",
+    "requirement": "REQ-95",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1774": {
+    "name": "The workspace files that AI names go out with the text of its message, each with its content, and a copy of each is kept in Files. A message for which it names no file carries none",
+    "ja": "AI が作業場から名指ししたファイルは、中身をそのままに、便の文と一緒に届く。それぞれの写しは、保存されたファイルにも残る。ファイルを名指ししない便には何も付かない",
+    "requirement": "REQ-43",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1775": {
+    "name": "The person a message is for is looked up before any file is taken. When no one in the organization has that name, the request is refused and no copy of the file is kept in Files",
+    "ja": "便の宛先の人は、ファイルを取る前に調べる。組織にその名の人がいなければ断り、保存されたファイルに写しを残さない",
+    "requirement": "REQ-107",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1776": {
+    "name": "A request to send is refused when its files are not a list of workspace paths and ids from Files, when a path has a .. step, and when files come with a reaction",
+    "ja": "送る頼みは、添えるファイルが、作業場の道と保存されたファイルの番号の並びでないとき、道に .. の段があるとき、リアクションにファイルを付けたときに断る",
+    "requirement": "REQ-107",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1777": {
+    "name": "Through POST /v1/reach, AI can have a message in Slack rewritten with a new text, in a channel that it names or, when it names no place, in the Slack conversation it is in",
+    "ja": "AI は、POST /v1/reach で、Slack の投稿を新しい文に書き直せる。書き直すのは、名指ししたチャンネルの投稿か、場所を名指ししなければ、いまいる Slack の会話の投稿",
+    "requirement": "REQ-284",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1778": {
+    "name": "In a chat app connected through the generic chat bridge, AI can have a message of its conversation rewritten only in a turn whose reply appears there as it is written. In a conversation on the web it cannot",
+    "ja": "汎用のチャット連携でつないだ chat アプリでは、AI がいまの会話の投稿を書き直せるのは、返事が書きながら表示される回だけ。Web の会話では書き直せない",
+    "requirement": "REQ-284",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1779": {
+    "name": "Rewriting or deleting a message in Slack goes through the Slack app that posted it, whichever app the conversation uses. When core has no record of the post, it goes through the conversation's app, or, when AI names a channel in a conversation without a persona, through the shared app",
+    "ja": "Slack の投稿の書き直しと消しは、会話がどのアプリを使っていても、その投稿を出した Slack アプリを通す。投稿の記録が本体に無ければ、会話のアプリを通し、ペルソナの付いていない会話で AI がチャンネルを名指ししたときは共用のアプリを通す",
+    "requirement": "REQ-284",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1780": {
+    "name": "A request to rewrite a message is refused when it has no new text, when it does not give the message's Slack time stamp, when it comes with a delete, a reaction or a thread, and when it names a person as the place",
+    "ja": "投稿を書き直す頼みは、新しい文が無いとき、投稿の Slack の時刻印が無いか形が違うとき、消し・リアクション・スレッドの指定と一緒のとき、場所に人を名指ししたときに断る",
+    "requirement": "REQ-284",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1781": {
+    "name": "The result of a turn names its conversation by the conversation's own id, also when the turn failed and core had noted only the thread it came from",
+    "ja": "回の結果は、会話をその会話の番号で示す。回が失敗し、本体が出どころのスレッドしか控えていなかったときも同じ",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-230"],
+    "settings": []
+  },
+  "PRM-1782": {
+    "name": "The result of a turn carries a link to its conversation in the history of the admin console. When core has no address for the web app, there is no link",
+    "ja": "回の結果には、管理画面の履歴でその会話を開くリンクが付く。Web の画面の住所が本体に設定されていなければ、リンクは付かない",
+    "requirement": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-230"],
+    "settings": []
+  },
+  "PRM-1783": {
+    "name": "When a turn failed before its conversation was made, its result names no conversation, and does not pass off the thread as one",
+    "ja": "会話ができる前に回が失敗したとき、その結果は会話を示さず、スレッドを会話の番号として返すこともしない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-230"],
+    "settings": []
   }
 }
