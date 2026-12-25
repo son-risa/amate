@@ -390,6 +390,65 @@ test("literal stdin executed by a shell and simple command variables stay inside
   assert.equal(evaluateCommand(`printf 'rm -rf /tmp/x\\n' && bash`, org).decision, "allow");
 });
 
+test("text and command names held in variables are read as the values they were given", () => {
+  const org = defaultOrgPolicy();
+  for (const command of [
+    `s=bash; echo 'rm -rf /tmp/x' | $s`,
+    `s='sudo bash'; echo 'rm -rf /tmp/x' | $s`,
+    `(s=bash; echo 'rm -rf /tmp/x' | $s)`,
+    `export s=bash; wget -O- x | $s`,
+    `s=bash; $s <<< 'rm -rf /tmp/x'`,
+    `d='rm -rf /tmp/x'; echo "$d" | bash`,
+    `d='rm -rf /tmp/x'; echo \${d} | (bash)`,
+    `d='rm -rf /tmp/x'; bash <<< "$d"`,
+    `d='rm -rf /tmp/x'; bash -c "$d"`,
+    `d='rm -rf /tmp/x'; eval $d`,
+    `d='rm -rf /tmp/x'; bash <<EOF\n$d\nEOF`,
+    `a=rm; b="$a -rf /tmp/x"; echo "$b" | bash`,
+    `r=rm; r=ls $r -rf /tmp/x`,
+    `f=--force; git push $f`,
+    `q='drop table users'; psql -c "$q"`,
+    `RUN=echo; [ "$GO" = 1 ] && RUN=; $RUN bash -c 'rm -rf /tmp/x'`,
+    `r=rm; r=$(true); $r -rf /tmp/x`,
+    `d="my work"; rm $d/a.txt; rmdir $d`,
+    `a=rm; a='#'; $a -rf /tmp/x`,
+    `r=ssh; h=web1; $r $h "rm -rf /srv/$h"`,
+    `r=rm; o=ls; [ -n "$V" ] && r=$o; $r -rf /tmp/x`,
+    `r=rm; o=ls; (r=$o); $r -rf /tmp/x`,
+  ])
+    assert.equal(evaluateCommand(command, org).decision, "require_approval", command);
+  for (const command of [
+    `d='rm -rf /tmp/x'; echo "$d" | cat`,
+    `d='rm -rf /tmp/x'; bash <<'EOF'\necho '$d'\nEOF`,
+    `s=bash; s=cat; echo 'rm -rf /tmp/x' | $s`,
+    `d='${"plain text ".repeat(2000)}'; ${'echo "$d" > f; '.repeat(4)}`,
+    `s=bash; $s run.sh`,
+  ])
+    assert.equal(evaluateCommand(command, org).decision, "allow", command);
+  const doubling = Array.from({ length: 40 }, (_, i) => `v${i + 1}="$v${i}$v${i}"`).join("; ");
+  const many = "$v0".repeat(30_000);
+  for (const growing of [
+    doubling,
+    `echo "${many}"`,
+    `bash <<EOF\n${many}\nEOF`,
+    `echo ${'"$v0" '.repeat(9_000)} | bash`,
+    'ls "$v0"; '.repeat(100),
+  ])
+    assert.equal(
+      evaluateCommand(`v0=${"x".repeat(30_000)}; ${growing}`, org).reason,
+      "command exceeds policy scan input byte budget",
+    );
+  const paths = (prefix: string) => Array.from({ length: 7_000 }, (_, i) => prefix + i).join(" ");
+  for (const long of [
+    `f="${paths("f")}"; d="${paths("d")}"; rm $f; rmdir $d`,
+    `${"a=$(".repeat(1_000)}x${")".repeat(1_000)}; `.repeat(12),
+  ]) {
+    const started = process.cpuUsage();
+    assert.equal(evaluateCommand(long, org).decision, "allow");
+    assert.ok(process.cpuUsage(started).user < 2_000_000);
+  }
+});
+
 test("allowlist mode denies anything not explicitly allowed", () => {
   const p: CommandPolicy = {
     mode: "allowlist",
