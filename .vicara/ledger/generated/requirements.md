@@ -3565,11 +3565,11 @@
     - PRM-1208 iPhone の通知の係（APNs）を持つ配備で、通知の端末の経路の DELETE は、偶数桁で小文字の 16 進の token（試した a1b2c3d4）を渡すと 200 を返し、求めた人を名指す push.device.unregister の監査の行を 1 行書く。その行のどこにも token は入らない（AMATE）—— 変異 2 本、升 GRD-4
       - 検査 TST-3228 `deploy/layers/amate/test/push-device-audit.test.ts` `dropping an iPhone from push writes one audit row naming the person, never the token`
       - 検査 TST-3229 `deploy/layers/amate/test/push-device-audit.test.ts`
-    - PRM-1527 U1 のアプリを変えられる U2 が、名前・表示名・アイコン・埋め込み先・見本の絵・常に起こしておく設定を変え、片づけ、戻し、配備し直し、前の版に戻し、git に push したとき、監査の行はアプリを作った U1 でなく U2 を名指す。管理者が U2 になりすまして変えたとき（見本の絵と戻しで試した）は、その管理者も名指す。人を名指さない署名つきの「前の版に戻す」は 403 で、行を残さない（AMATE）—— 変異 2 本、升 GRD-4
+    - PRM-1527 U1 のアプリを変えられる U2 が、名前・表示名・アイコン・埋め込み先・見本の絵・常に起こしておく設定を変え、片づけ、戻し、配備し直し、前の版に戻し、git に push したとき、監査の行はアプリを作った U1 でなく U2 を名指す。管理者が U2 になりすまして変えたとき（見本の絵と戻しで試した）は、その管理者も名指す。人を名指さない署名つきの「前の版に戻す」は 403 で、行を残さない（AMATE）—— 変異 3 本、升 GRD-4
       - 検査 TST-2411 `test/deploy-createdin-manage.test.ts`
       - 検査 TST-3762 `test/deploy-createdin-manage.test.ts` `every change a manager makes to an app names that manager; a signed rollback that names no one is refused`
       - 検査 TST-3763 `test/deploy-git-rw.test.ts` `a push names the person who pushed in the audit, not the app's creator`
-    - PRM-1528 ループを作る・変える・動かす・消す、出荷の許しを出す・取り消す、自動運転を入れる・切る、できた出力を決める操作は、どれも、した人を名指す監査の行を残す。組織の管理者の carol が josh のループの許しを取り消し、自動運転を切り、止め、消したときは、josh でなく carol を名指す。もう出荷済みの出力で出荷を押しても、行は残らない（AMATE）—— 変異 2 本、升 GRD-4
+    - PRM-1528 ループを作る・変える・動かす・消す、出荷の許しを出す・取り消す、自動運転を入れる・切る、できた出力を決める操作は、どれも、した人を名指す監査の行を残す。組織の管理者の carol が josh のループの許しを取り消し、自動運転を切り、止め、動かし、消したときは、josh でなく carol を名指す。もう出荷済みの出力で出荷を押しても、行は残らない（AMATE）—— 変異 3 本、升 GRD-4
       - 検査 TST-1957 `test/loop-routes.test.ts`
       - 検査 TST-3761 `test/loop-routes.test.ts` `every change to a loop leaves an audit row naming who did it`
 - **REQ-41 監査**（上流、retired）
@@ -4225,7 +4225,7 @@
     - PRM-1495 記録してある命令と設定の組み合わせでは、AI が打つ命令を止める決まりは、記録したときより、ゆるくならない（AMATE）—— 変異 2 本、升 GRD-10
       - 検査 TST-3655 `test/command-policy-ratchet.test.ts`
       - 検査 TST-3656 `test/command-policy-ratchet.test.ts` `the gate never loosens without the ratchet being re-recorded`
-    - PRM-1529 既定の方針では、シェルやほかの実行役がパイプや here-string から読む文と、単純な変数に名前を入れた命令は、そのまま書いた命令と同じ承認が要る。パイプの段が否定つきでも、まとまり・繰り返し・条件の中にあっても、間に別の段を挟んでも同じ（2 つの試験にある形で試した）。同じ形でも、数える・並べる・表示するだけのパイプは通す（AMATE）—— 変異 3 本、升 GRD-10
+    - PRM-1529 既定の方針では、2 つの試験に並べた命令は承認が要る。シェルやほかの実行役に読ませるためにパイプへ直に書いた危ない命令、シェルに読ませるために here-string へ直に書いた危ない命令、取ってきた物を実行役へ流すパイプ、単純な変数に入れた rm である。並べたパイプには、段が否定つきの物、まとまり・繰り返し・条件の中にある物、間に別の段を挟んだ物を含む。数える・並べる・表示するだけなど、試験に並べた害の無いパイプは通す（AMATE）—— 変異 3 本、升 GRD-10
       - 検査 TST-3609 `test/command-policy.test.ts`
       - 検査 TST-3764 `test/command-policy.test.ts` `a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditional is read the same as the bare stage`
       - 検査 TST-3765 `test/command-policy.test.ts` `literal stdin executed by a shell and simple command variables stay inside the gate`

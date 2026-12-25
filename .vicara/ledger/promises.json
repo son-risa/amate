@@ -10586,8 +10586,8 @@
     "settings": []
   },
   "PRM-1528": {
-    "name": "Creating, updating, firing and deleting a loop, making and revoking a ship grant, turning autopilot on and off, and deciding a ready output each leave an audit row naming the person who did it; when the org admin carol revokes a grant, turns autopilot off, pauses or deletes josh's loop, the row names carol, not josh; pressing ship on an output already shipped leaves no row",
-    "ja": "ループを作る・変える・動かす・消す、出荷の許しを出す・取り消す、自動運転を入れる・切る、できた出力を決める操作は、どれも、した人を名指す監査の行を残す。組織の管理者の carol が josh のループの許しを取り消し、自動運転を切り、止め、消したときは、josh でなく carol を名指す。もう出荷済みの出力で出荷を押しても、行は残らない",
+    "name": "Creating, updating, firing and deleting a loop, making and revoking a ship grant, turning autopilot on and off, and deciding a ready output each leave an audit row naming the person who did it; when the org admin carol revokes a grant, turns autopilot off, pauses, fires or deletes josh's loop, the row names carol, not josh; pressing ship on an output already shipped leaves no row",
+    "ja": "ループを作る・変える・動かす・消す、出荷の許しを出す・取り消す、自動運転を入れる・切る、できた出力を決める操作は、どれも、した人を名指す監査の行を残す。組織の管理者の carol が josh のループの許しを取り消し、自動運転を切り、止め、動かし、消したときは、josh でなく carol を名指す。もう出荷済みの出力で出荷を押しても、行は残らない",
     "requirement": "REQ-20",
     "origin": "amate",
     "state": "current",
@@ -10595,8 +10595,8 @@
     "settings": []
   },
   "PRM-1529": {
-    "name": "Under the default policy, text that a shell or another interpreter reads from a pipe or a here-string, and a command whose name is held in a simple variable, need the approval the plain command needs, also when a pipeline stage is negated, stands in a group, a loop or a conditional, or passes through a stage in between (the forms in the two tests were tried); pipelines of the same shapes that only count, sort or print are allowed",
-    "ja": "既定の方針では、シェルやほかの実行役がパイプや here-string から読む文と、単純な変数に名前を入れた命令は、そのまま書いた命令と同じ承認が要る。パイプの段が否定つきでも、まとまり・繰り返し・条件の中にあっても、間に別の段を挟んでも同じ（2 つの試験にある形で試した）。同じ形でも、数える・並べる・表示するだけのパイプは通す",
+    "name": "Under the default policy, the commands the two tests list need approval: a dangerous command written out in a pipe for a shell or another interpreter to read, or in a here-string for a shell; a download piped into an interpreter; and rm held in a simple variable. The listed pipelines include ones where a stage is negated, stands in a group, a loop or a conditional, or has another stage in between. The harmless pipelines the tests list, such as ones that only count, sort or print, are allowed",
+    "ja": "既定の方針では、2 つの試験に並べた命令は承認が要る。シェルやほかの実行役に読ませるためにパイプへ直に書いた危ない命令、シェルに読ませるために here-string へ直に書いた危ない命令、取ってきた物を実行役へ流すパイプ、単純な変数に入れた rm である。並べたパイプには、段が否定つきの物、まとまり・繰り返し・条件の中にある物、間に別の段を挟んだ物を含む。数える・並べる・表示するだけなど、試験に並べた害の無いパイプは通す",
     "requirement": "REQ-52",
     "origin": "amate",
     "state": "current",

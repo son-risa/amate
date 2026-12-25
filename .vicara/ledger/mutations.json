@@ -42558,6 +42558,30 @@
     "by": "hand, 2026-12-25"
   },
   {
+    "id": "app-icon-names-its-maker",
+    "file": "src/api/routes/apps.ts",
+    "find": "audit(ctx, { principalId: actor, action: \"app.icon.set\"",
+    "replace": "audit(ctx, { principalId: updated.createdBy, action: \"app.icon.set\"",
+    "expect_red": ["TST-3762"],
+    "runner": "core:deploy-createdin-manage",
+    "promise": "PRM-1527",
+    "aim": "an icon change is recorded under the person who made the app",
+    "why": "the record blames someone who did nothing",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "loop-fire-names-its-owner",
+    "file": "src/api/routes/loops.ts",
+    "find": "    principalId: acting.actorId,\n    action: \"loop_fire\",",
+    "replace": "    principalId: loop.owner,\n    action: \"loop_fire\",",
+    "expect_red": ["TST-3761"],
+    "runner": "core:loop-routes",
+    "promise": "PRM-1528",
+    "aim": "a manual run is recorded under the loop's owner",
+    "why": "an admin's run looks like the owner's own",
+    "by": "hand, 2026-12-25"
+  },
+  {
     "id": "loop-delete-unrecorded",
     "file": "src/api/routes/loops.ts",
     "find": "  audit(ctx, {\n    principalId: acting.actorId,\n    action: \"loop_delete\",",

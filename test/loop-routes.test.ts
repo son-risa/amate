@@ -864,9 +864,7 @@ test("every change to a loop leaves an audit row naming who did it", async () =>
   await change("POST", `/outputs/${returned}/decide`, { decision: "return", note: "again" });
   await change("PATCH", "", { state: "paused" }, "carol");
 
-  const fired = await call(deps, "POST", `/v1/loops/${loopId}/fire`);
-  assert.equal(fired.status, 200, JSON.stringify(fired.body));
-
+  await change("POST", "/fire", undefined, "carol");
   await change("DELETE", "", undefined, "carol");
 
   const rows = (await auditLog.events(tenant)).filter((e) => [loopId, grant.id].includes(e.resource));
@@ -889,7 +887,10 @@ test("every change to a loop leaves an audit row naming who did it", async () =>
   );
   assert.deepEqual(
     rows.filter((e) => e.principalId !== "josh").map((e) => [e.principalId, e.action]),
-    ["ship_grant_revoke", "loop_autopilot", "loop_update", "loop_delete"].map((action) => ["carol", action]),
+    ["ship_grant_revoke", "loop_autopilot", "loop_update", "loop_fire", "loop_delete"].map((action) => [
+      "carol",
+      action,
+    ]),
     "the row names the admin who made the change, not the loop's owner",
   );
   assert.deepEqual(
