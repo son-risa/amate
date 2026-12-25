@@ -11926,5 +11926,149 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1674": {
+    "name": "The Slack browser session saved for a person is given back for that person exactly as it was saved. For a person with none saved, none is given, even when one is saved for someone else",
+    "ja": "ある人のために保存した Slack のブラウザのセッションは、保存したとおりの形で、その人の物として返る。保存していない人には、ほかの人の物があっても、何も返さない",
+    "requirement": "REQ-230",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1675": {
+    "name": "In a deployment that does not keep its secrets in Vault, core encrypts the Slack browser session of a person before it saves it, so what is saved does not show the site or that it holds cookies. A saved session that the key in use cannot open counts as none, and no error is raised",
+    "ja": "秘密を Vault に置かない配備では、本体は、人の Slack のブラウザのセッションを暗号にしてから保存するので、保存した物からは、どのサイトの物かも、cookie が入っていることも読めない。使っている鍵で開けない物は、保存していないのと同じ扱いにし、エラーは起こさない",
+    "requirement": "REQ-50",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1676": {
+    "name": "The AWS credentials core gets for a tool of the deployment come from the role named for that tool, are asked for in the name of the person, and carry a policy that allows only the actions declared for the tool, whether one or several, on any resource",
+    "ja": "配備で足した道具のために本体が受け取る AWS の鍵は、その道具に決めた役割から出て、その人の名前で求めた物で、道具に書いてある動作だけを、どの資源にも許す決まりが付く。動作が 1 つでもいくつでも同じ",
+    "requirement": "REQ-50",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1677": {
+    "name": "In the name under which core asks AWS for credentials, a Slack id such as U0EXAMPLE01 and an email such as blair@example.com stay as they are, a space, a slash and a colon become hyphens, and nothing after the 64th character is used",
+    "ja": "本体が AWS に鍵を求めるときの名前では、U0EXAMPLE01 のような Slack の id と blair@example.com のようなメールはそのまま、空白と斜線とコロンはハイフンになり、64 文字より後ろは使わない",
+    "requirement": "REQ-50",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1678": {
+    "name": "Core keeps the AWS credentials it got for a tool under the name it asked in. It uses them again for that name while they are not near their end, asks AWS anew once they have expired, and asks separately under another name",
+    "ja": "本体は、道具のために受け取った AWS の鍵を、求めたときの名前ごとに取っておく。期限が近くないあいだは、同じ名前にはそれをもう一度使い、期限が切れたら AWS に求め直す。別の名前の分は、別に求める",
+    "requirement": "REQ-50",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1679": {
+    "name": "When AWS answers with an access key id but no secret key and no session token, core raises an error that says the credentials are incomplete, and gives no credentials",
+    "ja": "AWS の答えにアクセスキーの id だけがあり、秘密の鍵とセッションの印が無いとき、本体は、鍵が揃っていないというエラーを出し、鍵を渡さない",
+    "requirement": "REQ-50",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1680": {
+    "name": "An error record is saved in the database with its time, scope, category, code and message, and with the conversation when there is one. Records are listed newest first, can be narrowed to one scope or one conversation and to a number of records, and can be counted for one scope or one conversation. Once core has waited for its records to be written, another connection reads them too",
+    "ja": "エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、1 つの範囲か 1 つの会話に絞れ、件数も限れる。1 つの範囲か 1 つの会話の件数も数えられる。書き終わるのを本体が待った後は、別の接続からも読める",
+    "requirement": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1681": {
+    "name": "Error records with the same time are listed in the reverse of the order they were saved in, so more than 200 of them can be read page by page",
+    "ja": "時刻が同じエラーの記録は、保存した順の逆に並ぶので、200 件を超えていても、頁ごとに読み進められる",
+    "requirement": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1682": {
+    "name": "The store of outside connections keeps in the database both the ones that were let through and the ones that were refused, each with its time, scope, host and result and, when the store is given them, the port, the address connected to and the person. They are listed newest first and can be narrowed to one scope or to those from a given time on",
+    "ja": "外への通信の記録の置き場は、通した物も断った物も、時刻・範囲・相手の名・結果を付けて、データベースに残す。ポート・つないだ先のアドレス・人は、渡されたときに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる",
+    "requirement": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1683": {
+    "name": "The record core saves of a view of an app has the app, its version, who opened it, how they were let in, the time, the page, the network address and the browser. A page longer than 2,048 characters and a browser name longer than 512 are cut there, and a view without a sign-in is saved with no person",
+    "ja": "本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・通信元のアドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す",
+    "requirement": "REQ-22",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1684": {
+    "name": "Asked when a person last opened some apps, core answers with the latest view of that person for each app, leaves out the views of other people, and names no app the person has no view of",
+    "ja": "ある人がいくつかのアプリを最後にいつ開いたかには、アプリごとに、その人の一番新しい閲覧の時刻を答える。ほかの人の閲覧は数えず、その人の閲覧が無いアプリは答えに入れない",
+    "requirement": "REQ-22",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1685": {
+    "name": "The database refuses a view of an app it does not have, and refuses to delete the row of an app that has views",
+    "ja": "データベースは、無いアプリの閲覧の記録を断り、閲覧の記録があるアプリの行を消すことも断る",
+    "requirement": "REQ-22",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1686": {
+    "name": "When a browser asks the portal to forget a memory, the body of its DELETE request reaches core whole, also when the browser sends it in chunks without saying its length",
+    "ja": "ブラウザが portal に記憶を忘れるよう求めたとき、その DELETE の本文は、欠けずに本体へ届く。ブラウザが長さを言わずに分けて送ったときも同じ",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1687": {
+    "name": "The portal answers 400 bad_request to a request whose address cannot be read as a URL, and still answers /healthz with 200 while core does",
+    "ja": "portal は、URL として読めないアドレスへの求めに 400 bad_request を返す。/healthz には、本体が 200 を返しているあいだは、変わらず 200 を返す",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1688": {
+    "name": "The page shown after signing out has the name set for the assistant, a link to sign in and the harbour picture. The portal serves that picture without a sign-in and lets browsers and shared caches keep it",
+    "ja": "サインアウトの後に出る頁には、決めてあるアシスタントの名前と、サインインへのリンクと、港の絵が出る。portal は、その絵をサインインなしで返し、ブラウザや途中の置き場が取っておくことを許す",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-447"],
+    "settings": []
+  },
+  "PRM-1689": {
+    "name": "Without a sign-in, /ios answers with a page that opens the iPhone app at the public address set for the deployment, whatever host name the request carries unless it is in the domain for apps, and that links to the install page when one is set. The page's own script is one its content security policy allows",
+    "ja": "/ios は、サインインなしで、iPhone のアプリをこの配備に決めた公開のアドレスで開く頁を返す。求めに書かれた相手の名が違っても、それがアプリ用のドメインの中の名でなければ、このアドレスは変わらない。入れるための頁が決めてあれば、そこへのリンクも出す。頁に入っている script は、その頁の content security policy が許す物",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-327"]
   }
 }
