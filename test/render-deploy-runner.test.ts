@@ -27,7 +27,7 @@ import { testDeployBackings, testMap, testDatabaseUrl } from "./support/test-dat
 import { createPostgresGrantStore } from "../src/acl/postgres-grant-store.ts";
 import { testCore } from "./support/build-app.ts";
 
-const runner = new URL(process.env.QM_RENDER_RUNNER_MODULE ?? "../deploy/render-runner/start.mjs", import.meta.url);
+const runner = new URL("../deploy/render-runner/start.mjs", import.meta.url);
 const sqliteBackupStop = mock.fn(async () => {});
 const startSqliteBackup = mock.fn(async (_options: { env: Record<string, string> }) => ({
   exited: new Promise(() => {}),
@@ -37,6 +37,8 @@ const startSqliteBackup = mock.fn(async (_options: { env: Record<string, string>
 mock.module(new URL("./sqlite.mjs", runner).href, { namedExports: { startSqliteBackup } });
 const { createRenderAppGateway } = await import(runner.href);
 const signingSecret = "render-runner-secret".repeat(3);
+const APP_TOKEN = "a".repeat(43);
+const validToken = () => renderGatewayToken(APP_TOKEN, Date.now() + 60_000);
 
 async function fixture(t: TestContext, appSource?: string, entrypoint = "node app.cjs") {
   const root = await mkdtemp(join(tmpdir(), "qm-render-runner-"));
@@ -157,7 +159,7 @@ test("Render private gateway rejects peer requests and removes its credential be
   });
   await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
   const gateway = createRenderAppGateway({
-    token: "a".repeat(43),
+    token: APP_TOKEN,
     readinessNonce: "n".repeat(43),
     isReady: () => ready,
     appPort: (application.address() as AddressInfo).port,
@@ -172,11 +174,11 @@ test("Render private gateway rejects peer requests and removes its credential be
     ]);
   });
   const url = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`;
-  const valid = renderGatewayToken("a".repeat(43), Date.now() + 60_000);
+  const valid = validToken();
   const rejected = [
     "other-app",
-    "a".repeat(43),
-    renderGatewayToken("a".repeat(43), Date.now() - 1),
+    APP_TOKEN,
+    renderGatewayToken(APP_TOKEN, Date.now() - 1),
     renderGatewayToken("b".repeat(43), Date.now() + 60_000),
     `${Date.now() + 60_000}.${valid.split(".")[1]!.slice(1)}`,
   ];
@@ -253,7 +255,7 @@ test("Render gateway forwards WebSocket upgrades, both head buffers, and HTTP re
   await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
   let ready = true;
   const gateway = createRenderAppGateway({
-    token: "a".repeat(43),
+    token: APP_TOKEN,
     appPort: (application.address() as AddressInfo).port,
     isReady: () => ready,
   });
@@ -263,9 +265,9 @@ test("Render gateway forwards WebSocket upgrades, both head buffers, and HTTP re
     application.close();
   });
   const gatewayPort = (gateway.address() as AddressInfo).port;
-  const valid = renderGatewayToken("a".repeat(43), Date.now() + 60_000);
+  const valid = validToken();
   assert.match(await upgrade(t, gatewayPort), /^HTTP\/1.1 403 /);
-  assert.match(await upgrade(t, gatewayPort, "a".repeat(43)), /^HTTP\/1.1 403 /);
+  assert.match(await upgrade(t, gatewayPort, APP_TOKEN), /^HTTP\/1.1 403 /);
   ready = false;
   assert.match(await upgrade(t, gatewayPort, valid), /^HTTP\/1.1 503 /);
   ready = true;
@@ -304,7 +306,7 @@ test("Render gateway keeps proxying after clients disconnect mid-request", { tim
       });
       await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
       const gateway = createRenderAppGateway({
-        token: "a".repeat(43),
+        token: APP_TOKEN,
         appPort: (application.address() as AddressInfo).port,
       });
       await new Promise<void>((resolve) => gateway.listen(0, "127.0.0.1", resolve));
@@ -327,14 +329,14 @@ test("Render gateway keeps proxying after clients disconnect mid-request", { tim
           WebSocket: "Connection: Upgrade\r\nUpgrade: websocket\r\n",
         }[kind];
         client.write(
-          `${body ? "POST" : "GET"} /abort HTTP/1.1\r\nHost: localhost\r\nx-qm-render-app-token: ${renderGatewayToken("a".repeat(43), Date.now() + 60_000)}\r\n${headers}\r\n${body ? "x" : ""}`,
+          `${body ? "POST" : "GET"} /abort HTTP/1.1\r\nHost: localhost\r\nx-qm-render-app-token: ${validToken()}\r\n${headers}\r\n${body ? "x" : ""}`,
         );
       });
       await started.promise;
       client.destroy();
       await closed.promise;
       const response = await fetch(`http://127.0.0.1:${gatewayPort}/`, {
-        headers: { "x-qm-render-app-token": renderGatewayToken("a".repeat(43), Date.now() + 60_000) },
+        headers: { "x-qm-render-app-token": validToken() },
       });
       assert.equal(response.status, 200);
       assert.equal(await response.text(), "ready");
@@ -359,7 +361,7 @@ test("Render gateway flushes WebSocket close frames to a slow client", { timeout
   });
   await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
   const gateway = createRenderAppGateway({
-    token: "a".repeat(43),
+    token: APP_TOKEN,
     appPort: (application.address() as AddressInfo).port,
   });
   t.after(() => {
@@ -387,7 +389,7 @@ test("Render gateway flushes WebSocket close frames to a slow client", { timeout
     "upgrade",
     {
       headers: {
-        "x-qm-render-app-token": renderGatewayToken("a".repeat(43), Date.now() + 60_000),
+        "x-qm-render-app-token": validToken(),
         connection: "Upgrade",
         upgrade: "websocket",
       },

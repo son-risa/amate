@@ -480,7 +480,7 @@ async function keysOf(holder: string, change: (w: World) => Promise<void>) {
       envKey: "GITHUB_TOKEN",
       accountLabel: holder,
     });
-    await keychain.createGrant({
+    const keyGrant = await keychain.createGrant({
       credentialId: envKey.id,
       ownerId: holder,
       audienceScopeId: SHARED,
@@ -509,11 +509,19 @@ async function keysOf(holder: string, change: (w: World) => Promise<void>) {
     } catch (error) {
       grantUse = `refused: ${errMessage(error)}`;
     }
+    const handedOut = await Promise.all(
+      [grant, keyGrant].map(({ id }) =>
+        keychain.prepareMaterialize(id, SHARED, "colleague").then(
+          ({ materialized }) => (materialized.kind === "env" ? materialized.env.map((e) => e.value) : []),
+          () => [],
+        ),
+      ),
+    );
     return {
       grantUse,
       accessToken: await keychain.connectorAccessToken("gmail.googleapis.com", holder, "personal"),
       derived: (await keychain.connectorDerivedAuth("gmail.googleapis.com", holder, "personal"))?.accessToken ?? null,
-      standing: (await keychain.materializeStanding(SHARED)).flatMap((c) => c.env.map((e) => e.value)).sort(),
+      standing: handedOut.flat().sort(),
       ownSecret: await keychain.readOwnSecret(holder, envKey.id),
       composio: await keychain.composioKey(holder, composio.id),
       byId,

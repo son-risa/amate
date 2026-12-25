@@ -22,7 +22,6 @@ const ERROR_TYPES = new Set([
   "AggregateError",
   "UnhandledRejection",
 ]);
-const MAX_TIMINGS_PER_PAGE = 200;
 const API_RESOURCES = new Set([
   "approvals",
   "apps",
@@ -59,13 +58,12 @@ const API_RESOURCES = new Set([
 let client: ReturnType<typeof init>;
 let sdk: typeof Browser | undefined;
 let generation = 0;
-let timingBudget = 0;
+let timingEnabled = false;
 let largestContentfulPaint: number | undefined;
 let pageLoadReported = false;
 
 function timing(op: string, name: string, startMs: number, result: TimingResult): void {
-  if (!client || !sdk || timingBudget <= 0) return;
-  timingBudget--;
+  if (!client || !sdk || !timingEnabled) return;
   try {
     sdk.getCurrentScope().setPropagationContext({ traceId: hex(16), sampleRand: Math.random() });
     const span = sdk.startInactiveSpan({ op, name, startTime: startMs, attributes: { "sentry.source": "route" } });
@@ -203,8 +201,8 @@ function reportPageLoad(): void {
 }
 
 function startTiming(rate: number): void {
-  timingBudget = rate > 0 ? MAX_TIMINGS_PER_PAGE : 0;
-  if (!timingBudget || pageLoadReported) return;
+  timingEnabled = rate > 0;
+  if (!timingEnabled || pageLoadReported) return;
   pageLoadReported = true;
   try {
     new PerformanceObserver((list) => {
@@ -230,7 +228,7 @@ export function reportHandledError(context: string, error: unknown): void {
 
 export function stopBrowserErrors(): void {
   generation++;
-  timingBudget = 0;
+  timingEnabled = false;
   if (client) client.getOptions().enabled = false;
   client = undefined;
 }

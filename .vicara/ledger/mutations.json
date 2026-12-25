@@ -35270,8 +35270,8 @@
   {
     "id": "connector-shared-to-channel",
     "file": "src/credentials/keychain.ts",
-    "find": "      const standing = (await activeGrantsFor(scopeId)).filter((g) => g.mode === \"standing\");\n",
-    "replace": "      const standing = (await activeGrantsFor(scopeId)).filter((g) => g.mode === \"standing\");\n      for (const c of await deps.creds.select({}))\n        if (c.managed === \"connector\")\n          standing.push({ id: c.id, credentialId: c.id, ownerId: c.ownerId, orgId: c.orgId, audienceScopeId: scopeId, mode: \"standing\", purpose: \"connected\", status: \"active\", createdAt: 0 });\n",
+    "find": "      const grants = (await activeGrantsFor(scopeId)).filter((g) => opts?.includePersonGrants || g.botActor === true);\n",
+    "replace": "      const grants = (await activeGrantsFor(scopeId)).filter((g) => opts?.includePersonGrants || g.botActor === true);\n      for (const c of await deps.creds.select({}))\n        if (c.managed === \"connector\" && scopeId.startsWith(\"channel:\"))\n          grants.push({ id: c.id, credentialId: c.id, ownerId: c.ownerId, orgId: c.orgId, audienceScopeId: scopeId, mode: \"standing\", purpose: \"connected\", status: \"active\", createdAt: 0 });\n",
     "expect_red": ["TST-493"],
     "runner": "core:oauth-consent-bridge",
     "promise": "PRM-117",

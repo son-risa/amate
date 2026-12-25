@@ -16,7 +16,7 @@ description: AMATE は、会社の一人ひとりに付く、AI ボットの同�
     <a class="rh-button" href="mailto:info@sonrisa.co.jp">問い合わせ（info@sonrisa.co.jp）</a>
   </p>
   <ul class="rh-status" aria-label="状態">
-    <li>QM の改変版（上流の commit <code>c21a65e2c</code>）</li>
+    <li>QM の改変版（上流の commit <code>387dd0108</code>）</li>
     <li>本番の配備 1 つで動いている</li>
     <li>MIT License</li>
     <li>無保証</li>
