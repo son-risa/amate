@@ -22,11 +22,11 @@
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 46（上流 7、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 74（上流 29、AMATE 45）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 79（上流 34、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 27（上流 10、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 129（上流 74、AMATE 55）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 37（上流 14、AMATE 23）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 131（上流 76、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 21（上流 9、AMATE 12）
 
 ## 要件
@@ -1714,6 +1714,11 @@
     - 検査 TST-4074 `test/tenant-token.test.ts` `refuses a token for a different tenant than the one bound to the work`
   - PRM-1654 誰が管理者かを並べる・足す・外す操作は、頼まれた組織の分にだけ届く。行の決まりが効かないデータベースのログインを使ったときも同じ（上流）—— 変異 2 本
     - 検査 TST-4075 `test/tenant-token.test.ts` `admin grants stay in their tenant even for a login that bypasses row security`
+  - PRM-1665 共有した web の会話にいる人の一覧では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す（上流）—— 変異 6 本
+    - 検査 TST-4091 `test/person-names.test.ts` `a person's label is their name, then an email, and never a raw sign-in id`
+    - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
+  - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流）—— 変異 4 本
+    - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -1857,6 +1862,12 @@
     - PRM-1268 名簿に owner・member・outsider を社内の人、helper を Bot、guest をゲストとして載せた配備（試験の配備）で、suggestedPeople（GET /v1/directory/suggested の裏）は、owner が会話を共有する前は owner に member、outsider の順で返す。owner が 1 つの会話を member と outsider に、もう 1 つを outsider に共有した後は、owner に outsider、member の順で、member には outsider、owner の順で返す（AMATE）—— 変異 2 本
       - 検査 TST-3207 `test/shared-chat.test.ts`
       - 検査 TST-3312 `test/shared-chat.test.ts` `people suggested for a mention are those the person shares the most chats with, then the rest of the directory`
+    - PRM-1658 team_scopes がオンのとき、チームの人数はメンバーと管理者を合わせて数える。チームから外した人は、もうチームにいることにならず、人数にも入らない。メールの大文字と小文字が違っても、チームにいる人は見つかる。会話については、そこにいる人が入っているチームを、そのうちのだれがチームにいるかと、チームがその部屋に決めてあるかを付けて受け取る（上流）—— 変異 5 本
+      - 検査 TST-4082 `test/postgres-teams.test.ts` `pg teams: members are rows, edited one at a time, looked up by person`
+    - PRM-1659 チームを消すと、だれが入っていたかと、どの部屋に決めてあったかの記録も一緒に消え、一覧にも会話にも出なくなる（上流）—— 変異 1 本
+      - 検査 TST-4083 `test/postgres-teams.test.ts` `pg teams: removing a team removes its members and rooms`
+    - PRM-1660 team_scopes がオフのあいだ、本体はチームを一覧に出さず、会話にもチームを渡さず、だれもチームにいないと答え、チームのメンバーも名前も返さない。前に保存したチームは、データベースに残る（上流）—— 変異 5 本
+      - 検査 TST-4084 `test/postgres-teams.test.ts` `pg teams: the feature flag gates every read`
   - **REQ-415 名簿の押し込みが運んだ Slack のワークスペースの住所とアプリのアイコンを読み返す**（AMATE）
     - PRM-1226 組織を 1 つに決め、署名の無い source の求めを通す配備で、GET /v1/directory/meta は、名簿の押し込みがまだそれを運んでいないうちは、200 と workspaceUrl null・appIconUrl null を返す。末尾に / のある、https でパスの無いワークスペースの住所とアプリのアイコンの住所を運ぶ名簿の押し込み（POST /v1/directory）の後は、末尾の / を除いたそのワークスペースの住所と、そのアイコンの住所を返す（AMATE）—— 変異 3 本
       - 検査 TST-3256 `test/web-contexts.test.ts` `directory push stores the workspace URL and app icon; /v1/directory/meta serves them`
@@ -1940,6 +1951,10 @@
     - 検査 TST-3569 `test/web-me.test.ts` `/me carries the activity seeds set on the organization, and a rejected write names the entry`
   - PRM-1456 組織の compaction-keep-percent と history-budget-tokens は、PUT した値（試したのは 25 と 60000）がそのまま読め、空の PUT で null になる。チャンネルの範囲と、範囲の外の値（割合は 0・70・2.5・abc、トークンは 0・-5・20000.5・abc）には 400 を返す（上流）—— 変異 7 本
     - 検査 TST-3570 `test/admin-observability.test.ts` `round-trips, validates, and is org-scoped`
+  - PRM-1667 管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついた id やメールについて一覧にある名前を使い、どれにも名前が無ければ、結びついたメールを使う。何も結びついていなければ、名前は見つからない（上流）—— 変異 3 本
+    - 検査 TST-4093 `test/person-namer.test.ts` `a trusted sign-in principal is named through its linked email, falling back to the email itself`
+  - PRM-1671 管理画面の会話の一覧と監査の記録の一覧は、1 より大きく整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す（上流）—— 変異 3 本
+    - 検査 TST-4098 `test/admin-paging-params.test.ts` `admin list endpoints accept fractional limit values`
   - **REQ-151 範囲の設定（人・チャンネル・プロジェクト・組織ごとの SOUL・見出しのピン・モデルの既定・AI が自分から話す決まり・機能の旗）**（上流）
     - 面: `route:GET /v1/admin/scopes`、`route:GET /v1/admin/scopes/:scope`、`route:PUT /v1/admin/scopes/:scope/:resource`、`route:PUT /v1/runtime-config`、`tool-action:guidance.edit`、`tool-action:guidance.read`、`tool-action:guidance.replace`、`tool:guidance`
     - PRM-271 機能の旗は、入れていない範囲では切れていて、入れたチャンネルか人の範囲だけで入り、切ると切れ、組織の範囲で入れると、どの範囲でも入り、廃止した旗の記録が保存先に残っていても、設定できる旗の一覧には出ない（上流）—— 変異 1 本
@@ -1977,6 +1992,9 @@
     - PRM-1452 組織の、人の回を速いモードで回す設定は、入れるまで切れていて、入れると、同じ保存先を読む別の core でも入っている。入っているとき、人の回は、自分で選んでいない場合だけ速いモードになり、人が始めていない回は速いモードにならない（上流）—— 変異 5 本
       - 検査 TST-3562 `test/interactive-fast-mode.test.ts` `interactive fast mode defaults off and persists across instances`
       - 検査 TST-3563 `test/interactive-fast-mode.test.ts` `the org default reaches only human turns that expressed no preference`
+    - PRM-1669 AI の回からの PUT /v1/runtime-config は、その回が人の権限を運んでいないと、403 authority_required で断る。グループでの回が、そのグループにいる人の権限を運び、そこで選べるモデルを求めたときは、グループ全体のモデルが変わり、求めが考える深さも速いモードも書いていなければ、深さは auto、速いモードはオフになる（上流）—— 変異 4 本
+      - 検査 TST-4095 `test/runtime-config-person-authority.test.ts` `runtime-config accepts a capability carrying a person's authority`
+      - 検査 TST-4096 `test/runtime-config-person-authority.test.ts` `runtime-config refuses a capability without a person's authority`
   - **REQ-213 組織の見た目（色・マーク・AI の名前・組織の名前）は、管理画面で保存した欄があればそれを使い、無い欄は env の ORG_BRAND_* を使う（欄ごと）**（上流）
     - PRM-448 組織の強調色・印・アシスタント名・組織名は、欄ごとに、保存したブランドにその欄があればそこから、なければ ORG_BRAND_ACCENT、ORG_BRAND_MARK、ORG_BRAND_SELF_LABEL、ORG_BRAND_ORG_NAME から取られ、保存した欄と設定した環境値のどの組み合わせでもそうである（AMATE）—— 変異 17 本
       - 検査 TST-1718 `deploy/layers/amate/test/setting-branding-overlap.test.ts` `the organization's accent, mark, assistant name and organization name each come from the stored branding when it has that field and from ORG_BRAND_ACCENT, ORG_BRAND_MARK, ORG_BRAND_SELF_LABEL or ORG_BRAND_ORG_NAME when it does not, field by field, for every combination of saved fields and set env values`
@@ -2039,6 +2057,9 @@
     - 検査 TST-4055 `test/route-table.test.ts` `findRoute: first-match wins, so a fixed suffix shadows the bare :id when listed first`
     - 検査 TST-4056 `test/route-table.test.ts` `findRoute: a custom match route still works and yields empty params`
     - 検査 TST-4057 `test/route-table.test.ts` `each API route's literals survive URL decoding and its own path resolves to it`
+  - PRM-1673 本体が文の並びから計算する短い id は、その SHA-256 の値の先頭なので、同じ文の並びからは、前の版と同じ id がいつも出る。同じ文字でも、文の区切り方が違えば、別の id になる（上流）—— 変異 2 本
+    - 検査 TST-4100 `test/util-crypto.test.ts` `hashId: byte-identical to every pre-consolidation call-site shape`
+    - 検査 TST-4101 `test/util-crypto.test.ts` `hashId: NUL join means part boundaries matter`
   - **REQ-61 管理者は、誰が・いつ・何をしたかを絞り込んで探し、表計算に書き出せる**（AMATE）
     - 面: `admin-view:audit`、`route:GET /v1/admin/audit`
     - PRM-88 管理者は監査ログを、動いた人・操作の種類・期間で絞れ、絞りは置き換わらず重なる（AMATE）—— 変異 1 本
@@ -2051,6 +2072,8 @@
     - PRM-1498 ある人の記録を監査で引くと、その人が別の名前（別のサインイン）で残した記録も出る（AMATE）—— 変異 1 本
       - 検査 TST-3665 `test/postgres-audit-log-personal-aliases.test.ts`
       - 検査 TST-3666 `test/postgres-audit-log-personal-aliases.test.ts` `pg audit log: a personal scope also finds rows recorded under the aliases its user signed in with`
+    - PRM-1668 監査の記録では、Web の会話を指す文を、持ち主のサインインの id を、監査の記録が持ち主について見つけた名前に置き換えた形でも出し、その中の会話の id はそのまま残る。持ち主の名前が見つからないときと、記録が指す物に持ち主が書かれていないときは、その形を出さない（上流）—— 変異 3 本
+      - 検査 TST-4094 `test/person-namer.test.ts` `a thread reference in the audit log names its owner and keeps the thread id`
   - **REQ-153 AMATE を配備し、点検し、外のサービスにつなぐ道具（管理の CLI。配備先の箱・鍵の置き場・送り手を整え、つながるかを確かめる）**（上流）
     - 面: `outbound-host:fly.io`、`outbound-host:resend.com`、`outbound-host:token.actions.githubusercontent.com`、`spawn:/bin/sh`、`spawn:aws`、`spawn:cloudflared`、`spawn:docker`、`spawn:npm`、`spawn:taskkill`
     - PRM-1029 DOCKER_HOST が unix:// と読める file の道なら、hostDockerSocket はその道と file の group の id を返す。file を消した後は「cannot read the Docker socket」で断り、DOCKER_HOST が tcp://localhost:2375 なら「requires a Unix Docker socket」で断る（上流）—— 変異 4 本
@@ -2798,6 +2821,16 @@
       - 検査 TST-4061 `test/home-snapshot-tenant.test.ts` `home snapshot reads and writes fail closed when no tenant is bound`
     - PRM-1646 控えを組織ごとに分ける前に保存したホームの控えは、1 つの組織だけが使う配備の、その組織だけが開ける。それも、同じホームのフォルダの、分けた後の控えがまだ無いあいだだけ。決まった組織の無い配備では開かない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4062 `test/home-snapshot-tenant.test.ts` `a pre-tenancy home is read back only by the sole tenant of a single-tenant core`
+    - PRM-1661 いくつもの組織が使い、データの bucket を付けて AWS にアプリを公開する配備では、bucket に保存するアプリのデータの控えを、組織ごとに分けて置く。アプリに戻るのは自分の組織が保存した控えで、別の組織の控えも、どの組織の場所でもない所に保存した控えも戻らない。どの組織にも結ばれていない仕事でのアプリの公開は断り、bucket は読みも書きもしない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4085 `test/aws-deploy-tenants.test.ts` `app data on a shared host: each tenant reads only its own snapshot, never a shared key`
+      - 検査 TST-4086 `test/aws-deploy-tenants.test.ts` `app data on a shared host: snapshots land under the tenant's own key`
+      - 検査 TST-4087 `test/aws-deploy-tenants.test.ts` `app data on a shared host: no bound tenant means no data access`
+    - PRM-1662 いくつもの組織が使い、AWS にアプリを公開する配備では、本体が覚えておく動いているアプリの行き先を、組織ごとに分けて覚える。だから 2 つの組織のアプリの id が同じでも、それぞれ自分の行き先が返る（上流）—— 変異 1 本、升 GRD-1
+      - 検査 TST-4088 `test/aws-deploy-tenants.test.ts` `endpoints on a shared host: one tenant's cached app endpoint never answers for another's`
+    - PRM-1663 会話どうしの読まれていない伝言を決まった間隔で確かめる仕事は、受け取る側の会話を、その伝言の組織の名前で探す。一緒に読んだ 2 つの伝言が同じ会話を待っているときは、その会話を 1 回だけ引く（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4089 `test/tenant-background-wakes.test.ts` `wakes each tenant's parent for unread mail under that tenant`
+    - PRM-1664 裏で動く仕事のために作ったコンピューターを決まった間隔で確かめる仕事は、本体が受け持っていて、コンピューターの記録がある組織を、それぞれ見る。どの組織のコンピューターも、その組織の名前で見て、記録を整えるのも、組織ごとに 1 回、その組織の名前でする（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4090 `test/tenant-background-wakes.test.ts` `sweeps each tenant's job computers after initializing that tenant`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
@@ -2855,6 +2888,13 @@
       - 検査 TST-4011 `test/acl-regrant-attribution.test.ts` `re-granting the same access records the latest granter (Postgres store)`
     - PRM-1622 ある物の権限の組は、呼んだ側が思っているとおりの組のままのときだけ、まとめて置き換わる。そのあいだに誰かが権限を足していたら、何も変わらない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4012 `test/acl-conditional-replace.test.ts` `conditional grant compensation preserves a newer full-tuple write`
+    - PRM-1656 ファイルを共有するときは、Files にある id を使い、ファイルが有効なあいだだけ、持ち主の範囲の名前でだけ共有できる。道、ファイルの名、Files に無い id、無効にしたファイル、別の持ち主のファイルの共有は断り、本体がファイルを引けないときの共有も断る。無効にしたファイルの新しい共有を断ったとき、前からの共有はそのまま残る。ファイルを消した後でも、その共有を全部外すことはできる（上流）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4077 `test/acl-file-grants.test.ts` `file grants require a real, enabled Files ID owned by the granting scope`
+      - 検査 TST-4078 `test/acl-file-grants.test.ts` `missing Files resolver fails closed for grants and replacement grants`
+      - 検査 TST-4079 `test/acl-file-grants.test.ts` `conditional replacement validates file grants before changing persisted access`
+    - PRM-1657 人に共有したファイルは、その人の一覧に、shared/ に Files での名を続けた形で、id と持ち主と許しの種類を付けて出る。ファイルを無効にするか消すと、もう出ない。道、Files に無い id、ファイルの持ち主でない範囲を名指した共有も、一覧に出ない（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4080 `test/acl-file-grants.test.ts` `shared handles use the Files name and ID and disappear when the file is disabled or deleted`
+      - 検査 TST-4081 `test/acl-file-grants.test.ts` `legacy paths, missing Files records and wrong-owner references never produce handles`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-101 名前を付けた作業場に別の会話をつなげられるのは、名前を付けた人だけ**（上流）
     - PRM-180 名前を付けた作業場に別の会話をつなげられるのは名前を付けた人だけで、ほかの人は断られて名前を付けた人に頼むよう告げられ、無い名前は見つからないと返し、AI の求めの印が無い求めは、一覧を見る・名前を付ける・つなげるのどれも断られる（上流）—— 変異 9 本、升 GRD-1
@@ -3039,6 +3079,10 @@
     - PRM-1640 前に使っていた形で署名した文も、秘密が同じなら今も読める。前の種類の鍵の id が付いた 3 つに分かれた形と、署名を 16 進か base64url で書いた 2 つに分かれた形の両方（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4049 `test/signed-token.test.ts` `still verifies tokens carrying the previous key identifier`
       - 検査 TST-4050 `test/signed-token.test.ts` `still verifies the retired HMAC wire formats (hex and base64url digests)`
+    - PRM-1670 サインインした本人の個人の範囲を指した POST /v1/sessions は 201 を返し、その人の Web の会話を、発言の無い形で開く。ほかの人の個人の範囲を指すと 403、範囲を書かないと 400 を返す（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4097 `test/session-spawn-route.test.ts` `a surface can open an empty web conversation for the signed-in person, only where they may chat`
+    - PRM-1672 本体が 2 つの秘密の文を比べるとき、同じになるのは、どの文字も同じときだけ。長さの違う文は違う物とし、エラーは起こさない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4099 `test/util-crypto.test.ts` `constantTimeEqual: equal, unequal, and length-mismatched inputs`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-111 外した人（退職した人など）は、社内の人として扱われない**（上流）
     - PRM-199 外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま（上流）—— 変異 1 本、升 GRD-1
