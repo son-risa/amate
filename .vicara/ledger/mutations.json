@@ -47204,12 +47204,12 @@
   {
     "id": "event-writes-not-awaited",
     "file": "src/admin/scoped-event-sink.ts",
-    "find": "Promise.all(pendingWrites);",
-    "replace": "Promise.resolve([]);",
-    "expect_red": ["TST-4112"],
+    "find": "const write = pg\n        .forTenant(tenant)\n        .q(insertSql, values)\n        .catch(reportFailureAs(cfg.persistErrorMessage, undefined))\n        .finally(() => pendingWrites.delete(write));\n      pendingWrites.add(write);",
+    "replace": "setTimeout(() => void pg.forTenant(tenant).q(insertSql, values).catch(() => {}), 500);",
+    "expect_red": ["TST-4111", "TST-4112"],
     "runner": "core:postgres-error-log",
     "promise": "PRM-1680",
-    "aim": "nothing waits for the records to be written",
+    "aim": "a record is written later and nothing waits for it",
     "why": "the last errors before a restart are missing",
     "by": "hand, 2026-12-26"
   },
