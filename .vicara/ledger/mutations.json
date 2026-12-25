@@ -50061,7 +50061,7 @@
     "id": "slack-webhook-not-listed",
     "file": "src/api/control-service.ts",
     "find": "return all.filter((_webhook, index) => allowed[index]);",
-    "replace": "return all.filter((webhook, index) => allowed[index] && !webhook.ownerScopeId.startsWith(\"group:\"));",
+    "replace": "return all.filter((webhook, index) => allowed[index] && !webhook.ownerScopeId.startsWith(\"group:G\"));",
     "expect_red": ["TST-4207"],
     "runner": "core:shared-chat-trigger-auth",
     "promise": "PRM-1752",
