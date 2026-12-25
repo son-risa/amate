@@ -1906,7 +1906,7 @@
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
   - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流）—— 変異 4 本
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
-  - PRM-1819 組織のために動き、住所の中の鍵から組織を見つけるのではない道では、AI の印の付いた求めを、印に書かれた組織に結ぶ。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織に結ぶ。印そのものの確かめは、この後にある（上流）—— 変異 3 本
+  - PRM-1819 組織のために動き、住所の中の鍵から組織を見つけるのではない道では、正しい AI の印の付いた求めを、印に書かれた組織に結ぶ。自分の組織が 1 つに決まっている配備でも同じ。正しい印に組織が書かれていなければ、その 1 つの組織に結ぶ（上流）—— 変異 3 本
     - 検査 TST-4313 `test/request-tenant.test.ts` `a capability token binds the tenant it carries, over the boot tenant`
     - 検査 TST-4314 `test/request-tenant.test.ts` `a token minted unbound carries no tenant and falls back to the boot tenant`
   - PRM-1820 本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない。どちらも、組織が無くても動く道と、住所の中の鍵から組織を見つける道は別（上流）—— 変異 2 本
