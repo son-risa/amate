@@ -5,8 +5,8 @@ outside it is upstream qm plus the core changes listed in the history of this ex
 
 This is a public export. The layer's patches, the tools that carry them, the
 non-functional targets and the tests that need any of these are not part of it. The other
-tests, in `test/`, run on every pull request in the CI job `Layer gates (amate)`. See the
-no-warranty notice at the end of the top-level `README.md`.
+tests and the CI job that runs them are added separately, so for now nothing here is run by
+CI. See the no-warranty notice at the end of the top-level `README.md`.
 
 ## What is here
 
