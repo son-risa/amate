@@ -13956,5 +13956,670 @@
     "name": "両方の版にあったのに消えた試験の表が違う",
     "runner": "myqm-ops:test_sync",
     "promises": ["PRM-1489"]
+  },
+  "TST-3634": {
+    "file": "test/admin-gate-encoded-path.test.ts",
+    "promises": ["PRM-1490"]
+  },
+  "TST-3635": {
+    "file": "test/admin-gate-encoded-path.test.ts",
+    "name": "a percent-encoded admin path is refused before any route, while its plain spelling meets the gate",
+    "runner": "core:admin-gate-encoded-path",
+    "promises": ["PRM-1490"]
+  },
+  "TST-3636": {
+    "file": "test/admin-gate-encoded-path.test.ts",
+    "name": "an admin content write spelled with percent-encoding never reaches its route",
+    "runner": "core:admin-gate-encoded-path",
+    "promises": ["PRM-1490"]
+  },
+  "TST-3637": {
+    "file": "test/admin-gate-encoded-path.test.ts",
+    "name": "a scope percent-encoded into an admin path still reaches its route and its gate",
+    "runner": "core:admin-gate-encoded-path",
+    "promises": ["PRM-1490"]
+  },
+  "TST-3638": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "promises": ["PRM-1491", "PRM-1492", "PRM-1493"]
+  },
+  "TST-3639": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a channel member with no role on the worn persona can neither put it on nor take it off",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1491"]
+  },
+  "TST-3640": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a channel member with no role on the worn persona cannot swap it for a persona of their own",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1491"]
+  },
+  "TST-3641": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a decision rule does not swap the worn persona on a message from someone who cannot use it",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1491"]
+  },
+  "TST-3642": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a decision rule does not swap the stored persona on a message that arrives through the main bot",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1491"]
+  },
+  "TST-3643": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a person can always take a persona off their own DM, even after losing their role on it",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1491"]
+  },
+  "TST-3644": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a message from someone who cannot use the persona the conversation wears does not join its running turn",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1492"]
+  },
+  "TST-3645": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a message from someone who cannot use the persona a run was started with does not join it",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1492"]
+  },
+  "TST-3646": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "anyone in the conversation can still stop a running turn that wears a persona they cannot use",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1492"]
+  },
+  "TST-3647": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a persona's env key never reaches the turn of someone who may only read the persona",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1493"]
+  },
+  "TST-3648": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a persona's file key never reaches the turn of someone who may only read the persona",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1493"]
+  },
+  "TST-3649": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a persona's env key still reaches the turns of its owner and writers",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1493"]
+  },
+  "TST-3650": {
+    "file": "test/persona-worn-turn-access.test.ts",
+    "name": "a persona's file key still reaches the turns of its owner and writers",
+    "runner": "core:persona-worn-turn-access",
+    "promises": ["PRM-1493"]
+  },
+  "TST-3651": {
+    "file": "test/reply-notice-audience.test.ts",
+    "promises": ["PRM-1494"]
+  },
+  "TST-3652": {
+    "file": "test/reply-notice-audience.test.ts",
+    "name": "a reply notifies a person deactivated in the organization no longer, on the web or on their iPhone, and the active participant still",
+    "runner": "core:reply-notice-audience",
+    "promises": ["PRM-1494"]
+  },
+  "TST-3653": {
+    "file": "test/reply-notice-audience.test.ts",
+    "name": "a reply notifies a person deactivated on another instance no longer once the roster refresh window passes",
+    "runner": "core:reply-notice-audience",
+    "promises": ["PRM-1494"]
+  },
+  "TST-3654": {
+    "file": "test/reply-notice-audience.test.ts",
+    "name": "a reply in a group chat notifies a participant who is not a member of the group no longer, and the member still",
+    "runner": "core:reply-notice-audience",
+    "promises": ["PRM-1494"]
+  },
+  "TST-3655": {
+    "file": "test/command-policy-ratchet.test.ts",
+    "promises": ["PRM-1495"]
+  },
+  "TST-3656": {
+    "file": "test/command-policy-ratchet.test.ts",
+    "name": "the gate never loosens without the ratchet being re-recorded",
+    "runner": "core:command-policy-ratchet",
+    "promises": ["PRM-1495"]
+  },
+  "TST-3657": {
+    "file": "plugins/portal/test/client-assertion.test.ts",
+    "promises": ["PRM-1496"]
+  },
+  "TST-3658": {
+    "file": "plugins/portal/test/client-assertion.test.ts",
+    "name": "exchangeCode names the client with a signed ES256 assertion instead of the shared secret",
+    "runner": "portal:client-assertion",
+    "promises": ["PRM-1496"]
+  },
+  "TST-3659": {
+    "file": "plugins/portal/test/client-assertion.test.ts",
+    "name": "exchangeCode falls back to the shared secret when the provider still refuses the assertion",
+    "runner": "portal:client-assertion",
+    "promises": ["PRM-1496"]
+  },
+  "TST-3660": {
+    "file": "plugins/portal/test/client-assertion.test.ts",
+    "name": "exchangeCode retries with the shared secret on a 400 invalid_client but not on other 400s",
+    "runner": "portal:client-assertion",
+    "promises": ["PRM-1496"]
+  },
+  "TST-3661": {
+    "file": "plugins/portal/test/client-assertion.test.ts",
+    "name": "clientAssertionFrom warns and keeps basic when the settings are partial or the key is not a P-256 private key",
+    "runner": "portal:client-assertion",
+    "promises": ["PRM-1496"]
+  },
+  "TST-3662": {
+    "file": "deploy/layers/amate/test/admin-private-read-marks.test.ts",
+    "promises": ["PRM-1497"]
+  },
+  "TST-3663": {
+    "file": "deploy/layers/amate/test/admin-private-read-marks.test.ts",
+    "name": "every admin GET either keeps an agent in a shared room out or is named here as carrying no private content",
+    "runner": "layer:admin-private-read-marks",
+    "promises": ["PRM-1497"]
+  },
+  "TST-3664": {
+    "file": "deploy/layers/amate/test/admin-private-read-marks.test.ts",
+    "name": "the walk reaches the admin GETs that carry the private-read mark",
+    "runner": "layer:admin-private-read-marks",
+    "promises": ["PRM-1497"]
+  },
+  "TST-3665": {
+    "file": "test/postgres-audit-log-personal-aliases.test.ts",
+    "promises": ["PRM-1498"]
+  },
+  "TST-3666": {
+    "file": "test/postgres-audit-log-personal-aliases.test.ts",
+    "name": "pg audit log: a personal scope also finds rows recorded under the aliases its user signed in with",
+    "runner": "core:postgres-audit-log-personal-aliases",
+    "promises": ["PRM-1498"]
+  },
+  "TST-3667": {
+    "file": "test/audit-lockfiles.test.ts",
+    "promises": ["PRM-1499"]
+  },
+  "TST-3668": {
+    "file": "test/audit-lockfiles.test.ts",
+    "name": "moderate or worse advisories fail unless accepted for that lockfile",
+    "runner": "core:audit-lockfiles",
+    "promises": ["PRM-1499"]
+  },
+  "TST-3669": {
+    "file": "test/audit-lockfiles.test.ts",
+    "name": "an accepted advisory fails once a fix is available",
+    "runner": "core:audit-lockfiles",
+    "promises": ["PRM-1499"]
+  },
+  "TST-3670": {
+    "file": "test/audit-lockfiles.test.ts",
+    "name": "an accepted advisory that drops below moderate still fails once a fix is available",
+    "runner": "core:audit-lockfiles",
+    "promises": ["PRM-1499"]
+  },
+  "TST-3671": {
+    "file": "test/audit-lockfiles.test.ts",
+    "name": "an audit that could not run fails with npm's own message instead of passing empty",
+    "runner": "core:audit-lockfiles",
+    "promises": ["PRM-1499"]
+  },
+  "TST-3672": {
+    "file": "plugins/portal/test/auth-flow-source.test.ts",
+    "promises": ["PRM-1500"]
+  },
+  "TST-3673": {
+    "file": "plugins/portal/test/auth-flow-source.test.ts",
+    "name": "signing out ends an impersonation instead of leaving it armed for the next session",
+    "runner": "portal:auth-flow-source",
+    "promises": ["PRM-1500"]
+  },
+  "TST-3674": {
+    "file": "deploy/layers/amate/test/linux-launcher.test.ts",
+    "promises": ["PRM-1501", "PRM-1513"]
+  },
+  "TST-3675": {
+    "file": "deploy/layers/amate/test/linux-launcher.test.ts",
+    "name": "the OpenAI key reaches core only from its credential file, and without one an inherited key is cleared",
+    "runner": "layer:linux-launcher",
+    "promises": ["PRM-1501"]
+  },
+  "TST-3676": {
+    "file": "deploy/layers/amate/test/linux-launcher.test.ts",
+    "name": "without their credential files core reads no OpenAI or APNs value, even when the checkout's .env names them",
+    "runner": "layer:linux-launcher",
+    "promises": ["PRM-1501"]
+  },
+  "TST-3677": {
+    "file": "deploy/layers/amate/test/linux-launcher.test.ts",
+    "name": "the APNs key reaches core only when both APNs ids are set, so a key file alone or a missing key never stops the boot",
+    "runner": "layer:linux-launcher",
+    "promises": ["PRM-1501"]
+  },
+  "TST-3680": {
+    "file": "deploy/layers/amate/test/private-words.test.ts",
+    "promises": ["PRM-1503"]
+  },
+  "TST-3681": {
+    "file": "deploy/layers/amate/test/private-words.test.ts",
+    "name": "the count walks every tracked file under deploy/layers/amate/six-lists/ and .vicara/ledger/",
+    "runner": "layer:private-words",
+    "promises": ["PRM-1503"]
+  },
+  "TST-3682": {
+    "file": "deploy/layers/amate/test/private-words.test.ts",
+    "name": "a link under the ledger dirs, or dirs with no files at all, stop the count",
+    "runner": "layer:private-words",
+    "promises": ["PRM-1503"]
+  },
+  "TST-3683": {
+    "file": "deploy/layers/amate/test/private-words.test.ts",
+    "name": "a word in full width,behind an invisible character, or behind character references however often encoded is counted",
+    "runner": "layer:private-words",
+    "promises": ["PRM-1503"]
+  },
+  "TST-3684": {
+    "file": "deploy/layers/amate/test/private-words.test.ts",
+    "name": "a word list that would count wrongly is refused, and the refusal never quotes the list",
+    "runner": "layer:private-words",
+    "promises": ["PRM-1503"]
+  },
+  "TST-3685": {
+    "file": "deploy/layers/amate/test/private-words.test.ts",
+    "name": "a missing ledger dir, a ledger that is not JSON, or one with no strings stops the count without quoting it",
+    "runner": "layer:private-words",
+    "promises": ["PRM-1503"]
+  },
+  "TST-3689": {
+    "file": "deploy/layers/amate/test/requirements-site.test.ts",
+    "promises": ["PRM-1505"]
+  },
+  "TST-3690": {
+    "file": "deploy/layers/amate/test/requirements-site.test.ts",
+    "name": "a private word in a row, a step, a key or a config value stops the export and names where it is",
+    "runner": "layer:requirements-site",
+    "promises": ["PRM-1505"]
+  },
+  "TST-3691": {
+    "file": "deploy/layers/amate/test/requirements-site.test.ts",
+    "name": "a private word in full width, split by an invisible or control character, a tag or a comment, or written as a character reference is caught",
+    "runner": "layer:requirements-site",
+    "promises": ["PRM-1505"]
+  },
+  "TST-3692": {
+    "file": "deploy/layers/amate/test/requirements-site.test.ts",
+    "name": "the page check reads the built page and names each word it finds",
+    "runner": "layer:requirements-site",
+    "promises": ["PRM-1505"]
+  },
+  "TST-3693": {
+    "file": "deploy/layers/amate/test/requirements-site.test.ts",
+    "name": "the public lists drop the marks and keep every row of the seven lists",
+    "runner": "layer:requirements-site",
+    "promises": ["PRM-1505"]
+  },
+  "TST-3694": {
+    "file": "deploy/layers/amate/test/requirements-site.test.ts",
+    "name": "each row's tag reaches the page as its status, and an untagged row has an empty one",
+    "runner": "layer:requirements-site",
+    "promises": ["PRM-1505"]
+  },
+  "TST-3695": {
+    "file": "deploy/layers/amate/test/check-migration-drift.test.ts",
+    "promises": ["PRM-1506"]
+  },
+  "TST-3696": {
+    "file": "deploy/layers/amate/test/check-migration-drift.test.ts",
+    "name": "a changed checksum is drift and stops the swap with 1",
+    "runner": "layer:check-migration-drift",
+    "promises": ["PRM-1506"]
+  },
+  "TST-3697": {
+    "file": "deploy/layers/amate/test/check-migration-drift.test.ts",
+    "name": "a checksum that differs only in its padding is drift, as the core compares it",
+    "runner": "layer:check-migration-drift",
+    "promises": ["PRM-1506"]
+  },
+  "TST-3698": {
+    "file": "deploy/layers/amate/test/check-migration-drift.test.ts",
+    "name": "a database that cannot be read ends with 3",
+    "runner": "layer:check-migration-drift",
+    "promises": ["PRM-1506"]
+  },
+  "TST-3699": {
+    "file": "deploy/layers/amate/test/check-migration-drift.test.ts",
+    "name": "psql that fails after printing every row ends with 3, not agreement",
+    "runner": "layer:check-migration-drift",
+    "promises": ["PRM-1506"]
+  },
+  "TST-3700": {
+    "file": "deploy/layers/amate/test/fork-schema-names.test.ts",
+    "promises": ["PRM-1507"]
+  },
+  "TST-3701": {
+    "file": "deploy/layers/amate/test/front.test.ts",
+    "promises": ["PRM-1508", "PRM-1509"]
+  },
+  "TST-3702": {
+    "file": "deploy/layers/amate/test/front.test.ts",
+    "name": "the front sends each new request to the current target, keeps a request already running on the side it started, and passes headers and bodies through",
+    "runner": "layer:front",
+    "promises": ["PRM-1508"]
+  },
+  "TST-3703": {
+    "file": "deploy/layers/amate/test/front.test.ts",
+    "name": "on one kept-alive connection, a request asking for an upgrade does not pin the next request to the old side",
+    "runner": "layer:front",
+    "promises": ["PRM-1508"]
+  },
+  "TST-3704": {
+    "file": "deploy/layers/amate/test/front.test.ts",
+    "name": "a body the upstream answered without reading is drained, so the next request on the connection still gets through",
+    "runner": "layer:front",
+    "promises": ["PRM-1508"]
+  },
+  "TST-3705": {
+    "file": "deploy/layers/amate/test/front.test.ts",
+    "name": "while a swap holds the front, a request waits until the target is healthy, then goes through",
+    "runner": "layer:front",
+    "promises": ["PRM-1509"]
+  },
+  "TST-3706": {
+    "file": "deploy/layers/amate/test/front.test.ts",
+    "name": "a hold does not slow a healthy target, outlasting it gives a 503 reload page, and without it a dead target is 502 at once",
+    "runner": "layer:front",
+    "promises": ["PRM-1509"]
+  },
+  "TST-3707": {
+    "file": "deploy/layers/amate/test/slots.test.ts",
+    "promises": ["PRM-1510", "PRM-1511"]
+  },
+  "TST-3708": {
+    "file": "deploy/layers/amate/test/slots.test.ts",
+    "name": "slot a and slot b never share a port, neither takes the front door, and only install reads MYQM_SLOT",
+    "runner": "layer:slots",
+    "promises": ["PRM-1510"]
+  },
+  "TST-3709": {
+    "file": "deploy/layers/amate/test/slots.test.ts",
+    "name": "core of a slot is told both its ports, the shared data and a deployment id of its own start, and core without a slot only its ports",
+    "runner": "layer:slots",
+    "promises": ["PRM-1510"]
+  },
+  "TST-3710": {
+    "file": "deploy/layers/amate/test/slots.test.ts",
+    "name": "a slot is not installed without one data directory both slots share",
+    "runner": "layer:slots",
+    "promises": ["PRM-1510"]
+  },
+  "TST-3711": {
+    "file": "deploy/layers/amate/test/slots.test.ts",
+    "name": "stopping a slot disables its job so a login does not start the idle side, leaves the shared watcher alone, and starting it enables the job first",
+    "runner": "layer:slots",
+    "promises": ["PRM-1511"]
+  },
+  "TST-3712": {
+    "file": "deploy/layers/amate/test/slots.test.ts",
+    "name": "the front door points by an atomic rename and refuses anything but a port",
+    "runner": "layer:slots",
+    "promises": ["PRM-1511"]
+  },
+  "TST-3713": {
+    "file": "deploy/layers/amate/test/slots.test.ts",
+    "name": "the launcher waits for core's own forced exit before it kills it",
+    "runner": "layer:slots",
+    "promises": ["PRM-1511"]
+  },
+  "TST-3714": {
+    "file": "deploy/layers/amate/test/prebuilt-restart.test.ts",
+    "promises": ["PRM-1512"]
+  },
+  "TST-3715": {
+    "file": "deploy/layers/amate/test/prebuilt-restart.test.ts",
+    "name": "a bundle built from another commit is thrown away and the live build is left for the restart to redo",
+    "runner": "layer:prebuilt-restart",
+    "promises": ["PRM-1512"]
+  },
+  "TST-3716": {
+    "file": "deploy/layers/amate/test/prebuilt-restart.test.ts",
+    "name": "half a bundle is not adopted, and nothing is adopted when none was built",
+    "runner": "layer:prebuilt-restart",
+    "promises": ["PRM-1512"]
+  },
+  "TST-3717": {
+    "file": "deploy/layers/amate/test/linux-launcher.test.ts",
+    "name": "on Linux install, down, running and install-front drive systemd units run by the tree's owner",
+    "runner": "layer:linux-launcher",
+    "promises": ["PRM-1513"]
+  },
+  "TST-3718": {
+    "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
+    "promises": ["PRM-1514"]
+  },
+  "TST-3719": {
+    "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
+    "name": "every layer check that check-all.sh runs, CI runs too",
+    "runner": "layer:ci-runs-layer-checks",
+    "promises": ["PRM-1514"]
+  },
+  "TST-3720": {
+    "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
+    "name": "a job held back on drafts runs when the pull request becomes ready, so holding back is not never running",
+    "runner": "layer:ci-runs-layer-checks",
+    "promises": ["PRM-1514"]
+  },
+  "TST-3721": {
+    "file": "plugins/auth/test/i18n.test.ts",
+    "promises": ["PRM-1515"]
+  },
+  "TST-3722": {
+    "file": "plugins/auth/test/i18n.test.ts",
+    "name": "Accept-Language picks the highest-weighted language we actually have",
+    "runner": "auth:i18n",
+    "promises": ["PRM-1515"]
+  },
+  "TST-3723": {
+    "file": "plugins/auth/test/i18n.test.ts",
+    "name": "a lower-weighted Japanese still wins over a language we cannot serve",
+    "runner": "auth:i18n",
+    "promises": ["PRM-1515"]
+  },
+  "TST-3724": {
+    "file": "plugins/auth/test/i18n.test.ts",
+    "name": "English first with Japanese as a fallback serves English, not Japanese",
+    "runner": "auth:i18n",
+    "promises": ["PRM-1515"]
+  },
+  "TST-3725": {
+    "file": "plugins/auth/test/i18n.test.ts",
+    "name": "a language we cannot serve falls through to the next acceptable one",
+    "runner": "auth:i18n",
+    "promises": ["PRM-1515"]
+  },
+  "TST-3726": {
+    "file": "plugins/web-ui/test/approval-heading-ja.test.ts",
+    "promises": ["PRM-1516"]
+  },
+  "TST-3727": {
+    "file": "plugins/web-ui/test/approval-heading-ja.test.ts",
+    "name": "an approval heading core wrote reads in the reader's language, and a model-written one stays as written even where the brand is not QM",
+    "runner": "web-ui:approval-heading-ja",
+    "promises": ["PRM-1516"]
+  },
+  "TST-3728": {
+    "file": "plugins/web-ui/test/cron-run-skip-note-ja.test.ts",
+    "name": "a skipped or refused run's note reads in the reader's language in the run history, and a model reply stays as written",
+    "runner": "web-ui:cron-run-skip-note-ja",
+    "promises": ["PRM-1516"]
+  },
+  "TST-3729": {
+    "file": "plugins/web-ui/test/wake-display-ja.test.ts",
+    "name": "a display line core wrote reads in the reader's language, and every other display stays as written",
+    "runner": "web-ui:wake-display-ja",
+    "promises": ["PRM-1516"]
+  },
+  "TST-3730": {
+    "file": "plugins/web-ui/test/calendar-app-ja.test.ts",
+    "promises": ["PRM-1517"]
+  },
+  "TST-3731": {
+    "file": "plugins/web-ui/test/calendar-app-ja.test.ts",
+    "name": "the calendar app speaks Japanese when its frame is Japanese, dates and guest counts included",
+    "runner": "web-ui:calendar-app-ja",
+    "promises": ["PRM-1517"]
+  },
+  "TST-3732": {
+    "file": "plugins/web-ui/test/calendar-app-en.test.ts",
+    "name": "the calendar app speaks English when its frame is English",
+    "runner": "web-ui:calendar-app-en",
+    "promises": ["PRM-1517"]
+  },
+  "TST-3733": {
+    "file": "plugins/web-ui/test/todos-app-ja.test.ts",
+    "name": "the to-dos app speaks Japanese when its frame is Japanese",
+    "runner": "web-ui:todos-app-ja",
+    "promises": ["PRM-1517"]
+  },
+  "TST-3734": {
+    "file": "test/run-result-delivery-ja.test.ts",
+    "promises": ["PRM-1518"]
+  },
+  "TST-3735": {
+    "file": "test/run-result-delivery-ja.test.ts",
+    "name": "a recovered failure or quarantine note in a Japanese deployment carries no English",
+    "runner": "core:run-result-delivery-ja",
+    "promises": ["PRM-1518"]
+  },
+  "TST-3736": {
+    "file": "test/slack-upload-failure-ja.test.ts",
+    "name": "a Slack upload failure in a Japanese deployment carries no English beyond the Slack code and scope",
+    "runner": "core:slack-upload-failure-ja",
+    "promises": ["PRM-1518"]
+  },
+  "TST-3737": {
+    "file": "test/watch-approval-ja.test.ts",
+    "promises": ["PRM-1519"]
+  },
+  "TST-3738": {
+    "file": "test/watch-approval-ja.test.ts",
+    "name": "the approval card for a mail watch is written in the deployment's language",
+    "runner": "core:watch-approval-ja",
+    "promises": ["PRM-1519"]
+  },
+  "TST-3739": {
+    "file": "test/reply-language.test.ts",
+    "promises": ["PRM-1520"]
+  },
+  "TST-3740": {
+    "file": "test/reply-language.test.ts",
+    "name": "a configured language asks the model to reply in it",
+    "runner": "core:reply-language",
+    "promises": ["PRM-1520"]
+  },
+  "TST-3741": {
+    "file": "test/reply-language.test.ts",
+    "name": "no configured language leaves the prompt as it was",
+    "runner": "core:reply-language",
+    "promises": ["PRM-1520"]
+  },
+  "TST-3742": {
+    "file": "test/reply-language.test.ts",
+    "name": "a language with no name mapped is ignored rather than guessed at",
+    "runner": "core:reply-language",
+    "promises": ["PRM-1520"]
+  },
+  "TST-3743": {
+    "file": "test/reply-language.test.ts",
+    "name": "DEFAULT_LANGUAGE reaches config",
+    "runner": "core:reply-language",
+    "promises": ["PRM-1520"]
+  },
+  "TST-3744": {
+    "file": "plugins/web-ui/test/files-failure-notice.test.ts",
+    "promises": ["PRM-1521"]
+  },
+  "TST-3745": {
+    "file": "plugins/web-ui/test/files-failure-notice.test.ts",
+    "name": "an upload the server refuses shows the server's reason",
+    "runner": "web-ui:files-failure-notice",
+    "promises": ["PRM-1521"]
+  },
+  "TST-3746": {
+    "file": "plugins/web-ui/test/files-failure-notice.test.ts",
+    "name": "an upload whose request never reaches the server reads in the reader's language and leaves a named warning",
+    "runner": "web-ui:files-failure-notice",
+    "promises": ["PRM-1521"]
+  },
+  "TST-3747": {
+    "file": "plugins/web-ui/test/files-failure-notice.test.ts",
+    "name": "a file list that cannot be fetched shows the generic notice and leaves a named warning",
+    "runner": "web-ui:files-failure-notice",
+    "promises": ["PRM-1521"]
+  },
+  "TST-3748": {
+    "file": "test/file-web-url.test.ts",
+    "promises": ["PRM-1522"]
+  },
+  "TST-3749": {
+    "file": "test/file-web-url.test.ts",
+    "name": "from the public address when no web address is configured",
+    "runner": "core:file-web-url",
+    "promises": ["PRM-1522"]
+  },
+  "TST-3750": {
+    "file": "test/file-web-url.test.ts",
+    "name": "on the file itself",
+    "runner": "core:file-web-url",
+    "promises": ["PRM-1522"]
+  },
+  "TST-3751": {
+    "file": "test/file-web-url.test.ts",
+    "name": "on every file in the listing",
+    "runner": "core:file-web-url",
+    "promises": ["PRM-1522"]
+  },
+  "TST-3752": {
+    "file": "test/outlook-verdict.test.ts",
+    "promises": ["PRM-1523", "PRM-1524", "PRM-1525"]
+  },
+  "TST-3753": {
+    "file": "test/outlook-verdict.test.ts",
+    "name": "an Outlook mail waits on the owner while someone else spoke last, and closes as replied once the owner answers in Outlook",
+    "runner": "core:outlook-verdict",
+    "promises": ["PRM-1523", "PRM-1525"]
+  },
+  "TST-3754": {
+    "file": "test/outlook-verdict.test.ts",
+    "name": "an Outlook conversation opened from sent mail reads its default mailbox and does not close as replied on the owner's own message",
+    "runner": "core:outlook-verdict",
+    "promises": ["PRM-323", "PRM-1523"]
+  },
+  "TST-3755": {
+    "file": "test/outlook-verdict.test.ts",
+    "name": "Outlook items already in the ledger in the old shape are read on the next pass and get a verdict, with their own mailbox",
+    "runner": "core:outlook-verdict",
+    "promises": ["PRM-1523"]
+  },
+  "TST-3756": {
+    "file": "test/outlook-verdict.test.ts",
+    "name": "a Graph 404 while reading an Outlook conversation is a failed read, not a gone conversation; an empty conversation is gone",
+    "runner": "core:outlook-verdict",
+    "promises": ["PRM-1524"]
+  },
+  "TST-3757": {
+    "file": "test/outlook-verdict.test.ts",
+    "name": "an Outlook invitation stays out of the inbox, while a reply to a meeting and a cancellation notice are judged like mail",
+    "runner": "core:outlook-verdict",
+    "promises": ["PRM-1525"]
+  },
+  "TST-3758": {
+    "file": "deploy/layers/amate/test/sandbox-turn-additions.test.ts",
+    "name": "the sandbox turn still carries what this fork added to it",
+    "promises": ["PRM-1328"]
   }
 }
