@@ -13,20 +13,20 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 97（上流 23、AMATE 74）
+- L1 REQ-42 AI と会話する: 区分 15、約束 101（上流 23、AMATE 78）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 4（上流 4、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 27（上流 7、AMATE 20）
-- L7 REQ-17 外部サービスと鍵: 区分 3、約束 52（上流 8、AMATE 44）
-- L8 REQ-1 メールとカレンダー: 区分 0、約束 23（上流 5、AMATE 18）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 29（上流 7、AMATE 22）
+- L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
+- L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 45（上流 6、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 53（上流 10、AMATE 43）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 12（上流 4、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 83（上流 31、AMATE 52）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 84（上流 31、AMATE 53）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 16（上流 4、AMATE 12）
 
 ## 要件
@@ -173,6 +173,18 @@
     - PRM-1300 受信箱は、Microsoft の鍵がつながっていない人（試した ada）には Gmail と Slack の受信箱のループだけを作り、つながった人には加えて取り込み元 outlook の Outlook の受信箱のループ（inbox:outlook）を作る（AMATE）—— 変異 1 本
       - 検査 TST-3362 `test/outlook-inbox-source.test.ts` `the inbox makes an Outlook loop only for a person whose Microsoft account is connected`
       - 検査 TST-3375 `test/outlook-inbox-source.test.ts`
+    - PRM-1523 Outlook のメールは、相手が最後に書いた間は「返事待ち」で残り、本人が Outlook で返すと「返した」として片づく。古い形で残っている分も、次の見回りで読まれて判定が付く（AMATE）—— 変異 2 本
+      - 検査 TST-3752 `test/outlook-verdict.test.ts`
+      - 検査 TST-3753 `test/outlook-verdict.test.ts` `an Outlook mail waits on the owner while someone else spoke last, and closes as replied once the owner answers in Outlook`
+      - 検査 TST-3754 `test/outlook-verdict.test.ts` `an Outlook conversation opened from sent mail reads its default mailbox and does not close as replied on the owner's own message`
+      - 検査 TST-3755 `test/outlook-verdict.test.ts` `Outlook items already in the ledger in the old shape are read on the next pass and get a verdict, with their own mailbox`
+    - PRM-1524 Outlook のメールを読めなかったときは「失敗」になり、「消えた」とは扱わない。会話が空のときだけ「消えた」になる（AMATE）—— 変異 2 本
+      - 検査 TST-3752 `test/outlook-verdict.test.ts`
+      - 検査 TST-3756 `test/outlook-verdict.test.ts` `a Graph 404 while reading an Outlook conversation is a failed read, not a gone conversation; an empty conversation is gone`
+    - PRM-1525 Outlook の会議の招待は受信箱に入らない。会議への返事や中止の知らせは、ふつうのメールと同じに扱う（AMATE）—— 変異 2 本
+      - 検査 TST-3752 `test/outlook-verdict.test.ts`
+      - 検査 TST-3753 `test/outlook-verdict.test.ts` `an Outlook mail waits on the owner while someone else spoke last, and closes as replied once the owner answers in Outlook`
+      - 検査 TST-3757 `test/outlook-verdict.test.ts` `an Outlook invitation stays out of the inbox, while a reply to a meeting and a cancellation notice are judged like mail`
   - **REQ-11 Outlook のフォルダ分けと仕分けのルール**（AMATE、planned）
   - **REQ-12 Outlook のカレンダーを読み、予定を入れて直す**（AMATE）
   - **REQ-184 Outlook の送信済みを読み、そこから開いた会話で返事を送る**（AMATE）
@@ -360,6 +372,12 @@
     - PRM-968 U_ALICE が U_ALICE の persona Ada に付けた acme の鍵の DELETE /v1/personas/:id/credentials/:grantId は、書き手の U_BOB に 403 forbidden を返し、その鍵を含む Ada の詳細を元のままにして persona.credential.detach の監査の行を書かず、U_ALICE の取り外しは 200 を返して Ada は鍵を持たなくなり、U_ALICE と Ada を名指す行が 1 つ書かれる（AMATE）—— 変異 1 本
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2617 `test/personas.test.ts` `over HTTP, a writer's removal of a persona's key is refused, changes nothing and writes no audit row`
+    - PRM-1493 人格に付けた鍵（パスワードのようなもの）は、人格の持ち主と、書きかえを許された人の仕事にだけ渡る。見るだけの人の仕事には渡らない（AMATE）—— 変異 2 本
+      - 検査 TST-3638 `test/persona-worn-turn-access.test.ts`
+      - 検査 TST-3647 `test/persona-worn-turn-access.test.ts` `a persona's env key never reaches the turn of someone who may only read the persona`
+      - 検査 TST-3648 `test/persona-worn-turn-access.test.ts` `a persona's file key never reaches the turn of someone who may only read the persona`
+      - 検査 TST-3649 `test/persona-worn-turn-access.test.ts` `a persona's env key still reaches the turns of its owner and writers`
+      - 検査 TST-3650 `test/persona-worn-turn-access.test.ts` `a persona's file key still reaches the turns of its owner and writers`
   - **REQ-362 Composio の proxy は、アプリの API の host と道にだけ、そのアプリの接続でだけ求めを送る**（上流）
     - PRM-904 alice の能力で呼ばれた POST /v1/composio/proxy の処理は、https://evil.example/collect、https://www.googleapis.com/oauth2/v2/userinfo、https://gmail.googleapis.com.evil.example/x、http だけの Gmail の URL、ユーザー情報つきの Gmail の URL、ポート 8443 のものに 400 か 403 を返し、どれにも Composio を呼ばない（AMATE）—— 変異 1 本
       - 検査 TST-2507 `test/composio-proxy.test.ts` `only an app's own API hosts are reachable, and only with that app's connection`
@@ -703,6 +721,11 @@
     - 検査 TST-3620 `test/agent-reply-check.test.ts` `a turn that stops for an approval without writing anything does not repeat the previous turn's reply`
     - 検査 TST-3621 `test/agent-reply-check.test.ts` `a reply that sets off compaction of a long conversation is still delivered`
     - 検査 TST-3622 `test/agent-reply-check.test.ts`
+  - PRM-1494 返事の Web の知らせは、いまグループにいない人と、会社で止められた人には届かない。いまもいる人には、iPhone にも届く（AMATE）—— 変異 3 本
+    - 検査 TST-3651 `test/reply-notice-audience.test.ts`
+    - 検査 TST-3652 `test/reply-notice-audience.test.ts` `a reply notifies a person deactivated in the organization no longer, on the web or on their iPhone, and the active participant still`
+    - 検査 TST-3653 `test/reply-notice-audience.test.ts` `a reply notifies a person deactivated on another instance no longer once the roster refresh window passes`
+    - 検査 TST-3654 `test/reply-notice-audience.test.ts` `a reply in a group chat notifies a participant who is not a member of the group no longer, and the member still`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -807,6 +830,12 @@
     - PRM-1120 DEFAULT_LANGUAGE が ja のとき、受信箱の予定の発火が判定の模型に渡す指示は「Write reason in Japanese.」の行で終わる。DEFAULT_LANGUAGE が無いときは、その行は渡らない（AMATE）—— 変異 2 本
       - 検査 TST-3110 `test/departed-owner-automation.test.ts` `the deployment language reaches the instructions a scheduled inbox fire gives the verdict model`
       - 検査 TST-3111 `test/departed-owner-automation.test.ts`
+    - PRM-1520 会社の言葉を日本語に決めると、AI は、相手がほかの言葉で書かないかぎり日本語で返すよう指示される（AMATE）—— 変異 3 本
+      - 検査 TST-3739 `test/reply-language.test.ts`
+      - 検査 TST-3740 `test/reply-language.test.ts` `a configured language asks the model to reply in it`
+      - 検査 TST-3741 `test/reply-language.test.ts` `no configured language leaves the prompt as it was`
+      - 検査 TST-3742 `test/reply-language.test.ts` `a language with no name mapped is ignored rather than guessed at`
+      - 検査 TST-3743 `test/reply-language.test.ts` `DEFAULT_LANGUAGE reaches config`
   - **REQ-205 共有の写しを取り消す**（AMATE、planned）
   - **REQ-206 共有の写しを直す・持ち主を移す・書き出す**（AMATE、planned）
   - **REQ-332 AI の印で会話の一覧を読むと、印の人の会話だけが出て、印の無い求めは断られる**（上流）
@@ -840,6 +869,18 @@
     - PRM-1480 ペルソナの持ち主は、ペルソナを持つ人の設定でチャンネルかグループに留められる。留めたチャンネルはペルソナの詳細に出て、そこで始まるメンバーの会話は、別のペルソナを付けられた会話を除き、外すまでそのペルソナをまとう。人に留めることと、別のペルソナが留まっているチャンネルに留めることは断られる（AMATE）—— 変異 2 本
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-3610 `test/personas.test.ts` `a persona pinned in a channel is worn by every conversation there until it's unpinned`
+    - PRM-1491 チャンネルの会話が AI の人格（ペルソナ）を使っているとき、その人格を使う権利のない人は、それを付けることも、外すことも、別の人格に替えることもできない。共有された人は外せる。人格が消されたあとはだれでも替えられ、自分の DM ではいつでも外せる（AMATE）—— 変異 3 本
+      - 検査 TST-3638 `test/persona-worn-turn-access.test.ts`
+      - 検査 TST-3639 `test/persona-worn-turn-access.test.ts` `a channel member with no role on the worn persona can neither put it on nor take it off`
+      - 検査 TST-3640 `test/persona-worn-turn-access.test.ts` `a channel member with no role on the worn persona cannot swap it for a persona of their own`
+      - 検査 TST-3641 `test/persona-worn-turn-access.test.ts` `a decision rule does not swap the worn persona on a message from someone who cannot use it`
+      - 検査 TST-3642 `test/persona-worn-turn-access.test.ts` `a decision rule does not swap the stored persona on a message that arrives through the main bot`
+      - 検査 TST-3643 `test/persona-worn-turn-access.test.ts` `a person can always take a persona off their own DM, even after losing their role on it`
+    - PRM-1492 人格を使って AI が動いている途中に、その人格を使う権利のない人が送った言葉は、その仕事に混ざらない。止めることは、会話にいる人ならだれでもできる（AMATE）—— 変異 2 本
+      - 検査 TST-3638 `test/persona-worn-turn-access.test.ts`
+      - 検査 TST-3644 `test/persona-worn-turn-access.test.ts` `a message from someone who cannot use the persona the conversation wears does not join its running turn`
+      - 検査 TST-3645 `test/persona-worn-turn-access.test.ts` `a message from someone who cannot use the persona a run was started with does not join it`
+      - 検査 TST-3646 `test/persona-worn-turn-access.test.ts` `anyone in the conversation can still stop a running turn that wears a persona they cannot use`
   - **REQ-339 ペルソナの編集は書く人以上、共有先の変更と削除は持ち主だけができ、断られた変更はペルソナを変えない**（上流）
     - PRM-798 読み取りだけを持つ U_CAROL への、U_ALICE の persona Ada の personas.update は、forbidden を返し、Ada の詳細は元のままである（AMATE、retired）—— 変異 0 本
     - PRM-799 書き込みを持つ U_BOB への、U_ALICE の persona Ada の personas.setAccess は、forbidden を返し、アクセスを含む Ada の詳細は元のままである（AMATE、retired）—— 変異 0 本
@@ -1011,11 +1052,22 @@
     - PRM-908 alice のブラウザのセッションを通して、POST /api/blobs は、sha がない・短い・大文字のものに 400 「sha (hex sha-256) required」を、別のバイトの sha に 400 hash_mismatch を返す（AMATE）—— 変異 2 本
       - 検査 TST-2516 `test/web-uploads.test.ts` `a browser blob streams past the 1 MB JSON cap, is checked against its declared sha and answers the relay's shapes`
       - 検査 TST-2517 `test/web-uploads.test.ts`
+    - PRM-1521 ファイルを足せなかったとき、サーバーが言った訳がそのまま出る。ブラウザが読めなかったときは、ブラウザが言った訳が出る。サーバーに届かなかったときは、見る人の言葉で出る。一覧を取れなかったときも知らせが出て、記録に残る（AMATE）—— 変異 2 本
+      - 検査 TST-3744 `plugins/web-ui/test/files-failure-notice.test.ts`
+      - 検査 TST-3745 `plugins/web-ui/test/files-failure-notice.test.ts` `an upload the server refuses shows the server's reason`
+      - 検査 TST-3746 `plugins/web-ui/test/files-failure-notice.test.ts` `an upload whose request never reaches the server reads in the reader's language and leaves a named warning`
+      - 検査 TST-3747 `plugins/web-ui/test/files-failure-notice.test.ts` `a file list that cannot be fetched shows the generic notice and leaves a named warning`
+    - PRM-1522 AI がファイルを 1 つ見ても、一覧でも、探しても、そのファイルを開けるページの住所がいっしょに返る。画面の住所が決まっていなければ、公開の住所から作る（AMATE）—— 変異 2 本
+      - 検査 TST-3748 `test/file-web-url.test.ts`
+      - 検査 TST-3749 `test/file-web-url.test.ts` `from the public address when no web address is configured`
+      - 検査 TST-3750 `test/file-web-url.test.ts` `on the file itself`
+      - 検査 TST-3751 `test/file-web-url.test.ts` `on every file in the listing`
   - **REQ-185 作業場を用意する（箱に渡す実行の身元と、手元の箱の像）**（AMATE、retired）
   - **REQ-186 作業場の箱に実行の身元（回の id・頼んだ人・範囲）を渡し、別の範囲の箱には渡さない**（AMATE）
     - PRM-1328 U1 の既定の作業場が範囲の箱のとき、U1 の DM の回で使い捨ての箱（scratch）で走らせた printenv QM_SCOPE は、範囲の箱で走らせたものと同じ値を返し、使い捨ての箱の printenv QM_ACTOR は値を返す（AMATE）—— 変異 2 本
       - 検査 TST-3402 `test/execute-scratch.test.ts` `the scratch box carries the run's identity, like the scoped box`
       - 検査 TST-3409 `test/execute-scratch.test.ts`
+      - 検査 TST-3758 `deploy/layers/amate/test/sandbox-turn-additions.test.ts` `the sandbox turn still carries what this fork added to it`
     - PRM-1329 execute は、回に無い資格の handle を頼むと not available の、同じ env の鍵に違う値を持つ 2 つの資格を頼むと conflicting environment key の、QM_ACTOR を決める資格を頼むと cannot set the run identity のエラーで止まる（AMATE）—— 変異 3 本
       - 検査 TST-3403 `test/execute-scratch.test.ts` `execute rejects unavailable and conflicting credential requests`
       - 検査 TST-3409 `test/execute-scratch.test.ts`
@@ -1134,6 +1186,7 @@
     - 検査 TST-1308 `test/outlook-sent-chat.test.ts`
     - 検査 TST-1335 `test/outlook-sent-chat.test.ts` `a conversation opened from sent mail is never closed as replied, on any path, and opening it again reopens one that was closed`
     - 検査 TST-1336 `test/outlook-sent-chat.test.ts` `a Gmail conversation opened from sent mail stays open when the verdict sees the person's own reply last`
+    - 検査 TST-3754 `test/outlook-verdict.test.ts` `an Outlook conversation opened from sent mail reads its default mailbox and does not close as replied on the owner's own message`
   - PRM-1252 Gmail の push を設定した配備で、POST /v1/loop-ingress/gmail は、authorization の無い push に 401 を返す。確かめの通った知らせでも、どの Gmail の取り込み元も見ていないアドレス宛てなら、202 を返して配達を記録しない（AMATE）—— 変異 3 本
     - 検査 TST-2263 `test/loop-ingress.test.ts`
     - 検査 TST-3293 `test/loop-ingress.test.ts` `Gmail routes verified mailbox notifications over HTTP and retains cursor across renewal`
@@ -1802,6 +1855,9 @@
     - PRM-89 監査ログの表計算の書き出しは同じ絞りを使い、表計算が実行しうるセルは無効にする（AMATE）—— 変異 1 本
       - 検査 TST-430 `test/admin-audit-query.test.ts` `audit: the CSV export carries the same filters and escapes what a spreadsheet would execute`
       - 検査 TST-1200 `test/admin-audit-query.test.ts`
+    - PRM-1498 ある人の記録を監査で引くと、その人が別の名前（別のサインイン）で残した記録も出る（AMATE）—— 変異 1 本
+      - 検査 TST-3665 `test/postgres-audit-log-personal-aliases.test.ts`
+      - 検査 TST-3666 `test/postgres-audit-log-personal-aliases.test.ts` `pg audit log: a personal scope also finds rows recorded under the aliases its user signed in with`
   - **REQ-153 AMATE を配備し、点検し、外のサービスにつなぐ道具（管理の CLI。配備先の箱・鍵の置き場・送り手を整え、つながるかを確かめる）**（上流）
     - 面: `outbound-host:fly.io`、`outbound-host:resend.com`、`outbound-host:token.actions.githubusercontent.com`、`spawn:/bin/sh`、`spawn:aws`、`spawn:cloudflared`、`spawn:docker`、`spawn:npm`、`spawn:taskkill`
     - PRM-1029 DOCKER_HOST が unix:// と読める file の道なら、hostDockerSocket はその道と file の group の id を返す。file を消した後は「cannot read the Docker socket」で断り、DOCKER_HOST が tcp://localhost:2375 なら「requires a Unix Docker socket」で断る（上流）—— 変異 4 本
@@ -2554,6 +2610,12 @@
       - 検査 TST-3472 `plugins/auth/test/flow.test.ts` `userinfo refuses a missing, malformed, or expired access token`
     - PRM-1460 会社の allowedEmails は、挙げた住所（大文字と小文字は区別しない）と、@ を付けて挙げたドメインの住所だけを許す。一覧の無い会社では、配備の決めに任せる（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-3576 `test/tenant-settings.test.ts` `checks allowed emails per tenant and leaves tenants without a list to the deployment`
+    - PRM-1496 入口の画面がサインインの係に名のるとき、鍵で署名した短い証明を使い、共有の合言葉は送らない。証明を断られたときだけ合言葉でやり直す（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-3657 `plugins/portal/test/client-assertion.test.ts`
+      - 検査 TST-3658 `plugins/portal/test/client-assertion.test.ts` `exchangeCode names the client with a signed ES256 assertion instead of the shared secret`
+      - 検査 TST-3659 `plugins/portal/test/client-assertion.test.ts` `exchangeCode falls back to the shared secret when the provider still refuses the assertion`
+      - 検査 TST-3660 `plugins/portal/test/client-assertion.test.ts` `exchangeCode retries with the shared secret on a 400 invalid_client but not on other 400s`
+      - 検査 TST-3661 `plugins/portal/test/client-assertion.test.ts` `clientAssertionFrom warns and keeps basic when the settings are partial or the key is not a P-256 private key`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-110 AMATE の画面からの読み書きは、サインインした本人の名前でだけ動き、ほかの人の名前では動かない**（上流）
     - PRM-198 AMATE の画面が AMATE の本体に渡す本人の署名が無い求めと、画面のものでない秘密の値で作った署名の求めは断られ、署名の人と違う人の名前で読む・書く・AI に話す求めも断られ、管理の求めも本人の署名が無ければ断られる（上流）—— 変異 1 本、升 GRD-1
@@ -2598,6 +2660,9 @@
     - PRM-1383 POST /v1/surface-cache/ingest は、署名の無い求めに 401、署名があって出来事が無い求めに 400、署名があって出来事が 1 件の求めに 200 と upserted 1 を返す（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-3467 `test/web-route-answers.test.ts` `a signed surface event is stored for search, and an unsigned one is refused`
       - 検査 TST-3534 `test/web-route-answers.test.ts`
+    - PRM-1500 サインアウトすると、管理者がほかの人になり代わる印も消える（AMATE）—— 変異 1 本、升 GRD-1
+      - 検査 TST-3672 `plugins/portal/test/auth-flow-source.test.ts`
+      - 検査 TST-3673 `plugins/portal/test/auth-flow-source.test.ts` `signing out ends an impersonation instead of leaving it armed for the next session`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-111 外した人（退職した人など）は、社内の人として扱われない**（上流）
     - PRM-199 外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま（上流）—— 変異 1 本、升 GRD-1
@@ -2880,6 +2945,11 @@
     - PRM-1395 GET・PUT・DELETE /v1/admin/slack-config-token は、組織の管理者でないサインイン済みの人に 403 を返す。管理者には、access token の PUT に 200 を返し、その後の GET は token を見せずに設定済みと答え、DELETE の後の GET は未設定と答える（AMATE）—— 変異 6 本、升 GRD-1
       - 検査 TST-3485 `test/web-route-answers.test.ts` `the workspace Slack token is shown, saved and removed only by an org admin`
       - 検査 TST-3534 `test/web-route-answers.test.ts`
+    - PRM-1490 管理者用の URL の文字を % の記号に書きかえて送っても、入口で 404 になる。ふつうの書き方の URL は、いつもの権限の確認を通る（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-3634 `test/admin-gate-encoded-path.test.ts`
+      - 検査 TST-3635 `test/admin-gate-encoded-path.test.ts` `a percent-encoded admin path is refused before any route, while its plain spelling meets the gate`
+      - 検査 TST-3636 `test/admin-gate-encoded-path.test.ts` `an admin content write spelled with percent-encoding never reaches its route`
+      - 検査 TST-3637 `test/admin-gate-encoded-path.test.ts` `a scope percent-encoded into an admin path still reaches its route and its gate`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-131 AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める**（上流）
     - PRM-245 AI の求めの印を付けた管理画面の求めは、印の人が今も管理者のときだけ通り、管理者でない人の印に管理者の名前を足しても管理者にならず、印の宛先（印をどこで使ってよいか）が管理画面でない印・宛先の無い印・人の権限を持たない印は、印の人が管理者でも通らず、管理者を外すと、外す前に作った印もすぐ通らなくなる（上流）—— 変異 1 本、升 GRD-1
@@ -2918,6 +2988,10 @@
     - PRM-1176 管理者の、動いている仕事に結びついたエージェントトークンを通した POST /v1/admin/keychain/grants は、管理者の署名の無い求めには 202 を返す。管理者が署名した同じ求めには 200 を返し、鍵の持ち主（試した U1）の許しを 1 つ作る（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-2770 `test/admin-agent-capability.test.ts` `a role change or credential grant through the agent runs only once the admin approves that exact request`
       - 検査 TST-3180 `test/admin-agent-capability.test.ts`
+    - PRM-1497 管理者用の「見る」ページはすべて、みんなの部屋にいる AI には中身を見せない印が付いているか、AI には全部閉じているか、個人の中身が無いページとして名前が挙がっている（AMATE）—— 変異 1 本、升 GRD-1
+      - 検査 TST-3662 `deploy/layers/amate/test/admin-private-read-marks.test.ts`
+      - 検査 TST-3663 `deploy/layers/amate/test/admin-private-read-marks.test.ts` `every admin GET either keeps an agent in a shared room out or is named here as carrying no private content`
+      - 検査 TST-3664 `deploy/layers/amate/test/admin-private-read-marks.test.ts` `the walk reaches the admin GETs that carry the private-read mark`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-132 管理画面は、外部サービスの鍵の秘密の値を出さず、管理者が選んだ範囲の外の中身も出さない**（上流）
     - PRM-248 管理画面で外部サービスの鍵を見る求めには、名前などの情報・使ってよいという許し・使いたいという頼みだけを返して秘密の値は返さず、まとめを見る求めには、持つ人の数と、続けて使ってよい許しの数だけを返し、1 人を選んだ求めにはその人のものだけを返し、管理者でない人の求めは断られ、見たことは監査の記録に残る（上流）—— 変異 1 本、升 GRD-1
@@ -3371,6 +3445,19 @@
       - 検査 TST-34 `deploy/layers/amate/test/core-operator-copy-ja.test.ts`
       - 検査 TST-120 `deploy/layers/amate/test/core-operator-copy-ja.test.ts` `every English string these files hand the operator has a Japanese entry`
       - 検査 TST-121 `deploy/layers/amate/test/core-operator-copy-ja.test.ts` `every route file that emits a label is declared here`
+    - PRM-1515 サインインの画面と断りの文は、その人のブラウザの言葉（日本語か英語）で出る（AMATE）—— 変異 3 本、升 GRD-3
+      - 検査 TST-3721 `plugins/auth/test/i18n.test.ts`
+      - 検査 TST-3722 `plugins/auth/test/i18n.test.ts` `Accept-Language picks the highest-weighted language we actually have`
+      - 検査 TST-3723 `plugins/auth/test/i18n.test.ts` `a lower-weighted Japanese still wins over a language we cannot serve`
+      - 検査 TST-3724 `plugins/auth/test/i18n.test.ts` `English first with Japanese as a fallback serves English, not Japanese`
+      - 検査 TST-3725 `plugins/auth/test/i18n.test.ts` `a language we cannot serve falls through to the next acceptable one`
+    - PRM-1518 日本語の会社では、仕事が失敗した知らせと、Slack にファイルを付けられなかった知らせに、英語の文がまざらない（AMATE）—— 変異 2 本、升 GRD-3
+      - 検査 TST-3734 `test/run-result-delivery-ja.test.ts`
+      - 検査 TST-3735 `test/run-result-delivery-ja.test.ts` `a recovered failure or quarantine note in a Japanese deployment carries no English`
+      - 検査 TST-3736 `test/slack-upload-failure-ja.test.ts` `a Slack upload failure in a Japanese deployment carries no English beyond the Slack code and scope`
+    - PRM-1519 日本語の会社では、メールの見張りの許可のお願いが日本語で出る（AMATE）—— 変異 1 本、升 GRD-3
+      - 検査 TST-3737 `test/watch-approval-ja.test.ts`
+      - 検査 TST-3738 `test/watch-approval-ja.test.ts` `the approval card for a mail watch is written in the deployment's language`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-15 Web の画面は日本語**（AMATE）
     - PRM-33 読む人に見える文面は `t()` を通り、下限を下げるのは理由を述べたときだけである（AMATE）—— 変異 2 本、升 GRD-3
@@ -3407,6 +3494,16 @@
     - PRM-335 Web UI の fork origin の行は、その表示と非表示の切り替えを読む人の言語で書き、英語では show と hide のままにする（AMATE）—— 変異 3 本、升 GRD-3
       - 検査 TST-1403 `plugins/web-ui/test/i18n.test.ts` `the fork origin row and its show and hide toggle are written in the screen's language`
       - 検査 TST-1405 `plugins/web-ui/test/i18n.test.ts`
+    - PRM-1516 AMATE が自分で書いた短い文（許可のお願いの見出し、定期の仕事を飛ばした訳、途中の知らせ）は、見る人の言葉で出る。AI や人が書いた文は、書いたまま出る（AMATE）—— 変異 3 本、升 GRD-3
+      - 検査 TST-3726 `plugins/web-ui/test/approval-heading-ja.test.ts`
+      - 検査 TST-3727 `plugins/web-ui/test/approval-heading-ja.test.ts` `an approval heading core wrote reads in the reader's language, and a model-written one stays as written even where the brand is not QM`
+      - 検査 TST-3728 `plugins/web-ui/test/cron-run-skip-note-ja.test.ts` `a skipped or refused run's note reads in the reader's language in the run history, and a model reply stays as written`
+      - 検査 TST-3729 `plugins/web-ui/test/wake-display-ja.test.ts` `a display line core wrote reads in the reader's language, and every other display stays as written`
+    - PRM-1517 予定表とやることのアプリは、まわりの画面が日本語なら日本語で、予定表は英語なら英語で出る（AMATE）—— 変異 3 本、升 GRD-3
+      - 検査 TST-3730 `plugins/web-ui/test/calendar-app-ja.test.ts`
+      - 検査 TST-3731 `plugins/web-ui/test/calendar-app-ja.test.ts` `the calendar app speaks Japanese when its frame is Japanese, dates and guest counts included`
+      - 検査 TST-3732 `plugins/web-ui/test/calendar-app-en.test.ts` `the calendar app speaks English when its frame is English`
+      - 検査 TST-3733 `plugins/web-ui/test/todos-app-ja.test.ts` `the to-dos app speaks Japanese when its frame is Japanese`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-16 管理画面は日本語**（AMATE）
     - PRM-24 管理者が書くすべての状態行は翻訳されている（AMATE）—— 変異 1 本、升 GRD-3
@@ -3579,6 +3676,14 @@
     - PRM-25 ログイン時に AMATE は Postgres と Docker を待ち、固まった Docker に止められない（AMATE）—— 変異 2 本、升 GRD-6
       - 検査 TST-23 `deploy/layers/amate/test/boot-readiness.test.ts`
       - 検査 TST-75 `deploy/layers/amate/test/boot-readiness.test.ts` `a Docker that never answers cannot hold AMATE past the deadline`
+    - PRM-1501 Linux の本番では、OpenAI と iPhone の知らせの鍵は、決まった秘密の置き場からだけ渡る。置き場に無ければ、周りに残った古い値も使わない。iPhone の鍵は、いっしょに使う 2 つの番号がそろったときだけ渡る（AMATE）—— 変異 2 本、升 GRD-6
+      - 検査 TST-3674 `deploy/layers/amate/test/linux-launcher.test.ts`
+      - 検査 TST-3675 `deploy/layers/amate/test/linux-launcher.test.ts` `the OpenAI key reaches core only from its credential file, and without one an inherited key is cleared`
+      - 検査 TST-3676 `deploy/layers/amate/test/linux-launcher.test.ts` `without their credential files core reads no OpenAI or APNs value, even when the checkout's .env names them`
+      - 検査 TST-3677 `deploy/layers/amate/test/linux-launcher.test.ts` `the APNs key reaches core only when both APNs ids are set, so a key file alone or a missing key never stops the boot`
+    - PRM-1513 Linux の本番は、プログラムの置き場の持ち主の権限で動き、落ちたら自動で起き直る。止めた置き場は、機械を起こしても動かない。起こす命令は、動かし直してから、口が開くのを待つ（AMATE）—— 変異 3 本、升 GRD-6
+      - 検査 TST-3674 `deploy/layers/amate/test/linux-launcher.test.ts`
+      - 検査 TST-3717 `deploy/layers/amate/test/linux-launcher.test.ts` `on Linux install, down, running and install-front drive systemd units run by the tree's owner`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-39 受信箱の同期は、持ち主が元に届かないあいだ AI を起こさない**（AMATE）
     - PRM-64 受信箱の同期は、持ち主がその元のどれにも届かないときはエージェントを起こさず、その確認が失敗したときは動く（AMATE、retired）—— 変異 0 本、升 GRD-6
@@ -4105,6 +4210,9 @@
     - PRM-1486 既定の方針で承認が要る命令（rm -rf で試した）は、シェルに渡す二重引用符の中の 2 行目以降にあっても（bash -c・eval・echo から sh へのパイプ）、1 行で書いたときと同じく承認が要る（AMATE）—— 変異 1 本、升 GRD-10
       - 検査 TST-3609 `test/command-policy.test.ts`
       - 検査 TST-3623 `test/command-policy.test.ts` `a double-quoted script keeps its line breaks, so a command on a later line is seen`
+    - PRM-1495 記録してある命令と設定の組み合わせでは、AI が打つ命令を止める決まりは、記録したときより、ゆるくならない（AMATE）—— 変異 2 本、升 GRD-10
+      - 検査 TST-3655 `test/command-policy-ratchet.test.ts`
+      - 検査 TST-3656 `test/command-policy-ratchet.test.ts` `the gate never loosens without the ratchet being re-recorded`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10
@@ -4283,12 +4391,24 @@
       - 検査 TST-1101 `test/deployment-live-smoke-routes.test.ts` `live smoke returns exact identity and rejects request replay`
       - 検査 TST-1102 `test/deployment-live-smoke-routes.test.ts` `live smoke keeps singleflight through client disconnect and cleanup`
       - 検査 TST-1103 `test/deployment-live-smoke-routes.test.ts` `live smoke fails when a newer build supersedes it mid-check and never returns raw errors`
+    - PRM-1512 先に作っておいた画面の部品は、いまの版から作ったものだけが使われる。ちがう版のものや、半分だけのものは捨てられる（AMATE）—— 変異 3 本
+      - 検査 TST-3714 `deploy/layers/amate/test/prebuilt-restart.test.ts`
+      - 検査 TST-3715 `deploy/layers/amate/test/prebuilt-restart.test.ts` `a bundle built from another commit is thrown away and the live build is left for the restart to redo`
+      - 検査 TST-3716 `deploy/layers/amate/test/prebuilt-restart.test.ts` `half a bundle is not adopted, and nothing is adopted when none was built`
   - **REQ-32 DB（データベース。AMATE では Postgres）の移行（DB の表の形を、新しい版に合わせて変える手順）を壊さない**（AMATE）
     - PRM-5 木が固定した migration の checksum は書き換えず、足すだけにする（AMATE）—— 変異 3 本、升 GRD-7
       - 検査 TST-5 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts`
       - 検査 TST-98 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts` `a released migration's checksum is never edited or removed, only added to`
       - 検査 TST-99 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts` `the ledger holds every migration the tree declares`
       - 検査 TST-100 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts` `an edited and a removed migration are both caught`
+    - PRM-1506 本番のデータベースに当てた変更と、これから出す版の変更がちがうと、入れかえの前の検査は赤になる。読めなかったときは「合っている」と言わない（AMATE）—— 変異 2 本
+      - 検査 TST-3695 `deploy/layers/amate/test/check-migration-drift.test.ts`
+      - 検査 TST-3696 `deploy/layers/amate/test/check-migration-drift.test.ts` `a changed checksum is drift and stops the swap with 1`
+      - 検査 TST-3697 `deploy/layers/amate/test/check-migration-drift.test.ts` `a checksum that differs only in its padding is drift, as the core compares it`
+      - 検査 TST-3698 `deploy/layers/amate/test/check-migration-drift.test.ts` `a database that cannot be read ends with 3`
+      - 検査 TST-3699 `deploy/layers/amate/test/check-migration-drift.test.ts` `psql that fails after printing every row ends with 3, not agreement`
+    - PRM-1507 うちで足した表は、先にあった本番のデータベースでも、新しく作ったデータベースでも、同じ形になる（AMATE）—— 変異 0 本
+      - 検査 TST-3700 `deploy/layers/amate/test/fork-schema-names.test.ts`
   - **REQ-34 core の変更はパッチが持つ**（AMATE）
   - **REQ-35 上流の取り込み**（AMATE）
     - PRM-26 sync.sh --check は、その同期で上流が足したか変えたすべてのテストファイルを動かす（AMATE）—— 変異 10 本
@@ -4648,6 +4768,30 @@
     - PRM-1013 route の呼び出し元の歩きは、fetch("/v1/stats", { headers: {}, signal }) を /v1/stats の GET の呼び出し元として数え、道の後のオブジェクトに fetch の選択肢でないキーを持つ postAssertion(config, "/v1/allowed", { purpose: "allowed" }) は、メソッドを決められない呼び出しとして一覧し、/v1/allowed の GET の呼び出し元としては決して数えない（AMATE）—— 変異 1 本
       - 検査 TST-2699 `deploy/layers/amate/test/route-callers.test.ts` `caller body control: an object after the path that holds only fetch options means GET, and one that holds anything else is a request body, so the call's method is undecided`
       - 検査 TST-2700 `deploy/layers/amate/test/route-callers.test.ts`
+    - PRM-1499 使っている部品に中くらい（moderate）以上の危険が見つかると、検査は赤になる。軽い危険（low）では赤にならない。例外にした危険も、直した版が出たら赤になる。検査が動かなかったときも通さない（AMATE）—— 変異 3 本
+      - 検査 TST-3667 `test/audit-lockfiles.test.ts`
+      - 検査 TST-3668 `test/audit-lockfiles.test.ts` `moderate or worse advisories fail unless accepted for that lockfile`
+      - 検査 TST-3669 `test/audit-lockfiles.test.ts` `an accepted advisory fails once a fix is available`
+      - 検査 TST-3670 `test/audit-lockfiles.test.ts` `an accepted advisory that drops below moderate still fails once a fix is available`
+      - 検査 TST-3671 `test/audit-lockfiles.test.ts` `an audit that could not run fails with npm's own message instead of passing empty`
+    - PRM-1503 人の名などの出してはいけない語を数える道具は、全角や見えない文字で隠しても見つける。数えられないときは 0 と言わずに止まる（AMATE）—— 変異 3 本
+      - 検査 TST-3680 `deploy/layers/amate/test/private-words.test.ts`
+      - 検査 TST-3681 `deploy/layers/amate/test/private-words.test.ts` `the count walks every tracked file under deploy/layers/amate/six-lists/ and .vicara/ledger/`
+      - 検査 TST-3682 `deploy/layers/amate/test/private-words.test.ts` `a link under the ledger dirs, or dirs with no files at all, stop the count`
+      - 検査 TST-3683 `deploy/layers/amate/test/private-words.test.ts` `a word in full width,behind an invisible character, or behind character references however often encoded is counted`
+      - 検査 TST-3684 `deploy/layers/amate/test/private-words.test.ts` `a word list that would count wrongly is refused, and the refusal never quotes the list`
+      - 検査 TST-3685 `deploy/layers/amate/test/private-words.test.ts` `a missing ledger dir, a ledger that is not JSON, or one with no strings stops the count without quoting it`
+    - PRM-1505 要件の公開ページは、出してはいけない語が 1 つでもあると作られず、どこにあるかを言う。無ければ、行と状態は全部残り、内部の印だけが消える（AMATE）—— 変異 3 本
+      - 検査 TST-3689 `deploy/layers/amate/test/requirements-site.test.ts`
+      - 検査 TST-3690 `deploy/layers/amate/test/requirements-site.test.ts` `a private word in a row, a step, a key or a config value stops the export and names where it is`
+      - 検査 TST-3691 `deploy/layers/amate/test/requirements-site.test.ts` `a private word in full width, split by an invisible or control character, a tag or a comment, or written as a character reference is caught`
+      - 検査 TST-3692 `deploy/layers/amate/test/requirements-site.test.ts` `the page check reads the built page and names each word it finds`
+      - 検査 TST-3693 `deploy/layers/amate/test/requirements-site.test.ts` `the public lists drop the marks and keep every row of the seven lists`
+      - 検査 TST-3694 `deploy/layers/amate/test/requirements-site.test.ts` `each row's tag reaches the page as its status, and an untagged row has an empty one`
+    - PRM-1514 うちの部分の、型の検査と書き方の検査は、手元と同じ命令で GitHub の自動の検査でも走る。下書きの間に休んだ検査は、下書きを外すと走る（AMATE）—— 変異 2 本
+      - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
+      - 検査 TST-3719 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `every layer check that check-all.sh runs, CI runs too`
+      - 検査 TST-3720 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `a job held back on drafts runs when the pull request becomes ready, so holding back is not never running`
   - **REQ-198 src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える**（AMATE）
     - 適用 → REQ-31 版の入れ替え（新しい版の AMATE を起こし、古い版から仕事を引き継ぐこと）と観測
     - PRM-1281 canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す試験の配備で、src が変わっていない版は、置き場 b の木に置き、入口を b に向け、a の木は古い版のまま残す（AMATE）—— 変異 2 本
@@ -4656,6 +4800,25 @@
     - PRM-1282 canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す macOS の試験の配備で、src が変わった版は止める入れ替えに落ち、a の木を新しい版に動かして launchctl kickstart でその job を起こし直し、入口は a のまま、置き場 b は起こさない（AMATE）—— 変異 1 本
       - 検査 TST-3332 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh`
       - 検査 TST-3334 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh` `**src の変わる版は、いまの止める入れ替えに落とす**（a の木を入れ替えて再起動、b は起こさない）`
+    - PRM-1508 新しい版に切りかえても、使っている途中のやりとりは切れず、最後まで元の側で続く。新しいやりとりは新しい側へ行く（AMATE）—— 変異 2 本
+      - 検査 TST-3701 `deploy/layers/amate/test/front.test.ts`
+      - 検査 TST-3702 `deploy/layers/amate/test/front.test.ts` `the front sends each new request to the current target, keeps a request already running on the side it started, and passes headers and bodies through`
+      - 検査 TST-3703 `deploy/layers/amate/test/front.test.ts` `on one kept-alive connection, a request asking for an upgrade does not pin the next request to the old side`
+      - 検査 TST-3704 `deploy/layers/amate/test/front.test.ts` `a body the upstream answered without reading is drained, so the next request on the connection still gets through`
+    - PRM-1509 入れかえの間に来た人は、新しい側の用意ができるまで待ってからつながる。待っても用意できなければ、自動で開き直すと書いたページが出る。つなぐ先が決まっていないときは 503 になる（AMATE）—— 変異 3 本
+      - 検査 TST-3701 `deploy/layers/amate/test/front.test.ts`
+      - 検査 TST-3705 `deploy/layers/amate/test/front.test.ts` `while a swap holds the front, a request waits until the target is healthy, then goes through`
+      - 検査 TST-3706 `deploy/layers/amate/test/front.test.ts` `a hold does not slow a healthy target, outlasting it gives a 503 reload page, and without it a dead target is 502 at once`
+    - PRM-1510 本番の 2 つの置き場は、同じ番号の口を取り合わず、入口の口も取らない。それぞれに、自分の口の番号と名前と、共用のデータの置き場が伝わる。共用の置き場が無ければ、置き場は作られない（AMATE）—— 変異 3 本
+      - 検査 TST-3707 `deploy/layers/amate/test/slots.test.ts`
+      - 検査 TST-3708 `deploy/layers/amate/test/slots.test.ts` `slot a and slot b never share a port, neither takes the front door, and only install reads MYQM_SLOT`
+      - 検査 TST-3709 `deploy/layers/amate/test/slots.test.ts` `core of a slot is told both its ports, the shared data and a deployment id of its own start, and core without a slot only its ports`
+      - 検査 TST-3710 `deploy/layers/amate/test/slots.test.ts` `a slot is not installed without one data directory both slots share`
+    - PRM-1511 止めた側の置き場は、機械に入り直しても勝手に動き出さない。止めるときは、中の仕事が自分で終わるのを待つ。入口の向け先には、口の番号しか書けない（AMATE）—— 変異 3 本
+      - 検査 TST-3707 `deploy/layers/amate/test/slots.test.ts`
+      - 検査 TST-3711 `deploy/layers/amate/test/slots.test.ts` `stopping a slot disables its job so a login does not start the idle side, leaves the shared watcher alone, and starting it enables the job first`
+      - 検査 TST-3712 `deploy/layers/amate/test/slots.test.ts` `the front door points by an atomic rename and refuses anything but a port`
+      - 検査 TST-3713 `deploy/layers/amate/test/slots.test.ts` `the launcher waits for core's own forced exit before it kills it`
 
 ## 升（読むための畳んだ表）
 
