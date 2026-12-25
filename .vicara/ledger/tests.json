@@ -16126,5 +16126,197 @@
     "name": "infra delete-task-definitions refuses foreign exact-name families before mutation",
     "runner": "cli:infra-task-definitions",
     "promises": ["PRM-1620"]
+  },
+  "TST-4011": {
+    "file": "test/acl-regrant-attribution.test.ts",
+    "name": "re-granting the same access records the latest granter (Postgres store)",
+    "runner": "core:acl-regrant-attribution",
+    "promises": ["PRM-1621"]
+  },
+  "TST-4012": {
+    "file": "test/acl-conditional-replace.test.ts",
+    "name": "conditional grant compensation preserves a newer full-tuple write",
+    "runner": "core:acl-conditional-replace",
+    "promises": ["PRM-1622"]
+  },
+  "TST-4013": {
+    "file": "test/resource-ref.test.ts",
+    "name": "encode/parse round-trips every kind",
+    "runner": "core:resource-ref",
+    "promises": ["PRM-1623"]
+  },
+  "TST-4014": {
+    "file": "test/resource-ref.test.ts",
+    "name": "a file ref encodes to its bare path (no prefix) so pre-ref file grants are byte-identical",
+    "runner": "core:resource-ref",
+    "promises": ["PRM-1623"]
+  },
+  "TST-4015": {
+    "file": "test/resource-ref.test.ts",
+    "name": "deploy keeps its historical `deployment:` wire prefix while its kind is `deploy`",
+    "runner": "core:resource-ref",
+    "promises": ["PRM-1623"]
+  },
+  "TST-4016": {
+    "file": "test/resource-ref.test.ts",
+    "name": "an unprefixed string with a path that resembles a non-file id is still a file ref",
+    "runner": "core:resource-ref",
+    "promises": ["PRM-1623"]
+  },
+  "TST-4017": {
+    "file": "test/tenant-context.test.ts",
+    "name": "withoutTenant leaves work unbound and currentTenant refuses it",
+    "runner": "core:tenant-context",
+    "promises": ["PRM-1624"]
+  },
+  "TST-4018": {
+    "file": "test/tenant-context.test.ts",
+    "name": "withTenant binds across awaits and nests",
+    "runner": "core:tenant-context",
+    "promises": ["PRM-1624"]
+  },
+  "TST-4019": {
+    "file": "test/tenant-context.test.ts",
+    "name": "tenant ids must be lowercase uuids",
+    "runner": "core:tenant-context",
+    "promises": ["PRM-1625"]
+  },
+  "TST-4020": {
+    "file": "test/deployment-layer-tenants.test.ts",
+    "name": "every tenant serves the stored deployment layer's skills without copying them into its own rows",
+    "runner": "core:deployment-layer-tenants",
+    "promises": ["PRM-1626"]
+  },
+  "TST-4021": {
+    "file": "test/playground.test.ts",
+    "name": "playgrounds are stored unchanged as ordinary scoped file artifacts",
+    "runner": "core:playground",
+    "promises": ["PRM-1627", "PRM-1628"]
+  },
+  "TST-4022": {
+    "file": "test/playground.test.ts",
+    "name": "validation enforces storage limits without parsing or rewriting HTML",
+    "runner": "core:playground",
+    "promises": ["PRM-1628"]
+  },
+  "TST-4023": {
+    "file": "test/team-artifact-manage.test.ts",
+    "name": "a team-owned artifact is managed by the team's current members, not only its creator",
+    "runner": "core:team-artifact-manage",
+    "promises": ["PRM-1629"]
+  },
+  "TST-4024": {
+    "file": "test/team-artifact-manage.test.ts",
+    "name": "a team-owned artifact is not manageable by non-members, including a creator who is no longer on the team",
+    "runner": "core:team-artifact-manage",
+    "promises": ["PRM-1629"]
+  },
+  "TST-4025": {
+    "file": "test/team-artifact-manage.test.ts",
+    "name": "without a team store, team-owned artifacts stay unmanageable (fails closed)",
+    "runner": "core:team-artifact-manage",
+    "promises": ["PRM-1629"]
+  },
+  "TST-4026": {
+    "file": "test/sandbox-tenant-separation.test.ts",
+    "name": "on a deployment shared by tenants, backends that cannot keep tenants apart are refused",
+    "runner": "core:sandbox-tenant-separation",
+    "promises": ["PRM-1630"]
+  },
+  "TST-4027": {
+    "file": "test/boot-tenant.test.ts",
+    "name": "an unbound non-owner reads the boot tenant only when exactly one tenant exists",
+    "runner": "core:boot-tenant",
+    "promises": ["PRM-1631"]
+  },
+  "TST-4028": {
+    "file": "test/tenant-handle-migration.test.ts",
+    "name": "0041 gives every workspace a handle from its org slug, else its brand, and leaves a lone workspace alone",
+    "runner": "core:tenant-handle-migration",
+    "promises": ["PRM-1632"]
+  },
+  "TST-4029": {
+    "file": "test/postgres-replay-dedupe.test.ts",
+    "name": "pg replay dedupe: first claim wins; replays lose across sibling/restarted instances",
+    "runner": "core:postgres-replay-dedupe",
+    "promises": ["PRM-1633"]
+  },
+  "TST-4030": {
+    "file": "test/postgres-replay-dedupe.test.ts",
+    "name": "pg replay dedupe: expired entries are pruned and don't block claims forever",
+    "runner": "core:postgres-replay-dedupe",
+    "promises": ["PRM-1633"]
+  },
+  "TST-4031": {
+    "file": "test/postgres-broker-sessions.test.ts",
+    "name": "broker sessions persist across instances, expire strictly, and revoke every remembered browser",
+    "runner": "core:postgres-broker-sessions",
+    "promises": ["PRM-1634"]
+  },
+  "TST-4032": {
+    "file": "test/portal-identity.test.ts",
+    "name": "mint → verify roundtrip returns the claims",
+    "runner": "core:portal-identity",
+    "promises": ["PRM-1635"]
+  },
+  "TST-4033": {
+    "file": "test/portal-identity.test.ts",
+    "name": "a tampered payload fails verification",
+    "runner": "core:portal-identity",
+    "promises": ["PRM-1635"]
+  },
+  "TST-4034": {
+    "file": "test/portal-identity.test.ts",
+    "name": "the wrong secret fails verification",
+    "runner": "core:portal-identity",
+    "promises": ["PRM-1635"]
+  },
+  "TST-4035": {
+    "file": "test/portal-identity.test.ts",
+    "name": "an expired token fails verification",
+    "runner": "core:portal-identity",
+    "promises": ["PRM-1635"]
+  },
+  "TST-4036": {
+    "file": "test/portal-identity.test.ts",
+    "name": "malformed tokens and missing claims are rejected",
+    "runner": "core:portal-identity",
+    "promises": ["PRM-1635"]
+  },
+  "TST-4037": {
+    "file": "test/source-auth-sign.test.ts",
+    "name": "canonicalPayload binds method + path + body with newlines",
+    "runner": "core:source-auth-sign",
+    "promises": ["PRM-1636"]
+  },
+  "TST-4038": {
+    "file": "test/source-auth-sign.test.ts",
+    "name": "signRequest matches a hand-rolled v0= HMAC over v0:<ts>:<canonical>",
+    "runner": "core:source-auth-sign",
+    "promises": ["PRM-1636"]
+  },
+  "TST-4039": {
+    "file": "test/source-auth-sign.test.ts",
+    "name": "source-auth.signRequest delegates to the single-sourced HMAC",
+    "runner": "core:source-auth-sign",
+    "promises": ["PRM-1636"]
+  },
+  "TST-4040": {
+    "file": "test/source-auth-sign.test.ts",
+    "name": "signedRequestHeaders: no secret → just the base; secret → x-timestamp + x-signature",
+    "runner": "core:source-auth-sign",
+    "promises": ["PRM-1636"]
+  },
+  "TST-4041": {
+    "file": "test/record-in-binding.test.ts",
+    "name": "the audit and error bridges record with the bound tenant's token",
+    "runner": "core:record-in-binding",
+    "promises": ["PRM-1637"]
+  },
+  "TST-4042": {
+    "file": "test/record-in-binding.test.ts",
+    "name": "with no tenant bound the bridges neither throw nor write",
+    "runner": "core:record-in-binding",
+    "promises": ["PRM-1637"]
   }
 }
