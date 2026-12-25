@@ -100,7 +100,7 @@ export function closeThrowawayCopy(copy: string): void {
 }
 
 async function main(): Promise<number> {
-  const base = process.argv[2] ?? "amate/v1";
+  const base = process.argv[2] ?? "production";
   const head = git("rev-parse", "HEAD");
   const shortHead = head.slice(0, 8);
 

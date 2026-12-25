@@ -780,7 +780,7 @@ Description=AMATE canary
 Type=oneshot
 User=${owner}
 WorkingDirectory=${ROOT}
-Environment="MYQM_DIR=${ROOT}" "MYQM_LABEL=${LABEL}" "MYQM_SLOT_DIRS=${dirs}" "MYQM_GATE_SCOPE=ledger" "XDG_STATE_HOME=${XDG_STATE_HOME}" "MYQM_PSQL=/usr/bin/psql"
+Environment="MYQM_DIR=${ROOT}" "MYQM_LABEL=${LABEL}" "MYQM_SLOT_DIRS=${dirs}" "MYQM_GATE_SCOPE=branch" "XDG_STATE_HOME=${XDG_STATE_HOME}" "MYQM_PSQL=/usr/bin/psql"
 ExecStart=${CANARY_SH} --watch
 TimeoutStartSec=infinity
 TimeoutStopSec=$(( JOB_EXIT_SECONDS * 2 ))

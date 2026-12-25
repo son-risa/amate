@@ -62,7 +62,7 @@ mkdir -p "$T/repo" "$T/bin" "$T/www" "$T/rstate"
 echo up > "$T/www/index.html"
 printf '#!/bin/bash\nexit 0\n' > "$T/bin/launchctl"; chmod +x "$T/bin/launchctl"
 g() { git -C "$T/repo" -c user.email=t@t -c user.name=t "$@"; }
-g init -q -b amate/v1 .
+g init -q -b production .
 for n in one two three; do echo "$n" > "$T/repo/$n"; g add -A; g commit -qm "$n"; done
 C1="$(g rev-parse HEAD~2)"; C2="$(g rev-parse HEAD~1)"; C3="$(g rev-parse HEAD)"
 

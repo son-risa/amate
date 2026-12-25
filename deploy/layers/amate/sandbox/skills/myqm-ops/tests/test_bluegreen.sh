@@ -95,7 +95,7 @@ case "$1" in
 esac
 LAUNCHER
 printf '.generated/\n' > "$T/a/.gitignore"
-g init -q -b amate/v1
+g init -q -b production
 g add -A; g commit -qm one
 OLD="$(g rev-parse HEAD)"
 echo two > "$T/a/two"; g add -A; g commit -qm two

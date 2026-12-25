@@ -2114,7 +2114,7 @@
   {
     "id": "ca-ratchet",
     "file": "deploy/layers/amate/sandbox/skills/myqm-ops/scripts/canary.sh",
-    "find": "if [ \"$scope\" != ledger ] && [ ! -d \"${RATCHET_STATE_DIR:-}\" ] && [ \"${QM_ALLOW_OVERLAP:-}\" != \"1\" ]; then",
+    "find": "if [ \"$scope\" != branch ] && [ ! -d \"${RATCHET_STATE_DIR:-}\" ] && [ \"${QM_ALLOW_OVERLAP:-}\" != \"1\" ]; then",
     "replace": "if false; then",
     "expect_red": ["TST-258", "TST-241"],
     "runner": "myqm-ops:test_canary",

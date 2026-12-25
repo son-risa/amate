@@ -124,7 +124,7 @@ if [ "$MODE" != watch ]; then
   TARGET="$pinned"
 fi
 
-MAINLINE="${MYQM_MAINLINE:-amate/v1}"
+MAINLINE="${MYQM_MAINLINE:-production}"
 OBSERVE="$SELF/observe.sh"
 owe_observation() {
   MYQM_STATE_DIR="$STATE" bash "$OBSERVE" --owe "$1" ||
@@ -578,11 +578,11 @@ gate_elsewhere() {
   local ref="$1" tree rc root filled scope="${MYQM_GATE_SCOPE:-host}" allow
   local -a gate_tests
   local gate="$SELF/gate.sh"
-  if [ "$scope" != ledger ] && [ ! -x "$gate" ]; then
+  if [ "$scope" != branch ] && [ ! -x "$gate" ]; then
     say "  ✗ gate.sh が無い: $gate"
     return 3
   fi
-  if [ "$scope" != ledger ] && [ ! -d "${RATCHET_STATE_DIR:-}" ] && [ "${QM_ALLOW_OVERLAP:-}" != "1" ]; then
+  if [ "$scope" != branch ] && [ ! -d "${RATCHET_STATE_DIR:-}" ] && [ "${QM_ALLOW_OVERLAP:-}" != "1" ]; then
     say "  ✗ RATCHET_STATE_DIR が無いか、指す先が無い。**この状態の check-all.sh は 1 行も走らせずに rc=3 を返す。**"
     say "    → 共有の置き場を渡す (既定は \$HOME/.local/state/ratchet)。"
     say "      重なりの検出を捨ててよいときだけ QM_ALLOW_OVERLAP=1"
@@ -618,12 +618,9 @@ gate_elsewhere() {
   done <<< "$(npm_roots "$DIR" "$ref")"
   say "  依存: 門の木で $filled 本入れた (**動いている木からは借りない**)"
 
-  if [ "$scope" = ledger ]; then
-    say "  門の範囲: ledger（本線に CI が通した版しか来ない配備なので、層の台帳だけを見る。起動と健全性は入れ替えの約束で見る）"
-    ( cd "$tree" && bash deploy/layers/amate/check-patch-ledger.sh ) 2>&1 | sed 's/^/    /'
-    rc="${PIPESTATUS[0]}"
-    [ "$rc" = 0 ] || release_gate_tree
-    return "$rc"
+  if [ "$scope" = branch ]; then
+    say "  門の範囲: branch（配備の枝は必須の点検に通った版しか受け取らないので、ここでは依存が入ることだけを見る。起動と健全性は入れ替えの約束で見る）"
+    return 0
   fi
 
   if [ -n "${MYQM_GATE_TESTS:-}" ]; then

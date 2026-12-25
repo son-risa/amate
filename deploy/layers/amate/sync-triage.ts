@@ -148,7 +148,7 @@ export function readingOf(row: Triage): string {
 function main(): number {
   const args = process.argv.slice(2);
   const at = args.indexOf("--base");
-  const base = at === -1 ? "refs/remotes/origin/amate/v1" : args[at + 1]!;
+  const base = at === -1 ? "refs/remotes/origin/production" : args[at + 1]!;
   const gates = args.filter((arg, i) => arg !== "--base" && i !== at + 1);
   if (!gates.length) {
     process.stderr.write("usage: sync-triage.ts [--base <ref>] <test file>...\n");

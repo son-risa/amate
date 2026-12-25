@@ -59,7 +59,7 @@ script 自身が `green here does not mean they passed` と書いている。
 typecheck 系 8 本 ＋ lint 系 3 本 ＋ knip が SKIPPED になる。
 
 ```
-数え方: git log --no-merges -120 origin/amate/v1 の各 commit で、
+数え方: git log --no-merges -120 origin/production の各 commit で、
 変わった file が全部 deploy/layers/amate/ の下かを見て、さらに全部 .md か .patch かを見る
 
 ② パッチと文書だけの枝   起きる    本線の直近 120 commit（merge を除く）のうち層だけを触るもの 85 本中 22 本
@@ -123,7 +123,7 @@ rebase するとその commit を書き換えることになる。
 
 ### 枝は `origin/main` から切る
 
-以前は手元の `amate/v1` から切っていた。この枝は fetch しても進まない。
+以前は手元に在る配備の枝から切っていた。この枝は fetch しても進まない。
 ある mac では古い版のまま止まっていて、そこから切ると古い本線の上に取り込むことになっていた。
 
 ---
@@ -322,7 +322,7 @@ gate.sh:24  試験の file を 1 つも渡していない
 
 ### 失敗を記録する前に、ref を sha に解く
 
-`--rollback-to origin/amate/v1` のように ref で打つと、記録の鍵が ref の綴りになる。
+`--rollback-to origin/production` のように ref で打つと、記録の鍵が ref の綴りになる。
 `--watch` は sha で引くので、**その 2 つは絶対に一致しない**＝「もう試しません」と言いながら
 次のティックで同じ版を掴む。記録の入口で `rev-parse` して sha に揃える。
 
