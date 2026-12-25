@@ -1294,7 +1294,7 @@
     - 検査 TST-3835 `test/auto-pilot-scripts.test.ts` `validate-guardrails accepts a grounded rule and prints its memory fact`
     - 検査 TST-3836 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects rules that are malformed, repeated or not grounded in files that were read`
     - 検査 TST-3837 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader`
-  - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。名前の変更は、元の道と新しい道の両方で判じる。シンボリックリンクは必ず人に回す（上流）—— 変異 3 本
+  - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す（上流）—— 変異 3 本
     - 検査 TST-3838 `test/auto-pilot-tier.test.ts` `ordinary code and tests reach the tier reviewer; protected paths hold the whole change`
     - 検査 TST-3839 `test/auto-pilot-tier.test.ts` `a rename is judged by both of its paths and a link always needs a human, as git reports them`
   - PRM-1541 CI の見張りは、待ちの点検があるうちは、飛ばされた点検や取り消された点検が並んでいても見続け、全部の点検が通ったら成功と答える。失敗した点検があれば、ほかが待ちでもすぐに終える。つながらない失敗は決まった回数だけ試し直す。知らない終わり方をした返事は、通ったとは数えない。全体の期限が来れば、固まった求めも、待ちも、試し直しも終える（上流）—— 変異 4 本
@@ -4341,7 +4341,7 @@
     - PRM-1538 命令の文に引用符で包んで入れた文字は、そのまま命令に届く。試した場合では、一重の引用符、命令を差し込む記号、区切りの記号、改行、空の文字が、入れたとおりに出てくる（上流）—— 変異 1 本、升 GRD-10
       - 検査 TST-3833 `test/util-shell.test.ts` `shq: plain, embedded-quote, and hostile inputs round-trip through a real shell`
       - 検査 TST-3834 `test/util-shell.test.ts` `shq: golden form matches the pre-consolidation escaping`
-    - PRM-1547 外の選別の係が返した点が、しきい値以上なら危ない文として扱い、下なら扱わない。長い文は、少しずつ重ねて分けて送り、字の途中では切らない。形の崩れた返事と HTTP の失敗は、通ったとせずに失敗とする（上流）—— 変異 3 本、升 GRD-10
+    - PRM-1547 外の選別の係が返した点が、しきい値を越えれば危ない文として扱い、下なら扱わない。長い文は、少しずつ重ねて分けて送り、字の途中では切らない。形の崩れた返事と HTTP の失敗は、通ったとせずに失敗とする（上流）—— 変異 3 本、升 GRD-10
       - 検査 TST-3858 `test/security-screener.test.ts` `the security screen proxy sends the neutral classifier contract and maps its scores`
       - 検査 TST-3859 `test/security-screener.test.ts` `the security screen proxy classifies long input in overlapping bounded windows`
       - 検査 TST-3860 `test/security-screener.test.ts` `the security screen proxy keeps Unicode chunk boundaries well formed`

@@ -10719,8 +10719,8 @@
     "settings": []
   },
   "PRM-1540": {
-    "name": "An auto-pilot change that touches one protected path goes to a person as a whole, even when its other files are ordinary; a rename is judged by both its old and new path, and a symbolic link always goes to a person",
-    "ja": "自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。名前の変更は、元の道と新しい道の両方で判じる。シンボリックリンクは必ず人に回す",
+    "name": "An auto-pilot change that touches one protected path goes to a person as a whole, even when its other files are ordinary; a file moved out of a protected path still goes to a person, and so does a symbolic link",
+    "ja": "自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す",
     "requirement": "REQ-47",
     "origin": "upstream",
     "state": "current",
@@ -10782,8 +10782,8 @@
     "settings": []
   },
   "PRM-1547": {
-    "name": "The outside classifier's score decides whether text is dangerous: at or above its threshold the text is treated strictly, below it not. Long text is sent in overlapping pieces, cut without breaking a character. A malformed reply and an HTTP failure are errors, not a pass",
-    "ja": "外の選別の係が返した点が、しきい値以上なら危ない文として扱い、下なら扱わない。長い文は、少しずつ重ねて分けて送り、字の途中では切らない。形の崩れた返事と HTTP の失敗は、通ったとせずに失敗とする",
+    "name": "The outside classifier's score decides whether text is dangerous: above its threshold the text is treated strictly, below it not. Long text is sent in overlapping pieces, cut without breaking a character. A malformed reply and an HTTP failure are errors, not a pass",
+    "ja": "外の選別の係が返した点が、しきい値を越えれば危ない文として扱い、下なら扱わない。長い文は、少しずつ重ねて分けて送り、字の途中では切らない。形の崩れた返事と HTTP の失敗は、通ったとせずに失敗とする",
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",
