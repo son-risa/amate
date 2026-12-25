@@ -11153,8 +11153,8 @@
     "settings": ["S-295"]
   },
   "PRM-1588": {
-    "name": "The Fly live check passes with core and the egress proxy each on a started machine that carries this deployment's identity, region and settings, with passing health checks, an S3 round trip run from core's machine, and an answer from /healthz at the public address. With reporting off it prints nothing",
-    "ja": "Fly の動作点検は、本体と通信の見張りの機械が動いていて、この配備の印・地域・設定を持ち、健康の確かめが通り、本体の機械から S3 の読み書きを試せて、公開の住所の /healthz が答えるときに通る。報告を切ると何も表示しない",
+    "name": "The Fly live check asks for the state of core's and the egress proxy's machines, and asks for /healthz at the public address. With reporting off, a check that passes prints nothing",
+    "ja": "Fly の動作点検は、本体と通信の見張りの機械の様子を尋ね、公開の住所では /healthz を尋ねる。報告を切ると、点検が通ったときに何も表示しない",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11243,8 +11243,8 @@
     "settings": []
   },
   "PRM-1598": {
-    "name": "On AWS the egress proxy listens on plain TCP port 48080 and is given two secrets, CAPABILITY_SECRET and CORE_SIGNING_SECRET. It reaches core at the API address, or at the public address when no API address is set",
-    "ja": "AWS では、通信の見張りは TCP の 48080 番で受け、秘密は CAPABILITY_SECRET と CORE_SIGNING_SECRET の 2 つを渡される。本体へは API の住所で、それが無ければ公開の住所でつなぐ",
+    "name": "On AWS the egress proxy listens on plain TCP port 48080, and the secrets it always needs are CAPABILITY_SECRET and CORE_SIGNING_SECRET. It reaches core at the API address, or at the public address when no API address is set",
+    "ja": "AWS では、通信の見張りは TCP の 48080 番で受け、いつも要る秘密は CAPABILITY_SECRET と CORE_SIGNING_SECRET の 2 つである。本体へは API の住所で、それが無ければ公開の住所でつなぐ",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11252,8 +11252,8 @@
     "settings": []
   },
   "PRM-1599": {
-    "name": "The health check of the AWS egress proxy fails while its decision service is not listening, while Envoy's admin socket is missing, and while Envoy reports not ready. It passes with both working",
-    "ja": "AWS の通信の見張りの健康の確かめは、判定の部品が受け付けていない間、Envoy の管理の口が無い間、Envoy が準備できていないと答える間は通らず、両方が動いていれば通る",
+    "name": "The health check of the AWS egress proxy fails while Envoy's admin socket is missing and while Envoy reports not ready. It passes when the decision service listens and Envoy reports ready",
+    "ja": "AWS の通信の見張りの健康の確かめは、Envoy の管理の口が無い間と、Envoy が準備できていないと答える間は通らない。判定の部品が受け付けていて、Envoy が準備できたと答えれば通る",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11261,8 +11261,8 @@
     "settings": []
   },
   "PRM-1600": {
-    "name": "The CLI refuses to write the Terraform variables for an AWS scaffold that is older than core serving the public front door",
-    "ja": "CLI は、本体が公開の入口を持つ前の古い AWS のひな型には、Terraform の値を書くのを断る",
+    "name": "Asked for the Terraform variables of an AWS scaffold that is older than core serving the public front door, the CLI stops with an error that says so",
+    "ja": "本体が公開の入口を持つ前の古い AWS のひな型で Terraform の値を求めると、CLI は、ひな型が古いというエラーで止まる",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11270,8 +11270,8 @@
     "settings": []
   },
   "PRM-1601": {
-    "name": "The AWS routing check fails when a plugin's live rule matches other paths than the ones declared, and, with blue/green, when the plugin's rule comes after core's",
-    "ja": "AWS の道の点検は、プラグインの実際の規則が宣言と違う道に当たるとき、また blue/green でプラグインの規則が本体の後ろにあるときに失敗する",
+    "name": "The AWS routing check fails when a plugin's live rule matches a wider path in place of the declared one, and, with blue/green, when the plugin's rule comes after core's",
+    "ja": "AWS の道の点検は、プラグインの実際の規則が、宣言した道の代わりにそれより広い道に当たるとき、また blue/green でプラグインの規則が本体の後ろにあるときに失敗する",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11288,8 +11288,8 @@
     "settings": []
   },
   "PRM-1603": {
-    "name": "The AWS routing check leaves out a listener rule tagged qm:operator-managed and its target. It fails for a rule or a target group that is not covered by that tag",
-    "ja": "AWS の道の点検は、qm:operator-managed の印が付いた規則とその行き先を外して見る。その印が及ばない規則や行き先の組があれば失敗する",
+    "name": "On a load balancer that is not shared with other deployments, the AWS routing check leaves out a listener rule tagged qm:operator-managed and its target. It fails for an extra rule without that tag, and for an extra target group that no tagged rule sends to",
+    "ja": "ほかの配備と共有しない負荷分散器では、AWS の道の点検は、qm:operator-managed の印が付いた規則とその行き先を外して見る。その印の無い余分な規則や、印の付いた規則の行き先でない余分な行き先の組があれば失敗する",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
