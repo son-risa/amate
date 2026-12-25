@@ -591,7 +591,12 @@ jobs:
         run: node .generated/req-tools/links.ts --config deploy/layers/amate/six-lists/links/links.json --root . >> "$GITHUB_STEP_SUMMARY"
       - name: List the changed code whose promises stayed as they were, into the summary
         continue-on-error: true
-        run: node .generated/req-tools/drift.ts --pr HEAD^1 --root . >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          rc=0
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          node .generated/req-tools/drift.ts --pr HEAD^1 --root . >> "$GITHUB_STEP_SUMMARY" 2>&1 || rc=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
       - name: Fail when this change opens a requirement hole its base did not have
         run: |
           git worktree add -q --detach "$RUNNER_TEMP/req-base" HEAD^1
