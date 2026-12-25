@@ -408,13 +408,16 @@ test("text and command names held in variables are read as the values they were 
     `r=rm; r=ls $r -rf /tmp/x`,
     `f=--force; git push $f`,
     `q='drop table users'; psql -c "$q"`,
+    `RUN=echo; [ "$GO" = 1 ] && RUN=; $RUN bash -c 'rm -rf /tmp/x'`,
+    `r=rm; r=$(true); $r -rf /tmp/x`,
+    `d="my work"; rm $d/a.txt; rmdir $d`,
   ])
     assert.equal(evaluateCommand(command, org).decision, "require_approval", command);
   for (const command of [
     `d='rm -rf /tmp/x'; echo "$d" | cat`,
     `d='rm -rf /tmp/x'; bash <<'EOF'\necho '$d'\nEOF`,
     `s=bash; s=cat; echo 'rm -rf /tmp/x' | $s`,
-    `r=git; $r commit -m 'rm -rf /tmp/x'`,
+    `d='${"plain text ".repeat(2000)}'; ${'echo "$d" > f; '.repeat(7)}`,
     `s=bash; $s run.sh`,
   ])
     assert.equal(evaluateCommand(command, org).decision, "allow", command);

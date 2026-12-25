@@ -436,8 +436,26 @@ function takesEffectAt(node: Node): number {
   return node.type === "variable_assignment" && node.parent?.type === "command" ? node.parent.endIndex : node.endIndex;
 }
 
-function boundVariables(root: Node): BoundText {
-  const budget = new ScanBudget();
+function isKnown(value: Node, bound: BoundText): boolean {
+  return value
+    .descendantsOfType(["simple_expansion", "expansion", "command_substitution", "process_substitution"])
+    .every((node) => node && bound.has(node.id));
+}
+
+function within(node: Node, type: string): boolean {
+  for (let at = node.parent; at; at = at.parent) if (at.type === type) return true;
+  return false;
+}
+
+const isAnyText = (text: string): boolean => text !== "";
+const isBareWords = (text: string): boolean =>
+  text.trim() !== "" &&
+  text
+    .trim()
+    .split(/\s+/)
+    .every((word) => bareWord(word) !== undefined);
+
+function boundVariables(root: Node, holds: (text: string) => boolean, budget: ScanBudget): BoundText {
   const values = new Map<string, string>();
   const bound = new Map<number, string>();
   const assigns = (node: Node) => Number(node.type === "variable_assignment");
@@ -449,19 +467,16 @@ function boundVariables(root: Node): BoundText {
     if (assigns(node)) {
       const name = node.childForFieldName("name")?.text;
       const value = node.childForFieldName("value");
-      if (name && value) values.set(name, literal(value, bound));
+      const text = value && isKnown(value, bound) ? literal(value, bound) : "";
+      if (name && holds(text)) values.set(name, text);
       continue;
     }
     const value = values.get(variableName(node) ?? "");
     if (value === undefined) continue;
-    budget.takeInput(value);
+    if (within(node, "variable_assignment") || (!within(node, "string") && /\s/.test(value))) budget.takeInput(value);
     bound.set(node.id, value);
   }
   return bound;
-}
-
-function quoted(word: string): string {
-  return bareWord(word) ?? `'${word.replaceAll("'", `'\\''`)}'`;
 }
 
 function commandWords(command: Node): Node[][] {
@@ -675,7 +690,29 @@ function readingOf(words: string[]): number {
   );
 }
 
+function quoted(word: string): string {
+  return bareWord(word) ?? `'${word.replaceAll("'", `'\\''`)}'`;
+}
+
 function executedPayloads(root: Node): Executed {
+  const executed = payloadsReadWith(root, NOTHING_BOUND, new ScanBudget());
+  for (const holds of [isAnyText, isBareWords]) {
+    const budget = new ScanBudget();
+    const bound = boundVariables(root, holds, budget);
+    if (!bound.size) continue;
+    const resolved = payloadsReadWith(root, bound, budget);
+    executed.scripts = [...new Set([...executed.scripts, ...resolved.scripts])];
+    executed.code = [...new Set([...executed.code, ...resolved.code])];
+    executed.interpreter = [...new Set([...executed.interpreter, ...resolved.interpreter])];
+    executed.piped = [...new Set([...executed.piped, ...resolved.piped])];
+    executed.sweeps = [...new Set([...executed.sweeps, ...resolved.sweeps])];
+    executed.substitutedFetches = [...new Set([...executed.substitutedFetches, ...resolved.substitutedFetches])];
+    executed.commands.push(...resolved.commands);
+  }
+  return executed;
+}
+
+function payloadsReadWith(root: Node, bound: BoundText, budget: ScanBudget): Executed {
   const executed: Executed = {
     scripts: [],
     code: [],
@@ -685,7 +722,6 @@ function executedPayloads(root: Node): Executed {
     sweeps: [],
     substitutedFetches: [],
   };
-  const bound = boundVariables(root);
   const readings = new Map<number, number>();
   const reading = (node: Node | null): number => {
     if (!node) return 0;
@@ -744,7 +780,12 @@ function executedPayloads(root: Node): Executed {
       executed.interpreter.push(...scriptInterpreterPayloads(argv));
       executed.scripts.push(...shellPayloads(argv));
       executed.code.push(...sqlClientPayloads(innermost(argv)));
-      if (invokedName(argv) !== invokedName(argvOf(node))) executed.scripts.push(argv.map(quoted).join(" "));
+      const written = argvOf(node);
+      if (invokedName(argv) !== invokedName(written)) {
+        const script = argv.map((word) => (written.includes(word) ? word : quoted(word))).join(" ");
+        budget.takeInput(script);
+        executed.scripts.push(script);
+      }
       const herestring = node.namedChildren.find((child) => child?.type === "herestring_redirect")?.lastNamedChild;
       if (herestring) feedInterpreter(literal(herestring, bound), reading(node));
     }
