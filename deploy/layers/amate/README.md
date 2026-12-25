@@ -675,6 +675,18 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 作業が終わるまで、1 時間より古い経過も消さない。待っている作業と動いている作業の経過は、別の台が古い経過を片づけても残る。終わった作業と失敗した作業の、1 時間より古い経過は片づける | `test/postgres-run-activity-store.test.ts` | unfinished-run-activity-cleared, finished-run-activity-kept |
 | コードを変えたのに約束がそのままの変更は、GitHub の自動の検査で赤になる。上流の commit を取り込む変更では、一覧に並べるだけにする。見る道具そのものが落ちたときは、どちらの変更でも赤になる | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | ci-stale-promise-listed-for-all, ci-stale-promise-blocks-upstream, ci-stale-promise-crash-passes |
 
+## Tests no promise names
+
+Every pull request counts the tests that no promise names. Tests that came from upstream and tests AMATE added are counted apart; a test AMATE adds to an upstream file counts as AMATE's. The caps are `unboundMax.tests` in `six-lists/links/drift.json` (AMATE) and `six-lists/links/drift-upstream.json` (upstream). A count over its cap turns the required check `Layer gates (amate)` red, also in a pull request that brings in upstream commits.
+
+To make it green again, tie each new test to a promise in `.vicara/ledger/tests.json`, or give the reason it needs none in `six-lists/links/unbound.json`:
+
+```json
+{ "tests": { "test/example.test.ts::the test's title": "why no promise names it" } }
+```
+
+A key that ends in `::` covers the whole file. Lower the cap when the count goes down; never raise it.
+
 ## Machine requirements a runner names
 
 A runner in `.vicara/ledger/runners.json` names what it needs of the machine in

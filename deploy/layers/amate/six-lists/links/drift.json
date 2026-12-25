@@ -4,16 +4,21 @@
   "runners": {
     "node": {
       "list": ["cat", ".generated/drift-input/listed-node.txt"],
-      "ignored": ["cat", ".generated/drift-input/ignored-node.txt"],
+      "ignored": ["cat", ".generated/drift-input/ignored-node.txt", ".generated/drift-input/unbound-upstream-node.txt"],
       "line": "^(.+)$"
     },
     "shell": {
       "list": ["cat", ".generated/drift-input/listed-shell.txt"],
-      "ignored": ["cat", ".generated/drift-input/ignored-shell.txt"],
+      "ignored": [
+        "cat",
+        ".generated/drift-input/ignored-shell.txt",
+        ".generated/drift-input/unbound-upstream-shell.txt"
+      ],
       "line": "^(.+)$"
     }
   },
   "skipped": "test.skip, test.todo, or a literal skip option",
   "ledgerOnly": [],
-  "howto": "deploy/layers/amate/six-lists/links/drift-input.ts"
+  "howto": "deploy/layers/amate/README.md#tests-no-promise-names",
+  "unboundMax": { "tests": 450 }
 }

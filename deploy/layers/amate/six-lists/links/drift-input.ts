@@ -11,7 +11,8 @@ const REPO = join(HERE, "..", "..", "..", "..", "..");
 const OUT = join(REPO, ".generated", "drift-input");
 const [replacedFile, replacement] = process.argv.slice(2);
 
-type Listing = { listed: Set<string>; ignored: Set<string> };
+type Origin = "upstream" | "amate";
+type Listing = { listed: Set<string>; ignored: Set<string>; unbound: Record<Origin, Set<string>> };
 type Titles = { all: Set<string>; skipped: Set<string>; groups: Set<string>; literals: Set<string>; computed: boolean };
 
 const json = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
@@ -46,9 +47,9 @@ function skippedByOption(call: ts.CallExpression): boolean {
   );
 }
 
-function titlesOf(file: string): Titles {
+function titlesOf(file: string, code: string): Titles {
   const out: Titles = { all: new Set(), skipped: new Set(), groups: new Set(), literals: new Set(), computed: false };
-  const source = ts.createSourceFile(file, sourceOf(file), ts.ScriptTarget.Latest, true);
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
   const visit = (node: ts.Node): void => {
     const text = literal(node);
     if (text !== undefined) out.literals.add(text);
@@ -77,7 +78,24 @@ const ledger = loadLedger();
 const runnerNames = new Set(
   json<Array<{ name: string }>>(join(REPO, ".vicara/ledger/runners.json")).map((r) => r.name),
 );
-const tracked = execFileSync("git", ["-C", REPO, "ls-files"], { encoding: "utf8" }).trim().split("\n");
+const git = (...args: string[]) =>
+  execFileSync("git", ["-C", REPO, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const lines = (text: string) => text.split("\n").filter(Boolean);
+const tracked = lines(git("ls-files"));
+const upstreamBase = execFileSync("bash", ["-c", ". deploy/layers/amate/base.sh && resolve_base"], {
+  cwd: REPO,
+  encoding: "utf8",
+}).trim();
+const upstreamFiles = new Set(lines(git("ls-tree", "-r", "--name-only", upstreamBase)));
+const changedFiles = new Set(lines(git("diff", "--no-renames", "--name-only", upstreamBase)));
+const upstreamTitles = new Map<string, Set<string>>();
+function originOf(file: string, title?: string): Origin {
+  if (!upstreamFiles.has(file)) return "amate";
+  if (title === undefined || (file !== replacedFile && !changedFiles.has(file))) return "upstream";
+  const known = upstreamTitles.get(file) ?? titlesOf(file, git("show", `${upstreamBase}:${file}`)).all;
+  upstreamTitles.set(file, known);
+  return known.has(title) ? "upstream" : "amate";
+}
 const isScript = (file: string) => file.endsWith(".sh");
 const listingKind = (file: string) => (isScript(file) ? "shell" : "node");
 const isTestFile = (file: string) => /(\.test\.(ts|tsx|mjs|js)|\/tests\/test_[^/]+\.sh)$/.test(file);
@@ -86,20 +104,22 @@ const byFile = new Map<string, Array<{ testId: string; name?: string; built_at_r
 for (const [testId, t] of Object.entries(ledger.tests))
   byFile.set(t.file, [...(byFile.get(t.file) ?? []), { testId, ...t }]);
 
-const listings: Record<string, Listing> = {
-  node: { listed: new Set(), ignored: new Set() },
-  shell: { listed: new Set(), ignored: new Set() },
-};
+const emptyListing = (): Listing => ({
+  listed: new Set(),
+  ignored: new Set(),
+  unbound: { upstream: new Set(), amate: new Set() },
+});
+const listings: Record<string, Listing> = { node: emptyListing(), shell: emptyListing() };
 const unverified: string[] = [];
 const matched = { exact: 0, part: 0, several: 0, group: 0, computed: 0 };
 
 for (const file of new Set([...tracked.filter(isTestFile), ...byFile.keys()])) {
   if (!existsSync(join(REPO, file))) continue;
-  const { listed, ignored } = listings[listingKind(file)]!;
+  const { listed, ignored, unbound } = listings[listingKind(file)]!;
   const tests = byFile.get(file) ?? [];
   const whole = tests.some((t) => t.name === undefined);
   if (whole) listed.add(file);
-  const titles = isScript(file) ? undefined : titlesOf(file);
+  const titles = isScript(file) ? undefined : titlesOf(file, sourceOf(file));
   const text = isScript(file) ? sourceOf(file) : "";
   const bound = new Set<string>();
   for (const t of tests) {
@@ -121,15 +141,17 @@ for (const file of new Set([...tracked.filter(isTestFile), ...byFile.keys()])) {
     if (holders.length && holders.every((h) => titles!.skipped.has(h))) ignored.add(id);
   }
   if (whole) continue;
-  if (!titles) {
-    if (!tests.length) listed.add(file);
-    continue;
+  if (!tests.length && !titles?.all.size) {
+    listed.add(file);
+    unbound[originOf(file)].add(file);
   }
+  if (!titles) continue;
   for (const title of titles.all) {
     if (bound.has(title)) continue;
     const id = `${file}::${title.replaceAll("\n", " ")}`;
     listed.add(id);
     if (titles.skipped.has(title)) ignored.add(id);
+    else unbound[originOf(file, title)].add(id);
   }
 }
 
@@ -154,23 +176,23 @@ write("tests.json", tests);
 write("mutations.json", ledger.mutations);
 write("runners.json", Object.fromEntries(Object.keys(listings).map((k) => [k, {}])));
 write("target.json", {});
-write("unbound.json", { tests: {} });
-for (const [kind, { listed, ignored }] of Object.entries(listings)) {
+const excused = json<{ tests: Record<string, string> }>(join(HERE, "unbound.json"));
+for (const [name, reason] of Object.entries(excused.tests))
+  if (typeof reason !== "string" || !reason.trim()) throw new Error(`unbound.json gives no reason for ${name}`);
+write("unbound.json", excused);
+for (const [kind, { listed, ignored, unbound }] of Object.entries(listings)) {
+  for (const [origin, names] of Object.entries(unbound))
+    writeFileSync(join(OUT, `unbound-${origin}-${kind}.txt`), [...names].map((n) => `${n}\n`).join(""));
   writeFileSync(join(OUT, `listed-${kind}.txt`), [...listed].map((n) => `${n}\n`).join(""));
   writeFileSync(join(OUT, `ignored-${kind}.txt`), [...ignored].map((n) => `${n}\n`).join(""));
 }
-const inLedger = new Set(Object.values(tests).map((t) => t.name));
-const notBound = Object.values(listings).flatMap(({ listed, ignored }) =>
-  [...listed].filter((n) => !ignored.has(n) && !inLedger.has(n)),
-).length;
 console.log(
   [
     `promises ${Object.keys(promises).length}, tests ${Object.keys(tests).length}, mutations ${ledger.mutations.length}`,
     `TypeScript names matched ${JSON.stringify(matched)}, taken on trust (built_at_runtime) ${unverified.length}: ${unverified.join(", ")}`,
-    `tests not yet bound: ${notBound} (a count, never red)`,
     "limit: (f) compares data derived from one ledger, so it shows only a stale prm-from.json or a stray number",
     "limit: for shell tests (b) only finds the name somewhere in the file",
     "limit: describe.skip, a skip option that is not a literal, and t.skip() in a test's body are not seen",
-    "limit: unbound.json leaves out no test, as no reason is recorded",
+    "limit: a title that is only a variable is not seen, unless the file holds no other title",
   ].join("\n"),
 );
