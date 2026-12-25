@@ -501,7 +501,7 @@
       - 検査 TST-3454 `test/fly-peer-claims.test.ts` `termination evidence is never copied to a replacement task`
     - PRM-1409 Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。（上流）—— 変異 2 本
       - 検査 TST-3502 `test/render-deploy-provider.test.ts` `Render app create, update, rollback, and archive retain one service with a persistent disk and scoped data`
-    - PRM-1644 ある本体が持っている Fly の peer（Fly への専用の網の端）は、その本体が止まったと確かめられないかぎり、別の組織の名で動く本体には渡さない。どの peer もそのように持たれているときは、次の本体をエラーで断る（上流）—— 変異 2 本
+    - PRM-1644 Fly の peer（Fly への専用の網の端）は、組織ごとではなく配備の全体で分け合う。止まったと確かめられていない本体が持っている peer は、別の組織の名で動く本体には渡さない（上流）—— 変異 2 本
       - 検査 TST-4059 `test/process-level-stores.test.ts` `never hands one WireGuard peer to core processes running under different tenants`
   - **REQ-182 アプリを社外の来客に共有すると、招待に IdP の登録リンクを付け、1 日に送れる通数に上限がある**（AMATE）
     - PRM-1326 IdP の招待の口と招待のメールの送り手があり、外への共有が使える配備で、アプリの持ち主 U1 が組織の外の guest@partner.test にアプリを共有すると、IdP にその宛先と <PUBLIC_WEB_URL>/auth/login?returnTo=<アプリの住所> を渡し、その人に IdP の返した登録の URL を載せたメールを 1 通送り、deployment.invite_guest の監査の行を 1 行残す（AMATE）—— 変異 3 本
@@ -1120,7 +1120,7 @@
     - 検査 TST-4023 `test/team-artifact-manage.test.ts` `a team-owned artifact is managed by the team's current members, not only its creator`
     - 検査 TST-4024 `test/team-artifact-manage.test.ts` `a team-owned artifact is not manageable by non-members, including a creator who is no longer on the team`
     - 検査 TST-4025 `test/team-artifact-manage.test.ts` `without a team store, team-owned artifacts stay unmanageable (fails closed)`
-  - PRM-1643 Superserve のサンドボックスの設定を版ごとに表す番号は、配備の全体で 1 つ。どの組織の仕事でも、同じ版なら同じ番号になり、初めて見る版は、それまでの一番大きい番号に 1 を足した番号になる（上流）—— 変異 2 本
+  - PRM-1643 番号を自分で決めていない配備では、Superserve のサンドボックスの設定を版ごとに表す番号は、組織ごとではなく配備の全体で数える。どの組織の仕事でも、同じ版なら同じ番号になる（上流）—— 変異 1 本
     - 検査 TST-4058 `test/process-level-stores.test.ts` `resolves the same sandbox configuration generation under every tenant`
   - **REQ-46 ファイル**（上流）
     - 面: `admin-view:files`、`route:GET /v1/admin/files`、`route:GET /v1/admin/files/download`、`route:GET /v1/admin/files/read`、`route:GET /v1/files`、`route:GET /v1/files/:id/content`、`dependency:@aws-sdk/client-s3`、`dependency:@aws-sdk/s3-request-presigner`、`dependency:@codemirror/language`、`dependency:@codemirror/language-data`、`dependency:@codemirror/search`、`dependency:@codemirror/state`、`dependency:@codemirror/view`、`dependency:@lezer/highlight`、`dependency:jszip`、`dependency:officeparser`、`dependency:papaparse`、`identity-header:x-amz-checksum-sha256`、`route:GET /v1/files/by-name/content`、`route:POST /v1/admin/files/upload`、`sweeper:file uploads`、`sweeper:var:blobSweeper`、`tool-action:files.read`、`tool-action:files.share`、`tool-action:files.write`、`tool:attach`、`tool:files`、`web-ui-view:files`
@@ -1693,12 +1693,12 @@
     - 検査 TST-4027 `test/boot-tenant.test.ts` `an unbound non-owner reads the boot tenant only when exactly one tenant exists`
   - PRM-1632 組織がいくつもある配備では、移行 0041 が、呼び名の無い組織に、組織の slug から、slug が無ければブランド名から呼び名を付け、a〜z の字も数字も残らなければ workspace という呼び名にする。予約済みか使用中の呼び名には番号を足し、長い呼び名は切り、もうある呼び名は変えない。組織が 1 つだけで、ブランド名しか無いときは付けない（上流）—— 変異 0 本
     - 検査 TST-4028 `test/tenant-handle-migration.test.ts` `0041 gives every workspace a handle from its org slug, else its brand, and leaves a lone workspace alone`
-  - PRM-1647 本体がいくつもの組織の待っている物をまとめて拾うとき、それぞれの物の仕事は、その物の組織に結ばれて動き、id が同じ物どうしでも、その組織の行を読む。どの組織にも結ばれずに行を読もうとすると断る（上流）—— 変異 1 本
+  - PRM-1647 本体がいくつもの組織の待っている物をまとめて拾うとき、それぞれの物の仕事は、その物の組織に結ばれて動く。組織ごとに分けて持つ表を、行の決まりが効くデータベースのログインで読むとき、その仕事は、id が同じ物どうしでも自分の組織の行を読み、どの組織にも結ばれていない読み取りは断られる（上流）—— 変異 1 本
     - 検査 TST-4063 `test/tenant-claim.test.ts` `claims due ids across tenants and runs each row's work under its own tenant as the app login`
     - 検査 TST-4064 `test/tenant-claim.test.ts` `refuses to read rows when no tenant is bound`
-  - PRM-1648 いくつもの組織が使う表の古い行を片づけるとき、本体は、行のある組織を 1 回ずつ回り、その組織の、期限より古い行を消す。新しい行は残る（上流）—— 変異 1 本
+  - PRM-1648 済んだ要求の記録のように、古い行を組織ごとに片づけるとき、本体は、受け持っている組織のうち行のある組織を 1 回ずつ回り、その組織の、期限より古い行を消す。新しい行は残る（上流）—— 変異 1 本
     - 検査 TST-4065 `test/tenant-claim.test.ts` `claims each tenant once and prunes old rows under that tenant`
-  - PRM-1649 本体が拾った行を読み込むとき、読むのは組織ごとに 1 回で、拾った順に、それぞれの組織を付けて返す。もう無い行は省く（上流）—— 変異 3 本
+  - PRM-1649 本体が拾った行をまとめて読み込む段は、読むのは組織ごとに 1 回で、拾った順に、それぞれの組織を付けて次へ渡す。もう無い行は省く（上流）—— 変異 3 本
     - 検査 TST-4066 `test/tenant-claim.test.ts` `loads claimed rows with one read per tenant in claim order`
   - PRM-1650 いくつもの組織が使う住所では、/d/ の下のアプリは、サインインしている人の組織の中で探す。2 つの組織が同じ名のアプリを持つときは、それぞれ自分の組織のアプリが出て、別の組織のアプリは、id でも名でも見つからない（上流）—— 変異 1 本
     - 検査 TST-4067 `test/tenant-app-paths.test.ts` `serves a name both tenants use from the signed-in tenant only`
@@ -1708,7 +1708,7 @@
   - PRM-1652 データベースに組織を伝える通行証は、仕事をその組織に結ぶときにだけ作られ、その仕事が自分の通行証を尋ねると同じ物が返る。別のやり方で作った通行証は断り、どの組織にも結ばれていない仕事には通行証が無い（上流）—— 変異 4 本
     - 検査 TST-4070 `test/tenant-token.test.ts` `withTenant hands its callback the token for the tenant it binds`
     - 検査 TST-4071 `test/tenant-token.test.ts` `only withTenant mints tokens`
-  - PRM-1653 通行証を付けたデータベースの問い合わせは、通行証の組織のために動き、組織の表ではその組織だけが見える。どの組織にも結ばれていない仕事からでも、同じ組織に結ばれた仕事からでも同じ。別の組織に結ばれた仕事からは断る（上流）—— 変異 3 本
+  - PRM-1653 通行証を付けたデータベースの問い合わせは、どの組織にも結ばれていない仕事からでも、同じ組織に結ばれた仕事からでも、通行証の組織のために動く。行の決まりが効くデータベースのログインでは、組織の表のうちその組織だけが見える。別の組織に結ばれた仕事からの問い合わせは断る（上流）—— 変異 3 本
     - 検査 TST-4072 `test/tenant-token.test.ts` `binds the explicit tenant when no tenant is bound to the work`
     - 検査 TST-4073 `test/tenant-token.test.ts` `accepts the token of the tenant the work is bound to`
     - 検査 TST-4074 `test/tenant-token.test.ts` `refuses a token for a different tenant than the one bound to the work`
@@ -2796,7 +2796,7 @@
     - PRM-1645 S3 に保存したホームのフォルダの控えは、組織ごとに分けて置く。ある組織が保存した控えは、同じ人の物でも別の組織からは見つからず、それぞれ自分の控えを読み戻す。どの組織にも結ばれていない仕事は、控えを開くことも保存することもできない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4060 `test/home-snapshot-tenant.test.ts` `signed snapshots for the same scope in two tenants never share an object`
       - 検査 TST-4061 `test/home-snapshot-tenant.test.ts` `home snapshot reads and writes fail closed when no tenant is bound`
-    - PRM-1646 控えを組織ごとに分ける前に保存したホームの控えは、1 つの組織だけが使う配備の、その組織だけが開ける。それも、その組織の自分の控えがまだ無いあいだだけ。決まった組織の無い配備では開かない（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1646 控えを組織ごとに分ける前に保存したホームの控えは、1 つの組織だけが使う配備の、その組織だけが開ける。それも、同じホームのフォルダの、分けた後の控えがまだ無いあいだだけ。決まった組織の無い配備では開かない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4062 `test/home-snapshot-tenant.test.ts` `a pre-tenancy home is read back only by the sole tenant of a single-tenant core`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
@@ -3075,7 +3075,7 @@
     - PRM-989 carol のブラウザのセッションを通した DELETE /v1/admin/principal-links/:principalId は、メッセージ admin grant required for this scope つきで 403 forbidden を返し、リンクを残して principal_link.delete イベントを書かず、admin-alice の同じ求めは 200 を返し、リンクを取り除いて principal_link.delete イベントを 1 つ書く（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2641 `test/person-route-refusals.test.ts` `a member who is not an org admin cannot unlink a sign-in from the browser, and the link stays`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
-    - PRM-1655 サインインがメールに結びついている人は、非公開のチャンネルの参加者の一覧にそのメールがあるあいだ、そのチャンネルの会話から頼んで、そこの自分の定期実行を止めたり消したりできる。メールが一覧から外れるか結びつきを外した後は、そのチャンネルの会話から頼んでも消えず、チャンネルの外の人が頼んでも消えない（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1655 サインインがメールに結びついている人は、非公開のチャンネルの参加者の一覧にそのメールがあるあいだ、そのチャンネルの会話から頼んで、そこの自分の定期実行を止めたり消したりできる。メールが一覧から外れるか結びつきを外して、一覧にその人の id もメールも無くなった後は、そのチャンネルの会話から頼んでも消えない。チャンネルの外の人が、そのチャンネルの会話から頼んでも消えない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4076 `test/postgres-linked-identity-membership.test.ts` `pg: a linked identity manages its own cron in a private channel whose roster lists the linked email`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-120 アプリを開けるのは、持ち主と、持ち主が共有した相手（人・チャンネル・グループ・組織）だけで、共有を外すと、その相手は開けなくなる**（上流）

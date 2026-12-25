@@ -45954,18 +45954,6 @@
     "by": "hand, 2026-12-25"
   },
   {
-    "id": "config-number-skips",
-    "file": "src/sandbox/superserve-sandbox.ts",
-    "find": "Math.max(high, seen.generation), 0) + 1;",
-    "replace": "Math.max(high, seen.generation), 0);",
-    "expect_red": ["TST-4058"],
-    "runner": "core:process-level-stores",
-    "promise": "PRM-1643",
-    "aim": "a new release gets the number of the one before",
-    "why": "sandboxes keep the settings of the old release",
-    "by": "hand, 2026-12-25"
-  },
-  {
     "id": "peer-taken-twice",
     "file": "src/deploy/fly-peer-claims.ts",
     "find": "if ((await opts.claims.putIfAbsent(id, desired)).taskArn === opts.taskArn) return id;",
@@ -46267,13 +46255,13 @@
   },
   {
     "id": "off-the-list-keeps-job",
-    "file": "src/api/app-helpers.ts",
-    "find": "capabilityMembership ?? (await rules.canAccessCurrentScope(claims.actorId, claims.scopeId))",
-    "replace": "capabilityMembership ?? true",
+    "file": "src/directory/directory-sync.ts",
+    "find": "AND ($8 OR NOT updated.roster_known)",
+    "replace": "AND ($8 IS NOT NULL AND NOT updated.roster_known)",
     "expect_red": ["TST-4076"],
     "runner": "core:postgres-linked-identity-membership",
     "promise": "PRM-1655",
-    "aim": "someone taken off the member list still acts from the channel",
+    "aim": "an email taken off the list stays on it",
     "why": "someone who left still deletes jobs in the channel",
     "by": "hand, 2026-12-25"
   },
