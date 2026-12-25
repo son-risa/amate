@@ -419,6 +419,8 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "fork が鍵束の組み立てに依存 ownerActive を足したので、組み立ての関数に `ownerActive: async () => true` の 1 行を足す。PRM-1101 が名指す上流の試験は書き換えない",
   "test/slack-managed-tenants.test.ts":
     "fork が Slack の入れ込みの口に監査の記録を足したので、組み立ての deps に `auditLog: { record() {} }` を足した 1 行で UPSTREAM_LINES_THE_FORK_REPLACES の行を置き換える。PRM-1065 が名指す上流の試験の assert は書き換えない",
+  "test/refusal-admin-link-integration.test.ts":
+    "The fork's refusal text takes the translator of the deployment as a required argument, so the call in this file passes the English one and one import line is added; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "test/web-me.test.ts":
     "fork が、/me の principalId と WEB_UI_PROFILE_URL の profileUrl を確かめる行と試験を同じ file に足す。なりすましの試験に足した principalId と profileUrl の 2 行は PRM-1100 の文に入れない。PRM-1100 が名指す上流の試験の行は書き換えない",
   "plugins/auth/test/config.test.ts":
@@ -553,6 +555,10 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "test/refusal-admin-link-integration.test.ts": {
+    '  const note = refusalNote(got!.result!, "channel");':
+      '  const note = refusalNote(got!.result!, "channel", translator("en"));',
+  },
   "cli/test/docker-secrets.test.ts": {
     '  assert.doesNotMatch(envFiles, /^EMPTY_TOKEN=/m, "a blank optional secret with no ambient value remains unset");':
       "  assert.doesNotMatch(",
