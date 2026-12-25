@@ -42656,8 +42656,8 @@
   {
     "id": "variable-growth-unbounded",
     "file": "src/policy/command-policy.ts",
-    "find": "/\\s/.test(value))) budget.takeInput(value);",
-    "replace": "/\\s/.test(value))) if (value.length > 1 << 24) break;",
+    "find": "!isWholeWord(node, value)) budget.takeInput(value);",
+    "replace": "!isWholeWord(node, value)) { if (value.length > 1 << 24) break; }",
     "expect_red": ["TST-3766"],
     "runner": "core:command-policy",
     "promise": "PRM-1529",
@@ -42675,6 +42675,30 @@
     "promise": "PRM-1529",
     "aim": "the command is judged only by the values, not also as it is written",
     "why": "a value that no longer holds lets a dangerous command run without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "written-arguments-dropped-when-name-is-filled",
+    "file": "src/policy/command-policy.ts",
+    "find": "if (name && !joined.length && variableName(name))",
+    "replace": "if (name && joined.length && variableName(name))",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "with the command name in a variable, the arguments are read only as filled in",
+    "why": "a dangerous argument that holds another variable runs without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "last-command-value-unread",
+    "file": "src/policy/command-policy.ts",
+    "find": "for (const holds of [isAnyText, isBareWords])",
+    "replace": "for (const holds of [isAnyText])",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "a variable is read only as its last value, even when that value names no command",
+    "why": "a dangerous command whose name was set earlier runs without approval",
     "by": "hand, 2026-12-25"
   }
 ]

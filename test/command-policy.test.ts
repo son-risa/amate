@@ -411,6 +411,8 @@ test("text and command names held in variables are read as the values they were 
     `RUN=echo; [ "$GO" = 1 ] && RUN=; $RUN bash -c 'rm -rf /tmp/x'`,
     `r=rm; r=$(true); $r -rf /tmp/x`,
     `d="my work"; rm $d/a.txt; rmdir $d`,
+    `a=rm; a='#'; $a -rf /tmp/x`,
+    `r=ssh; h=web1; $r $h "rm -rf /srv/$h"`,
   ])
     assert.equal(evaluateCommand(command, org).decision, "require_approval", command);
   for (const command of [
@@ -422,7 +424,17 @@ test("text and command names held in variables are read as the values they were 
   ])
     assert.equal(evaluateCommand(command, org).decision, "allow", command);
   const doubling = Array.from({ length: 40 }, (_, i) => `v${i + 1}="$v${i}$v${i}"`).join("; ");
-  assert.equal(evaluateCommand(`v0=x; ${doubling}`, org).reason, "command exceeds policy scan input byte budget");
+  const many = "$v0".repeat(30_000);
+  for (const growing of [
+    doubling,
+    `echo "${many}"`,
+    `bash <<EOF\n${many}\nEOF`,
+    `echo ${'"$v0" '.repeat(9_000)} | bash`,
+  ])
+    assert.equal(
+      evaluateCommand(`v0=${"x".repeat(30_000)}; ${growing}`, org).reason,
+      "command exceeds policy scan input byte budget",
+    );
 });
 
 test("allowlist mode denies anything not explicitly allowed", () => {

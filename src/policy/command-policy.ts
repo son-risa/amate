@@ -442,9 +442,18 @@ function isKnown(value: Node, bound: BoundText): boolean {
     .every((node) => node && bound.has(node.id));
 }
 
-function within(node: Node, type: string): boolean {
-  for (let at = node.parent; at; at = at.parent) if (at.type === type) return true;
-  return false;
+function enclosing(node: Node, type: string): Node | undefined {
+  for (let at = node.parent; at; at = at.parent) if (at.type === type) return at;
+  return undefined;
+}
+
+function isWholeWord(node: Node, value: string): boolean {
+  const quotes = node.parent?.type === "string" ? node.parent : undefined;
+  const word = quotes ?? node;
+  if (quotes ? quotes.endIndex - quotes.startIndex !== node.endIndex - node.startIndex + 2 : /\s/.test(value))
+    return false;
+  if (word.parent?.type === "concatenation" || word.parent?.type === "heredoc_body") return false;
+  return word.previousNamedSibling?.endIndex !== word.startIndex && word.nextNamedSibling?.startIndex !== word.endIndex;
 }
 
 const isAnyText = (text: string): boolean => text !== "";
@@ -458,6 +467,7 @@ const isBareWords = (text: string): boolean =>
 function boundVariables(root: Node, holds: (text: string) => boolean, budget: ScanBudget): BoundText {
   const values = new Map<string, string>();
   const bound = new Map<number, string>();
+  const givenOneValue = new Set<number>();
   const assigns = (node: Node) => Number(node.type === "variable_assignment");
   const nodes = root
     .descendantsOfType(["variable_assignment", "simple_expansion", "expansion"])
@@ -473,7 +483,9 @@ function boundVariables(root: Node, holds: (text: string) => boolean, budget: Sc
     }
     const value = values.get(variableName(node) ?? "");
     if (value === undefined) continue;
-    if (within(node, "variable_assignment") || (!within(node, "string") && /\s/.test(value))) budget.takeInput(value);
+    const command = enclosing(node, "command")?.id;
+    if (command === undefined || givenOneValue.has(command) || !isWholeWord(node, value)) budget.takeInput(value);
+    else givenOneValue.add(command);
     bound.set(node.id, value);
   }
   return bound;
@@ -785,6 +797,10 @@ function payloadsReadWith(root: Node, bound: BoundText, budget: ScanBudget): Exe
         const script = argv.map((word) => (written.includes(word) ? word : quoted(word))).join(" ");
         budget.takeInput(script);
         executed.scripts.push(script);
+        const position = written.length - innermost(written).length;
+        const [name, ...joined] = commandWords(node)[position] ?? [];
+        if (name && !joined.length && variableName(name))
+          executed.scripts.push(written.with(position, literal(name, bound)).join(" "));
       }
       const herestring = node.namedChildren.find((child) => child?.type === "herestring_redirect")?.lastNamedChild;
       if (herestring) feedInterpreter(literal(herestring, bound), reading(node));
