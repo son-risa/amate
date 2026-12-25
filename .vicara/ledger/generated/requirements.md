@@ -1714,7 +1714,7 @@
     - 検査 TST-4074 `test/tenant-token.test.ts` `refuses a token for a different tenant than the one bound to the work`
   - PRM-1654 誰が管理者かを並べる・足す・外す操作は、頼まれた組織の分にだけ届く。行の決まりが効かないデータベースのログインを使ったときも同じ（上流）—— 変異 2 本
     - 検査 TST-4075 `test/tenant-token.test.ts` `admin grants stay in their tenant even for a login that bypasses row security`
-  - PRM-1665 本体が返す人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す（上流）—— 変異 6 本
+  - PRM-1665 部屋にいる人の一覧と、管理画面で見る会話では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す（上流）—— 変異 6 本
     - 検査 TST-4091 `test/person-names.test.ts` `a person's label is their name, then an email, and never a raw sign-in id`
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
   - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流）—— 変異 4 本
@@ -1951,9 +1951,9 @@
     - 検査 TST-3569 `test/web-me.test.ts` `/me carries the activity seeds set on the organization, and a rejected write names the entry`
   - PRM-1456 組織の compaction-keep-percent と history-budget-tokens は、PUT した値（試したのは 25 と 60000）がそのまま読め、空の PUT で null になる。チャンネルの範囲と、範囲の外の値（割合は 0・70・2.5・abc、トークンは 0・-5・20000.5・abc）には 400 を返す（上流）—— 変異 7 本
     - 検査 TST-3570 `test/admin-observability.test.ts` `round-trips, validates, and is org-scoped`
-  - PRM-1667 管理画面では、信頼した提供元でサインインする人を、サインインに結びついたメールについて名簿にある名前で呼び、名簿に名前が無ければそのメールで呼ぶ。結びついたメールが無く、名簿にも無い人には、名前を付けない（上流）—— 変異 3 本
+  - PRM-1667 管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついたメールについて一覧にある名前を使い、一覧に名前が無ければそのメールを使う。結びついたメールも無ければ、名前は見つからない（上流）—— 変異 3 本
     - 検査 TST-4093 `test/person-namer.test.ts` `a trusted sign-in principal is named through its linked email, falling back to the email itself`
-  - PRM-1671 管理画面の会話の一覧と監査の記録の一覧は、整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す（上流）—— 変異 3 本
+  - PRM-1671 管理画面の会話の一覧と監査の記録の一覧は、1 より大きく整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す（上流）—— 変異 3 本
     - 検査 TST-4098 `test/admin-paging-params.test.ts` `admin list endpoints accept fractional limit values`
   - **REQ-151 範囲の設定（人・チャンネル・プロジェクト・組織ごとの SOUL・見出しのピン・モデルの既定・AI が自分から話す決まり・機能の旗）**（上流）
     - 面: `route:GET /v1/admin/scopes`、`route:GET /v1/admin/scopes/:scope`、`route:PUT /v1/admin/scopes/:scope/:resource`、`route:PUT /v1/runtime-config`、`tool-action:guidance.edit`、`tool-action:guidance.read`、`tool-action:guidance.replace`、`tool:guidance`
@@ -1992,7 +1992,7 @@
     - PRM-1452 組織の、人の回を速いモードで回す設定は、入れるまで切れていて、入れると、同じ保存先を読む別の core でも入っている。入っているとき、人の回は、自分で選んでいない場合だけ速いモードになり、人が始めていない回は速いモードにならない（上流）—— 変異 5 本
       - 検査 TST-3562 `test/interactive-fast-mode.test.ts` `interactive fast mode defaults off and persists across instances`
       - 検査 TST-3563 `test/interactive-fast-mode.test.ts` `the org default reaches only human turns that expressed no preference`
-    - PRM-1669 AI の回からの PUT /v1/runtime-config は、その回が人の権限を運んでいないと、403 authority_required で断る。会話にいる人の権限を運んでいる回なら、その会話のモデルが変わり、求めが考える深さも速いモードも書いていなければ、深さは auto、速いモードはオフになる（上流）—— 変異 4 本
+    - PRM-1669 AI の回からの PUT /v1/runtime-config は、その回が人の権限を運んでいないと、403 authority_required で断る。グループでの回が、そのグループにいる人の権限を運び、そこで選べるモデルを求めたときは、グループ全体のモデルが変わり、求めが考える深さも速いモードも書いていなければ、深さは auto、速いモードはオフになる（上流）—— 変異 4 本
       - 検査 TST-4095 `test/runtime-config-person-authority.test.ts` `runtime-config accepts a capability carrying a person's authority`
       - 検査 TST-4096 `test/runtime-config-person-authority.test.ts` `runtime-config refuses a capability without a person's authority`
   - **REQ-213 組織の見た目（色・マーク・AI の名前・組織の名前）は、管理画面で保存した欄があればそれを使い、無い欄は env の ORG_BRAND_* を使う（欄ごと）**（上流）
@@ -2072,7 +2072,7 @@
     - PRM-1498 ある人の記録を監査で引くと、その人が別の名前（別のサインイン）で残した記録も出る（AMATE）—— 変異 1 本
       - 検査 TST-3665 `test/postgres-audit-log-personal-aliases.test.ts`
       - 検査 TST-3666 `test/postgres-audit-log-personal-aliases.test.ts` `pg audit log: a personal scope also finds rows recorded under the aliases its user signed in with`
-    - PRM-1668 監査の記録では、Web の会話を指す文を、持ち主のサインインの id を名前かメールに置き換えた形でも出し、その中の会話の id はそのまま残る。持ち主の名前もメールもわからないときと、記録が指す物に持ち主が書かれていないときは、その形を出さない（上流）—— 変異 3 本
+    - PRM-1668 監査の記録では、Web の会話を指す文を、持ち主のサインインの id を、監査の記録が持ち主について見つけた名前に置き換えた形でも出し、その中の会話の id はそのまま残る。持ち主の名前が見つからないときと、記録が指す物に持ち主が書かれていないときは、その形を出さない（上流）—— 変異 3 本
       - 検査 TST-4094 `test/person-namer.test.ts` `a thread reference in the audit log names its owner and keeps the thread id`
   - **REQ-153 AMATE を配備し、点検し、外のサービスにつなぐ道具（管理の CLI。配備先の箱・鍵の置き場・送り手を整え、つながるかを確かめる）**（上流）
     - 面: `outbound-host:fly.io`、`outbound-host:resend.com`、`outbound-host:token.actions.githubusercontent.com`、`spawn:/bin/sh`、`spawn:aws`、`spawn:cloudflared`、`spawn:docker`、`spawn:npm`、`spawn:taskkill`
@@ -2829,7 +2829,7 @@
       - 検査 TST-4088 `test/aws-deploy-tenants.test.ts` `endpoints on a shared host: one tenant's cached app endpoint never answers for another's`
     - PRM-1663 会話どうしの読まれていない伝言を決まった間隔で確かめる仕事は、受け取る側の会話を、その伝言の組織の名前で探す。一緒に読んだ 2 つの伝言が同じ会話を待っているときは、その会話を 1 回だけ引く（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4089 `test/tenant-background-wakes.test.ts` `wakes each tenant's parent for unread mail under that tenant`
-    - PRM-1664 裏で動く仕事のために作ったコンピューターを決まった間隔で確かめる仕事は、どの組織の物も、その組織の名前で見る。コンピューターの記録を整えるのも、組織ごとに 1 回、その組織の名前でする（上流）—— 変異 2 本、升 GRD-1
+    - PRM-1664 裏で動く仕事のために作ったコンピューターを決まった間隔で確かめる仕事は、本体が受け持っていて、コンピューターの記録がある組織を、それぞれ見る。どの組織のコンピューターも、その組織の名前で見て、記録を整えるのも、組織ごとに 1 回、その組織の名前でする（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4090 `test/tenant-background-wakes.test.ts` `sweeps each tenant's job computers after initializing that tenant`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）

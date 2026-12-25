@@ -11838,8 +11838,8 @@
     "settings": []
   },
   "PRM-1664": {
-    "name": "The periodic check of the computers made for background jobs goes through those of every organization, each in the name of its own organization, and makes the computer records of each organization ready once, also in its name",
-    "ja": "裏で動く仕事のために作ったコンピューターを決まった間隔で確かめる仕事は、どの組織の物も、その組織の名前で見る。コンピューターの記録を整えるのも、組織ごとに 1 回、その組織の名前でする",
+    "name": "The periodic check of the computers made for background jobs covers each organization that core serves and that has computer records. It goes through the computers of each in the name of that organization, and makes the computer records of each ready once, also in its name",
+    "ja": "裏で動く仕事のために作ったコンピューターを決まった間隔で確かめる仕事は、本体が受け持っていて、コンピューターの記録がある組織を、それぞれ見る。どの組織のコンピューターも、その組織の名前で見て、記録を整えるのも、組織ごとに 1 回、その組織の名前でする",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -11847,8 +11847,8 @@
     "settings": []
   },
   "PRM-1665": {
-    "name": "The label core gives for a person is a name known for them, or else their email, or else an email linked to them. A sign-in id or a UUID is never used as the label, not even when it is saved as the person's name: with nothing else known, the label is Unknown person. An id of another form, such as U123, is given as it is",
-    "ja": "本体が返す人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す",
+    "name": "In a list of the members of a room, and in the admin view of a conversation, the label of a person is a name known for them, or else their email, or else an email linked to them. There, a sign-in id or a UUID is never used as the label, not even when it is saved as the person's name: with nothing else known, the label is Unknown person. An id of another form, such as U123, is given as it is",
+    "ja": "部屋にいる人の一覧と、管理画面で見る会話では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -11865,8 +11865,8 @@
     "settings": []
   },
   "PRM-1667": {
-    "name": "In the admin screens, a person who signs in through a trusted provider is named by the name the directory has for the email linked to the sign-in, or by that email when the directory has no name for it. When no email is linked and the directory does not know the person, no name is given",
-    "ja": "管理画面では、信頼した提供元でサインインする人を、サインインに結びついたメールについて名簿にある名前で呼び、名簿に名前が無ければそのメールで呼ぶ。結びついたメールが無く、名簿にも無い人には、名前を付けない",
+    "name": "An admin screen may look up the name of a person who signs in through a trusted provider when its list of people has no entry for the sign-in id itself. The name is then the one the list has for the email linked to the sign-in, or that email when the list has no name for it. With no linked email either, no name is found",
+    "ja": "管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついたメールについて一覧にある名前を使い、一覧に名前が無ければそのメールを使う。結びついたメールも無ければ、名前は見つからない",
     "requirement": "REQ-53",
     "origin": "upstream",
     "state": "current",
@@ -11874,8 +11874,8 @@
     "settings": []
   },
   "PRM-1668": {
-    "name": "In the audit log, the reference to a web conversation is also given with the name or the email of its owner in place of the sign-in id, and the id of the conversation in it stays as it was. No such text is given when neither is known for the owner, or when what the record names has no owner in it",
-    "ja": "監査の記録では、Web の会話を指す文を、持ち主のサインインの id を名前かメールに置き換えた形でも出し、その中の会話の id はそのまま残る。持ち主の名前もメールもわからないときと、記録が指す物に持ち主が書かれていないときは、その形を出さない",
+    "name": "In the audit log, the reference to a web conversation is also given with the name the log finds for its owner in place of the sign-in id, and the id of the conversation in it stays as it was. No such text is given when the log finds no name for the owner, or when what the record names has no owner in it",
+    "ja": "監査の記録では、Web の会話を指す文を、持ち主のサインインの id を、監査の記録が持ち主について見つけた名前に置き換えた形でも出し、その中の会話の id はそのまま残る。持ち主の名前が見つからないときと、記録が指す物に持ち主が書かれていないときは、その形を出さない",
     "requirement": "REQ-61",
     "origin": "upstream",
     "state": "current",
@@ -11883,8 +11883,8 @@
     "settings": []
   },
   "PRM-1669": {
-    "name": "PUT /v1/runtime-config from a round of the AI answers 403 authority_required when the round does not carry a person's authority. When the round carries the authority of a person in the conversation, the model is changed for that conversation, and effort is auto and fast mode is off when the request names neither",
-    "ja": "AI の回からの PUT /v1/runtime-config は、その回が人の権限を運んでいないと、403 authority_required で断る。会話にいる人の権限を運んでいる回なら、その会話のモデルが変わり、求めが考える深さも速いモードも書いていなければ、深さは auto、速いモードはオフになる",
+    "name": "PUT /v1/runtime-config from a round of the AI answers 403 authority_required when the round does not carry a person's authority. When a round in a group carries the authority of a person in that group and asks for a model that is offered there, the model is changed for the whole group, and effort is auto and fast mode is off when the request names neither",
+    "ja": "AI の回からの PUT /v1/runtime-config は、その回が人の権限を運んでいないと、403 authority_required で断る。グループでの回が、そのグループにいる人の権限を運び、そこで選べるモデルを求めたときは、グループ全体のモデルが変わり、求めが考える深さも速いモードも書いていなければ、深さは auto、速いモードはオフになる",
     "requirement": "REQ-151",
     "origin": "upstream",
     "state": "current",
@@ -11901,8 +11901,8 @@
     "settings": []
   },
   "PRM-1671": {
-    "name": "The admin lists of conversations and of audit records answer 200 to a limit that is not a whole number, and the list of conversations drops the part after the point. The list of conversations also answers 200 to a cursor that is not in the right form",
-    "ja": "管理画面の会話の一覧と監査の記録の一覧は、整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す",
+    "name": "The admin lists of conversations and of audit records answer 200 to a limit above 1 that is not a whole number, and the list of conversations drops the part after the point. The list of conversations also answers 200 to a cursor that is not in the right form",
+    "ja": "管理画面の会話の一覧と監査の記録の一覧は、1 より大きく整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す",
     "requirement": "REQ-53",
     "origin": "upstream",
     "state": "current",
