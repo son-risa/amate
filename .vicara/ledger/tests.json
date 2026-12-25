@@ -16317,5 +16317,209 @@
     "name": "with no tenant bound the bridges neither throw nor write",
     "runner": "core:record-in-binding",
     "promises": ["PRM-1637"]
+  },
+  "TST-4043": {
+    "file": "test/signed-token.test.ts",
+    "name": "round-trips an arbitrary JSON value",
+    "runner": "core:signed-token",
+    "promises": ["PRM-1638"]
+  },
+  "TST-4044": {
+    "file": "test/signed-token.test.ts",
+    "name": "mints a compact JWS with an HS256 alg header and a kid derived from the secret",
+    "runner": "core:signed-token",
+    "promises": ["PRM-1638"]
+  },
+  "TST-4045": {
+    "file": "test/signed-token.test.ts",
+    "name": "rejects tampered payloads, tampered signatures, and the wrong secret",
+    "runner": "core:signed-token",
+    "promises": ["PRM-1638"]
+  },
+  "TST-4046": {
+    "file": "test/signed-token.test.ts",
+    "name": "malformed tokens are null, never throws",
+    "runner": "core:signed-token",
+    "promises": ["PRM-1638"]
+  },
+  "TST-4047": {
+    "file": "test/signed-token.test.ts",
+    "name": "key rotation: a verifier holding several secrets accepts tokens minted under any of them",
+    "runner": "core:signed-token",
+    "promises": ["PRM-1639"]
+  },
+  "TST-4048": {
+    "file": "test/signed-token.test.ts",
+    "name": "a legacy token verifies under a rotated secret list too",
+    "runner": "core:signed-token",
+    "promises": ["PRM-1639"]
+  },
+  "TST-4049": {
+    "file": "test/signed-token.test.ts",
+    "name": "still verifies tokens carrying the previous key identifier",
+    "runner": "core:signed-token",
+    "promises": ["PRM-1640"]
+  },
+  "TST-4050": {
+    "file": "test/signed-token.test.ts",
+    "name": "still verifies the retired HMAC wire formats (hex and base64url digests)",
+    "runner": "core:signed-token",
+    "promises": ["PRM-1640"]
+  },
+  "TST-4051": {
+    "file": "test/route-table.test.ts",
+    "name": "compilePath: static paths match exactly",
+    "runner": "core:route-table",
+    "promises": ["PRM-1641"]
+  },
+  "TST-4052": {
+    "file": "test/route-table.test.ts",
+    "name": "compilePath: a :param captures exactly one decoded segment",
+    "runner": "core:route-table",
+    "promises": ["PRM-1641"]
+  },
+  "TST-4053": {
+    "file": "test/route-table.test.ts",
+    "name": "compilePath: params are URL-decoded; %2F does not smuggle a slash past segmenting",
+    "runner": "core:route-table",
+    "promises": ["PRM-1641"]
+  },
+  "TST-4054": {
+    "file": "test/route-table.test.ts",
+    "name": "compilePath: a malformed % is a clean no-match, never a throw",
+    "runner": "core:route-table",
+    "promises": ["PRM-1641"]
+  },
+  "TST-4055": {
+    "file": "test/route-table.test.ts",
+    "name": "findRoute: first-match wins, so a fixed suffix shadows the bare :id when listed first",
+    "runner": "core:route-table",
+    "promises": ["PRM-1642"]
+  },
+  "TST-4056": {
+    "file": "test/route-table.test.ts",
+    "name": "findRoute: a custom match route still works and yields empty params",
+    "runner": "core:route-table",
+    "promises": ["PRM-1642"]
+  },
+  "TST-4057": {
+    "file": "test/route-table.test.ts",
+    "name": "each API route's literals survive URL decoding and its own path resolves to it",
+    "runner": "core:route-table",
+    "promises": ["PRM-1642"]
+  },
+  "TST-4058": {
+    "file": "test/process-level-stores.test.ts",
+    "name": "resolves the same sandbox configuration generation under every tenant",
+    "runner": "core:process-level-stores",
+    "promises": ["PRM-1643"]
+  },
+  "TST-4059": {
+    "file": "test/process-level-stores.test.ts",
+    "name": "never hands one WireGuard peer to core processes running under different tenants",
+    "runner": "core:process-level-stores",
+    "promises": ["PRM-1644"]
+  },
+  "TST-4060": {
+    "file": "test/home-snapshot-tenant.test.ts",
+    "name": "signed snapshots for the same scope in two tenants never share an object",
+    "runner": "core:home-snapshot-tenant",
+    "promises": ["PRM-1645"]
+  },
+  "TST-4061": {
+    "file": "test/home-snapshot-tenant.test.ts",
+    "name": "home snapshot reads and writes fail closed when no tenant is bound",
+    "runner": "core:home-snapshot-tenant",
+    "promises": ["PRM-1645"]
+  },
+  "TST-4062": {
+    "file": "test/home-snapshot-tenant.test.ts",
+    "name": "a pre-tenancy home is read back only by the sole tenant of a single-tenant core",
+    "runner": "core:home-snapshot-tenant",
+    "promises": ["PRM-1646"]
+  },
+  "TST-4063": {
+    "file": "test/tenant-claim.test.ts",
+    "name": "claims due ids across tenants and runs each row's work under its own tenant as the app login",
+    "runner": "core:tenant-claim",
+    "promises": ["PRM-1647"]
+  },
+  "TST-4064": {
+    "file": "test/tenant-claim.test.ts",
+    "name": "refuses to read rows when no tenant is bound",
+    "runner": "core:tenant-claim",
+    "promises": ["PRM-1647"]
+  },
+  "TST-4065": {
+    "file": "test/tenant-claim.test.ts",
+    "name": "claims each tenant once and prunes old rows under that tenant",
+    "runner": "core:tenant-claim",
+    "promises": ["PRM-1648"]
+  },
+  "TST-4066": {
+    "file": "test/tenant-claim.test.ts",
+    "name": "loads claimed rows with one read per tenant in claim order",
+    "runner": "core:tenant-claim",
+    "promises": ["PRM-1649"]
+  },
+  "TST-4067": {
+    "file": "test/tenant-app-paths.test.ts",
+    "name": "serves a name both tenants use from the signed-in tenant only",
+    "runner": "core:tenant-app-paths",
+    "promises": ["PRM-1650"]
+  },
+  "TST-4068": {
+    "file": "test/tenant-app-paths.test.ts",
+    "name": "never serves another tenant's app to a signed-in user, by id or by name",
+    "runner": "core:tenant-app-paths",
+    "promises": ["PRM-1650"]
+  },
+  "TST-4069": {
+    "file": "test/tenant-app-paths.test.ts",
+    "name": "ignores identities signed with another secret and falls back to the app's own tenant",
+    "runner": "core:tenant-app-paths",
+    "promises": ["PRM-1651"]
+  },
+  "TST-4070": {
+    "file": "test/tenant-token.test.ts",
+    "name": "withTenant hands its callback the token for the tenant it binds",
+    "runner": "core:tenant-token",
+    "promises": ["PRM-1652"]
+  },
+  "TST-4071": {
+    "file": "test/tenant-token.test.ts",
+    "name": "only withTenant mints tokens",
+    "runner": "core:tenant-token",
+    "promises": ["PRM-1652"]
+  },
+  "TST-4072": {
+    "file": "test/tenant-token.test.ts",
+    "name": "binds the explicit tenant when no tenant is bound to the work",
+    "runner": "core:tenant-token",
+    "promises": ["PRM-1653"]
+  },
+  "TST-4073": {
+    "file": "test/tenant-token.test.ts",
+    "name": "accepts the token of the tenant the work is bound to",
+    "runner": "core:tenant-token",
+    "promises": ["PRM-1653"]
+  },
+  "TST-4074": {
+    "file": "test/tenant-token.test.ts",
+    "name": "refuses a token for a different tenant than the one bound to the work",
+    "runner": "core:tenant-token",
+    "promises": ["PRM-1653"]
+  },
+  "TST-4075": {
+    "file": "test/tenant-token.test.ts",
+    "name": "admin grants stay in their tenant even for a login that bypasses row security",
+    "runner": "core:tenant-token",
+    "promises": ["PRM-1654"]
+  },
+  "TST-4076": {
+    "file": "test/postgres-linked-identity-membership.test.ts",
+    "name": "pg: a linked identity manages its own cron in a private channel whose roster lists the linked email",
+    "runner": "core:postgres-linked-identity-membership",
+    "promises": ["PRM-1655"]
   }
 }

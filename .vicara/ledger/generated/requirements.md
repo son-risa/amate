@@ -18,15 +18,15 @@
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 35（上流 13、AMATE 22）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 36（上流 14、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 46（上流 7、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 66（上流 21、AMATE 45）
-- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 74（上流 29、AMATE 45）
+- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 27（上流 10、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 127（上流 72、AMATE 55）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 129（上流 74、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 21（上流 9、AMATE 12）
 
 ## 要件
@@ -501,6 +501,8 @@
       - 検査 TST-3454 `test/fly-peer-claims.test.ts` `termination evidence is never copied to a replacement task`
     - PRM-1409 Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。（上流）—— 変異 2 本
       - 検査 TST-3502 `test/render-deploy-provider.test.ts` `Render app create, update, rollback, and archive retain one service with a persistent disk and scoped data`
+    - PRM-1644 ある本体が持っている Fly の peer（Fly への専用の網の端）は、その本体が止まったと確かめられないかぎり、別の組織の名で動く本体には渡さない。どの peer もそのように持たれているときは、次の本体をエラーで断る（上流）—— 変異 2 本
+      - 検査 TST-4059 `test/process-level-stores.test.ts` `never hands one WireGuard peer to core processes running under different tenants`
   - **REQ-182 アプリを社外の来客に共有すると、招待に IdP の登録リンクを付け、1 日に送れる通数に上限がある**（AMATE）
     - PRM-1326 IdP の招待の口と招待のメールの送り手があり、外への共有が使える配備で、アプリの持ち主 U1 が組織の外の guest@partner.test にアプリを共有すると、IdP にその宛先と <PUBLIC_WEB_URL>/auth/login?returnTo=<アプリの住所> を渡し、その人に IdP の返した登録の URL を載せたメールを 1 通送り、deployment.invite_guest の監査の行を 1 行残す（AMATE）—— 変異 3 本
       - 検査 TST-12 `test/share-app.test.ts`
@@ -1118,6 +1120,8 @@
     - 検査 TST-4023 `test/team-artifact-manage.test.ts` `a team-owned artifact is managed by the team's current members, not only its creator`
     - 検査 TST-4024 `test/team-artifact-manage.test.ts` `a team-owned artifact is not manageable by non-members, including a creator who is no longer on the team`
     - 検査 TST-4025 `test/team-artifact-manage.test.ts` `without a team store, team-owned artifacts stay unmanageable (fails closed)`
+  - PRM-1643 Superserve のサンドボックスの設定を版ごとに表す番号は、配備の全体で 1 つ。どの組織の仕事でも、同じ版なら同じ番号になり、初めて見る版は、それまでの一番大きい番号に 1 を足した番号になる（上流）—— 変異 2 本
+    - 検査 TST-4058 `test/process-level-stores.test.ts` `resolves the same sandbox configuration generation under every tenant`
   - **REQ-46 ファイル**（上流）
     - 面: `admin-view:files`、`route:GET /v1/admin/files`、`route:GET /v1/admin/files/download`、`route:GET /v1/admin/files/read`、`route:GET /v1/files`、`route:GET /v1/files/:id/content`、`dependency:@aws-sdk/client-s3`、`dependency:@aws-sdk/s3-request-presigner`、`dependency:@codemirror/language`、`dependency:@codemirror/language-data`、`dependency:@codemirror/search`、`dependency:@codemirror/state`、`dependency:@codemirror/view`、`dependency:@lezer/highlight`、`dependency:jszip`、`dependency:officeparser`、`dependency:papaparse`、`identity-header:x-amz-checksum-sha256`、`route:GET /v1/files/by-name/content`、`route:POST /v1/admin/files/upload`、`sweeper:file uploads`、`sweeper:var:blobSweeper`、`tool-action:files.read`、`tool-action:files.share`、`tool-action:files.write`、`tool:attach`、`tool:files`、`web-ui-view:files`
     - PRM-400 画面から上げたファイルは、名前から道の部分を外して上げた人の個人のファイルになり、その人の一覧に出て開け、プロジェクト（共有の会話）に上げたファイルは、その仲間の一覧にも出て開ける（上流）—— 変異 2 本
@@ -1689,6 +1693,27 @@
     - 検査 TST-4027 `test/boot-tenant.test.ts` `an unbound non-owner reads the boot tenant only when exactly one tenant exists`
   - PRM-1632 組織がいくつもある配備では、移行 0041 が、呼び名の無い組織に、組織の slug から、slug が無ければブランド名から、どちらも無ければ workspace という呼び名を付ける。予約済みか使用中の呼び名には番号を足し、長い呼び名は切り、もうある呼び名は変えない。組織が 1 つの配備では付けない（上流）—— 変異 0 本
     - 検査 TST-4028 `test/tenant-handle-migration.test.ts` `0041 gives every workspace a handle from its org slug, else its brand, and leaves a lone workspace alone`
+  - PRM-1647 本体がいくつもの組織の待っている物をまとめて拾うとき、それぞれの物の仕事は、その物の組織に結ばれて動き、id が同じ物どうしでも、その組織の行を読む。どの組織にも結ばれずに行を読もうとすると断る（上流）—— 変異 1 本
+    - 検査 TST-4063 `test/tenant-claim.test.ts` `claims due ids across tenants and runs each row's work under its own tenant as the app login`
+    - 検査 TST-4064 `test/tenant-claim.test.ts` `refuses to read rows when no tenant is bound`
+  - PRM-1648 いくつもの組織が使う表の古い行を片づけるとき、本体は、行のある組織を 1 回ずつ回り、その組織の、期限より古い行を消す。新しい行は残る（上流）—— 変異 1 本
+    - 検査 TST-4065 `test/tenant-claim.test.ts` `claims each tenant once and prunes old rows under that tenant`
+  - PRM-1649 本体が拾った行を読み込むとき、読むのは組織ごとに 1 回で、拾った順に、それぞれの組織を付けて返す。もう無い行は省く（上流）—— 変異 3 本
+    - 検査 TST-4066 `test/tenant-claim.test.ts` `loads claimed rows with one read per tenant in claim order`
+  - PRM-1650 いくつもの組織が使う住所では、/d/ の下のアプリは、サインインしている人の組織の中で探す。2 つの組織が同じ名のアプリを持つときは、それぞれ自分の組織のアプリが出て、別の組織のアプリは、id でも名でも見つからない（上流）—— 変異 1 本
+    - 検査 TST-4067 `test/tenant-app-paths.test.ts` `serves a name both tenants use from the signed-in tenant only`
+    - 検査 TST-4068 `test/tenant-app-paths.test.ts` `never serves another tenant's app to a signed-in user, by id or by name`
+  - PRM-1651 別の秘密で署名したサインインの文は、/d/ の下のアプリの組織を決めない。そのときはアプリ自身の組織を使い、2 つの組織が使っている名では、どのアプリにも着かない（上流）—— 変異 2 本
+    - 検査 TST-4069 `test/tenant-app-paths.test.ts` `ignores identities signed with another secret and falls back to the app's own tenant`
+  - PRM-1652 データベースに組織を伝える通行証は、仕事をその組織に結ぶときにだけ作られ、その仕事が自分の通行証を尋ねると同じ物が返る。別のやり方で作った通行証は断り、どの組織にも結ばれていない仕事には通行証が無い（上流）—— 変異 4 本
+    - 検査 TST-4070 `test/tenant-token.test.ts` `withTenant hands its callback the token for the tenant it binds`
+    - 検査 TST-4071 `test/tenant-token.test.ts` `only withTenant mints tokens`
+  - PRM-1653 通行証を付けたデータベースの問い合わせは、通行証の組織のために動き、組織の表ではその組織だけが見える。どの組織にも結ばれていない仕事からでも、同じ組織に結ばれた仕事からでも同じ。別の組織に結ばれた仕事からは断る（上流）—— 変異 3 本
+    - 検査 TST-4072 `test/tenant-token.test.ts` `binds the explicit tenant when no tenant is bound to the work`
+    - 検査 TST-4073 `test/tenant-token.test.ts` `accepts the token of the tenant the work is bound to`
+    - 検査 TST-4074 `test/tenant-token.test.ts` `refuses a token for a different tenant than the one bound to the work`
+  - PRM-1654 誰が管理者かを並べる・足す・外す操作は、頼まれた組織の分にだけ届く。行の決まりが効かないデータベースのログインを使ったときも同じ（上流）—— 変異 2 本
+    - 検査 TST-4075 `test/tenant-token.test.ts` `admin grants stay in their tenant even for a login that bypasses row security`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -2005,6 +2030,15 @@
   - PRM-1637 組織の仕事のあいだに出た監査の記録とエラーの記録は、その組織のものとして残る。どの組織にも結ばれていないときに出たものは、これらの記録に書かず、仕事も止めない（上流）—— 変異 2 本
     - 検査 TST-4041 `test/record-in-binding.test.ts` `the audit and error bridges record with the bound tenant's token`
     - 検査 TST-4042 `test/record-in-binding.test.ts` `with no tenant bound the bridges neither throw nor write`
+  - PRM-1641 経路の道が求めの道に合うのは、斜線で区切った部分の数が同じで、決まった部分がどれも同じときだけ。名の付いた部分は、ちょうど 1 つの部分を、パーセントの符号を戻して受け取るので、%2F と書いた斜線はその中に残る。名の付いた部分のパーセントの符号が壊れているときは合わず、エラーも起こさない（上流）—— 変異 5 本
+    - 検査 TST-4051 `test/route-table.test.ts` `compilePath: static paths match exactly`
+    - 検査 TST-4052 `test/route-table.test.ts` `compilePath: a :param captures exactly one decoded segment`
+    - 検査 TST-4053 `test/route-table.test.ts` `compilePath: params are URL-decoded; %2F does not smuggle a slash past segmenting`
+    - 検査 TST-4054 `test/route-table.test.ts` `compilePath: a malformed % is a clean no-match, never a throw`
+  - PRM-1642 求めの道とメソッドに合う経路がいくつもあるときは、先に並んだ経路を使う。道を書いた経路は、自分のメソッドの求めにだけ使う。どの求めを受けるかを自分で決める経路は、その求めに使う。本体の API の一覧にある、道を書いた経路は、どれも自分の道で求めたときに見つかる（上流）—— 変異 3 本
+    - 検査 TST-4055 `test/route-table.test.ts` `findRoute: first-match wins, so a fixed suffix shadows the bare :id when listed first`
+    - 検査 TST-4056 `test/route-table.test.ts` `findRoute: a custom match route still works and yields empty params`
+    - 検査 TST-4057 `test/route-table.test.ts` `each API route's literals survive URL decoding and its own path resolves to it`
   - **REQ-61 管理者は、誰が・いつ・何をしたかを絞り込んで探し、表計算に書き出せる**（AMATE）
     - 面: `admin-view:audit`、`route:GET /v1/admin/audit`
     - PRM-88 管理者は監査ログを、動いた人・操作の種類・期間で絞れ、絞りは置き換わらず重なる（AMATE）—— 変異 1 本
@@ -2759,6 +2793,11 @@
       - 検査 TST-3579 `test/tenant-sandbox-shape.test.ts` `a Modal name prefix without a distinct app or environment still gets the tenant hash`
     - PRM-1630 いくつもの組織が使う配備では、組織を分けられない e2b の作業場への命令は断り、Sprites・手元・AWS の作業場への命令は動かす。どの組織にも結ばれていない仕事のためには、手元の作業場を作らない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4026 `test/sandbox-tenant-separation.test.ts` `on a deployment shared by tenants, backends that cannot keep tenants apart are refused`
+    - PRM-1645 S3 に保存したホームのフォルダの控えは、組織ごとに分けて置く。ある組織が保存した控えは、同じ人の物でも別の組織からは見つからず、それぞれ自分の控えを読み戻す。どの組織にも結ばれていない仕事は、控えを開くことも保存することもできない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4060 `test/home-snapshot-tenant.test.ts` `signed snapshots for the same scope in two tenants never share an object`
+      - 検査 TST-4061 `test/home-snapshot-tenant.test.ts` `home snapshot reads and writes fail closed when no tenant is bound`
+    - PRM-1646 控えを組織ごとに分ける前に保存したホームの控えは、1 つの組織だけが使う配備の、その組織だけが開ける。それも、その組織の自分の控えがまだ無いあいだだけ。決まった組織の無い配備では開かない（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4062 `test/home-snapshot-tenant.test.ts` `a pre-tenancy home is read back only by the sole tenant of a single-tenant core`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
@@ -2989,6 +3028,17 @@
       - 検査 TST-4038 `test/source-auth-sign.test.ts` `signRequest matches a hand-rolled v0= HMAC over v0:<ts>:<canonical>`
       - 検査 TST-4039 `test/source-auth-sign.test.ts` `source-auth.signRequest delegates to the single-sourced HMAC`
       - 検査 TST-4040 `test/source-auth-sign.test.ts` `signedRequestHeaders: no secret → just the base; secret → x-timestamp + x-signature`
+    - PRM-1638 本体が署名した値は、読み戻すと同じ値になり、署名つきの文には方式 HS256 と、秘密から計算した id が入る。中身か署名が変えられたとき、別の秘密で確かめたとき、形の違う文のときは、本体は値を読み取らず、エラーも起こさない（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4043 `test/signed-token.test.ts` `round-trips an arbitrary JSON value`
+      - 検査 TST-4044 `test/signed-token.test.ts` `mints a compact JWS with an HS256 alg header and a kid derived from the secret`
+      - 検査 TST-4045 `test/signed-token.test.ts` `rejects tampered payloads, tampered signatures, and the wrong secret`
+      - 検査 TST-4046 `test/signed-token.test.ts` `malformed tokens are null, never throws`
+    - PRM-1639 本体が新しい秘密と古い秘密の両方で確かめているあいだは、どちらで署名した文も読める。新しい秘密だけで確かめるようになると、古い秘密で署名した文は読めない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4047 `test/signed-token.test.ts` `key rotation: a verifier holding several secrets accepts tokens minted under any of them`
+      - 検査 TST-4048 `test/signed-token.test.ts` `a legacy token verifies under a rotated secret list too`
+    - PRM-1640 前に使っていた形で署名した文も、秘密が同じなら今も読める。前の種類の鍵の id が付いた 3 つに分かれた形と、署名を 16 進か base64url で書いた 2 つに分かれた形の両方（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4049 `test/signed-token.test.ts` `still verifies tokens carrying the previous key identifier`
+      - 検査 TST-4050 `test/signed-token.test.ts` `still verifies the retired HMAC wire formats (hex and base64url digests)`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-111 外した人（退職した人など）は、社内の人として扱われない**（上流）
     - PRM-199 外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま（上流）—— 変異 1 本、升 GRD-1
@@ -3025,6 +3075,8 @@
     - PRM-989 carol のブラウザのセッションを通した DELETE /v1/admin/principal-links/:principalId は、メッセージ admin grant required for this scope つきで 403 forbidden を返し、リンクを残して principal_link.delete イベントを書かず、admin-alice の同じ求めは 200 を返し、リンクを取り除いて principal_link.delete イベントを 1 つ書く（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2641 `test/person-route-refusals.test.ts` `a member who is not an org admin cannot unlink a sign-in from the browser, and the link stays`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
+    - PRM-1655 サインインがメールに結びついている人は、参加者の一覧にそのメールがある非公開のチャンネルで、自分の定期実行を止めたり消したりできる。管理者の権限のような別の権限が無ければ、メールが一覧から外れるか結びつきを外した後はもう消せず、チャンネルの外の人も消せない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4076 `test/postgres-linked-identity-membership.test.ts` `pg: a linked identity manages its own cron in a private channel whose roster lists the linked email`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-120 アプリを開けるのは、持ち主と、持ち主が共有した相手（人・チャンネル・グループ・組織）だけで、共有を外すと、その相手は開けなくなる**（上流）
     - PRM-217 個人のアプリ（1 人が持ち主のアプリ）は、持ち主と、持ち主が共有した人と、共有したチャンネルかグループの名簿に今いる人だけが開け、共有を外すと、その人は開けなくなり、組織のアプリ（組織が持ち主のアプリ）と組織に共有したアプリは、組織のだれでも開け、だれからか分からない求めは、どのアプリも開けない（AMATE）—— 変異 1 本、升 GRD-1・GRD-2
