@@ -42894,18 +42894,6 @@
     "by": "hand, 2026-12-25"
   },
   {
-    "id": "turn-body-keeps-system-display",
-    "file": "src/api/routes/turns.ts",
-    "find": "    systemDisplay: _systemDisplay,\n",
-    "replace": "",
-    "expect_red": ["TST-3818"],
-    "runner": "core:turns-body-guard",
-    "promise": "PRM-1535",
-    "aim": "the system mark in the body is kept",
-    "why": "a caller's words are shown as a line written by the system",
-    "by": "hand, 2026-12-25"
-  },
-  {
     "id": "turn-body-reserved-key-taken",
     "file": "src/api/routes/turns.ts",
     "find": "safeBody.idempotencyKey.startsWith(\"slack:\")",

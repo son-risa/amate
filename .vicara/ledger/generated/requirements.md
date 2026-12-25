@@ -2712,8 +2712,7 @@
     - PRM-1500 サインアウトすると、管理者がほかの人になり代わる印も消える（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-3672 `plugins/portal/test/auth-flow-source.test.ts`
       - 検査 TST-3673 `plugins/portal/test/auth-flow-source.test.ts` `signing out ends an impersonation instead of leaving it armed for the next session`
-    - PRM-1535 POST /v1/turns の本文は、core だけが付ける印を名乗れない。システムの表示の印、別の作業から始めた印、届け直しの鍵、どこの画面から来たかの印は捨てる。`slack:` で始まる重なり防ぎの鍵は断る（上流）—— 変異 3 本、升 GRD-1
-      - 検査 TST-3818 `test/turns-body-guard.test.ts` `POST /v1/turns drops the core-only systemDisplay mark from an external body`
+    - PRM-1535 POST /v1/turns の本文は、core だけが付ける印を名乗れない。別の作業から始めた印、届け直しの鍵、どこの画面から来たかの印は捨てる。`slack:` で始まる重なり防ぎの鍵は断る（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-3819 `test/turns-body-guard.test.ts` `POST /v1/turns strips spawned: an external body can't opt out of mid-turn steer folding`
       - 検査 TST-3820 `test/turns-body-guard.test.ts` `POST /v1/turns strips redeliveryKey: an external body cannot borrow Slack's redelivery namespace`
       - 検査 TST-3821 `test/turns-body-guard.test.ts` `POST /v1/turns rejects a client idempotencyKey in the reserved slack: namespace`

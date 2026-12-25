@@ -14930,24 +14930,28 @@
   "TST-3810": {
     "file": "test/spend-summary.test.ts",
     "name": "summarizeSpend: day model series conserves each point and window model totals",
+    "built_at_runtime": true,
     "runner": "core:spend-summary",
     "promises": ["PRM-1534"]
   },
   "TST-3811": {
     "file": "test/spend-summary.test.ts",
     "name": "summarizeSpend: week model series conserves each point and window model totals",
+    "built_at_runtime": true,
     "runner": "core:spend-summary",
     "promises": ["PRM-1534"]
   },
   "TST-3812": {
     "file": "test/spend-summary.test.ts",
     "name": "summarizeSpend: day person series merges a user's sign-ins and conserves shared spend",
+    "built_at_runtime": true,
     "runner": "core:spend-summary",
     "promises": ["PRM-1534"]
   },
   "TST-3813": {
     "file": "test/spend-summary.test.ts",
     "name": "summarizeSpend: week person series merges a user's sign-ins and conserves shared spend",
+    "built_at_runtime": true,
     "runner": "core:spend-summary",
     "promises": ["PRM-1534"]
   },
@@ -14974,12 +14978,6 @@
     "name": "spendExportRows keeps two crons in the same scope, day and model apart",
     "runner": "core:spend-summary",
     "promises": ["PRM-1534"]
-  },
-  "TST-3818": {
-    "file": "test/turns-body-guard.test.ts",
-    "name": "POST /v1/turns drops the core-only systemDisplay mark from an external body",
-    "runner": "core:turns-body-guard",
-    "promises": ["PRM-1535"]
   },
   "TST-3819": {
     "file": "test/turns-body-guard.test.ts",

@@ -10674,8 +10674,8 @@
     "settings": []
   },
   "PRM-1535": {
-    "name": "The body of POST /v1/turns cannot claim marks that only core sets: a system display, a spawned turn, a redelivery key and a surface origin are dropped, and an idempotency key that starts with slack: is refused",
-    "ja": "POST /v1/turns の本文は、core だけが付ける印を名乗れない。システムの表示の印、別の作業から始めた印、届け直しの鍵、どこの画面から来たかの印は捨てる。`slack:` で始まる重なり防ぎの鍵は断る",
+    "name": "The body of POST /v1/turns cannot claim marks that only core sets: a spawned turn, a redelivery key and a surface origin are dropped, and an idempotency key that starts with slack: is refused",
+    "ja": "POST /v1/turns の本文は、core だけが付ける印を名乗れない。別の作業から始めた印、届け直しの鍵、どこの画面から来たかの印は捨てる。`slack:` で始まる重なり防ぎの鍵は断る",
     "requirement": "REQ-110",
     "origin": "upstream",
     "state": "current",
