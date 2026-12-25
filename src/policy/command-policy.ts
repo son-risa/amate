@@ -432,27 +432,29 @@ function variableName(node: Node): string | undefined {
   return expansion && only.type === "variable_name" ? only.text : undefined;
 }
 
-function takesEffectAt(node: Node): number {
-  return node.type === "variable_assignment" && node.parent?.type === "command" ? node.parent.endIndex : node.endIndex;
-}
-
 function isKnown(value: Node, bound: BoundText): boolean {
-  return value
-    .descendantsOfType(["simple_expansion", "expansion", "command_substitution", "process_substitution"])
-    .every((node) => node && bound.has(node.id));
+  if (value.type === "command_substitution" || value.type === "process_substitution") return false;
+  if (value.type === "simple_expansion" || value.type === "expansion") return bound.has(value.id);
+  return value.namedChildren.every((child) => !child || isKnown(child, bound));
 }
 
 const isAnyText = (text: string): boolean => text !== "";
-const isBareWords = (text: string): boolean =>
+const isBareWords = (text: string, value: Node): boolean =>
+  isKnown(value, NOTHING_BOUND) &&
   text.trim() !== "" &&
   text
     .trim()
     .split(/\s+/)
     .every((word) => bareWord(word) !== undefined);
 
-function boundVariables(root: Node, holds: (text: string) => boolean, budget: ScanBudget): BoundText {
+function boundVariables(root: Node, holds: (text: string, value: Node) => boolean, budget: ScanBudget): BoundText {
   const values = new Map<string, string>();
   const bound = new Map<number, string>();
+  const commandEnds = new Map<number, number>();
+  for (const command of root.descendantsOfType("command"))
+    for (const child of command?.namedChildren ?? [])
+      if (child?.type === "variable_assignment") commandEnds.set(child.id, command!.endIndex);
+  const takesEffectAt = (node: Node) => commandEnds.get(node.id) ?? node.endIndex;
   const assigns = (node: Node) => Number(node.type === "variable_assignment");
   const nodes = root
     .descendantsOfType(["variable_assignment", "simple_expansion", "expansion"])
@@ -463,7 +465,7 @@ function boundVariables(root: Node, holds: (text: string) => boolean, budget: Sc
       const name = node.childForFieldName("name")?.text;
       const value = node.childForFieldName("value");
       const text = value && isKnown(value, bound) ? literal(value, bound) : "";
-      if (name && holds(text)) values.set(name, text);
+      if (name && value && holds(text, value)) values.set(name, text);
       continue;
     }
     const value = values.get(variableName(node) ?? "");
@@ -975,9 +977,16 @@ function pathsOf(words: string[]): string[] {
     .filter((arg) => !arg.startsWith("-") && arg !== "{}");
 }
 
-function withinDirectory(file: string, directory: string): boolean {
-  const dir = directory.replace(/\/+$/, "");
-  return dir.length > 0 && file !== dir && file.startsWith(`${dir}/`);
+function withoutTrailingSlashes(path: string): string {
+  let end = path.length;
+  while (path[end - 1] === "/") end--;
+  return path.slice(0, end);
+}
+
+function anyWithin(files: readonly string[], directories: readonly string[]): boolean {
+  const holders = new Set(directories.map(withoutTrailingSlashes).filter(Boolean));
+  const lengths = [...new Set([...holders].map((holder) => holder.length))];
+  return files.some((file) => lengths.some((end) => file[end] === "/" && holders.has(file.slice(0, end))));
 }
 
 function treeDeleteEffect(commands: string[][], pipedSweeps: readonly string[]): string[] {
@@ -998,7 +1007,7 @@ function treeDeleteEffect(commands: string[][], pipedSweeps: readonly string[]):
       else nested.push(...scriptInterpreterPayloads(argv), ...shellPayloads(argv));
     }
   }
-  const paired = files.some((file) => directories.some((directory) => withinDirectory(file, directory)));
+  const paired = anyWithin(files, directories);
   const effects = [...nested];
   if (sweeps.length || paired) {
     effects.push(["rm -rf", ...new Set([...sweeps, ...(paired ? [...files, ...directories] : [])])].join(" "));

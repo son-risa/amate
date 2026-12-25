@@ -413,6 +413,8 @@ test("text and command names held in variables are read as the values they were 
     `d="my work"; rm $d/a.txt; rmdir $d`,
     `a=rm; a='#'; $a -rf /tmp/x`,
     `r=ssh; h=web1; $r $h "rm -rf /srv/$h"`,
+    `r=rm; o=ls; [ -n "$V" ] && r=$o; $r -rf /tmp/x`,
+    `r=rm; o=ls; (r=$o); $r -rf /tmp/x`,
   ])
     assert.equal(evaluateCommand(command, org).decision, "require_approval", command);
   for (const command of [
@@ -436,6 +438,15 @@ test("text and command names held in variables are read as the values they were 
       evaluateCommand(`v0=${"x".repeat(30_000)}; ${growing}`, org).reason,
       "command exceeds policy scan input byte budget",
     );
+  const paths = (prefix: string) => Array.from({ length: 7_000 }, (_, i) => prefix + i).join(" ");
+  for (const long of [
+    `f="${paths("f")}"; d="${paths("d")}"; rm $f; rmdir $d`,
+    `${"a=$(".repeat(1_000)}x${")".repeat(1_000)}; `.repeat(12),
+  ]) {
+    const started = process.cpuUsage();
+    assert.equal(evaluateCommand(long, org).decision, "allow");
+    assert.ok(process.cpuUsage(started).user < 2_000_000);
+  }
 });
 
 test("allowlist mode denies anything not explicitly allowed", () => {
