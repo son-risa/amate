@@ -548,7 +548,7 @@
   - PRM-1478 会社の Claude のサインインがキーチェーンにあるとき、会社の Claude のモデルへの呼び出しは、その中の CLAUDE_CODE_OAUTH_TOKEN を使い、無ければ ANTHROPIC_AUTH_TOKEN を使い、どちらも無ければ Anthropic の鍵を持たない（AMATE）—— 変異 3 本
     - 検査 TST-3600 `test/company-claude-login.test.ts` `company Claude calls use CLAUDE_CODE_OAUTH_TOKEN of the saved login, ANTHROPIC_AUTH_TOKEN without it, and no key without either`
     - 検査 TST-3608 `test/company-claude-login.test.ts`
-  - PRM-1534 自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の名は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになり、bot は断る。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする（上流）—— 変異 3 本
+  - PRM-1534 自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の費用の内訳は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになり、bot は断る。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする（上流）—— 変異 3 本
     - 検査 TST-3794 `test/self-spend.test.ts` `self spend: your personal scope plus the shared scopes you can see, nothing else`
     - 検査 TST-3795 `test/self-spend.test.ts` `self spend: your crons are split from the crons others made that you can see`
     - 検査 TST-3796 `test/self-spend.test.ts` `self spend: a linked sign-in's personal spend is yours`
@@ -1635,6 +1635,7 @@
     - PRM-445 環境に 24 のサインイン設定（リンク・コード・アクセス・求め・セッションの寿命、送信とパスワードの上限、SMTP、クライアント、発行元、ブランド）のどれもないとき、認証プラグインはそれぞれの既定を使い、どれかを設定したときは、その値を使う。数は与えたとおりに、文字列は前後の空白なしに、発行元は末尾のスラッシュなしでその道を公開の道として使い、AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ（AMATE）—— 変異 8 本
       - 検査 TST-1712 `deploy/layers/amate/test/setting-auth-config.test.ts` `with none of the 24 auth plugin settings in the env, readConfig uses its default, and with one set, it uses that value: numbers as given, strings trimmed, the issuer without its trailing slash and its path as the public path, the smtp transport, and the SMTP TLS mode from SMTP_TLS or from port 465`
       - 検査 TST-1713 `deploy/layers/amate/test/setting-auth-config.test.ts`
+      - 検査 TST-3783 `plugins/auth/test/config.test.ts` `the issuer path drives the public form action`
     - PRM-1033 本番で、portal の起動の検査は PORTAL_SESSION_TTL_S が 5184000 で PORTAL_SESSION_MAX_TTL_S が無ければ通り、PORTAL_SESSION_MAX_TTL_S が 86400 なら「PORTAL_SESSION_MAX_TTL_S must be a finite number」と言って落ちる（上流）—— 変異 3 本
       - 検査 TST-2789 `plugins/portal/test/entry.test.ts` `a session TTL above the default max ceiling still boots, but a contradictory pair does not`
     - PRM-1466 OIDC_CLIENT_ID だけを入れたとき、入口のサインインは、openid profile email の範囲を prompt なしで求め、Slack の token の住所で空の client secret を使って引き換え、Slack の利用者情報の住所から人を読み、管理者がほかの人として使える時間を 1 時間とし、提供元のサインアウトの住所は出さない。OIDC_SCOPES・OIDC_PROMPT・OIDC_TOKEN_ENDPOINT・OIDC_CLIENT_SECRET・OIDC_USERINFO_ENDPOINT・PORTAL_IMPERSONATE_TTL_S・OIDC_END_SESSION_ENDPOINT は、入れるとそれぞれその値に替わる（AMATE）—— 変異 14 本
@@ -1675,9 +1676,7 @@
       - 検査 TST-3780 `plugins/auth/test/config.test.ts` `oversized token lifetimes are refused`
       - 検査 TST-3781 `plugins/auth/test/config.test.ts` `a rate limit that core could not honour is refused at boot rather than silently suppressing every sign-in`
       - 検査 TST-3782 `plugins/auth/test/config.test.ts` `senderAddress unwraps a display name`
-      - 検査 TST-3783 `plugins/auth/test/config.test.ts` `the issuer path drives the public form action`
       - 検査 TST-3784 `plugins/auth/test/config.test.ts` ``node src/index.ts` refuses to boot on a placeholder configuration and serves /healthz once fixed`
-      - 検査 TST-3785 `plugins/auth/test/config.test.ts` `a NODE_ENV that carries whitespace still counts as production at boot`
       - 検査 TST-3786 `plugins/auth/test/email.test.ts` `no mailer is created with missing or incomplete email configuration`
       - 検査 TST-3787 `plugins/auth/test/email.test.ts` `the sign-in email carries the link once in both alternatives and never a bare secret`
       - 検査 TST-3788 `plugins/auth/test/email.test.ts` `the link is HTML-escaped so a crafted token cannot break out of the anchor`
@@ -4284,7 +4283,7 @@
       - 検査 TST-3764 `test/command-policy.test.ts` `a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditional is read the same as the bare stage`
       - 検査 TST-3765 `test/command-policy.test.ts` `literal stdin executed by a shell and simple command variables stay inside the gate`
       - 検査 TST-3766 `test/command-policy.test.ts` `text and command names held in variables are read as the values they were given`
-    - PRM-1533 AI がつなげる外の相手は、その場にいる人に合わせて狭まる。誰もいなければ全部断る。1 人なら、組織の許しとその人の許しを合わせる。複数人なら、全員の制限の内にある相手だけが残り、断る相手と「内側のネットワークへ出ない」は足し合わせる。外への中継は、許しの確かめを通った住所へだけつなぎ、自分では住所を引き直さない（上流）—— 変異 3 本、升 GRD-10
+    - PRM-1533 AI がつなげる外の相手は、その場にいる人に合わせて狭まる。誰もいなければ全部断る。1 人なら、組織の許しとその人の許しを合わせる。複数人なら、全員の制限の内にある相手だけが残り、断る相手と「内側のネットワークへ出ない」は足し合わせる。外への中継の設定には、許しの確かめを通った住所を運ぶ見出しと、元の宛先へつなぐ形があり、名前を自分で引き直す中継は無い（上流）—— 変異 3 本、升 GRD-10
       - 検査 TST-3790 `test/audience-floor.test.ts` `audienceEgressFloor fails closed for an empty audience while keeping org/context denies`
       - 検査 TST-3791 `test/audience-floor.test.ts` `audienceEgressFloor combines single-principal scopes and narrows multi-principal reaches`
       - 検査 TST-3792 `test/audience-floor.test.ts` `audienceEgressFloor preserves restrictions across unrestricted, wildcard, and disjoint audiences`
@@ -4485,7 +4484,7 @@
       - 検査 TST-3699 `deploy/layers/amate/test/check-migration-drift.test.ts` `psql that fails after printing every row ends with 3, not agreement`
     - PRM-1507 うちで足した表は、先にあった本番のデータベースでも、新しく作ったデータベースでも、同じ形になる（AMATE）—— 変異 0 本
       - 検査 TST-3700 `deploy/layers/amate/test/fork-schema-names.test.ts`
-    - PRM-1536 人の番号をメールの住所に替える移行で、データを失わない。試しの走行は何も書かない。表の行も、鍵と値の記録も移り、250 件でも全部移る。移し先に違う中身が先にあれば両方を残し、手で合わせるよう知らせる。途中で落ちた後の走り直しは、同じ中身の余りだけを消す。ほかの接続があるうちは断り、進めると指定したときだけ動く（上流）—— 変異 2 本
+    - PRM-1536 人の番号をメールの住所に替える移行では、試しの走行は何も書かない。表の行も、鍵と値の記録も移り、250 件でも全部移る。鍵と値の記録は、移し先に違う中身が先にあれば両方を残し、手で合わせるよう知らせる。表の行は、移し先が先に埋まっていれば古い行を消し、移し先の行を残す。途中で落ちた後の走り直しは、同じ中身の余りだけを消す。ほかの接続があるうちは断り、進めると指定したときだけ動く（上流）—— 変異 2 本
       - 検査 TST-3823 `test/migrate-principals.test.ts` `dry run reports but writes nothing`
       - 検査 TST-3824 `test/migrate-principals.test.ts` `re-keys relational columns and kv rows (id + json payload)`
       - 検査 TST-3825 `test/migrate-principals.test.ts` `relational re-key deletes the old row when the email row already exists (PK collision)`

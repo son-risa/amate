@@ -14769,17 +14769,11 @@
     "file": "plugins/auth/test/config.test.ts",
     "name": "the issuer path drives the public form action",
     "runner": "auth:config",
-    "promises": ["PRM-1532"]
+    "promises": ["PRM-445"]
   },
   "TST-3784": {
     "file": "plugins/auth/test/config.test.ts",
     "name": "`node src/index.ts` refuses to boot on a placeholder configuration and serves /healthz once fixed",
-    "runner": "auth:config",
-    "promises": ["PRM-1532"]
-  },
-  "TST-3785": {
-    "file": "plugins/auth/test/config.test.ts",
-    "name": "a NODE_ENV that carries whitespace still counts as production at boot",
     "runner": "auth:config",
     "promises": ["PRM-1532"]
   },

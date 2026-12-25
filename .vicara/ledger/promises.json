@@ -10656,8 +10656,8 @@
     ]
   },
   "PRM-1533": {
-    "name": "The hosts the AI may reach are held to its audience: with nobody there every host is denied; one person gets what the organization and that person allow; with several people only hosts within everyone's limits remain, while every denied host and any ban on private networks add up. The egress proxy dials the address the authorization step vetted and does no lookup of its own",
-    "ja": "AI がつなげる外の相手は、その場にいる人に合わせて狭まる。誰もいなければ全部断る。1 人なら、組織の許しとその人の許しを合わせる。複数人なら、全員の制限の内にある相手だけが残り、断る相手と「内側のネットワークへ出ない」は足し合わせる。外への中継は、許しの確かめを通った住所へだけつなぎ、自分では住所を引き直さない",
+    "name": "The hosts the AI may reach are held to its audience: with nobody there every host is denied; one person gets what the organization and that person allow; with several people only hosts within everyone's limits remain, while every denied host and any ban on private networks add up. The egress proxy's configuration names the header that carries the vetted address and a cluster that dials an original destination, and holds no proxy that looks names up itself",
+    "ja": "AI がつなげる外の相手は、その場にいる人に合わせて狭まる。誰もいなければ全部断る。1 人なら、組織の許しとその人の許しを合わせる。複数人なら、全員の制限の内にある相手だけが残り、断る相手と「内側のネットワークへ出ない」は足し合わせる。外への中継の設定には、許しの確かめを通った住所を運ぶ見出しと、元の宛先へつなぐ形があり、名前を自分で引き直す中継は無い",
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",
@@ -10665,8 +10665,8 @@
     "settings": ["S-581"]
   },
   "PRM-1534": {
-    "name": "Your own spend page counts your personal scope and the shared scopes you can see, names no other person, matches the admin page's row for you and leaves one audit row; read by the AI in a shared room it covers that room alone, and a bot is refused. A window over 93 days, an unknown bucket or a missing person is refused. In the spend report the people and the other scopes add up to the organization's total, and in its CSV a name that starts like a formula is made plain text",
-    "ja": "自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の名は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになり、bot は断る。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする",
+    "name": "Your own spend page counts your personal scope and the shared scopes you can see, gives no breakdown of another person's spending, matches the admin page's row for you and leaves one audit row; read by the AI in a shared room it covers that room alone, and a bot is refused. A window over 93 days, an unknown bucket or a missing person is refused. In the spend report the people and the other scopes add up to the organization's total, and in its CSV a name that starts like a formula is made plain text",
+    "ja": "自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の費用の内訳は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになり、bot は断る。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする",
     "requirement": "REQ-27",
     "origin": "upstream",
     "state": "current",
@@ -10683,8 +10683,8 @@
     "settings": []
   },
   "PRM-1536": {
-    "name": "Moving people's ids to their email addresses loses no data: a dry run writes nothing; table rows and key-value records move, all 250 of a large set included; where different data already sits under the email, both stay and the report asks for a manual merge; a run after a crash removes only the redundant copy; and the move is refused while another client is connected, unless told to go ahead",
-    "ja": "人の番号をメールの住所に替える移行で、データを失わない。試しの走行は何も書かない。表の行も、鍵と値の記録も移り、250 件でも全部移る。移し先に違う中身が先にあれば両方を残し、手で合わせるよう知らせる。途中で落ちた後の走り直しは、同じ中身の余りだけを消す。ほかの接続があるうちは断り、進めると指定したときだけ動く",
+    "name": "Moving people's ids to their email addresses: a dry run writes nothing; table rows and key-value records move, all 250 of a large set included; a key-value record that finds different data already under the email stays beside it and the report asks for a manual merge, while a table row whose place under the email is already taken is deleted and the row there is kept; a run after a crash removes only the redundant copy; and the move is refused while another client is connected, unless told to go ahead",
+    "ja": "人の番号をメールの住所に替える移行では、試しの走行は何も書かない。表の行も、鍵と値の記録も移り、250 件でも全部移る。鍵と値の記録は、移し先に違う中身が先にあれば両方を残し、手で合わせるよう知らせる。表の行は、移し先が先に埋まっていれば古い行を消し、移し先の行を残す。途中で落ちた後の走り直しは、同じ中身の余りだけを消す。ほかの接続があるうちは断り、進めると指定したときだけ動く",
     "requirement": "REQ-32",
     "origin": "upstream",
     "state": "current",

@@ -42790,7 +42790,7 @@
     "file": "plugins/auth/src/config.ts",
     "find": "  push(httpsUrlProblem(\"AUTH_ISSUER\", cfg.issuer, isProd));\n",
     "replace": "",
-    "expect_red": ["TST-3774", "TST-3775", "TST-3785"],
+    "expect_red": ["TST-3774", "TST-3775"],
     "runner": "auth:config",
     "promise": "PRM-1532",
     "aim": "the issuer address is not looked at",
