@@ -51,7 +51,7 @@ g remote add origin "$T/origin.git"
 g remote add upstream "$T/upstream.git"
 g push -q origin main
 g push -q upstream main:main
-g branch -q amate/v1
+g branch -q production
 BASE="$(g rev-parse HEAD)"
 
 g commit -q --allow-empty -m fork-ahead && g push -q origin main
@@ -62,11 +62,11 @@ gu() { git -C "$U" -c user.email=t@t -c user.name=t "$@"; }
 printf 'upstream only\n' > "$U/new.txt"; gu add -A; gu commit -qm up1; gu push -q origin main
 
 g checkout -q "$BASE"
-out="$(MYQM_DIR="$W" MYQM_MAINLINE=amate/v1 MYQM_SYNC_BRANCH=s1 bash "$TOOL" 2>&1)"; rc=$?
+out="$(MYQM_DIR="$W" MYQM_MAINLINE=production MYQM_SYNC_BRANCH=s1 bash "$TOOL" 2>&1)"; rc=$?
 [ "$rc" = 0 ] && ok clean "衝突なしで入れば、そのまま点検が走って通る" || bad clean "衝突なしの取り込みが rc=$rc"
 grep -q '点検はすべて通った' <<< "$out" && ok autorun "merge の直後に点検を自分で走らせる" || bad autorun "merge の後に点検が走っていない"
 grep -q '観測の借りは確かめていない' <<< "$out" && ok unseen "入れ替えの記録が見えない所では、借りを確かめていないと言う（止めない）" || bad unseen "記録が見えないことを言わない"
-[ "$(g merge-base s1 "$FORK")" = "$FORK" ] && ok base "枝は origin/main から切る（canary の MYQM_MAINLINE が立っていても、手元の古い amate/v1 からは切らない）" || bad base "枝が origin/main を含まない"
+[ "$(g merge-base s1 "$FORK")" = "$FORK" ] && ok base "枝は origin/main から切る（canary の MYQM_MAINLINE が立っていても、手元の古い production からは切らない）" || bad base "枝が origin/main を含まない"
 
 printf 'import { test } from "node:test";\nimport assert from "node:assert/strict";\ntest("drops the promise", () => { assert.fail("promise lost"); });\n' > "$W/plugins/web-ui/test/i18n.test.ts"
 cp "$ROOT/deploy/layers/amate/red-rows.ts" "$W/deploy/layers/amate/"

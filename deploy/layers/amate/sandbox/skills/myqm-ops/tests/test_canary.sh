@@ -39,7 +39,7 @@ HTML
 sed 's/function f() { return A; }/function f() { return A;/' "$T/good/index.html" > "$T/bad/index.html"
 
 g() { git -C "$T/repo" -c user.email=t@t -c user.name=t "$@"; }
-g init -q -b amate/v1 .
+g init -q -b production .
 mkdir -p "$T/repo/db/fork" && echo "SELECT 1;" > "$T/repo/db/fork/0001-Base.sql"
 echo a > "$T/repo/a"; g add -A; g commit -qm one
 OLD="$(g rev-parse HEAD)"
@@ -425,11 +425,11 @@ echo
 echo "--watch（番が実際に打つ唯一の道）"
 
 g switch --detach --quiet "$NEW"
-g checkout --quiet -B amate/v1
+g checkout --quiet -B production
 WATCH_REMOTE="$(mktemp -d)"
 git -C "$WATCH_REMOTE" init -q --bare
 g remote add origin "$WATCH_REMOTE" 2>/dev/null || g remote set-url origin "$WATCH_REMOTE"
-g push -q origin amate/v1
+g push -q origin production
 WANT="$(g rev-parse HEAD)"
 [ "$WANT" != "$OLD" ] || { echo "  ✗ **仕込みが崩れた**: 本線と戻り先が同じ commit"; exit 2; }
 mkdir -p "$T/versions/$WANT"; cp "$T/good/index.html" "$T/versions/$WANT/index.html"
@@ -440,7 +440,7 @@ watch_run() {
   printf '#!/bin/bash\nexit 0\n' > "$T/skill/gate.sh"; chmod +x "$T/skill/gate.sh"
   PATH="$T/bin:$PATH" RATCHET_STATE_DIR="$T/state" MYQM_STATE_DIR="$T/watch-state" \
     MYQM_DIR="$T/repo" MYQM_LABEL=fake MYQM_PROMISES="$PORT / html-script" \
-    MYQM_DEADLINE=6 MYQM_GATE_TESTS=x MYQM_MAINLINE=amate/v1 \
+    MYQM_DEADLINE=6 MYQM_GATE_TESTS=x MYQM_MAINLINE=production \
     bash "$T/skill/canary.sh" --watch > "$T/out" 2>&1
 }
 
@@ -485,7 +485,7 @@ g switch --detach --quiet "$OLD"
 echo
 echo "門の木の依存（**動いている木からは借りない**）"
 
-g checkout --quiet -B amate/v1
+g checkout --quiet -B production
 printf '{"n":1}\n' > "$T/repo/package-lock.json"
 mkdir -p "$T/repo/plugins/auth"
 printf '{"n":1}\n' > "$T/repo/plugins/auth/package-lock.json"
@@ -567,7 +567,7 @@ rm -f "$T/bin/npm"
 echo "lock が変わった版に入れ替える（ここまで対照が 1 本も入っていなかった道）"
 
 ODD="plugins/日本 語"
-g checkout --quiet -B amate/v1 "$LOCKED2"
+g checkout --quiet -B production "$LOCKED2"
 printf '{"n":2}\n' > "$T/repo/package-lock.json"
 mkdir -p "$T/repo/$ODD"
 printf '{"n":2}\n' > "$T/repo/$ODD/package-lock.json"
@@ -681,7 +681,7 @@ else
 fi
 says "入れ替えの手順が落ちた" "入れ替えが落ちたことを名指しする"
 
-g checkout --quiet -B amate/v1 "$LOCKED2"
+g checkout --quiet -B production "$LOCKED2"
 g rm -q --cached plugins/auth/package-lock.json; rm -f "$T/repo/plugins/auth/package-lock.json"
 g commit -qm lock-removed
 LOCKED4="$(g rev-parse HEAD)"
@@ -1021,7 +1021,7 @@ for want in host full; do
 done
 
 echo
-echo "Linux（VPS）では門を層の台帳だけに絞り、systemctl で再起動する"
+echo "Linux（VPS）では配備の枝の点検に任せ、依存だけを入れて systemctl で再起動する"
 cat > "$T/bin/systemctl" <<SYSTEMCTL
 #!/bin/bash
 echo "\$*" >> "$T/systemctl.log"; touch "$T/restarted"
@@ -1030,30 +1030,31 @@ SYSTEMCTL
 chmod +x "$T/bin/systemctl"
 g switch --detach --quiet "$LOCKED2"
 mkdir -p "$T/repo/deploy/layers/amate"
-printf '#!/bin/bash\necho ledger >> "$LEDGER_LOG"\nexit "$LEDGER_RC"\n' > "$T/repo/deploy/layers/amate/check-patch-ledger.sh"
 printf '#!/bin/bash\n[ "$1" = restart ] && exec systemctl restart amate@a.service\nexit 2\n' > "$T/repo/deploy/layers/amate/start-all.sh"
-g add -A; g commit -qm ledger; LINUX_NEW="$(g rev-parse HEAD)"
+g add -A; g commit -qm linux; LINUX_NEW="$(g rev-parse HEAD)"
 mkdir -p "$T/versions/$LINUX_NEW"; cp "$T/good/index.html" "$T/versions/$LINUX_NEW/index.html"
 linux_run() {
-  rm -f "$T/restarted" "$T/scopelog" "$T/ledgerlog" "$T/systemctl.log"; rm -rf "$T/canary-state"
+  rm -f "$T/restarted" "$T/scopelog" "$T/systemctl.log"; rm -rf "$T/canary-state"
   g switch --detach --quiet "$LOCKED2"; cp "$T/good/index.html" "$T/live/index.html"
-  env -u RATCHET_STATE_DIR MYQM_GATE_SCOPE=ledger LEDGER_RC="$1" SCOPE_LOG="$T/scopelog" LEDGER_LOG="$T/ledgerlog" NPM_LOG="$T/npmlog" PATH="$T/os/Linux:$T/bin:$PATH" \
+  env -u RATCHET_STATE_DIR MYQM_GATE_SCOPE=branch SCOPE_LOG="$T/scopelog" PATH="$T/os/Linux:$T/bin:$PATH" \
     MYQM_STATE_DIR="$T/canary-state" MYQM_DIR="$T/repo" MYQM_LABEL=amate@a.service \
     MYQM_PROMISES="$PORT / html-script" MYQM_DEADLINE=6 MYQM_GATE_TESTS=x \
     bash "$T/skill/canary.sh" "$LINUX_NEW" > "$T/out" 2>&1
 }
-linux_run 0; rc=$?
-if [ "$rc" = 0 ] && [ -s "$T/ledgerlog" ] && [ ! -e "$T/scopelog" ] && [ "$(g rev-parse HEAD)" = "$LINUX_NEW" ] &&
+g update-ref refs/remotes/origin/main "$LINUX_NEW"
+linux_run; rc=$?
+if [ "$rc" = 0 ] && grep -qF "門の木で 2 本入れた" "$T/out" && [ ! -e "$T/scopelog" ] && [ "$(g rev-parse HEAD)" = "$LINUX_NEW" ] &&
   [ "$(cat "$T/systemctl.log" 2>/dev/null)" = "restart amate@a.service" ]; then
-  printf '  ✓ 門の範囲 ledger では台帳だけを門にし（gate.sh も RATCHET_STATE_DIR も使わない）、置き場の start-all.sh restart で入れ替える\n'
+  printf '  ✓ 門の範囲 branch では依存だけを入れ（gate.sh も RATCHET_STATE_DIR も使わない）、置き場の start-all.sh restart で入れ替える\n'
 else
   printf '  ✗ **Linux の門か再起動が違う** (rc=%s systemctl=%s)\n' "$rc" "$(cat "$T/systemctl.log" 2>/dev/null)"; sed 's/^/      /' "$T/out"; fail=1
 fi
-linux_run 1; rc=$?
-if [ "$rc" = 1 ] && [ ! -e "$T/restarted" ] && [ "$(g rev-parse HEAD)" = "$LOCKED2" ]; then
-  printf '  ✓ 台帳が赤なら、Linux でも動いている木を 1 度も動かさない\n'
+g update-ref refs/remotes/origin/main "$LOCKED2"
+linux_run; rc=$?
+if [ "$rc" != 0 ] && [ ! -e "$T/restarted" ] && [ "$(g rev-parse HEAD)" = "$LOCKED2" ] && [ ! -e "$T/canary-state/failures.log" ]; then
+  printf '  ✓ main の先頭になったことの無い版は、動いている木を動かさず、版の失敗とも記録しない\n'
 else
-  printf '  ✗ **台帳が赤なのに入れ替えた** (rc=%s)\n' "$rc"; sed 's/^/      /' "$T/out"; fail=1
+  printf '  ✗ **main に無い版を入れ替えたか、失敗と記録した** (rc=%s)\n' "$rc"; sed 's/^/      /' "$T/out"; fail=1
 fi
 rm -f "$T/bin/systemctl"
 

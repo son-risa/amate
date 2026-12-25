@@ -282,7 +282,7 @@ test("a red gate leaves the running instance untouched, and a green one swaps it
     execFileSync("git", ["-C", repo, "-c", "user.email=t@t", "-c", "user.name=t", ...args], {
       encoding: "utf8",
     }).trim();
-  git("init", "-q", "-b", "amate/v1", ".");
+  git("init", "-q", "-b", "production", ".");
   writeFileSync(join(repo, "a"), "a");
   git("add", "-A");
   git("commit", "-qm", "one");
