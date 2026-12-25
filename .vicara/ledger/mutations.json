@@ -47202,6 +47202,18 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "event-writes-not-awaited",
+    "file": "src/admin/scoped-event-sink.ts",
+    "find": "Promise.all(pendingWrites);",
+    "replace": "Promise.resolve([]);",
+    "expect_red": ["TST-4112"],
+    "runner": "core:postgres-error-log",
+    "promise": "PRM-1680",
+    "aim": "nothing waits for the records to be written",
+    "why": "the last errors before a restart are missing",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "same-time-events-unordered",
     "file": "src/admin/scoped-event-sink.ts",
     "find": "ORDER BY ts DESC, id DESC",

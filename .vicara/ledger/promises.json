@@ -11982,8 +11982,8 @@
     "settings": []
   },
   "PRM-1680": {
-    "name": "An error record is saved in the database with its time, scope, category, code and message, and with the conversation when there is one. Records are listed newest first, can be narrowed to one scope or one conversation and to a number of records, and can be counted in the same two ways. Once core has waited for its records to be written, another connection reads them too",
-    "ja": "エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、範囲か会話で絞り、件数も限れる。数えるときも、同じ 2 つで絞れる。書き終わるのを本体が待った後は、別の接続からも読める",
+    "name": "An error record is saved in the database with its time, scope, category, code and message, and with the conversation when there is one. Records are listed newest first, can be narrowed to one scope or one conversation and to a number of records, and can be counted for one scope or one conversation. Once core has waited for its records to be written, another connection reads them too",
+    "ja": "エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、1 つの範囲か 1 つの会話に絞れ、件数も限れる。1 つの範囲か 1 つの会話の件数も数えられる。書き終わるのを本体が待った後は、別の接続からも読める",
     "requirement": "REQ-156",
     "origin": "upstream",
     "state": "current",
@@ -12000,8 +12000,8 @@
     "settings": []
   },
   "PRM-1682": {
-    "name": "Core saves in the database both the outside connections it let through and the ones it refused, each with its time, scope, host, port, result and, when they are known, the address connected to and the person. They are listed newest first and can be narrowed to one scope or to those from a given time on",
-    "ja": "本体は、外への通信を、通した物も断った物も、時刻・範囲・相手の名・ポート・結果と、わかるときはつないだ先のアドレスと人を付けて、データベースに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる",
+    "name": "The store of outside connections keeps in the database both the ones that were let through and the ones that were refused, each with its time, scope, host and result and, when the store is given them, the port, the address connected to and the person. They are listed newest first and can be narrowed to one scope or to those from a given time on",
+    "ja": "外への通信の記録の置き場は、通した物も断った物も、時刻・範囲・相手の名・結果を付けて、データベースに残す。ポート・つないだ先のアドレス・人は、渡されたときに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる",
     "requirement": "REQ-156",
     "origin": "upstream",
     "state": "current",
@@ -12009,8 +12009,8 @@
     "settings": []
   },
   "PRM-1683": {
-    "name": "The record core saves of a view of an app has the app, its version, who opened it, how they were let in, the time, the page, the address and the browser. A page longer than 2,048 characters and a browser name longer than 512 are cut there, and a view without a sign-in is saved with no person",
-    "ja": "本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・アドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す",
+    "name": "The record core saves of a view of an app has the app, its version, who opened it, how they were let in, the time, the page, the network address and the browser. A page longer than 2,048 characters and a browser name longer than 512 are cut there, and a view without a sign-in is saved with no person",
+    "ja": "本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・通信元のアドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す",
     "requirement": "REQ-22",
     "origin": "upstream",
     "state": "current",
@@ -12045,8 +12045,8 @@
     "settings": []
   },
   "PRM-1687": {
-    "name": "The portal answers 400 bad_request to a request whose address cannot be read as a URL, and still passes /healthz on to core and gives back its 200",
-    "ja": "portal は、URL として読めないアドレスへの求めに 400 bad_request を返し、/healthz はそのまま本体へ渡して、本体の 200 を返す",
+    "name": "The portal answers 400 bad_request to a request whose address cannot be read as a URL, and still answers /healthz with 200 while core does",
+    "ja": "portal は、URL として読めないアドレスへの求めに 400 bad_request を返す。/healthz には、本体が 200 を返しているあいだは、変わらず 200 を返す",
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
@@ -12063,8 +12063,8 @@
     "settings": []
   },
   "PRM-1689": {
-    "name": "Without a sign-in, /ios answers with a page that opens the iPhone app at the public address set for the deployment, whatever host name the request carries unless it is the host of an app, and that links to the install page when one is set. The page's own script is one its content security policy allows",
-    "ja": "/ios は、サインインなしで、iPhone のアプリをこの配備に決めた公開のアドレスで開く頁を返す。求めに書かれた相手の名が違っても、それがアプリの住所でなければ、このアドレスは変わらない。入れるための頁が決めてあれば、そこへのリンクも出す。頁に入っている script は、その頁の content security policy が許す物",
+    "name": "Without a sign-in, /ios answers with a page that opens the iPhone app at the public address set for the deployment, whatever host name the request carries unless it is in the domain for apps, and that links to the install page when one is set. The page's own script is one its content security policy allows",
+    "ja": "/ios は、サインインなしで、iPhone のアプリをこの配備に決めた公開のアドレスで開く頁を返す。求めに書かれた相手の名が違っても、それがアプリ用のドメインの中の名でなければ、このアドレスは変わらない。入れるための頁が決めてあれば、そこへのリンクも出す。頁に入っている script は、その頁の content security policy が許す物",
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",

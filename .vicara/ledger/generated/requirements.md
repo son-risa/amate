@@ -458,7 +458,7 @@
   - PRM-1458 アプリの手形（handle）を持つ会社のアプリの住所は https://<手形>-<アプリ>.<アプリのドメイン>/ になり、手形の無い会社のアプリは、組織の slug があっても、共有の Web の住所になる。DB は、予約された手形と形の悪い手形を断り、正しい手形を保存する（上流）—— 変異 4 本
     - 検査 TST-3573 `test/tenant-settings.test.ts` `links a company's apps as <handle>-<app> on the apps domain from its handle alone, never its org slug`
     - 検査 TST-3574 `test/tenant-settings.test.ts` `refuses a handle that is malformed, reserved or already another company's`
-  - PRM-1683 本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・アドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す（上流）—— 変異 3 本
+  - PRM-1683 本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・通信元のアドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す（上流）—— 変異 3 本
     - 検査 TST-4115 `test/postgres-app-page-views.test.ts` `pg page-view log stores one row per view with clipped request fields`
   - PRM-1684 ある人がいくつかのアプリを最後にいつ開いたかには、アプリごとに、その人の一番新しい閲覧の時刻を答える。ほかの人の閲覧は数えず、その人の閲覧が無いアプリは答えに入れない（上流）—— 変異 2 本
     - 検査 TST-4115 `test/postgres-app-page-views.test.ts` `pg page-view log stores one row per view with clipped request fields`
@@ -2081,12 +2081,12 @@
   - PRM-1673 本体が文の並びから計算する短い id は、その SHA-256 の値の先頭なので、同じ文の並びからは、前の版と同じ id がいつも出る。同じ文字でも、文の区切り方が違えば、別の id になる（上流）—— 変異 2 本
     - 検査 TST-4100 `test/util-crypto.test.ts` `hashId: byte-identical to every pre-consolidation call-site shape`
     - 検査 TST-4101 `test/util-crypto.test.ts` `hashId: NUL join means part boundaries matter`
-  - PRM-1680 エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、範囲か会話で絞り、件数も限れる。数えるときも、同じ 2 つで絞れる。書き終わるのを本体が待った後は、別の接続からも読める（上流）—— 変異 5 本
+  - PRM-1680 エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、1 つの範囲か 1 つの会話に絞れ、件数も限れる。1 つの範囲か 1 つの会話の件数も数えられる。書き終わるのを本体が待った後は、別の接続からも読める（上流）—— 変異 6 本
     - 検査 TST-4111 `test/postgres-error-log.test.ts` `pg error log: persists events, filters by scope, newest-first, shape-only`
     - 検査 TST-4112 `test/postgres-error-log.test.ts` `pg error log: flush makes writes visible to another process`
   - PRM-1681 時刻が同じエラーの記録は、保存した順の逆に並ぶので、200 件を超えていても、頁ごとに読み進められる（上流）—— 変異 2 本
     - 検査 TST-4113 `test/postgres-error-log.test.ts` `pg error log pages equal-timestamp records deterministically beyond 200`
-  - PRM-1682 本体は、外への通信を、通した物も断った物も、時刻・範囲・相手の名・ポート・結果と、わかるときはつないだ先のアドレスと人を付けて、データベースに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる（上流）—— 変異 3 本
+  - PRM-1682 外への通信の記録の置き場は、通した物も断った物も、時刻・範囲・相手の名・結果を付けて、データベースに残す。ポート・つないだ先のアドレス・人は、渡されたときに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる（上流）—— 変異 3 本
     - 検査 TST-4114 `test/postgres-egress-audit-sink.test.ts` `pg egress-audit sink: persists firewall decisions, filters by scope/source/since, newest-first`
   - **REQ-61 管理者は、誰が・いつ・何をしたかを絞り込んで探し、表計算に書き出せる**（AMATE）
     - 面: `admin-view:audit`、`route:GET /v1/admin/audit`
@@ -2524,12 +2524,12 @@
   - PRM-1686 ブラウザが portal に記憶を忘れるよう求めたとき、その DELETE の本文は、欠けずに本体へ届く。ブラウザが長さを言わずに分けて送ったときも同じ（上流）—— 変異 2 本
     - 検査 TST-4116 `plugins/portal/test/delete-body.test.ts` `forgetting a memory fact reaches core with its body`
     - 検査 TST-4117 `plugins/portal/test/delete-body.test.ts` `a chunked DELETE body reaches core whole`
-  - PRM-1687 portal は、URL として読めないアドレスへの求めに 400 bad_request を返し、/healthz はそのまま本体へ渡して、本体の 200 を返す（上流）—— 変異 2 本
+  - PRM-1687 portal は、URL として読めないアドレスへの求めに 400 bad_request を返す。/healthz には、本体が 200 を返しているあいだは、変わらず 200 を返す（上流）—— 変異 2 本
     - 検査 TST-4118 `plugins/portal/test/malformed-target.test.ts` `a request target that is not a parseable URL gets 400 instead of a server error`
     - 検査 TST-4119 `plugins/portal/test/malformed-target.test.ts` `an ordinary path is still routed after the target check`
   - PRM-1688 サインアウトの後に出る頁には、決めてあるアシスタントの名前と、サインインへのリンクと、港の絵が出る。portal は、その絵をサインインなしで返し、ブラウザや途中の置き場が取っておくことを許す（上流）—— 変異 4 本
     - 検査 TST-4120 `plugins/portal/test/page-scene.test.ts` `portal pages show the desktop harbour scene, served without a session`
-  - PRM-1689 /ios は、サインインなしで、iPhone のアプリをこの配備に決めた公開のアドレスで開く頁を返す。求めに書かれた相手の名が違っても、それがアプリの住所でなければ、このアドレスは変わらない。入れるための頁が決めてあれば、そこへのリンクも出す。頁に入っている script は、その頁の content security policy が許す物（上流）—— 変異 3 本
+  - PRM-1689 /ios は、サインインなしで、iPhone のアプリをこの配備に決めた公開のアドレスで開く頁を返す。求めに書かれた相手の名が違っても、それがアプリ用のドメインの中の名でなければ、このアドレスは変わらない。入れるための頁が決めてあれば、そこへのリンクも出す。頁に入っている script は、その頁の content security policy が許す物（上流）—— 変異 3 本
     - 検査 TST-4121 `plugins/portal/test/ios-link.test.ts` `/ios opens the app at this deployment's public origin without signing in, whatever the Host header`
   - **REQ-158 共通の見た目（テーマ・部品）**（上流）
     - PRM-1308 取り込んだ配色は、背景の暗い端末の配色（試した Solarized Dark）では暗い表示を入れて、その背景と文字の色を --background と --foreground にし、背景を明るい色に替えると暗い表示を切り、light と宣言した VS Code のテーマでは、背景が暗くても暗い表示を切る（AMATE）—— 変異 4 本
