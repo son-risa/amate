@@ -18404,5 +18404,107 @@
     "name": "Slack mention names stay with their tenant; the env bot identity is process-wide",
     "runner": "core:tenant-caches",
     "promises": ["PRM-1879"]
+  },
+  "TST-4391": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "each notebook keeps its own semantic order under one heading, in scope order",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1880"]
+  },
+  "TST-4392": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "provider routing excludes recall-disabled routes and embeds the query once",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1880", "PRM-1883"]
+  },
+  "TST-4393": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "global packing counts source labels, skips oversized rows, deduplicates, and doesn't pad weak facts",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1881"]
+  },
+  "TST-4394": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "many large notebooks still share one 6000 character maximum",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1881"]
+  },
+  "TST-4395": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "a provider block keeps its repeated lines, escapes every line and stays inside the budget",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1882"]
+  },
+  "TST-4396": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "a recall-only provider's block gets one heading and fills the remaining budget",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1882"]
+  },
+  "TST-4397": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "an external block that fills its maxChars is trimmed to the remaining budget, not dropped",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1882"]
+  },
+  "TST-4398": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "candidate routing preserves fail-open/fail-closed providers without embedding their text",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1884"]
+  },
+  "TST-4399": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "facts captured in a session are not recalled or searched back into that session",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1885"]
+  },
+  "TST-4400": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "grep interleaves notebooks and scope-targeted queries can reach later results",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1886"]
+  },
+  "TST-4401": {
+    "file": "test/cross-scope-memory.test.ts",
+    "name": "roomRows pack after base recall unclipped and searchNotebooks reports selected builtin sources",
+    "runner": "core:cross-scope-memory",
+    "promises": ["PRM-1887", "PRM-1888"]
+  },
+  "TST-4402": {
+    "file": "test/dm-room-provenance-pg.test.ts",
+    "name": "DM room sources persist before consumption, restore on fresh-worker resume, and stay exact-turn bounded",
+    "runner": "core:dm-room-provenance-pg",
+    "promises": ["PRM-1889", "PRM-1890"]
+  },
+  "TST-4403": {
+    "file": "test/member-recall-rooms.test.ts",
+    "name": "memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement",
+    "runner": "core:member-recall-rooms",
+    "promises": ["PRM-1891", "PRM-1892", "PRM-1893"]
+  },
+  "TST-4404": {
+    "file": "test/tenant-tables.test.ts",
+    "name": "shows a tenant only its own tenants row and denies the login writes to it",
+    "runner": "core:tenant-tables",
+    "promises": ["PRM-1894"]
+  },
+  "TST-4405": {
+    "file": "test/tenant-tables.test.ts",
+    "name": "keeps two tenants' rows apart under a login that does not own the tables",
+    "runner": "core:tenant-tables",
+    "promises": ["PRM-1832"]
+  },
+  "TST-4406": {
+    "file": "test/tenant-tables.test.ts",
+    "name": "rejects a write into another tenant and a read with no tenant bound",
+    "runner": "core:tenant-tables",
+    "promises": ["PRM-1832", "PRM-1831"]
+  },
+  "TST-4407": {
+    "file": "test/tenant-tables.test.ts",
+    "name": "upserts on tenant-first keys, so the same natural key lives once per tenant",
+    "runner": "core:tenant-tables",
+    "promises": ["PRM-1654"]
   }
 }

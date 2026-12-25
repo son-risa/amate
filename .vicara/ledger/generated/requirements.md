@@ -17,12 +17,12 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 13（上流 9、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 10（上流 3、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 17（上流 10、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 67（上流 28、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 108（上流 63、AMATE 45）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 110（上流 65、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 43（上流 20、AMATE 23）
@@ -1538,6 +1538,24 @@
     - 検査 TST-3572 `test/embedding-models.test.ts` `HTTP embedding selection accepts only known embedding models and survives a new recall`
   - PRM-1818 覚え書きを意味で探し、それがうまくいくとき、AI に示す本人と組織の覚え書きは、本体がその回のためにもう読んだ物から選ぶ。中身のある覚え書き帳を、そのために置き場から読み直さない（上流）—— 変異 1 本
     - 検査 TST-4311 `test/turn-context.test.ts` `semantic recall reuses the turn's memory snapshot instead of reloading notebooks`
+  - PRM-1880 本体が回のために思い出す覚え書きは、ノートごとに 1 つの見出しの下にまとまる。全部が入り切るとき、ノートは本体が渡された順に並ぶ。意味で探せるときは、1 つのノートの中では近い物から並び、探す文を埋め込みモデルへ送るのは、ノートがいくつあっても 1 回（上流）—— 変異 4 本
+    - 検査 TST-4391 `test/cross-scope-memory.test.ts` `each notebook keeps its own semantic order under one heading, in scope order`
+    - 検査 TST-4392 `test/cross-scope-memory.test.ts` `provider routing excludes recall-disabled routes and embeds the query once`
+  - PRM-1881 思い出した覚え書きは、ノートがいくつあっても、もっと長くと頼まれても、見出しを入れて 6,000 字までになる。本体のノートの覚え書きは、入り切らなければ丸ごと外れ、その後の短い物はまだ入れる（上流）—— 変異 3 本
+    - 検査 TST-4393 `test/cross-scope-memory.test.ts` `global packing counts source labels, skips oversized rows, deduplicates, and doesn't pad weak facts`
+    - 検査 TST-4394 `test/cross-scope-memory.test.ts` `many large notebooks still share one 6000 character maximum`
+  - PRM-1882 外の記憶サービスが回のための文をひとかたまりで返すとき、その文はサービスの名が付いた自分の見出しの下に入り、繰り返しの行もそのまま残る。中の、見出しに見える行と閉じるタグは、そう読めない形に変えられる。残りの空きより長ければ、外さずに、入る長さに切る（上流）—— 変異 3 本
+    - 検査 TST-4395 `test/cross-scope-memory.test.ts` `a provider block keeps its repeated lines, escapes every line and stays inside the budget`
+    - 検査 TST-4396 `test/cross-scope-memory.test.ts` `a recall-only provider's block gets one heading and fills the remaining budget`
+    - 検査 TST-4397 `test/cross-scope-memory.test.ts` `an external block that fills its maxChars is trimmed to the remaining budget, not dropped`
+  - PRM-1883 思い出しに使わないと設定した記憶サービスには、本体が回のために覚え書きを思い出すときに尋ねない。ほかのサービスには尋ねる（上流）—— 変異 1 本
+    - 検査 TST-4392 `test/cross-scope-memory.test.ts` `provider routing excludes recall-disabled routes and embeds the query once`
+  - PRM-1884 本体が覚え書きを思い出す間に外の記憶サービスが失敗したとき、そのサービスが「無くても続ける」設定（failOpen）なら、ほかから得た物で思い出しを続ける。そうでなければ、思い出しは失敗になる（上流）—— 変異 2 本
+    - 検査 TST-4398 `test/cross-scope-memory.test.ts` `candidate routing preserves fail-open/fail-closed providers without embedding their text`
+  - PRM-1885 本体のノートの覚え書きのうち、ある会話の中で書き留めた物は、その同じ会話の回では思い出されず、そこからの検索でも見つからない。そのノートを読める別の会話では、どちらでも出る（上流）—— 変異 2 本
+    - 検査 TST-4399 `test/cross-scope-memory.test.ts` `facts captured in a session are not recalled or searched back into that session`
+  - PRM-1886 1 回の検索がいくつものノートを探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。上限の数がノートの数より小さくなければ、当たりの多いノートがほかを押し出すことは無い（上流）—— 変異 1 本
+    - 検査 TST-4400 `test/cross-scope-memory.test.ts` `grep interleaves notebooks and scope-targeted queries can reach later results`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -1928,6 +1946,7 @@
     - 検査 TST-4074 `test/tenant-token.test.ts` `refuses a token for a different tenant than the one bound to the work`
   - PRM-1654 誰が管理者かを並べる・足す・外す操作は、頼まれた組織の分にだけ届く。行の決まりが効かないデータベースのログインを使ったときも同じ（上流）—— 変異 2 本
     - 検査 TST-4075 `test/tenant-token.test.ts` `admin grants stay in their tenant even for a login that bypasses row security`
+    - 検査 TST-4407 `test/tenant-tables.test.ts` `upserts on tenant-first keys, so the same natural key lives once per tenant`
   - PRM-1665 共有した web の会話にいる人の一覧では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す（上流）—— 変異 6 本
     - 検査 TST-4091 `test/person-names.test.ts` `a person's label is their name, then an email, and never a raw sign-in id`
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
@@ -1959,8 +1978,11 @@
   - PRM-1831 組織ごとに分けた表を、行の決まりが効くデータベースのログインで使うとき、どの組織にも結ばれていない仕事が行を読むことも足すことも、データベースが断る（上流）—— 変異 2 本
     - 検査 TST-4332 `test/postgres-tenancy.test.ts` `qm_bound_tenant raises when no tenant is bound and returns the bound one`
     - 検査 TST-4333 `test/postgres-tenancy.test.ts` `the pool binds the current tenant to each query and transaction in one batch`
+    - 検査 TST-4406 `test/tenant-tables.test.ts` `rejects a write into another tenant and a read with no tenant bound`
   - PRM-1832 データベースへの問い合わせも、ひとまとまりの書き込みも、その仕事が結ばれた組織のために動く。2 つの組織の問い合わせが同時に走っても同じ。行の決まりが効くデータベースのログインでは、ある組織の仕事は別の組織の行を変えることも消すこともできず、別の組織の行を足すことは断られる（上流）—— 変異 2 本
     - 検査 TST-4333 `test/postgres-tenancy.test.ts` `the pool binds the current tenant to each query and transaction in one batch`
+    - 検査 TST-4405 `test/tenant-tables.test.ts` `keeps two tenants' rows apart under a login that does not own the tables`
+    - 検査 TST-4406 `test/tenant-tables.test.ts` `rejects a write into another tenant and a read with no tenant bound`
   - PRM-1833 ひとまとまりの書き込みが開いているあいだ、その中の仕事は、別の組織にも、組織なしにも切り替えられない。組織なしで開いた物の中では、組織に切り替えられない。失敗して終わった後は、その中で始まった仕事もまた切り替えられる（上流）—— 変異 4 本
     - 検査 TST-4334 `test/postgres-tenancy.test.ts` `an open transaction refuses work for a different tenant until it has ended`
   - PRM-1834 2 つの組織に同じ id の人がいるとき、それぞれのブラウザには、自分の組織の会話の動きと、自分の組織で届いた便だけが知らされる（上流）—— 変異 2 本
@@ -1992,6 +2014,10 @@
     - 検査 TST-4384 `test/tenant-caches.test.ts` `tenants share one failed anonymous MCP listing, and once a turn's retry succeeds each tenant's next turn has it`
   - PRM-1874 本体が組織のサービスを 1 度調べ終えていて、いくつもの組織でまとめて尋ねる MCP の住所からは道具を取れず、その後つなぎ先も変わっていないとき、その組織の回は、本体に尋ね直させるが、答えは待たない。次の定期の調べまでは、尋ねている間に来た回は、どの組織の回でも、もう 1 回は尋ねさせず、遅れて来た答えも使われる。本体が決まった鍵で使うサービスから道具を取れず、その後つなぎ先も変わっていないときは、次の定期の調べまで、回が来ても尋ね直さない（上流）—— 変異 4 本
     - 検査 TST-4385 `test/tenant-caches.test.ts` `turns never wait on an MCP listing retry, a process keeps one shared retry and its late answer, and other servers get none`
+  - PRM-1893 その人のために思い出せる部屋は、その人の組織の参加者・会話・共有の設定だけで決まる。別の組織に同じ id の記録があっても結果は変わらない。行の決まりが効かないデータベースのログインを使ったときも同じ（上流）—— 変異 3 本
+    - 検査 TST-4403 `test/member-recall-rooms.test.ts` `memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement`
+  - PRM-1894 本体のふだんの仕事のためのデータベースのログインでは、ある組織の仕事は、組織の表のうち自分の行だけが見え、そこに組織を足すことはデータベースが断る（上流）—— 変異 2 本
+    - 検査 TST-4404 `test/tenant-tables.test.ts` `shows a tenant only its own tenants row and denies the login writes to it`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -4271,6 +4297,18 @@
       - 検査 TST-4303 `test/turn-context.test.ts` `one context recalls capped, source-labelled memory and shares authority with reads, search, and files`
     - PRM-1814 本人だけの会話の回の途中で本人が部屋を抜けると、同じ回の中でも、AI はその部屋の覚え書きを探すことも読むこともできなくなる。次の回では、AI に示されることも無い（上流）—— 変異 2 本、升 GRD-2
       - 検査 TST-4304 `test/turn-context.test.ts` `fresh turn re-resolves membership after an earlier successful read`
+    - PRM-1887 本人の覚え書きと一緒に思い出す、部屋の覚え書きと投稿は、丸ごと入るときだけ出る。同じ投稿や覚え書きは 1 回だけ出る。もう選ばれた覚え書きと同じ文の、部屋の覚え書きは外れる（上流）—— 変異 3 本、升 GRD-2
+      - 検査 TST-4401 `test/cross-scope-memory.test.ts` `roomRows pack after base recall unclipped and searchNotebooks reports selected builtin sources`
+    - PRM-1888 検索が本体のノートの覚え書きを返すとき、本体はその覚え書きがどこから来たかを控える。控えるのは、返した当たりに入った覚え書きの分だけ（上流）—— 変異 2 本、升 GRD-2
+      - 検査 TST-4401 `test/cross-scope-memory.test.ts` `roomRows pack after base recall unclipped and searchNotebooks reports selected builtin sources`
+    - PRM-1889 本人だけの会話の回で、部屋の覚え書きが、思い出しか AI の読み取りで AI に示されると、その同じ回で AI がその後に足す・直す覚え書きには、出所の 1 つとしてその部屋が付く。回の終わりの自動の書き留めにも、その部屋が渡る。動かす側が途中で倒れて回がやり直されても同じ。部屋の覚え書きが示されなかった回は、そういう部屋が無い状態で始まる。便が自分で名乗った部屋は採らない（上流）—— 変異 6 本、升 GRD-2
+      - 検査 TST-4402 `test/dm-room-provenance-pg.test.ts` `DM room sources persist before consumption, restore on fresh-worker resume, and stay exact-turn bounded`
+    - PRM-1890 本人だけの会話で AI が足す覚え書きは、本人の外の記憶サービスが書き留めを受けるなら、そこにも送られる。部屋の覚え書きが AI に示された回では、本体のノートにだけ残り、外へは送られない（上流）—— 変異 2 本、升 GRD-2
+      - 検査 TST-4402 `test/dm-room-provenance-pg.test.ts` `DM room sources persist before consumption, restore on fresh-worker resume, and stay exact-turn bounded`
+    - PRM-1891 チャンネルとグループの会話のうち、本人だけの会話で覚え書きと投稿を思い出せるのは、名簿でその人が参加者になっている物だけ。チャットの側で 1 対 1 の会話と印の付いた物は外れ、その部屋の共有の設定が「閉じる」と記録されている物も外れる（上流）—— 変異 5 本、升 GRD-2
+      - 検査 TST-4403 `test/member-recall-rooms.test.ts` `memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement`
+    - PRM-1892 会話が本人だけの会話でないとき、ボットの仕事のとき、ほかの人が参加しているとき、共有されたときは、チャンネルもグループの会話も思い出しの対象にならない。組織の共有の設定が「閉じる」と記録されている間も同じ（上流）—— 変異 5 本、升 GRD-2
+      - 検査 TST-4403 `test/member-recall-rooms.test.ts` `memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-104 AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ**（上流）
     - PRM-186 外の人が入った会話では、AI は AMATE が貯めた Slack の投稿も Slack の履歴も読まずに答え、どの会話でも、AMATE が貯めた投稿を AI が探して返るのは今の会話の投稿だけ（上流）—— 変異 1 本、升 GRD-1・GRD-2
