@@ -15038,5 +15038,295 @@
     "name": "apply refuses while another client is connected; dry run only warns",
     "runner": "core:migrate-principals",
     "promises": ["PRM-1536"]
+  },
+  "TST-3830": {
+    "file": "test/util-bytes.test.ts",
+    "name": "readBoundedText returns the whole body when it fits, across chunk boundaries",
+    "runner": "core:util-bytes",
+    "promises": ["PRM-1537"]
+  },
+  "TST-3831": {
+    "file": "test/util-bytes.test.ts",
+    "name": "readBoundedText refuses a declared oversize body before reading it",
+    "runner": "core:util-bytes",
+    "promises": ["PRM-1537"]
+  },
+  "TST-3832": {
+    "file": "test/util-bytes.test.ts",
+    "name": "readBoundedText stops reading and cancels the stream once it passes the cap",
+    "runner": "core:util-bytes",
+    "promises": ["PRM-1537"]
+  },
+  "TST-3833": {
+    "file": "test/util-shell.test.ts",
+    "name": "shq: plain, embedded-quote, and hostile inputs round-trip through a real shell",
+    "runner": "core:util-shell",
+    "promises": ["PRM-1538"]
+  },
+  "TST-3834": {
+    "file": "test/util-shell.test.ts",
+    "name": "shq: golden form matches the pre-consolidation escaping",
+    "runner": "core:util-shell",
+    "promises": ["PRM-1538"]
+  },
+  "TST-3835": {
+    "file": "test/auto-pilot-scripts.test.ts",
+    "name": "validate-guardrails accepts a grounded rule and prints its memory fact",
+    "runner": "core:auto-pilot-scripts",
+    "promises": ["PRM-1539"]
+  },
+  "TST-3836": {
+    "file": "test/auto-pilot-scripts.test.ts",
+    "name": "validate-guardrails rejects rules that are malformed, repeated or not grounded in files that were read",
+    "runner": "core:auto-pilot-scripts",
+    "promises": ["PRM-1539"]
+  },
+  "TST-3837": {
+    "file": "test/auto-pilot-scripts.test.ts",
+    "name": "validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader",
+    "runner": "core:auto-pilot-scripts",
+    "promises": ["PRM-1539"]
+  },
+  "TST-3838": {
+    "file": "test/auto-pilot-tier.test.ts",
+    "name": "ordinary code and tests reach the tier reviewer; protected paths hold the whole change",
+    "runner": "core:auto-pilot-tier",
+    "promises": ["PRM-1540"]
+  },
+  "TST-3839": {
+    "file": "test/auto-pilot-tier.test.ts",
+    "name": "a rename is judged by both of its paths and a link always needs a human, as git reports them",
+    "runner": "core:auto-pilot-tier",
+    "promises": ["PRM-1540"]
+  },
+  "TST-3840": {
+    "file": "test/ci-watch.test.ts",
+    "name": "pending exit 8 and exit 0 poll until a complete passing snapshot",
+    "runner": "core:ci-watch",
+    "promises": ["PRM-1541"]
+  },
+  "TST-3841": {
+    "file": "test/ci-watch.test.ts",
+    "name": "pending snapshots can replace skipped or cancelled checks before passing",
+    "runner": "core:ci-watch",
+    "promises": ["PRM-1541"]
+  },
+  "TST-3842": {
+    "file": "test/ci-watch.test.ts",
+    "name": "transport errors exhaust the bounded retry budget",
+    "runner": "core:ci-watch",
+    "promises": ["PRM-1541"]
+  },
+  "TST-3843": {
+    "file": "test/ci-watch.test.ts",
+    "name": "real failed checks stop immediately, including mixed pending checks",
+    "runner": "core:ci-watch",
+    "promises": ["PRM-1541"]
+  },
+  "TST-3844": {
+    "file": "test/ci-watch.test.ts",
+    "name": "unknown exit code propagates and valid-looking partial output cannot pass",
+    "runner": "core:ci-watch",
+    "promises": ["PRM-1541"]
+  },
+  "TST-3845": {
+    "file": "test/ci-watch.test.ts",
+    "name": "overall deadline kills a hung gh request",
+    "runner": "core:ci-watch",
+    "promises": ["PRM-1541"]
+  },
+  "TST-3846": {
+    "file": "test/ci-watch.test.ts",
+    "name": "a request timeout retries within the overall deadline",
+    "runner": "core:ci-watch",
+    "promises": ["PRM-1541"]
+  },
+  "TST-3847": {
+    "file": "test/ci-watch.test.ts",
+    "name": "pending sleep and retry backoff cannot exceed the overall deadline",
+    "runner": "core:ci-watch",
+    "promises": ["PRM-1541"]
+  },
+  "TST-3848": {
+    "file": "test/secret-key-migration.test.ts",
+    "name": "rows encrypted under the pre-split signing-secret key still decrypt after CONNECTOR_SECRET_KEY lands",
+    "runner": "core:secret-key-migration",
+    "promises": ["PRM-1542"]
+  },
+  "TST-3849": {
+    "file": "test/secret-key-migration.test.ts",
+    "name": "without the fallback, an old row throws — and a wrong fallback rethrows the primary failure",
+    "runner": "core:secret-key-migration",
+    "promises": ["PRM-1542"]
+  },
+  "TST-3850": {
+    "file": "test/postdeploy-session-command.test.ts",
+    "name": "session command preserves archive then database checks with bounded requests and database operations",
+    "runner": "core:postdeploy-session-command",
+    "promises": ["PRM-1543"]
+  },
+  "TST-3851": {
+    "file": "cli/test/live-session.test.ts",
+    "name": "live session accepts whitespace heartbeats before the final result",
+    "runner": "cli:live-session",
+    "promises": ["PRM-1544"]
+  },
+  "TST-3852": {
+    "file": "cli/test/live-session.test.ts",
+    "name": "live session requires an explicit final success bound to request and deployment",
+    "runner": "cli:live-session",
+    "promises": ["PRM-1544"]
+  },
+  "TST-3853": {
+    "file": "cli/test/live-session.test.ts",
+    "name": "live session never retries an ambiguous, truncated or refused response",
+    "runner": "cli:live-session",
+    "promises": ["PRM-1544"]
+  },
+  "TST-3854": {
+    "file": "cli/test/scope-storage-key.test.ts",
+    "name": "scope storage keys keep their persisted format",
+    "runner": "cli:scope-storage-key",
+    "promises": ["PRM-1545"]
+  },
+  "TST-3855": {
+    "file": "cli/test/combined-services.test.ts",
+    "name": "slack and auth run inside core, so only core and the egress proxy are deployed",
+    "runner": "cli:combined-services",
+    "promises": ["PRM-1546"]
+  },
+  "TST-3856": {
+    "file": "cli/test/combined-services.test.ts",
+    "name": "the broker stays private inside core and keeps its public issuer and callback",
+    "runner": "cli:combined-services",
+    "promises": ["PRM-1546"]
+  },
+  "TST-3857": {
+    "file": "cli/test/combined-services.test.ts",
+    "name": "the broker client secret reaches core under both of its names",
+    "runner": "cli:combined-services",
+    "promises": ["PRM-1546"]
+  },
+  "TST-3858": {
+    "file": "test/security-screener.test.ts",
+    "name": "the security screen proxy sends the neutral classifier contract and maps its scores",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1547"]
+  },
+  "TST-3859": {
+    "file": "test/security-screener.test.ts",
+    "name": "the security screen proxy classifies long input in overlapping bounded windows",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1547"]
+  },
+  "TST-3860": {
+    "file": "test/security-screener.test.ts",
+    "name": "the security screen proxy keeps Unicode chunk boundaries well formed",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1547"]
+  },
+  "TST-3861": {
+    "file": "test/security-screener.test.ts",
+    "name": "the security screen proxy rejects malformed responses and HTTP failures",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1547"]
+  },
+  "TST-3862": {
+    "file": "test/security-screener.test.ts",
+    "name": "the security screen proxy retries throttled requests within its deadline",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1548"]
+  },
+  "TST-3863": {
+    "file": "test/security-screener.test.ts",
+    "name": "the security screen proxy aborts sibling chunks after a terminal failure",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1548"]
+  },
+  "TST-3864": {
+    "file": "test/security-screener.test.ts",
+    "name": "the security screen proxy bounds response size and request time",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1548"]
+  },
+  "TST-3865": {
+    "file": "test/security-screener.test.ts",
+    "name": "the security screen proxy accepts concurrent classifications and rejects oversized work",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1548"]
+  },
+  "TST-3866": {
+    "file": "test/security-screener.test.ts",
+    "name": "observed screening returns immediately and audits each verdict once it settles",
+    "runner": "core:security-screener",
+    "promises": ["PRM-1549"]
+  },
+  "TST-3867": {
+    "file": "plugins/web-ui/test/markdown-sanitize.test.ts",
+    "name": "strips every script-bearing vector marked would otherwise pass through",
+    "runner": "web-ui:markdown-sanitize",
+    "promises": ["PRM-1550"]
+  },
+  "TST-3868": {
+    "file": "plugins/web-ui/test/markdown-sanitize.test.ts",
+    "name": "preserves ordinary links (target=_blank), code fences, and inline PNG images",
+    "runner": "web-ui:markdown-sanitize",
+    "promises": ["PRM-1550"]
+  },
+  "TST-3869": {
+    "file": "plugins/web-ui/test/markdown-sanitize.test.ts",
+    "name": "preserves KaTeX math output (visible render + MathML annotation)",
+    "runner": "web-ui:markdown-sanitize",
+    "promises": ["PRM-1550"]
+  },
+  "TST-3870": {
+    "file": "plugins/web-ui/test/markdown-sanitize.test.ts",
+    "name": "shared Markdown preserves formatting without media or private file links",
+    "runner": "web-ui:markdown-sanitize",
+    "promises": ["PRM-1550"]
+  },
+  "TST-3871": {
+    "file": "plugins/web-ui/test/markdown-sanitize.test.ts",
+    "name": "turns sandbox workspace links into real file-library downloads",
+    "runner": "web-ui:markdown-sanitize",
+    "promises": ["PRM-1550"]
+  },
+  "TST-3872": {
+    "file": "plugins/web-ui/test/playground.test.ts",
+    "name": "playgrounds come only from typed successful tool results",
+    "runner": "web-ui:playground",
+    "promises": ["PRM-1551"]
+  },
+  "TST-3873": {
+    "file": "plugins/web-ui/test/setup-cards.test.ts",
+    "name": "only successful card tool results become setup cards",
+    "runner": "web-ui:setup-cards",
+    "promises": ["PRM-1551"]
+  },
+  "TST-3874": {
+    "file": "test/postgres-hold-bot-loop-ships-migration.test.ts",
+    "name": "0001-mark-earlier-links marks and holds earlier work of linked app sign-ins without re-holding unrelated bot loops",
+    "runner": "core:postgres-hold-bot-loop-ships-migration",
+    "promises": ["PRM-1552"]
+  },
+  "TST-3875": {
+    "file": "test/turns-body-guard.test.ts",
+    "promises": ["PRM-1553"]
+  },
+  "TST-3876": {
+    "file": "test/turns-body-guard.test.ts",
+    "name": "POST /v1/turns drops the core-only systemDisplay mark from an external body",
+    "runner": "core:turns-body-guard",
+    "promises": ["PRM-1553"]
+  },
+  "TST-3877": {
+    "file": "plugins/auth/test/config.test.ts",
+    "promises": ["PRM-1554"]
+  },
+  "TST-3878": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "a NODE_ENV that carries whitespace still counts as production at boot",
+    "runner": "auth:config",
+    "promises": ["PRM-1554"]
   }
 }

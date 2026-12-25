@@ -16,18 +16,18 @@
 - L1 REQ-42 AI と会話する: 区分 15、約束 102（上流 23、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
-- L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 4（上流 4、AMATE 0）
+- L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 7（上流 7、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 29（上流 7、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 45（上流 6、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 54（上流 11、AMATE 43）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 55（上流 11、AMATE 44）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 84（上流 31、AMATE 53）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 16（上流 4、AMATE 12）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 86（上流 33、AMATE 53）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 18（上流 6、AMATE 12）
 
 ## 要件
 
@@ -1290,6 +1290,22 @@
     - 検査 TST-1438 `test/skill-sync-engine.test.ts` `pinned pack: clears a stale updateAvailable when HEAD == pinned commit`
   - PRM-356 パックを扱えるのは管理者だけで、管理者がパックを扱うと、監査の記録に残る（上流）—— 変異 1 本、升 GRD-1・GRD-4
     - 検査 TST-966 `test/skill-packs-routes.test.ts` `skill-pack routes are admin-only and audited`
+  - PRM-1539 自動操縦が覚えようとする決まりは、名指した file を読んでいて、その中に決まりの語があるときだけ受ける。読んでいない file、無い file、repo の外へ出る link を名指す決まり、同じ id の 2 つめの決まり、URL・命令をつなぐ記号・システムの指示に似せた印・「指示を無視せよ」「見直しを飛ばせ」という言葉を含む文は断る（上流）—— 変異 3 本
+    - 検査 TST-3835 `test/auto-pilot-scripts.test.ts` `validate-guardrails accepts a grounded rule and prints its memory fact`
+    - 検査 TST-3836 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects rules that are malformed, repeated or not grounded in files that were read`
+    - 検査 TST-3837 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader`
+  - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。名前の変更は、元の道と新しい道の両方で判じる。シンボリックリンクは必ず人に回す（上流）—— 変異 3 本
+    - 検査 TST-3838 `test/auto-pilot-tier.test.ts` `ordinary code and tests reach the tier reviewer; protected paths hold the whole change`
+    - 検査 TST-3839 `test/auto-pilot-tier.test.ts` `a rename is judged by both of its paths and a link always needs a human, as git reports them`
+  - PRM-1541 CI の見張りは、待ちの点検があるうちは、飛ばされた点検や取り消された点検が並んでいても見続け、全部の点検が通ったら成功と答える。失敗した点検があれば、ほかが待ちでもすぐに終える。つながらない失敗は決まった回数だけ試し直す。知らない終わり方をした返事は、通ったとは数えない。全体の期限が来れば、固まった求めも、待ちも、試し直しも終える（上流）—— 変異 4 本
+    - 検査 TST-3840 `test/ci-watch.test.ts` `pending exit 8 and exit 0 poll until a complete passing snapshot`
+    - 検査 TST-3841 `test/ci-watch.test.ts` `pending snapshots can replace skipped or cancelled checks before passing`
+    - 検査 TST-3842 `test/ci-watch.test.ts` `transport errors exhaust the bounded retry budget`
+    - 検査 TST-3843 `test/ci-watch.test.ts` `real failed checks stop immediately, including mixed pending checks`
+    - 検査 TST-3844 `test/ci-watch.test.ts` `unknown exit code propagates and valid-looking partial output cannot pass`
+    - 検査 TST-3845 `test/ci-watch.test.ts` `overall deadline kills a hung gh request`
+    - 検査 TST-3846 `test/ci-watch.test.ts` `a request timeout retries within the overall deadline`
+    - 検査 TST-3847 `test/ci-watch.test.ts` `pending sleep and retry backoff cannot exceed the overall deadline`
   - **REQ-56 パック（リポジトリから取り込むスキルの束。リポジトリは、git という道具でファイルを版ごとに残す保管所）から作業場に書き出すファイルも、書き換えられたまま作業場に出ない**（AMATE、planned）
   - **REQ-290 スキルのパックの目録を見る・設定を変える・外す・同期するのは管理者だけができ、断られた変更と取り外しはパックを変えない**（上流）
     - PRM-647 登録されたパックの GET /v1/admin/skill-packs/:id/catalog は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返す（AMATE、retired）—— 変異 0 本
@@ -1681,6 +1697,9 @@
       - 検査 TST-3787 `plugins/auth/test/email.test.ts` `the sign-in email carries the link once in both alternatives and never a bare secret`
       - 検査 TST-3788 `plugins/auth/test/email.test.ts` `the link is HTML-escaped so a crafted token cannot break out of the anchor`
       - 検査 TST-3789 `plugins/auth/test/email.test.ts` `the Resend transport reports the provider's message id and surfaces refusals`
+    - PRM-1554 サインインの受付は、NODE_ENV の production の前後に空白や改行が付いていても、本番として扱う。そのため、発行元や戻り先の住所が http のままなら、起動を断る（AMATE）—— 変異 1 本
+      - 検査 TST-3877 `plugins/auth/test/config.test.ts`
+      - 検査 TST-3878 `plugins/auth/test/config.test.ts` `a NODE_ENV that carries whitespace still counts as production at boot`
   - **REQ-215 サインインのメールを SMTP で送る（送り方を SMTP にした配備）**（上流）
     - PRM-450 サインインのメールを SMTP で送るとき、認証プラグインは、設定された送り手・宛先・認証情報で SMTP のやりとり全体を走らせ、自動生成の印を付けたテキストと HTML のマルチパートのメッセージを届ける。件名の CR LF の改行はヘッダーを足せず、断られた宛先や断られた認証情報はエラーとして返り、STARTTLS モードでは、STARTTLS を出さないサーバーに認証情報を送らない（AMATE）—— 変異 5 本
       - 検査 TST-1722 `plugins/auth/test/smtp.test.ts` `the sign-in email is delivered as multipart/alternative over the full SMTP conversation`
@@ -2023,6 +2042,12 @@
     - PRM-1431 `qm check` は、`skills` の項目がディレクトリなら受け入れ、無いか file なら、その項目を名指して断る。（AMATE）—— 変異 3 本
       - 検査 TST-3531 `deploy/layers/amate/test/setting-qm-config-reach.test.ts` `qm check accepts a skills entry that is a directory and refuses one that is missing or a file`
       - 検査 TST-3539 `deploy/layers/amate/test/setting-qm-config-reach.test.ts`
+    - PRM-1545 持ち主ごとの作業場の置き場の名前は、版が変わっても変わらない。ふつうの字だけの番号はそのままの形、ほかの字を含む番号は、番号の全体から計算した短い印を付けた形である（上流）—— 変異 1 本
+      - 検査 TST-3854 `cli/test/scope-storage-key.test.ts` `scope storage keys keep their persisted format`
+    - PRM-1546 Slack とサインインの受付は、別に配備せず、本体の中で動かす。受付の token の口は本体の機械の中の住所のまま、発行元・許しの口・戻り先は公開の住所にする。メールのドメインの制限は両側に渡り、受付の秘密は 2 つの名前で本体に届く（上流）—— 変異 3 本
+      - 検査 TST-3855 `cli/test/combined-services.test.ts` `slack and auth run inside core, so only core and the egress proxy are deployed`
+      - 検査 TST-3856 `cli/test/combined-services.test.ts` `the broker stays private inside core and keeps its public issuer and callback`
+      - 検査 TST-3857 `cli/test/combined-services.test.ts` `the broker client secret reaches core under both of its names`
   - **REQ-154 使われ方の計測（画面と AI の使われ方を、PostHog に送って数える）**（上流）
     - 面: `env:WEB_UI_ANALYTICS`
     - PRM-451 利用の分析の鍵がなければ、core は分析を送らない。鍵があれば、app の公開と人の会話の返信の終わりを、決まったイベントのフィールドの横に会社・人・重複排除の印だけを運び、返信や app の文は載せずに報告し、リダイレクトを断り、送信に失敗しても公開や返信を失敗させず、自動化・AI どうし・停止・未完了・抑止された実行、再試行される失敗、実行がまだ続いているあいだの古いリースでの完了には何も送らない（上流、retired）—— 変異 0 本
@@ -2199,6 +2224,15 @@
   - PRM-1219 /v1/app-return の経路は、state と、同じサイトの道（試した /settings）の returnTo を渡すと、303 で qm://connection/callback へ送り、その state と、returnTo の道に returnTo の composioReturn と求めの status・error を付けた returnTo を渡す（試した token と code は付けない）。returnTo が https://evil.example/ か //evil.example/ のときは 400 を返す（AMATE）—— 変異 4 本
     - 検査 TST-3242 `test/app-return.test.ts` `a finished app sign-in reopens the app with its attempt, context and outcome only`
     - 検査 TST-3243 `test/app-return.test.ts`
+  - PRM-1550 Markdown を画面に出す前に洗う設定は、script の印、出来事で動く属性、javascript の link など、試した仕込み方を取り除き、ふつうの link・コード・埋め込みの画像・数式は残す。共有の写しの設定は、画像と link の行き先も取り除く。作業場の file への link は、file の一覧からのダウンロードに変わる（上流）—— 変異 3 本
+    - 検査 TST-3867 `plugins/web-ui/test/markdown-sanitize.test.ts` `strips every script-bearing vector marked would otherwise pass through`
+    - 検査 TST-3868 `plugins/web-ui/test/markdown-sanitize.test.ts` `preserves ordinary links (target=_blank), code fences, and inline PNG images`
+    - 検査 TST-3869 `plugins/web-ui/test/markdown-sanitize.test.ts` `preserves KaTeX math output (visible render + MathML annotation)`
+    - 検査 TST-3870 `plugins/web-ui/test/markdown-sanitize.test.ts` `shared Markdown preserves formatting without media or private file links`
+    - 検査 TST-3871 `plugins/web-ui/test/markdown-sanitize.test.ts` `turns sandbox workspace links into real file-library downloads`
+  - PRM-1551 会話に出る試し場と設定の札は、それぞれの道具の結果からだけ作る。失敗した結果と、試し場に似せて書いた文からは試し場を出さず、同じ試し場は 1 回だけ出す。知らない種類の結果と、ほかの道具の結果からは札を出さない（上流）—— 変異 2 本
+    - 検査 TST-3872 `plugins/web-ui/test/playground.test.ts` `playgrounds come only from typed successful tool results`
+    - 検査 TST-3873 `plugins/web-ui/test/setup-cards.test.ts` `only successful card tool results become setup cards`
   - **REQ-158 共通の見た目（テーマ・部品）**（上流）
     - PRM-1308 取り込んだ配色は、背景の暗い端末の配色（試した Solarized Dark）では暗い表示を入れて、その背景と文字の色を --background と --foreground にし、背景を明るい色に替えると暗い表示を切り、light と宣言した VS Code のテーマでは、背景が暗くても暗い表示を切る（AMATE）—— 変異 4 本
       - 検査 TST-3369 `plugins/web-ui/test/theme-import.test.ts` `a dark terminal palette turns dark mode on; a light one turns it off`
@@ -2716,6 +2750,9 @@
       - 検査 TST-3820 `test/turns-body-guard.test.ts` `POST /v1/turns strips redeliveryKey: an external body cannot borrow Slack's redelivery namespace`
       - 検査 TST-3821 `test/turns-body-guard.test.ts` `POST /v1/turns rejects a client idempotencyKey in the reserved slack: namespace`
       - 検査 TST-3822 `test/turns-body-guard.test.ts` `POST /v1/turns drops a caller-supplied surface origin`
+    - PRM-1553 外から届いた会話の求めが、自分の文に「システムが書いた」という印を付けても、印は外す。求めは受け付け、見せる文はそのまま残す（AMATE）—— 変異 1 本、升 GRD-1
+      - 検査 TST-3875 `test/turns-body-guard.test.ts`
+      - 検査 TST-3876 `test/turns-body-guard.test.ts` `POST /v1/turns drops the core-only systemDisplay mark from an external body`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-111 外した人（退職した人など）は、社内の人として扱われない**（上流）
     - PRM-199 外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま（上流）—— 変異 1 本、升 GRD-1
@@ -3659,6 +3696,9 @@
       - 検査 TST-498 `test/connector-client-store.test.ts` `BYO record wins over env; the secret is encrypted at rest and never echoed`
     - PRM-120 管理者が止めた組織の接続は、新しくつなぐのに使えない（上流）—— 変異 1 本、升 GRD-1・GRD-5
       - 検査 TST-499 `test/connector-client-store.test.ts` `a disabled org connector is refused (grays out the app grid)`
+    - PRM-1542 暗号の鍵を分ける前に保存した接続の秘密は、前の鍵を控えに残しておけば、新しい鍵に替えた後も読める。控えが無いときと、控えが違う鍵のときは、読むのに失敗する（上流）—— 変異 1 本、升 GRD-5
+      - 検査 TST-3848 `test/secret-key-migration.test.ts` `rows encrypted under the pre-split signing-secret key still decrypt after CONNECTOR_SECRET_KEY lands`
+      - 検査 TST-3849 `test/secret-key-migration.test.ts` `without the fallback, an old row throws — and a wrong fallback rethrows the primary failure`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-94 作業場に渡した鍵は、渡した命令だけが使い、作業場の中と処理の一覧に残らない**（上流）
     - PRM-162 命令に渡した鍵は、作業場の中にファイルとして残らず、処理の一覧と記録には伏せて出て、裏で動く処理を起こすときの設定には、今の回の環境変数を足さない（上流）—— 変異 1 本、升 GRD-1・GRD-5
@@ -3819,6 +3859,12 @@
       - 検査 TST-1423 `plugins/portal/test/router.test.ts`
       - 検査 TST-3469 `plugins/portal/test/router.test.ts` `healthz is unauthenticated`
       - 検査 TST-3470 `plugins/auth/test/flow.test.ts` `discovery, JWKS, and health answer without credentials`
+    - PRM-1543 入れ替えの後の会話の点検は、試しの会話をしまってから DB を確かめ、どの求めにも DB の操作にも時間の上限を付ける。DB に壊れた索引があれば失敗し、そのときも DB の接続を閉じる（上流）—— 変異 2 本、升 GRD-6
+      - 検査 TST-3850 `test/postdeploy-session-command.test.ts` `session command preserves archive then database checks with bounded requests and database operations`
+    - PRM-1544 配備の道具が本物の会話で行う点検は、最後の返事が成功と言い、頼んだ番号と配備の番号が同じときだけ合格にする。その前に届く空白は受ける。あいまいな返事、途中で切れた返事、断りの返事は、頼み直さずに失敗とし、その文にサーバの文や Bearer の鍵を出さない（上流）—— 変異 2 本、升 GRD-6
+      - 検査 TST-3851 `cli/test/live-session.test.ts` `live session accepts whitespace heartbeats before the final result`
+      - 検査 TST-3852 `cli/test/live-session.test.ts` `live session requires an explicit final success bound to request and deployment`
+      - 検査 TST-3853 `cli/test/live-session.test.ts` `live session never retries an ambiguous, truncated or refused response`
 
 ## 升 GRD-7 に移した要件
 
@@ -4288,6 +4334,25 @@
       - 検査 TST-3791 `test/audience-floor.test.ts` `audienceEgressFloor combines single-principal scopes and narrows multi-principal reaches`
       - 検査 TST-3792 `test/audience-floor.test.ts` `audienceEgressFloor preserves restrictions across unrestricted, wildcard, and disjoint audiences`
       - 検査 TST-3793 `test/egress-proxy-config.test.ts` `the egress data plane dials only the address vetted by authorization`
+    - PRM-1537 大きさの上限を付けて読む外からの返事は、上限に収まれば、途中でどう切れて届いても全部読める。上限より大きいと名乗る返事は断り、届く途中で上限を越えた返事は、断って流れを取り消す（上流）—— 変異 2 本、升 GRD-10
+      - 検査 TST-3830 `test/util-bytes.test.ts` `readBoundedText returns the whole body when it fits, across chunk boundaries`
+      - 検査 TST-3831 `test/util-bytes.test.ts` `readBoundedText refuses a declared oversize body before reading it`
+      - 検査 TST-3832 `test/util-bytes.test.ts` `readBoundedText stops reading and cancels the stream once it passes the cap`
+    - PRM-1538 命令の文に引用符で包んで入れた文字は、そのまま命令に届く。試した場合では、一重の引用符、命令を差し込む記号、区切りの記号、改行、空の文字が、入れたとおりに出てくる（上流）—— 変異 1 本、升 GRD-10
+      - 検査 TST-3833 `test/util-shell.test.ts` `shq: plain, embedded-quote, and hostile inputs round-trip through a real shell`
+      - 検査 TST-3834 `test/util-shell.test.ts` `shq: golden form matches the pre-consolidation escaping`
+    - PRM-1547 外の選別の係が返した点が、しきい値以上なら危ない文として扱い、下なら扱わない。長い文は、少しずつ重ねて分けて送り、字の途中では切らない。形の崩れた返事と HTTP の失敗は、通ったとせずに失敗とする（上流）—— 変異 3 本、升 GRD-10
+      - 検査 TST-3858 `test/security-screener.test.ts` `the security screen proxy sends the neutral classifier contract and maps its scores`
+      - 検査 TST-3859 `test/security-screener.test.ts` `the security screen proxy classifies long input in overlapping bounded windows`
+      - 検査 TST-3860 `test/security-screener.test.ts` `the security screen proxy keeps Unicode chunk boundaries well formed`
+      - 検査 TST-3861 `test/security-screener.test.ts` `the security screen proxy rejects malformed responses and HTTP failures`
+    - PRM-1548 外の選別の係への求めは、決まった枠の中で終わる。混んでいると断られたら期限の中で試し直し、1 つの部分がだめと決まれば文全体の失敗とする。大きさの上限を越える返事と文は断り、時間を過ぎた求めは終える（上流）—— 変異 2 本、升 GRD-10
+      - 検査 TST-3862 `test/security-screener.test.ts` `the security screen proxy retries throttled requests within its deadline`
+      - 検査 TST-3863 `test/security-screener.test.ts` `the security screen proxy aborts sibling chunks after a terminal failure`
+      - 検査 TST-3864 `test/security-screener.test.ts` `the security screen proxy bounds response size and request time`
+      - 検査 TST-3865 `test/security-screener.test.ts` `the security screen proxy accepts concurrent classifications and rejects oversized work`
+    - PRM-1549 選別を「見るだけ」にすると、文はすぐに通り、判定は届いた時に監査の記録に残る。止めるはずだった文は、止めるはずだったと記録する（上流）—— 変異 1 本、升 GRD-10
+      - 検査 TST-3866 `test/security-screener.test.ts` `observed screening returns immediately and audits each verdict once it settles`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10
@@ -4492,6 +4557,8 @@
       - 検査 TST-3827 `test/migrate-principals.test.ts` `kv re-run after a crash between insert and delete cleans up the redundant old row`
       - 検査 TST-3828 `test/migrate-principals.test.ts` `kv pass streams in batches — rows beyond one batch are all re-keyed`
       - 検査 TST-3829 `test/migrate-principals.test.ts` `apply refuses while another client is connected; dry run only warns`
+    - PRM-1552 アプリのサインインが前に作った仕事に印を付ける DB の移行は、後でアプリに結ばれた名前で作ったループを、アプリの物と印し、自動の出荷を止めて待たせ、出荷の許しをシステムの名で取り消す。もともとアプリの物と印のあるループの自動の出荷は、そのまま残す（上流）—— 変異 0 本
+      - 検査 TST-3874 `test/postgres-hold-bot-loop-ships-migration.test.ts` `0001-mark-earlier-links marks and holds earlier work of linked app sign-ins without re-holding unrelated bot loops`
   - **REQ-34 core の変更はパッチが持つ**（AMATE）
   - **REQ-35 上流の取り込み**（AMATE）
     - PRM-26 sync.sh --check は、その同期で上流が足したか変えたすべてのテストファイルを動かす（AMATE）—— 変異 10 本

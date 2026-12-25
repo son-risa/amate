@@ -10690,5 +10690,168 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1537": {
+    "name": "A web reply read under a size limit comes back whole when it fits, however it was cut on the way; a reply that declares a larger size is refused, and one that grows past the limit while arriving is refused and its stream cancelled",
+    "ja": "大きさの上限を付けて読む外からの返事は、上限に収まれば、途中でどう切れて届いても全部読める。上限より大きいと名乗る返事は断り、届く途中で上限を越えた返事は、断って流れを取り消す",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1538": {
+    "name": "Text quoted into a shell command reaches the command unchanged: in the tried cases, single quotes, command substitutions, separators, a newline and empty text all come out as they went in",
+    "ja": "命令の文に引用符で包んで入れた文字は、そのまま命令に届く。試した場合では、一重の引用符、命令を差し込む記号、区切りの記号、改行、空の文字が、入れたとおりに出てくる",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1539": {
+    "name": "A rule the auto-pilot wants to remember is accepted only when the files it names were read and hold its keywords. A rule that names an unread file, a missing file or a link out of the repository, a second rule with the same id, and text with a URL, a shell pipeline, imitation system markup, or words telling the reader to ignore instructions or skip review are refused",
+    "ja": "自動操縦が覚えようとする決まりは、名指した file を読んでいて、その中に決まりの語があるときだけ受ける。読んでいない file、無い file、repo の外へ出る link を名指す決まり、同じ id の 2 つめの決まり、URL・命令をつなぐ記号・システムの指示に似せた印・「指示を無視せよ」「見直しを飛ばせ」という言葉を含む文は断る",
+    "requirement": "REQ-47",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1540": {
+    "name": "An auto-pilot change that touches one protected path goes to a person as a whole, even when its other files are ordinary; a rename is judged by both its old and new path, and a symbolic link always goes to a person",
+    "ja": "自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。名前の変更は、元の道と新しい道の両方で判じる。シンボリックリンクは必ず人に回す",
+    "requirement": "REQ-47",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1541": {
+    "name": "The CI watcher keeps polling while a check is pending, even beside a skipped or cancelled one, and reports success once every check has passed. A failed check ends the watch at once, even with others pending. Connection failures are retried a limited number of times, a reply that came with an unknown exit code is never taken as a pass, and the overall deadline ends a hung request, a wait and a retry alike",
+    "ja": "CI の見張りは、待ちの点検があるうちは、飛ばされた点検や取り消された点検が並んでいても見続け、全部の点検が通ったら成功と答える。失敗した点検があれば、ほかが待ちでもすぐに終える。つながらない失敗は決まった回数だけ試し直す。知らない終わり方をした返事は、通ったとは数えない。全体の期限が来れば、固まった求めも、待ちも、試し直しも終える",
+    "requirement": "REQ-47",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1542": {
+    "name": "Connector secrets saved before the encryption key was split off can still be read under the new key while the old key is kept as a fallback; with no fallback, or a wrong one, reading fails",
+    "ja": "暗号の鍵を分ける前に保存した接続の秘密は、前の鍵を控えに残しておけば、新しい鍵に替えた後も読める。控えが無いときと、控えが違う鍵のときは、読むのに失敗する",
+    "requirement": "REQ-76",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1543": {
+    "name": "The conversation check run after a deployment archives its trial conversation before it checks the database, puts a time limit on every request and database operation, fails when the database has an invalid index, and closes its database connection even then",
+    "ja": "入れ替えの後の会話の点検は、試しの会話をしまってから DB を確かめ、どの求めにも DB の操作にも時間の上限を付ける。DB に壊れた索引があれば失敗し、そのときも DB の接続を閉じる",
+    "requirement": "REQ-139",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1544": {
+    "name": "The deployment tool's live conversation check passes only on a final reply that says success and names the same request and the same deployment. Blank heartbeats before it are accepted. An ambiguous, cut-off or refused reply fails without a second request, and the error does not show the server's own message or a bearer token",
+    "ja": "配備の道具が本物の会話で行う点検は、最後の返事が成功と言い、頼んだ番号と配備の番号が同じときだけ合格にする。その前に届く空白は受ける。あいまいな返事、途中で切れた返事、断りの返事は、頼み直さずに失敗とし、その文にサーバの文や Bearer の鍵を出さない",
+    "requirement": "REQ-139",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1545": {
+    "name": "The name under which an owner's stored workspace is kept does not change between versions: a plain id keeps its plain form, and an id with other characters carries a short mark computed from the whole id",
+    "ja": "持ち主ごとの作業場の置き場の名前は、版が変わっても変わらない。ふつうの字だけの番号はそのままの形、ほかの字を含む番号は、番号の全体から計算した短い印を付けた形である",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1546": {
+    "name": "Slack and the sign-in service are deployed inside the core rather than on their own. The sign-in service's token address stays on the core's own machine while its issuer, authorize and callback addresses are public, an email-domain limit reaches both sides, and its client secret reaches the core under both names",
+    "ja": "Slack とサインインの受付は、別に配備せず、本体の中で動かす。受付の token の口は本体の機械の中の住所のまま、発行元・許しの口・戻り先は公開の住所にする。メールのドメインの制限は両側に渡り、受付の秘密は 2 つの名前で本体に届く",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1547": {
+    "name": "The outside classifier's score decides whether text is dangerous: at or above its threshold the text is treated strictly, below it not. Long text is sent in overlapping pieces, cut without breaking a character. A malformed reply and an HTTP failure are errors, not a pass",
+    "ja": "外の選別の係が返した点が、しきい値以上なら危ない文として扱い、下なら扱わない。長い文は、少しずつ重ねて分けて送り、字の途中では切らない。形の崩れた返事と HTTP の失敗は、通ったとせずに失敗とする",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-418"],
+    "settings": []
+  },
+  "PRM-1548": {
+    "name": "A request to the outside classifier stays within bounds: a throttled one is tried again within the deadline, a final failure of one piece is the failure of the whole text, a reply or a text over the size limit is refused, and a request that outlives its time is ended",
+    "ja": "外の選別の係への求めは、決まった枠の中で終わる。混んでいると断られたら期限の中で試し直し、1 つの部分がだめと決まれば文全体の失敗とする。大きさの上限を越える返事と文は断り、時間を過ぎた求めは終える",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-418"],
+    "settings": []
+  },
+  "PRM-1549": {
+    "name": "When screening is set to observe only, the text passes at once, and the verdict is written to the audit record when it arrives: text that would have been stopped is recorded as such",
+    "ja": "選別を「見るだけ」にすると、文はすぐに通り、判定は届いた時に監査の記録に残る。止めるはずだった文は、止めるはずだったと記録する",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-418"],
+    "settings": []
+  },
+  "PRM-1550": {
+    "name": "The settings that clean Markdown for display remove the tried ways of carrying a script, such as script tags, event attributes and javascript links, and keep ordinary links, code, inline images and formulas. The settings for a shared copy also remove images and every link address, and a link to a workspace file becomes a file-library download",
+    "ja": "Markdown を画面に出す前に洗う設定は、script の印、出来事で動く属性、javascript の link など、試した仕込み方を取り除き、ふつうの link・コード・埋め込みの画像・数式は残す。共有の写しの設定は、画像と link の行き先も取り除く。作業場の file への link は、file の一覧からのダウンロードに変わる",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1551": {
+    "name": "Playgrounds and setup cards in a conversation come only from results of their own tool: a failed result and text that imitates a playground show none, a repeated playground shows once, and a card result of an unknown kind or from another tool shows no card",
+    "ja": "会話に出る試し場と設定の札は、それぞれの道具の結果からだけ作る。失敗した結果と、試し場に似せて書いた文からは試し場を出さず、同じ試し場は 1 回だけ出す。知らない種類の結果と、ほかの道具の結果からは札を出さない",
+    "requirement": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1552": {
+    "name": "The database move that marks earlier work of app sign-ins handles a loop made under a name later linked to an app: it marks the loop as an app's, holds its automatic shipping, and revokes its shipping grant in the system's name. A loop that was already marked as an app's keeps its automatic shipping",
+    "ja": "アプリのサインインが前に作った仕事に印を付ける DB の移行は、後でアプリに結ばれた名前で作ったループを、アプリの物と印し、自動の出荷を止めて待たせ、出荷の許しをシステムの名で取り消す。もともとアプリの物と印のあるループの自動の出荷は、そのまま残す",
+    "requirement": "REQ-32",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "no_target": "移行 0001 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、自動の出荷を止める所を外した壊し方と、取り消した名を外した壊し方のどちらでも、TST-3874 の表明が赤になる"
+  },
+  "PRM-1553": {
+    "name": "A turn request from outside cannot mark its own message as one the system wrote: the mark is dropped, and the message is accepted with its display text kept",
+    "ja": "外から届いた会話の求めが、自分の文に「システムが書いた」という印を付けても、印は外す。求めは受け付け、見せる文はそのまま残す",
+    "requirement": "REQ-110",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1554": {
+    "name": "The sign-in service still counts as production when NODE_ENV carries a space or a newline around the word, so it refuses to start with an issuer or callback address that is plain http",
+    "ja": "サインインの受付は、NODE_ENV の production の前後に空白や改行が付いていても、本番として扱う。そのため、発行元や戻り先の住所が http のままなら、起動を断る",
+    "requirement": "REQ-210",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
