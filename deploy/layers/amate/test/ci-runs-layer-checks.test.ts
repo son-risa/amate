@@ -1,0 +1,209 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parse } from "yaml";
+import { inheritedEnv } from "./fixture.ts";
+
+const REPO = join(import.meta.dirname, "..", "..", "..", "..");
+const WORKFLOW = readFileSync(join(REPO, ".github", "workflows", "cicd.yml"), "utf8");
+const CHECK_ALL = readFileSync(join(REPO, "deploy", "layers", "amate", "check-all.sh"), "utf8");
+
+function jobBody(name: string): string {
+  const start = WORKFLOW.indexOf(`\n  ${name}:`);
+  assert.notEqual(start, -1, `cicd.yml no longer has a ${name} job`);
+  const next = WORKFLOW.slice(start + 1).search(/\n {2}(?![ #-])\S/);
+  return next === -1 ? WORKFLOW.slice(start) : WORKFLOW.slice(start, start + 1 + next);
+}
+
+function layerGatesStep(name: string): Record<string, unknown> {
+  const { jobs } = parse(WORKFLOW) as { jobs: Record<string, { steps: Array<Record<string, unknown>> }> };
+  const step = jobs["layer-gates"]!.steps.find((s) => s.name === name);
+  assert.ok(step, `layer-gates no longer has the step "${name}"`);
+  return step;
+}
+
+function layerGatesJob(): string {
+  return jobBody("layer-gates");
+}
+
+const LOCAL_ONLY = [
+  {
+    what: "層の typecheck",
+    local: /npx tsc -p deploy\/layers\/amate\/tsconfig\.json --noEmit/,
+    why: "根の tsconfig が層を include しない",
+  },
+  {
+    what: "層の lint",
+    local: /npx eslint --no-ignore deploy\/layers\/amate/,
+    why: "根の eslint が deploy\\/layers\\/ を ignores に持つ",
+  },
+];
+
+test("every layer check that check-all.sh runs, CI runs too", () => {
+  const job = layerGatesJob();
+  for (const { what, local, why } of LOCAL_ONLY) {
+    assert.match(CHECK_ALL, local, `check-all.sh no longer runs ${what}`);
+    assert.match(job, local, `CI's layer-gates does not run ${what}, and no other job can: ${why}`);
+  }
+});
+
+test("check-all.sh builds the CLI before it judges the stack contracts, as CI does", () => {
+  assert.match(
+    jobBody("cli"),
+    /working-directory: cli\n\s+run: npm run build/,
+    "CI no longer builds the CLI package, so this gate is copying a step that is gone; find where the build moved and move the gate with it",
+  );
+  const build = CHECK_ALL.indexOf("npm --prefix cli run build");
+  assert.notEqual(
+    build,
+    -1,
+    "check-all.sh no longer builds the CLI. @yc-software/qm/contract resolves to cli/dist, a tree that has never built has none, and then every version the gate judges fails for a reason that is not about that version",
+  );
+  const contract = CHECK_ALL.indexOf("npm run typecheck:contract");
+  assert.notEqual(contract, -1, "check-all.sh no longer typechecks the stack contracts");
+  assert.ok(
+    build < contract,
+    "check-all.sh builds the CLI after it typechecks the contract, so the first run in a tree without cli/dist still fails",
+  );
+});
+
+test("the reason these need their own CI step still holds", () => {
+  const eslintConfig = readFileSync(join(REPO, "eslint.config.mjs"), "utf8");
+  assert.match(
+    eslintConfig,
+    /"deploy\/layers\/"/,
+    "the root eslint config no longer ignores the layer; rewrite the README's reason, then judge whether the step is still needed",
+  );
+  const rootTsconfig = readFileSync(join(REPO, "tsconfig.json"), "utf8");
+  const reaches = [...rootTsconfig.matchAll(/"(?:include|files)"\s*:\s*\[([^\]]*)\]/g)].map((m) => m[1]!);
+  assert.notEqual(
+    reaches.length,
+    0,
+    "the root tsconfig names neither include nor files, so it compiles the layer too; rewrite the README's reason, then judge whether the step is still needed",
+  );
+  assert.ok(
+    !reaches.some((entry) => entry.includes("deploy/layers")),
+    "the root tsconfig now compiles the layer; rewrite the README's reason, then judge whether the step is still needed",
+  );
+});
+
+test("the layer's own tests run from the repo root, where its relative paths resolve", () => {
+  const job = layerGatesJob();
+  assert.match(job, /node --test (?:--test-concurrency=\d+ )?"deploy\/layers\/amate\/test\/\*\.test\.ts"/);
+  assert.doesNotMatch(
+    job,
+    /cd deploy\/layers/,
+    "a step that changes into the layer breaks expose.sh's repo-relative path",
+  );
+});
+
+function indentedUnder(body: string, key: RegExp): string | undefined {
+  const head = key.exec(body);
+  if (!head) return undefined;
+  const depth = head[1]!.length;
+  const block: string[] = [];
+  for (const line of body
+    .slice(head.index + head[0].length)
+    .split("\n")
+    .slice(1)) {
+    if (line.trim() === "") continue;
+    if (line.length - line.trimStart().length <= depth) break;
+    block.push(line);
+  }
+  return block.join("\n");
+}
+
+function draftConditions(body: string): string[] {
+  const lines = body.slice(body.indexOf("\njobs:")).split("\n");
+  const conditions: string[] = [];
+  for (let at = 0; at < lines.length; at += 1) {
+    const head = /^([ \t]+)if:(.*)$/.exec(lines[at]!);
+    if (!head) continue;
+    const depth = head[1]!.length;
+    const value = [head[2]!];
+    for (let next = at + 1; next < lines.length; next += 1) {
+      const line = lines[next]!;
+      if (line.trim() === "") continue;
+      if (line.length - line.trimStart().length <= depth) break;
+      value.push(line);
+    }
+    conditions.push(value.join("\n"));
+  }
+  return conditions.filter((value) => value.includes("pull_request.draft"));
+}
+
+function triggersThatCarryTypes(body: string): Array<{ key: string; types: string | undefined }> {
+  const on = body.slice(body.indexOf("\non:"), body.indexOf("\njobs:"));
+  return ["pull_request", "pull_request_target"]
+    .map((key) => ({ key, types: indentedUnder(on, new RegExp(`^([ \\t]+)${key}:[ \\t]*$`, "m")) }))
+    .filter(({ key }) => new RegExp(`(^|\\s)${key}\\b`).test(on));
+}
+
+test("a job held back on drafts runs when the pull request becomes ready, so holding back is not never running", () => {
+  const dir = join(REPO, ".github", "workflows");
+  const held = readdirSync(dir)
+    .filter((name) => /\.ya?ml$/.test(name))
+    .map((name) => ({ name, body: readFileSync(join(dir, name), "utf8") }))
+    .filter(({ body }) => draftConditions(body).length);
+  assert.ok(held.length, "no workflow holds a job back on drafts, so this gate is watching nothing");
+  for (const { name, body } of held) {
+    const triggers = triggersThatCarryTypes(body);
+    assert.ok(
+      triggers.length,
+      `${name} holds a job back while the pull request is a draft but names no pull request trigger at all, so nothing there can carry the types that bring the job back`,
+    );
+    for (const { key, types } of triggers)
+      assert.ok(
+        types !== undefined && types.includes("ready_for_review"),
+        `${name} holds a job back while the pull request is a draft but its ${key} trigger does not listen for ready_for_review, so the job never runs for a branch that was opened as a draft and merged without another push`,
+      );
+  }
+});
+
+test("layer-gates counts the requirement rows nothing covers into the summary, one row per list, without failing the job", () => {
+  const step = layerGatesStep("Count the requirement rows nothing covers, into the summary");
+  assert.equal(step["continue-on-error"], true, "the count is only reported; it must not turn the job red");
+  assert.equal(typeof step.run, "string", "the counting step has no run");
+  const dir = mkdtempSync(join(tmpdir(), "layer-summary-"));
+  try {
+    const summary = join(dir, "summary.md");
+    execFileSync("bash", ["-c", step.run as string], {
+      cwd: REPO,
+      env: { ...inheritedEnv(), GITHUB_STEP_SUMMARY: summary },
+    });
+    const rows = readFileSync(summary, "utf8")
+      .split("\n")
+      .filter((line) => /^\| (?!7 覧|---)[^|]+ \| \d+ \| \d+ \| \d+ \| \d+ \| \d+ \| \d+ \|$/.test(line))
+      .map((line) => line.split("|")[1]!.trim());
+    const lists = (
+      JSON.parse(readFileSync(join(REPO, "deploy/layers/amate/six-lists/links/links.json"), "utf8")) as {
+        lists: Array<{ name: string }>;
+      }
+    ).lists.map(({ name }) => name);
+    assert.equal(lists.length, 7, "links.json no longer names the seven lists");
+    assert.deepEqual(rows, lists);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("layer-gates compares the change with its first parent and finds no new requirement hole on this tree", () => {
+  const step = layerGatesStep("Fail when this change opens a requirement hole its base did not have");
+  const dir = mkdtempSync(join(tmpdir(), "layer-holes-"));
+  try {
+    execFileSync("git", ["clone", "-q", "--shared", REPO, join(dir, "repo")]);
+    symlinkSync(join(REPO, "node_modules"), join(dir, "repo", "node_modules"));
+    cpSync(join(REPO, ".generated"), join(dir, "repo", ".generated"), { recursive: true });
+    const out = execFileSync("bash", ["-c", step.run as string], {
+      cwd: join(dir, "repo"),
+      env: { ...inheritedEnv(), RUNNER_TEMP: dir },
+      encoding: "utf8",
+    });
+    assert.match(out, /新しい要件の穴は無い/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
