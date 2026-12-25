@@ -13800,8 +13800,8 @@
     "settings": []
   },
   "PRM-1882": {
-    "name": "When an outside memory service gives its text for a turn as one piece, the text stands under a heading of its own with the name of the service, and its repeated lines stay. Lines in it that look like a heading, and closing tags, are changed so that they no longer read as one. When it is longer than the room that is left, it is cut to fit and not left out",
-    "ja": "外の記憶サービスが回のための文をひとかたまりで返すとき、その文はサービスの名が付いた自分の見出しの下に入り、繰り返しの行もそのまま残る。中の、見出しに見える行と閉じるタグは、そう読めない形に変えられる。残りの空きより長ければ、外さずに、入る長さに切る",
+    "name": "When an outside memory service gives its text for a turn as one piece, the text stands under a heading of its own with the name of the service, and its repeated lines stay. Lines in it that look like a heading, and closing tags, are changed so that they no longer read as one. When it is longer than the space that is left, it is cut to fit, as long as the heading and some of the text still have a place",
+    "ja": "外の記憶サービスが回のための文をひとかたまりで返すとき、その文はサービスの名が付いた自分の見出しの下に入り、繰り返しの行もそのまま残る。中の、見出しに見える行と閉じるタグは、そう読めない形に変えられる。残りの空きより長ければ、見出しと文の一部が入る空きがある限り、入る長さに切る",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -13827,8 +13827,8 @@
     "settings": []
   },
   "PRM-1885": {
-    "name": "A note in core's own notebooks that was taken in a conversation is not recalled for the turns of that same conversation, and a search made from it does not find that note. In another conversation that may read the notebook, both do",
-    "ja": "本体のノートの覚え書きのうち、ある会話の中で書き留めた物は、その同じ会話の回では思い出されず、そこからの検索でも見つからない。そのノートを読める別の会話では、どちらでも出る",
+    "name": "A note in core's own notebooks that was taken in a turn of a conversation is not recalled for the turns of that same conversation, and a search made from it does not find that note. In another conversation that may read the notebook, both do",
+    "ja": "本体のノートの覚え書きのうち、ある会話の回の中で書き留めた物は、その同じ会話の回では思い出されず、そこからの検索でも見つからない。そのノートを読める別の会話では、どちらでも出る",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -13836,8 +13836,8 @@
     "settings": []
   },
   "PRM-1886": {
-    "name": "When one search goes over several notebooks, the first hit of each notebook comes before the second hit of any of them, so a notebook with many hits does not push the others out as long as the limit is no smaller than the number of notebooks",
-    "ja": "1 回の検索がいくつものノートを探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。上限の数がノートの数より小さくなければ、当たりの多いノートがほかを押し出すことは無い",
+    "name": "When one search goes over several of core's own notebooks, those of the rooms someone is in aside, the first hit of each notebook comes before the second hit of any of them",
+    "ja": "1 回の検索が、本体のノートをいくつも探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。本人が居る部屋のノートは別",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -13854,8 +13854,8 @@
     "settings": []
   },
   "PRM-1888": {
-    "name": "When a search gives notes of core's own notebooks, core takes down the places those notes came from, and only for the notes that are among the hits given back",
-    "ja": "検索が本体のノートの覚え書きを返すとき、本体はその覚え書きがどこから来たかを控える。控えるのは、返した当たりに入った覚え書きの分だけ",
+    "name": "When a search in someone's own direct chat gives notes of core's own notebooks, core takes down the rooms those notes came from, and only for the notes that are among the hits given back",
+    "ja": "本人だけの会話での検索が、本体のノートの覚え書きを返すとき、本体はその覚え書きがどの部屋から来たかを控える。控えるのは、返した当たりに入った覚え書きの分だけ",
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
@@ -13890,8 +13890,8 @@
     "settings": []
   },
   "PRM-1892": {
-    "name": "No channel or group chat is recalled for a conversation that is not the person's own direct chat, that is a bot's work, that has someone else as a participant, or that has been shared. None is either while the organization's sharing setting is stored as isolated",
-    "ja": "会話が本人だけの会話でないとき、ボットの仕事のとき、ほかの人が参加しているとき、共有されたときは、チャンネルもグループの会話も思い出しの対象にならない。組織の共有の設定が「閉じる」と記録されている間も同じ",
+    "name": "That someone is in a channel or group chat does not by itself bring its notes and posts into a conversation that is not that person's own direct chat, that is a bot's work, that has someone else as a participant, or that has been shared. Nor does it while the organization's sharing setting is stored as isolated",
+    "ja": "誰かがチャンネルやグループの会話に居ることだけでは、その覚え書きと投稿は、本人だけの会話でない会話、ボットの仕事の会話、ほかの人が参加している会話、共有された会話には入らない。組織の共有の設定が「閉じる」と記録されている間も入らない",
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",

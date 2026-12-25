@@ -54524,8 +54524,8 @@
   {
     "id": "read-room-not-counted",
     "file": "src/resolution/turn-context.ts",
-    "find": "for (const source of [scope, ...sources]) if (isRecallRoom(source)) shownRoomSources.add(source);",
-    "replace": "for (const source of sources) if (!isRecallRoom(scope)) shownRoomSources.add(source);",
+    "find": "for (const row of rows) remember(row.scope, row.sources);",
+    "replace": "",
     "expect_red": ["TST-4402"],
     "runner": "core:dm-room-provenance-pg",
     "promise": "PRM-1889",

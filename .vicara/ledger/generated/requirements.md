@@ -1544,7 +1544,7 @@
   - PRM-1881 思い出した覚え書きは、ノートがいくつあっても、もっと長くと頼まれても、見出しを入れて 6,000 字までになる。本体のノートの覚え書きは、入り切らなければ丸ごと外れ、その後の短い物はまだ入れる（上流）—— 変異 3 本
     - 検査 TST-4393 `test/cross-scope-memory.test.ts` `global packing counts source labels, skips oversized rows, deduplicates, and doesn't pad weak facts`
     - 検査 TST-4394 `test/cross-scope-memory.test.ts` `many large notebooks still share one 6000 character maximum`
-  - PRM-1882 外の記憶サービスが回のための文をひとかたまりで返すとき、その文はサービスの名が付いた自分の見出しの下に入り、繰り返しの行もそのまま残る。中の、見出しに見える行と閉じるタグは、そう読めない形に変えられる。残りの空きより長ければ、外さずに、入る長さに切る（上流）—— 変異 3 本
+  - PRM-1882 外の記憶サービスが回のための文をひとかたまりで返すとき、その文はサービスの名が付いた自分の見出しの下に入り、繰り返しの行もそのまま残る。中の、見出しに見える行と閉じるタグは、そう読めない形に変えられる。残りの空きより長ければ、見出しと文の一部が入る空きがある限り、入る長さに切る（上流）—— 変異 3 本
     - 検査 TST-4395 `test/cross-scope-memory.test.ts` `a provider block keeps its repeated lines, escapes every line and stays inside the budget`
     - 検査 TST-4396 `test/cross-scope-memory.test.ts` `a recall-only provider's block gets one heading and fills the remaining budget`
     - 検査 TST-4397 `test/cross-scope-memory.test.ts` `an external block that fills its maxChars is trimmed to the remaining budget, not dropped`
@@ -1552,9 +1552,9 @@
     - 検査 TST-4392 `test/cross-scope-memory.test.ts` `provider routing excludes recall-disabled routes and embeds the query once`
   - PRM-1884 本体が覚え書きを思い出す間に外の記憶サービスが失敗したとき、そのサービスが「無くても続ける」設定（failOpen）なら、ほかから得た物で思い出しを続ける。そうでなければ、思い出しは失敗になる（上流）—— 変異 2 本
     - 検査 TST-4398 `test/cross-scope-memory.test.ts` `candidate routing preserves fail-open/fail-closed providers without embedding their text`
-  - PRM-1885 本体のノートの覚え書きのうち、ある会話の中で書き留めた物は、その同じ会話の回では思い出されず、そこからの検索でも見つからない。そのノートを読める別の会話では、どちらでも出る（上流）—— 変異 2 本
+  - PRM-1885 本体のノートの覚え書きのうち、ある会話の回の中で書き留めた物は、その同じ会話の回では思い出されず、そこからの検索でも見つからない。そのノートを読める別の会話では、どちらでも出る（上流）—— 変異 2 本
     - 検査 TST-4399 `test/cross-scope-memory.test.ts` `facts captured in a session are not recalled or searched back into that session`
-  - PRM-1886 1 回の検索がいくつものノートを探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。上限の数がノートの数より小さくなければ、当たりの多いノートがほかを押し出すことは無い（上流）—— 変異 1 本
+  - PRM-1886 1 回の検索が、本体のノートをいくつも探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。本人が居る部屋のノートは別（上流）—— 変異 1 本
     - 検査 TST-4400 `test/cross-scope-memory.test.ts` `grep interleaves notebooks and scope-targeted queries can reach later results`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
@@ -4299,7 +4299,7 @@
       - 検査 TST-4304 `test/turn-context.test.ts` `fresh turn re-resolves membership after an earlier successful read`
     - PRM-1887 本人の覚え書きと一緒に思い出す、部屋の覚え書きと投稿は、丸ごと入るときだけ出る。同じ投稿や覚え書きは 1 回だけ出る。もう選ばれた覚え書きと同じ文の、部屋の覚え書きは外れる（上流）—— 変異 3 本、升 GRD-2
       - 検査 TST-4401 `test/cross-scope-memory.test.ts` `roomRows pack after base recall unclipped and searchNotebooks reports selected builtin sources`
-    - PRM-1888 検索が本体のノートの覚え書きを返すとき、本体はその覚え書きがどこから来たかを控える。控えるのは、返した当たりに入った覚え書きの分だけ（上流）—— 変異 2 本、升 GRD-2
+    - PRM-1888 本人だけの会話での検索が、本体のノートの覚え書きを返すとき、本体はその覚え書きがどの部屋から来たかを控える。控えるのは、返した当たりに入った覚え書きの分だけ（上流）—— 変異 2 本、升 GRD-2
       - 検査 TST-4401 `test/cross-scope-memory.test.ts` `roomRows pack after base recall unclipped and searchNotebooks reports selected builtin sources`
     - PRM-1889 本人だけの会話の回で、部屋の覚え書きが、思い出しか AI の読み取りで AI に示されると、その同じ回で AI がその後に足す・直す覚え書きには、出所の 1 つとしてその部屋が付く。回の終わりの自動の書き留めにも、その部屋が渡る。動かす側が途中で倒れて回がやり直されても同じ。部屋の覚え書きが示されなかった回は、そういう部屋が無い状態で始まる。便が自分で名乗った部屋は採らない（上流）—— 変異 6 本、升 GRD-2
       - 検査 TST-4402 `test/dm-room-provenance-pg.test.ts` `DM room sources persist before consumption, restore on fresh-worker resume, and stay exact-turn bounded`
@@ -4307,7 +4307,7 @@
       - 検査 TST-4402 `test/dm-room-provenance-pg.test.ts` `DM room sources persist before consumption, restore on fresh-worker resume, and stay exact-turn bounded`
     - PRM-1891 チャンネルとグループの会話のうち、本人だけの会話で覚え書きと投稿を思い出せるのは、名簿でその人が参加者になっている物だけ。チャットの側で 1 対 1 の会話と印の付いた物は外れ、その部屋の共有の設定が「閉じる」と記録されている物も外れる（上流）—— 変異 5 本、升 GRD-2
       - 検査 TST-4403 `test/member-recall-rooms.test.ts` `memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement`
-    - PRM-1892 会話が本人だけの会話でないとき、ボットの仕事のとき、ほかの人が参加しているとき、共有されたときは、チャンネルもグループの会話も思い出しの対象にならない。組織の共有の設定が「閉じる」と記録されている間も同じ（上流）—— 変異 5 本、升 GRD-2
+    - PRM-1892 誰かがチャンネルやグループの会話に居ることだけでは、その覚え書きと投稿は、本人だけの会話でない会話、ボットの仕事の会話、ほかの人が参加している会話、共有された会話には入らない。組織の共有の設定が「閉じる」と記録されている間も入らない（上流）—— 変異 5 本、升 GRD-2
       - 検査 TST-4403 `test/member-recall-rooms.test.ts` `memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-104 AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ**（上流）
