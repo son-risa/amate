@@ -3,12 +3,12 @@
  "repo": "son-risa/amate",
  "counts": {
   "promises": {
-   "active": 898,
+   "active": 991,
    "retired": 109
   },
-  "tests": 1944,
-  "mutations": 2654,
-  "requirementDetails": 898,
+  "tests": 2435,
+  "mutations": 3449,
+  "requirementDetails": 991,
   "nonfunctional": 0,
   "routes": 471,
   "lists": [
@@ -55,6 +55,48 @@
    "state": "active",
    "en": "A route that changes state writes an audit row, or waits on the list that only shrinks",
    "ja": "状態を変える route は監査の行を書くか、減る一方の一覧に載って待つ"
+  },
+  {
+   "id": "PRM-2",
+   "state": "active",
+   "en": "An owner's decision on a credential ask leaves one audit row naming them",
+   "ja": "認証情報の頼みに対する持ち主の決めは、その人の名を入れた監査の行を 1 つ残す"
+  },
+  {
+   "id": "PRM-3",
+   "state": "active",
+   "en": "Every route says who may call it, and a named audience is one capability-token.ts exports",
+   "ja": "すべての route は呼べる相手を示し、名指しした相手は capability-token.ts が出しているものである"
+  },
+  {
+   "id": "PRM-4",
+   "state": "active",
+   "en": "In each recorded file, the writes the vocabulary matches do not fall below the table's count for any action",
+   "ja": "記録した各ファイルで、語彙に当たる書き込みの数は、どの操作でも表の数を下回らない"
+  },
+  {
+   "id": "PRM-5",
+   "state": "active",
+   "en": "A migration checksum the tree has pinned is never edited, only added to",
+   "ja": "木が固定した migration の checksum は書き換えず、足すだけにする"
+  },
+  {
+   "id": "PRM-7",
+   "state": "active",
+   "en": "A template never leaves a closing tag open across a line break",
+   "ja": "テンプレートは、閉じタグを改行をまたいで開いたままにしない"
+  },
+  {
+   "id": "PRM-8",
+   "state": "active",
+   "en": "Shipped source carries no Japanese outside the catalogs",
+   "ja": "出荷するソースには、カタログの外に日本語を含めない"
+  },
+  {
+   "id": "PRM-9",
+   "state": "active",
+   "en": "The apps-domain promises this layer made are still in the tree",
+   "ja": "この層が約束した apps 領域の約束は、木にまだ残っている"
   },
   {
    "id": "PRM-10",
@@ -147,6 +189,54 @@
    "ja": "管理者が書くすべての状態行は翻訳されている"
   },
   {
+   "id": "PRM-25",
+   "state": "active",
+   "en": "At login AMATE waits for Postgres and Docker, and a hung Docker cannot hold it",
+   "ja": "ログイン時に AMATE は Postgres と Docker を待ち、固まった Docker に止められない"
+  },
+  {
+   "id": "PRM-26",
+   "state": "active",
+   "en": "sync.sh --check runs every test file upstream added or changed in the sync",
+   "ja": "sync.sh --check は、その同期で上流が足したか変えたすべてのテストファイルを動かす"
+  },
+  {
+   "id": "PRM-27",
+   "state": "active",
+   "en": "The mutation table does not rot before a runner reads it",
+   "ja": "変異表は、runner が読むより前に腐らない"
+  },
+  {
+   "id": "PRM-28",
+   "state": "active",
+   "en": "An optional dependency the wiring leaves out is a listed decision, and the list only shrinks",
+   "ja": "配線が省く任意の依存は、一覧に載った決めであり、その一覧は減る一方である"
+  },
+  {
+   "id": "PRM-29",
+   "state": "active",
+   "en": "A swap leaves an observation owed, and the next canary run names it",
+   "ja": "入れ替えは未観測の項目を残し、次のカナリア実行がそれを名指す"
+  },
+  {
+   "id": "PRM-30",
+   "state": "active",
+   "en": "sync.sh names an owed observation, and does not start a sync on top of it",
+   "ja": "sync.sh は未観測の項目を名指し、その上に同期を始めない"
+  },
+  {
+   "id": "PRM-31",
+   "state": "active",
+   "en": "Surface upstream added that no gate walks is red unless acknowledged for this sync only",
+   "ja": "上流が足した、どの門も歩かない面は、この同期に限って確認済みとしない限り赤になる"
+  },
+  {
+   "id": "PRM-32",
+   "state": "active",
+   "en": "sync.sh --check fails on unwatched new surface",
+   "ja": "sync.sh --check は、見張りのない新しい面で失敗する"
+  },
+  {
    "id": "PRM-33",
    "state": "active",
    "en": "Copy the reader sees goes through `t()`, and a floor moves down only with a stated reason",
@@ -183,6 +273,12 @@
    "ja": "文面の製品名は、ブランド名の表示に従う"
   },
   {
+   "id": "PRM-39",
+   "state": "active",
+   "en": "A translation is looked up when the screen renders",
+   "ja": "翻訳は、画面を描画するときに引く"
+  },
+  {
    "id": "PRM-40",
    "state": "active",
    "en": "The web UI catalog is read safely",
@@ -201,6 +297,12 @@
    "ja": "ポータルの理由の走査には盲点がない"
   },
   {
+   "id": "PRM-43",
+   "state": "active",
+   "en": "Copy core hands the operator has an entry or a recorded exemption",
+   "ja": "core が運用者に渡す文面は、項目があるか、記録した免除がある"
+  },
+  {
    "id": "PRM-44",
    "state": "active",
    "en": "Operator data the admin renders stays untranslated",
@@ -211,6 +313,54 @@
    "state": "active",
    "en": "Copy the admin renders is translated or on the recorded English list",
    "ja": "管理画面が描画する文面は、翻訳されているか、記録した英語の一覧に載っている"
+  },
+  {
+   "id": "PRM-46",
+   "state": "active",
+   "en": "myqm-ops sync self-test promises hold (merge, check, markers, conflicts, the named tests exist)",
+   "ja": "myqm-ops の sync 自己試験の約束が成り立つ（merge、check、印、衝突、名指しの試験が在る）"
+  },
+  {
+   "id": "PRM-47",
+   "state": "active",
+   "en": "myqm-ops gate self-test promises hold (only a fully green check-all passes; a refused run stays rc=3)",
+   "ja": "myqm-ops の gate 自己試験の約束が成り立つ（完全に緑の check-all だけが通り、断られた実行は rc=3 のまま）"
+  },
+  {
+   "id": "PRM-49",
+   "state": "active",
+   "en": "myqm-ops upstream-changes self-test promises hold (new routes and surfaces are found with the commit that added them)",
+   "ja": "myqm-ops の upstream-changes 自己試験の約束が成り立つ（新しい route と面が、それを足した commit つきで見つかる）"
+  },
+  {
+   "id": "PRM-50",
+   "state": "active",
+   "en": "myqm-ops feature-list self-test promises hold (every commit is placed once and every new surface and route is touched)",
+   "ja": "myqm-ops の feature-list 自己試験の約束が成り立つ（すべての commit が 1 度だけ置かれ、新しい面と route がすべて触れられる）"
+  },
+  {
+   "id": "PRM-51",
+   "state": "active",
+   "en": "myqm-ops canary self-test promises hold (a red gate or a dead surface never leaves production on the new version)",
+   "ja": "myqm-ops の canary 自己試験の約束が成り立つ（赤い門や死んだ面があれば、本番が新しい版のまま残らない）"
+  },
+  {
+   "id": "PRM-52",
+   "state": "active",
+   "en": "myqm-ops observe self-test promises hold (an owed observation is named until one is recorded for that sha)",
+   "ja": "myqm-ops の observe 自己試験の約束が成り立つ（未観測の項目は、その sha の記録が 1 つ付くまで名指される）"
+  },
+  {
+   "id": "PRM-53",
+   "state": "active",
+   "en": "myqm-ops preflight self-test promises hold (a missing tool, version or place fails before a step runs)",
+   "ja": "myqm-ops の preflight 自己試験の約束が成り立つ（足りない道具・版・場所は、手順を動かす前に失敗する）"
+  },
+  {
+   "id": "PRM-54",
+   "state": "active",
+   "en": "myqm-ops visible-english self-test promises hold (untranslated English is counted, names are not)",
+   "ja": "myqm-ops の visible-english 自己試験の約束が成り立つ（未翻訳の英語は数え、名前は数えない）"
   },
   {
    "id": "PRM-55",
@@ -241,6 +391,12 @@
    "state": "active",
    "en": "A Gmail item that was replied to outside the inbox is closed",
    "ja": "受信箱の外で返信した Gmail の項目は閉じる"
+  },
+  {
+   "id": "PRM-60",
+   "state": "active",
+   "en": "The requirement tree and the promise map are generated from the JSON ledger, never edited by hand",
+   "ja": "要件の木と約束の地図は JSON の台帳から生成し、手で編集しない"
   },
   {
    "id": "PRM-61",
@@ -1659,6 +1815,12 @@
    "ja": "エージェントは、メールブローカー経由で人の Outlook の予定表に届く。その人の予定表と共有された予定表を読み、その人自身の予定表に予定を足し、その人が主催する予定を変える"
   },
   {
+   "id": "PRM-308",
+   "state": "active",
+   "en": "myqm-ops upstream-issues self-test promises hold (the issues changed since the last read are listed with what changed and a safety mark, and the read mark moves only when asked after a good read)",
+   "ja": "myqm-ops の upstream-issues 自己試験の約束が成り立つ（前回読んでから変わった issue が、変わった内容と安全の印つきで並び、読んだ印は、良い読みの後に求めたときだけ動く）"
+  },
+  {
    "id": "PRM-309",
    "state": "active",
    "en": "The agent sends an inbox item only from that item's own conversation, which only the person opens (by writing to it or pressing one of its actions) and which later turns resumed from it continue; a send from a scheduled sync or from another item's conversation is refused and recorded, and the person's own press still sends",
@@ -1749,6 +1911,12 @@
    "ja": "送信済みメールから開いた会話は、その人自身のメッセージで終わるので、受信箱の同期で返信済みとして閉じられない。返信が送られると閉じ、送信済みメールから開き直すと、閉じていたものが開き直る"
   },
   {
+   "id": "PRM-324",
+   "state": "active",
+   "en": "Every surface the catalog counts (routes, tools and their actions, screens, environment variables, connections, triggers, sweepers, plugins) is named by a current requirement or waits on the unbound list, a name that left the catalog is red, and a walk that loses its anchor fails instead of counting zero",
+   "ja": "カタログが数えるすべての面（route、道具とその操作、画面、環境変数、接続、トリガー、見回り、プラグイン）は、現行の要件で名指されるか、未結合の一覧で待つ。カタログから消えた名前は赤になり、足場を失った歩きは、0 と数えずに失敗する"
+  },
+  {
    "id": "PRM-330",
    "state": "active",
    "en": "The inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, sending the person's Slack token on each request; any other redirect is refused without asking the host it points to",
@@ -1815,10 +1983,40 @@
    "ja": "元の版を追いかけるパックは、元の版が進んだときだけ取り込み直し、版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す"
   },
   {
+   "id": "PRM-343",
+   "state": "active",
+   "en": "Every grid in the grid ledger says what each verdict means and holds a cell for every column of every row, a row drawn from the business tree names a current node outside the cross-cutting chapters, every cell's evidence is a line range inside its file at the commit the table was read at, in a file the tree still tracks, and every promise it names is current, a `許` or `断` cell is backed by a file:line or a promise and a `働き無し` cell by one of those or a reason word, the `未確かめ` cells and the surfaces a business node names but no grid row names, derived from the grids and the requirements, are never more than the mainline's derived the same way, so a cell stops being unsettled only by a backed verdict and a surface only when a grid row names it or no business node names it any more, and no cell the mainline holds disappears",
+   "ja": "升の台帳のすべての升は、各判定が何を意味するかを述べ、すべての行のすべての欄にセルを持つ。事業の木から引いた行は、横断の章の外にある現行の節を名指す。すべてのセルの根拠は、木がまだ追う file の中の、表を読んだ commit での行の範囲であり、それが名指すすべての約束は現行である。許か断のセルは file:line か約束に、働き無しのセルはそのどちらかか理由の語に裏づけられる。升と要件から導いた、未確かめのセルと、事業の節が名指すが升の行は名指さない面は、本線が同じ形で導くものを超えない。したがって、セルが未確定でなくなるのは裏づけのある判定によるときだけで、面が外れるのは、升の行がそれを名指すか、どの事業の節ももうそれを名指さないときだけである。本線が持つセルは 1 つも消えない"
+  },
+  {
    "id": "PRM-344",
    "state": "active",
    "en": "A model from a provider an admin adds with the OpenAI Chat Completions protocol is sent no store field, in its request and in the pi runtime's model list, while the built-in OpenAI provider and a provider added with the OpenAI Responses protocol are still sent store false",
    "ja": "管理者が OpenAI Chat Completions プロトコルで足した提供元のモデルには、その求めにも pi 実行時のモデル一覧にも store フィールドを送らず、組み込みの OpenAI 提供元と OpenAI Responses プロトコルで足した提供元には、引き続き store false を送る"
+  },
+  {
+   "id": "PRM-345",
+   "state": "active",
+   "en": "A surface is bound to a node of the business tree, never to a requirement that lives in a grid or the layer, and a grid row names, by the operation it holds, only surfaces a current business node names, each once",
+   "ja": "面は事業の木の節に結ばれ、升や層に置かれた要件には結ばれず、升の行は、持つ操作によって、現行の事業の節が名指す面だけを、それぞれ 1 度ずつ名指す"
+  },
+  {
+   "id": "PRM-346",
+   "state": "active",
+   "en": "Every requirement sits in the business tree, in a grid grids.json holds, or in the layer, a business node hangs only from a business node and a layer rule only from a layer rule, and the grids a promise belongs to are the grid its requirement lives in and every grid whose cells cite it, each one grids.json holds",
+   "ja": "すべての要件は、事業の木か、grids.json が持つ升か、層のどれかに置かれ、事業の節は事業の節の下にだけ、層の決まりは層の決まりの下にだけ掛かり、約束が属する升は、その要件が置かれた升と、その約束を引くセルを持つすべての升（それぞれ grids.json が持つもの）である"
+  },
+  {
+   "id": "PRM-347",
+   "state": "active",
+   "en": "No knob a parent shell set for the myqm-ops scripts or their self-tests (any MYQM_ name, and every other name they read with a default except the machine's own) reaches a child the layer tests start, and every child a layer test starts other than git gets an environment the test chose, so a canary retried with MYQM_RETRY=1 runs the same self-tests as a first try",
+   "ja": "myqm-ops の script やその自己試験のために親の殻が設定した摘み（MYQM_ で始まる名と、機械固有のものを除き既定値つきで読むほかのすべての名）は、層の試験が起こす子に届かず、層の試験が起こす git 以外のすべての子は、試験が選んだ環境を得るので、MYQM_RETRY=1 でやり直したカナリアは、最初の試みと同じ自己試験を走らせる"
+  },
+  {
+   "id": "PRM-348",
+   "state": "active",
+   "en": "A reason word stands in for a file:line or a promise behind a `働き無し` cell only as the reason that the column's party cannot exist yet because it is not built, so every other `働き無し` cell is backed by a file:line or a promise or stays `未確かめ`; the surfaces a grid row names that no business node under the row's own node names, derived for each row and surface from the grids and the requirements, are never more than the mainline's, and such a row and surface at the mainline leave only when the row comes to name the surface from a node a business node naming it sits under, when the row stops naming the surface while another grid row still names it, or when no business node names the surface any more, never by the row losing its node or by moving up to an ancestor of its mainline node; and a read of a mainline file tells a file the commit lacks from a git that failed by git's exit status, not its wording, so these gates hold in any locale",
+   "ja": "働き無しのセルで file:line や約束の代わりに理由の語を置けるのは、欄の当事者がまだ存在しえない「作る前」のときだけで、それ以外の働き無しのセルはすべて、file:line か約束に裏づけられるか、未確かめのままである。升の行が名指す面のうち、その行自身の節の下のどの事業の節も名指さないものは、行と面ごとに升と要件から導き、本線のものを超えない。本線にあるそのような行と面が外れるのは、行がその面を、それを名指す事業の節が下に付く節から名指すようになったとき、別の升の行がまだその面を名指すあいだに行がその面を名指さなくなったとき、どの事業の節ももうその面を名指さないときだけで、行が節を失うことや本線の節の祖先へ上がることでは外れない。本線のファイルの読みは、commit に無いファイルと、失敗した git とを、git の終了状態で見分け、その文言では見分けないので、これらの門はどの locale でも成り立つ"
   },
   {
    "id": "PRM-349",
@@ -1911,6 +2109,24 @@
    "ja": "命令の承認の頼みは、本人向けの知らせの列に積むのに失敗しても頼みは残って見回りが積み直し、見回りを繰り返しても列の行は 1 つのまま"
   },
   {
+   "id": "PRM-364",
+   "state": "active",
+   "en": "Every pair of a promise and a grid derived from the mainline's ledger is derived here too, and a pair leaves only when its promise is no longer current or its grid leaves the ledger",
+   "ja": "本線の台帳から導かれる約束と升のすべての組は、ここでも導かれ、組が消えるのは、その約束が現行でなくなるか、その升が台帳から消えるときだけである"
+  },
+  {
+   "id": "PRM-365",
+   "state": "active",
+   "en": "Every outbound mouth (the hosts the source calls, the packages it depends on, the binaries it starts) is counted as a surface and named by a business node, apart from documentation hosts and development dependencies, and the ones whose target the walk cannot read are reported as a number",
+   "ja": "すべての外向きの口（ソースが呼ぶ host、依存するパッケージ、起こすバイナリ）は、文書の host と開発用の依存を除き、面として数えられ、事業の節に名指され、歩きが宛先を読めないものは数として報告される"
+  },
+  {
+   "id": "PRM-366",
+   "state": "active",
+   "en": "Every header that carries identity (a credential header, or an x- header named for who, where or whose signature) is counted as a surface wherever the source reads, writes or strips it, and named by a business node, and the header reads and writes whose name the walk cannot read are reported as a number",
+   "ja": "身元を運ぶすべてのヘッダー（認証情報のヘッダー、または誰・どこ・誰の署名かを表す x- ヘッダー）は、ソースが読む・書く・外すどこでも面として数えられ、事業の節に名指され、歩きが名前を読めないヘッダーの読み書きは数として報告される"
+  },
+  {
    "id": "PRM-367",
    "state": "active",
    "en": "A credential with a daily request cap is never relayed upstream past its cap, whether the call comes through the JSON broker or the git broker; a call over the cap is refused with 429 and recorded as denied in the usage record and the audit log",
@@ -1935,6 +2151,30 @@
    "ja": "開けないアプリの画面は見つからない旨だけを出し、権限の札と稼働中の版の行を出さない"
   },
   {
+   "id": "PRM-373",
+   "state": "active",
+   "en": "A grid cell whose verdict or behaviour turns on a knob says so in branches: every branch but the last names in when only knobs the catalog counts (an environment variable, a feature flag, an admin setting, a posture, a user's own setting), each with one string value that knob can take and any surface it names one the catalog holds, the last branch is the one otherwise branch, no branch is shadowed by an earlier one, each branch holds its own verdict, evidence and text and picks only surfaces the catalog holds, the cell's promises sit on the cell, and every reader of the grids (the cell checks, the evidence lines, the unsettled cells, the promise pairs) reads the branches through one walk, so a branch left `未確かめ` keeps its cell unsettled and a surface upstream removes turns the cell that picks it red",
+   "ja": "判定や振る舞いが摘みで決まる升のセルは、それを枝で述べる。最後の枝を除くすべての枝は、カタログが数える摘み（環境変数、機能旗、管理者設定、構え、ユーザー自身の設定）だけを when の欄に名指し、その摘みが取りうる文字列の値を 1 つずつ持ち、名指す面はカタログが持つものである。最後の枝は otherwise の枝であり、どの枝も前の枝に隠されない。各枝は自分の判定・根拠・文を持ち、カタログが持つ面だけを選び、セルの約束はセルに置く。升のすべての読み手（セルの検査、根拠の行、未確定のセル、約束の組）は、枝を 1 つの歩きで読む。したがって、未確かめのまま残る枝はそのセルを未確定のままにし、上流が外した面は、それを選ぶセルを赤にする"
+  },
+  {
+   "id": "PRM-374",
+   "state": "active",
+   "en": "Every knob an admin or a user turns without a deploy (each feature flag, each admin setting, a user's model account and the kind of key they connect) is counted as a surface with the values it can take (on or off for a flag or a boolean setting, the postures their source lists for the security and sharing posture settings), and bound by a row of the knob grid GRD-9, never by a requirement, while a knob row names a surface other than a knob only where the same row at the mainline already did; an anchor that moves, a definition the walk cannot find, or a list, a union or a setting holding an element it cannot read as a name stops the walk instead of counting what it could read",
+   "ja": "管理者やユーザーが配備なしで回すすべての摘み（各機能旗、各管理者設定、ユーザーのモデルアカウントと接続する鍵の種類）は、取りうる値（旗や真偽の設定ではオンかオフ、安全と共有の構え設定ではソースが挙げる構え）を持つ面として数えられ、要件ではなく摘みの升 GRD-9 の行に結ばれる。摘みの行が摘み以外の面を名指せるのは、本線の同じ行がすでにそうしていたときだけである。動いた足場、歩きが見つけられない定義、名前として読めない要素を持つ一覧・和・設定は、読めたものを数えずに歩きを止める"
+  },
+  {
+   "id": "PRM-375",
+   "state": "active",
+   "en": "A grid column a table declares a fact column, with its kind, holds in each cell a fact and never a verdict, a promise or branches: a value seen in production with the day it was read and the commit production ran (seen), or a value the code shows with the file:line it was read from at the table's commit (read), and a quoted value appears in those lines (quoted); no other column holds a fact in a cell or in any of its branches, a fact column gives no verdict meanings, and a cell the mainline judges never turns into a fact, so stating a fact cannot erase a verdict, and a fact cell is never counted as unsettled; a grid ledger key that starts with _ is red, since the read drops it unchecked",
+   "ja": "表が事実の欄と宣言した升の欄は、種類つきで、各セルに事実を置き、判定・約束・枝は決して置かない。事実とは、本番で見た値で、読んだ日と本番が走らせた commit を付けたもの（seen）か、コードが示す値で、表の commit で読んだ file:line を付けたもの（read）であり、引用した値はその行に現れる（quoted）。ほかの欄は、セルにもその枝にも事実を置かず、事実の欄は判定の意味を持たず、本線が判定したセルが事実に変わることはないので、事実を述べても判定は消えず、事実のセルは未確定と数えない。_ で始まる升台帳のキーは、読みが検査せずに捨てるので赤になる"
+  },
+  {
+   "id": "PRM-376",
+   "state": "active",
+   "en": "A grid cell a branch decides as `許`, `断` or `働き無し` where the mainline had not decided it in the same shape (it was `未確かめ`, an observed value, absent from the mainline, or held in other branches) has a record in cell-checks.jsonl, one line per decided branch for a branched cell, a line the mainline holds does not stand for a branch of a cell whose shape changed, and each record names a decided cell, holds the means (`試験`, `読み` or `観測`), not_seen (empty when nothing was left unseen), a commit this branch grew from, who checked it, the minutes and the day, so a verdict cannot be set without saying how it was checked and what was not seen; a record the mainline holds is never dropped, a line that is not a JSON object stops the read, and the record holds no verdict, which only the grid holds",
+   "ja": "本線が同じ形で決めていなかった（未確かめだった、観測した値だった、本線に無かった、または別の枝が持っていた）升のセルを、枝が許・断・働き無しと決めたときは、cell-checks.jsonl に記録があり、枝のあるセルでは決めた枝ごとに 1 行ある。本線が持つ行は、形が変わったセルの枝の代わりにならない。各記録は決めたセルを名指し、手段（試験・読み・観測）、not_seen（見ないで残したものが無ければ空）、この枝が育った元の commit、確かめた人、分、日を持つので、どう確かめ何を見なかったかを言わずに判定を置くことはできない。本線が持つ記録は決して落とさず、JSON のオブジェクトでない行は読みを止め、記録は判定を持たない。判定を持つのは升だけである"
+  },
+  {
    "id": "PRM-400",
    "state": "active",
    "en": "A file uploaded from the screen becomes the uploader's personal file with the path part stripped from its name, shows up in that person's list and can be opened by them, and a file uploaded to a project (a shared conversation) also shows up in its members' lists and can be opened by them",
@@ -1953,10 +2193,22 @@
    "ja": "プロジェクトのファイルの一覧は、そのプロジェクトのファイルだけを頁に分けて出し、同じ書類を、書いた人や回ごとに重ねて出さない"
   },
   {
+   "id": "PRM-404",
+   "state": "active",
+   "en": "Every screen the code lists, the web-ui's VIEWS in plugins/web-ui/src/shell-state.ts and the admin's ADMIN_SECTIONS with the views its ADMIN_VIEWS adds after them in plugins/web-ui/src/admin/sections.ts, is exactly one row of the screen menu grid GRD-11, each row of that grid names exactly one screen, each table of that grid holds screens of one kind and no kind spreads over two tables, and a row on a screen the code no longer lists is red; when the catalog lists no screen of either kind the walk stops instead of reading zero rows",
+   "ja": "コードが挙げるすべての画面（plugins/web-ui/src/shell-state.ts の web-ui の VIEWS と、plugins/web-ui/src/admin/sections.ts で管理画面の ADMIN_SECTIONS に続けて ADMIN_VIEWS が足す画面）は、画面メニューの升 GRD-11 のちょうど 1 行であり、その升の各行はちょうど 1 つの画面を名指し、その升の各表は 1 種類の画面を持ち、どの種類も 2 つの表にまたがらず、コードがもう挙げない画面の行は赤になる。カタログがどちらの種類の画面も挙げないときは、歩きは 0 行を読まずに止まる"
+  },
+  {
    "id": "PRM-405",
    "state": "active",
    "en": "A request with a malformed body is answered 400, and a request for a resource or route that does not exist is answered 404, never a silent 200 or a 500",
    "ja": "形の崩れた本文の求めには 400 を返し、無い資源や route への求めには 404 を返し、黙った 200 や 500 は返さない"
+  },
+  {
+   "id": "PRM-406",
+   "state": "active",
+   "en": "Every message, reason or error a route can hand a screen has a Japanese translation or is on the recorded untranslated list, the list only shrinks, and the walk stops instead of passing when it reaches fewer route files or messages than its floor",
+   "ja": "route が画面に渡しうるすべてのメッセージ・理由・エラーは、日本語の訳があるか、記録した未訳の一覧に載っていて、その一覧は減る一方であり、歩きが床より少ない route ファイルやメッセージにしか届かないときは、通さずに止まる"
   },
   {
    "id": "PRM-407",
@@ -1981,6 +2233,30 @@
    "state": "active",
    "en": "The admin writes whether a stored key or secret is set in Japanese: the key column of both custom provider tables, the integration secret's placeholder, and the onboarding provider choice that already has a key, while model ids the operator typed and transcript text stay as written",
    "ja": "管理者は、保存された鍵や秘密が設定済みかどうかを日本語で書く。対象は、両方のカスタム提供元の表の鍵の列、連携の秘密のプレースホルダー、すでに鍵のある導入の提供元の選択で、運用者が入力したモデル id と記録の文は書かれたままにする"
+  },
+  {
+   "id": "PRM-411",
+   "state": "active",
+   "en": "The requirement tree shows every grid of grids.json folded as grid-views.json says, folding along the two axes a row carries, and the folded tables place every cell of the grid exactly once, so a fold never hides a cell",
+   "ja": "要件の木は、grids.json のすべての升を、grid-views.json が言うとおりに、行が持つ 2 つの軸に沿って畳んで示し、畳んだ表は升のすべてのセルをちょうど 1 度ずつ置くので、畳みがセルを隠すことはない"
+  },
+  {
+   "id": "PRM-412",
+   "state": "active",
+   "en": "The permission grid GRD-1 names its stance columns and says in column_meanings what every column of it is; a stance cell of a table read under the stance rules gives `許`, `断`, `変わらない` or `未確かめ` and never `働き無し`, its text starts with its verdict followed by `（`, `。` or nothing, a `変わらない` cell names in decided_by, each once, only stance columns of the same row whose verdict is `許` or `断`, and only such a cell names decided_by, a stance cell of a read table holds no branches, a row whose stances are all `変わらない` is red, a stance column is never a fact column, only GRD-1 reads stances and keeps every stance of the mainline, and its tables not yet read under the rules carry unrevised as true (never false) and only shrink against the mainline, rows matched by id and name, a mainline without stances counting every row of the grid as unread for that shrinking, and a row it held unread under the stance rules is read only with a new record in cell-checks for each of its decided stance cells",
+   "ja": "権限の升 GRD-1 は、その構えの欄を名指し、column_meanings にその全欄が何かを述べる。構えの規則で読んだ表の構えのセルは、許・断・変わらない・未確かめのどれかを与え、働き無しは決して与えず、その文は判定で始まり、後ろに「（」か「。」が続くか、何も続かない。変わらないのセルは、decided_by に、同じ行の構えの欄のうち判定が許か断のものだけを 1 度ずつ名指し、decided_by を名指すのはそのようなセルだけである。読んだ表の構えのセルは枝を持たず、構えがすべて変わらないの行は赤になり、構えの欄は事実の欄にならない。構えを読むのは GRD-1 だけで、本線のすべての構えを保つ。GRD-1 の表のうち構えの規則でまだ読んでいないものは unrevised を true（決して false でなく）で持ち、本線に対して減る一方で、行は id と name で照らされ、構えのない本線は、その減る判定のために升のすべての行を未読と数える。構えの規則で未読として持っていた行は、決めた構えのセルごとに cell-checks に新しい記録があるときだけ読まれる"
+  },
+  {
+   "id": "PRM-413",
+   "state": "active",
+   "en": "A grid of grids.json that sets supported, which is only ever true, holds on every cell, fact cells among them, a support: the text the help desk reads, naming no file, line, code identifier or internal name but for a setting named as `設定「`X`」`, sitting on the cell and never on a branch, and recording in of the hash of what it was written from (the verdict, value and text of the cell and the knobs, verdict, value and text of each branch), so a cell that reads otherwise after its support was written is red until the support is rewritten from it",
+   "ja": "grids.json の升で supported を設定したもの（これは常に true だけである）は、事実のセルを含むすべてのセルに support を持つ。support は問い合わせ窓口が読む文で、設定「X」と書く設定を除き、file・行・コードの識別子・内部の名を名指さず、セルに置いて枝には決して置かず、書いた元（セルの判定・値・文と、各枝の摘み・判定・値・文）のハッシュを of の欄に記録するので、support を書いた後に読みが変わったセルは、support がそこから書き直されるまで赤になる"
+  },
+  {
+   "id": "PRM-414",
+   "state": "active",
+   "en": "Every surface a current requirement binds, other than an environment variable, is named in the surfaces of a row of some grid in grids.json or waits on the ungridded list, and a line on that list that the catalog does not hold, that a grid row names, or that is listed twice is red",
+   "ja": "現行の要件が結ぶすべての面は、環境変数を除き、grids.json のどれかの升の行の surfaces に名指されるか、升にない一覧で待ち、その一覧の行のうち、カタログが持たないもの、升の行が名指すもの、2 度載るものは赤になる"
   },
   {
    "id": "PRM-415",
@@ -2041,6 +2317,66 @@
    "state": "retired",
    "en": "The listing of unattended admin grants at GET /v1/admin/unattended-grants answers an agent token only on an org admin's own live turn: an agent token of a person who is not an org admin is refused with 403, and so is an admin's autonomous run even when it holds every unattended grant",
    "ja": "GET /v1/admin/unattended-grants の無人の管理の付与の一覧は、組織の管理者自身の live の回でだけエージェントのトークンに答える。組織の管理者でない人のエージェントのトークンは 403 で断られ、管理者の自律の実行は、無人の付与をすべて持っていても同じく断られる"
+  },
+  {
+   "id": "PRM-440",
+   "state": "active",
+   "en": "A Claude subscription call names Claude Code 2.1.280 or newer (user agent claude-cli/ and that version, x-app cli, the Claude Code system prompt first) and goes through the beta messages endpoint /v1/messages?beta=true with the subscription betas in the anthropic-beta header and none in the body, and with no configured betas asks only for the betas its request uses, while an API-key call does not name Claude Code",
+   "ja": "Claude の購読の呼び出しは Claude Code 2.1.280 以上を名乗り（user agent は claude-cli/ とその版、x-app は cli、Claude Code のシステムプロンプトが先頭）、beta の messages エンドポイント /v1/messages?beta=true を通り、購読の beta を anthropic-beta ヘッダーに入れて本文には入れず、設定した beta が無いときは求めが使う beta だけを求める。API キーの呼び出しは Claude Code を名乗らない"
+  },
+  {
+   "id": "PRM-441",
+   "state": "active",
+   "en": "A Claude subscription call the provider refuses carries the provider's HTTP status and error type in providerError",
+   "ja": "Claude の購読の呼び出しを提供元が断ると、提供元の HTTP の状態とエラーの型を providerError で運ぶ"
+  },
+  {
+   "id": "PRM-442",
+   "state": "active",
+   "en": "With none of eight boolean core settings in the environment, the core config keeps ALLOW_UNAUTHENTICATED_CORE, CAPABILITY_TOKEN_COMPRESSION, REQUIRE_SIGNED_PORTAL_IDENTITY and SURFACE_DEBUG_FOOTER off, and BACKGROUND_WORK_ENABLED, PI_CAPTURE_REQUESTS, SEED_SKILLS and SUGGESTED_ACTIVITIES_ENABLED on",
+   "ja": "8 つの真偽値の core 設定が環境にないとき、core の設定は ALLOW_UNAUTHENTICATED_CORE、CAPABILITY_TOKEN_COMPRESSION、REQUIRE_SIGNED_PORTAL_IDENTITY、SURFACE_DEBUG_FOOTER を切り、BACKGROUND_WORK_ENABLED、PI_CAPTURE_REQUESTS、SEED_SKILLS、SUGGESTED_ACTIVITIES_ENABLED を入れたままにする"
+  },
+  {
+   "id": "PRM-443",
+   "state": "active",
+   "en": "With none of 25 numeric core settings in the environment, the core config uses the default the test pins for each, such as a 120000 ms lease, 3 attempts and 16 workers, a setting in seconds converted to milliseconds, and a 40000 ms heartbeat interval, a third of the lease",
+   "ja": "25 の数値の core 設定が環境にないとき、core の設定は、試験が固定する既定値を使う。たとえば、リースが 120000 ms、試行が 3 回、ワーカーが 16 で、秒の設定はミリ秒に直し、心拍の間隔はリースの 3 分の 1 の 40000 ms である"
+  },
+  {
+   "id": "PRM-444",
+   "state": "active",
+   "en": "With each one of 31 numeric core settings and 31 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours; SANDBOX_TIMEOUT_SEC 7001 reaches all 11 sandbox providers; PORTER_DEPLOY_PROJECT_ID 41 and PORTER_DEPLOY_CLUSTER_ID 42 form the same Porter API URL for sandbox and deploy; and AWS_DEPLOY_SNAPSHOT_INTERVAL_MS keeps 90000 and floors 7001 at 60000",
+   "ja": "31 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる"
+  },
+  {
+   "id": "PRM-445",
+   "state": "active",
+   "en": "With none of 24 sign-in settings in the environment (link, code, access, request and session lifetimes, send and password limits, SMTP, client, issuer and branding), the auth plugin uses its default for each, and with any one of them set, it uses that value: a number as given, a string without surrounding spaces, the issuer without a trailing slash and with its path as the public path, AUTH_EMAIL_TRANSPORT=smtp choosing SMTP, and SMTP_TLS, or SMTP_PORT=465 without it, choosing the TLS mode",
+   "ja": "環境に 24 のサインイン設定（リンク・コード・アクセス・求め・セッションの寿命、送信とパスワードの上限、SMTP、クライアント、発行元、ブランド）のどれもないとき、認証プラグインはそれぞれの既定を使い、どれかを設定したときは、その値を使う。数は与えたとおりに、文字列は前後の空白なしに、発行元は末尾のスラッシュなしでその道を公開の道として使い、AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ"
+  },
+  {
+   "id": "PRM-446",
+   "state": "active",
+   "en": "With the Slack bot, app and signing tokens in the environment, the Slack config leaves each of 25 Slack settings (tokens, events mode and port, API and service URLs, history, cache and member lifetimes, allow list, deny message, bot display name and icon, language, log level and the dev switches) at its default when it is not set, and with any one of them set, uses that value: a number as given, the display name, icon, deny message and events mode without surrounding spaces, the allow list lowercased without @, an empty bot token, an empty app token in socket mode, an empty signing secret in HTTP mode or DEV_INSTANCE_NO_SLACK=1 turning Slack off, and HTTP mode running without an app token",
+   "ja": "環境に Slack の bot・app・署名のトークンがあるとき、Slack の設定は 25 の Slack 設定（トークン、イベントのモードとポート、API とサービスの URL、履歴・キャッシュ・メンバーの寿命、許可リスト、拒否のメッセージ、bot の表示名とアイコン、言語、ログの水準、開発用の切り替え）のそれぞれを、設定されていなければ既定のままにし、どれかを設定したときは、その値を使う。数は与えたとおりに、表示名・アイコン・拒否のメッセージ・イベントのモードは前後の空白なしに、許可リストは @ なしの小文字にし、空の bot トークン、ソケットモードでの空の app トークン、HTTP モードでの空の署名の秘密、DEV_INSTANCE_NO_SLACK=1 は Slack を切り、HTTP モードは app トークンなしで動く"
+  },
+  {
+   "id": "PRM-447",
+   "state": "active",
+   "en": "core boot names each of 11 sandbox and OAuth secrets when its sandbox backend, the e2b or Porter deploy provider or the Dropbox client id is set and the secret is missing, and names none of them when the secret is set, when nothing turns it on, or when another of these settings is on",
+   "ja": "core の起動は、sandbox のバックエンド・e2b か Porter の配備提供元・Dropbox のクライアント id のいずれかが設定され、その秘密が欠けているとき、11 の sandbox と OAuth の秘密のそれぞれを名指し、秘密が設定されているとき、それを有効にするものがないとき、またはこれらの設定のほかが有効なときは、どれも名指さない"
+  },
+  {
+   "id": "PRM-448",
+   "state": "active",
+   "en": "the organization's accent, mark, assistant name and organization name each come from the stored branding when it has that field and from ORG_BRAND_ACCENT, ORG_BRAND_MARK, ORG_BRAND_SELF_LABEL or ORG_BRAND_ORG_NAME when it does not, field by field, for every combination of saved fields and set env values",
+   "ja": "組織の強調色・印・アシスタント名・組織名は、欄ごとに、保存したブランドにその欄があればそこから、なければ ORG_BRAND_ACCENT、ORG_BRAND_MARK、ORG_BRAND_SELF_LABEL、ORG_BRAND_ORG_NAME から取られ、保存した欄と設定した環境値のどの組み合わせでもそうである"
+  },
+  {
+   "id": "PRM-449",
+   "state": "active",
+   "en": "the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 38 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields",
+   "ja": "CLI は、配備設定の 38 の欄のそれぞれと、その検査の各条件について、型や範囲の外の欄を持つ qm.config.jsonc を、その欄を名指して断り、その欄の別の妥当な値は受け入れ、これらの欄のほかは名指さない"
   },
   {
    "id": "PRM-450",
@@ -3993,10 +4329,40 @@
    "ja": "既定のテナントがなくテナントの claim が 2 つのテナントを名指すとき、プロジェクトの記録係の 1 回の巡回は、それぞれのテナントに結んで、そのプロジェクトを 1 度ずつ読む"
   },
   {
+   "id": "PRM-1012",
+   "state": "active",
+   "en": "On an empty database, start-all.sh's prepare_db migrates, creates the role qm_app and grants it, and core's session and file stores, run under start-all.sh's core_env, reach Postgres as qm_app: bound to tenant tenant-b, fetching tenant tenant-a's session and file by id returns nothing, and bound to tenant-a it returns both",
+   "ja": "空のデータベースで、start-all.sh の prepare_db は、移行を当て、役割 qm_app を作って付与し、start-all.sh の core_env で走る core のセッションとファイルの保存先は、qm_app として Postgres に届く。テナント tenant-b に結ぶと、テナント tenant-a のセッションとファイルを id で取っても何も返らず、tenant-a に結ぶと両方が返る"
+  },
+  {
+   "id": "PRM-1013",
+   "state": "active",
+   "en": "The route-caller walk counts fetch(\"/v1/stats\", { headers: {}, signal }) as a GET caller of /v1/stats, and lists postAssertion(config, \"/v1/allowed\", { purpose: \"allowed\" }), whose object after the path holds a key that is not a fetch option, as a call whose method it cannot decide, never as a GET caller of /v1/allowed",
+   "ja": "route の呼び出し元の歩きは、fetch(\"/v1/stats\", { headers: {}, signal }) を /v1/stats の GET の呼び出し元として数え、道の後のオブジェクトに fetch の選択肢でないキーを持つ postAssertion(config, \"/v1/allowed\", { purpose: \"allowed\" }) は、メソッドを決められない呼び出しとして一覧し、/v1/allowed の GET の呼び出し元としては決して数えない"
+  },
+  {
+   "id": "PRM-1014",
+   "state": "active",
+   "en": "myqm-ops runtime-vulns self-test promises hold (after brew update, every executable and library a visible running process has loaded from a brew Cellar is matched against the stable of the formula it came from, revision and letters included, and named with its pids when it differs, a running service of root's launchd, whatever its label, whose program resolves into a brew Cellar is named as unmeasured because lsof does not show it, every running process started as node [options] src/index.ts, the way start-all.sh starts it (a core), whose node differs from the .node-version of its working directory is named as drifted, anything that differs ends with rc=1 unless something could not be measured, and anything that cannot be measured, including a failed brew, lsof, launchctl or pgrep, a launchctl answer without a services section, a root service whose program cannot be read or is empty, a formula brew will not describe, a core whose executable cannot be read, a core whose working directory cannot be read, or a core whose working directory has no .node-version or whose node does not answer its version, is named with the tool's own words and ends with rc=2 instead of passing)",
+   "ja": "myqm-ops の runtime-vulns 自己試験の約束が成り立つ（brew update の後、見える動いているプロセスが brew の Cellar から読み込んだすべての実行ファイルとライブラリは、由来の formula の stable と、revision と文字も含めて照らされ、違えばその pid つきで名指される。root の launchd の動いているサービスは、ラベルによらずそのプログラムが brew の Cellar に解決されるなら、lsof が示さないので測れないものとして名指される。start-all.sh が起こす形の node [options] src/index.ts として始めた動いているすべてのプロセス（core）で、その node が作業ディレクトリの .node-version と違うものは、ずれたものとして名指される。違うものがあれば、測れないものがなければ rc=1 で終わり、測れないものは、失敗した brew・lsof・launchctl・pgrep、services の節のない launchctl の答え、プログラムを読めないか空の root のサービス、brew が説明しない formula、実行ファイルを読めない core、作業ディレクトリを読めない core、作業ディレクトリに .node-version がないか node が版に答えない core を含め、道具自身の言葉で名指され、通さずに rc=2 で終わる）"
+  },
+  {
    "id": "PRM-1016",
    "state": "retired",
    "en": "admin-alice, an org admin, administers bob's webhook by id while carol does not; a bot turn carrying admin-alice's id does not, and admin-alice's capability minted in channel C1 without her person authority does not while the same capability carrying it does",
    "ja": "組織の管理者の admin-alice は、bob の webhook を id で管理でき、carol は管理できない。admin-alice の id を運ぶ bot の回は管理できず、人の権限なしにチャンネル C1 で作った admin-alice の能力は管理できないが、それを運ぶ同じ能力は管理できる"
+  },
+  {
+   "id": "PRM-1017",
+   "state": "active",
+   "en": "With 8 personas behind a wildcard option beside one fixed option, the turn_start classifier is not asked and the rule falls to its onError option with an error naming the 8 granted personas and the limit of 8; with 7, every persona is sent as an option, a 900-character description as its first 500 characters, the audit row counts 1 description clipped, and a clip through an emoji drops its first half",
+   "ja": "ワイルドカードの選択肢の後ろに 8 つの persona があり、固定の選択肢が 1 つあるとき、turn_start の分類器には尋ねられず、規則は、許された 8 つの persona と上限 8 を名指すエラーとともに onError の選択肢に落ちる。7 つのときは、すべての persona が選択肢として送られ、900 文字の説明は最初の 500 文字に切られ、監査の行は説明を切ったことを 1 件と数え、絵文字を通る切り方は、その前半を捨てる"
+  },
+  {
+   "id": "PRM-1018",
+   "state": "active",
+   "en": "The webhook list marks canEdit true on bob's own and project webhooks for bob, and false on bob's project webhook for carol, a project member who does not own it, and for admin-alice, a project member who is an org admin and does not own it",
+   "ja": "webhook の一覧は、bob 自身の webhook と bob のプロジェクトの webhook に、bob のために canEdit true を付ける。bob のプロジェクトの webhook には、それを所有しないプロジェクトのメンバーの carol のためにも、それを所有しない組織の管理者でプロジェクトのメンバーの admin-alice のためにも、false を付ける"
   },
   {
    "id": "PRM-1019",
@@ -4815,6 +5181,18 @@
    "ja": "DELETE /v1/web/ephemeral は、なりすましでない本人の web の会話の印（web:<本人>:…）が会話を指さないときは、200 と deleted false・reason not_found を返し、監査の行を書かない。本人が参加する一時の web の会話を指し、その会話に走っている run が無いとき（試験の会話）は、200 と deleted true を返し、本人と会話の印を名指す session.ephemeral.delete の監査の行を 1 行書く"
   },
   {
+   "id": "PRM-1207",
+   "state": "active",
+   "en": "On a deployment with an iPhone push sender (APNs), the PUT route of the push device routes, called by a person who is not being impersonated, with an even-length lowercase hex token (a1b2c3d4 was tried), a topic and an APNs environment (production was tried), answers 200 and writes one push.device.register audit row naming the person who asked, with the topic and environment in its detail and no token anywhere in it; with a token that is not hex it answers 400 and writes no audit row",
+   "ja": "iPhone の通知の係（APNs）を持つ配備で、通知の端末の経路の PUT は、なりすましでない人が、偶数桁で小文字の 16 進の token（試した a1b2c3d4）と topic と APNs の environment（試した production）を渡すと 200 を返し、求めた人を名指す push.device.register の監査の行を、topic と environment を detail に入れて 1 行書く。その行のどこにも token は入らない。token が 16 進でないと 400 を返し、監査の行を書かない"
+  },
+  {
+   "id": "PRM-1208",
+   "state": "active",
+   "en": "On a deployment with an iPhone push sender (APNs), the DELETE route of the push device routes, with an even-length lowercase hex token (a1b2c3d4 was tried) answers 200 and writes one push.device.unregister audit row naming the person who asked, with no token anywhere in it",
+   "ja": "iPhone の通知の係（APNs）を持つ配備で、通知の端末の経路の DELETE は、偶数桁で小文字の 16 進の token（試した a1b2c3d4）を渡すと 200 を返し、求めた人を名指す push.device.unregister の監査の行を 1 行書く。その行のどこにも token は入らない"
+  },
+  {
    "id": "PRM-1209",
    "state": "active",
    "en": "On a deployment with no OpenAI key, to a signed-in person (alice in the test), GET /v1/web/dictation answers enabled false and provider null, and POST /v1/web/dictation answers 404 with dictation_disabled",
@@ -5101,6 +5479,36 @@
    "state": "active",
    "en": "In a reporting process started just before, with SENTRY_DSN pointing at the test's collector (as in the test), reportFailure sends no event for the errors `timeout exceeded when trying to connect` and `Connection terminated due to connection timeout`, and of the three failures tried sends only the event for `scheduler: tick`",
    "ja": "SENTRY_DSN を試験の受け口に向けて起こした直後の報告の process（試験の process）で、reportFailure は、`timeout exceeded when trying to connect` と `Connection terminated due to connection timeout` の誤りの event を送らず、試した 3 つの失敗のうち `scheduler: tick` の event だけを送る"
+  },
+  {
+   "id": "PRM-1281",
+   "state": "active",
+   "en": "With two slot trees given to canary.sh (MYQM_SLOT_DIRS) and the front pointing at slot a (as in the test), a version whose src did not change is placed in slot b and the front is pointed at b, while tree a stays on the old version",
+   "ja": "canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す試験の配備で、src が変わっていない版は、置き場 b の木に置き、入口を b に向け、a の木は古い版のまま残す"
+  },
+  {
+   "id": "PRM-1282",
+   "state": "active",
+   "en": "With two slot trees given to canary.sh (MYQM_SLOT_DIRS), the front pointing at slot a, on macOS (as in the test), a version whose src changed falls back to the stopping swap: tree a moves to the new version and its job is restarted with launchctl kickstart, the front stays on a, and slot b is not started",
+   "ja": "canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す macOS の試験の配備で、src が変わった版は止める入れ替えに落ち、a の木を新しい版に動かして launchctl kickstart でその job を起こし直し、入口は a のまま、置き場 b は起こさない"
+  },
+  {
+   "id": "PRM-1283",
+   "state": "active",
+   "en": "await_port of start-all.sh, run as a real process, asks the port it is given for the path it is given (/healthz tried) and returns 0 when the port answers, and returns 1 within 5 seconds for a port where nothing answers, given a limit of 3 seconds",
+   "ja": "start-all.sh のポートを待つ関数は、本物の process として走らせると、渡したポートに渡した道（試したのは /healthz）を訊き、答えれば 0 を返し、何も答えないポートには、上限 3 秒を渡すと 5 秒以内に 1 を返す"
+  },
+  {
+   "id": "PRM-1284",
+   "state": "active",
+   "en": "expose.sh --check exits 1 for a port whose /auth/login sets a portal_session cookie without a sign-in, even when its root answers the browser probe 302 and the API probe 401 (as in the test)",
+   "ja": "expose.sh --check は、/auth/login がサインインなしで portal_session の cookie を渡すポートには、根がブラウザの問いに 302、API の問いに 401 を答えても（試したポート）、1 で終わる"
+  },
+  {
+   "id": "PRM-1285",
+   "state": "active",
+   "en": "expose.sh --check exits 1 for a port whose root sets a portal_session cookie with a 302 to the browser probe, and exits 0 saying `safe to expose` for a port whose root answers the browser probe 302 and the API probe 401 while neither the root nor /auth/login sets a session cookie",
+   "ja": "expose.sh --check は、根がブラウザの問いに 302 とともに portal_session の cookie を渡すポートには 1 で終わり、根がブラウザの問いに 302、API の問いに 401 を答え、根も /auth/login も session の cookie を渡さないポートには、`safe to expose` と言って 0 で終わる"
   },
   {
    "id": "PRM-1286",
@@ -5733,6 +6141,24 @@
    "ja": "web UI が作る会話のリンクは、配っている住所と土台の道の下の /s/<id> になる（土台の道が在る形と無い形で試した）"
   },
   {
+   "id": "PRM-1405",
+   "state": "active",
+   "en": "The core reads the AWS app-publishing settings as given: `AWS_DEPLOY_DATA_BUCKET`, `AWS_DEPLOY_DATA_PREFIX`, `AWS_DEPLOY_DATA_ROLE_ARN`, `AWS_DEPLOY_EXEC_ROLE_ARN`, `AWS_DEPLOY_IMAGE_VERSION`, `AWS_DEPLOY_PROFILE` and the comma-separated `AWS_DEPLOY_EGRESS_CONNECTORS` (blank entries dropped) are absent when unset, `AWS_DEPLOY_IMAGE` is `qm-microvm-sandbox` when unset, and the publishing region is the first set of `AWS_DEPLOY_REGION`, `AWS_REGION` and `AWS_DEFAULT_REGION`, else `us-west-2`; the AWS sandbox region falls back to the last three in the same order.",
+   "ja": "本体は、AWS でアプリを公開する設定を、書いたとおりに読む。`AWS_DEPLOY_DATA_BUCKET`・`AWS_DEPLOY_DATA_PREFIX`・`AWS_DEPLOY_DATA_ROLE_ARN`・`AWS_DEPLOY_EXEC_ROLE_ARN`・`AWS_DEPLOY_IMAGE_VERSION`・`AWS_DEPLOY_PROFILE` と、カンマ区切りの `AWS_DEPLOY_EGRESS_CONNECTORS`（空の項目は捨てる）は、入れなければ値なし。`AWS_DEPLOY_IMAGE` は、入れなければ `qm-microvm-sandbox`。公開先の地域は `AWS_DEPLOY_REGION`・`AWS_REGION`・`AWS_DEFAULT_REGION` のうち先に入っているもの、どれも無ければ `us-west-2`。AWS のサンドボックスの地域も、後ろの 3 つを同じ順で使う。"
+  },
+  {
+   "id": "PRM-1406",
+   "state": "active",
+   "en": "The core reads `ECS_CONTAINER_METADATA_URI_V4` and `FLY_REGION` into the Fly publishing settings, and the trimmed `PORTER_SANDBOX_NAME_PREFIX` into both the Porter publishing and Porter sandbox settings, and leaves each absent when unset.",
+   "ja": "本体は、`ECS_CONTAINER_METADATA_URI_V4` と `FLY_REGION` を Fly での公開の設定に、前後の空白を除いた `PORTER_SANDBOX_NAME_PREFIX` を Porter での公開とサンドボックスの両方の設定に入れ、入れていないものは値なしにする。"
+  },
+  {
+   "id": "PRM-1407",
+   "state": "active",
+   "en": "With `DEPLOY_PROVIDER=render`, `deploySettings` holds the source from `RENDER_DEPLOY_REPO`, `RENDER_DEPLOY_BRANCH` and `GIT_SHA`, the project from `RENDER_PROJECT_ID`, the environment from `RENDER_ENVIRONMENT_ID` and the MinIO service from `RENDER_MINIO_SERVICE_ID`, and throws naming the setting when one of these five `RENDER_` settings is missing or malformed.",
+   "ja": "`DEPLOY_PROVIDER=render` のとき、`deploySettings` は、`RENDER_DEPLOY_REPO`・`RENDER_DEPLOY_BRANCH`・`GIT_SHA` をソースに、`RENDER_PROJECT_ID` をプロジェクトに、`RENDER_ENVIRONMENT_ID` を環境に、`RENDER_MINIO_SERVICE_ID` を MinIO のサービスに入れ、この 5 つの `RENDER_` の設定のどれかが無いか形が崩れていると、その設定を名指して断る。"
+  },
+  {
    "id": "PRM-1408",
    "state": "active",
    "en": "`loadConfig` sets the Render region to `RENDER_REGION`, and the region for published apps to the trimmed `RENDER_APP_REGION`, or to the Render region when that is unset, which is `oregon` when neither is set.",
@@ -5745,6 +6171,18 @@
    "ja": "Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。"
   },
   {
+   "id": "PRM-1410",
+   "state": "active",
+   "en": "For a workload in `aws.services`, `ecrRepository`, `ecsService`, `cpu`, `memory`, `publicPaths` and `assumeRoleArns` reach the Terraform variables, `ecsService`, `cpu` and `memory` also reach its ECS task definition, `aws.networking.cloudMapNamespace` forms the core address in its environment, `targetGroup` names its target group, and `aws.deploymentState` gives the lock table and the prefix of the lease key; when unset, `publicPaths` and `assumeRoleArns` are left out, the target group name is derived from the cluster and workload, the table is `<cluster>-deploy-locks`, and the key has no prefix.",
+   "ja": "`aws.services` のワークロードについて、`ecrRepository`・`ecsService`・`cpu`・`memory`・`publicPaths`・`assumeRoleArns` は Terraform の変数に届き、`ecsService`・`cpu`・`memory` は ECS のタスク定義にも届く。`aws.networking.cloudMapNamespace` はその環境変数の本体の住所になり、`targetGroup` はターゲットグループの名前になり、`aws.deploymentState` はロックの表とロックの鍵の前置きになる。入れなければ、`publicPaths` と `assumeRoleArns` は載らず、ターゲットグループの名前はクラスタとワークロードから作り、表は `<cluster>-deploy-locks`、鍵の前置きは無しになる。"
+  },
+  {
+   "id": "PRM-1411",
+   "state": "active",
+   "en": "The CLI accepts a complete AWS deployment file and refuses, naming the part, one without the `aws` block, `aws.networking`, `aws.services`, the entry of an enabled service, an entry's `ecrRepository`, `ecsService`, `cpu` or `memory`, or one of the two parts of `aws.deploymentState`.",
+   "ja": "CLI は、そろった AWS の配備の file を受け入れ、`aws` の塊、`aws.networking`、`aws.services`、使うと書いたサービスの項目、項目の `ecrRepository`・`ecsService`・`cpu`・`memory`、`aws.deploymentState` の 2 つのうちのどれかが無い file を、無いところを名指して断る。"
+  },
+  {
    "id": "PRM-1412",
    "state": "active",
    "en": "`aws.services.core.desiredCount` 2 makes `awsUp` set the ECS service to 2 tasks and makes `awsCheckLive` fail when the service has desired and running count 1, and the CLI refuses a `desiredCount` of `0`, `-1`, `1.5` or `\"2\"`.",
@@ -5755,6 +6193,36 @@
    "state": "active",
    "en": "When `awsUp` builds core from source, each entry of `aws.services.core.buildArgs` is passed to the Docker build as `--build-arg`, and `aws.services.core.dockerfile` is the file it builds.",
    "ja": "`awsUp` が本体をソースから作るとき、`aws.services.core.buildArgs` の各項目を Docker のビルドに `--build-arg` で渡し、`aws.services.core.dockerfile` の file で作る。"
+  },
+  {
+   "id": "PRM-1414",
+   "state": "active",
+   "en": "In the plan `qm up` prints for Render, `render.corePlan` sizes core, `render.servicePlan` a plugin service, `render.postgresPlan` Postgres and `render.storage.plan` MinIO; when unset, and with no `render.storage`, they are `2c-4g`, `0.5c-512mb`, `0.5c-1g` and `0.5c-512mb`.",
+   "ja": "Render 向けに `qm up` が出す計画で、`render.corePlan` は本体、`render.servicePlan` はプラグインのサービス、`render.postgresPlan` は Postgres、`render.storage.plan` は MinIO の大きさになる。入れず、`render.storage` も無ければ、順に `2c-4g`・`0.5c-512mb`・`0.5c-1g`・`0.5c-512mb` になる。"
+  },
+  {
+   "id": "PRM-1415",
+   "state": "active",
+   "en": "The CLI keeps the state of deployment `acme` in `qm/deployments/acme` under `XDG_CONFIG_HOME`, or under `~/.config` when that is unset.",
+   "ja": "CLI は、配備 `acme` の状態を、`XDG_CONFIG_HOME` の下の `qm/deployments/acme` に置き、これが入っていなければ `~/.config` の下に置く。"
+  },
+  {
+   "id": "PRM-1416",
+   "state": "active",
+   "en": "`qm doctor` on AWS reads the caller's account with the program named by `AWS_BIN`, or with `aws` on the PATH when that is unset.",
+   "ja": "AWS での `qm doctor` は、`AWS_BIN` で名指したコマンドで、これが入っていなければ PATH にある `aws` で、呼び出し元のアカウントを読む。"
+  },
+  {
+   "id": "PRM-1417",
+   "state": "active",
+   "en": "The GitHub subject the CLI expects the AWS deploy role to trust names the repository in `GITHUB_REPOSITORY`, or `github_repository` in `infra/terraform.tfvars` when that is unset.",
+   "ja": "CLI が AWS の配備のロールの信頼先として期待する GitHub の subject は、`GITHUB_REPOSITORY` のリポジトリを名指し、これが入っていなければ `infra/terraform.tfvars` の `github_repository` を名指す。"
+  },
+  {
+   "id": "PRM-1418",
+   "state": "active",
+   "en": "When `GITHUB_ACTIONS` is `true`, `qm doctor` on AWS fails if its caller is not the configured deploy role and does not fail for that reason if it is; when unset, it does not check the caller's role.",
+   "ja": "`GITHUB_ACTIONS` が `true` のとき、AWS での `qm doctor` は、呼び出し元が設定した配備のロールでなければ失敗し、そのロールならそれを理由には失敗しない。入っていなければ、呼び出し元のロールを確かめない。"
   },
   {
    "id": "PRM-1419",
@@ -5811,6 +6279,12 @@
    "ja": "AWS では、プラグインのタスクは、本体の住所と署名の秘密、書いた `secrets`（`required` が false のものは、その秘密があるときだけ）を受け取る。`coreAccess` が false なら、本体の住所も署名の秘密も受け取らない。"
   },
   {
+   "id": "PRM-1428",
+   "state": "active",
+   "en": "A plugin's declared secret goes to that plugin, is required unless `required` is false, and is described by its `description`, or as used by that plugin when it has none.",
+   "ja": "プラグインに書いた秘密は、そのプラグインに届き、`required` が false でなければ必須になり、説明は `description`、無ければ「そのプラグインが使う」という文になる。"
+  },
+  {
    "id": "PRM-1429",
    "state": "active",
    "en": "In the Docker plan, a plugin with an `image` is pulled from it and one found only as `plugins/<name>/Dockerfile` is built, and the CLI refuses a plugin whose `image` is empty, whose `name` is `core` or repeats another, whose `coreAccess` is `\"no\"`, or that sets `CORE_API_URL` or `CORE_SIGNING_SECRET` with `coreAccess` false.",
@@ -5821,6 +6295,48 @@
    "state": "active",
    "en": "`sandbox.env` and the secrets named by `sandbox.secretEnv` reach core as `FLY_RESIDENT_ENV_<name>`, a named secret with no value is reported missing instead, `sandbox.image` with the `local` backend reaches core as `LOCAL_SANDBOX_IMAGE`, and without a `sandbox` block nothing is added.",
    "ja": "`sandbox.env` と、`sandbox.secretEnv` で名指した秘密は、`FLY_RESIDENT_ENV_<名前>` として本体に届き、名指した秘密に値が無ければ、代わりに無いと知らせる。`local` のとき `sandbox.image` は `LOCAL_SANDBOX_IMAGE` として本体に届く。`sandbox` の塊が無ければ何も足さない。"
+  },
+  {
+   "id": "PRM-1431",
+   "state": "active",
+   "en": "`qm check` accepts a `skills` entry that is a directory and refuses one that is missing or is a file, naming the entry.",
+   "ja": "`qm check` は、`skills` の項目がディレクトリなら受け入れ、無いか file なら、その項目を名指して断る。"
+  },
+  {
+   "id": "PRM-1432",
+   "state": "active",
+   "en": "The CLI refuses a deployment file that sets `SECURITY_SCREEN_BACKEND` in `env.core` or in `secretEnv.core`, saying that `securityScreen` manages it.",
+   "ja": "CLI は、`env.core` か `secretEnv.core` に `SECURITY_SCREEN_BACKEND` を書いた配備の file を、`securityScreen` が管理していると告げて断る。"
+  },
+  {
+   "id": "PRM-1433",
+   "state": "active",
+   "en": "Of 39 settings of 10 sandbox providers (Agent37, AWS, local, DigitalOcean, E2B, Modal, Porter, Smolmachines, Sprites, Superserve), 36 are absent from the provider's settings when unset, the AWS region is us-west-2 and the AWS image is qm-microvm-sandbox when unset, and each of these 38 set to a value reaches its provider's settings, with AWS_SANDBOX_REGION winning over AWS_REGION; and with SANDBOX_BACKEND porter, a KUBERNETES_SERVICE_HOST is enough to locate the Porter sandbox API, so core accepts the settings",
+   "ja": "10 の sandbox の提供元（Agent37・AWS・ローカル・DigitalOcean・E2B・Modal・Porter・Smolmachines・Sprites・Superserve）の 39 の設定のうち、36 は未設定なら提供元の設定に現れず、AWS の地域は未設定なら us-west-2、AWS のイメージは未設定なら qm-microvm-sandbox になる。この 38 は、値を入れるとその提供元の設定に届き、AWS_SANDBOX_REGION は AWS_REGION より優先される。SANDBOX_BACKEND が porter のとき、KUBERNETES_SERVICE_HOST があれば Porter の sandbox の API の場所が決まったとみなし、core は設定を受け入れる"
+  },
+  {
+   "id": "PRM-1434",
+   "state": "active",
+   "en": "With PORTER_DEPLOY_PROJECT_ID 7 and PORTER_DEPLOY_CLUSTER_ID 9, the Porter sandbox API address is https://dashboard.porter.run/api/v2/alpha/projects/7/clusters/9 when PORTER_DEPLOY_URL is unset, starts at PORTER_DEPLOY_URL without its trailing slashes when it is set, and is PORTER_SANDBOX_BASE_URL alone when that is set too",
+   "ja": "PORTER_DEPLOY_PROJECT_ID が 7、PORTER_DEPLOY_CLUSTER_ID が 9 のとき、Porter の sandbox の API の住所は、PORTER_DEPLOY_URL が未設定なら https://dashboard.porter.run/api/v2/alpha/projects/7/clusters/9 になり、PORTER_DEPLOY_URL を入れると末尾の斜線を除いたその住所から始まり、PORTER_SANDBOX_BASE_URL も入れるとその値だけになる"
+  },
+  {
+   "id": "PRM-1435",
+   "state": "active",
+   "en": "Reading its environment, core leaves the pooled database address and its CA certificate, the build commit, the default model, the title model and the suggested activities context unset when DATABASE_POOL_URL, DATABASE_POOL_CA_CERT, GIT_SHA, PI_MODEL, PI_TITLE_MODEL and SUGGESTED_ACTIVITIES_CONTEXT are not set, leaves the OpenRouter address unchanged without OPENROUTER_BASE_URL, keeps app Git repositories in deploy-git under the data directory when DEPLOY_GIT_DIR is not set, reads secrets from the environment when SECRETS_BACKEND is not set, with an empty prefix when SECRETS_PREFIX is not set, and uses the value of each of the 10 when it is set",
+   "ja": "core は環境を読むとき、DATABASE_POOL_URL・DATABASE_POOL_CA_CERT・GIT_SHA・PI_MODEL・PI_TITLE_MODEL・SUGGESTED_ACTIVITIES_CONTEXT が無ければ、プール経由の DB の住所とその CA 証明書・ビルドの commit・既定のモデル・題のモデル・活動の提案の文脈を未設定のままにし、OPENROUTER_BASE_URL が無ければ OpenRouter の住所を替えず、DEPLOY_GIT_DIR が無ければアプリの Git をデータの置き場の下の deploy-git に置き、SECRETS_BACKEND が無ければ秘密を環境から読み、SECRETS_PREFIX が無ければ接頭辞を空にする。10 のどれも、値を入れるとその値を使う"
+  },
+  {
+   "id": "PRM-1436",
+   "state": "active",
+   "en": "Core refuses to read its settings when SECRETS_BACKEND is aws and SECRETS_PREFIX is empty, and when SECRETS_BACKEND is a value it does not know (vault tried), and the error names the setting",
+   "ja": "core は、SECRETS_BACKEND が aws で SECRETS_PREFIX が空のとき、また SECRETS_BACKEND が知らない値（試したのは vault）のとき、設定の読み込みを断り、エラーに設定の名前を書く"
+  },
+  {
+   "id": "PRM-1437",
+   "state": "active",
+   "en": "The memorable memory program gets ALL_PROXY, HTTP_PROXY, NO_PROXY, LANG, LC_ALL, SSL_CERT_DIR, TMPDIR, MEMORABLE_API_URL, MEMORABLE_HOME and MEMORABLE_BACKEND as core's environment has them, and also PATH, HOME, HTTPS_PROXY, SSL_CERT_FILE, NODE_EXTRA_CA_CERTS, MEMORABLE_API_KEY and MEMORABLE_DB_URL. Without MEMORABLE_DB_URL it gets the value of DATABASE_URL under that name. Any other variable that passEnv does not name is not handed to it, and with an empty environment it gets only MEMORABLE_BACKEND qm",
+   "ja": "記憶のプログラム memorable は、core の環境にある ALL_PROXY・HTTP_PROXY・NO_PROXY・LANG・LC_ALL・SSL_CERT_DIR・TMPDIR・MEMORABLE_API_URL・MEMORABLE_HOME・MEMORABLE_BACKEND と、PATH・HOME・HTTPS_PROXY・SSL_CERT_FILE・NODE_EXTRA_CA_CERTS・MEMORABLE_API_KEY・MEMORABLE_DB_URL をそのまま受け取る。MEMORABLE_DB_URL が無ければ、DATABASE_URL の値をその名で受け取る。それ以外で passEnv に名の無い変数は渡されず、環境が空のときに受け取るのは MEMORABLE_BACKEND の qm だけになる"
   },
   {
    "id": "PRM-1438",
@@ -6039,6 +6555,30 @@
    "ja": "信頼する提供元があるとき、AUTH_EMAIL_SIGN_IN を off にすると、サインインはその提供元へ直接送られ、メールでのサインインの求めには 503 を返してメールを送らない。設定が無ければ、サインインの頁は提供元とメールのリンクの両方を出す"
   },
   {
+   "id": "PRM-1474",
+   "state": "active",
+   "en": "With DEV_INTROSPECTION 1, the Slack settings give the developer debug port as DEV_HEALTH_PORT, or 0 (any free port) when it is unset; without DEV_INTROSPECTION there is no debug port even if DEV_HEALTH_PORT is set",
+   "ja": "DEV_INTROSPECTION が 1 のとき、Slack の設定は、開発用の調べ口の番号を DEV_HEALTH_PORT とし、無ければ 0（空いている番号）とする。DEV_INTROSPECTION が無ければ、DEV_HEALTH_PORT があっても調べ口は無い"
+  },
+  {
+   "id": "PRM-1475",
+   "state": "active",
+   "en": "The outbound-traffic gate listens on 127.0.0.1 port 48081, or on the port in AUTHZ_PORT when it is set",
+   "ja": "外への通信の門は 127.0.0.1 の 48081 番で待ち受け、AUTHZ_PORT があればその番号で待ち受ける"
+  },
+  {
+   "id": "PRM-1476",
+   "state": "active",
+   "en": "The sign-in links to Google and Linear carry the client id from GOOGLE_OAUTH_CLIENT_ID and LINEAR_OAUTH_CLIENT_ID, and without that setting the link is refused with an error that names it",
+   "ja": "Google と Linear のサインインのリンクは、GOOGLE_OAUTH_CLIENT_ID と LINEAR_OAUTH_CLIENT_ID の client id を載せ、その設定が無ければ、設定の名前を書いたエラーで断る"
+  },
+  {
+   "id": "PRM-1477",
+   "state": "active",
+   "en": "Starting a managed Slack installation calls the service with QM_SLACK_SERVICE_TOKEN as its bearer token, and without the token (and no token of the company's own) it is refused without a call; with QM_SLACK_APP_ID set, an installation of another Slack app answers 400 and is not saved, and without it an installation of any app is saved",
+   "ja": "管理された Slack の入れ込みを始めると、QM_SLACK_SERVICE_TOKEN を持たせてサービスを呼び、それも会社ごとの鍵も無ければ、呼ばずに断る。QM_SLACK_APP_ID があれば、別の Slack アプリの入れ込みには 400 を返して保存せず、無ければ、どのアプリの入れ込みも保存する"
+  },
+  {
    "id": "PRM-1478",
    "state": "active",
    "en": "With a company Claude login in the keychain, company calls to a Claude model use its CLAUDE_CODE_OAUTH_TOKEN, its ANTHROPIC_AUTH_TOKEN when the first is absent, and no Anthropic key when it holds neither",
@@ -6061,6 +6601,12 @@
    "state": "active",
    "en": "When a person holding a write grant on another person's cron in a private channel, and who is not an admin, rewrites what the cron does, the cron's owner becomes that person, the previous owner's script is removed, and the previous owner gets one notice. The record of who created the cron and the channel it belongs to stay as they were",
    "ja": "非公開チャンネルにある他の人の cron に write の付与を持つ、管理者でない人が、cron のやることを書き換えると、cron の持ち主はその人に替わり、前の持ち主の script は消え、前の持ち主に知らせが 1 通届く。作った人の記録と、cron が属するチャンネルは変わらない"
+  },
+  {
+   "id": "PRM-1482",
+   "state": "active",
+   "en": "admin-alice, an org admin, administers bob's personal cron by id while carol does not; a bot turn carrying admin-alice's id does not, and admin-alice's capability minted in channel C1 without her person authority does not while the same capability carrying it does",
+   "ja": "組織の管理者の admin-alice は、bob の個人の cron を id で管理でき、carol は管理できない。admin-alice の id を運ぶ bot の回は管理できず、人の権限なしにチャンネル C1 で作った admin-alice の能力は管理できないが、それを運ぶ同じ能力は管理できる"
   },
   {
    "id": "PRM-1483",
@@ -6091,6 +6637,18 @@
    "state": "active",
    "en": "When an agent calls the same action that an agent turn carries out twice on the same loop item in the same instant (the same millisecond), both runs are carried out, and the second does not fail as a repeat of the first",
    "ja": "AI が、ループの同じ項目に、AI の実行で行う同じ操作を同じ瞬間（同じミリ秒）に 2 回呼んでも、どちらも実行され、2 回目が 1 回目の繰り返しとして失敗しない"
+  },
+  {
+   "id": "PRM-1488",
+   "state": "active",
+   "en": "When a sync drops a line our fork had added, the sync check lists that line with its file, and says apart when the line moved to another file",
+   "ja": "AMATE が足していた行が上流の取り込みで消えると、取り込みの点検がその行をファイル名と並べて一覧に出し、ほかのファイルへ移った行は区別して出す"
+  },
+  {
+   "id": "PRM-1489",
+   "state": "active",
+   "en": "When a test that both our version and the upstream version had is gone after a sync, the sync check lists that test by name with its file, and does not list one that only moved to another file",
+   "ja": "AMATE の版と上流の版のどちらにもあった試験が取り込みの後に消えていると、取り込みの点検がその試験の名前をファイル名と並べて一覧に出し、ほかのファイルへ移っただけの試験は出さない"
   }
  ]
 }

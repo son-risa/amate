@@ -1,0 +1,32 @@
+{
+  "node": ">=22",
+  "places": {
+    "sandbox": {
+      "_for": "① 上流取り込み ／ ② 約束の commit ／ ③ 門",
+      "requires": {
+        "bash": ">=3.2",
+        "git": ">=2.30",
+        "mv": "-T",
+        "network": ["github.com"],
+        "layer_gate": "CHECK_ALL"
+      },
+      "optional": {
+        "gh": ">=2.0"
+      }
+    },
+    "host": {
+      "_for": "④ 入れ替えと巻き戻し",
+      "requires": {
+        "bash": ">=3.2",
+        "git": ">=2.30",
+        "mv": "-T",
+        "launchctl": true,
+        "npm": ">=10",
+        "network": ["registry.npmjs.org"],
+        "worktree": "MYQM_DIR",
+        "launchd_label": "MYQM_LABEL",
+        "layer_gate": "CHECK_ALL"
+      }
+    }
+  }
+}

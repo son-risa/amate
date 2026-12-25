@@ -5,6 +5,38 @@
     "`runner` は、その名前の赤を見分ける走らせ役（`runners.json`）。変異の `expect_red` が指す検査には必ず在る。",
     "`name` は試験 file に文字のまま在る。実行時に組み立てられる名前だけ `built_at_runtime: true` を付け、変異を当てて確かめる。印の数は増やさない。"
   ],
+  "TST-1": {
+    "file": "deploy/layers/amate/test/audit-call-path.test.ts",
+    "promises": ["PRM-1"]
+  },
+  "TST-2": {
+    "file": "deploy/layers/amate/test/credential-decision-audit.test.ts",
+    "promises": ["PRM-2"]
+  },
+  "TST-3": {
+    "file": "deploy/layers/amate/test/route-auth.test.ts",
+    "promises": ["PRM-3"]
+  },
+  "TST-4": {
+    "file": "deploy/layers/amate/test/audit-rows-survive.test.ts",
+    "promises": ["PRM-4"]
+  },
+  "TST-5": {
+    "file": "deploy/layers/amate/test/migration-checksum-ancestry.test.ts",
+    "promises": ["PRM-5"]
+  },
+  "TST-7": {
+    "file": "deploy/layers/amate/test/template-closing-tags.test.ts",
+    "promises": ["PRM-7"]
+  },
+  "TST-8": {
+    "file": "deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts",
+    "promises": ["PRM-8"]
+  },
+  "TST-9": {
+    "file": "deploy/layers/amate/test/apps-domain-promises.test.ts",
+    "promises": ["PRM-9"]
+  },
   "TST-10": {
     "file": "plugins/portal/test/session.test.ts",
     "promises": ["PRM-10"]
@@ -57,6 +89,30 @@
     "file": "plugins/web-ui/test/admin/i18n.test.ts",
     "promises": ["PRM-24"]
   },
+  "TST-23": {
+    "file": "deploy/layers/amate/test/boot-readiness.test.ts",
+    "promises": ["PRM-25"]
+  },
+  "TST-24": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "promises": ["PRM-26", "PRM-30", "PRM-32", "PRM-46"]
+  },
+  "TST-25": {
+    "file": "deploy/layers/amate/test/mutation-table.test.ts",
+    "promises": ["PRM-27"]
+  },
+  "TST-26": {
+    "file": "deploy/layers/amate/test/optional-deps-wired.test.ts",
+    "promises": ["PRM-28"]
+  },
+  "TST-27": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "promises": ["PRM-29", "PRM-52"]
+  },
+  "TST-28": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "promises": ["PRM-31"]
+  },
   "TST-29": {
     "file": "plugins/web-ui/test/i18n-source.test.ts",
     "promises": ["PRM-33", "PRM-34", "PRM-35", "PRM-36"]
@@ -64,6 +120,10 @@
   "TST-30": {
     "file": "plugins/web-ui/test/rendered-ja.test.ts",
     "promises": ["PRM-37", "PRM-38"]
+  },
+  "TST-31": {
+    "file": "deploy/layers/amate/test/translation-at-call-time.test.ts",
+    "promises": ["PRM-39"]
   },
   "TST-32": {
     "file": "plugins/web-ui/test/i18n.test.ts",
@@ -73,9 +133,37 @@
     "file": "plugins/portal/test/i18n.test.ts",
     "promises": ["PRM-42"]
   },
+  "TST-34": {
+    "file": "deploy/layers/amate/test/core-operator-copy-ja.test.ts",
+    "promises": ["PRM-43"]
+  },
   "TST-35": {
     "file": "plugins/web-ui/test/admin/operator-data-i18n.test.ts",
     "promises": ["PRM-44", "PRM-45"]
+  },
+  "TST-36": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "promises": ["PRM-47"]
+  },
+  "TST-38": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh",
+    "promises": ["PRM-49"]
+  },
+  "TST-39": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "promises": ["PRM-50"]
+  },
+  "TST-40": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "promises": ["PRM-51"]
+  },
+  "TST-41": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "promises": ["PRM-53"]
+  },
+  "TST-42": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh",
+    "promises": ["PRM-54"]
   },
   "TST-43": {
     "file": "test/loop-source-send.test.ts",
@@ -107,6 +195,16 @@
     "runner": "core:inbox-pass",
     "promises": ["PRM-59"]
   },
+  "TST-48": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "promises": ["PRM-60"]
+  },
+  "TST-49": {
+    "file": "deploy/layers/amate/test/template-closing-tags.test.ts",
+    "name": "no template in the tree leaves a closing tag without its bracket",
+    "runner": "layer:template-closing-tags",
+    "promises": ["PRM-7"]
+  },
   "TST-50": {
     "file": "test/share-app.test.ts",
     "name": "guest invitations sent at once to different people cannot pass the daily cap together",
@@ -131,6 +229,30 @@
     "runner": "core:docker-deploy-provider",
     "promises": ["PRM-16"]
   },
+  "TST-54": {
+    "file": "deploy/layers/amate/test/credential-decision-audit.test.ts",
+    "name": "a credential decision (once)",
+    "runner": "layer:credential-decision-audit",
+    "promises": ["PRM-2"]
+  },
+  "TST-55": {
+    "file": "deploy/layers/amate/test/credential-decision-audit.test.ts",
+    "name": "a credential decision (standing)",
+    "runner": "layer:credential-decision-audit",
+    "promises": ["PRM-2"]
+  },
+  "TST-56": {
+    "file": "deploy/layers/amate/test/credential-decision-audit.test.ts",
+    "name": "a credential decision (deny)",
+    "runner": "layer:credential-decision-audit",
+    "promises": ["PRM-2"]
+  },
+  "TST-57": {
+    "file": "deploy/layers/amate/test/credential-decision-audit.test.ts",
+    "name": "the running core hands the approval service the audit log",
+    "runner": "layer:credential-decision-audit",
+    "promises": ["PRM-2"]
+  },
   "TST-58": {
     "file": "test/share-app.test.ts",
     "name": "with external app sharing off, a guest invitation is refused before anything leaves",
@@ -142,6 +264,30 @@
     "name": "with external app sharing off, public links and outside emails are refused while org sharing still works",
     "runner": "core:share-app",
     "promises": ["PRM-12"]
+  },
+  "TST-60": {
+    "file": "deploy/layers/amate/test/route-auth.test.ts",
+    "name": "an audience named by a constant counts as a literal only when",
+    "runner": "layer:route-auth",
+    "promises": ["PRM-3"]
+  },
+  "TST-61": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "fork の形の src を読む上流の試験が走っていない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26", "PRM-46"]
+  },
+  "TST-62": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "src の外の file を読む試験を拾っていない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26", "PRM-46"]
+  },
+  "TST-63": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "fork の形の src を読む上流の試験が走っていない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26"]
   },
   "TST-64": {
     "file": "plugins/portal/test/app-only.test.ts",
@@ -161,6 +307,12 @@
     "runner": "core:share-app",
     "promises": ["PRM-13"]
   },
+  "TST-68": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "上流が足したか変えた試験の一部しか走らせていない、または数を出していない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26", "PRM-46"]
+  },
   "TST-69": {
     "file": "test/share-app.test.ts",
     "name": "with an apps domain, the app detail carries the app's own address, the same one a browser is redirected to",
@@ -179,11 +331,23 @@
     "runner": "portal:app-only",
     "promises": ["PRM-11"]
   },
+  "TST-73": {
+    "file": "deploy/layers/amate/test/no-japanese-in-shipped-source.test.ts",
+    "name": "shipped source writes English and leaves Japanese to the catalogs",
+    "runner": "layer:no-japanese",
+    "promises": ["PRM-8"]
+  },
   "TST-74": {
     "file": "test/share-app.test.ts",
     "name": "the share notice is written in the organization's language",
     "runner": "core:share-app",
     "promises": ["PRM-13"]
+  },
+  "TST-75": {
+    "file": "deploy/layers/amate/test/boot-readiness.test.ts",
+    "name": "a Docker that never answers cannot hold AMATE past the deadline",
+    "runner": "layer:boot-readiness",
+    "promises": ["PRM-25"]
   },
   "TST-76": {
     "file": "test/browser-model.test.ts",
@@ -195,6 +359,162 @@
     "file": "test/browser-model.test.ts",
     "name": "company browser inference without a gateway counts against the AI budget too",
     "promises": ["PRM-17"]
+  },
+  "TST-78": {
+    "file": "deploy/layers/amate/test/optional-deps-wired.test.ts",
+    "name": "every optional dependency field src/wiring.ts and src/start.ts construct is passed at every site, or is on the list that can only shrink",
+    "runner": "layer:optional-deps-wired",
+    "promises": ["PRM-28"]
+  },
+  "TST-79": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "入れ替えた版の借りが無い",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-29"]
+  },
+  "TST-80": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "前の本番の借りを鳴らさない",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-29"]
+  },
+  "TST-81": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "obs-fails",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-29"]
+  },
+  "TST-82": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "obs-ro",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-29"]
+  },
+  "TST-83": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "巻き戻した先の借りが無い",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-29"]
+  },
+  "TST-84": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "obs-absent",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-29"]
+  },
+  "TST-85": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "記録が見えないことを言わない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-30"]
+  },
+  "TST-86": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "点検が観測の借りを鳴らさない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-30", "PRM-46"]
+  },
+  "TST-87": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "観測の借りがあるのに取り込みを始めた",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-30"]
+  },
+  "TST-88": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "the list expires at the next sync: a line stamped with another base, or with none, vouches for nothing",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-89": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "a line that names nothing new, names a watched item, repeats, or gives no reason is itself red",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-90": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "each kind lists only what the new base added, names the gate that walks it, and leaves the rest unwatched",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-91": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "on sync (12) the walk still sees what upstream added",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-92": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "門の無い新しい環境変数を通した",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-32", "PRM-46"]
+  },
+  "TST-93": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "何も指さない承知の行を通した",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-32", "PRM-46"]
+  },
+  "TST-94": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "前の取り込みの承知が今回も効いた",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-32", "PRM-46"]
+  },
+  "TST-95": {
+    "file": "deploy/layers/amate/test/audit-call-path.test.ts",
+    "name": "a route that changes state writes an audit row itself",
+    "runner": "layer:audit-call-path",
+    "promises": ["PRM-1"]
+  },
+  "TST-96": {
+    "file": "deploy/layers/amate/test/audit-call-path.test.ts",
+    "name": "audit reached directly, through one callee",
+    "runner": "layer:audit-call-path",
+    "promises": ["PRM-1"]
+  },
+  "TST-97": {
+    "file": "deploy/layers/amate/test/audit-rows-survive.test.ts",
+    "name": "in each recorded file, the writes the vocabulary matches do not fall below the table's count for any action",
+    "runner": "layer:audit-rows-survive",
+    "promises": ["PRM-4"]
+  },
+  "TST-98": {
+    "file": "deploy/layers/amate/test/migration-checksum-ancestry.test.ts",
+    "name": "a released migration's checksum is never edited or removed, only added to",
+    "runner": "layer:migration-checksum-ancestry",
+    "promises": ["PRM-5"]
+  },
+  "TST-99": {
+    "file": "deploy/layers/amate/test/migration-checksum-ancestry.test.ts",
+    "name": "the ledger holds every migration the tree declares",
+    "runner": "layer:migration-checksum-ancestry",
+    "promises": ["PRM-5"]
+  },
+  "TST-100": {
+    "file": "deploy/layers/amate/test/migration-checksum-ancestry.test.ts",
+    "name": "an edited and a removed migration are both caught",
+    "runner": "layer:migration-checksum-ancestry",
+    "promises": ["PRM-5"]
+  },
+  "TST-109": {
+    "file": "deploy/layers/amate/test/apps-domain-promises.test.ts",
+    "name": "the apps domain promises this layer made are still in the tree",
+    "runner": "layer:apps-domain-promises",
+    "promises": ["PRM-9"]
+  },
+  "TST-110": {
+    "file": "deploy/layers/amate/test/mutation-table.test.ts",
+    "name": "every mutation target still finds its text exactly once",
+    "runner": "layer:mutation-table",
+    "promises": ["PRM-27"]
+  },
+  "TST-111": {
+    "file": "deploy/layers/amate/test/mutation-table.test.ts",
+    "name": "every runner is used by a target",
+    "runner": "layer:mutation-table",
+    "promises": ["PRM-27"]
   },
   "TST-112": {
     "file": "plugins/web-ui/test/i18n-source.test.ts",
@@ -226,6 +546,12 @@
     "runner": "web-ui:rendered-ja",
     "promises": ["PRM-37", "PRM-38"]
   },
+  "TST-117": {
+    "file": "deploy/layers/amate/test/translation-at-call-time.test.ts",
+    "name": "a translation is looked up when the screen renders",
+    "runner": "layer:translation-at-call-time",
+    "promises": ["PRM-39"]
+  },
   "TST-118": {
     "file": "plugins/web-ui/test/i18n.test.ts",
     "name": "the catalog has no prototype",
@@ -237,6 +563,18 @@
     "name": "the reason walk reads a throw split across lines",
     "runner": "portal:i18n",
     "promises": ["PRM-42"]
+  },
+  "TST-120": {
+    "file": "deploy/layers/amate/test/core-operator-copy-ja.test.ts",
+    "name": "every English string these files hand the operator has a Japanese entry",
+    "runner": "layer:core-operator-copy-ja",
+    "promises": ["PRM-43"]
+  },
+  "TST-121": {
+    "file": "deploy/layers/amate/test/core-operator-copy-ja.test.ts",
+    "name": "every route file that emits a label is declared here",
+    "runner": "layer:core-operator-copy-ja",
+    "promises": ["PRM-43"]
   },
   "TST-122": {
     "file": "plugins/web-ui/test/admin/operator-data-i18n.test.ts",
@@ -273,6 +611,1003 @@
     "name": "the inbox's default mail loop shows its name in the reader's language",
     "runner": "web-ui:i18n",
     "promises": ["PRM-41"]
+  },
+  "TST-128": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "衝突なしの取り込みが",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-129": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "merge の後に点検が走っていない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-130": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "枝が origin/main を含まない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-131": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "赤い点検が",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-132": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "当たらない glob を緑と読んだ",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-133": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "どの試験が赤いかを出していない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-134": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "赤の後の点検が走っていない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-135": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "衝突の印を見逃した",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-136": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "区切りだけの解き残しを見逃した",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-137": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "未追跡の file の印を見逃した",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-138": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "見出しの下線で止まった",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-139": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "観測を記録しても鳴りやまない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-140": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "解けていない衝突を見逃した",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-141": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "衝突の後に点検を案内していない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-142": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "点検が名指す試験がこの木に無い",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-143": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "承知した項目がまだ赤い",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-144": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "lint か format:check の赤を通した",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-145": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "衝突の後に merge が残っていないか、パッチの手順を案内した",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-46"]
+  },
+  "TST-146": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "全部走って通った。**唯一の緑**",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-147": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "SKIPPED が 1 本。**check-all.sh 自身は rc=0 を返す**",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-148": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "**名前欄が長い SKIPPED を取り落とさない**",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-149": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "ok, but が 1 本。中で一部を飛ばしている",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-150": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "**名指しが違えば通らない**",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-151": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "名指しが空なら通らない",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-152": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "理由を名指しすれば通る",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-153": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "GATE_ALLOW_PARTIAL=1 なら丸ごと通る",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-154": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "NOT RUN の行だけで赤。check-all.sh の rc が 0 でも",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-155": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "FAILED の行だけで赤。check-all.sh の rc が 0 でも",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-156": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "行は全部緑だが rc=1。台帳が数を出せていない等",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-157": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "行が 0 本で rc=0。**形が変わったのを緑と読まない**",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-158": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "**走らせられなかったことを 1 に畳まない**（畳むと版を永久に締め出す）",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-159": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "1 行も出さず rc=3 のとき、出どころを名指しする",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-160": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "**dir が無い場合も同じ扱い**（立っているかだけを見ない）",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-161": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "3 にすると、毎 tick 全 root の npm ci を永久に繰り返す",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-162": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_gate.sh",
+    "name": "**この対照は「試験 0 本」の枝に入っていない**:",
+    "runner": "myqm-ops:test_gate",
+    "promises": ["PRM-47"]
+  },
+  "TST-179": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh",
+    "name": "rc=1",
+    "built_at_runtime": true,
+    "runner": "myqm-ops:test_upstream_changes",
+    "promises": ["PRM-49"]
+  },
+  "TST-180": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh",
+    "name": "1 行の経路を、それを足した commit つきで拾う",
+    "runner": "myqm-ops:test_upstream_changes",
+    "promises": ["PRM-49"]
+  },
+  "TST-181": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh",
+    "name": "**method と path が別の行に分かれた経路を、server/ の中でも拾う**",
+    "runner": "myqm-ops:test_upstream_changes",
+    "promises": ["PRM-49"]
+  },
+  "TST-182": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh",
+    "name": "**pathname === の形の経路を拾う**",
+    "runner": "myqm-ops:test_upstream_changes",
+    "promises": ["PRM-49"]
+  },
+  "TST-183": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh",
+    "name": "範囲で足された画面の file を、足した commit つきで拾う",
+    "runner": "myqm-ops:test_upstream_changes",
+    "promises": ["PRM-49"]
+  },
+  "TST-184": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh",
+    "name": "範囲の前から在る経路を新しいと読んだ",
+    "runner": "myqm-ops:test_upstream_changes",
+    "promises": ["PRM-49"]
+  },
+  "TST-185": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_changes.sh",
+    "name": "commit が 4 本",
+    "built_at_runtime": true,
+    "runner": "myqm-ops:test_upstream_changes",
+    "promises": ["PRM-49"]
+  },
+  "TST-186": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "全 commit が 1 か所に振られ、面と経路に触れている。**唯一の緑**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-187": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "長い sha でも同じ commit と読む",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-188": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "行末の空白と CRLF は外して判定する（正しい一覧を落とさない）",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-189": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "commit を 1 本振り忘れた",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-190": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "同じ commit を 2 つの項目に振った",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-191": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**範囲に無い commit を根拠にした（書き間違いも含む）**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-192": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**先頭 8 字だけ本物の長い sha を本物と読まない**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-193": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "新しい面に触れていない",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-194": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "新しい経路に触れていない",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-195": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**前方が同じ別の経路（/v1/admin/spend-report）を、その経路に触れたと読まない**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-196": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**後ろが同じ別の経路（/x/v1/admin/spend）を、その経路に触れたと読まない**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-197": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "根拠の commit が無い主張",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-198": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**場所と経路を、それを足していない commit の項目に付けた**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-199": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**全部をコードの塊に入れて、数えられる項目を 0 にした**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-200": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**「* 」の箇条も項目として根拠を要る**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-201": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**字下げした箇条も項目として根拠を要る**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-202": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "~~~ の塊も書式の外",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-203": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "4 字下げのコードの塊も書式の外",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-204": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "決めていない節に振った項目を通さない",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-205": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**註は書式の外。画面に出ない項目を置かせない**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-206": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**項目の行末の註も書式の外。根拠を画面から隠させない**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-207": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "下線の見出しは節を取り違えるので通さない",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-208": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "水平線も書式の外",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-209": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**リンクの行き先に sha を隠させない**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-210": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**HTML の属性に sha を隠させない**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-211": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "途中の # 題は、画面では別の節に見えるので通さない",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-212": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "**commit が 0 本の変化を緑と読まない**",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-213": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "p_substring",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-214": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "s_prefix",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-215": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "n_noheading",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-216": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "q_comment",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-217": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "t_tailnote",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-218": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "y_image",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-219": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_feature_list.sh",
+    "name": "変化の一覧が無いか空",
+    "runner": "myqm-ops:test_feature_list",
+    "promises": ["PRM-50"]
+  },
+  "TST-220": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**門が赤なら動いている木を 1 度も動かさない**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-221": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "門が rc=1 なら動いている木を動かさない",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-222": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**rc=1 を記録していない。上の",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-223": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**記録しない。**壊れた lock の版を見張りの間隔ごとに永久に打ち続ける",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-224": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**在る依存を動かした**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-225": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "門が緑で約束も満ちれば、入れ替えて再起動する",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-226": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "見出しに約束の値があれば入れ替える",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-227": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "送り先が約束の先頭で始まれば入れ替える",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-228": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**外部 module script しか無い面でも、取りに行って判定する**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-229": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**インラインの type=\"module\" を JS として数える**",
+    "built_at_runtime": true,
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-230": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**type=\"application/json\" は JS として数えない**",
+    "built_at_runtime": true,
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-231": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "本線が進んだのに入れ替えない",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-232": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**見出しに約束の値が無ければ入れ替えない**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-233": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**約束が「名前=値」でなければ入れ替えない**（見出しは在っても）",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-234": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**別の所へ送っていれば入れ替えない**（サインインが IdP を通らない）",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-235": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**巻き戻しが、戻す先の版が出さない見出しの約束で止まった**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-236": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**rc=2 を版の欠陥として記録した。人が MYQM_RETRY=1 を打つまで締め出される**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-237": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**締め出した。**網の一時不調でその版が永久に打てなくなる",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-238": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**環境の失敗で版を締め出した。**人が MYQM_RETRY=1 を打つまで止まる",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-239": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**走らせられなかっただけの版を締め出した。**同じ形が致命 3 だった",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-240": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**判定が出ていないことと、その rc を名指しする**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-241": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**指す先が無い置き場で門を走らせた。**check-all.sh はこの状態でも",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-242": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**launchctl の一時失敗で版を締め出した**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-243": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**新しい版の口は 200 でも、配られた script が壊れていれば戻す**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-244": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "壊れた面を名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-245": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "失敗を記録しない",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-246": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**外部 module script が壊れていれば戻す**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-247": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "壊れた外部 script を名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-248": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**巻き戻したのに依存が新しい版のまま**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-249": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**巻き戻し先に戻っていない**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-250": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "巻き戻せたことを名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-251": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "門の木が残っている",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-252": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**木が漏れた**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-253": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "取れない外部 script を名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-254": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "空の script を名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-255": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**json-has の 4 語目が無ければ、緑に倒れず赤にする**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-256": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "何を含むべきか書かれていないと言う",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-257": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "入れ替え先を 2 つ渡したら止まる",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-258": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "共有の置き場が無いときは門を走らせずに止まる",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-259": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**0 byte の外部 script を「通る」と読まない**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-260": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**script が 1 本も無い面を緑と読まない**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-261": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "が無いことを名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-262": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "本線と同じなのに動いた",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-263": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "既に落ちた版をもう一度試した",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-264": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "繰り返さない理由を言う",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-265": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**門の木が動いている木の node_modules を借りている。**その木で建てたものは読まれない",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-266": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**動いている木で npm ci を打った**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-267": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**新しい版の依存が入っていない**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-268": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "どの lock が変わったかを名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-269": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**「plugins/日本 語」の依存が入っていない。**引用された path が走査から黙って消えている",
+    "built_at_runtime": true,
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-270": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**依存ゼロのまま残った**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-271": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "戻したことを名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-272": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**古い方を入れた。**HEAD は新しい版なのに依存が合わず、以後どの走行も直さない",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-273": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**MYQM_SELF_* が子に漏れている**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-274": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "入れ忘れた root が在る",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-275": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "入れた本数を数えて言う",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-276": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**prepare が走る形で npm ci を打った。**husky が動いている木の .git/config に書く",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-277": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**中途半端な dir が残った**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-278": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "入れ替えが落ちたことを名指しする",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-279": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**lock が消えた版で入れ替えが詰まった**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-280": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**外部 script が取れなければ戻す**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-281": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**解けない ref の失敗を記録できない。**/ が入った key を作ろうとしている",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-282": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**docs が実装に無いものを名指ししている**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-283": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**docs の本数が腐っている**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-284": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**host の門に渡した範囲が違う**",
+    "built_at_runtime": true,
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-285": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**full の門に渡した範囲が違う**",
+    "built_at_runtime": true,
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-286": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
+    "name": "**この走行が本物の状態置き場を書き換えた**",
+    "runner": "myqm-ops:test_canary",
+    "promises": ["PRM-51"]
+  },
+  "TST-287": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "借りを鳴らさない",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-52"]
+  },
+  "TST-288": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "別の sha の観測を受けた",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-52"]
+  },
+  "TST-289": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "形の崩れた観測を受けた",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-52"]
+  },
+  "TST-290": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "記録が違う",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-52"]
+  },
+  "TST-291": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "記録した後も借りが残る",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-52"]
+  },
+  "TST-292": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "重なった借りの言い方が違う",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-52"]
+  },
+  "TST-293": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "置き場が無いのに借りが無いと読んだ",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-52"]
+  },
+  "TST-294": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh",
+    "name": "既定の置き場が canary とずれている",
+    "runner": "myqm-ops:test_observe",
+    "promises": ["PRM-52"]
+  },
+  "TST-295": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "**版が下限に届かなければ不合格**（在るだけで合格にしない）",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-296": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "要る道具が無ければ不合格",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-297": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "任意の道具が無くても合格（そう名指しする）",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-298": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "**任意でも、在るのに下限を満たさなければ不合格**",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-299": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "同梱の実装が欠けていれば不合格",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-300": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "場所が分からなければ不合格",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-301": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "**要求が無いことを満たしたと読まない**",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-302": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "層の門は、場所が渡されないときは確かめられないと名指しする",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-303": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "要求の表が無ければ rc=2 で止まる",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-304": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "要求を全部満たせば合格",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-305": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh",
+    "name": "拾い方が違う",
+    "runner": "myqm-ops:test_visible_english",
+    "promises": ["PRM-54"]
+  },
+  "TST-306": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh",
+    "name": "名前を英語と数えた",
+    "runner": "myqm-ops:test_visible_english",
+    "promises": ["PRM-54"]
+  },
+  "TST-307": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh",
+    "name": "数え方が違う",
+    "runner": "myqm-ops:test_visible_english",
+    "promises": ["PRM-54"]
+  },
+  "TST-308": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh",
+    "name": "ブラウザの外で null でない",
+    "runner": "myqm-ops:test_visible_english",
+    "promises": ["PRM-54"]
   },
   "TST-309": {
     "file": "test/oauth.test.ts",
@@ -321,6 +1656,36 @@
     "name": "Connector editor lists every catalog provider and switches the guide when another is chosen",
     "runner": "web-ui:admin-connector-provider-select",
     "promises": ["PRM-22"]
+  },
+  "TST-317": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the requirement tree and the README promise map are generated from the JSON",
+    "runner": "layer:requirements",
+    "promises": ["PRM-60"]
+  },
+  "TST-318": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "each requirement hangs from one level up",
+    "runner": "layer:requirements",
+    "promises": ["PRM-60"]
+  },
+  "TST-319": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "each promise belongs to a requirement",
+    "runner": "layer:requirements",
+    "promises": ["PRM-60"]
+  },
+  "TST-320": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "each test is a tracked file",
+    "runner": "layer:requirements",
+    "promises": ["PRM-60"]
+  },
+  "TST-321": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "上流が触れた plugin の、fork だけが持つ試験を走らせていない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26"]
   },
   "TST-322": {
     "file": "test/outlook-mail-skill.test.ts",
@@ -412,6 +1777,12 @@
     "runner": "core:skills-visible",
     "promises": ["PRM-66"]
   },
+  "TST-348": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "DB の宛先が点検の回す試験に見えた",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26"]
+  },
   "TST-349": {
     "file": "test/error-reporting.test.ts",
     "runner": "core:error-reporting",
@@ -458,6 +1829,54 @@
     "name": "reportFailure sends one classified event per distinct failure and skips cancellations and recorded errors",
     "runner": "core:error-reporting",
     "promises": ["PRM-67"]
+  },
+  "TST-357": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "約束の台帳が名指す web-ui の試験を回していない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26"]
+  },
+  "TST-358": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "台帳を引けないのに黙った",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26"]
+  },
+  "TST-359": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "a gone name is watched only by a promise test that a mutation removing that name turns red, and that sync.sh --check runs; a test that merely spells it vouches for nothing",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-360": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "the ledger's tests sync.sh --check runs are listed per place, and a ledger row whose file left the tree is named",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-361": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "the files of the diff no kind walks are counted by declared kind, and a file no declaration covers is named",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-362": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "台帳の file が木に無いのに名指さない",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26"]
+  },
+  "TST-363": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "名指していない変数が点検の回す試験に見えた",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26"]
+  },
+  "TST-364": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "立っている Docker の変数が届かないか、立っていない変数が空で届いた",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-26"]
   },
   "TST-372": {
     "file": "test/prompt-modes.test.ts",
@@ -4408,6 +5827,70 @@
     "runner": "core:mail-broker-calendar",
     "promises": ["PRM-359"]
   },
+  "TST-1283": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "promises": ["PRM-308"]
+  },
+  "TST-1284": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "name": "**印が無ければ rc=2 で止まる**",
+    "runner": "myqm-ops:test_upstream_issues",
+    "promises": ["PRM-308"]
+  },
+  "TST-1285": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "name": "**印より前のコメントは数えない**",
+    "runner": "myqm-ops:test_upstream_issues",
+    "promises": ["PRM-308"]
+  },
+  "TST-1286": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "name": "ラベルでも安全の印を付け",
+    "runner": "myqm-ops:test_upstream_issues",
+    "promises": ["PRM-308"]
+  },
+  "TST-1287": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "name": "--mark で印を今に進める",
+    "runner": "myqm-ops:test_upstream_issues",
+    "promises": ["PRM-308"]
+  },
+  "TST-1288": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "name": "**一覧を取れなければ rc=2 で、印を進めない**",
+    "runner": "myqm-ops:test_upstream_issues",
+    "promises": ["PRM-308"]
+  },
+  "TST-1289": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "**node_modules が別の木への symlink か、lock の在る dir（plugin・cli）に無ければ不合格**",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-1290": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_preflight.sh",
+    "name": "**connector SDK が組まれていなければ不合格**",
+    "runner": "myqm-ops:test_preflight",
+    "promises": ["PRM-53"]
+  },
+  "TST-1292": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "name": "**一度に引ける上限に届いたら止め、印を進めない**",
+    "runner": "myqm-ops:test_upstream_issues",
+    "promises": ["PRM-308"]
+  },
+  "TST-1293": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "name": "**gh の標準エラーの警告を一覧に混ぜず、題の改行とタブで 1 件を割らない**",
+    "runner": "myqm-ops:test_upstream_issues",
+    "promises": ["PRM-308"]
+  },
+  "TST-1294": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_upstream_issues.sh",
+    "name": "**初めての案内の命令は、そのまま打てて印を作る**",
+    "runner": "myqm-ops:test_upstream_issues",
+    "promises": ["PRM-308"]
+  },
   "TST-1295": {
     "file": "test/loop-item-routes.test.ts",
     "name": "an agent sends an inbox item only from a turn the person started on that item",
@@ -4695,6 +6178,94 @@
     "runner": "web-ui:i18n",
     "promises": ["PRM-333", "PRM-361"]
   },
+  "TST-1337": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "promises": ["PRM-324"]
+  },
+  "TST-1338": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "every surface the catalog counts is named by a current requirement",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-365", "PRM-374"]
+  },
+  "TST-1339": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "every surface a requirement or the list names is in the catalog",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-374"]
+  },
+  "TST-1341": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "each kind's count matches the recorded count",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-365", "PRM-366", "PRM-374"]
+  },
+  "TST-1342": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "the walk reads every kind from a fixed small tree",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-365", "PRM-366", "PRM-374"]
+  },
+  "TST-1343": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "name control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1344": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "surface control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1345": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "footing control: an anchor renamed, a source file gone, or an anchored list emptied is an error, never zero surfaces",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-365", "PRM-374"]
+  },
+  "TST-1346": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "naming control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1347": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "count control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1349": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "an environment variable read through a helper that takes its name as a string is new surface",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-1350": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "the tree's environment variables read through a helper given the name as a string are all seen",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
+  "TST-1352": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "the gate and the sync check walk the same files",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1354": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "line control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1355": {
+    "file": "deploy/layers/amate/test/new-surface.test.ts",
+    "name": "core and cli/src are diffed apart",
+    "runner": "layer:new-surface",
+    "promises": ["PRM-31"]
+  },
   "TST-1402": {
     "file": "plugins/web-ui/test/admin/i18n.test.ts",
     "name": "the scope picker's filter box is written in Japanese",
@@ -4845,6 +6416,102 @@
     "name": "pinned pack: clears a stale updateAvailable when HEAD == pinned commit",
     "promises": ["PRM-342"]
   },
+  "TST-1439": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-343"]
+  },
+  "TST-1440": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "every grid holds its axes and a full row of cells",
+    "runner": "layer:grids",
+    "promises": ["PRM-343", "PRM-345", "PRM-373", "PRM-374", "PRM-375", "PRM-413"]
+  },
+  "TST-1442": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "the derived unsettled only shrinks",
+    "runner": "layer:grids",
+    "promises": ["PRM-343", "PRM-348", "PRM-374", "PRM-375"]
+  },
+  "TST-1443": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "shape control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1444": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "column control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1445": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "verdict control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1446": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "evidence control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1447": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "promise control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1448": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "node control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1449": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "axis control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1450": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "shrink control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1452": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "rows control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1459": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "promises": ["PRM-346"]
+  },
+  "TST-1460": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "every requirement sits in the business tree, a grid, or the layer",
+    "runner": "layer:requirements",
+    "promises": ["PRM-346"]
+  },
+  "TST-1461": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "placement control",
+    "runner": "layer:requirements",
+    "promises": ["PRM-345", "PRM-346"]
+  },
+  "TST-1456": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-345"]
+  },
+  "TST-1457": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "surface control",
+    "runner": "layer:grids",
+    "promises": ["PRM-345"]
+  },
   "TST-1422": {
     "file": "plugins/portal/test/router.test.ts",
     "name": "new human path /connect/:provider/self-connect: session-gated; with session it starts a personal flow via core under the signed portal identity",
@@ -4855,6 +6522,111 @@
     "file": "plugins/portal/test/router.test.ts",
     "runner": "portal:router",
     "promises": ["PRM-339", "PRM-417", "PRM-608", "PRM-609", "PRM-612", "PRM-1361", "PRM-1386", "PRM-1389", "PRM-1390"]
+  },
+  "TST-1462": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "range control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1463": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "settle control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
+  "TST-1467": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-348"]
+  },
+  "TST-1468": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "reason control",
+    "runner": "layer:grids",
+    "promises": ["PRM-348"]
+  },
+  "TST-1469": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "stray control",
+    "runner": "layer:grids",
+    "promises": ["PRM-348"]
+  },
+  "TST-1470": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "locale control",
+    "runner": "layer:grids",
+    "promises": ["PRM-348"]
+  },
+  "TST-1464": {
+    "file": "deploy/layers/amate/test/layer-skills.test.ts",
+    "name": "no knob a parent shell set for the myqm-ops scripts or their self-tests reaches the self-tests, so a canary retried with MYQM_RETRY=1 cannot turn them red",
+    "runner": "layer:layer-skills",
+    "promises": ["PRM-347"]
+  },
+  "TST-1465": {
+    "file": "deploy/layers/amate/test/layer-skills.test.ts",
+    "runner": "layer:layer-skills",
+    "promises": ["PRM-347"]
+  },
+  "TST-1466": {
+    "file": "deploy/layers/amate/test/layer-skills.test.ts",
+    "name": "every child a layer test starts, git aside, gets an environment the test chose, never the parent's whole",
+    "runner": "layer:layer-skills",
+    "promises": ["PRM-347"]
+  },
+  "TST-1473": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "read control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1474": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "split control",
+    "runner": "layer:requirements",
+    "promises": ["PRM-346"]
+  },
+  "TST-1475": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "no promise loses a grid against the mainline",
+    "runner": "layer:grids",
+    "promises": ["PRM-364"]
+  },
+  "TST-1476": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "pair control",
+    "runner": "layer:grids",
+    "promises": ["PRM-364"]
+  },
+  "TST-1477": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-364"]
+  },
+  "TST-1478": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "outbound control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-365"]
+  },
+  "TST-1479": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "promises": ["PRM-365"]
+  },
+  "TST-1480": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "identity name control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-366"]
+  },
+  "TST-1481": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "header control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-366"]
+  },
+  "TST-1482": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "promises": ["PRM-366"]
   },
   "TST-1483": {
     "file": "test/publish-default-audience.test.ts",
@@ -4897,6 +6669,12 @@
   "TST-1491": {
     "file": "test/deploy-app-shell.test.ts",
     "promises": ["PRM-223"]
+  },
+  "TST-1492": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "unsettled door control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
   },
   "TST-1502": {
     "file": "test/deploy-git-rw.test.ts",
@@ -5015,6 +6793,130 @@
     "runner": "core:share-app",
     "promises": ["PRM-370"]
   },
+  "TST-1518": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "branch control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343", "PRM-373"]
+  },
+  "TST-1519": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "branch shape control",
+    "runner": "layer:grids",
+    "promises": ["PRM-373"]
+  },
+  "TST-1520": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "knob control",
+    "runner": "layer:grids",
+    "promises": ["PRM-373"]
+  },
+  "TST-1521": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "order control",
+    "runner": "layer:grids",
+    "promises": ["PRM-373"]
+  },
+  "TST-1522": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "walk control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343", "PRM-373"]
+  },
+  "TST-1523": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "knob row control",
+    "runner": "layer:grids",
+    "promises": ["PRM-345", "PRM-374"]
+  },
+  "TST-1524": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "knob binding control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-374"]
+  },
+  "TST-1525": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-373"]
+  },
+  "TST-1526": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "promises": ["PRM-374"]
+  },
+  "TST-1527": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "knob value control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-374"]
+  },
+  "TST-1528": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "fact column control",
+    "runner": "layer:grids",
+    "promises": ["PRM-375"]
+  },
+  "TST-1529": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-375"]
+  },
+  "TST-1530": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "knob ledger control",
+    "runner": "layer:grids",
+    "promises": ["PRM-374"]
+  },
+  "TST-1531": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "hidden key control",
+    "runner": "layer:grids",
+    "promises": ["PRM-375"]
+  },
+  "TST-1532": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "every cell a branch decides where the mainline had not has a record",
+    "runner": "layer:grids",
+    "promises": ["PRM-376"]
+  },
+  "TST-1533": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "record control",
+    "runner": "layer:grids",
+    "promises": ["PRM-376"]
+  },
+  "TST-1534": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "record branch control",
+    "runner": "layer:grids",
+    "promises": ["PRM-376"]
+  },
+  "TST-1535": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "unrecorded control",
+    "runner": "layer:grids",
+    "promises": ["PRM-376"]
+  },
+  "TST-1536": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "record drop control",
+    "runner": "layer:grids",
+    "promises": ["PRM-376"]
+  },
+  "TST-1537": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "record read control",
+    "runner": "layer:grids",
+    "promises": ["PRM-376"]
+  },
+  "TST-1538": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-376"]
+  },
+  "TST-1539": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "record key control",
+    "runner": "layer:grids",
+    "promises": ["PRM-376"]
+  },
   "TST-1600": {
     "file": "test/files-http.test.ts",
     "name": "uploadFileForViewer stores a personal inbound file",
@@ -5045,6 +6947,22 @@
     "runner": "core:files-http",
     "promises": ["PRM-402"]
   },
+  "TST-1605": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "every screen the web-ui's VIEWS and the admin's SECTIONS",
+    "runner": "layer:grids",
+    "promises": ["PRM-404"]
+  },
+  "TST-1607": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "screen control",
+    "runner": "layer:grids",
+    "promises": ["PRM-404"]
+  },
+  "TST-1609": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-404"]
+  },
   "TST-1610": {
     "file": "test/api-validation.test.ts",
     "name": "malformed request bodies are 400",
@@ -5055,6 +6973,27 @@
     "name": "unknown resources are 404, not silent 200 or 500",
     "runner": "core:api-validation",
     "promises": ["PRM-405"]
+  },
+  "TST-1612": {
+    "file": "deploy/layers/amate/test/core-message-ja.test.ts",
+    "name": "the walk reaches every route file and the messages they send, so this gate cannot pass by looking at nothing",
+    "promises": ["PRM-406"]
+  },
+  "TST-1613": {
+    "file": "deploy/layers/amate/test/core-message-ja.test.ts",
+    "name": "every message a route can hand a screen is translated, or is recorded as not yet translated",
+    "runner": "layer:core-message-ja",
+    "promises": ["PRM-406"]
+  },
+  "TST-1614": {
+    "file": "deploy/layers/amate/test/core-message-ja.test.ts",
+    "name": "the recorded list only shrinks, and every entry in it is still a message a route sends untranslated",
+    "runner": "layer:core-message-ja",
+    "promises": ["PRM-406"]
+  },
+  "TST-1615": {
+    "file": "deploy/layers/amate/test/core-message-ja.test.ts",
+    "promises": ["PRM-406"]
   },
   "TST-1453": {
     "file": "test/custom-provider-store-field.test.ts",
@@ -5149,6 +7088,185 @@
     "file": "plugins/web-ui/test/admin/custom-providers.test.ts",
     "promises": ["PRM-410"]
   },
+  "TST-1635": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "the folded tables place every cell of grids.json exactly once",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1636": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "every grid has a view, and every view names only the grid's own columns and verdicts",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1637": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "a column with a default lists only the rows that depart from it",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1638": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "a view that names a column the grid does not hold is a fault",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1639": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "a folded axis puts each row's cells under the column its second axis names",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1640": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1641": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "a same-as column lists every row whose cell differs from the column it copies",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1642": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "the permission grid keeps every stance of the mainline, and its tables not yet read under its stance rules only shrink against the mainline",
+    "runner": "layer:grids",
+    "promises": ["PRM-412"]
+  },
+  "TST-1643": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "stance control",
+    "runner": "layer:grids",
+    "promises": ["PRM-412"]
+  },
+  "TST-1644": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "meaning control",
+    "runner": "layer:grids",
+    "promises": ["PRM-412"]
+  },
+  "TST-1645": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "unrevised control",
+    "runner": "layer:grids",
+    "promises": ["PRM-412"]
+  },
+  "TST-1646": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "a merged table puts the operations of one thing whose marks match on one line",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1647": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "a merged row needs two axes that make its name",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1648": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-412"]
+  },
+  "TST-1649": {
+    "file": "deploy/layers/amate/test/grid-views.test.ts",
+    "name": "a merged table merges along the two axes a row carries",
+    "runner": "layer:grid-views",
+    "promises": ["PRM-411"]
+  },
+  "TST-1652": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "promises": ["PRM-413"]
+  },
+  "TST-1653": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "support control: every cell of a supported grid holds support, written for the cell as it reads now, through each branch, naming in Latin letters only the reader's words and the settings it lists, each a knob the catalog counts, while a grid not supported may hold none, and support sits on the cell, never on a branch",
+    "runner": "layer:grids",
+    "promises": ["PRM-413"]
+  },
+  "TST-1654": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "every surface a current requirement binds, other than an environment variable, is named by a row of some grid",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-414"]
+  },
+  "TST-1655": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "every line on the ungridded list is a surface a current requirement binds",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-414"]
+  },
+  "TST-1657": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "grid naming control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-414"]
+  },
+  "TST-1658": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "promises": ["PRM-414"]
+  },
+  "TST-1659": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "relay control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-414"]
+  },
+  "TST-1660": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "whole binding control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-365"]
+  },
+  "TST-1661": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "spawn helper control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324", "PRM-365"]
+  },
+  "TST-1662": {
+    "file": "deploy/layers/amate/test/route-auth.test.ts",
+    "name": "a spread that fans a list of names out into entries yields one entry per name",
+    "runner": "layer:route-auth",
+    "promises": ["PRM-3"]
+  },
+  "TST-1663": {
+    "file": "deploy/layers/amate/test/route-auth.test.ts",
+    "name": "a fan read through .flatMap over a literal list, with or without as const, yields one entry per name",
+    "runner": "layer:route-auth",
+    "promises": ["PRM-3"]
+  },
+  "TST-1664": {
+    "file": "deploy/layers/amate/test/route-auth.test.ts",
+    "name": "a fan the walk does not read is reported, not kept as a template",
+    "runner": "layer:route-auth",
+    "promises": ["PRM-3"]
+  },
+  "TST-1665": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "plugin route control: a path compared",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1667": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "plugin route ledger",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1668": {
+    "file": "deploy/layers/amate/test/surface-coverage.test.ts",
+    "name": "plugin relay control",
+    "runner": "layer:surface-coverage",
+    "promises": ["PRM-324"]
+  },
+  "TST-1669": {
+    "file": "deploy/layers/amate/test/grids.test.ts",
+    "name": "plugin route rename control",
+    "runner": "layer:grids",
+    "promises": ["PRM-343"]
+  },
   "TST-1675": {
     "file": "plugins/portal/test/router.test.ts",
     "name": "an unmatched /v1 path is a hard 404, never the SPA shell",
@@ -5242,6 +7360,114 @@
     "file": "test/admin-external-users.test.ts",
     "runner": "core:admin-external-users",
     "promises": ["PRM-421", "PRM-596", "PRM-1133", "PRM-1134", "PRM-1140", "PRM-1324", "PRM-1325"]
+  },
+  "TST-1700": {
+    "file": "deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts",
+    "promises": ["PRM-440", "PRM-441"]
+  },
+  "TST-1701": {
+    "file": "deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts",
+    "name": "a company subscription call to Opus 5.5 names Claude Code 2.1.280 or newer on the beta messages endpoint",
+    "runner": "layer:pi-ai-claude-code-2280",
+    "promises": ["PRM-440"]
+  },
+  "TST-1702": {
+    "file": "deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts",
+    "name": "without configured betas the subscription asks only for what the request uses, as pi-ai 1.x does",
+    "promises": ["PRM-440"]
+  },
+  "TST-1703": {
+    "file": "deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts",
+    "name": "a payload hook that drops stream still streams, and an API key call keeps its own identity",
+    "promises": ["PRM-440"]
+  },
+  "TST-1704": {
+    "file": "deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts",
+    "name": "a refused subscription call carries the provider's HTTP status and error type",
+    "promises": ["PRM-441"],
+    "runner": "layer:pi-ai-claude-code-2280"
+  },
+  "TST-1705": {
+    "file": "deploy/layers/amate/test/setting-defaults.test.ts",
+    "name": "with its env unset, each of the 8 core boolean settings takes its decided default",
+    "runner": "layer:setting-defaults",
+    "promises": ["PRM-442"]
+  },
+  "TST-1706": {
+    "file": "deploy/layers/amate/test/setting-defaults.test.ts",
+    "name": "with its env unset, each of the 25 core numeric settings takes its decided default, seconds converted to ms",
+    "runner": "layer:setting-defaults",
+    "promises": ["PRM-443"]
+  },
+  "TST-1707": {
+    "file": "deploy/layers/amate/test/setting-defaults.test.ts",
+    "promises": ["PRM-442", "PRM-443"]
+  },
+  "TST-1708": {
+    "file": "deploy/layers/amate/test/setting-effects.test.ts",
+    "name": "with each numeric setting set in the env, the config uses that number: 31 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute",
+    "runner": "layer:setting-effects",
+    "promises": ["PRM-444"]
+  },
+  "TST-1711": {
+    "file": "deploy/layers/amate/test/setting-effects.test.ts",
+    "runner": "layer:setting-effects",
+    "promises": ["PRM-444"]
+  },
+  "TST-1712": {
+    "file": "deploy/layers/amate/test/setting-auth-config.test.ts",
+    "name": "with none of the 24 auth plugin settings in the env, readConfig uses its default, and with one set, it uses that value: numbers as given, strings trimmed, the issuer without its trailing slash and its path as the public path, the smtp transport, and the SMTP TLS mode from SMTP_TLS or from port 465",
+    "runner": "layer:setting-auth-config",
+    "promises": ["PRM-445"]
+  },
+  "TST-1713": {
+    "file": "deploy/layers/amate/test/setting-auth-config.test.ts",
+    "runner": "layer:setting-auth-config",
+    "promises": ["PRM-445"]
+  },
+  "TST-1714": {
+    "file": "deploy/layers/amate/test/setting-slack-config.test.ts",
+    "name": "with the bot, app and signing tokens in the env, slackPluginConfigFromEnv leaves each of 25 Slack settings at its default when it is not set, and with one set, uses that value: numbers as given, the display name, icon, deny message and events mode trimmed, the allow list lowercased without @, an empty bot token, an empty app token in socket mode, an empty signing secret in HTTP mode or DEV_INSTANCE_NO_SLACK=1 turning Slack off, and HTTP mode running without an app token",
+    "runner": "layer:setting-slack-config",
+    "promises": ["PRM-446"]
+  },
+  "TST-1715": {
+    "file": "deploy/layers/amate/test/setting-slack-config.test.ts",
+    "runner": "layer:setting-slack-config",
+    "promises": ["PRM-446"]
+  },
+  "TST-1716": {
+    "file": "deploy/layers/amate/test/setting-secret-gates.test.ts",
+    "name": "core boot names each of 11 sandbox and OAuth secrets when its sandbox backend, the e2b or Porter deploy provider or the Dropbox client id is set and the secret is missing, and names none of them when the secret is set, when nothing turns it on, or when another of these settings is on",
+    "runner": "layer:setting-secret-gates",
+    "promises": ["PRM-447"]
+  },
+  "TST-1717": {
+    "file": "deploy/layers/amate/test/setting-secret-gates.test.ts",
+    "runner": "layer:setting-secret-gates",
+    "promises": ["PRM-447"]
+  },
+  "TST-1718": {
+    "file": "deploy/layers/amate/test/setting-branding-overlap.test.ts",
+    "name": "the organization's accent, mark, assistant name and organization name each come from the stored branding when it has that field and from ORG_BRAND_ACCENT, ORG_BRAND_MARK, ORG_BRAND_SELF_LABEL or ORG_BRAND_ORG_NAME when it does not, field by field, for every combination of saved fields and set env values",
+    "runner": "layer:setting-branding-overlap",
+    "promises": ["PRM-448"]
+  },
+  "TST-1719": {
+    "file": "deploy/layers/amate/test/setting-branding-overlap.test.ts",
+    "runner": "layer:setting-branding-overlap",
+    "promises": ["PRM-448"]
+  },
+  "TST-1720": {
+    "file": "deploy/layers/amate/test/setting-qm-config.test.ts",
+    "name": "the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 38 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields",
+    "runner": "layer:setting-qm-config",
+    "promises": ["PRM-449"]
+  },
+  "TST-1721": {
+    "file": "deploy/layers/amate/test/setting-qm-config.test.ts",
+    "runner": "layer:setting-qm-config",
+    "promises": ["PRM-449"]
   },
   "TST-1722": {
     "file": "plugins/auth/test/smtp.test.ts",
@@ -8175,16 +10401,317 @@
     "runner": "core:inbox-pass",
     "promises": ["PRM-59"]
   },
+  "TST-2695": {
+    "file": "deploy/layers/amate/test/app-role.test.ts",
+    "name": "core started the way start-all.sh starts it, bound to one tenant, cannot see another tenant's session or file",
+    "runner": "layer:app-role",
+    "promises": ["PRM-1012"]
+  },
+  "TST-2697": {
+    "file": "deploy/layers/amate/test/app-role.test.ts",
+    "runner": "layer:app-role",
+    "promises": ["PRM-1012"]
+  },
   "TST-2698": {
     "file": "test/custom-providers.test.ts",
     "name": "spec validation accepts large catalogs and long names",
     "runner": "core:custom-providers",
     "promises": ["PRM-408"]
   },
+  "TST-2699": {
+    "file": "deploy/layers/amate/test/route-callers.test.ts",
+    "name": "caller body control: an object after the path that holds only fetch options means GET, and one that holds anything else is a request body, so the call's method is undecided",
+    "runner": "layer:route-callers",
+    "promises": ["PRM-1013"]
+  },
+  "TST-2700": {
+    "file": "deploy/layers/amate/test/route-callers.test.ts",
+    "runner": "layer:route-callers",
+    "promises": ["PRM-1013"]
+  },
   "TST-2701": {
     "file": "test/session-goal-cancel.test.ts",
     "runner": "core:session-goal-cancel",
     "promises": ["PRM-507", "PRM-1190"]
+  },
+  "TST-2757": {
+    "file": "deploy/layers/amate/test/persona-wildcard-cap.test.ts",
+    "runner": "layer:persona-wildcard-cap",
+    "promises": ["PRM-1017"]
+  },
+  "TST-2758": {
+    "file": "deploy/layers/amate/test/persona-wildcard-cap.test.ts",
+    "name": "with 8 personas behind a wildcard option beside one fixed option, the turn_start classifier is not asked, the rule falls to its onError option, and the error names the 8 granted personas and the limit of 8",
+    "runner": "layer:persona-wildcard-cap",
+    "promises": ["PRM-1017"]
+  },
+  "TST-2759": {
+    "file": "deploy/layers/amate/test/persona-wildcard-cap.test.ts",
+    "name": "with 7 personas behind a wildcard option beside one fixed option, every persona is an option the classifier is sent, a 900-character description is sent as its first 500 characters, and the audit row counts 1 description clipped",
+    "runner": "layer:persona-wildcard-cap",
+    "promises": ["PRM-1017"]
+  },
+  "TST-2760": {
+    "file": "deploy/layers/amate/test/persona-wildcard-cap.test.ts",
+    "name": "a description whose 500th character is the first half of an emoji is sent without that half",
+    "runner": "layer:persona-wildcard-cap",
+    "promises": ["PRM-1017"]
+  },
+  "TST-2761": {
+    "file": "deploy/layers/amate/test/webhook-can-edit.test.ts",
+    "runner": "layer:webhook-can-edit",
+    "promises": ["PRM-1018"]
+  },
+  "TST-2762": {
+    "file": "deploy/layers/amate/test/webhook-can-edit.test.ts",
+    "name": "the webhook list marks canEdit true for bob on his own webhooks, including one owned under a second address whose roster row carries his Slack ID, while the sign-in roster lookup is failing, and false on bob's project webhook for carol, a project member who does not own it",
+    "runner": "layer:webhook-can-edit",
+    "promises": ["PRM-1018"]
+  },
+  "TST-2763": {
+    "file": "deploy/layers/amate/test/webhook-can-edit.test.ts",
+    "name": "the webhook list marks canEdit false on bob's project webhook for admin-alice, a project member who is an org admin and does not own it",
+    "runner": "layer:webhook-can-edit",
+    "promises": ["PRM-1018"]
+  },
+  "TST-2702": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2703": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**全部が新しければ rc=0 で、見張りの外の古いものは並べない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2704": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**最初に brew update を打つ**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2705": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**brew の Cellar から動いている過程の formula を全部見て、Cellar の外の過程は数えない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2706": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**どの木で動く src/index.ts も core とみなし、その木の .node-version と比べ、その node の古さも見る**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2707": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**動いている過程の版で比べ、新しい版が入っていても古い過程が動いていれば ✗ と rc=1**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2708": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**core の node が .node-version と違えば、版がずれていると言い、その node が来た formula と比べる**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2709": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**同じ major でも brew の stable と違えば ✗**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2711": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**brew が stable を答えなければ rc=2 で、✓ にしない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2712": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**core の過程が無ければ rc=2 で、Node を測れなかったと言う**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2713": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**brew update が失敗すれば rc=2 で、そう言う**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2714": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**名指していない formula の過程も、brew の stable と違えば ✗ を 1 行だけ出す**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2715": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**brew info が失敗すれば rc=2 で brew の言葉だけを添え、残りの formula は見る**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2716": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**core の候補の作業 dir が読めなければ rc=2 で、黙って外さない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2717": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**Cellar の外の node で動く core は、.node-version とだけ比べる**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2718": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**brew の formula から動いている過程が 1 つも無ければ rc=2**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2719": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**同じ版でも formula の revision が古ければ ✗**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2720": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**root の launchd で動く過程は、label の形を問わず program の実体が Cellar なら rc=2 で名指し、Cellar の外の過程と止まっている service は問わない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2721": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**lsof が実行 file を答えなければ rc=2 で、lsof の言葉を添える**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2722": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**core の node が版を答えなければ rc=2 で、その言葉を添える**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2723": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**pgrep が失敗すれば、過程が無いのと分けて rc=2**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2724": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**brew info の答えが JSON でなければ rc=2**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2728": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**動いている過程が読み込んだ library も、来た formula の stable と比べる**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2729": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**Cellar の外の core の node も、.node-version と違えば ✗**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2730": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**版は英字まで含めて brew の stable と突き合わせ、違えば上でも下でも ✗**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2731": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**launchctl が system の service を答えなければ rc=2**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2732": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**launchctl の答えに services の欄が無ければ、0 件と読まず rc=2**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2733": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**root の service の program が引けなければ rc=2**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2734": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**core の木に .node-version が無ければ rc=2 で、その道を言う**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2735": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**src/index.ts を引数に持っていても node でない過程は core とみなさない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2740": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**lsof が実行 file を見せない core は外さず rc=2 で、測れなかったと言う**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2741": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**root の service の program が空なら rc=2 で、program が無いと言う**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2742": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**違うものと測れないものが両方あれば rc=2 で、違うものも名指す**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2744": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**core の node の --version が版を答えなければ、ずれと言わず rc=2**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2747": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**core が居ず、src/index.ts を引数に持つだけの node が居れば、core とみなさず rc=2**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2748": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**作業 dir でない木の src/index.ts を走らせる node は、core とみなさない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2749": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**道具が理由を言わずに失敗しても、空の括弧でなく stderr なしと言う**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2750": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**argv の途中に /node src/index.ts を持つ node でない過程は core とみなさない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2751": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**src/index.ts の後ろに引数が続く node は core とみなさない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
+  },
+  "TST-2752": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh",
+    "name": "**名が node で終わるだけの別の実行 file は core とみなさない**",
+    "runner": "myqm-ops:test_runtime_vulns",
+    "promises": ["PRM-1014"]
   },
   "TST-2764": {
     "file": "test/mail-broker.test.ts",
@@ -9145,6 +11672,29 @@
     "runner": "core:surface-session-audit",
     "promises": ["PRM-1189", "PRM-1191"]
   },
+  "TST-3226": {
+    "file": "deploy/layers/amate/test/push-device-audit.test.ts",
+    "name": "registering an iPhone for push writes one audit row naming the person, the app and the environment, never the token",
+    "runner": "layer:push-device-audit",
+    "promises": ["PRM-1207"]
+  },
+  "TST-3227": {
+    "file": "deploy/layers/amate/test/push-device-audit.test.ts",
+    "name": "a refused registration writes no audit row",
+    "runner": "layer:push-device-audit",
+    "promises": ["PRM-1207"]
+  },
+  "TST-3228": {
+    "file": "deploy/layers/amate/test/push-device-audit.test.ts",
+    "name": "dropping an iPhone from push writes one audit row naming the person, never the token",
+    "runner": "layer:push-device-audit",
+    "promises": ["PRM-1208"]
+  },
+  "TST-3229": {
+    "file": "deploy/layers/amate/test/push-device-audit.test.ts",
+    "runner": "layer:push-device-audit",
+    "promises": ["PRM-1207", "PRM-1208"]
+  },
   "TST-3230": {
     "file": "test/voice-routes.test.ts",
     "name": "dictation checks identity, origin, impersonation and format before provider access",
@@ -9779,6 +12329,63 @@
     "name": "real SDK does not send a database connect timeout raised right after start, but still sends other failures",
     "runner": "core:error-reporting",
     "promises": ["PRM-1280"]
+  },
+  "TST-3332": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh",
+    "runner": "myqm-ops:test_bluegreen",
+    "promises": ["PRM-1281", "PRM-1282"]
+  },
+  "TST-3333": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh",
+    "name": "src の変わらない版は空いている側 b に置いて起こし、入口を b に向ける（a の木は動かさない）",
+    "runner": "myqm-ops:test_bluegreen",
+    "promises": ["PRM-1281"]
+  },
+  "TST-3334": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_bluegreen.sh",
+    "name": "**src の変わる版は、いまの止める入れ替えに落とす**（a の木を入れ替えて再起動、b は起こさない）",
+    "runner": "myqm-ops:test_bluegreen",
+    "promises": ["PRM-1282"]
+  },
+  "TST-3335": {
+    "file": "deploy/layers/amate/test/boot-readiness.test.ts",
+    "runner": "layer:boot-readiness",
+    "promises": ["PRM-1283"]
+  },
+  "TST-3336": {
+    "file": "deploy/layers/amate/test/boot-readiness.test.ts",
+    "name": "the helpers do what the promises say, run as real processes",
+    "runner": "layer:boot-readiness",
+    "promises": ["PRM-1283"]
+  },
+  "TST-3337": {
+    "file": "deploy/layers/amate/test/expose.test.ts",
+    "runner": "layer:expose",
+    "promises": ["PRM-1284", "PRM-1285"]
+  },
+  "TST-3338": {
+    "file": "deploy/layers/amate/test/expose.test.ts",
+    "name": "a bypassed portal is caught at /auth/login even when its surface disguises the root",
+    "runner": "layer:expose",
+    "promises": ["PRM-1284"]
+  },
+  "TST-3339": {
+    "file": "deploy/layers/amate/test/expose.test.ts",
+    "name": "a playground whose surface redirects the root looks like a sign-in, and is still refused",
+    "runner": "layer:expose",
+    "promises": ["PRM-1285"]
+  },
+  "TST-3340": {
+    "file": "deploy/layers/amate/test/expose.test.ts",
+    "name": "a portal that really sends the browser to sign in sets no session cookie, so it passes",
+    "runner": "layer:expose",
+    "promises": ["PRM-1285"]
+  },
+  "TST-3341": {
+    "file": "deploy/layers/amate/test/expose.test.ts",
+    "name": "a portal that sends a browser to sign in and refuses the API may be exposed",
+    "runner": "layer:expose",
+    "promises": ["PRM-1285"]
   },
   "TST-3342": {
     "file": "test/capability-secret-isolation.test.ts",
@@ -10569,6 +13176,30 @@
     "runner": "web-ui:deep-link",
     "promises": ["PRM-1404"]
   },
+  "TST-3497": {
+    "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
+    "name": "the AWS app-publishing settings hold what their environment variables say, and the region falls back from the publishing one to AWS_REGION, AWS_DEFAULT_REGION and us-west-2",
+    "runner": "layer:setting-deploy-env",
+    "promises": ["PRM-1405"]
+  },
+  "TST-3498": {
+    "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
+    "name": "the Fly and Porter app-publishing settings hold what their environment variables say and are absent when unset",
+    "runner": "layer:setting-deploy-env",
+    "promises": ["PRM-1406"]
+  },
+  "TST-3499": {
+    "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
+    "name": "the Render app-publishing settings hold the source, project, environment and MinIO service their environment variables name",
+    "runner": "layer:setting-deploy-env",
+    "promises": ["PRM-1407"]
+  },
+  "TST-3500": {
+    "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
+    "name": "publishing apps on Render is refused with the name of the setting that is missing or malformed",
+    "runner": "layer:setting-deploy-env",
+    "promises": ["PRM-1407"]
+  },
   "TST-3501": {
     "file": "test/config.test.ts",
     "name": "Render app region defaults to the core region and accepts a separate creation region",
@@ -10580,6 +13211,18 @@
     "name": "Render app create, update, rollback, and archive retain one service with a persistent disk and scoped data",
     "runner": "core:render-deploy-provider",
     "promises": ["PRM-1409"]
+  },
+  "TST-3503": {
+    "file": "deploy/layers/amate/test/setting-qm-config-reach.test.ts",
+    "name": "the services, networking and deploymentState of the aws block reach Terraform, the task definitions, the target group and the deploy lease, and an unset optional field takes its default",
+    "runner": "layer:setting-qm-config-reach",
+    "promises": ["PRM-1410"]
+  },
+  "TST-3504": {
+    "file": "deploy/layers/amate/test/setting-qm-config-reach.test.ts",
+    "name": "the CLI refuses an AWS deployment file that leaves out the aws block or a required part of it, naming that part",
+    "runner": "layer:setting-qm-config-reach",
+    "promises": ["PRM-1411"]
   },
   "TST-3505": {
     "file": "cli/test/aws.test.ts",
@@ -10604,6 +13247,36 @@
     "name": "AWS source builds honor a per-service dockerfile override and stamp GIT_SHA, suffixed -dirty on a dirty checkout",
     "runner": "cli:aws-source-builds",
     "promises": ["PRM-1413"]
+  },
+  "TST-3509": {
+    "file": "deploy/layers/amate/test/setting-qm-config-reach.test.ts",
+    "name": "the Render plans of qm.config.jsonc size core, the other services, Postgres and MinIO, and each unset plan takes its default",
+    "runner": "layer:setting-qm-config-reach",
+    "promises": ["PRM-1414"]
+  },
+  "TST-3510": {
+    "file": "deploy/layers/amate/test/setting-cli-env.test.ts",
+    "name": "the CLI keeps its deployment state under XDG_CONFIG_HOME, or under ~/.config when it is unset",
+    "runner": "layer:setting-cli-env",
+    "promises": ["PRM-1415"]
+  },
+  "TST-3511": {
+    "file": "deploy/layers/amate/test/setting-cli-env.test.ts",
+    "name": "the CLI calls the AWS program named by AWS_BIN, or aws on the PATH when it is unset",
+    "runner": "layer:setting-cli-env",
+    "promises": ["PRM-1416"]
+  },
+  "TST-3512": {
+    "file": "deploy/layers/amate/test/setting-cli-env.test.ts",
+    "name": "the deploy role's expected GitHub repository is GITHUB_REPOSITORY, or the one in terraform.tfvars when it is unset",
+    "runner": "layer:setting-cli-env",
+    "promises": ["PRM-1417"]
+  },
+  "TST-3513": {
+    "file": "deploy/layers/amate/test/setting-cli-env.test.ts",
+    "name": "qm doctor on AWS requires the caller to be the deploy role only when GITHUB_ACTIONS is true",
+    "runner": "layer:setting-cli-env",
+    "promises": ["PRM-1418"]
   },
   "TST-3514": {
     "file": "cli/test/aws.test.ts",
@@ -10671,6 +13344,12 @@
     "runner": "cli:aws-plugins",
     "promises": ["PRM-1427"]
   },
+  "TST-3525": {
+    "file": "deploy/layers/amate/test/setting-qm-config-reach.test.ts",
+    "name": "a plugin's declared secret is delivered to that plugin, required and described by its plugin unless the entry says otherwise",
+    "runner": "layer:setting-qm-config-reach",
+    "promises": ["PRM-1428"]
+  },
   "TST-3526": {
     "file": "cli/test/layer-wiring.test.ts",
     "name": "source + image plugins both appear in the plan",
@@ -10701,6 +13380,18 @@
     "runner": "cli:config-sandbox",
     "promises": ["PRM-1430"]
   },
+  "TST-3531": {
+    "file": "deploy/layers/amate/test/setting-qm-config-reach.test.ts",
+    "name": "qm check accepts a skills entry that is a directory and refuses one that is missing or a file",
+    "runner": "layer:setting-qm-config-reach",
+    "promises": ["PRM-1431"]
+  },
+  "TST-3532": {
+    "file": "deploy/layers/amate/test/setting-qm-config-reach.test.ts",
+    "name": "the CLI refuses SECURITY_SCREEN_BACKEND in env.core or secretEnv.core, naming securityScreen as its owner",
+    "runner": "layer:setting-qm-config-reach",
+    "promises": ["PRM-1432"]
+  },
   "TST-3533": {
     "file": "test/reply-notifications.test.ts",
     "runner": "core:reply-notifications",
@@ -10726,10 +13417,55 @@
     "runner": "core:seeded-apps",
     "promises": ["PRM-1397"]
   },
+  "TST-3538": {
+    "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
+    "runner": "layer:setting-deploy-env",
+    "promises": ["PRM-1405", "PRM-1406", "PRM-1407"]
+  },
+  "TST-3539": {
+    "file": "deploy/layers/amate/test/setting-qm-config-reach.test.ts",
+    "runner": "layer:setting-qm-config-reach",
+    "promises": ["PRM-1410", "PRM-1411", "PRM-1414", "PRM-1428", "PRM-1431", "PRM-1432"]
+  },
   "TST-3540": {
     "file": "cli/test/aws.test.ts",
     "runner": "cli:aws-desired-count",
     "promises": ["PRM-1412", "PRM-1413", "PRM-1419", "PRM-1420", "PRM-1421", "PRM-1425", "PRM-1426", "PRM-1427"]
+  },
+  "TST-3541": {
+    "file": "deploy/layers/amate/test/setting-cli-env.test.ts",
+    "runner": "layer:setting-cli-env",
+    "promises": ["PRM-1415", "PRM-1416", "PRM-1417", "PRM-1418"]
+  },
+  "TST-3542": {
+    "file": "deploy/layers/amate/test/setting-text-values.test.ts",
+    "name": "each of 39 text settings of 10 sandbox providers is absent when unset, except the AWS region and image which have a default, and reaches its provider's settings when set",
+    "runner": "layer:setting-text-values",
+    "promises": ["PRM-1433"]
+  },
+  "TST-3543": {
+    "file": "deploy/layers/amate/test/setting-text-values.test.ts",
+    "name": "the Porter API address starts at PORTER_DEPLOY_URL, or at dashboard.porter.run when it is unset, and PORTER_SANDBOX_BASE_URL replaces the whole address",
+    "runner": "layer:setting-text-values",
+    "promises": ["PRM-1434"]
+  },
+  "TST-3544": {
+    "file": "deploy/layers/amate/test/setting-text-values.test.ts",
+    "name": "each of 10 core text settings takes its default when unset and its value when set",
+    "runner": "layer:setting-text-values",
+    "promises": ["PRM-1435"]
+  },
+  "TST-3545": {
+    "file": "deploy/layers/amate/test/setting-text-values.test.ts",
+    "name": "core refuses SECRETS_BACKEND aws without a SECRETS_PREFIX and a SECRETS_BACKEND it does not know",
+    "runner": "layer:setting-text-values",
+    "promises": ["PRM-1436"]
+  },
+  "TST-3546": {
+    "file": "deploy/layers/amate/test/setting-text-values.test.ts",
+    "name": "the memorable child process gets each of 17 listed environment settings as set, no unlisted one, core's database address when it has none of its own, and with none set only MEMORABLE_BACKEND qm",
+    "runner": "layer:setting-text-values",
+    "promises": ["PRM-1437"]
   },
   "TST-3547": {
     "file": "test/config.test.ts",
@@ -11013,6 +13749,36 @@
     "runner": "auth:password-flow",
     "promises": ["PRM-1473"]
   },
+  "TST-3595": {
+    "file": "deploy/layers/amate/test/setting-entry-values.test.ts",
+    "name": "the Slack debug port is DEV_HEALTH_PORT, or any free port when unset, and only with DEV_INTROSPECTION=1",
+    "runner": "layer:setting-entry-values",
+    "promises": ["PRM-1474"]
+  },
+  "TST-3596": {
+    "file": "deploy/layers/amate/test/setting-entry-values.test.ts",
+    "name": "the outbound-traffic gate listens on loopback port 48081, or on AUTHZ_PORT when set",
+    "runner": "layer:setting-entry-values",
+    "promises": ["PRM-1475"]
+  },
+  "TST-3597": {
+    "file": "deploy/layers/amate/test/setting-entry-values.test.ts",
+    "name": "Google and Linear sign-in links carry the client id of their own setting, and are refused by its name without one",
+    "runner": "layer:setting-entry-values",
+    "promises": ["PRM-1476"]
+  },
+  "TST-3598": {
+    "file": "deploy/layers/amate/test/setting-entry-values.test.ts",
+    "name": "the managed Slack service is called with QM_SLACK_SERVICE_TOKEN, and not at all without one",
+    "runner": "layer:setting-entry-values",
+    "promises": ["PRM-1477"]
+  },
+  "TST-3599": {
+    "file": "deploy/layers/amate/test/setting-entry-values.test.ts",
+    "name": "with QM_SLACK_APP_ID set only that Slack app can be installed, and without it any app can",
+    "runner": "layer:setting-entry-values",
+    "promises": ["PRM-1477"]
+  },
   "TST-3600": {
     "file": "test/company-claude-login.test.ts",
     "name": "company Claude calls use CLAUDE_CODE_OAUTH_TOKEN of the saved login, ANTHROPIC_AUTH_TOKEN without it, and no key without either",
@@ -11024,6 +13790,11 @@
     "name": "a program named by an environment prefix is scanned, not treated as a value",
     "runner": "core:command-policy",
     "promises": ["PRM-1479"]
+  },
+  "TST-3602": {
+    "file": "deploy/layers/amate/test/setting-text-values.test.ts",
+    "runner": "layer:setting-text-values",
+    "promises": ["PRM-1433", "PRM-1434", "PRM-1435", "PRM-1436", "PRM-1437"]
   },
   "TST-3603": {
     "file": "test/generic-chat-tenants.test.ts",
@@ -11044,6 +13815,11 @@
     "file": "plugins/portal/test/trusted-entry-routes.test.ts",
     "runner": "portal:trusted-entry-routes",
     "promises": ["PRM-1471", "PRM-1472"]
+  },
+  "TST-3607": {
+    "file": "deploy/layers/amate/test/setting-entry-values.test.ts",
+    "runner": "layer:setting-entry-values",
+    "promises": ["PRM-1474", "PRM-1475", "PRM-1476", "PRM-1477"]
   },
   "TST-3608": {
     "file": "test/company-claude-login.test.ts",
@@ -11085,11 +13861,34 @@
     "runner": "core:identity-offboarding",
     "promises": ["PRM-200"]
   },
+  "TST-3615": {
+    "file": "deploy/layers/amate/test/org-admin-cron.test.ts",
+    "name": "admin-alice, an org admin, administers bob's personal cron by id, and carol, who is not, does not",
+    "runner": "layer:org-admin-cron",
+    "promises": ["PRM-1482"]
+  },
+  "TST-3616": {
+    "file": "deploy/layers/amate/test/org-admin-cron.test.ts",
+    "name": "a bot turn carrying admin-alice's id does not administer bob's personal cron",
+    "runner": "layer:org-admin-cron",
+    "promises": ["PRM-1482"]
+  },
+  "TST-3617": {
+    "file": "deploy/layers/amate/test/org-admin-cron.test.ts",
+    "name": "admin-alice's capability minted in channel C1 without her person authority does not administer bob's personal cron, and the same capability carrying it does",
+    "runner": "layer:org-admin-cron",
+    "promises": ["PRM-1482"]
+  },
   "TST-3618": {
     "file": "test/control-service.test.ts",
     "name": "a Slack bot's turn can't change a channel cron or webhook it doesn't own, through a write grant or channel membership",
     "runner": "core:control-service",
     "promises": ["PRM-1484"]
+  },
+  "TST-3619": {
+    "file": "deploy/layers/amate/test/org-admin-cron.test.ts",
+    "runner": "layer:org-admin-cron",
+    "promises": ["PRM-1482"]
   },
   "TST-3620": {
     "file": "test/agent-reply-check.test.ts",
@@ -11119,5 +13918,43 @@
     "name": "a ship, an item action or a work turn counts only when the agent reports its result",
     "runner": "core:loop-fire",
     "promises": ["PRM-1487"]
+  },
+  "TST-3625": {
+    "file": "deploy/layers/amate/test/fork-lines-lost.test.ts",
+    "promises": ["PRM-1488"]
+  },
+  "TST-3626": {
+    "file": "deploy/layers/amate/test/fork-lines-lost.test.ts",
+    "name": "the lines our fork added and the merge dropped are listed, and the ones it kept, moved or never owned are told apart",
+    "runner": "layer:fork-lines-lost",
+    "promises": ["PRM-1488"]
+  },
+  "TST-3627": {
+    "file": "deploy/layers/amate/test/fork-lines-lost.test.ts",
+    "name": "a deleted file loses every line our fork added, and a line another file already had is not a move",
+    "runner": "layer:fork-lines-lost",
+    "promises": ["PRM-1488"]
+  },
+  "TST-3628": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "消えた fork の行の表が違う",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-1488"]
+  },
+  "TST-3629": {
+    "file": "deploy/layers/amate/test/fork-lines-lost.test.ts",
+    "promises": ["PRM-1489"]
+  },
+  "TST-3630": {
+    "file": "deploy/layers/amate/test/fork-lines-lost.test.ts",
+    "name": "a test our fork and upstream both had and the merge dropped is listed by name, and one that moved, was renamed on one side or left with upstream is not",
+    "runner": "layer:fork-lines-lost",
+    "promises": ["PRM-1489"]
+  },
+  "TST-3631": {
+    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh",
+    "name": "両方の版にあったのに消えた試験の表が違う",
+    "runner": "myqm-ops:test_sync",
+    "promises": ["PRM-1489"]
   }
 }

@@ -1,12 +1,13 @@
 # AMATE の文書
 
-AMATE の文書は次の 5 つです。2・3・4 の頁は、7 覧・要件詳細から `build.ts` が作ります。
+AMATE の文書は次の 6 つです。2・3・4 の頁は、7 覧・要件詳細から `build.ts` が作ります。
 
 - 1 概要: この頁の「概要」（人が書く）
 - 2 構成と外部システム: この頁の「構成」（人が書く）と、[構成と外部システムの図](generated/architecture.md)（生成）
 - 3 要件: [要件](generated/requirements.md)（生成）
 - 4 要件詳細: [要件詳細](generated/details.md)（生成）
-- 5 用語: [用語](glossary.md)（人が書く）
+- 5 運用: [運用](operations.md)（人が書く）
+- 6 用語: [用語](glossary.md)（人が書く）
 
 ## 概要
 

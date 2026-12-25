@@ -3,5 +3,4 @@
 # upstream added. This file is that door, and it closes at the next sync. A sync that leaves a
 # line here also writes a base line, `# base` and the upstream commit it brought in, and the
 # gate fails once the tree's base moves while a line is still here. An empty door names no base.
-# deploy/layers/amate/README.md, "Arrived with an upstream sync and not yet judged",
-# says what each line is waiting on.
+# The change that adds a line says what it is waiting on.
