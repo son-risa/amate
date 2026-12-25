@@ -2182,7 +2182,7 @@
       - 検査 TST-3994 `cli/test/state.test.ts` `the deployment lock waits for a holder that releases normally`
     - PRM-1605 配備の鍵の中の、持ち主を書いたファイルに、プロセスの番号が無いとき、CLI は数秒のあいだはその鍵に触れず、その後で引き取る（上流）—— 変異 2 本
       - 検査 TST-3995 `cli/test/state.test.ts` `the deployment lock waits for an owner without a PID and reclaims it once it is stale`
-    - PRM-1606 配備の鍵の持ち主を書いたファイルが見つからないとき、またはそのプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる（上流）—— 変異 2 本
+    - PRM-1606 配備の鍵の中に、持ち主を書いたファイルの名はあるのに、そのファイルが見つからないとき、または持ち主のプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる（上流）—— 変異 2 本
       - 検査 TST-3996 `cli/test/state.test.ts` `the deployment lock keeps waiting when an owner disappears during the probe`
       - 検査 TST-3997 `cli/test/state.test.ts` `the deployment lock keeps a lock whose owner cannot be probed`
     - PRM-1607 CLI が古い鍵の持ち主を確かめているあいだに、別のプロセスがその鍵を取り直したとき、CLI は新しい持ち主の鍵を消さない（上流）—— 変異 1 本
