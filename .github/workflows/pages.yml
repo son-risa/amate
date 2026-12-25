@@ -10,6 +10,15 @@ on:
       - "src/api/routes/**"
       - "test/tenant-tables.test.ts"
       - "README.md"
+      - "SECURITY.md"
+      - "CREDITS.md"
+      - "LICENSE"
+      - "package.json"
+      - ".env.example"
+      - "scripts/run-pg-tests.mjs"
+      - "docs/**"
+      - "deployment.md"
+      - "cli/README.md"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
@@ -19,6 +28,15 @@ on:
       - "src/api/routes/**"
       - "test/tenant-tables.test.ts"
       - "README.md"
+      - "SECURITY.md"
+      - "CREDITS.md"
+      - "LICENSE"
+      - "package.json"
+      - ".env.example"
+      - "scripts/run-pg-tests.mjs"
+      - "docs/**"
+      - "deployment.md"
+      - "cli/README.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

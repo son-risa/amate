@@ -20,7 +20,7 @@ Starting the service takes more than a database: core refuses to start until the
 
 ## Documents
 
-Engine documents (from upstream QM, kept as they came):
+Engine documents (from upstream QM, kept as they came, except docs/local-sandbox.md, which AMATE adds):
 
 - [docs/SPEC.md](docs/SPEC.md): north stars, subsystems and past mistakes
 - [docs/getting-started.md](docs/getting-started.md), [deployment.md](deployment.md): deploying for an organization

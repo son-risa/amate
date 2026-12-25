@@ -86,7 +86,7 @@ description: AMATE gives each person at a company an AI bot colleague, used from
     </article>
     <article class="rh-card">
       <h3>Engine documents (from upstream QM)</h3>
-      <p>The documents of the engine AMATE is built on, kept as they came from upstream.</p>
+      <p>The documents of the engine AMATE is built on, mostly kept as they came from upstream.</p>
       <p class="rh-src"><a href="engine-docs/">Engine documents</a> · <a href="get-started/">Try it</a></p>
     </article>
   </div>

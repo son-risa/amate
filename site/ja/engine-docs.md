@@ -1,6 +1,6 @@
 # エンジンの文書（上流 QM から）
 
-AMATE は QM を元にしています。ここに挙げる文書は上流の QM から来たもので、来たままにしています（英語）。エンジンのことを書いたもので、入れ方や配り方の手順は、この木でなく上流のパッケージを入れます。上流のプロジェクトが AMATE のために書いたり確かめたりしたものではありません。
+AMATE は QM を元にしています。ここに挙げる文書は、エンジンのことを書いたものです（英語）。AMATE が足した docs/local-sandbox.md のほかは、上流の QM から来たままにしています。配備の手引きは、この木でなく上流のパッケージを入れます。上流の文書は、上流のプロジェクトが AMATE のために書いたり確かめたりしたものではありません。
 
 | 文書                                                                                                                                                                         | 中身                      |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
@@ -11,4 +11,4 @@ AMATE は QM を元にしています。ここに挙げる文書は上流の QM 
 | [docs/model-gateway.md](https://github.com/son-risa/amate/blob/main/docs/model-gateway.md)                                                                                   | モデルの関所              |
 | [docs/memory-providers.md](https://github.com/son-risa/amate/blob/main/docs/memory-providers.md)                                                                             | 記憶の提供元              |
 
-ほかのエンジンの文書は [docs/](https://github.com/son-risa/amate/tree/main/docs) にあります。
+ほかのエンジンの文書は [docs/](https://github.com/son-risa/amate/tree/main/docs) にあります。そのうちのいくつかは AMATE が直しています。

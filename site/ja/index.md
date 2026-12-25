@@ -86,7 +86,7 @@ description: AMATE は、会社の一人ひとりに付く、AI ボットの同�
     </article>
     <article class="rh-card">
       <h3>エンジンの文書（上流 QM から）</h3>
-      <p>AMATE の元にした QM の文書です。上流から来たままにしています（英語）。</p>
+      <p>AMATE の元にした QM の文書です。ほとんどは上流から来たままにしています（英語）。</p>
       <p class="rh-src"><a href="engine-docs/">エンジンの文書</a> · <a href="get-started/">試し方</a></p>
     </article>
   </div>
