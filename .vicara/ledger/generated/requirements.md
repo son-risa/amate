@@ -2114,7 +2114,7 @@
       - 検査 TST-3855 `cli/test/combined-services.test.ts` `slack and auth run inside core, so only core and the egress proxy are deployed`
       - 検査 TST-3856 `cli/test/combined-services.test.ts` `the broker stays private inside core and keeps its public issuer and callback`
       - 検査 TST-3857 `cli/test/combined-services.test.ts` `the broker client secret reaches core under both of its names`
-    - PRM-1580 Docker での `qm up` は、持ち主だけが読める file で秘密を core とプラグインに渡し、その箱ができた後には、その file は消えている。秘密の値、DB の住所、自分の Postgres のために作った合言葉は、docker の命令の引数に出てこない。その合言葉は、持ち主だけが読める状態の file に残す。同じ名のふつうの設定があっても、秘密の値が勝つ（上流）—— 変異 4 本
+    - PRM-1580 Docker での `qm up` は、持ち主だけが読める file で秘密を core とプラグインに渡し、その箱ができた後には、その file は消えている。秘密の値、DB の住所、自分の Postgres のために作った合言葉は、docker の命令の引数に出てこない。その合言葉は、持ち主だけが読める状態の file に残す。同じ名のふつうの設定があっても、秘密の値が勝つ。core を使わないプラグインには、core の住所も署名の秘密も渡さない（上流）—— 変異 6 本
       - 検査 TST-3952 `cli/test/docker-secrets.test.ts` `docker up delivers secrets via a 0600 env-file, never on the docker argv`
       - 検査 TST-3953 `cli/test/docker-secrets.test.ts` `managed Postgres: the generated password and DATABASE_URL never reach the docker argv; state.json is 0600`
     - PRM-1581 Docker での `qm up` は、要る秘密に値が無いあいだは箱を 1 つも起こさず、その秘密を名指す。値に改行が入った秘密も断り、名指す（上流）—— 変異 2 本

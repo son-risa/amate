@@ -11081,8 +11081,8 @@
     "settings": []
   },
   "PRM-1580": {
-    "name": "`qm up` on Docker hands secrets to core and the plugins in a file that only its owner can read, and once their containers have been created that file is gone. The values of secrets, the database address and the password it makes for its own Postgres never appear among the arguments of the docker command, and that password is kept in a state file only its owner can read. A secret wins over a plain setting of the same name",
-    "ja": "Docker での `qm up` は、持ち主だけが読める file で秘密を core とプラグインに渡し、その箱ができた後には、その file は消えている。秘密の値、DB の住所、自分の Postgres のために作った合言葉は、docker の命令の引数に出てこない。その合言葉は、持ち主だけが読める状態の file に残す。同じ名のふつうの設定があっても、秘密の値が勝つ",
+    "name": "`qm up` on Docker hands secrets to core and the plugins in a file that only its owner can read, and once their containers have been created that file is gone. The values of secrets, the database address and the password it makes for its own Postgres never appear among the arguments of the docker command, and that password is kept in a state file only its owner can read. A secret wins over a plain setting of the same name. A plugin without core access gets neither core's address nor the signing secret",
+    "ja": "Docker での `qm up` は、持ち主だけが読める file で秘密を core とプラグインに渡し、その箱ができた後には、その file は消えている。秘密の値、DB の住所、自分の Postgres のために作った合言葉は、docker の命令の引数に出てこない。その合言葉は、持ち主だけが読める状態の file に残す。同じ名のふつうの設定があっても、秘密の値が勝つ。core を使わないプラグインには、core の住所も署名の秘密も渡さない",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",

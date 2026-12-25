@@ -150,7 +150,7 @@ test("docker up delivers secrets via a 0600 env-file, never on the docker argv",
     .split("\n")
     .filter(Boolean)
     .map((line) => JSON.parse(line) as string[])
-    .find((args) => args.includes("qm-sekrit-signer"));
+    .find((args) => args[0] === "run" && args.includes("qm-sekrit-signer"));
   assert.ok(signerArgs, "coreless plugin starts");
   assert.ok(!signerArgs.includes("CORE_API_URL=http://core:8080"), "coreless plugin gets no core endpoint");
   assert.ok(!signerArgs.includes("--env-file"), "coreless plugin gets no source-auth secret");
