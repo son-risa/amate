@@ -1522,7 +1522,7 @@
     - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
   - PRM-1457 memory-embedding-model に、確かめた埋め込みのモデルを PUT すると保存し、モデルの一覧に選んだものとして出る。会話のモデル（試したのは gpt-5.5）には 400 を返し、null で消える（上流）—— 変異 3 本
     - 検査 TST-3572 `test/embedding-models.test.ts` `HTTP embedding selection accepts only known embedding models and survives a new recall`
-  - PRM-1818 覚え書きを意味で探すとき、AI に示す物は、本体がその回のためにもう読んだ覚え書きから選ぶ。そのために置き場を読み直さない（上流）—— 変異 1 本
+  - PRM-1818 覚え書きを意味で探し、それがうまくいくとき、AI に示す本人と組織の覚え書きは、本体がその回のためにもう読んだ物から選ぶ。中身のある覚え書き帳を、そのために置き場から読み直さない（上流）—— 変異 1 本
     - 検査 TST-4311 `test/turn-context.test.ts` `semantic recall reuses the turn's memory snapshot instead of reloading notebooks`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
@@ -3241,7 +3241,7 @@
       - 検査 TST-4226 `test/reach-files.test.ts` `blocks personal stored file_id from guest or cross-scope turns while allowing current room files`
     - PRM-1773 Slack のボットが、自分だけの会話で始めた回では、AI は、そのボットの id で保存されたファイルを便に添えられない。組織のファイルは添えられる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4232 `test/reach-files.test.ts` `refuses a Slack bot's turn a swarm computer it may not use, named by sandbox_id or as the default`
-    - PRM-1817 会話に共有された 2 つのファイルが同じ名のとき、AI はどちらも受け取らず、名があいまいだと知らされる。片方の共有が外れれば、残りを受け取れる。回の途中で共有が取り消されるか、ファイルの元の部屋を本人が抜けるか、元のボットを使えなくなると、同じ回の中でも AI はそのファイルを読めなくなり、断ったことが監査に残る（上流）—— 変異 6 本、升 GRD-1
+    - PRM-1817 人が許しを付けて会話に共有した 2 つのファイルが同じ名のとき、AI はどちらも受け取らず、名があいまいだと知らされる。片方の共有が外れれば、残りを受け取れる。回の途中で共有が取り消されるか、ファイルの元の部屋を本人が抜けるか、元のボットを使えなくなると、同じ回の中でも AI はそのファイルを読めなくなり、断ったことが監査に残る（上流）—— 変異 6 本、升 GRD-1
       - 検査 TST-4309 `test/turn-context.test.ts` `ambiguous file aliases fail closed in the shared reader`
       - 検査 TST-4310 `test/turn-context.test.ts` `mid-turn revocation blocks all 3 sources with isError=true, preserves #4480 consultation, and batches liveFiles`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
@@ -3882,10 +3882,10 @@
       - 検査 TST-3618 `test/control-service.test.ts` `a Slack bot's turn can't change a channel cron or webhook it doesn't own, through a write grant or channel membership`
     - PRM-1752 共有の会話から外された人には、そこで自分が持つ webhook が一覧に出なくなり、止めようとしても 404 が返る。Slack のグループで持つ webhook は一覧に出続け、止められる（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
-    - PRM-1802 大文字と小文字、または前後の空白だけが違うメールアドレスは、同じ人を指す。メールでない id は、管理者が 2 つをつないでいない限り、1 字ずつ同じでなければならない。空の id はだれも指さない（上流）—— 変異 4 本、升 GRD-1
+    - PRM-1802 大文字と小文字、または前後の空白だけが違うメールアドレスは、同じ人を指す。メールでない id は、2 つがつながれていない限り、前後の空白を除いて 1 字ずつ同じでなければならない。空の id はだれも指さない（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-4282 `test/person-identity.test.ts` `trims, and lowercases emails only (the exact formula the connector/secret-drop checks used)`
       - 検査 TST-4283 `test/person-identity.test.ts` `equates email-case drift, never distinct ids, and never the empty id`
-    - PRM-1803 Slack の id とメールアドレスは、名簿の 1 行に両方が載っていれば、同じ人と数える。そういう行が無ければ、管理者がつないでいない限り、同じ人と数えない（上流）—— 変異 2 本、升 GRD-1
+    - PRM-1803 Slack の id とメールアドレスは、名簿の 1 行に両方が載っていれば、同じ人と数える。そういう行が無ければ、2 つがつながれていない限り、同じ人と数えない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4284 `test/person-identity.test.ts` `bridges slackId ↔ email principal ONLY via an authoritative roster row`
       - 検査 TST-4285 `test/person-identity.test.ts` `personKeys collects every id the roster asserts for one person`
     - PRM-1804 自分だけの会話の定期実行や webhook は、持ち主のメールの大文字と小文字が違っていても、本人が持ち主として扱える。定期実行は、持ち主が Slack の id で書かれていて名簿に両方が載っているときも同じ。ほかの人は持ち主と数えず、名簿に無い Slack の id では足りない（上流）—— 変異 4 本、升 GRD-1
@@ -4195,9 +4195,9 @@
       - 検査 TST-595 `test/memory-disclosure.test.ts` `each routed provider is filtered independently and a failure does not invoke a raw fallback`
       - 検査 TST-596 `test/memory-disclosure.test.ts` `source decisions are shared within one read but never cached across reads`
       - 検査 TST-597 `test/memory-disclosure.test.ts` `complete memory audience rejects external or unresolved members rather than dropping them`
-    - PRM-1813 記憶を全部使う設定のとき、本人だけの会話では、本人が居る部屋の覚え書きは、頼みに合う物だけが部屋の名の下に AI に示される。AI に示す覚えは全部で 6,000 字まで。AI が部屋を名指しして覚え書きを読むときは、その長さを超えても読める。ほかの人の覚え書きは読めない（上流）—— 変異 4 本、升 GRD-2
+    - PRM-1813 記憶を全部使い、共有が開いている設定のとき、本人だけの会話では、本人が居る部屋の覚え書きは、頼みかその直前の数通に合う物だけが部屋の名の下に AI に示される。AI に示す覚え書きは全部で 6,000 字まで。AI が部屋を名指しして覚え書きを読むときは、その長さを超えても読める。ほかの人の覚え書きは読めない（上流）—— 変異 5 本、升 GRD-2
       - 検査 TST-4303 `test/turn-context.test.ts` `one context recalls capped, source-labelled memory and shares authority with reads, search, and files`
-    - PRM-1814 本人だけの会話の回の途中で本人が部屋を抜けると、同じ回の中でも、AI はその部屋の覚え書きを探すことも読むこともできなくなる。次の回では、AI に示されることも無く、開いた共有でその部屋から来ていたファイルも無くなる（上流）—— 変異 2 本、升 GRD-2
+    - PRM-1814 本人だけの会話の回の途中で本人が部屋を抜けると、同じ回の中でも、AI はその部屋の覚え書きを探すことも読むこともできなくなる。次の回では、AI に示されることも無い（上流）—— 変異 2 本、升 GRD-2
       - 検査 TST-4304 `test/turn-context.test.ts` `fresh turn re-resolves membership after an earlier successful read`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-104 AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ**（上流）
@@ -4243,7 +4243,7 @@
       - 検査 TST-935 `test/skills-http.test.ts` `PUT /v1/skills/:id via a capability token cannot edit another scope's skill (404)`
     - PRM-1626 いくつもの組織が使う配備では、ある組織から保存した配備の層のスキルが、別の組織でも、公開済みのスキルとして見つかる。スキルの表に行は増えない（上流）—— 変異 1 本、升 GRD-2
       - 検査 TST-4020 `test/deployment-layer-tenants.test.ts` `every tenant serves the stored deployment layer's skills without copying them into its own rows`
-    - PRM-1816 開いた共有のとき、本人だけの会話では、AI は本人が居る部屋のスキルも見つけられる。1 人に許されたスキルは、その人との会話で見つけられるが、許されていない人がその場にいるときは外れる。スキルを許す・取り消す、本人が部屋を抜ける、のどれも、同じ回の次に探すときから効く。AI が持ち主を 1 つ選んで探すときは、その持ち主の物だけを調べる（上流）—— 変異 4 本、升 GRD-2
+    - PRM-1816 開いた共有のとき、本人だけの会話では、AI は、開いた共有で本人に足された部屋のスキルも見つけられる。1 人に許されたスキルは、その人との会話で見つけられるが、許されていない人がその場にいるときは外れる。スキルを許す・取り消す、本人が部屋を抜ける、のどれも、同じ回の次に探すときから効く。AI が持ち主を 1 つ選んで探すときは、その持ち主の物だけを調べる（上流）—— 変異 6 本、升 GRD-2
       - 検査 TST-4306 `test/turn-context.test.ts` `skill discovery uses the same included scopes and audience-filtered explicit grants`
       - 検査 TST-4307 `test/turn-context.test.ts` `skill discovery refreshes carried membership and explicit grants in the same turn`
       - 検査 TST-4308 `test/turn-context.test.ts` `source selection precedes name shadowing and preserves skill-level grants`
@@ -5120,7 +5120,7 @@
       - 検査 TST-3886 `test/security-screen-context.test.ts` `HTTP swarm tool screening carries current request on every output chunk`
     - PRM-1718 1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次はまた承認を求める（上流）—— 変異 2 本、升 GRD-10
       - 検査 TST-4172 `test/execute-approval-provision-retry.test.ts` `an approved command whose computer is not ready yet keeps its one-time approval for the retry`
-    - PRM-1809 本人だけの会話では、組織・本人のチーム・本人のそれぞれに断ると決めた相手先を、全部断る。チャンネルでは、そのチャンネルに許した相手先と断った相手先も効く（上流）—— 変異 2 本、升 GRD-10
+    - PRM-1809 本人だけの会話では、組織・本人のチーム・本人のそれぞれに断ると決めた相手先を、全部断る。チャンネルでは、そのチャンネルに許した相手先と断った相手先も効く（上流）—— 変異 4 本、升 GRD-10
       - 検査 TST-4297 `test/resolution.test.ts` `egress floor includes the actor's team-scope denylist (resolved to the per-turn token)`
       - 検査 TST-4298 `test/resolution.test.ts` `egress floor includes the conversation scope policy for shared rooms`
     - PRM-1810 チャンネルの 2 人に共通して許された相手先が無いとき、AI の部屋に渡る通信の札に載るのは、本体の住所だけになる。1 人でも内側の網へ出てはいけない人がいれば、札はチャンネル全体についてそう書く（上流）—— 変異 2 本、升 GRD-10
