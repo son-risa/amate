@@ -53010,6 +53010,30 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "last-run-time-not-kept",
+    "file": "src/cron/cron-store.ts",
+    "find": "          lastFiredAt: at,\n          nextFireAt,\n",
+    "replace": "          nextFireAt,\n",
+    "expect_red": ["TST-4344"],
+    "runner": "core:tenant-background-crons",
+    "promise": "PRM-1839",
+    "aim": "the time of the last run is not written",
+    "why": "nobody can tell when the scheduled run last ran",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "run-record-not-kept",
+    "file": "src/cron/cron-store.ts",
+    "find": "      await fires.record(id, entry);\n      return { begun: true };\n    },\n    async sweepStrandedFires(now) {\n      return fires.sweepStranded(now, staleRunningMs, STRANDED_FIRE_NOTE);\n    },\n    runningFires: (now) => fires.listRunning(now - staleRunningMs),\n    async pruneFires(now) {\n      return fires.pruneEnded({ endedBefore: now - FIRE_RETENTION_MS, keepPerCron: FIRE_RETENTION_KEEP_PER_CRON });\n    },\n    async recordFire(id, entry) {\n      await fires.record(id, entry);\n    },",
+    "replace": "      return { begun: true };\n    },\n    async sweepStrandedFires(now) {\n      return fires.sweepStranded(now, staleRunningMs, STRANDED_FIRE_NOTE);\n    },\n    runningFires: (now) => fires.listRunning(now - staleRunningMs),\n    async pruneFires(now) {\n      return fires.pruneEnded({ endedBefore: now - FIRE_RETENTION_MS, keepPerCron: FIRE_RETENTION_KEEP_PER_CRON });\n    },\n    async recordFire(id, entry) {\n    },",
+    "expect_red": ["TST-4344"],
+    "runner": "core:tenant-background-crons",
+    "promise": "PRM-1839",
+    "aim": "the record of the run is not written",
+    "why": "the run leaves no trace in the history",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "queued-run-loses-organization",
     "file": "src/cron/scheduler.ts",
     "find": "      tenantId: currentTenant(),\n      cronId: cron.id,",

@@ -990,7 +990,7 @@
       - 検査 TST-3553 `test/swarm-settings.test.ts` `budget settings are optional, off by default, and honored from SWARM_DEFAULTS`
     - PRM-1772 Slack のボットが始めた回では、AI は、群れの計算機のファイルを便に添えられない。計算機を名指ししても、それが既定の計算機でも同じ。そのボットだけが指図し、人が計算機を使っていない群れは別。人の回では添えられる（上流）—— 変異 3 本
       - 検査 TST-4232 `test/reach-files.test.ts` `refuses a Slack bot's turn a swarm computer it may not use, named by sandbox_id or as the default`
-    - PRM-1849 本体は、仕事の待っている群れを、いくつもの組織から、それぞれの組織と一緒に、id の順でまとめて拾う。前に止めた id の後から続けることもでき、待っている仕事の無い群れは拾わない（上流）—— 変異 4 本
+    - PRM-1849 本体は、仕事の待っている群れを、いくつもの組織から、それぞれの組織と一緒に、id の順で、決まった数までまとめて拾う。前に止めた id の後から続けることもでき、待っている仕事の無い群れは拾わない（上流）—— 変異 4 本
       - 検査 TST-4354 `test/tenant-background-loops.test.ts` `selects each tenant's pending swarms with their tenant`
   - **REQ-150 新しい会話の画面の提案（AI が次にできることを示す）**（上流）
     - PRM-1042 parseSuggestedActivities は、無い・空・空白だけ・[] の値では活動を返さない。設定した活動は、title の前後の空白を除き、関係の無い secret の欄を捨てて返す。JSON でない値・{}・null・null の項目・重なる活動・icon <script>・空白だけの prompt・66 文字の title・1201 文字の prompt・id ../private・13 個の活動・20001 文字の値は、「WEB_UI_SUGGESTED_ACTIVITIES must be a JSON array of up to 12 unique activities with id, title, prompt, and icon」で断る。icon の 🛠️・👩🏽‍💻・📊・🇺🇸・1️⃣・yc は受け、hello・📊📚・<img src=x>・URL・「📊 text」は断る（上流）—— 変異 16 本
@@ -1383,9 +1383,9 @@
   - PRM-1260 サインインしたブラウザからの GET /v1/crons/:id/runs（/api/crons/:id/runs を通す）は、定期実行の持ち主には limit までの実行と全体の数を返し（試したのは 21 回と limit 20）、安全な整数でない limit には 400 を、その定期実行を管理できないほかの人（試したのは 1 人）には 404 を返す（AMATE）—— 変異 4 本
     - 検査 TST-2623 `test/web-ui-crons.test.ts`
     - 検査 TST-3301 `test/web-ui-crons.test.ts` `retained cron runs are private to people who can manage the cron`
-  - PRM-1845 本体は、いくつもの組織の動いている見張りを、それぞれの組織と一緒にまとめて拾う。止めて 7 日を過ぎた見張りは、どの組織の物も消す（上流）—— 変異 3 本
+  - PRM-1845 本体は、いくつもの組織の動いている見張りを、それぞれの組織と一緒にまとめて拾う。止まっている見張りは、作った時、最後にきっかけを出した時、終わると決めた時のうち一番遅い時から 7 日を過ぎたら、どの組織の物も消す（上流）—— 変異 3 本
     - 検査 TST-4350 `test/tenant-background-loops.test.ts` `lists enabled monitors and deletes defunct ones across tenants`
-  - PRM-1846 本体は、見張りごとに、計算機を開き、見張る仕事を読み、AI を起こし、計算機を手放すまでを、その見張りの組織で行う。2 つの組織の見張りで、計算機の id も仕事の id も同じでも、それぞれ自分の組織の計算機を使う（上流）—— 変異 3 本
+  - PRM-1846 本体は、見張りごとに、計算機を開き、見張る仕事を読み、伝えることがあれば AI を起こし、計算機を手放すまでを、その見張りの組織で行う。2 つの組織の見張りで、計算機の id も仕事の id も同じでも、それぞれ自分の組織の計算機を使う（上流）—— 変異 3 本
     - 検査 TST-4351 `test/tenant-background-loops.test.ts` `polls each tenant's monitors and tears down each sandbox handle under that tenant`
   - **REQ-69 暦で決めた定期実行は、その土地の時刻で動く**（上流）
     - 面: `dependency:croner`
@@ -1434,9 +1434,9 @@
   - PRM-1487 AI が、ループの同じ項目に、AI の実行で行う同じ操作を同じ瞬間（同じミリ秒）に 2 回呼んでも、どちらも実行され、2 回目が 1 回目の繰り返しとして失敗しない（AMATE）—— 変異 1 本
     - 検査 TST-339 `test/loop-fire.test.ts`
     - 検査 TST-3624 `test/loop-fire.test.ts` `a ship, an item action or a work turn counts only when the agent reports its result`
-  - PRM-1843 本体は、動いているループの受け口を見回るとき、それぞれの持ち主がまだ使える人かを、その受け口の組織で確かめる。届いて済んでから 30 日を過ぎた物は、どの組織の物も消す（上流）—— 変異 3 本
+  - PRM-1843 本体は、動いているループの受け口を見回るとき、それぞれの持ち主がまだ使える人かを、その受け口の組織で確かめる。最初の見回りと、その後はおよそ 1 日に 1 度、届いて済んでから 30 日を過ぎた物を、どの組織の物も消す（上流）—— 変異 3 本
     - 検査 TST-4348 `test/tenant-background-crons.test.ts` `renews, processes and prunes each tenant's loop ingress under that tenant`
-  - PRM-1844 動いているはずのループが、決めた時間より長く動いていないと初めて分かったとき、本体は、きっかけが死んでいるらしいという知らせを、そのループに決めた送り先へ、ループの組織のために送る。ただし、ループの持ち主がその送り先を見られるときだけ（上流）—— 変異 2 本
+  - PRM-1844 動いているはずのループが、決めた時間より長く動いていないと分かり、ループの調子が前の見回りより悪くなったと見たとき、本体は、きっかけが死んでいるらしいという知らせを、そのループに決めた送り先へ、ループの組織のために送る。ただし、ループの持ち主がその送り先を見られるときだけ（上流）—— 変異 2 本
     - 検査 TST-4349 `test/tenant-background-crons.test.ts` `pings each tenant's stale loop under that tenant`
   - **REQ-40 受信箱の同期は、前回のあとに新着が無ければ AI を起こさない**（AMATE）
     - PRM-65 受信箱の同期がエージェントを起こすのは、最初の同期か 6 時間たった同期、開いた項目、最後の良い同期以降の Slack の知らせ、失敗した確認のときだけである（AMATE、retired）—— 変異 0 本
@@ -1650,7 +1650,7 @@
       - 検査 TST-4184 `test/approval-execute-on-click.test.ts` `a retried turn only finishes approved calls the same person decided`
     - PRM-1730 AI が承認待ちの道具の呼び出しを取り下げている間に、決定がそれを先に受け取ったときは、取り下げたとは AI に伝えず、監査の記録にも取り下げを書かない（上流）—— 変異 1 本
       - 検査 TST-4185 `test/approval-execute-on-click.test.ts` `withdrawing a card that a concurrent click already decided reports and audits nothing`
-    - PRM-1847 本体は、まだ待っている承認の頼みを見回るとき、Slack から来た頼みのそれぞれの知らせを、その頼みの組織の列に積む（上流）—— 変異 2 本
+    - PRM-1847 本体は、まだ待っている承認の頼みを見回るとき、Slack から来た頼みのそれぞれの知らせを、その頼みの組織の列に積む。1 枚のカードにまとめた頼みは、知らせも 1 通になる（上流）—— 変異 2 本
       - 検査 TST-4352 `test/tenant-background-loops.test.ts` `redelivers each tenant's pending approval under that tenant`
   - **REQ-229 管理画面の Slack の絵文字の一覧は、bot の鍵が無ければ plugin が載せた写しを返す**（上流）
     - PRM-471 Slack の bot トークンがないとき、管理者の GET /v1/admin/slack-emoji は、Slack プラグインが絵文字のカタログを公開するまで 404 not_configured を返し、その後は公開されたカスタム絵文字と 1000 を超える標準の絵文字を伴って 200 を返す（上流）—— 変異 4 本
@@ -2884,7 +2884,7 @@
       - 検査 TST-1995 `test/capability-routes.test.ts` `you cannot retarget to a destination not authenticated in the current turn (personal-cron containment)`
     - PRM-1801 定期実行が、管理者が見るためだけに作った便は、文と一緒に残り、送るのを待つ便には入らない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4271 `test/postgres-delivery-store.test.ts` `pg delivery store: idempotent enqueue, pending-by-type, ack, get`
-    - PRM-1839 本体は、いくつもの組織の、時刻の来た定期実行をまとめて拾い、それぞれを、それを持つ組織のために動かす。動かした記録と、最後に動かした時刻も、その組織の物になる。定期実行を列に入れる配備では、次の回を組織と一緒に列へ入れ、列から来た仕事は、そこに書かれた組織のために動かす（上流）—— 変異 4 本、升 GRD-1
+    - PRM-1839 本体は、いくつもの組織の、時刻の来た定期実行をまとめて拾い、それぞれを、それを持つ組織のために動かす。動かした記録と、最後に動かした時刻も、その組織の物になる。定期実行を列に入れる配備では、次の回を組織と一緒に列へ入れ、列から来た仕事は、そこに書かれた組織のために動かす（上流）—— 変異 6 本、升 GRD-1
       - 検査 TST-4344 `test/tenant-background-crons.test.ts` `fires each tenant's due cron under that tenant and sweeps and prunes fires across tenants`
       - 検査 TST-4345 `test/tenant-background-crons.test.ts` `queues each tenant's next slot with its tenant and fires a queued job under that tenant`
 - 掛かる業務の節: REQ-44 定期実行ときっかけ
@@ -2913,7 +2913,7 @@
     - PRM-113 期限の切れた頼みは読んだ時点で期限切れになり、知らせたと印を付けるまでは、知らせる頼みとして返され続け、見回りが 2 度動いても、知らせを出す処理は 1 度だけ呼ばれる（上流）—— 変異 1 本、升 GRD-1・GRD-2・GRD-7
       - 検査 TST-483 `test/keychain-ask.test.ts` `expiry: lazy flip on read, sweep returns each expired ask exactly once`
       - 検査 TST-484 `test/keychain-ask.test.ts` `expiry sweep fires the resolution once and rides the scheduler tick`
-    - PRM-1842 いくつもの組織で、鍵を使う頼みが期限切れになったとき、本体は、それぞれの知らせをその頼みの組織のために出し、出せたら、その組織の頼みに知らせた印を付ける（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1842 いくつもの組織で、鍵を使う頼みが期限切れになったとき、本体は、それぞれの知らせを、その頼みの組織のために、送る係へ渡し、その係が失敗しなければ、その組織の頼みに知らせた印を付ける（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4347 `test/tenant-background-crons.test.ts` `settles each tenant's resolved asks under that tenant`
 - 掛かる業務の節: REQ-17 外部サービスと鍵
   - **REQ-74 鍵の承認のカードは、持ち主でない人・外れた人・期限の切れた頼みに許しを出さず、頼みの出た場所にだけ届く**（上流）
@@ -4688,7 +4688,7 @@
       - 検査 TST-4183 `test/approval-execute-on-click.test.ts` `an approved call whose call id is already recorded does not run again`
     - PRM-1735 終わった回に人の便が届くと、本体は、同じ会話に、便を送った人のものとして新しい回を 1 つ作る。便が決めていなければ、モデル・考える深さ・速いモード・時間帯は、終わった回のものを継ぐ。便を済みにするのに失敗しても、やり直しで 2 つめの回は増えない。その間に共有の会話に人が加わっていても同じ（上流）—— 変異 5 本、升 GRD-7
       - 検査 TST-4191 `test/session-human-replay.test.ts` `human child replay keeps one receipt across acknowledgement failure and a shared-chat roster change`
-    - PRM-1840 1 分より前に始めてまだ終わっておらず、仕事が済んだ印も無い定期実行の回は、その組織のために、前と同じ鍵でもう一度始める。ループの回、元の定期実行が消された回、失敗として閉じるほど古い回は別（上流）—— 変異 2 本、升 GRD-7
+    - PRM-1840 1 分より前に始めてまだ終わっておらず、仕事が済んだ印も無く、いま手がけている所も無い定期実行の回は、その組織のために、前と同じ鍵でもう一度始めようとする。始める前の確かめはもう一度行うので、たとえば定期実行が止められていれば動かさない。ループの回、元の定期実行が消された回、失敗として閉じるほど古い回は別（上流）—— 変異 2 本、升 GRD-7
       - 検査 TST-4346 `test/tenant-background-crons.test.ts` `re-drives each tenant's handed-off fires under that tenant`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-83 ループは 1 つの項目に 1 度だけ取り組み、1 つの出力を 1 度だけ送り出し、受け持ちを失った側は項目も出力も仕上げられない**（上流）

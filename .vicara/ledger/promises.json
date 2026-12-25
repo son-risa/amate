@@ -13422,8 +13422,8 @@
     "settings": []
   },
   "PRM-1840": {
-    "name": "A scheduled run that was started over a minute ago, is still open and has no mark that its work was done is started again for its organization, under the same key as before. This leaves out runs of a loop, runs whose scheduled run was removed, and runs old enough to be closed as failed",
-    "ja": "1 分より前に始めてまだ終わっておらず、仕事が済んだ印も無い定期実行の回は、その組織のために、前と同じ鍵でもう一度始める。ループの回、元の定期実行が消された回、失敗として閉じるほど古い回は別",
+    "name": "A scheduled run that was started over a minute ago, is still open, has no mark that its work was done and is not being worked on is taken up again for its organization, under the same key as before. The checks before a start apply again, so it does not run when the scheduled run has been switched off, for example. Runs of a loop, runs whose scheduled run was removed, and runs old enough to be closed as failed are left out",
+    "ja": "1 分より前に始めてまだ終わっておらず、仕事が済んだ印も無く、いま手がけている所も無い定期実行の回は、その組織のために、前と同じ鍵でもう一度始めようとする。始める前の確かめはもう一度行うので、たとえば定期実行が止められていれば動かさない。ループの回、元の定期実行が消された回、失敗として閉じるほど古い回は別",
     "requirement": "REQ-81",
     "origin": "upstream",
     "state": "current",
@@ -13440,8 +13440,8 @@
     "settings": []
   },
   "PRM-1842": {
-    "name": "When requests to use a key of several organizations run out of time, core sends the news of each for the organization of the request, and once it is sent marks the request as told there",
-    "ja": "いくつもの組織で、鍵を使う頼みが期限切れになったとき、本体は、それぞれの知らせをその頼みの組織のために出し、出せたら、その組織の頼みに知らせた印を付ける",
+    "name": "When requests to use a key of several organizations run out of time, core hands the news of each to the part that sends it, for the organization of the request, and when that part reports no failure marks the request as told there",
+    "ja": "いくつもの組織で、鍵を使う頼みが期限切れになったとき、本体は、それぞれの知らせを、その頼みの組織のために、送る係へ渡し、その係が失敗しなければ、その組織の頼みに知らせた印を付ける",
     "requirement": "REQ-73",
     "origin": "upstream",
     "state": "current",
@@ -13449,8 +13449,8 @@
     "settings": []
   },
   "PRM-1843": {
-    "name": "When core looks after the inboxes of loops, it asks for each one that is switched on, in its own organization, whether its owner may still use the system, and removes what arrived and was finished more than 30 days ago, in every organization",
-    "ja": "本体は、動いているループの受け口を見回るとき、それぞれの持ち主がまだ使える人かを、その受け口の組織で確かめる。届いて済んでから 30 日を過ぎた物は、どの組織の物も消す",
+    "name": "When core looks after the inboxes of loops, it asks for each one that is switched on, in its own organization, whether its owner may still use the system. On its first look and then about once a day, it also removes what arrived and was finished more than 30 days ago, in every organization",
+    "ja": "本体は、動いているループの受け口を見回るとき、それぞれの持ち主がまだ使える人かを、その受け口の組織で確かめる。最初の見回りと、その後はおよそ 1 日に 1 度、届いて済んでから 30 日を過ぎた物を、どの組織の物も消す",
     "requirement": "REQ-45",
     "origin": "upstream",
     "state": "current",
@@ -13458,8 +13458,8 @@
     "settings": []
   },
   "PRM-1844": {
-    "name": "When core first finds that a loop that is switched on has not run for longer than the time set on it, it sends a message that the trigger looks dead to the place set on the loop, for the organization of the loop, as long as the owner of the loop may see that place",
-    "ja": "動いているはずのループが、決めた時間より長く動いていないと初めて分かったとき、本体は、きっかけが死んでいるらしいという知らせを、そのループに決めた送り先へ、ループの組織のために送る。ただし、ループの持ち主がその送り先を見られるときだけ",
+    "name": "When core finds that a loop that is switched on has not run for longer than the time set on it, and rates the health of the loop worse than at the last look, it sends a message that the trigger looks dead to the place set on the loop, for the organization of the loop, as long as the owner of the loop may see that place",
+    "ja": "動いているはずのループが、決めた時間より長く動いていないと分かり、ループの調子が前の見回りより悪くなったと見たとき、本体は、きっかけが死んでいるらしいという知らせを、そのループに決めた送り先へ、ループの組織のために送る。ただし、ループの持ち主がその送り先を見られるときだけ",
     "requirement": "REQ-45",
     "origin": "upstream",
     "state": "current",
@@ -13467,8 +13467,8 @@
     "settings": []
   },
   "PRM-1845": {
-    "name": "Core picks up the watchers that are switched on in several organizations at once, each with its organization, and removes the stopped ones that are over 7 days old in every organization",
-    "ja": "本体は、いくつもの組織の動いている見張りを、それぞれの組織と一緒にまとめて拾う。止めて 7 日を過ぎた見張りは、どの組織の物も消す",
+    "name": "Core picks up the watchers that are switched on in several organizations at once, each with its organization. In every organization it removes the stopped ones once 7 days have passed since the latest of three times: when the watcher was made, when it last fired and when it was set to end",
+    "ja": "本体は、いくつもの組織の動いている見張りを、それぞれの組織と一緒にまとめて拾う。止まっている見張りは、作った時、最後にきっかけを出した時、終わると決めた時のうち一番遅い時から 7 日を過ぎたら、どの組織の物も消す",
     "requirement": "REQ-44",
     "origin": "upstream",
     "state": "current",
@@ -13476,8 +13476,8 @@
     "settings": []
   },
   "PRM-1846": {
-    "name": "For each watcher, core opens the computer, reads the watched work, wakes AI and lets go of the computer in the organization of the watcher. Watchers of two organizations with the same computer id and the same work id each get the computer of their own",
-    "ja": "本体は、見張りごとに、計算機を開き、見張る仕事を読み、AI を起こし、計算機を手放すまでを、その見張りの組織で行う。2 つの組織の見張りで、計算機の id も仕事の id も同じでも、それぞれ自分の組織の計算機を使う",
+    "name": "For each watcher, core opens the computer, reads the watched work, wakes AI when there is something to tell and lets go of the computer in the organization of the watcher. Watchers of two organizations with the same computer id and the same work id each get the computer of their own",
+    "ja": "本体は、見張りごとに、計算機を開き、見張る仕事を読み、伝えることがあれば AI を起こし、計算機を手放すまでを、その見張りの組織で行う。2 つの組織の見張りで、計算機の id も仕事の id も同じでも、それぞれ自分の組織の計算機を使う",
     "requirement": "REQ-44",
     "origin": "upstream",
     "state": "current",
@@ -13485,8 +13485,8 @@
     "settings": []
   },
   "PRM-1847": {
-    "name": "When core goes over the requests for approval that still wait, it queues the message for each one that came from Slack in the organization of the request",
-    "ja": "本体は、まだ待っている承認の頼みを見回るとき、Slack から来た頼みのそれぞれの知らせを、その頼みの組織の列に積む",
+    "name": "When core goes over the requests for approval that still wait, it queues the message for each one that came from Slack in the organization of the request. Requests that share one card get one message",
+    "ja": "本体は、まだ待っている承認の頼みを見回るとき、Slack から来た頼みのそれぞれの知らせを、その頼みの組織の列に積む。1 枚のカードにまとめた頼みは、知らせも 1 通になる",
     "requirement": "REQ-228",
     "origin": "upstream",
     "state": "current",
@@ -13503,8 +13503,8 @@
     "settings": []
   },
   "PRM-1849": {
-    "name": "Core picks up the swarms that have work waiting in several organizations at once, each with its organization, in the order of their ids. It can go on after the id where it stopped, and swarms with nothing waiting are left out",
-    "ja": "本体は、仕事の待っている群れを、いくつもの組織から、それぞれの組織と一緒に、id の順でまとめて拾う。前に止めた id の後から続けることもでき、待っている仕事の無い群れは拾わない",
+    "name": "Core picks up the swarms that have work waiting in several organizations at once, each with its organization, in the order of their ids and a limited number at a time. It can go on after the id where it stopped, and swarms with nothing waiting are left out",
+    "ja": "本体は、仕事の待っている群れを、いくつもの組織から、それぞれの組織と一緒に、id の順で、決まった数までまとめて拾う。前に止めた id の後から続けることもでき、待っている仕事の無い群れは拾わない",
     "requirement": "REQ-142",
     "origin": "upstream",
     "state": "current",
