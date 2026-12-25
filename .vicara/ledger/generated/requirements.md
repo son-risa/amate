@@ -22,9 +22,9 @@
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 45（上流 6、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 53（上流 10、AMATE 43）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 54（上流 11、AMATE 43）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
-- L14 REQ-27 モデルと費用: 区分 2、約束 12（上流 4、AMATE 8）
+- L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 84（上流 31、AMATE 53）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 16（上流 4、AMATE 12）
@@ -548,6 +548,31 @@
   - PRM-1478 会社の Claude のサインインがキーチェーンにあるとき、会社の Claude のモデルへの呼び出しは、その中の CLAUDE_CODE_OAUTH_TOKEN を使い、無ければ ANTHROPIC_AUTH_TOKEN を使い、どちらも無ければ Anthropic の鍵を持たない（AMATE）—— 変異 3 本
     - 検査 TST-3600 `test/company-claude-login.test.ts` `company Claude calls use CLAUDE_CODE_OAUTH_TOKEN of the saved login, ANTHROPIC_AUTH_TOKEN without it, and no key without either`
     - 検査 TST-3608 `test/company-claude-login.test.ts`
+  - PRM-1534 自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の名は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになり、bot は断る。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする（上流）—— 変異 3 本
+    - 検査 TST-3794 `test/self-spend.test.ts` `self spend: your personal scope plus the shared scopes you can see, nothing else`
+    - 検査 TST-3795 `test/self-spend.test.ts` `self spend: your crons are split from the crons others made that you can see`
+    - 検査 TST-3796 `test/self-spend.test.ts` `self spend: a linked sign-in's personal spend is yours`
+    - 検査 TST-3797 `test/self-spend.test.ts` `self spend: rejects a window over 93 days, an unknown bucket and a missing principal`
+    - 検査 TST-3798 `test/self-spend.test.ts` `self spend: capability token binds actor, defaults window, scopes shared rooms, blocks bots`
+    - 検査 TST-3799 `test/spend-summary.test.ts` `summarizeSpend: people plus non-person scopes conserve the org totals`
+    - 検査 TST-3800 `test/spend-summary.test.ts` `summarizeSpend: background holds every non-live source, split by where it came from`
+    - 検査 TST-3801 `test/spend-summary.test.ts` `summarizeSpend: cache hit ratio comes from the shared helper and is null without cache data`
+    - 検査 TST-3802 `test/spend-summary.test.ts` `summarizeSpend: zero-dollar calls keep their tokens instead of disappearing`
+    - 検査 TST-3803 `test/spend-summary.test.ts` `summarizeSpend: the series is sparse, UTC-keyed, and restricted to [from, to)`
+    - 検査 TST-3804 `test/spend-summary.test.ts` `summarizeSpend: week buckets collapse to the Monday that starts them`
+    - 検査 TST-3805 `test/spend-summary.test.ts` `spendCsv: one row per entity, people first, matching the report's numbers`
+    - 検査 TST-3806 `test/spend-summary.test.ts` `spendCsv: hostile display names are RFC 4180 quoted and de-fanged`
+    - 検査 TST-3807 `test/spend-summary.test.ts` `summarizeSpend: models conserve org totals and category totals across scopes and days`
+    - 検査 TST-3808 `test/spend-summary.test.ts` `summarizeSpend: model ties sort by identifier with unknown last, independent of input order`
+    - 検査 TST-3809 `test/spend-summary.test.ts` `spendCsv: model export retains totals, unknown models, and safe escaping`
+    - 検査 TST-3810 `test/spend-summary.test.ts` `summarizeSpend: day model series conserves each point and window model totals`
+    - 検査 TST-3811 `test/spend-summary.test.ts` `summarizeSpend: week model series conserves each point and window model totals`
+    - 検査 TST-3812 `test/spend-summary.test.ts` `summarizeSpend: day person series merges a user's sign-ins and conserves shared spend`
+    - 検査 TST-3813 `test/spend-summary.test.ts` `summarizeSpend: week person series merges a user's sign-ins and conserves shared spend`
+    - 検査 TST-3814 `test/spend-summary.test.ts` `spendExportRows keeps the ledger grain, merging a user's sign-ins into one person per day, source and model`
+    - 検査 TST-3815 `test/spend-summary.test.ts` `summarizeSpend: crons group each cron's spend under the scope it ran in, and deleted crons keep theirs`
+    - 検査 TST-3816 `test/spend-summary.test.ts` `spendCsv: cron export names each cron by id, title, owner and spend scope, and de-fangs titles`
+    - 検査 TST-3817 `test/spend-summary.test.ts` `spendExportRows keeps two crons in the same scope, day and model apart`
   - **REQ-149 管理者は、OpenAI の Chat Completions と同じ形の口を持つ、OpenAI 以外の提供元（Gemini など）を足して使える**（AMATE）
     - PRM-344 管理者が OpenAI Chat Completions プロトコルで足した提供元のモデルには、その求めにも pi 実行時のモデル一覧にも store フィールドを送らず、組み込みの OpenAI 提供元と OpenAI Responses プロトコルで足した提供元には、引き続き store false を送る（AMATE）—— 変異 3 本
       - 検査 TST-1453 `test/custom-provider-store-field.test.ts` `an OpenAI-compatible custom provider is not sent store, while OpenAI and Responses requests still send store false`
@@ -1636,6 +1661,27 @@
       - 検査 TST-3606 `plugins/portal/test/trusted-entry-routes.test.ts`
     - PRM-1473 信頼する提供元があるとき、AUTH_EMAIL_SIGN_IN を off にすると、サインインはその提供元へ直接送られ、メールでのサインインの求めには 503 を返してメールを送らない。設定が無ければ、サインインの頁は提供元とメールのリンクの両方を出す（上流）—— 変異 2 本
       - 検査 TST-3594 `plugins/auth/test/password-flow.test.ts` `with email sign-in off, sign-in goes straight to the trusted provider`
+    - PRM-1532 本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人、上限を超えた有効時間や送る回数。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML では記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする（上流）—— 変異 4 本
+      - 検査 TST-3770 `plugins/auth/test/config.test.ts` `a complete broker configuration boots`
+      - 検査 TST-3771 `plugins/auth/test/config.test.ts` `the broker boots without email delivery while keeping its authentication requirements`
+      - 検査 TST-3772 `plugins/auth/test/config.test.ts` `production refuses to start without a trust boundary`
+      - 検査 TST-3773 `plugins/auth/test/config.test.ts` `production refuses missing or placeholder credentials and keys`
+      - 検査 TST-3774 `plugins/auth/test/config.test.ts` `production refuses cleartext endpoints and cleartext SMTP`
+      - 検査 TST-3775 `plugins/auth/test/config.test.ts` `production accepts cleartext endpoints only on a loopback host`
+      - 検査 TST-3776 `plugins/auth/test/config.test.ts` `production requires the core signing secret that makes links single-use`
+      - 検査 TST-3777 `plugins/auth/test/config.test.ts` `a weak or reused token secret is refused`
+      - 検査 TST-3778 `plugins/auth/test/config.test.ts` `missing any email credential disables delivery without preventing startup`
+      - 検査 TST-3779 `plugins/auth/test/config.test.ts` `malformed allowlists and senders are refused`
+      - 検査 TST-3780 `plugins/auth/test/config.test.ts` `oversized token lifetimes are refused`
+      - 検査 TST-3781 `plugins/auth/test/config.test.ts` `a rate limit that core could not honour is refused at boot rather than silently suppressing every sign-in`
+      - 検査 TST-3782 `plugins/auth/test/config.test.ts` `senderAddress unwraps a display name`
+      - 検査 TST-3783 `plugins/auth/test/config.test.ts` `the issuer path drives the public form action`
+      - 検査 TST-3784 `plugins/auth/test/config.test.ts` ``node src/index.ts` refuses to boot on a placeholder configuration and serves /healthz once fixed`
+      - 検査 TST-3785 `plugins/auth/test/config.test.ts` `a NODE_ENV that carries whitespace still counts as production at boot`
+      - 検査 TST-3786 `plugins/auth/test/email.test.ts` `no mailer is created with missing or incomplete email configuration`
+      - 検査 TST-3787 `plugins/auth/test/email.test.ts` `the sign-in email carries the link once in both alternatives and never a bare secret`
+      - 検査 TST-3788 `plugins/auth/test/email.test.ts` `the link is HTML-escaped so a crafted token cannot break out of the anchor`
+      - 検査 TST-3789 `plugins/auth/test/email.test.ts` `the Resend transport reports the provider's message id and surfaces refusals`
   - **REQ-215 サインインのメールを SMTP で送る（送り方を SMTP にした配備）**（上流）
     - PRM-450 サインインのメールを SMTP で送るとき、認証プラグインは、設定された送り手・宛先・認証情報で SMTP のやりとり全体を走らせ、自動生成の印を付けたテキストと HTML のマルチパートのメッセージを届ける。件名の CR LF の改行はヘッダーを足せず、断られた宛先や断られた認証情報はエラーとして返り、STARTTLS モードでは、STARTTLS を出さないサーバーに認証情報を送らない（AMATE）—— 変異 5 本
       - 検査 TST-1722 `plugins/auth/test/smtp.test.ts` `the sign-in email is delivered as multipart/alternative over the full SMTP conversation`
@@ -2666,6 +2712,12 @@
     - PRM-1500 サインアウトすると、管理者がほかの人になり代わる印も消える（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-3672 `plugins/portal/test/auth-flow-source.test.ts`
       - 検査 TST-3673 `plugins/portal/test/auth-flow-source.test.ts` `signing out ends an impersonation instead of leaving it armed for the next session`
+    - PRM-1535 POST /v1/turns の本文は、core だけが付ける印を名乗れない。システムの表示の印、別の作業から始めた印、届け直しの鍵、どこの画面から来たかの印は捨てる。`slack:` で始まる重なり防ぎの鍵は断る（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-3818 `test/turns-body-guard.test.ts` `POST /v1/turns drops the core-only systemDisplay mark from an external body`
+      - 検査 TST-3819 `test/turns-body-guard.test.ts` `POST /v1/turns strips spawned: an external body can't opt out of mid-turn steer folding`
+      - 検査 TST-3820 `test/turns-body-guard.test.ts` `POST /v1/turns strips redeliveryKey: an external body cannot borrow Slack's redelivery namespace`
+      - 検査 TST-3821 `test/turns-body-guard.test.ts` `POST /v1/turns rejects a client idempotencyKey in the reserved slack: namespace`
+      - 検査 TST-3822 `test/turns-body-guard.test.ts` `POST /v1/turns drops a caller-supplied surface origin`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-111 外した人（退職した人など）は、社内の人として扱われない**（上流）
     - PRM-199 外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま（上流）—— 変異 1 本、升 GRD-1
@@ -4233,6 +4285,11 @@
       - 検査 TST-3764 `test/command-policy.test.ts` `a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditional is read the same as the bare stage`
       - 検査 TST-3765 `test/command-policy.test.ts` `literal stdin executed by a shell and simple command variables stay inside the gate`
       - 検査 TST-3766 `test/command-policy.test.ts` `text and command names held in variables are read as the values they were given`
+    - PRM-1533 AI がつなげる外の相手は、その場にいる人に合わせて狭まる。誰もいなければ全部断る。1 人なら、組織の許しとその人の許しを合わせる。複数人なら、全員の制限の内にある相手だけが残り、断る相手と「内側のネットワークへ出ない」は足し合わせる。外への中継は、許しの確かめを通った住所へだけつなぎ、自分では住所を引き直さない（上流）—— 変異 3 本、升 GRD-10
+      - 検査 TST-3790 `test/audience-floor.test.ts` `audienceEgressFloor fails closed for an empty audience while keeping org/context denies`
+      - 検査 TST-3791 `test/audience-floor.test.ts` `audienceEgressFloor combines single-principal scopes and narrows multi-principal reaches`
+      - 検査 TST-3792 `test/audience-floor.test.ts` `audienceEgressFloor preserves restrictions across unrestricted, wildcard, and disjoint audiences`
+      - 検査 TST-3793 `test/egress-proxy-config.test.ts` `the egress data plane dials only the address vetted by authorization`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10
@@ -4429,6 +4486,14 @@
       - 検査 TST-3699 `deploy/layers/amate/test/check-migration-drift.test.ts` `psql that fails after printing every row ends with 3, not agreement`
     - PRM-1507 うちで足した表は、先にあった本番のデータベースでも、新しく作ったデータベースでも、同じ形になる（AMATE）—— 変異 0 本
       - 検査 TST-3700 `deploy/layers/amate/test/fork-schema-names.test.ts`
+    - PRM-1536 人の番号をメールの住所に替える移行で、データを失わない。試しの走行は何も書かない。表の行も、鍵と値の記録も移り、250 件でも全部移る。移し先に違う中身が先にあれば両方を残し、手で合わせるよう知らせる。途中で落ちた後の走り直しは、同じ中身の余りだけを消す。ほかの接続があるうちは断り、進めると指定したときだけ動く（上流）—— 変異 2 本
+      - 検査 TST-3823 `test/migrate-principals.test.ts` `dry run reports but writes nothing`
+      - 検査 TST-3824 `test/migrate-principals.test.ts` `re-keys relational columns and kv rows (id + json payload)`
+      - 検査 TST-3825 `test/migrate-principals.test.ts` `relational re-key deletes the old row when the email row already exists (PK collision)`
+      - 検査 TST-3826 `test/migrate-principals.test.ts` `kv re-key never clobbers different data already under the email id`
+      - 検査 TST-3827 `test/migrate-principals.test.ts` `kv re-run after a crash between insert and delete cleans up the redundant old row`
+      - 検査 TST-3828 `test/migrate-principals.test.ts` `kv pass streams in batches — rows beyond one batch are all re-keyed`
+      - 検査 TST-3829 `test/migrate-principals.test.ts` `apply refuses while another client is connected; dry run only warns`
   - **REQ-34 core の変更はパッチが持つ**（AMATE）
   - **REQ-35 上流の取り込み**（AMATE）
     - PRM-26 sync.sh --check は、その同期で上流が足したか変えたすべてのテストファイルを動かす（AMATE）—— 変異 10 本
