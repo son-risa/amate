@@ -10289,5 +10289,87 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
+  },
+  {
+    "name": "core:capability-scope",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/capability-scope.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "requires": ["postgres"]
+  },
+  {
+    "name": "core:reach-thread",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/reach-thread.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "requires": ["postgres"]
+  },
+  {
+    "name": "core:scope-membership",
+    "command": ["node", "--test", "--test-reporter=tap", "test/scope-membership.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "core:turn-outcome",
+    "command": ["node", "--test", "--test-reporter=tap", "test/turn-outcome.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "core:execute-approval-provision-retry",
+    "command": ["node", "--test", "--test-reporter=tap", "test/execute-approval-provision-retry.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "core:review-gate",
+    "command": ["node", "--test", "--test-reporter=tap", "test/review-gate.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
   }
 ]
