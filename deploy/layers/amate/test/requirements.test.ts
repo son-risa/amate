@@ -283,6 +283,18 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "test/deploy-always-on.test.ts":
+    "The fork's app changes take the acting person as a required argument, so the calls in this file pass one; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
+  "test/deploy-app-only.test.ts":
+    "The fork's app changes take the acting person as a required argument, so the calls in this file pass one; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
+  "test/deploy-embed-ancestors.test.ts":
+    "The fork's app changes take the acting person as a required argument, so the calls in this file pass one; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
+  "test/deploy-reap.test.ts":
+    "The fork's app changes take the acting person as a required argument, so the calls in this file pass one; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
+  "test/deploy-restore.test.ts":
+    "The fork's app changes take the acting person as a required argument, so the calls in this file pass one; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
+  "test/deploy-subdomain-reach.test.ts":
+    "The fork's app changes take the acting person as a required argument, so the calls in this file pass one; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "test/control-service.test.ts":
     "The fork adds three cron tests (a write grant that ends with membership, and two on persona writers) and audit-row checks inside the cron and webhook tests, and lets a persona writer pause a loop's cron. The one test an upstream promise names here (PRM-1484, a Slack bot's turn) is upstream's own text",
   "test/skill-grant-autoload.test.ts":
@@ -523,6 +535,50 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "test/deploy-always-on.test.ts": {
+    '      await deploy.redeploy(d.id, { entrypoint: "second", files: [] });':
+      '      await deploy.redeploy(d.id, { entrypoint: "second", files: [] }, "U1");',
+    '          ? deploy.redeploy(d.id, { entrypoint: "third", files: [], alwaysOn: !initial })':
+      '          ? deploy.redeploy(d.id, { entrypoint: "third", files: [], alwaysOn: !initial }, "U1")',
+    "          : deploy.rollbackApp(d.id, 1, { alwaysOn: !initial }),":
+      '          : deploy.rollbackApp(d.id, 1, "U1", { alwaysOn: !initial }),',
+    "      await deploy.setAppAlwaysOn(d.id, !initial);": '      await deploy.setAppAlwaysOn(d.id, !initial, "U1");',
+    "  const on = await deploy.setAppAlwaysOn(d.id, true);":
+      '  const on = await deploy.setAppAlwaysOn(d.id, true, "U1");',
+    "  const off = await deploy.setAppAlwaysOn(d.id, false);":
+      '  const off = await deploy.setAppAlwaysOn(d.id, false, "U1");',
+    "  await deploy.setAppAlwaysOn(warm.id, true);": '  await deploy.setAppAlwaysOn(warm.id, true, "U1");',
+    "  await deploy.setAppAlwaysOn(d.id, true);": '  await deploy.setAppAlwaysOn(d.id, true, "U1");',
+    "  await assert.rejects(deploy.setAppAlwaysOn(d.id, false), /provider unavailable/);":
+      '  await assert.rejects(deploy.setAppAlwaysOn(d.id, false, "U1"), /provider unavailable/);',
+    "  await deploy.setAppAlwaysOn(d.id, false);": '  await deploy.setAppAlwaysOn(d.id, false, "U1");',
+  },
+  "test/deploy-app-only.test.ts": {
+    '    await app.renameApp(shared.id, "renamed");':
+      '    await app.renameApp(shared.id, "renamed", "owner@example.test");',
+  },
+  "test/deploy-embed-ancestors.test.ts": {
+    '  await assert.rejects(deploy.setAppEmbedAncestors(d.id, ["*"]), /embedAncestors must be an/);':
+      '  await assert.rejects(deploy.setAppEmbedAncestors(d.id, ["*"], "U1"), /embedAncestors must be an/);',
+  },
+  "test/deploy-reap.test.ts": {
+    "  await deploy.setAppAlwaysOn(d.id, true);": '  await deploy.setAppAlwaysOn(d.id, true, "U1");',
+  },
+  "test/deploy-restore.test.ts": {
+    "  const restored = await deploy.restoreApp(d.id);": '  const restored = await deploy.restoreApp(d.id, "U1");',
+    "  await assert.rejects(() => deploy.restoreApp(d.id), /runtime unavailable/);":
+      '  await assert.rejects(() => deploy.restoreApp(d.id, "U1"), /runtime unavailable/);',
+    "  const [first, second] = await Promise.all([deploy.restoreApp(d.id), deploy.restoreApp(d.id)]);":
+      '  const [first, second] = await Promise.all([deploy.restoreApp(d.id, "U1"), deploy.restoreApp(d.id, "U1")]);',
+    '  assert.equal((await deploy.restoreApp(d.id)).status, "running");':
+      '  assert.equal((await deploy.restoreApp(d.id, "U1")).status, "running");',
+    "    await assert.rejects(() => deploy.restoreApp(d.id), new RegExp(`failed ${failMethod}`));":
+      '    await assert.rejects(() => deploy.restoreApp(d.id, "U1"), new RegExp(`failed ${failMethod}`));',
+  },
+  "test/deploy-subdomain-reach.test.ts": {
+    '    await app.setAppEmbedAncestors(d.id, ["https://internal.example.com", "https://mail.google.com"]);':
+      '    await app.setAppEmbedAncestors(d.id, ["https://internal.example.com", "https://mail.google.com"], "U1");',
+  },
   "test/tenant-sandbox-shape.test.ts": {
     "      await new Promise((r) => setTimeout(r, 100));": "      await settle(() => execs() > execsBefore);",
   },

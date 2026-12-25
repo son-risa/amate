@@ -8,6 +8,7 @@ import { createDeployStore } from "../src/deploy/deploy-store.ts";
 import { createDeployService } from "../src/deploy/deploy-service.ts";
 import { createAclStore } from "../src/acl/acl-store.ts";
 import { scopeId } from "../src/types.ts";
+import type { AuditEvent } from "../src/audit/audit-log.ts";
 import { singleProcessDeps } from "./support/single-process.ts";
 import { testDeployBackings, testDatabaseUrl } from "./support/test-database.ts";
 import { createPostgresGrantStore } from "../src/acl/postgres-grant-store.ts";
@@ -15,6 +16,7 @@ import { createPostgresGrantStore } from "../src/acl/postgres-grant-store.ts";
 function service(maxAppBytes?: number) {
   const dir = mkdtempSync(join(tmpdir(), "deploy-app-size-"));
   let applies = 0;
+  const audits: AuditEvent[] = [];
   const store = createDeployStore(testDeployBackings({ git: { repoRoot: join(dir, "repos") } }));
   const deploy = createDeployService({
     ...singleProcessDeps(),
@@ -27,11 +29,11 @@ function service(maxAppBytes?: number) {
       },
       destroy: async () => {},
     },
-    auditLog: { record() {}, events: async () => [], tail: async () => [] },
+    auditLog: { record: (_tenant, e) => void audits.push(e), events: async () => [], tail: async () => [] },
     acl: createAclStore(createPostgresGrantStore(testDatabaseUrl())),
     deployDir: join(dir, "deploy"),
   });
-  return { deploy, store, applies: () => applies };
+  return { deploy, store, audits, applies: () => applies };
 }
 
 const owner = { ownerScopeId: scopeId("personal", "U1"), createdBy: "U1", entrypoint: "node server.js" };
@@ -52,21 +54,22 @@ test("a provider's app size cap rejects oversized publishes and redeploys before
   const d = await deploy.deploy({ ...owner, files: [{ path: "a.txt", data: "0123456789" }] });
   assert.equal(applies(), 1);
   await assert.rejects(
-    deploy.redeploy(d.id, { entrypoint: "node server.js", files: [{ path: "a.txt", data: "0123456789!" }] }),
+    deploy.redeploy(d.id, { entrypoint: "node server.js", files: [{ path: "a.txt", data: "0123456789!" }] }, "U1"),
     /too large to publish: 11 bytes/,
   );
   assert.equal(applies(), 1);
 });
 
 test("the cap also blocks an oversized version pushed to the app's git repo", async () => {
-  const { deploy, store, applies } = service(10);
+  const { deploy, store, audits, applies } = service(10);
   const d = await deploy.deploy({ ...owner, files: [{ path: "a.txt", data: "0123456789" }] });
   const work = mkdtempSync(join(tmpdir(), "deploy-app-size-push-"));
   execFileSync("git", ["clone", "--quiet", (await deploy.gitRepoPath(d.id))!, work]);
   writeFileSync(join(work, "a.txt"), "0123456789!");
   execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-aqm", "big"], { cwd: work });
   execFileSync("git", ["push", "--quiet", (await deploy.gitRepoPath(d.id))!, "HEAD:current"], { cwd: work });
-  await deploy.pushGit(d.id, async () => ({ result: true, ok: true }));
+  await deploy.pushGit(d.id, async () => ({ result: true, ok: true }), "U2");
+  assert.equal(audits.find((e) => e.action === "deploy_git_push_failed")?.principalId, "U2");
   assert.equal(applies(), 1);
   const after = (await store.get(d.id))!;
   assert.equal(after.currentVersion, 1);

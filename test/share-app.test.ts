@@ -1181,7 +1181,7 @@ companyTest("new email grants send an app-specific invitation once; re-adds and 
     files: [],
     name: "status-page",
   });
-  await app.setAppDisplayName(d.id, "Status <page>");
+  await app.setAppDisplayName(d.id, "Status <page>", "U1");
   const added = await callShare(app, cap("U1"), d.id, { email: "  Invitee@Example.com " });
   assert.equal(added.status, 200);
   assert.deepEqual(added.body.invitation, { emailSent: true, appUrl: "https://acme1-status-page.apps.example.com/" });

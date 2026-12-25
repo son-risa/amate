@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createServer } from "../src/api/server.ts";
-import type { App, RedeployInput } from "../src/api/app.ts";
+import type { App } from "../src/api/app.ts";
 import { signRequest } from "../src/auth/source-auth.ts";
 import { mintSignedPayload } from "../src/auth/signed-token.ts";
 import { scopeId } from "../src/types.ts";
@@ -17,7 +17,7 @@ const PID = "deploy-redeploy-route-portal".repeat(2);
 describe("deployment redeploy route", () => {
   let server: Server;
   let base: string;
-  let received: RedeployInput | undefined;
+  let received: unknown[] = [];
 
   const post = async (path: string, body: unknown) => {
     const raw = JSON.stringify(body);
@@ -48,8 +48,8 @@ describe("deployment redeploy route", () => {
     const app = {
       getApp: async (id: string) => (id === publishedApp.id || id === publishedApp.name ? publishedApp : null),
       canManageApp: async () => true,
-      redeploy: async (_id: string, input: RedeployInput) => {
-        received = input;
+      redeploy: async (...args: unknown[]) => {
+        received = args;
         return publishedApp;
       },
     } as unknown as App;
@@ -77,7 +77,7 @@ describe("deployment redeploy route", () => {
     };
     const response = await post("/v1/apps/envy/redeploy", body);
     assert.equal(response.status, 200);
-    assert.deepEqual(received, { ...body, actor: "U1" });
+    assert.deepEqual(received, ["dep-1", body, "U1"]);
     const { app: publishedApp } = (await response.json()) as {
       app: { versions: Record<string, unknown>[] };
     };

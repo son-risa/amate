@@ -16,6 +16,7 @@
         "src/migrate-main.ts",
         "src/render/start.ts",
         "src/sandbox/local-sandbox.ts",
+        "deploy/layers/amate/six-lists/links/drift-input.ts",
         "scripts/aws-deploy-smoke.ts",
         "scripts/db.ts",
         "scripts/aws-litestream-smoke.ts",

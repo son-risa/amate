@@ -43,10 +43,10 @@ function fixture(urls: { apiBaseUrl?: string; publicUrl?: string } = {}) {
   const backings = testDeployBackings({ git: { repoRoot: mkdtempSync(join(tmpdir(), "git-rw-repo-")) } });
   const deployStore = createDeployStore(backings);
   const single = singleProcessDeps();
-  const { deploy, acl } = testDeployService({ ...single, deployStore });
+  const auditLog = createPostgresAuditLog(testDatabaseUrl());
+  const { deploy, acl } = testDeployService({ ...single, deployStore, auditLog });
   const identity = createIdentityService(testMap(), { externalMembers: testMap() });
   const directory = createPostgresDirectoryStore(testDatabaseUrl());
-  const auditLog = createPostgresAuditLog(testDatabaseUrl());
   const app = createApp({
     deploy,
     acl,
@@ -235,13 +235,11 @@ test("a push names the person who pushed in the audit, not the app's creator", a
     await execFileP("git", ["commit", "-q", "-am", "v2"], { cwd: work, env: GIT_ENV });
     await execFileP("git", [...(await gitAs("U2")), "push", "origin", "HEAD:current"], { cwd: work, env: GIT_ENV });
 
-    const rows = (await f.auditLog.events(tenant)).filter(
-      (e) => e.resource === d.id && e.action === "deploy_git_push_change",
-    );
-    assert.deepEqual(
-      rows.map((e) => [e.principalId, e.scopeLabel]),
-      [["U2", d.ownerScopeId]],
-    );
+    const rows = (await f.auditLog.events(tenant)).filter((e) => e.action.startsWith("deploy_git_push"));
+    assert.deepEqual(rows.map((e) => [e.action, e.resource, e.principalId, e.scopeLabel]).sort(), [
+      ["deploy_git_push", `${d.id}@v2`, "U2", d.ownerScopeId],
+      ["deploy_git_push_change", d.id, "U2", d.ownerScopeId],
+    ]);
   } finally {
     await f.close();
   }
@@ -550,13 +548,17 @@ test("an explicit unshare waits for a push already past its check, so no push wr
     };
     const pushGit = f.deploy.pushGit.bind(f.deploy);
     const writes: { ok: boolean; afterUnshare: boolean }[] = [];
-    f.deploy.pushGit = (id, runReceivePack) =>
-      pushGit(id, async () => {
-        inLock = true;
-        const out = await runReceivePack();
-        writes.push({ ok: out.ok, afterUnshare: unshared });
-        return out;
-      });
+    f.deploy.pushGit = (id, runReceivePack, actor) =>
+      pushGit(
+        id,
+        async () => {
+          inLock = true;
+          const out = await runReceivePack();
+          writes.push({ ok: out.ok, afterUnshare: unshared });
+          return out;
+        },
+        actor,
+      );
 
     await execFileP("git", [...(await gitAs("U2")), "push", "origin", "HEAD:current"], {
       cwd: work,

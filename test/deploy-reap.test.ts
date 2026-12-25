@@ -65,7 +65,7 @@ test("unmanaged provider: an always-on app is never reaped", async () => {
     entrypoint: "x",
     files: [],
   });
-  await deploy.setAppAlwaysOn(d.id, true);
+  await deploy.setAppAlwaysOn(d.id, true, "U1");
 
   const stopped = await deploy.reapIdleApps(60_000, future);
   assert.equal(stopped, 0);

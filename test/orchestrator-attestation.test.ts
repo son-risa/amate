@@ -545,7 +545,7 @@ test("an org admin's turn carries org-notebook write (token claim + prompt hint)
   assert.match(adminPrompt.reply ?? "", /Ordinary resource-owner restrictions do not by themselves prohibit/);
   assert.match(
     adminPrompt.reply ?? "",
-    /private-content reads require a DM or an Open conversation \(organization, personal, and conversation sharing restrictions all apply\), and so do writes to a non-org scope's memory notebook or files and setting a person's onboarding or resetting them to brand new/,
+    /private-content reads require a DM or an Open conversation \(organization, personal, and conversation sharing restrictions all apply\), and so do writes to a non-org scope's memory notebook or files and setting a person's onboarding, resetting them to brand new or granting their credential/,
   );
   assert.match(
     adminPrompt.reply ?? "",

@@ -53,7 +53,6 @@ export interface RedeployInput {
   env?: Record<string, string>;
   stampEnv?: Record<string, string>;
   alwaysOn?: boolean;
-  actor?: string;
 }
 
 export interface DeployInput extends RedeployInput {
@@ -133,20 +132,20 @@ export interface ReachOptions {
 export interface DeployService {
   readonly providerProfile: DeployProfile;
   deploy(input: DeployInput): Promise<PublishedApp>;
-  redeploy(id: string, input: RedeployInput): Promise<PublishedAppWithLiveEdit>;
+  redeploy(id: string, input: RedeployInput, actor: string): Promise<PublishedAppWithLiveEdit>;
   getApp(idOrName: string): Promise<PublishedApp | null>;
   seededApp(createdBy: string, seed: string): Promise<PublishedApp | null>;
   setAppSeedHash(id: string, seedHash: string): Promise<void>;
   appUrl?(d: PublishedApp): string | undefined;
   listApps(): Promise<PublishedApp[]>;
-  rollbackApp(id: string, version: number, options?: { alwaysOn?: boolean; actor?: string }): Promise<void>;
+  rollbackApp(id: string, version: number, actor: string, options?: { alwaysOn?: boolean }): Promise<void>;
   archiveApp(id: string): Promise<void>;
-  restoreApp(id: string, actorId?: string): Promise<PublishedApp>;
-  renameApp(id: string, name: string): Promise<PublishedApp>;
-  setAppDisplayName(id: string, displayName: string): Promise<PublishedApp>;
-  setAppIcon(id: string, icon: Icon | null, actorId?: string): Promise<PublishedApp>;
-  setAppAlwaysOn(id: string, alwaysOn: boolean): Promise<PublishedApp>;
-  setAppEmbedAncestors(id: string, embedAncestors: string[]): Promise<PublishedApp>;
+  restoreApp(id: string, actorId: string, impersonatedBy?: string): Promise<PublishedApp>;
+  renameApp(id: string, name: string, actor: string): Promise<PublishedApp>;
+  setAppDisplayName(id: string, displayName: string, actor: string): Promise<PublishedApp>;
+  setAppIcon(id: string, icon: Icon | null, actorId: string): Promise<PublishedApp>;
+  setAppAlwaysOn(id: string, alwaysOn: boolean, actor: string): Promise<PublishedApp>;
+  setAppEmbedAncestors(id: string, embedAncestors: string[], actor: string): Promise<PublishedApp>;
   setAppThumbnail(id: string, thumbnail: string, actor: string): Promise<PublishedApp>;
   appThumbnail(id: string): Promise<string | null>;
   canSetAppPublic(idOrName: string, actor: AppActor): Promise<boolean>;
@@ -159,7 +158,7 @@ export interface DeployService {
   reachApp(idOrName: string, principalId: string, opts?: ReachOptions): Promise<Reach>;
   appLogs(idOrName: string, opts: { tailLines: number }): Promise<string | null>;
   gitRepoPath(idOrName: string): Promise<string | null>;
-  pushGit<T>(id: string, runReceivePack: () => Promise<{ result: T; ok: boolean }>, actor?: string): Promise<T>;
+  pushGit<T>(id: string, runReceivePack: () => Promise<{ result: T; ok: boolean }>, actor: string): Promise<T>;
   source(idOrName: string, paths?: string[], commit?: string): Promise<AppSource | null>;
   sourceReader(
     idOrName: string,
@@ -318,19 +317,19 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     throw new DeployAccessError("external_sharing_disabled", EXTERNAL_APP_SHARING_OFF);
   }
   const recordAudit = (e: AuditEvent): void => recordAuditInBinding(deps.auditLog, e);
-  async function withdrawLoan(d: PublishedApp, actor: string | undefined, detail: string): Promise<void> {
+  async function withdrawLoan(d: PublishedApp, actor: string, detail: string): Promise<void> {
     if (!d.connectors) return;
     await deps.deployStore.setConnectors(d.id, undefined);
     recordAudit({
       at: Date.now(),
-      principalId: actor ?? "unknown",
+      principalId: actor,
       action: "deploy_connectors",
       resource: appRef(d.id),
       scopeLabel: d.ownerScopeId,
       detail,
     });
   }
-  async function withdrawLoanUnlessPublisher(d: PublishedApp, actor: string | undefined): Promise<void> {
+  async function withdrawLoanUnlessPublisher(d: PublishedApp, actor: string): Promise<void> {
     if (!samePerson(actor, d.createdBy))
       await withdrawLoan(d, actor, "withdrawn: someone other than the publisher changed the running version");
   }
@@ -558,9 +557,13 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     return null;
   }
 
-  async function redeployLocked(before: PublishedApp, input: RedeployInput): Promise<PublishedAppWithLiveEdit> {
+  async function redeployLocked(
+    before: PublishedApp,
+    input: RedeployInput,
+    actor: string,
+  ): Promise<PublishedAppWithLiveEdit> {
     const { id } = before;
-    await withdrawLoanUnlessPublisher(before, input.actor);
+    await withdrawLoanUnlessPublisher(before, actor);
     const current = currentVersionOf(before);
     assertAppSize(fileSizes(input.files), deps.provider.profile.maxAppBytes);
     const inherited = input.env ?? current?.env;
@@ -572,7 +575,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
       (input.alwaysOn === undefined || input.alwaysOn === !!before.alwaysOn) &&
       envKey(env) === envKey(current.env)
     ) {
-      const liveEdit = await liveEdits.save(before, input.actor ?? before.createdBy, { files: input.files });
+      const liveEdit = await liveEdits.save(before, actor, { files: input.files });
       if (liveEdit) return { ...(await deps.deployStore.get(id))!, liveEdit };
     }
     await deps.deployStore.deleteDraft(id);
@@ -590,7 +593,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     await markVersionRunning(id, v.version, endpoint);
     recordAudit({
       at: Date.now(),
-      principalId: before.createdBy,
+      principalId: actor,
       action: "deploy_version",
       resource: `${id}@v${v.version}`,
       scopeLabel: before.ownerScopeId,
@@ -604,7 +607,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     return target;
   }
 
-  async function rollbackLocked(d: PublishedApp, target: AppVersion, actor?: string, alwaysOn?: boolean) {
+  async function rollbackLocked(d: PublishedApp, target: AppVersion, actor: string, alwaysOn?: boolean) {
     const { id } = d;
     const { version } = target;
     await withdrawLoanUnlessPublisher(d, actor);
@@ -614,14 +617,14 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     await markVersionRunning(id, version, endpoint);
     recordAudit({
       at: Date.now(),
-      principalId: d.createdBy,
+      principalId: actor,
       action: "deploy_rollback",
       resource: `${id}@v${version}`,
       scopeLabel: d.ownerScopeId,
     });
   }
 
-  async function renameLocked(d: PublishedApp, name: string, actor = d.createdBy) {
+  async function renameLocked(d: PublishedApp, name: string, actor: string) {
     validateName(name, deps.deployAppsReservedNames);
     const clash = await deps.deployStore.getByName(name);
     if (clash && clash.id !== d.id) throw new Error(`app name taken: ${name}`);
@@ -636,12 +639,12 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     return (await deps.deployStore.get(d.id))!;
   }
 
-  async function alwaysOnLocked(d: PublishedApp, alwaysOn: boolean) {
+  async function alwaysOnLocked(d: PublishedApp, alwaysOn: boolean, actor: string) {
     if (d.status === "running" && Boolean(d.alwaysOn) !== alwaysOn) await deps.provider.setAlwaysOn?.(d, alwaysOn);
     await deps.deployStore.setAlwaysOn(d.id, alwaysOn);
     recordAudit({
       at: Date.now(),
-      principalId: d.createdBy,
+      principalId: actor,
       action: "deploy_always_on",
       resource: d.id,
       scopeLabel: d.ownerScopeId,
@@ -652,7 +655,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
   async function settingsLocked(
     d: PublishedApp,
     { embedAncestors, thumbnail }: Pick<DeployOrUpdateInput, "embedAncestors" | "thumbnail">,
-    actor = d.createdBy,
+    actor: string,
   ) {
     if (embedAncestors !== undefined) {
       const ancestors = parseEmbedAncestors(embedAncestors);
@@ -660,7 +663,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
       await deps.deployStore.setEmbedAncestors(d.id, ancestors);
       recordAudit({
         at: Date.now(),
-        principalId: d.createdBy,
+        principalId: actor,
         action: "deploy_embed_ancestors",
         resource: d.id,
         scopeLabel: d.ownerScopeId,
@@ -709,10 +712,14 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
         ...(input.seedHash ? { seedHash: input.seedHash } : {}),
       });
       if (input.thumbnail !== undefined || embedAncestors !== undefined)
-        await settingsLocked(d, {
-          ...(input.thumbnail !== undefined ? { thumbnail: input.thumbnail } : {}),
-          ...(embedAncestors ? { embedAncestors } : {}),
-        });
+        await settingsLocked(
+          d,
+          {
+            ...(input.thumbnail !== undefined ? { thumbnail: input.thumbnail } : {}),
+            ...(embedAncestors ? { embedAncestors } : {}),
+          },
+          input.createdBy,
+        );
       const endpoint = await applyVersion(d.id, d.versions[0]!);
       await markVersionRunning(d.id, d.versions[0]!.version, endpoint);
       recordAudit({
@@ -731,7 +738,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
     providerProfile: deps.provider.profile,
     assertShareAllowed,
     deploy,
-    redeploy: (id, input) => withLockedId(id, (d) => redeployLocked(d, input)),
+    redeploy: (id, input, actor) => withLockedId(id, (d) => redeployLocked(d, input, actor)),
 
     getApp,
     seededApp: (createdBy, seed) => deps.deployStore.findSeeded(createdBy, seed),
@@ -741,8 +748,8 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
       return deps.deployStore.list();
     },
 
-    rollbackApp: (id, version, options) =>
-      withLockedId(id, (d) => rollbackLocked(d, rollbackTarget(d, version), options?.actor, options?.alwaysOn)),
+    rollbackApp: (id, version, actor, options) =>
+      withLockedId(id, (d) => rollbackLocked(d, rollbackTarget(d, version), actor, options?.alwaysOn)),
 
     async archiveApp(id) {
       return withDeployLock(id, async () => {
@@ -754,7 +761,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
       });
     },
 
-    async restoreApp(id, actorId) {
+    async restoreApp(id, actorId, impersonatedBy) {
       return withDeployLock(id, async () => {
         const d = await deps.deployStore.get(id);
         if (!d) throw new Error(`unknown app: ${id}`);
@@ -780,18 +787,19 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
         }
         recordAudit({
           at: Date.now(),
-          principalId: actorId ?? d.createdBy,
+          principalId: actorId,
           action: "deploy_restore",
           resource: `${id}@v${version.version}`,
           scopeLabel: d.ownerScopeId,
+          ...(impersonatedBy ? { impersonatedBy } : {}),
         });
         return (await deps.deployStore.get(id))!;
       });
     },
 
-    renameApp: (id, name) => withLockedId(id, (d) => renameLocked(d, name)),
+    renameApp: (id, name, actor) => withLockedId(id, (d) => renameLocked(d, name, actor)),
 
-    async setAppDisplayName(id, displayName) {
+    async setAppDisplayName(id, displayName, actor) {
       return withDeployLock(id, async () => {
         if (displayName) validateDisplayName(displayName);
         const d = await deps.deployStore.get(id);
@@ -799,7 +807,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
         await deps.deployStore.setDisplayName(id, displayName || undefined);
         recordAudit({
           at: Date.now(),
-          principalId: d.createdBy,
+          principalId: actor,
           action: "deploy_display_name",
           resource: id,
           scopeLabel: d.ownerScopeId,
@@ -814,7 +822,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
       if (!d) throw new Error(`unknown app: ${id}`);
       recordAudit({
         at: Date.now(),
-        principalId: actorId ?? d.createdBy,
+        principalId: actorId,
         action: "deploy_icon",
         resource: id,
         scopeLabel: d.ownerScopeId,
@@ -822,8 +830,9 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
       return d;
     },
 
-    setAppAlwaysOn: (id, alwaysOn) => withLockedId(id, (d) => alwaysOnLocked(d, alwaysOn)),
-    setAppEmbedAncestors: (id, embedAncestors) => withLockedId(id, (d) => settingsLocked(d, { embedAncestors })),
+    setAppAlwaysOn: (id, alwaysOn, actor) => withLockedId(id, (d) => alwaysOnLocked(d, alwaysOn, actor)),
+    setAppEmbedAncestors: (id, embedAncestors, actor) =>
+      withLockedId(id, (d) => settingsLocked(d, { embedAncestors }, actor)),
     appThumbnail: (id) => deps.deployStore.thumbnailOf(id),
     setAppThumbnail: (id, thumbnail, actor) => withLockedId(id, (d) => settingsLocked(d, { thumbnail }, actor)),
 
@@ -957,13 +966,13 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
             deps.provider.profile.maxAppBytes,
           );
           await withdrawLoanUnlessPublisher(before, actor);
-          if (await liveEdits.save(before, actor ?? before.createdBy, { commit: pushed })) return result;
-          await publishCommit(before, pushed, { principalId: before.createdBy, action: "deploy_git_push" });
+          if (await liveEdits.save(before, actor, { commit: pushed })) return result;
+          await publishCommit(before, pushed, { principalId: actor, action: "deploy_git_push" });
         } catch (e) {
           reportFailure("deploy: register pushed version", e, `deployment=${id}`);
           recordAudit({
             at: Date.now(),
-            principalId: "system",
+            principalId: actor,
             action: "deploy_git_push_failed",
             resource: id,
             scopeLabel: ownerScopeId,
@@ -1077,20 +1086,24 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
           let current = renameFrom === undefined ? app : await renameLocked(app, name!, createdBy);
           if (input.embedAncestors !== undefined || input.thumbnail !== undefined)
             current = await settingsLocked(current, input, createdBy);
-          if (renameOnly) return input.alwaysOn === undefined ? current : alwaysOnLocked(current, input.alwaysOn);
+          if (renameOnly)
+            return input.alwaysOn === undefined ? current : alwaysOnLocked(current, input.alwaysOn, createdBy);
           if (rollback) {
             await rollbackLocked(current, rollback, createdBy, input.alwaysOn);
             return (await deps.deployStore.get(app.id))!;
           }
-          return redeployLocked(current, {
-            actor: createdBy,
-            entrypoint: entrypoint!,
-            files,
-            ...(input.alwaysOn !== undefined ? { alwaysOn: input.alwaysOn } : {}),
-            ...(input.homeFiles ? { homeFiles: input.homeFiles } : {}),
-            ...(input.env ? { env: input.env } : {}),
-            ...(input.stampEnv ? { stampEnv: input.stampEnv } : {}),
-          });
+          return redeployLocked(
+            current,
+            {
+              entrypoint: entrypoint!,
+              files,
+              ...(input.alwaysOn !== undefined ? { alwaysOn: input.alwaysOn } : {}),
+              ...(input.homeFiles ? { homeFiles: input.homeFiles } : {}),
+              ...(input.env ? { env: input.env } : {}),
+              ...(input.stampEnv ? { stampEnv: input.stampEnv } : {}),
+            },
+            createdBy,
+          );
         });
       }
       if (expected != null || renameFrom !== undefined || rollbackTo !== undefined)
