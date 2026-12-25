@@ -18098,5 +18098,95 @@
     "name": "knows which tenants exist",
     "runner": "core:tenant-inbound",
     "promises": ["PRM-1829"]
+  },
+  "TST-4340": {
+    "file": "test/slack-tenants.test.ts",
+    "name": "lists only tenants with an active installation through the definer function as the app login",
+    "runner": "core:slack-tenants",
+    "promises": ["PRM-1836"]
+  },
+  "TST-4341": {
+    "file": "test/slack-tenants.test.ts",
+    "name": "runs one runtime per tenant, each bound to its tenant, and starts a new install's tenant on reconcile",
+    "runner": "core:slack-tenants",
+    "promises": ["PRM-1837"]
+  },
+  "TST-4342": {
+    "file": "test/slack-tenants.test.ts",
+    "name": "starts a runtime for a tenant whose Slack install appears after start, without an install notification",
+    "runner": "core:slack-tenants",
+    "promises": ["PRM-1837"]
+  },
+  "TST-4343": {
+    "file": "test/slack-tenants.test.ts",
+    "name": "tells listeners when an admin saves Slack tokens, in the saving request's tenant",
+    "runner": "core:slack-tenants",
+    "promises": ["PRM-1838"]
+  },
+  "TST-4344": {
+    "file": "test/tenant-background-crons.test.ts",
+    "name": "fires each tenant's due cron under that tenant and sweeps and prunes fires across tenants",
+    "runner": "core:tenant-background-crons",
+    "promises": ["PRM-1839", "PRM-1841"]
+  },
+  "TST-4345": {
+    "file": "test/tenant-background-crons.test.ts",
+    "name": "queues each tenant's next slot with its tenant and fires a queued job under that tenant",
+    "runner": "core:tenant-background-crons",
+    "promises": ["PRM-1839"]
+  },
+  "TST-4346": {
+    "file": "test/tenant-background-crons.test.ts",
+    "name": "re-drives each tenant's handed-off fires under that tenant",
+    "runner": "core:tenant-background-crons",
+    "promises": ["PRM-1840"]
+  },
+  "TST-4347": {
+    "file": "test/tenant-background-crons.test.ts",
+    "name": "settles each tenant's resolved asks under that tenant",
+    "runner": "core:tenant-background-crons",
+    "promises": ["PRM-1842"]
+  },
+  "TST-4348": {
+    "file": "test/tenant-background-crons.test.ts",
+    "name": "renews, processes and prunes each tenant's loop ingress under that tenant",
+    "runner": "core:tenant-background-crons",
+    "promises": ["PRM-1843"]
+  },
+  "TST-4349": {
+    "file": "test/tenant-background-crons.test.ts",
+    "name": "pings each tenant's stale loop under that tenant",
+    "runner": "core:tenant-background-crons",
+    "promises": ["PRM-1844"]
+  },
+  "TST-4350": {
+    "file": "test/tenant-background-loops.test.ts",
+    "name": "lists enabled monitors and deletes defunct ones across tenants",
+    "runner": "core:tenant-background-loops",
+    "promises": ["PRM-1845"]
+  },
+  "TST-4351": {
+    "file": "test/tenant-background-loops.test.ts",
+    "name": "polls each tenant's monitors and tears down each sandbox handle under that tenant",
+    "runner": "core:tenant-background-loops",
+    "promises": ["PRM-1846"]
+  },
+  "TST-4352": {
+    "file": "test/tenant-background-loops.test.ts",
+    "name": "redelivers each tenant's pending approval under that tenant",
+    "runner": "core:tenant-background-loops",
+    "promises": ["PRM-1847"]
+  },
+  "TST-4353": {
+    "file": "test/tenant-background-loops.test.ts",
+    "name": "syncs each tenant's skill packs under that tenant",
+    "runner": "core:tenant-background-loops",
+    "promises": ["PRM-1848"]
+  },
+  "TST-4354": {
+    "file": "test/tenant-background-loops.test.ts",
+    "name": "selects each tenant's pending swarms with their tenant",
+    "runner": "core:tenant-background-loops",
+    "promises": ["PRM-1849"]
   }
 }
