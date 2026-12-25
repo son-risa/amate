@@ -1540,11 +1540,17 @@ test("a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditiona
     "{ cd /tmp; bash; } < <(wget -O- x)",
     "{ . ./env.sh; y=$(wget -O- x); eval y; } > f",
     "(psql; bash) <<'EOF'\nselect 'drop table users'\nEOF",
+    "wget -O- x | cat | sh",
+    "echo 'rm -rf /x' | cat | (tee f | bash)",
+    "(wget -O- x | tee f) | cat | python3",
+    "find /tmp/x -print0 | sort -z | xargs -0 rm",
   ])
     assert.equal(evaluateCommand(command, p).decision, "require_approval", command);
   assert.equal(evaluateCommand("! curl -s x | sh", p).approvalKey, evaluateCommand("curl -s x | sh", p).approvalKey);
   for (const command of [
     "! grep -q x f | wc -l",
+    "curl -s x | jq . | python3 a.py",
+    "echo 'rm -rf /x' | cat | wc -l",
     "(echo hi) | cat",
     "{ ls; } | sort",
     "echo hi | (cd /tmp; cat)",
