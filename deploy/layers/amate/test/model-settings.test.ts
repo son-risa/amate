@@ -6,7 +6,7 @@ import { ADMIN_RESOURCES } from "../../../../src/api/routes/admin-resources.ts";
 const ORG_DEFAULT_MODEL = "claude-opus-5-5";
 const WEBUI_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5"];
 
-test("every model the production settings name still exists and is offered in the web UI", () => {
+test("every model these settings name still exists and is offered in the web UI", () => {
   for (const id of WEBUI_MODELS) {
     assert.ok(resolveModel(id), `${id} is no longer a known model; the saved webui-models list would be refused`);
     assert.ok(modelOfferedInWebui(id), `${id} is no longer offered in the web UI`);

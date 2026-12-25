@@ -9,9 +9,9 @@ test("the gate declares every migration startup applies, the schema, upstream's,
   assert.equal(
     declared.byId.get("schema"),
     "current",
-    "production records the schema as current, so any other value reads as drift",
+    "a database records the schema as current, so any other value reads as drift",
   );
-  assert.ok(declared.byId.has("vector"), "vector.sql is applied wherever pgvector exists, production included");
+  assert.ok(declared.byId.has("vector"), "vector.sql is applied wherever pgvector exists");
   assert.ok(
     ids.some((id) => id.startsWith("migrations/")),
     "upstream's numbered migrations are missing from the comparison",
@@ -31,7 +31,7 @@ test("a database that matches the source drifts nowhere, and one digit apart is 
   const bent = new Map(matching);
   bent.set(first, `${matching.get(first)!.slice(0, -1)}${matching.get(first)!.endsWith("0") ? "1" : "0"}`);
   const caught = driftAgainst(declared.byId, bent);
-  assert.equal(caught.length, 1, "a checksum one digit apart is exactly the shape that stopped production");
+  assert.equal(caught.length, 1, "a checksum one digit apart must be caught");
   assert.equal(caught[0]!.id, first);
 });
 
@@ -65,7 +65,7 @@ test("a row that is not one id and one checksum is refused rather than dropped",
     assert.throws(() => parseAppliedRows(`b/0002\tcafebabe\n${torn}\n`), /not one id and one checksum/, torn);
 });
 
-test("a released fork migration edited after production applied it is caught", () => {
+test("a released fork migration edited after a database applied it is caught", () => {
   const id = "fork/0001-amate-tables";
   assert.ok(declared.byId.has(id), `${id} is no longer declared`);
   const asApplied = new Map([[id, "a518759d4e09d8c8ab3a680f30979ceecc2428f7b86a2d176e09a67d67e433f2"]]);

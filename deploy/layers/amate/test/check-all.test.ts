@@ -741,7 +741,7 @@ test("no layer document closes a bold run and opens the next one with no space b
   assert.deepEqual(
     offenders,
     [],
-    "a closing ** touching an opening ** renders as literal asterisks, so the sentence after it loses its emphasis and the one before it keeps running. Put a space between them. This was written twice by the same hand, in the commit that fixed it the first time and again two patches later; no layer document has ever needed the four in a row",
+    "a closing ** touching an opening ** renders as literal asterisks, so the sentence after it loses its emphasis and the one before it keeps running. Put a space between them.",
   );
 });
 
@@ -762,7 +762,7 @@ test("no layer table pads its cells to a shared width, so a one-cell edit stays 
   assert.deepEqual(
     offenders,
     [],
-    "a width-aligned table re-pads every row whenever any one cell changes, so a one-cell fix arrives as a whole-table diff and the next reader has to re-read rows nobody touched. The 218-row patch table did that three times in one branch for 2, 2 and 1 real changes, and the padding corrupted a cell it split. Markdown renders the same without the padding",
+    "a width-aligned table re-pads every row whenever any one cell changes, so a one-cell fix arrives as a whole-table diff and the next reader has to re-read rows nobody touched. Markdown renders the same without the padding",
   );
 });
 
@@ -778,6 +778,6 @@ test("every layer table row has the column count its header declares, because a 
   assert.deepEqual(
     offenders,
     [],
-    "an unescaped | inside a cell opens a new column, so the text after it renders under the wrong heading and the cells past it shift. Write it as \\|. Two rows of the patch table carried one for a week; the ledger gate never saw them because it reads only the first two columns",
+    "an unescaped | inside a cell opens a new column, so the text after it renders under the wrong heading and the cells past it shift. Write it as \\|.",
   );
 });

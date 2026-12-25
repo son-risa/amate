@@ -2,31 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { contentKey } from "../review-key.ts";
 
 const REPO = join(import.meta.dirname, "..", "..", "..", "..");
-const GUARD =
-  process.env.MAYNAE_PR_GUARD ??
-  join(
-    homedir(),
-    ".claude",
-    "plugins",
-    "local",
-    "vicara",
-    "plugins",
-    "vicara",
-    "vendor",
-    "maynae",
-    "hooks",
-    "pr-guard.mts",
-  );
+const GUARD = process.env.REVIEW_KEY_GUARD ?? "";
 
-const skip = existsSync(GUARD)
-  ? false
-  : `pr-guard.mts is not on this machine (${GUARD}); set MAYNAE_PR_GUARD to compare against it`;
+const skip = existsSync(GUARD) ? false : "REVIEW_KEY_GUARD names no guard to compare against";
 
 test("the key this layer computes is the key the guard computes", { skip }, async () => {
   const guard = (await import(pathToFileURL(GUARD).href)) as { contentKey: (repo: string) => string | undefined };
@@ -56,5 +40,5 @@ test("a fixed tree gives the key it has always given, whether or not the guard i
 test("the key is checked without the guard too, so a skipped comparison is not the only cover", () => {
   const own = readFileSync(new URL(import.meta.url), "utf8");
   assert.match(own, /5322fdc8e5c498ba7c5bd1d838208a065890ba5ba9f31f65a2e06358ceac2787/);
-  if (skip) process.stderr.write(`[review-key] the comparison against pr-guard.mts did not run: ${skip}\n`);
+  if (skip) process.stderr.write(`[review-key] the comparison against the guard did not run: ${skip}\n`);
 });

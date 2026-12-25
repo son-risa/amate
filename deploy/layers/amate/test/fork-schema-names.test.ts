@@ -63,22 +63,22 @@ async function catalogAfter(migrations: readonly PgMigration[]): Promise<Set<str
   }
 }
 
-function asProductionMet(fresh: readonly PgMigration[]): PgMigration[] {
+function forkBeforeUpstream(fresh: readonly PgMigration[]): PgMigration[] {
   const fork = fresh.filter((m) => m.id.startsWith("fork/"));
   const [schema, ...upstream] = fresh.filter((m) => !m.id.startsWith("fork/"));
   return [schema!, ...fork, ...upstream];
 }
 
 async function partings(fresh: readonly PgMigration[]): Promise<string[]> {
-  const [freshly, production] = await Promise.all([catalogAfter(fresh), catalogAfter(asProductionMet(fresh))]);
+  const [freshly, forkFirst] = await Promise.all([catalogAfter(fresh), catalogAfter(forkBeforeUpstream(fresh))]);
   assert.ok(
     [...freshly].some((l) => l.startsWith("relation ai_role_spend r rls=true/false")) &&
-      [...production].some((l) => l.startsWith("relation audit_log r rls=true/false")),
+      [...forkFirst].some((l) => l.startsWith("relation audit_log r rls=true/false")),
     "the fork's and upstream's tables are missing from the catalog, so nothing was compared",
   );
   return [
-    ...[...freshly].filter((line) => !production.has(line)).map((line) => `only fresh:      ${line}`),
-    ...[...production].filter((line) => !freshly.has(line)).map((line) => `only production: ${line}`),
+    ...[...freshly].filter((line) => !forkFirst.has(line)).map((line) => `only fresh:      ${line}`),
+    ...[...forkFirst].filter((line) => !freshly.has(line)).map((line) => `only fork-first: ${line}`),
   ].sort();
 }
 
@@ -110,7 +110,7 @@ test(
     assert.deepEqual(
       await partings(migrations),
       [],
-      "production applied the fork's migrations before upstream's newer ones and never runs them again, so production and a fresh database part ways. Reconcile it in a new fork migration before merging the sync.",
+      "a database that took the fork's migrations before upstream's newer ones never runs them again, so it and a fresh database part ways. Reconcile it in a new fork migration before merging the sync.",
     );
   },
 );
@@ -131,7 +131,7 @@ test(
       ]),
     );
     assert.ok(
-      rewritten.some((line) => line.startsWith("only production: constraint ai_role_spend ai_role_spend_tenant")),
+      rewritten.some((line) => line.startsWith("only fork-first: constraint ai_role_spend ai_role_spend_tenant")),
       rewritten.join("\n"),
     );
     const revoked = await partings(
@@ -144,26 +144,26 @@ test(
       ]),
     );
     assert.ok(
-      revoked.some((line) => line.startsWith("only production: relation ai_role_spend r") && line.includes("acl={")),
+      revoked.some((line) => line.startsWith("only fork-first: relation ai_role_spend r") && line.includes("acl={")),
       revoked.join("\n"),
     );
     const forms: [string, string, string][] = [
       [
         "column-grant",
         "GRANT SELECT (tenant_id) ON public.%I TO PUBLIC",
-        "only production: column ai_role_spend.tenant_id",
+        "only fork-first: column ai_role_spend.tenant_id",
       ],
       [
         "disable-triggers",
         "ALTER TABLE public.%I DISABLE TRIGGER ALL",
-        "only production: internal trigger ai_role_spend",
+        "only fork-first: internal trigger ai_role_spend",
       ],
-      ["replica", "ALTER TABLE public.%I REPLICA IDENTITY FULL", "only production: relation ai_role_spend r"],
-      ["fillfactor", "ALTER TABLE public.%I SET (fillfactor = 70)", "only production: relation ai_role_spend r"],
+      ["replica", "ALTER TABLE public.%I REPLICA IDENTITY FULL", "only fork-first: relation ai_role_spend r"],
+      ["fillfactor", "ALTER TABLE public.%I SET (fillfactor = 70)", "only fork-first: relation ai_role_spend r"],
       [
         "storage",
         "ALTER TABLE public.%I ALTER COLUMN role_key SET STORAGE EXTERNAL",
-        "only production: column ai_role_spend.role_key",
+        "only fork-first: column ai_role_spend.role_key",
       ],
     ];
     for (const [name, action, expected] of forms) {
