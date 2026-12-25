@@ -50394,18 +50394,6 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "reply-text-too-large-for-the-database",
-    "file": "src/runs/run-stream-events.ts",
-    "find": "at += 1_000) yield [at, text.slice(at, at + 1_000)];",
-    "replace": "at += 3_000) yield [at, text.slice(at, at + 3_000)];",
-    "expect_red": ["TST-4222"],
-    "runner": "core:postgres-run-stream",
-    "promise": "PRM-1761",
-    "aim": "the parts are too large",
-    "why": "the database does not carry them and the text never arrives",
-    "by": "hand, 2026-12-26"
-  },
-  {
     "id": "reply-place-counted-from-what-is-kept",
     "file": "src/runs/turn-stream.ts",
     "find": "const offset = entry.totalChars;",

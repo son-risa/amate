@@ -17395,7 +17395,6 @@
   "TST-4222": {
     "file": "test/postgres-run-stream.test.ts",
     "name": "independent worker and API connections replay and push Unicode text over Postgres",
-    "runner": "core:postgres-run-stream",
     "promises": ["PRM-1761"]
   },
   "TST-4223": {

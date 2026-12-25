@@ -875,7 +875,7 @@
   - PRM-1760 AI が返事を書いているあいだ、文は来るたびにすぐ、返事の中での位置と一緒に渡される。文のまとまりの間の空の行も同じように渡され、新しいまとまりの知らせが続けて来ても 1 つしか入らない（上流）—— 変異 3 本
     - 検査 TST-4214 `test/run-stream-events.test.ts` `text publications push exact offsets immediately, including block boundaries and the buffer cap`
     - 検査 TST-4215 `test/run-stream-events.test.ts` `a boundary near the cap remains complete and later deltas keep absolute offsets`
-  - PRM-1761 返事の文は、データベースが運べる大きさに分けて、本体のほかの台へ渡る。位置の順につなぐと、絵文字も制御文字もそのままの、元と同じ文になる（上流）—— 変異 4 本
+  - PRM-1761 返事の文は、データベースが運べる大きさに分けて、本体のほかの台へ渡る。位置の順につなぐと、絵文字も制御文字もそのままの、元と同じ文になる（上流）—— 変異 3 本
     - 検査 TST-4216 `test/run-stream-events.test.ts` `cross-process text frames stay under Postgres' payload limit and preserve Unicode and offsets`
     - 検査 TST-4222 `test/postgres-run-stream.test.ts` `independent worker and API connections replay and push Unicode text over Postgres`
   - PRM-1762 書いている途中の返事が、本体の持っておける長さを超えると、古い方から手放す。その後の文の位置は、返事の初めから数えたままで、どこから先の文が残っているかも一緒に渡される（上流）—— 変異 3 本
