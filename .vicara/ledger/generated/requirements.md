@@ -3075,7 +3075,7 @@
     - PRM-989 carol のブラウザのセッションを通した DELETE /v1/admin/principal-links/:principalId は、メッセージ admin grant required for this scope つきで 403 forbidden を返し、リンクを残して principal_link.delete イベントを書かず、admin-alice の同じ求めは 200 を返し、リンクを取り除いて principal_link.delete イベントを 1 つ書く（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2641 `test/person-route-refusals.test.ts` `a member who is not an org admin cannot unlink a sign-in from the browser, and the link stays`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
-    - PRM-1655 サインインがメールに結びついている人は、参加者の一覧にそのメールがある非公開のチャンネルで、自分の定期実行を止めたり消したりできる。管理者の権限のような別の権限が無ければ、メールが一覧から外れるか結びつきを外した後はもう消せず、チャンネルの外の人も消せない（上流）—— 変異 2 本、升 GRD-1
+    - PRM-1655 サインインがメールに結びついている人は、非公開のチャンネルの参加者の一覧にそのメールがあるあいだ、そのチャンネルの会話から頼んで、そこの自分の定期実行を止めたり消したりできる。メールが一覧から外れるか結びつきを外した後は、そのチャンネルの会話から頼んでも消えず、チャンネルの外の人が頼んでも消えない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4076 `test/postgres-linked-identity-membership.test.ts` `pg: a linked identity manages its own cron in a private channel whose roster lists the linked email`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-120 アプリを開けるのは、持ち主と、持ち主が共有した相手（人・チャンネル・グループ・組織）だけで、共有を外すと、その相手は開けなくなる**（上流）

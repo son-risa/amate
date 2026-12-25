@@ -46267,14 +46267,14 @@
   },
   {
     "id": "left-channel-keeps-job",
-    "file": "src/resolution/scope-membership.ts",
-    "find": "return kind === \"channel\" && (await channelPrivacy(deps, ref)) === true;",
-    "replace": "return false;",
+    "file": "src/api/app-helpers.ts",
+    "find": "(capabilityMembership ?? (await",
+    "replace": "(capabilityMembership !== undefined || (await",
     "expect_red": ["TST-4076"],
     "runner": "core:postgres-linked-identity-membership",
     "promise": "PRM-1655",
-    "aim": "leaving a private channel changes nothing",
-    "why": "someone who left still runs jobs in the channel",
+    "aim": "someone off the member list still acts from the channel",
+    "why": "someone who left still deletes jobs in the channel",
     "by": "hand, 2026-12-25"
   }
 ]
