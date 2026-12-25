@@ -51462,15 +51462,15 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "sent-mark-not-shared",
+    "id": "sent-message-still-waits",
     "file": "src/delivery/postgres-delivery-store.ts",
-    "find": "            SET delivered_at = $2,\n                expired_at = NULL,",
-    "replace": "            SET delivered_at = NULLIF($2::bigint, $2::bigint),\n                expired_at = NULL,",
+    "find": "          WHERE delivered_at IS NULL AND expired_at IS NULL AND NOT shadow AND destination->>'type' = $1\n            AND ($2::text IS NULL",
+    "replace": "          WHERE expired_at IS NULL AND NOT shadow AND destination->>'type' = $1\n            AND ($2::text IS NULL",
     "expect_red": ["TST-4272"],
     "runner": "core:postgres-delivery-store",
     "promise": "PRM-1793",
-    "aim": "the mark is not written",
-    "why": "another instance sends the message again",
+    "aim": "a message marked as sent still counts as waiting",
+    "why": "another instance still finds the message among those that wait",
     "by": "hand, 2026-12-26"
   },
   {
