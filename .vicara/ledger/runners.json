@@ -9607,5 +9607,44 @@
     "check_line": "^ *(ok|not ok) \\d+ - ",
     "done_line": "^# fail \\d+$",
     "select": null
+  },
+  {
+    "name": "cli:state",
+    "command": ["node", "--test", "--test-reporter=tap", "test/state.test.ts"],
+    "timeout_s": 180,
+    "cwd": "cli",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "cli:render-ops",
+    "command": ["node", "--test", "--test-reporter=tap", "test/render-ops.test.ts"],
+    "timeout_s": 180,
+    "cwd": "cli",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "cli:infra-task-definitions",
+    "command": ["node", "--test", "--test-reporter=tap", "test/infra-task-definitions.test.ts"],
+    "timeout_s": 180,
+    "cwd": "cli",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
   }
 ]

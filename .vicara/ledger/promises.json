@@ -11295,5 +11295,158 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1604": {
+    "name": "The CLI's deployment lock creates its folder when it is missing, and is gone once the operation ends or fails. A process that asks for a lock another process holds gets it when that process releases it within the wait",
+    "ja": "CLI の配備の鍵は、置き場所が無ければ作り、作業が終わるか失敗すると無くなる。ほかのプロセスが持つ鍵を求めたプロセスは、待っているあいだにそのプロセスが放せば、鍵を得る",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1605": {
+    "name": "When the owner file in a deployment lock holds no process number, the CLI leaves the lock alone for a few seconds, then takes it over",
+    "ja": "配備の鍵の中の、持ち主を書いたファイルに、プロセスの番号が無いとき、CLI は数秒のあいだはその鍵に触れず、その後で引き取る",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1606": {
+    "name": "When a deployment lock lists a file that names its holder but that file cannot be found, or the system does not allow the CLI to ask about the holder, the CLI leaves the lock in place and stops with an error saying that another operation holds it",
+    "ja": "配備の鍵の中に、持ち主を書いたファイルの名はあるのに、そのファイルが見つからないとき、または持ち主のプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1607": {
+    "name": "When another process takes a stale deployment lock while the CLI is checking its old holder, the CLI does not remove the new holder's lock",
+    "ja": "CLI が古い鍵の持ち主を確かめているあいだに、別のプロセスがその鍵を取り直したとき、CLI は新しい持ち主の鍵を消さない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1608": {
+    "name": "On Render, when qm up is still running after the wait, qm down from the same folder stops with an error saying that another operation holds the lock, even when the lock is old. After the process running qm up is killed, qm down gets the lock",
+    "ja": "Render では、待っても qm up が動き続けているとき、同じ場所からの qm down は、鍵が古くても、ほかの作業が鍵を持っているというエラーで止まる。qm up のプロセスが強制終了された後は、qm down が鍵を得る",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1609": {
+    "name": "On Render, qm down without --purge suspends the MinIO service and deletes neither a service nor Postgres. The next qm up leaves core and MinIO running",
+    "ja": "Render では、--purge を付けない qm down は MinIO のサービスを休止し、サービスも Postgres も消さない。次の qm up の後は、本体と MinIO がどちらも動いている",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1610": {
+    "name": "On Render, qm down is not held back by a published app outside the deployment's project, and sends no request about that app's service",
+    "ja": "Render では、この配備のプロジェクトの外にある公開アプリは qm down を妨げず、qm down はそのアプリのサービスへの求めを送らない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1611": {
+    "name": "On Render, qm down is refused, with or without --purge, while a published app runs in any environment of the deployment's project, and changes nothing. A suspended published app holds back only --purge",
+    "ja": "Render では、配備のプロジェクトのどの環境であっても、公開アプリが動いているあいだは、qm down は --purge の有無にかかわらず断られ、何も変えない。休止中の公開アプリが妨げるのは --purge だけ",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1612": {
+    "name": "On Render, when qm down --purge fails at deleting core, Postgres stays and qm up is refused until qm down --purge is run again and finishes. That run deletes the services and Postgres and keeps the project, and qm up then deploys without making another project",
+    "ja": "Render では、qm down --purge が本体の削除で失敗すると、Postgres は残り、qm down --purge をもう一度走らせて終えるまで qm up は断られる。やり直しはサービスと Postgres を消してプロジェクトを残し、その後の qm up は新しいプロジェクトを作らずに配備する",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1613": {
+    "name": "On Render, pushing secrets does not send a line of the env file that is not one of the deployment's secrets: an empty AWS_SESSION_TOKEN there leaves the value core has",
+    "ja": "Render への秘密の送りは、環境変数の file の行のうち、この配備の秘密でない物を送らない。そこに空の AWS_SESSION_TOKEN があっても、本体が持つ値は変わらない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1614": {
+    "name": "On Render, qm up keeps a mail key (RESEND_API_KEY) that core already has and the local env file does not",
+    "ja": "Render では、本体がすでに持っていて手元の環境変数の file には無いメールの鍵（RESEND_API_KEY）を、qm up は残す",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1615": {
+    "name": "On Render, qm up is refused when the MinIO disk is configured smaller than it is now",
+    "ja": "Render では、MinIO のディスクの大きさを今より小さく書いた構成での qm up は断られる",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1616": {
+    "name": "The Render configuration check reports a publicUrl that is plain HTTP or names a port other than 443, and an apiUrl that is the www subdomain of publicUrl. It accepts an apiUrl that is the same address as publicUrl or its api subdomain",
+    "ja": "Render の構成の点検は、publicUrl が暗号化の無い HTTP か 443 以外の port を名指すとき、また apiUrl が publicUrl の www の付いた名であるときに、誤りとして伝える。apiUrl が publicUrl と同じ住所か、api の付いた名であれば受け入れる",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1617": {
+    "name": "On AWS, qm infra delete-task-definitions deletes the active and inactive revisions of the task definition families named in the configuration, at most ten in one request, and leaves families whose name only begins the same",
+    "ja": "AWS では、qm infra delete-task-definitions は、構成が名指すタスク定義の組の、有効な版と無効な版を、1 回の求めで 10 個までずつ消す。名の始まりが同じだけの組には触れない",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1618": {
+    "name": "When AWS reports that it did not delete a task definition revision, qm infra delete-task-definitions fails naming the revision and the reason, and still releases the deployment lease",
+    "ja": "AWS がタスク定義の版を消せなかったと返すと、qm infra delete-task-definitions は、その版と理由を挙げて失敗し、配備の貸し切りは返す",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1619": {
+    "name": "When the AWS account of the credentials is not the configured one, qm infra delete-task-definitions stops before it lists or changes anything",
+    "ja": "手元の資格情報の AWS の口座が構成の口座と違うとき、qm infra delete-task-definitions は、一覧を読むことも何かを変えることもせずに止まる",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1620": {
+    "name": "When a task definition revision with a configured name is tagged for another deployment, qm infra delete-task-definitions stops without removing any revision of that name",
+    "ja": "構成と同じ名のタスク定義の版に、別の配備の札が付いているとき、qm infra delete-task-definitions は、その名の版をどれも消さずに止まる",
+    "requirement": "REQ-153",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }

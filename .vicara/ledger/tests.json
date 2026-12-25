@@ -16012,5 +16012,119 @@
     "name": "routing leaves out only listener rules tagged as operator-managed",
     "runner": "cli:aws-public-paths",
     "promises": ["PRM-1603"]
+  },
+  "TST-3992": {
+    "file": "cli/test/state.test.ts",
+    "name": "the deployment lock creates its directory, runs the operation, and releases",
+    "runner": "cli:state",
+    "promises": ["PRM-1604"]
+  },
+  "TST-3993": {
+    "file": "cli/test/state.test.ts",
+    "name": "the deployment lock is released when the operation throws",
+    "runner": "cli:state",
+    "promises": ["PRM-1604"]
+  },
+  "TST-3994": {
+    "file": "cli/test/state.test.ts",
+    "name": "the deployment lock waits for a holder that releases normally",
+    "runner": "cli:state",
+    "promises": ["PRM-1604"]
+  },
+  "TST-3995": {
+    "file": "cli/test/state.test.ts",
+    "name": "the deployment lock waits for an owner without a PID and reclaims it once it is stale",
+    "runner": "cli:state",
+    "promises": ["PRM-1605"]
+  },
+  "TST-3996": {
+    "file": "cli/test/state.test.ts",
+    "name": "the deployment lock keeps waiting when an owner disappears during the probe",
+    "runner": "cli:state",
+    "promises": ["PRM-1606"]
+  },
+  "TST-3997": {
+    "file": "cli/test/state.test.ts",
+    "name": "the deployment lock keeps a lock whose owner cannot be probed",
+    "runner": "cli:state",
+    "promises": ["PRM-1606"]
+  },
+  "TST-3998": {
+    "file": "cli/test/state.test.ts",
+    "name": "the deployment lock stale recovery preserves a replacement owner",
+    "runner": "cli:state",
+    "promises": ["PRM-1607"]
+  },
+  "TST-3999": {
+    "file": "cli/test/state.test.ts",
+    "name": "Render protects a live owner and recovers its lock after SIGKILL",
+    "runner": "cli:state",
+    "promises": ["PRM-1608"]
+  },
+  "TST-4000": {
+    "file": "cli/test/render-ops.test.ts",
+    "name": "Render stops services and resumes them while retaining database and disk",
+    "runner": "cli:render-ops",
+    "promises": ["PRM-1609"]
+  },
+  "TST-4001": {
+    "file": "cli/test/render-ops.test.ts",
+    "name": "Render shutdown ignores app services outside the saved project",
+    "runner": "cli:render-ops",
+    "promises": ["PRM-1610"]
+  },
+  "TST-4002": {
+    "file": "cli/test/render-ops.test.ts",
+    "name": "Render protects published apps in owner environments before shutdown or purge",
+    "runner": "cli:render-ops",
+    "promises": ["PRM-1611"]
+  },
+  "TST-4003": {
+    "file": "cli/test/render-ops.test.ts",
+    "name": "Render purge resumes partial deletion and retains the project",
+    "runner": "cli:render-ops",
+    "promises": ["PRM-1612"]
+  },
+  "TST-4004": {
+    "file": "cli/test/render-ops.test.ts",
+    "name": "Render secret push targets consumers and keeps managed MinIO credentials",
+    "runner": "cli:render-ops",
+    "promises": ["PRM-1613"]
+  },
+  "TST-4005": {
+    "file": "cli/test/render-ops.test.ts",
+    "name": "Render updates retain stored operator secrets for the core",
+    "runner": "cli:render-ops",
+    "promises": ["PRM-1614"]
+  },
+  "TST-4006": {
+    "file": "cli/test/render-ops.test.ts",
+    "name": "Render rejects disk shrink, plain HTTP URLs, and an apex and www pair",
+    "runner": "cli:render-ops",
+    "promises": ["PRM-1615", "PRM-1616"]
+  },
+  "TST-4007": {
+    "file": "cli/test/infra-task-definitions.test.ts",
+    "name": "infra delete-task-definitions removes every revision of exact configured families in API-sized batches",
+    "runner": "cli:infra-task-definitions",
+    "promises": ["PRM-1617"]
+  },
+  "TST-4008": {
+    "file": "cli/test/infra-task-definitions.test.ts",
+    "name": "infra delete-task-definitions surfaces per-revision deletion failures",
+    "runner": "cli:infra-task-definitions",
+    "promises": ["PRM-1618"]
+  },
+  "TST-4009": {
+    "file": "cli/test/infra-task-definitions.test.ts",
+    "name": "infra delete-task-definitions checks the exact AWS account before listing or mutating",
+    "runner": "cli:infra-task-definitions",
+    "promises": ["PRM-1619"]
+  },
+  "TST-4010": {
+    "file": "cli/test/infra-task-definitions.test.ts",
+    "name": "infra delete-task-definitions refuses foreign exact-name families before mutation",
+    "runner": "cli:infra-task-definitions",
+    "promises": ["PRM-1620"]
   }
 }
