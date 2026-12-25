@@ -10665,8 +10665,8 @@
     "settings": ["S-581"]
   },
   "PRM-1534": {
-    "name": "Your own spend page counts your personal scope and the shared scopes you can see, gives no breakdown of another person's spending, matches the admin page's row for you and leaves one audit row; read by the AI in a shared room it covers that room alone. A window over 93 days, an unknown bucket or a missing person is refused. In the spend report the people and the other scopes add up to the organization's total, and in its CSV a name that starts like a formula is made plain text",
-    "ja": "自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の費用の内訳は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになる。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする",
+    "name": "Your own spend page counts your personal scope and the shared scopes you can see: its list of people and its series name nobody but you, a scheduled task someone else made is listed with its cost when it spends in a shared scope you can see and left out when it spends in its owner's personal scope, your row matches the admin page's row for you, and the read leaves one audit row; read by the AI in a shared room it covers that room alone. A window over 93 days, an unknown bucket or a missing person is refused. In the spend report the people and the other scopes add up to the organization's total, and in its CSV a name that starts like a formula is made plain text",
+    "ja": "自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。人の一覧と期間ごとの内訳に名が出るのは自分だけ。ほかの人が作った定期の仕事は、自分に見える共有の場で費用がかかったなら費用つきで並び、持ち主の個人の場でかかったなら出ない。自分の行は管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになる。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする",
     "requirement": "REQ-27",
     "origin": "upstream",
     "state": "current",

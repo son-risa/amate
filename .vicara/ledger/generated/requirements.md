@@ -548,7 +548,7 @@
   - PRM-1478 会社の Claude のサインインがキーチェーンにあるとき、会社の Claude のモデルへの呼び出しは、その中の CLAUDE_CODE_OAUTH_TOKEN を使い、無ければ ANTHROPIC_AUTH_TOKEN を使い、どちらも無ければ Anthropic の鍵を持たない（AMATE）—— 変異 3 本
     - 検査 TST-3600 `test/company-claude-login.test.ts` `company Claude calls use CLAUDE_CODE_OAUTH_TOKEN of the saved login, ANTHROPIC_AUTH_TOKEN without it, and no key without either`
     - 検査 TST-3608 `test/company-claude-login.test.ts`
-  - PRM-1534 自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。ほかの人の費用の内訳は出ず、管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになる。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする（上流）—— 変異 3 本
+  - PRM-1534 自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。人の一覧と期間ごとの内訳に名が出るのは自分だけ。ほかの人が作った定期の仕事は、自分に見える共有の場で費用がかかったなら費用つきで並び、持ち主の個人の場でかかったなら出ない。自分の行は管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになる。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする（上流）—— 変異 3 本
     - 検査 TST-3794 `test/self-spend.test.ts` `self spend: your personal scope plus the shared scopes you can see, nothing else`
     - 検査 TST-3795 `test/self-spend.test.ts` `self spend: your crons are split from the crons others made that you can see`
     - 検査 TST-3796 `test/self-spend.test.ts` `self spend: a linked sign-in's personal spend is yours`
