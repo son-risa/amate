@@ -1906,7 +1906,7 @@
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
   - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流）—— 変異 4 本
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
-  - PRM-1819 AI の印の付いた求めは、印に書かれた組織のために扱う。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織のために扱う（上流）—— 変異 3 本
+  - PRM-1819 組織のために動く道では、AI の印の付いた求めを、印に書かれた組織のために扱う。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織のために扱う（上流）—— 変異 3 本
     - 検査 TST-4313 `test/request-tenant.test.ts` `a capability token binds the tenant it carries, over the boot tenant`
     - 検査 TST-4314 `test/request-tenant.test.ts` `a token minted unbound carries no tenant and falls back to the boot tenant`
   - PRM-1820 本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織が無くても動く道は別。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない（上流）—— 変異 2 本
@@ -1918,7 +1918,7 @@
     - 検査 TST-4318 `test/request-tenant.test.ts` `routes marked tenant none run unbound`
   - PRM-1823 本体は、組織の求めを扱う前に、その組織の設定を読み込む段を呼ぶ（上流）—— 変異 1 本
     - 検査 TST-4319 `test/request-tenant.test.ts` `the bound tenant's settings load before the route runs`
-  - PRM-1824 起動のときに DB の組織が 1 つだけなら、本体は、組織の書かれていない求めをその組織のために扱う。2 つあれば、そういう求めには 401 を返すが、/healthz と /readyz には 200 を返す（上流）—— 変異 5 本
+  - PRM-1824 起動のときに DB の組織が 1 つだけなら、本体は、組織の書かれていない求めをその組織のために扱う。2 つあれば、組織の要る道では、そういう求めに 401 を返す。/healthz と /readyz には 200 を返す（上流）—— 変異 5 本
     - 検査 TST-4320 `test/request-tenant.test.ts` `an install with one tenant serves requests bound to it, and a server started after a second exists refuses them`
     - 検査 TST-4321 `test/request-tenant.test.ts` `bindBootTenant records the tenant boot read so bootTenant names it afterwards`
   - PRM-1825 本体は、外から来た鍵から、それがどの組織の物かを見つける。鍵は、webhook・ループの受け口・OAuth の流れ・分け合った会話・秘密を渡す頁・同意のリンクの id、Slack のワークスペース、アプリの id か名前。見つけた組織のためにその id やアプリを、行の決まりが効くデータベースのログインで読むと、2 つの組織に同じ id の行があっても、その組織の行だけが見える（上流）—— 変異 2 本
@@ -2314,7 +2314,7 @@
     - 検査 TST-4113 `test/postgres-error-log.test.ts` `pg error log pages equal-timestamp records deterministically beyond 200`
   - PRM-1682 外への通信の記録の置き場は、通した物も断った物も、時刻・範囲・相手の名・結果を付けて、データベースに残す。ポート・つないだ先のアドレス・人は、渡されたときに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる（上流）—— 変異 3 本
     - 検査 TST-4114 `test/postgres-egress-audit-sink.test.ts` `pg egress-audit sink: persists firewall decisions, filters by scope/source/since, newest-first`
-  - PRM-1828 外への通信の報告 1 つに、いくつもの組織の記録が入っているとき、どの記録も、そこに書かれた組織の行として残る（上流）—— 変異 1 本
+  - PRM-1828 外への通信の報告 1 つに、本体にあるいくつもの組織の、形の整った記録が入っているとき、どの記録も、そこに書かれた組織の行として残る（上流）—— 変異 1 本
     - 検査 TST-4327 `test/egress-audit-tenant.test.ts` `egress-audit ingest on a multitenant core saves each record under the tenant it names`
     - 検査 TST-4328 `test/egress-audit-tenant.test.ts` `each tenant's proxy decisions persist in its own rows`
   - PRM-1829 本体に決まった 1 つの組織が無いとき、外への通信の記録のうち、組織の書かれていない物、id の形でない物、本体に無い組織の物は残さない。同じ報告のほかの記録は残り、返事には両方の数が載る（上流）—— 変異 4 本

@@ -13233,8 +13233,8 @@
     "settings": []
   },
   "PRM-1819": {
-    "name": "A request that carries AI's token is handled for the organization named in the token, also in a deployment that has one organization of its own. A token that names none is handled for that one organization",
-    "ja": "AI の印の付いた求めは、印に書かれた組織のために扱う。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織のために扱う",
+    "name": "On a route that works for an organization, a request that carries AI's token is handled for the organization named in the token, also in a deployment that has one organization of its own. A request whose token names none is handled for that one organization",
+    "ja": "組織のために動く道では、AI の印の付いた求めを、印に書かれた組織のために扱う。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織のために扱う",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13278,8 +13278,8 @@
     "settings": []
   },
   "PRM-1824": {
-    "name": "A core that finds one organization in its database at start handles requests that name none for this organization. When it finds two, such requests get 401, while /healthz and /readyz still get 200",
-    "ja": "起動のときに DB の組織が 1 つだけなら、本体は、組織の書かれていない求めをその組織のために扱う。2 つあれば、そういう求めには 401 を返すが、/healthz と /readyz には 200 を返す",
+    "name": "A core that finds one organization in its database at start handles requests that name none for this organization. When it finds two, such requests get 401 on a route that needs an organization, while /healthz and /readyz still get 200",
+    "ja": "起動のときに DB の組織が 1 つだけなら、本体は、組織の書かれていない求めをその組織のために扱う。2 つあれば、組織の要る道では、そういう求めに 401 を返す。/healthz と /readyz には 200 を返す",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13314,8 +13314,8 @@
     "settings": []
   },
   "PRM-1828": {
-    "name": "When one report of outside traffic holds records of several organizations, each record is kept among the rows of the organization it names",
-    "ja": "外への通信の報告 1 つに、いくつもの組織の記録が入っているとき、どの記録も、そこに書かれた組織の行として残る",
+    "name": "When one report of outside traffic holds well-formed records of several organizations that core has, each record is kept among the rows of the organization it names",
+    "ja": "外への通信の報告 1 つに、本体にあるいくつもの組織の、形の整った記録が入っているとき、どの記録も、そこに書かれた組織の行として残る",
     "requirement": "REQ-156",
     "origin": "upstream",
     "state": "current",
