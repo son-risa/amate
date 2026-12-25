@@ -12358,5 +12358,140 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1722": {
+    "name": "When core learns that the card for a request to approve a step could not be delivered, it answers the request as declined and leaves a note for AI in the conversation with the reason of the failure and the step. Learning it again adds nothing",
+    "ja": "ある手順の承認の頼みのカードを届けられなかったと分かると、本体は、その頼みを断られたものとして答え、届かなかった理由とその手順を書いた AI 向けの覚え書きを会話に残す。もう一度そう分かっても、何も足さない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1723": {
+    "name": "A request to approve a step that is more than 60 minutes old when core clears old requests is answered as declined. A note for AI in the conversation names the step, and the audit log gets a row for it. A newer request stays. When the request was to release output that was held back, neither the note nor the audit row contains that output",
+    "ja": "ある手順の承認の頼みは、本体が古い頼みを片づけるときに 60 分より古ければ、断られたものとして答えられる。会話には、その手順の名を書いた AI 向けの覚え書きが、監査の記録には 1 行が残る。それより新しい頼みは残る。止めておいた出力を渡してよいかの頼みだったときは、覚え書きにも監査の行にもその出力は入らない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1724": {
+    "name": "When two clearings of old approval requests meet the same request, it is answered once and AI is told once. If storing the answer fails, the request stays, no part of the answer is kept and no run is added, the other old requests are still cleared, and the next clearing takes it. Failing to take the card away from Slack does not stop the clearing",
+    "ja": "承認の古い頼みの片づけが 2 つ同時に同じ頼みに当たっても、答えは 1 回で、AI への知らせも 1 回だけ。答えの保存に失敗したときは、頼みは残り、答えは一部も残らず、回も増えず、ほかの古い頼みは片づき、次の片づけがその頼みを片づける。Slack からカードを消すのに失敗しても、片づけは止まらない",
+    "requirement": "REQ-81",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1725": {
+    "name": "Where core knows people in Slack by their email address, the author of a post written by a bot is treated as a bot when no address was found for that author. An author with an address is not, and neither is the author of a post that no bot wrote. Where core knows people by their Slack id, this rule marks nobody as a bot",
+    "ja": "Slack の人をメールの住所で見分ける設定では、ボットが書いた投稿の書き手は、住所が見つからなかったときにボットとして扱われる。住所のある書き手と、ボットが書いたのではない投稿の書き手は、そう扱われない。Slack の id で見分ける設定では、この決まりは誰もボットとしない",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1726": {
+    "name": "When a turn starts with a tool call that was approved, the call runs once with the arguments that were stored, before the model is asked. The model gets its result ahead of the note on the approval, and the records of the call and of the result name the request. If the tool is not there in that turn, the call is recorded with an error that says so and the turn goes on",
+    "ja": "承認された道具の呼び出しから始まる回では、その呼び出しは、モデルに聞く前に、控えてあった引数のまま 1 度動く。モデルは、承認の覚え書きより先にその結果を受け取り、呼び出しと結果の記録には頼みの id が付く。その回にその道具が無いときは、無いと書いた誤りが記録され、回はそのまま続く",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1727": {
+    "name": "When a turn starts with an approved tool call whose id is already recorded in the conversation, the tool does not run again",
+    "ja": "承認された道具の呼び出しから始まる回で、その呼び出しの id がもう会話に記録されているときは、その道具は二度は動かない",
+    "requirement": "REQ-81",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1728": {
+    "name": "When a turn is tried again, core picks up from the earlier try the tool calls that were approved or declined only if the person whose turn it is decided them. The approval of a command is not picked up once a tool call was recorded after it",
+    "ja": "回をやり直すとき、本体が前の試みから引き継ぐ道具の呼び出しは、承認されたものも断られたものも、その回の本人が決めたものだけ。命令の承認は、その後に道具の呼び出しが記録されていれば引き継がない",
+    "requirement": "REQ-228",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1729": {
+    "name": "When a turn that declines a tool call is tried again, AI takes the turn on with the decline if the conversation was started from another one and the turn is not one a person typed. In a conversation with no parent, or when a person typed the turn, the decline does not make AI go on",
+    "ja": "道具の呼び出しを断る回をやり直すとき、その会話が別の会話から始められたもので、その回が人の書いたものでなければ、AI は断られたことを受けて回を続ける。親の無い会話のときと、人が書いた回のときは、断ったことでは AI は続けない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1730": {
+    "name": "When a decision takes a waiting tool call while AI is withdrawing it, AI is not told that it was withdrawn and no withdrawal is written to the audit log",
+    "ja": "AI が承認待ちの道具の呼び出しを取り下げている間に、決定がそれを先に受け取ったときは、取り下げたとは AI に伝えず、監査の記録にも取り下げを書かない",
+    "requirement": "REQ-228",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-529"],
+    "settings": []
+  },
+  "PRM-1731": {
+    "name": "The list of what waits for approval in a conversation gives a person the requests made for them, and nothing to someone who has none there, even when they take part in the conversation. A request that does not hold the conversation up is listed, and is not given as what the conversation waits for. Neither read goes through all the requests that core holds",
+    "ja": "会話の承認待ちの一覧は、その人のための頼みをその人に出し、そこに自分の頼みが無い人には、会話の参加者でも何も出さない。会話を止めない頼みは、一覧には出るが、会話が待っているものとしては出さない。どちらの読みも、本体が持つ頼みを全部は読まない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-005", "A-250"],
+    "settings": []
+  },
+  "PRM-1732": {
+    "name": "When a person sends a message that declines what waits, their requests that hold the conversation up leave the list as soon as the turn for the message is queued. Requests that do not hold it up stay, and so does a request made after the message. A message from someone else takes nothing off the list",
+    "ja": "待っているものを断る便を本人が送ると、その便の回が列に並んだ時から、会話を止めている本人の頼みは一覧から消える。会話を止めない頼みと、便より後に出た頼みは残る。ほかの人の便では、一覧から何も消えない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-250"],
+    "settings": []
+  },
+  "PRM-1733": {
+    "name": "A conversation also lists the person's requests from the conversations started under it, at any depth, marked as a subagent's and as not holding this one up. It leaves out another person's requests and those from a conversation that the person does not take part in. Once its decision is queued, a request leaves this list and the list of the conversation it came from. It is listed again if it is made again later",
+    "ja": "会話は、その下で始められた会話から出た本人の頼みも、何段下でも一覧に出し、子の AI のもので、この会話は止めないと示す。ほかの人の頼みと、本人が参加していない会話の頼みは出さない。頼みは、決定が列に並べば、この一覧からも、頼みの出た会話の一覧からも消え、後でもう一度出れば、また一覧に出る",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-250"],
+    "settings": []
+  },
+  "PRM-1734": {
+    "name": "On a deployment where one Slack workspace is set up for work with people from outside, when a key asked for in a Slack thread is approved, the turn that takes the work up again runs in a group thread of a workspace that is not set up so, as the Slack thread it came from. In a channel thread of the workspace that is set up so, that turn is refused and no run is added",
+    "ja": "外の人との仕事用に設定した Slack のワークスペースがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、そう設定していないワークスペースのグループのスレッドなら、もとの Slack のスレッドのものとして動く。そう設定したワークスペースのチャンネルのスレッドでは、その回は断られ、回は増えない",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1735": {
+    "name": "When a person's message reaches a run that has already ended, core makes one new run of it in the same conversation, as the person who sent it. The run keeps the model, the thinking level, fast mode and the time zone of the ended run where the message names none. If marking the message as handled fails, trying again adds no second run, even when people have joined the shared chat in between",
+    "ja": "終わった回に人の便が届くと、本体は、同じ会話に、便を送った人のものとして新しい回を 1 つ作る。便が決めていなければ、モデル・考える深さ・速いモード・時間帯は、終わった回のものを継ぐ。便を済みにするのに失敗しても、やり直しで 2 つめの回は増えない。その間に共有の会話に人が加わっていても同じ",
+    "requirement": "REQ-81",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1736": {
+    "name": "A person's message that reaches a run that has already ended is kept while the turn made of it finds the conversation waiting for an approval, and is no longer kept once that turn is refused. In a conversation that AI started under another one, a message that came without a person's request becomes one automatic run with the text of the message",
+    "ja": "終わった回に届いた人の便は、それから作る回が、会話が承認を待っていると分かるあいだは残り、その回が断られると残らない。AI が別の会話の下で始めた会話では、人の頼みの付いていない便は、その便の文を持つ 1 つの自動の回になる",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
