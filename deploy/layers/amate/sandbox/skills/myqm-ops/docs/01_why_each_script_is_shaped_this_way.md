@@ -59,7 +59,7 @@ script 自身が `green here does not mean they passed` と書いている。
 typecheck 系 8 本 ＋ lint 系 3 本 ＋ knip が SKIPPED になる。
 
 ```
-数え方: git log --no-merges -120 origin/production の各 commit で、
+数え方: この repo に移る前の配備の枝で、git log --no-merges -120 の各 commit について、
 変わった file が全部 deploy/layers/amate/ の下かを見て、さらに全部 .md か .patch かを見る
 
 ② パッチと文書だけの枝   起きる    本線の直近 120 commit（merge を除く）のうち層だけを触るもの 85 本中 22 本

@@ -1041,12 +1041,20 @@ linux_run() {
     MYQM_PROMISES="$PORT / html-script" MYQM_DEADLINE=6 MYQM_GATE_TESTS=x \
     bash "$T/skill/canary.sh" "$LINUX_NEW" > "$T/out" 2>&1
 }
+g update-ref refs/remotes/origin/main "$LINUX_NEW"
 linux_run; rc=$?
 if [ "$rc" = 0 ] && grep -qF "門の木で 2 本入れた" "$T/out" && [ ! -e "$T/scopelog" ] && [ "$(g rev-parse HEAD)" = "$LINUX_NEW" ] &&
   [ "$(cat "$T/systemctl.log" 2>/dev/null)" = "restart amate@a.service" ]; then
   printf '  ✓ 門の範囲 branch では依存だけを入れ（gate.sh も RATCHET_STATE_DIR も使わない）、置き場の start-all.sh restart で入れ替える\n'
 else
   printf '  ✗ **Linux の門か再起動が違う** (rc=%s systemctl=%s)\n' "$rc" "$(cat "$T/systemctl.log" 2>/dev/null)"; sed 's/^/      /' "$T/out"; fail=1
+fi
+g update-ref refs/remotes/origin/main "$LOCKED2"
+linux_run; rc=$?
+if [ "$rc" != 0 ] && [ ! -e "$T/restarted" ] && [ "$(g rev-parse HEAD)" = "$LOCKED2" ] && [ ! -e "$T/canary-state/failures.log" ]; then
+  printf '  ✓ main の先頭になったことの無い版は、動いている木を動かさず、版の失敗とも記録しない\n'
+else
+  printf '  ✗ **main に無い版を入れ替えたか、失敗と記録した** (rc=%s)\n' "$rc"; sed 's/^/      /' "$T/out"; fail=1
 fi
 rm -f "$T/bin/systemctl"
 
@@ -1088,7 +1096,7 @@ fi
 
 echo
 if [ "$fail" -eq 0 ]; then
-  echo "  判定: 163 本すべて期待どおり"
+  echo "  判定: 164 本すべて期待どおり"
   exit 0
 fi
 echo "  判定: **canary.sh が噛んでいない。** 上の ✗ を直すまで入れ替えに使わないこと"

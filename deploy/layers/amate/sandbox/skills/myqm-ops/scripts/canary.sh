@@ -588,6 +588,12 @@ gate_elsewhere() {
     say "      重なりの検出を捨ててよいときだけ QM_ALLOW_OVERLAP=1"
     return 3
   fi
+  if [ "$scope" = branch ] &&
+    ! grep -qxF "$(git -C "$DIR" rev-parse --verify --quiet "$ref^{commit}")" <<< "$(git -C "$DIR" rev-list --first-parent refs/remotes/origin/main 2>/dev/null)"; then
+    say "  ✗ この版は origin/main の先頭になったことが無い。必須の点検がこの版で走ったとは言えない"
+    say "    → 配備の枝は、main の先頭へ早送りで進める"
+    return 3
+  fi
 
   tree="$(mktemp -d)"
   rmdir "$tree"
@@ -619,7 +625,7 @@ gate_elsewhere() {
   say "  依存: 門の木で $filled 本入れた (**動いている木からは借りない**)"
 
   if [ "$scope" = branch ]; then
-    say "  門の範囲: branch（配備の枝は必須の点検に通った版しか受け取らないので、ここでは依存が入ることだけを見る。起動と健全性は入れ替えの約束で見る）"
+    say "  門の範囲: branch（main の先頭だった版なので必須の点検は済んでいる。ここでは依存が入ることだけを見る。起動と健全性は入れ替えの約束で見る）"
     return 0
   fi
 
