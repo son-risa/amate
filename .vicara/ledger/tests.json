@@ -14400,7 +14400,7 @@
   },
   "TST-3718": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
-    "promises": ["PRM-1514"]
+    "promises": ["PRM-1514", "PRM-1531"]
   },
   "TST-3719": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
@@ -14680,5 +14680,11 @@
     "name": "pg store: a run keeps activity older than an hour until it ends",
     "runner": "core:postgres-run-activity-store",
     "promises": ["PRM-1530"]
+  },
+  "TST-3769": {
+    "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
+    "name": "code left behind its promise fails layer-gates, and is only listed when the change brings in upstream commits",
+    "runner": "layer:ci-runs-layer-checks",
+    "promises": ["PRM-1531"]
   }
 }

@@ -1,7 +1,7 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
@@ -23,6 +23,12 @@ function layerGatesStep(name: string): Record<string, unknown> {
   const step = jobs["layer-gates"]!.steps.find((s) => s.name === name);
   assert.ok(step, `layer-gates no longer has the step "${name}"`);
   return step;
+}
+
+function temporaryDir(t: TestContext): string {
+  const dir = mkdtempSync(join(tmpdir(), "layer-gates-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
 }
 
 function layerGatesJob(): string {
@@ -163,47 +169,73 @@ test("a job held back on drafts runs when the pull request becomes ready, so hol
   }
 });
 
-test("layer-gates counts the requirement rows nothing covers into the summary, one row per list, without failing the job", () => {
+test("layer-gates counts the requirement rows nothing covers into the summary, one row per list, without failing the job", (t) => {
   const step = layerGatesStep("Count the requirement rows nothing covers, into the summary");
   assert.equal(step["continue-on-error"], true, "the count is only reported; it must not turn the job red");
   assert.equal(typeof step.run, "string", "the counting step has no run");
-  const dir = mkdtempSync(join(tmpdir(), "layer-summary-"));
-  try {
-    const summary = join(dir, "summary.md");
-    execFileSync("bash", ["-c", step.run as string], {
-      cwd: REPO,
-      env: { ...inheritedEnv(), GITHUB_STEP_SUMMARY: summary },
-    });
-    const rows = readFileSync(summary, "utf8")
-      .split("\n")
-      .filter((line) => /^\| (?!7 覧|---)[^|]+ \| \d+ \| \d+ \| \d+ \| \d+ \| \d+ \| \d+ \|$/.test(line))
-      .map((line) => line.split("|")[1]!.trim());
-    const lists = (
-      JSON.parse(readFileSync(join(REPO, "deploy/layers/amate/six-lists/links/links.json"), "utf8")) as {
-        lists: Array<{ name: string }>;
-      }
-    ).lists.map(({ name }) => name);
-    assert.equal(lists.length, 7, "links.json no longer names the seven lists");
-    assert.deepEqual(rows, lists);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  const dir = temporaryDir(t);
+  const summary = join(dir, "summary.md");
+  execFileSync("bash", ["-c", step.run as string], {
+    cwd: REPO,
+    env: { ...inheritedEnv(), GITHUB_STEP_SUMMARY: summary },
+  });
+  const rows = readFileSync(summary, "utf8")
+    .split("\n")
+    .filter((line) => /^\| (?!7 覧|---)[^|]+ \| \d+ \| \d+ \| \d+ \| \d+ \| \d+ \| \d+ \|$/.test(line))
+    .map((line) => line.split("|")[1]!.trim());
+  const lists = (
+    JSON.parse(readFileSync(join(REPO, "deploy/layers/amate/six-lists/links/links.json"), "utf8")) as {
+      lists: Array<{ name: string }>;
+    }
+  ).lists.map(({ name }) => name);
+  assert.equal(lists.length, 7, "links.json no longer names the seven lists");
+  assert.deepEqual(rows, lists);
 });
 
-test("layer-gates compares the change with its first parent and finds no new requirement hole on this tree", () => {
+test("layer-gates compares the change with its first parent and finds no new requirement hole on this tree", (t) => {
   const step = layerGatesStep("Fail when this change opens a requirement hole its base did not have");
-  const dir = mkdtempSync(join(tmpdir(), "layer-holes-"));
-  try {
-    execFileSync("git", ["clone", "-q", "--shared", REPO, join(dir, "repo")]);
-    symlinkSync(join(REPO, "node_modules"), join(dir, "repo", "node_modules"));
-    cpSync(join(REPO, ".generated"), join(dir, "repo", ".generated"), { recursive: true });
-    const out = execFileSync("bash", ["-c", step.run as string], {
-      cwd: join(dir, "repo"),
-      env: { ...inheritedEnv(), RUNNER_TEMP: dir },
-      encoding: "utf8",
-    });
-    assert.match(out, /新しい要件の穴は無い/);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  const dir = temporaryDir(t);
+  execFileSync("git", ["clone", "-q", "--shared", REPO, join(dir, "repo")]);
+  symlinkSync(join(REPO, "node_modules"), join(dir, "repo", "node_modules"));
+  cpSync(join(REPO, ".generated"), join(dir, "repo", ".generated"), { recursive: true });
+  const out = execFileSync("bash", ["-c", step.run as string], {
+    cwd: join(dir, "repo"),
+    env: { ...inheritedEnv(), RUNNER_TEMP: dir },
+    encoding: "utf8",
+  });
+  assert.match(out, /新しい要件の穴は無い/);
+});
+
+test("code left behind its promise fails layer-gates, and is only listed when the change brings in upstream commits", (t) => {
+  const step = layerGatesStep(
+    "Fail when changed code left its promise as it was, unless the change brings in upstream commits",
+  );
+  assert.deepEqual([step.if, step["continue-on-error"]], [undefined, undefined], "the step can be skipped or ignored");
+  const { mode } = JSON.parse(readFileSync(join(REPO, ".vicara", "follow.json"), "utf8")) as { mode: string };
+  assert.equal(mode, "fail", "the tool would only list what it finds");
+  const dir = temporaryDir(t);
+  const bash = (script: string) =>
+    spawnSync("bash", ["-ec", script], {
+      cwd: dir,
+      env: { ...inheritedEnv(), RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: join(dir, "summary.md") },
+    }).status;
+  const commit = "git -c user.name=t -c user.email=t@invalid -c commit.gpgsign=false";
+  const history = `git init -q -b main; ${commit} commit -q --allow-empty -m base
+    git checkout -q -b theirs; ${commit} commit -q --allow-empty -m theirs; git update-ref refs/remotes/upstream/main HEAD
+    git checkout -q main; ${commit} commit -q --allow-empty -m ours`;
+  assert.equal(bash(history), 0);
+  mkdirSync(join(dir, ".generated", "req-tools"), { recursive: true });
+  const judge = (tool: string) => {
+    writeFileSync(join(dir, ".generated", "req-tools", "drift.ts"), tool);
+    return bash(step.run as string);
+  };
+  const listed =
+    'console.log("# code files 1, not followed 1"); process.exit(process.argv.includes("HEAD^1") ? 1 : 0);';
+  assert.equal(judge(listed), 1, "an ordinary change");
+  assert.equal(judge(""), 0, "nothing left behind");
+  const crashed = 'throw new Error("cannot look");';
+  assert.equal(judge(crashed), 1, "a tool that crashed on an ordinary change");
+  assert.equal(bash(`${commit} merge -q --no-edit theirs`), 0);
+  assert.equal(judge(listed), 0, "a change that brings in upstream commits");
+  assert.equal(judge(crashed), 1, "a tool that crashed on upstream commits");
 });
