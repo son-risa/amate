@@ -409,6 +409,12 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "fork が Slack の入れ込みの口に監査の記録を足したので、組み立ての deps に `auditLog: { record() {} }` を足した 1 行で UPSTREAM_LINES_THE_FORK_REPLACES の行を置き換える。PRM-1065 が名指す上流の試験の assert は書き換えない",
   "test/web-me.test.ts":
     "fork が、/me の principalId と WEB_UI_PROFILE_URL の profileUrl を確かめる行と試験を同じ file に足す。なりすましの試験に足した principalId と profileUrl の 2 行は PRM-1100 の文に入れない。PRM-1100 が名指す上流の試験の行は書き換えない",
+  "plugins/auth/test/config.test.ts":
+    "The fork adds one test after upstream's last: a NODE_ENV that carries whitespace still counts as production. No promise names it yet, because only AMATE trims the value. No upstream line changes",
+  "plugins/auth/test/email.test.ts":
+    "The fork writes the sign-in email in the deployment's language, so one import and the t and lang arguments of two calls are added. No upstream line changes",
+  "test/turns-body-guard.test.ts":
+    "The fork adds one test, for the systemDisplay mark that only the fork has. PRM-1535 does not name it. No upstream line changes",
 };
 
 function git(repo: string, args: string[], encoding: BufferEncoding = "utf8"): string {

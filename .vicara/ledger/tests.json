@@ -14686,5 +14686,357 @@
     "name": "code left behind its promise fails layer-gates, and is only listed when the change brings in upstream commits",
     "runner": "layer:ci-runs-layer-checks",
     "promises": ["PRM-1531"]
+  },
+  "TST-3770": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "a complete broker configuration boots",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3771": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "the broker boots without email delivery while keeping its authentication requirements",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3772": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "production refuses to start without a trust boundary",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3773": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "production refuses missing or placeholder credentials and keys",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3774": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "production refuses cleartext endpoints and cleartext SMTP",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3775": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "production accepts cleartext endpoints only on a loopback host",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3776": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "production requires the core signing secret that makes links single-use",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3777": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "a weak or reused token secret is refused",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3778": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "missing any email credential disables delivery without preventing startup",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3779": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "malformed allowlists and senders are refused",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3780": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "oversized token lifetimes are refused",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3781": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "a rate limit that core could not honour is refused at boot rather than silently suppressing every sign-in",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3782": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "senderAddress unwraps a display name",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3783": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "the issuer path drives the public form action",
+    "runner": "auth:config",
+    "promises": ["PRM-445"]
+  },
+  "TST-3784": {
+    "file": "plugins/auth/test/config.test.ts",
+    "name": "`node src/index.ts` refuses to boot on a placeholder configuration and serves /healthz once fixed",
+    "runner": "auth:config",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3786": {
+    "file": "plugins/auth/test/email.test.ts",
+    "name": "no mailer is created with missing or incomplete email configuration",
+    "runner": "auth:email",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3787": {
+    "file": "plugins/auth/test/email.test.ts",
+    "name": "the sign-in email carries the link once in both alternatives and never a bare secret",
+    "runner": "auth:email",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3788": {
+    "file": "plugins/auth/test/email.test.ts",
+    "name": "the link is HTML-escaped so a crafted token cannot break out of the anchor",
+    "runner": "auth:email",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3789": {
+    "file": "plugins/auth/test/email.test.ts",
+    "name": "the Resend transport reports the provider's message id and surfaces refusals",
+    "runner": "auth:email",
+    "promises": ["PRM-1532"]
+  },
+  "TST-3790": {
+    "file": "test/audience-floor.test.ts",
+    "name": "audienceEgressFloor fails closed for an empty audience while keeping org/context denies",
+    "runner": "core:audience-floor",
+    "promises": ["PRM-1533"]
+  },
+  "TST-3791": {
+    "file": "test/audience-floor.test.ts",
+    "name": "audienceEgressFloor combines single-principal scopes and narrows multi-principal reaches",
+    "runner": "core:audience-floor",
+    "promises": ["PRM-1533"]
+  },
+  "TST-3792": {
+    "file": "test/audience-floor.test.ts",
+    "name": "audienceEgressFloor preserves restrictions across unrestricted, wildcard, and disjoint audiences",
+    "runner": "core:audience-floor",
+    "promises": ["PRM-1533"]
+  },
+  "TST-3793": {
+    "file": "test/egress-proxy-config.test.ts",
+    "name": "the egress data plane dials only the address vetted by authorization",
+    "runner": "core:egress-proxy-config",
+    "promises": ["PRM-1533"]
+  },
+  "TST-3794": {
+    "file": "test/self-spend.test.ts",
+    "name": "self spend: your personal scope plus the shared scopes you can see, nothing else",
+    "runner": "core:self-spend",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3795": {
+    "file": "test/self-spend.test.ts",
+    "name": "self spend: your crons are split from the crons others made that you can see",
+    "runner": "core:self-spend",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3796": {
+    "file": "test/self-spend.test.ts",
+    "name": "self spend: a linked sign-in's personal spend is yours",
+    "runner": "core:self-spend",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3797": {
+    "file": "test/self-spend.test.ts",
+    "name": "self spend: rejects a window over 93 days, an unknown bucket and a missing principal",
+    "runner": "core:self-spend",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3798": {
+    "file": "test/self-spend.test.ts",
+    "name": "self spend: capability token binds actor, defaults window, scopes shared rooms, blocks bots",
+    "runner": "core:self-spend",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3799": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: people plus non-person scopes conserve the org totals",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3800": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: background holds every non-live source, split by where it came from",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3801": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: cache hit ratio comes from the shared helper and is null without cache data",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3802": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: zero-dollar calls keep their tokens instead of disappearing",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3803": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: the series is sparse, UTC-keyed, and restricted to [from, to)",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3804": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: week buckets collapse to the Monday that starts them",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3805": {
+    "file": "test/spend-summary.test.ts",
+    "name": "spendCsv: one row per entity, people first, matching the report's numbers",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3806": {
+    "file": "test/spend-summary.test.ts",
+    "name": "spendCsv: hostile display names are RFC 4180 quoted and de-fanged",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3807": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: models conserve org totals and category totals across scopes and days",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3808": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: model ties sort by identifier with unknown last, independent of input order",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3809": {
+    "file": "test/spend-summary.test.ts",
+    "name": "spendCsv: model export retains totals, unknown models, and safe escaping",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3810": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: day model series conserves each point and window model totals",
+    "built_at_runtime": true,
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3811": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: week model series conserves each point and window model totals",
+    "built_at_runtime": true,
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3812": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: day person series merges a user's sign-ins and conserves shared spend",
+    "built_at_runtime": true,
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3813": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: week person series merges a user's sign-ins and conserves shared spend",
+    "built_at_runtime": true,
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3814": {
+    "file": "test/spend-summary.test.ts",
+    "name": "spendExportRows keeps the ledger grain, merging a user's sign-ins into one person per day, source and model",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3815": {
+    "file": "test/spend-summary.test.ts",
+    "name": "summarizeSpend: crons group each cron's spend under the scope it ran in, and deleted crons keep theirs",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3816": {
+    "file": "test/spend-summary.test.ts",
+    "name": "spendCsv: cron export names each cron by id, title, owner and spend scope, and de-fangs titles",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3817": {
+    "file": "test/spend-summary.test.ts",
+    "name": "spendExportRows keeps two crons in the same scope, day and model apart",
+    "runner": "core:spend-summary",
+    "promises": ["PRM-1534"]
+  },
+  "TST-3819": {
+    "file": "test/turns-body-guard.test.ts",
+    "name": "POST /v1/turns strips spawned: an external body can't opt out of mid-turn steer folding",
+    "runner": "core:turns-body-guard",
+    "promises": ["PRM-1535"]
+  },
+  "TST-3820": {
+    "file": "test/turns-body-guard.test.ts",
+    "name": "POST /v1/turns strips redeliveryKey: an external body cannot borrow Slack's redelivery namespace",
+    "runner": "core:turns-body-guard",
+    "promises": ["PRM-1535"]
+  },
+  "TST-3821": {
+    "file": "test/turns-body-guard.test.ts",
+    "name": "POST /v1/turns rejects a client idempotencyKey in the reserved slack: namespace",
+    "runner": "core:turns-body-guard",
+    "promises": ["PRM-1535"]
+  },
+  "TST-3822": {
+    "file": "test/turns-body-guard.test.ts",
+    "name": "POST /v1/turns drops a caller-supplied surface origin",
+    "runner": "core:turns-body-guard",
+    "promises": ["PRM-1535"]
+  },
+  "TST-3823": {
+    "file": "test/migrate-principals.test.ts",
+    "name": "dry run reports but writes nothing",
+    "runner": "core:migrate-principals",
+    "promises": ["PRM-1536"]
+  },
+  "TST-3824": {
+    "file": "test/migrate-principals.test.ts",
+    "name": "re-keys relational columns and kv rows (id + json payload)",
+    "runner": "core:migrate-principals",
+    "promises": ["PRM-1536"]
+  },
+  "TST-3825": {
+    "file": "test/migrate-principals.test.ts",
+    "name": "relational re-key deletes the old row when the email row already exists (PK collision)",
+    "runner": "core:migrate-principals",
+    "promises": ["PRM-1536"]
+  },
+  "TST-3826": {
+    "file": "test/migrate-principals.test.ts",
+    "name": "kv re-key never clobbers different data already under the email id",
+    "runner": "core:migrate-principals",
+    "promises": ["PRM-1536"]
+  },
+  "TST-3827": {
+    "file": "test/migrate-principals.test.ts",
+    "name": "kv re-run after a crash between insert and delete cleans up the redundant old row",
+    "runner": "core:migrate-principals",
+    "promises": ["PRM-1536"]
+  },
+  "TST-3828": {
+    "file": "test/migrate-principals.test.ts",
+    "name": "kv pass streams in batches — rows beyond one batch are all re-keyed",
+    "runner": "core:migrate-principals",
+    "promises": ["PRM-1536"]
+  },
+  "TST-3829": {
+    "file": "test/migrate-principals.test.ts",
+    "name": "apply refuses while another client is connected; dry run only warns",
+    "runner": "core:migrate-principals",
+    "promises": ["PRM-1536"]
   }
 }

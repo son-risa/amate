@@ -10621,5 +10621,74 @@
     "operations": [],
     "settings": [],
     "closed": "検査の道具の性質"
+  },
+  "PRM-1532": {
+    "name": "In production the sign-in service refuses to start with no allowlist, with a missing or placeholder client id, client secret, token secret or signing key, without core's signing secret, with a short or reused secret, with an http address that is not loopback, with SMTP TLS off, with a malformed allowlist or sender, or with a link, code, access or request lifetime, a send limit or a send window over its ceiling. Without email settings it starts and creates no mailer. The sign-in email carries the same link in its text and its HTML, escaped in the HTML, and a refusal by Resend is raised with its reason",
+    "ja": "本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人、上限を超えた、リンク・コード・アクセス・求めの寿命、送る回数、送る回数を数える時間の幅。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML ではリンクの記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする",
+    "requirement": "REQ-210",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": [
+      "S-023",
+      "S-024",
+      "S-025",
+      "S-029",
+      "S-030",
+      "S-031",
+      "S-032",
+      "S-033",
+      "S-036",
+      "S-037",
+      "S-041",
+      "S-042",
+      "S-043",
+      "S-044",
+      "S-045",
+      "S-048",
+      "S-049",
+      "S-115",
+      "S-357",
+      "S-425",
+      "S-426",
+      "S-428",
+      "S-429"
+    ]
+  },
+  "PRM-1533": {
+    "name": "The hosts the AI may reach are held to its audience: with nobody there every host is denied; one person gets what the organization and that person allow; with several people only hosts within everyone's limits remain, while every denied host and any ban on private networks add up. The egress proxy's configuration names the header that carries the vetted address and a cluster that dials an original destination, and holds no proxy that looks names up itself",
+    "ja": "AI がつなげる外の相手は、その場にいる人に合わせて狭まる。誰もいなければ全部断る。1 人なら、組織の許しとその人の許しを合わせる。複数人なら、全員の制限の内にある相手だけが残り、断る相手と「内側のネットワークへ出ない」は足し合わせる。外への中継の設定には、許しの確かめを通った住所を運ぶ見出しと、元の宛先へつなぐ形があり、名前を自分で引き直す中継は無い",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-581"]
+  },
+  "PRM-1534": {
+    "name": "Your own spend page counts your personal scope and the shared scopes you can see: its list of people and its series name nobody but you, a scheduled task someone else made is listed with its cost when it spends in a shared scope you can see and left out when it spends in its owner's personal scope, your row matches the admin page's row for you, and the read leaves one audit row; read by the AI in a shared room it covers that room alone. A window over 93 days, an unknown bucket or a missing person is refused. In the spend report the people and the other scopes add up to the organization's total, and in its CSV a name that starts like a formula is made plain text",
+    "ja": "自分の費用の画面は、自分の個人の分と、自分に見える共有の場の分だけを数える。人の一覧と期間ごとの内訳に名が出るのは自分だけ。ほかの人が作った定期の仕事は、自分に見える共有の場で費用がかかったなら費用つきで並び、持ち主の個人の場でかかったなら出ない。自分の行は管理画面の自分の行と同じ数になり、読むと監査の行が 1 つ残る。共有の部屋で AI が読むとその部屋の分だけになる。93 日を超える期間、知らない区切り、人の指定なしは断る。費用の集計は、人の分とそれ以外の分を足すと組織の合計に一致し、CSV では、式のように始まる名をただの文字にする",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-318", "A-507"],
+    "settings": []
+  },
+  "PRM-1535": {
+    "name": "The body of POST /v1/turns cannot claim marks that only core sets: a spawned turn, a redelivery key and a surface origin are dropped, and an idempotency key that starts with slack: is refused",
+    "ja": "POST /v1/turns の本文は、core だけが付ける印を名乗れない。別の作業から始めた印、届け直しの鍵、どこの画面から来たかの印は捨てる。`slack:` で始まる重なり防ぎの鍵は断る",
+    "requirement": "REQ-110",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-337"],
+    "settings": []
+  },
+  "PRM-1536": {
+    "name": "Moving people's ids to their email addresses: a dry run leaves table rows as they were; table rows and key-value records move, all 250 of a large set included; a key-value record that finds different data already under the email stays beside it and the report asks for a manual merge, while a table row whose place under the email is already taken is deleted and the row there is kept; a run after a crash removes only the redundant copy; and the move is refused while another client is connected, unless told to go ahead",
+    "ja": "人の番号をメールの住所に替える移行では、試しの走行は表の行を元のまま残す。書き込む走行では、表の行も、鍵と値の記録も移り、250 件でも全部移る。鍵と値の記録は、移し先に違う中身が先にあれば両方を残し、手で合わせるよう知らせる。表の行は、移し先が先に埋まっていれば古い行を消し、移し先の行を残す。途中で落ちた後の走り直しは、同じ中身の余りだけを消す。ほかの接続があるうちは断り、進めると指定したときだけ動く",
+    "requirement": "REQ-32",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
