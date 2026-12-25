@@ -6,7 +6,13 @@ import type { Tenant } from "../../../tenants/context.ts";
 import { foldPrincipalId, personIds } from "../../../directory/person.ts";
 import type { DirectoryMember } from "../../../directory/directory-store.ts";
 import { sendJson } from "../../http.ts";
-import { orgScope, requireScopedAdmin, type AuthorizedAdmin } from "../shared.ts";
+import {
+  mayOpenPrivateThings,
+  orgScope,
+  PRIVATE_THINGS_ELSEWHERE,
+  requireScopedAdmin,
+  type AuthorizedAdmin,
+} from "../shared.ts";
 import { type ApiCtx } from "../route.ts";
 
 export async function requireScopedResource<T>(
@@ -21,6 +27,14 @@ export async function requireScopedResource<T>(
   const record = await load();
   if (!record) {
     sendJson(ctx.res, 404, { error: "not_found" });
+    return null;
+  }
+  if (
+    ctx.capability &&
+    parseScopeId(scopeOf(record)).kind === "personal" &&
+    !(await mayOpenPrivateThings(ctx.capability, ctx.deps.config))
+  ) {
+    sendJson(ctx.res, 403, { error: "forbidden", message: PRIVATE_THINGS_ELSEWHERE });
     return null;
   }
   if (parseScopeId(authz.scope).kind !== "org" && scopeOf(record) !== authz.scope) {

@@ -15,7 +15,7 @@ import { createServer } from "../src/api/server.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { createKeychain } from "../src/credentials/keychain.ts";
 import { deriveConnectorKey } from "../src/connectors/connector-client-store.ts";
-import { scopeId, type PendingApprovalRecord, type TurnRequest, personalScope } from "../src/types.ts";
+import { scopeId, type PendingApprovalRecord, type ScopeId, type TurnRequest, personalScope } from "../src/types.ts";
 import {
   mintCapabilityToken,
   CAPABILITY_TTL_MS,
@@ -806,38 +806,58 @@ test("shared-channel admin runtime mutations do not return a private cron prompt
   const s = await start();
   try {
     await s.built.config.setSharingPosture("channel:C1", "isolated");
-    const cron = await s.built.app.createCron({
-      ownerScopeId: personalScope("U1"),
-      owner: "U1",
+    const cronOf = (ownerScopeId: ScopeId) =>
+      s.built.app.createCron({
+        ownerScopeId,
+        owner: "U1",
+        createdBy: "U1",
+        schedule: { everyMs: 60_000 },
+        action: "private task details",
+      });
+    const [own, shared] = await Promise.all([cronOf(personalScope("U1")), cronOf(scopeId("channel", "C1"))]);
+    const skill = await s.built.skills.create({
+      scopeId: personalScope("U1"),
       createdBy: "U1",
-      schedule: { everyMs: 60_000 },
-      action: "private task details",
+      manifest: { name: "own-notes", description: "d", body: "b", requiredCapabilities: [] },
     });
-    const cap = await capFor("admin-alice", { scope: "channel:C1" });
-    const headers = { "x-agent-capability": cap, "content-type": "application/json" };
-    const read = await fetch(`${s.base}/v1/admin/crons?scope=personal:U1`, { headers });
-    assert.equal(read.status, 403);
-    const updated = await fetch(`${s.base}/v1/admin/crons/${cron.id}/runtime?scope=personal:U1`, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify({ runtime: null }),
-    });
-    assert.equal(updated.status, 200);
-    assert.deepEqual(await updated.json(), { cron: { id: cron.id, runtime: null } });
-    const retargeted = await fetch(`${s.base}/v1/admin/crons/${cron.id}/destination?scope=personal:U1`, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify({ destination: null }),
-    });
-    assert.equal(retargeted.status, 200);
-    assert.deepEqual(await retargeted.json(), { cron: { id: cron.id } });
-    const unauthorized = await capFor("admin-alice", { personAuthority: false, scope: "channel:C1" });
-    const denied = await fetch(`${s.base}/v1/admin/crons/${cron.id}/runtime?scope=personal:U1`, {
-      method: "PUT",
-      headers: { ...headers, "x-agent-capability": unauthorized },
-      body: JSON.stringify({ runtime: null }),
-    });
-    assert.equal(denied.status, 403);
+    const session = await s.built.sessions.getOrCreateByThread(
+      "dm:D_U1",
+      "dm",
+      personalScope("U1"),
+      undefined,
+      "slack",
+    );
+    const send = async (cap: string, path: string, body: object, scope = "personal:U1") => {
+      const response = await fetch(`${s.base}/v1/admin/${path}?scope=${scope}`, {
+        method: path.startsWith("skills") ? "DELETE" : "PUT",
+        headers: { "x-agent-capability": cap, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      return [response.status, (await response.json()) as { message: string }] as const;
+    };
+    const [room, noPerson, dm] = await Promise.all([
+      capFor("admin-alice", { scope: "channel:C1" }),
+      capFor("admin-alice", { scope: "channel:C1", personAuthority: false }),
+      capFor("admin-alice"),
+    ]);
+    const changes: [string, object, object][] = [
+      [`crons/${own.id}/runtime`, { runtime: null }, { cron: { id: own.id, runtime: null } }],
+      [`crons/${own.id}/destination`, { destination: null }, { cron: { id: own.id } }],
+      [`sessions/${session.id}/persona`, { personaId: null }, { session: { id: session.id, personaId: null } }],
+      [`skills/${skill.id}`, {}, { ok: true }],
+    ];
+    for (const [path, body] of changes)
+      for (const scope of ["personal:U1", ORG]) {
+        const [status, answer] = await send(room, path, body, scope);
+        assert.equal(status, 403, `${path} ${scope}`);
+        assert.match(answer.message, /in a DM or an Open conversation/);
+      }
+    assert.equal((await send(room, `crons/${shared.id}/runtime`, { runtime: null }, "channel:C1"))[0], 200);
+    await s.built.config.setSharingPosture(ORG, "open");
+    await s.built.config.setSharingPosture("channel:C1", "open");
+    for (const cap of [room, dm])
+      for (const [path, body, answer] of changes) assert.deepEqual(await send(cap, path, body), [200, answer], path);
+    assert.equal((await send(noPerson, changes[0]![0], { runtime: null }))[0], 403);
   } finally {
     await s.close();
   }

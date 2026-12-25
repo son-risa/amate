@@ -206,6 +206,18 @@ export async function activePrincipal(deps: Pick<ServerDeps, "identity">, princi
   return deps.identity.classify(principalId).type === "internal";
 }
 
+export const PRIVATE_THINGS_ELSEWHERE =
+  "this admin call reads or changes a person's private things — ask the agent in a DM or an Open conversation";
+
+export async function mayOpenPrivateThings(
+  claims: CapabilityClaims,
+  config: Pick<ServerDeps["config"], "resolveSharingPostureDurable">,
+): Promise<boolean> {
+  if (parseScopeId(claims.scopeId).kind === "personal") return true;
+  if (!carriesPersonAuthority(claims)) return false;
+  return (await config.resolveSharingPostureDurable(scopeId("personal", claims.actorId), claims.scopeId)) === "open";
+}
+
 export async function requireScopedAdmin(
   ctx: Pick<ApiCtx, "req" | "res" | "deps" | "capability" | "actor" | "url" | "tenant" | "adminAccess">,
 ): Promise<{ actor: AuthorizedAdmin; scope: string } | null> {

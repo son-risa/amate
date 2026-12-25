@@ -4203,9 +4203,9 @@
   },
   {
     "id": "admin-content-read-outside-dm",
-    "file": "src/api/server.ts",
-    "find": "      return \"this admin call reads or changes a person's private things — ask the agent in a DM or an Open conversation\";\n",
-    "replace": "      return null;\n",
+    "file": "src/api/routes/shared.ts",
+    "find": "  return (await config.resolveSharingPostureDurable(scopeId(\"personal\", claims.actorId), claims.scopeId)) === \"open\";\n",
+    "replace": "  return true;\n",
     "expect_red": ["TST-1015", "TST-1017", "TST-1956"],
     "runner": "core:admin-agent-capability",
     "promise": "PRM-247",

@@ -42,7 +42,8 @@ keeps the DM requirement. Beyond those:
   plane as its owner, re-checked on every call (see
   [Scheduling admin-reading work](#scheduling-admin-reading-work)). Rewriting a
   non-org scope's notebook, uploading into its files, setting a person's onboarding,
-  resetting them to brand new, or granting their credential follows the same DM or Open
+  resetting them to brand new, granting their credential, or changing their cron's runtime or
+  destination, their skill or their conversation's persona follows the same DM or Open
   rule as private reads; other mutations work anywhere, including from the admin's own
   fires.
 - **`owner` vs `org_admin`**: an `owner` can manage org-wide configuration, org memory, org memory-brain registry config, models, connectors, spend, retention, the user roster/external invites, and access-only member removal/reactivation (cannot remove an `org_admin` or the last owner), but cannot access other people's private content (sessions, transcripts, personal memory, member-owned memory brains, files, logs, keychain, sandboxes, user detail/reset, persona/cron handovers, principal links, or impersonation). An `owner` can view or disconnect the Slack installation, and can connect, replace or reinstall it only while no active admin outranks them (an `org_admin`, or a `developer` for a plain owner): the connected workspace decides who Slack messages run as, so it must not let an owner act as someone with more access.
