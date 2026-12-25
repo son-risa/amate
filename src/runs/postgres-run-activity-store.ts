@@ -14,7 +14,11 @@ export function createPostgresRunActivityStore(connectionString: string): RunAct
       const t = Date.now();
       if (t >= nextPruneAt) {
         nextPruneAt = t + PRUNE_INTERVAL_MS;
-        await q("DELETE FROM run_activity WHERE created_at < $1", [t - RUN_ACTIVITY_TTL_MS]);
+        await q(
+          `DELETE FROM run_activity a WHERE created_at < $1 AND NOT EXISTS (
+             SELECT 1 FROM runs r WHERE r.tenant_id = a.tenant_id AND r.id = a.run_id AND r.status IN ('pending','running'))`,
+          [t - RUN_ACTIVITY_TTL_MS],
+        );
       }
       const [type, seq, createdAt, payload] =
         "item" in entry
