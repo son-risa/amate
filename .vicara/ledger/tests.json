@@ -14664,5 +14664,11 @@
     "name": "literal stdin executed by a shell and simple command variables stay inside the gate",
     "runner": "core:command-policy",
     "promises": ["PRM-1529"]
+  },
+  "TST-3766": {
+    "file": "test/command-policy.test.ts",
+    "name": "text and command names held in variables are read as the values they were given",
+    "runner": "core:command-policy",
+    "promises": ["PRM-1529"]
   }
 }

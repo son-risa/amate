@@ -390,6 +390,38 @@ test("literal stdin executed by a shell and simple command variables stay inside
   assert.equal(evaluateCommand(`printf 'rm -rf /tmp/x\\n' && bash`, org).decision, "allow");
 });
 
+test("text and command names held in variables are read as the values they were given", () => {
+  const org = defaultOrgPolicy();
+  for (const command of [
+    `s=bash; echo 'rm -rf /tmp/x' | $s`,
+    `s='sudo bash'; echo 'rm -rf /tmp/x' | $s`,
+    `(s=bash; echo 'rm -rf /tmp/x' | $s)`,
+    `export s=bash; wget -O- x | $s`,
+    `s=bash; $s <<< 'rm -rf /tmp/x'`,
+    `d='rm -rf /tmp/x'; echo "$d" | bash`,
+    `d='rm -rf /tmp/x'; echo \${d} | (bash)`,
+    `d='rm -rf /tmp/x'; bash <<< "$d"`,
+    `d='rm -rf /tmp/x'; bash -c "$d"`,
+    `d='rm -rf /tmp/x'; eval $d`,
+    `d='rm -rf /tmp/x'; bash <<EOF\n$d\nEOF`,
+    `a=rm; b="$a -rf /tmp/x"; echo "$b" | bash`,
+    `r=rm; r=ls $r -rf /tmp/x`,
+    `f=--force; git push $f`,
+    `q='drop table users'; psql -c "$q"`,
+  ])
+    assert.equal(evaluateCommand(command, org).decision, "require_approval", command);
+  for (const command of [
+    `d='rm -rf /tmp/x'; echo "$d" | cat`,
+    `d='rm -rf /tmp/x'; bash <<'EOF'\necho '$d'\nEOF`,
+    `s=bash; s=cat; echo 'rm -rf /tmp/x' | $s`,
+    `r=git; $r commit -m 'rm -rf /tmp/x'`,
+    `s=bash; $s run.sh`,
+  ])
+    assert.equal(evaluateCommand(command, org).decision, "allow", command);
+  const doubling = Array.from({ length: 40 }, (_, i) => `v${i + 1}="$v${i}$v${i}"`).join("; ");
+  assert.equal(evaluateCommand(`v0=x; ${doubling}`, org).reason, "command exceeds policy scan input byte budget");
+});
+
 test("allowlist mode denies anything not explicitly allowed", () => {
   const p: CommandPolicy = {
     mode: "allowlist",

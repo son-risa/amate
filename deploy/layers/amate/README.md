@@ -671,7 +671,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | POST /v1/admin/keychain/grants は、Open でないチャンネル C1 で作った管理者の AI のトークンには 403 を返し、DM か Open の会話でと案内して、鍵を貸さない。管理者自身の DM のトークンで管理者が承認した求めには 200 を返し、貸し出しを 1 件だけ作る | `test/admin-agent-capability.test.ts` | key-lent-from-closed-room |
 | U1 のアプリを変えられる U2 が、名前・表示名・アイコン・埋め込み先・見本の絵・常に起こしておく設定を変え、片づけ、戻し、配備し直し、前の版に戻し、git に push したとき、監査の行はアプリを作った U1 でなく U2 を名指す。管理者が U2 になりすまして変えたとき（見本の絵と戻しで試した）は、その管理者も名指す。人を名指さない署名つきの「前の版に戻す」は 403 で、行を残さない | `test/deploy-createdin-manage.test.ts` | app-change-names-its-maker, app-push-names-its-maker, app-icon-names-its-maker |
 | ループを作る・変える・動かす・消す、出荷の許しを出す・取り消す、自動運転を入れる・切る、できた出力を決める操作は、どれも、した人を名指す監査の行を残す。組織の管理者の carol が josh のループの許しを取り消し、自動運転を切り、止め、動かし、消したときは、josh でなく carol を名指す。もう出荷済みの出力で出荷を押しても、行は残らない | `test/loop-routes.test.ts` | loop-change-names-its-owner, loop-fire-names-its-owner, loop-delete-unrecorded |
-| 既定の方針では、2 つの試験に並べた命令は承認が要る。シェルやほかの実行役に読ませるためにパイプへ直に書いた危ない命令、シェルに読ませるために here-string へ直に書いた危ない命令、取ってきた物を実行役へ流すパイプ、単純な変数に入れた rm である。並べたパイプには、段が否定つきの物、まとまり・繰り返し・条件の中にある物、間に別の段を挟んだ物を含む。数える・並べる・表示するだけなど、試験に並べた害の無いパイプは通す | `test/command-policy.test.ts` | grouped-pipeline-stage-unread, pipeline-forgets-later-readers, command-name-in-variable-unread |
+| 既定の方針では、3 つの試験に並べた命令は承認が要る。シェルやほかの実行役に読ませるためにパイプへ直に書いた危ない命令、シェルに読ませるために here-string へ直に書いた危ない命令、取ってきた物を実行役へ流すパイプ、同じ命令の中で決めた変数にシェル・命令の名・文を入れて使う形である。並べたパイプには、段が否定つきの物、まとまり・繰り返し・条件の中にある物、間に別の段を挟んだ物を含む。数える・並べる・表示するだけなど、試験に並べた害の無いパイプは通す | `test/command-policy.test.ts` | grouped-pipeline-stage-unread, pipeline-forgets-later-readers, command-name-in-variable-unread, piped-text-in-variable-unread, piped-shell-in-variable-unread, variable-growth-unbounded |
 
 ## Machine requirements a runner names
 

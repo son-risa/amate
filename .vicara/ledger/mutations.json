@@ -42620,13 +42620,49 @@
   {
     "id": "command-name-in-variable-unread",
     "file": "src/policy/command-policy.ts",
-    "find": "      if (value !== undefined)\n        executed.scripts.push([",
-    "replace": "      if (value === \"\")\n        executed.scripts.push([",
+    "find": "      if (invokedName(argv) !== invokedName(argvOf(node))) executed",
+    "replace": "      if (argv.length < 0) executed",
     "expect_red": ["TST-3765"],
     "runner": "core:command-policy",
     "promise": "PRM-1529",
     "aim": "a command name held in a variable is not looked up",
     "why": "a dangerous command runs without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "piped-text-in-variable-unread",
+    "file": "src/policy/command-policy.ts",
+    "find": "unescapeDoubleQuoted(child.text) : literal(child, bound);",
+    "replace": "unescapeDoubleQuoted(child.text) : child.text;",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "text held in a variable is not looked up when it is piped to a shell",
+    "why": "a dangerous command runs without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "piped-shell-in-variable-unread",
+    "file": "src/policy/command-policy.ts",
+    "find": "readingOf(wordsOf(node, bound))",
+    "replace": "readingOf(wordsOf(node, NOTHING_BOUND))",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "a shell named by a variable is not seen as reading the pipe",
+    "why": "a dangerous command runs without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "variable-growth-unbounded",
+    "file": "src/policy/command-policy.ts",
+    "find": "    budget.takeInput(value);\n",
+    "replace": "    if (value.length > 1 << 24) break;\n",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "variables built from each other grow past the byte budget",
+    "why": "one short command can fill the server's memory",
     "by": "hand, 2026-12-25"
   }
 ]

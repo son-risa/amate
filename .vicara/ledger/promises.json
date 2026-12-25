@@ -10595,8 +10595,8 @@
     "settings": []
   },
   "PRM-1529": {
-    "name": "Under the default policy, the commands the two tests list need approval: a dangerous command written out in a pipe for a shell or another interpreter to read, or in a here-string for a shell; a download piped into an interpreter; and rm held in a simple variable. The listed pipelines include ones where a stage is negated, stands in a group, a loop or a conditional, or has another stage in between. The harmless pipelines the tests list, such as ones that only count, sort or print, are allowed",
-    "ja": "既定の方針では、2 つの試験に並べた命令は承認が要る。シェルやほかの実行役に読ませるためにパイプへ直に書いた危ない命令、シェルに読ませるために here-string へ直に書いた危ない命令、取ってきた物を実行役へ流すパイプ、単純な変数に入れた rm である。並べたパイプには、段が否定つきの物、まとまり・繰り返し・条件の中にある物、間に別の段を挟んだ物を含む。数える・並べる・表示するだけなど、試験に並べた害の無いパイプは通す",
+    "name": "Under the default policy, the commands the three tests list need approval: a dangerous command written out in a pipe for a shell or another interpreter to read, or in a here-string for a shell; a download piped into an interpreter; and the same commands when the shell, the command name or the text is held in a variable the command itself sets. The listed pipelines include ones where a stage is negated, stands in a group, a loop or a conditional, or has another stage in between. The harmless pipelines the tests list, such as ones that only count, sort or print, are allowed",
+    "ja": "既定の方針では、3 つの試験に並べた命令は承認が要る。シェルやほかの実行役に読ませるためにパイプへ直に書いた危ない命令、シェルに読ませるために here-string へ直に書いた危ない命令、取ってきた物を実行役へ流すパイプ、同じ命令の中で決めた変数にシェル・命令の名・文を入れて使う形である。並べたパイプには、段が否定つきの物、まとまり・繰り返し・条件の中にある物、間に別の段を挟んだ物を含む。数える・並べる・表示するだけなど、試験に並べた害の無いパイプは通す",
     "requirement": "REQ-52",
     "origin": "amate",
     "state": "current",

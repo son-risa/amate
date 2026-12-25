@@ -381,19 +381,34 @@ function render(node: Node): string {
   return out + sourceBetween(node, at, node.endIndex);
 }
 
-function doubleQuotedText(node: Node): string {
+type BoundText = ReadonlyMap<number, string>;
+
+function heredocText(body: Node, bound: BoundText): string {
+  let out = "";
+  let at = 0;
+  for (const child of body.namedChildren) {
+    if (!child || !bound.has(child.id)) continue;
+    out += body.text.slice(at, child.startIndex - body.startIndex) + bound.get(child.id);
+    at = child.endIndex - body.startIndex;
+  }
+  return out + body.text.slice(at);
+}
+
+const NOTHING_BOUND: BoundText = new Map();
+
+function doubleQuotedText(node: Node, bound: BoundText): string {
   let out = "";
   let at = node.startIndex + 1;
   for (const child of node.namedChildren) {
     if (!child) continue;
     out += sourceBetween(node, at, child.startIndex);
-    out += child.type === "string_content" ? unescapeDoubleQuoted(child.text) : child.text;
+    out += child.type === "string_content" ? unescapeDoubleQuoted(child.text) : literal(child, bound);
     at = child.endIndex;
   }
   return out + sourceBetween(node, at, node.endIndex - 1);
 }
 
-function literal(node: Node): string {
+function literal(node: Node, bound = NOTHING_BOUND): string {
   switch (node.type) {
     case "word":
       return unescape(node.text);
@@ -402,11 +417,11 @@ function literal(node: Node): string {
     case "ansi_c_string":
       return decodeAnsiC(node.text.slice(2, -1));
     case "string":
-      return doubleQuotedText(node);
+      return doubleQuotedText(node, bound);
     case "concatenation":
-      return node.children.map((child) => (child ? literal(child) : "")).join("");
+      return node.children.map((child) => (child ? literal(child, bound) : "")).join("");
   }
-  return node.text;
+  return bound.get(node.id) ?? node.text;
 }
 
 function variableName(node: Node): string | undefined {
@@ -415,6 +430,38 @@ function variableName(node: Node): string | undefined {
   if (node.type === "string") return variableName(only);
   const expansion = node.type === "simple_expansion" || node.type === "expansion";
   return expansion && only.type === "variable_name" ? only.text : undefined;
+}
+
+function takesEffectAt(node: Node): number {
+  return node.type === "variable_assignment" && node.parent?.type === "command" ? node.parent.endIndex : node.endIndex;
+}
+
+function boundVariables(root: Node): BoundText {
+  const budget = new ScanBudget();
+  const values = new Map<string, string>();
+  const bound = new Map<number, string>();
+  const assigns = (node: Node) => Number(node.type === "variable_assignment");
+  const nodes = root
+    .descendantsOfType(["variable_assignment", "simple_expansion", "expansion"])
+    .filter((node) => node !== null)
+    .sort((a, b) => takesEffectAt(a) - takesEffectAt(b) || assigns(a) - assigns(b));
+  for (const node of nodes) {
+    if (assigns(node)) {
+      const name = node.childForFieldName("name")?.text;
+      const value = node.childForFieldName("value");
+      if (name && value) values.set(name, literal(value, bound));
+      continue;
+    }
+    const value = values.get(variableName(node) ?? "");
+    if (value === undefined) continue;
+    budget.takeInput(value);
+    bound.set(node.id, value);
+  }
+  return bound;
+}
+
+function quoted(word: string): string {
+  return bareWord(word) ?? `'${word.replaceAll("'", `'\\''`)}'`;
 }
 
 function commandWords(command: Node): Node[][] {
@@ -430,19 +477,22 @@ function commandWords(command: Node): Node[][] {
   return words;
 }
 
-function argvOf(command: Node): string[] {
-  const words = commandWords(command).map((group) => group.map(literal).join(""));
+function argvOf(command: Node, bound = NOTHING_BOUND): string[] {
+  const words = commandWords(command).flatMap((group) => {
+    const word = group.map((node) => literal(node, bound)).join("");
+    return group.length === 1 && bound.has(group[0]!.id) ? word.split(/\s+/).filter(Boolean) : [word];
+  });
   return words.map((word, index) => (index === 0 ? word.trimStart() : word));
 }
 
-function wordsOf(command: Node): string[] {
+function wordsOf(command: Node, bound: BoundText): string[] {
   const assignments = command.namedChildren
     .filter((child): child is Node => child?.type === "variable_assignment")
     .map((assignment) => {
       const value = assignment.childForFieldName("value");
-      return `${assignment.childForFieldName("name")?.text ?? ""}=${value ? literal(value) : ""}`;
+      return `${assignment.childForFieldName("name")?.text ?? ""}=${value ? literal(value, bound) : ""}`;
     });
-  return [...assignments, ...argvOf(command)];
+  return [...assignments, ...argvOf(command, bound)];
 }
 
 function executableName(word: string): string {
@@ -635,13 +685,13 @@ function executedPayloads(root: Node): Executed {
     sweeps: [],
     substitutedFetches: [],
   };
-  const variables = new Map<string, string>();
+  const bound = boundVariables(root);
   const readings = new Map<number, number>();
   const reading = (node: Node | null): number => {
     if (!node) return 0;
     const known = readings.get(node.id);
     if (known !== undefined) return known;
-    let found = node.type === "command" ? readingOf(wordsOf(node)) : 0;
+    let found = node.type === "command" ? readingOf(wordsOf(node, bound)) : 0;
     for (const [i, statement] of statementsOf(node).entries()) {
       const leads = i === 0 && !BRANCHING_STATEMENTS.has(node.type);
       found |= leads ? reading(statement) : reading(statement) & ~LEADS_WITH_INTERPRETER;
@@ -672,7 +722,7 @@ function executedPayloads(root: Node): Executed {
       piped.set(node.id, seen | fresh);
       for (const statement of statementsOf(node).reverse()) stages.push(statement);
       if (node.type !== "command") continue;
-      const words = wordsOf(node);
+      const words = wordsOf(node, bound);
       const payload = literalProducerPayload(words);
       const fetched = fetchedProgram(words);
       if (payload) feed(payload, fresh);
@@ -684,35 +734,23 @@ function executedPayloads(root: Node): Executed {
   const pending = [{ node: root, runsSubstitutions: false, substituted: false }];
   for (let next = pending.pop(); next; next = pending.pop()) {
     const { node, runsSubstitutions, substituted } = next;
-    if (node.type === "variable_assignment") {
-      const value = node.childForFieldName("value");
-      const name = node.childForFieldName("name")?.text;
-      const words = value ? literal(value).trim() : "";
-      if (name && words && words.split(/\s+/).every(bareWord)) variables.set(name, words);
-    }
-    if (node.type === "declaration_command") executed.scripts.push(...environmentProgramPayloads(wordsOf(node)));
+    if (node.type === "declaration_command") executed.scripts.push(...environmentProgramPayloads(wordsOf(node, bound)));
     if (node.type === "command") {
-      const words = commandWords(node);
-      const argv = argvOf(node);
-      const command = wordsOf(node);
+      const argv = argvOf(node, bound);
+      const command = wordsOf(node, bound);
       executed.commands.push(command);
       const fetched = substituted ? fetchedProgram(command) : undefined;
       if (fetched) executed.substitutedFetches.push(fetched);
       executed.interpreter.push(...scriptInterpreterPayloads(argv));
       executed.scripts.push(...shellPayloads(argv));
       executed.code.push(...sqlClientPayloads(innermost(argv)));
-      const position = argv.length - innermost(argv).length;
-      const word = words[position];
-      const variable = word?.length === 1 ? variableName(word[0]!) : undefined;
-      const value = variable === undefined ? undefined : variables.get(variable);
-      if (value !== undefined)
-        executed.scripts.push([...argv.slice(0, position), value, ...argv.slice(position + 1)].join(" "));
+      if (invokedName(argv) !== invokedName(argvOf(node))) executed.scripts.push(argv.map(quoted).join(" "));
       const herestring = node.namedChildren.find((child) => child?.type === "herestring_redirect")?.lastNamedChild;
-      if (herestring) feedInterpreter(literal(herestring), reading(node));
+      if (herestring) feedInterpreter(literal(herestring, bound), reading(node));
     }
     for (const redirect of node.type === "redirected_statement" ? node.childrenForFieldName("redirect") : []) {
       const body = redirect?.namedChildren.find((child) => child?.type === "heredoc_body");
-      if (body) feedInterpreter(body.text, heredocReaders(node, redirect!));
+      if (body) feedInterpreter(heredocText(body, bound), heredocReaders(node, redirect!));
     }
     if (node.type === "pipeline") {
       const stages = node.namedChildren;
