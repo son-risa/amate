@@ -589,6 +589,27 @@ jobs:
       - name: Count the requirement rows nothing covers, into the summary
         continue-on-error: true
         run: node .generated/req-tools/links.ts --config deploy/layers/amate/six-lists/links/links.json --root . >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail when more tests are left without a promise or a reason than their caps allow
+        run: |
+          links=deploy/layers/amate/six-lists/links
+          node "$links/drift-input.ts"
+          failed=0
+          for config in drift drift-upstream; do
+            rc=0
+            node .generated/req-tools/drift.ts --config "$links/$config.json" --root . --ledger .generated/drift-input \
+              --new-out "$RUNNER_TEMP/$config.md" > "$RUNNER_TEMP/$config.txt" 2>&1 || rc=$?
+            cat "$RUNNER_TEMP/$config.txt"
+            printf '```text\n%s\n```\n' "$(cat "$RUNNER_TEMP/$config.txt")" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$rc" != 0 ]; then
+              failed=1
+              echo "Red: $config.json"
+            fi
+          done
+          if [ "$failed" = 1 ]; then
+            echo "Tests in the files this change touches that no promise names:"
+            git diff --name-only HEAD^1 HEAD | grep -hFf - .generated/drift-input/unbound-*.txt || true
+          fi
+          exit "$failed"
       - name: Fail when changed code left its promise as it was, unless the change brings in upstream commits
         run: |
           rc=0

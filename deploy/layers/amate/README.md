@@ -676,6 +676,23 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | コードを変えたのに約束がそのままの変更は、GitHub の自動の検査で赤になる。上流の commit を取り込む変更では、一覧に並べるだけにする。見る道具そのものが落ちたときは、どちらの変更でも赤になる | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | ci-stale-promise-listed-for-all, ci-stale-promise-blocks-upstream, ci-stale-promise-crash-passes |
 | 外から届いた会話の求めが、自分の文に「システムが書いた」という印を付けても、印は外す。求めは受け付け、見せる文はそのまま残す | `test/turns-body-guard.test.ts` | outside-turn-keeps-system-mark |
 | サインインの受付は、NODE_ENV の production の前後に空白や改行が付いていても、本番として扱う。そのため、発行元や戻り先の住所が http のままなら、起動を断る | `plugins/auth/test/config.test.ts` | spaced-production-not-production |
+| TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | unnamed-tests-past-cap-pass, unnamed-upstream-tests-uncounted |
+
+## Tests no promise names
+
+Every pull request counts the tests that no promise names by their title, also in a file that a promise names as a whole. Tests that came from upstream and tests AMATE added are counted apart; a test AMATE adds to an upstream file counts as AMATE's. The caps are `unboundMax.tests` in `six-lists/links/drift.json` (AMATE) and `six-lists/links/drift-upstream.json` (upstream). A count over its cap turns the required check `Layer gates (amate)` red, also in a pull request that brings in upstream commits.
+
+To make it green again, tie each new test to a promise in `.vicara/ledger/tests.json`, or give the reason it needs none in `six-lists/links/unbound.json`:
+
+```json
+{ "tests": { "test/example.test.ts::the test's title": "why no promise names it" } }
+```
+
+A key that ends in `::` covers the whole file. Lower the cap when the count goes down; never raise it.
+
+A `tests/test_*.sh` file that no promise names counts as one test.
+
+Not counted: tests in other languages, a new case inside a shell test file that a promise names, skipped tests, tests declared through a helper that `drift-input.ts` does not list in `DECLARES`, a title that is only a variable when its file has other titles, a title that contains the name another row of the same file matches by part, and a second test with the same title in one file.
 
 ## Machine requirements a runner names
 
