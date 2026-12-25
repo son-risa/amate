@@ -2176,20 +2176,20 @@
       - 検査 TST-3990 `cli/test/aws-public-paths.test.ts` `the egress proxy may sit behind its own load balancer while other private services may not`
     - PRM-1603 ほかの配備と共有しない負荷分散器では、AWS の道の点検は、qm:operator-managed の印が付いた規則とその行き先を外して見る。その印の無い余分な規則や、印の付いた規則の行き先でない余分な行き先の組があれば失敗する（上流）—— 変異 1 本
       - 検査 TST-3991 `cli/test/aws-public-paths.test.ts` `routing leaves out only listener rules tagged as operator-managed`
-    - PRM-1604 CLI の配備の鍵は、置き場所が無ければ作り、作業が終わるか失敗すると無くなる。ほかのプロセスが持つ鍵を求めたプロセスは、そのプロセスが放した後に鍵を得る（上流）—— 変異 3 本
+    - PRM-1604 CLI の配備の鍵は、置き場所が無ければ作り、作業が終わるか失敗すると無くなる。ほかのプロセスが持つ鍵を求めたプロセスは、待っているあいだにそのプロセスが放せば、鍵を得る（上流）—— 変異 3 本
       - 検査 TST-3992 `cli/test/state.test.ts` `the deployment lock creates its directory, runs the operation, and releases`
       - 検査 TST-3993 `cli/test/state.test.ts` `the deployment lock is released when the operation throws`
       - 検査 TST-3994 `cli/test/state.test.ts` `the deployment lock waits for a holder that releases normally`
-    - PRM-1605 配備の鍵に、持ち主のプロセスの番号が書かれていないとき、CLI は数秒のあいだはその鍵に触れず、その後で引き取る（上流）—— 変異 2 本
+    - PRM-1605 配備の鍵の中の、持ち主を書いたファイルに、プロセスの番号が無いとき、CLI は数秒のあいだはその鍵に触れず、その後で引き取る（上流）—— 変異 2 本
       - 検査 TST-3995 `cli/test/state.test.ts` `the deployment lock waits for an owner without a PID and reclaims it once it is stale`
-    - PRM-1606 配備の鍵の持ち主を読めないとき、またはそのプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる（上流）—— 変異 2 本
+    - PRM-1606 配備の鍵の持ち主を書いたファイルが見つからないとき、またはそのプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる（上流）—— 変異 2 本
       - 検査 TST-3996 `cli/test/state.test.ts` `the deployment lock keeps waiting when an owner disappears during the probe`
       - 検査 TST-3997 `cli/test/state.test.ts` `the deployment lock keeps a lock whose owner cannot be probed`
     - PRM-1607 CLI が古い鍵の持ち主を確かめているあいだに、別のプロセスがその鍵を取り直したとき、CLI は新しい持ち主の鍵を消さない（上流）—— 変異 1 本
       - 検査 TST-3998 `cli/test/state.test.ts` `the deployment lock stale recovery preserves a replacement owner`
-    - PRM-1608 Render では、qm up が動いているあいだ、同じ場所からの qm down は、鍵が古くても、ほかの作業が鍵を持っているというエラーで止まる。qm up のプロセスが強制終了された後は、qm down が鍵を得る（上流）—— 変異 2 本
+    - PRM-1608 Render では、待っても qm up が動き続けているとき、同じ場所からの qm down は、鍵が古くても、ほかの作業が鍵を持っているというエラーで止まる。qm up のプロセスが強制終了された後は、qm down が鍵を得る（上流）—— 変異 2 本
       - 検査 TST-3999 `cli/test/state.test.ts` `Render protects a live owner and recovers its lock after SIGKILL`
-    - PRM-1609 Render では、qm down は MinIO のサービスを休止し、サービスも Postgres も消さない。次の qm up の後は、本体と MinIO がどちらも動いている（上流）—— 変異 3 本
+    - PRM-1609 Render では、--purge を付けない qm down は MinIO のサービスを休止し、サービスも Postgres も消さない。次の qm up の後は、本体と MinIO がどちらも動いている（上流）—— 変異 3 本
       - 検査 TST-4000 `cli/test/render-ops.test.ts` `Render stops services and resumes them while retaining database and disk`
     - PRM-1610 Render では、この配備のプロジェクトの外にある公開アプリは qm down を妨げず、qm down はそのアプリのサービスへの求めを送らない（上流）—— 変異 1 本
       - 検査 TST-4001 `cli/test/render-ops.test.ts` `Render shutdown ignores app services outside the saved project`
@@ -2211,7 +2211,7 @@
       - 検査 TST-4008 `cli/test/infra-task-definitions.test.ts` `infra delete-task-definitions surfaces per-revision deletion failures`
     - PRM-1619 手元の資格情報の AWS の口座が構成の口座と違うとき、qm infra delete-task-definitions は、一覧を読むことも何かを変えることもせずに止まる（上流）—— 変異 1 本
       - 検査 TST-4009 `cli/test/infra-task-definitions.test.ts` `infra delete-task-definitions checks the exact AWS account before listing or mutating`
-    - PRM-1620 構成と同じ名のタスク定義の版に、別の配備の札が付いているとき、qm infra delete-task-definitions は、どの版も消さずに止まる（上流）—— 変異 1 本
+    - PRM-1620 構成と同じ名のタスク定義の版に、別の配備の札が付いているとき、qm infra delete-task-definitions は、その名の版をどれも消さずに止まる（上流）—— 変異 1 本
       - 検査 TST-4010 `cli/test/infra-task-definitions.test.ts` `infra delete-task-definitions refuses foreign exact-name families before mutation`
   - **REQ-154 使われ方の計測（画面と AI の使われ方を、PostHog に送って数える）**（上流）
     - 面: `env:WEB_UI_ANALYTICS`

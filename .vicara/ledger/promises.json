@@ -11297,8 +11297,8 @@
     "settings": []
   },
   "PRM-1604": {
-    "name": "The CLI's deployment lock creates its folder when it is missing, and is gone once the operation ends or fails. A process that asks for a lock another process holds gets it after that process has released it",
-    "ja": "CLI の配備の鍵は、置き場所が無ければ作り、作業が終わるか失敗すると無くなる。ほかのプロセスが持つ鍵を求めたプロセスは、そのプロセスが放した後に鍵を得る",
+    "name": "The CLI's deployment lock creates its folder when it is missing, and is gone once the operation ends or fails. A process that asks for a lock another process holds gets it when that process releases it within the wait",
+    "ja": "CLI の配備の鍵は、置き場所が無ければ作り、作業が終わるか失敗すると無くなる。ほかのプロセスが持つ鍵を求めたプロセスは、待っているあいだにそのプロセスが放せば、鍵を得る",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11306,8 +11306,8 @@
     "settings": []
   },
   "PRM-1605": {
-    "name": "When a deployment lock does not say which process holds it, the CLI leaves the lock alone for a few seconds, then takes it over",
-    "ja": "配備の鍵に、持ち主のプロセスの番号が書かれていないとき、CLI は数秒のあいだはその鍵に触れず、その後で引き取る",
+    "name": "When the owner file in a deployment lock holds no process number, the CLI leaves the lock alone for a few seconds, then takes it over",
+    "ja": "配備の鍵の中の、持ち主を書いたファイルに、プロセスの番号が無いとき、CLI は数秒のあいだはその鍵に触れず、その後で引き取る",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11315,8 +11315,8 @@
     "settings": []
   },
   "PRM-1606": {
-    "name": "When the CLI cannot read who holds a deployment lock, or the system does not allow it to ask about that process, it leaves the lock in place and stops with an error saying that another operation holds it",
-    "ja": "配備の鍵の持ち主を読めないとき、またはそのプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる",
+    "name": "When the file that names the holder of a deployment lock cannot be found, or the system does not allow the CLI to ask about that process, the CLI leaves the lock in place and stops with an error saying that another operation holds it",
+    "ja": "配備の鍵の持ち主を書いたファイルが見つからないとき、またはそのプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11333,8 +11333,8 @@
     "settings": []
   },
   "PRM-1608": {
-    "name": "On Render, while qm up runs, qm down from the same folder stops with an error saying that another operation holds the lock, even when the lock is old. After the process running qm up is killed, qm down gets the lock",
-    "ja": "Render では、qm up が動いているあいだ、同じ場所からの qm down は、鍵が古くても、ほかの作業が鍵を持っているというエラーで止まる。qm up のプロセスが強制終了された後は、qm down が鍵を得る",
+    "name": "On Render, when qm up is still running after the wait, qm down from the same folder stops with an error saying that another operation holds the lock, even when the lock is old. After the process running qm up is killed, qm down gets the lock",
+    "ja": "Render では、待っても qm up が動き続けているとき、同じ場所からの qm down は、鍵が古くても、ほかの作業が鍵を持っているというエラーで止まる。qm up のプロセスが強制終了された後は、qm down が鍵を得る",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11342,8 +11342,8 @@
     "settings": []
   },
   "PRM-1609": {
-    "name": "On Render, qm down suspends the MinIO service and deletes neither a service nor Postgres. The next qm up leaves core and MinIO running",
-    "ja": "Render では、qm down は MinIO のサービスを休止し、サービスも Postgres も消さない。次の qm up の後は、本体と MinIO がどちらも動いている",
+    "name": "On Render, qm down without --purge suspends the MinIO service and deletes neither a service nor Postgres. The next qm up leaves core and MinIO running",
+    "ja": "Render では、--purge を付けない qm down は MinIO のサービスを休止し、サービスも Postgres も消さない。次の qm up の後は、本体と MinIO がどちらも動いている",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11441,8 +11441,8 @@
     "settings": []
   },
   "PRM-1620": {
-    "name": "When a task definition revision with a configured name is tagged for another deployment, qm infra delete-task-definitions stops before it removes any revision",
-    "ja": "構成と同じ名のタスク定義の版に、別の配備の札が付いているとき、qm infra delete-task-definitions は、どの版も消さずに止まる",
+    "name": "When a task definition revision with a configured name is tagged for another deployment, qm infra delete-task-definitions stops without removing any revision of that name",
+    "ja": "構成と同じ名のタスク定義の版に、別の配備の札が付いているとき、qm infra delete-task-definitions は、その名の版をどれも消さずに止まる",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
