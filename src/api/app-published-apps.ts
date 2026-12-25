@@ -98,8 +98,8 @@ export function createAppMethods(
     deploy(input) {
       return deps.deploy.deploy(input);
     },
-    redeploy(id, input) {
-      return deps.deploy.redeploy(id, input);
+    redeploy(id, input, actor) {
+      return deps.deploy.redeploy(id, input, actor);
     },
     listApps() {
       return deps.deploy.listApps();
@@ -249,7 +249,7 @@ export function createAppMethods(
       return callerGitPermissions(tenant, publishedApps, viewer);
     },
     rollbackApp(id, version, actor) {
-      return deps.deploy.rollbackApp(id, version, actor ? { actor } : undefined);
+      return deps.deploy.rollbackApp(id, version, actor);
     },
     canManageApp(idOrName, caller, actingScopeId) {
       return deps.deploy.canManageApp(idOrName, caller, actingScopeId);
@@ -257,23 +257,23 @@ export function createAppMethods(
     archiveApp(id) {
       return deps.deploy.archiveApp(id);
     },
-    restoreApp(id, actorId) {
-      return deps.deploy.restoreApp(id, actorId);
+    restoreApp(id, actorId, impersonatedBy) {
+      return deps.deploy.restoreApp(id, actorId, impersonatedBy);
     },
-    renameApp(id, name) {
-      return deps.deploy.renameApp(id, name);
+    renameApp(id, name, actor) {
+      return deps.deploy.renameApp(id, name, actor);
     },
-    setAppDisplayName(id, displayName) {
-      return deps.deploy.setAppDisplayName(id, displayName);
+    setAppDisplayName(id, displayName, actor) {
+      return deps.deploy.setAppDisplayName(id, displayName, actor);
     },
     setAppIcon(id, icon, actorId) {
       return deps.deploy.setAppIcon(id, icon, actorId);
     },
-    setAppAlwaysOn(id, alwaysOn) {
-      return deps.deploy.setAppAlwaysOn(id, alwaysOn);
+    setAppAlwaysOn(id, alwaysOn, actor) {
+      return deps.deploy.setAppAlwaysOn(id, alwaysOn, actor);
     },
-    setAppEmbedAncestors(id, embedAncestors) {
-      return deps.deploy.setAppEmbedAncestors(id, embedAncestors);
+    setAppEmbedAncestors(id, embedAncestors, actor) {
+      return deps.deploy.setAppEmbedAncestors(id, embedAncestors, actor);
     },
     setAppThumbnail(id, thumbnail, actor) {
       return deps.deploy.setAppThumbnail(id, thumbnail, actor);

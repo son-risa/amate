@@ -4,7 +4,7 @@ import { loopRoutes, type LoopServiceDeps } from "../src/api/routes/loops.ts";
 import { decideShip } from "../src/loops/ship-gate.ts";
 import { findRoute } from "../src/api/routes/route.ts";
 import type { ApiCtx, Route } from "../src/api/routes/route.ts";
-import { scopeId, type PendingApprovalRecord, type TurnRequest } from "../src/types.ts";
+import { scopeId, type PendingApprovalRecord, type TurnRequest, type TurnResult } from "../src/types.ts";
 import { createLoopFireService } from "../src/loops/loop-fire.ts";
 import { createIdempotencyStore } from "../src/idempotency/idempotency-store.ts";
 import type { Loop, ShipGrant } from "../src/loops/types.ts";
@@ -810,18 +810,57 @@ test("re-enabling an archived loop raises an approval card and applies once appr
   assert.equal((revived.body as { loop: Loop }).loop.state, "enabled");
 });
 
-test("deleting a loop and firing it by hand each leave an audit row naming who did it", async () => {
-  const deps = {
-    ...loopServices(),
-    fire: { fire: async () => ({}) } as unknown as LoopServiceDeps["fire"],
-  };
-  const created = await call(deps, "POST", "/v1/loops", {
-    name: "audited",
-    playbook: "do the thing",
-    successCondition: "it is done",
+const fireOver = (deps: LoopServiceDeps, run: (req: TurnRequest) => Promise<TurnResult>) =>
+  createLoopFireService({
+    loops: deps.store,
+    crons: deps.crons,
+    items: deps.items,
+    outputs: deps.outputs,
+    grants: deps.grants,
+    files: { listOwnedByScopes: async () => ({ files: [] }), open: async () => null },
+    trigger: {
+      managesScope: async () => false,
+      deliveries: { enqueue: async () => ({ id: "d1" }) } as never,
+      idempotency: createIdempotencyStore(testMap()),
+      identity: { refresh: async () => {}, classify: () => ({ type: "internal" as const }) } as never,
+      run,
+    },
   });
+
+test("every change to a loop leaves an audit row naming who did it", async () => {
+  const deps = loopServices();
+  let done = true;
+  deps.fire = fireOver(deps, async () => ({ status: "ok", reply: JSON.stringify({ done }), sessionId: "s1" }));
+  const created = await call(deps, "POST", "/v1/loops", { ...CREATE, name: "audited" });
   assert.equal(created.status, 200, JSON.stringify(created.body));
   const loopId = (created.body as { loop: Loop }).loop.id;
+  const change = async (method: string, path: string, body?: unknown) => {
+    const { status, body: answer } = await call(deps, method, `/v1/loops/${loopId}${path}`, body);
+    assert.equal(status, 200, JSON.stringify(answer));
+    return answer;
+  };
+  const { grant } = (await change("POST", "/grants", { shipAction: "open_pr" })) as { grant: ShipGrant };
+  await change("DELETE", `/grants/${grant.id}`);
+  await change("POST", "/autopilot", { enabled: true });
+  await change("POST", "/autopilot", { enabled: false });
+  const ready = async (sourceKey: string) => {
+    const { item } = await deps.items.enqueue({ loopId, sourceKey });
+    const attemptId = (await deps.items.claim(item.id))!.claimToken!;
+    const draft = { loopId, itemId: item.id, attemptId, shipAction: "open_pr", title: sourceKey };
+    const { id } = await deps.outputs.capture({ ...draft, capturedBy: "ledger" });
+    await deps.outputs.promoteAttempt(item.id, attemptId);
+    await deps.items.markReady(item.id, [id], attemptId);
+    return id;
+  };
+  const [shipped, unfinished, returned] = [await ready("a"), await ready("b"), await ready("c")];
+  assert.equal((await deps.fire.shipOutput(loopId, shipped, "alice"))?.state, "shipped");
+  await change("POST", `/outputs/${shipped}/decide`, { decision: "ship" });
+  done = false;
+  const failed = await call(deps, "POST", `/v1/loops/${loopId}/outputs/${unfinished}/decide`, { decision: "ship" });
+  assert.equal(failed.status, 502, JSON.stringify(failed.body));
+  await change("POST", `/outputs/${unfinished}/decide`, { decision: "ship" });
+  await change("POST", `/outputs/${returned}/decide`, { decision: "return", note: "again" });
+  await change("PATCH", "", { state: "paused" });
 
   const fired = await call(deps, "POST", `/v1/loops/${loopId}/fire`);
   assert.equal(fired.status, 200, JSON.stringify(fired.body));
@@ -829,13 +868,34 @@ test("deleting a loop and firing it by hand each leave an audit row naming who d
   const deleted = await call(deps, "DELETE", `/v1/loops/${loopId}`);
   assert.equal(deleted.status, 200, JSON.stringify(deleted.body));
 
-  const rows = (await auditLog.events(tenant)).filter((e) => e.resource === loopId);
+  const rows = (await auditLog.events(tenant)).filter((e) => [loopId, grant.id].includes(e.resource));
   assert.deepEqual(
     rows.map((e) => e.action),
-    ["loop_fire", "loop_delete"],
+    [
+      "loop_create",
+      "ship_grant_create",
+      "ship_grant_revoke",
+      "loop_autopilot",
+      "loop_autopilot",
+      "loop_output_decide",
+      "loop_output_decide",
+      "loop_output_decide",
+      "loop_update",
+      "loop_fire",
+      "loop_delete",
+    ],
     "the delete row is written before the loop and its grants, items and outputs are gone",
   );
   assert.deepEqual([...new Set(rows.map((e) => e.principalId))], ["josh"], "the row names the actor");
+  assert.deepEqual(
+    rows.filter((e) => e.action === "loop_output_decide").map((e) => JSON.parse(e.detail!)),
+    [
+      { outputId: unfinished, decision: "unconfirmed" },
+      { outputId: unfinished, decision: "shipped" },
+      { outputId: returned, decision: "returned" },
+    ],
+    "pressing ship on an output someone already shipped changes nothing and leaves no row",
+  );
 });
 
 test("a bound loop's config and manual fires need only its owner", async () => {
@@ -953,23 +1013,9 @@ test("only a live human can create a loop with an escalation destination", async
 test("a scheduled loop a Slack bot's turn creates fires as the bot's work", async () => {
   const deps = loopServices();
   const turns: TurnRequest[] = [];
-  const fire = createLoopFireService({
-    loops: deps.store,
-    crons: deps.crons,
-    items: deps.items,
-    outputs: deps.outputs,
-    grants: deps.grants,
-    files: { listOwnedByScopes: async () => ({ files: [] }), open: async () => null },
-    trigger: {
-      managesScope: async () => false,
-      deliveries: { enqueue: async () => ({ id: "d1" }) } as never,
-      idempotency: createIdempotencyStore(testMap()),
-      identity: { refresh: async () => {}, classify: () => ({ type: "internal" as const }) } as never,
-      run: async (req) => {
-        turns.push(req);
-        return { status: "ok", reply: "done", sessionId: `s${turns.length}` };
-      },
-    },
+  const fire = fireOver(deps, async (req) => {
+    turns.push(req);
+    return { status: "ok", reply: "done", sessionId: `s${turns.length}` };
   });
   const fireAs = async (actor: string, botActor: boolean) => {
     const out = await call(

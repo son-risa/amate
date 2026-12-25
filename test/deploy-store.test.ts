@@ -109,7 +109,7 @@ test("a provider without applyBundle receives durable Git contents after a push"
   });
   const work = mkdtempSync(join(tmpdir(), "from-commit-apply-work-"));
   pushCommit((await deploy.gitRepoPath(d.id))!, work, "v2");
-  await deploy.pushGit(d.id, async () => ({ result: true, ok: true }));
+  await deploy.pushGit(d.id, async () => ({ result: true, ok: true }), "U1");
   assert.deepEqual(applied, ["v1", "v2"]);
 });
 

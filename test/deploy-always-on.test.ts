@@ -86,13 +86,13 @@ for (const operation of ["redeploy", "rollback"] as const) {
         },
       });
       const d = await deploy.deploy({ ...owner, entrypoint: "first", files: [], alwaysOn: initial });
-      await deploy.redeploy(d.id, { entrypoint: "second", files: [] });
+      await deploy.redeploy(d.id, { entrypoint: "second", files: [] }, "U1");
       const accepted = (await deployStore.get(d.id))!;
       reject = true;
       await assert.rejects(
         operation === "redeploy"
-          ? deploy.redeploy(d.id, { entrypoint: "third", files: [], alwaysOn: !initial })
-          : deploy.rollbackApp(d.id, 1, { alwaysOn: !initial }),
+          ? deploy.redeploy(d.id, { entrypoint: "third", files: [], alwaysOn: !initial }, "U1")
+          : deploy.rollbackApp(d.id, 1, "U1", { alwaysOn: !initial }),
         /publication failed/,
       );
       assert.equal(seen.at(-1), !initial);
@@ -100,7 +100,7 @@ for (const operation of ["redeploy", "rollback"] as const) {
       assert.equal(!!after.alwaysOn, initial);
       assert.equal(after.appliedVersion, accepted.appliedVersion);
       assert.deepEqual(after.endpoint, accepted.endpoint);
-      await deploy.setAppAlwaysOn(d.id, !initial);
+      await deploy.setAppAlwaysOn(d.id, !initial, "U1");
       assert.deepEqual(toggled, [!initial]);
       assert.equal((await deployStore.get(d.id))!.alwaysOn, !initial);
     });
@@ -112,11 +112,11 @@ test("setAppAlwaysOn flips the flag on and off, and persists", async () => {
   const d = await deploy.deploy({ ...owner, entrypoint: "x", files: [] });
   assert.equal((await deployStore.get(d.id))!.alwaysOn, undefined);
 
-  const on = await deploy.setAppAlwaysOn(d.id, true);
+  const on = await deploy.setAppAlwaysOn(d.id, true, "U1");
   assert.equal(on.alwaysOn, true);
   assert.equal((await deployStore.get(d.id))!.alwaysOn, true);
 
-  const off = await deploy.setAppAlwaysOn(d.id, false);
+  const off = await deploy.setAppAlwaysOn(d.id, false, "U1");
   assert.ok(!off.alwaysOn);
   assert.ok(!(await deployStore.get(d.id))!.alwaysOn);
 });
@@ -204,7 +204,7 @@ test("maintainApps re-ensures a live endpoint only for running always-on apps", 
   const { deploy } = ctx;
   await deploy.deploy({ ...owner, entrypoint: "x", files: [] });
   const warm = await deploy.deploy({ ...owner, entrypoint: "x", files: [] });
-  await deploy.setAppAlwaysOn(warm.id, true);
+  await deploy.setAppAlwaysOn(warm.id, true, "U1");
   const resolvesBefore = ctx.resolves;
 
   const warmed = await deploy.maintainApps();
@@ -216,7 +216,7 @@ test("maintainApps skips an app whose flag was turned off after it was claimed",
   const ctx = svc({ resolve: async () => null });
   const { deploy, deployStore } = ctx;
   const d = await deploy.deploy({ ...owner, entrypoint: "x", files: [] });
-  await deploy.setAppAlwaysOn(d.id, true);
+  await deploy.setAppAlwaysOn(d.id, true, "U1");
   const realList = deployStore.list.bind(deployStore);
   deployStore.list = async () => {
     const listed = await realList();
@@ -233,7 +233,7 @@ test("maintainApps relaunches when the platform has torn the app down", async ()
   const ctx = svc({ resolve: async () => null });
   const { deploy, deployStore } = ctx;
   const d = await deploy.deploy({ ...owner, entrypoint: "x", files: [] });
-  await deploy.setAppAlwaysOn(d.id, true);
+  await deploy.setAppAlwaysOn(d.id, true, "U1");
   const appliesBefore = ctx.applies;
 
   const warmed = await deploy.maintainApps();
@@ -275,13 +275,13 @@ test("always-on reaches the provider before persisting and retains the flag on f
     },
   });
   const d = await deploy.deploy({ ...owner, entrypoint: "x", files: [] });
-  await deploy.setAppAlwaysOn(d.id, true);
+  await deploy.setAppAlwaysOn(d.id, true, "U1");
   assert.deepEqual(seen, [true]);
   reject = true;
-  await assert.rejects(deploy.setAppAlwaysOn(d.id, false), /provider unavailable/);
+  await assert.rejects(deploy.setAppAlwaysOn(d.id, false, "U1"), /provider unavailable/);
   assert.equal((await deployStore.get(d.id))!.alwaysOn, true);
   await deploy.archiveApp(d.id);
-  await deploy.setAppAlwaysOn(d.id, false);
+  await deploy.setAppAlwaysOn(d.id, false, "U1");
   assert.equal((await deployStore.get(d.id))!.alwaysOn, false);
   assert.deepEqual(seen, [true]);
 });

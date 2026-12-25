@@ -10251,5 +10251,320 @@
     "operations": [],
     "settings": [],
     "closed": "検査の道具の性質"
+  },
+  "PRM-1490": {
+    "name": "An admin path in which an ordinary letter is written as a percent escape (/v1/admin/memor%79, /v1/%61dmin/grants tried) answers 404, while a scope id that has to be escaped still reaches its route and its permission check",
+    "ja": "管理者用の URL の文字を % の記号に書きかえて送っても、入口で 404 になる。ふつうの書き方の URL は、いつもの権限の確認を通る",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-131", "A-191"],
+    "settings": []
+  },
+  "PRM-1491": {
+    "name": "In a channel conversation wearing a persona, a member with no role on it gets 404 when putting it on, taking it off or swapping it, and a decision rule on that member's message does not swap it either; a person it is shared with can take it off, anyone can replace it once it is deleted, and a person can always take a persona off their own DM",
+    "ja": "チャンネルの会話が AI の人格（ペルソナ）を使っているとき、その人格を使う権利のない人は、それを付けることも、外すことも、別の人格に替えることもできない。共有された人は外せる。人格が消されたあとはだれでも替えられ、自分の DM ではいつでも外せる",
+    "requirement": "REQ-338",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-491"],
+    "settings": []
+  },
+  "PRM-1492": {
+    "name": "A message from someone who cannot use the persona a running turn wears does not join that turn and gets a run of its own, a message from someone who may read the persona joins it, and anyone in the conversation can still stop the turn",
+    "ja": "人格を使って AI が動いている途中に、その人格を使う権利のない人が送った言葉は、その仕事に混ざらない。止めることは、会話にいる人ならだれでもできる",
+    "requirement": "REQ-338",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-232"],
+    "settings": []
+  },
+  "PRM-1493": {
+    "name": "A key attached to a persona, as an environment value, as a file, or as an organization key lent to it, reaches a command run in a turn of the persona's owner or a writer, and never one run in a turn of someone who may only read the persona",
+    "ja": "人格に付けた鍵（パスワードのようなもの）は、人格の持ち主と、書きかえを許された人の仕事にだけ渡る。見るだけの人の仕事には渡らない",
+    "requirement": "REQ-340",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-489"],
+    "settings": []
+  },
+  "PRM-1494": {
+    "name": "A reply notice reaches a participant who is still a member, on their iPhone too, and the web notice does not reach one who is not in the group or who has been deactivated in the organization, also when the deactivation happened on another instance and the roster refresh window has passed",
+    "ja": "返事の Web の知らせは、いまグループにいない人と、会社で止められた人には届かない。いまもいる人には、iPhone にも届く",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1495": {
+    "name": "For a recorded set of commands under several policy setups, the command gate's decision is never looser than the recorded one",
+    "ja": "記録してある命令と設定の組み合わせでは、AI が打つ命令を止める決まりは、記録したときより、ゆるくならない",
+    "requirement": "REQ-52",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-578"]
+  },
+  "PRM-1496": {
+    "name": "With an assertion key set, the portal names itself in the code exchange with a signed ES256 assertion and does not send the shared secret; it retries with the secret only when the provider answers 401 or 400 invalid_client, and with partial settings or a key that is not P-256 it warns and uses the secret",
+    "ja": "入口の画面がサインインの係に名のるとき、鍵で署名した短い証明を使い、共有の合言葉は送らない。証明を断られたときだけ合言葉でやり直す",
+    "requirement": "REQ-109",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-448"],
+    "settings": ["S-256", "S-257"]
+  },
+  "PRM-1497": {
+    "name": "Every admin GET route carries the mark that refuses an agent in a shared room, is closed to the agent altogether, or is named in the test as carrying no private content",
+    "ja": "管理者用の「見る」ページはすべて、みんなの部屋にいる AI には中身を見せない印が付いているか、AI には全部閉じているか、個人の中身が無いページとして名前が挙がっている",
+    "requirement": "REQ-131",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-002"],
+    "settings": []
+  },
+  "PRM-1498": {
+    "name": "Filtering the audit log by a person's personal scope also finds rows recorded under the other ids that person signed in with",
+    "ja": "ある人の記録を監査で引くと、その人が別の名前（別のサインイン）で残した記録も出る",
+    "requirement": "REQ-61",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-008"],
+    "settings": []
+  },
+  "PRM-1499": {
+    "name": "The lockfile audit fails on an advisory of moderate severity or worse that is not accepted for that lockfile and not on a low one, fails on an accepted one once a fix is available, and on a report that carries an error or no vulnerabilities list",
+    "ja": "使っている部品に中くらい（moderate）以上の危険が見つかると、検査は赤になる。軽い危険（low）では赤にならない。例外にした危険も、直した版が出たら赤になる。検査が動かなかったときも通さない",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
+  },
+  "PRM-1500": {
+    "name": "The cookies cleared at sign-out include the one that lets an admin act as another person",
+    "ja": "サインアウトすると、管理者がほかの人になり代わる印も消える",
+    "requirement": "REQ-110",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-134", "A-465"],
+    "settings": []
+  },
+  "PRM-1501": {
+    "name": "On Linux, start-all.sh gives core the OpenAI key and the APNs key only from the systemd credential files; without them it clears an inherited or checked-out value, and it passes the APNs key only when both APNs ids are set",
+    "ja": "Linux の本番では、OpenAI と iPhone の知らせの鍵は、決まった秘密の置き場からだけ渡る。置き場に無ければ、周りに残った古い値も使わない。iPhone の鍵は、いっしょに使う 2 つの番号がそろったときだけ渡る",
+    "requirement": "REQ-30",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-266"]
+  },
+  "PRM-1503": {
+    "name": "The private-word count reads every file of the requirement lists and the ledger, finds a listed word in full width, split by an invisible character or written as a character reference, and stops instead of reporting zero when a directory, a file or the word list cannot be read properly",
+    "ja": "人の名などの出してはいけない語を数える道具は、全角や見えない文字で隠しても見つける。数えられないときは 0 と言わずに止まる",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
+  },
+  "PRM-1505": {
+    "name": "The export of the public requirements page fails and names the place when a private word stands in a row, a step, a key or a config value, also when written in full width or split by a tag, and otherwise keeps every row with its status and drops the internal marks",
+    "ja": "要件の公開ページは、出してはいけない語が 1 つでもあると作られず、どこにあるかを言う。無ければ、行と状態は全部残り、内部の印だけが消える",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
+  },
+  "PRM-1506": {
+    "name": "check-migration-drift.sh ends 0 when every recorded migration the tree still declares matches it, 1 when a checksum differs, and 3, never 0, when the database, the tree or the verdict could not be read",
+    "ja": "本番のデータベースに当てた変更と、これから出す版の変更がちがうと、入れかえの前の検査は赤になる。読めなかったときは「合っている」と言わない",
+    "requirement": "REQ-32",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
+  },
+  "PRM-1507": {
+    "name": "A database that received the fork's tables before upstream's later migrations ends with the same tables, permissions and policies as one built fresh",
+    "ja": "うちで足した表は、先にあった本番のデータベースでも、新しく作ったデータベースでも、同じ形になる",
+    "requirement": "REQ-32",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "no_target": "製品のコードの 1 行を替えて、この約束の理由で赤にする壊し方が見つかっていない。赤にできるのは、移行の file を足したときと、試験の中の並べ方を替えたときだけ"
+  },
+  "PRM-1508": {
+    "name": "The front sends each new request to the current target, lets a request already running finish on the side it started, and passes headers and bodies whole",
+    "ja": "新しい版に切りかえても、使っている途中のやりとりは切れず、最後まで元の側で続く。新しいやりとりは新しい側へ行く",
+    "requirement": "REQ-198",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1509": {
+    "name": "While a swap holds the front, a request waits until the target answers its health check and then goes through; past the hold it gets a 503 page that says it will reload itself, and with no target at all it gets 503",
+    "ja": "入れかえの間に来た人は、新しい側の用意ができるまで待ってからつながる。待っても用意できなければ、自動で開き直すと書いたページが出る。つなぐ先が決まっていないときは 503 になる",
+    "requirement": "REQ-198",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1510": {
+    "name": "Slot a and slot b get different ports and neither takes the public front port; core of a slot is told its ports, the shared data directory and its own deployment id, and a slot is not installed without that shared directory",
+    "ja": "本番の 2 つの置き場は、同じ番号の口を取り合わず、入口の口も取らない。それぞれに、自分の口の番号と名前と、共用のデータの置き場が伝わる。共用の置き場が無ければ、置き場は作られない",
+    "requirement": "REQ-198",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-283", "S-642"]
+  },
+  "PRM-1511": {
+    "name": "Stopping a slot disables its job so a login does not start it, the launcher waits for core's own exit before killing it, and the front target takes only a port number from 1 to 65535",
+    "ja": "止めた側の置き場は、機械に入り直しても勝手に動き出さない。止めるときは、中の仕事が自分で終わるのを待つ。入口の向け先には、口の番号しか書けない",
+    "requirement": "REQ-198",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1512": {
+    "name": "A restart uses a bundle built beforehand only when it was built from the commit now checked out and is complete; otherwise it throws the bundle away and leaves the live build as it was",
+    "ja": "先に作っておいた画面の部品は、いまの版から作ったものだけが使われる。ちがう版のものや、半分だけのものは捨てられる",
+    "requirement": "REQ-31",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1513": {
+    "name": "On Linux, start-all.sh installs systemd units that run as the tree's owner and restart on failure, a stopped slot does not start at boot, and up restarts the unit and waits for its port",
+    "ja": "Linux の本番は、プログラムの置き場の持ち主の権限で動き、落ちたら自動で起き直る。止めた置き場は、機械を起こしても動かない。起こす命令は、動かし直してから、口が開くのを待つ",
+    "requirement": "REQ-30",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1514": {
+    "name": "The layer's typecheck and lint, which no other CI job covers, run in CI's layer-gates job as check-all.sh runs them, and a job held back on a draft pull request runs once it becomes ready",
+    "ja": "うちの部分の、型の検査と書き方の検査は、手元と同じ命令で GitHub の自動の検査でも走る。下書きの間に休んだ検査は、下書きを外すと走る",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
+  },
+  "PRM-1515": {
+    "name": "The sign-in pages and their refusals are written in the language the browser's Accept-Language ranks highest among Japanese and English, and in English when it names neither",
+    "ja": "サインインの画面と断りの文は、その人のブラウザの言葉（日本語か英語）で出る",
+    "requirement": "REQ-14",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "表示の文言だけ"
+  },
+  "PRM-1516": {
+    "name": "In the web UI, an approval heading, a skipped or refused run's note and a display line that core wrote are shown in the reader's language, while text the model or a person wrote is shown as written",
+    "ja": "AMATE が自分で書いた短い文（許可のお願いの見出し、定期の仕事を飛ばした訳、途中の知らせ）は、見る人の言葉で出る。AI や人が書いた文は、書いたまま出る",
+    "requirement": "REQ-15",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "表示の文言だけ"
+  },
+  "PRM-1517": {
+    "name": "The calendar app is written in Japanese in a Japanese frame, dates and guest counts included, and in English in an English one; the to-dos app is written in Japanese in a Japanese frame",
+    "ja": "予定表とやることのアプリは、まわりの画面が日本語なら日本語で、予定表は英語なら英語で出る",
+    "requirement": "REQ-15",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "表示の文言だけ"
+  },
+  "PRM-1518": {
+    "name": "In a Japanese deployment, the note left by a failed or quarantined run and the note of a failed Slack upload carry no English beyond the admin link, the Slack error code and the scope name",
+    "ja": "日本語の会社では、仕事が失敗した知らせと、Slack にファイルを付けられなかった知らせに、英語の文がまざらない",
+    "requirement": "REQ-14",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-126"]
+  },
+  "PRM-1519": {
+    "name": "With the deployment language ja, the approval card for a Gmail watch has a Japanese summary",
+    "ja": "日本語の会社では、メールの見張りの許可のお願いが日本語で出る",
+    "requirement": "REQ-14",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-629"],
+    "settings": ["S-126"]
+  },
+  "PRM-1520": {
+    "name": "With DEFAULT_LANGUAGE ja, a turn's system prompt tells the model to reply in Japanese unless the person writes in another language; with none, or a language AMATE has no name for, it says nothing about the language",
+    "ja": "会社の言葉を日本語に決めると、AI は、相手がほかの言葉で書かないかぎり日本語で返すよう指示される",
+    "requirement": "REQ-192",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-126"]
+  },
+  "PRM-1521": {
+    "name": "When adding a file fails, the page shows the server's reason if the server refused it, the browser's reason if the browser could not read it, and a notice in the reader's language if the request never arrived; a file list that cannot be fetched shows a notice and leaves a named warning",
+    "ja": "ファイルを足せなかったとき、サーバーが言った訳がそのまま出る。ブラウザが読めなかったときは、ブラウザが言った訳が出る。サーバーに届かなかったときは、見る人の言葉で出る。一覧を取れなかったときも知らせが出て、記録に残る",
+    "requirement": "REQ-46",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-117", "A-121", "A-122"],
+    "settings": []
+  },
+  "PRM-1522": {
+    "name": "A file the agent API returns, on its own, in the listing or from search, carries the web address that opens it, built from the public address when no web address is set",
+    "ja": "AI がファイルを 1 つ見ても、一覧でも、探しても、そのファイルを開けるページの住所がいっしょに返る。画面の住所が決まっていなければ、公開の住所から作る",
+    "requirement": "REQ-46",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-121", "A-570"],
+    "settings": ["S-327"]
+  },
+  "PRM-1523": {
+    "name": "An Outlook mail waits on the owner while someone else wrote last and closes as replied once the owner answers in Outlook; an item stored in the old shape is read on the next pass and gets a verdict",
+    "ja": "Outlook のメールは、相手が最後に書いた間は「返事待ち」で残り、本人が Outlook で返すと「返した」として片づく。古い形で残っている分も、次の見回りで読まれて判定が付く",
+    "requirement": "REQ-10",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-137", "A-158"],
+    "settings": []
+  },
+  "PRM-1524": {
+    "name": "A 404 from Microsoft Graph while reading an Outlook conversation is raised as a failed read, and only a conversation that comes back empty is treated as gone",
+    "ja": "Outlook のメールを読めなかったときは「失敗」になり、「消えた」とは扱わない。会話が空のときだけ「消えた」になる",
+    "requirement": "REQ-10",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-137", "A-158"],
+    "settings": []
+  },
+  "PRM-1525": {
+    "name": "An Outlook meeting invitation stays out of the inbox, while a reply to a meeting and a cancellation notice are judged like any mail",
+    "ja": "Outlook の会議の招待は受信箱に入らない。会議への返事や中止の知らせは、ふつうのメールと同じに扱う",
+    "requirement": "REQ-10",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-137", "A-158"],
+    "settings": []
   }
 }

@@ -58,7 +58,7 @@ test("an app cannot take a reserved name, in any case", async () => {
   await assert.rejects(deploy.deploy({ ...input, name: "app" }), /kept for another use/);
   await assert.rejects(deploy.deploy({ ...input, name: "www" }), /kept for another use/);
   const ok = await deploy.deploy({ ...input, name: "notes" });
-  await assert.rejects(deploy.renameApp(ok.id, "app"), /kept for another use/);
+  await assert.rejects(deploy.renameApp(ok.id, "app", "U1"), /kept for another use/);
 });
 
 test("core's app gate leaves the portal's own host to the ordinary routes", async () => {

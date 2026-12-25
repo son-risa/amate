@@ -24,7 +24,7 @@ function accessFor(ctx: ApiCtx, person: string): AppPinAccess {
     permission: (app) => ctx.app.appGitPermissionFor(app.id, viewer),
     canManage: (app) => ctx.app.canManageApp(app.id, viewer, ctx.capability?.scopeId),
     seeded: (seed) => ctx.deps.deploy.seededApp(person, seed),
-    allowEmbedding: (app, ancestors) => ctx.app.setAppEmbedAncestors(app.id, ancestors),
+    allowEmbedding: (app, ancestors) => ctx.app.setAppEmbedAncestors(app.id, ancestors, person),
   };
 }
 

@@ -47,6 +47,7 @@ async function fixture() {
   const acl: AclStore = createAclStore(createPostgresGrantStore(testDatabaseUrl()));
   const directory: DirectoryStore = createPostgresDirectoryStore(testDatabaseUrl());
   const sessions = createPostgresSessionStore(backings.databaseUrl);
+  const auditLog = createPostgresAuditLog(testDatabaseUrl());
   const deploy = createDeployService({
     ...singleProcessDeps(),
     deployStore,
@@ -55,7 +56,7 @@ async function fixture() {
       apply: async () => ({ host: "127.0.0.1", port: 19997 }),
       destroy: async () => {},
     },
-    auditLog: { record() {}, events: async () => [], tail: async () => [] },
+    auditLog,
     acl,
     deployDir: mkdtempSync(join(tmpdir(), "createdin-deploy-")),
     canReadScope: createCanReadScope({ directory }),
@@ -68,7 +69,6 @@ async function fixture() {
     sessions,
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
   } as unknown as Parameters<typeof createApp>[0]);
-  const auditLog = createPostgresAuditLog(testDatabaseUrl());
   const server: Server = createServer(app, {
     ...testCore(),
     replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
@@ -582,11 +582,11 @@ test("archiving a deployment leaves an audit row — the one deploy* action that
     const rows = (await f.auditLog.events(tenant)).filter((e) => e.resource === d.id);
     assert.deepEqual(
       rows.map((e) => e.action),
-      ["deploy_archive"],
+      ["deploy", "deploy_archive"],
       "destroying a running app is recorded; twelve deploy* actions existed and this was the one without a row",
     );
-    assert.equal(rows[0]!.principalId, "U1", "the row names whoever archived it, not the deployment's creator");
-    assert.equal(rows[0]!.scopeLabel, scopeId("personal", "U1"));
+    assert.equal(rows[1]!.principalId, "U1", "the row names whoever archived it, not the deployment's creator");
+    assert.equal(rows[1]!.scopeLabel, scopeId("personal", "U1"));
   } finally {
     await f.close();
   }
@@ -627,7 +627,7 @@ test("changing who may embed an app names the manager who changed it, not the ap
   }
 });
 
-test("renaming, relabelling and keeping an app warm name the manager who did it; a signed rollback that names no one is refused", async () => {
+test("every change a manager makes to an app names that manager; a signed rollback that names no one is refused", async () => {
   const f = await fixture();
   try {
     const d = await f.app.deploy({
@@ -636,7 +636,11 @@ test("renaming, relabelling and keeping an app warm name the manager who did it;
       entrypoint: "server.js",
       files: [{ path: "server.js", data: "console.log('v1')" }],
     });
-    await f.app.redeploy(d.id, { entrypoint: "server.js", files: [{ path: "server.js", data: "console.log('v2')" }] });
+    await f.app.redeploy(
+      d.id,
+      { entrypoint: "server.js", files: [{ path: "server.js", data: "console.log('v2')" }] },
+      "U1",
+    );
     await f.acl.grant(tenant, {
       ownerScopeId: d.ownerScopeId,
       ref: `deployment:${d.id}`,
@@ -655,50 +659,59 @@ test("renaming, relabelling and keeping an app warm name the manager who did it;
     await asU2("name", { name: "renamed-by-u2" });
     await asU2("display-name", { displayName: "Renamed by U2" });
     await asU2("always-on", { alwaysOn: true });
-    const redeployPath = withSourceAuthNonce(`/v1/apps/${d.id}/redeploy`, SECRET);
-    const redeployBody = JSON.stringify({
-      entrypoint: "server.js",
-      files: [{ path: "server.js", data: "console.log('v3')" }],
-    });
-    const redeployed = await fetch(`${f.base}${redeployPath}`, {
-      method: "POST",
-      headers: {
-        ...signedHeaders(SECRET, "POST", redeployPath, redeployBody),
-        [PORTAL_IDENTITY_HEADER]: await mintPortalIdentity({ p: "U2", exp: Date.now() + 60_000 }, SECRET),
-      },
-      body: redeployBody,
-    });
-    assert.equal(redeployed.status, 200, await redeployed.text());
-    const body = JSON.stringify({ version: 1 });
-    const anonymousPath = withSourceAuthNonce(`/v1/apps/${d.id}/rollback`, SECRET);
-    const anonymous = await fetch(`${f.base}${anonymousPath}`, {
-      method: "POST",
-      headers: signedHeaders(SECRET, "POST", anonymousPath, body),
-      body,
-    });
-    assert.equal(anonymous.status, 403, await anonymous.text());
-    const path = withSourceAuthNonce(`/v1/apps/${d.id}/rollback`, SECRET);
-    const rolled = await fetch(`${f.base}${path}`, {
-      method: "POST",
-      headers: {
-        ...signedHeaders(SECRET, "POST", path, body),
-        [PORTAL_IDENTITY_HEADER]: await mintPortalIdentity({ p: "U2", exp: Date.now() + 60_000 }, SECRET),
-      },
-      body,
-    });
-    assert.equal(rolled.status, 200, await rolled.text());
+    await asU2("embed-ancestors", { embedAncestors: ["https://tools.example.com"] });
+    await asU2("icon", { icon: { kind: "emoji", value: "🚀" } });
+    await asU2("archive", {});
+    const signed = async (path: string, change: unknown, identity?: { p: string; imp?: string }) => {
+      const url = withSourceAuthNonce(`/v1/apps/${d.id}/${path}`, SECRET);
+      const body = JSON.stringify(change);
+      const exp = Date.now() + 60_000;
+      const r = await fetch(`${f.base}${url}`, {
+        method: "POST",
+        headers: {
+          ...signedHeaders(SECRET, "POST", url, body),
+          ...(identity && { [PORTAL_IDENTITY_HEADER]: await mintPortalIdentity({ ...identity, exp }, SECRET) }),
+        },
+        body,
+      });
+      assert.equal(r.status, identity ? 200 : 403, await r.text());
+    };
+    await signed("restore", {}, { p: "U2", imp: "ADMIN" });
+    await signed("restore", {}, { p: "U1" });
+    await signed("thumbnail", { thumbnail: "<body>board</body>" }, { p: "U2", imp: "ADMIN" });
+    const files = [{ path: "server.js", data: "console.log('v3')" }];
+    await signed("redeploy", { entrypoint: "server.js", files }, { p: "U2" });
+    await signed("rollback", { version: 1 });
+    await signed("rollback", { version: 1 }, { p: "U2" });
 
-    const rows = (await f.auditLog.events(tenant)).filter((e) => e.resource === d.id && e.action.endsWith("_change"));
+    const events = await f.auditLog.events(tenant);
+    assert.deepEqual(
+      events
+        .filter((e) => e.resource.startsWith(d.id) && e.principalId === "U2" && /^deploy_(?!.*_change$)/.test(e.action))
+        .map((e) => `${e.action}${e.resource.slice(d.id.length)}`)
+        .sort(),
+      "always_on archive display_name embed_ancestors icon rename restore@v2 rollback@v1 thumbnail version@v3"
+        .split(" ")
+        .map((a) => `deploy_${a}`),
+    );
+    const rows = events.filter((e) => e.resource === d.id && e.action.endsWith("_change"));
     const by = Object.fromEntries(rows.map((e) => [e.action, e]));
     for (const action of [
       "deploy_rename_change",
       "deploy_display_name_change",
       "deploy_always_on_change",
       "deploy_version_change",
+      "deploy_thumbnail_change",
     ])
       assert.equal(by[action]?.principalId, "U2", `${action} names the manager who acted, not the app's creator`);
+    assert.equal(by["deploy_thumbnail_change"]?.impersonatedBy, "ADMIN", "names the admin acting as the manager");
     assert.equal(JSON.parse(by["deploy_always_on_change"]!.detail ?? "{}").alwaysOn, true);
     assert.equal(JSON.parse(by["deploy_version_change"]!.detail ?? "{}").version, 3);
+    assert.deepEqual(
+      events.filter((e) => e.action.startsWith("deploy_restore")).map((e) => [e.principalId, e.impersonatedBy]),
+      [["U2", "ADMIN"]],
+      "one row for the restore, naming both people, and none for restoring an app that already runs",
+    );
     const rollbacks = rows.filter((e) => e.action === "deploy_rollback_change");
     assert.equal(rollbacks.length, 1, "the refused rollback leaves no row");
     assert.equal(rollbacks[0]!.principalId, "U2");

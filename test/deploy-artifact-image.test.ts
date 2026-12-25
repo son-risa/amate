@@ -62,7 +62,7 @@ test("redeploy builds a new image and records it; each version keeps its own ref
     entrypoint: "node s.js",
     files: [{ path: "s.js", data: "v1" }],
   });
-  await deploy.redeploy(d.id, { entrypoint: "node s.js", files: [{ path: "s.js", data: "v2" }] });
+  await deploy.redeploy(d.id, { entrypoint: "node s.js", files: [{ path: "s.js", data: "v2" }] }, "U1");
   assert.equal((await deployStore.versionOf(d.id, 1))!.image, "registry.fly.io/app:v1");
   assert.equal((await deployStore.versionOf(d.id, 2))!.image, "registry.fly.io/app:v2");
 });
@@ -75,10 +75,10 @@ test("rollback reuses the stored image — the provider gets the recorded ref, n
     entrypoint: "node s.js",
     files: [{ path: "s.js", data: "v1" }],
   });
-  await deploy.redeploy(d.id, { entrypoint: "node s.js", files: [{ path: "s.js", data: "v2" }] });
+  await deploy.redeploy(d.id, { entrypoint: "node s.js", files: [{ path: "s.js", data: "v2" }] }, "U1");
   probe.appliedImages.length = 0;
 
-  await deploy.rollbackApp(d.id, 1);
+  await deploy.rollbackApp(d.id, 1, "U1");
   assert.deepEqual(
     probe.appliedImages,
     ["registry.fly.io/app:v1"],
@@ -146,13 +146,17 @@ test("a bundle-applying provider receives each version's git bundle and marks th
       { path: "data.json", data: "1" },
     ],
   });
-  await deploy.redeploy(d.id, {
-    entrypoint: "node s.js",
-    files: [
-      { path: "s.js", data: "v1" },
-      { path: "data.json", data: "2" },
-    ],
-  });
+  await deploy.redeploy(
+    d.id,
+    {
+      entrypoint: "node s.js",
+      files: [
+        { path: "s.js", data: "v1" },
+        { path: "data.json", data: "2" },
+      ],
+    },
+    "U1",
+  );
 
   const versions = (await deployStore.get(d.id))!.versions;
   assert.deepEqual(
@@ -231,7 +235,7 @@ test("a failed redeploy does not move the hosted git current ref", async () => {
   assert.equal(await deployStore.refOf(d.id, "refs/heads/current"), v1.commit);
 
   await assert.rejects(
-    () => deploy.redeploy(d.id, { entrypoint: "node s.js", files: [{ path: "s.js", data: "v2" }] }),
+    () => deploy.redeploy(d.id, { entrypoint: "node s.js", files: [{ path: "s.js", data: "v2" }] }, "U1"),
     /apply failed/,
   );
   const after = (await deployStore.get(d.id))!;
