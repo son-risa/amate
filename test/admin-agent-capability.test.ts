@@ -1,5 +1,7 @@
 import { channelPair, groupPair, publicRoom, storeChannels, storeGroups } from "./support/directory-fixtures.ts";
 import { storeMembers, testMember } from "./support/directory-fixtures.ts";
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { createAdminCall } from "../src/tools/admin.ts";
 import { createAgentTools } from "../src/agent/agent-tools.ts";
 import type { ToolContext } from "../src/tools/primitives.ts";
@@ -903,6 +905,46 @@ test("an admin's agent changes a person's own cron, skill or persona from a DM o
     await s.built.config.setSharingPosture("channel:C1", "open");
     for (const cap of [room, await capFor("admin-alice")])
       for (const change of changes) assert.equal((await send(cap, change))[0], 200, `${change[0]} ${change[1]}`);
+  } finally {
+    await s.close();
+  }
+});
+
+test("an admin's agent changes a skill pack's personal copies from a DM or an Open channel, not a closed one", async () => {
+  const s = await start();
+  try {
+    const url = mkdtempSync(join(tmpdir(), "pack-"));
+    writeFileSync(join(url, "SKILL.md"), "---\nname: shared-notes\ndescription: d\nscope: company\n---\nbody");
+    const author = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    for (const args of [["init"], ["add", "."], [...author, "commit", "-m", "x"]])
+      execFileSync("git", args, { cwd: url, stdio: "ignore" });
+    const send = async (cap: string, method: string, path: string, body: object = {}) => {
+      const headers = { "x-agent-capability": cap, "content-type": "application/json" };
+      const url = `${s.base}/v1/admin/skill-packs${path}`;
+      const response = await fetch(url, { method, headers, body: JSON.stringify(body) });
+      return [response.status, (await response.json()) as any] as const;
+    };
+    const [room, dm] = [await capFor("admin-alice", { scope: "channel:C1" }), await capFor("admin-alice")];
+    await s.built.config.setSharingPosture("channel:C1", "isolated");
+    const pack = `/${(await send(room, "POST", "", { url }))[1].pack.id}`;
+    const home = { scopeIds: [personalScope("U1")] };
+    const refused = async (...change: [string, string, object?]) => {
+      const [status, answer] = await send(room, ...change);
+      assert.equal(status, 403, change.join(" "));
+      assert.match(answer.message, /in a DM or an Open conversation/);
+    };
+    assert.equal((await send(room, "POST", `${pack}/import`))[0], 200);
+    assert.equal((await send(room, "POST", `${pack}/sync`))[0], 200);
+    await refused("POST", `${pack}/import`, home);
+    assert.deepEqual((await send(dm, "POST", `${pack}/import`, home))[1].imported, ["shared-notes"]);
+    await refused("POST", `${pack}/import`);
+    await refused("POST", `${pack}/sync`);
+    await refused("PATCH", pack, { subset: [] });
+    await refused("DELETE", pack);
+    await s.built.config.setSharingPosture(ORG, "open");
+    await s.built.config.setSharingPosture("channel:C1", "open");
+    assert.equal((await send(room, "POST", `${pack}/sync`))[0], 200);
+    assert.equal((await send(room, "DELETE", pack))[1].removed, 2);
   } finally {
     await s.close();
   }

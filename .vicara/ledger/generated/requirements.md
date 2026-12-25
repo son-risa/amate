@@ -3083,12 +3083,13 @@
     - PRM-1481 非公開チャンネルにある他の人の cron に write の付与を持つ、管理者でない人が、cron のやることを書き換えると、cron の持ち主はその人に替わり、前の持ち主の script は消え、前の持ち主に知らせが 1 通届く。作った人の記録と、cron が属するチャンネルは変わらない（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-2015 `test/control-service.test.ts`
       - 検査 TST-3612 `test/control-service.test.ts` `a write grantee who rewrites a shared cron's task becomes its owner, and the previous owner hears about it`
-    - PRM-1482 組織の管理者の admin-alice は、bob の個人の cron と skill を、自分の DM からは id で変えられ、チャンネル C1 からは C1 が Open のときだけ変えられる。carol は変えられない。部屋の cron は、C1 が Open でなくても C1 から管理できる。admin-alice の id を運ぶ bot の回は bob の cron を管理できず、人の権限なしに C1 で作った admin-alice の能力は、どちらの cron も管理できない（AMATE）—— 変異 5 本、升 GRD-1
+    - PRM-1482 組織の管理者の admin-alice は、bob の個人の cron と skill を、自分の DM からは id で変えられ、チャンネル C1 からは C1 が Open のときだけ変えられる。carol は変えられない。部屋の cron は、C1 が Open でなくても C1 から管理できる。admin-alice の id を運ぶ bot の回は bob の cron を管理できず、人の権限なしに C1 で作った admin-alice の能力は、どちらの cron も管理できない（AMATE）—— 変異 7 本、升 GRD-1
       - 検査 TST-3615 `deploy/layers/amate/test/org-admin-cron.test.ts` `admin-alice, an org admin, administers bob's personal cron by id, and carol, who is not, does not`
       - 検査 TST-3616 `deploy/layers/amate/test/org-admin-cron.test.ts` `a bot turn carrying admin-alice's id does not administer bob's personal cron`
       - 検査 TST-3617 `deploy/layers/amate/test/org-admin-cron.test.ts` `admin-alice's capability minted in channel C1 administers a room's cron from there and bob's personal cron only while the channel is Open, neither without her person authority, and the one minted in her own DM administers bob's`
       - 検査 TST-3619 `deploy/layers/amate/test/org-admin-cron.test.ts`
       - 検査 TST-3759 `test/admin-agent-capability.test.ts` `an admin's agent changes a person's own cron, skill or persona from a DM or an Open channel, not a closed one`
+      - 検査 TST-3760 `test/admin-agent-capability.test.ts` `an admin's agent changes a skill pack's personal copies from a DM or an Open channel, not a closed one`
     - PRM-1483 U1 の人の権限つきのトークンでの、U1 の webhook への POST /v1/webhooks/:id/update は、U1 が承認するまで 202 を返して何も変えない。その承認を別の仕事の文に使うと 403 を返して仕事の文は元のまま、承認した仕事の文に使うと 200 を返して変わる（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2002 `test/capability-routes.test.ts` `webhook changes require person authority, the right conversation and approval of the exact request`
     - PRM-1484 U1 がチャンネルで作った webhook を、持ち主でないチャンネルのメンバーの U2 は、人の権限つきなら止められる。止めると、U2 の名で持ち主 U1 を書いた webhook_disable の監査の行が残り、U1 に知らせが届く。同じ U2 が入れることと、届けの記録を読むことは断る（上流）—— 変異 2 本、升 GRD-1

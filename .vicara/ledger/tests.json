@@ -14627,5 +14627,11 @@
     "name": "an admin's agent changes a person's own cron, skill or persona from a DM or an Open channel, not a closed one",
     "runner": "core:admin-agent-capability",
     "promises": ["PRM-1482"]
+  },
+  "TST-3760": {
+    "file": "test/admin-agent-capability.test.ts",
+    "name": "an admin's agent changes a skill pack's personal copies from a DM or an Open channel, not a closed one",
+    "runner": "core:admin-agent-capability",
+    "promises": ["PRM-1482"]
   }
 }
