@@ -13636,5 +13636,149 @@
     "state": "current",
     "operations": ["A-249"],
     "settings": []
+  },
+  "PRM-1864": {
+    "name": "In the memory that core keeps apart by organization, work tied to an organization reads what was kept for that organization, also when another organization kept something under the same key. Work tied to no organization never gets what was kept for one: it is refused, or answered as if nothing were kept",
+    "ja": "本体が組織ごとに分けて持つ手元の控えでは、組織に結ばれた仕事は、その組織のために控えた物を読む。別の組織が同じ鍵で控えていてもそうなる。どの組織にも結ばれていない仕事は、組織のために控えた物を受け取らない。断られるか、何も控えていないときと同じ答えになる",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1865": {
+    "name": "News that core passes to its own parts by organization reaches the listeners of the organization it is about and those that listen for all, and each handles it tied to that organization. A listener of another organization does not hear it, nor does one that has stopped listening. A listener that fails does not keep the news from the others",
+    "ja": "本体が、組織ごとに分けて自分の部品へ流す知らせは、その知らせの組織の聞き手と、全部の組織を聞く聞き手に届き、どちらもその組織に結ばれて扱う。別の組織の聞き手と、聞くのをやめた聞き手には届かない。1 つの聞き手が失敗しても、ほかの聞き手には届く",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1866": {
+    "name": "What core has to load for an organization before it works for it is loaded once, and later work for that organization uses it. A load that failed is tried again the next time, and the loads that went well are not repeated. Loads that core repeats after a set time are another matter",
+    "ja": "本体が、組織のために働く前に読み込んでおく物は、1 回読み込めば、その組織の後の仕事でも使う。失敗した読み込みは次のときにやり直し、うまくいった読み込みは繰り返さない。決めた時間がたつと読み直す物は別",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1867": {
+    "name": "What core loads again after a set time, such as an organization's settings, is loaded again by the first work for that organization once the last good load is that old. That work goes on without waiting for the new load, and work that comes while the load runs does not start another",
+    "ja": "決めた時間がたつと読み直す物（組織の設定など）は、最後にうまくいった読み込みからその時間がたった後の、その組織の最初の仕事で読み直す。その仕事は読み直しを待たずに進み、読み直しの間に来た仕事は、もう 1 つの読み直しを始めない",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1868": {
+    "name": "When core notes which conversations it still has to look after, settling a conversation of one organization leaves the note of another organization's conversation with the same id",
+    "ja": "本体は、まだ様子を見る会話を書き留めている。1 つの組織の会話が片づいて消えても、別の組織の、id が同じ会話の書き留めは残る",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1869": {
+    "name": "Core writes the administrators named in the deployment's settings only for the organization the deployment starts with, and not for another organization",
+    "ja": "本体が、配備の設定に書いた管理者を書き込むのは、配備が起動のときに結ばれる組織だけで、別の組織には書き込まない",
+    "requirement": "REQ-130",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1870": {
+    "name": "Models that an administrator adds for one organization are in the list of models to choose from in that organization only. Work tied to no organization does not find them, and adding or removing them does not make another organization's models count as changed",
+    "ja": "管理者が 1 つの組織に足したモデルは、その組織で選べるモデルの一覧にだけ出る。どの組織にも結ばれていない仕事からは見つからず、足したり外したりしても、別の組織のモデルが変わったことにはならない",
+    "requirement": "REQ-116",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1871": {
+    "name": "The tools of outside services connected by MCP that an organization sees come from the services that organization connected, and reading its connections again does not read those of another organization",
+    "ja": "組織に見える、MCP でつないだ外のサービスの道具は、その組織がつないだサービスの物になる。その組織のつなぎ先を読み直しても、別の組織のつなぎ先は読み直さない",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1872": {
+    "name": "When core first loads an organization, it also starts reading which outside services that organization connected by MCP and putting together the list of their tools. A turn that comes while that list is fresh and the connections are the same uses it instead of reading the connections again",
+    "ja": "本体は、組織を初めて読み込むときに、その組織が MCP でつないだ外のサービスを読み、その道具の一覧を作り始める。その一覧が新しく、つなぎ先も変わっていない間に来た回は、つなぎ先を読み直さずにその一覧を使う",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1873": {
+    "name": "When several organizations connect the same MCP address set to need no sign-in, core asks it for its tools once for all of them, as long as the answer is fresh. If that fails, a later turn makes core ask again, and while the answer that brought the tools is fresh, the next turn of each of those organizations has them in its list. If a later look fails, an organization keeps the tools it already had. Connections that give the AI a search instead of the whole list, or that tell the service who is asking, are not shared this way",
+    "ja": "いくつもの組織が、サインインの要らない設定で同じ MCP の住所をつないでいるとき、本体は、答えが新しい間は、道具を全部の組織の分まとめて 1 回だけ尋ねる。失敗したときは、後の回をきっかけに尋ね直し、道具の届いた答えが新しい間は、どの組織でも次の回の一覧に出る。後で調べ直して失敗したときは、もう持っている道具を使い続ける。一覧の代わりに検索を AI に渡すつなぎ方と、だれが尋ねているかをサービスに伝えるつなぎ方は、まとめない",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1874": {
+    "name": "When core has already looked up an organization's services and could not get the tools of an MCP address that it asks once for several organizations, and the connections are the same since, a turn of that organization makes core ask again but does not wait for the answer. Until the next regular look, turns that come while core is asking, in any of those organizations, do not make it ask once more, and an answer that comes late is still used. When core could not get the tools of a service that it reaches with a fixed key, and the connections are the same since, a turn does not make core ask again before the next regular look",
+    "ja": "本体が組織のサービスを 1 度調べ終えていて、いくつもの組織でまとめて尋ねる MCP の住所からは道具を取れず、その後つなぎ先も変わっていないとき、その組織の回は、本体に尋ね直させるが、答えは待たない。次の定期の調べまでは、尋ねている間に来た回は、どの組織の回でも、もう 1 回は尋ねさせず、遅れて来た答えも使われる。本体が決まった鍵で使うサービスから道具を取れず、その後つなぎ先も変わっていないときは、次の定期の調べまで、回が来ても尋ね直さない",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1875": {
+    "name": "A person whom one organization has removed by hand is not treated as one of its own people there, and this does not remove the person from another organization. Two names tied together as one person in one organization are not tied in another, and reading the removed people again for one organization does not read them for another",
+    "ja": "1 つの組織が手で外した人は、その組織では社内の人として扱われず、別の組織から外れることはない。1 つの組織で同じ人として結んだ 2 つの名前は、別の組織では結ばれない。1 つの組織のために外した人を読み直しても、別の組織の分は読み直さない",
+    "requirement": "REQ-111",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1876": {
+    "name": "The organization-wide instructions to the AI (SOUL) and the organization name that one organization sets are not used in another",
+    "ja": "1 つの組織が決めた、組織全体の AI への指示（SOUL）と組織の名前は、別の組織では使われない",
+    "requirement": "REQ-151",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1877": {
+    "name": "Whether an organization has reached its spending limit is judged by its own spending, also just after core added up the spending of another organization with the same scope name",
+    "ja": "組織が費用の上限に届いたかは、その組織が使った額で決まる。範囲の名が同じ別の組織の額を、本体が足し上げた直後でもそうなる",
+    "requirement": "REQ-114",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1878": {
+    "name": "The counts of recent activity that core keeps for the admin screen show an organization its own scopes, not those of another organization",
+    "ja": "本体が管理画面のために控えておく、最近の動きの数は、その組織の範囲の物が出て、別の組織の物は出ない",
+    "requirement": "REQ-53",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1879": {
+    "name": "When core turns a name written with @ into a Slack mention, it looks the name up among the people of the organization the message belongs to, also when another organization has someone of the same name. The bot name set for the whole deployment is used in every organization, unless a persona is speaking",
+    "ja": "本体が、@ で書いた名前を Slack の呼びかけに変えるとき、名前は、その投稿の組織の人の中から探す。別の組織に同じ名前の人がいてもそうする。配備全体で決めたボットの名前は、どの組織でも使われる。ペルソナが話すときは別",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
