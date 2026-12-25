@@ -210,6 +210,9 @@ test("code left behind its promise fails layer-gates, and is only listed when th
   const step = layerGatesStep(
     "Fail when changed code left its promise as it was, unless the change brings in upstream commits",
   );
+  assert.deepEqual([step.if, step["continue-on-error"]], [undefined, undefined], "the step can be skipped or ignored");
+  const { mode } = JSON.parse(readFileSync(join(REPO, ".vicara", "follow.json"), "utf8")) as { mode: string };
+  assert.equal(mode, "fail", "the tool would only list what it finds");
   const dir = temporaryDir(t);
   const bash = (script: string) =>
     spawnSync("bash", ["-ec", script], {
@@ -226,10 +229,13 @@ test("code left behind its promise fails layer-gates, and is only listed when th
     writeFileSync(join(dir, ".generated", "req-tools", "drift.ts"), tool);
     return bash(step.run as string);
   };
-  const listed = 'console.log("# code files 1, not followed 1"); process.exit(1);';
+  const listed =
+    'console.log("# code files 1, not followed 1"); process.exit(process.argv.includes("HEAD^1") ? 1 : 0);';
   assert.equal(judge(listed), 1, "an ordinary change");
   assert.equal(judge(""), 0, "nothing left behind");
+  const crashed = 'throw new Error("cannot look");';
+  assert.equal(judge(crashed), 1, "a tool that crashed on an ordinary change");
   assert.equal(bash(`${commit} merge -q --no-edit theirs`), 0);
   assert.equal(judge(listed), 0, "a change that brings in upstream commits");
-  assert.equal(judge('throw new Error("cannot look");'), 1, "a tool that crashed");
+  assert.equal(judge(crashed), 1, "a tool that crashed on upstream commits");
 });
