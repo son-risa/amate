@@ -12378,8 +12378,8 @@
     "settings": []
   },
   "PRM-1724": {
-    "name": "When two clearings of old approval requests meet the same request, it is answered once and one run is started to tell AI. If storing that run fails, the request stays and no part of the answer or the run is kept, the other old requests are still cleared, and the next clearing takes it. Failing to take the card away from Slack does not stop the clearing",
-    "ja": "承認の古い頼みの片づけが 2 つ同時に同じ頼みに当たっても、答えは 1 回で、AI に知らせる回も 1 つだけ始まる。その回の保存に失敗したときは、頼みは残り、答えも回も一部だけ残ることは無く、ほかの古い頼みは片づき、次の片づけがその頼みを片づける。Slack からカードを消すのに失敗しても、片づけは止まらない",
+    "name": "When two clearings of old approval requests meet the same request, it is answered once and AI is told once. If storing the run that tells AI fails, the request stays and no part of the answer or the run is kept, the other old requests are still cleared, and the next clearing takes it. Failing to take the card away from Slack does not stop the clearing",
+    "ja": "承認の古い頼みの片づけが 2 つ同時に同じ頼みに当たっても、答えは 1 回で、AI への知らせも 1 回だけ。AI に知らせる回の保存に失敗したときは、頼みは残り、答えも回も一部だけ残ることは無く、ほかの古い頼みは片づき、次の片づけがその頼みを片づける。Slack からカードを消すのに失敗しても、片づけは止まらない",
     "requirement": "REQ-81",
     "origin": "upstream",
     "state": "current",
@@ -12414,8 +12414,8 @@
     "settings": []
   },
   "PRM-1728": {
-    "name": "When a turn is tried again, core picks up from the earlier try the tool calls that were approved and the requests that were declined only if the person whose turn it is decided them. The approval of a command is not picked up once a tool call was recorded after it",
-    "ja": "回をやり直すとき、本体が前の試みから引き継ぐのは、承認された道具の呼び出しも、断られた頼みも、その回の本人が決めたものだけ。命令の承認は、その後に道具の呼び出しが記録されていれば引き継がない",
+    "name": "When a turn is tried again, core picks up from the earlier try the tool calls that were approved or declined only if the person whose turn it is decided them. The approval of a command is not picked up once a tool call was recorded after it",
+    "ja": "回をやり直すとき、本体が前の試みから引き継ぐ道具の呼び出しは、承認されたものも断られたものも、その回の本人が決めたものだけ。命令の承認は、その後に道具の呼び出しが記録されていれば引き継がない",
     "requirement": "REQ-228",
     "origin": "upstream",
     "state": "current",
@@ -12459,8 +12459,8 @@
     "settings": []
   },
   "PRM-1733": {
-    "name": "A conversation also lists the person's requests from the conversations started under it, at any depth, marked as a subagent's and as not holding this one up. It leaves out another person's requests and those from a conversation that the person does not take part in. A request leaves both lists once its decision is queued, and is listed again if it is made again later",
-    "ja": "会話は、その下で始められた会話から出た本人の頼みも、何段下でも一覧に出し、子の AI のもので、この会話は止めないと示す。ほかの人の頼みと、本人が参加していない会話の頼みは出さない。頼みは、決定が列に並べば両方の一覧から消え、後でもう一度出れば、また一覧に出る",
+    "name": "A conversation also lists the person's requests from the conversations started under it, at any depth, marked as a subagent's and as not holding this one up. It leaves out another person's requests and those from a conversation that the person does not take part in. Once its decision is queued, a request leaves this list and the list of the conversation it came from. It is listed again if it is made again later",
+    "ja": "会話は、その下で始められた会話から出た本人の頼みも、何段下でも一覧に出し、子の AI のもので、この会話は止めないと示す。ほかの人の頼みと、本人が参加していない会話の頼みは出さない。頼みは、決定が列に並べば、この一覧からも、頼みの出た会話の一覧からも消え、後でもう一度出れば、また一覧に出る",
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",

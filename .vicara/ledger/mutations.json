@@ -49017,11 +49017,11 @@
     "id": "approved-call-runs-again",
     "file": "src/agent/turn-support.ts",
     "find": "        return { items, text: ALREADY_RAN, content: [{ type: \"text\", text: ALREADY_RAN }], isError: true };\n",
-    "replace": "",
+    "replace": "        await route.tool.execute(call.callId, route.args);\n        return { items, text: ALREADY_RAN, content: [{ type: \"text\", text: ALREADY_RAN }], isError: true };\n",
     "expect_red": ["TST-4183"],
     "runner": "core:approval-execute-on-click",
     "promise": "PRM-1727",
-    "aim": "the call goes on after it is found recorded",
+    "aim": "the call runs although it is found recorded",
     "why": "a message is sent twice for one approval",
     "by": "hand, 2026-12-26"
   },
