@@ -119,7 +119,7 @@ test("on Linux install, down, running and install-front drive systemd units run 
     assert.match(unit("amate-front.service"), new RegExp(relay, "m"));
     const canary = unit("amate-canary.service");
     assert.ok(canary.includes(`"MYQM_SLOT_DIRS=${a} ${b}"`), canary);
-    assert.ok(canary.includes('"MYQM_GATE_SCOPE=ledger"'), canary);
+    assert.ok(canary.includes('"MYQM_GATE_SCOPE=branch"'), canary);
     assert.match(canary, /^Type=oneshot$/m);
     assert.match(canary, /^TimeoutStartSec=infinity$/m);
     assert.match(unit("amate-canary.timer"), /^OnUnitInactiveSec=120$/m);

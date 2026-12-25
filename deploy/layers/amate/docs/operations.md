@@ -14,7 +14,7 @@ Linux では、repo を `<親の dir>/tree-a` と `<親の dir>/tree-b` に 1 �
 
 - `/etc/amate/secrets/` に、秘密を 1 つ 1 file で置きます。`amateagent-oauth`（モデルの鍵）、`amateagent-resend`（メールの鍵）、`amateagent-qmrp`（サインインの client secret）が無いと起動しません。
 - `/etc/amate/env` に、機械ごとの設定を置きます。置き場を 2 つ使うときは、`CORE_SIGNING_SECRET` と、それとは別の値の `DEPLOYMENT_CONTROL_SECRET` が要ります。どちらも 32 字以上です。この file は root と service を動かす利用者だけが読めるようにします。
-- 番が見に行く配備の枝は、`canary.sh` の `MYQM_MAINLINE` の既定の値です。無ければ先に作ります。
+- 番が見に行く配備の枝は、`canary.sh` の `MYQM_MAINLINE` の既定の値（`production`）です。無ければ先に作り、`main` の先頭へ早送りで進めます。
 
 まず、それぞれの木で root として登録します。
 
@@ -39,7 +39,7 @@ bash deploy/layers/<層>/start-all.sh status
 
 機の中に 2 つの置き場（a と b）があり、入口はそのどちらかへ要求を流します。`install-front` が置く番（`amate-canary.timer`）が、配備の枝を決まった間隔で見に行き、新しい版があれば入れ替えます。入れ替えの前と後に、健全性とサインインの送り先を確かめます。送り先は `OIDC_AUTH_ENDPOINT` と比べ、無ければ `OIDC_ISSUER` の発行元が名乗る住所と比べます。どちらも読めなければ入れ替えません。
 
-いまは、この repo を配備の枝に向けても自動の入れ替えは通りません。`install-front` が置く番は `check-patch-ledger.sh` を呼びますが、この repo にはまだ入っていないからです。新しい版は「失敗」と記録され、動いている版がそのまま残ります。
+配備の枝には、必須の点検を付けておきます。`install-front` が置く番は、`main` の先頭になったことのある版だけを受け取り、それ以外は入れ替えません。機の中では、依存が入ること・起動とサインインを確かめ、DB の記録との食い違いが見つかれば止めます。
 
 - 試験以外の `src/` を変えない版: 空いている置き場で起こし、`/healthz` で確かめてから入口を向け替えます。止まりません。
 - `src/` を変える版: 立て直しで入れ替えます。その間の要求は入口が待たせ、新しい版が答えたら流します。

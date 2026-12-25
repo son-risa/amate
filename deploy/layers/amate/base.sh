@@ -2,7 +2,7 @@
 
 LAYER_DIR="deploy/layers/amate/"
 VICARA_DIR=".vicara/"
-LAYER_MAINLINE="amate/v1"
+LAYER_MAINLINE="production"
 
 changed_since_mainline() {
   local base out

@@ -232,20 +232,20 @@ function runHostScope(f: Fixture, path: string): Gate {
 
 test("the host scope refuses a commit that is not the tip of the mainline, since CI vouches only for that tip", () => {
   withFixture((f) => {
-    f.git("update-ref", "refs/remotes/origin/amate/v1", "HEAD");
+    f.git("update-ref", "refs/remotes/origin/production", "HEAD");
     f.write("src/c.ts", "export const c = 3;\n");
     f.commit("a commit past the mainline tip");
     const path = driver(f, "fail=0", "LOGS=", 'run typecheck true\nexit "$fail"');
     const r = runHostScope(f, path);
     assert.equal(r.code, 1, r.out);
-    assert.match(r.out, /scope +FAILED — QM_CHECK_SCOPE=host trusts CI only for the tip of origin\/amate\/v1/);
+    assert.match(r.out, /scope +FAILED — QM_CHECK_SCOPE=host trusts CI only for the tip of origin\/production/);
     assert.doesNotMatch(r.out, /typecheck/);
   });
 });
 
 test("at the mainline tip the host scope names CI for the rows CI ran, and still runs the rows only this machine can", () => {
   withFixture((f) => {
-    f.git("update-ref", "refs/remotes/origin/amate/v1", "HEAD");
+    f.git("update-ref", "refs/remotes/origin/production", "HEAD");
     f.git("update-ref", "refs/remotes/origin/main", "HEAD");
     const path = driver(
       f,
@@ -256,7 +256,7 @@ test("at the mainline tip the host scope names CI for the rows CI ran, and still
     const r = runHostScope(f, path);
     assert.match(
       r.out,
-      /typecheck +ok, but covered by CI: origin\/amate\/v1 takes only a commit every required CI job passed/,
+      /typecheck +ok, but covered by CI: origin\/production takes only a commit every required CI job passed/,
     );
     assert.match(r.out, /tests +ok, but covered by CI/);
     assert.match(r.out, /ledger:merge +ok$/m);
@@ -290,7 +290,7 @@ function writeLayerTests(
     );
   for (const [name, body] of Object.entries(extra)) f.write(`deploy/layers/amate/test/${name}`, body);
   f.commit("layer tests, one of which needs Postgres");
-  f.git("update-ref", "refs/remotes/origin/amate/v1", "HEAD");
+  f.git("update-ref", "refs/remotes/origin/production", "HEAD");
   f.git("update-ref", "refs/remotes/origin/main", "HEAD");
 }
 
@@ -427,7 +427,7 @@ test("the host scope refuses a mainline tip that was never the tip of main, like
     f.git("merge", "-q", "--no-ff", "-m", "merge the pull request", "topic");
     f.git("update-ref", "refs/remotes/origin/main", "HEAD");
     f.git("switch", "-q", "--detach", head);
-    f.git("update-ref", "refs/remotes/origin/amate/v1", head);
+    f.git("update-ref", "refs/remotes/origin/production", head);
     assert.notEqual(head, base);
     const path = driver(f, "fail=0", "LOGS=", 'run typecheck true\nexit "$fail"');
     const r = runHostScope(f, path);
@@ -447,7 +447,7 @@ test("the host scope finds the tip in a long main history, where a reader that s
     execFileSync("git", ["fast-import", "--quiet"], { cwd: f.root, env: ENV, input: stream.join("\n") + "\n" });
     f.git("reset", "-q", "--hard", "main");
     f.git("update-ref", "refs/remotes/origin/main", "HEAD");
-    f.git("update-ref", "refs/remotes/origin/amate/v1", "HEAD");
+    f.git("update-ref", "refs/remotes/origin/production", "HEAD");
     const path = driver(f, "fail=0", "LOGS=", 'run ledger:merge true\nexit "$fail"');
     const r = runHostScope(f, path);
     assert.doesNotMatch(r.out, /scope +FAILED/, r.out);
@@ -537,7 +537,7 @@ test("the gate lets a covered row through only when the caller names CI as the r
     const out = join(f.root, "check-all.out");
     writeFileSync(
       out,
-      "  typecheck        ok, but covered by CI: origin/amate/v1 takes only a commit every required CI job passed\n" +
+      "  typecheck        ok, but covered by CI: origin/production takes only a commit every required CI job passed\n" +
         "  ledger:merge     ok\n",
     );
     const judge = (allow: string) =>
