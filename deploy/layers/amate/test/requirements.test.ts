@@ -241,7 +241,7 @@ test("every code area is covered by a current large requirement of the business 
   );
 });
 
-const BUILT_AT_RUNTIME_CEILING = 23;
+const BUILT_AT_RUNTIME_CEILING = 31;
 
 test("each test is a tracked file, checks promises that exist, and its name is in its file as written unless marked built at runtime", () => {
   const tracked = new Set(execFileSync("git", ["ls-files"], { cwd: REPO, encoding: "utf8" }).split("\n"));

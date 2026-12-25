@@ -15333,5 +15333,315 @@
     "name": "tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here",
     "runner": "layer:ci-runs-layer-checks",
     "promises": ["PRM-1555"]
+  },
+  "TST-3880": {
+    "file": "test/screening-release.test.ts",
+    "name": "auto: real wrapper releases exact saved output without rerunning or widening permissions",
+    "runner": "core:screening-release",
+    "promises": ["PRM-1556"],
+    "built_at_runtime": true
+  },
+  "TST-3881": {
+    "file": "test/screening-release.test.ts",
+    "name": "strict: real wrapper releases exact saved output without rerunning or widening permissions",
+    "runner": "core:screening-release",
+    "promises": ["PRM-1556"],
+    "built_at_runtime": true
+  },
+  "TST-3882": {
+    "file": "test/screening-release.test.ts",
+    "name": "real tool output is marked and audited when the proxy errors",
+    "runner": "core:screening-release",
+    "promises": ["PRM-1557"],
+    "built_at_runtime": true
+  },
+  "TST-3883": {
+    "file": "test/screening-release.test.ts",
+    "name": "real tool output is marked and audited when the proxy timeouts",
+    "runner": "core:screening-release",
+    "promises": ["PRM-1557"],
+    "built_at_runtime": true
+  },
+  "TST-3884": {
+    "file": "test/security-screen-context.test.ts",
+    "name": "HTTP web tool screening carries current request on every output chunk",
+    "runner": "core:security-screen-context",
+    "promises": ["PRM-1558"],
+    "built_at_runtime": true
+  },
+  "TST-3885": {
+    "file": "test/security-screen-context.test.ts",
+    "name": "HTTP slack tool screening carries current request on every output chunk",
+    "runner": "core:security-screen-context",
+    "promises": ["PRM-1558"],
+    "built_at_runtime": true
+  },
+  "TST-3886": {
+    "file": "test/security-screen-context.test.ts",
+    "name": "HTTP swarm tool screening carries current request on every output chunk",
+    "runner": "core:security-screen-context",
+    "promises": ["PRM-1558"],
+    "built_at_runtime": true
+  },
+  "TST-3887": {
+    "file": "plugins/web-ui/test/shared-image-policy.test.ts",
+    "name": "shared diagrams only load inline images, assets and this share's files on http://127.0.0.1:41234",
+    "runner": "web-ui:shared-image-policy",
+    "promises": ["PRM-1559"],
+    "built_at_runtime": true
+  },
+  "TST-3888": {
+    "file": "plugins/web-ui/test/shared-image-policy.test.ts",
+    "name": "shared diagrams only load inline images, assets and this share's files on https://chat.example.com",
+    "runner": "web-ui:shared-image-policy",
+    "promises": ["PRM-1559"],
+    "built_at_runtime": true
+  },
+  "TST-3889": {
+    "file": "plugins/web-ui/test/shared-image-policy.test.ts",
+    "name": "shared diagrams only load inline images, assets and this share's files on http://localhost:8144",
+    "runner": "web-ui:shared-image-policy",
+    "promises": ["PRM-1559"],
+    "built_at_runtime": true
+  },
+  "TST-3890": {
+    "file": "plugins/web-ui/test/shared-image-policy.test.ts",
+    "name": "shared image policy preserves a deployment base path",
+    "runner": "web-ui:shared-image-policy",
+    "promises": ["PRM-1559"]
+  },
+  "TST-3891": {
+    "file": "plugins/web-ui/test/lazy-libs.test.ts",
+    "name": "katex facade renders math as escaped text before the real library loads",
+    "runner": "web-ui:lazy-libs",
+    "promises": ["PRM-1560"]
+  },
+  "TST-3892": {
+    "file": "plugins/web-ui/test/lazy-libs.test.ts",
+    "name": "hljs facade highlights as escaped plain text before the real library loads",
+    "runner": "web-ui:lazy-libs",
+    "promises": ["PRM-1560"]
+  },
+  "TST-3893": {
+    "file": "plugins/web-ui/test/lazy-libs.test.ts",
+    "name": "hljs facade reports no language pre-load, so code-block takes the auto path",
+    "runner": "web-ui:lazy-libs",
+    "promises": ["PRM-1560"]
+  },
+  "TST-3894": {
+    "file": "plugins/web-ui/test/lazy-libs.test.ts",
+    "name": "stub grammar registration is a safe no-op",
+    "runner": "web-ui:lazy-libs",
+    "promises": ["PRM-1560"]
+  },
+  "TST-3895": {
+    "file": "plugins/web-ui/test/html-preview.test.ts",
+    "name": "an HTML attachment previews in a sandboxed frame and stays folded once the reader folds it",
+    "runner": "web-ui:html-preview",
+    "promises": ["PRM-1561"]
+  },
+  "TST-3896": {
+    "file": "plugins/web-ui/test/approval-call.test.ts",
+    "name": "batch arguments named __proto__ or constructor › prototype stay arguments and never reach Object.prototype",
+    "runner": "web-ui:approval-call",
+    "promises": ["PRM-1562"]
+  },
+  "TST-3897": {
+    "file": "plugins/web-ui/test/approval-call.test.ts",
+    "name": "a card offers the grants every call on it allows, and only when they cover the same thing",
+    "runner": "web-ui:approval-call",
+    "promises": ["PRM-1562"]
+  },
+  "TST-3898": {
+    "file": "plugins/web-ui/test/approval-during-run.test.ts",
+    "name": "only cards that run their call on approve stay decidable while a reply streams",
+    "runner": "web-ui:approval-during-run",
+    "promises": ["PRM-1563"]
+  },
+  "TST-3899": {
+    "file": "plugins/web-ui/test/approval-during-run.test.ts",
+    "name": "a decision handed to the live run hides its card instead of leaving it clickable",
+    "runner": "web-ui:approval-during-run",
+    "promises": ["PRM-1563"]
+  },
+  "TST-3900": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "an approval decision posts the stored-record endpoint, never a reconstructed turn",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3901": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "each decision gesture mints a fresh key, so a retry after a failure is never deduped away",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3902": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "a refused approval resume rejects with the refusal reason",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3903": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "a denied approval's refusal is a clean outcome, not an error",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3904": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "a missing or expired approval record surfaces a visible expiry message",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3905": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "deciding an approval that was already decided resolves quietly with nothing to follow",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3906": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "a synchronous core refusal surfaces its reason, not a bare HTTP status",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3907": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "a pending_approval response without a run is a visible failure, not quiet success",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3908": {
+    "file": "plugins/web-ui/test/approval-refusal-feedback.test.ts",
+    "name": "a pending_approval response carrying a reason surfaces that reason instead of the generic copy",
+    "runner": "web-ui:approval-refusal-feedback",
+    "promises": ["PRM-1564"]
+  },
+  "TST-3909": {
+    "file": "plugins/web-ui/test/credential-approval-resolution.test.ts",
+    "name": "accepted credential decisions survive failed refreshes and late pending responses",
+    "runner": "web-ui:credential-approval-resolution",
+    "promises": ["PRM-1565"]
+  },
+  "TST-3910": {
+    "file": "plugins/web-ui/test/credential-approval-resolution.test.ts",
+    "name": "failed and still-pending decisions remain retryable",
+    "runner": "web-ui:credential-approval-resolution",
+    "promises": ["PRM-1565"]
+  },
+  "TST-3911": {
+    "file": "plugins/web-ui/test/credential-approval-resolution.test.ts",
+    "name": "read-only approval turns use the credential endpoint and preserve duration",
+    "runner": "web-ui:credential-approval-resolution",
+    "promises": ["PRM-1565"]
+  },
+  "TST-3912": {
+    "file": "plugins/web-ui/test/api-sign-off-card.test.ts",
+    "name": "an API sign-off names its request once and each call in the route's words",
+    "runner": "web-ui:api-sign-off-card",
+    "promises": ["PRM-1566"]
+  },
+  "TST-3913": {
+    "file": "plugins/web-ui/test/api-sign-off-card.test.ts",
+    "name": "calls that share the route's sentence show it once, over what differs",
+    "runner": "web-ui:api-sign-off-card",
+    "promises": ["PRM-1566"]
+  },
+  "TST-3914": {
+    "file": "plugins/web-ui/test/api-sign-off-card.test.ts",
+    "name": "a declined sign-off is remembered by what it asked, like an approved one",
+    "runner": "web-ui:api-sign-off-card",
+    "promises": ["PRM-1566"]
+  },
+  "TST-3915": {
+    "file": "plugins/web-ui/test/api-sign-off-card.test.ts",
+    "name": "a request's path is decoded only where it still reads as the same path",
+    "runner": "web-ui:api-sign-off-card",
+    "promises": ["PRM-1566"]
+  },
+  "TST-3916": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "approval handoff unlocks queue and steer without losing pending decisions",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567", "PRM-1568", "PRM-1569"]
+  },
+  "TST-3917": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "submission and handoff suppress duplicate clicks and stale cards",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567"]
+  },
+  "TST-3918": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "submission errors restore the approval for retry",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567"]
+  },
+  "TST-3919": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "command-enter approves from anywhere on the page, but not from another field",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567"]
+  },
+  "TST-3920": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "one call on a card holding several can be approved on its own",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567"]
+  },
+  "TST-3921": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "approving a whole card sends one decision that names every call on it",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567"]
+  },
+  "TST-3922": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "a conversation that is read-only here still sends each call on its own",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567"]
+  },
+  "TST-3923": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "settling a previous run cannot clear a repeated approval's submission",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567"]
+  },
+  "TST-3924": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "a late response cannot clear a new pane's pending submission",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1567"]
+  },
+  "TST-3925": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "running continuation allows queueing and steering",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1568"]
+  },
+  "TST-3926": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "Stop restores Send and queues during a stalled acknowledgment, then recovers for retry",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1568"]
+  },
+  "TST-3927": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "a subsequent pause still requires and accepts another decision",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1568"]
+  },
+  "TST-3928": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "a failed continuation does not leave the composer locked",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1568"]
+  },
+  "TST-3929": {
+    "file": "plugins/web-ui/test/approval-handoff.test.ts",
+    "name": "deleted selection blocks sends, renders transcript and offers explicit replacement",
+    "runner": "web-ui:approval-handoff",
+    "promises": ["PRM-1569"]
   }
 }

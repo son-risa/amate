@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 102（上流 23、AMATE 79）
+- L1 REQ-42 AI と会話する: 区分 15、約束 109（上流 30、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
@@ -27,7 +27,7 @@
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 86（上流 33、AMATE 53）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 18（上流 6、AMATE 12）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 21（上流 9、AMATE 12）
 
 ## 要件
 
@@ -754,6 +754,46 @@
   - PRM-1530 作業が終わるまで、1 時間より古い経過も消さない。待っている作業と動いている作業の経過は、別の台が古い経過を片づけても残る。終わった作業と失敗した作業の、1 時間より古い経過は片づける（AMATE）—— 変異 2 本
     - 検査 TST-3767 `test/postgres-run-activity-store.test.ts`
     - 検査 TST-3768 `test/postgres-run-activity-store.test.ts` `pg store: a run keeps activity older than an hour until it ends`
+  - PRM-1562 Web の承認の札は、__proto__ や constructor という名の引数もふつうの引数として見せ、それでほかの頼みの読み方が変わることはない。札は、その呼び出しが認めない長い許しを出さない。いくつかの呼び出しをまとめた札は、許しの範囲が違うときと、範囲を名乗らないときには、1 回だけの承認しか出さない（上流）—— 変異 3 本
+    - 検査 TST-3896 `plugins/web-ui/test/approval-call.test.ts` `batch arguments named __proto__ or constructor › prototype stay arguments and never reach Object.prototype`
+    - 検査 TST-3897 `plugins/web-ui/test/approval-call.test.ts` `a card offers the grants every call on it allows, and only when they cover the same thing`
+  - PRM-1563 Web で返事が流れているあいだに決められる承認の札は、承認するとすぐに呼び出しが走り、会話を止めていない物だけ。決めた答えを走っている返事に渡したら、その札は消え、ほかの札は残る（上流）—— 変異 2 本
+    - 検査 TST-3898 `plugins/web-ui/test/approval-during-run.test.ts` `only cards that run their call on approve stay decidable while a reply streams`
+    - 検査 TST-3899 `plugins/web-ui/test/approval-during-run.test.ts` `a decision handed to the live run hides its card instead of leaving it clickable`
+  - PRM-1564 読むだけの Web の会話では、画面は決めた答えの後の返事まで追い、答えを、しまってある頼みの番号で、長さと、毎回新しい鍵を付けて送る。実行できなければ、はっきり失敗にする。頼みがもう無ければ、使えなくなったと伝える。サーバが断ったときと、別の承認を待っているときは、サーバの返した理由を伝え、待っているのに理由が無ければ、別の承認を待っていると伝える。断った頼みに続く「断られた」という返事は失敗にしない。返事を追わずに答えを送るだけの関数は、頼みがもう無くても失敗にせず、「もう無い」と返す（上流）—— 変異 8 本
+    - 検査 TST-3900 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `an approval decision posts the stored-record endpoint, never a reconstructed turn`
+    - 検査 TST-3901 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `each decision gesture mints a fresh key, so a retry after a failure is never deduped away`
+    - 検査 TST-3902 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a refused approval resume rejects with the refusal reason`
+    - 検査 TST-3903 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a denied approval's refusal is a clean outcome, not an error`
+    - 検査 TST-3904 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a missing or expired approval record surfaces a visible expiry message`
+    - 検査 TST-3905 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `deciding an approval that was already decided resolves quietly with nothing to follow`
+    - 検査 TST-3906 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a synchronous core refusal surfaces its reason, not a bare HTTP status`
+    - 検査 TST-3907 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a pending_approval response without a run is a visible failure, not quiet success`
+    - 検査 TST-3908 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a pending_approval response carrying a reason surfaces that reason instead of the generic copy`
+  - PRM-1566 同じ API の頼み（同じメソッドと道）へのいくつかの呼び出しをまとめた Web の承認の札は、頼みの名を 1 回だけ出し、呼び出しごとにその文を出し、全部に共通の引数はくり返さない。文が全部同じなら、文を 1 回だけ出し、違う所をその下に並べる。断った呼び出しの記録には、その文と引数が残る。頼みの道の一部を読める字に直して見せるのは、直しても同じ道として読めるときだけ（上流）—— 変異 4 本
+    - 検査 TST-3912 `plugins/web-ui/test/api-sign-off-card.test.ts` `an API sign-off names its request once and each call in the route's words`
+    - 検査 TST-3913 `plugins/web-ui/test/api-sign-off-card.test.ts` `calls that share the route's sentence show it once, over what differs`
+    - 検査 TST-3914 `plugins/web-ui/test/api-sign-off-card.test.ts` `a declined sign-off is remembered by what it asked, like an approved one`
+    - 検査 TST-3915 `plugins/web-ui/test/api-sign-off-card.test.ts` `a request's path is decoded only where it still reads as the same path`
+  - PRM-1567 Web の会話では、答えを送っている途中に同じ頼みをもう一度決めても、それ以上は送らない。返事が続き始めれば札は消えている。送るのに失敗したら、札が失敗の文と一緒に戻る。前の答えの遅い返事は、新しい答えを送っている会話の鍵を外さない。札の呼び出しがどれも、開いている会話の物で、承認するとすぐに走る物なら、札をまるごと承認すると、全部の呼び出しを名指す答えを 1 つ送る。1 つだけ承認することもでき、読むだけの会話では 1 つずつ送る。Cmd+Enter は頁の本体から押せば承認になるが、ほかの入力欄からはならない（上流）—— 変異 3 本
+    - 検査 TST-3916 `plugins/web-ui/test/approval-handoff.test.ts` `approval handoff unlocks queue and steer without losing pending decisions`
+    - 検査 TST-3917 `plugins/web-ui/test/approval-handoff.test.ts` `submission and handoff suppress duplicate clicks and stale cards`
+    - 検査 TST-3918 `plugins/web-ui/test/approval-handoff.test.ts` `submission errors restore the approval for retry`
+    - 検査 TST-3919 `plugins/web-ui/test/approval-handoff.test.ts` `command-enter approves from anywhere on the page, but not from another field`
+    - 検査 TST-3920 `plugins/web-ui/test/approval-handoff.test.ts` `one call on a card holding several can be approved on its own`
+    - 検査 TST-3921 `plugins/web-ui/test/approval-handoff.test.ts` `approving a whole card sends one decision that names every call on it`
+    - 検査 TST-3922 `plugins/web-ui/test/approval-handoff.test.ts` `a conversation that is read-only here still sends each call on its own`
+    - 検査 TST-3923 `plugins/web-ui/test/approval-handoff.test.ts` `settling a previous run cannot clear a repeated approval's submission`
+    - 検査 TST-3924 `plugins/web-ui/test/approval-handoff.test.ts` `a late response cannot clear a new pane's pending submission`
+  - PRM-1568 承認の後に Web の返事が続いているあいだ、人は文を順番待ちに入れ、それで返事の向きを変えられる。停止を押すと「送る」が戻り、停止の答えが来る前でも文を順番待ちに入れられる。停止に失敗したら、もう一度押せる。返事がまた承認を待って止まれば、その頼みも決められる。返事が失敗したら、入力欄がまた使える（上流）—— 変異 1 本
+    - 検査 TST-3916 `plugins/web-ui/test/approval-handoff.test.ts` `approval handoff unlocks queue and steer without losing pending decisions`
+    - 検査 TST-3925 `plugins/web-ui/test/approval-handoff.test.ts` `running continuation allows queueing and steering`
+    - 検査 TST-3926 `plugins/web-ui/test/approval-handoff.test.ts` `Stop restores Send and queues during a stalled acknowledgment, then recovers for retry`
+    - 検査 TST-3927 `plugins/web-ui/test/approval-handoff.test.ts` `a subsequent pause still requires and accepts another decision`
+    - 検査 TST-3928 `plugins/web-ui/test/approval-handoff.test.ts` `a failed continuation does not leave the composer locked`
+  - PRM-1569 Web の会話で使っていたモデルが消されたときも、会話の中身は見え、消えたモデルの名が出る。人が別のモデルを選ぶまで、入力欄は出ない。選んだだけでは何も送らず、次の文は選んだモデルで送る（上流）—— 変異 1 本
+    - 検査 TST-3916 `plugins/web-ui/test/approval-handoff.test.ts` `approval handoff unlocks queue and steer without losing pending decisions`
+    - 検査 TST-3929 `plugins/web-ui/test/approval-handoff.test.ts` `deleted selection blocks sends, renders transcript and offers explicit replacement`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -2233,6 +2273,18 @@
   - PRM-1551 会話に出る試し場は、道具の成功した結果から作る。失敗した結果と、試し場に似せて書いた文からは試し場を出さず、同じ試し場は 1 回だけ出す。設定の札は、札の道具の結果からだけ作り、知らない種類の結果からは札を出さない（上流）—— 変異 2 本
     - 検査 TST-3872 `plugins/web-ui/test/playground.test.ts` `playgrounds come only from typed successful tool results`
     - 検査 TST-3873 `plugins/web-ui/test/setup-cards.test.ts` `only successful card tool results become setup cards`
+  - PRM-1559 共有の写しの頁が画像について決める規則は、頁に埋め込まれた画像、アプリの部品の置き場、その写しの file だけを許す。サイト全体と API は許さず、アプリを置いた道（/qm など）も保つ（上流）—— 変異 2 本
+    - 検査 TST-3887 `plugins/web-ui/test/shared-image-policy.test.ts` `shared diagrams only load inline images, assets and this share's files on http://127.0.0.1:41234`
+    - 検査 TST-3888 `plugins/web-ui/test/shared-image-policy.test.ts` `shared diagrams only load inline images, assets and this share's files on https://chat.example.com`
+    - 検査 TST-3889 `plugins/web-ui/test/shared-image-policy.test.ts` `shared diagrams only load inline images, assets and this share's files on http://localhost:8144`
+    - 検査 TST-3890 `plugins/web-ui/test/shared-image-policy.test.ts` `shared image policy preserves a deployment base path`
+  - PRM-1560 数式を描く部品やコードに色を付ける部品を読み込むまでは、数式とコードを、記号を無害にした文のまま出す。それまでのコードの部品の代わりは、どの言語も知らないと答え、言語の登録を受けても失敗しない（上流）—— 変異 3 本
+    - 検査 TST-3891 `plugins/web-ui/test/lazy-libs.test.ts` `katex facade renders math as escaped text before the real library loads`
+    - 検査 TST-3892 `plugins/web-ui/test/lazy-libs.test.ts` `hljs facade highlights as escaped plain text before the real library loads`
+    - 検査 TST-3893 `plugins/web-ui/test/lazy-libs.test.ts` `hljs facade reports no language pre-load, so code-block takes the auto path`
+    - 検査 TST-3894 `plugins/web-ui/test/lazy-libs.test.ts` `stub grammar registration is a safe no-op`
+  - PRM-1561 HTML の file の下見は、スクリプトを動かすことだけを許した枠の中で開き、ほかの許しは与えない。読む人が畳んだ下見は、描き直しても畳んだままになる（上流）—— 変異 2 本
+    - 検査 TST-3895 `plugins/web-ui/test/html-preview.test.ts` `an HTML attachment previews in a sandboxed frame and stays folded once the reader folds it`
   - **REQ-158 共通の見た目（テーマ・部品）**（上流）
     - PRM-1308 取り込んだ配色は、背景の暗い端末の配色（試した Solarized Dark）では暗い表示を入れて、その背景と文字の色を --background と --foreground にし、背景を明るい色に替えると暗い表示を切り、light と宣言した VS Code のテーマでは、背景が暗くても暗い表示を切る（AMATE）—— 変異 4 本
       - 検査 TST-3369 `plugins/web-ui/test/theme-import.test.ts` `a dark terminal palette turns dark mode on; a light one turns it off`
@@ -2360,6 +2412,10 @@
     - PRM-115 承認のカードは鍵の持ち主に届き、頼みの出た場所に届くのは、同じチャンネルの Slack から頼んだときだけで、ほかの人の DM には届かず、見る権限の無い会話の題名を出さない（上流）—— 変異 5 本、升 GRD-1・GRD-2
       - 検査 TST-487 `test/keychain-approval-card.test.ts` `the card goes where the request came from, never to someone else's DM`
       - 検査 TST-488 `test/keychain-approval-card.test.ts` `approval labels use the owner's session title without exposing inaccessible titles`
+    - PRM-1565 Web で鍵の頼みへの答えが受け付けられたら、次の読み直しが失敗しても、遅れて届いた一覧にその頼みがまだ載っていても、札は出てこず、もう一度決めても何も送らない。送るのに失敗したときと、まだ待っているという返事のときは、札が残る。読むだけの会話では、1 回だけの承認を、鍵の頼みの専用の住所へ 1 回だけとして送る（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-3909 `plugins/web-ui/test/credential-approval-resolution.test.ts` `accepted credential decisions survive failed refreshes and late pending responses`
+      - 検査 TST-3910 `plugins/web-ui/test/credential-approval-resolution.test.ts` `failed and still-pending decisions remain retryable`
+      - 検査 TST-3911 `plugins/web-ui/test/credential-approval-resolution.test.ts` `read-only approval turns use the credential endpoint and preserve duration`
 - 掛かる業務の節: REQ-17 外部サービスと鍵
   - **REQ-75 接続の同意のリンクは、宛てた本人だけが 1 度だけ使え、非公開の接続を広げず、リンクを作る同意用の印で他の操作はできない**（上流）
     - PRM-116 同意のリンクは、確かめた本人が押したときだけ進み、宛先でない人には断ってリンクを残し、使えるのは 1 度で、期限が切れたらそう伝える（上流）—— 変異 1 本、升 GRD-1
@@ -4353,6 +4409,16 @@
       - 検査 TST-3865 `test/security-screener.test.ts` `the security screen proxy accepts concurrent classifications and rejects oversized work`
     - PRM-1549 選別を「見るだけ」にすると、文はすぐに通り、判定は届いた時に監査の記録に残る。止めるはずだった文は、止めるはずだったと記録する（上流）—— 変異 1 本、升 GRD-10
       - 検査 TST-3866 `test/security-screener.test.ts` `observed screening returns immediately and audits each verdict once it settles`
+    - PRM-1556 選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる（上流）—— 変異 3 本、升 GRD-10
+      - 検査 TST-3880 `test/screening-release.test.ts` `auto: real wrapper releases exact saved output without rerunning or widening permissions`
+      - 検査 TST-3881 `test/screening-release.test.ts` `strict: real wrapper releases exact saved output without rerunning or widening permissions`
+    - PRM-1557 安全の構えが auto のとき、命令の出力の選別が失敗しても時間切れになっても、出力は「選別していない」という印を付けて渡す。監査の記録には、選別が失敗したことと、出力を通したことの両方が残る（上流）—— 変異 2 本、升 GRD-10
+      - 検査 TST-3882 `test/screening-release.test.ts` `real tool output is marked and audited when the proxy errors`
+      - 検査 TST-3883 `test/screening-release.test.ts` `real tool output is marked and audited when the proxy timeouts`
+    - PRM-1558 命令の長い出力を分けて選別するとき、どの部分にも、いまの頼みの文と、頼んだのが人か自動かを付けて選別の係に送り、前の頼みの文は付けない。Web・Slack・AI の群れ（swarm）のどこから来た頼みでも同じ。部屋の話題と、返事の届け先の候補の名も選別する（上流）—— 変異 2 本、升 GRD-10
+      - 検査 TST-3884 `test/security-screen-context.test.ts` `HTTP web tool screening carries current request on every output chunk`
+      - 検査 TST-3885 `test/security-screen-context.test.ts` `HTTP slack tool screening carries current request on every output chunk`
+      - 検査 TST-3886 `test/security-screen-context.test.ts` `HTTP swarm tool screening carries current request on every output chunk`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10
