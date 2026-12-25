@@ -2810,7 +2810,6 @@
       - 検査 TST-4153 `test/capability-scope.test.ts` `channel capabilities open a public channel to active internal members and honor deactivation`
     - PRM-1747 横の会話で話されたことは、その回を見る人の中に、横の会話に参加していない人が 1 人でもいれば、元の会話には入れない。横の会話が独立した会話として開かれた後も入れない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4204 `test/side-chat-context.test.ts` `side-chat context excludes copied history, tools, footers, private memory, and promoted sessions`
-      - 検査 TST-4205 `test/side-chat-context.test.ts` `parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn`
     - PRM-1750 共有の会話に人を加えるか外すと、それより前にそこで AI に渡した印は使えなくなり、403 が返る。外された人の印でも、本人の個人の場のものと Slack のグループのものは、使え続ける（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
 - 掛かる業務の節: REQ-42 AI と会話する

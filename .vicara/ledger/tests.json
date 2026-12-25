@@ -17294,7 +17294,7 @@
     "file": "test/side-chat-context.test.ts",
     "name": "parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn",
     "runner": "core:side-chat-context",
-    "promises": ["PRM-1746", "PRM-1747", "PRM-1748"]
+    "promises": ["PRM-1746", "PRM-1748"]
   },
   "TST-4206": {
     "file": "test/side-chat-context.test.ts",
