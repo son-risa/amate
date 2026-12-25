@@ -674,6 +674,8 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 既定の方針では、3 つの試験に並べた命令は承認が要る。シェルやほかの実行役に読ませるためにパイプへ直に書いた危ない命令、シェルに読ませるために here-string へ直に書いた危ない命令、取ってきた物を実行役へ流すパイプ、同じ命令の中で決めた変数にシェル・命令の名・文を入れて使う形である。並べたパイプには、段が否定つきの物、まとまり・繰り返し・条件の中にある物、間に別の段を挟んだ物を含む。数える・並べる・表示するだけなど、試験に並べた害の無いパイプは通す | `test/command-policy.test.ts` | grouped-pipeline-stage-unread, pipeline-forgets-later-readers, command-name-in-variable-unread, piped-text-in-variable-unread, piped-shell-in-variable-unread, variable-growth-unbounded, written-reading-replaced-by-values, written-arguments-dropped-when-name-is-filled, last-command-value-unread |
 | 作業が終わるまで、1 時間より古い経過も消さない。待っている作業と動いている作業の経過は、別の台が古い経過を片づけても残る。終わった作業と失敗した作業の、1 時間より古い経過は片づける | `test/postgres-run-activity-store.test.ts` | unfinished-run-activity-cleared, finished-run-activity-kept |
 | コードを変えたのに約束がそのままの変更は、GitHub の自動の検査で赤になる。上流の commit を取り込む変更では、一覧に並べるだけにする。見る道具そのものが落ちたときは、どちらの変更でも赤になる | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | ci-stale-promise-listed-for-all, ci-stale-promise-blocks-upstream, ci-stale-promise-crash-passes |
+| 外から届いた会話の求めが、自分の文に「システムが書いた」という印を付けても、印は外す。求めは受け付け、見せる文はそのまま残す | `test/turns-body-guard.test.ts` | outside-turn-keeps-system-mark |
+| サインインの受付は、NODE_ENV の production の前後に空白や改行が付いていても、本番として扱う。そのため、発行元や戻り先の住所が http のままなら、起動を断る | `plugins/auth/test/config.test.ts` | spaced-production-not-production |
 | TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | unnamed-tests-past-cap-pass, unnamed-upstream-tests-uncounted |
 
 ## Tests no promise names

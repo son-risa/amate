@@ -283,6 +283,8 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "test/ci-watch.test.ts":
+    "The fork drops a 200 ms request timeout from one call, so a slow machine does not end the request early; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "test/deploy-always-on.test.ts":
     "The fork's app changes take the acting person as a required argument, so the calls in this file pass one; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "test/deploy-app-only.test.ts":
@@ -410,11 +412,11 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/web-me.test.ts":
     "fork が、/me の principalId と WEB_UI_PROFILE_URL の profileUrl を確かめる行と試験を同じ file に足す。なりすましの試験に足した principalId と profileUrl の 2 行は PRM-1100 の文に入れない。PRM-1100 が名指す上流の試験の行は書き換えない",
   "plugins/auth/test/config.test.ts":
-    "The fork adds one test after upstream's last: a NODE_ENV that carries whitespace still counts as production. No promise names it yet, because only AMATE trims the value. No upstream line changes",
+    "The fork adds one test after upstream's last: a NODE_ENV that carries whitespace still counts as production. PRM-1554 names it. No upstream line changes",
   "plugins/auth/test/email.test.ts":
     "The fork writes the sign-in email in the deployment's language, so one import and the t and lang arguments of two calls are added. No upstream line changes",
   "test/turns-body-guard.test.ts":
-    "The fork adds one test, for the systemDisplay mark that only the fork has. PRM-1535 does not name it. No upstream line changes",
+    "The fork adds one test, for the systemDisplay mark that only the fork has. PRM-1553 names it. No upstream line changes",
 };
 
 function git(repo: string, args: string[], encoding: BufferEncoding = "utf8"): string {
@@ -541,6 +543,10 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "test/ci-watch.test.ts": {
+    '  const result = run([{ operation: "view", hang: true }, view, pass, view], ["--request-timeout-ms", "200"]);':
+      '  const result = run([{ operation: "view", hang: true }, view, pass, view]);',
+  },
   "test/deploy-always-on.test.ts": {
     '      await deploy.redeploy(d.id, { entrypoint: "second", files: [] });':
       '      await deploy.redeploy(d.id, { entrypoint: "second", files: [] }, "U1");',
