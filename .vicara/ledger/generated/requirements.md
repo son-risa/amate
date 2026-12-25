@@ -17,7 +17,7 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 10（上流 3、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
@@ -25,7 +25,7 @@
 - L10 REQ-51 サインインと利用者: 区分 7、約束 84（上流 39、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 30（上流 13、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 38（上流 15、AMATE 23）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 41（上流 18、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 134（上流 79、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 25（上流 13、AMATE 12）
 
@@ -1522,6 +1522,8 @@
     - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
   - PRM-1457 memory-embedding-model に、確かめた埋め込みのモデルを PUT すると保存し、モデルの一覧に選んだものとして出る。会話のモデル（試したのは gpt-5.5）には 400 を返し、null で消える（上流）—— 変異 3 本
     - 検査 TST-3572 `test/embedding-models.test.ts` `HTTP embedding selection accepts only known embedding models and survives a new recall`
+  - PRM-1818 覚え書きを意味で探すとき、AI に示す物は、本体がその回のためにもう読んだ覚え書きから選ぶ。そのために置き場を読み直さない（上流）—— 変異 1 本
+    - 検査 TST-4311 `test/turn-context.test.ts` `semantic recall reuses the turn's memory snapshot instead of reloading notebooks`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -2196,6 +2198,14 @@
     - PRM-1669 AI の回からの PUT /v1/runtime-config は、その回が人の権限を運んでいないと、403 authority_required で断る。グループでの回が、そのグループにいる人の権限を運び、そこで選べるモデルを求めたときは、グループ全体のモデルが変わり、求めが考える深さも速いモードも書いていなければ、深さは auto、速いモードはオフになる（上流）—— 変異 4 本
       - 検査 TST-4095 `test/runtime-config-person-authority.test.ts` `runtime-config accepts a capability carrying a person's authority`
       - 検査 TST-4096 `test/runtime-config-person-authority.test.ts` `runtime-config refuses a capability without a person's authority`
+    - PRM-1806 本人だけの会話では、AI に本人の常の指示が渡り、チャンネルではそのチャンネルの指示が渡る。本人の指示は、チャンネルでは AI に渡らない（上流）—— 変異 2 本
+      - 検査 TST-4292 `test/resolution.test.ts` `DM writes to personal and reads org`
+      - 検査 TST-4293 `test/resolution.test.ts` `channel sees ONLY org + that channel — never personal (spec §9)`
+      - 検査 TST-4294 `test/resolution.test.ts` `resolution.systemPrompt is the org/scope policy layer only — protocol guidance moved to the orchestrator`
+    - PRM-1807 組織の指示は、会話の指示より前に置かれ、会話の指示には、組織の指示が優先すると書かれる。両方が同じ文なら AI には 1 度だけ渡り、空の指示は何も足さない（上流）—— 変異 4 本
+      - 検査 TST-4295 `test/resolution.test.ts` `SOUL composition keeps organization precedence without duplicating identical policy`
+    - PRM-1812 ほかの本体が書いた常の指示と、外の相手先の決まりは、起動し直さなくても、次に始まる回から効く（上流）—— 変異 2 本
+      - 検査 TST-4302 `test/resolution.test.ts` `resolution refreshes security config written by another instance`
   - **REQ-213 組織の見た目（色・マーク・AI の名前・組織の名前）は、管理画面で保存した欄があればそれを使い、無い欄は env の ORG_BRAND_* を使う（欄ごと）**（上流）
     - PRM-448 組織の強調色・印・アシスタント名・組織名は、欄ごとに、保存したブランドにその欄があればそこから、なければ ORG_BRAND_ACCENT、ORG_BRAND_MARK、ORG_BRAND_SELF_LABEL、ORG_BRAND_ORG_NAME から取られ、保存した欄と設定した環境値のどの組み合わせでもそうである（AMATE）—— 変異 17 本
       - 検査 TST-1718 `deploy/layers/amate/test/setting-branding-overlap.test.ts` `the organization's accent, mark, assistant name and organization name each come from the stored branding when it has that field and from ORG_BRAND_ACCENT, ORG_BRAND_MARK, ORG_BRAND_SELF_LABEL or ORG_BRAND_ORG_NAME when it does not, field by field, for every combination of saved fields and set env values`
@@ -3186,6 +3196,9 @@
       - 検査 TST-4226 `test/reach-files.test.ts` `blocks personal stored file_id from guest or cross-scope turns while allowing current room files`
     - PRM-1773 Slack のボットが、自分だけの会話で始めた回では、AI は、そのボットの id で保存されたファイルを便に添えられない。組織のファイルは添えられる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4232 `test/reach-files.test.ts` `refuses a Slack bot's turn a swarm computer it may not use, named by sandbox_id or as the default`
+    - PRM-1817 会話に共有された 2 つのファイルが同じ名のとき、AI はどちらも受け取らず、名があいまいだと知らされる。片方の共有が外れれば、残りを受け取れる。回の途中で共有が取り消されるか、ファイルの元の部屋を本人が抜けるか、元のボットを使えなくなると、同じ回の中でも AI はそのファイルを読めなくなり、断ったことが監査に残る（上流）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4309 `test/turn-context.test.ts` `ambiguous file aliases fail closed in the shared reader`
+      - 検査 TST-4310 `test/turn-context.test.ts` `mid-turn revocation blocks all 3 sources with isError=true, preserves #4480 consultation, and batches liveFiles`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-101 名前を付けた作業場に別の会話をつなげられるのは、名前を付けた人だけ**（上流）
     - PRM-180 名前を付けた作業場に別の会話をつなげられるのは名前を付けた人だけで、ほかの人は断られて名前を付けた人に頼むよう告げられ、無い名前は見つからないと返し、AI の求めの印が無い求めは、一覧を見る・名前を付ける・つなげるのどれも断られる（上流）—— 変異 9 本、升 GRD-1
@@ -3210,6 +3223,8 @@
     - PRM-1445 SLACK_ACCOUNTS が無ければ、追加の Slack のアカウントは無い。あれば、各項目が 1 つのアカウントになり、それぞれの id・受け取り方・許す人の一覧・断りの文を持つ。JSON でないか配列でないとき、id の無い項目があるとき、2 つの項目の id が同じとき、受け取り方に要る鍵が項目に足りないときは断る（上流）—— 変異 7 本、升 GRD-1
       - 検査 TST-3555 `test/slack-allow-from.test.ts` `slackAccountConfigsFromEnv parses accounts as non-singleton email-keyed configs`
       - 検査 TST-3556 `test/slack-allow-from.test.ts` `slackAccountConfigsFromEnv is empty without SLACK_ACCOUNTS and fails closed on bad input`
+    - PRM-1808 組織の外の人が見られる回では、組織の常の指示もそのチャンネルの指示も AI に渡らない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4296 `test/resolution.test.ts` `external audiences receive no organization or scope policy`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-106 AI の投稿は名指した人だけを呼び、チャンネルの全員を呼ぶ呼び出し（@here など）ではだれも呼ばない**（上流）
     - PRM-190 AI の投稿の中の @here・@channel・@everyone の呼び出しは、コードの中を除いて、だれも呼ばない文字に変えられ、名簿に here という名前の人がいても呼ばない（上流）—— 変異 1 本、升 GRD-1
@@ -3822,6 +3837,20 @@
       - 検査 TST-3618 `test/control-service.test.ts` `a Slack bot's turn can't change a channel cron or webhook it doesn't own, through a write grant or channel membership`
     - PRM-1752 共有の会話から外された人には、そこで自分が持つ webhook が一覧に出なくなり、止めようとしても 404 が返る。Slack のグループで持つ webhook は一覧に出続け、止められる（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
+    - PRM-1802 大文字と小文字、または前後の空白だけが違うメールアドレスは、同じ人を指す。メールでない id は、管理者が 2 つをつないでいない限り、1 字ずつ同じでなければならない。空の id はだれも指さない（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4282 `test/person-identity.test.ts` `trims, and lowercases emails only (the exact formula the connector/secret-drop checks used)`
+      - 検査 TST-4283 `test/person-identity.test.ts` `equates email-case drift, never distinct ids, and never the empty id`
+    - PRM-1803 Slack の id とメールアドレスは、名簿の 1 行に両方が載っていれば、同じ人と数える。そういう行が無ければ、管理者がつないでいない限り、同じ人と数えない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4284 `test/person-identity.test.ts` `bridges slackId ↔ email principal ONLY via an authoritative roster row`
+      - 検査 TST-4285 `test/person-identity.test.ts` `personKeys collects every id the roster asserts for one person`
+    - PRM-1804 自分だけの会話の定期実行や webhook は、持ち主のメールの大文字と小文字が違っていても、本人が持ち主として扱える。定期実行は、持ち主が Slack の id で書かれていて名簿に両方が載っているときも同じ。ほかの人は持ち主と数えず、名簿に無い Slack の id では足りない（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4286 `test/person-identity.test.ts` `an email-cased owner passes for the lowercase capability actor`
+      - 検査 TST-4287 `test/person-identity.test.ts` `a Slack-id owner resolves through the directory for an email-identity actor`
+      - 検査 TST-4288 `test/person-identity.test.ts` `webhooks share the same owner rule`
+    - PRM-1805 本体が多くの持ち主を 1 人の人と照らすときも、メールでも Slack の id でも、1 つずつ照らすときと同じ持ち主を見つける。その人が使っている id の行が名簿に無くても、持ち主の行にその id が載っていれば同じ（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4289 `test/person-identity.test.ts` `the list-path matcher agrees with the per-item check, including the roster bridge`
+      - 検査 TST-4290 `test/person-identity.test.ts` `matches the actor's own row's ids without further lookups, and never a stranger`
+      - 検査 TST-4291 `test/person-identity.test.ts` `an actor id with NO row of its own still bridges through the owner's row`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-246 Web の画面から回を見る・回の出来事を読む・待ちの文を直す・取り下げる・合図を送るのは、その回を使える人だけで、ほかの人には無い回として答える**（上流）
     - PRM-494 Web UI を通して、bob が alice の待ち行列にある回の入力を PATCH すると 404 を返し、回は pending のままで、その本文は alice private second のままである（上流、retired）—— 変異 0 本、升 GRD-1
@@ -4113,6 +4142,7 @@
       - 検査 TST-588 `test/memory-disclosure.test.ts` `Open shared rooms cannot read personal notebooks or personal sources, even with only the owner present`
       - 検査 TST-589 `test/memory-disclosure.test.ts` `copying a private fact to a readable notebook does not make its audience eligible`
       - 検査 TST-590 `test/memory-disclosure.test.ts` `private owner reads recheck original membership for copied sensitive facts`
+      - 検査 TST-4312 `test/turn-context.test.ts` `Open room turns exclude the owner's personal copy of a room fact`
     - PRM-148 記憶を出してよいかは、読むたびに今の参加者の一人ひとりについて決め、個人のノートは本人のほかには見てよいとせず、参加者が分からないときや、確かめるのに失敗したときや、外の人（ゲスト・ほかの会社の人・退職した人）が混じるときは出さない（上流）—— 変異 1 本、升 GRD-1・GRD-2
       - 検査 TST-591 `test/memory-disclosure.test.ts` `opaque providers stay within their original audience, including routed queries`
       - 検査 TST-592 `test/memory-disclosure.test.ts` `empty audience and authorization lookup failures fail closed`
@@ -4120,6 +4150,10 @@
       - 検査 TST-595 `test/memory-disclosure.test.ts` `each routed provider is filtered independently and a failure does not invoke a raw fallback`
       - 検査 TST-596 `test/memory-disclosure.test.ts` `source decisions are shared within one read but never cached across reads`
       - 検査 TST-597 `test/memory-disclosure.test.ts` `complete memory audience rejects external or unresolved members rather than dropping them`
+    - PRM-1813 記憶を全部使う設定のとき、本人だけの会話では、本人が居る部屋の覚え書きは、頼みに合う物だけが部屋の名の下に AI に示される。AI に示す覚えは全部で 6,000 字まで。AI が部屋を名指しして覚え書きを読むときは、その長さを超えても読める。ほかの人の覚え書きは読めない（上流）—— 変異 4 本、升 GRD-2
+      - 検査 TST-4303 `test/turn-context.test.ts` `one context recalls capped, source-labelled memory and shares authority with reads, search, and files`
+    - PRM-1814 本人だけの会話の回の途中で本人が部屋を抜けると、同じ回の中でも、AI はその部屋の覚え書きを探すことも読むこともできなくなる。次の回では、AI に示されることも無く、開いた共有でその部屋から来ていたファイルも無くなる（上流）—— 変異 2 本、升 GRD-2
+      - 検査 TST-4304 `test/turn-context.test.ts` `fresh turn re-resolves membership after an earlier successful read`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-104 AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ**（上流）
     - PRM-186 外の人が入った会話では、AI は AMATE が貯めた Slack の投稿も Slack の履歴も読まずに答え、どの会話でも、AMATE が貯めた投稿を AI が探して返るのは今の会話の投稿だけ（上流）—— 変異 1 本、升 GRD-1・GRD-2
@@ -4164,6 +4198,10 @@
       - 検査 TST-935 `test/skills-http.test.ts` `PUT /v1/skills/:id via a capability token cannot edit another scope's skill (404)`
     - PRM-1626 いくつもの組織が使う配備では、ある組織から保存した配備の層のスキルが、別の組織でも、公開済みのスキルとして見つかる。スキルの表に行は増えない（上流）—— 変異 1 本、升 GRD-2
       - 検査 TST-4020 `test/deployment-layer-tenants.test.ts` `every tenant serves the stored deployment layer's skills without copying them into its own rows`
+    - PRM-1816 開いた共有のとき、本人だけの会話では、AI は本人が居る部屋のスキルも見つけられる。1 人に許されたスキルは、その人との会話で見つけられるが、許されていない人がその場にいるときは外れる。スキルを許す・取り消す、本人が部屋を抜ける、のどれも、同じ回の次に探すときから効く。AI が持ち主を 1 つ選んで探すときは、その持ち主の物だけを調べる（上流）—— 変異 4 本、升 GRD-2
+      - 検査 TST-4306 `test/turn-context.test.ts` `skill discovery uses the same included scopes and audience-filtered explicit grants`
+      - 検査 TST-4307 `test/turn-context.test.ts` `skill discovery refreshes carried membership and explicit grants in the same turn`
+      - 検査 TST-4308 `test/turn-context.test.ts` `source selection precedes name shadowing and preserves skill-level grants`
 
 ## 升 GRD-3 に移した要件
 
@@ -4487,6 +4525,8 @@
       - 検査 TST-1072 `test/blob-transfer.test.ts` `s3: a failed abort is reported, never silently swallowed (parts would bill forever)`
     - PRM-1798 もう送れないと断られた便は、二度と渡さず、同じ鍵で足し直しても戻らない。理由は残す。後で送れていたと分かれば、理由を外す（上流）—— 変異 3 本、升 GRD-6
       - 検査 TST-4277 `test/postgres-delivery-store.test.ts` `pg delivery store: a permanently refused row fails once and never revives`
+    - PRM-1815 部屋の覚え書きを置き場から読めないとき、本人だけの会話の回は、本人の覚え書きで先へ進む。AI が自分から部屋の覚え書きを探したり読んだりしたときは、空の答えではなく失敗が返る（上流）—— 変異 2 本、升 GRD-6
+      - 検査 TST-4305 `test/turn-context.test.ts` `automatic room enrichment degrades while explicit notebook operations report a storage failure`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-139 入れ替えの後の点検（入れ替えた版で、DB と各サービスと Slack と AI との会話が動くかを確かめる手順）と、準備の問い合わせ（AMATE の本体が求めを受けられるかを、外から尋ねる口）は、どこかが動いていないときに、動いていると答えない**（上流）
     - PRM-268 準備の問い合わせは、DB が問い合わせに答えるときは、受けられると答え、確かめる先が失敗すると、失敗の文を載せずに受けられないと答え、確かめる先が戻ると、前の答えを使わずに確かめ直して受けられると答え、確かめる先が止まったときと、DB とのつながりの手続きに相手が答えないときは、2 秒のうちに受けられないと答えて、確かめるのをやめ、作りかけのつながりを残さず、DB への SQL 文が止まったときと、つながりの束（DB へのつながりをまとめて貸す仕組み）を使い切ったときも、受けられないと答えてつながりを残さず、その間も、生きているかの問い合わせは DB に触れずにすぐ答える（上流）—— 変異 1 本、升 GRD-6
@@ -5035,6 +5075,14 @@
       - 検査 TST-3886 `test/security-screen-context.test.ts` `HTTP swarm tool screening carries current request on every output chunk`
     - PRM-1718 1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次はまた承認を求める（上流）—— 変異 2 本、升 GRD-10
       - 検査 TST-4172 `test/execute-approval-provision-retry.test.ts` `an approved command whose computer is not ready yet keeps its one-time approval for the retry`
+    - PRM-1809 本人だけの会話では、組織・本人のチーム・本人のそれぞれに断ると決めた相手先を、全部断る。チャンネルでは、そのチャンネルに許した相手先と断った相手先も効く（上流）—— 変異 2 本、升 GRD-10
+      - 検査 TST-4297 `test/resolution.test.ts` `egress floor includes the actor's team-scope denylist (resolved to the per-turn token)`
+      - 検査 TST-4298 `test/resolution.test.ts` `egress floor includes the conversation scope policy for shared rooms`
+    - PRM-1810 チャンネルの 2 人に共通して許された相手先が無いとき、AI の部屋に渡る通信の札に載るのは、本体の住所だけになる。1 人でも内側の網へ出てはいけない人がいれば、札はチャンネル全体についてそう書く（上流）—— 変異 2 本、升 GRD-10
+      - 検査 TST-4299 `test/resolution.test.ts` `multi-user resolution narrows egress and fails closed on disjoint allowlists`
+    - PRM-1811 本人の安全の構えが組織の構えより厳しければ、本人だけの会話では本人の構えが効く。道具の呼び出しに決まりとして承認を求めるのは、strict の構えだけ。文の選別は配備の設定どおりに行うが、dangerous の構えでは、止める設定でも見るだけになる（上流）—— 変異 4 本、升 GRD-10
+      - 検査 TST-4300 `test/resolution.test.ts` `resolution carries the durable effective security posture`
+      - 検査 TST-4301 `test/resolution.test.ts` `deployment screening mode is capped only by dangerous posture`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10

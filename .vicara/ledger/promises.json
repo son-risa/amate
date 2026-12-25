@@ -13078,5 +13078,158 @@
     "state": "current",
     "operations": ["A-078"],
     "settings": []
+  },
+  "PRM-1802": {
+    "name": "Two email addresses that differ only in upper and lower case, or in spaces around them, name the same person. An id that is not an email has to be the same letter for letter, unless an administrator has linked the two. An empty id names nobody",
+    "ja": "大文字と小文字、または前後の空白だけが違うメールアドレスは、同じ人を指す。メールでない id は、管理者が 2 つをつないでいない限り、1 字ずつ同じでなければならない。空の id はだれも指さない",
+    "requirement": "REQ-148",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1803": {
+    "name": "A Slack id and an email address count as the same person when one line of the member list holds both. Without such a line they do not, unless an administrator has linked them",
+    "ja": "Slack の id とメールアドレスは、名簿の 1 行に両方が載っていれば、同じ人と数える。そういう行が無ければ、管理者がつないでいない限り、同じ人と数えない",
+    "requirement": "REQ-148",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1804": {
+    "name": "Someone may manage a scheduled job or a webhook of their own direct chat as its owner when the owner is written with their email in other upper and lower case. For a scheduled job this also holds when the owner is written with their Slack id and the member list has both. Another person does not count as the owner, and a Slack id that the member list does not have is not enough",
+    "ja": "自分だけの会話の定期実行や webhook は、持ち主のメールの大文字と小文字が違っていても、本人が持ち主として扱える。定期実行は、持ち主が Slack の id で書かれていて名簿に両方が載っているときも同じ。ほかの人は持ち主と数えず、名簿に無い Slack の id では足りない",
+    "requirement": "REQ-148",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1805": {
+    "name": "When core checks many owners against one person, it finds the same owners as when it checks them one by one, by email or by Slack id. This also holds when the member list has no line under the id that this person came with, but the line of the owner names it",
+    "ja": "本体が多くの持ち主を 1 人の人と照らすときも、メールでも Slack の id でも、1 つずつ照らすときと同じ持ち主を見つける。その人が使っている id の行が名簿に無くても、持ち主の行にその id が載っていれば同じ",
+    "requirement": "REQ-148",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1806": {
+    "name": "In someone's own direct chat AI gets the standing instructions of this person, and in a channel those of the channel. The person's own instructions are not given to AI in the channel",
+    "ja": "本人だけの会話では、AI に本人の常の指示が渡り、チャンネルではそのチャンネルの指示が渡る。本人の指示は、チャンネルでは AI に渡らない",
+    "requirement": "REQ-151",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1807": {
+    "name": "The organization's instructions come before those of the conversation, which are marked as giving way to them. When both say the same, AI gets the text once, and empty instructions add nothing",
+    "ja": "組織の指示は、会話の指示より前に置かれ、会話の指示には、組織の指示が優先すると書かれる。両方が同じ文なら AI には 1 度だけ渡り、空の指示は何も足さない",
+    "requirement": "REQ-151",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-579"]
+  },
+  "PRM-1808": {
+    "name": "In a turn that people from outside the organization can see, AI gets neither the organization's standing instructions nor those of the channel",
+    "ja": "組織の外の人が見られる回では、組織の常の指示もそのチャンネルの指示も AI に渡らない",
+    "requirement": "REQ-103",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-579"]
+  },
+  "PRM-1809": {
+    "name": "In someone's own direct chat, the hosts denied for the organization, for a team of this person and for the person are all denied. In a channel, the hosts allowed and denied for that channel hold as well",
+    "ja": "本人だけの会話では、組織・本人のチーム・本人のそれぞれに断ると決めた相手先を、全部断る。チャンネルでは、そのチャンネルに許した相手先と断った相手先も効く",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-581"]
+  },
+  "PRM-1810": {
+    "name": "When two people in a channel have no allowed host in common, the network pass for AI's computer names core's own address and no other. When one of them may not reach private networks, the pass says so for the whole channel",
+    "ja": "チャンネルの 2 人に共通して許された相手先が無いとき、AI の部屋に渡る通信の札に載るのは、本体の住所だけになる。1 人でも内側の網へ出てはいけない人がいれば、札はチャンネル全体についてそう書く",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1811": {
+    "name": "Someone whose own security posture is stricter than the organization's gets their own in their direct chat. Only the strict posture asks for approval of tool calls as a rule. Text is screened as the deployment is set, but under the dangerous posture a setting that would stop text only observes it",
+    "ja": "本人の安全の構えが組織の構えより厳しければ、本人だけの会話では本人の構えが効く。道具の呼び出しに決まりとして承認を求めるのは、strict の構えだけ。文の選別は配備の設定どおりに行うが、dangerous の構えでは、止める設定でも見るだけになる",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-192"]
+  },
+  "PRM-1812": {
+    "name": "Standing instructions and rules on outside hosts that another instance of core has written hold from the next turn that starts, without a restart",
+    "ja": "ほかの本体が書いた常の指示と、外の相手先の決まりは、起動し直さなくても、次に始まる回から効く",
+    "requirement": "REQ-151",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1813": {
+    "name": "In someone's own direct chat, where memory is on in full, AI is reminded of a note from a room this person is in only when it matches the request, under the name of the room. All that AI is reminded of stays within 6,000 characters. When AI reads the notes of that room by name it gets them beyond that limit, and it gets none of another person's notes",
+    "ja": "記憶を全部使う設定のとき、本人だけの会話では、本人が居る部屋の覚え書きは、頼みに合う物だけが部屋の名の下に AI に示される。AI に示す覚えは全部で 6,000 字まで。AI が部屋を名指しして覚え書きを読むときは、その長さを超えても読める。ほかの人の覚え書きは読めない",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1814": {
+    "name": "When someone leaves a room while a turn of their own direct chat is going on, AI can no longer search or read the notes of that room in the same turn. In the next turn AI is not reminded of them either, and the files that open sharing brought from the room are gone",
+    "ja": "本人だけの会話の回の途中で本人が部屋を抜けると、同じ回の中でも、AI はその部屋の覚え書きを探すことも読むこともできなくなる。次の回では、AI に示されることも無く、開いた共有でその部屋から来ていたファイルも無くなる",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1815": {
+    "name": "When the notes of rooms cannot be read from the store, a turn in someone's own direct chat goes on with the notes of this person. When AI itself searches or reads the notes of a room, it gets the failure and not an empty answer",
+    "ja": "部屋の覚え書きを置き場から読めないとき、本人だけの会話の回は、本人の覚え書きで先へ進む。AI が自分から部屋の覚え書きを探したり読んだりしたときは、空の答えではなく失敗が返る",
+    "requirement": "REQ-137",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1816": {
+    "name": "In someone's own direct chat under open sharing, AI can also find skills from a room this person is in. A skill given to one person can be found in a chat with that person, but not when someone is present who was not given it. A skill that is given or taken back, and a room that the person leaves, count from the next look in the same turn. When AI asks for the skills of one owner, only those of that owner are looked up",
+    "ja": "開いた共有のとき、本人だけの会話では、AI は本人が居る部屋のスキルも見つけられる。1 人に許されたスキルは、その人との会話で見つけられるが、許されていない人がその場にいるときは外れる。スキルを許す・取り消す、本人が部屋を抜ける、のどれも、同じ回の次に探すときから効く。AI が持ち主を 1 つ選んで探すときは、その持ち主の物だけを調べる",
+    "requirement": "REQ-126",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1817": {
+    "name": "When two files shared with a chat go by the same name, AI gets neither and is told that the name is ambiguous. Once one of them is no longer shared, AI gets the other. When a share is taken back during a turn, or the person leaves the room or loses the use of the Bot that a file came from, AI cannot read that file any more in the same turn, and the audit log keeps the refusal",
+    "ja": "会話に共有された 2 つのファイルが同じ名のとき、AI はどちらも受け取らず、名があいまいだと知らされる。片方の共有が外れれば、残りを受け取れる。回の途中で共有が取り消されるか、ファイルの元の部屋を本人が抜けるか、元のボットを使えなくなると、同じ回の中でも AI はそのファイルを読めなくなり、断ったことが監査に残る",
+    "requirement": "REQ-95",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1818": {
+    "name": "Where notes are looked up by meaning, what AI is reminded of comes from the notes that core has already read for the turn. The store is not read again for them",
+    "ja": "覚え書きを意味で探すとき、AI に示す物は、本体がその回のためにもう読んだ覚え書きから選ぶ。そのために置き場を読み直さない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
