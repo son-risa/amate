@@ -17115,5 +17115,107 @@
     "name": "a computer that cannot take the gate fails its install",
     "runner": "core:review-gate",
     "promises": ["PRM-1721"]
+  },
+  "TST-4176": {
+    "file": "test/approval-bot-requester.test.ts",
+    "name": "an undeliverable approval is settled as declined once, with the reason recorded for the agent",
+    "runner": "core:approval-bot-requester",
+    "promises": ["PRM-1722"]
+  },
+  "TST-4177": {
+    "file": "test/approval-bot-requester.test.ts",
+    "name": "a card past the approval lifetime is settled as expired, told to the agent, and audited",
+    "runner": "core:approval-bot-requester",
+    "promises": ["PRM-1723"]
+  },
+  "TST-4178": {
+    "file": "test/approval-bot-requester.test.ts",
+    "name": "an expired held-output card tells the agent without repeating the held content",
+    "runner": "core:approval-bot-requester",
+    "promises": ["PRM-1723"]
+  },
+  "TST-4179": {
+    "file": "test/approval-bot-requester.test.ts",
+    "name": "expiry sweeps on a one-connection pool claim once, roll back a failed card and still expire the next",
+    "runner": "core:approval-bot-requester",
+    "promises": ["PRM-1724"]
+  },
+  "TST-4180": {
+    "file": "test/approval-bot-requester.test.ts",
+    "name": "bot-authored Slack messages keep bot provenance only when the author stayed a raw Slack id in email identity mode",
+    "runner": "core:approval-bot-requester",
+    "promises": ["PRM-1725"]
+  },
+  "TST-4181": {
+    "file": "test/approval-execute-on-click.test.ts",
+    "name": "an approved call runs once, exactly as stored, before the model sees the approval turn",
+    "runner": "core:approval-execute-on-click",
+    "promises": ["PRM-1726"]
+  },
+  "TST-4182": {
+    "file": "test/approval-execute-on-click.test.ts",
+    "name": "an approved call whose tool is missing records an error result instead of failing the turn",
+    "runner": "core:approval-execute-on-click",
+    "promises": ["PRM-1726"]
+  },
+  "TST-4183": {
+    "file": "test/approval-execute-on-click.test.ts",
+    "name": "an approved call whose call id is already recorded does not run again",
+    "runner": "core:approval-execute-on-click",
+    "promises": ["PRM-1727"]
+  },
+  "TST-4184": {
+    "file": "test/approval-execute-on-click.test.ts",
+    "name": "a retried turn only finishes approved calls the same person decided",
+    "runner": "core:approval-execute-on-click",
+    "promises": ["PRM-1728", "PRM-1729"]
+  },
+  "TST-4185": {
+    "file": "test/approval-execute-on-click.test.ts",
+    "name": "withdrawing a card that a concurrent click already decided reports and audits nothing",
+    "runner": "core:approval-execute-on-click",
+    "promises": ["PRM-1730"]
+  },
+  "TST-4186": {
+    "file": "test/approvals-session-scope.test.ts",
+    "name": "session approvals are read by session id, never by scanning every approval",
+    "runner": "core:approvals-session-scope",
+    "promises": ["PRM-1731"]
+  },
+  "TST-4187": {
+    "file": "test/approvals-session-scope.test.ts",
+    "name": "a reply that declines the blocking approvals ends their wait while its run is on its way",
+    "runner": "core:approvals-session-scope",
+    "promises": ["PRM-1732"]
+  },
+  "TST-4188": {
+    "file": "test/approvals-session-scope.test.ts",
+    "name": "a parent lists its descendants' approvals without blocking its own replies or disclosing another actor's",
+    "runner": "core:approvals-session-scope",
+    "promises": ["PRM-1733"]
+  },
+  "TST-4189": {
+    "file": "test/triggered-slack-resume.test.ts",
+    "name": "approving an ask from a Slack group thread resumes it when external Slack policies exist",
+    "runner": "core:triggered-slack-resume",
+    "promises": ["PRM-1734"]
+  },
+  "TST-4190": {
+    "file": "test/triggered-slack-resume.test.ts",
+    "name": "a thread from a Slack account with an external policy still refuses triggered resumes",
+    "runner": "core:triggered-slack-resume",
+    "promises": ["PRM-1734"]
+  },
+  "TST-4191": {
+    "file": "test/session-human-replay.test.ts",
+    "name": "human child replay keeps one receipt across acknowledgement failure and a shared-chat roster change",
+    "runner": "core:session-human-replay",
+    "promises": ["PRM-1735"]
+  },
+  "TST-4192": {
+    "file": "test/session-human-replay.test.ts",
+    "name": "late child signals remain pending behind approval and requestless steers replay once",
+    "runner": "core:session-human-replay",
+    "promises": ["PRM-1736"]
   }
 }

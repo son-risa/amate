@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 112（上流 33、AMATE 79）
+- L1 REQ-42 AI と会話する: 区分 15、約束 120（上流 41、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
@@ -21,7 +21,7 @@
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 39（上流 17、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
-- L9 REQ-49 Slack で使う: 区分 5、約束 49（上流 10、AMATE 39）
+- L9 REQ-49 Slack で使う: 区分 5、約束 53（上流 14、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 79（上流 34、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 30（上流 13、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
@@ -831,6 +831,24 @@
     - 検査 TST-4166 `test/turn-outcome.test.ts` `an input pause with no reply still pauses the run but is not awaiting approval`
     - 検査 TST-4170 `test/turn-outcome.test.ts` `an input pause (2FA prompt) never blocks and never marks the session awaiting approval`
     - 検査 TST-4171 `test/turn-outcome.test.ts` `per-approval blocking: input never blocks; a command blocks only when the turn's approvals block`
+  - PRM-1722 ある手順の承認の頼みのカードを届けられなかったと分かると、本体は、その頼みを断られたものとして答え、届かなかった理由とその手順を書いた AI 向けの覚え書きを会話に残す。もう一度そう分かっても、何も足さない（上流）—— 変異 2 本
+    - 検査 TST-4176 `test/approval-bot-requester.test.ts` `an undeliverable approval is settled as declined once, with the reason recorded for the agent`
+  - PRM-1723 ある手順の承認の頼みは、本体が古い頼みを片づけるときに 60 分より古ければ、断られたものとして答えられる。会話には、その手順の名を書いた AI 向けの覚え書きが、監査の記録には 1 行が残る。それより新しい頼みは残る。止めておいた出力を渡してよいかの頼みだったときは、覚え書きにも監査の行にもその出力は入らない（上流）—— 変異 4 本
+    - 検査 TST-4177 `test/approval-bot-requester.test.ts` `a card past the approval lifetime is settled as expired, told to the agent, and audited`
+    - 検査 TST-4178 `test/approval-bot-requester.test.ts` `an expired held-output card tells the agent without repeating the held content`
+  - PRM-1726 承認された道具の呼び出しから始まる回では、その呼び出しは、モデルに聞く前に、控えてあった引数のまま 1 度動く。モデルは、承認の覚え書きより先にその結果を受け取り、呼び出しと結果の記録には頼みの id が付く。その回にその道具が無いときは、無いと書いた誤りが記録され、回はそのまま続く（上流）—— 変異 4 本
+    - 検査 TST-4181 `test/approval-execute-on-click.test.ts` `an approved call runs once, exactly as stored, before the model sees the approval turn`
+    - 検査 TST-4182 `test/approval-execute-on-click.test.ts` `an approved call whose tool is missing records an error result instead of failing the turn`
+  - PRM-1729 道具の呼び出しを断る回をやり直すとき、その会話が別の会話から始められたもので、その回が人の書いたものでなければ、AI は断られたことを受けて回を続ける。親の無い会話のときと、人が書いた回のときは、断ったことでは AI は続けない（上流）—— 変異 3 本
+    - 検査 TST-4184 `test/approval-execute-on-click.test.ts` `a retried turn only finishes approved calls the same person decided`
+  - PRM-1731 会話の承認待ちの一覧は、その人のための頼みをその人に出し、そこに自分の頼みが無い人には、会話の参加者でも何も出さない。会話を止めない頼みは、一覧には出るが、会話が待っているものとしては出さない。どちらの読みも、本体が持つ頼みを全部は読まない（上流）—— 変異 4 本
+    - 検査 TST-4186 `test/approvals-session-scope.test.ts` `session approvals are read by session id, never by scanning every approval`
+  - PRM-1732 待っているものを断る便を本人が送ると、その便の回が列に並んだ時から、会話を止めている本人の頼みは一覧から消える。会話を止めない頼みと、便より後に出た頼みは残る。ほかの人の便では、一覧から何も消えない（上流）—— 変異 4 本
+    - 検査 TST-4187 `test/approvals-session-scope.test.ts` `a reply that declines the blocking approvals ends their wait while its run is on its way`
+  - PRM-1733 会話は、その下で始められた会話から出た本人の頼みも、何段下でも一覧に出し、子の AI のもので、この会話は止めないと示す。ほかの人の頼みと、本人が参加していない会話の頼みは出さない。頼みは、決定が列に並べば両方の一覧から消え、後でもう一度出れば、また一覧に出る（上流）—— 変異 5 本
+    - 検査 TST-4188 `test/approvals-session-scope.test.ts` `a parent lists its descendants' approvals without blocking its own replies or disclosing another actor's`
+  - PRM-1736 終わった回に届いた人の便は、それから作る回が、会話が承認を待っていると分かるあいだは残り、その回が断られると残らない。AI が別の会話の下で始めた会話では、人の頼みの付いていない便は、その便の文を持つ 1 つの回になり、終わった回が自動のものなら、その回も自動のものになる（上流）—— 変異 3 本
+    - 検査 TST-4192 `test/session-human-replay.test.ts` `late child signals remain pending behind approval and requestless steers replay once`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -1460,6 +1478,11 @@
   - PRM-1710 投稿が、Slack のメッセージの番号の形をしていない物でスレッドを名指すと、正しくない求めとして断る。スレッドの名指しを、リアクションや削除と一緒に送った求めも断る（上流）—— 変異 3 本
     - 検査 TST-4157 `test/reach-thread.test.ts` `rejects a malformed threadTs`
     - 検査 TST-4158 `test/reach-thread.test.ts` `rejects threadTs combined with react or delete`
+  - PRM-1725 Slack の人をメールの住所で見分ける設定では、ボットが書いた投稿の書き手は、住所が見つからなかったときにボットとして扱われる。住所のある書き手と、ボットが書いたのではない投稿の書き手は、そう扱われない。Slack の id で見分ける設定では、この決まりは誰もボットとしない（上流）—— 変異 4 本
+    - 検査 TST-4180 `test/approval-bot-requester.test.ts` `bot-authored Slack messages keep bot provenance only when the author stayed a raw Slack id in email identity mode`
+  - PRM-1734 外の人が書ける Slack のチャンネルがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、社内のグループのスレッドなら、もとの Slack のスレッドのものとして動く。外の人に開いたチャンネルのスレッドでは、その回は断られ、回は増えない（上流）—— 変異 2 本
+    - 検査 TST-4189 `test/triggered-slack-resume.test.ts` `approving an ask from a Slack group thread resumes it when external Slack policies exist`
+    - 検査 TST-4190 `test/triggered-slack-resume.test.ts` `a thread from a Slack account with an external policy still refuses triggered resumes`
   - **REQ-211 Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
     - PRM-446 環境に Slack の bot・app・署名のトークンがあるとき、Slack の設定は 25 の Slack 設定（トークン、イベントのモードとポート、API とサービスの URL、履歴・キャッシュ・メンバーの寿命、許可リスト、拒否のメッセージ、bot の表示名とアイコン、言語、ログの水準、開発用の切り替え）のそれぞれを、設定されていなければ既定のままにし、どれかを設定したときは、その値を使う。数は与えたとおりに、表示名・アイコン・拒否のメッセージ・イベントのモードは前後の空白なしに、許可リストは @ なしの小文字にし、空の bot トークン、ソケットモードでの空の app トークン、HTTP モードでの空の署名の秘密、DEV_INSTANCE_NO_SLACK=1 は Slack を切り、HTTP モードは app トークンなしで動く（AMATE）—— 変異 10 本
       - 検査 TST-1714 `deploy/layers/amate/test/setting-slack-config.test.ts` `with the bot, app and signing tokens in the env, slackPluginConfigFromEnv leaves each of 25 Slack settings at its default when it is not set, and with one set, uses that value: numbers as given, the display name, icon, deny message and events mode trimmed, the allow list lowercased without @, an empty bot token, an empty app token in socket mode, an empty signing secret in HTTP mode or DEV_INSTANCE_NO_SLACK=1 turning Slack off, and HTTP mode running without an app token`
@@ -1515,6 +1538,10 @@
       - 検査 TST-1788 `test/slack-approval-repost.test.ts` `a click resumes from the stored record, not from whatever the card registry last cached`
       - 検査 TST-1789 `test/slack-approval-repost.test.ts` `a click on a card whose record is already consumed deletes the card and posts nothing`
       - 検査 TST-1874 `test/slack-approval-repost.test.ts`
+    - PRM-1728 回をやり直すとき、本体が前の試みから引き継ぐのは、承認された道具の呼び出しも、断られた頼みも、その回の本人が決めたものだけ。命令の承認は、その後に道具の呼び出しが記録されていれば引き継がない（上流）—— 変異 3 本
+      - 検査 TST-4184 `test/approval-execute-on-click.test.ts` `a retried turn only finishes approved calls the same person decided`
+    - PRM-1730 AI が承認待ちの道具の呼び出しを取り下げている間に、決定がそれを先に受け取ったときは、取り下げたとは AI に伝えず、監査の記録にも取り下げを書かない（上流）—— 変異 1 本
+      - 検査 TST-4185 `test/approval-execute-on-click.test.ts` `withdrawing a card that a concurrent click already decided reports and audits nothing`
   - **REQ-229 管理画面の Slack の絵文字の一覧は、bot の鍵が無ければ plugin が載せた写しを返す**（上流）
     - PRM-471 Slack の bot トークンがないとき、管理者の GET /v1/admin/slack-emoji は、Slack プラグインが絵文字のカタログを公開するまで 404 not_configured を返し、その後は公開されたカスタム絵文字と 1000 を超える標準の絵文字を伴って 200 を返す（上流）—— 変異 4 本
       - 検査 TST-1790 `test/admin-resources.test.ts` `GET /v1/admin/slack-emoji surfaces 404 without a token, and serves the plugin-published catalog once one exists`
@@ -4385,6 +4412,12 @@
     - PRM-1705 AMATE の部分どうしの署名つきの求めは、その時刻が 5 分先まで（ちょうど 5 分を含む）なら受け入れ、その時刻から 5 分を過ぎると古いとして断る。もう使われた物と照らす所では、1 度使った求めが、その時刻からちょうど 5 分後にまた来ても、5 分先の時刻で署名した物が 9 分あまり後にまた来ても、重なりとして断る（上流）—— 変異 4 本、升 GRD-7
       - 検査 TST-4148 `test/source-auth.test.ts` `dedupe covers the FULL acceptance window: a future-stamped request can't be replayed late in its life`
       - 検査 TST-4149 `test/source-auth.test.ts` `a replay at the exact staleness boundary (|now - ts| == window) is still a duplicate`
+    - PRM-1724 承認の古い頼みの片づけが 2 つ同時に同じ頼みに当たっても、答えは 1 回で、AI に知らせる回も 1 つだけ始まる。その回の保存に失敗したときは、頼みは残り、答えも回も一部だけ残ることは無く、ほかの古い頼みは片づき、次の片づけがその頼みを片づける。Slack からカードを消すのに失敗しても、片づけは止まらない（上流）—— 変異 5 本、升 GRD-7
+      - 検査 TST-4179 `test/approval-bot-requester.test.ts` `expiry sweeps on a one-connection pool claim once, roll back a failed card and still expire the next`
+    - PRM-1727 承認された道具の呼び出しから始まる回で、その呼び出しの id がもう会話に記録されているときは、その道具は二度は動かない（上流）—— 変異 1 本、升 GRD-7
+      - 検査 TST-4183 `test/approval-execute-on-click.test.ts` `an approved call whose call id is already recorded does not run again`
+    - PRM-1735 終わった回に人の便が届くと、本体は、同じ会話に、便を送った人のものとして新しい回を 1 つ作る。便が決めていなければ、モデル・考える深さ・速いモード・時間帯は、終わった回のものを継ぐ。便を済みにするのに失敗しても、やり直しで 2 つめの回は増えない。その間に共有の会話に人が加わっていても同じ（上流）—— 変異 5 本、升 GRD-7
+      - 検査 TST-4191 `test/session-human-replay.test.ts` `human child replay keeps one receipt across acknowledgement failure and a shared-chat roster change`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-83 ループは 1 つの項目に 1 度だけ取り組み、1 つの出力を 1 度だけ送り出し、受け持ちを失った側は項目も出力も仕上げられない**（上流）
     - PRM-136 ループは、同じ元の項目を何度取り込んでも仕事を 1 つにまとめ、二度取り組まない（上流）—— 変異 1 本、升 GRD-7
