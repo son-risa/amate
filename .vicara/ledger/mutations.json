@@ -42724,5 +42724,41 @@
     "aim": "a variable is read only as its last value, even when that value names no command",
     "why": "a dangerous command whose name was set earlier runs without approval",
     "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "ci-stale-promise-listed-for-all",
+    "file": ".github/workflows/cicd.yml",
+    "find": "[ \"$(git merge-base HEAD upstream/main)\" != \"$(git merge-base HEAD^1 upstream/main)\" ]; then",
+    "replace": "true; then",
+    "expect_red": ["TST-3769"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1531",
+    "aim": "an ordinary change is treated like one that brings in upstream commits",
+    "why": "code changes while its promise still describes the old behaviour, and CI is green",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "ci-stale-promise-blocks-upstream",
+    "file": ".github/workflows/cicd.yml",
+    "find": "echo \"Listed only: this change brings in upstream commits.\"\n            exit 0",
+    "replace": "echo \"Listed only: this change brings in upstream commits.\"",
+    "expect_red": ["TST-3769"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1531",
+    "aim": "a change that brings in upstream commits fails too",
+    "why": "taking upstream work stops until every upstream file has its promise reread",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "ci-stale-promise-crash-passes",
+    "file": ".github/workflows/cicd.yml",
+    "find": " && grep -q '^# code files' \"$RUNNER_TEMP/follow.txt\"",
+    "replace": "",
+    "expect_red": ["TST-3769"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1531",
+    "aim": "a crash of the check is read as a finding",
+    "why": "nothing was looked at, and CI is green",
+    "by": "hand, 2026-12-25"
   }
 ]

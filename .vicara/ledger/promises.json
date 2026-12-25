@@ -10611,5 +10611,15 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1531": {
+    "name": "When CI's layer-gates job finds code that changed while its promise stayed as it was, the job fails; when the change brings in upstream commits, the finding is only listed; when the check itself crashes, the job fails either way",
+    "ja": "コードを変えたのに約束がそのままの変更は、GitHub の自動の検査で赤になる。上流の commit を取り込む変更では、一覧に並べるだけにする。見る道具そのものが落ちたときは、どちらの変更でも赤になる",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
   }
 }
