@@ -66,7 +66,7 @@ export async function ensureSeededApp(
     const install = async (current: PublishedApp | null): Promise<SeededApp> => {
       const version = { entrypoint: spec.entrypoint, files, stampEnv: { QM_APP_OWNER: person } };
       const id = current
-        ? (await deps.deploy.redeploy(current.id, { ...version, actor: person })).id
+        ? (await deps.deploy.redeploy(current.id, version, person)).id
         : (
             await deps.deploy.deploy({
               ...version,
@@ -78,7 +78,7 @@ export async function ensureSeededApp(
           ).id;
       if (current) await deps.deploy.setAppSeedHash(id, latest);
       const origins = webUiOrigins(deps.publicWebUrl);
-      if (origins.length) await deps.deploy.setAppEmbedAncestors(id, origins);
+      if (origins.length) await deps.deploy.setAppEmbedAncestors(id, origins, person);
       const app = await deps.deploy.setAppConnectors(id, spec.connectors, lend);
       return { app, customized: false, updateAvailable: false };
     };

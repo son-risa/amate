@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createServer } from "../src/api/server.ts";
-import type { App, RedeployInput } from "../src/api/app.ts";
+import type { App } from "../src/api/app.ts";
 import { memoryReplayDedupe } from "./support/memory-replay-dedupe.ts";
 import { testCore } from "./support/build-app.ts";
 import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../src/auth/portal-identity.ts";
@@ -93,7 +93,7 @@ describe("POST /v1/apps/:id/rollback and /redeploy", () => {
   let server: Server;
   let base: string;
   const rollbacks: unknown[][] = [];
-  const redeploys: { id: string; input: RedeployInput }[] = [];
+  const redeploys: unknown[][] = [];
   const deployment = {
     id: "dep-1",
     name: "envy",
@@ -115,8 +115,8 @@ describe("POST /v1/apps/:id/rollback and /redeploy", () => {
       rollbackApp: async (...args: unknown[]) => {
         rollbacks.push(args);
       },
-      redeploy: async (id: string, input: RedeployInput) => {
-        redeploys.push({ id, input });
+      redeploy: async (...args: unknown[]) => {
+        redeploys.push(args);
         return deployment;
       },
     } as unknown as App;
@@ -157,7 +157,7 @@ describe("POST /v1/apps/:id/rollback and /redeploy", () => {
     assert.deepEqual(rollbacks, [["dep-1", 1, "U1"]]);
     const redeployed = await post(base, "/v1/apps/dep-1/redeploy", redeployBody, "U1");
     assert.equal(redeployed.status, 200);
-    assert.deepEqual(redeploys, [{ id: "dep-1", input: { ...redeployBody, actor: "U1" } }]);
+    assert.deepEqual(redeploys, [["dep-1", redeployBody, "U1"]]);
   });
 
   it("answers 404 for a deployment that does not exist", async () => {

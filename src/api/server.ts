@@ -24,7 +24,6 @@ import {
   type SourceAuth,
 } from "../auth/source-auth.ts";
 import { CONTROL_PLANE_AUD, type CapabilityClaims } from "../auth/capability-token.ts";
-import { ADMIN_PRIVATE_READ } from "../auth/self-read-audience.ts";
 import { bootTenant } from "../tenants/boot.ts";
 import { capabilityToken, identityTenant, withRequestTenant } from "./request-tenant.ts";
 import type { Tenant } from "../tenants/context.ts";
@@ -89,7 +88,7 @@ async function capabilityAdminDenied(
       (!carriesPersonAuthority(claims) ||
         (await config.resolveSharingPostureDurable(scopeId("personal", claims.actorId), claims.scopeId)) !== "open")
     ) {
-      return ADMIN_PRIVATE_READ;
+      return "this admin call reads or changes a person's private things — ask the agent in a DM or an Open conversation";
     }
   }
   return null;

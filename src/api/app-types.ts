@@ -838,7 +838,7 @@ export interface App {
   reachNow(input: ReachNowInput): Promise<ReachNowResult>;
   resolveReachTarget(target: ReachTarget, authorityId: string, openGroupFor?: Tenant): Promise<ReachResolution>;
   deploy(input: DeployInput): Promise<PublishedApp>;
-  redeploy(id: string, input: RedeployInput): Promise<PublishedApp>;
+  redeploy(id: string, input: RedeployInput, actor: string): Promise<PublishedApp>;
   listApps(): Promise<PublishedApp[]>;
   getApp(idOrName: string): Promise<PublishedApp | null>;
   listAppsForViewer(tenant: Tenant, viewer: AppGitCaller, git?: AppGitUrlOptions): Promise<ViewerApp[]>;
@@ -897,19 +897,19 @@ export interface App {
   deleteOwnedSkill(
     input: SkillEditor & { principalId: string; id: string },
   ): Promise<"missing" | "forbidden" | "authority_required" | "deleted">;
-  rollbackApp(id: string, version: number, actor?: string): Promise<void>;
+  rollbackApp(id: string, version: number, actor: string): Promise<void>;
   archiveApp(id: string): Promise<void>;
-  restoreApp(id: string, actorId?: string): Promise<PublishedApp>;
+  restoreApp(id: string, actorId: string, impersonatedBy?: string): Promise<PublishedApp>;
   canManageApp(
     idOrName: string,
     caller: Pick<CapabilityClaims, "actorId" | "botActor">,
     actingScopeId?: ScopeId,
   ): Promise<boolean>;
-  renameApp(id: string, name: string): Promise<PublishedApp>;
-  setAppDisplayName(id: string, displayName: string): Promise<PublishedApp>;
-  setAppIcon(id: string, icon: Icon | null, actorId?: string): Promise<PublishedApp>;
-  setAppAlwaysOn(id: string, alwaysOn: boolean): Promise<PublishedApp>;
-  setAppEmbedAncestors(id: string, embedAncestors: string[]): Promise<PublishedApp>;
+  renameApp(id: string, name: string, actor: string): Promise<PublishedApp>;
+  setAppDisplayName(id: string, displayName: string, actor: string): Promise<PublishedApp>;
+  setAppIcon(id: string, icon: Icon | null, actorId: string): Promise<PublishedApp>;
+  setAppAlwaysOn(id: string, alwaysOn: boolean, actor: string): Promise<PublishedApp>;
+  setAppEmbedAncestors(id: string, embedAncestors: string[], actor: string): Promise<PublishedApp>;
   setAppThumbnail(id: string, thumbnail: string, actor: string): Promise<PublishedApp>;
   appThumbnail(id: string): Promise<string | null>;
   canSetAppPublic(idOrName: string, actor: AppActor): Promise<boolean>;
@@ -949,11 +949,7 @@ export interface App {
   appGrantees(idOrName: string): Promise<AppGrantee[]>;
   appUrl(publishedApp: PublishedApp): string | undefined;
   appGitRepoPath(id: string): Promise<string | null>;
-  runAppGitPush<T>(
-    id: string,
-    actor: string | undefined,
-    runReceivePack: () => Promise<{ result: T; ok: boolean }>,
-  ): Promise<T>;
+  runAppGitPush<T>(id: string, actor: string, runReceivePack: () => Promise<{ result: T; ok: boolean }>): Promise<T>;
   runAppGitFetch<T>(id: string, runUploadPack: () => Promise<T>): Promise<T>;
   appGitUrlFor(idOrName: string, caller: AppGitCaller, opts: AppGitUrlOptions): Promise<AppGitUrl | null>;
   reapIdleApps(ttlMs: number, now?: number): Promise<number>;

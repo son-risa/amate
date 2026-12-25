@@ -188,8 +188,8 @@ test("withDeployLock: same-instance lifecycle ops still serialize (no overlap)",
     files: [],
   });
   await Promise.all([
-    deploy.redeploy(d.id, { entrypoint: "a", files: [] }),
-    deploy.redeploy(d.id, { entrypoint: "b", files: [] }),
+    deploy.redeploy(d.id, { entrypoint: "a", files: [] }, "U1"),
+    deploy.redeploy(d.id, { entrypoint: "b", files: [] }, "U1"),
   ]);
   assert.equal(maxActive, 1, "two redeploys on one app never ran apply() concurrently");
 });

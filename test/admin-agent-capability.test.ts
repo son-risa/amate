@@ -383,6 +383,14 @@ test("a role change or credential grant through the agent runs only once the adm
     assert.equal(await call("DELETE", revokePath), 200, "nothing left to revoke, so no card");
     const lend = { credentialId: (await s.keychain.save({ ownerId: "U1", service: "github", secret: "s" })).id };
     assert.equal(await call("POST", "/v1/admin/keychain/grants", lend), 202);
+    headers["x-agent-capability"] = await capFor("admin-alice", { scope: scopeId("channel", "C1") });
+    const shared = await fetch(`${s.base}/v1/admin/keychain/grants`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(lend),
+    });
+    assert.equal(shared.status, 403, "asked from a shared room");
+    assert.match(((await shared.json()) as { message: string }).message, /in a DM or an Open conversation/);
     assert.equal(await signed(lend, "/v1/admin/keychain/grants"), 200);
     assert.equal((await s.keychain.listGrants({ ownerId: "U1" })).length, 1);
   } finally {
