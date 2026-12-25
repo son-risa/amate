@@ -17936,5 +17936,167 @@
     "name": "Open room turns exclude the owner's personal copy of a room fact",
     "runner": "core:turn-context",
     "promises": ["PRM-147"]
+  },
+  "TST-4313": {
+    "file": "test/request-tenant.test.ts",
+    "name": "a capability token binds the tenant it carries, over the boot tenant",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1819"]
+  },
+  "TST-4314": {
+    "file": "test/request-tenant.test.ts",
+    "name": "a token minted unbound carries no tenant and falls back to the boot tenant",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1819"]
+  },
+  "TST-4315": {
+    "file": "test/request-tenant.test.ts",
+    "name": "without a claim or a single boot tenant the request is refused",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1820"]
+  },
+  "TST-4316": {
+    "file": "test/request-tenant.test.ts",
+    "name": "a tenantless capability token does not borrow tenant from a co-sent portal identity header",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1820"]
+  },
+  "TST-4317": {
+    "file": "test/request-tenant.test.ts",
+    "name": "a token with a malformed tenant claim does not verify",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1821"]
+  },
+  "TST-4318": {
+    "file": "test/request-tenant.test.ts",
+    "name": "routes marked tenant none run unbound",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1822"]
+  },
+  "TST-4319": {
+    "file": "test/request-tenant.test.ts",
+    "name": "the bound tenant's settings load before the route runs",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1823"]
+  },
+  "TST-4320": {
+    "file": "test/request-tenant.test.ts",
+    "name": "an install with one tenant serves requests bound to it, and a server started after a second exists refuses them",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1824"]
+  },
+  "TST-4321": {
+    "file": "test/request-tenant.test.ts",
+    "name": "bindBootTenant records the tenant boot read so bootTenant names it afterwards",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1824"]
+  },
+  "TST-4322": {
+    "file": "test/tenant-inbound.test.ts",
+    "name": "resolves each key to its own tenant through the definer functions as the app login",
+    "runner": "core:tenant-inbound",
+    "promises": ["PRM-1825"]
+  },
+  "TST-4323": {
+    "file": "test/tenant-inbound.test.ts",
+    "name": "binds a key's tenant so the other tenant's rows stay invisible",
+    "runner": "core:tenant-inbound",
+    "promises": ["PRM-1825"]
+  },
+  "TST-4324": {
+    "file": "test/tenant-inbound.test.ts",
+    "name": "refuses unknown, empty and cross-tenant ambiguous keys",
+    "runner": "core:tenant-inbound",
+    "promises": ["PRM-1826"]
+  },
+  "TST-4325": {
+    "file": "test/tenant-inbound.test.ts",
+    "name": "binds keyed routes and app hosts at ingress, and gives unknown keys a tenant that owns no rows",
+    "runner": "core:tenant-inbound",
+    "promises": ["PRM-1826"]
+  },
+  "TST-4326": {
+    "file": "test/tenant-inbound.test.ts",
+    "name": "finds every tenant watching a Gmail mailbox",
+    "runner": "core:tenant-inbound",
+    "promises": ["PRM-1827"]
+  },
+  "TST-4327": {
+    "file": "test/egress-audit-tenant.test.ts",
+    "name": "egress-audit ingest on a multitenant core saves each record under the tenant it names",
+    "runner": "core:egress-audit-tenant",
+    "promises": ["PRM-1828"]
+  },
+  "TST-4328": {
+    "file": "test/egress-audit-tenant.test.ts",
+    "name": "each tenant's proxy decisions persist in its own rows",
+    "runner": "core:egress-audit-tenant",
+    "promises": ["PRM-1828"]
+  },
+  "TST-4329": {
+    "file": "test/egress-audit-tenant.test.ts",
+    "name": "egress-audit ingest rejects records with no tenant or a malformed one when the core has several tenants",
+    "runner": "core:egress-audit-tenant",
+    "promises": ["PRM-1829"]
+  },
+  "TST-4330": {
+    "file": "test/egress-audit-tenant.test.ts",
+    "name": "egress-audit ingest rejects a well-formed tenant id the core does not have",
+    "runner": "core:egress-audit-tenant",
+    "promises": ["PRM-1829"]
+  },
+  "TST-4331": {
+    "file": "test/egress-audit-tenant.test.ts",
+    "name": "egress-audit ingest on a single-tenant core files tenantless records under the boot tenant only",
+    "runner": "core:egress-audit-tenant",
+    "promises": ["PRM-1830"]
+  },
+  "TST-4332": {
+    "file": "test/postgres-tenancy.test.ts",
+    "name": "qm_bound_tenant raises when no tenant is bound and returns the bound one",
+    "runner": "core:postgres-tenancy",
+    "promises": ["PRM-1831"]
+  },
+  "TST-4333": {
+    "file": "test/postgres-tenancy.test.ts",
+    "name": "the pool binds the current tenant to each query and transaction in one batch",
+    "runner": "core:postgres-tenancy",
+    "promises": ["PRM-1831", "PRM-1832"]
+  },
+  "TST-4334": {
+    "file": "test/postgres-tenancy.test.ts",
+    "name": "an open transaction refuses work for a different tenant until it has ended",
+    "runner": "core:postgres-tenancy",
+    "promises": ["PRM-1833"]
+  },
+  "TST-4335": {
+    "file": "test/web-events-tenants.test.ts",
+    "name": "the same person in two tenants only hears their own tenant's session states and deliveries",
+    "runner": "core:web-events-tenants",
+    "promises": ["PRM-1834"]
+  },
+  "TST-4336": {
+    "file": "test/web-events-tenants.test.ts",
+    "name": "an inbox event from one tenant never reaches another tenant's browsers",
+    "runner": "core:web-events-tenants",
+    "promises": ["PRM-1835"]
+  },
+  "TST-4337": {
+    "file": "test/web-events-tenants.test.ts",
+    "name": "an inbox event emitted outside any tenant binding is forwarded inside the event's tenant",
+    "runner": "core:web-events-tenants",
+    "promises": ["PRM-1835"]
+  },
+  "TST-4338": {
+    "file": "test/request-tenant.test.ts",
+    "name": "work started in the boot tenant stays bound across timers",
+    "runner": "core:request-tenant",
+    "promises": ["PRM-1624"]
+  },
+  "TST-4339": {
+    "file": "test/tenant-inbound.test.ts",
+    "name": "knows which tenants exist",
+    "runner": "core:tenant-inbound",
+    "promises": ["PRM-1829"]
   }
 }
