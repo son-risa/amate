@@ -12990,8 +12990,8 @@
     "settings": []
   },
   "PRM-1792": {
-    "name": "When a key is marked as sent before a message with that key joins the sending queue, the message is taken in as already sent and does not wait to be sent. When one addition holds two messages with the same key, the first one counts",
-    "ja": "送る列に便が入る前に、その便の鍵が送り済みと記されていたら、便は送り済みとして入り、送るのを待たない。1 度にまとめて足した便の中に同じ鍵が 2 つあれば、先の便を採る",
+    "name": "Marking a key as sent marks the message with that key in the sending queue. If no message has that key yet, one that joins later is taken in as already sent and does not wait to be sent. When one addition holds two messages with the same key, the first one counts",
+    "ja": "鍵を送り済みと記すと、送る列にあるその鍵の便が送り済みになる。その鍵の便がまだ無ければ、後から入る便は送り済みとして入り、送るのを待たない。1 度にまとめて足した便の中に同じ鍵が 2 つあれば、先の便を採る",
     "requirement": "REQ-105",
     "origin": "upstream",
     "state": "current",
@@ -13026,8 +13026,8 @@
     "settings": []
   },
   "PRM-1796": {
-    "name": "When a sender takes messages for itself out of the sending queue, those that have waited longer than allowed, for any kind of place, are given up and not handed out, and the time is kept. Copies of Slack replies for a conversation on the web are an exception. Only looking at the queue gives up nothing, and neither is a message given up while a sender holds it. One that was given up and then turns out to be sent counts as sent",
-    "ja": "送り手が送る列から便を受け持つとき、決めた時間より長く待った便は、宛先の種類を問わず、あきらめて渡さず、その時刻を残す。Web の会話へ写す Slack の返事だけは別。列を見るだけでは何もあきらめない。送り手が受け持っている間の便もあきらめない。あきらめた便が後で送れていたと分かれば、送り済みになる",
+    "name": "When a sender takes all the waiting messages for one kind of place out of the sending queue, messages that have waited longer than allowed, for any kind of place, are given up and not handed out, and the time is kept. Copies of Slack replies for a conversation on the web are an exception. Only looking at the queue gives up nothing, and neither is a message given up while a sender holds it. One that was given up and then turns out to be sent counts as sent",
+    "ja": "送り手が、1 つの種類の宛先へ送る、待っている便を送る列から全部受け持つとき、決めた時間より長く待った便は、宛先の種類を問わず、あきらめて渡さず、その時刻を残す。Web の会話へ写す Slack の返事だけは別。列を見るだけでは何もあきらめない。送り手が受け持っている間の便もあきらめない。あきらめた便が後で送れていたと分かれば、送り済みになる",
     "requirement": "REQ-105",
     "origin": "upstream",
     "state": "current",

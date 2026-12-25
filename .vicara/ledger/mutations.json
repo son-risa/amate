@@ -51285,11 +51285,11 @@
     "id": "text-sent-twice",
     "file": "src/api/routes/run-events.ts",
     "find": "      offset += delta.length;\n",
-    "replace": "",
+    "replace": "      offset += delta.length;\n      send({ type: \"CUSTOM\", name: \"delta\", value: { offset: offset - delta.length, delta, startOffset } });\n",
     "expect_red": ["TST-4263"],
     "runner": "core:run-events",
     "promise": "PRM-1788",
-    "aim": "what was sent is not counted",
+    "aim": "each piece goes out two times",
     "why": "the reader sees the same words twice",
     "by": "hand, 2026-12-26"
   },
@@ -51366,15 +51366,15 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "slow-connection-dropped",
+    "id": "slow-connection-loses-items",
     "file": "src/api/routes/run-events.ts",
     "find": "    if (res.writableNeedDrain) await drained();\n",
-    "replace": "",
+    "replace": "    if (res.writableNeedDrain) return;\n",
     "expect_red": ["TST-4268", "TST-4269"],
     "runner": "core:run-events",
     "promise": "PRM-1790",
-    "aim": "core does not wait for the connection",
-    "why": "someone with a slow connection never sees a long run",
+    "aim": "what does not fit at once is left out",
+    "why": "someone with a slow connection misses parts of a long run",
     "by": "hand, 2026-12-26"
   },
   {
