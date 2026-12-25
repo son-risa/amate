@@ -21,9 +21,10 @@ test("a public page is named with the files that changed since it was read, unti
     cpSync(SCRIPT, join(root, "site/page-sources.ts"));
     put("a.md", "based on `0123456789abcdef0123456789abcdef01234567`\n");
     put("b.md", "one\n");
+    put("c.md", "one\n");
     put(
       "site/doc-sources.json",
-      JSON.stringify({ pages: { first: { "a.md": "", "b.md": "" }, second: { "a.md": "" } } }),
+      JSON.stringify({ pages: { first: { "a.md": "", "b.md": "" }, second: { "a.md": "", "c.md": "" } } }),
     );
     assert.equal(run("read", "first", "second").status, 0);
     put("a.md", "based on `89abcdef0123456789abcdef0123456789abcdef`\n");
@@ -33,7 +34,10 @@ test("a public page is named with the files that changed since it was read, unti
     assert.equal(stale.status, 1);
     assert.match(stale.stderr, /^first: .*: b\.md$/m);
     assert.doesNotMatch(stale.stderr, /^second:/m);
+    put("c.md", "two\n");
     assert.equal(run("read", "first").status, 0);
+    assert.match(run().stderr, /^second: .*: c\.md$/m);
+    assert.equal(run("read", "second").status, 0);
     assert.equal(run().status, 0);
   } finally {
     rmSync(root, { recursive: true, force: true });

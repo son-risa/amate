@@ -8,12 +8,13 @@
     },
     "get-started": {
       "README.md": "0a779a8613694dd1",
-      "package.json": "6e19513abdfb48d9",
       ".env.example": "43c04affd09c9b0b",
       "scripts/run-pg-tests.mjs": "8759c2ea8e6443ac"
     },
     "amate-docs": {
       "README.md": "0a779a8613694dd1",
+      "deploy/layers/amate/docs/README.md": "a8cbc5dbf308e00d",
+      "deploy/layers/amate/docs/build.ts": "43baa7f6ecd340f1",
       "site/requirements/build.ts": "4ce5511442616f27"
     },
     "engine-docs": {
