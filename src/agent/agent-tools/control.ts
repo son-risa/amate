@@ -534,7 +534,7 @@ export function controlPlaneTools(kit: ToolKit) {
     admin.description =
       (adminRole === "owner"
         ? "Admin API (org owner); authority is rechecked on every call and audited. Org-wide settings, org memory, models, connectors, spend, and member roster/external invites are available; reading other people's private content requires org_admin. Teammate invitations are portal-only. Confirm every mutation and report exactly what changed. Never put secrets in arguments.\n\n"
-        : "Admin API; authority is rechecked on every call and audited. Private content and changing a person's own things need the admin in a DM or Open conversation; a cron, webhook or loop fire carries its owner's authority. Impersonation, identity links and teammate invitations are portal-only. Confirm every mutation, report exactly what changed, and disclose only what this conversation needs. Never put secrets in arguments.\n\n") +
+        : "Admin API; authority is rechecked on every call and audited. Private content, granting a person's credential, and changing their cron, skill or persona need the admin in a DM or Open conversation; a cron, webhook or loop fire carries its owner's authority. Impersonation, identity links and teammate invitations are portal-only. Confirm every mutation, report exactly what changed, and disclose only what this conversation needs. Never put secrets in arguments.\n\n") +
       admin.description;
 
   return { webhook, guidance, sharingTool, admin };

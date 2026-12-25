@@ -340,7 +340,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/swarms.test.ts":
     "fork が、会話から抜けた人が群れを失い、群れの名簿の確かめが抜けた変化も捕まえ、抜けた人が作業者の会話に入らず発言もできないことを確かめる試験を同じ file に足す。PRM-277・PRM-278・PRM-279 が名指す上流の試験は書き換えない",
   "test/admin-agent-capability.test.ts":
-    "The fork adds tests that writing another scope's notebook or files, setting or resetting a person's onboarding, and changing a person's own cron, skill or persona follow the same DM or Open rule as reading. The test PRM-247 names about a cron's answer gains two lines that open the channel before the changes. No upstream line changes",
+    "The fork adds tests that writing another scope's notebook or files, setting or resetting a person's onboarding, and changing a person's own cron, skill or persona follow the same DM or Open rule as reading. The test PRM-247 names about a cron's answer gains two lines that open the channel before the changes, and the helper that mints a token names the audience it was minted for. No upstream line changes",
   "test/environment-routes.test.ts":
     "fork が、作業場の一覧が求めた人の見える会話だけを返し、作った会話が見えない人には作業場の id を出さないことを確かめる試験を同じ file に足す。非公開のチャンネルはその試験の中で名簿に足し、上流の setup は書き換えない。PRM-180 が名指す上流の試験は書き換えない",
   "test/model-credential-route.test.ts":

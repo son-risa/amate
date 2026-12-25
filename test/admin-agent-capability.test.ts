@@ -890,6 +890,7 @@ test("an admin's agent changes a person's own cron, skill or persona from a DM o
       const refusal = change[1].startsWith("skills") ? /not_found|isn't yours/ : /in a DM or an Open conversation/;
       assert.match(answer, refusal);
     }
+    assert.match((await send(room, ["POST", `crons/${cron.id}/run`, {}]))[1], /cron owner's private conversation/);
     assert.equal(
       (await send(await capFor("U1", { scope: "channel:C1" }), ["PATCH", `crons/${cron.id}`, { title: "mine" }]))[0],
       200,
