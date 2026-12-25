@@ -45,7 +45,7 @@ jobs:
           app=$(gh api "repos/$REPO/check-suites/$suite" --jq .app.id)
           verified=$(gh api --paginate "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
             --jq '.check_runs[] | [.name, .status, (.conclusion // ""), (.check_suite.id | tostring), (.app.id | tostring), (.started_at // "9999")] | @tsv' |
-            bash scripts/ci-pr-verified.sh "$suite" "$app" "Core typecheck" "Lint" "Co-author trailers" \
+            bash scripts/ci-pr-verified.sh "$suite" "$app" "Core typecheck" "Lint" "Layer gates (amate)" "Co-author trailers" \
               "Core" "CLI" "Core Postgres tests" "Web UI plugin" "Auth plugin" "Portal plugin")
           echo "verified=$verified" >> "$GITHUB_OUTPUT"
   changes:
@@ -55,6 +55,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       core: ${{ steps.paths.outputs.core }}
+      myqm: ${{ steps.paths.outputs.myqm }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
@@ -66,6 +67,8 @@ jobs:
         run: |
           core=$(git diff --no-renames --name-only "$BASE...$HEAD" | bash scripts/ci-changes-core.sh)
           echo "core=$core" >> "$GITHUB_OUTPUT"
+          myqm=$(git diff --no-renames --name-only "$BASE...$HEAD" | bash deploy/layers/amate/ci-changes-myqm.sh)
+          echo "myqm=$myqm" >> "$GITHUB_OUTPUT"
 
   select:
     name: Select tests
@@ -529,3 +532,64 @@ jobs:
           npm ci
           npm run typecheck
           npm test
+
+  layer-gates:
+    name: Layer gates (amate)
+    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.pr-verified.outputs.verified != 'true' }}
+    timeout-minutes: 30
+    needs:
+      - pr-verified
+      - changes
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: qm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Fetch upstream, which the layer gates resolve their base against
+        run: |
+          git remote add upstream https://github.com/yc-software/qm.git || git remote set-url upstream https://github.com/yc-software/qm.git
+          git fetch --no-tags upstream main
+      - name: Install
+        run: npm ci
+      - name: Fetch the public requirement tools the layer's link count and docs build import
+        run: bash deploy/layers/amate/six-lists/links/req-tools.sh
+      - name: Layer typecheck, which the root tsconfig does not include
+        run: npx tsc -p deploy/layers/amate/tsconfig.json --noEmit
+      - name: Layer lint, which the root eslint config ignores
+        run: npx eslint --no-ignore deploy/layers/amate
+      - name: Tests that check the gates themselves
+        env:
+          MYQM_RUN_SELF_TESTS: ${{ needs.changes.outputs.myqm }}
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+        run: node --test --test-concurrency=3 "deploy/layers/amate/test/*.test.ts"
+      - name: Core tests that read the whole tree, which a layer-only change would otherwise skip
+        run: |
+          node --experimental-test-module-mocks --test \
+            --test-name-pattern "no tracked source carries Apache licence text" test/skills-seed.test.ts
+          node --experimental-test-module-mocks --test test/deployment-skill.test.ts
+          node --experimental-test-module-mocks --test test/qm-brand.test.ts
+      - name: Count the requirement rows nothing covers, into the summary
+        continue-on-error: true
+        run: node .generated/req-tools/links.ts --config deploy/layers/amate/six-lists/links/links.json --root . >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail when this change opens a requirement hole its base did not have
+        run: |
+          git worktree add -q --detach "$RUNNER_TEMP/req-base" HEAD^1
+          bash deploy/layers/amate/sandbox/skills/myqm-ops/scripts/req-delta.sh "$RUNNER_TEMP/req-base" .
