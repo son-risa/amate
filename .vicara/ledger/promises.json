@@ -13530,8 +13530,8 @@
     "settings": []
   },
   "PRM-1852": {
-    "name": "A turn that no person started, such as a scheduled run, is asked to stop and make way when a person has waited over a second for a turn in the same conversation of the same organization. While the worker has a free seat, a person who waits in another organization does not cause this, even when the conversation there has the same id. A turn that has already made way 3 times is not asked again",
-    "ja": "人が始めたのではない回（定期実行など）は、同じ組織の同じ会話で、人が 1 秒より長く回を待っているとき、止まって場所をゆずるよう頼まれる。働き手の席が空いている間は、別の組織で待っている人のためには頼まれず、会話の id が同じでもそうなる。もう 3 回ゆずった回は、頼まれない",
+    "name": "A turn that was neither started by a person nor handed on by a person's turn, such as a scheduled run, is asked to stop and make way when a person has waited over a second for a turn in the same conversation of the same organization. While the worker has a free seat, a person who waits in another organization does not cause this, even when the conversation there has the same id. A turn that has already made way 3 times is not asked again",
+    "ja": "人が始めたのでも、人の回から引き継いだのでもない回（定期実行など）は、同じ組織の同じ会話で、人が 1 秒より長く回を待っているとき、止まって場所をゆずるよう頼まれる。働き手の席が空いている間は、別の組織で待っている人のためには頼まれず、会話の id が同じでもそうなる。もう 3 回ゆずった回は、頼まれない",
     "requirement": "REQ-80",
     "origin": "upstream",
     "state": "current",
@@ -13539,8 +13539,8 @@
     "settings": []
   },
   "PRM-1853": {
-    "name": "When messages of several organizations wait to go out by webhook, core sends each for the organization it belongs to, and once a message has been taken it is marked as sent there. This also holds when they go to a conversation with the same name",
-    "ja": "いくつもの組織の便が Webhook で出るのを待っているとき、本体は、それぞれの便を、その便の組織のために送り、受け取られたら、その組織の便に送り済みの印を付ける。宛先の会話の名前が同じでもそうする",
+    "name": "When messages of several organizations wait to go out to a chat tool other than Slack, such as Teams or Discord, core sends each for the organization it belongs to, and once a message has been taken it is marked as sent there. This also holds when they go to a conversation with the same name",
+    "ja": "いくつもの組織の便が、Slack のほかのチャット（Teams や Discord など）へ出るのを待っているとき、本体は、それぞれの便を、その便の組織のために送り、受け取られたら、その組織の便に送り済みの印を付ける。宛先の会話の名前が同じでもそうする",
     "requirement": "REQ-105",
     "origin": "upstream",
     "state": "current",
@@ -13548,8 +13548,8 @@
     "settings": []
   },
   "PRM-1854": {
-    "name": "When a sender takes the next messages to send, the messages that have waited longer than allowed are given up and not handed out, in every organization. Copies of Slack replies for a conversation on the web and messages that a sender holds are left out",
-    "ja": "送り手が次に送る便を受け持つとき、決めた時間より長く待った便は、どの組織の物も、あきらめて渡さない。Web の会話へ写す Slack の返事と、送り手が受け持っている間の便は別",
+    "name": "When the sender for a chat tool other than Slack takes its next messages, the messages that have waited longer than allowed, whatever place they go to, are given up and not handed out, in every organization. Copies of Slack replies for a conversation on the web and messages that a sender holds are left out",
+    "ja": "Slack のほかのチャットへの送り手が次に送る便を受け持つとき、決めた時間より長く待った便は、宛先がどこでも、どの組織の物も、あきらめて渡さない。Web の会話へ写す Slack の返事と、送り手が受け持っている間の便は別",
     "requirement": "REQ-105",
     "origin": "upstream",
     "state": "current",
@@ -13557,8 +13557,8 @@
     "settings": []
   },
   "PRM-1855": {
-    "name": "When the patrol finds finished rounds of several organizations whose reply never entered the queue, it puts each reply into the queue of the organization of its round",
-    "ja": "返事が列に入らないまま終わった回が、いくつもの組織に見つかったとき、見回りは、それぞれの返事を、その回の組織の列に入れる",
+    "name": "When the patrol finds finished turns of several organizations whose reply should have entered the queue and did not, it puts each reply into the queue of the organization of its turn",
+    "ja": "列に入るはずの返事が入らないまま終わった回が、いくつもの組織に見つかったとき、見回りは、それぞれの返事を、その回の組織の列に入れる",
     "requirement": "REQ-144",
     "origin": "upstream",
     "state": "current",
@@ -13593,8 +13593,8 @@
     "settings": []
   },
   "PRM-1859": {
-    "name": "Core drops an upload that has been open in the file storage for more than a day, unless an organization is putting that same upload together at that address right now. When the address names an organization, only the upload of that organization counts",
-    "ja": "ファイルの置き場に 1 日より長く開いたままの送りかけは、本体が捨てる。ただし、その住所のその送りかけを、いまどこかの組織が 1 つのファイルにまとめている途中なら残す。住所に組織が書かれていれば、その組織の送りかけだけを数える",
+    "name": "Core drops a file upload that is sent straight to the file storage in pieces and has been open there for more than a day, unless an organization is putting that same upload together at that address right now. When the address names an organization, only the upload of that organization counts",
+    "ja": "ファイルの置き場へ直に、いくつかに分けて送るファイルで、1 日より長く開いたままの送りかけは、本体が捨てる。ただし、その住所のその送りかけを、いまどこかの組織が 1 つのファイルにまとめている途中なら残す。住所に組織が書かれていれば、その組織の送りかけだけを数える",
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
@@ -13611,8 +13611,8 @@
     "settings": []
   },
   "PRM-1861": {
-    "name": "On Modal, a computer that has not been used for the set time and has no work running is put away in every organization, each for its own. Core first keeps a copy of its files, and the next time the computer is used the files are back",
-    "ja": "Modal では、決めた時間使われておらず、動いている仕事も無いコンピューターは、どの組織の物も、その組織のために片づけられる。本体は先にファイルの写しを取り、次にそのコンピューターを使うと、ファイルが戻っている",
+    "name": "On Modal, a computer that has not been used for the set time and has no work running is put away in every organization, each for its own. Core first keeps a copy of its home folder, and the next time the computer is used the files in that folder are back. A computer made for a background job is put away without a copy",
+    "ja": "Modal では、決めた時間使われておらず、動いている仕事も無いコンピューターは、どの組織の物も、その組織のために片づけられる。本体は先にホームのフォルダーの写しを取り、次にそのコンピューターを使うと、そのフォルダーのファイルが戻っている。裏で動く仕事のために作ったコンピューターは、写しを取らずに片づける",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -13620,8 +13620,8 @@
     "settings": []
   },
   "PRM-1862": {
-    "name": "When messages from scheduled runs of several organizations wait for the same conversation name on the web, core writes each into the conversation of its own organization, and tells the listeners of that organization, and not those of the other, that the conversation is at rest. While a turn is running in a conversation, its message waits. A message whose conversation does not exist, or that has waited too long, is not written",
-    "ja": "いくつもの組織の定期実行の便が、Web の同じ名前の会話あてに待っているとき、本体は、それぞれを、自分の組織の会話に書き、その組織の聞き手に、会話が休みになったと伝え、別の組織の聞き手には伝えない。会話で回が動いている間は、その会話の便は待つ。会話が無い便や、長く待ちすぎた便は、書かない",
+    "name": "When messages from scheduled runs of several organizations wait for the same conversation name on the web, core writes each into the conversation of its own organization, and tells the listeners of that organization, and not those of the other, that the conversation is at rest. While a turn is running in a conversation, its message waits. A message that has no text, whose conversation does not exist, or that has waited too long, is not written",
+    "ja": "いくつもの組織の定期実行の便が、Web の同じ名前の会話あてに待っているとき、本体は、それぞれを、自分の組織の会話に書き、その組織の聞き手に、会話が休みになったと伝え、別の組織の聞き手には伝えない。会話で回が動いている間は、その会話の便は待つ。文が空の便、会話が無い便、長く待ちすぎた便は、書かない",
     "requirement": "REQ-144",
     "origin": "upstream",
     "state": "current",

@@ -3178,7 +3178,7 @@
       - 検査 TST-4231 `test/reach-files.test.ts` `refuses an unauthorized, unknown, or retired sandbox_id instead of falling back to the default`
     - PRM-1857 裏で動く仕事のために作ったコンピューターが、いくつもの組織で片づける番になっているとき、本体は、それぞれを、その記録を持つ組織のために消し、その後で記録も消す（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4362 `test/tenant-background-sweeps.test.ts` `job computers are swept each under the tenant that owns the computer record`
-    - PRM-1861 Modal では、決めた時間使われておらず、動いている仕事も無いコンピューターは、どの組織の物も、その組織のために片づけられる。本体は先にファイルの写しを取り、次にそのコンピューターを使うと、ファイルが戻っている（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1861 Modal では、決めた時間使われておらず、動いている仕事も無いコンピューターは、どの組織の物も、その組織のために片づけられる。本体は先にホームのフォルダーの写しを取り、次にそのコンピューターを使うと、そのフォルダーのファイルが戻っている。裏で動く仕事のために作ったコンピューターは、写しを取らずに片づける（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4365 `test/tenant-background-sweeps.test.ts` `modal deep-idle reaping checkpoints each tenant's idle computer under that tenant`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
@@ -3282,7 +3282,7 @@
       - 検査 TST-4310 `test/turn-context.test.ts` `mid-turn revocation blocks all 3 sources with isError=true, preserves #4480 consultation, and batches liveFiles`
     - PRM-1858 ファイルを送る時間が切れ、届いた分を 1 つにまとめる頼みもまだ来ていないとき、本体は、その送りかけを、その組織のために取りやめる。届いた分を捨てるようファイルの置き場に伝え、その組織の送りかけに、取りやめた印を付ける（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4363 `test/tenant-background-sweeps.test.ts` `expired uploads are settled under their tenant and an orphaned S3 upload is checked against its owner`
-    - PRM-1859 ファイルの置き場に 1 日より長く開いたままの送りかけは、本体が捨てる。ただし、その住所のその送りかけを、いまどこかの組織が 1 つのファイルにまとめている途中なら残す。住所に組織が書かれていれば、その組織の送りかけだけを数える（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1859 ファイルの置き場へ直に、いくつかに分けて送るファイルで、1 日より長く開いたままの送りかけは、本体が捨てる。ただし、その住所のその送りかけを、いまどこかの組織が 1 つのファイルにまとめている途中なら残す。住所に組織が書かれていれば、その組織の送りかけだけを数える（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4363 `test/tenant-background-sweeps.test.ts` `expired uploads are settled under their tenant and an orphaned S3 upload is checked against its owner`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-101 名前を付けた作業場に別の会話をつなげられるのは、名前を付けた人だけ**（上流）
@@ -4679,7 +4679,7 @@
       - 検査 TST-523 `test/run-store.test.ts` `reaper does not requeue a run that completed after its lease expired`
       - 検査 TST-524 `test/run-store.test.ts` `reaper does not requeue a run whose lease was renewed mid-sweep`
       - 検査 TST-1169 `test/worker-reaper.test.ts` `a heartbeat landing between SELECT and retire leaves the run untouched`
-    - PRM-1852 人が始めたのではない回（定期実行など）は、同じ組織の同じ会話で、人が 1 秒より長く回を待っているとき、止まって場所をゆずるよう頼まれる。働き手の席が空いている間は、別の組織で待っている人のためには頼まれず、会話の id が同じでもそうなる。もう 3 回ゆずった回は、頼まれない（上流）—— 変異 3 本、升 GRD-7
+    - PRM-1852 人が始めたのでも、人の回から引き継いだのでもない回（定期実行など）は、同じ組織の同じ会話で、人が 1 秒より長く回を待っているとき、止まって場所をゆずるよう頼まれる。働き手の席が空いている間は、別の組織で待っている人のためには頼まれず、会話の id が同じでもそうなる。もう 3 回ゆずった回は、頼まれない（上流）—— 変異 3 本、升 GRD-7
       - 検査 TST-4357 `test/tenant-background-runs.test.ts` `preemption checks each held run for waiting people under that run's own tenant`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-81 同じ頼みとやり直した回は、二度動かず、同じ投稿を二度出さない**（上流）
@@ -4811,9 +4811,9 @@
       - 検査 TST-4275 `test/postgres-delivery-store.test.ts` `pg delivery store: undelivered rows expire after the TTL instead of clogging the queue`
     - PRM-1797 長く待ちすぎてあきらめた便は、同じ鍵でまた足せる。そのときは新しい宛先になり、すぐに取り出せる。送り済みの便の鍵は、送り済みのまま。同じ鍵の便がいくつか同時に足されても、待つのは 1 つだけ（上流）—— 変異 4 本、升 GRD-7
       - 検査 TST-4276 `test/postgres-delivery-store.test.ts` `pg delivery store: once-ever keys revive after a TTL drop instead of deadlocking`
-    - PRM-1853 いくつもの組織の便が Webhook で出るのを待っているとき、本体は、それぞれの便を、その便の組織のために送り、受け取られたら、その組織の便に送り済みの印を付ける。宛先の会話の名前が同じでもそうする（上流）—— 変異 2 本、升 GRD-7
+    - PRM-1853 いくつもの組織の便が、Slack のほかのチャット（Teams や Discord など）へ出るのを待っているとき、本体は、それぞれの便を、その便の組織のために送り、受け取られたら、その組織の便に送り済みの印を付ける。宛先の会話の名前が同じでもそうする（上流）—— 変異 2 本、升 GRD-7
       - 検査 TST-4358 `test/tenant-background-sweeps.test.ts` `the webhook relay claims each tenant's conversation head and sends and acks it under that tenant`
-    - PRM-1854 送り手が次に送る便を受け持つとき、決めた時間より長く待った便は、どの組織の物も、あきらめて渡さない。Web の会話へ写す Slack の返事と、送り手が受け持っている間の便は別（上流）—— 変異 2 本、升 GRD-7
+    - PRM-1854 Slack のほかのチャットへの送り手が次に送る便を受け持つとき、決めた時間より長く待った便は、宛先がどこでも、どの組織の物も、あきらめて渡さない。Web の会話へ写す Slack の返事と、送り手が受け持っている間の便は別（上流）—— 変異 2 本、升 GRD-7
       - 検査 TST-4359 `test/tenant-background-sweeps.test.ts` `overaged deliveries are expired across tenants and never handed out`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-108 メールで届くサインインのリンクは、許した人にだけ届き、1 度だけ、期限の内だけ使える**（上流）
@@ -4938,9 +4938,9 @@
       - 検査 TST-1181 `test/run-result-delivery.test.ts` `sweep enqueues the recovery delivery for a terminal run whose outbox row never landed`
       - 検査 TST-1182 `test/run-result-delivery.test.ts` `sweep leaves runs alone when their delivery already exists, was acked live, or is still inside the grace window`
       - 検査 TST-1183 `test/run-result-delivery.test.ts` `sweep pages through terminal runs by (finishedAt, id) without skipping ties`
-    - PRM-1855 返事が列に入らないまま終わった回が、いくつもの組織に見つかったとき、見回りは、それぞれの返事を、その回の組織の列に入れる（上流）—— 変異 2 本、升 GRD-7
+    - PRM-1855 列に入るはずの返事が入らないまま終わった回が、いくつもの組織に見つかったとき、見回りは、それぞれの返事を、その回の組織の列に入れる（上流）—— 変異 2 本、升 GRD-7
       - 検査 TST-4360 `test/tenant-background-sweeps.test.ts` `the run-result sweep recovers each tenant's terminal run under that tenant`
-    - PRM-1862 いくつもの組織の定期実行の便が、Web の同じ名前の会話あてに待っているとき、本体は、それぞれを、自分の組織の会話に書き、その組織の聞き手に、会話が休みになったと伝え、別の組織の聞き手には伝えない。会話で回が動いている間は、その会話の便は待つ。会話が無い便や、長く待ちすぎた便は、書かない（上流）—— 変異 3 本、升 GRD-7
+    - PRM-1862 いくつもの組織の定期実行の便が、Web の同じ名前の会話あてに待っているとき、本体は、それぞれを、自分の組織の会話に書き、その組織の聞き手に、会話が休みになったと伝え、別の組織の聞き手には伝えない。会話で回が動いている間は、その会話の便は待つ。文が空の便、会話が無い便、長く待ちすぎた便は、書かない（上流）—— 変異 3 本、升 GRD-7
       - 検査 TST-4366 `test/tenant-background-transcripts.test.ts` `writes each tenant's cron delivery into that tenant's conversation`
     - PRM-1863 1 つの組織から出た、会話の様子の知らせは、別の組織の聞き手には届かず、聞き手は、知らせの出た組織のためにそれを扱う（上流）—— 変異 3 本、升 GRD-7
       - 検査 TST-4367 `test/tenant-background-transcripts.test.ts` `a notify from one tenant reaches only that tenant's subscribers, bound to that tenant`
