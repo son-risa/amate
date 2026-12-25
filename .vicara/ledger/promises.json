@@ -13915,5 +13915,131 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1895": {
+    "name": "A turn that is marked as one without memory (skipMemory) recalls no notes, and no note is taken from it at its end. When such a turn has waited for an approval and is run again, it still carries the mark",
+    "ja": "記憶を使わないと印の付いた回（skipMemory）では、覚え書きを思い出さず、回の終わりに覚え書きを書き留めることもない。そういう回が承認を待った後にもう一度動くときも、印は付いたまま",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1896": {
+    "name": "Notes are taken at the end of a turn only when a person's own message started it. None is taken from a turn of a helper session, from one that a schedule started, from one that another session's message started, or from one where AI opens the conversation",
+    "ja": "回の終わりに覚え書きを書き留めるのは、人が自分で送った便で始まった回だけ。手伝いの会話の回、予定で始まった回、別の会話からの便で始まった回、AI から話しかける回からは書き留めない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1897": {
+    "name": "The answer of a turn does not wait until the notes from it are taken, and neither does a later turn. When the notes have been written, the turns of the same person after that recall them",
+    "ja": "回の返事は、その回からの覚え書きを書き終えるのを待たない。後の回も待たない。書き終えた後の、同じ人の回では、その覚え書きが思い出される",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1898": {
+    "name": "When a person's message reaches AI inside a wrapping that says why AI was woken, the message that is handed to the memory services for their search is the one the person sent, without the wrapping",
+    "ja": "人の便が、AI を起こした理由を書いた包みに入って AI に届くとき、記憶のサービスには、包みの無い、本人が送ったままの便が「探すための便」として渡る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1899": {
+    "name": "At the end of a turn the model reads the message and the answer and gives a list of facts, and each one that has a text becomes a note. When the model fails, or gives nothing or something that is not such a list, no note is written and no error comes out of it",
+    "ja": "回の終わりに、モデルが便と返事を読んで事柄の一覧を返し、文のある物が 1 つずつ覚え書きになる。モデルが失敗したとき、何も返さないとき、一覧でない物を返したときは、覚え書きは書かれず、エラーも外に出ない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1900": {
+    "name": "What is taken from a turn is handed to the notebook with the person who spoke, the conversation, the session and the run it came from. A fact that the model gave no label for is handed on as unknown, neither ordinary nor sensitive",
+    "ja": "回から書き留める物は、話した人、会話、セッション、実行の番号と一緒にノートへ渡される。モデルが札を付けなかった事柄は、「ふつう」でも「扱いに注意」でもなく「分からない」として渡される",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1901": {
+    "name": "When some turns of one session were answered to one audience and some to another, what they said is not put together for note taking. Each part is taken by itself, with its own audience",
+    "ja": "1 つのセッションの中で、ある回の返事と別の回の返事の相手が違うとき、書き留めのために話をまとめることはしない。相手ごとに分けて、それぞれの相手を付けて書き留める",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1902": {
+    "name": "When turns are put together for note taking, the notes carry the rooms that any of those turns had shown AI by its end, each once. A room that is shown after a turn's end is not added for it. A note that was there already with the same text gets the rooms as well",
+    "ja": "いくつかの回をまとめて書き留めるとき、その覚え書きには、どの回であれ終わりまでに AI に示されていた部屋が、1 回ずつ付く。回の終わりより後に示された部屋は付かない。同じ文の覚え書きが前からあれば、それにもその部屋が付く",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1903": {
+    "name": "Notes taken at the end of a turn go into the one notebook that was chosen for the turn. The speaker's own notebook gets no copy when another was chosen, and neither does the conversation's. What two people say in one channel goes into the channel's notebook",
+    "ja": "回の終わりに書き留める覚え書きは、その回のために選ばれた 1 つのノートに入る。別のノートが選ばれたとき、話した人自身のノートにも、会話のノートにも写しは入らない。1 つのチャンネルで 2 人が言ったことは、チャンネルのノートに入る",
+    "requirement": "REQ-89",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1904": {
+    "name": "The turns of one person in one conversation are gathered, and notes are taken from them once no further turn has come for the quiet time (MEMORY_CAPTURE_QUIET_MS). When the number of gathered turns reaches the most allowed (MEMORY_CAPTURE_MAX_TURNS), they are taken without waiting",
+    "ja": "1 つの会話での 1 人の回は集めておき、次の回が来ないまま静かな時間（MEMORY_CAPTURE_QUIET_MS）が過ぎたら、そこから覚え書きを書き留める。集めた回の数が上限（MEMORY_CAPTURE_MAX_TURNS）に届いたら、待たずに書き留める",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-221", "S-222"]
+  },
+  "PRM-1905": {
+    "name": "With the way of taking notes set to agent-only (MEMORY_STRATEGY), no note is taken at the end of a turn, and there are lines for AI's instructions that say so and tell it to add, edit and delete notes itself. Set to per-turn, notes are taken at the end of a turn",
+    "ja": "書き留めのやり方を agent-only にすると（MEMORY_STRATEGY）、回の終わりに覚え書きは書き留められず、AI への指示の行として、そのことと、自分で覚え書きを足し、直し、消すようにという文が用意される。per-turn にすると、回の終わりに書き留められる",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-225"]
+  },
+  "PRM-1906": {
+    "name": "In the heading of a recalled notebook a person stands with the name in the directory, a channel with # and its name, a group chat with its name or, when it has none there, with the names of its members. When the directory knows none of these, a person stands with their id and a room with the notebook's address",
+    "ja": "思い出したノートの見出しでは、人は名簿の名で、チャンネルは # と名で、グループの会話はその名で出る。グループの名が名簿に無ければ、参加者の名で出る。どれも名簿に無いとき、人は id で、部屋はノートの番地で出る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1907": {
+    "name": "The script that gives notes their label anew (backfill-memory-sensitivity) leaves out a note that was taken in a session of another place than its notebook, one whose list of sources is not empty and lacks the notebook, and one with another person among its sources. A note with only rooms or the organization beside its own notebook is not left out",
+    "ja": "覚え書きの札を付け直す script（backfill-memory-sensitivity）は、ノートと違う場所のセッションで書き留めた物、出所の一覧が空でないのにそのノートが入っていない物、出所に別の人が入っている物を外す。自分のノートのほかに部屋か組織だけが入っている物は外さない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1908": {
+    "name": "Even when the label stays the same, that script writes a note again if its source was marked unknown or its sources are not exactly its own notebook. A note for which none of these would change is not written. When the model cannot label a group of notes, the group is halved until the note that fails stands alone. That one is reported and gets no label, and the others get theirs",
+    "ja": "札が同じままでも、その script は、出所が分からないと印の付いた覚え書きと、出所がちょうど自分のノート 1 つでない覚え書きを書き直す。どれも変わらない覚え書きは書かない。モデルがひとまとまりの覚え書きに札を付けられないときは、失敗する 1 件だけになるまで半分に分ける。その 1 件は知らせに出て札が付かず、ほかには札が付く",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }

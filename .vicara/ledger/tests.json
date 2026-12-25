@@ -18506,5 +18506,149 @@
     "name": "upserts on tenant-first keys, so the same natural key lives once per tenant",
     "runner": "core:tenant-tables",
     "promises": ["PRM-1654"]
+  },
+  "TST-4408": {
+    "file": "test/memory-capture-async.test.ts",
+    "name": "skipMemory turns neither recall nor capture",
+    "runner": "core:memory-capture-async",
+    "promises": ["PRM-1895"]
+  },
+  "TST-4409": {
+    "file": "test/memory-capture-async.test.ts",
+    "name": "approval replay preserves the memory opt-out",
+    "runner": "core:memory-capture-async",
+    "promises": ["PRM-1895"]
+  },
+  "TST-4410": {
+    "file": "test/memory-capture-async.test.ts",
+    "name": "memory capture runs only for a person's own turn in a human conversation",
+    "runner": "core:memory-capture-async",
+    "promises": ["PRM-1896"]
+  },
+  "TST-4411": {
+    "file": "test/memory-capture-async.test.ts",
+    "name": "capture does NOT block the turn: the reply returns while extraction is still in flight",
+    "runner": "core:memory-capture-async",
+    "promises": ["PRM-1897"]
+  },
+  "TST-4412": {
+    "file": "test/memory-capture-async.test.ts",
+    "name": "recall does NOT block on an in-flight capture; continuity is eventually-consistent",
+    "runner": "core:memory-capture-async",
+    "promises": ["PRM-1897"]
+  },
+  "TST-4413": {
+    "file": "test/memory-capture-async.test.ts",
+    "name": "an addressed turn asks memory with the message the member sent, not its wake envelope",
+    "runner": "core:memory-capture-async",
+    "promises": ["PRM-1898"]
+  },
+  "TST-4414": {
+    "file": "test/memory-strategy-per-turn.test.ts",
+    "name": "per-turn captures the facts one oneShot extraction returns",
+    "runner": "core:memory-strategy-per-turn",
+    "promises": ["PRM-1899"]
+  },
+  "TST-4415": {
+    "file": "test/memory-strategy-per-turn.test.ts",
+    "name": "per-turn swallows extraction failures and captures nothing",
+    "runner": "core:memory-strategy-per-turn",
+    "promises": ["PRM-1899"]
+  },
+  "TST-4416": {
+    "file": "test/memory-strategy-per-turn.test.ts",
+    "name": "per-turn captures entries with text and nothing from empty or malformed output",
+    "runner": "core:memory-strategy-per-turn",
+    "promises": ["PRM-1899"]
+  },
+  "TST-4417": {
+    "file": "test/memory-strategy-per-turn.test.ts",
+    "name": "automatic capture carries the full turn and delivery context",
+    "runner": "core:memory-strategy-per-turn",
+    "promises": ["PRM-1900"]
+  },
+  "TST-4418": {
+    "file": "test/memory-strategy-per-turn.test.ts",
+    "name": "turns of one session answered to different audiences are captured apart, each under its own audience",
+    "runner": "core:memory-strategy-per-turn",
+    "promises": ["PRM-1901"]
+  },
+  "TST-4419": {
+    "file": "test/memory-strategy-per-turn.test.ts",
+    "name": "automatic capture unions shown room sources across bursts, dedupes, and snapshots at turn end",
+    "runner": "core:memory-strategy-per-turn",
+    "promises": ["PRM-1902"]
+  },
+  "TST-4420": {
+    "file": "test/memory-per-turn.test.ts",
+    "name": "redirected capture writes only to the resolved target, not the speaker's notebook",
+    "runner": "core:memory-per-turn",
+    "promises": ["PRM-1903"]
+  },
+  "TST-4421": {
+    "file": "test/memory-per-turn.test.ts",
+    "name": "burst debounce: different speakers in one channel keep separate bursts in the channel",
+    "runner": "core:memory-per-turn",
+    "promises": ["PRM-1903"]
+  },
+  "TST-4422": {
+    "file": "test/memory-per-turn.test.ts",
+    "name": "burst debounce: turns within the quiet window flush as one extraction after it elapses",
+    "runner": "core:memory-per-turn",
+    "promises": ["PRM-1904"]
+  },
+  "TST-4423": {
+    "file": "test/memory-per-turn.test.ts",
+    "name": "burst debounce: a full burst flushes immediately at captureMaxTurns",
+    "runner": "core:memory-per-turn",
+    "promises": ["PRM-1904"]
+  },
+  "TST-4424": {
+    "file": "test/memory-strategy-agent-only.test.ts",
+    "name": "agent-only strategy: no automatic extraction, curation guidance in promptLines",
+    "runner": "core:memory-strategy-agent-only",
+    "promises": ["PRM-1905"]
+  },
+  "TST-4425": {
+    "file": "test/memory-strategy-agent-only.test.ts",
+    "name": "createMemoryStrategy('agent-only') returns the agent-only strategy",
+    "runner": "core:memory-strategy-agent-only",
+    "promises": ["PRM-1905"]
+  },
+  "TST-4426": {
+    "file": "test/memory-recall-labels.test.ts",
+    "name": "recall headings use stored names, and name the members of an unnamed group DM",
+    "runner": "core:memory-recall-labels",
+    "promises": ["PRM-1906"]
+  },
+  "TST-4427": {
+    "file": "test/backfill-memory-sensitivity.test.ts",
+    "name": "isCrossScopeRow recovers self-only, viral-tainted, and legacy empty-source rows",
+    "runner": "core:backfill-memory-sensitivity",
+    "promises": ["PRM-1907"]
+  },
+  "TST-4428": {
+    "file": "test/backfill-memory-sensitivity.test.ts",
+    "name": "isCrossScopeRow skips genuine cross-scope rows",
+    "runner": "core:backfill-memory-sensitivity",
+    "promises": ["PRM-1907"]
+  },
+  "TST-4429": {
+    "file": "test/backfill-memory-sensitivity.test.ts",
+    "name": "needsUpdate flags bloated sources, empty sources, source_unknown, or label change",
+    "runner": "core:backfill-memory-sensitivity",
+    "promises": ["PRM-1908"]
+  },
+  "TST-4430": {
+    "file": "test/backfill-memory-sensitivity.test.ts",
+    "name": "classifyBatchWithSplit splits failing batches and isolates single-row failures",
+    "runner": "core:backfill-memory-sensitivity",
+    "promises": ["PRM-1908"]
+  },
+  "TST-4431": {
+    "file": "test/memory-strategy-per-turn.test.ts",
+    "name": "MEMORY_STRATEGY parsing: per-turn is the default, agent-only disables post-turn extraction",
+    "runner": "core:memory-strategy-per-turn",
+    "promises": ["PRM-1905"]
   }
 }
