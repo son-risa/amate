@@ -15643,5 +15643,242 @@
     "name": "deleted selection blocks sends, renders transcript and offers explicit replacement",
     "runner": "web-ui:approval-handoff",
     "promises": ["PRM-1569"]
+  },
+  "TST-3930": {
+    "file": "plugins/portal/test/canonical.test.ts",
+    "name": "a failed lookup with no earlier answer reports the identity as unavailable",
+    "runner": "portal:canonical",
+    "promises": ["PRM-1570"]
+  },
+  "TST-3931": {
+    "file": "plugins/portal/test/canonical.test.ts",
+    "name": "an expired answer is refreshed before use, and the last one is reused only when core cannot answer",
+    "runner": "portal:canonical",
+    "promises": ["PRM-1570"]
+  },
+  "TST-3932": {
+    "file": "plugins/portal/test/canonical.test.ts",
+    "name": "an expired answer that core now rejects signs the person out at once",
+    "runner": "portal:canonical",
+    "promises": ["PRM-1570"]
+  },
+  "TST-3933": {
+    "file": "plugins/portal/test/canonical.test.ts",
+    "name": "a last known answer stops being reused five minutes after core last confirmed it",
+    "runner": "portal:canonical",
+    "promises": ["PRM-1570"]
+  },
+  "TST-3934": {
+    "file": "plugins/portal/test/canonical.test.ts",
+    "name": "concurrent stale reads share one background lookup",
+    "runner": "portal:canonical",
+    "promises": ["PRM-1570"]
+  },
+  "TST-3935": {
+    "file": "plugins/portal/test/canonical.test.ts",
+    "name": "the same person signed in to two tenants resolves separately in each",
+    "runner": "portal:canonical",
+    "promises": ["PRM-1571"]
+  },
+  "TST-3936": {
+    "file": "plugins/portal/test/invite-routes.test.ts",
+    "name": "GET shows an explicit confirmation without redeeming query-string tokens",
+    "runner": "portal:invite-routes",
+    "promises": ["PRM-1572"]
+  },
+  "TST-3937": {
+    "file": "plugins/portal/test/invite-routes.test.ts",
+    "name": "fragment script removes the token from browser history and waits for confirmation",
+    "runner": "portal:invite-routes",
+    "promises": ["PRM-1572"]
+  },
+  "TST-3938": {
+    "file": "plugins/portal/test/invite-routes.test.ts",
+    "name": "redemption signs the core request and issues a session for the verified teammate",
+    "runner": "portal:invite-routes",
+    "promises": ["PRM-1573"]
+  },
+  "TST-3939": {
+    "file": "plugins/portal/test/invite-routes.test.ts",
+    "name": "invalid, revoked, and unavailable invitations fail without creating sessions",
+    "runner": "portal:invite-routes",
+    "promises": ["PRM-1573"]
+  },
+  "TST-3940": {
+    "file": "plugins/portal/test/invite-routes.test.ts",
+    "name": "cross-origin and missing-origin redemption never reaches core",
+    "runner": "portal:invite-routes",
+    "promises": ["PRM-1574"]
+  },
+  "TST-3941": {
+    "file": "plugins/portal/test/invite-routes.test.ts",
+    "name": "missing and oversized tokens never reach core",
+    "runner": "portal:invite-routes",
+    "promises": ["PRM-1574"]
+  },
+  "TST-3942": {
+    "file": "plugins/portal/test/local-auth-bypass.test.ts",
+    "name": "local auth bypass signs in loopback portal requests without OIDC",
+    "runner": "portal:local-auth-bypass",
+    "promises": ["PRM-1575", "PRM-1587"]
+  },
+  "TST-3943": {
+    "file": "plugins/portal/test/local-auth-bypass.test.ts",
+    "name": "local auth bypass only treats loopback client addresses as local",
+    "runner": "portal:local-auth-bypass",
+    "promises": ["PRM-1575"]
+  },
+  "TST-3944": {
+    "file": "plugins/portal/test/local-auth-bypass.test.ts",
+    "name": "local auth bypass respects logout until explicit login",
+    "runner": "portal:local-auth-bypass",
+    "promises": ["PRM-1575"]
+  },
+  "TST-3945": {
+    "file": "plugins/portal/test/slack-managed.test.ts",
+    "name": "managed Slack forwards exact methods and paths with service auth but no browser identity",
+    "runner": "portal:slack-managed",
+    "promises": ["PRM-1576"]
+  },
+  "TST-3946": {
+    "file": "plugins/portal/test/slack-managed.test.ts",
+    "name": "per-app Slack events and OAuth callback forward without a portal session",
+    "runner": "portal:slack-managed",
+    "promises": ["PRM-1576"]
+  },
+  "TST-3947": {
+    "file": "cli/test/admin-login.test.ts",
+    "name": "CLI-issued links satisfy the portal contract and expire after five minutes",
+    "runner": "cli:admin-login",
+    "promises": ["PRM-1577"]
+  },
+  "TST-3948": {
+    "file": "cli/test/admin-login.test.ts",
+    "name": "CLI only selects configured administrator emails and requires a choice when ambiguous",
+    "runner": "cli:admin-login",
+    "promises": ["PRM-1578"]
+  },
+  "TST-3949": {
+    "file": "cli/test/admin-login.test.ts",
+    "name": "CLI refuses invalid signing keys and unsafe public URLs",
+    "runner": "cli:admin-login",
+    "promises": ["PRM-1578"]
+  },
+  "TST-3950": {
+    "file": "cli/test/admin-login.test.ts",
+    "name": "the command uses deployment config and local secrets without contacting a provider",
+    "runner": "cli:admin-login",
+    "promises": ["PRM-1579"]
+  },
+  "TST-3951": {
+    "file": "cli/test/admin-login.test.ts",
+    "name": "the command runs inside a deployment using environment variables alone",
+    "runner": "cli:admin-login",
+    "promises": ["PRM-1579"]
+  },
+  "TST-3952": {
+    "file": "cli/test/docker-secrets.test.ts",
+    "name": "docker up delivers secrets via a 0600 env-file, never on the docker argv",
+    "runner": "cli:docker-secrets",
+    "promises": ["PRM-1580"]
+  },
+  "TST-3953": {
+    "file": "cli/test/docker-secrets.test.ts",
+    "name": "managed Postgres: the generated password and DATABASE_URL never reach the docker argv; state.json is 0600",
+    "runner": "cli:docker-secrets",
+    "promises": ["PRM-1580"]
+  },
+  "TST-3954": {
+    "file": "cli/test/docker-secrets.test.ts",
+    "name": "docker up gates missing required secrets before any container starts while Slack setup remains optional",
+    "runner": "cli:docker-secrets",
+    "promises": ["PRM-1581"]
+  },
+  "TST-3955": {
+    "file": "cli/test/docker-secrets.test.ts",
+    "name": "a multi-line secret value fails loudly, naming the key (docker --env-file cannot carry newlines)",
+    "runner": "cli:docker-secrets",
+    "promises": ["PRM-1581"]
+  },
+  "TST-3956": {
+    "file": "cli/test/docker-secrets.test.ts",
+    "name": "a blank DATABASE_URL in the environment does not beat a real one in the env-file",
+    "runner": "cli:docker-secrets",
+    "promises": ["PRM-1582"]
+  },
+  "TST-3957": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push stages a dual-role secret under BOTH names on the core app",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1583"]
+  },
+  "TST-3958": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push stages a secretEnv alias under its declared env name on its service's app",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1583"]
+  },
+  "TST-3959": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push removes the disabled Fly app publisher token",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1583"]
+  },
+  "TST-3960": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push falls back to an ambient secret when the scaffold entry is blank",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1583"]
+  },
+  "TST-3961": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push rejects weak signing keys before staging anything",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1584"]
+  },
+  "TST-3962": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push stages nothing when a required secret has no value to prompt for",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1586"]
+  },
+  "TST-3963": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push refuses an unmarked pre-existing app",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1584"]
+  },
+  "TST-3964": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push refuses a same-named app outside the configured Fly organization",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1584"]
+  },
+  "TST-3965": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push warns that staged secrets are not live when machines are running",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1585"]
+  },
+  "TST-3966": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "name": "fly secrets push stays quiet about staging when no machines are running",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1585"]
+  },
+  "TST-3967": {
+    "file": "cli/test/docker-secrets.test.ts",
+    "runner": "cli:docker-secrets",
+    "promises": ["PRM-1582"]
+  },
+  "TST-3968": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1586"]
+  },
+  "TST-3969": {
+    "file": "plugins/portal/test/local-auth-bypass.test.ts",
+    "runner": "portal:local-auth-bypass",
+    "promises": ["PRM-1587"]
   }
 }

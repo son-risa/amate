@@ -9464,5 +9464,96 @@
     "check_line": "^ *(ok|not ok) \\d+ - ",
     "done_line": "^# fail \\d+$",
     "select": null
+  },
+  {
+    "name": "portal:canonical",
+    "command": ["node", "--test", "--test-reporter=tap", "test/canonical.test.ts"],
+    "timeout_s": 180,
+    "cwd": "plugins/portal",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "portal:invite-routes",
+    "command": ["node", "--test", "--test-reporter=tap", "test/invite-routes.test.ts"],
+    "timeout_s": 180,
+    "cwd": "plugins/portal",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "portal:local-auth-bypass",
+    "command": ["node", "--test", "--test-reporter=tap", "test/local-auth-bypass.test.ts"],
+    "timeout_s": 180,
+    "cwd": "plugins/portal",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "portal:slack-managed",
+    "command": ["node", "--test", "--test-reporter=tap", "test/slack-managed.test.ts"],
+    "timeout_s": 180,
+    "cwd": "plugins/portal",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "cli:admin-login",
+    "command": ["node", "--test", "--test-reporter=tap", "test/admin-login.test.ts"],
+    "timeout_s": 180,
+    "cwd": "cli",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "cli:docker-secrets",
+    "command": ["node", "--test", "--test-reporter=tap", "test/docker-secrets.test.ts"],
+    "timeout_s": 180,
+    "cwd": "cli",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
+    "name": "cli:fly-secrets",
+    "command": ["node", "--test", "--test-reporter=tap", "test/fly-secrets.test.ts"],
+    "timeout_s": 180,
+    "cwd": "cli",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
   }
 ]

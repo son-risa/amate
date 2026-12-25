@@ -283,6 +283,14 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "cli/test/docker-secrets.test.ts":
+    "The fork gives the first test an environment value of spaces for an optional secret, which rewords the assertion on it; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. It also adds one test on a blank DATABASE_URL (PRM-1582)",
+  "cli/test/fly-secrets.test.ts":
+    "The fork adds one test on a required secret that has no value (PRM-1586). No upstream line changes",
+  "plugins/portal/test/invite-routes.test.ts":
+    "The fork's page script reads its sentences from the page, so the stand-in for the page carries them; the two replaced lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
+  "plugins/portal/test/local-auth-bypass.test.ts":
+    "The fork sends a bypass sign-in to the audit log, so the stand-in for core records it and the first test checks it (PRM-1587). No upstream line changes",
   "test/ci-watch.test.ts":
     "The fork drops a 200 ms request timeout from one call, so a slow machine does not end the request early; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "test/deploy-always-on.test.ts":
@@ -543,6 +551,15 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "cli/test/docker-secrets.test.ts": {
+    '  assert.doesNotMatch(envFiles, /^EMPTY_TOKEN=/m, "a blank optional secret with no ambient value remains unset");':
+      "  assert.doesNotMatch(",
+  },
+  "plugins/portal/test/invite-routes.test.ts": {
+    "  const elements: Record<string, { textContent?: string; value?: string; disabled?: boolean }> = {":
+      "  const elements: Record<",
+    '    "invite-status": {},': '    "invite-status": {',
+  },
   "test/ci-watch.test.ts": {
     '  const result = run([{ operation: "view", hang: true }, view, pass, view], ["--request-timeout-ms", "200"]);':
       '  const result = run([{ operation: "view", hang: true }, view, pass, view]);',
