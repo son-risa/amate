@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 144（上流 65、AMATE 79）
+- L1 REQ-42 AI と会話する: 区分 15、約束 148（上流 69、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
@@ -21,7 +21,7 @@
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
-- L9 REQ-49 Slack で使う: 区分 5、約束 57（上流 18、AMATE 39）
+- L9 REQ-49 Slack で使う: 区分 5、約束 62（上流 23、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 84（上流 39、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 30（上流 13、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
@@ -895,8 +895,22 @@
   - PRM-1781 回の結果は、会話をその会話の番号で示す。回が失敗し、本体が出どころのスレッドしか控えていなかったときも同じ（上流）—— 変異 2 本
     - 検査 TST-4246 `test/refused-session-uuid.test.ts` `getRun resolves the threadRef to the real UUID and builds the admin link from chatWebUrl`
     - 検査 TST-4247 `test/refused-session-uuid.test.ts` `getRun leaves an already-UUID refused sessionId untouched (no false rewrite)`
+    - 検査 TST-4281 `test/refusal-admin-link-integration.test.ts` `a failed turn surfaces a refusal whose admin link points at the real session UUID`
   - PRM-1783 会話ができる前に回が失敗したとき、その結果は会話を示さず、スレッドを会話の番号として返すこともしない（上流）—— 変異 1 本
     - 検査 TST-4249 `test/refused-session-uuid.test.ts` `getRun drops an unresolvable threadRef sessionId (turn failed before its session existed)`
+  - PRM-1788 回を見ている人には、返事の新しい部分が、本体が回を読み直すことなく届く。途中が抜けたら、本体は抜けた所を求め、その間に続きが届くたびに求め直すことはしない。本体が回を読んでいる間に届いた文は、回の新しい様子より先には送らず、同じ部分を 2 度は送らない（上流）—— 変異 5 本
+    - 検査 TST-4262 `test/run-events.test.ts` `run events push deltas without snapshot polling and recover a separate worker's prefix`
+    - 検査 TST-4263 `test/run-events.test.ts` `run events deliver a pending activity snapshot before subsequent text and recover held deltas`
+  - PRM-1789 回を見始めた人には、それまでに記録された道具の呼び出しと結果が届き、その後の物も、新しい物があると本体が知ったときに 1 度ずつ届く。本体はその人の名で調べ、2 度目からは、最後に送った物より後に記録された物だけを読む（上流）—— 変異 4 本
+    - 検査 TST-4264 `test/run-events.test.ts` `run events replay a run's recorded tool calls and results on first connect`
+    - 検査 TST-4265 `test/run-events.test.ts` `run events forward tool items recorded after connect on refresh, exactly once each`
+    - 検査 TST-4266 `test/run-events.test.ts` `refreshes read only tool items recorded after the last one sent`
+  - PRM-1790 終わった回を開いた人には、道具の呼び出しと結果、回そのもの、最後に、回が終わったという印の順に届く。遅い接続のために本体が溜めておける量より多いときも同じ（上流）—— 変異 3 本
+    - 検査 TST-4267 `test/run-events.test.ts` `a finished run replays its tool events and then RUN_FINISHED`
+    - 検査 TST-4268 `test/run-events.test.ts` `a tool replay larger than the send buffer drains instead of dropping the connection`
+    - 検査 TST-4269 `test/run-events.test.ts` `a final tool event larger than the send buffer is still followed by RUN_FINISHED`
+  - PRM-1791 AI の考えは、回を見ている人に少しずつ届き、もう送った部分を、部分としてもう 1 度送ることはしない。途中が抜けたら、本体は送り終えた所より後を求める。その求めに載せる考えのまとまりは 8 つまで（上流）—— 変異 3 本
+    - 検査 TST-4270 `test/run-events.test.ts` `run events forward reasoning per block, dedupe overlap, and catch up gaps through sync`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -1546,6 +1560,23 @@
   - PRM-1734 外の人との仕事用に設定した Slack のワークスペースがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、そう設定していないワークスペースのグループのスレッドなら、もとの Slack のスレッドのものとして動く。そう設定したワークスペースのチャンネルのスレッドでは、その回は断られ、回は増えない（上流）—— 変異 2 本
     - 検査 TST-4189 `test/triggered-slack-resume.test.ts` `approving an ask from a Slack group thread resumes it when external Slack policies exist`
     - 検査 TST-4190 `test/triggered-slack-resume.test.ts` `a thread from a Slack account with an external policy still refuses triggered resumes`
+  - PRM-1784 本体が Slack や Teams へ出す長い文を分けたり縮めたりするとき、切れ目にある、1 文字でできた絵文字を半分に割らない（上流）—— 変異 2 本
+    - 検査 TST-4250 `test/safe-cut.test.ts` `an emoji straddling the boundary is never split into lone surrogates`
+    - 検査 TST-4251 `test/safe-cut.test.ts` `safeClip appends an ellipsis and never mangles`
+    - 検査 TST-4252 `test/safe-cut.test.ts` `slackSectionBlocks uses safe cuts`
+  - PRM-1785 コードの囲みの無い長い文を Slack へ分けて出すとき、切れ目が太字（Slack では前後に星を 1 つずつ付ける）の途中に来るなら、その太字は次の部分の頭へ回す。太字が、その部分の初めの 4 分の 1 より後で始まり、その部分でそれより前にある星が 2 つずつ組になっているときに限る（上流）—— 変異 1 本
+    - 検査 TST-4253 `test/safe-cut.test.ts` `a bold run that fits the budget is not left dangling open at the cut`
+  - PRM-1786 コードの囲みの無い長い文を Slack や Teams へ分けて出すとき、分けた部分をつなぐと元の文と同じになり、どの部分も決めた長さを超えない。短い文はそのまま出す（上流）—— 変異 4 本
+    - 検査 TST-4251 `test/safe-cut.test.ts` `safeClip appends an ellipsis and never mangles`
+    - 検査 TST-4254 `test/safe-cut.test.ts` `a <url|label> entity that fits the budget is not bisected`
+    - 検査 TST-4255 `test/safe-cut.test.ts` `chunks always reassemble to the original text`
+    - 検査 TST-4256 `test/safe-cut.test.ts` `a pathological single entity longer than the budget still cuts`
+    - 検査 TST-4257 `test/safe-cut.test.ts` `safeCutIndex returns full length for short text`
+    - 検査 TST-4258 `test/safe-cut.test.ts` `prose without fences keeps the plain cut behavior`
+  - PRM-1787 Slack や Teams へ出す長い文がコードの囲みの途中で分かれるとき、その部分の終わりで囲みを閉じ、次の部分の頭で開き直す。どの部分も決めた長さを超えない。ほかには何も足さず、囲みの途中で分かれなければ何も足さない（上流）—— 変異 4 本
+    - 検査 TST-4259 `test/safe-cut.test.ts` `a fenced block cut at the boundary is closed and reopened, never left dangling`
+    - 検査 TST-4260 `test/safe-cut.test.ts` `a continuation chunk reopens the fence at its top`
+    - 検査 TST-4261 `test/safe-cut.test.ts` `prose around a fence still reassembles verbatim when no cut lands inside it`
   - **REQ-211 Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
     - PRM-446 環境に Slack の bot・app・署名のトークンがあるとき、Slack の設定は 25 の Slack 設定（トークン、イベントのモードとポート、API とサービスの URL、履歴・キャッシュ・メンバーの寿命、許可リスト、拒否のメッセージ、bot の表示名とアイコン、言語、ログの水準、開発用の切り替え）のそれぞれを、設定されていなければ既定のままにし、どれかを設定したときは、その値を使う。数は与えたとおりに、表示名・アイコン・拒否のメッセージ・イベントのモードは前後の空白なしに、許可リストは @ なしの小文字にし、空の bot トークン、ソケットモードでの空の app トークン、HTTP モードでの空の署名の秘密、DEV_INSTANCE_NO_SLACK=1 は Slack を切り、HTTP モードは app トークンなしで動く（AMATE）—— 変異 10 本
       - 検査 TST-1714 `deploy/layers/amate/test/setting-slack-config.test.ts` `with the bot, app and signing tokens in the env, slackPluginConfigFromEnv leaves each of 25 Slack settings at its default when it is not set, and with one set, uses that value: numbers as given, the display name, icon, deny message and events mode trimmed, the allow list lowercased without @, an empty bot token, an empty app token in socket mode, an empty signing secret in HTTP mode or DEV_INSTANCE_NO_SLACK=1 turning Slack off, and HTTP mode running without an app token`
@@ -1684,6 +1715,8 @@
       - 検査 TST-4244 `test/reach-edit.test.ts` `sends an edit or delete through the app that posted the message, whichever app this conversation names`
     - PRM-1780 投稿を書き直す頼みは、新しい文が無いとき、投稿の Slack の時刻印が無いか形が違うとき、消し・リアクション・スレッドの指定と一緒のとき、場所に人を名指ししたときに断る（上流）—— 変異 5 本
       - 検査 TST-4245 `test/reach-edit.test.ts` `rejects malformed or conflicting edits`
+    - PRM-1795 送る列の便が Slack のチャンネルに投稿されたとき、本体は、その便を、チャンネルと投稿の時刻の印で見つける。後からその投稿を書き直した便や、別のチャンネルの同じ時刻の印の投稿と取り違えない（上流）—— 変異 3 本
+      - 検査 TST-4274 `test/postgres-delivery-store.test.ts` `pg delivery store: a delivery is found by the message it posted, with the app its destination named`
   - **REQ-297 Slack の入れ込みを外せるのは管理者だけで、断られた求めは入れ込みを残す**（上流）
     - PRM-669 Slack アプリが導入されているときの DELETE /v1/admin/slack-installation は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、導入はなお同じ bot トークンを持つ（AMATE）—— 変異 3 本
       - 検査 TST-2148 `test/connector-byo-route.test.ts` `a non-admin cannot remove the Slack installation, and it stays installed`
@@ -2119,9 +2152,10 @@
     - 検査 TST-4093 `test/person-namer.test.ts` `a trusted sign-in principal is named through its linked email, falling back to the email itself`
   - PRM-1671 管理画面の会話の一覧と監査の記録の一覧は、1 より大きく整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す（上流）—— 変異 3 本
     - 検査 TST-4098 `test/admin-paging-params.test.ts` `admin list endpoints accept fractional limit values`
-  - PRM-1782 回の結果には、管理画面の履歴でその会話を開くリンクが付く。Web の画面の住所が本体に設定されていなければ、リンクは付かない（上流）—— 変異 2 本
+  - PRM-1782 回の結果には、管理画面の履歴でその会話を開くリンクが付く。Web の画面の住所が本体に設定されていなければ、リンクは付かない（上流）—— 変異 3 本
     - 検査 TST-4246 `test/refused-session-uuid.test.ts` `getRun resolves the threadRef to the real UUID and builds the admin link from chatWebUrl`
     - 検査 TST-4248 `test/refused-session-uuid.test.ts` `getRun omits the admin link when no chat web URL is configured`
+    - 検査 TST-4281 `test/refusal-admin-link-integration.test.ts` `a failed turn surfaces a refusal whose admin link points at the real session UUID`
   - **REQ-151 範囲の設定（人・チャンネル・プロジェクト・組織ごとの SOUL・見出しのピン・モデルの既定・AI が自分から話す決まり・機能の旗）**（上流）
     - 面: `route:GET /v1/admin/scopes`、`route:GET /v1/admin/scopes/:scope`、`route:PUT /v1/admin/scopes/:scope/:resource`、`route:PUT /v1/runtime-config`、`tool-action:guidance.edit`、`tool-action:guidance.read`、`tool-action:guidance.replace`、`tool:guidance`
     - PRM-271 機能の旗は、入れていない範囲では切れていて、入れたチャンネルか人の範囲だけで入り、切ると切れ、組織の範囲で入れると、どの範囲でも入り、廃止した旗の記録が保存先に残っていても、設定できる旗の一覧には出ない（上流）—— 変異 1 本
@@ -2772,6 +2806,8 @@
     - PRM-573 チャンネル C で U1 が作った cron への POST /v1/crons/:id/destination は、destinationKey nope の U1 のチャンネル C のトークンと、destinationKey k-root で唯一の送り先が U1 の DM である U1 のトークンに 400 を返す（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-1990 `test/capability-routes.test.ts` `retarget is owner-gated (another user's token → 403) and rejects an unknown key (400)`
       - 検査 TST-1995 `test/capability-routes.test.ts` `you cannot retarget to a destination not authenticated in the current turn (personal-cron containment)`
+    - PRM-1801 定期実行が、管理者が見るためだけに作った便は、文と一緒に残り、送るのを待つ便には入らない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4271 `test/postgres-delivery-store.test.ts` `pg delivery store: idempotent enqueue, pending-by-type, ack, get`
 - 掛かる業務の節: REQ-44 定期実行ときっかけ
   - **REQ-71 外からのきっかけ（webhook・見張り）は、確かめた新しい届けでだけ動き、外の文を指示にしない**（上流）
     - PRM-108 署名の合わない webhook の届けは 401 で拒み、回を動かさない（上流）—— 変異 1 本、升 GRD-1・GRD-2・GRD-4
@@ -4449,6 +4485,8 @@
       - 検査 TST-1070 `test/blob-transfer.test.ts` `s3: maxBytes tripped mid-multipart aborts the upload instead of stranding parts`
       - 検査 TST-1071 `test/blob-transfer.test.ts` `s3: a wrong expectedSha256 on a multipart body deletes the object it already wrote`
       - 検査 TST-1072 `test/blob-transfer.test.ts` `s3: a failed abort is reported, never silently swallowed (parts would bill forever)`
+    - PRM-1798 もう送れないと断られた便は、二度と渡さず、同じ鍵で足し直しても戻らない。理由は残す。後で送れていたと分かれば、理由を外す（上流）—— 変異 3 本、升 GRD-6
+      - 検査 TST-4277 `test/postgres-delivery-store.test.ts` `pg delivery store: a permanently refused row fails once and never revives`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-139 入れ替えの後の点検（入れ替えた版で、DB と各サービスと Slack と AI との会話が動くかを確かめる手順）と、準備の問い合わせ（AMATE の本体が求めを受けられるかを、外から尋ねる口）は、どこかが動いていないときに、動いていると答えない**（上流）
     - PRM-268 準備の問い合わせは、DB が問い合わせに答えるときは、受けられると答え、確かめる先が失敗すると、失敗の文を載せずに受けられないと答え、確かめる先が戻ると、前の答えを使わずに確かめ直して受けられると答え、確かめる先が止まったときと、DB とのつながりの手続きに相手が答えないときは、2 秒のうちに受けられないと答えて、確かめるのをやめ、作りかけのつながりを残さず、DB への SQL 文が止まったときと、つながりの束（DB へのつながりをまとめて貸す仕組み）を使い切ったときも、受けられないと答えてつながりを残さず、その間も、生きているかの問い合わせは DB に触れずにすぐ答える（上流）—— 変異 1 本、升 GRD-6
@@ -4630,6 +4668,14 @@
       - 検査 TST-767 `test/slack-delivery-outcomes.test.ts` `an in-place recovery of a marked task-list reply does not replay attachments`
       - 検査 TST-768 `test/slack-delivery-recovery.test.ts` `a recovered run reply adopts the status placeholder it finds by metadata instead of posting beside it`
       - 検査 TST-769 `test/slack-delivery-recovery.test.ts` `a recovered empty run reply deletes the orphaned placeholder it finds by metadata`
+    - PRM-1792 鍵を送り済みと記すと、送る列にあるその鍵の便が送り済みになる。その鍵の便がまだ無ければ、後から足す便は送り済みとして扱い、送るのを待たせない。1 度にまとめて足した便の中に同じ鍵が 2 つあれば、先の便を採る（上流）—— 変異 3 本、升 GRD-7
+      - 検査 TST-4271 `test/postgres-delivery-store.test.ts` `pg delivery store: idempotent enqueue, pending-by-type, ack, get`
+    - PRM-1794 同じ宛先へ同じ 1000 分の 1 秒に足された便は、足した順に取り出して送る。送るのをあきらめた後でまた足された便は、足し直したときの順番に入る（上流）—— 変異 2 本、升 GRD-7
+      - 検査 TST-4273 `test/postgres-delivery-store.test.ts` `pg delivery store: one target's same-millisecond rows are claimed in creation order`
+    - PRM-1796 送り手が、1 つの種類の宛先へ送る、待っている便を送る列から全部受け持つとき、決めた時間より長く待った便は、宛先の種類を問わず、あきらめて渡さず、その時刻を残す。Web の会話へ写す Slack の返事だけは別。列を見るだけでは何もあきらめない。送り手が受け持っている間の便もあきらめない。あきらめた便が後で送れていたと分かれば、送り済みになる（上流）—— 変異 4 本、升 GRD-7
+      - 検査 TST-4275 `test/postgres-delivery-store.test.ts` `pg delivery store: undelivered rows expire after the TTL instead of clogging the queue`
+    - PRM-1797 長く待ちすぎてあきらめた便は、同じ鍵でまた足せる。そのときは新しい宛先になり、すぐに取り出せる。送り済みの便の鍵は、送り済みのまま。同じ鍵の便がいくつか同時に足されても、待つのは 1 つだけ（上流）—— 変異 4 本、升 GRD-7
+      - 検査 TST-4276 `test/postgres-delivery-store.test.ts` `pg delivery store: once-ever keys revive after a TTL drop instead of deadlocking`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-108 メールで届くサインインのリンクは、許した人にだけ届き、1 度だけ、期限の内だけ使える**（上流）
     - PRM-193 サインインのリンクと、リンクを開いた後に AMATE の画面が受け取る引き換えの番号（サインインを終えるのに使う番号）は 1 度だけ使え、使い回したもの・期限の切れたものは断られ、書き換えた引き換えの番号も断られ、リンクは AMATE の 2 つの台にまたがっても 2 度は使えず、リンクを使ったと記録できないときは、AMATE はサインインを止める（上流）—— 変異 1 本、升 GRD-1・GRD-7
@@ -4721,6 +4767,13 @@
       - 検査 TST-1123 `test/delivery-drain-claim.test.ts` `two overlapping drain pollers with claimMs can't both receive the same delivery`
       - 検査 TST-1124 `test/delivery-drain-claim.test.ts` `a claim-less fetch stays claim-agnostic (the web-ui drain re-reads rows it left unacked)`
       - 検査 TST-1125 `test/delivery-drain-claim.test.ts` `an expired claim re-surfaces the row to a later poll (drainer died mid-post)`
+      - 検査 TST-4280 `test/postgres-delivery-store.test.ts` `pg delivery store: concurrent claims from two instances never hand out the same row (rolling-deploy race)`
+    - PRM-1793 送る列は、動いている本体どうしで分け合う。1 台が足した便は、ほかの台からも見つかる。1 台が送り済みと記せば、ほかの台でも待っている便ではなくなり、ほかの台から同じ鍵で足しても 2 つめの便はできない（上流）—— 変異 2 本、升 GRD-7
+      - 検査 TST-4272 `test/postgres-delivery-store.test.ts` `pg delivery store: the queue survives across store instances (deploy/multi-instance)`
+    - PRM-1799 送る列へ入れる便の文に、DB が受け付けない文字があっても保存できる。値 0 の文字は除き、半分に割れた絵文字は置き換えの文字にし、ほかはそのまま残す（上流）—— 変異 2 本、升 GRD-7
+      - 検査 TST-4278 `test/postgres-delivery-store.test.ts` `pg delivery store: recovered reply text is safe to persist and retry`
+    - PRM-1800 Web の会話へ書き込むのを待つ便は、200 を超えても全部が一覧に出る（上流）—— 変異 1 本、升 GRD-7
+      - 検査 TST-4279 `test/postgres-delivery-store.test.ts` `pg delivery store: undelivered web rows beyond the oldest 200 still reach the transcript sweep`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-143 裏の仕事は持ち主と記録された版の台だけが動かし、1 つの回を受け持つのは 1 か所だけで、受け持つ側が落ちた回は古い受け持ちを締め出してから取り直され、台を止めるときは回が終わるまで受け持ちを手放さない**（上流）
     - PRM-280 裏の仕事は、裏の仕事の持ち主と記録された版の台だけが動かし、持ち主が記録されていないときはどの台も動かさず、持ち主が替わると、それまでの持ち主の版の台は手放して新しい持ち主の版の台が始め、持ち主を戻すと戻り、始めるのに失敗した台は手放して、次に尋ねるときに始め直し、持ち主の記録を読めないときと、読む求めが止まって確かめた時間が切れたときは、その台は新しい回を取らず、読めるようになると始め直し、止めた後に読めても始め直さず、始める途中で確かめた時間が切れると始めるのを取り消し、持ち主の記録を書き換える求めは、思っていた前の持ち主が違うと断り、同じ書き換えのやり直しは受ける（上流、retired）—— 変異 0 本、升 GRD-7

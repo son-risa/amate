@@ -17558,5 +17558,197 @@
     "name": "getRun drops an unresolvable threadRef sessionId (turn failed before its session existed)",
     "runner": "core:refused-session-uuid",
     "promises": ["PRM-1783"]
+  },
+  "TST-4250": {
+    "file": "test/safe-cut.test.ts",
+    "name": "an emoji straddling the boundary is never split into lone surrogates",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1784"]
+  },
+  "TST-4251": {
+    "file": "test/safe-cut.test.ts",
+    "name": "safeClip appends an ellipsis and never mangles",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1784", "PRM-1786"]
+  },
+  "TST-4252": {
+    "file": "test/safe-cut.test.ts",
+    "name": "slackSectionBlocks uses safe cuts",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1784"]
+  },
+  "TST-4253": {
+    "file": "test/safe-cut.test.ts",
+    "name": "a bold run that fits the budget is not left dangling open at the cut",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1785"]
+  },
+  "TST-4254": {
+    "file": "test/safe-cut.test.ts",
+    "name": "a <url|label> entity that fits the budget is not bisected",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1786"]
+  },
+  "TST-4255": {
+    "file": "test/safe-cut.test.ts",
+    "name": "chunks always reassemble to the original text",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1786"]
+  },
+  "TST-4256": {
+    "file": "test/safe-cut.test.ts",
+    "name": "a pathological single entity longer than the budget still cuts",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1786"]
+  },
+  "TST-4257": {
+    "file": "test/safe-cut.test.ts",
+    "name": "safeCutIndex returns full length for short text",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1786"]
+  },
+  "TST-4258": {
+    "file": "test/safe-cut.test.ts",
+    "name": "prose without fences keeps the plain cut behavior",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1786"]
+  },
+  "TST-4259": {
+    "file": "test/safe-cut.test.ts",
+    "name": "a fenced block cut at the boundary is closed and reopened, never left dangling",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1787"]
+  },
+  "TST-4260": {
+    "file": "test/safe-cut.test.ts",
+    "name": "a continuation chunk reopens the fence at its top",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1787"]
+  },
+  "TST-4261": {
+    "file": "test/safe-cut.test.ts",
+    "name": "prose around a fence still reassembles verbatim when no cut lands inside it",
+    "runner": "core:safe-cut",
+    "promises": ["PRM-1787"]
+  },
+  "TST-4262": {
+    "file": "test/run-events.test.ts",
+    "name": "run events push deltas without snapshot polling and recover a separate worker's prefix",
+    "runner": "core:run-events",
+    "promises": ["PRM-1788"]
+  },
+  "TST-4263": {
+    "file": "test/run-events.test.ts",
+    "name": "run events deliver a pending activity snapshot before subsequent text and recover held deltas",
+    "runner": "core:run-events",
+    "promises": ["PRM-1788"]
+  },
+  "TST-4264": {
+    "file": "test/run-events.test.ts",
+    "name": "run events replay a run's recorded tool calls and results on first connect",
+    "runner": "core:run-events",
+    "promises": ["PRM-1789"]
+  },
+  "TST-4265": {
+    "file": "test/run-events.test.ts",
+    "name": "run events forward tool items recorded after connect on refresh, exactly once each",
+    "runner": "core:run-events",
+    "promises": ["PRM-1789"]
+  },
+  "TST-4266": {
+    "file": "test/run-events.test.ts",
+    "name": "refreshes read only tool items recorded after the last one sent",
+    "runner": "core:run-events",
+    "promises": ["PRM-1789"]
+  },
+  "TST-4267": {
+    "file": "test/run-events.test.ts",
+    "name": "a finished run replays its tool events and then RUN_FINISHED",
+    "runner": "core:run-events",
+    "promises": ["PRM-1790"]
+  },
+  "TST-4268": {
+    "file": "test/run-events.test.ts",
+    "name": "a tool replay larger than the send buffer drains instead of dropping the connection",
+    "runner": "core:run-events",
+    "promises": ["PRM-1790"]
+  },
+  "TST-4269": {
+    "file": "test/run-events.test.ts",
+    "name": "a final tool event larger than the send buffer is still followed by RUN_FINISHED",
+    "runner": "core:run-events",
+    "promises": ["PRM-1790"]
+  },
+  "TST-4270": {
+    "file": "test/run-events.test.ts",
+    "name": "run events forward reasoning per block, dedupe overlap, and catch up gaps through sync",
+    "runner": "core:run-events",
+    "promises": ["PRM-1791"]
+  },
+  "TST-4271": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: idempotent enqueue, pending-by-type, ack, get",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1792", "PRM-1801"]
+  },
+  "TST-4272": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: the queue survives across store instances (deploy/multi-instance)",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1793"]
+  },
+  "TST-4273": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: one target's same-millisecond rows are claimed in creation order",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1794"]
+  },
+  "TST-4274": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: a delivery is found by the message it posted, with the app its destination named",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1795"]
+  },
+  "TST-4275": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: undelivered rows expire after the TTL instead of clogging the queue",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1796"]
+  },
+  "TST-4276": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: once-ever keys revive after a TTL drop instead of deadlocking",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1797"]
+  },
+  "TST-4277": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: a permanently refused row fails once and never revives",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1798"]
+  },
+  "TST-4278": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: recovered reply text is safe to persist and retry",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1799"]
+  },
+  "TST-4279": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: undelivered web rows beyond the oldest 200 still reach the transcript sweep",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-1800"]
+  },
+  "TST-4280": {
+    "file": "test/postgres-delivery-store.test.ts",
+    "name": "pg delivery store: concurrent claims from two instances never hand out the same row (rolling-deploy race)",
+    "runner": "core:postgres-delivery-store",
+    "promises": ["PRM-273"]
+  },
+  "TST-4281": {
+    "file": "test/refusal-admin-link-integration.test.ts",
+    "name": "a failed turn surfaces a refusal whose admin link points at the real session UUID",
+    "runner": "core:refusal-admin-link-integration",
+    "promises": ["PRM-1781", "PRM-1782"]
   }
 }

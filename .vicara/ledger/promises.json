@@ -12916,5 +12916,167 @@
     "state": "current",
     "operations": ["A-230"],
     "settings": []
+  },
+  "PRM-1784": {
+    "name": "When core splits or shortens a long text for Slack or Teams, an emoji that is a single character is not cut in half at the place of the cut",
+    "ja": "本体が Slack や Teams へ出す長い文を分けたり縮めたりするとき、切れ目にある、1 文字でできた絵文字を半分に割らない",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1785": {
+    "name": "When a long text without a code block is split for Slack and the cut would fall inside bold text, which Slack marks with one star on each side, the bold text starts the next part instead. This holds when it begins after the first quarter of the part and the stars before it in the part come in pairs",
+    "ja": "コードの囲みの無い長い文を Slack へ分けて出すとき、切れ目が太字（Slack では前後に星を 1 つずつ付ける）の途中に来るなら、その太字は次の部分の頭へ回す。太字が、その部分の初めの 4 分の 1 より後で始まり、その部分でそれより前にある星が 2 つずつ組になっているときに限る",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1786": {
+    "name": "The parts that a long text without a code block is split into for Slack or Teams give the same text when they are put together, and none is longer than allowed. A text that is short enough is left as it is",
+    "ja": "コードの囲みの無い長い文を Slack や Teams へ分けて出すとき、分けた部分をつなぐと元の文と同じになり、どの部分も決めた長さを超えない。短い文はそのまま出す",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1787": {
+    "name": "When a long text is split for Slack or Teams inside a code block, the block is closed at the end of the part and opened again at the start of the next, and the parts stay within the allowed length. Nothing else is added, and nothing at all when no cut falls inside a code block",
+    "ja": "Slack や Teams へ出す長い文がコードの囲みの途中で分かれるとき、その部分の終わりで囲みを閉じ、次の部分の頭で開き直す。どの部分も決めた長さを超えない。ほかには何も足さず、囲みの途中で分かれなければ何も足さない",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1788": {
+    "name": "Someone who follows a run gets each new piece of the reply without core reading the run again for it. When a piece is missing, core asks for what is missing, and does not ask again for each later piece that comes in the meantime. While core is reading the run, no piece of the text that comes is sent before the new state of the run, and no piece is sent twice",
+    "ja": "回を見ている人には、返事の新しい部分が、本体が回を読み直すことなく届く。途中が抜けたら、本体は抜けた所を求め、その間に続きが届くたびに求め直すことはしない。本体が回を読んでいる間に届いた文は、回の新しい様子より先には送らず、同じ部分を 2 度は送らない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-227"],
+    "settings": []
+  },
+  "PRM-1789": {
+    "name": "Someone who starts to follow a run gets the tool calls and results already recorded, and then each later one once, when core learns that there is something new. Core looks them up in the name of that person, and after the first time reads only those recorded after the last one it sent",
+    "ja": "回を見始めた人には、それまでに記録された道具の呼び出しと結果が届き、その後の物も、新しい物があると本体が知ったときに 1 度ずつ届く。本体はその人の名で調べ、2 度目からは、最後に送った物より後に記録された物だけを読む",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-227"],
+    "settings": []
+  },
+  "PRM-1790": {
+    "name": "Someone who opens a finished run gets its tool calls and results, then the run itself, and last a sign that the run is over. This also holds when they are more than core may keep waiting for a slow connection",
+    "ja": "終わった回を開いた人には、道具の呼び出しと結果、回そのもの、最後に、回が終わったという印の順に届く。遅い接続のために本体が溜めておける量より多いときも同じ",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-227"],
+    "settings": []
+  },
+  "PRM-1791": {
+    "name": "The thinking of AI reaches someone who follows a run piece by piece, and a piece that was already sent is not sent again as a piece. When a piece is missing, core asks for what comes after the part it has sent. Such a request names no more than 8 blocks of thinking",
+    "ja": "AI の考えは、回を見ている人に少しずつ届き、もう送った部分を、部分としてもう 1 度送ることはしない。途中が抜けたら、本体は送り終えた所より後を求める。その求めに載せる考えのまとまりは 8 つまで",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-227"],
+    "settings": []
+  },
+  "PRM-1792": {
+    "name": "Marking a key as sent marks the message with that key in the sending queue. If no message has that key yet, one that is added later counts as already sent and does not wait to be sent. When one addition holds two messages with the same key, the first one counts",
+    "ja": "鍵を送り済みと記すと、送る列にあるその鍵の便が送り済みになる。その鍵の便がまだ無ければ、後から足す便は送り済みとして扱い、送るのを待たせない。1 度にまとめて足した便の中に同じ鍵が 2 つあれば、先の便を採る",
+    "requirement": "REQ-105",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-080"],
+    "settings": []
+  },
+  "PRM-1793": {
+    "name": "The sending queue is shared by the instances of core. A message that one instance added is found by another. When one marks it as sent, it no longer waits for the others, and adding the same key through another instance makes no second message",
+    "ja": "送る列は、動いている本体どうしで分け合う。1 台が足した便は、ほかの台からも見つかる。1 台が送り済みと記せば、ほかの台でも待っている便ではなくなり、ほかの台から同じ鍵で足しても 2 つめの便はできない",
+    "requirement": "REQ-141",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1794": {
+    "name": "Messages for the same place that were added in the same millisecond are taken out to be sent in the order in which they were added. A message that was given up and then added again takes its place from the time it was added again",
+    "ja": "同じ宛先へ同じ 1000 分の 1 秒に足された便は、足した順に取り出して送る。送るのをあきらめた後でまた足された便は、足し直したときの順番に入る",
+    "requirement": "REQ-105",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1795": {
+    "name": "When a message from the sending queue was posted in a channel in Slack, core finds it by the channel and the time stamp of the post. A later rewrite of that post, or a post with the same time stamp in another channel, is not taken for it",
+    "ja": "送る列の便が Slack のチャンネルに投稿されたとき、本体は、その便を、チャンネルと投稿の時刻の印で見つける。後からその投稿を書き直した便や、別のチャンネルの同じ時刻の印の投稿と取り違えない",
+    "requirement": "REQ-284",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1796": {
+    "name": "When a sender takes all the waiting messages for one kind of place out of the sending queue, messages that have waited longer than allowed, for any kind of place, are given up and not handed out, and the time is kept. Copies of Slack replies for a conversation on the web are an exception. Only looking at the queue gives up nothing, and neither is a message given up while a sender holds it. One that was given up and then turns out to be sent counts as sent",
+    "ja": "送り手が、1 つの種類の宛先へ送る、待っている便を送る列から全部受け持つとき、決めた時間より長く待った便は、宛先の種類を問わず、あきらめて渡さず、その時刻を残す。Web の会話へ写す Slack の返事だけは別。列を見るだけでは何もあきらめない。送り手が受け持っている間の便もあきらめない。あきらめた便が後で送れていたと分かれば、送り済みになる",
+    "requirement": "REQ-105",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-079"],
+    "settings": []
+  },
+  "PRM-1797": {
+    "name": "A message that was given up because it waited too long can be added again with the same key. It then goes to its new place and can be taken out at once. A key whose message was sent stays sent. When several messages with one key are added at the same time, only one waits",
+    "ja": "長く待ちすぎてあきらめた便は、同じ鍵でまた足せる。そのときは新しい宛先になり、すぐに取り出せる。送り済みの便の鍵は、送り済みのまま。同じ鍵の便がいくつか同時に足されても、待つのは 1 つだけ",
+    "requirement": "REQ-105",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-079"],
+    "settings": []
+  },
+  "PRM-1798": {
+    "name": "A message that was refused for good is not handed out again, and adding it again with the same key does not bring it back. The reason is kept. When it turns out to be sent after all, the reason is taken off",
+    "ja": "もう送れないと断られた便は、二度と渡さず、同じ鍵で足し直しても戻らない。理由は残す。後で送れていたと分かれば、理由を外す",
+    "requirement": "REQ-137",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1799": {
+    "name": "The text of a message for the sending queue is saved even when it holds characters that the database does not take. The character with value 0 is left out, half an emoji becomes the replacement character, and the rest stays",
+    "ja": "送る列へ入れる便の文に、DB が受け付けない文字があっても保存できる。値 0 の文字は除き、半分に割れた絵文字は置き換えの文字にし、ほかはそのまま残す",
+    "requirement": "REQ-141",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1800": {
+    "name": "All messages that wait to be written into conversations on the web are listed, also when there are more than 200",
+    "ja": "Web の会話へ書き込むのを待つ便は、200 を超えても全部が一覧に出る",
+    "requirement": "REQ-141",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1801": {
+    "name": "A message that a scheduled run made only for administrators to look at is kept with its text, and is not among the messages that wait to be sent",
+    "ja": "定期実行が、管理者が見るためだけに作った便は、文と一緒に残り、送るのを待つ便には入らない",
+    "requirement": "REQ-70",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-078"],
+    "settings": []
   }
 }
