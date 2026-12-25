@@ -50790,15 +50790,15 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "named-file-loses-its-name",
+    "id": "named-file-loses-its-content",
     "file": "src/core/attachments.ts",
-    "find": "uniqueName(safeAttachmentName(stored?.name ?? label), usedNames)",
-    "replace": "uniqueName(\"file\", usedNames)",
+    "find": "transfer.put(stored?.stream ?? bytes!,",
+    "replace": "transfer.put(stored?.stream ?? Buffer.alloc(bytes!.length, 32),",
     "expect_red": ["TST-4233"],
     "runner": "core:reach-files",
     "promise": "PRM-1774",
-    "aim": "each file is called the same",
-    "why": "the reader does not know what the file is",
+    "aim": "blanks go out in place of the content",
+    "why": "the reader opens a file with nothing in it",
     "by": "hand, 2026-12-26"
   },
   {
