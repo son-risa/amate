@@ -21,11 +21,11 @@
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
-- L9 REQ-49 Slack で使う: 区分 5、約束 66（上流 27、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 99（上流 54、AMATE 45）
+- L9 REQ-49 Slack で使う: 区分 5、約束 67（上流 28、AMATE 39）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 108（上流 63、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 41（上流 18、AMATE 23）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 43（上流 20、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 137（上流 82、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 25（上流 13、AMATE 12）
 
@@ -1593,6 +1593,8 @@
     - 検査 TST-4259 `test/safe-cut.test.ts` `a fenced block cut at the boundary is closed and reopened, never left dangling`
     - 検査 TST-4260 `test/safe-cut.test.ts` `a continuation chunk reopens the fence at its top`
     - 検査 TST-4261 `test/safe-cut.test.ts` `prose around a fence still reassembles verbatim when no cut lands inside it`
+  - PRM-1879 本体が、@ で書いた名前を Slack の呼びかけに変えるとき、名前は、その投稿の組織の人の中から探す。別の組織に同じ名前の人がいてもそうする。配備全体で決めたボットの名前は、どの組織でも使われる。ペルソナが話すときは別（上流）—— 変異 2 本
+    - 検査 TST-4390 `test/tenant-caches.test.ts` `Slack mention names stay with their tenant; the env bot identity is process-wide`
   - **REQ-211 Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
     - PRM-446 環境に Slack の bot・app・署名のトークンがあるとき、Slack の設定は 25 の Slack 設定（トークン、イベントのモードとポート、API とサービスの URL、履歴・キャッシュ・メンバーの寿命、許可リスト、拒否のメッセージ、bot の表示名とアイコン、言語、ログの水準、開発用の切り替え）のそれぞれを、設定されていなければ既定のままにし、どれかを設定したときは、その値を使う。数は与えたとおりに、表示名・アイコン・拒否のメッセージ・イベントのモードは前後の空白なしに、許可リストは @ なしの小文字にし、空の bot トークン、ソケットモードでの空の app トークン、HTTP モードでの空の署名の秘密、DEV_INSTANCE_NO_SLACK=1 は Slack を切り、HTTP モードは app トークンなしで動く（AMATE）—— 変異 10 本
       - 検査 TST-1714 `deploy/layers/amate/test/setting-slack-config.test.ts` `with the bot, app and signing tokens in the env, slackPluginConfigFromEnv leaves each of 25 Slack settings at its default when it is not set, and with one set, uses that value: numbers as given, the display name, icon, deny message and events mode trimmed, the allow list lowercased without @, an empty bot token, an empty app token in socket mode, an empty signing secret in HTTP mode or DEV_INSTANCE_NO_SLACK=1 turning Slack off, and HTTP mode running without an app token`
@@ -1968,6 +1970,28 @@
     - 検査 TST-4337 `test/web-events-tenants.test.ts` `an inbox event emitted outside any tenant binding is forwarded inside the event's tenant`
   - PRM-1850 いくつもの組織の回が待っているとき、働き手は、それぞれの回を、その回の組織のために動かす。会話の id が同じでもそうで、回を動かしている間に見えるのは、その組織の回だけになる（上流）—— 変異 2 本
     - 検査 TST-4355 `test/tenant-background-runs.test.ts` `one worker claims both tenants' runs in the same session id and runs each under its own tenant`
+  - PRM-1864 本体が組織ごとに分けて持つ手元の控えでは、組織に結ばれた仕事は、その組織のために控えた物を読む。別の組織が同じ鍵で控えていてもそうなる。どの組織にも結ばれていない仕事は断られる（上流）—— 変異 2 本
+    - 検査 TST-4370 `test/tenant-caches.test.ts` `two tenants reading the same cache get their own values`
+    - 検査 TST-4371 `test/tenant-caches.test.ts` `a tenant cache read with no tenant bound throws`
+  - PRM-1865 本体が、組織ごとに分けて自分の部品へ流す知らせは、その知らせの組織の聞き手と、全部の組織を聞く聞き手に届き、どちらもその組織に結ばれて扱う。別の組織の聞き手と、聞くのをやめた聞き手には届かない。1 つの聞き手が失敗しても、ほかの聞き手には届く（上流）—— 変異 4 本
+    - 検査 TST-4372 `test/tenant-caches.test.ts` `an emit reaches only listeners registered under the same tenant`
+    - 検査 TST-4373 `test/tenant-caches.test.ts` `a listener registered with no tenant bound hears every tenant, bound to the emitting tenant`
+    - 検査 TST-4374 `test/tenant-caches.test.ts` `a failing listener does not stop the others`
+    - 検査 TST-4375 `test/tenant-caches.test.ts` `delivery enqueue listeners hear only their own tenant's deliveries`
+  - PRM-1866 本体が、組織のために働く前に読み込んでおく物は、1 回読み込めば、その組織の後の仕事でも使う。失敗した読み込みは次のときにやり直し、うまくいった読み込みは繰り返さない。決めた時間がたつと読み直す物は別（上流）—— 変異 3 本
+    - 検査 TST-4376 `test/tenant-caches.test.ts` `loadTenant runs each registered load once per tenant and retries a failed one`
+  - PRM-1867 決めた時間がたつと読み直す物（組織の設定など）は、最後にうまくいった読み込みからその時間がたった後の、その組織の最初の仕事で読み直す。その仕事は読み直しを待たずに進み、読み直しの間に来た仕事は、もう 1 つの読み直しを始めない（上流）—— 変異 3 本
+    - 検査 TST-4377 `test/tenant-caches.test.ts` `a load registered with a refresh interval re-runs in the background once its answer is that old`
+  - PRM-1868 本体は、まだ様子を見る会話を書き留めている。1 つの組織の会話が片づいて消えても、別の組織の、id が同じ会話の書き留めは残る（上流）—— 変異 1 本
+    - 検査 TST-4378 `test/tenant-caches.test.ts` `engaged sessions with the same thread are tracked per tenant`
+  - PRM-1871 組織に見える、MCP でつないだ外のサービスの道具は、その組織がつないだサービスの物になる。その組織のつなぎ先を読み直しても、別の組織のつなぎ先は読み直さない（上流）—— 変異 1 本
+    - 検査 TST-4382 `test/tenant-caches.test.ts` `MCP tool lists are loaded and refreshed per tenant`
+  - PRM-1872 本体は、組織を初めて読み込むときに、その組織が MCP でつないだ外のサービスの道具も調べ始める。その結果が新しく、つなぎ先も変わっていない間に来た回は、調べ直さずにその結果を使う（上流）—— 変異 1 本
+    - 検査 TST-4383 `test/tenant-caches.test.ts` `MCP tool lists start loading when a tenant loads`
+  - PRM-1873 いくつもの組織が、サインインの要らない設定で同じ MCP の住所をつないでいるとき、本体は、答えが新しい間は、道具を全部の組織の分まとめて 1 回だけ尋ねる。失敗したときは、後の回をきっかけに尋ね直し、道具が届いた後は、どの組織でも次の回の一覧に出る。後で調べ直して失敗したときは、もう持っている道具を使い続ける。一覧の代わりに検索を AI に渡すつなぎ方と、だれが尋ねているかをサービスに伝えるつなぎ方は、まとめない（上流）—— 変異 2 本
+    - 検査 TST-4384 `test/tenant-caches.test.ts` `tenants share one failed anonymous MCP listing, and once a turn's retry succeeds each tenant's next turn has it`
+  - PRM-1874 いくつもの組織でまとめて尋ねる MCP の住所から道具を取れず、その後つなぎ先も変わっていないとき、回は、本体に尋ね直させるが、答えは待たない。尋ねている間に来た回は、どの組織の回でも、もう 1 回は尋ねさせず、遅れて来た答えも使われる。本体が決まった鍵で使うサービスは、次の定期の調べまで、回が来ても尋ね直さない（上流）—— 変異 4 本
+    - 検査 TST-4385 `test/tenant-caches.test.ts` `turns never wait on an MCP listing retry, a process keeps one shared retry and its late answer, and other servers get none`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -2221,6 +2245,8 @@
     - 検査 TST-4246 `test/refused-session-uuid.test.ts` `getRun resolves the threadRef to the real UUID and builds the admin link from chatWebUrl`
     - 検査 TST-4248 `test/refused-session-uuid.test.ts` `getRun omits the admin link when no chat web URL is configured`
     - 検査 TST-4281 `test/refusal-admin-link-integration.test.ts` `a failed turn surfaces a refusal whose admin link points at the real session UUID`
+  - PRM-1878 本体が管理画面のために控えておく、最近の動きの数は、その組織の範囲の物が出て、別の組織の物は出ない（上流）—— 変異 1 本
+    - 検査 TST-4389 `test/tenant-caches.test.ts` `admin scope activity counts are kept per tenant`
   - **REQ-151 範囲の設定（人・チャンネル・プロジェクト・組織ごとの SOUL・見出しのピン・モデルの既定・AI が自分から話す決まり・機能の旗）**（上流）
     - 面: `route:GET /v1/admin/scopes`、`route:GET /v1/admin/scopes/:scope`、`route:PUT /v1/admin/scopes/:scope/:resource`、`route:PUT /v1/runtime-config`、`tool-action:guidance.edit`、`tool-action:guidance.read`、`tool-action:guidance.replace`、`tool:guidance`
     - PRM-271 機能の旗は、入れていない範囲では切れていて、入れたチャンネルか人の範囲だけで入り、切ると切れ、組織の範囲で入れると、どの範囲でも入り、廃止した旗の記録が保存先に残っていても、設定できる旗の一覧には出ない（上流）—— 変異 1 本
@@ -2269,6 +2295,8 @@
       - 検査 TST-4295 `test/resolution.test.ts` `SOUL composition keeps organization precedence without duplicating identical policy`
     - PRM-1812 ほかの本体が書いた常の指示と、外の相手先の決まりは、起動し直さなくても、次に始まる回から効く（上流）—— 変異 2 本
       - 検査 TST-4302 `test/resolution.test.ts` `resolution refreshes security config written by another instance`
+    - PRM-1876 1 つの組織が決めた、組織全体の AI への指示（SOUL）と組織の名前は、別の組織では使われない（上流）—— 変異 2 本
+      - 検査 TST-4387 `test/tenant-caches.test.ts` `configuration, souls and branding are cached per tenant`
   - **REQ-213 組織の見た目（色・マーク・AI の名前・組織の名前）は、管理画面で保存した欄があればそれを使い、無い欄は env の ORG_BRAND_* を使う（欄ごと）**（上流）
     - PRM-448 組織の強調色・印・アシスタント名・組織名は、欄ごとに、保存したブランドにその欄があればそこから、なければ ORG_BRAND_ACCENT、ORG_BRAND_MARK、ORG_BRAND_SELF_LABEL、ORG_BRAND_ORG_NAME から取られ、保存した欄と設定した環境値のどの組み合わせでもそうである（AMATE）—— 変異 17 本
       - 検査 TST-1718 `deploy/layers/amate/test/setting-branding-overlap.test.ts` `the organization's accent, mark, assistant name and organization name each come from the stored branding when it has that field and from ORG_BRAND_ACCENT, ORG_BRAND_MARK, ORG_BRAND_SELF_LABEL or ORG_BRAND_ORG_NAME when it does not, field by field, for every combination of saved fields and set env values`
@@ -3498,6 +3526,8 @@
       - 検査 TST-821 `test/identity-offboarding.test.ts` `the deactivate/reactivate routes flip classification and are audited`
       - 検査 TST-822 `test/identity-offboarding.test.ts` `an agent capability token cannot reach the principals routes (source-auth only)`
       - 検査 TST-3614 `test/identity-offboarding.test.ts` `a signed-in member's agent capability token is refused by the principals routes`
+    - PRM-1875 1 つの組織が外した人は、その組織では社内の人として扱われず、別の組織から外れることはない。1 つの組織で同じ人として結んだ 2 つの名前は、別の組織では結ばれない。1 つの組織のために外した人を読み直しても、別の組織の分は読み直さない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4386 `test/tenant-caches.test.ts` `identity rosters and principal links are kept and refreshed per tenant`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-112 管理者として扱われるのは、管理者の権限を与えた人だけ**（上流）
     - PRM-201 AMATE が信頼すると決めたサインインの出どころから、組織を始めた人を管理者にする知らせが来ても、偽の知らせ・ほかの組織やほかの出どころの知らせ・期限の切れた知らせ・ほかの人になりすました知らせ・使い回した知らせは断られ、AMATE の設定で許していなければ断られ、外した人は管理者にならない（上流）—— 変異 1 本、升 GRD-1・GRD-4
@@ -3773,6 +3803,8 @@
       - 検査 TST-3635 `test/admin-gate-encoded-path.test.ts` `a percent-encoded admin path is refused before any route, while its plain spelling meets the gate`
       - 検査 TST-3636 `test/admin-gate-encoded-path.test.ts` `an admin content write spelled with percent-encoding never reaches its route`
       - 検査 TST-3637 `test/admin-gate-encoded-path.test.ts` `a scope percent-encoded into an admin path still reaches its route and its gate`
+    - PRM-1869 配備の設定に書いた管理者は、配備が起動のときに結ばれる組織に、まだ管理者がいないときに書き込まれ、別の組織には書き込まれない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4379 `test/tenant-caches.test.ts` `admin seed grants go only to the boot tenant, once`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-131 AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める**（上流）
     - PRM-245 AI の求めの印を付けた管理画面の求めは、印の人が今も管理者のときだけ通り、管理者でない人の印に管理者の名前を足しても管理者にならず、印の宛先（印をどこで使ってよいか）が管理画面でない印・宛先の無い印・人の権限を持たない印は、印の人が管理者でも通らず、管理者を外すと、外す前に作った印もすぐ通らなくなる（上流）—— 変異 1 本、升 GRD-1
@@ -4592,6 +4624,8 @@
     - PRM-207 使った費用は Postgres（AMATE が記録を保存するデータベース）に残り、AMATE は、同時に動くほかの台（同じ AMATE を動かすサーバの 1 つ 1 つ）で使った費用も合わせて数え、時間の枠を過ぎた費用は数えず、上限を決めていないときは断らない（上流）—— 変異 1 本、升 GRD-6・GRD-7
       - 検査 TST-838 `test/postgres-budget.test.ts` `pg budget: spend is shared across trackers (instances), trips at the limit, and expires out of the window`
       - 検査 TST-839 `test/postgres-budget.test.ts` `pg budget: caps are opt-in — unconfigured allows, configured refuses`
+    - PRM-1877 組織が費用の上限に届いたかは、その組織が使った額で決まる。範囲の名が同じ別の組織の額を、本体が足し上げた直後でもそうなる（上流）—— 変異 1 本、升 GRD-6
+      - 検査 TST-4388 `test/tenant-caches.test.ts` `spend totals are cached per tenant`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-115 1 人が決めた時間の中で AI に送れる求めの数には、上限がある**（上流）
     - PRM-208 AMATE は、求めの数を人ごとに数え、上限に届いた人の求めを、数え始めてから決めた時間が過ぎるまで断り、ほかの人の求めは断らず、同時に動くほかの台に届いた求めも合わせて数える（上流、retired）—— 変異 0 本、升 GRD-6
@@ -4994,6 +5028,9 @@
       - 検査 TST-850 `test/model-verification.test.ts` `a failed recheck of the saved definition removes its prior certification`
       - 検査 TST-851 `test/model-verification.test.ts` `endpoint, template metadata, credential revision, and model edits change verification fingerprints`
       - 検査 TST-852 `test/model-verification.test.ts` `environment and gateway credential changes invalidate cached fingerprints`
+    - PRM-1870 管理者が 1 つの組織に足したモデルは、その組織で選べるモデルの一覧にだけ出る。どの組織にも結ばれていない仕事からは見つからず、足したり外したりしても、別の組織のモデルが変わったことにはならない（上流）—— 変異 1 本、升 GRD-8
+      - 検査 TST-4380 `test/tenant-caches.test.ts` `a tenant's custom providers neither bump another tenant's version nor resolve deployment-wide`
+      - 検査 TST-4381 `test/tenant-caches.test.ts` `each tenant's model catalog lists only its own custom models`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-117 組織が許していないモデルと AI を動かす仕組み（ハーネス: Pi・Claude Code・Codex など）は、求めても使われない**（上流）
     - PRM-211 組織が許していない AI を動かす仕組みを名指した求めは断られ、許す仕組みをほかの台で変えたときも、次の求めから、変えた後の許す仕組みだけが使われ、組織が使えなくしたモデルを前に選んでいた人の求めも、速い動き方（fast mode）に対応しないモデルを速い動き方で使う求めも断られ、窓口から消えたモデルを選んでいた求めは、ほかのモデルに替わらずに断られる（上流）—— 変異 2 本、升 GRD-5・GRD-8

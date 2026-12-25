@@ -18278,5 +18278,131 @@
     "name": "orphaned run signals are listed with each run's tenant and handled under it",
     "runner": "core:tenant-background-runs",
     "promises": ["PRM-1647"]
+  },
+  "TST-4370": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "two tenants reading the same cache get their own values",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1864"]
+  },
+  "TST-4371": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "a tenant cache read with no tenant bound throws",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1864"]
+  },
+  "TST-4372": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "an emit reaches only listeners registered under the same tenant",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1865"]
+  },
+  "TST-4373": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "a listener registered with no tenant bound hears every tenant, bound to the emitting tenant",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1865"]
+  },
+  "TST-4374": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "a failing listener does not stop the others",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1865"]
+  },
+  "TST-4375": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "delivery enqueue listeners hear only their own tenant's deliveries",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1865"]
+  },
+  "TST-4376": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "loadTenant runs each registered load once per tenant and retries a failed one",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1866"]
+  },
+  "TST-4377": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "a load registered with a refresh interval re-runs in the background once its answer is that old",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1867"]
+  },
+  "TST-4378": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "engaged sessions with the same thread are tracked per tenant",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1868"]
+  },
+  "TST-4379": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "admin seed grants go only to the boot tenant, once",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1869"]
+  },
+  "TST-4380": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "a tenant's custom providers neither bump another tenant's version nor resolve deployment-wide",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1870"]
+  },
+  "TST-4381": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "each tenant's model catalog lists only its own custom models",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1870"]
+  },
+  "TST-4382": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "MCP tool lists are loaded and refreshed per tenant",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1871"]
+  },
+  "TST-4383": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "MCP tool lists start loading when a tenant loads",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1872"]
+  },
+  "TST-4384": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "tenants share one failed anonymous MCP listing, and once a turn's retry succeeds each tenant's next turn has it",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1873"]
+  },
+  "TST-4385": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "turns never wait on an MCP listing retry, a process keeps one shared retry and its late answer, and other servers get none",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1874"]
+  },
+  "TST-4386": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "identity rosters and principal links are kept and refreshed per tenant",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1875"]
+  },
+  "TST-4387": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "configuration, souls and branding are cached per tenant",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1876"]
+  },
+  "TST-4388": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "spend totals are cached per tenant",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1877"]
+  },
+  "TST-4389": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "admin scope activity counts are kept per tenant",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1878"]
+  },
+  "TST-4390": {
+    "file": "test/tenant-caches.test.ts",
+    "name": "Slack mention names stay with their tenant; the env bot identity is process-wide",
+    "runner": "core:tenant-caches",
+    "promises": ["PRM-1879"]
   }
 }
