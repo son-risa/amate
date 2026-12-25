@@ -13780,5 +13780,140 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1880": {
+    "name": "Notes that core recalls for a turn stand grouped by notebook, each notebook under one heading. When they all fit, the notebooks come in the order core was given them. Where core can search by meaning, the notes of one notebook stand closest first, and the text it searches with is sent to the embedding model once, not once per notebook",
+    "ja": "本体が回のために思い出す覚え書きは、ノートごとに 1 つの見出しの下にまとまる。全部が入り切るとき、ノートは本体が渡された順に並ぶ。意味で探せるときは、1 つのノートの中では近い物から並び、探す文を埋め込みモデルへ送るのは、ノートがいくつあっても 1 回",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1881": {
+    "name": "Recalled notes take up at most 6,000 characters together with their headings, however many notebooks there are and even when more is asked for. A note of core's own notebooks that does not fit is left out whole, and shorter ones after it can still come",
+    "ja": "思い出した覚え書きは、ノートがいくつあっても、もっと長くと頼まれても、見出しを入れて 6,000 字までになる。本体のノートの覚え書きは、入り切らなければ丸ごと外れ、その後の短い物はまだ入れる",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1882": {
+    "name": "When an outside memory service gives its text for a turn as one piece, the text stands under a heading of its own with the name of the service, and its repeated lines stay. Lines in it that look like a heading, and closing tags, are changed so that they no longer read as one. When it is longer than the space that is left, it is cut to fit, as long as the heading and some of the text still have a place",
+    "ja": "外の記憶サービスが回のための文をひとかたまりで返すとき、その文はサービスの名が付いた自分の見出しの下に入り、繰り返しの行もそのまま残る。中の、見出しに見える行と閉じるタグは、そう読めない形に変えられる。残りの空きより長ければ、見出しと文の一部が入る空きがある限り、入る長さに切る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1883": {
+    "name": "A memory service that is set not to be used for recall is not asked when core recalls notes for a turn, and the others are",
+    "ja": "思い出しに使わないと設定した記憶サービスには、本体が回のために覚え書きを思い出すときに尋ねない。ほかのサービスには尋ねる",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1884": {
+    "name": "When an outside memory service fails while core recalls notes, the recall goes on with what the others gave if that service is set as one to go on without (failOpen). If it is not, the recall fails",
+    "ja": "本体が覚え書きを思い出す間に外の記憶サービスが失敗したとき、そのサービスが「無くても続ける」設定（failOpen）なら、ほかから得た物で思い出しを続ける。そうでなければ、思い出しは失敗になる",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1885": {
+    "name": "A note in core's own notebooks that was taken in a turn of a conversation is not recalled for the turns of that same conversation, and a search made from it does not find that note. In another conversation that may read the notebook, both do",
+    "ja": "本体のノートの覚え書きのうち、ある会話の回の中で書き留めた物は、その同じ会話の回では思い出されず、そこからの検索でも見つからない。そのノートを読める別の会話では、どちらでも出る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-186"],
+    "settings": []
+  },
+  "PRM-1886": {
+    "name": "When one search goes over several of core's own notebooks, those of the rooms someone is in aside, the first hit of each notebook comes before the second hit of any of them",
+    "ja": "1 回の検索が、本体のノートをいくつも探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。本人が居る部屋のノートは別",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-186"],
+    "settings": []
+  },
+  "PRM-1887": {
+    "name": "Notes and posts of rooms that are recalled together with someone's own notes come only when they fit whole, and the same post or note comes once. A room note with the same text as one of the notes already chosen is left out",
+    "ja": "本人の覚え書きと一緒に思い出す、部屋の覚え書きと投稿は、丸ごと入るときだけ出る。同じ投稿や覚え書きは 1 回だけ出る。もう選ばれた覚え書きと同じ文の、部屋の覚え書きは外れる",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1888": {
+    "name": "When a search in someone's own direct chat gives notes of core's own notebooks, core takes down the rooms those notes came from, and only for the notes that are among the hits given back",
+    "ja": "本人だけの会話での検索が、本体のノートの覚え書きを返すとき、本体はその覚え書きがどの部屋から来たかを控える。控えるのは、返した当たりに入った覚え書きの分だけ",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1889": {
+    "name": "When a turn of someone's own direct chat has shown AI notes of a room, by recall or because AI read them, the notes that AI adds or changes after that in the same turn carry the room as one of the places they came from, and the rooms go along to the automatic note taking at the end of the turn. This holds also when the worker fails halfway and the turn is taken up again. A turn that was shown no room notes starts with no such rooms, and rooms that a message claims for itself are not taken",
+    "ja": "本人だけの会話の回で、部屋の覚え書きが、思い出しか AI の読み取りで AI に示されると、その同じ回で AI がその後に足す・直す覚え書きには、出所の 1 つとしてその部屋が付く。回の終わりの自動の書き留めにも、その部屋が渡る。動かす側が途中で倒れて回がやり直されても同じ。部屋の覚え書きが示されなかった回は、そういう部屋が無い状態で始まる。便が自分で名乗った部屋は採らない",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1890": {
+    "name": "A note that AI adds in someone's own direct chat goes to their outside memory service as well, when that service takes notes. In a turn that has shown AI notes of a room, it stays in core's own notebook and is not sent there",
+    "ja": "本人だけの会話で AI が足す覚え書きは、本人の外の記憶サービスが書き留めを受けるなら、そこにも送られる。部屋の覚え書きが AI に示された回では、本体のノートにだけ残り、外へは送られない",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1891": {
+    "name": "Of all channels and group chats, only those where the directory lists someone among the participants can have their notes and posts recalled in that person's own direct chat. One that the platform marks as a direct message is left out, and so is one whose own sharing setting is stored as isolated",
+    "ja": "チャンネルとグループの会話のうち、本人だけの会話で覚え書きと投稿を思い出せるのは、名簿でその人が参加者になっている物だけ。チャットの側で 1 対 1 の会話と印の付いた物は外れ、その部屋の共有の設定が「閉じる」と記録されている物も外れる",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1892": {
+    "name": "That someone is in a channel or group chat does not by itself bring its notes and posts into a conversation that is not that person's own direct chat, that is a bot's work, that has someone else as a participant, or that has been shared. Nor does it while the organization's sharing setting is stored as isolated",
+    "ja": "誰かがチャンネルやグループの会話に居ることだけでは、その覚え書きと投稿は、本人だけの会話でない会話、ボットの仕事の会話、ほかの人が参加している会話、共有された会話には入らない。組織の共有の設定が「閉じる」と記録されている間も入らない",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1893": {
+    "name": "Which rooms can be recalled for a person is settled from the members, conversations and sharing settings of their organization only. Another organization's records with the same ids change nothing, even through a database login that the row rules do not hold back",
+    "ja": "その人のために思い出せる部屋は、その人の組織の参加者・会話・共有の設定だけで決まる。別の組織に同じ id の記録があっても結果は変わらない。行の決まりが効かないデータベースのログインを使ったときも同じ",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1894": {
+    "name": "With the database login meant for core's daily work, work of an organization sees only its own row in the table of organizations, and the database refuses to let it add an organization there",
+    "ja": "本体のふだんの仕事のためのデータベースのログインでは、ある組織の仕事は、組織の表のうち自分の行だけが見え、そこに組織を足すことはデータベースが断る",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
