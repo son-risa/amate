@@ -1561,30 +1561,30 @@
     - 検査 TST-4409 `test/memory-capture-async.test.ts` `approval replay preserves the memory opt-out`
   - PRM-1896 回の終わりに覚え書きを書き留めるのは、人が自分で送った便で始まった回だけ。手伝いの会話の回、予定で始まった回、別の会話からの便で始まった回、AI から話しかける回からは書き留めない（上流）—— 変異 4 本
     - 検査 TST-4410 `test/memory-capture-async.test.ts` `memory capture runs only for a person's own turn in a human conversation`
-  - PRM-1897 回の返事は、その回からの覚え書きを書き終えるのを待たない。後の回も待たない。書き終えた後の、同じ人の回では、その覚え書きが思い出される（上流）—— 変異 2 本
+  - PRM-1897 回の返事は、その回からの覚え書きを書き終えるのを待たない。後の回も待たない。書き終えた後は、同じ人の、AI との別の 1 対 1 の会話の回で、その覚え書きを思い出せる（上流）—— 変異 2 本
     - 検査 TST-4411 `test/memory-capture-async.test.ts` `capture does NOT block the turn: the reply returns while extraction is still in flight`
     - 検査 TST-4412 `test/memory-capture-async.test.ts` `recall does NOT block on an in-flight capture; continuity is eventually-consistent`
   - PRM-1898 人の便が、AI を起こした理由を書いた包みに入って AI に届くとき、記憶のサービスには、包みの無い、本人が送ったままの便が「探すための便」として渡る（上流）—— 変異 1 本
     - 検査 TST-4413 `test/memory-capture-async.test.ts` `an addressed turn asks memory with the message the member sent, not its wake envelope`
-  - PRM-1899 回の終わりに、モデルが便と返事を読んで事柄の一覧を返し、文のある物が 1 つずつ覚え書きになる。モデルが失敗したとき、何も返さないとき、一覧でない物を返したときは、覚え書きは書かれず、エラーも外に出ない（上流）—— 変異 3 本
+  - PRM-1899 回の終わりに、モデルが便と返事を読んで事柄の一覧を返し、文のある物が 1 つずつ、同じ文の覚え書きがまだ無ければ、覚え書きになる。モデルが失敗したとき、何も返さないとき、一覧でない物を返したときは、覚え書きは書かれず、エラーも外に出ない（上流）—— 変異 3 本
     - 検査 TST-4414 `test/memory-strategy-per-turn.test.ts` `per-turn captures the facts one oneShot extraction returns`
     - 検査 TST-4415 `test/memory-strategy-per-turn.test.ts` `per-turn swallows extraction failures and captures nothing`
     - 検査 TST-4416 `test/memory-strategy-per-turn.test.ts` `per-turn captures entries with text and nothing from empty or malformed output`
-  - PRM-1900 回から書き留める物は、話した人、会話、セッション、実行の番号と一緒にノートへ渡される。モデルが札を付けなかった事柄は、「ふつう」でも「扱いに注意」でもなく「分からない」として渡される（上流）—— 変異 5 本
+  - PRM-1900 ほかの回とまとめずに 1 つの回から書き留める物は、話した人、会話、セッション、実行の番号と一緒にノートへ渡される。モデルが札を付けなかった事柄は、「ふつう」でも「扱いに注意」でもなく「分からない」として渡される（上流）—— 変異 5 本
     - 検査 TST-4417 `test/memory-strategy-per-turn.test.ts` `automatic capture carries the full turn and delivery context`
-  - PRM-1904 1 つの会話での 1 人の回は集めておき、次の回が来ないまま静かな時間（MEMORY_CAPTURE_QUIET_MS）が過ぎたら、そこから覚え書きを書き留める。集めた回の数が上限（MEMORY_CAPTURE_MAX_TURNS）に届いたら、待たずに書き留める（上流）—— 変異 3 本
+  - PRM-1904 1 つのセッションでの 1 人の回は集めておき、静かな時間（MEMORY_CAPTURE_QUIET_MS）が過ぎたら、そこから覚え書きを書き留める。集めた回の数が上限（MEMORY_CAPTURE_MAX_TURNS）に届いたら、待たずに書き留める（上流）—— 変異 3 本
     - 検査 TST-4422 `test/memory-per-turn.test.ts` `burst debounce: turns within the quiet window flush as one extraction after it elapses`
     - 検査 TST-4423 `test/memory-per-turn.test.ts` `burst debounce: a full burst flushes immediately at captureMaxTurns`
-  - PRM-1905 書き留めのやり方を agent-only にすると（MEMORY_STRATEGY）、回の終わりに覚え書きは書き留められず、AI への指示の行として、そのことと、自分で覚え書きを足し、直し、消すようにという文が用意される。per-turn にすると、回の終わりに書き留められる（上流）—— 変異 3 本
+  - PRM-1905 書き留めのやり方を agent-only にすると（MEMORY_STRATEGY）、回の終わりに覚え書きは書き留められず、それについての、AI への指示の行が用意される。per-turn にすると、回の終わりに書き留められる（上流）—— 変異 3 本
     - 検査 TST-4424 `test/memory-strategy-agent-only.test.ts` `agent-only strategy: no automatic extraction, curation guidance in promptLines`
     - 検査 TST-4425 `test/memory-strategy-agent-only.test.ts` `createMemoryStrategy('agent-only') returns the agent-only strategy`
     - 検査 TST-4431 `test/memory-strategy-per-turn.test.ts` `MEMORY_STRATEGY parsing: per-turn is the default, agent-only disables post-turn extraction`
-  - PRM-1906 思い出したノートの見出しでは、人は名簿の名で、チャンネルは # と名で、グループの会話はその名で出る。グループの名が名簿に無ければ、参加者の名で出る。どれも名簿に無いとき、人は id で、部屋はノートの番地で出る（上流）—— 変異 4 本
+  - PRM-1906 思い出したノートの見出しでは（本人だけの会話で思い出す部屋の分を除く）、人は名簿の名で、チャンネルは # と名で、グループの会話はその名で出る。グループの名が名簿に無ければ、参加者の名で出る。どれも名簿に無いとき、人は id で、部屋はノートの番地で出る（上流）—— 変異 4 本
     - 検査 TST-4426 `test/memory-recall-labels.test.ts` `recall headings use stored names, and name the members of an unnamed group DM`
-  - PRM-1907 覚え書きの札を付け直す script（backfill-memory-sensitivity）は、ノートと違う場所のセッションで書き留めた物、出所の一覧が空でないのにそのノートが入っていない物、出所に別の人が入っている物を外す。自分のノートのほかに部屋か組織だけが入っている物は外さない（上流）—— 変異 4 本
+  - PRM-1907 覚え書きの札を付け直す script（backfill-memory-sensitivity）は、ノートと違う場所のセッションで書き留めた物、出所の一覧が空でないのにそのノートが入っていない物、出所に別の人が入っている物を外す。自分のノートのほかに部屋や組織が入っていることは、外す理由にならない（上流）—— 変異 4 本
     - 検査 TST-4427 `test/backfill-memory-sensitivity.test.ts` `isCrossScopeRow recovers self-only, viral-tainted, and legacy empty-source rows`
     - 検査 TST-4428 `test/backfill-memory-sensitivity.test.ts` `isCrossScopeRow skips genuine cross-scope rows`
-  - PRM-1908 札が同じままでも、その script は、出所が分からないと印の付いた覚え書きと、出所がちょうど自分のノート 1 つでない覚え書きを書き直す。どれも変わらない覚え書きは書かない。モデルがひとまとまりの覚え書きに札を付けられないときは、失敗する 1 件だけになるまで半分に分ける。その 1 件は知らせに出て札が付かず、ほかには札が付く（上流）—— 変異 5 本
+  - PRM-1908 外さずに残り、モデルが「ふつう」か「扱いに注意」の札を付けた覚え書きのうち、出所が分からないと印の付いた物と、出所がちょうど自分のノート 1 つでない物を、その script は、札が同じままでも書き直す物に数える。どれも変わらない物は数えない。モデルがひとまとまりの覚え書きに札を付けられないときは、失敗する 1 件だけになるまで半分に分ける。その 1 件は知らせに出て札が付かず、ほかには札が付く（上流）—— 変異 5 本
     - 検査 TST-4429 `test/backfill-memory-sensitivity.test.ts` `needsUpdate flags bloated sources, empty sources, source_unknown, or label change`
     - 検査 TST-4430 `test/backfill-memory-sensitivity.test.ts` `classifyBatchWithSplit splits failing batches and isolates single-row failures`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
@@ -3165,7 +3165,7 @@
       - 検査 TST-613 `test/memory-file-routing.test.ts` `read(MEMORY_FILE) returns the MemoryService notebook, not the sandbox/workspace copy`
       - 検査 TST-614 `test/memory-file-routing.test.ts` `read(MEMORY_FILE) never falls back to an unfiltered workspace copy`
       - 検査 TST-615 `test/memory-file-routing.test.ts` `read(MEMORY_FILE) cannot bypass disabled recall or fall back to a sandbox copy`
-    - PRM-1903 回の終わりに書き留める覚え書きは、その回のために選ばれた 1 つのノートに入る。別のノートが選ばれたとき、話した人自身のノートにも、会話のノートにも写しは入らない。1 つのチャンネルで 2 人が言ったことは、チャンネルのノートに入る（上流）—— 変異 2 本、升 GRD-1
+    - PRM-1903 回の終わりに書き留める覚え書きは、その回のために選ばれた 1 つのノートに入る。別のノートが選ばれたとき、話した人自身のノートにも、会話のノートにも写しは入らない。チャンネルのノートが選ばれたとき、そこで 2 人が言ったことはそのノートに入る（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4420 `test/memory-per-turn.test.ts` `redirected capture writes only to the resolved target, not the speaker's notebook`
       - 検査 TST-4421 `test/memory-per-turn.test.ts` `burst debounce: different speakers in one channel keep separate bursts in the channel`
 - 掛かる業務の節: REQ-48 記憶と検索
