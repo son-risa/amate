@@ -51428,13 +51428,13 @@
   {
     "id": "sent-key-does-not-hold",
     "file": "src/delivery/postgres-delivery-store.ts",
-    "find": "VALUES ($1, $2, '{\"type\":\"ack-tombstone\",\"target\":\"\"}', '', $3, $3)",
-    "replace": "VALUES ($1, $2, '{\"type\":\"ack-tombstone\",\"target\":\"\"}', '', $3, NULL)",
+    "find": "VALUES ($1, $2, '{\"type\":\"ack-tombstone\",\"target\":\"\"}', '', $3, $3)\n         ON CONFLICT (tenant_id, idempotency_key)\n         DO UPDATE SET delivered_at = COALESCE(deliveries.delivered_at, EXCLUDED.delivered_at),",
+    "replace": "VALUES ($1, $2, '{\"type\":\"ack-tombstone\",\"target\":\"\"}', '', $3, NULL)\n         ON CONFLICT (tenant_id, idempotency_key)\n         DO UPDATE SET delivered_at = COALESCE(deliveries.delivered_at, EXCLUDED.created_at),",
     "expect_red": ["TST-4271"],
     "runner": "core:postgres-delivery-store",
     "promise": "PRM-1792",
-    "aim": "the mark does not say sent",
-    "why": "a reply that was shown is sent again",
+    "aim": "a mark for a key that no message has yet does not say sent",
+    "why": "a reply that was shown and is added to the queue later is sent again",
     "by": "hand, 2026-12-26"
   },
   {
@@ -51666,15 +51666,27 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "broken-characters-reach-the-database",
+    "id": "zero-character-becomes-a-space",
     "file": "src/delivery/postgres-delivery-store.ts",
     "find": "text: pgTextSafe(input.text),",
     "replace": "text: input.text.replaceAll(\"\\u0000\", \" \"),",
     "expect_red": ["TST-4278"],
     "runner": "core:postgres-delivery-store",
     "promise": "PRM-1799",
-    "aim": "each such character becomes a space",
+    "aim": "the character with value 0 becomes a space",
     "why": "the reply that was saved is not the reply",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "half-emoji-reaches-the-database",
+    "file": "src/util/text.ts",
+    "find": "return s.replaceAll(\"\\u0000\", \"\").toWellFormed();",
+    "replace": "return s.replaceAll(\"\\u0000\", \"\");",
+    "expect_red": ["TST-4278"],
+    "runner": "core:postgres-delivery-store",
+    "promise": "PRM-1799",
+    "aim": "half an emoji is not replaced",
+    "why": "the database refuses the message and the reply is not sent",
     "by": "hand, 2026-12-26"
   },
   {
