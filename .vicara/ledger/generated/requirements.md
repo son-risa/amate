@@ -1714,7 +1714,7 @@
     - 検査 TST-4074 `test/tenant-token.test.ts` `refuses a token for a different tenant than the one bound to the work`
   - PRM-1654 誰が管理者かを並べる・足す・外す操作は、頼まれた組織の分にだけ届く。行の決まりが効かないデータベースのログインを使ったときも同じ（上流）—— 変異 2 本
     - 検査 TST-4075 `test/tenant-token.test.ts` `admin grants stay in their tenant even for a login that bypasses row security`
-  - PRM-1665 部屋にいる人の一覧と、管理画面で見る会話では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す（上流）—— 変異 6 本
+  - PRM-1665 共有した web の会話にいる人の一覧では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す（上流）—— 変異 6 本
     - 検査 TST-4091 `test/person-names.test.ts` `a person's label is their name, then an email, and never a raw sign-in id`
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
   - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流）—— 変異 4 本
@@ -1951,7 +1951,7 @@
     - 検査 TST-3569 `test/web-me.test.ts` `/me carries the activity seeds set on the organization, and a rejected write names the entry`
   - PRM-1456 組織の compaction-keep-percent と history-budget-tokens は、PUT した値（試したのは 25 と 60000）がそのまま読め、空の PUT で null になる。チャンネルの範囲と、範囲の外の値（割合は 0・70・2.5・abc、トークンは 0・-5・20000.5・abc）には 400 を返す（上流）—— 変異 7 本
     - 検査 TST-3570 `test/admin-observability.test.ts` `round-trips, validates, and is org-scoped`
-  - PRM-1667 管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついたメールについて一覧にある名前を使い、一覧に名前が無ければそのメールを使う。結びついたメールも無ければ、名前は見つからない（上流）—— 変異 3 本
+  - PRM-1667 管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついた id やメールについて一覧にある名前を使い、どれにも名前が無ければ、結びついたメールを使う。何も結びついていなければ、名前は見つからない（上流）—— 変異 3 本
     - 検査 TST-4093 `test/person-namer.test.ts` `a trusted sign-in principal is named through its linked email, falling back to the email itself`
   - PRM-1671 管理画面の会話の一覧と監査の記録の一覧は、1 より大きく整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す（上流）—— 変異 3 本
     - 検査 TST-4098 `test/admin-paging-params.test.ts` `admin list endpoints accept fractional limit values`

@@ -11847,8 +11847,8 @@
     "settings": []
   },
   "PRM-1665": {
-    "name": "In a list of the members of a room, and in the admin view of a conversation, the label of a person is a name known for them, or else their email, or else an email linked to them. There, a sign-in id or a UUID is never used as the label, not even when it is saved as the person's name: with nothing else known, the label is Unknown person. An id of another form, such as U123, is given as it is",
-    "ja": "部屋にいる人の一覧と、管理画面で見る会話では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す",
+    "name": "In the list of the people in a shared web conversation, the label of a person is a name known for them, or else their email, or else an email linked to them. There, a sign-in id or a UUID is never used as the label, not even when it is saved as the person's name: with nothing else known, the label is Unknown person. An id of another form, such as U123, is given as it is",
+    "ja": "共有した web の会話にいる人の一覧では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -11865,8 +11865,8 @@
     "settings": []
   },
   "PRM-1667": {
-    "name": "An admin screen may look up the name of a person who signs in through a trusted provider when its list of people has no entry for the sign-in id itself. The name is then the one the list has for the email linked to the sign-in, or that email when the list has no name for it. With no linked email either, no name is found",
-    "ja": "管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついたメールについて一覧にある名前を使い、一覧に名前が無ければそのメールを使う。結びついたメールも無ければ、名前は見つからない",
+    "name": "An admin screen may look up the name of a person who signs in through a trusted provider when its list of people has no entry for the sign-in id itself. The name is then the one the list has for an id or email linked to the sign-in, or the linked email when the list has no name for any of them. With nothing linked, no name is found",
+    "ja": "管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついた id やメールについて一覧にある名前を使い、どれにも名前が無ければ、結びついたメールを使う。何も結びついていなければ、名前は見つからない",
     "requirement": "REQ-53",
     "origin": "upstream",
     "state": "current",
