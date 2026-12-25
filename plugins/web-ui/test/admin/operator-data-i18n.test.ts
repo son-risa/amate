@@ -196,6 +196,9 @@ const RESPONSES: Record<string, (text: string) => unknown> = {
         memoryEmbeddingOptions: [{ id: text + text, name: text, provider: "qm:gateway" }],
         channelHeaderPinDefault: true,
         ackEmoji: [text],
+        branding: operatorRecord({}, text, 1),
+        appHandle: text,
+        featureFlags: CLOSED_SET_VALUES.featureFlags,
       },
       text,
     ),
@@ -280,12 +283,10 @@ async function boot(text: string, empty = false) {
       [...document.querySelectorAll(selector)].map((element) =>
         (element.textContent ?? "").replace(/\s+/g, " ").trim(),
       ),
-    async choose(selector: string, value: string) {
-      const select = document.querySelector<HTMLSelectElement>(selector);
-      assert.ok(select, `${selector} is not on the screen`);
-      select.value = value;
-      assert.equal(select.value, value, `${selector} has no option ${value}`);
-      select.dispatchEvent(new window.Event("change"));
+    async expand(selector: string) {
+      const button = document.querySelector<HTMLButtonElement>(selector);
+      assert.ok(button, `${selector} is not on the screen`);
+      if (button.getAttribute("aria-expanded") !== "true") button.click();
       await settle();
     },
     async visit(path: string, openFirstRow: boolean): Promise<Screen> {
@@ -439,7 +440,7 @@ for (const text of [OPERATOR_TEXT, OPERATOR_WORD]) {
       test("each feature flag's hint shows in Japanese once the flag is chosen", async () => {
         await admin.visit("customize", false);
         for (const [featureName, feature] of Object.entries(FEATURES)) {
-          await admin.choose("#feature-flag-name", featureName);
+          await admin.expand(`[data-flag="${featureName}"]`);
           assert.deepEqual(
             admin.shownText(".feature-flag-editor > .hint"),
             "hint" in feature ? [ja[feature.hint]] : [],

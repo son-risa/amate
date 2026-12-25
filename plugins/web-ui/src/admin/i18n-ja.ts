@@ -143,7 +143,18 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   Default: "既定",
   Branding: "ブランディング",
   "Accent color": "アクセントカラー",
-  "Brand mark (1–2 chars)": "ブランドマーク（1〜2文字）",
+  "Brand mark": "ブランドマーク",
+  "One or two characters, drawn as a badge in the icon's place instead.":
+    "アイコンの代わりに印として描く 1〜2 文字です。",
+  "The highlight color across the web UI, admin, and portal.": "Web UI・管理画面・ポータルに共通の強調色です。",
+  "The assistant's name everywhere it introduces itself.": "アシスタントが名乗るときの名前です。",
+  "How the assistant refers to this org.": "アシスタントがこの組織を呼ぶときの名前です。",
+  "How this org's surfaces look. Leave a field blank to use the deployment default.":
+    "この組織の画面の見た目です。空欄にするとデプロイの既定を使います。",
+  "Where apps people publish from QM are served.": "QM から公開したアプリを配信する場所です。",
+  "Not enabled": "無効",
+  Expand: "展開する",
+  Collapse: "折りたたむ",
   "Assistant label": "アシスタント名",
   "People directory": "people ディレクトリ",
   "Directory URL": "ディレクトリ URL",
@@ -1239,8 +1250,15 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   'Offer "Allow always" (standing grant across turns)': "「常に許可」を提示する（ターンをまたぐ常設付与）",
   "Enter a sample command to test the scope policy. Deployment rules may further restrict execution.":
     "スコープのポリシーを試すためのサンプルコマンドを入力してください。デプロイ側のルールでさらに制限される場合があります。",
-  "Write the standing instructions composed into every system prompt for this scope. Saving creates a durable revision; restoring an older revision creates a new one.":
-    "このスコープの全システムプロンプトに組み込まれる常設指示を記述します。保存すると永続的なリビジョンが作成され、古いリビジョンを復元すると新しいリビジョンが作られます。",
+  "The standing instructions composed into every system prompt for this scope. Saving creates a durable revision; restoring an older revision creates a new one.":
+    "このスコープの全システムプロンプトに組み込まれる常設指示です。保存すると永続的なリビジョンが作成され、古いリビジョンを復元すると新しいリビジョンが作られます。",
+  "What QM is told in every conversation, for the whole organization.":
+    "組織全体で、すべての会話で QM に伝える指示です。",
+  "Decision providers": "判断のプロバイダー",
+  "The models that answer decision rules. Changes apply at once.":
+    "判断の規則に答えるモデルです。変更はすぐに反映されます。",
+  "No decision providers yet.": "判断のプロバイダーはまだありません。",
+  "No decision rules yet.": "判断の規則はまだありません。",
   "What the agent proactively acts on in this channel. The standing order is plain prose the ambient judge weighs each batch of new messages against. Empty means it stays silent unless addressed. Bot posts are context when a person speaks and never wake the agent on their own, except from bots switched on below as triggers.":
     "このチャンネルでエージェントが能動的に反応する対象。常設指示は平文で記述し、アンビエント判定が新着メッセージのまとまりごとに照合します。空欄なら、話しかけられない限り沈黙します。ボットの投稿は、人が発言したときの文脈として扱います。下でオンにしたボットを除き、ボットの投稿だけでエージェントが起動することはありません。",
   "(none, the agent stays silent here unless addressed)": "（なし。話しかけられない限り、ここでは沈黙します）",
@@ -1267,8 +1285,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "ターン自身が高速モードを指定した場合（Web UI のトグルなど）は、そちらが優先されます。",
   "Restrict which models the web UI offers and accepts, org-wide. Add the models to allow and pick which is pre-selected by default. Remove every chip to allow the deployment's full model set.":
     "Web UI が提示・受理するモデルを組織全体で制限します。許可するモデルを追加し、既定で選択されるものを指定してください。すべて削除するとデプロイの全モデルが許可されます。",
-  "How this org's surfaces look. Accent is the highlight color across the web UI, admin, and portal; mark is the 1–2 character badge in the web UI; label is the assistant's name in transcripts. Leave a field blank to use the deployment default.":
-    "この組織のサーフェスの外観。アクセントは Web UI・管理画面・ポータル共通の強調色、マークは Web UI に表示される1〜2文字のバッジ、ラベルは記録上のアシスタント名です。空欄にするとデプロイの既定値が使われます。",
   "Public page or URL where the agent can look up a person's current role or title (e.g. https://www.example.com/people). Used when getting to know someone. Leave blank to disable.":
     "エージェントが人物の現在の役職や肩書きを参照できる公開ページまたは URL（例: https://www.example.com/people）。相手を把握する際に使われます。空欄にすると無効になります。",
   "The model driving the browser agent in the browse skill, org-wide. Leave on the default to follow the deployment's base model. Fast mode applies only on Opus models; other models run at standard speed.":
@@ -1510,7 +1526,9 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Ambient reply policy": "アンビエント返信ポリシー",
   Apps: "アプリ",
   "Auto flagger": "自動フラグ付け",
-  "Brand icon (https image URL)": "ブランドのアイコン（https の画像 URL）",
+  "Brand icon": "ブランドのアイコン",
+  "An https image URL for the square image that stands in for the name in the top left. There is none unless you set one.":
+    "左上で名前の代わりに出す正方形の画像の https の URL です。設定しない限りありません。",
   "Built-in connectors": "組み込みのコネクタ",
   Category: "カテゴリ",
   "Choose a model…": "モデルを選ぶ…",
@@ -1635,9 +1653,9 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Applies to channels without an explicit choice; flipping this updates existing channels within a moment.":
     "明示的に選んでいないチャンネルに適用します。切り替えると、既存のチャンネルもすぐに更新されます。",
   "Back to home": "ホームに戻る",
-  "How this org's surfaces look. Accent is the highlight color across the web UI, admin, and portal; icon is the square image that stands in for the name in the top left (there is none unless you set one); mark is a 1–2 character badge drawn in its place instead; label is the assistant's name everywhere it introduces itself; organization name is how the assistant refers to this org; help link is where \u0022Message us on Slack\u0022 points when this org runs out of included model budget. Leave a field blank to use the deployment default.":
-    "この組織の画面の見た目です。アクセントは Web UI・admin・portal の強調色、アイコンは左上で名前の代わりに出す正方形の画像（設定しない限りありません）、マークはその代わりに描く 1〜2 文字の印、ラベルはアシスタントが名乗る名前、組織名はアシスタントがこの組織を呼ぶ名前、ヘルプのリンクはこの組織が含まれるモデルの予算を使い切ったときに「Slack で問い合わせる」が指す先です。空欄にするとデプロイの既定を使います。",
-  "Help link (https Slack URL)": "ヘルプのリンク（https の Slack URL）",
+  "Help link": "ヘルプのリンク",
+  'An https Slack URL. "Message us on Slack" points here when this org runs out of included model budget.':
+    "https の Slack の URL です。この組織が含まれるモデルの予算を使い切ったときに「Slack で問い合わせる」が指す先です。",
   "Invite your new bot to a channel, mention it, then send it a DM to check both surfaces. It only sees conversations it can access; older history may be incomplete.":
     "新しい bot をチャンネルに招待してメンションし、DM も送って両方の画面を確かめてください。bot はアクセスできる会話しか見られず、古い履歴は欠けていることがあります。",
   "Model and prompt used when the deployment explicitly enables model screening in Auto mode. These settings do not enable screening. The security boundary and required verdict format remain fixed.":
