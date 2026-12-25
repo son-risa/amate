@@ -284,7 +284,7 @@ test("a key written twice in one object is found however it is spelled or laid o
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
   "cli/test/docker-secrets.test.ts":
-    "The fork gives the first test an environment value of spaces for an optional secret, which rewords the assertion on it; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. It also adds one test on a blank DATABASE_URL (PRM-1582)",
+    "The fork gives the first test an environment value of spaces for an optional secret, which rewords the assertion on it, and makes the check on a plugin without core access read the command that starts it, not the one that removes an old copy; both replaced lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES. It also adds one test on a blank DATABASE_URL (PRM-1582)",
   "cli/test/fly-secrets.test.ts":
     "The fork adds one test on a required secret that has no value (PRM-1586). No upstream line changes",
   "plugins/portal/test/invite-routes.test.ts":
@@ -554,6 +554,8 @@ const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> =
   "cli/test/docker-secrets.test.ts": {
     '  assert.doesNotMatch(envFiles, /^EMPTY_TOKEN=/m, "a blank optional secret with no ambient value remains unset");':
       "  assert.doesNotMatch(",
+    '    .find((args) => args.includes("qm-sekrit-signer"));':
+      '    .find((args) => args[0] === "run" && args.includes("qm-sekrit-signer"));',
   },
   "plugins/portal/test/invite-routes.test.ts": {
     "  const elements: Record<string, { textContent?: string; value?: string; disabled?: boolean }> = {":

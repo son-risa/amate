@@ -44250,6 +44250,30 @@
     "by": "hand, 2026-12-25"
   },
   {
+    "id": "docker-coreless-plugin-core-address",
+    "file": "cli/src/backends/docker.ts",
+    "find": "...(p.coreAccess === false ? {} : { CORE_API_URL: \"http://core:8080\" }),",
+    "replace": "CORE_API_URL: \"http://core:8080\",",
+    "expect_red": ["TST-3952"],
+    "runner": "cli:docker-secrets",
+    "promise": "PRM-1580",
+    "aim": "a plugin without core access is told core's address",
+    "why": "a plugin that asked for no access to core can find it",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "docker-coreless-plugin-signing-secret",
+    "file": "cli/src/backends/docker.ts",
+    "find": "const cleanup = pushEnvArgs(args, env, secretEnvKeys(ctx, p.name));",
+    "replace": "const cleanup = pushEnvArgs(args, { ...env, ...(ctx.signingSecret ? { CORE_SIGNING_SECRET: ctx.signingSecret } : {}) }, new Set([...secretEnvKeys(ctx, p.name), \"CORE_SIGNING_SECRET\"]));",
+    "expect_red": ["TST-3952"],
+    "runner": "cli:docker-secrets",
+    "promise": "PRM-1580",
+    "aim": "a plugin without core access gets the signing secret",
+    "why": "a plugin that asked for no access to core can sign requests as a service core trusts",
+    "by": "hand, 2026-12-25"
+  },
+  {
     "id": "docker-starts-without-secrets",
     "file": "cli/src/backends/docker.ts",
     "find": "  if (missingRequired.length) {\n    throw new CliError(\n      `required secrets have no value",
