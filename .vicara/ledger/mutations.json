@@ -42620,8 +42620,8 @@
   {
     "id": "command-name-in-variable-unread",
     "file": "src/policy/command-policy.ts",
-    "find": "      if (value !== undefined)\n        executed.scripts.push([",
-    "replace": "      if (value === \"\")\n        executed.scripts.push([",
+    "find": "if (invokedName(argv) !== invokedName(written))",
+    "replace": "if (argv.length < 0)",
     "expect_red": ["TST-3765"],
     "runner": "core:command-policy",
     "promise": "PRM-1529",
@@ -42651,6 +42651,78 @@
     "promise": "PRM-1530",
     "aim": "activity is kept for every run, finished or not",
     "why": "the activity table grows without end",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "piped-text-in-variable-unread",
+    "file": "src/policy/command-policy.ts",
+    "find": "unescapeDoubleQuoted(child.text) : literal(child, bound);",
+    "replace": "unescapeDoubleQuoted(child.text) : child.text;",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "text held in a variable is not looked up when it is piped to a shell",
+    "why": "a dangerous command runs without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "piped-shell-in-variable-unread",
+    "file": "src/policy/command-policy.ts",
+    "find": "readingOf(wordsOf(node, bound))",
+    "replace": "readingOf(wordsOf(node, NOTHING_BOUND))",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "a shell named by a variable is not seen as reading the pipe",
+    "why": "a dangerous command runs without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "variable-growth-unbounded",
+    "file": "src/policy/command-policy.ts",
+    "find": "budget.takeInput(value);",
+    "replace": "if (value.length > 1 << 24) break;",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "variables built from each other grow past the byte budget",
+    "why": "one short command can fill the server's memory",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "written-reading-replaced-by-values",
+    "file": "src/policy/command-policy.ts",
+    "find": "  const executed = payloadsReadWith(root, NOTHING_BOUND, new ScanBudget());",
+    "replace": "  const executed = payloadsReadWith(root, boundVariables(root, isAnyText, new ScanBudget()), new ScanBudget());",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "the command is judged only by the values, not also as it is written",
+    "why": "a value that no longer holds lets a dangerous command run without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "written-arguments-dropped-when-name-is-filled",
+    "file": "src/policy/command-policy.ts",
+    "find": "if (name && !joined.length && variableName(name))",
+    "replace": "if (name && joined.length && variableName(name))",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "with the command name in a variable, the arguments are read only as filled in",
+    "why": "a dangerous argument that holds another variable runs without approval",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "last-command-value-unread",
+    "file": "src/policy/command-policy.ts",
+    "find": "for (const holds of [isAnyText, isBareWords])",
+    "replace": "for (const holds of [isAnyText])",
+    "expect_red": ["TST-3766"],
+    "runner": "core:command-policy",
+    "promise": "PRM-1529",
+    "aim": "a variable is read only as its last value, even when that value names no command",
+    "why": "a dangerous command whose name was set earlier runs without approval",
     "by": "hand, 2026-12-25"
   }
 ]
