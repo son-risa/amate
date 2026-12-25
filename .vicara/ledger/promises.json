@@ -12214,5 +12214,149 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1706": {
+    "name": "When AI acts for a person in a conversation, core checks that the person may still act there. For a private channel or a group DM, an internal person passes while they are on its member list, and not once a newer list leaves them out. For a public channel they pass although they are not on its list",
+    "ja": "AI がある人のために会話の中で動くとき、本体は、その人がいまもそこで動いてよいかを確かめる。非公開のチャンネルとグループ DM では、組織の中の人は、メンバーの一覧に載っているあいだは通り、新しい一覧に載っていなければ通らない。公開のチャンネルでは、一覧に載っていなくても通る",
+    "requirement": "REQ-77",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1707": {
+    "name": "In the same check, a person linked to another account passes for the private channels and group DMs whose member list has that account, from the time the link is made. Before that they do not pass for the channel unless they are on its list themselves, and neither does someone who is not linked and not on the list. The person no longer passes for the channel once its list leaves the account out, nor for the group DM once the link is removed",
+    "ja": "同じ確かめで、別のアカウントとつながっている人は、つながりができたときから、そのアカウントがメンバーの一覧にある非公開のチャンネルとグループ DM で通る。それまでは、自分が一覧に載っていなければそのチャンネルで通らない。つながりが無く、一覧にも載っていない人も通らない。チャンネルの一覧からそのアカウントが消えるとそのチャンネルで、つながりを外すとそのグループ DM で、通らなくなる",
+    "requirement": "REQ-77",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1708": {
+    "name": "In the same check, an internal person who passes for a public channel no longer passes once an admin deactivates them",
+    "ja": "同じ確かめで、公開のチャンネルで通っていた組織の中の人は、管理者に停止されると通らなくなる",
+    "requirement": "REQ-77",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1709": {
+    "name": "When AI sends a post through the reach API to a Slack channel or a group DM and names a message, the post goes into the thread of that message. When the message named is itself a reply that core has saved, the post goes into the thread the reply is in. In a DM to one person the post still goes to that person, with the thread named beside it. A post sent this way to a channel that names no message goes to the channel itself",
+    "ja": "AI が reach の API で Slack のチャンネルかグループ DM に投稿を送り、メッセージを名指すと、投稿はそのメッセージのスレッドに入る。名指したメッセージが、本体の控えにある返信なら、その返信が入っているスレッドに入る。1 人への DM では、宛先はその人のままで、スレッドを添えて送る。この道で、メッセージを名指さないチャンネルへの投稿は、チャンネルそのものに出る",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1710": {
+    "name": "A post that names a thread by something other than a Slack message number is refused as a bad request. So is a request that names a thread together with a reaction or a deletion",
+    "ja": "投稿が、Slack のメッセージの番号の形をしていない物でスレッドを名指すと、正しくない求めとして断る。スレッドの名指しを、リアクションや削除と一緒に送った求めも断る",
+    "requirement": "REQ-49",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-222"],
+    "settings": []
+  },
+  "PRM-1711": {
+    "name": "Core's rule for who may read what a room holds lets every internal person read a public channel. For a private channel or a group whose member list is known, it lets in only the people whose id is on the list. Where core does not know the list, it lets in an internal person who has taken part in a conversation there",
+    "ja": "部屋が持つ物を誰が読めるかを決める本体の決まりは、公開のチャンネルなら、組織の中の人の全員に読ませる。メンバーの一覧がわかっている非公開のチャンネルとグループでは、id が一覧にある人だけに読ませる。一覧がわからない部屋では、組織の中の人のうち、そこでの会話に加わったことのある人に読ませる",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1712": {
+    "name": "Core's rule for who may write to a room lets in only the people it finds on the room's member list, for a public channel as well. Having taken part in a conversation there is not enough",
+    "ja": "部屋に誰が書けるかを決める本体の決まりは、部屋のメンバーの一覧に見つかった人だけに書かせる。公開のチャンネルでも同じ。そこでの会話に加わったことがあるだけでは書けない",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1713": {
+    "name": "By core's rule for things that belong to a room, a thing of a group can be managed by the internal people in the group, whoever made it, and not by a maker who is not in it. A thing of a public channel can be managed by the internal person who made it, and not by others. Having made a thing that belongs to another person gives no right to manage it",
+    "ja": "部屋が持つ物についての本体の決まりでは、グループの物は、誰が作ったかに関わらず、そのグループにいる組織の中の人が管理でき、作った人でも、いなければ管理できない。公開のチャンネルの物は、作った組織の中の人が管理でき、ほかの人は管理できない。別の人が持つ物は、作った人だというだけでは管理できない",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1714": {
+    "name": "Core lists who is in a private channel from one read of its member list and not with a look for each person, and upper and lower case in an address make no difference. Where the directory says that the list does not cover everyone there, core lists nobody, and internal people on the list can still write there",
+    "ja": "非公開のチャンネルに誰がいるかを、本体は、メンバーの一覧を 1 回読んで並べ、1 人ずつ調べには行かない。アドレスの大文字と小文字は区別しない。一覧がそこにいる全員を含んでいないと名簿が答えるチャンネルでは、誰も並べない。そのときも、一覧にある組織の中の人はそこに書ける",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1715": {
+    "name": "A turn of AI counts as completed when it has a file or text that is more than blank space. When something waits for a person, the turn counts as paused if it is not completed, and not if it is",
+    "ja": "AI の回は、ファイルか、空白だけではない文があれば、済んだと数える。人を待っている物があるとき、済んでいない回は止まっていると数え、済んだ回はそう数えない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1716": {
+    "name": "A turn that stopped at a request for approval counts as waiting for it, also when it had already written text and when an item marked as input waits as well. A turn that worked around the request and answered does not count as waiting",
+    "ja": "承認の求めの所で止まった回は、それまでに文を書いていても、入力の印が付いた物も一緒に待っていても、承認を待っていると数える。求めを避けて進み、答えを出した回は、待っているとは数えない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1717": {
+    "name": "Core's rule for counting a turn does not count an item marked as input as an approval that is waited for, and by that rule it does not hold back what the person writes. A request to approve a command holds it back only when the approvals of the turn block",
+    "ja": "回の数え方の決まりでは、入力の印が付いた物は、待っている承認とは数えず、この決まりでは人が書く物を止めない。命令の承認の求めが止めるのは、その回の承認がふさぐ物であるときだけ",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1718": {
+    "name": "When a command that was approved once cannot run because the computer of the conversation is not ready, the approval is not used up. The command runs at the next try in the same turn without asking again, and asks again the time after that",
+    "ja": "1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次はまた承認を求める",
+    "requirement": "REQ-52",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1719": {
+    "name": "On a computer with the review gate, git push holds a commit that the remote does not have and says why, when core has no review of it, when its review has open findings, when the review started from a commit the remote does not have yet, and when core cannot be asked. A reviewed commit goes through, and a commit the remote already has and the removal of a branch are not asked about. A new clone names the auto-pilot skill to read",
+    "ja": "査読の門のある計算機では、git push は、相手先にまだ無い commit を、本体にその査読の記録が無いとき、査読に直していない指摘が残るとき、査読の始まりの commit が相手先にまだ無いとき、本体に聞けないときに止め、理由を言う。査読が済んだ commit は通る。相手先にもうある commit と、枝の削除は聞かない。新しい clone のときは、読むべき auto-pilot の skill の名を出す",
+    "requirement": "REQ-394",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1720": {
+    "name": "On a computer with the review gate, the hooks a repository sets for itself still run. Its own check before a push runs only after the review gate lets the push through, and is given what git says is being pushed",
+    "ja": "査読の門のある計算機でも、リポジトリが自分で決めた hook は動く。push の前に動く自分の確かめは、査読の門が push を通した後にだけ動き、何を push するかを git が伝える中身も受け取る",
+    "requirement": "REQ-394",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1721": {
+    "name": "Installing the review gate fails with the reason when its files cannot be written on the computer, and when git there would not run it",
+    "ja": "査読の門を入れる作業は、その計算機に file を書けないときと、そこの git が門を動かさないとき、理由を付けて失敗する",
+    "requirement": "REQ-394",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }

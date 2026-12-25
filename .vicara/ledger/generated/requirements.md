@@ -13,15 +13,15 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 109（上流 30、AMATE 79）
+- L1 REQ-42 AI と会話する: 区分 15、約束 112（上流 33、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 36（上流 14、AMATE 22）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 39（上流 17、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
-- L9 REQ-49 Slack で使う: 区分 5、約束 47（上流 8、AMATE 39）
+- L9 REQ-49 Slack で使う: 区分 5、約束 49（上流 10、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 79（上流 34、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 30（上流 13、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
@@ -814,6 +814,23 @@
   - PRM-1569 Web の会話で使っていたモデルが消されたときも、会話の中身は見え、消えたモデルの名が出る。人が別のモデルを選ぶまで、入力欄は出ない。選んだだけでは何も送らず、次の文は選んだモデルで送る（上流）—— 変異 1 本
     - 検査 TST-3916 `plugins/web-ui/test/approval-handoff.test.ts` `approval handoff unlocks queue and steer without losing pending decisions`
     - 検査 TST-3929 `plugins/web-ui/test/approval-handoff.test.ts` `deleted selection blocks sends, renders transcript and offers explicit replacement`
+  - PRM-1715 AI の回は、ファイルか、空白だけではない文があれば、済んだと数える。人を待っている物があるとき、済んでいない回は止まっていると数え、済んだ回はそう数えない（上流）—— 変異 4 本
+    - 検査 TST-4162 `test/turn-outcome.test.ts` `a plain reply: completed, nothing pending`
+    - 検査 TST-4163 `test/turn-outcome.test.ts` `a parked command with no reply: paused AND awaiting approval`
+    - 検査 TST-4164 `test/turn-outcome.test.ts` `the split-brain case — a reply AND a terminating parked command: completed yet still awaiting approval`
+    - 検査 TST-4165 `test/turn-outcome.test.ts` `a COLLECTED approval — the agent worked around it and finished — is a non-blocking offer, not a wait`
+    - 検査 TST-4166 `test/turn-outcome.test.ts` `an input pause with no reply still pauses the run but is not awaiting approval`
+    - 検査 TST-4167 `test/turn-outcome.test.ts` `outbound files count as visible output`
+    - 検査 TST-4168 `test/turn-outcome.test.ts` `a whitespace-only reply is not visible output`
+  - PRM-1716 承認の求めの所で止まった回は、それまでに文を書いていても、入力の印が付いた物も一緒に待っていても、承認を待っていると数える。求めを避けて進み、答えを出した回は、待っているとは数えない（上流）—— 変異 3 本
+    - 検査 TST-4163 `test/turn-outcome.test.ts` `a parked command with no reply: paused AND awaiting approval`
+    - 検査 TST-4164 `test/turn-outcome.test.ts` `the split-brain case — a reply AND a terminating parked command: completed yet still awaiting approval`
+    - 検査 TST-4165 `test/turn-outcome.test.ts` `a COLLECTED approval — the agent worked around it and finished — is a non-blocking offer, not a wait`
+    - 検査 TST-4169 `test/turn-outcome.test.ts` `a mixed pause (input + command) with no output is awaiting approval`
+  - PRM-1717 回の数え方の決まりでは、入力の印が付いた物は、待っている承認とは数えず、この決まりでは人が書く物を止めない。命令の承認の求めが止めるのは、その回の承認がふさぐ物であるときだけ（上流）—— 変異 3 本
+    - 検査 TST-4166 `test/turn-outcome.test.ts` `an input pause with no reply still pauses the run but is not awaiting approval`
+    - 検査 TST-4170 `test/turn-outcome.test.ts` `an input pause (2FA prompt) never blocks and never marks the session awaiting approval`
+    - 検査 TST-4171 `test/turn-outcome.test.ts` `per-approval blocking: input never blocks; a command blocks only when the turn's approvals block`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -1245,6 +1262,12 @@
     - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す（上流）—— 変異 3 本
       - 検査 TST-3838 `test/auto-pilot-tier.test.ts` `ordinary code and tests reach the tier reviewer; protected paths hold the whole change`
       - 検査 TST-3839 `test/auto-pilot-tier.test.ts` `a rename is judged by both of its paths and a link always needs a human, as git reports them`
+    - PRM-1719 査読の門のある計算機では、git push は、相手先にまだ無い commit を、本体にその査読の記録が無いとき、査読に直していない指摘が残るとき、査読の始まりの commit が相手先にまだ無いとき、本体に聞けないときに止め、理由を言う。査読が済んだ commit は通る。相手先にもうある commit と、枝の削除は聞かない。新しい clone のときは、読むべき auto-pilot の skill の名を出す（上流）—— 変異 7 本
+      - 検査 TST-4173 `test/review-gate.test.ts` `an armed computer names the skill on clone and holds a push until its commit is reviewed`
+    - PRM-1720 査読の門のある計算機でも、リポジトリが自分で決めた hook は動く。push の前に動く自分の確かめは、査読の門が push を通した後にだけ動き、何を push するかを git が伝える中身も受け取る（上流）—— 変異 3 本
+      - 検査 TST-4174 `test/review-gate.test.ts` `a repository's own hooks still run on an armed computer`
+    - PRM-1721 査読の門を入れる作業は、その計算機に file を書けないときと、そこの git が門を動かさないとき、理由を付けて失敗する（上流）—— 変異 3 本
+      - 検査 TST-4175 `test/review-gate.test.ts` `a computer that cannot take the gate fails its install`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`
@@ -1430,6 +1453,13 @@
     - 検査 TST-3598 `deploy/layers/amate/test/setting-entry-values.test.ts` `the managed Slack service is called with QM_SLACK_SERVICE_TOKEN, and not at all without one`
     - 検査 TST-3599 `deploy/layers/amate/test/setting-entry-values.test.ts` `with QM_SLACK_APP_ID set only that Slack app can be installed, and without it any app can`
     - 検査 TST-3607 `deploy/layers/amate/test/setting-entry-values.test.ts`
+  - PRM-1709 AI が reach の API で Slack のチャンネルかグループ DM に投稿を送り、メッセージを名指すと、投稿はそのメッセージのスレッドに入る。名指したメッセージが、本体の控えにある返信なら、その返信が入っているスレッドに入る。1 人への DM では、宛先はその人のままで、スレッドを添えて送る。この道で、メッセージを名指さないチャンネルへの投稿は、チャンネルそのものに出る（上流）—— 変異 4 本
+    - 検査 TST-4154 `test/reach-thread.test.ts` `threads a channel or group DM post: the delivery target carries that message's thread`
+    - 検査 TST-4155 `test/reach-thread.test.ts` `an unthreaded channel post keeps a bare channel target`
+    - 検査 TST-4156 `test/reach-thread.test.ts` `threads a DM to a person without changing its principal target`
+  - PRM-1710 投稿が、Slack のメッセージの番号の形をしていない物でスレッドを名指すと、正しくない求めとして断る。スレッドの名指しを、リアクションや削除と一緒に送った求めも断る（上流）—— 変異 3 本
+    - 検査 TST-4157 `test/reach-thread.test.ts` `rejects a malformed threadTs`
+    - 検査 TST-4158 `test/reach-thread.test.ts` `rejects threadTs combined with react or delete`
   - **REQ-211 Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
     - PRM-446 環境に Slack の bot・app・署名のトークンがあるとき、Slack の設定は 25 の Slack 設定（トークン、イベントのモードとポート、API とサービスの URL、履歴・キャッシュ・メンバーの寿命、許可リスト、拒否のメッセージ、bot の表示名とアイコン、言語、ログの水準、開発用の切り替え）のそれぞれを、設定されていなければ既定のままにし、どれかを設定したときは、その値を使う。数は与えたとおりに、表示名・アイコン・拒否のメッセージ・イベントのモードは前後の空白なしに、許可リストは @ なしの小文字にし、空の bot トークン、ソケットモードでの空の app トークン、HTTP モードでの空の署名の秘密、DEV_INSTANCE_NO_SLACK=1 は Slack を切り、HTTP モードは app トークンなしで動く（AMATE）—— 変異 10 本
       - 検査 TST-1714 `deploy/layers/amate/test/setting-slack-config.test.ts` `with the bot, app and signing tokens in the env, slackPluginConfigFromEnv leaves each of 25 Slack settings at its default when it is not set, and with one set, uses that value: numbers as given, the display name, icon, deny message and events mode trimmed, the allow list lowercased without @, an empty bot token, an empty app token in socket mode, an empty signing secret in HTTP mode or DEV_INSTANCE_NO_SLACK=1 turning Slack off, and HTTP mode running without an app token`
@@ -2714,6 +2744,12 @@
       - 検査 TST-2998 `test/agent-conversations-route.test.ts` `native session tools enforce live room audience, person-key matching, metadata withholding, and cross-tree checks`
     - PRM-1380 AI の sessions の道具は、new で会話を始めてその名前を返す。subagents の道具には new は無い（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-3464 `test/agent-tools-sessions.test.ts` `subagents and sessions are separate tools with one noun each`
+    - PRM-1706 AI がある人のために会話の中で動くとき、本体は、その人がいまもそこで動いてよいかを確かめる。非公開のチャンネルとグループ DM では、組織の中の人は、メンバーの一覧に載っているあいだは通り、新しい一覧に載っていなければ通らない。公開のチャンネルでは、一覧に載っていなくても通る（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4151 `test/capability-scope.test.ts` `capability scope checks follow current shared rosters`
+    - PRM-1707 同じ確かめで、別のアカウントとつながっている人は、つながりができたときから、そのアカウントがメンバーの一覧にある非公開のチャンネルとグループ DM で通る。それまでは、自分が一覧に載っていなければそのチャンネルで通らない。つながりが無く、一覧にも載っていない人も通らない。チャンネルの一覧からそのアカウントが消えるとそのチャンネルで、つながりを外すとそのグループ DM で、通らなくなる（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4152 `test/capability-scope.test.ts` `capability scope checks honor a linked identity's room membership`
+    - PRM-1708 同じ確かめで、公開のチャンネルで通っていた組織の中の人は、管理者に停止されると通らなくなる（上流）—— 変異 1 本、升 GRD-1
+      - 検査 TST-4153 `test/capability-scope.test.ts` `channel capabilities open a public channel to active internal members and honor deactivation`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-78 共有した会話の写しには、見せてよい発言と届けた添付だけが載り、見られるのは、写した部分のすべてに参加していた人が作った写しだけ**（上流）
     - PRM-126 会話の共有の写しは、写しを作る人がいまその会話を見られるときだけ作れ（見られない人には 404、audience が internal と external 以外なら 400）、写しは秘密の欄（SECRET・blobKey・createdBy・attachmentIds）を載せず、添付を元と違う番号で返し、作った時点の発言のまま後の発言を入れず、社内向けの写しは、読む人の分からない求めと無効にされた人の求めを 403 で断り、社外向けの道では 404 になり、社外向けの写しは読む人なしで読めて社内向けの道では 404 になり、配達の添付は届いたと確かめた配達のものだけが写しに入り、元の無い添付を指す会話の写しは 409 で断り、写した後に元の添付が消えても写しの添付は attachment として返り、写しを作った人が会話を見られなくなると社外向けの写しは 404 になる（上流）—— 変異 1 本、升 GRD-1
@@ -2881,6 +2917,15 @@
       - 検査 TST-4127 `test/sharing-posture.test.ts` `Open examines a bounded candidate window even when every membership is revoked`
     - PRM-1694 開いた共有のために、停止されていない人がチャンネルにいるかを本体が確かめるときは、渡された id と、名簿にあるその人の Slack の id の両方で探す。名簿にその人がおらず、チャンネルにもその id が無ければ、いないと答える。個人の範囲は、誰かがいる部屋とは見なさない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4128 `test/sharing-posture.test.ts` `current membership resolves directory identity aliases and fails closed when none match`
+    - PRM-1711 部屋が持つ物を誰が読めるかを決める本体の決まりは、公開のチャンネルなら、組織の中の人の全員に読ませる。メンバーの一覧がわかっている非公開のチャンネルとグループでは、id が一覧にある人だけに読ませる。一覧がわからない部屋では、組織の中の人のうち、そこでの会話に加わったことのある人に読ませる（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4159 `test/scope-membership.test.ts` `scope membership predicates agree with the directory, sessions, teams and managed groups`
+    - PRM-1712 部屋に誰が書けるかを決める本体の決まりは、部屋のメンバーの一覧に見つかった人だけに書かせる。公開のチャンネルでも同じ。そこでの会話に加わったことがあるだけでは書けない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4159 `test/scope-membership.test.ts` `scope membership predicates agree with the directory, sessions, teams and managed groups`
+    - PRM-1713 部屋が持つ物についての本体の決まりでは、グループの物は、誰が作ったかに関わらず、そのグループにいる組織の中の人が管理でき、作った人でも、いなければ管理できない。公開のチャンネルの物は、作った組織の中の人が管理でき、ほかの人は管理できない。別の人が持つ物は、作った人だというだけでは管理できない（上流）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4159 `test/scope-membership.test.ts` `scope membership predicates agree with the directory, sessions, teams and managed groups`
+    - PRM-1714 非公開のチャンネルに誰がいるかを、本体は、メンバーの一覧を 1 回読んで並べ、1 人ずつ調べには行かない。アドレスの大文字と小文字は区別しない。一覧がそこにいる全員を含んでいないと名簿が答えるチャンネルでは、誰も並べない。そのときも、一覧にある組織の中の人はそこに書ける（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4160 `test/scope-membership.test.ts` `a private shared channel admits its members but never stands in for the full audience`
+      - 検査 TST-4161 `test/scope-membership.test.ts` `a private channel's current members come from one roster read, not a lookup per person`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
@@ -4783,6 +4828,8 @@
       - 検査 TST-3884 `test/security-screen-context.test.ts` `HTTP web tool screening carries current request on every output chunk`
       - 検査 TST-3885 `test/security-screen-context.test.ts` `HTTP slack tool screening carries current request on every output chunk`
       - 検査 TST-3886 `test/security-screen-context.test.ts` `HTTP swarm tool screening carries current request on every output chunk`
+    - PRM-1718 1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次はまた承認を求める（上流）—— 変異 2 本、升 GRD-10
+      - 検査 TST-4172 `test/execute-approval-provision-retry.test.ts` `an approved command whose computer is not ready yet keeps its one-time approval for the retry`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10

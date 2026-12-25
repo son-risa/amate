@@ -16965,5 +16965,155 @@
     "name": "pg grant persistence serializes competing empty-set conditional replacements",
     "runner": "core:postgres-grant-store",
     "promises": ["PRM-1622"]
+  },
+  "TST-4151": {
+    "file": "test/capability-scope.test.ts",
+    "name": "capability scope checks follow current shared rosters",
+    "runner": "core:capability-scope",
+    "promises": ["PRM-1706"]
+  },
+  "TST-4152": {
+    "file": "test/capability-scope.test.ts",
+    "name": "capability scope checks honor a linked identity's room membership",
+    "runner": "core:capability-scope",
+    "promises": ["PRM-1707"]
+  },
+  "TST-4153": {
+    "file": "test/capability-scope.test.ts",
+    "name": "channel capabilities open a public channel to active internal members and honor deactivation",
+    "runner": "core:capability-scope",
+    "promises": ["PRM-1708"]
+  },
+  "TST-4154": {
+    "file": "test/reach-thread.test.ts",
+    "name": "threads a channel or group DM post: the delivery target carries that message's thread",
+    "runner": "core:reach-thread",
+    "promises": ["PRM-1709"]
+  },
+  "TST-4155": {
+    "file": "test/reach-thread.test.ts",
+    "name": "an unthreaded channel post keeps a bare channel target",
+    "runner": "core:reach-thread",
+    "promises": ["PRM-1709"]
+  },
+  "TST-4156": {
+    "file": "test/reach-thread.test.ts",
+    "name": "threads a DM to a person without changing its principal target",
+    "runner": "core:reach-thread",
+    "promises": ["PRM-1709"]
+  },
+  "TST-4157": {
+    "file": "test/reach-thread.test.ts",
+    "name": "rejects a malformed threadTs",
+    "runner": "core:reach-thread",
+    "promises": ["PRM-1710"]
+  },
+  "TST-4158": {
+    "file": "test/reach-thread.test.ts",
+    "name": "rejects threadTs combined with react or delete",
+    "runner": "core:reach-thread",
+    "promises": ["PRM-1710"]
+  },
+  "TST-4159": {
+    "file": "test/scope-membership.test.ts",
+    "name": "scope membership predicates agree with the directory, sessions, teams and managed groups",
+    "runner": "core:scope-membership",
+    "promises": ["PRM-1711", "PRM-1712", "PRM-1713"]
+  },
+  "TST-4160": {
+    "file": "test/scope-membership.test.ts",
+    "name": "a private shared channel admits its members but never stands in for the full audience",
+    "runner": "core:scope-membership",
+    "promises": ["PRM-1714"]
+  },
+  "TST-4161": {
+    "file": "test/scope-membership.test.ts",
+    "name": "a private channel's current members come from one roster read, not a lookup per person",
+    "runner": "core:scope-membership",
+    "promises": ["PRM-1714"]
+  },
+  "TST-4162": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "a plain reply: completed, nothing pending",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1715"]
+  },
+  "TST-4163": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "a parked command with no reply: paused AND awaiting approval",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1715", "PRM-1716"]
+  },
+  "TST-4164": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "the split-brain case — a reply AND a terminating parked command: completed yet still awaiting approval",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1715", "PRM-1716"]
+  },
+  "TST-4165": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "a COLLECTED approval — the agent worked around it and finished — is a non-blocking offer, not a wait",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1715", "PRM-1716"]
+  },
+  "TST-4166": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "an input pause with no reply still pauses the run but is not awaiting approval",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1715", "PRM-1717"]
+  },
+  "TST-4167": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "outbound files count as visible output",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1715"]
+  },
+  "TST-4168": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "a whitespace-only reply is not visible output",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1715"]
+  },
+  "TST-4169": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "a mixed pause (input + command) with no output is awaiting approval",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1716"]
+  },
+  "TST-4170": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "an input pause (2FA prompt) never blocks and never marks the session awaiting approval",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1717"]
+  },
+  "TST-4171": {
+    "file": "test/turn-outcome.test.ts",
+    "name": "per-approval blocking: input never blocks; a command blocks only when the turn's approvals block",
+    "runner": "core:turn-outcome",
+    "promises": ["PRM-1717"]
+  },
+  "TST-4172": {
+    "file": "test/execute-approval-provision-retry.test.ts",
+    "name": "an approved command whose computer is not ready yet keeps its one-time approval for the retry",
+    "runner": "core:execute-approval-provision-retry",
+    "promises": ["PRM-1718"]
+  },
+  "TST-4173": {
+    "file": "test/review-gate.test.ts",
+    "name": "an armed computer names the skill on clone and holds a push until its commit is reviewed",
+    "runner": "core:review-gate",
+    "promises": ["PRM-1719"]
+  },
+  "TST-4174": {
+    "file": "test/review-gate.test.ts",
+    "name": "a repository's own hooks still run on an armed computer",
+    "runner": "core:review-gate",
+    "promises": ["PRM-1720"]
+  },
+  "TST-4175": {
+    "file": "test/review-gate.test.ts",
+    "name": "a computer that cannot take the gate fails its install",
+    "runner": "core:review-gate",
+    "promises": ["PRM-1721"]
   }
 }
