@@ -594,12 +594,10 @@ const BRANCHING_STATEMENTS = new Set([
   "do_group",
 ]);
 
-function statementsOf(node: Node, end: "first" | "last"): Node[] {
+function statementsOf(node: Node): Node[] {
   if (node.type === "redirected_statement") return [node.childForFieldName("body")].filter((body) => body !== null);
   if (!GROUPING_STATEMENTS.has(node.type) && !BRANCHING_STATEMENTS.has(node.type)) return [];
-  const statements = node.namedChildren.filter((child) => child !== null && child.type !== "comment");
-  if (node.type === "pipeline") return end === "first" ? statements.slice(0, 1) : statements.slice(-1);
-  return statements;
+  return node.namedChildren.filter((child) => child !== null && child.type !== "comment");
 }
 
 const READS_SHELL = 1;
@@ -644,7 +642,7 @@ function executedPayloads(root: Node): Executed {
     const known = readings.get(node.id);
     if (known !== undefined) return known;
     let found = node.type === "command" ? readingOf(wordsOf(node)) : 0;
-    for (const [i, statement] of statementsOf(node, "first").entries()) {
+    for (const [i, statement] of statementsOf(node).entries()) {
       const leads = i === 0 && !BRANCHING_STATEMENTS.has(node.type);
       found |= leads ? reading(statement) : reading(statement) & ~LEADS_WITH_INTERPRETER;
     }
@@ -672,7 +670,7 @@ function executedPayloads(root: Node): Executed {
       const fresh = readers & ~seen;
       if (!fresh) continue;
       piped.set(node.id, seen | fresh);
-      for (const statement of statementsOf(node, "last").reverse()) stages.push(statement);
+      for (const statement of statementsOf(node).reverse()) stages.push(statement);
       if (node.type !== "command") continue;
       const words = wordsOf(node);
       const payload = literalProducerPayload(words);
@@ -718,9 +716,10 @@ function executedPayloads(root: Node): Executed {
     }
     if (node.type === "pipeline") {
       const stages = node.namedChildren;
-      for (let i = 1; i < stages.length; i++) {
-        const producer = stages[i - 1];
-        if (producer) pipe(producer, reading(stages[i]!));
+      let readers = 0;
+      for (let i = stages.length - 1; i > 0; i--) {
+        readers |= reading(stages[i]!);
+        pipe(stages[i - 1]!, readers);
       }
     }
     const isSubstitution = node.type === "command_substitution" || node.type === "process_substitution";
