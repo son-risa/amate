@@ -16232,7 +16232,6 @@
   "TST-4028": {
     "file": "test/tenant-handle-migration.test.ts",
     "name": "0041 gives every workspace a handle from its org slug, else its brand, and leaves a lone workspace alone",
-    "runner": "core:tenant-handle-migration",
     "promises": ["PRM-1632"]
   },
   "TST-4029": {

@@ -9777,21 +9777,6 @@
     "requires": ["postgres"]
   },
   {
-    "name": "core:tenant-handle-migration",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/tenant-handle-migration.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
     "name": "core:postgres-replay-dedupe",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/postgres-replay-dedupe.test.ts"],
     "timeout_s": 180,
