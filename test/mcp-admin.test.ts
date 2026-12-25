@@ -14,6 +14,7 @@ import { loopbackFetch, startMcpTestServer } from "./support/mcp-test-server.ts"
 import { createMcpToolService } from "../src/mcp/mcp-tool-service.ts";
 import { discoverOAuth, registerPublicClient } from "../src/mcp/oauth-discovery.ts";
 import { errMessage } from "../src/util/errors.ts";
+import { CONNECTOR_HOSTS } from "../src/connectors/oauth.ts";
 import { testMap } from "./support/test-database.ts";
 
 const ADMIN = { "content-type": "application/json", "x-admin-actor": "admin-alice@default-org" };
@@ -43,10 +44,10 @@ test("MCP admin validates and preserves credential scope, without returning secr
       .status,
     400,
   );
-  for (const credentialHost of ["gmail.googleapis.com", "graph.microsoft.com"]) {
+  for (const credentialHost of [...CONNECTOR_HOSTS, "files.slack.com", "github.com"]) {
     const refused = await put({ credentialScope: "per-user", credentialHost });
     assert.equal(refused.status, 400, credentialHost);
-    assert.match(((await refused.json()) as { message: string }).message, /mail stays with its owner/);
+    assert.match(((await refused.json()) as { message: string }).message, /already used by another connector/);
   }
   for (const credentialHost of ["", " accounts.example.com", "accounts.example.com/path", "host@evil", 1]) {
     assert.equal((await put({ credentialScope: "per-user", credentialHost })).status, 400);

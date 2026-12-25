@@ -5,7 +5,7 @@ import { errMessage, reportFailureAs } from "../util/errors.ts";
 import { snippet } from "../util/text.ts";
 import {
   canonicalHost,
-  isPersonalMailHost,
+  isConnectorHost,
   setPublicOAuthClientSource,
   setPublicOAuthClients,
   type PublicOAuthClient,
@@ -390,8 +390,8 @@ export function createMcpToolService(opts: {
     }
     if (canonicalHost(server.credentialHost) === null)
       throw new Error(`MCP server ${server.id} needs a credentialHost written as a lowercase host name`);
-    if (isPersonalMailHost(server.credentialHost))
-      throw new Error(`MCP server ${server.id} cannot use a mail account; mail stays with its owner`);
+    if (isConnectorHost(server.credentialHost))
+      throw new Error(`MCP server ${server.id} cannot use the account of a built-in connector`);
     const token = await opts.userTokens.connectorAccessToken(
       server.credentialHost,
       principalId,

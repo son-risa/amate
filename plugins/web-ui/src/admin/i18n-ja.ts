@@ -1761,8 +1761,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "id は 2〜40 文字で、英小文字・数字・ハイフンだけを使い、英字で始めてください",
   "bearer auth requires bearerToken": "Bearer 認証には bearerToken が要ります",
   "per-user credentials require a credentialHost": "利用者ごとの認証情報には credentialHost が要ります",
-  "a mail account cannot back an MCP server; mail stays with its owner":
-    "メールのアカウントは MCP サーバの認証情報にできません。メールは持ち主本人だけのものです",
   "name, protocol, and baseUrl are required": "name・protocol・baseUrl が要ります",
   "API key is required": "API キーが要ります",
   "Teammate invitations must be made in Admin.": "チームメイトの招待は、管理画面から行ってください。",
