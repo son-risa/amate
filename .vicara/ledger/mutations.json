@@ -42928,5 +42928,29 @@
     "aim": "the move runs while another program is connected",
     "why": "records written meanwhile keep the old id",
     "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "unnamed-tests-past-cap-pass",
+    "file": ".github/workflows/cicd.yml",
+    "find": "              failed=1\n              echo \"Red: $config.json\"",
+    "replace": "              echo \"Red: $config.json\"",
+    "expect_red": ["TST-3879"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1555",
+    "aim": "a count past its cap is printed and the job stays green",
+    "why": "tests nobody tied to a promise pile up again",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "unnamed-upstream-tests-uncounted",
+    "file": ".github/workflows/cicd.yml",
+    "find": "for config in drift drift-upstream; do",
+    "replace": "for config in drift; do",
+    "expect_red": ["TST-3879"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1555",
+    "aim": "only the tests added here are held to a cap",
+    "why": "new upstream tests arrive with neither a promise nor a reason, and CI is green",
+    "by": "hand, 2026-12-25"
   }
 ]

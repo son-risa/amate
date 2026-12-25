@@ -10690,5 +10690,15 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1555": {
+    "name": "CI's layer-gates job counts the tests that no promise names by their title, in every TypeScript and JavaScript test file, also one a promise names as a whole, those from upstream and those added here apart, and fails when either count passes its own cap, also when the change brings in upstream commits; a test given a reason in unbound.json is not counted, and a blank reason fails the job",
+    "ja": "TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
   }
 }

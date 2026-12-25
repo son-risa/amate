@@ -1,7 +1,17 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
@@ -238,4 +248,87 @@ test("code left behind its promise fails layer-gates, and is only listed when th
   assert.equal(bash(`${commit} merge -q --no-edit theirs`), 0);
   assert.equal(judge(listed), 0, "a change that brings in upstream commits");
   assert.equal(judge(crashed), 1, "a tool that crashed on upstream commits");
+});
+
+test("tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here", (t) => {
+  const step = layerGatesStep("Fail when more tests are left without a promise or a reason than their caps allow");
+  assert.deepEqual([step.if, step["continue-on-error"]], [undefined, undefined], "the step can be skipped or ignored");
+  const dir = temporaryDir(t);
+  const repo = join(dir, "repo");
+  const git = (...args: string[]) =>
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "-c",
+        "core.hooksPath=",
+        ...args,
+      ],
+      { cwd: repo, env: inheritedEnv(), encoding: "utf8" },
+    ).trim();
+  execFileSync("git", ["clone", "-q", "--shared", REPO, repo]);
+  symlinkSync(join(REPO, "node_modules"), join(repo, "node_modules"));
+  cpSync(join(REPO, ".generated"), join(repo, ".generated"), { recursive: true });
+  const ours = git("rev-parse", "HEAD");
+  const base = execFileSync("git", ["merge-base", "HEAD", "upstream/main"], { cwd: REPO, encoding: "utf8" }).trim();
+  const links = join(repo, "deploy/layers/amate/six-lists/links");
+  const judge = () => {
+    const run = spawnSync("bash", ["-ec", step.run as string], {
+      cwd: repo,
+      env: { ...inheritedEnv(), RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: join(dir, "summary.md") },
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    const said = run.stdout + run.stderr;
+    return {
+      status: run.status,
+      red: said.match(/(?<=^Red: ).+$/gm),
+      names: said.match(/^\S+::unnamed 0$/gm),
+      said,
+    };
+  };
+  const capIn = (config: string) =>
+    (
+      JSON.parse(readFileSync(join(REPO, "deploy/layers/amate/six-lists/links", config), "utf8")) as {
+        unboundMax: { tests: number };
+      }
+    ).unboundMax.tests;
+  const addPastCap = (file: string, config: string) => {
+    const titles = Array.from({ length: capIn(config) + 1 }, (_, at) => `test("unnamed ${at}", () => {});\n`);
+    appendFileSync(join(repo, file), titles.join(""));
+    git("add", file);
+    git("commit", "-q", "-m", file);
+  };
+
+  git("update-ref", "refs/remotes/upstream/main", base);
+  const asIs = judge();
+  assert.equal(asIs.status, 0, asIs.said.slice(0, 4000));
+
+  const heldWhole = "deploy/layers/amate/test/ci-runs-layer-checks.test.ts";
+  addPastCap(heldWhole, "drift.json");
+  const added = judge();
+  assert.deepEqual([added.status, added.red, added.names], [1, ["drift.json"], [`${heldWhole}::unnamed 0`]]);
+
+  git("checkout", "-q", "--detach", base);
+  addPastCap("test/arrived.test.ts", "drift-upstream.json");
+  git("update-ref", "refs/remotes/upstream/main", "HEAD");
+  git("checkout", "-q", "--detach", ours);
+  git("merge", "-q", "--no-edit", "upstream/main");
+  const arrived = judge();
+  assert.deepEqual(
+    [arrived.status, arrived.red, arrived.names],
+    [1, ["drift-upstream.json"], ["test/arrived.test.ts::unnamed 0"]],
+  );
+
+  writeFileSync(join(links, "unbound.json"), JSON.stringify({ tests: { "test/arrived.test.ts::": "a reason" } }));
+  const excused = judge();
+  assert.equal(excused.status, 0, excused.said.slice(0, 4000));
+
+  writeFileSync(join(links, "unbound.json"), JSON.stringify({ tests: { "test/arrived.test.ts::": " " } }));
+  assert.equal(judge().status, 1, "a blank reason");
 });
