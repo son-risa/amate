@@ -18,15 +18,15 @@
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 9（上流 2、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 31（上流 9、AMATE 22）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 35（上流 13、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 46（上流 7、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 62（上流 17、AMATE 45）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 66（上流 21、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 126（上流 71、AMATE 55）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 127（上流 72、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 21（上流 9、AMATE 12）
 
 ## 要件
@@ -1104,6 +1104,20 @@
     - 検査 TST-3457 `test/render-base.test.ts` `Render base lets a restarted older release rebuild its golden without retiring the newer one`
     - 検査 TST-3458 `test/render-base.test.ts` `Render base waits for the first golden snapshot`
     - 検査 TST-3459 `test/render-base.test.ts` `Render base gives up waiting when no golden snapshot appears`
+  - PRM-1623 共有したスキル・公開アプリ・定期実行・サービスの鍵を指す文字列は、読み戻すと同じ物になり、公開アプリの文字列は deployment: で始まる。ファイルは、前に何も付けない自分の id で指し、決まった始まりのどれも持たない文字列は、ファイルとして読む（上流）—— 変異 4 本
+    - 検査 TST-4013 `test/resource-ref.test.ts` `encode/parse round-trips every kind`
+    - 検査 TST-4014 `test/resource-ref.test.ts` `a file ref encodes to its bare path (no prefix) so pre-ref file grants are byte-identical`
+    - 検査 TST-4015 `test/resource-ref.test.ts` `deploy keeps its historical `deployment:` wire prefix while its kind is `deploy``
+    - 検査 TST-4016 `test/resource-ref.test.ts` `an unprefixed string with a path that resembles a non-file id is still a file ref`
+  - PRM-1627 本体がプレイグラウンド（小さな HTML のページ）を保存すると、保存先の範囲（例えばある人の個人の範囲）が持つ HTML ファイルになり、中身は変わらない（上流）—— 変異 3 本
+    - 検査 TST-4021 `test/playground.test.ts` `playgrounds are stored unchanged as ordinary scoped file artifacts`
+  - PRM-1628 HTML が空白だけのプレイグラウンドは断る。題は、続いた空白を 1 つにし、空白だけなら Playground にし、長すぎれば切って … で終え、壊れた文字の半分を残さない（上流）—— 変異 4 本
+    - 検査 TST-4021 `test/playground.test.ts` `playgrounds are stored unchanged as ordinary scoped file artifacts`
+    - 検査 TST-4022 `test/playground.test.ts` `validation enforces storage limits without parsing or rewriting HTML`
+  - PRM-1629 組織の人で、いまのチームのメンバーであれば、誰が作ったかによらず、チームの物を扱える。いまチームに居ない作った人、チームの外の人、チームの記録が無い配備の人には、チームの物だからという理由では扱わせない（上流）—— 変異 3 本
+    - 検査 TST-4023 `test/team-artifact-manage.test.ts` `a team-owned artifact is managed by the team's current members, not only its creator`
+    - 検査 TST-4024 `test/team-artifact-manage.test.ts` `a team-owned artifact is not manageable by non-members, including a creator who is no longer on the team`
+    - 検査 TST-4025 `test/team-artifact-manage.test.ts` `without a team store, team-owned artifacts stay unmanageable (fails closed)`
   - **REQ-46 ファイル**（上流）
     - 面: `admin-view:files`、`route:GET /v1/admin/files`、`route:GET /v1/admin/files/download`、`route:GET /v1/admin/files/read`、`route:GET /v1/files`、`route:GET /v1/files/:id/content`、`dependency:@aws-sdk/client-s3`、`dependency:@aws-sdk/s3-request-presigner`、`dependency:@codemirror/language`、`dependency:@codemirror/language-data`、`dependency:@codemirror/search`、`dependency:@codemirror/state`、`dependency:@codemirror/view`、`dependency:@lezer/highlight`、`dependency:jszip`、`dependency:officeparser`、`dependency:papaparse`、`identity-header:x-amz-checksum-sha256`、`route:GET /v1/files/by-name/content`、`route:POST /v1/admin/files/upload`、`sweeper:file uploads`、`sweeper:var:blobSweeper`、`tool-action:files.read`、`tool-action:files.share`、`tool-action:files.write`、`tool:attach`、`tool:files`、`web-ui-view:files`
     - PRM-400 画面から上げたファイルは、名前から道の部分を外して上げた人の個人のファイルになり、その人の一覧に出て開け、プロジェクト（共有の会話）に上げたファイルは、その仲間の一覧にも出て開ける（上流）—— 変異 2 本
@@ -1666,6 +1680,15 @@
   - PRM-1587 開発用のサインインの省略を入れているとき、サインインの頁からのサインインは、開発用の人の番号と来た所の住所を付けて、省略した物として監査の記録へ送られる（AMATE）—— 変異 1 本
     - 検査 TST-3942 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass signs in loopback portal requests without OIDC`
     - 検査 TST-3969 `plugins/portal/test/local-auth-bypass.test.ts`
+  - PRM-1624 どの組織にも結ばれていない仕事が、どの組織の仕事かを尋ねると断る。組織に結ばれた仕事は、待っているあいだも、途中で別の組織の仕事を挟んだ後も、その組織に結ばれたままになる（上流）—— 変異 2 本
+    - 検査 TST-4017 `test/tenant-context.test.ts` `withoutTenant leaves work unbound and currentTenant refuses it`
+    - 検査 TST-4018 `test/tenant-context.test.ts` `withTenant binds across awaits and nests`
+  - PRM-1625 仕事を結べる組織の id は、小文字でハイフンの付いた UUID だけ。大文字の id、空の id、ただの語、後ろに空白の付いた id、ハイフンの無い id は断る（上流）—— 変異 2 本
+    - 検査 TST-4019 `test/tenant-context.test.ts` `tenant ids must be lowercase uuids`
+  - PRM-1631 AMATE が起動のときに、どの組織のための配備かを DB に尋ねると、組織がちょうど 1 つのときだけその組織が返り、1 つも無いときと 2 つあるときは、どれも返らない（上流）—— 変異 1 本
+    - 検査 TST-4027 `test/boot-tenant.test.ts` `an unbound non-owner reads the boot tenant only when exactly one tenant exists`
+  - PRM-1632 組織がいくつもある配備では、移行 0041 が、呼び名の無い組織に、組織の slug から、slug が無ければブランド名から呼び名を付け、a〜z の字も数字も残らなければ workspace という呼び名にする。予約済みか使用中の呼び名には番号を足し、長い呼び名は切り、もうある呼び名は変えない。組織が 1 つだけで、ブランド名しか無いときは付けない（上流）—— 変異 0 本
+    - 検査 TST-4028 `test/tenant-handle-migration.test.ts` `0041 gives every workspace a handle from its org slug, else its brand, and leaves a lone workspace alone`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -1979,6 +2002,9 @@
     - 検査 TST-2836 `test/pg-ca-options.test.ts` `an unreadable cert file fails loudly, not as silent no-verify`
     - 検査 TST-2837 `test/pg-ca-options.test.ts` `configured CA trust reaches the Postgres client when the URL specifies SSL settings`
     - 検査 TST-2838 `test/pg-ca-options.test.ts` `configured CA trust preserves the Postgres client certificate and key`
+  - PRM-1637 組織の仕事のあいだに出た監査の記録とエラーの記録は、その組織のものとして残る。どの組織にも結ばれていないときに出たものは、これらの記録に書かず、仕事も止めない（上流）—— 変異 2 本
+    - 検査 TST-4041 `test/record-in-binding.test.ts` `the audit and error bridges record with the bound tenant's token`
+    - 検査 TST-4042 `test/record-in-binding.test.ts` `with no tenant bound the bridges neither throw nor write`
   - **REQ-61 管理者は、誰が・いつ・何をしたかを絞り込んで探し、表計算に書き出せる**（AMATE）
     - 面: `admin-view:audit`、`route:GET /v1/admin/audit`
     - PRM-88 管理者は監査ログを、動いた人・操作の種類・期間で絞れ、絞りは置き換わらず重なる（AMATE）—— 変異 1 本
@@ -2731,6 +2757,8 @@
       - 検査 TST-2900 `test/tenant-sandbox-backend.test.ts` `Superserve uses the tenant's own key, template and prefix, else the deployment key with a tenant prefix`
     - PRM-1463 会社の modalNamePrefix は、その会社の Modal のアプリか環境が配備のものと違うときだけ、sandbox の名前に使う。同じときは、会社ごとの符号の付いた名前になる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-3579 `test/tenant-sandbox-shape.test.ts` `a Modal name prefix without a distinct app or environment still gets the tenant hash`
+    - PRM-1630 いくつもの組織が使う配備では、組織を分けられない e2b の作業場への命令は断り、Sprites・手元・AWS の作業場への命令は動かす。そのような配備では、どの組織にも結ばれていない仕事のためには、手元の作業場を作らない（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4026 `test/sandbox-tenant-separation.test.ts` `on a deployment shared by tenants, backends that cannot keep tenants apart are refused`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
@@ -2784,6 +2812,10 @@
     - PRM-1198 直のアップロードを設定した配備で、DELETE /v1/files/uploads/:id は、U1 の個人の範囲のアップロードに、U1 のチャンネルの範囲の AI の印で来ると 404 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-669 `test/file-upload-routes.test.ts` `shared-scope tokens cannot read, sign, finish or abort the actor's personal uploads`
       - 検査 TST-3210 `test/file-upload-routes.test.ts`
+    - PRM-1621 同じ物への同じ権限を同じ人に渡し直すと、権限の記録は 1 件のままで、最後に渡した人の名が残る（上流）—— 変異 1 本、升 GRD-1
+      - 検査 TST-4011 `test/acl-regrant-attribution.test.ts` `re-granting the same access records the latest granter (Postgres store)`
+    - PRM-1622 ある物の権限の組は、呼んだ側が思っているとおりの組のままのときだけ、まとめて置き換わる。そのあいだに誰かが権限を足していたら、何も変わらない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4012 `test/acl-conditional-replace.test.ts` `conditional grant compensation preserves a newer full-tuple write`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-101 名前を付けた作業場に別の会話をつなげられるのは、名前を付けた人だけ**（上流）
     - PRM-180 名前を付けた作業場に別の会話をつなげられるのは名前を付けた人だけで、ほかの人は断られて名前を付けた人に頼むよう告げられ、無い名前は見つからないと返し、AI の求めの印が無い求めは、一覧を見る・名前を付ける・つなげるのどれも断られる（上流）—— 変異 9 本、升 GRD-1
@@ -2943,6 +2975,20 @@
     - PRM-1553 外から届いた会話の求めが、自分の文に「システムが書いた」という印を付けても、印は外す。求めは受け付け、見せる文はそのまま残す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-3875 `test/turns-body-guard.test.ts`
       - 検査 TST-3876 `test/turns-body-guard.test.ts` `POST /v1/turns drops the core-only systemDisplay mark from an external body`
+    - PRM-1633 署名した求めをもう受けたという記録は、どの AMATE のプロセスからも見える。同じ求めの id は、どのプロセスが見ても 1 度だけ受け、期限の切れた記録が片づけられた後は、また受けられる（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4029 `test/postgres-replay-dedupe.test.ts` `pg replay dedupe: first claim wins; replays lose across sibling/restarted instances`
+      - 検査 TST-4030 `test/postgres-replay-dedupe.test.ts` `pg replay dedupe: expired entries are pruned and don't block claims forever`
+    - PRM-1635 誰がサインインしているかを portal が本体に伝える署名つきの文は、読み戻すと、人の id と名前と、なりすましている管理者がそのまま出る。中身か署名が変えられたもの、別の秘密で署名したもの、期限の切れたもの、人を名指さないもの、形の違うものは断る（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4032 `test/portal-identity.test.ts` `mint → verify roundtrip returns the claims`
+      - 検査 TST-4033 `test/portal-identity.test.ts` `a tampered payload fails verification`
+      - 検査 TST-4034 `test/portal-identity.test.ts` `the wrong secret fails verification`
+      - 検査 TST-4035 `test/portal-identity.test.ts` `an expired token fails verification`
+      - 検査 TST-4036 `test/portal-identity.test.ts` `malformed tokens and missing claims are rejected`
+    - PRM-1636 AMATE のサービスどうしの署名つきの求めは、時刻・メソッド・問い合わせの付いた道・署名するよう渡された文（ふつうは本文）から作った署名を付け、本体も同じ署名を計算する。署名の秘密が無いときは、署名を付けない（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4037 `test/source-auth-sign.test.ts` `canonicalPayload binds method + path + body with newlines`
+      - 検査 TST-4038 `test/source-auth-sign.test.ts` `signRequest matches a hand-rolled v0= HMAC over v0:<ts>:<canonical>`
+      - 検査 TST-4039 `test/source-auth-sign.test.ts` `source-auth.signRequest delegates to the single-sourced HMAC`
+      - 検査 TST-4040 `test/source-auth-sign.test.ts` `signedRequestHeaders: no secret → just the base; secret → x-timestamp + x-signature`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-111 外した人（退職した人など）は、社内の人として扱われない**（上流）
     - PRM-199 外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま（上流）—— 変異 1 本、升 GRD-1
@@ -3480,6 +3526,8 @@
       - 検査 TST-1927 `test/auth-broker-claim.test.ts` `broker sessions cross the production identity gate, but revocation requires the owner`
     - PRM-1377 source の署名が付き portal の名乗りが無い POST /v1/auth/broker/sessions/use は、形の正しい token に 200 を返す（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1927 `test/auth-broker-claim.test.ts` `broker sessions cross the production identity gate, but revocation requires the owner`
+    - PRM-1634 覚えておくサインインは、印そのものでなく印のハッシュで保存し、別の AMATE のプロセスでも使える。使うたびに期限が延びるが、最後の期限は超えず、どちらかの期限が過ぎると使えない。メールを指して取り消すと、そのメールの覚えたサインインは全部終わる（上流）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4031 `test/postgres-broker-sessions.test.ts` `broker sessions persist across instances, expire strictly, and revoke every remembered browser`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-256 Web の画面に出す話す場（チャンネル・グループ）は、その場に今入っている人にだけ出る**（上流）
     - PRM-520 GET /v1/contexts は、非公開チャンネル C2 のメンバーでない bob には personal:bob と公開チャンネル C1 だけを一覧し、alice が Slack で G1 で話したがディレクトリが彼女のメンバーシップを記録していないときは、alice に group:G1 を一覧しない（上流）—— 変異 2 本、升 GRD-1
@@ -3715,6 +3763,8 @@
       - 検査 TST-933 `test/skills-http.test.ts` `skill detail and restore capability calls hide other principals' skills and require identity`
       - 検査 TST-934 `test/skills-http.test.ts` `POST /v1/skills via a capability token authors as the token's own principal (body principalId ignored)`
       - 検査 TST-935 `test/skills-http.test.ts` `PUT /v1/skills/:id via a capability token cannot edit another scope's skill (404)`
+    - PRM-1626 いくつもの組織が使う配備では、ある組織から保存した配備の層のスキルが、別の組織でも、公開済みのスキルとして見つかる。スキルの表に行は増えない（上流）—— 変異 1 本、升 GRD-2
+      - 検査 TST-4020 `test/deployment-layer-tenants.test.ts` `every tenant serves the stored deployment layer's skills without copying them into its own rows`
 
 ## 升 GRD-3 に移した要件
 
