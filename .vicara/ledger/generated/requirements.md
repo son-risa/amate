@@ -22,11 +22,11 @@
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 62（上流 23、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 84（上流 39、AMATE 45）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 98（上流 53、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 30（上流 13、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 41（上流 18、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 134（上流 79、AMATE 55）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 137（上流 82、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 25（上流 13、AMATE 12）
 
 ## 要件
@@ -1873,6 +1873,7 @@
   - PRM-1624 どの組織にも結ばれていない仕事が、どの組織の仕事かを尋ねると断る。組織に結ばれた仕事は、待っているあいだも、途中で別の組織の仕事を挟んだ後も、その組織に結ばれたままになる（上流）—— 変異 2 本
     - 検査 TST-4017 `test/tenant-context.test.ts` `withoutTenant leaves work unbound and currentTenant refuses it`
     - 検査 TST-4018 `test/tenant-context.test.ts` `withTenant binds across awaits and nests`
+    - 検査 TST-4338 `test/request-tenant.test.ts` `work started in the boot tenant stays bound across timers`
   - PRM-1625 仕事を結べる組織の id は、小文字でハイフンの付いた UUID だけ。大文字の id、空の id、ただの語、後ろに空白の付いた id、ハイフンの無い id は断る（上流）—— 変異 2 本
     - 検査 TST-4019 `test/tenant-context.test.ts` `tenant ids must be lowercase uuids`
   - PRM-1631 AMATE が起動のときに、どの組織のための配備かを DB に尋ねると、組織がちょうど 1 つのときだけその組織が返り、1 つも無いときと 2 つあるときは、どれも返らない（上流）—— 変異 1 本
@@ -1905,6 +1906,41 @@
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
   - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流）—— 変異 4 本
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
+  - PRM-1819 AI の印の付いた求めは、印に書かれた組織のために扱う。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織のために扱う（上流）—— 変異 3 本
+    - 検査 TST-4313 `test/request-tenant.test.ts` `a capability token binds the tenant it carries, over the boot tenant`
+    - 検査 TST-4314 `test/request-tenant.test.ts` `a token minted unbound carries no tenant and falls back to the boot tenant`
+  - PRM-1820 本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織が無くても動く道は別。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない（上流）—— 変異 2 本
+    - 検査 TST-4315 `test/request-tenant.test.ts` `without a claim or a single boot tenant the request is refused`
+    - 検査 TST-4316 `test/request-tenant.test.ts` `a tenantless capability token does not borrow tenant from a co-sent portal identity header`
+  - PRM-1821 組織が正しい id の形で書かれていない AI の印は、受け付けない（上流）—— 変異 1 本
+    - 検査 TST-4317 `test/request-tenant.test.ts` `a token with a malformed tenant claim does not verify`
+  - PRM-1822 組織なしで動くと決めた道は、組織の書かれた AI の印が付いた求めでも、どの組織にも結ばずに動く（上流）—— 変異 1 本
+    - 検査 TST-4318 `test/request-tenant.test.ts` `routes marked tenant none run unbound`
+  - PRM-1823 本体は、組織の求めを扱う前に、その組織の設定を読み込む段を呼ぶ（上流）—— 変異 1 本
+    - 検査 TST-4319 `test/request-tenant.test.ts` `the bound tenant's settings load before the route runs`
+  - PRM-1824 起動のときに DB の組織が 1 つだけなら、本体は、組織の書かれていない求めをその組織のために扱う。2 つあれば、そういう求めには 401 を返すが、/healthz と /readyz には 200 を返す（上流）—— 変異 5 本
+    - 検査 TST-4320 `test/request-tenant.test.ts` `an install with one tenant serves requests bound to it, and a server started after a second exists refuses them`
+    - 検査 TST-4321 `test/request-tenant.test.ts` `bindBootTenant records the tenant boot read so bootTenant names it afterwards`
+  - PRM-1825 本体は、外から来た鍵から、それがどの組織の物かを見つける。鍵は、webhook・ループの受け口・OAuth の流れ・分け合った会話・秘密を渡す頁・同意のリンクの id、Slack のワークスペース、アプリの id か名前。見つけた組織のためにその id やアプリを、行の決まりが効くデータベースのログインで読むと、2 つの組織に同じ id の行があっても、その組織の行だけが見える（上流）—— 変異 2 本
+    - 検査 TST-4322 `test/tenant-inbound.test.ts` `resolves each key to its own tenant through the definer functions as the app login`
+    - 検査 TST-4323 `test/tenant-inbound.test.ts` `binds a key's tenant so the other tenant's rows stay invisible`
+  - PRM-1826 webhook・ループの受け口・OAuth の流れ・分け合った会話・秘密を渡す頁・同意のリンクの id は、空のとき、知らない物のとき、2 つの組織が持っているときは、どの組織にも着かない。知らない Slack のワークスペースやアプリも、どの組織にも着かない。知らない id や 2 つの組織が持つ id の webhook への呼び出しは、どの組織の行も見えない所で扱う（上流）—— 変異 2 本
+    - 検査 TST-4324 `test/tenant-inbound.test.ts` `refuses unknown, empty and cross-tenant ambiguous keys`
+    - 検査 TST-4325 `test/tenant-inbound.test.ts` `binds keyed routes and app hosts at ingress, and gives unknown keys a tenant that owns no rows`
+  - PRM-1827 Gmail の受信箱の知らせには、その受信箱を見ている受け口を持つ組織を、全部見つける。知らせのメールアドレスの大文字と小文字は問わない（上流）—— 変異 2 本
+    - 検査 TST-4326 `test/tenant-inbound.test.ts` `finds every tenant watching a Gmail mailbox`
+  - PRM-1831 組織ごとに分けた表を、行の決まりが効くデータベースのログインで使うとき、どの組織にも結ばれていない仕事が行を読むことも足すことも、データベースが断る（上流）—— 変異 2 本
+    - 検査 TST-4332 `test/postgres-tenancy.test.ts` `qm_bound_tenant raises when no tenant is bound and returns the bound one`
+    - 検査 TST-4333 `test/postgres-tenancy.test.ts` `the pool binds the current tenant to each query and transaction in one batch`
+  - PRM-1832 データベースへの問い合わせも、ひとまとまりの書き込みも、その仕事が結ばれた組織のために動く。2 つの組織の問い合わせが同時に走っても同じ。行の決まりが効くデータベースのログインでは、ある組織の仕事は別の組織の行を変えることも消すこともできず、別の組織の行を足すことは断られる（上流）—— 変異 2 本
+    - 検査 TST-4333 `test/postgres-tenancy.test.ts` `the pool binds the current tenant to each query and transaction in one batch`
+  - PRM-1833 ひとまとまりの書き込みが開いているあいだ、その中の仕事は、別の組織にも、組織なしにも切り替えられない。組織なしで開いた物の中では、組織に切り替えられない。失敗して終わった後は、その中で始まった仕事もまた切り替えられる（上流）—— 変異 4 本
+    - 検査 TST-4334 `test/postgres-tenancy.test.ts` `an open transaction refuses work for a different tenant until it has ended`
+  - PRM-1834 2 つの組織に同じ id の人がいるとき、それぞれのブラウザには、自分の組織の会話の動きと、自分の組織で届いた便だけが知らされる（上流）—— 変異 2 本
+    - 検査 TST-4335 `test/web-events-tenants.test.ts` `the same person in two tenants only hears their own tenant's session states and deliveries`
+  - PRM-1835 ループの受け口の知らせは、別の組織のブラウザには届かない。本体に決まった 1 つの組織が無いとき、組織の書かれていない知らせは、だれにも届かない。本体がループを読めないときは、知らせの組織で開いているブラウザに、受け口を読み直すよう伝える（上流）—— 変異 3 本
+    - 検査 TST-4336 `test/web-events-tenants.test.ts` `an inbox event from one tenant never reaches another tenant's browsers`
+    - 検査 TST-4337 `test/web-events-tenants.test.ts` `an inbox event emitted outside any tenant binding is forwarded inside the event's tenant`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -2278,6 +2314,15 @@
     - 検査 TST-4113 `test/postgres-error-log.test.ts` `pg error log pages equal-timestamp records deterministically beyond 200`
   - PRM-1682 外への通信の記録の置き場は、通した物も断った物も、時刻・範囲・相手の名・結果を付けて、データベースに残す。ポート・つないだ先のアドレス・人は、渡されたときに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる（上流）—— 変異 3 本
     - 検査 TST-4114 `test/postgres-egress-audit-sink.test.ts` `pg egress-audit sink: persists firewall decisions, filters by scope/source/since, newest-first`
+  - PRM-1828 外への通信の報告 1 つに、いくつもの組織の記録が入っているとき、どの記録も、そこに書かれた組織の行として残る（上流）—— 変異 1 本
+    - 検査 TST-4327 `test/egress-audit-tenant.test.ts` `egress-audit ingest on a multitenant core saves each record under the tenant it names`
+    - 検査 TST-4328 `test/egress-audit-tenant.test.ts` `each tenant's proxy decisions persist in its own rows`
+  - PRM-1829 本体に決まった 1 つの組織が無いとき、外への通信の記録のうち、組織の書かれていない物、id の形でない物、本体に無い組織の物は残さない。同じ報告のほかの記録は残り、返事には両方の数が載る（上流）—— 変異 4 本
+    - 検査 TST-4329 `test/egress-audit-tenant.test.ts` `egress-audit ingest rejects records with no tenant or a malformed one when the core has several tenants`
+    - 検査 TST-4330 `test/egress-audit-tenant.test.ts` `egress-audit ingest rejects a well-formed tenant id the core does not have`
+    - 検査 TST-4339 `test/tenant-inbound.test.ts` `knows which tenants exist`
+  - PRM-1830 本体に決まった 1 つの組織があるとき、組織の書かれていない外への通信の記録は、その組織の物として残る。本体にある別の組織が書かれた記録は、書かれた組織の物として残る（上流）—— 変異 2 本
+    - 検査 TST-4331 `test/egress-audit-tenant.test.ts` `egress-audit ingest on a single-tenant core files tenantless records under the boot tenant only`
   - **REQ-61 管理者は、誰が・いつ・何をしたかを絞り込んで探し、表計算に書き出せる**（AMATE）
     - 面: `admin-view:audit`、`route:GET /v1/admin/audit`
     - PRM-88 管理者は監査ログを、動いた人・操作の種類・期間で絞れ、絞りは置き換わらず重なる（AMATE）—— 変異 1 本
