@@ -12637,5 +12637,140 @@
     "state": "current",
     "operations": ["A-364", "A-367"],
     "settings": []
+  },
+  "PRM-1753": {
+    "name": "An approval card that core addresses to its owner for lack of a place of its own reaches the owner's direct chat on the web. An owner who is in the directory of a chat app, such as Slack, is also sent it there. Anyone else gets it only on the web",
+    "ja": "出す場所が決まらず、本体が持ち主あてに送る承認のカードは、持ち主の Web の本人だけの会話に届く。Slack のような chat アプリの名簿にいる持ち主には、そちらにも送る。名簿にいない人には Web だけに届く",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1754": {
+    "name": "A message to someone in the directory of a chat app, such as Slack, is sent there only, and gets no copy on the web, unless it is an approval card that core addressed to its owner for lack of a place of its own",
+    "ja": "Slack のような chat アプリの名簿にいる人への便は、そちらにだけ送り、Web には写しを置かない。出す場所が決まらず、本体が持ち主あてに送る承認のカードは別",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1755": {
+    "name": "When several messages to people are queued together, core looks the people up in the directory in one call, makes the direct chats on the web that are needed in one call, and queues the messages in one call",
+    "ja": "人への便をまとめて送るとき、本体は、名簿を引くのも、要る Web の会話を用意するのも、便を並べるのも、それぞれ 1 回の呼び出しで済ませる",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1756": {
+    "name": "AI gets a note of the messages delivered to a person's direct chat: when each came, on whose behalf it was sent and, when it came from a scheduled run, that run's number, title, conversation and firing",
+    "ja": "AI は、人の DM に届いた便の覚え書きを受け取る。それぞれに、届いた時刻と、誰の代わりに送られたかが付く。定期実行から来た便には、その番号・題・会話・どの回かも付く",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1757": {
+    "name": "In AI's note of the messages delivered to a person's direct chat, a message longer than 200 characters is cut to its first 200 with an ellipsis after them, and a shorter one is given whole",
+    "ja": "人の DM に届いた便の覚え書きでは、200 字より長い便は初めの 200 字に切って「…」を付け、短い便はそのまま渡す",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1758": {
+    "name": "AI's note of the messages delivered to a person's direct chat lists at most five of them",
+    "ja": "人の DM に届いた便の覚え書きに並ぶのは、多くても 5 通",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1759": {
+    "name": "AI's note of the messages delivered to a person's direct chat lists only those that came after the time it is asked to start from, which is that of the person's last message. When there are none, AI gets no note",
+    "ja": "人の DM に届いた便の覚え書きに並ぶのは、本人の最後の便の時刻より後に届いたものだけ。1 通も無ければ、覚え書きは渡らない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1760": {
+    "name": "While AI writes a reply, each piece of text is passed on as soon as it comes, with its place in the reply. The empty line between two blocks of text is passed on in the same way, and only once however often a new block is announced",
+    "ja": "AI が返事を書いているあいだ、文は来るたびにすぐ、返事の中での位置と一緒に渡される。文のまとまりの間の空の行も同じように渡され、新しいまとまりの知らせが続けて来ても 1 つしか入らない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1761": {
+    "name": "The text of a reply goes through the database to the other instances of core in parts small enough for the database to carry. Put together by their places, the parts are the same text, with emoji and control characters as they were",
+    "ja": "返事の文は、データベースが運べる大きさに分けて、本体のほかの台へ渡る。位置の順につなぐと、絵文字も制御文字もそのままの、元と同じ文になる",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1762": {
+    "name": "When a reply grows past what core keeps of it while it is written, the earliest part is let go. The places of later pieces still count from the start of the reply, and each piece says from which place on the text is kept",
+    "ja": "書いている途中の返事が、本体の持っておける長さを超えると、古い方から手放す。その後の文の位置は、返事の初めから数えたままで、どこから先の文が残っているかも一緒に渡される",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1763": {
+    "name": "The tool calls and results of a run are those saved in the conversation from the message that started it up to the message that starts the next run. When AI is told to go on with its goal within the run, those that follow count too",
+    "ja": "回の道具の呼び出しと結果として返るのは、会話に残ったもののうち、その回を始めた便から、次の回を始める便の前まで。回の途中で、目標に向けて続けるよう AI に知らせが入っても、その後のものまで入る",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1764": {
+    "name": "The tool calls and results of a run in a direct chat are given to the person whose run it is. Another person gets none",
+    "ja": "DM での回の道具の呼び出しと結果は、その回の本人には返り、ほかの人には 1 つも返らない",
+    "requirement": "REQ-77",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1765": {
+    "name": "Someone who already has a run's tool calls and results up to some point can ask for the later ones only",
+    "ja": "回の道具の呼び出しと結果を途中まで持っている人は、その後のものだけを求められる",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1766": {
+    "name": "When a tool call or a result is saved in the conversation, those who follow the run are told at once that there is something new, before anything else is saved",
+    "ja": "道具の呼び出しや結果が会話に残ると、その回を見ている人に、新しいものがあるとすぐに知らせる。次のものが会話に残るより先に知らせる",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1767": {
+    "name": "What a run did, its tool calls, their results and the points where a block of text began, can be read on any instance of core, each thing once, in the order it was recorded and without that of other runs. The start of a block keeps its phase and its place in the reply",
+    "ja": "回がしたこと（道具の呼び出し、その結果、文のまとまりが始まった所）は、本体のどの台からも、記録した順に 1 つずつ、ほかの回のものを混ぜずに読める。まとまりが始まった所には、その段階と、返事の中での位置が残る",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }

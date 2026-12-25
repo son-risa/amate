@@ -17307,5 +17307,101 @@
     "name": "shared-chat trigger access follows current membership while Slack-group owner access is unchanged",
     "runner": "core:shared-chat-trigger-auth",
     "promises": ["PRM-1750", "PRM-1751", "PRM-1752"]
+  },
+  "TST-4208": {
+    "file": "test/off-chat-delivery.test.ts",
+    "name": "a homed approval card reaches the owner's web DM whichever directory they come from",
+    "runner": "core:off-chat-delivery",
+    "promises": ["PRM-1753"]
+  },
+  "TST-4209": {
+    "file": "test/off-chat-delivery.test.ts",
+    "name": "a card with a native principal route gets no web copy",
+    "runner": "core:off-chat-delivery",
+    "promises": ["PRM-1754", "PRM-1755"]
+  },
+  "TST-4210": {
+    "file": "test/recent-delivery-note.test.ts",
+    "name": "a long delivery is capped at 200 chars with an ellipsis, keeping timestamp and sender",
+    "runner": "core:recent-delivery-note",
+    "promises": ["PRM-1756", "PRM-1757"]
+  },
+  "TST-4211": {
+    "file": "test/recent-delivery-note.test.ts",
+    "name": "a short delivery stays verbatim and includes provenance",
+    "runner": "core:recent-delivery-note",
+    "promises": ["PRM-1756", "PRM-1757"]
+  },
+  "TST-4212": {
+    "file": "test/recent-delivery-note.test.ts",
+    "name": "the note lists at most five deliveries",
+    "runner": "core:recent-delivery-note",
+    "promises": ["PRM-1758"]
+  },
+  "TST-4213": {
+    "file": "test/recent-delivery-note.test.ts",
+    "name": "only deliveries after the user's previous message are listed",
+    "runner": "core:recent-delivery-note",
+    "promises": ["PRM-1759"]
+  },
+  "TST-4214": {
+    "file": "test/run-stream-events.test.ts",
+    "name": "text publications push exact offsets immediately, including block boundaries and the buffer cap",
+    "runner": "core:run-stream-events",
+    "promises": ["PRM-1760", "PRM-1762"]
+  },
+  "TST-4215": {
+    "file": "test/run-stream-events.test.ts",
+    "name": "a boundary near the cap remains complete and later deltas keep absolute offsets",
+    "runner": "core:run-stream-events",
+    "promises": ["PRM-1760", "PRM-1762"]
+  },
+  "TST-4216": {
+    "file": "test/run-stream-events.test.ts",
+    "name": "cross-process text frames stay under Postgres' payload limit and preserve Unicode and offsets",
+    "runner": "core:run-stream-events",
+    "promises": ["PRM-1761"]
+  },
+  "TST-4217": {
+    "file": "test/run-tool-entries.test.ts",
+    "name": "a run's tool entries are read from the session, bounded by its turn and its viewer",
+    "runner": "core:run-tool-entries",
+    "promises": ["PRM-1763", "PRM-1764"]
+  },
+  "TST-4218": {
+    "file": "test/run-tool-entries.test.ts",
+    "name": "a run's tool entries include rounds after a mid-run goal prompt and stop at the next run",
+    "runner": "core:run-tool-entries",
+    "promises": ["PRM-1763", "PRM-1765"]
+  },
+  "TST-4219": {
+    "file": "test/run-tool-entries.test.ts",
+    "name": "each tool entry nudges the run stream once it is durable",
+    "runner": "core:run-tool-entries",
+    "promises": ["PRM-1766"]
+  },
+  "TST-4220": {
+    "file": "test/run-activity-store.test.ts",
+    "name": "append/list preserves arrival order and isolates runs",
+    "runner": "core:run-activity-store",
+    "promises": ["PRM-1767"]
+  },
+  "TST-4221": {
+    "file": "test/run-activity-store.test.ts",
+    "name": "list returns a copy — mutating it can't corrupt the store",
+    "runner": "core:run-activity-store",
+    "promises": ["PRM-1767"]
+  },
+  "TST-4222": {
+    "file": "test/postgres-run-stream.test.ts",
+    "name": "independent worker and API connections replay and push Unicode text over Postgres",
+    "runner": "core:postgres-run-stream",
+    "promises": ["PRM-1761"]
+  },
+  "TST-4223": {
+    "file": "test/postgres-run-activity-store.test.ts",
+    "name": "pg store: activity written by one instance is readable by another, in arrival order",
+    "runner": "core:postgres-run-activity-store",
+    "promises": ["PRM-1767"]
   }
 }
