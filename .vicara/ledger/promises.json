@@ -11602,5 +11602,167 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1638": {
+    "name": "A value that core signs reads back as the same value, and the signed text names the method HS256 and an id worked out from the secret. When the content or the signature was changed, another secret is used to check it, or the text is not in the right form, core reads no value from it and raises no error",
+    "ja": "本体が署名した値は、読み戻すと同じ値になり、署名つきの文には方式 HS256 と、秘密から計算した id が入る。中身か署名が変えられたとき、別の秘密で確かめたとき、形の違う文のときは、本体は値を読み取らず、エラーも起こさない",
+    "requirement": "REQ-110",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1639": {
+    "name": "While core checks with both the new and the old secret, text signed with either of them is read. Once it checks with the new one only, text signed with the old one is not",
+    "ja": "本体が新しい秘密と古い秘密の両方で確かめているあいだは、どちらで署名した文も読める。新しい秘密だけで確かめるようになると、古い秘密で署名した文は読めない",
+    "requirement": "REQ-110",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1640": {
+    "name": "Text signed in the forms used before is still read when the secret is the same: the three-part form with the earlier kind of key id, and the two-part form whose signature is written in hex or base64url",
+    "ja": "前に使っていた形で署名した文も、秘密が同じなら今も読める。前の種類の鍵の id が付いた 3 つに分かれた形と、署名を 16 進か base64url で書いた 2 つに分かれた形の両方",
+    "requirement": "REQ-110",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1641": {
+    "name": "A route's path fits the path of a request only when both have the same number of parts between slashes and the fixed parts are the same. A named part takes exactly one part, with its percent codes decoded, so a slash written as %2F stays inside it. A named part with a broken percent code does not fit, and no error is raised",
+    "ja": "経路の道が求めの道に合うのは、斜線で区切った部分の数が同じで、決まった部分がどれも同じときだけ。名の付いた部分は、ちょうど 1 つの部分を、パーセントの符号を戻して受け取るので、%2F と書いた斜線はその中に残る。名の付いた部分のパーセントの符号が壊れているときは合わず、エラーも起こさない",
+    "requirement": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1642": {
+    "name": "When several routes fit the path and the method of a request, the one listed first is used, and a route with a written path is used only for its own method. A route that decides for itself which requests it takes is used for those. Every route with a written path in core's API list is the one found for its own path",
+    "ja": "求めの道とメソッドに合う経路がいくつもあるときは、先に並んだ経路を使う。道を書いた経路は、自分のメソッドの求めにだけ使う。どの求めを受けるかを自分で決める経路は、その求めに使う。本体の API の一覧にある、道を書いた経路は、どれも自分の道で求めたときに見つかる",
+    "requirement": "REQ-156",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1643": {
+    "name": "On a deployment that does not set the number itself, the number that marks the sandbox settings of a release on Superserve is counted for the whole installation, not for each organization: work for any organization gets the same number for the same release",
+    "ja": "番号を自分で決めていない配備では、Superserve のサンドボックスの設定を版ごとに表す番号は、組織ごとではなく配備の全体で数える。どの組織の仕事でも、同じ版なら同じ番号になる",
+    "requirement": "REQ-43",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1644": {
+    "name": "Fly peers (the ends of the private network link to Fly) are shared out over the whole installation, not for each organization: a peer held by a core process that is not confirmed to have stopped is not given to one that runs in the name of a different organization",
+    "ja": "Fly の peer（Fly への専用の網の端）は、組織ごとではなく配備の全体で分け合う。止まったと確かめられていない本体が持っている peer は、別の組織の名で動く本体には渡さない",
+    "requirement": "REQ-26",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1645": {
+    "name": "The copy of a home folder saved in S3 is kept apart for each organization. A copy that one organization saved is not found by another for the same person, and each reads back its own. Work tied to no organization can neither open nor save one",
+    "ja": "S3 に保存したホームのフォルダの控えは、組織ごとに分けて置く。ある組織が保存した控えは、同じ人の物でも別の組織からは見つからず、それぞれ自分の控えを読み戻す。どの組織にも結ばれていない仕事は、控えを開くことも保存することもできない",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1646": {
+    "name": "A home copy saved before copies were kept apart by organization is opened only by the one organization of a deployment that serves a single one, and only while that organization has no newer copy of the same home folder. A deployment that serves no fixed organization does not open it",
+    "ja": "控えを組織ごとに分ける前に保存したホームの控えは、1 つの組織だけが使う配備の、その組織だけが開ける。それも、同じホームのフォルダの、分けた後の控えがまだ無いあいだだけ。決まった組織の無い配備では開かない",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1647": {
+    "name": "When core picks up waiting items of several organizations at once, the work on each item runs tied to the organization it belongs to. In a table kept by organization, read through a database login that the row rules hold back, that work reads its own organization's row even when two items have the same id, and a read tied to no organization is refused",
+    "ja": "本体がいくつもの組織の待っている物をまとめて拾うとき、それぞれの物の仕事は、その物の組織に結ばれて動く。組織ごとに分けて持つ表を、行の決まりが効くデータベースのログインで読むとき、その仕事は、id が同じ物どうしでも自分の組織の行を読み、どの組織にも結ばれていない読み取りは断られる",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1648": {
+    "name": "When core clears old rows one organization at a time, as it does for its records of requests already handled, it goes once through each organization it serves that has rows and removes that organization's rows older than the limit. The newer rows stay",
+    "ja": "済んだ要求の記録のように、古い行を組織ごとに片づけるとき、本体は、受け持っている組織のうち行のある組織を 1 回ずつ回り、その組織の、期限より古い行を消す。新しい行は残る",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1649": {
+    "name": "The step that loads the rows core picked up together reads once for each organization and hands them on in the order they were picked up, each with its organization. A row that no longer exists is left out",
+    "ja": "本体が拾った行をまとめて読み込む段は、読むのは組織ごとに 1 回で、拾った順に、それぞれの組織を付けて次へ渡す。もう無い行は省く",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1650": {
+    "name": "On an address several organizations share, an app under /d/ is looked up in the organization of the signed-in person. When two organizations use the same app name, each person gets the app of their own, and an app of another organization is not found by its id or by its name",
+    "ja": "いくつもの組織が使う住所では、/d/ の下のアプリは、サインインしている人の組織の中で探す。2 つの組織が同じ名のアプリを持つときは、それぞれ自分の組織のアプリが出て、別の組織のアプリは、id でも名でも見つからない",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1651": {
+    "name": "A sign-in text signed with another secret does not choose the organization for an app under /d/. The app's own organization is used, and a name that two organizations use leads to no app",
+    "ja": "別の秘密で署名したサインインの文は、/d/ の下のアプリの組織を決めない。そのときはアプリ自身の組織を使い、2 つの組織が使っている名では、どのアプリにも着かない",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1652": {
+    "name": "The pass that names an organization for the database is made only by tying work to that organization, and that work gets the same pass when it asks for its own. A pass made in another way is refused, and work tied to no organization has none",
+    "ja": "データベースに組織を伝える通行証は、仕事をその組織に結ぶときにだけ作られ、その仕事が自分の通行証を尋ねると同じ物が返る。別のやり方で作った通行証は断り、どの組織にも結ばれていない仕事には通行証が無い",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1653": {
+    "name": "A database query sent with a pass runs for the organization of the pass, both from work tied to none and from work tied to that same one. Through a database login that the row rules hold back, it sees only that organization in the table of organizations. From work tied to another organization the query is refused",
+    "ja": "通行証を付けたデータベースの問い合わせは、どの組織にも結ばれていない仕事からでも、同じ組織に結ばれた仕事からでも、通行証の組織のために動く。行の決まりが効くデータベースのログインでは、組織の表のうちその組織だけが見える。別の組織に結ばれた仕事からの問い合わせは断る",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1654": {
+    "name": "Listing, adding or removing who is an admin touches only the organization it is asked for, even through a database login that the row rules do not hold back",
+    "ja": "誰が管理者かを並べる・足す・外す操作は、頼まれた組織の分にだけ届く。行の決まりが効かないデータベースのログインを使ったときも同じ",
+    "requirement": "REQ-51",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1655": {
+    "name": "Someone whose sign-in is linked to an email can stop and delete their own scheduled job of a private channel, asking from that channel, while the channel's member list has the email. Once the list has the person under no id or email, because the email was taken off or the link was removed, asking from that channel no longer deletes it. A person outside the channel cannot delete it from there either",
+    "ja": "サインインがメールに結びついている人は、非公開のチャンネルの参加者の一覧にそのメールがあるあいだ、そのチャンネルの会話から頼んで、そこの自分の定期実行を止めたり消したりできる。メールが一覧から外れるか結びつきを外して、一覧にその人の id もメールも無くなった後は、そのチャンネルの会話から頼んでも消えない。チャンネルの外の人が、そのチャンネルの会話から頼んでも消えない",
+    "requirement": "REQ-113",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
