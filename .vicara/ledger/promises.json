@@ -13107,8 +13107,8 @@
     "settings": []
   },
   "PRM-1805": {
-    "name": "When core checks many owners against one person, it finds the same owners as when it checks them one by one, by email or by Slack id. This also holds when the member list has no line under the id that this person came with, but the line of the owner names it",
-    "ja": "本体が多くの持ち主を 1 人の人と照らすときも、メールでも Slack の id でも、1 つずつ照らすときと同じ持ち主を見つける。その人が使っている id の行が名簿に無くても、持ち主の行にその id が載っていれば同じ",
+    "name": "When core checks many owners against one person, it finds the same owners as when it checks them one by one, by email or by Slack id. This also holds when the person came with their Slack id and the owner is written with their email",
+    "ja": "本体が多くの持ち主を 1 人の人と照らすときも、メールでも Slack の id でも、1 つずつ照らすときと同じ持ち主を見つける。その人が Slack の id で来ていて、持ち主がメールで書かれているときも同じ",
     "requirement": "REQ-148",
     "origin": "upstream",
     "state": "current",

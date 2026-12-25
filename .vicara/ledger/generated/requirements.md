@@ -3847,7 +3847,7 @@
       - 検査 TST-4286 `test/person-identity.test.ts` `an email-cased owner passes for the lowercase capability actor`
       - 検査 TST-4287 `test/person-identity.test.ts` `a Slack-id owner resolves through the directory for an email-identity actor`
       - 検査 TST-4288 `test/person-identity.test.ts` `webhooks share the same owner rule`
-    - PRM-1805 本体が多くの持ち主を 1 人の人と照らすときも、メールでも Slack の id でも、1 つずつ照らすときと同じ持ち主を見つける。その人が使っている id の行が名簿に無くても、持ち主の行にその id が載っていれば同じ（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1805 本体が多くの持ち主を 1 人の人と照らすときも、メールでも Slack の id でも、1 つずつ照らすときと同じ持ち主を見つける。その人が Slack の id で来ていて、持ち主がメールで書かれているときも同じ（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4289 `test/person-identity.test.ts` `the list-path matcher agrees with the per-item check, including the roster bridge`
       - 検査 TST-4290 `test/person-identity.test.ts` `matches the actor's own row's ids without further lookups, and never a stranger`
       - 検査 TST-4291 `test/person-identity.test.ts` `an actor id with NO row of its own still bridges through the owner's row`
