@@ -13233,8 +13233,8 @@
     "settings": []
   },
   "PRM-1819": {
-    "name": "On a route that works for an organization, a request that carries AI's token is handled for the organization named in the token, also in a deployment that has one organization of its own. A request whose token names none is handled for that one organization",
-    "ja": "組織のために動く道では、AI の印の付いた求めを、印に書かれた組織のために扱う。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織のために扱う",
+    "name": "On a route that works for an organization and does not find it from a key in the address, a request that carries AI's token is tied to the organization named in the token, also in a deployment that has one organization of its own. When the token names none, the request is tied to that one organization, and the check of the token itself comes after this",
+    "ja": "組織のために動き、住所の中の鍵から組織を見つけるのではない道では、AI の印の付いた求めを、印に書かれた組織に結ぶ。自分の組織が 1 つに決まっている配備でも同じ。印に組織が書かれていなければ、その 1 つの組織に結ぶ。印そのものの確かめは、この後にある",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13242,8 +13242,8 @@
     "settings": []
   },
   "PRM-1820": {
-    "name": "Where core has no single organization of its own, a request gets 401 when nothing in it tells the organization, unless the route works without one. A token of AI that names no organization gets 401 there too, even when a signed-in identity with an organization comes along with it",
-    "ja": "本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織が無くても動く道は別。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない",
+    "name": "Where core has no single organization of its own, a request gets 401 when nothing in it tells the organization. A token of AI that names no organization gets 401 there too, even when a signed-in identity with an organization comes along with it. Neither holds for routes that work without an organization or find it from a key in the address",
+    "ja": "本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない。どちらも、組織が無くても動く道と、住所の中の鍵から組織を見つける道は別",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13260,8 +13260,8 @@
     "settings": []
   },
   "PRM-1822": {
-    "name": "A route that is marked to work without an organization runs for none, even when the request carries a token of AI that names one",
-    "ja": "組織なしで動くと決めた道は、組織の書かれた AI の印が付いた求めでも、どの組織にも結ばずに動く",
+    "name": "A route that is marked to work without an organization starts tied to none, even when the request carries a token of AI that names one",
+    "ja": "組織なしで動くと決めた道は、組織の書かれた AI の印が付いた求めでも、どの組織にも結ばずに始まる",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -13278,8 +13278,8 @@
     "settings": []
   },
   "PRM-1824": {
-    "name": "A core that finds one organization in its database at start handles requests that name none for this organization. When it finds two, such requests get 401 on a route that needs an organization, while /healthz and /readyz still get 200",
-    "ja": "起動のときに DB の組織が 1 つだけなら、本体は、組織の書かれていない求めをその組織のために扱う。2 つあれば、組織の要る道では、そういう求めに 401 を返す。/healthz と /readyz には 200 を返す",
+    "name": "On routes that need an organization and do not find it from a key in the address, a core that finds one organization in its database at start handles requests that carry no token of AI and name no organization for this one. When it finds two, such requests get 401, while /healthz and /readyz still get 200",
+    "ja": "組織が要り、住所の中の鍵から組織を見つけるのではない道で、AI の印が無く組織も書かれていない求めが来たとき、起動のときに DB の組織が 1 つだけだった本体は、その組織のために扱う。2 つあった本体は 401 を返す。/healthz と /readyz には 200 を返す",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
