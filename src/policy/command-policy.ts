@@ -211,7 +211,8 @@ interface Executed {
   code: string[];
   interpreter: string[];
   commands: string[][];
-  pipes: Array<[string[], string[]]>;
+  piped: string[];
+  sweeps: string[];
   substitutedFetches: string[];
 }
 
@@ -276,18 +277,18 @@ function scanCommand(command: string, depth: number, budget: ScanBudget): Comman
     tree.delete();
   }
   for (const line of [base, ...executed.code]) budget.takeOutput(line);
-  const rescans = [
+  const derived = [
     ...executed.scripts,
     ...executed.commands.flatMap((words) => [
       ...environmentProgramPayloads(words),
       ...gitConfigProgramPayloads(words),
       ...awkShellPayloads(words),
     ]),
-  ].flatMap(quotedInsides);
-  budget.takeScripts(rescans.length);
+  ];
+  const rescans = derived.flatMap(quotedInsides);
+  budget.takeScripts(new Set(rescans).size);
   const nested = rescans.map((payload) => scanCommand(payload, depth + 1, budget));
   const scannable = [base, ...executed.code, ...nested.map((scan) => scan.scannable)].join("\n");
-  const piped = fetchToInterpreterEffect(executed.pipes);
   const insideEffects = executed.interpreter.flatMap(
     (code) => scanCommand(code, depth + 1, budget.forEffects()).effects,
   );
@@ -296,12 +297,12 @@ function scanCommand(command: string, depth: number, budget: ScanBudget): Comman
     scannable,
     interpreterCode: [...interpreterCode, ...nested.flatMap((scan) => scan.interpreterCode)],
     effects: [
-      ...commandEffects(executed.commands, executed.pipes),
+      ...commandEffects(executed.commands, executed.sweeps),
       ...executed.substitutedFetches,
-      ...piped,
+      ...executed.piped,
       ...wordSplitEffect(base),
       ...executed.interpreter.flatMap(wordSplitEffect),
-      ...piped.flatMap(wordSplitEffect),
+      ...executed.piped.flatMap(wordSplitEffect),
       ...insideEffects,
       ...nested.flatMap((scan) => scan.effects),
       ...destructiveSqlEffect(scannable, executed.commands),
@@ -542,14 +543,6 @@ function shellInvocation(inner: string[]): { script?: string; readsStdin: boolea
   return { readsStdin: true };
 }
 
-function stdinReader(argv: string[]): "shell" | "code" | undefined {
-  const inner = innermost(argv);
-  const executable = executableName(inner[0] ?? "");
-  if (shellInvocation(inner)?.readsStdin) return "shell";
-  if (sqlClientSpec(inner) || SCRIPT_INTERPRETERS.has(executable) || executable.startsWith("python")) return "code";
-  return undefined;
-}
-
 function shellPayloads(argv: string[]): string[] {
   const chain = wrapperChain(argv);
   const inner = chain.at(-1)!;
@@ -588,33 +581,50 @@ function literalProducerPayload(argv: string[]): string | undefined {
   return [rendered, ...values.slice(valueIndex), args.join(" ")].join("\n");
 }
 
-const WRAPPING_STATEMENTS = new Set(["negated_command", "subshell", "compound_statement", "pipeline", "list"]);
+const GROUPING_STATEMENTS = new Set(["negated_command", "subshell", "compound_statement", "pipeline", "list"]);
+const BRANCHING_STATEMENTS = new Set([
+  "if_statement",
+  "elif_clause",
+  "else_clause",
+  "case_statement",
+  "case_item",
+  "for_statement",
+  "c_style_for_statement",
+  "while_statement",
+  "do_group",
+]);
 
-function commandOf(node: Node | null | undefined, end: "first" | "last" = "first"): Node | undefined {
-  if (node?.type === "command") return node;
-  if (node?.type === "redirected_statement") return commandOf(node.childForFieldName("body"), end);
-  if (!node || !WRAPPING_STATEMENTS.has(node.type)) return undefined;
+function statementsOf(node: Node, end: "first" | "last"): Node[] {
+  if (node.type === "redirected_statement") return [node.childForFieldName("body")].filter((body) => body !== null);
+  if (!GROUPING_STATEMENTS.has(node.type) && !BRANCHING_STATEMENTS.has(node.type)) return [];
   const statements = node.namedChildren.filter((child) => child !== null && child.type !== "comment");
-  return commandOf(end === "first" ? statements[0] : statements.at(-1), end);
+  if (node.type === "pipeline") return end === "first" ? statements.slice(0, 1) : statements.slice(-1);
+  return statements;
 }
 
-function heredocReceivers(statement: Node, redirect: Node): string[][] {
-  const continuation = redirect.namedChildren.filter((child) => child?.type !== "heredoc_body");
-  return [
-    statement.childForFieldName("body"),
-    ...continuation.flatMap((child) => child?.descendantsOfType("command") ?? []),
-  ]
-    .map((receiver) => commandOf(receiver))
-    .filter((command) => command !== undefined)
-    .map(wordsOf);
-}
+const READS_SHELL = 1;
+const READS_CODE = 2;
+const READS_INTERPRETER_CODE = 4;
+const READS_PROGRAM = 8;
+const READS_SCRIPT = 16;
+const REMOVES = 32;
+const LEADS_WITH_INTERPRETER = 64;
 
-function substitutionOwner(node: Node): Node | undefined {
-  for (let at = node.parent; at; at = at.parent) {
-    if (at.type === "command") return at;
-    if (at.type === "redirected_statement") return commandOf(at.childForFieldName("body"));
-  }
-  return undefined;
+function readingOf(words: string[]): number {
+  const inner = innermost(words);
+  const executable = executableName(inner[0] ?? "");
+  const shell = shellInvocation(inner)?.readsStdin === true;
+  const code = sqlClientSpec(inner) || SCRIPT_INTERPRETERS.has(executable) || executable.startsWith("python");
+  const program = readsProgramFromStdin(words);
+  return (
+    (shell ? READS_SHELL : 0) |
+    (code ? READS_CODE : 0) |
+    (scriptInterpreterSpec(executable) ? READS_INTERPRETER_CODE : 0) |
+    (program ? READS_PROGRAM : 0) |
+    (program && !shell ? READS_SCRIPT : 0) |
+    (removalVerb(words) ? REMOVES : 0) |
+    (readsSubstitutedProgram(words) ? LEADS_WITH_INTERPRETER : 0)
+  );
 }
 
 function executedPayloads(root: Node): Executed {
@@ -623,34 +633,73 @@ function executedPayloads(root: Node): Executed {
     code: [],
     interpreter: [],
     commands: [],
-    pipes: [],
+    piped: [],
+    sweeps: [],
     substitutedFetches: [],
   };
   const variables = new Map<string, string>();
-  const runsSubstitution = new Map<number, boolean>();
-  const runsItsSubstitutions = (owner: Node): boolean => {
-    const known = runsSubstitution.get(owner.id) ?? readsSubstitutedProgram(wordsOf(owner));
-    runsSubstitution.set(owner.id, known);
-    return known;
+  const readings = new Map<number, number>();
+  const reading = (node: Node | null): number => {
+    if (!node) return 0;
+    const known = readings.get(node.id);
+    if (known !== undefined) return known;
+    let found = node.type === "command" ? readingOf(wordsOf(node)) : 0;
+    for (const [i, statement] of statementsOf(node, "first").entries()) {
+      const leads = i === 0 && !BRANCHING_STATEMENTS.has(node.type);
+      found |= leads ? reading(statement) : reading(statement) & ~LEADS_WITH_INTERPRETER;
+    }
+    readings.set(node.id, found);
+    return found;
   };
-  const feed = (text: string, readers: string[][], interpreterInput: boolean) => {
-    const kinds = readers.map(stdinReader);
-    if (kinds.includes("shell")) executed.scripts.push(text);
-    else if (kinds.includes("code")) executed.code.push(text);
-    if (interpreterInput && readers.some((reader) => scriptInterpreterSpec(invokedName(reader)))) {
-      executed.interpreter.push(text);
+  const heredocReaders = (statement: Node, redirect: Node): number =>
+    redirect.namedChildren
+      .filter((child) => child?.type !== "heredoc_body")
+      .flatMap((child) => child?.descendantsOfType("command") ?? [])
+      .reduce((readers, command) => readers | reading(command), reading(statement.childForFieldName("body")));
+  const feed = (text: string, readers: number) => {
+    if (readers & READS_SHELL) executed.scripts.push(text);
+    if (readers & READS_CODE) executed.code.push(text);
+  };
+  const feedInterpreter = (text: string, readers: number) => {
+    feed(text, readers);
+    if (readers & READS_INTERPRETER_CODE) executed.interpreter.push(text);
+  };
+  const piped = new Map<number, number>();
+  const pipe = (stage: Node, readers: number) => {
+    const stages = [stage];
+    for (let node = stages.pop(); node; node = stages.pop()) {
+      const seen = piped.get(node.id) ?? 0;
+      const fresh = readers & ~seen;
+      if (!fresh) continue;
+      piped.set(node.id, seen | fresh);
+      for (const statement of statementsOf(node, "last").reverse()) stages.push(statement);
+      if (node.type !== "command") continue;
+      const words = wordsOf(node);
+      const payload = literalProducerPayload(words);
+      const fetched = fetchedProgram(words);
+      if (payload) feed(payload, fresh);
+      if (fetched && fresh & READS_PROGRAM) executed.piped.push(fetched);
+      if (payload && !fetched && fresh & READS_SCRIPT) executed.piped.push(payload);
+      if (fresh & REMOVES && invokedName(words) === "find") executed.sweeps.push(...pathsOf(words).slice(0, 1));
     }
   };
-  const visit = (node: Node) => {
+  const pending = [{ node: root, runsSubstitutions: false, substituted: false }];
+  for (let next = pending.pop(); next; next = pending.pop()) {
+    const { node, runsSubstitutions, substituted } = next;
     if (node.type === "variable_assignment") {
       const value = node.childForFieldName("value");
       const name = node.childForFieldName("name")?.text;
-      if (name && value && bareWord(literal(value))) variables.set(name, literal(value));
+      const words = value ? literal(value).trim() : "";
+      if (name && words && words.split(/\s+/).every(bareWord)) variables.set(name, words);
     }
+    if (node.type === "declaration_command") executed.scripts.push(...environmentProgramPayloads(wordsOf(node)));
     if (node.type === "command") {
       const words = commandWords(node);
       const argv = argvOf(node);
-      executed.commands.push(wordsOf(node));
+      const command = wordsOf(node);
+      executed.commands.push(command);
+      const fetched = substituted ? fetchedProgram(command) : undefined;
+      if (fetched) executed.substitutedFetches.push(fetched);
       executed.interpreter.push(...scriptInterpreterPayloads(argv));
       executed.scripts.push(...shellPayloads(argv));
       executed.code.push(...sqlClientPayloads(innermost(argv)));
@@ -661,34 +710,32 @@ function executedPayloads(root: Node): Executed {
       if (value !== undefined)
         executed.scripts.push([...argv.slice(0, position), value, ...argv.slice(position + 1)].join(" "));
       const herestring = node.namedChildren.find((child) => child?.type === "herestring_redirect")?.lastNamedChild;
-      if (herestring) feed(literal(herestring), [wordsOf(node)], true);
+      if (herestring) feedInterpreter(literal(herestring), reading(node));
     }
     for (const redirect of node.type === "redirected_statement" ? node.childrenForFieldName("redirect") : []) {
       const body = redirect?.namedChildren.find((child) => child?.type === "heredoc_body");
-      if (body) feed(body.text, heredocReceivers(node, redirect!), true);
+      if (body) feedInterpreter(body.text, heredocReaders(node, redirect!));
     }
     if (node.type === "pipeline") {
       const stages = node.namedChildren;
       for (let i = 1; i < stages.length; i++) {
-        const [producer, consumer] = [commandOf(stages[i - 1], "last"), commandOf(stages[i], "first")];
-        if (!producer || !consumer) continue;
-        executed.pipes.push([wordsOf(producer), wordsOf(consumer)]);
-        const payload = literalProducerPayload(wordsOf(producer));
-        if (payload) feed(payload, [wordsOf(consumer)], false);
+        const producer = stages[i - 1];
+        if (producer) pipe(producer, reading(stages[i]!));
       }
     }
-    if (node.type === "command_substitution" || node.type === "process_substitution") {
-      const owner = substitutionOwner(node);
-      if (owner && runsItsSubstitutions(owner)) {
-        for (const inner of node.descendantsOfType("command")) {
-          const fetched = inner ? fetchedProgram(wordsOf(inner)) : undefined;
-          if (fetched) executed.substitutedFetches.push(fetched);
-        }
-      }
+    const isSubstitution = node.type === "command_substitution" || node.type === "process_substitution";
+    const redirected = node.type === "redirected_statement";
+    const body = redirected ? node.childForFieldName("body")?.id : undefined;
+    for (const child of node.children.toReversed()) {
+      if (!child) continue;
+      const runs = redirected && child.id !== body ? LEADS_WITH_INTERPRETER | READS_PROGRAM : LEADS_WITH_INTERPRETER;
+      pending.push({
+        node: child,
+        runsSubstitutions: redirected || node.type === "command" ? (reading(node) & runs) !== 0 : runsSubstitutions,
+        substituted: substituted || (isSubstitution && runsSubstitutions),
+      });
     }
-    for (const child of node.children) if (child) visit(child);
-  };
-  visit(root);
+  }
   return executed;
 }
 
@@ -816,20 +863,6 @@ function fetchedProgram(producer: string[]): string | undefined {
   return ["curl", url, "| sh"].filter(Boolean).join(" ");
 }
 
-function fetchToInterpreterEffect(pipes: ReadonlyArray<[string[], string[]]>): string[] {
-  const effects: string[] = [];
-  for (const [producer, consumer] of pipes) {
-    if (!readsProgramFromStdin(consumer)) continue;
-    const effect = fetchedProgram(producer);
-    if (effect) effects.push(effect);
-    else if (!shellInvocation(innermost(consumer))?.readsStdin) {
-      const payload = literalProducerPayload(producer);
-      if (payload) effects.push(payload);
-    }
-  }
-  return effects;
-}
-
 function readsSubstitutedProgram(words: string[]): boolean {
   const executable = invokedName(words);
   if (["eval", "source", ".", "bash", "sh", "dash", "zsh", "ksh", "fish"].includes(executable)) return true;
@@ -870,14 +903,11 @@ function withinDirectory(file: string, directory: string): boolean {
   return dir.length > 0 && file !== dir && file.startsWith(`${dir}/`);
 }
 
-function treeDeleteEffect(commands: string[][], pipes: ReadonlyArray<[string[], string[]]>): string[] {
+function treeDeleteEffect(commands: string[][], pipedSweeps: readonly string[]): string[] {
   const files: string[] = [];
   const directories: string[] = [];
-  const sweeps: string[] = [];
+  const sweeps = [...pipedSweeps];
   const nested: string[] = [];
-  for (const [producer, consumer] of pipes) {
-    if (removalVerb(consumer) && invokedName(producer) === "find") sweeps.push(...pathsOf(producer).slice(0, 1));
-  }
   for (const words of commands) {
     const verb = removalVerb(words);
     if (verb === "file") files.push(...pathsOf(words));
@@ -899,8 +929,8 @@ function treeDeleteEffect(commands: string[][], pipes: ReadonlyArray<[string[], 
   return effects;
 }
 
-function commandEffects(commands: string[][], pipes: ReadonlyArray<[string[], string[]]>): string[] {
-  const effects = [...treeDeleteEffect(commands, pipes)];
+function commandEffects(commands: string[][], pipedSweeps: readonly string[]): string[] {
+  const effects = [...treeDeleteEffect(commands, pipedSweeps)];
   for (const words of commands) {
     const inner = innermost(words);
     if (executableName(inner[0] ?? "") === "git") effects.push(...forcePushEffect(inner.slice(1)));
@@ -996,25 +1026,49 @@ function environmentProgramPayloads(words: string[]): string[] {
 const PROGRAM_VALUED_GIT_CONFIG =
   /^(core\.(pager|editor|sshCommand|hooksPath|askPass|fsmonitor|gitProxy)|pager\..+|alias\..+|sequence\.editor|diff\.external|diff\..*\.(command|textconv)|filter\..*\.(clean|smudge|process)|merge\..*\.driver|credential\.helper|gpg\.program|init\.templateDir|ssh\.variant|uploadpack\.packObjectsHook)$/i;
 
+const GIT_CONFIG_VALUE_OPTIONS = ["-f", "--file", "--blob", "--type", "--default", "--comment", "--value", "--url"];
+const GIT_CONFIG_READ_OPTIONS = ["--get", "--show-origin", "--unset", "--list"];
+
+function gitConfigWrite(args: string[]): string[] {
+  const words: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === "--") return [...words, ...args.slice(i + 1)];
+    if (GIT_CONFIG_READ_OPTIONS.some((option) => arg.startsWith(option))) return [];
+    if (GIT_CONFIG_VALUE_OPTIONS.includes(arg)) i++;
+    else if (!arg.startsWith("-")) words.push(arg);
+  }
+  return words;
+}
+
+function gitConfigSettings(args: string[]): Array<{ key: string; value: string; named: boolean }> {
+  const settings: Array<{ key: string; value: string; named: boolean }> = [];
+  for (const [i, arg] of args.entries()) {
+    const named = arg === "--config-env" || arg.startsWith("--config-env=");
+    const setting = arg === "-c" || arg === "--config-env" ? args[i + 1] : /^(-c|--config-env=)(.+)$/.exec(arg)?.[2];
+    const pair = /^([^=]+)=([\s\S]*)$/.exec(setting ?? "");
+    if (pair) settings.push({ key: pair[1]!, value: pair[2]!, named });
+  }
+  const subcommand = gitSubcommand(args);
+  if (subcommand?.name === "config") {
+    const written = gitConfigWrite(subcommand.rest);
+    for (const [i, value] of written.slice(1).entries()) settings.push({ key: written[i]!, value, named: false });
+  }
+  return settings;
+}
+
 function gitConfigProgramPayloads(words: string[]): string[] {
   const inner = innermost(words);
   if (executableName(inner[0] ?? "") !== "git") return [];
   const payloads: string[] = [];
-  const args = inner.slice(1);
-  for (const [i, arg] of args.entries()) {
-    const named = arg === "--config-env" || arg.startsWith("--config-env=");
-    const setting = arg === "-c" || arg === "--config-env" ? args[i + 1] : /^(-c|--config-env=)(.+)$/.exec(arg)?.[2];
-    if (setting === undefined) continue;
-    const pair = /^([^=]+)=([\s\S]*)$/.exec(setting);
-    if (!pair) continue;
-    const key = pair[1]!;
+  for (const { key, value, named } of gitConfigSettings(inner.slice(1))) {
     if (GIT_CONFIG_REPLACES_WHAT_RUNS.test(key) || (named && PROGRAM_VALUED_GIT_CONFIG.test(key))) {
       payloads.push(`environment replaces what runs: ${key.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}`);
       continue;
     }
     if (!PROGRAM_VALUED_GIT_CONFIG.test(key)) continue;
-    const value = pair[2]!.replace(/^!/, "");
-    if (value) payloads.push(value);
+    const program = value.replace(/^!/, "");
+    if (program) payloads.push(program);
   }
   return payloads;
 }
