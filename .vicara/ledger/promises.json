@@ -12493,5 +12493,149 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1737": {
+    "name": "Where sharing is not open, a team counts in a turn when the person whose turn it is is on the team, and either everyone in the conversation is on it, as in that person's own direct chat, or the team is set for the room. In a room that the team is set for, it goes on counting for its people when someone who is not on it joins, and it does not count when that someone speaks",
+    "ja": "共有が open でない場でチームが回に効くのは、その回の本人がチームにいて、会話にいる人の全員がチームの人のとき（本人だけの DM もそう）か、その部屋にチームが設定されているとき。チームを設定した部屋では、チームにいない人が加わっても、チームの人の回には効き続け、チームにいない人の回には効かない",
+    "requirement": "REQ-396",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1738": {
+    "name": "Where sharing is open, a team counts in the turns of its people in a room that also has people who are not on it, and not in the turns of those others. A team that is set to stay apart in open sharing counts only where it would count without it",
+    "ja": "共有が open の場では、チームにいない人もいる部屋でも、チームの人の回にはチームが効き、いない人の回には効かない。open でも分けておくと決めたチームは、open でなくても効く場でだけ効く",
+    "requirement": "REQ-396",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1739": {
+    "name": "When more than one team counts in a turn, all of them do, and AI gets a note for the case that two teams provide something with the same name. If exactly one of the teams is set for the room, the note names it and says to use it. If none is, it says to ask which team to use",
+    "ja": "1 つの回に 2 つ以上のチームが効くときは、全部が効き、同じ名の物を 2 つのチームが出しているときのための覚え書きが AI に渡る。そのうちちょうど 1 つが部屋に設定されていれば、覚え書きはそのチームの名を挙げて、それを使えと書く。1 つも設定されていなければ、どのチームのものを使うか尋ねよと書く",
+    "requirement": "REQ-396",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1740": {
+    "name": "In a turn that a team counts in, core marks the people in the conversation who are on the team as its people, and keeps the team marks that the person whose turn it is already had. The others are not marked. A turn that no team counts in is left as it is, and so is a turn from a Slack workspace set up for work with people from outside",
+    "ja": "チームが効く回では、本体は、会話にいる人のうちチームの人にだけ、そのチームの人という印を付け、回の本人がもともと持っていたチームの印は残す。ほかの人には付けない。効くチームが無い回は、そのまま変えない。外の人との仕事用に設定した Slack のワークスペースから来た回も同じ",
+    "requirement": "REQ-396",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1741": {
+    "name": "Someone on a team can read and write what belongs to the team. Someone who is not on it cannot read it",
+    "ja": "チームの人は、チームのものを読み書きできる。チームにいない人は読めない",
+    "requirement": "REQ-396",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1742": {
+    "name": "When the last active owner of a persona is gone, core makes an active admin of the organization an owner of it. The others keep the access they had, and the owner who is gone stays an owner. The audit log gets a row that names the persona and the admin",
+    "ja": "ペルソナの、動いている最後の持ち主がいなくなると、本体は、組織の動いている管理者を持ち主に加える。ほかの人の使える範囲はそのままで、いなくなった持ち主も持ち主のまま残る。監査の記録には、ペルソナと管理者の名の入った 1 行が残る",
+    "requirement": "REQ-339",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1743": {
+    "name": "Before an org admin offboards someone, the preview lists the personas that this would leave without an active owner, each with the admin it would go to, and hands nothing over yet. A persona that has no active owner already is not on the list, and neither is one with another active owner. An admin who is the one leaving is not named, another admin is. Offboarding then makes the named admin an owner",
+    "ja": "組織の管理者（org admin）が人を外す前の下見には、それで動いている持ち主がいなくなるペルソナだけが、渡る先の管理者の名と一緒に並び、まだ何も渡らない。もともと動いている持ち主のいないペルソナと、ほかに動いている持ち主のいるペルソナは並ばない。外れるのが管理者なら、その人ではなく別の管理者の名が出る。外すと、名の出た管理者が持ち主になる",
+    "requirement": "REQ-339",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-505"],
+    "settings": []
+  },
+  "PRM-1744": {
+    "name": "A change of who has access to a persona is refused when the only owner would be the persona itself, a persona that does not exist, a person who has been deactivated, or a channel",
+    "ja": "ペルソナを使える人の変更は、持ち主が、そのペルソナ自身・無いペルソナ・無効にされた人・チャンネルのどれかだけになるなら断る",
+    "requirement": "REQ-339",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-488"],
+    "settings": []
+  },
+  "PRM-1745": {
+    "name": "A persona can be owned by another persona. While that other persona has an active owner, neither is handed to an admin. If its only owner leaves, both are to be handed over. Once the other persona is deleted, the one it owned goes to an admin",
+    "ja": "ペルソナは、別のペルソナを持ち主にできる。持ち主のペルソナに動いている持ち主がいるあいだは、どちらも管理者へは渡らない。その人だけが持ち主で、その人が外れるなら、両方が渡す対象になる。持ち主のペルソナが消えると、持たれていたペルソナは管理者へ渡る",
+    "requirement": "REQ-339",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-486", "A-488"],
+    "settings": []
+  },
+  "PRM-1746": {
+    "name": "In the next turn of a conversation, AI gets what was said in the side chats opened from its replies: the passage each was opened on, and the messages of people and AI with their times, a person's message with who wrote it. The messages that a side chat copied from the conversation, tool results, and the notes and recalled memories that were kept with a message are left out",
+    "ja": "会話の次の回で、AI は、その会話の返事から開いた横の会話で話されたことを受け取る。中身は、開いた箇所と、人と AI の便（時刻つき、人の便には書いた人つき）。横の会話が元の会話から写した便、道具の結果、便に付けて控えてあった覚え書きと思い出した記憶は入れない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1747": {
+    "name": "What was said in a side chat is left out of the conversation it was opened from when any of the people who would see the turn does not take part in the side chat, and once the side chat has been opened as a conversation of its own",
+    "ja": "横の会話で話されたことは、その回を見る人の中に、横の会話に参加していない人が 1 人でもいれば、元の会話には入れない。横の会話が独立した会話として開かれた後も入れない",
+    "requirement": "REQ-77",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1748": {
+    "name": "In a side chat that has not been opened as a conversation of its own, AI can leave a message in the conversation it was opened from, and cannot start a subagent",
+    "ja": "独立した会話として開かれていない横の会話では、AI は、元の会話に便を残せるが、子の AI は始められない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1749": {
+    "name": "All the messages of the side chats reach AI when they fit the limit on size, however many there are. When they do not fit, what AI gets stays within the limit and says that some were left out. Core takes the side chat opened last first, each from its newest message back, and stops at the first message that does not fit",
+    "ja": "横の会話の便は、大きさの上限に収まるなら、何通あっても全部 AI に渡る。収まらないときは、上限の中に収め、省いた便があると知らせる。最後に開いた横の会話から順に、それぞれ新しい便からさかのぼって入れ、初めに収まらない便のところで止める",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1750": {
+    "name": "When people are added to a shared chat or taken out of it, the tokens that AI was given there before stop working and answer 403. A token of the person who was taken out goes on working in that person's own scope and in a Slack group",
+    "ja": "共有の会話に人を加えるか外すと、それより前にそこで AI に渡した印は使えなくなり、403 が返る。外された人の印でも、本人の個人の場のものと Slack のグループのものは、使え続ける",
+    "requirement": "REQ-77",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1751": {
+    "name": "A scheduled run that belongs to someone in a shared chat is deleted the next time it runs after that person was taken out of the chat",
+    "ja": "共有の会話で誰かが持つ定期実行は、その人が会話から外された後、次に動くときに消える",
+    "requirement": "REQ-72",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1752": {
+    "name": "Someone taken out of a shared chat no longer sees the webhook they own there in the list of webhooks, and turning it off answers 404. A webhook they own in a Slack group stays in the list, and they can turn it off",
+    "ja": "共有の会話から外された人には、そこで自分が持つ webhook が一覧に出なくなり、止めようとしても 404 が返る。Slack のグループで持つ webhook は一覧に出続け、止められる",
+    "requirement": "REQ-148",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-364", "A-367"],
+    "settings": []
   }
 }

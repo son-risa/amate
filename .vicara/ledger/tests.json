@@ -17217,5 +17217,95 @@
     "name": "late child signals remain pending behind approval and requestless steers replay once",
     "runner": "core:session-human-replay",
     "promises": ["PRM-1736"]
+  },
+  "TST-4193": {
+    "file": "test/teams.test.ts",
+    "name": "isolated: a member's own DM gets the team",
+    "runner": "core:teams",
+    "promises": ["PRM-1737"]
+  },
+  "TST-4194": {
+    "file": "test/teams.test.ts",
+    "name": "isolated: a room qualifies only while everyone present is on the team",
+    "runner": "core:teams",
+    "promises": ["PRM-1737"]
+  },
+  "TST-4195": {
+    "file": "test/teams.test.ts",
+    "name": "isolated: configured rooms keep the team for members when a non-member joins",
+    "runner": "core:teams",
+    "promises": ["PRM-1737"]
+  },
+  "TST-4196": {
+    "file": "test/teams.test.ts",
+    "name": "open: available wherever a member speaks unless the team opts out",
+    "runner": "core:teams",
+    "promises": ["PRM-1738"]
+  },
+  "TST-4197": {
+    "file": "test/teams.test.ts",
+    "name": "multiple teams all apply; the note names the configured room's team or asks",
+    "runner": "core:teams",
+    "promises": ["PRM-1739"]
+  },
+  "TST-4198": {
+    "file": "test/teams.test.ts",
+    "name": "scopeTeamsToTurn stamps teams only onto members and keeps their existing team ids",
+    "runner": "core:teams",
+    "promises": ["PRM-1740"]
+  },
+  "TST-4199": {
+    "file": "test/teams.test.ts",
+    "name": "scopeTeamsToTurn leaves the turn untouched when no team applies or the turn is external",
+    "runner": "core:teams",
+    "promises": ["PRM-1740"]
+  },
+  "TST-4200": {
+    "file": "test/teams.test.ts",
+    "name": "team scope read and write follow team membership",
+    "runner": "core:teams",
+    "promises": ["PRM-1741"]
+  },
+  "TST-4201": {
+    "file": "test/persona-handover.test.ts",
+    "name": "a persona's last active owner leaving hands it to the default admin, and offboarding names only the handovers it causes",
+    "runner": "core:persona-handover",
+    "promises": ["PRM-1742", "PRM-1743"]
+  },
+  "TST-4202": {
+    "file": "test/persona-handover.test.ts",
+    "name": "offboarding skips a leaving default admin, and a persona with an owner who stays is not handed over",
+    "runner": "core:persona-handover",
+    "promises": ["PRM-1743"]
+  },
+  "TST-4203": {
+    "file": "test/persona-handover.test.ts",
+    "name": "a persona access change that would leave no active owner is refused",
+    "runner": "core:persona-handover",
+    "promises": ["PRM-1744", "PRM-1745"]
+  },
+  "TST-4204": {
+    "file": "test/side-chat-context.test.ts",
+    "name": "side-chat context excludes copied history, tools, footers, private memory, and promoted sessions",
+    "runner": "core:side-chat-context",
+    "promises": ["PRM-1746", "PRM-1747"]
+  },
+  "TST-4205": {
+    "file": "test/side-chat-context.test.ts",
+    "name": "parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn",
+    "runner": "core:side-chat-context",
+    "promises": ["PRM-1746", "PRM-1748"]
+  },
+  "TST-4206": {
+    "file": "test/side-chat-context.test.ts",
+    "name": "side-chat context pages messages and reports exchanges omitted by the model budget",
+    "runner": "core:side-chat-context",
+    "promises": ["PRM-1749"]
+  },
+  "TST-4207": {
+    "file": "test/shared-chat-trigger-auth.test.ts",
+    "name": "shared-chat trigger access follows current membership while Slack-group owner access is unchanged",
+    "runner": "core:shared-chat-trigger-auth",
+    "promises": ["PRM-1750", "PRM-1751", "PRM-1752"]
   }
 }

@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 120（上流 41、AMATE 79）
+- L1 REQ-42 AI と会話する: 区分 15、約束 127（上流 48、AMATE 79）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 11（上流 7、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 18（上流 3、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 5（上流 5、AMATE 0）
@@ -22,7 +22,7 @@
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 53（上流 14、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 79（上流 34、AMATE 45）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 84（上流 39、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 30（上流 13、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 37（上流 14、AMATE 23）
@@ -849,6 +849,13 @@
     - 検査 TST-4188 `test/approvals-session-scope.test.ts` `a parent lists its descendants' approvals without blocking its own replies or disclosing another actor's`
   - PRM-1736 終わった回に届いた人の便は、それから作る回が、会話が承認を待っていると分かるあいだは残り、その回が断られると残らない。AI が別の会話の下で始めた会話では、人の頼みの付いていない便は、その便の文を持つ 1 つの自動の回になる（上流）—— 変異 4 本
     - 検査 TST-4192 `test/session-human-replay.test.ts` `late child signals remain pending behind approval and requestless steers replay once`
+  - PRM-1746 会話の次の回で、AI は、その会話の返事から開いた横の会話で話されたことを受け取る。中身は、開いた箇所と、人と AI の便（時刻つき、人の便には書いた人つき）。横の会話が元の会話から写した便、道具の結果、便に付けて控えてあった覚え書きと思い出した記憶は入れない（上流）—— 変異 8 本
+    - 検査 TST-4204 `test/side-chat-context.test.ts` `side-chat context excludes copied history, tools, footers, private memory, and promoted sessions`
+    - 検査 TST-4205 `test/side-chat-context.test.ts` `parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn`
+  - PRM-1748 独立した会話として開かれていない横の会話では、AI は、元の会話に便を残せるが、子の AI は始められない（上流）—— 変異 2 本
+    - 検査 TST-4205 `test/side-chat-context.test.ts` `parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn`
+  - PRM-1749 横の会話の便は、大きさの上限に収まるなら、何通あっても全部 AI に渡る。収まらないときは、上限の中に収め、省いた便があると知らせる。最後に開いた横の会話から順に、それぞれ新しい便からさかのぼって入れ、初めに収まらない便のところで止める（上流）—— 変異 5 本
+    - 検査 TST-4206 `test/side-chat-context.test.ts` `side-chat context pages messages and reports exchanges omitted by the model budget`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -1031,6 +1038,15 @@
       - 検査 TST-2327 `test/personas.test.ts` `a refused persona call changes nothing: no persona, edit, access, credential or conversation persona`
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2519 `test/personas.test.ts` `a persona's version history answers not found to someone who holds no role on it`
+    - PRM-1742 ペルソナの、動いている最後の持ち主がいなくなると、本体は、組織の動いている管理者を持ち主に加える。ほかの人の使える範囲はそのままで、いなくなった持ち主も持ち主のまま残る。監査の記録には、ペルソナと管理者の名の入った 1 行が残る（上流）—— 変異 4 本
+      - 検査 TST-4201 `test/persona-handover.test.ts` `a persona's last active owner leaving hands it to the default admin, and offboarding names only the handovers it causes`
+    - PRM-1743 組織の管理者（org admin）が人を外す前の下見には、それで動いている持ち主がいなくなるペルソナだけが、渡る先の管理者の名と一緒に並び、まだ何も渡らない。もともと動いている持ち主のいないペルソナと、ほかに動いている持ち主のいるペルソナは並ばない。外れるのが管理者なら、その人ではなく別の管理者の名が出る。外すと、名の出た管理者が持ち主になる（上流）—— 変異 5 本
+      - 検査 TST-4201 `test/persona-handover.test.ts` `a persona's last active owner leaving hands it to the default admin, and offboarding names only the handovers it causes`
+      - 検査 TST-4202 `test/persona-handover.test.ts` `offboarding skips a leaving default admin, and a persona with an owner who stays is not handed over`
+    - PRM-1744 ペルソナを使える人の変更は、持ち主が、そのペルソナ自身・無いペルソナ・無効にされた人・チャンネルのどれかだけになるなら断る（上流）—— 変異 4 本
+      - 検査 TST-4203 `test/persona-handover.test.ts` `a persona access change that would leave no active owner is refused`
+    - PRM-1745 ペルソナは、別のペルソナを持ち主にできる。持ち主のペルソナに動いている持ち主がいるあいだは、どちらも管理者へは渡らない。その人だけが持ち主で、その人が外れるなら、両方が渡す対象になる。持ち主のペルソナが消えると、持たれていたペルソナは管理者へ渡る（上流）—— 変異 3 本
+      - 検査 TST-4203 `test/persona-handover.test.ts` `a persona access change that would leave no active owner is refused`
   - **REQ-349 人が会話の群れを読めるのは、その会話を今見られるあいだだけで、会話を名指さない群れの口は AI の印（capability）の無い求めに答えない**（上流）
     - PRM-852 ポータルの身元でソース署名された GET /v1/sessions/:id/swarm は、会話が alice に見ることを許すあいだは alice に 200 を、会話の閲覧者の確認が彼女を断った後は alice に 403 session access denied を返す（AMATE）—— 変異 1 本
       - 検査 TST-2412 `test/swarm-api.test.ts` `a person reads a conversation's swarm only while the conversation lets them see it, and the bare swarm route needs a capability`
@@ -1946,6 +1962,19 @@
       - 検査 TST-4083 `test/postgres-teams.test.ts` `pg teams: removing a team removes its members and rooms`
     - PRM-1660 team_scopes がオフのあいだ、本体はチームを一覧に出さず、会話にもチームを渡さず、だれもチームにいないと答え、チームのメンバーも名前も返さない。前に保存したチームは、データベースに残る（上流）—— 変異 5 本
       - 検査 TST-4084 `test/postgres-teams.test.ts` `pg teams: the feature flag gates every read`
+    - PRM-1737 共有が open でない場でチームが回に効くのは、その回の本人がチームにいて、会話にいる人の全員がチームの人のとき（本人だけの DM もそう）か、その部屋にチームが設定されているとき。チームを設定した部屋では、チームにいない人が加わっても、チームの人の回には効き続け、チームにいない人の回には効かない（上流）—— 変異 4 本
+      - 検査 TST-4193 `test/teams.test.ts` `isolated: a member's own DM gets the team`
+      - 検査 TST-4194 `test/teams.test.ts` `isolated: a room qualifies only while everyone present is on the team`
+      - 検査 TST-4195 `test/teams.test.ts` `isolated: configured rooms keep the team for members when a non-member joins`
+    - PRM-1738 共有が open の場では、チームにいない人もいる部屋でも、チームの人の回にはチームが効き、いない人の回には効かない。open でも分けておくと決めたチームは、open でなくても効く場でだけ効く（上流）—— 変異 3 本
+      - 検査 TST-4196 `test/teams.test.ts` `open: available wherever a member speaks unless the team opts out`
+    - PRM-1739 1 つの回に 2 つ以上のチームが効くときは、全部が効き、同じ名の物を 2 つのチームが出しているときのための覚え書きが AI に渡る。そのうちちょうど 1 つが部屋に設定されていれば、覚え書きはそのチームの名を挙げて、それを使えと書く。1 つも設定されていなければ、どのチームのものを使うか尋ねよと書く（上流）—— 変異 4 本
+      - 検査 TST-4197 `test/teams.test.ts` `multiple teams all apply; the note names the configured room's team or asks`
+    - PRM-1740 チームが効く回では、本体は、会話にいる人のうちチームの人にだけ、そのチームの人という印を付け、回の本人がもともと持っていたチームの印は残す。ほかの人には付けない。効くチームが無い回は、そのまま変えない。外の人との仕事用に設定した Slack のワークスペースから来た回も同じ（上流）—— 変異 4 本
+      - 検査 TST-4198 `test/teams.test.ts` `scopeTeamsToTurn stamps teams only onto members and keeps their existing team ids`
+      - 検査 TST-4199 `test/teams.test.ts` `scopeTeamsToTurn leaves the turn untouched when no team applies or the turn is external`
+    - PRM-1741 チームの人は、チームのものを読み書きできる。チームにいない人は読めない（上流）—— 変異 2 本
+      - 検査 TST-4200 `test/teams.test.ts` `team scope read and write follow team membership`
   - **REQ-415 名簿の押し込みが運んだ Slack のワークスペースの住所とアプリのアイコンを読み返す**（AMATE）
     - PRM-1226 組織を 1 つに決め、署名の無い source の求めを通す配備で、GET /v1/directory/meta は、名簿の押し込みがまだそれを運んでいないうちは、200 と workspaceUrl null・appIconUrl null を返す。末尾に / のある、https でパスの無いワークスペースの住所とアプリのアイコンの住所を運ぶ名簿の押し込み（POST /v1/directory）の後は、末尾の / を除いたそのワークスペースの住所と、そのアイコンの住所を返す（AMATE）—— 変異 3 本
       - 検査 TST-3256 `test/web-contexts.test.ts` `directory push stores the workspace URL and app icon; /v1/directory/meta serves them`
@@ -2699,6 +2728,8 @@
       - 検査 TST-478 `test/cron-scope-shared.test.ts` `reports the owner as gone when a shared chat's current roster no longer has them`
       - 検査 TST-479 `test/webhook-receiver.test.ts` `fail-closed: a deactivated owner accepts the delivery but runs no turn and disables the webhook`
       - 検査 TST-480 `test/monitor-poller.test.ts` `fire-time authz fails closed: a deactivated owner disarms the watch without running a turn`
+    - PRM-1751 共有の会話で誰かが持つ定期実行は、その人が会話から外された後、次に動くときに消える（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
 - 掛かる業務の節: REQ-17 外部サービスと鍵
   - **REQ-73 外部サービスの鍵を使う頼みは、持ち主だけが決められ、決まるのも期限切れになるのも 1 度だけ**（上流）
     - PRM-112 鍵を使う頼みを認める・断るのは持ち主だけで、決まりは 1 度しか起きない（上流）—— 変異 6 本、升 GRD-1・GRD-2・GRD-4・GRD-5
@@ -2777,6 +2808,10 @@
       - 検査 TST-4152 `test/capability-scope.test.ts` `capability scope checks honor a linked identity's room membership`
     - PRM-1708 同じ確かめで、公開のチャンネルで通っていた組織の中の人は、管理者に停止されると通らなくなる（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-4153 `test/capability-scope.test.ts` `channel capabilities open a public channel to active internal members and honor deactivation`
+    - PRM-1747 横の会話で話されたことは、その回を見る人の中に、横の会話に参加していない人が 1 人でもいれば、元の会話には入れない。横の会話が独立した会話として開かれた後も入れない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4204 `test/side-chat-context.test.ts` `side-chat context excludes copied history, tools, footers, private memory, and promoted sessions`
+    - PRM-1750 共有の会話に人を加えるか外すと、それより前にそこで AI に渡した印は使えなくなり、403 が返る。外された人の印でも、本人の個人の場のものと Slack のグループのものは、使え続ける（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-78 共有した会話の写しには、見せてよい発言と届けた添付だけが載り、見られるのは、写した部分のすべてに参加していた人が作った写しだけ**（上流）
     - PRM-126 会話の共有の写しは、写しを作る人がいまその会話を見られるときだけ作れ（見られない人には 404、audience が internal と external 以外なら 400）、写しは秘密の欄（SECRET・blobKey・createdBy・attachmentIds）を載せず、添付を元と違う番号で返し、作った時点の発言のまま後の発言を入れず、社内向けの写しは、読む人の分からない求めと無効にされた人の求めを 403 で断り、社外向けの道では 404 になり、社外向けの写しは読む人なしで読めて社内向けの道では 404 になり、配達の添付は届いたと確かめた配達のものだけが写しに入り、元の無い添付を指す会話の写しは 409 で断り、写した後に元の添付が消えても写しの添付は attachment として返り、写しを作った人が会話を見られなくなると社外向けの写しは 404 になる（上流）—— 変異 1 本、升 GRD-1
@@ -3667,6 +3702,8 @@
       - 検査 TST-2002 `test/capability-routes.test.ts` `webhook changes require person authority, the right conversation and approval of the exact request`
     - PRM-1484 U1 がチャンネルで作った webhook を、持ち主でないチャンネルのメンバーの U2 は、人の権限つきなら止められる。止めると、U2 の名で持ち主 U1 を書いた webhook_disable の監査の行が残り、U1 に知らせが届く。同じ U2 が入れることと、届けの記録を読むことは断る（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-3618 `test/control-service.test.ts` `a Slack bot's turn can't change a channel cron or webhook it doesn't own, through a write grant or channel membership`
+    - PRM-1752 共有の会話から外された人には、そこで自分が持つ webhook が一覧に出なくなり、止めようとしても 404 が返る。Slack のグループで持つ webhook は一覧に出続け、止められる（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-246 Web の画面から回を見る・回の出来事を読む・待ちの文を直す・取り下げる・合図を送るのは、その回を使える人だけで、ほかの人には無い回として答える**（上流）
     - PRM-494 Web UI を通して、bob が alice の待ち行列にある回の入力を PATCH すると 404 を返し、回は pending のままで、その本文は alice private second のままである（上流、retired）—— 変異 0 本、升 GRD-1
