@@ -7,7 +7,12 @@ import type { SkillPackFetcher } from "../skills/pack-fetcher.ts";
 import { planIngest, importPack, collectSharedBundle, type ImportResult } from "../skills/ingest.ts";
 import { computeBundleHash } from "../skills/skill-bundle-store.ts";
 import { persistedSkillRecordPaths, SKILL_MATERIALIZATION_LOCK } from "../skills/skill-collision.ts";
-import { authorPublishesSkill, sharedSkillRefused, type SkillEditor } from "./artifact-share.ts";
+import {
+  authorPublishesSkill,
+  carriesPersonAuthority,
+  sharedSkillRefused,
+  type SkillEditor,
+} from "./artifact-share.ts";
 import { asScopeAdmin } from "../auth/capability-token.ts";
 import type { Skill } from "../skills/skill-store.ts";
 
@@ -254,16 +259,7 @@ export function createSkillMethods(
   const { canManageSkill, manageableSkills, republishIfShared } = h;
   const managesSkillById = async (skill: Skill, principalId: string, opts?: SkillEditor) =>
     (await canManageSkill(skill, principalId, opts?.botActor === true)) ||
-    asScopeAdmin(
-      h,
-      {
-        actorId: principalId,
-        botActor: opts?.botActor,
-        personAuthority: opts?.personAuthority,
-        scopeId: skill.scopeId,
-      },
-      skill.scopeId,
-    );
+    (carriesPersonAuthority(opts) && asScopeAdmin(h, { ...opts, actorId: principalId }, skill.scopeId));
   return {
     listSkills() {
       return deps.skills.list();

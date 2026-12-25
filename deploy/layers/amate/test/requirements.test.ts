@@ -312,7 +312,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/api-validation.test.ts":
     "上流 bba5fd088b が系の口 POST /v1/grants を消し、本文の崩れた /v1/grants が 400 を返す 1 行も消したので、同じ求めが 404 を返すことを確かめる 1 行を同じ試験に足す（約束 PRM-302 の 404 の句）。PRM-405 が名指す上流の試験は書き換えない",
   "test/share-verb.test.ts":
-    "決め B に合わせ、偽の App に managesGrants を、ACL の組み立てに manages と administers を足し、組織の持ち物の試験を 1 本足す。上流の試験の書き換えは UPSTREAM_TESTS_THE_FORK_REWRITES に名で挙げる 3 本だけ",
+    "決め B に合わせ、偽の App に managesGrants と opensPrivateThings を、ACL の組み立てに manages と administers を足し、組織の持ち物の試験を 1 本足す。上流の試験の書き換えは UPSTREAM_TESTS_THE_FORK_REWRITES に名で挙げる 3 本だけ",
   "test/cron-scheduler.test.ts":
     "fork が TriggerDeps の managesScope を必須にしたので、組み立てに `managesScope: async () => false` の 1 行を足す（persona の発火は従来の未配線と同じく飛ばす）。上流の試験は書き換えない",
   "test/cron-scope-shared.test.ts":
@@ -340,7 +340,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/swarms.test.ts":
     "fork が、会話から抜けた人が群れを失い、群れの名簿の確かめが抜けた変化も捕まえ、抜けた人が作業者の会話に入らず発言もできないことを確かめる試験を同じ file に足す。PRM-277・PRM-278・PRM-279 が名指す上流の試験は書き換えない",
   "test/admin-agent-capability.test.ts":
-    "fork が、他の範囲の記憶を書き換える・ファイルを上げる・人の onboarding を変える・人を初めの状態に戻すのも、読むのと同じく DM の印を要ることを確かめる試験を同じ file に足す。PRM-245・PRM-246・PRM-247 が名指す上流の試験は書き換えない",
+    "The fork adds tests that writing another scope's notebook or files, setting or resetting a person's onboarding, and changing a person's own cron, skill or persona follow the same DM or Open rule as reading. The test PRM-247 names about a cron's answer gains two lines that open the channel before the changes, and the helper that mints a token names the audience it was minted for. No upstream line changes",
   "test/environment-routes.test.ts":
     "fork が、作業場の一覧が求めた人の見える会話だけを返し、作った会話が見えない人には作業場の id を出さないことを確かめる試験を同じ file に足す。非公開のチャンネルはその試験の中で名簿に足し、上流の setup は書き換えない。PRM-180 が名指す上流の試験は書き換えない",
   "test/model-credential-route.test.ts":

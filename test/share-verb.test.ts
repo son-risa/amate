@@ -153,6 +153,7 @@ function fakeApp(state: FakeState): App {
     },
     isOrgAdmin: async (actorId: string) => state.admins.has(actorId),
     administersScope: async (actorId: string) => state.admins.has(actorId),
+    opensPrivateThings: async () => true,
     async resolveRecipient(query: string) {
       return state.recipients[query.toLowerCase()] ?? { kind: "none" };
     },

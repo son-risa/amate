@@ -10179,8 +10179,8 @@
     "settings": []
   },
   "PRM-1482": {
-    "name": "admin-alice, an org admin, administers bob's personal cron by id while carol does not; a bot turn carrying admin-alice's id does not, and admin-alice's capability minted in channel C1 without her person authority does not while the same capability carrying it does",
-    "ja": "組織の管理者の admin-alice は、bob の個人の cron を id で管理でき、carol は管理できない。admin-alice の id を運ぶ bot の回は管理できず、人の権限なしにチャンネル C1 で作った admin-alice の能力は管理できないが、それを運ぶ同じ能力は管理できる",
+    "name": "admin-alice, an org admin, changes bob's personal cron or skill by id from her own DM, and from channel C1 only while it is Open, while carol does not; a room's cron she administers from C1 whether or not it is Open; a bot turn carrying admin-alice's id does not administer bob's cron, and her capability minted in C1 without her person authority administers neither cron",
+    "ja": "組織の管理者の admin-alice は、bob の個人の cron と skill を、自分の DM からは id で変えられ、チャンネル C1 からは C1 が Open のときだけ変えられる。carol は変えられない。部屋の cron は、C1 が Open でなくても C1 から管理できる。admin-alice の id を運ぶ bot の回は bob の cron を管理できず、人の権限なしに C1 で作った admin-alice の能力は、どちらの cron も管理できない",
     "requirement": "REQ-148",
     "origin": "amate",
     "state": "current",

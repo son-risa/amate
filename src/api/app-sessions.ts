@@ -190,6 +190,7 @@ export function createSessionMethods(
   | "belongsToScopes"
   | "isOrgAdmin"
   | "administersScope"
+  | "opensPrivateThings"
   | "canManageArtifactHome"
   | "managesGrants"
   | "artifactGrantPermission"
@@ -1768,6 +1769,8 @@ export function createSessionMethods(
     },
 
     administersScope: h.administersScope,
+
+    opensPrivateThings: h.opensPrivateThings,
 
     canManageArtifactHome(homeScopeId, createdBy, principalId) {
       return principalManagesArtifactHome(homeScopeId, createdBy, principalId);

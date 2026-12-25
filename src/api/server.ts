@@ -30,7 +30,7 @@ import type { Tenant } from "../tenants/context.ts";
 import { inboundKey, withInboundTenant } from "./inbound-tenant.ts";
 import { verifyPortalIdentity, PORTAL_IDENTITY_HEADER, type PortalIdentity } from "../auth/portal-identity.ts";
 import { errMessage } from "../util/errors.ts";
-import { canonicalScopeId, knownScopeId, parseScopeId, scopeId, type ScopeId } from "../types.ts";
+import { canonicalScopeId, knownScopeId, parseScopeId, type ScopeId } from "../types.ts";
 import { canonicalPayload } from "../../plugins/chassis/src/source-auth-sign.ts";
 import { verificationKeys } from "../auth/signed-token.ts";
 import { KEEP_ALIVE_TIMEOUT_MS, destroyIfRequestFailed, logUnansweredCloses } from "../../plugins/chassis/src/http.ts";
@@ -52,6 +52,7 @@ import {
   type Route,
 } from "./routes/route.ts";
 import { apiRoutes, rawRoutes } from "./routes/index.ts";
+import { mayOpenPrivateThings, PRIVATE_THINGS_ELSEWHERE } from "../auth/self-read-audience.ts";
 import { proxyAppSubdomain } from "./routes/apps.ts";
 import { CAPABILITY_HEADER } from "./contract.ts";
 import { carriesPersonAuthority } from "./artifact-share.ts";
@@ -80,15 +81,11 @@ async function capabilityAdminDenied(
     return "admin actions through the agent carry a person's own authority — this turn runs with none (e.g. a bot actor, an external audience, a task a conversation owns, a swarm wake, or a session message whose authorization chain could not be verified). Report this failure where the run delivers instead of finishing silently.";
   }
   if (typeof access.agent === "object") return access.agent.portalOnly;
-  if (access.privateRead && parseScopeId(claims.scopeId).kind !== "personal") {
+  if (access.privateRead) {
     const target =
       access.privateRead === "unless-org-scope" ? (params.scope ?? url.searchParams.get("scope") ?? "") : "";
-    if (
-      parseScopeId(target).kind !== "org" &&
-      (!carriesPersonAuthority(claims) ||
-        (await config.resolveSharingPostureDurable(scopeId("personal", claims.actorId), claims.scopeId)) !== "open")
-    ) {
-      return "this admin call reads or changes a person's private things — ask the agent in a DM or an Open conversation";
+    if (parseScopeId(target).kind !== "org" && !(await mayOpenPrivateThings(claims, config))) {
+      return PRIVATE_THINGS_ELSEWHERE;
     }
   }
   return null;

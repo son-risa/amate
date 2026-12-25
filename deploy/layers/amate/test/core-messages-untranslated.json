@@ -2,6 +2,7 @@
   "admin/artifacts.ts: destination is required; use null to clear",
   "admin/artifacts.ts: destination must be a principal or slack destination with a target and an optional onBehalfOf; its audience follows the target",
   "admin/artifacts.ts: runtime is required; use null to inherit",
+  "admin/common.ts: this admin call reads or changes a person's private things — ask the agent in a DM or an Open conversation",
   "admin/files.ts: blobId required",
   "admin/files.ts: id required",
   "admin/files.ts: staged blob not found",

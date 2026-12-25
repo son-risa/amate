@@ -5,7 +5,7 @@ import { canReconfigureCron } from "../../plugins/chassis/src/cron.ts";
 import type { Destination } from "../types.ts";
 import type { Cron, CronFireLogEntry, CronSchedule, CronScript, Webhook } from "../triggers/types.ts";
 import { cronScriptFrom, scriptTrialRefusal } from "../cron/script.ts";
-import { ADMIN_PRIVATE_READ, selfReadAudience } from "../auth/self-read-audience.ts";
+import { ADMIN_PRIVATE_READ, PRIVATE_THINGS_ELSEWHERE, selfReadAudience } from "../auth/self-read-audience.ts";
 import type { CreateCronInput, CronPatch } from "../cron/cron-store.ts";
 import {
   invalidWebhookFilters,
@@ -489,6 +489,7 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
     capability: CapabilityClaims,
     allowOwnFire = false,
     mayChange: typeof retiresCron = administersCron,
+    worksIn = PRIVATE_THINGS_ELSEWHERE,
   ): Promise<ControlOk<{ cron: Cron; ownFire: boolean }> | ControlErr<"not_found" | "forbidden">> {
     const ownFire = allowOwnFire && capability.threadRef?.startsWith(`cron:${id}:fire:`) === true;
     const allowed = ownFire
@@ -497,21 +498,22 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
     if (!allowed) return { ok: false, code: "not_found", message: `no cron ${id}` };
     const cron = await app.getCron(id);
     if (!cron) return { ok: false, code: "not_found", message: `no cron ${id}` };
-    if (!(await mayChange(app, cron, capability))) return { ok: false, code: "forbidden", message: "not your cron" };
+    if (!(await mayChange(app, cron, capability))) {
+      const elsewhere =
+        (await asOrgAdmin(app, capability)) && (await mayChange(app, cron, { actorId: capability.actorId }));
+      return { ok: false, code: "forbidden", message: elsewhere ? worksIn : "not your cron" };
+    }
     return { ok: true, cron, ownFire };
   }
   async function authorizedCronRun(id: string, capability: CapabilityClaims) {
-    const auth = await authorizedCron(id, capability);
+    const ownerOnly = "Use the cron owner's private conversation for runs and run history.";
+    const auth = await authorizedCron(id, capability, false, administersCron, ownerOnly);
     if (!auth.ok || parseScopeId(auth.cron.ownerScopeId).kind !== "personal") return auth;
     if (
       capability.audienceScopeId !== auth.cron.ownerScopeId ||
       !selfReadAudience(capability, capability.actorId).inOwnPrivate
     )
-      return {
-        ok: false,
-        code: "forbidden",
-        message: "Use the cron owner's private conversation for runs and run history.",
-      } as const;
+      return { ok: false, code: "forbidden", message: ownerOnly } as const;
     return auth;
   }
   async function authorizedWebhook(

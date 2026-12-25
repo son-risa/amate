@@ -19,6 +19,7 @@ const app = {
   managesScope: createCanManageScope({ identity }),
   isOrgAdmin: async (id: string) => id === "admin@x.com",
   samePerson: async (a: string, b: string) => a === b,
+  opensPrivateThings: async () => true,
 };
 
 test("org admins can administer another person's cron but not their private webhook", async () => {

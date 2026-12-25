@@ -96,6 +96,7 @@ function skillEditor(capability: ApiCtx["capability"]): SkillEditor {
   return {
     personAuthority: carriesPersonAuthority(capability),
     botActor: capability.botActor === true,
+    scopeId: capability.scopeId,
   };
 }
 
