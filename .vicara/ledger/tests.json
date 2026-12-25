@@ -15720,7 +15720,7 @@
     "file": "plugins/portal/test/local-auth-bypass.test.ts",
     "name": "local auth bypass signs in loopback portal requests without OIDC",
     "runner": "portal:local-auth-bypass",
-    "promises": ["PRM-1575"]
+    "promises": ["PRM-1575", "PRM-1587"]
   },
   "TST-3943": {
     "file": "plugins/portal/test/local-auth-bypass.test.ts",
@@ -15840,7 +15840,7 @@
     "file": "cli/test/fly-secrets.test.ts",
     "name": "fly secrets push stages nothing when a required secret has no value to prompt for",
     "runner": "cli:fly-secrets",
-    "promises": ["PRM-1584"]
+    "promises": ["PRM-1586"]
   },
   "TST-3963": {
     "file": "cli/test/fly-secrets.test.ts",
@@ -15865,5 +15865,20 @@
     "name": "fly secrets push stays quiet about staging when no machines are running",
     "runner": "cli:fly-secrets",
     "promises": ["PRM-1585"]
+  },
+  "TST-3967": {
+    "file": "cli/test/docker-secrets.test.ts",
+    "runner": "cli:docker-secrets",
+    "promises": ["PRM-1582"]
+  },
+  "TST-3968": {
+    "file": "cli/test/fly-secrets.test.ts",
+    "runner": "cli:fly-secrets",
+    "promises": ["PRM-1586"]
+  },
+  "TST-3969": {
+    "file": "plugins/portal/test/local-auth-bypass.test.ts",
+    "runner": "portal:local-auth-bypass",
+    "promises": ["PRM-1587"]
   }
 }

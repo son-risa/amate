@@ -22,11 +22,11 @@
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 53（上流 8、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
 - L9 REQ-49 Slack で使う: 区分 5、約束 46（上流 7、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 61（上流 17、AMATE 44）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 62（上流 17、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 26（上流 9、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 34（上流 11、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 92（上流 39、AMATE 53）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 93（上流 38、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 21（上流 9、AMATE 12）
 
 ## 要件
@@ -760,7 +760,7 @@
   - PRM-1563 Web で返事が流れているあいだに決められる承認の札は、承認するとすぐに呼び出しが走り、会話を止めていない物だけ。決めた答えを走っている返事に渡したら、その札は消え、ほかの札は残る（上流）—— 変異 2 本
     - 検査 TST-3898 `plugins/web-ui/test/approval-during-run.test.ts` `only cards that run their call on approve stay decidable while a reply streams`
     - 検査 TST-3899 `plugins/web-ui/test/approval-during-run.test.ts` `a decision handed to the live run hides its card instead of leaving it clickable`
-  - PRM-1564 読むだけの Web の会話では、画面は決めた答えの後の返事まで追い、答えを、しまってある頼みの番号で、長さと、毎回新しい鍵を付けて送る。実行できなければ、はっきり失敗にする。頼みがもう無ければ、使えなくなったと伝える。サーバが断ったときと、別の承認を待っているときは、サーバの返した理由を伝え、待っているのに理由が無ければ、別の承認を待っていると伝える。断った頼みに続く「断られた」という返事は失敗にしない。返事を追わずに答えを送るだけの関数は、頼みがもう無くても失敗にせず、「もう無い」と返す（上流）—— 変異 8 本
+  - PRM-1564 読むだけの Web の会話では、鍵の頼みへの答えを除き、画面は決めた答えの後の返事まで追い、答えを、しまってある頼みの番号で、長さと、毎回新しい鍵を付けて送る。実行できなければ、はっきり失敗にする。頼みがもう無ければ、使えなくなったと伝える。サーバが断ったときと、別の承認を待っているときは、サーバの返した理由を伝え、待っているのに理由が無ければ、別の承認を待っていると伝える。断った頼みに続く「断られた」という返事は失敗にしない。返事を追わずに答えを送るだけの関数は、頼みがもう無くても失敗にせず、「もう無い」と返す（上流）—— 変異 8 本
     - 検査 TST-3900 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `an approval decision posts the stored-record endpoint, never a reconstructed turn`
     - 検査 TST-3901 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `each decision gesture mints a fresh key, so a retry after a failure is never deduped away`
     - 検査 TST-3902 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a refused approval resume rejects with the refusal reason`
@@ -1659,10 +1659,13 @@
   - PRM-1465 パートナーチャットから届いた、つないだ会社あての事象は、会社に serving の設定が無い間は 200 で受け、serving が false になると 404 を返す（AMATE）—— 変異 2 本
     - 検査 TST-3582 `test/generic-chat-tenants.test.ts` `routes an account to the workspace its organization is linked to, and posts only for the sender's own`
     - 検査 TST-3603 `test/generic-chat-tenants.test.ts`
-  - PRM-1575 開発用のサインインの省略を入れているとき、同じ機械のブラウザは、身元の確かめ役を通さずに、設定が名指す開発用の人としてサインインする。サインインの頁からのサインインは、省略した物として、来た所の住所と一緒に監査の記録へ送られる。portal が開けない session の cookie が付いた求めは、その人の cookie に入れ替えてから先へ渡す。サインアウトの後は、頁を求めるのでない求めは 401 になり、先へ進まない。サインインの頁を開くと、サインアウトしたことを表す cookie が消える。同じ機械と数えるのは、127. で始まる住所と ::1 と、IPv6 の形で書いた 127. の住所。192.168.1.10 はどちらの形でも数えず、住所が無いときも数えない（上流）—— 変異 3 本
+  - PRM-1575 開発用のサインインの省略を入れているとき、同じ機械のブラウザは、身元の確かめ役を通さずに、設定が名指す開発用の人としてサインインする。portal が開けない session の cookie が付いた求めは、その人の cookie に入れ替えてから先へ渡す。サインアウトの後は、頁を求めるのでない求めは 401 になり、先へ進まない。サインインの頁を開くと、サインアウトしたことを表す cookie が消える。同じ機械と数えるのは、127. で始まる住所と ::1 と、IPv6 の形で書いた 127. の住所。192.168.1.10 はどちらの形でも数えず、住所が無いときも数えない（上流）—— 変異 2 本
     - 検査 TST-3942 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass signs in loopback portal requests without OIDC`
     - 検査 TST-3943 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass only treats loopback client addresses as local`
     - 検査 TST-3944 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass respects logout until explicit login`
+  - PRM-1587 開発用のサインインの省略を入れているとき、サインインの頁からのサインインは、開発用の人の番号と来た所の住所を付けて、省略した物として監査の記録へ送られる（AMATE）—— 変異 1 本
+    - 検査 TST-3942 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass signs in loopback portal requests without OIDC`
+    - 検査 TST-3969 `plugins/portal/test/local-auth-bypass.test.ts`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
@@ -2117,21 +2120,24 @@
     - PRM-1581 Docker での `qm up` は、要る秘密に値が無いあいだは箱を 1 つも起こさず、その秘密を名指す。値に改行が入った秘密も断り、名指す（上流）—— 変異 2 本
       - 検査 TST-3954 `cli/test/docker-secrets.test.ts` `docker up gates missing required secrets before any container starts while Slack setup remains optional`
       - 検査 TST-3955 `cli/test/docker-secrets.test.ts` `a multi-line secret value fails loudly, naming the key (docker --env-file cannot carry newlines)`
-    - PRM-1582 Docker では、環境の DATABASE_URL が空白でも、.env に書いた住所の代わりにはならない。箱には .env の住所が渡り、手元の Postgres は起こさない。どちらも空白なら、手元の Postgres を起こす。空白の住所が箱に渡ることは無い（上流）—— 変異 1 本
+    - PRM-1582 Docker では、環境の DATABASE_URL が空白でも、.env に書いた住所の代わりにはならない。箱には .env の住所が渡り、手元の Postgres は起こさない。どちらも空白なら、手元の Postgres を起こす。空白の住所が箱に渡ることは無い（AMATE）—— 変異 1 本
       - 検査 TST-3956 `cli/test/docker-secrets.test.ts` `a blank DATABASE_URL in the environment does not beat a real one in the env-file`
+      - 検査 TST-3967 `cli/test/docker-secrets.test.ts`
     - PRM-1583 Fly での `qm secrets push` は、core とサンドボックスの両方が使う秘密を、core のアプリに両方の名で置き、サンドボックスだけが使う秘密はサンドボックス用の名でだけ置き、別名は、書いてある別名で置く。署名の秘密は、core を使うプラグインに渡る。core を使わないプラグインには渡さず、すでに持っている core の住所と署名の秘密は外す。Fly へのアプリの公開を使わないときは、そのための鍵も外す。.env の値は環境の値に勝ち、.env の行が空なら環境の値を使う（上流）—— 変異 6 本
       - 検査 TST-3957 `cli/test/fly-secrets.test.ts` `fly secrets push stages a dual-role secret under BOTH names on the core app`
       - 検査 TST-3958 `cli/test/fly-secrets.test.ts` `fly secrets push stages a secretEnv alias under its declared env name on its service's app`
       - 検査 TST-3959 `cli/test/fly-secrets.test.ts` `fly secrets push removes the disabled Fly app publisher token`
       - 検査 TST-3960 `cli/test/fly-secrets.test.ts` `fly secrets push falls back to an ambient secret when the scaffold entry is blank`
-    - PRM-1584 Fly での `qm secrets push` は、署名の鍵が短すぎるとき、要る秘密に値が無く、尋ねる相手もいないとき、同じ名のアプリが設定した Fly の組織の外にあるときは、何も置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない（上流）—— 変異 4 本
+    - PRM-1584 Fly での `qm secrets push` は、署名の鍵が短すぎるとき、同じ名のアプリが設定した Fly の組織の外にあるときは、何も置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない（上流）—— 変異 3 本
       - 検査 TST-3961 `cli/test/fly-secrets.test.ts` `fly secrets push rejects weak signing keys before staging anything`
-      - 検査 TST-3962 `cli/test/fly-secrets.test.ts` `fly secrets push stages nothing when a required secret has no value to prompt for`
       - 検査 TST-3963 `cli/test/fly-secrets.test.ts` `fly secrets push refuses an unmarked pre-existing app`
       - 検査 TST-3964 `cli/test/fly-secrets.test.ts` `fly secrets push refuses a same-named app outside the configured Fly organization`
     - PRM-1585 Fly での `qm secrets push` の後、core の機械が動いていれば、新しい値はまだ使われておらず、`qm up` で効くと知らせる。機械が無ければ知らせない（上流）—— 変異 2 本
       - 検査 TST-3965 `cli/test/fly-secrets.test.ts` `fly secrets push warns that staged secrets are not live when machines are running`
       - 検査 TST-3966 `cli/test/fly-secrets.test.ts` `fly secrets push stays quiet about staging when no machines are running`
+    - PRM-1586 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない（AMATE）—— 変異 1 本
+      - 検査 TST-3962 `cli/test/fly-secrets.test.ts` `fly secrets push stages nothing when a required secret has no value to prompt for`
+      - 検査 TST-3968 `cli/test/fly-secrets.test.ts`
   - **REQ-154 使われ方の計測（画面と AI の使われ方を、PostHog に送って数える）**（上流）
     - 面: `env:WEB_UI_ANALYTICS`
     - PRM-451 利用の分析の鍵がなければ、core は分析を送らない。鍵があれば、app の公開と人の会話の返信の終わりを、決まったイベントのフィールドの横に会社・人・重複排除の印だけを運び、返信や app の文は載せずに報告し、リダイレクトを断り、送信に失敗しても公開や返信を失敗させず、自動化・AI どうし・停止・未完了・抑止された実行、再試行される失敗、実行がまだ続いているあいだの古いリースでの完了には何も送らない（上流、retired）—— 変異 0 本

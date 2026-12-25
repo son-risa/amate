@@ -677,6 +677,9 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 外から届いた会話の求めが、自分の文に「システムが書いた」という印を付けても、印は外す。求めは受け付け、見せる文はそのまま残す | `test/turns-body-guard.test.ts` | outside-turn-keeps-system-mark |
 | サインインの受付は、NODE_ENV の production の前後に空白や改行が付いていても、本番として扱う。そのため、発行元や戻り先の住所が http のままなら、起動を断る | `plugins/auth/test/config.test.ts` | spaced-production-not-production |
 | TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | unnamed-tests-past-cap-pass, unnamed-upstream-tests-uncounted |
+| Docker では、環境の DATABASE_URL が空白でも、.env に書いた住所の代わりにはならない。箱には .env の住所が渡り、手元の Postgres は起こさない。どちらも空白なら、手元の Postgres を起こす。空白の住所が箱に渡ることは無い | `cli/test/docker-secrets.test.ts` | docker-blank-database-wins |
+| 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない | `cli/test/fly-secrets.test.ts` | fly-missing-secret-made-up |
+| 開発用のサインインの省略を入れているとき、サインインの頁からのサインインは、開発用の人の番号と来た所の住所を付けて、省略した物として監査の記録へ送られる | `plugins/portal/test/local-auth-bypass.test.ts` | bypass-sign-in-unlabelled |
 
 ## Tests no promise names
 

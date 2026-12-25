@@ -10937,8 +10937,8 @@
     "settings": []
   },
   "PRM-1564": {
-    "name": "In a web conversation that is only being read, the screen follows a decision to its reply and sends the decision by the id of the stored request, with its duration and with a new key each time. If the decision cannot be carried out it fails visibly. When the request is gone, the message says it is no longer available. When the server refuses or is waiting for another approval, the message is the reason it gave, or, for a wait without a reason, that another approval is waiting. The refusal that follows a declined request is not an error. The function that sends a decision without following it returns a request that is gone as gone and does not fail",
-    "ja": "読むだけの Web の会話では、画面は決めた答えの後の返事まで追い、答えを、しまってある頼みの番号で、長さと、毎回新しい鍵を付けて送る。実行できなければ、はっきり失敗にする。頼みがもう無ければ、使えなくなったと伝える。サーバが断ったときと、別の承認を待っているときは、サーバの返した理由を伝え、待っているのに理由が無ければ、別の承認を待っていると伝える。断った頼みに続く「断られた」という返事は失敗にしない。返事を追わずに答えを送るだけの関数は、頼みがもう無くても失敗にせず、「もう無い」と返す",
+    "name": "In a web conversation that is only being read, the screen follows a decision, other than one on a credential request, to its reply and sends the decision by the id of the stored request, with its duration and with a new key each time. If the decision cannot be carried out it fails visibly. When the request is gone, the message says it is no longer available. When the server refuses or is waiting for another approval, the message is the reason it gave, or, for a wait without a reason, that another approval is waiting. The refusal that follows a declined request is not an error. The function that sends a decision without following it returns a request that is gone as gone and does not fail",
+    "ja": "読むだけの Web の会話では、鍵の頼みへの答えを除き、画面は決めた答えの後の返事まで追い、答えを、しまってある頼みの番号で、長さと、毎回新しい鍵を付けて送る。実行できなければ、はっきり失敗にする。頼みがもう無ければ、使えなくなったと伝える。サーバが断ったときと、別の承認を待っているときは、サーバの返した理由を伝え、待っているのに理由が無ければ、別の承認を待っていると伝える。断った頼みに続く「断られた」という返事は失敗にしない。返事を追わずに答えを送るだけの関数は、頼みがもう無くても失敗にせず、「もう無い」と返す",
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
@@ -10964,7 +10964,7 @@
     "settings": []
   },
   "PRM-1567": {
-    "name": "In a web chat, deciding a request again while its decision is being sent sends nothing more, and its card is gone once the reply continues. When sending fails, the card comes back with the error. A late answer about an earlier decision does not unlock the chat while a newer one is being sent. When every call on a card belongs to the open conversation and runs as soon as it is approved, approving the whole card sends one decision that names them all, one call can be approved on its own, and a conversation that is only being read sends each call separately. Cmd+Enter approves from the body of the page, but not from another field",
+    "name": "In a web chat, deciding a request again while its decision is being sent sends nothing more, and its card is gone once the reply continues. When sending fails, the card comes back with the error. A late answer about an earlier decision does not unlock the chat while a newer one is being sent. When every call on a card belongs to the open conversation and runs as soon as it is approved, approving the whole card sends one decision that names them all. One call can be approved on its own, and a conversation that is only being read sends each call separately. Cmd+Enter approves from the body of the page, but not from another field",
     "ja": "Web の会話では、答えを送っている途中に同じ頼みをもう一度決めても、それ以上は送らない。返事が続き始めれば札は消えている。送るのに失敗したら、札が失敗の文と一緒に戻る。前の答えの遅い返事は、新しい答えを送っている会話の鍵を外さない。札の呼び出しがどれも、開いている会話の物で、承認するとすぐに走る物なら、札をまるごと承認すると、全部の呼び出しを名指す答えを 1 つ送る。1 つだけ承認することもでき、読むだけの会話では 1 つずつ送る。Cmd+Enter は頁の本体から押せば承認になるが、ほかの入力欄からはならない",
     "requirement": "REQ-42",
     "origin": "upstream",
@@ -11036,8 +11036,8 @@
     "settings": []
   },
   "PRM-1575": {
-    "name": "With the development sign-in bypass on, a browser on the same machine is signed in as the development person the settings name, without an identity provider, and a sign-in from the sign-in page is sent to the audit log as a bypass with the address it came from. A session cookie the portal cannot open is replaced by one for that person before the request goes on. After signing out, a request that does not ask for a page answers 401 and goes no further, and opening the sign-in page removes the cookie that says the person signed out. Addresses that start with 127., ::1 and an IPv4 127. address written in IPv6 form count as the same machine; 192.168.1.10, in either form, and a missing address do not",
-    "ja": "開発用のサインインの省略を入れているとき、同じ機械のブラウザは、身元の確かめ役を通さずに、設定が名指す開発用の人としてサインインする。サインインの頁からのサインインは、省略した物として、来た所の住所と一緒に監査の記録へ送られる。portal が開けない session の cookie が付いた求めは、その人の cookie に入れ替えてから先へ渡す。サインアウトの後は、頁を求めるのでない求めは 401 になり、先へ進まない。サインインの頁を開くと、サインアウトしたことを表す cookie が消える。同じ機械と数えるのは、127. で始まる住所と ::1 と、IPv6 の形で書いた 127. の住所。192.168.1.10 はどちらの形でも数えず、住所が無いときも数えない",
+    "name": "With the development sign-in bypass on, a browser on the same machine is signed in as the development person the settings name, without an identity provider. A session cookie the portal cannot open is replaced by one for that person before the request goes on. After signing out, a request that does not ask for a page answers 401 and goes no further, and opening the sign-in page removes the cookie that says the person signed out. Addresses that start with 127., ::1 and an IPv4 127. address written in IPv6 form count as the same machine; 192.168.1.10, in either form, and a missing address do not",
+    "ja": "開発用のサインインの省略を入れているとき、同じ機械のブラウザは、身元の確かめ役を通さずに、設定が名指す開発用の人としてサインインする。portal が開けない session の cookie が付いた求めは、その人の cookie に入れ替えてから先へ渡す。サインアウトの後は、頁を求めるのでない求めは 401 になり、先へ進まない。サインインの頁を開くと、サインアウトしたことを表す cookie が消える。同じ機械と数えるのは、127. で始まる住所と ::1 と、IPv6 の形で書いた 127. の住所。192.168.1.10 はどちらの形でも数えず、住所が無いときも数えない",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -11102,7 +11102,7 @@
     "name": "On Docker, a blank DATABASE_URL in the environment does not replace the address in .env: the containers get that address and no local Postgres is started. When both are blank, a local Postgres is started. A blank address is never handed to a container",
     "ja": "Docker では、環境の DATABASE_URL が空白でも、.env に書いた住所の代わりにはならない。箱には .env の住所が渡り、手元の Postgres は起こさない。どちらも空白なら、手元の Postgres を起こす。空白の住所が箱に渡ることは無い",
     "requirement": "REQ-153",
-    "origin": "upstream",
+    "origin": "amate",
     "state": "current",
     "operations": [],
     "settings": []
@@ -11117,8 +11117,8 @@
     "settings": []
   },
   "PRM-1584": {
-    "name": "`qm secrets push` on Fly stores nothing when a signing key is too short, when a required secret has no value and nobody can be asked for it, or when the app of that name is outside the configured Fly organization. When an app of that name exists in the organization but is not marked as this deployment's, it refuses, says so, and does not store CAPABILITY_SECRET there",
-    "ja": "Fly での `qm secrets push` は、署名の鍵が短すぎるとき、要る秘密に値が無く、尋ねる相手もいないとき、同じ名のアプリが設定した Fly の組織の外にあるときは、何も置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない",
+    "name": "`qm secrets push` on Fly stores nothing when a signing key is too short or when the app of that name is outside the configured Fly organization. When an app of that name exists in the organization but is not marked as this deployment's, it refuses, says so, and does not store CAPABILITY_SECRET there",
+    "ja": "Fly での `qm secrets push` は、署名の鍵が短すぎるとき、同じ名のアプリが設定した Fly の組織の外にあるときは、何も置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -11133,5 +11133,23 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1586": {
+    "name": "When a required secret has no value in .env or the environment and nobody can be asked for it, `qm secrets push` on Fly fails naming that secret, and creates no app and stores no secret",
+    "ja": "要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない",
+    "requirement": "REQ-153",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1587": {
+    "name": "With the development sign-in bypass on, a sign-in from the sign-in page is sent to the audit log with the development person's id, as a bypass, with the address it came from",
+    "ja": "開発用のサインインの省略を入れているとき、サインインの頁からのサインインは、開発用の人の番号と来た所の住所を付けて、省略した物として監査の記録へ送られる",
+    "requirement": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-449"],
+    "settings": ["S-295"]
   }
 }

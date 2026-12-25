@@ -44016,7 +44016,7 @@
     "replace": "reportAuth(req, \"sign_in\", localSession.sub);",
     "expect_red": ["TST-3942"],
     "runner": "portal:local-auth-bypass",
-    "promise": "PRM-1575",
+    "promise": "PRM-1587",
     "aim": "the audit log does not say the sign-in was a bypass",
     "why": "an instance set up wrongly looks like one with real sign-ins",
     "by": "hand, 2026-12-25"
@@ -44376,7 +44376,7 @@
     "replace": "const value = supplied ?? \"x\".repeat(64);",
     "expect_red": ["TST-3962"],
     "runner": "cli:fly-secrets",
-    "promise": "PRM-1584",
+    "promise": "PRM-1586",
     "aim": "a missing secret is stored as a value made up on the spot",
     "why": "the deployment signs with a value anyone can guess",
     "by": "hand, 2026-12-25"
