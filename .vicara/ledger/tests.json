@@ -18188,5 +18188,95 @@
     "name": "selects each tenant's pending swarms with their tenant",
     "runner": "core:tenant-background-loops",
     "promises": ["PRM-1849"]
+  },
+  "TST-4355": {
+    "file": "test/tenant-background-runs.test.ts",
+    "name": "one worker claims both tenants' runs in the same session id and runs each under its own tenant",
+    "runner": "core:tenant-background-runs",
+    "promises": ["PRM-1850"]
+  },
+  "TST-4356": {
+    "file": "test/tenant-background-runs.test.ts",
+    "name": "the reaper requeues one tenant's expired lease under that tenant and leaves the other's run alone",
+    "runner": "core:tenant-background-runs",
+    "promises": ["PRM-1851"]
+  },
+  "TST-4357": {
+    "file": "test/tenant-background-runs.test.ts",
+    "name": "preemption checks each held run for waiting people under that run's own tenant",
+    "runner": "core:tenant-background-runs",
+    "promises": ["PRM-1852"]
+  },
+  "TST-4358": {
+    "file": "test/tenant-background-sweeps.test.ts",
+    "name": "the webhook relay claims each tenant's conversation head and sends and acks it under that tenant",
+    "runner": "core:tenant-background-sweeps",
+    "promises": ["PRM-1853"]
+  },
+  "TST-4359": {
+    "file": "test/tenant-background-sweeps.test.ts",
+    "name": "overaged deliveries are expired across tenants and never handed out",
+    "runner": "core:tenant-background-sweeps",
+    "promises": ["PRM-1854"]
+  },
+  "TST-4360": {
+    "file": "test/tenant-background-sweeps.test.ts",
+    "name": "the run-result sweep recovers each tenant's terminal run under that tenant",
+    "runner": "core:tenant-background-sweeps",
+    "promises": ["PRM-1855"]
+  },
+  "TST-4361": {
+    "file": "test/tenant-background-sweeps.test.ts",
+    "name": "the process reaper reaps each tenant's expired process under that tenant",
+    "runner": "core:tenant-background-sweeps",
+    "promises": ["PRM-1856"]
+  },
+  "TST-4362": {
+    "file": "test/tenant-background-sweeps.test.ts",
+    "name": "job computers are swept each under the tenant that owns the computer record",
+    "runner": "core:tenant-background-sweeps",
+    "promises": ["PRM-1857"]
+  },
+  "TST-4363": {
+    "file": "test/tenant-background-sweeps.test.ts",
+    "name": "expired uploads are settled under their tenant and an orphaned S3 upload is checked against its owner",
+    "runner": "core:tenant-background-sweeps",
+    "promises": ["PRM-1858", "PRM-1859"]
+  },
+  "TST-4364": {
+    "file": "test/tenant-background-sweeps.test.ts",
+    "name": "app keep-warm and idle reaping act on each tenant's apps under that tenant",
+    "runner": "core:tenant-background-sweeps",
+    "promises": ["PRM-1860"]
+  },
+  "TST-4365": {
+    "file": "test/tenant-background-sweeps.test.ts",
+    "name": "modal deep-idle reaping checkpoints each tenant's idle computer under that tenant",
+    "runner": "core:tenant-background-sweeps",
+    "promises": ["PRM-1861"]
+  },
+  "TST-4366": {
+    "file": "test/tenant-background-transcripts.test.ts",
+    "name": "writes each tenant's cron delivery into that tenant's conversation",
+    "runner": "core:tenant-background-transcripts",
+    "promises": ["PRM-1862"]
+  },
+  "TST-4367": {
+    "file": "test/tenant-background-transcripts.test.ts",
+    "name": "a notify from one tenant reaches only that tenant's subscribers, bound to that tenant",
+    "runner": "core:tenant-background-transcripts",
+    "promises": ["PRM-1863"]
+  },
+  "TST-4368": {
+    "file": "test/tenant-background-runs.test.ts",
+    "name": "finished runs are claimed across tenants and each is loaded under its own tenant",
+    "runner": "core:tenant-background-runs",
+    "promises": ["PRM-1647"]
+  },
+  "TST-4369": {
+    "file": "test/tenant-background-runs.test.ts",
+    "name": "orphaned run signals are listed with each run's tenant and handled under it",
+    "runner": "core:tenant-background-runs",
+    "promises": ["PRM-1647"]
   }
 }
