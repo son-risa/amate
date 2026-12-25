@@ -600,7 +600,10 @@ jobs:
               --new-out "$RUNNER_TEMP/$config.md" > "$RUNNER_TEMP/$config.txt" 2>&1 || rc=$?
             cat "$RUNNER_TEMP/$config.txt"
             printf '```text\n%s\n```\n' "$(cat "$RUNNER_TEMP/$config.txt")" >> "$GITHUB_STEP_SUMMARY"
-            [ "$rc" = 0 ] || failed=1
+            if [ "$rc" != 0 ]; then
+              failed=1
+              echo "Red: $config.json"
+            fi
           done
           if [ "$failed" = 1 ]; then
             echo "Tests in the files this change touches that no promise names:"

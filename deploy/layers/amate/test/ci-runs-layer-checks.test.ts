@@ -274,7 +274,13 @@ test("tests left without a promise or a reason fail layer-gates once they pass t
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
     });
-    return { status: run.status, said: run.stdout + run.stderr };
+    const said = run.stdout + run.stderr;
+    return {
+      status: run.status,
+      red: said.match(/(?<=^Red: ).+$/gm),
+      names: said.match(/^test\/.+::unnamed 0$/gm),
+      said,
+    };
   };
   const capIn = (config: string) =>
     (
@@ -291,13 +297,11 @@ test("tests left without a promise or a reason fail layer-gates once they pass t
 
   git("update-ref", "refs/remotes/upstream/main", base);
   const asIs = judge();
-  assert.equal(asIs.status, 0, asIs.said);
+  assert.equal(asIs.status, 0, asIs.said.slice(0, 4000));
 
   addPastCap("test/added-here.test.ts", "drift.json");
   const added = judge();
-  assert.equal(added.status, 1, added.said);
-  assert.match(added.said, /\tdrift\.json\tunboundMax\.tests/);
-  assert.match(added.said, /^test\/added-here\.test\.ts::unnamed 0$/m);
+  assert.deepEqual([added.status, added.red, added.names], [1, ["drift.json"], ["test/added-here.test.ts::unnamed 0"]]);
 
   git("checkout", "-q", "--detach", base);
   addPastCap("test/arrived.test.ts", "drift-upstream.json");
@@ -305,13 +309,14 @@ test("tests left without a promise or a reason fail layer-gates once they pass t
   git("checkout", "-q", "--detach", ours);
   git("merge", "-q", "--no-edit", "upstream/main");
   const arrived = judge();
-  assert.equal(arrived.status, 1, arrived.said);
-  assert.match(arrived.said, /\tdrift-upstream\.json\tunboundMax\.tests/);
-  assert.match(arrived.said, /^test\/arrived\.test\.ts::unnamed 0$/m);
+  assert.deepEqual(
+    [arrived.status, arrived.red, arrived.names],
+    [1, ["drift-upstream.json"], ["test/arrived.test.ts::unnamed 0"]],
+  );
 
   writeFileSync(join(links, "unbound.json"), JSON.stringify({ tests: { "test/arrived.test.ts::": "a reason" } }));
   const excused = judge();
-  assert.equal(excused.status, 0, excused.said);
+  assert.equal(excused.status, 0, excused.said.slice(0, 4000));
 
   writeFileSync(join(links, "unbound.json"), JSON.stringify({ tests: { "test/arrived.test.ts::": " " } }));
   assert.equal(judge().status, 1, "a blank reason");

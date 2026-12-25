@@ -15038,5 +15038,11 @@
     "name": "apply refuses while another client is connected; dry run only warns",
     "runner": "core:migrate-principals",
     "promises": ["PRM-1536"]
+  },
+  "TST-3879": {
+    "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
+    "name": "tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here",
+    "runner": "layer:ci-runs-layer-checks",
+    "promises": ["PRM-1555"]
   }
 }
