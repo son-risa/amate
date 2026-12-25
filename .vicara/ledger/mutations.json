@@ -46266,15 +46266,27 @@
     "by": "hand, 2026-12-25"
   },
   {
-    "id": "left-channel-keeps-job",
+    "id": "off-the-list-keeps-job",
+    "file": "src/api/app-helpers.ts",
+    "find": "capabilityMembership ?? (await rules.canAccessCurrentScope(claims.actorId, claims.scopeId))",
+    "replace": "capabilityMembership ?? true",
+    "expect_red": ["TST-4076"],
+    "runner": "core:postgres-linked-identity-membership",
+    "promise": "PRM-1655",
+    "aim": "someone taken off the member list still acts from the channel",
+    "why": "someone who left still deletes jobs in the channel",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "removed-link-keeps-job",
     "file": "src/api/app-helpers.ts",
     "find": "(capabilityMembership ?? (await",
     "replace": "(capabilityMembership !== undefined || (await",
     "expect_red": ["TST-4076"],
     "runner": "core:postgres-linked-identity-membership",
     "promise": "PRM-1655",
-    "aim": "someone off the member list still acts from the channel",
-    "why": "someone who left still deletes jobs in the channel",
+    "aim": "someone whose link was removed still acts from the channel",
+    "why": "someone who is no longer the same person deletes jobs in the channel",
     "by": "hand, 2026-12-25"
   }
 ]
