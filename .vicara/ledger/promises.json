@@ -11468,8 +11468,8 @@
     "settings": []
   },
   "PRM-1623": {
-    "name": "The text that names a shared skill, published app, scheduled job or service credential reads back as the same resource, and a published app's begins with deployment:. A file is named by its path alone, and a text with none of the known beginnings is read as a file",
-    "ja": "共有したスキル・公開アプリ・定期実行・サービスの鍵を指す文字列は、読み戻すと同じ物になり、公開アプリの文字列は deployment: で始まる。ファイルは道だけで指し、決まった始まりのどれも持たない文字列は、ファイルとして読む",
+    "name": "The text that names a shared skill, published app, scheduled job or service credential reads back as the same resource, and a published app's begins with deployment:. A file is named by its own id with nothing in front, and a text with none of the known beginnings is read as a file",
+    "ja": "共有したスキル・公開アプリ・定期実行・サービスの鍵を指す文字列は、読み戻すと同じ物になり、公開アプリの文字列は deployment: で始まる。ファイルは、前に何も付けない自分の id で指し、決まった始まりのどれも持たない文字列は、ファイルとして読む",
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
@@ -11504,8 +11504,8 @@
     "settings": []
   },
   "PRM-1627": {
-    "name": "A playground, an HTML page the AI makes in a conversation, is saved as an HTML file owned by the person it was made for, with its content unchanged",
-    "ja": "プレイグラウンド（AI が会話の中で作る HTML のページ）は、作ってもらった人の HTML ファイルとして、中身を変えずに保存する",
+    "name": "When core saves a playground, a small HTML page, it becomes an HTML file owned by the scope it is saved for, such as one person's own, with its content unchanged",
+    "ja": "本体がプレイグラウンド（小さな HTML のページ）を保存すると、保存先の範囲（例えばある人の個人の範囲）が持つ HTML ファイルになり、中身は変わらない",
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
@@ -11513,8 +11513,8 @@
     "settings": []
   },
   "PRM-1628": {
-    "name": "A playground with blank HTML is refused. In its title, a run of spaces becomes one, a blank title becomes Playground, and a title that is too long is cut and ends with …, without splitting an emoji",
-    "ja": "HTML が空白だけのプレイグラウンドは断る。題は、続いた空白を 1 つにし、空白だけなら Playground にし、長すぎれば切って … で終え、絵文字を途中で割らない",
+    "name": "A playground with blank HTML is refused. In its title, a run of spaces becomes one, a blank title becomes Playground, and a title that is too long is cut and ends with …, without leaving a broken half of a character",
+    "ja": "HTML が空白だけのプレイグラウンドは断る。題は、続いた空白を 1 つにし、空白だけなら Playground にし、長すぎれば切って … で終え、壊れた文字の半分を残さない",
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
@@ -11522,8 +11522,8 @@
     "settings": []
   },
   "PRM-1629": {
-    "name": "A current member of a team can manage what the team owns, whoever made it. The team gives no such right to a maker who is not on it now, to people outside it, or to anyone on a deployment that keeps no teams",
-    "ja": "いまのチームのメンバーは、誰が作ったかによらず、チームの物を扱える。いまチームに居ない作った人、チームの外の人、チームの記録が無い配備の人には、チームの物だからという理由では扱わせない",
+    "name": "A current member of a team who belongs to the organization can manage what the team owns, whoever made it. The team gives no such right to a maker who is not on it now, to people outside it, or to anyone on a deployment that keeps no teams",
+    "ja": "組織の人で、いまのチームのメンバーであれば、誰が作ったかによらず、チームの物を扱える。いまチームに居ない作った人、チームの外の人、チームの記録が無い配備の人には、チームの物だからという理由では扱わせない",
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
@@ -11531,8 +11531,8 @@
     "settings": []
   },
   "PRM-1630": {
-    "name": "On a deployment that serves several organizations, a command for a sandbox on e2b, which does not keep organizations apart, is refused, while commands for Sprites, local and AWS sandboxes run. A local sandbox is not made for work tied to no organization",
-    "ja": "いくつもの組織が使う配備では、組織を分けられない e2b の作業場への命令は断り、Sprites・手元・AWS の作業場への命令は動かす。どの組織にも結ばれていない仕事のためには、手元の作業場を作らない",
+    "name": "On a deployment that serves several organizations, a command for a sandbox on e2b, which does not keep organizations apart, is refused, while commands for Sprites, local and AWS sandboxes run. On such a deployment, a local sandbox is not made for work tied to no organization",
+    "ja": "いくつもの組織が使う配備では、組織を分けられない e2b の作業場への命令は断り、Sprites・手元・AWS の作業場への命令は動かす。そのような配備では、どの組織にも結ばれていない仕事のためには、手元の作業場を作らない",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -11549,8 +11549,8 @@
     "settings": []
   },
   "PRM-1632": {
-    "name": "On a deployment with several organizations, migration 0041 gives each one without a handle a handle made from its org slug, or from its brand name when it has no slug, or workspace when it has neither. A handle that is reserved or taken gets a number, a long one is cut, and a handle already set stays. On a deployment with one organization it gives none",
-    "ja": "組織がいくつもある配備では、移行 0041 が、呼び名の無い組織に、組織の slug から、slug が無ければブランド名から、どちらも無ければ workspace という呼び名を付ける。予約済みか使用中の呼び名には番号を足し、長い呼び名は切り、もうある呼び名は変えない。組織が 1 つの配備では付けない",
+    "name": "On a deployment with several organizations, migration 0041 gives each one without a handle a handle made from its org slug, or from its brand name when it has no slug, or workspace when that leaves no letter a to z or digit. A handle that is reserved or taken gets a number, a long one is cut, and a handle already set stays. A lone organization that has only a brand name gets none",
+    "ja": "組織がいくつもある配備では、移行 0041 が、呼び名の無い組織に、組織の slug から、slug が無ければブランド名から呼び名を付け、a〜z の字も数字も残らなければ workspace という呼び名にする。予約済みか使用中の呼び名には番号を足し、長い呼び名は切り、もうある呼び名は変えない。組織が 1 つだけで、ブランド名しか無いときは付けない",
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
@@ -11559,8 +11559,8 @@
     "no_target": "移行 0041 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない"
   },
   "PRM-1633": {
-    "name": "The record that a signed request was already received is shared by every AMATE process: the same request id is taken once, whichever process sees it, and can be taken again after the record expires",
-    "ja": "署名した求めをもう受けたという記録は、どの AMATE のプロセスからも見える。同じ求めの id は、どのプロセスが見ても 1 度だけ受け、記録の期限が過ぎた後は、また受けられる",
+    "name": "The record that a signed request was already received is shared by every AMATE process: the same request id is taken once, whichever process sees it, and can be taken again once the expired record has been cleared",
+    "ja": "署名した求めをもう受けたという記録は、どの AMATE のプロセスからも見える。同じ求めの id は、どのプロセスが見ても 1 度だけ受け、期限の切れた記録が片づけられた後は、また受けられる",
     "requirement": "REQ-110",
     "origin": "upstream",
     "state": "current",
@@ -11586,8 +11586,8 @@
     "settings": []
   },
   "PRM-1636": {
-    "name": "A signed request between AMATE's services carries a signature made from the time, the method, the path with its query, and the body, and core computes the same one. Without a signing secret, the request carries no signature",
-    "ja": "AMATE のサービスどうしの署名つきの求めは、時刻・メソッド・問い合わせの付いた道・本文から作った署名を付け、本体も同じ署名を計算する。署名の秘密が無いときは、署名を付けない",
+    "name": "A signed request between AMATE's services carries a signature made from the time, the method, the path with its query, and the text it is given to sign, which is usually the body, and core computes the same one. Without a signing secret, the request carries no signature",
+    "ja": "AMATE のサービスどうしの署名つきの求めは、時刻・メソッド・問い合わせの付いた道・署名するよう渡された文（ふつうは本文）から作った署名を付け、本体も同じ署名を計算する。署名の秘密が無いときは、署名を付けない",
     "requirement": "REQ-110",
     "origin": "upstream",
     "state": "current",
