@@ -12549,8 +12549,8 @@
     "settings": []
   },
   "PRM-1743": {
-    "name": "Before an admin offboards someone, the preview lists the personas that this would leave without an active owner, each with the admin it would go to, and hands nothing over yet. A persona that has no active owner already is not on the list, and neither is one with another active owner. An admin who is the one leaving is not named, another admin is. Offboarding then makes the named admin an owner",
-    "ja": "管理者が人を外す前の下見には、それで動いている持ち主がいなくなるペルソナだけが、渡る先の管理者の名と一緒に並び、まだ何も渡らない。もともと動いている持ち主のいないペルソナと、ほかに動いている持ち主のいるペルソナは並ばない。外れるのが管理者なら、その人ではなく別の管理者の名が出る。外すと、名の出た管理者が持ち主になる",
+    "name": "Before an org admin offboards someone, the preview lists the personas that this would leave without an active owner, each with the admin it would go to, and hands nothing over yet. A persona that has no active owner already is not on the list, and neither is one with another active owner. An admin who is the one leaving is not named, another admin is. Offboarding then makes the named admin an owner",
+    "ja": "組織の管理者（org admin）が人を外す前の下見には、それで動いている持ち主がいなくなるペルソナだけが、渡る先の管理者の名と一緒に並び、まだ何も渡らない。もともと動いている持ち主のいないペルソナと、ほかに動いている持ち主のいるペルソナは並ばない。外れるのが管理者なら、その人ではなく別の管理者の名が出る。外すと、名の出た管理者が持ち主になる",
     "requirement": "REQ-339",
     "origin": "upstream",
     "state": "current",
@@ -12603,8 +12603,8 @@
     "settings": []
   },
   "PRM-1749": {
-    "name": "All the messages of the side chats reach AI when they fit the limit on size, however many there are. When they do not fit, what AI gets stays within the limit and says that some were left out, and nothing older than the first message that does not fit is given",
-    "ja": "横の会話の便は、大きさの上限に収まるなら、何通あっても全部 AI に渡る。収まらないときは、上限の中に収め、省いた便があると知らせる。新しい方から見て、初めに収まらなかった便より古い便は渡さない",
+    "name": "All the messages of the side chats reach AI when they fit the limit on size, however many there are. When they do not fit, what AI gets stays within the limit and says that some were left out. Core takes the side chat opened last first, each from its newest message back, and stops at the first message that does not fit",
+    "ja": "横の会話の便は、大きさの上限に収まるなら、何通あっても全部 AI に渡る。収まらないときは、上限の中に収め、省いた便があると知らせる。最後に開いた横の会話から順に、それぞれ新しい便からさかのぼって入れ、初めに収まらない便のところで止める",
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",

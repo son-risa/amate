@@ -49782,6 +49782,18 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "persona-of-a-deleted-persona-missed",
+    "file": "src/personas/persona-handover.ts",
+    "find": "      ids.add(personaId);\n",
+    "replace": "      if (owner) ids.add(personaId);\n",
+    "expect_red": ["TST-4203"],
+    "runner": "core:persona-handover",
+    "promise": "PRM-1745",
+    "aim": "a persona with no owner left at all is not found",
+    "why": "nobody can change who may use the persona",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "side-chat-copies-the-parent",
     "file": "src/core/side-chat-context.ts",
     "find": "sinceSeq: (session.forkBoundarySeq ?? -1) + 1,",
@@ -49959,6 +49971,18 @@
     "promise": "PRM-1749",
     "aim": "a message that is too big is passed over",
     "why": "AI reads older messages without the newest one",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "side-chats-oldest-first",
+    "file": "src/core/side-chat-context.ts",
+    "find": "b.createdAt - a.createdAt || b.id.localeCompare(a.id)",
+    "replace": "a.createdAt - b.createdAt || a.id.localeCompare(b.id)",
+    "expect_red": ["TST-4206"],
+    "runner": "core:side-chat-context",
+    "promise": "PRM-1749",
+    "aim": "the side chat opened first is taken first",
+    "why": "AI is given an old side chat and misses the one just opened",
     "by": "hand, 2026-12-26"
   },
   {

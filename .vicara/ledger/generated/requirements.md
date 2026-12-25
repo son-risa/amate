@@ -854,7 +854,7 @@
     - 検査 TST-4205 `test/side-chat-context.test.ts` `parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn`
   - PRM-1748 独立した会話として開かれていない横の会話では、AI は、元の会話に便を残せるが、子の AI は始められない（上流）—— 変異 2 本
     - 検査 TST-4205 `test/side-chat-context.test.ts` `parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn`
-  - PRM-1749 横の会話の便は、大きさの上限に収まるなら、何通あっても全部 AI に渡る。収まらないときは、上限の中に収め、省いた便があると知らせる。新しい方から見て、初めに収まらなかった便より古い便は渡さない（上流）—— 変異 4 本
+  - PRM-1749 横の会話の便は、大きさの上限に収まるなら、何通あっても全部 AI に渡る。収まらないときは、上限の中に収め、省いた便があると知らせる。最後に開いた横の会話から順に、それぞれ新しい便からさかのぼって入れ、初めに収まらない便のところで止める（上流）—— 変異 5 本
     - 検査 TST-4206 `test/side-chat-context.test.ts` `side-chat context pages messages and reports exchanges omitted by the model budget`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
@@ -1040,12 +1040,12 @@
       - 検査 TST-2519 `test/personas.test.ts` `a persona's version history answers not found to someone who holds no role on it`
     - PRM-1742 ペルソナの、動いている最後の持ち主がいなくなると、本体は、組織の動いている管理者を持ち主に加える。ほかの人の使える範囲はそのままで、いなくなった持ち主も持ち主のまま残る。監査の記録には、ペルソナと管理者の名の入った 1 行が残る（上流）—— 変異 4 本
       - 検査 TST-4201 `test/persona-handover.test.ts` `a persona's last active owner leaving hands it to the default admin, and offboarding names only the handovers it causes`
-    - PRM-1743 管理者が人を外す前の下見には、それで動いている持ち主がいなくなるペルソナだけが、渡る先の管理者の名と一緒に並び、まだ何も渡らない。もともと動いている持ち主のいないペルソナと、ほかに動いている持ち主のいるペルソナは並ばない。外れるのが管理者なら、その人ではなく別の管理者の名が出る。外すと、名の出た管理者が持ち主になる（上流）—— 変異 5 本
+    - PRM-1743 組織の管理者（org admin）が人を外す前の下見には、それで動いている持ち主がいなくなるペルソナだけが、渡る先の管理者の名と一緒に並び、まだ何も渡らない。もともと動いている持ち主のいないペルソナと、ほかに動いている持ち主のいるペルソナは並ばない。外れるのが管理者なら、その人ではなく別の管理者の名が出る。外すと、名の出た管理者が持ち主になる（上流）—— 変異 5 本
       - 検査 TST-4201 `test/persona-handover.test.ts` `a persona's last active owner leaving hands it to the default admin, and offboarding names only the handovers it causes`
       - 検査 TST-4202 `test/persona-handover.test.ts` `offboarding skips a leaving default admin, and a persona with an owner who stays is not handed over`
     - PRM-1744 ペルソナを使える人の変更は、持ち主が、そのペルソナ自身・無いペルソナ・無効にされた人・チャンネルのどれかだけになるなら断る（上流）—— 変異 4 本
       - 検査 TST-4203 `test/persona-handover.test.ts` `a persona access change that would leave no active owner is refused`
-    - PRM-1745 ペルソナは、別のペルソナを持ち主にできる。持ち主のペルソナに動いている持ち主がいるあいだは、どちらも管理者へは渡らない。その人だけが持ち主で、その人が外れるなら、両方が渡す対象になる。持ち主のペルソナが消えると、持たれていたペルソナは管理者へ渡る（上流）—— 変異 2 本
+    - PRM-1745 ペルソナは、別のペルソナを持ち主にできる。持ち主のペルソナに動いている持ち主がいるあいだは、どちらも管理者へは渡らない。その人だけが持ち主で、その人が外れるなら、両方が渡す対象になる。持ち主のペルソナが消えると、持たれていたペルソナは管理者へ渡る（上流）—— 変異 3 本
       - 検査 TST-4203 `test/persona-handover.test.ts` `a persona access change that would leave no active owner is refused`
   - **REQ-349 人が会話の群れを読めるのは、その会話を今見られるあいだだけで、会話を名指さない群れの口は AI の印（capability）の無い求めに答えない**（上流）
     - PRM-852 ポータルの身元でソース署名された GET /v1/sessions/:id/swarm は、会話が alice に見ることを許すあいだは alice に 200 を、会話の閲覧者の確認が彼女を断った後は alice に 403 session access denied を返す（AMATE）—— 変異 1 本
