@@ -3261,7 +3261,7 @@
     ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 cca4ad07e までの取り込みで上流が足した（de8ce9bcc・817ddd180・b660cfa88・f8143653d・4d4f49c66・393b0a0ff・5f209530e・9d83cbb3c）。src/auto-pilot。操作の一覧の A-605。旗 auto_pilot を入れた人だけで動く。約束は上流の試験 test/auto-pilot-review.test.ts が持ち、試験は createAutoPilot を直に呼ぶ。道具と GET /v1/auto-pilot/reviews/:id（A-605）を通す試験は無いので、約束の operations は空。約束の origin は、ここで足した試験の分が amate、上流の試験に結んだ PRM-1539・PRM-1540 が upstream。"
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（de8ce9bcc・817ddd180・b660cfa88・f8143653d・4d4f49c66・393b0a0ff・5f209530e・9d83cbb3c）。src/auto-pilot。操作の一覧の A-605。旗 auto_pilot を入れた人だけで動く。約束は上流の試験 test/auto-pilot-review.test.ts が持ち、試験は createAutoPilot を直に呼ぶ。道具と GET /v1/auto-pilot/reviews/:id（A-605）を通す試験は無いので、約束の operations は空。約束の origin は PRM-1539・PRM-1540 が upstream、ほかは amate。"
   },
   "REQ-395": {
     "name": "横の会話から、開いた元の返事を直す",

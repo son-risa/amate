@@ -9359,7 +9359,8 @@
       "node",
       "--test",
       "--test-reporter=tap",
-      "--test-global-setup=test/vite-server.ts",
+      "--test-global-setup",
+      "test/vite-server.ts",
       "test/html-preview.test.ts"
     ],
     "timeout_s": 180,
@@ -9430,7 +9431,8 @@
       "node",
       "--test",
       "--test-reporter=tap",
-      "--test-global-setup=test/vite-server.ts",
+      "--test-global-setup",
+      "test/vite-server.ts",
       "test/api-sign-off-card.test.ts"
     ],
     "timeout_s": 180,
@@ -9449,7 +9451,8 @@
       "node",
       "--test",
       "--test-reporter=tap",
-      "--test-global-setup=test/vite-server.ts",
+      "--test-global-setup",
+      "test/vite-server.ts",
       "test/approval-handoff.test.ts"
     ],
     "timeout_s": 180,

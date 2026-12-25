@@ -760,7 +760,7 @@
   - PRM-1563 Web で返事が流れているあいだに決められる承認の札は、承認するとすぐに呼び出しが走り、会話を止めていない物だけ。決めた答えを走っている返事に渡したら、その札は消え、ほかの札は残る（上流）—— 変異 2 本
     - 検査 TST-3898 `plugins/web-ui/test/approval-during-run.test.ts` `only cards that run their call on approve stay decidable while a reply streams`
     - 検査 TST-3899 `plugins/web-ui/test/approval-during-run.test.ts` `a decision handed to the live run hides its card instead of leaving it clickable`
-  - PRM-1564 Web の画面が、決めた答えの後の返事まで追うときは、しまってある頼みの番号で、長さと、毎回新しい鍵を付けて送る。実行できなければ、はっきり失敗にする。頼みがもう無ければ、使えなくなったと伝える。サーバが断ったときと、別の承認を待っているときは、サーバの返した理由を伝え、待っているのに理由が無ければ、別の承認を待っていると伝える。断った頼みに続く「断られた」という返事は失敗にしない。答えを送るだけのときは、頼みがもう無くても失敗にせず、「もう無い」と返す（上流）—— 変異 8 本
+  - PRM-1564 読むだけの Web の会話では、画面は決めた答えの後の返事まで追い、答えを、しまってある頼みの番号で、長さと、毎回新しい鍵を付けて送る。実行できなければ、はっきり失敗にする。頼みがもう無ければ、使えなくなったと伝える。サーバが断ったときと、別の承認を待っているときは、サーバの返した理由を伝え、待っているのに理由が無ければ、別の承認を待っていると伝える。断った頼みに続く「断られた」という返事は失敗にしない。返事を追わずに答えを送るだけの関数は、頼みがもう無くても失敗にせず、「もう無い」と返す（上流）—— 変異 8 本
     - 検査 TST-3900 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `an approval decision posts the stored-record endpoint, never a reconstructed turn`
     - 検査 TST-3901 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `each decision gesture mints a fresh key, so a retry after a failure is never deduped away`
     - 検査 TST-3902 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a refused approval resume rejects with the refusal reason`
@@ -770,12 +770,12 @@
     - 検査 TST-3906 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a synchronous core refusal surfaces its reason, not a bare HTTP status`
     - 検査 TST-3907 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a pending_approval response without a run is a visible failure, not quiet success`
     - 検査 TST-3908 `plugins/web-ui/test/approval-refusal-feedback.test.ts` `a pending_approval response carrying a reason surfaces that reason instead of the generic copy`
-  - PRM-1566 いくつかの API の呼び出しをまとめた Web の承認の札は、頼みの名を 1 回だけ出し、呼び出しごとにその文を出し、全部に共通の引数はくり返さない。文が全部同じなら、文を 1 回だけ出し、違う所をその下に並べる。断った呼び出しの記録には、その文と引数が残る。頼みの道の一部を読める字に直して見せるのは、直しても同じ道として読めるときだけ（上流）—— 変異 4 本
+  - PRM-1566 同じ API の頼み（同じメソッドと道）へのいくつかの呼び出しをまとめた Web の承認の札は、頼みの名を 1 回だけ出し、呼び出しごとにその文を出し、全部に共通の引数はくり返さない。文が全部同じなら、文を 1 回だけ出し、違う所をその下に並べる。断った呼び出しの記録には、その文と引数が残る。頼みの道の一部を読める字に直して見せるのは、直しても同じ道として読めるときだけ（上流）—— 変異 4 本
     - 検査 TST-3912 `plugins/web-ui/test/api-sign-off-card.test.ts` `an API sign-off names its request once and each call in the route's words`
     - 検査 TST-3913 `plugins/web-ui/test/api-sign-off-card.test.ts` `calls that share the route's sentence show it once, over what differs`
     - 検査 TST-3914 `plugins/web-ui/test/api-sign-off-card.test.ts` `a declined sign-off is remembered by what it asked, like an approved one`
     - 検査 TST-3915 `plugins/web-ui/test/api-sign-off-card.test.ts` `a request's path is decoded only where it still reads as the same path`
-  - PRM-1567 Web の会話では、答えを送っている途中に同じ頼みをもう一度決めても、それ以上は送らない。返事が続き始めれば札は消えている。送るのに失敗したら、札が失敗の文と一緒に戻る。前の答えの遅い返事は、新しい答えを送っている会話の鍵を外さない。札をまるごと承認すると、全部の呼び出しを名指す答えを 1 つ送る。1 つだけ承認することもでき、読むだけの会話では 1 つずつ送る。Cmd+Enter は頁の本体から押せば承認になるが、ほかの入力欄からはならない（上流）—— 変異 3 本
+  - PRM-1567 Web の会話では、答えを送っている途中に同じ頼みをもう一度決めても、それ以上は送らない。返事が続き始めれば札は消えている。送るのに失敗したら、札が失敗の文と一緒に戻る。前の答えの遅い返事は、新しい答えを送っている会話の鍵を外さない。札の呼び出しがどれも、開いている会話の物で、承認するとすぐに走る物なら、札をまるごと承認すると、全部の呼び出しを名指す答えを 1 つ送る。1 つだけ承認することもでき、読むだけの会話では 1 つずつ送る。Cmd+Enter は頁の本体から押せば承認になるが、ほかの入力欄からはならない（上流）—— 変異 3 本
     - 検査 TST-3916 `plugins/web-ui/test/approval-handoff.test.ts` `approval handoff unlocks queue and steer without losing pending decisions`
     - 検査 TST-3917 `plugins/web-ui/test/approval-handoff.test.ts` `submission and handoff suppress duplicate clicks and stale cards`
     - 検査 TST-3918 `plugins/web-ui/test/approval-handoff.test.ts` `submission errors restore the approval for retry`
@@ -2327,7 +2327,7 @@
     - 検査 TST-3892 `plugins/web-ui/test/lazy-libs.test.ts` `hljs facade highlights as escaped plain text before the real library loads`
     - 検査 TST-3893 `plugins/web-ui/test/lazy-libs.test.ts` `hljs facade reports no language pre-load, so code-block takes the auto path`
     - 検査 TST-3894 `plugins/web-ui/test/lazy-libs.test.ts` `stub grammar registration is a safe no-op`
-  - PRM-1561 HTML の file の下見は、台本を動かすことだけを許した枠の中で開き、ほかの許しは与えない。読む人が畳んだ下見は、描き直しても畳んだままになる（上流）—— 変異 2 本
+  - PRM-1561 HTML の file の下見は、スクリプトを動かすことだけを許した枠の中で開き、ほかの許しは与えない。読む人が畳んだ下見は、描き直しても畳んだままになる（上流）—— 変異 2 本
     - 検査 TST-3895 `plugins/web-ui/test/html-preview.test.ts` `an HTML attachment previews in a sandboxed frame and stays folded once the reader folds it`
   - **REQ-158 共通の見た目（テーマ・部品）**（上流）
     - PRM-1308 取り込んだ配色は、背景の暗い端末の配色（試した Solarized Dark）では暗い表示を入れて、その背景と文字の色を --background と --foreground にし、背景を明るい色に替えると暗い表示を切り、light と宣言した VS Code のテーマでは、背景が暗くても暗い表示を切る（AMATE）—— 変異 4 本
