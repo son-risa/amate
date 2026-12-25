@@ -16,7 +16,7 @@ description: AMATE は、会社の一人ひとりに付く、AI ボットの同�
     <a class="rh-button" href="mailto:info@sonrisa.co.jp">問い合わせ（info@sonrisa.co.jp）</a>
   </p>
   <ul class="rh-status" aria-label="状態">
-    <li>QM の改変版（上流の commit <code>387dd0108</code>）</li>
+    <li>QM の改変版（<a href="https://github.com/son-risa/amate/blob/main/CREDITS.md">上流の commit</a>）</li>
     <li>本番の配備 1 つで動いている</li>
     <li>MIT License</li>
     <li>無保証</li>
@@ -86,7 +86,7 @@ description: AMATE は、会社の一人ひとりに付く、AI ボットの同�
     </article>
     <article class="rh-card">
       <h3>エンジンの文書（上流 QM から）</h3>
-      <p>AMATE の元にした QM の文書です。上流から来たままにしています（英語）。</p>
+      <p>AMATE の元にした QM の文書です。ほとんどは上流から来たままにしています（英語）。</p>
       <p class="rh-src"><a href="engine-docs/">エンジンの文書</a> · <a href="get-started/">試し方</a></p>
     </article>
   </div>

@@ -1,6 +1,6 @@
 # Engine documents (from upstream QM)
 
-AMATE is built on QM. These documents come from upstream QM and are kept as they came. They describe the engine; where they install or deploy, they install the upstream package, not this tree. They are not written or reviewed by the upstream project for AMATE.
+AMATE is built on QM. These documents describe the engine. They come from upstream QM and are kept as they came, except docs/local-sandbox.md, which AMATE adds. The deployment guides install the upstream package, not this tree. The upstream documents are not written or reviewed by the upstream project for AMATE.
 
 | Document                                                                                                                                                                     | What it covers                            |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -11,4 +11,4 @@ AMATE is built on QM. These documents come from upstream QM and are kept as they
 | [docs/model-gateway.md](https://github.com/son-risa/amate/blob/main/docs/model-gateway.md)                                                                                   | The model gateway                         |
 | [docs/memory-providers.md](https://github.com/son-risa/amate/blob/main/docs/memory-providers.md)                                                                             | Memory providers                          |
 
-The other engine documents are in [docs/](https://github.com/son-risa/amate/tree/main/docs).
+The other engine documents are in [docs/](https://github.com/son-risa/amate/tree/main/docs). AMATE has changed a few of those.

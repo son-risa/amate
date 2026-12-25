@@ -13,4 +13,4 @@
 | [CONTRIBUTING.md](https://github.com/son-risa/amate/blob/main/CONTRIBUTING.md)                             | 貢献のしかた                                         |
 | [CREDITS.md](https://github.com/son-risa/amate/blob/main/CREDITS.md)                                       | コードの出どころと上流の著作権の表示                 |
 
-要件の頁は、[`deploy/layers/amate/six-lists/`](https://github.com/son-risa/amate/tree/main/deploy/layers/amate/six-lists) の 7 覧から、この頁を組み立てるたびに作ります。7 覧を 1 枚にした頁は [要件 7 覧](../requirements/) です。
+要件と図の頁は [`deploy/layers/amate/six-lists/`](https://github.com/son-risa/amate/tree/main/deploy/layers/amate/six-lists) の 7 覧から、要件詳細の頁は [`.vicara/ledger/`](https://github.com/son-risa/amate/tree/main/.vicara/ledger) の約束から、この頁を組み立てるたびに作ります。概要・運用・用語は人が書いています。7 覧を 1 枚にした頁は [要件 7 覧](../requirements/) です。

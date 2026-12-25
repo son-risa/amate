@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+node page-sources.ts
 
 export SITE_URL="${SITE_URL:-https://docs.amate.ai/amate/}"
 export SITE_URL_JA="${SITE_URL%/}/ja/"
