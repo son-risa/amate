@@ -12378,8 +12378,8 @@
     "settings": []
   },
   "PRM-1724": {
-    "name": "When two clearings of old approval requests meet the same request, it is answered once and AI is told once. If storing the run that tells AI fails, the request stays and no part of the answer or the run is kept, the other old requests are still cleared, and the next clearing takes it. Failing to take the card away from Slack does not stop the clearing",
-    "ja": "承認の古い頼みの片づけが 2 つ同時に同じ頼みに当たっても、答えは 1 回で、AI への知らせも 1 回だけ。AI に知らせる回の保存に失敗したときは、頼みは残り、答えも回も一部だけ残ることは無く、ほかの古い頼みは片づき、次の片づけがその頼みを片づける。Slack からカードを消すのに失敗しても、片づけは止まらない",
+    "name": "When two clearings of old approval requests meet the same request, it is answered once and AI is told once. If storing the answer fails, the request stays, no part of the answer is kept and no run is added, the other old requests are still cleared, and the next clearing takes it. Failing to take the card away from Slack does not stop the clearing",
+    "ja": "承認の古い頼みの片づけが 2 つ同時に同じ頼みに当たっても、答えは 1 回で、AI への知らせも 1 回だけ。答えの保存に失敗したときは、頼みは残り、答えは一部も残らず、回も増えず、ほかの古い頼みは片づき、次の片づけがその頼みを片づける。Slack からカードを消すのに失敗しても、片づけは止まらない",
     "requirement": "REQ-81",
     "origin": "upstream",
     "state": "current",
@@ -12468,8 +12468,8 @@
     "settings": []
   },
   "PRM-1734": {
-    "name": "On a deployment that lets people from outside write in some Slack channels, when a key asked for in a Slack thread is approved, the turn that takes the work up again runs in a thread of an internal group as the Slack thread it came from. In a thread of a channel open to outside people that turn is refused and no run is added",
-    "ja": "外の人が書ける Slack のチャンネルがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、社内のグループのスレッドなら、もとの Slack のスレッドのものとして動く。外の人に開いたチャンネルのスレッドでは、その回は断られ、回は増えない",
+    "name": "On a deployment where one Slack workspace is set up for work with people from outside, when a key asked for in a Slack thread is approved, the turn that takes the work up again runs in a group thread of a workspace that is not set up so, as the Slack thread it came from. In a channel thread of the workspace that is set up so, that turn is refused and no run is added",
+    "ja": "外の人との仕事用に設定した Slack のワークスペースがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、そう設定していないワークスペースのグループのスレッドなら、もとの Slack のスレッドのものとして動く。そう設定したワークスペースのチャンネルのスレッドでは、その回は断られ、回は増えない",
     "requirement": "REQ-49",
     "origin": "upstream",
     "state": "current",
@@ -12486,8 +12486,8 @@
     "settings": []
   },
   "PRM-1736": {
-    "name": "A person's message that reaches a run that has already ended is kept while the turn made of it finds the conversation waiting for an approval, and is no longer kept once that turn is refused. In a conversation that AI started under another one, a message that came without a person's request becomes one run with the text of the message, as an automatic one if the ended run was automatic",
-    "ja": "終わった回に届いた人の便は、それから作る回が、会話が承認を待っていると分かるあいだは残り、その回が断られると残らない。AI が別の会話の下で始めた会話では、人の頼みの付いていない便は、その便の文を持つ 1 つの回になり、終わった回が自動のものなら、その回も自動のものになる",
+    "name": "A person's message that reaches a run that has already ended is kept while the turn made of it finds the conversation waiting for an approval, and is no longer kept once that turn is refused. In a conversation that AI started under another one, a message that came without a person's request becomes one automatic run with the text of the message",
+    "ja": "終わった回に届いた人の便は、それから作る回が、会話が承認を待っていると分かるあいだは残り、その回が断られると残らない。AI が別の会話の下で始めた会話では、人の頼みの付いていない便は、その便の文を持つ 1 つの自動の回になる",
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",

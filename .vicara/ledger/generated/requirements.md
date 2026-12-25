@@ -847,7 +847,7 @@
     - 検査 TST-4187 `test/approvals-session-scope.test.ts` `a reply that declines the blocking approvals ends their wait while its run is on its way`
   - PRM-1733 会話は、その下で始められた会話から出た本人の頼みも、何段下でも一覧に出し、子の AI のもので、この会話は止めないと示す。ほかの人の頼みと、本人が参加していない会話の頼みは出さない。頼みは、決定が列に並べば、この一覧からも、頼みの出た会話の一覧からも消え、後でもう一度出れば、また一覧に出る（上流）—— 変異 5 本
     - 検査 TST-4188 `test/approvals-session-scope.test.ts` `a parent lists its descendants' approvals without blocking its own replies or disclosing another actor's`
-  - PRM-1736 終わった回に届いた人の便は、それから作る回が、会話が承認を待っていると分かるあいだは残り、その回が断られると残らない。AI が別の会話の下で始めた会話では、人の頼みの付いていない便は、その便の文を持つ 1 つの回になり、終わった回が自動のものなら、その回も自動のものになる（上流）—— 変異 3 本
+  - PRM-1736 終わった回に届いた人の便は、それから作る回が、会話が承認を待っていると分かるあいだは残り、その回が断られると残らない。AI が別の会話の下で始めた会話では、人の頼みの付いていない便は、その便の文を持つ 1 つの自動の回になる（上流）—— 変異 4 本
     - 検査 TST-4192 `test/session-human-replay.test.ts` `late child signals remain pending behind approval and requestless steers replay once`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
@@ -1480,7 +1480,7 @@
     - 検査 TST-4158 `test/reach-thread.test.ts` `rejects threadTs combined with react or delete`
   - PRM-1725 Slack の人をメールの住所で見分ける設定では、ボットが書いた投稿の書き手は、住所が見つからなかったときにボットとして扱われる。住所のある書き手と、ボットが書いたのではない投稿の書き手は、そう扱われない。Slack の id で見分ける設定では、この決まりは誰もボットとしない（上流）—— 変異 4 本
     - 検査 TST-4180 `test/approval-bot-requester.test.ts` `bot-authored Slack messages keep bot provenance only when the author stayed a raw Slack id in email identity mode`
-  - PRM-1734 外の人が書ける Slack のチャンネルがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、社内のグループのスレッドなら、もとの Slack のスレッドのものとして動く。外の人に開いたチャンネルのスレッドでは、その回は断られ、回は増えない（上流）—— 変異 2 本
+  - PRM-1734 外の人との仕事用に設定した Slack のワークスペースがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、そう設定していないワークスペースのグループのスレッドなら、もとの Slack のスレッドのものとして動く。そう設定したワークスペースのチャンネルのスレッドでは、その回は断られ、回は増えない（上流）—— 変異 2 本
     - 検査 TST-4189 `test/triggered-slack-resume.test.ts` `approving an ask from a Slack group thread resumes it when external Slack policies exist`
     - 検査 TST-4190 `test/triggered-slack-resume.test.ts` `a thread from a Slack account with an external policy still refuses triggered resumes`
   - **REQ-211 Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
@@ -4412,7 +4412,7 @@
     - PRM-1705 AMATE の部分どうしの署名つきの求めは、その時刻が 5 分先まで（ちょうど 5 分を含む）なら受け入れ、その時刻から 5 分を過ぎると古いとして断る。もう使われた物と照らす所では、1 度使った求めが、その時刻からちょうど 5 分後にまた来ても、5 分先の時刻で署名した物が 9 分あまり後にまた来ても、重なりとして断る（上流）—— 変異 4 本、升 GRD-7
       - 検査 TST-4148 `test/source-auth.test.ts` `dedupe covers the FULL acceptance window: a future-stamped request can't be replayed late in its life`
       - 検査 TST-4149 `test/source-auth.test.ts` `a replay at the exact staleness boundary (|now - ts| == window) is still a duplicate`
-    - PRM-1724 承認の古い頼みの片づけが 2 つ同時に同じ頼みに当たっても、答えは 1 回で、AI への知らせも 1 回だけ。AI に知らせる回の保存に失敗したときは、頼みは残り、答えも回も一部だけ残ることは無く、ほかの古い頼みは片づき、次の片づけがその頼みを片づける。Slack からカードを消すのに失敗しても、片づけは止まらない（上流）—— 変異 5 本、升 GRD-7
+    - PRM-1724 承認の古い頼みの片づけが 2 つ同時に同じ頼みに当たっても、答えは 1 回で、AI への知らせも 1 回だけ。答えの保存に失敗したときは、頼みは残り、答えは一部も残らず、回も増えず、ほかの古い頼みは片づき、次の片づけがその頼みを片づける。Slack からカードを消すのに失敗しても、片づけは止まらない（上流）—— 変異 5 本、升 GRD-7
       - 検査 TST-4179 `test/approval-bot-requester.test.ts` `expiry sweeps on a one-connection pool claim once, roll back a failed card and still expire the next`
     - PRM-1727 承認された道具の呼び出しから始まる回で、その呼び出しの id がもう会話に記録されているときは、その道具は二度は動かない（上流）—— 変異 1 本、升 GRD-7
       - 検査 TST-4183 `test/approval-execute-on-click.test.ts` `an approved call whose call id is already recorded does not run again`

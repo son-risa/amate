@@ -48878,7 +48878,7 @@
     "runner": "core:approval-bot-requester",
     "promise": "PRM-1724",
     "aim": "the run is stored apart from the answer",
-    "why": "a run is left for a request that still waits",
+    "why": "with one database connection the run waits for the answer and the request is never cleared",
     "by": "hand, 2026-12-26"
   },
   {
@@ -48889,8 +48889,8 @@
     "expect_red": ["TST-4179"],
     "runner": "core:approval-bot-requester",
     "promise": "PRM-1724",
-    "aim": "the failure to store the run is passed over",
-    "why": "the request lapses and AI is not started",
+    "aim": "the failure to store the answer is passed over",
+    "why": "the request lapses and no run tells AI",
     "by": "hand, 2026-12-26"
   },
   {
@@ -49383,6 +49383,18 @@
     "promise": "PRM-1736",
     "aim": "the text is not taken",
     "why": "the old task is run again instead",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "late-message-not-automatic",
+    "file": "src/api/app-helpers.ts",
+    "find": "                  completed.request.origin?.kind === \"automation\" ? completed.request.origin : undefined,\n                  signal.text,",
+    "replace": "                  { kind: \"direct\" },\n                  signal.text,",
+    "expect_red": ["TST-4192"],
+    "runner": "core:session-human-replay",
+    "promise": "PRM-1736",
+    "aim": "the run is not marked as automatic",
+    "why": "a message from another conversation is taken for one that a person typed",
     "by": "hand, 2026-12-26"
   }
 ]
