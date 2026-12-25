@@ -634,6 +634,40 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | AI が、ループの同じ項目に、AI の実行で行う同じ操作を同じ瞬間（同じミリ秒）に 2 回呼んでも、どちらも実行され、2 回目が 1 回目の繰り返しとして失敗しない | `test/loop-fire.test.ts` | item-action-key-from-the-clock |
 | AMATE が足していた行が上流の取り込みで消えると、取り込みの点検がその行をファイル名と並べて一覧に出し、ほかのファイルへ移った行は区別して出す | `deploy/layers/amate/test/fork-lines-lost.test.ts` | fork-lines-lost-ignores-repeats, fork-lines-lost-any-copy-is-a-move, sync-check-fork-lines-wrong-mainline |
 | AMATE の版と上流の版のどちらにもあった試験が取り込みの後に消えていると、取り込みの点検がその試験の名前をファイル名と並べて一覧に出し、ほかのファイルへ移っただけの試験は出さない | `deploy/layers/amate/test/fork-lines-lost.test.ts` | tests-lost-ignores-moves, tests-lost-never-compared |
+| 管理者用の URL の文字を % の記号に書きかえて送っても、入口で 404 になる。ふつうの書き方の URL は、いつもの権限の確認を通る | `test/admin-gate-encoded-path.test.ts` | admin-path-escape-let-in, admin-path-escape-refuses-scope |
+| チャンネルの会話が AI の人格（ペルソナ）を使っているとき、その人格を使う権利のない人は、それを付けることも、外すことも、別の人格に替えることもできない。共有された人は外せる。人格が消されたあとはだれでも替えられ、自分の DM ではいつでも外せる | `test/persona-worn-turn-access.test.ts` | worn-persona-dropped-by-anyone, worn-persona-swapped-by-rule, worn-persona-stuck-in-own-dm |
+| 人格を使って AI が動いている途中に、その人格を使う権利のない人が送った言葉は、その仕事に混ざらない。止めることは、会話にいる人ならだれでもできる | `test/persona-worn-turn-access.test.ts` | persona-turn-joined-by-anyone, persona-turn-stop-needs-role |
+| 人格に付けた鍵（パスワードのようなもの）は、人格の持ち主と、書きかえを許された人の仕事にだけ渡る。見るだけの人の仕事には渡らない | `test/persona-worn-turn-access.test.ts` | persona-key-reaches-reader, persona-key-owner-only |
+| 返事の Web の知らせは、いまグループにいない人と、会社で止められた人には届かない。いまもいる人には、iPhone にも届く | `test/reply-notice-audience.test.ts` | reply-notice-to-deactivated, reply-notice-to-anyone-claimed, reply-notice-phone-empty |
+| 記録してある命令と設定の組み合わせでは、AI が打つ命令を止める決まりは、記録したときより、ゆるくならない | `test/command-policy-ratchet.test.ts` | command-ratchet-sql-allowed, command-ratchet-layer-rules-unread |
+| 入口の画面がサインインの係に名のるとき、鍵で署名した短い証明を使い、共有の合言葉は送らない。証明を断られたときだけ合言葉でやり直す | `plugins/portal/test/client-assertion.test.ts` | client-assertion-never-sent, client-assertion-retry-on-any-400, client-assertion-any-curve |
+| 管理者用の「見る」ページはすべて、みんなの部屋にいる AI には中身を見せない印が付いているか、AI には全部閉じているか、個人の中身が無いページとして名前が挙がっている | `deploy/layers/amate/test/admin-private-read-marks.test.ts` | admin-get-private-mark-dropped |
+| ある人の記録を監査で引くと、その人が別の名前（別のサインイン）で残した記録も出る | `test/postgres-audit-log-personal-aliases.test.ts` | audit-scope-one-id-only |
+| 使っている部品に中くらい（moderate）以上の危険が見つかると、検査は赤になる。軽い危険（low）では赤にならない。例外にした危険も、直した版が出たら赤になる。検査が動かなかったときも通さない | `test/audit-lockfiles.test.ts` | lockfile-audit-high-passes, lockfile-audit-fix-ignored, lockfile-audit-error-passes |
+| サインアウトすると、管理者がほかの人になり代わる印も消える | `plugins/portal/test/auth-flow-source.test.ts` | sign-out-keeps-impersonation |
+| Linux の本番では、OpenAI と iPhone の知らせの鍵は、決まった秘密の置き場からだけ渡る。置き場に無ければ、周りに残った古い値も使わない。iPhone の鍵は、いっしょに使う 2 つの番号がそろったときだけ渡る | `deploy/layers/amate/test/linux-launcher.test.ts` | linux-openai-key-inherited, linux-apns-one-id-enough |
+| 人の名などの出してはいけない語を数える道具は、全角や見えない文字で隠しても見つける。数えられないときは 0 と言わずに止まる | `deploy/layers/amate/test/private-words.test.ts` | private-words-ledger-unread, private-words-full-width-unseen, private-words-empty-file-passes |
+| 要件の公開ページは、出してはいけない語が 1 つでもあると作られず、どこにあるかを言う。無ければ、行と状態は全部残り、内部の印だけが消える | `deploy/layers/amate/test/requirements-site.test.ts` | requirements-page-leak-exported, requirements-page-tag-hides-word, requirements-page-row-dropped |
+| 本番のデータベースに当てた変更と、これから出す版の変更がちがうと、入れかえの前の検査は赤になる。読めなかったときは「合っている」と言わない | `deploy/layers/amate/test/check-migration-drift.test.ts` | migration-drift-checksum-unread, migration-drift-unread-passes |
+| うちで足した表は、先にあった本番のデータベースでも、新しく作ったデータベースでも、同じ形になる | `deploy/layers/amate/test/fork-schema-names.test.ts` | none |
+| 新しい版に切りかえても、使っている途中のやりとりは切れず、最後まで元の側で続く。新しいやりとりは新しい側へ行く | `deploy/layers/amate/test/front.test.ts` | front-target-read-once, front-drops-request-headers |
+| 入れかえの間に来た人は、新しい側の用意ができるまで待ってからつながる。待っても用意できなければ、自動で開き直すと書いたページが出る。つなぐ先が決まっていないときは 503 になる | `deploy/layers/amate/test/front.test.ts` | front-hold-ignores-health, front-hold-gives-up-at-once, front-hold-page-no-reload-note |
+| 本番の 2 つの置き場は、同じ番号の口を取り合わず、入口の口も取らない。それぞれに、自分の口の番号と名前と、共用のデータの置き場が伝わる。共用の置き場が無ければ、置き場は作られない | `deploy/layers/amate/test/slots.test.ts` | slots-share-ports, slot-installs-without-shared-data, slot-core-public-port-untold |
+| 止めた側の置き場は、機械に入り直しても勝手に動き出さない。止めるときは、中の仕事が自分で終わるのを待つ。入口の向け先には、口の番号しか書けない | `deploy/layers/amate/test/slots.test.ts` | slot-down-starts-at-login, front-target-any-number, slot-core-killed-early |
+| 先に作っておいた画面の部品は、いまの版から作ったものだけが使われる。ちがう版のものや、半分だけのものは捨てられる | `deploy/layers/amate/test/prebuilt-restart.test.ts` | prebuilt-other-commit-used, prebuilt-half-bundle-used, prebuilt-refusal-removes-live |
+| Linux の本番は、プログラムの置き場の持ち主の権限で動き、落ちたら自動で起き直る。止めた置き場は、機械を起こしても動かない。起こす命令は、動かし直してから、口が開くのを待つ | `deploy/layers/amate/test/linux-launcher.test.ts` | linux-unit-no-restart, linux-unit-wrong-owner, linux-stopped-slot-boots |
+| うちの部分の、型の検査と書き方の検査は、手元と同じ命令で GitHub の自動の検査でも走る。下書きの間に休んだ検査は、下書きを外すと走る | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | ci-layer-lint-dropped, ci-ready-for-review-unheard |
+| サインインの画面と断りの文は、その人のブラウザの言葉（日本語か英語）で出る | `plugins/auth/test/i18n.test.ts` | sign-in-always-english, sign-in-japanese-over-english, sign-in-unknown-gets-japanese |
+| AMATE が自分で書いた短い文（許可のお願いの見出し、定期の仕事を飛ばした訳、途中の知らせ）は、見る人の言葉で出る。AI や人が書いた文は、書いたまま出る | `plugins/web-ui/test/approval-heading-ja.test.ts` | approval-heading-untranslated, cron-skip-note-untranslated, wake-display-translates-people |
+| 予定表とやることのアプリは、まわりの画面が日本語なら日本語で、予定表は英語なら英語で出る | `plugins/web-ui/test/calendar-app-ja.test.ts` | calendar-app-never-japanese, calendar-app-always-japanese, todos-app-never-japanese |
+| 日本語の会社では、仕事が失敗した知らせと、Slack にファイルを付けられなかった知らせに、英語の文がまざらない | `test/run-result-delivery-ja.test.ts` | failure-note-link-english, slack-upload-note-english |
+| 日本語の会社では、メールの見張りの許可のお願いが日本語で出る | `test/watch-approval-ja.test.ts` | watch-approval-english |
+| 会社の言葉を日本語に決めると、AI は、相手がほかの言葉で書かないかぎり日本語で返すよう指示される | `test/reply-language.test.ts` | reply-language-unasked, reply-language-always-asked, default-language-not-read |
+| ファイルを足せなかったとき、サーバーが言った訳がそのまま出る。ブラウザが読めなかったときは、ブラウザが言った訳が出る。サーバーに届かなかったときは、見る人の言葉で出る。一覧を取れなかったときも知らせが出て、記録に残る | `plugins/web-ui/test/files-failure-notice.test.ts` | upload-refusal-reason-lost, file-list-failure-silent |
+| AI がファイルを 1 つ見ても、一覧でも、探しても、そのファイルを開けるページの住所がいっしょに返る。画面の住所が決まっていなければ、公開の住所から作る | `test/file-web-url.test.ts` | file-web-url-no-fallback, file-web-url-missing |
+| Outlook のメールは、相手が最後に書いた間は「返事待ち」で残り、本人が Outlook で返すと「返した」として片づく。古い形で残っている分も、次の見回りで読まれて判定が付く | `test/outlook-verdict.test.ts` | outlook-owner-reply-unseen, outlook-everyone-is-owner |
+| Outlook のメールを読めなかったときは「失敗」になり、「消えた」とは扱わない。会話が空のときだけ「消えた」になる | `test/outlook-verdict.test.ts` | outlook-empty-conversation-kept, outlook-404-is-gone |
+| Outlook の会議の招待は受信箱に入らない。会議への返事や中止の知らせは、ふつうのメールと同じに扱う | `test/outlook-verdict.test.ts` | outlook-invitation-in-inbox, outlook-meeting-notices-dropped |
 
 ## Machine requirements a runner names
 

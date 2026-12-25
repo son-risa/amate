@@ -15,7 +15,6 @@ apps.ts POST /v1/apps createPublishedApp
 apps.ts POST /v1/apps/:id/display-name setAppDisplayName
 apps.ts POST /v1/apps/:id/name renameApp
 apps.ts POST /v1/apps/:id/restore restoreApp
-apps.ts POST /v1/apps/:id/thumbnail setAppThumbnail
 auth-broker.ts POST /v1/auth/broker/claim claimBrokerNonce
 blobs.ts POST /v1/blobs putBlob
 blobs.ts POST /v1/files/upload uploadFile
@@ -48,12 +47,6 @@ keychain.ts POST /v1/keychain/approvals/:id handleApproval
 loop-ingress.ts POST /v1/loop-ingress/:id receive
 loop-ingress.ts POST /v1/loop-ingress/gmail receive
 loop-items.ts POST /v1/loops/:id/items ingestItems
-loops.ts DELETE /v1/loops/:id/grants/:grantId revokeShipGrant
-loops.ts PATCH /v1/loops/:id patchLoop
-loops.ts POST /v1/loops createLoop
-loops.ts POST /v1/loops/:id/autopilot setAutopilot
-loops.ts POST /v1/loops/:id/grants graduateShipAction
-loops.ts POST /v1/loops/:id/outputs/:outputId/decide decideOutput
 meetings.ts POST /v1/web/meetings/:id/alive meetingAlive
 meetings.ts POST /v1/web/meetings/:id/speech meetingSpeech
 meetings.ts POST /v1/web/meetings/:id/stop stopMeeting

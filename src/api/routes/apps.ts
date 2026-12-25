@@ -1317,7 +1317,7 @@ async function serveAppGit(ctx: BaseCtx): Promise<void> {
       return;
     }
     const result = isPush
-      ? await ctx.app.runAppGitPush(id, principalId || undefined, async () => {
+      ? await ctx.app.runAppGitPush(id, principalId, async () => {
           if ((await principal()) === null) return { result: null, ok: false };
           const r = await runBackend();
           return { result: r, ok: r.status >= 200 && r.status < 300 };
@@ -1546,10 +1546,11 @@ async function appManager(ctx: ApiCtx, id: string): Promise<AppGitCaller | null>
   return viewer?.actorId && (await ctx.app.canManageApp(id, viewer, ctx.capability?.scopeId)) ? viewer : null;
 }
 
-async function managedAppId(ctx: ApiCtx, verb?: string): Promise<string | null> {
+async function managedApp(ctx: ApiCtx, verb?: string): Promise<{ id: string; actor: string } | null> {
   const id = await appId(ctx.app, ctx.params.id!);
+  const manager = id ? await appManager(ctx, id) : null;
+  if (id && manager) return { id, actor: manager.actorId };
   if (!id) sendJson(ctx.res, 404, { error: "not_found" });
-  else if (await appManager(ctx, id)) return id;
   else
     sendJson(ctx.res, 403, {
       error: "forbidden",
@@ -1566,19 +1567,16 @@ async function sendAppChange(ctx: ApiCtx, failure: string, change: () => Promise
   }
 }
 
-function appActor(ctx: ApiCtx): string | undefined {
-  return ctx.capability?.actorId ?? ctx.actor?.p;
-}
-
 async function rollbackApp(ctx: ApiCtx): Promise<void> {
-  const id = await managedAppId(ctx);
-  if (!id) return;
+  const managed = await managedApp(ctx);
+  if (!managed) return;
+  const { id, actor } = managed;
   const { version } = ctx.body as { version?: unknown };
   if (typeof version !== "number")
     return sendJson(ctx.res, 400, { error: "bad_request", message: "version (number) required" });
   const publishedApp = await ctx.app.getApp(id);
   return sendAppChange(ctx, "rollback_failed", async () => {
-    await ctx.app.rollbackApp(id, version, appActor(ctx));
+    await ctx.app.rollbackApp(id, version, actor);
     auditCaller(ctx, "deploy_rollback_change", id, publishedApp, { version });
     return { ok: true };
   });
@@ -1586,8 +1584,9 @@ async function rollbackApp(ctx: ApiCtx): Promise<void> {
 
 async function redeployApp(ctx: ApiCtx): Promise<void> {
   const { body } = ctx;
-  const id = await managedAppId(ctx);
-  if (!id) return;
+  const managed = await managedApp(ctx);
+  if (!managed) return;
+  const { id, actor } = managed;
   if (!isRedeployInput(body)) {
     return sendJson(ctx.res, 400, {
       error: "bad_request",
@@ -1595,9 +1594,8 @@ async function redeployApp(ctx: ApiCtx): Promise<void> {
         "entrypoint (string) and files (array) required; env must be a string map, homeFiles an array, alwaysOn a boolean",
     });
   }
-  const actor = appActor(ctx);
   return sendAppChange(ctx, "deploy_failed", async () => {
-    const publishedApp = await ctx.app.redeploy(id, actor ? { ...body, actor } : body);
+    const publishedApp = await ctx.app.redeploy(id, body, actor);
     auditCaller(ctx, "deploy_version_change", id, publishedApp, { version: publishedApp.currentVersion });
     return { app: appView(publishedApp) };
   });
@@ -1622,8 +1620,9 @@ function auditCaller(
 }
 
 export async function archiveApp(ctx: ApiCtx): Promise<void> {
-  const id = await managedAppId(ctx, "archive it");
-  if (!id) return;
+  const managed = await managedApp(ctx, "archive it");
+  if (!managed) return;
+  const { id } = managed;
   const publishedApp = await ctx.app.getApp(id);
   return sendAppChange(ctx, "archive_failed", async () => {
     await ctx.app.archiveApp(id);
@@ -1633,10 +1632,11 @@ export async function archiveApp(ctx: ApiCtx): Promise<void> {
 }
 
 export async function restoreApp(ctx: ApiCtx): Promise<void> {
-  const id = await managedAppId(ctx, "restore it");
-  if (!id) return;
+  const managed = await managedApp(ctx, "restore it");
+  if (!managed) return;
+  const { id, actor } = managed;
   return sendAppChange(ctx, "restore_failed", async () => ({
-    app: { ...appView(await ctx.app.restoreApp(id, appActor(ctx))), permission: "write" },
+    app: { ...appView(await ctx.app.restoreApp(id, actor, ctx.actor?.imp)), permission: "write" },
   }));
 }
 
@@ -1657,7 +1657,10 @@ async function updateAppName(ctx: ApiCtx, field: "name" | "displayName"): Promis
     return sendJson(res, 400, { error: "bad_request", message: `${field} (string) required` });
   let updated: PublishedApp;
   try {
-    updated = field === "name" ? await app.renameApp(id, value) : await app.setAppDisplayName(id, value);
+    updated =
+      field === "name"
+        ? await app.renameApp(id, value, viewer.actorId)
+        : await app.setAppDisplayName(id, value, viewer.actorId);
   } catch (e) {
     const error = field === "name" ? "rename_failed" : "display_name_failed";
     return sendJson(res, 400, { error, message: errMessage(e) });
@@ -1669,19 +1672,20 @@ async function updateAppName(ctx: ApiCtx, field: "name" | "displayName"): Promis
 
 async function setAppIcon(ctx: ApiCtx): Promise<void> {
   const { res, app, body } = ctx;
-  const id = await managedAppId(ctx, "change its icon");
-  if (!id) return;
+  const managed = await managedApp(ctx, "change its icon");
+  if (!managed) return;
+  const { id, actor } = managed;
   const icon = isObj(body) ? body.icon : undefined;
   if (icon === undefined || !validIcon(icon)) return sendJson(res, 400, { error: "invalid_icon", message: ICON_HINT });
-  const actor = appActor(ctx);
   const updated = await app.setAppIcon(id, icon, actor);
-  if (actor) audit(ctx, { principalId: actor, action: "app.icon.set", resource: id, scopeLabel: updated.ownerScopeId });
+  audit(ctx, { principalId: actor, action: "app.icon.set", resource: id, scopeLabel: updated.ownerScopeId });
   return sendJson(res, 200, { app: appView(updated) });
 }
 
 async function setAppEmbedAncestors(ctx: ApiCtx): Promise<void> {
-  const id = await managedAppId(ctx, "change this");
-  if (!id) return;
+  const managed = await managedApp(ctx, "change this");
+  if (!managed) return;
+  const { id, actor } = managed;
   const ancestors = parseEmbedAncestors((ctx.body as { embedAncestors?: unknown }).embedAncestors);
   if (!ancestors)
     return sendJson(ctx.res, 400, {
@@ -1689,7 +1693,7 @@ async function setAppEmbedAncestors(ctx: ApiCtx): Promise<void> {
       message: `embedAncestors (${EMBED_ANCESTORS_HINT}) required`,
     });
   return sendAppChange(ctx, "embed_ancestors_failed", async () => {
-    const publishedApp = await ctx.app.setAppEmbedAncestors(id, ancestors);
+    const publishedApp = await ctx.app.setAppEmbedAncestors(id, ancestors, actor);
     auditCaller(ctx, "deploy_embed_ancestors_change", id, publishedApp, { embedAncestors: ancestors });
     return { app: appView(publishedApp) };
   });
@@ -1724,25 +1728,28 @@ async function getAppThumbnail(ctx: ApiCtx): Promise<void> {
 }
 
 async function setAppThumbnail(ctx: ApiCtx): Promise<void> {
-  const id = await managedAppId(ctx, "change this");
-  const manager = appActor(ctx);
-  if (!id || !manager) return;
+  const managed = await managedApp(ctx, "change this");
+  if (!managed) return;
+  const { id, actor } = managed;
   const { thumbnail } = ctx.body as { thumbnail?: unknown };
   if (typeof thumbnail !== "string")
     return sendJson(ctx.res, 400, { error: "bad_request", message: "thumbnail (HTML string) required" });
-  return sendAppChange(ctx, "thumbnail_failed", async () => ({
-    app: appView(await ctx.app.setAppThumbnail(id, thumbnail, manager)),
-  }));
+  return sendAppChange(ctx, "thumbnail_failed", async () => {
+    const publishedApp = await ctx.app.setAppThumbnail(id, thumbnail, actor);
+    auditCaller(ctx, "deploy_thumbnail_change", id, publishedApp);
+    return { app: appView(publishedApp) };
+  });
 }
 
 async function setAppAlwaysOn(ctx: ApiCtx): Promise<void> {
-  const id = await managedAppId(ctx, "change this");
-  if (!id) return;
+  const managed = await managedApp(ctx, "change this");
+  if (!managed) return;
+  const { id, actor } = managed;
   const { alwaysOn } = ctx.body as { alwaysOn?: unknown };
   if (typeof alwaysOn !== "boolean")
     return sendJson(ctx.res, 400, { error: "bad_request", message: "alwaysOn (boolean) required" });
   return sendAppChange(ctx, "always_on_failed", async () => {
-    const publishedApp = await ctx.app.setAppAlwaysOn(id, alwaysOn);
+    const publishedApp = await ctx.app.setAppAlwaysOn(id, alwaysOn, actor);
     auditCaller(ctx, "deploy_always_on_change", id, publishedApp, { alwaysOn });
     return { app: appView(publishedApp) };
   });

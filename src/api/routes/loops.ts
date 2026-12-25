@@ -7,7 +7,7 @@ import { boundLoopCron } from "../../loops/authority.ts";
 import { actionApproved } from "../action-approval.ts";
 import { carriesPersonAuthority } from "../artifact-share.ts";
 import type { AdvisoryLock } from "../../persistence/advisory-lock.ts";
-import type { Loop, LoopState, LoopTriageConfig } from "../../loops/types.ts";
+import type { Loop, LoopOutput, LoopState, LoopTriageConfig } from "../../loops/types.ts";
 import { parseScopeId, scopeId, type ScopeId } from "../../types.ts";
 import { ownPrivateConversation } from "../../directory/person.ts";
 import { asOrgAdmin, type CapabilityClaims } from "../../auth/capability-token.ts";
@@ -23,7 +23,7 @@ import { settleGroup } from "../../loops/triage.ts";
 import type { CronStore } from "../../cron/cron-store.ts";
 import { DEFAULT_CRON_TIMEZONE, userScheduleFromBody, validateUserSchedule } from "../../cron/schedule.ts";
 import type { ScopedConfigStore } from "../../resolution/config-store.ts";
-import { errMessage, reportFailure, swallow } from "../../util/errors.ts";
+import { errMessage, reportFailure, swallow, swallowAs } from "../../util/errors.ts";
 import { refuseImpersonated, sendJson } from "../http.ts";
 import { audit, isObj, resolveCapabilityDestination } from "./shared.ts";
 import { withActor, type ApiCtx, type Route } from "./route.ts";
@@ -334,6 +334,14 @@ async function createLoop(ctx: ApiCtx): Promise<void> {
       return sendJson(ctx.res, 400, { error: "loop_schedule_failed", message: errMessage(e) });
     }
   }
+  if (created)
+    audit(ctx, {
+      principalId: acting.actorId,
+      action: "loop_create",
+      resource: loop.id,
+      scopeLabel: loop.ownerScopeId,
+      detail: JSON.stringify({ name: loop.name, ...(loop.cronId ? { cronId: loop.cronId } : {}) }),
+    });
   return sendJson(ctx.res, 200, { loop, created });
 }
 
@@ -496,6 +504,14 @@ async function patchLoop(ctx: ApiCtx): Promise<void> {
       return sendJson(ctx.res, 502, { error: "loop_schedule_failed", message: errMessage(e) });
     }
   }
+  if (updated !== loop)
+    audit(ctx, {
+      principalId: acting.actorId,
+      action: "loop_update",
+      resource: loop.id,
+      scopeLabel: loop.ownerScopeId,
+      detail: JSON.stringify({ fields: Object.keys(patch), ...(patch.state ? { state: patch.state } : {}) }),
+    });
   return sendJson(ctx.res, 200, { loop: updated ?? (await deps.store.get(loop.id)) });
 }
 
@@ -605,10 +621,29 @@ async function decideOutput(ctx: ApiCtx): Promise<void> {
       return sendJson(ctx.res, 409, { error: "decision_in_progress" });
     return sendJson(ctx.res, 404, { error: "not_found", message: "no such ready output" });
   };
+  const recordDecision = (decision: LoopOutput["state"]) =>
+    audit(ctx, {
+      principalId: acting.actorId,
+      action: "loop_output_decide",
+      resource: loop.id,
+      scopeLabel: loop.ownerScopeId,
+      detail: JSON.stringify({ outputId, decision }),
+    });
   if (b.decision === "ship" || b.decision === "shipped") {
+    const before = (await deps.outputs.get(outputId))?.state;
+    const recordShip = (output: LoopOutput | null) => {
+      if (output && output.state !== before && (output.decidedBy ?? acting.actorId) === acting.actorId)
+        recordDecision(output.state);
+    };
     try {
-      const shipped = await deps.fire.shipOutput(loop.id, outputId, acting.actorId, note);
+      const shipped = await deps.fire
+        .shipOutput(loop.id, outputId, acting.actorId, note)
+        .catch(async (failure: unknown) => {
+          recordShip(await deps.outputs.get(outputId).catch(swallowAs("loop ship audit read", null)));
+          throw failure;
+        });
       if (!shipped) return decisionMissing();
+      recordShip(shipped);
       const item = await deps.items.get(shipped.itemId);
       if (item && consolidates(loop))
         await settleGroup(deps.items, item).catch((e: unknown) => swallow("loop group settle", e));
@@ -622,6 +657,7 @@ async function decideOutput(ctx: ApiCtx): Promise<void> {
       return sendJson(ctx.res, 400, { error: "bad_request", message: "a return needs a note for the next attempt" });
     const returned = await deps.fire.returnOutput(loop.id, outputId, acting.actorId, note);
     if (!returned) return decisionMissing();
+    recordDecision(returned.state);
     return sendJson(ctx.res, 200, { output: returned });
   }
   return sendJson(ctx.res, 400, { error: "bad_request", message: 'decision must be "shipped" or "returned"' });
@@ -657,6 +693,13 @@ async function graduateShipAction(ctx: ApiCtx): Promise<void> {
       ...(typeof b.label === "string" && b.label.trim() ? { label: b.label.trim() } : {}),
     }),
   );
+  audit(ctx, {
+    principalId: acting.actorId,
+    action: "ship_grant_create",
+    resource: grant.id,
+    scopeLabel: loop.ownerScopeId,
+    detail: JSON.stringify({ loopId: loop.id, shipAction: grant.shipAction }),
+  });
   return sendJson(ctx.res, 200, { grant });
 }
 
@@ -700,6 +743,13 @@ async function setAutopilot(ctx: ApiCtx): Promise<void> {
       : ((await deps.store.update(loop.id, {
           shipActions: loop.shipActions.map((policy) => ({ ...policy, gate: "auto" })),
         })) ?? loop);
+    audit(ctx, {
+      principalId: acting.actorId,
+      action: "loop_autopilot",
+      resource: loop.id,
+      scopeLabel: loop.ownerScopeId,
+      detail: JSON.stringify({ enabled: true }),
+    });
     return sendJson(ctx.res, 200, { loop: updated, grants: await deps.grants.byLoop(loop.id) });
   }
   const updated = loop.shipActions.every((policy) => policy.gate === "hold")
@@ -711,6 +761,13 @@ async function setAutopilot(ctx: ApiCtx): Promise<void> {
   for (const grant of grants) {
     if (grant.revokedAt === undefined) await deps.grants.revoke(grant.id, acting.actorId);
   }
+  audit(ctx, {
+    principalId: acting.actorId,
+    action: "loop_autopilot",
+    resource: loop.id,
+    scopeLabel: loop.ownerScopeId,
+    detail: JSON.stringify({ enabled: false }),
+  });
   return sendJson(ctx.res, 200, { loop: updated, grants: await deps.grants.byLoop(loop.id) });
 }
 
@@ -724,6 +781,13 @@ async function revokeShipGrant(ctx: ApiCtx): Promise<void> {
   if (!grant || grant.loopId !== loop.id)
     return sendJson(ctx.res, 404, { error: "not_found", message: "no such ship grant" });
   const revoked = await deps.grants.revoke(grantId, acting.actorId);
+  audit(ctx, {
+    principalId: acting.actorId,
+    action: "ship_grant_revoke",
+    resource: grantId,
+    scopeLabel: loop.ownerScopeId,
+    detail: JSON.stringify({ loopId: loop.id }),
+  });
   return sendJson(ctx.res, 200, { grant: revoked });
 }
 

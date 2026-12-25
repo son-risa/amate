@@ -183,7 +183,7 @@ test("app-only gateway checks exact current personal read grants without inherit
     await app.shareApp(shared.id, scopeId("personal", guest), null, { createdBy: "owner@example.test" });
     assert.equal((await get("shared")).status, 403, "same session is refused immediately after revoke");
     await app.shareApp(shared.id, scopeId("personal", guest), "read", { createdBy: "owner@example.test" });
-    await app.renameApp(shared.id, "renamed");
+    await app.renameApp(shared.id, "renamed", "owner@example.test");
     await app.deploy({
       ownerScopeId,
       createdBy: "owner@example.test",

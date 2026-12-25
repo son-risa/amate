@@ -85,7 +85,7 @@ test("restore reapplies the archived current version before marking it running",
     files: [],
   });
   await deploy.archiveApp(d.id);
-  const restored = await deploy.restoreApp(d.id);
+  const restored = await deploy.restoreApp(d.id, "U1");
 
   assert.deepEqual(counts(), { applies: 2, destroys: 1 });
   assert.equal(restored.status, "running");
@@ -104,7 +104,7 @@ test("a failed restore leaves the app archived and unreachable", async () => {
   });
   await deploy.archiveApp(d.id);
 
-  await assert.rejects(() => deploy.restoreApp(d.id), /runtime unavailable/);
+  await assert.rejects(() => deploy.restoreApp(d.id, "U1"), /runtime unavailable/);
   const after = (await deploy.listApps()).find((row) => row.id === d.id)!;
   assert.equal(after.status, "archived");
   assert.equal(after.endpoint, null);
@@ -120,10 +120,10 @@ test("restore is idempotent for retries and concurrent callers", async () => {
     files: [],
   });
   await deploy.archiveApp(d.id);
-  const [first, second] = await Promise.all([deploy.restoreApp(d.id), deploy.restoreApp(d.id)]);
+  const [first, second] = await Promise.all([deploy.restoreApp(d.id, "U1"), deploy.restoreApp(d.id, "U1")]);
   assert.equal(first.status, "running");
   assert.equal(second.status, "running");
-  assert.equal((await deploy.restoreApp(d.id)).status, "running");
+  assert.equal((await deploy.restoreApp(d.id, "U1")).status, "running");
 });
 
 for (const failMethod of ["setVersionImage", "setEndpoint", "setStatus", "setAppliedVersion"] as const) {
@@ -138,7 +138,7 @@ for (const failMethod of ["setVersionImage", "setEndpoint", "setStatus", "setApp
     await deploy.archiveApp(d.id);
     arm();
 
-    await assert.rejects(() => deploy.restoreApp(d.id), new RegExp(`failed ${failMethod}`));
+    await assert.rejects(() => deploy.restoreApp(d.id, "U1"), new RegExp(`failed ${failMethod}`));
     const after = (await deploy.listApps()).find((row) => row.id === d.id)!;
     assert.equal(destroys(), 2);
     assert.equal(after.status, "archived");

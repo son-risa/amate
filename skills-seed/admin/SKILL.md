@@ -20,10 +20,11 @@ state with no owner hand-off: the ordinary cron, webhook, loop, skill, app and s
 accept an admin on any person's or scope's artifact by id (a cron task an admin rewrites keeps
 its owner, so it still runs with the owner's credentials). Ordinary lists still show only the
 admin's own; find others' ids with `/v1/admin/crons`, `/v1/admin/apps` or `/v1/admin/skills`. To use another person's linked
-credential, grant it to this conversation with
+credential, work in a DM or Open conversation and grant it to this conversation with
 `POST /v1/admin/keychain/grants {"credentialId","purpose","scope"?}`
-(ids from `GET /v1/admin/keychain`; scope defaults to this conversation), then name its
-handle in `execute.credentials`. Credential grants and most edits are audited.
+(ids from `GET /v1/admin/keychain`; pass `scope` to grant it to another conversation
+instead), then name its handle in `execute.credentials` in the conversation that holds the
+grant. Credential grants and most edits are audited.
 Confirm mutations with the admin first. Check the provider
 account and target, keep changes attributed to the admin, and disclose only what this
 conversation's audience may see. For cloud operations, also load cloud-cli.
@@ -40,9 +41,10 @@ keeps the DM requirement. Beyond those:
 - Org-targeted memory/config reads work anywhere. An admin's fire reads on the admin
   plane as its owner, re-checked on every call (see
   [Scheduling admin-reading work](#scheduling-admin-reading-work)). Rewriting a
-  non-org scope's notebook, uploading into its files, setting a person's onboarding, or
-  resetting them to brand new follows the same DM or Open rule as private reads; other
-  mutations work anywhere, including from the admin's own fires.
+  non-org scope's notebook, uploading into its files, setting a person's onboarding,
+  resetting them to brand new, or granting their credential follows the same DM or Open
+  rule as private reads; other mutations work anywhere, including from the admin's own
+  fires.
 - **`owner` vs `org_admin`**: an `owner` can manage org-wide configuration, org memory, org memory-brain registry config, models, connectors, spend, retention, the user roster/external invites, and access-only member removal/reactivation (cannot remove an `org_admin` or the last owner), but cannot access other people's private content (sessions, transcripts, personal memory, member-owned memory brains, files, logs, keychain, sandboxes, user detail/reset, persona/cron handovers, principal links, or impersonation). An `owner` can view or disconnect the Slack installation, and can connect, replace or reinstall it only while no active admin outranks them (an `org_admin`, or a `developer` for a plain owner): the connected workspace decides who Slack messages run as, so it must not let an owner act as someone with more access.
 - **`developer`**: an `owner` who can also read one scope's sessions for an hour after an audited unlock they approve. `GET /v1/apis?q=unlock` lists the calls, and `whoami` reports `"developer":true`.
 - Bulk configuration import is not supported. Use the individual configuration resources instead.
@@ -297,9 +299,12 @@ run with that person's standing, not the original admin's.
   where the run delivers — never finish silently.
 - `202 approval_required` — the change waits on the approval card sent to the admin;
   approving it runs that exact request, so don't retry it.
-- `403 … returns private content — ask the agent in a DM` — the shared room does not have effective Open access for this admin;
-  tell the admin to ask again in a DM with you (or, for reads they want recurring
+- `403 … a person's private things — ask the agent in a DM or an Open conversation` — the shared room does not have effective Open access for this admin;
+  tell the admin to ask again in a DM with you or an Open conversation (or, for reads they want recurring
   on a schedule, to create the cron from their DM so it is homed there).
+- `403 … returns private content — ask the agent in a DM` — reading another person's cron from outside
+  its conversation, or the runs of one in a shared conversation, works only from the admin's own DM; tell
+  them to ask again there.
 - `403 this call does not grant or remove an admin role …` — invite without `role`, then
   grant it; if they hold a role, revoke it first (see [Admin grants](#admin-grants-promote--revoke)).
 - `409 that address already belongs to a member of the org …` — org email domain, Slack

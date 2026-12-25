@@ -325,10 +325,10 @@ test("a guest in the room blocks a public-link change before it is stored", asyn
 test("a new running version from anyone but the publisher withdraws the loan", async (t) => {
   const h = await agent(t);
   await h.lend(PUBLISHER, ["slack.com"]);
-  await h.app.redeploy(h.d.id, { entrypoint: "x", files: [], actor: PUBLISHER });
+  await h.app.redeploy(h.d.id, { entrypoint: "x", files: [] }, PUBLISHER);
   assert.equal((await h.broker(get("slack.com"))).status, 200, "the publisher's own publish keeps it");
 
-  await h.app.redeploy(h.d.id, { entrypoint: "x", files: [], actor: CO_MANAGER });
+  await h.app.redeploy(h.d.id, { entrypoint: "x", files: [] }, CO_MANAGER);
   assert.equal((await h.broker(get("slack.com"))).json.error, "connector_not_lent");
   assert.ok(h.audits.some((e) => e.action === "deploy_connectors" && e.principalId === CO_MANAGER));
 
