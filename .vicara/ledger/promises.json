@@ -11315,8 +11315,8 @@
     "settings": []
   },
   "PRM-1606": {
-    "name": "When the file that names the holder of a deployment lock cannot be found, or the system does not allow the CLI to ask about that process, the CLI leaves the lock in place and stops with an error saying that another operation holds it",
-    "ja": "配備の鍵の持ち主を書いたファイルが見つからないとき、またはそのプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる",
+    "name": "When a deployment lock lists a file that names its holder but that file cannot be found, or the system does not allow the CLI to ask about the holder, the CLI leaves the lock in place and stops with an error saying that another operation holds it",
+    "ja": "配備の鍵の中に、持ち主を書いたファイルの名はあるのに、そのファイルが見つからないとき、または持ち主のプロセスの様子を尋ねることをシステムが許さないとき、CLI は鍵をそのまま残し、ほかの作業が鍵を持っているというエラーで止まる",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
