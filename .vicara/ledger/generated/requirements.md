@@ -1106,17 +1106,17 @@
     - 検査 TST-3457 `test/render-base.test.ts` `Render base lets a restarted older release rebuild its golden without retiring the newer one`
     - 検査 TST-3458 `test/render-base.test.ts` `Render base waits for the first golden snapshot`
     - 検査 TST-3459 `test/render-base.test.ts` `Render base gives up waiting when no golden snapshot appears`
-  - PRM-1623 共有したスキル・公開アプリ・定期実行・サービスの鍵を指す文字列は、読み戻すと同じ物になり、公開アプリの文字列は deployment: で始まる。ファイルは道だけで指し、決まった始まりのどれも持たない文字列は、ファイルとして読む（上流）—— 変異 4 本
+  - PRM-1623 共有したスキル・公開アプリ・定期実行・サービスの鍵を指す文字列は、読み戻すと同じ物になり、公開アプリの文字列は deployment: で始まる。ファイルは、前に何も付けない自分の id で指し、決まった始まりのどれも持たない文字列は、ファイルとして読む（上流）—— 変異 4 本
     - 検査 TST-4013 `test/resource-ref.test.ts` `encode/parse round-trips every kind`
     - 検査 TST-4014 `test/resource-ref.test.ts` `a file ref encodes to its bare path (no prefix) so pre-ref file grants are byte-identical`
     - 検査 TST-4015 `test/resource-ref.test.ts` `deploy keeps its historical `deployment:` wire prefix while its kind is `deploy``
     - 検査 TST-4016 `test/resource-ref.test.ts` `an unprefixed string with a path that resembles a non-file id is still a file ref`
-  - PRM-1627 プレイグラウンド（AI が会話の中で作る HTML のページ）は、作ってもらった人の HTML ファイルとして、中身を変えずに保存する（上流）—— 変異 3 本
+  - PRM-1627 本体がプレイグラウンド（小さな HTML のページ）を保存すると、保存先の範囲（例えばある人の個人の範囲）が持つ HTML ファイルになり、中身は変わらない（上流）—— 変異 3 本
     - 検査 TST-4021 `test/playground.test.ts` `playgrounds are stored unchanged as ordinary scoped file artifacts`
-  - PRM-1628 HTML が空白だけのプレイグラウンドは断る。題は、続いた空白を 1 つにし、空白だけなら Playground にし、長すぎれば切って … で終え、絵文字を途中で割らない（上流）—— 変異 4 本
+  - PRM-1628 HTML が空白だけのプレイグラウンドは断る。題は、続いた空白を 1 つにし、空白だけなら Playground にし、長すぎれば切って … で終え、壊れた文字の半分を残さない（上流）—— 変異 4 本
     - 検査 TST-4021 `test/playground.test.ts` `playgrounds are stored unchanged as ordinary scoped file artifacts`
     - 検査 TST-4022 `test/playground.test.ts` `validation enforces storage limits without parsing or rewriting HTML`
-  - PRM-1629 いまのチームのメンバーは、誰が作ったかによらず、チームの物を扱える。いまチームに居ない作った人、チームの外の人、チームの記録が無い配備の人には、チームの物だからという理由では扱わせない（上流）—— 変異 3 本
+  - PRM-1629 組織の人で、いまのチームのメンバーであれば、誰が作ったかによらず、チームの物を扱える。いまチームに居ない作った人、チームの外の人、チームの記録が無い配備の人には、チームの物だからという理由では扱わせない（上流）—— 変異 3 本
     - 検査 TST-4023 `test/team-artifact-manage.test.ts` `a team-owned artifact is managed by the team's current members, not only its creator`
     - 検査 TST-4024 `test/team-artifact-manage.test.ts` `a team-owned artifact is not manageable by non-members, including a creator who is no longer on the team`
     - 検査 TST-4025 `test/team-artifact-manage.test.ts` `without a team store, team-owned artifacts stay unmanageable (fails closed)`
@@ -1691,7 +1691,7 @@
     - 検査 TST-4019 `test/tenant-context.test.ts` `tenant ids must be lowercase uuids`
   - PRM-1631 AMATE が起動のときに、どの組織のための配備かを DB に尋ねると、組織がちょうど 1 つのときだけその組織が返り、1 つも無いときと 2 つあるときは、どれも返らない（上流）—— 変異 1 本
     - 検査 TST-4027 `test/boot-tenant.test.ts` `an unbound non-owner reads the boot tenant only when exactly one tenant exists`
-  - PRM-1632 組織がいくつもある配備では、移行 0041 が、呼び名の無い組織に、組織の slug から、slug が無ければブランド名から、どちらも無ければ workspace という呼び名を付ける。予約済みか使用中の呼び名には番号を足し、長い呼び名は切り、もうある呼び名は変えない。組織が 1 つの配備では付けない（上流）—— 変異 0 本
+  - PRM-1632 組織がいくつもある配備では、移行 0041 が、呼び名の無い組織に、組織の slug から、slug が無ければブランド名から呼び名を付け、a〜z の字も数字も残らなければ workspace という呼び名にする。予約済みか使用中の呼び名には番号を足し、長い呼び名は切り、もうある呼び名は変えない。組織が 1 つだけで、ブランド名しか無いときは付けない（上流）—— 変異 0 本
     - 検査 TST-4028 `test/tenant-handle-migration.test.ts` `0041 gives every workspace a handle from its org slug, else its brand, and leaves a lone workspace alone`
   - PRM-1647 本体がいくつもの組織の待っている物をまとめて拾うとき、それぞれの物の仕事は、その物の組織に結ばれて動き、id が同じ物どうしでも、その組織の行を読む。どの組織にも結ばれずに行を読もうとすると断る（上流）—— 変異 1 本
     - 検査 TST-4063 `test/tenant-claim.test.ts` `claims due ids across tenants and runs each row's work under its own tenant as the app login`
@@ -2791,7 +2791,7 @@
       - 検査 TST-2900 `test/tenant-sandbox-backend.test.ts` `Superserve uses the tenant's own key, template and prefix, else the deployment key with a tenant prefix`
     - PRM-1463 会社の modalNamePrefix は、その会社の Modal のアプリか環境が配備のものと違うときだけ、sandbox の名前に使う。同じときは、会社ごとの符号の付いた名前になる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-3579 `test/tenant-sandbox-shape.test.ts` `a Modal name prefix without a distinct app or environment still gets the tenant hash`
-    - PRM-1630 いくつもの組織が使う配備では、組織を分けられない e2b の作業場への命令は断り、Sprites・手元・AWS の作業場への命令は動かす。どの組織にも結ばれていない仕事のためには、手元の作業場を作らない（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1630 いくつもの組織が使う配備では、組織を分けられない e2b の作業場への命令は断り、Sprites・手元・AWS の作業場への命令は動かす。そのような配備では、どの組織にも結ばれていない仕事のためには、手元の作業場を作らない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4026 `test/sandbox-tenant-separation.test.ts` `on a deployment shared by tenants, backends that cannot keep tenants apart are refused`
     - PRM-1645 S3 に保存したホームのフォルダの控えは、組織ごとに分けて置く。ある組織が保存した控えは、同じ人の物でも別の組織からは見つからず、それぞれ自分の控えを読み戻す。どの組織にも結ばれていない仕事は、控えを開くことも保存することもできない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4060 `test/home-snapshot-tenant.test.ts` `signed snapshots for the same scope in two tenants never share an object`
@@ -3014,7 +3014,7 @@
     - PRM-1553 外から届いた会話の求めが、自分の文に「システムが書いた」という印を付けても、印は外す。求めは受け付け、見せる文はそのまま残す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-3875 `test/turns-body-guard.test.ts`
       - 検査 TST-3876 `test/turns-body-guard.test.ts` `POST /v1/turns drops the core-only systemDisplay mark from an external body`
-    - PRM-1633 署名した求めをもう受けたという記録は、どの AMATE のプロセスからも見える。同じ求めの id は、どのプロセスが見ても 1 度だけ受け、記録の期限が過ぎた後は、また受けられる（上流）—— 変異 2 本、升 GRD-1
+    - PRM-1633 署名した求めをもう受けたという記録は、どの AMATE のプロセスからも見える。同じ求めの id は、どのプロセスが見ても 1 度だけ受け、期限の切れた記録が片づけられた後は、また受けられる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4029 `test/postgres-replay-dedupe.test.ts` `pg replay dedupe: first claim wins; replays lose across sibling/restarted instances`
       - 検査 TST-4030 `test/postgres-replay-dedupe.test.ts` `pg replay dedupe: expired entries are pruned and don't block claims forever`
     - PRM-1635 誰がサインインしているかを portal が本体に伝える署名つきの文は、読み戻すと、人の id と名前と、なりすましている管理者がそのまま出る。中身か署名が変えられたもの、別の秘密で署名したもの、期限の切れたもの、人を名指さないもの、形の違うものは断る（上流）—— 変異 4 本、升 GRD-1
@@ -3023,7 +3023,7 @@
       - 検査 TST-4034 `test/portal-identity.test.ts` `the wrong secret fails verification`
       - 検査 TST-4035 `test/portal-identity.test.ts` `an expired token fails verification`
       - 検査 TST-4036 `test/portal-identity.test.ts` `malformed tokens and missing claims are rejected`
-    - PRM-1636 AMATE のサービスどうしの署名つきの求めは、時刻・メソッド・問い合わせの付いた道・本文から作った署名を付け、本体も同じ署名を計算する。署名の秘密が無いときは、署名を付けない（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1636 AMATE のサービスどうしの署名つきの求めは、時刻・メソッド・問い合わせの付いた道・署名するよう渡された文（ふつうは本文）から作った署名を付け、本体も同じ署名を計算する。署名の秘密が無いときは、署名を付けない（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4037 `test/source-auth-sign.test.ts` `canonicalPayload binds method + path + body with newlines`
       - 検査 TST-4038 `test/source-auth-sign.test.ts` `signRequest matches a hand-rolled v0= HMAC over v0:<ts>:<canonical>`
       - 検査 TST-4039 `test/source-auth-sign.test.ts` `source-auth.signRequest delegates to the single-sourced HMAC`
