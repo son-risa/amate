@@ -35,6 +35,7 @@ no-warranty notice at the end of the top-level `README.md`.
   `oidc-clients.md` are the run books, and `leftover-processes.md` tells how to find
   processes a stopped stack left behind.
 - `check-all.sh`: every check of the repo in one run, for the machine a change is written on.
+  Commit first; it rewrites the generated lists and is red until what it rewrote is committed.
 - `sandbox/skills/myqm-ops/`: the operating skill: taking in upstream, swapping the running
   version (`scripts/canary.sh`) and observing it.
 
@@ -692,6 +693,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | scripts/mcp-servers.ts の add は、違う秘密で署名したとき（HTTP 401）と、組織の管理者でない人として動かしたとき（HTTP 403）は、誤りで終わり、何も登録しない | `test/mcp-servers-cli.test.ts` | mcp-cli-wrong-secret-accepted, mcp-cli-any-person-adds |
 | 便の日付と時刻は、ブラウザの言語ではなく、アプリで選んだ言語の書き方で出る。選んでいないとき、ブラウザがイギリス英語ならイギリスの書き方で、アプリに無い言語（試したのはフランス語）なら英語の書き方で出る | `plugins/web-ui/test/locale-format-ja.test.ts` | date-in-browser-language, date-region-dropped, date-in-language-app-lacks, date-day-in-host-language, date-time-in-host-language |
 | gmail.py の read に --full を付けると、指したメールの差出人・宛先・件名・本文（プレーンテキスト）を出す | `test/gmail-mime.test.ts` | gmail-read-sender-swapped, gmail-read-without-text |
+| push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる | `deploy/layers/amate/test/check-all.test.ts` | check-all-stale-list-passes, check-all-links-not-rebuilt, check-all-one-cap-only, check-all-cap-ignored, check-all-follow-row-dropped, check-all-upstream-held-to-follow, check-all-requirement-pages-not-rebuilt, check-all-documents-not-rebuilt, check-all-pages-not-looked-at, check-all-host-reruns-the-lists |
 
 ## Tests no promise names
 
