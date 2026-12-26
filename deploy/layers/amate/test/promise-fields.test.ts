@@ -49,6 +49,8 @@ const copy = (): Record<string, Record<string, unknown>> =>
 const holding = (promises: Record<string, Record<string, unknown>>, field: string) =>
   Object.entries(promises).find(([, p]) => Array.isArray(p[field]) && (p[field] as unknown[]).length > 1)![1];
 
+const UNEXPLAINED_EMPTY_CEILING = 343;
+
 test("every promise names the six-lists operations and settings it holds, in six-lists order, or a closed reason and none", () => {
   assert.ok(
     Object.values(ledger.promises).some((p) => p.operations.length > 0),
@@ -59,6 +61,19 @@ test("every promise names the six-lists operations and settings it holds, in six
     "no promise in the ledger is closed",
   );
   assert.deepEqual(fieldFaults(ledger.promises), []);
+});
+
+test("no more promises in force than before name no operation, no setting and no closed reason", () => {
+  const unexplained = Object.entries(ledger.promises)
+    .filter(([, p]) => p.state === "current" && !p.closed && p.operations.length + p.settings.length === 0)
+    .map(([id]) => id);
+  assert.equal(
+    unexplained.length,
+    UNEXPLAINED_EMPTY_CEILING,
+    unexplained.length > UNEXPLAINED_EMPTY_CEILING
+      ? `name an operation, a setting or a closed reason on the promise this change adds; the newest without one: ${unexplained.slice(-5).join(", ")}`
+      : `lower UNEXPLAINED_EMPTY_CEILING to ${unexplained.length}`,
+  );
 });
 
 test("the field check turns red on each way the fields can break", () => {
