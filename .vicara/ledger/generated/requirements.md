@@ -490,7 +490,7 @@
       - 検査 TST-13 `plugins/web-ui/test/app-view.test.ts`
       - 検査 TST-70 `plugins/web-ui/test/app-view.test.ts` `an app with its own domain shows that address; without one it shows the /d/ path`
       - 検査 TST-2692 `plugins/web-ui/test/app-view.test.ts` `an app at its company's handle address shows that address with the handle in front of its name`
-    - PRM-2013 公開したアプリ自身のアドレスで、アプリが求めに本文の無い 429 を返すと、すぐ続く求めには retry-after のヘッダを付けた 429 を返し、アプリにはもう一度求めない（上流）—— 変異 3 本
+    - PRM-2013 公開したアプリ自身のアドレスで、アプリが求めに本文の無い 429 を返すと、同じ本体へすぐ続く求めには retry-after のヘッダを付けた 429 を返し、アプリにはもう一度求めない（上流）—— 変異 3 本
       - 検査 TST-4595 `test/deploy-subdomain-reach.test.ts` `subdomain ingress: an upstream 429 opens a shield that stops re-dialing the throttled app`
   - **REQ-25 共有の知らせ**（上流）
     - PRM-13 共有の通知はメンバーにだけ、組織の言語で届く（AMATE）—— 変異 4 本、升 GRD-1・GRD-3

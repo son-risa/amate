@@ -14971,8 +14971,8 @@
     "closed": "検査の道具の性質"
   },
   "PRM-2013": {
-    "name": "At a published app's own address, when the app answers a request with 429 and no body, a request that follows at once is answered 429 with a retry-after header, and the app is not asked again",
-    "ja": "公開したアプリ自身のアドレスで、アプリが求めに本文の無い 429 を返すと、すぐ続く求めには retry-after のヘッダを付けた 429 を返し、アプリにはもう一度求めない",
+    "name": "At a published app's own address, when the app answers a request with 429 and no body, a request that follows at once to the same core is answered 429 with a retry-after header, and the app is not asked again",
+    "ja": "公開したアプリ自身のアドレスで、アプリが求めに本文の無い 429 を返すと、同じ本体へすぐ続く求めには retry-after のヘッダを付けた 429 を返し、アプリにはもう一度求めない",
     "requirement": "REQ-24",
     "origin": "upstream",
     "state": "current",
