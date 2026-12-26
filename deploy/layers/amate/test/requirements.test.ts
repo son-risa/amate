@@ -384,6 +384,8 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "fork が ensureSentChat に持ち主を名指す監査の行を足したので、名指された 2 本の組み立てに tenant の 1 行と auditLog を渡す行を足し、名指されない試験の組み立ても同じく合わせ、import に testTenant の 1 行を足す。PRM-135 が名指す上流の試験の行は書き換えない",
   "test/personal-model-account.test.ts":
     "fork が、本人の AI の状態がサインインの結び先の id で人を名指すことを確かめる試験を同じ file に足し、PRM-515 が名指す上流の試験の応答の確かめに principalId の 1 行を足す。fork が、個人の AI 接続の 6 つの道がほかの人を名指す求めを断ることを確かめる試験を同じ file の末尾に足す。上流の行は書き換えない",
+  "test/gmail-mime.test.ts":
+    "The fork adds one test at the end of the file, on what the read command prints (PRM-2011). No upstream line changes",
   "test/session-pins.test.ts":
     "fork が、ピンを付けて外すとどちらも誰がしたかを名指す監査の行が残ることを確かめる試験を同じ file に足し、上流の setup の createServer に auditLog を渡す 1 行を足す。PRM-527 が名指す上流の試験は書き換えない",
   "test/session-syscalls-delegation.test.ts":
