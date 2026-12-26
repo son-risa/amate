@@ -17,7 +17,7 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 13（上流 9、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 83（上流 76、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 84（上流 77、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
@@ -1714,6 +1714,8 @@
   - PRM-1966 意味で探して思い出している間、索引が答える前に覚え書きが書き換えられたら、古い文は出ない。索引の問い合わせが失敗したときは、本体が覚え書きを読み直すので、新しい文が出る。本体が読んだ物と違う版の覚え書きを索引が答えたときは、その覚え書きは出さない（上流）—— 変異 2 本
     - 検査 TST-4511 `test/semantic-memory.test.ts` `fallback reloads current disclosed facts after an edit races the index query`
     - 検査 TST-4512 `test/semantic-memory.test.ts` `recall drops index matches for facts changed after the notebook was loaded`
+  - PRM-1967 本人だけの会話で、本人が居る部屋の覚え書きを AI に思い出させるとき、本体が探すのは、思い出しに本体のノートを使う設定の部屋だけ。外の記憶サービスだけを使う設定の部屋は除く。その会話で AI がこうした部屋の 1 つを名指しして覚え書きを読むときは、その部屋を受け持つのが本体のノートで、そこからの思い出しが入っているときだけ出る（上流）—— 変異 4 本
+    - 検査 TST-4513 `test/room-notes.test.ts` `memoryRecallQuery, default routes, static overlay, and structured vs opaque reads`
   - PRM-1968 本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの作業」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない（上流）—— 変異 6 本
     - 検査 TST-4514 `test/memory-tidy.test.ts` `the first fact in a notebook creates its nightly tidy cron near 3 AM`
   - PRM-1969 ノートを片づける予定に人が手を入れたら、本体は元に戻さない。変えた時刻はそのまま残り、切った予定は切れたまま、消した予定は作り直さない（上流）—— 変異 3 本
@@ -4507,8 +4509,6 @@
       - 検査 TST-4458 `test/memory-recall-delta.test.ts` `room messages handle previouslyShown, same-text ids, unmatched retention, edits, deletes, and revokes`
     - PRM-1935 本人だけの会話で、AI が本体の口で覚え書きを読む・探すとき、本人のノートにある、部屋から来た覚え書きは出ない。本人がその部屋に居て、共有が「open」で、回が本人の権限で動いていても出ない。本人と組織のノートにある、ほかに出所の無い覚え書きは出る（上流）—— 変異 2 本、升 GRD-2
       - 検査 TST-4479 `test/memory-agent-routes.test.ts` `signed Open DM reads return only facts from native sources`
-    - PRM-1967 本人だけの会話で、本人が居る部屋の覚え書きを AI に思い出させるとき、本体が探すのは、思い出しに本体のノートを使う設定の部屋だけ。外の記憶サービスだけを使う設定の部屋は除く。その会話で AI がこうした部屋の 1 つを名指しして覚え書きを読むときは、その部屋を受け持つのが本体のノートで、そこからの思い出しが入っているときだけ出る（上流）—— 変異 4 本、升 GRD-2
-      - 検査 TST-4513 `test/room-notes.test.ts` `memoryRecallQuery, default routes, static overlay, and structured vs opaque reads`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-104 AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ**（上流）
     - PRM-186 外の人が入った会話では、AI は AMATE が貯めた Slack の投稿も Slack の履歴も読まずに答え、どの会話でも、AMATE が貯めた投稿を AI が探して返るのは今の会話の投稿だけ（上流）—— 変異 1 本、升 GRD-1・GRD-2

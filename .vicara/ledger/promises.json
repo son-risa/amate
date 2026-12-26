@@ -14567,7 +14567,7 @@
   "PRM-1967": {
     "name": "To remind AI, in someone's own direct chat, of notes from the rooms this person is in, core looks only through the rooms whose recall is set to use core's own notebook, and leaves out those that are set for an outside memory service alone. When AI reads the notes of one of these rooms by name in that chat, they come only if core's own notebook is the one that keeps that room and recall from it is on",
     "ja": "本人だけの会話で、本人が居る部屋の覚え書きを AI に思い出させるとき、本体が探すのは、思い出しに本体のノートを使う設定の部屋だけ。外の記憶サービスだけを使う設定の部屋は除く。その会話で AI がこうした部屋の 1 つを名指しして覚え書きを読むときは、その部屋を受け持つのが本体のノートで、そこからの思い出しが入っているときだけ出る",
-    "requirement": "REQ-88",
+    "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
     "operations": [],
