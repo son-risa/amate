@@ -13,9 +13,9 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 145（上流 65、AMATE 80）
+- L1 REQ-42 AI と会話する: 区分 15、約束 147（上流 65、AMATE 82）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
-- L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
+- L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 21（上流 5、AMATE 16）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
@@ -1134,6 +1134,9 @@
     - PRM-1400 GET /v1/sessions/:id/participants は、参加者に会話の人々を 200 で返し、参加していない人には 404 を返す（AMATE）—— 変異 3 本
       - 検査 TST-3491 `test/web-route-answers.test.ts` `a conversation's people are listed to its member and hidden from anyone else`
       - 検査 TST-3534 `test/web-route-answers.test.ts`
+    - PRM-2025 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が始めて bob を加えた Web の会話で、bob が alice を外そうとすると 403 forbidden、参加していない mallory が bob を外そうとすると 404 not_found になり、2 人とも残る。alice が bob を外すと、bob は参加者の一覧を読めず 404 not_found になる（AMATE）—— 変異 3 本
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4608 `test/signed-in-actions.test.ts` `the owner removes a colleague from a chat on the web screen, and the colleague cannot remove the owner`
   - **REQ-390 会話を Bot・チーム・人の範囲に留め、留めた会話を一覧で見る**（上流）
     - 面: `route:GET /v1/scope-pins`、`route:PUT /v1/scope-pins/:id`、`route:DELETE /v1/scope-pins/:id`、`tool-action:sessions.pin`、`tool-action:sessions.unpin`
     - PRM-1254 PUT /v1/scope-pins/:id は、Bot の持ち主が自分の会話をその Bot の範囲に留めると 200 を返し、その Bot に読む権限だけを持つ人には 403 を返す（AMATE）—— 変異 3 本
@@ -1194,6 +1197,9 @@
     - PRM-1193 member を社内の人として名簿に載せた配備で、owner の個人の範囲の、owner だけが参加する Web の会話（fire-and-forget・side chat・子の会話でないもの）に、owner が audience に member を入れて member を加えると、addSessionParticipants は ok と、owner（owner true）と member を並べた members を返す（AMATE）—— 変異 1 本
       - 検査 TST-3206 `test/shared-chat.test.ts` `adding a colleague turns a private chat into a group chat in place, after confirmation`
       - 検査 TST-3207 `test/shared-chat.test.ts`
+    - PRM-2024 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が、自分だけの Web の会話に bob を、見えるようになる人を書かずに加えようとすると、bob を挙げた 409 confirm_audience になり、bob はまだ参加者の一覧を読めない。bob を書いて頼むと読めるようになる。参加していない mallory は、自分を加えることも参加者の一覧を読むことも 404 not_found になる（AMATE）—— 変異 4 本
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4607 `test/signed-in-actions.test.ts` `a person adds a colleague to their own chat from the web screen after seeing who gains access, and another person does not`
   - **REQ-410 AI の印で会話を捨てるのは、人の権限を持つ印の人の個人の会話を、その人が承認したときだけ**（AMATE）
     - PRM-1196 DELETE /v1/conversations/:id は、U1 の個人の範囲の、人の権限を持たない U1 の AI の印には 403 を返し、U1 の個人の範囲の、人の権限を持つ U1 の印でも、U2 の会話と、U1 が始めたチャンネルの会話には 404 を返す（AMATE）—— 変異 3 本
       - 検査 TST-2268 `test/agent-conversations-route.test.ts`
@@ -1494,6 +1500,9 @@
       - 検査 TST-1896 `test/loop-ingress.test.ts` `ingestion configuration rejects nonowners and accepts its owner`
       - 検査 TST-2253 `test/loop-routes.test.ts` `only someone who may administer the loop previews its triage`
       - 検査 TST-2263 `test/loop-ingress.test.ts`
+    - PRM-2019 inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、alice は webhook の取り込み元を足し、それを切れる。mallory はどちらも 403 forbidden になり、取り込み元は増えず、入ったままになる（AMATE）—— 変異 3 本
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4602 `test/signed-in-actions.test.ts` `the owner adds an event source to a loop and turns it off from the web screen, and another person does neither`
   - **REQ-328 知らせ先（destinationKey）を付けてループを作れるのは生きた人の回だけで、断られた求めはループを作らない**（上流）
     - PRM-743 destinationKey alerts つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を返し、ループを保存しない（AMATE）—— 変異 2 本
       - 検査 TST-1957 `test/loop-routes.test.ts`
@@ -3186,6 +3195,12 @@
     - PRM-1195 GET /v1/public-shares/:token は、社外向けの写しのトークンには読む人なしで 200 を返し、社内向けの写しのトークンには 404 を返す。写しを作った人がその会話を見られなくなった後は、社外向けの写しにも 404 を返す（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-511 `test/session-sharing.test.ts` `fresh shares freeze messages and authorized attachments with separate audiences`
       - 検査 TST-3208 `test/session-sharing.test.ts`
+    - PRM-2026 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話の、社外向けの共有を作れ、残る写しには alice・その会話・社外向けが記される。会話に参加していない mallory は 404 not_found になる（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4609 `test/signed-in-actions.test.ts` `a person makes a link to a copy of their own chat from the web screen, and another person does not`
+    - PRM-2027 alice が自分だけの Web の会話から作った共有で、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人が bob なら alice の最初の発言を返し、見る人が無ければ 403 forbidden になる。社内向けの印を /v1/public-shares で使うと 404 not_found になる。社外向けの印は /v1/public-shares で、見る人が無くても alice の最初の発言を返す（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4610 `test/signed-in-actions.test.ts` `an internal link opens for a signed-in colleague only, and an external link opens without a person`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-82 受信箱は、入った本人のものだけが開き、項目はそのループを扱える人にだけ見える**（上流）
     - PRM-133 受信箱の route は、ブラウザでサインインした本人の受信箱のループだけを開き、頼みの中に別の人の名乗り（principalId）があれば 403 で断り、別の人のループを選ぶ頼みは 403、別の人のループの同期の定期実行を作る頼みは 404 で断る（上流）—— 変異 1 本、升 GRD-1・GRD-2
@@ -3228,6 +3243,18 @@
     - PRM-539 open_pr の auto の出荷の門つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を、josh として署名されたソースの呼び出しに 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1942 `test/loop-routes.test.ts` `introducing an auto ship gate raises an approval card and applies once approved`
       - 検査 TST-1957 `test/loop-routes.test.ts`
+    - PRM-2016 inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、open_pr の許しを足す POST は、mallory には 403 forbidden を返して許しを足さず、alice なら open_pr の有効な許しを 1 つ、alice の名で足す（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4599 `test/signed-in-actions.test.ts` `the owner lets a loop send one action without review from the web screen, and another person does not`
+    - PRM-2017 alice の個人のループの許しを、本人の範囲で動いている回の、本人の権限を持つ能力トークンで消そうとすると、mallory の AI には 403 forbidden を返して許しは有効なまま残り、alice の AI なら許しは取り消される（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4600 `test/signed-in-actions.test.ts` `the owner's agent takes a loop's standing permission back, and another person's agent does not`
+    - PRM-2018 inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、自動運転を入れる求めは、mallory には 403 forbidden を返し、1 つある送り出しは人の決め待ちのままで許しも無く、alice なら、その送り出しが自動になり有効な許しが 1 つ付く（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4601 `test/signed-in-actions.test.ts` `the owner turns a loop's autopilot on from the web screen, and another person does not`
+    - PRM-2020 inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、決め待ちの出力を、文を添えて差し戻す求めは、mallory には 403 forbidden を返して出力は決め待ちのまま残り、alice なら、出力は alice の決めで差し戻しになる（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4603 `test/signed-in-actions.test.ts` `the owner sends a loop's waiting output back with a note from the web screen, and another person does not`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-85 受信箱から送る返事は、人が決めた文と口のまま出て、AI が書いた呼び出しで人を呼ばない**（上流）
     - PRM-142 AI が書いた下書きの中の人やチャンネルの呼び出しは効かなくして送り、人が自分で書いた呼び出しはそのまま送る（上流）—— 変異 1 本、升 GRD-1
@@ -4047,6 +4074,12 @@
       - 検査 TST-1196 `test/session-fork.test.ts` `a stranger cannot fork someone else's conversation`
       - 検査 TST-1202 `test/sessions-background-activity.test.ts` `background output selects the recorded private resource and fails closed when it is unavailable`
       - 検査 TST-1203 `test/session-fork.test.ts` `forking copies the transcript into a fresh independent web session`
+    - PRM-2021 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話から起こした、動いている裏の仕事を、番号と命令つきで受け取る。会話に参加していない mallory は 404 not_found になる（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4604 `test/signed-in-actions.test.ts` `a person sees the background work of their own chat on the web screen, and another person does not`
+    - PRM-2022 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話から起こした裏の仕事の出力を読める。会話に参加していない mallory は 404 not_found になり、サンドボックスに出力を読みに行かない（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4605 `test/signed-in-actions.test.ts` `a person reads the output of background work in their own chat on the web screen, and another person does not`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-147 プロジェクト（Web で何人かが使う場）は、メンバーにだけ見え、メンバーがメンバーを足してチャンネルをつなぎ、持ち主だけが名前を変えてメンバーを外し、範囲を読めるかはプロジェクトの今の名簿で決まり、持ち主が無効のあいだはだれもメンバーを足せない**（上流、retired）
     - PRM-291 AI の印で来るプロジェクトの一覧・作る・名前を変える・メンバーを足す・外す求めは、印の人の求めとして扱い、印の無い求めは断り（401）、一覧には印の人のプロジェクトだけが出て、組織の構えを設定していないときは、印の人と別の人を名乗る一覧と作る求めと、印の人がメンバーでないプロジェクトの名前を変える・メンバーを足す・外す求めを、無いものとして断る（404）（上流、retired）—— 変異 0 本、升 GRD-1
@@ -4164,6 +4197,9 @@
   - **REQ-249 チャンネルの見張りの方針を書けるのは、そのチャンネルの範囲に入っている人だけ**（上流）
     - PRM-496 PUT /v1/contexts/policy の処理は、どの文脈にもいない mallory が channel:C2 の方針を書くことには 403 を返し、alice がそこに保存した、デプロイの失敗を見張るという常設の指示を保つ（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1893 `test/context-policy-routes.test.ts` `context policy write validates trigger bots, persists, and audits`
+    - PRM-2014 Web の画面の /api の番地に、サインインの印を付けて頼むと、非公開のチャンネル C1 に居る alice は見張りの指示を書け、同じく居る bob はその指示を読める。居ない mallory が書こうとすると 403 forbidden になり、指示は alice が書いたまま残る（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4597 `test/signed-in-actions.test.ts` `a channel member sets the channel's standing order from the web screen, and a non-member does not`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-250 ループの取り込み（webhook・Slack）の設定は、人がその場で操作したときだけ変わる**（上流）
     - PRM-498 alice のループへの POST /v1/loops/:id/ingestion は、mallory と、サインインした人なしで principalId=alice を名指す呼び出しに 403 を、alice に 201 を返す（上流）—— 変異 1 本、升 GRD-1
@@ -4184,6 +4220,9 @@
     - PRM-509 非公開チャンネル C1 の subagent セッションを親から切り離す操作（POST /v1/sessions/:id/detach の裏のアプリの detachSession）は、U1 が C1 を離れた後は U1 に null を返し、セッションは親を保つ（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1909 `test/session-parentage.test.ts` `detaching a subagent session requires current channel membership`
       - 検査 TST-1923 `test/session-parentage.test.ts`
+    - PRM-2023 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分の個人の範囲にある、仕事を渡した先の会話を、親の会話から切り離せる。どちらにも参加していない mallory は 404 not_found になり、親子は切れない（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4606 `test/signed-in-actions.test.ts` `a person detaches a helper's chat from their own chat on the web screen, and another person does not`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-253 画面の状態（並べ方・canvas・画面の観測）は人ごとに分かれ、ほかの人の状態は読めず、観測の結果はその人の回にだけ届き、汎用の状態の口は canvas と観測の鍵を書かない**（上流）
     - PRM-511 U1 がそのキーでレイアウトを保存した後、U2 とキー split-canvas の GET /v1/ui-state は value null を返し、キー No Good! の GET は 400 を返す（上流）—— 変異 2 本、升 GRD-1
@@ -4288,6 +4327,9 @@
     - PRM-988 bob のブラウザのセッションを通した alice のループの POST /v1/loops/:id/fire は、メッセージ you may not administer this loop つきで 403 forbidden を返し、起動せず loop_fire イベントも書かず、alice の同じ求めは ok true で 200 を返し、ループを 1 度起動して loop_fire イベントを 1 つ書く（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2640 `test/person-route-refusals.test.ts` `a person who may not administer a loop cannot fire it from the browser, and it does not fire`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
+    - PRM-2015 inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、PATCH は、alice ならループの名を変え、mallory には 403 forbidden を返し、mallory の書いた名は残らない（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4598 `test/signed-in-actions.test.ts` `the owner renames a loop from the web screen, and another person does not`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-261 会話の塊（blob）は、その塊に当てた印か署名した求めでだけ読める**（上流）
     - PRM-543 GET /v1/blobs/:id は、別の blob id の読み取りトークンに 403 を、トークンも署名もない呼び出しに 401 か 403 を返す（上流）—— 変異 1 本、升 GRD-1

@@ -14978,5 +14978,131 @@
     "state": "current",
     "operations": ["A-221"],
     "settings": []
+  },
+  "PRM-2014": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice, a member of private channel C1, sets its standing order and bob, another member, reads that order back; mallory, who is not a member, gets 403 forbidden when setting it, and the order stays as alice wrote it",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、非公開のチャンネル C1 に居る alice は見張りの指示を書け、同じく居る bob はその指示を読める。居ない mallory が書こうとすると 403 forbidden になり、指示は alice が書いたまま残る",
+    "requirement": "REQ-249",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-053"],
+    "settings": []
+  },
+  "PRM-2015": {
+    "name": "With inbox_loops on for both, on alice's personal loop, a PATCH through the web UI's /api addresses with a signed-in cookie renames the loop for alice and answers 403 forbidden to mallory, whose name for it is not kept",
+    "ja": "inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、PATCH は、alice ならループの名を変え、mallory には 403 forbidden を返し、mallory の書いた名は残らない",
+    "requirement": "REQ-260",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-174"],
+    "settings": []
+  },
+  "PRM-2016": {
+    "name": "With inbox_loops on for both, on alice's personal loop, a POST of a grant for open_pr through the web UI's /api addresses with a signed-in cookie answers 403 forbidden to mallory and adds no grant, and for alice adds one standing grant for open_pr that names alice",
+    "ja": "inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、open_pr の許しを足す POST は、mallory には 403 forbidden を返して許しを足さず、alice なら open_pr の有効な許しを 1 つ、alice の名で足す",
+    "requirement": "REQ-84",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-155"],
+    "settings": []
+  },
+  "PRM-2017": {
+    "name": "On alice's personal loop, deleting its grant with the capability token of a live run in the person's own scope that carries the person's authority answers 403 forbidden to mallory's agent, leaving the grant standing, and revokes the grant for alice's agent",
+    "ja": "alice の個人のループの許しを、本人の範囲で動いている回の、本人の権限を持つ能力トークンで消そうとすると、mallory の AI には 403 forbidden を返して許しは有効なまま残り、alice の AI なら許しは取り消される",
+    "requirement": "REQ-84",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-156"],
+    "settings": []
+  },
+  "PRM-2018": {
+    "name": "With inbox_loops on for both, on alice's personal loop, turning autopilot on through the web UI's /api addresses with a signed-in cookie answers 403 forbidden to mallory, leaving its one ship action on hold with no grant, and for alice sets that action to auto with one standing grant",
+    "ja": "inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、自動運転を入れる求めは、mallory には 403 forbidden を返し、1 つある送り出しは人の決め待ちのままで許しも無く、alice なら、その送り出しが自動になり有効な許しが 1 つ付く",
+    "requirement": "REQ-84",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-177"],
+    "settings": []
+  },
+  "PRM-2019": {
+    "name": "With inbox_loops on for both, on alice's personal loop, through the web UI's /api addresses with a signed-in cookie alice adds a webhook source and turns it off; mallory gets 403 forbidden for either, no source is added and the source stays on",
+    "ja": "inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、alice は webhook の取り込み元を足し、それを切れる。mallory はどちらも 403 forbidden になり、取り込み元は増えず、入ったままになる",
+    "requirement": "REQ-327",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-160", "A-162"],
+    "settings": []
+  },
+  "PRM-2020": {
+    "name": "With inbox_loops on for both, on alice's personal loop, returning a ready output with a note through the web UI's /api addresses with a signed-in cookie answers 403 forbidden to mallory, leaving the output ready, and for alice marks it returned, decided by alice",
+    "ja": "inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、決め待ちの出力を、文を添えて差し戻す求めは、mallory には 403 forbidden を返して出力は決め待ちのまま残り、alice なら、出力は alice の決めで差し戻しになる",
+    "requirement": "REQ-84",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-169"],
+    "settings": []
+  },
+  "PRM-2021": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice gets the running background process started from alice's own Web chat, with its id and command; mallory, who does not take part in the chat, gets 404 not_found",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話から起こした、動いている裏の仕事を、番号と命令つきで受け取る。会話に参加していない mallory は 404 not_found になる",
+    "requirement": "REQ-146",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-252"],
+    "settings": []
+  },
+  "PRM-2022": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice reads what a background process started from alice's own Web chat has printed; mallory, who does not take part in the chat, gets 404 not_found and the sandbox is not asked for the output",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話から起こした裏の仕事の出力を読める。会話に参加していない mallory は 404 not_found になり、サンドボックスに出力を読みに行かない",
+    "requirement": "REQ-146",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-251"],
+    "settings": []
+  },
+  "PRM-2023": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice detaches a helper's chat in alice's personal scope from the chat it belongs to; mallory, who takes part in neither, gets 404 not_found and the helper's chat keeps its parent",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分の個人の範囲にある、仕事を渡した先の会話を、親の会話から切り離せる。どちらにも参加していない mallory は 404 not_found になり、親子は切れない",
+    "requirement": "REQ-252",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-268"],
+    "settings": []
+  },
+  "PRM-2024": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice adding bob to alice's own Web chat without naming who gains access gets 409 confirm_audience that lists bob, and bob still cannot read who is in the chat; once alice names bob, bob can. mallory, who does not take part, gets 404 not_found for adding mallory and for reading who is in it",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が、自分だけの Web の会話に bob を、見えるようになる人を書かずに加えようとすると、bob を挙げた 409 confirm_audience になり、bob はまだ参加者の一覧を読めない。bob を書いて頼むと読めるようになる。参加していない mallory は、自分を加えることも参加者の一覧を読むことも 404 not_found になる",
+    "requirement": "REQ-409",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-598"],
+    "settings": []
+  },
+  "PRM-2025": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, in a Web chat alice started and added bob to, bob gets 403 forbidden for removing alice and mallory, who does not take part, gets 404 not_found for removing bob, and both members stay; after alice removes bob, bob gets 404 not_found for reading who is in it",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が始めて bob を加えた Web の会話で、bob が alice を外そうとすると 403 forbidden、参加していない mallory が bob を外そうとすると 404 not_found になり、2 人とも残る。alice が bob を外すと、bob は参加者の一覧を読めず 404 not_found になる",
+    "requirement": "REQ-389",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-599"],
+    "settings": []
+  },
+  "PRM-2026": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice makes an external share of alice's own Web chat, and the stored copy names alice, the chat and the external audience; mallory, who does not take part in the chat, gets 404 not_found",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話の、社外向けの共有を作れ、残る写しには alice・その会話・社外向けが記される。会話に参加していない mallory は 404 not_found になる",
+    "requirement": "REQ-78",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-266"],
+    "settings": []
+  },
+  "PRM-2027": {
+    "name": "For shares alice made of alice's own Web chat, a portal-signed GET of an internal share's /v1/shared-sessions address with bob as the viewer returns alice's first message, with no viewer it answers 403 forbidden, and the internal share's token answers 404 not_found on /v1/public-shares; an external share's token on /v1/public-shares returns alice's first message with no viewer",
+    "ja": "alice が自分だけの Web の会話から作った共有で、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人が bob なら alice の最初の発言を返し、見る人が無ければ 403 forbidden になる。社内向けの印を /v1/public-shares で使うと 404 not_found になる。社外向けの印は /v1/public-shares で、見る人が無くても alice の最初の発言を返す",
+    "requirement": "REQ-78",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-275"],
+    "settings": []
   }
 }

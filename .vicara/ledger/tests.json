@@ -18939,5 +18939,108 @@
     "name": "subdomain ingress: an upstream 429 opens a shield that stops re-dialing the throttled app",
     "runner": "core:deploy-subdomain-reach",
     "promises": ["PRM-2013"]
+  },
+  "TST-4596": {
+    "file": "test/signed-in-actions.test.ts",
+    "promises": [
+      "PRM-2014",
+      "PRM-2015",
+      "PRM-2016",
+      "PRM-2017",
+      "PRM-2018",
+      "PRM-2019",
+      "PRM-2020",
+      "PRM-2021",
+      "PRM-2022",
+      "PRM-2023",
+      "PRM-2024",
+      "PRM-2025",
+      "PRM-2026",
+      "PRM-2027"
+    ]
+  },
+  "TST-4597": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a channel member sets the channel's standing order from the web screen, and a non-member does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2014"]
+  },
+  "TST-4598": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the owner renames a loop from the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2015"]
+  },
+  "TST-4599": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the owner lets a loop send one action without review from the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2016"]
+  },
+  "TST-4600": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the owner's agent takes a loop's standing permission back, and another person's agent does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2017"]
+  },
+  "TST-4601": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the owner turns a loop's autopilot on from the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2018"]
+  },
+  "TST-4602": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the owner adds an event source to a loop and turns it off from the web screen, and another person does neither",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2019"]
+  },
+  "TST-4603": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the owner sends a loop's waiting output back with a note from the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2020"]
+  },
+  "TST-4604": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person sees the background work of their own chat on the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2021"]
+  },
+  "TST-4605": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person reads the output of background work in their own chat on the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2022"]
+  },
+  "TST-4606": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person detaches a helper's chat from their own chat on the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2023"]
+  },
+  "TST-4607": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person adds a colleague to their own chat from the web screen after seeing who gains access, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2024"]
+  },
+  "TST-4608": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the owner removes a colleague from a chat on the web screen, and the colleague cannot remove the owner",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2025"]
+  },
+  "TST-4609": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person makes a link to a copy of their own chat from the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2026"]
+  },
+  "TST-4610": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "an internal link opens for a signed-in colleague only, and an external link opens without a person",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2027"]
   }
 }
