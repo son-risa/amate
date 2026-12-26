@@ -18723,5 +18723,115 @@
   "TST-4569": {
     "file": "test/model-gateway-name.test.ts",
     "promises": ["PRM-1999"]
+  },
+  "TST-4570": {
+    "file": "test/session-pins.test.ts",
+    "name": "pins a free-text note and lists it",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2000"]
+  },
+  "TST-4571": {
+    "file": "test/session-pins.test.ts",
+    "name": "unpins an item",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2000"]
+  },
+  "TST-4572": {
+    "file": "test/session-pins.test.ts",
+    "name": "pins a transcript entry by seq with a preview",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2001"]
+  },
+  "TST-4573": {
+    "file": "test/session-pins.test.ts",
+    "name": "rejects a seq that doesn't exist",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2001"]
+  },
+  "TST-4574": {
+    "file": "test/session-pins.test.ts",
+    "name": "rejects a token not bound to a conversation",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2002"]
+  },
+  "TST-4575": {
+    "file": "test/session-pins.test.ts",
+    "name": "rejects an empty pin",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2002"]
+  },
+  "TST-4576": {
+    "file": "test/session-pins.test.ts",
+    "name": "caps pins per conversation",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2003"]
+  },
+  "TST-4577": {
+    "file": "test/session-pins.test.ts",
+    "name": "mirrors an entry pin to a native Slack pin in a DM — and only there",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2004"]
+  },
+  "TST-4578": {
+    "file": "test/session-pins.test.ts",
+    "name": "pinning and unpinning each leave an audit row naming who did it",
+    "runner": "core:session-pins",
+    "promises": ["PRM-2005"]
+  },
+  "TST-4579": {
+    "file": "test/session-pins.test.ts",
+    "promises": ["PRM-2005"]
+  },
+  "TST-4580": {
+    "file": "test/inbox-loops-browser.test.ts",
+    "name": "a triage preview is audited under the person who asked and the loop before any model is called",
+    "runner": "core:inbox-loops-browser",
+    "promises": ["PRM-2006"]
+  },
+  "TST-4581": {
+    "file": "test/inbox-loops-browser.test.ts",
+    "promises": ["PRM-2006"]
+  },
+  "TST-4582": {
+    "file": "test/mcp-servers-cli.test.ts",
+    "name": "the signed command registers, lists and removes an MCP server",
+    "runner": "core:mcp-servers-cli",
+    "promises": ["PRM-2007"]
+  },
+  "TST-4583": {
+    "file": "test/mcp-servers-cli.test.ts",
+    "name": "the command changes nothing for a wrong signing secret or for a person who is not an administrator",
+    "runner": "core:mcp-servers-cli",
+    "promises": ["PRM-2008"]
+  },
+  "TST-4584": {
+    "file": "test/mcp-servers-cli.test.ts",
+    "promises": ["PRM-2007", "PRM-2008"]
+  },
+  "TST-4585": {
+    "file": "plugins/web-ui/test/locale-format-ja.test.ts",
+    "name": "dates follow the app's language, whatever language the browser asks for",
+    "runner": "web-ui:locale-format-ja",
+    "promises": ["PRM-2009"]
+  },
+  "TST-4586": {
+    "file": "plugins/web-ui/test/locale-format-ja.test.ts",
+    "promises": ["PRM-2009"]
+  },
+  "TST-4587": {
+    "file": "test/gmail-mime.test.ts",
+    "name": "search fetches listed messages in batches and retries rate-limited ones",
+    "runner": "core:gmail-mime",
+    "promises": ["PRM-2010"]
+  },
+  "TST-4588": {
+    "file": "test/gmail-mime.test.ts",
+    "name": "read --full prints who wrote a message, to whom, its subject and its text",
+    "runner": "core:gmail-mime",
+    "promises": ["PRM-2011"]
+  },
+  "TST-4589": {
+    "file": "test/gmail-mime.test.ts",
+    "promises": ["PRM-2011"]
   }
 }
