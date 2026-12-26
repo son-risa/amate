@@ -155,7 +155,10 @@ for (const file of new Set([...tracked.filter(isTestFile), ...byFile.keys()])) {
 
 const from = new Map(promiseFrom(ledger.promises).PRM.map((p) => [p.id, p.from]));
 const promises = Object.fromEntries(
-  Object.entries(ledger.promises).map(([id, p]) => [id, { state: p.state, detail: id, from: from.get(id) ?? [] }]),
+  Object.entries(ledger.promises).map(([id, p]) => [
+    id,
+    { state: p.state, detail: id, from: from.get(id) ?? [], no_target: p.no_target },
+  ]),
 );
 const tests = Object.fromEntries(
   Object.entries(ledger.tests).map(([id, t]) => [
