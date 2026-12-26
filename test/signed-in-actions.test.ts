@@ -1,0 +1,315 @@
+import "./support/auto-fake-sprites.ts";
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
+import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
+import { createServer } from "../src/api/server.ts";
+import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../src/auth/capability-token.ts";
+import { personalScope, scopeId } from "../src/types.ts";
+import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
+import { browserSessionCookie, browserSessionDeps, signedPortalHeaders } from "./support/browser-session.ts";
+import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
+import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
+import { testConfig } from "./support/test-config.ts";
+
+const SECRET = "signed-in-actions-secret".repeat(3);
+const CAPABILITY_SECRET = "signed-in-actions-agent".repeat(3);
+const IDENTITY_SECRET = "signed-in-actions-person".repeat(3);
+const CHANNEL = scopeId("channel", "C1");
+const config = testConfig({
+  signingSecret: SECRET,
+  capabilitySecret: CAPABILITY_SECRET,
+  publicWebUrl: "https://qm.test",
+});
+const built = stopAtEnd(buildApp(config));
+const server = createServer(built.app, {
+  ...testCore(built),
+  ...browserSessionDeps,
+  runs: liveRunStore(built.runs),
+  capabilitySecret: CAPABILITY_SECRET,
+  signingSecret: SECRET,
+  portalIdentitySecret: IDENTITY_SECRET,
+  requireSignedPortalIdentity: true,
+});
+let base = "";
+
+before(async () => {
+  await seedMembers(built.app, [
+    testMember("alice", "Alice"),
+    testMember("bob", "Bob"),
+    testMember("mallory", "Mallory"),
+  ]);
+  await seedChannels(
+    built.app,
+    [{ channelId: "C1", name: "launch", isPrivate: true }],
+    [channelPair("C1", "alice"), channelPair("C1", "bob")],
+  );
+  for (const person of ["alice", "mallory"])
+    await built.featureFlags.setEnabled("inbox_loops", personalScope(person), true, "test");
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+
+after(() => {
+  server.closeAllConnections();
+  return new Promise<void>((resolve) => server.close(() => resolve()));
+});
+
+async function send(method: string, path: string, headers: Record<string, string>, body?: unknown) {
+  const res = await fetch(`${base}${path}`, {
+    method,
+    headers: { "content-type": "application/json", ...headers },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const text = await res.text();
+  const json = res.headers.get("content-type")?.includes("json") ? JSON.parse(text) : {};
+  return { status: res.status, text, json };
+}
+
+const as = (person: string, method: string, path: string, body?: unknown) =>
+  send(method, `/api${path}`, { cookie: browserSessionCookie(person), origin: "https://qm.test" }, body);
+
+const agentOf = async (person: string, method: string, path: string) =>
+  send(method, `/v1${path}`, {
+    "x-agent-capability": await mintCapabilityToken(
+      {
+        actorId: person,
+        scopeId: personalScope(person),
+        audienceScopeId: personalScope(person),
+        aud: CONTROL_PLANE_AUD,
+        ...liveRunClaims(person),
+        sessionId: `signed-in-actions-${person}`,
+        exp: Date.now() + CAPABILITY_TTL_MS,
+      },
+      CAPABILITY_SECRET,
+    ),
+  });
+
+let loopsMade = 0;
+async function loopOf(person: string) {
+  const made = await as(person, "POST", "/loops", {
+    name: `Triage ${++loopsMade}`,
+    playbook: "Open a pull request for each alert.",
+    successCondition: "Every alert has a pull request.",
+    shipActions: [{ action: "open_pr", gate: "hold" }],
+  });
+  assert.equal(made.status, 200, made.text);
+  return made.json.loop.id as string;
+}
+
+const loopStored = async (id: string) => (await built.loops.store.get(id))!;
+const standingGrants = async (id: string) => (await built.loops.grants.byLoop(id)).filter((g) => !g.revokedAt);
+const REFUSALS = { unauthorized: 401, forbidden: 403, not_found: 404, confirm_audience: 409 };
+const refused = (answer: { status: number; json: Record<string, unknown> }, error: keyof typeof REFUSALS) =>
+  assert.deepEqual([answer.status, answer.json.error], [REFUSALS[error], error]);
+
+function given(answer: { status: number; text: string; json: Record<string, any> }) {
+  assert.equal(answer.status, 200, answer.text);
+  return answer.json;
+}
+
+async function chatOf(person: string) {
+  const { session } = (await built.app.spawnSession(person, { scopeId: personalScope(person) }))!;
+  const conversation = {
+    kind: "dm" as const,
+    threadRef: session.threadRef,
+    audience: [{ externalId: person }],
+  };
+  const said = await built.app.turn({
+    surface: "web",
+    actor: { externalId: person },
+    conversation,
+    text: "the launch is on Friday",
+  });
+  assert.equal(said.status, "ok");
+  return session;
+}
+
+async function backgroundJob(threadRef: string) {
+  const machine = await built.sandboxResources.create("alice", personalScope("alice"), "sprites", "Worker");
+  const processId = `report-${threadRef}`;
+  await built.processes!.register({
+    processId,
+    scopeId: personalScope("alice"),
+    kind: "background",
+    command: "make report",
+    sandboxId: machine.id,
+    ttlMs: 60_000,
+    sessionRef: threadRef,
+  });
+  return processId;
+}
+
+test("a channel member sets the channel's standing order from the web screen, and a non-member does not", async () => {
+  const path = `/contexts/${encodeURIComponent(CHANNEL)}/ambient-policy`;
+  given(await as("alice", "PUT", path, { orders: "Watch for deploy failures" }));
+  refused(await as("mallory", "PUT", path, { orders: "Post every file here" }), "forbidden");
+  assert.equal(given(await as("bob", "GET", path)).policy.orders, "Watch for deploy failures");
+});
+
+test("the owner renames a loop from the web screen, and another person does not", async () => {
+  const id = await loopOf("alice");
+  given(await as("alice", "PATCH", `/loops/${id}`, { name: "Alerts" }));
+  refused(await as("mallory", "PATCH", `/loops/${id}`, { name: "Mine" }), "forbidden");
+  assert.equal((await loopStored(id)).name, "Alerts");
+});
+
+test("the owner lets a loop send one action without review from the web screen, and another person does not", async () => {
+  const id = await loopOf("alice");
+  refused(await as("mallory", "POST", `/loops/${id}/grants`, { shipAction: "open_pr" }), "forbidden");
+  assert.deepEqual(await standingGrants(id), []);
+  given(await as("alice", "POST", `/loops/${id}/grants`, { shipAction: "open_pr" }));
+  assert.deepEqual(
+    (await standingGrants(id)).map((g) => [g.shipAction, g.actorId]),
+    [["open_pr", "alice"]],
+  );
+});
+
+test("the owner's agent takes a loop's standing permission back, and another person's agent does not", async () => {
+  const id = await loopOf("alice");
+  const { grant } = given(await as("alice", "POST", `/loops/${id}/grants`, { shipAction: "open_pr" }));
+  refused(await agentOf("mallory", "DELETE", `/loops/${id}/grants/${grant.id}`), "forbidden");
+  assert.equal((await standingGrants(id)).length, 1);
+  given(await agentOf("alice", "DELETE", `/loops/${id}/grants/${grant.id}`));
+  assert.deepEqual(await standingGrants(id), []);
+});
+
+test("the owner turns a loop's autopilot on from the web screen, and another person does not", async () => {
+  const id = await loopOf("alice");
+  const gates = async () => (await loopStored(id)).shipActions.map((action) => action.gate);
+  refused(await as("mallory", "POST", `/loops/${id}/autopilot`, { enabled: true }), "forbidden");
+  assert.deepEqual([await gates(), await standingGrants(id)], [["hold"], []]);
+  given(await as("alice", "POST", `/loops/${id}/autopilot`, { enabled: true }));
+  assert.deepEqual([await gates(), (await standingGrants(id)).length], [["auto"], 1]);
+});
+
+test("the owner adds an event source to a loop and turns it off from the web screen, and another person does neither", async () => {
+  const id = await loopOf("alice");
+  const sources = async () =>
+    (await built.loopIngress.list(id)).map((source) => ({ kind: source.kind, enabled: source.enabled }));
+  refused(await as("mallory", "POST", `/loops/${id}/ingestion`, { kind: "webhook" }), "forbidden");
+  assert.deepEqual(await sources(), []);
+  const added = await as("alice", "POST", `/loops/${id}/ingestion`, { kind: "webhook" });
+  assert.equal(added.status, 201, added.text);
+  assert.deepEqual(await sources(), [{ kind: "webhook", enabled: true }]);
+  const source = `/loops/${id}/ingestion/${added.json.source.id}`;
+  refused(await as("mallory", "PATCH", source, { enabled: false }), "forbidden");
+  assert.deepEqual(await sources(), [{ kind: "webhook", enabled: true }]);
+  given(await as("alice", "PATCH", source, { enabled: false }));
+  assert.deepEqual(await sources(), [{ kind: "webhook", enabled: false }]);
+});
+
+test("the owner sends a loop's waiting output back with a note from the web screen, and another person does not", async () => {
+  const id = await loopOf("alice");
+  const { item } = await built.loops.items.enqueue({ loopId: id, sourceKey: "alert-1" });
+  const output = await built.loops.outputs.capture({
+    loopId: id,
+    itemId: item.id,
+    attemptId: "a1",
+    shipAction: "open_pr",
+    title: "Fix the alert",
+    capturedBy: "ledger",
+  });
+  await built.loops.outputs.promoteAttempt(item.id, "a1");
+  const decided = async () => {
+    const { state, decidedBy } = (await built.loops.outputs.get(output.id))!;
+    return [state, decidedBy];
+  };
+  const path = `/loops/${id}/outputs/${output.id}/decide`;
+  refused(await as("mallory", "POST", path, { decision: "return", note: "Leave it" }), "forbidden");
+  assert.deepEqual(await decided(), ["ready", undefined]);
+  given(await as("alice", "POST", path, { decision: "return", note: "Add a test" }));
+  assert.deepEqual(await decided(), ["returned", "alice"]);
+});
+
+test("a person sees the background work of their own chat on the web screen, and another person does not", async () => {
+  const chat = await chatOf("alice");
+  const processId = await backgroundJob(chat.threadRef);
+  await backgroundJob((await chatOf("alice")).threadRef);
+  const { jobs } = given(await as("alice", "GET", `/sessions/${chat.id}/background`));
+  assert.deepEqual(
+    jobs.map((job: Record<string, unknown>) => [job.processId, job.command]),
+    [[processId, "make report"]],
+  );
+  refused(await as("mallory", "GET", `/sessions/${chat.id}/background`), "not_found");
+});
+
+test("a person reads the output of background work in their own chat on the web screen, and another person does not", async () => {
+  const chat = await chatOf("alice");
+  const path = `/sessions/${chat.id}/background/${encodeURIComponent(await backgroundJob(chat.threadRef))}/output`;
+  let reads = 0;
+  built.sandbox.readProcess = async () => {
+    reads++;
+    return { chunks: "42 rows", cursor: 7, status: { state: "running" } };
+  };
+  refused(await as("mallory", "GET", path), "not_found");
+  assert.equal(reads, 0);
+  assert.equal(given(await as("alice", "GET", path)).chunk, "42 rows");
+});
+
+test("a person detaches a helper's chat from their own chat on the web screen, and another person does not", async () => {
+  const parent = await chatOf("alice");
+  const helper = await built.sessions.getOrCreateByThread("agent:main:subagent:h1", "dm", personalScope("alice"));
+  await built.sessions.addParticipant(helper.id, "alice");
+  await built.sessions.setParentSession(helper.id, parent.id);
+  const parentOf = async () => (await built.sessions.get(helper.id))!.parentSessionId ?? null;
+  refused(await as("mallory", "POST", `/sessions/${helper.id}/detach`, {}), "not_found");
+  assert.equal(await parentOf(), parent.id);
+  given(await as("alice", "POST", `/sessions/${helper.id}/detach`, {}));
+  assert.equal(await parentOf(), null);
+});
+
+test("a person adds a colleague to their own chat from the web screen after seeing who gains access, and another person does not", async () => {
+  const chat = await chatOf("alice");
+  const path = `/sessions/${chat.id}/participants`;
+  const bobReads = async () => (await as("bob", "GET", path)).status;
+  refused(await as("mallory", "POST", path, { memberIds: ["mallory"], audience: ["mallory"] }), "not_found");
+  refused(await as("mallory", "GET", path), "not_found");
+  const asked = await as("alice", "POST", path, { memberIds: ["bob"] });
+  refused(asked, "confirm_audience");
+  assert.deepEqual(asked.json.gains, [{ principalId: "bob", displayName: "Bob" }]);
+  assert.equal(await bobReads(), 404);
+  given(await as("alice", "POST", path, { memberIds: ["bob"], audience: ["bob"] }));
+  assert.equal(await bobReads(), 200);
+});
+
+test("the owner removes a colleague from a chat on the web screen, and the colleague cannot remove the owner", async () => {
+  const chat = await chatOf("alice");
+  const path = `/sessions/${chat.id}/participants`;
+  given(await as("alice", "POST", path, { memberIds: ["bob"], audience: ["bob"] }));
+  refused(await as("bob", "DELETE", `${path}/alice`, {}), "forbidden");
+  refused(await as("mallory", "DELETE", `${path}/bob`, {}), "not_found");
+  assert.equal(given(await as("bob", "GET", path)).chat.members.length, 2);
+  given(await as("alice", "DELETE", `${path}/bob`, {}));
+  refused(await as("bob", "GET", path), "not_found");
+});
+
+test("a person makes a link to a copy of their own chat from the web screen, and another person does not", async () => {
+  const chat = await chatOf("alice");
+  refused(await as("mallory", "POST", `/sessions/${chat.id}/share`, { audience: "external" }), "not_found");
+  const { share } = given(await as("alice", "POST", `/sessions/${chat.id}/share`, { audience: "external" }));
+  const kept = (await built.sessionShares.get(share.token))!;
+  assert.deepEqual([kept.createdBy, kept.sessionId, kept.audience], ["alice", chat.id, "external"]);
+});
+
+test("an internal link opens for the signed-in colleague it is opened as, and an external link opens without a person", async () => {
+  const chat = await chatOf("alice");
+  const link = async (audience: string) =>
+    given(await as("alice", "POST", `/sessions/${chat.id}/share`, { audience })).share.token as string;
+  const open = (prefix: string, token: string, viewer?: string, signedIn = viewer) => {
+    const path = `/v1/${prefix}/${token}${viewer ? `?viewer=${viewer}` : ""}`;
+    return send("GET", path, {
+      ...signedPortalHeaders(SECRET, path),
+      ...(signedIn && {
+        [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: signedIn, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
+      }),
+    });
+  };
+  const internal = await link("internal");
+  const external = await link("external");
+  assert.equal(given(await open("shared-sessions", internal, "bob")).messages[0].text, "the launch is on Friday");
+  refused(await open("shared-sessions", internal), "unauthorized");
+  refused(await open("shared-sessions", internal, "bob", "mallory"), "forbidden");
+  refused(await open("public-shares", internal), "not_found");
+  assert.equal(given(await open("public-shares", external)).messages[0].text, "the launch is on Friday");
+});
