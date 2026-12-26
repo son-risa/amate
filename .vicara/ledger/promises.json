@@ -14961,8 +14961,8 @@
     "settings": []
   },
   "PRM-2012": {
-    "name": "check-all.sh rewrites the generated lists and is red until what it rewrote is committed, and it is red when more tests than a cap allows lack a promise or when changed code left its promise as it was, unless the change brings in upstream commits",
-    "ja": "check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときと、コードを変えたのに約束がそのままのときも赤になる。後のほうは、上流の commit を取り込む変更では赤にしない",
+    "name": "Before a push, check-all.sh rewrites the generated lists and is red until what it rewrote is committed. It is red when more tests than a cap allows lack a promise. It is also red when changed code left its promise as it was, and only this last rule is dropped when the change brings in upstream commits. On the machine that swaps the running version, at the tip of the branch it takes, these checks are left to CI.",
+    "ja": "push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる",
     "requirement": "REQ-37",
     "origin": "amate",
     "state": "current",

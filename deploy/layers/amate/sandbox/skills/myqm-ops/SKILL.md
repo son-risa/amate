@@ -329,12 +329,13 @@ preflight は**いま自分がどちらに居るかを判定して、そこで�
    7 覧に無い面（新しい経路・画面・設定・表）は、先に `six-lists/base.json` に行を足す。
    **Check each promise clause by clause before review.** For every promise added or reworded, write a table with one row per clause: the clause, the test and the assertion that turns red when only that clause is false, and the other promises of the same requirement that speak of the same thing. A clause with no assertion is cut from the promise or gets a test. A clause that another promise contradicts is settled before the PR. Words such as "all", "only", "always", "at once" and "each" are clauses of their own, and so is a condition the code checks that the sentence leaves out. Put the clauses that no assertion holds, and why, in the PR's Limits.
    The PR text says in one line how red was seen before the code changed, or that no code changed.
-   **Before the push, commit and run `bash deploy/layers/amate/check-all.sh <root test file...>`.** It rewrites the generated lists, checks the caps on tests without a promise and that changed code took its promise along, and runs all of the layer's and the web app's tests. When `generated` is red, commit what it rewrote and run it again.
+   **Commit before step 7.** `gate.sh` there runs `check-all.sh`, which rewrites the generated lists, checks the caps on tests without a promise and that changed code took its promise along, and runs all of the layer's and the web app's tests. When `generated` is red, commit what it rewrote and run step 7 again.
    公開サイトのホーム（`site/ja/index.md` と `site/en/index.md`）を段 5 の機能の一覧と突き合わせ、利用者に見える新しい機能を載せる。
    公開の文書を出し直すかは、公開なので利用者に聞く。
 
 7. `bash scripts/gate.sh <test file...>` — 門を通す。
    **rc=0 は「通った」ではない。** 下の「落とし穴」を読むこと。
+   For a merge of upstream, run it as `MYQM_GATE_ALLOW='brings in upstream commits' bash scripts/gate.sh <test file...>`: the `follow` row then says `ok, but`, because CI only lists its findings for such a change.
    push したら、次を押す前に、前の push の CI の結果を読む。失敗した job の log から `✖` の行を引き（`gh run view <run> --repo <この repo> --log-failed | grep '✖'`）、その赤を全部直してから押す。
 
 8. `bash scripts/canary.sh <新しい sha>` — 入れ替える。**母艦でのみ。**
@@ -603,7 +604,7 @@ script 自身が `green here does not mean they passed` と書いている。
 
 ```
 ❌ 門は check-all.sh が rc=0 なら通す
-✅ rc=0 かつ SKIPPED 0 行 かつ NOT RUN 0 行 かつ ok,but 0 行
+✅ rc=0 かつ SKIPPED 0 行 かつ NOT RUN 0 行 かつ ok,but 0 行（上流の取り込みの follow の 1 行は別。段 7）
 ```
 
 `gate.sh` は 4 つを**別々に数えて別々に出す**。1 つの値に畳まない。

@@ -19592,5 +19592,11 @@
   "TST-4593": {
     "file": "deploy/layers/amate/test/check-all.test.ts",
     "promises": ["PRM-2012"]
+  },
+  "TST-4594": {
+    "file": "deploy/layers/amate/test/check-all.test.ts",
+    "name": "at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI",
+    "runner": "layer:check-all",
+    "promises": ["PRM-2012"]
   }
 }

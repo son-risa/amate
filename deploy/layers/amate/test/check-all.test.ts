@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { ENV, Fixture, driver, runDriver, span, withFixture, type Gate } from "./fixture.ts";
 
 const SPELLINGS = [
@@ -782,37 +782,56 @@ test("every layer table row has the column count its header declares, because a 
   );
 });
 
+const GENERATED_LISTS = [
+  ".vicara/ledger/generated/requirements.md",
+  "deploy/layers/amate/six-lists/links/routes.txt",
+  "deploy/layers/amate/docs/generated/details.md",
+] as const;
+
 function bookkeepingDriver(f: Fixture): string {
   const lists = "deploy/layers/amate/six-lists/links";
-  f.write("deploy/layers/amate/requirements.ts", "");
-  f.write("deploy/layers/amate/docs/build.ts", "");
+  const writes = (list: string) =>
+    `import { mkdirSync, writeFileSync } from "node:fs";\nmkdirSync("${dirname(list)}", { recursive: true });\nwriteFileSync("${list}", "new\\n");\n`;
   f.write(
-    `${lists}/build.ts`,
-    `import { writeFileSync } from "node:fs";\nwriteFileSync("${lists}/routes.txt", "GET /new\\n");\n`,
+    "deploy/layers/amate/requirements.ts",
+    `if (process.argv.includes("--write")) await import("./written.ts");\n`,
   );
+  f.write("deploy/layers/amate/written.ts", writes(GENERATED_LISTS[0]));
+  f.write(`${lists}/build.ts`, writes(GENERATED_LISTS[1]));
+  f.write("deploy/layers/amate/docs/build.ts", writes(GENERATED_LISTS[2]));
   f.write(`${lists}/drift-input.ts`, "");
   f.write(
     ".generated/req-tools/drift.ts",
     'const args = process.argv.join(" ");\nconsole.log(args);\nif (process.env.RED && args.includes(process.env.RED)) process.exit(1);\n',
   );
   f.write(".gitignore", "node_modules\n.generated\n");
-  f.write(`${lists}/routes.txt`, "GET /new\n");
+  for (const list of GENERATED_LISTS) f.write(list, "new\n");
   f.commit("the lists and what the tools say about them");
   f.git("update-ref", "refs/remotes/origin/main", "HEAD");
   return driver(f, "run generated ", "shopt -s nullglob", 'exit "$fail"');
 }
 
+test("at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f);
+    f.git("update-ref", "refs/remotes/origin/production", "HEAD");
+    const r = runHostScope(f, path);
+    for (const row of ["generated", "unnamed-caps", "follow"])
+      assert.match(r.out, new RegExp(`^ *${row} +ok, but covered by CI`, "m"));
+  });
+});
+
 test("a generated list that is out of date is rewritten and fails the run until it is committed", () => {
   withFixture((f) => {
     const path = bookkeepingDriver(f);
     assert.match(runDriver(f, path).out, /generated +ok$/m);
-    f.write("deploy/layers/amate/six-lists/links/routes.txt", "GET /old\n");
-    f.commit("a list left behind");
+    for (const list of GENERATED_LISTS) f.write(list, "old\n");
+    f.commit("the lists left behind");
     const stale = runDriver(f, path);
     assert.equal(stale.code, 1, stale.out);
-    assert.match(stale.out, /commit them[^]*six-lists\/links\/routes\.txt/);
+    for (const list of GENERATED_LISTS) assert.ok(stale.out.includes(` M ${list}`), `${list}: ${stale.out}`);
     assert.equal(runDriver(f, path).code, 1, "rewritten but not committed is still not what a push sends");
-    f.commit("the rewritten list");
+    f.commit("the rewritten lists");
     assert.equal(runDriver(f, path).code, 0);
   });
 });

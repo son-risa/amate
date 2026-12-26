@@ -59078,7 +59078,7 @@
     "runner": "layer:check-all",
     "promise": "PRM-2012",
     "aim": "the links are not rebuilt",
-    "why": "a stale list is found only in CI",
+    "why": "the lists a push sends are behind the ledger",
     "by": "hand, 2026-12-26"
   },
   {
@@ -59127,6 +59127,54 @@
     "promise": "PRM-2012",
     "aim": "a change that brings in upstream is refused",
     "why": "the run stays red on a change that CI lets through",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "check-all-requirement-pages-not-rebuilt",
+    "file": "deploy/layers/amate/check-all.sh",
+    "find": "node \"${LAYER_DIR}requirements.ts\" --write && ",
+    "replace": "",
+    "expect_red": ["TST-4590"],
+    "runner": "layer:check-all",
+    "promise": "PRM-2012",
+    "aim": "the requirement pages are not rebuilt",
+    "why": "the pages a push sends are behind the ledger",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "check-all-documents-not-rebuilt",
+    "file": "deploy/layers/amate/check-all.sh",
+    "find": " && node \"${LAYER_DIR}docs/build.ts\" || return 1",
+    "replace": " || return 1",
+    "expect_red": ["TST-4590"],
+    "runner": "layer:check-all",
+    "promise": "PRM-2012",
+    "aim": "the documents are not rebuilt",
+    "why": "the pages a push sends are behind the ledger",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "check-all-pages-not-looked-at",
+    "file": "deploy/layers/amate/check-all.sh",
+    "find": "-- .vicara/ledger/generated \"${LAYER_DIR}README.md\" \"${LAYER_DIR}docs/generated\" ",
+    "replace": "-- ",
+    "expect_red": ["TST-4590"],
+    "runner": "layer:check-all",
+    "promise": "PRM-2012",
+    "aim": "rewritten pages that are not committed pass",
+    "why": "the push goes out without the rewritten pages",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "check-all-host-reruns-the-lists",
+    "file": "deploy/layers/amate/check-all.sh",
+    "find": " generated unnamed-caps follow tests:stacks",
+    "replace": " tests:stacks",
+    "expect_red": ["TST-4594"],
+    "runner": "layer:check-all",
+    "promise": "PRM-2012",
+    "aim": "the machine that swaps the version runs these rows itself",
+    "why": "a swap can stop on rows that CI already passed",
     "by": "hand, 2026-12-26"
   }
 ]
