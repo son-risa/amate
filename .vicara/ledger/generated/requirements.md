@@ -3159,8 +3159,7 @@
       - 検査 TST-4345 `test/tenant-background-crons.test.ts` `queues each tenant's next slot with its tenant and fires a queued job under that tenant`
     - PRM-1991 きっかけで動いた回が仕事をほかの AI に渡し、その仕事が終わったとき、結果を受け取った回の答えは、きっかけに決めた届け先へ届く。その回が自分で投稿する道具を持つときは、答えを重ねて送らない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4556 `test/run-result-delivery.test.ts` `an automation turn no trigger is waiting on delivers its result to origin.destination unless surfaceTools handled it`
-      - 検査 TST-4557 `test/session-syscalls-delegation.test.ts` `a slack trigger's completion wake reports to its destination`
-      - 検査 TST-4558 `test/session-syscalls-delegation.test.ts` `a secret-drop trigger's completion wake reports to its destination`
+      - 検査 TST-4557 `test/session-syscalls-delegation.test.ts` `completion wakes run Slack parents as coordinators unless the author is external`
     - PRM-1992 見張りの持ち主が届け先を見られなくなっていたら、見張りが起こした回は、そこへ何も送らず、届け先も渡されない。そのため、その回がほかへ渡した仕事にも、送る先は無い（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4559 `test/run-trigger.test.ts` `a monitor whose destination is no longer visible stays off the live path: no surface tools, a note, no enqueue`
     - PRM-1993 自動で動いた回が、人のために新しい会話を始めても、その会話は、きっかけに決めた届け先を引き継がない（上流）—— 変異 1 本、升 GRD-1
