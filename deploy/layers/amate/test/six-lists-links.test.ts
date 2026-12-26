@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { loadLedger, type Ledger } from "../requirements.ts";
 import { PRM_FROM, promiseFrom, routeNames, ROUTES, type PromiseFrom } from "../six-lists/links/build.ts";
 
-const REGENERATE = "run node deploy/layers/amate/six-lists/links/build.ts, then npm run format";
+const REGENERATE = "run node deploy/layers/amate/six-lists/links/build.ts";
 
 test("prm-from.json is the current promises of promises.json, each reading operations and settings as from", () => {
   assert.deepEqual(

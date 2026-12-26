@@ -781,3 +781,68 @@ test("every layer table row has the column count its header declares, because a 
     "an unescaped | inside a cell opens a new column, so the text after it renders under the wrong heading and the cells past it shift. Write it as \\|.",
   );
 });
+
+function bookkeepingDriver(f: Fixture, rows: string): string {
+  const lists = "deploy/layers/amate/six-lists/links";
+  f.write("deploy/layers/amate/requirements.ts", "");
+  f.write("deploy/layers/amate/docs/build.ts", "");
+  f.write(
+    `${lists}/build.ts`,
+    `import { writeFileSync } from "node:fs";\nwriteFileSync("${lists}/routes.txt", "GET /new\\n");\n`,
+  );
+  f.write(`${lists}/drift-input.ts`, "");
+  f.write(
+    ".generated/req-tools/drift.ts",
+    'const args = process.argv.join(" ");\nconsole.log(args);\nif (process.env.RED && args.includes(process.env.RED)) process.exit(1);\n',
+  );
+  f.write(".gitignore", "node_modules\n.generated\n");
+  f.write(`${lists}/routes.txt`, "GET /new\n");
+  f.commit("the lists and what the tools say about them");
+  f.git("update-ref", "refs/remotes/origin/main", "HEAD");
+  return driver(f, "fail=0", "LOGS=", `${rows}\nexit "$fail"`);
+}
+
+test("a generated list that is out of date is rewritten and fails the run until it is committed", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f, "run generated rewrite_generated");
+    assert.match(runDriver(f, path).out, /generated +ok$/m);
+    f.write("deploy/layers/amate/six-lists/links/routes.txt", "GET /old\n");
+    f.commit("a list left behind");
+    const stale = runDriver(f, path);
+    assert.equal(stale.code, 1, stale.out);
+    assert.match(stale.out, /commit them[^]*six-lists\/links\/routes\.txt/);
+    assert.equal(runDriver(f, path).code, 1, "rewritten but not committed is still not what a push sends");
+    f.commit("the rewritten list");
+    assert.equal(runDriver(f, path).code, 0);
+  });
+});
+
+test("either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f, "run unnamed-caps unnamed_test_caps\nrun follow follow_promises");
+    assert.equal(runDriver(f, path).code, 0);
+    for (const [red, row] of [
+      ["drift.json", "unnamed-caps"],
+      ["drift-upstream.json", "unnamed-caps"],
+      ["--pr", "follow"],
+    ] as const) {
+      const r = runDriverWith(f, path, { RED: red });
+      assert.equal(r.code, 1, `${red}: ${r.out}`);
+      assert.match(r.out, new RegExp(`${row} +FAILED`));
+    }
+  });
+});
+
+test("a change that brings in upstream commits is not held to the rule that a promise follows its code", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f, "run follow follow_promises");
+    f.git("switch", "-q", "upstream/main");
+    f.write("src/upstream.ts", "export const u = 1;\n");
+    f.commit("an upstream change");
+    f.git("switch", "-q", "main");
+    f.git("merge", "-q", "--no-ff", "-m", "take in upstream", "refs/heads/upstream/main");
+    const r = runDriverWith(f, path, { RED: "--pr" });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /follow +ok, but this change brings in upstream commits/);
+  });
+});

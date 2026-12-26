@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { format, resolveConfig } from "prettier";
 import { loadLedger, type Ledger } from "../../requirements.ts";
 import { coreRouteTenancies } from "../../route-tenancy.ts";
 
@@ -23,6 +24,7 @@ export async function routeNames(): Promise<string[]> {
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  writeFileSync(PRM_FROM, `${JSON.stringify(promiseFrom(loadLedger().promises), null, 2)}\n`);
+  const text = JSON.stringify(promiseFrom(loadLedger().promises), null, 2);
+  writeFileSync(PRM_FROM, await format(text, { ...(await resolveConfig(PRM_FROM)), filepath: PRM_FROM }));
   writeFileSync(ROUTES, `${(await routeNames()).join("\n")}\n`);
 }

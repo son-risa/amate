@@ -173,6 +173,8 @@ preflight は**いま自分がどちらに居るかを判定して、そこで�
    Give one card to one fresh agent that reads only the card. Rows of the same kind go out as one table and come back as one table. Translations and sorting go to a cheap model; a change to permissions stays with the main model and the owner. A row a command can regenerate needs no card: run the command.
    Core tests through `run-pg-tests.mjs`, `npm test`, lint and types are not in the list; read their log.
 
+   **List the requirement holes as soon as the merge is committed, before step 4.** Run `bash scripts/req-delta.sh <tree before> <merged tree>` once here, so that the requirements and promises of step 6 are written before the code around them is changed. The bundle at the end of step 4 runs it again.
+
    **core の試験は `scripts/run-pg-tests.mjs` を通し、試験用の Postgres を `MYQM_TEST_DATABASE_URL` で明示して渡す**（点検は環境を空にして打つので、DATABASE_URL はそのままでは届かない。本番の値を渡さないよう、試験用の名だけを通す）。本番機では使い捨ての Postgres を scratchpad に立てて、その socket を指す。
    **本番機では `MYQM_LIGHT_WEBUI=1` を立てる。** web-ui の重い試験（esbuild で画面を組む `i18n`・`rendered-ja` と、上流・fork・台帳から拾った web-ui の試験）を外して CI に任せ、外した本数を出す。
    代わりに `web-ui-light-tests.txt` の軽い門（file を読むだけの走査型、esbuild を起こさない）を 1 本ずつ `--test-concurrency=1` で回す。web-ui の型検査は残す。
@@ -323,9 +325,11 @@ preflight は**いま自分がどちらに居るかを判定して、そこで�
 
 6. **要件・約束・文書を取り込みに合わせる。** 上流の新しい機能は、要件と約束に載るまで取り込みは終わらない。
    取り込みで増えた穴は、段 4 の終わりの束 `bundle.tsv` の `req-hole` の行に出ている。束が呼ぶ `bash scripts/req-delta.sh <取り込む前の木> <取り込んだ木>` は、取り込んだ木の経路と約束の結び（`six-lists/links/routes.txt`・`prm-from.json`）を `six-lists/links/build.ts` で作り直してから、要件の 7 覧と約束の結びを、公開の req-tools の `links.ts` で両方の木で数え、取り込みで増えた穴だけを 1 行ずつ出す（7 覧の行・経路・非機能）。前からある穴は出さない。作り直しは取り込んだ木の依存を使い、数えるのは取り込んだ木の `.generated/req-tools` なので、`npm ci` と `bash deploy/layers/amate/six-lists/links/req-tools.sh` の後に打つ。
-   `req-hole` の行は 1 つずつ閉じ、`req-delta.sh` が rc=0 になるまで打ち直す。行の穴は約束を足すか、`six-lists/links/settled.json` に付けない理由を書いて閉じる。経路の穴は settled.json では閉じず、その経路の行に約束を足して閉じる。作り直した 2 file は `npm run format` の後に取り込みの commit に入れる。
+   `req-hole` の行は 1 つずつ閉じ、`req-delta.sh` が rc=0 になるまで打ち直す。行の穴は約束を足すか、`six-lists/links/settled.json` に付けない理由を書いて閉じる。経路の穴は settled.json では閉じず、その経路の行に約束を足して閉じる。作り直した 2 file は取り込みの commit に入れる。
    7 覧に無い面（新しい経路・画面・設定・表）は、先に `six-lists/base.json` に行を足す。
-   約束を足したら、生成物を作り直す（`node deploy/layers/amate/requirements.ts --write`・`node deploy/layers/amate/docs/build.ts`、その後 `npm run format`）。
+   **Check each promise clause by clause before review.** For every promise added or reworded, write a table with one row per clause: the clause, the test and the assertion that turns red when only that clause is false, and the other promises of the same requirement that speak of the same thing. A clause with no assertion is cut from the promise or gets a test. A clause that another promise contradicts is settled before the PR. Words such as "all", "only", "always", "at once" and "each" are clauses of their own, and so is a condition the code checks that the sentence leaves out. Put the clauses that no assertion holds, and why, in the PR's Limits.
+   The PR text says in one line how red was seen before the code changed, or that no code changed.
+   **Before the push, commit and run `bash deploy/layers/amate/check-all.sh <root test file...>`.** It rewrites the generated lists, checks the caps on tests without a promise and that changed code took its promise along, and runs all of the layer's and the web app's tests. When `generated` is red, commit what it rewrote and run it again.
    公開サイトのホーム（`site/ja/index.md` と `site/en/index.md`）を段 5 の機能の一覧と突き合わせ、利用者に見える新しい機能を載せる。
    公開の文書を出し直すかは、公開なので利用者に聞く。
 

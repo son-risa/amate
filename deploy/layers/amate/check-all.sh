@@ -79,6 +79,34 @@ run() {
   fi
 }
 
+rewrite_generated() {
+  local links="${LAYER_DIR}six-lists/links" left
+  node "${LAYER_DIR}requirements.ts" --write && node "$links/build.ts" && node "${LAYER_DIR}docs/build.ts" || return 1
+  left="$(git status --porcelain -- .vicara/ledger/generated "${LAYER_DIR}README.md" "${LAYER_DIR}docs/generated" "$links/prm-from.json" "$links/routes.txt")"
+  [ -z "$left" ] && return 0
+  printf 'generated files were out of date or are not committed; they are rewritten now, so commit them:\n%s\n' "$left"
+  return 1
+}
+
+unnamed_test_caps() {
+  local links="${LAYER_DIR}six-lists/links" config rc=0
+  node "$links/drift-input.ts" || return 1
+  for config in drift drift-upstream; do
+    node .generated/req-tools/drift.ts --config "$links/$config.json" --root . --ledger .generated/drift-input --new-out "$LOGS/$config.md" || rc=1
+  done
+  return "$rc"
+}
+
+follow_promises() {
+  local main
+  main="$(git merge-base HEAD refs/remotes/origin/main)" || return 1
+  if [ "$(git merge-base HEAD upstream/main)" != "$(git merge-base "$main" upstream/main)" ]; then
+    echo "follow: skipped — this change brings in upstream commits, which CI only lists"
+    return 0
+  fi
+  node .generated/req-tools/drift.ts --pr "$main" --root .
+}
+
 skipped=""
 skip_reason=""
 if changed=$(changed_since_mainline) &&
@@ -99,7 +127,7 @@ if [ "${QM_CHECK_SCOPE:-}" = host ]; then
     printf '  %-16s FAILED — QM_CHECK_SCOPE=host trusts CI only for a commit that was the tip of origin/main, where CI ran on that exact tree; %s is not one\n' "scope" "$tip"
     exit 1
   fi
-  covered="typecheck typecheck:admin typecheck:auth typecheck:portal typecheck:web-ui typecheck:cli build:cli typecheck:stacks typecheck:layer tests:stacks lint lint:layer lint-ox knip prettier tests"
+  covered="typecheck typecheck:admin typecheck:auth typecheck:portal typecheck:web-ui typecheck:cli build:cli typecheck:stacks typecheck:layer generated unnamed-caps follow tests:stacks lint lint:layer lint-ox knip prettier tests:counts tests:web-ui tests"
   covered_reason="covered by CI: origin/$LAYER_MAINLINE takes only a commit every required CI job passed"
 fi
 
@@ -112,6 +140,9 @@ run build:cli npm --prefix cli run build --silent
 run typecheck:stacks npm run typecheck:contract --silent
 run req-tools bash deploy/layers/amate/six-lists/links/req-tools.sh
 run typecheck:layer npx tsc -p deploy/layers/amate/tsconfig.json --noEmit
+run generated rewrite_generated
+run unnamed-caps unnamed_test_caps
+run follow follow_promises
 shopt -s nullglob
 stack_tests=(deploy/stacks/*/test/*.test.ts)
 layer_tests=(deploy/layers/amate/test/*.test.ts)
@@ -153,6 +184,8 @@ run lint:layer npx eslint --no-ignore deploy/layers/amate
 run lint-ox npm run lint:ox --silent
 run knip npm run lint:knip --silent
 run prettier npx prettier --check .
+run tests:counts node --test test/plugin-env-readers.test.ts test/i18n-surfaces.test.ts
+run tests:web-ui npm --prefix plugins/web-ui test --silent
 
 if [ "$#" -eq 0 ]; then
   printf '  %-16s NOT RUN — pass test files as arguments\n' "tests"

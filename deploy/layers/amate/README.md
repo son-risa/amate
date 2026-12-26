@@ -35,6 +35,7 @@ no-warranty notice at the end of the top-level `README.md`.
   `oidc-clients.md` are the run books, and `leftover-processes.md` tells how to find
   processes a stopped stack left behind.
 - `check-all.sh`: every check of the repo in one run, for the machine a change is written on.
+  Commit first; it rewrites the generated lists and is red until what it rewrote is committed.
 - `sandbox/skills/myqm-ops/`: the operating skill: taking in upstream, swapping the running
   version (`scripts/canary.sh`) and observing it.
 
