@@ -15106,7 +15106,7 @@
     "settings": []
   },
   "PRM-2028": {
-    "name": "Through the server's own address for partner chat events, a message signed with the shared secret answers 200 and is stored once as a message of its chat; the same message signed with another secret, or signed with the shared secret 301 seconds ago, answers 401 unauthorized and is not stored",
+    "name": "Through the server's own address for partner chat events, a message signed with the shared secret answers 200 and is stored as one message of its chat; the same message signed with another secret, or signed with the shared secret 301 seconds ago, answers 401 unauthorized and is not stored",
     "ja": "パートナーチャットの出来事を受ける本体の番地に、共有の秘密で署名した発言を送ると 200 になり、その会話の発言として 1 件入る。別の秘密で署名した発言と、共有の秘密で 301 秒前に署名した発言は 401 unauthorized になり、入らない",
     "requirement": "REQ-363",
     "origin": "amate",

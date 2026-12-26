@@ -3112,7 +3112,7 @@
     "parent": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-522（パートナーチャットの事象の入口）。src/surfaces/partner-chat/inbound.ts と protocol.ts の verifyPartnerChat。試験は道を通らず partnerChatEvents を直に呼ぶので、約束の文は道でなく handler を言う。約束は上流の試験 test/partner-chat-surface.test.ts の 1 本が持つ。約束の origin は amate。"
+    "note": "操作の一覧の A-522（パートナーチャットの事象の入口）。src/surfaces/generic-chat/inbound.ts と protocol.ts の verifyGenericChat。約束は上流の試験 test/generic-chat-surface.test.ts（PRM-906）と、AMATE の test/outside-entrances.test.ts（PRM-2028）が持つ。上流の試験は道を通らず genericChatEvents を直に呼ぶので、PRM-906 の文は道でなく handler を言う。本体の番地に頼んで道の配線と署名の確かめを通るのは PRM-2028。約束の origin は amate。"
   },
   "REQ-365": {
     "name": "チャンネルのペルソナは、組織の全体にペルソナが on のときだけ、そのチャンネルにいる持ち主の人が自分で送った回で付けられ、チャンネルにいない人には、付いたペルソナもチャンネルの名も見せない",
@@ -3420,7 +3420,7 @@
     "parent": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-304（POST /v1/slack/managed/events）・A-305（POST /v1/slack/managed/installation）・A-306（DELETE /v1/slack/managed/installation）。src/api/routes/admin/slack-relay.ts の managedSlackRequest と src/surfaces/slack-managed.ts の handle。約束は上流の試験 test/slack-managed-relay.test.ts と、AMATE の test/outside-entrances.test.ts（PRM-2033・2034）が持つ。組織ごとの橋の鍵での受け渡しは PRM-1065（test/slack-managed-tenants.test.ts）が持つ。管理された Slack を使わない配備（中継の鍵の無い配備）は、この 2 つの道に 404 not_configured を返すが、それを確かめる試験は無い。約束の origin は amate。"
+    "note": "操作の一覧の A-304（POST /v1/slack/managed/events）・A-305（POST /v1/slack/managed/installation）・A-306（DELETE /v1/slack/managed/installation）。src/api/routes/admin/slack-relay.ts の managedSlackEvent（A-304）と managedSlackRequest（A-305・A-306）、src/surfaces/slack-managed.ts の handle。約束は上流の試験 test/slack-managed-relay.test.ts と、AMATE の test/outside-entrances.test.ts（PRM-2033・2034）が持つ。組織ごとの橋の鍵での受け渡しは PRM-1065（test/slack-managed-tenants.test.ts）が持つ。管理された Slack を使わない配備（中継の鍵の無い配備）は、この 3 つの操作に 404 not_configured を返すが、それを確かめる試験は無い。約束の origin は amate。"
   },
   "REQ-418": {
     "name": "Mac 版の入れ口のリンクが名指す会社の組織を、そのワークスペースに入っている人と、そこに居る人のメールで来た人にだけ、そのワークスペースとして答える",
