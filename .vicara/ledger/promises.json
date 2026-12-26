@@ -10768,7 +10768,7 @@
     "ja": "持ち主ごとの作業場の置き場の名前は、版が変わっても変わらない。ふつうの字だけの番号はそのままの形、ほかの字を含む番号は、番号の全体から計算した短い印を付けた形である",
     "requirement": "REQ-153",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -11472,7 +11472,7 @@
     "ja": "共有したスキル・公開アプリ・定期実行・サービスの鍵を指す文字列は、読み戻すと同じ物になり、公開アプリの文字列は deployment: で始まる。ファイルは、前に何も付けない自分の id で指し、決まった始まりのどれも持たない文字列は、ファイルとして読む",
     "requirement": "REQ-43",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -11923,7 +11923,7 @@
     "ja": "本体が文の並びから計算する短い id は、その SHA-256 の値の先頭なので、同じ文の並びからは、前の版と同じ id がいつも出る。同じ文字でも、文の区切り方が違えば、別の id になる",
     "requirement": "REQ-156",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -12013,7 +12013,7 @@
     "ja": "本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・通信元のアドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す",
     "requirement": "REQ-22",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -12022,7 +12022,7 @@
     "ja": "ある人がいくつかのアプリを最後にいつ開いたかには、アプリごとに、その人の一番新しい閲覧の時刻を答える。ほかの人の閲覧は数えず、その人の閲覧が無いアプリは答えに入れない",
     "requirement": "REQ-22",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -12643,7 +12643,7 @@
     "ja": "出す場所が決まらず、本体が持ち主あてに送る承認のカードは、持ち主の Web の本人だけの会話に届く。Slack のような chat アプリの名簿にいる持ち主には、そちらにも送る。名簿にいない人には Web だけに届く",
     "requirement": "REQ-42",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -12652,7 +12652,7 @@
     "ja": "Slack のような chat アプリの名簿にいる人への便は、そちらにだけ送り、Web には写しを置かない。出す場所が決まらず、本体が持ち主あてに送る承認のカードは別",
     "requirement": "REQ-42",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -13129,7 +13129,7 @@
     "ja": "組織の指示は、会話の指示より前に置かれ、会話の指示には、組織の指示が優先すると書かれる。両方が同じ文なら AI には 1 度だけ渡り、空の指示は何も足さない",
     "requirement": "REQ-151",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": ["S-579"]
   },
@@ -14065,7 +14065,7 @@
     "ja": "本体のノートの覚え書きと、外の記憶サービスの事柄は、id が同じでも文が違えば別の物として扱う。検索ではそれぞれが出て、本体から忘れさせることができるサービスの事柄には、それぞれの番地が付く",
     "requirement": "REQ-48",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -14461,7 +14461,7 @@
     "ja": "長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる",
     "requirement": "REQ-48",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },
@@ -14506,7 +14506,7 @@
     "ja": "ある回に本体が覚え書きを探す文は、その回の便と、その少し前に人と AI が言ったことからできている。道具が返した中身は入らない。便や前の便が長ければ切り、文は 4,100 字より短い",
     "requirement": "REQ-48",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },

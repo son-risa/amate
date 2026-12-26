@@ -697,7 +697,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 
 ## Tests no promise names
 
-Every pull request counts the tests that no promise names by their title, also in a file that a promise names as a whole. Tests that came from upstream and tests AMATE added are counted apart; a test AMATE adds to an upstream file counts as AMATE's. Tests from upstream have no cap: they all run, and a promise names one only where it needs that test as evidence. The cap on AMATE's is `unboundMax.tests` in `six-lists/links/drift.json`; a count over it turns the required check `Layer gates (amate)` red.
+Every pull request counts the tests that no promise names by their title, also in a file that a promise names as a whole. Tests that came from upstream and tests AMATE added are counted apart; a test AMATE adds to an upstream file counts as AMATE's. Tests from upstream have no cap: on a pull request those the change can reach run, and all of them run after a merge to main that changes more than this layer and the ledger, and a promise names one only where it needs that test as evidence. The cap on AMATE's is `unboundMax.tests` in `six-lists/links/drift.json`; a count over it turns the required check `Layer gates (amate)` red.
 
 To make it green again, tie each new AMATE test to a promise in `.vicara/ledger/tests.json`, or give the reason it needs none in `six-lists/links/unbound.json`:
 

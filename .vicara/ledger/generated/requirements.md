@@ -13,20 +13,20 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 143（上流 63、AMATE 80）
+- L1 REQ-42 AI と会話する: 区分 15、約束 145（上流 65、AMATE 80）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 46（上流 39、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 39（上流 17、AMATE 22）
+- L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
 - L9 REQ-49 Slack で使う: 区分 5、約束 62（上流 23、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
-- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 29（上流 12、AMATE 17）
+- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 41（上流 18、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 126（上流 68、AMATE 58）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 128（上流 70、AMATE 58）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 26（上流 13、AMATE 13）
 
 ## 要件
@@ -463,8 +463,10 @@
   - PRM-1458 アプリの手形（handle）を持つ会社のアプリの住所は https://<手形>-<アプリ>.<アプリのドメイン>/ になり、手形の無い会社のアプリは、組織の slug があっても、共有の Web の住所になる。DB は、予約された手形と形の悪い手形を断り、正しい手形を保存する（上流）—— 変異 4 本
     - 検査 TST-3573 `test/tenant-settings.test.ts` `links a company's apps as <handle>-<app> on the apps domain from its handle alone, never its org slug`
     - 検査 TST-3574 `test/tenant-settings.test.ts` `refuses a handle that is malformed, reserved or already another company's`
-  - PRM-1683 本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・通信元のアドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す（上流、retired）—— 変異 0 本
-  - PRM-1684 ある人がいくつかのアプリを最後にいつ開いたかには、アプリごとに、その人の一番新しい閲覧の時刻を答える。ほかの人の閲覧は数えず、その人の閲覧が無いアプリは答えに入れない（上流、retired）—— 変異 0 本
+  - PRM-1683 本体が残すアプリの閲覧の記録には、アプリ・版・開いた人・どう入ったか・時刻・頁・通信元のアドレス・ブラウザが入る。頁は 2,048 文字、ブラウザの名は 512 文字で切り、サインインなしの閲覧は、人を空にして残す（上流）—— 変異 3 本
+    - 検査 TST-4115 `test/postgres-app-page-views.test.ts` `pg page-view log stores one row per view with clipped request fields`
+  - PRM-1684 ある人がいくつかのアプリを最後にいつ開いたかには、アプリごとに、その人の一番新しい閲覧の時刻を答える。ほかの人の閲覧は数えず、その人の閲覧が無いアプリは答えに入れない（上流）—— 変異 2 本
+    - 検査 TST-4115 `test/postgres-app-page-views.test.ts` `pg page-view log stores one row per view with clipped request fields`
   - PRM-1685 データベースは、無いアプリの閲覧の記録を断り、閲覧の記録があるアプリの行を消すことも断る（上流）—— 変異 2 本
     - 検査 TST-4115 `test/postgres-app-page-views.test.ts` `pg page-view log stores one row per view with clipped request fields`
   - **REQ-23 来客（組織の外の人で、アプリにだけサインインできる人）の招待とサインイン**（上流）
@@ -856,8 +858,10 @@
     - 検査 TST-4205 `test/side-chat-context.test.ts` `parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn`
   - PRM-1749 横の会話の便は、大きさの上限に収まるなら、何通あっても全部 AI に渡る。収まらないときは、上限の中に収め、省いた便があると知らせる。最後に開いた横の会話から順に、それぞれ新しい便からさかのぼって入れ、初めに収まらない便のところで止める（上流）—— 変異 5 本
     - 検査 TST-4206 `test/side-chat-context.test.ts` `side-chat context pages messages and reports exchanges omitted by the model budget`
-  - PRM-1753 出す場所が決まらず、本体が持ち主あてに送る承認のカードは、持ち主の Web の本人だけの会話に届く。Slack のような chat アプリの名簿にいる持ち主には、そちらにも送る。名簿にいない人には Web だけに届く（上流、retired）—— 変異 0 本
-  - PRM-1754 Slack のような chat アプリの名簿にいる人への便は、そちらにだけ送り、Web には写しを置かない。出す場所が決まらず、本体が持ち主あてに送る承認のカードは別（上流、retired）—— 変異 0 本
+  - PRM-1753 出す場所が決まらず、本体が持ち主あてに送る承認のカードは、持ち主の Web の本人だけの会話に届く。Slack のような chat アプリの名簿にいる持ち主には、そちらにも送る。名簿にいない人には Web だけに届く（上流）—— 変異 3 本
+    - 検査 TST-4208 `test/off-chat-delivery.test.ts` `a homed approval card reaches the owner's web DM whichever directory they come from`
+  - PRM-1754 Slack のような chat アプリの名簿にいる人への便は、そちらにだけ送り、Web には写しを置かない。出す場所が決まらず、本体が持ち主あてに送る承認のカードは別（上流）—— 変異 1 本
+    - 検査 TST-4209 `test/off-chat-delivery.test.ts` `a card with a native principal route gets no web copy`
   - PRM-1755 人への便をまとめて送るとき、本体は、名簿を引くのも、要る Web の会話を用意するのも、便を並べるのも、それぞれ 1 回の呼び出しで済ませる（上流、retired）—— 変異 0 本
   - PRM-1756 AI は、人の DM に届いた便の覚え書きを受け取る。それぞれに、届いた時刻と、誰の代わりに送られたかが付く。定期実行から来た便には、その番号・題・会話・どの回かも付く（上流、retired）—— 変異 0 本
   - PRM-1757 人の DM に届いた便の覚え書きでは、200 字より長い便は初めの 200 字に切って「…」を付け、短い便はそのまま渡す（上流、retired）—— 変異 0 本
@@ -1235,7 +1239,11 @@
     - 検査 TST-3457 `test/render-base.test.ts` `Render base lets a restarted older release rebuild its golden without retiring the newer one`
     - 検査 TST-3458 `test/render-base.test.ts` `Render base waits for the first golden snapshot`
     - 検査 TST-3459 `test/render-base.test.ts` `Render base gives up waiting when no golden snapshot appears`
-  - PRM-1623 共有したスキル・公開アプリ・定期実行・サービスの鍵を指す文字列は、読み戻すと同じ物になり、公開アプリの文字列は deployment: で始まる。ファイルは、前に何も付けない自分の id で指し、決まった始まりのどれも持たない文字列は、ファイルとして読む（上流、retired）—— 変異 0 本
+  - PRM-1623 共有したスキル・公開アプリ・定期実行・サービスの鍵を指す文字列は、読み戻すと同じ物になり、公開アプリの文字列は deployment: で始まる。ファイルは、前に何も付けない自分の id で指し、決まった始まりのどれも持たない文字列は、ファイルとして読む（上流）—— 変異 4 本
+    - 検査 TST-4013 `test/resource-ref.test.ts` `encode/parse round-trips every kind`
+    - 検査 TST-4014 `test/resource-ref.test.ts` `a file ref encodes to its bare path (no prefix) so pre-ref file grants are byte-identical`
+    - 検査 TST-4015 `test/resource-ref.test.ts` `deploy keeps its historical `deployment:` wire prefix while its kind is `deploy``
+    - 検査 TST-4016 `test/resource-ref.test.ts` `an unprefixed string with a path that resembles a non-file id is still a file ref`
   - PRM-1627 本体がプレイグラウンド（小さな HTML のページ）を保存すると、保存先の範囲（例えばある人の個人の範囲）が持つ HTML ファイルになり、中身は変わらない（上流）—— 変異 3 本
     - 検査 TST-4021 `test/playground.test.ts` `playgrounds are stored unchanged as ordinary scoped file artifacts`
   - PRM-1628 HTML が空白だけのプレイグラウンドは断る。題は、続いた空白を 1 つにし、空白だけなら Playground にし、長すぎれば切って … で終え、壊れた文字の半分を残さない（上流）—— 変異 4 本
@@ -1594,7 +1602,8 @@
   - PRM-1909 1 回の検索が本体のノートと外の記憶サービスの両方を探すとき、両方にある文を除けば、どちらの 2 件目よりも、それぞれの 1 件目が先に来る。ノートの側にたくさん見つかっても、サービスの 1 件目は押し出されない（上流、retired）—— 変異 0 本
   - PRM-1910 検索で見つかった、外の記憶サービスの物に番地（サービスの名とそこでの id）が付くのは、そのサービスに忘れさせることが本体からできるときだけ（上流）—— 変異 1 本
     - 検査 TST-4433 `test/memory-recall-identity.test.ts` `search shows a brain ref only for a provider QM can forget through`
-  - PRM-1911 本体のノートの覚え書きと、外の記憶サービスの事柄は、id が同じでも文が違えば別の物として扱う。検索ではそれぞれが出て、本体から忘れさせることができるサービスの事柄には、それぞれの番地が付く（上流、retired）—— 変異 0 本
+  - PRM-1911 本体のノートの覚え書きと、外の記憶サービスの事柄は、id が同じでも文が違えば別の物として扱う。検索ではそれぞれが出て、本体から忘れさせることができるサービスの事柄には、それぞれの番地が付く（上流）—— 変異 1 本
+    - 検査 TST-4434 `test/memory-recall-identity.test.ts` `equal fact ids from two brains and the notebook stay separate copies, and only the notebook copy is withdrawn`
   - PRM-1912 大文字小文字と両端の空白を除いて同じ文が、本体の 2 つのノートにあるとき、または本体のノートと外の記憶サービスにあるとき、思い出した覚え書きの中でも、検索で見つかった物の中でも 1 回だけ出る。出るのは本体のノートの物で、本体のノートどうしなら先のノートの物。検索では、ほかの写しの番地も、あれば並べて示す。1 つのサービスが 2 つのノートの分として同じ事柄を返すとき、検索では 1 回だけ、番地も 1 つだけで出る（上流、retired）—— 変異 0 本
   - PRM-1913 2 か所にある文は、出る方の写しが自分のノートの中で居る順番に並び、もう 1 つ写しがあるからといって前には出ない。先の写しが空きに入らず、もう 1 つの写しが代わりに出るときは別。もう 1 つの写しが出るはずだった番には、そちらのノートかサービスの次の物が出る（上流、retired）—— 変異 0 本
   - PRM-1914 同じ文が本体の 2 つのノートにあり、出るはずの写しが、思い出した覚え書きのための残りの空きに入らないとき、もう 1 つの写しが入るなら、そちらが出る（上流、retired）—— 変異 0 本
@@ -1651,11 +1660,14 @@
   - PRM-1953 管理者や本体の手入れがだれかのノートに入れた覚え書きは、本体のノートにだけ残る。だれのために話しているかを知らせる外の記憶サービスへは、送ろうともしない。だから、そういう覚え書きが本人の名でそこに入ることはない（上流）—— 変異 1 本
     - 検査 TST-4497 `test/gbrain-memory-provider.test.ts` `an attested gbrain write never speaks for anyone but the turn's member`
   - PRM-1954 本体が自分から覚え書きを書き留めるとき、無くては続けない設定の外の記憶サービスが途中の分を断ると、書き留めは誤りで終わる。それでも本体のノートには全部の覚え書きが残る（上流、retired）—— 変異 0 本
-  - PRM-1955 長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる（上流、retired）—— 変異 0 本
+  - PRM-1955 長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる（上流）—— 変異 1 本
+    - 検査 TST-4499 `test/gbrain-memory-provider.test.ts` `a long conversation's recall asks gbrain with the member's message, within gbrain's question limit`
   - PRM-1956 本体のノートを意味で探して思い出すとき、索引に入っている合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない（上流、retired）—— 変異 0 本
   - PRM-1958 意味で探して思い出すとき、本体は覚え書きを読み終えるのを待たず、読んでいる間に、探す文を埋め込みモデルへ送る（上流、retired）—— 変異 0 本
   - PRM-1959 思い出すときに埋め込みモデルや索引の問い合わせが失敗したら、本体は代わりに新しい覚え書きから思い出し（本人だけの会話で思い出す部屋の分を除く）、失敗は知らされる。埋め込みモデルが止まっている間も、覚え書きを書き留めることと、言葉で探すことはできる（上流、retired）—— 変異 0 本
-  - PRM-1960 ある回に本体が覚え書きを探す文は、その回の便と、その少し前に人と AI が言ったことからできている。道具が返した中身は入らない。便や前の便が長ければ切り、文は 4,100 字より短い（上流、retired）—— 変異 0 本
+  - PRM-1960 ある回に本体が覚え書きを探す文は、その回の便と、その少し前に人と AI が言ったことからできている。道具が返した中身は入らない。便や前の便が長ければ切り、文は 4,100 字より短い（上流）—— 変異 5 本
+    - 検査 TST-4506 `test/semantic-memory.test.ts` `recall query includes bounded dialogue, not tool payloads`
+    - 検査 TST-4513 `test/room-notes.test.ts` `memoryRecallQuery, default routes, static overlay, and structured vs opaque reads`
   - PRM-1961 埋め込みモデルの答えが、頼んだ順と違う順で返っても、本体は答えに付いた番号でそれぞれの文に合わせ直し、どのベクトルも長さ 1 にそろえる（上流、retired）—— 変異 0 本
   - PRM-1962 本体は、使えない埋め込みモデルの答えを断る。断るのは、文に対するベクトルが無い答えと、付いた番号が違う答え、それに、空のベクトル、全部 0 のベクトル、有限の数でない物が混じったベクトル、数が 16,000 個を超えるベクトル（上流）—— 変異 7 本
     - 検査 TST-4507 `test/semantic-memory.test.ts` `embedding client orders responses and normalizes vectors`
@@ -2428,7 +2440,8 @@
       - 検査 TST-4292 `test/resolution.test.ts` `DM writes to personal and reads org`
       - 検査 TST-4293 `test/resolution.test.ts` `channel sees ONLY org + that channel — never personal (spec §9)`
       - 検査 TST-4294 `test/resolution.test.ts` `resolution.systemPrompt is the org/scope policy layer only — protocol guidance moved to the orchestrator`
-    - PRM-1807 組織の指示は、会話の指示より前に置かれ、会話の指示には、組織の指示が優先すると書かれる。両方が同じ文なら AI には 1 度だけ渡り、空の指示は何も足さない（上流、retired）—— 変異 0 本
+    - PRM-1807 組織の指示は、会話の指示より前に置かれ、会話の指示には、組織の指示が優先すると書かれる。両方が同じ文なら AI には 1 度だけ渡り、空の指示は何も足さない（上流）—— 変異 4 本
+      - 検査 TST-4295 `test/resolution.test.ts` `SOUL composition keeps organization precedence without duplicating identical policy`
     - PRM-1812 ほかの本体が書いた常の指示と、外の相手先の決まりは、起動し直さなくても、次に始まる回から効く（上流）—— 変異 2 本
       - 検査 TST-4302 `test/resolution.test.ts` `resolution refreshes security config written by another instance`
     - PRM-1876 1 つの組織が決めた、組織全体の AI への指示（SOUL）と組織の名前は、別の組織では使われない（上流）—— 変異 2 本
@@ -2492,7 +2505,9 @@
     - 検査 TST-4053 `test/route-table.test.ts` `compilePath: params are URL-decoded; %2F does not smuggle a slash past segmenting`
     - 検査 TST-4054 `test/route-table.test.ts` `compilePath: a malformed % is a clean no-match, never a throw`
   - PRM-1642 求めの道とメソッドに合う経路がいくつもあるときは、先に並んだ経路を使う。道を書いた経路は、自分のメソッドの求めにだけ使う。どの求めを受けるかを自分で決める経路は、その求めに使う。本体の API の一覧にある、道を書いた経路は、どれも自分の道で求めたときに見つかる（上流、retired）—— 変異 0 本
-  - PRM-1673 本体が文の並びから計算する短い id は、その SHA-256 の値の先頭なので、同じ文の並びからは、前の版と同じ id がいつも出る。同じ文字でも、文の区切り方が違えば、別の id になる（上流、retired）—— 変異 0 本
+  - PRM-1673 本体が文の並びから計算する短い id は、その SHA-256 の値の先頭なので、同じ文の並びからは、前の版と同じ id がいつも出る。同じ文字でも、文の区切り方が違えば、別の id になる（上流）—— 変異 2 本
+    - 検査 TST-4100 `test/util-crypto.test.ts` `hashId: byte-identical to every pre-consolidation call-site shape`
+    - 検査 TST-4101 `test/util-crypto.test.ts` `hashId: NUL join means part boundaries matter`
   - PRM-1680 エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、1 つの範囲か 1 つの会話に絞れ、件数も限れる。1 つの範囲か 1 つの会話の件数も数えられる。書き終わるのを本体が待った後は、別の接続からも読める（上流、retired）—— 変異 0 本
   - PRM-1681 時刻が同じエラーの記録は、保存した順の逆に並ぶので、200 件を超えていても、頁ごとに読み進められる（上流、retired）—— 変異 0 本
   - PRM-1682 外への通信の記録の置き場は、通した物も断った物も、時刻・範囲・相手の名・結果を付けて、データベースに残す。ポート・つないだ先のアドレス・人は、渡されたときに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる（上流）—— 変異 3 本
@@ -2636,7 +2651,8 @@
     - PRM-1431 `qm check` は、`skills` の項目がディレクトリなら受け入れ、無いか file なら、その項目を名指して断る。（AMATE）—— 変異 3 本
       - 検査 TST-3531 `deploy/layers/amate/test/setting-qm-config-reach.test.ts` `qm check accepts a skills entry that is a directory and refuses one that is missing or a file`
       - 検査 TST-3539 `deploy/layers/amate/test/setting-qm-config-reach.test.ts`
-    - PRM-1545 持ち主ごとの作業場の置き場の名前は、版が変わっても変わらない。ふつうの字だけの番号はそのままの形、ほかの字を含む番号は、番号の全体から計算した短い印を付けた形である（上流、retired）—— 変異 0 本
+    - PRM-1545 持ち主ごとの作業場の置き場の名前は、版が変わっても変わらない。ふつうの字だけの番号はそのままの形、ほかの字を含む番号は、番号の全体から計算した短い印を付けた形である（上流）—— 変異 1 本
+      - 検査 TST-3854 `cli/test/scope-storage-key.test.ts` `scope storage keys keep their persisted format`
     - PRM-1546 Slack とサインインの受付は、別に配備せず、本体の中で動かす。受付の token の口は本体の機械の中の住所のまま、発行元・許しの口・戻り先は公開の住所にする。メールのドメインの制限は両側に渡り、受付の秘密は 2 つの名前で本体に届く（上流）—— 変異 3 本
       - 検査 TST-3855 `cli/test/combined-services.test.ts` `slack and auth run inside core, so only core and the egress proxy are deployed`
       - 検査 TST-3856 `cli/test/combined-services.test.ts` `the broker stays private inside core and keeps its public issuer and callback`

@@ -43122,6 +43122,18 @@
     "by": "hand, 2026-12-25"
   },
   {
+    "id": "scope-storage-name-shortened",
+    "file": "cli/src/scope-storage-key.ts",
+    "find": ".slice(0, 12)",
+    "replace": ".slice(0, 10)",
+    "expect_red": ["TST-3854"],
+    "runner": "cli:scope-storage-key",
+    "promise": "PRM-1545",
+    "aim": "the mark in the stored name changes length",
+    "why": "a new version cannot find the stored workspace",
+    "by": "hand, 2026-12-25"
+  },
+  {
     "id": "embedded-services-deployed-alone",
     "file": "cli/src/services.ts",
     "find": "[...new Set(names.map(serviceHost))].filter(isServiceName);",
@@ -43336,30 +43348,6 @@
     "aim": "the count of upstream tests without a promise is not shown",
     "why": "nobody sees how many upstream tests no promise names",
     "by": "hand, 2026-12-25"
-  },
-  {
-    "id": "upstream-tests-capped-again",
-    "file": "deploy/layers/amate/six-lists/links/drift-upstream.json",
-    "find": "#tests-no-promise-names\"\n",
-    "replace": "#tests-no-promise-names\",\n  \"unboundMax\": { \"tests\": 0 }\n",
-    "expect_red": ["TST-3879"],
-    "runner": "layer:ci-runs-layer-checks",
-    "promise": "PRM-1555",
-    "aim": "upstream tests are held to a cap",
-    "why": "every new upstream test, and every promise retired from one, turns the job red",
-    "by": "hand, 2026-12-26"
-  },
-  {
-    "id": "unnamed-counts-not-shown",
-    "file": ".github/workflows/cicd.yml",
-    "find": "            head -n 1 \"$RUNNER_TEMP/$config.md\" >> \"$RUNNER_TEMP/$config.txt\" || true\n",
-    "replace": "",
-    "expect_red": ["TST-3879"],
-    "runner": "layer:ci-runs-layer-checks",
-    "promise": "PRM-1555",
-    "aim": "the counts are not shown",
-    "why": "a count without a cap leaves no trace",
-    "by": "hand, 2026-12-26"
   },
   {
     "id": "screen-release-any-duration",
@@ -45078,6 +45066,54 @@
     "by": "hand, 2026-12-25"
   },
   {
+    "id": "ref-app-prefix-renamed",
+    "file": "src/acl/resource-ref.ts",
+    "find": "deploy: \"deployment:\",",
+    "replace": "deploy: \"deploy:\",",
+    "expect_red": ["TST-4015"],
+    "runner": "core:resource-ref",
+    "promise": "PRM-1623",
+    "aim": "the beginning for an app changes",
+    "why": "stored shares of apps no longer match",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "ref-file-prefixed",
+    "file": "src/acl/resource-ref.ts",
+    "find": "return r.kind === \"file\" ? r.id : PREFIX[r.kind] + r.id;",
+    "replace": "return r.kind === \"file\" ? `file:${r.id}` : PREFIX[r.kind] + r.id;",
+    "expect_red": ["TST-4014"],
+    "runner": "core:resource-ref",
+    "promise": "PRM-1623",
+    "aim": "a file gets a beginning of its own",
+    "why": "stored shares of files no longer match",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "ref-kinds-confused",
+    "file": "src/acl/resource-ref.ts",
+    "find": "cron: \"cron:\",",
+    "replace": "cron: \"skill:\",",
+    "expect_red": ["TST-4013"],
+    "runner": "core:resource-ref",
+    "promise": "PRM-1623",
+    "aim": "a scheduled job is written like a skill",
+    "why": "a share of a job opens a skill",
+    "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "ref-unknown-start-cut",
+    "file": "src/acl/resource-ref.ts",
+    "find": "return { kind: \"file\", id: s };",
+    "replace": "return { kind: \"file\", id: s.slice(s.indexOf(\":\") + 1) };",
+    "expect_red": ["TST-4016"],
+    "runner": "core:resource-ref",
+    "promise": "PRM-1623",
+    "aim": "a file name with a colon loses its first part",
+    "why": "a share points at another file",
+    "by": "hand, 2026-12-25"
+  },
+  {
     "id": "unbound-work-has-empty-tenant",
     "file": "src/tenants/context.ts",
     "find": "if (id === undefined) throw new Error(\"No tenant is bound to this work\");",
@@ -46542,6 +46578,30 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "short-id-other-digest",
+    "file": "src/util/crypto.ts",
+    "find": "createHash(\"sha256\")",
+    "replace": "createHash(\"sha512\")",
+    "expect_red": ["TST-4100"],
+    "runner": "core:util-crypto",
+    "promise": "PRM-1673",
+    "aim": "another digest is used",
+    "why": "what was saved under an earlier id is not found",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "short-id-parts-run-together",
+    "file": "src/util/crypto.ts",
+    "find": "parts.join(\"\\0\")",
+    "replace": "parts.join(\"\")",
+    "expect_red": ["TST-4100", "TST-4101"],
+    "runner": "core:util-crypto",
+    "promise": "PRM-1673",
+    "aim": "the texts are joined without a mark",
+    "why": "two different things get the same id",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "browser-session-shared",
     "file": "src/connectors/browser-session-store.ts",
     "find": "const rec = await deps.sessions.get(principalId);",
@@ -46758,6 +46818,30 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "app-view-page-not-cut",
+    "file": "src/deploy/page-views.ts",
+    "find": "clip(view.path, MAX_PATH)",
+    "replace": "view.path",
+    "expect_red": ["TST-4115"],
+    "runner": "core:postgres-app-page-views",
+    "promise": "PRM-1683",
+    "aim": "the page is saved whole",
+    "why": "one visitor fills the database with long addresses",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "app-view-browser-not-cut",
+    "file": "src/deploy/page-views.ts",
+    "find": "clip(view.userAgent, MAX_USER_AGENT)",
+    "replace": "view.userAgent",
+    "expect_red": ["TST-4115"],
+    "runner": "core:postgres-app-page-views",
+    "promise": "PRM-1683",
+    "aim": "the browser name is saved whole",
+    "why": "one visitor fills the database with long names",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "app-view-of-no-app",
     "file": "db/schema.sql",
     "find": "ALTER TABLE ONLY public.app_page_views\n    ADD CONSTRAINT app_page_views_deployment_id_fkey FOREIGN KEY (tenant_id, deployment_id) REFERENCES public.deployments(tenant_id, id);\n",
@@ -46779,6 +46863,42 @@
     "promise": "PRM-1685",
     "aim": "deleting an app deletes its views",
     "why": "the record of who opened an app is lost",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "app-view-without-person",
+    "file": "src/deploy/page-views.ts",
+    "find": "            view.viewer,\n",
+    "replace": "            null,\n",
+    "expect_red": ["TST-4115"],
+    "runner": "core:postgres-app-page-views",
+    "promise": "PRM-1683",
+    "aim": "the person is not saved",
+    "why": "nobody can tell who opened an app",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "last-view-of-anyone",
+    "file": "src/deploy/page-views.ts",
+    "find": "AND viewer = $2 AND deployment_id",
+    "replace": "AND $2::text IS NOT NULL AND deployment_id",
+    "expect_red": ["TST-4115"],
+    "runner": "core:postgres-app-page-views",
+    "promise": "PRM-1684",
+    "aim": "the views of others count",
+    "why": "an app appears as opened by someone who never did",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "first-view-as-last",
+    "file": "src/deploy/page-views.ts",
+    "find": "ORDER BY at DESC LIMIT 1",
+    "replace": "ORDER BY at ASC LIMIT 1",
+    "expect_red": ["TST-4115"],
+    "runner": "core:postgres-app-page-views",
+    "promise": "PRM-1684",
+    "aim": "the first view is given",
+    "why": "the time an app was last opened is wrong",
     "by": "hand, 2026-12-26"
   },
   {
@@ -49422,6 +49542,54 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "homed-card-without-web-copy",
+    "file": "src/delivery/off-chat-delivery.ts",
+    "find": "        if (item.cardRecipient)\n",
+    "replace": "        if (item.cardRecipient === \"\")\n",
+    "expect_red": ["TST-4208"],
+    "runner": "core:off-chat-delivery",
+    "promise": "PRM-1753",
+    "aim": "the web copy is not queued",
+    "why": "the owner does not see the card in the web app",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "homed-card-not-in-the-chat-app",
+    "file": "src/delivery/off-chat-delivery.ts",
+    "find": "const member = chatMember(destination.target);",
+    "replace": "const member = card ? undefined : chatMember(destination.target);",
+    "expect_red": ["TST-4208"],
+    "runner": "core:off-chat-delivery",
+    "promise": "PRM-1753",
+    "aim": "a card skips the chat app",
+    "why": "an owner who works in Slack is not told",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "homed-card-needs-a-sign-in",
+    "file": "src/delivery/off-chat-delivery.ts",
+    "find": "if (card || (await signsIn(destination.target))) {",
+    "replace": "if (await signsIn(destination.target)) {",
+    "expect_red": ["TST-4208"],
+    "runner": "core:off-chat-delivery",
+    "promise": "PRM-1753",
+    "aim": "a card is treated like any other message",
+    "why": "the card is queued for a chat app where the owner is not",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "every-message-copied-to-the-web",
+    "file": "src/delivery/off-chat-delivery.ts",
+    "find": "const card = destination.webHome === true;",
+    "replace": "const card = true;",
+    "expect_red": ["TST-4209"],
+    "runner": "core:off-chat-delivery",
+    "promise": "PRM-1754",
+    "aim": "every message is taken for such a card",
+    "why": "people get each message twice",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "run-tools-of-the-next-run",
     "file": "src/api/app-turn.ts",
     "find": "        .slice(0, nextRun < 0 ? undefined : nextRun)\n",
@@ -50763,6 +50931,54 @@
     "promise": "PRM-1806",
     "aim": "the instructions of the place are not read",
     "why": "AI does not follow them",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "no-word-on-which-instructions-win",
+    "file": "src/resolution/resolution-service.ts",
+    "find": "\" (organization instructions take precedence)\"",
+    "replace": "\"\"",
+    "expect_red": ["TST-4295"],
+    "runner": "core:resolution",
+    "promise": "PRM-1807",
+    "aim": "the mark is left out",
+    "why": "AI does not know which instructions win",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "same-instructions-twice",
+    "file": "src/resolution/resolution-service.ts",
+    "find": "if (scopeSoul?.trim() && scopeSoul.trim() !== orgSoul?.trim()) {",
+    "replace": "if (scopeSoul?.trim()) {",
+    "expect_red": ["TST-4295"],
+    "runner": "core:resolution",
+    "promise": "PRM-1807",
+    "aim": "the same text is given twice",
+    "why": "every turn carries the text two times",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "empty-instructions-get-a-heading",
+    "file": "src/resolution/resolution-service.ts",
+    "find": "if (orgSoul?.trim()) parts.push(",
+    "replace": "if (orgSoul) parts.push(",
+    "expect_red": ["TST-4295"],
+    "runner": "core:resolution",
+    "promise": "PRM-1807",
+    "aim": "blank instructions count",
+    "why": "a heading stands with nothing under it",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "organization-instructions-last",
+    "file": "src/resolution/resolution-service.ts",
+    "find": "  return parts.join(\"\\n\\n\");",
+    "replace": "  return parts.reverse().join(\"\\n\\n\");",
+    "expect_red": ["TST-4295"],
+    "runner": "core:resolution",
+    "promise": "PRM-1807",
+    "aim": "the conversation comes first",
+    "why": "the instructions that win stand behind",
     "by": "hand, 2026-12-26"
   },
   {
@@ -53886,6 +54102,18 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "address-without-service",
+    "file": "src/memory/provider-router.ts",
+    "find": "{ ref: providerRef(route.provider, ref) }",
+    "replace": "{ ref }",
+    "expect_red": ["TST-4434"],
+    "runner": "core:memory-recall-identity",
+    "promise": "PRM-1911",
+    "aim": "the name of the service is left out of the address",
+    "why": "AI has the wrong note deleted",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "deleted-note-counts-as-held",
     "file": "src/memory/recall-delta.ts",
     "find": "  !!fact && hashId([renderFacts([fact])]) === shown.hash;",
@@ -54858,6 +55086,18 @@
     "by": "hand, 2026-12-26"
   },
   {
+    "id": "earlier-talk-sent",
+    "file": "src/memory/mcp-memory-provider.ts",
+    "find": "context?.input?.trim().slice(0, RECALL_MESSAGE_CHARS) || query;",
+    "replace": "query;",
+    "expect_red": ["TST-4499"],
+    "runner": "core:gbrain-memory-provider",
+    "promise": "PRM-1955",
+    "aim": "the earlier messages are sent with the question",
+    "why": "the service looks at the old talk and misses the question",
+    "by": "hand, 2026-12-26"
+  },
+  {
     "id": "deleted-note-kept-by-recall",
     "file": "src/memory/semantic-recall.ts",
     "find": "        if (!facts.length) return [];",
@@ -54867,6 +55107,66 @@
     "promise": "PRM-1957",
     "aim": "recall keeps what it once read",
     "why": "a note that someone deleted comes back",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "tool-output-in-recall-query",
+    "file": "src/memory/semantic-recall.ts",
+    "find": "    .filter((item) => isUserItem(item) || isAgentReply(item))\n",
+    "replace": "",
+    "expect_red": ["TST-4506"],
+    "runner": "core:semantic-memory",
+    "promise": "PRM-1960",
+    "aim": "what a tool gave back is in the text",
+    "why": "a tool result steers which notes come",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "ai-reply-not-in-recall-query",
+    "file": "src/memory/semantic-recall.ts",
+    "find": "isUserItem(item) || isAgentReply(item)",
+    "replace": "isUserItem(item)",
+    "expect_red": ["TST-4513"],
+    "runner": "core:room-notes",
+    "promise": "PRM-1960",
+    "aim": "what AI said is left out",
+    "why": "\"yes, do that\" finds no note about what AI proposed",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "earlier-words-not-in-recall-query",
+    "file": "src/memory/semantic-recall.ts",
+    "find": "  return [recent, formattedCurrent]",
+    "replace": "  return [formattedCurrent]",
+    "expect_red": ["TST-4506"],
+    "runner": "core:semantic-memory",
+    "promise": "PRM-1960",
+    "aim": "only the message itself is in the text",
+    "why": "a short answer finds no fitting note",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "long-message-not-cut",
+    "file": "src/memory/semantic-recall.ts",
+    "find": "message.slice(0, RECALL_MESSAGE_CHARS)",
+    "replace": "message",
+    "expect_red": ["TST-4506"],
+    "runner": "core:semantic-memory",
+    "promise": "PRM-1960",
+    "aim": "a long message is sent whole",
+    "why": "the embedding model refuses the text",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "long-earlier-message-not-cut",
+    "file": "src/memory/semantic-recall.ts",
+    "find": ".slice(-1000);\n      return labelled ? `${isUserItem(item) ? \"user\" : \"assistant\"}: ${text}` : text;\n    })\n    .filter(Boolean)\n    .join(\"\\n\")\n    .slice(-2000);",
+    "replace": ";\n      return labelled ? `${isUserItem(item) ? \"user\" : \"assistant\"}: ${text}` : text;\n    })\n    .filter(Boolean)\n    .join(\"\\n\");",
+    "expect_red": ["TST-4506"],
+    "runner": "core:semantic-memory",
+    "promise": "PRM-1960",
+    "aim": "long earlier messages are sent whole",
+    "why": "the embedding model refuses the text",
     "by": "hand, 2026-12-26"
   },
   {
@@ -56355,6 +56655,30 @@
     "promise": "PRM-2012",
     "aim": "the machine that swaps the version runs these rows itself",
     "why": "a swap can stop on rows that CI already passed",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "upstream-tests-capped-again",
+    "file": "deploy/layers/amate/six-lists/links/drift-upstream.json",
+    "find": "#tests-no-promise-names\"\n",
+    "replace": "#tests-no-promise-names\",\n  \"unboundMax\": { \"tests\": 0 }\n",
+    "expect_red": ["TST-3879"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1555",
+    "aim": "upstream tests are held to a cap",
+    "why": "every new upstream test, and every promise retired from one, turns the job red",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "unnamed-counts-not-shown",
+    "file": ".github/workflows/cicd.yml",
+    "find": "            head -n 1 \"$RUNNER_TEMP/$config.md\" >> \"$RUNNER_TEMP/$config.txt\" || true\n",
+    "replace": "",
+    "expect_red": ["TST-3879"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1555",
+    "aim": "the counts are not shown",
+    "why": "a count without a cap leaves no trace",
     "by": "hand, 2026-12-26"
   }
 ]

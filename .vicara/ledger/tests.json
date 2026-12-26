@@ -15177,6 +15177,12 @@
     "runner": "cli:live-session",
     "promises": ["PRM-1544"]
   },
+  "TST-3854": {
+    "file": "cli/test/scope-storage-key.test.ts",
+    "name": "scope storage keys keep their persisted format",
+    "runner": "cli:scope-storage-key",
+    "promises": ["PRM-1545"]
+  },
   "TST-3855": {
     "file": "cli/test/combined-services.test.ts",
     "name": "slack and auth run inside core, so only core and the egress proxy are deployed",
@@ -16055,6 +16061,30 @@
     "runner": "core:acl-conditional-replace",
     "promises": ["PRM-1622"]
   },
+  "TST-4013": {
+    "file": "test/resource-ref.test.ts",
+    "name": "encode/parse round-trips every kind",
+    "runner": "core:resource-ref",
+    "promises": ["PRM-1623"]
+  },
+  "TST-4014": {
+    "file": "test/resource-ref.test.ts",
+    "name": "a file ref encodes to its bare path (no prefix) so pre-ref file grants are byte-identical",
+    "runner": "core:resource-ref",
+    "promises": ["PRM-1623"]
+  },
+  "TST-4015": {
+    "file": "test/resource-ref.test.ts",
+    "name": "deploy keeps its historical `deployment:` wire prefix while its kind is `deploy`",
+    "runner": "core:resource-ref",
+    "promises": ["PRM-1623"]
+  },
+  "TST-4016": {
+    "file": "test/resource-ref.test.ts",
+    "name": "an unprefixed string with a path that resembles a non-file id is still a file ref",
+    "runner": "core:resource-ref",
+    "promises": ["PRM-1623"]
+  },
   "TST-4017": {
     "file": "test/tenant-context.test.ts",
     "name": "withoutTenant leaves work unbound and currentTenant refuses it",
@@ -16522,6 +16552,18 @@
     "runner": "core:util-crypto",
     "promises": ["PRM-1672"]
   },
+  "TST-4100": {
+    "file": "test/util-crypto.test.ts",
+    "name": "hashId: byte-identical to every pre-consolidation call-site shape",
+    "runner": "core:util-crypto",
+    "promises": ["PRM-1673"]
+  },
+  "TST-4101": {
+    "file": "test/util-crypto.test.ts",
+    "name": "hashId: NUL join means part boundaries matter",
+    "runner": "core:util-crypto",
+    "promises": ["PRM-1673"]
+  },
   "TST-4102": {
     "file": "test/browser-session-store.test.ts",
     "name": "round-trips a principal's storage_state",
@@ -16586,7 +16628,7 @@
     "file": "test/postgres-app-page-views.test.ts",
     "name": "pg page-view log stores one row per view with clipped request fields",
     "runner": "core:postgres-app-page-views",
-    "promises": ["PRM-1685"]
+    "promises": ["PRM-1683", "PRM-1684", "PRM-1685"]
   },
   "TST-4116": {
     "file": "plugins/portal/test/delete-body.test.ts",
@@ -17098,6 +17140,18 @@
     "runner": "core:shared-chat-trigger-auth",
     "promises": ["PRM-1750", "PRM-1751", "PRM-1752"]
   },
+  "TST-4208": {
+    "file": "test/off-chat-delivery.test.ts",
+    "name": "a homed approval card reaches the owner's web DM whichever directory they come from",
+    "runner": "core:off-chat-delivery",
+    "promises": ["PRM-1753"]
+  },
+  "TST-4209": {
+    "file": "test/off-chat-delivery.test.ts",
+    "name": "a card with a native principal route gets no web copy",
+    "runner": "core:off-chat-delivery",
+    "promises": ["PRM-1754"]
+  },
   "TST-4217": {
     "file": "test/run-tool-entries.test.ts",
     "name": "a run's tool entries are read from the session, bounded by its turn and its viewer",
@@ -17487,6 +17541,12 @@
     "name": "resolution.systemPrompt is the org/scope policy layer only — protocol guidance moved to the orchestrator",
     "runner": "core:resolution",
     "promises": ["PRM-1806"]
+  },
+  "TST-4295": {
+    "file": "test/resolution.test.ts",
+    "name": "SOUL composition keeps organization precedence without duplicating identical policy",
+    "runner": "core:resolution",
+    "promises": ["PRM-1807"]
   },
   "TST-4296": {
     "file": "test/resolution.test.ts",
@@ -18260,7 +18320,7 @@
     "file": "test/memory-recall-identity.test.ts",
     "name": "equal fact ids from two brains and the notebook stay separate copies, and only the notebook copy is withdrawn",
     "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1917"]
+    "promises": ["PRM-1911", "PRM-1917"]
   },
   "TST-4444": {
     "file": "test/memory-recall-delta.test.ts",
@@ -18454,11 +18514,23 @@
     "runner": "core:gbrain-memory-provider",
     "promises": ["PRM-1953"]
   },
+  "TST-4499": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "a long conversation's recall asks gbrain with the member's message, within gbrain's question limit",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1955"]
+  },
   "TST-4502": {
     "file": "test/semantic-memory.test.ts",
     "name": "empty/deleted notebooks and other scopes cannot return cached facts",
     "runner": "core:semantic-memory",
     "promises": ["PRM-1957"]
+  },
+  "TST-4506": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "recall query includes bounded dialogue, not tool payloads",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1960"]
   },
   "TST-4507": {
     "file": "test/semantic-memory.test.ts",
@@ -18476,7 +18548,7 @@
     "file": "test/room-notes.test.ts",
     "name": "memoryRecallQuery, default routes, static overlay, and structured vs opaque reads",
     "runner": "core:room-notes",
-    "promises": ["PRM-1967"]
+    "promises": ["PRM-1967", "PRM-1960"]
   },
   "TST-4514": {
     "file": "test/memory-tidy.test.ts",

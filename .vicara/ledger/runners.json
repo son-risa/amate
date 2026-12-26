@@ -9213,6 +9213,19 @@
     "select": null
   },
   {
+    "name": "cli:scope-storage-key",
+    "command": ["node", "--test", "--test-reporter=tap", "test/scope-storage-key.test.ts"],
+    "timeout_s": 120,
+    "cwd": "cli",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
     "name": "cli:combined-services",
     "command": ["node", "--test", "--test-reporter=tap", "test/combined-services.test.ts"],
     "timeout_s": 120,
@@ -9656,6 +9669,19 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
+  },
+  {
+    "name": "core:resource-ref",
+    "command": ["node", "--test", "--test-reporter=tap", "test/resource-ref.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
   },
   {
     "name": "core:tenant-context",
@@ -10447,6 +10473,19 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
+  },
+  {
+    "name": "core:off-chat-delivery",
+    "command": ["node", "--test", "--test-reporter=tap", "test/off-chat-delivery.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
   },
   {
     "name": "core:run-tool-entries",
