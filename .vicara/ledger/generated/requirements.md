@@ -604,9 +604,9 @@
   - PRM-1984 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 2 本
     - 検査 TST-4539 `test/cron-runtime-tier.test.ts` `crons ignore the owner scope's chat settings`
     - 検査 TST-4540 `test/cron-runtime-tier.test.ts` `frequent crons keep the org cron setting`
-  - PRM-1985 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる（上流）—— 変異 2 本
+  - PRM-1985 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだ、動かせるモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる（上流）—— 変異 2 本
     - 検査 TST-4541 `test/cron-runtime-tier.test.ts` `a pinned cron runtime wins in both tiers`
-  - PRM-1986 ループの回は、たまにしか動かなくても、定期実行のための設定に従う。定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う（上流）—— 変異 2 本
+  - PRM-1986 組織の AI アカウントで動き、判定規則も仕事を決めた側もモデルを選んでいないとき、ループの回は、たまにしか動かなくても、定期実行のための設定に従い、定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う（上流）—— 変異 2 本
     - 検査 TST-4542 `test/cron-runtime-tier.test.ts` `loops and cron-spawned subagents keep their purposes`
   - PRM-1987 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルは、そのどちらよりも先に使われる（上流）—— 変異 3 本
     - 検査 TST-4543 `test/cron-runtime-tier.test.ts` `a session's stored runtime serves turns with no model, below requested and purpose runtimes`

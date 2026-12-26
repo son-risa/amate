@@ -14718,8 +14718,8 @@
     "settings": []
   },
   "PRM-1985": {
-    "name": "On the organization's AI account, and unless a decision rule chooses the model, a model and an effort chosen for a scheduled run itself come before the settings of the organization, whether the run is a rare one or not",
-    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる",
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a model that can run and an effort, chosen for a scheduled run itself, come before the settings of the organization, whether the run is a rare one or not",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだ、動かせるモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる",
     "requirement": "REQ-27",
     "origin": "upstream",
     "state": "current",
@@ -14727,8 +14727,8 @@
     "settings": []
   },
   "PRM-1986": {
-    "name": "The runs of a loop follow the setting for scheduled runs, however rare they are, and an AI that a scheduled run hands work to follows the setting for such helpers",
-    "ja": "ループの回は、たまにしか動かなくても、定期実行のための設定に従う。定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う",
+    "name": "On the organization's AI account, and when neither a decision rule nor anyone who set up the work has chosen a model, the runs of a loop follow the setting for scheduled runs, however rare they are, and an AI that a scheduled run hands work to follows the setting for such helpers",
+    "ja": "組織の AI アカウントで動き、判定規則も仕事を決めた側もモデルを選んでいないとき、ループの回は、たまにしか動かなくても、定期実行のための設定に従い、定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う",
     "requirement": "REQ-27",
     "origin": "upstream",
     "state": "current",
