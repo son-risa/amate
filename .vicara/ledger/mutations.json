@@ -55320,7 +55320,7 @@
     "replace": "  !fact || hashId([renderFacts([fact])]) === shown.hash;",
     "expect_red": ["TST-4434"],
     "runner": "core:memory-recall-identity",
-    "promise": "PRM-1911",
+    "promise": "PRM-1917",
     "aim": "a note that is gone counts as unchanged",
     "why": "AI goes on relying on a note that was deleted",
     "by": "hand, 2026-12-26"
@@ -55634,7 +55634,7 @@
     "runner": "core:memory-recall-delta",
     "promise": "PRM-1920",
     "aim": "a line that a turn does not bring drops out of the record",
-    "why": "a later refusal is not told",
+    "why": "the same line is given to AI again",
     "by": "hand, 2026-12-26"
   },
   {
@@ -55707,6 +55707,18 @@
     "promise": "PRM-1923",
     "aim": "a post that is gone counts as unchanged",
     "why": "AI goes on with what somebody deleted",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "two-posts-with-one-text-are-one",
+    "file": "src/memory/recall-delta.ts",
+    "find": "ts ?? null, hash]",
+    "replace": "hash]",
+    "expect_red": ["TST-4458"],
+    "runner": "core:memory-recall-delta",
+    "promise": "PRM-1923",
+    "aim": "the time of a post is left out of what is compared",
+    "why": "a new post with an old text is never given",
     "by": "hand, 2026-12-26"
   }
 ]

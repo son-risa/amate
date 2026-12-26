@@ -18667,7 +18667,7 @@
     "file": "test/memory-recall-identity.test.ts",
     "name": "equal fact ids from two brains and the notebook stay separate copies, and only the notebook copy is withdrawn",
     "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1911"]
+    "promises": ["PRM-1911", "PRM-1917"]
   },
   "TST-4435": {
     "file": "test/memory-recall-identity.test.ts",
