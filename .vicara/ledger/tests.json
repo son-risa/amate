@@ -19042,5 +19042,108 @@
     "name": "an internal link opens for the signed-in colleague it is opened as, and an external link opens without a person",
     "runner": "core:signed-in-actions",
     "promises": ["PRM-2027"]
+  },
+  "TST-4611": {
+    "file": "test/outside-entrances.test.ts",
+    "promises": [
+      "PRM-2028",
+      "PRM-2029",
+      "PRM-2030",
+      "PRM-2031",
+      "PRM-2032",
+      "PRM-2033",
+      "PRM-2034",
+      "PRM-2035",
+      "PRM-2036",
+      "PRM-2037",
+      "PRM-2038",
+      "PRM-2039",
+      "PRM-2040",
+      "PRM-2041"
+    ]
+  },
+  "TST-4612": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a partner chat message is taken in only with a fresh signature made with the shared secret",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2028"]
+  },
+  "TST-4613": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "an Ando message is taken in only from the workspace this organization is bound to, with its sender key",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2029"]
+  },
+  "TST-4614": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a Teams activity is accepted only for a bound Microsoft tenant, with Microsoft's signature for this bot and this service",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2030"]
+  },
+  "TST-4615": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a loop's webhook takes in an event signed with its own secret, once, until its owner switches it off",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2031"]
+  },
+  "TST-4616": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a Gmail notice is taken in only when Google signed it for this address and this service account",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2032"]
+  },
+  "TST-4617": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "only the Slack installation service can connect and remove the organization's Slack app",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2033"]
+  },
+  "TST-4618": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a relayed Slack event reaches the app only from the installation service and only for the current install",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2034"]
+  },
+  "TST-4619": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a persona's Slack app is connected only by the sign-in that was started for it",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2035"]
+  },
+  "TST-4620": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a persona's Slack address passes on only events signed with that app's own signing secret",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2036"]
+  },
+  "TST-4621": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a person connects their own ChatGPT account, and nobody can do it under someone else's name",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2037"]
+  },
+  "TST-4622": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a person connects their own Claude account, and nobody can do it under someone else's name",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2038"]
+  },
+  "TST-4623": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a person saves their own model key once the vendor accepts it, and nobody can save one under someone else's name",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2039"]
+  },
+  "TST-4624": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "dictation sends a signed-in person's recording under their own name, and never for an administrator viewing as them",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2040"]
+  },
+  "TST-4625": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a live voice session is opened under a signed-in person's own name, and never for an administrator viewing as them",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2041"]
   }
 }

@@ -2343,7 +2343,7 @@
     "parent": "REQ-27",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-003・004・007・008。src/model/subscription-oauth.ts と src/model/codex-device-login.ts。約束は上流の試験 test/subscription-oauth.test.ts と test/codex-device-login.test.ts が持つ。"
+    "note": "外部の物×処理の一覧のXO-003・004・007・008。src/model/subscription-oauth.ts と src/model/codex-device-login.ts。約束は上流の試験 test/subscription-oauth.test.ts と test/codex-device-login.test.ts、画面の番地からのサインインについて AMATE の test/outside-entrances.test.ts（PRM-2037・2038）が持つ。"
   },
   "REQ-219": {
     "name": "判定の規則は、決めた提供元の口と鍵でだけモデルに問う",
@@ -2640,7 +2640,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "src/api/routes/user-model-auth.ts の setAccount と、その道の body.principalId の札。約束は上流の試験 test/personal-model-account.test.ts が持つ。"
+    "note": "src/api/routes/user-model-auth.ts の setAccount と、その道の body.principalId の札。本人の鍵の保存は同じ file の A-354。約束は上流の試験 test/personal-model-account.test.ts と、鍵の保存について AMATE の test/outside-entrances.test.ts（PRM-2039）が持つ。"
   },
   "REQ-255": {
     "name": "サインインの仲介の会話は、署名した求めでだけ作られ、取り消しはサインインした本人の名前でだけ動く",
@@ -3112,7 +3112,7 @@
     "parent": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-522（パートナーチャットの事象の入口）。src/surfaces/partner-chat/inbound.ts と protocol.ts の verifyPartnerChat。試験は道を通らず partnerChatEvents を直に呼ぶので、約束の文は道でなく handler を言う。約束は上流の試験 test/partner-chat-surface.test.ts の 1 本が持つ。約束の origin は amate。"
+    "note": "操作の一覧の A-522（パートナーチャットの事象の入口）。src/surfaces/generic-chat/inbound.ts と protocol.ts の verifyGenericChat。約束は上流の試験 test/generic-chat-surface.test.ts（PRM-906）と、AMATE の test/outside-entrances.test.ts（PRM-2028）が持つ。上流の試験は道を通らず genericChatEvents を直に呼ぶので、PRM-906 の文は道でなく handler を言う。本体の番地に頼んで道の配線と署名の確かめを通るのは PRM-2028。約束の origin は amate。"
   },
   "REQ-365": {
     "name": "チャンネルのペルソナは、組織の全体にペルソナが on のときだけ、そのチャンネルにいる持ち主の人が自分で送った回で付けられ、チャンネルにいない人には、付いたペルソナもチャンネルの名も見せない",
@@ -3404,7 +3404,7 @@
     "parent": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-552（GET /v1/personas/:id/slack）・A-553（POST /v1/personas/:id/slack/create）・A-554（PUT /v1/personas/:id/slack）・A-555（DELETE /v1/personas/:id/slack）。src/api/routes/personas.ts の authorizePersonaSlack と requirePersonaManagement。約束は上流の試験 test/persona-slack-install-authority.test.ts が持つ。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
+    "note": "操作の一覧の A-552（GET /v1/personas/:id/slack）・A-553（POST /v1/personas/:id/slack/create）・A-554（PUT /v1/personas/:id/slack）・A-555（DELETE /v1/personas/:id/slack）と、Slack の同意の頁からの戻り A-560（GET /v1/slack/oauth/callback）。src/api/routes/personas.ts の authorizePersonaSlack と requirePersonaManagement。約束は上流の試験 test/persona-slack-install-authority.test.ts と、A-560 について AMATE の test/outside-entrances.test.ts（PRM-2035）が持つ。約束の origin は amate。"
   },
   "REQ-404": {
     "name": "ペルソナを作るとき、短い説明から名前・説明・絵文字の案を出し、モデルの答えが欠けたり形が違ったりしても、説明から作った案で埋める",
@@ -3420,7 +3420,7 @@
     "parent": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-305（POST /v1/slack/managed/installation）・A-306（DELETE /v1/slack/managed/installation）。src/api/routes/admin/slack-relay.ts の managedSlackRequest と src/surfaces/slack-managed.ts の handle。約束は上流の試験 test/slack-managed-relay.test.ts が持つ。組織ごとの橋の鍵での受け渡しは PRM-1065（test/slack-managed-tenants.test.ts）が持つ。管理された Slack を使わない配備（中継の鍵の無い配備）は、この 2 つの道に 404 not_configured を返すが、それを確かめる試験は無い。約束の origin は amate。"
+    "note": "操作の一覧の A-304（POST /v1/slack/managed/events）・A-305（POST /v1/slack/managed/installation）・A-306（DELETE /v1/slack/managed/installation）。src/api/routes/admin/slack-relay.ts の managedSlackEvent（A-304）と managedSlackRequest（A-305・A-306）、src/surfaces/slack-managed.ts の handle。約束は上流の試験 test/slack-managed-relay.test.ts と、AMATE の test/outside-entrances.test.ts（PRM-2033・2034）が持つ。組織ごとの橋の鍵での受け渡しは PRM-1065（test/slack-managed-tenants.test.ts）が持つ。管理された Slack を使わない配備（中継の鍵の無い配備）は、この 3 つの操作に 404 not_configured を返すが、それを確かめる試験は無い。約束の origin は amate。"
   },
   "REQ-418": {
     "name": "Mac 版の入れ口のリンクが名指す会社の組織を、そのワークスペースに入っている人と、そこに居る人のメールで来た人にだけ、そのワークスペースとして答える",
@@ -3453,7 +3453,7 @@
     "surfaces": ["route:POST /v1/surfaces/teams/activities", "plugin-route:portal POST /v1/surfaces/teams/activities"],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 bba5fd088b までの取り込みで上流が足した（c25c28e876）。操作の一覧の A-618（POST /v1/surfaces/teams/activities）。道は src/api/routes/generic-chat-events.ts の teamsActivities が、受けた authorization と本文を src/surfaces/teams/inbound.ts の handle にそのまま渡す。約束は上流の試験 test/teams-surface.test.ts が持つが、試験は createTeamsInbound の handle を直に呼び、道の配線は通らない。Teams を使わない配備でこの道が 404 not_found を返すことを確かめる試験は無く、約束にしていない。portal がこの道を session の cookie を付けずに core へ渡すことは plugins/portal/test/router.test.ts が確かめるが、portal の道なのでこの要件の約束にしていない。約束の origin は amate。"
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（c25c28e876）。操作の一覧の A-618（POST /v1/surfaces/teams/activities）。道は src/api/routes/generic-chat-events.ts の teamsActivities が、受けた authorization と本文を src/surfaces/teams/inbound.ts の handle にそのまま渡す。約束は上流の試験 test/teams-surface.test.ts が持つが、上流の試験は createTeamsInbound の handle を直に呼ぶ。本体の番地に頼んで道の配線と署名の確かめを通るのは test/outside-entrances.test.ts（PRM-2030）。Teams を使わない配備でこの道が 404 not_found を返すことを確かめる試験は無く、約束にしていない。portal がこの道を session の cookie を付けずに core へ渡すことは plugins/portal/test/router.test.ts が確かめるが、portal の道なのでこの要件の約束にしていない。約束の origin は amate。"
   },
   "REQ-422": {
     "name": "Ando の会話から届く出来事は、結んだワークスペースの送り手の鍵を持つものだけを AI に渡し、ほかの組織と共有された会話のものは渡さず、ゲストを社内の人として扱わない",
@@ -3462,7 +3462,7 @@
     "surfaces": ["route:POST /v1/surfaces/ando/events", "plugin-route:portal POST /v1/surfaces/ando/events"],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 bba5fd088b までの取り込みで上流が足した（cd9bb5a2b0）。操作の一覧の A-617（POST /v1/surfaces/ando/events）。道は src/api/routes/generic-chat-events.ts の andoEvents が、受けた authorization と本文を src/surfaces/ando/inbound.ts の handle にそのまま渡す。約束は上流の試験 test/ando-surface.test.ts が持つが、試験は createAndoInbound の handle を直に呼び、道の配線は通らない。Ando を使わない配備でこの道が 404 not_found を返すことを確かめる試験は無く、約束にしていない。約束の origin は amate。"
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（cd9bb5a2b0）。操作の一覧の A-617（POST /v1/surfaces/ando/events）。道は src/api/routes/generic-chat-events.ts の andoEvents が、受けた authorization と本文を src/surfaces/ando/inbound.ts の handle にそのまま渡す。約束は上流の試験 test/ando-surface.test.ts が持つが、上流の試験は createAndoInbound の handle を直に呼ぶ。本体の番地に頼んで道の配線と鍵の確かめを通るのは test/outside-entrances.test.ts（PRM-2029）。Ando を使わない配備でこの道が 404 not_found を返すことを確かめる試験は無く、約束にしていない。約束の origin は amate。"
   },
   "REQ-423": {
     "name": "ワークスペースのオーナーだけが Microsoft Teams の bot をつなぎ、Microsoft が鍵を認めた bot だけを保存し、Teams に入れるアプリの包みを落とし、外せる",

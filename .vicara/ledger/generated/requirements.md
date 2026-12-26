@@ -13,21 +13,21 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 147（上流 65、AMATE 82）
+- L1 REQ-42 AI と会話する: 区分 15、約束 149（上流 65、AMATE 84）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
-- L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 21（上流 5、AMATE 16）
+- L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 22（上流 5、AMATE 17）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
-- L9 REQ-49 Slack で使う: 区分 5、約束 62（上流 23、AMATE 39）
+- L9 REQ-49 Slack で使う: 区分 5、約束 67（上流 23、AMATE 44）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 32（上流 15、AMATE 17）
-- L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
+- L14 REQ-27 モデルと費用: 区分 2、約束 15（上流 5、AMATE 10）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 128（上流 70、AMATE 58）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 26（上流 13、AMATE 13）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 27（上流 13、AMATE 14）
 
 ## 要件
 
@@ -643,6 +643,12 @@
       - 検査 TST-1745 `test/subscription-oauth.test.ts` `ChatGPT refresh keeps the old refresh token and reads expiry from the access token`
       - 検査 TST-1746 `test/subscription-oauth.test.ts` `ChatGPT refresh posts the refresh grant and maps the rotated tokens`
     - PRM-458 alice が始めた ChatGPT の端末サインインは、提供元の 1 秒の間隔を 1000 ms として示す。alice の poll は、提供元が承認するまで pending を答え、その後トークンを 1 度だけ返し、次の poll は unknown を答える。mallory の poll は、承認の前も後も unknown を答え、alice は引き続きトークンを得る。提供元が拒んだ後は、alice の poll は提供元のメッセージ（denied by user）を運ぶエラーを 1 度だけ返し、その後は unknown を答える（上流、retired）—— 変異 0 本
+    - PRM-2037 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は ChatGPT のサインインを始めて、認めるための番号を受け取る。OpenAI が認めたと答えるまでは、結果を聞くと pending になり何もつながらず、認めた後は alice につながり、bob にはつながらない。本文に bob の名を書いて始めたり終えたりしようとすると 403 forbidden になる（AMATE）—— 変異 3 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4621 `test/outside-entrances.test.ts` `a person connects their own ChatGPT account, and nobody can do it under someone else's name`
+    - PRM-2038 Web の画面の /api の番地に、サインインの印を付けて頼むと、bob は、Anthropic が受け入れる番号で Claude のサインインを終えられ、契約は bob につながり、alice にはつながらない。Anthropic が断る番号は 502 oauth_complete_failed になり何もつながらず、本文に alice の名を書いて終えようとすると 403 forbidden になる（AMATE）—— 変異 3 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4622 `test/outside-entrances.test.ts` `a person connects their own Claude account, and nobody can do it under someone else's name`
   - **REQ-241 作業場の AI が会社のモデルの関所を使うときは、関所の鍵を作業場に渡さず、利用者の名を伏せ、目録の外のモデル・違う用途の印・期限切れの印・予算切れ・strict の範囲を断る**（上流）
     - PRM-483 sandbox モデルの試験で、sandbox モデルのトークンの chat completions の呼び出しは、ゲートウェイの api-key ヘッダーにゲートウェイの鍵を入れて authorization ヘッダーなしで、gpt-6-luna をその route openai/gpt-6-luna に対応づけ、呼び出し元の user を 32 文字のハッシュに置き換え、本文に行為者 id U1 を含まずに、会社のゲートウェイに届く。messages の呼び出しは、x-api-key ヘッダーなしで、claude-haiku-5-5 を router/claude-haiku-latest に対応づけ、metadata の user_id をそのハッシュに置き換え、その trace t1 は保ってゲートウェイに届く。本文に encoding_format float を持つ embeddings の呼び出しと /v1/responses の呼び出しは、user をそのハッシュに置き換えてゲートウェイに届く。/v1/models はカタログの名前だけを一覧する。query string のある呼び出し、空でない文字列の model を持たない本文（数 7 を含む）、カタログ外の model（gpt-4o、constructor、__proto__）の呼び出しは 400、別の対象のトークンは 403、期限切れか形の崩れたトークンは 401、POST /v1/responses/compact や一覧外のほかの route は 401 か 404 を得て、どれもゲートウェイに届かない。ゲートウェイの 429 は、その retry-after 7 を持ち本文にゲートウェイの鍵を含まない 429 として返り、ゲートウェイの 401 や 403 は 502 として、ゲートウェイの 500 や 503 はそのまま返る。使い切った予算は 429、厳しい構えは 403 を、ゲートウェイを呼ばずに得る（上流）—— 変異 19 本
       - 検査 TST-1850 `test/sandbox-model.test.ts` `sandbox SDK calls reach the company gateway with the sandbox token as their API key`
@@ -902,6 +908,12 @@
     - 検査 TST-4269 `test/run-events.test.ts` `a final tool event larger than the send buffer is still followed by RUN_FINISHED`
   - PRM-1791 AI の考えは、回を見ている人に少しずつ届き、もう送った部分を、部分としてもう 1 度送ることはしない。途中が抜けたら、本体は送り終えた所より後を求める。その求めに載せる考えのまとまりは 8 つまで（上流）—— 変異 3 本
     - 検査 TST-4270 `test/run-events.test.ts` `run events forward reasoning per block, dedupe overlap, and catch up gaps through sync`
+  - PRM-2040 OpenAI の鍵のある配備では、alice の音声入力は、alice 本人の名から作った識別の印を付けて録音を OpenAI に送り、alice の名で監査の記録に残る。alice になり代わって見ている管理者は 404 dictation_disabled になり、OpenAI には何も送られず、記録も残らない（AMATE）—— 変異 3 本
+    - 検査 TST-4611 `test/outside-entrances.test.ts`
+    - 検査 TST-4624 `test/outside-entrances.test.ts` `dictation sends a signed-in person's recording under their own name, and never for an administrator viewing as them`
+  - PRM-2041 OpenAI の鍵のある配備では、alice の声の会話は、alice 本人の名から作った識別の印を付けて OpenAI に開かれ、alice の名で監査の記録に残る。alice になり代わって見ている管理者は 404 voice_disabled になり、OpenAI には何も送られず、記録も残らない（AMATE）—— 変異 3 本
+    - 検査 TST-4611 `test/outside-entrances.test.ts`
+    - 検査 TST-4625 `test/outside-entrances.test.ts` `a live voice session is opened under a signed-in person's own name, and never for an administrator viewing as them`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -1468,6 +1480,9 @@
     - 検査 TST-4348 `test/tenant-background-crons.test.ts` `renews, processes and prunes each tenant's loop ingress under that tenant`
   - PRM-1844 動いているはずのループが、決めた時間より長く動いていないと分かり、ループの調子が前の見回りより悪くなったと見たとき、本体は、きっかけが死んでいるらしいという知らせを、そのループに決めた送り先へ、ループの組織のために送る。ただし、ループの持ち主がその送り先を見られるときだけ（上流）—— 変異 2 本
     - 検査 TST-4349 `test/tenant-background-crons.test.ts` `pings each tenant's stale loop under that tenant`
+  - PRM-2032 Gmail の知らせを受ける設定のある配備では、決めた受け手と service account の、Google の鍵で署名した知らせは、名指した住所を見張る Gmail の取り込み元に届けを 1 件入れる。別の鍵の署名、別の受け手あて、別の service account の物は 401 になり何も入らず、別の受信箱の知らせは 202 になるが、その取り込み元には何も入らない（AMATE）—— 変異 5 本
+    - 検査 TST-4611 `test/outside-entrances.test.ts`
+    - 検査 TST-4616 `test/outside-entrances.test.ts` `a Gmail notice is taken in only when Google signed it for this address and this service account`
   - **REQ-40 受信箱の同期は、前回のあとに新着が無ければ AI を起こさない**（AMATE）
     - PRM-65 受信箱の同期がエージェントを起こすのは、最初の同期か 6 時間たった同期、開いた項目、最後の良い同期以降の Slack の知らせ、失敗した確認のときだけである（AMATE、retired）—— 変異 0 本
     - PRM-349 良い受信箱の同期だけが、最後の良い同期の印を動かす（AMATE）—— 変異 2 本、升 GRD-7
@@ -1921,6 +1936,9 @@
       - 検査 TST-3140 `test/persona-slack-install-authority.test.ts` `an org admin with person authority installs, replaces, and removes the persona's Slack app`
       - 検査 TST-3141 `test/persona-slack-install-authority.test.ts` `an org admin on the browser path installs the persona's Slack app`
       - 検査 TST-3142 `test/persona-slack-install-authority.test.ts`
+    - PRM-2035 Slack の同意の頁からの戻りは、そのアプリを作ったときに出した state を持っていれば、ペルソナに Slack のアプリを付け、ペルソナの頁へ、つながったと伝えて送る。作り話の state なら、同じ頁へ、つながったとは伝えずに送り、何も付けない。正しい state も 2 度目はつなぎ直さない（AMATE）—— 変異 4 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4619 `test/outside-entrances.test.ts` `a persona's Slack app is connected only by the sign-in that was started for it`
   - **REQ-405 管理された Slack の入れ込みの受け渡しは、中継の鍵を持つ求めだけを受けて名指された組織に結び、取り外しは入れ込みより後のものだけが効く**（上流）
     - PRM-1156 組織が 2 つあり、管理された Slack の中継の鍵を持つ host で、POST /v1/slack/managed/installation は、中継の鍵でも組織の bridge の鍵でもない bearer に 401 を返し、中継の鍵での、別の組織に結ばれておらず、その組織により新しい入れ込みも無いワークスペースの入れ込みでは、そのワークスペースを本文の tenant の組織に結び、その組織でその installId の受け手が動いていれば 200 を返す（AMATE）—— 変異 2 本
       - 検査 TST-3149 `test/slack-managed-relay.test.ts` `installs into the tenant the relay names and records the workspace there`
@@ -1937,6 +1955,12 @@
       - 検査 TST-4341 `test/slack-tenants.test.ts` `runs one runtime per tenant, each bound to its tenant, and starts a new install's tenant on reconcile`
       - 検査 TST-4342 `test/slack-tenants.test.ts` `starts a runtime for a tenant whose Slack install appears after start, without an install notification`
     - PRM-1838 設定で Slack の鍵を保存すると、本体の Slack を動かす側に、その場で知らせが届く（上流、retired）—— 変異 0 本
+    - PRM-2033 管理された Slack の中継の鍵のあるサーバーでは、その鍵を付けた POST /v1/slack/managed/installation はワークスペースをつなぎ、受け手がまだ動いていなければ 202 になる。後から来た別のワークスペースの入れ込みは 409 installation_conflict になり、先の物がつながったまま残る。その鍵とつないだ installId を付けた DELETE は外す。どちらも別の鍵なら 401 unauthorized になり何も変わらない。つないだことと外したことは、slack-installation-service の名で監査の記録に残る（AMATE）—— 変異 7 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4617 `test/outside-entrances.test.ts` `only the Slack installation service can connect and remove the organization's Slack app`
+    - PRM-2034 管理された Slack の中継の鍵のあるサーバーでは、その鍵と、つないである installId を付けて /v1/slack/managed/events に送った出来事は 200 になり、動いている Slack のアプリに届く。別の鍵なら 401 unauthorized、前の installId なら 409 installation_mismatch になり、どちらもアプリに届かない（AMATE）—— 変異 3 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4618 `test/outside-entrances.test.ts` `a relayed Slack event reaches the app only from the installation service and only for the current install`
   - **REQ-421 Microsoft Teams の会話から届く出来事は、ワークスペースに結んだ bot あてに Microsoft が署名したものだけを AI に渡し、ゲストやほかの Microsoft の組織の人を社内の人として扱わない**（上流）
     - 面: `route:POST /v1/surfaces/teams/activities`、`plugin-route:portal POST /v1/surfaces/teams/activities`
     - PRM-1340 POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない（AMATE）—— 変異 2 本
@@ -1945,6 +1969,9 @@
     - PRM-1341 結んだ Microsoft の組織からの署名つきの出来事は、その組織の会話の出来事として AI に届き、会話に居るほかの Microsoft の組織のゲストは社内の人の印を持たない（AMATE）—— 変異 1 本
       - 検査 TST-3418 `test/teams-surface.test.ts` `turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens`
       - 検査 TST-3419 `test/teams-surface.test.ts`
+    - PRM-2030 Teams の出来事を受ける本体の番地に、結んだ bot あてで、名指した相手先の住所あてに Microsoft の鍵で署名した出来事を送ると、確かめを通って 200 になる（試したのは AMATE が読まない種類の会話の物で、読まなかったと答える）。別の鍵の署名、別の bot あて、別の相手先の住所あては 401 unauthorized、結んでいない Microsoft の組織からの物は 404 unknown_account になる（AMATE）—— 変異 5 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4614 `test/outside-entrances.test.ts` `a Teams activity is accepted only for a bound Microsoft tenant, with Microsoft's signature for this bot and this service`
   - **REQ-422 Ando の会話から届く出来事は、結んだワークスペースの送り手の鍵を持つものだけを AI に渡し、ほかの組織と共有された会話のものは渡さず、ゲストを社内の人として扱わない**（上流）
     - 面: `route:POST /v1/surfaces/ando/events`、`plugin-route:portal POST /v1/surfaces/ando/events`
     - PRM-1342 POST /v1/surfaces/ando/events は、結んだワークスペースの送り手の鍵でない印の届けと、どのワークスペースも結んでいない Ando のワークスペースあての届けに 401 を返し、どちらも AI に渡さない（AMATE）—— 変異 1 本
@@ -1953,6 +1980,9 @@
     - PRM-1343 ほかの組織と共有された会話からの届けは 200 を返して AI には何も渡らず、AI に渡る会話に居るワークスペースのゲストは社内の人の印を持たない（AMATE）—— 変異 2 本
       - 検査 TST-3420 `test/ando-surface.test.ts` `turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest`
       - 検査 TST-3421 `test/ando-surface.test.ts`
+    - PRM-2029 Ando の出来事を受ける本体の番地に、結んだワークスペースの送り手の鍵で発言を送ると 200 になり、その会話の発言として入る。別の鍵の出来事と、結んでいないワークスペースを名乗る出来事は 401 unauthorized になり、何も入らない（AMATE）—— 変異 3 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4613 `test/outside-entrances.test.ts` `an Ando message is taken in only from the workspace this organization is bound to, with its sender key`
   - **REQ-423 ワークスペースのオーナーだけが Microsoft Teams の bot をつなぎ、Microsoft が鍵を認めた bot だけを保存し、Teams に入れるアプリの包みを落とし、外せる**（上流）
     - 面: `route:GET /v1/admin/teams`、`route:PUT /v1/admin/teams`、`route:DELETE /v1/admin/teams`、`route:GET /v1/admin/teams/app-package`、`admin-view:teams-settings`
     - PRM-1349 bot をつないでいないとき、GET /v1/admin/teams は configured false と、portal のアドレスの下の受け口 /v1/surfaces/teams/activities とサインインの戻り先 /auth/callback を返す（AMATE）—— 変異 1 本
@@ -3024,6 +3054,9 @@
     - PRM-906 汎用チャットの受信の処理（アプリの genericChatEvents）は、v1=00 で署名されたイベント、別の秘密で署名されたイベント、301 秒前に正しく署名されたイベントに 401 を返す（AMATE）—— 変異 2 本
       - 検査 TST-2510 `test/generic-chat-surface.test.ts` `generic-chat events are rejected unless signed with the shared secret inside five minutes`
       - 検査 TST-2511 `test/generic-chat-surface.test.ts`
+    - PRM-2028 パートナーチャットの出来事を受ける本体の番地に、共有の秘密で署名した発言を送ると 200 になり、その会話の発言として 1 件入る。別の秘密で署名した発言と、共有の秘密で 301 秒前に署名した発言は 401 unauthorized になり、入らない（AMATE）—— 変異 3 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4612 `test/outside-entrances.test.ts` `a partner chat message is taken in only with a fresh signature made with the shared secret`
   - **REQ-400 Slack とパートナーチャットの会話に Web の画面へのリンクを出すか、Web で続けられるかを配備が選ぶ**（上流）
     - 面: `env:CHAT_WEB_LINKS`、`env:GENERIC_CHAT_WEB_CONTINUATION`
     - PRM-1288 loadConfig は、PUBLIC_WEB_URL だけなら会話にその URL（chatWebUrl）を渡し、CHAT_WEB_LINKS=off も置くと、Web の画面の URL（publicWebUrl）は残して会話には渡さない。会話の URL を持たない Slack の届けで、ペルソナ（試したのは Ada）の投稿は、リンクの無い `Answered as Ada` の脚注で終わる（AMATE）—— 変異 3 本
@@ -3089,6 +3122,9 @@
     - PRM-109 同じ webhook の届けは、送り直されても、届けの番号を変えて送り直されても、回は 1 度だけ（上流）—— 変異 1 本、升 GRD-1・GRD-2・GRD-4・GRD-7
       - 検査 TST-472 `test/webhook-receiver.test.ts` `a re-delivered event id is deduped (200 duplicate), running the turn only once`
       - 検査 TST-473 `test/webhook-receiver.test.ts` `a captured request replayed with a fresh delivery-id header is still deduped`
+    - PRM-2031 ループの webhook に、その取り込み元の秘密で署名した出来事を送ると 202 になり、同じ出来事をもう 1 度送っても 202 で、入っている届けは 1 件のまま。別のループの秘密で署名すると 401 になり、何も入らない。ループの持ち主が取り込み元を切った後は、正しい秘密の署名でも 404 になる（AMATE）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4615 `test/outside-entrances.test.ts` `a loop's webhook takes in an event signed with its own secret, once, until its owner switches it off`
 - 掛かる業務の節: REQ-44 定期実行ときっかけ
   - **REQ-72 持ち主がいなくなった・無効になったきっかけは、回を動かさず止める側に倒れる**（上流）
     - PRM-111 持ち主がいなくなった・無効になった定期実行と webhook と見張りは、回を動かさず自分を止める（上流）—— 変異 1 本、升 GRD-1・GRD-2・GRD-4
@@ -4267,6 +4303,9 @@
     - PRM-1384 POST /v1/user-model-auth/chatgpt/start は、サインインした本人でない人を名指す body に 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2322 `test/personal-model-account.test.ts` `each personal AI connection route refuses a body naming someone other than the signed-in person`
       - 検査 TST-3535 `test/personal-model-account.test.ts`
+    - PRM-2039 Web の画面の /api の番地に、サインインの印を付けて頼むと、carol は、Anthropic が受け入れる Claude の API の鍵を保存でき、鍵は carol に付き、alice には付かない。Anthropic が断る鍵は 400 invalid_api_key になり保存されず、本文に alice の名を書いて保存しようとすると 403 forbidden になる（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4623 `test/outside-entrances.test.ts` `a person saves their own model key once the vendor accepts it, and nobody can save one under someone else's name`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-255 サインインの仲介の会話は、署名した求めでだけ作られ、取り消しはサインインした本人の名前でだけ動く**（上流）
     - PRM-518 POST /v1/auth/broker/sessions/revoke は、ポータルの身元のない署名つきの求めに 401 を返し、user@example.com が other@example.com の取り消しを求めても 200 を返さず、user@example.com が user@example.com を取り消すときは、ブローカーの保存先は user@example.com だけを取り消すよう求められる（上流）—— 変異 2 本、升 GRD-1
@@ -5075,6 +5114,9 @@
       - 検査 TST-2889 `test/slack-managed-tenants.test.ts` `refuses to let one tenant's token claim another tenant's workspace`
       - 検査 TST-2890 `test/slack-managed-tenants.test.ts` `delivers each tenant's events only to that tenant's own listener`
       - 検査 TST-2891 `test/slack-managed-tenants.test.ts` `calls the Slack service with the bound tenant's own bridge token`
+    - PRM-2036 あるペルソナの Slack のアプリの番地では、そのアプリの署名の秘密で署名した出来事は 200 になり、そのアプリに届く。別のペルソナの署名の秘密の物と、正しい秘密で 301 秒前に署名した物は 401 invalid_signature になり、アプリに届かない（AMATE）—— 変異 3 本、升 GRD-7
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4620 `test/outside-entrances.test.ts` `a persona's Slack address passes on only events signed with that app's own signing secret`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-105 AI の投稿は、送り直したときも AMATE を入れ替えた後も、1 度だけ出る**（上流）
     - PRM-188 送る列に同じ投稿を 2 度積んでも 1 つにまとまり、一時の失敗で送れなかった投稿は捨てずに送り直し、送れない投稿も期限までは消さない（上流）—— 変異 1 本、升 GRD-6・GRD-7
