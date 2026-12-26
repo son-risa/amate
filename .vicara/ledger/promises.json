@@ -14466,8 +14466,8 @@
     "settings": []
   },
   "PRM-1956": {
-    "name": "When core looks up its own notes by meaning for a recall, an old note that fits is recalled even when more than a hundred newer notes that do not fit stand after it. When none of the notes in the index fits, none of them is recalled, and the newest ones do not come in its place",
-    "ja": "本体のノートを意味で探して思い出すとき、合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない",
+    "name": "When core looks up its own notes by meaning for a recall, an old note in the index that fits is recalled even when more than a hundred newer notes that do not fit stand after it. When none of the notes in the index fits, none of them is recalled, and the newest ones do not come in its place",
+    "ja": "本体のノートを意味で探して思い出すとき、索引に入っている合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14575,7 +14575,7 @@
   },
   "PRM-1968": {
     "name": "For the notebook of a person and that of a channel, core makes one scheduled job that tidies the notes every night between 3 and 4 o'clock. A person's runs by the clock of the time zone that core has on record for that person's suggested activities when it makes the job, or by that of Los Angeles when it has none then. A person's job is owned by that person, and a channel's by the channel itself. For the notebook of a team none is made",
-    "ja": "本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの活動」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない",
+    "ja": "本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの作業」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",

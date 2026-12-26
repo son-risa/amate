@@ -1689,7 +1689,7 @@
     - 検査 TST-4498 `test/gbrain-memory-provider.test.ts` `a strict gbrain route that refuses a later batch still leaves every automatic fact in the notebook`
   - PRM-1955 長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる（上流）—— 変異 1 本
     - 検査 TST-4499 `test/gbrain-memory-provider.test.ts` `a long conversation's recall asks gbrain with the member's message, within gbrain's question limit`
-  - PRM-1956 本体のノートを意味で探して思い出すとき、合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない（上流）—— 変異 2 本
+  - PRM-1956 本体のノートを意味で探して思い出すとき、索引に入っている合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない（上流）—— 変異 2 本
     - 検査 TST-4500 `test/semantic-memory.test.ts` `semantic recall selects an old match, respects budget, and leaves full grep independent`
     - 検査 TST-4501 `test/semantic-memory.test.ts` `weak matches are omitted; an oversized fact doesn't displace smaller matches`
   - PRM-1958 意味で探して思い出すとき、本体は覚え書きを読み終えるのを待たず、読んでいる間に、探す文を埋め込みモデルへ送る（上流）—— 変異 1 本
@@ -1714,7 +1714,7 @@
   - PRM-1966 意味で探して思い出している間、索引が答える前に覚え書きが書き換えられたら、古い文は出ない。索引の問い合わせが失敗したときは、本体が覚え書きを読み直すので、新しい文が出る。本体が読んだ物と違う版の覚え書きを索引が答えたときは、その覚え書きは出さない（上流）—— 変異 2 本
     - 検査 TST-4511 `test/semantic-memory.test.ts` `fallback reloads current disclosed facts after an edit races the index query`
     - 検査 TST-4512 `test/semantic-memory.test.ts` `recall drops index matches for facts changed after the notebook was loaded`
-  - PRM-1968 本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの活動」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない（上流）—— 変異 6 本
+  - PRM-1968 本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの作業」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない（上流）—— 変異 6 本
     - 検査 TST-4514 `test/memory-tidy.test.ts` `the first fact in a notebook creates its nightly tidy cron near 3 AM`
   - PRM-1969 ノートを片づける予定に人が手を入れたら、本体は元に戻さない。変えた時刻はそのまま残り、切った予定は切れたまま、消した予定は作り直さない（上流）—— 変異 3 本
     - 検査 TST-4515 `test/memory-tidy.test.ts` `a claim interrupted before its cron was switched on is finished on the next capture`
