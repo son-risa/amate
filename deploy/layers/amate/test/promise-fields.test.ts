@@ -58,7 +58,8 @@ test("every promise names the six-lists operations and settings it holds, in six
     Object.values(ledger.promises).some((p) => p.closed !== undefined),
     "no promise in the ledger is closed",
   );
-  assert.deepEqual([...fieldFaults(ledger.promises), ...unexplainedFaults(ledger)], []);
+  assert.deepEqual(fieldFaults(ledger.promises), []);
+  assert.deepEqual(unexplainedFaults(ledger), []);
 });
 
 test("the field check turns red on each way the fields can break", () => {
