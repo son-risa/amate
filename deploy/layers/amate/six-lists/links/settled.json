@@ -497,8 +497,8 @@
     },
     {
       "id": "A-419",
-      "ja": "行が指す authz-gate という関数は今のコードに無く、どの処理を指すか決められない（一覧でも未確認の印）。route が呼べる相手を示すことは PRM-3 が見る",
-      "en": "The authz-gate function the row names is not in the current code, so no behaviour can be tied to it (the list marks it unconfirmed). PRM-3 checks that every route says who may call it."
+      "ja": "門は src/api/server.ts の gate で、すべての道の前で同じ確かめをする。門だけの約束は書かない。route が呼べる相手を示すことは PRM-3 が見て、断る・通すの動きは道ごとの約束が見る",
+      "en": "The gate is gate() in src/api/server.ts, the same check in front of every route. It gets no promise of its own: PRM-3 checks that every route says who may call it, and each route's promises check what it refuses and lets through."
     },
     {
       "id": "T-02-10",
