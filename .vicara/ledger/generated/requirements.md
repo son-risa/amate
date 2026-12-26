@@ -17,7 +17,7 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 13（上流 9、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 66（上流 59、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 84（上流 77、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
@@ -1544,6 +1544,7 @@
   - PRM-1881 思い出した覚え書きは、ノートがいくつあっても、もっと長くと頼まれても、見出しを入れて 6,000 字までになる。本体のノートの覚え書きは、入り切らなければ丸ごと外れ、その後の短い物はまだ入れる（上流）—— 変異 3 本
     - 検査 TST-4393 `test/cross-scope-memory.test.ts` `global packing counts source labels, skips oversized rows, deduplicates, and doesn't pad weak facts`
     - 検査 TST-4394 `test/cross-scope-memory.test.ts` `many large notebooks still share one 6000 character maximum`
+    - 検査 TST-4501 `test/semantic-memory.test.ts` `weak matches are omitted; an oversized fact doesn't displace smaller matches`
   - PRM-1882 外の記憶サービスが回のための文をひとかたまりで返すとき、その文はサービスの名が付いた自分の見出しの下に入り、繰り返しの行もそのまま残る。中の、見出しに見える行と閉じるタグは、そう読めない形に変えられる。残りの空きより長ければ、見出しと文の一部が入る空きがある限り、入る長さに切る（上流）—— 変異 3 本
     - 検査 TST-4395 `test/cross-scope-memory.test.ts` `a provider block keeps its repeated lines, escapes every line and stays inside the budget`
     - 検査 TST-4396 `test/cross-scope-memory.test.ts` `a recall-only provider's block gets one heading and fills the remaining budget`
@@ -1688,6 +1689,49 @@
     - 検査 TST-4498 `test/gbrain-memory-provider.test.ts` `a strict gbrain route that refuses a later batch still leaves every automatic fact in the notebook`
   - PRM-1955 長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる（上流）—— 変異 1 本
     - 検査 TST-4499 `test/gbrain-memory-provider.test.ts` `a long conversation's recall asks gbrain with the member's message, within gbrain's question limit`
+  - PRM-1956 本体のノートを意味で探して思い出すとき、索引に入っている合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない（上流）—— 変異 2 本
+    - 検査 TST-4500 `test/semantic-memory.test.ts` `semantic recall selects an old match, respects budget, and leaves full grep independent`
+    - 検査 TST-4501 `test/semantic-memory.test.ts` `weak matches are omitted; an oversized fact doesn't displace smaller matches`
+  - PRM-1958 意味で探して思い出すとき、本体は覚え書きを読み終えるのを待たず、読んでいる間に、探す文を埋め込みモデルへ送る（上流）—— 変異 1 本
+    - 検査 TST-4503 `test/semantic-memory.test.ts` `recall embeds the query while the notebook is still loading`
+  - PRM-1959 思い出すときに埋め込みモデルや索引の問い合わせが失敗したら、本体は代わりに新しい覚え書きから思い出し（本人だけの会話で思い出す部屋の分を除く）、失敗は知らされる。埋め込みモデルが止まっている間も、覚え書きを書き留めることと、言葉で探すことはできる（上流）—— 変異 4 本
+    - 検査 TST-4504 `test/semantic-memory.test.ts` `embedding outage falls back to whole bullets, without disabling grep or writes`
+    - 検査 TST-4505 `test/semantic-memory.test.ts` `query failures fall back without rebuilding facts in recall`
+  - PRM-1960 ある回に本体が覚え書きを探す文は、その回の便と、その少し前に人と AI が言ったことからできている。道具が返した中身は入らない。便や前の便が長ければ切り、文は 4,100 字より短い（上流）—— 変異 5 本
+    - 検査 TST-4506 `test/semantic-memory.test.ts` `recall query includes bounded dialogue, not tool payloads`
+    - 検査 TST-4513 `test/room-notes.test.ts` `memoryRecallQuery, default routes, static overlay, and structured vs opaque reads`
+  - PRM-1961 埋め込みモデルの答えが、頼んだ順と違う順で返っても、本体は答えに付いた番号でそれぞれの文に合わせ直し、どのベクトルも長さ 1 にそろえる（上流）—— 変異 2 本
+    - 検査 TST-4507 `test/semantic-memory.test.ts` `embedding client orders responses and normalizes vectors`
+  - PRM-1962 本体は、使えない埋め込みモデルの答えを断る。断るのは、文に対するベクトルが無い答えと、付いた番号が違う答え、それに、空のベクトル、全部 0 のベクトル、有限の数でない物が混じったベクトル、数が 16,000 個を超えるベクトル（上流）—— 変異 7 本
+    - 検査 TST-4507 `test/semantic-memory.test.ts` `embedding client orders responses and normalizes vectors`
+    - 検査 TST-4508 `test/semantic-memory.test.ts` `malformed responses and provider errors do not expose provider payloads`
+  - PRM-1963 埋め込みモデルの提供元が求めを断ったとき、本体の出す誤りの文には、提供元が返した中身の文は入らない（上流）—— 変異 1 本
+    - 検査 TST-4508 `test/semantic-memory.test.ts` `malformed responses and provider errors do not expose provider payloads`
+  - PRM-1964 埋め込みモデルが無いとき、思い出しは、どのノートからも新しい覚え書きを先に取る（本人だけの会話で思い出す部屋の分を除く）。場所に入りきらない古い覚え書きは出ない（上流）—— 変異 1 本
+    - 検査 TST-4509 `test/semantic-memory.test.ts` `without an embedding model, prompt recall takes the newest facts across notebooks within the cap`
+  - PRM-1965 モデルの門（ゲートウェイ）の住所が変わっても、門の中での埋め込みモデルの名が同じなら、本体は前と同じモデルとして扱う（上流）—— 変異 1 本
+    - 検査 TST-4510 `test/semantic-memory.test.ts` `moving the embedding gateway keeps the same model identity`
+  - PRM-1966 意味で探して思い出している間、索引が答える前に覚え書きが書き換えられたら、古い文は出ない。索引の問い合わせが失敗したときは、本体が覚え書きを読み直すので、新しい文が出る。本体が読んだ物と違う版の覚え書きを索引が答えたときは、その覚え書きは出さない（上流）—— 変異 2 本
+    - 検査 TST-4511 `test/semantic-memory.test.ts` `fallback reloads current disclosed facts after an edit races the index query`
+    - 検査 TST-4512 `test/semantic-memory.test.ts` `recall drops index matches for facts changed after the notebook was loaded`
+  - PRM-1967 本人だけの会話で、本人が居る部屋の覚え書きを AI に思い出させるとき、本体が探すのは、思い出しに本体のノートを使う設定の部屋だけ。外の記憶サービスだけを使う設定の部屋は除く。その会話で AI がこうした部屋の 1 つを名指しして覚え書きを読むときは、その部屋を受け持つのが本体のノートで、そこからの思い出しが入っているときだけ出る（上流）—— 変異 4 本
+    - 検査 TST-4513 `test/room-notes.test.ts` `memoryRecallQuery, default routes, static overlay, and structured vs opaque reads`
+  - PRM-1968 本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの作業」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない（上流）—— 変異 6 本
+    - 検査 TST-4514 `test/memory-tidy.test.ts` `the first fact in a notebook creates its nightly tidy cron near 3 AM`
+  - PRM-1969 ノートを片づける予定に人が手を入れたら、本体は元に戻さない。変えた時刻はそのまま残り、切った予定は切れたまま、消した予定は作り直さない（上流）—— 変異 3 本
+    - 検査 TST-4515 `test/memory-tidy.test.ts` `a claim interrupted before its cron was switched on is finished on the next capture`
+    - 検査 TST-4516 `test/memory-tidy.test.ts` `never overrides the owner's edits or recreates a deleted tidy cron`
+  - PRM-1970 ノートを片づける予定を作った後、有効にする前に本体が途切れたときは、次に本体がその予定を用意するときに有効にする。2 つめは作らない（上流）—— 変異 2 本
+    - 検査 TST-4515 `test/memory-tidy.test.ts` `a claim interrupted before its cron was switched on is finished on the next capture`
+  - PRM-1971 本体は、ノートに覚え書きが増えたときに、そのノートを片づける予定を用意する。見せてよい覚え書きが限られた会話から増えたときも同じ。新しく増えた物が無ければ用意しない（上流）—— 変異 2 本
+    - 検査 TST-4517 `test/memory-tidy.test.ts` `captures that add facts ensure the notebook's tidy cron, including through disclosed views`
+  - PRM-1972 夜の片づけは、最後にうまく終わった片づけの後に、覚え書きが増えたか変わったときだけ走る。そうでなければ、静かに終わった回として記録され、AI の回は始まらない。失敗した片づけは、うまく終わった物に数えない。人が手で始めたときは、何も変わっていなくても走る（上流）—— 変異 5 本
+    - 検査 TST-4518 `test/memory-tidy.test.ts` `a scheduled fire runs the tidy only when the notebook changed since the last tidy`
+    - 検査 TST-4519 `test/memory-tidy.test.ts` `a failed tidy does not count, and run-now always runs`
+  - PRM-1973 本体が片づけのために作った、その予定から始まった回には、「ノートだけを扱う回」という印が付く。その予定の仕事の中身を人が書き換えた後も付く。題と仕事の中身が同じだけの別の予定には付かない（上流）—— 変異 3 本
+    - 検査 TST-4520 `test/memory-tidy.test.ts` `only the claimed tidy job's turns see the notebook alone, whatever its title or task says`
+  - PRM-1974 チャンネルに居るのが社内の人だけだと、本体が参加者の一覧から確かめられない間は、夜の片づけは断られる。外の人と共有しているチャンネルがその例。予定は有効なまま残り、断られた回は片づけたことに数えない。確かめられるようになれば走る（上流）—— 変異 3 本
+    - 検査 TST-4521 `test/memory-tidy.test.ts` `room-owned tidy skips external or invalidated rooms without counting as tidied, then runs once internal`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -4970,6 +5014,8 @@
       - 検査 TST-4466 `test/memory-agent-routes.test.ts` `edits and deletes facts by id; an unknown id changes nothing`
     - PRM-1948 本人だけの会話で、本人が自分につないだ外の記憶サービスの事柄をいくつか忘れるよう本体に頼むと、本体は 1 つずつ、本人の名でサービスに頼む。サービスがまだ忘れ終えていない事柄は、終わった物と分けて「途中」と示される（上流）—— 変異 2 本、升 GRD-7
       - 検査 TST-4494 `test/gbrain-memory-provider.test.ts` `a registry gbrain brain forgets a member's fact with the contract's forget_fact, and an unfinished one is pending`
+    - PRM-1957 本体が覚え書きを意味で探して思い出すとき、1 度思い出された覚え書きも、消された後は思い出されない（上流）—— 変異 1 本、升 GRD-7
+      - 検査 TST-4502 `test/semantic-memory.test.ts` `empty/deleted notebooks and other scopes cannot return cached facts`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-98 使っていない作業場は止まって費用が止まり、止めても作業場の中身は次に使うときに戻る**（上流）
     - PRM-172 使っていない作業場は、作業場の種類ごとの待ち時間が全体の待ち時間より短ければ、種類ごとの待ち時間で止まり、止める前に中身の写し（バックアップ）を取り、写しの期限が近ければ延ばし、次に使うと中身が戻る（上流）—— 変異 1 本、升 GRD-1・GRD-7
