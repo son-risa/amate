@@ -14178,8 +14178,8 @@
     "settings": []
   },
   "PRM-1924": {
-    "name": "AI may name one notebook when it searches or reads notes through core. It is refused when its token does not let it read that notebook. A search that names none goes over the notebooks that the token lets AI read, each hit names the notebook it is from, and a note of a notebook outside the token is not among the hits",
-    "ja": "AI は、本体の口で覚え書きを探す・読むとき、ノートを 1 つ名指せる。AI の印がそのノートを読ませないなら断られる。名指さない検索は、印が読ませるノートを探し、見つかった物にはどのノートの物かが付き、印に無いノートの覚え書きは出ない",
+    "name": "AI may name one notebook when it searches or reads notes through the memory entrances of core. It is refused when its token names that notebook neither for recall nor for writing. A search that names none goes over the notebooks that the token lists for recall, each hit names the notebook it is from, and a note of a notebook outside the token is not among the hits",
+    "ja": "AI は、本体の口で覚え書きを探す・読むとき、ノートを 1 つ名指せる。AI の印が、そのノートを思い出してよい物としても書いてよい物としても挙げていないなら断られる。名指さない検索は、印が思い出してよい物として挙げるノートを探し、見つかった物にはどのノートの物かが付き、印に無いノートの覚え書きは出ない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14187,8 +14187,8 @@
     "settings": []
   },
   "PRM-1925": {
-    "name": "A note that AI adds through core without naming a notebook goes into the notebook that its token lets it write. The answer gives how many notes were added and which notebook it was, and the note is there when AI reads that notebook. Adding the same text once more while the note is there adds nothing, and the answer says 0",
-    "ja": "AI が本体の口で、ノートを名指さずに足した覚え書きは、AI の印が書かせるノートに入る。答えには足した数とそのノートが出て、AI がそのノートを読むと覚え書きがある。覚え書きがあるあいだに同じ文をもう 1 度足しても増えず、答えは 0 になる",
+    "name": "A note that AI adds through the memory entrances of core without naming a notebook goes into the notebook that its token lets it write. The answer gives how many notes were added and which notebook it was. When the turn has shown AI nothing of a room, the note is there when AI reads that notebook. Adding the same text once more while the note is there adds nothing, and the answer says 0",
+    "ja": "AI が本体の口で、ノートを名指さずに足した覚え書きは、AI の印が書かせるノートに入る。答えには足した数とそのノートが出る。その回で部屋の物が AI に見せられていなければ、AI がそのノートを読むと覚え書きがある。覚え書きがあるあいだに同じ文をもう 1 度足しても増えず、答えは 0 になる",
     "requirement": "REQ-89",
     "origin": "upstream",
     "state": "current",
@@ -14205,8 +14205,8 @@
     "settings": []
   },
   "PRM-1927": {
-    "name": "AI can change the text of a note in its notebook, and delete the note, by the note's id. When one of the ids in a request to change notes is not in the notebook, the request is answered as not found, the answer names that id, and the other notes in the request stay as they were",
-    "ja": "AI は、自分が書けるノートの覚え書きを、id を示して書き換えることも消すこともできる。書き換えの求めの中にノートに無い id が 1 つでもあれば、「見つからない」と答えてその id を示し、同じ求めのほかの覚え書きも元のまま残る",
+    "name": "AI can change the text of a note that it can read in the notebook its token lets it write, and delete the note, by the note's id. When one of the ids in a request to change notes is not in the notebook, the request is answered as not found, the answer names that id, and the other notes in the request stay as they were",
+    "ja": "AI は、自分が書けるノートにあって自分が読める覚え書きを、id を示して書き換えることも消すこともできる。書き換えの求めの中にノートに無い id が 1 つでもあれば、「見つからない」と答えてその id を示し、同じ求めのほかの覚え書きも元のまま残る",
     "requirement": "REQ-90",
     "origin": "upstream",
     "state": "current",
@@ -14216,16 +14216,16 @@
   "PRM-1928": {
     "name": "When a request of AI names the organization's notebook as \"org\" and AI's token carries the right to write there, AI can add, change and delete notes there. When the request names no notebook, a note goes into the notebook of the turn even if the token carries that right. Without the right, adding and deleting are refused, and so is reading it as \"org\" when the token does not let AI read it either",
     "ja": "AI の求めが組織のノートを「org」と名指し、AI の印に組織のノートへ書く権利があれば、AI はそこに足す・書き換える・消すことができる。求めがノートを名指さなければ、印にその権利があっても、覚え書きはその回のノートに入る。権利が無ければ、足すことも消すことも断られ、印が組織のノートを読ませもしないなら、「org」と名指して読むことも断られる",
-    "requirement": "REQ-89",
+    "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
     "operations": ["A-182", "A-183", "A-184", "A-187"],
     "settings": []
   },
   "PRM-1929": {
-    "name": "When AI adds notes through core, the only notebooks it may name are the organization's and a persona's. A request that names another person's notebook is refused as a mistake in the request",
+    "name": "When AI adds notes through the memory entrances of core, the only notebooks it may name are the organization's and a persona's. A request that names another person's notebook is refused as a mistake in the request",
     "ja": "AI が本体の口で覚え書きを足すとき、名指せるのは組織のノートとペルソナのノートだけ。別の人のノートを名指した求めは、求めの誤りとして断られる",
-    "requirement": "REQ-89",
+    "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
     "operations": ["A-182"],
@@ -14234,15 +14234,15 @@
   "PRM-1930": {
     "name": "In a turn that runs with a person's own authority, AI can add a note to the notebook of a persona that the person may write, by naming it. When the person may only read the persona, AI is refused",
     "ja": "本人の権限で動く回では、AI は、その人が書けるペルソナのノートを名指して覚え書きを足せる。その人がペルソナを読めるだけなら断られる",
-    "requirement": "REQ-89",
+    "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
     "operations": ["A-182"],
     "settings": []
   },
   "PRM-1931": {
-    "name": "When AI's token lets it read no notebook, a search is refused and not answered as if nothing was found. When the token lets AI write no notebook, adding and deleting notes are refused, and AI can still read the notebook that the token lets it read",
-    "ja": "AI の印が読ませるノートが 1 つも無いとき、検索は断られ、「何も見つからなかった」という答えにはならない。印が書かせるノートが無いとき、足すことも消すことも断られ、印が読ませるノートを読むことは続けてできる",
+    "name": "When AI's token lists no notebook for recall, a search is refused and not answered as if nothing was found. When the token lets AI write no notebook, adding and deleting notes are refused, and AI can still read the notebook that the token lists for recall",
+    "ja": "AI の印に、思い出してよいノートが 1 つも挙がっていないとき、検索は断られ、「何も見つからなかった」という答えにはならない。印が書かせるノートが無いとき、足すことも消すことも断られ、印が思い出してよい物として挙げるノートを読むことは続けてできる",
     "requirement": "REQ-89",
     "origin": "upstream",
     "state": "current",
@@ -14250,8 +14250,8 @@
     "settings": []
   },
   "PRM-1932": {
-    "name": "A search with a token that says nothing about memory is refused. A token that was made for the use of keys opens none of the entrances through which AI searches, reads, adds, changes and deletes notes or reads, writes and deletes in an outside memory service, even when it names notebooks. A request to add notes without any token does not succeed",
-    "ja": "記憶について何も書いていない印での検索は断られる。鍵を使うために作られた印は、ノートが書いてあっても、AI が覚え書きを探す・読む・足す・書き換える・消す口と、外の記憶サービスを読む・書く・消す口のどれも開けない。印の無い、覚え書きを足す求めは通らない",
+    "name": "A search with a token that says nothing about memory is refused. A token that was made for the use of keys opens none of the entrances through which AI searches, reads, adds, changes and deletes notes, or through which it reads, sets and removes the connection to the person's own outside memory service, even when it names notebooks. A request to add notes without any token does not succeed",
+    "ja": "記憶について何も書いていない印での検索は断られる。鍵を使うために作られた印は、ノートが書いてあっても、AI が覚え書きを探す・読む・足す・書き換える・消す口と、本人の外の記憶サービスへのつなぎを見る・決める・外す口のどれも開けない。印の無い、覚え書きを足す求めは通らない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14268,8 +14268,8 @@
     "settings": []
   },
   "PRM-1934": {
-    "name": "When AI adds or changes notes through core, the rooms that core adds to the places the notes came from are those whose recalled notes or posts were recorded with the messages and tool results of that same turn. What the request itself says about sources is not used, and rooms of an earlier turn of the conversation are not added. A room that is kept in this way does not let AI read or search the notebook of that room",
-    "ja": "AI が本体の口で覚え書きを足す・書き換えるとき、本体が出所に足す部屋は、その同じ回の便と道具の結果に、思い出した覚え書きや投稿の部屋として記録された部屋になる。求めが出所について何と書いても使わず、会話の前の回の部屋は足されない。こうして出所に残った部屋のノートを、AI が読んだり探したりできるようにはならない",
+    "name": "When AI adds or changes notes through the memory entrances of core, the rooms that core adds to the places the notes came from, beside the conversation itself, are those whose recalled notes or posts were recorded with the messages and tool results of that same turn. What the request itself says about sources is not used, and rooms of an earlier turn of the conversation are not added. A room that is kept in this way does not let AI read or search the notebook of that room",
+    "ja": "AI が本体の口で覚え書きを足す・書き換えるとき、その会話そのもののほかに本体が出所に足す部屋は、その同じ回の便と道具の結果に、思い出した覚え書きや投稿の部屋として記録された部屋になる。求めが出所について何と書いても使わず、会話の前の回の部屋は足されない。こうして出所に残った部屋のノートを、AI が読んだり探したりできるようにはならない",
     "requirement": "REQ-89",
     "origin": "upstream",
     "state": "current",
@@ -14277,8 +14277,8 @@
     "settings": []
   },
   "PRM-1935": {
-    "name": "When AI reads or searches notes through core in someone's own direct chat, a note in the person's own notebook that came from a room is left out, even when the person is in that room, sharing is open and the turn runs with the person's own authority. The notes that the person's own notebook, the organization's and their team's hold without another place of origin do come",
-    "ja": "本人だけの会話で、AI が本体の口で覚え書きを読む・探すとき、本人のノートにある、部屋から来た覚え書きは出ない。本人がその部屋に居て、共有が「open」で、回が本人の権限で動いていても出ない。本人・組織・本人のチームのノートにある、ほかに出所の無い覚え書きは出る",
+    "name": "When AI reads or searches notes through the memory entrances of core in someone's own direct chat, a note in the person's own notebook that came from a room is left out, even when the person is in that room, sharing is open and the turn runs with the person's own authority. The notes that the person's own notebook and the organization's hold without another place of origin do come",
+    "ja": "本人だけの会話で、AI が本体の口で覚え書きを読む・探すとき、本人のノートにある、部屋から来た覚え書きは出ない。本人がその部屋に居て、共有が「open」で、回が本人の権限で動いていても出ない。本人と組織のノートにある、ほかに出所の無い覚え書きは出る",
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
@@ -14286,7 +14286,7 @@
     "settings": []
   },
   "PRM-1936": {
-    "name": "When AI searches notes through core and an outside memory service that core is set to go on without fails, the answer is an error that names the service and says that it failed, and it still gives what core's own notebook had",
+    "name": "When AI searches notes through the memory entrances of core and an outside memory service that core is set to go on without fails, the answer is an error that names the service and says that it failed, and it still gives what core's own notebook had",
     "ja": "AI が本体の口で覚え書きを探し、無くても続ける設定の外の記憶サービスが失敗したとき、答えは誤りになって、サービスの名と失敗したことを示し、本体のノートで見つかった物も一緒に渡す",
     "requirement": "REQ-48",
     "origin": "upstream",
@@ -14295,7 +14295,7 @@
     "settings": []
   },
   "PRM-1937": {
-    "name": "When AI adds a note through core and an outside memory service that core is set to go on without does not answer in time, the answer is an error. It says that it is not known whether the service stored the note and that core did not try again, and it gives how many notes were added and how it went in core's own notebook and in the service. The note stays in core's own notebook",
+    "name": "When AI adds a note through the memory entrances of core and an outside memory service that core is set to go on without does not answer in time, the answer is an error. It says that it is not known whether the service stored the note and that core did not try again, and it gives how many notes were added and how it went in core's own notebook and in the service. The note stays in core's own notebook",
     "ja": "AI が本体の口で覚え書きを足し、無くても続ける設定の外の記憶サービスが時間内に答えないとき、答えは誤りになる。サービスが保存したかどうかは分からないこと、本体はもう 1 度送ってはいないこと、足した数、本体のノートとサービスのそれぞれでどうなったかを示す。覚え書きは本体のノートに残る",
     "requirement": "REQ-48",
     "origin": "upstream",

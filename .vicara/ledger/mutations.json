@@ -56286,18 +56286,6 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "team-notes-left-out",
-    "file": "src/api/routes/memory-access.ts",
-    "find": "[\"team\", \"persona\"]",
-    "replace": "[\"persona\"]",
-    "expect_red": ["TST-4479"],
-    "runner": "core:memory-agent-routes",
-    "promise": "PRM-1935",
-    "aim": "the notebook of the team does not count as one of the turn",
-    "why": "AI does not know what the team wrote down",
-    "by": "hand, 2026-12-26"
-  },
-  {
     "id": "org-notes-left-out",
     "file": "src/api/routes/memory-access.ts",
     "find": "      scope === orgScope(ctx.deps) ||\n",
