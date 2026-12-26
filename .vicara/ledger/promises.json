@@ -14304,8 +14304,8 @@
     "settings": []
   },
   "PRM-1938": {
-    "name": "While core builds the index for searching notes by meaning, when the embedding model fails on one batch of notes, the failure is reported, and the next run goes on with the notes after that batch. One bad batch does not hold the later notes back",
-    "ja": "本体が、覚え書きを意味で探すための索引を作る間に、埋め込みモデルが 1 束の覚え書きで失敗したとき、失敗は知らされ、次の回はその束の後ろの覚え書きから進む。悪い束が 1 つあっても、後ろの覚え書きは止められない",
+    "name": "While core builds the index for searching notes by meaning, when the embedding model fails on one batch of notes, the failure is reported, and the next run of the same core goes on with the notes after that batch. One bad batch does not hold the later notes back",
+    "ja": "本体が、覚え書きを意味で探すための索引を作る間に、埋め込みモデルが 1 束の覚え書きで失敗したとき、失敗は知らされ、同じ本体の次の回はその束の後ろの覚え書きから進む。悪い束が 1 つあっても、後ろの覚え書きは止められない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14331,8 +14331,8 @@
     "settings": []
   },
   "PRM-1941": {
-    "name": "Core stores nothing of a batch of the index when the embedding model gives a vector of another length than before, and reports that. It also does not store the batch when, while the model is at work on it, core loses its place as the one that builds the index, or is told to stop. A run that was told to stop does not clear out old vectors either",
-    "ja": "埋め込みモデルが前と違う長さのベクトルを返したとき、本体はその束を 1 つも索引に入れず、そのことを知らせる。モデルが束を処理している間に、索引を作る役を失ったときや、止まるよう言われたときも、その束は入れない。止まるよう言われた回は、古いベクトルの片づけもしない",
+    "name": "When the embedding model gives a vector of another length than before for a note, core does not store it in the index, and reports the change. Core also does not store a batch when, while the model is at work on it, core loses its place as the one that builds the index, or is told to stop. A run that was told to stop does not clear out old vectors either",
+    "ja": "覚え書きに対して埋め込みモデルが前と違う長さのベクトルを返したとき、本体はそれを索引に入れず、長さが変わったことを知らせる。モデルが束を処理している間に、索引を作る役を失ったときや、止まるよう言われたときも、その束は入れない。止まるよう言われた回は、古いベクトルの片づけもしない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14340,8 +14340,8 @@
     "settings": []
   },
   "PRM-1942": {
-    "name": "To build the index, core sends the first 8,000 characters of a note to the embedding model, and it asks for no more than 64 notes at a time. After a full batch it takes the next one in the same run, until 20 seconds have passed, and it clears out old vectors once at the end of the run. As long as the model is the same, it asks how long the model's vectors are once in ten minutes, not in every run",
-    "ja": "本体は索引を作るとき、覚え書きの頭の 8,000 字を埋め込みモデルへ送り、覚え書きは 1 度に 64 件までしか求めない。束がいっぱいなら同じ回で次の束へ進み、20 秒たったらやめる。古いベクトルの片づけは、回の終わりに 1 度だけする。モデルが同じあいだ、ベクトルの長さをモデルに尋ねるのは回のたびではなく、10 分に 1 度",
+    "name": "To build the index, core sends no more than 8,000 characters of a note to the embedding model, and it asks for no more than 64 notes at a time. After a full batch it takes the next one in the same run, until 20 seconds have passed. At the end of a run that got as far as taking notes and was not broken off, it clears out old vectors once. Once core knows how long the model's vectors are, and as long as the model and that length stay the same, it asks for the length again only after ten minutes, not in every run",
+    "ja": "本体は索引を作るとき、1 つの覚え書きから埋め込みモデルへ送るのは 8,000 字まで、1 度に求める覚え書きは 64 件まで。束がいっぱいなら同じ回で次の束へ進み、20 秒たったらやめる。覚え書きを取り出す所まで進み、途中で打ち切られなかった回は、終わりに古いベクトルを 1 度だけ片づける。モデルのベクトルの長さが分かった後は、モデルもその長さも同じあいだ、長さをもう 1 度尋ねるのは 10 分たってからで、回のたびには尋ねない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14367,8 +14367,8 @@
     "settings": []
   },
   "PRM-1945": {
-    "name": "When core speaks for a person to an outside memory service that is set to be told who it speaks for, it names the person by the one id that their sign-ins are linked to, whichever sign-in the person uses. It gives the same id with every request and in the call itself",
-    "ja": "だれのために話しているかを知らせる設定の外の記憶サービスに、本体が本人として話すとき、本人がどのサインインを使っていても、サインインが結び付いた 1 つの id で名乗る。どの求めにも、呼び出しの中身にも、同じ id を付ける",
+    "name": "When core speaks for a person to an outside memory service that is set to be told who it speaks for, it names the person by the one id that their sign-ins are linked to, whichever sign-in the person uses. It gives the same id with every request, and when it recalls or adds notes also in the call itself",
+    "ja": "だれのために話しているかを知らせる設定の外の記憶サービスに、本体が本人として話すとき、本人がどのサインインを使っていても、サインインが結び付いた 1 つの id で名乗る。どの求めにも同じ id を付け、覚え書きを思い出すときと足すときは、呼び出しの中身にも付ける",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14376,8 +14376,8 @@
     "settings": []
   },
   "PRM-1946": {
-    "name": "Core sends at most 20 notes in one write to an outside memory service that takes notes one by one. More notes go in several writes, and each has a key of its own. The same notes added once more in the same turn come with the same key, so that the service can tell the repeat; added outside a turn they come with another key. The name of the conversation that is sent with a note is cut to 200 characters",
-    "ja": "本体は、覚え書きを 1 件ずつの形で受ける外の記憶サービスへ、1 回の書き込みで 20 件まで送る。それより多ければ何回かに分け、それぞれに別の鍵を付ける。同じ回の中で同じ覚え書きをもう 1 度足すときは同じ鍵が付くので、サービスは繰り返しだと分かる。回の外で足すときは別の鍵になる。覚え書きに添える会話の名は 200 字で切る",
+    "name": "Core sends at most 20 notes in one write to an outside memory service that takes notes one by one and a key with each write. More notes go in several writes, and each has a key of its own. The same notes added once more in the same turn come with the same key, so that the service can tell the repeat; added outside a turn they come with another key. The name of the conversation that is sent with a note is cut to 200 characters",
+    "ja": "本体は、覚え書きを 1 件ずつの形で受け、書き込みごとに鍵も受ける外の記憶サービスへ、1 回の書き込みで 20 件まで送る。それより多ければ何回かに分け、それぞれに別の鍵を付ける。同じ回の中で同じ覚え書きをもう 1 度足すときは同じ鍵が付くので、サービスは繰り返しだと分かる。回の外で足すときは別の鍵になる。覚え書きに添える会話の名は 200 字で切る",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14412,8 +14412,8 @@
     "settings": []
   },
   "PRM-1950": {
-    "name": "When a person's notes are searched in an outside memory service that can order its answers by the question, its facts and pages come in the order the service gives, and a fact that it gives twice comes once. When its recall also gives the fact, the date and the kind that the recall has stand with it. After these come other facts of the recall: those that the service picked for the question, and of the person's own recent facts only those that match the words of the search",
-    "ja": "問いに合わせて答えを並べられる外の記憶サービスで本人の覚え書きを探すと、事柄と頁はサービスが並べた順に出て、2 度返された事柄は 1 度だけ出る。思い出しの答えにも同じ事柄があれば、そこにある日付と種類が付く。その後に、思い出しの答えのほかの事柄が続く。続くのは、サービスが問いに合わせて選んだ物と、本人の最近の事柄のうち探す言葉に合う物だけ",
+    "name": "When a person's notes are searched in an outside memory service that core also asks to order its answers by the question, its facts and pages come in the order the service gives, and a fact that it gives twice comes once. When its recall also gives the fact, the date and the kind that the recall has stand with it. After these come other facts of the recall: those that the service picked for the question, and of the person's own recent facts only those that match the words of the search",
+    "ja": "問いに合わせて答えを並べるようにも頼む設定の外の記憶サービスで本人の覚え書きを探すと、事柄と頁はサービスが並べた順に出て、2 度返された事柄は 1 度だけ出る。思い出しの答えにも同じ事柄があれば、そこにある日付と種類が付く。その後に、思い出しの答えのほかの事柄が続く。続くのは、サービスが問いに合わせて選んだ物と、本人の最近の事柄のうち探す言葉に合う物だけ",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14421,8 +14421,8 @@
     "settings": []
   },
   "PRM-1951": {
-    "name": "When an outside memory service that can order its answers by the question refuses to do so, a search of notes still gives what its recall has for the search. When the recall has nothing for it, the search says that the service refused, so that it does not look as if there were no such note. When the service answers and nothing fits, the search is empty and tells of no trouble",
-    "ja": "問いに合わせて答えを並べられる外の記憶サービスが、その並べる問い合わせを断っても、覚え書きの検索は、思い出しの答えの中で検索に合う物を出す。合う物が無ければ、サービスが断ったことを示し、「そんな覚え書きは無い」ようには見せない。サービスが答えたうえで合う物が無いときは、空の結果になり、困りごとは示さない",
+    "name": "When an outside memory service that core also asks to order its answers by the question refuses to do so, a search of notes still gives what its recall has for the search. When the recall has nothing for it, the search says that the service refused, so that it does not look as if there were no such note. When the service answers and nothing fits, the search is empty and tells of no trouble",
+    "ja": "問いに合わせて答えを並べるようにも頼む設定の外の記憶サービスが、その問い合わせを断っても、覚え書きの検索は、思い出しの答えの中で検索に合う物を出す。合う物が無ければ、サービスが断ったことを示し、「そんな覚え書きは無い」ようには見せない。サービスが答えたうえで合う物が無いときは、空の結果になり、困りごとは示さない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14430,8 +14430,8 @@
     "settings": []
   },
   "PRM-1952": {
-    "name": "What an outside memory service that is connected for recall alone gives for a search comes among the hits even when it shares no word with the search",
-    "ja": "思い出しのためだけにつないだ外の記憶サービスが検索に対して返した物は、探す言葉と同じ語が 1 つも無くても、見つかった物の中に出る",
+    "name": "When core is not set to ask an outside memory service to order its answers by the question as well, what the service gives for a search comes among the hits even when it shares no word with the search",
+    "ja": "問いに合わせて答えを並べるよう頼む設定になっていない外の記憶サービスが検索に対して返した物は、探す言葉と同じ語が 1 つも無くても、見つかった物の中に出る",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
@@ -14439,9 +14439,9 @@
     "settings": []
   },
   "PRM-1953": {
-    "name": "A note that an administrator or core itself puts into someone's notebook stays in core's own notebook. Core does not try to send it to the outside memory service that is told who core speaks for, so that nothing is stored there in the person's name that the person did not say",
-    "ja": "管理者や本体自身がだれかのノートに入れた覚え書きは、本体のノートにだけ残る。だれのために話しているかを知らせる外の記憶サービスへは、送ろうともしない。だから、本人が言っていないことが、本人の名でそこに入ることはない",
-    "requirement": "REQ-87",
+    "name": "A note that an administrator or core's own upkeep puts into someone's notebook stays in core's own notebook. Core does not try to send it to the outside memory service that is told who core speaks for, so such a note is not stored there in the person's name",
+    "ja": "管理者や本体の手入れがだれかのノートに入れた覚え書きは、本体のノートにだけ残る。だれのために話しているかを知らせる外の記憶サービスへは、送ろうともしない。だから、そういう覚え書きが本人の名でそこに入ることはない",
+    "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
     "operations": [],
@@ -14457,8 +14457,8 @@
     "settings": []
   },
   "PRM-1955": {
-    "name": "In a long conversation, core asks the outside memory service with the message of this turn alone, without the messages before it. A long talk before the question does not keep the service from finding what the person asks for",
-    "ja": "長い会話の中でも、本体が外の記憶サービスに尋ねる文は、この回の便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる",
+    "name": "When a person writes a message in a long conversation, core asks the outside memory service with that message alone, without the messages before it. A long talk before the question does not keep the service from finding what the person asks for",
+    "ja": "長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
