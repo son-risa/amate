@@ -14,7 +14,7 @@
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
 - L1 REQ-42 AI と会話する: 区分 15、約束 149（上流 70、AMATE 79）
-- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 13（上流 9、AMATE 4）
+- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 20（上流 16、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 83（上流 76、AMATE 7）
@@ -24,7 +24,7 @@
 - L9 REQ-49 Slack で使う: 区分 5、約束 67（上流 28、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 110（上流 65、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
-- L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
+- L14 REQ-27 モデルと費用: 区分 2、約束 19（上流 11、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 43（上流 20、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 137（上流 82、AMATE 55）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 25（上流 13、AMATE 12）
@@ -595,6 +595,21 @@
     - 検査 TST-3815 `test/spend-summary.test.ts` `summarizeSpend: crons group each cron's spend under the scope it ran in, and deleted crons keep theirs`
     - 検査 TST-3816 `test/spend-summary.test.ts` `spendCsv: cron export names each cron by id, title, owner and spend scope, and de-fangs titles`
     - 検査 TST-3817 `test/spend-summary.test.ts` `spendExportRows keeps two crons in the same scope, day and model apart`
+  - PRM-1982 本体が定期実行を「たまに動く物」と数えるのは、1 度だけの物と、その回から始まる 7 日間に、決めた時刻が 7 回までしか来ない物。間隔でくり返す物は、たまに動く物に数えない（上流）—— 変異 5 本
+    - 検査 TST-4536 `test/cron-runtime-tier.test.ts` `only schedules firing at most once a day on average are infrequent`
+    - 検査 TST-4537 `test/cron-runtime-tier.test.ts` `a daily cron firing exactly at its scheduled time still counts seven fires a week`
+  - PRM-1983 モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 4 本
+    - 検査 TST-4538 `test/cron-runtime-tier.test.ts` `infrequent crons run on the chat default with fast mode off`
+    - 検査 TST-4539 `test/cron-runtime-tier.test.ts` `crons ignore the owner scope's chat settings`
+  - PRM-1984 たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 2 本
+    - 検査 TST-4539 `test/cron-runtime-tier.test.ts` `crons ignore the owner scope's chat settings`
+    - 検査 TST-4540 `test/cron-runtime-tier.test.ts` `frequent crons keep the org cron setting`
+  - PRM-1985 定期実行そのものに選んだモデル・考える深さ・高速モードは、たまに動く物でもそうでない物でも、組織の設定より先に使われる（上流）—— 変異 2 本
+    - 検査 TST-4541 `test/cron-runtime-tier.test.ts` `a pinned cron runtime wins in both tiers`
+  - PRM-1986 ループの回は、たまにしか動かなくても、定期実行のための設定に従う。定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う（上流）—— 変異 2 本
+    - 検査 TST-4542 `test/cron-runtime-tier.test.ts` `loops and cron-spawned subagents keep their purposes`
+  - PRM-1987 会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルが一番先に使われる（上流）—— 変異 3 本
+    - 検査 TST-4543 `test/cron-runtime-tier.test.ts` `a session's stored runtime serves turns with no model, below requested and purpose runtimes`
   - **REQ-149 管理者は、OpenAI の Chat Completions と同じ形の口を持つ、OpenAI 以外の提供元（Gemini など）を足して使える**（AMATE）
     - PRM-344 管理者が OpenAI Chat Completions プロトコルで足した提供元のモデルには、その求めにも pi 実行時のモデル一覧にも store フィールドを送らず、組み込みの OpenAI 提供元と OpenAI Responses プロトコルで足した提供元には、引き続き store false を送る（AMATE）—— 変異 3 本
       - 検査 TST-1453 `test/custom-provider-store-field.test.ts` `an OpenAI-compatible custom provider is not sent store, while OpenAI and Responses requests still send store false`
@@ -1389,11 +1404,32 @@
     - 検査 TST-4350 `test/tenant-background-loops.test.ts` `lists enabled monitors and deletes defunct ones across tenants`
   - PRM-1846 本体は、見張りごとに、計算機を開き、見張る仕事を読み、伝えることがあれば AI を起こし、計算機を手放すまでを、その見張りの組織で行う。2 つの組織の見張りで、計算機の id も仕事の id も同じでも、それぞれ自分の組織の計算機を使う（上流）—— 変異 3 本
     - 検査 TST-4351 `test/tenant-background-loops.test.ts` `polls each tenant's monitors and tears down each sandbox handle under that tenant`
+  - PRM-1975 24 時間以上の間隔でくり返す定期実行は断られ、答えは、時刻で決める予定の方を示す。24 時間にわずかに足りない間隔は受け付ける（上流）—— 変異 3 本
+    - 検査 TST-4522 `test/cron-schedule-guardrails.test.ts` `rejects a daily (24h) everyMs interval, steering to {cron,timezone}`
+    - 検査 TST-4523 `test/cron-schedule-guardrails.test.ts` `rejects a weekly everyMs interval`
+    - 検査 TST-4524 `test/cron-schedule-guardrails.test.ts` `allows an interval just under 24h`
+  - PRM-1976 人や AI が、1 分より短い間隔でくり返すよう決めた定期実行は断られる（上流）—— 変異 1 本
+    - 検査 TST-4525 `test/cron-schedule-guardrails.test.ts` `rejects recurring schedules faster than once a minute`
+  - PRM-1977 終わりの時を決められるのは、間隔でくり返す定期実行だけ。最初の回より前の終わりは断られる。数で書かれていない終わりも断られ、終わりだけを外して、いつまでも続く予定にはしない（上流）—— 変異 4 本
+    - 検査 TST-4526 `test/cron-schedule-guardrails.test.ts` `a bounded interval cannot silently become unbounded or end before its first slot`
+  - PRM-1978 間隔でくり返す定期実行に最初の時が書かれていなければ、最初の回は、決めた時から間隔 1 つ分の後になる（上流）—— 変異 1 本
+    - 検査 TST-4527 `test/cron-schedule-guardrails.test.ts` `allows a sub-day polling interval`
+  - PRM-1980 人や AI が、最初の時が 1 時間以上前の定期実行を決めようとすると、1 度だけの物もくり返す物も、どれほど昔でも断られ、答えに今の時刻が出る。最初の時が先の物と、最初の時を書いていない物は受け付ける（上流）—— 変異 8 本
+    - 検査 TST-4529 `test/cron-schedule-guardrails.test.ts` `rejects a one-shot firstFireAt in the past, naming the current clock`
+    - 検査 TST-4530 `test/cron-schedule-guardrails.test.ts` `rejects a recurring schedule whose firstFireAt is in the past`
+    - 検査 TST-4531 `test/cron-schedule-guardrails.test.ts` `a firstFireAt too far back for Date to format still gets the past-time error`
+    - 検査 TST-4532 `test/cron-schedule-guardrails.test.ts` `defaults the clock to the real now when none is given`
+    - 検査 TST-4533 `test/cron-schedule-guardrails.test.ts` `allows a future firstFireAt`
+    - 検査 TST-4534 `test/cron-schedule-guardrails.test.ts` `the past-time check ignores schedules without firstFireAt`
+  - PRM-1981 最初の時が 30 秒前なら、まだ受け付ける。今すぐのつもりの定期実行が断られないようにするため（上流）—— 変異 1 本
+    - 検査 TST-4535 `test/cron-schedule-guardrails.test.ts` `allows a firstFireAt a few seconds ago so a stale-by-one-turn "send now" still works`
   - **REQ-69 暦で決めた定期実行は、その土地の時刻で動く**（上流）
     - 面: `dependency:croner`
     - PRM-105 暦の実行は決めた土地の時刻で動き、夏時間の切り替えでも時刻がずれない（上流）—— 変異 1 本
       - 検査 TST-462 `test/cron-store.test.ts` `a calendar cron fires at weekday 9am Pacific and reports the scheduled instant`
       - 検査 TST-463 `test/cron-store.test.ts` `calendar crons preserve local wall-clock time across DST shifts`
+    - PRM-1979 時刻と時間帯で決めた定期実行は、どちらも書いたとおりに残り、次の回は先の時になる（上流）—— 変異 3 本
+      - 検査 TST-4528 `test/cron-schedule-guardrails.test.ts` `a calendar schedule with timezone is unaffected`
   - **REQ-427 見張り（watcher）は、持ち主が認めた元だけを持ち主の資格で読み、認めた範囲の外では動かず、取り消しや会員の外れで止まる**（上流）
     - 面: `route:GET /v1/watchers`、`route:POST /v1/watchers`、`trigger:Watcher`
     - PRM-1354 見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。（上流）—— 変異 9 本

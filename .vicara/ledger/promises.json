@@ -14635,5 +14635,122 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1975": {
+    "name": "A scheduled run that repeats at an interval of 24 hours or more is refused, and the answer points to a schedule by clock time instead. An interval just under 24 hours is taken",
+    "ja": "24 時間以上の間隔でくり返す定期実行は断られ、答えは、時刻で決める予定の方を示す。24 時間にわずかに足りない間隔は受け付ける",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1976": {
+    "name": "A scheduled run that a person or AI sets to repeat at an interval of less than a minute is refused",
+    "ja": "人や AI が、1 分より短い間隔でくり返すよう決めた定期実行は断られる",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1977": {
+    "name": "An end can be set only for a scheduled run that repeats at an interval. An end before the first run is refused. An end that is not given as a number is refused as well, and is not left out so that the run would go on without an end",
+    "ja": "終わりの時を決められるのは、間隔でくり返す定期実行だけ。最初の回より前の終わりは断られる。数で書かれていない終わりも断られ、終わりだけを外して、いつまでも続く予定にはしない",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1978": {
+    "name": "When a scheduled run repeats at an interval and no first time is given, it runs for the first time one interval after it was set",
+    "ja": "間隔でくり返す定期実行に最初の時が書かれていなければ、最初の回は、決めた時から間隔 1 つ分の後になる",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1979": {
+    "name": "A scheduled run given as a clock time with a time zone keeps both as they were given, and its next run lies in the future",
+    "ja": "時刻と時間帯で決めた定期実行は、どちらも書いたとおりに残り、次の回は先の時になる",
+    "requirement": "REQ-69",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1980": {
+    "name": "When a person or AI sets a scheduled run whose first time is an hour or more in the past, it is refused, whether it runs once or repeats and however far back the time lies, and the answer names the time that it is now. A first time in the future is taken, and so is a schedule without a first time",
+    "ja": "人や AI が、最初の時が 1 時間以上前の定期実行を決めようとすると、1 度だけの物もくり返す物も、どれほど昔でも断られ、答えに今の時刻が出る。最初の時が先の物と、最初の時を書いていない物は受け付ける",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1981": {
+    "name": "A first time that is half a minute in the past is still taken, so that a run meant for right now is not refused",
+    "ja": "最初の時が 30 秒前なら、まだ受け付ける。今すぐのつもりの定期実行が断られないようにするため",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1982": {
+    "name": "Core counts a scheduled run as a rare one when it runs once only, or when its clock times come at most seven times in the seven days that start with the run. One that repeats at an interval never counts as rare",
+    "ja": "本体が定期実行を「たまに動く物」と数えるのは、1 度だけの物と、その回から始まる 7 日間に、決めた時刻が 7 回までしか来ない物。間隔でくり返す物は、たまに動く物に数えない",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1983": {
+    "name": "A rare scheduled run for which no model was chosen uses the model and the effort that the organization has set for conversations, with fast mode off. The setting for scheduled runs and what the owner chose for their own conversations do not count",
+    "ja": "モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1984": {
+    "name": "A scheduled run that is not a rare one and for which no model was chosen uses what the organization has set for scheduled runs, when it has set this, and not what the owner chose for their own conversations",
+    "ja": "たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1985": {
+    "name": "A model, effort and fast mode chosen for a scheduled run itself come before the settings of the organization, whether the run is a rare one or not",
+    "ja": "定期実行そのものに選んだモデル・考える深さ・高速モードは、たまに動く物でもそうでない物でも、組織の設定より先に使われる",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1986": {
+    "name": "The runs of a loop follow the setting for scheduled runs, however rare they are, and an AI that a scheduled run hands work to follows the setting for such helpers",
+    "ja": "ループの回は、たまにしか動かなくても、定期実行のための設定に従う。定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1987": {
+    "name": "In a conversation, a message that names no model is answered with the model that the conversation has used, as long as the setting it was used under still stands and core knows the model. When core does not know it, the setting is used. A model named in the message comes first",
+    "ja": "会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルが一番先に使われる",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
