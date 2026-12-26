@@ -314,11 +314,11 @@
   },
   "plugins/web-ui/test/bot-route.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/chat-peek.test.ts": {
     "requirements": ["REQ-157"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/chat-prefs-settings.test.ts": {
     "requirements": ["REQ-42"],
@@ -342,7 +342,7 @@
   },
   "plugins/web-ui/test/composer-stopping.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/connect-app-inline.test.ts": {
     "requirements": ["REQ-237"],
@@ -430,7 +430,7 @@
   },
   "plugins/web-ui/test/file-viewer.test.ts": {
     "requirements": ["REQ-46"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/files-page.test.ts": {
     "requirements": ["REQ-46"],
@@ -486,7 +486,7 @@
   },
   "plugins/web-ui/test/inbox-archive-toast.test.ts": {
     "requirements": ["REQ-45"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/inbox-avatars.test.ts": {
     "requirements": ["REQ-45"],
@@ -514,7 +514,7 @@
   },
   "plugins/web-ui/test/inbox-index-chat.test.ts": {
     "requirements": ["REQ-45"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/inbox-sent-navigation.test.ts": {
     "requirements": ["REQ-45"],
