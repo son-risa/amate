@@ -1,5 +1,5 @@
 {
-  "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: a file that was already tied to a promise when this list was made is found in tests.json, and a file that fits no single requirement is not listed. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
+  "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: most files already tied to a promise when this list was made are found only in tests.json, though some are listed here too, and a file that fits no single requirement is not listed. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
   "_no_entrance_test": {
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The groups named next_ get tests through the entrance, and promises for them, first. The group named later waits: judged from what each one does, less is at stake.",
     "next_model_keys_and_registry": {
@@ -50,7 +50,10 @@
       "A-242": "GET /v1/admin/scopes/:scope/credential-usage",
       "A-074": "GET /v1/admin/crons",
       "A-610": "GET /v1/admin/crons/:id",
-      "A-591": "GET /v1/web/meetings/:id"
+      "A-591": "GET /v1/web/meetings/:id",
+      "A-157": "GET /v1/loops/inbox",
+      "A-164": "GET /v1/loops/:id/items",
+      "A-166": "GET /v1/loops/:id/items/:itemId"
     },
     "next_changing_others_things_and_outside_events": {
       "A-175": "DELETE /v1/loops/:id",
@@ -76,13 +79,10 @@
       "A-107": "POST /v1/emoji",
       "A-111": "GET /v1/admin/errors",
       "A-119": "DELETE /v1/files/uploads/:id",
-      "A-157": "GET /v1/loops/inbox",
       "A-158": "POST /v1/loops/inbox/sync-cron",
       "A-159": "POST /v1/loops/inbox/sent-chat",
       "A-161": "GET /v1/loops/:id/ingestion",
-      "A-164": "GET /v1/loops/:id/items",
       "A-165": "POST /v1/loops/:id/items",
-      "A-166": "GET /v1/loops/:id/items/:itemId",
       "A-168": "POST /v1/loops/:id/items/:itemId/followup",
       "A-170": "POST /v1/loops/:id/triage/preview",
       "A-194": "GET /v1/admin/model-providers",

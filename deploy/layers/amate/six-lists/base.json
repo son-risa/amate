@@ -55796,7 +55796,7 @@
     "A-416": "見張り（watches） / 動かす",
     "A-417": "管理者（admins） / 中間の物",
     "A-418": "中身の安全（content-safety） / 読むだけ",
-    "A-419": "認可の門（authz-gate） / 読むだけ",
+    "A-419": "認可の門（gate） / 読むだけ",
     "A-420": "公開アプリ（deployments） / 読むだけ",
     "A-422": "プロジェクトのSlack の部屋（projects/slack-channel） / 見る（つないだ先）",
     "A-429": "稼働の確かめ（healthz） / 見る",
