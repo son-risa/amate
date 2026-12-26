@@ -1698,7 +1698,7 @@
     "surfaces": ["route:POST /v1/swarm", "route:POST /v1/sessions/:id/swarm", "sweeper:swarm-outbox"],
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-319。"
+    "note": "操作の一覧の A-262・A-319。"
   },
   "REQ-143": {
     "name": "裏の仕事は持ち主と記録された版の台だけが動かし、1 つの回を受け持つのは 1 か所だけで、受け持つ側が落ちた回は古い受け持ちを締め出してから取り直され、台を止めるときは回が終わるまで受け持ちを手放さない",
@@ -2455,7 +2455,7 @@
     "parent": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-066。src/api/routes/slack-reply.ts・slack-composio.ts・slack-native.ts。約束は上流の試験 test/composio-route.test.ts が持つ。"
+    "note": "外部の物×処理の一覧のXO-066。src/api/routes/slack-reply.ts・slack-composio.ts・slack-native.ts。約束は上流の試験 test/composio-route.test.ts と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2048）が持つ。"
   },
   "REQ-233": {
     "name": "AI が本人の X の接続で画像を上げる（Composio の proxy で X の media upload に送る）",
@@ -2463,7 +2463,7 @@
     "parent": "REQ-17",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-089。src/api/routes/composio-twitter-media.ts。約束は上流の試験 test/composio-twitter-media.test.ts が持つ。"
+    "note": "外部の物×処理の一覧のXO-089。src/api/routes/composio-twitter-media.ts。約束は上流の試験 test/composio-twitter-media.test.ts と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2051）が持つ。"
   },
   "REQ-234": {
     "name": "Composio の鍵は本人の 1 つか付与のある組織の 1 つだけを使い、接続の一覧は本人の ACTIVE なものだけを返す",
@@ -2471,7 +2471,7 @@
     "parent": "REQ-17",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-093。src/api/routes/composio.ts の credential と connections。約束は上流の試験 test/composio-route.test.ts が持つ。操作の一覧の A-029（GET /v1/composio/identity）と A-036（GET /v1/composio/tools）は PRM-981・982 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、止めた人の identity を 403 で断り、?principalId で他人を名指しても本人の id だけを返すこと、鍵の無い人の tools を 403 で断り Composio を呼ばないこと、鍵のある人の呼びに他人の鍵を使わないことを確かめる。"
+    "note": "外部の物×処理の一覧のXO-093。src/api/routes/composio.ts の credential と connections。約束は上流の試験 test/composio-route.test.ts と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2042）が持つ。操作の一覧の A-029（GET /v1/composio/identity）と A-036（GET /v1/composio/tools）は PRM-981・982 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、止めた人の identity を 403 で断り、?principalId で他人を名指しても本人の id だけを返すこと、鍵の無い人の tools を 403 で断り Composio を呼ばないこと、鍵のある人の呼びに他人の鍵を使わないことを確かめる。"
   },
   "REQ-235": {
     "name": "Composio の道具の束の一覧を、使われる順と続きの印のまま、生の欄を除いて返す",
@@ -2487,7 +2487,7 @@
     "parent": "REQ-17",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-039。外部の物×処理の一覧のXO-096。src/api/routes/composio.ts の execute。約束は上流の試験 test/composio-route.test.ts が持つ。"
+    "note": "操作の一覧の A-039。外部の物×処理の一覧のXO-096。src/api/routes/composio.ts の execute。約束は上流の試験 test/composio-route.test.ts と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2049）が持つ。"
   },
   "REQ-237": {
     "name": "Composio の認可のリンクは人が始めた回でだけ作り、本人の user_id で、戻り先は https と手元の http だけ、Composio の認可の頁へだけ送る",
@@ -2495,7 +2495,7 @@
     "parent": "REQ-17",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-097。src/api/routes/composio.ts の authorize。約束は上流の試験 test/composio-route.test.ts が持つ。"
+    "note": "外部の物×処理の一覧のXO-097。src/api/routes/composio-authorize.ts の authorize。約束は上流の試験 test/composio-route.test.ts と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2044）が持つ。"
   },
   "REQ-238": {
     "name": "Composio の認可の完了は、ブラウザの本人の user_id で complete_auth を呼び、戻り先の記録を一度使ったら消し、失敗も監査に残す",
@@ -2503,7 +2503,7 @@
     "parent": "REQ-17",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-098。src/api/routes/composio.ts の completeAuth。約束は上流の試験 test/composio-route.test.ts が持つ。"
+    "note": "外部の物×処理の一覧のXO-098。src/api/routes/composio-callback.ts の completeAuth。約束は上流の試験 test/composio-route.test.ts と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2045）が持つ。"
   },
   "REQ-239": {
     "name": "Composio の接続を消すのは本人の接続だけで、代理では断り、回が終わっていたら呼ばない",
@@ -2511,7 +2511,7 @@
     "parent": "REQ-17",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-099。src/api/routes/composio.ts の disconnect。約束は上流の試験 test/composio-route.test.ts が持つ。"
+    "note": "外部の物×処理の一覧のXO-099。src/api/routes/composio.ts の disconnect。約束は上流の試験 test/composio-route.test.ts と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2043）が持つ。"
   },
   "REQ-240": {
     "name": "Composio の Slack の接続は、本人の ACTIVE な接続で、auth.test が bot でない人と会社のワークスペースを答えたときだけ本人に結ぶ",
@@ -2519,7 +2519,7 @@
     "parent": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-100、操作の一覧の A-031。src/api/routes/composio.ts の completeSlack と slackStatus。約束は上流の試験 test/composio-route.test.ts が持つ。代理中の結び付けの断りは、その file の末尾に AMATE が足した試験が持つ。"
+    "note": "外部の物×処理の一覧のXO-100、操作の一覧の A-031・A-032。src/api/routes/composio.ts の completeSlack と slackStatus、src/api/routes/composio-authorize.ts の authorizeSlack。約束は上流の試験 test/composio-route.test.ts・test/composio-return-url.test.ts（PRM-1154）と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2046・2047）が持つ。結び終えるときの代理中の断りは、test/composio-route.test.ts に AMATE が足した試験（PRM-850）が持つ。"
   },
   "REQ-241": {
     "name": "作業場の AI が会社のモデルの関所を使うときは、関所の鍵を作業場に渡さず、利用者の名を伏せ、目録の外のモデル・違う用途の印・期限切れの印・予算切れ・strict の範囲を断る",
@@ -3104,7 +3104,7 @@
     "parent": "REQ-17",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-518（POST /v1/composio/proxy）。src/api/routes/composio-proxy.ts。約束は上流の試験 test/composio-proxy.test.ts の 2 本が持つ。他の持ち主の口座や切れた口座を選ばないこと（同じ file の別の試験）は約束に入れていない。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
+    "note": "操作の一覧の A-518（POST /v1/composio/proxy）。src/api/routes/composio-proxy.ts。約束は上流の試験 test/composio-proxy.test.ts の 3 本と、本番と同じ組み立ての入口を通る test/app-connection-entrances.test.ts（PRM-2050、他の持ち主の口座の断りを含む）が持つ。切れた口座を選ばないこと（test/composio-proxy.test.ts の別の試験）は約束に入れていない。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
   },
   "REQ-363": {
     "name": "パートナーチャットから届く事象は、共有の秘密の署名が合い、時刻が古すぎないものだけを受ける",

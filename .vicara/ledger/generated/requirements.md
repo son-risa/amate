@@ -13,15 +13,15 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 149（上流 65、AMATE 84）
+- L1 REQ-42 AI と会話する: 区分 15、約束 150（上流 65、AMATE 85）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 22（上流 5、AMATE 17）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
-- L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
+- L7 REQ-17 外部サービスと鍵: 区分 3、約束 65（上流 13、AMATE 52）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
-- L9 REQ-49 Slack で使う: 区分 5、約束 67（上流 23、AMATE 44）
+- L9 REQ-49 Slack で使う: 区分 5、約束 70（上流 23、AMATE 47）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 32（上流 15、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 15（上流 5、AMATE 10）
@@ -304,6 +304,9 @@
       - 検査 TST-1826 `test/composio-twitter-media.test.ts` `ending the run partway through stops sending segments`
       - 検査 TST-1827 `test/composio-twitter-media.test.ts` `provider details are masked before they reach the agent`
       - 検査 TST-2767 `test/composio-twitter-media.test.ts`
+    - PRM-2051 動いている回の札を付けて頼むと、alice の AI は、alice 本人の X の接続で画像を X に上げて、その画像の id を受け取れ、上げたことが alice の名で監査の記録に残る。bob の X の接続か alice の Gmail の接続を頼むと 403 connection_not_authorized、画像でない中身は 415 unsupported_media になり、この 3 つでは X に何も送られず、始まりの記録も残らない（AMATE）—— 変異 5 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4636 `test/app-connection-entrances.test.ts` `an AI uploads a picture to X only through its own person's X connection`
   - **REQ-234 Composio の鍵は本人の 1 つか付与のある組織の 1 つだけを使い、接続の一覧は本人の ACTIVE なものだけを返す**（上流）
     - PRM-476 alice が ?user_ids=bob で呼ぶ GET /v1/composio/connections は、状態 ACTIVE で alice の Composio のユーザー id について Composio に尋ね、返った 4 つのアカウント（alice の ACTIVE な ca_gmail、bob のもの、INITIATED のもの、無効のもの）のうち ca_gmail だけを一覧する。個人の Composio の鍵がないとき、toolkits の呼び出しは、会社の鍵に付与がないか無効のとき、提供元の呼び出しなしで 403 を返し、付与され有効な会社の鍵があれば x-api-key company-key を送る。個人の Composio の鍵が 2 つあるときは、会社の鍵があっても、提供元の呼び出しなしで 409 を返す。エージェントの能力は、ownerConnections が未設定のとき、配備を運ぶとき、bot の行為者のとき、channel:general のとき、提供元の呼び出しなしで connections に 403 を得る。回の対象が alice と bob であるチャンネル C1 の起動された回では、alice だけが付与を持つ間は connections は 403 を返し、組織が持つようになると 200 を返す（AMATE）—— 変異 10 本
       - 検査 TST-1828 `test/composio-route.test.ts` `connections return only this actor's active accounts and strip credentials`
@@ -318,6 +321,9 @@
     - PRM-982 GET /v1/composio/tools は、Composio の鍵を持たず組織の鍵も付与されていない bob に、Composio を呼ばず、メッセージ App connections aren’t available for your account yet. Ask your administrator to enable them. つきで 403 composio_unavailable を返し、keychain に Composio の鍵を持つ alice は GMAIL_SEND つきで 200 を得て、Composio は alice の鍵でだけ呼ばれる（AMATE）—— 変異 1 本
       - 検査 TST-2634 `test/person-route-refusals.test.ts` `listing Composio tools refuses a person with no Composio key of their own and never uses another person's key`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
+    - PRM-2042 Web の画面の /api の番地に、サインインの印を付けて頼むと、つないだアプリの一覧は、alice にも bob にも、本人の名の Composio の接続のうち使える物だけを返す。Composio の鍵の無い carol は 403 composio_unavailable になり、Composio には何も頼まない（AMATE）—— 変異 3 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4627 `test/app-connection-entrances.test.ts` `a person's list of connected apps holds only their own working connections`
   - **REQ-235 Composio の道具の束の一覧を、使われる順と続きの印のまま、生の欄を除いて返す**（上流）
     - PRM-477 GET /v1/composio/toolkits?cursor=page%2B1 は、sort_by usage、cursor page+1 で Composio に toolkits を尋ね、項目 gmail と github、nextCursor page+2 を伴い、提供元の秘密のフィールド値 do-not-return を含まずに 200 を返す（AMATE）—— 変異 3 本
       - 検査 TST-1833 `test/composio-route.test.ts` `catalog preserves provider usage order, pagination, and strips raw fields`
@@ -328,6 +334,9 @@
       - 検査 TST-1835 `test/composio-route.test.ts` `execution rejects other owners, inactive accounts, disabled accounts, and mismatched toolkits`
       - 検査 TST-1836 `test/composio-route.test.ts` `unlinking an account owner during tool lookup prevents provider execution`
       - 検査 TST-1879 `test/composio-route.test.ts`
+    - PRM-2049 動いている回の札を付けて頼むと、alice の AI は、alice 本人の接続で、名指した版と引数のアプリの道具を実行でき、始まりと終わりが alice の名で監査の記録に残る。bob の接続を頼むと 403 connection_not_authorized、接続を確かめている間に回が終わると 403 inactive_run になり、どちらも道具は実行されず、始まりの記録も残らない（AMATE）—— 変異 5 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4634 `test/app-connection-entrances.test.ts` `an AI runs an app's tool only through its own person's connection, while its turn runs`
   - **REQ-237 Composio の認可のリンクは人が始めた回でだけ作り、本人の user_id で、戻り先は https と手元の http だけ、Composio の認可の頁へだけ送る**（上流）
     - PRM-479 alice のブラウザからの、本文に toolkit gmail と user_id と principalId bob を持つ POST /v1/composio/authorize は、gmail だけを有効にし manage_connections を切って、alice の Composio のユーザー id の Composio の tool-router セッションを開き、connect.composio.dev/link/lk_test と app.composio.dev/link/lt_test のリンクを伴って 200 を返す。evil.example、connect.composio.dev.evil.example、user:pass つき、http、connect.composio.dev の /other のリンクには 502 を返す。callbackUrl が javascript:alert(1)、http://evil.example/、https://user:password@example.com/ のときは、提供元の呼び出しなしで 400 を返し、alice の人の権限を持たない能力は 403 を返す（AMATE）—— 変異 6 本
       - 検査 TST-1837 `test/composio-route.test.ts` `authorization binds the session to the authenticated actor, ignoring supplied identity`
@@ -335,6 +344,9 @@
       - 検査 TST-1839 `test/composio-route.test.ts` `authorization supplies the callback and account binding without accepting unsafe callback schemes`
       - 検査 TST-1840 `test/composio-route.test.ts` `a personal token without a person's authority may execute but cannot initiate consent`
       - 検査 TST-1880 `test/composio-route.test.ts`
+    - PRM-2044 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、アプリをつなぐ手続きを、alice 本人の id で Composio に始められる。戻り先は、本人が指した設定の頁に本人の state を付けた番地になり、alice の名で監査の記録に残る。戻り先が別のサイトか /admin なら 400 invalid_return_url になり、Composio には何も頼まない。Composio が別のサイトのリンクを返したら 502 composio_authorization_failed になり、記録も残らない（AMATE）—— 変異 6 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4629 `test/app-connection-entrances.test.ts` `connecting an app starts in the signed-in person's name and comes back only to this site`
   - **REQ-238 Composio の認可の完了は、ブラウザの本人の user_id で complete_auth を呼び、戻り先の記録を一度使ったら消し、失敗も監査に残す**（上流）
     - PRM-480 alice のブラウザからの POST /v1/composio/complete-auth は、callback https://qm.example/s/chat?composioReturn=state での authorize の呼び出しの後、本文に user_id bob があっても、不透明な session_uri と alice の Composio のユーザー id で complete_auth を呼び、その callback URL の returnTo を返し、保存された戻りを残さない。すでに期限切れの保存された戻りには returnTo null を返して削除する。alice にリンクされた oidc:alice でサインインしていれば、alice の Composio のユーザー id を送り、保存された callback URL を返し、保存された戻りを残さない。Composio の 400 や session URI の欠落は 400 を返し、unknown について composio.connect_failed を記録する（AMATE）—— 変異 5 本
       - 検査 TST-1841 `test/composio-route.test.ts` `callback completion is browser-only and preserves the durable return URL`
@@ -342,12 +354,18 @@
       - 検査 TST-1843 `test/composio-route.test.ts` `consent and browser verification use the canonical identity when signed in through an alias`
       - 検査 TST-1844 `test/composio-route.test.ts` `connects without a return page are still audited on completion, and failed completions too`
       - 検査 TST-1881 `test/composio-route.test.ts`
+    - PRM-2045 Web の画面の /api の番地に、サインインの印を付けて頼むと、Composio からの戻りは、そのブラウザの本人の id で Composio に確かめる。Composio が alice を認めると、alice は始めた会話の頁へ送られ、つないだことが alice の名で監査の記録に残る。Composio が bob を断ると、bob は 400 verification_failed になり、失敗が bob の名で残る。alice になり代わって見ている管理者は 403 browser_identity_required になり、Composio には何も頼まない（AMATE）—— 変異 5 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4630 `test/app-connection-entrances.test.ts` `only the person who started a connection finishes it, and lands where they started`
   - **REQ-239 Composio の接続を消すのは本人の接続だけで、代理では断り、回が終わっていたら呼ばない**（上流）
     - PRM-481 alice のブラウザからの、彼女の EXPIRED な twitter アカウント ca_mine のための POST /v1/composio/disconnect は、/api/v3.1/connected_accounts/ca_mine に対し、それを GET で読み DELETE で削除し、ca_mine と twitter を伴って 200 を返し、twitter/ca_mine の composio.disconnected を記録する。アカウントが bob のもの、別の id、composio の toolkit のときは、GET だけで 403 を返し、なりすましたセッションは提供元の呼び出しなしで 403 を返し、アカウントの検索の間に回が終わると、その GET だけの後に 403 を返す（AMATE）—— 変異 6 本
       - 検査 TST-1845 `test/composio-route.test.ts` `people can disconnect only their own connections, and an agent's disconnect waits on a sign-off card`
       - 検査 TST-1846 `test/composio-route.test.ts` `disconnecting refuses tokens without a person's authority, impersonation and malformed accounts before provider calls`
       - 検査 TST-1847 `test/composio-route.test.ts` `ending the run during account lookup prevents disconnecting`
       - 検査 TST-1882 `test/composio-route.test.ts`
+    - PRM-2043 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は自分の Composio の接続を切れる。接続は Composio で消され、alice の名で監査の記録に残る。bob の接続を頼むと 403 connection_not_authorized、alice になり代わって見ている管理者は 403 になる。alice の回の AI が、その回の札で alice の接続を頼むと 202 approval_required になる。この 3 つではどれも消されず、記録も残らない（AMATE）—— 変異 5 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4628 `test/app-connection-entrances.test.ts` `a person disconnects their own app at once, and an AI's request waits for a card`
   - **REQ-242 MCP の道具は、注釈と設定から承認の要否を決め、per-user のサーバには呼んだ本人の今の鍵だけを送る**（上流）
     - PRM-484 MCP サーバーの道具は、破壊的で読み取り専用でないと注釈されているとき（read: false、drop: true、plain: false）承認を要り、approval all ではすべてが、approval none ではどれも要らない。ユーザーごとのサーバーでは、道具の一覧はカタログの bearer で取得され、alice と bob の呼び出しは合わせて Bearer alice-token と Bearer bob-token を送り、alice のトークンが更新された後の alice の呼び出しは Bearer rotated-alice を送り、呼び出し元がいないとき、または呼び出し元 mallory がトークンを持たず引数が bob を名指すときは、サーバーに届く前に断られる（上流）—— 変異 5 本
       - 検査 TST-1851 `test/mcp-connectors.test.ts` `destructive annotations mark MCP tools for approval unless the server overrides the policy`
@@ -406,6 +424,9 @@
     - PRM-1019 唯一の Gmail 接続 ca_gmail を持つ alice の能力で呼ばれた POST /v1/composio/proxy の処理は、彼女のつないだアカウントを引いている途中で回が終わると 403 を返し、その唯一の Composio の呼び出しはその検索であり、/tools/execute/proxy は決して呼ばれない（AMATE）—— 変異 1 本
       - 検査 TST-2509 `test/composio-proxy.test.ts`
       - 検査 TST-2769 `test/composio-proxy.test.ts` `ending the run during account lookup prevents the raw request`
+    - PRM-2050 動いている回の札を付けて頼むと、alice の AI は、alice 本人の接続で Gmail の番地に頼みを送り、Gmail の答えを受け取れ、始まりと終わりが alice の名で監査の記録に残る。bob の接続を頼むと 403 connection_not_authorized、Authorization の見出しを自分で付けると 400 invalid_request、知っているアプリの物でない番地は 403 url_not_allowed になり、この 3 つでは何も送られず、始まりの記録も残らない（AMATE）—— 変異 5 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4635 `test/app-connection-entrances.test.ts` `an AI reaches an app's own API only through its person's connection, without setting the sign-in itself`
   - **REQ-381 OAuth の戻り口は、別の組織に封じた state の戻りを接続と言わず、提供元とコードを交換せずに 400 の失敗を返す**（上流）
     - PRM-955 alice のブラウザのセッションを通して、code forged と state forged つきの GET /connectors/oauth/google/callback は、x-frame-options SAMEORIGIN と、ブラウザを ../../../?view=keychain&connector=google&status=error に送るページつきで 400 を返す（AMATE、retired）—— 変異 0 本
     - PRM-1271 別の組織（other）に封じた state を、state が名指す本人（U1）のサインインで渡すと、GET /v1/connectors/oauth/google/callback は、別の組織と述べる message 付きの 400 を返し、提供元とコードを交換しない（AMATE）—— 変異 4 本
@@ -995,6 +1016,9 @@
       - 検査 TST-4232 `test/reach-files.test.ts` `refuses a Slack bot's turn a swarm computer it may not use, named by sandbox_id or as the default`
     - PRM-1849 本体は、仕事の待っている群れを、いくつもの組織から、それぞれの組織と一緒に、id の順で、決まった数までまとめて拾う。前に止めた id の後から続けることもでき、待っている仕事の無い群れは拾わない（上流）—— 変異 4 本
       - 検査 TST-4354 `test/tenant-background-loops.test.ts` `selects each tenant's pending swarms with their tenant`
+    - PRM-2052 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分の会話の群れの子を、一時停止・再開・停止でき、停止した子を再開しようとすると 400 になる。その会話を見られない bob は 403 になり、子は変わらない。alice でも、この道で新しい子を起こすことと、会話そのものの AI を停止することは 400 になる（AMATE）—— 変異 6 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4637 `test/app-connection-entrances.test.ts` `a person pauses, resumes and stops the workers of a chat they can see, and nothing more`
   - **REQ-150 新しい会話の画面の提案（AI が次にできることを示す）**（上流）
     - PRM-1042 parseSuggestedActivities は、無い・空・空白だけ・[] の値では活動を返さない。設定した活動は、title の前後の空白を除き、関係の無い secret の欄を捨てて返す。JSON でない値・{}・null・null の項目・重なる活動・icon <script>・空白だけの prompt・66 文字の title・1201 文字の prompt・id ../private・13 個の活動・20001 文字の値は、「WEB_UI_SUGGESTED_ACTIVITIES must be a JSON array of up to 12 unique activities with id, title, prompt, and icon」で断る。icon の 🛠️・👩🏽‍💻・📊・🇺🇸・1️⃣・yc は受け、hello・📊📚・<img src=x>・URL・「📊 text」は断る（上流）—— 変異 16 本
       - 検査 TST-2811 `plugins/web-ui/test/suggested-activities.test.ts` `suggested activities are off unless explicitly configured`
@@ -1870,6 +1894,9 @@
     - PRM-1153 bot の鍵がある配備でも、alice が自分の Composio の鍵を持ち、QM の Slack の接続（native）も Slack の接続の記録も無いと、alice が自分の見られる Slack のスレッドの会話を指して送る POST /v1/composio/slack/reply-status は、alice に connected false を返し、提供元を呼ばない（AMATE）—— 変異 1 本
       - 検査 TST-3145 `test/composio-route.test.ts` `Slack replies require a linked user account and never fall back to the bot token`
       - 検査 TST-3146 `test/composio-route.test.ts`
+    - PRM-2048 Web の画面の /api の番地に、サインインの印を付けて頼むと、Slack から来た会話に alice が打った返事は、alice に結んだ Slack のアカウントで、その会話のチャンネルとスレッドに送られ、alice の名で監査の記録に残る。会話に居ない人は 404 not_found、alice になり代わって見ている管理者は 403 browser_identity_required、会話に居るが Slack のアカウントを結んでいない bob は 409 slack_link_required になり、この 3 つでは何も送られず、記録も残らない（AMATE）—— 変異 5 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4633 `test/app-connection-entrances.test.ts` `a reply typed in the browser goes to the chat's own Slack thread, as the person who typed it`
   - **REQ-240 Composio の Slack の接続は、本人の ACTIVE な接続で、auth.test が bot でない人と会社のワークスペースを答えたときだけ本人に結ぶ**（上流）
     - PRM-482 POST /v1/composio/slack/authorize の後、そのチケットでの POST /v1/composio/slack/complete は、Composio が ca_test は alice の ACTIVE な slack アカウントだと答え、auth.test が導入された workspace のチーム T123 で U123 を返すとき、200 を返し、work@example.test（Slack U123、internal）を alice にリンクし、alice のアカウント ca_test を保存する。チケットが期限切れ、アカウントが bob のものか INITIATED、auth.test が bot_id B123 か team T999 を返す、その Slack の身元がすでに接続したアカウントか自身の Composio の鍵を持つ、会社の Composio プロジェクトがすでにそのためのアカウントを持つときは、complete の呼び出しは 400 以上を返し、誰もリンクせずアカウントも保存しない（AMATE）—— 変異 8 本
       - 検査 TST-1848 `test/composio-route.test.ts` `Slack connection links verified workspace identity to the web owner and persists status`
@@ -1884,6 +1911,12 @@
     - PRM-1155 alice が自分の Composio の鍵を持ち、配備に署名の鍵があるとき、ブラウザで入った alice が returnTo /settings と、英数字・-・_ からなる 20〜100 字の state を送ると、Composio がセッションと接続の入口を返せば POST /v1/composio/slack/authorize は 200 を返し、Composio に渡す戻り先を portal の住所の /settings に slackReturn=<state> を付けたものにし、返すチケットは、試した場合（Composio がその接続を alice の有効な Slack の接続と答え、次の答えがワークスペース T123 の人 U123 を名指す）に POST /v1/composio/slack/complete に受け入れられる（AMATE）—— 変異 2 本
       - 検査 TST-1848 `test/composio-route.test.ts` `Slack connection links verified workspace identity to the web owner and persists status`
       - 検査 TST-3146 `test/composio-route.test.ts`
+    - PRM-2046 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分の Slack のアカウントを Composio を通して結ぶ手続きを、alice 本人の id で始められ、戻り先は本人の state を付けた設定の頁になる。alice になり代わって見ている管理者は 403 link_unavailable になり、Composio には何も頼まない（AMATE）—— 変異 3 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4631 `test/app-connection-entrances.test.ts` `an admin viewing as someone cannot start linking a Slack account for them`
+    - PRM-2047 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が結び始めた Slack のアカウントは、alice が終え、Slack が会社のワークスペースを答えたときに alice に結ばれる。bob が終えようとすると 400 invalid_link になり、Composio には何も頼まない。Slack が別のワークスペースを答えると 409 wrong_workspace になる。どちらも、alice にも bob にも結ばれない（AMATE）—— 変異 3 本
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4632 `test/app-connection-entrances.test.ts` `a Slack account is linked only by the person who started, and only from this company's workspace`
   - **REQ-284 AI が Slack の投稿にリアクションを付け、投稿を直し、消すときは、今の会話への届けに相手の投稿を載せて頼み、人との 1 対 1 の会話ではリアクションを付けない**（上流）
     - PRM-630 会話の送り先が slack C1:1700.1 のとき、メッセージ 1700.2 に絵文字 eyes をつける surface の react の道具は、ok を返し、ちょうど 1 つの配達を積み、その送り先は react の messageTs 1700.2 と絵文字 eyes つきの slack C1:1700.1 で、その文は空である。会話の送り先が人 U1 のときは、ok でないと答えて「I can only react to a message in a channel, group DM, or this conversation.」というメッセージを返し、何も積まない（AMATE）—— 変異 2 本
       - 検査 TST-2077 `test/surface-react-edit-delete.test.ts` `react enqueues an empty delivery to the conversation that carries the message and emoji`
@@ -3436,6 +3469,12 @@
       - 検査 TST-4362 `test/tenant-background-sweeps.test.ts` `job computers are swept each under the tenant that owns the computer record`
     - PRM-1861 Modal では、決めた時間使われておらず、動いている仕事も無いコンピューターは、どの組織の物も、その組織のために片づけられる。本体は先にホームのフォルダーの写しを取り、次にそのコンピューターを使うと、そのフォルダーのファイルが戻っている。裏で動く仕事のために作ったコンピューターは、写しを取らずに片づける（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4365 `test/tenant-background-sweeps.test.ts` `modal deep-idle reaping checkpoints each tenant's idle computer under that tenant`
+    - PRM-2055 動いている回の札を付けて頼むと、管理者の AI は、alice 用の管理の番地で alice の作業場をしまえ、管理者の名で監査の記録に残る。管理者でない alice の AI は、そこでは 403 になる。bob 用の番地で alice の作業場を名指すと 400 になる。どちらも作業場はしまわれず、記録も残らない（AMATE）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4640 `test/app-connection-entrances.test.ts` `only an admin's AI retires a person's computer, and only under the person it belongs to`
+    - PRM-2056 動いている回の札を付けて頼むと、管理者の AI は、alice 用の管理の番地で alice の作業場の 1 つを alice の既定にでき、管理者の名で監査の記録に残る。管理者でない alice の AI は、そこでは 403 になる。bob 用の番地で alice の作業場を名指すと 400 になる。どちらも 2 人の既定は変わらず、記録も残らない（AMATE）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4641 `test/app-connection-entrances.test.ts` `only an admin's AI chooses a person's default computer, and only one of that person's own`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
@@ -3818,6 +3857,12 @@
     - PRM-1221 署名した portal の身元を求める配備で、アプリを公開した U1 がトップの document でない求め（試したのは iframe）で GET /v1/apps/:id/thumbnail を求めると、サムネイルの HTML で終わる本文を text/html で、content-security-policy を sandbox; default-src 'none' で始めて返す。at にサムネイルの時刻を渡すと cache-control に immutable を含め、at を渡さないと no-store にする（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-2986 `test/deploy-thumbnail.test.ts` `a published thumbnail survives republishing, is replaced over HTTP by a manager, and is served as sandboxed HTML`
       - 検査 TST-3244 `test/deploy-thumbnail.test.ts`
+    - PRM-2053 動いている回の札を付けて頼むと、公開アプリの記録は、アプリの持ち主の AI と、アプリを共有された人の AI が読める。共有されていない人の AI は、無いアプリを頼んだときと同じ 404 not_found になる（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4638 `test/app-connection-entrances.test.ts` `an app's log is read only by the AI of someone who can open the app`
+    - PRM-2054 動いている回の札を付けて頼むと、公開アプリの、名指した番地の頁は、アプリの持ち主の AI と、アプリを共有された人の AI が読める。共有されていない人の AI は、無いアプリを頼んだときと同じ 404 not_found になる（AMATE）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4626 `test/app-connection-entrances.test.ts`
+      - 検査 TST-4639 `test/app-connection-entrances.test.ts` `an app's page is read only by the AI of someone who can open the app`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-121 新しく公開したアプリは、どの会話で公開しても持ち主だけが開け、ほかの人が開けるのは、持ち主が公開とは別に共有した後だけ**（上流）
     - PRM-221 チャンネルで公開したアプリは、公開した人が持ち主になり、チャンネルは作った場所として残り、どの会話で初めて公開しても、共有の相手は無く、サインインなしで開けるようにもならず、ほかの人は開けず、公開と一緒に見せる相手を決めようとすると断られて、共有の操作を使うよう案内され、後から共有した相手は、持ち主が公開し直しても残る（AMATE）—— 変異 2 本、升 GRD-1・GRD-2
