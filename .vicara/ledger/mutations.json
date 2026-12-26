@@ -56680,5 +56680,41 @@
     "aim": "the counts are not shown",
     "why": "a count without a cap leaves no trace",
     "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "throttled-app-asked-again",
+    "file": "src/api/routes/apps.ts",
+    "find": "    throttledUpstreams.set(upstreamKey, Date.now() + THROTTLE_SHIELD_MS);\n",
+    "replace": "",
+    "expect_red": ["TST-4595"],
+    "runner": "core:deploy-subdomain-reach",
+    "promise": "PRM-2013",
+    "aim": "the 429 of an app is not remembered",
+    "why": "an app that asked for a pause is asked again at once",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "throttled-answer-names-no-wait",
+    "file": "src/api/routes/apps.ts",
+    "find": "      \"retry-after\": String(Math.max(1, Math.ceil((shieldedUntil - Date.now()) / 1000))),\n",
+    "replace": "",
+    "expect_red": ["TST-4595"],
+    "runner": "core:deploy-subdomain-reach",
+    "promise": "PRM-2013",
+    "aim": "the answer has no retry-after header",
+    "why": "the visitor's browser cannot know when to come back",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "throttled-answer-is-a-fault",
+    "file": "src/api/routes/apps.ts",
+    "find": "    res.writeHead(429, {\n",
+    "replace": "    res.writeHead(502, {\n",
+    "expect_red": ["TST-4595"],
+    "runner": "core:deploy-subdomain-reach",
+    "promise": "PRM-2013",
+    "aim": "the pause is answered as a fault",
+    "why": "a busy app looks broken",
+    "by": "hand, 2026-12-26"
   }
 ]

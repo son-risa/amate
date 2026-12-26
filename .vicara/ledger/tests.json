@@ -18933,5 +18933,11 @@
     "name": "at the mainline tip the host scope leaves the generated lists, the cap and the follow rule to CI",
     "runner": "layer:check-all",
     "promises": ["PRM-2012"]
+  },
+  "TST-4595": {
+    "file": "test/deploy-subdomain-reach.test.ts",
+    "name": "subdomain ingress: an upstream 429 opens a shield that stops re-dialing the throttled app",
+    "runner": "core:deploy-subdomain-reach",
+    "promises": ["PRM-2013"]
   }
 }

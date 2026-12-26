@@ -23,7 +23,7 @@
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
 - L9 REQ-49 Slack で使う: 区分 5、約束 62（上流 23、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
-- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
+- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 32（上流 15、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 128（上流 70、AMATE 58）
@@ -490,6 +490,8 @@
       - 検査 TST-13 `plugins/web-ui/test/app-view.test.ts`
       - 検査 TST-70 `plugins/web-ui/test/app-view.test.ts` `an app with its own domain shows that address; without one it shows the /d/ path`
       - 検査 TST-2692 `plugins/web-ui/test/app-view.test.ts` `an app at its company's handle address shows that address with the handle in front of its name`
+    - PRM-2013 公開したアプリ自身のアドレスで、アプリが求めに本文の無い 429 を返すと、同じ本体へすぐ続く求めには retry-after のヘッダを付けた 429 を返し、アプリにはもう一度求めない（上流）—— 変異 3 本
+      - 検査 TST-4595 `test/deploy-subdomain-reach.test.ts` `subdomain ingress: an upstream 429 opens a shield that stops re-dialing the throttled app`
   - **REQ-25 共有の知らせ**（上流）
     - PRM-13 共有の通知はメンバーにだけ、組織の言語で届く（AMATE）—— 変異 4 本、升 GRD-1・GRD-3
       - 検査 TST-12 `test/share-app.test.ts`
