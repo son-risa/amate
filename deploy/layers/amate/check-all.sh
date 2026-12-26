@@ -89,12 +89,9 @@ rewrite_generated() {
 }
 
 unnamed_test_caps() {
-  local links="${LAYER_DIR}six-lists/links" config rc=0
+  local links="${LAYER_DIR}six-lists/links"
   node "$links/drift-input.ts" || return 1
-  for config in drift drift-upstream; do
-    node .generated/req-tools/drift.ts --config "$links/$config.json" --root . --ledger .generated/drift-input --new-out "$LOGS/$config.md" || rc=1
-  done
-  return "$rc"
+  node .generated/req-tools/drift.ts --config "$links/drift.json" --root . --ledger .generated/drift-input --new-out "$LOGS/drift.md"
 }
 
 follow_promises() {

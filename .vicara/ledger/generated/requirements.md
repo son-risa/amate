@@ -13,20 +13,20 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 155（上流 75、AMATE 80）
-- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 19（上流 15、AMATE 4）
+- L1 REQ-42 AI と会話する: 区分 15、約束 145（上流 65、AMATE 80）
+- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 84（上流 77、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
-- L9 REQ-49 Slack で使う: 区分 5、約束 67（上流 28、AMATE 39）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 110（上流 65、AMATE 45）
+- L9 REQ-49 Slack で使う: 区分 5、約束 62（上流 23、AMATE 39）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
-- L14 REQ-27 モデルと費用: 区分 2、約束 19（上流 11、AMATE 8）
-- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 43（上流 20、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 140（上流 82、AMATE 58）
+- L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
+- L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 128（上流 70、AMATE 58）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 26（上流 13、AMATE 13）
 
 ## 要件
@@ -600,21 +600,12 @@
     - 検査 TST-3815 `test/spend-summary.test.ts` `summarizeSpend: crons group each cron's spend under the scope it ran in, and deleted crons keep theirs`
     - 検査 TST-3816 `test/spend-summary.test.ts` `spendCsv: cron export names each cron by id, title, owner and spend scope, and de-fangs titles`
     - 検査 TST-3817 `test/spend-summary.test.ts` `spendExportRows keeps two crons in the same scope, day and model apart`
-  - PRM-1982 本体が定期実行を「たまに動く物」と数えるのは、1 度だけの物と、その回から始まる 7 日間に、決めた時刻が 7 回までしか来ない物。間隔でくり返す物は、たまに動く物に数えない（上流）—— 変異 5 本
-    - 検査 TST-4536 `test/cron-runtime-tier.test.ts` `only schedules firing at most once a day on average are infrequent`
-    - 検査 TST-4537 `test/cron-runtime-tier.test.ts` `a daily cron firing exactly at its scheduled time still counts seven fires a week`
-  - PRM-1983 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 4 本
-    - 検査 TST-4538 `test/cron-runtime-tier.test.ts` `infrequent crons run on the chat default with fast mode off`
-    - 検査 TST-4539 `test/cron-runtime-tier.test.ts` `crons ignore the owner scope's chat settings`
-  - PRM-1984 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 2 本
-    - 検査 TST-4539 `test/cron-runtime-tier.test.ts` `crons ignore the owner scope's chat settings`
-    - 検査 TST-4540 `test/cron-runtime-tier.test.ts` `frequent crons keep the org cron setting`
-  - PRM-1985 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだ、動かせるモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる（上流）—— 変異 2 本
-    - 検査 TST-4541 `test/cron-runtime-tier.test.ts` `a pinned cron runtime wins in both tiers`
-  - PRM-1986 組織の AI アカウントで動き、判定規則も仕事を決めた側もモデルを選んでいないとき、ループの回は、たまにしか動かなくても、定期実行のための設定に従い、定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う（上流）—— 変異 2 本
-    - 検査 TST-4542 `test/cron-runtime-tier.test.ts` `loops and cron-spawned subagents keep their purposes`
-  - PRM-1987 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルは、そのどちらよりも先に使われる（上流）—— 変異 3 本
-    - 検査 TST-4543 `test/cron-runtime-tier.test.ts` `a session's stored runtime serves turns with no model, below requested and purpose runtimes`
+  - PRM-1982 本体が定期実行を「たまに動く物」と数えるのは、1 度だけの物と、その回から始まる 7 日間に、決めた時刻が 7 回までしか来ない物。間隔でくり返す物は、たまに動く物に数えない（上流、retired）—— 変異 0 本
+  - PRM-1983 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない（上流、retired）—— 変異 0 本
+  - PRM-1984 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない（上流、retired）—— 変異 0 本
+  - PRM-1985 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだ、動かせるモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる（上流、retired）—— 変異 0 本
+  - PRM-1986 組織の AI アカウントで動き、判定規則も仕事を決めた側もモデルを選んでいないとき、ループの回は、たまにしか動かなくても、定期実行のための設定に従い、定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う（上流、retired）—— 変異 0 本
+  - PRM-1987 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルは、そのどちらよりも先に使われる（上流、retired）—— 変異 0 本
   - **REQ-149 管理者は、OpenAI の Chat Completions と同じ形の口を持つ、OpenAI 以外の提供元（Gemini など）を足して使える**（AMATE）
     - PRM-344 管理者が OpenAI Chat Completions プロトコルで足した提供元のモデルには、その求めにも pi 実行時のモデル一覧にも store フィールドを送らず、組み込みの OpenAI 提供元と OpenAI Responses プロトコルで足した提供元には、引き続き store false を送る（AMATE）—— 変異 3 本
       - 検査 TST-1453 `test/custom-provider-store-field.test.ts` `an OpenAI-compatible custom provider is not sent store, while OpenAI and Responses requests still send store false`
@@ -836,19 +827,8 @@
   - PRM-1569 Web の会話で使っていたモデルが消されたときも、会話の中身は見え、消えたモデルの名が出る。人が別のモデルを選ぶまで、入力欄は出ない。選んだだけでは何も送らず、次の文は選んだモデルで送る（上流）—— 変異 1 本
     - 検査 TST-3916 `plugins/web-ui/test/approval-handoff.test.ts` `approval handoff unlocks queue and steer without losing pending decisions`
     - 検査 TST-3929 `plugins/web-ui/test/approval-handoff.test.ts` `deleted selection blocks sends, renders transcript and offers explicit replacement`
-  - PRM-1715 AI の回は、ファイルか、空白だけではない文があれば、済んだと数える。人を待っている物があるとき、済んでいない回は止まっていると数え、済んだ回はそう数えない（上流）—— 変異 4 本
-    - 検査 TST-4162 `test/turn-outcome.test.ts` `a plain reply: completed, nothing pending`
-    - 検査 TST-4163 `test/turn-outcome.test.ts` `a parked command with no reply: paused AND awaiting approval`
-    - 検査 TST-4164 `test/turn-outcome.test.ts` `the split-brain case — a reply AND a terminating parked command: completed yet still awaiting approval`
-    - 検査 TST-4165 `test/turn-outcome.test.ts` `a COLLECTED approval — the agent worked around it and finished — is a non-blocking offer, not a wait`
-    - 検査 TST-4166 `test/turn-outcome.test.ts` `an input pause with no reply still pauses the run but is not awaiting approval`
-    - 検査 TST-4167 `test/turn-outcome.test.ts` `outbound files count as visible output`
-    - 検査 TST-4168 `test/turn-outcome.test.ts` `a whitespace-only reply is not visible output`
-  - PRM-1716 承認の求めの所で止まった回は、それまでに文を書いていても、入力の印が付いた物も一緒に待っていても、承認を待っていると数える。求めを避けて進み、答えを出した回は、待っているとは数えない（上流）—— 変異 3 本
-    - 検査 TST-4163 `test/turn-outcome.test.ts` `a parked command with no reply: paused AND awaiting approval`
-    - 検査 TST-4164 `test/turn-outcome.test.ts` `the split-brain case — a reply AND a terminating parked command: completed yet still awaiting approval`
-    - 検査 TST-4165 `test/turn-outcome.test.ts` `a COLLECTED approval — the agent worked around it and finished — is a non-blocking offer, not a wait`
-    - 検査 TST-4169 `test/turn-outcome.test.ts` `a mixed pause (input + command) with no output is awaiting approval`
+  - PRM-1715 AI の回は、ファイルか、空白だけではない文があれば、済んだと数える。人を待っている物があるとき、済んでいない回は止まっていると数え、済んだ回はそう数えない（上流、retired）—— 変異 0 本
+  - PRM-1716 承認の求めの所で止まった回は、それまでに文を書いていても、入力の印が付いた物も一緒に待っていても、承認を待っていると数える。求めを避けて進み、答えを出した回は、待っているとは数えない（上流、retired）—— 変異 0 本
   - PRM-1717 回の数え方の決まりでは、入力の印が付いた物は、待っている承認とは数えず、この決まりでは人が書く物を止めない。命令の承認の求めが止めるのは、その回の承認がふさぐ物であるときだけ（上流）—— 変異 3 本
     - 検査 TST-4166 `test/turn-outcome.test.ts` `an input pause with no reply still pauses the run but is not awaiting approval`
     - 検査 TST-4170 `test/turn-outcome.test.ts` `an input pause (2FA prompt) never blocks and never marks the session awaiting approval`
@@ -882,27 +862,14 @@
     - 検査 TST-4208 `test/off-chat-delivery.test.ts` `a homed approval card reaches the owner's web DM whichever directory they come from`
   - PRM-1754 Slack のような chat アプリの名簿にいる人への便は、そちらにだけ送り、Web には写しを置かない。出す場所が決まらず、本体が持ち主あてに送る承認のカードは別（上流）—— 変異 1 本
     - 検査 TST-4209 `test/off-chat-delivery.test.ts` `a card with a native principal route gets no web copy`
-  - PRM-1755 人への便をまとめて送るとき、本体は、名簿を引くのも、要る Web の会話を用意するのも、便を並べるのも、それぞれ 1 回の呼び出しで済ませる（上流）—— 変異 3 本
-    - 検査 TST-4209 `test/off-chat-delivery.test.ts` `a card with a native principal route gets no web copy`
-  - PRM-1756 AI は、人の DM に届いた便の覚え書きを受け取る。それぞれに、届いた時刻と、誰の代わりに送られたかが付く。定期実行から来た便には、その番号・題・会話・どの回かも付く（上流）—— 変異 7 本
-    - 検査 TST-4210 `test/recent-delivery-note.test.ts` `a long delivery is capped at 200 chars with an ellipsis, keeping timestamp and sender`
-    - 検査 TST-4211 `test/recent-delivery-note.test.ts` `a short delivery stays verbatim and includes provenance`
-  - PRM-1757 人の DM に届いた便の覚え書きでは、200 字より長い便は初めの 200 字に切って「…」を付け、短い便はそのまま渡す（上流）—— 変異 3 本
-    - 検査 TST-4210 `test/recent-delivery-note.test.ts` `a long delivery is capped at 200 chars with an ellipsis, keeping timestamp and sender`
-    - 検査 TST-4211 `test/recent-delivery-note.test.ts` `a short delivery stays verbatim and includes provenance`
-  - PRM-1758 人の DM に届いた便の覚え書きに並ぶのは、多くても 5 通（上流）—— 変異 1 本
-    - 検査 TST-4212 `test/recent-delivery-note.test.ts` `the note lists at most five deliveries`
-  - PRM-1759 人の DM に届いた便の覚え書きに並ぶのは、求められた時刻より後に届いたものだけ。1 通も無ければ、覚え書きは渡らない（上流）—— 変異 2 本
-    - 検査 TST-4213 `test/recent-delivery-note.test.ts` `only deliveries after the user's previous message are listed`
-  - PRM-1760 AI が返事を書いているあいだ、文は来るたびにすぐ、返事の中での位置と一緒に渡される。文のまとまりの間の空の行も同じように渡され、新しいまとまりの知らせが続けて来ても 1 つしか入らない（上流）—— 変異 3 本
-    - 検査 TST-4214 `test/run-stream-events.test.ts` `text publications push exact offsets immediately, including block boundaries and the buffer cap`
-    - 検査 TST-4215 `test/run-stream-events.test.ts` `a boundary near the cap remains complete and later deltas keep absolute offsets`
-  - PRM-1761 返事の文は、データベースが運べる大きさに分けて、本体のほかの台へ渡る。位置の順につなぐと、絵文字も制御文字もそのままの、元と同じ文になる（上流）—— 変異 3 本
-    - 検査 TST-4216 `test/run-stream-events.test.ts` `cross-process text frames stay under Postgres' payload limit and preserve Unicode and offsets`
-    - 検査 TST-4222 `test/postgres-run-stream.test.ts` `independent worker and API connections replay and push Unicode text over Postgres`
-  - PRM-1762 書いている途中の返事が、本体の持っておける長さを超えると、古い方から手放す。その後の文の位置は、返事の初めから数えたままで、どこから先の文が残っているかも一緒に渡される（上流）—— 変異 3 本
-    - 検査 TST-4214 `test/run-stream-events.test.ts` `text publications push exact offsets immediately, including block boundaries and the buffer cap`
-    - 検査 TST-4215 `test/run-stream-events.test.ts` `a boundary near the cap remains complete and later deltas keep absolute offsets`
+  - PRM-1755 人への便をまとめて送るとき、本体は、名簿を引くのも、要る Web の会話を用意するのも、便を並べるのも、それぞれ 1 回の呼び出しで済ませる（上流、retired）—— 変異 0 本
+  - PRM-1756 AI は、人の DM に届いた便の覚え書きを受け取る。それぞれに、届いた時刻と、誰の代わりに送られたかが付く。定期実行から来た便には、その番号・題・会話・どの回かも付く（上流、retired）—— 変異 0 本
+  - PRM-1757 人の DM に届いた便の覚え書きでは、200 字より長い便は初めの 200 字に切って「…」を付け、短い便はそのまま渡す（上流、retired）—— 変異 0 本
+  - PRM-1758 人の DM に届いた便の覚え書きに並ぶのは、多くても 5 通（上流、retired）—— 変異 0 本
+  - PRM-1759 人の DM に届いた便の覚え書きに並ぶのは、求められた時刻より後に届いたものだけ。1 通も無ければ、覚え書きは渡らない（上流、retired）—— 変異 0 本
+  - PRM-1760 AI が返事を書いているあいだ、文は来るたびにすぐ、返事の中での位置と一緒に渡される。文のまとまりの間の空の行も同じように渡され、新しいまとまりの知らせが続けて来ても 1 つしか入らない（上流、retired）—— 変異 0 本
+  - PRM-1761 返事の文は、データベースが運べる大きさに分けて、本体のほかの台へ渡る。位置の順につなぐと、絵文字も制御文字もそのままの、元と同じ文になる（上流、retired）—— 変異 0 本
+  - PRM-1762 書いている途中の返事が、本体の持っておける長さを超えると、古い方から手放す。その後の文の位置は、返事の初めから数えたままで、どこから先の文が残っているかも一緒に渡される（上流、retired）—— 変異 0 本
   - PRM-1763 回の道具の呼び出しと結果として返るのは、会話に残ったもののうち、その回を始めた便から、次の回を始める便の前まで。回の途中で、目標に向けて続けるよう AI に知らせが入っても、その後のものまで入る（上流）—— 変異 4 本
     - 検査 TST-4217 `test/run-tool-entries.test.ts` `a run's tool entries are read from the session, bounded by its turn and its viewer`
     - 検査 TST-4218 `test/run-tool-entries.test.ts` `a run's tool entries include rounds after a mid-run goal prompt and stop at the next run`
@@ -1440,15 +1407,13 @@
     - 検査 TST-4532 `test/cron-schedule-guardrails.test.ts` `defaults the clock to the real now when none is given`
     - 検査 TST-4533 `test/cron-schedule-guardrails.test.ts` `allows a future firstFireAt`
     - 検査 TST-4534 `test/cron-schedule-guardrails.test.ts` `the past-time check ignores schedules without firstFireAt`
-  - PRM-1981 最初の時が 30 秒前なら、まだ受け付ける。今すぐのつもりの定期実行が断られないようにするため（上流）—— 変異 1 本
-    - 検査 TST-4535 `test/cron-schedule-guardrails.test.ts` `allows a firstFireAt a few seconds ago so a stale-by-one-turn "send now" still works`
+  - PRM-1981 最初の時が 30 秒前なら、まだ受け付ける。今すぐのつもりの定期実行が断られないようにするため（上流、retired）—— 変異 0 本
   - **REQ-69 暦で決めた定期実行は、その土地の時刻で動く**（上流）
     - 面: `dependency:croner`
     - PRM-105 暦の実行は決めた土地の時刻で動き、夏時間の切り替えでも時刻がずれない（上流）—— 変異 1 本
       - 検査 TST-462 `test/cron-store.test.ts` `a calendar cron fires at weekday 9am Pacific and reports the scheduled instant`
       - 検査 TST-463 `test/cron-store.test.ts` `calendar crons preserve local wall-clock time across DST shifts`
-    - PRM-1979 時刻と時間帯で決めた定期実行は、どちらも書いたとおりに残り、次の回は先の時になる（上流）—— 変異 3 本
-      - 検査 TST-4528 `test/cron-schedule-guardrails.test.ts` `a calendar schedule with timezone is unaffected`
+    - PRM-1979 時刻と時間帯で決めた定期実行は、どちらも書いたとおりに残り、次の回は先の時になる（上流、retired）—— 変異 0 本
   - **REQ-427 見張り（watcher）は、持ち主が認めた元だけを持ち主の資格で読み、認めた範囲の外では動かず、取り消しや会員の外れで止まる**（上流）
     - 面: `route:GET /v1/watchers`、`route:POST /v1/watchers`、`trigger:Watcher`
     - PRM-1354 見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。（上流）—— 変異 9 本
@@ -1591,27 +1556,19 @@
     - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
   - PRM-1457 memory-embedding-model に、確かめた埋め込みのモデルを PUT すると保存し、モデルの一覧に選んだものとして出る。会話のモデル（試したのは gpt-5.5）には 400 を返し、null で消える（上流）—— 変異 3 本
     - 検査 TST-3572 `test/embedding-models.test.ts` `HTTP embedding selection accepts only known embedding models and survives a new recall`
-  - PRM-1818 覚え書きを意味で探し、それがうまくいくとき、AI に示す本人と組織の覚え書きは、本体がその回のためにもう読んだ物から選ぶ。中身のある覚え書き帳を、そのために置き場から読み直さない（上流）—— 変異 1 本
-    - 検査 TST-4311 `test/turn-context.test.ts` `semantic recall reuses the turn's memory snapshot instead of reloading notebooks`
-  - PRM-1880 本体が回のために思い出す覚え書きは、ノートごとに 1 つの見出しの下にまとまる。全部が入り切るとき、ノートは本体が渡された順に並ぶ。意味で探せるときは、1 つのノートの中では近い物から並び、探す文を埋め込みモデルへ送るのは、ノートがいくつあっても 1 回（上流）—— 変異 4 本
-    - 検査 TST-4391 `test/cross-scope-memory.test.ts` `each notebook keeps its own semantic order under one heading, in scope order`
-    - 検査 TST-4392 `test/cross-scope-memory.test.ts` `provider routing excludes recall-disabled routes and embeds the query once`
-  - PRM-1881 思い出した覚え書きは、ノートがいくつあっても、もっと長くと頼まれても、見出しを入れて 6,000 字までになる。本体のノートの覚え書きは、入り切らなければ丸ごと外れ、その後の短い物はまだ入れる（上流）—— 変異 3 本
-    - 検査 TST-4393 `test/cross-scope-memory.test.ts` `global packing counts source labels, skips oversized rows, deduplicates, and doesn't pad weak facts`
-    - 検査 TST-4394 `test/cross-scope-memory.test.ts` `many large notebooks still share one 6000 character maximum`
-    - 検査 TST-4501 `test/semantic-memory.test.ts` `weak matches are omitted; an oversized fact doesn't displace smaller matches`
+  - PRM-1818 覚え書きを意味で探し、それがうまくいくとき、AI に示す本人と組織の覚え書きは、本体がその回のためにもう読んだ物から選ぶ。中身のある覚え書き帳を、そのために置き場から読み直さない（上流、retired）—— 変異 0 本
+  - PRM-1880 本体が回のために思い出す覚え書きは、ノートごとに 1 つの見出しの下にまとまる。全部が入り切るとき、ノートは本体が渡された順に並ぶ。意味で探せるときは、1 つのノートの中では近い物から並び、探す文を埋め込みモデルへ送るのは、ノートがいくつあっても 1 回（上流、retired）—— 変異 0 本
+  - PRM-1881 思い出した覚え書きは、ノートがいくつあっても、もっと長くと頼まれても、見出しを入れて 6,000 字までになる。本体のノートの覚え書きは、入り切らなければ丸ごと外れ、その後の短い物はまだ入れる（上流、retired）—— 変異 0 本
   - PRM-1882 外の記憶サービスが回のための文をひとかたまりで返すとき、その文はサービスの名が付いた自分の見出しの下に入り、繰り返しの行もそのまま残る。中の、見出しに見える行と閉じるタグは、そう読めない形に変えられる。残りの空きより長ければ、見出しと文の一部が入る空きがある限り、入る長さに切る（上流）—— 変異 3 本
     - 検査 TST-4395 `test/cross-scope-memory.test.ts` `a provider block keeps its repeated lines, escapes every line and stays inside the budget`
     - 検査 TST-4396 `test/cross-scope-memory.test.ts` `a recall-only provider's block gets one heading and fills the remaining budget`
     - 検査 TST-4397 `test/cross-scope-memory.test.ts` `an external block that fills its maxChars is trimmed to the remaining budget, not dropped`
   - PRM-1883 思い出しに使わないと設定した記憶サービスには、本体が回のために覚え書きを思い出すときに尋ねない。ほかのサービスには尋ねる（上流）—— 変異 1 本
     - 検査 TST-4392 `test/cross-scope-memory.test.ts` `provider routing excludes recall-disabled routes and embeds the query once`
-  - PRM-1884 本体が覚え書きを思い出す間に外の記憶サービスが失敗したとき、そのサービスが「無くても続ける」設定（failOpen）なら、ほかから得た物で思い出しを続ける。そうでなければ、思い出しは失敗になる（上流）—— 変異 2 本
-    - 検査 TST-4398 `test/cross-scope-memory.test.ts` `candidate routing preserves fail-open/fail-closed providers without embedding their text`
+  - PRM-1884 本体が覚え書きを思い出す間に外の記憶サービスが失敗したとき、そのサービスが「無くても続ける」設定（failOpen）なら、ほかから得た物で思い出しを続ける。そうでなければ、思い出しは失敗になる（上流、retired）—— 変異 0 本
   - PRM-1885 本体のノートの覚え書きのうち、ある会話の回の中で書き留めた物は、その同じ会話の回では思い出されず、そこからの検索でも見つからない。そのノートを読める別の会話では、どちらでも出る（上流）—— 変異 2 本
     - 検査 TST-4399 `test/cross-scope-memory.test.ts` `facts captured in a session are not recalled or searched back into that session`
-  - PRM-1886 1 回の検索が、本体のノートをいくつも探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。本人が居る部屋のノートは別（上流）—— 変異 1 本
-    - 検査 TST-4400 `test/cross-scope-memory.test.ts` `grep interleaves notebooks and scope-targeted queries can reach later results`
+  - PRM-1886 1 回の検索が、本体のノートをいくつも探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。本人が居る部屋のノートは別（上流、retired）—— 変異 0 本
   - PRM-1895 記憶を使わないと印の付いた回（skipMemory）では、覚え書きを思い出さず、回の終わりに覚え書きを書き留めることもない。そういう回が承認を待った後にもう一度動くときも、印は付いたまま（上流）—— 変異 3 本
     - 検査 TST-4408 `test/memory-capture-async.test.ts` `skipMemory turns neither recall nor capture`
     - 検査 TST-4409 `test/memory-capture-async.test.ts` `approval replay preserves the memory opt-out`
@@ -1635,54 +1592,32 @@
     - 検査 TST-4424 `test/memory-strategy-agent-only.test.ts` `agent-only strategy: no automatic extraction, curation guidance in promptLines`
     - 検査 TST-4425 `test/memory-strategy-agent-only.test.ts` `createMemoryStrategy('agent-only') returns the agent-only strategy`
     - 検査 TST-4431 `test/memory-strategy-per-turn.test.ts` `MEMORY_STRATEGY parsing: per-turn is the default, agent-only disables post-turn extraction`
-  - PRM-1906 思い出したノートの見出しでは（本人だけの会話で思い出す部屋の分を除く）、人は名簿の名で、チャンネルは # と名で、グループの会話はその名で出る。グループの名が名簿に無ければ、参加者の名で出る。どれも名簿に無いとき、人は id で、部屋はノートの番地で出る（上流）—— 変異 4 本
-    - 検査 TST-4426 `test/memory-recall-labels.test.ts` `recall headings use stored names, and name the members of an unnamed group DM`
+  - PRM-1906 思い出したノートの見出しでは（本人だけの会話で思い出す部屋の分を除く）、人は名簿の名で、チャンネルは # と名で、グループの会話はその名で出る。グループの名が名簿に無ければ、参加者の名で出る。どれも名簿に無いとき、人は id で、部屋はノートの番地で出る（上流、retired）—— 変異 0 本
   - PRM-1907 覚え書きの札を付け直す script（backfill-memory-sensitivity）は、ノートと違う場所のセッションで書き留めた物、出所の一覧が空でないのにそのノートが入っていない物、出所に別の人が入っている物を外す。自分のノートのほかに部屋や組織が入っていることは、外す理由にならない（上流）—— 変異 4 本
     - 検査 TST-4427 `test/backfill-memory-sensitivity.test.ts` `isCrossScopeRow recovers self-only, viral-tainted, and legacy empty-source rows`
     - 検査 TST-4428 `test/backfill-memory-sensitivity.test.ts` `isCrossScopeRow skips genuine cross-scope rows`
   - PRM-1908 外さずに残り、モデルが「ふつう」か「扱いに注意」の札を付けた覚え書きのうち、出所が分からないと印の付いた物と、出所がちょうど自分のノート 1 つでない物を、その script は、札が同じままでも書き直す物に数える。どれも変わらない物は数えない。モデルがひとまとまりの覚え書きに札を付けられないときは、失敗する 1 件だけになるまで半分に分ける。その 1 件は知らせに出て札が付かず、ほかには札が付く（上流）—— 変異 5 本
     - 検査 TST-4429 `test/backfill-memory-sensitivity.test.ts` `needsUpdate flags bloated sources, empty sources, source_unknown, or label change`
     - 検査 TST-4430 `test/backfill-memory-sensitivity.test.ts` `classifyBatchWithSplit splits failing batches and isolates single-row failures`
-  - PRM-1909 1 回の検索が本体のノートと外の記憶サービスの両方を探すとき、両方にある文を除けば、どちらの 2 件目よりも、それぞれの 1 件目が先に来る。ノートの側にたくさん見つかっても、サービスの 1 件目は押し出されない（上流）—— 変異 1 本
-    - 検査 TST-4432 `test/memory-recall-identity.test.ts` `a full first-provider batch leaves room for a relevant hit from the next provider`
+  - PRM-1909 1 回の検索が本体のノートと外の記憶サービスの両方を探すとき、両方にある文を除けば、どちらの 2 件目よりも、それぞれの 1 件目が先に来る。ノートの側にたくさん見つかっても、サービスの 1 件目は押し出されない（上流、retired）—— 変異 0 本
   - PRM-1910 検索で見つかった、外の記憶サービスの物に番地（サービスの名とそこでの id）が付くのは、そのサービスに忘れさせることが本体からできるときだけ（上流）—— 変異 1 本
     - 検査 TST-4433 `test/memory-recall-identity.test.ts` `search shows a brain ref only for a provider QM can forget through`
   - PRM-1911 本体のノートの覚え書きと、外の記憶サービスの事柄は、id が同じでも文が違えば別の物として扱う。検索ではそれぞれが出て、本体から忘れさせることができるサービスの事柄には、それぞれの番地が付く（上流）—— 変異 1 本
     - 検査 TST-4434 `test/memory-recall-identity.test.ts` `equal fact ids from two brains and the notebook stay separate copies, and only the notebook copy is withdrawn`
-  - PRM-1912 大文字小文字と両端の空白を除いて同じ文が、本体の 2 つのノートにあるとき、または本体のノートと外の記憶サービスにあるとき、思い出した覚え書きの中でも、検索で見つかった物の中でも 1 回だけ出る。出るのは本体のノートの物で、本体のノートどうしなら先のノートの物。検索では、ほかの写しの番地も、あれば並べて示す。1 つのサービスが 2 つのノートの分として同じ事柄を返すとき、検索では 1 回だけ、番地も 1 つだけで出る（上流）—— 変異 5 本
-    - 検査 TST-4435 `test/memory-recall-identity.test.ts` `one claim in two notebooks prints once, as the first notebook's copy with that scope's own id`
-    - 検査 TST-4436 `test/memory-recall-identity.test.ts` `an id-less provider keeps its own lines and order, and an exact copy of a notebook claim prints once`
-    - 検査 TST-4437 `test/memory-recall-identity.test.ts` `a dual-written duplicate prints once as the notebook copy and gains no rank, and search names the brain copy`
-    - 検査 TST-4438 `test/memory-recall-identity.test.ts` `a provider serving two scopes prints its fact once in search, without naming its own address twice`
-  - PRM-1913 2 か所にある文は、出る方の写しが自分のノートの中で居る順番に並び、もう 1 つ写しがあるからといって前には出ない。先の写しが空きに入らず、もう 1 つの写しが代わりに出るときは別。もう 1 つの写しが出るはずだった番には、そちらのノートかサービスの次の物が出る（上流）—— 変異 2 本
-    - 検査 TST-4439 `test/memory-recall-identity.test.ts` `a duplicate the brain ranks first keeps the notebook copy's own place, and the brain's next fact takes its turn`
-    - 検査 TST-4440 `test/memory-recall-identity.test.ts` `a claim in two notebooks keeps the first notebook copy's own place, and the other notebook's next fact takes its turn`
-  - PRM-1914 同じ文が本体の 2 つのノートにあり、出るはずの写しが、思い出した覚え書きのための残りの空きに入らないとき、もう 1 つの写しが入るなら、そちらが出る（上流）—— 変異 1 本
-    - 検査 TST-4441 `test/memory-recall-identity.test.ts` `a kept copy that no longer fits the budget gives way to a copy in a block already open`
-  - PRM-1915 思い出した覚え書きのための空きは、ノートと外の記憶サービスが 1 件ずつ順番に埋める。100 字ほどの覚え書きがいっぱいに入ったノートが 8 つあっても、どのノートの物も出る（上流）—— 変異 1 本
-    - 検査 TST-4442 `test/memory-recall-identity.test.ts` `every scope gets a turn and the 6,000 character budget holds, headings and fences included, as scope counts vary`
-  - PRM-1916 1 つの会話で初めて覚え書きを思い出したとき、思い出した物が全部 AI に渡る。その後の回では、本体のノートから思い出した物のうち、同じ文でまだ渡していない物だけが渡る。そういう物が無く、消えた物も無く、それらのノートを AI がまだ読めるなら、その覚え書きについては何も言わない。会話の古い部分が要約されて、最初の物を運んだ便が AI の読む範囲から外れたら、思い出した物を改めて全部渡し、それより前に渡した物はもう数えない（上流）—— 変異 4 本
-    - 検査 TST-4443 `test/memory-recall-delta.test.ts` `the first recall is complete and an unchanged recall adds nothing`
-    - 検査 TST-4444 `test/memory-recall-delta.test.ts` `later recalls add only new facts, stay silent on held ones and withdraw deleted ones`
-    - 検査 TST-4445 `test/memory-recall-delta.test.ts` `display labels never change the stored checkpoint or earlier bytes`
-    - 検査 TST-4446 `test/memory-recall-delta.test.ts` `compacting away the recall anchor restores a current baseline`
+  - PRM-1912 大文字小文字と両端の空白を除いて同じ文が、本体の 2 つのノートにあるとき、または本体のノートと外の記憶サービスにあるとき、思い出した覚え書きの中でも、検索で見つかった物の中でも 1 回だけ出る。出るのは本体のノートの物で、本体のノートどうしなら先のノートの物。検索では、ほかの写しの番地も、あれば並べて示す。1 つのサービスが 2 つのノートの分として同じ事柄を返すとき、検索では 1 回だけ、番地も 1 つだけで出る（上流、retired）—— 変異 0 本
+  - PRM-1913 2 か所にある文は、出る方の写しが自分のノートの中で居る順番に並び、もう 1 つ写しがあるからといって前には出ない。先の写しが空きに入らず、もう 1 つの写しが代わりに出るときは別。もう 1 つの写しが出るはずだった番には、そちらのノートかサービスの次の物が出る（上流、retired）—— 変異 0 本
+  - PRM-1914 同じ文が本体の 2 つのノートにあり、出るはずの写しが、思い出した覚え書きのための残りの空きに入らないとき、もう 1 つの写しが入るなら、そちらが出る（上流、retired）—— 変異 0 本
+  - PRM-1915 思い出した覚え書きのための空きは、ノートと外の記憶サービスが 1 件ずつ順番に埋める。100 字ほどの覚え書きがいっぱいに入ったノートが 8 つあっても、どのノートの物も出る（上流、retired）—— 変異 0 本
+  - PRM-1916 1 つの会話で初めて覚え書きを思い出したとき、思い出した物が全部 AI に渡る。その後の回では、本体のノートから思い出した物のうち、同じ文でまだ渡していない物だけが渡る。そういう物が無く、消えた物も無く、それらのノートを AI がまだ読めるなら、その覚え書きについては何も言わない。会話の古い部分が要約されて、最初の物を運んだ便が AI の読む範囲から外れたら、思い出した物を改めて全部渡し、それより前に渡した物はもう数えない（上流、retired）—— 変異 0 本
   - PRM-1917 最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、会話の中で前に AI に渡した、本体のノートの覚え書きが、消されたか文を直されたとき、そのノートの前の覚え書きが何件まとめられたか消えたかが、文は出さずに AI に伝わる。直された覚え書きがその回に思い出されなくても伝わる。そこに出るノートの名が、新しい行を始めることはできない（上流）—— 変異 4 本
     - 検査 TST-4434 `test/memory-recall-identity.test.ts` `equal fact ids from two brains and the notebook stay separate copies, and only the notebook copy is withdrawn`
     - 検査 TST-4444 `test/memory-recall-delta.test.ts` `later recalls add only new facts, stay silent on held ones and withdraw deleted ones`
     - 検査 TST-4447 `test/memory-recall-delta.test.ts` `an edited fact withdraws its earlier text even when the new text is not selected`
     - 検査 TST-4448 `test/memory-recall-delta.test.ts` `a withdrawal note keeps a label's line breaks and headings on its own line`
-  - PRM-1919 どの覚え書きを AI に渡したかを本体が便と一緒に残す記録は、会話の古い部分を要約するための文には入らない（上流）—— 変異 1 本
-    - 検査 TST-4450 `test/memory-recall-delta.test.ts` `recall checkpoint metadata never leaks into attachment-only compaction input`
-  - PRM-1920 最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、外の記憶サービスが会話の中で前に返した行が、また出てこないとき、サービスが答えたか、時間切れだっただけなら、AI には何も言わない。サービスが断ったとき、止めてあるとき、その回に尋ねた記録が無いときは、記憶の出どころの一部がもう入っていないことが AI に伝わる。断ったサービスがまた答えるようになれば、返した行は改めて全部 AI に渡る（上流）—— 変異 7 本
-    - 検査 TST-4451 `test/memory-recall-delta.test.ts` `id-less provider lines inject only new lines over 20 turns, and timeouts or denials never claim removal`
-    - 検査 TST-4452 `test/memory-recall-delta.test.ts` `provider lines stay counted while their provider answers, so a later refusal is still noted`
-    - 検査 TST-4453 `test/memory-recall-delta.test.ts` `a provider line from a binding that is now disabled is noted, not kept`
-    - 検査 TST-4454 `test/memory-recall-delta.test.ts` `a provider line no provider answers for is flagged, not silently kept`
-  - PRM-1921 外の記憶サービスが返す文は、ひとかたまりごとに見る。「もう渡した物」と数えられるのは、かたまりが丸ごと同じで、サービスも同じときだけ。前の物と 1 行だけ同じ、何行かのかたまりは丸ごと渡り、別のサービスから来た同じかたまりは、そのサービスの名の下に渡る（上流）—— 変異 2 本
-    - 検査 TST-4455 `test/memory-recall-delta.test.ts` `a multi-line provider block that shares a line with an earlier one is injected whole`
-    - 検査 TST-4456 `test/memory-recall-delta.test.ts` `identical text from another provider never hides a refusal or keeps the old attribution`
-  - PRM-1922 覚え書きについて AI に新しく伝えることがある回で、外の記憶サービスが行を返したとき、その回に作られる「AI に渡した物」の記録に残るそのサービスの前の行は、その答えの行数までになる。記録が回のたびに大きくなり続けることはない（上流）—— 変異 1 本
-    - 検査 TST-4457 `test/memory-recall-delta.test.ts` `the checkpoint keeps no more earlier provider lines than the latest answer showed`
+  - PRM-1919 どの覚え書きを AI に渡したかを本体が便と一緒に残す記録は、会話の古い部分を要約するための文には入らない（上流、retired）—— 変異 0 本
+  - PRM-1920 最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、外の記憶サービスが会話の中で前に返した行が、また出てこないとき、サービスが答えたか、時間切れだっただけなら、AI には何も言わない。サービスが断ったとき、止めてあるとき、その回に尋ねた記録が無いときは、記憶の出どころの一部がもう入っていないことが AI に伝わる。断ったサービスがまた答えるようになれば、返した行は改めて全部 AI に渡る（上流、retired）—— 変異 0 本
+  - PRM-1921 外の記憶サービスが返す文は、ひとかたまりごとに見る。「もう渡した物」と数えられるのは、かたまりが丸ごと同じで、サービスも同じときだけ。前の物と 1 行だけ同じ、何行かのかたまりは丸ごと渡り、別のサービスから来た同じかたまりは、そのサービスの名の下に渡る（上流、retired）—— 変異 0 本
+  - PRM-1922 覚え書きについて AI に新しく伝えることがある回で、外の記憶サービスが行を返したとき、その回に作られる「AI に渡した物」の記録に残るそのサービスの前の行は、その答えの行数までになる。記録が回のたびに大きくなり続けることはない（上流、retired）—— 変異 0 本
   - PRM-1924 AI は、本体の口で覚え書きを探す・読むとき、ノートを 1 つ名指せる。AI の印が、そのノートを思い出してよい物としても書いてよい物としても挙げていないなら断られる。名指さない検索は、印が思い出してよい物として挙げるノートを探し、見つかった物にはどのノートの物かが付き、印に無いノートの覚え書きは出ない（上流）—— 変異 5 本
     - 検査 TST-4459 `test/memory-agent-routes.test.ts` `reads and searches another authorized notebook but never writes it`
     - 検査 TST-4460 `test/memory-agent-routes.test.ts` `searches across every readable scope, labeling hits by scope`
@@ -1705,70 +1640,43 @@
     - 検査 TST-4480 `test/memory-agent-routes.test.ts` `answers 502 with stable codes, partial search results and the write's outcomes`
   - PRM-1937 AI が本体の口で覚え書きを足し、無くても続ける設定の外の記憶サービスが時間内に答えないとき、答えは誤りになる。サービスが保存したかどうかは分からないこと、本体はもう 1 度送ってはいないこと、足した数、本体のノートとサービスのそれぞれでどうなったかを示す。覚え書きは本体のノートに残る（上流）—— 変異 5 本
     - 検査 TST-4480 `test/memory-agent-routes.test.ts` `answers 502 with stable codes, partial search results and the write's outcomes`
-  - PRM-1938 本体が、覚え書きを意味で探すための索引を作る間に、埋め込みモデルが 1 束の覚え書きで失敗したとき、失敗は知らされ、同じ本体の次の回はその束の後ろの覚え書きから進む。悪い束が 1 つあっても、後ろの覚え書きは止められない（上流）—— 変異 2 本
-    - 検査 TST-4481 `test/memory-vector-indexer.test.ts` `indexer advances the bounded cursor before a failed batch so later facts can progress`
-  - PRM-1939 1 つの本体の中で、覚え書きの索引を作る回は重ならない。前の回がまだ働いている間に次の回が呼ばれたら、前の回に合流する（上流）—— 変異 1 本
-    - 検査 TST-4482 `test/memory-vector-indexer.test.ts` `indexer allows only one batch in flight even if a sweep overlaps`
-  - PRM-1940 本体は、覚え書きの索引を作るとき、埋め込みモデルが別の物に変わった、モデルの返すベクトルの長さが変わったと分かった、進んだ所の後ろに覚え書きが残っていない、のどの場合も、最初の覚え書きに戻る（上流）—— 変異 3 本
-    - 検査 TST-4483 `test/memory-vector-indexer.test.ts` `indexer resets its cursor on model and same-model dimension changes, and wraps at the end`
-  - PRM-1941 覚え書きに対して埋め込みモデルが前と違う長さのベクトルを返したとき、本体はそれを索引に入れず、長さが変わったことを知らせる。モデルが束を処理している間に、索引を作る役を失ったときや、止まるよう言われたときも、その束は入れない。止まるよう言われた回は、古いベクトルの片づけもしない（上流）—— 変異 5 本
-    - 検査 TST-4484 `test/memory-vector-indexer.test.ts` `indexer refuses malformed batches and never writes after losing its leader lease`
-    - 検査 TST-4485 `test/memory-vector-indexer.test.ts` `stopping a mid-drain indexer aborts promptly without another put`
-  - PRM-1942 本体は索引を作るとき、1 つの覚え書きから埋め込みモデルへ送るのは 8,000 字まで、1 度に求める覚え書きは 64 件まで。束がいっぱいなら同じ回で次の束へ進み、20 秒たったらやめる。覚え書きを取り出す所まで進み、途中で打ち切られなかった回は、終わりに古いベクトルを 1 度だけ片づける。モデルのベクトルの長さが分かった後は、モデルもその長さも同じあいだ、長さをもう 1 度尋ねるのは 10 分たってからで、回のたびには尋ねない（上流）—— 変異 7 本
-    - 検査 TST-4481 `test/memory-vector-indexer.test.ts` `indexer advances the bounded cursor before a failed batch so later facts can progress`
-    - 検査 TST-4486 `test/memory-vector-indexer.test.ts` `fact embeddings stay bounded and dimension probes are cached for ten minutes`
-    - 検査 TST-4487 `test/memory-vector-indexer.test.ts` `indexer drains full batches within twenty seconds and prunes once per tick`
-  - PRM-1943 ある組織の覚え書きの索引づくりが失敗しても、その回は後の組織へ進む。失敗は、どの組織の物かが分かる番号を付けて知らされる（上流）—— 変異 2 本
-    - 検査 TST-4488 `test/memory-vector-indexer.test.ts` `one tenant's failing embedder does not stop later tenants from indexing`
+  - PRM-1938 本体が、覚え書きを意味で探すための索引を作る間に、埋め込みモデルが 1 束の覚え書きで失敗したとき、失敗は知らされ、同じ本体の次の回はその束の後ろの覚え書きから進む。悪い束が 1 つあっても、後ろの覚え書きは止められない（上流、retired）—— 変異 0 本
+  - PRM-1939 1 つの本体の中で、覚え書きの索引を作る回は重ならない。前の回がまだ働いている間に次の回が呼ばれたら、前の回に合流する（上流、retired）—— 変異 0 本
+  - PRM-1940 本体は、覚え書きの索引を作るとき、埋め込みモデルが別の物に変わった、モデルの返すベクトルの長さが変わったと分かった、進んだ所の後ろに覚え書きが残っていない、のどの場合も、最初の覚え書きに戻る（上流、retired）—— 変異 0 本
+  - PRM-1941 覚え書きに対して埋め込みモデルが前と違う長さのベクトルを返したとき、本体はそれを索引に入れず、長さが変わったことを知らせる。モデルが束を処理している間に、索引を作る役を失ったときや、止まるよう言われたときも、その束は入れない。止まるよう言われた回は、古いベクトルの片づけもしない（上流、retired）—— 変異 0 本
+  - PRM-1942 本体は索引を作るとき、1 つの覚え書きから埋め込みモデルへ送るのは 8,000 字まで、1 度に求める覚え書きは 64 件まで。束がいっぱいなら同じ回で次の束へ進み、20 秒たったらやめる。覚え書きを取り出す所まで進み、途中で打ち切られなかった回は、終わりに古いベクトルを 1 度だけ片づける。モデルのベクトルの長さが分かった後は、モデルもその長さも同じあいだ、長さをもう 1 度尋ねるのは 10 分たってからで、回のたびには尋ねない（上流、retired）—— 変異 0 本
+  - PRM-1943 ある組織の覚え書きの索引づくりが失敗しても、その回は後の組織へ進む。失敗は、どの組織の物かが分かる番号を付けて知らされる（上流、retired）—— 変異 0 本
   - PRM-1944 外の記憶サービス gbrain をつなぐために説明書が示している設定では、思い出すときに gbrain へ尋ねるのは、個人のノートの分だけ。部屋・グループ・チーム・組織のノートの分は、本体のノートにだけ尋ねる。本体が自分から書き留める物は本体のノートに入り、gbrain へは送られない（上流）—— 変異 3 本
     - 検査 TST-4489 `test/gbrain-memory-provider.test.ts` `the documented gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain`
   - PRM-1945 だれのために話しているかを知らせる設定の外の記憶サービスに、本体が本人として話すとき、本人がどのサインインを使っていても、サインインが結び付いた 1 つの id で名乗る。どの求めにも同じ id を付け、覚え書きを思い出すときと足すときは、呼び出しの中身にも付ける（上流）—— 変異 3 本
     - 検査 TST-4490 `test/gbrain-memory-provider.test.ts` `QM's gbrain requests satisfy the vendored contract's tools and actor rules`
-  - PRM-1946 本体は、覚え書きを 1 件ずつの形で受け、書き込みごとに鍵も受ける外の記憶サービスへ、1 回の書き込みで 20 件まで送る。それより多ければ何回かに分け、それぞれに別の鍵を付ける。同じ回の中で同じ覚え書きをもう 1 度足すときは同じ鍵が付くので、サービスは繰り返しだと分かる。回の外で足すときは別の鍵になる。覚え書きに添える会話の名は 200 字で切る（上流）—— 変異 5 本
-    - 検査 TST-4490 `test/gbrain-memory-provider.test.ts` `QM's gbrain requests satisfy the vendored contract's tools and actor rules`
-    - 検査 TST-4491 `test/gbrain-memory-provider.test.ts` `a gbrain write's provenance stays within the contract's limit for a long sign-in`
-    - 検査 TST-4492 `test/gbrain-memory-provider.test.ts` `automatic capture of more than 20 facts reaches gbrain as writes within the contract, each with its own key`
-  - PRM-1947 本体は、外の記憶サービスの答え方を区別して扱う。思い出しでは、覚え書きが返れば「あった」、空の答えと、サービスがその人を知らないときは「無かった」。サービスが受け取ったがまだ終えていない書き込みは「途中」。誤りは、本体か本人に権利が無いという印ならば「断られた」、サービスのほかの印ならば「失敗」とし、どちらもその印を一緒に残す（上流）—— 変異 7 本
-    - 検査 TST-4493 `test/gbrain-memory-provider.test.ts` `gbrain's answers and refusals become the outcomes the contract classes them as`
+  - PRM-1946 本体は、覚え書きを 1 件ずつの形で受け、書き込みごとに鍵も受ける外の記憶サービスへ、1 回の書き込みで 20 件まで送る。それより多ければ何回かに分け、それぞれに別の鍵を付ける。同じ回の中で同じ覚え書きをもう 1 度足すときは同じ鍵が付くので、サービスは繰り返しだと分かる。回の外で足すときは別の鍵になる。覚え書きに添える会話の名は 200 字で切る（上流、retired）—— 変異 0 本
+  - PRM-1947 本体は、外の記憶サービスの答え方を区別して扱う。思い出しでは、覚え書きが返れば「あった」、空の答えと、サービスがその人を知らないときは「無かった」。サービスが受け取ったがまだ終えていない書き込みは「途中」。誤りは、本体か本人に権利が無いという印ならば「断られた」、サービスのほかの印ならば「失敗」とし、どちらもその印を一緒に残す（上流、retired）—— 変異 0 本
   - PRM-1949 本人だけの会話では、思い出すときに、本人につないだ外の記憶サービスへ、便の答えになる保存済みの頁も尋ねる。頁の一節は、頁の番地を付けて事柄の後に並び、この 2 つめの問い合わせでだけ見つかった事柄は入れない。頁の問い合わせをサービスが断っても、事柄は出る。部屋では、本人のサービスには何も尋ねない（上流）—— 変異 6 本
     - 検査 TST-4495 `test/gbrain-memory-provider.test.ts` `a registry gbrain brain recalls the conversation page that answers a member when no saved fact does`
-  - PRM-1950 問いに合わせて答えを並べるようにも頼む設定の外の記憶サービスで本人の覚え書きを探すと、事柄と頁はサービスが並べた順に出て、2 度返された事柄は 1 度だけ出る。思い出しの答えにも同じ事柄があれば、そこにある日付と種類が付く。その後に、思い出しの答えのほかの事柄が続く。続くのは、サービスが問いに合わせて選んだ物と、本人の最近の事柄のうち探す言葉に合う物だけ（上流）—— 変異 5 本
-    - 検査 TST-4496 `test/gbrain-memory-provider.test.ts` `explicit gbrain search puts ranked query facts and pages first, dedupes by fact ID, and keeps recall unchanged`
-  - PRM-1951 問いに合わせて答えを並べるようにも頼む設定の外の記憶サービスが、その問い合わせを断っても、覚え書きの検索は、思い出しの答えの中で検索に合う物を出す。合う物が無ければ、サービスが断ったことを示し、「そんな覚え書きは無い」ようには見せない。サービスが答えたうえで合う物が無いときは、空の結果になり、困りごとは示さない（上流）—— 変異 3 本
-    - 検査 TST-4496 `test/gbrain-memory-provider.test.ts` `explicit gbrain search puts ranked query facts and pages first, dedupes by fact ID, and keeps recall unchanged`
-  - PRM-1952 問いに合わせて答えを並べるよう頼む設定になっていない外の記憶サービスが検索に対して返した物は、探す言葉と同じ語が 1 つも無くても、見つかった物の中に出る（上流）—— 変異 1 本
-    - 検査 TST-4496 `test/gbrain-memory-provider.test.ts` `explicit gbrain search puts ranked query facts and pages first, dedupes by fact ID, and keeps recall unchanged`
+  - PRM-1950 問いに合わせて答えを並べるようにも頼む設定の外の記憶サービスで本人の覚え書きを探すと、事柄と頁はサービスが並べた順に出て、2 度返された事柄は 1 度だけ出る。思い出しの答えにも同じ事柄があれば、そこにある日付と種類が付く。その後に、思い出しの答えのほかの事柄が続く。続くのは、サービスが問いに合わせて選んだ物と、本人の最近の事柄のうち探す言葉に合う物だけ（上流、retired）—— 変異 0 本
+  - PRM-1951 問いに合わせて答えを並べるようにも頼む設定の外の記憶サービスが、その問い合わせを断っても、覚え書きの検索は、思い出しの答えの中で検索に合う物を出す。合う物が無ければ、サービスが断ったことを示し、「そんな覚え書きは無い」ようには見せない。サービスが答えたうえで合う物が無いときは、空の結果になり、困りごとは示さない（上流、retired）—— 変異 0 本
+  - PRM-1952 問いに合わせて答えを並べるよう頼む設定になっていない外の記憶サービスが検索に対して返した物は、探す言葉と同じ語が 1 つも無くても、見つかった物の中に出る（上流、retired）—— 変異 0 本
   - PRM-1953 管理者や本体の手入れがだれかのノートに入れた覚え書きは、本体のノートにだけ残る。だれのために話しているかを知らせる外の記憶サービスへは、送ろうともしない。だから、そういう覚え書きが本人の名でそこに入ることはない（上流）—— 変異 1 本
     - 検査 TST-4497 `test/gbrain-memory-provider.test.ts` `an attested gbrain write never speaks for anyone but the turn's member`
-  - PRM-1954 本体が自分から覚え書きを書き留めるとき、無くては続けない設定の外の記憶サービスが途中の分を断ると、書き留めは誤りで終わる。それでも本体のノートには全部の覚え書きが残る（上流）—— 変異 2 本
-    - 検査 TST-4498 `test/gbrain-memory-provider.test.ts` `a strict gbrain route that refuses a later batch still leaves every automatic fact in the notebook`
+  - PRM-1954 本体が自分から覚え書きを書き留めるとき、無くては続けない設定の外の記憶サービスが途中の分を断ると、書き留めは誤りで終わる。それでも本体のノートには全部の覚え書きが残る（上流、retired）—— 変異 0 本
   - PRM-1955 長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる（上流）—— 変異 1 本
     - 検査 TST-4499 `test/gbrain-memory-provider.test.ts` `a long conversation's recall asks gbrain with the member's message, within gbrain's question limit`
-  - PRM-1956 本体のノートを意味で探して思い出すとき、索引に入っている合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない（上流）—— 変異 2 本
-    - 検査 TST-4500 `test/semantic-memory.test.ts` `semantic recall selects an old match, respects budget, and leaves full grep independent`
-    - 検査 TST-4501 `test/semantic-memory.test.ts` `weak matches are omitted; an oversized fact doesn't displace smaller matches`
-  - PRM-1958 意味で探して思い出すとき、本体は覚え書きを読み終えるのを待たず、読んでいる間に、探す文を埋め込みモデルへ送る（上流）—— 変異 1 本
-    - 検査 TST-4503 `test/semantic-memory.test.ts` `recall embeds the query while the notebook is still loading`
-  - PRM-1959 思い出すときに埋め込みモデルや索引の問い合わせが失敗したら、本体は代わりに新しい覚え書きから思い出し（本人だけの会話で思い出す部屋の分を除く）、失敗は知らされる。埋め込みモデルが止まっている間も、覚え書きを書き留めることと、言葉で探すことはできる（上流）—— 変異 4 本
-    - 検査 TST-4504 `test/semantic-memory.test.ts` `embedding outage falls back to whole bullets, without disabling grep or writes`
-    - 検査 TST-4505 `test/semantic-memory.test.ts` `query failures fall back without rebuilding facts in recall`
+  - PRM-1956 本体のノートを意味で探して思い出すとき、索引に入っている合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない（上流、retired）—— 変異 0 本
+  - PRM-1958 意味で探して思い出すとき、本体は覚え書きを読み終えるのを待たず、読んでいる間に、探す文を埋め込みモデルへ送る（上流、retired）—— 変異 0 本
+  - PRM-1959 思い出すときに埋め込みモデルや索引の問い合わせが失敗したら、本体は代わりに新しい覚え書きから思い出し（本人だけの会話で思い出す部屋の分を除く）、失敗は知らされる。埋め込みモデルが止まっている間も、覚え書きを書き留めることと、言葉で探すことはできる（上流、retired）—— 変異 0 本
   - PRM-1960 ある回に本体が覚え書きを探す文は、その回の便と、その少し前に人と AI が言ったことからできている。道具が返した中身は入らない。便や前の便が長ければ切り、文は 4,100 字より短い（上流）—— 変異 5 本
     - 検査 TST-4506 `test/semantic-memory.test.ts` `recall query includes bounded dialogue, not tool payloads`
     - 検査 TST-4513 `test/room-notes.test.ts` `memoryRecallQuery, default routes, static overlay, and structured vs opaque reads`
-  - PRM-1961 埋め込みモデルの答えが、頼んだ順と違う順で返っても、本体は答えに付いた番号でそれぞれの文に合わせ直し、どのベクトルも長さ 1 にそろえる（上流）—— 変異 2 本
-    - 検査 TST-4507 `test/semantic-memory.test.ts` `embedding client orders responses and normalizes vectors`
+  - PRM-1961 埋め込みモデルの答えが、頼んだ順と違う順で返っても、本体は答えに付いた番号でそれぞれの文に合わせ直し、どのベクトルも長さ 1 にそろえる（上流、retired）—— 変異 0 本
   - PRM-1962 本体は、使えない埋め込みモデルの答えを断る。断るのは、文に対するベクトルが無い答えと、付いた番号が違う答え、それに、空のベクトル、全部 0 のベクトル、有限の数でない物が混じったベクトル、数が 16,000 個を超えるベクトル（上流）—— 変異 7 本
     - 検査 TST-4507 `test/semantic-memory.test.ts` `embedding client orders responses and normalizes vectors`
     - 検査 TST-4508 `test/semantic-memory.test.ts` `malformed responses and provider errors do not expose provider payloads`
   - PRM-1963 埋め込みモデルの提供元が求めを断ったとき、本体の出す誤りの文には、提供元が返した中身の文は入らない（上流）—— 変異 1 本
     - 検査 TST-4508 `test/semantic-memory.test.ts` `malformed responses and provider errors do not expose provider payloads`
-  - PRM-1964 埋め込みモデルが無いとき、思い出しは、どのノートからも新しい覚え書きを先に取る（本人だけの会話で思い出す部屋の分を除く）。場所に入りきらない古い覚え書きは出ない（上流）—— 変異 1 本
-    - 検査 TST-4509 `test/semantic-memory.test.ts` `without an embedding model, prompt recall takes the newest facts across notebooks within the cap`
-  - PRM-1965 モデルの門（ゲートウェイ）の住所が変わっても、門の中での埋め込みモデルの名が同じなら、本体は前と同じモデルとして扱う（上流）—— 変異 1 本
-    - 検査 TST-4510 `test/semantic-memory.test.ts` `moving the embedding gateway keeps the same model identity`
-  - PRM-1966 意味で探して思い出している間、索引が答える前に覚え書きが書き換えられたら、古い文は出ない。索引の問い合わせが失敗したときは、本体が覚え書きを読み直すので、新しい文が出る。本体が読んだ物と違う版の覚え書きを索引が答えたときは、その覚え書きは出さない（上流）—— 変異 2 本
-    - 検査 TST-4511 `test/semantic-memory.test.ts` `fallback reloads current disclosed facts after an edit races the index query`
-    - 検査 TST-4512 `test/semantic-memory.test.ts` `recall drops index matches for facts changed after the notebook was loaded`
+  - PRM-1964 埋め込みモデルが無いとき、思い出しは、どのノートからも新しい覚え書きを先に取る（本人だけの会話で思い出す部屋の分を除く）。場所に入りきらない古い覚え書きは出ない（上流、retired）—— 変異 0 本
+  - PRM-1965 モデルの門（ゲートウェイ）の住所が変わっても、門の中での埋め込みモデルの名が同じなら、本体は前と同じモデルとして扱う（上流、retired）—— 変異 0 本
+  - PRM-1966 意味で探して思い出している間、索引が答える前に覚え書きが書き換えられたら、古い文は出ない。索引の問い合わせが失敗したときは、本体が覚え書きを読み直すので、新しい文が出る。本体が読んだ物と違う版の覚え書きを索引が答えたときは、その覚え書きは出さない（上流、retired）—— 変異 0 本
   - PRM-1967 本人だけの会話で、本人が居る部屋の覚え書きを AI に思い出させるとき、本体が探すのは、思い出しに本体のノートを使う設定の部屋だけ。外の記憶サービスだけを使う設定の部屋は除く。その会話で AI がこうした部屋の 1 つを名指しして覚え書きを読むときは、その部屋を受け持つのが本体のノートで、そこからの思い出しが入っているときだけ出る（上流）—— 変異 4 本
     - 検査 TST-4513 `test/room-notes.test.ts` `memoryRecallQuery, default routes, static overlay, and structured vs opaque reads`
   - PRM-1968 本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの作業」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない（上流）—— 変異 6 本
@@ -1825,23 +1733,10 @@
   - PRM-1734 外の人との仕事用に設定した Slack のワークスペースがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、そう設定していないワークスペースのグループのスレッドなら、もとの Slack のスレッドのものとして動く。そう設定したワークスペースのチャンネルのスレッドでは、その回は断られ、回は増えない（上流）—— 変異 2 本
     - 検査 TST-4189 `test/triggered-slack-resume.test.ts` `approving an ask from a Slack group thread resumes it when external Slack policies exist`
     - 検査 TST-4190 `test/triggered-slack-resume.test.ts` `a thread from a Slack account with an external policy still refuses triggered resumes`
-  - PRM-1784 本体が Slack や Teams へ出す長い文を分けたり縮めたりするとき、切れ目にある、1 文字でできた絵文字を半分に割らない（上流）—— 変異 2 本
-    - 検査 TST-4250 `test/safe-cut.test.ts` `an emoji straddling the boundary is never split into lone surrogates`
-    - 検査 TST-4251 `test/safe-cut.test.ts` `safeClip appends an ellipsis and never mangles`
-    - 検査 TST-4252 `test/safe-cut.test.ts` `slackSectionBlocks uses safe cuts`
-  - PRM-1785 コードの囲みの無い長い文を Slack へ分けて出すとき、切れ目が太字（Slack では前後に星を 1 つずつ付ける）の途中に来るなら、その太字は次の部分の頭へ回す。太字が、その部分の初めの 4 分の 1 より後で始まり、その部分でそれより前にある星が 2 つずつ組になっているときに限る（上流）—— 変異 1 本
-    - 検査 TST-4253 `test/safe-cut.test.ts` `a bold run that fits the budget is not left dangling open at the cut`
-  - PRM-1786 コードの囲みの無い長い文を Slack や Teams へ分けて出すとき、分けた部分をつなぐと元の文と同じになり、どの部分も決めた長さを超えない。短い文はそのまま出す（上流）—— 変異 4 本
-    - 検査 TST-4251 `test/safe-cut.test.ts` `safeClip appends an ellipsis and never mangles`
-    - 検査 TST-4254 `test/safe-cut.test.ts` `a <url|label> entity that fits the budget is not bisected`
-    - 検査 TST-4255 `test/safe-cut.test.ts` `chunks always reassemble to the original text`
-    - 検査 TST-4256 `test/safe-cut.test.ts` `a pathological single entity longer than the budget still cuts`
-    - 検査 TST-4257 `test/safe-cut.test.ts` `safeCutIndex returns full length for short text`
-    - 検査 TST-4258 `test/safe-cut.test.ts` `prose without fences keeps the plain cut behavior`
-  - PRM-1787 Slack や Teams へ出す長い文がコードの囲みの途中で分かれるとき、その部分の終わりで囲みを閉じ、次の部分の頭で開き直す。どの部分も決めた長さを超えない。ほかには何も足さず、囲みの途中で分かれなければ何も足さない（上流）—— 変異 4 本
-    - 検査 TST-4259 `test/safe-cut.test.ts` `a fenced block cut at the boundary is closed and reopened, never left dangling`
-    - 検査 TST-4260 `test/safe-cut.test.ts` `a continuation chunk reopens the fence at its top`
-    - 検査 TST-4261 `test/safe-cut.test.ts` `prose around a fence still reassembles verbatim when no cut lands inside it`
+  - PRM-1784 本体が Slack や Teams へ出す長い文を分けたり縮めたりするとき、切れ目にある、1 文字でできた絵文字を半分に割らない（上流、retired）—— 変異 0 本
+  - PRM-1785 コードの囲みの無い長い文を Slack へ分けて出すとき、切れ目が太字（Slack では前後に星を 1 つずつ付ける）の途中に来るなら、その太字は次の部分の頭へ回す。太字が、その部分の初めの 4 分の 1 より後で始まり、その部分でそれより前にある星が 2 つずつ組になっているときに限る（上流、retired）—— 変異 0 本
+  - PRM-1786 コードの囲みの無い長い文を Slack や Teams へ分けて出すとき、分けた部分をつなぐと元の文と同じになり、どの部分も決めた長さを超えない。短い文はそのまま出す（上流、retired）—— 変異 0 本
+  - PRM-1787 Slack や Teams へ出す長い文がコードの囲みの途中で分かれるとき、その部分の終わりで囲みを閉じ、次の部分の頭で開き直す。どの部分も決めた長さを超えない。ほかには何も足さず、囲みの途中で分かれなければ何も足さない（上流、retired）—— 変異 0 本
   - PRM-1879 本体が、@ で書いた名前を Slack の呼びかけに変えるとき、名前は、その投稿の組織の人の中から探す。別の組織に同じ名前の人がいてもそうする。配備全体で決めたボットの名前は、どの組織でも使われる。ペルソナが話すときは別（上流）—— 変異 2 本
     - 検査 TST-4390 `test/tenant-caches.test.ts` `Slack mention names stay with their tenant; the env bot identity is process-wide`
   - **REQ-211 Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
@@ -2030,8 +1925,7 @@
     - PRM-1837 本体は、そういう組織ごとに Slack の動きを 1 つ作り、その組織に結んで始める。本体の始動より後に Slack を入れた組織も、起動し直さずに見つかる。見つけるのは、その組織の Slack を組み直すときか、本体が繰り返す見回りのとき。止めると、全部の組織の動きが止まる（上流）—— 変異 6 本
       - 検査 TST-4341 `test/slack-tenants.test.ts` `runs one runtime per tenant, each bound to its tenant, and starts a new install's tenant on reconcile`
       - 検査 TST-4342 `test/slack-tenants.test.ts` `starts a runtime for a tenant whose Slack install appears after start, without an install notification`
-    - PRM-1838 設定で Slack の鍵を保存すると、本体の Slack を動かす側に、その場で知らせが届く（上流）—— 変異 1 本
-      - 検査 TST-4343 `test/slack-tenants.test.ts` `tells listeners when an admin saves Slack tokens, in the saving request's tenant`
+    - PRM-1838 設定で Slack の鍵を保存すると、本体の Slack を動かす側に、その場で知らせが届く（上流、retired）—— 変異 0 本
   - **REQ-421 Microsoft Teams の会話から届く出来事は、ワークスペースに結んだ bot あてに Microsoft が署名したものだけを AI に渡し、ゲストやほかの Microsoft の組織の人を社内の人として扱わない**（上流）
     - 面: `route:POST /v1/surfaces/teams/activities`、`plugin-route:portal POST /v1/surfaces/teams/activities`
     - PRM-1340 POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない（AMATE）—— 変異 2 本
@@ -2181,8 +2075,7 @@
   - PRM-1665 共有した web の会話にいる人の一覧では、人の呼び名は、わかっている名前、無ければその人のメール、それも無ければ結びついたメールになる。そこでは、サインインの id や UUID は、名前として保存されていても呼び名に使わず、ほかに何もわからないときは Unknown person になる。U123 のような別の形の id は、そのまま返す（上流）—— 変異 6 本
     - 検査 TST-4091 `test/person-names.test.ts` `a person's label is their name, then an email, and never a raw sign-in id`
     - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
-  - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流）—— 変異 4 本
-    - 検査 TST-4092 `test/person-names.test.ts` `labels prefer the directory, then the stored name, and survive a failing store`
+  - PRM-1666 何人もの呼び名は、名簿と、利用者ごとに保存した名前から取る。名簿では、その人に結びついた別の id でも見つかり、1 人の id が何個あっても、名簿を引くのは 1 回だけ。保存した名前を読めないときも、id がメールの人は、そのメールが呼び名になる（上流、retired）—— 変異 0 本
   - PRM-1819 組織のために動き、住所の中の鍵から組織を見つけるのではない道では、正しい AI の印の付いた求めを、印に書かれた組織に結ぶ。自分の組織が 1 つに決まっている配備でも同じ。正しい印に組織が書かれていなければ、その 1 つの組織に結ぶ（上流）—— 変異 3 本
     - 検査 TST-4313 `test/request-tenant.test.ts` `a capability token binds the tenant it carries, over the boot tenant`
     - 検査 TST-4314 `test/request-tenant.test.ts` `a token minted unbound carries no tenant and falls back to the boot tenant`
@@ -2494,8 +2387,7 @@
     - 検査 TST-3569 `test/web-me.test.ts` `/me carries the activity seeds set on the organization, and a rejected write names the entry`
   - PRM-1456 組織の compaction-keep-percent と history-budget-tokens は、PUT した値（試したのは 25 と 60000）がそのまま読め、空の PUT で null になる。チャンネルの範囲と、範囲の外の値（割合は 0・70・2.5・abc、トークンは 0・-5・20000.5・abc）には 400 を返す（上流）—— 変異 7 本
     - 検査 TST-3570 `test/admin-observability.test.ts` `round-trips, validates, and is org-scoped`
-  - PRM-1667 管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついた id やメールについて一覧にある名前を使い、どれにも名前が無ければ、結びついたメールを使う。何も結びついていなければ、名前は見つからない（上流）—— 変異 3 本
-    - 検査 TST-4093 `test/person-namer.test.ts` `a trusted sign-in principal is named through its linked email, falling back to the email itself`
+  - PRM-1667 管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついた id やメールについて一覧にある名前を使い、どれにも名前が無ければ、結びついたメールを使う。何も結びついていなければ、名前は見つからない（上流、retired）—— 変異 0 本
   - PRM-1671 管理画面の会話の一覧と監査の記録の一覧は、1 より大きく整数でない limit にも 200 を返し、会話の一覧は小数点から後ろを捨てて使う。会話の一覧は、形の違う cursor にも 200 を返す（上流）—— 変異 3 本
     - 検査 TST-4098 `test/admin-paging-params.test.ts` `admin list endpoints accept fractional limit values`
   - PRM-1782 回の結果には、管理画面の履歴でその会話を開くリンクが付く。Web の画面の住所が本体に設定されていなければ、リンクは付かない（上流）—— 変異 3 本
@@ -2612,18 +2504,12 @@
     - 検査 TST-4052 `test/route-table.test.ts` `compilePath: a :param captures exactly one decoded segment`
     - 検査 TST-4053 `test/route-table.test.ts` `compilePath: params are URL-decoded; %2F does not smuggle a slash past segmenting`
     - 検査 TST-4054 `test/route-table.test.ts` `compilePath: a malformed % is a clean no-match, never a throw`
-  - PRM-1642 求めの道とメソッドに合う経路がいくつもあるときは、先に並んだ経路を使う。道を書いた経路は、自分のメソッドの求めにだけ使う。どの求めを受けるかを自分で決める経路は、その求めに使う。本体の API の一覧にある、道を書いた経路は、どれも自分の道で求めたときに見つかる（上流）—— 変異 3 本
-    - 検査 TST-4055 `test/route-table.test.ts` `findRoute: first-match wins, so a fixed suffix shadows the bare :id when listed first`
-    - 検査 TST-4056 `test/route-table.test.ts` `findRoute: a custom match route still works and yields empty params`
-    - 検査 TST-4057 `test/route-table.test.ts` `each API route's literals survive URL decoding and its own path resolves to it`
+  - PRM-1642 求めの道とメソッドに合う経路がいくつもあるときは、先に並んだ経路を使う。道を書いた経路は、自分のメソッドの求めにだけ使う。どの求めを受けるかを自分で決める経路は、その求めに使う。本体の API の一覧にある、道を書いた経路は、どれも自分の道で求めたときに見つかる（上流、retired）—— 変異 0 本
   - PRM-1673 本体が文の並びから計算する短い id は、その SHA-256 の値の先頭なので、同じ文の並びからは、前の版と同じ id がいつも出る。同じ文字でも、文の区切り方が違えば、別の id になる（上流）—— 変異 2 本
     - 検査 TST-4100 `test/util-crypto.test.ts` `hashId: byte-identical to every pre-consolidation call-site shape`
     - 検査 TST-4101 `test/util-crypto.test.ts` `hashId: NUL join means part boundaries matter`
-  - PRM-1680 エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、1 つの範囲か 1 つの会話に絞れ、件数も限れる。1 つの範囲か 1 つの会話の件数も数えられる。書き終わるのを本体が待った後は、別の接続からも読める（上流）—— 変異 6 本
-    - 検査 TST-4111 `test/postgres-error-log.test.ts` `pg error log: persists events, filters by scope, newest-first, shape-only`
-    - 検査 TST-4112 `test/postgres-error-log.test.ts` `pg error log: flush makes writes visible to another process`
-  - PRM-1681 時刻が同じエラーの記録は、保存した順の逆に並ぶので、200 件を超えていても、頁ごとに読み進められる（上流）—— 変異 2 本
-    - 検査 TST-4113 `test/postgres-error-log.test.ts` `pg error log pages equal-timestamp records deterministically beyond 200`
+  - PRM-1680 エラーの記録は、時刻・範囲・種類・コード・文と、会話があるときはその会話を付けて、データベースに残る。一覧は新しい順で、1 つの範囲か 1 つの会話に絞れ、件数も限れる。1 つの範囲か 1 つの会話の件数も数えられる。書き終わるのを本体が待った後は、別の接続からも読める（上流、retired）—— 変異 0 本
+  - PRM-1681 時刻が同じエラーの記録は、保存した順の逆に並ぶので、200 件を超えていても、頁ごとに読み進められる（上流、retired）—— 変異 0 本
   - PRM-1682 外への通信の記録の置き場は、通した物も断った物も、時刻・範囲・相手の名・結果を付けて、データベースに残す。ポート・つないだ先のアドレス・人は、渡されたときに残す。一覧は新しい順で、1 つの範囲か、ある時刻から後の物に絞れる（上流）—— 変異 3 本
     - 検査 TST-4114 `test/postgres-egress-audit-sink.test.ts` `pg egress-audit sink: persists firewall decisions, filters by scope/source/since, newest-first`
   - PRM-1828 外への通信の報告 1 つに、本体にあるいくつもの組織の、形の整った記録が入っているとき、どの記録も、そこに書かれた組織の行として残る（上流）—— 変異 1 本
@@ -2647,8 +2533,7 @@
     - PRM-1498 ある人の記録を監査で引くと、その人が別の名前（別のサインイン）で残した記録も出る（AMATE）—— 変異 1 本
       - 検査 TST-3665 `test/postgres-audit-log-personal-aliases.test.ts`
       - 検査 TST-3666 `test/postgres-audit-log-personal-aliases.test.ts` `pg audit log: a personal scope also finds rows recorded under the aliases its user signed in with`
-    - PRM-1668 監査の記録では、Web の会話を指す文を、持ち主のサインインの id を、監査の記録が持ち主について見つけた名前に置き換えた形でも出し、その中の会話の id はそのまま残る。持ち主の名前が見つからないときと、記録が指す物に持ち主が書かれていないときは、その形を出さない（上流）—— 変異 3 本
-      - 検査 TST-4094 `test/person-namer.test.ts` `a thread reference in the audit log names its owner and keeps the thread id`
+    - PRM-1668 監査の記録では、Web の会話を指す文を、持ち主のサインインの id を、監査の記録が持ち主について見つけた名前に置き換えた形でも出し、その中の会話の id はそのまま残る。持ち主の名前が見つからないときと、記録が指す物に持ち主が書かれていないときは、その形を出さない（上流、retired）—— 変異 0 本
   - **REQ-153 AMATE を配備し、点検し、外のサービスにつなぐ道具（管理の CLI。配備先の箱・鍵の置き場・送り手を整え、つながるかを確かめる）**（上流）
     - 面: `outbound-host:fly.io`、`outbound-host:resend.com`、`outbound-host:token.actions.githubusercontent.com`、`spawn:/bin/sh`、`spawn:aws`、`spawn:cloudflared`、`spawn:docker`、`spawn:npm`、`spawn:taskkill`
     - PRM-1029 DOCKER_HOST が unix:// と読める file の道なら、hostDockerSocket はその道と file の group の id を返す。file を消した後は「cannot read the Docker socket」で断り、DOCKER_HOST が tcp://localhost:2375 なら「requires a Unix Docker socket」で断る（上流）—— 変異 4 本
@@ -2796,37 +2681,25 @@
     - PRM-1586 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない（AMATE）—— 変異 1 本
       - 検査 TST-3962 `cli/test/fly-secrets.test.ts` `fly secrets push stages nothing when a required secret has no value to prompt for`
       - 検査 TST-3968 `cli/test/fly-secrets.test.ts`
-    - PRM-1588 Fly の動作点検は、本体と通信の見張りの機械の様子を尋ね、公開の住所では /healthz を尋ねる。報告を切ると、点検が通ったときに何も表示しない（上流）—— 変異 2 本
-      - 検査 TST-3970 `cli/test/fly-live.test.ts` `fly live check requires deployed machines and a healthy public endpoint`
+    - PRM-1588 Fly の動作点検は、本体と通信の見張りの機械の様子を尋ね、公開の住所では /healthz を尋ねる。報告を切ると、点検が通ったときに何も表示しない（上流、retired）—— 変異 0 本
     - PRM-1589 Fly の動作点検は、別の組織の印を持つ本体の機械を断り、その機械では保管庫の試しをしない（上流）—— 変異 2 本
       - 検査 TST-3971 `cli/test/fly-live.test.ts` `fly live readiness rejects the wrong organization identity, region, and rendered env`
-    - PRM-1590 Fly の動作点検は、本体の機械が違う地域にあれば両方の地域の名を、設定が構成と違えばその設定の名を挙げて断る（上流）—— 変異 2 本
-      - 検査 TST-3972 `cli/test/fly-live.test.ts` `fly live readiness rejects the wrong region after deployment identity matches`
-      - 検査 TST-3973 `cli/test/fly-live.test.ts` `fly live readiness rejects rendered environment drift after identity and region match`
-    - PRM-1591 Fly の動作点検は、公開の住所が答えていても、本体の機械が止まっているか 1 台も無ければ失敗する（上流）—— 変異 2 本
-      - 検査 TST-3974 `cli/test/fly-live.test.ts` `fly live check rejects stopped workloads even when the public endpoint responds`
-      - 検査 TST-3975 `cli/test/fly-live.test.ts` `fly live check rejects a configured workload with no deployed machine`
-    - PRM-1592 Fly の動作点検は、プラグインの健康の確かめも尋ね、通っていなければそのアプリの名を挙げて失敗する（上流）—— 変異 2 本
-      - 検査 TST-3976 `cli/test/fly-live.test.ts` `fly live readiness requires the generated TCP check for plugins`
-      - 検査 TST-3977 `cli/test/fly-live.test.ts` `fly live readiness rejects a plugin whose TCP check is not passing`
-    - PRM-1593 保管庫に S3 を使う構成では、本体での保管庫の試しが失敗すると、Fly の動作点検は原因を示して失敗する（上流）—— 変異 1 本
-      - 検査 TST-3978 `cli/test/fly-live.test.ts` `fly live readiness fails when core cannot round-trip durable object storage`
+    - PRM-1590 Fly の動作点検は、本体の機械が違う地域にあれば両方の地域の名を、設定が構成と違えばその設定の名を挙げて断る（上流、retired）—— 変異 0 本
+    - PRM-1591 Fly の動作点検は、公開の住所が答えていても、本体の機械が止まっているか 1 台も無ければ失敗する（上流、retired）—— 変異 0 本
+    - PRM-1592 Fly の動作点検は、プラグインの健康の確かめも尋ね、通っていなければそのアプリの名を挙げて失敗する（上流、retired）—— 変異 0 本
+    - PRM-1593 保管庫に S3 を使う構成では、本体での保管庫の試しが失敗すると、Fly の動作点検は原因を示して失敗する（上流、retired）—— 変異 0 本
     - PRM-1594 本体のイメージを要約値で固定した構成では、Fly の動作点検は、違う要約値で動く機械を断る。札の名で起こした機械は、Fly がその札に固定した要約値を返せば通る（上流）—— 変異 2 本
       - 検査 TST-3979 `cli/test/fly-live.test.ts` `fly live readiness rejects a healthy machine on the wrong configured image digest`
       - 検査 TST-3980 `cli/test/fly-live.test.ts` `fly live readiness resolves deployment tags to their immutable image digest`
     - PRM-1595 Render の動作点検は、本体のサービスの持ち主が違うとき、API の住所がサービスと合わないとき、内部の名が正しくないときに断り、どの場合も試しの仕事を始めない（上流）—— 変異 3 本
       - 検査 TST-3981 `cli/test/render-live-checks.test.ts` `Render live checks reject foreign resources and stale URLs before starting a canary`
-    - PRM-1596 試しの仕事が失敗か取り消しで終わると、Render の動作点検は、仕事の名と記録の読み方を挙げて失敗し、取り消しは送らない（上流）—— 変異 2 本
-      - 検査 TST-3982 `cli/test/render-live-checks.test.ts` `Render live checks fail on failed and canceled canaries and identify their logs`
-    - PRM-1597 Render の動作点検は、期限（エラーは 20 分と伝える）が来ても試しの仕事が動いているか、様子を尋ねるのに失敗すると、失敗して仕事を 1 回取り消す。尋ねるのに失敗した後の取り消しも失敗すれば、エラーでそう伝える（上流）—— 変異 3 本
-      - 検査 TST-3983 `cli/test/render-live-checks.test.ts` `Render live checks cancel a job that exceeds the deadline`
-      - 検査 TST-3984 `cli/test/render-live-checks.test.ts` `Render live checks cancel after a polling failure and report cleanup failures`
+    - PRM-1596 試しの仕事が失敗か取り消しで終わると、Render の動作点検は、仕事の名と記録の読み方を挙げて失敗し、取り消しは送らない（上流、retired）—— 変異 0 本
+    - PRM-1597 Render の動作点検は、期限（エラーは 20 分と伝える）が来ても試しの仕事が動いているか、様子を尋ねるのに失敗すると、失敗して仕事を 1 回取り消す。尋ねるのに失敗した後の取り消しも失敗すれば、エラーでそう伝える（上流、retired）—— 変異 0 本
     - PRM-1598 AWS では、通信の見張りは TCP の 48080 番で受け、いつも要る秘密は CAPABILITY_SECRET と CORE_SIGNING_SECRET の 2 つである。本体へは API の住所で、それが無ければ公開の住所でつなぐ（上流）—— 変異 1 本
       - 検査 TST-3985 `cli/test/egress-proxy.test.ts` `AWS runs the egress proxy as plain TCP with the keys it verifies and relays with`
     - PRM-1599 AWS の通信の見張りの健康の確かめは、Envoy の管理の口が無い間と、Envoy が準備できていないと答える間は通らない。判定の部品が受け付けていて、Envoy が準備できたと答えれば通る（上流）—— 変異 1 本
       - 検査 TST-3986 `cli/test/egress-proxy.test.ts` `the AWS proxy health check passes only while the decision service listens and Envoy reports ready`
-    - PRM-1600 本体が公開の入口を持つ前の古い AWS のひな型で Terraform の値を求めると、CLI は、ひな型が古いというエラーで止まる（上流）—— 変異 1 本
-      - 検査 TST-3987 `cli/test/egress-proxy.test.ts` `a vendored AWS scaffold without the proxy load balancer refuses the egress proxy`
+    - PRM-1600 本体が公開の入口を持つ前の古い AWS のひな型で Terraform の値を求めると、CLI は、ひな型が古いというエラーで止まる（上流、retired）—— 変異 0 本
     - PRM-1601 AWS の道の点検は、プラグインの実際の規則が、宣言した道の代わりにそれより広い道に当たるとき、また blue/green でプラグインの規則が本体の後ろにあるときに失敗する（上流）—— 変異 2 本
       - 検査 TST-3988 `cli/test/aws-public-paths.test.ts` `public plugin cannot sit behind core's blue/green front-door route`
       - 検査 TST-3989 `cli/test/aws-public-paths.test.ts` `public plugin live routing cannot broaden declared paths`
@@ -4441,7 +4314,7 @@
     - PRM-604 文脈のない回、humanTurn のない回、humanTurn が false の回での、一時停止したゴールの goal update resume は、ユーザーだけが再開できると答え、ゴールはそのままである（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2029 `test/goal-tools.test.ts` `resume is refused on turns no person started, and the goal stays paused`
 - 掛かる業務の節: REQ-157 画面と API（web-ui・admin・外から使う口）
-  - **REQ-268 ほかの人が共有した canvas を自分の画面に入れるのは、入れられる回だけで、本人がその引数のまま承認したときだけ**（上流）
+  - **REQ-268 ほかの人が共有した canvas を自分の画面に入れるのは、入れられる回だけで、本人がその引数のまま承認したときだけ**（上流、retired）
     - PRM-600 共有の canvas を入れられる U1 の回で、f1 の files install_canvas は何も入れず、その引数のための承認カードを残す。そのカードが承認された後も、f2 の install_canvas は何も入れず、f1 は入り、installSharedCanvas のない回では、files の道具は install_canvas を出さない（上流、retired）—— 変異 0 本、升 GRD-1
 - 掛かる業務の節: REQ-17 外部サービスと鍵
   - **REQ-269 連携の目録は、AI の印でも読める**（AMATE）
@@ -4954,7 +4827,7 @@
     - PRM-1877 組織が費用の上限に届いたかは、その組織が使った額で決まる。範囲の名が同じ別の組織の額を、本体が足し上げた直後でもそうなる（上流）—— 変異 1 本、升 GRD-6
       - 検査 TST-4388 `test/tenant-caches.test.ts` `spend totals are cached per tenant`
 - 掛かる業務の節: REQ-27 モデルと費用
-  - **REQ-115 1 人が決めた時間の中で AI に送れる求めの数には、上限がある**（上流）
+  - **REQ-115 1 人が決めた時間の中で AI に送れる求めの数には、上限がある**（上流、retired）
     - PRM-208 AMATE は、求めの数を人ごとに数え、上限に届いた人の求めを、数え始めてから決めた時間が過ぎるまで断り、ほかの人の求めは断らず、同時に動くほかの台に届いた求めも合わせて数える（上流、retired）—— 変異 0 本、升 GRD-6
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-137 AMATE は失敗を黙って消さず、失敗を、原因までたどれる形でログ（AMATE が動いた跡を書き出す文）に書き、ファイルの置き場の一時の失敗を「ファイルが無い」と読み替えず、書きかけのファイルを残さない**（上流）
@@ -4973,8 +4846,7 @@
       - 検査 TST-1072 `test/blob-transfer.test.ts` `s3: a failed abort is reported, never silently swallowed (parts would bill forever)`
     - PRM-1798 もう送れないと断られた便は、二度と渡さず、同じ鍵で足し直しても戻らない。理由は残す。後で送れていたと分かれば、理由を外す（上流）—— 変異 3 本、升 GRD-6
       - 検査 TST-4277 `test/postgres-delivery-store.test.ts` `pg delivery store: a permanently refused row fails once and never revives`
-    - PRM-1815 部屋の覚え書きを置き場から読めないとき、本人だけの会話の回は、本人の覚え書きで先へ進む。AI が自分から部屋の覚え書きを探したり読んだりしたときは、空の答えではなく失敗が返る（上流）—— 変異 2 本、升 GRD-6
-      - 検査 TST-4305 `test/turn-context.test.ts` `automatic room enrichment degrades while explicit notebook operations report a storage failure`
+    - PRM-1815 部屋の覚え書きを置き場から読めないとき、本人だけの会話の回は、本人の覚え書きで先へ進む。AI が自分から部屋の覚え書きを探したり読んだりしたときは、空の答えではなく失敗が返る（上流、retired）—— 変異 0 本、升 GRD-6
     - PRM-1841 1 回に許された時間より長く「動いている」のままの定期実行の記録は、どの組織の物も、失敗として閉じる（上流）—— 変異 2 本、升 GRD-6
       - 検査 TST-4344 `test/tenant-background-crons.test.ts` `fires each tenant's due cron under that tenant and sweeps and prunes fires across tenants`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
@@ -4990,8 +4862,7 @@
       - 検査 TST-1423 `plugins/portal/test/router.test.ts`
       - 検査 TST-3469 `plugins/portal/test/router.test.ts` `healthz is unauthenticated`
       - 検査 TST-3470 `plugins/auth/test/flow.test.ts` `discovery, JWKS, and health answer without credentials`
-    - PRM-1543 入れ替えの後の会話の点検は、試しの会話をしまってから DB を確かめ、どの求めにも DB の操作にも時間の上限を付ける。DB に壊れた索引があれば失敗し、そのときも DB の接続を閉じる（上流）—— 変異 2 本、升 GRD-6
-      - 検査 TST-3850 `test/postdeploy-session-command.test.ts` `session command preserves archive then database checks with bounded requests and database operations`
+    - PRM-1543 入れ替えの後の会話の点検は、試しの会話をしまってから DB を確かめ、どの求めにも DB の操作にも時間の上限を付ける。DB に壊れた索引があれば失敗し、そのときも DB の接続を閉じる（上流、retired）—— 変異 0 本、升 GRD-6
     - PRM-1544 配備の道具が本物の会話で行う点検は、最後の返事が成功と言い、頼んだ番号と配備の番号が同じときだけ合格にする。その前に届く空白は受ける。つながりが切れたとき、返事が途中で切れたとき、断りの返事のときは、頼み直さずに失敗とする。最後の返事が成功と言わないときの失敗の文にはサーバの文を出さず、つながりが切れたときの失敗の文には Bearer の鍵を出さない（上流）—— 変異 2 本、升 GRD-6
       - 検査 TST-3851 `cli/test/live-session.test.ts` `live session accepts whitespace heartbeats before the final result`
       - 検査 TST-3852 `cli/test/live-session.test.ts` `live session requires an explicit final success bound to request and deployment`
@@ -5405,12 +5276,10 @@
       - 検査 TST-2670 `test/agent-run-fast-mode.test.ts` `an OpenAI priority-tier rate limit on a fast request is also sent again at standard speed`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-431 モデルの費用をだれが払うか（組織の鍵や契約・本人の鍵や契約・共用の中継先）を、使う人と AI が見分けられる**（上流）
-    - PRM-1994 モデルへの道は、それぞれ、費用を払う所の名を持つ。たとえば、モデルの門を通る道は門に付けた名、組織の鍵を使う道は組織の物であることと提供元の名、本人の鍵や本人の Claude の契約を使う道は本人の物であることを示す名を持つ（上流）—— 変異 4 本、升 GRD-8
-      - 検査 TST-4561 `test/model-route-own-provider.test.ts` `each route names the gateway, key or subscription that pays for it`
+    - PRM-1994 モデルへの道は、それぞれ、費用を払う所の名を持つ。たとえば、モデルの門を通る道は門に付けた名、組織の鍵を使う道は組織の物であることと提供元の名、本人の鍵や本人の Claude の契約を使う道は本人の物であることを示す名を持つ（上流、retired）—— 変異 0 本、升 GRD-8
     - PRM-1995 会話の前の回から、モデルの費用を払う所の名が、たとえば共用の中継先から組織の鍵へ変わったとき、AI は、前の名と、いまの名を知らされる。共用の中継先の名が付け替わっただけのときは除く（上流）—— 変異 1 本、升 GRD-8
       - 検査 TST-4562 `test/runtime-handoff.test.ts` `the agent is told when the inference source changes between turns, and only then`
-    - PRM-1996 モデルを選ぶ一覧は、費用を払う所ごとにモデルをまとめる。払う所のモデルの提供元が 1 つなら、見出しは払う所の名になる。いくつかあるなら、提供元ごとに分かれ、見出しは両方の名になる（上流）—— 変異 3 本、升 GRD-8
-      - 検査 TST-4563 `plugins/web-ui/test/composer-loadout.test.ts` `picker models group by provider label, branded providers first and the rest A-Z, each family's newest version first inside groups`
+    - PRM-1996 モデルを選ぶ一覧は、費用を払う所ごとにモデルをまとめる。払う所のモデルの提供元が 1 つなら、見出しは払う所の名になる。いくつかあるなら、提供元ごとに分かれ、見出しは両方の名になる（上流、retired）—— 変異 0 本、升 GRD-8
     - PRM-1997 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の中継先と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の契約の、会社の物と個人の物がそうなる（AMATE）—— 変異 2 本、升 GRD-8
       - 検査 TST-4564 `plugins/web-ui/test/model-payer-ja.test.ts` `the model list names who pays in the reader's language`
       - 検査 TST-4565 `plugins/web-ui/test/model-payer-ja.test.ts`
@@ -5782,7 +5651,7 @@
       - 検査 TST-3829 `test/migrate-principals.test.ts` `apply refuses while another client is connected; dry run only warns`
     - PRM-1552 アプリのサインインが前に作った仕事に印を付ける DB の移行は、後でアプリに結ばれた名前で作ったループを、アプリの物と印し、自動の出荷を止めて待たせ、出荷の許しをシステムの名で取り消す。もともとアプリの物と印のあるループの自動の出荷は、そのまま残す（上流）—— 変異 0 本
       - 検査 TST-3874 `test/postgres-hold-bot-loop-ships-migration.test.ts` `0001-mark-earlier-links marks and holds earlier work of linked app sign-ins without re-holding unrelated bot loops`
-  - **REQ-34 core の変更はパッチが持つ**（AMATE）
+  - **REQ-34 core の変更はパッチが持つ**（AMATE、retired）
   - **REQ-35 上流の取り込み**（AMATE）
     - PRM-26 sync.sh --check は、その同期で上流が足したか変えたすべてのテストファイルを動かす（AMATE）—— 変異 10 本
       - 検査 TST-24 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh`
@@ -6168,15 +6037,15 @@
     - PRM-1531 コードを変えたのに約束がそのままの変更は、GitHub の自動の検査で赤になる。上流の commit を取り込む変更では、一覧に並べるだけにする。見る道具そのものが落ちたときは、どちらの変更でも赤になる（AMATE）—— 変異 3 本
       - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
       - 検査 TST-3769 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `code left behind its promise fails layer-gates, and is only listed when the change brings in upstream commits`
-    - PRM-1555 TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる（AMATE）—— 変異 2 本
+    - PRM-1555 GitHub の自動の検査は、TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、両方の数を出す。ここで足した分が上限を超えたら赤になり、上流から来た分には上限が無い。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる（AMATE）—— 変異 4 本
       - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
-      - 検査 TST-3879 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here`
-    - PRM-2012 push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる（AMATE）—— 変異 10 本
+      - 検査 TST-3879 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `tests added here without a promise or a reason fail layer-gates once they pass their cap, and those from upstream are only counted`
+    - PRM-2012 push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。ここで足した試験のうち、約束も理由も無い物が上限を超えたときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる（AMATE）—— 変異 9 本
       - 検査 TST-4590 `deploy/layers/amate/test/check-all.test.ts` `a generated list that is out of date is rewritten and fails the run until it is committed`
-      - 検査 TST-4591 `deploy/layers/amate/test/check-all.test.ts` `either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was`
+      - 検査 TST-4591 `deploy/layers/amate/test/check-all.test.ts` `a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was`
       - 検査 TST-4592 `deploy/layers/amate/test/check-all.test.ts` `a change that brings in upstream commits is not held to the rule that a promise follows its code`
       - 検査 TST-4593 `deploy/layers/amate/test/check-all.test.ts`
-      - 検査 TST-4594 `deploy/layers/amate/test/check-all.test.ts` `at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI`
+      - 検査 TST-4594 `deploy/layers/amate/test/check-all.test.ts` `at the mainline tip the host scope leaves the generated lists, the cap and the follow rule to CI`
   - **REQ-198 src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える**（AMATE）
     - 適用 → REQ-31 版の入れ替え（新しい版の AMATE を起こし、古い版から仕事を引き継ぐこと）と観測
     - PRM-1281 canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す試験の配備で、src が変わっていない版は、置き場 b の木に置き、入口を b に向け、a の木は古い版のまま残す（AMATE）—— 変異 2 本

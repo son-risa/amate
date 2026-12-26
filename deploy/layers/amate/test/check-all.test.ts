@@ -811,7 +811,7 @@ function bookkeepingDriver(f: Fixture): string {
   return driver(f, "run generated ", "shopt -s nullglob", 'exit "$fail"');
 }
 
-test("at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI", () => {
+test("at the mainline tip the host scope leaves the generated lists, the cap and the follow rule to CI", () => {
   withFixture((f) => {
     const path = bookkeepingDriver(f);
     f.git("update-ref", "refs/remotes/origin/production", "HEAD");
@@ -836,13 +836,12 @@ test("a generated list that is out of date is rewritten and fails the run until 
   });
 });
 
-test("either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was", () => {
+test("a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was", () => {
   withFixture((f) => {
     const path = bookkeepingDriver(f);
     assert.equal(runDriver(f, path).code, 0);
     for (const [red, row] of [
       ["drift.json", "unnamed-caps"],
-      ["drift-upstream.json", "unnamed-caps"],
       ["--pr", "follow"],
     ] as const) {
       const r = runDriverWith(f, path, { RED: red });

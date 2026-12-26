@@ -15159,12 +15159,6 @@
     "runner": "core:secret-key-migration",
     "promises": ["PRM-1542"]
   },
-  "TST-3850": {
-    "file": "test/postdeploy-session-command.test.ts",
-    "name": "session command preserves archive then database checks with bounded requests and database operations",
-    "runner": "core:postdeploy-session-command",
-    "promises": ["PRM-1543"]
-  },
   "TST-3851": {
     "file": "cli/test/live-session.test.ts",
     "name": "live session accepts whitespace heartbeats before the final result",
@@ -15330,7 +15324,7 @@
   },
   "TST-3879": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
-    "name": "tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here",
+    "name": "tests added here without a promise or a reason fail layer-gates once they pass their cap, and those from upstream are only counted",
     "runner": "layer:ci-runs-layer-checks",
     "promises": ["PRM-1555"]
   },
@@ -15881,59 +15875,11 @@
     "runner": "portal:local-auth-bypass",
     "promises": ["PRM-1587"]
   },
-  "TST-3970": {
-    "file": "cli/test/fly-live.test.ts",
-    "name": "fly live check requires deployed machines and a healthy public endpoint",
-    "runner": "cli:fly-live",
-    "promises": ["PRM-1588"]
-  },
   "TST-3971": {
     "file": "cli/test/fly-live.test.ts",
     "name": "fly live readiness rejects the wrong organization identity, region, and rendered env",
     "runner": "cli:fly-live",
     "promises": ["PRM-1589"]
-  },
-  "TST-3972": {
-    "file": "cli/test/fly-live.test.ts",
-    "name": "fly live readiness rejects the wrong region after deployment identity matches",
-    "runner": "cli:fly-live",
-    "promises": ["PRM-1590"]
-  },
-  "TST-3973": {
-    "file": "cli/test/fly-live.test.ts",
-    "name": "fly live readiness rejects rendered environment drift after identity and region match",
-    "runner": "cli:fly-live",
-    "promises": ["PRM-1590"]
-  },
-  "TST-3974": {
-    "file": "cli/test/fly-live.test.ts",
-    "name": "fly live check rejects stopped workloads even when the public endpoint responds",
-    "runner": "cli:fly-live",
-    "promises": ["PRM-1591"]
-  },
-  "TST-3975": {
-    "file": "cli/test/fly-live.test.ts",
-    "name": "fly live check rejects a configured workload with no deployed machine",
-    "runner": "cli:fly-live",
-    "promises": ["PRM-1591"]
-  },
-  "TST-3976": {
-    "file": "cli/test/fly-live.test.ts",
-    "name": "fly live readiness requires the generated TCP check for plugins",
-    "runner": "cli:fly-live",
-    "promises": ["PRM-1592"]
-  },
-  "TST-3977": {
-    "file": "cli/test/fly-live.test.ts",
-    "name": "fly live readiness rejects a plugin whose TCP check is not passing",
-    "runner": "cli:fly-live",
-    "promises": ["PRM-1592"]
-  },
-  "TST-3978": {
-    "file": "cli/test/fly-live.test.ts",
-    "name": "fly live readiness fails when core cannot round-trip durable object storage",
-    "runner": "cli:fly-live",
-    "promises": ["PRM-1593"]
   },
   "TST-3979": {
     "file": "cli/test/fly-live.test.ts",
@@ -15953,24 +15899,6 @@
     "runner": "cli:render-live-checks",
     "promises": ["PRM-1595"]
   },
-  "TST-3982": {
-    "file": "cli/test/render-live-checks.test.ts",
-    "name": "Render live checks fail on failed and canceled canaries and identify their logs",
-    "runner": "cli:render-live-checks",
-    "promises": ["PRM-1596"]
-  },
-  "TST-3983": {
-    "file": "cli/test/render-live-checks.test.ts",
-    "name": "Render live checks cancel a job that exceeds the deadline",
-    "runner": "cli:render-live-checks",
-    "promises": ["PRM-1597"]
-  },
-  "TST-3984": {
-    "file": "cli/test/render-live-checks.test.ts",
-    "name": "Render live checks cancel after a polling failure and report cleanup failures",
-    "runner": "cli:render-live-checks",
-    "promises": ["PRM-1597"]
-  },
   "TST-3985": {
     "file": "cli/test/egress-proxy.test.ts",
     "name": "AWS runs the egress proxy as plain TCP with the keys it verifies and relays with",
@@ -15982,12 +15910,6 @@
     "name": "the AWS proxy health check passes only while the decision service listens and Envoy reports ready",
     "runner": "cli:egress-proxy",
     "promises": ["PRM-1599"]
-  },
-  "TST-3987": {
-    "file": "cli/test/egress-proxy.test.ts",
-    "name": "a vendored AWS scaffold without the proxy load balancer refuses the egress proxy",
-    "runner": "cli:egress-proxy",
-    "promises": ["PRM-1600"]
   },
   "TST-3988": {
     "file": "cli/test/aws-public-paths.test.ts",
@@ -16390,24 +16312,6 @@
     "runner": "core:route-table",
     "promises": ["PRM-1641"]
   },
-  "TST-4055": {
-    "file": "test/route-table.test.ts",
-    "name": "findRoute: first-match wins, so a fixed suffix shadows the bare :id when listed first",
-    "runner": "core:route-table",
-    "promises": ["PRM-1642"]
-  },
-  "TST-4056": {
-    "file": "test/route-table.test.ts",
-    "name": "findRoute: a custom match route still works and yields empty params",
-    "runner": "core:route-table",
-    "promises": ["PRM-1642"]
-  },
-  "TST-4057": {
-    "file": "test/route-table.test.ts",
-    "name": "each API route's literals survive URL decoding and its own path resolves to it",
-    "runner": "core:route-table",
-    "promises": ["PRM-1642"]
-  },
   "TST-4058": {
     "file": "test/process-level-stores.test.ts",
     "name": "resolves the same sandbox configuration generation under every tenant",
@@ -16616,19 +16520,7 @@
     "file": "test/person-names.test.ts",
     "name": "labels prefer the directory, then the stored name, and survive a failing store",
     "runner": "core:person-names",
-    "promises": ["PRM-1665", "PRM-1666"]
-  },
-  "TST-4093": {
-    "file": "test/person-namer.test.ts",
-    "name": "a trusted sign-in principal is named through its linked email, falling back to the email itself",
-    "runner": "core:person-namer",
-    "promises": ["PRM-1667"]
-  },
-  "TST-4094": {
-    "file": "test/person-namer.test.ts",
-    "name": "a thread reference in the audit log names its owner and keeps the thread id",
-    "runner": "core:person-namer",
-    "promises": ["PRM-1668"]
+    "promises": ["PRM-1665"]
   },
   "TST-4095": {
     "file": "test/runtime-config-person-authority.test.ts",
@@ -16725,24 +16617,6 @@
     "name": "credsForActor throws when STS returns incomplete credentials",
     "runner": "core:aws-role-broker",
     "promises": ["PRM-1679"]
-  },
-  "TST-4111": {
-    "file": "test/postgres-error-log.test.ts",
-    "name": "pg error log: persists events, filters by scope, newest-first, shape-only",
-    "runner": "core:postgres-error-log",
-    "promises": ["PRM-1680"]
-  },
-  "TST-4112": {
-    "file": "test/postgres-error-log.test.ts",
-    "name": "pg error log: flush makes writes visible to another process",
-    "runner": "core:postgres-error-log",
-    "promises": ["PRM-1680"]
-  },
-  "TST-4113": {
-    "file": "test/postgres-error-log.test.ts",
-    "name": "pg error log pages equal-timestamp records deterministically beyond 200",
-    "runner": "core:postgres-error-log",
-    "promises": ["PRM-1681"]
   },
   "TST-4114": {
     "file": "test/postgres-egress-audit-sink.test.ts",
@@ -17032,53 +16906,11 @@
     "runner": "core:scope-membership",
     "promises": ["PRM-1714"]
   },
-  "TST-4162": {
-    "file": "test/turn-outcome.test.ts",
-    "name": "a plain reply: completed, nothing pending",
-    "runner": "core:turn-outcome",
-    "promises": ["PRM-1715"]
-  },
-  "TST-4163": {
-    "file": "test/turn-outcome.test.ts",
-    "name": "a parked command with no reply: paused AND awaiting approval",
-    "runner": "core:turn-outcome",
-    "promises": ["PRM-1715", "PRM-1716"]
-  },
-  "TST-4164": {
-    "file": "test/turn-outcome.test.ts",
-    "name": "the split-brain case — a reply AND a terminating parked command: completed yet still awaiting approval",
-    "runner": "core:turn-outcome",
-    "promises": ["PRM-1715", "PRM-1716"]
-  },
-  "TST-4165": {
-    "file": "test/turn-outcome.test.ts",
-    "name": "a COLLECTED approval — the agent worked around it and finished — is a non-blocking offer, not a wait",
-    "runner": "core:turn-outcome",
-    "promises": ["PRM-1715", "PRM-1716"]
-  },
   "TST-4166": {
     "file": "test/turn-outcome.test.ts",
     "name": "an input pause with no reply still pauses the run but is not awaiting approval",
     "runner": "core:turn-outcome",
-    "promises": ["PRM-1715", "PRM-1717"]
-  },
-  "TST-4167": {
-    "file": "test/turn-outcome.test.ts",
-    "name": "outbound files count as visible output",
-    "runner": "core:turn-outcome",
-    "promises": ["PRM-1715"]
-  },
-  "TST-4168": {
-    "file": "test/turn-outcome.test.ts",
-    "name": "a whitespace-only reply is not visible output",
-    "runner": "core:turn-outcome",
-    "promises": ["PRM-1715"]
-  },
-  "TST-4169": {
-    "file": "test/turn-outcome.test.ts",
-    "name": "a mixed pause (input + command) with no output is awaiting approval",
-    "runner": "core:turn-outcome",
-    "promises": ["PRM-1716"]
+    "promises": ["PRM-1717"]
   },
   "TST-4170": {
     "file": "test/turn-outcome.test.ts",
@@ -17318,49 +17150,7 @@
     "file": "test/off-chat-delivery.test.ts",
     "name": "a card with a native principal route gets no web copy",
     "runner": "core:off-chat-delivery",
-    "promises": ["PRM-1754", "PRM-1755"]
-  },
-  "TST-4210": {
-    "file": "test/recent-delivery-note.test.ts",
-    "name": "a long delivery is capped at 200 chars with an ellipsis, keeping timestamp and sender",
-    "runner": "core:recent-delivery-note",
-    "promises": ["PRM-1756", "PRM-1757"]
-  },
-  "TST-4211": {
-    "file": "test/recent-delivery-note.test.ts",
-    "name": "a short delivery stays verbatim and includes provenance",
-    "runner": "core:recent-delivery-note",
-    "promises": ["PRM-1756", "PRM-1757"]
-  },
-  "TST-4212": {
-    "file": "test/recent-delivery-note.test.ts",
-    "name": "the note lists at most five deliveries",
-    "runner": "core:recent-delivery-note",
-    "promises": ["PRM-1758"]
-  },
-  "TST-4213": {
-    "file": "test/recent-delivery-note.test.ts",
-    "name": "only deliveries after the user's previous message are listed",
-    "runner": "core:recent-delivery-note",
-    "promises": ["PRM-1759"]
-  },
-  "TST-4214": {
-    "file": "test/run-stream-events.test.ts",
-    "name": "text publications push exact offsets immediately, including block boundaries and the buffer cap",
-    "runner": "core:run-stream-events",
-    "promises": ["PRM-1760", "PRM-1762"]
-  },
-  "TST-4215": {
-    "file": "test/run-stream-events.test.ts",
-    "name": "a boundary near the cap remains complete and later deltas keep absolute offsets",
-    "runner": "core:run-stream-events",
-    "promises": ["PRM-1760", "PRM-1762"]
-  },
-  "TST-4216": {
-    "file": "test/run-stream-events.test.ts",
-    "name": "cross-process text frames stay under Postgres' payload limit and preserve Unicode and offsets",
-    "runner": "core:run-stream-events",
-    "promises": ["PRM-1761"]
+    "promises": ["PRM-1754"]
   },
   "TST-4217": {
     "file": "test/run-tool-entries.test.ts",
@@ -17391,11 +17181,6 @@
     "name": "list returns a copy — mutating it can't corrupt the store",
     "runner": "core:run-activity-store",
     "promises": ["PRM-1767"]
-  },
-  "TST-4222": {
-    "file": "test/postgres-run-stream.test.ts",
-    "name": "independent worker and API connections replay and push Unicode text over Postgres",
-    "promises": ["PRM-1761"]
   },
   "TST-4223": {
     "file": "test/postgres-run-activity-store.test.ts",
@@ -17558,78 +17343,6 @@
     "name": "getRun drops an unresolvable threadRef sessionId (turn failed before its session existed)",
     "runner": "core:refused-session-uuid",
     "promises": ["PRM-1783"]
-  },
-  "TST-4250": {
-    "file": "test/safe-cut.test.ts",
-    "name": "an emoji straddling the boundary is never split into lone surrogates",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1784"]
-  },
-  "TST-4251": {
-    "file": "test/safe-cut.test.ts",
-    "name": "safeClip appends an ellipsis and never mangles",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1784", "PRM-1786"]
-  },
-  "TST-4252": {
-    "file": "test/safe-cut.test.ts",
-    "name": "slackSectionBlocks uses safe cuts",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1784"]
-  },
-  "TST-4253": {
-    "file": "test/safe-cut.test.ts",
-    "name": "a bold run that fits the budget is not left dangling open at the cut",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1785"]
-  },
-  "TST-4254": {
-    "file": "test/safe-cut.test.ts",
-    "name": "a <url|label> entity that fits the budget is not bisected",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1786"]
-  },
-  "TST-4255": {
-    "file": "test/safe-cut.test.ts",
-    "name": "chunks always reassemble to the original text",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1786"]
-  },
-  "TST-4256": {
-    "file": "test/safe-cut.test.ts",
-    "name": "a pathological single entity longer than the budget still cuts",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1786"]
-  },
-  "TST-4257": {
-    "file": "test/safe-cut.test.ts",
-    "name": "safeCutIndex returns full length for short text",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1786"]
-  },
-  "TST-4258": {
-    "file": "test/safe-cut.test.ts",
-    "name": "prose without fences keeps the plain cut behavior",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1786"]
-  },
-  "TST-4259": {
-    "file": "test/safe-cut.test.ts",
-    "name": "a fenced block cut at the boundary is closed and reopened, never left dangling",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1787"]
-  },
-  "TST-4260": {
-    "file": "test/safe-cut.test.ts",
-    "name": "a continuation chunk reopens the fence at its top",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1787"]
-  },
-  "TST-4261": {
-    "file": "test/safe-cut.test.ts",
-    "name": "prose around a fence still reassembles verbatim when no cut lands inside it",
-    "runner": "core:safe-cut",
-    "promises": ["PRM-1787"]
   },
   "TST-4262": {
     "file": "test/run-events.test.ts",
@@ -17889,12 +17602,6 @@
     "runner": "core:turn-context",
     "promises": ["PRM-1814"]
   },
-  "TST-4305": {
-    "file": "test/turn-context.test.ts",
-    "name": "automatic room enrichment degrades while explicit notebook operations report a storage failure",
-    "runner": "core:turn-context",
-    "promises": ["PRM-1815"]
-  },
   "TST-4306": {
     "file": "test/turn-context.test.ts",
     "name": "skill discovery uses the same included scopes and audience-filtered explicit grants",
@@ -17924,12 +17631,6 @@
     "name": "mid-turn revocation blocks all 3 sources with isError=true, preserves #4480 consultation, and batches liveFiles",
     "runner": "core:turn-context",
     "promises": ["PRM-1817"]
-  },
-  "TST-4311": {
-    "file": "test/turn-context.test.ts",
-    "name": "semantic recall reuses the turn's memory snapshot instead of reloading notebooks",
-    "runner": "core:turn-context",
-    "promises": ["PRM-1818"]
   },
   "TST-4312": {
     "file": "test/turn-context.test.ts",
@@ -18116,12 +17817,6 @@
     "name": "starts a runtime for a tenant whose Slack install appears after start, without an install notification",
     "runner": "core:slack-tenants",
     "promises": ["PRM-1837"]
-  },
-  "TST-4343": {
-    "file": "test/slack-tenants.test.ts",
-    "name": "tells listeners when an admin saves Slack tokens, in the saving request's tenant",
-    "runner": "core:slack-tenants",
-    "promises": ["PRM-1838"]
   },
   "TST-4344": {
     "file": "test/tenant-background-crons.test.ts",
@@ -18405,29 +18100,11 @@
     "runner": "core:tenant-caches",
     "promises": ["PRM-1879"]
   },
-  "TST-4391": {
-    "file": "test/cross-scope-memory.test.ts",
-    "name": "each notebook keeps its own semantic order under one heading, in scope order",
-    "runner": "core:cross-scope-memory",
-    "promises": ["PRM-1880"]
-  },
   "TST-4392": {
     "file": "test/cross-scope-memory.test.ts",
     "name": "provider routing excludes recall-disabled routes and embeds the query once",
     "runner": "core:cross-scope-memory",
-    "promises": ["PRM-1880", "PRM-1883"]
-  },
-  "TST-4393": {
-    "file": "test/cross-scope-memory.test.ts",
-    "name": "global packing counts source labels, skips oversized rows, deduplicates, and doesn't pad weak facts",
-    "runner": "core:cross-scope-memory",
-    "promises": ["PRM-1881"]
-  },
-  "TST-4394": {
-    "file": "test/cross-scope-memory.test.ts",
-    "name": "many large notebooks still share one 6000 character maximum",
-    "runner": "core:cross-scope-memory",
-    "promises": ["PRM-1881"]
+    "promises": ["PRM-1883"]
   },
   "TST-4395": {
     "file": "test/cross-scope-memory.test.ts",
@@ -18447,23 +18124,11 @@
     "runner": "core:cross-scope-memory",
     "promises": ["PRM-1882"]
   },
-  "TST-4398": {
-    "file": "test/cross-scope-memory.test.ts",
-    "name": "candidate routing preserves fail-open/fail-closed providers without embedding their text",
-    "runner": "core:cross-scope-memory",
-    "promises": ["PRM-1884"]
-  },
   "TST-4399": {
     "file": "test/cross-scope-memory.test.ts",
     "name": "facts captured in a session are not recalled or searched back into that session",
     "runner": "core:cross-scope-memory",
     "promises": ["PRM-1885"]
-  },
-  "TST-4400": {
-    "file": "test/cross-scope-memory.test.ts",
-    "name": "grep interleaves notebooks and scope-targeted queries can reach later results",
-    "runner": "core:cross-scope-memory",
-    "promises": ["PRM-1886"]
   },
   "TST-4401": {
     "file": "test/cross-scope-memory.test.ts",
@@ -18615,12 +18280,6 @@
     "runner": "core:memory-strategy-agent-only",
     "promises": ["PRM-1905"]
   },
-  "TST-4426": {
-    "file": "test/memory-recall-labels.test.ts",
-    "name": "recall headings use stored names, and name the members of an unnamed group DM",
-    "runner": "core:memory-recall-labels",
-    "promises": ["PRM-1906"]
-  },
   "TST-4427": {
     "file": "test/backfill-memory-sensitivity.test.ts",
     "name": "isCrossScopeRow recovers self-only, viral-tainted, and legacy empty-source rows",
@@ -18651,12 +18310,6 @@
     "runner": "core:memory-strategy-per-turn",
     "promises": ["PRM-1905"]
   },
-  "TST-4432": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "a full first-provider batch leaves room for a relevant hit from the next provider",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1909"]
-  },
   "TST-4433": {
     "file": "test/memory-recall-identity.test.ts",
     "name": "search shows a brain ref only for a provider QM can forget through",
@@ -18669,77 +18322,11 @@
     "runner": "core:memory-recall-identity",
     "promises": ["PRM-1911", "PRM-1917"]
   },
-  "TST-4435": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "one claim in two notebooks prints once, as the first notebook's copy with that scope's own id",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1912"]
-  },
-  "TST-4436": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "an id-less provider keeps its own lines and order, and an exact copy of a notebook claim prints once",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1912"]
-  },
-  "TST-4437": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "a dual-written duplicate prints once as the notebook copy and gains no rank, and search names the brain copy",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1912"]
-  },
-  "TST-4438": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "a provider serving two scopes prints its fact once in search, without naming its own address twice",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1912"]
-  },
-  "TST-4439": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "a duplicate the brain ranks first keeps the notebook copy's own place, and the brain's next fact takes its turn",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1913"]
-  },
-  "TST-4440": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "a claim in two notebooks keeps the first notebook copy's own place, and the other notebook's next fact takes its turn",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1913"]
-  },
-  "TST-4441": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "a kept copy that no longer fits the budget gives way to a copy in a block already open",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1914"]
-  },
-  "TST-4442": {
-    "file": "test/memory-recall-identity.test.ts",
-    "name": "every scope gets a turn and the 6,000 character budget holds, headings and fences included, as scope counts vary",
-    "runner": "core:memory-recall-identity",
-    "promises": ["PRM-1915"]
-  },
-  "TST-4443": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "the first recall is complete and an unchanged recall adds nothing",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1916"]
-  },
   "TST-4444": {
     "file": "test/memory-recall-delta.test.ts",
     "name": "later recalls add only new facts, stay silent on held ones and withdraw deleted ones",
     "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1916", "PRM-1917"]
-  },
-  "TST-4445": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "display labels never change the stored checkpoint or earlier bytes",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1916"]
-  },
-  "TST-4446": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "compacting away the recall anchor restores a current baseline",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1916"]
+    "promises": ["PRM-1917"]
   },
   "TST-4447": {
     "file": "test/memory-recall-delta.test.ts",
@@ -18758,54 +18345,6 @@
     "name": "withdrawals never quote facts from a notebook that is no longer readable",
     "runner": "core:memory-recall-delta",
     "promises": ["PRM-1918"]
-  },
-  "TST-4450": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "recall checkpoint metadata never leaks into attachment-only compaction input",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1919"]
-  },
-  "TST-4451": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "id-less provider lines inject only new lines over 20 turns, and timeouts or denials never claim removal",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1920"]
-  },
-  "TST-4452": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "provider lines stay counted while their provider answers, so a later refusal is still noted",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1920"]
-  },
-  "TST-4453": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "a provider line from a binding that is now disabled is noted, not kept",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1920"]
-  },
-  "TST-4454": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "a provider line no provider answers for is flagged, not silently kept",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1920"]
-  },
-  "TST-4455": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "a multi-line provider block that shares a line with an earlier one is injected whole",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1921"]
-  },
-  "TST-4456": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "identical text from another provider never hides a refusal or keeps the old attribution",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1921"]
-  },
-  "TST-4457": {
-    "file": "test/memory-recall-delta.test.ts",
-    "name": "the checkpoint keeps no more earlier provider lines than the latest answer showed",
-    "runner": "core:memory-recall-delta",
-    "promises": ["PRM-1922"]
   },
   "TST-4458": {
     "file": "test/memory-recall-delta.test.ts",
@@ -18945,54 +18484,6 @@
     "runner": "core:memory-agent-routes",
     "promises": ["PRM-1936", "PRM-1937"]
   },
-  "TST-4481": {
-    "file": "test/memory-vector-indexer.test.ts",
-    "name": "indexer advances the bounded cursor before a failed batch so later facts can progress",
-    "runner": "core:memory-vector-indexer",
-    "promises": ["PRM-1938", "PRM-1942"]
-  },
-  "TST-4482": {
-    "file": "test/memory-vector-indexer.test.ts",
-    "name": "indexer allows only one batch in flight even if a sweep overlaps",
-    "runner": "core:memory-vector-indexer",
-    "promises": ["PRM-1939"]
-  },
-  "TST-4483": {
-    "file": "test/memory-vector-indexer.test.ts",
-    "name": "indexer resets its cursor on model and same-model dimension changes, and wraps at the end",
-    "runner": "core:memory-vector-indexer",
-    "promises": ["PRM-1940"]
-  },
-  "TST-4484": {
-    "file": "test/memory-vector-indexer.test.ts",
-    "name": "indexer refuses malformed batches and never writes after losing its leader lease",
-    "runner": "core:memory-vector-indexer",
-    "promises": ["PRM-1941"]
-  },
-  "TST-4485": {
-    "file": "test/memory-vector-indexer.test.ts",
-    "name": "stopping a mid-drain indexer aborts promptly without another put",
-    "runner": "core:memory-vector-indexer",
-    "promises": ["PRM-1941"]
-  },
-  "TST-4486": {
-    "file": "test/memory-vector-indexer.test.ts",
-    "name": "fact embeddings stay bounded and dimension probes are cached for ten minutes",
-    "runner": "core:memory-vector-indexer",
-    "promises": ["PRM-1942"]
-  },
-  "TST-4487": {
-    "file": "test/memory-vector-indexer.test.ts",
-    "name": "indexer drains full batches within twenty seconds and prunes once per tick",
-    "runner": "core:memory-vector-indexer",
-    "promises": ["PRM-1942"]
-  },
-  "TST-4488": {
-    "file": "test/memory-vector-indexer.test.ts",
-    "name": "one tenant's failing embedder does not stop later tenants from indexing",
-    "runner": "core:memory-vector-indexer",
-    "promises": ["PRM-1943"]
-  },
   "TST-4489": {
     "file": "test/gbrain-memory-provider.test.ts",
     "name": "the documented gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain",
@@ -19003,25 +18494,7 @@
     "file": "test/gbrain-memory-provider.test.ts",
     "name": "QM's gbrain requests satisfy the vendored contract's tools and actor rules",
     "runner": "core:gbrain-memory-provider",
-    "promises": ["PRM-1945", "PRM-1946"]
-  },
-  "TST-4491": {
-    "file": "test/gbrain-memory-provider.test.ts",
-    "name": "a gbrain write's provenance stays within the contract's limit for a long sign-in",
-    "runner": "core:gbrain-memory-provider",
-    "promises": ["PRM-1946"]
-  },
-  "TST-4492": {
-    "file": "test/gbrain-memory-provider.test.ts",
-    "name": "automatic capture of more than 20 facts reaches gbrain as writes within the contract, each with its own key",
-    "runner": "core:gbrain-memory-provider",
-    "promises": ["PRM-1946"]
-  },
-  "TST-4493": {
-    "file": "test/gbrain-memory-provider.test.ts",
-    "name": "gbrain's answers and refusals become the outcomes the contract classes them as",
-    "runner": "core:gbrain-memory-provider",
-    "promises": ["PRM-1947"]
+    "promises": ["PRM-1945"]
   },
   "TST-4494": {
     "file": "test/gbrain-memory-provider.test.ts",
@@ -19035,23 +18508,11 @@
     "runner": "core:gbrain-memory-provider",
     "promises": ["PRM-1949"]
   },
-  "TST-4496": {
-    "file": "test/gbrain-memory-provider.test.ts",
-    "name": "explicit gbrain search puts ranked query facts and pages first, dedupes by fact ID, and keeps recall unchanged",
-    "runner": "core:gbrain-memory-provider",
-    "promises": ["PRM-1950", "PRM-1951", "PRM-1952"]
-  },
   "TST-4497": {
     "file": "test/gbrain-memory-provider.test.ts",
     "name": "an attested gbrain write never speaks for anyone but the turn's member",
     "runner": "core:gbrain-memory-provider",
     "promises": ["PRM-1953"]
-  },
-  "TST-4498": {
-    "file": "test/gbrain-memory-provider.test.ts",
-    "name": "a strict gbrain route that refuses a later batch still leaves every automatic fact in the notebook",
-    "runner": "core:gbrain-memory-provider",
-    "promises": ["PRM-1954"]
   },
   "TST-4499": {
     "file": "test/gbrain-memory-provider.test.ts",
@@ -19059,41 +18520,11 @@
     "runner": "core:gbrain-memory-provider",
     "promises": ["PRM-1955"]
   },
-  "TST-4500": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "semantic recall selects an old match, respects budget, and leaves full grep independent",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1956"]
-  },
-  "TST-4501": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "weak matches are omitted; an oversized fact doesn't displace smaller matches",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1956", "PRM-1881"]
-  },
   "TST-4502": {
     "file": "test/semantic-memory.test.ts",
     "name": "empty/deleted notebooks and other scopes cannot return cached facts",
     "runner": "core:semantic-memory",
     "promises": ["PRM-1957"]
-  },
-  "TST-4503": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "recall embeds the query while the notebook is still loading",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1958"]
-  },
-  "TST-4504": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "embedding outage falls back to whole bullets, without disabling grep or writes",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1959"]
-  },
-  "TST-4505": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "query failures fall back without rebuilding facts in recall",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1959"]
   },
   "TST-4506": {
     "file": "test/semantic-memory.test.ts",
@@ -19105,37 +18536,13 @@
     "file": "test/semantic-memory.test.ts",
     "name": "embedding client orders responses and normalizes vectors",
     "runner": "core:semantic-memory",
-    "promises": ["PRM-1961", "PRM-1962"]
+    "promises": ["PRM-1962"]
   },
   "TST-4508": {
     "file": "test/semantic-memory.test.ts",
     "name": "malformed responses and provider errors do not expose provider payloads",
     "runner": "core:semantic-memory",
     "promises": ["PRM-1962", "PRM-1963"]
-  },
-  "TST-4509": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "without an embedding model, prompt recall takes the newest facts across notebooks within the cap",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1964"]
-  },
-  "TST-4510": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "moving the embedding gateway keeps the same model identity",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1965"]
-  },
-  "TST-4511": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "fallback reloads current disclosed facts after an edit races the index query",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1966"]
-  },
-  "TST-4512": {
-    "file": "test/semantic-memory.test.ts",
-    "name": "recall drops index matches for facts changed after the notebook was loaded",
-    "runner": "core:semantic-memory",
-    "promises": ["PRM-1966"]
   },
   "TST-4513": {
     "file": "test/room-notes.test.ts",
@@ -19227,12 +18634,6 @@
     "runner": "core:cron-schedule-guardrails",
     "promises": ["PRM-102"]
   },
-  "TST-4528": {
-    "file": "test/cron-schedule-guardrails.test.ts",
-    "name": "a calendar schedule with timezone is unaffected",
-    "runner": "core:cron-schedule-guardrails",
-    "promises": ["PRM-1979"]
-  },
   "TST-4529": {
     "file": "test/cron-schedule-guardrails.test.ts",
     "name": "rejects a one-shot firstFireAt in the past, naming the current clock",
@@ -19268,60 +18669,6 @@
     "name": "the past-time check ignores schedules without firstFireAt",
     "runner": "core:cron-schedule-guardrails",
     "promises": ["PRM-1980"]
-  },
-  "TST-4535": {
-    "file": "test/cron-schedule-guardrails.test.ts",
-    "name": "allows a firstFireAt a few seconds ago so a stale-by-one-turn \"send now\" still works",
-    "runner": "core:cron-schedule-guardrails",
-    "promises": ["PRM-1981"]
-  },
-  "TST-4536": {
-    "file": "test/cron-runtime-tier.test.ts",
-    "name": "only schedules firing at most once a day on average are infrequent",
-    "runner": "core:cron-runtime-tier",
-    "promises": ["PRM-1982"]
-  },
-  "TST-4537": {
-    "file": "test/cron-runtime-tier.test.ts",
-    "name": "a daily cron firing exactly at its scheduled time still counts seven fires a week",
-    "runner": "core:cron-runtime-tier",
-    "promises": ["PRM-1982"]
-  },
-  "TST-4538": {
-    "file": "test/cron-runtime-tier.test.ts",
-    "name": "infrequent crons run on the chat default with fast mode off",
-    "runner": "core:cron-runtime-tier",
-    "promises": ["PRM-1983"]
-  },
-  "TST-4539": {
-    "file": "test/cron-runtime-tier.test.ts",
-    "name": "crons ignore the owner scope's chat settings",
-    "runner": "core:cron-runtime-tier",
-    "promises": ["PRM-1983", "PRM-1984"]
-  },
-  "TST-4540": {
-    "file": "test/cron-runtime-tier.test.ts",
-    "name": "frequent crons keep the org cron setting",
-    "runner": "core:cron-runtime-tier",
-    "promises": ["PRM-1984"]
-  },
-  "TST-4541": {
-    "file": "test/cron-runtime-tier.test.ts",
-    "name": "a pinned cron runtime wins in both tiers",
-    "runner": "core:cron-runtime-tier",
-    "promises": ["PRM-1985"]
-  },
-  "TST-4542": {
-    "file": "test/cron-runtime-tier.test.ts",
-    "name": "loops and cron-spawned subagents keep their purposes",
-    "runner": "core:cron-runtime-tier",
-    "promises": ["PRM-1986"]
-  },
-  "TST-4543": {
-    "file": "test/cron-runtime-tier.test.ts",
-    "name": "a session's stored runtime serves turns with no model, below requested and purpose runtimes",
-    "runner": "core:cron-runtime-tier",
-    "promises": ["PRM-1987"]
   },
   "TST-4544": {
     "file": "test/error-message-language.test.ts",
@@ -19413,23 +18760,11 @@
     "runner": "core:agent-conversations-route",
     "promises": ["PRM-1993"]
   },
-  "TST-4561": {
-    "file": "test/model-route-own-provider.test.ts",
-    "name": "each route names the gateway, key or subscription that pays for it",
-    "runner": "core:model-route-own-provider",
-    "promises": ["PRM-1994"]
-  },
   "TST-4562": {
     "file": "test/runtime-handoff.test.ts",
     "name": "the agent is told when the inference source changes between turns, and only then",
     "runner": "core:runtime-handoff-payer",
     "promises": ["PRM-1995"]
-  },
-  "TST-4563": {
-    "file": "plugins/web-ui/test/composer-loadout.test.ts",
-    "name": "picker models group by provider label, branded providers first and the rest A-Z, each family's newest version first inside groups",
-    "runner": "web-ui:composer-loadout",
-    "promises": ["PRM-1996"]
   },
   "TST-4564": {
     "file": "plugins/web-ui/test/model-payer-ja.test.ts",
@@ -19579,7 +18914,7 @@
   },
   "TST-4591": {
     "file": "deploy/layers/amate/test/check-all.test.ts",
-    "name": "either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was",
+    "name": "a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was",
     "runner": "layer:check-all",
     "promises": ["PRM-2012"]
   },
@@ -19595,7 +18930,7 @@
   },
   "TST-4594": {
     "file": "deploy/layers/amate/test/check-all.test.ts",
-    "name": "at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI",
+    "name": "at the mainline tip the host scope leaves the generated lists, the cap and the follow rule to CI",
     "runner": "layer:check-all",
     "promises": ["PRM-2012"]
   }

@@ -329,7 +329,7 @@ preflight は**いま自分がどちらに居るかを判定して、そこで�
    7 覧に無い面（新しい経路・画面・設定・表）は、先に `six-lists/base.json` に行を足す。
    **Check each promise clause by clause before review.** For every promise added or reworded, write a table with one row per clause: the clause, the test and the assertion that turns red when only that clause is false, and the other promises of the same requirement that speak of the same thing. A clause with no assertion is cut from the promise or gets a test. A clause that another promise contradicts is settled before the PR. Words such as "all", "only", "always", "at once" and "each" are clauses of their own, and so is a condition the code checks that the sentence leaves out. Put the clauses that no assertion holds, and why, in the PR's Limits.
    The PR text says in one line how red was seen before the code changed, or that no code changed.
-   **Commit before step 7.** `gate.sh` there runs `check-all.sh`, which rewrites the generated lists, checks the caps on tests without a promise and that changed code took its promise along, and runs all of the layer's and the web app's tests. When `generated` is red, commit what it rewrote and run step 7 again.
+   **Commit before step 7.** `gate.sh` there runs `check-all.sh`, which rewrites the generated lists, checks the cap on AMATE's tests without a promise and that changed code took its promise along, and runs all of the layer's and the web app's tests. When `generated` is red, commit what it rewrote and run step 7 again.
    公開サイトのホーム（`site/ja/index.md` と `site/en/index.md`）を段 5 の機能の一覧と突き合わせ、利用者に見える新しい機能を載せる。
    公開の文書を出し直すかは、公開なので利用者に聞く。
 
