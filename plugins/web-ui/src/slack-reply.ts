@@ -1,7 +1,7 @@
 import type { Attachment } from "@earendil-works/pi-web-ui";
 import { LitElement, html, nothing } from "lit";
 import { type CoreAttachment } from "./core-bridge";
-import { api, withBase } from "./core-fetch";
+import { api, webFetch, withBase } from "./core-fetch";
 import { embeddedComposer } from "./embedded-composer";
 import type { MentionRow } from "./emoji-completion";
 import { serverText, t } from "./i18n.ts";
@@ -125,7 +125,7 @@ export class SlackReply extends LitElement {
     this.error = "";
   }
   private request(action: string, body: object = { sessionId: this.sessionId }): Promise<Response> {
-    return fetch(withBase(`/api/composio/slack/${action}`), {
+    return webFetch(withBase(`/api/composio/slack/${action}`), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),

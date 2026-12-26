@@ -24,7 +24,10 @@ const QUERY: Record<string, string> = {
 };
 
 const HANDLER_REFUSALS: Record<string, unknown> = {
-  "/api/sessions/:id/swarm": { error: "session access denied" },
+  "/api/sessions/:id/swarm": {
+    error: "session access denied",
+    message: "This conversation doesn't exist, or you can't open it.",
+  },
   ...Object.fromEntries(
     ["/api/composio/callback", "/api/composio/toolkits", "/api/composio/connections"].map((path) => [
       path,
@@ -223,7 +226,10 @@ test("the public front door hands every browser request to core in-process", asy
   assert.equal(crons.status, 200);
   assert.deepEqual(Object.keys((await crons.json()) as object).sort(), ["crons", "visible"]);
   const unknown = await read(`${publicWebUrl}/api/not-a-route`);
-  assert.deepEqual([unknown.status, await unknown.json()], [404, { error: "not found" }]);
+  assert.deepEqual(
+    [unknown.status, await unknown.json()],
+    [404, { error: "not_found", message: "Not found, or you don't have access to it." }],
+  );
   const sharePath = "/share/external/33333333-3333-4333-8333-333333333333";
   const [share, direct] = await Promise.all([
     fetch(`${publicWebUrl}${sharePath}`),
@@ -231,12 +237,18 @@ test("the public front door hands every browser request to core in-process", asy
   ]);
   assert.deepEqual([share.status, await share.text()], [direct.status, await direct.text()]);
   const asset = await fetch(`${publicWebUrl}/assets/app.js`);
-  assert.deepEqual([asset.status, await asset.json()], [404, { error: "not_found" }]);
+  assert.deepEqual(
+    [asset.status, await asset.json()],
+    [404, { error: "not_found", message: "Not found, or you don't have access to it." }],
+  );
   const internalShare = await fetch(`${publicWebUrl}/share/internal/33333333-3333-4333-8333-333333333333`);
   assert.equal(internalShare.status, 401);
   assert.equal((await read(`${publicWebUrl}/v1/sessions`)).status, 404);
   const stream = await read(`${publicWebUrl}/api/runs/missing/events`);
-  assert.deepEqual([stream.status, await stream.json()], [404, { error: "not_found" }]);
+  assert.deepEqual(
+    [stream.status, await stream.json()],
+    [404, { error: "not_found", message: "Not found, or you don't have access to it." }],
+  );
   const write = (method: string, path: string, body = "{}") =>
     fetch(`${publicWebUrl}${path}`, {
       method,

@@ -4619,6 +4619,17 @@
     - PRM-1519 日本語の会社では、メールの見張りの許可のお願いが日本語で出る（AMATE）—— 変異 1 本、升 GRD-3
       - 検査 TST-3737 `test/watch-approval-ja.test.ts`
       - 検査 TST-3738 `test/watch-approval-ja.test.ts` `the approval card for a mail watch is written in the deployment's language`
+    - PRM-1988 本体と Web の入口が、共通の JSON の返し口から、辞書にあるエラーの記号だけで求めを断るとき、答えには人が読む文も付く。求めが日本語を頼めば日本語、英語を頼むか言語を言わなければ英語になる。断る側が自分で英語で書いた文も、日本語を頼まれ、本体に訳があれば日本語で返り、訳が無ければ書いたまま返る（AMATE）—— 変異 6 本、升 GRD-3
+      - 検査 TST-4544 `test/error-message-language.test.ts`
+      - 検査 TST-4545 `test/error-message-language.test.ts` `a refusal that carries only a code answers with a sentence in the language the request asks for`
+      - 検査 TST-4546 `test/error-message-language.test.ts` `a refusal whose route wrote an English message answers in Japanese when the request asks for it`
+      - 検査 TST-4554 `test/browser-api-aliases.test.ts` `the public front door hands every browser request to core in-process`
+      - 検査 TST-4555 `test/error-message-language.test.ts` `a message without a translation keeps the names the caller sent, whatever the product is called`
+    - PRM-1989 本体のソースが、共通の JSON の返し口を呼ぶその場に、文を添えずに直に書いたエラーの記号には、辞書に文がある。辞書の文には、どれも日本語の訳がある（AMATE）—— 変異 2 本、升 GRD-3
+      - 検査 TST-4547 `test/error-message-coverage.test.ts`
+      - 検査 TST-4548 `test/error-message-coverage.test.ts` `the walk reaches the error codes src sends, so the gate below cannot pass by seeing none`
+      - 検査 TST-4549 `test/error-message-coverage.test.ts` `an error code sent without a message has a sentence in the error-message dictionary`
+      - 検査 TST-4550 `test/error-message-coverage.test.ts` `every sentence in the error-message dictionary has a Japanese translation`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-15 Web の画面は日本語**（AMATE）
     - PRM-33 読む人に見える文面は `t()` を通り、下限を下げるのは理由を述べたときだけである（AMATE）—— 変異 2 本、升 GRD-3
@@ -4665,6 +4676,10 @@
       - 検査 TST-3731 `plugins/web-ui/test/calendar-app-ja.test.ts` `the calendar app speaks Japanese when its frame is Japanese, dates and guest counts included`
       - 検査 TST-3732 `plugins/web-ui/test/calendar-app-en.test.ts` `the calendar app speaks English when its frame is English`
       - 検査 TST-3733 `plugins/web-ui/test/todos-app-ja.test.ts` `the to-dos app speaks Japanese when its frame is Japanese`
+    - PRM-1990 Web の画面が共通の送り口から送る求めは、ブラウザの設定が違っていても、その人が画面で選んだ言語を頼む。選んでいなければブラウザの言語を頼む。呼び出す側が自分で言語を名指ししていれば、それをそのまま送る（AMATE）—— 変異 3 本、升 GRD-3
+      - 検査 TST-4551 `plugins/web-ui/test/web-fetch-language.test.ts`
+      - 検査 TST-4552 `plugins/web-ui/test/web-fetch-language.test.ts` `a request carries the language the person chose in the web UI, not the browser's`
+      - 検査 TST-4553 `plugins/web-ui/test/web-fetch-language.test.ts` `a caller that names a language keeps it, and a Request keeps its own headers`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-16 管理画面は日本語**（AMATE）
     - PRM-24 管理者が書くすべての状態行は翻訳されている（AMATE）—— 変異 1 本、升 GRD-3

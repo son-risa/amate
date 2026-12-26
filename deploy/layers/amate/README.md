@@ -680,6 +680,9 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | Docker では、環境の DATABASE_URL が空白でも、.env に書いた住所の代わりにはならない。箱には .env の住所が渡り、手元の Postgres は起こさない。どちらも空白なら、手元の Postgres を起こす。空白の住所が箱に渡ることは無い | `cli/test/docker-secrets.test.ts` | docker-blank-database-wins |
 | 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない | `cli/test/fly-secrets.test.ts` | fly-missing-secret-made-up |
 | 開発用のサインインの省略を入れているとき、サインインの頁からのサインインは、開発用の人の番号と来た所の住所を付けて、省略した物として監査の記録へ送られる | `plugins/portal/test/local-auth-bypass.test.ts` | bypass-sign-in-unlabelled |
+| 本体と Web の入口が、共通の JSON の返し口から、辞書にあるエラーの記号だけで求めを断るとき、答えには人が読む文も付く。求めが日本語を頼めば日本語、英語を頼むか言語を言わなければ英語になる。断る側が自分で英語で書いた文も、日本語を頼まれ、本体に訳があれば日本語で返り、訳が無ければ書いたまま返る | `test/error-message-language.test.ts` | refusal-code-alone, refusal-always-english, refusal-japanese-unasked, written-refusal-untranslated, web-entrance-code-alone, written-refusal-renamed |
+| 本体のソースが、共通の JSON の返し口を呼ぶその場に、文を添えずに直に書いたエラーの記号には、辞書に文がある。辞書の文には、どれも日本語の訳がある | `test/error-message-coverage.test.ts` | sent-code-without-sentence, dictionary-sentence-untranslated |
+| Web の画面が共通の送り口から送る求めは、ブラウザの設定が違っていても、その人が画面で選んだ言語を頼む。選んでいなければブラウザの言語を頼む。呼び出す側が自分で言語を名指ししていれば、それをそのまま送る | `plugins/web-ui/test/web-fetch-language.test.ts` | web-request-without-language, web-request-browser-language, web-request-named-language-lost |
 
 ## Tests no promise names
 

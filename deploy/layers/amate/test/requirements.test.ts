@@ -284,6 +284,14 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "test/deployment-live-smoke-routes.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
+  "test/runtime-config-person-authority.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
+  "test/ui-canvas.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
+  "test/voice-routes.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's. No test an upstream promise names changes",
   "cli/test/docker-secrets.test.ts":
     "The fork gives the first test an environment value of spaces for an optional secret, which rewords the assertion on it, and makes the check on a plugin without core access read the command that starts it, not the one that removes an old copy; both replaced lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES. It also adds one test on a blank DATABASE_URL (PRM-1582)",
   "cli/test/fly-secrets.test.ts":
@@ -401,7 +409,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/agent-conversations-route.test.ts":
     "fork が、署名のある印なしの求めに会話の一覧が 401 で断ることを確かめる試験を同じ file の末尾に足し、import に signRequest の 1 行を足す。PRM-523 が名指す上流の試験は書き換えない",
   "test/suggested-activities-route.test.ts":
-    "fork が、署名した本人と違う人のおすすめを消す求めが 403 で何も消さないことを確かめる試験を同じ file の末尾に足す。PRM-510 が名指す上流の試験は書き換えない",
+    "fork が、署名した本人と違う人のおすすめを消す求めが 403 で何も消さないことを確かめる試験を同じ file の末尾に足す。PRM-510 が名指す上流の試験は、fork の API が記号だけのエラーに人が読む文を添えるので、断りの本文の期待 2 か所に `message` が増える行だけを書き換え、UPSTREAM_LINES_THE_FORK_REPLACES に挙げる",
   "test/swarm-api.test.ts":
     "fork が、会話を見られなくなった人の群れの読みと capability の無い群れの読みが 403 で断られることを確かめる試験を同じ file の末尾に足す。PRM-548 が名指す上流の試験は書き換えない",
   "plugins/portal/test/proxy-errors.test.ts":
@@ -562,6 +570,23 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "test/deployment-live-smoke-routes.test.ts": {
+    '    assert.deepEqual(await refused.json(), { error: "deployment_smoke_superseded" });':
+      "    assert.deepEqual(await refused.json(), {",
+  },
+  "test/runtime-config-person-authority.test.ts": {
+    '    assert.deepEqual(await res.json(), { error: "authority_required" });':
+      "    assert.deepEqual(await res.json(), {",
+  },
+  "test/suggested-activities-route.test.ts": {
+    '    result: { error: "not_found" },':
+      '    result: { error: "not_found", message: "Not found, or you don\'t have access to it." },',
+    '    result: { error: "forbidden" },': "    result: {",
+  },
+  "test/ui-canvas.test.ts": {
+    '    assert.deepEqual([stale.status, await body(stale)], [409, { error: "stale_revision" }]);':
+      "    assert.deepEqual(",
+  },
   "test/refusal-admin-link-integration.test.ts": {
     '  const note = refusalNote(got!.result!, "channel");':
       '  const note = refusalNote(got!.result!, "channel", translator("en"));',

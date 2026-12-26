@@ -375,7 +375,10 @@ test("a group cannot watch a member's Gmail, not even through that member's stan
     [setup, group],
   ] as const) {
     const refused = await call(body, scope);
-    assert.deepEqual([refused.status, await refused.json()], [403, { error: "wrong_watch_scope" }]);
+    assert.deepEqual(
+      [refused.status, await refused.json()],
+      [403, { error: "wrong_watch_scope", message: "This watch can't be set up here." }],
+    );
   }
   assert.deepEqual([await b.watchers.list(owner), await b.watchers.list(owner, scopeId)], [[], []]);
 });

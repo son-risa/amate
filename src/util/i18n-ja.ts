@@ -423,4 +423,207 @@ export const ja: Record<string, string> = {
     "{route} の手元の確認だけを一時停止する（アプリのトリガーは有効なままです）",
   "Allow registration and renewal (may replace an existing feed) for {route}":
     "{route} の登録と更新を許可する（既存のフィードを置き換えることがあります）",
+  "We couldn't tell who sent this request. Sign in again and retry.":
+    "この要求を送った人がわかりません。ログインし直してから、もう一度お試しください。",
+  "Only an agent can use this. It isn't available from your browser.":
+    "これはエージェントだけが使えます。ブラウザからは使えません。",
+  "This is archived. Restore it before changing it.": "これはアーカイブされています。変更する前に元に戻してください。",
+  "This sign-in confirmation was already used. Start signing in again.":
+    "このログインの確認はすでに使われています。最初からログインし直してください。",
+  "The attachments are too large to share. Remove some and try again.":
+    "添付ファイルが大きすぎて共有できません。いくつか外してから、もう一度お試しください。",
+  "This step needs a person's own authority. Ask that person to do it.":
+    "この操作には本人の権限が必要です。本人に操作を頼んでください。",
+  "Background work can't be controlled on this server. Try again later.":
+    "このサーバではバックグラウンドの作業を操作できません。しばらくしてから、もう一度お試しください。",
+  "The request isn't in the expected form. Reload the page and try again.":
+    "要求の形が正しくありません。ページを読み込み直してから、もう一度お試しください。",
+  "That app name is invalid. Choose an app from the list.":
+    "アプリの名前が正しくありません。一覧からアプリを選んでください。",
+  "Sign in from your browser to continue.": "続けるには、ブラウザでログインしてください。",
+  "You need to sign in to do this. Sign in and try again.":
+    "この操作にはログインが必要です。ログインしてから、もう一度お試しください。",
+  "The chat for this item couldn't be opened. Try again later.":
+    "この項目のチャットを開けませんでした。しばらくしてから、もう一度お試しください。",
+  "Connected apps aren't set up on this deployment. Ask an administrator.":
+    "この環境では接続アプリが設定されていません。管理者に問い合わせてください。",
+  "This connection isn't authorized for you. Reconnect the app and try again.":
+    "この接続はあなたに許可されていません。アプリを接続し直してから、もう一度お試しください。",
+  "That connection no longer exists. Reload to see your current connections.":
+    "その接続はもうありません。読み込み直して、いまの接続を確かめてください。",
+  "The credential for this connection isn't available. Reconnect it in Settings.":
+    "この接続の資格情報を使えません。設定で接続し直してください。",
+  "This decision is already being processed. Wait a moment and reload.":
+    "この判断は処理中です。少し待ってから読み込み直してください。",
+  "This deployment check already ran. Start a new check.":
+    "この公開の確認はすでに実行されています。新しい確認を始めてください。",
+  "A deployment check is already running. Wait for it to finish.": "公開の確認を実行中です。終わるまでお待ちください。",
+  "A newer deployment check replaced this one. Follow the newer check.":
+    "より新しい公開の確認に置き換えられました。新しい方の確認を見てください。",
+  "Deployment checks aren't available on this server.": "このサーバでは公開の確認を使えません。",
+  "This model doesn't support that reasoning effort. Choose another level.":
+    "このモデルはその推論の度合いに対応していません。別の度合いを選んでください。",
+  "No speech was heard in the recording. Record again.": "録音から声を聞き取れませんでした。もう一度録音してください。",
+  "This conversation has nothing to share yet.": "この会話には、まだ共有する内容がありません。",
+  "The fast mode setting is invalid. Turn it on or off.":
+    "高速モードの指定が正しくありません。オンかオフにしてください。",
+  "This feature is turned off. Ask an administrator to turn it on.":
+    "この機能は無効です。管理者に有効にするよう頼んでください。",
+  "You don't have permission to do this. Ask an administrator if you need access.":
+    "この操作は許可されていません。必要なら管理者に問い合わせてください。",
+  "This can only be done in your own direct messages.": "これは自分の DM の中でだけできます。",
+  "This account is deactivated. Ask an administrator to reactivate it.":
+    "このアカウントは無効になっています。管理者に有効にし直すよう頼んでください。",
+  "This Slack workspace is already connected to another organization.":
+    "この Slack ワークスペースは、すでに別の組織につながっています。",
+  "This Slack installation belongs to another organization. Start the installation again.":
+    "この Slack のインストールは別の組織のものです。インストールを最初からやり直してください。",
+  "That account choice is invalid. Choose one of your accounts again.":
+    "アカウントの指定が正しくありません。自分のアカウントから選び直してください。",
+  "The sign-in confirmation is invalid. Start signing in again.":
+    "ログインの確認が正しくありません。最初からログインし直してください。",
+  "An attachment couldn't be found. Attach the file again.": "添付ファイルが見つかりません。もう一度添付してください。",
+  "The sharing audience is invalid. Choose who to share with again.":
+    "共有の相手が正しくありません。共有する相手を選び直してください。",
+  "The request body must be a JSON object.": "要求の本文は JSON のオブジェクトでなければなりません。",
+  "The return address is invalid. Start again from the app.":
+    "戻り先が正しくありません。アプリから最初からやり直してください。",
+  "The deployment check request is invalid.": "公開の確認の要求が正しくありません。",
+  "The email address is invalid. Check it and try again.":
+    "メールアドレスが正しくありません。確かめてから、もう一度お試しください。",
+  "The Slack installation is invalid. Start the installation again.":
+    "Slack のインストールが正しくありません。インストールを最初からやり直してください。",
+  "This invitation is invalid. Ask for a new invitation.": "この招待は正しくありません。新しい招待を頼んでください。",
+  "The requested lifetime is invalid.": "有効期間の指定が正しくありません。",
+  "The message is invalid. Write it again and send.": "メッセージが正しくありません。書き直してから送ってください。",
+  "The call couldn't start because its connection offer was invalid. Try calling again.":
+    "接続の申し出が正しくないため、通話を始められませんでした。もう一度かけ直してください。",
+  "The request body is invalid.": "要求の本文が正しくありません。",
+  "The search is invalid. Change the search and try again.":
+    "検索の指定が正しくありません。検索を変えてから、もう一度お試しください。",
+  "The return from sign-in is missing its state. Start connecting again.":
+    "ログインからの戻りに状態が欠けています。接続を最初からやり直してください。",
+  "That return address isn't allowed. Start again from the app.":
+    "この戻り先は許可されていません。アプリから最初からやり直してください。",
+  "The session in this request is invalid. Reload and try again.":
+    "要求のセッションが正しくありません。読み込み直してから、もう一度お試しください。",
+  "The request signature is invalid.": "要求の署名が正しくありません。",
+  "The setup step is invalid.": "設定の段階の指定が正しくありません。",
+  "The token is invalid or expired. Get a new one and try again.":
+    "トークンが正しくないか、期限切れです。新しいものを取ってから、もう一度お試しください。",
+  "That app is invalid. Choose an app from the list.": "そのアプリは正しくありません。一覧からアプリを選んでください。",
+  "That voice isn't available. Choose another voice.": "その声は使えません。別の声を選んでください。",
+  "This invitation was revoked. Ask for a new invitation.":
+    "この招待は取り消されています。新しい招待を頼んでください。",
+  "This invitation was already used. Sign in or ask for a new invitation.":
+    "この招待はすでに使われています。ログインするか、新しい招待を頼んでください。",
+  "This model isn't enabled. Choose another model or ask an administrator.":
+    "このモデルは有効になっていません。別のモデルを選ぶか、管理者に問い合わせてください。",
+  "This model isn't supported here. Choose another model.":
+    "ここではこのモデルに対応していません。別のモデルを選んでください。",
+  "This file can't be shown because it isn't an HTML page.":
+    "このファイルは HTML のページではないため、表示できません。",
+  "This isn't set up on this deployment. Ask an administrator.":
+    "この環境では設定されていません。管理者に問い合わせてください。",
+  "This conversation is a regular chat and can't become an off-the-record chat.":
+    "この会話は通常のチャットのため、履歴に残らないチャットにはできません。",
+  "This Slack identity is connected to another QM account. Ask your administrator for help.":
+    "この Slack のアカウントは、別の QM のアカウントに接続されています。管理者に相談してください。",
+  "Ando couldn't be read just now. It will be tried again.": "いま Ando を読めませんでした。もう一度試します。",
+  "Your Slack identity already has connected services. Ask your administrator to combine these accounts so those connections are preserved.":
+    "この Slack のアカウントには、すでに接続済みのサービスがあります。接続を残したままアカウントをまとめるよう、管理者に頼んでください。",
+  "This server can't watch that Gmail account. Ask your administrator to set up Gmail notifications.":
+    "このサーバでは、その Gmail アカウントを見張れません。管理者に Gmail の通知の設定を頼んでください。",
+  "An account is inactive. Ask your administrator for help.":
+    "アカウントが無効になっています。管理者に相談してください。",
+  "The list can't continue from there. Reload it from the start.":
+    "一覧の続きをそこから読めません。初めから読み込み直してください。",
+  "That filter isn't available. Choose one from the list.": "その絞り込みは使えません。一覧から選んでください。",
+  "The request body isn't valid JSON.": "要求の本文が正しい JSON ではありません。",
+  "That selection isn't valid. Reload the page and choose again.":
+    "その選び方は正しくありません。ページを読み込み直してから、もう一度選んでください。",
+  "QM could not check your Slack account just now. Try again in a moment.":
+    "QM はいま Slack アカウントを確かめられませんでした。少し待ってからもう一度試してください。",
+  "QM could not find your company Slack membership. Message the bot and try again, or ask your administrator for help.":
+    "QM が会社の Slack のメンバーであることを確かめられませんでした。ボットにメッセージを送ってからもう一度試すか、管理者に相談してください。",
+  "The message couldn't be saved. Send it again.": "メッセージを保存できませんでした。もう一度送ってください。",
+  "Connect your personal Slack account, not a bot account.":
+    "ボットのアカウントではなく、自分の Slack アカウントを接続してください。",
+  "These accounts need an administrator's help to connect. Your existing data has not been moved.":
+    "これらのアカウントを接続するには、管理者の手助けが必要です。いまのデータは移していません。",
+  "This server has no account for the address that sent this.":
+    "このサーバには、送り元の宛先に当たるアカウントがありません。",
+  "Slack access is authorized. Ask an administrator to finish installing the company bot, then check the connection again.":
+    "Slack へのアクセスは許可されました。管理者に会社のボットのインストールを済ませてもらい、もう一度接続を確かめてください。",
+  "Connect the Slack workspace where your company uses QM.":
+    "会社で QM を使っている Slack ワークスペースに接続してください。",
+  "Not found, or you don't have access to it.": "見つからないか、見る権限がありません。",
+  "This conversation isn't in Slack, so you can't reply in Slack.":
+    "この会話は Slack のものではないため、Slack で返信できません。",
+  "This isn't supported here.": "ここでは対応していません。",
+  "The call couldn't start because its connection offer was too large. Try calling again.":
+    "接続の申し出が大きすぎるため、通話を始められませんでした。もう一度かけ直してください。",
+  "What you sent is too large. Send something smaller.": "送った内容が大きすぎます。小さくしてから送ってください。",
+  "This conversation is too large to share.": "この会話は大きすぎて共有できません。",
+  "The Slack app isn't ready yet. Finish setting it up and try again.":
+    "Slack のアプリはまだ準備ができていません。設定を終えてから、もう一度お試しください。",
+  "Slack events aren't accepted on this server.": "このサーバでは Slack のイベントを受け付けていません。",
+  "Slack isn't ready yet. Try again in a moment.":
+    "Slack はまだ準備ができていません。少ししてから、もう一度お試しください。",
+  "Slack couldn't be reached to check the connection. Try again later.":
+    "Slack に届かず、接続を確かめられませんでした。しばらくしてから、もう一度お試しください。",
+  "The directory changed while it was being read. Try again.":
+    "読み取りの間に名簿が変わりました。もう一度お試しください。",
+  "Someone else changed this first. Reload and make your change again.":
+    "先にほかの変更がありました。読み込み直してから、もう一度変更してください。",
+  "The status couldn't be checked. Try again later.":
+    "状態を確かめられませんでした。しばらくしてから、もう一度お試しください。",
+  "This tool isn't authorized. Connect the app that provides it.":
+    "このツールは許可されていません。ツールを提供するアプリを接続してください。",
+  "You need to sign in. Sign in and try again.": "ログインが必要です。ログインしてから、もう一度お試しください。",
+  "This isn't available right now. Try again later.": "いまは使えません。しばらくしてから、もう一度お試しください。",
+  "Connected apps can only be used where everyone is in your organization.":
+    "接続アプリは、全員が組織の一員である場でだけ使えます。",
+  "This audio format isn't supported. Record again in a supported format.":
+    "この音声の形式には対応していません。対応する形式で録音し直してください。",
+  "A connected service returned an error. Try again later.":
+    "接続先のサービスがエラーを返しました。しばらくしてから、もう一度お試しください。",
+  "A connected service couldn't be reached. Try again later.":
+    "接続先のサービスに届きませんでした。しばらくしてから、もう一度お試しください。",
+  "Voice isn't turned on for this account.": "このアカウントでは音声が有効になっていません。",
+  "This event came from a different Slack workspace than the one installed.":
+    "このイベントは、インストールしたのとは別の Slack ワークスペースから来ました。",
+  "Someone else is editing this right now. Try again after they finish.":
+    "いまほかの人が編集しています。終わってから、もう一度お試しください。",
+  "This step needs a person's own authority, and this turn carries none: it is a bot's work, it has an external audience, or it is a conversation's own task.":
+    "この操作には本人の権限が要りますが、このターンにはありません: ボットの仕事か、外部の人がいる場か、会話自身のタスクです。",
+  "Check who will be able to read this chat before you add them.":
+    "追加する前に、このチャットを読める人の範囲を確かめてください。",
+  "The notification couldn't be read. Check how it is sent.":
+    "通知の内容を読み取れませんでした。送り方を確かめてください。",
+  "Your private connections can't be used here.": "ここでは、あなたの非公開の接続を使えません。",
+  "This watch can't be set up here.": "ここでは、この見張りを設定できません。",
+  "This request may not use the browser agent's model. Start a new turn.":
+    "この要求では、ブラウザ操作のモデルを使えません。新しい依頼から始めてください。",
+  "The browser agent is turned off by your organization's security setting.":
+    "組織のセキュリティ設定により、ブラウザ操作は無効になっています。",
+  "The browser agent sent a request that couldn't be read. Try again.":
+    "ブラウザ操作の要求を読み取れませんでした。もう一度お試しください。",
+  "Reconnect your selected AI account in Settings, then start a new turn.":
+    "設定で、選んだ AI アカウントを接続し直してから、新しい依頼を始めてください。",
+  "Claude subscription access does not support the browser agent. Choose company access, ChatGPT, or a Claude API key in Settings.":
+    "Claude のサブスクリプションでは、ブラウザ操作を使えません。設定で、会社の接続、ChatGPT、Claude の API キーのどれかを選んでください。",
+  "The AI usage budget is used up. Try again later.":
+    "AI の利用枠を使い切りました。しばらくしてから、もう一度お試しください。",
+  "Personas aren't available on this server.": "このサーバではペルソナを使えません。",
+  "Send either access or chatBot, not both.": "access と chatBot は、どちらか一方だけを送ってください。",
+  "The request doesn't say who is viewing.": "だれが見ているかが、要求に書かれていません。",
+  "Swarms are turned off on this server.": "このサーバではエージェントの群れは無効です。",
+  "This conversation doesn't exist, or you can't open it.": "この会話は、見つからないか、開く権限がありません。",
+  "This can only be done from inside a conversation.": "これは会話の中からだけできます。",
+  "Your organization requires a personal AI account.": "この組織では、個人の AI アカウントが必要です。",
+  "Connect an AI account first.": "先に AI アカウントを接続してください。",
+  "Connect this AI account first.": "先にこの AI アカウントを接続してください。",
+  "The message is empty. Write something or attach a file.":
+    "メッセージが空です。何か書くか、ファイルを添付してください。",
 };

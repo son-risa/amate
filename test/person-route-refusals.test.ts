@@ -295,7 +295,10 @@ test("the Composio identity answers only the signed-in person's own ids and refu
   await h.built.identity.deactivate("dave");
   assert.deepEqual(await h.person("dave", "GET", "/v1/composio/identity"), {
     status: 403,
-    json: { error: "forbidden" },
+    json: {
+      error: "forbidden",
+      message: "You don't have permission to do this. Ask an administrator if you need access.",
+    },
   });
   const own = composioUserId(orgId(), "alice");
   assert.deepEqual(await h.person("alice", "GET", "/v1/composio/identity?principalId=bob"), {
@@ -413,7 +416,7 @@ test("the upload client is handed to any signed-in person and refused to a perso
   await h.built.identity.deactivate("dave");
   assert.deepEqual(await h.person("dave", "GET", "/v1/files/upload-client?viewer=dave"), {
     status: 401,
-    json: { error: "actor_required" },
+    json: { error: "actor_required", message: "We couldn't tell who sent this request. Sign in again and retry." },
   });
   const client = await h.person("bob", "GET", "/v1/files/upload-client?viewer=bob");
   assert.equal(client.status, 200);
@@ -425,7 +428,7 @@ test("a person who did not start an upload gets not found for its part URL, and 
   const h = await harness(t, { fileUploads: f.uploads });
   assert.deepEqual(await h.person("bob", "POST", `/v1/files/uploads/${f.upload.id}/parts/1`, { principalId: "bob" }), {
     status: 404,
-    json: { error: "not_found" },
+    json: { error: "not_found", message: "Not found, or you don't have access to it." },
   });
   assert.deepEqual(f.signed, []);
   assert.deepEqual(

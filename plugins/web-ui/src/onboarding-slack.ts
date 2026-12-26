@@ -1,3 +1,4 @@
+import { webFetch } from "./core-fetch.ts";
 import { openDesktopBrowser } from "../../chassis/src/desktop-browser";
 import "./slack-account.css";
 import { LitElement, html, nothing } from "lit";
@@ -60,7 +61,7 @@ export class OnboardingSlack extends LitElement {
     this.request = controller;
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(INSTALLATION_API, {
+      const response = await webFetch(INSTALLATION_API, {
         signal: controller.signal,
         credentials: "same-origin",
         redirect: "error",
@@ -126,7 +127,7 @@ export class OnboardingSlack extends LitElement {
     this.error = "";
     let failure = t("Could not start Slack installation. Please try again.");
     try {
-      const response = await fetch(`${INSTALLATION_API}/start`, {
+      const response = await webFetch(`${INSTALLATION_API}/start`, {
         method: "POST",
         credentials: "same-origin",
         redirect: "error",

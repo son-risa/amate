@@ -329,7 +329,13 @@ describe("ui canvas and ui observe", () => {
         403,
       );
     const stale = await browser(owner, "GET", `/api/ui-canvas/${sessionId}/script.js?rev=${rev - 1}`);
-    assert.deepEqual([stale.status, await body(stale)], [409, { error: "stale_revision" }]);
+    assert.deepEqual(
+      [stale.status, await body(stale)],
+      [
+        409,
+        { error: "stale_revision", message: "Someone else changed this first. Reload and make your change again." },
+      ],
+    );
     assert.equal((await browser(browserSessionCookie("U2"), "GET", `/api/ui-canvas/${sessionId}`)).status, 404);
     const named = await browser(owner, "POST", `/api/ui-canvas/${sessionId}`, { pinned: true, principalId: "U2" });
     assert.equal(named.status, 403);

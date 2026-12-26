@@ -84,7 +84,10 @@ test("runtime-config refuses a capability without a person's authority", async (
     await storeGroups(srv.built.directory, [groupPair("C123", "alice@default-org")]);
     const res = await put(srv.base, await token({}));
     assert.equal(res.status, 403);
-    assert.deepEqual(await res.json(), { error: "authority_required" });
+    assert.deepEqual(await res.json(), {
+      error: "authority_required",
+      message: "This step needs a person's own authority. Ask that person to do it.",
+    });
   } finally {
     await srv.close();
   }

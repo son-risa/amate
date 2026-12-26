@@ -131,7 +131,11 @@ test("a signed-in browser on a portal host inside the apps domain reaches the we
   try {
     const outside = await get("qm.other.test");
     const portal = await get("app.example.test");
-    assert.deepEqual(outside, { status: 403, body: '{"error":"forbidden"}' });
+    assert.equal(outside.status, 403);
+    assert.deepEqual(JSON.parse(outside.body), {
+      error: "forbidden",
+      message: "You don't have permission to do this. Ask an administrator if you need access.",
+    });
     assert.deepEqual(portal, outside);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));

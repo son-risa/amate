@@ -1189,7 +1189,10 @@ test("an item's image never reaches core's own loopback, by address or by name",
   });
   for (const i of [0, 1]) {
     const out = await call(w, { method: "GET", path: `/v1/loops/${loop.id}/items/${item.id}/image?ctx=-1&i=${i}` });
-    assert.deepEqual([out.status, out.body], [502, { error: "upstream" }]);
+    assert.deepEqual(
+      [out.status, out.body],
+      [502, { error: "upstream", message: "A connected service returned an error. Try again later." }],
+    );
     assert.match(warned.at(-1) ?? "", /private network address/);
   }
   assert.deepEqual(dialed, []);
