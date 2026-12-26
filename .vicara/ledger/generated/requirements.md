@@ -5360,14 +5360,16 @@
   - **REQ-431 モデルの費用をだれが払うか（組織の鍵や購読・本人の鍵や購読・共用の門）を、使う人と AI が見分けられる**（上流）
     - PRM-1994 モデルへの道は、それぞれ、費用を払う所の名を持つ。モデルの門に付けた名、その提供元の組織の鍵、本人の鍵、本人の Claude の購読のどれかになる（上流）—— 変異 4 本、升 GRD-8
       - 検査 TST-4561 `test/model-route-own-provider.test.ts` `each route names the gateway, key or subscription that pays for it`
-    - PRM-1995 会話の前の回から、モデルの費用を払う所が変わったとき、AI は、前に払っていた所と、いま払う所を知らされる。変わっていないときと、モデルの門の名だけが変わったときは、知らされない（上流）—— 変異 3 本、升 GRD-8
+    - PRM-1995 会話の前の回から、モデルの費用を払う所が変わったとき、AI は、前に払っていた所と、いま払う所を知らされる（上流）—— 変異 1 本、升 GRD-8
       - 検査 TST-4562 `test/runtime-handoff.test.ts` `the agent is told when the inference source changes between turns, and only then`
-      - 検査 TST-4566 `test/payer-change-silence.test.ts` `the AI hears nothing about who pays on a first turn, on the same payer, or on a renamed gateway`
     - PRM-1996 モデルを選ぶ一覧は、費用を払う所ごとにモデルをまとめる。払う所のモデルの提供元が 1 つなら、見出しは払う所の名になる。いくつかあるなら、提供元ごとに分かれ、見出しは両方の名になる（上流）—— 変異 3 本、升 GRD-8
       - 検査 TST-4563 `plugins/web-ui/test/composer-loadout.test.ts` `picker models group by provider label, branded providers first and the rest A-Z, each family's newest version first inside groups`
     - PRM-1997 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の門と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の購読の、会社の物と個人の物がそうなる（AMATE）—— 変異 2 本、升 GRD-8
       - 検査 TST-4564 `plugins/web-ui/test/model-payer-ja.test.ts` `the model list names who pays in the reader's language`
       - 検査 TST-4565 `plugins/web-ui/test/model-payer-ja.test.ts`
+    - PRM-1998 モデルの費用を払う所について、会話の最初の回、前の回と同じ所が払うとき、モデルの門の名だけが変わったときは、AI に知らせない（AMATE）—— 変異 3 本、升 GRD-8
+      - 検査 TST-4566 `test/payer-change-silence.test.ts` `the AI hears nothing about who pays on a first turn, on the same payer, or on a renamed gateway`
+      - 検査 TST-4567 `test/payer-change-silence.test.ts`
 
 ## 升 GRD-9 に移した要件
 

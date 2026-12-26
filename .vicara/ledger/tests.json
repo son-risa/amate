@@ -19331,13 +19331,7 @@
   },
   "TST-4557": {
     "file": "test/session-syscalls-delegation.test.ts",
-    "name": "a slack trigger's completion wake reports to its destination",
-    "runner": "core:session-syscalls",
-    "promises": ["PRM-1991"]
-  },
-  "TST-4558": {
-    "file": "test/session-syscalls-delegation.test.ts",
-    "name": "a secret-drop trigger's completion wake reports to its destination",
+    "name": "completion wakes run Slack parents as coordinators unless the author is external",
     "runner": "core:session-syscalls",
     "promises": ["PRM-1991"]
   },

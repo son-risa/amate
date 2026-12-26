@@ -11226,7 +11226,8 @@
       "node",
       "--test",
       "--test-reporter=tap",
-      "--test-global-setup=test/vite-server.ts",
+      "--test-global-setup",
+      "test/vite-server.ts",
       "test/model-payer-ja.test.ts"
     ],
     "timeout_s": 180,
