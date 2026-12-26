@@ -19255,5 +19255,57 @@
     "name": "only an admin's AI chooses a person's default computer, and only one of that person's own",
     "runner": "core:app-connection-entrances",
     "promises": ["PRM-2056"]
+  },
+  "TST-4642": {
+    "file": "test/model-setting-entrances.test.ts",
+    "promises": ["PRM-2057", "PRM-2058", "PRM-2059", "PRM-2060", "PRM-2061", "PRM-2062", "PRM-2063", "PRM-2064"]
+  },
+  "TST-4643": {
+    "file": "test/model-setting-entrances.test.ts",
+    "name": "an admin saves the company's model key from the web screen, and a non-admin or a refused key does not change it",
+    "runner": "core:model-setting-entrances",
+    "promises": ["PRM-2057"]
+  },
+  "TST-4644": {
+    "file": "test/model-setting-entrances.test.ts",
+    "name": "an admin turns the deployment's model key off and back on from the web screen, and a non-admin does neither",
+    "runner": "core:model-setting-entrances",
+    "promises": ["PRM-2058"]
+  },
+  "TST-4645": {
+    "file": "test/model-setting-entrances.test.ts",
+    "name": "an admin adds a model provider from the web screen, and a non-admin or the admin's agent cannot send it elsewhere",
+    "runner": "core:model-setting-entrances",
+    "promises": ["PRM-2059"]
+  },
+  "TST-4646": {
+    "file": "test/model-setting-entrances.test.ts",
+    "name": "an admin removes an added model provider and its key from the web screen, and a non-admin does not",
+    "runner": "core:model-setting-entrances",
+    "promises": ["PRM-2060"]
+  },
+  "TST-4647": {
+    "file": "test/model-setting-entrances.test.ts",
+    "name": "a model definition is saved from the web screen only for an admin who agrees to the paid check",
+    "runner": "core:model-setting-entrances",
+    "promises": ["PRM-2061"]
+  },
+  "TST-4648": {
+    "file": "test/model-setting-entrances.test.ts",
+    "name": "an admin deletes a model definition from the web screen, and a non-admin does not",
+    "runner": "core:model-setting-entrances",
+    "promises": ["PRM-2062"]
+  },
+  "TST-4649": {
+    "file": "test/model-setting-entrances.test.ts",
+    "name": "an admin looks a model up from the web screen without adding it to the picker, and a non-admin gets nothing",
+    "runner": "core:model-setting-entrances",
+    "promises": ["PRM-2063"]
+  },
+  "TST-4650": {
+    "file": "test/model-setting-entrances.test.ts",
+    "name": "a built-in model joins the web picker only for an admin who agrees to the paid check",
+    "runner": "core:model-setting-entrances",
+    "promises": ["PRM-2064"]
   }
 }
