@@ -12391,7 +12391,7 @@
     "ja": "Slack の人をメールの住所で見分ける設定では、ボットが書いた投稿の書き手は、住所が見つからなかったときにボットとして扱われる。住所のある書き手と、ボットが書いたのではない投稿の書き手は、そう扱われない。Slack の id で見分ける設定では、この決まりは誰もボットとしない",
     "requirement": "REQ-49",
     "origin": "upstream",
-    "state": "retired",
+    "state": "current",
     "operations": [],
     "settings": []
   },

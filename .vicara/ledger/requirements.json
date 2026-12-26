@@ -46,7 +46,8 @@
     "level": "medium",
     "parent": "REQ-1",
     "origin": "upstream",
-    "state": "current"
+    "state": "current",
+    "note": "上流の約束はまだ書き起こしていない"
   },
   "REQ-5": {
     "name": "Gmail の返信を下書きし、本人が承認したものだけを送る",
@@ -106,8 +107,7 @@
     "parent": "REQ-1",
     "origin": "amate",
     "state": "current",
-    "note": "パッチ 0438・0441・0442・0651。src/api/mail-broker.ts。読むのは本人と共有された予定表。足す・直すのは、出席者のいない 1 回きりの自分の予定だけで、招待は送らない。招待への返事（承諾・仮承諾・辞退）は受信箱で扱わず、受信箱のループは Outlook の予定を読まない（パッチ 0651）。",
-    "no_promise": "PRM-307 and PRM-359 (REQ-1) hold reading the calendar and what may be written to it."
+    "note": "パッチ 0438・0441・0442・0651。src/api/mail-broker.ts。読むのは本人と共有された予定表。足す・直すのは、出席者のいない 1 回きりの自分の予定だけで、招待は送らない。招待への返事（承諾・仮承諾・辞退）は受信箱で扱わず、受信箱のループは Outlook の予定を読まない（パッチ 0651）。"
   },
   "REQ-13": {
     "name": "多言語",
@@ -398,8 +398,7 @@
     "parent": "",
     "home": "layer",
     "origin": "amate",
-    "state": "current",
-    "no_promise": "It is how the repository is maintained, not a behaviour of the running system. Its child requirements hold the promises."
+    "state": "current"
   },
   "REQ-34": {
     "name": "core の変更はパッチが持つ",
@@ -986,8 +985,7 @@
     "parent": "REQ-156",
     "home": "GRD-6",
     "origin": "upstream",
-    "state": "current",
-    "no_promise": "It names a topic and no behaviour. What is watched is not decided yet."
+    "state": "current"
   },
   "REQ-55": {
     "name": "スキルの本文とファイルは、公開した（確かめて AI が使える状態にした）あとに書き換えられたまま AI に渡らない",
@@ -1921,8 +1919,7 @@
     "parent": "REQ-156",
     "origin": "amate",
     "state": "current",
-    "note": "PR #73〜#79。表は監査しない口の表。門は試験で、表に無い行と、もう穴でない行を赤にする。行ごとの理由の節を確かめる試験は、この木には無い。取り込みで来た口は、取り込みを待つ別の表で次の取り込みまで待つ。",
-    "no_promise": "PRM-1 (REQ-20) holds the list: a route that changes state is audited or waits in the list that only shrinks. That each row of the list has a section with its reason is not checked by any test and has no promise."
+    "note": "PR #73〜#79。表は監査しない口の表。理由は説明書の節（見出しに種類と行の数を書く）。門は試験で、節が名指す行の数を表と照らす。取り込みで来た口は、取り込みを待つ別の表で次の取り込みまで待つ。"
   },
   "REQ-169": {
     "name": "状態を変える操作の監査の行は、作った人でなく操作した人を名指し、名指せないときはそのことを行に書く",
@@ -2050,8 +2047,7 @@
     "parent": "REQ-1",
     "origin": "amate",
     "state": "current",
-    "note": "パッチ 0440・0443。src/connectors/outlook-sent.ts。Microsoft の接続が無ければ 409 not_connected。面の未結び: route:GET /v1/connectors/outlook/sent / パッチ 0440 / src/api/routes/connectors.ts。面の未結び: route:GET /v1/connectors/outlook/sent/:messageId / パッチ 0440 / src/api/routes/connectors.ts。",
-    "no_promise": "PRM-310 and PRM-360 (REQ-8) hold the Sent tab, and PRM-311 (REQ-45) holds the chat and the reply."
+    "note": "パッチ 0440・0443。src/connectors/outlook-sent.ts。Microsoft の接続が無ければ 409 not_connected。面の未結び: route:GET /v1/connectors/outlook/sent / パッチ 0440 / src/api/routes/connectors.ts。面の未結び: route:GET /v1/connectors/outlook/sent/:messageId / パッチ 0440 / src/api/routes/connectors.ts。"
   },
   "REQ-185": {
     "name": "作業場を用意する（箱に渡す実行の身元と、手元の箱の像）",
@@ -2123,7 +2119,7 @@
     "parent": "REQ-157",
     "origin": "amate",
     "state": "current",
-    "note": "パッチ 0086・0090。plugins/web-ui/src/i18n.ts の locale()。ブラウザのタグがアプリの言語と同じならそのタグを使い、対応外の言語は en に落とす。便の日付と時刻は PRM-2009、数とほかの画面の書式は REQ-15 の PRM-35 が持つ。"
+    "note": "パッチ 0086・0090。plugins/web-ui/src/i18n.ts の locale()。ブラウザのタグがアプリの言語と同じならそのタグを使い、対応外の言語は en に落とす。"
   },
   "REQ-194": {
     "name": "上流に無い画面は、日本語以外の言語では英語を出す",
@@ -2131,8 +2127,7 @@
     "parent": "REQ-157",
     "origin": "amate",
     "state": "current",
-    "note": "利用者の決め。AMATE の出荷する source には、目録の外の日本語が無い。門は試験。組織として送るメールは DEFAULT_LANGUAGE で書く（招待のメールは src/api/routes/admin/users.ts:220）。認証の基盤が Accept-Language で en と ja を選ぶことは、この木では確かめない。",
-    "no_promise": "PRM-8 (REQ-13) holds it by reading the source: outside the catalogs, shipped source carries no Japanese, so a reader of another language does not meet a screen written only in Japanese. It does not draw the screens."
+    "note": "利用者の決め。AMATE の出荷する source には、目録の外の日本語が無い。門は試験。組織として送るメールは DEFAULT_LANGUAGE で書く（招待のメールは src/api/routes/admin/users.ts:220）。認証の基盤が Accept-Language で en と ja を選ぶことは、この木では確かめない。"
   },
   "REQ-195": {
     "name": "起動から 5 分以内の DB の接続の時間切れは、reportBackendError から Sentry に送らない",
@@ -2148,7 +2143,7 @@
     "parent": "REQ-156",
     "origin": "amate",
     "state": "current",
-    "note": "パッチ 0045・0049。scripts/mcp-servers.ts。秘密は file から読む。削除には --yes が要る。管理の CLI の命令としての形の仕様は、まだ無い。"
+    "note": "パッチ 0045・0049。scripts/mcp-servers.ts。秘密は file から読む。既定は読むだけで、--writable で書け、削除には --yes が要る。管理の CLI の命令としての形の仕様は、まだ無い。"
   },
   "REQ-197": {
     "name": "会社の知識の取り出し口を、MCP でつなぐ",
@@ -2156,8 +2151,7 @@
     "parent": "REQ-48",
     "origin": "amate",
     "state": "current",
-    "note": "起動の道具が、知識の取り出し口が手元にあるときだけ常駐で起こす（port 3131）。計画は別の計画書。いまは共有の readOnly の client 1 つ（client-credentials）で読む（計画の :18-20、src/mcp/mcp-tool-service.ts:76 の authOf はサーバ単位）。呼んだ人の資格情報で読むのは計画の第4段で、まだ無い。動いているかは、この木では確かめない。",
-    "no_promise": "Only the start-up tooling of one deployment runs this server, so no entrance of the system shows it."
+    "note": "起動の道具が、知識の取り出し口が手元にあるときだけ常駐で起こす（port 3131）。計画は別の計画書。いまは共有の readOnly の client 1 つ（client-credentials）で読む（計画の :18-20、src/mcp/mcp-tool-service.ts:76 の authOf はサーバ単位）。呼んだ人の資格情報で読むのは計画の第4段で、まだ無い。動いているかは、この木では確かめない。"
   },
   "REQ-198": {
     "name": "src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える",
@@ -2941,8 +2935,7 @@
     "parent": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-185・A-193。src/api/routes/admin/memory.ts の listMemoryScopes と adminMemory の DELETE。この節の断りは PRM-1024 が持ち、test/memory-http.test.ts が確かめる。A-193 の試験はこの file の末尾に AMATE が足した。A-185 は上流の試験（the admin memory directory lists every known scope）の 403 の確かめに結んだ。PRM-303 は DELETE を含むと読めるが、上流の試験は GET と PATCH の断りしか見ない。約束の origin は amate。",
-    "no_promise": "PRM-1024 (REQ-130) holds the refusals of both routes for a person who is not an administrator."
+    "note": "操作の一覧の A-185・A-193。src/api/routes/admin/memory.ts の listMemoryScopes と adminMemory の DELETE。この節の断りは PRM-1024 が持ち、test/memory-http.test.ts が確かめる。A-193 の試験はこの file の末尾に AMATE が足した。A-185 は上流の試験（the admin memory directory lists every known scope）の 403 の確かめに結んだ。PRM-303 は DELETE を含むと読めるが、上流の試験は GET と PATCH の断りしか見ない。約束の origin は amate。"
   },
   "REQ-290": {
     "name": "スキルのパックの目録を見る・設定を変える・外す・同期するのは管理者だけができ、断られた変更と取り外しはパックを変えない",
@@ -2950,8 +2943,7 @@
     "parent": "REQ-47",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-277・A-280・A-281・A-283。src/api/routes/skill-packs.ts の packCatalog・patchPack・removePack・syncPack。PRM-356 の試験（TST-966）は一覧の GET の断りしか見ないので、4 つの道の断りは PRM-1024 が持ち、test/skill-packs-routes.test.ts が確かめる。約束の origin は amate（上流の file に AMATE が足した試験）。",
-    "no_promise": "PRM-1024 (REQ-130) holds the refusals of all four routes for a person who is not an administrator."
+    "note": "操作の一覧の A-277・A-280・A-281・A-283。src/api/routes/skill-packs.ts の packCatalog・patchPack・removePack・syncPack。PRM-356 の試験（TST-966）は一覧の GET の断りしか見ないので、4 つの道の断りは PRM-1024 が持ち、test/skill-packs-routes.test.ts が確かめる。約束の origin は amate（上流の file に AMATE が足した試験）。"
   },
   "REQ-295": {
     "name": "管理画面で、登録した MCP サーバの一覧を見るのと消すのは管理者だけができ、断られた消す求めはサーバを減らさない",
@@ -3047,8 +3039,7 @@
     "parent": "REQ-27",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-349・A-350・A-351・A-352・A-354・A-356。src/api/routes/user-model-auth.ts の userModelAuthRoutes の body.principalId の札と、src/api/server.ts の照合。A-355（POST /v1/user-model-auth/account）は上流の約束 PRM-515 が持つ。POST /v1/user-model-auth/chatgpt/start の条は、試験は断りを確かめるが、照合を外す変異を当てると handler が OpenAI の device sign-in に実際に出ていき CI でも外へ出るので、変異を置かず約束に入れていない。handler は本人の id（ctx.actor.p）だけを使い body.principalId を読まないので、断りは handler の前の server の照合で決まり、断る前に書き込む形の変異は作れない。この節の断りは PRM-1021 が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。",
-    "no_promise": "PRM-1021 (REQ-334) holds the refusals of a request that names another person, except the start of the ChatGPT sign-in; the note says why that one has no promise."
+    "note": "操作の一覧の A-349・A-350・A-351・A-352・A-354・A-356。src/api/routes/user-model-auth.ts の userModelAuthRoutes の body.principalId の札と、src/api/server.ts の照合。A-355（POST /v1/user-model-auth/account）は上流の約束 PRM-515 が持つ。POST /v1/user-model-auth/chatgpt/start の条は、試験は断りを確かめるが、照合を外す変異を当てると handler が OpenAI の device sign-in に実際に出ていき CI でも外へ出るので、変異を置かず約束に入れていない。handler は本人の id（ctx.actor.p）だけを使い body.principalId を読まないので、断りは handler の前の server の照合で決まり、断る前に書き込む形の変異は作れない。この節の断りは PRM-1021 が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。"
   },
   "REQ-338": {
     "name": "ペルソナは作った人と役のある人にだけ一覧に出て、役の無い人には中身を見せず、会話にも付けさせない",
@@ -3297,8 +3288,7 @@
     "surfaces": ["route:PUT /v1/app-pins"],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 cca4ad07e までの取り込みで上流が並べ替えを足した（d9f550b5f）。操作の一覧の A-606。",
-    "no_promise": "PRM-1224 (REQ-253) holds reordering the pinned apps and keeping the order."
+    "note": "上流 cca4ad07e までの取り込みで上流が並べ替えを足した（d9f550b5f）。操作の一覧の A-606。約束はまだ起こしていない。"
   },
   "REQ-398": {
     "name": "声で話す（Web と desktop の音声入力と、声で AI と話す）",
