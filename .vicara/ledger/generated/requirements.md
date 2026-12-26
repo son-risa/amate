@@ -5374,17 +5374,17 @@
   - **REQ-431 モデルの費用をだれが払うか（組織の鍵や契約・本人の鍵や契約・共用の中継先）を、使う人と AI が見分けられる**（上流）
     - PRM-1994 モデルへの道は、それぞれ、費用を払う所の名を持つ。たとえば、モデルの門を通る道は門に付けた名、組織の鍵を使う道は組織の物であることと提供元の名、本人の鍵や本人の Claude の契約を使う道は本人の物であることを示す名を持つ（上流）—— 変異 4 本、升 GRD-8
       - 検査 TST-4561 `test/model-route-own-provider.test.ts` `each route names the gateway, key or subscription that pays for it`
-    - PRM-1995 会話の前の回から、モデルの費用を払う所の名が、たとえば組織の鍵から本人の鍵へ変わったとき、AI は、前の名と、いまの名を知らされる（上流）—— 変異 1 本、升 GRD-8
+    - PRM-1995 会話の前の回から、モデルの費用を払う所の名が、たとえば共用の中継先から組織の鍵へ変わったとき、AI は、前の名と、いまの名を知らされる。共用の中継先の名が付け替わっただけのときは除く（上流）—— 変異 1 本、升 GRD-8
       - 検査 TST-4562 `test/runtime-handoff.test.ts` `the agent is told when the inference source changes between turns, and only then`
     - PRM-1996 モデルを選ぶ一覧は、費用を払う所ごとにモデルをまとめる。払う所のモデルの提供元が 1 つなら、見出しは払う所の名になる。いくつかあるなら、提供元ごとに分かれ、見出しは両方の名になる（上流）—— 変異 3 本、升 GRD-8
       - 検査 TST-4563 `plugins/web-ui/test/composer-loadout.test.ts` `picker models group by provider label, branded providers first and the rest A-Z, each family's newest version first inside groups`
     - PRM-1997 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の中継先と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の契約の、会社の物と個人の物がそうなる（AMATE）—— 変異 2 本、升 GRD-8
       - 検査 TST-4564 `plugins/web-ui/test/model-payer-ja.test.ts` `the model list names who pays in the reader's language`
       - 検査 TST-4565 `plugins/web-ui/test/model-payer-ja.test.ts`
-    - PRM-1998 モデルの費用を払う所について、会話の最初の回、払う所の名が前の回と同じとき、モデルの門の名だけが変わったときは、AI に知らせない（AMATE）—— 変異 3 本、升 GRD-8
+    - PRM-1998 モデルの費用を払う所について、会話の最初の回、払う所の名が前の回と同じとき、共用の中継先の名だけが変わったときは、AI に知らせない（AMATE）—— 変異 3 本、升 GRD-8
       - 検査 TST-4566 `test/payer-change-silence.test.ts` `the AI hears nothing about who pays on a first turn, on the same payer, or on a renamed gateway`
       - 検査 TST-4567 `test/payer-change-silence.test.ts`
-    - PRM-1999 設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、モデルの門の名になる。設定が無いか空白だけのとき、門は自分の名を持たない（AMATE）—— 変異 3 本、升 GRD-8
+    - PRM-1999 設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、共用の中継先の名になる。設定が無いか空白だけのとき、中継先は自分の名を持たない（AMATE）—— 変異 3 本、升 GRD-8
       - 検査 TST-4568 `test/model-gateway-name.test.ts` `MODEL_GATEWAY_NAME names the gateway without its outer spaces, and a blank or missing one leaves it unnamed`
       - 検査 TST-4569 `test/model-gateway-name.test.ts`
 

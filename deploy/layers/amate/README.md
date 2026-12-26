@@ -684,8 +684,8 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 本体のソースが、共通の JSON の返し口を呼ぶその場に、文を添えずに直に書いたエラーの記号には、辞書に文がある。辞書の文には、どれも日本語の訳がある | `test/error-message-coverage.test.ts` | sent-code-without-sentence, dictionary-sentence-untranslated |
 | Web の画面が共通の送り口から送る求めは、ブラウザの設定が違っていても、その人が画面で選んだ言語を頼む。選んでいなければブラウザの言語を頼む。呼び出す側が自分で言語を名指ししていれば、それをそのまま送る | `plugins/web-ui/test/web-fetch-language.test.ts` | web-request-without-language, web-request-browser-language, web-request-named-language-lost |
 | 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の中継先と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の契約の、会社の物と個人の物がそうなる | `plugins/web-ui/test/model-payer-ja.test.ts` | payer-name-untranslated, payer-translation-missing |
-| モデルの費用を払う所について、会話の最初の回、払う所の名が前の回と同じとき、モデルの門の名だけが変わったときは、AI に知らせない | `test/payer-change-silence.test.ts` | payer-gateway-rename-told, payer-same-told, payer-first-turn-told |
-| 設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、モデルの門の名になる。設定が無いか空白だけのとき、門は自分の名を持たない | `test/model-gateway-name.test.ts` | gateway-name-setting-unread, gateway-name-spaces-kept, gateway-name-blank-kept |
+| モデルの費用を払う所について、会話の最初の回、払う所の名が前の回と同じとき、共用の中継先の名だけが変わったときは、AI に知らせない | `test/payer-change-silence.test.ts` | payer-gateway-rename-told, payer-same-told, payer-first-turn-told |
+| 設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、共用の中継先の名になる。設定が無いか空白だけのとき、中継先は自分の名を持たない | `test/model-gateway-name.test.ts` | gateway-name-setting-unread, gateway-name-spaces-kept, gateway-name-blank-kept |
 
 ## Tests no promise names
 

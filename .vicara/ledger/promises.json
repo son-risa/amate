@@ -14808,8 +14808,8 @@
     "settings": []
   },
   "PRM-1995": {
-    "name": "When the name of who pays for the model has changed since the last turn of a conversation, from the organization's key to a person's own key, for example, the AI is told the name before and the name now",
-    "ja": "会話の前の回から、モデルの費用を払う所の名が、たとえば組織の鍵から本人の鍵へ変わったとき、AI は、前の名と、いまの名を知らされる",
+    "name": "When the name of who pays for the model has changed since the last turn of a conversation, from the model gateway to the organization's key, for example, the AI is told the name before and the name now. A new name for the model gateway alone does not count",
+    "ja": "会話の前の回から、モデルの費用を払う所の名が、たとえば共用の中継先から組織の鍵へ変わったとき、AI は、前の名と、いまの名を知らされる。共用の中継先の名が付け替わっただけのときは除く",
     "requirement": "REQ-431",
     "origin": "upstream",
     "state": "current",
@@ -14836,7 +14836,7 @@
   },
   "PRM-1998": {
     "name": "The AI is not told about who pays for the model on the first turn of a conversation, when the name of the payer is the same as on the last turn, or when only the name of the model gateway changed",
-    "ja": "モデルの費用を払う所について、会話の最初の回、払う所の名が前の回と同じとき、モデルの門の名だけが変わったときは、AI に知らせない",
+    "ja": "モデルの費用を払う所について、会話の最初の回、払う所の名が前の回と同じとき、共用の中継先の名だけが変わったときは、AI に知らせない",
     "requirement": "REQ-431",
     "origin": "amate",
     "state": "current",
@@ -14845,7 +14845,7 @@
   },
   "PRM-1999": {
     "name": "The name set in MODEL_GATEWAY_NAME becomes the name of the model gateway, without the spaces around it. When it is not set or is blank, the gateway has no name of its own",
-    "ja": "設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、モデルの門の名になる。設定が無いか空白だけのとき、門は自分の名を持たない",
+    "ja": "設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、共用の中継先の名になる。設定が無いか空白だけのとき、中継先は自分の名を持たない",
     "requirement": "REQ-431",
     "origin": "amate",
     "state": "current",
