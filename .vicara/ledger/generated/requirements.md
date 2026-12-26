@@ -17,7 +17,7 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 13（上流 9、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 17（上流 10、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 28（上流 21、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
@@ -1556,6 +1556,37 @@
     - 検査 TST-4399 `test/cross-scope-memory.test.ts` `facts captured in a session are not recalled or searched back into that session`
   - PRM-1886 1 回の検索が、本体のノートをいくつも探すとき、どのノートの 2 件目よりも、それぞれのノートの 1 件目が先に来る。本人が居る部屋のノートは別（上流）—— 変異 1 本
     - 検査 TST-4400 `test/cross-scope-memory.test.ts` `grep interleaves notebooks and scope-targeted queries can reach later results`
+  - PRM-1895 記憶を使わないと印の付いた回（skipMemory）では、覚え書きを思い出さず、回の終わりに覚え書きを書き留めることもない。そういう回が承認を待った後にもう一度動くときも、印は付いたまま（上流）—— 変異 3 本
+    - 検査 TST-4408 `test/memory-capture-async.test.ts` `skipMemory turns neither recall nor capture`
+    - 検査 TST-4409 `test/memory-capture-async.test.ts` `approval replay preserves the memory opt-out`
+  - PRM-1896 回の終わりに覚え書きを書き留めるのは、人が自分で送った便で始まった回だけ。手伝いの会話の回、予定で始まった回、別の会話からの便で始まった回、AI から話しかける回からは書き留めない（上流）—— 変異 4 本
+    - 検査 TST-4410 `test/memory-capture-async.test.ts` `memory capture runs only for a person's own turn in a human conversation`
+  - PRM-1897 回の返事は、その回からの覚え書きを書き終えるのを待たない。後の回も待たない。書き終えた後は、同じ人の、AI との別の 1 対 1 の会話の回で、その覚え書きを思い出せる（上流）—— 変異 2 本
+    - 検査 TST-4411 `test/memory-capture-async.test.ts` `capture does NOT block the turn: the reply returns while extraction is still in flight`
+    - 検査 TST-4412 `test/memory-capture-async.test.ts` `recall does NOT block on an in-flight capture; continuity is eventually-consistent`
+  - PRM-1898 人の便が、AI を起こした理由を書いた包みに入って AI に届くとき、記憶のサービスには、包みの無い、本人が送ったままの便が「探すための便」として渡る（上流）—— 変異 1 本
+    - 検査 TST-4413 `test/memory-capture-async.test.ts` `an addressed turn asks memory with the message the member sent, not its wake envelope`
+  - PRM-1899 回の終わりに、モデルが便と返事を読んで事柄の一覧を返し、文のある物が 1 つずつ、同じ文の覚え書きがまだ無ければ、覚え書きになる。モデルが失敗したとき、何も返さないとき、一覧でない物を返したときは、覚え書きは書かれず、エラーも外に出ない（上流）—— 変異 3 本
+    - 検査 TST-4414 `test/memory-strategy-per-turn.test.ts` `per-turn captures the facts one oneShot extraction returns`
+    - 検査 TST-4415 `test/memory-strategy-per-turn.test.ts` `per-turn swallows extraction failures and captures nothing`
+    - 検査 TST-4416 `test/memory-strategy-per-turn.test.ts` `per-turn captures entries with text and nothing from empty or malformed output`
+  - PRM-1900 ほかの回とまとめずに 1 つの回から書き留める物は、話した人、会話、セッション、実行の番号と一緒にノートへ渡される。モデルが札を付けなかった事柄は、「ふつう」でも「扱いに注意」でもなく「分からない」として渡される（上流）—— 変異 5 本
+    - 検査 TST-4417 `test/memory-strategy-per-turn.test.ts` `automatic capture carries the full turn and delivery context`
+  - PRM-1904 1 つのセッションでの 1 人の回は集めておき、静かな時間（MEMORY_CAPTURE_QUIET_MS）が過ぎたら、そこから覚え書きを書き留める。集めた回の数が上限（MEMORY_CAPTURE_MAX_TURNS）に届いたら、待たずに書き留める（上流）—— 変異 3 本
+    - 検査 TST-4422 `test/memory-per-turn.test.ts` `burst debounce: turns within the quiet window flush as one extraction after it elapses`
+    - 検査 TST-4423 `test/memory-per-turn.test.ts` `burst debounce: a full burst flushes immediately at captureMaxTurns`
+  - PRM-1905 書き留めのやり方を agent-only にすると（MEMORY_STRATEGY）、回の終わりに覚え書きは書き留められず、それについての、AI への指示の行が用意される。per-turn にすると、回の終わりに書き留められる（上流）—— 変異 3 本
+    - 検査 TST-4424 `test/memory-strategy-agent-only.test.ts` `agent-only strategy: no automatic extraction, curation guidance in promptLines`
+    - 検査 TST-4425 `test/memory-strategy-agent-only.test.ts` `createMemoryStrategy('agent-only') returns the agent-only strategy`
+    - 検査 TST-4431 `test/memory-strategy-per-turn.test.ts` `MEMORY_STRATEGY parsing: per-turn is the default, agent-only disables post-turn extraction`
+  - PRM-1906 思い出したノートの見出しでは（本人だけの会話で思い出す部屋の分を除く）、人は名簿の名で、チャンネルは # と名で、グループの会話はその名で出る。グループの名が名簿に無ければ、参加者の名で出る。どれも名簿に無いとき、人は id で、部屋はノートの番地で出る（上流）—— 変異 4 本
+    - 検査 TST-4426 `test/memory-recall-labels.test.ts` `recall headings use stored names, and name the members of an unnamed group DM`
+  - PRM-1907 覚え書きの札を付け直す script（backfill-memory-sensitivity）は、ノートと違う場所のセッションで書き留めた物、出所の一覧が空でないのにそのノートが入っていない物、出所に別の人が入っている物を外す。自分のノートのほかに部屋や組織が入っていることは、外す理由にならない（上流）—— 変異 4 本
+    - 検査 TST-4427 `test/backfill-memory-sensitivity.test.ts` `isCrossScopeRow recovers self-only, viral-tainted, and legacy empty-source rows`
+    - 検査 TST-4428 `test/backfill-memory-sensitivity.test.ts` `isCrossScopeRow skips genuine cross-scope rows`
+  - PRM-1908 外さずに残り、モデルが「ふつう」か「扱いに注意」の札を付けた覚え書きのうち、出所が分からないと印の付いた物と、出所がちょうど自分のノート 1 つでない物を、その script は、札が同じままでも書き直す物に数える。どれも変わらない物は数えない。モデルがひとまとまりの覚え書きに札を付けられないときは、失敗する 1 件だけになるまで半分に分ける。その 1 件は知らせに出て札が付かず、ほかには札が付く（上流）—— 変異 5 本
+    - 検査 TST-4429 `test/backfill-memory-sensitivity.test.ts` `needsUpdate flags bloated sources, empty sources, source_unknown, or label change`
+    - 検査 TST-4430 `test/backfill-memory-sensitivity.test.ts` `classifyBatchWithSplit splits failing batches and isolates single-row failures`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -3134,6 +3165,9 @@
       - 検査 TST-613 `test/memory-file-routing.test.ts` `read(MEMORY_FILE) returns the MemoryService notebook, not the sandbox/workspace copy`
       - 検査 TST-614 `test/memory-file-routing.test.ts` `read(MEMORY_FILE) never falls back to an unfiltered workspace copy`
       - 検査 TST-615 `test/memory-file-routing.test.ts` `read(MEMORY_FILE) cannot bypass disabled recall or fall back to a sandbox copy`
+    - PRM-1903 回の終わりに書き留める覚え書きは、その回のために選ばれた 1 つのノートに入る。別のノートが選ばれたとき、話した人自身のノートにも、会話のノートにも写しは入らない。チャンネルのノートが選ばれたとき、そこで 2 人が言ったことはそのノートに入る（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4420 `test/memory-per-turn.test.ts` `redirected capture writes only to the resolved target, not the speaker's notebook`
+      - 検査 TST-4421 `test/memory-per-turn.test.ts` `burst debounce: different speakers in one channel keep separate bursts in the channel`
 - 掛かる業務の節: REQ-48 記憶と検索
   - **REQ-91 検索は、一緒に探すすべての人に見えるものだけを返す**（上流）
     - PRM-156 検索は、一緒に探すすべての人に見えるものだけを返し、探す人の範囲を頼みの中の名乗りで広げず、1 つの探し先（ファイルや Slack など）で探すのに失敗しても、他の探し先の結果は返す（上流）—— 変異 1 本、升 GRD-1・GRD-6
@@ -4309,6 +4343,10 @@
       - 検査 TST-4403 `test/member-recall-rooms.test.ts` `memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement`
     - PRM-1892 誰かがチャンネルやグループの会話に居ることだけでは、その覚え書きと投稿は、本人だけの会話でない会話、ボットの仕事の会話、ほかの人が参加している会話、共有された会話には入らない。組織の共有の設定が「閉じる」と記録されている間も入らない（上流）—— 変異 5 本、升 GRD-2
       - 検査 TST-4403 `test/member-recall-rooms.test.ts` `memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement`
+    - PRM-1901 1 つのセッションの中で、ある回の返事と別の回の返事の相手が違うとき、書き留めのために話をまとめることはしない。相手ごとに分けて、それぞれの相手を付けて書き留める（上流）—— 変異 2 本、升 GRD-2
+      - 検査 TST-4418 `test/memory-strategy-per-turn.test.ts` `turns of one session answered to different audiences are captured apart, each under its own audience`
+    - PRM-1902 いくつかの回をまとめて書き留めるとき、その覚え書きには、どの回であれ終わりまでに AI に示されていた部屋が、1 回ずつ付く。回の終わりより後に示された部屋は付かない。同じ文の覚え書きが前からあれば、それにもその部屋が付く（上流）—— 変異 3 本、升 GRD-2
+      - 検査 TST-4419 `test/memory-strategy-per-turn.test.ts` `automatic capture unions shown room sources across bursts, dedupes, and snapshots at turn end`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-104 AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ**（上流）
     - PRM-186 外の人が入った会話では、AI は AMATE が貯めた Slack の投稿も Slack の履歴も読まずに答え、どの会話でも、AMATE が貯めた投稿を AI が探して返るのは今の会話の投稿だけ（上流）—— 変異 1 本、升 GRD-1・GRD-2
