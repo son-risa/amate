@@ -284,6 +284,16 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "test/deployment-live-smoke-routes.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
+  "test/runtime-config-person-authority.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
+  "test/suggested-activities-route.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
+  "test/ui-canvas.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
+  "test/voice-routes.test.ts":
+    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's. No test an upstream promise names changes",
   "cli/test/docker-secrets.test.ts":
     "The fork gives the first test an environment value of spaces for an optional secret, which rewords the assertion on it, and makes the check on a plugin without core access read the command that starts it, not the one that removes an old copy; both replaced lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES. It also adds one test on a blank DATABASE_URL (PRM-1582)",
   "cli/test/fly-secrets.test.ts":
@@ -562,6 +572,23 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "test/deployment-live-smoke-routes.test.ts": {
+    '    assert.deepEqual(await refused.json(), { error: "deployment_smoke_superseded" });':
+      "    assert.deepEqual(await refused.json(), {",
+  },
+  "test/runtime-config-person-authority.test.ts": {
+    '    assert.deepEqual(await res.json(), { error: "authority_required" });':
+      "    assert.deepEqual(await res.json(), {",
+  },
+  "test/suggested-activities-route.test.ts": {
+    '    result: { error: "not_found" },':
+      '    result: { error: "not_found", message: "Not found, or you don\'t have access to it." },',
+    '    result: { error: "forbidden" },': "    result: {",
+  },
+  "test/ui-canvas.test.ts": {
+    '    assert.deepEqual([stale.status, await body(stale)], [409, { error: "stale_revision" }]);':
+      "    assert.deepEqual(",
+  },
   "test/refusal-admin-link-integration.test.ts": {
     '  const note = refusalNote(got!.result!, "channel");':
       '  const note = refusalNote(got!.result!, "channel", translator("en"));',
