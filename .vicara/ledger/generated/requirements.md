@@ -17,7 +17,7 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 13（上流 9、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 65（上流 58、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
@@ -1649,6 +1649,43 @@
     - 検査 TST-4480 `test/memory-agent-routes.test.ts` `answers 502 with stable codes, partial search results and the write's outcomes`
   - PRM-1937 AI が本体の口で覚え書きを足し、無くても続ける設定の外の記憶サービスが時間内に答えないとき、答えは誤りになる。サービスが保存したかどうかは分からないこと、本体はもう 1 度送ってはいないこと、足した数、本体のノートとサービスのそれぞれでどうなったかを示す。覚え書きは本体のノートに残る（上流）—— 変異 5 本
     - 検査 TST-4480 `test/memory-agent-routes.test.ts` `answers 502 with stable codes, partial search results and the write's outcomes`
+  - PRM-1938 本体が、覚え書きを意味で探すための索引を作る間に、埋め込みモデルが 1 束の覚え書きで失敗したとき、失敗は知らされ、次の回はその束の後ろの覚え書きから進む。悪い束が 1 つあっても、後ろの覚え書きは止められない（上流）—— 変異 2 本
+    - 検査 TST-4481 `test/memory-vector-indexer.test.ts` `indexer advances the bounded cursor before a failed batch so later facts can progress`
+  - PRM-1939 1 つの本体の中で、覚え書きの索引を作る回は重ならない。前の回がまだ働いている間に次の回が呼ばれたら、前の回に合流する（上流）—— 変異 1 本
+    - 検査 TST-4482 `test/memory-vector-indexer.test.ts` `indexer allows only one batch in flight even if a sweep overlaps`
+  - PRM-1940 本体は、覚え書きの索引を作るとき、埋め込みモデルが別の物に変わった、モデルの返すベクトルの長さが変わったと分かった、進んだ所の後ろに覚え書きが残っていない、のどの場合も、最初の覚え書きに戻る（上流）—— 変異 3 本
+    - 検査 TST-4483 `test/memory-vector-indexer.test.ts` `indexer resets its cursor on model and same-model dimension changes, and wraps at the end`
+  - PRM-1941 埋め込みモデルが前と違う長さのベクトルを返したとき、本体はその束を 1 つも索引に入れず、そのことを知らせる。モデルが束を処理している間に、索引を作る役を失ったときや、止まるよう言われたときも、その束は入れない。止まるよう言われた回は、古いベクトルの片づけもしない（上流）—— 変異 5 本
+    - 検査 TST-4484 `test/memory-vector-indexer.test.ts` `indexer refuses malformed batches and never writes after losing its leader lease`
+    - 検査 TST-4485 `test/memory-vector-indexer.test.ts` `stopping a mid-drain indexer aborts promptly without another put`
+  - PRM-1942 本体は索引を作るとき、覚え書きの頭の 8,000 字を埋め込みモデルへ送り、覚え書きは 1 度に 64 件までしか求めない。束がいっぱいなら同じ回で次の束へ進み、20 秒たったらやめる。古いベクトルの片づけは、回の終わりに 1 度だけする。モデルが同じあいだ、ベクトルの長さをモデルに尋ねるのは回のたびではなく、10 分に 1 度（上流）—— 変異 7 本
+    - 検査 TST-4481 `test/memory-vector-indexer.test.ts` `indexer advances the bounded cursor before a failed batch so later facts can progress`
+    - 検査 TST-4486 `test/memory-vector-indexer.test.ts` `fact embeddings stay bounded and dimension probes are cached for ten minutes`
+    - 検査 TST-4487 `test/memory-vector-indexer.test.ts` `indexer drains full batches within twenty seconds and prunes once per tick`
+  - PRM-1943 ある組織の覚え書きの索引づくりが失敗しても、その回は後の組織へ進む。失敗は、どの組織の物かが分かる番号を付けて知らされる（上流）—— 変異 2 本
+    - 検査 TST-4488 `test/memory-vector-indexer.test.ts` `one tenant's failing embedder does not stop later tenants from indexing`
+  - PRM-1944 外の記憶サービス gbrain をつなぐために説明書が示している設定では、思い出すときに gbrain へ尋ねるのは、個人のノートの分だけ。部屋・グループ・チーム・組織のノートの分は、本体のノートにだけ尋ねる。本体が自分から書き留める物は本体のノートに入り、gbrain へは送られない（上流）—— 変異 3 本
+    - 検査 TST-4489 `test/gbrain-memory-provider.test.ts` `the documented gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain`
+  - PRM-1945 だれのために話しているかを知らせる設定の外の記憶サービスに、本体が本人として話すとき、本人がどのサインインを使っていても、サインインが結び付いた 1 つの id で名乗る。どの求めにも、呼び出しの中身にも、同じ id を付ける（上流）—— 変異 3 本
+    - 検査 TST-4490 `test/gbrain-memory-provider.test.ts` `QM's gbrain requests satisfy the vendored contract's tools and actor rules`
+  - PRM-1946 本体は、覚え書きを 1 件ずつの形で受ける外の記憶サービスへ、1 回の書き込みで 20 件まで送る。それより多ければ何回かに分け、それぞれに別の鍵を付ける。同じ回の中で同じ覚え書きをもう 1 度足すときは同じ鍵が付くので、サービスは繰り返しだと分かる。回の外で足すときは別の鍵になる。覚え書きに添える会話の名は 200 字で切る（上流）—— 変異 5 本
+    - 検査 TST-4490 `test/gbrain-memory-provider.test.ts` `QM's gbrain requests satisfy the vendored contract's tools and actor rules`
+    - 検査 TST-4491 `test/gbrain-memory-provider.test.ts` `a gbrain write's provenance stays within the contract's limit for a long sign-in`
+    - 検査 TST-4492 `test/gbrain-memory-provider.test.ts` `automatic capture of more than 20 facts reaches gbrain as writes within the contract, each with its own key`
+  - PRM-1947 本体は、外の記憶サービスの答え方を区別して扱う。思い出しでは、覚え書きが返れば「あった」、空の答えと、サービスがその人を知らないときは「無かった」。サービスが受け取ったがまだ終えていない書き込みは「途中」。誤りは、本体か本人に権利が無いという印ならば「断られた」、サービスのほかの印ならば「失敗」とし、どちらもその印を一緒に残す（上流）—— 変異 7 本
+    - 検査 TST-4493 `test/gbrain-memory-provider.test.ts` `gbrain's answers and refusals become the outcomes the contract classes them as`
+  - PRM-1949 本人だけの会話では、思い出すときに、本人につないだ外の記憶サービスへ、便の答えになる保存済みの頁も尋ねる。頁の一節は、頁の番地を付けて事柄の後に並び、この 2 つめの問い合わせでだけ見つかった事柄は入れない。頁の問い合わせをサービスが断っても、事柄は出る。部屋では、本人のサービスには何も尋ねない（上流）—— 変異 6 本
+    - 検査 TST-4495 `test/gbrain-memory-provider.test.ts` `a registry gbrain brain recalls the conversation page that answers a member when no saved fact does`
+  - PRM-1950 問いに合わせて答えを並べられる外の記憶サービスで本人の覚え書きを探すと、事柄と頁はサービスが並べた順に出て、2 度返された事柄は 1 度だけ出る。思い出しの答えにも同じ事柄があれば、そこにある日付と種類が付く。その後に、思い出しの答えのほかの事柄が続く。続くのは、サービスが問いに合わせて選んだ物と、本人の最近の事柄のうち探す言葉に合う物だけ（上流）—— 変異 5 本
+    - 検査 TST-4496 `test/gbrain-memory-provider.test.ts` `explicit gbrain search puts ranked query facts and pages first, dedupes by fact ID, and keeps recall unchanged`
+  - PRM-1951 問いに合わせて答えを並べられる外の記憶サービスが、その並べる問い合わせを断っても、覚え書きの検索は、思い出しの答えの中で検索に合う物を出す。合う物が無ければ、サービスが断ったことを示し、「そんな覚え書きは無い」ようには見せない。サービスが答えたうえで合う物が無いときは、空の結果になり、困りごとは示さない（上流）—— 変異 3 本
+    - 検査 TST-4496 `test/gbrain-memory-provider.test.ts` `explicit gbrain search puts ranked query facts and pages first, dedupes by fact ID, and keeps recall unchanged`
+  - PRM-1952 思い出しのためだけにつないだ外の記憶サービスが検索に対して返した物は、探す言葉と同じ語が 1 つも無くても、見つかった物の中に出る（上流）—— 変異 1 本
+    - 検査 TST-4496 `test/gbrain-memory-provider.test.ts` `explicit gbrain search puts ranked query facts and pages first, dedupes by fact ID, and keeps recall unchanged`
+  - PRM-1954 本体が自分から覚え書きを書き留めるとき、無くては続けない設定の外の記憶サービスが途中の分を断ると、書き留めは誤りで終わる。それでも本体のノートには全部の覚え書きが残る（上流）—— 変異 2 本
+    - 検査 TST-4498 `test/gbrain-memory-provider.test.ts` `a strict gbrain route that refuses a later batch still leaves every automatic fact in the notebook`
+  - PRM-1955 長い会話の中でも、本体が外の記憶サービスに尋ねる文は、この回の便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる（上流）—— 変異 1 本
+    - 検査 TST-4499 `test/gbrain-memory-provider.test.ts` `a long conversation's recall asks gbrain with the member's message, within gbrain's question limit`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -4386,6 +4423,8 @@
     - PRM-146 記憶の画面は、サインインした本人のノートだけを読み書きし、サインインしていない人には何も返さない（上流）—— 変異 1 本、升 GRD-1・GRD-2
       - 検査 TST-583 `test/web-ui-memory.test.ts` `a signed-in user lists, edits and forgets their own facts; identity is the cookie`
       - 検査 TST-584 `test/web-ui-memory.test.ts` `memory routes require a signed-in principal`
+    - PRM-1953 管理者や本体自身がだれかのノートに入れた覚え書きは、本体のノートにだけ残る。だれのために話しているかを知らせる外の記憶サービスへは、送ろうともしない。だから、本人が言っていないことが、本人の名でそこに入ることはない（上流）—— 変異 1 本、升 GRD-2
+      - 検査 TST-4497 `test/gbrain-memory-provider.test.ts` `an attested gbrain write never speaks for anyone but the turn's member`
 - 掛かる業務の節: REQ-48 記憶と検索
   - **REQ-88 記憶を別の会話に出すときは、出す先の今の参加者のだれもが、元の会話で見てよかった事柄だけを出す**（上流）
     - PRM-147 個人の記憶は、本人しかいなくても共有の部屋には出さず、読めるノートへ写しても出してよい相手は広がらない（上流）—— 変異 1 本、升 GRD-2
@@ -4929,6 +4968,8 @@
       - 検査 TST-3377 `test/postgres-memory-service.test.ts`
     - PRM-1927 AI は、自分が書けるノートにあって自分が読める覚え書きを、id を示して書き換えることも消すこともできる。書き換えの求めの中にノートに無い id が 1 つでもあれば、「見つからない」と答えてその id を示し、同じ求めのほかの覚え書きも元のまま残る（上流）—— 変異 5 本、升 GRD-7
       - 検査 TST-4466 `test/memory-agent-routes.test.ts` `edits and deletes facts by id; an unknown id changes nothing`
+    - PRM-1948 本人だけの会話で、本人が自分につないだ外の記憶サービスの事柄をいくつか忘れるよう本体に頼むと、本体は 1 つずつ、本人の名でサービスに頼む。サービスがまだ忘れ終えていない事柄は、終わった物と分けて「途中」と示される（上流）—— 変異 2 本、升 GRD-7
+      - 検査 TST-4494 `test/gbrain-memory-provider.test.ts` `a registry gbrain brain forgets a member's fact with the contract's forget_fact, and an unfinished one is pending`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-98 使っていない作業場は止まって費用が止まり、止めても作業場の中身は次に使うときに戻る**（上流）
     - PRM-172 使っていない作業場は、作業場の種類ごとの待ち時間が全体の待ち時間より短ければ、種類ごとの待ち時間で止まり、止める前に中身の写し（バックアップ）を取り、写しの期限が近ければ延ばし、次に使うと中身が戻る（上流）—— 変異 1 本、升 GRD-1・GRD-7

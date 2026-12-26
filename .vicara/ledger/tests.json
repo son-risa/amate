@@ -18944,5 +18944,119 @@
     "name": "answers 502 with stable codes, partial search results and the write's outcomes",
     "runner": "core:memory-agent-routes",
     "promises": ["PRM-1936", "PRM-1937"]
+  },
+  "TST-4481": {
+    "file": "test/memory-vector-indexer.test.ts",
+    "name": "indexer advances the bounded cursor before a failed batch so later facts can progress",
+    "runner": "core:memory-vector-indexer",
+    "promises": ["PRM-1938", "PRM-1942"]
+  },
+  "TST-4482": {
+    "file": "test/memory-vector-indexer.test.ts",
+    "name": "indexer allows only one batch in flight even if a sweep overlaps",
+    "runner": "core:memory-vector-indexer",
+    "promises": ["PRM-1939"]
+  },
+  "TST-4483": {
+    "file": "test/memory-vector-indexer.test.ts",
+    "name": "indexer resets its cursor on model and same-model dimension changes, and wraps at the end",
+    "runner": "core:memory-vector-indexer",
+    "promises": ["PRM-1940"]
+  },
+  "TST-4484": {
+    "file": "test/memory-vector-indexer.test.ts",
+    "name": "indexer refuses malformed batches and never writes after losing its leader lease",
+    "runner": "core:memory-vector-indexer",
+    "promises": ["PRM-1941"]
+  },
+  "TST-4485": {
+    "file": "test/memory-vector-indexer.test.ts",
+    "name": "stopping a mid-drain indexer aborts promptly without another put",
+    "runner": "core:memory-vector-indexer",
+    "promises": ["PRM-1941"]
+  },
+  "TST-4486": {
+    "file": "test/memory-vector-indexer.test.ts",
+    "name": "fact embeddings stay bounded and dimension probes are cached for ten minutes",
+    "runner": "core:memory-vector-indexer",
+    "promises": ["PRM-1942"]
+  },
+  "TST-4487": {
+    "file": "test/memory-vector-indexer.test.ts",
+    "name": "indexer drains full batches within twenty seconds and prunes once per tick",
+    "runner": "core:memory-vector-indexer",
+    "promises": ["PRM-1942"]
+  },
+  "TST-4488": {
+    "file": "test/memory-vector-indexer.test.ts",
+    "name": "one tenant's failing embedder does not stop later tenants from indexing",
+    "runner": "core:memory-vector-indexer",
+    "promises": ["PRM-1943"]
+  },
+  "TST-4489": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "the documented gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1944"]
+  },
+  "TST-4490": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "QM's gbrain requests satisfy the vendored contract's tools and actor rules",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1945", "PRM-1946"]
+  },
+  "TST-4491": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "a gbrain write's provenance stays within the contract's limit for a long sign-in",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1946"]
+  },
+  "TST-4492": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "automatic capture of more than 20 facts reaches gbrain as writes within the contract, each with its own key",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1946"]
+  },
+  "TST-4493": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "gbrain's answers and refusals become the outcomes the contract classes them as",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1947"]
+  },
+  "TST-4494": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "a registry gbrain brain forgets a member's fact with the contract's forget_fact, and an unfinished one is pending",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1948"]
+  },
+  "TST-4495": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "a registry gbrain brain recalls the conversation page that answers a member when no saved fact does",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1949"]
+  },
+  "TST-4496": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "explicit gbrain search puts ranked query facts and pages first, dedupes by fact ID, and keeps recall unchanged",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1950", "PRM-1951", "PRM-1952"]
+  },
+  "TST-4497": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "an attested gbrain write never speaks for anyone but the turn's member",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1953"]
+  },
+  "TST-4498": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "a strict gbrain route that refuses a later batch still leaves every automatic fact in the notebook",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1954"]
+  },
+  "TST-4499": {
+    "file": "test/gbrain-memory-provider.test.ts",
+    "name": "a long conversation's recall asks gbrain with the member's message, within gbrain's question limit",
+    "runner": "core:gbrain-memory-provider",
+    "promises": ["PRM-1955"]
   }
 }
