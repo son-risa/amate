@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO } from "./route-tables.ts";
-import { CLOSED_REASONS, loadLedger, type Ledger } from "../requirements.ts";
+import { CLOSED_REASONS, loadLedger, unexplainedFaults, type Ledger } from "../requirements.ts";
 
 type SixLists = {
   ROWS: Array<{ id: string }>;
@@ -59,6 +59,7 @@ test("every promise names the six-lists operations and settings it holds, in six
     "no promise in the ledger is closed",
   );
   assert.deepEqual(fieldFaults(ledger.promises), []);
+  assert.deepEqual(unexplainedFaults(ledger), []);
 });
 
 test("the field check turns red on each way the fields can break", () => {
