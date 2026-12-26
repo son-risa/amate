@@ -1479,7 +1479,7 @@
     "parent": "REQ-27",
     "home": "GRD-6",
     "origin": "upstream",
-    "state": "current"
+    "state": "retired"
   },
   "REQ-116": {
     "name": "管理者が足したモデルは、AI の提供元（Anthropic・OpenAI など、モデルを出す会社）で使えると確かめた後にだけ使え、確かめた後に設定かモデルの鍵（AI の提供元のモデルを使うための鍵）が変わると、確かめ直すまで使えない",
