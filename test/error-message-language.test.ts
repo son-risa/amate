@@ -15,7 +15,7 @@ import { liveRunBinding, liveRunStore } from "./support/live-run.ts";
 
 const SECRET = "test-capability-secret";
 
-async function withServer(run: (send: Send) => Promise<void>): Promise<void> {
+async function withServer(run: (send: Send) => Promise<void>, selfLabel?: string): Promise<void> {
   const built = buildApp(
     testConfig({
       dataDir: mkdtempSync(join(tmpdir(), "error-message-language-")),
@@ -24,6 +24,7 @@ async function withServer(run: (send: Send) => Promise<void>): Promise<void> {
       seedSkills: false,
     }),
   );
+  if (selfLabel) await built.config.setBranding("org:default-org", { selfLabel });
   const server = createInsecureTestServer(built.app, {
     ...testCore(built),
     capabilitySecret: SECRET,
@@ -111,4 +112,14 @@ test("a refusal whose route wrote an English message answers in Japanese when th
       json: { error: "authority_required", message: english },
     });
   });
+});
+
+test("a message without a translation keeps the names the caller sent, whatever the product is called", async () => {
+  await withServer(async (send) => {
+    for (const language of ["en", "ja"])
+      assert.deepEqual(await send("POST", "/v1/environments/attach", JSON.stringify({ name: "QM" }), language), {
+        status: 404,
+        json: { error: "environment_not_found", message: 'no environment named "QM"' },
+      });
+  }, "Acme Desk");
 });

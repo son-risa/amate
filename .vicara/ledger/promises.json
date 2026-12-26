@@ -14745,8 +14745,8 @@
     "settings": []
   },
   "PRM-1988": {
-    "name": "When core or its web entrance refuses a request with only an error code that core's dictionary knows, the answer also carries a sentence for people, in Japanese when the request asks for Japanese, and in English when it asks for English or names no language. A message that the refusal wrote itself in English comes in Japanese when the request asks for it and core has a translation",
-    "ja": "本体と Web の入口が、辞書にあるエラーの記号だけで求めを断るとき、答えには人が読む文も付く。求めが日本語を頼めば日本語、英語を頼むか言語を言わなければ英語になる。断る側が自分で英語で書いた文も、日本語を頼まれ、本体に訳があれば、日本語で返る",
+    "name": "When core or its web entrance refuses a request through the shared JSON helper with only an error code that core's dictionary knows, the answer also carries a sentence for people, in Japanese when the request asks for Japanese, and in English when it asks for English or names no language. A message that the refusal wrote itself in English comes in Japanese when the request asks for it and core has a translation, and goes out as it was written when core has none",
+    "ja": "本体と Web の入口が、共通の JSON の返し口から、辞書にあるエラーの記号だけで求めを断るとき、答えには人が読む文も付く。求めが日本語を頼めば日本語、英語を頼むか言語を言わなければ英語になる。断る側が自分で英語で書いた文も、日本語を頼まれ、本体に訳があれば日本語で返り、訳が無ければ書いたまま返る",
     "requirement": "REQ-14",
     "origin": "amate",
     "state": "current",
@@ -14754,8 +14754,8 @@
     "settings": []
   },
   "PRM-1989": {
-    "name": "An error code that core's source writes out in a JSON answer, without a message beside it, has a sentence in the dictionary, and every sentence in the dictionary has a Japanese translation",
-    "ja": "本体のソースが、JSON の答えに、文を添えずに直に書いたエラーの記号には、辞書に文がある。辞書の文には、どれも日本語の訳がある",
+    "name": "An error code that core's source writes directly in a call to its shared JSON helper, without a message beside it, has a sentence in the dictionary, and every sentence in the dictionary has a Japanese translation",
+    "ja": "本体のソースが、共通の JSON の返し口を呼ぶその場に、文を添えずに直に書いたエラーの記号には、辞書に文がある。辞書の文には、どれも日本語の訳がある",
     "requirement": "REQ-14",
     "origin": "amate",
     "state": "current",

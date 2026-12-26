@@ -527,6 +527,36 @@ export const ja: Record<string, string> = {
     "この環境では設定されていません。管理者に問い合わせてください。",
   "This conversation is a regular chat and can't become an off-the-record chat.":
     "この会話は通常のチャットのため、履歴に残らないチャットにはできません。",
+  "This Slack identity is connected to another QM account. Ask your administrator for help.":
+    "この Slack のアカウントは、別の QM のアカウントに接続されています。管理者に相談してください。",
+  "Ando couldn't be read just now. It will be tried again.": "いま Ando を読めませんでした。もう一度試します。",
+  "Your Slack identity already has connected services. Ask your administrator to combine these accounts so those connections are preserved.":
+    "この Slack のアカウントには、すでに接続済みのサービスがあります。接続を残したままアカウントをまとめるよう、管理者に頼んでください。",
+  "This server can't watch that Gmail account. Ask your administrator to set up Gmail notifications.":
+    "このサーバでは、その Gmail アカウントを見張れません。管理者に Gmail の通知の設定を頼んでください。",
+  "An account is inactive. Ask your administrator for help.":
+    "アカウントが無効になっています。管理者に相談してください。",
+  "The list can't continue from there. Reload it from the start.":
+    "一覧の続きをそこから読めません。初めから読み込み直してください。",
+  "That filter isn't available. Choose one from the list.": "その絞り込みは使えません。一覧から選んでください。",
+  "The request body isn't valid JSON.": "要求の本文が正しい JSON ではありません。",
+  "That selection isn't valid. Reload the page and choose again.":
+    "その選び方は正しくありません。ページを読み込み直してから、もう一度選んでください。",
+  "QM could not check your Slack account just now. Try again in a moment.":
+    "QM はいま Slack アカウントを確かめられませんでした。少し待ってからもう一度試してください。",
+  "QM could not find your company Slack membership. Message the bot and try again, or ask your administrator for help.":
+    "QM が会社の Slack のメンバーであることを確かめられませんでした。ボットにメッセージを送ってからもう一度試すか、管理者に相談してください。",
+  "The message couldn't be saved. Send it again.": "メッセージを保存できませんでした。もう一度送ってください。",
+  "Connect your personal Slack account, not a bot account.":
+    "ボットのアカウントではなく、自分の Slack アカウントを接続してください。",
+  "These accounts need an administrator's help to connect. Your existing data has not been moved.":
+    "これらのアカウントを接続するには、管理者の手助けが必要です。いまのデータは移していません。",
+  "This server has no account for the address that sent this.":
+    "このサーバには、送り元の宛先に当たるアカウントがありません。",
+  "Slack access is authorized. Ask an administrator to finish installing the company bot, then check the connection again.":
+    "Slack へのアクセスは許可されました。管理者に会社のボットのインストールを済ませてもらい、もう一度接続を確かめてください。",
+  "Connect the Slack workspace where your company uses QM.":
+    "会社で QM を使っている Slack ワークスペースに接続してください。",
   "Not found, or you don't have access to it.": "見つからないか、見る権限がありません。",
   "This conversation isn't in Slack, so you can't reply in Slack.":
     "この会話は Slack のものではないため、Slack で返信できません。",

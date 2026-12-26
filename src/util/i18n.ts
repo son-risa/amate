@@ -76,7 +76,7 @@ export function htmlLang(header: string | undefined): string {
 }
 
 export function errorMessage(language: string, code: string, message: unknown): string | undefined {
-  if (typeof message === "string") return translator(language)(message);
+  if (typeof message === "string") return hasTranslation(language, message) ? translator(language)(message) : message;
   if (message !== undefined || !Object.hasOwn(ERROR_MESSAGES, code)) return undefined;
   return translator(language)(ERROR_MESSAGES[code]!);
 }

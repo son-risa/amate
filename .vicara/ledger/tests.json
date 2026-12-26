@@ -19382,5 +19382,11 @@
     "name": "the public front door hands every browser request to core in-process",
     "runner": "core:browser-api-aliases",
     "promises": ["PRM-1988"]
+  },
+  "TST-4555": {
+    "file": "test/error-message-language.test.ts",
+    "name": "a message without a translation keeps the names the caller sent, whatever the product is called",
+    "runner": "core:error-message-language",
+    "promises": ["PRM-1988"]
   }
 }

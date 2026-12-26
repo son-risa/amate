@@ -288,8 +288,6 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
   "test/runtime-config-person-authority.test.ts":
     "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
-  "test/suggested-activities-route.test.ts":
-    "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
   "test/ui-canvas.test.ts":
     "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
   "test/voice-routes.test.ts":
@@ -411,7 +409,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/agent-conversations-route.test.ts":
     "fork が、署名のある印なしの求めに会話の一覧が 401 で断ることを確かめる試験を同じ file の末尾に足し、import に signRequest の 1 行を足す。PRM-523 が名指す上流の試験は書き換えない",
   "test/suggested-activities-route.test.ts":
-    "fork が、署名した本人と違う人のおすすめを消す求めが 403 で何も消さないことを確かめる試験を同じ file の末尾に足す。PRM-510 が名指す上流の試験は書き換えない",
+    "fork が、署名した本人と違う人のおすすめを消す求めが 403 で何も消さないことを確かめる試験を同じ file の末尾に足す。PRM-510 が名指す上流の試験は、fork の API が記号だけのエラーに人が読む文を添えるので、断りの本文の期待 2 か所に `message` が増える行だけを書き換え、UPSTREAM_LINES_THE_FORK_REPLACES に挙げる",
   "test/swarm-api.test.ts":
     "fork が、会話を見られなくなった人の群れの読みと capability の無い群れの読みが 403 で断られることを確かめる試験を同じ file の末尾に足す。PRM-548 が名指す上流の試験は書き換えない",
   "plugins/portal/test/proxy-errors.test.ts":

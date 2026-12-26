@@ -58268,7 +58268,7 @@
   {
     "id": "written-refusal-untranslated",
     "file": "src/util/i18n.ts",
-    "find": "  if (typeof message === \"string\") return translator(language)(message);\n",
+    "find": "  if (typeof message === \"string\") return hasTranslation(language, message) ? translator(language)(message) : message;\n",
     "replace": "  if (typeof message === \"string\") return message;\n",
     "expect_red": ["TST-4546"],
     "runner": "core:error-message-language",
@@ -58347,6 +58347,18 @@
     "promise": "PRM-1990",
     "aim": "the language a caller names is overwritten",
     "why": "a caller cannot ask for another language",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "written-refusal-renamed",
+    "file": "src/util/i18n.ts",
+    "find": "hasTranslation(language, message) ? translator(language)(message) : message;",
+    "replace": "translator(language)(message);",
+    "expect_red": ["TST-4555"],
+    "runner": "core:error-message-language",
+    "promise": "PRM-1988",
+    "aim": "a message without a translation has the product name put into the names it carries",
+    "why": "a caller is told about a name it never sent",
     "by": "hand, 2026-12-26"
   }
 ]
