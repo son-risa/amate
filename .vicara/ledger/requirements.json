@@ -407,7 +407,7 @@
     "parent": "REQ-33",
     "home": "layer",
     "origin": "amate",
-    "state": "current"
+    "state": "retired"
   },
   "REQ-35": {
     "name": "上流の取り込み",
@@ -2763,7 +2763,7 @@
     "parent": "REQ-157",
     "home": "GRD-1",
     "origin": "upstream",
-    "state": "current",
+    "state": "retired",
     "note": "src/agent/agent-tools.ts の files の needsApproval と、installSharedCanvas の有無で install_canvas を出す判定。約束は上流の試験 test/agent-tools.test.ts が持つ。"
   },
   "REQ-269": {

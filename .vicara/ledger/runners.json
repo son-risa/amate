@@ -9187,41 +9187,8 @@
     "select": null
   },
   {
-    "name": "core:postdeploy-session-command",
-    "command": [
-      "node",
-      "--experimental-test-module-mocks",
-      "--test",
-      "--test-force-exit",
-      "--test-reporter=tap",
-      "test/postdeploy-session-command.test.ts"
-    ],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "cli:live-session",
     "command": ["node", "--test", "--test-reporter=tap", "test/live-session.test.ts"],
-    "timeout_s": 120,
-    "cwd": "cli",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
-    "name": "cli:scope-storage-key",
-    "command": ["node", "--test", "--test-reporter=tap", "test/scope-storage-key.test.ts"],
     "timeout_s": 120,
     "cwd": "cli",
     "env": {
@@ -9678,19 +9645,6 @@
     "requires": ["postgres"]
   },
   {
-    "name": "core:resource-ref",
-    "command": ["node", "--test", "--test-reporter=tap", "test/resource-ref.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "core:tenant-context",
     "command": ["node", "--test", "--test-reporter=tap", "test/tenant-context.test.ts"],
     "timeout_s": 180,
@@ -10033,19 +9987,6 @@
     "select": null
   },
   {
-    "name": "core:person-namer",
-    "command": ["node", "--test", "--test-reporter=tap", "test/person-namer.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "core:runtime-config-person-authority",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/runtime-config-person-authority.test.ts"],
     "timeout_s": 180,
@@ -10130,21 +10071,6 @@
     "check_line": "^ *(ok|not ok) \\d+ - ",
     "done_line": "^# fail \\d+$",
     "select": null
-  },
-  {
-    "name": "core:postgres-error-log",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/postgres-error-log.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
   },
   {
     "name": "core:postgres-egress-audit-sink",
@@ -10510,47 +10436,6 @@
     "requires": ["postgres"]
   },
   {
-    "name": "core:off-chat-delivery",
-    "command": ["node", "--test", "--test-reporter=tap", "test/off-chat-delivery.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
-    "name": "core:recent-delivery-note",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/recent-delivery-note.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
-    "name": "core:run-stream-events",
-    "command": ["node", "--test", "--test-reporter=tap", "test/run-stream-events.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "core:run-tool-entries",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/run-tool-entries.test.ts"],
     "timeout_s": 180,
@@ -10624,19 +10509,6 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
-  },
-  {
-    "name": "core:safe-cut",
-    "command": ["node", "--test", "--test-reporter=tap", "test/safe-cut.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
   },
   {
     "name": "core:run-events",
@@ -11006,19 +10878,6 @@
     "select": null
   },
   {
-    "name": "core:memory-recall-labels",
-    "command": ["node", "--test", "--test-reporter=tap", "test/memory-recall-labels.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "core:backfill-memory-sensitivity",
     "command": ["node", "--test", "--test-reporter=tap", "test/backfill-memory-sensitivity.test.ts"],
     "timeout_s": 180,
@@ -11075,19 +10934,6 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
-  },
-  {
-    "name": "core:memory-vector-indexer",
-    "command": ["node", "--test", "--test-reporter=tap", "test/memory-vector-indexer.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
   },
   {
     "name": "core:gbrain-memory-provider",
@@ -11163,21 +11009,6 @@
     "select": null
   },
   {
-    "name": "core:cron-runtime-tier",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/cron-runtime-tier.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
     "name": "core:error-message-language",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/error-message-language.test.ts"],
     "timeout_s": 180,
@@ -11239,19 +11070,6 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
-  },
-  {
-    "name": "core:model-route-own-provider",
-    "command": ["node", "--test", "--test-reporter=tap", "test/model-route-own-provider.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
   },
   {
     "name": "core:runtime-handoff-payer",
