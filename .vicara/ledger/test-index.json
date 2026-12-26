@@ -1,0 +1,1027 @@
+{
+  "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: most files already tied to a promise when this list was made are found only in tests.json, though some are listed here too, and a file that fits no single requirement is not listed. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
+  "_no_entrance_test": {
+    "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The groups named next_ get tests through the entrance, and promises for them, first. Every operation whose route is marked privateRead, and every read of a person's own mail, calendar, loop inbox or files, is in a next_ group. The group named later waits: judged from what each one does, less is at stake.",
+    "next_model_keys_and_registry": {
+      "A-076": "PUT /v1/admin/custom-providers/:provider",
+      "A-077": "DELETE /v1/admin/custom-providers/:provider",
+      "A-195": "PUT /v1/admin/model-providers/:provider",
+      "A-196": "DELETE /v1/admin/model-providers/:provider; DELETE /v1/admin/model-providers/:provider/saved",
+      "A-198": "PUT /v1/admin/model-registry/:model",
+      "A-199": "DELETE /v1/admin/model-registry/:model",
+      "A-200": "POST /v1/admin/model-registry/lookup",
+      "A-201": "POST /v1/admin/model-registry/:model/enable"
+    },
+    "next_authority_people_and_company_connections": {
+      "A-134": "POST /v1/admin/impersonate; POST /v1/admin/impersonate/stop",
+      "A-360": "POST /v1/admin/users/:principalId/reset",
+      "A-361": "POST /v1/admin/users/invite",
+      "A-505": "POST /v1/admin/users/:principalId/offboard",
+      "A-506": "POST /v1/admin/users/:principalId/reactivate",
+      "A-297": "PUT /v1/admin/slack-installation",
+      "A-298": "DELETE /v1/admin/slack-installation",
+      "A-561": "POST /v1/admin/slack-installation/create",
+      "A-622": "PUT /v1/admin/discord-tenant",
+      "A-623": "DELETE /v1/admin/discord-tenant",
+      "A-280": "PATCH /v1/admin/skill-packs/:id",
+      "A-540": "PUT /v1/emoji/session"
+    },
+    "next_erasing_company_memory": {
+      "A-193": "DELETE /v1/admin/memory",
+      "A-497": "DELETE /v1/admin/memory-registry/brains/:id",
+      "A-500": "DELETE /v1/admin/memory-registry/bindings/:id"
+    },
+    "next_reading_private_contents": {
+      "A-005": "GET /v1/approvals/pending",
+      "A-006": "GET /v1/approvals/:id",
+      "A-125": "GET /v1/admin/files",
+      "A-259": "GET /v1/admin/sessions/:id/llm",
+      "A-273": "GET /v1/admin/sessions/:id",
+      "A-609": "GET /v1/admin/sessions/:id/items/:seq",
+      "A-300": "GET /v1/admin/slack-mirror/messages",
+      "A-301": "GET /v1/admin/slack-mirror",
+      "A-043": "GET /v1/connectors/gmail/sent",
+      "A-044": "GET /v1/connectors/gmail/sent/:messageId",
+      "A-049": "GET /v1/connectors/outlook/sent",
+      "A-050": "GET /v1/connectors/outlook/sent/:messageId",
+      "A-274": "GET /v1/shared-sessions/:token/files/:fileId; GET /v1/public-shares/:token/files/:fileId",
+      "A-253": "GET /v1/sessions/:id/children",
+      "A-254": "GET /v1/sessions/:id/items/:seq",
+      "A-242": "GET /v1/admin/scopes/:scope/credential-usage",
+      "A-074": "GET /v1/admin/crons",
+      "A-610": "GET /v1/admin/crons/:id",
+      "A-591": "GET /v1/web/meetings/:id",
+      "A-157": "GET /v1/loops/inbox",
+      "A-164": "GET /v1/loops/:id/items",
+      "A-166": "GET /v1/loops/:id/items/:itemId",
+      "A-001": "GET /v1/admin/ack-emoji-picks",
+      "A-003": "GET /v1/admin/ambient-judgments",
+      "A-098": "GET /v1/admin/apps",
+      "A-106": "GET /v1/admin/egress",
+      "A-111": "GET /v1/admin/errors",
+      "A-247": "GET /v1/admin/security/flags",
+      "A-292": "GET /v1/admin/skills",
+      "A-510": "GET /v1/files/by-name/content",
+      "A-511": "GET /v1/playgrounds/:id",
+      "A-587": "GET /v1/web/meeting-calendar",
+      "A-595": "GET /v1/web/meeting-agenda"
+    },
+    "next_changing_others_things_and_outside_events": {
+      "A-175": "DELETE /v1/loops/:id",
+      "A-466": "POST /v1/sessions/:id",
+      "A-632": "POST /v1/sessions/:id/clear",
+      "A-271": "POST /v1/sessions/:id/title",
+      "A-630": "POST /v1/gmail/push",
+      "A-611": "PUT /v1/files/:id/content",
+      "A-592": "PUT /v1/web/meetings/:id/notes",
+      "A-357": "PUT /v1/admin/users/:principalId/onboarding"
+    },
+    "later": {
+      "A-009": "POST /v1/auth-audit",
+      "A-034": "POST /v1/composio/slack/reply-status",
+      "A-035": "GET /v1/composio/toolkits",
+      "A-075": "GET /v1/admin/custom-providers",
+      "A-080": "POST /v1/deliveries/:id/ack; POST /v1/deliveries/ack-by-key",
+      "A-101": "GET /v1/directory/meta",
+      "A-104": "GET /v1/admin/directory",
+      "A-107": "POST /v1/emoji",
+      "A-119": "DELETE /v1/files/uploads/:id",
+      "A-158": "POST /v1/loops/inbox/sync-cron",
+      "A-159": "POST /v1/loops/inbox/sent-chat",
+      "A-161": "GET /v1/loops/:id/ingestion",
+      "A-165": "POST /v1/loops/:id/items",
+      "A-168": "POST /v1/loops/:id/items/:itemId/followup",
+      "A-170": "POST /v1/loops/:id/triage/preview",
+      "A-194": "GET /v1/admin/model-providers",
+      "A-197": "GET /v1/admin/model-registry",
+      "A-224": "GET /v1/admin/resources",
+      "A-225": "GET /v1/admin/retention",
+      "A-258": "POST /v1/sessions/:id/goal/cancel",
+      "A-277": "GET /v1/admin/skill-packs/:id/catalog",
+      "A-278": "GET /v1/admin/skill-packs",
+      "A-295": "GET /v1/admin/slack-emoji",
+      "A-324": "GET /v1/suggested-activities",
+      "A-326": "POST /v1/suggested-activities/dismiss",
+      "A-327": "GET /v1/surface-cache/policy",
+      "A-468": "POST /v1/sessions/:id/expand",
+      "A-535": "GET /v1/app-return",
+      "A-537": "POST /v1/principals/profile",
+      "A-538": "POST /v1/sessions/:id/goal/resume",
+      "A-539": "POST /v1/sessions/:id/next-prompt",
+      "A-542": "GET /v1/auth/broker/email-tenants",
+      "A-571": "POST /v1/personas/suggest",
+      "A-573": "GET /v1/apps/:id/thumbnail",
+      "A-575": "PUT /v1/app-pins/:id",
+      "A-577": "POST /v1/seeded-apps/:seed",
+      "A-582": "PUT /v1/web/push/device",
+      "A-583": "DELETE /v1/web/push/device",
+      "A-584": "PUT /v1/web/voice",
+      "A-586": "POST /v1/web/meetings",
+      "A-588": "POST /v1/web/meetings/:id/speech",
+      "A-589": "POST /v1/web/meetings/:id/stop",
+      "A-590": "POST /v1/web/meetings/:id/alive",
+      "A-596": "GET /v1/auth/broker/link-tenant",
+      "A-601": "DELETE /v1/scope-pins/:id",
+      "A-604": "GET /v1/directory/suggested",
+      "A-608": "POST /v1/todos/:id",
+      "A-621": "GET /v1/admin/discord-tenant",
+      "A-634": "POST /v1/web/voice/control"
+    }
+  },
+  "cli/test/e2e/aws-terraform.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/check.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/dev.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/docker-lifecycle.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/fly.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/identity.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/init.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/meta.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/plan.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/e2e/sandbox-build.e2e.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "plugins/auth/test/config.test.ts": {
+    "requirements": ["REQ-210"],
+    "kind": "B"
+  },
+  "plugins/portal/test/api-cors.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/portal/test/app-hosts.test.ts": {
+    "requirements": ["REQ-24", "REQ-183"],
+    "kind": "A"
+  },
+  "plugins/portal/test/delete-body.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/portal/test/invite-routes.test.ts": {
+    "requirements": ["REQ-109"],
+    "kind": "B"
+  },
+  "plugins/portal/test/ios-link.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/portal/test/local-auth-bypass.test.ts": {
+    "requirements": ["REQ-51"],
+    "kind": "B"
+  },
+  "plugins/portal/test/malformed-target.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/portal/test/onboarding-redirect.test.ts": {
+    "requirements": ["REQ-51"],
+    "kind": "A"
+  },
+  "plugins/portal/test/page-scene.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/portal/test/self-connect-identity.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/portal/test/slack-managed.test.ts": {
+    "requirements": ["REQ-405"],
+    "kind": "A"
+  },
+  "plugins/portal/test/tenant-choice.test.ts": {
+    "requirements": ["REQ-51"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/activity-folding.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/artifacts-lit.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/errors-view.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/governance-lit.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/admin/history.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/integrations-pages.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/my-spend-page.test.ts": {
+    "requirements": ["REQ-27"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/onboarding-view.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/admin/settings-pages.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/slack-activity-lit.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/spend-page.test.ts": {
+    "requirements": ["REQ-27"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/admin/teams-page.test.ts": {
+    "requirements": ["REQ-423"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/always-steer.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/ambient-policy-save-scope.test.ts": {
+    "requirements": ["REQ-249"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/ambient-policy-trigger-bots.test.ts": {
+    "requirements": ["REQ-249"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/app-chat.test.ts": {
+    "requirements": ["REQ-122"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/app-edit-runtime.test.ts": {
+    "requirements": ["REQ-151"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/app-page.test.ts": {
+    "requirements": ["REQ-22"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/app-shell-reload.test.ts": {
+    "requirements": ["REQ-22"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/app-shell-share.test.ts": {
+    "requirements": ["REQ-22"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/approval-handoff.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/bot-drop.test.ts": {
+    "requirements": ["REQ-390"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/bot-first.test.ts": {
+    "requirements": ["REQ-42", "REQ-390"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/bot-route.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/chat-peek.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/chat-prefs-settings.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/chat-surface-transcript.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/chat-work-timer-lifecycle.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/completed-run-recovery-ui.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/composer-picker.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/composer-stopping.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/connect-app-inline.test.ts": {
+    "requirements": ["REQ-237"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connect-card-mid-turn.test.ts": {
+    "requirements": ["REQ-237"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-added-unconfirmed.test.ts": {
+    "requirements": ["REQ-238"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-card-states.test.ts": {
+    "requirements": ["REQ-238"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-card.test.ts": {
+    "requirements": ["REQ-237"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-reconnect-cancelled.test.ts": {
+    "requirements": ["REQ-239"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-reconnect-return.test.ts": {
+    "requirements": ["REQ-239"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-reconnect-several.test.ts": {
+    "requirements": ["REQ-239"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-reconnect-unconfirmed.test.ts": {
+    "requirements": ["REQ-238"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-return-boot.test.ts": {
+    "requirements": ["REQ-238"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-return-widgets.test.ts": {
+    "requirements": ["REQ-238"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/connection-wake-resume.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/crons-page.test.ts": {
+    "requirements": ["REQ-44"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/deep-link-boot.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/desktop-connections.test.ts": {
+    "requirements": ["REQ-17"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/desktop-history.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/directory-speaker-avatars.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/document-title.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/draft-card.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/emoji-completion.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/file-page.test.ts": {
+    "requirements": ["REQ-46"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/file-viewer.test.ts": {
+    "requirements": ["REQ-46"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/files-page.test.ts": {
+    "requirements": ["REQ-46"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/fire-and-forget.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/fork-feedback.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/get-started-gate.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/goal-strip-buttons.test.ts": {
+    "requirements": ["REQ-267"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/group-avatars.test.ts": {
+    "requirements": ["REQ-158"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/group-header-actions.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/history-fork.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/host-return-app.test.ts": {
+    "requirements": ["REQ-238"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/host-return-elsewhere.test.ts": {
+    "requirements": ["REQ-238"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/host-return-slack-install.test.ts": {
+    "requirements": ["REQ-231"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/host-return-slack.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/html-preview.test.ts": {
+    "requirements": ["REQ-46"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/inbox-archive-toast.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/inbox-avatars.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/inbox-context-tail.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/inbox-context.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/inbox-conversation.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/inbox-filter.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/inbox-followup-draft.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/inbox-index-chat.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/inbox-sent-navigation.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/inbox-upload-draft.test.ts": {
+    "requirements": ["REQ-45"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/keychain-page.test.ts": {
+    "requirements": ["REQ-50"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/live-work-duration.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/live-work-one-step.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/meeting-picker.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/mention-add.test.ts": {
+    "requirements": ["REQ-389"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/menu-select.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/model-budget-card.test.ts": {
+    "requirements": ["REQ-431"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/model-connect-interactions.test.ts": {
+    "requirements": ["REQ-337"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/multiview-loading.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/new-chat-placement.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/new-session-title.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/next-prompt.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/onboarding-slack.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/onboarding-unavailable.test.ts": {
+    "requirements": ["REQ-238"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/open-to-new-chat.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/pending-steer-chip.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/personas-page.test.ts": {
+    "requirements": ["REQ-338"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/pinned-markdown.test.ts": {
+    "requirements": ["REQ-152"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/pinned-sidebar.test.ts": {
+    "requirements": ["REQ-397"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/post-reply-recovery.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/project-speaker-avatars.test.ts": {
+    "requirements": ["REQ-188"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/prompt-link-boot.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/reply-versions.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/restored-pane-load.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/restored-pane-navigation.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/retracted-reply.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/rtl-direction.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/runtime-config-views.test.ts": {
+    "requirements": ["REQ-151"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/session-open-approvals.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/shared-chat-senders.test.ts": {
+    "requirements": ["REQ-188"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/side-chat-dismiss.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/side-chat-earlier.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/side-chat-highlights.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/side-chat-navigation.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/side-chat-order.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/side-chat-preview.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/side-chat-running.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/side-chat-unsent.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/side-chat.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/sidebar-surface-default.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/sidebar-window.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/single-view-navigation.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/skill-page.test.ts": {
+    "requirements": ["REQ-47"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-account-widget.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-authorize-native.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-authorize-return.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-branch-status.test.ts": {
+    "requirements": ["REQ-49"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-native-link-error.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-onboarding-sequence.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-reply-check-failed.test.ts": {
+    "requirements": ["REQ-232"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-reply-optimistic.test.ts": {
+    "requirements": ["REQ-232"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-reply-send.test.ts": {
+    "requirements": ["REQ-232"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-reply-unavailable.test.ts": {
+    "requirements": ["REQ-232"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-reply.test.ts": {
+    "requirements": ["REQ-232"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-return-cancelled.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-return-expired.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-return-session.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-return-success.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-return-wrong-account.test.ts": {
+    "requirements": ["REQ-220"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-scroll-bottom.test.ts": {
+    "requirements": ["REQ-49"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-setup.test.ts": {
+    "requirements": ["REQ-231"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/slack-speaker-avatars.test.ts": {
+    "requirements": ["REQ-49"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/slack-wire-text.test.ts": {
+    "requirements": ["REQ-49"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/stable-markdown.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/stale-release-reload.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/stop-one-state.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/subagent-approval-card.test.ts": {
+    "requirements": ["REQ-228"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/subagent-row-stop.test.ts": {
+    "requirements": ["REQ-79"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/subagent-tree-refresh.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/suggested-activities-ui.test.ts": {
+    "requirements": ["REQ-150"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/suggested-activity-dismissal.test.ts": {
+    "requirements": ["REQ-150"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/swarm-approvals.test.ts": {
+    "requirements": ["REQ-228"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/swarm-live-view.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/transcript-cache.test.ts": {
+    "requirements": ["REQ-157"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/webhooks-page.test.ts": {
+    "requirements": ["REQ-148"],
+    "kind": "A"
+  },
+  "plugins/web-ui/test/welcome-seeds.test.ts": {
+    "requirements": ["REQ-150"],
+    "kind": "B"
+  },
+  "plugins/web-ui/test/work-rows.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "test/admin-paging-params.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "B"
+  },
+  "test/admin-scopes-directory.test.ts": {
+    "requirements": ["REQ-130"],
+    "kind": "B"
+  },
+  "test/admin-settings-load.test.ts": {
+    "requirements": ["REQ-130", "REQ-296"],
+    "kind": "B"
+  },
+  "test/base-model-serviceability.test.ts": {
+    "requirements": ["REQ-151"],
+    "kind": "B"
+  },
+  "test/blob-endpoints.test.ts": {
+    "requirements": ["REQ-261"],
+    "kind": "B"
+  },
+  "test/bot-trigger-turns.test.ts": {
+    "requirements": ["REQ-148"],
+    "kind": "B"
+  },
+  "test/brain-tool.test.ts": {
+    "requirements": ["REQ-88", "REQ-380"],
+    "kind": "B"
+  },
+  "test/browser-model-account.test.ts": {
+    "requirements": ["REQ-28", "REQ-119"],
+    "kind": "A"
+  },
+  "test/command-policy-route.test.ts": {
+    "requirements": ["REQ-66", "REQ-228"],
+    "kind": "B"
+  },
+  "test/custom-provider-boot-wiring.test.ts": {
+    "requirements": ["REQ-118"],
+    "kind": "B"
+  },
+  "test/custom-provider-e2e.test.ts": {
+    "requirements": ["REQ-118", "REQ-149", "REQ-165"],
+    "kind": "B"
+  },
+  "test/deploy-app-handles.test.ts": {
+    "requirements": ["REQ-24", "REQ-120", "REQ-183"],
+    "kind": "B"
+  },
+  "test/deploy-git-remote.test.ts": {
+    "requirements": ["REQ-120"],
+    "kind": "B"
+  },
+  "test/deploy-redeploy-route.test.ts": {
+    "requirements": ["REQ-286"],
+    "kind": "B"
+  },
+  "test/deploy-saved-edits-route.test.ts": {
+    "requirements": ["REQ-122"],
+    "kind": "B"
+  },
+  "test/deploy-subdomain-websocket.test.ts": {
+    "requirements": ["REQ-120", "REQ-123"],
+    "kind": "A"
+  },
+  "test/deploy-warming-page.test.ts": {
+    "requirements": ["REQ-26"],
+    "kind": "B"
+  },
+  "test/deployment-broker-credentials.test.ts": {
+    "requirements": ["REQ-132", "REQ-172"],
+    "kind": "B"
+  },
+  "test/deployment-layer-routes.test.ts": {
+    "requirements": ["REQ-138"],
+    "kind": "A"
+  },
+  "test/e2e/http.e2e.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "test/e2e/memorable-provider.e2e.test.ts": {
+    "requirements": ["REQ-48"],
+    "kind": "B"
+  },
+  "test/e2e/memory-provider.e2e.test.ts": {
+    "requirements": ["REQ-48"],
+    "kind": "B"
+  },
+  "test/emoji-route.test.ts": {
+    "requirements": ["REQ-230"],
+    "kind": "A"
+  },
+  "test/external-slack-core.test.ts": {
+    "requirements": ["REQ-103"],
+    "kind": "B"
+  },
+  "test/external-slack-participants.test.ts": {
+    "requirements": ["REQ-103"],
+    "kind": "B"
+  },
+  "test/memory-agent-routes.test.ts": {
+    "requirements": ["REQ-48", "REQ-88", "REQ-89", "REQ-90"],
+    "kind": "A"
+  },
+  "test/memory-brain-secret-drop.test.ts": {
+    "requirements": ["REQ-329", "REQ-380"],
+    "kind": "A"
+  },
+  "test/persona-handover.test.ts": {
+    "requirements": ["REQ-339"],
+    "kind": "B"
+  },
+  "test/reach-edit.test.ts": {
+    "requirements": ["REQ-284"],
+    "kind": "A"
+  },
+  "test/reach-files.test.ts": {
+    "requirements": ["REQ-43", "REQ-92", "REQ-95", "REQ-107", "REQ-142"],
+    "kind": "B"
+  },
+  "test/reach-thread.test.ts": {
+    "requirements": ["REQ-49"],
+    "kind": "A"
+  },
+  "test/request-tenant.test.ts": {
+    "requirements": ["REQ-51"],
+    "kind": "B"
+  },
+  "test/runtime-config-person-authority.test.ts": {
+    "requirements": ["REQ-151"],
+    "kind": "A"
+  },
+  "test/security-screen-context.test.ts": {
+    "requirements": ["REQ-52"],
+    "kind": "B"
+  },
+  "test/self-spend.test.ts": {
+    "requirements": ["REQ-27"],
+    "kind": "B"
+  },
+  "test/semantic-memory-http.test.ts": {
+    "requirements": ["REQ-48", "REQ-88"],
+    "kind": "B"
+  },
+  "test/server-browser-session.test.ts": {
+    "requirements": ["REQ-110"],
+    "kind": "B"
+  },
+  "test/session-children-queries.test.ts": {
+    "requirements": ["REQ-77"],
+    "kind": "B"
+  },
+  "test/session-spawn-route.test.ts": {
+    "requirements": ["REQ-110"],
+    "kind": "A"
+  },
+  "test/session-view-patch.test.ts": {
+    "requirements": ["REQ-253"],
+    "kind": "B"
+  },
+  "test/shared-chat-trigger-auth.test.ts": {
+    "requirements": ["REQ-72", "REQ-77", "REQ-148"],
+    "kind": "B"
+  },
+  "test/skills-seed.test.ts": {
+    "requirements": ["REQ-55", "REQ-129"],
+    "kind": "B"
+  },
+  "test/slack-verified-channel.test.ts": {
+    "requirements": ["REQ-67"],
+    "kind": "B"
+  },
+  "test/turn-client-surface.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "B"
+  },
+  "test/turns-body-guard.test.ts": {
+    "requirements": ["REQ-110"],
+    "kind": "A"
+  },
+  "test/web-ui-sse.test.ts": {
+    "requirements": ["REQ-110", "REQ-246"],
+    "kind": "A"
+  },
+  "test/web-ui-webhooks.test.ts": {
+    "requirements": ["REQ-148"],
+    "kind": "A"
+  },
+  "test/webui-model-allowlist.test.ts": {
+    "requirements": ["REQ-59", "REQ-117"],
+    "kind": "B"
+  }
+}
