@@ -3145,7 +3145,7 @@
       - 検査 TST-1663 `deploy/layers/amate/test/route-auth.test.ts` `a fan read through .flatMap over a literal list, with or without as const, yields one entry per name`
       - 検査 TST-1664 `deploy/layers/amate/test/route-auth.test.ts` `a fan the walk does not read is reported, not kept as a template`
 - 掛かる業務の節: REQ-44 定期実行ときっかけ
-  - **REQ-70 定期実行は決めた場で動いて決めた相手に届く**（上流）
+  - **REQ-70 定期実行は決めた場で動いて決めた相手に届き、仕事をほかの AI に渡して後で終えた結果も、その相手に届く**（上流）
     - PRM-106 チャンネルの定期実行は、そのチャンネルの範囲で動き、結果をそのチャンネルに届ける（上流）—— 変異 1 本、升 GRD-1・GRD-2
       - 検査 TST-464 `test/cron-scheduler.test.ts` `a channel cron runs in the channel scope and delivers its real output to the channel`
     - PRM-107 他の人の DM へ繰り返し届けるには、その人の同意が要る。保留・断りのときと、本人でない人の同意では届けない（上流、retired）—— 変異 0 本、升 GRD-1
@@ -3157,6 +3157,13 @@
     - PRM-1839 本体は、いくつもの組織の、時刻の来た定期実行をまとめて拾い、それぞれを、それを持つ組織のために動かす。動かした記録と、最後に動かした時刻も、その組織の物になる。定期実行を列に入れる配備では、次の回を組織と一緒に列へ入れ、列から来た仕事は、そこに書かれた組織のために動かす（上流）—— 変異 6 本、升 GRD-1
       - 検査 TST-4344 `test/tenant-background-crons.test.ts` `fires each tenant's due cron under that tenant and sweeps and prunes fires across tenants`
       - 検査 TST-4345 `test/tenant-background-crons.test.ts` `queues each tenant's next slot with its tenant and fires a queued job under that tenant`
+    - PRM-1991 きっかけで動いた回が仕事をほかの AI に渡し、その仕事が終わったとき、結果を受け取った回の答えは、きっかけに決めた届け先へ届く。その回が自分で投稿する道具を持つときは、答えを重ねて送らない（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4556 `test/run-result-delivery.test.ts` `an automation turn no trigger is waiting on delivers its result to origin.destination unless surfaceTools handled it`
+      - 検査 TST-4557 `test/session-syscalls-delegation.test.ts` `completion wakes run Slack parents as coordinators unless the author is external`
+    - PRM-1992 見張りの持ち主が届け先を見られなくなっていたら、見張りが起こした回は、そこへ何も送らず、届け先も渡されない。そのため、その回がほかへ渡した仕事にも、送る先は無い（上流）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4559 `test/run-trigger.test.ts` `a monitor whose destination is no longer visible stays off the live path: no surface tools, a note, no enqueue`
+    - PRM-1993 自動で動いた回が、人のために新しい会話を始めても、その会話は、きっかけに決めた届け先を引き継がない（上流）—— 変異 1 本、升 GRD-1
+      - 検査 TST-4560 `test/agent-conversations-route.test.ts` `new sessions start clean with only the seed text`
 - 掛かる業務の節: REQ-44 定期実行ときっかけ
   - **REQ-71 外からのきっかけ（webhook・見張り）は、確かめた新しい届けでだけ動き、外の文を指示にしない**（上流）
     - PRM-108 署名の合わない webhook の届けは 401 で拒み、回を動かさない（上流）—— 変異 1 本、升 GRD-1・GRD-2・GRD-4
@@ -5363,6 +5370,23 @@
       - 検査 TST-2668 `test/agent-run-fast-mode.test.ts`
       - 検査 TST-2669 `test/agent-run-fast-mode.test.ts` `an Anthropic per-minute rate limit on a fast request is also sent again at standard speed`
       - 検査 TST-2670 `test/agent-run-fast-mode.test.ts` `an OpenAI priority-tier rate limit on a fast request is also sent again at standard speed`
+- 掛かる業務の節: REQ-27 モデルと費用
+  - **REQ-431 モデルの費用をだれが払うか（組織の鍵や契約・本人の鍵や契約・共用の中継先）を、使う人と AI が見分けられる**（上流）
+    - PRM-1994 モデルへの道は、それぞれ、費用を払う所の名を持つ。たとえば、モデルの門を通る道は門に付けた名、組織の鍵を使う道は組織の物であることと提供元の名、本人の鍵や本人の Claude の契約を使う道は本人の物であることを示す名を持つ（上流）—— 変異 4 本、升 GRD-8
+      - 検査 TST-4561 `test/model-route-own-provider.test.ts` `each route names the gateway, key or subscription that pays for it`
+    - PRM-1995 会話の前の回から、モデルの費用を払う所の名が、たとえば共用の中継先から組織の鍵へ変わったとき、AI は、前の名と、いまの名を知らされる。共用の中継先の名が付け替わっただけのときは除く（上流）—— 変異 1 本、升 GRD-8
+      - 検査 TST-4562 `test/runtime-handoff.test.ts` `the agent is told when the inference source changes between turns, and only then`
+    - PRM-1996 モデルを選ぶ一覧は、費用を払う所ごとにモデルをまとめる。払う所のモデルの提供元が 1 つなら、見出しは払う所の名になる。いくつかあるなら、提供元ごとに分かれ、見出しは両方の名になる（上流）—— 変異 3 本、升 GRD-8
+      - 検査 TST-4563 `plugins/web-ui/test/composer-loadout.test.ts` `picker models group by provider label, branded providers first and the rest A-Z, each family's newest version first inside groups`
+    - PRM-1997 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の中継先と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の契約の、会社の物と個人の物がそうなる（AMATE）—— 変異 2 本、升 GRD-8
+      - 検査 TST-4564 `plugins/web-ui/test/model-payer-ja.test.ts` `the model list names who pays in the reader's language`
+      - 検査 TST-4565 `plugins/web-ui/test/model-payer-ja.test.ts`
+    - PRM-1998 モデルの費用を払う所について、会話の最初の回、払う所の名が前の回と同じとき、共用の中継先の名だけが変わったときは、AI に知らせない（AMATE）—— 変異 3 本、升 GRD-8
+      - 検査 TST-4566 `test/payer-change-silence.test.ts` `the AI hears nothing about who pays on a first turn, on the same payer, or on a renamed gateway`
+      - 検査 TST-4567 `test/payer-change-silence.test.ts`
+    - PRM-1999 設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、共用の中継先の名になる。設定が無いか空白だけのとき、中継先は自分の名を持たない（AMATE）—— 変異 3 本、升 GRD-8
+      - 検査 TST-4568 `test/model-gateway-name.test.ts` `MODEL_GATEWAY_NAME names the gateway without its outer spaces, and a blank or missing one leaves it unnamed`
+      - 検査 TST-4569 `test/model-gateway-name.test.ts`
 
 ## 升 GRD-9 に移した要件
 

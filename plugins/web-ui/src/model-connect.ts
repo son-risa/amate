@@ -7,7 +7,7 @@ import { reportHandledError } from "./browser-errors";
 import { errMessage } from "../../chassis/src/errors";
 import { UI_BASE } from "./deep-link";
 import { burstConfetti } from "./effort-confetti";
-import { t } from "./i18n.ts";
+import { serverText, t } from "./i18n.ts";
 import { icon, modelMark } from "./icons";
 import { appState, can } from "./shell-state";
 import { sheenLabel } from "./ui";
@@ -16,6 +16,7 @@ type Provider = "anthropic" | "openai";
 type Source = "company" | Provider;
 
 interface Status {
+  companySource?: string;
   account: Source | "personal";
   individualModelAuth: boolean;
   required: boolean;
@@ -551,8 +552,10 @@ class ModelConnect extends LitElement {
     const active = this.isActive(id);
     const open = this.open === id;
     const armed = this.armed === id;
-    const orgName = appState.me?.companyName?.trim() || t("your organization");
-    let detail = t("Provided by {org}", { org: orgName });
+    const companySource = this.status?.companySource
+      ? serverText(this.status.companySource)
+      : appState.me?.companyName?.trim() || t("your organization");
+    let detail = t("Provided by {org}", { org: companySource });
     if (kind === "oauth") detail = t("Connected to your subscription");
     else if (kind === "apikey") detail = t("Connected with your API key");
     else if (provider) detail = t("{plan}, or an API key", { plan: provider.plan() });

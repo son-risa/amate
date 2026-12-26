@@ -1107,7 +1107,7 @@
     "state": "current"
   },
   "REQ-70": {
-    "name": "定期実行は決めた場で動いて決めた相手に届く",
+    "name": "定期実行は決めた場で動いて決めた相手に届き、仕事をほかの AI に渡して後で終えた結果も、その相手に届く",
     "level": "medium",
     "parent": "REQ-44",
     "home": "GRD-1",
@@ -3544,5 +3544,14 @@
     "origin": "upstream",
     "state": "current",
     "note": "上流 cd77a7478a までの取り込みで上流が足した（20941cb254）。操作の一覧の A-633（GET /v1/sessions/tails）。src/api/routes/surface.ts の sessionTails。約束は上流の試験 test/session-metadata-authz.test.ts が持つ。道そのものの 400 はこの試験では見ていない。約束の origin は amate。"
+  },
+  "REQ-431": {
+    "name": "モデルの費用をだれが払うか（組織の鍵や契約・本人の鍵や契約・共用の中継先）を、使う人と AI が見分けられる",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-8",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 c51ad4c43 までの取り込みで上流が足した（e7a4f2c6b）。src/model/model-route.ts の accountSource と gatewaySource、src/agent/runtime-choice.ts の sourceChangeNote、設定 MODEL_GATEWAY_NAME。画面の日本語の名は AMATE が足した。"
   }
 }

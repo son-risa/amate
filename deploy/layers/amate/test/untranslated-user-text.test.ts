@@ -191,6 +191,14 @@ const FOR_THE_MODEL = new Map<string, string>([
     "the sandbox resources refusal for a computer that acts as its creator, a tool result the model reads; like JOB_ONLY_REFUSAL, /v1/admin/sandboxes can also return it as its message, but no screen, cli, desktop, or skill calls that route",
   ],
   [
+    "INTERNAL_ONLY_REFUSAL",
+    "the refusal the model reads when it uses a members-only computer for someone who is not a member, read only by the model",
+  ],
+  [
+    "INTERNAL_ONLY_PLACEMENT_REFUSAL",
+    "the refusal the model reads when it picks a members-only computer as a default, background-job or swarm computer, read only by the model",
+  ],
+  [
     "MEETINGS_DISABLED",
     "the meetings routes' refusal; the agent API's meeting search hands it to the model as a tool result, and the other routes that return it serve only the Mac meeting recorder, which the fork does not ship, so no screen, cli, or skill shows it; the web UI dictionary holds the sentence should serverText meet it",
   ],

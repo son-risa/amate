@@ -194,6 +194,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
           </span>
           <span class="loadout-details">
             <span>${effortText(settings.effort)}</span>
+            ${option.source ? html`<span class="loadout-source">${option.source}</span>` : nothing}
             ${isUltrafastModel(option.model.id) ? html`<span class="loadout-ultrafast-badge">${icon(Zap, 10)} ${t("Ultrafast")}</span>` : nothing}
             ${settings.fast ? html`<span class="loadout-bolt" aria-label=${t("Fast")}>${icon(Zap, 10)}</span>` : nothing}
           </span>
@@ -456,11 +457,16 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
     const speedTip = ultrafastOn ? t("Ultrafast") : "";
     const settingLabel = choice ? modelLabel(choice) : (bindings.emptyLabel ?? t("Choose model"));
     const settingAria = choice
-      ? t("Model: {model}, {effort} effort{fast}", {
-          model: settingLabel,
-          effort: effortLabel(composerState.effortLevel),
-          fast: speedLabel,
-        })
+      ? [
+          t("Model: {model}, {effort} effort{fast}", {
+            model: settingLabel,
+            effort: effortLabel(composerState.effortLevel),
+            fast: speedLabel,
+          }),
+          choice.source,
+        ]
+          .filter(Boolean)
+          .join(t(", "))
       : settingLabel;
     const routedOption = routed ? catalog.options().find((option) => option.model.id === routed.modelId) : undefined;
     const routedName = routedOption ? modelLabel(routedOption) : (routed?.label ?? routed?.modelId ?? "");
@@ -490,7 +496,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
       });
     }
     const effortSuffix = choice ? effortText(composerState.effortLevel) : "";
-    const suffix = routed ? reason : effortSuffix;
+    const suffix = routed ? reason : [effortSuffix, choice?.source].filter(Boolean).join(" · ");
     return html`<div
       class="menu-control loadout-control"
       data-align="left"

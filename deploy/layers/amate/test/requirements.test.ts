@@ -444,6 +444,8 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "The fork's watcher service asks who manages a shared place, so the stand-in answers it. No upstream line and no assertion changes",
   "test/memory-tidy.test.ts":
     "The fork's scheduler asks who manages a shared place, so the stand-in answers it. No upstream line and no assertion changes",
+  "test/run-trigger.test.ts":
+    "The fork makes managesScope a required part of TriggerDeps, so the stand-in passes one that answers no. No upstream line changes",
 };
 
 function git(repo: string, args: string[], encoding: BufferEncoding = "utf8"): string {
