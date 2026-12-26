@@ -61,9 +61,6 @@ test("every promise names the six-lists operations and settings it holds, in six
     "no promise in the ledger is closed",
   );
   assert.deepEqual(fieldFaults(ledger.promises), []);
-});
-
-test("no more promises in force than before name no operation, no setting and no closed reason", () => {
   const unexplained = Object.entries(ledger.promises)
     .filter(([, p]) => p.state === "current" && !p.closed && p.operations.length + p.settings.length === 0)
     .map(([id]) => id);
