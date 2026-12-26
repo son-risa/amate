@@ -21,7 +21,7 @@
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 39（上流 17、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
-- L9 REQ-49 Slack で使う: 区分 5、約束 61（上流 22、AMATE 39）
+- L9 REQ-49 Slack で使う: 区分 5、約束 62（上流 23、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 29（上流 12、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 13（上流 5、AMATE 8）
@@ -1716,7 +1716,8 @@
   - PRM-1710 投稿が、Slack のメッセージの番号の形をしていない物でスレッドを名指すと、正しくない求めとして断る。スレッドの名指しを、リアクションや削除と一緒に送った求めも断る（上流）—— 変異 3 本
     - 検査 TST-4157 `test/reach-thread.test.ts` `rejects a malformed threadTs`
     - 検査 TST-4158 `test/reach-thread.test.ts` `rejects threadTs combined with react or delete`
-  - PRM-1725 Slack の人をメールの住所で見分ける設定では、ボットが書いた投稿の書き手は、住所が見つからなかったときにボットとして扱われる。住所のある書き手と、ボットが書いたのではない投稿の書き手は、そう扱われない。Slack の id で見分ける設定では、この決まりは誰もボットとしない（上流、retired）—— 変異 0 本
+  - PRM-1725 Slack の人をメールの住所で見分ける設定では、ボットが書いた投稿の書き手は、住所が見つからなかったときにボットとして扱われる。住所のある書き手と、ボットが書いたのではない投稿の書き手は、そう扱われない。Slack の id で見分ける設定では、この決まりは誰もボットとしない（上流）—— 変異 4 本
+    - 検査 TST-4180 `test/approval-bot-requester.test.ts` `bot-authored Slack messages keep bot provenance only when the author stayed a raw Slack id in email identity mode`
   - PRM-1734 外の人との仕事用に設定した Slack のワークスペースがある配備で、Slack のスレッドから頼まれた鍵が承認されたとき、仕事を続ける回は、そう設定していないワークスペースのグループのスレッドなら、もとの Slack のスレッドのものとして動く。そう設定したワークスペースのチャンネルのスレッドでは、その回は断られ、回は増えない（上流）—— 変異 2 本
     - 検査 TST-4189 `test/triggered-slack-resume.test.ts` `approving an ask from a Slack group thread resumes it when external Slack policies exist`
     - 検査 TST-4190 `test/triggered-slack-resume.test.ts` `a thread from a Slack account with an external policy still refuses triggered resumes`
