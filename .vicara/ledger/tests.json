@@ -19190,5 +19190,137 @@
     "name": "room-owned tidy skips external or invalidated rooms without counting as tidied, then runs once internal",
     "runner": "core:memory-tidy",
     "promises": ["PRM-1974"]
+  },
+  "TST-4522": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects a daily (24h) everyMs interval, steering to {cron,timezone}",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1975"]
+  },
+  "TST-4523": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects a weekly everyMs interval",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1975"]
+  },
+  "TST-4524": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "allows an interval just under 24h",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1975"]
+  },
+  "TST-4525": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects recurring schedules faster than once a minute",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1976"]
+  },
+  "TST-4526": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "a bounded interval cannot silently become unbounded or end before its first slot",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1977"]
+  },
+  "TST-4527": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "allows a sub-day polling interval",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-102"]
+  },
+  "TST-4528": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "a calendar schedule with timezone is unaffected",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1979"]
+  },
+  "TST-4529": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects a one-shot firstFireAt in the past, naming the current clock",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4530": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects a recurring schedule whose firstFireAt is in the past",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4531": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "a firstFireAt too far back for Date to format still gets the past-time error",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4532": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "defaults the clock to the real now when none is given",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4533": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "allows a future firstFireAt",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4534": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "the past-time check ignores schedules without firstFireAt",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4535": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "allows a firstFireAt a few seconds ago so a stale-by-one-turn \"send now\" still works",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1981"]
+  },
+  "TST-4536": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "only schedules firing at most once a day on average are infrequent",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1982"]
+  },
+  "TST-4537": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "a daily cron firing exactly at its scheduled time still counts seven fires a week",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1982"]
+  },
+  "TST-4538": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "infrequent crons run on the chat default with fast mode off",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1983"]
+  },
+  "TST-4539": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "crons ignore the owner scope's chat settings",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1983", "PRM-1984"]
+  },
+  "TST-4540": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "frequent crons keep the org cron setting",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1984"]
+  },
+  "TST-4541": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "a pinned cron runtime wins in both tiers",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1985"]
+  },
+  "TST-4542": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "loops and cron-spawned subagents keep their purposes",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1986"]
+  },
+  "TST-4543": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "a session's stored runtime serves turns with no model, below requested and purpose runtimes",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1987"]
   }
 }
