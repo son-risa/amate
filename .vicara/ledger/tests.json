@@ -18650,5 +18650,167 @@
     "name": "MEMORY_STRATEGY parsing: per-turn is the default, agent-only disables post-turn extraction",
     "runner": "core:memory-strategy-per-turn",
     "promises": ["PRM-1905"]
+  },
+  "TST-4432": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "a full first-provider batch leaves room for a relevant hit from the next provider",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1909"]
+  },
+  "TST-4433": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "search shows a brain ref only for a provider QM can forget through",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1910"]
+  },
+  "TST-4434": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "equal fact ids from two brains and the notebook stay separate copies, and only the notebook copy is withdrawn",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1911", "PRM-1917"]
+  },
+  "TST-4435": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "one claim in two notebooks prints once, as the first notebook's copy with that scope's own id",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1912"]
+  },
+  "TST-4436": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "an id-less provider keeps its own lines and order, and an exact copy of a notebook claim prints once",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1912"]
+  },
+  "TST-4437": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "a dual-written duplicate prints once as the notebook copy and gains no rank, and search names the brain copy",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1912"]
+  },
+  "TST-4438": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "a provider serving two scopes prints its fact once in search, without naming its own address twice",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1912"]
+  },
+  "TST-4439": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "a duplicate the brain ranks first keeps the notebook copy's own place, and the brain's next fact takes its turn",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1913"]
+  },
+  "TST-4440": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "a claim in two notebooks keeps the first notebook copy's own place, and the other notebook's next fact takes its turn",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1913"]
+  },
+  "TST-4441": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "a kept copy that no longer fits the budget gives way to a copy in a block already open",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1914"]
+  },
+  "TST-4442": {
+    "file": "test/memory-recall-identity.test.ts",
+    "name": "every scope gets a turn and the 6,000 character budget holds, headings and fences included, as scope counts vary",
+    "runner": "core:memory-recall-identity",
+    "promises": ["PRM-1915"]
+  },
+  "TST-4443": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "the first recall is complete and an unchanged recall adds nothing",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1916"]
+  },
+  "TST-4444": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "later recalls add only new facts, stay silent on held ones and withdraw deleted ones",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1916", "PRM-1917"]
+  },
+  "TST-4445": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "display labels never change the stored checkpoint or earlier bytes",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1916"]
+  },
+  "TST-4446": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "compacting away the recall anchor restores a current baseline",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1916"]
+  },
+  "TST-4447": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "an edited fact withdraws its earlier text even when the new text is not selected",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1917"]
+  },
+  "TST-4448": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "a withdrawal note keeps a label's line breaks and headings on its own line",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1917"]
+  },
+  "TST-4449": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "withdrawals never quote facts from a notebook that is no longer readable",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1918"]
+  },
+  "TST-4450": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "recall checkpoint metadata never leaks into attachment-only compaction input",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1919"]
+  },
+  "TST-4451": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "id-less provider lines inject only new lines over 20 turns, and timeouts or denials never claim removal",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1920"]
+  },
+  "TST-4452": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "provider lines stay counted while their provider answers, so a later refusal is still noted",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1920"]
+  },
+  "TST-4453": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "a provider line from a binding that is now disabled is noted, not kept",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1920"]
+  },
+  "TST-4454": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "a provider line no provider answers for is flagged, not silently kept",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1920"]
+  },
+  "TST-4455": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "a multi-line provider block that shares a line with an earlier one is injected whole",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1921"]
+  },
+  "TST-4456": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "identical text from another provider never hides a refusal or keeps the old attribution",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1921"]
+  },
+  "TST-4457": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "the checkpoint keeps no more earlier provider lines than the latest answer showed",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1922"]
+  },
+  "TST-4458": {
+    "file": "test/memory-recall-delta.test.ts",
+    "name": "room messages handle previouslyShown, same-text ids, unmatched retention, edits, deletes, and revokes",
+    "runner": "core:memory-recall-delta",
+    "promises": ["PRM-1923"]
   }
 }

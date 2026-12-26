@@ -14041,5 +14041,140 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1909": {
+    "name": "When a search goes over core's own notebook and an outside memory service, the first hit of each comes before the second hit of either, apart from a text that is in both. A notebook with many hits does not push the service's first hit out",
+    "ja": "1 回の検索が本体のノートと外の記憶サービスの両方を探すとき、両方にある文を除けば、どちらの 2 件目よりも、それぞれの 1 件目が先に来る。ノートの側にたくさん見つかっても、サービスの 1 件目は押し出されない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1910": {
+    "name": "A hit of a search that comes from an outside memory service carries an address (the service and its id there) only when core can have a note forgotten through that service",
+    "ja": "検索で見つかった、外の記憶サービスの物に番地（サービスの名とそこでの id）が付くのは、そのサービスに忘れさせることが本体からできるときだけ",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1911": {
+    "name": "A note of core's own notebook and the facts of outside memory services that have the same id and different texts are different notes. A search gives each of them, and the facts of services through which core can have a note forgotten each come with an address of their own",
+    "ja": "本体のノートの覚え書きと、外の記憶サービスの事柄は、id が同じでも文が違えば別の物として扱う。検索ではそれぞれが出て、本体から忘れさせることができるサービスの事柄には、それぞれの番地が付く",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1912": {
+    "name": "When the same text, apart from capital letters and spaces at its ends, is in two of core's own notebooks, or in one of them and in an outside memory service, it comes once among the recalled notes and once among the hits of a search. The copy that comes is the one in core's own notebook, and of two such notebooks the one in the first. The hit of a search names the addresses that the other copies have. A fact that one service gives for two notebooks comes once in a search, with its address once",
+    "ja": "大文字小文字と両端の空白を除いて同じ文が、本体の 2 つのノートにあるとき、または本体のノートと外の記憶サービスにあるとき、思い出した覚え書きの中でも、検索で見つかった物の中でも 1 回だけ出る。出るのは本体のノートの物で、本体のノートどうしなら先のノートの物。検索では、ほかの写しの番地も、あれば並べて示す。1 つのサービスが 2 つのノートの分として同じ事柄を返すとき、検索では 1 回だけ、番地も 1 つだけで出る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1913": {
+    "name": "A text that is there twice stands where the copy that comes stands among the notes of its own notebook, and does not move forward because there is another copy, unless the other copy comes because the first does not fit. In the turn that the other copy would have had, the next note of that other notebook or service comes",
+    "ja": "2 か所にある文は、出る方の写しが自分のノートの中で居る順番に並び、もう 1 つ写しがあるからといって前には出ない。先の写しが空きに入らず、もう 1 つの写しが代わりに出るときは別。もう 1 つの写しが出るはずだった番には、そちらのノートかサービスの次の物が出る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1914": {
+    "name": "When the same text is in two of core's own notebooks and the copy that would come does not fit in the space left for recalled notes, the other copy comes if it fits",
+    "ja": "同じ文が本体の 2 つのノートにあり、出るはずの写しが、思い出した覚え書きのための残りの空きに入らないとき、もう 1 つの写しが入るなら、そちらが出る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1915": {
+    "name": "Notebooks and outside memory services take turns in filling the space for recalled notes, one note each. With eight notebooks full of notes of about 100 characters, a note of every one of them still comes",
+    "ja": "思い出した覚え書きのための空きは、ノートと外の記憶サービスが 1 件ずつ順番に埋める。100 字ほどの覚え書きがいっぱいに入ったノートが 8 つあっても、どのノートの物も出る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1916": {
+    "name": "The first time notes are recalled in a conversation, AI is given all of the recalled ones. After that, of the recalled notes of core's own notebooks, a turn gives AI only those that it has not been given before with the same text. When there is no such note, none was removed and AI may still read those notebooks, it is told nothing about their notes. When the message that carried the first ones has gone out of what AI reads because the older part of the conversation was summarized, the recalled notes are given in full again, and what was given before counts no more",
+    "ja": "1 つの会話で初めて覚え書きを思い出したとき、思い出した物が全部 AI に渡る。その後の回では、本体のノートから思い出した物のうち、同じ文でまだ渡していない物だけが渡る。そういう物が無く、消えた物も無く、それらのノートを AI がまだ読めるなら、その覚え書きについては何も言わない。会話の古い部分が要約されて、最初の物を運んだ便が AI の読む範囲から外れたら、思い出した物を改めて全部渡し、それより前に渡した物はもう数えない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1917": {
+    "name": "While the message that carried the first notes is still in what AI reads: when a note of core's own notebook that AI was given earlier in the conversation has been deleted, or its text has been changed, AI is told how many earlier notes of that notebook were consolidated or removed, without their text. It is told so even when the changed note is not among those recalled in the turn. The name of the notebook cannot start a line of its own there",
+    "ja": "最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、会話の中で前に AI に渡した、本体のノートの覚え書きが、消されたか文を直されたとき、そのノートの前の覚え書きが何件まとめられたか消えたかが、文は出さずに AI に伝わる。直された覚え書きがその回に思い出されなくても伝わる。そこに出るノートの名が、新しい行を始めることはできない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1918": {
+    "name": "While the message that carried the first notes is still in what AI reads: when AI was given notes of a notebook earlier in the conversation and may not read that notebook in a later turn, it is told that some memory sources are no longer included and not to rely on them. That says neither which notebook it was nor what the notes said",
+    "ja": "最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、会話の中で前に覚え書きを渡したノートを、後の回で AI が読めなくなったとき、記憶の出どころの一部がもう入っていないことと、それを頼りにしないことが AI に伝わる。どのノートか、覚え書きに何と書いてあったかは、そこには出ない",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1919": {
+    "name": "The record that core keeps with a message of which notes AI was given is not in the text that the older part of a conversation is summarized from",
+    "ja": "どの覚え書きを AI に渡したかを本体が便と一緒に残す記録は、会話の古い部分を要約するための文には入らない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1920": {
+    "name": "While the message that carried the first notes is still in what AI reads: when lines that an outside memory service gave earlier in the conversation do not come again, AI is told nothing about it if the service answered or ran out of time. If the service refused, is turned off, or is not known to have been asked in the turn, AI is told that some memory sources are no longer included. When a service that refused answers again, the lines it gives are given to AI in full again",
+    "ja": "最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、外の記憶サービスが会話の中で前に返した行が、また出てこないとき、サービスが答えたか、時間切れだっただけなら、AI には何も言わない。サービスが断ったとき、止めてあるとき、その回に尋ねた記録が無いときは、記憶の出どころの一部がもう入っていないことが AI に伝わる。断ったサービスがまた答えるようになれば、返した行は改めて全部 AI に渡る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1921": {
+    "name": "Each piece of text that an outside memory service gives counts as given before only when the whole piece is the same and it is the same service. A piece of several lines that shares a line with an earlier one is given whole, and the same piece from another service is given under the name of that service",
+    "ja": "外の記憶サービスが返す文は、ひとかたまりごとに見る。「もう渡した物」と数えられるのは、かたまりが丸ごと同じで、サービスも同じときだけ。前の物と 1 行だけ同じ、何行かのかたまりは丸ごと渡り、別のサービスから来た同じかたまりは、そのサービスの名の下に渡る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1922": {
+    "name": "When a turn gives AI something new about notes and an outside memory service has answered in it with lines, the record of what AI was given that is made in that turn holds no more of the service's earlier lines than that answer has. So the record does not grow with every turn",
+    "ja": "覚え書きについて AI に新しく伝えることがある回で、外の記憶サービスが行を返したとき、その回に作られる「AI に渡した物」の記録に残るそのサービスの前の行は、その答えの行数までになる。記録が回のたびに大きくなり続けることはない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1923": {
+    "name": "Of the posts of a room that are recalled, two with the same text are two posts. While the message that carried the first notes is still in what AI reads, a post that AI was given earlier in the conversation and that is unchanged stays counted as given when a turn does not recall it. When such posts have been deleted or edited, AI is told how many of that room. When the room may no longer be read, AI is told only that some memory sources are no longer included",
+    "ja": "思い出した部屋の投稿は、文が同じでも別の投稿なら 2 件と数える。最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、会話の中で前に AI に渡し、変わっていない投稿は、その回に思い出されなくても「渡した物」のまま。そういう投稿が消されたか直されたときは、その部屋の何件かが AI に伝わる。その部屋をもう読めないときは、記憶の出どころの一部がもう入っていないことだけが伝わる",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }

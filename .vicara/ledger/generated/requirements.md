@@ -17,7 +17,7 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 13（上流 9、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 28（上流 21、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 41（上流 34、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
@@ -1587,6 +1587,46 @@
   - PRM-1908 外さずに残り、モデルが「ふつう」か「扱いに注意」の札を付けた覚え書きのうち、出所が分からないと印の付いた物と、出所がちょうど自分のノート 1 つでない物を、その script は、札が同じままでも書き直す物に数える。どれも変わらない物は数えない。モデルがひとまとまりの覚え書きに札を付けられないときは、失敗する 1 件だけになるまで半分に分ける。その 1 件は知らせに出て札が付かず、ほかには札が付く（上流）—— 変異 5 本
     - 検査 TST-4429 `test/backfill-memory-sensitivity.test.ts` `needsUpdate flags bloated sources, empty sources, source_unknown, or label change`
     - 検査 TST-4430 `test/backfill-memory-sensitivity.test.ts` `classifyBatchWithSplit splits failing batches and isolates single-row failures`
+  - PRM-1909 1 回の検索が本体のノートと外の記憶サービスの両方を探すとき、両方にある文を除けば、どちらの 2 件目よりも、それぞれの 1 件目が先に来る。ノートの側にたくさん見つかっても、サービスの 1 件目は押し出されない（上流）—— 変異 1 本
+    - 検査 TST-4432 `test/memory-recall-identity.test.ts` `a full first-provider batch leaves room for a relevant hit from the next provider`
+  - PRM-1910 検索で見つかった、外の記憶サービスの物に番地（サービスの名とそこでの id）が付くのは、そのサービスに忘れさせることが本体からできるときだけ（上流）—— 変異 1 本
+    - 検査 TST-4433 `test/memory-recall-identity.test.ts` `search shows a brain ref only for a provider QM can forget through`
+  - PRM-1911 本体のノートの覚え書きと、外の記憶サービスの事柄は、id が同じでも文が違えば別の物として扱う。検索ではそれぞれが出て、本体から忘れさせることができるサービスの事柄には、それぞれの番地が付く（上流）—— 変異 1 本
+    - 検査 TST-4434 `test/memory-recall-identity.test.ts` `equal fact ids from two brains and the notebook stay separate copies, and only the notebook copy is withdrawn`
+  - PRM-1912 大文字小文字と両端の空白を除いて同じ文が、本体の 2 つのノートにあるとき、または本体のノートと外の記憶サービスにあるとき、思い出した覚え書きの中でも、検索で見つかった物の中でも 1 回だけ出る。出るのは本体のノートの物で、本体のノートどうしなら先のノートの物。検索では、ほかの写しの番地も、あれば並べて示す。1 つのサービスが 2 つのノートの分として同じ事柄を返すとき、検索では 1 回だけ、番地も 1 つだけで出る（上流）—— 変異 5 本
+    - 検査 TST-4435 `test/memory-recall-identity.test.ts` `one claim in two notebooks prints once, as the first notebook's copy with that scope's own id`
+    - 検査 TST-4436 `test/memory-recall-identity.test.ts` `an id-less provider keeps its own lines and order, and an exact copy of a notebook claim prints once`
+    - 検査 TST-4437 `test/memory-recall-identity.test.ts` `a dual-written duplicate prints once as the notebook copy and gains no rank, and search names the brain copy`
+    - 検査 TST-4438 `test/memory-recall-identity.test.ts` `a provider serving two scopes prints its fact once in search, without naming its own address twice`
+  - PRM-1913 2 か所にある文は、出る方の写しが自分のノートの中で居る順番に並び、もう 1 つ写しがあるからといって前には出ない。先の写しが空きに入らず、もう 1 つの写しが代わりに出るときは別。もう 1 つの写しが出るはずだった番には、そちらのノートかサービスの次の物が出る（上流）—— 変異 2 本
+    - 検査 TST-4439 `test/memory-recall-identity.test.ts` `a duplicate the brain ranks first keeps the notebook copy's own place, and the brain's next fact takes its turn`
+    - 検査 TST-4440 `test/memory-recall-identity.test.ts` `a claim in two notebooks keeps the first notebook copy's own place, and the other notebook's next fact takes its turn`
+  - PRM-1914 同じ文が本体の 2 つのノートにあり、出るはずの写しが、思い出した覚え書きのための残りの空きに入らないとき、もう 1 つの写しが入るなら、そちらが出る（上流）—— 変異 1 本
+    - 検査 TST-4441 `test/memory-recall-identity.test.ts` `a kept copy that no longer fits the budget gives way to a copy in a block already open`
+  - PRM-1915 思い出した覚え書きのための空きは、ノートと外の記憶サービスが 1 件ずつ順番に埋める。100 字ほどの覚え書きがいっぱいに入ったノートが 8 つあっても、どのノートの物も出る（上流）—— 変異 1 本
+    - 検査 TST-4442 `test/memory-recall-identity.test.ts` `every scope gets a turn and the 6,000 character budget holds, headings and fences included, as scope counts vary`
+  - PRM-1916 1 つの会話で初めて覚え書きを思い出したとき、思い出した物が全部 AI に渡る。その後の回では、本体のノートから思い出した物のうち、同じ文でまだ渡していない物だけが渡る。そういう物が無く、消えた物も無く、それらのノートを AI がまだ読めるなら、その覚え書きについては何も言わない。会話の古い部分が要約されて、最初の物を運んだ便が AI の読む範囲から外れたら、思い出した物を改めて全部渡し、それより前に渡した物はもう数えない（上流）—— 変異 4 本
+    - 検査 TST-4443 `test/memory-recall-delta.test.ts` `the first recall is complete and an unchanged recall adds nothing`
+    - 検査 TST-4444 `test/memory-recall-delta.test.ts` `later recalls add only new facts, stay silent on held ones and withdraw deleted ones`
+    - 検査 TST-4445 `test/memory-recall-delta.test.ts` `display labels never change the stored checkpoint or earlier bytes`
+    - 検査 TST-4446 `test/memory-recall-delta.test.ts` `compacting away the recall anchor restores a current baseline`
+  - PRM-1917 最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、会話の中で前に AI に渡した、本体のノートの覚え書きが、消されたか文を直されたとき、そのノートの前の覚え書きが何件まとめられたか消えたかが、文は出さずに AI に伝わる。直された覚え書きがその回に思い出されなくても伝わる。そこに出るノートの名が、新しい行を始めることはできない（上流）—— 変異 4 本
+    - 検査 TST-4434 `test/memory-recall-identity.test.ts` `equal fact ids from two brains and the notebook stay separate copies, and only the notebook copy is withdrawn`
+    - 検査 TST-4444 `test/memory-recall-delta.test.ts` `later recalls add only new facts, stay silent on held ones and withdraw deleted ones`
+    - 検査 TST-4447 `test/memory-recall-delta.test.ts` `an edited fact withdraws its earlier text even when the new text is not selected`
+    - 検査 TST-4448 `test/memory-recall-delta.test.ts` `a withdrawal note keeps a label's line breaks and headings on its own line`
+  - PRM-1919 どの覚え書きを AI に渡したかを本体が便と一緒に残す記録は、会話の古い部分を要約するための文には入らない（上流）—— 変異 1 本
+    - 検査 TST-4450 `test/memory-recall-delta.test.ts` `recall checkpoint metadata never leaks into attachment-only compaction input`
+  - PRM-1920 最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、外の記憶サービスが会話の中で前に返した行が、また出てこないとき、サービスが答えたか、時間切れだっただけなら、AI には何も言わない。サービスが断ったとき、止めてあるとき、その回に尋ねた記録が無いときは、記憶の出どころの一部がもう入っていないことが AI に伝わる。断ったサービスがまた答えるようになれば、返した行は改めて全部 AI に渡る（上流）—— 変異 7 本
+    - 検査 TST-4451 `test/memory-recall-delta.test.ts` `id-less provider lines inject only new lines over 20 turns, and timeouts or denials never claim removal`
+    - 検査 TST-4452 `test/memory-recall-delta.test.ts` `provider lines stay counted while their provider answers, so a later refusal is still noted`
+    - 検査 TST-4453 `test/memory-recall-delta.test.ts` `a provider line from a binding that is now disabled is noted, not kept`
+    - 検査 TST-4454 `test/memory-recall-delta.test.ts` `a provider line no provider answers for is flagged, not silently kept`
+  - PRM-1921 外の記憶サービスが返す文は、ひとかたまりごとに見る。「もう渡した物」と数えられるのは、かたまりが丸ごと同じで、サービスも同じときだけ。前の物と 1 行だけ同じ、何行かのかたまりは丸ごと渡り、別のサービスから来た同じかたまりは、そのサービスの名の下に渡る（上流）—— 変異 2 本
+    - 検査 TST-4455 `test/memory-recall-delta.test.ts` `a multi-line provider block that shares a line with an earlier one is injected whole`
+    - 検査 TST-4456 `test/memory-recall-delta.test.ts` `identical text from another provider never hides a refusal or keeps the old attribution`
+  - PRM-1922 覚え書きについて AI に新しく伝えることがある回で、外の記憶サービスが行を返したとき、その回に作られる「AI に渡した物」の記録に残るそのサービスの前の行は、その答えの行数までになる。記録が回のたびに大きくなり続けることはない（上流）—— 変異 1 本
+    - 検査 TST-4457 `test/memory-recall-delta.test.ts` `the checkpoint keeps no more earlier provider lines than the latest answer showed`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -4347,6 +4387,10 @@
       - 検査 TST-4418 `test/memory-strategy-per-turn.test.ts` `turns of one session answered to different audiences are captured apart, each under its own audience`
     - PRM-1902 いくつかの回をまとめて書き留めるとき、その覚え書きには、どの回であれ終わりまでに AI に示されていた部屋が、1 回ずつ付く。回の終わりより後に示された部屋は付かない。同じ文の覚え書きが前からあれば、それにもその部屋が付く（上流）—— 変異 3 本、升 GRD-2
       - 検査 TST-4419 `test/memory-strategy-per-turn.test.ts` `automatic capture unions shown room sources across bursts, dedupes, and snapshots at turn end`
+    - PRM-1918 最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、会話の中で前に覚え書きを渡したノートを、後の回で AI が読めなくなったとき、記憶の出どころの一部がもう入っていないことと、それを頼りにしないことが AI に伝わる。どのノートか、覚え書きに何と書いてあったかは、そこには出ない（上流）—— 変異 2 本、升 GRD-2
+      - 検査 TST-4449 `test/memory-recall-delta.test.ts` `withdrawals never quote facts from a notebook that is no longer readable`
+    - PRM-1923 思い出した部屋の投稿は、文が同じでも別の投稿なら 2 件と数える。最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、会話の中で前に AI に渡し、変わっていない投稿は、その回に思い出されなくても「渡した物」のまま。そういう投稿が消されたか直されたときは、その部屋の何件かが AI に伝わる。その部屋をもう読めないときは、記憶の出どころの一部がもう入っていないことだけが伝わる（上流）—— 変異 4 本、升 GRD-2
+      - 検査 TST-4458 `test/memory-recall-delta.test.ts` `room messages handle previouslyShown, same-text ids, unmatched retention, edits, deletes, and revokes`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-104 AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ**（上流）
     - PRM-186 外の人が入った会話では、AI は AMATE が貯めた Slack の投稿も Slack の履歴も読まずに答え、どの会話でも、AMATE が貯めた投稿を AI が探して返るのは今の会話の投稿だけ（上流）—— 変異 1 本、升 GRD-1・GRD-2
