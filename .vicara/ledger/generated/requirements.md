@@ -4078,6 +4078,12 @@
       - 検査 TST-3637 `test/admin-gate-encoded-path.test.ts` `a scope percent-encoded into an admin path still reaches its route and its gate`
     - PRM-1869 本体が、配備の設定に書いた管理者を書き込むのは、配備が起動のときに結ばれる組織だけで、別の組織には書き込まない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4379 `test/tenant-caches.test.ts` `admin seed grants go only to the boot tenant, once`
+    - PRM-2062 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、管理者が保存したモデルの定義を消せ、そのモデルは登録から外れる。管理者でない mallory は 403 forbidden になり、定義は残る（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4642 `test/model-setting-entrances.test.ts`
+      - 検査 TST-4648 `test/model-setting-entrances.test.ts` `an admin deletes a model definition from the web screen, and a non-admin does not`
+    - PRM-2063 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者が、AMATE がはじめから知っているモデルを探すと、その定義が返り、探しただけでは、そのモデルは画面で選べるモデルに足されない。管理者でない mallory は 403 forbidden になり、定義は返らない（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4642 `test/model-setting-entrances.test.ts`
+      - 検査 TST-4649 `test/model-setting-entrances.test.ts` `an admin looks a model up from the web screen without adding it to the picker, and a non-admin gets nothing`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-131 AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める**（上流）
     - PRM-245 AI の求めの印を付けた管理画面の求めは、印の人が今も管理者のときだけ通り、管理者でない人の印に管理者の名前を足しても管理者にならず、印の宛先（印をどこで使ってよいか）が管理画面でない印・宛先の無い印・人の権限を持たない印は、印の人が管理者でも通らず、管理者を外すと、外す前に作った印もすぐ通らなくなる（上流）—— 変異 1 本、升 GRD-1
@@ -4867,6 +4873,18 @@
       - 検査 TST-864 `test/custom-provider-route.test.ts` `custom provider lifecycle: register, list, resolve, delete — admin only, no key leakage`
       - 検査 TST-865 `test/custom-provider-route.test.ts` `a rejected key blocks registration unless validate:false`
       - 検査 TST-866 `test/custom-providers.test.ts` `store round-trip: upsert encrypts the key, statuses never leak it, delete disables`
+    - PRM-2057 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は組織の OpenAI の鍵を保存でき、答えにその鍵は出ない。管理者でない mallory は 403 forbidden、提供元が 401 を返す鍵は 400 invalid_api_key になり、はじめの鍵が使われ続ける（AMATE）—— 変異 3 本、升 GRD-5
+      - 検査 TST-4642 `test/model-setting-entrances.test.ts`
+      - 検査 TST-4643 `test/model-setting-entrances.test.ts` `an admin saves the company's model key from the web screen, and a non-admin or a refused key does not change it`
+    - PRM-2058 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者が Anthropic の鍵を消すと、配備の設定に鍵があっても、組織の Anthropic の鍵は無くなり、管理者が保存した記録を消すと、配備の鍵に戻る。管理者でない mallory はどちらも 403 forbidden になり、使われる鍵は変わらない（AMATE）—— 変異 4 本、升 GRD-5
+      - 検査 TST-4642 `test/model-setting-entrances.test.ts`
+      - 検査 TST-4644 `test/model-setting-entrances.test.ts` `an admin turns the deployment's model key off and back on from the web screen, and a non-admin does neither`
+    - PRM-2059 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、モデルの提供元を宛先と鍵を付けて足せ、答えにその鍵は出ない。管理者でない mallory や、動いている回の札を持つ管理者自身の AI が、その提供元を別の宛先と別の鍵に替えようとすると 403 forbidden になり、その宛先には何も送られず、はじめの宛先と鍵が残る（AMATE）—— 変異 3 本、升 GRD-5
+      - 検査 TST-4642 `test/model-setting-entrances.test.ts`
+      - 検査 TST-4645 `test/model-setting-entrances.test.ts` `an admin adds a model provider from the web screen, and a non-admin or the admin's agent cannot send it elsewhere`
+    - PRM-2060 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、管理者が足したモデルの提供元を外せ、そのあとは提供元も鍵も使えない。管理者でない mallory は 403 forbidden になり、提供元は残る（AMATE）—— 変異 2 本、升 GRD-5
+      - 検査 TST-4642 `test/model-setting-entrances.test.ts`
+      - 検査 TST-4646 `test/model-setting-entrances.test.ts` `an admin removes an added model provider and its key from the web screen, and a non-admin does not`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-123 アプリは、見る人の AMATE のサインインを使えず、AMATE の画面の権限も持たない**（上流）
     - PRM-224 AMATE の画面と同じアドレスの下（/d/ の下）で開くアプリには、どの答えにも閉じた箱の決まり（sandbox: ブラウザが中身を AMATE の画面と切り離して動かす決まり）が付き、答えの中身の種類（content-type）を偽っても外れず、アプリは、見る人を AMATE からサインアウトさせられず、AMATE の画面をほかのサイトに埋め込めるようにもできない。アプリの住所の決まり（apps domain）があるときは、/d/ の下のページを開く操作は、手形（アプリの住所の頭に付く会社の名）のある会社では <手形>-<アプリの名>.<apps domain> の同じ道と問いへ 302 で移り、手形の無い会社では /d/ の下でそのまま開く（AMATE）—— 変異 1 本、升 GRD-1・GRD-5
@@ -5367,6 +5385,12 @@
     - PRM-1870 管理者が 1 つの組織に足したモデルは、その組織で選べるモデルの一覧にだけ出る。どの組織にも結ばれていない仕事からは見つからず、足したり外したりしても、別の組織のモデルが変わったことにはならない（上流）—— 変異 2 本、升 GRD-8
       - 検査 TST-4380 `test/tenant-caches.test.ts` `a tenant's custom providers neither bump another tenant's version nor resolve deployment-wide`
       - 検査 TST-4381 `test/tenant-caches.test.ts` `each tenant's model catalog lists only its own custom models`
+    - PRM-2061 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者のモデルの定義は、お金のかかる確かめに同意した頼みのときだけ、提供元で確かめてから保存される。同意が無いと 400 verification_consent_required、管理者でない mallory は同意を付けても 403 forbidden になり、どちらも確かめは行われず、何も保存されない（AMATE）—— 変異 2 本、升 GRD-8
+      - 検査 TST-4642 `test/model-setting-entrances.test.ts`
+      - 検査 TST-4647 `test/model-setting-entrances.test.ts` `a model definition is saved from the web screen only for an admin who agrees to the paid check`
+    - PRM-2064 Web の画面の /api の番地に、サインインの印を付けて頼むと、AMATE がはじめから知っているモデルは、組織の管理者が頼んで、提供元でのお金のかかる確かめに同意すると、画面で選べるモデルに、前からある物の後に足される。同意が無いと 400 bad_request、管理者でない mallory は同意を付けても 403 forbidden になり、どちらも確かめは行われず、選べるモデルは変わらない（AMATE）—— 変異 3 本、升 GRD-8
+      - 検査 TST-4642 `test/model-setting-entrances.test.ts`
+      - 検査 TST-4650 `test/model-setting-entrances.test.ts` `a built-in model joins the web picker only for an admin who agrees to the paid check`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-117 組織が許していないモデルと AI を動かす仕組み（ハーネス: Pi・Claude Code・Codex など）は、求めても使われない**（上流）
     - PRM-211 組織が許していない AI を動かす仕組みを名指した求めは断られ、許す仕組みをほかの台で変えたときも、次の求めから、変えた後の許す仕組みだけが使われ、組織が使えなくしたモデルを前に選んでいた人の求めも、速い動き方（fast mode）に対応しないモデルを速い動き方で使う求めも断られ、窓口から消えたモデルを選んでいた求めは、ほかのモデルに替わらずに断られる（上流）—— 変異 2 本、升 GRD-5・GRD-8
