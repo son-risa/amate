@@ -4626,6 +4626,17 @@
     - PRM-1519 日本語の会社では、メールの見張りの許可のお願いが日本語で出る（AMATE）—— 変異 1 本、升 GRD-3
       - 検査 TST-3737 `test/watch-approval-ja.test.ts`
       - 検査 TST-3738 `test/watch-approval-ja.test.ts` `the approval card for a mail watch is written in the deployment's language`
+    - PRM-1988 本体と Web の入口が、共通の JSON の返し口から、辞書にあるエラーの記号だけで求めを断るとき、答えには人が読む文も付く。求めが日本語を頼めば日本語、英語を頼むか言語を言わなければ英語になる。断る側が自分で英語で書いた文も、日本語を頼まれ、本体に訳があれば日本語で返り、訳が無ければ書いたまま返る（AMATE）—— 変異 6 本、升 GRD-3
+      - 検査 TST-4544 `test/error-message-language.test.ts`
+      - 検査 TST-4545 `test/error-message-language.test.ts` `a refusal that carries only a code answers with a sentence in the language the request asks for`
+      - 検査 TST-4546 `test/error-message-language.test.ts` `a refusal whose route wrote an English message answers in Japanese when the request asks for it`
+      - 検査 TST-4554 `test/browser-api-aliases.test.ts` `the public front door hands every browser request to core in-process`
+      - 検査 TST-4555 `test/error-message-language.test.ts` `a message without a translation keeps the names the caller sent, whatever the product is called`
+    - PRM-1989 本体のソースが、共通の JSON の返し口を呼ぶその場に、文を添えずに直に書いたエラーの記号には、辞書に文がある。辞書の文には、どれも日本語の訳がある（AMATE）—— 変異 2 本、升 GRD-3
+      - 検査 TST-4547 `test/error-message-coverage.test.ts`
+      - 検査 TST-4548 `test/error-message-coverage.test.ts` `the walk reaches the error codes src sends, so the gate below cannot pass by seeing none`
+      - 検査 TST-4549 `test/error-message-coverage.test.ts` `an error code sent without a message has a sentence in the error-message dictionary`
+      - 検査 TST-4550 `test/error-message-coverage.test.ts` `every sentence in the error-message dictionary has a Japanese translation`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-15 Web の画面は日本語**（AMATE）
     - PRM-33 読む人に見える文面は `t()` を通り、下限を下げるのは理由を述べたときだけである（AMATE）—— 変異 2 本、升 GRD-3
@@ -4672,6 +4683,10 @@
       - 検査 TST-3731 `plugins/web-ui/test/calendar-app-ja.test.ts` `the calendar app speaks Japanese when its frame is Japanese, dates and guest counts included`
       - 検査 TST-3732 `plugins/web-ui/test/calendar-app-en.test.ts` `the calendar app speaks English when its frame is English`
       - 検査 TST-3733 `plugins/web-ui/test/todos-app-ja.test.ts` `the to-dos app speaks Japanese when its frame is Japanese`
+    - PRM-1990 Web の画面が共通の送り口から送る求めは、ブラウザの設定が違っていても、その人が画面で選んだ言語を頼む。選んでいなければブラウザの言語を頼む。呼び出す側が自分で言語を名指ししていれば、それをそのまま送る（AMATE）—— 変異 3 本、升 GRD-3
+      - 検査 TST-4551 `plugins/web-ui/test/web-fetch-language.test.ts`
+      - 検査 TST-4552 `plugins/web-ui/test/web-fetch-language.test.ts` `a request carries the language the person chose in the web UI, not the browser's`
+      - 検査 TST-4553 `plugins/web-ui/test/web-fetch-language.test.ts` `a caller that names a language keeps it, and a Request keeps its own headers`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-16 管理画面は日本語**（AMATE）
     - PRM-24 管理者が書くすべての状態行は翻訳されている（AMATE）—— 変異 1 本、升 GRD-3
@@ -5356,17 +5371,17 @@
       - 検査 TST-2669 `test/agent-run-fast-mode.test.ts` `an Anthropic per-minute rate limit on a fast request is also sent again at standard speed`
       - 検査 TST-2670 `test/agent-run-fast-mode.test.ts` `an OpenAI priority-tier rate limit on a fast request is also sent again at standard speed`
 - 掛かる業務の節: REQ-27 モデルと費用
-  - **REQ-431 モデルの費用をだれが払うか（組織の鍵や購読・本人の鍵や購読・共用の門）を、使う人と AI が見分けられる**（上流）
-    - PRM-1994 モデルへの道は、それぞれ、費用を払う所の名を持つ。モデルの門に付けた名、その提供元の組織の鍵、本人の鍵、本人の Claude の購読のどれかになる（上流）—— 変異 4 本、升 GRD-8
+  - **REQ-431 モデルの費用をだれが払うか（組織の鍵や契約・本人の鍵や契約・共用の中継先）を、使う人と AI が見分けられる**（上流）
+    - PRM-1994 モデルへの道は、それぞれ、費用を払う所の名を持つ。たとえば、モデルの門を通る道は門に付けた名、組織の鍵を使う道は組織の物であることと提供元の名、本人の鍵や本人の Claude の契約を使う道は本人の物であることを示す名を持つ（上流）—— 変異 4 本、升 GRD-8
       - 検査 TST-4561 `test/model-route-own-provider.test.ts` `each route names the gateway, key or subscription that pays for it`
-    - PRM-1995 会話の前の回から、モデルの費用を払う所が変わったとき、AI は、前に払っていた所と、いま払う所を知らされる（上流）—— 変異 1 本、升 GRD-8
+    - PRM-1995 会話の前の回から、モデルの費用を払う所の名が、たとえば組織の鍵から本人の鍵へ変わったとき、AI は、前の名と、いまの名を知らされる（上流）—— 変異 1 本、升 GRD-8
       - 検査 TST-4562 `test/runtime-handoff.test.ts` `the agent is told when the inference source changes between turns, and only then`
     - PRM-1996 モデルを選ぶ一覧は、費用を払う所ごとにモデルをまとめる。払う所のモデルの提供元が 1 つなら、見出しは払う所の名になる。いくつかあるなら、提供元ごとに分かれ、見出しは両方の名になる（上流）—— 変異 3 本、升 GRD-8
       - 検査 TST-4563 `plugins/web-ui/test/composer-loadout.test.ts` `picker models group by provider label, branded providers first and the rest A-Z, each family's newest version first inside groups`
-    - PRM-1997 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の門と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の購読の、会社の物と個人の物がそうなる（AMATE）—— 変異 2 本、升 GRD-8
+    - PRM-1997 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の中継先と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の契約の、会社の物と個人の物がそうなる（AMATE）—— 変異 2 本、升 GRD-8
       - 検査 TST-4564 `plugins/web-ui/test/model-payer-ja.test.ts` `the model list names who pays in the reader's language`
       - 検査 TST-4565 `plugins/web-ui/test/model-payer-ja.test.ts`
-    - PRM-1998 モデルの費用を払う所について、会話の最初の回、前の回と同じ所が払うとき、モデルの門の名だけが変わったときは、AI に知らせない（AMATE）—— 変異 3 本、升 GRD-8
+    - PRM-1998 モデルの費用を払う所について、会話の最初の回、払う所の名が前の回と同じとき、モデルの門の名だけが変わったときは、AI に知らせない（AMATE）—— 変異 3 本、升 GRD-8
       - 検査 TST-4566 `test/payer-change-silence.test.ts` `the AI hears nothing about who pays on a first turn, on the same payer, or on a renamed gateway`
       - 検査 TST-4567 `test/payer-change-silence.test.ts`
     - PRM-1999 設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、モデルの門の名になる。設定が無いか空白だけのとき、門は自分の名を持たない（AMATE）—— 変異 3 本、升 GRD-8

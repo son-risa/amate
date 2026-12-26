@@ -4,17 +4,17 @@ import { browserEnv } from "./browser-env.ts";
 import { metadata } from "./model-metadata.ts";
 
 const NAMES = {
-  "Shared gateway": "共用の門",
+  "Shared gateway": "共用の中継先",
   "Company Anthropic key": "会社の Anthropic の API キー",
   "Company OpenAI key": "会社の OpenAI の API キー",
   "Company OpenRouter key": "会社の OpenRouter の API キー",
-  "Company Claude subscription": "会社の Claude の購読",
-  "Company ChatGPT subscription": "会社の ChatGPT の購読",
+  "Company Claude subscription": "会社の Claude の契約",
+  "Company ChatGPT subscription": "会社の ChatGPT の契約",
   "Personal Anthropic key": "個人の Anthropic の API キー",
   "Personal OpenAI key": "個人の OpenAI の API キー",
   "Personal OpenRouter key": "個人の OpenRouter の API キー",
-  "Personal Claude subscription": "個人の Claude の購読",
-  "Personal ChatGPT subscription": "個人の ChatGPT の購読",
+  "Personal Claude subscription": "個人の Claude の契約",
+  "Personal ChatGPT subscription": "個人の ChatGPT の契約",
 };
 
 test("the model list names who pays in the reader's language", async () => {

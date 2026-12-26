@@ -19323,6 +19323,72 @@
     "runner": "core:cron-runtime-tier",
     "promises": ["PRM-1987"]
   },
+  "TST-4544": {
+    "file": "test/error-message-language.test.ts",
+    "promises": ["PRM-1988"]
+  },
+  "TST-4545": {
+    "file": "test/error-message-language.test.ts",
+    "name": "a refusal that carries only a code answers with a sentence in the language the request asks for",
+    "runner": "core:error-message-language",
+    "promises": ["PRM-1988"]
+  },
+  "TST-4546": {
+    "file": "test/error-message-language.test.ts",
+    "name": "a refusal whose route wrote an English message answers in Japanese when the request asks for it",
+    "runner": "core:error-message-language",
+    "promises": ["PRM-1988"]
+  },
+  "TST-4547": {
+    "file": "test/error-message-coverage.test.ts",
+    "promises": ["PRM-1989"]
+  },
+  "TST-4548": {
+    "file": "test/error-message-coverage.test.ts",
+    "name": "the walk reaches the error codes src sends, so the gate below cannot pass by seeing none",
+    "runner": "core:error-message-coverage",
+    "promises": ["PRM-1989"]
+  },
+  "TST-4549": {
+    "file": "test/error-message-coverage.test.ts",
+    "name": "an error code sent without a message has a sentence in the error-message dictionary",
+    "runner": "core:error-message-coverage",
+    "promises": ["PRM-1989"]
+  },
+  "TST-4550": {
+    "file": "test/error-message-coverage.test.ts",
+    "name": "every sentence in the error-message dictionary has a Japanese translation",
+    "runner": "core:error-message-coverage",
+    "promises": ["PRM-1989"]
+  },
+  "TST-4551": {
+    "file": "plugins/web-ui/test/web-fetch-language.test.ts",
+    "promises": ["PRM-1990"]
+  },
+  "TST-4552": {
+    "file": "plugins/web-ui/test/web-fetch-language.test.ts",
+    "name": "a request carries the language the person chose in the web UI, not the browser's",
+    "runner": "web-ui:web-fetch-language",
+    "promises": ["PRM-1990"]
+  },
+  "TST-4553": {
+    "file": "plugins/web-ui/test/web-fetch-language.test.ts",
+    "name": "a caller that names a language keeps it, and a Request keeps its own headers",
+    "runner": "web-ui:web-fetch-language",
+    "promises": ["PRM-1990"]
+  },
+  "TST-4554": {
+    "file": "test/browser-api-aliases.test.ts",
+    "name": "the public front door hands every browser request to core in-process",
+    "runner": "core:browser-api-aliases",
+    "promises": ["PRM-1988"]
+  },
+  "TST-4555": {
+    "file": "test/error-message-language.test.ts",
+    "name": "a message without a translation keeps the names the caller sent, whatever the product is called",
+    "runner": "core:error-message-language",
+    "promises": ["PRM-1988"]
+  },
   "TST-4556": {
     "file": "test/run-result-delivery.test.ts",
     "name": "an automation turn no trigger is waiting on delivers its result to origin.destination unless surfaceTools handled it",

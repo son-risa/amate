@@ -527,7 +527,10 @@ test("owner can start the Slack install once no active admin outranks them", asy
     assert.equal((await startInstall()).status, 403);
     await s.built.identity.deactivate("owner-dev");
     const r = await startInstall();
-    assert.deepEqual([r.status, await r.json()], [404, { error: "not_configured" }]);
+    assert.deepEqual(
+      [r.status, await r.json()],
+      [404, { error: "not_configured", message: "This isn't set up on this deployment. Ask an administrator." }],
+    );
   } finally {
     await s.close();
   }

@@ -64,7 +64,7 @@ test("a signed-in browser's invalid return page is refused before any app connec
     await route.handle(ctx as unknown as ApiCtx);
     assert.deepEqual(
       [status, JSON.parse(sent)],
-      [400, { error: "invalid_return_url" }],
+      [400, { error: "invalid_return_url", message: "That return address isn't allowed. Start again from the app." }],
       `${path} ${JSON.stringify(body)}`,
     );
   }

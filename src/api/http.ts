@@ -1,9 +1,22 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { verifySignature, type SourceAuth, SOURCE_AUTH_REPLAY_WINDOW_MS } from "../auth/source-auth.ts";
 
-import { json as sendJson, PayloadTooLargeError, readBody, sendBuffered } from "../../plugins/chassis/src/http.ts";
+import { json, PayloadTooLargeError, readBody, sendBuffered } from "../../plugins/chassis/src/http.ts";
+import { errorMessage, languageFrom } from "../util/i18n.ts";
+import { isObj } from "../util/objects.ts";
 
-export { PayloadTooLargeError, sendJson };
+export { PayloadTooLargeError };
+
+export function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  json(res, status, status >= 400 ? withErrorMessage(res, body) : body);
+}
+
+function withErrorMessage(res: ServerResponse, body: unknown): unknown {
+  if (!isObj(body) || typeof body.error !== "string") return body;
+  const message = errorMessage(languageFrom(res.req?.headers["accept-language"]), body.error, body.message);
+  if (message === undefined) return body;
+  return { ...body, message };
+}
 
 export function refuseImpersonated(res: ServerResponse): void {
   sendJson(res, 403, { error: "forbidden", message: "Unavailable while impersonating." });

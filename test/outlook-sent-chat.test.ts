@@ -210,7 +210,10 @@ test("a chat on sent mail is refused while the person's inbox loops are off, and
   const route = findRoute(loopItemRoutes, "POST", "/v1/loops/inbox/sent-chat")!;
   await run(route.route, route.params, ctx);
   assert.equal(seen.status, 403);
-  assert.deepEqual({ ...seen.response }, { error: "feature_disabled" });
+  assert.deepEqual(
+    { ...seen.response },
+    { error: "feature_disabled", message: "This feature is turned off. Ask an administrator to turn it on." },
+  );
   assert.deepEqual(await store.list(), []);
   inboxLoopsOn = true;
   await run(route.route, route.params, ctx);

@@ -4,7 +4,7 @@ import { reportHandledError, reportRequestTiming, stopBrowserErrors } from "./br
 import { webClientSurface } from "./desktop-computer.ts";
 import { stopAnalytics } from "./product-analytics.ts";
 import { SIGNIN_REQUIRED_EVENT, signinRedirect } from "./signin-return.ts";
-import { serverText, t } from "./i18n.ts";
+import { locale, serverText, t } from "./i18n.ts";
 
 const BASE_URL = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/").replace(/\/$/, "");
 
@@ -70,9 +70,11 @@ export async function webFetch(
   const request = input instanceof Request ? input : null;
   const url = request?.url ?? String(input);
   const method = init?.method ?? request?.method ?? "GET";
+  const headers = new Headers(init?.headers ?? request?.headers);
+  if (!headers.has("accept-language")) headers.set("accept-language", locale());
   let response: Response;
   try {
-    response = await fetch(input, init);
+    response = await fetch(input, { ...init, headers });
   } catch (error) {
     reportRequestTiming(url, method, startMs, null);
     throw error instanceof TypeError ? new NetworkError(error) : error;

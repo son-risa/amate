@@ -817,7 +817,10 @@ test("invitation redemption requires source authentication before consuming a va
       assert.equal((await post(JSON.stringify({ token: await mintSignedPayload(bad, SECRET) }))).status, 400);
     const reused = await post(body);
     assert.equal(reused.status, 400);
-    assert.deepEqual(await reused.json(), { error: "invitation_used" });
+    assert.deepEqual(await reused.json(), {
+      error: "invitation_used",
+      message: "This invitation was already used. Sign in or ask for a new invitation.",
+    });
   } finally {
     await s.close();
   }

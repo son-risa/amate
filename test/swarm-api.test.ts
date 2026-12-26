@@ -309,21 +309,33 @@ test("a person reads a conversation's swarm only while the conversation lets the
     aliceMaySee = false;
     const hidden = await asPerson("alice");
     assert.equal(hidden.status, 403);
-    assert.deepEqual(await hidden.json(), { error: "session access denied" });
+    assert.deepEqual(await hidden.json(), {
+      error: "session access denied",
+      message: "This conversation doesn't exist, or you can't open it.",
+    });
     const stranger = await asPerson("mallory");
     assert.equal(stranger.status, 403);
-    assert.deepEqual(await stranger.json(), { error: "session access denied" });
+    assert.deepEqual(await stranger.json(), {
+      error: "session access denied",
+      message: "This conversation doesn't exist, or you can't open it.",
+    });
 
     const unsigned = await fetch(`${base}/v1/swarm`, { headers: signedRequestHeaders(secret, "GET", "/v1/swarm") });
     assert.equal(unsigned.status, 403);
-    assert.deepEqual(await unsigned.json(), { error: "session-bound authentication required" });
+    assert.deepEqual(await unsigned.json(), {
+      error: "session-bound authentication required",
+      message: "This can only be done from inside a conversation.",
+    });
     const portalOnly = await fetch(`${base}/v1/swarm`, {
       headers: signedRequestHeaders(secret, "GET", "/v1/swarm", undefined, {
         "x-portal-identity": await mintPortalIdentity({ p: "alice", exp: Date.now() + 60_000 }, portalIdentitySecret),
       }),
     });
     assert.equal(portalOnly.status, 403);
-    assert.deepEqual(await portalOnly.json(), { error: "session-bound authentication required" });
+    assert.deepEqual(await portalOnly.json(), {
+      error: "session-bound authentication required",
+      message: "This can only be done from inside a conversation.",
+    });
     assert.equal((await fetch(`${base}/v1/swarm`, { headers })).status, 200);
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));

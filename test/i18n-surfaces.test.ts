@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { htmlLang, languageFrom, supportedLanguage, translator, translatorFor } from "../src/util/i18n.ts";
 import { ja } from "../src/util/i18n-ja.ts";
+import { ERROR_MESSAGES } from "../src/util/error-messages.ts";
 import { appShellHtml } from "../src/deploy/app-shell.ts";
 import { approvalMessage, channelWelcomeMessage } from "../src/slack/lib.ts";
 import { approvalOriginBlock } from "../src/slack/approval-cards.ts";
@@ -136,7 +137,8 @@ function sourceFiles(): URL[] {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const child = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);
       if (entry.isDirectory()) walk(child);
-      else if (entry.name.endsWith(".ts") && !/^i18n(-ja)?\.ts$/.test(entry.name)) files.push(child);
+      else if (entry.name.endsWith(".ts") && !/^(?:i18n(?:-ja)?|error-messages)\.ts$/.test(entry.name))
+        files.push(child);
     }
   };
   walk(new URL("../src/", import.meta.url));
@@ -152,6 +154,8 @@ test("every ja entry is reachable from some surface — a dead key is a translat
     .join("\n")
     .replace(/\s+/g, " ");
   const shown = shownTexts().texts;
+  for (const [code, sentence] of Object.entries(ERROR_MESSAGES))
+    if (collapsed.includes(JSON.stringify(code))) shown.add(sentence);
   const unused = Object.keys(ja).filter(
     (key) =>
       !collapsed.includes(`t( "${key}"`) &&
@@ -210,6 +214,7 @@ const shownTextShapes: Array<{ name: string; pattern: string; only?: RegExp }> =
     { name: "approval summary", pattern: String.raw`summary:\s*${literal},\s*reason:`, only: /\bissueApproval\(/ },
     { name: "command rule", pattern: String.raw`decision:\s*"(?:deny|require_approval)"${block}reason:\s*${literal}` },
     { name: "approval constant", pattern: String.raw`_APPROVAL_REASON\s*=\s*${literal}` },
+    { name: "person required", pattern: String.raw`\bPERSON_REQUIRED\s*=\s*${literal}` },
     { name: "tool approval default", pattern: String.raw`approvalReason\s*\?\?\s*${literal}` },
     { name: "scan limit", pattern: String.raw`new ScanLimit\(\s*${literal}` },
     { name: "grant coverage", pattern: String.raw`covers:\s*${literal},\s*coversVars` },

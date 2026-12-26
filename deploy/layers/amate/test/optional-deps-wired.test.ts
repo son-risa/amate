@@ -12,7 +12,7 @@ const WIRINGS = [WIRING, "src/start.ts"];
 const WIRED_IN = WIRINGS.join(" and ");
 const SITE_FLOOR = 162;
 const JUDGED_FLOOR = 745;
-const OPAQUE_SITES = 12;
+const OPAQUE_SITES = 13;
 const DEPS_NAME = /(Deps|Options)$/;
 
 type Field = { owner: string; field: string; file: string; line: number; sites: string[]; missedAt: string[] };
