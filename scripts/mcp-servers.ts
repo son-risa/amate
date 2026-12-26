@@ -7,12 +7,11 @@ const USAGE = `qm MCP server registry
 
   node scripts/mcp-servers.ts list
   node scripts/mcp-servers.ts add <id> --url <url> --auth <none|bearer|client-credentials>
-       [--name <label>] [--writable] [--disabled] [--no-validate]
+       [--name <label>] [--disabled] [--no-validate]
        [--bearer-token-file <path|->]
        [--client-id <id> --client-secret-file <path|->]
   node scripts/mcp-servers.ts remove <id> --yes
 
-Registrations are read-only unless --writable is passed.
 Reads CORE_SIGNING_SECRET, CORE_API_URL and ADMIN_ACTOR from the environment, and
 PORTAL_IDENTITY_SECRET when the core signs portal identities with its own secret.
 Secrets are read from files or stdin so they stay out of the shell history and ps.`;
@@ -108,7 +107,6 @@ async function add(id: string): Promise<never> {
     ...(bearerToken ? { bearerToken } : {}),
     ...(clientId ? { clientId } : {}),
     ...(clientSecret ? { clientSecret } : {}),
-    ...(flag("writable") ? { readOnly: false } : {}),
     enabled: !flag("disabled"),
     ...(flag("no-validate") ? { validate: false } : {}),
   });
