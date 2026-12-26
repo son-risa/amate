@@ -1,5 +1,6 @@
 import { getRuntimeConfig, type RuntimeConfig } from "./runtime-config-cache.ts";
 import type { Api, Model } from "@earendil-works/pi-ai";
+import { serverText } from "./i18n.ts";
 import { getBaseModel, type ModelMetadata } from "./pi-models.ts";
 
 export type ModelOptionValue = string;
@@ -18,6 +19,7 @@ export interface ModelOption {
   buttonLabel: string;
   groupLabel: string;
   displayProvider?: string;
+  source?: string;
 }
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -76,6 +78,7 @@ function buildOption(id: string, catalog: Readonly<Record<string, ModelMetadata>
       value: id,
       model,
       ...meta,
+      ...(dynamic?.source ? { source: serverText(dynamic.source) } : {}),
       ...(presentation
         ? {
             label: [id, id.slice("gateway/".length)].includes(meta.label) ? presentation.label : meta.label,

@@ -218,7 +218,13 @@ test("browser inference on a google-protocol custom model forces the structured 
     const model = resolveModel("custom/gemcompat/gemini-qa") as unknown as Model<Api>;
     assert.equal(model.api, "google-generative-ai");
     const result = await completeChatRequest(
-      { modelId: "custom/gemcompat/gemini-qa", model, keys: { gemcompat: KEY }, billing: "org_key" },
+      {
+        modelId: "custom/gemcompat/gemini-qa",
+        model,
+        keys: { gemcompat: KEY },
+        billing: "org_key",
+        source: "Company gemcompat key",
+      },
       {
         messages: [{ role: "user", content: "Inspect" }],
         response_format: {

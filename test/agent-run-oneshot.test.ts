@@ -467,7 +467,13 @@ test("the organization's selfLabel names the AI in its system prompt and tool de
   for (const purpose of ["sandbox", "browser"] as const) {
     await withTenant(TEST_TENANT, () =>
       completeChatRequest(
-        { modelId: model.id, model, keys: { anthropic: "test-key" }, billing: "org_key" },
+        {
+          modelId: model.id,
+          model,
+          keys: { anthropic: "test-key" },
+          billing: "org_key",
+          source: "Company Anthropic key",
+        },
         {
           max_tokens: 50,
           messages: [

@@ -680,6 +680,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | Docker では、環境の DATABASE_URL が空白でも、.env に書いた住所の代わりにはならない。箱には .env の住所が渡り、手元の Postgres は起こさない。どちらも空白なら、手元の Postgres を起こす。空白の住所が箱に渡ることは無い | `cli/test/docker-secrets.test.ts` | docker-blank-database-wins |
 | 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない | `cli/test/fly-secrets.test.ts` | fly-missing-secret-made-up |
 | 開発用のサインインの省略を入れているとき、サインインの頁からのサインインは、開発用の人の番号と来た所の住所を付けて、省略した物として監査の記録へ送られる | `plugins/portal/test/local-auth-bypass.test.ts` | bypass-sign-in-unlabelled |
+| 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の門と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の購読の、会社の物と個人の物がそうなる | `plugins/web-ui/test/model-payer-ja.test.ts` | payer-name-untranslated, payer-translation-missing |
 
 ## Tests no promise names
 

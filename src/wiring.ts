@@ -1231,6 +1231,7 @@ export function buildApp(
       installFiles: () => deploymentLayer.installFiles,
       blobStaging: { blobTransfer, ...controlPlaneOpts(config) },
       creatorOf: (scope) => sandboxResources.creatorOf(scope),
+      createdBy: (scope) => sandboxResources.createdBy(scope),
       onError: sandboxOnError,
     }),
   );
@@ -1625,6 +1626,7 @@ export function buildApp(
       return routed.choice;
     },
     resolveSessionRuntime,
+    (route) => modelRoutes.session(route),
   );
 
   if (config.securityScreen === "off" || config.securityScreenClassifier !== "model") {
@@ -2191,6 +2193,7 @@ export function buildApp(
     modelCredentialFetch: overrides.modelCredentialFetch,
     refreshModels,
     userModelCredentials,
+    modelRoutes,
   };
   const personalAuthorization = async () => {
     const { actorId, personalKeys } = currentModelRequestContext();

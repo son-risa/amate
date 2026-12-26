@@ -6461,6 +6461,10 @@
     "S-683": {
       "t": "未確認",
       "p": []
+    },
+    "S-684": {
+      "t": "なし",
+      "p": []
     }
   },
   "ROWS": [
@@ -58823,6 +58827,10 @@
     "S-683": {
       "c": "未確認",
       "s": "見込み"
+    },
+    "S-684": {
+      "c": "③つなぎ先",
+      "s": "確か"
     }
   },
   "GPID": {
@@ -69069,6 +69077,19 @@
       "effect": "入ると、個人の範囲の見張りを承認カードなしで保存できる（src/feature-flags.ts:14、src/api/routes/watchers.ts:46）",
       "reader": "src/api/routes/watchers.ts:46",
       "parent": null
+    },
+    {
+      "id": "S-684",
+      "name": "env:MODEL_GATEWAY_NAME",
+      "place": "環境",
+      "scope": "配備全体",
+      "who": "運用者",
+      "entry": "無し（env を直して立て直す）",
+      "kind": "connect",
+      "default": "Shared gateway（src/model/model-route.ts）",
+      "effect": "モデルの中継に付ける名。費用を払う所として、モデルを選ぶ一覧と AI への知らせに出る",
+      "reader": "src/config.ts:415",
+      "parent": null
     }
   ],
   "OV": [
@@ -70256,6 +70277,7 @@
         "env:MODEL_GATEWAY_API_KEY",
         "env:MODEL_GATEWAY_API_KEY_HEADER",
         "env:MODEL_GATEWAY_MODELS",
+        "env:MODEL_GATEWAY_NAME",
         "env:MODEL_GATEWAY_URL",
         "tenant-setting:modelGatewayKey",
         "tenant-setting:deploymentModelKey"
