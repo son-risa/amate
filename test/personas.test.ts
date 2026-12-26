@@ -787,7 +787,10 @@ test("a persona's version history answers not found to someone who holds no role
       );
     const hidden = await versions(DAVE);
     assert.equal(hidden.status, 404);
-    assert.deepEqual(await hidden.json(), { error: "not_found" });
+    assert.deepEqual(await hidden.json(), {
+      error: "not_found",
+      message: "Not found, or you don't have access to it.",
+    });
     const shown = await versions(CAROL);
     assert.equal(shown.status, 200);
     assert.deepEqual(
@@ -872,7 +875,7 @@ test("over HTTP, a persona's page answers not found to someone with no role on i
   try {
     assert.deepEqual(await s.call("GET", `/v1/personas/${s.ada.id}?principalId=${s.dave}`), {
       status: 404,
-      json: { error: "not_found" },
+      json: { error: "not_found", message: "Not found, or you don't have access to it." },
     });
     const shown = await s.call("GET", `/v1/personas/${s.ada.id}?principalId=${CAROL}`);
     assert.equal(shown.status, 200);
@@ -946,7 +949,10 @@ test("over HTTP, a reader's roll-back and a roll-back to a version the persona n
     const restore = (who: string, version: number) =>
       s.call("POST", `/v1/personas/${s.ada.id}/versions/${version}/restore`, { principalId: who });
     assert.deepEqual(await restore(CAROL, 1), { status: 403, json: FORBIDDEN });
-    assert.deepEqual(await restore(BOB, 9), { status: 404, json: { error: "not_found" } });
+    assert.deepEqual(await restore(BOB, 9), {
+      status: 404,
+      json: { error: "not_found", message: "Not found, or you don't have access to it." },
+    });
     assert.deepEqual(await s.detail(), before);
     const restored = await restore(BOB, 1);
     assert.equal(restored.status, 200);
@@ -1034,8 +1040,14 @@ test("over HTTP, putting a persona on a conversation the caller cannot see is re
     const daveDm = await s.sysprompt(s.dave, { kind: "dm", threadRef: "dm:U_DAVE:http" });
     const put = (who: string, sessionId: string) =>
       s.call("PUT", `/v1/sessions/${sessionId}/persona`, { principalId: who, personaId: s.ada.id });
-    assert.deepEqual(await put(CAROL, aliceDm.sessionId), { status: 404, json: { error: "not_found" } });
-    assert.deepEqual(await put(s.dave, daveDm.sessionId), { status: 404, json: { error: "not_found" } });
+    assert.deepEqual(await put(CAROL, aliceDm.sessionId), {
+      status: 404,
+      json: { error: "not_found", message: "Not found, or you don't have access to it." },
+    });
+    assert.deepEqual(await put(s.dave, daveDm.sessionId), {
+      status: 404,
+      json: { error: "not_found", message: "Not found, or you don't have access to it." },
+    });
     assert.equal((await s.built.sessions.get(aliceDm.sessionId))?.personaId, undefined);
     assert.equal((await s.built.sessions.get(daveDm.sessionId))?.personaId, undefined);
     assert.deepEqual(await s.rows("session.persona.set"), []);

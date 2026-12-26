@@ -361,7 +361,10 @@ test("a person who does not own a stopped cron cannot enable it, and it stays st
   await built.app.setCronEnabled(cron.id, false);
 
   const bobEnable = await fetch(`${coreBase}/api/crons/${cron.id}/enable`, asUser("bob", { method: "POST" }));
-  assert.deepEqual([bobEnable.status, await bobEnable.json()], [404, { error: "not_found" }]);
+  assert.deepEqual(
+    [bobEnable.status, await bobEnable.json()],
+    [404, { error: "not_found", message: "Not found, or you don't have access to it." }],
+  );
   assert.equal((await built.app.getCron(cron.id))!.enabled, false);
 
   const aliceEnable = await fetch(`${coreBase}/api/crons/${cron.id}/enable`, asUser("alice", { method: "POST" }));

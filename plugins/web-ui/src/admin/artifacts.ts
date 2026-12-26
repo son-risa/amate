@@ -1,3 +1,4 @@
+import { webFetch } from "../core-fetch.ts";
 import { html, nothing, render } from "lit";
 import { formatBytes, relTime } from "../ui.ts";
 import { cronScheduleDetail, cronScheduleSummary } from "../cron-format.ts";
@@ -126,7 +127,7 @@ async function upload(page: AdminPage, e: Event, status: Row, paint: () => void)
       const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
       const sha = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
       const query = new URLSearchParams({ scope: page.scope, sha, name: file.name || "file" });
-      const response = await fetch(page.apiBase + "/files/upload?" + query, {
+      const response = await webFetch(page.apiBase + "/files/upload?" + query, {
         method: "POST",
         headers: { "content-type": file.type || "application/octet-stream" },
         body: file,

@@ -1,3 +1,4 @@
+import { webFetch } from "./core-fetch.ts";
 import { html, LitElement, nothing } from "lit";
 import { t } from "./i18n.ts";
 import { UI_BASE } from "./deep-link.ts";
@@ -43,7 +44,7 @@ class SlackSetup extends LitElement {
     this.request = controller;
     const timeout = setTimeout(() => controller.abort(), 8_000);
     try {
-      const response = await fetch(`${UI_BASE}/api/admin/slack-installation`, {
+      const response = await webFetch(`${UI_BASE}/api/admin/slack-installation`, {
         signal: controller.signal,
         credentials: "same-origin",
         redirect: "error",

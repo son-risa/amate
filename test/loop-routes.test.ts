@@ -677,7 +677,10 @@ test("deciding an output reports an active item decision lease", async () => {
     decision: "ship",
   });
   assert.equal(result.status, 409);
-  assert.deepEqual(result.body, { error: "decision_in_progress" });
+  assert.deepEqual(result.body, {
+    error: "decision_in_progress",
+    message: "This decision is already being processed. Wait a moment and reload.",
+  });
 });
 
 test("the portal's source-authed path acts as the signed principalId", async () => {

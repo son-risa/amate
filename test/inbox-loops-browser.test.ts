@@ -56,7 +56,7 @@ test("every inbox and loops page route refuses a signed-in person without the in
     const response = await browser("dana", method, path, method === "GET" ? undefined : {});
     assert.deepEqual(
       [response.status, await response.json()],
-      [403, { error: "feature_disabled" }],
+      [403, { error: "feature_disabled", message: "This feature is turned off. Ask an administrator to turn it on." }],
       `${method} ${path}`,
     );
   }
@@ -184,7 +184,10 @@ test("an inbox item image is served only as a sandboxed image, sending the Slack
   assert.equal(image.headers.get("x-content-type-options"), "nosniff");
   assert.deepEqual(Buffer.from(await image.arrayBuffer()), png);
   const refused = await browser("ivy", "GET", `/api/loops/${loopId}/items/${item!.id}/image?ctx=-1&i=1`);
-  assert.deepEqual([refused.status, await refused.json()], [502, { error: "upstream" }]);
+  assert.deepEqual(
+    [refused.status, await refused.json()],
+    [502, { error: "upstream", message: "A connected service returned an error. Try again later." }],
+  );
   assert.deepEqual(Object.fromEntries(imageAuth), { [file]: "Bearer xoxp-ivy", [api]: null });
   await flag("ivy", false);
 });
@@ -207,9 +210,18 @@ test("a browser opens only the signed-in person's own inbox loops and refuses a 
     assert.deepEqual([refused.status, await refused.json()], mismatch, `${method} ${path}`);
   }
   const chosen = await browser("lee", "POST", "/api/inbox/selection", { loopIds: [kims] });
-  assert.deepEqual([chosen.status, await chosen.json()], [403, { error: "forbidden" }]);
+  assert.deepEqual(
+    [chosen.status, await chosen.json()],
+    [
+      403,
+      { error: "forbidden", message: "You don't have permission to do this. Ask an administrator if you need access." },
+    ],
+  );
   const cron = await browser("lee", "POST", "/api/inbox/sync-cron", { loopId: kims });
-  assert.deepEqual([cron.status, await cron.json()], [404, { error: "not_found" }]);
+  assert.deepEqual(
+    [cron.status, await cron.json()],
+    [404, { error: "not_found", message: "Not found, or you don't have access to it." }],
+  );
   await flag("kim", false);
   await flag("lee", false);
 });

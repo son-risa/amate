@@ -1,3 +1,4 @@
+import { webFetch } from "./core-fetch.ts";
 import { reportHandledError } from "./browser-errors";
 import { openDesktopBrowser } from "../../chassis/src/desktop-browser";
 import {
@@ -142,7 +143,7 @@ export class OnboardingWelcome extends LitElement {
     )
       return;
     try {
-      const response = await fetch(`${this.base}api/composio/slack`, {
+      const response = await webFetch(`${this.base}api/composio/slack`, {
         cache: "no-store",
         signal: AbortSignal.timeout(10000),
       });
@@ -291,7 +292,7 @@ export class OnboardingWelcome extends LitElement {
     this.connectionError = "";
     this.requestUpdate();
     try {
-      const response = await fetch(`${this.base}api/composio/disconnect`, {
+      const response = await webFetch(`${this.base}api/composio/disconnect`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accountId: account.id }),
@@ -393,7 +394,7 @@ export class OnboardingWelcome extends LitElement {
       do {
         if (seen.has(cursor) || seen.size >= 100) throw new Error(t("Could not finish checking connected apps."));
         seen.add(cursor);
-        const response = await fetch(`${this.base}api/composio/connections?${new URLSearchParams({ cursor })}`, {
+        const response = await webFetch(`${this.base}api/composio/connections?${new URLSearchParams({ cursor })}`, {
           signal: controller.signal,
         });
         const result = await response.json().catch(() => ({}));
@@ -470,7 +471,7 @@ export class OnboardingWelcome extends LitElement {
         if (cursors.has(cursor)) throw new Error(t("Could not finish loading apps. Please try again."));
         cursors.add(cursor);
         const query = new URLSearchParams({ cursor, ...(toolkit ? { toolkit } : {}) });
-        const response = await fetch(`${this.base}api/composio/toolkits?${query}`, { signal: controller.signal });
+        const response = await webFetch(`${this.base}api/composio/toolkits?${query}`, { signal: controller.signal });
         const result = await response.json().catch(() => ({}));
         if (!response.ok)
           throw new Error(
@@ -543,7 +544,7 @@ export class OnboardingWelcome extends LitElement {
       };
       saveConnectionAttempt(attempt);
       captureConnection("connect_started", attempt);
-      const response = await fetch(`${this.base}api/composio/authorize`, {
+      const response = await webFetch(`${this.base}api/composio/authorize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

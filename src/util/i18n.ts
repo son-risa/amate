@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "./error-messages.ts";
 import { ja } from "./i18n-ja.ts";
 import { brandText } from "../resolution/branding.ts";
 
@@ -72,4 +73,10 @@ export function translatorFor(header: string | undefined): Translate {
 
 export function htmlLang(header: string | undefined): string {
   return languageFrom(header);
+}
+
+export function errorMessage(language: string, code: string, message: unknown): string | undefined {
+  if (typeof message === "string") return translator(language)(message);
+  if (message !== undefined || !Object.hasOwn(ERROR_MESSAGES, code)) return undefined;
+  return translator(language)(ERROR_MESSAGES[code]!);
 }

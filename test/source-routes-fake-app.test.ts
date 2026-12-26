@@ -132,10 +132,16 @@ describe("POST /v1/apps/:id/rollback and /redeploy", () => {
     redeploys.length = 0;
     const rolled = await post(base, "/v1/apps/dep-1/rollback", { version: 1 }, "U2");
     assert.equal(rolled.status, 403);
-    assert.deepEqual(await rolled.json(), { error: "forbidden" });
+    assert.deepEqual(await rolled.json(), {
+      error: "forbidden",
+      message: "You don't have permission to do this. Ask an administrator if you need access.",
+    });
     const redeployed = await post(base, "/v1/apps/dep-1/redeploy", redeployBody, "U2");
     assert.equal(redeployed.status, 403);
-    assert.deepEqual(await redeployed.json(), { error: "forbidden" });
+    assert.deepEqual(await redeployed.json(), {
+      error: "forbidden",
+      message: "You don't have permission to do this. Ask an administrator if you need access.",
+    });
     assert.equal(rollbacks.length, 0);
     assert.equal(redeploys.length, 0);
   });

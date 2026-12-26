@@ -92,10 +92,16 @@ test("a channel member with no role on the worn persona can neither put it on no
   const s = await channelWearingAda();
   try {
     assert.equal((await s.personas.detail(DAVE, s.ada.id)).status, "not_found");
-    assert.deepEqual(await s.put(DAVE, null), { status: 404, json: { error: "not_found" } });
+    assert.deepEqual(await s.put(DAVE, null), {
+      status: 404,
+      json: { error: "not_found", message: "Not found, or you don't have access to it." },
+    });
     assert.deepEqual([await s.worn(), await s.setBy(DAVE)], [s.ada.id, 0]);
     assert.equal((await s.put(ALICE, null)).status, 200);
-    assert.deepEqual(await s.put(DAVE, s.ada.id), { status: 404, json: { error: "not_found" } });
+    assert.deepEqual(await s.put(DAVE, s.ada.id), {
+      status: 404,
+      json: { error: "not_found", message: "Not found, or you don't have access to it." },
+    });
     assert.deepEqual([await s.worn(), await s.setBy(DAVE)], [undefined, 0]);
   } finally {
     await s.close();
@@ -118,7 +124,10 @@ test("a channel member with no role on the worn persona cannot swap it for a per
   const s = await channelWearingAda();
   try {
     const eve = ok(await s.personas.create(DAVE, { name: "Eve" }));
-    assert.deepEqual(await s.put(DAVE, eve.id), { status: 404, json: { error: "not_found" } });
+    assert.deepEqual(await s.put(DAVE, eve.id), {
+      status: 404,
+      json: { error: "not_found", message: "Not found, or you don't have access to it." },
+    });
     assert.deepEqual([await s.worn(), await s.setBy(DAVE)], [s.ada.id, 0]);
   } finally {
     await s.close();

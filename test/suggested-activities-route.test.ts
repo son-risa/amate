@@ -47,7 +47,7 @@ async function request(body: unknown, enabled: boolean, actor = "alice") {
 test("disabled generation cannot call a model", async () => {
   assert.deepEqual(await request({ principalId: "alice" }, false), {
     status: 404,
-    result: { error: "not_found" },
+    result: { error: "not_found", message: "Not found, or you don't have access to it." },
     calls: 0,
     seeds: undefined,
   });
@@ -56,7 +56,10 @@ test("disabled generation cannot call a model", async () => {
 test("signed actor cannot generate for another principal", async () => {
   assert.deepEqual(await request({ principalId: "bob" }, true), {
     status: 403,
-    result: { error: "forbidden" },
+    result: {
+      error: "forbidden",
+      message: "You don't have permission to do this. Ask an administrator if you need access.",
+    },
     calls: 0,
     seeds: undefined,
   });
@@ -105,7 +108,13 @@ test("a signed actor cannot dismiss another principal's suggestion", async () =>
     } as unknown as ApiCtx);
     return { status, result };
   };
-  assert.deepEqual(await dismiss("bob"), { status: 403, result: { error: "forbidden" } });
+  assert.deepEqual(await dismiss("bob"), {
+    status: 403,
+    result: {
+      error: "forbidden",
+      message: "You don't have permission to do this. Ask an administrator if you need access.",
+    },
+  });
   assert.deepEqual(dismissed, []);
   assert.deepEqual(await dismiss("alice"), { status: 200, result: { dismissed: true } });
   assert.deepEqual(dismissed, ["alice s1"]);

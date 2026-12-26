@@ -120,7 +120,10 @@ describe("agent app fetch", () => {
   it("maps an unavailable upstream to 502", async () => {
     const response = await get("/v1/apps/down/fetch", "U1");
     assert.equal(response.status, 502);
-    assert.deepEqual(await response.json(), { error: "upstream_unreachable" });
+    assert.deepEqual(await response.json(), {
+      error: "upstream_unreachable",
+      message: "A connected service couldn't be reached. Try again later.",
+    });
   });
 
   it("encodes binary content as base64", async () => {

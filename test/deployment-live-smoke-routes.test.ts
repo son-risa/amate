@@ -91,7 +91,10 @@ test("live smoke requires distinct credentials, rejects capabilities and arbitra
     srv.supersede();
     const refused = await srv.request("POST", body());
     assert.equal(refused.status, 409);
-    assert.deepEqual(await refused.json(), { error: "deployment_smoke_superseded" });
+    assert.deepEqual(await refused.json(), {
+      error: "deployment_smoke_superseded",
+      message: "A newer deployment check replaced this one. Follow the newer check.",
+    });
     assert.equal(calls, 0);
   } finally {
     await srv.close();

@@ -521,7 +521,16 @@ test("a signed caller's voice body is buffered and covered by its signature", as
   const forged = await fetch(`${base}${path}`, { method: "POST", headers: signed("{}"), body: offer });
   assert.equal(forged.status, 401);
   const matching = await fetch(`${base}${path}`, { method: "POST", headers: signed(offer), body: offer });
-  assert.deepEqual([matching.status, await matching.json()], [400, { error: "invalid_offer" }]);
+  assert.deepEqual(
+    [matching.status, await matching.json()],
+    [
+      400,
+      {
+        error: "invalid_offer",
+        message: "The call couldn't start because its connection offer was invalid. Try calling again.",
+      },
+    ],
+  );
 });
 
 test("a chosen voice is validated, remembered per person, and used for new sessions", async (t) => {
@@ -533,7 +542,11 @@ test("a chosen voice is validated, remembered per person, and used for new sessi
     });
   for (const body of [{}, { voice: "nova" }, { voice: 3 }, { voice: "__proto__" }]) {
     const response = await put("carol", body);
-    assert.deepEqual([response.status, await response.json()], [400, { error: "invalid_voice" }], JSON.stringify(body));
+    assert.deepEqual(
+      [response.status, await response.json()],
+      [400, { error: "invalid_voice", message: "That voice isn't available. Choose another voice." }],
+      JSON.stringify(body),
+    );
   }
   assert.equal((await put("carol", { voice: "vesper" }, { origin: "https://evil.test" })).status, 403);
   assert.equal((await put("carol", { voice: "vesper" }, impersonating)).status, 404);
