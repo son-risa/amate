@@ -18812,5 +18812,137 @@
     "name": "room messages handle previouslyShown, same-text ids, unmatched retention, edits, deletes, and revokes",
     "runner": "core:memory-recall-delta",
     "promises": ["PRM-1923"]
+  },
+  "TST-4459": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "reads and searches another authorized notebook but never writes it",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1924"]
+  },
+  "TST-4460": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "searches across every readable scope, labeling hits by scope",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1924"]
+  },
+  "TST-4461": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "cannot search a scope the token does not carry",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1924"]
+  },
+  "TST-4462": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "appends facts to the token's writable scope and reads them back",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1925"]
+  },
+  "TST-4463": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "dedupes repeated facts server-side",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1925"]
+  },
+  "TST-4464": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "derives capture provenance from the capability rather than request metadata",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1926"]
+  },
+  "TST-4465": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "ignores forged scope hints in the body — the token decides",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1926"]
+  },
+  "TST-4466": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "edits and deletes facts by id; an unknown id changes nothing",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1927"]
+  },
+  "TST-4467": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "scope:\"org\" writes the org notebook when the token carries orgWrite (admin turn)",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1928"]
+  },
+  "TST-4468": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "without scope:\"org\", an admin token still writes the turn's own notebook",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1928"]
+  },
+  "TST-4469": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "403s scope:\"org\" when the token carries no orgWrite (non-admin)",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1928"]
+  },
+  "TST-4470": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "400s an unknown scope selector",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1929"]
+  },
+  "TST-4471": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "scope:persona:<id> writes for write/owner holders and 403s readers",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1930"]
+  },
+  "TST-4472": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "403s search when the token carries no read scopes (recall off)",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1931"]
+  },
+  "TST-4473": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "403s writes when the token carries no write scope (capture off)",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1931"]
+  },
+  "TST-4474": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "rejects a memoryless or wrong-audience token",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1932"]
+  },
+  "TST-4475": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "the Auto-pilot broker's policy scopes grant no access to memory routes",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1932"]
+  },
+  "TST-4476": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "rejects an unauthenticated call outright",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1932"]
+  },
+  "TST-4477": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "400s malformed input",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1933"]
+  },
+  "TST-4478": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "binds durable exact-turn roomSources to POST and PATCH /v1/memory/facts without cross-turn bleed or read expansion",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1934"]
+  },
+  "TST-4479": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "signed Open DM reads return only facts from native sources",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1935"]
+  },
+  "TST-4480": {
+    "file": "test/memory-agent-routes.test.ts",
+    "name": "answers 502 with stable codes, partial search results and the write's outcomes",
+    "runner": "core:memory-agent-routes",
+    "promises": ["PRM-1936", "PRM-1937"]
   }
 }

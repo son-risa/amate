@@ -17,7 +17,7 @@
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 13（上流 9、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
-- L5 REQ-48 記憶と検索: 区分 2、約束 41（上流 34、AMATE 7）
+- L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
@@ -1627,6 +1627,28 @@
     - 検査 TST-4456 `test/memory-recall-delta.test.ts` `identical text from another provider never hides a refusal or keeps the old attribution`
   - PRM-1922 覚え書きについて AI に新しく伝えることがある回で、外の記憶サービスが行を返したとき、その回に作られる「AI に渡した物」の記録に残るそのサービスの前の行は、その答えの行数までになる。記録が回のたびに大きくなり続けることはない（上流）—— 変異 1 本
     - 検査 TST-4457 `test/memory-recall-delta.test.ts` `the checkpoint keeps no more earlier provider lines than the latest answer showed`
+  - PRM-1924 AI は、本体の口で覚え書きを探す・読むとき、ノートを 1 つ名指せる。AI の印が、そのノートを思い出してよい物としても書いてよい物としても挙げていないなら断られる。名指さない検索は、印が思い出してよい物として挙げるノートを探し、見つかった物にはどのノートの物かが付き、印に無いノートの覚え書きは出ない（上流）—— 変異 5 本
+    - 検査 TST-4459 `test/memory-agent-routes.test.ts` `reads and searches another authorized notebook but never writes it`
+    - 検査 TST-4460 `test/memory-agent-routes.test.ts` `searches across every readable scope, labeling hits by scope`
+    - 検査 TST-4461 `test/memory-agent-routes.test.ts` `cannot search a scope the token does not carry`
+  - PRM-1928 AI の求めが組織のノートを「org」と名指し、AI の印に組織のノートへ書く権利があれば、AI はそこに足す・書き換える・消すことができる。求めがノートを名指さなければ、印にその権利があっても、覚え書きはその回のノートに入る。権利が無ければ、足すことも消すことも断られ、印が組織のノートを読ませもしないなら、「org」と名指して読むことも断られる（上流）—— 変異 6 本
+    - 検査 TST-4467 `test/memory-agent-routes.test.ts` `scope:"org" writes the org notebook when the token carries orgWrite (admin turn)`
+    - 検査 TST-4468 `test/memory-agent-routes.test.ts` `without scope:"org", an admin token still writes the turn's own notebook`
+    - 検査 TST-4469 `test/memory-agent-routes.test.ts` `403s scope:"org" when the token carries no orgWrite (non-admin)`
+  - PRM-1929 AI が本体の口で覚え書きを足すとき、名指せるのは組織のノートとペルソナのノートだけ。別の人のノートを名指した求めは、求めの誤りとして断られる（上流）—— 変異 1 本
+    - 検査 TST-4470 `test/memory-agent-routes.test.ts` `400s an unknown scope selector`
+  - PRM-1930 本人の権限で動く回では、AI は、その人が書けるペルソナのノートを名指して覚え書きを足せる。その人がペルソナを読めるだけなら断られる（上流）—— 変異 2 本
+    - 検査 TST-4471 `test/memory-agent-routes.test.ts` `scope:persona:<id> writes for write/owner holders and 403s readers`
+  - PRM-1932 記憶について何も書いていない印での検索は断られる。鍵を使うために作られた印は、ノートが書いてあっても、AI が覚え書きを探す・読む・足す・書き換える・消す口と、本人の外の記憶サービスへのつなぎを見る・決める・外す口のどれも開けない。印の無い、覚え書きを足す求めは通らない（上流）—— 変異 2 本
+    - 検査 TST-4474 `test/memory-agent-routes.test.ts` `rejects a memoryless or wrong-audience token`
+    - 検査 TST-4475 `test/memory-agent-routes.test.ts` `the Auto-pilot broker's policy scopes grant no access to memory routes`
+    - 検査 TST-4476 `test/memory-agent-routes.test.ts` `rejects an unauthenticated call outright`
+  - PRM-1933 AI の次の求めは、求めの誤りとして断られる。語の無い検索、1 件も無い、または 1 度に 20 件を超える覚え書きを足すこと、一覧の形でない書き換え、受け取る人・チャンネル・参加者を名指して足すこと（上流）—— 変異 7 本
+    - 検査 TST-4477 `test/memory-agent-routes.test.ts` `400s malformed input`
+  - PRM-1936 AI が本体の口で覚え書きを探し、無くても続ける設定の外の記憶サービスが失敗したとき、答えは誤りになって、サービスの名と失敗したことを示し、本体のノートで見つかった物も一緒に渡す（上流）—— 変異 3 本
+    - 検査 TST-4480 `test/memory-agent-routes.test.ts` `answers 502 with stable codes, partial search results and the write's outcomes`
+  - PRM-1937 AI が本体の口で覚え書きを足し、無くても続ける設定の外の記憶サービスが時間内に答えないとき、答えは誤りになる。サービスが保存したかどうかは分からないこと、本体はもう 1 度送ってはいないこと、足した数、本体のノートとサービスのそれぞれでどうなったかを示す。覚え書きは本体のノートに残る（上流）—— 変異 5 本
+    - 検査 TST-4480 `test/memory-agent-routes.test.ts` `answers 502 with stable codes, partial search results and the write's outcomes`
   - **REQ-197 会社の知識の取り出し口を、MCP でつなぐ**（AMATE）
   - **REQ-289 管理画面の記憶の範囲の一覧と、記憶のノートを消す求めは管理者だけができ、断られた消す求めはノートを減らさない**（上流）
     - PRM-645 そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、ノートはその事実をまだ持つ（AMATE、retired）—— 変異 0 本
@@ -3208,6 +3230,17 @@
     - PRM-1903 回の終わりに書き留める覚え書きは、その回のために選ばれた 1 つのノートに入る。別のノートが選ばれたとき、話した人自身のノートにも、会話のノートにも写しは入らない。チャンネルのノートが選ばれたとき、そこで 2 人が言ったことはそのノートに入る（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4420 `test/memory-per-turn.test.ts` `redirected capture writes only to the resolved target, not the speaker's notebook`
       - 検査 TST-4421 `test/memory-per-turn.test.ts` `burst debounce: different speakers in one channel keep separate bursts in the channel`
+    - PRM-1925 AI が本体の口で、ノートを名指さずに足した覚え書きは、AI の印が書かせるノートに入る。答えには足した数とそのノートが出る。その回で部屋の物が AI に見せられていなければ、AI がそのノートを読むと覚え書きがある。覚え書きがあるあいだに同じ文をもう 1 度足しても増えず、答えは 0 になる（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4462 `test/memory-agent-routes.test.ts` `appends facts to the token's writable scope and reads them back`
+      - 検査 TST-4463 `test/memory-agent-routes.test.ts` `dedupes repeated facts server-side`
+    - PRM-1926 AI が覚え書きを足す求めに、別のノート・人・会話・セッションの id を独自の欄で書き足しても、「ふつうの物」という札を付けても、本体は使わない。覚え書きと一緒に残る会話とセッションは AI の印の物で、覚え書きは印が書かせるノートに入る（上流）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4464 `test/memory-agent-routes.test.ts` `derives capture provenance from the capability rather than request metadata`
+      - 検査 TST-4465 `test/memory-agent-routes.test.ts` `ignores forged scope hints in the body — the token decides`
+    - PRM-1931 AI の印に、思い出してよいノートが 1 つも挙がっていないとき、検索は断られ、「何も見つからなかった」という答えにはならない。印が書かせるノートが無いとき、足すことも消すことも断られ、印が思い出してよい物として挙げるノートを読むことは続けてできる（上流）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4472 `test/memory-agent-routes.test.ts` `403s search when the token carries no read scopes (recall off)`
+      - 検査 TST-4473 `test/memory-agent-routes.test.ts` `403s writes when the token carries no write scope (capture off)`
+    - PRM-1934 AI が本体の口で覚え書きを足す・書き換えるとき、その会話そのもののほかに本体が出所に足す部屋は、その同じ回の便と道具の結果に、思い出した覚え書きや投稿の部屋として記録された部屋になる。求めが出所について何と書いても使わず、会話の前の回の部屋は足されない。こうして出所に残った部屋のノートを、AI が読んだり探したりできるようにはならない（上流）—— 変異 7 本、升 GRD-1
+      - 検査 TST-4478 `test/memory-agent-routes.test.ts` `binds durable exact-turn roomSources to POST and PATCH /v1/memory/facts without cross-turn bleed or read expansion`
 - 掛かる業務の節: REQ-48 記憶と検索
   - **REQ-91 検索は、一緒に探すすべての人に見えるものだけを返す**（上流）
     - PRM-156 検索は、一緒に探すすべての人に見えるものだけを返し、探す人の範囲を頼みの中の名乗りで広げず、1 つの探し先（ファイルや Slack など）で探すのに失敗しても、他の探し先の結果は返す（上流）—— 変異 1 本、升 GRD-1・GRD-6
@@ -4391,6 +4424,8 @@
       - 検査 TST-4449 `test/memory-recall-delta.test.ts` `withdrawals never quote facts from a notebook that is no longer readable`
     - PRM-1923 思い出した部屋の投稿は、文が同じでも別の投稿なら 2 件と数える。最初の覚え書きを運んだ便が AI の読む範囲にまだあるあいだ、会話の中で前に AI に渡し、変わっていない投稿は、その回に思い出されなくても「渡した物」のまま。そういう投稿が消されたか直されたときは、その部屋の何件かが AI に伝わる。その部屋をもう読めないときは、記憶の出どころの一部がもう入っていないことだけが伝わる（上流）—— 変異 4 本、升 GRD-2
       - 検査 TST-4458 `test/memory-recall-delta.test.ts` `room messages handle previouslyShown, same-text ids, unmatched retention, edits, deletes, and revokes`
+    - PRM-1935 本人だけの会話で、AI が本体の口で覚え書きを読む・探すとき、本人のノートにある、部屋から来た覚え書きは出ない。本人がその部屋に居て、共有が「open」で、回が本人の権限で動いていても出ない。本人と組織のノートにある、ほかに出所の無い覚え書きは出る（上流）—— 変異 2 本、升 GRD-2
+      - 検査 TST-4479 `test/memory-agent-routes.test.ts` `signed Open DM reads return only facts from native sources`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-104 AI が読む Slack の投稿は今の会話のものだけで、外の人がいる会話では読まず、会話で作ったものをチャンネルの全員に分けるのは、全員が社内の人と確かめられたときだけ**（上流）
     - PRM-186 外の人が入った会話では、AI は AMATE が貯めた Slack の投稿も Slack の履歴も読まずに答え、どの会話でも、AMATE が貯めた投稿を AI が探して返るのは今の会話の投稿だけ（上流）—— 変異 1 本、升 GRD-1・GRD-2
@@ -4892,6 +4927,8 @@
     - PRM-1305 Postgres の記憶のノートで、事実を書き換えると、書き換えの文に別の日付（試した 1 つ）を書いても取り込んだ日付を保ち、消した事実は作り直した記憶のサービスの読み出しに出さず、消した行は消した印（deleted_at）を付けて残す（AMATE）—— 変異 3 本、升 GRD-7
       - 検査 TST-3367 `test/postgres-memory-service.test.ts` `pg memory: add, edit and delete by id; a bad id rolls back the whole call`
       - 検査 TST-3377 `test/postgres-memory-service.test.ts`
+    - PRM-1927 AI は、自分が書けるノートにあって自分が読める覚え書きを、id を示して書き換えることも消すこともできる。書き換えの求めの中にノートに無い id が 1 つでもあれば、「見つからない」と答えてその id を示し、同じ求めのほかの覚え書きも元のまま残る（上流）—— 変異 5 本、升 GRD-7
+      - 検査 TST-4466 `test/memory-agent-routes.test.ts` `edits and deletes facts by id; an unknown id changes nothing`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-98 使っていない作業場は止まって費用が止まり、止めても作業場の中身は次に使うときに戻る**（上流）
     - PRM-172 使っていない作業場は、作業場の種類ごとの待ち時間が全体の待ち時間より短ければ、種類ごとの待ち時間で止まり、止める前に中身の写し（バックアップ）を取り、写しの期限が近ければ延ばし、次に使うと中身が戻る（上流）—— 変異 1 本、升 GRD-1・GRD-7

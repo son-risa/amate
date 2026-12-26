@@ -251,7 +251,8 @@ test("each test is a tracked file, checks promises that exist, and its name is i
     assert.ok(t.promises.length > 0, `${id}: checks no promise`);
     for (const p of t.promises) assert.ok(isKeyOf(promises, p), `${id}: checks ${p}, which is not a promise`);
     if (!t.name) continue;
-    const written = readFileSync(join(REPO, t.file), "utf8").includes(t.name);
+    const source = readFileSync(join(REPO, t.file), "utf8");
+    const written = source.includes(t.name) || source.includes(t.name.replaceAll("'", "\\'"));
     if (t.built_at_runtime) {
       built.push(id);
       assert.ok(t.runner, `${id}: a name built at runtime needs a runner to see it`);
