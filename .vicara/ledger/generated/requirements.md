@@ -6171,7 +6171,7 @@
     - PRM-1555 TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる（AMATE）—— 変異 2 本
       - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
       - 検査 TST-3879 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here`
-    - PRM-2012 check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときと、コードを変えたのに約束がそのままのときも赤になる。後のほうは、上流の commit を取り込む変更では赤にしない（AMATE）—— 変異 7 本
+    - PRM-2012 check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときと、コードを変えたのに約束がそのままのときも赤になる。後のほうは、上流の commit を取り込む変更では赤にしない（AMATE）—— 変異 6 本
       - 検査 TST-4590 `deploy/layers/amate/test/check-all.test.ts` `a generated list that is out of date is rewritten and fails the run until it is committed`
       - 検査 TST-4591 `deploy/layers/amate/test/check-all.test.ts` `either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was`
       - 検査 TST-4592 `deploy/layers/amate/test/check-all.test.ts` `a change that brings in upstream commits is not held to the rule that a promise follows its code`

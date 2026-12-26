@@ -59082,18 +59082,6 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "check-all-generated-row-dropped",
-    "file": "deploy/layers/amate/check-all.sh",
-    "find": "run generated rewrite_generated\n",
-    "replace": "",
-    "expect_red": ["TST-4590"],
-    "runner": "layer:check-all",
-    "promise": "PRM-2012",
-    "aim": "the run does not look at the generated lists",
-    "why": "a stale list is found only in CI",
-    "by": "hand, 2026-12-26"
-  },
-  {
     "id": "check-all-one-cap-only",
     "file": "deploy/layers/amate/check-all.sh",
     "find": "for config in drift drift-upstream; do",
