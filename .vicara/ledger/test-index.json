@@ -186,7 +186,7 @@
   },
   "plugins/portal/test/invite-routes.test.ts": {
     "requirements": ["REQ-109"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/portal/test/ios-link.test.ts": {
     "requirements": ["REQ-157"],
@@ -250,7 +250,7 @@
   },
   "plugins/web-ui/test/admin/onboarding-view.test.ts": {
     "requirements": ["REQ-53"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/admin/settings-pages.test.ts": {
     "requirements": ["REQ-53"],
@@ -598,7 +598,7 @@
   },
   "plugins/web-ui/test/pinned-sidebar.test.ts": {
     "requirements": ["REQ-397"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/post-reply-recovery.test.ts": {
     "requirements": ["REQ-42"],
@@ -630,7 +630,7 @@
   },
   "plugins/web-ui/test/rtl-direction.test.ts": {
     "requirements": ["REQ-157"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/runtime-config-views.test.ts": {
     "requirements": ["REQ-151"],
@@ -766,7 +766,7 @@
   },
   "plugins/web-ui/test/slack-setup.test.ts": {
     "requirements": ["REQ-231"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/slack-speaker-avatars.test.ts": {
     "requirements": ["REQ-49"],
@@ -778,7 +778,7 @@
   },
   "plugins/web-ui/test/stable-markdown.test.ts": {
     "requirements": ["REQ-157"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/stale-release-reload.test.ts": {
     "requirements": ["REQ-157"],
@@ -806,7 +806,7 @@
   },
   "plugins/web-ui/test/suggested-activity-dismissal.test.ts": {
     "requirements": ["REQ-150"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/swarm-approvals.test.ts": {
     "requirements": ["REQ-228"],
@@ -878,7 +878,7 @@
   },
   "test/deploy-app-handles.test.ts": {
     "requirements": ["REQ-24", "REQ-120", "REQ-183"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/deploy-git-remote.test.ts": {
     "requirements": ["REQ-120"],
