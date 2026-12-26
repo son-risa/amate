@@ -14851,5 +14851,113 @@
     "state": "current",
     "operations": [],
     "settings": ["S-684"]
+  },
+  "PRM-2000": {
+    "name": "With a person's token bound to a conversation that is not a helper's, POST /v1/pins pins a note to that conversation under the person of the token, and GET /v1/pins lists it. DELETE /v1/pins/:id takes it off the list, and a second DELETE of the same pin answers 404",
+    "ja": "仕事を渡した先の AI の会話ではない会話に結ばれた、人の能力トークンで POST /v1/pins にメモを送ると、そのメモは、トークンの本人が留めた物としてその会話に留まり、GET /v1/pins の一覧に出る。DELETE /v1/pins/:id で外すと一覧から消え、同じピンをもう一度外そうとすると 404 を返す",
+    "requirement": "REQ-152",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-204", "A-205", "A-206"],
+    "settings": []
+  },
+  "PRM-2001": {
+    "name": "POST /v1/pins with the number of a message in the conversation (seq) pins that message, and the answer carries a preview of its text. A number that the conversation does not have answers 404 entry_not_found",
+    "ja": "POST /v1/pins に会話の中の便の番号（seq）を送ると、その便が留まり、返事にはその便の文の下見が付く。会話に無い番号には 404 entry_not_found を返す",
+    "requirement": "REQ-152",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-205"],
+    "settings": []
+  },
+  "PRM-2002": {
+    "name": "POST /v1/pins answers 400 no_conversation to a token that is bound to no conversation, and 400 to a request with neither a note nor the number of a message",
+    "ja": "POST /v1/pins は、会話に結ばれていない能力トークンには 400 no_conversation を、メモも便の番号も無い求めには 400 を返す",
+    "requirement": "REQ-152",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-205"],
+    "settings": []
+  },
+  "PRM-2003": {
+    "name": "A conversation holds at most 50 pins. POST /v1/pins for one more answers 409 pin_limit",
+    "ja": "1 つの会話に留められるのは 50 個まで。その次の POST /v1/pins には 409 pin_limit を返す",
+    "requirement": "REQ-152",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-205"],
+    "settings": []
+  },
+  "PRM-2004": {
+    "name": "Pinning a message that a person wrote in a direct message in Slack, by its number, also asks Slack to pin that message there, through the Slack app the direct message is with. Taking the pin off asks Slack to unpin it",
+    "ja": "Slack の DM で人が書いた便を番号で留めると、その DM の相手の Slack アプリを通して、Slack の側でもその便を留めるよう頼む。ピンを外すと、Slack の側でも外すよう頼む",
+    "requirement": "REQ-152",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-205", "A-206"],
+    "settings": []
+  },
+  "PRM-2005": {
+    "name": "The audit row of a pin that is added and the audit row of a pin that is taken off each name the person whose token was used",
+    "ja": "ピンを留めた監査の行と、外した監査の行は、どちらも、使われた能力トークンの本人を名指す",
+    "requirement": "REQ-152",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-205", "A-206"],
+    "settings": []
+  },
+  "PRM-2006": {
+    "name": "When triage is on for the owner of the loop and the person who asks may manage the loop, POST /v1/loops/:id/triage/preview with triage rules leaves an audit row that names the person who asked and the loop before the preview is made. A request without triage rules answers 400 and leaves no row",
+    "ja": "ループの持ち主に仕分けの機能が開いていて、頼む人がそのループを管理できるとき、POST /v1/loops/:id/triage/preview に仕分けの決まりを送ると、下見を作る前に、頼んだ人とループを名指す監査の行が残る。仕分けの決まりの無い求めには 400 を返し、行は残らない",
+    "requirement": "REQ-173",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-170"],
+    "settings": []
+  },
+  "PRM-2007": {
+    "name": "For an organization administrator, the command scripts/mcp-servers.ts registers an MCP server with a bearer token read from a file, lists it and removes it. What add and list print does not hold the token. remove without --yes ends with an error and the server stays registered",
+    "ja": "組織の管理者が使うと、命令 scripts/mcp-servers.ts は、file から読んだ鍵（bearer token）で MCP サーバーを登録し、一覧に出し、削除する。add と list が画面に出す文に鍵は入らない。--yes の無い remove は誤りで終わり、サーバーは登録されたまま残る",
+    "requirement": "REQ-196",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-179", "A-180", "A-181"],
+    "settings": []
+  },
+  "PRM-2008": {
+    "name": "scripts/mcp-servers.ts add ends with an error and registers nothing when it signs with a wrong secret (HTTP 401) or acts for a person who is not an organization administrator (HTTP 403)",
+    "ja": "scripts/mcp-servers.ts の add は、違う秘密で署名したとき（HTTP 401）と、組織の管理者でない人として動かしたとき（HTTP 403）は、誤りで終わり、何も登録しない",
+    "requirement": "REQ-196",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-180"],
+    "settings": []
+  },
+  "PRM-2009": {
+    "name": "The date and time of a message are written in the way of the language chosen in the app, not of the browser's language. With none chosen, a browser in British English gets the British way, and a browser in a language that the app does not have (French is the one tried) gets the English way",
+    "ja": "便の日付と時刻は、ブラウザの言語ではなく、アプリで選んだ言語の書き方で出る。選んでいないとき、ブラウザがイギリス英語ならイギリスの書き方で、アプリに無い言語（試したのはフランス語）なら英語の書き方で出る",
+    "requirement": "REQ-193",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-2010": {
+    "name": "The search command of gmail.py prints one line per message that Gmail lists, in Gmail's order, with its subject and snippet. It reads the messages in batches of at most 20 and asks again for one that Gmail refused with 429, as long as Gmail gave at least one of the messages asked for in the same round",
+    "ja": "gmail.py の search は、Gmail が挙げたメールを、Gmail の順のまま、1 通 1 行で、件名と抜き書きを付けて出す。メールは 20 通までずつまとめて読み、Gmail が 429 で断った物は、同じ巡で頼んだメールが 1 通でも読めていれば、もう一度頼む",
+    "requirement": "REQ-4",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-2011": {
+    "name": "The read command of gmail.py with --full prints the sender, the receiver, the subject and the plain text of the message that it is given",
+    "ja": "gmail.py の read に --full を付けると、指したメールの差出人・宛先・件名・本文（プレーンテキスト）を出す",
+    "requirement": "REQ-4",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }

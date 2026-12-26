@@ -13,21 +13,21 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 149（上流 70、AMATE 79）
+- L1 REQ-42 AI と会話する: 区分 15、約束 155（上流 75、AMATE 80）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 19（上流 15、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 84（上流 77、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 58（上流 13、AMATE 45）
-- L8 REQ-1 メールとカレンダー: 区分 0、約束 26（上流 5、AMATE 21）
+- L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
 - L9 REQ-49 Slack で使う: 区分 5、約束 67（上流 28、AMATE 39）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 110（上流 65、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 19（上流 11、AMATE 8）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 43（上流 20、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 137（上流 82、AMATE 55）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 25（上流 13、AMATE 12）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 140（上流 82、AMATE 58）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 26（上流 13、AMATE 13）
 
 ## 要件
 
@@ -107,6 +107,11 @@
       - 検査 TST-3360 `test/outlook-inbox-source.test.ts` `an Outlook item is recognised by its source and reaches mail through Microsoft Graph`
       - 検査 TST-3375 `test/outlook-inbox-source.test.ts`
   - **REQ-4 Gmail のメールを探して読む**（上流）
+    - PRM-2010 gmail.py の search は、Gmail が挙げたメールを、Gmail の順のまま、1 通 1 行で、件名と抜き書きを付けて出す。メールは 20 通までずつまとめて読み、Gmail が 429 で断った物は、同じ巡で頼んだメールが 1 通でも読めていれば、もう一度頼む（上流）—— 変異 4 本
+      - 検査 TST-4587 `test/gmail-mime.test.ts` `search fetches listed messages in batches and retries rate-limited ones`
+    - PRM-2011 gmail.py の read に --full を付けると、指したメールの差出人・宛先・件名・本文（プレーンテキスト）を出す（AMATE）—— 変異 2 本
+      - 検査 TST-4588 `test/gmail-mime.test.ts` `read --full prints who wrote a message, to whom, its subject and its text`
+      - 検査 TST-4589 `test/gmail-mime.test.ts`
   - **REQ-5 Gmail の返信を下書きし、本人が承認したものだけを送る**（上流）
     - PRM-55 承認して保留した下書きが、そのまま送られる（上流）—— 変異 1 本、升 GRD-2
       - 検査 TST-43 `test/loop-source-send.test.ts` `the held proposal is what goes out when the action carries no draft`
@@ -1016,6 +1021,22 @@
       - 検査 TST-2813 `plugins/web-ui/test/suggested-activities.test.ts` `invalid configuration fails without echoing its contents`
       - 検査 TST-2814 `plugins/web-ui/test/suggested-activities.test.ts` `icons accept a single emoji or the YC mark, never arbitrary text or markup`
   - **REQ-152 会話のピン（会話に留めておく項目）**（上流）
+    - PRM-2000 仕事を渡した先の AI の会話ではない会話に結ばれた、人の能力トークンで POST /v1/pins にメモを送ると、そのメモは、トークンの本人が留めた物としてその会話に留まり、GET /v1/pins の一覧に出る。DELETE /v1/pins/:id で外すと一覧から消え、同じピンをもう一度外そうとすると 404 を返す（上流）—— 変異 4 本
+      - 検査 TST-4570 `test/session-pins.test.ts` `pins a free-text note and lists it`
+      - 検査 TST-4571 `test/session-pins.test.ts` `unpins an item`
+    - PRM-2001 POST /v1/pins に会話の中の便の番号（seq）を送ると、その便が留まり、返事にはその便の文の下見が付く。会話に無い番号には 404 entry_not_found を返す（上流）—— 変異 2 本
+      - 検査 TST-4572 `test/session-pins.test.ts` `pins a transcript entry by seq with a preview`
+      - 検査 TST-4573 `test/session-pins.test.ts` `rejects a seq that doesn't exist`
+    - PRM-2002 POST /v1/pins は、会話に結ばれていない能力トークンには 400 no_conversation を、メモも便の番号も無い求めには 400 を返す（上流）—— 変異 2 本
+      - 検査 TST-4574 `test/session-pins.test.ts` `rejects a token not bound to a conversation`
+      - 検査 TST-4575 `test/session-pins.test.ts` `rejects an empty pin`
+    - PRM-2003 1 つの会話に留められるのは 50 個まで。その次の POST /v1/pins には 409 pin_limit を返す（上流）—— 変異 2 本
+      - 検査 TST-4576 `test/session-pins.test.ts` `caps pins per conversation`
+    - PRM-2004 Slack の DM で人が書いた便を番号で留めると、その DM の相手の Slack アプリを通して、Slack の側でもその便を留めるよう頼む。ピンを外すと、Slack の側でも外すよう頼む（上流）—— 変異 3 本
+      - 検査 TST-4577 `test/session-pins.test.ts` `mirrors an entry pin to a native Slack pin in a DM — and only there`
+    - PRM-2005 ピンを留めた監査の行と、外した監査の行は、どちらも、使われた能力トークンの本人を名指す（AMATE）—— 変異 2 本
+      - 検査 TST-4578 `test/session-pins.test.ts` `pinning and unpinning each leave an audit row naming who did it`
+      - 検査 TST-4579 `test/session-pins.test.ts`
   - **REQ-188 2 人以上のプロジェクトの会話で、誰の発言かを記録し、他人の発言を左に名前つきで出す**（AMATE）
     - PRM-804 GET /me は、サインインした人に等しい principalId を返し、admin-alice が carol になりすましているあいだは carol を返す（AMATE）—— 変異 1 本
       - 検査 TST-2332 `test/web-me.test.ts` `/me describes the signed-in person, the company and the web app's settings, in the relay's shape`
@@ -2900,6 +2921,9 @@
       - 検査 TST-3397 `test/credential-broker.test.ts` `a denial after entitlement still records the use`
       - 検査 TST-3408 `test/credential-broker.test.ts`
   - **REQ-173 受信箱の仕分けの下見は、モデルを呼ぶ前に、頼んだ人とループの名で監査に残す**（AMATE）
+    - PRM-2006 ループの持ち主に仕分けの機能が開いていて、頼む人がそのループを管理できるとき、POST /v1/loops/:id/triage/preview に仕分けの決まりを送ると、下見を作る前に、頼んだ人とループを名指す監査の行が残る。仕分けの決まりの無い求めには 400 を返し、行は残らない（AMATE）—— 変異 3 本
+      - 検査 TST-4580 `test/inbox-loops-browser.test.ts` `a triage preview is audited under the person who asked and the loop before any model is called`
+      - 検査 TST-4581 `test/inbox-loops-browser.test.ts`
   - **REQ-174 権限で断った操作も、監査に残す**（AMATE、planned）
   - **REQ-175 サインインの方式（passkey・パスワード・メールのリンク）を、監査に残す**（AMATE、planned）
   - **REQ-195 起動から 5 分以内の DB の接続の時間切れは、reportBackendError から Sentry に送らない**（AMATE）
@@ -2907,6 +2931,12 @@
       - 検査 TST-3330 `test/error-reporting.test.ts`
       - 検査 TST-3331 `test/error-reporting.test.ts` `real SDK does not send a database connect timeout raised right after start, but still sends other failures`
   - **REQ-196 MCP サーバを、署名つきの CLI で一覧・登録・削除する**（AMATE）
+    - PRM-2007 組織の管理者が使うと、命令 scripts/mcp-servers.ts は、file から読んだ鍵（bearer token）で MCP サーバーを登録し、一覧に出し、削除する。add と list が画面に出す文に鍵は入らない。--yes の無い remove は誤りで終わり、サーバーは登録されたまま残る（AMATE）—— 変異 6 本
+      - 検査 TST-4582 `test/mcp-servers-cli.test.ts` `the signed command registers, lists and removes an MCP server`
+      - 検査 TST-4584 `test/mcp-servers-cli.test.ts`
+    - PRM-2008 scripts/mcp-servers.ts の add は、違う秘密で署名したとき（HTTP 401）と、組織の管理者でない人として動かしたとき（HTTP 403）は、誤りで終わり、何も登録しない（AMATE）—— 変異 2 本
+      - 検査 TST-4583 `test/mcp-servers-cli.test.ts` `the command changes nothing for a wrong signing secret or for a person who is not an administrator`
+      - 検査 TST-4584 `test/mcp-servers-cli.test.ts`
   - **REQ-199 AMATE を起こし、外へ出す（起動の道具・公開の道具）**（AMATE、retired）
   - **REQ-200 起動の道具は、web-ui を建ててから core を起こし、core が /healthz に答えるのを上限の秒まで待ってから公開の口を待ち、無い Sentry・Slack の鍵は無しで起こすと言う**（AMATE）
     - PRM-1283 start-all.sh のポートを待つ関数は、本物の process として走らせると、渡したポートに渡した道（試したのは /healthz）を訊き、答えれば 0 を返し、何も答えないポートには、上限 3 秒を渡すと 5 秒以内に 1 を返す（AMATE）—— 変異 2 本
@@ -3088,6 +3118,9 @@
       - 検査 TST-2685 `plugins/web-ui/test/ime-composition.test.ts` `the latch clears on blur without waiting out the 30s expiry`
       - 検査 TST-2686 `plugins/web-ui/test/ime-composition.test.ts` `the implicit-submit guard only ever suppresses Enter`
   - **REQ-193 日付と数値は、アプリの言語の書式で出す**（AMATE）
+    - PRM-2009 便の日付と時刻は、ブラウザの言語ではなく、アプリで選んだ言語の書き方で出る。選んでいないとき、ブラウザがイギリス英語ならイギリスの書き方で、アプリに無い言語（試したのはフランス語）なら英語の書き方で出る（AMATE）—— 変異 5 本
+      - 検査 TST-4585 `plugins/web-ui/test/locale-format-ja.test.ts` `dates follow the app's language, whatever language the browser asks for`
+      - 検査 TST-4586 `plugins/web-ui/test/locale-format-ja.test.ts`
   - **REQ-194 上流に無い画面は、日本語以外の言語では英語を出す**（AMATE）
   - **REQ-216 web-ui の UI のキャンバス（AI が描く画面）を、本人だけに今の版で出し、観測と留めの結果を本人として返す**（上流）
     - PRM-453 UI の canvas の script route は、版 4 の canvas の版 4 には 200 でその script を返し、版 3 には 409 を返す。script・canvas の読み・observe の route は、なりすましたセッションに 403 を返す。本文に mallory を名指す observe の POST と pin の POST は、サインインした principal つきで core に届く。fitSnapshot は収まるスナップショットに触れず、6000 バイトの枠では html にだけ truncated の印を付けて css を保ち、200 バイトの枠では html・css・sessions・screenshot の順に印を付け、そのつど枠に収める。canvas の取得が進行中のあいだの 5 回の再描画は、取得を 2 回しか行わない（上流）—— 変異 2 本

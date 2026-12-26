@@ -8,6 +8,7 @@ import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../sr
 import { scopeId } from "../src/types.ts";
 import { buildApp, stopAtEnd } from "./support/build-app.ts";
 import { testConfig } from "./support/test-config.ts";
+import { testTenant } from "./support/test-tenant.ts";
 import { browserImpersonationCookie, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 
 const SECRET = "inbox-loops-browser-signing-secret-0123456789";
@@ -93,6 +94,33 @@ test("the flag alone opens inbox and loops to a person", async () => {
   assert.deepEqual([sent.status, ((await sent.json()) as { error: string }).error], [409, "not_connected"]);
   await flag("erin", false);
   assert.equal((await browser("erin", "GET", "/api/loops")).status, 403);
+});
+
+test("a triage preview is audited under the person who asked and the loop before any model is called", async () => {
+  await flag("pat", true);
+  await built.featureFlags.setEnabled("loop_triage", scopeId("personal", "pat"), true, "test");
+  const loopId = await firstInboxLoop("pat");
+  const previews = async () =>
+    (await built.auditLog.events(testTenant))
+      .filter((e) => e.action === "loop_triage_preview")
+      .map((e) => [e.principalId, e.resource, e.scopeLabel]);
+  const fire = built.loops.fire;
+  const real = fire.previewTriage;
+  let auditedFirst: unknown;
+  fire.previewTriage = async () => {
+    auditedFirst = await previews();
+    throw new Error("no model");
+  };
+  try {
+    const path = `/api/loops/${loopId}/triage/preview`;
+    assert.equal((await browser("pat", "POST", path, {})).status, 400);
+    assert.deepEqual(await previews(), []);
+    const response = await browser("pat", "POST", path, { triage: { prioritize: { enabled: true } } });
+    assert.equal(response.status, 502, await response.clone().text());
+    assert.deepEqual(auditedFirst, [["pat", loopId, scopeId("personal", "pat")]]);
+  } finally {
+    fire.previewTriage = real;
+  }
 });
 
 test("agents keep using loops through their capability without the person flag", async () => {

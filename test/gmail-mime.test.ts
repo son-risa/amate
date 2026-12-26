@@ -252,3 +252,30 @@ test("search fetches listed messages in batches and retries rate-limited ones", 
     server.close();
   }
 });
+
+test("read --full prints who wrote a message, to whom, its subject and its text", { skip: !havePython }, async () => {
+  const asked: string[] = [];
+  const header = (name: string, value: string) => ({ name, value });
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (chunk) => (raw += chunk));
+    req.on("end", () => {
+      const call = JSON.parse(raw) as { method: string; url: string };
+      asked.push(`${call.method} ${new URL(call.url).pathname}`);
+      const text = { mimeType: "text/plain", body: { data: Buffer.from("Lunch at noon?").toString("base64url") } };
+      const headers = [header("From", "ada@example.com"), header("To", "bob@example.com"), header("Subject", "Lunch")];
+      res.end(JSON.stringify({ id: "m1", threadId: "t1", snippet: "Lunch", payload: { headers, parts: [text] } }));
+    });
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  const port = (server.address() as AddressInfo).port;
+  const env = { PATH: process.env.PATH, AGENT_API_URL: `http://127.0.0.1:${port}`, AGENT_API_TOKEN: "cap" };
+  try {
+    const { stdout } = await promisify(execFile)("python3", [SCRIPT, "read", "m1", "--full"], { env });
+    const { from, to, subject, body } = JSON.parse(stdout) as Record<string, string>;
+    assert.deepEqual([from, to, subject, body], ["ada@example.com", "bob@example.com", "Lunch", "Lunch at noon?"]);
+    assert.deepEqual(asked, ["GET /gmail/v1/users/me/messages/m1"]);
+  } finally {
+    server.close();
+  }
+});
