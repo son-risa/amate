@@ -782,7 +782,7 @@ test("every layer table row has the column count its header declares, because a 
   );
 });
 
-function bookkeepingDriver(f: Fixture, rows: string): string {
+function bookkeepingDriver(f: Fixture): string {
   const lists = "deploy/layers/amate/six-lists/links";
   f.write("deploy/layers/amate/requirements.ts", "");
   f.write("deploy/layers/amate/docs/build.ts", "");
@@ -799,12 +799,12 @@ function bookkeepingDriver(f: Fixture, rows: string): string {
   f.write(`${lists}/routes.txt`, "GET /new\n");
   f.commit("the lists and what the tools say about them");
   f.git("update-ref", "refs/remotes/origin/main", "HEAD");
-  return driver(f, "fail=0", "LOGS=", `${rows}\nexit "$fail"`);
+  return driver(f, "run generated ", "shopt -s nullglob", 'exit "$fail"');
 }
 
 test("a generated list that is out of date is rewritten and fails the run until it is committed", () => {
   withFixture((f) => {
-    const path = bookkeepingDriver(f, "run generated rewrite_generated");
+    const path = bookkeepingDriver(f);
     assert.match(runDriver(f, path).out, /generated +ok$/m);
     f.write("deploy/layers/amate/six-lists/links/routes.txt", "GET /old\n");
     f.commit("a list left behind");
@@ -819,7 +819,7 @@ test("a generated list that is out of date is rewritten and fails the run until 
 
 test("either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was", () => {
   withFixture((f) => {
-    const path = bookkeepingDriver(f, "run unnamed-caps unnamed_test_caps\nrun follow follow_promises");
+    const path = bookkeepingDriver(f);
     assert.equal(runDriver(f, path).code, 0);
     for (const [red, row] of [
       ["drift.json", "unnamed-caps"],
@@ -835,7 +835,7 @@ test("either cap on tests without a promise fails the run, and so does changed c
 
 test("a change that brings in upstream commits is not held to the rule that a promise follows its code", () => {
   withFixture((f) => {
-    const path = bookkeepingDriver(f, "run follow follow_promises");
+    const path = bookkeepingDriver(f);
     f.git("switch", "-q", "upstream/main");
     f.write("src/upstream.ts", "export const u = 1;\n");
     f.commit("an upstream change");

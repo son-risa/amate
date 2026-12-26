@@ -14959,5 +14959,15 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-2012": {
+    "name": "check-all.sh rewrites the generated lists and is red until what it rewrote is committed, and it is red when more tests than a cap allows lack a promise or when changed code left its promise as it was, unless the change brings in upstream commits",
+    "ja": "check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときと、コードを変えたのに約束がそのままのときも赤になる。後のほうは、上流の commit を取り込む変更では赤にしない",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
   }
 }
