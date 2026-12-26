@@ -14853,8 +14853,8 @@
     "settings": ["S-684"]
   },
   "PRM-2000": {
-    "name": "With a token bound to a conversation, POST /v1/pins pins a note to that conversation under the person of the token, and GET /v1/pins lists it. DELETE /v1/pins/:id takes it off the list, and a second DELETE of the same pin answers 404",
-    "ja": "会話に結ばれた能力トークンで POST /v1/pins にメモを送ると、そのメモは、トークンの本人が留めた物としてその会話に留まり、GET /v1/pins の一覧に出る。DELETE /v1/pins/:id で外すと一覧から消え、同じピンをもう一度外そうとすると 404 を返す",
+    "name": "With a person's token bound to a conversation that is not a helper's, POST /v1/pins pins a note to that conversation under the person of the token, and GET /v1/pins lists it. DELETE /v1/pins/:id takes it off the list, and a second DELETE of the same pin answers 404",
+    "ja": "仕事を渡した先の AI の会話ではない会話に結ばれた、人の能力トークンで POST /v1/pins にメモを送ると、そのメモは、トークンの本人が留めた物としてその会話に留まり、GET /v1/pins の一覧に出る。DELETE /v1/pins/:id で外すと一覧から消え、同じピンをもう一度外そうとすると 404 を返す",
     "requirement": "REQ-152",
     "origin": "upstream",
     "state": "current",
@@ -14889,8 +14889,8 @@
     "settings": []
   },
   "PRM-2004": {
-    "name": "Pinning a message of a direct message in Slack by its number also asks Slack to pin that message there, through the Slack app the direct message is with. Taking the pin off asks Slack to unpin it",
-    "ja": "Slack の DM の便を番号で留めると、その DM の相手の Slack アプリを通して、Slack の側でもその便を留めるよう頼む。ピンを外すと、Slack の側でも外すよう頼む",
+    "name": "Pinning a message that a person wrote in a direct message in Slack, by its number, also asks Slack to pin that message there, through the Slack app the direct message is with. Taking the pin off asks Slack to unpin it",
+    "ja": "Slack の DM で人が書いた便を番号で留めると、その DM の相手の Slack アプリを通して、Slack の側でもその便を留めるよう頼む。ピンを外すと、Slack の側でも外すよう頼む",
     "requirement": "REQ-152",
     "origin": "upstream",
     "state": "current",
@@ -14907,8 +14907,8 @@
     "settings": []
   },
   "PRM-2006": {
-    "name": "POST /v1/loops/:id/triage/preview with triage rules leaves an audit row that names the person who asked and the loop before the preview is made. A request without triage rules answers 400 and leaves no row",
-    "ja": "POST /v1/loops/:id/triage/preview に仕分けの決まりを送ると、下見を作る前に、頼んだ人とループを名指す監査の行が残る。仕分けの決まりの無い求めには 400 を返し、行は残らない",
+    "name": "When triage is on for the owner of the loop and the person who asks may manage the loop, POST /v1/loops/:id/triage/preview with triage rules leaves an audit row that names the person who asked and the loop before the preview is made. A request without triage rules answers 400 and leaves no row",
+    "ja": "ループの持ち主に仕分けの機能が開いていて、頼む人がそのループを管理できるとき、POST /v1/loops/:id/triage/preview に仕分けの決まりを送ると、下見を作る前に、頼んだ人とループを名指す監査の行が残る。仕分けの決まりの無い求めには 400 を返し、行は残らない",
     "requirement": "REQ-173",
     "origin": "amate",
     "state": "current",
@@ -14943,8 +14943,8 @@
     "settings": []
   },
   "PRM-2010": {
-    "name": "The search command of gmail.py prints one line per message that Gmail lists, in Gmail's order, with its subject and snippet. It reads the messages in batches of at most 20 and asks again for one that Gmail refused with 429",
-    "ja": "gmail.py の search は、Gmail が挙げたメールを、Gmail の順のまま、1 通 1 行で、件名と抜き書きを付けて出す。メールは 20 通までずつまとめて読み、Gmail が 429 で断った物はもう一度頼む",
+    "name": "The search command of gmail.py prints one line per message that Gmail lists, in Gmail's order, with its subject and snippet. It reads the messages in batches of at most 20 and asks again for one that Gmail refused with 429, as long as Gmail gave at least one of the messages asked for in the same round",
+    "ja": "gmail.py の search は、Gmail が挙げたメールを、Gmail の順のまま、1 通 1 行で、件名と抜き書きを付けて出す。メールは 20 通までずつまとめて読み、Gmail が 429 で断った物は、同じ巡で頼んだメールが 1 通でも読めていれば、もう一度頼む",
     "requirement": "REQ-4",
     "origin": "upstream",
     "state": "current",

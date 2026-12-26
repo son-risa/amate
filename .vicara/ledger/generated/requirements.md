@@ -107,7 +107,7 @@
       - 検査 TST-3360 `test/outlook-inbox-source.test.ts` `an Outlook item is recognised by its source and reaches mail through Microsoft Graph`
       - 検査 TST-3375 `test/outlook-inbox-source.test.ts`
   - **REQ-4 Gmail のメールを探して読む**（上流）
-    - PRM-2010 gmail.py の search は、Gmail が挙げたメールを、Gmail の順のまま、1 通 1 行で、件名と抜き書きを付けて出す。メールは 20 通までずつまとめて読み、Gmail が 429 で断った物はもう一度頼む（上流）—— 変異 4 本
+    - PRM-2010 gmail.py の search は、Gmail が挙げたメールを、Gmail の順のまま、1 通 1 行で、件名と抜き書きを付けて出す。メールは 20 通までずつまとめて読み、Gmail が 429 で断った物は、同じ巡で頼んだメールが 1 通でも読めていれば、もう一度頼む（上流）—— 変異 4 本
       - 検査 TST-4587 `test/gmail-mime.test.ts` `search fetches listed messages in batches and retries rate-limited ones`
     - PRM-2011 gmail.py の read に --full を付けると、指したメールの差出人・宛先・件名・本文（プレーンテキスト）を出す（AMATE）—— 変異 2 本
       - 検査 TST-4588 `test/gmail-mime.test.ts` `read --full prints who wrote a message, to whom, its subject and its text`
@@ -1021,7 +1021,7 @@
       - 検査 TST-2813 `plugins/web-ui/test/suggested-activities.test.ts` `invalid configuration fails without echoing its contents`
       - 検査 TST-2814 `plugins/web-ui/test/suggested-activities.test.ts` `icons accept a single emoji or the YC mark, never arbitrary text or markup`
   - **REQ-152 会話のピン（会話に留めておく項目）**（上流）
-    - PRM-2000 会話に結ばれた能力トークンで POST /v1/pins にメモを送ると、そのメモは、トークンの本人が留めた物としてその会話に留まり、GET /v1/pins の一覧に出る。DELETE /v1/pins/:id で外すと一覧から消え、同じピンをもう一度外そうとすると 404 を返す（上流）—— 変異 4 本
+    - PRM-2000 仕事を渡した先の AI の会話ではない会話に結ばれた、人の能力トークンで POST /v1/pins にメモを送ると、そのメモは、トークンの本人が留めた物としてその会話に留まり、GET /v1/pins の一覧に出る。DELETE /v1/pins/:id で外すと一覧から消え、同じピンをもう一度外そうとすると 404 を返す（上流）—— 変異 4 本
       - 検査 TST-4570 `test/session-pins.test.ts` `pins a free-text note and lists it`
       - 検査 TST-4571 `test/session-pins.test.ts` `unpins an item`
     - PRM-2001 POST /v1/pins に会話の中の便の番号（seq）を送ると、その便が留まり、返事にはその便の文の下見が付く。会話に無い番号には 404 entry_not_found を返す（上流）—— 変異 2 本
@@ -1032,7 +1032,7 @@
       - 検査 TST-4575 `test/session-pins.test.ts` `rejects an empty pin`
     - PRM-2003 1 つの会話に留められるのは 50 個まで。その次の POST /v1/pins には 409 pin_limit を返す（上流）—— 変異 2 本
       - 検査 TST-4576 `test/session-pins.test.ts` `caps pins per conversation`
-    - PRM-2004 Slack の DM の便を番号で留めると、その DM の相手の Slack アプリを通して、Slack の側でもその便を留めるよう頼む。ピンを外すと、Slack の側でも外すよう頼む（上流）—— 変異 3 本
+    - PRM-2004 Slack の DM で人が書いた便を番号で留めると、その DM の相手の Slack アプリを通して、Slack の側でもその便を留めるよう頼む。ピンを外すと、Slack の側でも外すよう頼む（上流）—— 変異 3 本
       - 検査 TST-4577 `test/session-pins.test.ts` `mirrors an entry pin to a native Slack pin in a DM — and only there`
     - PRM-2005 ピンを留めた監査の行と、外した監査の行は、どちらも、使われた能力トークンの本人を名指す（AMATE）—— 変異 2 本
       - 検査 TST-4578 `test/session-pins.test.ts` `pinning and unpinning each leave an audit row naming who did it`
@@ -2921,7 +2921,7 @@
       - 検査 TST-3397 `test/credential-broker.test.ts` `a denial after entitlement still records the use`
       - 検査 TST-3408 `test/credential-broker.test.ts`
   - **REQ-173 受信箱の仕分けの下見は、モデルを呼ぶ前に、頼んだ人とループの名で監査に残す**（AMATE）
-    - PRM-2006 POST /v1/loops/:id/triage/preview に仕分けの決まりを送ると、下見を作る前に、頼んだ人とループを名指す監査の行が残る。仕分けの決まりの無い求めには 400 を返し、行は残らない（AMATE）—— 変異 3 本
+    - PRM-2006 ループの持ち主に仕分けの機能が開いていて、頼む人がそのループを管理できるとき、POST /v1/loops/:id/triage/preview に仕分けの決まりを送ると、下見を作る前に、頼んだ人とループを名指す監査の行が残る。仕分けの決まりの無い求めには 400 を返し、行は残らない（AMATE）—— 変異 3 本
       - 検査 TST-4580 `test/inbox-loops-browser.test.ts` `a triage preview is audited under the person who asked and the loop before any model is called`
       - 検査 TST-4581 `test/inbox-loops-browser.test.ts`
   - **REQ-174 権限で断った操作も、監査に残す**（AMATE、planned）

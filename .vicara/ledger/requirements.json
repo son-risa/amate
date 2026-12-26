@@ -1921,8 +1921,8 @@
     "parent": "REQ-156",
     "origin": "amate",
     "state": "current",
-    "note": "PR #73〜#79。表は監査しない口の表。理由は説明書の節（見出しに種類と行の数を書く）。門は試験で、節が名指す行の数を表と照らす。取り込みで来た口は、取り込みを待つ別の表で次の取り込みまで待つ。",
-    "no_promise": "PRM-1 (REQ-20) holds it: a route that changes state is audited or waits in the list that only shrinks."
+    "note": "PR #73〜#79。表は監査しない口の表。門は試験で、表に無い行と、もう穴でない行を赤にする。行ごとの理由の節を確かめる試験は、この木には無い。取り込みで来た口は、取り込みを待つ別の表で次の取り込みまで待つ。",
+    "no_promise": "PRM-1 (REQ-20) holds the list: a route that changes state is audited or waits in the list that only shrinks. That each row of the list has a section with its reason is not checked by any test and has no promise."
   },
   "REQ-169": {
     "name": "状態を変える操作の監査の行は、作った人でなく操作した人を名指し、名指せないときはそのことを行に書く",
@@ -2123,7 +2123,7 @@
     "parent": "REQ-157",
     "origin": "amate",
     "state": "current",
-    "note": "パッチ 0086・0090。plugins/web-ui/src/i18n.ts の locale()。ブラウザのタグがアプリの言語と同じならそのタグを使い、対応外の言語は en に落とす。"
+    "note": "パッチ 0086・0090。plugins/web-ui/src/i18n.ts の locale()。ブラウザのタグがアプリの言語と同じならそのタグを使い、対応外の言語は en に落とす。便の日付と時刻は PRM-2009、数とほかの画面の書式は REQ-15 の PRM-35 が持つ。"
   },
   "REQ-194": {
     "name": "上流に無い画面は、日本語以外の言語では英語を出す",
@@ -2132,7 +2132,7 @@
     "origin": "amate",
     "state": "current",
     "note": "利用者の決め。AMATE の出荷する source には、目録の外の日本語が無い。門は試験。組織として送るメールは DEFAULT_LANGUAGE で書く（招待のメールは src/api/routes/admin/users.ts:220）。認証の基盤が Accept-Language で en と ja を選ぶことは、この木では確かめない。",
-    "no_promise": "PRM-1517 (REQ-15) holds it for the calendar app in English and in Japanese."
+    "no_promise": "PRM-8 (REQ-13) holds it by reading the source: outside the catalogs, shipped source carries no Japanese, so a reader of another language does not meet a screen written only in Japanese. It does not draw the screens."
   },
   "REQ-195": {
     "name": "起動から 5 分以内の DB の接続の時間切れは、reportBackendError から Sentry に送らない",
@@ -3048,7 +3048,7 @@
     "origin": "upstream",
     "state": "current",
     "note": "操作の一覧の A-349・A-350・A-351・A-352・A-354・A-356。src/api/routes/user-model-auth.ts の userModelAuthRoutes の body.principalId の札と、src/api/server.ts の照合。A-355（POST /v1/user-model-auth/account）は上流の約束 PRM-515 が持つ。POST /v1/user-model-auth/chatgpt/start の条は、試験は断りを確かめるが、照合を外す変異を当てると handler が OpenAI の device sign-in に実際に出ていき CI でも外へ出るので、変異を置かず約束に入れていない。handler は本人の id（ctx.actor.p）だけを使い body.principalId を読まないので、断りは handler の前の server の照合で決まり、断る前に書き込む形の変異は作れない。この節の断りは PRM-1021 が持つ。約束の origin は amate（試験か、上流の試験への結びを AMATE が足した）。",
-    "no_promise": "PRM-1021 (REQ-334) holds the refusals of a request that names another person."
+    "no_promise": "PRM-1021 (REQ-334) holds the refusals of a request that names another person, except the start of the ChatGPT sign-in; the note says why that one has no promise."
   },
   "REQ-338": {
     "name": "ペルソナは作った人と役のある人にだけ一覧に出て、役の無い人には中身を見せず、会話にも付けさせない",
