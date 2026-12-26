@@ -19145,5 +19145,115 @@
     "name": "a live voice session is opened under a signed-in person's own name, and never for an administrator viewing as them",
     "runner": "core:outside-entrances",
     "promises": ["PRM-2041"]
+  },
+  "TST-4626": {
+    "file": "test/app-connection-entrances.test.ts",
+    "promises": [
+      "PRM-2042",
+      "PRM-2043",
+      "PRM-2044",
+      "PRM-2045",
+      "PRM-2046",
+      "PRM-2047",
+      "PRM-2048",
+      "PRM-2049",
+      "PRM-2050",
+      "PRM-2051",
+      "PRM-2052",
+      "PRM-2053",
+      "PRM-2054",
+      "PRM-2055",
+      "PRM-2056"
+    ]
+  },
+  "TST-4627": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "a person's list of connected apps holds only their own working connections",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2042"]
+  },
+  "TST-4628": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "a person disconnects their own app at once, and an AI's request waits for a card",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2043"]
+  },
+  "TST-4629": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "connecting an app starts in the signed-in person's name and comes back only to this site",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2044"]
+  },
+  "TST-4630": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "only the person who started a connection finishes it, and lands where they started",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2045"]
+  },
+  "TST-4631": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "an admin viewing as someone cannot start linking a Slack account for them",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2046"]
+  },
+  "TST-4632": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "a Slack account is linked only by the person who started, and only from this company's workspace",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2047"]
+  },
+  "TST-4633": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "a reply typed in the browser goes to the chat's own Slack thread, as the person who typed it",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2048"]
+  },
+  "TST-4634": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "an AI runs an app's tool only through its own person's connection, while its turn runs",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2049"]
+  },
+  "TST-4635": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "an AI reaches an app's own API only through its person's connection, without setting the sign-in itself",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2050"]
+  },
+  "TST-4636": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "an AI uploads a picture to X only through its own person's X connection",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2051"]
+  },
+  "TST-4637": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "a person pauses, resumes and stops the workers of a chat they can see, and nothing more",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2052"]
+  },
+  "TST-4638": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "an app's log is read only by the AI of someone who can open the app",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2053"]
+  },
+  "TST-4639": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "an app's page is read only by the AI of someone who can open the app",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2054"]
+  },
+  "TST-4640": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "only an admin's AI retires a person's computer, and only under the person it belongs to",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2055"]
+  },
+  "TST-4641": {
+    "file": "test/app-connection-entrances.test.ts",
+    "name": "only an admin's AI chooses a person's default computer, and only one of that person's own",
+    "runner": "core:app-connection-entrances",
+    "promises": ["PRM-2056"]
   }
 }

@@ -15230,5 +15230,140 @@
     "state": "current",
     "operations": ["A-456"],
     "settings": []
+  },
+  "PRM-2042": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice and bob each get a list of connected apps that holds only the Composio connections in their own name that are active; carol, who has no Composio key, gets 403 composio_unavailable and nothing is asked of Composio",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、つないだアプリの一覧は、alice にも bob にも、本人の名の Composio の接続のうち使える物だけを返す。Composio の鍵の無い carol は 403 composio_unavailable になり、Composio には何も頼まない",
+    "requirement": "REQ-234",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-028"],
+    "settings": []
+  },
+  "PRM-2043": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice disconnects her own Composio connection: it is deleted at Composio and recorded in the audit log under alice. Asking for bob's connection answers 403 connection_not_authorized, and an administrator viewing as alice gets 403; the AI of alice's own turn, asking with that turn's pass, gets 202 approval_required for her connection. In all three cases nothing is deleted or recorded",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は自分の Composio の接続を切れる。接続は Composio で消され、alice の名で監査の記録に残る。bob の接続を頼むと 403 connection_not_authorized、alice になり代わって見ている管理者は 403 になる。alice の回の AI が、その回の札で alice の接続を頼むと 202 approval_required になる。この 3 つではどれも消されず、記録も残らない",
+    "requirement": "REQ-239",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-038"],
+    "settings": []
+  },
+  "PRM-2044": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice starts connecting an app with Composio under alice's own user id, with a way back to the settings page she named that carries her state, and it is recorded in the audit log under alice. A way back to another site or to /admin answers 400 invalid_return_url and nothing is asked of Composio; if Composio hands back a link on another site, the answer is 502 composio_authorization_failed and nothing is recorded",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、アプリをつなぐ手続きを、alice 本人の id で Composio に始められる。戻り先は、本人が指した設定の頁に本人の state を付けた番地になり、alice の名で監査の記録に残る。戻り先が別のサイトか /admin なら 400 invalid_return_url になり、Composio には何も頼まない。Composio が別のサイトのリンクを返したら 502 composio_authorization_failed になり、記録も残らない",
+    "requirement": "REQ-237",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-040"],
+    "settings": []
+  },
+  "PRM-2045": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, the return from Composio is confirmed with Composio under the user id of the person whose browser it is: when Composio confirms alice, she is sent to the chat she started from and the connection is recorded in the audit log under alice; when Composio refuses bob, he gets 400 verification_failed and the failure is recorded under bob. An administrator viewing as alice gets 403 browser_identity_required and nothing is asked of Composio",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、Composio からの戻りは、そのブラウザの本人の id で Composio に確かめる。Composio が alice を認めると、alice は始めた会話の頁へ送られ、つないだことが alice の名で監査の記録に残る。Composio が bob を断ると、bob は 400 verification_failed になり、失敗が bob の名で残る。alice になり代わって見ている管理者は 403 browser_identity_required になり、Composio には何も頼まない",
+    "requirement": "REQ-238",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-041"],
+    "settings": []
+  },
+  "PRM-2046": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice starts linking her Slack account through Composio under alice's own user id, with a way back to the settings page that carries her state; an administrator viewing as alice gets 403 link_unavailable and nothing is asked of Composio",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分の Slack のアカウントを Composio を通して結ぶ手続きを、alice 本人の id で始められ、戻り先は本人の state を付けた設定の頁になる。alice になり代わって見ている管理者は 403 link_unavailable になり、Composio には何も頼まない",
+    "requirement": "REQ-240",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-032"],
+    "settings": []
+  },
+  "PRM-2047": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, a Slack account whose linking alice started is linked to alice when she finishes it and Slack names this company's workspace. If bob finishes it, the answer is 400 invalid_link and nothing is asked of Composio; if Slack names another workspace, the answer is 409 wrong_workspace. Neither links the account to alice or to bob",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が結び始めた Slack のアカウントは、alice が終え、Slack が会社のワークスペースを答えたときに alice に結ばれる。bob が終えようとすると 400 invalid_link になり、Composio には何も頼まない。Slack が別のワークスペースを答えると 409 wrong_workspace になる。どちらも、alice にも bob にも結ばれない",
+    "requirement": "REQ-240",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-031"],
+    "settings": []
+  },
+  "PRM-2048": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, a reply alice types in a chat that came from Slack is posted through the Slack account linked to alice into that chat's own channel and thread, and recorded in the audit log under alice. A person who is not in the chat gets 404 not_found, an administrator viewing as alice gets 403 browser_identity_required, and bob, who is in the chat but has linked no Slack account, gets 409 slack_link_required; in these three cases nothing is sent or recorded",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、Slack から来た会話に alice が打った返事は、alice に結んだ Slack のアカウントで、その会話のチャンネルとスレッドに送られ、alice の名で監査の記録に残る。会話に居ない人は 404 not_found、alice になり代わって見ている管理者は 403 browser_identity_required、会話に居るが Slack のアカウントを結んでいない bob は 409 slack_link_required になり、この 3 つでは何も送られず、記録も残らない",
+    "requirement": "REQ-232",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-033"],
+    "settings": []
+  },
+  "PRM-2049": {
+    "name": "With the pass of a running turn, alice's AI runs an app's tool through alice's own connection, with the version and arguments it named, and the start and the end are recorded in the audit log under alice. Asking for bob's connection answers 403 connection_not_authorized, and a turn that ends while the connection is being looked up answers 403 inactive_run; in both cases the tool is not run and no start is recorded",
+    "ja": "動いている回の札を付けて頼むと、alice の AI は、alice 本人の接続で、名指した版と引数のアプリの道具を実行でき、始まりと終わりが alice の名で監査の記録に残る。bob の接続を頼むと 403 connection_not_authorized、接続を確かめている間に回が終わると 403 inactive_run になり、どちらも道具は実行されず、始まりの記録も残らない",
+    "requirement": "REQ-236",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-039"],
+    "settings": []
+  },
+  "PRM-2050": {
+    "name": "With the pass of a running turn, alice's AI sends a request to Gmail's own address through alice's own connection, gets Gmail's answer back, and the start and the end are recorded in the audit log under alice. Asking for bob's connection answers 403 connection_not_authorized, setting the Authorization header answers 400 invalid_request, and an address that is not a known app's answers 403 url_not_allowed; in these three cases nothing is sent on and no start is recorded",
+    "ja": "動いている回の札を付けて頼むと、alice の AI は、alice 本人の接続で Gmail の番地に頼みを送り、Gmail の答えを受け取れ、始まりと終わりが alice の名で監査の記録に残る。bob の接続を頼むと 403 connection_not_authorized、Authorization の見出しを自分で付けると 400 invalid_request、知っているアプリの物でない番地は 403 url_not_allowed になり、この 3 つでは何も送られず、始まりの記録も残らない",
+    "requirement": "REQ-362",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-518"],
+    "settings": []
+  },
+  "PRM-2051": {
+    "name": "With the pass of a running turn, alice's AI uploads a picture to X through alice's own X connection and gets its media id, and the upload is recorded in the audit log under alice. Asking for bob's X connection or for alice's Gmail connection answers 403 connection_not_authorized, and data that is not a picture answers 415 unsupported_media; in these three cases nothing is sent to X and no start is recorded",
+    "ja": "動いている回の札を付けて頼むと、alice の AI は、alice 本人の X の接続で画像を X に上げて、その画像の id を受け取れ、上げたことが alice の名で監査の記録に残る。bob の X の接続か alice の Gmail の接続を頼むと 403 connection_not_authorized、画像でない中身は 415 unsupported_media になり、この 3 つでは X に何も送られず、始まりの記録も残らない",
+    "requirement": "REQ-233",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-037"],
+    "settings": []
+  },
+  "PRM-2052": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice pauses, resumes and stops a worker of the swarm in her own chat, and a stopped worker answers 400 when she tries to resume it. bob, who cannot see the chat, gets 403 and the worker is not changed; and even alice gets 400 for starting a new worker this way or for stopping the chat's own AI",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分の会話の群れの子を、一時停止・再開・停止でき、停止した子を再開しようとすると 400 になる。その会話を見られない bob は 403 になり、子は変わらない。alice でも、この道で新しい子を起こすことと、会話そのものの AI を停止することは 400 になる",
+    "requirement": "REQ-142",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-262"],
+    "settings": []
+  },
+  "PRM-2053": {
+    "name": "With the pass of a running turn, the AI of the app's owner and the AI of a person the app is shared with read a published app's log; the AI of a person it is not shared with gets the same 404 not_found as for an app that does not exist",
+    "ja": "動いている回の札を付けて頼むと、公開アプリの記録は、アプリの持ち主の AI と、アプリを共有された人の AI が読める。共有されていない人の AI は、無いアプリを頼んだときと同じ 404 not_found になる",
+    "requirement": "REQ-120",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-085"],
+    "settings": []
+  },
+  "PRM-2054": {
+    "name": "With the pass of a running turn, the AI of the app's owner and the AI of a person the app is shared with read the page at the address they name in a published app; the AI of a person it is not shared with gets the same 404 not_found as for an app that does not exist",
+    "ja": "動いている回の札を付けて頼むと、公開アプリの、名指した番地の頁は、アプリの持ち主の AI と、アプリを共有された人の AI が読める。共有されていない人の AI は、無いアプリを頼んだときと同じ 404 not_found になる",
+    "requirement": "REQ-120",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-083"],
+    "settings": []
+  },
+  "PRM-2055": {
+    "name": "With the pass of a running turn, an administrator's AI retires alice's computer through the administrator's address for alice, and it is recorded in the audit log under the administrator. The AI of alice, who is not an administrator, gets 403 there, and naming alice's computer at the address for bob answers 400; in both cases the computer is not retired and nothing is recorded",
+    "ja": "動いている回の札を付けて頼むと、管理者の AI は、alice 用の管理の番地で alice の作業場をしまえ、管理者の名で監査の記録に残る。管理者でない alice の AI は、そこでは 403 になる。bob 用の番地で alice の作業場を名指すと 400 になる。どちらも作業場はしまわれず、記録も残らない",
+    "requirement": "REQ-92",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-473"],
+    "settings": []
+  },
+  "PRM-2056": {
+    "name": "With the pass of a running turn, an administrator's AI makes one of alice's computers her default through the administrator's address for alice, and it is recorded in the audit log under the administrator. The AI of alice, who is not an administrator, gets 403 there, and naming alice's computer at the address for bob answers 400; in both cases neither person's default changes and nothing is recorded",
+    "ja": "動いている回の札を付けて頼むと、管理者の AI は、alice 用の管理の番地で alice の作業場の 1 つを alice の既定にでき、管理者の名で監査の記録に残る。管理者でない alice の AI は、そこでは 403 になる。bob 用の番地で alice の作業場を名指すと 400 になる。どちらも 2 人の既定は変わらず、記録も残らない",
+    "requirement": "REQ-92",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-474"],
+    "settings": []
   }
 }
