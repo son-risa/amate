@@ -9,9 +9,10 @@ import { browserErrorConfig } from "../../plugins/chassis/src/browser-error-conf
 import { injectBranding, type OrgBranding } from "../../plugins/chassis/src/branding.ts";
 import { isDnsLabel } from "../../plugins/chassis/src/dns-label.ts";
 import { linkedFileId } from "../../plugins/chassis/src/file-link.ts";
-import { gzipAccepted, json, relayStream, sendBuffered } from "../../plugins/chassis/src/http.ts";
+import { gzipAccepted, relayStream, sendBuffered } from "../../plugins/chassis/src/http.ts";
 import { escapeHtml } from "../../plugins/chassis/src/html-escape.ts";
 import { readWebBundleLayout } from "../../cli/src/web-release.ts";
+import { sendJson } from "../api/http.ts";
 import type { Config } from "../config.ts";
 import { s3Client } from "../persistence/s3.ts";
 import { appHostLabel, appNameFromLabel } from "../tenants/app-handle.ts";
@@ -162,7 +163,7 @@ export function createWebShell(
     console.error(`[web] ${what} unavailable: ${errMessage(error)}`);
     reportFailure("web.release_unavailable", error);
     if (!res.headersSent)
-      json(res, 503, { error: "web_ui_unavailable", message: "The web UI release is unavailable." });
+      sendJson(res, 503, { error: "web_ui_unavailable", message: "The web UI release is unavailable." });
     else res.destroy();
   }
 
@@ -190,11 +191,11 @@ export function createWebShell(
     try {
       decoded = decodeURIComponent(urlPath);
     } catch {
-      return json(res, 400, { error: "bad_request" });
+      return sendJson(res, 400, { error: "bad_request" });
     }
     const rel = posix.normalize(decoded).replace(/^\/+/, "");
-    if (rel === ".." || rel.startsWith("../") || rel.includes("\\")) return json(res, 403, { error: "forbidden" });
-    if (rel.includes("\0")) return json(res, 404, { error: "not_found" });
+    if (rel === ".." || rel.startsWith("../") || rel.includes("\\")) return sendJson(res, 403, { error: "forbidden" });
+    if (rel.includes("\0")) return sendJson(res, 404, { error: "not_found" });
     if (!extname(rel) || rel === "index.html") return document(res, csp);
     let found: Awaited<ReturnType<WebReleases["file"]>>;
     try {
@@ -202,7 +203,7 @@ export function createWebShell(
     } catch (error) {
       return unavailable(res, rel, error);
     }
-    if (!found) return json(res, 404, { error: "not_found" });
+    if (!found) return sendJson(res, 404, { error: "not_found" });
     const headers = security({
       "content-type": CONTENT_TYPES[extname(rel)] ?? "application/octet-stream",
       "cache-control": rel.startsWith("assets/") ? "public, max-age=31536000, immutable" : "no-cache",
@@ -243,7 +244,7 @@ export function createWebShell(
     async serve(req, res, tenant) {
       const url = new URL(req.url ?? "/", "http://localhost");
       const path = url.pathname;
-      if (req.method !== "GET" || path.startsWith("/api/")) return json(res, 404, { error: "not found" });
+      if (req.method !== "GET" || path.startsWith("/api/")) return sendJson(res, 404, { error: "not_found" });
       if (path === "/manifest.webmanifest") return manifest(res);
       if (linkedFileId(path.split("/").slice(1), url.searchParams)) return document(res, csp, "file.html");
       if (tenant && appsDomain && (path === "/app-edit" || path === "/app-share")) {

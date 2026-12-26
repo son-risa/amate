@@ -226,7 +226,10 @@ test("the public front door hands every browser request to core in-process", asy
   assert.equal(crons.status, 200);
   assert.deepEqual(Object.keys((await crons.json()) as object).sort(), ["crons", "visible"]);
   const unknown = await read(`${publicWebUrl}/api/not-a-route`);
-  assert.deepEqual([unknown.status, await unknown.json()], [404, { error: "not found" }]);
+  assert.deepEqual(
+    [unknown.status, await unknown.json()],
+    [404, { error: "not_found", message: "Not found, or you don't have access to it." }],
+  );
   const sharePath = "/share/external/33333333-3333-4333-8333-333333333333";
   const [share, direct] = await Promise.all([
     fetch(`${publicWebUrl}${sharePath}`),
@@ -234,7 +237,10 @@ test("the public front door hands every browser request to core in-process", asy
   ]);
   assert.deepEqual([share.status, await share.text()], [direct.status, await direct.text()]);
   const asset = await fetch(`${publicWebUrl}/assets/app.js`);
-  assert.deepEqual([asset.status, await asset.json()], [404, { error: "not_found" }]);
+  assert.deepEqual(
+    [asset.status, await asset.json()],
+    [404, { error: "not_found", message: "Not found, or you don't have access to it." }],
+  );
   const internalShare = await fetch(`${publicWebUrl}/share/internal/33333333-3333-4333-8333-333333333333`);
   assert.equal(internalShare.status, 401);
   assert.equal((await read(`${publicWebUrl}/v1/sessions`)).status, 404);
