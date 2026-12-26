@@ -522,7 +522,7 @@ test("an app's log is read only by the AI of someone who can open the app", asyn
   const carol = await agentOf("carol");
   const hidden = await carol.send(...logs);
   refused(hidden, 404, "not_found");
-  assert.deepEqual((await carol.send("GET", "/apps/no-such-app/logs")).json, hidden.json);
+  assert.deepEqual(await carol.send("GET", "/apps/no-such-app/logs"), hidden);
 });
 
 test("an app's page is read only by the AI of someone who can open the app", async () => {
@@ -537,7 +537,7 @@ test("an app's page is read only by the AI of someone who can open the app", asy
   const carol = await agentOf("carol");
   const hidden = await carol.send(...page);
   refused(hidden, 404, "not_found");
-  assert.deepEqual((await carol.send("GET", "/apps/no-such-app/fetch?path=/today")).json, hidden.json);
+  assert.deepEqual(await carol.send("GET", "/apps/no-such-app/fetch?path=/today"), hidden);
 });
 
 const computers = async (person: string, scope: string, body: Json) =>
