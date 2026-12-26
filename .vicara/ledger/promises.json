@@ -14815,5 +14815,14 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1999": {
+    "name": "The name set in MODEL_GATEWAY_NAME becomes the name of the model gateway, without the spaces around it. When it is not set or is blank, the gateway has no name of its own",
+    "ja": "設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、モデルの門の名になる。設定が無いか空白だけのとき、門は自分の名を持たない",
+    "requirement": "REQ-431",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-684"]
   }
 }

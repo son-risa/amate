@@ -19384,5 +19384,15 @@
   "TST-4567": {
     "file": "test/payer-change-silence.test.ts",
     "promises": ["PRM-1998"]
+  },
+  "TST-4568": {
+    "file": "test/model-gateway-name.test.ts",
+    "name": "MODEL_GATEWAY_NAME names the gateway without its outer spaces, and a blank or missing one leaves it unnamed",
+    "runner": "core:model-gateway-name",
+    "promises": ["PRM-1999"]
+  },
+  "TST-4569": {
+    "file": "test/model-gateway-name.test.ts",
+    "promises": ["PRM-1999"]
   }
 }

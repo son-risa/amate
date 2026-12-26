@@ -58444,5 +58444,41 @@
     "aim": "one payer has no Japanese name",
     "why": "a Japanese reader sees English",
     "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "gateway-name-setting-unread",
+    "file": "src/config.ts",
+    "find": "  const name = env.MODEL_GATEWAY_NAME?.trim();",
+    "replace": "  const name = env.MODEL_GATEWAY_LABEL?.trim();",
+    "expect_red": ["TST-4568"],
+    "runner": "core:model-gateway-name",
+    "promise": "PRM-1999",
+    "aim": "the name is read from another setting",
+    "why": "the name the operator gave never shows",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "gateway-name-spaces-kept",
+    "file": "src/config.ts",
+    "find": "  const name = env.MODEL_GATEWAY_NAME?.trim();",
+    "replace": "  const name = env.MODEL_GATEWAY_NAME;",
+    "expect_red": ["TST-4568"],
+    "runner": "core:model-gateway-name",
+    "promise": "PRM-1999",
+    "aim": "the spaces around the name stay",
+    "why": "the list shows a name with stray spaces, or a blank one",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "gateway-name-blank-kept",
+    "file": "src/config.ts",
+    "find": "    ...(name ? { name } : {}),",
+    "replace": "    ...(name !== undefined ? { name } : {}),",
+    "expect_red": ["TST-4568"],
+    "runner": "core:model-gateway-name",
+    "promise": "PRM-1999",
+    "aim": "a blank name counts as a name",
+    "why": "the group in the model list has an empty heading",
+    "by": "hand, 2026-12-26"
   }
 ]
