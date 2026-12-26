@@ -19058,5 +19058,269 @@
     "name": "a long conversation's recall asks gbrain with the member's message, within gbrain's question limit",
     "runner": "core:gbrain-memory-provider",
     "promises": ["PRM-1955"]
+  },
+  "TST-4500": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "semantic recall selects an old match, respects budget, and leaves full grep independent",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1956"]
+  },
+  "TST-4501": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "weak matches are omitted; an oversized fact doesn't displace smaller matches",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1956", "PRM-1881"]
+  },
+  "TST-4502": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "empty/deleted notebooks and other scopes cannot return cached facts",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1957"]
+  },
+  "TST-4503": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "recall embeds the query while the notebook is still loading",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1958"]
+  },
+  "TST-4504": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "embedding outage falls back to whole bullets, without disabling grep or writes",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1959"]
+  },
+  "TST-4505": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "query failures fall back without rebuilding facts in recall",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1959"]
+  },
+  "TST-4506": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "recall query includes bounded dialogue, not tool payloads",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1960"]
+  },
+  "TST-4507": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "embedding client orders responses and normalizes vectors",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1961", "PRM-1962"]
+  },
+  "TST-4508": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "malformed responses and provider errors do not expose provider payloads",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1962", "PRM-1963"]
+  },
+  "TST-4509": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "without an embedding model, prompt recall takes the newest facts across notebooks within the cap",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1964"]
+  },
+  "TST-4510": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "moving the embedding gateway keeps the same model identity",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1965"]
+  },
+  "TST-4511": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "fallback reloads current disclosed facts after an edit races the index query",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1966"]
+  },
+  "TST-4512": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "recall drops index matches for facts changed after the notebook was loaded",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1966"]
+  },
+  "TST-4513": {
+    "file": "test/room-notes.test.ts",
+    "name": "memoryRecallQuery, default routes, static overlay, and structured vs opaque reads",
+    "runner": "core:room-notes",
+    "promises": ["PRM-1967", "PRM-1960"]
+  },
+  "TST-4514": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "the first fact in a notebook creates its nightly tidy cron near 3 AM",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1968"]
+  },
+  "TST-4515": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "a claim interrupted before its cron was switched on is finished on the next capture",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1969", "PRM-1970"]
+  },
+  "TST-4516": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "never overrides the owner's edits or recreates a deleted tidy cron",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1969"]
+  },
+  "TST-4517": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "captures that add facts ensure the notebook's tidy cron, including through disclosed views",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1971"]
+  },
+  "TST-4518": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "a scheduled fire runs the tidy only when the notebook changed since the last tidy",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1972"]
+  },
+  "TST-4519": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "a failed tidy does not count, and run-now always runs",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1972"]
+  },
+  "TST-4520": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "only the claimed tidy job's turns see the notebook alone, whatever its title or task says",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1973"]
+  },
+  "TST-4521": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "room-owned tidy skips external or invalidated rooms without counting as tidied, then runs once internal",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1974"]
+  },
+  "TST-4522": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects a daily (24h) everyMs interval, steering to {cron,timezone}",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1975"]
+  },
+  "TST-4523": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects a weekly everyMs interval",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1975"]
+  },
+  "TST-4524": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "allows an interval just under 24h",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1975"]
+  },
+  "TST-4525": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects recurring schedules faster than once a minute",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1976"]
+  },
+  "TST-4526": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "a bounded interval cannot silently become unbounded or end before its first slot",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1977"]
+  },
+  "TST-4527": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "allows a sub-day polling interval",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-102"]
+  },
+  "TST-4528": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "a calendar schedule with timezone is unaffected",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1979"]
+  },
+  "TST-4529": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects a one-shot firstFireAt in the past, naming the current clock",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4530": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "rejects a recurring schedule whose firstFireAt is in the past",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4531": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "a firstFireAt too far back for Date to format still gets the past-time error",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4532": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "defaults the clock to the real now when none is given",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4533": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "allows a future firstFireAt",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4534": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "the past-time check ignores schedules without firstFireAt",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1980"]
+  },
+  "TST-4535": {
+    "file": "test/cron-schedule-guardrails.test.ts",
+    "name": "allows a firstFireAt a few seconds ago so a stale-by-one-turn \"send now\" still works",
+    "runner": "core:cron-schedule-guardrails",
+    "promises": ["PRM-1981"]
+  },
+  "TST-4536": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "only schedules firing at most once a day on average are infrequent",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1982"]
+  },
+  "TST-4537": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "a daily cron firing exactly at its scheduled time still counts seven fires a week",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1982"]
+  },
+  "TST-4538": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "infrequent crons run on the chat default with fast mode off",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1983"]
+  },
+  "TST-4539": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "crons ignore the owner scope's chat settings",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1983", "PRM-1984"]
+  },
+  "TST-4540": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "frequent crons keep the org cron setting",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1984"]
+  },
+  "TST-4541": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "a pinned cron runtime wins in both tiers",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1985"]
+  },
+  "TST-4542": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "loops and cron-spawned subagents keep their purposes",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1986"]
+  },
+  "TST-4543": {
+    "file": "test/cron-runtime-tier.test.ts",
+    "name": "a session's stored runtime serves turns with no model, below requested and purpose runtimes",
+    "runner": "core:cron-runtime-tier",
+    "promises": ["PRM-1987"]
   }
 }

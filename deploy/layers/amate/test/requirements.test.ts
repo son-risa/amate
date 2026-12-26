@@ -434,6 +434,8 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "The fork's scheduler and loop service ask two more questions, who manages a shared place and whether the owner is still active, so the stand-ins answer them. No upstream line and no assertion changes",
   "test/tenant-background-loops.test.ts":
     "The fork's watcher service asks who manages a shared place, so the stand-in answers it. No upstream line and no assertion changes",
+  "test/memory-tidy.test.ts":
+    "The fork's scheduler asks who manages a shared place, so the stand-in answers it. No upstream line and no assertion changes",
 };
 
 function git(repo: string, args: string[], encoding: BufferEncoding = "utf8"): string {

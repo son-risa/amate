@@ -14464,5 +14464,284 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1956": {
+    "name": "When core looks up its own notes by meaning for a recall, an old note in the index that fits is recalled even when more than a hundred newer notes that do not fit stand after it. When none of the notes in the index fits, none of them is recalled, and the newest ones do not come in its place",
+    "ja": "本体のノートを意味で探して思い出すとき、索引に入っている合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。索引に入っている覚え書きの中に合う物が 1 つも無ければ、その中からは何も思い出さず、代わりに新しい物を出すこともしない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1957": {
+    "name": "Where core looks up its notes by meaning for a recall, a note that was recalled once and has then been deleted is not recalled again",
+    "ja": "本体が覚え書きを意味で探して思い出すとき、1 度思い出された覚え書きも、消された後は思い出されない",
+    "requirement": "REQ-90",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1958": {
+    "name": "For a recall by meaning, core sends the text it searches with to the embedding model while the notes are still being read, and does not wait for them first",
+    "ja": "意味で探して思い出すとき、本体は覚え書きを読み終えるのを待たず、読んでいる間に、探す文を埋め込みモデルへ送る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1959": {
+    "name": "When the embedding model or the lookup in the index fails during a recall, core recalls the newest notes instead, other than for the rooms recalled in someone's own direct chat, and the failure is reported. While the embedding model is down, notes can still be written down and searched by their words",
+    "ja": "思い出すときに埋め込みモデルや索引の問い合わせが失敗したら、本体は代わりに新しい覚え書きから思い出し（本人だけの会話で思い出す部屋の分を除く）、失敗は知らされる。埋め込みモデルが止まっている間も、覚え書きを書き留めることと、言葉で探すことはできる",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1960": {
+    "name": "The text that core searches its notes with for a turn is made of the message and of what people and AI said shortly before it. What a tool gave back is not in it, and a long message or a long earlier one is cut, so that the text stays under 4,100 characters",
+    "ja": "ある回に本体が覚え書きを探す文は、その回の便と、その少し前に人と AI が言ったことからできている。道具が返した中身は入らない。便や前の便が長ければ切り、文は 4,100 字より短い",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1961": {
+    "name": "When the embedding model answers in another order than it was asked in, core puts the answers back to the texts they belong to by the number each of them carries, and makes every vector one of length 1",
+    "ja": "埋め込みモデルの答えが、頼んだ順と違う順で返っても、本体は答えに付いた番号でそれぞれの文に合わせ直し、どのベクトルも長さ 1 にそろえる",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1962": {
+    "name": "Core refuses an answer of the embedding model that it cannot use: one with no vector for a text or with a wrong number on it, and a vector that is empty, is all zeros, holds something that is not a finite number, or has more than 16,000 numbers",
+    "ja": "本体は、使えない埋め込みモデルの答えを断る。断るのは、文に対するベクトルが無い答えと、付いた番号が違う答え、それに、空のベクトル、全部 0 のベクトル、有限の数でない物が混じったベクトル、数が 16,000 個を超えるベクトル",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1963": {
+    "name": "When the provider of the embedding model refuses a request, the message of the error that core raises does not hold the text the provider answered with",
+    "ja": "埋め込みモデルの提供元が求めを断ったとき、本体の出す誤りの文には、提供元が返した中身の文は入らない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1964": {
+    "name": "Without an embedding model, a recall takes the newest notes of each notebook first, other than of the rooms recalled in someone's own direct chat. Old notes that no longer fit in the space are left out",
+    "ja": "埋め込みモデルが無いとき、思い出しは、どのノートからも新しい覚え書きを先に取る（本人だけの会話で思い出す部屋の分を除く）。場所に入りきらない古い覚え書きは出ない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1965": {
+    "name": "When the address of the model gateway changes and the gateway's name for the embedding model stays the same, core takes the model for the same one as before",
+    "ja": "モデルの門（ゲートウェイ）の住所が変わっても、門の中での埋め込みモデルの名が同じなら、本体は前と同じモデルとして扱う",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1966": {
+    "name": "When a note is changed during a recall by meaning, before the index has answered, its old text is not recalled. When the lookup in the index fails, core reads the notes again, so that the new text comes. When the index answers for another version of a note than the one core has read, the note is left out",
+    "ja": "意味で探して思い出している間、索引が答える前に覚え書きが書き換えられたら、古い文は出ない。索引の問い合わせが失敗したときは、本体が覚え書きを読み直すので、新しい文が出る。本体が読んだ物と違う版の覚え書きを索引が答えたときは、その覚え書きは出さない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1967": {
+    "name": "To remind AI, in someone's own direct chat, of notes from the rooms this person is in, core looks only through the rooms whose recall is set to use core's own notebook, and leaves out those that are set for an outside memory service alone. When AI reads the notes of one of these rooms by name in that chat, they come only if core's own notebook is the one that keeps that room and recall from it is on",
+    "ja": "本人だけの会話で、本人が居る部屋の覚え書きを AI に思い出させるとき、本体が探すのは、思い出しに本体のノートを使う設定の部屋だけ。外の記憶サービスだけを使う設定の部屋は除く。その会話で AI がこうした部屋の 1 つを名指しして覚え書きを読むときは、その部屋を受け持つのが本体のノートで、そこからの思い出しが入っているときだけ出る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1968": {
+    "name": "For the notebook of a person and that of a channel, core makes one scheduled job that tidies the notes every night between 3 and 4 o'clock. A person's runs by the clock of the time zone that core has on record for that person's suggested activities when it makes the job, or by that of Los Angeles when it has none then. A person's job is owned by that person, and a channel's by the channel itself. For the notebook of a team none is made",
+    "ja": "本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの作業」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1969": {
+    "name": "Core does not undo what someone has done with the job that tidies a notebook: a changed time stays, a job that was switched off stays off, and a deleted one is not made again",
+    "ja": "ノートを片づける予定に人が手を入れたら、本体は元に戻さない。変えた時刻はそのまま残り、切った予定は切れたまま、消した予定は作り直さない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1970": {
+    "name": "When core was interrupted after it made the job that tidies a notebook and before it switched the job on, the job is switched on the next time core sees to it, and no second one is made",
+    "ja": "ノートを片づける予定を作った後、有効にする前に本体が途切れたときは、次に本体がその予定を用意するときに有効にする。2 つめは作らない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1971": {
+    "name": "Core sees to the job that tidies a notebook when notes are added to that notebook, also when they are added from a conversation in which only some notes may be shown. When nothing new was added, it does not",
+    "ja": "本体は、ノートに覚え書きが増えたときに、そのノートを片づける予定を用意する。見せてよい覚え書きが限られた会話から増えたときも同じ。新しく増えた物が無ければ用意しない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1972": {
+    "name": "The nightly tidying of a notebook runs only when a note was added or changed after the last tidying that went through. Otherwise the run is noted as silent and no turn of AI is started. A tidying that failed does not count as one that went through. When someone starts the job by hand, it runs although nothing has changed",
+    "ja": "夜の片づけは、最後にうまく終わった片づけの後に、覚え書きが増えたか変わったときだけ走る。そうでなければ、静かに終わった回として記録され、AI の回は始まらない。失敗した片づけは、うまく終わった物に数えない。人が手で始めたときは、何も変わっていなくても走る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1973": {
+    "name": "A turn is marked as one that works with the notebook alone when it is started by the very job that core made for tidying, also after someone has given that job another task. A job that merely has the same title and task is not marked so",
+    "ja": "本体が片づけのために作った、その予定から始まった回には、「ノートだけを扱う回」という印が付く。その予定の仕事の中身を人が書き換えた後も付く。題と仕事の中身が同じだけの別の予定には付かない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1974": {
+    "name": "The nightly tidying of a channel is refused as long as core cannot confirm from the channel's member list that everyone in it is from the organization, as in a channel shared with outside people. The job stays on, the refused run does not count as a tidying, and the job runs once core can confirm it",
+    "ja": "チャンネルに居るのが社内の人だけだと、本体が参加者の一覧から確かめられない間は、夜の片づけは断られる。外の人と共有しているチャンネルがその例。予定は有効なまま残り、断られた回は片づけたことに数えない。確かめられるようになれば走る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1975": {
+    "name": "A scheduled run that repeats at an interval of 24 hours or more is refused, and the answer points to a schedule by clock time instead. An interval just under 24 hours is taken",
+    "ja": "24 時間以上の間隔でくり返す定期実行は断られ、答えは、時刻で決める予定の方を示す。24 時間にわずかに足りない間隔は受け付ける",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1976": {
+    "name": "A scheduled run that a person or AI sets to repeat at an interval of less than a minute is refused",
+    "ja": "人や AI が、1 分より短い間隔でくり返すよう決めた定期実行は断られる",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1977": {
+    "name": "An end can be set only for a scheduled run that repeats at an interval. An end before the first run is refused. An end that is not given as a number is refused as well, and is not left out so that the run would go on without an end",
+    "ja": "終わりの時を決められるのは、間隔でくり返す定期実行だけ。最初の回より前の終わりは断られる。数で書かれていない終わりも断られ、終わりだけを外して、いつまでも続く予定にはしない",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1979": {
+    "name": "A scheduled run given as a clock time with a time zone keeps both as they were given, and its next run lies in the future",
+    "ja": "時刻と時間帯で決めた定期実行は、どちらも書いたとおりに残り、次の回は先の時になる",
+    "requirement": "REQ-69",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1980": {
+    "name": "When a person or AI sets a scheduled run whose first time is an hour or more in the past, it is refused, whether it runs once or repeats and however far back the time lies, and the answer names the time that it is now. A first time in the future is taken, and so is a schedule without a first time",
+    "ja": "人や AI が、最初の時が 1 時間以上前の定期実行を決めようとすると、1 度だけの物もくり返す物も、どれほど昔でも断られ、答えに今の時刻が出る。最初の時が先の物と、最初の時を書いていない物は受け付ける",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1981": {
+    "name": "A first time that is half a minute in the past is still taken, so that a run meant for right now is not refused",
+    "ja": "最初の時が 30 秒前なら、まだ受け付ける。今すぐのつもりの定期実行が断られないようにするため",
+    "requirement": "REQ-44",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1982": {
+    "name": "Core counts a scheduled run as a rare one when it runs once only, or when its clock times come at most seven times in the seven days that start with the run. One that repeats at an interval never counts as rare",
+    "ja": "本体が定期実行を「たまに動く物」と数えるのは、1 度だけの物と、その回から始まる 7 日間に、決めた時刻が 7 回までしか来ない物。間隔でくり返す物は、たまに動く物に数えない",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1983": {
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a rare scheduled run for which no model was chosen uses the model and the effort that the organization has set for conversations, with fast mode off. The setting for scheduled runs and what the owner chose for their own conversations do not count",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1984": {
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a scheduled run that is not a rare one and for which no model was chosen uses what the organization has set for scheduled runs, when it has set this, and not what the owner chose for their own conversations",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1985": {
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a model that can run and an effort, chosen for a scheduled run itself, come before the settings of the organization, whether the run is a rare one or not",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだ、動かせるモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1986": {
+    "name": "On the organization's AI account, and when neither a decision rule nor anyone who set up the work has chosen a model, the runs of a loop follow the setting for scheduled runs, however rare they are, and an AI that a scheduled run hands work to follows the setting for such helpers",
+    "ja": "組織の AI アカウントで動き、判定規則も仕事を決めた側もモデルを選んでいないとき、ループの回は、たまにしか動かなくても、定期実行のための設定に従い、定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1987": {
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a message in a conversation that names no model is answered with the model that the conversation has used, as long as the setting it was used under still stands and core knows the model. When core does not know it, the setting is used. A model named in the message comes before both",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルは、そのどちらよりも先に使われる",
+    "requirement": "REQ-27",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
