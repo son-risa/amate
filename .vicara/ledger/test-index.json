@@ -1,5 +1,5 @@
 {
-  "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie; for the CLI, the real command runs; for a screen, the product draws it. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: a file that was already tied to a promise when this list was made is found in tests.json, and a file that fits no single requirement is not listed.",
+  "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: a file that was already tied to a promise when this list was made is found in tests.json, and a file that fits no single requirement is not listed. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
   "_no_entrance_test": {
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The groups named next_ get tests through the entrance, and promises for them, first. The group named later waits: judged from what each one does, less is at stake.",
     "next_model_keys_and_registry": {
@@ -402,7 +402,7 @@
   },
   "plugins/web-ui/test/desktop-connections.test.ts": {
     "requirements": ["REQ-17"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/desktop-history.test.ts": {
     "requirements": ["REQ-157"],
