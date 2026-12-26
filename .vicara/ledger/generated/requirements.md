@@ -6021,15 +6021,15 @@
     - PRM-1531 コードを変えたのに約束がそのままの変更は、GitHub の自動の検査で赤になる。上流の commit を取り込む変更では、一覧に並べるだけにする。見る道具そのものが落ちたときは、どちらの変更でも赤になる（AMATE）—— 変異 3 本
       - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
       - 検査 TST-3769 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `code left behind its promise fails layer-gates, and is only listed when the change brings in upstream commits`
-    - PRM-1555 TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる（AMATE）—— 変異 2 本
+    - PRM-1555 GitHub の自動の検査は、TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、両方の数を出す。ここで足した分が上限を超えたら赤になり、上流から来た分には上限が無い。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる（AMATE）—— 変異 4 本
       - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
-      - 検査 TST-3879 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here`
-    - PRM-2012 push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる（AMATE）—— 変異 10 本
+      - 検査 TST-3879 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `tests added here without a promise or a reason fail layer-gates once they pass their cap, and those from upstream are only counted`
+    - PRM-2012 push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。ここで足した試験のうち、約束も理由も無い物が上限を超えたときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる（AMATE）—— 変異 9 本
       - 検査 TST-4590 `deploy/layers/amate/test/check-all.test.ts` `a generated list that is out of date is rewritten and fails the run until it is committed`
-      - 検査 TST-4591 `deploy/layers/amate/test/check-all.test.ts` `either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was`
+      - 検査 TST-4591 `deploy/layers/amate/test/check-all.test.ts` `a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was`
       - 検査 TST-4592 `deploy/layers/amate/test/check-all.test.ts` `a change that brings in upstream commits is not held to the rule that a promise follows its code`
       - 検査 TST-4593 `deploy/layers/amate/test/check-all.test.ts`
-      - 検査 TST-4594 `deploy/layers/amate/test/check-all.test.ts` `at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI`
+      - 検査 TST-4594 `deploy/layers/amate/test/check-all.test.ts` `at the mainline tip the host scope leaves the generated lists, the cap and the follow rule to CI`
   - **REQ-198 src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える**（AMATE）
     - 適用 → REQ-31 版の入れ替え（新しい版の AMATE を起こし、古い版から仕事を引き継ぐこと）と観測
     - PRM-1281 canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す試験の配備で、src が変わっていない版は、置き場 b の木に置き、入口を b に向け、a の木は古い版のまま残す（AMATE）—— 変異 2 本

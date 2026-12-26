@@ -43333,9 +43333,33 @@
     "expect_red": ["TST-3879"],
     "runner": "layer:ci-runs-layer-checks",
     "promise": "PRM-1555",
-    "aim": "only the tests added here are held to a cap",
-    "why": "new upstream tests arrive with neither a promise nor a reason, and CI is green",
+    "aim": "the count of upstream tests without a promise is not shown",
+    "why": "nobody sees how many upstream tests no promise names",
     "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "upstream-tests-capped-again",
+    "file": "deploy/layers/amate/six-lists/links/drift-upstream.json",
+    "find": "#tests-no-promise-names\"\n",
+    "replace": "#tests-no-promise-names\",\n  \"unboundMax\": { \"tests\": 0 }\n",
+    "expect_red": ["TST-3879"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1555",
+    "aim": "upstream tests are held to a cap",
+    "why": "every new upstream test, and every promise retired from one, turns the job red",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "unnamed-counts-not-shown",
+    "file": ".github/workflows/cicd.yml",
+    "find": "            head -n 1 \"$RUNNER_TEMP/$config.md\" >> \"$RUNNER_TEMP/$config.txt\" || true\n",
+    "replace": "",
+    "expect_red": ["TST-3879"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-1555",
+    "aim": "the counts are not shown",
+    "why": "a count without a cap leaves no trace",
+    "by": "hand, 2026-12-26"
   },
   {
     "id": "screen-release-any-duration",
@@ -56250,22 +56274,10 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "check-all-one-cap-only",
-    "file": "deploy/layers/amate/check-all.sh",
-    "find": "for config in drift drift-upstream; do",
-    "replace": "for config in drift; do",
-    "expect_red": ["TST-4591"],
-    "runner": "layer:check-all",
-    "promise": "PRM-2012",
-    "aim": "the cap on upstream tests is not applied",
-    "why": "CI turns red after the push",
-    "by": "hand, 2026-12-26"
-  },
-  {
     "id": "check-all-cap-ignored",
     "file": "deploy/layers/amate/check-all.sh",
-    "find": "\"$LOGS/$config.md\" || rc=1",
-    "replace": "\"$LOGS/$config.md\" || true",
+    "find": "--new-out \"$LOGS/drift.md\"",
+    "replace": "--new-out \"$LOGS/drift.md\" || true",
     "expect_red": ["TST-4591"],
     "runner": "layer:check-all",
     "promise": "PRM-2012",

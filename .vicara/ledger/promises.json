@@ -10855,8 +10855,8 @@
     "settings": []
   },
   "PRM-1555": {
-    "name": "CI's layer-gates job counts the tests that no promise names by their title, in every TypeScript and JavaScript test file, also one a promise names as a whole, those from upstream and those added here apart, and fails when either count passes its own cap, also when the change brings in upstream commits; a test given a reason in unbound.json is not counted, and a blank reason fails the job",
-    "ja": "TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、どちらかが自分の上限を超えたら、GitHub の自動の検査で赤になる。上流の commit を取り込む変更でも同じ。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる",
+    "name": "CI's layer-gates job counts the tests that no promise names by their title, in every TypeScript and JavaScript test file, also one a promise names as a whole, those from upstream and those added here apart, and shows both counts. It fails when the count of those added here passes its cap; the count from upstream has no cap. A test given a reason in unbound.json is not counted, and a blank reason fails the job",
+    "ja": "GitHub の自動の検査は、TypeScript と JavaScript の試験 file で、どの約束にも題名の無い試験を、file ごと約束に結んだ file の中も含めて、上流から来た分とここで足した分に分けて数え、両方の数を出す。ここで足した分が上限を超えたら赤になり、上流から来た分には上限が無い。unbound.json に理由を書いた試験は数えず、理由が空なら赤になる",
     "requirement": "REQ-37",
     "origin": "amate",
     "state": "current",
@@ -14961,8 +14961,8 @@
     "settings": []
   },
   "PRM-2012": {
-    "name": "Before a push, check-all.sh rewrites the generated lists and is red until what it rewrote is committed. It is red when more tests than a cap allows lack a promise. It is also red when changed code left its promise as it was, and only this last rule is dropped when the change brings in upstream commits. On the machine that swaps the running version, at the tip of the branch it takes, these checks are left to CI.",
-    "ja": "push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。約束の無い試験が上限を超えたときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる",
+    "name": "Before a push, check-all.sh rewrites the generated lists and is red until what it rewrote is committed. It is red when more of the tests added here than their cap allows have neither a promise nor a reason. It is also red when changed code left its promise as it was, and only this last rule is dropped when the change brings in upstream commits. On the machine that swaps the running version, at the tip of the branch it takes, these checks are left to CI.",
+    "ja": "push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。ここで足した試験のうち、約束も理由も無い物が上限を超えたときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる",
     "requirement": "REQ-37",
     "origin": "amate",
     "state": "current",

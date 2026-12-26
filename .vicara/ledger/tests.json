@@ -15318,7 +15318,7 @@
   },
   "TST-3879": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
-    "name": "tests left without a promise or a reason fail layer-gates once they pass their cap, whether they came from upstream or were added here",
+    "name": "tests added here without a promise or a reason fail layer-gates once they pass their cap, and those from upstream are only counted",
     "runner": "layer:ci-runs-layer-checks",
     "promises": ["PRM-1555"]
   },
@@ -18842,7 +18842,7 @@
   },
   "TST-4591": {
     "file": "deploy/layers/amate/test/check-all.test.ts",
-    "name": "either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was",
+    "name": "a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was",
     "runner": "layer:check-all",
     "promises": ["PRM-2012"]
   },
@@ -18858,7 +18858,7 @@
   },
   "TST-4594": {
     "file": "deploy/layers/amate/test/check-all.test.ts",
-    "name": "at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI",
+    "name": "at the mainline tip the host scope leaves the generated lists, the cap and the follow rule to CI",
     "runner": "layer:check-all",
     "promises": ["PRM-2012"]
   }
