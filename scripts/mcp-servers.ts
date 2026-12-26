@@ -12,7 +12,8 @@ const USAGE = `qm MCP server registry
        [--client-id <id> --client-secret-file <path|->]
   node scripts/mcp-servers.ts remove <id> --yes
 
-Registrations are read-only unless --writable is passed.
+A server can be marked read-only, which offers all its tools in read-only turns. This command
+never sets that mark; --writable takes it off a server that has it.
 Reads CORE_SIGNING_SECRET, CORE_API_URL and ADMIN_ACTOR from the environment, and
 PORTAL_IDENTITY_SECRET when the core signs portal identities with its own secret.
 Secrets are read from files or stdin so they stay out of the shell history and ps.`;
