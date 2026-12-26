@@ -19225,7 +19225,7 @@
     "file": "test/cron-schedule-guardrails.test.ts",
     "name": "allows a sub-day polling interval",
     "runner": "core:cron-schedule-guardrails",
-    "promises": ["PRM-1978"]
+    "promises": ["PRM-102"]
   },
   "TST-4528": {
     "file": "test/cron-schedule-guardrails.test.ts",

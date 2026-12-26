@@ -14,7 +14,7 @@
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
 - L1 REQ-42 AI と会話する: 区分 15、約束 149（上流 70、AMATE 79）
-- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 20（上流 16、AMATE 4）
+- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 19（上流 15、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 20（上流 5、AMATE 15）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 84（上流 77、AMATE 7）
@@ -598,17 +598,17 @@
   - PRM-1982 本体が定期実行を「たまに動く物」と数えるのは、1 度だけの物と、その回から始まる 7 日間に、決めた時刻が 7 回までしか来ない物。間隔でくり返す物は、たまに動く物に数えない（上流）—— 変異 5 本
     - 検査 TST-4536 `test/cron-runtime-tier.test.ts` `only schedules firing at most once a day on average are infrequent`
     - 検査 TST-4537 `test/cron-runtime-tier.test.ts` `a daily cron firing exactly at its scheduled time still counts seven fires a week`
-  - PRM-1983 モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 4 本
+  - PRM-1983 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 4 本
     - 検査 TST-4538 `test/cron-runtime-tier.test.ts` `infrequent crons run on the chat default with fast mode off`
     - 検査 TST-4539 `test/cron-runtime-tier.test.ts` `crons ignore the owner scope's chat settings`
-  - PRM-1984 たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 2 本
+  - PRM-1984 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない（上流）—— 変異 2 本
     - 検査 TST-4539 `test/cron-runtime-tier.test.ts` `crons ignore the owner scope's chat settings`
     - 検査 TST-4540 `test/cron-runtime-tier.test.ts` `frequent crons keep the org cron setting`
-  - PRM-1985 定期実行そのものに選んだモデル・考える深さ・高速モードは、たまに動く物でもそうでない物でも、組織の設定より先に使われる（上流）—— 変異 2 本
+  - PRM-1985 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる（上流）—— 変異 2 本
     - 検査 TST-4541 `test/cron-runtime-tier.test.ts` `a pinned cron runtime wins in both tiers`
   - PRM-1986 ループの回は、たまにしか動かなくても、定期実行のための設定に従う。定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う（上流）—— 変異 2 本
     - 検査 TST-4542 `test/cron-runtime-tier.test.ts` `loops and cron-spawned subagents keep their purposes`
-  - PRM-1987 会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルが一番先に使われる（上流）—— 変異 3 本
+  - PRM-1987 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルは、そのどちらよりも先に使われる（上流）—— 変異 3 本
     - 検査 TST-4543 `test/cron-runtime-tier.test.ts` `a session's stored runtime serves turns with no model, below requested and purpose runtimes`
   - **REQ-149 管理者は、OpenAI の Chat Completions と同じ形の口を持つ、OpenAI 以外の提供元（Gemini など）を足して使える**（AMATE）
     - PRM-344 管理者が OpenAI Chat Completions プロトコルで足した提供元のモデルには、その求めにも pi 実行時のモデル一覧にも store フィールドを送らず、組み込みの OpenAI 提供元と OpenAI Responses プロトコルで足した提供元には、引き続き store false を送る（AMATE）—— 変異 3 本
@@ -1412,8 +1412,6 @@
     - 検査 TST-4525 `test/cron-schedule-guardrails.test.ts` `rejects recurring schedules faster than once a minute`
   - PRM-1977 終わりの時を決められるのは、間隔でくり返す定期実行だけ。最初の回より前の終わりは断られる。数で書かれていない終わりも断られ、終わりだけを外して、いつまでも続く予定にはしない（上流）—— 変異 4 本
     - 検査 TST-4526 `test/cron-schedule-guardrails.test.ts` `a bounded interval cannot silently become unbounded or end before its first slot`
-  - PRM-1978 間隔でくり返す定期実行に最初の時が書かれていなければ、最初の回は、決めた時から間隔 1 つ分の後になる（上流）—— 変異 1 本
-    - 検査 TST-4527 `test/cron-schedule-guardrails.test.ts` `allows a sub-day polling interval`
   - PRM-1980 人や AI が、最初の時が 1 時間以上前の定期実行を決めようとすると、1 度だけの物もくり返す物も、どれほど昔でも断られ、答えに今の時刻が出る。最初の時が先の物と、最初の時を書いていない物は受け付ける（上流）—— 変異 8 本
     - 検査 TST-4529 `test/cron-schedule-guardrails.test.ts` `rejects a one-shot firstFireAt in the past, naming the current clock`
     - 検査 TST-4530 `test/cron-schedule-guardrails.test.ts` `rejects a recurring schedule whose firstFireAt is in the past`
@@ -4949,11 +4947,12 @@
 - **REQ-29 本番の運用**（AMATE、retired）
 - 掛かる業務の節: REQ-44 定期実行ときっかけ
   - **REQ-68 定期実行は、決めた時に 1 度だけ動き、止めた・しまったものは動かない**（上流）
-    - PRM-102 繰り返しの実行は、作った直後には動かず、間隔ごとに 1 度だけ動く。1 回きりの実行は 1 度動いたら二度と動かない（上流）—— 変異 1 本、升 GRD-4・GRD-7
+    - PRM-102 繰り返しの実行は、作った直後には動かず、間隔ごとに 1 度だけ動く。1 回きりの実行は 1 度動いたら二度と動かない（上流）—— 変異 2 本、升 GRD-4・GRD-7
       - 検査 TST-450 `test/cron-store.test.ts` `a recurring cron does NOT fire immediately — first fire is one interval out`
       - 検査 TST-451 `test/cron-store.test.ts` `a recurring cron fires once per interval after the last fire`
       - 検査 TST-452 `test/cron-store.test.ts` `a one-shot cron (no everyMs) fires once at firstFireAt and never again`
       - 検査 TST-453 `test/cron-scheduler.test.ts` `a one-shot cron is auto-disabled after it fires`
+      - 検査 TST-4527 `test/cron-schedule-guardrails.test.ts` `allows a sub-day polling interval`
     - PRM-103 止めた・しまった定期実行は、時が来ても動かない。動いた記録の書き込みが、同時に止めた操作を消さない（上流）—— 変異 1 本、升 GRD-7
       - 検査 TST-454 `test/cron-store.test.ts` `a disabled cron is never due`
       - 検査 TST-455 `test/cron-store.test.ts` `an archived cron is disabled and never due until re-enabled`

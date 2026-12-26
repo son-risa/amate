@@ -14663,15 +14663,6 @@
     "operations": [],
     "settings": []
   },
-  "PRM-1978": {
-    "name": "When a scheduled run repeats at an interval and no first time is given, it runs for the first time one interval after it was set",
-    "ja": "間隔でくり返す定期実行に最初の時が書かれていなければ、最初の回は、決めた時から間隔 1 つ分の後になる",
-    "requirement": "REQ-44",
-    "origin": "upstream",
-    "state": "current",
-    "operations": [],
-    "settings": []
-  },
   "PRM-1979": {
     "name": "A scheduled run given as a clock time with a time zone keeps both as they were given, and its next run lies in the future",
     "ja": "時刻と時間帯で決めた定期実行は、どちらも書いたとおりに残り、次の回は先の時になる",
@@ -14709,8 +14700,8 @@
     "settings": []
   },
   "PRM-1983": {
-    "name": "A rare scheduled run for which no model was chosen uses the model and the effort that the organization has set for conversations, with fast mode off. The setting for scheduled runs and what the owner chose for their own conversations do not count",
-    "ja": "モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない",
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a rare scheduled run for which no model was chosen uses the model and the effort that the organization has set for conversations, with fast mode off. The setting for scheduled runs and what the owner chose for their own conversations do not count",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない",
     "requirement": "REQ-27",
     "origin": "upstream",
     "state": "current",
@@ -14718,8 +14709,8 @@
     "settings": []
   },
   "PRM-1984": {
-    "name": "A scheduled run that is not a rare one and for which no model was chosen uses what the organization has set for scheduled runs, when it has set this, and not what the owner chose for their own conversations",
-    "ja": "たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない",
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a scheduled run that is not a rare one and for which no model was chosen uses what the organization has set for scheduled runs, when it has set this, and not what the owner chose for their own conversations",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、たまに動く物に当たらず、モデルも選んでいない定期実行は、組織が定期実行のための設定を決めていればそれを使い、持ち主が自分の会話のために選んだ物は使わない",
     "requirement": "REQ-27",
     "origin": "upstream",
     "state": "current",
@@ -14727,8 +14718,8 @@
     "settings": []
   },
   "PRM-1985": {
-    "name": "A model, effort and fast mode chosen for a scheduled run itself come before the settings of the organization, whether the run is a rare one or not",
-    "ja": "定期実行そのものに選んだモデル・考える深さ・高速モードは、たまに動く物でもそうでない物でも、組織の設定より先に使われる",
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a model and an effort chosen for a scheduled run itself come before the settings of the organization, whether the run is a rare one or not",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる",
     "requirement": "REQ-27",
     "origin": "upstream",
     "state": "current",
@@ -14745,8 +14736,8 @@
     "settings": []
   },
   "PRM-1987": {
-    "name": "In a conversation, a message that names no model is answered with the model that the conversation has used, as long as the setting it was used under still stands and core knows the model. When core does not know it, the setting is used. A model named in the message comes first",
-    "ja": "会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルが一番先に使われる",
+    "name": "On the organization's AI account, and unless a decision rule chooses the model, a message in a conversation that names no model is answered with the model that the conversation has used, as long as the setting it was used under still stands and core knows the model. When core does not know it, the setting is used. A model named in the message comes before both",
+    "ja": "組織の AI アカウントで動き、判定規則がモデルを選ばないとき、会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルは、そのどちらよりも先に使われる",
     "requirement": "REQ-27",
     "origin": "upstream",
     "state": "current",

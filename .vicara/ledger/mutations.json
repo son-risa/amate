@@ -57864,7 +57864,7 @@
     "replace": "now : now)",
     "expect_red": ["TST-4527"],
     "runner": "core:cron-schedule-guardrails",
-    "promise": "PRM-1978",
+    "promise": "PRM-102",
     "aim": "the first run comes at once",
     "why": "a run fires when it is set and not one interval later",
     "by": "hand, 2026-12-26"
