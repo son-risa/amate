@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { ENV, Fixture, driver, runDriver, span, withFixture, type Gate } from "./fixture.ts";
 
 const SPELLINGS = [
@@ -780,4 +780,88 @@ test("every layer table row has the column count its header declares, because a 
     [],
     "an unescaped | inside a cell opens a new column, so the text after it renders under the wrong heading and the cells past it shift. Write it as \\|.",
   );
+});
+
+const GENERATED_LISTS = [
+  ".vicara/ledger/generated/requirements.md",
+  "deploy/layers/amate/six-lists/links/routes.txt",
+  "deploy/layers/amate/docs/generated/details.md",
+] as const;
+
+function bookkeepingDriver(f: Fixture): string {
+  const lists = "deploy/layers/amate/six-lists/links";
+  const writes = (list: string) =>
+    `import { mkdirSync, writeFileSync } from "node:fs";\nmkdirSync("${dirname(list)}", { recursive: true });\nwriteFileSync("${list}", "new\\n");\n`;
+  f.write(
+    "deploy/layers/amate/requirements.ts",
+    `if (process.argv.includes("--write")) await import("./written.ts");\n`,
+  );
+  f.write("deploy/layers/amate/written.ts", writes(GENERATED_LISTS[0]));
+  f.write(`${lists}/build.ts`, writes(GENERATED_LISTS[1]));
+  f.write("deploy/layers/amate/docs/build.ts", writes(GENERATED_LISTS[2]));
+  f.write(`${lists}/drift-input.ts`, "");
+  f.write(
+    ".generated/req-tools/drift.ts",
+    'const args = process.argv.join(" ");\nconsole.log(args);\nif (process.env.RED && args.includes(process.env.RED)) process.exit(1);\n',
+  );
+  f.write(".gitignore", "node_modules\n.generated\n");
+  for (const list of GENERATED_LISTS) f.write(list, "new\n");
+  f.commit("the lists and what the tools say about them");
+  f.git("update-ref", "refs/remotes/origin/main", "HEAD");
+  return driver(f, "run generated ", "shopt -s nullglob", 'exit "$fail"');
+}
+
+test("at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f);
+    f.git("update-ref", "refs/remotes/origin/production", "HEAD");
+    const r = runHostScope(f, path);
+    for (const row of ["generated", "unnamed-caps", "follow"])
+      assert.match(r.out, new RegExp(`^ *${row} +ok, but covered by CI`, "m"));
+  });
+});
+
+test("a generated list that is out of date is rewritten and fails the run until it is committed", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f);
+    assert.match(runDriver(f, path).out, /generated +ok$/m);
+    for (const list of GENERATED_LISTS) f.write(list, "old\n");
+    f.commit("the lists left behind");
+    const stale = runDriver(f, path);
+    assert.equal(stale.code, 1, stale.out);
+    for (const list of GENERATED_LISTS) assert.ok(stale.out.includes(` M ${list}`), `${list}: ${stale.out}`);
+    assert.equal(runDriver(f, path).code, 1, "rewritten but not committed is still not what a push sends");
+    f.commit("the rewritten lists");
+    assert.equal(runDriver(f, path).code, 0);
+  });
+});
+
+test("either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f);
+    assert.equal(runDriver(f, path).code, 0);
+    for (const [red, row] of [
+      ["drift.json", "unnamed-caps"],
+      ["drift-upstream.json", "unnamed-caps"],
+      ["--pr", "follow"],
+    ] as const) {
+      const r = runDriverWith(f, path, { RED: red });
+      assert.equal(r.code, 1, `${red}: ${r.out}`);
+      assert.match(r.out, new RegExp(`${row} +FAILED`));
+    }
+  });
+});
+
+test("a change that brings in upstream commits is not held to the rule that a promise follows its code", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f);
+    f.git("switch", "-q", "upstream/main");
+    f.write("src/upstream.ts", "export const u = 1;\n");
+    f.commit("an upstream change");
+    f.git("switch", "-q", "main");
+    f.git("merge", "-q", "--no-ff", "-m", "take in upstream", "refs/heads/upstream/main");
+    const r = runDriverWith(f, path, { RED: "--pr" });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /follow +ok, but this change brings in upstream commits/);
+  });
 });

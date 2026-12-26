@@ -19570,5 +19570,33 @@
   "TST-4589": {
     "file": "test/gmail-mime.test.ts",
     "promises": ["PRM-2011"]
+  },
+  "TST-4590": {
+    "file": "deploy/layers/amate/test/check-all.test.ts",
+    "name": "a generated list that is out of date is rewritten and fails the run until it is committed",
+    "runner": "layer:check-all",
+    "promises": ["PRM-2012"]
+  },
+  "TST-4591": {
+    "file": "deploy/layers/amate/test/check-all.test.ts",
+    "name": "either cap on tests without a promise fails the run, and so does changed code whose promise stayed as it was",
+    "runner": "layer:check-all",
+    "promises": ["PRM-2012"]
+  },
+  "TST-4592": {
+    "file": "deploy/layers/amate/test/check-all.test.ts",
+    "name": "a change that brings in upstream commits is not held to the rule that a promise follows its code",
+    "runner": "layer:check-all",
+    "promises": ["PRM-2012"]
+  },
+  "TST-4593": {
+    "file": "deploy/layers/amate/test/check-all.test.ts",
+    "promises": ["PRM-2012"]
+  },
+  "TST-4594": {
+    "file": "deploy/layers/amate/test/check-all.test.ts",
+    "name": "at the mainline tip the host scope leaves the generated lists, the caps and the follow rule to CI",
+    "runner": "layer:check-all",
+    "promises": ["PRM-2012"]
   }
 }
