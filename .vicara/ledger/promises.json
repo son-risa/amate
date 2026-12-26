@@ -15104,5 +15104,131 @@
     "state": "current",
     "operations": ["A-275"],
     "settings": []
+  },
+  "PRM-2028": {
+    "name": "Through the server's own address for partner chat events, a message signed with the shared secret answers 200 and is stored once as a message of its chat; the same message signed with another secret, or signed with the shared secret 301 seconds ago, answers 401 unauthorized and is not stored",
+    "ja": "パートナーチャットの出来事を受ける本体の番地に、共有の秘密で署名した発言を送ると 200 になり、その会話の発言として 1 件入る。別の秘密で署名した発言と、共有の秘密で 301 秒前に署名した発言は 401 unauthorized になり、入らない",
+    "requirement": "REQ-363",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-522"],
+    "settings": []
+  },
+  "PRM-2029": {
+    "name": "Through the server's own address for Ando events, a message sent with the bound workspace's sender key answers 200 and is stored as a message of its conversation; the same event with another key, or naming a workspace that is not bound, answers 401 unauthorized and nothing is stored",
+    "ja": "Ando の出来事を受ける本体の番地に、結んだワークスペースの送り手の鍵で発言を送ると 200 になり、その会話の発言として入る。別の鍵の出来事と、結んでいないワークスペースを名乗る出来事は 401 unauthorized になり、何も入らない",
+    "requirement": "REQ-422",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-617"],
+    "settings": []
+  },
+  "PRM-2030": {
+    "name": "Through the server's own address for Teams activities, an activity signed with Microsoft's key for the bound bot and for the service address it names passes the checks and answers 200 (the one tried is of a conversation type AMATE does not read, and is answered as ignored); one signed with another key, for another bot, or for another service address answers 401 unauthorized, and one from a Microsoft tenant that is not bound answers 404 unknown_account",
+    "ja": "Teams の出来事を受ける本体の番地に、結んだ bot あてで、名指した相手先の住所あてに Microsoft の鍵で署名した出来事を送ると、確かめを通って 200 になる（試したのは AMATE が読まない種類の会話の物で、読まなかったと答える）。別の鍵の署名、別の bot あて、別の相手先の住所あては 401 unauthorized、結んでいない Microsoft の組織からの物は 404 unknown_account になる",
+    "requirement": "REQ-421",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-618"],
+    "settings": []
+  },
+  "PRM-2031": {
+    "name": "An event sent to a loop's webhook signed with that source's secret answers 202, and sending the same event again answers 202 and leaves one delivery stored; signed with another loop's secret it answers 401 and stores nothing; once the loop's owner has switched the source off, the event signed with the right secret answers 404",
+    "ja": "ループの webhook に、その取り込み元の秘密で署名した出来事を送ると 202 になり、同じ出来事をもう 1 度送っても 202 で、入っている届けは 1 件のまま。別のループの秘密で署名すると 401 になり、何も入らない。ループの持ち主が取り込み元を切った後は、正しい秘密の署名でも 404 になる",
+    "requirement": "REQ-71",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-152"],
+    "settings": []
+  },
+  "PRM-2032": {
+    "name": "On a deployment with Gmail push configured, a notice signed with Google's key for the configured audience and service account stores one delivery for the Gmail source that watches the address it names; one signed with another key, for another audience or by another service account answers 401 and stores nothing, and one for another mailbox answers 202 and stores nothing for that source",
+    "ja": "Gmail の知らせを受ける設定のある配備では、決めた受け手と service account の、Google の鍵で署名した知らせは、名指した住所を見張る Gmail の取り込み元に届けを 1 件入れる。別の鍵の署名、別の受け手あて、別の service account の物は 401 になり何も入らず、別の受信箱の知らせは 202 になるが、その取り込み元には何も入らない",
+    "requirement": "REQ-45",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-536"],
+    "settings": []
+  },
+  "PRM-2033": {
+    "name": "On a server with a managed Slack relay token, POST /v1/slack/managed/installation with that token connects the workspace, answering 202 while no receiver for it runs, and a later installation for another workspace answers 409 installation_conflict and leaves the first connected; DELETE with that token and the connected installId disconnects it. Either request with another token answers 401 unauthorized and changes nothing, and connecting and disconnecting are each recorded in the audit log under slack-installation-service",
+    "ja": "管理された Slack の中継の鍵のあるサーバーでは、その鍵を付けた POST /v1/slack/managed/installation はワークスペースをつなぎ、受け手がまだ動いていなければ 202 になる。後から来た別のワークスペースの入れ込みは 409 installation_conflict になり、先の物がつながったまま残る。その鍵とつないだ installId を付けた DELETE は外す。どちらも別の鍵なら 401 unauthorized になり何も変わらない。つないだことと外したことは、slack-installation-service の名で監査の記録に残る",
+    "requirement": "REQ-405",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-305", "A-306"],
+    "settings": []
+  },
+  "PRM-2034": {
+    "name": "On a server with a managed Slack relay token, an event posted to /v1/slack/managed/events with that token and the connected installId answers 200 and reaches the running Slack app; with another token it answers 401 unauthorized, with an earlier installId 409 installation_mismatch, and neither reaches the app",
+    "ja": "管理された Slack の中継の鍵のあるサーバーでは、その鍵と、つないである installId を付けて /v1/slack/managed/events に送った出来事は 200 になり、動いている Slack のアプリに届く。別の鍵なら 401 unauthorized、前の installId なら 409 installation_mismatch になり、どちらもアプリに届かない",
+    "requirement": "REQ-405",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-304"],
+    "settings": []
+  },
+  "PRM-2035": {
+    "name": "The return from Slack's consent page attaches a persona's Slack app when it carries the state issued when that app was created, and sends the browser to the persona's page as connected; with a made-up state for that persona it sends the browser to the same page not connected and attaches nothing, and the right state a second time does not connect again",
+    "ja": "Slack の同意の頁からの戻りは、そのアプリを作ったときに出した state を持っていれば、ペルソナに Slack のアプリを付け、ペルソナの頁へ、つながったと伝えて送る。作り話の state なら、同じ頁へ、つながったとは伝えずに送り、何も付けない。正しい state も 2 度目はつなぎ直さない",
+    "requirement": "REQ-403",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-560"],
+    "settings": []
+  },
+  "PRM-2036": {
+    "name": "At the address of one persona's Slack app, an event signed with that app's signing secret answers 200 and reaches that app; signed with another persona's signing secret, or with the right secret 301 seconds ago, it answers 401 invalid_signature and does not reach the app",
+    "ja": "あるペルソナの Slack のアプリの番地では、そのアプリの署名の秘密で署名した出来事は 200 になり、そのアプリに届く。別のペルソナの署名の秘密の物と、正しい秘密で 301 秒前に署名した物は 401 invalid_signature になり、アプリに届かない",
+    "requirement": "REQ-102",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-551"],
+    "settings": []
+  },
+  "PRM-2037": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, alice starts a ChatGPT sign-in and gets a code to approve; asking for the result answers pending and connects nothing until OpenAI says it is approved, and then connects the account to alice and not to bob. Starting or finishing it with bob's name in the body answers 403 forbidden",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は ChatGPT のサインインを始めて、認めるための番号を受け取る。OpenAI が認めたと答えるまでは、結果を聞くと pending になり何もつながらず、認めた後は alice につながり、bob にはつながらない。本文に bob の名を書いて始めたり終えたりしようとすると 403 forbidden になる",
+    "requirement": "REQ-218",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-349", "A-350"],
+    "settings": []
+  },
+  "PRM-2038": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, bob finishes a Claude sign-in with the code Anthropic accepts and the account is connected to bob and not to alice; a code Anthropic refuses answers 502 oauth_complete_failed and connects nothing, and finishing it with alice's name in the body answers 403 forbidden",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、bob は、Anthropic が受け入れる番号で Claude のサインインを終えられ、契約は bob につながり、alice にはつながらない。Anthropic が断る番号は 502 oauth_complete_failed になり何もつながらず、本文に alice の名を書いて終えようとすると 403 forbidden になる",
+    "requirement": "REQ-218",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-352"],
+    "settings": []
+  },
+  "PRM-2039": {
+    "name": "With a signed-in cookie on the web UI's /api addresses, carol saves a Claude API key that Anthropic accepts and it is connected to carol and not to alice; a key Anthropic refuses answers 400 invalid_api_key and is not saved, and saving one with alice's name in the body answers 403 forbidden",
+    "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、carol は、Anthropic が受け入れる Claude の API の鍵を保存でき、鍵は carol に付き、alice には付かない。Anthropic が断る鍵は 400 invalid_api_key になり保存されず、本文に alice の名を書いて保存しようとすると 403 forbidden になる",
+    "requirement": "REQ-254",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-354"],
+    "settings": []
+  },
+  "PRM-2040": {
+    "name": "On a deployment with an OpenAI key, alice's dictation sends the recording to OpenAI with a safety identifier made from alice's own name and records it in the audit log under alice; an administrator viewing as alice gets 404 dictation_disabled, nothing is sent to OpenAI and nothing is recorded",
+    "ja": "OpenAI の鍵のある配備では、alice の音声入力は、alice 本人の名から作った識別の印を付けて録音を OpenAI に送り、alice の名で監査の記録に残る。alice になり代わって見ている管理者は 404 dictation_disabled になり、OpenAI には何も送られず、記録も残らない",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-458"],
+    "settings": []
+  },
+  "PRM-2041": {
+    "name": "On a deployment with an OpenAI key, alice's live voice session is opened at OpenAI with a safety identifier made from alice's own name and recorded in the audit log under alice; an administrator viewing as alice gets 404 voice_disabled, nothing is sent to OpenAI and nothing is recorded",
+    "ja": "OpenAI の鍵のある配備では、alice の声の会話は、alice 本人の名から作った識別の印を付けて OpenAI に開かれ、alice の名で監査の記録に残る。alice になり代わって見ている管理者は 404 voice_disabled になり、OpenAI には何も送られず、記録も残らない",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-456"],
+    "settings": []
   }
 }
