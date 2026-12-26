@@ -19058,5 +19058,137 @@
     "name": "a long conversation's recall asks gbrain with the member's message, within gbrain's question limit",
     "runner": "core:gbrain-memory-provider",
     "promises": ["PRM-1955"]
+  },
+  "TST-4500": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "semantic recall selects an old match, respects budget, and leaves full grep independent",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1956"]
+  },
+  "TST-4501": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "weak matches are omitted; an oversized fact doesn't displace smaller matches",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1956", "PRM-1881"]
+  },
+  "TST-4502": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "empty/deleted notebooks and other scopes cannot return cached facts",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1957"]
+  },
+  "TST-4503": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "recall embeds the query while the notebook is still loading",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1958"]
+  },
+  "TST-4504": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "embedding outage falls back to whole bullets, without disabling grep or writes",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1959"]
+  },
+  "TST-4505": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "query failures fall back without rebuilding facts in recall",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1959"]
+  },
+  "TST-4506": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "recall query includes bounded dialogue, not tool payloads",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1960"]
+  },
+  "TST-4507": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "embedding client orders responses and normalizes vectors",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1961", "PRM-1962"]
+  },
+  "TST-4508": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "malformed responses and provider errors do not expose provider payloads",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1962", "PRM-1963"]
+  },
+  "TST-4509": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "without an embedding model, prompt recall takes the newest facts across notebooks within the cap",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1964"]
+  },
+  "TST-4510": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "moving the embedding gateway keeps the same model identity",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1965"]
+  },
+  "TST-4511": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "fallback reloads current disclosed facts after an edit races the index query",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1966"]
+  },
+  "TST-4512": {
+    "file": "test/semantic-memory.test.ts",
+    "name": "recall drops index matches for facts changed after the notebook was loaded",
+    "runner": "core:semantic-memory",
+    "promises": ["PRM-1966"]
+  },
+  "TST-4513": {
+    "file": "test/room-notes.test.ts",
+    "name": "memoryRecallQuery, default routes, static overlay, and structured vs opaque reads",
+    "runner": "core:room-notes",
+    "promises": ["PRM-1967", "PRM-1960"]
+  },
+  "TST-4514": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "the first fact in a notebook creates its nightly tidy cron near 3 AM",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1968"]
+  },
+  "TST-4515": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "a claim interrupted before its cron was switched on is finished on the next capture",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1969", "PRM-1970"]
+  },
+  "TST-4516": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "never overrides the owner's edits or recreates a deleted tidy cron",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1969"]
+  },
+  "TST-4517": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "captures that add facts ensure the notebook's tidy cron, including through disclosed views",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1971"]
+  },
+  "TST-4518": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "a scheduled fire runs the tidy only when the notebook changed since the last tidy",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1972"]
+  },
+  "TST-4519": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "a failed tidy does not count, and run-now always runs",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1972"]
+  },
+  "TST-4520": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "only the claimed tidy job's turns see the notebook alone, whatever its title or task says",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1973"]
+  },
+  "TST-4521": {
+    "file": "test/memory-tidy.test.ts",
+    "name": "room-owned tidy skips external or invalidated rooms without counting as tidied, then runs once internal",
+    "runner": "core:memory-tidy",
+    "promises": ["PRM-1974"]
   }
 }

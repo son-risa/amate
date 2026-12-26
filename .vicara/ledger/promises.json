@@ -14464,5 +14464,176 @@
     "state": "current",
     "operations": [],
     "settings": []
+  },
+  "PRM-1956": {
+    "name": "When core looks up its own notes by meaning for a recall, an old note that fits is recalled even when more than a hundred newer notes that do not fit stand after it. When no note fits, none is recalled, and the newest ones do not come in its place",
+    "ja": "本体のノートを意味で探して思い出すとき、合う覚え書きは、合わない新しい覚え書きが 100 件より多く後ろに並んでいても思い出される。合う覚え書きが 1 つも無ければ何も思い出さず、代わりに新しい物を出すこともしない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1957": {
+    "name": "A note that was recalled once and has then been deleted is not recalled again, also where core looks up notes by meaning",
+    "ja": "1 度思い出された覚え書きも、消された後は思い出されない。本体が覚え書きを意味で探すときも同じ",
+    "requirement": "REQ-90",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1958": {
+    "name": "For a recall by meaning, core sends the text it searches with to the embedding model while the notes are still being read, and does not wait for them first",
+    "ja": "意味で探して思い出すとき、本体は覚え書きを読み終えるのを待たず、読んでいる間に、探す文を埋め込みモデルへ送る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1959": {
+    "name": "When the embedding model or the lookup in the index fails during a recall, core recalls the newest notes instead, and the failure is reported. While the embedding model is down, notes can still be written down and searched by their words",
+    "ja": "思い出すときに埋め込みモデルや索引の問い合わせが失敗したら、本体は代わりに新しい覚え書きから思い出し、失敗は知らされる。埋め込みモデルが止まっている間も、覚え書きを書き留めることと、言葉で探すことはできる",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1960": {
+    "name": "The text that core searches its notes with for a turn is made of the message and of what the person and AI said shortly before it. What a tool gave back is not in it, and a long message or a long earlier one is cut, so that the text stays under 4,100 characters",
+    "ja": "ある回に本体が覚え書きを探す文は、その回の便と、その少し前に本人と AI が言ったことからできている。道具が返した中身は入らない。便や前の便が長ければ切り、文は 4,100 字より短い",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1961": {
+    "name": "When the embedding model answers in another order than it was asked in, core puts the answers back to the texts they belong to by the number each of them carries, and makes every vector one of length 1",
+    "ja": "埋め込みモデルの答えが、頼んだ順と違う順で返っても、本体は答えに付いた番号でそれぞれの文に合わせ直し、どのベクトルも長さ 1 にそろえる",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1962": {
+    "name": "Core refuses an answer of the embedding model that it cannot use: one with no vector for a text or with a wrong number on it, and a vector that is empty, is all zeros, holds something that is not a finite number, or has more than 16,000 numbers",
+    "ja": "本体は、使えない埋め込みモデルの答えを断る。断るのは、文に対するベクトルが無い答えと、付いた番号が違う答え、それに、空のベクトル、全部 0 のベクトル、有限の数でない物が混じったベクトル、数が 16,000 個を超えるベクトル",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1963": {
+    "name": "When the provider of the embedding model refuses a request, the message of the error that core raises does not hold the text the provider answered with",
+    "ja": "埋め込みモデルの提供元が求めを断ったとき、本体の出す誤りの文には、提供元が返した中身の文は入らない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1964": {
+    "name": "Without an embedding model, a recall takes the newest notes of each notebook first. Old notes that no longer fit in the space are left out",
+    "ja": "埋め込みモデルが無いとき、思い出しは、どのノートからも新しい覚え書きを先に取る。場所に入りきらない古い覚え書きは出ない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1965": {
+    "name": "When the address of the model gateway changes and the gateway's name for the embedding model stays the same, core takes the model for the same one as before",
+    "ja": "モデルの門（ゲートウェイ）の住所が変わっても、門の中での埋め込みモデルの名が同じなら、本体は前と同じモデルとして扱う",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1966": {
+    "name": "When a note is changed while a recall by meaning is at work, its old text is not recalled. When the lookup in the index fails, core reads the notes again, so that the new text comes. When the index answers for another version of a note than the one core has read, the note is left out",
+    "ja": "意味で探して思い出している間に覚え書きが書き換えられたら、古い文は出ない。索引の問い合わせが失敗したときは、本体が覚え書きを読み直すので、新しい文が出る。本体が読んだ物と違う版の覚え書きを索引が答えたときは、その覚え書きは出さない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1967": {
+    "name": "To remind AI of notes from rooms, core looks only through the rooms whose recall is set to use core's own notebook, and leaves out those that are set for an outside memory service alone. When the notes of one room are read by name, they come only if core's own notebook is the one that keeps that room and recall from it is on",
+    "ja": "部屋の覚え書きを AI に思い出させるとき、本体が探すのは、思い出しに本体のノートを使う設定の部屋だけ。外の記憶サービスだけを使う設定の部屋は除く。1 つの部屋の覚え書きを名指しで読むときは、その部屋を受け持つのが本体のノートで、そこからの思い出しが入っているときだけ出る",
+    "requirement": "REQ-88",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1968": {
+    "name": "For the notebook of a person and that of a channel, core makes one scheduled job that tidies the notes every night between 3 and 4 o'clock. A person's runs by the clock of that person's time zone, or by that of Los Angeles when core does not know it. A person's job is owned by that person, and a channel's by the channel itself. For the notebook of a team none is made",
+    "ja": "本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は本人の時間帯で動き、時間帯が分からなければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1969": {
+    "name": "Core does not undo what someone has done with the job that tidies a notebook: a changed time stays, a job that was switched off stays off, and a deleted one is not made again",
+    "ja": "ノートを片づける予定に人が手を入れたら、本体は元に戻さない。変えた時刻はそのまま残り、切った予定は切れたまま、消した予定は作り直さない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1970": {
+    "name": "When core was interrupted after it made the job that tidies a notebook and before it switched the job on, the job is switched on the next time core sees to it, and no second one is made",
+    "ja": "ノートを片づける予定を作った後、有効にする前に本体が途切れたときは、次に本体がその予定を用意するときに有効にする。2 つめは作らない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1971": {
+    "name": "Core sees to the job that tidies a notebook when notes are added to that notebook, also when they are added from a conversation in which only some notes may be shown. When nothing new was added, it does not",
+    "ja": "本体は、ノートに覚え書きが増えたときに、そのノートを片づける予定を用意する。見せてよい覚え書きが限られた会話から増えたときも同じ。新しく増えた物が無ければ用意しない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1972": {
+    "name": "The nightly tidying of a notebook runs only when a note was added or changed after the last tidying that went through. Otherwise the run is noted as silent and no turn of AI is started. A tidying that failed does not count as one that went through. When someone starts the job by hand, it runs although nothing has changed",
+    "ja": "夜の片づけは、最後にうまく終わった片づけの後に、覚え書きが増えたか変わったときだけ走る。そうでなければ、静かに終わった回として記録され、AI の回は始まらない。失敗した片づけは、うまく終わった物に数えない。人が手で始めたときは、何も変わっていなくても走る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1973": {
+    "name": "A turn is marked as one that works with the notebook alone when it is started by the very job that core made for tidying, also after someone has given that job another task. A job that merely has the same title and task is not marked so",
+    "ja": "「ノートだけを扱う回」という印が付くのは、本体が片づけのために作った、その予定から始まった回だけ。その予定の仕事の中身を人が書き換えた後も付く。題と仕事の中身が同じだけの別の予定には付かない",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
+  },
+  "PRM-1974": {
+    "name": "The nightly tidying of a channel is refused as long as core cannot confirm from the channel's member list that everyone in it is from the organization, as in a channel shared with outside people. The job stays on, the refused run does not count as a tidying, and the job runs once core can confirm it",
+    "ja": "チャンネルに居るのが社内の人だけだと、本体が参加者の一覧から確かめられない間は、夜の片づけは断られる。外の人と共有しているチャンネルがその例。予定は有効なまま残り、断られた回は片づけたことに数えない。確かめられるようになれば走る",
+    "requirement": "REQ-48",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": []
   }
 }
