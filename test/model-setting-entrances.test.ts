@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { createServer } from "../src/api/server.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../src/auth/capability-token.ts";
+import { resolveModel } from "../src/model/pi-models.ts";
 import { personalScope } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
@@ -35,6 +36,7 @@ const built = stopAtEnd(
     {
       modelCredentialFetch,
       modelVerificationProbe: async (model) => {
+        assert.deepEqual(await registered(model.id), []);
         probed.push(model.id);
       },
     },
@@ -168,9 +170,11 @@ test("an admin removes an added model provider and its key from the web screen, 
   answered(await admin("PUT", "/custom-providers/old", gateway("https://old.example.com/v1", "old-key")), 200);
   answered(await mallory("DELETE", "/custom-providers/old"), 403, "forbidden");
   assert.deepEqual(await savedGateway("old"), ["https://old.example.com/v1"]);
+  assert.ok(resolveModel("custom/old/house-large"));
   answered(await admin("DELETE", "/custom-providers/old"), 200);
   assert.deepEqual(await savedGateway("old"), []);
   assert.equal(await built.customProviders.resolveKey("old"), null);
+  assert.equal(resolveModel("custom/old/house-large"), undefined);
 });
 
 test("a model definition is saved from the web screen only for an admin who agrees to the paid check", async () => {

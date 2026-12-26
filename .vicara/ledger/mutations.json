@@ -58816,5 +58816,29 @@
     "aim": "the models already offered disappear",
     "why": "Everyone would lose the models they had chosen.",
     "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "screen-custom-provider-model-stays-after-delete",
+    "file": "src/api/routes/admin/custom-providers.ts",
+    "find": "  const removed = await ctx.deps.customProviders.delete(id, authorized.id);\n  if (!removed) return sendJson(ctx.res, 404, { error: \"not_found\" });\n  await ctx.deps.refreshCustomProviders();\n",
+    "replace": "  const removed = await ctx.deps.customProviders.delete(id, authorized.id);\n  if (!removed) return sendJson(ctx.res, 404, { error: \"not_found\" });\n",
+    "expect_red": ["TST-4646"],
+    "runner": "core:model-setting-entrances",
+    "promise": "PRM-2060",
+    "aim": "the removed provider's model can still be used",
+    "why": "People would keep sending prompts to an address the admin removed.",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "screen-model-definition-saved-before-the-check",
+    "file": "src/model/model-overlay-store.ts",
+    "find": "        await context.probe(AbortSignal.timeout(15_000));\n        return await write(async () => {\n          try {\n            validateModelOverlay(spec);\n          } catch {\n            throw new ModelVerificationError(\n              \"configuration_conflict\",\n              \"The model ID or template changed during verification. Reload and try again.\",\n            );\n          }\n          if (JSON.stringify(await backing.get(spec.id)) !== previous)\n",
+    "replace": "        await backing.put(spec.id, { spec, disabled: false, updatedAt: Date.now(), updatedBy });\n        const early = JSON.stringify(await backing.get(spec.id));\n        await context.probe(AbortSignal.timeout(15_000));\n        return await write(async () => {\n          try {\n            validateModelOverlay(spec);\n          } catch {\n            throw new ModelVerificationError(\n              \"configuration_conflict\",\n              \"The model ID or template changed during verification. Reload and try again.\",\n            );\n          }\n          if (JSON.stringify(await backing.get(spec.id)) !== early)\n",
+    "expect_red": ["TST-4647"],
+    "runner": "core:model-setting-entrances",
+    "promise": "PRM-2061",
+    "aim": "the definition is saved before the provider answers",
+    "why": "A model the provider refuses would already be in the organization's list.",
+    "by": "hand, 2026-12-27"
   }
 ]

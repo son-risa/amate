@@ -4882,7 +4882,7 @@
     - PRM-2059 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、モデルの提供元を宛先と鍵を付けて足せ、答えにその鍵は出ない。管理者でない mallory や、動いている回の札を持つ管理者自身の AI が、その提供元を別の宛先と別の鍵に替えようとすると 403 forbidden になり、その宛先には何も送られず、はじめの宛先と鍵が残る（AMATE）—— 変異 3 本、升 GRD-5
       - 検査 TST-4642 `test/model-setting-entrances.test.ts`
       - 検査 TST-4645 `test/model-setting-entrances.test.ts` `an admin adds a model provider from the web screen, and a non-admin or the admin's agent cannot send it elsewhere`
-    - PRM-2060 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、管理者が足したモデルの提供元を外せ、そのあとは提供元も鍵も使えない。管理者でない mallory は 403 forbidden になり、提供元は残る（AMATE）—— 変異 2 本、升 GRD-5
+    - PRM-2060 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、管理者が足したモデルの提供元を外せ、そのあとは提供元も鍵も使えない。管理者でない mallory は 403 forbidden になり、提供元は残る（AMATE）—— 変異 3 本、升 GRD-5
       - 検査 TST-4642 `test/model-setting-entrances.test.ts`
       - 検査 TST-4646 `test/model-setting-entrances.test.ts` `an admin removes an added model provider and its key from the web screen, and a non-admin does not`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
@@ -5385,7 +5385,7 @@
     - PRM-1870 管理者が 1 つの組織に足したモデルは、その組織で選べるモデルの一覧にだけ出る。どの組織にも結ばれていない仕事からは見つからず、足したり外したりしても、別の組織のモデルが変わったことにはならない（上流）—— 変異 2 本、升 GRD-8
       - 検査 TST-4380 `test/tenant-caches.test.ts` `a tenant's custom providers neither bump another tenant's version nor resolve deployment-wide`
       - 検査 TST-4381 `test/tenant-caches.test.ts` `each tenant's model catalog lists only its own custom models`
-    - PRM-2061 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者のモデルの定義は、お金のかかる確かめに同意した頼みのときだけ、提供元で確かめてから保存される。同意が無いと 400 verification_consent_required、管理者でない mallory は同意を付けても 403 forbidden になり、どちらも確かめは行われず、何も保存されない（AMATE）—— 変異 2 本、升 GRD-8
+    - PRM-2061 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者のモデルの定義は、お金のかかる確かめに同意した頼みのときだけ、提供元で確かめてから保存される。同意が無いと 400 verification_consent_required、管理者でない mallory は同意を付けても 403 forbidden になり、どちらも確かめは行われず、何も保存されない（AMATE）—— 変異 3 本、升 GRD-8
       - 検査 TST-4642 `test/model-setting-entrances.test.ts`
       - 検査 TST-4647 `test/model-setting-entrances.test.ts` `a model definition is saved from the web screen only for an admin who agrees to the paid check`
     - PRM-2064 Web の画面の /api の番地に、サインインの印を付けて頼むと、AMATE がはじめから知っているモデルは、組織の管理者が頼んで、提供元でのお金のかかる確かめに同意すると、画面で選べるモデルに、前からある物の後に足される。同意が無いと 400 bad_request、管理者でない mallory は同意を付けても 403 forbidden になり、どちらも確かめは行われず、選べるモデルは変わらない（AMATE）—— 変異 3 本、升 GRD-8
