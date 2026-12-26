@@ -1,5 +1,5 @@
 {
-  "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: a file that was already tied to a promise when this list was made is found in tests.json, and a file that fits no single requirement is not listed. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
+  "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: a file that was already tied to a promise when this list was made is found in tests.json, and a file that fits no single requirement is not listed. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
   "_no_entrance_test": {
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The groups named next_ get tests through the entrance, and promises for them, first. The group named later waits: judged from what each one does, less is at stake.",
     "next_model_keys_and_registry": {
@@ -270,7 +270,7 @@
   },
   "plugins/web-ui/test/always-steer.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/ambient-policy-save-scope.test.ts": {
     "requirements": ["REQ-249"],
@@ -286,11 +286,11 @@
   },
   "plugins/web-ui/test/app-edit-runtime.test.ts": {
     "requirements": ["REQ-151"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/app-page.test.ts": {
     "requirements": ["REQ-22"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/app-shell-reload.test.ts": {
     "requirements": ["REQ-22"],
@@ -302,7 +302,7 @@
   },
   "plugins/web-ui/test/approval-handoff.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/bot-drop.test.ts": {
     "requirements": ["REQ-390"],
@@ -310,7 +310,7 @@
   },
   "plugins/web-ui/test/bot-first.test.ts": {
     "requirements": ["REQ-42", "REQ-390"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/bot-route.test.ts": {
     "requirements": ["REQ-42"],
@@ -322,7 +322,7 @@
   },
   "plugins/web-ui/test/chat-prefs-settings.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/chat-surface-transcript.test.ts": {
     "requirements": ["REQ-42"],
@@ -334,11 +334,11 @@
   },
   "plugins/web-ui/test/completed-run-recovery-ui.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/composer-picker.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/composer-stopping.test.ts": {
     "requirements": ["REQ-42"],
@@ -394,7 +394,7 @@
   },
   "plugins/web-ui/test/crons-page.test.ts": {
     "requirements": ["REQ-44"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/deep-link-boot.test.ts": {
     "requirements": ["REQ-157"],
@@ -506,7 +506,7 @@
   },
   "plugins/web-ui/test/inbox-filter.test.ts": {
     "requirements": ["REQ-45"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/inbox-followup-draft.test.ts": {
     "requirements": ["REQ-45"],
@@ -518,11 +518,11 @@
   },
   "plugins/web-ui/test/inbox-sent-navigation.test.ts": {
     "requirements": ["REQ-45"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/inbox-upload-draft.test.ts": {
     "requirements": ["REQ-45"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/keychain-page.test.ts": {
     "requirements": ["REQ-50"],
@@ -562,11 +562,11 @@
   },
   "plugins/web-ui/test/new-chat-placement.test.ts": {
     "requirements": ["REQ-157"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/new-session-title.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/next-prompt.test.ts": {
     "requirements": ["REQ-42"],
@@ -586,11 +586,11 @@
   },
   "plugins/web-ui/test/pending-steer-chip.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/personas-page.test.ts": {
     "requirements": ["REQ-338"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/pinned-markdown.test.ts": {
     "requirements": ["REQ-152"],
@@ -602,7 +602,7 @@
   },
   "plugins/web-ui/test/post-reply-recovery.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/project-speaker-avatars.test.ts": {
     "requirements": ["REQ-188"],
@@ -634,7 +634,7 @@
   },
   "plugins/web-ui/test/runtime-config-views.test.ts": {
     "requirements": ["REQ-151"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/session-open-approvals.test.ts": {
     "requirements": ["REQ-42"],
@@ -642,7 +642,7 @@
   },
   "plugins/web-ui/test/shared-chat-senders.test.ts": {
     "requirements": ["REQ-188"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/side-chat-dismiss.test.ts": {
     "requirements": ["REQ-42"],
@@ -678,11 +678,11 @@
   },
   "plugins/web-ui/test/side-chat.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/sidebar-surface-default.test.ts": {
     "requirements": ["REQ-157"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/sidebar-window.test.ts": {
     "requirements": ["REQ-157"],
@@ -690,7 +690,7 @@
   },
   "plugins/web-ui/test/single-view-navigation.test.ts": {
     "requirements": ["REQ-157"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/skill-page.test.ts": {
     "requirements": ["REQ-47"],
@@ -802,7 +802,7 @@
   },
   "plugins/web-ui/test/suggested-activities-ui.test.ts": {
     "requirements": ["REQ-150"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/suggested-activity-dismissal.test.ts": {
     "requirements": ["REQ-150"],
@@ -810,7 +810,7 @@
   },
   "plugins/web-ui/test/swarm-approvals.test.ts": {
     "requirements": ["REQ-228"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/swarm-live-view.test.ts": {
     "requirements": ["REQ-157"],
@@ -830,7 +830,7 @@
   },
   "plugins/web-ui/test/work-rows.test.ts": {
     "requirements": ["REQ-42"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/admin-paging-params.test.ts": {
     "requirements": ["REQ-53"],
@@ -994,7 +994,7 @@
   },
   "test/shared-chat-trigger-auth.test.ts": {
     "requirements": ["REQ-72", "REQ-77", "REQ-148"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/skills-seed.test.ts": {
     "requirements": ["REQ-55", "REQ-129"],
