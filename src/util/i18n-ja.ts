@@ -436,8 +436,6 @@ export const ja: Record<string, string> = {
     "この操作には本人の権限が必要です。本人に操作を頼んでください。",
   "Background work can't be controlled on this server. Try again later.":
     "このサーバではバックグラウンドの作業を操作できません。しばらくしてから、もう一度お試しください。",
-  "The list position is invalid. Reload the list from the start.":
-    "一覧の位置が正しくありません。一覧を最初から読み込み直してください。",
   "The request isn't in the expected form. Reload the page and try again.":
     "要求の形が正しくありません。ページを読み込み直してから、もう一度お試しください。",
   "That app name is invalid. Choose an app from the list.":
@@ -525,7 +523,6 @@ export const ja: Record<string, string> = {
     "ここではこのモデルに対応していません。別のモデルを選んでください。",
   "This file can't be shown because it isn't an HTML page.":
     "このファイルは HTML のページではないため、表示できません。",
-  "This isn't available on this server.": "このサーバでは使えません。",
   "This isn't set up on this deployment. Ask an administrator.":
     "この環境では設定されていません。管理者に問い合わせてください。",
   "This conversation is a regular chat and can't become an off-the-record chat.":
