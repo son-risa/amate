@@ -5369,6 +5369,9 @@
     - PRM-1998 モデルの費用を払う所について、会話の最初の回、前の回と同じ所が払うとき、モデルの門の名だけが変わったときは、AI に知らせない（AMATE）—— 変異 3 本、升 GRD-8
       - 検査 TST-4566 `test/payer-change-silence.test.ts` `the AI hears nothing about who pays on a first turn, on the same payer, or on a renamed gateway`
       - 検査 TST-4567 `test/payer-change-silence.test.ts`
+    - PRM-1999 設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、モデルの門の名になる。設定が無いか空白だけのとき、門は自分の名を持たない（AMATE）—— 変異 3 本、升 GRD-8
+      - 検査 TST-4568 `test/model-gateway-name.test.ts` `MODEL_GATEWAY_NAME names the gateway without its outer spaces, and a blank or missing one leaves it unnamed`
+      - 検査 TST-4569 `test/model-gateway-name.test.ts`
 
 ## 升 GRD-9 に移した要件
 

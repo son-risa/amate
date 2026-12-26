@@ -682,6 +682,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 開発用のサインインの省略を入れているとき、サインインの頁からのサインインは、開発用の人の番号と来た所の住所を付けて、省略した物として監査の記録へ送られる | `plugins/portal/test/local-auth-bypass.test.ts` | bypass-sign-in-unlabelled |
 | 日本語で読む人には、モデルを選ぶ一覧の、費用を払う所の名が日本語で出る。名を付けていない共用の門と、Anthropic・OpenAI・OpenRouter の API キー、Claude・ChatGPT の購読の、会社の物と個人の物がそうなる | `plugins/web-ui/test/model-payer-ja.test.ts` | payer-name-untranslated, payer-translation-missing |
 | モデルの費用を払う所について、会話の最初の回、前の回と同じ所が払うとき、モデルの門の名だけが変わったときは、AI に知らせない | `test/payer-change-silence.test.ts` | payer-gateway-rename-told, payer-same-told, payer-first-turn-told |
+| 設定 MODEL_GATEWAY_NAME に書いた名が、前後の空白を除いて、モデルの門の名になる。設定が無いか空白だけのとき、門は自分の名を持たない | `test/model-gateway-name.test.ts` | gateway-name-setting-unread, gateway-name-spaces-kept, gateway-name-blank-kept |
 
 ## Tests no promise names
 
