@@ -19039,7 +19039,7 @@
   },
   "TST-4610": {
     "file": "test/signed-in-actions.test.ts",
-    "name": "an internal link opens for a signed-in colleague only, and an external link opens without a person",
+    "name": "an internal link opens for the signed-in colleague it is opened as, and an external link opens without a person",
     "runner": "core:signed-in-actions",
     "promises": ["PRM-2027"]
   }

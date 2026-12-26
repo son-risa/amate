@@ -3198,9 +3198,9 @@
     - PRM-2026 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話の、社外向けの共有を作れ、残る写しには alice・その会話・社外向けが記される。会話に参加していない mallory は 404 not_found になる（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4609 `test/signed-in-actions.test.ts` `a person makes a link to a copy of their own chat from the web screen, and another person does not`
-    - PRM-2027 alice が自分だけの Web の会話から作った共有で、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人が bob なら alice の最初の発言を返し、見る人が無ければ 403 forbidden になる。社内向けの印を /v1/public-shares で使うと 404 not_found になる。社外向けの印は /v1/public-shares で、見る人が無くても alice の最初の発言を返す（AMATE）—— 変異 3 本、升 GRD-1
+    - PRM-2027 portal が署名した身元を求めるサーバーで、alice が自分だけの Web の会話から作った共有に、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人を bob とした求めに、署名された身元が bob なら alice の最初の発言を返し、mallory なら 403 forbidden を返す。見る人も身元も無ければ 401 unauthorized になる。社内向けの印を /v1/public-shares で使うと 404 not_found になり、社外向けの印は、そこで見る人も身元も無しに alice の最初の発言を返す（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
-      - 検査 TST-4610 `test/signed-in-actions.test.ts` `an internal link opens for a signed-in colleague only, and an external link opens without a person`
+      - 検査 TST-4610 `test/signed-in-actions.test.ts` `an internal link opens for the signed-in colleague it is opened as, and an external link opens without a person`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-82 受信箱は、入った本人のものだけが開き、項目はそのループを扱える人にだけ見える**（上流）
     - PRM-133 受信箱の route は、ブラウザでサインインした本人の受信箱のループだけを開き、頼みの中に別の人の名乗り（principalId）があれば 403 で断り、別の人のループを選ぶ頼みは 403、別の人のループの同期の定期実行を作る頼みは 404 で断る（上流）—— 変異 1 本、升 GRD-1・GRD-2

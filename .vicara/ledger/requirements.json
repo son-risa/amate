@@ -2694,7 +2694,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "src/api/routes/loops.ts の loadAdministrable・canAdministerLoop と、src/api/routes/loop-ingress.ts の events。出力を決める・許しを与える・外すは、試験が別の人で呼ばないので入れていない。読む・直す・消す・一覧・止めるの約束は、fork のパッチが上流の行を書き換えた test/loop-routes.test.ts が持つので AMATE の約束。出来事を入れる約束は上流の試験 test/loop-ingress.test.ts が持つ。操作の一覧の A-176（POST /v1/loops/:id/fire）は loadAdministrable を通り、PRM-988 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、扱えない人のブラウザの求めを 403 で断り、fire も監査もしないことを確かめる。"
+    "note": "src/api/routes/loops.ts の loadAdministrable・canAdministerLoop と、src/api/routes/loop-ingress.ts の events。許しを与える・外す・出力を差し戻すで別の人を断ることは、REQ-84 の PRM-2016・2017・2020 が持つ。読む・直す・消す・一覧・止めるの約束は、fork のパッチが上流の行を書き換えた test/loop-routes.test.ts が持つので AMATE の約束。出来事を入れる約束は上流の試験 test/loop-ingress.test.ts が持つ。操作の一覧の A-176（POST /v1/loops/:id/fire）は loadAdministrable を通り、PRM-988 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、扱えない人のブラウザの求めを 403 で断り、fire も監査もしないことを確かめる。"
   },
   "REQ-261": {
     "name": "会話の塊（blob）は、その塊に当てた印か署名した求めでだけ読める",
@@ -3211,7 +3211,7 @@
     ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 cca4ad07e までの取り込みで上流が足した（e722b418e・7004e6317）。プロジェクトを引退させた代わりの、人を加えて共有する会話。操作の一覧の A-597〜A-599。src/sessions/session-participants.ts・src/sessions/shared-chat.ts。道を叩く試験は test/ に無く、約束は上流の試験 test/shared-chat.test.ts が app の removeSessionParticipant を直に呼んで持つ。人を加える側は REQ-409 の PRM-1192・1193 が持つ。GET（A-597）は試験が無い。約束の origin は amate。"
+    "note": "上流 cca4ad07e までの取り込みで上流が足した（e722b418e・7004e6317）。プロジェクトを引退させた代わりの、人を加えて共有する会話。操作の一覧の A-597〜A-599。src/sessions/session-participants.ts・src/sessions/shared-chat.ts。外す約束は、上流の試験 test/shared-chat.test.ts が app の removeSessionParticipant を直に呼んで持ち、Web の画面の番地から外す道は PRM-2025 が持つ。人を加える側は REQ-409 の PRM-1192・1193 が持つ。GET（A-597）は PRM-1400 が持つ。約束の origin は amate。"
   },
   "REQ-390": {
     "name": "会話を Bot・チーム・人の範囲に留め、留めた会話を一覧で見る",
@@ -3380,7 +3380,7 @@
     "parent": "REQ-42",
     "origin": "amate",
     "state": "current",
-    "note": "操作の一覧の A-267・A-539・A-538・A-598。src/api/app-sessions.ts の forkSession・suggestNextPrompt・resumeSessionGoal と src/api/app-participants.ts の addSessionParticipants。約束の多くは試験が app を直に呼んで確かめ、経路の答え（404・409）への写しは試験が見ないので約束にしていない。GET /v1/sessions/:id/participants（A-597）は試験が無いので約束が無い。"
+    "note": "操作の一覧の A-267・A-539・A-538・A-598。src/api/app-sessions.ts の forkSession・suggestNextPrompt・resumeSessionGoal と src/api/app-participants.ts の addSessionParticipants。約束の多くは試験が app を直に呼んで確かめる。経路の答え（404・409）への写しは、人を加える道（A-598）では PRM-2024 が持つ。GET /v1/sessions/:id/participants（A-597）は REQ-389 の PRM-1400 が持つ。"
   },
   "REQ-410": {
     "name": "AI の印で会話を捨てるのは、人の権限を持つ印の人の個人の会話を、その人が承認したときだけ",

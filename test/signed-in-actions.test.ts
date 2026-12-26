@@ -2,6 +2,7 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
+import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../src/auth/capability-token.ts";
 import { personalScope, scopeId } from "../src/types.ts";
@@ -12,15 +13,23 @@ import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
 
 const SECRET = "signed-in-actions-secret".repeat(3);
+const CAPABILITY_SECRET = "signed-in-actions-agent".repeat(3);
+const IDENTITY_SECRET = "signed-in-actions-person".repeat(3);
 const CHANNEL = scopeId("channel", "C1");
-const config = testConfig({ signingSecret: SECRET, capabilitySecret: SECRET, publicWebUrl: "https://qm.test" });
+const config = testConfig({
+  signingSecret: SECRET,
+  capabilitySecret: CAPABILITY_SECRET,
+  publicWebUrl: "https://qm.test",
+});
 const built = stopAtEnd(buildApp(config));
 const server = createServer(built.app, {
   ...testCore(built),
   ...browserSessionDeps,
   runs: liveRunStore(built.runs),
-  capabilitySecret: SECRET,
+  capabilitySecret: CAPABILITY_SECRET,
   signingSecret: SECRET,
+  portalIdentitySecret: IDENTITY_SECRET,
+  requireSignedPortalIdentity: true,
 });
 let base = "";
 
@@ -72,13 +81,14 @@ const agentOf = async (person: string, method: string, path: string) =>
         sessionId: `signed-in-actions-${person}`,
         exp: Date.now() + CAPABILITY_TTL_MS,
       },
-      SECRET,
+      CAPABILITY_SECRET,
     ),
   });
 
+let loopsMade = 0;
 async function loopOf(person: string) {
   const made = await as(person, "POST", "/loops", {
-    name: "Triage",
+    name: `Triage ${++loopsMade}`,
     playbook: "Open a pull request for each alert.",
     successCondition: "Every alert has a pull request.",
     shipActions: [{ action: "open_pr", gate: "hold" }],
@@ -89,7 +99,7 @@ async function loopOf(person: string) {
 
 const loopStored = async (id: string) => (await built.loops.store.get(id))!;
 const standingGrants = async (id: string) => (await built.loops.grants.byLoop(id)).filter((g) => !g.revokedAt);
-const REFUSALS = { forbidden: 403, not_found: 404, confirm_audience: 409 };
+const REFUSALS = { unauthorized: 401, forbidden: 403, not_found: 404, confirm_audience: 409 };
 const refused = (answer: { status: number; json: Record<string, unknown> }, error: keyof typeof REFUSALS) =>
   assert.deepEqual([answer.status, answer.json.error], [REFUSALS[error], error]);
 
@@ -215,6 +225,7 @@ test("the owner sends a loop's waiting output back with a note from the web scre
 test("a person sees the background work of their own chat on the web screen, and another person does not", async () => {
   const chat = await chatOf("alice");
   const processId = await backgroundJob(chat.threadRef);
+  await backgroundJob((await chatOf("alice")).threadRef);
   const { jobs } = given(await as("alice", "GET", `/sessions/${chat.id}/background`));
   assert.deepEqual(
     jobs.map((job: Record<string, unknown>) => [job.processId, job.command]),
@@ -281,18 +292,24 @@ test("a person makes a link to a copy of their own chat from the web screen, and
   assert.deepEqual([kept.createdBy, kept.sessionId, kept.audience], ["alice", chat.id, "external"]);
 });
 
-test("an internal link opens for a signed-in colleague only, and an external link opens without a person", async () => {
+test("an internal link opens for the signed-in colleague it is opened as, and an external link opens without a person", async () => {
   const chat = await chatOf("alice");
   const link = async (audience: string) =>
     given(await as("alice", "POST", `/sessions/${chat.id}/share`, { audience })).share.token as string;
-  const open = (prefix: string, token: string, viewer?: string) => {
+  const open = (prefix: string, token: string, viewer?: string, signedIn = viewer) => {
     const path = `/v1/${prefix}/${token}${viewer ? `?viewer=${viewer}` : ""}`;
-    return send("GET", path, signedPortalHeaders(SECRET, path, viewer));
+    return send("GET", path, {
+      ...signedPortalHeaders(SECRET, path),
+      ...(signedIn && {
+        [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: signedIn, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
+      }),
+    });
   };
   const internal = await link("internal");
   const external = await link("external");
   assert.equal(given(await open("shared-sessions", internal, "bob")).messages[0].text, "the launch is on Friday");
-  refused(await open("shared-sessions", internal), "forbidden");
+  refused(await open("shared-sessions", internal), "unauthorized");
+  refused(await open("shared-sessions", internal, "bob", "mallory"), "forbidden");
   refused(await open("public-shares", internal), "not_found");
   assert.equal(given(await open("public-shares", external)).messages[0].text, "the launch is on Friday");
 });

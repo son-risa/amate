@@ -1455,7 +1455,7 @@
 - RD-2024: Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が、自分だけの Web の会話に bob を、見えるようになる人を書かずに加えようとすると、bob を挙げた 409 confirm_audience になり、bob はまだ参加者の一覧を読めない。bob を書いて頼むと読めるようになる。参加していない mallory は、自分を加えることも参加者の一覧を読むことも 404 not_found になる（A-598）
 - RD-2025: Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が始めて bob を加えた Web の会話で、bob が alice を外そうとすると 403 forbidden、参加していない mallory が bob を外そうとすると 404 not_found になり、2 人とも残る。alice が bob を外すと、bob は参加者の一覧を読めず 404 not_found になる（A-599）
 - RD-2026: Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話の、社外向けの共有を作れ、残る写しには alice・その会話・社外向けが記される。会話に参加していない mallory は 404 not_found になる（A-266）
-- RD-2027: alice が自分だけの Web の会話から作った共有で、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人が bob なら alice の最初の発言を返し、見る人が無ければ 403 forbidden になる。社内向けの印を /v1/public-shares で使うと 404 not_found になる。社外向けの印は /v1/public-shares で、見る人が無くても alice の最初の発言を返す（A-275）
+- RD-2027: portal が署名した身元を求めるサーバーで、alice が自分だけの Web の会話から作った共有に、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人を bob とした求めに、署名された身元が bob なら alice の最初の発言を返し、mallory なら 403 forbidden を返す。見る人も身元も無ければ 401 unauthorized になる。社内向けの印を /v1/public-shares で使うと 404 not_found になり、社外向けの印は、そこで見る人も身元も無しに alice の最初の発言を返す（A-275）
 
 ## 行ごとの要件詳細
 

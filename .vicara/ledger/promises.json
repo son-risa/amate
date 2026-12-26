@@ -15097,8 +15097,8 @@
     "settings": []
   },
   "PRM-2027": {
-    "name": "For shares alice made of alice's own Web chat, a portal-signed GET of an internal share's /v1/shared-sessions address with bob as the viewer returns alice's first message, with no viewer it answers 403 forbidden, and the internal share's token answers 404 not_found on /v1/public-shares; an external share's token on /v1/public-shares returns alice's first message with no viewer",
-    "ja": "alice が自分だけの Web の会話から作った共有で、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人が bob なら alice の最初の発言を返し、見る人が無ければ 403 forbidden になる。社内向けの印を /v1/public-shares で使うと 404 not_found になる。社外向けの印は /v1/public-shares で、見る人が無くても alice の最初の発言を返す",
+    "name": "On a server that requires the portal's signed identity, for shares alice made of alice's own Web chat, a portal-signed GET of an internal share's /v1/shared-sessions address with bob as the viewer returns alice's first message when the signed identity is bob and answers 403 forbidden when it is mallory; with neither a viewer nor an identity it answers 401 unauthorized. The internal share's token answers 404 not_found on /v1/public-shares, and an external share's token there returns alice's first message with neither",
+    "ja": "portal が署名した身元を求めるサーバーで、alice が自分だけの Web の会話から作った共有に、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人を bob とした求めに、署名された身元が bob なら alice の最初の発言を返し、mallory なら 403 forbidden を返す。見る人も身元も無ければ 401 unauthorized になる。社内向けの印を /v1/public-shares で使うと 404 not_found になり、社外向けの印は、そこで見る人も身元も無しに alice の最初の発言を返す",
     "requirement": "REQ-78",
     "origin": "amate",
     "state": "current",

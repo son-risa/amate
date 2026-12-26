@@ -56937,12 +56937,12 @@
     "id": "background-list-of-other-chats",
     "file": "src/api/app-sessions.ts",
     "find": "r.kind === \"background\" && r.sessionRef === session.threadRef)",
-    "replace": "r.kind === \"background\" && r.sessionRef !== session.threadRef)",
+    "replace": "r.kind === \"background\")",
     "expect_red": ["TST-4604"],
     "runner": "core:signed-in-actions",
     "promise": "PRM-2021",
     "aim": "the list holds the work of other chats",
-    "why": "the owner cannot see their own running work",
+    "why": "the owner sees the commands that other chats run",
     "by": "hand, 2026-12-26"
   },
   {
@@ -57104,13 +57104,25 @@
   {
     "id": "internal-link-without-viewer",
     "file": "src/api/routes/session-sharing.ts",
-    "find": "    if (!viewer || !deps.identity.isInternal(deps.identity.classify(viewer))) return 403;\n",
-    "replace": "",
+    "find": "const actor = shared ? (\"query.viewer\" as const) : undefined;",
+    "replace": "const actor = undefined;",
     "expect_red": ["TST-4610"],
     "runner": "core:signed-in-actions",
     "promise": "PRM-2027",
-    "aim": "an internal link does not ask who opens it",
-    "why": "anyone with the link reads an internal copy",
+    "aim": "an internal link does not ask who signed in",
+    "why": "a request that names nobody signed in reaches the copy",
+    "by": "hand, 2026-12-26"
+  },
+  {
+    "id": "internal-link-as-someone-else",
+    "file": "src/api/server.ts",
+    "find": "if ((field && claimed.length === 0) || !claimed.every(matchesActor)) {",
+    "replace": "if (field && claimed.length === 0) {",
+    "expect_red": ["TST-4610"],
+    "runner": "core:signed-in-actions",
+    "promise": "PRM-2027",
+    "aim": "an internal link opens as a person other than the one signed in",
+    "why": "a person reads an internal copy in someone else's name",
     "by": "hand, 2026-12-26"
   },
   {
