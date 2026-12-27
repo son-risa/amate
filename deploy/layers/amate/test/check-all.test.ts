@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { ENV, Fixture, driver, runDriver, span, withFixture, type Gate } from "./fixture.ts";
 
@@ -788,6 +788,9 @@ const GENERATED_LISTS = [
   "deploy/layers/amate/docs/generated/details.md",
 ] as const;
 
+const readPage = (f: Fixture) =>
+  execFileSync(process.execPath, ["site/page-sources.ts", "read", "guide"], { cwd: f.root, env: ENV });
+
 function bookkeepingDriver(f: Fixture): string {
   const lists = "deploy/layers/amate/six-lists/links";
   const writes = (list: string) =>
@@ -804,6 +807,10 @@ function bookkeepingDriver(f: Fixture): string {
     ".generated/req-tools/drift.ts",
     'const args = process.argv.join(" ");\nconsole.log(args);\nif (process.env.RED && args.includes(process.env.RED)) process.exit(1);\n',
   );
+  f.write("site/doc-sources.json", JSON.stringify({ pages: { guide: { "docs/guide.md": "" } } }));
+  cpSync(resolve(import.meta.dirname, "../../../../site/page-sources.ts"), join(f.root, "site/page-sources.ts"));
+  f.write("docs/guide.md", "one\n");
+  readPage(f);
   f.write(".gitignore", "node_modules\n.generated\n");
   for (const list of GENERATED_LISTS) f.write(list, "new\n");
   f.commit("the lists and what the tools say about them");
@@ -848,6 +855,21 @@ test("a count of tests without a promise over its cap fails the run, and so does
       assert.equal(r.code, 1, `${red}: ${r.out}`);
       assert.match(r.out, new RegExp(`${row} +FAILED`));
     }
+  });
+});
+
+test("a public page whose source changed since it was read fails the run until it is read again, and the machine that swaps versions does not ask", () => {
+  withFixture((f) => {
+    const path = bookkeepingDriver(f);
+    f.write("docs/guide.md", "two\n");
+    f.commit("a document changes and its page is not read again");
+    const stale = runDriver(f, path);
+    assert.equal(stale.code, 1, stale.out);
+    assert.match(stale.out, /pages +FAILED\n.*guide: changed since the page was last read: docs\/guide\.md/);
+    for (const branch of ["main", "production"]) f.git("update-ref", `refs/remotes/origin/${branch}`, "HEAD");
+    assert.doesNotMatch(runHostScope(f, path).out, /pages/);
+    readPage(f);
+    assert.match(runDriver(f, path).out, /pages +ok$/m);
   });
 });
 

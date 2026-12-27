@@ -58828,5 +58828,29 @@
     "aim": "the setting is read and not used",
     "why": "computers are made outside the group that was set",
     "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "check-all-public-pages-not-asked",
+    "file": "deploy/layers/amate/check-all.sh",
+    "find": "[ \"${QM_CHECK_SCOPE:-}\" = host ] || run pages node site/page-sources.ts\n",
+    "replace": "",
+    "expect_red": ["TST-4661"],
+    "runner": "layer:check-all",
+    "promise": "PRM-2012",
+    "aim": "a stale public page passes",
+    "why": "the page is found stale only by CI, after the push",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "check-all-host-asks-the-public-pages",
+    "file": "deploy/layers/amate/check-all.sh",
+    "find": "[ \"${QM_CHECK_SCOPE:-}\" = host ] || run pages node site/page-sources.ts\n",
+    "replace": "run pages node site/page-sources.ts\n",
+    "expect_red": ["TST-4661"],
+    "runner": "layer:check-all",
+    "promise": "PRM-2012",
+    "aim": "the machine that swaps the version asks too",
+    "why": "a page nobody read again stops the version from being swapped",
+    "by": "hand, 2026-12-27"
   }
 ]

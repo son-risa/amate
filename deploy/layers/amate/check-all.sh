@@ -140,6 +140,7 @@ run typecheck:layer npx tsc -p deploy/layers/amate/tsconfig.json --noEmit
 run generated rewrite_generated
 run unnamed-caps unnamed_test_caps
 run follow follow_promises
+[ "${QM_CHECK_SCOPE:-}" = host ] || run pages node site/page-sources.ts
 shopt -s nullglob
 stack_tests=(deploy/stacks/*/test/*.test.ts)
 layer_tests=(deploy/layers/amate/test/*.test.ts)
