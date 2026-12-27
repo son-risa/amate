@@ -1456,7 +1456,7 @@
       - 検査 TST-4674 `test/harness-session-entrances.test.ts` `a computer on which Claude Code runs cannot be retired until the session ends`
     - PRM-2079 Claude Code からの知らせのうち、本体が落ちて回を始められなかったものは、決まった間隔の見回りがもう一度出し、始めて 1 時間たってもプログラムがつながらないものは終わりにして、始めた会話に知らせる（上流）—— 変異 2 本
       - 検査 TST-4677 `test/harness-sessions.test.ts` `the sweep fires a wake a crash left unfired and drops ended and never-started sessions`
-    - PRM-2122 Claude Code が指図を受け付けると、だれが、どの Claude Code に、どの範囲で出したかが監査の記録に残り、指図の種類、どの求めへの答えか、許したか断ったか、どのモードにしたかも付く。指図の文はそこに残らず、終わった Claude Code への指図は行を残さない（AMATE）—— 変異 7 本
+    - PRM-2122 Claude Code が指図を受け付けると、だれが、どの Claude Code に、どの範囲で出したかが監査の記録に残り、指図の種類と、指図に書かれた求めの番号、許すか断るか、モードも付く。指図の文はそこに残らず、終わった Claude Code への指図は行を残さない（AMATE）—— 変異 8 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4723 `test/harness-session-entrances.test.ts` `each order Claude Code accepts leaves who gave it, its kind and the decision in the audit record, and never its text`
 - **REQ-44 定期実行ときっかけ**（上流）

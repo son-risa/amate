@@ -62044,5 +62044,17 @@
     "aim": "the record does not say which request was answered",
     "why": "a decision cannot be matched to what Claude Code asked for",
     "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-order-words-as-request",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "requestId: z.uuid().optional()",
+    "replace": "requestId: z.string().optional()",
+    "expect_red": ["TST-4723"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2122",
+    "aim": "any words pass as the request an order answers",
+    "why": "the audit record shows an admin the words of a conversation",
+    "by": "hand, 2026-12-28"
   }
 ]

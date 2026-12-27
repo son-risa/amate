@@ -1405,14 +1405,14 @@
       "held": ["harness-order-not-recorded", "harness-order-recorded-under-starter"]
     },
     {
-      "en": "with its kind, the request it answers, whether it allowed or denied that request, and the mode it set.",
-      "ja": "指図の種類、どの求めへの答えか、許したか断ったか、どのモードにしたかも付く。",
+      "en": "with its kind and the request, the decision to allow or deny and the mode that it names.",
+      "ja": "指図の種類と、指図に書かれた求めの番号、許すか断るか、モードも付く。",
       "held": ["harness-order-request-unrecorded", "harness-order-decision-unrecorded", "harness-order-mode-unrecorded"]
     },
     {
       "en": "The words of the order are not kept there,",
       "ja": "指図の文はそこに残らず、",
-      "held": ["harness-order-text-recorded"]
+      "held": ["harness-order-text-recorded", "harness-order-words-as-request"]
     },
     {
       "en": "and an order to a session that has ended leaves no row",

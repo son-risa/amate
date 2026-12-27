@@ -15952,8 +15952,8 @@
     "settings": []
   },
   "PRM-2122": {
-    "name": "When a Claude Code session accepts an order, the audit record keeps who gave it, to which session and in which scope, with its kind, the request it answers, whether it allowed or denied that request, and the mode it set. The words of the order are not kept there, and an order to a session that has ended leaves no row",
-    "ja": "Claude Code が指図を受け付けると、だれが、どの Claude Code に、どの範囲で出したかが監査の記録に残り、指図の種類、どの求めへの答えか、許したか断ったか、どのモードにしたかも付く。指図の文はそこに残らず、終わった Claude Code への指図は行を残さない",
+    "name": "When a Claude Code session accepts an order, the audit record keeps who gave it, to which session and in which scope, with its kind and the request, the decision to allow or deny and the mode that it names. The words of the order are not kept there, and an order to a session that has ended leaves no row",
+    "ja": "Claude Code が指図を受け付けると、だれが、どの Claude Code に、どの範囲で出したかが監査の記録に残り、指図の種類と、指図に書かれた求めの番号、許すか断るか、モードも付く。指図の文はそこに残らず、終わった Claude Code への指図は行を残さない",
     "requirement": "REQ-432",
     "origin": "amate",
     "state": "current",

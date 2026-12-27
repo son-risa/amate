@@ -18,7 +18,7 @@ const createBody = z.strictObject({
 const commandBody = z.strictObject({
   type: z.enum(HARNESS_COMMAND_TYPES),
   text: z.string().min(1).optional(),
-  requestId: z.string().min(1).optional(),
+  requestId: z.uuid().optional(),
   behavior: z.enum(["allow", "deny"]).optional(),
   message: z.string().optional(),
   answers: z.record(z.string(), z.string()).optional(),
