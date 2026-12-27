@@ -1,5 +1,6 @@
 import { SLACK_STATUS_TASK_PREFIX } from "./message-gating.ts";
 import { botIdentityArgs } from "./delivery.ts";
+import { slackErrorCode } from "./payloads.ts";
 import { slackSectionBlocks } from "./mrkdwn.ts";
 import { randomUUID } from "node:crypto";
 import type { DurableMap } from "../persistence/durable-map.ts";
@@ -132,7 +133,6 @@ export function createSlackSessionStatus(
               await deleteIf(id, (row) => !leaseLost && row.writer === writer);
             }
           } catch (error) {
-            const code = (error as { data?: { error?: string } }).data?.error;
             if (
               [
                 "channel_not_found",
@@ -140,7 +140,7 @@ export function createSlackSessionStatus(
                 "no_permission",
                 "thread_ts_not_allowed",
                 "message_not_found",
-              ].includes(code ?? "") &&
+              ].includes(slackErrorCode(error) ?? "") &&
               !leaseLost
             )
               await deleteIf(id, (row) => !leaseLost && row.writer === writer);

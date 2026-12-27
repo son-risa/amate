@@ -1,17 +1,15 @@
 import { translator, type Translate } from "../util/i18n.ts";
-
+import { slackRetryAfterMs } from "./payloads.ts";
 export const SHARED_SLACK_HISTORY_LIMIT = 15;
 
 export function slackHistoryRateLimitMessage(
   error: unknown,
   opts: { setupUrl?: string; managed?: boolean; format?: "slack"; t?: Translate } = {},
 ): string | undefined {
-  if (!error || typeof error !== "object") return undefined;
-  const value = error as { code?: unknown; retryAfter?: unknown; data?: { error?: unknown } };
-  if (value.code !== "slack_webapi_rate_limited_error" && value.data?.error !== "ratelimited") return undefined;
+  const retryMs = slackRetryAfterMs(error);
+  if (retryMs === undefined) return undefined;
   const t = opts.t ?? translator("en");
-  const seconds = Number(value.retryAfter);
-  const wait = Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : null;
+  const wait = retryMs > 0 ? Math.ceil(retryMs / 1000) : null;
   const limited = t("Slack is temporarily limiting history reads, so I may be missing earlier context.");
   const retry = (setup?: string): string => {
     if (wait !== null)
