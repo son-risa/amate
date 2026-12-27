@@ -746,6 +746,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | Web の画面の /api の番地に、サインインの印を付けて頼むと、AMATE がはじめから知っているモデルは、組織の管理者が頼んで、提供元でのお金のかかる確かめに同意すると、画面で選べるモデルに、前からある物の後に足される。同意が無いと 400 bad_request、管理者でない mallory は同意を付けても 403 forbidden になり、どちらも確かめは行われず、選べるモデルは変わらない | `test/model-setting-entrances.test.ts` | screen-builtin-model-enable-by-anyone, screen-builtin-model-paid-without-consent, screen-builtin-model-replaces-the-choices |
 | alice が自分の会話から作った外部向けのリンクで開く写しには、隠す印の付いた返事と、届けた記録に隠す印の付いた投稿は載らず、届けて見せた投稿は載る。リンクは、Web の画面の /api の番地にサインインの印を付けて作り、写しは、人を示さずに開く | `test/signed-in-actions.test.ts` | share-hidden-reply, share-hidden-post, share-shown-post-dropped |
 | SANDBOX_BACKEND が render のとき、loadConfig は、前後の空白を除いた RENDER_SANDBOX_GROUP_ID を sandbox の group にし、sbg- で始まらない id は断る | `test/config.test.ts` | render-sandbox-group-untrimmed, render-sandbox-group-unchecked, render-sandbox-group-dropped |
+| 回の記録を memorable の記憶サービスに保存するとき、伏せる値は、道具への入力の中の並びや入れ子の中でも、欄の名でも、そのままの形でも base64 の形でも印に置き換わる。入力の残りは、改行のすぐ後に base64 が続く所でも、形が変わらない。試験では、サービスへの呼び出しは置き換えている | `test/memorable-provider.test.ts` | memorable-input-masked-as-json, memorable-input-list-unmasked, memorable-input-name-unmasked |
 
 ## Tests no promise names
 

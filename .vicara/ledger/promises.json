@@ -15437,6 +15437,42 @@
     "operations": ["A-201"],
     "settings": []
   },
+  "PRM-2067": {
+    "name": "When a command prints a key it was given, as written or in base64, what AI receives, the progress shown while the turn runs and the text that is screened carry a mark in its place. Where the key is in base64, the mark replaces the whole run of base64 characters around it; the text outside it stays. No test reaches this through an address of the server; the test calls the tools a turn is given, with the sandbox replaced",
+    "ja": "命令が、渡された鍵を、そのままか base64 の形で出力したとき、AI が受け取る結果、回の途中に見せる経過、審査に回す文には、鍵の代わりに印が入る。base64 の形のときは、続いている base64 の文字の並びごと置き換わり、その外の文はそのまま残る。サーバーの番地を通る試験は無く、サンドボックスを置き換えて、回に渡す道具を呼ぶ試験で確かめている",
+    "requirement": "REQ-94",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-239"],
+    "settings": []
+  },
+  "PRM-2068": {
+    "name": "The masking of command output replaces a key given to the command at any length, and a value of the command's environment from eight characters up, except the settings listed as not secret. From eight characters up it also replaces the base64 of the value, and leaves none of its lines when a line break splits it. The tests call the masking directly",
+    "ja": "命令の出力の伏せ字は、命令に渡した鍵はどの長さでも、命令の環境変数の値は、秘密でないと決めた設定を除き、8 文字から置き換える。8 文字からは、値の base64 も置き換え、途中で改行されていても、どの行も残さない。試験は、伏せ字の処理を直に呼ぶ",
+    "requirement": "REQ-94",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-239"],
+    "settings": []
+  },
+  "PRM-2069": {
+    "name": "When the values to mask overlap in a text, the masking replaces them up to the end of the last one, and a value that contains the base64 of another is replaced whole, as written and URL-encoded. The tests call the masking directly",
+    "ja": "伏せる値どうしが文の中で重なるとき、伏せ字は最後の値の終わりまでを置き換える。別の値の base64 を中に含む値は、そのままの形でも URL の形でも、まるごと置き換える。試験は、伏せ字の処理を直に呼ぶ",
+    "requirement": "REQ-94",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-239"],
+    "settings": []
+  },
+  "PRM-2071": {
+    "name": "When a session is saved to a memorable memory service, a value to hide is replaced with a mark inside lists and objects of the tool input and in their field names, as written and in base64. The rest of the input keeps its shape, also where the base64 follows a line break. The test replaces the call to the service",
+    "ja": "回の記録を memorable の記憶サービスに保存するとき、伏せる値は、道具への入力の中の並びや入れ子の中でも、欄の名でも、そのままの形でも base64 の形でも印に置き換わる。入力の残りは、改行のすぐ後に base64 が続く所でも、形が変わらない。試験では、サービスへの呼び出しは置き換えている",
+    "requirement": "REQ-94",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-223"]
+  },
   "PRM-2065": {
     "name": "The copy that an external link to alice's own chat opens leaves out a reply marked hidden and a post whose delivery receipt is marked hidden, and keeps a post that was delivered and shown. alice makes the link with a signed-in cookie on the web UI's /api addresses, and the copy is opened with no person",
     "ja": "alice が自分の会話から作った外部向けのリンクで開く写しには、隠す印の付いた返事と、届けた記録に隠す印の付いた投稿は載らず、届けて見せた投稿は載る。リンクは、Web の画面の /api の番地にサインインの印を付けて作り、写しは、人を示さずに開く",

@@ -16,14 +16,14 @@ export interface MemorableProviderDeps {
   relay?: typeof relayRecord;
 }
 
-function maskInput(input: Record<string, unknown>, mask: (text: string) => string): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(input)) {
-    if (typeof value === "string") out[key] = mask(value);
-    else if (value && typeof value === "object") out[key] = JSON.parse(mask(JSON.stringify(value)));
-    else out[key] = value;
-  }
-  return out;
+function maskInput<T>(input: T, mask: (text: string) => string): T;
+function maskInput(input: unknown, mask: (text: string) => string): unknown {
+  if (Array.isArray(input)) return input.map((entry) => maskInput(entry, mask));
+  if (input && typeof input === "object")
+    return Object.fromEntries(Object.entries(input).map(([key, value]) => [mask(key), maskInput(value, mask)]));
+  const text = String(input);
+  const masked = mask(text);
+  return masked === text ? input : masked;
 }
 
 function redactCapture(capture: MemorableCapture, mask: (text: string) => string): MemorableCapture {
