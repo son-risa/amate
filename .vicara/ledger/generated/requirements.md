@@ -3277,6 +3277,12 @@
       - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
     - PRM-1764 DM での回の道具の呼び出しと結果は、その回の本人には返り、ほかの人には 1 つも返らない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-4217 `test/run-tool-entries.test.ts` `a run's tool entries are read from the session, bounded by its turn and its viewer`
+    - PRM-2098 alice は画面から、自分の会話の下で働く、仕事を渡した先の AI の会話を見られ、alice の会話にいない mallory は 404 not_found になる（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4698 `test/signed-in-actions.test.ts` `a person sees the helpers' chats under their own chat on the web screen, and another person does not`
+    - PRM-2099 alice は画面から、自分の会話の 1 つの発言を番号で開け、alice の会話にいない mallory は 404 not_found になる（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4699 `test/signed-in-actions.test.ts` `a person opens one entry of their own chat on the web screen, and another person does not`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-78 共有した会話の写しには、見せてよい発言と届けた添付だけが載り、見られるのは、写した部分のすべてに参加していた人が作った写しだけ**（上流）
     - PRM-126 会話の共有の写しは、写しを作る人がいまその会話を見られるときだけ作れ（見られない人には 404、audience が internal と external 以外なら 400）、写しは秘密の欄（SECRET・blobKey・createdBy・attachmentIds）を載せず、添付を元と違う番号で返し、作った時点の発言のまま後の発言を入れず、社内向けの写しは、読む人の分からない求めと無効にされた人の求めを 403 で断り、社外向けの道では 404 になり、社外向けの写しは読む人なしで読めて社内向けの道では 404 になり、配達の添付は届いたと確かめた配達のものだけが写しに入り、元の無い添付を指す会話の写しは 409 で断り、写した後に元の添付が消えても写しの添付は attachment として返り、写しを作った人が会話を見られなくなると社外向けの写しは 404 になる（上流）—— 変異 1 本、升 GRD-1
@@ -3296,6 +3302,9 @@
     - PRM-2065 alice が自分の会話から作った外部向けのリンクで開く写しには、隠す印の付いた返事と、届けた記録に隠す印の付いた投稿は載らず、届けて見せた投稿は載る。リンクは、Web の画面の /api の番地にサインインの印を付けて作り、写しは、人を示さずに開く（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4651 `test/signed-in-actions.test.ts` `a link to a chat leaves out hidden replies and posts and keeps the post that was shown`
+    - PRM-2100 サインインした同僚は画面から、社内向けのリンクの会話に付いた file を開け、サインインの無い求めは 401 unauthorized になる。社外向けのリンクの file は、人の名が無くても開ける。社外向けの番地は、社内向けのリンクの印には 404 not_found を返し、社外向けのリンクに無い file の番号にも 404 not_found を返す（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4700 `test/signed-in-actions.test.ts` `a file in an internal link opens only for a signed-in colleague, and one in an external link opens without a person`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-82 受信箱は、入った本人のものだけが開き、項目はそのループを扱える人にだけ見える**（上流）
     - PRM-133 受信箱の route は、ブラウザでサインインした本人の受信箱のループだけを開き、頼みの中に別の人の名乗り（principalId）があれば 403 で断り、別の人のループを選ぶ頼みは 403、別の人のループの同期の定期実行を作る頼みは 404 で断る（上流）—— 変異 1 本、升 GRD-1・GRD-2
@@ -3805,6 +3814,9 @@
       - 検査 TST-4097 `test/session-spawn-route.test.ts` `a surface can open an empty web conversation for the signed-in person, only where they may chat`
     - PRM-1672 本体が 2 つの秘密の文を比べるとき、同じになるのは、どの文字も同じときだけ。長さの違う文は違う物とし、エラーは起こさない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4099 `test/util-crypto.test.ts` `constantTimeEqual: equal, unequal, and length-mismatched inputs`
+    - PRM-2101 alice の頼んだ命令が承認を待つあいだ、alice のサインインの印を持つ署名した求めは、その会話で待っている物を見つけ、命令とともに開ける。同じ会話にいる bob のサインインの印では、前の求めは、ほかの人の承認を待っていることを返し、承認の中身は返さず、後の求めは 404 not_found になる。人のサインインの印が無ければ、どちらも 401 unauthorized になる（AMATE）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4701 `test/signed-in-actions.test.ts` `the person who asked sees what waits for their approval, and a colleague in the same chat learns only that someone else must answer`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-111 外した人（退職した人など）は、社内の人として扱われない**（上流）
     - PRM-199 外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま（上流）—— 変異 1 本、升 GRD-1
@@ -4137,6 +4149,27 @@
     - PRM-2090 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bob の個人の記憶を外の記憶サービスにつなぐ結び付けを消せ、続けて、そのサービスの登録も消せる。管理者でない mallory はどちらも 403 forbidden になり、管理者本人の AI もどちらも 403 forbidden になって、結び付けもサービスの登録も残る（AMATE）—— 変異 6 本、升 GRD-1
       - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
       - 検査 TST-4689 `test/people-and-connection-entrances.test.ts` `an admin deletes a memory binding and then its brain from the web screen, and neither a non-admin nor the admin's agent does`
+    - PRM-2091 管理者は画面から、bob の会話を開き、その中の 1 つの発言を番号で開ける。会話を開いたことは、管理者・会話・bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 8 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4691 `test/admin-private-read-entrances.test.ts` `an admin opens another person's conversation and one entry of it, and a non-admin and the admin's agent in a channel open neither`
+    - PRM-2092 管理者は画面から、bob の会話の 1 つの回がモデルへ送った中身を読める。読んだことは、管理者・会話・bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4692 `test/admin-private-read-entrances.test.ts` `an admin reads what a conversation sent to the model, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2093 管理者は画面から、bob の範囲を指すと、bob の file の載った一覧を受け取り、そこに mallory の file は載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4693 `test/admin-private-read-entrances.test.ts` `an admin lists the files of the person named, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2094 管理者は画面から、AMATE が写しを残す 2 つの Slack のチャンネルを一覧で見て、1 つを開け、そこにはそのチャンネルの発言が出て、もう 1 つの発言は出ない。どちらも管理者の名とともに監査の記録に残り、開いた方はチャンネルの名も残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 10 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4694 `test/admin-private-read-entrances.test.ts` `an admin lists the kept Slack channels and reads one, and a non-admin and the admin's agent in a channel do neither`
+    - PRM-2095 管理者は画面から、bob の範囲を指すと、bob の定期実行の載った一覧を受け取り、そこに mallory の定期実行は載らず、1 つを開いて、頼まれた中身を読める。どちらも管理者と bob の範囲の名とともに監査の記録に残り、開いた方は定期実行の番号も残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 10 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4695 `test/admin-private-read-entrances.test.ts` `an admin lists the scheduled runs of the person named and opens one, and a non-admin and the admin's agent in a channel do neither`
+    - PRM-2096 管理者は画面から、bob の範囲に置いた鍵が 1 回使われたことを見られる。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4696 `test/admin-private-read-entrances.test.ts` `an admin sees how often a person's kept credential was used, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2097 管理者は画面から、bob の範囲を指すと、bob のスキルの載った一覧を受け取り、そこに mallory のスキルは載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4697 `test/admin-private-read-entrances.test.ts` `an admin lists the skills of the person named, and a non-admin and the admin's agent in a channel do not`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-131 AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める**（上流）
     - PRM-245 AI の求めの印を付けた管理画面の求めは、印の人が今も管理者のときだけ通り、管理者でない人の印に管理者の名前を足しても管理者にならず、印の宛先（印をどこで使ってよいか）が管理画面でない印・宛先の無い印・人の権限を持たない印は、印の人が管理者でも通らず、管理者を外すと、外す前に作った印もすぐ通らなくなる（上流）—— 変異 1 本、升 GRD-1

@@ -18914,7 +18914,11 @@
       "PRM-2025",
       "PRM-2026",
       "PRM-2027",
-      "PRM-2065"
+      "PRM-2065",
+      "PRM-2098",
+      "PRM-2099",
+      "PRM-2100",
+      "PRM-2101"
     ]
   },
   "TST-4597": {
@@ -19502,5 +19506,75 @@
     "name": "an admin deletes a memory binding and then its brain from the web screen, and neither a non-admin nor the admin's agent does",
     "runner": "core:people-and-connection-entrances",
     "promises": ["PRM-2090"]
+  },
+  "TST-4690": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "promises": ["PRM-2091", "PRM-2092", "PRM-2093", "PRM-2094", "PRM-2095", "PRM-2096", "PRM-2097"]
+  },
+  "TST-4691": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin opens another person's conversation and one entry of it, and a non-admin and the admin's agent in a channel open neither",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2091"]
+  },
+  "TST-4692": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin reads what a conversation sent to the model, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2092"]
+  },
+  "TST-4693": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin lists the files of the person named, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2093"]
+  },
+  "TST-4694": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin lists the kept Slack channels and reads one, and a non-admin and the admin's agent in a channel do neither",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2094"]
+  },
+  "TST-4695": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin lists the scheduled runs of the person named and opens one, and a non-admin and the admin's agent in a channel do neither",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2095"]
+  },
+  "TST-4696": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin sees how often a person's kept credential was used, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2096"]
+  },
+  "TST-4697": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin lists the skills of the person named, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2097"]
+  },
+  "TST-4698": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person sees the helpers' chats under their own chat on the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2098"]
+  },
+  "TST-4699": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person opens one entry of their own chat on the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2099"]
+  },
+  "TST-4700": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a file in an internal link opens only for a signed-in colleague, and one in an external link opens without a person",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2100"]
+  },
+  "TST-4701": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the person who asked sees what waits for their approval, and a colleague in the same chat learns only that someone else must answer",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2101"]
   }
 }

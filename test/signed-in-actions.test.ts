@@ -10,6 +10,8 @@ import { personalScope, scopeId } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { browserSessionCookie, browserSessionDeps, signedPortalHeaders } from "./support/browser-session.ts";
 import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
+import { configureCommandRules } from "./support/command-rules.ts";
+import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
 
@@ -69,6 +71,14 @@ async function send(method: string, path: string, headers: Record<string, string
 
 const as = (person: string, method: string, path: string, body?: unknown) =>
   send(method, `/api${path}`, { cookie: browserSessionCookie(person), origin: "https://qm.test" }, body);
+
+const signed = (path: string, person?: string) =>
+  send("GET", path, {
+    ...signedPortalHeaders(SECRET, path),
+    ...(person && {
+      [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
+    }),
+  });
 
 const agentOf = async (person: string, method: string, path: string) =>
   send(method, `/v1${path}`, {
@@ -297,15 +307,8 @@ test("an internal link opens for the signed-in colleague it is opened as, and an
   const chat = await chatOf("alice");
   const link = async (audience: string) =>
     given(await as("alice", "POST", `/sessions/${chat.id}/share`, { audience })).share.token as string;
-  const open = (prefix: string, token: string, viewer?: string, signedIn = viewer) => {
-    const path = `/v1/${prefix}/${token}${viewer ? `?viewer=${viewer}` : ""}`;
-    return send("GET", path, {
-      ...signedPortalHeaders(SECRET, path),
-      ...(signedIn && {
-        [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: signedIn, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
-      }),
-    });
-  };
+  const open = (prefix: string, token: string, viewer?: string, signedIn = viewer) =>
+    signed(`/v1/${prefix}/${token}${viewer ? `?viewer=${viewer}` : ""}`, signedIn);
   const internal = await link("internal");
   const external = await link("external");
   assert.equal(given(await open("shared-sessions", internal, "bob")).messages[0].text, "the launch is on Friday");
@@ -334,4 +337,86 @@ test("a link to a chat leaves out hidden replies and posts and keeps the post th
     texts.filter((text) => /internal|draft/.test(text)),
     ["the draft is ready"],
   );
+});
+
+test("a person sees the helpers' chats under their own chat on the web screen, and another person does not", async () => {
+  const parent = await chatOf("alice");
+  const helper = await built.sessions.getOrCreateByThread("agent:main:subagent:h2", "dm", personalScope("alice"));
+  await built.sessions.addParticipant(helper.id, "alice");
+  await built.sessions.setParentSession(helper.id, parent.id);
+  await built.sessions.appendMany({ sessionId: helper.id, turnId: randomUUID() }, [
+    { kind: "AgentMessage", text: "the draft is ready" },
+  ]);
+  const path = `/sessions/${parent.id}/children`;
+  const { sessions } = given(await as("alice", "GET", path));
+  assert.deepEqual(
+    sessions.map((session: { id: string }) => session.id),
+    [helper.id],
+  );
+  refused(await as("mallory", "GET", path), "not_found");
+});
+
+test("a person opens one entry of their own chat on the web screen, and another person does not", async () => {
+  const chat = await chatOf("alice");
+  const { items } = given(await as("alice", "GET", `/sessions/${chat.id}`));
+  const { seq } = items.find((item: { kind: string }) => item.kind === "UserMessage");
+  const path = `/sessions/${chat.id}/items/${seq}`;
+  assert.equal(given(await as("alice", "GET", path)).item.text, "the launch is on Friday");
+  refused(await as("mallory", "GET", path), "not_found");
+});
+
+test("a file in an internal link opens only for a signed-in colleague, and one in an external link opens without a person", async () => {
+  const chat = await chatOf("alice");
+  await built.files.put({
+    id: "launch-plan",
+    ownerScopeId: personalScope("alice"),
+    createdBy: "alice",
+    name: "plan.txt",
+    path: "plan.txt",
+    mimetype: "text/plain",
+    data: Buffer.from("launch at noon"),
+    direction: "in",
+  });
+  await built.sessions.appendMany({ sessionId: chat.id, turnId: randomUUID() }, [
+    { kind: "UserMessage", text: "the plan", body: { attachments: [{ artifactId: "launch-plan" }] } },
+  ]);
+  const link = async (audience: string) => {
+    const { token } = given(await as("alice", "POST", `/sessions/${chat.id}/share`, { audience })).share;
+    return { token, file: (await built.sessionShares.get(token))!.files[0]!.id };
+  };
+  const internal = await link("internal");
+  const external = await link("external");
+  const inside = (headers: Record<string, string>) =>
+    send("GET", `/share/internal/${internal.token}/files/${internal.file}`, headers);
+  const outside = (token: string, file: string) => send("GET", `/v1/public-shares/${token}/files/${file}`, {});
+  refused(await inside({}), "unauthorized");
+  assert.equal((await inside({ cookie: browserSessionCookie("bob") })).text, "launch at noon");
+  assert.equal((await outside(external.token, external.file)).text, "launch at noon");
+  refused(await outside(internal.token, internal.file), "not_found");
+  refused(await outside(external.token, internal.file), "not_found");
+});
+
+test("the person who asked sees what waits for their approval, and a colleague in the same chat learns only that someone else must answer", async () => {
+  await configureCommandRules(built.config);
+  const chat = await chatOf("alice");
+  await selectDefaultSandbox(built, "alice", personalScope("alice"));
+  await built.sessions.addParticipant(chat.id, "bob", chat.threadRef);
+  const asked = await built.app.turn({
+    surface: "web",
+    actor: { externalId: "alice" },
+    conversation: { kind: "dm", threadRef: chat.threadRef, audience: [{ externalId: "alice" }] },
+    text: "!run drop table drafts",
+  });
+  assert.equal(asked.status, "pending_approval");
+  const { requestId } = asked.pendingApprovals![0]!;
+  const waiting = `/v1/approvals/pending?threadRef=${encodeURIComponent(chat.threadRef)}`;
+  const one = `/v1/approvals/${requestId}`;
+  assert.equal(given(await signed(waiting, "alice")).pending.pendingApprovals[0].requestId, requestId);
+  assert.equal(given(await signed(one, "alice")).command, "drop table drafts");
+  const seenByBob = given(await signed(waiting, "bob")).pending;
+  assert.equal(seenByBob.pendingApprovals, undefined);
+  assert.match(seenByBob.reason, /waiting for someone else/);
+  refused(await signed(one, "bob"), "not_found");
+  refused(await signed(waiting), "unauthorized");
+  refused(await signed(one), "unauthorized");
 });
