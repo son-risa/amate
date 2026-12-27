@@ -33386,8 +33386,8 @@
   {
     "id": "share-overheard-statement",
     "file": "src/sessions/session-share.ts",
-    "find": "if (isHidden(item) || isOverheard(item)) continue;",
-    "replace": "if (isHidden(item)) continue;",
+    "find": "if (hidden || isOverheard(item)) continue;",
+    "replace": "if (hidden) continue;",
     "expect_red": ["TST-506"],
     "runner": "core:session-sharing",
     "promise": "PRM-125",
@@ -33410,8 +33410,8 @@
   {
     "id": "share-tool-result",
     "file": "src/sessions/session-share.ts",
-    "find": "      if (item.isError === true || body.ok === false) continue;",
-    "replace": "      if (!post) emit(\"assistant\", item.text ?? \"\", [], item.createdAt);\n      if (item.isError === true || body.ok === false) continue;",
+    "find": "      if (!post || post.turnId !== item.turnId || post.seq >= item.seq) continue;",
+    "replace": "      if (!post) emit(\"assistant\", item.text ?? \"\", [], item.createdAt);\n      if (!post || post.turnId !== item.turnId || post.seq >= item.seq) continue;",
     "expect_red": ["TST-506"],
     "runner": "core:session-sharing",
     "promise": "PRM-125",
@@ -33434,7 +33434,7 @@
   {
     "id": "share-posted-reply-missing",
     "file": "src/sessions/session-share.ts",
-    "find": "        emit(\"assistant\", post.text, attachmentIds(body.files), post.createdAt, item.turnId);\n",
+    "find": "      emit(\"assistant\", text, attachmentIds(body.files), post.createdAt, item.turnId);\n",
     "replace": "",
     "expect_red": ["TST-506"],
     "runner": "core:session-sharing",
@@ -33482,8 +33482,8 @@
   {
     "id": "share-delivered-attachment-missing",
     "file": "src/sessions/session-share.ts",
-    "find": "emit(\"assistant\", post.text, attachmentIds(body.files), post.createdAt",
-    "replace": "emit(\"assistant\", post.text, [], post.createdAt",
+    "find": "emit(\"assistant\", text, attachmentIds(body.files), post.createdAt",
+    "replace": "emit(\"assistant\", text, [], post.createdAt",
     "expect_red": ["TST-508"],
     "runner": "core:session-sharing",
     "promise": "PRM-125",
@@ -33818,7 +33818,7 @@
   {
     "id": "share-hidden-statement",
     "file": "src/sessions/session-share.ts",
-    "find": "if (isHidden(item) || isOverheard(item)) continue;",
+    "find": "if (hidden || isOverheard(item)) continue;",
     "replace": "if (isOverheard(item)) continue;",
     "expect_red": ["TST-506"],
     "runner": "core:session-sharing",
@@ -33830,8 +33830,8 @@
   {
     "id": "share-approval",
     "file": "src/sessions/session-share.ts",
-    "find": "    } else if (item.kind === \"AgentMessage\" && item.variant === \"files_delivered\") {",
-    "replace": "    } else if (item.kind === \"Elicitation\" || item.kind === \"ElicitationResponse\") {\n      emit(\"assistant\", String(body.command ?? \"\"), [], item.createdAt);\n    } else if (item.kind === \"AgentMessage\" && item.variant === \"files_delivered\") {",
+    "find": "    } else if (!hidden && item.kind === \"AgentMessage\" && item.variant === \"files_delivered\") {",
+    "replace": "    } else if (item.kind === \"Elicitation\" || item.kind === \"ElicitationResponse\") {\n      emit(\"assistant\", String(body.command ?? \"\"), [], item.createdAt);\n    } else if (!hidden && item.kind === \"AgentMessage\" && item.variant === \"files_delivered\") {",
     "expect_red": ["TST-507"],
     "runner": "core:session-sharing",
     "promise": "PRM-125",
@@ -58839,6 +58839,78 @@
     "promise": "PRM-2061",
     "aim": "the definition is saved before the provider answers",
     "why": "A model the provider refuses would already be in the organization's list.",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "share-hidden-reply",
+    "file": "src/sessions/session-share.ts",
+    "find": "if (isUserItem(item) || (hidden && isAgentReply(item))) {",
+    "replace": "if (isUserItem(item)) {",
+    "expect_red": ["TST-4651"],
+    "runner": "core:signed-in-actions",
+    "promise": "PRM-2065",
+    "aim": "a reply marked hidden is in the copy",
+    "why": "readers of the link see a reply that nobody was shown",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "share-hidden-post",
+    "file": "src/sessions/session-share.ts",
+    "find": "if (!post.turnId || hidden || isHidden(post)) continue;",
+    "replace": "if (!post.turnId || isHidden(post)) continue;",
+    "expect_red": ["TST-4651"],
+    "runner": "core:signed-in-actions",
+    "promise": "PRM-2065",
+    "aim": "a post whose receipt is marked hidden is in the copy",
+    "why": "readers of the link see a post that nobody was shown",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "share-shown-post-dropped",
+    "file": "src/sessions/session-share.ts",
+    "find": "if (!post.turnId || hidden || isHidden(post)) continue;",
+    "replace": "if (post.turnId) continue;",
+    "expect_red": ["TST-4651"],
+    "runner": "core:signed-in-actions",
+    "promise": "PRM-2065",
+    "aim": "a post that was shown is missing from the copy",
+    "why": "the copy loses what AI told the person",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "share-post-other-turn",
+    "file": "src/sessions/session-share.ts",
+    "find": "if (!post || post.turnId !== item.turnId || post.seq >= item.seq) continue;",
+    "replace": "if (!post || post.seq >= item.seq) continue;",
+    "expect_red": ["TST-4652"],
+    "runner": "core:session-sharing",
+    "promise": "PRM-2066",
+    "aim": "a receipt of another turn counts for a post",
+    "why": "a post that was not delivered appears as delivered",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "share-post-earlier-receipt",
+    "file": "src/sessions/session-share.ts",
+    "find": "if (!post || post.turnId !== item.turnId || post.seq >= item.seq) continue;",
+    "replace": "if (!post || post.turnId !== item.turnId) continue;",
+    "expect_red": ["TST-4652"],
+    "runner": "core:session-sharing",
+    "promise": "PRM-2066",
+    "aim": "a receipt saved before a post counts for it",
+    "why": "a post that was not delivered appears as delivered",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "share-post-without-turn",
+    "file": "src/sessions/session-share.ts",
+    "find": "if (!post.turnId || hidden || isHidden(post)) continue;",
+    "replace": "if (hidden || isHidden(post)) continue;",
+    "expect_red": ["TST-4652"],
+    "runner": "core:session-sharing",
+    "promise": "PRM-2066",
+    "aim": "a post saved with no turn is in the copy",
+    "why": "the copy shows a post that no receipt can be matched to",
     "by": "hand, 2026-12-27"
   }
 ]
