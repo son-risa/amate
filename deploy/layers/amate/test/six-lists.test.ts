@@ -420,8 +420,6 @@ test("the data model marks the tables UNTENANTED names as one per deployment wit
 });
 
 const NOT_IN_DB: Record<string, string> = {
-  e2b_deploy_bodies:
-    "src/wiring.ts names it for the e2b deploy provider, but neither db/schema.sql nor any migration creates it",
   auto_flagger_configs: "no store creates it",
 };
 const VECTORS = "memory_fact_vectors";

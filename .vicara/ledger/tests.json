@@ -7460,7 +7460,7 @@
   },
   "TST-1720": {
     "file": "deploy/layers/amate/test/setting-qm-config.test.ts",
-    "name": "the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 38 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields",
+    "name": "the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 37 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields",
     "runner": "layer:setting-qm-config",
     "promises": ["PRM-449"]
   },
@@ -11126,15 +11126,9 @@
   },
   "TST-2946": {
     "file": "cli/test/render-services.test.ts",
-    "name": "Render appRegion accepts supported regions without changing the core region",
+    "name": "Render rejects retired appRegion at config load while keeping supported regions",
     "promises": ["PRM-1075"],
     "runner": "cli:render-services"
-  },
-  "TST-2947": {
-    "file": "cli/test/render-up.test.ts",
-    "name": "Render appRegion changes the app creation default without moving deployment resources",
-    "promises": ["PRM-1075"],
-    "runner": "cli:render-up"
   },
   "TST-2948": {
     "file": "cli/test/render-up.test.ts",
@@ -12414,7 +12408,7 @@
   "TST-3346": {
     "file": "test/config.test.ts",
     "runner": "core:config",
-    "promises": ["PRM-1288", "PRM-1408", "PRM-1438", "PRM-1439", "PRM-1440", "PRM-1441", "PRM-1442"]
+    "promises": ["PRM-1288", "PRM-1438", "PRM-1439", "PRM-1440", "PRM-1441", "PRM-1442", "PRM-2070"]
   },
   "TST-3347": {
     "file": "test/config.test.ts",
@@ -13191,27 +13185,15 @@
   },
   "TST-3499": {
     "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
-    "name": "the Render app-publishing settings hold the source, project, environment and MinIO service their environment variables name",
+    "name": "the Render app-publishing settings hold the trimmed key and workspace their environment variables name",
     "runner": "layer:setting-deploy-env",
     "promises": ["PRM-1407"]
   },
   "TST-3500": {
     "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
-    "name": "publishing apps on Render is refused with the name of the setting that is missing or malformed",
+    "name": "publishing apps on Render is refused with the name of the setting that is missing or blank",
     "runner": "layer:setting-deploy-env",
     "promises": ["PRM-1407"]
-  },
-  "TST-3501": {
-    "file": "test/config.test.ts",
-    "name": "Render app region defaults to the core region and accepts a separate creation region",
-    "runner": "core:config",
-    "promises": ["PRM-1408"]
-  },
-  "TST-3502": {
-    "file": "test/render-deploy-provider.test.ts",
-    "name": "Render app create, update, rollback, and archive retain one service with a persistent disk and scoped data",
-    "runner": "core:render-deploy-provider",
-    "promises": ["PRM-1409"]
   },
   "TST-3503": {
     "file": "deploy/layers/amate/test/setting-qm-config-reach.test.ts",
@@ -15991,15 +15973,9 @@
   },
   "TST-4001": {
     "file": "cli/test/render-ops.test.ts",
-    "name": "Render shutdown ignores app services outside the saved project",
+    "name": "Render shutdown ignores services outside the saved deployment",
     "runner": "cli:render-ops",
     "promises": ["PRM-1610"]
-  },
-  "TST-4002": {
-    "file": "cli/test/render-ops.test.ts",
-    "name": "Render protects published apps in owner environments before shutdown or purge",
-    "runner": "cli:render-ops",
-    "promises": ["PRM-1611"]
   },
   "TST-4003": {
     "file": "cli/test/render-ops.test.ts",
@@ -19361,5 +19337,11 @@
     "name": "a key in base64 after a line break leaves nested tool input whole and is not relayed",
     "runner": "core:memorable-provider",
     "promises": ["PRM-2071"]
+  },
+  "TST-4658": {
+    "file": "test/config.test.ts",
+    "name": "The Render sandbox backend needs a tagged, digest-pinned RENDER_SANDBOX_IMAGE",
+    "runner": "core:config",
+    "promises": ["PRM-2070"]
   }
 }

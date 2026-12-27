@@ -661,13 +661,6 @@ outbound-host:marketplace.zoom.us
 env:QM_STORAGE_SECRET_KEY
 env:RENDER_API_KEY
 env:RENDER_WORKSPACE_ID
-env:RENDER_REGION
-env:RENDER_DEPLOY_REPO
-env:RENDER_DEPLOY_BRANCH
-env:RENDER_MINIO_SERVICE_ID
-env:RENDER_PROJECT_ID
-env:RENDER_ENVIRONMENT_ID
-env:RENDER_APP_REGION
 env:AWS_ENDPOINT_URL_S3
 dependency:@anthropic-ai/claude-agent-sdk
 env:PUBLIC_PORT
@@ -677,6 +670,7 @@ env:GENERIC_CHAT_LABEL
 env:EGRESS_PROXY_URL
 env:EGRESS_PROXY_EXEMPT_BACKENDS
 env:RENDER_SANDBOX_IMAGE
+env:RENDER_SANDBOX_GROUP_ID
 admin-setting:spend-limit
 route:POST /v1/admin/users/:principalId/offboard
 route:POST /v1/admin/users/:principalId/reactivate

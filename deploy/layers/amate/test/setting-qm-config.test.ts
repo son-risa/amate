@@ -90,7 +90,7 @@ const URL_BADS = [
 ];
 const NAME_BADS = (tooLong: number, pattern: string): unknown[] => [5, "", "a".repeat(tooLong), pattern];
 
-test("the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 38 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields", () => {
+test("the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 37 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields", () => {
   const rows: [path: string, base: Raw, bads: unknown[], good: Record<string, unknown>][] = [
     ["apiUrl", docker, URL_BADS, { apiUrl: "https://api.acme.example" }],
     [
@@ -134,7 +134,6 @@ test("the CLI refuses a qm.config.jsonc whose field is outside its type or range
     ["modelProvider", docker, [5, "nope"], { modelProvider: "openai" }],
     ["orgId", docker, [5, "Acme"], { orgId: "acme-two" }],
     ["publicUrl", docker, URL_BADS, { publicUrl: "http://localhost:9090" }],
-    ["render.appRegion", render, [5, "mars"], { "render.appRegion": "ohio" }],
     ["render.postgresDiskSizeGB", render, ["10", 1.5, 0, 7], { "render.postgresDiskSizeGB": 15 }],
     ["render.region", render, [5, "mars"], { "render.region": "frankfurt" }],
     ["render.source.branch", render, [5, "", "a..b"], { "render.source.branch": "release" }],

@@ -41,7 +41,7 @@ const COUNTS: Record<string, number> = {
   "web-ui-view": 16,
   "web-ui-pane": 1,
   "admin-view": 26,
-  env: 459,
+  env: 453,
   oauth: 9,
   "model-provider": 3,
   "custom-protocol": 5,
@@ -60,7 +60,7 @@ const COUNTS: Record<string, number> = {
   "user-setting": 2,
 };
 
-const UNCOUNTED = { "outbound-host": 41, spawn: 43, "identity-header": 121 };
+const UNCOUNTED = { "outbound-host": 41, spawn: 43, "identity-header": 120 };
 
 type Requirements = Record<string, { state: string; home?: string; surfaces?: string[] }>;
 

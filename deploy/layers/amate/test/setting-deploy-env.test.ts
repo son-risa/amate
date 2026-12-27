@@ -58,67 +58,16 @@ test("the Fly and Porter app-publishing settings hold what their environment var
   ]);
 });
 
-const RENDER = {
-  DEPLOY_PROVIDER: "render",
-  RENDER_WORKSPACE_ID: "tea-acme",
-  RENDER_DEPLOY_REPO: "https://github.com/acme/qm",
-  RENDER_DEPLOY_BRANCH: "main",
-  GIT_SHA: "a".repeat(40),
-  RENDER_MINIO_SERVICE_ID: "srv-minio",
-  RENDER_PROJECT_ID: "prj-acme",
-  RENDER_ENVIRONMENT_ID: "evm-acme",
-};
+const RENDER = { DEPLOY_PROVIDER: "render", RENDER_API_KEY: " rnd_acme ", RENDER_WORKSPACE_ID: " tea-acme " };
 
-test("the Render app-publishing settings hold the source, project, environment and MinIO service their environment variables name", () => {
-  const { source, projectId, environmentId, minioServiceId } = deploySettings(RENDER, undefined).renderDeploy;
-  assert.deepEqual(
-    { source, projectId, environmentId, minioServiceId },
-    {
-      source: { repo: "https://github.com/acme/qm", branch: "main", commit: "a".repeat(40) },
-      projectId: "prj-acme",
-      environmentId: "evm-acme",
-      minioServiceId: "srv-minio",
-    },
-  );
+test("the Render app-publishing settings hold the trimmed key and workspace their environment variables name", () => {
+  assert.deepEqual(deploySettings(RENDER, undefined).renderDeploy, { apiKey: "rnd_acme", workspaceId: "tea-acme" });
 });
 
-test("publishing apps on Render is refused with the name of the setting that is missing or malformed", () => {
-  const refusal = (changes: Record<string, string | undefined>): string => {
-    try {
-      deploySettings({ ...RENDER, ...changes }, undefined);
-      return "accepted";
-    } catch (error) {
-      return (error as Error).message;
-    }
-  };
-  const needsSource = "DEPLOY_PROVIDER=render requires RENDER_DEPLOY_REPO, RENDER_DEPLOY_BRANCH, and GIT_SHA";
-  const together = "RENDER_DEPLOY_REPO and RENDER_DEPLOY_BRANCH must be set together";
-  assert.deepEqual(
-    {
-      noRepo: refusal({ RENDER_DEPLOY_REPO: undefined }),
-      noBranch: refusal({ RENDER_DEPLOY_BRANCH: undefined }),
-      noSource: refusal({ RENDER_DEPLOY_REPO: undefined, RENDER_DEPLOY_BRANCH: undefined }),
-      badRepo: refusal({ RENDER_DEPLOY_REPO: "http://example.com/acme/qm" }),
-      badBranch: refusal({ RENDER_DEPLOY_BRANCH: "a..b" }),
-      noMinio: refusal({ RENDER_MINIO_SERVICE_ID: undefined }),
-      badMinio: refusal({ RENDER_MINIO_SERVICE_ID: "minio" }),
-      noProject: refusal({ RENDER_PROJECT_ID: undefined }),
-      badProject: refusal({ RENDER_PROJECT_ID: "acme" }),
-      noEnvironment: refusal({ RENDER_ENVIRONMENT_ID: undefined }),
-      badEnvironment: refusal({ RENDER_ENVIRONMENT_ID: "acme" }),
-    },
-    {
-      noRepo: together,
-      noBranch: together,
-      noSource: needsSource,
-      badRepo: "RENDER_DEPLOY_REPO must be an HTTPS GitHub repository URL without credentials",
-      badBranch: "RENDER_DEPLOY_BRANCH must be a valid Git branch name",
-      noMinio: "DEPLOY_PROVIDER=render requires RENDER_MINIO_SERVICE_ID",
-      badMinio: "DEPLOY_PROVIDER=render requires RENDER_MINIO_SERVICE_ID",
-      noProject: "DEPLOY_PROVIDER=render requires RENDER_PROJECT_ID",
-      badProject: "RENDER_PROJECT_ID must be a project ID (prj-...)",
-      noEnvironment: "DEPLOY_PROVIDER=render requires RENDER_ENVIRONMENT_ID",
-      badEnvironment: "RENDER_ENVIRONMENT_ID must be an environment ID (evm-...)",
-    },
-  );
+test("publishing apps on Render is refused with the name of the setting that is missing or blank", () => {
+  for (const name of ["RENDER_API_KEY", "RENDER_WORKSPACE_ID"])
+    for (const value of [undefined, " "])
+      assert.throws(() => deploySettings({ ...RENDER, [name]: value }, undefined), {
+        message: `DEPLOY_PROVIDER=render requires ${name}`,
+      });
 });

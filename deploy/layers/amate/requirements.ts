@@ -194,7 +194,7 @@ export function placementFaults(ledger: Ledger, gridCells: GridCells): string[] 
   return out;
 }
 
-const UNEXPLAINED_EMPTY_CEILING = 343;
+const UNEXPLAINED_EMPTY_CEILING = 341;
 
 export function unexplainedFaults(ledger: Ledger): string[] {
   const empty = Object.entries(ledger.promises)

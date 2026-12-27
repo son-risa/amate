@@ -23,10 +23,10 @@
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
 - L9 REQ-49 Slack で使う: 区分 5、約束 70（上流 23、AMATE 47）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
-- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 32（上流 15、AMATE 17）
+- L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 15（上流 5、AMATE 10）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 128（上流 70、AMATE 58）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 126（上流 69、AMATE 57）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 27（上流 13、AMATE 14）
 
 ## 要件
@@ -545,8 +545,7 @@
       - 検査 TST-3452 `test/fly-peer-claims.test.ts` `a stale stopped-task observation cannot replace a newly assigned owner`
       - 検査 TST-3453 `test/fly-peer-claims.test.ts` `ECS termination requires the exact task and STOPPED status without failures`
       - 検査 TST-3454 `test/fly-peer-claims.test.ts` `termination evidence is never copied to a replacement task`
-    - PRM-1409 Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。（上流）—— 変異 2 本
-      - 検査 TST-3502 `test/render-deploy-provider.test.ts` `Render app create, update, rollback, and archive retain one service with a persistent disk and scoped data`
+    - PRM-1409 Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。（上流、retired）—— 変異 0 本
     - PRM-1644 Fly の peer（Fly への専用の網の端）は、組織ごとではなく配備の全体で分け合う。止まったと確かめられていない本体が持っている peer は、別の組織の名で動く本体には渡さない（上流）—— 変異 2 本
       - 検査 TST-4059 `test/process-level-stores.test.ts` `never hands one WireGuard peer to core processes running under different tenants`
     - PRM-1860 決めた時間だれも使っていないアプリは、どの組織の物も、そのアプリの組織のために止まり、その組織で、止まった印が付く。いつも動かすと決めたアプリは別。アプリを動かす所が自分で眠らせる場合は、本体は止めない（上流）—— 変異 3 本
@@ -2649,10 +2648,9 @@
       - 検査 TST-2937 `cli/test/aws.test.ts` `AWS core receives the configured model and virtual-service environment`
       - 検査 TST-2938 `cli/test/fly-derive.test.ts` `derived Fly configs contain only the deployment's region, org, sandbox, and sign-in policy`
       - 検査 TST-2939 `cli/test/layer-wiring.test.ts` `model → PI_MODEL and host ports follow the offset map (core API+0, core front door+2, egress proxy+4)`
-    - PRM-1075 source `{ repo: "https://github.com/acme/qm", branch: "main" }` で作った配備では、`core` の `renderServiceEnv` は、`RENDER_DEPLOY_REPO` を `config.render.source.repo`、`RENDER_DEPLOY_BRANCH` をその source の branch `"main"` にする。`appRegion` が `undefined` のときは、`RENDER_APP_REGION` を `config.render.region` にする。同じ配備（`render.region` は `"oregon"`）で `appRegion` が `"oregon"`、`"ohio"`、`"virginia"`、`"frankfurt"`、`"singapore"` のときは、`RENDER_APP_REGION` をその値、`RENDER_REGION` を `"oregon"` にし、`reports` には `RENDER_APP_REGION` を渡さない。`loadConfigAt` は、`"us-east-1"`、`"Virginia"`、`""`、`null`、`3`、`{}` を `/render.appRegion must be a Render region/` で断る。`config.render.source` を `{ repo: "https://github.com/acme/qm", branch: "render-test" }` にした配備で `up` した後、`srv-acme-core` は `RENDER_DEPLOY_REPO` が `"https://github.com/acme/qm"`、`RENDER_DEPLOY_BRANCH` が `"render-test"` になる。その雛形の `render.region` が `"oregon"` の配備で、`up` の後に `config.render.appRegion` を `"virginia"` にしてもう一度 `up` すると、`srv-acme-core` は `RENDER_APP_REGION` が `"virginia"`、`RENDER_REGION` が `"oregon"` になる。（上流）—— 変異 12 本
+    - PRM-1075 Render で qm up した後、本体と MinIO はどちらも render.source が示すリポジトリから作られる。本体は、その branch から、自動の配備を切った形で作られる。本体は `deploy/core/Dockerfile`、MinIO は `deploy/render-minio/Dockerfile` を使う。CLI が本体のために作る設定には、配備設定の作業場の id が入る。`render.appRegion` を持つ qm.config.jsonc は、知らない欄として断る。試験では Render そのものは置き換えている（上流）—— 変異 7 本
       - 検査 TST-2945 `cli/test/render-services.test.ts` `Render uses Git builds for all services and rejects image overrides`
-      - 検査 TST-2946 `cli/test/render-services.test.ts` `Render appRegion accepts supported regions without changing the core region`
-      - 検査 TST-2947 `cli/test/render-up.test.ts` `Render appRegion changes the app creation default without moving deployment resources`
+      - 検査 TST-2946 `cli/test/render-services.test.ts` `Render rejects retired appRegion at config load while keeping supported regions`
       - 検査 TST-2948 `cli/test/render-up.test.ts` `Render builds QM services and MinIO from Git`
     - PRM-1077 `imageFromStack` の設定（`imageFrom` は `"qm"`）の `core` について、`derivedTomlFor` は `app = "beta-core"`、`ORG_ID = "beta"`、`PUBLIC_WEB_URL = "https://beta-core.fly.dev"`、`STACK_MARKER = "beta-sandboxes"` を含む。（上流）—— 変異 5 本
       - 検査 TST-2953 `cli/test/fly-derive.test.ts` `an imageFrom stack reuses the reference images and overrides only its own keys`
@@ -2799,9 +2797,8 @@
     - PRM-1609 Render では、--purge を付けない qm down は MinIO のサービスを休止し、サービスも Postgres も消さない。次の qm up の後は、本体と MinIO がどちらも動いている（上流）—— 変異 3 本
       - 検査 TST-4000 `cli/test/render-ops.test.ts` `Render stops services and resumes them while retaining database and disk`
     - PRM-1610 Render では、この配備のプロジェクトの外にある公開アプリは qm down を妨げず、qm down はそのアプリのサービスへの求めを送らない（上流）—— 変異 1 本
-      - 検査 TST-4001 `cli/test/render-ops.test.ts` `Render shutdown ignores app services outside the saved project`
-    - PRM-1611 Render では、配備のプロジェクトのどの環境であっても、公開アプリが動いているあいだは、qm down は --purge の有無にかかわらず断られ、何も変えない。休止中の公開アプリが妨げるのは --purge だけ（上流）—— 変異 4 本
-      - 検査 TST-4002 `cli/test/render-ops.test.ts` `Render protects published apps in owner environments before shutdown or purge`
+      - 検査 TST-4001 `cli/test/render-ops.test.ts` `Render shutdown ignores services outside the saved deployment`
+    - PRM-1611 Render では、配備のプロジェクトのどの環境であっても、公開アプリが動いているあいだは、qm down は --purge の有無にかかわらず断られ、何も変えない。休止中の公開アプリが妨げるのは --purge だけ（上流、retired）—— 変異 0 本
     - PRM-1612 Render では、qm down --purge が本体の削除で失敗すると、Postgres は残り、qm down --purge をもう一度走らせて終えるまで qm up は断られる。やり直しはサービスと Postgres を消してプロジェクトを残し、その後の qm up は新しいプロジェクトを作らずに配備する（上流）—— 変異 4 本
       - 検査 TST-4003 `cli/test/render-ops.test.ts` `Render purge resumes partial deletion and retains the project`
     - PRM-1613 Render への秘密の送りは、環境変数の file の行のうち、この配備の秘密でない物を送らない。そこに空の AWS_SESSION_TOKEN があっても、本体が持つ値は変わらない（上流）—— 変異 1 本
@@ -2930,13 +2927,11 @@
     - PRM-1406 本体は、`ECS_CONTAINER_METADATA_URI_V4` と `FLY_REGION` を Fly での公開の設定に、前後の空白を除いた `PORTER_SANDBOX_NAME_PREFIX` を Porter での公開とサンドボックスの両方の設定に入れ、入れていないものは値なしにする。（AMATE）—— 変異 3 本
       - 検査 TST-3498 `deploy/layers/amate/test/setting-deploy-env.test.ts` `the Fly and Porter app-publishing settings hold what their environment variables say and are absent when unset`
       - 検査 TST-3538 `deploy/layers/amate/test/setting-deploy-env.test.ts`
-    - PRM-1407 `DEPLOY_PROVIDER=render` のとき、`deploySettings` は、`RENDER_DEPLOY_REPO`・`RENDER_DEPLOY_BRANCH`・`GIT_SHA` をソースに、`RENDER_PROJECT_ID` をプロジェクトに、`RENDER_ENVIRONMENT_ID` を環境に、`RENDER_MINIO_SERVICE_ID` を MinIO のサービスに入れ、この 5 つの `RENDER_` の設定のどれかが無いか形が崩れていると、その設定を名指して断る。（AMATE）—— 変異 11 本
-      - 検査 TST-3499 `deploy/layers/amate/test/setting-deploy-env.test.ts` `the Render app-publishing settings hold the source, project, environment and MinIO service their environment variables name`
-      - 検査 TST-3500 `deploy/layers/amate/test/setting-deploy-env.test.ts` `publishing apps on Render is refused with the name of the setting that is missing or malformed`
+    - PRM-1407 `DEPLOY_PROVIDER=render` のとき、`deploySettings` は、前後の空白を除いた `RENDER_API_KEY` と `RENDER_WORKSPACE_ID` を持ち、この 2 つのどちらかが無いか空白だけのときは、その設定を名指して断る。（AMATE）—— 変異 4 本
+      - 検査 TST-3499 `deploy/layers/amate/test/setting-deploy-env.test.ts` `the Render app-publishing settings hold the trimmed key and workspace their environment variables name`
+      - 検査 TST-3500 `deploy/layers/amate/test/setting-deploy-env.test.ts` `publishing apps on Render is refused with the name of the setting that is missing or blank`
       - 検査 TST-3538 `deploy/layers/amate/test/setting-deploy-env.test.ts`
-    - PRM-1408 `loadConfig` は、Render の地域を `RENDER_REGION` にする。公開したアプリの地域は、前後の空白を除いた `RENDER_APP_REGION`、入っていなければ Render の地域にし、どちらも無ければ `oregon` にする。（AMATE）—— 変異 3 本
-      - 検査 TST-3346 `test/config.test.ts`
-      - 検査 TST-3501 `test/config.test.ts` `Render app region defaults to the core region and accepts a separate creation region`
+    - PRM-1408 `loadConfig` は、Render の地域を `RENDER_REGION` にする。公開したアプリの地域は、前後の空白を除いた `RENDER_APP_REGION`、入っていなければ Render の地域にし、どちらも無ければ `oregon` にする。（AMATE、retired）—— 変異 0 本
     - PRM-1433 10 の sandbox の提供元（Agent37・AWS・ローカル・DigitalOcean・E2B・Modal・Porter・Smolmachines・Sprites・Superserve）の 39 の設定のうち、36 は未設定なら提供元の設定に現れず、AWS の地域は未設定なら us-west-2、AWS のイメージは未設定なら qm-microvm-sandbox になる。この 38 は、値を入れるとその提供元の設定に届き、AWS_SANDBOX_REGION は AWS_REGION より優先される。SANDBOX_BACKEND が porter のとき、KUBERNETES_SERVICE_HOST があれば Porter の sandbox の API の場所が決まったとみなし、core は設定を受け入れる（AMATE）—— 変異 24 本
       - 検査 TST-3542 `deploy/layers/amate/test/setting-text-values.test.ts` `each of 39 text settings of 10 sandbox providers is absent when unset, except the AWS region and image which have a default, and reaches its provider's settings when set`
       - 検査 TST-3602 `deploy/layers/amate/test/setting-text-values.test.ts`
@@ -2960,8 +2955,8 @@
       - 検査 TST-1716 `deploy/layers/amate/test/setting-secret-gates.test.ts` `core boot names each of 11 sandbox and OAuth secrets when its sandbox backend, the e2b or Porter deploy provider or the Dropbox client id is set and the secret is missing, and names none of them when the secret is set, when nothing turns it on, or when another of these settings is on`
       - 検査 TST-1717 `deploy/layers/amate/test/setting-secret-gates.test.ts`
   - **REQ-214 配備の設定の file に型や範囲の外の値を書くと、cli はその欄を名指して読み込みを断り、正しい値なら通す**（上流）
-    - PRM-449 CLI は、配備設定の 38 の欄のそれぞれと、その検査の各条件について、型や範囲の外の欄を持つ qm.config.jsonc を、その欄を名指して断り、その欄の別の妥当な値は受け入れ、これらの欄のほかは名指さない（AMATE）—— 変異 28 本
-      - 検査 TST-1720 `deploy/layers/amate/test/setting-qm-config.test.ts` `the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 38 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields`
+    - PRM-449 CLI は、配備設定の 37 の欄のそれぞれと、その検査の各条件について、型や範囲の外の欄を持つ qm.config.jsonc を、その欄を名指して断り、その欄の別の妥当な値は受け入れ、これらの欄のほかは名指さない（AMATE）—— 変異 28 本
+      - 検査 TST-1720 `deploy/layers/amate/test/setting-qm-config.test.ts` `the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 37 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields`
       - 検査 TST-1721 `deploy/layers/amate/test/setting-qm-config.test.ts`
     - PRM-1078 `loadConfigAt` は `imageOverrides: { core: "ghcr.io/x:1" }` を書いたとおりに読む。`updateConfigStrings` は道 `imageOverrides` に対して `// deployment` を残し、渡された `registry.fly.io/acme-core@sha256:` の digest を `imageOverrides.core` に書く。`imageOverrides.core` が `"example.test/core:custom"` のとき、`renderConfigErrors` は `/remove imageOverrides/` を返す。（上流）—— 変異 4 本
       - 検査 TST-2945 `cli/test/render-services.test.ts` `Render uses Git builds for all services and rejects image overrides`
@@ -5541,6 +5536,9 @@
     - PRM-1442 loadConfig は、CORE_SIGNING_SECRET が十分に強ければ WORKSPACE_PROVISIONER_URL をそのまま使う。CORE_SIGNING_SECRET が空なら断り、配備そのもののモデルの鍵と一緒に置いたときも、その名前を挙げて断る（試したのは OPENAI_API_KEY と CODEX_AUTH_CREDENTIAL の組）（AMATE）—— 変異 3 本、升 GRD-9
       - 検査 TST-3346 `test/config.test.ts`
       - 検査 TST-3551 `test/config.test.ts` `a workspace provisioner needs a strong signing secret and no deployment model credentials`
+    - PRM-2070 SANDBOX_BACKEND が render のとき、loadConfig は、前後の空白を除いた RENDER_SANDBOX_GROUP_ID を sandbox の group にし、sbg- で始まらない id は断る（AMATE）—— 変異 3 本、升 GRD-9
+      - 検査 TST-3346 `test/config.test.ts`
+      - 検査 TST-4658 `test/config.test.ts` `The Render sandbox backend needs a tagged, digest-pinned RENDER_SANDBOX_IMAGE`
 
 ## 升 GRD-10 に移した要件
 

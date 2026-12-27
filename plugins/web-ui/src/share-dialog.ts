@@ -179,17 +179,15 @@ export async function openShare(
     );
     return { access: persona.access ?? [], role: persona.role };
   };
+  const rememberLabel = (scopeId: string, label: string) => {
+    if (scopeId.startsWith("personal:")) rememberScopeLabels(undefined, { [scopeId]: label });
+    else if (scopeId.startsWith("channel:") || scopeId.startsWith("team:")) rememberScopeLabels({ [scopeId]: label });
+  };
   const rememberBotAccess = (entries: readonly PersonaAccessInput[]) => {
-    const botLabels: Record<string, string> = {};
-    const botNames: Record<string, string> = {};
     for (const entry of entries) {
       const label = entry.label?.trim();
-      if (!label) continue;
-      if (entry.scopeId.startsWith("personal:")) botNames[entry.scopeId] = label;
-      else if (entry.scopeId.startsWith("channel:") || entry.scopeId.startsWith("team:"))
-        botLabels[entry.scopeId] = label;
+      if (label) rememberLabel(entry.scopeId, label);
     }
-    rememberScopeLabels(botLabels, botNames);
   };
   const botRoleOf = (scope: string): PersonaRole => botAccess.find((entry) => entry.scopeId === scope)?.role ?? "read";
   const updateBotShare = async (scope: string, value: string, confirmed = false): Promise<Grant[]> => {
@@ -250,47 +248,49 @@ export async function openShare(
     grantees = response.grantees;
     rememberScopeLabels(response.labels, response.names);
   };
-  const change = async (scope: string, value: string, email?: string, confirmed = false) => {
-    if (busy) return;
+  const guarded = async (fallback: string, work: () => Promise<void>, retry: () => Promise<void>) => {
     closeFormMenus();
     busy = true;
     error = "";
     draw();
     try {
-      if (type === "bot") {
-        grantees = await updateBotShare(scope, value, confirmed);
-        await loadPersonas();
-        hooks.onChange?.();
-      } else {
-        const response = await api<ShareResponse>(endpoint, {
-          method: "POST",
-          body: JSON.stringify({ ...(email ? { email } : { scope }), access: value }),
-        });
-        applyShareResponse(response);
-        hooks.onChange?.();
-        if (response.invitation?.emailProblem)
-          error = t("Access granted, but no invitation email was sent: {problem}", {
-            problem: serverText(response.invitation.emailProblem),
-          });
-      }
-      selected = null;
-      query = "";
-      people.clear();
+      await work();
     } catch (e) {
       const warning = credentialExposureMessage(e);
-      if (warning) {
-        pendingExposure = {
-          message: warning,
-          confirmLabel: t("Allow access"),
-          run: () => change(scope, value, email, true),
-        };
-      } else {
-        error = errMessage(e, t("Could not update permissions."));
-      }
+      if (warning) pendingExposure = { message: warning, confirmLabel: t("Allow access"), run: retry };
+      else error = errMessage(e, fallback);
     } finally {
       busy = false;
       if (dialog.isConnected) draw();
     }
+  };
+  const change = async (scope: string, value: string, email?: string, confirmed = false) => {
+    if (busy) return;
+    await guarded(
+      t("Could not update permissions."),
+      async () => {
+        if (type === "bot") {
+          grantees = await updateBotShare(scope, value, confirmed);
+          await loadPersonas();
+          hooks.onChange?.();
+        } else {
+          const response = await api<ShareResponse>(endpoint, {
+            method: "POST",
+            body: JSON.stringify({ ...(email ? { email } : { scope }), access: value }),
+          });
+          applyShareResponse(response);
+          hooks.onChange?.();
+          if (response.invitation?.emailProblem)
+            error = t("Access granted, but no invitation email was sent: {problem}", {
+              problem: serverText(response.invitation.emailProblem),
+            });
+        }
+        selected = null;
+        query = "";
+        people.clear();
+      },
+      () => change(scope, value, email, true),
+    );
   };
   const ownerScopes = (): string[] => {
     if (!loaded) return [];
@@ -318,33 +318,20 @@ export async function openShare(
       (publicAccess && !offers.public)
     )
       return;
-    closeFormMenus();
-    busy = true;
-    error = "";
-    draw();
-    try {
-      if (next === "public") await post({ public: true }, confirmed);
-      else {
-        if (publicAccess) await post({ public: false }, confirmed);
-        const grant = orgGrant();
-        if (next === "org" && !grant) await post({ scope: "org", access: type === "bot" ? "read" : "view" }, confirmed);
-        if (next === "restricted" && grant) await post({ scope: grant.scope, access: "none" }, confirmed);
-      }
-    } catch (e) {
-      const warning = credentialExposureMessage(e);
-      if (warning) {
-        pendingExposure = {
-          message: warning,
-          confirmLabel: t("Allow access"),
-          run: () => changeGeneral(next, true),
-        };
-      } else {
-        error = errMessage(e, t("Could not update general access."));
-      }
-    } finally {
-      busy = false;
-      if (dialog.isConnected) draw();
-    }
+    await guarded(
+      t("Could not update general access."),
+      async () => {
+        if (next === "public") await post({ public: true }, confirmed);
+        else {
+          if (publicAccess) await post({ public: false }, confirmed);
+          const grant = orgGrant();
+          if (next === "org" && !grant)
+            await post({ scope: "org", access: type === "bot" ? "read" : "view" }, confirmed);
+          if (next === "restricted" && grant) await post({ scope: grant.scope, access: "none" }, confirmed);
+        }
+      },
+      () => changeGeneral(next, true),
+    );
   };
   const teamDir = createTeamDirectory({ memberOnly: type !== "bot" });
   const people = peopleSearch(
@@ -484,10 +471,7 @@ export async function openShare(
                             @click=${() => {
                               if (selected) {
                                 const chosen = selected;
-                                if (chosen.scopeId.startsWith("personal:"))
-                                  rememberScopeLabels(undefined, { [chosen.scopeId]: chosen.displayName });
-                                else if (chosen.scopeId.startsWith("team:") || chosen.scopeId.startsWith("channel:"))
-                                  rememberScopeLabels({ [chosen.scopeId]: chosen.displayName });
+                                rememberLabel(chosen.scopeId, chosen.displayName);
                                 void change(chosen.scopeId, chosen.email ? "view" : access, chosen.email);
                               }
                             }}

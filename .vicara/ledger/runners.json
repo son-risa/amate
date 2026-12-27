@@ -7408,21 +7408,6 @@
     "select": null
   },
   {
-    "name": "core:render-deploy-provider",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/render-deploy-provider.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
     "name": "layer:setting-qm-config-reach",
     "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/setting-qm-config-reach.test.ts"],
     "timeout_s": 120,

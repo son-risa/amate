@@ -27,7 +27,6 @@ import { createApprovalStore } from "./surfaces/approval-store.ts";
 import { createApprovalContinuation, createExpiredApprovalWake } from "./triggers/approval-continuation.ts";
 import { createRenderDeployProvider, type StoredRenderDeploy } from "./deploy/render-deploy-provider.ts";
 import { createRenderDeployArtifacts, type StoredRenderDeployCredential } from "./deploy/render-deploy-artifacts.ts";
-import { createRenderAppStorage, type StoredRenderAppStorage } from "./deploy/render-app-storage.ts";
 import { createVaultSecretStores } from "./credentials/vault-secret-store.ts";
 import { createEncryptedSecretStore, type SecretStoreFactory } from "./credentials/secret-store.ts";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -1003,7 +1002,11 @@ export function buildApp(
   const renderCleanup = artifactMap<StoredRenderCleanup>("render_sandbox_cleanup");
   const renderClient =
     config.renderSandbox.apiKey && config.renderSandbox.workspaceId && config.renderSandbox.image
-      ? createSdkRenderClient({ apiKey: config.renderSandbox.apiKey, workspaceId: config.renderSandbox.workspaceId })
+      ? createSdkRenderClient({
+          apiKey: config.renderSandbox.apiKey,
+          workspaceId: config.renderSandbox.workspaceId,
+          ...(config.renderSandbox.sandboxGroupId ? { sandboxGroupId: config.renderSandbox.sandboxGroupId } : {}),
+        })
       : undefined;
   const renderBaseStore = processMap<StoredRenderBase>("render_sandbox_bases");
   const renderImages = [
@@ -1016,8 +1019,10 @@ export function buildApp(
       store: renderBaseStore,
       image,
       ...(chosenImage ? { chosenImage } : {}),
+      ...(config.renderSandbox.sandboxGroupId ? { sandboxGroupId: config.renderSandbox.sandboxGroupId } : {}),
       keepImages: renderImages,
-      hold: (work) => leaderLease.hold(`render:sandbox-base:${image}`, work),
+      hold: (work) =>
+        leaderLease.hold(`render:sandbox-base:${config.renderSandbox.sandboxGroupId ?? "default"}:${image}`, work),
       onError: sandboxOnError,
     });
   const renderBase =
@@ -1773,6 +1778,42 @@ export function buildApp(
       ...(byteBucket ? { archiveBytes: durableBytes("deploy-git/", "deploy-git") } : {}),
     },
   });
+  const deployGitSecret = config.signingSecret;
+  const deployGitBase = config.apiBaseUrl;
+  const deployAppEnv =
+    deployGitSecret && deployGitBase
+      ? {
+          appEnv: async (publishedApp: PublishedApp): Promise<Record<string, string>> => {
+            const orgScope = scopeId("org", config.orgId);
+            const tenant = ambientTenant();
+            const credentials = appCredentialSlugs(
+              await serviceCreds.listServiceCredentials(orgScope),
+              await appCredentialGrants(publishedApp, {
+                tenant,
+                orgScope,
+                acl,
+                teams,
+              }),
+            );
+            return {
+              VIEWER_IDENTITY_KEY: viewerIdentityKey(deployGitSecret, publishedApp.id),
+              AGENT_API_URL: deployGitBase,
+              AGENT_CREDENTIAL_TOKEN: await mintCapabilityToken(
+                {
+                  actorId: publishedApp.createdBy,
+                  scopeId: personalScope(publishedApp.createdBy),
+                  aud: CREDENTIAL_BROKER_AUD,
+                  credentials,
+                  deployment: publishedApp.id,
+                  exp: Date.now() + APP_CREDENTIAL_TTL_MS,
+                },
+                config.capabilitySecret ?? deployGitSecret,
+                config.capabilityTokenCompression,
+              ),
+            };
+          },
+        }
+      : {};
   const renderDeployBodies = artifactMap<StoredRenderDeploy>("render_deploy_bodies");
   const renderArtifacts =
     config.deployProvider === "render"
@@ -1785,31 +1826,24 @@ export function buildApp(
       : undefined;
   const buildRenderDeploy = (): DeployProvider => {
     const render = config.renderDeploy;
-    if (!config.s3Bucket || !config.s3Endpoint || !render.source || !render.environmentId || !renderArtifacts)
+    if (!render.apiKey || !render.workspaceId || !config.apiBaseUrl || !config.signingSecret || !renderArtifacts)
       throw new Error(
-        "Render app deployment requires the QM database, storage, Git source, environment, and credential keys",
+        "Render app deployment requires RENDER_API_KEY, RENDER_WORKSPACE_ID, PUBLIC_API_URL, and CORE_SIGNING_SECRET",
       );
-    const storage = createRenderAppStorage({
-      apiKey: render.apiKey,
-      workspaceId: render.workspaceId,
-      environmentId: render.environmentId,
-      minioServiceId: render.minioServiceId,
-      endpoint: config.s3Endpoint,
-      bucket: config.s3Bucket,
-      prefix: config.s3Prefix,
-      region: config.s3Region,
-      store: artifactMap<StoredRenderAppStorage>("render_app_storage"),
-      keyMaterial: connectorSecretKey,
-      secrets: secretStore,
-    });
+    const sharedClient =
+      renderClient &&
+      config.renderSandbox.apiKey === render.apiKey &&
+      config.renderSandbox.workspaceId === render.workspaceId
+        ? renderClient
+        : undefined;
     return createRenderDeployProvider({
       ...render,
-      source: render.source,
-      environmentId: render.environmentId,
+      ...(sharedClient ? { sandboxClient: sharedClient } : {}),
       store: renderDeployBodies,
+      ...deployAppEnv,
       artifacts: renderArtifacts,
       advisoryLock,
-      resources: storage,
+      onError: sandboxOnError,
     });
   };
   const buildAwsDeploy = (): DeployProvider =>
@@ -1983,8 +2017,6 @@ export function buildApp(
   membership.managesArtifactHome = managesArtifactHome;
   membership.administers = (tenant, principalId, scope) =>
     admin.canAdminister(tenant, identity.classify(principalId), scope);
-  const deployGitSecret = config.signingSecret;
-  const deployGitBase = config.apiBaseUrl;
   const deliveries = withOffChatRecipients(
     withWebTranscriptDeliveries(createPostgresDeliveryStore(databaseUrl), sessions, runs, sessionStateBus),
     {
@@ -2016,39 +2048,7 @@ export function buildApp(
     canManageEmail: isMemberEmail,
     managesArtifactHome,
     isOrgAdmin,
-    ...(deployGitSecret && deployGitBase
-      ? {
-          appEnv: async (publishedApp: PublishedApp): Promise<Record<string, string>> => {
-            const orgScope = scopeId("org", config.orgId);
-            const tenant = ambientTenant();
-            const credentials = appCredentialSlugs(
-              await serviceCreds.listServiceCredentials(orgScope),
-              await appCredentialGrants(publishedApp, {
-                tenant,
-                orgScope,
-                acl,
-                teams,
-              }),
-            );
-            return {
-              VIEWER_IDENTITY_KEY: viewerIdentityKey(deployGitSecret, publishedApp.id),
-              AGENT_API_URL: deployGitBase,
-              AGENT_CREDENTIAL_TOKEN: await mintCapabilityToken(
-                {
-                  actorId: publishedApp.createdBy,
-                  scopeId: personalScope(publishedApp.createdBy),
-                  aud: CREDENTIAL_BROKER_AUD,
-                  credentials,
-                  deployment: publishedApp.id,
-                  exp: Date.now() + APP_CREDENTIAL_TTL_MS,
-                },
-                config.capabilitySecret ?? deployGitSecret,
-                config.capabilityTokenCompression,
-              ),
-            };
-          },
-        }
-      : {}),
+    ...deployAppEnv,
   });
   const environments = createPostgresEnvironmentStore(databaseUrl);
   const monitors = createMonitorStore(artifactMap<Monitor>("monitors", ["ownerScopeId"]));

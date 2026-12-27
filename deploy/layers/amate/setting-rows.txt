@@ -344,13 +344,10 @@ env:QM_SLACK_SERVICE_URL + env:SLACK_APP_TOKEN + env:SLACK_BOT_TOKEN | 勝つ順
 env:QM_STORAGE_SECRET_KEY
 env:REAPER_INTERVAL_MS
 env:RENDER_API_KEY
-env:RENDER_APP_REGION + qm-config:render.appRegion | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
-env:RENDER_DEPLOY_BRANCH + qm-config:render.source.branch | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
-env:RENDER_DEPLOY_REPO + qm-config:render.source.repo | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
-env:RENDER_ENVIRONMENT_ID
-env:RENDER_MINIO_SERVICE_ID
-env:RENDER_PROJECT_ID
-env:RENDER_REGION + qm-config:render.region | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
+env:RENDER_SANDBOX_GROUP_ID
+qm-config:render.source.branch
+qm-config:render.source.repo
+qm-config:render.region
 env:RENDER_SANDBOX_IMAGE
 env:RENDER_WORKSPACE_ID + qm-config:render.workspaceId | 勝つ順: 未 | 上を消すと: 未 | 戻す口: 未
 env:REQUIRE_SIGNED_PORTAL_IDENTITY

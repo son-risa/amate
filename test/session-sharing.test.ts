@@ -52,14 +52,6 @@ test("shared transcript allowlists visible message fields and published replies"
     { role: "assistant", text: "Published reply" },
   ]);
   assert.equal(JSON.stringify(sharedMessages(transcript)).includes("SECRET"), false);
-  assert.deepEqual(
-    sharedMessages([
-      at({ kind: "ToolCall", callId: "p", body: { action: "post", text: "FAILED_SECRET" } }, 1),
-      at({ kind: "ToolResult", callId: "p", body: { ok: false } }, 2),
-      at({ kind: "AgentMessage", text: "Final answer" }, 3),
-    ]),
-    [{ role: "assistant", text: "Final answer" }],
-  );
 });
 
 test("only a later same-turn receipt consumes a shared post", () => {

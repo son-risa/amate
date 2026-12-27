@@ -71,6 +71,7 @@ let archiveCandidate: AppView | null = null;
 let restoreArchiveFocus = false;
 let appToast: { app: AppView; text: string; undo?: boolean } | null = null;
 const APP_STATUS: Record<string, () => string> = {
+  deploying: () => t("Deploying"),
   running: () => t("Running"),
   stopped: () => t("Stopped"),
   archived: () => t("Archived"),
@@ -90,31 +91,18 @@ function setAppsLayout(layout: ListLayout): void {
   drawAppsPage();
 }
 
-function statusLabel(d: AppView): string {
-  if (
+function appStatus(d: AppView): TemplateResult {
+  const deploying =
     d.status === "running" &&
     d.appliedVersion !== undefined &&
     d.currentVersion !== undefined &&
-    d.appliedVersion !== d.currentVersion
-  )
-    return t("Deploying");
-  const status = d.status || "unknown";
-  return Object.hasOwn(APP_STATUS, status)
+    d.appliedVersion !== d.currentVersion;
+  const status = deploying ? "deploying" : d.status || "unknown";
+  const tone = deploying || status === "running" || status === "archived" ? status : "stopped";
+  const label = Object.hasOwn(APP_STATUS, status)
     ? APP_STATUS[status]!()
     : status.charAt(0).toLocaleUpperCase() + status.slice(1);
-}
-
-function statusClass(d: AppView): string {
-  if (
-    d.status === "running" &&
-    d.appliedVersion !== undefined &&
-    d.currentVersion !== undefined &&
-    d.appliedVersion !== d.currentVersion
-  )
-    return "deploying";
-  if (d.status === "running") return "running";
-  if (d.status === "archived") return "archived";
-  return "stopped";
+  return html`<span class="app-status ${tone}"><span></span>${label}</span>`;
 }
 
 function permissionBadge(d: AppView): TemplateResult {
@@ -217,7 +205,7 @@ function appCard(d: AppView, shown: boolean): TemplateResult {
       <div class="app-card-body">
         <span class="list-row-title" dir="auto" title=${appTitle(d)}>${appTitle(d)}</span>
         <div class="app-card-meta">
-          <span class="app-status ${statusClass(d)}"><span></span>${statusLabel(d)}</span>
+          ${appStatus(d)}
           <button
             class="btn app-manage"
             type="button"
@@ -270,8 +258,7 @@ function appRow(d: AppView): TemplateResult {
           : html`<span class="app-row-main">${title}</span>`
       }
       <div class="app-row-actions" aria-label=${t("App status and actions")}>
-        ${cardPin(d)}
-        <span class="app-status ${statusClass(d)}"><span></span>${statusLabel(d)}</span>
+        ${cardPin(d)} ${appStatus(d)}
         <button
           class="btn app-manage"
           type="button"
@@ -426,7 +413,7 @@ function drawAppDetail(d: AppView, loading = false): void {
           <div>
             <div class="app-heading-title">
               <h2 dir="auto">${appTitle(d)}</h2>
-              <span class="app-status ${statusClass(d)}"><span></span>${statusLabel(d)}</span>
+              ${appStatus(d)}
             </div>
             <div class="app-detail-url" title=${address}>${address}</div>
           </div>
@@ -774,15 +761,18 @@ async function commitEditApp(d: AppView): Promise<void> {
     }
   } catch (error) {
     appSaving = false;
-    const message = errMessage(error, t("Could not save app settings."));
-    if (currentAppActionView(d.id) === "target") {
-      appNotices.detail = { id: d.id, text: message };
-      drawAppDetail(activeApp!);
-    } else {
-      appNotices.list = "";
-      appToast = { app: d, text: message };
-      drawCurrentAppView();
-    }
+    showAppError(d, errMessage(error, t("Could not save app settings.")));
+  }
+}
+
+function showAppError(d: AppView, message: string): void {
+  if (currentAppActionView(d.id) === "target") {
+    appNotices.detail = { id: d.id, text: message };
+    drawAppDetail(activeApp!);
+  } else {
+    appNotices.list = "";
+    appToast = { app: d, text: message };
+    drawCurrentAppView();
   }
 }
 
@@ -897,15 +887,7 @@ async function archiveApp(d: AppView): Promise<void> {
     }
   } catch (error) {
     appSaving = false;
-    const message = errMessage(error, t("Could not archive app."));
-    if (currentAppActionView(d.id) === "target") {
-      appNotices.detail = { id: d.id, text: message };
-      drawAppDetail(activeApp!);
-    } else {
-      appNotices.list = "";
-      appToast = { app: d, text: message };
-      drawCurrentAppView();
-    }
+    showAppError(d, errMessage(error, t("Could not archive app.")));
   }
 }
 
@@ -941,15 +923,7 @@ async function restoreApp(d: AppView): Promise<void> {
     }
   } catch (error) {
     appSaving = false;
-    const message = errMessage(error, t("Could not restore app."));
-    if (currentAppActionView(d.id) === "target") {
-      appNotices.detail = { id: d.id, text: message };
-      drawAppDetail(activeApp!);
-    } else {
-      appNotices.list = "";
-      appToast = { app: d, text: message };
-      drawCurrentAppView();
-    }
+    showAppError(d, errMessage(error, t("Could not restore app.")));
   }
 }
 

@@ -1,10 +1,12 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { createPostgresReplayDedupe } from "../src/auth/replay-dedupe.ts";
 import assert from "node:assert/strict";
-import { chmod, mkdtemp, rm } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { connect, type AddressInfo } from "node:net";
-import { mock, test, type TestContext } from "node:test";
+import { test, type TestContext } from "node:test";
 import { createApp } from "../src/api/app.ts";
 import { createServer } from "../src/api/server.ts";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
@@ -27,15 +29,8 @@ import { testDeployBackings, testMap, testDatabaseUrl } from "./support/test-dat
 import { createPostgresGrantStore } from "../src/acl/postgres-grant-store.ts";
 import { testCore } from "./support/build-app.ts";
 
-const runner = new URL("../deploy/render-runner/start.mjs", import.meta.url);
-const sqliteBackupStop = mock.fn(async () => {});
-const startSqliteBackup = mock.fn(async (_options: { env: Record<string, string> }) => ({
-  exited: new Promise(() => {}),
-  assertRunning() {},
-  stop: sqliteBackupStop,
-}));
-mock.module(new URL("./sqlite.mjs", runner).href, { namedExports: { startSqliteBackup } });
-const { createRenderAppGateway } = await import(runner.href);
+const runner = new URL("../src/deploy/render-runner/start.mjs", import.meta.url);
+const { createRenderAppGateway, chownTree } = await import(runner.href);
 const signingSecret = "render-runner-secret".repeat(3);
 const APP_TOKEN = "a".repeat(43);
 const validToken = () => renderGatewayToken(APP_TOKEN, Date.now() + 60_000);
@@ -65,7 +60,7 @@ async function fixture(t: TestContext, appSource?: string, entrypoint = "node ap
         path: "app.cjs",
         data:
           appSource ??
-          `const result = { version: 1, port: process.env.PORT, secret: process.env.APP_SECRET, git: process.env.GIT_CONFIG_VALUE_0, dataDir: process.env.DATA_DIR, gatewayToken: process.env.QM_RENDER_APP_TOKEN };
+          `const result = { version: 1, port: process.env.PORT, secret: process.env.APP_SECRET, git: process.env.GIT_CONFIG_VALUE_0, dataDir: process.env.DATA_DIR };
 const write = () => require("node:fs").writeFileSync("result.json", JSON.stringify(result));
 write();
 require("node:http").createServer((req,res)=> {
@@ -158,12 +153,12 @@ test("Render private gateway rejects peer requests and removes its credential be
     res.end("application");
   });
   await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
-  const gateway = createRenderAppGateway({
+  const gateway = createRenderAppGateway(() => ({
     token: APP_TOKEN,
     readinessNonce: "n".repeat(43),
     isReady: () => ready,
     appPort: (application.address() as AddressInfo).port,
-  });
+  }));
   await new Promise<void>((resolve) => gateway.listen(0, "127.0.0.1", resolve));
   t.after(async () => {
     gateway.closeAllConnections();
@@ -254,11 +249,13 @@ test("Render gateway forwards WebSocket upgrades, both head buffers, and HTTP re
   });
   await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
   let ready = true;
-  const gateway = createRenderAppGateway({
+  const appPort = (application.address() as AddressInfo).port;
+  const gateway = createRenderAppGateway(() => ({
     token: APP_TOKEN,
-    appPort: (application.address() as AddressInfo).port,
+    readinessNonce: "",
+    appPort,
     isReady: () => ready,
-  });
+  }));
   await new Promise<void>((resolve) => gateway.listen(0, "127.0.0.1", resolve));
   t.after(() => {
     gateway.close();
@@ -305,10 +302,12 @@ test("Render gateway keeps proxying after clients disconnect mid-request", { tim
         started.resolve();
       });
       await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
-      const gateway = createRenderAppGateway({
+      const gateway = createRenderAppGateway(() => ({
         token: APP_TOKEN,
+        readinessNonce: "",
         appPort: (application.address() as AddressInfo).port,
-      });
+        isReady: () => true,
+      }));
       await new Promise<void>((resolve) => gateway.listen(0, "127.0.0.1", resolve));
       t.after(() => {
         gateway.closeAllConnections();
@@ -360,10 +359,12 @@ test("Render gateway flushes WebSocket close frames to a slow client", { timeout
     );
   });
   await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
-  const gateway = createRenderAppGateway({
+  const gateway = createRenderAppGateway(() => ({
     token: APP_TOKEN,
+    readinessNonce: "",
     appPort: (application.address() as AddressInfo).port,
-  });
+    isReady: () => true,
+  }));
   t.after(() => {
     gateway.close();
     application.close();
@@ -403,4 +404,21 @@ test("Render gateway flushes WebSocket close frames to a slow client", { timeout
   const response = Buffer.concat(received);
   assert.match(response.toString(), /^HTTP\/1.1 101 /);
   assert.deepEqual(response.subarray(-closeFrame.length), closeFrame);
+});
+
+test("chownTree skips symlinks and FIFOs without hanging or traversing outside dataDir", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "qm-chown-data-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const outside = join(root, "outside");
+  const dataDir = join(root, "data");
+  await mkdir(outside, { recursive: true });
+  await mkdir(dataDir, { recursive: true });
+  const secret = join(outside, "secret.json");
+  await writeFile(secret, "secret", { mode: 0o600 });
+  await symlink(outside, join(dataDir, "escape"));
+  await promisify(execFile)("mkfifo", [join(dataDir, "pipe")]);
+  await writeFile(join(dataDir, "ok.db"), "db", { mode: 0o644 });
+  await chownTree(dataDir, process.getuid?.() ?? 10001, process.getgid?.() ?? 10001);
+  const { stat: fsStat } = await import("node:fs/promises");
+  assert.equal((await fsStat(secret)).mode & 0o777, 0o600);
 });
