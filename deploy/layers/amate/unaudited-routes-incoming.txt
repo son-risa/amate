@@ -4,6 +4,3 @@
 # line here also writes a base line, `# base` and the upstream commit it brought in, and the
 # gate fails once the tree's base moves while a line is still here. An empty door names no base.
 # The change that adds a line says what it is waiting on.
-# base 790f5640a4965e5eb7ed6ff25228b0b4ca8dcc60
-harness-sessions.ts POST /v1/harness-sessions/:id/commands command
-harness-sessions.ts POST SYNC_PATH sync

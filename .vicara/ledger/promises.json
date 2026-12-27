@@ -15941,5 +15941,14 @@
     "state": "current",
     "operations": ["A-630"],
     "settings": []
+  },
+  "PRM-2121": {
+    "name": "When a signed partner-chat event names an MCP server for a message, the MCP servers listed to the AI's turn for that message are that one and no other, in a chat of the organization's own people and in one with a guest. Until an administrator opens the named MCP server to guests the list is empty, and a call to it carries the account, chat and message it came from",
+    "ja": "パートナーチャットの署名の合った事象が、発言に使う MCP サーバを名指すと、その発言への AI の回に出る MCP サーバの一覧にはその MCP サーバが出て、ほかの MCP サーバは出ず、組織の中の人どうしの会話でも、組織の外の人がいる会話でも同じである。名指した MCP サーバを、管理者が外の人のいる会話に開くまでは、一覧は空で、その MCP サーバへの呼び出しには、頼みの元の口座と会話と発言の番号が付く",
+    "requirement": "REQ-433",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-522"],
+    "settings": []
   }
 }

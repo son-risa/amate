@@ -4858,7 +4858,7 @@
     "cwd": ".",
     "env": {
       "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=\"generic-chat events are rejected unless signed with the shared secret inside five minutes\" --test-name-pattern=\"the normal composer continues a private linked chat only when enabled\""
+      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=\"generic-chat events are rejected unless signed with the shared secret inside five minutes\" --test-name-pattern=\"the normal composer continues a private linked chat only when enabled\" --test-name-pattern=\"uses only the host-scoped connector and sends its source\""
     },
     "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
     "check_line": "^ *(ok|not ok) \\d+ - ",

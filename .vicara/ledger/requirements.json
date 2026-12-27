@@ -3586,5 +3586,13 @@
     "origin": "upstream",
     "state": "current",
     "note": "上流 790f5640a までの取り込みで上流が足した（8e485fcdb）。操作の一覧の A-635〜A-639。src/api/routes/harness-sessions.ts と src/harness/harness-sessions.ts。PRM-2073〜2077 は、入口を通る試験 test/harness-session-entrances.test.ts が持つ。PRM-2079 の見回りには人や呼び手の入口が無いので、上流の部品の試験 test/harness-sessions.test.ts に結んだ。"
+  },
+  "REQ-433": {
+    "name": "パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、どの発言からの頼みかをその MCP サーバに伝える",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "note": "操作の一覧の A-522（パートナーチャットの事象の入口）の scoped_connector。社内だけの会話にも効くようになったのは、上流 cb8daec15 までの取り込み（8bf59d80a）。前は組織の外の人がいる会話だけだった。src/surfaces/generic-chat/inbound.ts・src/core/orchestrator.ts・src/mcp/mcp-tool-service.ts の servesTurn。本人がつないだアプリ（Slack など）の鍵は名指しに縛られず、社内だけの会話では今までどおり使える（src/core/orchestrator/credential-catalog.ts）。PRM-2121 の試験は上流の test/generic-chat-surface.test.ts で、道を通らず genericChatEvents を直に呼び、AI の道具の一覧と呼び出しも直に見る。本体の番地に頼んで署名の確かめまで通るのは PRM-2028。"
   }
 }

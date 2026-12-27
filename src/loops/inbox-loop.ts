@@ -52,15 +52,13 @@ export async function ensureInboxLoops(
   tokens: ConnectorTokenSource | undefined,
 ): Promise<Loop[]> {
   const outlook = Boolean(tokens && (await tokenFor(tokens, outlookAdapter.host, owner)));
-  const existing = await store.list();
   const loops: Loop[] = [];
+  const mine = (await store.list()).filter((loop) => loop.ownerScopeId === scopeId("personal", owner));
   for (const [source, { loopName: name }] of Object.entries(INBOX_SOURCE_NAMES)) {
     if (source === "outlook" && !outlook) continue;
-    const found = existing.find(
-      (loop) => loop.ownerScopeId === scopeId("personal", owner) && loop.surface === `inbox:${source}`,
-    );
-    if (found) {
-      loops.push(found);
+    const existing = mine.find((loop) => loop.surface === `inbox:${source}`);
+    if (existing) {
+      loops.push(existing);
       continue;
     }
     const { loop } = await store.create({
