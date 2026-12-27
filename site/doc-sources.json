@@ -20,10 +20,10 @@
     "engine-docs": {
       "README.md": "a2fd6fa7edc2a1cf",
       "docs/SPEC.md": "f1254627749fddea",
-      "INDEX.md": "a385af94f963e421",
+      "INDEX.md": "2e095fded48ae678",
       "cli/templates/deployment/deployment.md": "687ca6deacf9316f",
       "cli/README.md": "3e2913631d4789b1",
-      "deploy/layers/amate/local-sandbox.md": "934edfd8ad77da64"
+      "deploy/layers/amate/local-sandbox.md": "ed25b9f7d39b27c6"
     },
     "license": {
       "README.md": "a2fd6fa7edc2a1cf",

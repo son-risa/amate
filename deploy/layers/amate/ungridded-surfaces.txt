@@ -170,3 +170,10 @@ plugin-route:portal POST <APP_PUSH.path>
 route:POST /v1/sessions/:id/clear
 route:GET /v1/sessions/tails
 route:POST /v1/web/voice/control
+route:POST SYNC_PATH
+route:POST /v1/harness-sessions
+route:GET /v1/harness-sessions
+route:GET /v1/harness-sessions/:id
+route:POST /v1/harness-sessions/:id/commands
+trigger:HarnessSession
+sweeper:harness-wakes

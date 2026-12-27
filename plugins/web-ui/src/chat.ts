@@ -205,7 +205,7 @@ import { filePreviewKind } from "./file-open";
 import { audioPlayer, dataUrl, mediaFeed, mediaKind, openMediaViewer, videoThumb, type MediaItem } from "./media";
 import { checkedReplyStep, createLiveStepLine, currentStep, preStepWork, thinkingStep } from "./live-step";
 import { appState, botRailLayout, renderSidebarTop, syncUrlFromState } from "./shell";
-import { DEFAULT_GREETING, freshThreadRef } from "./shell-state";
+import { defaultGreeting, freshThreadRef } from "./shell-state";
 import { contextScope, contextsState, scopeCrumb } from "./contexts";
 import { openContextPage, sessionTopbarTpl } from "./session-scope";
 import { setPaneHeaderExtra } from "./pane-header-extras";
@@ -1656,7 +1656,7 @@ export function createChatSurface(
   }
 
   function emptyHeading(): TemplateResult {
-    const heading = html`<h1 class="chat-cta">${appState.me?.greeting ?? t(DEFAULT_GREETING)}</h1>`;
+    const heading = html`<h1 class="chat-cta">${appState.me?.greeting ?? defaultGreeting()}</h1>`;
     if (!chatState.fireAndForget) return heading;
     return html`<div class="ephemeral-empty">${heading} ${fireAndForgetHint()}</div>`;
   }

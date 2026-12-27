@@ -1,5 +1,5 @@
 import { html } from "lit";
-import { DEFAULT_GREETING } from "../shell-state.ts";
+import { defaultGreeting } from "../shell-state.ts";
 import { inputRow, savedSection } from "./setting-controls.ts";
 import type { SettingsState } from "./settings.ts";
 
@@ -49,7 +49,7 @@ const fields = [
     40,
     "Acme Corp",
   ],
-  ["greeting", "branding-greeting", "Chat greeting", "The heading on a new, empty chat.", "420px", 0, DEFAULT_GREETING],
+  ["greeting", "branding-greeting", "Chat greeting", "The heading on a new, empty chat.", "420px", 0, defaultGreeting],
   [
     "supportSlackUrl",
     "branding-support-slack-url",
@@ -74,7 +74,7 @@ export const brandingSection = (s: SettingsState) =>
         title,
         note,
         width,
-        placeholder,
+        placeholder: typeof placeholder === "string" ? placeholder : placeholder(),
         type: key.endsWith("Url") ? "url" : "text",
         maxLength: max || undefined,
         value: s.draft[key] || "",

@@ -209,7 +209,6 @@ const FOR_THE_MODEL = new Map<string, string>([
 ]);
 
 const TRANSLATED_WHERE_SHOWN = new Map<string, string>([
-  ["DEFAULT_GREETING", "the greeting of a new chat; chat.ts and welcome-about-scenes.ts look it up with t()"],
   [
     "RULES_NOTE",
     "the note under the decision rules heading; the admin pages look every text node they draw up in i18n-ja.ts",

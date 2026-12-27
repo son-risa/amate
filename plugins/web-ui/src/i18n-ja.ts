@@ -3916,6 +3916,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   gone: "もうありません。",
   session_ended: "この作業はもう終わっています。",
   "this conversation has no default computer; pass sandboxId":
-    "この会話には既定のコンピューターがありません。sandboxId を指定してください",
+    "この会話には既定のコンピュータがありません。sandboxId を指定してください",
   "the harness session this grant belongs to has ended": "この許可を出した Claude Code の作業は、もう終わっています",
 } satisfies Record<string, string>);

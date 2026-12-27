@@ -73,7 +73,7 @@ export function freshThreadRef(): string {
   return `web:${appState.me?.user ?? "anon"}:${crypto.randomUUID()}`;
 }
 
-export const DEFAULT_GREETING = "What can I help with?";
+export const defaultGreeting = () => t("What can I help with?");
 
 export function orgName(fallback = t("your organization")): string {
   return appState.me?.companyName?.trim() || fallback;

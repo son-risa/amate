@@ -72,7 +72,8 @@ test("the door closes at the next sync: nothing may wait at it once the tree's u
     waiting.length <= DOOR_CEILING,
     `${waiting.length} routes wait at the door, over the ${DOOR_CEILING} it holds. Every other kind is pinned to its exact count, and the door was the one place with no ceiling: an upstream sync that brings a crowd of unaudited routes should go red on the crowd itself, not slip through one line at a time`,
   );
-  for (const line of waiting) assert.match(line, /^\S+ (POST|PUT|PATCH|DELETE) \/\S+ \S+$/, `unreadable line: ${line}`);
+  for (const line of waiting)
+    assert.match(line, /^\S+ (POST|PUT|PATCH|DELETE) (?:\/\S+|[A-Z_]+) \S+$/, `unreadable line: ${line}`);
   assert.equal(new Set(waiting).size, waiting.length, `duplicate lines on ${INCOMING}`);
   assert.match(
     stamped,
@@ -94,7 +95,8 @@ test("the door closes at the next sync: nothing may wait at it once the tree's u
 test("the list holds no duplicates and no line the gate cannot read", () => {
   const lines = ratchet();
   assert.equal(new Set(lines).size, lines.length, "duplicate lines on the list");
-  for (const line of lines) assert.match(line, /^\S+ (POST|PUT|PATCH|DELETE) \/\S+ \S+$/, `unreadable line: ${line}`);
+  for (const line of lines)
+    assert.match(line, /^\S+ (POST|PUT|PATCH|DELETE) (?:\/\S+|[A-Z_]+) \S+$/, `unreadable line: ${line}`);
 });
 
 test("audit reached directly, through one callee, or not at all — a read is never asked, and a mention in a string or comment is not a call", () => {
