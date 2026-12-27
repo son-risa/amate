@@ -19338,5 +19338,11 @@
     "name": "The Render sandbox backend needs a tagged, digest-pinned RENDER_SANDBOX_IMAGE",
     "runner": "core:config",
     "promises": ["PRM-2070"]
+  },
+  "TST-4661": {
+    "file": "deploy/layers/amate/test/check-all.test.ts",
+    "name": "a public page whose source changed since it was read fails the run until it is read again, and the machine that swaps versions does not ask",
+    "runner": "layer:check-all",
+    "promises": ["PRM-2012"]
   }
 }
