@@ -804,6 +804,10 @@ function bookkeepingDriver(f: Fixture): string {
   f.write("deploy/layers/amate/docs/build.ts", writes(GENERATED_LISTS[2]));
   f.write(`${lists}/drift-input.ts`, "");
   f.write(
+    "deploy/layers/amate/six-lists/clauses.ts",
+    'if (process.env.RED === "clauses" || !process.argv[2]) process.exit(1);\n',
+  );
+  f.write(
     ".generated/req-tools/drift.ts",
     'const args = process.argv.join(" ");\nconsole.log(args);\nif (process.env.RED && args.includes(process.env.RED)) process.exit(1);\n',
   );
@@ -843,13 +847,14 @@ test("a generated list that is out of date is rewritten and fails the run until 
   });
 });
 
-test("a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was", () => {
+test("a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was, or a text without its clauses", () => {
   withFixture((f) => {
     const path = bookkeepingDriver(f);
     assert.equal(runDriver(f, path).code, 0);
     for (const [red, row] of [
       ["drift.json", "unnamed-caps"],
       ["--pr", "follow"],
+      ["clauses", "clauses"],
     ] as const) {
       const r = runDriverWith(f, path, { RED: red });
       assert.equal(r.code, 1, `${red}: ${r.out}`);

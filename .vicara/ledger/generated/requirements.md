@@ -6210,11 +6210,19 @@
       - 検査 TST-3879 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `tests added here without a promise or a reason fail layer-gates once they pass their cap, and those from upstream are only counted`
     - PRM-2012 push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。ここで足した試験のうち、約束も理由も無い物が上限を超えたときも、公開の頁の元の file が変わったのに頁を読み直していないときも赤になる。コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる（AMATE）—— 変異 11 本
       - 検査 TST-4590 `deploy/layers/amate/test/check-all.test.ts` `a generated list that is out of date is rewritten and fails the run until it is committed`
-      - 検査 TST-4591 `deploy/layers/amate/test/check-all.test.ts` `a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was`
+      - 検査 TST-4591 `deploy/layers/amate/test/check-all.test.ts` `a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was, or a text without its clauses`
       - 検査 TST-4592 `deploy/layers/amate/test/check-all.test.ts` `a change that brings in upstream commits is not held to the rule that a promise follows its code`
       - 検査 TST-4593 `deploy/layers/amate/test/check-all.test.ts`
       - 検査 TST-4594 `deploy/layers/amate/test/check-all.test.ts` `at the mainline tip the host scope leaves the generated lists, the cap and the follow rule to CI`
       - 検査 TST-4661 `deploy/layers/amate/test/check-all.test.ts` `a public page whose source changed since it was read fails the run until it is read again, and the machine that swaps versions does not ask`
+    - PRM-2072 CI と、push する前の点検で、有効な要件か約束を足すか、文を変えるか、前から句が在るとき、six-lists/clauses.json が、つなぐと元の文になる句に分けていなければ赤になる。句のそれぞれは、空でなく、それを守る壊し方か約束を名指すか、守る物が無い理由を書く。その約束の壊し方、その要件の約束のうち、どの句も名指さない物があれば赤になる。「すべて」や「だけ」と言う句は、句が挙げる字を持つコードの file をすべて並べるか、並べない理由を書き、ほかの file がその字を持つと赤になる。名指した物が句の意味を本当に確かめているかは、査読に任せる。（AMATE）—— 変異 14 本
+      - 検査 TST-4591 `deploy/layers/amate/test/check-all.test.ts` `a count of tests without a promise over its cap fails the run, and so does changed code whose promise stayed as it was, or a text without its clauses`
+      - 検査 TST-4662 `deploy/layers/amate/test/clauses.test.ts`
+      - 検査 TST-4663 `deploy/layers/amate/test/clauses.test.ts` `a new or reworded text needs clauses that add up to it, and a text nobody touched needs none`
+      - 検査 TST-4664 `deploy/layers/amate/test/clauses.test.ts` `each clause names what holds it or says why nothing does, and nothing that holds the text is left out`
+      - 検査 TST-4665 `deploy/layers/amate/test/clauses.test.ts` `a clause that says only lists every file of the code that does the thing, and is red when another file starts to`
+      - 検査 TST-4666 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `a requirement reworded without its clauses fails layer-gates, and this tree passes`
+      - 検査 TST-4667 `deploy/layers/amate/test/clauses.test.ts` `a row stays in the table for as long as its text is in force`
   - **REQ-198 src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える**（AMATE）
     - 適用 → REQ-31 版の入れ替え（新しい版の AMATE を起こし、古い版から仕事を引き継ぐこと）と観測
     - PRM-1281 canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す試験の配備で、src が変わっていない版は、置き場 b の木に置き、入口を b に向け、a の木は古い版のまま残す（AMATE）—— 変異 2 本

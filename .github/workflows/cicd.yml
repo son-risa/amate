@@ -623,6 +623,8 @@ jobs:
             exit 0
           fi
           exit "$rc"
+      - name: Fail when the text of a requirement or a promise changed and its table of clauses did not
+        run: node deploy/layers/amate/six-lists/clauses.ts HEAD^1
       - name: Fail when this change opens a requirement hole its base did not have
         run: |
           git worktree add -q --detach "$RUNNER_TEMP/req-base" HEAD^1
