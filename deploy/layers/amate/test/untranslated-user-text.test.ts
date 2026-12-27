@@ -33,6 +33,7 @@ const NOT_PROSE = new Map<string, string>([
   ["THUMBNAIL_CSP", "the content-security-policy header an app thumbnail is served with"],
   ["THUMBNAIL_FRAME", "the HTML head an app thumbnail's markup is served after"],
   ["PG_NOW_MS", "a SQL expression the file artifact store's queries share"],
+  ["STALE", "a SQL condition the surface cache's writes share"],
 ]);
 
 const FOR_THE_MODEL = new Map<string, string>([
@@ -135,6 +136,10 @@ const FOR_THE_MODEL = new Map<string, string>([
   [
     "DELETED_MESSAGE",
     "the error a command on a Render computer ends with when the computer was deleted, a tool result the model reads",
+  ],
+  [
+    "STOPPED_MESSAGE",
+    "the error a command on a stopped Render computer ends with, a tool result telling the model when the computer comes back",
   ],
   [
     "PERSON_REQUIRED",
