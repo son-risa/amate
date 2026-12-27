@@ -18921,7 +18921,10 @@
       "PRM-2101",
       "PRM-2109",
       "PRM-2110",
-      "PRM-2111"
+      "PRM-2111",
+      "PRM-2113",
+      "PRM-2114",
+      "PRM-2115"
     ]
   },
   "TST-4597": {
@@ -19024,7 +19027,12 @@
       "PRM-2038",
       "PRM-2039",
       "PRM-2040",
-      "PRM-2041"
+      "PRM-2041",
+      "PRM-2116",
+      "PRM-2117",
+      "PRM-2118",
+      "PRM-2119",
+      "PRM-2120"
     ]
   },
   "TST-4612": {
@@ -19660,5 +19668,53 @@
     "name": "playground content is same-origin frameable but isolated from network and parent origin",
     "runner": "core:file-content-browser",
     "promises": ["PRM-2112"]
+  },
+  "TST-4713": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person reads the items of their own loop on the web screen, and another person reaches none of them",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2113"]
+  },
+  "TST-4714": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person's agent finds that person's own mail inbox loop, and never another person's",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2114"]
+  },
+  "TST-4715": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the owner deletes a loop with its items and standing permissions from the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2115"]
+  },
+  "TST-4716": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a person reads the mail they sent from their own connected Gmail, and no mail they received",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2116"]
+  },
+  "TST-4717": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a person reads the mail they sent from their own connected Outlook, and no mail they received",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2117"]
+  },
+  "TST-4718": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "the meeting reminders come from the signed-in person's own calendar, and never open for an administrator viewing as them",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2118"]
+  },
+  "TST-4719": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a person opens their own recorded meeting and keeps notes on it, and nobody else does",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2119"]
+  },
+  "TST-4720": {
+    "file": "test/outside-entrances.test.ts",
+    "name": "a mailbox notice checks only the watch on that mailbox, and only when Google signed it",
+    "runner": "core:outside-entrances",
+    "promises": ["PRM-2120"]
   }
 }

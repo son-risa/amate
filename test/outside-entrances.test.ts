@@ -1,7 +1,7 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import type { App as BoltApp } from "@slack/bolt";
 import { PUBLIC } from "@microsoft/teams.api";
@@ -9,6 +9,8 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { Agent } from "undici";
 import { createServer } from "../src/api/server.ts";
 import { orgId } from "../src/config.ts";
+import { installCronQueue } from "../src/cron/job-queue.ts";
+import { grantAppRole } from "../src/persistence/app-role-grants.ts";
 import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { createManagedSlack } from "../src/surfaces/slack-managed.ts";
 import { signGenericChat, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "../src/surfaces/generic-chat/protocol.ts";
@@ -18,8 +20,9 @@ import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { browserImpersonationCookie, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
+import { settle } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
-import { ownerUrl, TEST_TENANT, testTenant } from "./support/test-tenant.ts";
+import { APP_ROLE, ownerUrl, TEST_TENANT, testTenant } from "./support/test-tenant.ts";
 
 type Json = Record<string, any>;
 interface Asked {
@@ -129,7 +132,9 @@ before(async () => {
     built.app,
     ["alice", "bob", "carol", "admin-alice"].map((person) => testMember(person, person)),
   );
-  await built.featureFlags.setEnabled("inbox_loops", personalScope("alice"), true, "test");
+  for (const person of ["alice", "bob"])
+    for (const flag of ["inbox_loops", "meeting_recorder"] as const)
+      await built.featureFlags.setEnabled(flag, personalScope(person), true, "test");
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -619,4 +624,188 @@ test("a live voice session is opened under a signed-in person's own name, and ne
   assert.equal(JSON.parse(request!.body).transport.sdp, "v=0 offer");
   assert.equal(request!.headers.get("openai-safety-identifier"), voiceName("alice"));
   assert.deepEqual(await audited("voice.live_session"), ["alice"]);
+});
+
+const connect = (host: string, person: string) =>
+  built.keychain!.setConnectorToken(
+    host,
+    person,
+    { accessToken: `${host} key of ${person}`, expiresAt: Date.now() + 3_600_000 },
+    "personal",
+  );
+const holderOf = (request: Asked) => request.headers.get("authorization")!.split(" key of ")[1]!;
+const outside = (origin: string) => asked.filter((a) => a.url.startsWith(origin)).length;
+
+async function onlyOwnSentMail(origin: string, path: string, received: string) {
+  const list = (person: string) => as(person, "GET", path);
+  refused(await send("GET", `/api${path}`, { origin: "https://qm.test" }), 401, "unauthorized");
+  refused(await list("carol"), 403, "feature_disabled");
+  refused(await as("carol", "GET", `${path}/sent-1`), 403, "feature_disabled");
+  assert.equal(outside(origin), 0);
+  for (const person of ["alice", "bob"]) {
+    const { status, json } = await list(person);
+    assert.deepEqual(
+      [status, json.accountEmail, json.messages.map((m: Json) => [m.id, m.subject])],
+      [200, `${person}@example.com`, [["sent-1", `Plan of ${person}`]]],
+    );
+    const opened = await as(person, "GET", `${path}/sent-1`);
+    assert.deepEqual(
+      [opened.status, opened.json.subject, opened.json.body],
+      [200, `Plan of ${person}`, `Text of ${person}`],
+    );
+  }
+  assert.equal((await as("alice", "GET", `${path}/${received}`)).status, 404);
+}
+
+test("a person reads the mail they sent from their own connected Gmail, and no mail they received", async () => {
+  const origin = "https://gmail.googleapis.com";
+  const box = `${origin}/gmail/v1/users/me`;
+  const message = (id: string, label: string) => (request: Asked) =>
+    Response.json({
+      id,
+      threadId: "t1",
+      labelIds: [label],
+      internalDate: "1700000000000",
+      payload: {
+        mimeType: "text/plain",
+        headers: [{ name: "Subject", value: `Plan of ${holderOf(request)}` }],
+        body: { data: Buffer.from(`Text of ${holderOf(request)}`).toString("base64url") },
+      },
+    });
+  vendors.set(`${box}/profile`, (request) => Response.json({ emailAddress: `${holderOf(request)}@example.com` }));
+  vendors.set(`${box}/messages`, () => {
+    const label = new URL(asked.at(-1)!.url).searchParams.get("labelIds");
+    return Response.json({ messages: [{ id: label === "SENT" ? "sent-1" : "received-1" }] });
+  });
+  vendors.set(`${box}/messages/sent-1`, message("sent-1", "SENT"));
+  vendors.set(`${box}/messages/received-1`, message("received-1", "INBOX"));
+  for (const person of ["alice", "bob", "carol"]) await connect("gmail.googleapis.com", person);
+  await onlyOwnSentMail(origin, "/inbox/sent", "received-1");
+});
+
+test("a person reads the mail they sent from their own connected Outlook, and no mail they received", async () => {
+  const origin = "https://graph.microsoft.com";
+  const box = `${origin}/v1.0/me`;
+  const message = (id: string, folder: string) => (request: Asked) => ({
+    id,
+    parentFolderId: folder,
+    subject: `Plan of ${holderOf(request)}`,
+    sentDateTime: "2026-11-02T20:00:00Z",
+    body: { contentType: "text", content: `Text of ${holderOf(request)}` },
+  });
+  const sent = message("sent-1", "sent-folder");
+  const received = message("received-1", "inbox-folder");
+  vendors.set(box, (request) => Response.json({ mail: `${holderOf(request)}@example.com` }));
+  vendors.set(`${box}/mailFolders/sentitems`, () => Response.json({ id: "sent-folder" }));
+  vendors.set(`${box}/mailFolders/sentitems/messages`, (request) => Response.json({ value: [sent(request)] }));
+  vendors.set(`${box}/messages`, (request) => Response.json({ value: [received(request)] }));
+  vendors.set(`${box}/messages/sent-1`, (request) => Response.json(sent(request)));
+  vendors.set(`${box}/messages/received-1`, (request) => Response.json(received(request)));
+  for (const person of ["alice", "bob", "carol"]) await connect("graph.microsoft.com", person);
+  await onlyOwnSentMail(origin, "/inbox/outlook/sent", "received-1");
+});
+
+test("the meeting reminders come from the signed-in person's own calendar, and never open for an administrator viewing as them", async () => {
+  const url = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+  const at = (minutes: number) => ({ dateTime: new Date(Date.now() + minutes * 60_000).toISOString() });
+  const others = [{ email: "guest@example.com" }];
+  vendors.set(url, (request) =>
+    Response.json({
+      items: [
+        { id: "now", summary: `Call of ${holderOf(request)}`, start: at(-10), end: at(20), attendees: others },
+        { id: "next", summary: "Review", start: at(10), end: at(40), attendees: others },
+        { id: "alone", summary: "Quiet work", start: at(12), end: at(40) },
+      ],
+    }),
+  );
+  for (const person of ["alice", "carol"]) await connect("www.googleapis.com", person);
+  for (const path of ["/meeting-calendar", "/meeting-agenda"]) {
+    refused(await send("GET", `/api${path}`, { origin: "https://qm.test" }), 401, "unauthorized");
+    refused(await send("GET", `/api${path}`, viewingAlice()), 404, "meetings_disabled");
+    refused(await as("carol", "GET", path), 404, "meetings_disabled");
+  }
+  answered(await as("bob", "GET", "/meeting-calendar"), 200, { title: null, id: null, next: null });
+  answered(await as("bob", "GET", "/meeting-agenda"), 200, { calendar: "not_connected" });
+  assert.equal(askedOf(url).length, 0);
+  const { json: now } = await as("alice", "GET", "/meeting-calendar");
+  assert.deepEqual([now.id, now.title, now.next.id], ["now", "Call of alice", "next"]);
+  const { json: agenda } = await as("alice", "GET", "/meeting-agenda");
+  assert.deepEqual(
+    [agenda.calendar, agenda.events.map((e: Json) => [e.id, e.title])],
+    [
+      "connected",
+      [
+        ["now", "Call of alice"],
+        ["next", "Review"],
+      ],
+    ],
+  );
+});
+
+test("a person opens their own recorded meeting and keeps notes on it, and nobody else does", async () => {
+  const { session } = (await built.app.spawnSession("alice", { scopeId: personalScope("alice") }))!;
+  const id = randomUUID();
+  const now = Date.now();
+  await built.sessions.openMeeting(testTenant, {
+    id,
+    sessionId: session.id,
+    owner: "alice",
+    timezone: "UTC",
+    startedAt: now,
+    lastSeenAt: now,
+    calendar: { calendar: "none" },
+  });
+  const path = `/meetings/${id}`;
+  const write = (person: string, notes: string) => as(person, "PUT", `${path}/notes`, { notes });
+  const kept = async () => (await built.sessions.getMeeting(testTenant, id))!.notes;
+  refused(await as("bob", "GET", path), 404, "not_found");
+  refused(await write("bob", "Bob was here"), 404, "not_found");
+  refused(await send("GET", `/api${path}`, viewingAlice()), 404, "meetings_disabled");
+  assert.deepEqual(await kept(), {});
+  answered(await write("alice", "Ship it on Friday"), 200, { notes: "Ship it on Friday" });
+  assert.deepEqual(await kept(), { alice: "Ship it on Friday" });
+  const opened = await as("alice", "GET", path);
+  assert.deepEqual([opened.status, opened.json.notes], [200, "Ship it on Friday"]);
+});
+
+test("a mailbox notice checks only the watch on that mailbox, and only when Google signed it", async (t) => {
+  await installCronQueue(ownerUrl(config.databaseUrl!).toString());
+  await grantAppRole((sql, args) => owner.q(sql, args), APP_ROLE, "pgboss");
+  t.after(() => built.scheduler.stop());
+  built.scheduler.start(60_000);
+  await built.scheduler.ready();
+  vendors.set("https://gmail.googleapis.com/gmail/v1/users/me/profile", (request) =>
+    Response.json({ emailAddress: `${holderOf(request)}@example.com`, historyId: "10" }),
+  );
+  for (const person of ["alice", "bob"]) {
+    await connect("gmail.googleapis.com", person);
+    const source = { kind: "gmail" as const, accountId: "personal" as const, email: `${person}@example.com` };
+    await built.watchers.save(testTenant, person, { source, instruction: "Flag invoices" });
+  }
+  const received = async (person: string) => Boolean((await built.watchers.list(person))[0]!.lastReceivedAt);
+  const queued = async () =>
+    (await owner.q("SELECT data->>'id' AS id FROM pgboss.job WHERE name = 'watch-check' AND data ? 'id'")).map(
+      (r) => r.id,
+    );
+  const deliver = async (email: string, key = vendorKey.privateKey, serviceAccount = GMAIL.serviceAccount) =>
+    send(
+      "POST",
+      "/v1/gmail/push",
+      bearer(
+        await signedBy(key, "https://accounts.google.com", GMAIL.audience, {
+          email: serviceAccount,
+          email_verified: true,
+        }),
+      ),
+      JSON.stringify({
+        message: { data: Buffer.from(JSON.stringify({ emailAddress: email, historyId: 12 })).toString("base64") },
+      }),
+    );
+  refused(await deliver("bob@example.com", strangerKey.privateKey), 401, "unauthorized");
+  refused(await deliver("bob@example.com", undefined, "someone@example.com"), 401, "unauthorized");
+  assert.deepEqual(await queued(), []);
+  answered(await deliver("alice@example.com"), 202, { ok: true });
+  assert.deepEqual(await queued(), [(await built.watchers.list("alice"))[0]!.id]);
+  await settle(() => received("alice"));
+  assert.equal(await received("bob"), false);
 });

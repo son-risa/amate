@@ -6,6 +6,7 @@ import type { AddressInfo } from "node:net";
 import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../src/auth/capability-token.ts";
+import { ensureDefaultInboxLoops } from "../src/loops/inbox-loop.ts";
 import { personalScope, scopeId } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { browserSessionCookie, browserSessionDeps, signedPortalHeaders } from "./support/browser-session.ts";
@@ -468,4 +469,58 @@ test("a person clears their own main chat from the web screen, and neither anoth
   assert.deepEqual([await shown(id), await shown(other.id)], before);
   given(await as("alice", "POST", `/sessions/${id}/clear`));
   assert.deepEqual(await shown(id), ["cleared"]);
+});
+
+test("a person reads the items of their own loop on the web screen, and another person reaches none of them", async () => {
+  const id = await loopOf("alice");
+  const { item } = await built.loops.items.enqueue({ loopId: id, sourceKey: "alert-1", sourceSummary: "Disk is full" });
+  const output = await built.loops.outputs.capture({
+    loopId: id,
+    itemId: item.id,
+    attemptId: "a1",
+    shipAction: "open_pr",
+    title: "Free the disk",
+    capturedBy: "ledger",
+  });
+  await built.loops.outputs.promoteAttempt(item.id, "a1");
+  const items = `/loops/${id}/items`;
+  refused(await as("mallory", "GET", items), "forbidden");
+  refused(await as("mallory", "GET", `${items}/${item.id}`), "forbidden");
+  refused(await as("mallory", "GET", `/loops/${await loopOf("mallory")}/items/${item.id}`), "not_found");
+  assert.deepEqual(
+    given(await as("alice", "GET", items)).items.map((shown: Json) => [shown.id, shown.summary]),
+    [[item.id, "Disk is full"]],
+  );
+  const opened = given(await as("alice", "GET", `${items}/${item.id}`));
+  assert.equal(opened.item.summary, "Disk is full");
+  assert.deepEqual(
+    opened.outputs.map((shown: Json) => [shown.id, shown.title]),
+    [[output.id, "Free the disk"]],
+  );
+});
+
+test("a person's agent finds that person's own mail inbox loop, and never another person's", async () => {
+  const mailLoop = async (person: string) =>
+    (await ensureDefaultInboxLoops(built.loops.store, person)).find((loop) => loop.surface === "inbox:gmail")!.id;
+  const alices = await mailLoop("alice");
+  await loopOf("mallory");
+  assert.equal(given(await agentOf("mallory", "GET", "/loops/inbox")).loop, null);
+  const mallorys = await mailLoop("mallory");
+  assert.equal(given(await agentOf("mallory", "GET", "/loops/inbox")).loop.id, mallorys);
+  assert.equal(given(await agentOf("alice", "GET", "/loops/inbox")).loop.id, alices);
+});
+
+test("the owner deletes a loop with its items and standing permissions from the web screen, and another person does not", async () => {
+  const id = await loopOf("alice");
+  await built.loops.items.enqueue({ loopId: id, sourceKey: "alert-1" });
+  given(await as("alice", "POST", `/loops/${id}/grants`, { shipAction: "open_pr" }));
+  const left = async () => [
+    Boolean(await built.loops.store.get(id)),
+    (await built.loops.items.byLoop(id)).length,
+    (await built.loops.grants.byLoop(id)).length,
+  ];
+  refused(await as("mallory", "DELETE", `/loops/${id}`), "forbidden");
+  assert.deepEqual(await left(), [true, 1, 1]);
+  given(await as("alice", "DELETE", `/loops/${id}`));
+  assert.deepEqual(await left(), [false, 0, 0]);
 });

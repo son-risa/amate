@@ -13,14 +13,14 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 152（上流 66、AMATE 86）
+- L1 REQ-42 AI と会話する: 区分 15、約束 153（上流 66、AMATE 87）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
-- L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 22（上流 5、AMATE 17）
+- L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 23（上流 5、AMATE 18）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 47（上流 19、AMATE 28）
-- L7 REQ-17 外部サービスと鍵: 区分 3、約束 65（上流 13、AMATE 52）
-- L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
+- L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
+- L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
@@ -97,6 +97,12 @@
   - PRM-1398 GET /v1/web/meeting-agenda は、本人の Google カレンダーのこの先の予定を返す。Google がつながっていなければ not_connected、Google が誤りを返せば unavailable と空の予定、代理中は 404 を返す（AMATE）—— 変異 3 本
     - 検査 TST-3121 `test/meeting-routes.test.ts`
     - 検査 TST-3489 `test/meeting-routes.test.ts` `the agenda route answers a person's coming events, and says when Google is not connected or fails`
+  - PRM-2116 alice と bob は画面から、それぞれ自分がつないだ Gmail で送ったメールの一覧を受け取り、そのアカウントの番地も分かり、受け取ったメールは一覧に入らず、送ったメールを本文つきで開ける。alice が受け取ったメールをそこで開こうとすると 404 になる。受信箱が使えるようになっていない carol は、一覧も 1 通も 403 feature_disabled になる（AMATE）—— 変異 7 本
+    - 検査 TST-4611 `test/outside-entrances.test.ts`
+    - 検査 TST-4716 `test/outside-entrances.test.ts` `a person reads the mail they sent from their own connected Gmail, and no mail they received`
+  - PRM-2118 alice は画面から、自分の Google カレンダーにある、いまの会議と、数分のうちに始まる次の会議を受け取り、この先の会議の一覧も受け取り、一覧には、ほかに誰もいない予定は入らない。Google をつないでいない bob には、alice の会議は出ず、カレンダーがつながっていないと伝わる。alice として見ている管理者と、会議が使えるようになっていない carol は、どちらも 404 meetings_disabled になる（AMATE）—— 変異 10 本
+    - 検査 TST-4611 `test/outside-entrances.test.ts`
+    - 検査 TST-4718 `test/outside-entrances.test.ts` `the meeting reminders come from the signed-in person's own calendar, and never open for an administrator viewing as them`
   - **REQ-2 Gmail**（上流）
     - 面: `outbound-host:gmail.googleapis.com`、`outbound-host:mail.google.com`
     - PRM-58 `GET /v1/connectors/gmail/sent` と `GET /v1/connectors/gmail/sent/:messageId` が共有する送信済みメールの処理は、ポータルの操作者がおらず問い合わせが principalId=someone-else を名指す求めには 403 を返してコネクタのトークンを求めず、サインインした操作者 signed-in-user には signed-in-user のトークンを求める（上流）—— 変異 2 本、升 GRD-1・GRD-2・GRD-5
@@ -154,6 +160,9 @@
       - 検査 TST-1302 `test/outlook-sent.test.ts` `Outlook sent mail reads the Microsoft connection, and says so when it is missing`
       - 検査 TST-1303 `test/outlook-sent.test.ts` `an Outlook read failure is reported as Outlook, and a forged cursor is a bad request`
       - 検査 TST-1307 `test/outlook-sent.test.ts`
+    - PRM-2117 alice と bob は画面から、それぞれ自分がつないだ Outlook で送ったメールの一覧を受け取り、そのアカウントの番地も分かり、受け取ったメールは一覧に入らず、送ったメールを本文つきで開ける。alice が受け取ったメールをそこで開こうとすると 404 になる。受信箱が使えるようになっていない carol は、一覧も 1 通も 403 feature_disabled になる（AMATE）—— 変異 7 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4717 `test/outside-entrances.test.ts` `a person reads the mail they sent from their own connected Outlook, and no mail they received`
   - **REQ-9 Outlook の返信を下書きし、送るのは本人が Outlook で押す**（AMATE）
     - PRM-61 Outlook スキルは、すでにある下書きだけを、そのままの姿で送る。下書きを書いても送らず、補助とメールブローカーはそれ以外を送ることを断る（AMATE）—— 変異 6 本、升 GRD-1・GRD-4・GRD-5
       - 検査 TST-21 `test/outlook-mail-skill.test.ts`
@@ -459,6 +468,9 @@
     - PRM-1361 portal は、外のアプリの知らせを portal のセッション無しで core へ渡す。POST /v1/gmail/push では authorization のヘッダを渡し、cookie は渡さない。POST /v1/composio/push では webhook の署名の 3 つのヘッダを渡し、cookie も authorization も渡さない。GET /v1/gmail/push は 404 を返す。（AMATE）—— 変異 6 本
       - 検査 TST-1423 `plugins/portal/test/router.test.ts`
       - 検査 TST-1683 `plugins/portal/test/router.test.ts` `Loop ingress forwards signed events and Google identity without a portal session`
+    - PRM-2120 alice のメール箱が変わったという Google の知らせは 202 になり、そのメール箱の見張りの確かめが列に入り、bob のメール箱の見張りの確かめは入らない。その確かめが走ると、alice の見張りに、走った時刻が、最後の知らせの時刻として残る。別の鍵で署名した知らせと、別のサービスアカウントの知らせは 401 unauthorized になり、確かめは列に入らない（AMATE）—— 変異 5 本
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4720 `test/outside-entrances.test.ts` `a mailbox notice checks only the watch on that mailbox, and only when Google signed it`
 - **REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）**（上流）
   - 区分: `plugins/portal`、`src/deploy`
   - 面: `admin-view:apps`、`route:GET /v1/apps/:id/fetch`、`route:POST /v1/apps/:id/archive`、`route:POST /v1/apps/:id/display-name`、`route:POST /v1/apps/:id/name`、`route:POST /v1/apps/:id/restore`、`route:POST /v1/shares/:type/:id`、`dependency:@aws-sdk/client-ecs`、`dependency:socks-proxy-agent`、`identity-header:forwarded`、`identity-header:x-forwarded-for`、`identity-header:x-forwarded-host`、`identity-header:x-forwarded-proto`、`identity-header:x-qm-app-host`、`identity-header:x-qm-client-ip`、`outbound-host:api.machines.dev`、`outbound-host:dashboard.porter.run`、`route:POST /v1/apps`、`route:match proxyAdminApp /v1/admin/apps/ /proxy GET HEAD POST PUT PATCH DELETE`、`route:match proxyApp /d/`、`spawn:git`、`tool-action:apps.publish`、`tool-action:apps.share`、`tool:apps`、`web-ui-view:apps`、`web-ui-view:app`、`route:POST /v1/apps/:id/connectors`、`identity-header:x-qm-render-app-token`、`outbound-host:api.render.com`、`outbound-host:dashboard.render.com`
@@ -936,6 +948,9 @@
     - 検査 TST-4625 `test/outside-entrances.test.ts` `a live voice session is opened under a signed-in person's own name, and never for an administrator viewing as them`
   - PRM-2066 共有した会話の写しに AI の投稿が載るのは、同じ回の中で、投稿の後に保存された記録が、届いたと示すとき。投稿より前の記録と、別の回の記録は数えず、回の番号の無い投稿は載らない（上流）—— 変異 3 本
     - 検査 TST-4652 `test/session-sharing.test.ts` `only a later same-turn receipt consumes a shared post`
+  - PRM-2119 alice は画面から、自分が録音した会議にメモを書け、会議をそのメモとともに開ける。会議を共有されていない bob は、開こうとしても、メモを書こうとしても 404 not_found になり、何も書かれない。alice として見ている管理者が開こうとすると 404 meetings_disabled になる（AMATE）—— 変異 5 本
+    - 検査 TST-4611 `test/outside-entrances.test.ts`
+    - 検査 TST-4719 `test/outside-entrances.test.ts` `a person opens their own recorded meeting and keeps notes on it, and nobody else does`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -1556,6 +1571,9 @@
     - PRM-638 surface が inbox:gmail の josh のループが、schedule {everyMs: 600000} と lastFiredAt 1234 で有効な cron cron-sync を名指すとき、josh の能力での GET /v1/loops/inbox は、そのループと syncCron {id: cron-sync, enabled: true, schedule: {everyMs: 600000}, lastFiredAt: 1234} つきで 200 を返す（AMATE）—— 変異 1 本
       - 検査 TST-1296 `test/loop-item-routes.test.ts`
       - 検査 TST-2106 `test/loop-item-routes.test.ts` `the inbox resolver summarises the Gmail inbox loop's sync cron`
+    - PRM-2114 本人の DM で頼まれた AI は、その人自身の Gmail の受信箱のループを見つけ、mallory がまだ持っていない間は、alice のループも、mallory のほかの種類のループも返さず、ループは無いと答える（AMATE）—— 変異 3 本
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4714 `test/signed-in-actions.test.ts` `a person's agent finds that person's own mail inbox loop, and never another person's`
   - **REQ-327 ループの取り込み元の一覧と設定、振り分けの試しは、そのループを扱える人だけができ、断られた設定は取り込み元を増やさず、受信箱のループが切れた人には取り込み元を見せない**（上流）
     - PRM-740 alice のループへの POST /v1/loops/:id/ingestion は、mallory に 403 を返し、取り込みの元を足さない（AMATE、retired）—— 変異 0 本
     - PRM-741 alice のループの GET /v1/loops/:id/ingestion は、mallory に 403 forbidden を返し、alice のために inbox_loops が切れているあいだは alice に 403 feature_disabled を返し、入っているあいだは alice の 1 つの webhook の元を alice に一覧する（AMATE）—— 変異 3 本
@@ -4538,6 +4556,12 @@
     - PRM-2015 inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、PATCH は、alice ならループの名を変え、mallory には 403 forbidden を返し、mallory の書いた名は残らない（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4598 `test/signed-in-actions.test.ts` `the owner renames a loop from the web screen, and another person does not`
+    - PRM-2113 alice は画面から、自分のループの項目の一覧を見られ、項目を要約と、AMATE がそのために作った結果とともに開ける。mallory は、一覧も項目も 403 forbidden になり、自分のループの名で alice の項目を求めると 404 not_found になる（AMATE）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4713 `test/signed-in-actions.test.ts` `a person reads the items of their own loop on the web screen, and another person reaches none of them`
+    - PRM-2115 alice は画面から、自分のループを消せ、項目と、出荷の許しも一緒に消える。mallory は 403 forbidden になり、何も消えない（AMATE）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4715 `test/signed-in-actions.test.ts` `the owner deletes a loop with its items and standing permissions from the web screen, and another person does not`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-261 会話の塊（blob）は、その塊に当てた印か署名した求めでだけ読める**（上流）
     - PRM-543 GET /v1/blobs/:id は、別の blob id の読み取りトークンに 403 を、トークンも署名もない呼び出しに 401 か 403 を返す（上流）—— 変異 1 本、升 GRD-1
