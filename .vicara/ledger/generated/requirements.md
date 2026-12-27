@@ -4836,6 +4836,14 @@
       - 検査 TST-655 `test/background-exec-broker.test.ts` `start does not leak the foreground turn's env to a durable background job`
       - 検査 TST-656 `test/background-exec-broker.test.ts` `reattach keys on the whole whitespace-normalized command and never on a redacted secret`
       - 検査 TST-3411 `test/background-exec-broker.test.ts` `stored commands mask injected env values and redact secret arguments`
+    - PRM-2067 命令が、渡された鍵を、そのままか base64 の形で出力したとき、AI が受け取る結果、回の途中に見せる経過、審査に回す文には、鍵の代わりに印が入り、出力の残りはそのまま残る。サーバーの番地を通る試験は無く、サンドボックスを置き換えて、回に渡す道具を呼ぶ試験で確かめている（上流）—— 変異 2 本、升 GRD-5
+      - 検査 TST-4653 `test/execute-scratch.test.ts` `execute masks credential output before model delivery, screening, and transcript logging`
+    - PRM-2068 命令の出力の伏せ字は、命令に渡した鍵はどの長さでも、命令の環境変数の値は 8 文字から置き換える。8 文字からは、値の base64 も置き換え、途中で改行されていても、どの行も残さない。試験は、伏せ字の処理を直に呼ぶ（上流）—— 変異 4 本、升 GRD-5
+      - 検査 TST-4654 `test/secret-masking.test.ts` `explicit secret fields are masked at any length, environment values only from eight characters`
+      - 検査 TST-4655 `test/secret-masking.test.ts` `a token piped through echo and a line-wrapping base64 is masked on every line`
+    - PRM-2069 伏せる値どうしが文の中で重なるとき、伏せ字は最後の値の終わりまでを置き換える。別の値の base64 を中に含む値は、そのままの形でも URL の形でも、まるごと置き換える。試験は、伏せ字の処理を直に呼ぶ（上流）—— 変異 2 本、升 GRD-5
+      - 検査 TST-4656 `test/secret-masking.test.ts` `an encoded token inside a literal or URI-encoded credential cannot split its redaction`
+      - 検査 TST-4657 `test/secret-masking.test.ts` `partially overlapping credentials are masked through the end of the last match`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-97 本人の鍵（話している人のログイン）は、共有の作業場と使い捨ての作業場では使えず、命令に渡す鍵は、命令が動くと決まるまで使った印が付かない**（上流）
     - PRM-169 本人の鍵を頼んだ命令は、共有の作業場でも使い捨ての作業場でも断られて鍵を取り出す前に止まり、本人の鍵を入れるためにその回だけ作る作業場でだけ動く（上流、retired）—— 変異 0 本、升 GRD-5

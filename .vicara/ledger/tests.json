@@ -19307,5 +19307,35 @@
     "name": "a built-in model joins the web picker only for an admin who agrees to the paid check",
     "runner": "core:model-setting-entrances",
     "promises": ["PRM-2064"]
+  },
+  "TST-4653": {
+    "file": "test/execute-scratch.test.ts",
+    "name": "execute masks credential output before model delivery, screening, and transcript logging",
+    "runner": "core:execute-scratch",
+    "promises": ["PRM-2067"]
+  },
+  "TST-4654": {
+    "file": "test/secret-masking.test.ts",
+    "name": "explicit secret fields are masked at any length, environment values only from eight characters",
+    "runner": "core:secret-masking",
+    "promises": ["PRM-2068"]
+  },
+  "TST-4655": {
+    "file": "test/secret-masking.test.ts",
+    "name": "a token piped through echo and a line-wrapping base64 is masked on every line",
+    "runner": "core:secret-masking",
+    "promises": ["PRM-2068"]
+  },
+  "TST-4656": {
+    "file": "test/secret-masking.test.ts",
+    "name": "an encoded token inside a literal or URI-encoded credential cannot split its redaction",
+    "runner": "core:secret-masking",
+    "promises": ["PRM-2069"]
+  },
+  "TST-4657": {
+    "file": "test/secret-masking.test.ts",
+    "name": "partially overlapping credentials are masked through the end of the last match",
+    "runner": "core:secret-masking",
+    "promises": ["PRM-2069"]
   }
 }

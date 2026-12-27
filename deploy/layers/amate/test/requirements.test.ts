@@ -284,6 +284,12 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "test/background-exec-broker.test.ts":
+    "Upstream's own 48436a6e0, taken before the rest: two calls hand over the masking and not the keys; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes. The sync that reaches 48436a6e0 drops this",
+  "test/execute-scratch.test.ts":
+    "Upstream's own 48436a6e0, taken before the rest: the output of the masking test also carries the key in base64; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. The sync that reaches 48436a6e0 drops this",
+  "test/secret-masking.test.ts":
+    "Upstream's own 48436a6e0, taken before the rest, adds four tests. No upstream line changes. The sync that reaches 48436a6e0 drops this",
   "test/deployment-live-smoke-routes.test.ts":
     "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
   "test/runtime-config-person-authority.test.ts":
@@ -574,6 +580,14 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "test/background-exec-broker.test.ts": {
+    '  const { processId } = await broker.start(handle, "login", "Sign in", undefined, { env: {}, secrets: [], files });':
+      '  const { processId } = await broker.start(handle, "login", "Sign in", undefined, { env: {}, mask: String, files });',
+  },
+  "test/execute-scratch.test.ts": {
+    '        return { stdout: `safe prefix ${secret} safe suffix`, stderr: "useful diagnostics", code: 0, timedOut: false };':
+      "        return {",
+  },
   "test/deployment-live-smoke-routes.test.ts": {
     '    assert.deepEqual(await refused.json(), { error: "deployment_smoke_superseded" });':
       "    assert.deepEqual(await refused.json(), {",
