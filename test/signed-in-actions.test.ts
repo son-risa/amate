@@ -1,6 +1,7 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
@@ -312,4 +313,25 @@ test("an internal link opens for the signed-in colleague it is opened as, and an
   refused(await open("shared-sessions", internal, "bob", "mallory"), "forbidden");
   refused(await open("public-shares", internal), "not_found");
   assert.equal(given(await open("public-shares", external)).messages[0].text, "the launch is on Friday");
+});
+
+test("a link to a chat leaves out hidden replies and posts and keeps the post that was shown", async () => {
+  const chat = await chatOf("alice");
+  const post = (callId: string, text: string, hidden: boolean) => [
+    { kind: "ToolCall" as const, callId, body: { action: "post", text } },
+    { kind: "ToolResult" as const, callId, body: { ok: true, hidden } },
+  ];
+  await built.sessions.appendMany({ sessionId: chat.id, turnId: randomUUID() }, [
+    { kind: "AgentMessage", text: "an internal reply", body: { hidden: true } },
+    ...post("shown", "the draft is ready", false),
+    ...post("quiet", "an internal post", true),
+  ]);
+  const { share } = given(await as("alice", "POST", `/sessions/${chat.id}/share`, { audience: "external" }));
+  const path = `/v1/public-shares/${share.token}`;
+  const { messages } = given(await send("GET", path, signedPortalHeaders(SECRET, path)));
+  const texts: string[] = messages.map((message: { text: string }) => message.text);
+  assert.deepEqual(
+    texts.filter((text) => /internal|draft/.test(text)),
+    ["the draft is ready"],
+  );
 });

@@ -284,6 +284,8 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "test/session-sharing.test.ts":
+    "Upstream's own a96a2c203, taken before the rest: its new test, its hidden rows and the turn its rows carry; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. The check on a failed post that a96a2c203 moves to its new test stays in the old one too, until the sync that reaches a96a2c203",
   "test/deployment-live-smoke-routes.test.ts":
     "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
   "test/runtime-config-person-authority.test.ts":
@@ -574,6 +576,10 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "test/session-sharing.test.ts": {
+    '  return storedItem(item, { sessionId: "s1", seq, createdAt: seq });':
+      '  return storedItem(item, { sessionId: "s1", seq, createdAt: seq, turnId: "00000000-0000-4000-8000-000000000001" });',
+  },
   "test/deployment-live-smoke-routes.test.ts": {
     '    assert.deepEqual(await refused.json(), { error: "deployment_smoke_superseded" });':
       "    assert.deepEqual(await refused.json(), {",
