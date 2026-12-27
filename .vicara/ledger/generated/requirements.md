@@ -4089,9 +4089,8 @@
     - PRM-245 AI の求めの印を付けた管理画面の求めは、印の人が今も管理者のときだけ通り、管理者でない人の印に管理者の名前を足しても管理者にならず、印の宛先（印をどこで使ってよいか）が管理画面でない印・宛先の無い印・人の権限を持たない印は、印の人が管理者でも通らず、管理者を外すと、外す前に作った印もすぐ通らなくなる（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1005 `test/admin-agent-capability.test.ts` `a non-admin's capability token gets 403 from admin routes (gate routes, the grant store decides)`
       - 検査 TST-1006 `test/admin-agent-capability.test.ts` `x-admin-actor cannot escalate a capability token — the header is the portal's source-authed door`
-      - 検査 TST-1007 `test/admin-agent-capability.test.ts` `a wrong-audience token never reaches the admin plane`
+      - 検査 TST-1007 `test/admin-agent-capability.test.ts` `a wrong-audience or aud-less token never opens the admin door`
       - 検査 TST-1008 `test/admin-agent-capability.test.ts` `a token carrying no person's authority cannot act as an admin, even when its actor holds the grant`
-      - 検査 TST-1009 `test/admin-agent-capability.test.ts` `an aud-less token never opens the admin door`
       - 検査 TST-1010 `test/admin-agent-capability.test.ts` `revoking the admin grant cuts off an already-minted token immediately`
     - PRM-246 なりすましの始めは、管理者本人の AI の求めの印でも 403（portal-only）で断られ、終わりも 403 で断られる（上流）—— 変異 2 本、升 GRD-1・GRD-4
       - 検査 TST-1012 `test/admin-agent-capability.test.ts` `impersonation refuses agent tokens outright — acting as another user stays in the portal`

@@ -4748,17 +4748,12 @@
   },
   "TST-1007": {
     "file": "test/admin-agent-capability.test.ts",
-    "name": "a wrong-audience token never reaches the admin plane",
+    "name": "a wrong-audience or aud-less token never opens the admin door",
     "promises": ["PRM-245"]
   },
   "TST-1008": {
     "file": "test/admin-agent-capability.test.ts",
     "name": "a token carrying no person's authority cannot act as an admin, even when its actor holds the grant",
-    "promises": ["PRM-245"]
-  },
-  "TST-1009": {
-    "file": "test/admin-agent-capability.test.ts",
-    "name": "an aud-less token never opens the admin door",
     "promises": ["PRM-245"]
   },
   "TST-1010": {

@@ -12244,8 +12244,8 @@
   {
     "id": "slack-rate-limit-any-error",
     "file": "src/slack/history-rate-limit.ts",
-    "find": "  if (value.code !== \"slack_webapi_rate_limited_error\" && value.data?.error !== \"ratelimited\") return undefined;\n",
-    "replace": "",
+    "find": "const retryMs = slackRetryAfterMs(error);",
+    "replace": "const retryMs = slackRetryAfterMs(error) ?? 0;",
     "expect_red": ["TST-1785"],
     "runner": "core:slack-rate-limit-notice",
     "promise": "PRM-469",
@@ -48116,7 +48116,7 @@
   {
     "id": "retry-takes-used-allowance",
     "file": "src/core/orchestrator/earlier-approvals.ts",
-    "find": "        samePerson(item.author ?? undefined, actorId) &&\n        !actedAfter(items, item.seq)",
+    "find": "        samePerson(item.author ?? undefined, actorId) &&\n        lastToolCallSeq <= item.seq",
     "replace": "        samePerson(item.author ?? undefined, actorId)",
     "expect_red": ["TST-4184"],
     "runner": "core:approval-execute-on-click",
