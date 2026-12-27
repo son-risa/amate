@@ -6,7 +6,7 @@
 
 ## この木が覆う範囲
 
-コードの区分（`src/` と `plugins/` の直下の dir と file、と `cli/src`）72 のうち、要件が 1 つでも掛かっているのは 72、1 つも無いのは 0。
+コードの区分（`src/` と `plugins/` の直下の dir と file、と `cli/src`）74 のうち、要件が 1 つでも掛かっているのは 74、1 つも無いのは 0。
 要件が掛かっている区分でも、その区分の働きをすべて書いたわけではない。木に無い働きは、守られているかどうかをこの木からは言えない。
 
 要件の無い区分: なし
@@ -18,7 +18,7 @@
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 22（上流 5、AMATE 17）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 9、約束 40（上流 18、AMATE 22）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 46（上流 19、AMATE 27）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 65（上流 13、AMATE 52）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
 - L9 REQ-49 Slack で使う: 区分 5、約束 70（上流 23、AMATE 47）
@@ -26,7 +26,7 @@
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 15（上流 5、AMATE 10）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
-- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 16、約束 126（上流 69、AMATE 57）
+- L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 17、約束 126（上流 69、AMATE 57）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 27（上流 13、AMATE 14）
 
 ## 要件
@@ -1268,7 +1268,7 @@
     - PRM-1363 会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。（上流）—— 変異 2 本
       - 検査 TST-500 `test/session-metadata-authz.test.ts` `getSessionForViewer withholds metadata from a non-participant (no session-metadata IDOR)`
 - **REQ-43 作業場と道具（サンドボックス・ファイル）**（上流）
-  - 区分: `src/acl`、`src/auto-pilot`、`src/egress-authz-main.ts`、`src/environments`、`src/files`、`src/playgrounds`、`src/processes`、`src/sandbox`、`src/sandbox-provider.ts`
+  - 区分: `src/acl`、`src/auto-pilot`、`src/egress-authz-main.ts`、`src/environments`、`src/files`、`src/harness`、`src/playgrounds`、`src/processes`、`src/sandbox`、`src/sandbox-provider.ts`
   - 面: `route:POST /v1/environments`、`route:POST /v1/environments/attach`、`dependency:@aws-crypto/sha256-js`、`dependency:@aws-sdk/credential-provider-node`、`dependency:@fly/sprites`、`dependency:@grpc/grpc-js`、`dependency:@grpc/proto-loader`、`dependency:@smithy/signature-v4`、`dependency:@superserve/sdk`、`dependency:e2b`、`dependency:modal`、`dependency:porter-sandbox`、`dependency:tar-stream`、`dependency:ws`、`identity-header:proxy-authorization`、`identity-header:x-aws-proxy-auth`、`outbound-host:agent37.com`、`outbound-host:api.agent37.com`、`outbound-host:api.digitalocean.com`、`outbound-host:api.smolmachines.com`、`outbound-host:awscli.amazonaws.com`、`outbound-host:console.superserve.ai`、`outbound-host:smolmachines.com`、`route:GET /v1/sessions/:id/background`、`route:GET /v1/sessions/:id/background/:pid/output`、`route:GET /v1/admin/egress`、`route:GET /v1/admin/sandboxes/:scopeId`、`route:POST /v1/admin/sandboxes/:scopeId`、`sandbox-backend:agent37`、`sandbox-backend:aws`、`sandbox-backend:do-managed-agents`、`sandbox-backend:e2b`、`sandbox-backend:local`、`sandbox-backend:modal`、`sandbox-backend:porter`、`sandbox-backend:smolmachines`、`sandbox-backend:sprites`、`sandbox-backend:superserve`、`sweeper:egress-audit-relay`、`sweeper:lease:PROCESS_REAPER_LEASE_KEY`、`sweeper:lease:sandbox:deep-idle-reaper`、`tool-action:background.stop`、`tool:background`、`tool:execute`、`tool:sandbox`、`sandbox-backend:render`、`dependency:@renderinc/sdk`
   - PRM-559 偽のクライアントを使う DigitalOcean の管理された agents の sandbox で、破棄の後の restartComputer は、同じセッションを破棄が保存したチェックポイントに 1 度だけ巻き戻し、古いゲストを再開も切断もせず、新しい sandbox id を running として保存する。チェックポイントがないときは、戻すチェックポイントがないとして拒み、巻き戻しを呼ばない（上流）—— 変異 2 本
     - 検査 TST-1969 `test/managed-agents-sandbox.test.ts` `restart rolls a paused session back to its checkpoint without resuming the old microVM`
@@ -1415,6 +1415,26 @@
       - 検査 TST-4174 `test/review-gate.test.ts` `a repository's own hooks still run on an armed computer`
     - PRM-1721 査読の門を入れる作業は、その計算機に file を書けないときと、そこの git が門を動かさないとき、理由を付けて失敗する（上流）—— 変異 3 本
       - 検査 TST-4175 `test/review-gate.test.ts` `a computer that cannot take the gate fails its install`
+  - **REQ-432 作業場で動かす Claude Code は、会社のモデルを使える会話からだけ始められ、同じ範囲の会話だけが見て指図でき、質問・許しの求め・終わりは始めた会話に届き、動いている間はその作業場をしまえず、つながらないものは片づく**（上流）
+    - 面: `route:POST SYNC_PATH`、`route:GET /v1/harness-sessions`、`route:GET /v1/harness-sessions/:id`、`route:POST /v1/harness-sessions`、`route:POST /v1/harness-sessions/:id/commands`、`trigger:HarnessSession`、`sweeper:harness-wakes`
+    - PRM-2073 Claude Code は、会社のモデルを使える会話から、その会話の範囲の既定の作業場で始まる。会話の付いていない札は断られ、会社のモデルを使えない会話も、作業場を名指さず、既定の作業場も無い範囲も、その人が使えない作業場を名指したときも断られる。だれがどの範囲で始めたかは監査の記録に残る（AMATE）—— 変異 5 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4669 `test/harness-session-entrances.test.ts` `Claude Code starts from a conversation on the company's models, on a computer its person can use, and leaves a record`
+    - PRM-2074 Claude Code を始めた範囲の会話は、別の人の会話でも、それを見て指図でき、指図には、出した人の名が付く。別の範囲の会話の一覧には出ず、番号で見ようとしても、指図しようとしても、無いと答える（AMATE）—— 変異 4 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4670 `test/harness-session-entrances.test.ts` `a conversation of the same room sees and commands the session, and one elsewhere is told there is none`
+    - PRM-2075 作業場で Claude Code の隣で動くプログラムは、出来事と指図をやり取りする札を持つ。その札では、始めた Claude Code を見ることも、指図することもできず、ふつうの AI の札では、そのやり取りはできない。Claude Code が終わった後は、やり取りは「もう無い」と答え、会社のモデルのために渡した札では、モデルの一覧を読めなくなり、新しい指図は断られる（AMATE）—— 変異 5 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4671 `test/harness-session-entrances.test.ts` `the bridge's token opens its own sync alone, and both of its tokens stop when the session ends`
+    - PRM-2076 Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない（AMATE）—— 変異 6 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4672 `test/harness-session-entrances.test.ts` `a question wakes the conversation once, and an answer is handed over until the bridge says it has it`
+      - 検査 TST-4673 `test/harness-session-entrances.test.ts` `a request for permission, a finished turn, an error and the end each wake the conversation, and progress does not`
+    - PRM-2077 Claude Code が動いている作業場を組織の管理者がしまおうとすると、理由を付けて断られ、Claude Code が終わった後は、同じ頼みが通る（AMATE）—— 変異 2 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4674 `test/harness-session-entrances.test.ts` `a computer on which Claude Code runs cannot be retired until the session ends`
+    - PRM-2079 Claude Code からの知らせのうち、本体が落ちて回を始められなかったものは、決まった間隔の見回りがもう一度出し、始めて 1 時間たってもプログラムがつながらないものは終わりにして、始めた会話に知らせる（上流）—— 変異 2 本
+      - 検査 TST-4677 `test/harness-sessions.test.ts` `the sweep fires a wake a crash left unfired and drops ended and never-started sessions`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`
@@ -1697,8 +1717,8 @@
   - PRM-1941 覚え書きに対して埋め込みモデルが前と違う長さのベクトルを返したとき、本体はそれを索引に入れず、長さが変わったことを知らせる。モデルが束を処理している間に、索引を作る役を失ったときや、止まるよう言われたときも、その束は入れない。止まるよう言われた回は、古いベクトルの片づけもしない（上流、retired）—— 変異 0 本
   - PRM-1942 本体は索引を作るとき、1 つの覚え書きから埋め込みモデルへ送るのは 8,000 字まで、1 度に求める覚え書きは 64 件まで。束がいっぱいなら同じ回で次の束へ進み、20 秒たったらやめる。覚え書きを取り出す所まで進み、途中で打ち切られなかった回は、終わりに古いベクトルを 1 度だけ片づける。モデルのベクトルの長さが分かった後は、モデルもその長さも同じあいだ、長さをもう 1 度尋ねるのは 10 分たってからで、回のたびには尋ねない（上流、retired）—— 変異 0 本
   - PRM-1943 ある組織の覚え書きの索引づくりが失敗しても、その回は後の組織へ進む。失敗は、どの組織の物かが分かる番号を付けて知らされる（上流、retired）—— 変異 0 本
-  - PRM-1944 外の記憶サービス gbrain をつなぐために説明書が示している設定では、思い出すときに gbrain へ尋ねるのは、個人のノートの分だけ。部屋・グループ・チーム・組織のノートの分は、本体のノートにだけ尋ねる。本体が自分から書き留める物は本体のノートに入り、gbrain へは送られない（上流）—— 変異 3 本
-    - 検査 TST-4489 `test/gbrain-memory-provider.test.ts` `the documented gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain`
+  - PRM-1944 外の記憶サービス gbrain を、個人のノートだけにつなぎ、人が頼んだ物だけを受け取る設定にしたとき、思い出すときに gbrain へ尋ねるのは、個人のノートの分だけ。部屋・グループ・チーム・組織のノートの分は、本体のノートにだけ尋ねる。本体が自分から書き留める物は本体のノートに入り、gbrain へは送られない（上流）—— 変異 2 本
+    - 検査 TST-4489 `test/gbrain-memory-provider.test.ts` `the gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain`
   - PRM-1945 だれのために話しているかを知らせる設定の外の記憶サービスに、本体が本人として話すとき、本人がどのサインインを使っていても、サインインが結び付いた 1 つの id で名乗る。どの求めにも同じ id を付け、覚え書きを思い出すときと足すときは、呼び出しの中身にも付ける（上流）—— 変異 3 本
     - 検査 TST-4490 `test/gbrain-memory-provider.test.ts` `QM's gbrain requests satisfy the vendored contract's tools and actor rules`
   - PRM-1946 本体は、覚え書きを 1 件ずつの形で受け、書き込みごとに鍵も受ける外の記憶サービスへ、1 回の書き込みで 20 件まで送る。それより多ければ何回かに分け、それぞれに別の鍵を付ける。同じ回の中で同じ覚え書きをもう 1 度足すときは同じ鍵が付くので、サービスは繰り返しだと分かる。回の外で足すときは別の鍵になる。覚え書きに添える会話の名は 200 字で切る（上流、retired）—— 変異 0 本
@@ -2560,7 +2580,7 @@
       - 検査 TST-2258 `test/personal-runtime-picker.test.ts` `the channel header pin answers only for the caller's own scope or one they belong to, and a refused change keeps the pin`
       - 検査 TST-2265 `test/personal-runtime-picker.test.ts`
 - **REQ-156 運用（起動・監視・エラーと監査の記録）**（上流）
-  - 区分: `cli/src`、`plugins/chassis`、`src/audit`、`src/config.ts`、`src/deployment`、`src/idempotency`、`src/index.ts`、`src/instrument.ts`、`src/migrate-main.ts`、`src/persistence`、`src/render`、`src/start.ts`、`src/tenants`、`src/types.ts`、`src/util`、`src/wiring.ts`
+  - 区分: `cli/src`、`plugins/chassis`、`src/INDEX.md`、`src/audit`、`src/config.ts`、`src/deployment`、`src/idempotency`、`src/index.ts`、`src/instrument.ts`、`src/migrate-main.ts`、`src/persistence`、`src/render`、`src/start.ts`、`src/tenants`、`src/types.ts`、`src/util`、`src/wiring.ts`
   - 面: `admin-view:egress`、`admin-view:errors`、`admin-view:history`、`agent-api:GET /v1/admin/audit|errors|egress?scope=`、`route:GET /v1/admin/errors`、`route:GET /v1/admin/retention`、`dependency:pg`、`route:GET /readyz`、`route:GET /v1/admin/deliveries/shadow`、`dependency:pg-connection-string`
   - PRM-1053 resolvePgCaTrust は、{} と { cert: "  " } に {} を返す。{ cert: PEM }、PEM を書いた file を指す { certFile }、{ cert: PEM, certFile: "/nope" } には { ssl: { ca: PEM } } を返す。{ certFile: "/does/not/exist.crt" } では /unreadable/ に合う例外を投げる。configurePgCaTrust({ cert: PEM }) の後は、次のようになる。
   - URL に sslmode=verify-full、sslmode=require、sslmode=disable、sslmode=no-verify、ssl=0、ssl=true、ssl=no-verify、sslnegotiation=direct のどれかを付けて pgConnectionOptions から作った pg.Client の ssl は { ca: PEM } になる。
@@ -5315,7 +5335,6 @@
   - **REQ-143 裏の仕事は持ち主と記録された版の台だけが動かし、1 つの回を受け持つのは 1 か所だけで、受け持つ側が落ちた回は古い受け持ちを締め出してから取り直され、台を止めるときは回が終わるまで受け持ちを手放さない**（上流）
     - PRM-280 裏の仕事は、裏の仕事の持ち主と記録された版の台だけが動かし、持ち主が記録されていないときはどの台も動かさず、持ち主が替わると、それまでの持ち主の版の台は手放して新しい持ち主の版の台が始め、持ち主を戻すと戻り、始めるのに失敗した台は手放して、次に尋ねるときに始め直し、持ち主の記録を読めないときと、読む求めが止まって確かめた時間が切れたときは、その台は新しい回を取らず、読めるようになると始め直し、止めた後に読めても始め直さず、始める途中で確かめた時間が切れると始めるのを取り消し、持ち主の記録を書き換える求めは、思っていた前の持ち主が違うと断り、同じ書き換えのやり直しは受ける（上流、retired）—— 変異 0 本、升 GRD-7
     - PRM-281 回を受け持つ側が落ちて受け持ちの時間が切れると、見回りはその回を待ちに戻し、戻す前に古い受け持ちを締め出すので、古い受け持ちの印では受け持ちを延ばせず会話にも書けず（新しい受け持ちの印では書ける）、決まった間隔の見回りは見回りの番を持つ台だけが行い、ほかの台が受け持っている回は動いていると答え、受け持ちの時間が切れた回は動いていると答えず、受け持ちの時間を過ぎた回と、取られた後に待ちに戻されてまだ取り直されていない回は、受け持つ側がいないと答え、受け持ちを延ばすか取り直すとその答えは消え、まだ取られていない回と終わった回は受け持つ側がいないと答えない（上流）—— 変異 1 本、升 GRD-7
-      - 検査 TST-1162 `test/worker-reaper.test.ts` `reaper requeues a run whose lease expired (crashed worker)`
       - 検査 TST-1163 `test/worker-reaper.test.ts` `reapExpired fences the dead attempt before it requeues, so a zombie can neither revive the run nor write`
       - 検査 TST-1165 `test/worker-reaper.test.ts` `only the leader instance's interval sweep reaps expired leases`
       - 検査 TST-1166 `test/run-liveness-cross-instance.test.ts` `a run executing on another instance still reports alive`
@@ -5774,9 +5793,7 @@
       - 検査 TST-306 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh` `名前を英語と数えた`
       - 検査 TST-307 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh` `数え方が違う`
       - 検査 TST-308 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_visible_english.sh` `ブラウザの外で null でない`
-    - PRM-264 入れ替えの後の点検は、DB に、並べて走らせてよいという印（proparallel = 's'）の付いた plpgsql の関数のうち EXCEPTION を含む関数と、壊れた索引と作りかけの索引（NOT indisvalid OR NOT indisready）を探す SQL 文を持ち、本体の口（http://127.0.0.1:8080/healthz）、外から入る入口の口（http://127.0.0.1:8000/healthz）、公開の URL（https://qm-core.fly.dev/healthz）の、生きているかの問い合わせ（/healthz）を順に尋ね、入口の口の番号（PUBLIC_PORT）が無いと尋ねる先を決めずに失敗し、どれかが健康でない答えを返すと、そのアドレスと答えの番号（503 など）を名指して失敗する（上流）—— 変異 1 本
-      - 検査 TST-1091 `test/postdeploy-smoke.test.ts` `deployed database smoke rejects the parallel exception-handler failure class`
-      - 検査 TST-1092 `test/postdeploy-smoke.test.ts` `deployed database smoke rejects invalid or unready indexes`
+    - PRM-264 入れ替えの後の点検は、本体の口（http://127.0.0.1:8080/healthz）、外から入る入口の口（http://127.0.0.1:8000/healthz）、公開の URL（https://qm-core.fly.dev/healthz）の、生きているかの問い合わせ（/healthz）を順に尋ね、入口の口の番号（PUBLIC_PORT）が無いと尋ねる先を決めずに失敗し、どれかが健康でない答えを返すと、そのアドレスと答えの番号（503 など）を名指して失敗する（上流）—— 変異 3 本
       - 検査 TST-1093 `test/postdeploy-smoke.test.ts` `deployed staging smoke reaches core's API, its public front door, and the public URL`
       - 検査 TST-1094 `test/postdeploy-smoke.test.ts` `deployed staging health rejects an unhealthy service`
     - PRM-265 入れ替えの後の点検は、組織の管理者として設定された 1 人目の人の名前で求めを出し、組織の管理者が設定されていないと始めず、求めには、本番の AMATE の本体が確かめるのと同じ形の本人の署名を付け、その署名は、本人の署名の秘密の値で確かめると、その管理者の名前として読める（上流）—— 変異 1 本、升 GRD-1
@@ -5795,6 +5812,9 @@
       - 検査 TST-3714 `deploy/layers/amate/test/prebuilt-restart.test.ts`
       - 検査 TST-3715 `deploy/layers/amate/test/prebuilt-restart.test.ts` `a bundle built from another commit is thrown away and the live build is left for the restart to redo`
       - 検査 TST-3716 `deploy/layers/amate/test/prebuilt-restart.test.ts` `half a bundle is not adopted, and nothing is adopted when none was built`
+    - PRM-2078 DB に、並べて走らせてよいという印が付いていて誤りを受け止める plpgsql の関数があると、入れ替えの後の点検は、その関数を名指して失敗し、印の無い関数では失敗しない。索引作りが途中で止まって壊れた索引が残っていると、その索引を名指して失敗する（AMATE）—— 変異 3 本
+      - 検査 TST-4675 `test/postdeploy-database-check.test.ts`
+      - 検査 TST-4676 `test/postdeploy-database-check.test.ts` `the check after a swap fails and names a parallel-safe function that catches errors, or a broken index`
   - **REQ-32 DB（データベース。AMATE では Postgres）の移行（DB の表の形を、新しい版に合わせて変える手順）を壊さない**（AMATE）
     - PRM-5 木が固定した migration の checksum は書き換えず、足すだけにする（AMATE）—— 変異 3 本、升 GRD-7
       - 検査 TST-5 `deploy/layers/amate/test/migration-checksum-ancestry.test.ts`

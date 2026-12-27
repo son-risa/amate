@@ -30,6 +30,7 @@ export const SANDBOX_CAPABILITY_TTL_MS = parseSandboxCapabilityTtlMs(undefined);
 
 export const BROWSER_MODEL_AUD = "browser-model";
 export const SANDBOX_MODEL_AUD = "sandbox-model";
+export const HARNESS_BRIDGE_AUD = "harness-bridge";
 
 export const CONTROL_PLANE_AUD = "control-plane";
 export const OAUTH_CONSENT_AUD = "oauth-consent";
@@ -157,6 +158,7 @@ export interface CapabilityClaims {
   runAttempt?: number;
   runLeaseToken?: string;
   deployment?: string;
+  harness?: string;
   botActor?: boolean;
   actAsActor?: boolean;
   threadRef?: string;
@@ -286,6 +288,7 @@ export async function verifyCapabilityToken(
         MAIL_BROKER_AUD,
         SANDBOX_MODEL_AUD,
         AUTO_PILOT_REVIEW_AUD,
+        HARNESS_BRIDGE_AUD,
       ].includes(claims.aud ?? "")
     )
       return null;

@@ -33,7 +33,7 @@ test("a change to the ledger under .vicara/ counts with the layer, so it does no
 test("one file outside the layer brings the core jobs back", () => {
   assert.equal(core(["deploy/layers/amate/README.md", "src/config.ts"]), "true");
   assert.equal(core(["deploy/layers/amate/README.md", ".github/workflows/cicd.yml"]), "true");
-  assert.equal(core(["docs/porter.md"]), "true");
+  assert.equal(core(["docs/SPEC.md"]), "true");
 });
 
 test("deploy/layers/README.md is upstream's, so it is not the layer", () => {

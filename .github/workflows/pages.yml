@@ -16,7 +16,8 @@ on:
       - ".env.example"
       - "scripts/run-pg-tests.mjs"
       - "docs/**"
-      - "deployment.md"
+      - "INDEX.md"
+      - "cli/templates/deployment/deployment.md"
       - "cli/README.md"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -33,7 +34,8 @@ on:
       - ".env.example"
       - "scripts/run-pg-tests.mjs"
       - "docs/**"
-      - "deployment.md"
+      - "INDEX.md"
+      - "cli/templates/deployment/deployment.md"
       - "cli/README.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

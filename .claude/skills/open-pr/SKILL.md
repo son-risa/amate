@@ -47,7 +47,7 @@ the session that owns the PR follows.
   transformed, or dropped; explain migration, backfill, rollout, and compatibility
   effects. Distinguish approved design, implemented code, and live schema. A migration
   diff alone is not enough. If configuration or schema is unchanged, say so explicitly.
-  Schema changes are new files in `db/migrations/` plus a regenerated `db/schema.sql`; see `db/README.md`.
+  Schema changes are new files in `db/migrations/` plus a regenerated `db/schema.sql`.
 - **Keep screenshots out of Git and app assets.** Never commit screenshots or create
   a tracked screenshots directory, including under docs or QA. Capture review images
   in a temporary directory outside the checkout or an ignored local output directory,

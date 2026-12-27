@@ -7,7 +7,7 @@ AMATE は QM の改変版です。この repository のソースの大半は QM 
 ## QM: the engine AMATE is built on
 
 - Project: https://github.com/yc-software/qm
-- Based on: upstream commit `387dd01083d7ba3078d397aca7bb3145d3e1678b`
+- Based on: upstream commit `790f5640a4965e5eb7ed6ff25228b0b4ca8dcc60`
 - License: MIT
 - What AMATE changes: the organization layer under `deploy/layers/amate/`, the requirement ledger under `.vicara/`, and changes to core, plugins, CLI, tests and documents. Files that were not changed are as upstream published them.
 

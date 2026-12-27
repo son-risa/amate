@@ -5114,19 +5114,10 @@
     "runner": "core:secret-schema-conformance",
     "promises": ["PRM-263"]
   },
-  "TST-1091": {
-    "file": "test/postdeploy-smoke.test.ts",
-    "name": "deployed database smoke rejects the parallel exception-handler failure class",
-    "promises": ["PRM-264"]
-  },
-  "TST-1092": {
-    "file": "test/postdeploy-smoke.test.ts",
-    "name": "deployed database smoke rejects invalid or unready indexes",
-    "promises": ["PRM-264"]
-  },
   "TST-1093": {
     "file": "test/postdeploy-smoke.test.ts",
     "name": "deployed staging smoke reaches core's API, its public front door, and the public URL",
+    "runner": "core:postdeploy-smoke",
     "promises": ["PRM-264"]
   },
   "TST-1094": {
@@ -5404,11 +5395,6 @@
     "file": "test/swarm-regressions.test.ts",
     "name": "same initial request and settings can be retried without reserving more workers",
     "promises": ["PRM-279"]
-  },
-  "TST-1162": {
-    "file": "test/worker-reaper.test.ts",
-    "name": "reaper requeues a run whose lease expired (crashed worker)",
-    "promises": ["PRM-281"]
   },
   "TST-1163": {
     "file": "test/worker-reaper.test.ts",
@@ -18457,7 +18443,7 @@
   },
   "TST-4489": {
     "file": "test/gbrain-memory-provider.test.ts",
-    "name": "the documented gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain",
+    "name": "the gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain",
     "runner": "core:gbrain-memory-provider",
     "promises": ["PRM-1944"]
   },
@@ -19378,5 +19364,61 @@
     "name": "a row stays in the table for as long as its text is in force",
     "runner": "layer:clauses",
     "promises": ["PRM-2072"]
+  },
+  "TST-4668": {
+    "file": "test/harness-session-entrances.test.ts",
+    "promises": ["PRM-2073", "PRM-2074", "PRM-2075", "PRM-2076", "PRM-2077"]
+  },
+  "TST-4669": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "Claude Code starts from a conversation on the company's models, on a computer its person can use, and leaves a record",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2073"]
+  },
+  "TST-4670": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "a conversation of the same room sees and commands the session, and one elsewhere is told there is none",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2074"]
+  },
+  "TST-4671": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "the bridge's token opens its own sync alone, and both of its tokens stop when the session ends",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2075"]
+  },
+  "TST-4672": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "a question wakes the conversation once, and an answer is handed over until the bridge says it has it",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2076"]
+  },
+  "TST-4673": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "a request for permission, a finished turn, an error and the end each wake the conversation, and progress does not",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2076"]
+  },
+  "TST-4674": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "a computer on which Claude Code runs cannot be retired until the session ends",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2077"]
+  },
+  "TST-4675": {
+    "file": "test/postdeploy-database-check.test.ts",
+    "promises": ["PRM-2078"]
+  },
+  "TST-4676": {
+    "file": "test/postdeploy-database-check.test.ts",
+    "name": "the check after a swap fails and names a parallel-safe function that catches errors, or a broken index",
+    "runner": "core:postdeploy-database-check",
+    "promises": ["PRM-2078"]
+  },
+  "TST-4677": {
+    "file": "test/harness-sessions.test.ts",
+    "name": "the sweep fires a wake a crash left unfired and drops ended and never-started sessions",
+    "runner": "core:harness-sessions",
+    "promises": ["PRM-2079"]
   }
 }

@@ -17,6 +17,7 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   confirm_audience: "Check who will be able to read this chat before you add them.",
   connection_not_authorized: "This connection isn't authorized for you. Reconnect the app and try again.",
   connection_not_found: "That connection no longer exists. Reload to see your current connections.",
+  conversation_token_required: "This can only be used from inside a conversation.",
   credential_unavailable: "The credential for this connection isn't available. Reconnect it in Settings.",
   decision_in_progress: "This decision is already being processed. Wait a moment and reload.",
   deployment_smoke_replay: "This deployment check already ran. Start a new check.",
@@ -34,6 +35,7 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   forbidden_scope: "This can only be done in your own direct messages.",
   gmail_push_unavailable:
     "This server can't watch that Gmail account. Ask your administrator to set up Gmail notifications.",
+  gone: "This no longer exists.",
   inactive_account: "An account is inactive. Ask your administrator for help.",
   inactive_principal: "This account is deactivated. Ask an administrator to reactivate it.",
   installation_conflict: "This Slack workspace is already connected to another organization.",
@@ -84,6 +86,7 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   offer_too_large: "The call couldn't start because its connection offer was too large. Try calling again.",
   payload_too_large: "What you sent is too large. Send something smaller.",
   private_connections: "Your private connections can't be used here.",
+  session_ended: "This work has already ended. Start a new one.",
   share_too_large: "This conversation is too large to share.",
   slack_app_not_ready: "The Slack app isn't ready yet. Finish setting it up and try again.",
   slack_events_unavailable: "Slack events aren't accepted on this server.",

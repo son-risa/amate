@@ -305,9 +305,10 @@ test("every seed skill that calls an endpoint whose catalog entry asks for the r
       .filter((entry) => entry.isFile())
       .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"))
       .join("\n");
-  const asking = readdirSync("skills-seed").filter((name) =>
-    askingPaths.some((path) => path.test(skillText(join("skills-seed", name)))),
-  );
+  const asking = readdirSync("skills-seed", { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .filter((name) => askingPaths.some((path) => path.test(skillText(join("skills-seed", name)))));
   assert.deepEqual(asking, ["secret-drop"]);
   for (const name of asking) {
     const path = join("skills-seed", name, "SKILL.md");

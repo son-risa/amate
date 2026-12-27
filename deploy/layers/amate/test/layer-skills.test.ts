@@ -162,7 +162,7 @@ test("a SENTRY_DSN the operator exported survives, and the keychain fills in onl
   assert.equal(
     sentryEnv({ SENTRY_DSN: "https://outer@o1.ingest.example/1" }, "").dsn,
     "https://outer@o1.ingest.example/1",
-    "docs/error-reporting.md tells the operator to set SENTRY_DSN in the deployment environment; overwriting it with an empty keychain read turns reporting off and blames the keychain",
+    "the operator sets SENTRY_DSN in the deployment environment; overwriting it with an empty keychain read turns reporting off and blames the keychain",
   );
   assert.equal(
     sentryEnv({}, "https://item@o1.ingest.example/1").dsn,

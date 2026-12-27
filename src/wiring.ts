@@ -398,6 +398,7 @@ import { createProcessReaper, createReaperKillHook, type ProcessReaper } from ".
 import { claimBarredBotJobs, createJobComputerSweep } from "./processes/job-computers.ts";
 import { createMonitorStore } from "./monitors/monitor-store.ts";
 import { createMonitorPoller } from "./monitors/monitor-poller.ts";
+import { createHarnessSessions, type HarnessSession, type HarnessSessions } from "./harness/harness-sessions.ts";
 import { createSkillSyncEngine } from "./skills/skill-sync-engine.ts";
 import { supportsProcessSessions, type SandboxHandle } from "./sandbox/sandbox.ts";
 import { finishProcessCredentials } from "./credentials/execute-files.ts";
@@ -555,6 +556,7 @@ export interface Core extends ReturnType<typeof coreSettings>, AppDeps {
   connectionWake: ConnectionWake;
   loopIngress: LoopIngressService;
   watchers: ReturnType<typeof createWatchers>;
+  harness: HarnessSessions;
   gmailPubSub?: Config["gmailPubSub"];
   composioWebhookSecret?: string;
   budget: BudgetTracker | undefined;
@@ -704,6 +706,7 @@ export function buildApp(
   const pgArtifactMap = createPostgresMapFactory(databaseUrl);
   const artifactMap = <T>(table: string, indexedFields?: readonly Extract<keyof T, string>[]): DurableMap<T> =>
     pgArtifactMap.map<T>(table, indexedFields);
+  const harnessStore = artifactMap<HarnessSession>("harness_sessions", ["ownerScopeId"]);
   const processMap = <T>(table: string): DurableMap<T> =>
     createPostgresMap<T>(pgArtifactMap.pool, table, [], { tenanted: false });
   setProviderBaseUrls(config.providerBaseUrls);
@@ -1287,6 +1290,8 @@ export function buildApp(
     beforeRetire: async (record) => {
       if ((await processes?.listLive())?.some((process) => process.sandboxId === record.id))
         throw new Error("stop this sandbox's background jobs before retiring it");
+      if ((await harnessStore.entries()).some(([, session]) => session.enabled && session.sandboxId === record.id))
+        throw new Error("stop the Claude Code session running on this sandbox before retiring it");
     },
     provisionOptions: async (scopeId) => {
       const secret = config.capabilitySecret ?? config.signingSecret;
@@ -2913,6 +2918,26 @@ export function buildApp(
     sessions,
     resolveRecipient,
   };
+  const harness = createHarnessSessions({
+    store: harnessStore,
+    sandbox,
+    warmEveryMs: Math.min(
+      config.backgroundJobTtlMaxMs / 2,
+      ...Object.values(sandboxBackends).map((s) => (s.profile.suspendsAfterIdleMs ?? Infinity) / 3),
+    ),
+    trigger: triggerDeps,
+    deliveries,
+    commandBus: createPostgresNotifyBus<{ id: string }>(databaseUrl, "qm_harness_command", "harness commands"),
+  });
+  orchestratorDeps.harness = harness;
+  const harnessWakeSweeper = createSweeper(
+    () =>
+      advisoryLock.tryWithLock("harness-wake-redrive", () =>
+        claimThenBind(harnessStore.claimTenants, () => harness.sweep()),
+      ),
+    60_000,
+    { label: "harness-wakes" },
+  );
   const continueApproval = createApprovalContinuation({ ...triggerDeps, approvals });
   const expiredApprovalWake = createExpiredApprovalWake(triggerDeps);
   const askResolution = (ask: KeychainAsk, grant?: KeychainGrant) =>
@@ -3311,6 +3336,7 @@ export function buildApp(
     approvalDeliverySweeper,
     webTranscriptSweeper,
     heldPushSweeper,
+    harnessWakeSweeper,
     partner?.relay,
     ando.relay,
     teamsRuntime.relay,
@@ -3467,6 +3493,7 @@ export function buildApp(
     teamsActivities: teamsInbound.handle,
     loopIngress,
     watchers,
+    harness,
     gmailPubSub: config.gmailPubSub,
     composioWebhookSecret: config.composioWebhookSecret,
     credentialUsage,

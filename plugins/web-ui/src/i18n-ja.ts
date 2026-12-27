@@ -1413,10 +1413,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "{n} waiting on you": "{n} 件があなた待ち",
   Assets: "資材",
   "What can I help with?": "何をお手伝いしましょうか。",
-  "Ahoy, what are we after?": "さて、何を狙いましょうか。",
-  "What are we charting today?": "今日はどこへ舵を切りますか。",
-  "Where shall we set sail?": "どこへ漕ぎ出しましょうか。",
-  "What's the heading, captain?": "進路はいかがしますか、船長。",
   Manage: "管理",
   "Manage {name}": "{name} を管理",
   "Filter by surface": "面で絞り込む",
@@ -3472,8 +3468,8 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "idempotency key already used in another conversation": "この冪等キーは別の会話で使われています",
   "External Slack requests require their current authenticated source context.":
     "社外の Slack からの依頼には、いまの認証済みの送り元の情報が要ります。",
-  "I can't run this: a sign-in in this principal link is marked as a bot or app, and a bot can't act as a person. An org admin can delete the link (docs/principal-links.md).":
-    "実行できません。この利用者のつながりにあるサインインがボットかアプリとして印を付けられていて、ボットは人の代わりに動けません。組織の管理者がつながりを消せます（docs/principal-links.md）。",
+  "I can't run this: a sign-in in this principal link is marked as a bot or app, and a bot can't act as a person. An org admin can delete the link.":
+    "実行できません。この利用者のつながりにあるサインインがボットかアプリとして印を付けられていて、ボットは人の代わりに動けません。組織の管理者がつながりを消せます。",
   "approval isn't visible to you in this conversation": "この承認は、この会話ではあなたから見えません",
   "Slack workspace access changed; start a fresh request in Slack.":
     "Slack のワークスペースへのアクセスが変わりました。Slack で新しく頼み直してください。",
@@ -3914,4 +3910,12 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "このチャットの作業・承認・目標を終わらせてから、もう一度消去してください。",
   "swarms are disabled": "エージェントの群れは無効です",
   wrong_watch_scope: "見張りの範囲が正しくありません。",
+  "Claude Code runs on the company's models, which this conversation cannot use":
+    "Claude Code は会社のモデルで動きます。この会話では会社のモデルを使えません",
+  conversation_token_required: "会話の中からだけ使えます。",
+  gone: "もうありません。",
+  session_ended: "この作業はもう終わっています。",
+  "this conversation has no default computer; pass sandboxId":
+    "この会話には既定のコンピュータがありません。sandboxId を指定してください",
+  "the harness session this grant belongs to has ended": "この許可を出した Claude Code の作業は、もう終わっています",
 } satisfies Record<string, string>);

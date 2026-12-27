@@ -1,0 +1,263 @@
+import "./support/auto-fake-sprites.ts";
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
+import { createServer } from "../src/api/server.ts";
+import {
+  CAPABILITY_TTL_MS,
+  CONTROL_PLANE_AUD,
+  mintCapabilityToken,
+  type CapabilityClaims,
+} from "../src/auth/capability-token.ts";
+import { personalScope, scopeId } from "../src/types.ts";
+import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
+import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
+import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
+import { browserSessionDeps } from "./support/browser-session.ts";
+import { selectDefaultSandbox } from "./support/default-sandbox.ts";
+import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
+import { testConfig } from "./support/test-config.ts";
+import { testTenant } from "./support/test-tenant.ts";
+
+type Json = Record<string, any>;
+
+const SECRET = "harness-session-entrances-secret".repeat(2);
+const CAPABILITY_SECRET = "harness-session-entrances-agent".repeat(2);
+const PERSON_SECRET = "harness-session-entrances-person".repeat(2);
+const ROOM = scopeId("channel", "C1");
+const SESSIONS = "/v1/harness-sessions";
+const SYNC = `${SESSIONS}/sync`;
+const gateway = {
+  url: "http://127.0.0.1:9/v1",
+  apiKey: "company-gateway-value",
+  apiKeyHeader: "api-key" as const,
+  models: { "claude-haiku-5-5": "router/claude-haiku-latest" },
+};
+
+const built = stopAtEnd(
+  buildApp(
+    testConfig({
+      signingSecret: SECRET,
+      publicUrl: "https://qm.test",
+      publicWebUrl: "https://qm.test",
+      modelGateway: gateway,
+    }),
+    { canClaimRuns: () => false },
+  ),
+);
+const server = createServer(built.app, {
+  ...testCore(built),
+  ...browserSessionDeps,
+  modelGatewayTransport: { ...gateway, actorKey: CAPABILITY_SECRET },
+  portalUrl: "https://qm.test",
+  signingSecret: SECRET,
+  capabilitySecret: CAPABILITY_SECRET,
+  portalIdentitySecret: PERSON_SECRET,
+  requireSignedPortalIdentity: true,
+});
+let base = "";
+
+before(async () => {
+  await seedMembers(
+    built.app,
+    ["alice", "bob", "carol", "admin-alice"].map((person) => testMember(person)),
+  );
+  await seedChannels(
+    built.app,
+    [{ channelId: "C1", name: "launch", isPrivate: true }],
+    [channelPair("C1", "alice"), channelPair("C1", "bob")],
+  );
+  await selectDefaultSandbox(built, "alice", ROOM);
+  await selectDefaultSandbox(built, "carol", personalScope("carol"));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+
+after(() => {
+  server.closeAllConnections();
+  return new Promise<void>((resolve) => server.close(() => resolve()));
+});
+
+async function send(method: string, path: string, headers: Record<string, string>, body?: unknown) {
+  const res = await fetch(`${base}${path}`, {
+    method,
+    headers: { "content-type": "application/json", ...headers },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  return { status: res.status, json: (await res.json()) as Json };
+}
+
+async function agent(actorId: string, scope = ROOM, claims: Partial<CapabilityClaims> = {}) {
+  const token = await mintCapabilityToken(
+    {
+      actorId,
+      scopeId: scope,
+      aud: CONTROL_PLANE_AUD,
+      threadRef: `room:${scope}:launch`,
+      internalAudience: true,
+      exp: Date.now() + CAPABILITY_TTL_MS,
+      ...claims,
+    },
+    CAPABILITY_SECRET,
+  );
+  return asAgent(token);
+}
+const asAgent = (token: string) => (method: string, path: string, body?: unknown) =>
+  send(method, path, { "x-agent-capability": token }, body);
+const bearer = (token: string) => (method: string, path: string, body?: unknown) =>
+  send(method, path, { authorization: `Bearer ${token}` }, body);
+
+async function start() {
+  const alice = await agent("alice");
+  const { status, json } = await alice("POST", SESSIONS, { purpose: "fix the flaky test" });
+  assert.equal(status, 201, JSON.stringify(json));
+  const { session, token, modelToken } = json;
+  const path = `${SESSIONS}/${session.id}`;
+  const bridge = bearer(token);
+  const sync = (events: Json[], commandCursor = 0) => bridge("POST", SYNC, { events, commandCursor });
+  return { alice, session, path, sync, models: bearer(modelToken), token };
+}
+
+const wakes = async (id: string) =>
+  (await built.runs.list({ limit: 100 })).filter((run) => run.request.text?.includes(`harness session ${id}`));
+const until = async (check: () => Promise<boolean>) => {
+  for (let tries = 0; tries < 250 && !(await check()); tries++) await new Promise((done) => setTimeout(done, 20));
+};
+const EXIT = { seq: 1, at: 1, kind: "exited" };
+
+test("Claude Code starts from a conversation on the company's models, on a computer its person can use, and leaves a record", async () => {
+  const refusals: [Awaited<ReturnType<typeof agent>>, Json, number, string][] = [
+    [await agent("alice", ROOM, { threadRef: undefined }), {}, 403, "conversation_token_required"],
+    [await agent("alice", ROOM, { internalAudience: undefined }), {}, 403, "model_access_required"],
+    [await agent("bob", personalScope("bob")), {}, 400, "unknown_computer"],
+  ];
+  const carols = await built.sandboxResources.resolve(personalScope("carol"));
+  refusals.push([await agent("alice"), { sandboxId: carols!.id }, 400, "unknown_computer"]);
+  for (const [caller, extra, status, error] of refusals) {
+    const refused = await caller("POST", SESSIONS, { purpose: "fix the flaky test", ...extra });
+    assert.deepEqual([refused.status, refused.json.error], [status, error]);
+  }
+  const alice = await agent("alice");
+  assert.deepEqual((await alice("GET", SESSIONS)).json.sessions, []);
+
+  const { session } = await start();
+  const computer = await built.sandboxResources.resolve(ROOM);
+  assert.equal(session.sandboxId, computer!.id);
+  assert.deepEqual(
+    (await alice("GET", SESSIONS)).json.sessions.map((s: Json) => [s.id, s.purpose]),
+    [[session.id, "fix the flaky test"]],
+  );
+  const kept = (await built.auditLog.events(testTenant)).filter((row) => row.action === "harness.create");
+  assert.deepEqual(
+    kept.map((row) => [row.principalId, row.resource, row.scopeLabel]),
+    [["alice", session.id, ROOM]],
+  );
+});
+
+test("a conversation of the same room sees and commands the session, and one elsewhere is told there is none", async () => {
+  const { path, session, sync } = await start();
+  const bob = await agent("bob");
+  assert.equal((await bob("GET", path)).json.session.id, session.id);
+  const sent = await bob("POST", `${path}/commands`, { type: "send", text: "run it twice" });
+  assert.deepEqual([sent.status, sent.json.command.by, sent.json.command.text], [201, "bob", "run it twice"]);
+
+  const elsewhere = await agent("alice", personalScope("alice"));
+  assert.deepEqual((await elsewhere("GET", SESSIONS)).json.sessions, []);
+  for (const refused of [await elsewhere("GET", path), await elsewhere("POST", `${path}/commands`, { type: "stop" })])
+    assert.deepEqual([refused.status, refused.json.error], [404, "not_found"]);
+  assert.deepEqual(
+    (await sync([])).json.commands.map((command: Json) => [command.type, command.text]),
+    [["send", "run it twice"]],
+  );
+});
+
+test("the bridge's token opens its own sync alone, and both of its tokens stop when the session ends", async () => {
+  const { alice, path, token, sync, models } = await start();
+  const agentSync = await alice("POST", SYNC, { events: [], commandCursor: 0 });
+  assert.deepEqual([agentSync.status, agentSync.json.error], [403, "forbidden"]);
+  assert.match(agentSync.json.message, /audience/);
+  for (const [caller, status] of [
+    [bearer(token), 401],
+    [asAgent(token), 403],
+  ] as const)
+    for (const refused of [await caller("GET", path), await caller("POST", `${path}/commands`, { type: "stop" })])
+      assert.equal(refused.status, status, JSON.stringify(refused));
+  assert.equal((await sync([])).status, 200);
+  assert.equal((await models("GET", "/v1/sandbox-model/v1/models")).status, 200);
+
+  assert.equal((await sync([EXIT])).status, 200);
+  assert.deepEqual([(await sync([])).status, (await sync([])).json.error], [410, "gone"]);
+  const model = await models("GET", "/v1/sandbox-model/v1/models");
+  assert.deepEqual(
+    [model.status, model.json.error.message],
+    [403, "the harness session this grant belongs to has ended"],
+  );
+  const late = await alice("POST", `${path}/commands`, { type: "send", text: "more" });
+  assert.deepEqual([late.status, late.json.error], [409, "session_ended"]);
+});
+
+test("a question wakes the conversation once, and an answer is handed over until the bridge says it has it", async () => {
+  const { alice, session, path, sync } = await start();
+  const asked = { seq: 2, at: 2, kind: "question", requestId: "r1", tool: "AskUserQuestion" };
+  const progress = { seq: 1, at: 1, kind: "progress", text: "Reading the test" };
+  assert.equal((await sync([progress])).json.ackedSeq, 1);
+  assert.equal((await sync([progress, asked])).json.ackedSeq, 2);
+  await until(async () => (await wakes(session.id)).length > 0);
+  assert.equal((await sync([progress, asked])).json.ackedSeq, 2);
+  const { state, pending } = (await alice("GET", path)).json.session;
+  assert.deepEqual([state, pending.map((request: Json) => request.requestId)], ["waiting", ["r1"]]);
+  const [wake, ...others] = await wakes(session.id);
+  assert.match(wake!.request.text!, /AskUserQuestion/);
+  assert.equal(wake!.request.conversation.threadRef, session.threadRef);
+  assert.deepEqual(others, []);
+
+  await alice("POST", `${path}/commands`, { type: "answer", requestId: "r1", answers: { q: "yes" } });
+  const handed = async (cursor: number) =>
+    (await sync([], cursor)).json.commands.map((command: Json) => [command.seq, command.type, command.requestId]);
+  assert.deepEqual(await handed(0), [[1, "answer", "r1"]]);
+  assert.deepEqual(await handed(0), [[1, "answer", "r1"]]);
+  assert.deepEqual(await handed(1), []);
+  assert.deepEqual(await handed(0), []);
+});
+
+test("a request for permission, a finished turn, an error and the end each wake the conversation, and progress does not", async () => {
+  const working = await start();
+  await working.sync([{ seq: 1, at: 1, kind: "progress", text: "Reading the test" }]);
+  for (const kind of ["permission_request", "turn_done", "error", "exited"]) {
+    const { session, sync } = await start();
+    await sync([{ seq: 1, at: 1, kind, requestId: "r1", tool: "Bash" }]);
+    await until(async () => (await wakes(session.id)).length > 0);
+    const woken = await wakes(session.id);
+    assert.deepEqual(
+      woken.map((run) => run.request.conversation.threadRef),
+      [session.threadRef],
+      kind,
+    );
+    assert.ok(woken[0]!.request.text!.includes(`"kind":"${kind}"`));
+  }
+  assert.deepEqual(await wakes(working.session.id), []);
+});
+
+test("a computer on which Claude Code runs cannot be retired until the session ends", async () => {
+  const carol = personalScope("carol");
+  const agentOfCarol = await agent("carol", carol);
+  const { json } = await agentOfCarol("POST", SESSIONS, { purpose: "tidy the notes" });
+  const sandboxId = json.session.sandboxId as string;
+  await built.sandboxResources.setDefault("carol", carol, null);
+  const retire = () => {
+    const path = withSourceAuthNonce(`/v1/admin/sandboxes/${encodeURIComponent(carol)}`, SECRET);
+    const body = { action: "retire", sandboxId };
+    const person = mintPortalIdentity({ p: "admin-alice", exp: Date.now() + 60_000 }, PERSON_SECRET);
+    const headers = signedHeaders(SECRET, "POST", path, JSON.stringify(body));
+    return send("POST", path, { ...headers, [PORTAL_IDENTITY_HEADER]: person }, body);
+  };
+  const refused = await retire();
+  assert.deepEqual(
+    [refused.status, refused.json.message],
+    [400, "stop the Claude Code session running on this sandbox before retiring it"],
+  );
+  assert.notEqual((await built.sandboxResources.get(sandboxId)).state, "retired");
+  await bearer(json.token)("POST", SYNC, { events: [EXIT], commandCursor: 0 });
+  const retired = await retire();
+  assert.deepEqual([retired.status, retired.json.retired], [200, sandboxId]);
+});

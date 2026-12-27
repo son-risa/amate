@@ -739,14 +739,8 @@ async function commitEditApp(d: AppView): Promise<void> {
   appSaving = true;
   drawAppDetail(d);
   try {
-    const { endpoint } = APP_EDIT_FIELDS[field];
-    const payloads: Record<AppEditField, object> = {
-      displayName: { displayName: value },
-      name: { name: value },
-      embedAncestors: { embedAncestors },
-    };
-    const payload = payloads[field];
-    await saveAppSetting(d.id, endpoint, payload);
+    const payload = field === "embedAncestors" ? { embedAncestors } : { [field]: value };
+    await saveAppSetting(d.id, APP_EDIT_FIELDS[field].endpoint, payload);
     editingApp = null;
     appDraft = "";
     embedDraft = [];
@@ -806,7 +800,7 @@ function setAppBackgroundInert(inert: boolean): void {
   if (appState.currentView === "apps" && appState.mainEl) roots.add(appState.mainEl);
   roots.forEach((root) =>
     root
-      .querySelectorAll<HTMLElement>(".list-page-head, .list-search, .list-rows, .app-detail, .app-toast")
+      .querySelectorAll<HTMLElement>(".list-page-head, .list-search, .list-rows, .app-detail, .action-toast")
       .forEach((element) => {
         element.inert = inert;
       }),
@@ -929,7 +923,7 @@ async function restoreApp(d: AppView): Promise<void> {
 
 function undoToast(toast: { app: AppView; text: string; undo?: boolean }): TemplateResult {
   const archived = toast.undo && appArchiveUndoAvailable(toast.app);
-  return html`<div class="app-toast" role="status">
+  return html`<div class="action-toast" role="status">
     <span>${toast.text}</span
     >${archived ? html`<button type="button" ?disabled=${appSaving} @click=${() => void restoreApp(toast.app)}>${t("Undo")}</button>` : nothing}<button
       class="icon-btn"

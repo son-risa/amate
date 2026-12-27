@@ -2,7 +2,7 @@
 
 A multiplayer agent harness for teams, in Slack and on the web. It runs in your own cloud, with your own models and keys, and gives each person and each room its own scoped memory, files, keychain view, permissions, crons, web apps and durable sandbox.
 
-Status: a modified version of [QM](https://github.com/yc-software/qm) (based on upstream commit `387dd0108`) · running in one production deployment · MIT · no warranty. This repository is a public export without history. It includes our fixes for the security issues we have reported upstream. AMATE is developed independently and is not affiliated with or endorsed by the upstream project.
+Status: a modified version of [QM](https://github.com/yc-software/qm) (based on upstream commit `790f5640a`) · running in one production deployment · MIT · no warranty. This repository is a public export without history. It includes our fixes for the security issues we have reported upstream. AMATE is developed independently and is not affiliated with or endorsed by the upstream project.
 
 チームで使う AI エージェントの土台です。Slack と Web から使い、自分たちのクラウドで、自分たちのモデルと鍵で動かします。上流の QM（MIT ライセンス）を元にした改変版で、無保証です。日本語の断りは末尾の「無保証 / No warranty」の節にあります。
 
@@ -16,21 +16,22 @@ DATABASE_URL=<disposable Postgres> node scripts/run-pg-tests.mjs test/security-d
 
 Core runs TypeScript directly on Node, uses Fastify for HTTP and keeps all durable state in Postgres. Slack is an optional in-process plugin that core starts and supervises; it uses Bolt. The web UI builds with Vite and renders with Lit.
 
-Starting the service takes more than a database: core refuses to start until the settings in [`.env.example`](.env.example) that it requires are set. The deployment guides listed below come from upstream and install the upstream package, not this tree.
+Starting the service takes more than a database: core refuses to start until the settings in [`.env.example`](.env.example) that it requires are set. The deployment guides listed below, in this tree and on the QM site, come from upstream and install the upstream package, not this tree.
 
 ## Documents
 
-Engine documents (from upstream QM, kept as they came, except docs/local-sandbox.md, which AMATE adds):
+Engine documents (from upstream QM):
 
 - [docs/SPEC.md](docs/SPEC.md): north stars, subsystems and past mistakes
-- [docs/getting-started.md](docs/getting-started.md), [deployment.md](deployment.md): deploying for an organization
-- [docs/deploy-directory.md](docs/deploy-directory.md), [cli/README.md](cli/README.md): the deployment directory and the `qm` CLI
-- [docs/local-sandbox.md](docs/local-sandbox.md), [docs/model-gateway.md](docs/model-gateway.md), [docs/memory-providers.md](docs/memory-providers.md)
+- [INDEX.md](INDEX.md): what each directory of code holds; every directory has its own `INDEX.md`, kept with the code
+- [cli/templates/deployment/deployment.md](cli/templates/deployment/deployment.md), [cli/README.md](cli/README.md): deploying for an organization and the `qm` CLI
+- Upstream's guides, on the QM site and about QM itself: [getting started](https://labs.ycombinator.com/qm/guides/getting-started/), [deploy directory](https://labs.ycombinator.com/qm/guides/deploy-directory/), [model gateway](https://labs.ycombinator.com/qm/guides/model-gateway/)
 
 AMATE documents:
 
 - [SECURITY.md](SECURITY.md): where to report, the threat model and the known limitations
 - [deploy/layers/amate/README.md](deploy/layers/amate/README.md): what the AMATE layer adds to the engine
+- [deploy/layers/amate/local-sandbox.md](deploy/layers/amate/local-sandbox.md): running sandboxes on the local machine
 - [CONTRIBUTING.md](CONTRIBUTING.md), [CREDITS.md](CREDITS.md)
 
 ## Checks
