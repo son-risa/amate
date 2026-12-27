@@ -84,9 +84,10 @@ export async function canAdministerCron(
     "samePerson" | "isCurrentSharedScopeMember" | "artifactGrantPermission" | "membershipControlsScope" | "managesScope"
   >,
   cron: Cron,
-  actor: Pick<CapabilityClaims, "actorId" | "botActor">,
+  actor: ActingClaims & { allowGuestActions?: true },
   isActor?: (id: string) => Promise<boolean>,
 ): Promise<boolean> {
+  if (actor.allowGuestActions) return ownsGuestCron(cron, actor);
   const owns = () => (isActor ? isActor(cron.owner) : app.samePerson(cron.owner, actor.actorId));
   if (!(await personOrOwningBot(actor, owns, cron))) return false;
   if (

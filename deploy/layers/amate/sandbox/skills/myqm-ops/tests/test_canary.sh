@@ -386,10 +386,10 @@ judge 0 "$PROM" 1 yes old "**外部 script が取れなければ戻す**"
 says "/assets/missing.mjs が 404" "取れない外部 script を名指しする"
 
 printf '<html><body><script type="module">\n  const A = 1;\n  A;\n</script></body></html>\n' > "$T/versions/$NEW/index.html"
-judge 0 "$PROM" 0 yes new "**インラインの type=\"module\" を JS として数える**"
+judge 0 "$PROM" 0 yes new '**インラインの type="module" を JS として数える**'
 
 printf '<html><body><script type="application/json">{ not js }</script><script type="module">\n  const A = 1;\n  A;\n</script></body></html>\n' > "$T/versions/$NEW/index.html"
-judge 0 "$PROM" 0 yes new "**type=\"application/json\" は JS として数えない**"
+judge 0 "$PROM" 0 yes new '**type="application/json" は JS として数えない**'
 
 cp "$T/good/index.html" "$T/versions/$NEW/index.html"
 
@@ -1010,11 +1010,15 @@ for want in host full; do
     MYQM_PROMISES="$PORT / html-script" MYQM_DEADLINE=6 MYQM_GATE_TESTS=x MYQM_GATE_ALLOW="kept" \
     bash "$T/skill/canary.sh" "$LOCKED2" > "$T/out" 2>&1
   got="$(cat "$T/scopelog" 2>/dev/null)"
-  if [ "$want" = host ]; then expect="scope=host allow=covered by CI|kept"; else expect="scope= allow=kept"; fi
+  if [ "$want" = host ]; then
+    expect="scope=host allow=covered by CI|kept"; wrong="**host の門に渡した範囲が違う**"
+  else
+    expect="scope= allow=kept"; wrong="**full の門に渡した範囲が違う**"
+  fi
   if [ "$got" = "$expect" ]; then
     printf '  ✓ %s: 門に「%s」を渡す\n' "$want" "$expect"
   else
-    printf '  ✗ **%s の門に渡した範囲が違う**: 期待「%s」、実際「%s」\n' "$want" "$expect" "$got"
+    printf '  ✗ %s: 期待「%s」、実際「%s」\n' "$wrong" "$expect" "$got"
     sed 's/^/      /' "$T/out"
     fail=1
   fi
