@@ -15,6 +15,8 @@ import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
 
+type Json = Record<string, any>;
+
 const SECRET = "signed-in-actions-secret".repeat(3);
 const CAPABILITY_SECRET = "signed-in-actions-agent".repeat(3);
 const IDENTITY_SECRET = "signed-in-actions-person".repeat(3);
@@ -419,4 +421,51 @@ test("the person who asked sees what waits for their approval, and a colleague i
   refused(await signed(one, "bob"), "not_found");
   refused(await signed(waiting), "unauthorized");
   refused(await signed(one), "unauthorized");
+});
+
+test("a person renames, pins, colors and archives their own chat from the web screen, and another person does not", async () => {
+  const { id } = await chatOf("alice");
+  const change = { title: "Launch plan", pinned: true, color: "#AABBCC", archived: true };
+  const seen = async () => {
+    const { session } = given(await as("alice", "GET", `/sessions/${id}`));
+    return [session.title, session.pinned, session.color, session.archived];
+  };
+  const before = await seen();
+  refused(await as("mallory", "POST", `/sessions/${id}`, change), "not_found");
+  assert.deepEqual(await seen(), before);
+  given(await as("alice", "POST", `/sessions/${id}`, change));
+  assert.deepEqual(await seen(), ["Launch plan", true, "#aabbcc", true]);
+});
+
+test("a person has AMATE name their own chat again from the web screen, and another person does not", async () => {
+  const { id } = await chatOf("alice");
+  given(await as("alice", "POST", `/sessions/${id}`, { title: "Mine" }));
+  const title = async () => given(await as("alice", "GET", `/sessions/${id}`)).session.title;
+  refused(await as("mallory", "POST", `/sessions/${id}/title`), "not_found");
+  assert.equal(await title(), "Mine");
+  const named = given(await as("alice", "POST", `/sessions/${id}/title`)).title;
+  assert.match(named, /the launch is on Friday/);
+  assert.equal(await title(), named);
+});
+
+test("a person clears their own main chat from the web screen, and neither another person nor a clear of another chat does anything", async () => {
+  const threadRef = "web:alice:main:personal";
+  const said = await built.app.turn({
+    surface: "web",
+    actor: { externalId: "alice" },
+    conversation: { kind: "dm", threadRef, audience: [{ externalId: "alice" }] },
+    text: "the launch is on Friday",
+  });
+  assert.equal(said.status, "ok");
+  const { id } = (await built.sessions.getByThread(threadRef))!;
+  const other = await chatOf("alice");
+  const shown = async (chat: string) =>
+    given(await as("alice", "GET", `/sessions/${chat}`)).items.map((item: Json) => item.body?.mode ?? item.text);
+  const before = [await shown(id), await shown(other.id)];
+  assert.ok(before.every((texts) => texts.includes("the launch is on Friday")));
+  refused(await as("mallory", "POST", `/sessions/${id}/clear`), "not_found");
+  refused(await as("alice", "POST", `/sessions/${other.id}/clear`), "not_found");
+  assert.deepEqual([await shown(id), await shown(other.id)], before);
+  given(await as("alice", "POST", `/sessions/${id}/clear`));
+  assert.deepEqual(await shown(id), ["cleared"]);
 });

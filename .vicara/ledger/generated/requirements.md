@@ -13,12 +13,12 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 151（上流 66、AMATE 85）
+- L1 REQ-42 AI と会話する: 区分 15、約束 152（上流 66、AMATE 86）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 22（上流 5、AMATE 17）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 46（上流 19、AMATE 27）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 47（上流 19、AMATE 28）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 65（上流 13、AMATE 52）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
@@ -1263,6 +1263,9 @@
     - 面: `route:POST /v1/sessions/:id/clear`
     - PRM-1362 bot との主な会話を POST /v1/sessions/:id/clear で片付けると 200 を返し、それより前の発言は、画面の最新の表示にもモデルに渡す文脈にも出なくなる。片付けたあとの発言は出る。開いた目標があるあいだは 409 を返す。主な会話でない会話には 404 を返す。続けて 2 回片付けても、どちらも 200 を返す。（上流）—— 変異 6 本
       - 検査 TST-3436 `test/main-chat.test.ts` `each bot's main chat opens once titled, wears its bot, lists only its own sessions and hands work to sessions that report back`
+    - PRM-2111 alice は画面から、AMATE との主な会話を片付けられ、それより前の発言は画面から外れる。alice の会話にいない mallory は 404 not_found になり、会話は元のまま残る。alice のほかの会話を片付ける求めは 404 not_found になり、その会話は元のまま残る（AMATE）—— 変異 3 本
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4711 `test/signed-in-actions.test.ts` `a person clears their own main chat from the web screen, and neither another person nor a clear of another chat does anything`
   - **REQ-430 会話の末尾の下見は、参加している人にだけ返す**（上流）
     - 面: `route:GET /v1/sessions/tails`
     - PRM-1363 会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。（上流）—— 変異 2 本
@@ -1330,6 +1333,9 @@
       - 検査 TST-3749 `test/file-web-url.test.ts` `from the public address when no web address is configured`
       - 検査 TST-3750 `test/file-web-url.test.ts` `on the file itself`
       - 検査 TST-3751 `test/file-web-url.test.ts` `on every file in the listing`
+    - PRM-2112 alice は画面から、自分のプレイグラウンドを開け、作ったままの HTML を受け取る。AMATE の画面の中に表示でき、スクリプトは動くが、AMATE と同じ出どころとしては扱われず、ネットワークにもつなげない決まりが付く（AMATE）—— 変異 3 本
+      - 検査 TST-2506 `test/file-content-browser.test.ts`
+      - 検査 TST-4712 `test/file-content-browser.test.ts` `playground content is same-origin frameable but isolated from network and parent origin`
   - **REQ-185 作業場を用意する（箱に渡す実行の身元と、手元の箱の像）**（AMATE、retired）
   - **REQ-186 作業場の箱に実行の身元（回の id・頼んだ人・範囲）を渡し、別の範囲の箱には渡さない**（AMATE）
     - PRM-1328 U1 の既定の作業場が範囲の箱のとき、U1 の DM の回で使い捨ての箱（scratch）で走らせた printenv QM_SCOPE は、範囲の箱で走らせたものと同じ値を返し、使い捨ての箱の printenv QM_ACTOR は値を返す（AMATE）—— 変異 2 本
@@ -3283,6 +3289,12 @@
     - PRM-2099 alice は画面から、自分の会話の 1 つの発言を番号で開け、alice の会話にいない mallory は 404 not_found になる（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4699 `test/signed-in-actions.test.ts` `a person opens one entry of their own chat on the web screen, and another person does not`
+    - PRM-2109 alice は画面から、自分の会話の題を変え、ピン留めし、色を付け、アーカイブでき、alice の会話にいない mallory は 404 not_found になる（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4709 `test/signed-in-actions.test.ts` `a person renames, pins, colors and archives their own chat from the web screen, and another person does not`
+    - PRM-2110 alice は画面から、自分の会話の題を付け直すよう AMATE に頼め、自分で付けた題は、会話から作った題に替わり、答えはその題を返す。alice の会話にいない mallory は 404 not_found になる（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4710 `test/signed-in-actions.test.ts` `a person has AMATE name their own chat again from the web screen, and another person does not`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-78 共有した会話の写しには、見せてよい発言と届けた添付だけが載り、見られるのは、写した部分のすべてに参加していた人が作った写しだけ**（上流）
     - PRM-126 会話の共有の写しは、写しを作る人がいまその会話を見られるときだけ作れ（見られない人には 404、audience が internal と external 以外なら 400）、写しは秘密の欄（SECRET・blobKey・createdBy・attachmentIds）を載せず、添付を元と違う番号で返し、作った時点の発言のまま後の発言を入れず、社内向けの写しは、読む人の分からない求めと無効にされた人の求めを 403 で断り、社外向けの道では 404 になり、社外向けの写しは読む人なしで読めて社内向けの道では 404 になり、配達の添付は届いたと確かめた配達のものだけが写しに入り、元の無い添付を指す会話の写しは 409 で断り、写した後に元の添付が消えても写しの添付は attachment として返り、写しを作った人が会話を見られなくなると社外向けの写しは 404 になる（上流）—— 変異 1 本、升 GRD-1
@@ -4170,6 +4182,27 @@
     - PRM-2097 管理者は画面から、bob の範囲を指すと、bob のスキルの載った一覧を受け取り、そこに mallory のスキルは載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
       - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
       - 検査 TST-4697 `test/admin-private-read-entrances.test.ts` `an admin lists the skills of the person named, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2102 管理者は画面から、チャンネルを指すと、AMATE がそこで話した理由を読め、ほかのチャンネルで話した理由は出ず、そのチャンネルの件数も見られる。読んだことは、管理者とチャンネルの名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4702 `test/admin-private-read-entrances.test.ts` `an admin reads why AMATE spoke or kept quiet in a channel, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2103 管理者は画面から、チャンネルを指すと、AMATE がそこの発言に付けた絵文字を発言とともに見られ、ほかのチャンネルの分は出ず、そのチャンネルの件数も見られる。読んだことは、管理者とチャンネルの名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4703 `test/admin-private-read-entrances.test.ts` `an admin reads which emoji AMATE put on a channel's messages, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2104 管理者は画面から、bob の範囲を指すと、bob の公開アプリの載った一覧を受け取り、そこに mallory の公開アプリは載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4704 `test/admin-private-read-entrances.test.ts` `an admin lists the published apps of the person named, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2105 管理者は画面から、bob の範囲を指すと、bob の仕事が、預けた鍵でつないだ外の相手と、つなぐのを断られた外の相手を見られ、mallory の仕事の相手は出ず、断られた件数も見られる。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 8 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4705 `test/admin-private-read-entrances.test.ts` `an admin reads which outside hosts the work of the person named reached or was refused, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2106 管理者は画面から、bob の範囲を指すと、bob の仕事で起きた誤りを読め、mallory の仕事の誤りは出ない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4706 `test/admin-private-read-entrances.test.ts` `an admin reads the errors in the work of the person named, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2107 管理者のサインインの印を持つ署名した求めは、危ないとして止めた発言を理由とともに一覧で返し、サインインの記録は一覧に入れない。読んだことは、管理者の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
+      - 検査 TST-4707 `test/admin-private-read-entrances.test.ts` `an admin's signed request lists the messages stopped as unsafe, and a non-admin and the admin's agent in a channel do not`
+    - PRM-2108 管理者は画面から、carol の初めの案内がどこまで進んだかを変えられる。変えたことは、管理者・carol・新しい状態の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になり、案内は元のまま残る。管理者本人の AI は、管理者との DM で頼まれると変えられ、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になり、何も変えない（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4708 `test/people-and-connection-entrances.test.ts` `an admin and the admin's agent in a DM set how far a person's first-time guide is, and a non-admin and that agent in a channel do not`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-131 AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める**（上流）
     - PRM-245 AI の求めの印を付けた管理画面の求めは、印の人が今も管理者のときだけ通り、管理者でない人の印に管理者の名前を足しても管理者にならず、印の宛先（印をどこで使ってよいか）が管理画面でない印・宛先の無い印・人の権限を持たない印は、印の人が管理者でも通らず、管理者を外すと、外す前に作った印もすぐ通らなくなる（上流）—— 変異 1 本、升 GRD-1

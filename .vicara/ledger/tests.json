@@ -9815,7 +9815,7 @@
   "TST-2506": {
     "file": "test/file-content-browser.test.ts",
     "runner": "core:file-content-browser",
-    "promises": ["PRM-902", "PRM-903", "PRM-911", "PRM-1107"]
+    "promises": ["PRM-902", "PRM-903", "PRM-911", "PRM-1107", "PRM-2112"]
   },
   "TST-2507": {
     "file": "test/composio-proxy.test.ts",
@@ -18918,7 +18918,10 @@
       "PRM-2098",
       "PRM-2099",
       "PRM-2100",
-      "PRM-2101"
+      "PRM-2101",
+      "PRM-2109",
+      "PRM-2110",
+      "PRM-2111"
     ]
   },
   "TST-4597": {
@@ -19438,7 +19441,8 @@
       "PRM-2087",
       "PRM-2088",
       "PRM-2089",
-      "PRM-2090"
+      "PRM-2090",
+      "PRM-2108"
     ]
   },
   "TST-4679": {
@@ -19509,7 +19513,21 @@
   },
   "TST-4690": {
     "file": "test/admin-private-read-entrances.test.ts",
-    "promises": ["PRM-2091", "PRM-2092", "PRM-2093", "PRM-2094", "PRM-2095", "PRM-2096", "PRM-2097"]
+    "promises": [
+      "PRM-2091",
+      "PRM-2092",
+      "PRM-2093",
+      "PRM-2094",
+      "PRM-2095",
+      "PRM-2096",
+      "PRM-2097",
+      "PRM-2102",
+      "PRM-2103",
+      "PRM-2104",
+      "PRM-2105",
+      "PRM-2106",
+      "PRM-2107"
+    ]
   },
   "TST-4691": {
     "file": "test/admin-private-read-entrances.test.ts",
@@ -19576,5 +19594,71 @@
     "name": "the person who asked sees what waits for their approval, and a colleague in the same chat learns only that someone else must answer",
     "runner": "core:signed-in-actions",
     "promises": ["PRM-2101"]
+  },
+  "TST-4702": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin reads why AMATE spoke or kept quiet in a channel, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2102"]
+  },
+  "TST-4703": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin reads which emoji AMATE put on a channel's messages, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2103"]
+  },
+  "TST-4704": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin lists the published apps of the person named, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2104"]
+  },
+  "TST-4705": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin reads which outside hosts the work of the person named reached or was refused, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2105"]
+  },
+  "TST-4706": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin reads the errors in the work of the person named, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2106"]
+  },
+  "TST-4707": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "an admin's signed request lists the messages stopped as unsafe, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-2107"]
+  },
+  "TST-4708": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin and the admin's agent in a DM set how far a person's first-time guide is, and a non-admin and that agent in a channel do not",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2108"]
+  },
+  "TST-4709": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person renames, pins, colors and archives their own chat from the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2109"]
+  },
+  "TST-4710": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person has AMATE name their own chat again from the web screen, and another person does not",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2110"]
+  },
+  "TST-4711": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a person clears their own main chat from the web screen, and neither another person nor a clear of another chat does anything",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2111"]
+  },
+  "TST-4712": {
+    "file": "test/file-content-browser.test.ts",
+    "name": "playground content is same-origin frameable but isolated from network and parent origin",
+    "runner": "core:file-content-browser",
+    "promises": ["PRM-2112"]
   }
 }
