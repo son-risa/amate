@@ -124,7 +124,7 @@ if [ "${QM_CHECK_SCOPE:-}" = host ]; then
     printf '  %-16s FAILED — QM_CHECK_SCOPE=host trusts CI only for a commit that was the tip of origin/main, where CI ran on that exact tree; %s is not one\n' "scope" "$tip"
     exit 1
   fi
-  covered="typecheck typecheck:auth typecheck:portal typecheck:web-ui typecheck:cli build:cli typecheck:stacks typecheck:layer generated unnamed-caps follow tests:stacks lint lint:layer lint-ox knip prettier tests:counts tests:web-ui tests"
+  covered="typecheck typecheck:auth typecheck:portal typecheck:web-ui typecheck:cli build:cli typecheck:stacks typecheck:layer generated unnamed-caps follow clauses tests:stacks lint lint:layer lint-ox knip prettier tests:counts tests:web-ui tests"
   covered_reason="covered by CI: origin/$LAYER_MAINLINE takes only a commit every required CI job passed"
 fi
 
@@ -141,6 +141,7 @@ run typecheck:layer npx tsc -p deploy/layers/amate/tsconfig.json --noEmit
 run generated rewrite_generated
 run unnamed-caps unnamed_test_caps
 run follow follow_promises
+run clauses node "${LAYER_DIR}six-lists/clauses.ts" "$(git merge-base HEAD refs/remotes/origin/main)"
 [ "${QM_CHECK_SCOPE:-}" = host ] || run pages node site/page-sources.ts
 shopt -s nullglob
 stack_tests=(deploy/stacks/*/test/*.test.ts)

@@ -216,6 +216,22 @@ test("layer-gates compares the change with its first parent and finds no new req
   assert.match(out, /新しい要件の穴は無い/);
 });
 
+test("a requirement reworded without its clauses fails layer-gates, and this tree passes", (t) => {
+  const step = layerGatesStep(
+    "Fail when the text of a requirement or a promise changed and its table of clauses did not",
+  );
+  assert.deepEqual([step.if, step["continue-on-error"]], [undefined, undefined], "the step can be skipped or ignored");
+  const repo = join(temporaryDir(t), "repo");
+  execFileSync("git", ["clone", "-q", "--shared", REPO, repo]);
+  const judge = () => spawnSync("bash", ["-ec", step.run as string], { cwd: repo, env: inheritedEnv() }).status;
+  assert.equal(judge(), 0);
+  const file = join(repo, ".vicara/ledger/requirements.json");
+  const requirements = JSON.parse(readFileSync(file, "utf8")) as Record<string, { name: string }>;
+  requirements["REQ-37"]!.name += "。";
+  writeFileSync(file, JSON.stringify(requirements));
+  assert.equal(judge(), 1);
+});
+
 test("code left behind its promise fails layer-gates, and is only listed when the change brings in upstream commits", (t) => {
   const step = layerGatesStep(
     "Fail when changed code left its promise as it was, unless the change brings in upstream commits",

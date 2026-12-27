@@ -15499,5 +15499,15 @@
     "state": "current",
     "operations": [],
     "settings": ["S-685"]
+  },
+  "PRM-2072": {
+    "name": "In CI and in the run before a push, a requirement or a promise in force that is new, or whose text changed, or that had clauses before, is red until six-lists/clauses.json splits its text into clauses that add up to it. Each clause says something, and names a mutation or a promise that holds it, or says why nothing does. A mutation of the promise, or a promise of the requirement, that no clause names is red. A clause that says all or only lists every file of the code that holds a string it names, or says why there is no list, and is red when another file comes to hold it. Whether a holder checks what the clause means is left to review.",
+    "ja": "CI と、push する前の点検で、有効な要件か約束を足すか、文を変えるか、前から句が在るとき、six-lists/clauses.json が、つなぐと元の文になる句に分けていなければ赤になる。句のそれぞれは、空でなく、それを守る壊し方か約束を名指すか、守る物が無い理由を書く。その約束の壊し方、その要件の約束のうち、どの句も名指さない物があれば赤になる。「すべて」や「だけ」と言う句は、句が挙げる字を持つコードの file をすべて並べるか、並べない理由を書き、ほかの file がその字を持つと赤になる。名指した物が句の意味を本当に確かめているかは、査読に任せる。",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
   }
 }

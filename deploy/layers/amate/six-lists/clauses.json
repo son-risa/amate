@@ -1,0 +1,129 @@
+{
+  "_why": "Each text split into the clauses it says, with what holds each one. A row is asked for when the text is new or reworded, and stays while the text is in force.",
+  "REQ-89": [
+    {
+      "ja": "記憶は会話で決まったノートに書かれる。",
+      "held": ["PRM-149", "PRM-1903", "PRM-1925", "PRM-1931"]
+    },
+    {
+      "ja": "AI がほかに書く先として選べるのは、その回に書く権利のある、組織のノートとペルソナのノート、それに管理者の権限で動く回に管理の口が許すノートだけで、",
+      "held": ["PRM-152", "PRM-551", "PRM-1928", "PRM-1929", "PRM-1930"],
+      "census": [
+        {
+          "find": "memory.capture(",
+          "files": [
+            "src/api/routes/admin/memory.ts",
+            "src/api/slack-core-client.ts",
+            "src/memory/disclosure.ts",
+            "src/memory/passive-channel-capture.ts",
+            "src/memory/provider-outcome.ts",
+            "src/memory/strategies/per-turn.ts",
+            "src/memory/tidy.ts",
+            "src/onboarding/onboarding.ts"
+          ]
+        },
+        {
+          "find": "memory.edit",
+          "files": [
+            "src/api/routes/admin/memory.ts",
+            "src/api/routes/surface.ts",
+            "src/memory/disclosure.ts",
+            "src/tools/primitives.ts"
+          ]
+        },
+        {
+          "find": "writeFacts(",
+          "files": ["src/api/routes/surface.ts", "src/memory/provider-outcome.ts", "src/tools/primitives.ts"]
+        },
+        {
+          "find": "memory.delete",
+          "files": [
+            "src/api/routes/admin/memory.ts",
+            "src/api/routes/surface.ts",
+            "src/memory/disclosure.ts",
+            "src/memory/provider-outcome.ts",
+            "src/onboarding/onboarding.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "ja": "出所の印は AI も会話の文も変えられない",
+      "held": ["PRM-151", "PRM-1926", "PRM-1934"]
+    }
+  ],
+  "PRM-2072": [
+    {
+      "en": "In CI and in the run before a push, a requirement or a promise in force that is new, or whose text changed, or that had clauses before, is red until six-lists/clauses.json splits its text into clauses that add up to it.",
+      "ja": "CI と、push する前の点検で、有効な要件か約束を足すか、文を変えるか、前から句が在るとき、six-lists/clauses.json が、つなぐと元の文になる句に分けていなければ赤になる。",
+      "held": [
+        "clauses-new-text-not-asked",
+        "clauses-japanese-not-compared",
+        "clauses-english-not-compared",
+        "clauses-not-asked-before-push",
+        "clauses-ci-ignores-the-result",
+        "clauses-new-promise-not-asked",
+        "clauses-japanese-change-not-asked",
+        "clauses-row-can-be-dropped"
+      ]
+    },
+    {
+      "en": "Each clause says something, and names a mutation or a promise that holds it, or says why nothing does.",
+      "ja": "句のそれぞれは、空でなく、それを守る壊し方か約束を名指すか、守る物が無い理由を書く。",
+      "held": ["clauses-unheld-passes", "clauses-foreign-holder-passes", "clauses-empty-clause-passes"],
+      "uncounted": "this rule is about the check itself, and one file holds the check"
+    },
+    {
+      "en": "A mutation of the promise, or a promise of the requirement, that no clause names is red.",
+      "ja": "その約束の壊し方、その要件の約束のうち、どの句も名指さない物があれば赤になる。",
+      "held": ["clauses-left-out-holder-passes"]
+    },
+    {
+      "en": "A clause that says all or only lists every file of the code that holds a string it names, or says why there is no list, and is red when another file comes to hold it.",
+      "ja": "「すべて」や「だけ」と言う句は、句が挙げる字を持つコードの file をすべて並べるか、並べない理由を書き、ほかの file がその字を持つと赤になる。",
+      "held": ["clauses-only-needs-no-list", "clauses-second-file-passes"],
+      "uncounted": "this rule is about the check itself, and one file holds the check"
+    },
+    {
+      "en": "Whether a holder checks what the clause means is left to review.",
+      "ja": "名指した物が句の意味を本当に確かめているかは、査読に任せる。",
+      "held": [],
+      "unheld": "no program here reads what a sentence means"
+    }
+  ],
+  "PRM-2012": [
+    {
+      "en": "Before a push, check-all.sh rewrites the generated lists and is red until what it rewrote is committed.",
+      "ja": "push の前に、check-all.sh は、作り直せる一覧を書き直し、その結果が commit されるまで赤になる。",
+      "held": [
+        "check-all-stale-list-passes",
+        "check-all-links-not-rebuilt",
+        "check-all-requirement-pages-not-rebuilt",
+        "check-all-documents-not-rebuilt",
+        "check-all-pages-not-looked-at"
+      ]
+    },
+    {
+      "en": "It is red when more of the tests added here than their cap allows have neither a promise nor a reason,",
+      "ja": "ここで足した試験のうち、約束も理由も無い物が上限を超えたときも、",
+      "held": ["check-all-cap-ignored"]
+    },
+    {
+      "en": "and when a file that a public page is based on changed and the page was not read again.",
+      "ja": "公開の頁の元の file が変わったのに頁を読み直していないときも赤になる。",
+      "held": ["check-all-public-pages-not-asked"]
+    },
+    {
+      "en": "It is also red when changed code left its promise as it was, and only this last rule is dropped when the change brings in upstream commits.",
+      "ja": "コードを変えたのに約束がそのままのときも赤になり、上流の commit を取り込む変更では、この最後の決まりだけを外す。",
+      "held": ["check-all-follow-row-dropped", "check-all-upstream-held-to-follow"],
+      "uncounted": "the exception is one branch in follow_promises in check-all.sh, not a thing that many files do",
+      "unheld": "no test runs an upstream change with one of the other rules red, so that the others stay is read in the code"
+    },
+    {
+      "en": "On the machine that swaps the running version, at the tip of the branch it takes, these checks are left to CI.",
+      "ja": "動いている版を入れ替える機械では、取り込み元の枝の先頭にいるとき、これらの確かめを CI に任せる",
+      "held": ["check-all-host-reruns-the-lists", "check-all-host-asks-the-public-pages"]
+    }
+  ]
+}
