@@ -10,6 +10,7 @@ deploy/stacks/.generated/
 deploy/helm/templates/
 deploy/layers/amate/README.md
 deploy/layers/amate/glossary.md
+deploy/layers/amate/local-sandbox.md
 deploy/layers/amate/patches/README.md
 deploy/layers/amate/oidc-clients.md
 deploy/layers/amate/requirements/qa/

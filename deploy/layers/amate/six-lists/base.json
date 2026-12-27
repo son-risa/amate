@@ -2874,6 +2874,31 @@
       "t": "未確認",
       "s": [],
       "w": []
+    },
+    "A-635": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-636": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-637": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-638": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-639": {
+      "t": "未確認",
+      "s": [],
+      "w": []
     }
   },
   "PV": {
@@ -47914,6 +47939,336 @@
       ],
       "deny": "未確認",
       "differ": []
+    },
+    {
+      "id": "A-635",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "動作",
+      "verb": "始める",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/harness-sessions",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:140"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-636",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "取得",
+      "verb": "一覧を見る",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "GET /v1/harness-sessions",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:141"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-637",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "取得",
+      "verb": "見る",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "GET /v1/harness-sessions/:id",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:142"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-638",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "動作",
+      "verb": "指図する",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/harness-sessions/:id/commands",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:143"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-639",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "動作",
+      "verb": "橋が出来事を渡し指図を受け取る",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/harness-sessions/sync",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:139"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
     }
   ],
   "GATE": {
@@ -67852,7 +68207,7 @@
       "entry": "admin の画面（view customize） → A-243 で変え、A-245 で読む",
       "kind": "admin の資源",
       "default": "env ORG_BRAND_*",
-      "effect": "組織の名前・色・印・AI の名乗り",
+      "effect": "組織の名前・色・印・AI の名乗り・新しいチャットのあいさつ",
       "reader": "src/resolution/config-store.ts:734",
       "parent": null
     },
@@ -82758,6 +83113,31 @@
       "pg": [],
       "dirs": [],
       "gap": []
+    },
+    {
+      "id": "harness_sessions",
+      "kind": "durable-map",
+      "ncol": 2,
+      "pk": ["id"],
+      "ms": [],
+      "shapes": ["HarnessSession"],
+      "rels": [],
+      "skip": [],
+      "note": "",
+      "src": [
+        "?{harness_sessions}: [{id:string}], {json:json<HarnessSession>!}",
+        "% ?{HarnessSession}: {threadRef:string!}, {harness:string!}, {purpose:string!}, {sandboxId:string}, {state:string!}, {nativeSessionId:string}, {ackedSeq:int!}, {commandSeq:int!}, {commands:json!}, {pending:json!}, {sinceWake:json!}, {sinceWakeFrom:int!}, {wakes:json!}, {lastEventAt:datetime(ms)}, {lastProgress:string}, {warmedAt:datetime(ms)}, {status:json}  # src/harness/harness-sessions.ts:50。ほかの欄は TriggerBase",
+        "@pg index harness_sessions using hash (lower(json->>'ownerScopeId')) name=harness_sessions_ownerscopeid_fold",
+        "@pg index harness_sessions(id) where (json->>'ownerScopeId') ~ '[^\\x01-\\x7f]' name=harness_sessions_ownerscopeid_unicode"
+      ],
+      "did": "D-203",
+      "parent": null,
+      "pg": [
+        "@pg index harness_sessions using hash (lower(json->>'ownerScopeId')) name=harness_sessions_ownerscopeid_fold",
+        "@pg index harness_sessions(id) where (json->>'ownerScopeId') ~ '[^\\x01-\\x7f]' name=harness_sessions_ownerscopeid_unicode"
+      ],
+      "dirs": [],
+      "gap": []
     }
   ],
   "DMOP": {
@@ -85922,6 +86302,14 @@
       "e": 0,
       "x": false,
       "u": ""
+    },
+    "harness_sessions": {
+      "o": ["A-635", "A-636", "A-637", "A-638", "A-639"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": "内部の仕組み（見回りと、会話を起こすところ）の読み書きは辿っていない"
     }
   },
   "NR": [

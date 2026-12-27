@@ -100,6 +100,8 @@ src/deployment/deployment-layer-store.ts createDeploymentLayerStore(opts) now
 src/deployment/deployment-layer-store.ts createDeploymentLayerStore(opts) retryDelaysMs
 src/feature-flags.ts createFeatureFlagStore(opts) now
 src/files/direct-file-upload.ts createDirectFileUploads(options) now
+src/harness/harness-sessions.ts createHarnessSessions(deps) longPollMs
+src/harness/harness-sessions.ts createHarnessSessions(deps) now
 src/idempotency/idempotency-store.ts IdempotencyStoreOptions now
 src/idempotency/idempotency-store.ts IdempotencyStoreOptions pruneIntervalMs
 src/idempotency/idempotency-store.ts IdempotencyStoreOptions retentionMs

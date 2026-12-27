@@ -10,7 +10,7 @@ type Said = { state: string; name: string; ja?: string };
 const REPO = process.cwd();
 const TABLE = "deploy/layers/amate/six-lists/clauses.json";
 const LEDGER = ".vicara/ledger";
-const CODE = ["src", "plugins", "cli/src", ":(exclude)*.test.ts", ":(exclude)plugins/*/test/*"];
+const CODE = ["src", "plugins", "cli/src", ":(exclude)*.md", ":(exclude)*.test.ts", ":(exclude)plugins/*/test/*"];
 const BROAD_EN = new Set(["all", "always", "each", "every", "never", "only"]);
 const BROAD_JA = ["だけ", "しか", "すべて", "全部", "必ず", "常に", "いつも"];
 

@@ -68664,7 +68664,7 @@
               },
               "門が縛っているか": {
                 "verdict": "断",
-                "text": "断（TRUSTED_OIDC_ADMIN_ISSUER の値を縛る起動の検査も門も無い。`src/config.ts:645` は空でなければそのまま渡し、`src/admin/admin-service.ts:92-94` は与えた issuer との一致で自動の付与を受けるだけ）探した先は deploy・scripts・test・plugins/*/test で、TRUSTED_OIDC_ADMIN_ISSUER の値を確かめる行は無い（名前はそのまま渡す src/config.ts:645、層の一覧・確認の記録、設定の説明 plugins/portal/README.md:65 に出るだけ）。【確】",
+                "text": "断（TRUSTED_OIDC_ADMIN_ISSUER の値を縛る起動の検査も門も無い。`src/config.ts:645` は空でなければそのまま渡し、`src/admin/admin-service.ts:92-94` は与えた issuer との一致で自動の付与を受けるだけ）探した先は deploy・scripts・test・plugins/*/test で、TRUSTED_OIDC_ADMIN_ISSUER の値を確かめる行は無い（名前はそのまま渡す src/config.ts:645、層の一覧・確認の記録、設定の説明 src/admin/INDEX.md:50 に出るだけ）。【確】",
                 "evidence": [
                   {
                     "file": "src/config.ts",
@@ -68677,9 +68677,9 @@
                     "to": 96
                   },
                   {
-                    "file": "plugins/portal/README.md",
-                    "from": 63,
-                    "to": 66
+                    "file": "src/admin/INDEX.md",
+                    "from": 50,
+                    "to": 50
                   }
                 ]
               }

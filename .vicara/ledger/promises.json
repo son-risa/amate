@@ -2448,8 +2448,8 @@
     ]
   },
   "PRM-264": {
-    "name": "The check after a swap holds SQL statements that look in the DB for plpgsql functions marked as allowed to run in parallel (proparallel = 's') that contain EXCEPTION, and for broken and half-built indexes (NOT indisvalid OR NOT indisready), asks in order the liveness inquiries (/healthz) of the core's port (http://127.0.0.1:8080/healthz), the entrance port from outside (http://127.0.0.1:8000/healthz) and the public URL (https://qm-core.fly.dev/healthz), fails without deciding where to ask when the entrance port number (PUBLIC_PORT) is missing, and when any returns an unhealthy answer fails naming that address and the answer's number (such as 503)",
-    "ja": "入れ替えの後の点検は、DB に、並べて走らせてよいという印（proparallel = 's'）の付いた plpgsql の関数のうち EXCEPTION を含む関数と、壊れた索引と作りかけの索引（NOT indisvalid OR NOT indisready）を探す SQL 文を持ち、本体の口（http://127.0.0.1:8080/healthz）、外から入る入口の口（http://127.0.0.1:8000/healthz）、公開の URL（https://qm-core.fly.dev/healthz）の、生きているかの問い合わせ（/healthz）を順に尋ね、入口の口の番号（PUBLIC_PORT）が無いと尋ねる先を決めずに失敗し、どれかが健康でない答えを返すと、そのアドレスと答えの番号（503 など）を名指して失敗する",
+    "name": "The check after a swap asks in order the liveness inquiries (/healthz) of the core's port (http://127.0.0.1:8080/healthz), the entrance port from outside (http://127.0.0.1:8000/healthz) and the public URL (https://qm-core.fly.dev/healthz), fails without deciding where to ask when the entrance port number (PUBLIC_PORT) is missing, and when any returns an unhealthy answer fails naming that address and the answer's number (such as 503)",
+    "ja": "入れ替えの後の点検は、本体の口（http://127.0.0.1:8080/healthz）、外から入る入口の口（http://127.0.0.1:8000/healthz）、公開の URL（https://qm-core.fly.dev/healthz）の、生きているかの問い合わせ（/healthz）を順に尋ね、入口の口の番号（PUBLIC_PORT）が無いと尋ねる先を決めずに失敗し、どれかが健康でない答えを返すと、そのアドレスと答えの番号（503 など）を名指して失敗する",
     "requirement": "REQ-31",
     "origin": "upstream",
     "state": "current",
@@ -15509,5 +15509,68 @@
     "operations": [],
     "settings": [],
     "closed": "検査の道具の性質"
+  },
+  "PRM-2073": {
+    "name": "Claude Code is started from a conversation that may use the company's models, on the default computer of the conversation's scope. A token without a conversation is refused, and so are a conversation that may not use the company's models, a scope with no default computer when none is named, and a named computer that the person may not use. Who started it, and in which scope, is kept in the audit record.",
+    "ja": "Claude Code は、会社のモデルを使える会話から、その会話の範囲の既定の作業場で始まる。会話の付いていない札は断られ、会社のモデルを使えない会話も、作業場を名指さず、既定の作業場も無い範囲も、その人が使えない作業場を名指したときも断られる。だれがどの範囲で始めたかは監査の記録に残る",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-635"],
+    "settings": []
+  },
+  "PRM-2074": {
+    "name": "Any conversation of the scope a Claude Code session was started in, another member's too, can read it and give it orders, and an order carries the name of the person who gave it. A conversation of another scope does not find it in its list, and is told that there is none when it reads it or gives it an order.",
+    "ja": "Claude Code を始めた範囲の会話は、別の人の会話でも、それを見て指図でき、指図には、出した人の名が付く。別の範囲の会話の一覧には出ず、番号で見ようとしても、指図しようとしても、無いと答える",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-636", "A-637", "A-638"],
+    "settings": []
+  },
+  "PRM-2075": {
+    "name": "The program that runs beside Claude Code on the computer holds a token for exchanging events and orders. That token does not open reading the session or giving it orders, and an ordinary agent token does not open the exchange. Once Claude Code has ended, the exchange answers that it is gone, the token it was given for the company's models no longer lists the models, and a new order is refused.",
+    "ja": "作業場で Claude Code の隣で動くプログラムは、出来事と指図をやり取りする札を持つ。その札では、始めた Claude Code を見ることも、指図することもできず、ふつうの AI の札では、そのやり取りはできない。Claude Code が終わった後は、やり取りは「もう無い」と答え、会社のモデルのために渡した札では、モデルの一覧を読めなくなり、新しい指図は断られる",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-541", "A-637", "A-638", "A-639"],
+    "settings": []
+  },
+  "PRM-2076": {
+    "name": "A question from Claude Code starts one turn in the conversation that started it, and the question waits once even when the program sends the same events again. A request for permission, a finished turn, an error and the end each start a turn there as well, and progress on its own does not. An order is handed to the program again until it says that it has received it, and not after.",
+    "ja": "Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-638", "A-639"],
+    "settings": []
+  },
+  "PRM-2077": {
+    "name": "While Claude Code runs on a computer, an organization admin's request to put that computer away is refused with the reason, and the same request goes through once Claude Code has ended.",
+    "ja": "Claude Code が動いている作業場を組織の管理者がしまおうとすると、理由を付けて断られ、Claude Code が終わった後は、同じ頼みが通る",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-473", "A-635"],
+    "settings": []
+  },
+  "PRM-2078": {
+    "name": "When the database has a plpgsql function that is marked safe to run in parallel and catches errors, the check after a swap fails and names the function, and one without that mark does not fail it. When building an index stopped half way, the check fails and names the index.",
+    "ja": "DB に、並べて走らせてよいという印が付いていて誤りを受け止める plpgsql の関数があると、入れ替えの後の点検は、その関数を名指して失敗し、印の無い関数では失敗しない。索引作りが途中で止まって壊れた索引が残っていると、その索引を名指して失敗する",
+    "requirement": "REQ-31",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-429", "A-446"],
+    "settings": []
+  },
+  "PRM-2079": {
+    "name": "News from Claude Code that a crash kept from starting a turn is sent again by the regular sweep, and a session whose program has not connected an hour after the start is ended and the conversation is told so.",
+    "ja": "Claude Code からの知らせのうち、本体が落ちて回を始められなかったものは、決まった間隔の見回りがもう一度出し、始めて 1 時間たってもプログラムがつながらないものは終わりにして、始めた会話に知らせる",
+    "requirement": "REQ-432",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-635", "A-639"],
+    "settings": []
   }
 }

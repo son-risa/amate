@@ -109,9 +109,9 @@ the constraint worth measuring before committing to one.
 
 ## Settings
 
-| Variable                   | Default                   | Meaning                                      |
-| -------------------------- | ------------------------- | -------------------------------------------- |
-| `SANDBOX_BACKEND`          | `local`                   | `local`, `aws`, `sprites`, or `smolmachines` |
-| `LOCAL_SANDBOX_DOCKER_BIN` | `docker`                  | CLI used to build and run sandboxes          |
-| `LOCAL_SANDBOX_IMAGE`      | `qm-sandbox-local:latest` | Image qm starts                              |
-| `LOCAL_SANDBOX_PLATFORM`   | `linux/amd64`             | Build platform; local-only when changed      |
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SANDBOX_BACKEND` | `local` | `local`, `aws`, `sprites`, or `smolmachines` |
+| `LOCAL_SANDBOX_DOCKER_BIN` | `docker` | CLI used to build and run sandboxes |
+| `LOCAL_SANDBOX_IMAGE` | `qm-sandbox-local:latest` | Image qm starts |
+| `LOCAL_SANDBOX_PLATFORM` | `linux/amd64` | Build platform; local-only when changed |

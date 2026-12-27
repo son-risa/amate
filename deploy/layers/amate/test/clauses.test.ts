@@ -105,6 +105,7 @@ test("a clause that says only lists every file of the code that does the thing, 
     const extra = { ...bare, census: census("src/tool.ts", "src/a.ts") };
     assert.match(run({ "REQ-1": [RULE[0], extra] }).out, /src\/a\.ts does not hold "notes\.save\("/);
     f.write("test/tool.test.ts", "notes.save(1);\n");
+    f.write("src/INDEX.md", "notes.save(1);\n");
     assert.equal(run({ "REQ-1": RULE }).code, 0);
     f.write("src/admin.ts", "notes.save(2);\n");
     const second = run({ "REQ-1": RULE });

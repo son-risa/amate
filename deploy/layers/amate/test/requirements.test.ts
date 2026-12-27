@@ -284,6 +284,8 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "test/harness-sessions.test.ts":
+    "The fork asks a trigger whether the person still manages the scope it writes to, so the stand-in for the trigger answers that. No assertion changes",
   "test/execute-scratch.test.ts":
     "The fork adds one test, that the scratch computer carries the run's identity, and one refusal of a credential that would set it. No upstream line changes",
   "test/secret-masking.test.ts":
@@ -655,8 +657,8 @@ const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> =
       '    await assert.rejects(() => deploy.restoreApp(d.id, "U1"), new RegExp(`failed ${failMethod}`));',
   },
   "test/deploy-subdomain-reach.test.ts": {
-    '    await app.setAppEmbedAncestors(d.id, ["https://internal.example.com", "https://mail.google.com"]);':
-      '    await app.setAppEmbedAncestors(d.id, ["https://internal.example.com", "https://mail.google.com"], "U1");',
+    '    await app.setAppEmbedAncestors(id, ["https://internal.example.com", "https://mail.google.com"]);':
+      '    await app.setAppEmbedAncestors(id, ["https://internal.example.com", "https://mail.google.com"], "U1");',
   },
   "test/tenant-sandbox-shape.test.ts": {
     "      await new Promise((r) => setTimeout(r, 100));": "      await settle(() => execs() > execsBefore);",

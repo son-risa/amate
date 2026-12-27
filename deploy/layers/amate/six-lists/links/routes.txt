@@ -341,6 +341,11 @@ PUT /v1/contexts/:scope/ambient-policy
 POST /v1/reach
 GET /v1/watchers
 POST /v1/watchers
+POST /v1/harness-sessions/sync
+POST /v1/harness-sessions
+GET /v1/harness-sessions
+GET /v1/harness-sessions/:id
+POST /v1/harness-sessions/:id/commands
 POST /v1/crons/:id/note
 POST /v1/crons
 GET /v1/crons
