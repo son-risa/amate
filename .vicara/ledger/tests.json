@@ -18457,7 +18457,7 @@
   },
   "TST-4489": {
     "file": "test/gbrain-memory-provider.test.ts",
-    "name": "the documented gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain",
+    "name": "the gbrain recipe keeps the notebook first everywhere and sends only personal turns to gbrain",
     "runner": "core:gbrain-memory-provider",
     "promises": ["PRM-1944"]
   },

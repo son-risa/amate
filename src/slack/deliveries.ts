@@ -216,9 +216,8 @@ export function createSlackDeliverer(deps: {
   }
 
   async function deliverToConversation(defaultClient: any, d: DeliveryHead): Promise<void> {
-    const destinationClient = deliveryClient(defaultClient, d.destination);
-    if (!destinationClient) return;
-    const client = destinationClient;
+    const client = deliveryClient(defaultClient, d.destination);
+    if (!client) return console.error(`[slack-plugin] delivery ${d.id} has no Slack client for its account`);
     const runId = runDeliveryId(d);
     const account = d.destination.account;
     const namespace = deps.externalNamespace?.(account?.id ?? "default");
@@ -418,7 +417,7 @@ export function createSlackDeliverer(deps: {
 
   async function deliverToPrincipal(defaultClient: any, d: Delivery): Promise<void> {
     const client = deliveryClient(defaultClient, d.destination);
-    if (!client) return;
+    if (!client) return console.error(`[slack-plugin] delivery ${d.id} has no Slack client for its account`);
     let slackApiMs: number | undefined;
     await deliverWithRetry({
       tracker: deliveryTracker,

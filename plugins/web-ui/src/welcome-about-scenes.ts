@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { ArrowUp, ArrowUpRight, ChevronDown, Clock, Copy, Layers, Paperclip, Rocket, Users } from "lucide";
 import { icon } from "./icons";
+import { DEFAULT_GREETING } from "./shell-state";
 import { slackMark } from "./slack-mark";
 import { brandMark } from "./ui";
 import { t } from "./i18n.ts";
@@ -244,7 +245,7 @@ export function webFrame(frame: WebFrame = {}): TemplateResult {
         ${
           frame.chat
             ? html`<div class="wb-chat">${frame.chat}</div>`
-            : html`<div class="wb-idle real"><b>${t("Ahoy, what are we after?")}</b></div>`
+            : html`<div class="wb-idle real"><b>${t(DEFAULT_GREETING)}</b></div>`
         }
         <div class="wb-presence">${frame.presence ?? nothing}</div>
         <div class="wb-comp">

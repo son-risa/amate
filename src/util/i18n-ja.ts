@@ -295,8 +295,8 @@ export const ja: Record<string, string> = {
   "idempotency key already used in another conversation": "この冪等キーは別の会話で使われています",
   "External Slack requests require their current authenticated source context.":
     "社外の Slack からの依頼には、いまの認証済みの送り元の情報が要ります。",
-  "I can't run this: a sign-in in this principal link is marked as a bot or app, and a bot can't act as a person. An org admin can delete the link (docs/principal-links.md).":
-    "実行できません。この利用者のつながりにあるサインインがボットかアプリとして印を付けられていて、ボットは人の代わりに動けません。組織の管理者がつながりを消せます（docs/principal-links.md）。",
+  "I can't run this: a sign-in in this principal link is marked as a bot or app, and a bot can't act as a person. An org admin can delete the link.":
+    "実行できません。この利用者のつながりにあるサインインがボットかアプリとして印を付けられていて、ボットは人の代わりに動けません。組織の管理者がつながりを消せます。",
   "approval isn't visible to you in this conversation": "この承認は、この会話ではあなたから見えません",
   "membership changed while this was sending; send it again":
     "送っている間にメンバーが変わりました。もう一度送ってください",

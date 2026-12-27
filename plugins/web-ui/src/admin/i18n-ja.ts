@@ -144,6 +144,8 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   Branding: "ブランディング",
   "Accent color": "アクセントカラー",
   "Brand mark": "ブランドマーク",
+  "Chat greeting": "チャットのあいさつ",
+  "The heading on a new, empty chat.": "新しい、まだ空のチャットに出る見出しです。",
   "One or two characters, drawn as a badge in the icon's place instead.":
     "アイコンの代わりに印として描く 1〜2 文字です。",
   "The highlight color across the web UI, admin, and portal.": "Web UI・管理画面・ポータルに共通の強調色です。",

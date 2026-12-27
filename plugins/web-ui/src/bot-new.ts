@@ -108,6 +108,10 @@ async function suggestBot(state: NewBotState, redraw: () => void): Promise<void>
   }
 }
 
+function orgGrantLabel(): string {
+  return t("Everyone at {company}", { company: orgName() });
+}
+
 function accessSectionTpl(state: NewBotState, search: PeopleSearch, redraw: () => void): TemplateResult {
   const selfName = appState.me?.displayName || appState.me?.user || "You";
   const orgScope = orgScopeId();
@@ -203,10 +207,9 @@ function accessSectionTpl(state: NewBotState, search: PeopleSearch, redraw: () =
                     class="new-bot-quick-chip"
                     type="button"
                     ?disabled=${state.saving}
-                    @click=${() => addGrant({ scopeId: orgScope, label: t("Everyone at {company}", { company: orgName() }), role: "read" })}
+                    @click=${() => addGrant({ scopeId: orgScope, label: orgGrantLabel(), role: "read" })}
                   >
-                    ${icon(Building2, 13)}<span dir="auto">${t("Everyone at {company}", { company: orgName() })}</span
-                    >${icon(Plus, 12)}
+                    ${icon(Building2, 13)}<span dir="auto">${orgGrantLabel()}</span>${icon(Plus, 12)}
                   </button>`
                 : nothing
             }
@@ -561,10 +564,11 @@ export function showNewPersonaForm(
         searchInternalPeople(term),
       ]);
       const teamMatches = matchedTeams.map(teamToMatch);
-      const orgLabel = t("Everyone at {company}", { company: orgName() });
+      const orgLabel = orgGrantLabel();
+      const orgScope = orgScopeId();
       const orgMatch: DirectoryMatch[] =
-        !granted.has(orgScopeId()) && (orgLabel.toLowerCase().includes(lower) || "everyone".includes(lower))
-          ? [{ principalId: orgScopeId(), scopeId: orgScopeId(), displayName: orgLabel, type: "org" }]
+        orgLabel.toLowerCase().includes(lower) || "everyone".includes(lower)
+          ? [{ principalId: orgScope, scopeId: orgScope, displayName: orgLabel, type: "org" }]
           : [];
       return [...teamMatches, ...people, ...orgMatch].filter((match) => !granted.has(match.scopeId));
     },

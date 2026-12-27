@@ -4,6 +4,14 @@
 
 To run and test, see [`README.md`](./README.md).
 
+## Code indexes
+
+Every directory of code has an `INDEX.md` written from the code, starting at the root [`INDEX.md`](./INDEX.md). Before planning a change, read the index of each directory you will touch. Claims cite `path#anchor`. When an index and the code disagree, the code is right and the index is fixed in the same PR.
+
+The indexes are the only docs: do not add READMEs, guides or design notes. `deploy/layers/`, `site/` and `.vicara/` are outside this rule and outside the check below: they hold the documents, public pages and ledgers AMATE keeps with its own checks.
+
+`scripts/index-check.ts` holds each index to its code in `npm run lint:ci` and on every PR; its failures say what to fix. A PR that changes covered code must change the index that covers it: correct what the change made untrue and record what the next reader needs. An index describes the code as it is, not its history.
+
 ## Working on the code
 
 Habits that keep task-focused changes from scarring the rest of the repo:
@@ -135,8 +143,7 @@ wherever they are written, the `dev-instance` skill included.
   any diff.
 - Never edit a migration once merged; add a new one. A file containing only a single
   `CREATE INDEX CONCURRENTLY IF NOT EXISTS` runs outside a transaction automatically; use
-  `SET LOCAL lock_timeout` when altering busy tables. See [`db/README.md`](./db/README.md)
-  for full details.
+  `SET LOCAL lock_timeout` when altering busy tables.
 
 ## Durable by default
 

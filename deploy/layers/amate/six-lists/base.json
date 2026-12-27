@@ -65097,7 +65097,7 @@
       "kind": "core",
       "default": "無し（消えた設定）",
       "effect": "二つ目のサンドボックスの置き場（porter）",
-      "reader": "無し（消えた設定。docs/upgrading-runtime.md:15。origin/main の src・plugins・cli で読む行は 0）",
+      "reader": "無し（消えた設定。origin/main の src・plugins・cli で読む行は 0）",
       "parent": null
     },
     {
@@ -69392,7 +69392,7 @@
     },
     {
       "name": "env:SANDBOX_SECONDARY_BACKEND",
-      "why": "消えた設定。docs/upgrading-runtime.md:15 に「SANDBOX_SECONDARY_BACKEND is retired. SANDBOX_BACKEND selects the primary」。fork にも読む所は無い"
+      "why": "消えた設定。いまは SANDBOX_BACKEND が主の作業場を選ぶ。fork にも読む所は無い"
     },
     {
       "name": "env:SESSION_STORE",

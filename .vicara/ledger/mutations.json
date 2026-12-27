@@ -54510,15 +54510,15 @@
     "by": "hand, 2026-12-26"
   },
   {
-    "id": "guide-sends-own-notes",
-    "file": "docs/memory-providers.md",
-    "find": "      \"scopes\": [\"personal\"],\n      \"capture\": \"explicit\",",
-    "replace": "      \"scopes\": [\"personal\"],\n      \"capture\": \"automatic\",",
+    "id": "explicit-only-memory-sent-own-notes",
+    "file": "src/memory/provider-router.ts",
+    "find": "  return policy === \"explicit\" && mode === \"explicit\";",
+    "replace": "  return policy === \"explicit\";",
     "expect_red": ["TST-4489"],
     "runner": "core:gbrain-memory-provider",
     "promise": "PRM-1944",
-    "aim": "the documented setting sends what core writes down by itself",
-    "why": "whoever follows the guide sends notes outside without knowing it",
+    "aim": "a memory service set to take only what a person asks to keep also gets what core writes down by itself",
+    "why": "notes nobody asked to send go outside",
     "by": "hand, 2026-12-26"
   },
   {

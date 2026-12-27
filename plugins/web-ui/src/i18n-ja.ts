@@ -1413,10 +1413,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "{n} waiting on you": "{n} 件があなた待ち",
   Assets: "資材",
   "What can I help with?": "何をお手伝いしましょうか。",
-  "Ahoy, what are we after?": "さて、何を狙いましょうか。",
-  "What are we charting today?": "今日はどこへ舵を切りますか。",
-  "Where shall we set sail?": "どこへ漕ぎ出しましょうか。",
-  "What's the heading, captain?": "進路はいかがしますか、船長。",
   Manage: "管理",
   "Manage {name}": "{name} を管理",
   "Filter by surface": "面で絞り込む",
@@ -3472,8 +3468,8 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "idempotency key already used in another conversation": "この冪等キーは別の会話で使われています",
   "External Slack requests require their current authenticated source context.":
     "社外の Slack からの依頼には、いまの認証済みの送り元の情報が要ります。",
-  "I can't run this: a sign-in in this principal link is marked as a bot or app, and a bot can't act as a person. An org admin can delete the link (docs/principal-links.md).":
-    "実行できません。この利用者のつながりにあるサインインがボットかアプリとして印を付けられていて、ボットは人の代わりに動けません。組織の管理者がつながりを消せます（docs/principal-links.md）。",
+  "I can't run this: a sign-in in this principal link is marked as a bot or app, and a bot can't act as a person. An org admin can delete the link.":
+    "実行できません。この利用者のつながりにあるサインインがボットかアプリとして印を付けられていて、ボットは人の代わりに動けません。組織の管理者がつながりを消せます。",
   "approval isn't visible to you in this conversation": "この承認は、この会話ではあなたから見えません",
   "Slack workspace access changed; start a fresh request in Slack.":
     "Slack のワークスペースへのアクセスが変わりました。Slack で新しく頼み直してください。",

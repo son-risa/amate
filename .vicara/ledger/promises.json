@@ -14357,8 +14357,8 @@
     "settings": []
   },
   "PRM-1944": {
-    "name": "With the setting that the documentation gives for connecting gbrain, an outside memory service, a recall asks gbrain about a person's own notebook only. For the notebook of a room, a group, a team or the organization it asks core's own notebook alone. What core writes down by itself goes into core's own notebook and is not sent to gbrain",
-    "ja": "外の記憶サービス gbrain をつなぐために説明書が示している設定では、思い出すときに gbrain へ尋ねるのは、個人のノートの分だけ。部屋・グループ・チーム・組織のノートの分は、本体のノートにだけ尋ねる。本体が自分から書き留める物は本体のノートに入り、gbrain へは送られない",
+    "name": "When gbrain, an outside memory service, is connected for personal notebooks only and set to take only what someone asks to keep, a recall asks gbrain about a person's own notebook only. For the notebook of a room, a group, a team or the organization it asks core's own notebook alone. What core writes down by itself goes into core's own notebook and is not sent to gbrain",
+    "ja": "外の記憶サービス gbrain を、個人のノートだけにつなぎ、人が頼んだ物だけを受け取る設定にしたとき、思い出すときに gbrain へ尋ねるのは、個人のノートの分だけ。部屋・グループ・チーム・組織のノートの分は、本体のノートにだけ尋ねる。本体が自分から書き留める物は本体のノートに入り、gbrain へは送られない",
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
