@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createMemorableMemoryProvider, type MemorableProviderDeps } from "../src/memory/memorable/provider.ts";
 import type { MemorableCapture } from "../src/memory/memorable/capture.ts";
+import { createSecretValueMasker } from "../src/security/secret-masking.ts";
 import { scopeId } from "../src/types.ts";
 import { storedItem, type Item, type NewItem } from "../src/sessions/items.ts";
 import { recallText } from "./support/recall-text.ts";
@@ -78,6 +79,30 @@ test("automatic capture derives a redacted procedure from the session and relays
   assert.equal(capture!.workflows[0]!.tool_calls[0]!.input.command, "TOKEN=<redacted:TOKEN> ./test.sh");
   assert.deepEqual(capture!.workflows[0]!.tool_calls[0]!.result, { ok: false, exit_code: 1 });
   assert.ok(!JSON.stringify(capture).includes("sk-live-abcdef123456"));
+});
+
+test("a key in base64 after a line break leaves nested tool input whole and is not relayed", async () => {
+  const key = "fixture-value-for-masking";
+  const encoded = Buffer.from(key).toString("base64");
+  const files = [{ content: `first line\n${encoded}\nlast`, [key]: 2, kept: 3 }];
+  const inputs: unknown[] = [];
+  const provider = provide({
+    loadItems: async () => [trace[0]!, item({ kind: "ToolCall", tool: "write", callId: "b", body: { files } }, 2)],
+    mask: createSecretValueMasker({ SERVICE_TOKEN: key }),
+    relay: async (_argv, capture) => {
+      inputs.push(capture.workflows[0]!.tool_calls[0]!.input);
+      return { ok: true };
+    },
+  });
+  await provider.capture(
+    personal,
+    [],
+    0,
+    { actorId: "U1", context: "conversation" },
+    { mode: "automatic", sessionId: "s1" },
+  );
+  const mark = "<redacted:SERVICE_TOKEN>";
+  assert.deepEqual(inputs, [{ files: [{ content: `first line\n${mark}\nlast`, [mark]: 2, kept: 3 }] }]);
 });
 
 test("explicit writes and captures without a session are ignored", async () => {
