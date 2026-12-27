@@ -3339,7 +3339,7 @@
       - 検査 TST-1296 `test/loop-item-routes.test.ts`
       - 検査 TST-1321 `test/loop-item-routes.test.ts` `an item cannot pose as a known source without being parsed as one, nor overwrite one that was`
 - 掛かる業務の節: REQ-48 記憶と検索
-  - **REQ-89 記憶は会話で決まったノートにだけ書かれ、AI も会話の文も、書く先と出所の印を変えられない**（上流）
+  - **REQ-89 記憶は会話で決まったノートに書かれる。AI がほかに書く先として選べるのは、その回に書く権利のある、組織のノートとペルソナのノートだけで、出所の印は AI も会話の文も変えられない**（上流）
     - PRM-149 AI の記憶の道具は、読むのは許されたノートだけを横断して探し、書くのは会話で決まったノートだけで、読むだけの回と、記憶に書かない設定のときは書かない（上流）—— 変異 1 本、升 GRD-1・GRD-2
       - 検査 TST-598 `test/memory-tool.test.ts` `memorySearch() queries ONLY the session's resolved memory scope, and is boundary-safe`
       - 検査 TST-599 `test/memory-tool.test.ts` `memorySearch() honors the explicit limit and never the model's scope (no scope param exists)`
