@@ -15869,5 +15869,77 @@
     "state": "current",
     "operations": ["A-511"],
     "settings": []
+  },
+  "PRM-2113": {
+    "name": "From the web screen, alice sees the items of alice's own loop and opens one with its summary and the result AMATE made for it. mallory gets 403 forbidden for the list and for the item, and 404 not_found when asking for alice's item through a loop of mallory's own",
+    "ja": "alice は画面から、自分のループの項目の一覧を見られ、項目を要約と、AMATE がそのために作った結果とともに開ける。mallory は、一覧も項目も 403 forbidden になり、自分のループの名で alice の項目を求めると 404 not_found になる",
+    "requirement": "REQ-260",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-164", "A-166"],
+    "settings": []
+  },
+  "PRM-2114": {
+    "name": "When asked in a person's DM, that person's agent finds the person's own Gmail inbox loop, and while mallory has none it answers no loop, neither alice's nor another kind of loop of mallory's",
+    "ja": "本人の DM で頼まれた AI は、その人自身の Gmail の受信箱のループを見つけ、mallory がまだ持っていない間は、alice のループも、mallory のほかの種類のループも返さず、ループは無いと答える",
+    "requirement": "REQ-287",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-157"],
+    "settings": []
+  },
+  "PRM-2115": {
+    "name": "From the web screen, alice deletes their own loop, and its items and standing permissions go with it. mallory gets 403 forbidden and nothing is deleted",
+    "ja": "alice は画面から、自分のループを消せ、項目と、出荷の許しも一緒に消える。mallory は 403 forbidden になり、何も消えない",
+    "requirement": "REQ-260",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-175"],
+    "settings": []
+  },
+  "PRM-2116": {
+    "name": "From the web screen, alice gets the list of mail sent from alice's own connected Gmail, and bob of mail sent from bob's, with the address of that account and without mail they received, and open a sent message with its text. Asking there for a message alice received gives 404. carol, for whom the inbox is not switched on, gets 403 feature_disabled for the list and for a message",
+    "ja": "alice と bob は画面から、それぞれ自分がつないだ Gmail で送ったメールの一覧を受け取り、そのアカウントの番地も分かり、受け取ったメールは一覧に入らず、送ったメールを本文つきで開ける。alice が受け取ったメールをそこで開こうとすると 404 になる。受信箱が使えるようになっていない carol は、一覧も 1 通も 403 feature_disabled になる",
+    "requirement": "REQ-1",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-043", "A-044"],
+    "settings": []
+  },
+  "PRM-2117": {
+    "name": "From the web screen, alice gets the list of mail sent from alice's own connected Outlook, and bob of mail sent from bob's, with the address of that account and without mail they received, and open a sent message with its text. Asking there for a message alice received gives 404. carol, for whom the inbox is not switched on, gets 403 feature_disabled for the list and for a message",
+    "ja": "alice と bob は画面から、それぞれ自分がつないだ Outlook で送ったメールの一覧を受け取り、そのアカウントの番地も分かり、受け取ったメールは一覧に入らず、送ったメールを本文つきで開ける。alice が受け取ったメールをそこで開こうとすると 404 になる。受信箱が使えるようになっていない carol は、一覧も 1 通も 403 feature_disabled になる",
+    "requirement": "REQ-8",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-049", "A-050"],
+    "settings": []
+  },
+  "PRM-2118": {
+    "name": "From the web screen, alice gets the meeting going on now in alice's own Google Calendar and the next one that starts within minutes, and the list of coming meetings, which leaves out an event with nobody else in it. bob, who has not connected Google, gets no meeting of alice's and is told that the calendar is not connected. An administrator viewing as alice, and carol, for whom meetings are not switched on, get 404 meetings_disabled for both",
+    "ja": "alice は画面から、自分の Google カレンダーにある、いまの会議と、数分のうちに始まる次の会議を受け取り、この先の会議の一覧も受け取り、一覧には、ほかに誰もいない予定は入らない。Google をつないでいない bob には、alice の会議は出ず、カレンダーがつながっていないと伝わる。alice として見ている管理者と、会議が使えるようになっていない carol は、どちらも 404 meetings_disabled になる",
+    "requirement": "REQ-1",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-587", "A-595"],
+    "settings": []
+  },
+  "PRM-2119": {
+    "name": "From the web screen, alice writes notes on a meeting alice recorded, and opens the meeting with them. bob, with whom the meeting is not shared, gets 404 not_found when opening it and when writing notes, and nothing is written. An administrator viewing as alice gets 404 meetings_disabled when opening it",
+    "ja": "alice は画面から、自分が録音した会議にメモを書け、会議をそのメモとともに開ける。会議を共有されていない bob は、開こうとしても、メモを書こうとしても 404 not_found になり、何も書かれない。alice として見ている管理者が開こうとすると 404 meetings_disabled になる",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-591", "A-592"],
+    "settings": []
+  },
+  "PRM-2120": {
+    "name": "A notice from Google that alice's mailbox changed gets 202 and queues a check of the watch on that mailbox, and not of the watch on bob's. When that check runs, alice's watch keeps the time it ran as the time of its last notice. A notice signed with another key or by another service account gets 401 unauthorized and queues no check",
+    "ja": "alice のメール箱が変わったという Google の知らせは 202 になり、そのメール箱の見張りの確かめが列に入り、bob のメール箱の見張りの確かめは入らない。その確かめが走ると、alice の見張りに、走った時刻が、最後の知らせの時刻として残る。別の鍵で署名した知らせと、別のサービスアカウントの知らせは 401 unauthorized になり、確かめは列に入らない",
+    "requirement": "REQ-428",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-630"],
+    "settings": []
   }
 }

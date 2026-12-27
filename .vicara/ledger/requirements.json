@@ -21,7 +21,8 @@
     "parent": "",
     "surfaces": ["web-ui-view:calendar"],
     "origin": "upstream",
-    "state": "current"
+    "state": "current",
+    "note": "PRM-2116（A-043・A-044）と PRM-2118（A-587・A-595）は、画面の口を通して確かめる（test/outside-entrances.test.ts）。"
   },
   "REQ-2": {
     "name": "Gmail",
@@ -76,7 +77,8 @@
     "level": "medium",
     "parent": "REQ-1",
     "origin": "amate",
-    "state": "current"
+    "state": "current",
+    "note": "PRM-2117（A-049・A-050）は、画面の口を通して確かめる（test/outside-entrances.test.ts）。"
   },
   "REQ-9": {
     "name": "Outlook の返信を下書きし、送るのは本人が Outlook で押す",
@@ -575,7 +577,8 @@
       "route:GET /v1/admin/sessions/:id/items/:seq"
     ],
     "origin": "upstream",
-    "state": "current"
+    "state": "current",
+    "note": "PRM-2119（A-591・A-592）は、画面の口を通して確かめる（test/outside-entrances.test.ts）。"
   },
   "REQ-43": {
     "name": "作業場と道具（サンドボックス・ファイル）",
@@ -2697,7 +2700,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "src/api/routes/loops.ts の loadAdministrable・canAdministerLoop と、src/api/routes/loop-ingress.ts の events。許しを与える・外す・出力を差し戻すで別の人を断ることは、REQ-84 の PRM-2016・2017・2020 が持つ。読む・直す・消す・一覧・止めるの約束は、fork のパッチが上流の行を書き換えた test/loop-routes.test.ts が持つので AMATE の約束。出来事を入れる約束は上流の試験 test/loop-ingress.test.ts が持つ。操作の一覧の A-176（POST /v1/loops/:id/fire）は loadAdministrable を通り、PRM-988 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、扱えない人のブラウザの求めを 403 で断り、fire も監査もしないことを確かめる。"
+    "note": "src/api/routes/loops.ts の loadAdministrable・canAdministerLoop と、src/api/routes/loop-ingress.ts の events。許しを与える・外す・出力を差し戻すで別の人を断ることは、REQ-84 の PRM-2016・2017・2020 が持つ。読む・直す・消す・一覧・止めるの約束は、fork のパッチが上流の行を書き換えた test/loop-routes.test.ts が持つので AMATE の約束。出来事を入れる約束は上流の試験 test/loop-ingress.test.ts が持つ。操作の一覧の A-176（POST /v1/loops/:id/fire）は loadAdministrable を通り、PRM-988 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、扱えない人のブラウザの求めを 403 で断り、fire も監査もしないことを確かめる。 PRM-2113・2115（A-164・A-166・A-175）は、画面の口を通して確かめる（test/signed-in-actions.test.ts）。"
   },
   "REQ-261": {
     "name": "会話の塊（blob）は、その塊に当てた印か署名した求めでだけ読める",
@@ -2928,7 +2931,7 @@
     "parent": "REQ-45",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-157。src/api/routes/loop-items.ts の getInboxLoop。約束は test/loop-item-routes.test.ts が持つ。約束の origin は amate（この file は fork が上流の行を書き換えている）。"
+    "note": "操作の一覧の A-157。src/api/routes/loop-items.ts の getInboxLoop。約束は test/loop-item-routes.test.ts が持つ。約束の origin は amate（この file は fork が上流の行を書き換えている）。 PRM-2114（A-157）は、AI の札を持つ求めを通して確かめる（test/signed-in-actions.test.ts）。"
   },
   "REQ-288": {
     "name": "AI の道具が裏の仕事と作業場を扱うときは、broker と作業場の目録とアクセスの判定の答えを使い、断られた仕事と作業場には触らない",
@@ -3538,7 +3541,7 @@
     ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 cd77a7478a までの取り込みで上流が足した（7997f2ab99）。操作の一覧の A-630（POST /v1/gmail/push）と A-631（POST /v1/composio/push）。src/api/routes/gmail-push.ts の receivePush と plugins/chassis/src/inbox-push.ts。約束は上流の試験 test/watchers.test.ts と plugins/portal/test/router.test.ts が持つ。本文を渡さないことを見ているのは Composio の知らせだけ。約束の origin は amate。"
+    "note": "上流 cd77a7478a までの取り込みで上流が足した（7997f2ab99）。操作の一覧の A-630（POST /v1/gmail/push）と A-631（POST /v1/composio/push）。src/api/routes/gmail-push.ts の receivePush と plugins/chassis/src/inbox-push.ts。約束は上流の試験 test/watchers.test.ts と plugins/portal/test/router.test.ts が持つ。本文を渡さないことを見ているのは Composio の知らせだけ。約束の origin は amate。 PRM-2120（A-630）は、Gmail の知らせが、合う見張りの確かめを起こすところまで確かめる（test/outside-entrances.test.ts）。"
   },
   "REQ-429": {
     "name": "bot との主な会話は、片付けるとそれより前の発言が画面とモデルの文脈から外れ、開いた目標があるあいだは片付けられない",
