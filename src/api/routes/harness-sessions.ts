@@ -119,6 +119,14 @@ async function command(ctx: ApiCtx) {
   if (!parsed.success) return sendJson(ctx.res, 400, { error: "bad_request", message: parsed.error.message });
   const added = await ctx.deps.harness.command(session.id, { ...parsed.data, by: ctx.capability!.actorId });
   if (!added) return sendJson(ctx.res, 409, { error: "session_ended" });
+  const { type, requestId, behavior, mode } = added;
+  audit(ctx, {
+    principalId: added.by,
+    action: "harness.command",
+    resource: session.id,
+    scopeLabel: session.ownerScopeId,
+    detail: JSON.stringify({ type, requestId, behavior, mode }),
+  });
   return sendJson(ctx.res, 201, { command: added });
 }
 

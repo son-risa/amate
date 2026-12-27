@@ -18,7 +18,7 @@
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 23（上流 5、AMATE 18）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 47（上流 19、AMATE 28）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 48（上流 19、AMATE 29）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
@@ -1436,7 +1436,7 @@
       - 検査 TST-4174 `test/review-gate.test.ts` `a repository's own hooks still run on an armed computer`
     - PRM-1721 査読の門を入れる作業は、その計算機に file を書けないときと、そこの git が門を動かさないとき、理由を付けて失敗する（上流）—— 変異 3 本
       - 検査 TST-4175 `test/review-gate.test.ts` `a computer that cannot take the gate fails its install`
-  - **REQ-432 作業場で動かす Claude Code は、会社のモデルを使える会話からだけ始められ、同じ範囲の会話だけが見て指図でき、質問・許しの求め・終わりは始めた会話に届き、動いている間はその作業場をしまえず、つながらないものは片づく**（上流）
+  - **REQ-432 作業場で動かす Claude Code は、会社のモデルを使える会話からだけ始められ、同じ範囲の会話だけが見て指図でき、受け付けた指図はだれが出したかが監査の記録に残り、質問・許しの求め・終わりは始めた会話に届き、動いている間はその作業場をしまえず、つながらないものは片づく**（上流）
     - 面: `route:POST SYNC_PATH`、`route:GET /v1/harness-sessions`、`route:GET /v1/harness-sessions/:id`、`route:POST /v1/harness-sessions`、`route:POST /v1/harness-sessions/:id/commands`、`trigger:HarnessSession`、`sweeper:harness-wakes`
     - PRM-2073 Claude Code は、会社のモデルを使える会話から、その会話の範囲の既定の作業場で始まる。会話の付いていない札は断られ、会社のモデルを使えない会話も、作業場を名指さず、既定の作業場も無い範囲も、その人が使えない作業場を名指したときも断られる。だれがどの範囲で始めたかは監査の記録に残る（AMATE）—— 変異 5 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
@@ -1456,6 +1456,9 @@
       - 検査 TST-4674 `test/harness-session-entrances.test.ts` `a computer on which Claude Code runs cannot be retired until the session ends`
     - PRM-2079 Claude Code からの知らせのうち、本体が落ちて回を始められなかったものは、決まった間隔の見回りがもう一度出し、始めて 1 時間たってもプログラムがつながらないものは終わりにして、始めた会話に知らせる（上流）—— 変異 2 本
       - 検査 TST-4677 `test/harness-sessions.test.ts` `the sweep fires a wake a crash left unfired and drops ended and never-started sessions`
+    - PRM-2122 Claude Code が指図を受け付けると、だれが、どの Claude Code に、どの範囲で出したかが監査の記録に残り、指図の種類、どの求めへの答えか、許したか断ったか、どのモードにしたかも付く。指図の文はそこに残らず、終わった Claude Code への指図は行を残さない（AMATE）—— 変異 7 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4723 `test/harness-session-entrances.test.ts` `each order Claude Code accepts leaves who gave it, its kind and the decision in the audit record, and never its text`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`

@@ -61960,5 +61960,89 @@
     "aim": "the call does not say which chat it came from",
     "why": "the connector cannot tell which chat asked",
     "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-order-not-recorded",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "  audit(ctx, {\n    principalId: added.by,",
+    "replace": "  void ({\n    principalId: added.by,",
+    "expect_red": ["TST-4723"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2122",
+    "aim": "an order leaves no record",
+    "why": "nobody can tell who allowed what Claude Code did",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-order-recorded-under-starter",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "principalId: added.by,",
+    "replace": "principalId: session.owner,",
+    "expect_red": ["TST-4723"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2122",
+    "aim": "the record names the person who started Claude Code",
+    "why": "the record blames someone who did not give the order",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-order-decision-unrecorded",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "detail: JSON.stringify({ type, requestId, behavior, mode })",
+    "replace": "detail: JSON.stringify({ type, requestId, mode })",
+    "expect_red": ["TST-4723"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2122",
+    "aim": "the record does not say whether the request was allowed or denied",
+    "why": "an allowed request cannot be told from a denied one",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-order-mode-unrecorded",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "detail: JSON.stringify({ type, requestId, behavior, mode })",
+    "replace": "detail: JSON.stringify({ type, requestId, behavior })",
+    "expect_red": ["TST-4723"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2122",
+    "aim": "the record does not say which mode was set",
+    "why": "nobody can tell who let Claude Code edit without asking",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-order-text-recorded",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "detail: JSON.stringify({ type, requestId, behavior, mode })",
+    "replace": "detail: JSON.stringify(added)",
+    "expect_red": ["TST-4723"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2122",
+    "aim": "the whole order is recorded",
+    "why": "the audit record shows an admin the words of a conversation",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-order-refused-but-recorded",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "  if (!added) return sendJson(ctx.res, 409, { error: \"session_ended\" });\n",
+    "replace": "  if (!added) audit(ctx, { principalId: ctx.capability!.actorId, action: \"harness.command\", resource: session.id, scopeLabel: session.ownerScopeId, detail: \"{}\" });\n  if (!added) return sendJson(ctx.res, 409, { error: \"session_ended\" });\n",
+    "expect_red": ["TST-4723"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2122",
+    "aim": "an order to an ended session is recorded as given",
+    "why": "the record shows an order that Claude Code never had",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-order-request-unrecorded",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "detail: JSON.stringify({ type, requestId, behavior, mode })",
+    "replace": "detail: JSON.stringify({ type, behavior, mode })",
+    "expect_red": ["TST-4723"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2122",
+    "aim": "the record does not say which request was answered",
+    "why": "a decision cannot be matched to what Claude Code asked for",
+    "by": "hand, 2026-12-28"
   }
 ]

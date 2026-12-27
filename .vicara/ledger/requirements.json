@@ -3571,7 +3571,7 @@
     "note": "上流 c51ad4c43 までの取り込みで上流が足した（e7a4f2c6b）。src/model/model-route.ts の accountSource と gatewaySource、src/agent/runtime-choice.ts の sourceChangeNote、設定 MODEL_GATEWAY_NAME。画面の日本語の名は AMATE が足した。"
   },
   "REQ-432": {
-    "name": "作業場で動かす Claude Code は、会社のモデルを使える会話からだけ始められ、同じ範囲の会話だけが見て指図でき、質問・許しの求め・終わりは始めた会話に届き、動いている間はその作業場をしまえず、つながらないものは片づく",
+    "name": "作業場で動かす Claude Code は、会社のモデルを使える会話からだけ始められ、同じ範囲の会話だけが見て指図でき、受け付けた指図はだれが出したかが監査の記録に残り、質問・許しの求め・終わりは始めた会話に届き、動いている間はその作業場をしまえず、つながらないものは片づく",
     "level": "medium",
     "parent": "REQ-43",
     "surfaces": [
@@ -3585,7 +3585,7 @@
     ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 790f5640a までの取り込みで上流が足した（8e485fcdb）。操作の一覧の A-635〜A-639。src/api/routes/harness-sessions.ts と src/harness/harness-sessions.ts。PRM-2073〜2077 は、入口を通る試験 test/harness-session-entrances.test.ts が持つ。PRM-2079 の見回りには人や呼び手の入口が無いので、上流の部品の試験 test/harness-sessions.test.ts に結んだ。"
+    "note": "上流 790f5640a までの取り込みで上流が足した（8e485fcdb）。操作の一覧の A-635〜A-639。src/api/routes/harness-sessions.ts と src/harness/harness-sessions.ts。PRM-2073〜2077・2122 は、入口を通る試験 test/harness-session-entrances.test.ts が持つ。PRM-2079 の見回りには人や呼び手の入口が無いので、上流の部品の試験 test/harness-sessions.test.ts に結んだ。指図の監査の行（harness.command）は AMATE が足した。上流には無い。"
   },
   "REQ-433": {
     "name": "パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、どの発言からの頼みかをその MCP サーバに伝える",

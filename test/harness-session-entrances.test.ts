@@ -220,6 +220,29 @@ test("a question wakes the conversation once, and an answer is handed over until
   assert.deepEqual(await handed(0), []);
 });
 
+test("each order Claude Code accepts leaves who gave it, its kind and the decision in the audit record, and never its text", async () => {
+  const { path, session, sync } = await start();
+  const bob = await agent("bob");
+  const order = async (body: Json) => (await bob("POST", `${path}/commands`, body)).status;
+  assert.equal(await order({ type: "send", text: "ship the secret plan" }), 201);
+  assert.equal(await order({ type: "answer", requestId: "r1", behavior: "deny", message: "not the secret plan" }), 201);
+  assert.equal(await order({ type: "set_mode", mode: "acceptEdits" }), 201);
+  assert.equal(await order({ type: "unknown" }), 400);
+  await sync([EXIT]);
+  assert.equal(await order({ type: "stop" }), 409);
+  const kept = (await built.auditLog.events(testTenant)).filter(
+    (row) => row.action === "harness.command" && row.resource === session.id,
+  );
+  assert.deepEqual(
+    kept.map((row) => [row.principalId, row.scopeLabel, JSON.parse(row.detail!)]),
+    [
+      ["bob", ROOM, { type: "send" }],
+      ["bob", ROOM, { type: "answer", requestId: "r1", behavior: "deny" }],
+      ["bob", ROOM, { type: "set_mode", mode: "acceptEdits" }],
+    ],
+  );
+});
+
 test("a request for permission, a finished turn, an error and the end each wake the conversation, and progress does not", async () => {
   const working = await start();
   await working.sync([{ seq: 1, at: 1, kind: "progress", text: "Reading the test" }]);

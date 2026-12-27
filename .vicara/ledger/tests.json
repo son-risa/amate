@@ -19382,7 +19382,7 @@
   },
   "TST-4668": {
     "file": "test/harness-session-entrances.test.ts",
-    "promises": ["PRM-2073", "PRM-2074", "PRM-2075", "PRM-2076", "PRM-2077"]
+    "promises": ["PRM-2073", "PRM-2074", "PRM-2075", "PRM-2076", "PRM-2077", "PRM-2122"]
   },
   "TST-4669": {
     "file": "test/harness-session-entrances.test.ts",
@@ -19728,5 +19728,11 @@
     "name": "a guest chat uses only the host-scoped connector and sends its source",
     "runner": "core:generic-chat-surface",
     "promises": ["PRM-2121"]
+  },
+  "TST-4723": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "each order Claude Code accepts leaves who gave it, its kind and the decision in the audit record, and never its text",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2122"]
   }
 }
