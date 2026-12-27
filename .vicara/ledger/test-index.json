@@ -2,25 +2,6 @@
   "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: most files already tied to a promise when this list was made are found only in tests.json, though some are listed here too, and a file that fits no single requirement is not listed. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
   "_no_entrance_test": {
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The groups named next_ get tests through the entrance, and promises for them, first. Every operation whose route is marked privateRead, and every read of a person's own mail, calendar, loop inbox or files, is in a next_ group. The group named later waits: judged from what each one does, less is at stake.",
-    "next_authority_people_and_company_connections": {
-      "A-134": "POST /v1/admin/impersonate; POST /v1/admin/impersonate/stop",
-      "A-360": "POST /v1/admin/users/:principalId/reset",
-      "A-361": "POST /v1/admin/users/invite",
-      "A-505": "POST /v1/admin/users/:principalId/offboard",
-      "A-506": "POST /v1/admin/users/:principalId/reactivate",
-      "A-297": "PUT /v1/admin/slack-installation",
-      "A-298": "DELETE /v1/admin/slack-installation",
-      "A-561": "POST /v1/admin/slack-installation/create",
-      "A-622": "PUT /v1/admin/discord-tenant",
-      "A-623": "DELETE /v1/admin/discord-tenant",
-      "A-280": "PATCH /v1/admin/skill-packs/:id",
-      "A-540": "PUT /v1/emoji/session"
-    },
-    "next_erasing_company_memory": {
-      "A-193": "DELETE /v1/admin/memory",
-      "A-497": "DELETE /v1/admin/memory-registry/brains/:id",
-      "A-500": "DELETE /v1/admin/memory-registry/bindings/:id"
-    },
     "next_reading_private_contents": {
       "A-005": "GET /v1/approvals/pending",
       "A-006": "GET /v1/approvals/:id",

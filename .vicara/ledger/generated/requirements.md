@@ -21,7 +21,7 @@
 - L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 46（上流 19、AMATE 27）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 65（上流 13、AMATE 52）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 28（上流 6、AMATE 22）
-- L9 REQ-49 Slack で使う: 区分 5、約束 70（上流 23、AMATE 47）
+- L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 15（上流 5、AMATE 10）
@@ -1894,6 +1894,9 @@
     - PRM-1674 ある人のために保存した Slack のブラウザのセッションは、保存したとおりの形で、その人の物として返る。保存していない人には、ほかの人の物があっても、何も返さない（上流）—— 変異 2 本
       - 検査 TST-4102 `test/browser-session-store.test.ts` `round-trips a principal's storage_state`
       - 検査 TST-4103 `test/browser-session-store.test.ts` `is keyed per principal`
+    - PRM-2088 bob の AI が bob の Slack のサインインを送り、ワークスペースがそれを受け入れると、bob の物として保存され、求めに carol の名を書いても、carol の物としては何も保存されない。ワークスペースがサインインを受け入れなければ、422 が返り、bob の物としても何も保存されない（AMATE）—— 変異 3 本
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4687 `test/people-and-connection-entrances.test.ts` `a person's agent saves that person's Slack sign-in only when the workspace accepts it, and nobody else's`
   - **REQ-231 Slack の入れ込みで、bot の鍵と app の鍵を確かめ、断る文に鍵を出さない**（上流）
     - PRM-473 Slack の導入の検証は、retry-after 30 の 429 の答えを、30 秒後に試し直すことと既存の接続は変わっていないことを述べて断る。auth.test が成功し app レベルのトークンが missing_scope を返すときは、App レベルのトークンに connections:write が要ると述べ、token_revoked のときは、トークンの文面を出さずに、Bot トークンが断られたので現在のトークンをコピーするよう述べる。別々のアプリの bot と Socket Mode のトークンを持つ管理者の PUT /v1/admin/slack-installation は、別の Slack アプリを名指して 400 を返し、導入を保存しない（AMATE）—— 変異 6 本
       - 検査 TST-1805 `test/slack-installation-validation.test.ts` `Slack validation explains provider throttling without trying to parse a non-JSON response`
@@ -2062,6 +2065,9 @@
     - PRM-1348 Discord のサーバーを外すと、人の結び付けが消えてそれぞれに principal_link.delete が記録され、bot の鍵は置き場から消え、その後の bot の出来事は 404 になる（AMATE）—— 変異 2 本
       - 検査 TST-3422 `test/discord-integration.test.ts` `uses write-only secrets, reserves a bot to one tenant, and treats even mapped server participants as external`
       - 検査 TST-3423 `test/discord-integration.test.ts`
+    - PRM-2086 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、Discord のサーバーをつなぎ、Discord のアカウントを社内の人のメールアドレスに結べる。答えに bot の鍵は出ない。管理者が外すと、つながったサーバーは無くなり、人に結ばれた Discord のアカウントも無くなる。管理者でない mallory は、つなぐのも外すのも 403 forbidden になり、管理者本人の AI も、どちらも 403 forbidden になって、つながりは元のままである（AMATE）—— 変異 8 本
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4685 `test/people-and-connection-entrances.test.ts` `an admin connects and disconnects the company's Discord from the web screen, and neither a non-admin nor the admin's agent does`
 - **REQ-51 サインインと利用者**（上流）
   - 区分: `plugins/auth`、`plugins/onboarding`、`src/auth`、`src/directory`、`src/identity`、`src/onboarding`、`src/teams`
   - 面: `admin-view:user`、`admin-view:users`、`route:GET /v1/admin/directory`、`route:GET /v1/admin/users`、`dependency:jose`、`identity-header:authorization`、`identity-header:cookie`、`identity-header:set-cookie`、`identity-header:x-admin-actor`、`identity-header:x-agent-capability`、`identity-header:x-as-principal`、`identity-header:x-content-sha256`、`identity-header:x-portal-identity`、`identity-header:x-signature`、`identity-header:x-timestamp`、`outbound-host:accounts.google.com`、`outbound-host:api.resend.com`、`plugin-route:auth GET /authorize`、`plugin-route:auth POST /authorize`、`plugin-route:auth GET /readyz`、`plugin-route:auth POST /token`、`plugin-route:auth GET /verify`、`plugin-route:auth POST /verify`、`plugin-route:portal * /auth/admin-login`、`plugin-route:portal GET /auth/callback`、`plugin-route:portal * /auth/desktop`、`plugin-route:portal * /auth/desktop/redeem`、`plugin-route:portal GET /auth/login`、`plugin-route:portal GET /auth/trusted/*`、`plugin-route:portal GET <AUTH_BROKER_PREFIX>/authorize`、`plugin-route:portal GET <AUTH_BROKER_PREFIX>/verify`、`plugin-route:portal POST <AUTH_BROKER_PREFIX>/authorize`、`plugin-route:portal POST <AUTH_BROKER_PREFIX>/verify`、`plugin:auth`、`plugin:chassis`、`plugin:portal`、`route:DELETE /v1/admin/grants/:principalId`、`route:DELETE /v1/admin/principal-links/:principalId`、`route:GET /v1/admin/principal-links`、`route:GET /v1/admin/users/:principalId`、`route:GET /v1/admin/whoami`、`route:GET /v1/auth/broker/email-allowed`、`route:POST /v1/admin/principal-links`、`route:POST /v1/admin/users/invite`、`route:POST /v1/auth-audit`、`route:POST /v1/auth/broker/sessions/use`、`route:POST /v1/principals/:id/deactivate`、`route:DELETE /v1/admin/external-users/:email`、`route:POST /v1/admin/external-users`
@@ -4104,6 +4110,33 @@
     - PRM-2063 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者が、AMATE がはじめから知っているモデルを探すと、その定義が返り、探しただけでは、そのモデルは画面で選べるモデルに足されない。管理者でない mallory は 403 forbidden になり、定義は返らない（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-4642 `test/model-setting-entrances.test.ts`
       - 検査 TST-4649 `test/model-setting-entrances.test.ts` `an admin looks a model up from the web screen without adding it to the picker, and a non-admin gets nothing`
+    - PRM-2080 配備の秘密で署名し、本人の印を付けた求めで、組織の管理者が bob になり代わることを始めると、200 が返り、監査の記録に impersonate.start が管理者と bob の id つきで残り、終えると、200 が返り、impersonate.stop が同じ 2 つの id つきで残る。管理者でない mallory は、始めるのも終えるのも 403 forbidden になり、管理者本人の AI も、どちらも 403 forbidden になる（AMATE）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4679 `test/people-and-connection-entrances.test.ts` `only an admin's signed request starts and ends acting as another person, and the admin's agent does neither`
+    - PRM-2081 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bob を新品に戻せる。bob の 1 件の個人の会話は消え、始めの案内は、終えた状態から始める前に戻る。管理者でない mallory は 403 forbidden になり、会話も案内も元のまま残る（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4680 `test/people-and-connection-entrances.test.ts` `an admin returns a person to brand new from the web screen, and a non-admin changes nothing`
+    - PRM-2082 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、newcomer@example.com を仲間として招け、その宛先は招いた人の一覧に載る。管理者でない mallory は 403 forbidden になり、管理者本人の AI も 403 forbidden になり、どちらでも招いた人は増えない（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4681 `test/people-and-connection-entrances.test.ts` `an admin invites a teammate from the web screen, and neither a non-admin nor the admin's agent does`
+    - PRM-2083 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者が carol を外す求めは、apply を付けなければ applied が false で返り、carol は社内の人のままである。apply を true にすると、carol は社内の人として扱われなくなり、管理者が carol を戻すと、また社内の人として扱われる。管理者でない mallory は、外すのも戻すのも 403 forbidden になり、carol の扱いは変わらない（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4682 `test/people-and-connection-entrances.test.ts` `removing a person takes an admin who says apply, and only an admin lets the person back in`
+    - PRM-2084 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bot の鍵と app の鍵で会社の Slack をつなげ、AMATE はその bot の鍵を持つ。答えにはどちらの鍵も出ない。管理者が外すと、AMATE は bot の鍵を持たなくなる。管理者でない mallory は、つなぐ求めが、Slack に何も尋ねないうちに 403 forbidden になり、外す求めも 403 forbidden になって、bot の鍵は残る（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4683 `test/people-and-connection-entrances.test.ts` `an admin connects and disconnects the company's Slack from the web screen, and a non-admin does neither`
+    - PRM-2085 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、会社のアプリを Slack に作らせることができ、AMATE は Slack が付けた id を持つ。答えには、アプリの client secret も signing secret も、管理者が送った設定用のトークンも出ない。管理者でない mallory は 403 forbidden になり、Slack には何も尋ねない（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4684 `test/people-and-connection-entrances.test.ts` `an admin has Slack make the company's app from the web screen, and a non-admin does not`
+    - PRM-2087 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、スキルパックを v1 の版から v2 の版へ移せる。管理者でない mallory は 403 forbidden になり、パックは v1 のままである（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4686 `test/people-and-connection-entrances.test.ts` `an admin moves a skill pack to another version from the web screen, and a non-admin does not`
+    - PRM-2089 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、会社の記憶にある 2 つの事実のうち 1 つを消せ、もう 1 つは残る。管理者でない mallory は 403 forbidden になり、2 つとも残る（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4688 `test/people-and-connection-entrances.test.ts` `an admin erases one fact from the company's memory from the web screen, and a non-admin erases nothing`
+    - PRM-2090 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bob の個人の記憶を外の記憶サービスにつなぐ結び付けを消せ、続けて、そのサービスの登録も消せる。管理者でない mallory はどちらも 403 forbidden になり、管理者本人の AI もどちらも 403 forbidden になって、結び付けもサービスの登録も残る（AMATE）—— 変異 6 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4689 `test/people-and-connection-entrances.test.ts` `an admin deletes a memory binding and then its brain from the web screen, and neither a non-admin nor the admin's agent does`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-131 AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める**（上流）
     - PRM-245 AI の求めの印を付けた管理画面の求めは、印の人が今も管理者のときだけ通り、管理者でない人の印に管理者の名前を足しても管理者にならず、印の宛先（印をどこで使ってよいか）が管理画面でない印・宛先の無い印・人の権限を持たない印は、印の人が管理者でも通らず、管理者を外すと、外す前に作った印もすぐ通らなくなる（上流）—— 変異 1 本、升 GRD-1
