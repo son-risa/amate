@@ -59646,6 +59646,18 @@
     "by": "hand, 2026-12-27"
   },
   {
+    "id": "company-slack-app-config-token-in-answer",
+    "file": "src/api/routes/admin/slack-installation.ts",
+    "find": "    return sendJson(ctx.res, 200, created.status);",
+    "replace": "    return sendJson(ctx.res, 200, { ...created.status, configToken });",
+    "expect_red": ["TST-4684"],
+    "runner": "core:people-and-connection-entrances",
+    "promise": "PRM-2085",
+    "aim": "the configuration token comes back in the answer",
+    "why": "whoever holds it can make and change Slack apps as the admin",
+    "by": "hand, 2026-12-27"
+  },
+  {
     "id": "company-slack-app-not-kept",
     "file": "src/surfaces/slack-installation.ts",
     "find": "      await map.put(storageKey, record);\n      await deleteDroppedInstallSecrets(previous, record);\n      const oauthAuthorizeUrl",

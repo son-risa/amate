@@ -4125,7 +4125,7 @@
     - PRM-2084 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bot の鍵と app の鍵で会社の Slack をつなげ、AMATE はその bot の鍵を持つ。答えにはどちらの鍵も出ない。管理者が外すと、AMATE は bot の鍵を持たなくなる。管理者でない mallory は、つなぐ求めが、Slack に何も尋ねないうちに 403 forbidden になり、外す求めも 403 forbidden になって、bot の鍵は残る（AMATE）—— 変異 5 本、升 GRD-1
       - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
       - 検査 TST-4683 `test/people-and-connection-entrances.test.ts` `an admin connects and disconnects the company's Slack from the web screen, and a non-admin does neither`
-    - PRM-2085 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、会社のアプリを Slack に作らせることができ、AMATE は Slack が付けた id を持つ。答えには、アプリの client secret も signing secret も、管理者が送った設定用のトークンも出ない。管理者でない mallory は 403 forbidden になり、Slack には何も尋ねない（AMATE）—— 変異 3 本、升 GRD-1
+    - PRM-2085 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、会社のアプリを Slack に作らせることができ、AMATE は Slack が付けた id を持つ。答えには、アプリの client secret も signing secret も、管理者が送った設定用のトークンも出ない。管理者でない mallory は 403 forbidden になり、Slack には何も尋ねない（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
       - 検査 TST-4684 `test/people-and-connection-entrances.test.ts` `an admin has Slack make the company's app from the web screen, and a non-admin does not`
     - PRM-2087 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、スキルパックを v1 の版から v2 の版へ移せる。管理者でない mallory は 403 forbidden になり、パックは v1 のままである（AMATE）—— 変異 2 本、升 GRD-1

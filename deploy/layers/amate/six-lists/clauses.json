@@ -458,7 +458,7 @@
     {
       "en": "the answer contains neither the app's client secret and signing secret nor the configuration token the admin sent.",
       "ja": "答えには、アプリの client secret も signing secret も、管理者が送った設定用のトークンも出ない。",
-      "held": ["company-slack-app-secrets-in-answer"]
+      "held": ["company-slack-app-secrets-in-answer", "company-slack-app-config-token-in-answer"]
     },
     {
       "en": "mallory, who is not an admin, gets 403 forbidden, and nothing is asked of Slack",

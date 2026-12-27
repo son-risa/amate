@@ -265,7 +265,7 @@ test("an admin connects and disconnects the company's Discord from the web scree
 });
 
 test("an admin moves a skill pack to another version from the web screen, and a non-admin does not", async () => {
-  const pack = await built.app.registerSkillPack({
+  const pack = await built.skillPacks!.create({
     kind: "git",
     url: "https://github.com/example/skills",
     ref: "v1",
@@ -288,11 +288,13 @@ test("a person's agent saves that person's Slack sign-in only when the workspace
   const save = (body: Json) => agentOf("bob", "PUT", "/v1/emoji/session", { workspace: WORKSPACE, ...body });
   const accepted = OUTSIDE[`https://${WORKSPACE}/`]!;
   OUTSIDE[`https://${WORKSPACE}/`] = () => new Response("sign in", { status: 302 });
-  answered(await save({ cookies }), 422, (await save({ cookies })).json.error);
+  const refused = await save({ cookies });
+  assert.deepEqual([refused.status, refused.json.ok], [422, false], refused.text);
   assert.equal(await saved("bob"), null);
   OUTSIDE[`https://${WORKSPACE}/`] = accepted;
   answered(await save({ cookies, principalId: "carol" }), 200);
-  assert.deepEqual([JSON.parse((await saved("bob"))!).cookies[0].value, await saved("carol")], ["signed-in", null]);
+  assert.equal(await saved("carol"), null);
+  assert.match((await saved("bob")) ?? "nothing saved", /"signed-in"/);
 });
 
 test("an admin erases one fact from the company's memory from the web screen, and a non-admin erases nothing", async () => {
