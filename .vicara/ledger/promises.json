@@ -6982,7 +6982,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-522", "S-539"]
+    "settings": ["S-336", "S-522", "S-539"]
   },
   "PRM-1042": {
     "name": "parseSuggestedActivities returns no activities for an unset, empty, blank or [] value; returns a configured activity with its title trimmed and an unrelated secret field dropped; refuses with WEB_UI_SUGGESTED_ACTIVITIES must be a JSON array of up to 12 unique activities with id, title, prompt, and icon a value that is not JSON, {}, null, a null item, a repeated activity, an icon <script>, a blank prompt, a 66-character title, a 1201-character prompt, an id ../private, 13 activities, or 20001 characters; and accepts an icon 🛠️, 👩🏽‍💻, 📊, 🇺🇸, 1️⃣ or yc while refusing hello, 📊📚, <img src=x>, a URL, or 📊 text",
@@ -11167,7 +11167,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": ["S-336"]
   },
   "PRM-1590": {
     "name": "The Fly live check refuses a core machine in another region, naming both regions, and one whose setting differs from the configuration, naming the setting",

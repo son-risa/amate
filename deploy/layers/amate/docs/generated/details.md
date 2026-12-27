@@ -641,7 +641,7 @@
 - RD-1038: browserErrorConfig は、SENTRY_DSN だけなら何も返さない。SENTRY_BROWSER_DSN https://public@sentry.example.com/1 と GIT_SHA abc1234 なら、その DSN と release abc1234 を返し、tracesSampleRate は持たない。壊れた DSN・http の DSN・秘密を持つ DSN・公開の鍵の無い DSN・project でない道の DSN・query か fragment を持つ DSN は「public HTTPS DSN」で断る。SENTRY_BROWSER_TRACES_SAMPLE_RATE の 0.1 は 0.1 になり、2・-1・nope・空は付けない（S-378・S-379）
 - RD-1039: botName straylight と orgName Acme Corp があると、orgEnv の core の env は ORG_BRAND_SELF_LABEL straylight・ORG_BRAND_ORG_NAME Acme Corp・AUTH_BRAND_NAME straylight を持つ。botName と orgName が無いと、orgEnv の core の env は この 3 つのどれも持たない。botName と orgName があると、services に core と auth がある設定の Fly の core の toml は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、services が core だけの例の設定の Fly の core の toml は、ORG_BRAND_SELF_LABEL も AUTH_BRAND_NAME も持たない。botName と orgName があると、AWS の core の task の env は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、ORG_BRAND_SELF_LABEL を持たない。botName と orgName があると、docker の core の env は ORG_BRAND_SELF_LABEL・ORG_BRAND_ORG_NAME・AUTH_BRAND_NAMEを持つ。無いと、ORG_BRAND_SELF_LABEL も AUTH_BRAND_NAME も持たない。botName と orgName があっても、orgEnv の egress-proxy の env と AWS の egress-proxy の env は ORG_BRAND_SELF_LABEL を持たない。orgId acme の設定の AWS の core の env は ORG_ID acme を持つ（S-518・S-527・S-528）
 - RD-1040: securityScreenEnv は、securityScreen が無ければ SECURITY_SCREEN off、mode の off・observe・enforce だけなら SECURITY_SCREEN をその mode にする。classifier proxy の無い provider と、classifier proxy の無い SECURITY_SCREEN_PROXY_TOKEN の秘密は断る。backend off は SECURITY_SCREEN off として読み、backend model・allPostures・rollout は「retired」で断る。mode enforce と classifier proxy・provider fixture・endpoint、secretEnv.core の SECURITY_SCREEN_PROXY_TOKEN の秘密があると、securityScreenEnv は SECURITY_SCREEN enforce・SECURITY_SCREEN_CLASSIFIER proxy・その provider と endpoint になる。env.core の SECURITY_SCREEN_PROXY_ENDPOINT か SECURITY_SCREEN_PROXY_TOKEN、secretEnv.core の SECURITY_SCREEN_PROXY_ENDPOINT、secretEnv.slack の SECURITY_SCREEN_CLASSIFIER を併せて書いた設定は「managed by securityScreen」で断り、secretEnv.slack の SECURITY_SCREEN_PROXY_TOKEN は core にしか送れないとして断る。AWS では、core の env が分類器・provider・endpoint を持ち、egress-proxy の env は SECURITY_SCREEN_ の変数を持たず、core の task definition の SECURITY_SCREEN_ の秘密は ARN からの SECURITY_SCREEN_PROXY_TOKEN だけになる（S-562）
-- RD-1041: 例の設定から作る Fly の core の toml は、primary_region ord・FLY_ORG example-org・PI_MODEL example-model・QM_DEPLOYMENT_ID qm-v2:example-org:example:example-stack を持ち、OIDC_ALLOWED_EMAIL_DOMAIN も OIDC_AUTH_ENDPOINT も持たない（S-522・S-539）
+- RD-1041: 例の設定から作る Fly の core の toml は、primary_region ord・FLY_ORG example-org・PI_MODEL example-model・QM_DEPLOYMENT_ID qm-v2:example-org:example:example-stack を持ち、OIDC_ALLOWED_EMAIL_DOMAIN も OIDC_AUTH_ENDPOINT も持たない（S-336・S-522・S-539）
 - RD-1042: parseSuggestedActivities は、無い・空・空白だけ・[] の値では活動を返さない。設定した活動は、title の前後の空白を除き、関係の無い secret の欄を捨てて返す。JSON でない値・{}・null・null の項目・重なる活動・icon <script>・空白だけの prompt・66 文字の title・1201 文字の prompt・id ../private・13 個の活動・20001 文字の値は、「WEB_UI_SUGGESTED_ACTIVITIES must be a JSON array of up to 12 unique activities with id, title, prompt, and icon」で断る。icon の 🛠️・👩🏽‍💻・📊・🇺🇸・1️⃣・yc は受け、hello・📊📚・<img src=x>・URL・「📊 text」は断る（S-470）
 - RD-1043: loadConfig は、EGRESS_PROXY_URL https://egress.test で、sprites・e2b・modal・smolmachines・porter・agent37・render・managed-agents のサンドボックスにその proxy の URL を付ける。EGRESS_PROXY_EXEMPT_BACKENDS が e2b, smolmachines, do-managed-agents なら、その 3 つには付けず、modal には付ける。EGRESS_PROXY_URL が無ければ e2b に付けない。MODAL_EGRESS_PROXY_URL か DO_AGENTS_EGRESS_PROXY_URL だけなら「No longer read」と「Set EGRESS_PROXY_URL」で断り、smolmachines を外した SMOLMACHINES_EGRESS_PROXY_URL は「No longer read」で断る。EGRESS_PROXY_URL のある MODAL_EGRESS_PROXY_URL は読み込み、modal を EGRESS_PROXY_URL にし、「No longer read」を 1 回警告する。SANDBOX_BACKEND e2b を、EGRESS_PROXY_URL 無し・proxy あり・e2b を外す、の 3 通りで読み込むと、「has no egress proxy」を合わせて 2 回警告する（S-145・S-636・S-637）
 - RD-1082: `POST /v1/apps/:id/thumbnail` は、ownerScopeId が `scopeId("personal", "U1")`、createdBy が `U1` で配った app について、署名された portal の身元で呼ぶと次のように答える。`U2` には 403 を返す。`U1` には thumbnail が `7` なら 400、card の HTML なら 200 を返す。`acl.grant` で `deployment:<id>` の `write` を `scopeId("personal", "U3")` に与えたあとは、`U3` に 200 を返し、最後の `deploy_thumbnail` の監査の principalId を `U3` にする。（A-572）
@@ -1090,7 +1090,7 @@
 - RD-1585: Fly での `qm secrets push` の後、core の機械が動いていれば、新しい値はまだ使われておらず、`qm up` で効くと知らせる。機械が無ければ知らせない
 - RD-1586: 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない
 - RD-1587: 開発用のサインインの省略を入れているとき、サインインの頁からのサインインは、開発用の人の番号と来た所の住所を付けて、省略した物として監査の記録へ送られる（A-449・S-295）
-- RD-1589: Fly の動作点検は、別の組織の印を持つ本体の機械を断り、その機械では保管庫の試しをしない
+- RD-1589: Fly の動作点検は、別の組織の印を持つ本体の機械を断り、その機械では保管庫の試しをしない（S-336）
 - RD-1594: 本体のイメージを要約値で固定した構成では、Fly の動作点検は、違う要約値で動く機械を断る。札の名で起こした機械は、Fly がその札に固定した要約値を返せば通る
 - RD-1595: Render の動作点検は、本体のサービスの持ち主が違うとき、API の住所がサービスと合わないとき、内部の名が正しくないときに断り、どの場合も試しの仕事を始めない
 - RD-1598: AWS では、通信の見張りは TCP の 48080 番で受け、いつも要る秘密は CAPABILITY_SECRET と CORE_SIGNING_SECRET の 2 つである。本体へは API の住所で、それが無ければ公開の住所でつなぐ
@@ -2317,6 +2317,7 @@
 - S-333: RD-1420
 - S-334: RD-1422
 - S-335: RD-1433
+- S-336: RD-1041・RD-1589
 - S-337: RD-1035
 - S-338: RD-1035
 - S-339: RD-1477

@@ -17,6 +17,10 @@ const NOT_PROSE = new Map<string, string>([
   ["CLAUDE_SCOPE", "an OAuth scope list"],
   ["BUILD_HINT", "a shell command an operator types"],
   ["FROM_MEETINGS", "a SQL from clause"],
+  [
+    "PERMISSION_MESSAGE",
+    "the Render key permission an operator must add; startup refuses DEPLOY_PROVIDER=render, so no person using AMATE reads it",
+  ],
   ["MEETING_ID", "a SQL select column"],
   ["RULES", "a SQL select the decision store extends"],
   ["EXITED_MARK", "a marker the app entrypoint writes to its log and a grep reads back"],

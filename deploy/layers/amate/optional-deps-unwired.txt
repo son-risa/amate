@@ -92,12 +92,10 @@ src/deploy/porter-deploy-provider.ts PorterDeployProviderOptions runnerImage
 src/deploy/porter-deploy-provider.ts PorterDeployProviderOptions token
 src/deploy/porter-deploy-provider.ts PorterDeployProviderOptions ttlSec
 src/deploy/porter-deploy-provider.ts PorterDeployProviderOptions visibility
-src/deploy/render-app-storage.ts createRenderAppStorage(opts) api
-src/deploy/render-app-storage.ts createRenderAppStorage(opts) pollIntervalMs
-src/deploy/render-app-storage.ts createRenderAppStorage(opts) timeoutMs
 src/deploy/render-deploy-provider.ts RenderDeployProviderOptions deployTimeoutMs
 src/deploy/render-deploy-provider.ts RenderDeployProviderOptions fetchImpl
 src/deploy/render-deploy-provider.ts RenderDeployProviderOptions pollIntervalMs
+src/deploy/render-deploy-provider.ts RenderDeployProviderOptions resolveCacheMs
 src/deployment/deployment-layer-store.ts createDeploymentLayerStore(opts) now
 src/deployment/deployment-layer-store.ts createDeploymentLayerStore(opts) retryDelaysMs
 src/feature-flags.ts createFeatureFlagStore(opts) now

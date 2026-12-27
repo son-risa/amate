@@ -75070,8 +75070,8 @@
       "word_only": ["A-098", "A-099", "A-399", "A-401", "A-420", "A-440", "A-474"],
       "fail": {
         "look": "待つ→断・黙って落ちる",
-        "what": "API は fetchWithRetry。配備の取り消し・再開の失敗は swallow で記録だけ",
-        "at": ["src/deploy/render-api.ts:48", "src/deploy/render-deploy-provider.ts:199"]
+        "what": "SDK の呼び出しは retryOperation。後片づけの失敗は swallowAs で記録だけ",
+        "at": ["src/sandbox/render-client.ts:159", "src/sandbox/render-client.ts:288"]
       },
       "exits": [
         {
@@ -75084,7 +75084,7 @@
         },
         {
           "entry": "outbound-host:api.render.com",
-          "at": "src/deploy/render-api.ts:50"
+          "at": "cli/src/render-api.ts:65"
         }
       ],
       "outside": [
@@ -75095,7 +75095,7 @@
         }
       ],
       "note": "",
-      "relay": ["src/sandbox/render-client.ts:9", "src/deploy/render-api.ts:50"]
+      "relay": ["src/sandbox/render-client.ts:9", "cli/src/render-api.ts:65"]
     },
     {
       "id": "B-15",
