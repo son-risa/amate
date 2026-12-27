@@ -1601,7 +1601,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-198・A-199・A-361。A-505（POST /v1/admin/users/:principalId/offboard）と A-506（POST /v1/admin/users/:principalId/reactivate）は PRM-900・901 が持ち、上流の試験 test/admin-offboard.test.ts の 1 本が確かめる。操作の一覧の A-494〜A-501（記憶の登録簿の 8 つの道）は PRM-930・931 が持つ。管理者でない人の 8 道の断りは test/memory-registry-pg.test.ts の末尾に AMATE が足した試験（パッチ 0628）が、代理中と別 origin の断りは上流の試験 test/admin-browser.test.ts が確かめる。操作の一覧の A-078（GET /v1/admin/deliveries/shadow）・A-113（DELETE /v1/admin/external-users/:email）・A-293（GET /v1/admin/skills/:id）・A-296（GET /v1/admin/slack-installation）・A-299（POST /v1/admin/slack-installation/start）は PRM-983・984・991・992・993 が持ち、test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、組織の管理者でない carol の求めを 403 で断り、状態と監査が変わらないことを確かめる。A-078 は管理画面のブラウザの道に出ていないので、署名と portal identity の道で叩く。"
+    "note": "操作の一覧の A-198・A-199・A-361。A-505（POST /v1/admin/users/:principalId/offboard）と A-506（POST /v1/admin/users/:principalId/reactivate）は PRM-900・901 が持ち、上流の試験 test/admin-offboard.test.ts の 1 本が確かめる。操作の一覧の A-494〜A-501（記憶の登録簿の 8 つの道）は PRM-930・931 が持つ。管理者でない人の 8 道の断りは test/memory-registry-pg.test.ts の末尾に AMATE が足した試験（パッチ 0628）が、代理中と別 origin の断りは上流の試験 test/admin-browser.test.ts が確かめる。操作の一覧の A-078（GET /v1/admin/deliveries/shadow）・A-113（DELETE /v1/admin/external-users/:email）・A-293（GET /v1/admin/skills/:id）・A-296（GET /v1/admin/slack-installation）・A-299（POST /v1/admin/slack-installation/start）は PRM-983・984・991・992・993 が持ち、test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、組織の管理者でない carol の求めを 403 で断り、状態と監査が変わらないことを確かめる。A-078 は管理画面のブラウザの道に出ていないので、署名と portal identity の道で叩く。 PRM-2080〜2085・2087・2089・2090（A-134・A-193・A-280・A-297・A-298・A-360・A-361・A-497・A-500・A-505・A-506・A-561）は、画面の口か署名した求めを通して、管理者ができることと、管理者でない人が断られることを確かめる（test/people-and-connection-entrances.test.ts）。"
   },
   "REQ-131": {
     "name": "AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める",
@@ -2441,7 +2441,7 @@
     "parent": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "note": "外部の物×処理の一覧のXO-063。src/connectors/emoji-upload-service.ts。操作の一覧の A-107（POST /v1/emoji）は src/api/routes/emoji.ts の addEmoji で、PRM-976 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401 で断り、監査を書かないことを確かめる。本人の session だけを使うことは、この試験は見ない（session の店は何も返さない偽物）。"
+    "note": "外部の物×処理の一覧のXO-063。src/connectors/emoji-upload-service.ts。操作の一覧の A-107（POST /v1/emoji）は src/api/routes/emoji.ts の addEmoji で、PRM-976 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401 で断り、監査を書かないことを確かめる。本人の session だけを使うことは、この試験は見ない（session の店は何も返さない偽物）。 操作の一覧の A-540（PUT /v1/emoji/session）の保存は PRM-2088 が持ち、test/people-and-connection-entrances.test.ts が本人の AI の札を通して確かめる。"
   },
   "REQ-231": {
     "name": "Slack の入れ込みで、bot の鍵と app の鍵を確かめ、断る文に鍵を出さない",
@@ -3493,7 +3493,7 @@
     ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 bba5fd088b までの取り込みで上流が足した（baf90074fd）。操作の一覧の A-621（GET /v1/admin/discord-tenant）・A-622（PUT /v1/admin/discord-tenant）・A-623（DELETE /v1/admin/discord-tenant）。src/api/routes/admin/discord-tenant.ts と src/surfaces/discord/admin.ts。だれが呼べるかは上流の試験 test/admin-owner-role.test.ts が道を通して確かめる。つなぐ・外すの中身は test/discord-integration.test.ts が createDiscordIntegration の admin を直に呼んで確かめ、道は通らない。CONNECTOR_SECRET_KEY の無い配備で断ること・人の結び付けの断り・つないだ後に server を変える断りは試験が無く、約束にしていない。約束の origin は amate。"
+    "note": "上流 bba5fd088b までの取り込みで上流が足した（baf90074fd）。操作の一覧の A-621（GET /v1/admin/discord-tenant）・A-622（PUT /v1/admin/discord-tenant）・A-623（DELETE /v1/admin/discord-tenant）。src/api/routes/admin/discord-tenant.ts と src/surfaces/discord/admin.ts。だれが呼べるかは上流の試験 test/admin-owner-role.test.ts が道を通して確かめる。つなぐ・外すの中身は test/discord-integration.test.ts が createDiscordIntegration の admin を直に呼んで確かめ、道は通らない。CONNECTOR_SECRET_KEY の無い配備で断ること・人の結び付けの断り・つないだ後に server を変える断りは試験が無く、約束にしていない。約束の origin は amate。 PRM-2086 は、画面の口を通して、管理者がつなぎ外せることと、管理者でない人と管理者本人の AI が断られることを確かめる（test/people-and-connection-entrances.test.ts）。"
   },
   "REQ-425": {
     "name": "AI は、会話に今いる人が持ち、その会話でまだ共有されていない資格を、値を見せずに一覧でき、bot が始めた回と外の人のいる回と、会話に居ない人には見せない",

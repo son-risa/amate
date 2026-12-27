@@ -19420,5 +19420,87 @@
     "name": "the sweep fires a wake a crash left unfired and drops ended and never-started sessions",
     "runner": "core:harness-sessions",
     "promises": ["PRM-2079"]
+  },
+  "TST-4678": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "promises": [
+      "PRM-2080",
+      "PRM-2081",
+      "PRM-2082",
+      "PRM-2083",
+      "PRM-2084",
+      "PRM-2085",
+      "PRM-2086",
+      "PRM-2087",
+      "PRM-2088",
+      "PRM-2089",
+      "PRM-2090"
+    ]
+  },
+  "TST-4679": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "only an admin's signed request starts and ends acting as another person, and the admin's agent does neither",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2080"]
+  },
+  "TST-4680": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin returns a person to brand new from the web screen, and a non-admin changes nothing",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2081"]
+  },
+  "TST-4681": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin invites a teammate from the web screen, and neither a non-admin nor the admin's agent does",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2082"]
+  },
+  "TST-4682": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "removing a person takes an admin who says apply, and only an admin lets the person back in",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2083"]
+  },
+  "TST-4683": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin connects and disconnects the company's Slack from the web screen, and a non-admin does neither",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2084"]
+  },
+  "TST-4684": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin has Slack make the company's app from the web screen, and a non-admin does not",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2085"]
+  },
+  "TST-4685": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin connects and disconnects the company's Discord from the web screen, and neither a non-admin nor the admin's agent does",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2086"]
+  },
+  "TST-4686": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin moves a skill pack to another version from the web screen, and a non-admin does not",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2087"]
+  },
+  "TST-4687": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "a person's agent saves that person's Slack sign-in only when the workspace accepts it, and nobody else's",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2088"]
+  },
+  "TST-4688": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin erases one fact from the company's memory from the web screen, and a non-admin erases nothing",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2089"]
+  },
+  "TST-4689": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin deletes a memory binding and then its brain from the web screen, and neither a non-admin nor the admin's agent does",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2090"]
   }
 }

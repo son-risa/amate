@@ -343,5 +343,227 @@
       "held": ["harness-unconnected-session-kept"],
       "unheld": "the test calls the sweep with a clock it moves; that the running core calls the sweep every minute is read in the code"
     }
+  ],
+  "PRM-2080": [
+    {
+      "en": "When an org admin sends a request signed with the deployment's secret and carrying the admin's own identity mark, starting to act as bob answers 200 and leaves impersonate.start with the admin's and bob's ids in the audit record,",
+      "ja": "配備の秘密で署名し、本人の印を付けた求めで、組織の管理者が bob になり代わることを始めると、200 が返り、監査の記録に impersonate.start が管理者と bob の id つきで残り、",
+      "held": ["act-as-start-unrecorded"]
+    },
+    {
+      "en": "and ending it answers 200 and leaves impersonate.stop with the same two ids.",
+      "ja": "終えると、200 が返り、impersonate.stop が同じ 2 つの id つきで残る。",
+      "held": ["act-as-stop-unrecorded"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden for the start and for the end,",
+      "ja": "管理者でない mallory は、始めるのも終えるのも 403 forbidden になり、",
+      "held": ["act-as-start-by-anyone", "act-as-stop-by-anyone"]
+    },
+    {
+      "en": "and so does the admin's own agent",
+      "ja": "管理者本人の AI も、どちらも 403 forbidden になる",
+      "held": ["act-as-start-by-agent", "act-as-stop-by-agent"]
+    }
+  ],
+  "PRM-2081": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin returns bob to brand new: bob's one personal conversation is deleted",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bob を新品に戻せる。bob の 1 件の個人の会話は消え、",
+      "held": ["brand-new-keeps-conversations"]
+    },
+    {
+      "en": "and the first-time guide goes from completed back to not started.",
+      "ja": "始めの案内は、終えた状態から始める前に戻る。",
+      "held": ["brand-new-keeps-guide"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden, and the conversation and the guide stay as they were",
+      "ja": "管理者でない mallory は 403 forbidden になり、会話も案内も元のまま残る",
+      "held": ["brand-new-by-anyone"]
+    }
+  ],
+  "PRM-2082": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin invites newcomer@example.com as a teammate, and that address is then among the invited people.",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、newcomer@example.com を仲間として招け、その宛先は招いた人の一覧に載る。",
+      "held": ["teammate-invitation-not-kept"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden,",
+      "ja": "管理者でない mallory は 403 forbidden になり、",
+      "held": ["teammate-invited-by-anyone"]
+    },
+    {
+      "en": "and so does the admin's own agent; neither adds anybody",
+      "ja": "管理者本人の AI も 403 forbidden になり、どちらでも招いた人は増えない",
+      "held": ["teammate-invited-by-agent"]
+    }
+  ],
+  "PRM-2083": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin's request to remove carol that does not say apply answers applied false, and carol still counts as an insider;",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者が carol を外す求めは、apply を付けなければ applied が false で返り、carol は社内の人のままである。",
+      "held": ["person-removed-by-preview"]
+    },
+    {
+      "en": "with apply true, carol no longer counts as an insider,",
+      "ja": "apply を true にすると、carol は社内の人として扱われなくなり、",
+      "held": ["person-removal-does-nothing"]
+    },
+    {
+      "en": "and an admin's request to let carol back in makes carol an insider again.",
+      "ja": "管理者が carol を戻すと、また社内の人として扱われる。",
+      "held": ["person-let-back-does-nothing"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden for the removal and for letting carol back in, and carol's standing does not change",
+      "ja": "管理者でない mallory は、外すのも戻すのも 403 forbidden になり、carol の扱いは変わらない",
+      "held": ["person-removed-by-anyone", "person-let-back-by-anyone"]
+    }
+  ],
+  "PRM-2084": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin connects the company's Slack with a bot token and an app token, and AMATE then holds that bot token;",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bot の鍵と app の鍵で会社の Slack をつなげ、AMATE はその bot の鍵を持つ。",
+      "held": ["company-slack-not-kept"]
+    },
+    {
+      "en": "the answer contains neither token.",
+      "ja": "答えにはどちらの鍵も出ない。",
+      "held": ["company-slack-tokens-in-answer"]
+    },
+    {
+      "en": "When the admin disconnects it, AMATE no longer holds the bot token.",
+      "ja": "管理者が外すと、AMATE は bot の鍵を持たなくなる。",
+      "held": ["company-slack-cut-does-nothing"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden for connecting, before anything is asked of Slack,",
+      "ja": "管理者でない mallory は、つなぐ求めが、Slack に何も尋ねないうちに 403 forbidden になり、",
+      "held": ["company-slack-connected-by-anyone"]
+    },
+    {
+      "en": "and for disconnecting, and the bot token stays",
+      "ja": "外す求めも 403 forbidden になって、bot の鍵は残る",
+      "held": ["company-slack-cut-by-anyone"]
+    }
+  ],
+  "PRM-2085": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin has Slack make the company's app, and AMATE keeps the id Slack gives it;",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、会社のアプリを Slack に作らせることができ、AMATE は Slack が付けた id を持つ。",
+      "held": ["company-slack-app-not-kept"]
+    },
+    {
+      "en": "the answer contains neither the app's client secret and signing secret nor the configuration token the admin sent.",
+      "ja": "答えには、アプリの client secret も signing secret も、管理者が送った設定用のトークンも出ない。",
+      "held": ["company-slack-app-secrets-in-answer", "company-slack-app-config-token-in-answer"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden, and nothing is asked of Slack",
+      "ja": "管理者でない mallory は 403 forbidden になり、Slack には何も尋ねない",
+      "held": ["company-slack-app-made-by-anyone"]
+    }
+  ],
+  "PRM-2086": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin connects a Discord server and ties a Discord account to a member's email address;",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、Discord のサーバーをつなぎ、Discord のアカウントを社内の人のメールアドレスに結べる。",
+      "held": ["company-discord-people-not-tied"]
+    },
+    {
+      "en": "the answer does not contain the bot token.",
+      "ja": "答えに bot の鍵は出ない。",
+      "held": ["company-discord-token-in-answer"]
+    },
+    {
+      "en": "When the admin disconnects it, no server is connected",
+      "ja": "管理者が外すと、つながったサーバーは無くなり、",
+      "held": ["company-discord-cut-keeps-server"]
+    },
+    {
+      "en": "and no Discord account is tied to a person.",
+      "ja": "人に結ばれた Discord のアカウントも無くなる。",
+      "held": ["company-discord-cut-keeps-people"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden for connecting and for disconnecting,",
+      "ja": "管理者でない mallory は、つなぐのも外すのも 403 forbidden になり、",
+      "held": ["company-discord-connected-by-anyone", "company-discord-cut-by-anyone"]
+    },
+    {
+      "en": "and so does the admin's own agent; the connection stays as it was",
+      "ja": "管理者本人の AI も、どちらも 403 forbidden になって、つながりは元のままである",
+      "held": ["company-discord-connected-by-agent", "company-discord-cut-by-agent"]
+    }
+  ],
+  "PRM-2087": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin moves a skill pack from version v1 to v2.",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、スキルパックを v1 の版から v2 の版へ移せる。",
+      "held": ["skill-pack-version-ignored"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden, and the pack stays on v1",
+      "ja": "管理者でない mallory は 403 forbidden になり、パックは v1 のままである",
+      "held": ["skill-pack-version-by-anyone"]
+    }
+  ],
+  "PRM-2088": [
+    {
+      "en": "When bob's agent sends bob's Slack sign-in and the workspace accepts it, the sign-in is saved for bob,",
+      "ja": "bob の AI が bob の Slack のサインインを送り、ワークスペースがそれを受け入れると、bob の物として保存され、",
+      "held": ["slack-sign-in-not-kept"]
+    },
+    {
+      "en": "and naming carol in the request saves nothing for carol.",
+      "ja": "求めに carol の名を書いても、carol の物としては何も保存されない。",
+      "held": ["slack-sign-in-saved-for-named-person"]
+    },
+    {
+      "en": "When the workspace does not accept the sign-in, the answer is 422 and nothing is saved for bob",
+      "ja": "ワークスペースがサインインを受け入れなければ、422 が返り、bob の物としても何も保存されない",
+      "held": ["slack-sign-in-saved-unaccepted"]
+    }
+  ],
+  "PRM-2089": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin erases one of two facts from the company's memory,",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、会社の記憶にある 2 つの事実のうち 1 つを消せ、",
+      "held": ["company-fact-erase-does-nothing"]
+    },
+    {
+      "en": "and the other fact stays.",
+      "ja": "もう 1 つは残る。",
+      "held": ["company-fact-erase-takes-the-rest"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden, and both facts stay",
+      "ja": "管理者でない mallory は 403 forbidden になり、2 つとも残る",
+      "held": ["company-fact-erased-by-anyone"]
+    }
+  ],
+  "PRM-2090": [
+    {
+      "en": "With a signed-in cookie on the web UI's /api addresses, an org admin deletes the binding that connects bob's personal memory to an outside memory service,",
+      "ja": "Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bob の個人の記憶を外の記憶サービスにつなぐ結び付けを消せ、",
+      "held": ["memory-binding-delete-does-nothing"]
+    },
+    {
+      "en": "and then the record of that service.",
+      "ja": "続けて、そのサービスの登録も消せる。",
+      "held": ["memory-brain-delete-does-nothing"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden for both,",
+      "ja": "管理者でない mallory はどちらも 403 forbidden になり、",
+      "held": ["memory-binding-deleted-by-anyone", "memory-brain-deleted-by-anyone"]
+    },
+    {
+      "en": "and so does the admin's own agent; the binding and the service stay",
+      "ja": "管理者本人の AI もどちらも 403 forbidden になって、結び付けもサービスの登録も残る",
+      "held": ["memory-binding-deleted-by-agent", "memory-brain-deleted-by-agent"]
+    }
   ]
 }
