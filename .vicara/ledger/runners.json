@@ -4858,7 +4858,7 @@
     "cwd": ".",
     "env": {
       "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=\"generic-chat events are rejected unless signed with the shared secret inside five minutes\" --test-name-pattern=\"the normal composer continues a private linked chat only when enabled\" --test-name-pattern=\"uses only the host-scoped connector and sends its source\""
+      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=\"generic-chat events are rejected unless signed with the shared secret inside five minutes\" --test-name-pattern=\"the normal composer continues a private linked chat only when enabled\" --test-name-pattern=\"uses only the host-scoped connector and sends its source\" --test-name-pattern=\"guest chat actions with opt-in\" --test-name-pattern=\"guest chats use local tools, preserve task scripts and only offer app sharing\""
     },
     "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
     "check_line": "^ *(ok|not ok) \\d+ - ",
@@ -11415,5 +11415,20 @@
     "check_line": "^ *(ok|not ok) \\d+ - ",
     "done_line": "^# fail \\d+$",
     "select": null
+  },
+  {
+    "name": "core:selected-sandbox-files",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/selected-sandbox-files.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "requires": ["postgres"]
   }
 ]

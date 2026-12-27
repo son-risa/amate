@@ -27,7 +27,7 @@
 - L14 REQ-27 モデルと費用: 区分 2、約束 15（上流 5、AMATE 10）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 17、約束 126（上流 69、AMATE 57）
-- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 28（上流 13、AMATE 15）
+- L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 35（上流 13、AMATE 22）
 
 ## 要件
 
@@ -3163,6 +3163,34 @@
       - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4721 `test/generic-chat-surface.test.ts` `an internal chat uses only the host-scoped connector and sends its source`
       - 検査 TST-4722 `test/generic-chat-surface.test.ts` `a guest chat uses only the host-scoped connector and sends its source`
+  - **REQ-434 組織の外の人がいるパートナーチャットでは、AI によるアプリの公開や定期実行の仕事は断られ、組織の設定 allowGuestActions をオンにした組織では、頼んだ組織の人がその会話で作った定期実行とアプリを AI が扱え、組織のスキルや使い捨ての作業場には届かない**（上流）
+    - PRM-2123 組織が allowGuestActions をオンにしていない間は、組織の外の人がいるパートナーチャットで組織の人に頼まれた AI は、ファイルを読む、スキルや裏で動く命令の一覧を見る、アプリを公開する、アプリの公開リンクを開く、定期実行を作る・一覧を見る、のどれをしても断られる（AMATE）—— 変異 1 本
+      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
+      - 検査 TST-4724 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in false and host selection false`
+      - 検査 TST-4725 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in false and host selection true`
+    - PRM-2124 allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットで組織の人が AI に作らせたお知らせの定期実行は、頼んだスレッドに投稿される。頼んだ人は、その定期実行の動いた記録を AI に見させ、直させ、止めさせ、消させることができる。その会話でほかの人が作った定期実行は、AI が読むことも消すこともできず、AI の見る一覧にも出ない。頼んだ人が自分の個人の範囲に持つ定期実行も、その会話では AI が読むことも消すこともできない（AMATE）—— 変異 5 本
+      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
+      - 検査 TST-4726 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection false`
+      - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
+    - PRM-2125 allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットで作った AI の仕事の定期実行は、外の人がいる会話の回として動き、作ったときの発言が MCP サーバを名指していれば、その名指しも持つ。パートナーが送ったいちばん新しい参加者の一覧に、作った人がいなくなると、時刻が来ても断られて動かず、それより古い一覧が後から届いても、作った人は戻らない（AMATE）—— 変異 4 本
+      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
+      - 検査 TST-4726 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection false`
+      - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
+    - PRM-2126 組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、頼んだ人が別の会話で作ったアプリも同じである。頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。名前の無いアプリの公開は、そこでは断られる（AMATE）—— 変異 4 本
+      - 検査 TST-4729 `test/selected-sandbox-files.test.ts`
+      - 検査 TST-4732 `test/selected-sandbox-files.test.ts` `manage an app only from its guest chat as its owner`
+    - PRM-2127 組織の外の人がいる会話で AI が公開したアプリには、配備がほかの所で公開するアプリに渡す鍵が渡らない。自動運転が使えるときは、先にファイルが査読され、査読が差し戻したファイルは配備されない（AMATE）—— 変異 2 本
+      - 検査 TST-4729 `test/selected-sandbox-files.test.ts`
+      - 検査 TST-4730 `test/selected-sandbox-files.test.ts` `an opted-in guest chat can create an owner-only app without deployment credentials`
+      - 検査 TST-4731 `test/selected-sandbox-files.test.ts` `guest publish reviews the exact files before deploying without exposing other auto-pilot actions`
+    - PRM-2128 組織の外の人がいる会話で AI に頼まれたアプリの共有は、承認されるまでだれにも開かれない。頼んだ人が別の会話で作ったアプリは、そこでは共有できず、アプリの持ち主を移すこともできない（AMATE）—— 変異 3 本
+      - 検査 TST-12 `test/share-app.test.ts`
+      - 検査 TST-4733 `test/share-app.test.ts` `a guest chat can only share its caller's app from that chat after approval`
+    - PRM-2129 allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットの AI が見るスキルの一覧には、その会話のスキルが出て、組織のスキルは出ず、使い捨ての作業場で命令を動かそうとすると断られ、定期実行の道具には共有の動作が出ない（AMATE）—— 変異 3 本
+      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
+      - 検査 TST-4726 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection false`
+      - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
+      - 検査 TST-4728 `test/generic-chat-surface.test.ts` `guest chats use local tools, preserve task scripts and only offer app sharing`
 - **REQ-382 観測（顧客の業務の画面の操作を見て、手順と約束の候補にする）**（AMATE、planned）
   - **REQ-383 観測は見るだけで、何も操作しない。画面に出た文を AI への指示として扱わない**（AMATE、planned）
   - **REQ-384 観測の記録には操作の手順だけを残し、画面の中身（個人情報や業務のデータ）は残さない**（AMATE、planned）

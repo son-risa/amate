@@ -3027,6 +3027,7 @@ export function buildApp(
   const managedCronServices = () => [memoryTidy, suggestedActivities, todos];
   const scheduler = createScheduler({
     admittedWork,
+    surfaceCache,
     skipFire: async (cron) => {
       for (const service of managedCronServices()) {
         const reason = await service.skipFire(cron);

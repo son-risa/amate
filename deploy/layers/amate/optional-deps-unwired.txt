@@ -283,6 +283,7 @@ src/surfaces/slack-managed.ts createManagedSlack(opts) fetchImpl
 src/surfaces/slack-runtime.ts createSlackRuntimeReconciler(opts) intervalMs
 src/surfaces/slack-tenants.ts createTenantSlackRuntimes(opts) discoveryIntervalMs
 src/surfaces/teams/inbound.ts createTeamsInbound(deps) keys
+src/triggers/run-trigger.ts TriggerDeps surfaceCache
 src/util/sweeper.ts createSweeper(opts) immediate
 src/util/sweeper.ts createSweeper(opts) label
 src/util/sweeper.ts createSweeper(opts) onStart

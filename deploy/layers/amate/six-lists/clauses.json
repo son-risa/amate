@@ -1419,5 +1419,147 @@
       "ja": "終わった Claude Code への指図は行を残さない",
       "held": ["harness-order-refused-but-recorded"]
     }
+  ],
+  "PRM-2123": [
+    {
+      "en": "While an organization has not turned allowGuestActions on, the AI asked by one of its people in a partner chat with a guest is refused when it reads a file, lists skills or background commands, publishes an app, opens an app's public link, or creates or lists scheduled tasks",
+      "ja": "組織が allowGuestActions をオンにしていない間は、組織の外の人がいるパートナーチャットで組織の人に頼まれた AI は、ファイルを読む、スキルや裏で動く命令の一覧を見る、アプリを公開する、アプリの公開リンクを開く、定期実行を作る・一覧を見る、のどれをしても断られる",
+      "held": ["guest-actions-without-opt-in"]
+    }
+  ],
+  "PRM-2124": [
+    {
+      "en": "With allowGuestActions on, a reminder that a person of the organization has the AI schedule in a partner chat with a guest is posted in the thread it was asked for in.",
+      "ja": "allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットで組織の人が AI に作らせたお知らせの定期実行は、頼んだスレッドに投稿される。",
+      "held": ["guest-task-undelivered"]
+    },
+    {
+      "en": "That person has the AI read the task's run history, change it, pause it and delete it.",
+      "ja": "頼んだ人は、その定期実行の動いた記録を AI に見させ、直させ、止めさせ、消させることができる。",
+      "held": ["guest-task-owner-held-to-room-rules"]
+    },
+    {
+      "en": "The AI cannot read or delete a task another person made in that chat,",
+      "ja": "その会話でほかの人が作った定期実行は、AI が読むことも消すこともできず、",
+      "held": ["guest-task-of-anyone"]
+    },
+    {
+      "en": "nor is it in the AI's list,",
+      "ja": "AI の見る一覧にも出ない。",
+      "held": ["guest-task-list-of-the-chat"]
+    },
+    {
+      "en": "and the AI cannot read or delete the asker's own task from their personal scope there",
+      "ja": "頼んだ人が自分の個人の範囲に持つ定期実行も、その会話では AI が読むことも消すこともできない",
+      "held": ["guest-task-of-any-chat"]
+    }
+  ],
+  "PRM-2125": [
+    {
+      "en": "With allowGuestActions on, the turn of a task scheduled in a partner chat with a guest runs as a turn of a chat with a guest,",
+      "ja": "allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットで作った AI の仕事の定期実行は、外の人がいる会話の回として動き、",
+      "held": ["guest-fire-as-internal"]
+    },
+    {
+      "en": "and carries the MCP server that the message which scheduled it had named.",
+      "ja": "作ったときの発言が MCP サーバを名指していれば、その名指しも持つ。",
+      "held": ["guest-fire-loses-connector"]
+    },
+    {
+      "en": "Once the newest member list the partner sent lacks the person who scheduled it, the task is refused when its time comes,",
+      "ja": "パートナーが送ったいちばん新しい参加者の一覧に、作った人がいなくなると、時刻が来ても断られて動かず、",
+      "held": ["guest-fire-after-owner-left"]
+    },
+    {
+      "en": "and a member list older than that one, arriving later, does not bring the person back",
+      "ja": "それより古い一覧が後から届いても、作った人は戻らない",
+      "held": ["guest-roster-older-wins"]
+    }
+  ],
+  "PRM-2126": [
+    {
+      "en": "Where the AI may act in a chat with a guest, it cannot archive or update an app that another person created in that chat,",
+      "ja": "組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、",
+      "held": ["guest-app-of-anyone"]
+    },
+    {
+      "en": "nor one that the asker created in another chat.",
+      "ja": "頼んだ人が別の会話で作ったアプリも同じである。",
+      "held": ["guest-app-of-any-chat"]
+    },
+    {
+      "en": "The asker's own app from that chat is stopped when it is archived and runs again when it is restored.",
+      "ja": "頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。",
+      "held": ["guest-app-archive-does-nothing"]
+    },
+    {
+      "en": "Publishing an app without a name is refused there",
+      "ja": "名前の無いアプリの公開は、そこでは断られる",
+      "held": ["guest-app-nameless"]
+    }
+  ],
+  "PRM-2127": [
+    {
+      "en": "An app the AI publishes in a chat with a guest is deployed without the credentials the deployment gives the apps it publishes elsewhere.",
+      "ja": "組織の外の人がいる会話で AI が公開したアプリには、配備がほかの所で公開するアプリに渡す鍵が渡らない。",
+      "held": ["guest-app-with-deployment-credentials"]
+    },
+    {
+      "en": "With auto-pilot on, its files are reviewed first, and files the review sends back are not deployed",
+      "ja": "自動運転が使えるときは、先にファイルが査読され、査読が差し戻したファイルは配備されない",
+      "held": ["guest-app-unreviewed"]
+    }
+  ],
+  "PRM-2128": [
+    {
+      "en": "In a chat with a guest, the share of an app that the AI is asked for gives no access until it is approved.",
+      "ja": "組織の外の人がいる会話で AI に頼まれたアプリの共有は、承認されるまでだれにも開かれない。",
+      "held": ["guest-app-share-unapproved"]
+    },
+    {
+      "en": "There the AI cannot share the asker's app from another chat,",
+      "ja": "頼んだ人が別の会話で作ったアプリは、そこでは共有できず、",
+      "held": ["guest-app-share-from-any-chat"]
+    },
+    {
+      "en": "and cannot move an app to another owner",
+      "ja": "アプリの持ち主を移すこともできない",
+      "held": ["guest-app-moved"]
+    }
+  ],
+  "PRM-2129": [
+    {
+      "en": "With allowGuestActions on, the AI in a partner chat with a guest lists that chat's skills and leaves out the organization's,",
+      "ja": "allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットの AI が見るスキルの一覧には、その会話のスキルが出て、組織のスキルは出ず、",
+      "held": ["guest-chat-organization-skills"]
+    },
+    {
+      "en": "is refused when it asks for a scratch computer,",
+      "ja": "使い捨ての作業場で命令を動かそうとすると断られ、",
+      "held": ["guest-chat-scratch-computer"]
+    },
+    {
+      "en": "and is not offered a share action for scheduled tasks",
+      "ja": "定期実行の道具には共有の動作が出ない",
+      "held": ["guest-chat-task-share-offered"]
+    }
+  ],
+  "REQ-434": [
+    {
+      "ja": "組織の外の人がいるパートナーチャットでは、AI によるアプリの公開や定期実行の仕事は断られ、",
+      "held": ["PRM-2123"]
+    },
+    {
+      "ja": "組織の設定 allowGuestActions をオンにした組織では、頼んだ組織の人がその会話で作った定期実行と",
+      "held": ["PRM-2124", "PRM-2125"]
+    },
+    {
+      "ja": "アプリを AI が扱え、",
+      "held": ["PRM-2126", "PRM-2127", "PRM-2128"]
+    },
+    {
+      "ja": "組織のスキルや使い捨ての作業場には届かない",
+      "held": ["PRM-2129"]
+    }
   ]
 }

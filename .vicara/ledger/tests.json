@@ -47,7 +47,7 @@
   },
   "TST-12": {
     "file": "test/share-app.test.ts",
-    "promises": ["PRM-12", "PRM-13", "PRM-14", "PRM-521", "PRM-1326", "PRM-1327"]
+    "promises": ["PRM-12", "PRM-13", "PRM-14", "PRM-521", "PRM-1326", "PRM-1327", "PRM-2128"]
   },
   "TST-13": {
     "file": "plugins/web-ui/test/app-view.test.ts",
@@ -1127,14 +1127,12 @@
   "TST-229": {
     "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
     "name": "**インラインの type=\"module\" を JS として数える**",
-    "built_at_runtime": true,
     "runner": "myqm-ops:test_canary",
     "promises": ["PRM-51"]
   },
   "TST-230": {
     "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
     "name": "**type=\"application/json\" は JS として数えない**",
-    "built_at_runtime": true,
     "runner": "myqm-ops:test_canary",
     "promises": ["PRM-51"]
   },
@@ -1460,14 +1458,12 @@
   "TST-284": {
     "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
     "name": "**host の門に渡した範囲が違う**",
-    "built_at_runtime": true,
     "runner": "myqm-ops:test_canary",
     "promises": ["PRM-51"]
   },
   "TST-285": {
     "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
     "name": "**full の門に渡した範囲が違う**",
-    "built_at_runtime": true,
     "runner": "myqm-ops:test_canary",
     "promises": ["PRM-51"]
   },
@@ -9843,7 +9839,7 @@
   "TST-2511": {
     "file": "test/generic-chat-surface.test.ts",
     "runner": "core:generic-chat-surface",
-    "promises": ["PRM-906", "PRM-1444", "PRM-2121"]
+    "promises": ["PRM-906", "PRM-1444", "PRM-2121", "PRM-2123", "PRM-2124", "PRM-2125", "PRM-2129"]
   },
   "TST-2512": {
     "file": "test/web-turn-browser.test.ts",
@@ -19734,5 +19730,68 @@
     "name": "each order Claude Code accepts leaves who gave it, its kind and the decision in the audit record, and never its text",
     "runner": "core:harness-session-entrances",
     "promises": ["PRM-2122"]
+  },
+  "TST-4724": {
+    "file": "test/generic-chat-surface.test.ts",
+    "name": "guest chat actions with opt-in false and host selection false",
+    "built_at_runtime": true,
+    "runner": "core:generic-chat-surface",
+    "promises": ["PRM-2123"]
+  },
+  "TST-4725": {
+    "file": "test/generic-chat-surface.test.ts",
+    "name": "guest chat actions with opt-in false and host selection true",
+    "built_at_runtime": true,
+    "runner": "core:generic-chat-surface",
+    "promises": ["PRM-2123"]
+  },
+  "TST-4726": {
+    "file": "test/generic-chat-surface.test.ts",
+    "name": "guest chat actions with opt-in true and host selection false",
+    "built_at_runtime": true,
+    "runner": "core:generic-chat-surface",
+    "promises": ["PRM-2124", "PRM-2125", "PRM-2129"]
+  },
+  "TST-4727": {
+    "file": "test/generic-chat-surface.test.ts",
+    "name": "guest chat actions with opt-in true and host selection true",
+    "built_at_runtime": true,
+    "runner": "core:generic-chat-surface",
+    "promises": ["PRM-2124", "PRM-2125", "PRM-2129"]
+  },
+  "TST-4728": {
+    "file": "test/generic-chat-surface.test.ts",
+    "name": "guest chats use local tools, preserve task scripts and only offer app sharing",
+    "runner": "core:generic-chat-surface",
+    "promises": ["PRM-2129"]
+  },
+  "TST-4729": {
+    "file": "test/selected-sandbox-files.test.ts",
+    "runner": "core:selected-sandbox-files",
+    "promises": ["PRM-2126", "PRM-2127"]
+  },
+  "TST-4730": {
+    "file": "test/selected-sandbox-files.test.ts",
+    "name": "an opted-in guest chat can create an owner-only app without deployment credentials",
+    "runner": "core:selected-sandbox-files",
+    "promises": ["PRM-2127"]
+  },
+  "TST-4731": {
+    "file": "test/selected-sandbox-files.test.ts",
+    "name": "guest publish reviews the exact files before deploying without exposing other auto-pilot actions",
+    "runner": "core:selected-sandbox-files",
+    "promises": ["PRM-2127"]
+  },
+  "TST-4732": {
+    "file": "test/selected-sandbox-files.test.ts",
+    "name": "manage an app only from its guest chat as its owner",
+    "runner": "core:selected-sandbox-files",
+    "promises": ["PRM-2126"]
+  },
+  "TST-4733": {
+    "file": "test/share-app.test.ts",
+    "name": "a guest chat can only share its caller's app from that chat after approval",
+    "runner": "core:share-app",
+    "promises": ["PRM-2128"]
   }
 }

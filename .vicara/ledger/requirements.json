@@ -3594,5 +3594,13 @@
     "origin": "upstream",
     "state": "current",
     "note": "操作の一覧の A-522（パートナーチャットの事象の入口）の scoped_connector。社内だけの会話にも効くようになったのは、上流 cb8daec15 までの取り込み（8bf59d80a）。前は組織の外の人がいる会話だけだった。src/surfaces/generic-chat/inbound.ts・src/core/orchestrator.ts・src/mcp/mcp-tool-service.ts の servesTurn。本人がつないだアプリ（Slack など）の鍵は名指しに縛られず、社内だけの会話では今までどおり使える（src/core/orchestrator/credential-catalog.ts）。PRM-2121 の試験は上流の test/generic-chat-surface.test.ts で、道を通らず genericChatEvents を直に呼び、AI の道具の一覧と呼び出しも直に見る。本体の番地に頼んで署名の確かめまで通るのは PRM-2028。"
+  },
+  "REQ-434": {
+    "name": "組織の外の人がいるパートナーチャットでは、AI によるアプリの公開や定期実行の仕事は断られ、組織の設定 allowGuestActions をオンにした組織では、頼んだ組織の人がその会話で作った定期実行とアプリを AI が扱え、組織のスキルや使い捨ての作業場には届かない",
+    "level": "medium",
+    "parent": "REQ-157",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 2dc8c053b の取り込みで足した。組織の設定 S-686（既定はオフ）。src/core/orchestrator.ts の allowGuestActions が、外の人がいるパートナーチャットの、人の頼みの回だけに開く。定期実行のときは src/triggers/run-trigger.ts がもう一度見る。どの試験も入口の道を通らない: PRM-2123〜2125・2129 は test/generic-chat-surface.test.ts で genericChatEvents と AI の道具を直に呼び、PRM-2126〜2128 は道具の組み立てと共有の関数を、設定をオンにした形で直に呼ぶ。設定からその形になる所は PRM-2123・2124 が持つ。予約の動いた記録を作った本人が読めるようにする 1 行（src/api/cron-administration.ts の canAdministerCron）は AMATE が足した。AMATE だけにある、部屋を管理する人の判定が先に断っていたため。"
   }
 }
