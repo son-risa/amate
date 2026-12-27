@@ -464,6 +464,9 @@ export const ja: Record<string, string> = {
   "This model doesn't support that reasoning effort. Choose another level.":
     "このモデルはその推論の度合いに対応していません。別の度合いを選んでください。",
   "No speech was heard in the recording. Record again.": "録音から声を聞き取れませんでした。もう一度録音してください。",
+  "This can only be used from inside a conversation.": "会話の中からだけ使えます。",
+  "This no longer exists.": "もうありません。",
+  "This work has already ended. Start a new one.": "この作業はもう終わっています。新しく始めてください。",
   "This conversation has nothing to share yet.": "この会話には、まだ共有する内容がありません。",
   "The fast mode setting is invalid. Turn it on or off.":
     "高速モードの指定が正しくありません。オンかオフにしてください。",
