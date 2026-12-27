@@ -1172,7 +1172,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-057（POST /v1/conversations/:id）は src/api/routes/surface.ts の patchAgentConversation で、PRM-975 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401、会話にいない人の印を 404 で断り、題が変わらないことを確かめる。"
+    "note": "操作の一覧の A-057（POST /v1/conversations/:id）は src/api/routes/surface.ts の patchAgentConversation で、PRM-975 が持つ。test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、AI の印の無い人を 401、会話にいない人の印を 404 で断り、題が変わらないことを確かめる。 PRM-2098・2099（A-253・A-254）は、画面の口を通して確かめる（test/signed-in-actions.test.ts）。"
   },
   "REQ-78": {
     "name": "共有した会話の写しには、見せてよい発言と届けた添付だけが載り、見られるのは、写した部分のすべてに参加していた人が作った写しだけ",
@@ -1180,7 +1180,8 @@
     "parent": "REQ-42",
     "home": "GRD-1",
     "origin": "upstream",
-    "state": "current"
+    "state": "current",
+    "note": "PRM-2100（A-274）は、社内向けと社外向けのリンクの file を開く口を通して確かめる（test/signed-in-actions.test.ts）。"
   },
   "REQ-79": {
     "name": "利用者の止めは、回（人が AI に頼んでから AI が答えるまで）を受け持つ側が替わっても、伝えるのに失敗しても消えず、必ず効く",
@@ -1439,7 +1440,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-526（POST /api/turn）の、送り手と届け先をサーバが書くことは PRM-909 が持ち、上流の試験 test/web-turn-browser.test.ts が確かめる。A-509（GET /v1/directory/channels。画面からは GET /api/directory/channels が src/api/browser-session.ts:40 で写る）の、名指した principalId と portal の印の突き合わせは、道の札 actor: \"query.principalId\"（src/api/routes/directory.ts:210-215）と src/api/server.ts:223-245 の gate が行い、REQ-334 の PRM-1021 が持つ。試験は上流の test/portal-identity-gate.test.ts の 1 本で、/api の写しを通らず、x-portal-identity の見出しで core の道を直に叩く。"
+    "note": "操作の一覧の A-526（POST /api/turn）の、送り手と届け先をサーバが書くことは PRM-909 が持ち、上流の試験 test/web-turn-browser.test.ts が確かめる。A-509（GET /v1/directory/channels。画面からは GET /api/directory/channels が src/api/browser-session.ts:40 で写る）の、名指した principalId と portal の印の突き合わせは、道の札 actor: \"query.principalId\"（src/api/routes/directory.ts:210-215）と src/api/server.ts:223-245 の gate が行い、REQ-334 の PRM-1021 が持つ。試験は上流の test/portal-identity-gate.test.ts の 1 本で、/api の写しを通らず、x-portal-identity の見出しで core の道を直に叩く。 PRM-2101（A-005・A-006）は、署名と portal の印を持つ求めで確かめる（test/signed-in-actions.test.ts）。"
   },
   "REQ-111": {
     "name": "外した人（退職した人など）は、社内の人として扱われない",
@@ -1601,7 +1602,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-198・A-199・A-361。A-505（POST /v1/admin/users/:principalId/offboard）と A-506（POST /v1/admin/users/:principalId/reactivate）は PRM-900・901 が持ち、上流の試験 test/admin-offboard.test.ts の 1 本が確かめる。操作の一覧の A-494〜A-501（記憶の登録簿の 8 つの道）は PRM-930・931 が持つ。管理者でない人の 8 道の断りは test/memory-registry-pg.test.ts の末尾に AMATE が足した試験（パッチ 0628）が、代理中と別 origin の断りは上流の試験 test/admin-browser.test.ts が確かめる。操作の一覧の A-078（GET /v1/admin/deliveries/shadow）・A-113（DELETE /v1/admin/external-users/:email）・A-293（GET /v1/admin/skills/:id）・A-296（GET /v1/admin/slack-installation）・A-299（POST /v1/admin/slack-installation/start）は PRM-983・984・991・992・993 が持ち、test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、組織の管理者でない carol の求めを 403 で断り、状態と監査が変わらないことを確かめる。A-078 は管理画面のブラウザの道に出ていないので、署名と portal identity の道で叩く。 PRM-2080〜2085・2087・2089・2090（A-134・A-193・A-280・A-297・A-298・A-360・A-361・A-497・A-500・A-505・A-506・A-561）は、画面の口か署名した求めを通して、管理者ができることと、管理者でない人が断られることを確かめる（test/people-and-connection-entrances.test.ts）。"
+    "note": "操作の一覧の A-198・A-199・A-361。A-505（POST /v1/admin/users/:principalId/offboard）と A-506（POST /v1/admin/users/:principalId/reactivate）は PRM-900・901 が持ち、上流の試験 test/admin-offboard.test.ts の 1 本が確かめる。操作の一覧の A-494〜A-501（記憶の登録簿の 8 つの道）は PRM-930・931 が持つ。管理者でない人の 8 道の断りは test/memory-registry-pg.test.ts の末尾に AMATE が足した試験（パッチ 0628）が、代理中と別 origin の断りは上流の試験 test/admin-browser.test.ts が確かめる。操作の一覧の A-078（GET /v1/admin/deliveries/shadow）・A-113（DELETE /v1/admin/external-users/:email）・A-293（GET /v1/admin/skills/:id）・A-296（GET /v1/admin/slack-installation）・A-299（POST /v1/admin/slack-installation/start）は PRM-983・984・991・992・993 が持ち、test/person-route-refusals.test.ts（AMATE が足した file、パッチ 0632）が、組織の管理者でない carol の求めを 403 で断り、状態と監査が変わらないことを確かめる。A-078 は管理画面のブラウザの道に出ていないので、署名と portal identity の道で叩く。 PRM-2080〜2085・2087・2089・2090（A-134・A-193・A-280・A-297・A-298・A-360・A-361・A-497・A-500・A-505・A-506・A-561）は、画面の口か署名した求めを通して、管理者ができることと、管理者でない人が断られることを確かめる（test/people-and-connection-entrances.test.ts）。 PRM-2091〜2097（A-074・A-125・A-242・A-259・A-273・A-292・A-300・A-301・A-609・A-610）は、管理者がほかの人の中身を画面から読めることと、管理者でない人が断られることを確かめ、REQ-131 の「ほかの人の中身は管理者の DM からだけ読める」も、同じ試験の管理者本人の AI の札で確かめる（test/admin-private-read-entrances.test.ts）。"
   },
   "REQ-131": {
     "name": "AI が管理者の代わりに管理画面の求めを出すときは、管理者がその場で頼んだ求めだけが通り、管理者を増やす・外す操作は、管理者がその求めを承認したときだけ AI から通り、なりすましは AI からはできず、ほかの人の中身は管理者の DM からだけ読める",
@@ -1610,7 +1611,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-494〜A-501 の AI の印の回は PRM-932・933 が持ち、上流の試験 test/memory-registry-pg.test.ts の 2 本が確かめる。"
+    "note": "操作の一覧の A-494〜A-501 の AI の印の回は PRM-932・933 が持ち、上流の試験 test/memory-registry-pg.test.ts の 2 本が確かめる。 PRM-2091〜2097 も、管理者の AI が DM では読め、チャンネルでは断られることを確かめる（test/admin-private-read-entrances.test.ts）。"
   },
   "REQ-132": {
     "name": "管理画面は、外部サービスの鍵の秘密の値を出さず、管理者が選んだ範囲の外の中身も出さない",

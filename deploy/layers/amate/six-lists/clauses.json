@@ -565,5 +565,282 @@
       "ja": "管理者本人の AI もどちらも 403 forbidden になって、結び付けもサービスの登録も残る",
       "held": ["memory-binding-deleted-by-agent", "memory-brain-deleted-by-agent"]
     }
+  ],
+  "PRM-2091": [
+    {
+      "en": "From the web screen, an admin opens bob's conversation",
+      "ja": "管理者は画面から、bob の会話を開き、",
+      "held": ["read-conversation-without-entries"]
+    },
+    {
+      "en": "and one entry of it by its number.",
+      "ja": "その中の 1 つの発言を番号で開ける。",
+      "held": ["read-entry-of-another-number"]
+    },
+    {
+      "en": "Opening the conversation leaves the admin, the conversation and bob's scope in the audit record.",
+      "ja": "会話を開いたことは、管理者・会話・bob の範囲の名とともに監査の記録に残る。",
+      "held": ["read-conversation-unrecorded"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden.",
+      "ja": "管理者でない mallory は 403 forbidden になる。",
+      "held": ["read-conversation-by-anyone", "read-entry-by-anyone"]
+    },
+    {
+      "en": "The admin's own agent gets the content when the admin asks in their DM with it,",
+      "ja": "管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、",
+      "held": ["read-conversation-refused-to-agent-in-dm", "read-entry-refused-to-agent-in-dm"]
+    },
+    {
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
+      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "held": ["read-conversation-by-agent-in-channel"]
+    }
+  ],
+  "PRM-2092": [
+    {
+      "en": "From the web screen, an admin reads what one turn of bob's conversation sent to the model.",
+      "ja": "管理者は画面から、bob の会話の 1 つの回がモデルへ送った中身を読める。",
+      "held": ["read-model-request-without-content"]
+    },
+    {
+      "en": "The read leaves the admin, the conversation and bob's scope in the audit record.",
+      "ja": "読んだことは、管理者・会話・bob の範囲の名とともに監査の記録に残る。",
+      "held": ["read-model-request-unrecorded"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden.",
+      "ja": "管理者でない mallory は 403 forbidden になる。",
+      "held": ["read-model-request-by-anyone"]
+    },
+    {
+      "en": "The admin's own agent gets the content when the admin asks in their DM with it,",
+      "ja": "管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、",
+      "held": ["read-model-request-refused-to-agent-in-dm"]
+    },
+    {
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
+      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "held": ["read-model-request-by-agent-in-channel"]
+    }
+  ],
+  "PRM-2093": [
+    {
+      "en": "From the web screen, an admin who names bob's scope gets bob's file in the list, and not mallory's.",
+      "ja": "管理者は画面から、bob の範囲を指すと、bob の file の載った一覧を受け取り、そこに mallory の file は載らない。",
+      "held": ["list-person-files-of-others"]
+    },
+    {
+      "en": "The read leaves the admin and bob's scope in the audit record.",
+      "ja": "読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。",
+      "held": ["list-person-files-unrecorded"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden.",
+      "ja": "管理者でない mallory は 403 forbidden になる。",
+      "held": ["list-person-files-by-anyone"]
+    },
+    {
+      "en": "The admin's own agent gets the content when the admin asks in their DM with it,",
+      "ja": "管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、",
+      "held": ["list-person-files-refused-to-agent-in-dm"]
+    },
+    {
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
+      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "held": ["list-person-files-by-agent-in-channel"]
+    }
+  ],
+  "PRM-2094": [
+    {
+      "en": "From the web screen, an admin lists the two Slack channels AMATE keeps a copy of",
+      "ja": "管理者は画面から、AMATE が写しを残す 2 つの Slack のチャンネルを一覧で見て、",
+      "held": ["list-slack-copies-shortened"]
+    },
+    {
+      "en": "and opens one, which shows that channel's message and not the other's.",
+      "ja": "1 つを開け、そこにはそのチャンネルの発言が出て、もう 1 つの発言は出ない。",
+      "held": ["read-slack-copy-of-another-channel"]
+    },
+    {
+      "en": "Both reads leave the admin in the audit record, the second with the channel.",
+      "ja": "どちらも管理者の名とともに監査の記録に残り、開いた方はチャンネルの名も残る。",
+      "held": ["list-slack-copies-unrecorded", "read-slack-copy-unrecorded"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden.",
+      "ja": "管理者でない mallory は 403 forbidden になる。",
+      "held": ["list-slack-copies-by-anyone", "read-slack-copy-by-anyone"]
+    },
+    {
+      "en": "The admin's own agent gets the content when the admin asks in their DM with it,",
+      "ja": "管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、",
+      "held": ["list-slack-copies-refused-to-agent-in-dm", "read-slack-copy-refused-to-agent-in-dm"]
+    },
+    {
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
+      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "held": ["list-slack-copies-by-agent-in-channel", "read-slack-copy-by-agent-in-channel"]
+    }
+  ],
+  "PRM-2095": [
+    {
+      "en": "From the web screen, an admin who names bob's scope gets bob's scheduled runs in the list, and not mallory's,",
+      "ja": "管理者は画面から、bob の範囲を指すと、bob の定期実行の載った一覧を受け取り、そこに mallory の定期実行は載らず、",
+      "held": ["list-person-crons-of-others"]
+    },
+    {
+      "en": "and opens one with what it was asked to do.",
+      "ja": "1 つを開いて、頼まれた中身を読める。",
+      "held": ["read-person-cron-without-request"]
+    },
+    {
+      "en": "Both reads leave the admin and bob's scope in the audit record, the second with the run's id.",
+      "ja": "どちらも管理者と bob の範囲の名とともに監査の記録に残り、開いた方は定期実行の番号も残る。",
+      "held": ["list-person-crons-unrecorded", "read-person-cron-unrecorded"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden.",
+      "ja": "管理者でない mallory は 403 forbidden になる。",
+      "held": ["list-person-crons-by-anyone", "read-person-cron-by-anyone"]
+    },
+    {
+      "en": "The admin's own agent gets the content when the admin asks in their DM with it,",
+      "ja": "管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、",
+      "held": ["list-person-crons-refused-to-agent-in-dm", "read-person-cron-refused-to-agent-in-dm"]
+    },
+    {
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
+      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "held": ["list-person-crons-by-agent-in-channel", "read-person-cron-by-agent-in-channel"]
+    }
+  ],
+  "PRM-2096": [
+    {
+      "en": "From the web screen, an admin sees that a credential kept for bob was used once.",
+      "ja": "管理者は画面から、bob の範囲に置いた鍵が 1 回使われたことを見られる。",
+      "held": ["key-use-uncounted"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden.",
+      "ja": "管理者でない mallory は 403 forbidden になる。",
+      "held": ["key-use-by-anyone"]
+    },
+    {
+      "en": "The admin's own agent gets the content when the admin asks in their DM with it,",
+      "ja": "管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、",
+      "held": ["key-use-refused-to-agent-in-dm"]
+    },
+    {
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
+      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "held": ["key-use-by-agent-in-channel"]
+    }
+  ],
+  "PRM-2097": [
+    {
+      "en": "From the web screen, an admin who names bob's scope gets bob's skill in the list, and not mallory's.",
+      "ja": "管理者は画面から、bob の範囲を指すと、bob のスキルの載った一覧を受け取り、そこに mallory のスキルは載らない。",
+      "held": ["list-person-skills-of-others"]
+    },
+    {
+      "en": "The read leaves the admin and bob's scope in the audit record.",
+      "ja": "読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。",
+      "held": ["list-person-skills-unrecorded"]
+    },
+    {
+      "en": "mallory, who is not an admin, gets 403 forbidden.",
+      "ja": "管理者でない mallory は 403 forbidden になる。",
+      "held": ["list-person-skills-by-anyone"]
+    },
+    {
+      "en": "The admin's own agent gets the content when the admin asks in their DM with it,",
+      "ja": "管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、",
+      "held": ["list-person-skills-refused-to-agent-in-dm"]
+    },
+    {
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
+      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "held": ["list-person-skills-by-agent-in-channel"]
+    }
+  ],
+  "PRM-2098": [
+    {
+      "en": "From the web screen, alice sees the chat of a helper working under their own chat;",
+      "ja": "alice は画面から、自分の会話の下で働く、仕事を渡した先の AI の会話を見られ、",
+      "held": ["helper-chats-missing"]
+    },
+    {
+      "en": "mallory, who is not in alice's chat, gets 404 not_found",
+      "ja": "alice の会話にいない mallory は 404 not_found になる",
+      "held": ["helper-chats-to-anyone"]
+    }
+  ],
+  "PRM-2099": [
+    {
+      "en": "From the web screen, alice opens one entry of their own chat by its number;",
+      "ja": "alice は画面から、自分の会話の 1 つの発言を番号で開け、",
+      "held": ["chat-entry-of-another-number"]
+    },
+    {
+      "en": "mallory, who is not in alice's chat, gets 404 not_found",
+      "ja": "alice の会話にいない mallory は 404 not_found になる",
+      "held": ["chat-entry-to-anyone"]
+    }
+  ],
+  "PRM-2100": [
+    {
+      "en": "A signed-in colleague opens, from the web screen, the file in an internal link to a chat,",
+      "ja": "サインインした同僚は画面から、社内向けのリンクの会話に付いた file を開け、",
+      "held": ["internal-link-file-not-on-web"]
+    },
+    {
+      "en": "and a request without a sign-in gets 401 unauthorized.",
+      "ja": "サインインの無い求めは 401 unauthorized になる。",
+      "held": ["internal-link-file-without-sign-in"]
+    },
+    {
+      "en": "The file in an external link opens without a person.",
+      "ja": "社外向けのリンクの file は、人の名が無くても開ける。",
+      "held": ["external-link-file-needs-sign-in"]
+    },
+    {
+      "en": "The external address gives 404 not_found for the internal link's token",
+      "ja": "社外向けの番地は、社内向けのリンクの印には 404 not_found を返し、",
+      "held": ["internal-link-file-outside"]
+    },
+    {
+      "en": "and for a file number the external link does not hold",
+      "ja": "社外向けのリンクに無い file の番号にも 404 not_found を返す",
+      "held": ["link-file-of-another-link"]
+    }
+  ],
+  "PRM-2101": [
+    {
+      "en": "When a command alice asked for waits for approval, a signed request that carries alice's sign-in finds what waits in the chat",
+      "ja": "alice の頼んだ命令が承認を待つあいだ、alice のサインインの印を持つ署名した求めは、その会話で待っている物を見つけ、",
+      "held": ["waiting-approval-hidden"]
+    },
+    {
+      "en": "and opens it with the command.",
+      "ja": "命令とともに開ける。",
+      "held": ["one-approval-without-command"]
+    },
+    {
+      "en": "With the sign-in of bob, who is in the same chat, the first answers that someone else's approval is awaited, without the approval itself,",
+      "ja": "同じ会話にいる bob のサインインの印では、前の求めは、ほかの人の承認を待っていることを返し、承認の中身は返さず、",
+      "held": ["waiting-approval-detail-to-colleague"]
+    },
+    {
+      "en": "and the second gives 404 not_found.",
+      "ja": "後の求めは 404 not_found になる。",
+      "held": ["one-approval-to-colleague"]
+    },
+    {
+      "en": "Without a person's sign-in both give 401 unauthorized",
+      "ja": "人のサインインの印が無ければ、どちらも 401 unauthorized になる",
+      "held": ["waiting-approval-without-person", "one-approval-without-person"]
+    }
   ]
 }
