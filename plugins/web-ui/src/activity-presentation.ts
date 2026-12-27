@@ -98,15 +98,14 @@ export function activityLabel(row: ToolRowModel, status: WorkBlock["status"]): s
     result.code !== 0
       ? t(" · exit {code}", { code: result.code })
       : "";
-  const purpose = typeof call.purpose === "string" ? call.purpose.trim() : "";
-  if (purpose) {
-    if (state === "failed") return t("{purpose} · Failed", { purpose });
-    if (state === "attempted") return t("{purpose} · Unconfirmed", { purpose });
-    return purpose + exit;
+  let label = typeof call.purpose === "string" ? call.purpose.trim() : "";
+  if (!label) {
+    if (category === "other") return null;
+    label =
+      state === "ok" && (category === "read" || category === "execute") && target
+        ? target
+        : toolActivityLabel(category, target);
   }
-  if (category === "other") return null;
-  if (state === "ok" && (category === "read" || category === "execute") && target) return target + exit;
-  const label = toolActivityLabel(category, target);
   if (state === "failed") return t("{purpose} · Failed", { purpose: label });
   if (state === "attempted") return t("{purpose} · Unconfirmed", { purpose: label });
   return label + exit;

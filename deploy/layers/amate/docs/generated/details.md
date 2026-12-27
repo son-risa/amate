@@ -351,7 +351,7 @@
 - RD-446: 環境に Slack の bot・app・署名のトークンがあるとき、Slack の設定は 25 の Slack 設定（トークン、イベントのモードとポート、API とサービスの URL、履歴・キャッシュ・メンバーの寿命、許可リスト、拒否のメッセージ、bot の表示名とアイコン、言語、ログの水準、開発用の切り替え）のそれぞれを、設定されていなければ既定のままにし、どれかを設定したときは、その値を使う。数は与えたとおりに、表示名・アイコン・拒否のメッセージ・イベントのモードは前後の空白なしに、許可リストは @ なしの小文字にし、空の bot トークン、ソケットモードでの空の app トークン、HTTP モードでの空の署名の秘密、DEV_INSTANCE_NO_SLACK=1 は Slack を切り、HTTP モードは app トークンなしで動く（S-126・S-140・S-141・S-341・S-391・S-392・S-393・S-394・S-395・S-396・S-397・S-398・S-399・S-400・S-402・S-403・S-405・S-406・S-407・S-409・S-410・S-411・S-412・S-413・S-477）
 - RD-447: core の起動は、sandbox のバックエンド・e2b か Porter の配備提供元・Dropbox のクライアント id のいずれかが設定され、その秘密が欠けているとき、11 の sandbox と OAuth の秘密のそれぞれを名指し、秘密が設定されているとき、それを有効にするものがないとき、またはこれらの設定のほかが有効なときは、どれも名指さない（S-006・S-137・S-144・S-152・S-153・S-240・S-241・S-309・S-311・S-312・S-347・S-355・S-363・S-424・S-438・S-444・S-453）
 - RD-448: 組織の強調色・印・アシスタント名・組織名は、欄ごとに、保存したブランドにその欄があればそこから、なければ ORG_BRAND_ACCENT、ORG_BRAND_MARK、ORG_BRAND_SELF_LABEL、ORG_BRAND_ORG_NAME から取られ、保存した欄と設定した環境値のどの組み合わせでもそうである（S-270・S-271・S-272・S-273・S-598）
-- RD-449: CLI は、配備設定の 38 の欄のそれぞれと、その検査の各条件について、型や範囲の外の欄を持つ qm.config.jsonc を、その欄を名指して断り、その欄の別の妥当な値は受け入れ、これらの欄のほかは名指さない（S-477・S-480・S-481・S-482・S-483・S-484・S-485・S-486・S-487・S-488・S-492・S-494・S-495・S-496・S-497・S-498・S-499・S-516・S-517・S-519・S-526・S-538・S-541・S-543・S-545・S-548・S-549・S-551・S-553・S-555・S-556・S-557・S-563・S-564・S-565・S-566・S-567・S-569）
+- RD-449: CLI は、配備設定の 37 の欄のそれぞれと、その検査の各条件について、型や範囲の外の欄を持つ qm.config.jsonc を、その欄を名指して断り、その欄の別の妥当な値は受け入れ、これらの欄のほかは名指さない（S-477・S-480・S-481・S-482・S-483・S-484・S-485・S-486・S-487・S-488・S-492・S-494・S-495・S-496・S-497・S-498・S-499・S-516・S-517・S-519・S-526・S-538・S-543・S-545・S-548・S-549・S-551・S-553・S-555・S-556・S-557・S-563・S-564・S-565・S-566・S-567・S-569）
 - RD-450: サインインのメールを SMTP で送るとき、認証プラグインは、設定された送り手・宛先・認証情報で SMTP のやりとり全体を走らせ、自動生成の印を付けたテキストと HTML のマルチパートのメッセージを届ける。件名の CR LF の改行はヘッダーを足せず、断られた宛先や断られた認証情報はエラーとして返り、STARTTLS モードでは、STARTTLS を出さないサーバーに認証情報を送らない（S-428）
 - RD-453: UI の canvas の script route は、版 4 の canvas の版 4 には 200 でその script を返し、版 3 には 409 を返す。script・canvas の読み・observe の route は、なりすましたセッションに 403 を返す。本文に mallory を名指す observe の POST と pin の POST は、サインインした principal つきで core に届く。fitSnapshot は収まるスナップショットに触れず、6000 バイトの枠では html にだけ truncated の印を付けて css を保ち、200 バイトの枠では html・css・sessions・screenshot の順に印を付け、そのつど枠に収める。canvas の取得が進行中のあいだの 5 回の再描画は、取得を 2 回しか行わない（A-341・A-346・A-347・A-512）
 - RD-454: 管理画面の whoami が 502 か空の JSON オブジェクトで答えるとき、管理者のポータルの /auth/impersonate への POST は 403 になり、whoami が再び答えると同じ人の次の POST は 200 になり、1 度の 502 に続いて良い答えがあれば、whoami の求め 2 回の後に 200 になる（A-134・A-368）
@@ -650,7 +650,7 @@
 - RD-1071: `loadConfigAt` は、`target: "fly"`、`appPrefix: "qm"`、`region: "sjc"`、`flyOrg: "personal"`、`imageFrom: "qm"`、`deployAppPrefix: "qm-d"` を、設定の上に `"qm"`、`"sjc"`、`"personal"`、`"qm"`、`"qm-d"` として読む。（S-478・S-520）
 - RD-1072: `awsWorkloadArchitecture` は、`aws.services` の欄が `{}` のとき、`core` と `egress-proxy` には `"amd64"`、`linear` には `"arm64"` を返し、明示した `"arm64"` か `"amd64"` は書いたとおりに返す。`core` の `renderTaskDefinition` は、`awslogs-group` を `"/ecs/acme-core"`、`stopTimeout` を `60`（排水 `"90000"` で `120`、`""` で `60`、`/SHUTDOWN_DRAIN_MS=90001/` と `/SHUTDOWN_DRAIN_MS=soon/` で断る）、`cpuArchitecture` を `"X86_64"`、`executionRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-task-execution"`、`taskRoleArn` を `"arn:aws:iam::123456789012:role/acme-qm-core-task"` にする。書いた `logGroup: "/ecs/legacy-core"` と `stopTimeout: 120` はそのとおりに出す（排水 `"100000"` でも `120`）。`"repo:latest"` は `/must be pinned by digest/` で断る。（S-501・S-509・S-510・S-513・S-515）
 - RD-1073: `model` が `"anthropic/claude-sonnet-4-5"` のとき、`serviceEnvironment` は `core` の `PI_MODEL` を `"anthropic/claude-sonnet-4-5"` にする。`exampleFlyConfig()` の `core` について、`derivedTomlFor` は `PI_MODEL = "example-model"` を含む。`model: "claude-opus-4-8"` の配備では、`plan` が `PI_MODEL` を出す。（S-525）
-- RD-1075: source `{ repo: "https://github.com/acme/qm", branch: "main" }` で作った配備では、`core` の `renderServiceEnv` は、`RENDER_DEPLOY_REPO` を `config.render.source.repo`、`RENDER_DEPLOY_BRANCH` をその source の branch `"main"` にする。`appRegion` が `undefined` のときは、`RENDER_APP_REGION` を `config.render.region` にする。同じ配備（`render.region` は `"oregon"`）で `appRegion` が `"oregon"`、`"ohio"`、`"virginia"`、`"frankfurt"`、`"singapore"` のときは、`RENDER_APP_REGION` をその値、`RENDER_REGION` を `"oregon"` にし、`reports` には `RENDER_APP_REGION` を渡さない。`loadConfigAt` は、`"us-east-1"`、`"Virginia"`、`""`、`null`、`3`、`{}` を `/render.appRegion must be a Render region/` で断る。`config.render.source` を `{ repo: "https://github.com/acme/qm", branch: "render-test" }` にした配備で `up` した後、`srv-acme-core` は `RENDER_DEPLOY_REPO` が `"https://github.com/acme/qm"`、`RENDER_DEPLOY_BRANCH` が `"render-test"` になる。その雛形の `render.region` が `"oregon"` の配備で、`up` の後に `config.render.appRegion` を `"virginia"` にしてもう一度 `up` すると、`srv-acme-core` は `RENDER_APP_REGION` が `"virginia"`、`RENDER_REGION` が `"oregon"` になる。（S-540・S-547）
+- RD-1075: Render で qm up した後、本体と MinIO はどちらも render.source が示すリポジトリから作られる。本体は、その branch から、自動の配備を切った形で作られる。本体は `deploy/core/Dockerfile`、MinIO は `deploy/render-minio/Dockerfile` を使う。CLI が本体のために作る設定には、配備設定の作業場の id が入る。`render.appRegion` を持つ qm.config.jsonc は、知らない欄として断る。試験では Render そのものは置き換えている（S-540・S-547）
 - RD-1077: `imageFromStack` の設定（`imageFrom` は `"qm"`）の `core` について、`derivedTomlFor` は `app = "beta-core"`、`ORG_ID = "beta"`、`PUBLIC_WEB_URL = "https://beta-core.fly.dev"`、`STACK_MARKER = "beta-sandboxes"` を含む。（S-523）
 - RD-1078: `loadConfigAt` は `imageOverrides: { core: "ghcr.io/x:1" }` を書いたとおりに読む。`updateConfigStrings` は道 `imageOverrides` に対して `// deployment` を残し、渡された `registry.fly.io/acme-core@sha256:` の digest を `imageOverrides.core` に書く。`imageOverrides.core` が `"example.test/core:custom"` のとき、`renderConfigErrors` は `/remove imageOverrides/` を返す。（S-524）
 - RD-1079: `imageFromStack` の設定の `core` について、`derivedTomlFor` は `size = "shared-cpu-2x"` と `memory = "4gb"` を持つ `[[vm]]` を含み、`performance-2x` を含まない。（S-570・S-571・S-572）
@@ -914,9 +914,7 @@
 - RD-1404: web UI が作る会話のリンクは、配っている住所と土台の道の下の /s/<id> になる（土台の道が在る形と無い形で試した）
 - RD-1405: 本体は、AWS でアプリを公開する設定を、書いたとおりに読む。`AWS_DEPLOY_DATA_BUCKET`・`AWS_DEPLOY_DATA_PREFIX`・`AWS_DEPLOY_DATA_ROLE_ARN`・`AWS_DEPLOY_EXEC_ROLE_ARN`・`AWS_DEPLOY_IMAGE_VERSION`・`AWS_DEPLOY_PROFILE` と、カンマ区切りの `AWS_DEPLOY_EGRESS_CONNECTORS`（空の項目は捨てる）は、入れなければ値なし。`AWS_DEPLOY_IMAGE` は、入れなければ `qm-microvm-sandbox`。公開先の地域は `AWS_DEPLOY_REGION`・`AWS_REGION`・`AWS_DEFAULT_REGION` のうち先に入っているもの、どれも無ければ `us-west-2`。AWS のサンドボックスの地域も、後ろの 3 つを同じ順で使う。（S-051・S-055・S-056・S-057・S-058・S-059・S-061・S-062・S-066・S-067・S-073）
 - RD-1406: 本体は、`ECS_CONTAINER_METADATA_URI_V4` と `FLY_REGION` を Fly での公開の設定に、前後の空白を除いた `PORTER_SANDBOX_NAME_PREFIX` を Porter での公開とサンドボックスの両方の設定に入れ、入れていないものは値なしにする。（S-163・S-178・S-321）
-- RD-1407: `DEPLOY_PROVIDER=render` のとき、`deploySettings` は、`RENDER_DEPLOY_REPO`・`RENDER_DEPLOY_BRANCH`・`GIT_SHA` をソースに、`RENDER_PROJECT_ID` をプロジェクトに、`RENDER_ENVIRONMENT_ID` を環境に、`RENDER_MINIO_SERVICE_ID` を MinIO のサービスに入れ、この 5 つの `RENDER_` の設定のどれかが無いか形が崩れていると、その設定を名指して断る。（S-349・S-350・S-351・S-352・S-353）
-- RD-1408: `loadConfig` は、Render の地域を `RENDER_REGION` にする。公開したアプリの地域は、前後の空白を除いた `RENDER_APP_REGION`、入っていなければ Render の地域にし、どちらも無ければ `oregon` にする。（S-348・S-354）
-- RD-1409: Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。（S-336）
+- RD-1407: `DEPLOY_PROVIDER=render` のとき、`deploySettings` は、前後の空白を除いた `RENDER_API_KEY` と `RENDER_WORKSPACE_ID` を持ち、この 2 つのどちらかが無いか空白だけのときは、その設定を名指して断る。（S-347・S-355）
 - RD-1410: `aws.services` のワークロードについて、`ecrRepository`・`ecsService`・`cpu`・`memory`・`publicPaths`・`assumeRoleArns` は Terraform の変数に届き、`ecsService`・`cpu`・`memory` は ECS のタスク定義にも届く。`aws.networking.cloudMapNamespace` はその環境変数の本体の住所になり、`targetGroup` はターゲットグループの名前になり、`aws.deploymentState` はロックの表とロックの鍵の前置きになる。入れなければ、`publicPaths` と `assumeRoleArns` は載らず、ターゲットグループの名前はクラスタとワークロードから作り、表は `<cluster>-deploy-locks`、鍵の前置きは無しになる。（S-490・S-491・S-493・S-500・S-502・S-504・S-507・S-508・S-511・S-512・S-514）
 - RD-1411: CLI は、そろった AWS の配備の file を受け入れ、`aws` の塊、`aws.networking`、`aws.services`、使うと書いたサービスの項目、項目の `ecrRepository`・`ecsService`・`cpu`・`memory`、`aws.deploymentState` の 2 つのうちのどれかが無い file を、無いところを名指して断る。（S-479・S-489）
 - RD-1412: `aws.services.core.desiredCount` が 2 のとき、`awsUp` は ECS のサービスを 2 タスクにし、`awsCheckLive` は、サービスが 1 タスクになっていると失敗する。CLI は `desiredCount` が `0`・`-1`・`1.5`・`"2"` の file を断る。（S-505）
@@ -1107,7 +1105,6 @@
 - RD-1608: Render では、待っても qm up が動き続けているとき、同じ場所からの qm down は、鍵が古くても、ほかの作業が鍵を持っているというエラーで止まる。qm up のプロセスが強制終了された後は、qm down が鍵を得る
 - RD-1609: Render では、--purge を付けない qm down は MinIO のサービスを休止し、サービスも Postgres も消さない。次の qm up の後は、本体と MinIO がどちらも動いている
 - RD-1610: Render では、この配備のプロジェクトの外にある公開アプリは qm down を妨げず、qm down はそのアプリのサービスへの求めを送らない
-- RD-1611: Render では、配備のプロジェクトのどの環境であっても、公開アプリが動いているあいだは、qm down は --purge の有無にかかわらず断られ、何も変えない。休止中の公開アプリが妨げるのは --purge だけ
 - RD-1612: Render では、qm down --purge が本体の削除で失敗すると、Postgres は残り、qm down --purge をもう一度走らせて終えるまで qm up は断られる。やり直しはサービスと Postgres を消してプロジェクトを残し、その後の qm up は新しいプロジェクトを作らずに配備する
 - RD-1613: Render への秘密の送りは、環境変数の file の行のうち、この配備の秘密でない物を送らない。そこに空の AWS_SESSION_TOKEN があっても、本体が持つ値は変わらない
 - RD-1614: Render では、本体がすでに持っていて手元の環境変数の file には無いメールの鍵（RESEND_API_KEY）を、qm up は残す
@@ -1495,6 +1492,7 @@
 - RD-2064: Web の画面の /api の番地に、サインインの印を付けて頼むと、AMATE がはじめから知っているモデルは、組織の管理者が頼んで、提供元でのお金のかかる確かめに同意すると、画面で選べるモデルに、前からある物の後に足される。同意が無いと 400 bad_request、管理者でない mallory は同意を付けても 403 forbidden になり、どちらも確かめは行われず、選べるモデルは変わらない（A-201）
 - RD-2065: alice が自分の会話から作った外部向けのリンクで開く写しには、隠す印の付いた返事と、届けた記録に隠す印の付いた投稿は載らず、届けて見せた投稿は載る。リンクは、Web の画面の /api の番地にサインインの印を付けて作り、写しは、人を示さずに開く（A-266・A-275）
 - RD-2066: 共有した会話の写しに AI の投稿が載るのは、同じ回の中で、投稿の後に保存された記録が、届いたと示すとき。投稿より前の記録と、別の回の記録は数えず、回の番号の無い投稿は載らない（A-266）
+- RD-2070: SANDBOX_BACKEND が render のとき、loadConfig は、前後の空白を除いた RENDER_SANDBOX_GROUP_ID を sandbox の group にし、sbg- で始まらない id は断る（S-685）
 
 ## 行ごとの要件詳細
 
@@ -2319,7 +2317,6 @@
 - S-333: RD-1420
 - S-334: RD-1422
 - S-335: RD-1433
-- S-336: RD-1409
 - S-337: RD-1035
 - S-338: RD-1035
 - S-339: RD-1477
@@ -2327,15 +2324,8 @@
 - S-341: RD-250・RD-446
 - S-342: RD-1424
 - S-346: RD-444
-- S-347: RD-447
-- S-348: RD-1408
-- S-349: RD-1407
-- S-350: RD-1407
-- S-351: RD-1407
-- S-352: RD-1407
-- S-353: RD-1407
-- S-354: RD-1408
-- S-355: RD-447
+- S-347: RD-447・RD-1407
+- S-355: RD-447・RD-1407
 - S-356: RD-442・RD-1021
 - S-357: RD-196・RD-1532
 - S-358: RD-444
@@ -2492,7 +2482,6 @@
 - S-538: RD-449
 - S-539: RD-1041
 - S-540: RD-1075
-- S-541: RD-449
 - S-542: RD-1414
 - S-543: RD-449
 - S-544: RD-1414
@@ -2603,3 +2592,4 @@
 - S-682: RD-1359
 - S-683: RD-1355
 - S-684: RD-1999
+- S-685: RD-2070

@@ -4769,34 +4769,6 @@
       "t": "なし",
       "p": []
     },
-    "S-348": {
-      "t": "なし",
-      "p": []
-    },
-    "S-349": {
-      "t": "なし",
-      "p": []
-    },
-    "S-350": {
-      "t": "なし",
-      "p": []
-    },
-    "S-351": {
-      "t": "なし",
-      "p": []
-    },
-    "S-352": {
-      "t": "なし",
-      "p": []
-    },
-    "S-353": {
-      "t": "なし",
-      "p": []
-    },
-    "S-354": {
-      "t": "なし",
-      "p": []
-    },
     "S-355": {
       "t": "なし",
       "p": []
@@ -5471,10 +5443,6 @@
     },
     "S-540": {
       "t": "要らない",
-      "p": []
-    },
-    "S-541": {
-      "t": "なし",
       "p": []
     },
     "S-542": {
@@ -6463,6 +6431,10 @@
       "p": []
     },
     "S-684": {
+      "t": "なし",
+      "p": []
+    },
+    "S-685": {
       "t": "なし",
       "p": []
     }
@@ -57683,34 +57655,6 @@
       "c": "③つなぎ先",
       "s": "確か"
     },
-    "S-348": {
-      "c": "④土台",
-      "s": "見込み"
-    },
-    "S-349": {
-      "c": "④土台",
-      "s": "見込み"
-    },
-    "S-350": {
-      "c": "④土台",
-      "s": "見込み"
-    },
-    "S-351": {
-      "c": "④土台",
-      "s": "見込み"
-    },
-    "S-352": {
-      "c": "④土台",
-      "s": "見込み"
-    },
-    "S-353": {
-      "c": "④土台",
-      "s": "見込み"
-    },
-    "S-354": {
-      "c": "④土台",
-      "s": "見込み"
-    },
     "S-355": {
       "c": "④土台",
       "s": "見込み"
@@ -58544,10 +58488,6 @@
       "c": "④土台",
       "s": "見込み"
     },
-    "S-541": {
-      "c": "④土台",
-      "s": "見込み"
-    },
     "S-542": {
       "c": "④土台",
       "s": "見込み"
@@ -58831,6 +58771,10 @@
     "S-684": {
       "c": "③つなぎ先",
       "s": "確か"
+    },
+    "S-685": {
+      "c": "④土台",
+      "s": "見込み"
     }
   },
   "GPID": {
@@ -64893,7 +64837,7 @@
       "kind": "未分類",
       "default": "\"\"",
       "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/render-deploy-provider.ts:15",
+      "reader": "cli/src/backends/fly.ts:326",
       "parent": null
     },
     {
@@ -64997,98 +64941,7 @@
       "kind": "未分類",
       "default": "\"\"",
       "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:63",
-      "parent": null
-    },
-    {
-      "id": "S-348",
-      "name": "env:RENDER_APP_REGION",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "未分類",
-      "default": "RENDER_REGION の値（それも無ければ \"oregon\"）",
-      "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:68",
-      "parent": null
-    },
-    {
-      "id": "S-349",
-      "name": "env:RENDER_DEPLOY_BRANCH",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "未分類",
-      "default": "読み口の行に無し",
-      "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:37",
-      "parent": null
-    },
-    {
-      "id": "S-350",
-      "name": "env:RENDER_DEPLOY_REPO",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "未分類",
-      "default": "読み口の行に無し",
-      "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:35",
-      "parent": null
-    },
-    {
-      "id": "S-351",
-      "name": "env:RENDER_ENVIRONMENT_ID",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "未分類",
-      "default": "読み口の行に無し",
-      "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:54",
-      "parent": null
-    },
-    {
-      "id": "S-352",
-      "name": "env:RENDER_MINIO_SERVICE_ID",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "未分類",
-      "default": "\"\"",
-      "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:39",
-      "parent": null
-    },
-    {
-      "id": "S-353",
-      "name": "env:RENDER_PROJECT_ID",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "未分類",
-      "default": "\"\"",
-      "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:49",
-      "parent": null
-    },
-    {
-      "id": "S-354",
-      "name": "env:RENDER_REGION",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "未分類",
-      "default": "\"oregon\"",
-      "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:20",
+      "reader": "src/deploy/deploy-settings.ts:24",
       "parent": null
     },
     {
@@ -65101,7 +64954,7 @@
       "kind": "未分類",
       "default": "\"\"",
       "effect": "未記入（層の目録だけに在る）",
-      "reader": "src/deploy/deploy-settings.ts:64",
+      "reader": "src/deploy/deploy-settings.ts:25",
       "parent": null
     },
     {
@@ -67289,19 +67142,6 @@
       "parent": null
     },
     {
-      "id": "S-541",
-      "name": "qm-config:render.appRegion",
-      "place": "設定 file",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（qm.config.jsonc を直して qm deploy）",
-      "kind": "配備の契約",
-      "default": "無し",
-      "effect": "Render に配備するときの設定の appRegion",
-      "reader": "cli/src/config.ts:93",
-      "parent": null
-    },
-    {
       "id": "S-542",
       "name": "qm-config:render.corePlan",
       "place": "設定 file",
@@ -69090,6 +68930,19 @@
       "effect": "モデルの中継に付ける名。費用を払う所として、モデルを選ぶ一覧と AI への知らせに出る",
       "reader": "src/config.ts:415",
       "parent": null
+    },
+    {
+      "id": "S-685",
+      "name": "env:RENDER_SANDBOX_GROUP_ID",
+      "place": "環境",
+      "scope": "配備全体",
+      "who": "運用者",
+      "entry": "無し（env を直して立て直す。Render に配備するときは qm up が作った group の id を渡す）",
+      "kind": "connect",
+      "default": "無し（作業場の既定の group を使う）",
+      "effect": "Render の作業場を置く sandbox group の id。sbg- で始まらない値は起動で断る",
+      "reader": "src/sandbox/sandbox-settings.ts:206",
+      "parent": null
     }
   ],
   "OV": [
@@ -69258,48 +69111,12 @@
       "source": "setting-rows.txt"
     },
     {
-      "names": ["env:RENDER_APP_REGION", "qm-config:render.appRegion"],
-      "rows": ["S-348", "S-541"],
-      "places": ["環境", "設定 file"],
-      "order": "設定 file から作る",
-      "how": "qm.config の render.* から cli が env RENDER_* を作り、core の配備の設定が env を読む",
-      "at": ["cli/src/render-services.ts:139", "src/deploy/deploy-settings.ts:37"],
-      "source": "setting-rows.txt"
-    },
-    {
-      "names": ["env:RENDER_DEPLOY_BRANCH", "qm-config:render.source.branch"],
-      "rows": ["S-349", "S-548"],
-      "places": ["環境", "設定 file"],
-      "order": "設定 file から作る",
-      "how": "qm.config の render.* から cli が env RENDER_* を作り、core の配備の設定が env を読む",
-      "at": ["cli/src/render-services.ts:139", "src/deploy/deploy-settings.ts:37"],
-      "source": "setting-rows.txt"
-    },
-    {
-      "names": ["env:RENDER_DEPLOY_REPO", "qm-config:render.source.repo"],
-      "rows": ["S-350", "S-549"],
-      "places": ["環境", "設定 file"],
-      "order": "設定 file から作る",
-      "how": "qm.config の render.* から cli が env RENDER_* を作り、core の配備の設定が env を読む",
-      "at": ["cli/src/render-services.ts:139", "src/deploy/deploy-settings.ts:37"],
-      "source": "setting-rows.txt"
-    },
-    {
-      "names": ["env:RENDER_REGION", "qm-config:render.region"],
-      "rows": ["S-354", "S-545"],
-      "places": ["環境", "設定 file"],
-      "order": "設定 file から作る",
-      "how": "qm.config の render.* から cli が env RENDER_* を作り、core の配備の設定が env を読む",
-      "at": ["cli/src/render-services.ts:139", "src/deploy/deploy-settings.ts:37"],
-      "source": "setting-rows.txt"
-    },
-    {
       "names": ["env:RENDER_WORKSPACE_ID", "qm-config:render.workspaceId"],
       "rows": ["S-355", "S-553"],
       "places": ["環境", "設定 file"],
       "order": "設定 file から作る",
       "how": "qm.config の render.* から cli が env RENDER_* を作り、core の配備の設定が env を読む",
-      "at": ["cli/src/render-services.ts:139", "src/deploy/deploy-settings.ts:37"],
+      "at": ["cli/src/render-services.ts:72", "src/deploy/deploy-settings.ts:25"],
       "source": "setting-rows.txt"
     },
     {
@@ -75011,17 +74828,7 @@
       "uses": ["作業場", "公開アプリの置き場（render）"],
       "auth": ["鍵"],
       "who": ["配備"],
-      "settings": [
-        "env:RENDER_API_KEY",
-        "env:RENDER_APP_REGION",
-        "env:RENDER_DEPLOY_BRANCH",
-        "env:RENDER_DEPLOY_REPO",
-        "env:RENDER_ENVIRONMENT_ID",
-        "env:RENDER_MINIO_SERVICE_ID",
-        "env:RENDER_PROJECT_ID",
-        "env:RENDER_REGION",
-        "env:RENDER_WORKSPACE_ID"
-      ],
+      "settings": ["env:RENDER_API_KEY", "env:RENDER_SANDBOX_GROUP_ID", "env:RENDER_WORKSPACE_ID"],
       "links": [
         {
           "id": "A-083",
@@ -81504,26 +81311,6 @@
       "gap": []
     },
     {
-      "id": "render_app_storage",
-      "kind": "durable-map",
-      "ncol": 2,
-      "pk": ["id"],
-      "ms": [],
-      "shapes": ["StoredRenderAppStorage"],
-      "rels": [],
-      "skip": [],
-      "note": "",
-      "src": [
-        "?{render_app_storage}: [{id:string}], {json:json<StoredRenderAppStorage>!}",
-        "% ?{StoredRenderAppStorage}: {deploymentId:string!}, {accessKey:string!}, {secretKeyEnc:string!}, {enabled:bool!}  # src/deploy/render-app-storage.ts:10"
-      ],
-      "did": "D-133",
-      "parent": null,
-      "pg": [],
-      "dirs": [],
-      "gap": []
-    },
-    {
       "id": "render_deploy_bodies",
       "kind": "durable-map",
       "ncol": 2,
@@ -81535,7 +81322,7 @@
       "note": "",
       "src": [
         "?{render_deploy_bodies}: [{id:string}], {json:json<StoredRenderDeploy>!}",
-        "% ?{StoredRenderDeploy}: {deploymentId:string!}, {appRegion:string!}, {serviceId:string}, {environmentId:string}, {host:string}, {token:string!}, {liveVersion:double}, {suspended:bool!}, {pending:json}  # src/deploy/render-deploy-provider.ts:55"
+        "% ?{StoredRenderDeploy}: {deploymentId:string!}, {sandboxId:string}, {host:string}, {token:string!}, {liveVersion:double}, {suspended:bool!}, {runtime:json}  # src/deploy/render-deploy-provider.ts:70"
       ],
       "did": "D-134",
       "parent": null,
@@ -81555,7 +81342,7 @@
       "note": "",
       "src": [
         "?{render_deploy_credentials}: [{id:string}], {json:json<StoredRenderDeployCredential>!}",
-        "% ?{StoredRenderDeployCredential}: {principalId:string!}  # src/deploy/render-deploy-artifacts.ts:15"
+        "% ?{StoredRenderDeployCredential}: {principalId:string!}  # src/deploy/render-deploy-artifacts.ts:13"
       ],
       "did": "D-135",
       "parent": null,
@@ -82601,7 +82388,7 @@
       "shapes": ["StoredRenderBase"],
       "rels": [],
       "skip": [],
-      "note": "Render の作業場で image を設定したときだけ作られる。src/wiring.ts:894",
+      "note": "Render の作業場で image を設定したときだけ作られる。src/wiring.ts:1004",
       "src": [
         "?{render_sandbox_bases}: [{id:string}], {json:json<StoredRenderBase>!}",
         "% ?{StoredRenderBase}: {ref:string!}, {snapshot:json}, {readyAtMs:datetime(ms)}, {error:string}  # src/sandbox/render-base.ts:15"
@@ -82947,6 +82734,26 @@
       "note": "",
       "src": ["?{session_counts}: {sessions:bigint!}  # 主キーは tenant_id だけ"],
       "did": "D-201",
+      "parent": null,
+      "pg": [],
+      "dirs": [],
+      "gap": []
+    },
+    {
+      "id": "render_sandbox_namespace",
+      "kind": "durable-map",
+      "ncol": 2,
+      "pk": ["id"],
+      "ms": [],
+      "shapes": ["StoredRenderNamespace"],
+      "rels": [],
+      "skip": [],
+      "note": "Render の作業場で image を設定したときだけ作られる。src/wiring.ts:1004",
+      "src": [
+        "?{render_sandbox_namespace}: [{id:string}], {json:json<StoredRenderNamespace>!}",
+        "% ?{StoredRenderNamespace}: {id:string!}  # src/sandbox/render-sandbox.ts:88"
+      ],
+      "did": "D-202",
       "parent": null,
       "pg": [],
       "dirs": [],
@@ -85104,14 +84911,6 @@
       "x": false,
       "u": ""
     },
-    "render_app_storage": {
-      "o": ["A-088", "A-097"],
-      "m": [],
-      "c": 0,
-      "e": 0,
-      "x": false,
-      "u": ""
-    },
     "render_deploy_bodies": {
       "o": ["A-083", "A-085", "A-095", "A-221"],
       "m": [],
@@ -86110,6 +85909,14 @@
     },
     "file_edit_blobs": {
       "o": ["A-611"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": ""
+    },
+    "render_sandbox_namespace": {
+      "o": ["A-239"],
       "m": [],
       "c": 0,
       "e": 0,

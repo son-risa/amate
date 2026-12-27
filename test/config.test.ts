@@ -1242,25 +1242,11 @@ test("a subscription-only company ChatGPT deployment defaults pi to the plain Co
   assert.equal(configuredModel(base), undefined);
 });
 
-test("Render app region defaults to the core region and accepts a separate creation region", () => {
-  assert.equal(loadConfig({}).renderDeploy.appRegion, "oregon");
-  assert.equal(loadConfig({ RENDER_REGION: "ohio" }).renderDeploy.appRegion, "ohio");
-  const config = loadConfig({ RENDER_REGION: "oregon", RENDER_APP_REGION: " virginia " });
-  assert.equal(config.renderDeploy.region, "oregon");
-  assert.equal(config.renderDeploy.appRegion, "virginia");
-});
-
 test("DEPLOY_PROVIDER=render is refused at startup, because the deployment Git endpoint takes no Render runner token", () => {
   const env = {
     DEPLOY_PROVIDER: "render",
     RENDER_API_KEY: "rnd_key",
     RENDER_WORKSPACE_ID: "tea-test",
-    RENDER_DEPLOY_REPO: "https://github.com/acme/qm.git",
-    RENDER_DEPLOY_BRANCH: "main",
-    RENDER_MINIO_SERVICE_ID: "srv-minio",
-    RENDER_PROJECT_ID: "prj-test",
-    RENDER_ENVIRONMENT_ID: "evm-test",
-    GIT_SHA: "a".repeat(40),
   };
   for (const provider of ["render", " render "])
     assert.throws(() => loadConfig({ ...env, DEPLOY_PROVIDER: provider }), /DEPLOY_PROVIDER=render is not supported/);
@@ -1291,6 +1277,15 @@ test("The Render sandbox backend needs a tagged, digest-pinned RENDER_SANDBOX_IM
   };
   assert.throws(() => loadConfig(env), /SANDBOX_BACKEND=render requires RENDER_SANDBOX_IMAGE/);
   assert.equal(loadConfig({ ...env, RENDER_SANDBOX_IMAGE: RENDER_IMAGE }).renderSandbox.image, RENDER_IMAGE);
+  assert.equal(
+    loadConfig({ ...env, RENDER_SANDBOX_IMAGE: RENDER_IMAGE, RENDER_SANDBOX_GROUP_ID: " sbg-acme " }).renderSandbox
+      .sandboxGroupId,
+    "sbg-acme",
+  );
+  assert.throws(
+    () => loadConfig({ ...env, RENDER_SANDBOX_IMAGE: RENDER_IMAGE, RENDER_SANDBOX_GROUP_ID: "bad-id" }),
+    /must be a sandbox group ID/,
+  );
   assert.throws(
     () => loadConfig({ ...env, RENDER_SANDBOX_IMAGE: RENDER_IMAGE.replace(/:[0-9a-f]{40}@/, "@") }),
     /must be <repository>:<tag>@sha256:<digest>/,

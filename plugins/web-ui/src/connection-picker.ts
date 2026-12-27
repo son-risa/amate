@@ -3,8 +3,11 @@ import { Search, ArrowUpRight, Check, RefreshCw } from "lucide";
 import { connectorLogo } from "./connector-logo";
 import { icon } from "./icons";
 import { t } from "./i18n.ts";
-import type { PickerState } from "./connection-preview";
 import { matchesTerms, searchTerms } from "./text-search";
+
+export interface PickerState {
+  query: string;
+}
 
 export interface ConnectionService {
   id: string;

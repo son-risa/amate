@@ -1523,15 +1523,12 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Approved always": "常に承認",
   "Approved for this session": "この会話の間は許可済み",
   "Approved once": "今回のみ承認",
-  "Approve connection": "接続を承認",
   "Authorize access · New tab": "アクセスを許可・新しいタブ",
   "Awaiting confirmation. Check the Loop before retrying.": "確認待ちです。やり直す前にループを確かめてください。",
   Back: "戻る",
-  "Back to QM": "QM に戻る",
   "Back to chats": "チャットに戻る",
   Book: "本",
   Bug: "バグ",
-  "Callback URL": "コールバック URL",
   "Channel IDs": "チャンネル ID",
   "Channels: {channels}": "チャンネル: {channels}",
   Chart: "グラフ",
@@ -1569,7 +1566,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Connect {service}": "{service} と接続",
   "Connected to Slack": "Slack に接続済み",
   "Connecting Slack": "Slack に接続中",
-  "Connection preview · No accounts are linked": "接続のプレビュー・アカウントは連携されていません",
   "Connection problem": "接続の問題",
   "Connection settings": "接続の設定",
   "Conversation not found": "会話が見つかりません",
@@ -1656,7 +1652,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Posting message": "メッセージを投稿中",
   "Preparing…": "準備中…",
   "Processing paused": "処理を一時停止中",
-  "Provider simulation · No account access": "プロバイダの模擬・アカウントには触れません",
   "Pursuing goal": "目標に取り組み中",
   "QM added to Slack": "QM を Slack に追加しました",
   "QM needs to be added to your company’s Slack workspace before you can link your account. Ask an administrator to finish setup.":
@@ -1684,7 +1679,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "JSON の本文をそのまま HMAC-SHA256 で署名し、その 16 進ダイジェストを X-Signature で送ってください。",
   "Signing secret — save it now; it is only shown once":
     "署名シークレット。表示されるのは 1 回だけなので、いま保存してください",
-  "Simulate provider error": "プロバイダのエラーを模擬",
   "Sites allowed to show this app inside their own page. Every frame between the app and the browser tab must be listed.":
     "自分のページの中にこのアプリを表示してよいサイトです。アプリとブラウザのタブの間にある枠はすべて書いてください。",
   "Slack authorization was cancelled. Your QM account has not been linked.":
@@ -1716,9 +1710,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "This conversation may have been deleted, or you may be signed into an account that doesn’t have access.":
     "この会話は削除されたか、アクセスできないアカウントでログインしている可能性があります。",
   "This email has no text body.": "このメールには本文がありません。",
-  "This preview has expired": "このプレビューは期限切れです",
-  "This stands in for the provider’s consent page. Choose an outcome to return to QM through the callback URL.":
-    "これはプロバイダの同意画面の代わりです。結果を選ぶと、コールバック URL を通って QM に戻ります。",
   "This token can manage other apps you own in the selected workspace. Your company owns the app QM creates.":
     "このトークンは、選んだワークスペースであなたが所有するほかのアプリも管理できます。QM が作るアプリは会社が所有します。",
   "Thought process": "考えの過程",

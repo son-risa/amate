@@ -27,7 +27,7 @@ function keysHandedToT(name: string, text: string): string[] {
 
 const TRANSLATED_CALLS: Record<string, number> = {
   "account-label.ts": 1,
-  "activity-presentation.ts": 76,
+  "activity-presentation.ts": 74,
   "ambient-policy.ts": 24,
   "app-chat.ts": 5,
   "app-pins.ts": 12,
@@ -98,7 +98,7 @@ const TRANSLATED_CALLS: Record<string, number> = {
   "model-picker.ts": 48,
   "notifications.ts": 7,
   "onboarding-slack.ts": 11,
-  "onboarding-welcome.ts": 63,
+  "onboarding-welcome.ts": 52,
   "paste-text.ts": 1,
   "people-results.ts": 4,
   "persona-slack.ts": 44,
@@ -118,7 +118,7 @@ const TRANSLATED_CALLS: Record<string, number> = {
   "session-share.ts": 20,
   "sessions.ts": 112,
   "settings.ts": 52,
-  "share-dialog.ts": 56,
+  "share-dialog.ts": 55,
   "shared-session.ts": 16,
   "shell-state.ts": 1,
   "shell.ts": 55,

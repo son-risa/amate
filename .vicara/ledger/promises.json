@@ -3750,8 +3750,8 @@
     "settings": ["S-270", "S-271", "S-272", "S-273", "S-598"]
   },
   "PRM-449": {
-    "name": "the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 38 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields",
-    "ja": "CLI は、配備設定の 38 の欄のそれぞれと、その検査の各条件について、型や範囲の外の欄を持つ qm.config.jsonc を、その欄を名指して断り、その欄の別の妥当な値は受け入れ、これらの欄のほかは名指さない",
+    "name": "the CLI refuses a qm.config.jsonc whose field is outside its type or range, naming that field, for each of 37 fields of the deployment config and each condition of its check; accepts another valid value for it; and names no other of these fields",
+    "ja": "CLI は、配備設定の 37 の欄のそれぞれと、その検査の各条件について、型や範囲の外の欄を持つ qm.config.jsonc を、その欄を名指して断り、その欄の別の妥当な値は受け入れ、これらの欄のほかは名指さない",
     "requirement": "REQ-214",
     "origin": "amate",
     "state": "current",
@@ -3779,7 +3779,6 @@
       "S-519",
       "S-526",
       "S-538",
-      "S-541",
       "S-543",
       "S-545",
       "S-548",
@@ -7058,8 +7057,8 @@
     "settings": ["S-525"]
   },
   "PRM-1075": {
-    "name": "For a deployment scaffolded with source `{ repo: \"https://github.com/acme/qm\", branch: \"main\" }`, `renderServiceEnv` for `core` sets `RENDER_DEPLOY_REPO` to `config.render.source.repo`, `RENDER_DEPLOY_BRANCH` to that source's branch `\"main\"`, and, with `appRegion` `undefined`, `RENDER_APP_REGION` to `config.render.region`. On the same scaffold, whose `render.region` is `\"oregon\"`, with `appRegion` `\"oregon\"`, `\"ohio\"`, `\"virginia\"`, `\"frankfurt\"`, or `\"singapore\"`, it sets `RENDER_APP_REGION` to that value and `RENDER_REGION` to `\"oregon\"`, and gives `reports` no `RENDER_APP_REGION`. `loadConfigAt` throws `/render.appRegion must be a Render region/` for `\"us-east-1\"`, `\"Virginia\"`, `\"\"`, `null`, `3`, and `{}`. After `up` on a deployment whose `config.render.source` is set to `{ repo: \"https://github.com/acme/qm\", branch: \"render-test\" }`, `srv-acme-core` has `RENDER_DEPLOY_REPO` `\"https://github.com/acme/qm\"` and `RENDER_DEPLOY_BRANCH` `\"render-test\"`. On a deployment of that scaffold, whose `render.region` is `\"oregon\"`, after `up`, then setting `config.render.appRegion` to `\"virginia\"` and `up` again, `srv-acme-core` has `RENDER_APP_REGION` `\"virginia\"` and `RENDER_REGION` `\"oregon\"`.",
-    "ja": "source `{ repo: \"https://github.com/acme/qm\", branch: \"main\" }` で作った配備では、`core` の `renderServiceEnv` は、`RENDER_DEPLOY_REPO` を `config.render.source.repo`、`RENDER_DEPLOY_BRANCH` をその source の branch `\"main\"` にする。`appRegion` が `undefined` のときは、`RENDER_APP_REGION` を `config.render.region` にする。同じ配備（`render.region` は `\"oregon\"`）で `appRegion` が `\"oregon\"`、`\"ohio\"`、`\"virginia\"`、`\"frankfurt\"`、`\"singapore\"` のときは、`RENDER_APP_REGION` をその値、`RENDER_REGION` を `\"oregon\"` にし、`reports` には `RENDER_APP_REGION` を渡さない。`loadConfigAt` は、`\"us-east-1\"`、`\"Virginia\"`、`\"\"`、`null`、`3`、`{}` を `/render.appRegion must be a Render region/` で断る。`config.render.source` を `{ repo: \"https://github.com/acme/qm\", branch: \"render-test\" }` にした配備で `up` した後、`srv-acme-core` は `RENDER_DEPLOY_REPO` が `\"https://github.com/acme/qm\"`、`RENDER_DEPLOY_BRANCH` が `\"render-test\"` になる。その雛形の `render.region` が `\"oregon\"` の配備で、`up` の後に `config.render.appRegion` を `\"virginia\"` にしてもう一度 `up` すると、`srv-acme-core` は `RENDER_APP_REGION` が `\"virginia\"`、`RENDER_REGION` が `\"oregon\"` になる。",
+    "name": "After qm up on Render, core and MinIO are both built from the repository render.source names, core from its branch and with automatic deploys off. core uses `deploy/core/Dockerfile` and MinIO `deploy/render-minio/Dockerfile`. The settings the CLI makes for core carry the workspace id of the deployment config. A qm.config.jsonc that holds `render.appRegion` is refused as an unknown field. Render itself is replaced in the test",
+    "ja": "Render で qm up した後、本体と MinIO はどちらも render.source が示すリポジトリから作られる。本体は、その branch から、自動の配備を切った形で作られる。本体は `deploy/core/Dockerfile`、MinIO は `deploy/render-minio/Dockerfile` を使う。CLI が本体のために作る設定には、配備設定の作業場の id が入る。`render.appRegion` を持つ qm.config.jsonc は、知らない欄として断る。試験では Render そのものは置き換えている",
     "requirement": "REQ-153",
     "origin": "upstream",
     "state": "current",
@@ -9464,29 +9463,29 @@
     "settings": ["S-163", "S-178", "S-321"]
   },
   "PRM-1407": {
-    "name": "With `DEPLOY_PROVIDER=render`, `deploySettings` holds the source from `RENDER_DEPLOY_REPO`, `RENDER_DEPLOY_BRANCH` and `GIT_SHA`, the project from `RENDER_PROJECT_ID`, the environment from `RENDER_ENVIRONMENT_ID` and the MinIO service from `RENDER_MINIO_SERVICE_ID`, and throws naming the setting when one of these five `RENDER_` settings is missing or malformed.",
-    "ja": "`DEPLOY_PROVIDER=render` のとき、`deploySettings` は、`RENDER_DEPLOY_REPO`・`RENDER_DEPLOY_BRANCH`・`GIT_SHA` をソースに、`RENDER_PROJECT_ID` をプロジェクトに、`RENDER_ENVIRONMENT_ID` を環境に、`RENDER_MINIO_SERVICE_ID` を MinIO のサービスに入れ、この 5 つの `RENDER_` の設定のどれかが無いか形が崩れていると、その設定を名指して断る。",
+    "name": "With `DEPLOY_PROVIDER=render`, `deploySettings` holds `RENDER_API_KEY` and `RENDER_WORKSPACE_ID` without the spaces around them, and throws naming the setting when one of the two is missing or blank.",
+    "ja": "`DEPLOY_PROVIDER=render` のとき、`deploySettings` は、前後の空白を除いた `RENDER_API_KEY` と `RENDER_WORKSPACE_ID` を持ち、この 2 つのどちらかが無いか空白だけのときは、その設定を名指して断る。",
     "requirement": "REQ-209",
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": ["S-349", "S-350", "S-351", "S-352", "S-353"]
+    "settings": ["S-347", "S-355"]
   },
   "PRM-1408": {
     "name": "`loadConfig` sets the Render region to `RENDER_REGION`, and the region for published apps to the trimmed `RENDER_APP_REGION`, or to the Render region when that is unset, which is `oregon` when neither is set.",
     "ja": "`loadConfig` は、Render の地域を `RENDER_REGION` にする。公開したアプリの地域は、前後の空白を除いた `RENDER_APP_REGION`、入っていなければ Render の地域にし、どちらも無ければ `oregon` にする。",
     "requirement": "REQ-209",
     "origin": "amate",
-    "state": "current",
+    "state": "retired",
     "operations": [],
-    "settings": ["S-348", "S-354"]
+    "settings": []
   },
   "PRM-1409": {
     "name": "When Render publishing creates the service of a published app, the environment variables of the creation request are exactly `QM_DEPLOYMENT_ID` set to that app's id.",
     "ja": "Render での公開が、公開するアプリのサービスを作るとき、作る要求に載せる環境変数は、そのアプリの id を入れた `QM_DEPLOYMENT_ID` だけである。",
     "requirement": "REQ-26",
     "origin": "upstream",
-    "state": "current",
+    "state": "retired",
     "operations": [],
     "settings": ["S-336"]
   },
@@ -11364,7 +11363,7 @@
     "ja": "Render では、配備のプロジェクトのどの環境であっても、公開アプリが動いているあいだは、qm down は --purge の有無にかかわらず断られ、何も変えない。休止中の公開アプリが妨げるのは --purge だけ",
     "requirement": "REQ-153",
     "origin": "upstream",
-    "state": "current",
+    "state": "retired",
     "operations": [],
     "settings": []
   },
@@ -15455,5 +15454,14 @@
     "state": "current",
     "operations": ["A-266"],
     "settings": []
+  },
+  "PRM-2070": {
+    "name": "With SANDBOX_BACKEND render, loadConfig takes the sandbox group from RENDER_SANDBOX_GROUP_ID without the spaces around it, and refuses an id that does not start with sbg-",
+    "ja": "SANDBOX_BACKEND が render のとき、loadConfig は、前後の空白を除いた RENDER_SANDBOX_GROUP_ID を sandbox の group にし、sbg- で始まらない id は断る",
+    "requirement": "REQ-138",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-685"]
   }
 }
