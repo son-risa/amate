@@ -2,15 +2,19 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
+import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
+import { SECURITY_FLAGGED } from "../src/audit/audit-log.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { orgScope } from "../src/config.ts";
+import { createDeployStore } from "../src/deploy/deploy-store.ts";
 import { personalScope, scopeId, type ScopeId } from "../src/types.ts";
-import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
+import { browserSessionCookie, browserSessionDeps, signedPortalHeaders } from "./support/browser-session.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
+import { testDeployBackings } from "./support/test-database.ts";
 import { testTenant } from "./support/test-tenant.ts";
 
 type Json = Record<string, any>;
@@ -23,9 +27,8 @@ const BOB = personalScope("bob");
 const ROOM = scopeId("channel", "C1");
 const ROOM_REFUSAL = /reads or changes a person's private things — ask the agent in a DM/;
 
-const built = stopAtEnd(
-  buildApp(testConfig({ signingSecret: SECRET, capabilitySecret: CAPABILITY_SECRET, publicWebUrl: PORTAL })),
-);
+const config = testConfig({ signingSecret: SECRET, capabilitySecret: CAPABILITY_SECRET, publicWebUrl: PORTAL });
+const built = stopAtEnd(buildApp(config));
 const server = createServer(built.app, {
   ...testCore(built),
   ...browserSessionDeps,
@@ -63,6 +66,12 @@ async function read(path: string, headers: Record<string, string>) {
 }
 const as = (person: string, path: string) => read(`/api/admin${path}`, { cookie: browserSessionCookie(person) });
 
+const signed = (person: string, path: string) =>
+  read(`/v1/admin${path}`, {
+    ...signedPortalHeaders(SECRET, `/v1/admin${path}`),
+    [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
+  });
+
 async function agentIn(scope: ScopeId, path: string) {
   const token = await mintCapabilityToken(
     {
@@ -79,14 +88,14 @@ async function agentIn(scope: ScopeId, path: string) {
   return read(`/v1/admin${path}`, { "x-agent-capability": token });
 }
 
-async function given(path: string): Promise<Json> {
-  const answer = await as("admin-alice", path);
+async function given(path: string, via = as): Promise<Json> {
+  const answer = await via("admin-alice", path);
   assert.equal(answer.status, 200, answer.text);
   return answer.json;
 }
 
-async function closedTo(path: string, content: string) {
-  const outsider = await as("mallory", path);
+async function closedTo(path: string, content: string, via = as) {
+  const outsider = await via("mallory", path);
   assert.deepEqual([outsider.status, outsider.json.error], [403, "forbidden"], outsider.text);
   assert.ok(!outsider.text.includes(content));
   const inDm = await agentIn(personalScope("admin-alice"), path);
@@ -269,4 +278,141 @@ test("an admin lists the skills of the person named, and a non-admin and the adm
   );
   assert.deepEqual(await readsOf("skills.read"), [`admin-alice skills ${BOB}`]);
   await closedTo(path, "bob-skill");
+});
+
+test("an admin reads why AMATE spoke or kept quiet in a channel, and a non-admin and the admin's agent in a channel do not", async () => {
+  for (const [container, reason] of [
+    ["C5", "the offer needs an answer"],
+    ["C6", "they only talk about lunch"],
+  ] as const)
+    await built.ambientJudgments!.record({ surface: "slack", container, decision: "act", reason, createdAt: 1000 });
+  const path = "/ambient-judgments?container=C5";
+  const { judgments, counts } = await given(path);
+  assert.deepEqual(
+    judgments.map((judgment: Json) => judgment.reason),
+    ["the offer needs an answer"],
+  );
+  assert.deepEqual(counts, { act: 1, ignore: 0, fastlane: 0 });
+  assert.deepEqual(await readsOf("ambient_judgments.read"), [`admin-alice C5 ${orgScope()}`]);
+  await closedTo(path, "the offer needs an answer");
+});
+
+test("an admin reads which emoji AMATE put on a channel's messages, and a non-admin and the admin's agent in a channel do not", async () => {
+  for (const [channel, message] of [
+    ["C8", "the offer is signed"],
+    ["C9", "soup today"],
+  ] as const)
+    await built.ackEmojiPicks!.record({
+      surface: "slack",
+      channel,
+      ts: "100.000100",
+      outcome: "picked",
+      picked: "tada",
+      message,
+      createdAt: 1000,
+    });
+  const path = "/ack-emoji-picks?container=C8";
+  const { picks, counts } = await given(path);
+  assert.deepEqual(
+    picks.map((pick: Json) => [pick.picked, pick.message]),
+    [["tada", "the offer is signed"]],
+  );
+  assert.deepEqual(counts, { picked: 1, declined: 0 });
+  assert.deepEqual(await readsOf("ack_emoji_picks.read"), [`admin-alice C8 ${orgScope()}`]);
+  await closedTo(path, "the offer is signed");
+});
+
+test("an admin lists the published apps of the person named, and a non-admin and the admin's agent in a channel do not", async () => {
+  const apps = createDeployStore(testDeployBackings({}, config.databaseUrl));
+  for (const person of ["bob", "mallory"])
+    await apps.create({
+      ownerScopeId: personalScope(person),
+      createdBy: person,
+      name: `${person}-budget`,
+      entrypoint: "node server.js",
+      snapshotDir: "/nowhere",
+    });
+  const path = `/apps?scope=${BOB}`;
+  const listed = await given(path);
+  assert.deepEqual(
+    listed.apps.map((app: Json) => [app.name, app.ownerScopeId]),
+    [["bob-budget", BOB]],
+  );
+  assert.deepEqual(await readsOf("apps.read"), [`admin-alice apps ${BOB}`]);
+  await closedTo(path, "bob-budget");
+});
+
+test("an admin reads which outside hosts the work of the person named reached or was refused, and a non-admin and the admin's agent in a channel do not", async () => {
+  for (const [person, host] of [
+    ["bob", "clinic.example.com"],
+    ["mallory", "bank.example.com"],
+  ] as const) {
+    built.egressAudit.record(testTenant, {
+      source: "proxy",
+      host,
+      allowed: false,
+      verdict: "host_denied",
+      scopeLabel: personalScope(person),
+    });
+    built.credentialUsage.record(testTenant, {
+      slug: `${person}-key`,
+      host: `api.${host}`,
+      status: "ok",
+      scopeLabel: personalScope(person),
+      principalId: person,
+    });
+  }
+  const path = `/egress?scope=${BOB}`;
+  const { records, denied } = await given(path);
+  assert.deepEqual(
+    records
+      .filter((row: Json) => row.host.endsWith("clinic.example.com") || row.host.endsWith("bank.example.com"))
+      .map((row: Json) => [row.host, row.status])
+      .sort(),
+    [
+      ["api.clinic.example.com", "ok"],
+      ["clinic.example.com", "host_denied"],
+    ],
+  );
+  assert.equal(denied, 1);
+  assert.deepEqual(await readsOf("egress.read"), [`admin-alice egress ${BOB}`]);
+  await closedTo(path, "clinic.example.com");
+});
+
+test("an admin reads the errors in the work of the person named, and a non-admin and the admin's agent in a channel do not", async () => {
+  for (const person of ["bob", "mallory"])
+    built.errors.record(testTenant, {
+      category: "turn",
+      code: "failed",
+      message: `the report of ${person} did not finish`,
+      scopeLabel: personalScope(person),
+    });
+  await built.errors.flush();
+  const path = `/errors?scope=${BOB}`;
+  const { errors, total } = await given(path);
+  assert.deepEqual([errors.map((error: Json) => error.message), total], [["the report of bob did not finish"], 1]);
+  assert.deepEqual(await readsOf("errors.read"), [`admin-alice errors ${BOB}`]);
+  await closedTo(path, "the report of bob did not finish");
+});
+
+test("an admin's signed request lists the messages stopped as unsafe, and a non-admin and the admin's agent in a channel do not", async () => {
+  for (const [action, detail] of [
+    [SECURITY_FLAGGED, "asked for a password"],
+    ["sign_in", "signed in with a passkey"],
+  ] as const)
+    built.auditLog.record(testTenant, {
+      at: 1000,
+      principalId: "bob",
+      action,
+      resource: "slack",
+      scopeLabel: BOB,
+      detail,
+    });
+  const path = "/security/flags";
+  const { flags } = await given(path, signed);
+  assert.deepEqual(flags, [
+    { at: 1000, principal: "bob", scope: BOB, surface: "slack", detail: "asked for a password" },
+  ]);
+  assert.deepEqual(await readsOf("security_posture.flags.read"), [`admin-alice security-flags ${orgScope()}`]);
+  await closedTo(path, "asked for a password", signed);
 });

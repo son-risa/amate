@@ -15770,5 +15770,104 @@
     "state": "current",
     "operations": ["A-005", "A-006"],
     "settings": []
+  },
+  "PRM-2102": {
+    "name": "From the web screen, an admin who names a channel reads why AMATE spoke there, and not why it spoke in another channel, with the count for that channel. The read leaves the admin and the channel in the audit record. mallory, who is not an admin, gets 403 forbidden. The admin's own agent gets the content when the admin asks in their DM with it, and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+    "ja": "管理者は画面から、チャンネルを指すと、AMATE がそこで話した理由を読め、ほかのチャンネルで話した理由は出ず、そのチャンネルの件数も見られる。読んだことは、管理者とチャンネルの名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-003"],
+    "settings": []
+  },
+  "PRM-2103": {
+    "name": "From the web screen, an admin who names a channel sees which emoji AMATE put on a message there, with the message, and not on one in another channel, with the count for that channel. The read leaves the admin and the channel in the audit record. mallory, who is not an admin, gets 403 forbidden. The admin's own agent gets the content when the admin asks in their DM with it, and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+    "ja": "管理者は画面から、チャンネルを指すと、AMATE がそこの発言に付けた絵文字を発言とともに見られ、ほかのチャンネルの分は出ず、そのチャンネルの件数も見られる。読んだことは、管理者とチャンネルの名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-001"],
+    "settings": []
+  },
+  "PRM-2104": {
+    "name": "From the web screen, an admin who names bob's scope gets bob's published app in the list, and not mallory's. The read leaves the admin and bob's scope in the audit record. mallory, who is not an admin, gets 403 forbidden. The admin's own agent gets the content when the admin asks in their DM with it, and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+    "ja": "管理者は画面から、bob の範囲を指すと、bob の公開アプリの載った一覧を受け取り、そこに mallory の公開アプリは載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-098"],
+    "settings": []
+  },
+  "PRM-2105": {
+    "name": "From the web screen, an admin who names bob's scope sees the outside host that bob's work reached with a kept credential and the one it was refused, and not the hosts of mallory's work, with the count of refusals. The read leaves the admin and bob's scope in the audit record. mallory, who is not an admin, gets 403 forbidden. The admin's own agent gets the content when the admin asks in their DM with it, and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+    "ja": "管理者は画面から、bob の範囲を指すと、bob の仕事が、預けた鍵でつないだ外の相手と、つなぐのを断られた外の相手を見られ、mallory の仕事の相手は出ず、断られた件数も見られる。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-106"],
+    "settings": []
+  },
+  "PRM-2106": {
+    "name": "From the web screen, an admin who names bob's scope reads the error in bob's work, and not the one in mallory's. The read leaves the admin and bob's scope in the audit record. mallory, who is not an admin, gets 403 forbidden. The admin's own agent gets the content when the admin asks in their DM with it, and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+    "ja": "管理者は画面から、bob の範囲を指すと、bob の仕事で起きた誤りを読め、mallory の仕事の誤りは出ない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-111"],
+    "settings": []
+  },
+  "PRM-2107": {
+    "name": "A signed request that carries an admin's sign-in lists a message stopped as unsafe with the reason, and leaves a sign-in out of the list. The read leaves the admin in the audit record. mallory, who is not an admin, gets 403 forbidden. The admin's own agent gets the content when the admin asks in their DM with it, and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+    "ja": "管理者のサインインの印を持つ署名した求めは、危ないとして止めた発言を理由とともに一覧で返し、サインインの記録は一覧に入れない。読んだことは、管理者の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-247"],
+    "settings": []
+  },
+  "PRM-2108": {
+    "name": "From the web screen, an admin sets how far carol's first-time guide is. The change leaves the admin, carol and the new state in the audit record. mallory, who is not an admin, gets 403 forbidden and the guide stays as it was. The admin's own agent sets it when the admin asks in their DM with it, and gets 403 forbidden, with the advice to ask in a DM, and changes nothing when asked in a channel that is not Open",
+    "ja": "管理者は画面から、carol の初めの案内がどこまで進んだかを変えられる。変えたことは、管理者・carol・新しい状態の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になり、案内は元のまま残る。管理者本人の AI は、管理者との DM で頼まれると変えられ、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になり、何も変えない",
+    "requirement": "REQ-130",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-357"],
+    "settings": []
+  },
+  "PRM-2109": {
+    "name": "From the web screen, alice renames their own chat, pins it, gives it a color and archives it; mallory, who is not in alice's chat, gets 404 not_found",
+    "ja": "alice は画面から、自分の会話の題を変え、ピン留めし、色を付け、アーカイブでき、alice の会話にいない mallory は 404 not_found になる",
+    "requirement": "REQ-77",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-466"],
+    "settings": []
+  },
+  "PRM-2110": {
+    "name": "From the web screen, alice asks AMATE to name their own chat again, and the name they typed gives way to one made from the chat, which the answer gives; mallory, who is not in alice's chat, gets 404 not_found",
+    "ja": "alice は画面から、自分の会話の題を付け直すよう AMATE に頼め、自分で付けた題は、会話から作った題に替わり、答えはその題を返す。alice の会話にいない mallory は 404 not_found になる",
+    "requirement": "REQ-77",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-271"],
+    "settings": []
+  },
+  "PRM-2111": {
+    "name": "From the web screen, alice clears their own main chat, and what was said before leaves the screen. mallory, who is not in alice's chat, gets 404 not_found and the chat stays as it was. A clear of another chat of alice's gives 404 not_found and that chat stays as it was",
+    "ja": "alice は画面から、AMATE との主な会話を片付けられ、それより前の発言は画面から外れる。alice の会話にいない mallory は 404 not_found になり、会話は元のまま残る。alice のほかの会話を片付ける求めは 404 not_found になり、その会話は元のまま残る",
+    "requirement": "REQ-429",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-632"],
+    "settings": []
+  },
+  "PRM-2112": {
+    "name": "From the web screen, alice opens their own playground and gets the HTML as it was made. It can be shown inside AMATE's own pages, and it comes with a policy that lets its script run but gives it neither AMATE's origin nor a network connection",
+    "ja": "alice は画面から、自分のプレイグラウンドを開け、作ったままの HTML を受け取る。AMATE の画面の中に表示でき、スクリプトは動くが、AMATE と同じ出どころとしては扱われず、ネットワークにもつなげない決まりが付く",
+    "requirement": "REQ-46",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-511"],
+    "settings": []
   }
 }

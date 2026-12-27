@@ -10,10 +10,10 @@ import { deriveConnectorKey } from "../src/connectors/connector-client-store.ts"
 import { putBinding, putBrain } from "../src/memory/registry.ts";
 import { detectOnboardingStatus } from "../src/onboarding/onboarding.ts";
 import { orgScope } from "../src/config.ts";
-import { personalScope } from "../src/types.ts";
+import { personalScope, scopeId } from "../src/types.ts";
 import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
-import { seedMembers, testMember } from "./support/directory-fixtures.ts";
+import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
@@ -81,6 +81,11 @@ before(async () => {
     built.app,
     ["admin-alice", "mallory", "bob", "carol", "dana@example.com"].map((person) => testMember(person)),
   );
+  await seedChannels(
+    built.app,
+    [{ channelId: "C1", name: "launch", isPrivate: true }],
+    [channelPair("C1", "admin-alice")],
+  );
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -110,8 +115,13 @@ const as = (person: string) => (method: string, path: string, body?: unknown) =>
 const admin = as("admin-alice");
 const mallory = as("mallory");
 
-async function agentOf(person: string, method: string, path: string, body?: unknown): Promise<Answer> {
-  const scope = personalScope(person);
+async function agentOf(
+  person: string,
+  method: string,
+  path: string,
+  body?: unknown,
+  scope = personalScope(person),
+): Promise<Answer> {
   const token = await mintCapabilityToken(
     {
       actorId: person,
@@ -187,6 +197,27 @@ test("an admin returns a person to brand new from the web screen, and a non-admi
   assert.deepEqual(await state(), [1, "completed"]);
   answered(await admin("POST", "/users/bob/reset"), 200);
   assert.deepEqual(await state(), [0, "not_started"]);
+});
+
+test("an admin and the admin's agent in a DM set how far a person's first-time guide is, and a non-admin and that agent in a channel do not", async () => {
+  const path = "/users/carol/onboarding";
+  const state = async () => detectOnboardingStatus(await built.memory.read(personalScope("carol")));
+  const byAgent = (status: string, scope?: ReturnType<typeof personalScope>) =>
+    agentOf("admin-alice", "PUT", `/v1/admin${path}`, { status }, scope);
+  answered(await mallory("PUT", path, { status: "completed" }), 403, "forbidden");
+  assert.equal(await state(), "not_started");
+  answered(await admin("PUT", path, { status: "completed" }), 200);
+  assert.equal(await state(), "completed");
+  const inRoom = await byAgent("dismissed", scopeId("channel", "C1"));
+  answered(inRoom, 403, "forbidden");
+  assert.match(inRoom.json.message, /ask the agent in a DM/);
+  assert.equal(await state(), "completed");
+  answered(await byAgent("dismissed"), 200);
+  assert.equal(await state(), "dismissed");
+  assert.deepEqual(
+    (await recorded("user.onboarding.set")).filter((row) => row.includes(" carol/")),
+    ["admin-alice carol/completed", "admin-alice carol/dismissed"],
+  );
 });
 
 test("an admin invites a teammate from the web screen, and neither a non-admin nor the admin's agent does", async () => {

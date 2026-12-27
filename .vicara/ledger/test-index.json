@@ -11,26 +11,13 @@
       "A-157": "GET /v1/loops/inbox",
       "A-164": "GET /v1/loops/:id/items",
       "A-166": "GET /v1/loops/:id/items/:itemId",
-      "A-001": "GET /v1/admin/ack-emoji-picks",
-      "A-003": "GET /v1/admin/ambient-judgments",
-      "A-098": "GET /v1/admin/apps",
-      "A-106": "GET /v1/admin/egress",
-      "A-111": "GET /v1/admin/errors",
-      "A-247": "GET /v1/admin/security/flags",
-      "A-510": "GET /v1/files/by-name/content",
-      "A-511": "GET /v1/playgrounds/:id",
       "A-587": "GET /v1/web/meeting-calendar",
       "A-595": "GET /v1/web/meeting-agenda"
     },
     "next_changing_others_things_and_outside_events": {
       "A-175": "DELETE /v1/loops/:id",
-      "A-466": "POST /v1/sessions/:id",
-      "A-632": "POST /v1/sessions/:id/clear",
-      "A-271": "POST /v1/sessions/:id/title",
       "A-630": "POST /v1/gmail/push",
-      "A-611": "PUT /v1/files/:id/content",
-      "A-592": "PUT /v1/web/meetings/:id/notes",
-      "A-357": "PUT /v1/admin/users/:principalId/onboarding"
+      "A-592": "PUT /v1/web/meetings/:id/notes"
     },
     "later": {
       "A-009": "POST /v1/auth-audit",

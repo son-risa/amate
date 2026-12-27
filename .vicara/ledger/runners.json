@@ -4826,7 +4826,7 @@
     "cwd": ".",
     "env": {
       "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=\"playground source is plain text and non-HTML artifacts are refused\" --test-name-pattern=\"sandbox markdown download resolves the newest authorized file-library item by name\" --test-name-pattern=\"sandbox markdown download stays unavailable when no visible file matches\" --test-name-pattern=\"a playground of a file the viewer cannot see answers not found\" --test-name-pattern=\"a text file is saved in place only from the version that was opened\""
+      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=\"playground content is same-origin frameable but isolated from network and parent origin\" --test-name-pattern=\"playground source is plain text and non-HTML artifacts are refused\" --test-name-pattern=\"sandbox markdown download resolves the newest authorized file-library item by name\" --test-name-pattern=\"sandbox markdown download stays unavailable when no visible file matches\" --test-name-pattern=\"a playground of a file the viewer cannot see answers not found\" --test-name-pattern=\"a text file is saved in place only from the version that was opened\""
     },
     "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
     "check_line": "^ *(ok|not ok) \\d+ - ",
