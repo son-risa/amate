@@ -19350,5 +19350,16 @@
     "name": "partially overlapping credentials are masked through the end of the last match",
     "runner": "core:secret-masking",
     "promises": ["PRM-2069"]
+  },
+  "TST-4659": {
+    "file": "test/memorable-provider.test.ts",
+    "runner": "core:memorable-provider",
+    "promises": ["PRM-2071"]
+  },
+  "TST-4660": {
+    "file": "test/memorable-provider.test.ts",
+    "name": "a key in base64 after a line break leaves nested tool input whole and is not relayed",
+    "runner": "core:memorable-provider",
+    "promises": ["PRM-2071"]
   }
 }

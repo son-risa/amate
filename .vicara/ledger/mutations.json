@@ -59008,5 +59008,41 @@
     "aim": "only the inner encoded value of a longer value is replaced",
     "why": "the rest of the longer key stays readable",
     "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "memorable-input-masked-as-json",
+    "file": "src/memory/memorable/provider.ts",
+    "find": "input: maskInput(call.input, mask),",
+    "replace": "input: JSON.parse(mask(JSON.stringify(call.input))),",
+    "expect_red": ["TST-4660"],
+    "runner": "core:memorable-provider",
+    "promise": "PRM-2071",
+    "aim": "tool input is masked as JSON text and read back",
+    "why": "a mark that takes the letter of an escaped line break makes the text unreadable, and nothing of the session is saved",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "memorable-input-list-unmasked",
+    "file": "src/memory/memorable/provider.ts",
+    "find": "return input.map((entry) => maskInput(entry, mask));",
+    "replace": "return input;",
+    "expect_red": ["TST-4660"],
+    "runner": "core:memorable-provider",
+    "promise": "PRM-2071",
+    "aim": "what is inside a list goes out as it is",
+    "why": "a key the tool was given reaches the outside service",
+    "by": "hand, 2026-12-27"
+  },
+  {
+    "id": "memorable-input-name-unmasked",
+    "file": "src/memory/memorable/provider.ts",
+    "find": "[mask(key), maskInput(value, mask)]",
+    "replace": "[key, maskInput(value, mask)]",
+    "expect_red": ["TST-4660"],
+    "runner": "core:memorable-provider",
+    "promise": "PRM-2071",
+    "aim": "the names of fields go out as they are",
+    "why": "a key used as a field name reaches the outside service",
+    "by": "hand, 2026-12-27"
   }
 ]

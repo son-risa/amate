@@ -15465,6 +15465,15 @@
     "operations": ["A-239"],
     "settings": []
   },
+  "PRM-2071": {
+    "name": "When a session is saved to a memorable memory service, a value to hide is replaced with a mark inside lists and objects of the tool input and in their field names, as written and in base64. The rest of the input keeps its shape, also where the base64 follows a line break. The test replaces the call to the service",
+    "ja": "回の記録を memorable の記憶サービスに保存するとき、伏せる値は、道具への入力の中の並びや入れ子の中でも、欄の名でも、そのままの形でも base64 の形でも印に置き換わる。入力の残りは、改行のすぐ後に base64 が続く所でも、形が変わらない。試験では、サービスへの呼び出しは置き換えている",
+    "requirement": "REQ-94",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-223"]
+  },
   "PRM-2065": {
     "name": "The copy that an external link to alice's own chat opens leaves out a reply marked hidden and a post whose delivery receipt is marked hidden, and keeps a post that was delivered and shown. alice makes the link with a signed-in cookie on the web UI's /api addresses, and the copy is opened with no person",
     "ja": "alice が自分の会話から作った外部向けのリンクで開く写しには、隠す印の付いた返事と、届けた記録に隠す印の付いた投稿は載らず、届けて見せた投稿は載る。リンクは、Web の画面の /api の番地にサインインの印を付けて作り、写しは、人を示さずに開く",

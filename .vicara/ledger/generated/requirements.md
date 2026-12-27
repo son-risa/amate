@@ -4849,6 +4849,9 @@
     - PRM-2069 伏せる値どうしが文の中で重なるとき、伏せ字は最後の値の終わりまでを置き換える。別の値の base64 を中に含む値は、そのままの形でも URL の形でも、まるごと置き換える。試験は、伏せ字の処理を直に呼ぶ（上流）—— 変異 2 本、升 GRD-5
       - 検査 TST-4656 `test/secret-masking.test.ts` `an encoded token inside a literal or URI-encoded credential cannot split its redaction`
       - 検査 TST-4657 `test/secret-masking.test.ts` `partially overlapping credentials are masked through the end of the last match`
+    - PRM-2071 回の記録を memorable の記憶サービスに保存するとき、伏せる値は、道具への入力の中の並びや入れ子の中でも、欄の名でも、そのままの形でも base64 の形でも印に置き換わる。入力の残りは、改行のすぐ後に base64 が続く所でも、形が変わらない。試験では、サービスへの呼び出しは置き換えている（AMATE）—— 変異 3 本、升 GRD-5
+      - 検査 TST-4659 `test/memorable-provider.test.ts`
+      - 検査 TST-4660 `test/memorable-provider.test.ts` `a key in base64 after a line break leaves nested tool input whole and is not relayed`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-97 本人の鍵（話している人のログイン）は、共有の作業場と使い捨ての作業場では使えず、命令に渡す鍵は、命令が動くと決まるまで使った印が付かない**（上流）
     - PRM-169 本人の鍵を頼んだ命令は、共有の作業場でも使い捨ての作業場でも断られて鍵を取り出す前に止まり、本人の鍵を入れるためにその回だけ作る作業場でだけ動く（上流、retired）—— 変異 0 本、升 GRD-5
