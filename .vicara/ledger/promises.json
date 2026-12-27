@@ -15464,5 +15464,23 @@
     "state": "current",
     "operations": ["A-239"],
     "settings": []
+  },
+  "PRM-2065": {
+    "name": "The copy that an external link to alice's own chat opens leaves out a reply marked hidden and a post whose delivery receipt is marked hidden, and keeps a post that was delivered and shown. alice makes the link with a signed-in cookie on the web UI's /api addresses, and the copy is opened with no person",
+    "ja": "alice が自分の会話から作った外部向けのリンクで開く写しには、隠す印の付いた返事と、届けた記録に隠す印の付いた投稿は載らず、届けて見せた投稿は載る。リンクは、Web の画面の /api の番地にサインインの印を付けて作り、写しは、人を示さずに開く",
+    "requirement": "REQ-78",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-266", "A-275"],
+    "settings": []
+  },
+  "PRM-2066": {
+    "name": "In the copy of a shared conversation, a post by AI appears when a receipt saved after it in the same turn says it was delivered. A receipt saved before it or one of another turn does not count, and a post saved with no turn does not appear",
+    "ja": "共有した会話の写しに AI の投稿が載るのは、同じ回の中で、投稿の後に保存された記録が、届いたと示すとき。投稿より前の記録と、別の回の記録は数えず、回の番号の無い投稿は載らない",
+    "requirement": "REQ-42",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-266"],
+    "settings": []
   }
 }

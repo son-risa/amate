@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 150（上流 65、AMATE 85）
+- L1 REQ-42 AI と会話する: 区分 15、約束 151（上流 66、AMATE 85）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 22（上流 5、AMATE 17）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
@@ -935,6 +935,8 @@
   - PRM-2041 OpenAI の鍵のある配備では、alice の声の会話は、alice 本人の名から作った識別の印を付けて OpenAI に開かれ、alice の名で監査の記録に残る。alice になり代わって見ている管理者は 404 voice_disabled になり、OpenAI には何も送られず、記録も残らない（AMATE）—— 変異 3 本
     - 検査 TST-4611 `test/outside-entrances.test.ts`
     - 検査 TST-4625 `test/outside-entrances.test.ts` `a live voice session is opened under a signed-in person's own name, and never for an administrator viewing as them`
+  - PRM-2066 共有した会話の写しに AI の投稿が載るのは、同じ回の中で、投稿の後に保存された記録が、届いたと示すとき。投稿より前の記録と、別の回の記録は数えず、回の番号の無い投稿は載らない（上流）—— 変異 3 本
+    - 検査 TST-4652 `test/session-sharing.test.ts` `only a later same-turn receipt consumes a shared post`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
@@ -3270,6 +3272,9 @@
     - PRM-2027 portal が署名した身元を求めるサーバーで、alice が自分だけの Web の会話から作った共有に、portal の署名を付けた GET を送ると、社内向けの共有の /v1/shared-sessions は、見る人を bob とした求めに、署名された身元が bob なら alice の最初の発言を返し、mallory なら 403 forbidden を返す。見る人も身元も無ければ 401 unauthorized になる。社内向けの印を /v1/public-shares で使うと 404 not_found になり、社外向けの印は、そこで見る人も身元も無しに alice の最初の発言を返す（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4610 `test/signed-in-actions.test.ts` `an internal link opens for the signed-in colleague it is opened as, and an external link opens without a person`
+    - PRM-2065 alice が自分の会話から作った外部向けのリンクで開く写しには、隠す印の付いた返事と、届けた記録に隠す印の付いた投稿は載らず、届けて見せた投稿は載る。リンクは、Web の画面の /api の番地にサインインの印を付けて作り、写しは、人を示さずに開く（AMATE）—— 変異 3 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4651 `test/signed-in-actions.test.ts` `a link to a chat leaves out hidden replies and posts and keeps the post that was shown`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-82 受信箱は、入った本人のものだけが開き、項目はそのループを扱える人にだけ見える**（上流）
     - PRM-133 受信箱の route は、ブラウザでサインインした本人の受信箱のループだけを開き、頼みの中に別の人の名乗り（principalId）があれば 403 で断り、別の人のループを選ぶ頼みは 403、別の人のループの同期の定期実行を作る頼みは 404 で断る（上流）—— 変異 1 本、升 GRD-1・GRD-2

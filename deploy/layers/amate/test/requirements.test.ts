@@ -290,6 +290,8 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "Upstream's own 48436a6e0, taken before the rest: the output of the masking test also carries the key in base64; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. The sync that reaches 48436a6e0 drops this",
   "test/secret-masking.test.ts":
     "Upstream's own 48436a6e0, taken before the rest, adds four tests. No upstream line changes. The sync that reaches 48436a6e0 drops this",
+  "test/session-sharing.test.ts":
+    "Upstream's own a96a2c203, taken before the rest: its new test, its hidden rows and the turn its rows carry; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. The check on a failed post that a96a2c203 moves to its new test stays in the old one too, until the sync that reaches a96a2c203",
   "test/deployment-live-smoke-routes.test.ts":
     "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's; each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES",
   "test/runtime-config-person-authority.test.ts":
@@ -587,6 +589,10 @@ const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> =
   "test/execute-scratch.test.ts": {
     '        return { stdout: `safe prefix ${secret} safe suffix`, stderr: "useful diagnostics", code: 0, timedOut: false };':
       "        return {",
+  },
+  "test/session-sharing.test.ts": {
+    '  return storedItem(item, { sessionId: "s1", seq, createdAt: seq });':
+      '  return storedItem(item, { sessionId: "s1", seq, createdAt: seq, turnId: "00000000-0000-4000-8000-000000000001" });',
   },
   "test/deployment-live-smoke-routes.test.ts": {
     '    assert.deepEqual(await refused.json(), { error: "deployment_smoke_superseded" });':

@@ -18956,7 +18956,8 @@
       "PRM-2024",
       "PRM-2025",
       "PRM-2026",
-      "PRM-2027"
+      "PRM-2027",
+      "PRM-2065"
     ]
   },
   "TST-4597": {
@@ -19307,6 +19308,18 @@
     "name": "a built-in model joins the web picker only for an admin who agrees to the paid check",
     "runner": "core:model-setting-entrances",
     "promises": ["PRM-2064"]
+  },
+  "TST-4651": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a link to a chat leaves out hidden replies and posts and keeps the post that was shown",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2065"]
+  },
+  "TST-4652": {
+    "file": "test/session-sharing.test.ts",
+    "name": "only a later same-turn receipt consumes a shared post",
+    "runner": "core:session-sharing",
+    "promises": ["PRM-2066"]
   },
   "TST-4653": {
     "file": "test/execute-scratch.test.ts",
