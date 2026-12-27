@@ -9843,7 +9843,7 @@
   "TST-2511": {
     "file": "test/generic-chat-surface.test.ts",
     "runner": "core:generic-chat-surface",
-    "promises": ["PRM-906", "PRM-1444"]
+    "promises": ["PRM-906", "PRM-1444", "PRM-2121"]
   },
   "TST-2512": {
     "file": "test/web-turn-browser.test.ts",
@@ -19716,5 +19716,17 @@
     "name": "a mailbox notice checks only the watch on that mailbox, and only when Google signed it",
     "runner": "core:outside-entrances",
     "promises": ["PRM-2120"]
+  },
+  "TST-4721": {
+    "file": "test/generic-chat-surface.test.ts",
+    "name": "an internal chat uses only the host-scoped connector and sends its source",
+    "runner": "core:generic-chat-surface",
+    "promises": ["PRM-2121"]
+  },
+  "TST-4722": {
+    "file": "test/generic-chat-surface.test.ts",
+    "name": "a guest chat uses only the host-scoped connector and sends its source",
+    "runner": "core:generic-chat-surface",
+    "promises": ["PRM-2121"]
   }
 }

@@ -77,13 +77,10 @@ export async function resolveBranding(
     : null;
   const branding =
     sanitizeBranding({
-      accent: stored?.accent ?? dflt?.accent,
-      mark: stored?.mark ?? dflt?.mark,
-      markUrl: stored?.markUrl ?? dflt?.markUrl,
-      selfLabel: stored?.selfLabel ?? dflt?.selfLabel,
-      orgName: stored?.orgName ?? tenantSettings().brandName ?? dflt?.orgName,
-      greeting: stored?.greeting,
-      supportSlackUrl: stored?.supportSlackUrl ?? dflt?.supportSlackUrl,
+      ...dflt,
+      orgName: tenantSettings().brandName ?? dflt?.orgName,
+      greeting: undefined,
+      ...stored,
     }) ?? {};
   const slot = labelSlot();
   if (slot) slot.selfLabel = branding.selfLabel;

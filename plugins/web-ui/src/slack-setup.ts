@@ -42,10 +42,9 @@ class SlackSetup extends LitElement {
     clearTimeout(this.timer);
     const controller = new AbortController();
     this.request = controller;
-    const timeout = setTimeout(() => controller.abort(), 8_000);
     try {
       const response = await webFetch(`${UI_BASE}/api/admin/slack-installation`, {
-        signal: controller.signal,
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8_000)]),
         credentials: "same-origin",
         redirect: "error",
       });
@@ -68,7 +67,6 @@ class SlackSetup extends LitElement {
       this.unavailable = true;
       this.connected = false;
     } finally {
-      clearTimeout(timeout);
       this.request = undefined;
       if (this.isConnected) {
         this.requestUpdate();

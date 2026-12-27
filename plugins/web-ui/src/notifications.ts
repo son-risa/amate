@@ -83,9 +83,7 @@ export function notificationPrompt(): TemplateResult | typeof nothing {
     return nothing;
   return html`
     <div class="top-banner notify" role="status">
-      <span
-        >${t("Get a notification when someone mentions you or QM needs you in a conversation you aren't viewing.")}</span
-      >
+      <span>${notificationPitch()}</span>
       <button class="top-banner-action" type="button" @click=${() => void turnOnNotifications()}>
         ${t("Turn on")}
       </button>
@@ -94,10 +92,11 @@ export function notificationPrompt(): TemplateResult | typeof nothing {
   `;
 }
 
+const notificationPitch = (): string =>
+  t("Get a notification when someone mentions you or QM needs you in a conversation you aren't viewing.");
+
 const notificationNote = (): string =>
-  Notification.permission === "granted"
-    ? t("On in this app.")
-    : t("Get a notification when someone mentions you or QM needs you in a conversation you aren't viewing.");
+  Notification.permission === "granted" ? t("On in this app.") : notificationPitch();
 
 export function notificationsSettingsRow(): TemplateResult | typeof nothing {
   if (!offered()) return nothing;

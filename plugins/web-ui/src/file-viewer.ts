@@ -106,6 +106,8 @@ async function tableBody(text: string, kind: "csv" | "tsv"): Promise<Pick<Readin
   };
 }
 
+const plainText = (text: string): TemplateResult => html`<pre class="file-viewer-text">${text}</pre>`;
+
 function strictText(bytes: Uint8Array): string | null {
   if (bytes.includes(0)) return null;
   try {
@@ -170,7 +172,7 @@ async function readBody(
       text,
       partial: true,
       notice: t("Preview only: showing the first 2 MB. Download for the full file."),
-      body: html`<pre class="file-viewer-text">${text}</pre>`,
+      body: plainText(text),
     };
   }
   const etag = response.headers.get("etag");
@@ -191,7 +193,7 @@ async function textBody(text: string, kind: ViewerKind, size: number): Promise<P
   if (size > PREVIEW_LIMIT)
     return {
       notice: t("Files over 2 MB are shown as plain text."),
-      body: html`<pre class="file-viewer-text">${text}</pre>`,
+      body: plainText(text),
     };
   if (kind === "markdown") return { notice: "", body: html`<div class="file-viewer-prose">${markdown(text)}</div>` };
   if (kind === "csv" || kind === "tsv") return tableBody(text, kind);
@@ -479,7 +481,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
       if (live.aborted) return reportHandledError("web:file_viewer_preview", err);
       afterSave = undefined;
       Object.assign(reading, {
-        body: html`<pre class="file-viewer-text">${draft}</pre>`,
+        body: plainText(draft),
         error: t("Saved, but the preview couldn't be shown: {reason}", {
           reason: errMessage(err, t("reopen the file to see it.")),
         }),
@@ -510,7 +512,7 @@ export function openFileViewer(files: readonly PreviewFile[], start = 0, options
     } catch (err) {
       if (live.aborted) return;
       reading.error = errMessage(err, t("Couldn't load this file."));
-      render(reading.text === null ? nothing : html`<pre class="file-viewer-text">${reading.text}</pre>`, content);
+      render(reading.text === null ? nothing : plainText(reading.text), content);
     }
     if (!live.aborted) draw();
   };
