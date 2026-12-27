@@ -1611,7 +1611,7 @@
     "home": "GRD-1",
     "origin": "upstream",
     "state": "current",
-    "note": "操作の一覧の A-494〜A-501 の AI の印の回は PRM-932・933 が持ち、上流の試験 test/memory-registry-pg.test.ts の 2 本が確かめる。 PRM-2091〜2097 も、管理者の AI が DM では読め、チャンネルでは断られることを確かめる（test/admin-private-read-entrances.test.ts）。"
+    "note": "操作の一覧の A-494〜A-501 の AI の印の回は PRM-932・933 が持ち、上流の試験 test/memory-registry-pg.test.ts の 2 本が確かめる。 PRM-2091〜2097 も、管理者の AI が DM では読め、Open でないチャンネルでは断られることを確かめる（test/admin-private-read-entrances.test.ts）。"
   },
   "REQ-132": {
     "name": "管理画面は、外部サービスの鍵の秘密の値を出さず、管理者が選んだ範囲の外の中身も出さない",

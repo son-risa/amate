@@ -593,8 +593,8 @@
       "held": ["read-conversation-refused-to-agent-in-dm", "read-entry-refused-to-agent-in-dm"]
     },
     {
-      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
-      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+      "ja": "Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
       "held": ["read-conversation-by-agent-in-channel"]
     }
   ],
@@ -620,8 +620,8 @@
       "held": ["read-model-request-refused-to-agent-in-dm"]
     },
     {
-      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
-      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+      "ja": "Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
       "held": ["read-model-request-by-agent-in-channel"]
     }
   ],
@@ -647,8 +647,8 @@
       "held": ["list-person-files-refused-to-agent-in-dm"]
     },
     {
-      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
-      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+      "ja": "Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
       "held": ["list-person-files-by-agent-in-channel"]
     }
   ],
@@ -679,8 +679,8 @@
       "held": ["list-slack-copies-refused-to-agent-in-dm", "read-slack-copy-refused-to-agent-in-dm"]
     },
     {
-      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
-      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+      "ja": "Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
       "held": ["list-slack-copies-by-agent-in-channel", "read-slack-copy-by-agent-in-channel"]
     }
   ],
@@ -711,8 +711,8 @@
       "held": ["list-person-crons-refused-to-agent-in-dm", "read-person-cron-refused-to-agent-in-dm"]
     },
     {
-      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
-      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+      "ja": "Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
       "held": ["list-person-crons-by-agent-in-channel", "read-person-cron-by-agent-in-channel"]
     }
   ],
@@ -733,8 +733,8 @@
       "held": ["key-use-refused-to-agent-in-dm"]
     },
     {
-      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
-      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+      "ja": "Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
       "held": ["key-use-by-agent-in-channel"]
     }
   ],
@@ -760,8 +760,8 @@
       "held": ["list-person-skills-refused-to-agent-in-dm"]
     },
     {
-      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel",
-      "ja": "チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
+      "en": "and gets 403 forbidden, with the advice to ask in a DM, when asked in a channel that is not Open",
+      "ja": "Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる",
       "held": ["list-person-skills-by-agent-in-channel"]
     }
   ],

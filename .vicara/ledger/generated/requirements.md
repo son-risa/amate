@@ -4149,25 +4149,25 @@
     - PRM-2090 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は、bob の個人の記憶を外の記憶サービスにつなぐ結び付けを消せ、続けて、そのサービスの登録も消せる。管理者でない mallory はどちらも 403 forbidden になり、管理者本人の AI もどちらも 403 forbidden になって、結び付けもサービスの登録も残る（AMATE）—— 変異 6 本、升 GRD-1
       - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
       - 検査 TST-4689 `test/people-and-connection-entrances.test.ts` `an admin deletes a memory binding and then its brain from the web screen, and neither a non-admin nor the admin's agent does`
-    - PRM-2091 管理者は画面から、bob の会話を開き、その中の 1 つの発言を番号で開ける。会話を開いたことは、管理者・会話・bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 8 本、升 GRD-1
+    - PRM-2091 管理者は画面から、bob の会話を開き、その中の 1 つの発言を番号で開ける。会話を開いたことは、管理者・会話・bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 8 本、升 GRD-1
       - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
       - 検査 TST-4691 `test/admin-private-read-entrances.test.ts` `an admin opens another person's conversation and one entry of it, and a non-admin and the admin's agent in a channel open neither`
-    - PRM-2092 管理者は画面から、bob の会話の 1 つの回がモデルへ送った中身を読める。読んだことは、管理者・会話・bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
+    - PRM-2092 管理者は画面から、bob の会話の 1 つの回がモデルへ送った中身を読める。読んだことは、管理者・会話・bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
       - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
       - 検査 TST-4692 `test/admin-private-read-entrances.test.ts` `an admin reads what a conversation sent to the model, and a non-admin and the admin's agent in a channel do not`
-    - PRM-2093 管理者は画面から、bob の範囲を指すと、bob の file の載った一覧を受け取り、そこに mallory の file は載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
+    - PRM-2093 管理者は画面から、bob の範囲を指すと、bob の file の載った一覧を受け取り、そこに mallory の file は載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
       - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
       - 検査 TST-4693 `test/admin-private-read-entrances.test.ts` `an admin lists the files of the person named, and a non-admin and the admin's agent in a channel do not`
-    - PRM-2094 管理者は画面から、AMATE が写しを残す 2 つの Slack のチャンネルを一覧で見て、1 つを開け、そこにはそのチャンネルの発言が出て、もう 1 つの発言は出ない。どちらも管理者の名とともに監査の記録に残り、開いた方はチャンネルの名も残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 10 本、升 GRD-1
+    - PRM-2094 管理者は画面から、AMATE が写しを残す 2 つの Slack のチャンネルを一覧で見て、1 つを開け、そこにはそのチャンネルの発言が出て、もう 1 つの発言は出ない。どちらも管理者の名とともに監査の記録に残り、開いた方はチャンネルの名も残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 10 本、升 GRD-1
       - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
       - 検査 TST-4694 `test/admin-private-read-entrances.test.ts` `an admin lists the kept Slack channels and reads one, and a non-admin and the admin's agent in a channel do neither`
-    - PRM-2095 管理者は画面から、bob の範囲を指すと、bob の定期実行の載った一覧を受け取り、そこに mallory の定期実行は載らず、1 つを開いて、頼まれた中身を読める。どちらも管理者と bob の範囲の名とともに監査の記録に残り、開いた方は定期実行の番号も残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 10 本、升 GRD-1
+    - PRM-2095 管理者は画面から、bob の範囲を指すと、bob の定期実行の載った一覧を受け取り、そこに mallory の定期実行は載らず、1 つを開いて、頼まれた中身を読める。どちらも管理者と bob の範囲の名とともに監査の記録に残り、開いた方は定期実行の番号も残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 10 本、升 GRD-1
       - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
       - 検査 TST-4695 `test/admin-private-read-entrances.test.ts` `an admin lists the scheduled runs of the person named and opens one, and a non-admin and the admin's agent in a channel do neither`
-    - PRM-2096 管理者は画面から、bob の範囲に置いた鍵が 1 回使われたことを見られる。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 4 本、升 GRD-1
+    - PRM-2096 管理者は画面から、bob の範囲に置いた鍵が 1 回使われたことを見られる。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
       - 検査 TST-4696 `test/admin-private-read-entrances.test.ts` `an admin sees how often a person's kept credential was used, and a non-admin and the admin's agent in a channel do not`
-    - PRM-2097 管理者は画面から、bob の範囲を指すと、bob のスキルの載った一覧を受け取り、そこに mallory のスキルは載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、チャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
+    - PRM-2097 管理者は画面から、bob の範囲を指すと、bob のスキルの載った一覧を受け取り、そこに mallory のスキルは載らない。読んだことは、管理者と bob の範囲の名とともに監査の記録に残る。管理者でない mallory は 403 forbidden になる。管理者本人の AI は、管理者との DM で頼まれると中身を受け取り、Open でないチャンネルで頼まれると、DM で頼むよう勧める文の付いた 403 forbidden になる（AMATE）—— 変異 5 本、升 GRD-1
       - 検査 TST-4690 `test/admin-private-read-entrances.test.ts`
       - 検査 TST-4697 `test/admin-private-read-entrances.test.ts` `an admin lists the skills of the person named, and a non-admin and the admin's agent in a channel do not`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定

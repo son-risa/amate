@@ -389,8 +389,8 @@ test("a file in an internal link opens only for a signed-in colleague, and one i
   const inside = (headers: Record<string, string>) =>
     send("GET", `/share/internal/${internal.token}/files/${internal.file}`, headers);
   const outside = (token: string, file: string) => send("GET", `/v1/public-shares/${token}/files/${file}`, {});
-  assert.equal((await inside({ cookie: browserSessionCookie("bob") })).text, "launch at noon");
   refused(await inside({}), "unauthorized");
+  assert.equal((await inside({ cookie: browserSessionCookie("bob") })).text, "launch at noon");
   assert.equal((await outside(external.token, external.file)).text, "launch at noon");
   refused(await outside(internal.token, internal.file), "not_found");
   refused(await outside(external.token, internal.file), "not_found");
