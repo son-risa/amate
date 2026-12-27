@@ -124,6 +124,7 @@ const until = async (check: () => Promise<boolean>) => {
   for (let tries = 0; tries < 250 && !(await check()); tries++) await new Promise((done) => setTimeout(done, 20));
 };
 const EXIT = { seq: 1, at: 1, kind: "exited" };
+const ASKED = "7b0c7d1e-52f4-4f0e-9a55-3f1f1f0c2d11";
 
 test("Claude Code starts from a conversation on the company's models, on a computer its person can use, and leaves a record", async () => {
   const refusals: [Awaited<ReturnType<typeof agent>>, Json, number, string][] = [
@@ -198,26 +199,53 @@ test("the bridge's token opens its own sync alone, and both of its tokens stop w
 
 test("a question wakes the conversation once, and an answer is handed over until the bridge says it has it", async () => {
   const { alice, session, path, sync } = await start();
-  const asked = { seq: 2, at: 2, kind: "question", requestId: "r1", tool: "AskUserQuestion" };
+  const asked = { seq: 2, at: 2, kind: "question", requestId: ASKED, tool: "AskUserQuestion" };
   const progress = { seq: 1, at: 1, kind: "progress", text: "Reading the test" };
   assert.equal((await sync([progress])).json.ackedSeq, 1);
   assert.equal((await sync([progress, asked])).json.ackedSeq, 2);
   await until(async () => (await wakes(session.id)).length > 0);
   assert.equal((await sync([progress, asked])).json.ackedSeq, 2);
   const { state, pending } = (await alice("GET", path)).json.session;
-  assert.deepEqual([state, pending.map((request: Json) => request.requestId)], ["waiting", ["r1"]]);
+  assert.deepEqual([state, pending.map((request: Json) => request.requestId)], ["waiting", [ASKED]]);
   const [wake, ...others] = await wakes(session.id);
   assert.match(wake!.request.text!, /AskUserQuestion/);
   assert.equal(wake!.request.conversation.threadRef, session.threadRef);
   assert.deepEqual(others, []);
 
-  await alice("POST", `${path}/commands`, { type: "answer", requestId: "r1", answers: { q: "yes" } });
+  await alice("POST", `${path}/commands`, { type: "answer", requestId: ASKED, answers: { q: "yes" } });
   const handed = async (cursor: number) =>
     (await sync([], cursor)).json.commands.map((command: Json) => [command.seq, command.type, command.requestId]);
-  assert.deepEqual(await handed(0), [[1, "answer", "r1"]]);
-  assert.deepEqual(await handed(0), [[1, "answer", "r1"]]);
+  assert.deepEqual(await handed(0), [[1, "answer", ASKED]]);
+  assert.deepEqual(await handed(0), [[1, "answer", ASKED]]);
   assert.deepEqual(await handed(1), []);
   assert.deepEqual(await handed(0), []);
+});
+
+test("each order Claude Code accepts leaves who gave it, its kind and the decision in the audit record, and never its text", async () => {
+  const { path, session, sync } = await start();
+  const bob = await agent("bob");
+  const order = async (body: Json) => (await bob("POST", `${path}/commands`, body)).status;
+  assert.equal(await order({ type: "send", text: "ship the secret plan" }), 201);
+  assert.equal(
+    await order({ type: "answer", requestId: ASKED, behavior: "deny", message: "not the secret plan" }),
+    201,
+  );
+  assert.equal(await order({ type: "set_mode", mode: "acceptEdits" }), 201);
+  assert.equal(await order({ type: "unknown" }), 400);
+  assert.equal(await order({ type: "answer", requestId: "the secret plan", behavior: "allow" }), 400);
+  await sync([EXIT]);
+  assert.equal(await order({ type: "stop" }), 409);
+  const kept = (await built.auditLog.events(testTenant)).filter(
+    (row) => row.action === "harness.command" && row.resource === session.id,
+  );
+  assert.deepEqual(
+    kept.map((row) => [row.principalId, row.scopeLabel, JSON.parse(row.detail!)]),
+    [
+      ["bob", ROOM, { type: "send" }],
+      ["bob", ROOM, { type: "answer", requestId: ASKED, behavior: "deny" }],
+      ["bob", ROOM, { type: "set_mode", mode: "acceptEdits" }],
+    ],
+  );
 });
 
 test("a request for permission, a finished turn, an error and the end each wake the conversation, and progress does not", async () => {
@@ -225,7 +253,7 @@ test("a request for permission, a finished turn, an error and the end each wake 
   await working.sync([{ seq: 1, at: 1, kind: "progress", text: "Reading the test" }]);
   for (const kind of ["permission_request", "turn_done", "error", "exited"]) {
     const { session, sync } = await start();
-    await sync([{ seq: 1, at: 1, kind, requestId: "r1", tool: "Bash" }]);
+    await sync([{ seq: 1, at: 1, kind, requestId: ASKED, tool: "Bash" }]);
     await until(async () => (await wakes(session.id)).length > 0);
     const woken = await wakes(session.id);
     assert.deepEqual(

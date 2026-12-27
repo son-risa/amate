@@ -138,6 +138,10 @@
       "uncounted": "the four routes that reach a session are in one file, and the promises go through each of them"
     },
     {
+      "ja": "受け付けた指図はだれが出したかが監査の記録に残り、",
+      "held": ["PRM-2122"]
+    },
+    {
       "ja": "質問・許しの求め・終わりは始めた会話に届き、",
       "held": ["PRM-2076"]
     },
@@ -1392,6 +1396,28 @@
     {
       "ja": "どの発言からの頼みかをその MCP サーバに伝える",
       "held": ["PRM-2121"]
+    }
+  ],
+  "PRM-2122": [
+    {
+      "en": "When a Claude Code session accepts an order, the audit record keeps who gave it, to which session and in which scope,",
+      "ja": "Claude Code が指図を受け付けると、だれが、どの Claude Code に、どの範囲で出したかが監査の記録に残り、",
+      "held": ["harness-order-not-recorded", "harness-order-recorded-under-starter"]
+    },
+    {
+      "en": "with its kind and the request, the decision to allow or deny and the mode that it names.",
+      "ja": "指図の種類と、指図に書かれた求めの番号、許すか断るか、モードも付く。",
+      "held": ["harness-order-request-unrecorded", "harness-order-decision-unrecorded", "harness-order-mode-unrecorded"]
+    },
+    {
+      "en": "The words of the order are not kept there,",
+      "ja": "指図の文はそこに残らず、",
+      "held": ["harness-order-text-recorded", "harness-order-words-as-request"]
+    },
+    {
+      "en": "and an order to a session that has ended leaves no row",
+      "ja": "終わった Claude Code への指図は行を残さない",
+      "held": ["harness-order-refused-but-recorded"]
     }
   ]
 }
