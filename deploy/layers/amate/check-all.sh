@@ -108,7 +108,7 @@ skipped=""
 skip_reason=""
 if changed=$(changed_since_mainline) &&
   ! grep -qvE '\.(md|patch)$' <<< "$changed"; then
-  skipped="typecheck typecheck:admin typecheck:auth typecheck:portal typecheck:web-ui typecheck:cli typecheck:stacks typecheck:layer lint lint:layer lint-ox knip"
+  skipped="typecheck typecheck:auth typecheck:portal typecheck:web-ui typecheck:cli typecheck:stacks typecheck:layer lint lint:layer lint-ox knip"
   skip_reason="every file changed since origin/$LAYER_MAINLINE is .md or .patch"
 fi
 
@@ -124,12 +124,13 @@ if [ "${QM_CHECK_SCOPE:-}" = host ]; then
     printf '  %-16s FAILED — QM_CHECK_SCOPE=host trusts CI only for a commit that was the tip of origin/main, where CI ran on that exact tree; %s is not one\n' "scope" "$tip"
     exit 1
   fi
-  covered="typecheck typecheck:admin typecheck:auth typecheck:portal typecheck:web-ui typecheck:cli build:cli typecheck:stacks typecheck:layer generated unnamed-caps follow tests:stacks lint lint:layer lint-ox knip prettier tests:counts tests:web-ui tests"
+  covered="typecheck typecheck:auth typecheck:portal typecheck:web-ui typecheck:cli build:cli typecheck:stacks typecheck:layer generated unnamed-caps follow tests:stacks lint lint:layer lint-ox knip prettier tests:counts tests:web-ui tests"
   covered_reason="covered by CI: origin/$LAYER_MAINLINE takes only a commit every required CI job passed"
 fi
 
 run typecheck npm run typecheck --silent
-for pkg in admin auth portal web-ui; do
+for config in plugins/*/tsconfig.json; do
+  pkg="$(basename "$(dirname "$config")")"
   run "typecheck:$pkg" npm --prefix "plugins/$pkg" run typecheck --silent
 done
 run typecheck:cli npm --prefix cli run typecheck --silent
