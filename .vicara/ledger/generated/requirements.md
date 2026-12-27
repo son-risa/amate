@@ -3155,8 +3155,8 @@
       - 検査 TST-3214 `test/agent-api-discovery.test.ts` `discovery for an org admin's turn with person authority includes the admin plane (current grant check), with guidance`
       - 検査 TST-3215 `test/agent-api-discovery.test.ts` `an admin's token carrying no person's authority is shown no admin plane — matching what the gate enforces`
       - 検査 TST-3216 `test/agent-api-discovery.test.ts`
-  - **REQ-433 パートナーチャットの送り手が、発言に使う接続先を 1 つ名指したときは、AI はその接続先だけを使い、どの発言からの頼みかを接続先に伝える**（上流）
-    - PRM-2121 パートナーチャットの署名の合った事象が、発言に使う接続先を名指すと、その発言への AI の回の一覧にはその接続先が出て、ほかの接続先は出ず、組織の中の人どうしの会話でも、組織の外の人がいる会話でも同じである。名指した接続先を、管理者が外の人のいる会話に開くまでは、一覧は空で、その接続先への呼び出しには、頼みの元の口座と会話と発言の番号が付く（AMATE）—— 変異 5 本
+  - **REQ-433 パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、どの発言からの頼みかをその MCP サーバに伝える**（上流）
+    - PRM-2121 パートナーチャットの署名の合った事象が、発言に使う MCP サーバを名指すと、その発言への AI の回に出る MCP サーバの一覧にはその MCP サーバが出て、ほかの MCP サーバは出ず、組織の中の人どうしの会話でも、組織の外の人がいる会話でも同じである。名指した MCP サーバを、管理者が外の人のいる会話に開くまでは、一覧は空で、その MCP サーバへの呼び出しには、頼みの元の口座と会話と発言の番号が付く（AMATE）—— 変異 5 本
       - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4721 `test/generic-chat-surface.test.ts` `an internal chat uses only the host-scoped connector and sends its source`
       - 検査 TST-4722 `test/generic-chat-surface.test.ts` `a guest chat uses only the host-scoped connector and sends its source`

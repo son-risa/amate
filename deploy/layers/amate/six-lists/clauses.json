@@ -1358,8 +1358,8 @@
   ],
   "PRM-2121": [
     {
-      "en": "When a signed partner-chat event names a connector for a message, the AI's turn for that message lists that connector and no other,",
-      "ja": "パートナーチャットの署名の合った事象が、発言に使う接続先を名指すと、その発言への AI の回の一覧にはその接続先が出て、ほかの接続先は出ず、",
+      "en": "When a signed partner-chat event names an MCP server for a message, the MCP servers listed to the AI's turn for that message are that one and no other,",
+      "ja": "パートナーチャットの署名の合った事象が、発言に使う MCP サーバを名指すと、その発言への AI の回に出る MCP サーバの一覧にはその MCP サーバが出て、ほかの MCP サーバは出ず、",
       "held": ["partner-connector-any-server"]
     },
     {
@@ -1373,24 +1373,24 @@
       "held": ["partner-connector-closed-to-guest-chats"]
     },
     {
-      "en": "Until an administrator opens the named connector to guests the list is empty,",
-      "ja": "名指した接続先を、管理者が外の人のいる会話に開くまでは、一覧は空で、",
+      "en": "Until an administrator opens the named MCP server to guests the list is empty,",
+      "ja": "名指した MCP サーバを、管理者が外の人のいる会話に開くまでは、一覧は空で、",
       "held": ["partner-connector-not-opened-to-guests"]
     },
     {
       "en": "and a call to it carries the account, chat and message it came from",
-      "ja": "その接続先への呼び出しには、頼みの元の口座と会話と発言の番号が付く",
+      "ja": "その MCP サーバへの呼び出しには、頼みの元の口座と会話と発言の番号が付く",
       "held": ["partner-connector-source-unsent"]
     }
   ],
   "REQ-433": [
     {
-      "ja": "パートナーチャットの送り手が、発言に使う接続先を 1 つ名指したときは、AI はその接続先だけを使い、",
+      "ja": "パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、",
       "held": ["PRM-2121"],
-      "uncounted": "one function, servesTurn, settles which connectors a turn may use, and the promise goes through it"
+      "uncounted": "one function, servesTurn, settles which MCP servers a turn may use, and the promise goes through it"
     },
     {
-      "ja": "どの発言からの頼みかを接続先に伝える",
+      "ja": "どの発言からの頼みかをその MCP サーバに伝える",
       "held": ["PRM-2121"]
     }
   ]
