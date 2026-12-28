@@ -62755,13 +62755,13 @@
   },
   {
     "id": "picked-account-any-model",
-    "file": "src/api/app-turn.ts",
-    "find": "individualAuth ? modelAccount : undefined,",
-    "replace": "undefined,",
+    "file": "src/api/runtime-config.ts",
+    "find": "    if (!req.model) return null;",
+    "replace": "    if (req.model) return null;",
     "expect_red": ["TST-4745"],
     "runner": "core:signed-in-actions",
     "promise": "PRM-2137",
-    "aim": "a model is checked against the company alone",
+    "aim": "a picked account takes a model it does not have",
     "why": "a turn starts on an account that cannot run its model",
     "by": "hand, 2026-12-28"
   },
