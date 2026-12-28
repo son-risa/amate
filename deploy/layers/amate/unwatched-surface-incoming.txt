@@ -1,16 +1,8 @@
 # base e892e431de90570dd7ee21beb7bb30445c386506
-env-gone	AUTH_PASSWORD_LIMIT_PER_EMAIL	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_PASSWORD_LIMIT_PER_IP	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_SESSION_IDLE_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_SESSION_ABSOLUTE_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_LINK_TTL_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_CODE_TTL_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_ACCESS_TTL_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_REQUEST_TTL_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_SEND_WINDOW_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_SEND_LIMIT_PER_EMAIL	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-env-gone	AUTH_SEND_LIMIT_PER_IP	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
-export-gone	iconElement	upstream 19286ee62 keeps it as a helper inside plugins/web-ui/src/icons.ts; nothing of the fork imports it
-export-gone	setFormMenuValue	upstream 19286ee62 moves the webhook scheme menu, its last caller, to menuSelect; nothing of the fork names it
-export-gone	sealOAuthState	upstream 9e9533ed0 accepts only a recorded OAuth state; the invariant test that sealed one now records it, and nothing of the fork names it
-export-gone	openOAuthState	upstream 9e9533ed0 accepts only a recorded OAuth state; nothing of the fork names it
+route-gone	POST SYNC_PATH	upstream 18d9dcf40 renames the constant to HARNESS_SYNC_PATH and keeps the path; route-tenancy and the route lists follow the new name
+env-gone	GOOGLE_WORKSPACE_DOMAIN	upstream 3d5d06acb reads it through the hostedDomainEnv field of the Google provider; unread-env-keys.txt says how, and the setting stays
+export-gone	coreEmailAllowed	upstream 425f96655 removes it; the auth plugin now calls coreEmailAdmission, and nothing of the fork names it
+export-gone	resyncModelSelection	upstream 1151d4836 removes it with the old stored model values; nothing of the fork names it
+export-gone	migrateStoredModelValue	upstream 1151d4836 stops reading the old stored model values; composer-loadout.ts dropped its call in this sync
+export-gone	INTERNAL_ONLY_REFUSAL	upstream cb775003f keeps it inside sandbox-resources.ts; untranslated-user-text.test.ts reads it from that file
+export-gone	refusesSender	upstream cb775003f replaces it with memberTurnRefusal; nothing of the fork names it
