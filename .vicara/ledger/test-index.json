@@ -9,7 +9,8 @@
     "plugins/auth/test/**/*.test.ts",
     "plugins/portal/test/**/*.test.ts",
     "plugins/web-ui/test/**/*.test.*",
-    "test/**/*.test.*"
+    "test/**/*.test.*",
+    "test/run-availability.ts"
   ],
   "_note": "Upstream tests that go through an entrance, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the test server skips the source signature, the tested part is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Not every test that goes through an entrance is here: most files already tied to a promise when this list was made are found only in tests.json, though some are listed here too, and a file that fits no single requirement is not listed. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
   "_no_entrance_test": {
