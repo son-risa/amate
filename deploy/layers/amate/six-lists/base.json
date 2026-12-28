@@ -12282,7 +12282,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; AI は回の範囲の構えが strict なら 403（server.ts:175-185）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:137-143",
+            "src/api/routes/admin.ts:320",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/custom-providers.ts:261-263",
             "src/api/routes/shared.ts:44-65",
@@ -43303,7 +43303,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/admin.ts:124"],
+          "at": ["src/api/routes/admin.ts:137-143"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false

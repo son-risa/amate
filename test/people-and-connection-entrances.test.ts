@@ -422,6 +422,7 @@ test("an admin sees the company's model spend split by provider and by who paid,
   const scope = personalScope("bob");
   for (const [costUsd, transport] of [
     [4, { provider: "anthropic", billing: "model_gateway" }],
+    [3, { provider: "openai", billing: "model_gateway" }],
     [2, { provider: "anthropic", billing: "org_key" }],
     [1, { provider: "openai", billing: "personal_account" }],
     [0.5, undefined],
@@ -434,6 +435,7 @@ test("an admin sees the company's model spend split by provider and by who paid,
     spend.json.providers.map((row: Json) => [row.provider, row.billing, row.costUsd]),
     [
       ["anthropic", "model_gateway", 4],
+      ["openai", "model_gateway", 3],
       ["anthropic", "org_key", 2],
       ["openai", "personal_account", 1],
       [null, null, 0.5],
