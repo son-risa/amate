@@ -6410,7 +6410,7 @@
       - 検査 TST-4736 `deploy/layers/amate/test/mutation-workflow.test.ts`
       - 検査 TST-4737 `deploy/layers/amate/test/mutation-workflow.test.ts` `the mutation workflow breaks each chosen target in exactly one shard and is red when a pull request's target stays green or leaves no result`
       - 検査 TST-4738 `deploy/layers/amate/test/mutation-workflow.test.ts` `a pull request asks for the targets changed since the commit it is merged onto, eighty to a shard`
-    - PRM-2133 変異試験の仕組みが予定の時刻に始まると、その repository 自身の main ブランチで全部を通した、いちばん新しい結果と比べ、全部を通す時だと道具が言えば台帳の全部を組に分け、そうでなければ組を 1 つも始めない。（AMATE）—— 変異 5 本
+    - PRM-2133 変異試験の仕組みが予定の時刻に始まると、その repository 自身の main ブランチで全部を通した、いちばん新しい結果と比べ、全部を通す時だと道具が言えば台帳の全部を組に分け、そうでなければ組を 1 つも始めない。（AMATE）—— 変異 6 本
       - 検査 TST-4736 `deploy/layers/amate/test/mutation-workflow.test.ts`
       - 検査 TST-4739 `deploy/layers/amate/test/mutation-workflow.test.ts` `a scheduled start compares with the newest whole run on this repository's main branch and splits every target only when a whole run is due`
   - **REQ-198 src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える**（AMATE）
