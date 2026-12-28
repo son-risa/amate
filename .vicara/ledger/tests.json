@@ -2414,6 +2414,7 @@
   "TST-519": {
     "file": "test/run-store.test.ts",
     "name": "a targeted claim cannot overtake an earlier pending run",
+    "runner": "core:run-store",
     "promises": ["PRM-129"]
   },
   "TST-520": {

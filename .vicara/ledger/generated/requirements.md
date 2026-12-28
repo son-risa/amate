@@ -703,6 +703,7 @@
     - 検査 TST-507 `test/session-sharing.test.ts` `work phases and approval decisions remain outside the shared message snapshot`
     - 検査 TST-508 `test/session-sharing.test.ts` `attachment projection includes only user and delivered attachments`
     - 検査 TST-509 `test/session-sharing.test.ts` `staged tool attachments are never shared without confirmed delivery`
+    - 検査 TST-4652 `test/session-sharing.test.ts` `only a later same-turn receipt consumes a shared post`
   - PRM-336 Web UI の入力欄への貼り付けで、ファイルがすべて画像で、本文に、そのファイルの名前でも http・https・file のアドレスでもない空白でない行があるもの（Office がテキストボックスをコピーするときの形）は、ファイルを添付せず、ファイルのない貼り付けと同じ道を行く。本文が無い、空白だけ、画像でないファイルがある、または、空白でない行がキャリッジリターンか改行で分けたすべてで、そのファイルの名前（Finder が画像ファイルをコピーする形）か http・https・file のアドレス（ブラウザが画像をコピーする形）である貼り付けは、そのファイルを添付する。ファイルのない貼り付けは、ファイル添付の道に入らず、入力欄はこの選択を、クリップボードが持つすべてのファイルから、長文の道より前に行う（AMATE）—— 変異 9 本
     - 検査 TST-1406 `plugins/web-ui/test/paste-text.test.ts` `a paste carrying text beside images, as Office copies a text box, pastes the text`
     - 検査 TST-1407 `plugins/web-ui/test/paste-text.test.ts` `a paste attaches its files when it has no text or carries a file that is not an image`
@@ -3284,6 +3285,7 @@
     - PRM-118 同意のリンクを作る口は同意用の印しか受け付けず、同意用の印で定期実行などの操作はできない（上流）—— 変異 1 本、升 GRD-1・GRD-5
       - 検査 TST-495 `test/oauth-consent-bridge.test.ts` `the consent-mint route takes only an oauth-consent token carrying a person's authority`
       - 検査 TST-496 `test/oauth-consent-bridge.test.ts` `an oauth-consent token cannot drive control-plane routes (crons)`
+      - 検査 TST-1007 `test/admin-agent-capability.test.ts` `a wrong-audience or aud-less token never opens the admin door`
     - PRM-529 チャンネルの範囲 channel:C1 の U1 の oauth-consent トークンでの POST /v1/connectors/oauth/consent/mint は、intendedPrincipalId が U2 か outsider@x のとき、/connect/google/self-connect を指すメッセージで 400 を返す（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-494 `test/oauth-consent-bridge.test.ts` `mint refuses naming anyone but the actor, and points at the self-connect page`
 - 掛かる業務の節: REQ-42 AI と会話する
@@ -3408,6 +3410,7 @@
     - PRM-538 DELETE /v1/loops/:id/grants/:grantId は、josh として署名されたソースの呼び出しに 403 approval_unavailable を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1940 `test/loop-routes.test.ts` `ship grants become stale after policy edits and can be revoked by their owner`
       - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4740 `test/loop-routes.test.ts` `a bare principalId caller cannot change a loop's triage or revoke its grants`
     - PRM-539 open_pr の auto の出荷の門つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を、josh として署名されたソースの呼び出しに 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1942 `test/loop-routes.test.ts` `introducing an auto ship gate raises an approval card and applies once approved`
       - 検査 TST-1957 `test/loop-routes.test.ts`
@@ -5235,8 +5238,8 @@
       - 検査 TST-517 `test/run-signal-store.test.ts` `failed attachment preparation does not block Stop`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-80 1 つの会話で同時に動く回は 1 つだけで、受け持ちの印の合わない側は回を動かせない**（上流）
-    - PRM-129 1 つの会話で同時に取れる回は 1 つだけで、後から送った回は先に送った回を追い越さない（上流）—— 変異 1 本、升 GRD-7
-      - 検査 TST-518 `test/run-store.test.ts` `[memory] claim is one-run-per-session and FIFO`
+    - PRM-129 1 つの会話で同時に取れる回は 1 つだけで、後から送った回は先に送った回を追い越さない（上流）—— 変異 2 本、升 GRD-7
+      - 検査 TST-518 `test/run-store.test.ts` `claim is one-run-per-session and FIFO`
       - 検査 TST-519 `test/run-store.test.ts` `a targeted claim cannot overtake an earlier pending run`
       - 検査 TST-520 `test/run-store.test.ts` `same-instant submissions keep send order, and the claim takes the displayed head`
     - PRM-130 受け持ちの印が合わない側は、回を続けることも終えることも手放すこともできず、終わった回と続いている回は取り直されない（上流）—— 変異 6 本、升 GRD-7
