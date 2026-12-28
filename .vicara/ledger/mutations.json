@@ -62346,6 +62346,18 @@
     "by": "hand, 2026-12-28"
   },
   {
+    "id": "ci-incoming-list-failure-ignored",
+    "file": ".github/workflows/cicd.yml",
+    "find": "fork-lines-lost.ts \"$before\" HEAD^1 \"$after\"",
+    "replace": "fork-lines-lost.ts \"$before\" HEAD^1 \"$after\" || true",
+    "expect_red": ["TST-4734"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-2130",
+    "aim": "CI stays green when the list of removed lines cannot be made",
+    "why": "a merge lands with nobody told that the lines it removed were never looked for",
+    "by": "hand, 2026-12-28"
+  },
+  {
     "id": "ci-incoming-judged-for-all",
     "file": ".github/workflows/cicd.yml",
     "find": "if [ \"$before\" = \"$after\" ]; then",

@@ -1576,7 +1576,7 @@
     {
       "en": "it fails too when the lines cannot be listed.",
       "ja": "行の一覧を作れないときも赤になる。",
-      "held": ["ci-incoming-lines-not-listed"]
+      "held": ["ci-incoming-list-failure-ignored"]
     },
     {
       "en": "A change without upstream commits passes this step unjudged.",
