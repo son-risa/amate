@@ -19877,5 +19877,16 @@
     "name": "a session told to stop before its program connected is gone once an hour has passed, and starts no turn",
     "runner": "core:harness-session-entrances",
     "promises": ["PRM-2076"]
+  },
+  "TST-4749": {
+    "file": "deploy/layers/amate/test/six-lists-links.test.ts",
+    "runner": "layer:six-lists-links",
+    "promises": ["PRM-2140"]
+  },
+  "TST-4750": {
+    "file": "deploy/layers/amate/test/six-lists-links.test.ts",
+    "name": "route-promises.json holds the current promises of every core route, and of the web and portal addresses that lead to one",
+    "runner": "layer:six-lists-links",
+    "promises": ["PRM-2140"]
   }
 }
