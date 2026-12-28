@@ -1,5 +1,6 @@
 name: Mutation tests
 on:
+  workflow_dispatch:
   push:
     branches: [sonrisa/mutation-trial]
 permissions:
@@ -13,11 +14,12 @@ env:
 jobs:
   shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 180
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        shard: [1]
+        shard: [1, 64]
     services:
       postgres:
         image: pgvector/pgvector:0.8.1-pg17
@@ -56,18 +58,26 @@ jobs:
           npm run build:connector-sdk
           npm run build --prefix plugins/web-ui
           bash deploy/layers/amate/six-lists/links/req-tools.sh
-      - name: Run two files as the runner does
-        working-directory: repo
-        env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
-          NODE_ENV: test
-          NODE_OPTIONS: --test-reporter=tap
+      - name: Configure test Postgres
         run: |
-          mkdir ../out
-          for f in admin-external-users admin-observability; do
-            node scripts/run-pg-tests.mjs --jobs 1 "test/$f.test.ts" > "../out/run-$f.txt" 2>&1 || true
-            grep -nE '^ *not ok|error:|expected:|actual:' "../out/run-$f.txt" | head -40 || true
+          for setting in "max_connections = 1000" "fsync = off" "synchronous_commit = off" "full_page_writes = off"; do
+            docker exec ${{ job.services.postgres.id }} psql -U postgres -c "ALTER SYSTEM SET $setting"
           done
+          docker restart ${{ job.services.postgres.id }}
+          until docker exec ${{ job.services.postgres.id }} pg_isready -U postgres; do sleep 1; done
+      - name: Break the code at each target and expect the named tests to turn red
+        env:
+          SHARD: ${{ matrix.shard }}
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+        run: |
+          set -o pipefail
+          mkdir out
+          node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard "$SHARD/$SHARDS" --out "$PWD/out/keys.txt"
+          rc=0
+          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
+            --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
+          tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:
@@ -75,4 +85,41 @@ jobs:
           path: |
             out/result-*.json
             out/run-*.txt
+          if-no-files-found: ignore
+  merge:
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          path: repo
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: repo/.node-version
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - name: Put the shards together
+        run: |
+          rc=0
+          node vicara/packages/core/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$VICARA" --os linux \
+            --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" shards/result-*.json > merged.txt 2>&1 || rc=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < merged.txt
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: mutation-results
+          path: mutation_results.json
           if-no-files-found: ignore
