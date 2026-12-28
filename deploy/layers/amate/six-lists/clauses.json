@@ -1562,6 +1562,96 @@
       "held": ["PRM-2129"]
     }
   ],
+  "PRM-1532": [
+    {
+      "en": "In production the sign-in service refuses to start with no allowlist, with a missing or placeholder client id, client secret, token secret or signing key,",
+      "ja": "本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、",
+      "held": ["broker-no-allowlist-boots", "broker-placeholder-secret-boots"]
+    },
+    {
+      "en": "without core's signing secret, with a short or reused secret,",
+      "ja": "core の署名の秘密が無い、秘密が短いか使い回し、",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-3776 and TST-3777 of plugins/auth/test check it"
+    },
+    {
+      "en": "with an http address that is not loopback,",
+      "ja": "手元の機械以外を指す http の住所、",
+      "held": ["broker-cleartext-issuer-boots"]
+    },
+    {
+      "en": "with SMTP TLS off, or with a malformed allowlist or sender.",
+      "ja": "SMTP の暗号なし、形の崩れた一覧や差出人。",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-3774 and TST-3779 of plugins/auth/test check it"
+    },
+    {
+      "en": "Without email settings it starts and creates no mailer.",
+      "ja": "メールの設定が欠けていれば、起動はしてメールの送り手を作らない。",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-3771 and TST-3778 of plugins/auth/test check it"
+    },
+    {
+      "en": "The sign-in email carries the same link in its text and its HTML, escaped in the HTML,",
+      "ja": "サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML ではリンクの記号を無害な形に直す。",
+      "held": ["sign-in-link-unescaped"],
+      "uncounted": "it names the plain-text part of one email, not a set"
+    },
+    {
+      "en": "and a refusal by Resend is raised with its reason",
+      "ja": "Resend が断ったら、理由をつけて失敗にする",
+      "held": [],
+      "unheld": "no target breaks it yet; plugins/auth/test/email.test.ts checks it"
+    }
+  ],
+  "PRM-445": [
+    {
+      "en": "With none of 13 sign-in settings in the environment (SMTP, client, redirect address, token secret, issuer, branding and how email is sent), the auth plugin uses their defaults,",
+      "ja": "環境に 13 のサインイン設定（SMTP、クライアント、戻り先の住所、トークンの秘密、発行元、ブランド、メールの送り方）のどれもないとき、認証プラグインはそれぞれの既定を使い、",
+      "held": ["setting-auth-smtp-port-default-moved", "setting-auth-brand-default-dropped"]
+    },
+    {
+      "en": "and with any one of them set, it uses that value: a number as given, the client id, redirect address, brand name, favicon and SMTP host without surrounding spaces,",
+      "ja": "どれかを設定したときは、その値を使う。数は与えたとおりに、クライアントの番号・戻り先の住所・ブランドの名・ファビコン・SMTP のホストは前後の空白なしに、",
+      "held": ["setting-auth-client-id-untrimmed"]
+    },
+    {
+      "en": "the issuer without a trailing slash and with its path as the public path,",
+      "ja": "発行元は末尾のスラッシュなしでその道を公開の道として使い、",
+      "held": ["setting-auth-issuer-slash-kept", "setting-auth-public-path-ignored"]
+    },
+    {
+      "en": "AUTH_EMAIL_TRANSPORT=smtp choosing SMTP, and SMTP_TLS, or SMTP_PORT=465 without it, choosing the TLS mode",
+      "ja": "AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ",
+      "held": [
+        "setting-auth-smtp-transport-ignored",
+        "setting-auth-smtp-tls-ignored",
+        "setting-auth-smtp-port-tls-ignored"
+      ]
+    }
+  ],
+  "PRM-1271": [
+    {
+      "en": "Given a state made for another org (other) and signed in as the person the state names (U1), GET /v1/connectors/oauth/google/callback answers 400 with a message naming a different org,",
+      "ja": "別の組織（other）のために作った state を、state が名指す本人（U1）のサインインで渡すと、GET /v1/connectors/oauth/google/callback は、別の組織と述べる message 付きの 400 を返し、",
+      "held": [
+        "rq-a-oauth-foreign-org-accepted",
+        "rq-a-oauth-callback-failure-ok",
+        "rq-a-oauth-callback-failure-unnamed"
+      ]
+    },
+    {
+      "en": "and does not exchange the code with the provider",
+      "ja": "提供元とコードを交換しない",
+      "held": ["rq-a-oauth-foreign-org-after-exchange"]
+    }
+  ],
+  "REQ-381": [
+    {
+      "ja": "OAuth の戻り口は、別の組織のために作った state の戻りを接続と言わず、提供元とコードを交換せずに 400 の失敗を返す",
+      "held": ["PRM-1271"]
+    }
+  ],
   "PRM-2130": [
     {
       "en": "When a change brings in upstream commits, CI's layer-gates job lists the lines of this repository that the change removed,",

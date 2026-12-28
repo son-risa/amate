@@ -22,8 +22,6 @@ const diagramConfig: import("mermaid").MermaidConfig = {
     rankSpacing: 40,
     padding: 16,
   },
-  maxTextSize: 50000,
-  maxEdges: 500,
   suppressErrorRendering: true,
   secure: [
     "securityLevel",

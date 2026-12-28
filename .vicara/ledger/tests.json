@@ -7393,7 +7393,7 @@
   },
   "TST-1712": {
     "file": "deploy/layers/amate/test/setting-auth-config.test.ts",
-    "name": "with none of the 24 auth plugin settings in the env, readConfig uses its default, and with one set, it uses that value: numbers as given, strings trimmed, the issuer without its trailing slash and its path as the public path, the smtp transport, and the SMTP TLS mode from SMTP_TLS or from port 465",
+    "name": "with none of the 13 auth plugin settings in the env, readConfig uses its default, and with one set, it uses that value: numbers as given, strings trimmed, the issuer without its trailing slash and its path as the public path, the smtp transport, and the SMTP TLS mode from SMTP_TLS or from port 465",
     "runner": "layer:setting-auth-config",
     "promises": ["PRM-445"]
   },
@@ -12287,7 +12287,7 @@
   },
   "TST-3313": {
     "file": "test/connector-invariants.test.ts",
-    "name": "cross-org — the callback rejects sealed state minted for a different org BEFORE exchange",
+    "name": "cross-org — the callback rejects state minted for a different org BEFORE exchange",
     "runner": "core:connector-invariants",
     "promises": ["PRM-1271"]
   },
@@ -14703,18 +14703,6 @@
   "TST-3779": {
     "file": "plugins/auth/test/config.test.ts",
     "name": "malformed allowlists and senders are refused",
-    "runner": "auth:config",
-    "promises": ["PRM-1532"]
-  },
-  "TST-3780": {
-    "file": "plugins/auth/test/config.test.ts",
-    "name": "oversized token lifetimes are refused",
-    "runner": "auth:config",
-    "promises": ["PRM-1532"]
-  },
-  "TST-3781": {
-    "file": "plugins/auth/test/config.test.ts",
-    "name": "a rate limit that core could not honour is refused at boot rather than silently suppressing every sign-in",
     "runner": "auth:config",
     "promises": ["PRM-1532"]
   },

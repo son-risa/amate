@@ -128,7 +128,6 @@
   "loop-items.ts: message required",
   "loop-items.ts: proposal must be an object",
   "loop-items.ts: sourcePayload must be an object",
-  "loops.ts: decision must be \"shipped\" or \"returned\"",
   "loops.ts: destinationKey is not available",
   "loops.ts: destinationKey must be a string",
   "loops.ts: destinationKey must be a string or null",

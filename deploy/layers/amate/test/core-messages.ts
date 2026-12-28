@@ -6,7 +6,7 @@ import { ja as webJa } from "../../../../plugins/web-ui/src/i18n-ja.ts";
 
 const REPO = new URL("../../../../", import.meta.url);
 export const ROUTES = new URL("src/api/routes/", REPO);
-export const SHOWN_FIELDS = ["message", "reason", "error"];
+export const SHOWN_FIELDS = ["message", "reason", "error", "invalid"];
 export const ADMIN_SHOWN_FIELDS = ["message"];
 
 export function routeFiles(): URL[] {

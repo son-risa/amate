@@ -47,7 +47,7 @@ A webhook is a stored trigger (`src/triggers/types.ts#export interface Webhook`)
 
 ## Already here, don't rebuild
 
-- Signature checks for GitHub, Slack, Stripe, Linear, Standard Webhooks, plain HMAC and a shared token: `src/webhooks/verifiers.ts#getVerifier`. A new scheme is one `Verifier` in `VERIFIERS` plus the union in `src/triggers/types.ts#interface WebhookVerification`; the route check and the tool schema follow from `WEBHOOK_SCHEMES`. The web UI keeps its own copy of the list with labels and guidance text (`plugins/web-ui/src/webhooks.ts#scheme.value`); its guidance restates the Slack and Linear windows, so changing the constants here does not change it.
+- Signature checks for GitHub, Slack, Stripe, Linear, Standard Webhooks, plain HMAC and a shared token: `src/webhooks/verifiers.ts#getVerifier`. A new scheme is one `Verifier` in `VERIFIERS` plus the union in `src/triggers/types.ts#interface WebhookVerification`; the route check and the tool schema follow from `WEBHOOK_SCHEMES`. The web UI keeps its own copy of the list with labels and guidance text (`plugins/web-ui/src/webhooks.ts#function webhookSchemes`); its guidance restates the Slack and Linear windows, so changing the constants here does not change it.
 - HMAC-SHA256 hex: `src/webhooks/verifiers.ts#hmacHex`. Constant-time compare: `src/util/crypto.ts#constantTimeEqual`.
 - Running a turn as a trigger's owner with authorization, idempotency and reply delivery: `src/triggers/run-trigger.ts#export async function runTrigger`. The receiver adds only verification, filtering, history and redrive.
 - Content-addressed creation shared with other triggers: `src/triggers/trigger-store.ts#createDeduped`, `src/triggers/trigger-store.ts#buildTriggerBase`.

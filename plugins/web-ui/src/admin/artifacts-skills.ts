@@ -27,6 +27,9 @@ const repo = (url: string) =>
     .slice(-2)
     .join("/") || url;
 const enc = encodeURIComponent;
+const author = (s: Row, from = "", by = "") =>
+  (s.pack && repo(s.pack.url) && from + repo(s.pack.url)) ||
+  (s.createdBy?.startsWith("system:") ? "built-in" : by + (s.createdBy || "None"));
 const skillHeaders = (all: boolean) => ["Skill", ...(all ? ["Scope"] : []), "Status", "Created by", "Last used", ""];
 
 export async function mount(page: AdminPage) {
@@ -69,8 +72,6 @@ export async function mount(page: AdminPage) {
         : empty(response.data?.message || `Couldn't load this skill (${response.status}).`);
     paint();
   };
-  const createdBy = (s: Row) =>
-    (s.pack && repo(s.pack.url)) || (s.createdBy?.startsWith("system:") ? "built-in" : s.createdBy || "None");
   const count = plural(skills.length, "skill");
   const paint = searchPage(page, { ...header, count }, (q) => {
     const shown = skills.filter((s) => !q || [s.name || s.id, s.description].join(" ").toLowerCase().includes(q));
@@ -78,7 +79,7 @@ export async function mount(page: AdminPage) {
       { node: stacked(s.name || s.id, s.description || s.id), raw: true },
       ...(all ? [dataCell(scopeName(s.ownerScopeId), "mono")] : []),
       { text: s.status || "unknown", cls: "subline" },
-      { text: createdBy(s), cls: "mono", raw: Boolean(s.pack || (s.createdBy && !s.createdBy.startsWith("system:"))) },
+      { text: author(s), cls: "mono", raw: Boolean(s.pack || (s.createdBy && !s.createdBy.startsWith("system:"))) },
       { text: s.lastUsedAt ? new Date(s.lastUsedAt).toLocaleString(locale()) : "never", cls: "num" },
       {
         node: html`<button
@@ -109,14 +110,11 @@ export async function mount(page: AdminPage) {
 
 function skillCard(k: Row, group: Row[], remove: (s: Row) => void) {
   const granted = k.grantedCapabilities || [];
-  const by =
-    (k.pack && "from " + repo(k.pack.url)) ||
-    (k.createdBy?.startsWith("system:") ? "built-in" : "by " + (k.createdBy || "None"));
   return card(
     datum(k.name || k.id),
     "",
     html`<div class="badges">
-        ${badge(k.status || "unknown")}${badge("v" + k.version, "muted")}${badge(by, "muted")}
+        ${badge(k.status || "unknown")}${badge("v" + k.version, "muted")}${badge(author(k, "from ", "by "), "muted")}
       </div>
       ${k.description ? html`<p class="metric-note" data-i18n-skip>${k.description}</p>` : nothing}
       ${card(

@@ -2650,6 +2650,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "principalId and scopeId required": "principalId と scopeId が要ります",
   "you can't start a conversation there": "そこでは会話を始められません",
   "invalid delivery webhook": "配達の webhook が正しくありません",
+  'decision must be "ship" or "return"': 'decision は "ship" か "return" で指定してください',
   "midTurn must be steer or queue": "midTurn は steer か queue で指定してください",
   "Subagent sent a message": "サブエージェントからメッセージが届きました",
   "Another conversation handed over a task": "別の会話からタスクが渡されました",
