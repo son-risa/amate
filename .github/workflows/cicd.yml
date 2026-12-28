@@ -623,6 +623,16 @@ jobs:
             exit 0
           fi
           exit "$rc"
+      - name: Fail when upstream commits bring in a surface no gate covers, and list the lines of this repository they removed
+        run: |
+          before=$(git merge-base HEAD^1 upstream/main)
+          after=$(git merge-base HEAD upstream/main)
+          if [ "$before" = "$after" ]; then
+            echo "This change brings in no upstream commits."
+            exit 0
+          fi
+          node deploy/layers/amate/fork-lines-lost.ts "$before" HEAD^1 "$after"
+          node deploy/layers/amate/new-surface.ts "$before" "$after" HEAD^1
       - name: Fail when the text of a requirement or a promise changed and its table of clauses did not
         run: node deploy/layers/amate/six-lists/clauses.ts HEAD^1
       - name: Fail when this change opens a requirement hole its base did not have

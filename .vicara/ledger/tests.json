@@ -14359,7 +14359,7 @@
   },
   "TST-3718": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
-    "promises": ["PRM-1514", "PRM-1531", "PRM-1555"]
+    "promises": ["PRM-1514", "PRM-1531", "PRM-1555", "PRM-2130"]
   },
   "TST-3719": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
@@ -19793,5 +19793,11 @@
     "name": "a guest chat can only share its caller's app from that chat after approval",
     "runner": "core:share-app",
     "promises": ["PRM-2128"]
+  },
+  "TST-4734": {
+    "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
+    "name": "a change that brings in upstream commits fails layer-gates on a surface no gate covers, and lists the lines it removed",
+    "runner": "layer:ci-runs-layer-checks",
+    "promises": ["PRM-2130"]
   }
 }
