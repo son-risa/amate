@@ -54,10 +54,10 @@ test("the mutation workflow breaks each chosen target in exactly one shard and i
     t,
     "shard",
     "Break the code at each target and expect the named tests to turn red",
-    'while [ $# -gt 0 ]; do case "$1" in --only-keys) cp "$2" taken ;; --result-json) [ -n "$NO_RESULT" ] || echo "{}" > "$2" ;; esac; shift; done\nexit "$TOOL_RC"\n',
+    'while [ $# -gt 0 ]; do case "$1" in --only-keys) cp "$2" taken ;; --result-json) [ "$LOSE" = all ] || jq -Rn --arg lose "$LOSE" "{results: ([inputs | select(. != \\$lose) | {(.): 0}] | add)}" taken > "$2" ;; esac; shift; done\nexit "$TOOL_RC"\n',
   );
   const keys = Array.from({ length: 7 }, (_, at) => `target-${at}`);
-  const env = { SHARDS: "3", EVENT: "pull_request", TOOL_RC: "0", NO_RESULT: "" };
+  const env = { SHARDS: "3", EVENT: "pull_request", TOOL_RC: "0", LOSE: "" };
   const files = { "keys.txt": `${keys.join("\n")}\n` };
 
   const taken = ["0", "1", "2"].map((SHARD) => {
@@ -69,7 +69,8 @@ test("the mutation workflow breaks each chosen target in exactly one shard and i
   assert.ok(taken.every((names) => names.length >= 2));
 
   assert.equal(shard({ ...env, SHARD: "0", TOOL_RC: "1" }, files).status, 1, "a target that stayed green");
-  assert.equal(shard({ ...env, SHARD: "0", NO_RESULT: "1" }, files).status, 1, "no result file");
+  assert.equal(shard({ ...env, SHARD: "0", LOSE: "all" }, files).status, 1, "no result file");
+  assert.equal(shard({ ...env, SHARD: "0", LOSE: "target-2" }, files).status, 1, "one result missing");
   assert.equal(shard({ ...env, EVENT: "workflow_dispatch", SHARD: "0", TOOL_RC: "1" }, files).status, 0, "by hand");
 });
 

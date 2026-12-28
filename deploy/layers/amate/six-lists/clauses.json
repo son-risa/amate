@@ -1714,8 +1714,8 @@
       "held": ["mutation-run-green-survivor-passes"]
     },
     {
-      "en": "and when it leaves no results.",
-      "ja": "結果を残さなかった組も赤になる。",
+      "en": "and when it has fewer results than targets.",
+      "ja": "頼んだ壊し方より結果が少ない組も赤になる。",
       "held": ["mutation-run-missing-results-pass"]
     }
   ]

@@ -123,7 +123,10 @@ jobs:
           node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$rc" -gt "$allowed" ] || [ ! -f "out/result-$SHARD.json" ]; then echo "a target did not turn its test red, or there are no results (exit code $rc)"; exit 1; fi
+          judged=$(jq '.results | length' "out/result-$SHARD.json") || judged=0
+          if [ "$rc" -le "$allowed" ] && [ "$judged" -eq "$(wc -l < out/keys.txt)" ]; then exit 0; fi
+          echo "a target did not turn its test red, or has no result (exit code $rc, $judged results)"
+          exit 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:

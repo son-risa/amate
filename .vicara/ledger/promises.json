@@ -16026,8 +16026,8 @@
     "closed": "検査の道具の性質"
   },
   "PRM-2132": {
-    "name": "For a pull request, the mutation workflow asks for the targets that changed since the commit the pull request is merged onto, splits them into parts of at most eighty, and gives each target to exactly one part. A part fails when the tool reports a target that did not turn its tests red, and when it leaves no results.",
-    "ja": "pull request では、変異試験の仕組みが、取り込み先の commit から変わった壊し方を頼み、80 個までの組に分け、どの壊し方もちょうど 1 つの組に入れる。試験が赤にならなかった壊し方があると道具が知らせた組は赤になり、結果を残さなかった組も赤になる。",
+    "name": "For a pull request, the mutation workflow asks for the targets that changed since the commit the pull request is merged onto, splits them into parts of at most eighty, and gives each target to exactly one part. A part fails when the tool reports a target that did not turn its tests red, and when it has fewer results than targets.",
+    "ja": "pull request では、変異試験の仕組みが、取り込み先の commit から変わった壊し方を頼み、80 個までの組に分け、どの壊し方もちょうど 1 つの組に入れる。試験が赤にならなかった壊し方があると道具が知らせた組は赤になり、頼んだ壊し方より結果が少ない組も赤になる。",
     "requirement": "REQ-37",
     "origin": "amate",
     "state": "current",

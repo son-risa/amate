@@ -62468,13 +62468,13 @@
   {
     "id": "mutation-run-missing-results-pass",
     "file": ".github/workflows/mutation.yml",
-    "find": " || [ ! -f \"out/result-$SHARD.json\" ]",
+    "find": " && [ \"$judged\" -eq \"$(wc -l < out/keys.txt)\" ]",
     "replace": "",
     "expect_red": ["TST-4737"],
     "runner": "layer:mutation-workflow",
     "promise": "PRM-2132",
-    "aim": "a part without results passes",
-    "why": "a run that judged nothing looks like one that found nothing",
+    "aim": "a part passes with fewer results than targets",
+    "why": "a target that was never broken looks like one that turned its test red",
     "by": "hand, 2026-12-28"
   }
 ]
