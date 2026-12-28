@@ -40,7 +40,7 @@ jobs:
       - name: Choose the targets and split them into shards of about eighty
         id: pick
         env:
-          EVENT: ${{ github.event_name }}
+          EVENT: schedule
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
@@ -124,7 +124,7 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
-          EVENT: ${{ github.event_name }}
+          EVENT: schedule
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
         run: |
           set -o pipefail
