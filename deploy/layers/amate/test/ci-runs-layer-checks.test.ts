@@ -232,6 +232,41 @@ test("a requirement reworded without its clauses fails layer-gates, and this tre
   assert.equal(judge(), 1);
 });
 
+test("layer-gates fails when a test file under the folders of the upstream tests is in no entry of the index, and when a promise tied only to tests below an entrance gives no reason", (t) => {
+  const step = layerGatesStep(
+    "Fail when a new test file is left out of the index of upstream tests, or a promise gains no entrance test and no reason",
+  );
+  assert.deepEqual([step.if, step["continue-on-error"]], [undefined, undefined], "the step can be skipped or ignored");
+  const repo = join(temporaryDir(t), "repo");
+  execFileSync("git", ["clone", "-q", "--shared", REPO, repo]);
+  cpSync(join(REPO, ".generated"), join(repo, ".generated"), { recursive: true });
+  const judge = () => {
+    const run = spawnSync("bash", ["-ec", step.run as string], { cwd: repo, env: inheritedEnv(), encoding: "utf8" });
+    return [run.status, run.stderr.match(/^\w+(?=: \d+ is over its max)/gm)];
+  };
+  assert.deepEqual(judge(), [0, null]);
+
+  const arrived = join(repo, "test/arrived.test.ts");
+  writeFileSync(arrived, "");
+  assert.deepEqual(judge(), [1, ["unsorted"]]);
+  rmSync(arrived);
+
+  const file = join(repo, ".vicara/ledger/test-index.json");
+  const index = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+  const promises = JSON.parse(readFileSync(join(repo, ".vicara/ledger/promises.json"), "utf8"));
+  const tests = JSON.parse(readFileSync(join(repo, ".vicara/ledger/tests.json"), "utf8"));
+  promises["PRM-999999"] = { ...promises["PRM-37"], state: "current" };
+  tests["TST-999999"] = { file: "test/below.test.ts", runner: "core", promises: ["PRM-999999"] };
+  writeFileSync(join(repo, "test/below.test.ts"), "");
+  writeFileSync(join(repo, ".vicara/ledger/promises.json"), JSON.stringify(promises));
+  writeFileSync(join(repo, ".vicara/ledger/tests.json"), JSON.stringify(tests));
+  writeFileSync(file, JSON.stringify({ ...index, "test/below.test.ts": { kind: "D" } }));
+  assert.deepEqual(judge(), [1, ["promise_without_entry"]]);
+
+  writeFileSync(file, JSON.stringify({ ...index, "test/below.test.ts": { kind: "A" } }));
+  assert.deepEqual(judge(), [1, ["a_without_requirement"]]);
+});
+
 test("code left behind its promise fails layer-gates, and is only listed when the change brings in upstream commits", (t) => {
   const step = layerGatesStep(
     "Fail when changed code left its promise as it was, unless the change brings in upstream commits",
