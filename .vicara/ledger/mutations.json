@@ -62476,5 +62476,77 @@
     "aim": "a part passes with fewer results than targets",
     "why": "a target that was never broken looks like one that turned its test red",
     "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-schedule-other-branch",
+    "file": ".github/workflows/mutation.yml",
+    "find": ".head_branch == \"main\" and ",
+    "replace": "",
+    "expect_red": ["TST-4739"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2133",
+    "aim": "the results of a run on any branch are the base",
+    "why": "a run on a branch hides what changed on main, and no whole run starts",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-schedule-other-repository",
+    "file": ".github/workflows/mutation.yml",
+    "find": " and .head_repository_id == .repository_id",
+    "replace": "",
+    "expect_red": ["TST-4739"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2133",
+    "aim": "the results a fork uploaded are the base",
+    "why": "anyone with a fork can put off the whole run",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-schedule-oldest-run",
+    "file": ".github/workflows/mutation.yml",
+    "find": "| max // empty",
+    "replace": "| min // empty",
+    "expect_red": ["TST-4739"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2133",
+    "aim": "the oldest kept results are the base",
+    "why": "a whole run starts on days when none is due",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-schedule-not-due-runs-all",
+    "file": ".github/workflows/mutation.yml",
+    "find": "then : > keys.txt; fi",
+    "replace": "then :; fi",
+    "expect_red": ["TST-4739"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2133",
+    "aim": "a start with no whole run due breaks the targets the tool listed",
+    "why": "the changed targets run again every day, though their pull requests ran them",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-schedule-due-skipped",
+    "file": ".github/workflows/mutation.yml",
+    "find": "-qx mode=full",
+    "replace": "-qx mode=whole",
+    "expect_red": ["TST-4739"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2133",
+    "aim": "a due whole run is taken for one that is not due",
+    "why": "no whole run ever starts, and the check stays green",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-schedule-first-page-only",
+    "file": ".github/workflows/mutation.yml",
+    "find": " --paginate",
+    "replace": "",
+    "expect_red": ["TST-4739"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2133",
+    "aim": "only the first hundred artifacts are looked at",
+    "why": "artifacts of forks push the results of main off the first page, and a whole run starts when none is due",
+    "by": "hand, 2026-12-28"
   }
 ]

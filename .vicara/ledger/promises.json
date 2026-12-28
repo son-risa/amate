@@ -16034,5 +16034,15 @@
     "operations": [],
     "settings": [],
     "closed": "検査の道具の性質"
+  },
+  "PRM-2133": {
+    "name": "When the mutation workflow starts on its schedule, it compares with the newest results of a whole run on the main branch of the repository itself, splits the whole ledger into parts when the tool says that a whole run is due, and starts no part when the tool says otherwise.",
+    "ja": "変異試験の仕組みが予定の時刻に始まると、その repository 自身の main ブランチで全部を通した、いちばん新しい結果と比べ、全部を通す時だと道具が言えば台帳の全部を組に分け、そうでなければ組を 1 つも始めない。",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
   }
 }
