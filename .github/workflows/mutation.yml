@@ -1,0 +1,174 @@
+name: Mutation tests
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: mutation-${{ github.event.pull_request.number || 'full' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  VICARA: 5a08503db21b0600914b56d6e68ab6b45f9a1a27
+jobs:
+  pick:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      shards: ${{ steps.pick.outputs.shards }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: repo/.node-version
+      - name: Choose the targets and split them into shards of about eighty
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" --changed-only --since "$(git -C repo rev-parse HEAD^1)"
+          else
+            node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/keys.txt"
+          fi
+          count=$(wc -l < keys.txt)
+          echo "$count targets" >> "$GITHUB_STEP_SUMMARY"
+          echo "shards=$(jq -nc --argjson n "$count" '[range(($n + 79) / 80 | floor)]')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: keys
+          path: keys.txt
+  shard:
+    needs: pick
+    if: ${{ needs.pick.outputs.shards != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: ${{ fromJSON(needs.pick.outputs.shards) }}
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: qm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: repo/.node-version
+      - name: Install
+        working-directory: repo
+        run: |
+          git remote add upstream https://github.com/yc-software/qm.git
+          git fetch --no-tags upstream main
+          npm ci
+          for package in cli plugins/auth plugins/portal plugins/web-ui; do npm ci --prefix "$package"; done
+          npm run build:connector-sdk
+          npm run build --prefix plugins/web-ui
+          bash deploy/layers/amate/six-lists/links/req-tools.sh
+      - name: Configure test Postgres
+        run: |
+          for setting in "max_connections = 1000" "fsync = off" "synchronous_commit = off" "full_page_writes = off"; do
+            docker exec ${{ job.services.postgres.id }} psql -U postgres -c "ALTER SYSTEM SET $setting"
+          done
+          docker restart ${{ job.services.postgres.id }}
+          until docker exec ${{ job.services.postgres.id }} pg_isready -U postgres; do sleep 1; done
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: keys
+      - name: Break the code at each target and expect the named tests to turn red
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
+          EVENT: ${{ github.event_name }}
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+        run: |
+          set -o pipefail
+          mkdir out
+          awk -v i="$SHARD" -v n="$SHARDS" 'NR == FNR { t++; next } int((FNR - 1) * n / t) == i' keys.txt keys.txt > out/keys.txt
+          allowed=1
+          if [ "$EVENT" = pull_request ]; then allowed=0; fi
+          rc=0
+          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
+            --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
+          tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
+          judged=$(jq '.results | length' "out/result-$SHARD.json") || judged=0
+          if [ "$rc" -le "$allowed" ] && [ "$judged" -eq "$(wc -l < out/keys.txt)" ]; then exit 0; fi
+          echo "a target did not turn its test red, or has no result (exit code $rc, $judged results)"
+          exit 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: shard-${{ matrix.shard }}
+          path: |
+            out/result-*.json
+            out/run-*.txt
+          if-no-files-found: ignore
+  merge:
+    needs: shard
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          path: repo
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: repo/.node-version
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - name: Put the shards together
+        run: |
+          rc=0
+          node vicara/packages/core/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$VICARA" --os linux \
+            --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" shards/result-*.json > merged.txt 2>&1 || rc=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < merged.txt
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: mutation-results
+          path: mutation_results.json
+          if-no-files-found: ignore
