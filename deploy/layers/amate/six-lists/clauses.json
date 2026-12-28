@@ -1705,7 +1705,8 @@
     {
       "en": "and gives each target to exactly one part.",
       "ja": "どの壊し方もちょうど 1 つの組に入れる。",
-      "held": ["mutation-run-target-in-two-shards"]
+      "held": ["mutation-run-target-in-two-shards"],
+      "uncounted": "The test gives a list of targets to every part and finds each target in one part."
     },
     {
       "en": "A part fails when the tool reports a target that did not turn its tests red,",
