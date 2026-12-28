@@ -82,7 +82,7 @@ run() {
 rewrite_generated() {
   local links="${LAYER_DIR}six-lists/links" left
   node "${LAYER_DIR}requirements.ts" --write && node "$links/build.ts" && node "${LAYER_DIR}docs/build.ts" || return 1
-  left="$(git status --porcelain -- .vicara/ledger/generated "${LAYER_DIR}README.md" "${LAYER_DIR}docs/generated" "$links/prm-from.json" "$links/routes.txt")"
+  left="$(git status --porcelain -- .vicara/ledger/generated "${LAYER_DIR}README.md" "${LAYER_DIR}docs/generated" "$links/prm-from.json" "$links/routes.txt" "$links/route-promises.json")"
   [ -z "$left" ] && return 0
   printf 'generated files were out of date or are not committed; they are rewritten now, so commit them:\n%s\n' "$left"
   return 1

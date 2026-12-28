@@ -5,10 +5,14 @@ export type RouteTenancy = { name: string; tenant?: Tenancy };
 
 const ROUTE_TENANCY: Record<string, string> = { none: TENANCY.none, optional: TENANCY.optional };
 
+export function routeName(route: Route<never>): string {
+  return "path" in route ? `${route.method} ${route.path}` : `match ${route.handle.name}`;
+}
+
 export function routeTenancies(routes: ReadonlyArray<Route<never>>): RouteTenancy[] {
   const seen = new Set<string>();
   return routes.map((route) => {
-    const name = "path" in route ? `${route.method} ${route.path}` : `match ${route.handle.name}`;
+    const name = routeName(route);
     if (seen.has(name)) throw new Error(`core declares ${name} twice, so a row cannot name one of them`);
     seen.add(name);
     if (route.tenant === undefined) return { name };

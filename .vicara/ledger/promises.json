@@ -16098,5 +16098,15 @@
     "state": "current",
     "operations": ["A-639"],
     "settings": []
+  },
+  "PRM-2140": {
+    "name": "A generated table names, for each route the core declares, the operation that holds it and the promises in force on that operation. An address of the web app or the sign-in page that leads to a route has a row with the route it leads to and the same promises. A test is red when the table is behind the ledger or the routes.",
+    "ja": "作り直せる表に、core の経路ごとに、それを持つ操作と、その操作に付いた有効な約束が載る。Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、同じ約束が載る。表が台帳か経路より古いと、試験が赤になる",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
   }
 }

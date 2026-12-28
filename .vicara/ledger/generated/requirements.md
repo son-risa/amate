@@ -6437,6 +6437,9 @@
     - PRM-2133 変異試験の仕組みが予定の時刻に始まると、その repository 自身の main ブランチで全部を通した、いちばん新しい結果と比べ、全部を通す時だと道具が言えば台帳の全部を組に分け、そうでなければ組を 1 つも始めない。（AMATE）—— 変異 6 本
       - 検査 TST-4736 `deploy/layers/amate/test/mutation-workflow.test.ts`
       - 検査 TST-4739 `deploy/layers/amate/test/mutation-workflow.test.ts` `a scheduled start compares with the newest whole run on this repository's main branch and splits every target only when a whole run is due`
+    - PRM-2140 作り直せる表に、core の経路ごとに、それを持つ操作と、その操作に付いた有効な約束が載る。Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、同じ約束が載る。表が台帳か経路より古いと、試験が赤になる（AMATE）—— 変異 3 本
+      - 検査 TST-4749 `deploy/layers/amate/test/six-lists-links.test.ts`
+      - 検査 TST-4750 `deploy/layers/amate/test/six-lists-links.test.ts` `route-promises.json holds the current promises of every core route, and of the web and portal addresses that lead to one`
   - **REQ-198 src が変わらない版は、2 つの置き場で新旧を並べ、入口の中継を向け替えて入れ替える**（AMATE）
     - 適用 → REQ-31 版の入れ替え（新しい版の AMATE を起こし、古い版から仕事を引き継ぐこと）と観測
     - PRM-1281 canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す試験の配備で、src が変わっていない版は、置き場 b の木に置き、入口を b に向け、a の木は古い版のまま残す（AMATE）—— 変異 2 本

@@ -1876,5 +1876,24 @@
       "held": ["harness-running-news-given-again"],
       "unheld": "the six minutes are written into the store by the test"
     }
+  ],
+  "PRM-2140": [
+    {
+      "en": "A generated table names, for each route the core declares, the operation that holds it and the promises in force on that operation.",
+      "ja": "作り直せる表に、core の経路ごとに、それを持つ操作と、その操作に付いた有効な約束が載る。",
+      "held": ["route-table-operation-dropped", "route-table-retired-kept"],
+      "uncounted": "the test itself asks for a row of every route the core declares"
+    },
+    {
+      "en": "An address of the web app or the sign-in page that leads to a route has a row with the route it leads to and the same promises.",
+      "ja": "Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、同じ約束が載る。",
+      "held": ["route-table-address-without-promises"]
+    },
+    {
+      "en": "A test is red when the table is behind the ledger or the routes.",
+      "ja": "表が台帳か経路より古いと、試験が赤になる",
+      "held": [],
+      "unheld": "the comparison is the test; each break of this promise makes the table differ and turns it red"
+    }
   ]
 }
