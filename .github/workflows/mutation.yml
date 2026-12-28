@@ -48,7 +48,7 @@ jobs:
             node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" --changed-only --since "$(git -C repo rev-parse HEAD^1)"
           elif [ "$EVENT" = schedule ]; then
             last=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mutation-results&per_page=100" |
-              jq -rs '[.[].artifacts[] | select(.expired | not).workflow_run | select(.head_branch == "sonrisa/mutation-trial" and .head_repository_id == .repository_id).id] | max // empty')
+              jq -rs '[.[].artifacts[] | select(.expired | not).workflow_run | select(.head_branch == "sonrisa/mutation-trial-daily" and .head_repository_id == .repository_id).id] | max // empty')
             if [ -n "$last" ]; then gh run download "$last" --repo "$GITHUB_REPOSITORY" --name mutation-results --dir kept; fi
             node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" ${last:+--results "$PWD/kept/mutation_results.json"}
             if ! grep -qx mode=full "$GITHUB_OUTPUT"; then : > keys.txt; fi
