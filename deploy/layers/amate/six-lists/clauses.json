@@ -1723,12 +1723,14 @@
     {
       "en": "When the mutation workflow starts on its schedule, it compares with the newest results of a whole run on the main branch of the repository itself,",
       "ja": "変異試験の仕組みが予定の時刻に始まると、その repository 自身の main ブランチで全部を通した、いちばん新しい結果と比べ、",
-      "held": ["mutation-schedule-other-branch", "mutation-schedule-other-repository", "mutation-schedule-oldest-run"]
+      "held": ["mutation-schedule-other-branch", "mutation-schedule-other-repository", "mutation-schedule-oldest-run"],
+      "uncounted": "\"A whole run\" names a kind of run. The merge job uploads results under this name for whole runs, and the test does not check that."
     },
     {
       "en": "splits the whole ledger into parts when the tool says that a whole run is due,",
       "ja": "全部を通す時だと道具が言えば台帳の全部を組に分け、",
-      "held": ["mutation-schedule-due-skipped"]
+      "held": ["mutation-schedule-due-skipped"],
+      "uncounted": "The test stands in for the tool and finds each of its 161 targets counted into the parts."
     },
     {
       "en": "and starts no part when the tool says otherwise.",
