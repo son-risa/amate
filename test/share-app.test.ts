@@ -83,7 +83,7 @@ function apiHarness({ directory, ...extra }: { directory?: object; [dep: string]
     advisoryLock: testAdvisoryLock(),
     deploy,
     acl,
-    auditLog: { record() {} },
+    auditLog: { record() {}, tail: async () => [] },
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
     isOrgAdmin: async (principalId: string) => principalId === "U-admin",
     directory: {
