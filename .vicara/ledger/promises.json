@@ -16006,8 +16006,8 @@
     "settings": ["S-686"]
   },
   "PRM-2130": {
-    "name": "When a change brings in upstream commits, CI's layer-gates job lists the lines of this repository that the change removed, and fails when the commits bring in a surface that no gate covers; it fails too when the lines cannot be listed. A change without upstream commits passes this step unjudged.",
-    "ja": "上流の commit を取り込む変更では、GitHub の自動の検査が、消えたこの repo の行を一覧に出し、見る門の無い新しい面が入ったら赤になる。行の一覧を作れないときも赤になる。上流の commit を含まない変更は、この段では調べずに通す。",
+    "name": "When a change brings in upstream commits, CI's layer-gates job lists the lines of this repository that the change removed, and fails when the commits bring in a surface that no gate covers and that is not acknowledged for this merge; it fails too when the lines cannot be listed. A change without upstream commits passes this step unjudged.",
+    "ja": "上流の commit を取り込む変更では、GitHub の自動の検査が、消えたこの repo の行を一覧に出し、見る門が無く、その取り込みに限った確認済みの一覧にも無い新しい面が入ったら赤になる。行の一覧を作れないときも赤になる。上流の commit を含まない変更は、この段では調べずに通す。",
     "requirement": "REQ-37",
     "origin": "amate",
     "state": "current",
