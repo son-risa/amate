@@ -12,11 +12,78 @@ env:
 jobs:
   shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 180
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        shard: [1]
+        shard:
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+          ]
     services:
       postgres:
         image: pgvector/pgvector:0.8.1-pg17
@@ -55,6 +122,13 @@ jobs:
           npm run build:connector-sdk
           npm run build --prefix plugins/web-ui
           bash deploy/layers/amate/six-lists/links/req-tools.sh
+      - name: Configure test Postgres
+        run: |
+          for setting in "max_connections = 1000" "fsync = off" "synchronous_commit = off" "full_page_writes = off"; do
+            docker exec ${{ job.services.postgres.id }} psql -U postgres -c "ALTER SYSTEM SET $setting"
+          done
+          docker restart ${{ job.services.postgres.id }}
+          until docker exec ${{ job.services.postgres.id }} pg_isready -U postgres; do sleep 1; done
       - name: Break the code at each target and expect the named tests to turn red
         env:
           SHARD: ${{ matrix.shard }}
