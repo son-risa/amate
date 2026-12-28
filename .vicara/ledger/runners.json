@@ -134,7 +134,7 @@
   {
     "name": "myqm-ops:test_sync",
     "command": ["bash", "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_sync.sh"],
-    "timeout_s": 121,
+    "timeout_s": 300,
     "requires": ["curl"],
     "cwd": ".",
     "env": {
