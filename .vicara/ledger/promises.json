@@ -16055,8 +16055,8 @@
     "settings": []
   },
   "PRM-2135": {
-    "name": "A conversation that waits for Claude Code is answered when Claude Code finishes a turn, with what happened since the conversation last looked. When there is no such news in the time it set, it is told that the time ran out. What it was given there starts no turn later, and a conversation of another scope is told that there is no such session.",
-    "ja": "Claude Code を待つ会話には、Claude Code が回を終えると返事が返り、前に見てからの出来事が渡される。決めた時間のうちにそうした知らせが無ければ、時間切れだと伝わる。そこで渡された出来事は、後で回を始めず、別の範囲の会話には、そのような Claude Code は無いと答える",
+    "name": "The conversation that started Claude Code can wait for it, and is answered when Claude Code finishes a turn, with what happened since the conversation last waited. When there is no such news in the time it set, it is told that the time ran out. What it was given there starts no turn later. A conversation of another scope is told that there is no such session.",
+    "ja": "Claude Code を始めた会話は、Claude Code を待つことができ、Claude Code が回を終えると返事が返り、前に待ってからの出来事が渡される。決めた時間のうちにそうした知らせが無ければ、時間切れだと伝わる。そこで渡された出来事は、後で回を始めない。別の範囲の会話には、そのような Claude Code は無いと答える",
     "requirement": "REQ-432",
     "origin": "amate",
     "state": "current",
@@ -16079,6 +16079,24 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-234", "A-526"],
+    "settings": []
+  },
+  "PRM-2138": {
+    "name": "A question from Claude Code still starts a turn in the conversation that started it when that conversation's wait was cut off before the question came, and when another conversation of the scope waited and was given the question.",
+    "ja": "Claude Code の質問は、始めた会話の待ちが、質問が来る前に切れていたときも、同じ範囲の別の会話が待っていて質問を受け取ったときも、始めた会話で回を始める",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-639", "A-640"],
+    "settings": []
+  },
+  "PRM-2139": {
+    "name": "News from Claude Code that comes while a turn started by its earlier news is running starts one turn when that turn ends, and the earlier news is not given again there, also when the first turn ran for more than five minutes.",
+    "ja": "Claude Code の知らせで始まった回が動いている間に来た次の知らせは、その回が終わると、回を 1 つ始める。前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-639"],
     "settings": []
   }
 }

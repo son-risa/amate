@@ -19371,7 +19371,9 @@
       "PRM-2122",
       "PRM-2134",
       "PRM-2135",
-      "PRM-2136"
+      "PRM-2136",
+      "PRM-2138",
+      "PRM-2139"
     ]
   },
   "TST-4669": {
@@ -19857,5 +19859,23 @@
     "name": "the model picker offers the company's models beside the person's own accounts, and a message runs on the account it was picked from",
     "runner": "core:signed-in-actions",
     "promises": ["PRM-2137"]
+  },
+  "TST-4746": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "news still starts a turn when the wait that would have taken it was cut off, or belonged to another conversation",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2138"]
+  },
+  "TST-4747": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2139"]
+  },
+  "TST-4748": {
+    "file": "test/harness-sessions.test.ts",
+    "name": "a turn that Claude Code's news started and that runs past the redrive is followed by the later news alone",
+    "runner": "core:harness-sessions",
+    "promises": ["PRM-2139"]
   }
 }

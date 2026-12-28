@@ -284,18 +284,21 @@ export function createHarnessSessions(deps: {
       wakes: current.wakes.filter((w) => w.seq > wake.seq),
       ...(outcome.authzFailed ? { enabled: false } : {}),
     }));
-    if (after) await dropIfDone(after);
+    if (after?.wakes.length) await deliver(s.id);
+    else if (after) await dropIfDone(after);
   }
 
   function claimable(c: HarnessSession, at: number) {
     const unseen = c.wakes.filter((w) => w.seq > (c.seenSeq ?? 0));
-    const inFlight = unseen.some((w) => w.firedAt !== undefined && at - w.firedAt < WAKE_REDRIVE_MS);
-    return { unseen, due: unseen.length && !inFlight ? mergeWakes(unseen, at) : undefined };
+    const fired = unseen.find((w) => w.firedAt !== undefined);
+    if (fired) return { unseen, due: at - fired.firedAt! < WAKE_REDRIVE_MS ? undefined : { ...fired, firedAt: at } };
+    return { unseen, due: unseen.length ? mergeWakes(unseen, at) : undefined };
   }
 
   async function deliver(id: string) {
     const s = await store.get(id);
-    if (!s?.wakes.length) return;
+    if (!s) return;
+    if (!s.wakes.length) return dropIfDone(s);
     const peek = claimable(s, now());
     if (!peek.due && peek.unseen.length === s.wakes.length) return;
     if (await deps.busy(s.threadRef)) return;
@@ -303,7 +306,7 @@ export function createHarnessSessions(deps: {
     const claimed = await store.update(id, (c) => {
       const next = claimable(c, now());
       due = next.due;
-      return { ...c, wakes: due ? [due] : next.unseen };
+      return { ...c, wakes: next.due ? [next.due, ...next.unseen.filter((w) => w.seq > next.due!.seq)] : next.unseen };
     });
     if (!claimed) return;
     if (due) await fire(claimed, due);
@@ -399,17 +402,20 @@ export function createHarnessSessions(deps: {
       id: string,
       after: number | undefined,
       timeoutMs: number,
+      reader: { threadRef?: string; gone: AbortSignal },
     ): Promise<{ session: ReturnType<typeof waitView>; events: HarnessEvent[]; timedOut: boolean } | null> {
       const deadline = Date.now() + timeoutMs;
       for (;;) {
         const signal = signalOrTimeout(deps.eventBus, id, Math.max(0, deadline - Date.now()));
+        reader.gone.addEventListener("abort", signal.cancel, { once: true });
         const s = await store.get(id);
         const from = after ?? s?.seenSeq ?? 0;
         const events = s ? heldEvents(s).filter((e) => e.seq > from) : [];
         const news = !!s && (!s.enabled || events.some((e) => AWAITED_KINDS.has(e.kind)));
-        if (!s || news || Date.now() >= deadline) {
+        if (!s || reader.gone.aborted || news || Date.now() >= deadline) {
           signal.cancel();
-          if (!s) return null;
+          if (!s || reader.gone.aborted) return null;
+          if (reader.threadRef !== s.threadRef) return { session: waitView(s), events, timedOut: !news };
           const seen = await store.update(id, (c) => {
             const seenSeq = Math.max(c.seenSeq ?? 0, s.ackedSeq);
             return { ...c, seenSeq, wakes: c.wakes.filter((w) => w.seq > seenSeq) };

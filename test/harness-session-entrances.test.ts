@@ -100,8 +100,8 @@ async function send(method: string, path: string, headers: Record<string, string
   return { status: res.status, text, json };
 }
 
-async function agent(actorId: string, scope = ROOM, claims: Partial<CapabilityClaims> = {}) {
-  const token = await mintCapabilityToken(
+const tokenOf = (actorId: string, scope = ROOM, claims: Partial<CapabilityClaims> = {}) =>
+  mintCapabilityToken(
     {
       actorId,
       scopeId: scope,
@@ -113,8 +113,14 @@ async function agent(actorId: string, scope = ROOM, claims: Partial<CapabilityCl
     },
     CAPABILITY_SECRET,
   );
-  return asAgent(token);
-}
+const agent = async (...who: Parameters<typeof tokenOf>) => asAgent(await tokenOf(...who));
+const waitUntil = (token: string, path: string, signal: AbortSignal) =>
+  fetch(`${base}${path}/wait`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-agent-capability": token },
+    body: "{}",
+    signal,
+  });
 const asAgent = (token: string) => (method: string, path: string, body?: unknown) =>
   send(method, path, { "x-agent-capability": token }, body);
 const bearer = (token: string) => (method: string, path: string, body?: unknown) =>
@@ -145,6 +151,10 @@ const wakes = async (id: string) =>
 const until = async (check: () => Promise<boolean>) => {
   for (let tries = 0; tries < 250 && !(await check()); tries++) await new Promise((done) => setTimeout(done, 20));
 };
+async function claim(runId: string) {
+  const claimed = await built.runs.claimById(runId, "test", 60_000);
+  return { end: () => built.runs.complete(runId, claimed!.leaseToken!, { status: "ok", reply: "on it" }) };
+}
 async function atWork({ threadRef }: Json) {
   const { run } = await built.runs.enqueue({
     sessionId: threadRef,
@@ -156,9 +166,7 @@ async function atWork({ threadRef }: Json) {
       origin: { kind: "human" },
     } as unknown as OrchestratorInput,
   });
-  const claimed = await built.runs.claimById(run.id, "test", 60_000);
-  const end = () => built.runs.complete(run.id, claimed!.leaseToken!, { status: "ok", reply: "on it" });
-  return { end };
+  return claim(run.id);
 }
 async function elsewhereWoken() {
   const other = await start();
@@ -405,6 +413,53 @@ test("news that comes while the conversation is at work starts one turn when tha
   const woken = await wakes(session.id);
   assert.equal(woken.length, 1);
   assert.match(woken[0]!.request.text!, /"kind":"turn_done"[\s\S]*"kind":"error"/);
+});
+
+test("news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news", async () => {
+  const { session, sync } = await start();
+  await sync([{ seq: 1, at: 1, kind: "question", requestId: ASKED, tool: "AskUserQuestion" }]);
+  await until(async () => (await wakes(session.id)).length > 0);
+  const [first] = await wakes(session.id);
+  const turn = await claim(first!.id);
+  await sync([{ seq: 2, at: 2, kind: "error" }]);
+  await turn.end();
+  await until(async () => (await wakes(session.id)).length > 1);
+  const later = (await wakes(session.id)).filter((run) => run.id !== first!.id);
+  assert.equal(later.length, 1);
+  assert.match(later[0]!.request.text!, /"kind":"error"/);
+  assert.doesNotMatch(later[0]!.request.text!, /"kind":"question"/);
+});
+
+test("news still starts a turn when the wait that would have taken it was cut off, or belonged to another conversation", async () => {
+  const question = { seq: 1, at: 1, kind: "question", requestId: ASKED, tool: "AskUserQuestion" };
+  const cut = await start();
+  const cutTurn = await atWork(cut.session);
+  const closed = new Promise<void>((resolve) =>
+    server.on("request", function seen(req, res) {
+      if (req.url !== `${cut.path}/wait`) return;
+      server.off("request", seen);
+      res.once("close", resolve);
+      setTimeout(() => caller.abort(), 200);
+    }),
+  );
+  const caller = new AbortController();
+  const { threadRef } = cut.session;
+  await assert.rejects(waitUntil(await tokenOf("alice", ROOM, { threadRef }), cut.path, caller.signal));
+  await closed;
+  await cut.sync([question]);
+  await cutTurn.end();
+
+  const read = await start();
+  const readTurn = await atWork(read.session);
+  await read.sync([question]);
+  const taken = await (await agent("bob"))("POST", `${read.path}/wait`, { timeoutSeconds: 20 });
+  assert.deepEqual([taken.json.events.map((event: Json) => event.kind), taken.json.timedOut], [["question"], false]);
+  await readTurn.end();
+
+  for (const { session } of [cut, read]) {
+    await until(async () => (await wakes(session.id)).length > 0);
+    assert.equal((await wakes(session.id)).length, 1);
+  }
 });
 
 test("news from a session that was told to stop starts no turn", async () => {

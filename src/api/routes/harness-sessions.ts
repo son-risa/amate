@@ -159,11 +159,18 @@ async function command(ctx: ApiCtx) {
 }
 
 async function wait(ctx: ApiCtx) {
+  const gone = new AbortController();
+  ctx.res.once("close", () => gone.abort());
+  if (ctx.res.destroyed) return;
   const session = await owned(ctx);
   if (!session) return;
   const parsed = waitBody.safeParse(ctx.body ?? {});
   if (!parsed.success) return sendJson(ctx.res, 400, { error: "bad_request", message: parsed.error.message });
-  const result = await ctx.deps.harness.wait(session.id, parsed.data.after, parsed.data.timeoutSeconds * 1000);
+  const { after, timeoutSeconds } = parsed.data;
+  const result = await ctx.deps.harness.wait(session.id, after, timeoutSeconds * 1000, {
+    threadRef: ctx.capability!.threadRef,
+    gone: gone.signal,
+  });
   return result ? sendJson(ctx.res, 200, result) : sendJson(ctx.res, 410, { error: "gone" });
 }
 

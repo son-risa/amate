@@ -285,7 +285,7 @@ test("a key written twice in one object is found however it is spelled or laid o
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
   "test/harness-sessions.test.ts":
-    "The fork asks a trigger whether the person still manages the scope it writes to, so the stand-in for the trigger answers that. No assertion changes",
+    "The fork asks a trigger whether the person still manages the scope it writes to, so the stand-in for the trigger answers that. A wait names its conversation here, so the three calls that wait pass it. The fork adds one test, that a long turn started by news is followed by the later news alone, and to the test of a stopped session that one whose bridge never connected goes too",
   "test/execute-scratch.test.ts":
     "The fork adds one test, that the scratch computer carries the run's identity, and one refusal of a credential that would set it. No upstream line changes",
   "test/secret-masking.test.ts":

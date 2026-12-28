@@ -3586,7 +3586,7 @@
     ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 790f5640a までの取り込みで上流が足した（8e485fcdb）。操作の一覧の A-635〜A-640。src/api/routes/harness-sessions.ts と src/harness/harness-sessions.ts。PRM-2073〜2077・2122・2134〜2136 は、入口を通る試験 test/harness-session-entrances.test.ts が持つ。PRM-2079 の見回りには人や呼び手の入口が無いので、上流の部品の試験 test/harness-sessions.test.ts に結んだ。指図の監査の行（harness.command）は AMATE が足した。上流には無い。"
+    "note": "上流 790f5640a までの取り込みで上流が足した（8e485fcdb）。操作の一覧の A-635〜A-640。src/api/routes/harness-sessions.ts と src/harness/harness-sessions.ts。PRM-2073〜2077・2122・2134〜2136・2138・2139 は、入口を通る試験 test/harness-session-entrances.test.ts が持つ。PRM-2079 の見回りには人や呼び手の入口が無いので、上流の部品の試験 test/harness-sessions.test.ts に結んだ。PRM-2139 の「5 分を超えて」も、時計を進める必要があるので同じ部品の試験が持つ。待ちが切れたとき・別の会話が待ったときに知らせを残す所と、配っている途中の知らせを次と混ぜない所は、AMATE が直した。指図の監査の行（harness.command）は AMATE が足した。上流には無い。"
   },
   "REQ-433": {
     "name": "パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、どの発言からの頼みかをその MCP サーバに伝える",

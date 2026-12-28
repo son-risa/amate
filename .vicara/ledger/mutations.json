@@ -62636,8 +62636,8 @@
   {
     "id": "harness-wait-never-times-out",
     "file": "src/harness/harness-sessions.ts",
-    "find": "timedOut: !news }",
-    "replace": "timedOut: false }",
+    "find": "return { session: waitView(seen ?? s), events, timedOut: !news }",
+    "replace": "return { session: waitView(seen ?? s), events, timedOut: false }",
     "expect_red": ["TST-4742"],
     "runner": "core:harness-session-entrances",
     "promise": "PRM-2135",
@@ -62787,6 +62787,54 @@
     "promise": "PRM-2137",
     "aim": "a message that names the company runs on it",
     "why": "the rule of the organization is passed by with one request",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-cut-wait-takes-news",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "ctx.res.once(\"close\", () => gone.abort());",
+    "replace": "void gone;",
+    "expect_red": ["TST-4746"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2138",
+    "aim": "a wait whose caller has gone goes on and marks the question as seen",
+    "why": "nobody ever hears the question, and Claude Code waits for good",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-other-conversation-takes-news",
+    "file": "src/harness/harness-sessions.ts",
+    "find": "if (reader.threadRef !== s.threadRef) return",
+    "replace": "if (!reader) return",
+    "expect_red": ["TST-4746"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2138",
+    "aim": "a wait from another conversation marks the question as seen",
+    "why": "the conversation that gave the work never hears the question",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-news-during-woken-turn-left",
+    "file": "src/harness/harness-sessions.ts",
+    "find": "if (after?.wakes.length) await deliver(s.id);\n    else if (after)",
+    "replace": "if (after)",
+    "expect_red": ["TST-4747"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2139",
+    "aim": "news held during a turn that news started waits for the sweep",
+    "why": "the person waits up to a minute for work that is already done",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "harness-running-news-given-again",
+    "file": "src/harness/harness-sessions.ts",
+    "find": "if (fired) return { unseen, due: at - fired.firedAt! < WAKE_REDRIVE_MS ? undefined : { ...fired, firedAt: at } };",
+    "replace": "if (fired && at - fired.firedAt! < WAKE_REDRIVE_MS) return { unseen, due: undefined };",
+    "expect_red": ["TST-4748"],
+    "runner": "core:harness-sessions",
+    "promise": "PRM-2139",
+    "aim": "news that a long turn is already working on is merged into the next",
+    "why": "the AI acts twice on the same question",
     "by": "hand, 2026-12-28"
   }
 ]
