@@ -11,7 +11,7 @@ concurrency:
   group: mutation-${{ github.event.pull_request.number || github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
-  VICARA: 5a08503db21b0600914b56d6e68ab6b45f9a1a27
+  VICARA: 21d1b1908fb64de8fede4cf9b41d0ea7defe342b
 jobs:
   pick:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
