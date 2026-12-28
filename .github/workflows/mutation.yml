@@ -111,17 +111,19 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
-          SURVIVORS: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+          EVENT: ${{ github.event_name }}
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
         run: |
           set -o pipefail
           mkdir out
           awk -v i="$SHARD" -v n="$SHARDS" 'NR % n == i' keys.txt > out/keys.txt
+          allowed=1
+          if [ "$EVENT" = pull_request ]; then allowed=0; fi
           rc=0
           node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$rc" -gt "$SURVIVORS" ] || [ ! -f "out/result-$SHARD.json" ]; then echo "a target did not turn its test red, or there are no results (exit code $rc)"; exit 1; fi
+          if [ "$rc" -gt "$allowed" ] || [ ! -f "out/result-$SHARD.json" ]; then echo "a target did not turn its test red, or there are no results (exit code $rc)"; exit 1; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:

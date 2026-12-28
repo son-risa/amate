@@ -1690,5 +1690,32 @@
       "ja": "入口を通るとした試験のうち要件の名も理由も無い物の数が上限を超えたときも、赤になる。",
       "held": ["ci-index-requirement-cap-lifted"]
     }
+  ],
+  "PRM-2132": [
+    {
+      "en": "For a pull request, the mutation workflow asks for the targets that changed since the commit the pull request is merged onto,",
+      "ja": "pull request では、変異試験の仕組みが、取り込み先の commit から変わった壊し方を頼み、",
+      "held": ["mutation-run-asks-for-all", "mutation-run-since-itself"]
+    },
+    {
+      "en": "splits them into parts of at most eighty,",
+      "ja": "80 個までの組に分け、",
+      "held": ["mutation-run-shard-too-large"]
+    },
+    {
+      "en": "and gives each target to exactly one part.",
+      "ja": "どの壊し方もちょうど 1 つの組に入れる。",
+      "held": ["mutation-run-target-in-two-shards"]
+    },
+    {
+      "en": "A part fails when the tool reports a target that did not turn its tests red,",
+      "ja": "試験が赤にならなかった壊し方があると道具が知らせた組は赤になり、",
+      "held": ["mutation-run-green-survivor-passes"]
+    },
+    {
+      "en": "and when it leaves no results.",
+      "ja": "結果を残さなかった組も赤になる。",
+      "held": ["mutation-run-missing-results-pass"]
+    }
   ]
 }
