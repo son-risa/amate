@@ -98,30 +98,31 @@ test("a scheduled start compares with the newest whole run on this repository's 
     t,
     "pick",
     "Choose the targets and split them into shards of about eighty",
-    'if [ "${0##*/}" = gh ]; then [ "$1" = api ] && cat artifacts || echo "$3" > downloaded; exit; fi\nprintf "%s\\n" "$@" > asked\necho "mode=$MODE" >> "$GITHUB_OUTPUT"\nwhile [ $# -gt 0 ]; do [ "$1" = --out ] && cp many "$2"; shift; done\nexit 0\n',
+    'if [ "${0##*/}" = gh ]; then if [ "$1" = api ]; then cat page-1; if [ "$2" = --paginate ]; then cat page-2; fi; else echo "$3" > downloaded; fi; exit; fi\nprintf "%s\\n" "$@" > asked\necho "mode=$MODE" >> "$GITHUB_OUTPUT"\nwhile [ $# -gt 0 ]; do [ "$1" = --out ] && cp many "$2"; shift; done\nexit 0\n',
   );
   const kept = (id: number, head_branch = "main", head_repository_id = 1, expired = false) => ({
     expired,
     workflow_run: { id, head_branch, head_repository_id, repository_id: 1 },
   });
-  const files = (...artifacts: object[]) => ({
+  const files = (first: object[], second: object[] = []) => ({
     many: "target\n".repeat(161),
-    artifacts: JSON.stringify({ artifacts }),
+    "page-1": JSON.stringify({ artifacts: first }),
+    "page-2": JSON.stringify({ artifacts: second }),
   });
   const env = { EVENT: "schedule", GITHUB_REPOSITORY: "o/r", MODE: "full" };
 
   const due = pick(
     env,
-    files(kept(3), kept(5), kept(4), kept(6, "topic"), kept(7, "main", 2), kept(8, "main", 1, true)),
+    files([kept(3), kept(4), kept(6, "topic"), kept(7, "main", 2), kept(8, "main", 1, true)], [kept(5)]),
   );
   assert.equal(due.status, 0, due.said);
   assert.equal(due.read("downloaded").trim(), "5");
   assert.match(due.read("asked"), /^--results\n.*\/kept\/mutation_results\.json$/m);
   assert.match(due.read("output"), /^shards=\[0,1,2\]$/m);
 
-  const first = pick(env, files());
+  const first = pick(env, files([]));
   assert.equal(first.status, 0, first.said);
   assert.ok(!first.read("asked").includes("--results"));
   for (const MODE of ["partial", "none"])
-    assert.match(pick({ ...env, MODE }, files(kept(5))).read("output"), /^shards=\[\]$/m);
+    assert.match(pick({ ...env, MODE }, files([kept(5)])).read("output"), /^shards=\[\]$/m);
 });

@@ -62536,5 +62536,17 @@
     "aim": "a due whole run is taken for one that is not due",
     "why": "no whole run ever starts, and the check stays green",
     "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-schedule-first-page-only",
+    "file": ".github/workflows/mutation.yml",
+    "find": " --paginate",
+    "replace": "",
+    "expect_red": ["TST-4739"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2133",
+    "aim": "only the first hundred artifacts are looked at",
+    "why": "artifacts of forks push the results of main off the first page, and a whole run starts when none is due",
+    "by": "hand, 2026-12-28"
   }
 ]

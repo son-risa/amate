@@ -1723,7 +1723,12 @@
     {
       "en": "When the mutation workflow starts on its schedule, it compares with the newest results of a whole run on the main branch of the repository itself,",
       "ja": "変異試験の仕組みが予定の時刻に始まると、その repository 自身の main ブランチで全部を通した、いちばん新しい結果と比べ、",
-      "held": ["mutation-schedule-other-branch", "mutation-schedule-other-repository", "mutation-schedule-oldest-run"],
+      "held": [
+        "mutation-schedule-other-branch",
+        "mutation-schedule-other-repository",
+        "mutation-schedule-oldest-run",
+        "mutation-schedule-first-page-only"
+      ],
       "uncounted": "\"A whole run\" names a kind of run. The merge job uploads results under this name for whole runs, and the test does not check that."
     },
     {
