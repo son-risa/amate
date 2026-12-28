@@ -19796,7 +19796,7 @@
   },
   "TST-4736": {
     "file": "deploy/layers/amate/test/mutation-workflow.test.ts",
-    "promises": ["PRM-2132"]
+    "promises": ["PRM-2132", "PRM-2133"]
   },
   "TST-4737": {
     "file": "deploy/layers/amate/test/mutation-workflow.test.ts",
@@ -19809,5 +19809,11 @@
     "name": "a pull request asks for the targets changed since the commit it is merged onto, eighty to a shard",
     "runner": "layer:mutation-workflow",
     "promises": ["PRM-2132"]
+  },
+  "TST-4739": {
+    "file": "deploy/layers/amate/test/mutation-workflow.test.ts",
+    "name": "a scheduled start compares with the newest whole run on this repository's main branch and splits every target only when a whole run is due",
+    "runner": "layer:mutation-workflow",
+    "promises": ["PRM-2133"]
   }
 }

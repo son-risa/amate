@@ -1,6 +1,8 @@
 name: Mutation tests
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 18 * * *"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 permissions:
@@ -15,6 +17,9 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
     outputs:
       shards: ${{ steps.pick.outputs.shards }}
     steps:
@@ -36,9 +41,17 @@ jobs:
         id: pick
         env:
           EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail
           if [ "$EVENT" = pull_request ]; then
             node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" --changed-only --since "$(git -C repo rev-parse HEAD^1)"
+          elif [ "$EVENT" = schedule ]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mutation-results&per_page=100" |
+              jq -r '[.artifacts[] | select(.expired | not).workflow_run | select(.head_branch == "main" and .head_repository_id == .repository_id).id] | max // empty')
+            if [ -n "$last" ]; then gh run download "$last" --repo "$GITHUB_REPOSITORY" --name mutation-results --dir kept; fi
+            node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" ${last:+--results "$PWD/kept/mutation_results.json"}
+            if ! grep -qx mode=full "$GITHUB_OUTPUT"; then : > keys.txt; fi
           else
             node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/keys.txt"
           fi
@@ -136,8 +149,8 @@ jobs:
             out/run-*.txt
           if-no-files-found: ignore
   merge:
-    needs: shard
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    needs: [pick, shard]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.pick.outputs.shards != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
