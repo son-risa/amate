@@ -116,7 +116,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir out
-          awk -v i="$SHARD" -v n="$SHARDS" 'NR % n == i' keys.txt > out/keys.txt
+          awk -v i="$SHARD" -v n="$SHARDS" 'NR == FNR { t++; next } int((FNR - 1) * n / t) == i' keys.txt keys.txt > out/keys.txt
           allowed=1
           if [ "$EVENT" = pull_request ]; then allowed=0; fi
           rc=0

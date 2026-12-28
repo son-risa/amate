@@ -62444,8 +62444,8 @@
   {
     "id": "mutation-run-target-in-two-shards",
     "file": ".github/workflows/mutation.yml",
-    "find": "NR % n == i",
-    "replace": "NR % n <= i",
+    "find": "n / t) == i",
+    "replace": "n / t) <= i",
     "expect_red": ["TST-4737"],
     "runner": "layer:mutation-workflow",
     "promise": "PRM-2132",

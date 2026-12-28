@@ -65,7 +65,7 @@ test("the mutation workflow breaks each chosen target in exactly one shard and i
     assert.equal(run.status, 0, run.said);
     return run.read("taken").trim().split("\n");
   });
-  assert.deepEqual(taken.flat().sort(), keys);
+  assert.deepEqual(taken.flat(), keys);
   assert.ok(taken.every((names) => names.length >= 2));
 
   assert.equal(shard({ ...env, SHARD: "0", TOOL_RC: "1" }, files).status, 1, "a target that stayed green");
