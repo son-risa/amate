@@ -1879,15 +1879,15 @@
   ],
   "PRM-2140": [
     {
-      "en": "A generated table names, for each route the core declares, the operation that holds it and the promises in force on that operation.",
+      "en": "A generated table names, for each route the core declares, the operations that hold it and the promises in force on them.",
       "ja": "作り直せる表に、core の経路ごとに、それを持つ操作と、その操作に付いた有効な約束が載る。",
-      "held": ["route-table-operation-dropped", "route-table-retired-kept"],
+      "held": ["route-table-shared-route-last-operation", "route-table-retired-kept"],
       "uncounted": "the test itself asks for a row of every route the core declares"
     },
     {
-      "en": "An address of the web app or the sign-in page that leads to a route has a row with the route it leads to and the same promises.",
-      "ja": "Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、同じ約束が載る。",
-      "held": ["route-table-address-without-promises"]
+      "en": "An address of the web app or the sign-in page that leads to a route has a row with the route it leads to, and the operations and promises of both the route and the address itself.",
+      "ja": "Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、その経路と番地自身の両方の操作と約束が載る。",
+      "held": ["route-table-address-without-promises", "route-table-address-own-operation-dropped"]
     },
     {
       "en": "A test is red when the table is behind the ledger or the routes.",

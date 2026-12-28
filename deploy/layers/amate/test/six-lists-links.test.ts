@@ -76,6 +76,8 @@ test("route-promises.json holds the current promises of every core route, and of
   const without = await routePromises({ ...promises, [held!]: { ...promises[held!]!, state: "retired" } });
   assert.deepEqual(without.routes["GET /api/apps/:id"]!.promises, app.promises.slice(1));
   assert.deepEqual(table.routes["POST /auth/desktop"], table.routes["GET /auth/desktop"]);
+  assert.deepEqual(table.routes["POST /v1/admin/sandboxes/:scopeId"]!.ops, ["A-471", "A-473", "A-474"]);
+  assert.deepEqual(table.routes["GET /api/deliveries/events"]!.ops, ["A-153", "A-249", "A-453"]);
 });
 
 test("settled.json closes each row of the seven lists at most once, with a reason in both languages, and no current promise covers a closed row", () => {

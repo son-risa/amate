@@ -25,8 +25,8 @@ export async function routeNames(): Promise<string[]> {
   return (await coreRouteTenancies()).map((r) => r.name);
 }
 
-type RouteRow = { op: string; promises: string[] };
-export type RoutePromises = { _why: string; routes: Record<string, RouteRow & { alias?: string }> };
+type RouteRow = { alias?: string; ops: string[]; promises: string[] };
+export type RoutePromises = { _why: string; routes: Record<string, RouteRow> };
 
 export async function routePromises(promises: Ledger["promises"]): Promise<RoutePromises> {
   const [{ API_ALIASES }, { apiRoutes }, { findRoute }] = await Promise.all([
@@ -38,29 +38,31 @@ export async function routePromises(promises: Ledger["promises"]): Promise<Route
     ROWS: Array<{ id: string; children: Array<{ kind: string; name: string }> }>;
   };
   const { PRM } = promiseFrom(promises);
-  const rows = new Map(
-    base.ROWS.flatMap(({ id: op, children }) => {
-      const held = PRM.filter((p) => p.from.includes(op)).map((p) => p.id);
-      return children
-        .filter((child) => child.kind === ROUTE_KIND)
-        .flatMap(({ name }) => {
-          const [methods, ...path] = name.split(" ") as [string, ...string[]];
-          return methods
-            .split("・")
-            .map((method): [string, RouteRow] => [[method, ...path].join(" "), { op, promises: held }]);
-        });
-    }),
-  );
-  const aliases = [...API_ALIASES].map(([name, target]): [string, RouteRow & { alias: string }] => {
+  const holders = new Map<string, string[]>();
+  for (const { id, children } of base.ROWS)
+    for (const { kind, name } of children) {
+      if (kind !== ROUTE_KIND) continue;
+      const [methods, ...path] = name.split(" ") as [string, ...string[]];
+      for (const method of methods.split("・")) {
+        const entrance = [method, ...path].join(" ");
+        holders.set(entrance, [...(holders.get(entrance) ?? []), id]);
+      }
+    }
+  const rowOf = (ids: string[]): RouteRow => {
+    const ops = [...new Set(ids)].sort();
+    return { ops, promises: PRM.filter((p) => ops.some((op) => p.from.includes(op))).map((p) => p.id) };
+  };
+  const rows = [...holders].map(([name, ops]): [string, RouteRow] => [name, rowOf(ops)]);
+  const aliases = [...API_ALIASES].map(([name, target]): [string, RouteRow] => {
     const method = name.split(" ")[0]!;
     const found = findRoute(apiRoutes, method, target);
     const alias = found && routeName(found.route);
-    const row = alias && rows.get(alias);
-    if (!row) throw new Error(`${name} leads to ${target}, which no row of base.json holds`);
-    return [name, { alias, ...row }];
+    const ops = alias && holders.get(alias);
+    if (!ops) throw new Error(`${name} leads to ${target}, which no row of base.json holds`);
+    return [name, { alias, ...rowOf([...ops, ...(holders.get(name) ?? [])]) }];
   });
   return {
-    _why: "Each web entrance, the operation of base.json that holds it, and the current promises of that operation. A promise belongs to the operation, so it need not have a test through each entrance. One function of the core answers GET, PATCH and DELETE of /v1/crons/:id, and base.json holds it as reading one scheduled run, so the rows of PATCH and DELETE /api/crons/:id show the promises of reading alone, not those of changing (A-065) or deleting (A-066).",
+    _why: "Each web entrance, the operations of base.json that hold it, and the current promises of those operations. The row of an address that leads to a route (alias) also holds what base.json says of the address itself. A promise belongs to an operation, so it need not have a test through each entrance. One function of the core answers GET, PATCH and DELETE of /v1/crons/:id, and base.json holds it as reading one scheduled run, so the rows of PATCH and DELETE /api/crons/:id show the promises of reading alone, not those of changing (A-065) or deleting (A-066).",
     routes: Object.fromEntries([...rows, ...aliases]),
   };
 }

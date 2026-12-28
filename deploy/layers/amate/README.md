@@ -814,7 +814,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | Web の画面のモデルの一覧には、会社のモデルと、その人がつないだ AI アカウントのモデルが並び、送った言葉の回は、そのモデルを選んだ口座で始まる。名指した口座に無いモデルは断られる。組織が個人の AI アカウントを求めているときは、会社のモデルは並ばず、会社を名指して送っても、その人が使っている自分の口座で始まる | `test/signed-in-actions.test.ts` | picker-one-account-alone, picked-account-ignored, picked-account-any-model, company-offered-beside-required, company-picked-beside-required |
 | Claude Code の質問は、始めた会話の待ちが、質問が来る前に切れていたときも、同じ範囲の別の会話が待っていて質問を受け取ったときも、始めた会話で回を始める | `test/harness-session-entrances.test.ts` | harness-cut-wait-takes-news, harness-other-conversation-takes-news |
 | Claude Code の知らせで始まった回が動いている間に来た次の知らせは、その回が終わると、回を 1 つ始める。前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ | `test/harness-session-entrances.test.ts` | harness-news-during-woken-turn-left, harness-running-news-given-again |
-| 作り直せる表に、core の経路ごとに、それを持つ操作と、その操作に付いた有効な約束が載る。Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、同じ約束が載る。表が台帳か経路より古いと、試験が赤になる | `deploy/layers/amate/test/six-lists-links.test.ts` | route-table-retired-kept, route-table-address-without-promises, route-table-operation-dropped |
+| 作り直せる表に、core の経路ごとに、それを持つ操作と、その操作に付いた有効な約束が載る。Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、その経路と番地自身の両方の操作と約束が載る。表が台帳か経路より古いと、試験が赤になる | `deploy/layers/amate/test/six-lists-links.test.ts` | route-table-retired-kept, route-table-address-without-promises, route-table-shared-route-last-operation, route-table-address-own-operation-dropped |
 
 ## Tests no promise names
 
