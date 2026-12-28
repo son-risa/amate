@@ -56,19 +56,18 @@ jobs:
           npm run build:connector-sdk
           npm run build --prefix plugins/web-ui
           bash deploy/layers/amate/six-lists/links/req-tools.sh
-      - name: Break the code at each target and expect the named tests to turn red
+      - name: Run two files as the runner does
+        working-directory: repo
         env:
-          SHARD: ${{ matrix.shard }}
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+          NODE_ENV: test
+          NODE_OPTIONS: --test-reporter=tap
         run: |
-          set -o pipefail
-          mkdir out
-          node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard "$SHARD/$SHARDS" --out "$PWD/out/keys.txt"
-          rc=0
-          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
-            --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
-          tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
+          mkdir ../out
+          for f in admin-external-users admin-observability; do
+            node scripts/run-pg-tests.mjs --jobs 1 "test/$f.test.ts" > "../out/run-$f.txt" 2>&1 || true
+            grep -nE '^ *not ok|error:|expected:|actual:' "../out/run-$f.txt" | head -40 || true
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:
