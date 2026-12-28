@@ -12,7 +12,7 @@
     "test/**/*.test.*",
     "test/run-availability.ts"
   ],
-  "_note": "Upstream tests, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the server skips the source signature or signs people in without a provider (the local bypass), the tested part is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Every upstream file tied to a promise is listed; the files left out are the ones ledger.ts counts as unsorted, and a file that fits no single requirement is among them. C: the test calls parts directly with a fake peer or a child process, without the assembled app or the test database. D: a plain unit test. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
+  "_note": "Upstream tests, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the server skips the source signature or signs people in without a provider (the local bypass), the tested part or the whole app behind the server is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Every upstream file tied to a promise is listed; the files left out are the ones ledger.ts counts as unsorted, and a file that fits no single requirement is among them. C: the test calls parts directly with a fake peer or a child process, without the assembled app or the test database. D: a plain unit test. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
   "_no_entrance_test": {
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The group named later waits for a test: judged from what each one does, less is at stake.",
     "later": {
@@ -989,7 +989,7 @@
   },
   "plugins/web-ui/test/sent-mail.test.ts": {
     "requirements": ["REQ-8"],
-    "kind": "A"
+    "kind": "B"
   },
   "plugins/web-ui/test/session-open-approvals.test.ts": {
     "requirements": ["REQ-42"],
@@ -1368,7 +1368,7 @@
   },
   "test/agent-app-fetch.test.ts": {
     "requirements": ["REQ-120"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/agent-conversations-route.test.ts": {
     "requirements": ["REQ-332", "REQ-410", "REQ-70", "REQ-77"],
@@ -1451,7 +1451,7 @@
   },
   "test/app-token-gate.test.ts": {
     "requirements": ["REQ-124"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/app-workspace-source.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -1761,7 +1761,7 @@
   },
   "test/deploy-always-on-route.test.ts": {
     "requirements": ["REQ-122"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/deploy-always-on.test.ts": {
     "requirements": ["REQ-26"],
@@ -1800,7 +1800,7 @@
   },
   "test/deploy-logs-route.test.ts": {
     "requirements": ["REQ-120"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/deploy-path-serving.test.ts": {
     "requirements": ["REQ-123"],
@@ -3179,7 +3179,7 @@
   },
   "test/swarm-api.test.ts": {
     "requirements": ["REQ-142", "REQ-349"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/swarm-board-controls.test.ts": {
     "requirements": ["REQ-142"],
@@ -3419,7 +3419,7 @@
   },
   "test/web-turn-browser.test.ts": {
     "requirements": ["REQ-110", "REQ-246", "REQ-82"],
-    "kind": "A"
+    "kind": "B"
   },
   "test/web-ui-crons.test.ts": {
     "requirements": ["REQ-148", "REQ-44"],
