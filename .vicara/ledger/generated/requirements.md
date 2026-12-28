@@ -5851,7 +5851,7 @@
       - 検査 TST-82 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `obs-ro`
       - 検査 TST-83 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `巻き戻した先の借りが無い`
       - 検査 TST-84 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_observe.sh` `obs-absent`
-    - PRM-51 myqm-ops の canary 自己試験の約束が成り立つ（赤い門や死んだ面があれば、本番が新しい版のまま残らない）（AMATE）—— 変異 59 本
+    - PRM-51 myqm-ops の canary 自己試験の約束が成り立つ（赤い門や死んだ面があれば、本番が新しい版のまま残らない）（AMATE）—— 変異 58 本
       - 検査 TST-40 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh`
       - 検査 TST-220 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**門が赤なら動いている木を 1 度も動かさない**`
       - 検査 TST-221 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `門が rc=1 なら動いている木を動かさない`
@@ -5914,7 +5914,6 @@
       - 検査 TST-278 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `入れ替えが落ちたことを名指しする`
       - 検査 TST-279 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**lock が消えた版で入れ替えが詰まった**`
       - 検査 TST-280 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**外部 script が取れなければ戻す**`
-      - 検査 TST-281 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**解けない ref の失敗を記録できない。**/ が入った key を作ろうとしている`
       - 検査 TST-282 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**docs が実装に無いものを名指ししている**`
       - 検査 TST-283 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**docs の本数が腐っている**`
       - 検査 TST-284 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh` `**host の門に渡した範囲が違う**`
@@ -6238,7 +6237,7 @@
       - 検査 TST-25 `deploy/layers/amate/test/mutation-table.test.ts`
       - 検査 TST-110 `deploy/layers/amate/test/mutation-table.test.ts` `every mutation target still finds its text exactly once`
       - 検査 TST-111 `deploy/layers/amate/test/mutation-table.test.ts` `every runner is used by a target`
-    - PRM-28 配線が省く任意の依存は、一覧に載った決めであり、その一覧は減る一方である（AMATE）—— 変異 3 本
+    - PRM-28 配線が省く任意の依存は、一覧に載った決めであり、その一覧は減る一方である（AMATE）—— 変異 2 本
       - 検査 TST-26 `deploy/layers/amate/test/optional-deps-wired.test.ts`
       - 検査 TST-78 `deploy/layers/amate/test/optional-deps-wired.test.ts` `every optional dependency field src/wiring.ts and src/start.ts construct is passed at every site, or is on the list that can only shrink`
     - PRM-47 myqm-ops の gate 自己試験の約束が成り立つ（完全に緑の check-all だけが通り、断られた実行は rc=3 のまま）（AMATE）—— 変異 17 本
