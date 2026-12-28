@@ -18,7 +18,7 @@
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 23（上流 5、AMATE 18）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 51（上流 19、AMATE 32）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 53（上流 19、AMATE 34）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
@@ -1464,12 +1464,19 @@
     - PRM-2134 Claude Code を始めるには、働くフォルダと、使うモデル 2 つを渡す。どれかが無いと断られる。返ってくるのは台本で、作業場にプログラムを置き、そのフォルダで、そのモデルで動かし始める（AMATE）—— 変異 7 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4741 `test/harness-session-entrances.test.ts` `starting returns a script that installs the program beside Claude Code and starts it in the named folder on the named models`
-    - PRM-2135 Claude Code を待つ会話には、Claude Code が回を終えると返事が返り、前に見てからの出来事が渡される。決めた時間のうちにそうした知らせが無ければ、時間切れだと伝わる。そこで渡された出来事は、後で回を始めず、別の範囲の会話には、そのような Claude Code は無いと答える（AMATE）—— 変異 5 本
+    - PRM-2135 Claude Code を始めた会話は、Claude Code を待つことができ、Claude Code が回を終えると返事が返り、前に待ってからの出来事が渡される。決めた時間のうちにそうした知らせが無ければ、時間切れだと伝わる。そこで渡された出来事は、後で回を始めない。別の範囲の会話には、そのような Claude Code は無いと答える（AMATE）—— 変異 5 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4742 `test/harness-session-entrances.test.ts` `a conversation at work waits for Claude Code's next news, and what it saw there wakes nothing later`
     - PRM-2136 会話の回が動いている間に来た Claude Code の知らせは、その横で別の回を始めない。その回が終わると、回が 1 つ始まり、その間に来た知らせがまとめて渡される（AMATE）—— 変異 3 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4743 `test/harness-session-entrances.test.ts` `news that comes while the conversation is at work starts one turn when that work ends`
+    - PRM-2138 Claude Code の質問は、始めた会話の待ちが、質問が来る前に切れていたときも、同じ範囲の別の会話が待っていて質問を受け取ったときも、始めた会話で回を始める（AMATE）—— 変異 2 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4746 `test/harness-session-entrances.test.ts` `news still starts a turn when the wait that would have taken it was cut off, or belonged to another conversation`
+    - PRM-2139 Claude Code の知らせで始まった回が動いている間に来た次の知らせは、その回が終わると、回を 1 つ始める。前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ（AMATE）—— 変異 2 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4747 `test/harness-session-entrances.test.ts` `news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news`
+      - 検査 TST-4748 `test/harness-sessions.test.ts` `a turn that Claude Code's news started and that runs past the redrive is followed by the later news alone`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`

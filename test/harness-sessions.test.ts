@@ -10,7 +10,8 @@ import { testMap } from "./support/test-database.ts";
 
 function setup(now = Date.now) {
   const calls: TurnRequest[] = [];
-  const thread = { busy: false, done: Promise.resolve() };
+  const thread = { busy: false };
+  const turn = { done: Promise.resolve() };
   const deliveries = createMemoryDeliveryStore();
   const store = testMap<HarnessSession>(["ownerScopeId"]);
   const harness = createHarnessSessions({
@@ -29,7 +30,7 @@ function setup(now = Date.now) {
       managesScope: async () => false,
       run: async (req) => {
         calls.push(req);
-        await thread.done;
+        await turn.done;
         return { status: "silent" };
       },
     },
@@ -50,7 +51,7 @@ function setup(now = Date.now) {
       commandCursor: 0,
       wait: false,
     });
-  return { harness, calls, deliveries, create, store, thread, sync };
+  return { harness, calls, deliveries, create, store, thread, turn, sync };
 }
 
 const starter = { threadRef: "thread-1", gone: new AbortController().signal };
@@ -196,10 +197,10 @@ test("news that arrives while the conversation is busy wakes it once when it fre
 
 test("a turn that Claude Code's news started and that runs past the redrive is followed by the later news alone", async () => {
   let clock = 1_000;
-  const { harness, calls, create, thread, sync } = setup(() => clock);
+  const { harness, calls, create, thread, turn, sync } = setup(() => clock);
   const s = await create();
   let finish = () => {};
-  thread.done = new Promise<void>((resolve) => (finish = resolve));
+  turn.done = new Promise<void>((resolve) => (finish = resolve));
   await sync(s.id, [{ seq: 1, kind: "question", requestId: "r1", tool: "AskUserQuestion" }]);
   await until(() => calls.length === 1);
   thread.busy = true;
@@ -215,17 +216,23 @@ test("a turn that Claude Code's news started and that runs past the redrive is f
 });
 
 test("a session QM stops ends without waking it", async () => {
-  let clock = Date.now();
-  const { harness, calls, create, sync } = setup(() => clock);
+  const { harness, calls, create, sync } = setup();
   const s = await create();
-  const unconnected = await create();
-  await harness.command(unconnected.id, { type: "stop", by: "U1" });
-  clock += 61 * 60_000;
   await sync(s.id, [{ seq: 1, kind: "connected" }]);
   await harness.command(s.id, { type: "stop", by: "U1" });
   await sync(s.id, [{ seq: 2, kind: "exited", reason: "stopped" }]);
   await harness.sweep();
   assert.equal(calls.length, 0);
   assert.equal(await harness.get(s.id), null);
-  assert.equal(await harness.get(unconnected.id), null);
+});
+
+test("a session told to stop before its bridge connects is removed by the sweep without a wake", async () => {
+  let clock = 1_000;
+  const { harness, calls, create } = setup(() => clock);
+  const s = await create();
+  await harness.command(s.id, { type: "stop", by: "U1" });
+  clock += 61 * 60_000;
+  await harness.sweep();
+  assert.equal(calls.length, 0);
+  assert.equal(await harness.get(s.id), null);
 });
