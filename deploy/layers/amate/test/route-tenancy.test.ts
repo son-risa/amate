@@ -396,6 +396,7 @@ test("core declares a tenancy on these routes alone, and every other core route 
     "POST /v1/files/uploads/:id/parts/:part",
     "POST /v1/harness-sessions",
     "POST /v1/harness-sessions/:id/commands",
+    "POST /v1/harness-sessions/:id/wait",
     "POST /v1/harness-sessions/sync",
     "POST /v1/inbox/selection",
     "POST /v1/keychain/approvals/:id",

@@ -26,6 +26,7 @@ src/connectors/gmail-watch.ts materialized.env[0]
 src/connectors/gmail-watch.ts materialized.env[0]
 src/connectors/oauth.ts secrets.get(p.clientIdEnv)
 src/connectors/oauth.ts secrets.get(p.clientSecretEnv)
+src/connectors/oauth.ts secrets.get(p.hostedDomainEnv)
 src/credentials/connector-token.ts secrets.get(envKey(host,principalId))
 src/credentials/connector-token.ts secrets.get(envKey(host))
 src/credentials/deployment-credentials.ts env[secretEnv]

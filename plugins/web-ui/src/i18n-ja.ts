@@ -845,7 +845,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "平日の毎朝9時に、未読メールを要約して要点を DM で送って。",
   "Failed to archive skill.": "スキルをアーカイブできませんでした。",
   "Failed to create skill.": "スキルを作成できませんでした。",
-  "Failed to load all matching files.": "一致するファイルをすべて読み込めませんでした。",
   "Failed to load apps.": "アプリを読み込めませんでした。",
   "Failed to load background activity.": "バックグラウンド処理を読み込めませんでした。",
   "Failed to load connectors.": "コネクタを読み込めませんでした。",

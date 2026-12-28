@@ -1,8 +1,6 @@
 # calls outside src/api/routes whose path reaches a core route but whose method the gate cannot decide, as "file callee(path)", one per line. test/route-callers.test.ts holds it; give the call a method literal or drop its line when it no longer appears.
 plugins/auth/src/index.ts withSourceAuthNonce(/v1/surface-config)
 plugins/auth/src/sessions.ts withSourceAuthNonce(/v1/auth/broker/sessions${})
-plugins/chassis/src/claims.ts withSourceAuthNonce(/v1/auth/broker/claim)
-plugins/chassis/src/external-members.ts withSourceAuthNonce(/v1/auth/broker/email-allowed?email=${})
 plugins/portal/src/app-handoff.ts withSourceAuthNonce(/v1/auth/broker/host-tenant?host=${})
 plugins/portal/src/index.ts withSourceAuthNonce(/v1/admin/impersonate)
 plugins/portal/src/index.ts withSourceAuthNonce(/v1/admin/impersonate/stop)

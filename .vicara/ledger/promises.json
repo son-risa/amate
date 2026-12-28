@@ -15520,8 +15520,8 @@
     "settings": []
   },
   "PRM-2076": {
-    "name": "A question from Claude Code starts one turn in the conversation that started it, and the question waits once even when the program sends the same events again. A request for permission, a finished turn, an error and the end each start a turn there as well, and progress on its own does not. An order is handed to the program again until it says that it has received it, and not after.",
-    "ja": "Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない",
+    "name": "A question from Claude Code starts one turn in the conversation that started it, and the question waits once even when the program sends the same events again. A request for permission, a finished turn, an error and the end each start a turn there as well, and progress on its own does not. Once Claude Code has been told to stop, its news starts none, and if its program never connected, the session is gone at the next check once an hour has passed. An order is handed to the program again until it says that it has received it, and not after.",
+    "ja": "Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。止めるように言った後は、知らせが来ても回は始まらず、プログラムが一度もつながっていなければ、1 時間を過ぎた後の見回りで無くなる。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない",
     "requirement": "REQ-432",
     "origin": "amate",
     "state": "current",
@@ -16044,5 +16044,59 @@
     "operations": [],
     "settings": [],
     "closed": "検査の道具の性質"
+  },
+  "PRM-2134": {
+    "name": "Starting Claude Code takes the folder to work in and the two models to run on, and is refused when one of them is missing. The answer is a script that puts the program on the computer and starts it in that folder, on those models.",
+    "ja": "Claude Code を始めるには、働くフォルダと、使うモデル 2 つを渡す。どれかが無いと断られる。返ってくるのは台本で、作業場にプログラムを置き、そのフォルダで、そのモデルで動かし始める",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-635"],
+    "settings": []
+  },
+  "PRM-2135": {
+    "name": "The conversation that started Claude Code can wait for it, and is answered when Claude Code finishes a turn, with what happened since the conversation last waited. When there is no such news in the time it set, it is told that the time ran out. What it was given there starts no turn later. A conversation of another scope is told that there is no such session.",
+    "ja": "Claude Code を始めた会話は、Claude Code を待つことができ、Claude Code が回を終えると返事が返り、前に待ってからの出来事が渡される。決めた時間のうちにそうした知らせが無ければ、時間切れだと伝わる。そこで渡された出来事は、後で回を始めない。別の範囲の会話には、そのような Claude Code は無いと答える",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-639", "A-640"],
+    "settings": []
+  },
+  "PRM-2136": {
+    "name": "News from Claude Code that comes while the conversation is at work starts no turn beside that work. When the work ends, one turn starts with the news that came in the meantime.",
+    "ja": "会話の回が動いている間に来た Claude Code の知らせは、その横で別の回を始めない。その回が終わると、回が 1 つ始まり、その間に来た知らせがまとめて渡される",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-639"],
+    "settings": []
+  },
+  "PRM-2137": {
+    "name": "The list of models in the web app offers the company's models beside those of the AI accounts the person connected, and a message starts its turn on the account its model was picked from. A model that the named account does not have is refused. When the organization asks for personal AI accounts, the company's models are not offered, and a message that names the company starts on the account the person uses.",
+    "ja": "Web の画面のモデルの一覧には、会社のモデルと、その人がつないだ AI アカウントのモデルが並び、送った言葉の回は、そのモデルを選んだ口座で始まる。名指した口座に無いモデルは断られる。組織が個人の AI アカウントを求めているときは、会社のモデルは並ばず、会社を名指して送っても、その人が使っている自分の口座で始まる",
+    "requirement": "REQ-435",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-234", "A-526"],
+    "settings": []
+  },
+  "PRM-2138": {
+    "name": "A question from Claude Code still starts a turn in the conversation that started it when that conversation's wait was cut off before the question came, and when another conversation of the scope waited and was given the question.",
+    "ja": "Claude Code の質問は、始めた会話の待ちが、質問が来る前に切れていたときも、同じ範囲の別の会話が待っていて質問を受け取ったときも、始めた会話で回を始める",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-639", "A-640"],
+    "settings": []
+  },
+  "PRM-2139": {
+    "name": "News from Claude Code that comes while a turn started by its earlier news is running starts one turn when that turn ends, and the earlier news is not given again there, also when the first turn ran for more than five minutes.",
+    "ja": "Claude Code の知らせで始まった回が動いている間に来た次の知らせは、その回が終わると、回を 1 つ始める。前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ",
+    "requirement": "REQ-432",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-639"],
+    "settings": []
   }
 }

@@ -1,16 +1,9 @@
-import { getRuntimeConfig, type RuntimeConfig } from "./runtime-config-cache.ts";
+import { getRuntimeConfig, type ModelAccount, type RuntimeConfig } from "./runtime-config-cache.ts";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { serverText } from "./i18n.ts";
 import { getBaseModel, type ModelMetadata } from "./pi-models.ts";
 
 export type ModelOptionValue = string;
-
-export function migrateStoredModelValue(value: string): string {
-  for (const prefix of ["pi:", "claude:"]) {
-    if (value.startsWith(prefix)) return value.slice(prefix.length);
-  }
-  return value;
-}
 
 export interface ModelOption {
   value: ModelOptionValue;
@@ -20,6 +13,7 @@ export interface ModelOption {
   groupLabel: string;
   displayProvider?: string;
   source?: string;
+  account?: ModelAccount;
 }
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -128,7 +122,16 @@ function runtimeFor(scopeKey?: string | null): RuntimeOptions {
   let options = derived.get(config);
   if (!options) {
     options = {
-      options: runtimeModelOptions(config.models, config.modelCatalog),
+      options: [
+        ...runtimeModelOptions(config.models, config.modelCatalog),
+        ...(config.otherAccounts ?? []).flatMap(({ account, models, modelCatalog }) =>
+          runtimeModelOptions(models, modelCatalog).map((option) => ({
+            ...option,
+            value: `${account}:${option.value}`,
+            account,
+          })),
+        ),
+      ],
       defaultValue: config.effective.modelId,
     };
     derived.set(config, options);
@@ -138,6 +141,25 @@ function runtimeFor(scopeKey?: string | null): RuntimeOptions {
 
 export function getModelOptions(scopeKey?: string | null): ModelOption[] {
   return runtimeFor(scopeKey).options;
+}
+
+export function modelOptionFor(value: ModelOptionValue, scopeKey?: string | null): ModelOption | undefined {
+  const options = getModelOptions(scopeKey);
+  const account = getRuntimeConfig(scopeKey)?.account;
+  const covered = account === "personal" ? ["anthropic", "openai"] : [account];
+  const prefix = covered.map((name) => `${name}:`).find((name) => value.startsWith(name));
+  const current = prefix ? value.slice(prefix.length) : value;
+  return options.find((option) => option.value === current);
+}
+
+export function modelOptionAccount(option: ModelOption, scopeKey?: string | null): ModelAccount | undefined {
+  const account = option.account ?? getRuntimeConfig(scopeKey)?.account;
+  return account === "personal" ? undefined : account;
+}
+
+export function modelPickValue(option: ModelOption, scopeKey?: string | null): ModelOptionValue {
+  const account = option.account ? undefined : modelOptionAccount(option, scopeKey);
+  return account ? `${account}:${option.value}` : option.value;
 }
 
 export function defaultModelValue(scopeKey?: string | null): ModelOptionValue {

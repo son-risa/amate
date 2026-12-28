@@ -71,7 +71,7 @@ const TRANSLATED_CALLS: Record<string, number> = {
   "file-tile.ts": 10,
   "file-upload.ts": 3,
   "file-viewer.ts": 27,
-  "files.ts": 29,
+  "files.ts": 28,
   "fire-and-forget.ts": 3,
   "folder-drop.ts": 4,
   "fork-origin.ts": 7,

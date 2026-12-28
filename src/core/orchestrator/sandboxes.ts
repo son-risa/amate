@@ -110,6 +110,8 @@ export interface TurnSandboxContext {
   egressTokenForTurn: string | undefined;
   egressTokenForPolicy: (policy: Resolution["egress"]) => Promise<string | undefined>;
   openResourceAccess?: boolean;
+  webhookTurn?: boolean;
+  internalAudience?: boolean;
   visibleSkillsForTurn: (sources?: readonly string[]) => Promise<SkillResolution[]>;
   reviewGate: boolean;
 }
@@ -532,7 +534,7 @@ export function createTurnSandboxes(ctx: TurnSandboxContext) {
     return handle;
   };
   const writableScopeId = resolution.writableScopeId;
-  const { accessResource, usableResources, jobComputerPlan } = createTurnSandboxAccess({
+  const { accessResource, usableResources, jobComputerPlan, memberTurn } = createTurnSandboxAccess({
     deps,
     actor,
     resolution,
@@ -541,6 +543,8 @@ export function createTurnSandboxes(ctx: TurnSandboxContext) {
     openResourceAccess,
     botActor: input.botActor,
     botMayUse,
+    internalAudience: ctx.internalAudience === true,
+    webhook: ctx.webhookTurn === true,
   });
   const provisionJobComputer = async (): Promise<SandboxHandle> => {
     const resources = deps.sandboxResources!;
@@ -622,6 +626,7 @@ export function createTurnSandboxes(ctx: TurnSandboxContext) {
     provisionJobSandbox,
     accessResource,
     usableResources,
+    memberTurn,
     provisionResource,
     useSkill: turnSkills.useSkill,
     reclaimBox,

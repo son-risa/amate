@@ -129,13 +129,13 @@
   "REQ-432": [
     {
       "ja": "作業場で動かす Claude Code は、会社のモデルを使える会話からだけ始められ、",
-      "held": ["PRM-2073"],
+      "held": ["PRM-2073", "PRM-2134"],
       "uncounted": "one route starts a session, and the refusals of that route are in the promise"
     },
     {
       "ja": "同じ範囲の会話だけが見て指図でき、",
-      "held": ["PRM-2074", "PRM-2075"],
-      "uncounted": "the four routes that reach a session are in one file, and the promises go through each of them"
+      "held": ["PRM-2074", "PRM-2075", "PRM-2135"],
+      "uncounted": "the five routes that reach a session are in one file, and the promises go through each of them"
     },
     {
       "ja": "受け付けた指図はだれが出したかが監査の記録に残り、",
@@ -143,7 +143,7 @@
     },
     {
       "ja": "質問・許しの求め・終わりは始めた会話に届き、",
-      "held": ["PRM-2076"]
+      "held": ["PRM-2076", "PRM-2135", "PRM-2136", "PRM-2138", "PRM-2139"]
     },
     {
       "ja": "動いている間はその作業場をしまえず、",
@@ -294,6 +294,17 @@
       "ja": "途中の経過だけでは始めない。",
       "held": ["harness-wakes-on-progress"],
       "uncounted": "the kinds of news that start a turn are one list in one file, and the test sends each of them"
+    },
+    {
+      "en": "Once Claude Code has been told to stop, its news starts none,",
+      "ja": "止めるように言った後は、知らせが来ても回は始まらず、",
+      "held": ["harness-stopped-still-wakes"]
+    },
+    {
+      "en": "and if its program never connected, the session is gone at the next check once an hour has passed.",
+      "ja": "プログラムが一度もつながっていなければ、1 時間を過ぎた後の見回りで無くなる。",
+      "held": ["harness-stopped-unconnected-kept"],
+      "uncounted": "whether the program ever connected is one state of the session, and the test sets it by starting a session and never answering for it"
     },
     {
       "en": "An order is handed to the program again",
@@ -1741,6 +1752,129 @@
       "en": "and starts no part when the tool says otherwise.",
       "ja": "そうでなければ組を 1 つも始めない。",
       "held": ["mutation-schedule-not-due-runs-all"]
+    }
+  ],
+  "PRM-2134": [
+    {
+      "en": "Starting Claude Code takes the folder to work in and the two models to run on, and is refused when one of them is missing.",
+      "ja": "Claude Code を始めるには、働くフォルダと、使うモデル 2 つを渡す。どれかが無いと断られる。",
+      "held": ["harness-start-without-folder", "harness-start-without-model", "harness-start-without-small-model"]
+    },
+    {
+      "en": "The answer is a script that puts the program on the computer",
+      "ja": "返ってくるのは台本で、作業場にプログラムを置き、",
+      "held": ["harness-launch-without-program"]
+    },
+    {
+      "en": "and starts it in that folder, on those models.",
+      "ja": "そのフォルダで、そのモデルで動かし始める",
+      "held": ["harness-launch-in-home", "harness-launch-one-model", "harness-launch-never-starts"]
+    }
+  ],
+  "PRM-2135": [
+    {
+      "en": "The conversation that started Claude Code can wait for it, and is answered when Claude Code finishes a turn,",
+      "ja": "Claude Code を始めた会話は、Claude Code を待つことができ、Claude Code が回を終えると返事が返り、",
+      "held": ["harness-wait-misses-news"]
+    },
+    {
+      "en": "with what happened since the conversation last waited.",
+      "ja": "前に待ってからの出来事が渡される。",
+      "held": ["harness-wait-repeats-seen"]
+    },
+    {
+      "en": "When there is no such news in the time it set, it is told that the time ran out.",
+      "ja": "決めた時間のうちにそうした知らせが無ければ、時間切れだと伝わる。",
+      "held": ["harness-wait-never-times-out"]
+    },
+    {
+      "en": "What it was given there starts no turn later.",
+      "ja": "そこで渡された出来事は、後で回を始めない。",
+      "held": ["harness-wait-still-wakes"]
+    },
+    {
+      "en": "A conversation of another scope is told that there is no such session.",
+      "ja": "別の範囲の会話には、そのような Claude Code は無いと答える",
+      "held": ["harness-wait-across-scopes"]
+    }
+  ],
+  "PRM-2136": [
+    {
+      "en": "News from Claude Code that comes while the conversation is at work starts no turn beside that work.",
+      "ja": "会話の回が動いている間に来た Claude Code の知らせは、その横で別の回を始めない。",
+      "held": ["harness-wake-while-at-work"]
+    },
+    {
+      "en": "When the work ends, one turn starts",
+      "ja": "その回が終わると、回が 1 つ始まり、",
+      "held": ["harness-held-news-left"]
+    },
+    {
+      "en": "with the news that came in the meantime.",
+      "ja": "その間に来た知らせがまとめて渡される",
+      "held": ["harness-held-news-first-alone"]
+    }
+  ],
+  "PRM-2137": [
+    {
+      "en": "The list of models in the web app offers the company's models beside those of the AI accounts the person connected,",
+      "ja": "Web の画面のモデルの一覧には、会社のモデルと、その人がつないだ AI アカウントのモデルが並び、",
+      "held": ["picker-one-account-alone"]
+    },
+    {
+      "en": "and a message starts its turn on the account its model was picked from.",
+      "ja": "送った言葉の回は、そのモデルを選んだ口座で始まる。",
+      "held": ["picked-account-ignored"]
+    },
+    {
+      "en": "A model that the named account does not have is refused.",
+      "ja": "名指した口座に無いモデルは断られる。",
+      "held": ["picked-account-any-model"]
+    },
+    {
+      "en": "When the organization asks for personal AI accounts, the company's models are not offered,",
+      "ja": "組織が個人の AI アカウントを求めているときは、会社のモデルは並ばず、",
+      "held": ["company-offered-beside-required"]
+    },
+    {
+      "en": "and a message that names the company starts on the account the person uses.",
+      "ja": "会社を名指して送っても、その人が使っている自分の口座で始まる",
+      "held": ["company-picked-beside-required"]
+    }
+  ],
+  "REQ-435": [
+    {
+      "ja": "Web の画面では、会社のモデルと、自分でつないだ AI アカウントのモデルを同じ一覧から選べ、送った言葉は選んだ口座で動く。",
+      "held": ["PRM-2137"]
+    },
+    {
+      "ja": "組織が個人の AI アカウントを求めているときは、会社のモデルは選べない",
+      "held": ["PRM-2137"]
+    }
+  ],
+  "PRM-2138": [
+    {
+      "en": "A question from Claude Code still starts a turn in the conversation that started it when that conversation's wait was cut off before the question came,",
+      "ja": "Claude Code の質問は、始めた会話の待ちが、質問が来る前に切れていたときも、",
+      "held": ["harness-cut-wait-takes-news"]
+    },
+    {
+      "en": "and when another conversation of the scope waited and was given the question.",
+      "ja": "同じ範囲の別の会話が待っていて質問を受け取ったときも、始めた会話で回を始める",
+      "held": ["harness-other-conversation-takes-news"]
+    }
+  ],
+  "PRM-2139": [
+    {
+      "en": "News from Claude Code that comes while a turn started by its earlier news is running starts one turn when that turn ends,",
+      "ja": "Claude Code の知らせで始まった回が動いている間に来た次の知らせは、その回が終わると、回を 1 つ始める。",
+      "held": ["harness-news-during-woken-turn-left"]
+    },
+    {
+      "en": "and the earlier news is not given again there, also when the first turn ran for more than five minutes.",
+      "ja": "前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ",
+      "held": ["harness-running-news-given-again"],
+      "unheld": "the six minutes are written into the store by the test"
     }
   ]
 }
