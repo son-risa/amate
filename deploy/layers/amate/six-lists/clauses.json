@@ -2009,9 +2009,9 @@
       "held": ["brain-link-address-hidden"]
     },
     {
-      "en": "then the brain's name without invisible characters,",
-      "ja": "続けて、見えない文字を除いた脳の名と、",
-      "held": ["brain-link-invisible-label"]
+      "en": "then the brain's name without special blank characters or characters that turn the reading direction,",
+      "ja": "続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、",
+      "held": ["brain-link-invisible-label", "brain-link-direction-character"]
     },
     {
       "en": "and who last changed the brain",

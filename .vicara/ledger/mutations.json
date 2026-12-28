@@ -63037,8 +63037,20 @@
     "expect_red": ["TST-4754"],
     "runner": "core:memory-brain-secret-drop",
     "promise": "PRM-2144",
-    "aim": "invisible characters of the name reach the page",
+    "aim": "special blank characters of the name reach the page",
     "why": "a name of blanks pushes the rest of the notice out of sight",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "brain-link-direction-character",
+    "file": "src/api/routes/secret-drop.ts",
+    "find": "    .replace(/\\p{Cf}/gu, \"\")\n",
+    "replace": "",
+    "expect_red": ["TST-4754"],
+    "runner": "core:memory-brain-secret-drop",
+    "promise": "PRM-2144",
+    "aim": "a character that turns the reading direction reaches the page",
+    "why": "a turned name can read as another address",
     "by": "hand, 2026-12-29"
   },
   {

@@ -16137,8 +16137,8 @@
     "settings": []
   },
   "PRM-2144": {
-    "name": "The page of a link for a memory brain's secret shows the address where conversation text goes, then the brain's name without invisible characters, and who last changed the brain and that it was through the agent",
-    "ja": "記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、見えない文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す",
+    "name": "The page of a link for a memory brain's secret shows the address where conversation text goes, then the brain's name without special blank characters or characters that turn the reading direction, and who last changed the brain and that it was through the agent",
+    "ja": "記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す",
     "requirement": "REQ-437",
     "origin": "amate",
     "state": "current",
