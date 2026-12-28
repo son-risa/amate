@@ -1,8 +1,7 @@
-# base e892e431de90570dd7ee21beb7bb30445c386506
-route-gone	POST SYNC_PATH	upstream 18d9dcf40 renames the constant to HARNESS_SYNC_PATH and keeps the path; route-tenancy and the route lists follow the new name
-env-gone	GOOGLE_WORKSPACE_DOMAIN	upstream 3d5d06acb reads it through the hostedDomainEnv field of the Google provider; unread-env-keys.txt says how, and the setting stays
-export-gone	coreEmailAllowed	upstream 425f96655 removes it; the auth plugin now calls coreEmailAdmission, and nothing of the fork names it
-export-gone	resyncModelSelection	upstream 1151d4836 removes it with the old stored model values; nothing of the fork names it
-export-gone	migrateStoredModelValue	upstream 1151d4836 stops reading the old stored model values; composer-loadout.ts dropped its call in this sync
-export-gone	INTERNAL_ONLY_REFUSAL	upstream cb775003f keeps it inside sandbox-resources.ts; untranslated-user-text.test.ts reads it from that file
-export-gone	refusesSender	upstream cb775003f replaces it with memberTurnRefusal; nothing of the fork names it
+# base fb30863696c98c513a78d6a3b70cb5151cb6fddc
+copy	plugins/web-ui: Shared gateway	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: Company key or subscription	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: Personal account	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: Spend by provider and payer	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: Paid by	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: No provider breakdown available in this window.	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts

@@ -15,6 +15,7 @@ import { browserSessionCookie, browserSessionDeps } from "./support/browser-sess
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
+import { bill } from "./support/spend-usage.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
 
@@ -385,4 +386,57 @@ test("an admin deletes a memory binding and then its brain from the web screen, 
   assert.deepEqual(await kept(), [["house"], []]);
   answered(await admin("DELETE", "/memory-registry/brains/house"), 200);
   assert.deepEqual(await kept(), [[], []]);
+});
+
+test("an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none", async () => {
+  const put = (person: string, id: string, body: Json) =>
+    as(person)("PUT", `/mcp-servers/${id}`, { url: `https://${id}.example.com/mcp`, validate: false, ...body });
+  const kept = async (id: string) => (await built.mcpServers!.get(id)) ?? null;
+  const elsewhere = "https://elsewhere.example.com/mcp";
+  answered(await admin("POST", "/grants", { principalId: "carol", role: "owner", scopeId: orgScope() }), 200);
+  answered(await put("carol", "crm", {}), 403, "forbidden");
+  assert.equal(await kept("crm"), null);
+
+  answered(await put("admin-alice", "crm", { auth: "bearer", bearerToken: "first-key" }), 200);
+  const crm = await kept("crm");
+  answered(await put("admin-alice", "crm", { auth: "bearer", url: elsewhere }), 400, "bad_request");
+  assert.deepEqual(await kept("crm"), crm);
+  answered(await put("admin-alice", "crm", { auth: "bearer", url: elsewhere, bearerToken: "second-key" }), 200);
+  const moved = await kept("crm");
+  assert.deepEqual([moved?.url, moved?.bearerToken], [elsewhere, "second-key"]);
+
+  const each = { credentialScope: "per-user", credentialHost: "accounts.example.com" };
+  answered(await put("admin-alice", "notes", each), 200);
+  const notes = await kept("notes");
+  for (const change of [
+    { url: elsewhere },
+    { credentialScope: "shared" },
+    { credentialHost: "other.example.com" },
+    { credentialAccountType: "personal" },
+  ])
+    answered(await put("admin-alice", "notes", { ...each, ...change }), 400, "bad_request");
+  assert.deepEqual(await kept("notes"), notes);
+});
+
+test("an admin sees the company's model spend split by provider and by who paid, and a non-admin does not", async () => {
+  const scope = personalScope("bob");
+  for (const [costUsd, transport] of [
+    [4, { provider: "anthropic", billing: "model_gateway" }],
+    [2, { provider: "anthropic", billing: "org_key" }],
+    [1, { provider: "openai", billing: "personal_account" }],
+    [0.5, undefined],
+  ] as const)
+    await bill(built.sessions, "dm:bob:priced", "dm", scope, { costUsd }, "mock", transport);
+  answered(await mallory("GET", "/spend"), 403, "forbidden");
+  const spend = await admin("GET", "/spend");
+  answered(spend, 200);
+  assert.deepEqual(
+    spend.json.providers.map((row: Json) => [row.provider, row.billing, row.costUsd]),
+    [
+      ["anthropic", "model_gateway", 4],
+      ["anthropic", "org_key", 2],
+      ["openai", "personal_account", 1],
+      [null, null, 0.5],
+    ],
+  );
 });

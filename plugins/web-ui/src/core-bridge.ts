@@ -1385,7 +1385,7 @@ async function drive(
   const work: WorkBlock = { status: "thinking", activity: [] };
   const onError = (e: unknown): void => {
     if (!(e instanceof NetworkError)) return fail(stream, partial, errChain(e));
-    const errorMessage = "Message wasn’t sent. Check your connection and try again.";
+    const errorMessage = t("Message wasn’t sent. Check your connection and try again.");
     const message = latestUserMessage(agent);
     if (message) message.sendFailure = errorMessage;
     fail(stream, partial, errorMessage, true);

@@ -6462,7 +6462,7 @@
           "cond": "頼んだ人が組織の管理者で、印が頼んだ人自身の権限を運ぶ（carriesPersonAuthority）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open; 署名した仕組みは x-admin-actor の見出しが組織の管理者を指すとき（GET の道は actor を求めないので、本番の構えでも portal の印なしで通る）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:382-388",
+            "src/api/routes/admin.ts:388-394",
             "src/api/server.ts:61-86",
             "src/api/routes/admin/slack-mirror.ts:139-142",
             "src/api/routes/shared.ts:148-183",
@@ -6534,7 +6534,7 @@
           "cond": "道具の一覧に操作が載るのは operationsAvailable（人の権限を運ぶ回で、頼んだ人が組織の管理者のとき。自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78。回が人の権限を運ぶかは personFireTurn・personAuthorityTurn で決まる、src/core/orchestrator.ts:618-623）に持ち主で判定。src/core/orchestrator/capability-tokens.ts:178-182、src/core/orchestrator.ts:2176）; それ以外は whoami だけ; 呼ぶたびに道の authorizeAdmin で確かめ直す [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
           "rel": "admin の付与（adminStatusOf・org_admin）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
@@ -6611,7 +6611,7 @@
           "cond": "頼んだ人が組織の管理者で、印が頼んだ人自身の権限を運ぶ（carriesPersonAuthority）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open; 署名した仕組みは x-admin-actor の見出しが組織の管理者を指すとき（GET の道は actor を求めないので、本番の構えでも portal の印なしで通る）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:375-381",
+            "src/api/routes/admin.ts:381-387",
             "src/api/server.ts:61-86",
             "src/api/routes/admin/slack-mirror.ts:91-94",
             "src/api/routes/shared.ts:148-183",
@@ -6899,14 +6899,14 @@
           "cond": "今の回の返事に添える; surfaceTools の回は一覧に無い（surface の post の files を使う） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる]",
           "rel": "今の会話",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/turn.ts:13-36",
-            "src/agent/agent-tools.ts:195",
-            "src/tools/primitives.ts:1384-1387"
+            "src/agent/agent-tools.ts:196",
+            "src/tools/primitives.ts:1377-1380"
           ],
           "doubt": "",
           "show": [],
@@ -6974,7 +6974,7 @@
           "cond": "頼んだ人が組織の管理者で、印が頼んだ人自身の権限を運ぶ（carriesPersonAuthority）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open; 署名した仕組みは x-admin-actor の見出しが組織の管理者を指すとき（GET の道は actor を求めないので、本番の構えでも portal の印なしで通る）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:431-439",
+            "src/api/routes/admin.ts:437-445",
             "src/api/server.ts:61-86",
             "src/api/routes/admin/observability.ts:133-136",
             "src/api/routes/shared.ts:148-183",
@@ -7714,16 +7714,16 @@
           "cond": "今の会話の範囲の仕事だけ（listByScope） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 deleg: delegateWork の回は一覧から外れる]",
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
-            "src/agent/agent-tools.ts:177",
-            "src/tools/primitives.ts:1333-1336",
+            "src/agent/agent-tools.ts:178",
+            "src/tools/primitives.ts:1326-1329",
             "src/connectors/background-exec-broker.ts:245-247",
-            "src/agent/agent-tools.ts:121,204-208"
+            "src/agent/agent-tools.ts:122,205-209"
           ],
           "doubt": "",
           "show": [],
@@ -7791,16 +7791,16 @@
           "cond": "rec.scopeId が今の会話の範囲 [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 deleg: delegateWork の回は一覧から外れる]",
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
-            "src/agent/agent-tools.ts:177",
-            "src/tools/primitives.ts:1281-1292",
+            "src/agent/agent-tools.ts:178",
+            "src/tools/primitives.ts:1275-1286",
             "src/connectors/background-exec-broker.ts:110-126",
-            "src/agent/agent-tools.ts:121,204-208"
+            "src/agent/agent-tools.ts:122,205-209"
           ],
           "doubt": "",
           "show": [],
@@ -7868,16 +7868,16 @@
           "cond": "rec.scopeId が今の会話の範囲 [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 deleg: delegateWork の回は一覧から外れる]",
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
-            "src/agent/agent-tools.ts:177",
-            "src/tools/primitives.ts:1294-1320",
+            "src/agent/agent-tools.ts:178",
+            "src/tools/primitives.ts:1288-1313",
             "src/connectors/background-exec-broker.ts:110-126",
-            "src/agent/agent-tools.ts:121,204-208"
+            "src/agent/agent-tools.ts:122,205-209"
           ],
           "doubt": "",
           "show": [],
@@ -7945,16 +7945,16 @@
           "cond": "rec.scopeId が今の会話の範囲; 秘密を使う仕事（jobOnly）は断る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 deleg: delegateWork の回は一覧から外れる]",
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
-            "src/agent/agent-tools.ts:177",
-            "src/tools/primitives.ts:1325-1331",
+            "src/agent/agent-tools.ts:178",
+            "src/tools/primitives.ts:1318-1324",
             "src/connectors/background-exec-broker.ts:110-126",
-            "src/agent/agent-tools.ts:121,204-208"
+            "src/agent/agent-tools.ts:122,205-209"
           ],
           "doubt": "",
           "show": [],
@@ -8022,16 +8022,16 @@
           "cond": "見張りの ownerScopeId が今の会話の範囲 [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 deleg: delegateWork の回は一覧から外れる]",
           "rel": "monitors.ownerScopeId",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
-            "src/agent/agent-tools.ts:177",
-            "src/tools/primitives.ts:1343-1346",
+            "src/agent/agent-tools.ts:178",
+            "src/tools/primitives.ts:1336-1339",
             "src/monitors/monitor-broker.ts:162-170",
-            "src/agent/agent-tools.ts:121,204-208"
+            "src/agent/agent-tools.ts:122,205-209"
           ],
           "doubt": "",
           "show": [],
@@ -8066,16 +8066,16 @@
           "cond": "rec.scopeId が今の会話の範囲 [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 deleg: delegateWork の回は一覧から外れる]",
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
-            "src/agent/agent-tools.ts:177",
-            "src/tools/primitives.ts:1338-1341",
+            "src/agent/agent-tools.ts:178",
+            "src/tools/primitives.ts:1331-1334",
             "src/monitors/monitor-broker.ts:112-116",
-            "src/agent/agent-tools.ts:121,204-208"
+            "src/agent/agent-tools.ts:122,205-209"
           ],
           "doubt": "",
           "show": [],
@@ -10697,7 +10697,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; AI は回の範囲の構えが strict なら 403（server.ts:175-185）; scope が org でなく cron の ownerScopeId と違えば 403（cron is outside the requested scope）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:315",
+            "src/api/routes/admin.ts:321",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/artifacts.ts:138-144",
             "src/api/routes/shared.ts:44-65",
@@ -10774,10 +10774,10 @@
             "src/api/routes/crons.ts:466",
             "src/api/routes/crons.ts:326-343",
             "src/api/routes/crons.ts:68-79",
-            "src/api/control-service.ts:550-554",
+            "src/api/control-service.ts:556-560",
             "src/api/control-service.ts:206-229",
             "src/api/server.ts:216-245",
-            "src/api/control-service.ts:206-229,541-542",
+            "src/api/control-service.ts:206-229,547-548",
             "src/api/routes/crons.ts:68-79,335"
           ],
           "doubt": "source は 404、AI は 403（not your cron）と見え方が分かれる",
@@ -10812,17 +10812,17 @@
           "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1301",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1301",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:550-559",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/api/control-service.ts:556-565",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "HTTP を通さず、道の capability の枝と同じ ControlService.getCronRuns を直に呼ぶ（src/api/routes/crons.ts:332）",
           "show": [1, 2, 3, 4, 5, 16],
@@ -10890,7 +10890,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; AI は回の範囲の構えが strict なら 403（server.ts:175-185）; scope が org でなく cron の ownerScopeId と違えば 403（cron is outside the requested scope）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:314",
+            "src/api/routes/admin.ts:320",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/artifacts.ts:105-111",
             "src/api/routes/shared.ts:44-65",
@@ -11004,17 +11004,17 @@
           "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; 一覧には管理できる cron と listCronsForViewer で見える cron を出す [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1301-1319",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1301-1319",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:531-539",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/api/control-service.ts:537-545",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "道の capability の枝と同じ ControlService.listCrons（src/api/routes/crons.ts:244）",
           "show": [1, 2, 3, 4, 5, 16],
@@ -11085,7 +11085,7 @@
             "src/api/routes/crons.ts:478",
             "src/api/routes/crons.ts:167-239",
             "src/api/routes/crons.ts:143-159",
-            "src/api/control-service.ts:457-516",
+            "src/api/control-service.ts:463-522",
             "src/api/server.ts:216-245"
           ],
           "doubt": "送り先の所属の判定（not_a_member）を出す所まで辿っていない",
@@ -11120,16 +11120,16 @@
           "cond": "持ち主の範囲（personal・今の会話の範囲）に作る; メンバー: 送り先の private channel・group のメンバー（resolveReachTarget、not_a_member）; 関係なし: 送り先が公開 channel か相手への DM; 自分で動く回は持ち主（cron の owner）として作る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）・送り先（directory_channel_members）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:366-529"
+            "src/api/control-service.ts:380-535"
           ],
           "doubt": "道の capability の枝と同じ ControlService.createCron（src/api/routes/crons.ts:193）",
           "show": [1, 2, 3, 4, 5, 6, 10, 11, 15, 16],
@@ -11195,13 +11195,13 @@
           "deny": "見えない",
           "auth": "either",
           "inh": true,
-          "cond": "GET は administersCron（canAdministerCron か、組織の管理者。src/api/cron-administration.ts:70-76）が通るか、listCronsForViewer で見える cron（組織の範囲・入っている channel・見えるプロジェクト・送り先が本人）なら可、外れれば 404; PATCH・DELETE は administersCron（canAdministerCron（owner か acl_grants の write）か、組織の管理者）、外れれば人の枝は 404、AI の枝は 403（not your cron、src/api/control-service.ts:511・691、crons.ts:150）; 人の枝は principalId が組織の管理者なら canAdministerCron が外れても通る（GET は gateSourceCronRead、PATCH・DELETE は gateSourceCron。src/api/routes/crons.ts:88・74・374・378）; AI の枝の組織の管理者は、人の権限を運ぶ回に限って通る（src/auth/capability-token.ts:306-307、src/api/control-service.ts:706・498・706・803）; PATCH は script を含めば 400、変えられる欄は runtime・title・task・schedule・enabled・archived だけ; runtime の変更は choosesScopeRuntime; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138。PATCH・DELETE は別の origin からの書き込みなので 403、browser-session.ts:262-263）",
+          "cond": "GET は administersCron（canAdministerCron か、組織の管理者。src/api/cron-administration.ts:70-76）が通るか、listCronsForViewer で見える cron（組織の範囲・入っている channel・見えるプロジェクト・送り先が本人）なら可、外れれば 404; PATCH・DELETE は administersCron（canAdministerCron（owner か acl_grants の write）か、組織の管理者）、外れれば人の枝は 404、AI の枝は 403（not your cron、src/api/control-service.ts:517・691、crons.ts:150）; 人の枝は principalId が組織の管理者なら canAdministerCron が外れても通る（GET は gateSourceCronRead、PATCH・DELETE は gateSourceCron。src/api/routes/crons.ts:88・74・374・378）; AI の枝の組織の管理者は、人の権限を運ぶ回に限って通る（src/auth/capability-token.ts:306-307、src/api/control-service.ts:696・498・706・803）; PATCH は script を含めば 400、変えられる欄は runtime・title・task・schedule・enabled・archived だけ; runtime の変更は choosesScopeRuntime; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138。PATCH・DELETE は別の origin からの書き込みなので 403、browser-session.ts:262-263）",
           "rel": "crons.owner・ownerScopeId・acl_grants（cron の ref に write）・directory_channel_members・プロジェクト（cronVisibility）",
           "at": [
             "src/api/routes/crons.ts:467-475",
             "src/api/routes/crons.ts:348-475",
             "src/api/routes/crons.ts:68-94",
-            "src/api/control-service.ts:541-548",
+            "src/api/control-service.ts:547-554",
             "src/api/control-service.ts:206-229",
             "src/api/server.ts:216-245",
             "src/api/app-messaging.ts:38-61",
@@ -11239,17 +11239,17 @@
           "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; 管理できない cron も listCronsForViewer で見えれば可 [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1301-1319",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1301-1319",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:541-548",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/api/control-service.ts:547-554",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "道の capability の枝と同じ ControlService.getCron（src/api/routes/crons.ts:355）",
           "show": [1, 2, 3, 4, 5, 8, 13, 16],
@@ -11314,21 +11314,21 @@
           "deny": "断る",
           "auth": "道具（AI だけ）",
           "inh": true,
-          "cond": "canAdministerCron が通ること（作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバーで managesScope; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または個人の範囲でない cron の acl_grants の write）; 外れれば forbidden; runtime の変更は choosesScopeRuntime; 台本（script）を変えるのは ownsCron が通る人か、人の権限を運ぶ回の組織の管理者だけで（src/api/control-service.ts:731-738）、cron の範囲が回の範囲と同じときだけ（違えば bad_request）; 組織の管理者は、人の権限を運ぶ回なら canAdministerCron が外れても通り（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/api/control-service.ts:510）、持ち主でなくても台本を変えられる（src/api/control-service.ts:731-738）; ただし web の回は代理中の管理者が代理先の本人として始められる（web-turns.ts:142・284、browser-session.ts:268-275） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
+          "cond": "canAdministerCron が通ること（作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバーで managesScope; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または個人の範囲でない cron の acl_grants の write）; 外れれば forbidden; runtime の変更は choosesScopeRuntime; 台本（script）を変えるのは ownsCron が通る人か、人の権限を運ぶ回の組織の管理者だけで（src/api/control-service.ts:721-728）、cron の範囲が回の範囲と同じときだけ（違えば bad_request）; 組織の管理者は、人の権限を運ぶ回なら canAdministerCron が外れても通り（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/api/control-service.ts:516）、持ち主でなくても台本を変えられる（src/api/control-service.ts:721-728）; ただし web の回は代理中の管理者が代理先の本人として始められる（web-turns.ts:142・284、browser-session.ts:268-275） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
+            "src/agent/agent-tools.ts:181-190",
             "src/api/control-service.ts:206-229",
-            "src/api/control-service.ts:562-615",
+            "src/api/control-service.ts:568-619",
             "src/resolution/scope-membership.ts:232-251",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/agent/agent-tools.ts:123,205-209"
           ],
-          "doubt": "道の capability の枝と同じ ControlService.patchCron 根拠の patchCron に、台本を変えるのは持ち主か人の権限を運ぶ回の組織の管理者だけ（src/api/control-service.ts:731-738）・範囲が違えば断る、の門が在る。権限は 確かめた",
+          "doubt": "道の capability の枝と同じ ControlService.patchCron 根拠の patchCron に、台本を変えるのは持ち主か人の権限を運ぶ回の組織の管理者だけ（src/api/control-service.ts:721-728）・範囲が違えば断る、の門が在る。権限は 確かめた",
           "show": [],
           "showDeny": false,
           "tenant": "名乗り"
@@ -11394,17 +11394,17 @@
           "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1301-1319",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1301-1319",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:670-678",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/api/control-service.ts:663",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "道の capability の枝と同じ ControlService.deleteCron（src/api/routes/crons.ts:361）",
           "show": [],
@@ -11469,15 +11469,15 @@
           "deny": "見えない",
           "auth": "either",
           "inh": true,
-          "cond": "administersCron（canAdministerCron（owner か acl_grants の write）か、組織の管理者。src/api/cron-administration.ts:70-76）、外れれば 404; 人の枝は principalId が組織の管理者なら canAdministerCron が外れても通る（gateSourceCron、src/api/routes/crons.ts:75・291）; AI の枝の組織の管理者は、人の権限を運ぶ回に限って通る（src/auth/capability-token.ts:306-307、src/api/control-service.ts:510・821）; 止めた・片づけた cron は不可",
+          "cond": "administersCron（canAdministerCron（owner か acl_grants の write）か、組織の管理者。src/api/cron-administration.ts:70-76）、外れれば 404; 人の枝は principalId が組織の管理者なら canAdministerCron が外れても通る（gateSourceCron、src/api/routes/crons.ts:75・291）; AI の枝の組織の管理者は、人の権限を運ぶ回に限って通る（src/auth/capability-token.ts:306-307、src/api/control-service.ts:516・821）; 止めた・片づけた cron は不可",
           "rel": "crons.owner・ownerScopeId・acl_grants（cron の ref に write）・directory_channel_members・プロジェクト（cronVisibility）",
           "at": [
             "src/api/routes/crons.ts:465",
             "src/api/routes/crons.ts:302-324",
-            "src/api/control-service.ts:699-704",
+            "src/api/control-service.ts:689-694",
             "src/api/control-service.ts:206-229",
             "src/api/server.ts:216-245",
-            "src/api/control-service.ts:704-707"
+            "src/api/control-service.ts:694-697"
           ],
           "doubt": "",
           "show": [1, 2, 3, 4, 5, 7, 12, 16],
@@ -11508,20 +11508,20 @@
           "deny": "断る",
           "auth": "道具（AI だけ）",
           "inh": true,
-          "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; 止めた・片づけた cron は不可; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:510） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
+          "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; 止めた・片づけた cron は不可; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:516） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1301-1319",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1301-1319",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:699-726",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/api/control-service.ts:689-716",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "道の capability の枝と同じ ControlService.runCron（src/api/routes/crons.ts:306）",
           "show": [1, 2, 3, 4, 5, 7, 12, 16],
@@ -11589,17 +11589,17 @@
           "cond": "ownsCron だけ（acl_grants の write では共有できない）; personal の cron は write で共有できない; 送り先が channel・group・team なら belongsToScope [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（ownsCron）・送り先の範囲",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1319",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1319",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:875-905",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/api/control-service.ts:865-895",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "共有の門は ownsCron（control-service.ts:861-862）で canAdministerCron より狭い",
           "show": [],
@@ -11677,15 +11677,15 @@
           "deny": "断る",
           "auth": "either",
           "inh": true,
-          "cond": "owner か acl_grants の write; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:510）; 自分の fire の回（threadRef が cron:<id>:fire:）は部屋の検査（inInternalRoom）の代わりに authorizesCapabilityScope で通す（src/api/control-service.ts:497-506）; 持ち主も、cron が group か非公開チャンネルにあれば今のメンバーでないと通らない; AI は回の範囲の構えが strict なら 403（server.ts:175-185）",
+          "cond": "owner か acl_grants の write; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:516）; 自分の fire の回（threadRef が cron:<id>:fire:）は部屋の検査（inInternalRoom）の代わりに authorizesCapabilityScope で通す（src/api/control-service.ts:503-512）; 持ち主も、cron が group か非公開チャンネルにあれば今のメンバーでないと通らない; AI は回の範囲の構えが strict なら 403（server.ts:175-185）",
           "rel": "crons.owner・ownerScopeId・acl_grants（cron の ref に write）・directory_channel_members・プロジェクト（cronVisibility）",
           "at": [
             "src/api/routes/crons.ts:457",
             "src/api/routes/crons.ts:290-300",
-            "src/api/control-service.ts:617-667",
+            "src/api/control-service.ts:621-663",
             "src/api/control-service.ts:206-229",
             "src/api/server.ts:175-185",
-            "src/api/control-service.ts:638-639,639-643"
+            "src/api/control-service.ts:642-643,643-647"
           ],
           "doubt": "人は capability が無く 403",
           "show": [1, 2, 3, 4, 5, 16],
@@ -11716,20 +11716,20 @@
           "deny": "断る",
           "auth": "道具（AI だけ）",
           "inh": true,
-          "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; 片づけた cron と fire が引き継ぎ書きを読まない cron は不可; 自分の fire の回（threadRef が cron:<id>:fire:）は部屋の検査（inInternalRoom）の代わりに authorizesCapabilityScope で通す（src/api/control-service.ts:497-506）; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:510） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
+          "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; 片づけた cron と fire が引き継ぎ書きを読まない cron は不可; 自分の fire の回（threadRef が cron:<id>:fire:）は部屋の検査（inInternalRoom）の代わりに authorizesCapabilityScope で通す（src/api/control-service.ts:503-512）; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:516） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1305",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1305",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:617-668",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/api/control-service.ts:621-663",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "道の capability の枝と同じ ControlService.noteCron（src/api/routes/crons.ts:297）",
           "show": [1, 2, 3, 4, 5, 16],
@@ -11828,16 +11828,16 @@
           "deny": "見えない",
           "auth": "either",
           "inh": true,
-          "cond": "owner か acl_grants の write（入れるのは A-519 の /enable）; 組織の管理者も通る（administersCron、src/api/cron-administration.ts:70-76）。人の枝は principalId が組織の管理者なら canAdministerCron が外れても通り（gateSourceCron、src/api/routes/crons.ts:75・250）、AI の枝は人の権限を運ぶ回に限る（src/auth/capability-token.ts:306-307、src/api/control-service.ts:510・811）; 持ち主も、cron が group か非公開チャンネルにあれば今のメンバーでないと通らない; 断るときは入口で違う（人は 404 で見えない、crons.ts:67-78。AI は 403 not your cron で断る、control-service.ts:498-499・crons.ts:245-247）; AI は回の範囲の構えが strict なら 403（server.ts:175-185）",
+          "cond": "owner か acl_grants の write（入れるのは A-519 の /enable）; 組織の管理者も通る（administersCron、src/api/cron-administration.ts:70-76）。人の枝は principalId が組織の管理者なら canAdministerCron が外れても通り（gateSourceCron、src/api/routes/crons.ts:75・250）、AI の枝は人の権限を運ぶ回に限る（src/auth/capability-token.ts:306-307、src/api/control-service.ts:516・811）; 持ち主も、cron が group か非公開チャンネルにあれば今のメンバーでないと通らない; 断るときは入口で違う（人は 404 で見えない、crons.ts:67-78。AI は 403 not your cron で断る、control-service.ts:498-499・crons.ts:245-247）; AI は回の範囲の構えが strict なら 403（server.ts:175-185）",
           "rel": "crons.owner・ownerScopeId・acl_grants（cron の ref に write）・directory_channel_members・プロジェクト（cronVisibility）",
           "at": [
             "src/api/routes/crons.ts:462",
             "src/api/routes/crons.ts:260-275",
-            "src/api/control-service.ts:680-697",
+            "src/api/control-service.ts:672-687",
             "src/api/control-service.ts:206-229",
             "src/api/server.ts:216-245",
             "src/api/server.ts:175-185",
-            "src/api/control-service.ts:206-215,668-669",
+            "src/api/control-service.ts:206-215,663",
             "src/api/routes/crons.ts:264-270"
           ],
           "doubt": "",
@@ -11869,24 +11869,24 @@
           "deny": "断る",
           "auth": "道具（AI だけ）",
           "inh": true,
-          "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:510・811） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
+          "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:516・811） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1307",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1307",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:680-697",
-            "src/agent/agent-tools.ts:122,204-208",
+            "src/api/control-service.ts:672-687",
+            "src/agent/agent-tools.ts:123,205-209",
             "src/agent/agent-tools/cron.ts:223,365-374",
-            "src/api/control-service.ts:562-590"
+            "src/api/control-service.ts:568-594"
           ],
-          "doubt": "道の capability の枝と同じ ControlService.setCronEnabled（src/api/routes/crons.ts:265）。道具の disable は止めるだけ。入れるのは道具の patch に enabled:true を渡す形で、ControlService.patchCron（administersCron。canAdministerCron か、人の権限を運ぶ回の組織の管理者。src/api/cron-administration.ts:70-76、src/api/control-service.ts:510・706）を通る",
+          "doubt": "道の capability の枝と同じ ControlService.setCronEnabled（src/api/routes/crons.ts:265）。道具の disable は止めるだけ。入れるのは道具の patch に enabled:true を渡す形で、ControlService.patchCron（administersCron。canAdministerCron か、人の権限を運ぶ回の組織の管理者。src/api/cron-administration.ts:70-76、src/api/control-service.ts:516・706）を通る",
           "show": [1, 2, 3, 4, 5, 16],
           "showDeny": true,
           "tenant": "名乗り"
@@ -11949,12 +11949,12 @@
           "deny": "断る",
           "auth": "either",
           "inh": true,
-          "cond": "owner か acl_grants の write; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:510）; destinationKey が capability の送り先にある; AI は回の範囲の構えが strict なら 403（server.ts:175-185）",
+          "cond": "owner か acl_grants の write; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:516）; destinationKey が capability の送り先にある; AI は回の範囲の構えが strict なら 403（server.ts:175-185）",
           "rel": "crons.owner・ownerScopeId・acl_grants（cron の ref に write）・directory_channel_members・プロジェクト（cronVisibility）",
           "at": [
             "src/api/routes/crons.ts:464",
             "src/api/routes/crons.ts:277-288",
-            "src/api/control-service.ts:728-755",
+            "src/api/control-service.ts:718-745",
             "src/api/control-service.ts:206-229",
             "src/api/server.ts:175-185"
           ],
@@ -11987,20 +11987,20 @@
           "deny": "断る",
           "auth": "道具（AI だけ）",
           "inh": true,
-          "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; destinationKey が capability.destinations にある; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:510） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
+          "cond": "作った人は owner と同じときだけ; 持ち主は ownerScopeId が group か private channel なら今のメンバー（managesScope）; メンバーは owner が範囲そのもの（actsAsScope）で今のメンバー、または acl_grants の write; destinationKey が capability.destinations にある; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:516） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools.ts:180-189",
-            "src/tools/primitives.ts:640-644・1309",
+            "src/agent/agent-tools.ts:181-190",
+            "src/tools/primitives.ts:639-643・1309",
             "src/api/control-service.ts:206-229",
             "src/resolution/scope-membership.ts:232-251",
-            "src/api/control-service.ts:728-755",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/api/control-service.ts:718-745",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "道の capability の枝と同じ ControlService.retargetCron（src/api/routes/crons.ts:285）",
           "show": [1, 2, 3, 4, 5, 16],
@@ -12068,7 +12068,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open; 自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78）に持ち主を頼んだ人として同じ判定を通る（carriesPersonAuthority、src/api/server.ts:70）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:293-299",
+            "src/api/routes/admin.ts:299-305",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/artifacts.ts:35-37",
             "src/api/routes/shared.ts:44-65",
@@ -12282,7 +12282,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; AI は回の範囲の構えが strict なら 403（server.ts:175-185）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:137",
+            "src/api/routes/admin.ts:137-143",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/custom-providers.ts:261-263",
             "src/api/routes/shared.ts:44-65",
@@ -12354,7 +12354,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:493-499",
+            "src/api/routes/admin.ts:499-505",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/sessions.ts:309-311",
             "src/api/routes/shared.ts:44-65",
@@ -13118,14 +13118,14 @@
           "cond": "新しいアプリは持ち主 personal:<頼んだ人>; 既にある名前の更新・改名・戻しは canManage（managesHome か acl_grants の write の受け手の範囲に書ける） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる]",
           "rel": "deployments.ownerScopeId・createdBy・acl_grants（write）",
           "at": [
-            "src/agent/agent-tools.ts:170-173",
-            "src/agent/agent-tools.ts:121,204-207",
+            "src/agent/agent-tools.ts:171-174",
+            "src/agent/agent-tools.ts:122,205-208",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
-            "src/agent/agent-tools/workspace.ts:298-414",
-            "src/tools/primitives.ts:1039-1108",
+            "src/agent/agent-tools/workspace.ts:298-411",
+            "src/tools/primitives.ts:1038-1107",
             "src/deploy/deploy-service.ts:340-352,746-790",
             "src/deploy/deploy-service.ts:803-810"
           ],
@@ -13308,17 +13308,17 @@
           "cond": "公開の切り替えは ownerScopeId が personal:<頼んだ人> だけで externalAppSharing が on; scope・email の共有は principalManagesArtifactHome（家は personal:<持ち主>）; email は読むだけ; ただし web の回は代理中の管理者が代理先の本人として始められる（web-turns.ts:142・284、browser-session.ts:268-275） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
           "rel": "deployments.ownerScopeId・createdBy・acl_grants",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:330-450",
-            "src/api/control-service.ts:844-995",
+            "src/api/control-service.ts:834-973",
             "src/resolution/scope-membership.ts:255-269",
-            "src/tools/primitives.ts:1110-1113",
+            "src/tools/primitives.ts:1109-1112",
             "src/deploy/deploy-service.ts:600-607",
-            "src/agent/agent-tools.ts:170-173"
+            "src/agent/agent-tools.ts:171-174"
           ],
           "doubt": "道 POST /v1/deployments/:id/share とは別の処理（ControlService.shareArtifact と deploy.setDeploymentPublic）",
           "show": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
@@ -13905,8 +13905,8 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:306",
-            "src/api/routes/admin.ts:300-306",
+            "src/api/routes/admin.ts:312",
+            "src/api/routes/admin.ts:306-312",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/artifacts.ts:35-37",
             "src/api/routes/shared.ts:44-65",
@@ -14315,7 +14315,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:410",
+            "src/api/routes/admin.ts:416",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/users.ts:333-336",
             "src/api/routes/shared.ts:44-65"
@@ -14455,7 +14455,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人自身が始めた回で頼んだ人の共有の構えが open; 自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78）に持ち主を頼んだ人として同じ判定を通る（carriesPersonAuthority、src/api/server.ts:70）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:173-182",
+            "src/api/routes/admin.ts:179-188",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/observability.ts:17-20",
             "src/api/routes/shared.ts:44-65",
@@ -14795,7 +14795,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人自身が始めた回で頼んだ人の共有の構えが open; 自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78）に持ち主を頼んだ人として同じ判定を通る（carriesPersonAuthority、src/api/server.ts:70）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:276-282",
+            "src/api/routes/admin.ts:282-288",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/observability.ts:55-57",
             "src/api/routes/shared.ts:44-65",
@@ -14867,7 +14867,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; AI は回の範囲の構えが strict なら 403",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:483",
+            "src/api/routes/admin.ts:489",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/users.ts:99-112",
             "src/api/routes/shared.ts:44-65",
@@ -14938,7 +14938,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:484",
+            "src/api/routes/admin.ts:490",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/users.ts:265-267",
             "src/api/routes/shared.ts:44-65"
@@ -15615,13 +15615,13 @@
           "cond": "今の会話の範囲の計算機と workspace にだけ書く（sandbox_id が別の範囲なら断る） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる]",
           "rel": "sandbox_resources.ownerScopeId・writableScopeId",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:258-296",
-            "src/tools/primitives.ts:1023-1037,577-596"
+            "src/tools/primitives.ts:1022-1036,576-595"
           ],
           "doubt": "道 POST /v1/files/upload とは別の処理（Files ではなく作業場に書く）",
           "show": [2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 16],
@@ -15724,7 +15724,7 @@
           "inh": true,
           "cond": "作った人: 作業場の範囲が今の会話の範囲; 関係なし: shared/ の下の acl_grants で共有された file（grantedHandles） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "作業場（writableScopeId）・grantedHandles（acl_grants）・sandbox_resources.ownerScopeId",
-          "at": ["src/tools/primitives.ts:945-997", "src/sandbox/sandbox-resources.ts:104-116,149-154"],
+          "at": ["src/tools/primitives.ts:944-996", "src/sandbox/sandbox-resources.ts:104-116,149-154"],
           "doubt": "道 GET /v1/files/:id/content とは別の処理",
           "show": [1, 2, 3, 4, 5, 10, 15, 16],
           "showDeny": false,
@@ -15811,15 +15811,15 @@
           "cond": "作った人: 家が personal か公開 channel; 持ち主: canManageScope（personal は本人、group・private channel は今のメンバー）; メンバー: team の今のメンバー、group・private channel の今のメンバー; 送り先が channel・group・team なら belongsToScope [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
           "rel": "home.ownerScopeId・createdBy（principalManagesArtifactHome）・送り先の範囲（belongsToScope）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:330-450",
-            "src/api/control-service.ts:844-995",
+            "src/api/control-service.ts:834-973",
             "src/resolution/scope-membership.ts:255-269",
-            "src/agent/agent-tools.ts:168"
+            "src/agent/agent-tools.ts:169"
           ],
           "doubt": "",
           "show": [],
@@ -15887,7 +15887,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open; 自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78）に持ち主を頼んだ人として同じ判定を通る（carriesPersonAuthority、src/api/server.ts:70）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:258-266",
+            "src/api/routes/admin.ts:264-272",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/files.ts:84-86",
             "src/api/routes/shared.ts:44-65",
@@ -15960,7 +15960,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=unless-org-scope: ?scope が org か、会話が DM か共有の構え open",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:268-274",
+            "src/api/routes/admin.ts:274-280",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/files.ts:130-132",
             "src/api/routes/shared.ts:44-65",
@@ -16031,7 +16031,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open; 自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78）に持ち主を頼んだ人として同じ判定を通る（carriesPersonAuthority、src/api/server.ts:70）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:248-256",
+            "src/api/routes/admin.ts:254-262",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/files.ts:54-61",
             "src/api/routes/shared.ts:44-65",
@@ -16070,7 +16070,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open; 自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78）に持ち主を頼んだ人として同じ判定を通る（carriesPersonAuthority、src/api/server.ts:70）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:238-246",
+            "src/api/routes/admin.ts:248-254",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/files.ts:16-23",
             "src/api/routes/shared.ts:44-65",
@@ -16148,7 +16148,7 @@
             "src/api/capability-gate.ts:36-39",
             "src/api/capability-gate.ts:62-86",
             "src/api/git-http-broker.ts:135-173",
-            "src/api/credential-broker.ts:207-224",
+            "src/api/credential-broker.ts:208-225",
             "src/core/orchestrator.ts:1300-1788",
             "src/core/orchestrator.ts:1989-2014",
             "src/wiring.ts:1874-1889",
@@ -16258,7 +16258,7 @@
           "cond": "",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:468-474",
+            "src/api/routes/admin.ts:474-480",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/users.ts:556-557",
             "src/api/routes/shared.ts:44-65",
@@ -16329,7 +16329,7 @@
           "cond": "",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:475-481",
+            "src/api/routes/admin.ts:481-487",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/users.ts:580-581",
             "src/api/routes/shared.ts:44-65",
@@ -16497,7 +16497,7 @@
           "cond": "",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:516-522",
+            "src/api/routes/admin.ts:522-528",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/users.ts:477-479",
             "src/api/routes/shared.ts:44-65"
@@ -16534,7 +16534,7 @@
           "cond": "",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:509-515",
+            "src/api/routes/admin.ts:515-521",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/users.ts:490-492",
             "src/api/routes/shared.ts:44-65"
@@ -16693,7 +16693,7 @@
           "at": [
             "src/credentials/keychain-approval.ts:101-114",
             "src/credentials/keychain-approval.ts:56-58",
-            "src/api/routes/keychain.ts:437-444"
+            "src/api/routes/keychain.ts:444-451"
           ],
           "doubt": "組織の管理者にも持ち主の代わりに決める道は無い（get が ownerId で絞る。未確認（読んでいない））。AI と仕組みの列は未確認",
           "show": [],
@@ -16760,9 +16760,9 @@
           "cond": "メンバーは依頼の requesterScopeId が今の会話の範囲と同じとき",
           "rel": "keychain_asks.requesterId・ownerId・requesterScopeId",
           "at": [
-            "src/api/routes/keychain.ts:436",
-            "src/api/routes/keychain.ts:378-384",
-            "src/api/routes/keychain.ts:69-93"
+            "src/api/routes/keychain.ts:443",
+            "src/api/routes/keychain.ts:385-391",
+            "src/api/routes/keychain.ts:71-95"
           ],
           "doubt": "人は capability が無く 401",
           "show": [],
@@ -16829,10 +16829,10 @@
           "cond": "会話が personal・channel・group のどれかで、頼んだ人と鍵の持ち主の両方がその範囲に今も属する。personal 以外の会話では双方が internal",
           "rel": "keychain の鍵の ownerId・belongsToScope",
           "at": [
-            "src/api/routes/keychain.ts:435",
-            "src/api/routes/keychain.ts:279-324",
-            "src/api/routes/keychain.ts:69-93",
-            "src/api/routes/keychain.ts:303-306,316-326"
+            "src/api/routes/keychain.ts:442",
+            "src/api/routes/keychain.ts:286-331",
+            "src/api/routes/keychain.ts:71-95",
+            "src/api/routes/keychain.ts:310-313,323-333"
           ],
           "doubt": "",
           "show": [],
@@ -16899,9 +16899,9 @@
           "cond": "",
           "rel": "keychain の鍵の ownerId",
           "at": [
-            "src/api/routes/keychain.ts:409",
-            "src/api/routes/keychain.ts:177-179",
-            "src/api/routes/keychain.ts:69-93"
+            "src/api/routes/keychain.ts:416",
+            "src/api/routes/keychain.ts:184-186",
+            "src/api/routes/keychain.ts:71-95"
           ],
           "doubt": "人は capability が無く 401",
           "show": [],
@@ -16969,9 +16969,9 @@
           "cond": "",
           "rel": "keychain の鍵の ownerId（＝capability.actorId）",
           "at": [
-            "src/api/routes/keychain.ts:408",
-            "src/api/routes/keychain.ts:95-156",
-            "src/api/routes/keychain.ts:69-93"
+            "src/api/routes/keychain.ts:415",
+            "src/api/routes/keychain.ts:97-157",
+            "src/api/routes/keychain.ts:71-95"
           ],
           "doubt": "",
           "show": [],
@@ -17038,9 +17038,9 @@
           "cond": "",
           "rel": "keychain の鍵の ownerId",
           "at": [
-            "src/api/routes/keychain.ts:420",
-            "src/api/routes/keychain.ts:193-197",
-            "src/api/routes/keychain.ts:69-93"
+            "src/api/routes/keychain.ts:427",
+            "src/api/routes/keychain.ts:200-204",
+            "src/api/routes/keychain.ts:71-95"
           ],
           "doubt": "",
           "show": [],
@@ -17108,10 +17108,10 @@
           "cond": "リンクの印（?t= の capability。aud・drop・actorId・範囲が受け渡しと合う）が正しく、x-drop-owner の見出しが受け渡しの ownerId と同じ。印が合わない・無い受け渡しは 404、持ち主が違えば 403; portal の GET /drop/:id/form から呼ぶとき、代理（なりすまし）は効かない。portal が portal_session の本人（session.sub）で判定・中継し、portal_impersonate を読まないので、代理中の管理者も自分として扱う（plugins/portal/src/index.ts:805・1380-1388）",
           "rel": "secret_drops.ownerId",
           "at": [
-            "src/api/routes/secret-drop.ts:567",
-            "src/api/routes/secret-drop.ts:429-441",
+            "src/api/routes/secret-drop.ts:577",
+            "src/api/routes/secret-drop.ts:439-451",
             "src/api/server.ts:165-178",
-            "src/api/routes/secret-drop.ts:159-178"
+            "src/api/routes/secret-drop.ts:167-186"
           ],
           "doubt": "",
           "show": [],
@@ -17178,8 +17178,8 @@
           "cond": "onBehalfOf はこの回で話した internal の人（verifiedConversationSpeaker）; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "secret_drops.ownerId",
           "at": [
-            "src/api/routes/secret-drop.ts:566",
-            "src/api/routes/secret-drop.ts:333-379",
+            "src/api/routes/secret-drop.ts:576",
+            "src/api/routes/secret-drop.ts:341-389",
             "src/api/routes/shared.ts:85-116"
           ],
           "doubt": "自動の回は capability.triggered で 403（secret-drop.ts:345）とみなした",
@@ -17248,9 +17248,9 @@
           "cond": "リンクの印（?t=）が受け渡しと合い（合わなければ 404）、x-drop-owner の見出しが ownerId と同じで（違えば 403）、脳の受け渡しでなければ範囲の認可（dropScopeAuthorized。通らなければ 409）が通る; portal の POST /drop/:id から呼ぶとき、代理（なりすまし）は効かない。portal が portal_session の本人（session.sub）で判定・中継し、portal_impersonate を読まないので、代理中の管理者も自分として扱う（plugins/portal/src/index.ts:805・1390-1404）",
           "rel": "secret_drops.ownerId・audienceScopeId",
           "at": [
-            "src/api/routes/secret-drop.ts:568",
-            "src/api/routes/secret-drop.ts:461-485",
-            "src/api/routes/secret-drop.ts:159-178"
+            "src/api/routes/secret-drop.ts:578",
+            "src/api/routes/secret-drop.ts:471-495",
+            "src/api/routes/secret-drop.ts:167-186"
           ],
           "doubt": "",
           "show": [],
@@ -17317,9 +17317,9 @@
           "cond": "メンバーは付与の audienceScopeId が今の会話の範囲と同じとき",
           "rel": "keychain の付与の ownerId・audienceScopeId",
           "at": [
-            "src/api/routes/keychain.ts:426",
-            "src/api/routes/keychain.ts:200-205",
-            "src/api/routes/keychain.ts:69-93"
+            "src/api/routes/keychain.ts:433",
+            "src/api/routes/keychain.ts:207-212",
+            "src/api/routes/keychain.ts:71-95"
           ],
           "doubt": "",
           "show": [],
@@ -17386,9 +17386,9 @@
           "cond": "browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "keychain の付与の ownerId",
           "at": [
-            "src/api/routes/keychain.ts:429",
-            "src/api/routes/keychain.ts:207-211",
-            "src/api/routes/keychain.ts:69-93"
+            "src/api/routes/keychain.ts:436",
+            "src/api/routes/keychain.ts:214-218",
+            "src/api/routes/keychain.ts:71-95"
           ],
           "doubt": "",
           "show": [],
@@ -17456,9 +17456,9 @@
           "cond": "browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138）",
           "rel": "keychain の付与・依頼の ownerId",
           "at": [
-            "src/api/routes/keychain.ts:412",
-            "src/api/routes/keychain.ts:181",
-            "src/api/routes/keychain.ts:69-93"
+            "src/api/routes/keychain.ts:419",
+            "src/api/routes/keychain.ts:188",
+            "src/api/routes/keychain.ts:71-95"
           ],
           "doubt": "",
           "show": [],
@@ -17526,7 +17526,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=always: 会話が DM（personal）か、頼んだ人の共有の構えが open",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:411-417",
+            "src/api/routes/admin.ts:417-423",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/users.ts:348-350",
             "src/api/routes/shared.ts:44-65"
@@ -19637,7 +19637,7 @@
           "at": [
             "src/api/routes/admin.ts:122",
             "src/api/server.ts:46-72",
-            "src/api/routes/admin/mcp-servers.ts:272-274",
+            "src/api/routes/admin/mcp-servers.ts:290-292",
             "src/api/routes/shared.ts:44-65",
             "src/api/routes/admin/mcp-servers.ts:30-33"
           ],
@@ -19743,14 +19743,14 @@
           "cond": "memoryAccess.write がある（memoryPolicy.capture が off でない）; 書き先は今の会話の範囲だけ [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回でも道具 memory は一覧に残る（READ_ONLY_TOOL_NAMES にある）が、search・read 以外は「read-only wake」の文を返して断る（agent-tools.ts:121,204-207、recall.ts:78-85）]",
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
-            "src/tools/primitives.ts:1142-1158"
+            "src/tools/primitives.ts:1141-1157"
           ],
           "doubt": "道 POST /v1/memory/facts は orgWrite で org に書けるが、道具の書き先は write の 1 つだけ",
           "show": [1, 2, 3, 4, 5, 9, 14, 16],
@@ -19855,14 +19855,14 @@
           "cond": "memoryAccess.write がある; 書き先は今の会話の範囲だけ [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回でも道具 memory は一覧に残る（READ_ONLY_TOOL_NAMES にある）が、search・read 以外は「read-only wake」の文を返して断る（agent-tools.ts:121,204-207、recall.ts:78-85）]",
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
-            "src/tools/primitives.ts:1160-1168"
+            "src/tools/primitives.ts:1159-1167"
           ],
           "doubt": "",
           "show": [1, 2, 3, 4, 5, 9, 14, 16],
@@ -19967,14 +19967,14 @@
           "cond": "memoryAccess.write がある; 書き先は今の会話の範囲だけ [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回でも道具 memory は一覧に残る（READ_ONLY_TOOL_NAMES にある）が、search・read 以外は「read-only wake」の文を返して断る（agent-tools.ts:121,204-207、recall.ts:78-85）]",
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
-            "src/tools/primitives.ts:1170-1175"
+            "src/tools/primitives.ts:1169-1174"
           ],
           "doubt": "",
           "show": [1, 2, 3, 4, 5, 9, 14, 16],
@@ -20042,7 +20042,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:324",
+            "src/api/routes/admin.ts:330",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/memory.ts:9-12",
             "src/api/routes/shared.ts:44-65"
@@ -20148,14 +20148,14 @@
           "cond": "範囲が memoryAccess.read に入る; 関係なし: sharingSources（memoryPolicy.recall=visible） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
-            "src/tools/primitives.ts:1115-1129"
+            "src/tools/primitives.ts:1114-1128"
           ],
           "doubt": "",
           "show": [1, 2, 3, 4, 5, 10, 15, 16],
@@ -20293,14 +20293,14 @@
           "cond": "canReadNotebook（memoryAccess.read に入る範囲）; 関係なし: sharingSources（memoryPolicy.recall=visible） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
-            "src/tools/primitives.ts:1131-1140"
+            "src/tools/primitives.ts:1130-1139"
           ],
           "doubt": "",
           "show": [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16],
@@ -20512,7 +20512,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=unless-org-scope: ?scope が org か、会話が DM か共有の構え open",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:325-331",
+            "src/api/routes/admin.ts:331-337",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/memory.ts:48-50",
             "src/api/routes/shared.ts:44-65",
@@ -20583,7 +20583,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=unless-org-scope: ?scope が org か、会話が DM か共有の構え open",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:388-394",
+            "src/api/routes/admin.ts:394-400",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/memory.ts:48-50",
             "src/api/routes/shared.ts:44-65",
@@ -20654,7 +20654,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=unless-org-scope: ?scope が org か、会話が DM か共有の構え open",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:395-401",
+            "src/api/routes/admin.ts:401-407",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/memory.ts:48-50",
             "src/api/routes/shared.ts:44-65",
@@ -20725,7 +20725,7 @@
           "cond": "頼んだ人が組織の管理者で、頼んだ人自身が始めた回（livePersonCapability）; privateRead=unless-org-scope: ?scope が org か、会話が DM か共有の構え open",
           "rel": "admin の付与（adminStatusFromGrants・org_admin）",
           "at": [
-            "src/api/routes/admin.ts:402-408",
+            "src/api/routes/admin.ts:408-414",
             "src/api/server.ts:46-72",
             "src/api/routes/admin/memory.ts:48-50",
             "src/api/routes/shared.ts:44-65",
@@ -22268,14 +22268,14 @@
           "cond": "メンバー: 送り先の private channel・group のメンバー（isVisible）; 関係なし: 送り先が公開 channel か相手への DM; 1 回に 5 件まで [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 surf: surfaceTools の回だけ（自分で動く回は liveDelivery のときだけ、run-trigger.ts:325）]",
           "rel": "今の会話（defaultDestination）・送り先の channel のメンバー（directory_channel_members・groupMember）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
-            "src/tools/primitives.ts:1373-1383",
+            "src/tools/primitives.ts:1366-1376",
             "src/surfaces/surface-tools.ts:115-166,268-290",
             "src/reach/reach.ts:130-196"
           ],
@@ -23075,7 +23075,7 @@
           "cond": "org の範囲は断; personal は本人; group・channel は authorizesCapabilityScope [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "capability.scopeId（personal は本人、group・channel は authorizesCapabilityScope）・projects.ownerId（choosesScopeRuntime）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
@@ -23182,7 +23182,7 @@
           "cond": "choosesScopeRuntime（プロジェクトは持ち主だけ）; 頼まれた回は livePersonCapability; 自分で動く回は cron の fire で lifetime=task のときだけ; readOnly の回は read_only [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "capability.scopeId（personal は本人、group・channel は authorizesCapabilityScope）・projects.ownerId（choosesScopeRuntime）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
@@ -23524,7 +23524,7 @@
         {
           "kind": "部品の画面",
           "name": "admin の画面 PUT /api/scopes/:org/connectors（接続アプリを作る・直す・止める・消す） → PUT /v1/admin/scopes/:scope/connectors",
-          "at": ["src/api/browser-session.ts:184-188", "src/api/routes/admin.ts:138"],
+          "at": ["src/api/browser-session.ts:184-188", "src/api/routes/admin.ts:144"],
           "why": "確かめた。core では /:resource の道で受ける",
           "from": "A-404",
           "fromVerb": "作る・直す・止める・消す",
@@ -23596,7 +23596,7 @@
             "src/api/routes/route.ts:62",
             "src/api/server.ts:53-69",
             "src/api/server.ts:224-243",
-            "src/api/routes/admin.ts:140-149"
+            "src/api/routes/admin.ts:146-155"
           ],
           "doubt": "",
           "show": [],
@@ -24308,14 +24308,14 @@
           "cond": "今の会話の目標だけ; 開いた目標があれば断る; 読むだけの回（readOnly・privateSessionMessage・readOnly の子）と memoryNotebookOnly の回には goal の道具が出ない（agent-tools.ts:121-122・204-207、orchestrator.ts:1102-1107） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "今の会話（ref.goal）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/goal.ts:53-106",
-            "src/agent/agent-tools.ts:121-122",
-            "src/agent/agent-tools.ts:205-208",
+            "src/agent/agent-tools.ts:122-123",
+            "src/agent/agent-tools.ts:206-209",
             "src/core/orchestrator.ts:1111-1116"
           ],
           "doubt": "",
@@ -24384,14 +24384,14 @@
           "cond": "今の会話の目標だけ; 読むだけの回と memoryNotebookOnly の回には goal の道具が出ない（agent-tools.ts:121-122・204-207） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "今の会話（ref.goal）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/goal.ts:108-122",
-            "src/agent/agent-tools.ts:121-122",
-            "src/agent/agent-tools.ts:205-208"
+            "src/agent/agent-tools.ts:122-123",
+            "src/agent/agent-tools.ts:206-209"
           ],
           "doubt": "",
           "show": [],
@@ -24459,14 +24459,14 @@
           "cond": "cancel・resume は人の発言の回（humanTurn）だけで、目標を開いた回・続きの回は断; complete は可。wait は swarm の働き手（goalInbox あり）で目標が active のときだけ（goal.ts:192-200）。読むだけの回と memoryNotebookOnly の回には goal の道具が出ない（agent-tools.ts:121-122・204-207） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "今の会話（ref.goal）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/goal.ts:124-358",
             "src/agent/agent-tools/goal.ts:192-200",
-            "src/agent/agent-tools.ts:205-208"
+            "src/agent/agent-tools.ts:206-209"
           ],
           "doubt": "自分で動く回は cancel・resume が断、ほかは可",
           "show": [],
@@ -24968,7 +24968,7 @@
           "cond": "今の会話（session.id）の記録だけ [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "今の会話（session.id）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
@@ -25009,14 +25009,14 @@
           "cond": "web の会話（surface=web）; 同じ範囲の会話で、今の会話の全員が参加者 [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
-            "src/sessions/session-syscalls.ts:1183-1212"
+            "src/sessions/session-syscalls.ts:1187-1216"
           ],
           "doubt": "自分で動く回は surface が web でないので WEB_ONLY で断る",
           "show": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
@@ -25051,14 +25051,14 @@
           "cond": "web の会話; 今の会話の全員（publishMembers）が参加者の会話だけを探す [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
-            "src/sessions/session-syscalls.ts:1167-1181"
+            "src/sessions/session-syscalls.ts:1171-1185"
           ],
           "doubt": "",
           "show": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
@@ -25126,14 +25126,14 @@
           "cond": "web の生きた回（binding.liveTurn）で readOnly でない; 頼んだ人を持ち主に作る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
-            "src/sessions/session-syscalls.ts:1214-1236"
+            "src/sessions/session-syscalls.ts:1218-1240"
           ],
           "doubt": "",
           "show": [],
@@ -25239,14 +25239,14 @@
           "cond": "web の会話; 相手の会話の参加者（getForParticipant）; 子のエージェントの会話は断る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
-            "src/sessions/session-syscalls.ts:1108-1140"
+            "src/sessions/session-syscalls.ts:1112-1144"
           ],
           "doubt": "",
           "show": [3, 4, 5, 6, 7, 8, 11, 12, 16],
@@ -25423,14 +25423,14 @@
           "cond": "web の生きた回（binding.liveTurn）で readOnly でない; 今の会話を分ける [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
-            "src/sessions/session-syscalls.ts:1214-1236"
+            "src/sessions/session-syscalls.ts:1218-1240"
           ],
           "doubt": "",
           "show": [3, 4, 5, 6, 7, 8, 11, 12, 16],
@@ -25570,14 +25570,14 @@
           "cond": "今の会話だけ（runtimeHandoff）; 読むだけの回（readOnly・privateSessionMessage・readOnly の子）には context の道具が出ない [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "今の会話",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/turn.ts:73-91",
-            "src/agent/agent-tools.ts:121",
-            "src/agent/agent-tools.ts:205-207",
+            "src/agent/agent-tools.ts:122",
+            "src/agent/agent-tools.ts:206-208",
             "src/core/orchestrator.ts:1111-1112"
           ],
           "doubt": "",
@@ -25646,7 +25646,7 @@
           "cond": "web の会話; 相手の会話の参加者（getForParticipant）; 子のエージェントの会話は断る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
@@ -25799,7 +25799,7 @@
             "src/api/server.ts:224-243",
             "src/api/server.ts:55-56",
             "src/api/server.ts:61-70",
-            "src/api/routes/admin.ts:185-190"
+            "src/api/routes/admin.ts:191-196"
           ],
           "doubt": "",
           "show": [],
@@ -25872,7 +25872,7 @@
             "src/api/server.ts:53-69",
             "src/api/server.ts:224-243",
             "src/api/server.ts:61-70",
-            "src/api/routes/admin.ts:202-207",
+            "src/api/routes/admin.ts:208-213",
             "src/api/routes/admin/sessions.ts:114-121"
           ],
           "doubt": "",
@@ -26147,12 +26147,12 @@
           "rel": "skills/deployments/crons の createdBy・ownerScopeId（canManageArtifactHome）",
           "at": [
             "src/api/routes/surface.ts:1221-1225",
-            "src/api/control-service.ts:876-894",
-            "src/api/control-service.ts:945-951",
+            "src/api/control-service.ts:866-884",
+            "src/api/control-service.ts:1138-1150",
             "src/resolution/scope-membership.ts:259-268",
-            "src/api/control-service.ts:873",
-            "src/api/control-service.ts:882-886",
-            "src/api/control-service.ts:908-914",
+            "src/api/control-service.ts:863",
+            "src/api/control-service.ts:872-876",
+            "src/api/control-service.ts:898-904",
             "src/api/control-service.ts:206-215",
             "src/api/app-sessions.ts:1327-1334"
           ],
@@ -26757,13 +26757,13 @@
           "cond": "skill の scopeId が今の会話の範囲か org、または source が sharingSources（acl_grants）に入る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "skills.scopeId（今の会話の範囲・org・sharingSources＝acl_grants）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:25-119",
-            "src/tools/primitives.ts:1008-1021",
+            "src/tools/primitives.ts:1007-1020",
             "src/core/orchestrator.ts:1334-1341,2935"
           ],
           "doubt": "道 GET /v1/skills とは別の処理（会話の範囲で絞る）",
@@ -26799,13 +26799,13 @@
           "cond": "skill の scopeId が今の会話の範囲か org、または source が sharingSources（acl_grants）に入る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "skills.scopeId（今の会話の範囲・org・sharingSources＝acl_grants）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:25-119",
-            "src/tools/primitives.ts:1008-1021",
+            "src/tools/primitives.ts:1007-1020",
             "src/core/orchestrator.ts:1334-1341,2935"
           ],
           "doubt": "",
@@ -26981,13 +26981,13 @@
           "cond": "skill の scopeId が今の会話の範囲か org、または source が sharingSources（acl_grants）に入る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "skills.scopeId（今の会話の範囲・org・sharingSources＝acl_grants）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:25-119",
-            "src/tools/primitives.ts:1008-1021",
+            "src/tools/primitives.ts:1007-1020",
             "src/core/orchestrator.ts:1334-1341,2935",
             "src/core/orchestrator/sandboxes.ts:338-346"
           ],
@@ -27207,15 +27207,15 @@
           "cond": "作った人: 家が personal か公開 channel; 持ち主: canManageScope（personal は本人、group・private channel は今のメンバー）; メンバー: team の今のメンバー、group・private channel の今のメンバー; 送り先が channel・group・team なら belongsToScope [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
           "rel": "home.ownerScopeId・createdBy（principalManagesArtifactHome）・送り先の範囲（belongsToScope）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:330-450",
-            "src/api/control-service.ts:844-995",
+            "src/api/control-service.ts:834-973",
             "src/resolution/scope-membership.ts:255-269",
-            "src/agent/agent-tools.ts:159-164"
+            "src/agent/agent-tools.ts:160-165"
           ],
           "doubt": "",
           "show": [],
@@ -28069,7 +28069,7 @@
           "inh": null,
           "cond": "仕組み（Slack）: 受け手の Bolt が Slack の署名を確かめる（受け口が設定されていること）",
           "rel": "",
-          "at": ["src/api/routes/slack-events.ts:69", "src/api/routes/slack-events.ts:23-46"],
+          "at": ["src/api/routes/slack-events.ts:63", "src/api/routes/slack-events.ts:23-46"],
           "doubt": "core は署名を見ずに 127.0.0.1 の Bolt へ素通しする。Bolt 側で署名を確かめるかは未確認（読んでいない）",
           "show": [],
           "showDeny": false
@@ -28135,7 +28135,7 @@
           "cond": "",
           "rel": "",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
@@ -28434,14 +28434,14 @@
           "cond": "今の会話（dest.target）の入れ物を探す; 関係なし: source=\"slack\" のときは、頼んだ人がつないだ Slack のサインインで Slack の全履歴を探す（頼んだ人に見える DM・非公開チャンネルも当たる。search に channel の引数は無い） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 surf: surfaceTools の回だけ（自分で動く回は liveDelivery のときだけ、run-trigger.ts:325）]",
           "rel": "今の会話・surfaceCache の container",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
-            "src/tools/primitives.ts:1373-1383",
+            "src/tools/primitives.ts:1366-1376",
             "src/surfaces/surface-tools.ts:396-469",
             "src/agent/agent-tools/surface.ts:103-113",
             "src/agent/agent-tools/surface.ts:336-348",
@@ -28481,14 +28481,14 @@
           "cond": "今の会話だけ [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 surf: surfaceTools の回だけ（自分で動く回は liveDelivery のときだけ、run-trigger.ts:325）]",
           "rel": "今の会話（defaultDestination）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
-            "src/tools/primitives.ts:1373-1383",
+            "src/tools/primitives.ts:1366-1376",
             "src/surfaces/surface-tools.ts:338-350"
           ],
           "doubt": "",
@@ -28557,14 +28557,14 @@
           "cond": "今の会話にだけ出す [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 surf: surfaceTools の回だけ（自分で動く回は liveDelivery のときだけ、run-trigger.ts:325）]",
           "rel": "今の会話（defaultDestination）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
-            "src/tools/primitives.ts:1373-1383",
+            "src/tools/primitives.ts:1366-1376",
             "src/surfaces/surface-tools.ts:237-267"
           ],
           "doubt": "",
@@ -28633,14 +28633,14 @@
           "cond": "今の会話の糸だけ [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 surf: surfaceTools の回だけ（自分で動く回は liveDelivery のときだけ、run-trigger.ts:325）]",
           "rel": "今の会話（defaultDestination）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
-            "src/tools/primitives.ts:1373-1383",
+            "src/tools/primitives.ts:1366-1376",
             "src/surfaces/surface-tools.ts:325-337"
           ],
           "doubt": "",
@@ -28709,14 +28709,14 @@
           "cond": "メンバー: 指した channel が private ならメンバー; 関係なし: 公開 channel; 自分（bot）の発言に限るのは core では確かめない; 管理者の枝は無く、管理者も公開チャンネルなら通り、非公開は参加者だけ（無と同じ判定） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 surf: surfaceTools の回だけ（自分で動く回は liveDelivery のときだけ、run-trigger.ts:325）]",
           "rel": "今の会話（defaultDestination）・送り先の channel のメンバー（directory_channel_members・groupMember）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
-            "src/tools/primitives.ts:1373-1383",
+            "src/tools/primitives.ts:1366-1376",
             "src/surfaces/surface-tools.ts:304-314",
             "src/surfaces/surface-tools.ts:304-313",
             "src/surfaces/surface-tools.ts:115-166",
@@ -28789,14 +28789,14 @@
           "cond": "edit と同じ; 管理者の枝は無く、管理者も公開チャンネルなら通り、非公開は参加者だけ（無と同じ判定） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 surf: surfaceTools の回だけ（自分で動く回は liveDelivery のときだけ、run-trigger.ts:325）]",
           "rel": "今の会話（defaultDestination）・送り先の channel のメンバー（directory_channel_members・groupMember）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
-            "src/tools/primitives.ts:1373-1383",
+            "src/tools/primitives.ts:1366-1376",
             "src/surfaces/surface-tools.ts:315-324",
             "src/surfaces/surface-tools.ts:315-323",
             "src/reach/reach.ts:173-197"
@@ -28867,14 +28867,14 @@
           "cond": "edit と同じ; 人への DM の宛先は断る; 管理者の枝は無く、管理者も公開チャンネルなら通り、非公開は参加者だけ（無と同じ判定） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 surf: surfaceTools の回だけ（自分で動く回は liveDelivery のときだけ、run-trigger.ts:325）]",
           "rel": "今の会話（defaultDestination）・送り先の channel のメンバー（directory_channel_members・groupMember）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
-            "src/tools/primitives.ts:1373-1383",
+            "src/tools/primitives.ts:1366-1376",
             "src/surfaces/surface-tools.ts:292-303",
             "src/surfaces/surface-tools.ts:292-302",
             "src/reach/reach.ts:173-197"
@@ -28977,15 +28977,15 @@
           "cond": "今の会話の範囲（capability.scopeId）の SOUL と、channel の会話ならその channel の standing order だけを読む [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 guide: controlTools か surfaceTools の回]",
           "rel": "capability.scopeId・conversation.channelRef",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:149-322",
-            "src/agent/agent-tools.ts:194",
-            "src/tools/primitives.ts:1366-1370,1329-1331",
-            "src/api/control-service.ts:821-824",
+            "src/agent/agent-tools.ts:195",
+            "src/tools/primitives.ts:1359-1363,1322-1324",
+            "src/api/control-service.ts:811-814",
             "src/surfaces/surface-tools.ts:471-482"
           ],
           "doubt": "道 GET /v1/soul とは別の処理（ControlService.readSoul）",
@@ -29095,15 +29095,15 @@
           "cond": "personal は本人; channel・group の範囲は会話の参加者なら誰でも（allowSharedScope: true）; channel の standing order は channel の会話の参加者; 版の衝突は SoulVersionConflictError; persona を着たチャンネルは、その persona の持ち主・書き手か組織の管理者でないと断る（PersonaLocked、道は 403、道具は soul_update_denied） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 guide: controlTools か surfaceTools の回]",
           "rel": "capability.scopeId（app.updateSoul の allowSharedScope）・conversation.channelRef（channelPolicy）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:149-322",
-            "src/agent/agent-tools.ts:194",
-            "src/tools/primitives.ts:1366-1370,1329-1331",
-            "src/api/control-service.ts:826-842",
+            "src/agent/agent-tools.ts:195",
+            "src/tools/primitives.ts:1359-1363,1322-1324",
+            "src/api/control-service.ts:816-832",
             "src/api/app-sessions.ts:1425-1431",
             "src/surfaces/surface-tools.ts:483-513",
             "src/api/app-sessions.ts:1432",
@@ -29176,18 +29176,18 @@
           "cond": "replace と同じ（persona を着たチャンネルは persona の持ち主・書き手か組織の管理者だけ。外れれば soul_update_denied）; 今の版と照らす（expectedVersion・expectedOrders） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 guide: controlTools か surfaceTools の回]",
           "rel": "capability.scopeId（app.updateSoul の allowSharedScope）・conversation.channelRef（channelPolicy）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:149-322",
-            "src/agent/agent-tools.ts:194",
-            "src/tools/primitives.ts:1366-1370,1329-1331",
-            "src/api/control-service.ts:826-842",
+            "src/agent/agent-tools.ts:195",
+            "src/tools/primitives.ts:1359-1363,1322-1324",
+            "src/api/control-service.ts:816-832",
             "src/api/app-sessions.ts:1425-1431",
             "src/surfaces/surface-tools.ts:483-513",
-            "src/api/control-service.ts:826-841",
+            "src/api/control-service.ts:816-831",
             "src/api/app-sessions.ts:1432",
             "src/personas/channel-personas.ts:296-313"
           ],
@@ -29256,7 +29256,7 @@
           "inh": null,
           "cond": "Authorization: Bearer が spendExportToken と一致（設定が無いと 404）",
           "rel": "",
-          "at": ["src/api/routes/index.ts:97", "src/api/routes/admin/spend.ts:547-553"],
+          "at": ["src/api/routes/index.ts:97", "src/api/routes/admin/spend.ts:580-586"],
           "doubt": "人や AI の関係では決まらず、token を持つ仕組みだけ",
           "show": [],
           "showDeny": false
@@ -29322,7 +29322,7 @@
           "cond": "頼まれていない回: cron の持ち主の org 管理者が unattended grant admin.spend.read を付けた",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin/spend.ts:591",
+            "src/api/routes/admin/spend.ts:610-614",
             "src/api/routes/shared.ts:44-64",
             "src/api/routes/route.ts:62",
             "src/api/server.ts:53-69",
@@ -29393,13 +29393,13 @@
           "cond": "今の会話の子を開く; 開く前に、回が止められていないこと・頼んだ人に persistent_subagents か responsive_spine の旗があること・今の会話が範囲を移っていないこと・頼んだ人が今の会話の範囲に書けること（canWriteScope）。外れれば断る; private の会話への伝言の回は断る; swarm の回は断る [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "sessions.parentSessionId（今の会話の子）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:35-246",
-            "src/agent/agent-tools.ts:178",
+            "src/agent/agent-tools.ts:179",
             "src/sessions/session-syscalls.ts:789-808",
             "src/sessions/session-syscalls.ts:719-734",
             "src/wiring.ts:2070-2072,2086"
@@ -29470,14 +29470,14 @@
           "cond": "target を渡さなければ今の会話の子の一覧; target を渡せば、id・threadRef で名指す会話（題名なら子か兄弟、\"parent\" なら親）で、今の会話と同じ範囲、頼んだ人がその会話の参加者（getForParticipant）。中身は今の会話の顔ぶれ全員がその会話の参加者のときだけ返し、でなければ空; 読む前に A-321 と同じ回の確かめ（旗・範囲を移っていない・canWriteScope） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "sessions.parentSessionId・participants",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:35-246",
-            "src/agent/agent-tools.ts:178",
-            "src/sessions/session-syscalls.ts:1108-1159",
+            "src/agent/agent-tools.ts:179",
+            "src/sessions/session-syscalls.ts:1112-1163",
             "src/sessions/session-syscalls.ts:680-693",
             "src/sessions/session-syscalls.ts:710-717",
             "src/sessions/session-syscalls.ts:719-734"
@@ -29548,9 +29548,9 @@
           "cond": "今の会話の受け箱に届いた知らせだけを待つ（最長 60 秒）; 待つ前に、回が止められていないこと・頼んだ人に persistent_subagents か responsive_spine の旗があること・今の会話が範囲を移っていないこと・頼んだ人が今の会話の範囲に書けること（canWriteScope）。外れれば断る; 知らせは 1 度に最大 4 通（session-syscalls.ts:776）。受け箱が空で待ち時間が 0 なら、上の確かめをせずに空を返す（749）。送り手の会話に頼んだ人が参加していて（getForParticipant）、送り手の会話が同じ範囲で、頼んだ人がその範囲に書けて、知らせの宛先の顔ぶれが今の会話と合うものだけを返す。出どころの行を指す知らせは、頼んだ人と今の会話の顔ぶれの全員がその行を見られるときだけ返す。外れた知らせは黙って外す（見えない）; 外の Slack の部屋の回は sessionSyscalls を渡さない（external-tools.ts:12）; ただし web の回は代理中の管理者が代理先の本人として始められる（web-turns.ts:142・284、browser-session.ts:268-275） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: 掛からない（subagents は READ_ONLY_TOOL_NAMES にある、agent-tools.ts:121）] [門 ctl: 掛からない（subagents は controlTools の外、agent-tools.ts:177）]",
           "rel": "今の会話（session_mailbox の宛先）・送り手の会話の participants と scopeId",
           "at": [
-            "src/agent/agent-tools.ts:121",
-            "src/agent/agent-tools.ts:178",
-            "src/agent/agent-tools.ts:204-217",
+            "src/agent/agent-tools.ts:122",
+            "src/agent/agent-tools.ts:179",
+            "src/agent/agent-tools.ts:205-218",
             "src/agent/agent-tools/sessions.ts:143-157",
             "src/sessions/session-syscalls.ts:719-734",
             "src/sessions/session-syscalls.ts:744-788",
@@ -29625,13 +29625,13 @@
           "cond": "相手は id・threadRef で名指す会話（題名なら子か兄弟、\"parent\" なら親）で、今の会話と同じ範囲、頼んだ人が相手の会話の参加者（getForParticipant）で相手の範囲に書けること（canWriteScope）; 自分あて・swarm の会話は断る; 送る前に A-321 と同じ回の確かめ（旗・範囲を移っていない・canWriteScope） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）]",
           "rel": "sessions.parentSessionId・participants",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:35-246",
-            "src/agent/agent-tools.ts:178",
+            "src/agent/agent-tools.ts:179",
             "src/sessions/session-syscalls.ts:890-946",
             "src/sessions/session-syscalls.ts:680-693",
             "src/sessions/session-syscalls.ts:719-734"
@@ -30622,8 +30622,8 @@
           "cond": "web は承認の頼みの元の回を送った人が本人で、会話が web か委任の会話のときだけ（外れれば 404。A-523 の条件）; Slack はボタンを押した人が頼んだ人と同じときだけ（違えば押した人にだけ断りを返す）; 送り直した回は A-337 入口 1 と同じ判定（turns.ts:179-191）; AI の印は source の道なので 403; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。許した別の origin から来たときは代理を外し、管理者本人として通る）",
           "rel": "approvals.request.actor.externalId・Slack のカードの requesterId",
           "at": [
-            "plugins/web-ui/src/core-bridge.ts:1189",
-            "plugins/web-ui/src/core-bridge.ts:1244",
+            "plugins/web-ui/src/core-bridge.ts:1191",
+            "plugins/web-ui/src/core-bridge.ts:1241",
             "src/api/browser-session.ts:108",
             "src/api/routes/web-turns.ts:291-298",
             "src/api/routes/web-turns.ts:224-259",
@@ -30701,7 +30701,7 @@
           "cond": "頼まれた回は surfaceTools の回だけ効く（それ以外は何もしない）; 自分で動く回は cron・webhook・見張りの fire（pollFire）で効く",
           "rel": "今の回",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
@@ -32356,8 +32356,8 @@
           "at": [
             "src/api/routes/webhooks.ts:180-187",
             "src/api/routes/webhooks.ts:257-263",
-            "src/api/control-service.ts:529-563",
-            "src/api/control-service.ts:990-994"
+            "src/api/control-service.ts:535-569",
+            "src/api/control-service.ts:968-972"
           ],
           "doubt": "",
           "show": [],
@@ -32491,8 +32491,8 @@
           "at": [
             "src/api/routes/webhooks.ts:164-178",
             "src/api/routes/webhooks.ts:255",
-            "src/api/control-service.ts:983-988",
-            "src/api/control-service.ts:326-337"
+            "src/api/control-service.ts:961-966",
+            "src/api/control-service.ts:324-335"
           ],
           "doubt": "",
           "show": [2, 3, 4, 5, 16],
@@ -32526,15 +32526,15 @@
           "cond": "メンバー: 持ち主の範囲がメンバーで決まる（membershipControlsScope）とき managesScope [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
           "rel": "webhooks.owner・ownerScopeId（membershipControlsScope なら managesScope）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:17-147",
-            "src/tools/primitives.ts:1362-1365",
+            "src/tools/primitives.ts:1355-1358",
             "src/api/control-service.ts:246-256",
-            "src/api/control-service.ts:797-804"
+            "src/api/control-service.ts:787-794"
           ],
           "doubt": "道と同じ ControlService.listWebhooks。作った人は owner と同じなので列を作らない",
           "show": [2, 3, 4, 5, 16],
@@ -32639,15 +32639,15 @@
           "cond": "頼まれた回だけ（livePersonCapability かつ triggered でない）; 持ち主の範囲は今の会話の範囲（capability.scopeId）; destinationKey が capability の送り先にある [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
           "rel": "capability.scopeId（今の会話の範囲を持ち主にする）",
           "at": [
-            "src/agent/agent-tools.ts:139",
+            "src/agent/agent-tools.ts:140",
             "src/core/orchestrator.ts:1860-1922",
             "src/agent/agent-tools/wrappers.ts:146-150",
             "src/core/orchestrator.ts:2994-2997",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:17-147",
-            "src/tools/primitives.ts:1362-1365",
+            "src/tools/primitives.ts:1355-1358",
             "src/api/control-service.ts:246-256",
-            "src/api/control-service.ts:757-795",
+            "src/api/control-service.ts:747-785",
             "src/api/artifact-share.ts:19-23"
           ],
           "doubt": "道は capability の書き込みを strict の姿勢で止める（server.ts:163-172）が、道具は ControlService を直に呼ぶので姿勢の承認門だけが効く",
@@ -32718,8 +32718,8 @@
           "at": [
             "src/api/routes/webhooks.ts:206-238",
             "src/api/routes/webhooks.ts:265-271",
-            "src/api/control-service.ts:529-563",
-            "src/api/control-service.ts:1010-1020",
+            "src/api/control-service.ts:535-569",
+            "src/api/control-service.ts:988-998",
             "src/api/action-approval.ts:31-84"
           ],
           "doubt": "人の道も AI の道も同じ ControlService.updateWebhook。人の道に承認は要らない",
@@ -32755,8 +32755,8 @@
           "rel": "webhooks.owner（samePerson）",
           "at": [
             "src/agent/agent-tools/control.ts:143",
-            "src/api/control-service.ts:529-563",
-            "src/api/control-service.ts:1010-1020",
+            "src/api/control-service.ts:535-569",
+            "src/api/control-service.ts:988-998",
             "src/tools/sign-off.ts:11"
           ],
           "doubt": "道と同じ ControlService.updateWebhook",
@@ -32827,8 +32827,8 @@
           "at": [
             "src/api/routes/webhooks.ts:189-204",
             "src/api/routes/webhooks.ts:273-279",
-            "src/api/control-service.ts:529-563",
-            "src/api/control-service.ts:996-1008",
+            "src/api/control-service.ts:535-569",
+            "src/api/control-service.ts:974-986",
             "src/api/action-approval.ts:31-84"
           ],
           "doubt": "principalId が取れなければ 404 で断る。production では POST に portal identity が要るので人は必ず確かめられる",
@@ -32865,8 +32865,8 @@
           "at": [
             "src/api/routes/webhooks.ts:189-204",
             "src/api/routes/webhooks.ts:281-287",
-            "src/api/control-service.ts:529-563",
-            "src/api/control-service.ts:996-1008",
+            "src/api/control-service.ts:535-569",
+            "src/api/control-service.ts:974-986",
             "src/api/action-approval.ts:31-84"
           ],
           "doubt": "principalId が取れなければ 404 で断る。production では POST に portal identity が要るので人は必ず確かめられる",
@@ -32902,8 +32902,8 @@
           "rel": "webhooks.owner・ownerScopeId（membershipControlsScope なら managesScope）",
           "at": [
             "src/agent/agent-tools/control.ts:139",
-            "src/api/control-service.ts:529-563",
-            "src/api/control-service.ts:996-1008",
+            "src/api/control-service.ts:535-569",
+            "src/api/control-service.ts:974-986",
             "src/api/app-messaging.ts:371"
           ],
           "doubt": "道と同じ ControlService.setWebhookEnabled",
@@ -32973,7 +32973,7 @@
           "rel": "本人（adminActorFrom）",
           "at": [
             "src/api/routes/admin/scope-config.ts:118-131",
-            "src/api/routes/admin.ts:139",
+            "src/api/routes/admin.ts:145",
             "src/api/server.ts:53-69",
             "src/api/routes/admin/scope-config.ts:121-123"
           ],
@@ -33131,7 +33131,7 @@
       ],
       "deny": "未確認",
       "differ": [],
-      "note": "会話の場の DELETE /v1/conversations/:id（A-579、src/api/routes/surface.ts）が、個人の会話 1 件を子の会話と side chat ごと消す。管理者の POST /v1/admin/users/:principalId/reset は、その人の個人の範囲の会話を中身ごと全部消す（別の操作。src/api/routes/admin.ts:432-438、src/api/routes/admin/users.ts:530-553）"
+      "note": "会話の場の DELETE /v1/conversations/:id（A-579、src/api/routes/surface.ts）が、個人の会話 1 件を子の会話と side chat ごと消す。管理者の POST /v1/admin/users/:principalId/reset は、その人の個人の範囲の会話を中身ごと全部消す（別の操作。src/api/routes/admin.ts:438-444、src/api/routes/admin/users.ts:530-553）"
     },
     {
       "id": "A-386",
@@ -36739,7 +36739,7 @@
             "src/sandbox/sandbox-resources.ts:154-209",
             "src/sandbox/sandbox-resources.ts:246-252",
             "src/sandbox/sandbox-resources.ts:334-353",
-            "src/tools/primitives.ts:727-815",
+            "src/tools/primitives.ts:726-814",
             "src/wiring.ts:1829-1831"
           ],
           "doubt": "管理者が admin の道で一覧を取ると全範囲の作業場が並ぶ（下の admin の道の注）。道具では会話の門で今の範囲だけになる",
@@ -36777,7 +36777,7 @@
           "cond": "組織の管理者（authorizeAdmin(orgScope)）。AI は頼んだ人が管理者の回。sandboxResources が無い構成は 404",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:507-508",
+            "src/api/routes/admin.ts:513-514",
             "src/api/routes/admin/sandbox.ts:6-52",
             "src/api/routes/shared.ts:44-64",
             "src/api/server.ts:53-69",
@@ -36853,14 +36853,14 @@
           "at": [
             "src/agent/agent-tools/computer.ts:200-204",
             "src/agent/agent-tools/computer.ts:246-249",
-            "src/tools/primitives.ts:727-815",
+            "src/tools/primitives.ts:726-814",
             "src/sandbox/sandbox-resources.ts:154-164",
             "src/sandbox/sandbox-resources.ts:246-252",
             "src/sandbox/sandbox-resources.ts:354-385",
             "src/wiring.ts:1829-1831",
             "src/resolution/scope-membership.ts:139-146",
-            "src/agent/agent-tools.ts:121",
-            "src/agent/agent-tools.ts:179",
+            "src/agent/agent-tools.ts:122",
+            "src/agent/agent-tools.ts:180",
             "src/core/orchestrator.ts:2994-2997"
           ],
           "doubt": "根拠の create で、既にある予約を使うときに作った人（createdBy）を確かめなくなった（src/sandbox/sandbox-resources.ts:382）。予約の id を渡す呼び元は 1 つも無く（道具・admin の道・裏の仕事はどれも undefined を渡し、id は新しい UUID になる: sandbox-resources.ts:309、primitives.ts:770-778、admin/sandbox.ts:42-47、orchestrator/sandboxes.ts:430）、権限は変わらない。権限は 確かめた",
@@ -36898,7 +36898,7 @@
           "cond": "組織の管理者（authorizeAdmin(orgScope)。在籍していなければ 403）。:scopeId の範囲に作る（範囲の型が読めないと断る）。backend は在るものだけ。sandboxResources が無い構成は 404; AI は回の範囲の構えが strict なら 403（allowedInStrict が無い、server.ts:175-185）",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:507-508",
+            "src/api/routes/admin.ts:513-514",
             "src/api/routes/admin/sandbox.ts:6-52",
             "src/api/routes/shared.ts:44-64",
             "src/api/server.ts:46-73",
@@ -36974,21 +36974,21 @@
           "at": [
             "src/agent/agent-tools/computer.ts:200-204",
             "src/agent/agent-tools/computer.ts:268",
-            "src/tools/primitives.ts:567-571",
-            "src/tools/primitives.ts:817-838",
+            "src/tools/primitives.ts:566-570",
+            "src/tools/primitives.ts:816-837",
             "src/core/orchestrator/sandboxes.ts:137",
             "src/core/orchestrator/sandboxes.ts:388-408",
-            "src/core/orchestrator/external-tools.ts:60-64",
+            "src/core/orchestrator/external-tools.ts:59-63",
             "src/resolution/sharing-access.ts:24-36",
             "src/sandbox/sandbox-resources.ts:154-209",
             "src/sandbox/sandbox-resources.ts:246-252",
             "src/sandbox/sandbox-resources.ts:307-312",
             "src/wiring.ts:1829-1831",
-            "src/agent/agent-tools.ts:121",
-            "src/agent/agent-tools.ts:179",
+            "src/agent/agent-tools.ts:122",
+            "src/agent/agent-tools.ts:180",
             "src/core/orchestrator.ts:2994-2997"
           ],
-          "doubt": "根拠の computerStatus が、sandbox_id が無いと回に結んだ作業場（子や swarm の隔離の sandboxId）を見るようになった（src/tools/primitives.ts:818）。結んだ作業場も sandbox_id を渡したときと同じ 2 つの門を通る。「範囲の作業場が無い」の断りは、writableScopeId が必ず在る型になって消えた（primitives.ts:488）。権限は 確かめた",
+          "doubt": "根拠の computerStatus が、sandbox_id が無いと回に結んだ作業場（子や swarm の隔離の sandboxId）を見るようになった（src/tools/primitives.ts:817）。結んだ作業場も sandbox_id を渡したときと同じ 2 つの門を通る。「範囲の作業場が無い」の断りは、writableScopeId が必ず在る型になって消えた（primitives.ts:488）。権限は 確かめた",
           "show": [],
           "showDeny": false,
           "added": true,
@@ -37063,8 +37063,8 @@
             "src/sandbox/sandbox-resources.ts:210-222",
             "src/sandbox/sandbox-resources.ts:246-252",
             "src/sandbox/sandbox-resources.ts:279-293",
-            "src/tools/primitives.ts:727-815",
-            "src/tools/primitives.ts:790-794",
+            "src/tools/primitives.ts:726-814",
+            "src/tools/primitives.ts:789-793",
             "src/wiring.ts:1829-1831"
           ],
           "doubt": "",
@@ -37103,7 +37103,7 @@
           "cond": "組織の管理者。作業場の ownerScopeId が :scopeId と同じとき。範囲の既定の作業場・仕事が走っている作業場は断る。backend に destroyScope が在るとき; AI は回の範囲の構えが strict なら 403（allowedInStrict が無い、server.ts:175-185）",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:507-508",
+            "src/api/routes/admin.ts:513-514",
             "src/api/routes/admin/sandbox.ts:6-52",
             "src/api/routes/shared.ts:44-64",
             "src/api/server.ts:53-69",
@@ -37178,7 +37178,7 @@
           "cond": "組織の管理者。sandboxId は :scopeId が持つ作業場か null（null で既定を外す）。retired は断る; AI は回の範囲の構えが strict なら 403（allowedInStrict が無い、server.ts:175-185）",
           "rel": "admin_grants・sandbox_resources.ownerScopeId",
           "at": [
-            "src/api/routes/admin.ts:507-508",
+            "src/api/routes/admin.ts:513-514",
             "src/api/routes/admin/sandbox.ts:6-52",
             "src/api/routes/shared.ts:44-64",
             "src/api/server.ts:53-69",
@@ -37220,7 +37220,7 @@
           "rel": "sandbox_resources.ownerScopeId・今の会話の範囲（writableScopeId）",
           "at": [
             "src/agent/agent-tools/computer.ts:200-249",
-            "src/tools/primitives.ts:796-801",
+            "src/tools/primitives.ts:795-800",
             "src/sandbox/sandbox-resources.ts:435-450",
             "src/wiring.ts:1829-1831",
             "test/sandbox-resources.test.ts:186-193"
@@ -37328,7 +37328,7 @@
           "cond": "対象の scope が org のときだけ（personal などは 400 credentials are org-scoped）; 配備の構成（env BROKER_CREDENTIALS）が持つ slug は直せず消せず 409 deployment_credential; slug は小文字の kebab; 新しい鍵は secret が要る; delivery は broker（host が要る）か env（UPPER_SNAKE の envKey。AGENT_* は不可・ほかの鍵と重ねない）; grantees を省くと組織の全員（org）に共有; grantees は org・personal・team・channel だけ; 共有の付与ごとに監査 service_credential.share、道ごとに監査 service-credentials.update; AI: AI が self-API でこの道を呼べるかは試験で確かめていない（src/tools/admin.ts:262-263 は引数での configure を断る）。確かめるまで言い切らない",
           "rel": "admin_grants（authorizeAdmin。対象の scope の管理者か）",
           "at": [
-            "src/api/routes/admin.ts:138",
+            "src/api/routes/admin.ts:144",
             "src/api/routes/admin/scope-config.ts:34-41",
             "src/api/routes/admin/scope-config.ts:83-98",
             "src/api/routes/admin-resources.ts:697-705",
@@ -37352,7 +37352,7 @@
           "at": [
             "src/api/browser-session.ts:184-188（web UI の設定が /api/admin/… を core の /v1/admin/… へ写す）",
             "plugins/web-ui/src/admin/i18n-ja.ts:699",
-            "plugins/web-ui/src/admin/i18n-ja.ts:1431"
+            "plugins/web-ui/src/admin/i18n-ja.ts:1439"
           ],
           "why": "呼ぶ側から確かめた",
           "tenant": "名乗り"
@@ -37419,7 +37419,7 @@
           "cond": "AI: 会話が DM（personal scope）か sharing posture が open、または対象 scope が org; 返すのは名・slug・host・delivery・共有先（grantees）・hasSecret などで、秘密の値は返さない; 使った回数は A-242 で別に読む; AI: AI が self-API でこの道を呼べるかは試験で確かめていない（src/tools/admin.ts:262-263 は引数での configure を断る）。確かめるまで言い切らない",
           "rel": "admin_grants（authorizeAdmin。対象の scope の管理者か）",
           "at": [
-            "src/api/routes/admin.ts:150-155",
+            "src/api/routes/admin.ts:156-161",
             "src/api/routes/admin/scope-config.ts:270-285",
             "src/api/routes/admin/scope-config.ts:398-403",
             "src/api/routes/admin/scope-config.ts:426",
@@ -37443,8 +37443,8 @@
             "plugins/web-ui/src/admin/sections.ts:185",
             "src/api/browser-session.ts:184-188",
             "src/api/browser-session.ts:196-207",
-            "src/api/routes/admin.ts:150-156",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:156-162",
+            "src/api/routes/admin.ts:491",
             "src/api/server.ts:198-201",
             "src/api/browser-session.ts:264",
             "src/api/routes/shared.ts:26-31"
@@ -37515,7 +37515,7 @@
           "cond": "対象の scope が org のときだけ（personal などは 400 credentials are org-scoped）; 配備の構成（env BROKER_CREDENTIALS）が持つ slug は直せず消せず 409 deployment_credential; 読み込んだ版（expectedUpdatedAt）が要り、無ければ 400、古ければ 409 version_conflict; secret を省くと今の値を保つ; grantees を渡すと共有先を置き換え、外した先は監査 service_credential.unshare; enabled・deployments（公開アプリにも使わせるか、既定 true）を切り替えられる; 途中で失敗すると前の鍵と共有先に戻す; AI: AI が self-API でこの道を呼べるかは試験で確かめていない（src/tools/admin.ts:262-263 は引数での configure を断る）。確かめるまで言い切らない",
           "rel": "admin_grants（authorizeAdmin。対象の scope の管理者か）",
           "at": [
-            "src/api/routes/admin.ts:138",
+            "src/api/routes/admin.ts:144",
             "src/api/routes/admin/scope-config.ts:34-41",
             "src/api/routes/admin/scope-config.ts:83-98",
             "src/api/routes/admin-resources.ts:697-705",
@@ -37544,8 +37544,8 @@
             "plugins/web-ui/src/admin/sections.ts:185",
             "src/api/browser-session.ts:184-188",
             "src/api/browser-session.ts:196-207",
-            "src/api/routes/admin.ts:138",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:144",
+            "src/api/routes/admin.ts:491",
             "src/api/server.ts:198-201",
             "src/api/browser-session.ts:262-264",
             "src/api/routes/shared.ts:26-31"
@@ -37616,7 +37616,7 @@
           "cond": "対象の scope が org のときだけ（personal などは 400 credentials are org-scoped）; 配備の構成（env BROKER_CREDENTIALS）が持つ slug は直せず消せず 409 deployment_credential; 読み込んだ版が要る（無ければ 400、古ければ 409）; 消すと共有の付与をすべて外し、保存した秘密も消す（戻せない）; 外した先ごとに監査 service_credential.unshare; 共有先の付与を外せなければ鍵と付与を作り直す; AI: AI が self-API でこの道を呼べるかは試験で確かめていない（src/tools/admin.ts:262-263 は引数での configure を断る）。確かめるまで言い切らない",
           "rel": "admin_grants（authorizeAdmin。対象の scope の管理者か）",
           "at": [
-            "src/api/routes/admin.ts:138",
+            "src/api/routes/admin.ts:144",
             "src/api/routes/admin/scope-config.ts:34-41",
             "src/api/routes/admin/scope-config.ts:83-98",
             "src/api/routes/admin-resources.ts:697-705",
@@ -38487,7 +38487,7 @@
           "cond": "管理者の道。requireAdminSession(forbid) が会話の範囲の組織の管理者を求める（GET /v1/admin/sessions/:id と同じ関所）; 付けるペルソナが無ければ 404; 外す（null）はペルソナを見ない; 監査 session.persona.update に付けた id か none を残す; AI の管理の道具 session_persona はこの道を呼ぶ（src/tools/admin.ts:87）",
           "rel": "admin_grants（adminStatusFromGrants）・personas",
           "at": [
-            "src/api/routes/admin.ts:356-361",
+            "src/api/routes/admin.ts:362-367",
             "src/api/routes/admin/sessions.ts:331-370",
             "src/tools/admin.ts:87"
           ],
@@ -38623,12 +38623,12 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403（server.ts:198-199。別の origin から来たときは代理を外し、管理者本人として通る、browser-session.ts:267-271）; AI は頼んだ人自身が送った回だけ（自分で動く回は 403。unattended の付与の定めが無い）; AI は会話が DM（personal）か、頼んだ人の共有の構えが open のときだけ（privateRead always）",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:332-338",
+            "src/api/routes/admin.ts:338-344",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/memory-registry.ts:22-30",
-            "src/api/routes/admin/memory-registry.ts:93-113",
+            "src/api/routes/admin/memory-registry.ts:94-114",
             "src/api/routes/shared.ts:44-65",
             "src/api/server.ts:46-73",
             "src/api/server.ts:133-147",
@@ -38702,12 +38702,12 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403（server.ts:198-199。別の origin から来たときは代理を外し、管理者本人として通る、browser-session.ts:267-271）; AI は頼んだ人自身が送った回だけ（自分で動く回は 403。unattended の付与の定めが無い）; AI は会話が DM（personal）か、頼んだ人の共有の構えが open のときだけ（privateRead always）; 無い脳は 404",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:339-345",
+            "src/api/routes/admin.ts:345-351",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/memory-registry.ts:22-30",
-            "src/api/routes/admin/memory-registry.ts:93-119",
+            "src/api/routes/admin/memory-registry.ts:94-120",
             "src/api/routes/shared.ts:44-65",
             "src/api/server.ts:46-73",
             "src/api/server.ts:133-147",
@@ -38781,13 +38781,13 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403; AI は頼んだ人自身が送った回だけ（自分で動く回は 403。unattended の付与の定めが無い）; AI は会話が DM（personal）か、頼んだ人の共有の構えが open のときだけ（privateRead always）; AI は回の範囲の構えが strict なら 403; AI は clientSecret を渡せず、既にある脳の url を変えられない（400）",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:346-352",
+            "src/api/routes/admin.ts:352-358",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/memory-registry.ts:22-30",
-            "src/api/routes/admin/memory-registry.ts:75-91",
-            "src/api/routes/admin/memory-registry.ts:127-143",
+            "src/api/routes/admin/memory-registry.ts:75-92",
+            "src/api/routes/admin/memory-registry.ts:128-144",
             "src/api/routes/shared.ts:44-65",
             "src/api/server.ts:46-73",
             "src/api/server.ts:133-147",
@@ -38862,13 +38862,13 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403; AI からは常に 403（portalOnly: 脳・結びを消すのは admin の画面からだけ）",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:353-359",
+            "src/api/routes/admin.ts:359-365",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/memory-registry.ts:22-30",
-            "src/api/routes/admin/memory-registry.ts:75-91",
-            "src/api/routes/admin/memory-registry.ts:145-146",
+            "src/api/routes/admin/memory-registry.ts:75-92",
+            "src/api/routes/admin/memory-registry.ts:146-147",
             "src/api/routes/admin.ts:99-100",
             "src/api/routes/shared.ts:44-65",
             "src/api/server.ts:46-73",
@@ -38943,13 +38943,13 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403（server.ts:198-199。別の origin から来たときは代理を外し、管理者本人として通る、browser-session.ts:267-271）; AI は頼んだ人自身が送った回だけ（自分で動く回は 403。unattended の付与の定めが無い）; AI は会話が DM（personal）か、頼んだ人の共有の構えが open のときだけ（privateRead always）; 無い結びは 404",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:360-366",
+            "src/api/routes/admin.ts:366-372",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/memory-registry.ts:22-30",
-            "src/api/routes/admin/memory-registry.ts:93-111",
-            "src/api/routes/admin/memory-registry.ts:121-125",
+            "src/api/routes/admin/memory-registry.ts:94-112",
+            "src/api/routes/admin/memory-registry.ts:122-126",
             "src/api/routes/shared.ts:44-65",
             "src/api/server.ts:46-73",
             "src/api/server.ts:133-147",
@@ -39023,13 +39023,13 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403; AI は頼んだ人自身が送った回だけ（自分で動く回は 403。unattended の付与の定めが無い）; AI は会話が DM（personal）か、頼んだ人の共有の構えが open のときだけ（privateRead always）; AI は回の範囲の構えが strict なら 403",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:367-373",
+            "src/api/routes/admin.ts:373-379",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/memory-registry.ts:22-30",
-            "src/api/routes/admin/memory-registry.ts:75-91",
-            "src/api/routes/admin/memory-registry.ts:148-149",
+            "src/api/routes/admin/memory-registry.ts:75-92",
+            "src/api/routes/admin/memory-registry.ts:149-150",
             "src/api/routes/shared.ts:44-65",
             "src/api/server.ts:46-73",
             "src/api/server.ts:133-147",
@@ -39104,13 +39104,13 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403; AI からは常に 403（portalOnly: 脳・結びを消すのは admin の画面からだけ）",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:374-380",
+            "src/api/routes/admin.ts:380-386",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/memory-registry.ts:22-30",
-            "src/api/routes/admin/memory-registry.ts:75-91",
-            "src/api/routes/admin/memory-registry.ts:151-152",
+            "src/api/routes/admin/memory-registry.ts:75-92",
+            "src/api/routes/admin/memory-registry.ts:152-153",
             "src/api/routes/admin.ts:99-100",
             "src/api/routes/shared.ts:44-65",
             "src/api/server.ts:46-73",
@@ -39185,13 +39185,13 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403; AI は頼んだ人自身が送った回だけ（自分で動く回は 403。unattended の付与の定めが無い）; AI は会話が DM（personal）か、頼んだ人の共有の構えが open のときだけ（privateRead always）; AI は回の範囲の構えが strict なら 403",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:381-387",
+            "src/api/routes/admin.ts:387-393",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/memory-registry.ts:22-30",
-            "src/api/routes/admin/memory-registry.ts:75-91",
-            "src/api/routes/admin/memory-registry.ts:154-155",
+            "src/api/routes/admin/memory-registry.ts:75-92",
+            "src/api/routes/admin/memory-registry.ts:155-156",
             "src/api/routes/shared.ts:44-65",
             "src/api/server.ts:46-73",
             "src/api/server.ts:133-147",
@@ -39483,9 +39483,9 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403; AI は頼んだ人自身が送った回だけ（自分で動く回は 403。unattended の付与の定めが無い）; AI は会話が DM（personal）か、頼んだ人の共有の構えが open のときだけ（privateRead always）; AI は回の範囲の構えが strict なら 403; 自分は外せない（400）; apply を付けないと下見だけで何も変えない",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:439-445",
+            "src/api/routes/admin.ts:445-451",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/offboard.ts:80-117",
             "src/api/routes/admin/offboard.ts:21-78",
@@ -39563,9 +39563,9 @@
           "cond": "頼んだ人が在籍中の組織の管理者（authorizeAdmin。管理者でなければ 403）; 人は web の session で代理（なりすまし）中なら 403; AI は頼んだ人自身が送った回だけ（自分で動く回は 403。unattended の付与の定めが無い）; AI は回の範囲の構えが strict なら 403",
           "rel": "admin_grants（adminStatusFromGrants）",
           "at": [
-            "src/api/routes/admin.ts:446",
+            "src/api/routes/admin.ts:452",
             "src/api/routes/admin.ts:106",
-            "src/api/routes/admin.ts:485",
+            "src/api/routes/admin.ts:491",
             "src/api/routes/route.ts:61-63",
             "src/api/routes/admin/offboard.ts:119-134",
             "src/api/routes/shared.ts:44-65",
@@ -39643,7 +39643,7 @@
           "rel": "listContexts・listCronsForViewer・個人の範囲",
           "at": [
             "src/api/routes/surface.ts:1557-1570",
-            "src/api/routes/admin/spend.ts:646-680",
+            "src/api/routes/admin/spend.ts:679-713",
             "src/api/server.ts:148-150",
             "src/api/server.ts:216-246"
           ],
@@ -40520,14 +40520,14 @@
           "deny": "見えない",
           "auth": "either",
           "inh": null,
-          "cond": "どちらの枝も administersCron（canAdministerCron（持ち主、group・非公開チャンネルの cron はその範囲を治める人、範囲そのものが持つ cron は今のメンバー、個人の範囲でない cron は acl_grants の write）か、組織の管理者。src/api/cron-administration.ts:70-76）; 人は query.principalId が印の人と一致し（違えば 403）、administersCron が外れれば 404; 人の枝は principalId が組織の管理者なら canAdministerCron が外れても通る（src/api/routes/crons.ts:75・250）; AI は回の範囲の構えが strict なら 403; AI の枝の組織の管理者は、人の権限を運ぶ回に限って通る（src/auth/capability-token.ts:306-307、src/api/control-service.ts:510・811）; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275）; 本番の構えで、仕組みの署名は actor が無いと 401; 断るときの見え方: 人は関係で外れると 404（見えない、crons.ts:67-78）。AI は印の枝で ControlService を通るので、関係で外れても 403（not your cron が forbidden、control-service.ts:498-499・crons.ts:245-247）。strict は 403、本番の構えで actor の無い署名は 401",
+          "cond": "どちらの枝も administersCron（canAdministerCron（持ち主、group・非公開チャンネルの cron はその範囲を治める人、範囲そのものが持つ cron は今のメンバー、個人の範囲でない cron は acl_grants の write）か、組織の管理者。src/api/cron-administration.ts:70-76）; 人は query.principalId が印の人と一致し（違えば 403）、administersCron が外れれば 404; 人の枝は principalId が組織の管理者なら canAdministerCron が外れても通る（src/api/routes/crons.ts:75・250）; AI は回の範囲の構えが strict なら 403; AI の枝の組織の管理者は、人の権限を運ぶ回に限って通る（src/auth/capability-token.ts:306-307、src/api/control-service.ts:516・811）; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275）; 本番の構えで、仕組みの署名は actor が無いと 401; 断るときの見え方: 人は関係で外れると 404（見えない、crons.ts:67-78）。AI は印の枝で ControlService を通るので、関係で外れても 403（not your cron が forbidden、control-service.ts:498-499・crons.ts:245-247）。strict は 403、本番の構えで actor の無い署名は 401",
           "rel": "crons.owner・ownerScopeId・acl_grants（cron の ref に write）",
           "at": [
             "src/api/routes/crons.ts:461-463",
             "src/api/routes/crons.ts:260-275",
             "src/api/routes/crons.ts:68-79",
             "src/api/routes/crons.ts:429-436",
-            "src/api/control-service.ts:680-697",
+            "src/api/control-service.ts:672-687",
             "src/api/control-service.ts:206-229",
             "src/api/server.ts:133-147",
             "src/api/server.ts:175-185",
@@ -40563,16 +40563,16 @@
           "deny": "断る",
           "auth": "道具（AI だけ）",
           "inh": true,
-          "cond": "canAdministerCron（持ち主、group・非公開チャンネルの cron はその範囲を治める人、範囲そのものが持つ cron は今のメンバー、個人の範囲でない cron は acl_grants の write）; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:510） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
+          "cond": "canAdministerCron（持ち主、group・非公開チャンネルの cron はその範囲を治める人、範囲そのものが持つ cron は今のメンバー、個人の範囲でない cron は acl_grants の write）; 人の権限を運ぶ回なら、組織の管理者も canAdministerCron の外から通る（administersCron の asOrgAdmin、src/api/cron-administration.ts:70-76、src/auth/capability-token.ts:306-307、src/api/control-service.ts:516） [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）] [門 nb: memoryNotebookOnly の回は cron の道具が一覧から外れる（agent-tools.ts:122,207）]",
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools/cron.ts:223,365-374",
-            "src/tools/primitives.ts:640-644",
-            "src/api/control-service.ts:562-590",
+            "src/tools/primitives.ts:639-643",
+            "src/api/control-service.ts:568-594",
             "src/api/control-service.ts:206-229",
             "src/triggers/run-trigger.ts:344-348",
-            "src/agent/agent-tools.ts:121,204-208",
-            "src/agent/agent-tools.ts:122,204-208"
+            "src/agent/agent-tools.ts:122,205-209",
+            "src/agent/agent-tools.ts:123,205-209"
           ],
           "doubt": "道具の patch に enabled:true を渡す形で入れる。道の capability の枝と同じ ControlService.patchCron",
           "show": [1, 2, 3, 4, 5, 16],
@@ -41161,7 +41161,7 @@
           "cond": "controlTools（signingSecret と apiBaseUrl で決まるかは未確認: opts の出所まで辿っていない）と selfApi（apiBaseUrl と AGENT_API_TOKEN があり、構えが strict でない）がある回だけ出る; 家は今の会話の範囲（印の scopeId）。道具は範囲を選べない; 家が org か team なら 403; 家が複数人の範囲（personal 以外）なら、生きた人が頼んだ回でなければ 403（sharedSkillCreateBlock）; 家がペルソナを着たチャンネルに届くなら、ペルソナの持ち主・書き手か組織の管理者で、生きた人の回だけ（assertMayInstructSkill）; 同じ家に同じ名の生きたスキルがあれば 409; 組織の管理者の枝は、ペルソナを着たチャンネルに届くときの指示の門だけ（mayGovern、channel-personas.ts:116-119。生きた回で在籍中なら、ペルソナの役が無くても通す）。この門は旗 personas が組織に on のときだけ働く（既定は off。off ならどのチャンネルもペルソナを着ていない扱いで、門は誰も止めず、管理者の枝も効く場面が無い、channel-personas.ts:77・108-113・296-298、feature-flags.ts:72-81）。家の範囲の門（家が org・team なら 403、sharedSkillCreateBlock）に管理者の枝は無い; 外の Slack の部屋の回は selfApi を渡さず断る（external-tools.ts:38-39）; ただし web の回は代理中の管理者が代理先の本人として始められる（web-turns.ts:142・284、browser-session.ts:268-275） [門 strict: 道具が出ない（selfApi を渡さない、orchestrator.ts:2978-2982）] [門 ro: readOnly の回は一覧から外れる（skills は READ_ONLY_TOOL_NAMES に無い、agent-tools.ts:121,204-207）] [門 ctl: controlTools と selfApi（agent-tools.ts:162）]",
           "rel": "今の会話の範囲（印の scopeId が家になる）・ペルソナの持ち主と書き手・機能の旗 personas",
           "at": [
-            "src/agent/agent-tools.ts:158-163",
+            "src/agent/agent-tools.ts:159-164",
             "src/agent/agent-tools/workspace.ts:120-184",
             "src/core/orchestrator.ts:2994-2998",
             "src/api/routes/surface.ts:1545",
@@ -41171,7 +41171,7 @@
             "src/api/app-skills.ts:404-440",
             "src/api/app-helpers.ts:564-576",
             "src/personas/channel-personas.ts:296-313",
-            "src/core/orchestrator/external-tools.ts:65-68",
+            "src/core/orchestrator/external-tools.ts:64-67",
             "src/api/server.ts:133-147",
             "src/api/server.ts:175-185",
             "src/api/server.ts:216-246"
@@ -41244,7 +41244,7 @@
           "cond": "controlTools と selfApi（構えが strict でない）がある回だけ出る（controlTools が何で決まるかは未確認: opts の出所まで辿っていない）; 呼び元は印の actorId; canManageSkill（principalManagesArtifactHome。作った人: 家が personal か公開チャンネル。それ以外の家では今のメンバーとして判定）が通らなければ 404; 片づけた（archived）スキルは 404; 頼まれていない回（生きた人の回でない）は複数人の家のスキルを直せない（403）; スキルか共有先がペルソナを着たチャンネルに届くなら（旗 personas が組織に on のときだけ。既定の off ではどのチャンネルもペルソナを着ていない扱い、channel-personas.ts:108-113）、ペルソナの持ち主・書き手か組織の管理者で、生きた人の回だけ（assertMayInstructSkill。bot の回は生きた回に数えない）; 道具はほかの範囲のスキルも id で指せる（判定は canManageSkill だけ）; 外の Slack の部屋の回は selfApi を渡さず断る; ただし web の回は代理中の管理者が代理先の本人として始められる（web-turns.ts:142・284、browser-session.ts:268-275） [門 strict: 道具が出ない（selfApi を渡さない、orchestrator.ts:2978-2982）] [門 ro: readOnly の回は一覧から外れる（agent-tools.ts:121,204-207）] [門 ctl: controlTools と selfApi（agent-tools.ts:162）]",
           "rel": "skills.createdBy・scopeId（principalManagesArtifactHome）・acl_grants・ペルソナの持ち主と書き手・機能の旗 personas",
           "at": [
-            "src/agent/agent-tools.ts:158-163",
+            "src/agent/agent-tools.ts:159-164",
             "src/agent/agent-tools/workspace.ts:120-150",
             "src/agent/agent-tools/workspace.ts:187-210",
             "src/core/orchestrator.ts:2994-2998",
@@ -41255,7 +41255,7 @@
             "src/api/artifact-share.ts:8-23",
             "src/personas/channel-personas.ts:35",
             "src/personas/channel-personas.ts:296-313",
-            "src/core/orchestrator/external-tools.ts:65-68",
+            "src/core/orchestrator/external-tools.ts:64-67",
             "src/api/server.ts:133-147",
             "src/api/server.ts:175-185",
             "src/api/server.ts:216-246"
@@ -41329,14 +41329,14 @@
           "rel": "承認待ちの記録の sessionId と頼んだ人（request.actor.externalId）",
           "at": [
             "src/agent/agent-tools/turn.ts:145-177",
-            "src/agent/agent-tools.ts:154",
-            "src/agent/agent-tools.ts:197",
-            "src/agent/agent-tools.ts:121",
+            "src/agent/agent-tools.ts:155",
+            "src/agent/agent-tools.ts:198",
+            "src/agent/agent-tools.ts:122",
             "src/agent/agent-tools/wrappers.ts:67",
             "src/core/orchestrator.ts:3042-3044",
             "src/core/orchestrator/approvals.ts:45-54",
             "src/core/orchestrator/approvals.ts:129-152",
-            "src/core/orchestrator/external-tools.ts:65-68"
+            "src/core/orchestrator/external-tools.ts:64-67"
           ],
           "doubt": "",
           "show": [],
@@ -41404,7 +41404,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/keychain.ts:514"],
+          "at": ["src/api/routes/keychain.ts:521"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -41470,7 +41470,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/keychain.ts:521"],
+          "at": ["src/api/routes/keychain.ts:528"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -41536,7 +41536,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/admin.ts:422"],
+          "at": ["src/api/routes/admin.ts:428"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -42907,7 +42907,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/slack-events.ts:79"],
+          "at": ["src/api/routes/slack-events.ts:64-70"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -43435,7 +43435,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/admin.ts:164"],
+          "at": ["src/api/routes/admin.ts:170"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -43501,7 +43501,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/admin.ts:171"],
+          "at": ["src/api/routes/admin.ts:177"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -43567,7 +43567,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/admin.ts:178"],
+          "at": ["src/api/routes/admin.ts:184"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -44372,7 +44372,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/admin.ts:352"],
+          "at": ["src/api/routes/admin.ts:358"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -46220,7 +46220,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/admin.ts:348-354"],
+          "at": ["src/api/routes/admin.ts:354-360"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -46286,7 +46286,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/admin.ts:469-475"],
+          "at": ["src/api/routes/admin.ts:475-481"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -46946,7 +46946,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/keychain.ts:270"],
+          "at": ["src/api/routes/keychain.ts:277"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -48821,7 +48821,7 @@
       "w": "tool:execute の命令ごとに、方針の規則に当たると承認を求める・断る",
       "b": "AI: 命令を ○ → 規則に当たる命令は承認待ちか不可",
       "s": "確か",
-      "e": "src/tools/primitives.ts:594-609,849,1208; src/resolution/resolution-service.ts:68-70; src/core/orchestrator/sandboxes.ts:419"
+      "e": "src/tools/primitives.ts:593-608,848,1202; src/resolution/resolution-service.ts:68-70; src/core/orchestrator/sandboxes.ts:419"
     },
     "S-581": {
       "n": "admin-setting:egress",
@@ -48891,14 +48891,14 @@
       "w": "boot の組織の admin_grants の表にプロセスの中で最初に触れたとき、その組織に付与が 1 件も無いときだけ種として入る（parseAdminGrants、src/admin/admin-grant-store.ts:48-49）。1 件でも在れば入らない。載った principal が org_admin になる。POST /v1/share で skill を org へ上げる（A-276）のと、scope=org の記憶の書き込み（A-182〜A-184）も、載った人（管理者）の回だけ通し、ほかは 403。種まきが失敗したときは、次に触れたときに確かめ直す（src/admin/admin-grant-store.ts:52-54）。",
       "b": "載っていない人: 管理者の道は 403 → 載った人: 管理者 ○（admin の道・管理者だけの枝が通る）。ただし env で載るのは、boot の組織に付与が 1 件も無いときだけで、1 件でも在れば変わらない",
       "s": "確か",
-      "e": "src/api/routes/shared.ts:41,54（authorizeAdmin の adminStanding→adminStatusFromGrants）; src/api/server.ts:46-72（AI の回の admin の門）; 種は src/wiring.ts:1884-1889; src/api/app-sessions.ts:1333-1334; src/api/control-service.ts:990-991; src/api/routes/surface.ts:869-879・1207-1210; src/core/orchestrator.ts:1874-1886"
+      "e": "src/api/routes/shared.ts:41,54（authorizeAdmin の adminStanding→adminStatusFromGrants）; src/api/server.ts:46-72（AI の回の admin の門）; 種は src/wiring.ts:1884-1889; src/api/app-sessions.ts:1333-1334; src/api/control-service.ts:968-969; src/api/routes/surface.ts:869-879・1207-1210; src/core/orchestrator.ts:1874-1886"
     },
     "S-013": {
       "n": "env:AGENT_API_URL",
       "w": "PUBLIC_API_URL が無いときの代わり。PUBLIC_WEB_URL・PUBLIC_API_URL・この値が全部無いと、POST /v1/connectors/oauth/consent/mint（A-046）は redirectUri が渡されないとき 400、PUT /v1/admin/mcp-servers/:id（A-180）は OAuth の戻り先が作れず動的登録を飛ばし、client id の無い OAuth の相手で 400",
       "b": "連携の同意のリンクを作る・MCP の相手を置き換える ○ → 400（誰も不可）",
       "s": "確か",
-      "e": "src/config.ts:480-481; src/api/routes/connectors.ts:292・326-333; src/api/routes/admin/mcp-servers.ts:231-242"
+      "e": "src/config.ts:480-481; src/api/routes/connectors.ts:292・326-333; src/api/routes/admin/mcp-servers.ts:249-260"
     },
     "S-014": {
       "n": "env:ALLOW_UNAUTHENTICATED_CORE",
@@ -49297,14 +49297,14 @@
       "w": "PUBLIC_WEB_URL が無いときの代わりの URL（この値も無ければ AGENT_API_URL）。3 つとも無く redirectUri も渡されないと、POST /v1/connectors/oauth/consent/mint（A-046）は 400。3 つとも無いと PUT /v1/admin/mcp-servers/:id（A-180）は OAuth の戻り先が作れず動的登録を飛ばし、client id の無い OAuth の相手で 400",
       "b": "連携の同意のリンクを作る・MCP の相手を置き換える ○ → 400（誰も不可）",
       "s": "確か",
-      "e": "src/config.ts:480-481; src/wiring.ts:3266; src/api/routes/connectors.ts:292・326-333; src/api/routes/admin/mcp-servers.ts:231-242"
+      "e": "src/config.ts:480-481; src/wiring.ts:3266; src/api/routes/connectors.ts:292・326-333; src/api/routes/admin/mcp-servers.ts:249-260"
     },
     "S-327": {
       "n": "env:PUBLIC_WEB_URL",
       "w": "未設定（または絶対の URL でない）なら、portal_session の cookie で来る browser の道（browser: true・embed・self の 249 本。GET・PATCH・DELETE /v1/crons/:id は match で 1 本に数える）はすべて 503（browser sign-in is not configured）。署名で来ても POST /v1/connectors/oauth/:provider/start（A-513）は 401、POST /v1/auth/invitations/redeem（A-015）と POST /v1/admin/users/invite（A-361）は 503、POST /v1/composio/slack/authorize（A-032）は 400 invalid_return_url（署名の呼びは browser の session を使わない。route.ts:70-77）、PUT /v1/admin/mcp-servers/:id（A-180）は PUBLIC_API_URL・AGENT_API_URL も無いと client id の無い OAuth の相手で 400。portal は Origin を既定の http://localhost:8097 と比べるので、portal の GET 以外の道（POST /auth/logout、/idp の POST（AUTH_BROKER_UPSTREAM があるときだけ A-436#2・A-437#2 へ中継する道になる。無ければ中継しない）、/auth/impersonate と /auth/impersonate/stop、POST /drop/:id、/auth/desktop の POST、/auth/desktop/redeem の POST（Origin か sec-fetch-site が付き、同じ origin と認められないときだけ。sec-fetch-site: same-origin で Origin の無い呼びは通す。どちらも付けない呼び元は通る。index.ts:1520）、POST /auth/invite、POST /auth/admin-login）と、portal が core へ中継する GET・HEAD 以外の呼びは 403。名に credential を含む A の file の道 2 本は絞る入口に挙げていない。POST /v1/connectors/oauth/consent/mint（A-046）は、この値も PUBLIC_API_URL も AGENT_API_URL も無く redirectUri も渡されないと 400",
       "b": "道の条件どおり → 誰も不可（browser の道と A-015・A-361 は 503、A-513 は 401、A-032・A-046・A-180 は 400、portal の GET 以外の道は 403）",
       "s": "確か",
-      "e": "src/wiring.ts:3267; src/api/browser-session.ts:217-224・242-245; src/api/server.ts:126・191-196; src/api/routes/route.ts:70-77; src/api/routes/connectors.ts:374-376; src/api/routes/auth-broker.ts:171-174; src/api/routes/admin/users.ts:125-128; src/config.ts:480-481; src/api/routes/connectors.ts:292・326-333; src/api/routes/composio-authorize.ts:139-142; src/api/routes/admin/mcp-servers.ts:231-242; plugins/portal/src/index.ts:90・452・1168・1227・1258・1292・1398・1471・1520・1565・1629・1693; plugins/chassis/src/http.ts:125-139"
+      "e": "src/wiring.ts:3267; src/api/browser-session.ts:217-224・242-245; src/api/server.ts:126・191-196; src/api/routes/route.ts:70-77; src/api/routes/connectors.ts:374-376; src/api/routes/auth-broker.ts:171-174; src/api/routes/admin/users.ts:125-128; src/config.ts:480-481; src/api/routes/connectors.ts:292・326-333; src/api/routes/composio-authorize.ts:139-142; src/api/routes/admin/mcp-servers.ts:249-260; plugins/portal/src/index.ts:90・452・1168・1227・1258・1292・1398・1471・1520・1565・1629・1693; plugins/chassis/src/http.ts:125-139"
     },
     "S-639": {
       "n": "env:PARTNER_CHAT_SECRET",
@@ -49437,7 +49437,7 @@
       "w": "未設定なら 404。設定すると Bearer がその token と一致したときだけ通す",
       "b": "誰も不可（404） → token を持つ者だけ ○",
       "s": "確か",
-      "e": "src/api/routes/admin/spend.ts:547-552; src/config.ts:455-461"
+      "e": "src/api/routes/admin/spend.ts:580-585; src/config.ts:455-461"
     },
     "S-443": {
       "n": "env:SUGGESTED_ACTIVITIES_ENABLED",
@@ -49507,14 +49507,14 @@
       "w": "頼んだ人の personal の範囲で on のとき（responsive_spine でも同じ）、回に sessionSyscalls が付き道具が出る。sessions.* は web の回だけ",
       "b": "AI（頼まれた回）: subagents・sessions の道具 無し → on なら 可",
       "s": "確か",
-      "e": "src/core/orchestrator.ts:1209-1212; src/agent/agent-tools.ts:178; src/wiring.ts:2070"
+      "e": "src/core/orchestrator.ts:1209-1212; src/agent/agent-tools.ts:179; src/wiring.ts:2070"
     },
     "S-610": {
       "n": "feature-flag:responsive_spine",
       "w": "頼んだ人の personal の範囲で on のとき。委ねる回（requiresDelegation）では execute と background が一覧から外れる",
       "b": "AI（頼まれた回）: subagents 無し・execute 可 → on なら subagents 可・execute と background は 無し（委ねる回）",
       "s": "確か",
-      "e": "src/core/orchestrator.ts:566,1201,1204; src/agent/agent-tools.ts:177-178"
+      "e": "src/core/orchestrator.ts:566,1201,1204; src/agent/agent-tools.ts:178-179"
     },
     "S-611": {
       "n": "feature-flag:slack_loading_indicator",
@@ -49549,7 +49549,7 @@
       "w": "AWS の共有 ALB で plugin へ回す path-pattern を決める配備の契約。読むのは cli/ だけで、表の道の判定は変えない",
       "b": "表の道には変化なし（ALB の振り分けだけ）",
       "s": "見込み",
-      "e": "cli/src/backends/aws.ts:3729,3914"
+      "e": "cli/src/backends/aws-routing-checks.ts:320,505"
     },
     "S-529": {
       "n": "qm-config:plugins",
@@ -53044,12 +53044,12 @@
       "opens": [],
       "ops": [],
       "direct": null,
-      "file": "plugins/web-ui/src/model-picker.ts:530",
+      "file": "plugins/web-ui/src/model-picker.ts:531",
       "root": null,
       "dest": {
         "t": "画面の中だけ",
         "what": "足せるモデルの一覧（下位メニュー）を開くだけ",
-        "at": "plugins/web-ui/src/model-picker.ts:549"
+        "at": "plugins/web-ui/src/model-picker.ts:550"
       }
     },
     {
@@ -53063,12 +53063,12 @@
       "opens": [],
       "ops": [],
       "direct": null,
-      "file": "plugins/web-ui/src/model-picker.ts:565",
+      "file": "plugins/web-ui/src/model-picker.ts:566",
       "root": null,
       "dest": {
         "t": "画面の中だけ",
         "what": "effort の段階の下位メニューを開くだけ（段階を選ぶのは別の項目）",
-        "at": "plugins/web-ui/src/model-picker.ts:583"
+        "at": "plugins/web-ui/src/model-picker.ts:584"
       }
     },
     {
@@ -63152,7 +63152,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "GitHub Actions の中で動いているかの印",
-      "reader": "cli/src/backends/aws.ts:4186",
+      "reader": "cli/src/backends/aws.ts:3402",
       "parent": null
     },
     {
@@ -63178,7 +63178,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "GitHub Actions が渡す repository の名",
-      "reader": "cli/src/backends/aws.ts:3348",
+      "reader": "cli/src/backends/aws-github-trust.ts:12",
       "parent": null
     },
     {
@@ -64920,7 +64920,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "AWS への配備で、DB の戻しの遅れを許す上限",
-      "reader": "cli/src/backends/aws.ts:2164",
+      "reader": "cli/src/backends/aws.ts:2141",
       "parent": null
     },
     {
@@ -64946,7 +64946,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "AWS への配備の後、動いているかを確かめる期限",
-      "reader": "cli/src/backends/aws.ts:1854",
+      "reader": "cli/src/backends/aws.ts:1831",
       "parent": null
     },
     {
@@ -64959,7 +64959,7 @@
       "kind": "infra",
       "default": "5_000",
       "effect": "AWS への配備の後、動いているかを確かめる間隔",
-      "reader": "cli/src/backends/aws.ts:1861",
+      "reader": "cli/src/backends/aws.ts:1838",
       "parent": null
     },
     {
@@ -64972,7 +64972,7 @@
       "kind": "infra",
       "default": "1800000（ミリ秒。30 分）",
       "effect": "AWS への配備の入れ替えを待つ期限",
-      "reader": "cli/src/backends/aws.ts:1263",
+      "reader": "cli/src/backends/aws.ts:1265",
       "parent": null
     },
     {
@@ -64985,7 +64985,7 @@
       "kind": "infra",
       "default": "5_000",
       "effect": "AWS への配備の入れ替えを確かめる間隔",
-      "reader": "cli/src/backends/aws.ts:1262",
+      "reader": "cli/src/backends/aws.ts:1264",
       "parent": null
     },
     {
@@ -65037,7 +65037,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "配備の進み具合を書く file",
-      "reader": "cli/src/backends/aws.ts:2210",
+      "reader": "cli/src/backends/aws.ts:2187",
       "parent": null
     },
     {
@@ -65050,7 +65050,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "配備の進み具合を書くときの印",
-      "reader": "cli/src/backends/aws.ts:2211",
+      "reader": "cli/src/backends/aws.ts:2188",
       "parent": null
     },
     {
@@ -68409,7 +68409,7 @@
       "kind": "表の物（admin の資源の外）",
       "default": "admin-setting:cron-runtime を継ぐ",
       "effect": "定期実行 1 本ごとのモデル",
-      "reader": "src/api/routes/admin.ts:314",
+      "reader": "src/api/routes/admin.ts:320",
       "parent": "A-061"
     },
     {
@@ -71075,7 +71075,7 @@
         {
           "entry": "outbound-host:token.actions.githubusercontent.com",
           "why": "cli の AWS の配備だけが書く（cli/src/backends/aws.ts）。本体の外",
-          "at": "cli/src/backends/aws.ts:3399"
+          "at": "cli/src/backends/aws-github-trust.ts:63"
         }
       ],
       "note": "spawn:git は src/api/routes/deployments.ts でも走るが、そちらは公開アプリの Git を手元で受ける http-backend で外へ出ない",
@@ -72095,11 +72095,11 @@
       "fail": {
         "look": "断",
         "what": "相手に届かなければ upstream_unreachable（502）で断る",
-        "at": ["src/api/credential-broker.ts:70"]
+        "at": ["src/api/credential-broker.ts:71"]
       },
       "exits": [],
       "outside": [],
-      "note": "宛先は鍵束の記録の rec.host（src/api/credential-broker.ts:335、src/api/git-http-broker.ts:119-122）で、catalog に名が出ない",
+      "note": "宛先は鍵束の記録の rec.host（src/api/credential-broker.ts:336、src/api/git-http-broker.ts:119-122）で、catalog に名が出ない",
       "relay": ["src/api/credential-broker.ts:28", "src/api/git-http-broker.ts:41"]
     },
     {
@@ -72123,7 +72123,7 @@
       "word_only": [],
       "exits": [],
       "outside": [],
-      "note": "generic chat の口（env は GENERIC_CHAT_*、受け口は POST /v1/surfaces/generic-chat/events、A-522）。つなぎ先（GENERIC_CHAT_URL・GENERIC_CHAT_SECRET）は配備で 1 つ（src/wiring.ts:2586）。届いた出来事は、その口座（account）を外の組織の表（tenant_external_orgs、発行元は配備の generic chat の issuer）で引いてその組織に入れる（src/wiring.ts:2588-2589、src/tenants/lookup.ts:25）。送るときも、宛先の口座がいまの組織に結ばれていなければ断る（src/surfaces/generic-chat/outbound.ts:39）。受けるのは POST /v1/surfaces/generic-chat/events、出るのは POST {GENERIC_CHAT_URL}/agent_app/messages ほか（src/api/routes/generic-chat-events.ts:29、src/surfaces/generic-chat/messages.ts:61、src/surfaces/generic-chat/client.ts:36-55）。結んだ操作は未確認。外部の物×処理（C）の行は無い",
+      "note": "generic chat の口（env は GENERIC_CHAT_*、受け口は POST /v1/surfaces/generic-chat/events、A-522）。つなぎ先（GENERIC_CHAT_URL・GENERIC_CHAT_SECRET）は配備で 1 つ（src/wiring.ts:2586）。届いた出来事は、その口座（account）を外の組織の表（tenant_external_orgs、発行元は配備の generic chat の issuer）で引いてその組織に入れる（src/wiring.ts:2588-2589、src/tenants/lookup.ts:26）。送るときも、宛先の口座がいまの組織に結ばれていなければ断る（src/surfaces/generic-chat/outbound.ts:39）。受けるのは POST /v1/surfaces/generic-chat/events、出るのは POST {GENERIC_CHAT_URL}/agent_app/messages ほか（src/api/routes/generic-chat-events.ts:29、src/surfaces/generic-chat/messages.ts:61、src/surfaces/generic-chat/client.ts:36-55）。結んだ操作は未確認。外部の物×処理（C）の行は無い",
       "relay": [
         "src/api/routes/generic-chat-events.ts:1-34",
         "src/surfaces/generic-chat/client.ts:36-55",
@@ -72734,7 +72734,7 @@
         },
         {
           "entry": "spawn:aws",
-          "at": "cli/src/backends/aws.ts:282"
+          "at": "cli/src/backends/aws-api.ts:16"
         }
       ],
       "outside": [],
@@ -75772,7 +75772,7 @@
       "system_name": "Anthropic",
       "object": "Claude のモデル",
       "verb": "推論を呼ぶ",
-      "tool": "回の実行 createTurnSession の createAgentSession（src/agent/agent-run.ts:393-414）→ model-runtime の streamSimple（src/model/model-runtime.ts:256-259）。要約も同じ道（src/agent/agent-run.ts:1102-1109）",
+      "tool": "回の実行 createTurnSession の createAgentSession（src/agent/agent-run.ts:403-408）→ model-runtime の streamSimple（src/model/model-runtime.ts:256-259）。要約も同じ道（src/agent/agent-run.ts:1114-1121）",
       "amate_gate": "回を起こせること（発話 A-337 など各面の関門）。組織の鍵は管理者が登録（A-195 model-providers.ts:77-79）、モデルは登録簿で有効に（A-201 model-registry.ts:131-133）。本人の購読・鍵で回すのは人の発話の回で本人が個人の AI 接続を選んだときだけ（orchestrator.ts:1790-1822 loadRuntimeAuth、src/core/individual-auth-routing.ts:80-106、外の Slack の回は常に組織）",
       "external_gate": "組織の鍵（ANTHROPIC_API_KEY か管理画面で保存した鍵）か、本人の Claude 購読の OAuth（scope user:inference、authLabel anthropic-subscription）か本人の API 鍵",
       "destination": "会話（その会話の参加者）。回の中で記憶にも書く（記憶の範囲の共有）",
@@ -76010,7 +76010,7 @@
       "system_name": "モデルの関所（gateway）",
       "object": "関所のモデルの目録",
       "verb": "一覧",
-      "tool": "readCatalog（src/model/gateway-catalog.ts:151-197、baseUrl/models と root/model_group/info、:157-158）",
+      "tool": "readCatalog（src/model/gateway-catalog.ts:153-199、baseUrl/models と root/model_group/info、:157-158）",
       "amate_gate": "仕組み。モデルの実行の組み立てごと（src/model/model-runtime.ts:118・218）、作業場のモデルの呼び出しごと（src/api/routes/sandbox-model.ts:55）、モデルの一覧の取り直し（src/wiring.ts:632・1363）で refresh を呼び、期限（gateway-catalog.ts:181）と失敗後の待ち（gateway-catalog.ts:197）の間は取り直さない",
       "external_gate": "組織の MODEL_GATEWAY_API_KEY",
       "destination": "入らない（process の中の目録）",
@@ -76137,7 +76137,7 @@
       "object": "Gmail の Pub/Sub の通知",
       "verb": "受ける",
       "tool": "POST /v1/loop-ingress/gmail → ingress.receive（src/loops/ingress.ts:360-395）",
-      "amate_gate": "Google の OIDC の札を Google の公開鍵で確かめ、audience・service account が設定と一致（gmail-push.ts:19-40、GMAIL_PUBSUB_AUDIENCE・SERVICE_ACCOUNT）。宛先の取り込み元が enabled。組織は宛先のメールで引く（qm_tenants_for_gmail、src/tenants/lookup.ts:56-60）。同じ宛先を 2 つの組織の受け口がつなぐと両方に入る",
+      "amate_gate": "Google の OIDC の札を Google の公開鍵で確かめ、audience・service account が設定と一致（gmail-push.ts:19-40、GMAIL_PUBSUB_AUDIENCE・SERVICE_ACCOUNT）。宛先の取り込み元が enabled。組織は宛先のメールで引く（qm_tenants_for_gmail、src/tenants/lookup.ts:57-60）。同じ宛先を 2 つの組織の受け口がつなぐと両方に入る",
       "external_gate": "Google Pub/Sub の push の service account（仕組み）",
       "destination": "届けの列（durable）→ ループの項目（持ち主）",
       "a_ops": ["A-152"],
@@ -76374,7 +76374,7 @@
       "system_name": "Slack",
       "object": "Slack の出来事（メッセージ・メンション・リアクション・参加と退出）",
       "verb": "受ける",
-      "tool": "POST /slack/events（src/api/routes/slack-events.ts:25-66 proxySlackEvents・69、Bolt の受け口へ中継）か Socket Mode、預かりは POST /v1/slack/managed/events。受けの処理は src/slack/events.ts:135（app_mention）・183（message）・367・409（参加・退出）・419・424（reaction）",
+      "tool": "POST /slack/events（src/api/routes/slack-events.ts:25-72 proxySlackEvents・69、Bolt の受け口へ中継）か Socket Mode、預かりは POST /v1/slack/managed/events。受けの処理は src/slack/events.ts:135（app_mention）・183（message）・367・409（参加・退出）・419・424（reaction）",
       "amate_gate": "Slack の署名（Bolt の signing secret）か預かりの bearer。処理の可否 shouldProcessMessage（message-gating.ts:48-58）、利用者の関門 allowFrom と外の Slack では外部ゲスト・bot を外す（src/slack/index.ts:109-113）。組織は、預かりの Slack では中継の合言葉で引く（qm_tenant_for_slack_bridge、src/tenants/lookup.ts:160-163）。直に入れた Slack は入れ込みの組織で動く（見込み。読み口は読んでいない）",
       "external_gate": "Slack app の events 購読（相手のワークスペースの管理者が入れる）",
       "destination": "会話（Slack の会話の参加者）。写しとして core に送る（src/slack/mirror.ts:86、管理者が A-300・A-301 で見る）",
@@ -77172,7 +77172,7 @@
       "system_name": "MCP サーバ",
       "object": "MCP サーバの OAuth の設定",
       "verb": "読む（発見）",
-      "tool": "PUT /v1/admin/mcp-servers/:id → putMcpServer（src/api/routes/admin/mcp-servers.ts:76・109-111・204-207）→ discoverOAuth（src/mcp/oauth-discovery.ts:61）。oauth-user で clientId が無ければ動的登録 registerPublicClient（src/mcp/oauth-discovery.ts:88、src/api/routes/admin/mcp-servers.ts:256-261）も呼ぶ",
+      "tool": "PUT /v1/admin/mcp-servers/:id → putMcpServer（src/api/routes/admin/mcp-servers.ts:76・109-111・204-207）→ discoverOAuth（src/mcp/oauth-discovery.ts:61）。oauth-user で clientId が無ければ動的登録 registerPublicClient（src/mcp/oauth-discovery.ts:88、src/api/routes/admin/mcp-servers.ts:274-279）も呼ぶ",
       "amate_gate": "管理者（A-180、authorizeAdmin mcp-servers.ts:30-33。AI からは portal だけ、src/api/routes/admin.ts:119）",
       "external_gate": "鍵なし（公開の metadata）",
       "destination": "サーバの記録（組織）",
@@ -77368,7 +77368,7 @@
       "system_name": "鍵束に登録したサービス",
       "object": "鍵束に登録したサービスの API",
       "verb": "実行時に決まる（仲介が鍵を差して呼ぶ）",
-      "tool": "POST /v1/credentials/broker → brokerCredentialCall（src/api/credential-broker.ts:227-342）",
+      "tool": "POST /v1/credentials/broker → brokerCredentialCall（src/api/credential-broker.ts:228-343）",
       "amate_gate": "印の credentials に slug（会話の audience への service-cred の付与）・鍵が enabled・delivery≠env・公開アプリは rec.deployments・host 固定・https・method（既定 GET）・道の許し・日の上限（credential-broker.ts:201-318）。Composio の host は断る（credential-broker.ts:307-308）。actor を差す鍵は actor が証せて audience の内、host は完全一致で port 不可（credential-broker.ts:285-300・310-319）。拒否は監査 credential.broker.denied",
       "external_gate": "組織の鍵束の鍵（rec.host の相手。相手側の権限は鍵の持つ分）",
       "destination": "会話（作業場の出力。その会話の参加者）。使った記録は鍵の使用状況（A-242）",
@@ -81699,7 +81699,7 @@
       "shapes": ["SecretDropRecord"],
       "rels": [],
       "skip": [],
-      "note": "形 SecretDropRecord の欄は未確認（src/api/routes/secret-drop.ts:259 が使う欄 memoryBrain がここに無い）",
+      "note": "形 SecretDropRecord の欄は未確認（src/api/routes/secret-drop.ts:267 が使う欄 memoryBrain がここに無い）",
       "src": [
         "?{secret_drops}: [{id:string}], {json:json<SecretDropRecord>!}",
         "% ?{SecretDropRecord}: {ownerId:string!}, {orgId:string}, {service:string!}, {envKey:string}, {host:string}, {fields:json}, {purpose:string!}, {requestedBy:string!}, {audienceScopeId:json}, {scopeVersion:string}, {grantMode:json}, {destination:json}, {threadRef:string}, {requiresToken:bool}, {createdAt:datetime(ms)!}  # src/credentials/secret-drop.ts:13"
@@ -81747,7 +81747,7 @@
         "@pg index session_mailbox(id) where json->>'recipientId' ~ '[^\\x01-\\x7f]' name=session_mailbox_recipientid_unicode concurrently",
         "@pg index session_mailbox((lower(json->>'wake'))) name=session_mailbox_wake_fold using=hash concurrently",
         "@pg index session_mailbox(id) where json->>'wake' ~ '[^\\x01-\\x7f]' name=session_mailbox_wake_unicode concurrently",
-        "% ?{SessionMessage}: {id:string!}, {recipientId:string!}, {senderId:string!}, {actor:json!}, {botActor:bool}, {text:string!}, {sourceEntrySeq:double}, {audience:json!}, {createdAt:datetime(ms)!}, {consumed:bool}, {wake:bool}, {senderRunId:string}, {resultOf:string}, {delegatingRunId:string}, {peerDepth:double}  # src/sessions/session-mailbox.ts:6"
+        "% ?{SessionMessage}: {id:string!}, {recipientId:string!}, {senderId:string!}, {actor:json!}, {botActor:bool}, {text:string!}, {sourceEntrySeq:double}, {audience:json!}, {createdAt:datetime(ms)!}, {consumed:bool}, {wake:bool}, {senderRunId:string}, {resultOf:string}, {delegatingRunId:string}, {peerDepth:double}  # src/sessions/session-mailbox.ts:7"
       ],
       "did": "D-145",
       "parent": null,
@@ -82163,7 +82163,7 @@
         "@index swarms(id) where json->>'pending' ~ '[^\\x01-\\x7f]'",
         "@pg index swarms((lower(json->>'pending'))) name=swarms_pending_fold using=hash concurrently",
         "@pg index swarms(id) where json->>'pending' ~ '[^\\x01-\\x7f]' name=swarms_pending_unicode concurrently",
-        "% ?{SwarmStorage}: {members:json!}, {messages:json!}  # src/swarms/swarm-store.ts:114"
+        "% ?{SwarmStorage}: {members:json!}, {messages:json!}  # src/swarms/swarm-store.ts:106"
       ],
       "did": "D-164",
       "parent": null,
@@ -82571,7 +82571,7 @@
       "note": "行の id は 1 つ（\"org\"）。src/memory/registry.ts:15",
       "src": [
         "?{memory_registry}: [{id:string}], {json:json<MemoryRegistry>!}",
-        "% ?{MemoryRegistry}: {schema:enum(1|2)!}, {memberBrains:bool}, {brains:json!}, {bindings:json!}  # src/memory/registry.ts:48"
+        "% ?{MemoryRegistry}: {schema:enum(1|2)!}, {memberBrains:bool}, {brains:json!}, {bindings:json!}  # src/memory/registry.ts:49"
       ],
       "did": "D-177",
       "parent": null,

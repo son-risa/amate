@@ -19444,7 +19444,10 @@
       "PRM-2088",
       "PRM-2089",
       "PRM-2090",
-      "PRM-2108"
+      "PRM-2108",
+      "PRM-2141",
+      "PRM-2142",
+      "PRM-2143"
     ]
   },
   "TST-4679": {
@@ -19879,5 +19882,28 @@
     "name": "a session told to stop before its program connected is gone once an hour has passed, and starts no turn",
     "runner": "core:harness-session-entrances",
     "promises": ["PRM-2076"]
+  },
+  "TST-4751": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2142", "PRM-2143"]
+  },
+  "TST-4752": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin sees the company's model spend split by provider and by who paid, and a non-admin does not",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2141"]
+  },
+  "TST-4753": {
+    "file": "test/memory-brain-secret-drop.test.ts",
+    "runner": "core:memory-brain-secret-drop",
+    "promises": ["PRM-2144"]
+  },
+  "TST-4754": {
+    "file": "test/memory-brain-secret-drop.test.ts",
+    "name": "a brain link shows the pinned endpoint first, then a normalised label and whether the agent last changed the brain",
+    "runner": "core:memory-brain-secret-drop",
+    "promises": ["PRM-2144"]
   }
 }

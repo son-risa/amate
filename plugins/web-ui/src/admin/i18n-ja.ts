@@ -995,6 +995,14 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Shared scopes": "共有スコープ",
   "Unknown model": "不明なモデル",
   "Spend by model": "モデル別の費用",
+  "Spend by provider and payer": "提供元と費用を払う所ごとの費用",
+  "Same org spend, split by model provider and who paid. Unknown covers calls made before QM recorded this.":
+    "同じ組織の費用を、モデルの提供元と費用を払う所で分けたものです。「不明」は QM がこれを記録し始める前の呼び出しです。",
+  "Paid by": "費用を払う所",
+  "Shared gateway": "共用の中継先",
+  "Company key or subscription": "会社の鍵か契約",
+  "Personal account": "個人のアカウント",
+  "No provider breakdown available in this window.": "この期間の提供元別の内訳はありません。",
   "Spend over time": "費用の推移",
   "Spend per person": "人ごとの費用",
   Tokens: "トークン",
@@ -1762,6 +1770,8 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "id must be 2-40 chars: lowercase letters, digits, hyphens, starting with a letter":
     "id は 2〜40 文字で、英小文字・数字・ハイフンだけを使い、英字で始めてください",
   "bearer auth requires bearerToken": "Bearer 認証には bearerToken が要ります",
+  "Per-user MCP scope and destinations are fixed. Register a new server with a separate connector instead.":
+    "人ごとにつなぐ MCP サーバの、使う範囲とつなぎ先は変えられません。別のコネクタで新しいサーバを登録してください。",
   "per-user credentials require a credentialHost": "利用者ごとの認証情報には credentialHost が要ります",
   "name, protocol, and baseUrl are required": "name・protocol・baseUrl が要ります",
   "API key is required": "API キーが要ります",
