@@ -16099,6 +16099,16 @@
     "operations": ["A-639"],
     "settings": []
   },
+  "PRM-2140": {
+    "name": "A generated table names, for each route the core declares, the operations that hold it and the promises in force on them. An address of the web app or the sign-in page that leads to a route has a row with the route it leads to, and the operations and promises of both the route and the address itself. A test is red when the table is behind the ledger or the routes.",
+    "ja": "作り直せる表に、core の経路ごとに、それを持つ操作と、その操作に付いた有効な約束が載る。Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、その経路と番地自身の両方の操作と約束が載る。表が台帳か経路より古いと、試験が赤になる",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
+  },
   "PRM-2141": {
     "name": "An administrator sees the company's model spend split by the model provider and by who paid. Calls recorded without a provider and a payer have a row of their own. A person who is not an administrator is refused",
     "ja": "管理者は、会社のモデルの費用を、モデルの提供元と費用を払う所で分けて見られる。提供元と払う所の記録が無い呼び出しは、別の行に出る。管理者でない人は断られる",

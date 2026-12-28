@@ -19883,11 +19883,21 @@
     "runner": "core:harness-session-entrances",
     "promises": ["PRM-2076"]
   },
-  "TST-4751": {
-    "file": "test/people-and-connection-entrances.test.ts",
-    "name": "an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none",
-    "runner": "core:people-and-connection-entrances",
-    "promises": ["PRM-2142", "PRM-2143"]
+  "TST-4749": {
+    "file": "deploy/layers/amate/test/six-lists-links.test.ts",
+    "runner": "layer:six-lists-links",
+    "promises": ["PRM-2140"]
+  },
+  "TST-4750": {
+    "file": "deploy/layers/amate/test/six-lists-links.test.ts",
+    "name": "route-promises.json holds the current promises of every core route, and of the web and portal addresses that lead to one",
+    "runner": "layer:six-lists-links",
+    "promises": ["PRM-2140"]
+  },
+  "TST-4753": {
+    "file": "test/memory-brain-secret-drop.test.ts",
+    "runner": "core:memory-brain-secret-drop",
+    "promises": ["PRM-2144"]
   },
   "TST-4752": {
     "file": "test/people-and-connection-entrances.test.ts",
@@ -19895,15 +19905,16 @@
     "runner": "core:people-and-connection-entrances",
     "promises": ["PRM-2141"]
   },
-  "TST-4753": {
-    "file": "test/memory-brain-secret-drop.test.ts",
-    "runner": "core:memory-brain-secret-drop",
-    "promises": ["PRM-2144"]
-  },
   "TST-4754": {
     "file": "test/memory-brain-secret-drop.test.ts",
     "name": "a brain link shows the pinned endpoint first, then a normalised label and whether the agent last changed the brain",
     "runner": "core:memory-brain-secret-drop",
     "promises": ["PRM-2144"]
+  },
+  "TST-4751": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2142", "PRM-2143"]
   }
 }

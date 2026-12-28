@@ -62850,6 +62850,54 @@
     "by": "hand, 2026-12-28"
   },
   {
+    "id": "route-table-retired-kept",
+    "file": "deploy/layers/amate/six-lists/links/build.ts",
+    "find": "filter(([, p]) => p.state === \"current\")",
+    "replace": "filter(([, p]) => p.state !== undefined)",
+    "expect_red": ["TST-4750"],
+    "runner": "layer:six-lists-links",
+    "promise": "PRM-2140",
+    "aim": "a retired promise stays in the table",
+    "why": "a client believes that a rule it relies on is still kept",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "route-table-address-without-promises",
+    "file": "deploy/layers/amate/six-lists/links/build.ts",
+    "find": "[...ops, ...(holders.get(name) ?? [])]",
+    "replace": "[...(holders.get(name) ?? [])]",
+    "expect_red": ["TST-4750"],
+    "runner": "layer:six-lists-links",
+    "promise": "PRM-2140",
+    "aim": "the address of the web app loses the operations and promises of its route",
+    "why": "a client that calls the web address finds nothing to hold on to",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "route-table-shared-route-last-operation",
+    "file": "deploy/layers/amate/six-lists/links/build.ts",
+    "find": "[...(holders.get(entrance) ?? []), id]",
+    "replace": "[id]",
+    "expect_red": ["TST-4750"],
+    "runner": "layer:six-lists-links",
+    "promise": "PRM-2140",
+    "aim": "a route that several operations share keeps the last one alone",
+    "why": "a client that retires a computer sees only the promises of choosing the default one",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "route-table-address-own-operation-dropped",
+    "file": "deploy/layers/amate/six-lists/links/build.ts",
+    "find": "[...ops, ...(holders.get(name) ?? [])]",
+    "replace": "[...ops]",
+    "expect_red": ["TST-4750"],
+    "runner": "layer:six-lists-links",
+    "promise": "PRM-2140",
+    "aim": "the operation that holds the web address itself is dropped",
+    "why": "a promise that is made on the web address alone is missing from its row",
+    "by": "hand, 2026-12-29"
+  },
+  {
     "id": "spend-provider-merged",
     "file": "src/api/routes/admin/spend.ts",
     "find": "JSON.stringify([provider, billing]);",

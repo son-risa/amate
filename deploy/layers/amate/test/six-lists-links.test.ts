@@ -2,7 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadLedger, type Ledger } from "../requirements.ts";
-import { PRM_FROM, promiseFrom, routeNames, ROUTES, type PromiseFrom } from "../six-lists/links/build.ts";
+import {
+  PRM_FROM,
+  promiseFrom,
+  ROUTE_PROMISES,
+  routeNames,
+  routePromises,
+  ROUTES,
+  type PromiseFrom,
+} from "../six-lists/links/build.ts";
 
 const REGENERATE = "run node deploy/layers/amate/six-lists/links/build.ts";
 
@@ -50,6 +58,26 @@ test("routes.txt holds, one per line, the name of every route the core declares"
     await routeNames(),
     `routes.txt differs from src/api/routes; ${REGENERATE}`,
   );
+});
+
+test("route-promises.json holds the current promises of every core route, and of the web and portal addresses that lead to one", async () => {
+  const { promises } = loadLedger();
+  const table = await routePromises(promises);
+  assert.deepEqual(
+    JSON.parse(readFileSync(ROUTE_PROMISES, "utf8")),
+    table,
+    `route-promises.json differs from the ledger or from src/api; ${REGENERATE}`,
+  );
+  const missing = (await routeNames()).filter((name) => !Object.hasOwn(table.routes, name));
+  assert.deepEqual(missing, []);
+  const app = table.routes["GET /v1/apps/:id"]!;
+  assert.deepEqual(table.routes["GET /api/apps/:id"], { alias: "GET /v1/apps/:id", ...app });
+  const [held] = app.promises;
+  const without = await routePromises({ ...promises, [held!]: { ...promises[held!]!, state: "retired" } });
+  assert.deepEqual(without.routes["GET /api/apps/:id"]!.promises, app.promises.slice(1));
+  assert.deepEqual(table.routes["POST /auth/desktop"], table.routes["GET /auth/desktop"]);
+  assert.deepEqual(table.routes["POST /v1/admin/sandboxes/:scopeId"]!.ops, ["A-471", "A-473", "A-474"]);
+  assert.deepEqual(table.routes["GET /api/deliveries/events"]!.ops, ["A-153", "A-249", "A-453"]);
 });
 
 test("settled.json closes each row of the seven lists at most once, with a reason in both languages, and no current promise covers a closed row", () => {
