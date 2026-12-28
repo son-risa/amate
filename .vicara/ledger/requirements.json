@@ -2285,7 +2285,7 @@
     "parent": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "note": "設定の一覧のうち、plugins/auth の readConfig(env) が読む 33 個の env のうち、認証の plugin だけが読む数・文字・選択の 24 行（有効期間・セッションの長さ・送信とパスワードの上限・SMTP・client・issuer・見た目）。AUTH_PASSWORD_USERS と AUTH_SIGNING_JWK はハッシュと鍵の形で、残り 7 個は core も読むので、この要件の外。数はそのまま、文字は前後の空白を落とし、issuer は末尾の / を落とす。読み方は上流のもので、約束は試験の表が持つ。"
+    "note": "設定の一覧のうち、plugins/auth の readConfig(env) が読む 22 個の env のうち、認証の plugin だけが読む数・文字・選択の 13 行（SMTP・client・戻り先・token の秘密・issuer・見た目・メールの送り方）。AUTH_PASSWORD_USERS と AUTH_SIGNING_JWK はハッシュと鍵の形で、残り 7 個は core も読むので、この要件の外。数はそのまま、文字は前後の空白を落とし、issuer は末尾の / を落とす。読み方は上流のもので、約束は試験の表が持つ。上流 66c41437f の取り込みで、有効期間・セッションの長さ・送信とパスワードの上限の 11 行は設定でなくなり、コードの決まった値になった。"
   },
   "REQ-211": {
     "name": "Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う",
@@ -3146,7 +3146,7 @@
     "note": "操作の一覧の A-502・A-503・A-504（GET・PUT・DELETE /v1/memory/brain）。src/api/routes/memory-brain.ts:25-53 の member が、capability の無い呼びに 401、きっかけで動いた回と生きた人の回でない capability に 403、本人の DM でなく、その会話への共有の構え（組織・本人・会話先の構えから決まる）が open でない capability に 403、使えなくなった人に 403 を返す。PUT は登録簿で member brains が on のときだけ書ける（src/memory/registry.ts:370）。約束は上流の試験 test/memory-registry-pg.test.ts の 1 本が持ち、その試験はチャンネルの会話と DM の capability だけを試す。きっかけの回・生きていない回・使えなくなった人・構えが open の会話は試していないので、約束に入れていない。約束の origin は amate（上流の試験への結びを AMATE が足した）。"
   },
   "REQ-381": {
-    "name": "OAuth の戻り口は、別の組織に封じた state の戻りを接続と言わず、提供元とコードを交換せずに 400 の失敗を返す",
+    "name": "OAuth の戻り口は、別の組織のために作った state の戻りを接続と言わず、提供元とコードを交換せずに 400 の失敗を返す",
     "level": "medium",
     "parent": "REQ-17",
     "origin": "upstream",

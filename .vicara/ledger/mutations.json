@@ -3868,14 +3868,14 @@
   {
     "id": "background-poll-skips-scope-guard",
     "file": "src/connectors/background-exec-broker.ts",
-    "find": "    async poll(handle, processId, opts): Promise<BackgroundPollResult> {\n      const rec = await deps.registry.get(processId);\n      if (!rec || rec.scopeId !== deps.scopeId || rec.kind !== \"background\") {\n",
-    "replace": "    async poll(handle, processId, opts): Promise<BackgroundPollResult> {\n      const rec = await deps.registry.get(processId);\n      if (!rec || rec.kind !== \"background\") {\n",
+    "find": "    if (!rec || rec.scopeId !== deps.scopeId || rec.kind !== \"background\") throw new Error(\"no such background job\");",
+    "replace": "    if (!rec || rec.kind !== \"background\") throw new Error(\"no such background job\");",
     "expect_red": ["TST-632"],
     "runner": "core:background-exec-broker",
     "promise": "PRM-157",
     "aim": "a background job's output can be read from another owner's conversation by passing its process id",
     "why": "a command one person ran, and anything it printed, is shown to someone in another conversation",
-    "by": "hand, 2026-10-10"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "egress-accepts-open-machine",
@@ -10622,16 +10622,16 @@
     "by": "hand, 2026-11-03"
   },
   {
-    "id": "setting-auth-link-ttl-default-moved",
+    "id": "setting-auth-brand-default-dropped",
     "file": "plugins/auth/src/config.ts",
-    "find": "numberFrom(env.AUTH_LINK_TTL_S, 900)",
-    "replace": "numberFrom(env.AUTH_LINK_TTL_S, 901)",
+    "find": "env.AUTH_BRAND_NAME?.trim() || \"qm\"",
+    "replace": "env.AUTH_BRAND_NAME?.trim() || \"\"",
     "expect_red": ["TST-1712"],
     "runner": "layer:setting-auth-config",
     "promise": "PRM-445",
-    "aim": "the sign-in link lifetime default moves off 900 seconds",
-    "why": "an operator who never set AUTH_LINK_TTL_S gets links that live a different time from the one the layer promised",
-    "by": "hand, 2026-11-03"
+    "aim": "the brand name has no default",
+    "why": "an operator who never set AUTH_BRAND_NAME sends sign-in mail and pages with an empty product name",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "setting-auth-smtp-transport-ignored",
@@ -10682,16 +10682,16 @@
     "by": "hand, 2026-11-03"
   },
   {
-    "id": "setting-auth-session-idle-default-moved",
+    "id": "setting-auth-client-id-untrimmed",
     "file": "plugins/auth/src/config.ts",
-    "find": "numberFrom(env.AUTH_SESSION_IDLE_S, 30 * 86400)",
-    "replace": "numberFrom(env.AUTH_SESSION_IDLE_S, 31 * 86400)",
+    "find": "env.AUTH_CLIENT_ID?.trim() ?? \"\"",
+    "replace": "env.AUTH_CLIENT_ID ?? \"\"",
     "expect_red": ["TST-1712"],
     "runner": "layer:setting-auth-config",
     "promise": "PRM-445",
-    "aim": "the idle session lifetime default moves off 30 days",
-    "why": "an operator who never set AUTH_SESSION_IDLE_S keeps signed-in sessions alive longer than the layer promised",
-    "by": "hand, 2026-11-03"
+    "aim": "the client id keeps the spaces around it",
+    "why": "a client id pasted with a space is compared as it stands, and sign-in answers 400",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "setting-auth-smtp-port-tls-ignored",
@@ -15135,14 +15135,14 @@
   {
     "id": "loop-create-auto-gate-without-human",
     "file": "src/api/routes/loops.ts",
-    "find": "    });\n  if (\n    shipActions.some((policy) => policy.gate === \"auto\") &&\n    !(await requireSignOff(ctx, (t) => t(\"Create a loop that ships without holding for review\")))\n  )\n    return;\n",
-    "replace": "    });\n",
+    "find": "  if (\n    shipActions.some((policy) => policy.gate === \"auto\") &&\n    !(await requireSignOff(ctx, (t) => t(\"Create a loop that ships without holding for review\")))\n  )\n    return;\n",
+    "replace": "",
     "expect_red": ["TST-1942"],
     "runner": "core:loop-routes",
     "promise": "PRM-539",
     "aim": "an agent creates a loop whose ship gate is auto without a live human",
     "why": "an agent sets up a loop that ships without asking anyone",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "webhook-events-any-viewer",
@@ -15675,26 +15675,26 @@
   {
     "id": "background-poll-any-scope",
     "file": "src/connectors/background-exec-broker.ts",
-    "find": "    async poll(handle, processId, opts): Promise<BackgroundPollResult> {\n      const rec = await deps.registry.get(processId);\n      if (!rec || rec.scopeId !== deps.scopeId || rec.kind !== \"background\") {\n",
-    "replace": "    async poll(handle, processId, opts): Promise<BackgroundPollResult> {\n      const rec = await deps.registry.get(processId);\n      if (!rec || rec.kind !== \"background\") {\n",
+    "find": "      handle = await jobHandle(await ownedJob(processId), handle);",
+    "replace": "      handle = await jobHandle((await deps.registry.get(processId))!, handle);",
     "expect_red": ["TST-632"],
     "runner": "core:background-exec-broker",
     "promise": "PRM-564",
     "aim": "polling a background job skips the scope check",
     "why": "a conversation reads the output of another conversation's job",
-    "by": "hand, 2026-11-05"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "background-stop-any-scope",
     "file": "src/connectors/background-exec-broker.ts",
-    "find": "    async stop(handle, processId, signal = \"TERM\"): Promise<BackgroundStopResult> {\n      const rec = await deps.registry.get(processId);\n      if (!rec || rec.scopeId !== deps.scopeId || rec.kind !== \"background\") {\n",
-    "replace": "    async stop(handle, processId, signal = \"TERM\"): Promise<BackgroundStopResult> {\n      const rec = await deps.registry.get(processId);\n      if (!rec || rec.kind !== \"background\") {\n",
+    "find": "BackgroundStopResult> {\n      const rec = await ownedJob(processId);",
+    "replace": "BackgroundStopResult> {\n      const rec = (await deps.registry.get(processId))!;",
     "expect_red": ["TST-632"],
     "runner": "core:background-exec-broker",
     "promise": "PRM-565",
     "aim": "stopping a background job skips the scope check",
     "why": "a conversation kills another conversation's job",
-    "by": "hand, 2026-11-05"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "cron-delete-any-person",
@@ -17643,26 +17643,26 @@
   {
     "id": "loop-create-destination-unattended",
     "file": "src/api/routes/loops.ts",
-    "find": "      return sendJson(ctx.res, 400, { error: \"bad_request\", message: \"destinationKey is not available\" });\n    if (!(await requireSignOff(ctx, (t) => t(\"Create a loop that posts to a chosen destination\"), true))) return;\n    destination = resolved.destination;",
-    "replace": "      return sendJson(ctx.res, 400, { error: \"bad_request\", message: \"destinationKey is not available\" });\n    destination = resolved.destination;",
+    "find": "  if (destination && !(await requireSignOff(ctx, (t) => t(\"Create a loop that posts to a chosen destination\"), true)))\n    return;\n",
+    "replace": "",
     "expect_red": ["TST-2254"],
     "runner": "core:loop-routes",
     "promise": "PRM-743",
     "aim": "POST /v1/loops accepts an escalation destination without a live human",
     "why": "an agent acting alone creates a loop that posts escalations to a channel no person chose",
-    "by": "hand, 2026-11-09"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "loop-create-destination-before-check",
     "file": "src/api/routes/loops.ts",
-    "find": "      return sendJson(ctx.res, 400, { error: \"bad_request\", message: \"destinationKey is not available\" });\n    if (!(await requireSignOff(ctx, (t) => t(\"Create a loop that posts to a chosen destination\"), true))) return;\n    destination = resolved.destination;",
-    "replace": "      return sendJson(ctx.res, 400, { error: \"bad_request\", message: \"destinationKey is not available\" });\n    await deps.store.create({ owner: acting.actorId, createdBy: acting.actorId, ownerScopeId: scopeId(\"personal\", acting.actorId), name: String(b.name), playbook: String(b.playbook), successCondition: String(b.successCondition) });\n    if (!(await requireSignOff(ctx, (t) => t(\"Create a loop that posts to a chosen destination\"), true))) return;\n    destination = resolved.destination;",
+    "find": "  if (destination && !(await requireSignOff(ctx, (t) => t(\"Create a loop that posts to a chosen destination\"), true)))\n    return;\n",
+    "replace": "  if (destination)\n    await deps.store.create({ owner: acting.actorId, createdBy: acting.actorId, ownerScopeId: scopeId(\"personal\", acting.actorId), name: b.name, playbook: b.playbook, successCondition: b.successCondition });\n  if (destination && !(await requireSignOff(ctx, (t) => t(\"Create a loop that posts to a chosen destination\"), true)))\n    return;\n",
     "expect_red": ["TST-2254"],
     "runner": "core:loop-routes",
     "promise": "PRM-743",
     "aim": "POST /v1/loops stores the loop before it checks for a live human",
     "why": "a refused agent still leaves a loop behind, and the 403 hides that it happened",
-    "by": "hand, 2026-11-09"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "secret-drop-mint-for-silent-teammate",
@@ -20883,14 +20883,14 @@
   {
     "id": "loop-output-stale-claim-completes",
     "file": "src/loops/output-store.ts",
-    "find": "    async completeShipping(id, claimToken, input, result) {\n      return applyIf(\n        id,\n        (output) => output.state === \"shipping\" && output.claimToken === claimToken,\n",
-    "replace": "    async completeShipping(id, claimToken, input, result) {\n      return applyIf(\n        id,\n        (output) => output.state === \"shipping\",\n",
+    "find": "    async completeShipping(id, claimToken, input, result) {\n      return applyIf(id, holdsClaim(claimToken), ",
+    "replace": "    async completeShipping(id, claimToken, input, result) {\n      return applyIf(id, (output) => output.state === \"shipping\", ",
     "expect_red": ["TST-552"],
     "runner": "core:loop-output-store",
     "promise": "PRM-138",
     "aim": "a shipper whose lease was reclaimed cannot finish shipping the output",
     "why": "accepts any claim token on completion, so a stale shipper finishes over the current one",
-    "by": "hand, 2026-11-14"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "spend-audits-refused-read",
@@ -39488,14 +39488,14 @@
   {
     "id": "aws-lease-loss-not-named",
     "file": "cli/src/aws-lease.ts",
-    "find": "    if (/ConditionalCheckFailedException/.test(errMessage(error))) {\n      clearInterval(lease.renewTimer);",
-    "replace": "    if (/ConditionalCheckFailedException/.test(errMessage(error))) {\n      clearInterval(lease.renewTimer);\n      return;",
+    "find": "    if (conditionFailed(error)) {\n      clearInterval(lease.renewTimer);",
+    "replace": "    if (conditionFailed(error)) {\n      clearInterval(lease.renewTimer);\n      return;",
     "expect_red": ["TST-2932"],
     "runner": "cli:aws-rollout",
     "promise": "PRM-1070",
     "aim": "losing the lease gives no warning",
     "why": "two deploys change the stack and nobody is told",
-    "by": "hand, 2026-12-23"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "aws-lease-loss-keeps-renewing",
@@ -55904,14 +55904,14 @@
   {
     "id": "triage-preview-without-rules",
     "file": "src/api/routes/loops.ts",
-    "find": "  if (!triage)\n    return sendJson(ctx.res, 400, {\n      error: \"bad_request\",\n      message: `triage must be {prioritize?, consolidate?: {enabled: boolean, instructions?: string up to ${TRIAGE_INSTRUCTIONS_MAX} chars}}`,\n    });\n  if (!(await requireSignOff(ctx, (t) => t('Preview",
-    "replace": "  if (!(await requireSignOff(ctx, (t) => t('Preview",
+    "find": "  if (!triage) return sendJson(ctx.res, 400, { error: \"bad_request\", message: TRIAGE_ERROR });\n",
+    "replace": "",
     "expect_red": ["TST-4580"],
     "runner": "core:inbox-loops-browser",
     "promise": "PRM-2006",
     "aim": "a request without triage rules goes on",
     "why": "a row is left for a preview that nobody described",
-    "by": "hand, 2026-12-26"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "mcp-cli-add-not-kept",
@@ -56336,14 +56336,14 @@
   {
     "id": "loop-edit-by-anyone",
     "file": "src/api/routes/loops.ts",
-    "find": "async function patchLoop(ctx: ApiCtx): Promise<void> {\n  const loaded = await loadAdministrable(ctx);\n  if (!loaded) return;\n  const { deps, loop, acting } = loaded;\n  if (!(await requireLoopAuthority(ctx, deps, loop))) return;\n  const b = isObj(ctx.body) ? ctx.body : {};\n  if (b.icon !== undefined && !validLoopIcon(b.icon))\n    return sendJson(ctx.res, 400, {\n      error: \"bad_request\",\n      message: loopIconError(translatorFor(ctx.req.headers[\"accept-language\"])),\n    });\n  const onlyStops =\n    Object.keys(b).every((key) => key === \"state\") &&\n    b.state !== \"enabled\" &&\n    (loop.state === \"enabled\" || b.state === \"archived\");\n  if (!onlyStops && !(await ownerInstructs(ctx, loop, acting.actorId))) return;\n  const patch: LoopPatch",
-    "replace": "async function patchLoop(ctx: ApiCtx): Promise<void> {\n  const loaded = { deps: ctx.deps.loops, loop: (await ctx.deps.loops.store.get(ctx.params.id!))!, acting: actingPrincipal(ctx)! };\n  const { deps, loop, acting } = loaded;\n  if (!(await requireLoopAuthority(ctx, deps, loop))) return;\n  const b = isObj(ctx.body) ? ctx.body : {};\n  if (b.icon !== undefined && !validLoopIcon(b.icon))\n    return sendJson(ctx.res, 400, {\n      error: \"bad_request\",\n      message: loopIconError(translatorFor(ctx.req.headers[\"accept-language\"])),\n    });\n  const onlyStops =\n    Object.keys(b).every((key) => key === \"state\") &&\n    b.state !== \"enabled\" &&\n    (loop.state === \"enabled\" || b.state === \"archived\");\n  if (!onlyStops && !(true)) return;\n  const patch: LoopPatch",
+    "find": "async function patchLoop(ctx: ApiCtx): Promise<void> {\n  const loaded = await loadAdministrable(ctx);\n  if (!loaded) return;\n  const { deps, loop, acting } = loaded;\n  if (!(await requireLoopAuthority(ctx, deps, loop))) return;\n  const b = isObj(ctx.body) ? ctx.body : {};\n  const onlyStops =\n    Object.keys(b).every((key) => key === \"state\") &&\n    b.state !== \"enabled\" &&\n    (loop.state === \"enabled\" || b.state === \"archived\");\n  if (!onlyStops && !(await ownerInstructs(ctx, loop, acting.actorId))) return;\n",
+    "replace": "async function patchLoop(ctx: ApiCtx): Promise<void> {\n  const loaded = { deps: ctx.deps.loops, loop: (await ctx.deps.loops.store.get(ctx.params.id!))!, acting: actingPrincipal(ctx)! };\n  const { deps, loop, acting } = loaded;\n  if (!(await requireLoopAuthority(ctx, deps, loop))) return;\n  const b = isObj(ctx.body) ? ctx.body : {};\n  const onlyStops =\n    Object.keys(b).every((key) => key === \"state\") &&\n    b.state !== \"enabled\" &&\n    (loop.state === \"enabled\" || b.state === \"archived\");\n",
     "expect_red": ["TST-4598"],
     "runner": "core:signed-in-actions",
     "promise": "PRM-2015",
     "aim": "editing a loop asks neither who administers it nor who owns it",
     "why": "a stranger rewrites another person's loop",
-    "by": "hand, 2026-12-26"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "loop-name-not-kept",
@@ -62156,8 +62156,8 @@
   {
     "id": "guest-fire-after-owner-left",
     "file": "src/triggers/run-trigger.ts",
-    "find": "if (!(await deps.surfaceCache?.members(ownerRef, chat))?.some((member) => samePerson(member, actorId)))",
-    "replace": "if (false)",
+    "find": "!(await deps.surfaceCache?.members(roomRef, { surface: chat.surface }, \"internal\"))?.some((member) =>\n        samePerson(member, actorId),\n      )",
+    "replace": "false",
     "expect_red": ["TST-4726", "TST-4727"],
     "runner": "core:generic-chat-surface",
     "promise": "PRM-2125",
@@ -62168,8 +62168,8 @@
   {
     "id": "guest-roster-older-wins",
     "file": "src/surface-cache/surface-cache.ts",
-    "find": "           members = CASE WHEN EXCLUDED.updated_at > channel_state.updated_at THEN EXCLUDED.members\n                          ELSE to_jsonb(ARRAY(SELECT jsonb_array_elements_text(channel_state.members)\n                                              INTERSECT SELECT jsonb_array_elements_text(EXCLUDED.members))) END,\n           updated_at = EXCLUDED.updated_at\n         WHERE EXCLUDED.updated_at >= channel_state.updated_at`",
-    "replace": "           members = EXCLUDED.members,\n           updated_at = EXCLUDED.updated_at`",
+    "find": "           members = ${observedMembers(\"members\")},\n           internal_members = ${observedMembers(\"internal_members\")},\n           members_observed_at = EXCLUDED.members_observed_at\n         WHERE channel_state.members_observed_at IS NULL OR EXCLUDED.members_observed_at >= channel_state.members_observed_at`",
+    "replace": "           members = EXCLUDED.members,\n           internal_members = EXCLUDED.internal_members,\n           members_observed_at = EXCLUDED.members_observed_at`",
     "expect_red": ["TST-4726", "TST-4727"],
     "runner": "core:generic-chat-surface",
     "promise": "PRM-2125",

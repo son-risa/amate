@@ -28,7 +28,6 @@ function start(
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "byo-route-")) }));
   const server = createInsecureTestServer(built.app, {
     ...testCore(built),
-    oauthStateSecret: "byo-route-oauth-state-secret",
     ...(managed
       ? {
           managedSlack: createManagedSlack({

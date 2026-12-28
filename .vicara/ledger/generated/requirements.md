@@ -436,11 +436,11 @@
     - PRM-2050 動いている回の札を付けて頼むと、alice の AI は、alice 本人の接続で Gmail の番地に頼みを送り、Gmail の答えを受け取れ、始まりと終わりが alice の名で監査の記録に残る。bob の接続を頼むと 403 connection_not_authorized、Authorization の見出しを自分で付けると 400 invalid_request、知っているアプリの物でない番地は 403 url_not_allowed になり、この 3 つでは何も送られず、始まりの記録も残らない（AMATE）—— 変異 5 本
       - 検査 TST-4626 `test/app-connection-entrances.test.ts`
       - 検査 TST-4635 `test/app-connection-entrances.test.ts` `an AI reaches an app's own API only through its person's connection, without setting the sign-in itself`
-  - **REQ-381 OAuth の戻り口は、別の組織に封じた state の戻りを接続と言わず、提供元とコードを交換せずに 400 の失敗を返す**（上流）
+  - **REQ-381 OAuth の戻り口は、別の組織のために作った state の戻りを接続と言わず、提供元とコードを交換せずに 400 の失敗を返す**（上流）
     - PRM-955 alice のブラウザのセッションを通して、code forged と state forged つきの GET /connectors/oauth/google/callback は、x-frame-options SAMEORIGIN と、ブラウザを ../../../?view=keychain&connector=google&status=error に送るページつきで 400 を返す（AMATE、retired）—— 変異 0 本
-    - PRM-1271 別の組織（other）に封じた state を、state が名指す本人（U1）のサインインで渡すと、GET /v1/connectors/oauth/google/callback は、別の組織と述べる message 付きの 400 を返し、提供元とコードを交換しない（AMATE）—— 変異 4 本
+    - PRM-1271 別の組織（other）のために作った state を、state が名指す本人（U1）のサインインで渡すと、GET /v1/connectors/oauth/google/callback は、別の組織と述べる message 付きの 400 を返し、提供元とコードを交換しない（AMATE）—— 変異 4 本
       - 検査 TST-2071 `test/connector-invariants.test.ts`
-      - 検査 TST-3313 `test/connector-invariants.test.ts` `cross-org — the callback rejects sealed state minted for a different org BEFORE exchange`
+      - 検査 TST-3313 `test/connector-invariants.test.ts` `cross-org — the callback rejects state minted for a different org BEFORE exchange`
   - **REQ-419 常設の承認の許しは、本人だけが一覧で見て取り消せ、ほかの人の許しは見えず取り消せない**（上流）
     - PRM-1334 GET /v1/web/approval-grants は、サインインした本人の常設の承認の許しだけを返し（Alice@Example.com で保存された許しは alice@example.com に出る）、ほかの人の許しは返さない（AMATE）—— 変異 1 本
       - 検査 TST-3413 `test/browser-api-aliases.test.ts` `a person lists and revokes only their own standing approvals`
@@ -2302,8 +2302,8 @@
       - 検査 TST-1870 `plugins/portal/test/oidc.test.ts`
   - **REQ-181 1 つのブラウザで、複数の利用者を切り替えて使う**（AMATE、planned）
   - **REQ-210 入口の認証は、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
-    - PRM-445 環境に 24 のサインイン設定（リンク・コード・アクセス・求め・セッションの寿命、送信とパスワードの上限、SMTP、クライアント、発行元、ブランド）のどれもないとき、認証プラグインはそれぞれの既定を使い、どれかを設定したときは、その値を使う。数は与えたとおりに、文字列は前後の空白なしに、発行元は末尾のスラッシュなしでその道を公開の道として使い、AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ（AMATE）—— 変異 8 本
-      - 検査 TST-1712 `deploy/layers/amate/test/setting-auth-config.test.ts` `with none of the 24 auth plugin settings in the env, readConfig uses its default, and with one set, it uses that value: numbers as given, strings trimmed, the issuer without its trailing slash and its path as the public path, the smtp transport, and the SMTP TLS mode from SMTP_TLS or from port 465`
+    - PRM-445 環境に 13 のサインイン設定（SMTP、クライアント、戻り先の住所、トークンの秘密、発行元、ブランド、メールの送り方）のどれもないとき、認証プラグインはそれぞれの既定を使い、どれかを設定したときは、その値を使う。数は与えたとおりに、クライアントの番号・戻り先の住所・ブランドの名・ファビコン・SMTP のホストは前後の空白なしに、発行元は末尾のスラッシュなしでその道を公開の道として使い、AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ（AMATE）—— 変異 8 本
+      - 検査 TST-1712 `deploy/layers/amate/test/setting-auth-config.test.ts` `with none of the 13 auth plugin settings in the env, readConfig uses its default, and with one set, it uses that value: numbers as given, strings trimmed, the issuer without its trailing slash and its path as the public path, the smtp transport, and the SMTP TLS mode from SMTP_TLS or from port 465`
       - 検査 TST-1713 `deploy/layers/amate/test/setting-auth-config.test.ts`
       - 検査 TST-3783 `plugins/auth/test/config.test.ts` `the issuer path drives the public form action`
     - PRM-1033 本番で、portal の起動の検査は PORTAL_SESSION_TTL_S が 5184000 で PORTAL_SESSION_MAX_TTL_S が無ければ通り、PORTAL_SESSION_MAX_TTL_S が 86400 なら「PORTAL_SESSION_MAX_TTL_S must be a finite number」と言って落ちる（上流）—— 変異 3 本
@@ -2332,7 +2332,7 @@
       - 検査 TST-3606 `plugins/portal/test/trusted-entry-routes.test.ts`
     - PRM-1473 信頼する提供元があるとき、AUTH_EMAIL_SIGN_IN を off にすると、サインインはその提供元へ直接送られ、メールでのサインインの求めには 503 を返してメールを送らない。設定が無ければ、サインインの頁は提供元とメールのリンクの両方を出す（上流）—— 変異 2 本
       - 検査 TST-3594 `plugins/auth/test/password-flow.test.ts` `with email sign-in off, sign-in goes straight to the trusted provider`
-    - PRM-1532 本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人、上限を超えた、リンク・コード・アクセス・求めの寿命、送る回数、送る回数を数える時間の幅。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML ではリンクの記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする（上流）—— 変異 4 本
+    - PRM-1532 本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML ではリンクの記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする（上流）—— 変異 4 本
       - 検査 TST-3770 `plugins/auth/test/config.test.ts` `a complete broker configuration boots`
       - 検査 TST-3771 `plugins/auth/test/config.test.ts` `the broker boots without email delivery while keeping its authentication requirements`
       - 検査 TST-3772 `plugins/auth/test/config.test.ts` `production refuses to start without a trust boundary`
@@ -2343,8 +2343,6 @@
       - 検査 TST-3777 `plugins/auth/test/config.test.ts` `a weak or reused token secret is refused`
       - 検査 TST-3778 `plugins/auth/test/config.test.ts` `missing any email credential disables delivery without preventing startup`
       - 検査 TST-3779 `plugins/auth/test/config.test.ts` `malformed allowlists and senders are refused`
-      - 検査 TST-3780 `plugins/auth/test/config.test.ts` `oversized token lifetimes are refused`
-      - 検査 TST-3781 `plugins/auth/test/config.test.ts` `a rate limit that core could not honour is refused at boot rather than silently suppressing every sign-in`
       - 検査 TST-3782 `plugins/auth/test/config.test.ts` `senderAddress unwraps a display name`
       - 検査 TST-3784 `plugins/auth/test/config.test.ts` ``node src/index.ts` refuses to boot on a placeholder configuration and serves /healthz once fixed`
       - 検査 TST-3786 `plugins/auth/test/email.test.ts` `no mailer is created with missing or incomplete email configuration`

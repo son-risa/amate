@@ -9,7 +9,7 @@ import type { AddressInfo } from "node:net";
 import { type Core } from "../src/wiring.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { createInsecureTestServer, createServer } from "../src/api/server.ts";
-import { isPersonalMailHost, PROVIDERS, createSecretClientResolver, sealOAuthState } from "../src/connectors/oauth.ts";
+import { isPersonalMailHost, PROVIDERS, createSecretClientResolver } from "../src/connectors/oauth.ts";
 import { createEnvSecretSource } from "../src/credentials/secret-source.ts";
 import { credentialHandle } from "../src/credentials/keychain.ts";
 import { envKey, withOperatorTokenFallback } from "../src/credentials/connector-token.ts";
@@ -90,7 +90,7 @@ const resolveClient = createSecretClientResolver(
   createEnvSecretSource({ GOOGLE_OAUTH_CLIENT_ID: "gid", GOOGLE_OAUTH_CLIENT_SECRET: "gsecret" }),
 );
 
-test("cross-org — the callback rejects sealed state minted for a different org BEFORE exchange", async () => {
+test("cross-org — the callback rejects state minted for a different org BEFORE exchange", async () => {
   let exchanged = false;
   const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "xorg-")), signingSecret: SECRET }));
   const server = createServer(built.app, {
@@ -105,15 +105,12 @@ test("cross-org — the callback rejects sealed state minted for a different org
   server.listen(0);
   const base = `http://localhost:${(server.address() as AddressInfo).port}`;
   try {
-    const state = await sealOAuthState(
-      {
-        provider: "google",
-        principalId: "U1",
-        redirectUri: `${base}/v1/connectors/oauth/google/callback`,
-        orgId: "other",
-      },
-      { secret: SECRET },
-    );
+    const state = await built.oauthFlows.start({
+      provider: "google",
+      principalId: "U1",
+      redirectUri: `${base}/v1/connectors/oauth/google/callback`,
+      orgId: "other",
+    });
     const path = `/v1/connectors/oauth/google/callback?code=c&state=${encodeURIComponent(state)}`;
     const res = await fetch(`${base}${path}`, { headers: signedPortalHeaders(SECRET, path, "U1") });
     assert.equal(res.status, 400);
@@ -136,10 +133,11 @@ test("empty-token guard — an adapter returning no access token fails the conne
   server.listen(0);
   const base = `http://localhost:${(server.address() as AddressInfo).port}`;
   try {
-    const state = await sealOAuthState(
-      { provider: "google", principalId: "U1", redirectUri: `${base}/v1/connectors/oauth/google/callback` },
-      { secret: SECRET },
-    );
+    const state = await built.oauthFlows.start({
+      provider: "google",
+      principalId: "U1",
+      redirectUri: `${base}/v1/connectors/oauth/google/callback`,
+    });
     const path = `/v1/connectors/oauth/google/callback?code=c&state=${encodeURIComponent(state)}`;
     const res = await fetch(`${base}${path}`, { headers: signedPortalHeaders(SECRET, path, "U1") });
     assert.equal(res.status, 400);

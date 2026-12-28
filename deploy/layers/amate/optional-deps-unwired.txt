@@ -21,7 +21,6 @@ src/api/deps.ts ServerDeps composioFetch
 src/api/deps.ts ServerDeps gitHttpFetch
 src/api/deps.ts ServerDeps itemImageFetch
 src/api/deps.ts ServerDeps oauthFetch
-src/api/deps.ts ServerDeps oauthStateSecret
 src/api/deps.ts ServerDeps requestBodyDeadlineMs
 src/api/deps.ts ServerDeps slackInstallationFetch
 src/api/deps.ts ServerDeps slackInstallationSocketAppId
