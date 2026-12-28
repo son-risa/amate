@@ -12,7 +12,7 @@
     "test/**/*.test.*",
     "test/run-availability.ts"
   ],
-  "_note": "Upstream tests, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the server skips the source signature or signs people in without a provider (the local bypass), the tested part or the whole app behind the server is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Every upstream file tied to a promise is listed; the files left out are the ones ledger.ts counts as unsorted, and a file that fits no single requirement is among them. C: the test calls parts directly with a fake peer or a child process, without the assembled app or the test database. D: a plain unit test. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
+  "_note": "Upstream tests, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the server skips the source signature on a request that carries no capability token or sign-in cookie, or signs people in without a provider (the local bypass), the tested part or the whole app behind the server is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Every upstream file tied to a promise is listed; the files left out are the ones ledger.ts counts as unsorted, and a file that fits no single requirement is among them. C and D are as req-tools' ledger.md defines them. A B, C or D row without requirements takes them from the promises tied to its file. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it.",
   "_no_entrance_test": {
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The group named later waits for a test: judged from what each one does, less is at stake.",
     "later": {
@@ -68,43 +68,33 @@
     }
   },
   "cli/test/admin-login.test.ts": {
-    "requirements": ["REQ-283"],
     "kind": "B"
   },
   "cli/test/auth-broker.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/aws-public-paths.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/aws.test.ts": {
-    "requirements": ["REQ-153", "REQ-266"],
     "kind": "C"
   },
   "cli/test/combined-services.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "D"
   },
   "cli/test/config-aws.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "D"
   },
   "cli/test/config.test.ts": {
-    "requirements": ["REQ-138", "REQ-153", "REQ-214"],
     "kind": "D"
   },
   "cli/test/deployment-layer-fly.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/docker-secrets.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/docker-socket.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "D"
   },
   "cli/test/e2e/aws-terraform.e2e.test.ts": {
@@ -148,71 +138,54 @@
     "kind": "A"
   },
   "cli/test/egress-proxy.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/fly-derive.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "D"
   },
   "cli/test/fly-live.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/fly-secrets.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/infra-task-definitions.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/layer-wiring.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "D"
   },
   "cli/test/live-session.test.ts": {
-    "requirements": ["REQ-139"],
     "kind": "C"
   },
   "cli/test/preflight.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/render-live-checks.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/render-ops.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/render-recovery.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/render-services.test.ts": {
-    "requirements": ["REQ-153", "REQ-214"],
     "kind": "D"
   },
   "cli/test/render-up.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "cli/test/scope-storage-key.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "D"
   },
   "cli/test/state.test.ts": {
-    "requirements": ["REQ-153"],
     "kind": "C"
   },
   "plugins/auth/test/config.test.ts": {
-    "requirements": ["REQ-210"],
     "kind": "B"
   },
   "plugins/auth/test/email.test.ts": {
-    "requirements": ["REQ-210"],
     "kind": "C"
   },
   "plugins/auth/test/flow.test.ts": {
@@ -227,11 +200,9 @@
     "kind": "A"
   },
   "plugins/auth/test/password.test.ts": {
-    "requirements": ["REQ-109"],
     "kind": "D"
   },
   "plugins/auth/test/smtp.test.ts": {
-    "requirements": ["REQ-215"],
     "kind": "C"
   },
   "plugins/portal/test/admin-login-route.test.ts": {
@@ -242,7 +213,6 @@
     "kind": "B"
   },
   "plugins/portal/test/app-host-proxy.test.ts": {
-    "requirements": ["REQ-123"],
     "kind": "C"
   },
   "plugins/portal/test/app-hosts.test.ts": {
@@ -250,62 +220,51 @@
     "kind": "A"
   },
   "plugins/portal/test/app-only.test.ts": {
-    "requirements": ["REQ-23", "REQ-272"],
     "kind": "B"
   },
   "plugins/portal/test/apps-domain-host-cookie.test.ts": {
-    "requirements": ["REQ-210"],
     "kind": "B"
   },
   "plugins/portal/test/apps-sibling-layout.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/portal/test/apps-subdomain-signin.test.ts": {
-    "requirements": ["REQ-210"],
     "kind": "B"
   },
   "plugins/portal/test/auth-flow-source.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/portal/test/broker-proxy.test.ts": {
-    "requirements": ["REQ-109", "REQ-273"],
     "kind": "B"
   },
   "plugins/portal/test/canonical.test.ts": {
-    "requirements": ["REQ-416"],
     "kind": "C"
   },
   "plugins/portal/test/client-assertion.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/portal/test/client-ip.test.ts": {
-    "requirements": ["REQ-210"],
     "kind": "C"
   },
   "plugins/portal/test/delete-body.test.ts": {
-    "requirements": ["REQ-157"],
     "kind": "B"
   },
   "plugins/portal/test/desktop-login.test.ts": {
-    "requirements": ["REQ-109"],
     "kind": "B"
   },
   "plugins/portal/test/embedded-sign-in.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/portal/test/entry.test.ts": {
-    "requirements": ["REQ-210"],
     "kind": "C"
   },
   "plugins/portal/test/frame-policy.test.ts": {
-    "requirements": ["REQ-123"],
     "kind": "C"
   },
   "plugins/portal/test/i18n.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/portal/test/invite-routes.test.ts": {
-    "requirements": ["REQ-109"],
     "kind": "B"
   },
   "plugins/portal/test/ios-link.test.ts": {
@@ -313,7 +272,6 @@
     "kind": "A"
   },
   "plugins/portal/test/local-auth-bypass.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "plugins/portal/test/logout-routes.test.ts": {
@@ -325,7 +283,6 @@
     "kind": "A"
   },
   "plugins/portal/test/oidc.test.ts": {
-    "requirements": ["REQ-180", "REQ-244"],
     "kind": "C"
   },
   "plugins/portal/test/onboarding-redirect.test.ts": {
@@ -337,7 +294,6 @@
     "kind": "A"
   },
   "plugins/portal/test/proxy-errors.test.ts": {
-    "requirements": ["REQ-217"],
     "kind": "B"
   },
   "plugins/portal/test/router.test.ts": {
@@ -353,7 +309,6 @@
     "kind": "A"
   },
   "plugins/portal/test/session.test.ts": {
-    "requirements": ["REQ-23"],
     "kind": "D"
   },
   "plugins/portal/test/sign-in-settings.test.ts": {
@@ -380,7 +335,6 @@
     "kind": "A"
   },
   "plugins/portal/test/trusted-entry.test.ts": {
-    "requirements": ["REQ-109"],
     "kind": "C"
   },
   "plugins/web-ui/test/activity-folding.test.ts": {
@@ -469,11 +423,9 @@
     "kind": "A"
   },
   "plugins/web-ui/test/analytics-config.test.ts": {
-    "requirements": ["REQ-154"],
     "kind": "D"
   },
   "plugins/web-ui/test/api-sign-off-card.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "plugins/web-ui/test/app-chat.test.ts": {
@@ -501,26 +453,21 @@
     "kind": "A"
   },
   "plugins/web-ui/test/app-view.test.ts": {
-    "requirements": ["REQ-24"],
     "kind": "D"
   },
   "plugins/web-ui/test/approval-call.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "D"
   },
   "plugins/web-ui/test/approval-during-run.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "C"
   },
   "plugins/web-ui/test/approval-handoff.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "plugins/web-ui/test/approval-heading-ja.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/web-ui/test/approval-refusal-feedback.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "C"
   },
   "plugins/web-ui/test/apps-page.test.ts": {
@@ -546,11 +493,9 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/web-ui/test/browser-errors.test.ts": {
-    "requirements": ["REQ-155", "REQ-57"],
     "kind": "C"
   },
   "plugins/web-ui/test/browser-timing.test.ts": {
-    "requirements": ["REQ-155", "REQ-57"],
     "kind": "C"
   },
   "plugins/web-ui/test/calendar-app-en.test.ts": {
@@ -580,7 +525,6 @@
     "kind": "B"
   },
   "plugins/web-ui/test/composer-loadout.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "D"
   },
   "plugins/web-ui/test/composer-picker.test.ts": {
@@ -644,7 +588,6 @@
     "kind": "A"
   },
   "plugins/web-ui/test/credential-approval-resolution.test.ts": {
-    "requirements": ["REQ-74"],
     "kind": "C"
   },
   "plugins/web-ui/test/cron-delivery-names.test.ts": {
@@ -668,7 +611,6 @@
     "kind": "A"
   },
   "plugins/web-ui/test/deep-link.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "D"
   },
   "plugins/web-ui/test/deploy-permissions-note.test.ts": {
@@ -745,7 +687,6 @@
     "kind": "B"
   },
   "plugins/web-ui/test/history-posts.test.ts": {
-    "requirements": ["REQ-189"],
     "kind": "D"
   },
   "plugins/web-ui/test/host-return-app.test.ts": {
@@ -828,7 +769,6 @@
     "kind": "A"
   },
   "plugins/web-ui/test/lazy-libs.test.ts": {
-    "requirements": ["REQ-157"],
     "kind": "D"
   },
   "plugins/web-ui/test/live-work-duration.test.ts": {
@@ -846,7 +786,6 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/web-ui/test/markdown-sanitize.test.ts": {
-    "requirements": ["REQ-157"],
     "kind": "D"
   },
   "plugins/web-ui/test/meeting-picker.test.ts": {
@@ -904,7 +843,6 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/web-ui/test/paste-text.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "D"
   },
   "plugins/web-ui/test/pending-steer-chip.test.ts": {
@@ -912,7 +850,6 @@
     "kind": "B"
   },
   "plugins/web-ui/test/permissions.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "D"
   },
   "plugins/web-ui/test/personas-page.test.ts": {
@@ -928,7 +865,6 @@
     "kind": "B"
   },
   "plugins/web-ui/test/playground.test.ts": {
-    "requirements": ["REQ-157"],
     "kind": "D"
   },
   "plugins/web-ui/test/post-reply-recovery.test.ts": {
@@ -936,7 +872,6 @@
     "kind": "B"
   },
   "plugins/web-ui/test/product-analytics.test.ts": {
-    "requirements": ["REQ-278"],
     "kind": "C"
   },
   "plugins/web-ui/test/project-speaker-avatars.test.ts": {
@@ -988,7 +923,6 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/web-ui/test/sent-mail.test.ts": {
-    "requirements": ["REQ-8"],
     "kind": "B"
   },
   "plugins/web-ui/test/session-open-approvals.test.ts": {
@@ -996,7 +930,6 @@
     "kind": "A"
   },
   "plugins/web-ui/test/setup-cards.test.ts": {
-    "requirements": ["REQ-157"],
     "kind": "D"
   },
   "plugins/web-ui/test/share-dialog-channel-label.test.ts": {
@@ -1010,7 +943,6 @@
     "kind": "B"
   },
   "plugins/web-ui/test/shared-image-policy.test.ts": {
-    "requirements": ["REQ-157"],
     "kind": "D"
   },
   "plugins/web-ui/test/side-chat-dismiss.test.ts": {
@@ -1177,7 +1109,6 @@
     "kind": "B"
   },
   "plugins/web-ui/test/suggested-activities.test.ts": {
-    "requirements": ["REQ-150"],
     "kind": "D"
   },
   "plugins/web-ui/test/suggested-activity-dismissal.test.ts": {
@@ -1193,11 +1124,9 @@
     "kind": "A"
   },
   "plugins/web-ui/test/theme-import.test.ts": {
-    "requirements": ["REQ-158"],
     "kind": "D"
   },
   "plugins/web-ui/test/timeline.test.ts": {
-    "requirements": ["REQ-189"],
     "kind": "D"
   },
   "plugins/web-ui/test/todos-app-ja.test.ts": {
@@ -1208,11 +1137,9 @@
     "kind": "B"
   },
   "plugins/web-ui/test/ui-canvas-load.test.ts": {
-    "requirements": ["REQ-216"],
     "kind": "C"
   },
   "plugins/web-ui/test/ui-canvas-snapshot.test.ts": {
-    "requirements": ["REQ-216"],
     "kind": "D"
   },
   "plugins/web-ui/test/wake-display-ja.test.ts": {
@@ -1234,15 +1161,12 @@
     "kind": "B"
   },
   "test/acl-conditional-replace.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "B"
   },
   "test/acl-file-grants.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "B"
   },
   "test/acl-regrant-attribution.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "B"
   },
   "test/admin-agent-capability.test.ts": {
@@ -1250,80 +1174,63 @@
     "kind": "A"
   },
   "test/admin-artifact-pages.test.ts": {
-    "requirements": ["REQ-130", "REQ-53"],
     "kind": "B"
   },
   "test/admin-audit-query.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/admin-browser.test.ts": {
-    "requirements": ["REQ-130", "REQ-133"],
     "kind": "B"
   },
   "test/admin-developer-role.test.ts": {
-    "requirements": ["REQ-53"],
     "kind": "B"
   },
   "test/admin-egress.test.ts": {
-    "requirements": ["REQ-130", "REQ-132"],
     "kind": "B"
   },
   "test/admin-external-users.test.ts": {
-    "requirements": ["REQ-130", "REQ-177", "REQ-178", "REQ-51"],
     "kind": "B"
   },
   "test/admin-gate-encoded-path.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/admin-grant-store.test.ts": {
-    "requirements": ["REQ-112"],
     "kind": "B"
   },
   "test/admin-grants.test.ts": {
-    "requirements": ["REQ-130", "REQ-63"],
     "kind": "B"
   },
   "test/admin-impersonate.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/admin-keychain.test.ts": {
-    "requirements": ["REQ-132"],
     "kind": "B"
   },
   "test/admin-login-token.test.ts": {
-    "requirements": ["REQ-109"],
     "kind": "D"
   },
   "test/admin-model-lookup.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/admin-observability.test.ts": {
-    "requirements": ["REQ-130", "REQ-132", "REQ-281", "REQ-53"],
     "kind": "B"
   },
   "test/admin-offboard.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/admin-owner-role.test.ts": {
-    "requirements": ["REQ-130", "REQ-424"],
     "kind": "B"
   },
   "test/admin-paging-params.test.ts": {
-    "requirements": ["REQ-53"],
     "kind": "B"
   },
   "test/admin-private-read-entrances.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/admin-resources.test.ts": {
-    "requirements": ["REQ-130", "REQ-151", "REQ-229", "REQ-296", "REQ-53", "REQ-59"],
     "kind": "B"
   },
   "test/admin-retention.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/admin-scopes-directory.test.ts": {
@@ -1335,149 +1242,114 @@
     "kind": "B"
   },
   "test/admin-slack-mirror.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/admin-spend.test.ts": {
-    "requirements": ["REQ-63"],
     "kind": "B"
   },
   "test/admin-tool.test.ts": {
-    "requirements": ["REQ-131"],
     "kind": "C"
   },
   "test/admin-users.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/admin-whoami.test.ts": {
-    "requirements": ["REQ-112"],
     "kind": "B"
   },
   "test/admitted-work.test.ts": {
-    "requirements": ["REQ-134"],
     "kind": "D"
   },
   "test/advisory-lock.test.ts": {
-    "requirements": ["REQ-135"],
     "kind": "B"
   },
   "test/agent-api-discovery.test.ts": {
-    "requirements": ["REQ-411"],
     "kind": "B"
   },
   "test/agent-app-fetch.test.ts": {
-    "requirements": ["REQ-120"],
     "kind": "B"
   },
   "test/agent-conversations-route.test.ts": {
-    "requirements": ["REQ-332", "REQ-410", "REQ-70", "REQ-77"],
     "kind": "B"
   },
   "test/agent-files-route.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "B"
   },
   "test/agent-meetings-route.test.ts": {
-    "requirements": ["REQ-420", "REQ-426"],
     "kind": "B"
   },
   "test/agent-reply-check.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "test/agent-run-cancel-exit.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "test/agent-run-fast-mode.test.ts": {
-    "requirements": ["REQ-207"],
     "kind": "C"
   },
   "test/agent-run-steering.test.ts": {
-    "requirements": ["REQ-58"],
     "kind": "B"
   },
   "test/agent-tools-connectors.test.ts": {
-    "requirements": ["REQ-228"],
     "kind": "B"
   },
   "test/agent-tools-control.test.ts": {
-    "requirements": ["REQ-151"],
     "kind": "B"
   },
   "test/agent-tools-resources.test.ts": {
-    "requirements": ["REQ-127"],
     "kind": "B"
   },
   "test/agent-tools-runtime.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "D"
   },
   "test/agent-tools-sessions.test.ts": {
-    "requirements": ["REQ-77"],
     "kind": "B"
   },
   "test/agent-tools-surface.test.ts": {
-    "requirements": ["REQ-271", "REQ-42"],
     "kind": "B"
   },
   "test/ando-surface.test.ts": {
-    "requirements": ["REQ-422"],
     "kind": "B"
   },
   "test/api-validation.test.ts": {
-    "requirements": ["REQ-162"],
     "kind": "B"
   },
   "test/app-connection-entrances.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/app-connector-lending.test.ts": {
-    "requirements": ["REQ-248", "REQ-417"],
     "kind": "B"
   },
   "test/app-edit-runtime.test.ts": {
-    "requirements": ["REQ-53"],
     "kind": "B"
   },
   "test/app-pins.test.ts": {
-    "requirements": ["REQ-253"],
     "kind": "D"
   },
   "test/app-return.test.ts": {
-    "requirements": ["REQ-157"],
     "kind": "D"
   },
   "test/app-token-gate.test.ts": {
-    "requirements": ["REQ-124"],
     "kind": "B"
   },
   "test/app-workspace-source.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/approval-bot-requester.test.ts": {
-    "requirements": ["REQ-42", "REQ-49", "REQ-81"],
     "kind": "B"
   },
   "test/approval-execute-on-click.test.ts": {
-    "requirements": ["REQ-228", "REQ-42", "REQ-81"],
     "kind": "B"
   },
   "test/approval-store.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "test/approval-view-masking.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "D"
   },
   "test/approvals-session-scope.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "test/audience-floor.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "B"
   },
   "test/audit-lockfiles.test.ts": {
@@ -1491,47 +1363,36 @@
     "kind": "A"
   },
   "test/auth-gate.test.ts": {
-    "requirements": ["REQ-263", "REQ-333"],
     "kind": "B"
   },
   "test/auto-pilot-review.test.ts": {
-    "requirements": ["REQ-394"],
     "kind": "B"
   },
   "test/auto-pilot-scripts.test.ts": {
-    "requirements": ["REQ-394"],
     "kind": "C"
   },
   "test/auto-pilot-tier.test.ts": {
-    "requirements": ["REQ-394"],
     "kind": "C"
   },
   "test/aws-deploy-provider.test.ts": {
-    "requirements": ["REQ-26"],
     "kind": "B"
   },
   "test/aws-deploy-tenants.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "B"
   },
   "test/aws-role-broker.test.ts": {
-    "requirements": ["REQ-50"],
     "kind": "D"
   },
   "test/aws-sandbox.test.ts": {
-    "requirements": ["REQ-98", "REQ-99"],
     "kind": "B"
   },
   "test/backfill-memory-sensitivity.test.ts": {
-    "requirements": ["REQ-48"],
     "kind": "D"
   },
   "test/background-exec-broker.test.ts": {
-    "requirements": ["REQ-92", "REQ-94"],
     "kind": "B"
   },
   "test/background-tool-context.test.ts": {
-    "requirements": ["REQ-288"],
     "kind": "B"
   },
   "test/base-model-serviceability.test.ts": {
@@ -1547,11 +1408,9 @@
     "kind": "B"
   },
   "test/blob-transfer.test.ts": {
-    "requirements": ["REQ-137", "REQ-265"],
     "kind": "D"
   },
   "test/boot-tenant.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/bot-trigger-turns.test.ts": {
@@ -1569,7 +1428,6 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/browser-api-aliases.test.ts": {
-    "requirements": ["REQ-14", "REQ-419"],
     "kind": "B"
   },
   "test/browser-model-account.test.ts": {
@@ -1577,18 +1435,15 @@
     "kind": "A"
   },
   "test/browser-model.test.ts": {
-    "requirements": ["REQ-28"],
     "kind": "B"
   },
   "test/browser-relay-moves.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/browser-session-store.test.ts": {
-    "requirements": ["REQ-230", "REQ-50"],
     "kind": "B"
   },
   "test/budget.test.ts": {
-    "requirements": ["REQ-114"],
     "kind": "B"
   },
   "test/capability-routes.test.ts": {
@@ -1596,11 +1451,9 @@
     "kind": "A"
   },
   "test/capability-scope.test.ts": {
-    "requirements": ["REQ-77"],
     "kind": "B"
   },
   "test/capability-secret-isolation.test.ts": {
-    "requirements": ["REQ-138", "REQ-399"],
     "kind": "B"
   },
   "test/ci-changes-core.test.ts": {
@@ -1610,7 +1463,6 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/ci-watch.test.ts": {
-    "requirements": ["REQ-47"],
     "kind": "C"
   },
   "test/command-policy-ratchet.test.ts": {
@@ -1621,105 +1473,72 @@
     "kind": "B"
   },
   "test/command-policy.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "B"
   },
   "test/company-claude-login.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/composio-proxy.test.ts": {
-    "requirements": ["REQ-362"],
     "kind": "B"
   },
   "test/composio-return-url.test.ts": {
-    "requirements": ["REQ-240"],
     "kind": "D"
   },
   "test/composio-route.test.ts": {
-    "requirements": ["REQ-232", "REQ-234", "REQ-235", "REQ-236", "REQ-237", "REQ-238", "REQ-239", "REQ-240"],
     "kind": "B"
   },
   "test/composio-twitter-media.test.ts": {
-    "requirements": ["REQ-233"],
     "kind": "B"
   },
   "test/computer-status-probe.test.ts": {
-    "requirements": ["REQ-43"],
     "kind": "B"
   },
   "test/config-store-org.test.ts": {
-    "requirements": ["REQ-140"],
     "kind": "B"
   },
   "test/config.test.ts": {
-    "requirements": [
-      "REQ-138",
-      "REQ-208",
-      "REQ-209",
-      "REQ-22",
-      "REQ-399",
-      "REQ-400",
-      "REQ-52",
-      "REQ-64",
-      "REQ-92",
-      "REQ-93"
-    ],
     "kind": "B"
   },
   "test/connector-byo-route.test.ts": {
-    "requirements": ["REQ-231", "REQ-269", "REQ-297"],
     "kind": "B"
   },
   "test/connector-client-store.test.ts": {
-    "requirements": ["REQ-76"],
     "kind": "B"
   },
   "test/connector-invariants.test.ts": {
-    "requirements": ["REQ-282", "REQ-381"],
     "kind": "B"
   },
   "test/connector-skill-filter.test.ts": {
-    "requirements": ["REQ-126"],
     "kind": "D"
   },
   "test/connectors.test.ts": {
-    "requirements": ["REQ-1"],
     "kind": "B"
   },
   "test/context-policy-routes.test.ts": {
-    "requirements": ["REQ-249"],
     "kind": "B"
   },
   "test/control-service.test.ts": {
-    "requirements": ["REQ-148", "REQ-151"],
     "kind": "B"
   },
   "test/core-search.test.ts": {
-    "requirements": ["REQ-91"],
     "kind": "B"
   },
   "test/credential-broker.test.ts": {
-    "requirements": ["REQ-172"],
     "kind": "B"
   },
   "test/cron-schedule-guardrails.test.ts": {
-    "requirements": ["REQ-44", "REQ-68"],
     "kind": "D"
   },
   "test/cron-scheduler.test.ts": {
-    "requirements": ["REQ-68", "REQ-70", "REQ-72"],
     "kind": "B"
   },
   "test/cron-scope-shared.test.ts": {
-    "requirements": ["REQ-72"],
     "kind": "B"
   },
   "test/cron-store.test.ts": {
-    "requirements": ["REQ-68", "REQ-69"],
     "kind": "B"
   },
   "test/cross-scope-memory.test.ts": {
-    "requirements": ["REQ-48", "REQ-88"],
     "kind": "B"
   },
   "test/custom-provider-boot-wiring.test.ts": {
@@ -1734,18 +1553,15 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/custom-provider-route.test.ts": {
-    "requirements": ["REQ-118"],
     "kind": "B"
   },
   "test/custom-provider-store-field.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/custom-providers.test.ts": {
-    "requirements": ["REQ-118", "REQ-165"],
     "kind": "B"
   },
   "test/decision-rules.test.ts": {
-    "requirements": ["REQ-219"],
     "kind": "B"
   },
   "test/delivery-drain-claim.test.ts": {
@@ -1753,18 +1569,15 @@
     "kind": "A"
   },
   "test/delivery-store.test.ts": {
-    "requirements": ["REQ-105"],
     "kind": "D"
   },
   "test/departed-owner-automation.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/deploy-always-on-route.test.ts": {
-    "requirements": ["REQ-122"],
     "kind": "B"
   },
   "test/deploy-always-on.test.ts": {
-    "requirements": ["REQ-26"],
     "kind": "B"
   },
   "test/deploy-app-handles.test.ts": {
@@ -1772,22 +1585,18 @@
     "kind": "B"
   },
   "test/deploy-app-only.test.ts": {
-    "requirements": ["REQ-120"],
     "kind": "B"
   },
   "test/deploy-app-shell.test.ts": {
-    "requirements": ["REQ-121", "REQ-122", "REQ-123"],
     "kind": "B"
   },
   "test/deploy-apps-reserved-names.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/deploy-createdin-manage.test.ts": {
-    "requirements": ["REQ-120", "REQ-121", "REQ-20", "REQ-351"],
     "kind": "B"
   },
   "test/deploy-embed-ancestors.test.ts": {
-    "requirements": ["REQ-123"],
     "kind": "B"
   },
   "test/deploy-git-remote.test.ts": {
@@ -1799,23 +1608,18 @@
     "kind": "A"
   },
   "test/deploy-logs-route.test.ts": {
-    "requirements": ["REQ-120"],
     "kind": "B"
   },
   "test/deploy-path-serving.test.ts": {
-    "requirements": ["REQ-123"],
     "kind": "B"
   },
   "test/deploy-proxy-headers.test.ts": {
-    "requirements": ["REQ-123"],
     "kind": "B"
   },
   "test/deploy-publish-gate-parity.test.ts": {
-    "requirements": ["REQ-122"],
     "kind": "B"
   },
   "test/deploy-reap.test.ts": {
-    "requirements": ["REQ-26"],
     "kind": "B"
   },
   "test/deploy-redeploy-route.test.ts": {
@@ -1823,11 +1627,9 @@
     "kind": "B"
   },
   "test/deploy-rename-display.test.ts": {
-    "requirements": ["REQ-22"],
     "kind": "B"
   },
   "test/deploy-restore.test.ts": {
-    "requirements": ["REQ-125"],
     "kind": "B"
   },
   "test/deploy-saved-edits-route.test.ts": {
@@ -1835,11 +1637,9 @@
     "kind": "B"
   },
   "test/deploy-subdomain-reach.test.ts": {
-    "requirements": ["REQ-120", "REQ-123", "REQ-24"],
     "kind": "B"
   },
   "test/deploy-subdomain-signin.test.ts": {
-    "requirements": ["REQ-120"],
     "kind": "B"
   },
   "test/deploy-subdomain-websocket.test.ts": {
@@ -1847,7 +1647,6 @@
     "kind": "A"
   },
   "test/deploy-thumbnail.test.ts": {
-    "requirements": ["REQ-120", "REQ-122"],
     "kind": "B"
   },
   "test/deploy-warming-page.test.ts": {
@@ -1859,7 +1658,6 @@
     "kind": "B"
   },
   "test/deployment-layer-load.test.ts": {
-    "requirements": ["REQ-138"],
     "kind": "D"
   },
   "test/deployment-layer-routes.test.ts": {
@@ -1867,7 +1665,6 @@
     "kind": "A"
   },
   "test/deployment-layer-tenants.test.ts": {
-    "requirements": ["REQ-126"],
     "kind": "B"
   },
   "test/deployment-live-smoke-routes.test.ts": {
@@ -1878,7 +1675,6 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/direct-file-upload.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "B"
   },
   "test/directory-resolve.test.ts": {
@@ -1886,31 +1682,24 @@
     "kind": "A"
   },
   "test/discord-integration.test.ts": {
-    "requirements": ["REQ-424"],
     "kind": "B"
   },
   "test/dm-relay.test.ts": {
-    "requirements": ["REQ-107", "REQ-67"],
     "kind": "B"
   },
   "test/dm-room-provenance-pg.test.ts": {
-    "requirements": ["REQ-88"],
     "kind": "B"
   },
   "test/docker-deploy-provider.test.ts": {
-    "requirements": ["REQ-26"],
     "kind": "B"
   },
   "test/durable-s3-file-stream.test.ts": {
-    "requirements": ["REQ-265"],
     "kind": "D"
   },
   "test/durable-stores.test.ts": {
-    "requirements": ["REQ-129"],
     "kind": "B"
   },
   "test/e2b-sandbox.test.ts": {
-    "requirements": ["REQ-99"],
     "kind": "B"
   },
   "test/e2e/http.e2e.test.ts": {
@@ -1926,27 +1715,21 @@
     "kind": "B"
   },
   "test/egress-audit-tenant.test.ts": {
-    "requirements": ["REQ-156"],
     "kind": "B"
   },
   "test/egress-authz.test.ts": {
-    "requirements": ["REQ-64", "REQ-65"],
     "kind": "C"
   },
   "test/egress-policy.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "D"
   },
   "test/egress-proxy-config.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "D"
   },
   "test/embed-ancestors.test.ts": {
-    "requirements": ["REQ-123"],
     "kind": "D"
   },
   "test/embedding-models.test.ts": {
-    "requirements": ["REQ-48"],
     "kind": "B"
   },
   "test/emoji-route.test.ts": {
@@ -1954,7 +1737,6 @@
     "kind": "A"
   },
   "test/emoji-upload-service.test.ts": {
-    "requirements": ["REQ-230"],
     "kind": "B"
   },
   "test/environment-routes.test.ts": {
@@ -1968,35 +1750,27 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/error-reporting.test.ts": {
-    "requirements": ["REQ-155", "REQ-195", "REQ-57"],
     "kind": "B"
   },
   "test/errors.test.ts": {
-    "requirements": ["REQ-137"],
     "kind": "D"
   },
   "test/exec-file-ops.test.ts": {
-    "requirements": ["REQ-93"],
     "kind": "C"
   },
   "test/exec-process-session.test.ts": {
-    "requirements": ["REQ-94"],
     "kind": "C"
   },
   "test/exec-timeout.test.ts": {
-    "requirements": ["REQ-96"],
     "kind": "B"
   },
   "test/execute-approval-provision-retry.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "B"
   },
   "test/execute-credential-preparation.test.ts": {
-    "requirements": ["REQ-97"],
     "kind": "B"
   },
   "test/execute-scratch.test.ts": {
-    "requirements": ["REQ-186", "REQ-94"],
     "kind": "B"
   },
   "test/external-slack-core.test.ts": {
@@ -2008,7 +1782,6 @@
     "kind": "B"
   },
   "test/feature-flags.test.ts": {
-    "requirements": ["REQ-151"],
     "kind": "B"
   },
   "test/file-content-browser.test.ts": {
@@ -2016,7 +1789,6 @@
     "kind": "A"
   },
   "test/file-share.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "B"
   },
   "test/file-upload-routes.test.ts": {
@@ -2027,47 +1799,36 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/files-http.test.ts": {
-    "requirements": ["REQ-331", "REQ-46", "REQ-95"],
     "kind": "B"
   },
   "test/fly-deploy-provider.test.ts": {
-    "requirements": ["REQ-22"],
     "kind": "B"
   },
   "test/fly-peer-claims.test.ts": {
-    "requirements": ["REQ-26"],
     "kind": "B"
   },
   "test/fold-soul-history-migration.test.ts": {
-    "requirements": ["REQ-151"],
     "kind": "B"
   },
   "test/gateway-catalog.test.ts": {
-    "requirements": ["REQ-117"],
     "kind": "B"
   },
   "test/gbrain-memory-provider.test.ts": {
-    "requirements": ["REQ-48", "REQ-90"],
     "kind": "D"
   },
   "test/generic-chat-surface.test.ts": {
-    "requirements": ["REQ-209", "REQ-363", "REQ-400", "REQ-433", "REQ-434"],
     "kind": "B"
   },
   "test/generic-chat-tenants.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/gmail-mime.test.ts": {
-    "requirements": ["REQ-4"],
     "kind": "C"
   },
   "test/gmail-sent-route.test.ts": {
-    "requirements": ["REQ-2"],
     "kind": "B"
   },
   "test/goal-tools.test.ts": {
-    "requirements": ["REQ-267", "REQ-42"],
     "kind": "D"
   },
   "test/grant-authority.test.ts": {
@@ -2080,29 +1841,24 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/harness-sessions.test.ts": {
-    "requirements": ["REQ-432"],
     "kind": "B"
   },
   "test/healthz-language.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/home-snapshot-tenant.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "C"
   },
   "test/i18n-surfaces.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/idempotency-store.test.ts": {
-    "requirements": ["REQ-135"],
     "kind": "B"
   },
   "test/identity-offboarding.test.ts": {
-    "requirements": ["REQ-111"],
     "kind": "B"
   },
   "test/identity.test.ts": {
-    "requirements": ["REQ-111"],
     "kind": "B"
   },
   "test/inbox-loops-browser.test.ts": {
@@ -2110,89 +1866,69 @@
     "kind": "A"
   },
   "test/inbox-pass.test.ts": {
-    "requirements": ["REQ-6", "REQ-86"],
     "kind": "B"
   },
   "test/inbox-realtime.test.ts": {
-    "requirements": ["REQ-86"],
     "kind": "B"
   },
   "test/inbox-selection.test.ts": {
-    "requirements": ["REQ-82"],
     "kind": "B"
   },
   "test/ingest.test.ts": {
-    "requirements": ["REQ-129"],
     "kind": "B"
   },
   "test/interactive-fast-mode.test.ts": {
-    "requirements": ["REQ-151"],
     "kind": "B"
   },
   "test/japanese-session-search.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/keychain-approval-card.test.ts": {
-    "requirements": ["REQ-74"],
     "kind": "B"
   },
   "test/keychain-ask.test.ts": {
-    "requirements": ["REQ-17", "REQ-73"],
     "kind": "B"
   },
   "test/keychain-connector-refresh.test.ts": {
-    "requirements": ["REQ-50"],
     "kind": "B"
   },
   "test/keychain.test.ts": {
-    "requirements": ["REQ-17", "REQ-264", "REQ-329", "REQ-425"],
     "kind": "B"
   },
   "test/leader-lease.test.ts": {
-    "requirements": ["REQ-135"],
     "kind": "B"
   },
   "test/local-sandbox-build-script.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/loop-fire.test.ts": {
-    "requirements": ["REQ-39", "REQ-40", "REQ-45"],
     "kind": "B"
   },
   "test/loop-governor.test.ts": {
-    "requirements": ["REQ-84"],
     "kind": "B"
   },
   "test/loop-ingress.test.ts": {
-    "requirements": ["REQ-250", "REQ-327", "REQ-45"],
     "kind": "B"
   },
   "test/loop-item-routes.test.ts": {
-    "requirements": ["REQ-1", "REQ-17", "REQ-287", "REQ-401", "REQ-45", "REQ-85"],
     "kind": "B"
   },
   "test/loop-output-store.test.ts": {
-    "requirements": ["REQ-83"],
     "kind": "B"
   },
   "test/loop-routes.test.ts": {
-    "requirements": ["REQ-20", "REQ-260", "REQ-327", "REQ-328", "REQ-84"],
     "kind": "B"
   },
   "test/loop-runner.test.ts": {
-    "requirements": ["REQ-83", "REQ-84"],
     "kind": "B"
   },
   "test/loop-ship-gate.test.ts": {
-    "requirements": ["REQ-84"],
     "kind": "B"
   },
   "test/loop-source-send.test.ts": {
-    "requirements": ["REQ-45", "REQ-5", "REQ-85"],
     "kind": "C"
   },
   "test/loop-store.test.ts": {
-    "requirements": ["REQ-83"],
     "kind": "B"
   },
   "test/mail-broker-calendar.test.ts": {
@@ -2202,38 +1938,30 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/main-chat.test.ts": {
-    "requirements": ["REQ-429"],
     "kind": "B"
   },
   "test/managed-agents-sandbox.test.ts": {
-    "requirements": ["REQ-43"],
     "kind": "B"
   },
   "test/mcp-admin.test.ts": {
-    "requirements": ["REQ-295"],
     "kind": "B"
   },
   "test/mcp-connectors.test.ts": {
-    "requirements": ["REQ-1", "REQ-171", "REQ-242"],
     "kind": "B"
   },
   "test/mcp-servers-cli.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/meeting-routes.test.ts": {
-    "requirements": ["REQ-1", "REQ-42"],
     "kind": "B"
   },
   "test/member-edit-authz.test.ts": {
-    "requirements": ["REQ-127", "REQ-128"],
     "kind": "B"
   },
   "test/member-recall-rooms.test.ts": {
-    "requirements": ["REQ-51", "REQ-88"],
     "kind": "B"
   },
   "test/memorable-provider.test.ts": {
-    "requirements": ["REQ-94"],
     "kind": "D"
   },
   "test/memory-agent-routes.test.ts": {
@@ -2245,117 +1973,90 @@
     "kind": "A"
   },
   "test/memory-capture-async.test.ts": {
-    "requirements": ["REQ-48"],
     "kind": "B"
   },
   "test/memory-classification.test.ts": {
-    "requirements": ["REQ-89"],
     "kind": "B"
   },
   "test/memory-disclosure.test.ts": {
-    "requirements": ["REQ-88"],
     "kind": "B"
   },
   "test/memory-file-routing.test.ts": {
-    "requirements": ["REQ-89"],
     "kind": "B"
   },
   "test/memory-http.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/memory-per-turn.test.ts": {
-    "requirements": ["REQ-48", "REQ-89"],
     "kind": "B"
   },
   "test/memory-provider-config.test.ts": {
-    "requirements": ["REQ-138", "REQ-48"],
     "kind": "B"
   },
   "test/memory-recall-delta.test.ts": {
-    "requirements": ["REQ-48", "REQ-88"],
     "kind": "B"
   },
   "test/memory-recall-identity.test.ts": {
-    "requirements": ["REQ-48"],
     "kind": "B"
   },
   "test/memory-registry-pg.test.ts": {
-    "requirements": ["REQ-130", "REQ-131", "REQ-380"],
     "kind": "B"
   },
   "test/memory-registry.test.ts": {
-    "requirements": ["REQ-138"],
     "kind": "D"
   },
   "test/memory-strategy-agent-only.test.ts": {
-    "requirements": ["REQ-48"],
     "kind": "D"
   },
   "test/memory-strategy-per-turn.test.ts": {
-    "requirements": ["REQ-48", "REQ-88"],
     "kind": "B"
   },
   "test/memory-tidy.test.ts": {
-    "requirements": ["REQ-48"],
     "kind": "B"
   },
   "test/memory-tool.test.ts": {
-    "requirements": ["REQ-89"],
     "kind": "B"
   },
   "test/memory.test.ts": {
-    "requirements": ["REQ-87", "REQ-89", "REQ-90"],
     "kind": "B"
   },
   "test/migrate-main.test.ts": {
-    "requirements": ["REQ-136"],
     "kind": "B"
   },
   "test/migrate-principals.test.ts": {
-    "requirements": ["REQ-32"],
     "kind": "B"
   },
   "test/modal-sandbox.test.ts": {
-    "requirements": ["REQ-98", "REQ-99"],
     "kind": "B"
   },
   "test/model-credential-route.test.ts": {
-    "requirements": ["REQ-118"],
     "kind": "B"
   },
   "test/model-gateway-name.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/model-overlay.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/model-registry.test.ts": {
-    "requirements": ["REQ-117"],
     "kind": "D"
   },
   "test/model-setting-entrances.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/model-verification.test.ts": {
-    "requirements": ["REQ-116"],
     "kind": "B"
   },
   "test/monitor-broker.test.ts": {
-    "requirements": ["REQ-148"],
     "kind": "B"
   },
   "test/monitor-poller.test.ts": {
-    "requirements": ["REQ-44", "REQ-72"],
     "kind": "B"
   },
   "test/monitor-store.test.ts": {
-    "requirements": ["REQ-148"],
     "kind": "B"
   },
   "test/next-prompt.test.ts": {
-    "requirements": ["REQ-409"],
     "kind": "B"
   },
   "test/oauth-consent-bridge.test.ts": {
@@ -2367,15 +2068,12 @@
     "kind": "A"
   },
   "test/oauth.test.ts": {
-    "requirements": ["REQ-1", "REQ-17", "REQ-220", "REQ-7"],
     "kind": "B"
   },
   "test/off-chat-delivery.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "D"
   },
   "test/open-continuity-http.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "B"
   },
   "test/org-admin-private-reads.test.ts": {
@@ -2400,7 +2098,6 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/passive-channel-memory.test.ts": {
-    "requirements": ["REQ-393"],
     "kind": "B"
   },
   "test/payer-change-silence.test.ts": {
@@ -2410,18 +2107,15 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/person-identity.test.ts": {
-    "requirements": ["REQ-148"],
     "kind": "B"
   },
   "test/person-names.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "D"
   },
   "test/person-route-refusals.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/persona-handover.test.ts": {
-    "requirements": ["REQ-339"],
     "kind": "B"
   },
   "test/persona-session-audit.test.ts": {
@@ -2434,162 +2128,126 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/personal-model-account-execution.test.ts": {
-    "requirements": ["REQ-119"],
     "kind": "B"
   },
   "test/personal-model-account.test.ts": {
-    "requirements": ["REQ-254", "REQ-334", "REQ-58"],
     "kind": "B"
   },
   "test/personal-runtime-picker.test.ts": {
-    "requirements": ["REQ-119", "REQ-330"],
     "kind": "B"
   },
   "test/personas.test.ts": {
-    "requirements": ["REQ-338", "REQ-339", "REQ-340", "REQ-396", "REQ-404"],
     "kind": "B"
   },
   "test/pg-ca-options.test.ts": {
-    "requirements": ["REQ-156"],
     "kind": "B"
   },
   "test/pi-session.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "C"
   },
   "test/playground.test.ts": {
-    "requirements": ["REQ-43"],
     "kind": "B"
   },
   "test/plugin-env-readers.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/portal-identity-gate.test.ts": {
-    "requirements": ["REQ-110", "REQ-246", "REQ-334"],
     "kind": "B"
   },
   "test/portal-identity.test.ts": {
-    "requirements": ["REQ-110"],
     "kind": "D"
   },
   "test/postdeploy-database-check.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/postdeploy-smoke.test.ts": {
-    "requirements": ["REQ-31"],
     "kind": "D"
   },
   "test/postgres-app-page-views.test.ts": {
-    "requirements": ["REQ-22"],
     "kind": "B"
   },
   "test/postgres-audit-log-personal-aliases.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/postgres-audit-log.test.ts": {
-    "requirements": ["REQ-167", "REQ-60"],
     "kind": "B"
   },
   "test/postgres-broker-sessions.test.ts": {
-    "requirements": ["REQ-255"],
     "kind": "B"
   },
   "test/postgres-budget.test.ts": {
-    "requirements": ["REQ-114"],
     "kind": "B"
   },
   "test/postgres-delivery-store.test.ts": {
-    "requirements": ["REQ-105", "REQ-137", "REQ-141", "REQ-284", "REQ-70"],
     "kind": "B"
   },
   "test/postgres-egress-audit-sink.test.ts": {
-    "requirements": ["REQ-156"],
     "kind": "B"
   },
   "test/postgres-grant-store.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "B"
   },
   "test/postgres-hold-bot-loop-ships-migration.test.ts": {
-    "requirements": ["REQ-32"],
     "kind": "B"
   },
   "test/postgres-linked-identity-membership.test.ts": {
-    "requirements": ["REQ-113"],
     "kind": "B"
   },
   "test/postgres-memory-service.test.ts": {
-    "requirements": ["REQ-90"],
     "kind": "B"
   },
   "test/postgres-migrations.test.ts": {
-    "requirements": ["REQ-136"],
     "kind": "B"
   },
   "test/postgres-replay-dedupe.test.ts": {
-    "requirements": ["REQ-110"],
     "kind": "B"
   },
   "test/postgres-run-activity-store.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "test/postgres-store.test.ts": {
-    "requirements": ["REQ-144"],
     "kind": "B"
   },
   "test/postgres-teams.test.ts": {
-    "requirements": ["REQ-396"],
     "kind": "B"
   },
   "test/postgres-tenancy.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/principal-links-ja.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/principal-links.test.ts": {
-    "requirements": ["REQ-113", "REQ-416"],
     "kind": "B"
   },
   "test/process-level-stores.test.ts": {
-    "requirements": ["REQ-26", "REQ-43"],
     "kind": "B"
   },
   "test/process-reaper.test.ts": {
-    "requirements": ["REQ-96"],
     "kind": "B"
   },
   "test/prompt-modes.test.ts": {
-    "requirements": ["REQ-58"],
     "kind": "B"
   },
   "test/provider-endpoints.test.ts": {
-    "requirements": ["REQ-138"],
     "kind": "D"
   },
   "test/provider-request-safety.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/public-fetch.test.ts": {
-    "requirements": ["REQ-243"],
     "kind": "C"
   },
   "test/publish-audience.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "D"
   },
   "test/publish-default-audience.test.ts": {
-    "requirements": ["REQ-121", "REQ-122"],
     "kind": "B"
   },
   "test/publish-primitive.test.ts": {
-    "requirements": ["REQ-93"],
     "kind": "B"
   },
   "test/reach-app.test.ts": {
-    "requirements": ["REQ-120", "REQ-122"],
     "kind": "B"
   },
   "test/reach-edit.test.ts": {
@@ -2597,7 +2255,6 @@
     "kind": "A"
   },
   "test/reach-files.test.ts": {
-    "requirements": ["REQ-43", "REQ-92", "REQ-95", "REQ-107", "REQ-142"],
     "kind": "B"
   },
   "test/reach-thread.test.ts": {
@@ -2605,7 +2262,6 @@
     "kind": "A"
   },
   "test/reach.test.ts": {
-    "requirements": ["REQ-107", "REQ-67"],
     "kind": "B"
   },
   "test/readiness.test.ts": {
@@ -2613,23 +2269,18 @@
     "kind": "A"
   },
   "test/record-in-binding.test.ts": {
-    "requirements": ["REQ-156"],
     "kind": "D"
   },
   "test/refusal-admin-link-integration.test.ts": {
-    "requirements": ["REQ-42", "REQ-53"],
     "kind": "B"
   },
   "test/refused-session-uuid.test.ts": {
-    "requirements": ["REQ-42", "REQ-53"],
     "kind": "B"
   },
   "test/render-base.test.ts": {
-    "requirements": ["REQ-43"],
     "kind": "B"
   },
   "test/render-tool-output-wiring.test.ts": {
-    "requirements": ["REQ-265"],
     "kind": "B"
   },
   "test/reply-language.test.ts": {
@@ -2639,86 +2290,66 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/reply-notifications.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "test/request-tenant.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/request-timing.test.ts": {
-    "requirements": ["REQ-57"],
     "kind": "B"
   },
   "test/resident-paths.test.ts": {
-    "requirements": ["REQ-100"],
     "kind": "C"
   },
   "test/resolution.test.ts": {
-    "requirements": ["REQ-103", "REQ-151", "REQ-52"],
     "kind": "B"
   },
   "test/resource-ref.test.ts": {
-    "requirements": ["REQ-43"],
     "kind": "D"
   },
   "test/resource-search.test.ts": {
-    "requirements": ["REQ-91"],
     "kind": "B"
   },
   "test/review-gate.test.ts": {
-    "requirements": ["REQ-394"],
     "kind": "C"
   },
   "test/room-notes.test.ts": {
-    "requirements": ["REQ-48"],
     "kind": "B"
   },
   "test/route-table.test.ts": {
-    "requirements": ["REQ-156"],
     "kind": "D"
   },
   "test/run-activity-store.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "test/run-events.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "C"
   },
   "test/run-liveness-cross-instance.test.ts": {
-    "requirements": ["REQ-143"],
     "kind": "B"
   },
   "test/run-result-delivery-ja.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/run-result-delivery.test.ts": {
-    "requirements": ["REQ-144", "REQ-145", "REQ-70"],
     "kind": "B"
   },
   "test/run-signal-route.test.ts": {
-    "requirements": ["REQ-169", "REQ-246"],
     "kind": "B"
   },
   "test/run-signal-store.test.ts": {
-    "requirements": ["REQ-79"],
     "kind": "B"
   },
   "test/run-stale.test.ts": {
-    "requirements": ["REQ-143"],
     "kind": "B"
   },
   "test/run-store.test.ts": {
-    "requirements": ["REQ-80", "REQ-81"],
     "kind": "B"
   },
   "test/run-tool-entries.test.ts": {
-    "requirements": ["REQ-42", "REQ-77"],
     "kind": "B"
   },
   "test/run-trigger.test.ts": {
-    "requirements": ["REQ-70"],
     "kind": "B"
   },
   "test/runtime-config-person-authority.test.ts": {
@@ -2726,102 +2357,78 @@
     "kind": "A"
   },
   "test/runtime-handoff.test.ts": {
-    "requirements": ["REQ-431"],
     "kind": "B"
   },
   "test/runtime-selection.test.ts": {
-    "requirements": ["REQ-117"],
     "kind": "B"
   },
   "test/runtime-tool.test.ts": {
-    "requirements": ["REQ-151", "REQ-59"],
     "kind": "B"
   },
   "test/sandbox-destroy-scope.test.ts": {
-    "requirements": ["REQ-99"],
     "kind": "B"
   },
   "test/sandbox-maintenance-wiring.test.ts": {
-    "requirements": ["REQ-98"],
     "kind": "B"
   },
   "test/sandbox-model.test.ts": {
-    "requirements": ["REQ-241"],
     "kind": "B"
   },
   "test/sandbox-resources.test.ts": {
-    "requirements": ["REQ-92", "REQ-96"],
     "kind": "B"
   },
   "test/sandbox-routing.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "D"
   },
   "test/sandbox-tenant-separation.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "D"
   },
   "test/scope-labels.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/scope-membership-speaker.test.ts": {
-    "requirements": ["REQ-77"],
     "kind": "D"
   },
   "test/scope-membership.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "D"
   },
   "test/scope-pins.test.ts": {
-    "requirements": ["REQ-390"],
     "kind": "B"
   },
   "test/scope-resources-authz.test.ts": {
-    "requirements": ["REQ-95"],
     "kind": "B"
   },
   "test/screening-release.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "B"
   },
   "test/secret-drop.test.ts": {
-    "requirements": ["REQ-329"],
     "kind": "B"
   },
   "test/secret-key-migration.test.ts": {
-    "requirements": ["REQ-76"],
     "kind": "D"
   },
   "test/secret-masking.test.ts": {
-    "requirements": ["REQ-94"],
     "kind": "D"
   },
   "test/secret-schema-conformance.test.ts": {
-    "requirements": ["REQ-138"],
     "kind": "D"
   },
   "test/secret-schema-drift.test.ts": {
-    "requirements": ["REQ-138"],
     "kind": "B"
   },
   "test/security-posture.test.ts": {
-    "requirements": ["REQ-66"],
     "kind": "B"
   },
   "test/security-screen-chunks.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "D"
   },
   "test/security-screen-context.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "B"
   },
   "test/security-screener.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "B"
   },
   "test/seeded-apps.test.ts": {
-    "requirements": ["REQ-253"],
     "kind": "B"
   },
   "test/seeded-calendar-search.test.ts": {
@@ -2831,11 +2438,9 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/selected-sandbox-files.test.ts": {
-    "requirements": ["REQ-434"],
     "kind": "B"
   },
   "test/self-spend.test.ts": {
-    "requirements": ["REQ-27"],
     "kind": "B"
   },
   "test/semantic-memory-http.test.ts": {
@@ -2843,11 +2448,9 @@
     "kind": "B"
   },
   "test/semantic-memory.test.ts": {
-    "requirements": ["REQ-48", "REQ-90"],
     "kind": "B"
   },
   "test/sent-chat.test.ts": {
-    "requirements": ["REQ-82"],
     "kind": "B"
   },
   "test/server-browser-session.test.ts": {
@@ -2855,7 +2458,6 @@
     "kind": "B"
   },
   "test/service-credential-route.test.ts": {
-    "requirements": ["REQ-132", "REQ-17"],
     "kind": "B"
   },
   "test/session-children-queries.test.ts": {
@@ -2863,39 +2465,30 @@
     "kind": "B"
   },
   "test/session-fork.test.ts": {
-    "requirements": ["REQ-146", "REQ-409", "REQ-77"],
     "kind": "B"
   },
   "test/session-goal-cancel.test.ts": {
-    "requirements": ["REQ-252", "REQ-409"],
     "kind": "B"
   },
   "test/session-human-replay.test.ts": {
-    "requirements": ["REQ-42", "REQ-81"],
     "kind": "B"
   },
   "test/session-list-paging.test.ts": {
-    "requirements": ["REQ-77"],
     "kind": "B"
   },
   "test/session-metadata-authz.test.ts": {
-    "requirements": ["REQ-430", "REQ-77"],
     "kind": "B"
   },
   "test/session-parentage.test.ts": {
-    "requirements": ["REQ-252"],
     "kind": "B"
   },
   "test/session-pins.test.ts": {
-    "requirements": ["REQ-152", "REQ-258"],
     "kind": "B"
   },
   "test/session-search.test.ts": {
-    "requirements": ["REQ-77"],
     "kind": "B"
   },
   "test/session-sharing.test.ts": {
-    "requirements": ["REQ-42", "REQ-78"],
     "kind": "B"
   },
   "test/session-spawn-route.test.ts": {
@@ -2903,23 +2496,18 @@
     "kind": "A"
   },
   "test/session-state-events.test.ts": {
-    "requirements": ["REQ-145"],
     "kind": "B"
   },
   "test/session-store.test.ts": {
-    "requirements": ["REQ-144"],
     "kind": "B"
   },
   "test/session-syscalls-delegation.test.ts": {
-    "requirements": ["REQ-70", "REQ-77"],
     "kind": "B"
   },
   "test/session-syscalls-mail.test.ts": {
-    "requirements": ["REQ-142", "REQ-270", "REQ-77"],
     "kind": "B"
   },
   "test/session-title.test.ts": {
-    "requirements": ["REQ-15"],
     "kind": "B"
   },
   "test/session-view-patch.test.ts": {
@@ -2927,84 +2515,66 @@
     "kind": "B"
   },
   "test/sessions-background-activity.test.ts": {
-    "requirements": ["REQ-146"],
     "kind": "B"
   },
   "test/share-app.test.ts": {
-    "requirements": ["REQ-122", "REQ-182", "REQ-23", "REQ-24", "REQ-25", "REQ-257", "REQ-434"],
     "kind": "B"
   },
   "test/share-verb.test.ts": {
-    "requirements": ["REQ-127", "REQ-259", "REQ-262", "REQ-95"],
     "kind": "B"
   },
   "test/shared-chat-trigger-auth.test.ts": {
-    "requirements": ["REQ-72", "REQ-77", "REQ-148"],
     "kind": "B"
   },
   "test/shared-chat.test.ts": {
-    "requirements": ["REQ-389", "REQ-396", "REQ-409"],
     "kind": "B"
   },
   "test/sharing-context-e2e.test.ts": {
-    "requirements": ["REQ-1", "REQ-245"],
     "kind": "B"
   },
   "test/sharing-posture.test.ts": {
-    "requirements": ["REQ-92", "REQ-95"],
     "kind": "B"
   },
   "test/shell-reference-masking.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/side-chat-context.test.ts": {
-    "requirements": ["REQ-42", "REQ-77"],
     "kind": "B"
   },
   "test/side-chat-edit.test.ts": {
-    "requirements": ["REQ-395"],
     "kind": "B"
   },
   "test/signed-in-actions.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/signed-token.test.ts": {
-    "requirements": ["REQ-110"],
     "kind": "D"
   },
   "test/skill-archive.test.ts": {
-    "requirements": ["REQ-128"],
     "kind": "B"
   },
   "test/skill-grant-autoload.test.ts": {
-    "requirements": ["REQ-126"],
     "kind": "B"
   },
   "test/skill-packs-routes.test.ts": {
-    "requirements": ["REQ-129", "REQ-130", "REQ-47"],
     "kind": "B"
   },
   "test/skill-sync-engine.test.ts": {
-    "requirements": ["REQ-47"],
     "kind": "B"
   },
   "test/skill-tool.test.ts": {
-    "requirements": ["REQ-47"],
     "kind": "B"
   },
   "test/skill-usage-lines.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/skills-callable.test.ts": {
-    "requirements": ["REQ-126", "REQ-47"],
     "kind": "B"
   },
   "test/skills-http.test.ts": {
-    "requirements": ["REQ-126", "REQ-127", "REQ-128", "REQ-366"],
     "kind": "B"
   },
   "test/skills-materialize.test.ts": {
-    "requirements": ["REQ-129"],
     "kind": "D"
   },
   "test/skills-seed.test.ts": {
@@ -3015,43 +2585,33 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/skills-visible.test.ts": {
-    "requirements": ["REQ-55"],
     "kind": "B"
   },
   "test/slack-ack-emoji.test.ts": {
-    "requirements": ["REQ-53"],
     "kind": "B"
   },
   "test/slack-allow-from.test.ts": {
-    "requirements": ["REQ-103"],
     "kind": "D"
   },
   "test/slack-approval-repost.test.ts": {
-    "requirements": ["REQ-228"],
     "kind": "D"
   },
   "test/slack-attachments.test.ts": {
-    "requirements": ["REQ-226"],
     "kind": "C"
   },
   "test/slack-deliveries.test.ts": {
-    "requirements": ["REQ-400"],
     "kind": "D"
   },
   "test/slack-delivery-outcomes.test.ts": {
-    "requirements": ["REQ-105"],
     "kind": "D"
   },
   "test/slack-delivery-recovery.test.ts": {
-    "requirements": ["REQ-105", "REQ-221", "REQ-222"],
     "kind": "D"
   },
   "test/slack-delivery.test.ts": {
-    "requirements": ["REQ-224", "REQ-225"],
     "kind": "D"
   },
   "test/slack-directory-freshness.test.ts": {
-    "requirements": ["REQ-223"],
     "kind": "B"
   },
   "test/slack-events-proxy.test.ts": {
@@ -3059,50 +2619,39 @@
     "kind": "A"
   },
   "test/slack-http-events.test.ts": {
-    "requirements": ["REQ-102"],
     "kind": "C"
   },
   "test/slack-identity.test.ts": {
-    "requirements": ["REQ-103", "REQ-104"],
     "kind": "D"
   },
   "test/slack-installation-validation.test.ts": {
-    "requirements": ["REQ-231"],
     "kind": "C"
   },
   "test/slack-managed-relay.test.ts": {
-    "requirements": ["REQ-405"],
     "kind": "B"
   },
   "test/slack-managed-tenants.test.ts": {
-    "requirements": ["REQ-102"],
     "kind": "B"
   },
   "test/slack-message-gating.test.ts": {
-    "requirements": ["REQ-102"],
     "kind": "D"
   },
   "test/slack-mirror-context.test.ts": {
-    "requirements": ["REQ-104"],
     "kind": "B"
   },
   "test/slack-mrkdwn-fullwidth.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/slack-mrkdwn.test.ts": {
-    "requirements": ["REQ-106"],
     "kind": "D"
   },
   "test/slack-rate-limit-notice.test.ts": {
-    "requirements": ["REQ-227"],
     "kind": "B"
   },
   "test/slack-setup-route.test.ts": {
-    "requirements": ["REQ-130"],
     "kind": "B"
   },
   "test/slack-tenants.test.ts": {
-    "requirements": ["REQ-405"],
     "kind": "B"
   },
   "test/slack-upload-failure-ja.test.ts": {
@@ -3113,62 +2662,48 @@
     "kind": "B"
   },
   "test/smolmachines-sandbox.test.ts": {
-    "requirements": ["REQ-93"],
     "kind": "B"
   },
   "test/soul-read-membership.test.ts": {
-    "requirements": ["REQ-151"],
     "kind": "B"
   },
   "test/source-auth-sign.test.ts": {
-    "requirements": ["REQ-110"],
     "kind": "D"
   },
   "test/source-auth.test.ts": {
-    "requirements": ["REQ-81"],
     "kind": "B"
   },
   "test/source-routes-fake-app.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/spend-export.test.ts": {
-    "requirements": ["REQ-22", "REQ-27"],
     "kind": "B"
   },
   "test/spend-summary.test.ts": {
-    "requirements": ["REQ-27"],
     "kind": "D"
   },
   "test/sprites-sandbox.test.ts": {
-    "requirements": ["REQ-93"],
     "kind": "B"
   },
   "test/startup-hydration.test.ts": {
-    "requirements": ["REQ-140"],
     "kind": "B"
   },
   "test/subscription-oauth.test.ts": {
-    "requirements": ["REQ-218"],
     "kind": "D"
   },
   "test/suggested-activities-route.test.ts": {
-    "requirements": ["REQ-110", "REQ-334"],
     "kind": "B"
   },
   "test/suggested-activities.test.ts": {
-    "requirements": ["REQ-192"],
     "kind": "B"
   },
   "test/superserve-sandbox.test.ts": {
-    "requirements": ["REQ-43", "REQ-93", "REQ-99"],
     "kind": "B"
   },
   "test/surface-context.test.ts": {
-    "requirements": ["REQ-104"],
     "kind": "B"
   },
   "test/surface-post-files.test.ts": {
-    "requirements": ["REQ-93"],
     "kind": "B"
   },
   "test/surface-react-edit-delete.test.ts": {
@@ -3178,43 +2713,33 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/swarm-api.test.ts": {
-    "requirements": ["REQ-142", "REQ-349"],
     "kind": "B"
   },
   "test/swarm-board-controls.test.ts": {
-    "requirements": ["REQ-142"],
     "kind": "B"
   },
   "test/swarm-orchestrator.test.ts": {
-    "requirements": ["REQ-142"],
     "kind": "B"
   },
   "test/swarm-owner-directs.test.ts": {
-    "requirements": ["REQ-142"],
     "kind": "B"
   },
   "test/swarm-regressions.test.ts": {
-    "requirements": ["REQ-142"],
     "kind": "B"
   },
   "test/swarm-settings.test.ts": {
-    "requirements": ["REQ-142"],
     "kind": "B"
   },
   "test/swarm-simplification.test.ts": {
-    "requirements": ["REQ-142"],
     "kind": "B"
   },
   "test/swarms.test.ts": {
-    "requirements": ["REQ-142"],
     "kind": "B"
   },
   "test/sweeper.test.ts": {
-    "requirements": ["REQ-134", "REQ-137"],
     "kind": "D"
   },
   "test/team-artifact-manage.test.ts": {
-    "requirements": ["REQ-43"],
     "kind": "D"
   },
   "test/teams-admin.test.ts": {
@@ -3222,98 +2747,75 @@
     "kind": "A"
   },
   "test/teams-surface.test.ts": {
-    "requirements": ["REQ-421"],
     "kind": "B"
   },
   "test/teams.test.ts": {
-    "requirements": ["REQ-396"],
     "kind": "B"
   },
   "test/tenant-app-paths.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/tenant-background-crons.test.ts": {
-    "requirements": ["REQ-137", "REQ-45", "REQ-70", "REQ-73", "REQ-81"],
     "kind": "B"
   },
   "test/tenant-background-loops.test.ts": {
-    "requirements": ["REQ-142", "REQ-228", "REQ-44", "REQ-47"],
     "kind": "B"
   },
   "test/tenant-background-runs.test.ts": {
-    "requirements": ["REQ-51", "REQ-80", "REQ-81"],
     "kind": "B"
   },
   "test/tenant-background-sweeps.test.ts": {
-    "requirements": ["REQ-105", "REQ-144", "REQ-26", "REQ-92", "REQ-95", "REQ-96"],
     "kind": "B"
   },
   "test/tenant-background-transcripts.test.ts": {
-    "requirements": ["REQ-144"],
     "kind": "B"
   },
   "test/tenant-background-wakes.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "B"
   },
   "test/tenant-caches.test.ts": {
-    "requirements": ["REQ-111", "REQ-114", "REQ-116", "REQ-130", "REQ-151", "REQ-49", "REQ-51", "REQ-53"],
     "kind": "C"
   },
   "test/tenant-claim.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/tenant-context.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "D"
   },
   "test/tenant-external-ids.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/tenant-handle-migration.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/tenant-inbound.test.ts": {
-    "requirements": ["REQ-156", "REQ-51"],
     "kind": "B"
   },
   "test/tenant-sandbox-backend.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "B"
   },
   "test/tenant-sandbox-shape.test.ts": {
-    "requirements": ["REQ-92"],
     "kind": "B"
   },
   "test/tenant-settings.test.ts": {
-    "requirements": ["REQ-109", "REQ-22", "REQ-51"],
     "kind": "B"
   },
   "test/tenant-sign-in.test.ts": {
-    "requirements": ["REQ-416", "REQ-51"],
     "kind": "B"
   },
   "test/tenant-tables.test.ts": {
-    "requirements": ["REQ-140", "REQ-51"],
     "kind": "B"
   },
   "test/tenant-token.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "B"
   },
   "test/todo-close-audit.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/todos.test.ts": {
-    "requirements": ["REQ-391"],
     "kind": "B"
   },
   "test/triggered-slack-resume.test.ts": {
-    "requirements": ["REQ-49"],
     "kind": "B"
   },
   "test/trusted-admin.test.ts": {
@@ -3321,7 +2823,6 @@
     "kind": "A"
   },
   "test/trusted-self-serve.test.ts": {
-    "requirements": ["REQ-418", "REQ-51"],
     "kind": "B"
   },
   "test/turn-client-surface.test.ts": {
@@ -3329,15 +2830,12 @@
     "kind": "B"
   },
   "test/turn-context.test.ts": {
-    "requirements": ["REQ-126", "REQ-88", "REQ-95"],
     "kind": "B"
   },
   "test/turn-delivery-dedup.test.ts": {
-    "requirements": ["REQ-81"],
     "kind": "B"
   },
   "test/turn-outcome.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "D"
   },
   "test/turns-body-guard.test.ts": {
@@ -3345,62 +2843,48 @@
     "kind": "A"
   },
   "test/ui-canvas.test.ts": {
-    "requirements": ["REQ-216", "REQ-253"],
     "kind": "B"
   },
   "test/ui-state-http.test.ts": {
-    "requirements": ["REQ-253"],
     "kind": "B"
   },
   "test/user-model-auth-injection.test.ts": {
-    "requirements": ["REQ-119"],
     "kind": "B"
   },
   "test/util-bytes.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "D"
   },
   "test/util-crypto.test.ts": {
-    "requirements": ["REQ-110", "REQ-156"],
     "kind": "D"
   },
   "test/util-shell.test.ts": {
-    "requirements": ["REQ-52"],
     "kind": "C"
   },
   "test/util-text.test.ts": {
-    "requirements": ["REQ-141"],
     "kind": "D"
   },
   "test/voice-routes.test.ts": {
-    "requirements": ["REQ-398", "REQ-42"],
     "kind": "B"
   },
   "test/wake-steering.test.ts": {
-    "requirements": ["REQ-58"],
     "kind": "B"
   },
   "test/watch-approval-ja.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/watchers.test.ts": {
-    "requirements": ["REQ-427", "REQ-428"],
     "kind": "B"
   },
   "test/web-contexts.test.ts": {
-    "requirements": ["REQ-256", "REQ-415"],
     "kind": "B"
   },
   "test/web-events-tenants.test.ts": {
-    "requirements": ["REQ-51"],
     "kind": "D"
   },
   "test/web-events.test.ts": {
-    "requirements": ["REQ-42"],
     "kind": "B"
   },
   "test/web-me.test.ts": {
-    "requirements": ["REQ-130", "REQ-179", "REQ-188", "REQ-53"],
     "kind": "B"
   },
   "test/web-person-audit.test.ts": {
@@ -3410,15 +2894,12 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/web-run-ownership.test.ts": {
-    "requirements": ["REQ-246"],
     "kind": "B"
   },
   "test/web-shell.test.ts": {
-    "requirements": ["REQ-274"],
     "kind": "B"
   },
   "test/web-turn-browser.test.ts": {
-    "requirements": ["REQ-110", "REQ-246", "REQ-82"],
     "kind": "B"
   },
   "test/web-ui-crons.test.ts": {
@@ -3450,11 +2931,9 @@
     "kind": "A"
   },
   "test/webhook-receiver.test.ts": {
-    "requirements": ["REQ-71", "REQ-72"],
     "kind": "B"
   },
   "test/webhook-routes.test.ts": {
-    "requirements": ["REQ-148"],
     "kind": "B"
   },
   "test/webui-model-allowlist.test.ts": {
@@ -3462,7 +2941,6 @@
     "kind": "B"
   },
   "test/worker-reaper.test.ts": {
-    "requirements": ["REQ-143", "REQ-80"],
     "kind": "B"
   }
 }
