@@ -218,6 +218,7 @@ const TRANSLATED_WHERE_SHOWN = new Map<string, string>([
     "RULES_NOTE",
     "the note under the decision rules heading; the admin pages look every text node they draw up in i18n-ja.ts",
   ],
+  ["FASTLANE", "why an ambient judgment was skipped; the admin pages look every text node they draw up in i18n-ja.ts"],
   ["INVALID_WATCH_IDS", "the refusal of a watch request; the web UI looks it up with serverText"],
   [
     "OWNER_GONE",

@@ -98,7 +98,7 @@ const TRANSLATED_CALLS: Record<string, number> = {
   "model-picker.ts": 48,
   "notifications.ts": 6,
   "onboarding-slack.ts": 11,
-  "onboarding-welcome.ts": 52,
+  "onboarding-welcome.ts": 50,
   "paste-text.ts": 1,
   "people-results.ts": 4,
   "persona-slack.ts": 44,

@@ -3574,10 +3574,6 @@
       "t": "なし",
       "p": []
     },
-    "S-023": {
-      "t": "なし",
-      "p": []
-    },
     "S-024": {
       "t": "なし",
       "p": []
@@ -3606,10 +3602,6 @@
       "t": "なし",
       "p": []
     },
-    "S-031": {
-      "t": "なし",
-      "p": []
-    },
     "S-032": {
       "t": "なし",
       "p": []
@@ -3630,47 +3622,11 @@
       "t": "なし",
       "p": []
     },
-    "S-037": {
-      "t": "なし",
-      "p": []
-    },
-    "S-038": {
-      "t": "なし",
-      "p": []
-    },
-    "S-039": {
-      "t": "なし",
-      "p": []
-    },
     "S-040": {
       "t": "なし",
       "p": []
     },
     "S-041": {
-      "t": "なし",
-      "p": []
-    },
-    "S-042": {
-      "t": "なし",
-      "p": []
-    },
-    "S-043": {
-      "t": "なし",
-      "p": []
-    },
-    "S-044": {
-      "t": "なし",
-      "p": []
-    },
-    "S-045": {
-      "t": "なし",
-      "p": []
-    },
-    "S-046": {
-      "t": "なし",
-      "p": []
-    },
-    "S-047": {
       "t": "なし",
       "p": []
     },
@@ -6575,16 +6531,16 @@
           "deny": "断る",
           "auth": "道具（AI だけ）",
           "inh": true,
-          "cond": "道具の一覧に操作が載るのは operationsAvailable（人の権限を運ぶ回で、頼んだ人が組織の管理者のとき。自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78。回が人の権限を運ぶかは personFireTurn・personAuthorityTurn で決まる、src/core/orchestrator.ts:620-625）に持ち主で判定。src/core/orchestrator/capability-tokens.ts:178-182、src/core/orchestrator.ts:2174）; それ以外は whoami だけ; 呼ぶたびに道の authorizeAdmin で確かめ直す [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
+          "cond": "道具の一覧に操作が載るのは operationsAvailable（人の権限を運ぶ回で、頼んだ人が組織の管理者のとき。自動の回は持ち主の権限を運ぶとき（isPersonFire、src/sessions/session-syscalls.ts:75-78。回が人の権限を運ぶかは personFireTurn・personAuthorityTurn で決まる、src/core/orchestrator.ts:618-623）に持ち主で判定。src/core/orchestrator/capability-tokens.ts:178-182、src/core/orchestrator.ts:2172）; それ以外は whoami だけ; 呼ぶたびに道の authorizeAdmin で確かめ直す [門 strict: securityPolicy.toolApprovals=all なら呼ぶたびに人の承認、自分で動く回は承認待ちで失敗（webhook へ届ける回は失敗にせず返す。run-trigger.ts:339-343）] [門 ro: readOnly の回は一覧から外れる] [門 ctl: controlTools（signingSecret と apiBaseUrl）と controlClaims（readOnly でない回）]",
           "rel": "admin の付与（adminStatusOf・org_admin）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:452-497",
-            "src/core/orchestrator.ts:1872-1876,1902,2978-2988",
+            "src/core/orchestrator.ts:1870-1874,1902,2978-2988",
             "src/tools/admin.ts:266",
             "src/api/server.ts:141-147"
           ],
@@ -6944,9 +6900,9 @@
           "rel": "今の会話",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/turn.ts:13-36",
             "src/agent/agent-tools.ts:195",
@@ -7177,9 +7133,9 @@
           "kind": "部品の画面",
           "name": "auth の入口 passwordSubmit（パスワードで入る） → GET /v1/auth/broker/email-allowed",
           "at": [
-            "plugins/auth/src/server.ts:328-385",
-            "plugins/auth/src/server.ts:367",
-            "plugins/auth/src/server.ts:119-125",
+            "plugins/auth/src/server.ts:323-380",
+            "plugins/auth/src/server.ts:362",
+            "plugins/auth/src/server.ts:118-120",
             "plugins/chassis/src/external-members.ts:4,18"
           ],
           "why": "コードを読んだ",
@@ -7191,9 +7147,9 @@
           "kind": "部品の画面",
           "name": "auth の入口 authorizeForm（前にサインインしたブラウザで入る） → GET /v1/auth/broker/email-allowed",
           "at": [
-            "plugins/auth/src/server.ts:284-326",
-            "plugins/auth/src/server.ts:312",
-            "plugins/auth/src/server.ts:119-125",
+            "plugins/auth/src/server.ts:279-321",
+            "plugins/auth/src/server.ts:307",
+            "plugins/auth/src/server.ts:118-120",
             "plugins/chassis/src/external-members.ts:4,18"
           ],
           "why": "コードを読んだ",
@@ -7205,9 +7161,9 @@
           "kind": "部品の画面",
           "name": "auth の入口 verify（メールのリンクで入る） → GET /v1/auth/broker/email-allowed",
           "at": [
-            "plugins/auth/src/server.ts:495-551",
-            "plugins/auth/src/server.ts:529",
-            "plugins/auth/src/server.ts:119-125",
+            "plugins/auth/src/server.ts:490-546",
+            "plugins/auth/src/server.ts:524",
+            "plugins/auth/src/server.ts:118-120",
             "plugins/chassis/src/external-members.ts:4,18"
           ],
           "why": "コードを読んだ",
@@ -7759,14 +7715,14 @@
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
             "src/agent/agent-tools.ts:177",
             "src/tools/primitives.ts:1345-1348",
-            "src/connectors/background-exec-broker.ts:267-270",
+            "src/connectors/background-exec-broker.ts:245-247",
             "src/agent/agent-tools.ts:121,204-208"
           ],
           "doubt": "",
@@ -7836,14 +7792,14 @@
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
             "src/agent/agent-tools.ts:177",
             "src/tools/primitives.ts:1293-1304",
-            "src/connectors/background-exec-broker.ts:110-116",
+            "src/connectors/background-exec-broker.ts:110-126",
             "src/agent/agent-tools.ts:121,204-208"
           ],
           "doubt": "",
@@ -7913,14 +7869,14 @@
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
             "src/agent/agent-tools.ts:177",
             "src/tools/primitives.ts:1306-1332",
-            "src/connectors/background-exec-broker.ts:110-116",
+            "src/connectors/background-exec-broker.ts:110-126",
             "src/agent/agent-tools.ts:121,204-208"
           ],
           "doubt": "",
@@ -7990,14 +7946,14 @@
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
             "src/agent/agent-tools.ts:177",
             "src/tools/primitives.ts:1337-1343",
-            "src/connectors/background-exec-broker.ts:110-116",
+            "src/connectors/background-exec-broker.ts:110-126",
             "src/agent/agent-tools.ts:121,204-208"
           ],
           "doubt": "",
@@ -8067,9 +8023,9 @@
           "rel": "monitors.ownerScopeId",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
             "src/agent/agent-tools.ts:177",
@@ -8111,9 +8067,9 @@
           "rel": "process registry の scopeId（今の会話の範囲）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/computer.ts:373-607",
             "src/agent/agent-tools.ts:177",
@@ -9545,8 +9501,8 @@
           "cond": "仕組みは、本番の構えでは requirePortalIdentity が立ち、actor: person の道で印が無いと 401。dev の構えだけ通る",
           "rel": "",
           "at": [
-            "src/api/routes/connectors.ts:691",
-            "src/api/routes/connectors.ts:538-552",
+            "src/api/routes/connectors.ts:667",
+            "src/api/routes/connectors.ts:515-529",
             "src/api/server.ts:198-201",
             "src/api/server.ts:216-230",
             "src/api/server.ts:438"
@@ -9616,8 +9572,8 @@
           "cond": "本人の個人の枠で受信箱の試し（機能の旗 inbox_loops）が有効（でなければ 403 feature_disabled。代理中は代理先の本人の旗で決まる）; 印の p の本人の接続だけ; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138）",
           "rel": "connector の token（principal＝印の p）",
           "at": [
-            "src/api/routes/connectors.ts:648",
-            "src/api/routes/connectors.ts:581-598",
+            "src/api/routes/connectors.ts:624",
+            "src/api/routes/connectors.ts:558-575",
             "src/api/server.ts:165-178",
             "src/api/routes/loops.ts:49-63",
             "src/api/server.ts:148-150"
@@ -9687,8 +9643,8 @@
           "cond": "本人の個人の枠で受信箱の試し（機能の旗 inbox_loops）が有効（でなければ 403 feature_disabled。代理中は代理先の本人の旗で決まる）; 印の p の本人の接続だけ; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138）",
           "rel": "connector の token（principal＝印の p）",
           "at": [
-            "src/api/routes/connectors.ts:647",
-            "src/api/routes/connectors.ts:581-598",
+            "src/api/routes/connectors.ts:623",
+            "src/api/routes/connectors.ts:558-575",
             "src/api/server.ts:165-178",
             "src/api/routes/loops.ts:49-63",
             "src/api/server.ts:148-150"
@@ -9758,8 +9714,8 @@
           "cond": "押した人が同意の link の principalId と同じ; portal の GET /connect/redeem/:id から呼ぶとき、代理（なりすまし）は効かない。portal が portal_session の本人（session.sub）で判定・中継し、portal_impersonate を読まないので、代理中の管理者も自分として扱う（plugins/portal/src/index.ts:718・1360-1367）",
           "rel": "consent link の principalId",
           "at": [
-            "src/api/routes/connectors.ts:659",
-            "src/api/routes/connectors.ts:230-243",
+            "src/api/routes/connectors.ts:635",
+            "src/api/routes/connectors.ts:207-220",
             "src/api/server.ts:165-178"
           ],
           "doubt": "",
@@ -9826,7 +9782,7 @@
           "inh": true,
           "cond": "oauth-consent の capability; 宛先の principal が頼んだ人と同じ",
           "rel": "capability.actorId",
-          "at": ["src/api/routes/connectors.ts:658", "src/api/routes/connectors.ts:299-317"],
+          "at": ["src/api/routes/connectors.ts:634", "src/api/routes/connectors.ts:276-294"],
           "doubt": "自動の回を断る札を読んだ範囲で見つけていない",
           "show": [],
           "showDeny": false
@@ -9892,8 +9848,8 @@
           "cond": "query の principalId が印の本人; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138）",
           "rel": "connector の token の principalId",
           "at": [
-            "src/api/routes/connectors.ts:674-681",
-            "src/api/routes/connectors.ts:466-477",
+            "src/api/routes/connectors.ts:650-657",
+            "src/api/routes/connectors.ts:443-454",
             "src/api/server.ts:216-245",
             "src/api/server.ts:165-178",
             "src/api/routes/route.ts:85-92",
@@ -9965,8 +9921,8 @@
           "cond": "本人、または capability.keychainMembers に入る人の分; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）; AI は会話の構えが strict なら 403（POST で allowedInStrict が無い）",
           "rel": "connector の token の principalId・capability.keychainMembers",
           "at": [
-            "src/api/routes/connectors.ts:682-689",
-            "src/api/routes/connectors.ts:479-491",
+            "src/api/routes/connectors.ts:658-665",
+            "src/api/routes/connectors.ts:456-468",
             "src/api/server.ts:216-245",
             "src/api/server.ts:175-185"
           ],
@@ -10035,11 +9991,11 @@
           "cond": "本人の個人の枠で受信箱の試し（機能の旗 inbox_loops）が有効（でなければ 403 feature_disabled。代理中は代理先の本人の旗で決まる）; 印の p の本人の接続だけ; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138）",
           "rel": "connector の token（principal＝印の p）",
           "at": [
-            "src/api/routes/connectors.ts:656",
-            "src/api/routes/connectors.ts:581-598",
+            "src/api/routes/connectors.ts:632",
+            "src/api/routes/connectors.ts:558-575",
             "src/api/server.ts:165-178",
             "src/api/routes/loops.ts:49-63",
-            "src/api/routes/connectors.ts:569-570"
+            "src/api/routes/connectors.ts:546-547"
           ],
           "doubt": "",
           "show": [],
@@ -10106,11 +10062,11 @@
           "cond": "本人の個人の枠で受信箱の試し（機能の旗 inbox_loops）が有効（でなければ 403 feature_disabled。代理中は代理先の本人の旗で決まる）; 印の p の本人の接続だけ; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138）",
           "rel": "connector の token（principal＝印の p）",
           "at": [
-            "src/api/routes/connectors.ts:651",
-            "src/api/routes/connectors.ts:581-598",
+            "src/api/routes/connectors.ts:627",
+            "src/api/routes/connectors.ts:558-575",
             "src/api/server.ts:165-178",
             "src/api/routes/loops.ts:49-63",
-            "src/api/routes/connectors.ts:569-570"
+            "src/api/routes/connectors.ts:546-547"
           ],
           "doubt": "",
           "show": [],
@@ -10177,8 +10133,8 @@
           "cond": "body の principalId が印の本人",
           "rel": "connector の token の principalId",
           "at": [
-            "src/api/routes/connectors.ts:690",
-            "src/api/routes/connectors.ts:516-523",
+            "src/api/routes/connectors.ts:666",
+            "src/api/routes/connectors.ts:493-500",
             "src/api/server.ts:216-245",
             "src/api/server.ts:165-178",
             "src/api/server.ts:148-150"
@@ -10857,9 +10813,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1301",
@@ -11049,9 +11005,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1301-1319",
@@ -11165,9 +11121,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）・送り先（directory_channel_members）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654",
@@ -11284,9 +11240,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1301-1319",
@@ -11362,9 +11318,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/api/control-service.ts:206-229",
@@ -11439,9 +11395,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1301-1319",
@@ -11556,9 +11512,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1301-1319",
@@ -11634,9 +11590,9 @@
           "rel": "crons.owner・ownerScopeId（ownsCron）・送り先の範囲",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1319",
@@ -11764,9 +11720,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1305",
@@ -11917,9 +11873,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1307",
@@ -12035,9 +11991,9 @@
           "rel": "crons.owner・ownerScopeId（membershipControlsScope なら managesScope）・acl_grants（cron の ref に write）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools.ts:180-189",
             "src/tools/primitives.ts:650-654・1309",
@@ -13164,9 +13120,9 @@
           "at": [
             "src/agent/agent-tools.ts:170-173",
             "src/agent/agent-tools.ts:121,204-207",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:298-414",
             "src/tools/primitives.ts:1051-1120",
@@ -13353,9 +13309,9 @@
           "rel": "deployments.ownerScopeId・createdBy・acl_grants",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:330-450",
             "src/api/control-service.ts:844-995",
@@ -15660,9 +15616,9 @@
           "rel": "sandbox_resources.ownerScopeId・writableScopeId",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:258-296",
             "src/tools/primitives.ts:1035-1049,577-596"
@@ -15856,9 +15812,9 @@
           "rel": "home.ownerScopeId・createdBy（principalManagesArtifactHome）・送り先の範囲（belongsToScope）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:330-450",
             "src/api/control-service.ts:844-995",
@@ -16193,9 +16149,9 @@
             "src/api/capability-gate.ts:62-86",
             "src/api/git-http-broker.ts:135-173",
             "src/api/credential-broker.ts:207-224",
-            "src/core/orchestrator.ts:1301-1789",
-            "src/core/orchestrator.ts:1987-2012",
-            "src/wiring.ts:1874-1889",
+            "src/core/orchestrator.ts:1299-1787",
+            "src/core/orchestrator.ts:1985-2010",
+            "src/wiring.ts:1873-1888",
             "src/api/git-http-broker.ts:130-132",
             "src/api/git-http-broker.ts:160-161"
           ],
@@ -17815,8 +17771,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; 頼んだ人が始めた回; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:736",
-            "src/api/routes/loops.ts:628-633",
+            "src/api/routes/loops.ts:718",
+            "src/api/routes/loops.ts:610-615",
             "src/api/routes/loops.ts:81-85",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115",
@@ -17887,8 +17843,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; group か非公開 channel の loop は、持ち主でも今その範囲のメンバーで managesScope が要る（loops.ts:88-96）; 頼んだ人が始めた回",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:737",
-            "src/api/routes/loops.ts:713-717",
+            "src/api/routes/loops.ts:719",
+            "src/api/routes/loops.ts:695-699",
             "src/api/routes/loops.ts:81-85",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115",
@@ -18824,8 +18780,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; 頼んだ人が始めた回; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:735",
-            "src/api/routes/loops.ts:582-594",
+            "src/api/routes/loops.ts:717",
+            "src/api/routes/loops.ts:564-576",
             "src/api/routes/loops.ts:81-85",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115",
@@ -18896,8 +18852,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:728",
-            "src/api/routes/loops.ts:536-549",
+            "src/api/routes/loops.ts:710",
+            "src/api/routes/loops.ts:522-535",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115",
             "src/api/server.ts:216-245",
@@ -18970,8 +18926,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; 仕組みは query の principalId の人として; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:730",
-            "src/api/routes/loops.ts:331-341",
+            "src/api/routes/loops.ts:712",
+            "src/api/routes/loops.ts:344-354",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115"
           ],
@@ -19040,8 +18996,8 @@
           "cond": "loop は頼んだ人の personal 範囲にできる; auto の出荷・destinationKey は頼んだ人が始めた回だけ; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "loops.owner・createdBy・ownerScopeId（personal:<本人>）",
           "at": [
-            "src/api/routes/loops.ts:729",
-            "src/api/routes/loops.ts:216-285",
+            "src/api/routes/loops.ts:711",
+            "src/api/routes/loops.ts:217-298",
             "src/api/routes/loops.ts:65-85",
             "src/api/server.ts:216-245"
           ],
@@ -19110,8 +19066,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; 仕組みは query の principalId の人として; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。代理を外すのは別の origin からの呼び（Origin ヘッダが付くときに Origin と sec-fetch-site で判定。Origin: null でも sec-fetch-site が same-origin でなければ別の origin）だけ、browser-session.ts:267-271、plugins/chassis/src/http.ts:125-138）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:731",
-            "src/api/routes/loops.ts:348-350",
+            "src/api/routes/loops.ts:713",
+            "src/api/routes/loops.ts:361-363",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115"
           ],
@@ -19180,9 +19136,9 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; 一部の欄は頼んだ人が始めた回だけ; loop に cronId が在るときは、その cron が在り、その loopId がこの loop を指し、持ち主と範囲が loop と揃うこと（src/loops/authority.ts:10-13・16・18-19・23。requireLoopAuthority→boundLoopCron、src/api/routes/loops.ts:115-123・376、src/loops/authority.ts:5-25。外れれば 409）; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:732",
-            "src/api/routes/loops.ts:383-387",
-            "src/api/routes/loops.ts:412",
+            "src/api/routes/loops.ts:714",
+            "src/api/routes/loops.ts:396-400",
+            "src/api/routes/loops.ts:425",
             "src/api/routes/loops.ts:116-129",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115",
@@ -19253,8 +19209,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:733",
-            "src/api/routes/loops.ts:516-519",
+            "src/api/routes/loops.ts:715",
+            "src/api/routes/loops.ts:502-505",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115",
             "src/api/server.ts:216-245"
@@ -19324,8 +19280,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; loop に cronId が在るときは、その cron が在り、その loopId がこの loop を指し、持ち主と範囲が loop と揃うこと（src/loops/authority.ts:10-13・16・18-19・23。requireLoopAuthority→boundLoopCron、src/api/routes/loops.ts:115-123・557、src/loops/authority.ts:5-25。外れれば 409）; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:734",
-            "src/api/routes/loops.ts:564-568",
+            "src/api/routes/loops.ts:716",
+            "src/api/routes/loops.ts:546-550",
             "src/api/routes/loops.ts:116-129",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115",
@@ -19396,8 +19352,8 @@
           "cond": "作った人は owner と同じ; メンバーは loop の範囲を管理できる人（managesScope）; 頼んだ人が始めた回; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275。別の origin からの書き込みは 403、browser-session.ts:262-263）",
           "rel": "loops.owner・ownerScopeId（membershipControlsScope・managesScope）",
           "at": [
-            "src/api/routes/loops.ts:737",
-            "src/api/routes/loops.ts:657-666",
+            "src/api/routes/loops.ts:719",
+            "src/api/routes/loops.ts:639-648",
             "src/api/routes/loops.ts:81-85",
             "src/api/routes/loops.ts:65-80",
             "src/api/routes/loops.ts:86-115",
@@ -19788,9 +19744,9 @@
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
@@ -19900,9 +19856,9 @@
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
@@ -20012,9 +19968,9 @@
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
@@ -20193,9 +20149,9 @@
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
@@ -20338,9 +20294,9 @@
           "rel": "capability の memoryAccess（write は会話の範囲 1 つ、read は recall の範囲と sharingSources）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:78-164",
             "src/resolution/turn-context.ts:48-62",
@@ -21444,8 +21400,8 @@
           "cond": "query の principalId が印の本人",
           "rel": "connector の token の principalId",
           "at": [
-            "src/api/routes/connectors.ts:668-673",
-            "src/api/routes/connectors.ts:386-417",
+            "src/api/routes/connectors.ts:644-649",
+            "src/api/routes/connectors.ts:363-394",
             "src/api/server.ts:216-245",
             "src/api/server.ts:165-178"
           ],
@@ -21514,7 +21470,7 @@
           "inh": null,
           "cond": "署名された state（provider・org が一致し nonce は一回限り）",
           "rel": "OAuth の state（principal を中に持つ）",
-          "at": ["src/api/routes/connectors.ts:584", "src/api/routes/connectors.ts:157-176"],
+          "at": ["src/api/routes/connectors.ts:561", "src/api/routes/connectors.ts:132-151"],
           "doubt": "呼び手を見ず state の検証だけで決まる",
           "show": [],
           "showDeny": false
@@ -22313,9 +22269,9 @@
           "rel": "今の会話（defaultDestination）・送り先の channel のメンバー（directory_channel_members・groupMember）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
@@ -23120,13 +23076,13 @@
           "rel": "capability.scopeId（personal は本人、group・channel は authorizesCapabilityScope）・projects.ownerId（choosesScopeRuntime）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/turn.ts:93-179",
-            "src/agent/runtime-control.ts:28-58",
-            "src/core/orchestrator.ts:2019-2025,2909-2928"
+            "src/agent/runtime-control.ts:23-53",
+            "src/core/orchestrator.ts:2017-2023,2909-2928"
           ],
           "doubt": "道 GET /v1/runtime-config とは別の処理（runtime-control）",
           "show": [2, 3, 4, 5, 16],
@@ -23227,14 +23183,14 @@
           "rel": "capability.scopeId（personal は本人、group・channel は authorizesCapabilityScope）・projects.ownerId（choosesScopeRuntime）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/turn.ts:93-179",
-            "src/agent/runtime-control.ts:28-58",
-            "src/core/orchestrator.ts:2019-2025,2909-2928",
-            "src/agent/runtime-control.ts:52-79"
+            "src/agent/runtime-control.ts:23-53",
+            "src/core/orchestrator.ts:2017-2023,2909-2928",
+            "src/agent/runtime-control.ts:47-74"
           ],
           "doubt": "道 PUT /v1/runtime-config とは別の処理（runtime-control）",
           "show": [2, 3, 4, 5, 11, 12, 13, 16],
@@ -23303,7 +23259,7 @@
           "rel": "sandbox_resources.ownerScopeId（今の会話の範囲か、共有の構え open の範囲）",
           "at": [
             "src/sandbox/sandbox-resources.ts:96-107,149-154",
-            "src/wiring.ts:1829-1831",
+            "src/wiring.ts:1828-1830",
             "src/resolution/sharing-access.ts:24-36"
           ],
           "doubt": "",
@@ -23341,7 +23297,7 @@
           "rel": "sandbox_resources.ownerScopeId（今の会話の範囲か、共有の構え open の範囲）",
           "at": [
             "src/sandbox/sandbox-resources.ts:96-107,149-154",
-            "src/wiring.ts:1829-1831",
+            "src/wiring.ts:1828-1830",
             "src/resolution/sharing-access.ts:24-36",
             "src/agent/agent-tools/computer.ts:200-204,246-250"
           ],
@@ -24353,14 +24309,14 @@
           "rel": "今の会話（ref.goal）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/goal.ts:53-106",
             "src/agent/agent-tools.ts:121-122",
             "src/agent/agent-tools.ts:205-208",
-            "src/core/orchestrator.ts:1112-1117"
+            "src/core/orchestrator.ts:1110-1115"
           ],
           "doubt": "",
           "show": [],
@@ -24429,9 +24385,9 @@
           "rel": "今の会話（ref.goal）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/goal.ts:108-122",
             "src/agent/agent-tools.ts:121-122",
@@ -24504,9 +24460,9 @@
           "rel": "今の会話（ref.goal）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/goal.ts:124-358",
             "src/agent/agent-tools/goal.ts:192-200",
@@ -25013,12 +24969,12 @@
           "rel": "今の会話（session.id）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/recall.ts:167-226",
-            "src/core/orchestrator.ts:3024-3029"
+            "src/core/orchestrator.ts:3022-3027"
           ],
           "doubt": "",
           "show": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
@@ -25054,9 +25010,9 @@
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
@@ -25096,9 +25052,9 @@
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
@@ -25171,9 +25127,9 @@
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
@@ -25284,9 +25240,9 @@
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
@@ -25468,9 +25424,9 @@
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
@@ -25615,14 +25571,14 @@
           "rel": "今の会話",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/turn.ts:73-91",
             "src/agent/agent-tools.ts:121",
             "src/agent/agent-tools.ts:205-207",
-            "src/core/orchestrator.ts:1112-1113"
+            "src/core/orchestrator.ts:1110-1111"
           ],
           "doubt": "",
           "show": [],
@@ -25691,9 +25647,9 @@
           "rel": "participants（getForParticipant）・会話の範囲（binding.scopeId）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:33,248-380",
             "src/sessions/session-syscalls.ts:695-705",
@@ -26802,13 +26758,13 @@
           "rel": "skills.scopeId（今の会話の範囲・org・sharingSources＝acl_grants）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:25-119",
             "src/tools/primitives.ts:1002-1033",
-            "src/core/orchestrator.ts:1335-1342,2935"
+            "src/core/orchestrator.ts:1333-1340,2935"
           ],
           "doubt": "道 GET /v1/skills とは別の処理（会話の範囲で絞る）",
           "show": [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16],
@@ -26844,13 +26800,13 @@
           "rel": "skills.scopeId（今の会話の範囲・org・sharingSources＝acl_grants）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:25-119",
             "src/tools/primitives.ts:1002-1033",
-            "src/core/orchestrator.ts:1335-1342,2935"
+            "src/core/orchestrator.ts:1333-1340,2935"
           ],
           "doubt": "",
           "show": [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16],
@@ -27026,13 +26982,13 @@
           "rel": "skills.scopeId（今の会話の範囲・org・sharingSources＝acl_grants）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/workspace.ts:25-119",
             "src/tools/primitives.ts:1002-1033",
-            "src/core/orchestrator.ts:1335-1342,2935",
+            "src/core/orchestrator.ts:1333-1340,2935",
             "src/core/orchestrator/sandboxes.ts:336-344"
           ],
           "doubt": "",
@@ -27252,9 +27208,9 @@
           "rel": "home.ownerScopeId・createdBy（principalManagesArtifactHome）・送り先の範囲（belongsToScope）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:330-450",
             "src/api/control-service.ts:844-995",
@@ -28180,9 +28136,9 @@
           "rel": "",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:26-47",
             "src/agent/agent-tools/surface.ts:28-37",
@@ -28479,9 +28435,9 @@
           "rel": "今の会話・surfaceCache の container",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
@@ -28526,9 +28482,9 @@
           "rel": "今の会話（defaultDestination）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
@@ -28602,9 +28558,9 @@
           "rel": "今の会話（defaultDestination）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
@@ -28678,9 +28634,9 @@
           "rel": "今の会話（defaultDestination）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
@@ -28754,9 +28710,9 @@
           "rel": "今の会話（defaultDestination）・送り先の channel のメンバー（directory_channel_members・groupMember）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
@@ -28834,9 +28790,9 @@
           "rel": "今の会話（defaultDestination）・送り先の channel のメンバー（directory_channel_members・groupMember）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
@@ -28912,9 +28868,9 @@
           "rel": "今の会話（defaultDestination）・送り先の channel のメンバー（directory_channel_members・groupMember）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/surface.ts:12-419",
             "src/surfaces/surface-tools.ts:83-101",
@@ -29022,9 +28978,9 @@
           "rel": "capability.scopeId・conversation.channelRef",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:149-322",
             "src/agent/agent-tools.ts:194",
@@ -29140,9 +29096,9 @@
           "rel": "capability.scopeId（app.updateSoul の allowSharedScope）・conversation.channelRef（channelPolicy）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:149-322",
             "src/agent/agent-tools.ts:194",
@@ -29221,9 +29177,9 @@
           "rel": "capability.scopeId（app.updateSoul の allowSharedScope）・conversation.channelRef（channelPolicy）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:149-322",
             "src/agent/agent-tools.ts:194",
@@ -29438,15 +29394,15 @@
           "rel": "sessions.parentSessionId（今の会話の子）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:35-246",
             "src/agent/agent-tools.ts:178",
             "src/sessions/session-syscalls.ts:789-808",
             "src/sessions/session-syscalls.ts:719-734",
-            "src/wiring.ts:2076-2078,2086"
+            "src/wiring.ts:2075-2077,2086"
           ],
           "doubt": "",
           "show": [],
@@ -29515,9 +29471,9 @@
           "rel": "sessions.parentSessionId・participants",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:35-246",
             "src/agent/agent-tools.ts:178",
@@ -29598,9 +29554,9 @@
             "src/agent/agent-tools/sessions.ts:143-157",
             "src/sessions/session-syscalls.ts:719-734",
             "src/sessions/session-syscalls.ts:744-788",
-            "src/wiring.ts:2073-2086",
+            "src/wiring.ts:2072-2085",
             "src/core/orchestrator/external-tools.ts:3-12",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:344-348"
           ],
           "doubt": "根拠の receive で、知らせの出どころの行を確かめる所から範囲の印（scopeLabel）の一致が外れた（src/sessions/session-syscalls.ts:764-771）。会話の行（items）が scopeLabel を持たなくなったためで、範囲の一致は送り手の会話の scopeId で残る（754）。権限は 確かめた",
@@ -29670,9 +29626,9 @@
           "rel": "sessions.parentSessionId・participants",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/sessions.ts:35-246",
             "src/agent/agent-tools.ts:178",
@@ -30746,9 +30702,9 @@
           "rel": "今の回",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/turn.ts:38-70",
             "src/agent/agent-tools/wrappers.ts:67"
@@ -32571,9 +32527,9 @@
           "rel": "webhooks.owner・ownerScopeId（membershipControlsScope なら managesScope）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:17-147",
             "src/tools/primitives.ts:1374-1377",
@@ -32684,9 +32640,9 @@
           "rel": "capability.scopeId（今の会話の範囲を持ち主にする）",
           "at": [
             "src/agent/agent-tools.ts:139",
-            "src/core/orchestrator.ts:1858-1920",
+            "src/core/orchestrator.ts:1856-1918",
             "src/agent/agent-tools/wrappers.ts:146-150",
-            "src/core/orchestrator.ts:2991-2994",
+            "src/core/orchestrator.ts:2989-2992",
             "src/triggers/run-trigger.ts:191,294-305",
             "src/agent/agent-tools/control.ts:17-147",
             "src/tools/primitives.ts:1374-1377",
@@ -33423,7 +33379,7 @@
         {
           "kind": "内部のきっかけ",
           "name": "時間: 5 分ごとの見回りで、使っていない時間が閾値を超えた作業場を止める",
-          "at": ["src/wiring.ts:2934-2944"],
+          "at": ["src/wiring.ts:2922-2932"],
           "trigger": "時間",
           "tenant": "名乗り"
         }
@@ -33444,7 +33400,7 @@
           "kind": "内部のきっかけ",
           "name": "時間: プロセスの見回り（process reaper の afterSweep）が仕事用の作業場を退役させ、backend の destroyScope を呼ぶ。人と AI の退役は A-473 の retire（sandbox-resources.ts:213-226）の中の段",
           "at": [
-            "src/wiring.ts:2843-2849",
+            "src/wiring.ts:2831-2837",
             "src/processes/job-computers.ts:12-45",
             "src/sandbox/sandbox-resources.ts:155-166,243-250"
           ],
@@ -33614,7 +33570,7 @@
           "kind": "内部のきっかけ",
           "name": "最初に触れたとき: boot の組織の管理者の表に、プロセスの中で最初に触れたときに管理者を自動で付ける",
           "at": [
-            "src/wiring.ts:1884-1889",
+            "src/wiring.ts:1883-1888",
             "src/admin/admin-grant-store.ts:44-58",
             "src/admin/admin-grant-store.ts:69-71",
             "src/admin/admin-service.ts:132",
@@ -33623,7 +33579,7 @@
           ],
           "trigger": "最初に触れたとき",
           "tenant": "名乗り",
-          "cond": "付けるのは、プロセスの中でその組織の管理者の表に最初に触れたとき。触れる口は一覧・追加・無ければ追加（OIDC の信頼で入った人と self-serve の最初の管理者、src/admin/admin-service.ts:132・148）・取り消し（src/admin/admin-grant-store.ts:44-58・61-76）。付けるのは boot の組織（組織がちょうど 1 つのときの、その組織）だけ（src/wiring.ts:1886）。組織が 2 つ以上だと boot の組織が無く、どの組織にも付かない（src/admin/admin-grant-store.ts:48、src/tenants/migrations.ts:65-68）。その組織に管理者が 1 人でも居れば付けない（src/admin/admin-grant-store.ts:49）。種まきが失敗したときは、次に触れたときに確かめ直す（src/admin/admin-grant-store.ts:52-54）。"
+          "cond": "付けるのは、プロセスの中でその組織の管理者の表に最初に触れたとき。触れる口は一覧・追加・無ければ追加（OIDC の信頼で入った人と self-serve の最初の管理者、src/admin/admin-service.ts:132・148）・取り消し（src/admin/admin-grant-store.ts:44-58・61-76）。付けるのは boot の組織（組織がちょうど 1 つのときの、その組織）だけ（src/wiring.ts:1885）。組織が 2 つ以上だと boot の組織が無く、どの組織にも付かない（src/admin/admin-grant-store.ts:48、src/tenants/migrations.ts:65-68）。その組織に管理者が 1 人でも居れば付けない（src/admin/admin-grant-store.ts:49）。種まきが失敗したときは、次に触れたときに確かめ直す（src/admin/admin-grant-store.ts:52-54）。"
         }
       ],
       "label": "内部のきっかけで動く",
@@ -33744,7 +33700,7 @@
           "cond": "",
           "rel": "",
           "at": [
-            "plugins/auth/src/server.ts:655",
+            "plugins/auth/src/server.ts:650",
             "plugins/portal/src/index.ts:1124-1125",
             "src/api/routes/index.ts:61-70"
           ],
@@ -33844,7 +33800,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:665-667", "plugins/portal/src/index.ts:1127"],
+          "at": ["plugins/auth/src/server.ts:660-662", "plugins/portal/src/index.ts:1127"],
           "doubt": "",
           "show": [],
           "showDeny": false
@@ -33877,7 +33833,7 @@
           "cond": "",
           "rel": "",
           "at": [
-            "plugins/auth/src/server.ts:665-667",
+            "plugins/auth/src/server.ts:660-662",
             "plugins/portal/src/index.ts:1127",
             "src/web/shell.ts:238（web UI の版から core が配る）"
           ],
@@ -33946,7 +33902,7 @@
           "cond": "",
           "rel": "",
           "at": [
-            "plugins/auth/src/server.ts:655",
+            "plugins/auth/src/server.ts:650",
             "plugins/portal/src/index.ts:1124-1125",
             "src/api/routes/index.ts:61-70"
           ],
@@ -33981,7 +33937,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:656-664"],
+          "at": ["plugins/auth/src/server.ts:651-659"],
           "doubt": "",
           "show": [],
           "showDeny": false
@@ -34046,7 +34002,7 @@
           "inh": null,
           "cond": "client_id・client_secret が一致し、code が正しい（authorization_code）",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:553-570"],
+          "at": ["plugins/auth/src/server.ts:548-565"],
           "doubt": "呼ぶのは portal（OIDC の client）",
           "show": [],
           "showDeny": false
@@ -34111,7 +34067,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:668-671"],
+          "at": ["plugins/auth/src/server.ts:663-666"],
           "doubt": "",
           "show": [],
           "showDeny": false
@@ -34143,7 +34099,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:672"],
+          "at": ["plugins/auth/src/server.ts:667"],
           "doubt": "",
           "show": [],
           "showDeny": false
@@ -34208,7 +34164,7 @@
           "inh": null,
           "cond": "Bearer の access token が正しい",
           "rel": "token の本人",
-          "at": ["plugins/auth/src/server.ts:615-630", "plugins/auth/src/server.ts:678"],
+          "at": ["plugins/auth/src/server.ts:610-625", "plugins/auth/src/server.ts:673"],
           "doubt": "",
           "show": [],
           "showDeny": false
@@ -34240,7 +34196,7 @@
           "inh": null,
           "cond": "Bearer の access token が正しい",
           "rel": "token の本人",
-          "at": ["plugins/auth/src/server.ts:615-630", "plugins/auth/src/server.ts:678"],
+          "at": ["plugins/auth/src/server.ts:610-625", "plugins/auth/src/server.ts:673"],
           "doubt": "",
           "show": [],
           "showDeny": false
@@ -34305,7 +34261,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:673"],
+          "at": ["plugins/auth/src/server.ts:668"],
           "doubt": "サインインの入口で、誰でも開ける。中の確かめ（client・メールのリンク）は読み切っていない",
           "show": [],
           "showDeny": false
@@ -34337,7 +34293,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:674"],
+          "at": ["plugins/auth/src/server.ts:669"],
           "doubt": "サインインの入口で、誰でも開ける。中の確かめ（client・メールのリンク）は読み切っていない",
           "show": [],
           "showDeny": false
@@ -34402,7 +34358,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:675"],
+          "at": ["plugins/auth/src/server.ts:670"],
           "doubt": "サインインの入口で、誰でも開ける。中の確かめ（client・メールのリンク）は読み切っていない",
           "show": [],
           "showDeny": false
@@ -34434,7 +34390,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:676"],
+          "at": ["plugins/auth/src/server.ts:671"],
           "doubt": "サインインの入口で、誰でも開ける。中の確かめ（client・メールのリンク）は読み切っていない",
           "show": [],
           "showDeny": false
@@ -35076,7 +35032,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["plugins/auth/src/server.ts:665-667", "plugins/portal/src/index.ts:1127"],
+          "at": ["plugins/auth/src/server.ts:660-662", "plugins/portal/src/index.ts:1127"],
           "doubt": "",
           "show": [],
           "showDeny": false
@@ -35109,7 +35065,7 @@
           "cond": "",
           "rel": "",
           "at": [
-            "plugins/auth/src/server.ts:665-667",
+            "plugins/auth/src/server.ts:660-662",
             "plugins/portal/src/index.ts:1127",
             "src/web/shell.ts:238（web UI の版から core が配る）"
           ],
@@ -35178,7 +35134,7 @@
           "cond": "",
           "rel": "",
           "at": [
-            "plugins/auth/src/server.ts:655",
+            "plugins/auth/src/server.ts:650",
             "plugins/portal/src/index.ts:1124-1125",
             "src/api/routes/index.ts:61-70"
           ],
@@ -36241,7 +36197,7 @@
           "cond": "",
           "rel": "",
           "at": [
-            "plugins/auth/src/server.ts:665-667",
+            "plugins/auth/src/server.ts:660-662",
             "plugins/portal/src/index.ts:1127",
             "src/web/shell.ts:238（web UI の版から core が配る）"
           ],
@@ -36347,7 +36303,7 @@
           "cond": "",
           "rel": "",
           "at": [
-            "plugins/auth/src/server.ts:655",
+            "plugins/auth/src/server.ts:650",
             "plugins/portal/src/index.ts:1124-1125",
             "src/api/routes/index.ts:61-70"
           ],
@@ -36784,7 +36740,7 @@
             "src/sandbox/sandbox-resources.ts:191-197",
             "src/sandbox/sandbox-resources.ts:279-298",
             "src/tools/primitives.ts:742-809",
-            "src/wiring.ts:1829-1831"
+            "src/wiring.ts:1828-1830"
           ],
           "doubt": "管理者が admin の道で一覧を取ると全範囲の作業場が並ぶ（下の admin の道の注）。道具では会話の門で今の範囲だけになる",
           "show": [4, 5, 7, 8, 9, 12, 13, 14, 16],
@@ -36901,11 +36857,11 @@
             "src/sandbox/sandbox-resources.ts:139-143",
             "src/sandbox/sandbox-resources.ts:191-197",
             "src/sandbox/sandbox-resources.ts:299-330",
-            "src/wiring.ts:1829-1831",
+            "src/wiring.ts:1828-1830",
             "src/resolution/scope-membership.ts:139-146",
             "src/agent/agent-tools.ts:121",
             "src/agent/agent-tools.ts:179",
-            "src/core/orchestrator.ts:2991-2994"
+            "src/core/orchestrator.ts:2989-2992"
           ],
           "doubt": "根拠の create で、既にある予約を使うときに作った人（createdBy）を確かめなくなった（src/sandbox/sandbox-resources.ts:327）。予約の id を渡す呼び元は 1 つも無く（道具・admin の道・裏の仕事はどれも undefined を渡し、id は新しい UUID になる: sandbox-resources.ts:309、primitives.ts:770-778、admin/sandbox.ts:42-47、orchestrator/sandboxes.ts:430）、権限は変わらない。権限は 確かめた",
           "show": [4, 5, 7, 8, 12, 13, 14, 16],
@@ -37027,10 +36983,10 @@
             "src/sandbox/sandbox-resources.ts:139-154",
             "src/sandbox/sandbox-resources.ts:191-197",
             "src/sandbox/sandbox-resources.ts:252-257",
-            "src/wiring.ts:1829-1831",
+            "src/wiring.ts:1828-1830",
             "src/agent/agent-tools.ts:121",
             "src/agent/agent-tools.ts:179",
-            "src/core/orchestrator.ts:2991-2994"
+            "src/core/orchestrator.ts:2989-2992"
           ],
           "doubt": "根拠の computerStatus が、sandbox_id が無いと回に結んだ作業場（子や swarm の隔離の sandboxId）を見るようになった（src/tools/primitives.ts:812）。結んだ作業場も sandbox_id を渡したときと同じ 2 つの門を通る。「範囲の作業場が無い」の断りは、writableScopeId が必ず在る型になって消えた（primitives.ts:488）。権限は 確かめた",
           "show": [],
@@ -37109,7 +37065,7 @@
             "src/sandbox/sandbox-resources.ts:224-238",
             "src/tools/primitives.ts:742-809",
             "src/tools/primitives.ts:784-788",
-            "src/wiring.ts:1829-1831"
+            "src/wiring.ts:1828-1830"
           ],
           "doubt": "",
           "show": [4, 5, 7, 8, 12, 13, 14, 16],
@@ -37266,7 +37222,7 @@
             "src/agent/agent-tools/computer.ts:200-249",
             "src/tools/primitives.ts:790-795",
             "src/sandbox/sandbox-resources.ts:357-372",
-            "src/wiring.ts:1829-1831",
+            "src/wiring.ts:1828-1830",
             "test/sandbox-resources.test.ts:186-193"
           ],
           "doubt": "",
@@ -40128,9 +40084,9 @@
           "cond": "サインインした人（actor か portal の URL が無ければ 401）; つなぐ先はいつも actor 本人（principalId = actor.p。body で他人を指せない）; web の session では別の origin からの POST は 403; 知らない provider は 404、鍵の置き場が無ければ 501; AI の印は source の道なので 403; 本番の構えで、仕組みの署名は actor が無いと 401; browser の道なので、代理中の管理者は代理先の本人として通る（browser-session.ts:268-275）",
           "rel": "連携の鍵（connector token）の持ち主 = actor 本人",
           "at": [
-            "src/api/routes/connectors.ts:660-667",
-            "src/api/routes/connectors.ts:397-409",
-            "src/api/routes/connectors.ts:411-420",
+            "src/api/routes/connectors.ts:636-643",
+            "src/api/routes/connectors.ts:374-386",
+            "src/api/routes/connectors.ts:388-397",
             "src/api/browser-session.ts:256-263",
             "src/api/browser-session.ts:268-275",
             "src/api/server.ts:148-150",
@@ -40205,9 +40161,9 @@
           "cond": "身元は core では見ない（portal を通るときにサインインが要るかは未確認）; state が本物で、provider が一致し、state に組織があればいまの組織と一致し、一回限り（使い済み、または重複の防ぎが無ければ断る）であること; 鍵は state に書かれた人（state.principalId）の場所に置く; どれかが欠ければ 400（つないだことにならない）",
           "rel": "OAuth の state（principalId・provider・orgId・nonce）",
           "at": [
-            "src/api/routes/connectors.ts:583-589",
-            "src/api/routes/connectors.ts:166-204",
-            "src/api/routes/connectors.ts:76-84"
+            "src/api/routes/connectors.ts:560-566",
+            "src/api/routes/connectors.ts:141-180",
+            "src/api/routes/connectors.ts:51-59"
           ],
           "doubt": "サインインしている人と state.principalId を突き合わせていない（state と code を持つ呼び元なら、だれが開いても始めた人の鍵として置かれる）。この道は core の GET /v1/connectors/oauth/:provider/callback 1 つが受ける。権限のマスはいまのコードで確かめていない（未確認）",
           "show": [],
@@ -41207,7 +41163,7 @@
           "at": [
             "src/agent/agent-tools.ts:158-163",
             "src/agent/agent-tools/workspace.ts:120-184",
-            "src/core/orchestrator.ts:2991-2995",
+            "src/core/orchestrator.ts:2989-2993",
             "src/api/routes/surface.ts:1540",
             "src/api/routes/surface.ts:1100-1175",
             "src/api/routes/surface.ts:71-76",
@@ -41291,7 +41247,7 @@
             "src/agent/agent-tools.ts:158-163",
             "src/agent/agent-tools/workspace.ts:120-150",
             "src/agent/agent-tools/workspace.ts:187-210",
-            "src/core/orchestrator.ts:2991-2995",
+            "src/core/orchestrator.ts:2989-2993",
             "src/api/routes/surface.ts:1541",
             "src/api/routes/surface.ts:1027-1074",
             "src/api/app-skills.ts:270-295",
@@ -41377,7 +41333,7 @@
             "src/agent/agent-tools.ts:197",
             "src/agent/agent-tools.ts:121",
             "src/agent/agent-tools/wrappers.ts:67",
-            "src/core/orchestrator.ts:3039-3041",
+            "src/core/orchestrator.ts:3037-3039",
             "src/core/orchestrator/approvals.ts:45-54",
             "src/core/orchestrator/approvals.ts:129-152",
             "src/core/orchestrator/external-tools.ts:65-68"
@@ -41712,7 +41668,7 @@
           "inh": null,
           "cond": "",
           "rel": "",
-          "at": ["src/api/routes/connectors.ts:707"],
+          "at": ["src/api/routes/connectors.ts:683"],
           "doubt": "権限・関係・条件は読んでいない（未確認）",
           "show": [],
           "showDeny": false
@@ -48792,7 +48748,7 @@
       "w": "承認と loop の ship grant で「この会話」「いつも」の幅を出すか（getApprovalGrantModesDurable）",
       "b": "その mode が許す: 承認した人が長い幅で ○ → 1 回きりの承認だけ",
       "s": "確か",
-      "e": "src/core/orchestrator.ts:804,995,1539,2410-2431; src/api/routes/loops.ts:640,673"
+      "e": "src/core/orchestrator.ts:802,995,1539,2410-2431; src/api/routes/loops.ts:622,673"
     },
     "S-578": {
       "n": "admin-setting:command-policy",
@@ -48827,7 +48783,7 @@
       "w": "off なら、外部の人がいる DM 以外の会話は refused internal_only",
       "b": "外部の人がいる会話: ○ → 不可",
       "s": "確か",
-      "e": "src/core/orchestrator.ts:669-677; src/api/slack-core-client.ts:207"
+      "e": "src/core/orchestrator.ts:667-675; src/api/slack-core-client.ts:207"
     },
     "S-587": {
       "n": "admin-setting:org-ambient",
@@ -48841,14 +48797,14 @@
       "w": "on なら会社の AI アカウントへの切り替えを 403、model account が personal になる",
       "b": "利用者: 会社のアカウントへ切り替え ○ → 403、回は個人の接続で動く",
       "s": "見込み",
-      "e": "src/api/routes/user-model-auth.ts:51（A-355#1 は確か）; src/resolution/config-store.ts:702-712; src/core/orchestrator.ts:1804; src/core/orchestrator.ts:1933; src/api/routes/browser-model.ts:49-53（回の account を capability に載せて browser の道が使う）"
+      "e": "src/api/routes/user-model-auth.ts:51（A-355#1 は確か）; src/resolution/config-store.ts:702-712; src/core/orchestrator.ts:1802; src/core/orchestrator.ts:1931; src/api/routes/browser-model.ts:49-53（回の account を capability に載せて browser の道が使う）"
     },
     "S-601": {
       "n": "admin-setting:connectors",
       "w": "org の client が enabled=false なら \"disabled for this org\" で投げる",
       "b": "その組織の利用者: 接続・token ○ → 不可",
       "s": "確か",
-      "e": "src/connectors/connector-client-store.ts:135; src/connectors/oauth.ts:892; src/api/routes/connectors.ts:58"
+      "e": "src/connectors/connector-client-store.ts:135; src/connectors/oauth.ts:843; src/api/routes/connectors.ts:33"
     },
     "S-623": {
       "n": "db:model-registry",
@@ -48869,14 +48825,14 @@
       "w": "boot の組織の admin_grants の表にプロセスの中で最初に触れたとき、その組織に付与が 1 件も無いときだけ種として入る（parseAdminGrants、src/admin/admin-grant-store.ts:48-49）。1 件でも在れば入らない。載った principal が org_admin になる。POST /v1/share で skill を org へ上げる（A-276）のと、scope=org の記憶の書き込み（A-182〜A-184）も、載った人（管理者）の回だけ通し、ほかは 403。種まきが失敗したときは、次に触れたときに確かめ直す（src/admin/admin-grant-store.ts:52-54）。",
       "b": "載っていない人: 管理者の道は 403 → 載った人: 管理者 ○（admin の道・管理者だけの枝が通る）。ただし env で載るのは、boot の組織に付与が 1 件も無いときだけで、1 件でも在れば変わらない",
       "s": "確か",
-      "e": "src/api/routes/shared.ts:41,54（authorizeAdmin の adminStanding→adminStatusFromGrants）; src/api/server.ts:46-72（AI の回の admin の門）; 種は src/wiring.ts:1884-1889; src/api/app-sessions.ts:1333-1334; src/api/control-service.ts:990-991; src/api/routes/surface.ts:864-874・1207-1210; src/core/orchestrator.ts:1872-1884"
+      "e": "src/api/routes/shared.ts:41,54（authorizeAdmin の adminStanding→adminStatusFromGrants）; src/api/server.ts:46-72（AI の回の admin の門）; 種は src/wiring.ts:1883-1888; src/api/app-sessions.ts:1333-1334; src/api/control-service.ts:990-991; src/api/routes/surface.ts:864-874・1207-1210; src/core/orchestrator.ts:1870-1882"
     },
     "S-013": {
       "n": "env:AGENT_API_URL",
       "w": "PUBLIC_API_URL が無いときの代わり。PUBLIC_WEB_URL・PUBLIC_API_URL・この値が全部無いと、POST /v1/connectors/oauth/consent/mint（A-046）は redirectUri が渡されないとき 400、PUT /v1/admin/mcp-servers/:id（A-180）は OAuth の戻り先が作れず動的登録を飛ばし、client id の無い OAuth の相手で 400",
       "b": "連携の同意のリンクを作る・MCP の相手を置き換える ○ → 400（誰も不可）",
       "s": "確か",
-      "e": "src/config.ts:480-481; src/api/routes/connectors.ts:315・326-333; src/api/routes/admin/mcp-servers.ts:231-242"
+      "e": "src/config.ts:480-481; src/api/routes/connectors.ts:292・326-333; src/api/routes/admin/mcp-servers.ts:231-242"
     },
     "S-014": {
       "n": "env:ALLOW_UNAUTHENTICATED_CORE",
@@ -48897,14 +48853,14 @@
       "w": "空でないとき、載ったメールは、core が内側の人と判定し（classify が internal）、外部の名簿に載っていない・手で止められていないなら入場可。外部の名簿に載った人は名簿の有効が先に効き、この一覧は見ない。載っていなければ外部の名簿か AUTH_ALLOWED_EMAIL_DOMAIN が要る。auth の IdP も同じ値を読み、載っていないメール（core の判定でも入れない人）は POST /authorize・POST /verify で入れず、POST /token は 400 invalid_grant（A-436 入口 2・A-437 入口 2・A-433）",
       "b": "載っていないメール: ログイン 断（allowed:false）→ 載ったメール: ログイン 可。外部の招待（A-112）は載った人だと 409（既に一員）。公開アプリのメール共有（A-090）は一員として扱う",
       "s": "確か",
-      "e": "src/api/routes/auth-broker.ts:64-68; src/api/routes/admin/users.ts:92; src/wiring.ts:1800（isMemberEmail → src/api/app-published-apps.ts:119）; plugins/auth/src/config.ts:101; plugins/auth/src/server.ts:123-126・367・398・529・591"
+      "e": "src/api/routes/auth-broker.ts:64-68; src/api/routes/admin/users.ts:92; src/wiring.ts:1799（isMemberEmail → src/api/app-published-apps.ts:119）; plugins/auth/src/config.ts:101; plugins/auth/src/server.ts:119-121・367・398・529・591"
     },
     "S-025": {
       "n": "env:AUTH_ALLOWED_EMAIL_DOMAIN",
       "w": "空でないとき、@<domain> で終わるメールは入場可。auth の IdP も同じ値を読み、載っていないメール（core の判定でも入れない人）は POST /authorize・POST /verify で入れず、POST /token は 400 invalid_grant（A-436 入口 2・A-437 入口 2・A-433）",
       "b": "そのドメインの人: ログイン 断 → 可。外部の招待は 409、公開アプリのメール共有は一員として扱う",
       "s": "確か",
-      "e": "src/api/routes/auth-broker.ts:67; src/api/routes/admin/users.ts:91; src/wiring.ts:1801; plugins/auth/src/config.ts:102; plugins/auth/src/server.ts:123-126・367・398・529・591"
+      "e": "src/api/routes/auth-broker.ts:67; src/api/routes/admin/users.ts:91; src/wiring.ts:1800; plugins/auth/src/config.ts:102; plugins/auth/src/server.ts:119-121・367・398・529・591"
     },
     "S-028": {
       "n": "env:AUTH_BROKER_UPSTREAM",
@@ -48918,49 +48874,49 @@
       "w": "GET /authorize（A-436 入口 1）は client_id が値と違うと 400、POST /verify（A-437 入口 2）はリンクに封じた clientId が今の値と違うと 400、POST /token（A-433）は Basic の id が違うと 401 invalid_client、code の clientId が違うと 400 invalid_grant",
       "b": "値の client: ○ → 値と違う client: 400・401",
       "s": "確か",
-      "e": "plugins/auth/src/server.ts:85-88・285-292・520-527・553-559・572-578"
+      "e": "plugins/auth/src/server.ts:84-87・285-292・520-527・553-559・572-578"
     },
     "S-030": {
       "n": "env:AUTH_CLIENT_SECRET",
       "w": "POST /token（A-433）は Basic の secret が値と違うと 401 invalid_client",
       "b": "値の secret を持つ client: ○ → 違う secret: 401",
       "s": "確か",
-      "e": "plugins/auth/src/server.ts:553-559"
+      "e": "plugins/auth/src/server.ts:548-554"
     },
     "S-032": {
       "n": "env:AUTH_EMAIL_FROM",
       "w": "空なら auth の IdP はメールを送れない（どちらの transport でも要る）。メールもパスワード（AUTH_PASSWORD_USERS）も無いと GET・POST /authorize（A-436）は 503、パスワード無しでメールのサインインを送ると POST /authorize は 503。core の招待のメールも送らない",
       "b": "サインインの頁（IdP）: ○ → 503（誰も不可）",
       "s": "確か",
-      "e": "src/config.ts:662; plugins/auth/src/config.ts:171-175; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:191-205・323・433・456; src/wiring.ts:3282-3284"
+      "e": "src/config.ts:662; plugins/auth/src/config.ts:171-183; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:186-200・323・433・456; src/wiring.ts:3270-3272"
     },
     "S-033": {
       "n": "env:AUTH_EMAIL_TRANSPORT",
       "w": "smtp なら SMTP_HOST・SMTP_USERNAME・SMTP_PASSWORD、それ以外（既定は resend）なら RESEND_API_KEY が要る。要る値が欠けると auth の IdP はメールを送れない。メールもパスワード（AUTH_PASSWORD_USERS）も無いと GET・POST /authorize（A-436）は 503、パスワード無しでメールのサインインを送ると POST /authorize は 503",
       "b": "サインインの頁（IdP）: ○ → 503（誰も不可）",
       "s": "確か",
-      "e": "plugins/auth/src/config.ts:91; plugins/auth/src/config.ts:171-175; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:191-205・323・433・456"
+      "e": "plugins/auth/src/config.ts:91; plugins/auth/src/config.ts:171-183; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:186-200・323・433・456"
     },
     "S-040": {
       "n": "env:AUTH_PASSWORD_USERS",
       "w": "空のとき passwordSubmit は passwordUnavailable を返す（パスワードの欄も出ない）。載った email と hash だけ照合。メールも送れないと GET /authorize（A-436 入口 1）も 503",
       "b": "誰もパスワードで入れない → 載った人だけパスワードで入場 可（その後 email-allowed の判定も要る）",
       "s": "確か",
-      "e": "plugins/auth/src/server.ts:334,366; plugins/auth/src/config.ts:168; plugins/auth/src/server.ts:323"
+      "e": "plugins/auth/src/server.ts:329,366; plugins/auth/src/config.ts:168; plugins/auth/src/server.ts:318"
     },
     "S-041": {
       "n": "env:AUTH_REDIRECT_URI",
       "w": "GET /authorize（A-436 入口 1）は redirect_uri が値と違うと 400、POST /verify（A-437 入口 2）はリンクに封じた redirectUri が今の値と違うと 400、POST /token（A-433）は redirect_uri が違うと 400 invalid_grant",
       "b": "値の戻り先: ○ → 違う戻り先: 400",
       "s": "確か",
-      "e": "plugins/auth/src/server.ts:85-88・285-292・520-527・553-559・572-578"
+      "e": "plugins/auth/src/server.ts:84-87・285-292・520-527・553-559・572-578"
     },
     "S-053": {
       "n": "env:AWS_DEPLOY_APPS_DOMAIN",
       "w": "未設定（かつ DEPLOY_APPS_DOMAIN も無い）なら、core は公開アプリの子 host（A-440）を 503 app gateway is not configured で断り、POST /v1/deployments/:id/share で公開にする操作は 409 public_links_unavailable",
       "b": "誰も不可（503・409） → 道の条件どおり",
       "s": "確か",
-      "e": "src/deploy/deploy-settings.ts:251・334-336; src/wiring.ts:1857・3307; src/api/routes/apps.ts:831-840; src/deploy/deploy-service.ts:607-611"
+      "e": "src/deploy/deploy-settings.ts:251・334-336; src/wiring.ts:1856・3307; src/api/routes/apps.ts:831-840; src/deploy/deploy-service.ts:607-611"
     },
     "S-058": {
       "n": "env:AWS_DEPLOY_EGRESS_CONNECTORS",
@@ -48974,7 +48930,7 @@
       "w": "未設定なら、core は公開アプリの子 host（A-440）を 503 app gateway is not configured で断り、POST /v1/deployments/:id/share で公開にする操作は 409 public_links_unavailable",
       "b": "誰も不可（503・409） → 道の条件どおり",
       "s": "確か",
-      "e": "src/deploy/deploy-settings.ts:252; src/wiring.ts:1857・3309; src/api/routes/apps.ts:831-840; src/deploy/deploy-service.ts:607-611"
+      "e": "src/deploy/deploy-settings.ts:252; src/wiring.ts:1856・3309; src/api/routes/apps.ts:831-840; src/deploy/deploy-service.ts:607-611"
     },
     "S-063": {
       "n": "env:AWS_DEPLOY_INGRESS_CONNECTORS",
@@ -49002,14 +48958,14 @@
       "w": "未設定なら POST /v1/deployment/live-session（A-099）は 503。設定すると（BACKGROUND_WORK_ENABLED も要る）DEPLOYMENT_CONTROL_SECRET の bearer を持つ者だけ通す",
       "b": "誰も不可（503） → 配備の制御の bearer を持つ者だけ ○",
       "s": "確か",
-      "e": "src/wiring.ts:3230-3238; src/api/routes/deployment-live-smoke.ts:11-30"
+      "e": "src/wiring.ts:3218-3226; src/api/routes/deployment-live-smoke.ts:11-30"
     },
     "S-095": {
       "n": "env:BACKGROUND_WORK_ENABLED",
-      "w": "この instance で裏の掃除・cron・loop の走りを始めるか。off なら POST /v1/deployment/live-session（A-099）は 503、POST /v1/suggested-activities と /v1/suggested-activities/dismiss（A-325・A-326）は 404（A-099 はこの旗と BACKGROUND_DEPLOYMENT_ID が揃うときだけ通り、DEPLOYMENT_CONTROL_SECRET の bearer を見る、src/wiring.ts:3196・3229-3237、src/api/routes/deployment-live-smoke.ts:11-30、src/api/routes/suggested-activities.ts:21・57）",
+      "w": "この instance で裏の掃除・cron・loop の走りを始めるか。off なら POST /v1/deployment/live-session（A-099）は 503、POST /v1/suggested-activities と /v1/suggested-activities/dismiss（A-325・A-326）は 404（A-099 はこの旗と BACKGROUND_DEPLOYMENT_ID が揃うときだけ通り、DEPLOYMENT_CONTROL_SECRET の bearer を見る、src/wiring.ts:3184・3229-3237、src/api/routes/deployment-live-smoke.ts:11-30、src/api/routes/suggested-activities.ts:21・57）",
       "b": "off なら A-099 が 503、A-325・A-326 が 404",
       "s": "確か",
-      "e": "src/wiring.ts:2821, 3057-3058; src/api/routes/deployment-live-smoke.ts:11-30"
+      "e": "src/wiring.ts:2809, 3057-3058; src/api/routes/deployment-live-smoke.ts:11-30"
     },
     "S-101": {
       "n": "env:CAPABILITY_SECRET",
@@ -49030,14 +48986,14 @@
       "w": "BACKGROUND_DEPLOYMENT_ID と BACKGROUND_WORK_ENABLED が揃うときだけ効く（揃わなければこの値に関わらず A-099 は 503）。揃っていて、この値が未設定（または短い・bearer に使えない形・CORE_SIGNING_SECRET と同じ）なら POST /v1/deployment/live-session（A-099）は 503。設定すると Authorization: Bearer がその値と一致したときだけ通し、違えば 401",
       "b": "誰も不可（503） → この値の bearer を持つ者だけ ○",
       "s": "確か",
-      "e": "src/wiring.ts:3230-3238; src/api/routes/deployment-live-smoke.ts:11-30"
+      "e": "src/wiring.ts:3218-3226; src/api/routes/deployment-live-smoke.ts:11-30"
     },
     "S-129": {
       "n": "env:DEPLOY_APPS_DOMAIN",
       "w": "未設定（かつ PORTAL_APPS_DOMAIN・AWS_DEPLOY_APPS_DOMAIN も無く、DEPLOY_PROVIDER が porter なら PORTER_DEPLOY_APPS_DOMAIN も無い）なら、公開アプリの子 host（A-440）は portal が振り分けず道が無い。core の中継と公開の判定は、この値か AWS_DEPLOY_APPS_DOMAIN だけを見る（porter の domain は front door が portal に渡すだけで、core には入らない）。どちらも無いと core は子 host を中継せず（503）、POST /v1/deployments/:id/share で公開にする操作は 409 public_links_unavailable",
       "b": "道が無い・公開にできない → 道の条件どおり",
       "s": "確か",
-      "e": "plugins/portal/src/index.ts:94・1095-1105; src/deploy/deploy-settings.ts:199-222・296-298・332-337; src/web/front-door.ts:22; src/wiring.ts:1857・3307; src/api/routes/apps.ts:831-840; src/deploy/deploy-service.ts:607-611"
+      "e": "plugins/portal/src/index.ts:94・1095-1105; src/deploy/deploy-settings.ts:199-222・296-298・332-337; src/web/front-door.ts:22; src/wiring.ts:1856・3307; src/api/routes/apps.ts:831-840; src/deploy/deploy-service.ts:607-611"
     },
     "S-132": {
       "n": "env:DEPLOY_APPS_RESERVED_NAMES",
@@ -49065,7 +49021,7 @@
       "w": "載った host への通信に運用者の token を足す。道を絞るのでなく資格を足す",
       "b": "その host への作業場の通信: 資格なし → 運用者の資格つきで ○",
       "s": "見込み",
-      "e": "src/wiring.ts:1321（withOperatorTokenFallback）"
+      "e": "src/wiring.ts:1322（withOperatorTokenFallback）"
     },
     "S-165": {
       "n": "env:EGRESS_TOKENLESS",
@@ -49079,35 +49035,35 @@
       "w": "GMAIL_PUBSUB_TOPIC・GMAIL_PUBSUB_AUDIENCE・GMAIL_PUBSUB_SERVICE_ACCOUNT の 3 つが揃わないと、POST /v1/loop-ingress/gmail（A-152）は 401、POST /v1/loops/:id/ingestion で kind: gmail を足す呼び（A-160）と PATCH /v1/loops/:id/ingestion/:sourceId で gmail の受け口を有効に戻す呼び（A-162）は 400（setup_failed）。gmail 以外の受け口は変わらない",
       "b": "gmail の受け口は誰も不可（401・400） → 道の条件どおり",
       "s": "確か",
-      "e": "src/config.ts:727-733; src/wiring.ts:2702-2704; src/loops/ingress.ts:320-323・342-343・363-368; src/api/routes/loop-ingress.ts:81・93-94"
+      "e": "src/config.ts:727-733; src/wiring.ts:2690-2692; src/loops/ingress.ts:320-323・342-343・363-368; src/api/routes/loop-ingress.ts:81・93-94"
     },
     "S-187": {
       "n": "env:GMAIL_PUBSUB_SERVICE_ACCOUNT",
       "w": "GMAIL_PUBSUB_TOPIC・GMAIL_PUBSUB_AUDIENCE・GMAIL_PUBSUB_SERVICE_ACCOUNT の 3 つが揃わないと、POST /v1/loop-ingress/gmail（A-152）は 401、POST /v1/loops/:id/ingestion で kind: gmail を足す呼び（A-160）と PATCH /v1/loops/:id/ingestion/:sourceId で gmail の受け口を有効に戻す呼び（A-162）は 400（setup_failed）。gmail 以外の受け口は変わらない",
       "b": "gmail の受け口は誰も不可（401・400） → 道の条件どおり",
       "s": "確か",
-      "e": "src/config.ts:727-733; src/wiring.ts:2702-2704; src/loops/ingress.ts:320-323・342-343・363-368; src/api/routes/loop-ingress.ts:81・93-94"
+      "e": "src/config.ts:727-733; src/wiring.ts:2690-2692; src/loops/ingress.ts:320-323・342-343・363-368; src/api/routes/loop-ingress.ts:81・93-94"
     },
     "S-188": {
       "n": "env:GMAIL_PUBSUB_TOPIC",
       "w": "GMAIL_PUBSUB_TOPIC・GMAIL_PUBSUB_AUDIENCE・GMAIL_PUBSUB_SERVICE_ACCOUNT の 3 つが揃わないと、POST /v1/loop-ingress/gmail（A-152）は 401、POST /v1/loops/:id/ingestion で kind: gmail を足す呼び（A-160）と PATCH /v1/loops/:id/ingestion/:sourceId で gmail の受け口を有効に戻す呼び（A-162）は 400（setup_failed）。gmail 以外の受け口は変わらない",
       "b": "gmail の受け口は誰も不可（401・400） → 道の条件どおり",
       "s": "確か",
-      "e": "src/config.ts:727-733; src/wiring.ts:2702-2704; src/loops/ingress.ts:320-323・342-343・363-368; src/api/routes/loop-ingress.ts:81・93-94"
+      "e": "src/config.ts:727-733; src/wiring.ts:2690-2692; src/loops/ingress.ts:320-323・342-343・363-368; src/api/routes/loop-ingress.ts:81・93-94"
     },
     "S-190": {
       "n": "env:GOOGLE_WORKSPACE_DOMAIN",
       "w": "company の Google 接続で、別の workspace の account を断る",
       "b": "別の workspace の Google account: 接続 ○ → 不可",
       "s": "確か",
-      "e": "src/connectors/oauth.ts:208-219,739,838"
+      "e": "src/connectors/oauth.ts:207-218,739,838"
     },
     "S-192": {
       "n": "env:HARNESS_SECURITY_POSTURE",
       "w": "strict のとき AI の道具が毎回承認になり、capability で来た非 GET の制御の道（auth が either で allowedInStrict の無い道）は 403。POST /v1/browser-model/chat/completions（A-025）と /v1/sandbox-model/*（A に無い道）も 403。auto は私的な network への外向きを断る",
       "b": "strict でない: 判定どおり ○ → strict: capability の書き込みは誰も不可（403）・AI の道具は毎回承認",
       "s": "確か",
-      "e": "src/api/server.ts:175-184; src/api/routes/browser-model.ts:32-33; src/api/routes/sandbox-model.ts:35-41・127-133; src/core/orchestrator.ts:2993; src/security/security-posture.ts:18-20"
+      "e": "src/api/server.ts:175-184; src/api/routes/browser-model.ts:32-33; src/api/routes/sandbox-model.ts:35-41・127-133; src/core/orchestrator.ts:2991; src/security/security-posture.ts:18-20"
     },
     "S-193": {
       "n": "env:HARNESS_SHARING_POSTURE",
@@ -49121,42 +49077,42 @@
       "w": "IDP_INVITE_URL・IDP_INVITE_CLIENT_ID・IDP_INVITE_CLIENT_SECRET の 3 つが揃うと、DELETE /v1/admin/external-users/:email（A-113）は、失効から 24 時間たって記録を消す（forget）段でだけ、消す前に IdP の利用者を凍結し、凍結に失敗すれば 502 idp_disable_failed、相手が IdP の管理者なら 409 idp_protected。1 つでも欠けると凍結を飛ばして消す",
       "b": "管: 外部の利用者を消す ○ → IdP で凍結できないと 502、IdP の管理者なら 409（3 つ揃い、forget の段のとき）",
       "s": "確か",
-      "e": "src/config.ts:663-670; src/wiring.ts:3285-3293; src/api/routes/admin/users.ts:29・304-320"
+      "e": "src/config.ts:663-670; src/wiring.ts:3273-3281; src/api/routes/admin/users.ts:29・304-320"
     },
     "S-199": {
       "n": "env:IDP_INVITE_CLIENT_SECRET",
       "w": "IDP_INVITE_URL・IDP_INVITE_CLIENT_ID・IDP_INVITE_CLIENT_SECRET の 3 つが揃うと、DELETE /v1/admin/external-users/:email（A-113）は、失効から 24 時間たって記録を消す（forget）段でだけ、消す前に IdP の利用者を凍結し、凍結に失敗すれば 502 idp_disable_failed、相手が IdP の管理者なら 409 idp_protected。1 つでも欠けると凍結を飛ばして消す",
       "b": "管: 外部の利用者を消す ○ → IdP で凍結できないと 502、IdP の管理者なら 409（3 つ揃い、forget の段のとき）",
       "s": "確か",
-      "e": "src/config.ts:663-670; src/wiring.ts:3285-3293; src/api/routes/admin/users.ts:29・304-320"
+      "e": "src/config.ts:663-670; src/wiring.ts:3273-3281; src/api/routes/admin/users.ts:29・304-320"
     },
     "S-200": {
       "n": "env:IDP_INVITE_URL",
       "w": "IDP_INVITE_URL・IDP_INVITE_CLIENT_ID・IDP_INVITE_CLIENT_SECRET の 3 つが揃うと、DELETE /v1/admin/external-users/:email（A-113）は、失効から 24 時間たって記録を消す（forget）段でだけ、消す前に IdP の利用者を凍結し、凍結に失敗すれば 502 idp_disable_failed、相手が IdP の管理者なら 409 idp_protected。1 つでも欠けると凍結を飛ばして消す",
       "b": "管: 外部の利用者を消す ○ → IdP で凍結できないと 502、IdP の管理者なら 409（3 つ揃い、forget の段のとき）",
       "s": "確か",
-      "e": "src/config.ts:663-670; src/wiring.ts:3285-3293; src/api/routes/admin/users.ts:29・304-320"
+      "e": "src/config.ts:663-670; src/wiring.ts:3273-3281; src/api/routes/admin/users.ts:29・304-320"
     },
     "S-220": {
       "n": "env:MEMORY_CAPTURE",
       "w": "off なら回の capability に memory.write が付かず、POST・PATCH・DELETE /v1/memory/facts（A-182・A-183・A-184）は 403（memory capture is not enabled for this conversation）。MEMORY_RECALL も off なら GET /v1/memory/self（A-187 入口 2）も 403。外部の会話と skipMemory の回は値によらず記憶を使わない",
       "b": "AI（頼まれた回）: 記憶を書く・直す・消す ○ → 403（off のとき）",
       "s": "確か",
-      "e": "src/memory/policy.ts:11; src/resolution/turn-context.ts:55-61; src/core/orchestrator.ts:1121; src/api/routes/surface.ts:847-849・866-874"
+      "e": "src/memory/policy.ts:11; src/resolution/turn-context.ts:55-61; src/core/orchestrator.ts:1119; src/api/routes/surface.ts:847-849・866-874"
     },
     "S-224": {
       "n": "env:MEMORY_RECALL",
       "w": "off なら回の capability の memory.read が空になり、POST /v1/memory/search（A-186）は 403（scope 無しは memory recall is not enabled for this conversation、scope ありは notebook is not readable here）。writable なら自分の書ける scope 以外を指すと 403。MEMORY_CAPTURE も off なら GET /v1/memory/self（A-187 入口 2）も 403。外部の会話と skipMemory の回は値によらず記憶を使わない",
       "b": "AI（頼まれた回）: 記憶を探す ○ → 403（off のとき）",
       "s": "確か",
-      "e": "src/memory/policy.ts:11・26; src/resolution/turn-context.ts:49-53; src/core/orchestrator.ts:1121・1877-1879・1899; src/api/routes/surface.ts:816-820・847-849"
+      "e": "src/memory/policy.ts:11・26; src/resolution/turn-context.ts:49-53; src/core/orchestrator.ts:1119・1877-1879・1899; src/api/routes/surface.ts:816-820・847-849"
     },
     "S-249": {
       "n": "env:NODE_ENV",
       "w": "production のとき、REQUIRE_SIGNED_PORTAL_IDENTITY が off でも、capability の無い呼び出しに署名した portal の名乗りを求める（名乗り無しは 401、本人と違うと 403）。/d/ の中継（A-221 入口 2）も名乗りが無いか本人と違うと 403。絞る道は S-356 と同じ。表の印はこの production の構えで判定している（凡例の gate の欄）",
       "b": "production でない: 仕組み（署名した面）が好きな actor を名乗って ○ → production: portal の名乗りの本人の分だけ ○、名乗り無しは 401・別人は 403",
       "s": "確か",
-      "e": "src/config.ts:591; src/wiring.ts:3228; src/api/server.ts:216-229・438; src/api/routes/apps.ts:118-124"
+      "e": "src/config.ts:591; src/wiring.ts:3216; src/api/server.ts:216-229・438; src/api/routes/apps.ts:118-124"
     },
     "S-253": {
       "n": "env:OIDC_ALLOWED_EMAILS",
@@ -49275,28 +49231,28 @@
       "w": "PUBLIC_WEB_URL が無いときの代わりの URL（この値も無ければ AGENT_API_URL）。3 つとも無く redirectUri も渡されないと、POST /v1/connectors/oauth/consent/mint（A-046）は 400。3 つとも無いと PUT /v1/admin/mcp-servers/:id（A-180）は OAuth の戻り先が作れず動的登録を飛ばし、client id の無い OAuth の相手で 400",
       "b": "連携の同意のリンクを作る・MCP の相手を置き換える ○ → 400（誰も不可）",
       "s": "確か",
-      "e": "src/config.ts:480-481; src/wiring.ts:3276; src/api/routes/connectors.ts:315・326-333; src/api/routes/admin/mcp-servers.ts:231-242"
+      "e": "src/config.ts:480-481; src/wiring.ts:3264; src/api/routes/connectors.ts:292・326-333; src/api/routes/admin/mcp-servers.ts:231-242"
     },
     "S-327": {
       "n": "env:PUBLIC_WEB_URL",
       "w": "未設定（または絶対の URL でない）なら、portal_session の cookie で来る browser の道（browser: true・embed・self の 249 本。GET・PATCH・DELETE /v1/crons/:id は match で 1 本に数える）はすべて 503（browser sign-in is not configured）。署名で来ても POST /v1/connectors/oauth/:provider/start（A-513）は 401、POST /v1/auth/invitations/redeem（A-015）と POST /v1/admin/users/invite（A-361）は 503、POST /v1/composio/slack/authorize（A-032）は 400 invalid_return_url（署名の呼びは browser の session を使わない。route.ts:70-77）、PUT /v1/admin/mcp-servers/:id（A-180）は PUBLIC_API_URL・AGENT_API_URL も無いと client id の無い OAuth の相手で 400。portal は Origin を既定の http://localhost:8097 と比べるので、portal の GET 以外の道（POST /auth/logout、/idp の POST（AUTH_BROKER_UPSTREAM があるときだけ A-436#2・A-437#2 へ中継する道になる。無ければ中継しない）、/auth/impersonate と /auth/impersonate/stop、POST /drop/:id、/auth/desktop の POST、/auth/desktop/redeem の POST（Origin か sec-fetch-site が付き、同じ origin と認められないときだけ。sec-fetch-site: same-origin で Origin の無い呼びは通す。どちらも付けない呼び元は通る。index.ts:1520）、POST /auth/invite、POST /auth/admin-login）と、portal が core へ中継する GET・HEAD 以外の呼びは 403。名に credential を含む A の file の道 2 本は絞る入口に挙げていない。POST /v1/connectors/oauth/consent/mint（A-046）は、この値も PUBLIC_API_URL も AGENT_API_URL も無く redirectUri も渡されないと 400",
       "b": "道の条件どおり → 誰も不可（browser の道と A-015・A-361 は 503、A-513 は 401、A-032・A-046・A-180 は 400、portal の GET 以外の道は 403）",
       "s": "確か",
-      "e": "src/wiring.ts:3277; src/api/browser-session.ts:217-224・242-245; src/api/server.ts:126・191-196; src/api/routes/route.ts:70-77; src/api/routes/connectors.ts:397-399; src/api/routes/auth-broker.ts:171-174; src/api/routes/admin/users.ts:125-128; src/config.ts:480-481; src/api/routes/connectors.ts:315・326-333; src/api/routes/composio-authorize.ts:139-142; src/api/routes/admin/mcp-servers.ts:231-242; plugins/portal/src/index.ts:90・452・1168・1227・1258・1292・1398・1471・1520・1565・1629・1693; plugins/chassis/src/http.ts:125-139"
+      "e": "src/wiring.ts:3265; src/api/browser-session.ts:217-224・242-245; src/api/server.ts:126・191-196; src/api/routes/route.ts:70-77; src/api/routes/connectors.ts:374-376; src/api/routes/auth-broker.ts:171-174; src/api/routes/admin/users.ts:125-128; src/config.ts:480-481; src/api/routes/connectors.ts:292・326-333; src/api/routes/composio-authorize.ts:139-142; src/api/routes/admin/mcp-servers.ts:231-242; plugins/portal/src/index.ts:90・452・1168・1227・1258・1292・1398・1471・1520・1565・1629・1693; plugins/chassis/src/http.ts:125-139"
     },
     "S-639": {
       "n": "env:PARTNER_CHAT_SECRET",
       "w": "PARTNER_CHAT_URL と揃わないと POST /v1/surfaces/partner-chat/events（A-522）は 404（片方だけなら起動で落ちる）。揃うと、この秘密の HMAC の署名が合う呼びだけ通す",
       "b": "誰も不可（404） → この秘密で署名した相手先だけ ○",
       "s": "確か",
-      "e": "src/config.ts:575-576・714; src/wiring.ts:2521-2533・3154・3316; src/api/routes/generic-chat-events.ts:5-10"
+      "e": "src/config.ts:575-576・714; src/wiring.ts:2509-2521・3154・3316; src/api/routes/generic-chat-events.ts:5-10"
     },
     "S-640": {
       "n": "env:PARTNER_CHAT_URL",
       "w": "PARTNER_CHAT_SECRET と揃わないと POST /v1/surfaces/partner-chat/events（A-522）は 404（片方だけなら起動で落ちる）。揃うと、PARTNER_CHAT_SECRET の HMAC の署名が合う呼びだけ通す",
       "b": "誰も不可（404） → PARTNER_CHAT_SECRET で署名した相手先だけ ○",
       "s": "確か",
-      "e": "src/config.ts:575-576・714; src/wiring.ts:2521-2533・3154・3316; src/api/routes/generic-chat-events.ts:5-10"
+      "e": "src/config.ts:575-576・714; src/wiring.ts:2509-2521・3154・3316; src/api/routes/generic-chat-events.ts:5-10"
     },
     "S-341": {
       "n": "env:QM_SLACK_SERVICE_URL",
@@ -49317,14 +49273,14 @@
       "w": "auth の IdP は AUTH_EMAIL_TRANSPORT が resend（既定）のとき、この値と AUTH_EMAIL_FROM が揃わないとメールを送れない。メールもパスワード（AUTH_PASSWORD_USERS）も無いと GET・POST /authorize（A-436）は 503、パスワード無しでメールのサインインを送ると POST /authorize は 503。core の招待のメールは送らず problem を返すだけ（道は通す）",
       "b": "サインインの頁（IdP）: ○ → 503（誰も不可）",
       "s": "確か",
-      "e": "plugins/auth/src/config.ts:111; plugins/auth/src/config.ts:171-175; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:191-205・323・433・456; src/wiring.ts:3282-3284"
+      "e": "plugins/auth/src/config.ts:111; plugins/auth/src/config.ts:171-183; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:186-200・323・433・456; src/wiring.ts:3270-3272"
     },
     "S-360": {
       "n": "env:S3_BUCKET",
       "w": "未設定（または SNAPSHOT_STORE が s3 でない）なら、直のアップロードの道（A-114〜A-120）は 501 not_configured",
       "b": "道の条件どおり → 誰も不可（501）",
       "s": "確か",
-      "e": "src/wiring.ts:781-790・3178・3331; src/api/routes/file-uploads.ts:33-38・53-57"
+      "e": "src/wiring.ts:782-791・3178・3331; src/api/routes/file-uploads.ts:33-38・53-57"
     },
     "S-392": {
       "n": "env:SLACK_ALLOW_FROM",
@@ -49345,21 +49301,21 @@
       "w": "admin の画面で入れた Slack の導入（bot token）が無く、この値が空か、値があっても Slack の設定が立たない（DEV_INSTANCE_NO_SLACK=1、socket の構えで SLACK_APP_TOKEN が無い、http の構えで SLACK_SIGNING_SECRET が無い）なら、GET /v1/admin/slack-emoji（A-295）は取り込み済みの絵文字が無いとき 404 not_configured、POST /v1/composio/slack/complete（A-031）は workspace の team id が引けず 409 workspace_unavailable、POST /v1/composio/slack/reply（A-033）は Composio の Slack の link も無いとき 409 slack_link_required（Slack の OAuth の client も Composio の鍵も無ければ 403 composio_unavailable）。同じく admin の導入が無くこの値が空なら、SLACK_EVENTS_MODE=http で口があっても Slack の受け口が立たず、POST /slack/events（A-302）は 503 slack_events_unavailable",
       "b": "管: 絵文字の一覧 ○ → 404（取り込み済みが無いとき）。本人（持）: 自分の Slack をつなぐ ○ → 409、Slack へ返す ○ → 409（Composio の Slack の link も無いとき）。Slack の出来事の受け口: ○ → 503",
       "s": "確か",
-      "e": "src/start.ts:59; src/wiring.ts:3269; src/api/routes/admin/slack-installation.ts:133-140; src/api/routes/composio.ts:632-650; src/slack/config.ts:69-73; src/start.ts:32・128-142; src/api/routes/slack-events.ts:55-56; src/api/routes/slack-native.ts:40-49; src/api/routes/slack-reply.ts:106-122"
+      "e": "src/start.ts:59; src/wiring.ts:3257; src/api/routes/admin/slack-installation.ts:133-140; src/api/routes/composio.ts:632-650; src/slack/config.ts:69-73; src/start.ts:32・128-142; src/api/routes/slack-events.ts:55-56; src/api/routes/slack-native.ts:40-49; src/api/routes/slack-reply.ts:106-122"
     },
     "S-402": {
       "n": "env:SLACK_EVENTS_MODE",
       "w": "http でないと POST /slack/events（A-302）は 404。http で SLACK_EVENTS_PORT があるとき、その口の受け手へ中継する",
       "b": "誰も不可（404） → Slack の署名が合う呼びだけ ○",
       "s": "確か",
-      "e": "src/config.ts:573-574; src/wiring.ts:3268; src/api/routes/slack-events.ts:17-30"
+      "e": "src/config.ts:573-574; src/wiring.ts:3256; src/api/routes/slack-events.ts:17-30"
     },
     "S-403": {
       "n": "env:SLACK_EVENTS_PORT",
       "w": "未設定（または SLACK_EVENTS_MODE が http でない）なら POST /slack/events（A-302）は 404。設定するとその口の受け手へ中継する",
       "b": "誰も不可（404） → Slack の署名が合う呼びだけ ○",
       "s": "確か",
-      "e": "src/config.ts:573-574; src/wiring.ts:3268; src/api/routes/slack-events.ts:17-30"
+      "e": "src/config.ts:573-574; src/wiring.ts:3256; src/api/routes/slack-events.ts:17-30"
     },
     "S-404": {
       "n": "env:SLACK_EXTERNAL_ACCESS",
@@ -49387,28 +49343,28 @@
       "w": "AUTH_EMAIL_TRANSPORT が smtp のとき空なら、auth の IdP はメールを送れない。メールもパスワード（AUTH_PASSWORD_USERS）も無いと GET・POST /authorize（A-436）は 503、パスワード無しでメールのサインインを送ると POST /authorize は 503",
       "b": "サインインの頁（IdP）: ○ → 503（誰も不可）",
       "s": "確か",
-      "e": "plugins/auth/src/config.ts:113; plugins/auth/src/config.ts:171-175; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:191-205・323・433・456"
+      "e": "plugins/auth/src/config.ts:113; plugins/auth/src/config.ts:171-183; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:186-200・323・433・456"
     },
     "S-426": {
       "n": "env:SMTP_PASSWORD",
       "w": "AUTH_EMAIL_TRANSPORT が smtp のとき空なら、auth の IdP はメールを送れない。メールもパスワード（AUTH_PASSWORD_USERS）も無いと GET・POST /authorize（A-436）は 503、パスワード無しでメールのサインインを送ると POST /authorize は 503",
       "b": "サインインの頁（IdP）: ○ → 503（誰も不可）",
       "s": "確か",
-      "e": "plugins/auth/src/config.ts:116; plugins/auth/src/config.ts:171-175; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:191-205・323・433・456"
+      "e": "plugins/auth/src/config.ts:116; plugins/auth/src/config.ts:171-183; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:186-200・323・433・456"
     },
     "S-429": {
       "n": "env:SMTP_USERNAME",
       "w": "AUTH_EMAIL_TRANSPORT が smtp のとき空なら、auth の IdP はメールを送れない。メールもパスワード（AUTH_PASSWORD_USERS）も無いと GET・POST /authorize（A-436）は 503、パスワード無しでメールのサインインを送ると POST /authorize は 503",
       "b": "サインインの頁（IdP）: ○ → 503（誰も不可）",
       "s": "確か",
-      "e": "plugins/auth/src/config.ts:115; plugins/auth/src/config.ts:171-175; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:191-205・323・433・456"
+      "e": "plugins/auth/src/config.ts:115; plugins/auth/src/config.ts:171-183; plugins/auth/src/email.ts:35-37; plugins/auth/src/server.ts:186-200・323・433・456"
     },
     "S-430": {
       "n": "env:SNAPSHOT_STORE",
       "w": "s3 でない（または S3_BUCKET が無い）と、直のアップロードの道（GET /v1/files/upload-client、/v1/files/uploads の一覧・追加・取得・削除・部品・完了。A-114〜A-120）は 501 not_configured",
       "b": "道の条件どおり → 誰も不可（501）",
       "s": "確か",
-      "e": "src/wiring.ts:781-790・3178・3331; src/api/routes/file-uploads.ts:33-38・53-57"
+      "e": "src/wiring.ts:782-791・3178・3331; src/api/routes/file-uploads.ts:33-38・53-57"
     },
     "S-431": {
       "n": "env:SPEND_EXPORT_TOKEN",
@@ -49422,7 +49378,7 @@
       "w": "false なら POST /v1/suggested-activities と POST /v1/suggested-activities/dismiss（A-325・A-326）は 404（BACKGROUND_WORK_ENABLED も要る）。GET /v1/suggested-activities（A-324）は通したまま enabled: false を返す",
       "b": "本人（持）: ○ → 誰も不可（404）",
       "s": "確か",
-      "e": "src/wiring.ts:3196・3349; src/api/routes/suggested-activities.ts:12・21・57; src/config.ts:586"
+      "e": "src/wiring.ts:3184・3349; src/api/routes/suggested-activities.ts:12・21・57; src/config.ts:586"
     },
     "S-447": {
       "n": "env:SUPERSERVE_EGRESS_ALLOW",
@@ -49443,7 +49399,7 @@
       "w": "false のとき swarm の service を作らず、道は 503（swarm service unavailable）",
       "b": "swarms の旗が on の人: 可 → false なら誰も不可（503）",
       "s": "確か",
-      "e": "src/wiring.ts:1590-1591; src/api/routes/swarms.ts:13"
+      "e": "src/wiring.ts:1589-1590; src/api/routes/swarms.ts:13"
     },
     "S-459": {
       "n": "env:TRUSTED_OIDC_ADMIN_ISSUER",
@@ -49471,28 +49427,28 @@
       "w": "頼んだ人の personal の範囲か組織で on のとき。off なら受信箱・ループ・取り込み元・送った会話・同期の cron・送ったメールの道 26 本が 403 feature_disabled（web-ui の /api/inbox・/api/loops は core の同じ道の別名）。/v1/web/me の permissions に inbox・loops が入らず、受信箱・予定表・ループの画面も出ない",
       "b": "誰も受信箱・loops を使えない（403 feature_disabled）→ on の人は 可（env の名簿 INBOX_USERS・LOOPS_USERS は無い）",
       "s": "確か",
-      "e": "src/api/routes/loops.ts:49-62; src/api/routes/inbox.ts:71,207; src/api/routes/loop-ingress.ts:17,30,95; src/api/routes/loop-items.ts:662,729,738; src/api/routes/loops.ts:727; src/api/routes/connectors.ts:646; src/api/routes/web-me.ts:37-44; src/api/browser-session.ts:153-178"
+      "e": "src/api/routes/loops.ts:49-62; src/api/routes/inbox.ts:71,207; src/api/routes/loop-ingress.ts:17,30,95; src/api/routes/loop-items.ts:662,729,738; src/api/routes/loops.ts:709; src/api/routes/connectors.ts:622; src/api/routes/web-me.ts:37-44; src/api/browser-session.ts:153-178"
     },
     "S-608": {
       "n": "feature-flag:loop_triage",
       "w": "loop の持ち主の personal の範囲で on のとき",
       "b": "振り分け（triage）の試し・有効化 断 → on なら 可（cron の発火でも振り分けが走る）",
       "s": "確か",
-      "e": "src/api/routes/loops.ts:344-345,469,541; src/loops/loop-fire.ts:634"
+      "e": "src/api/routes/loops.ts:357-358,469,541; src/loops/loop-fire.ts:634"
     },
     "S-609": {
       "n": "feature-flag:persistent_subagents",
       "w": "頼んだ人の personal の範囲で on のとき（responsive_spine でも同じ）、回に sessionSyscalls が付き道具が出る。sessions.* は web の回だけ",
       "b": "AI（頼まれた回）: subagents・sessions の道具 無し → on なら 可",
       "s": "確か",
-      "e": "src/core/orchestrator.ts:1210-1213; src/agent/agent-tools.ts:178; src/wiring.ts:2076"
+      "e": "src/core/orchestrator.ts:1208-1211; src/agent/agent-tools.ts:178; src/wiring.ts:2075"
     },
     "S-610": {
       "n": "feature-flag:responsive_spine",
       "w": "頼んだ人の personal の範囲で on のとき。委ねる回（requiresDelegation）では execute と background が一覧から外れる",
       "b": "AI（頼まれた回）: subagents 無し・execute 可 → on なら subagents 可・execute と background は 無し（委ねる回）",
       "s": "確か",
-      "e": "src/core/orchestrator.ts:568,1201,1204; src/agent/agent-tools.ts:177-178"
+      "e": "src/core/orchestrator.ts:566,1201,1204; src/agent/agent-tools.ts:177-178"
     },
     "S-611": {
       "n": "feature-flag:slack_loading_indicator",
@@ -49506,7 +49462,7 @@
       "w": "頼んだ人の personal の範囲で on のときだけ swarm を作れる・動かせる（authorize が false を返す）",
       "b": "旗 off の人: swarm を断 → on の人: 可（内部の人だけの会話で）",
       "s": "確か",
-      "e": "src/wiring.ts:1604-1611（enabled・authorize）; src/swarms/swarm-service.ts:277,459"
+      "e": "src/wiring.ts:1603-1610（enabled・authorize）; src/swarms/swarm-service.ts:277,459"
     },
     "S-613": {
       "n": "feature-flag:team_scopes",
@@ -49527,7 +49483,7 @@
       "w": "AWS の共有 ALB で plugin へ回す path-pattern を決める配備の契約。読むのは cli/ だけで、表の道の判定は変えない",
       "b": "表の道には変化なし（ALB の振り分けだけ）",
       "s": "見込み",
-      "e": "cli/src/backends/aws.ts:3740,3914"
+      "e": "cli/src/backends/aws.ts:3729,3914"
     },
     "S-529": {
       "n": "qm-config:plugins",
@@ -49541,7 +49497,7 @@
       "w": "false なら、その plugin に core の署名の秘密を渡さない（署名の要る core の道を呼べない）。絞るのは呼ぶ plugin で、表は道ごとで呼ぶ plugin を分けない",
       "b": "その plugin: core の source の道 ○ → 署名できず不可",
       "s": "見込み",
-      "e": "cli/src/secrets.ts:599; cli/src/config.ts:1029-1040"
+      "e": "cli/src/secrets.ts:599; cli/src/config.ts:991-1002"
     },
     "S-567": {
       "n": "qm-config:services",
@@ -54163,7 +54119,7 @@
       "opens": [],
       "ops": ["A-001"],
       "direct": null,
-      "file": "plugins/web-ui/src/admin/slack-activity.ts:88-93",
+      "file": "plugins/web-ui/src/admin/slack-activity.ts:90-95",
       "root": null
     },
     {
@@ -54180,7 +54136,7 @@
       "opens": [],
       "ops": ["A-001"],
       "direct": null,
-      "file": "plugins/web-ui/src/admin/slack-activity.ts:88-93",
+      "file": "plugins/web-ui/src/admin/slack-activity.ts:90-95",
       "root": null
     },
     {
@@ -54197,7 +54153,7 @@
       "opens": [],
       "ops": ["A-001"],
       "direct": null,
-      "file": "plugins/web-ui/src/admin/slack-activity.ts:88-93",
+      "file": "plugins/web-ui/src/admin/slack-activity.ts:90-95",
       "root": null
     },
     {
@@ -54214,7 +54170,7 @@
       "opens": [],
       "ops": ["A-003"],
       "direct": null,
-      "file": "plugins/web-ui/src/admin/slack-activity.ts:94-99",
+      "file": "plugins/web-ui/src/admin/slack-activity.ts:96-101",
       "root": null
     },
     {
@@ -54231,7 +54187,7 @@
       "opens": [],
       "ops": ["A-003"],
       "direct": null,
-      "file": "plugins/web-ui/src/admin/slack-activity.ts:94-99",
+      "file": "plugins/web-ui/src/admin/slack-activity.ts:96-101",
       "root": null
     },
     {
@@ -56573,11 +56529,6 @@
       "c": "④土台",
       "s": "確か"
     },
-    "S-023": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
     "S-024": {
       "c": "①入口",
       "s": "確か",
@@ -56617,11 +56568,6 @@
       "n": 1,
       "w": "POST /token（A-433）は Basic の secret が値と違うと 401 invalid_client"
     },
-    "S-031": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
     "S-032": {
       "c": "①入口",
       "s": "確か",
@@ -56647,21 +56593,6 @@
       "c": "④土台",
       "s": "確か"
     },
-    "S-037": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
-    "S-038": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
-    "S-039": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
     "S-040": {
       "c": "①入口",
       "s": "確か",
@@ -56673,36 +56604,6 @@
       "s": "確か",
       "n": 3,
       "w": "GET /authorize（A-436 入口 1）は redirect_uri が値と違うと 400、POST /verify（A-437 入口 2）はリンクに封じた redirectUri が今の値と違うと 400、POST /token（A-433）は redirect_uri が違うと 400 invalid_grant"
-    },
-    "S-042": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
-    "S-043": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
-    "S-044": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
-    "S-045": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
-    "S-046": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
-    },
-    "S-047": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "ログイン・session 発行"
     },
     "S-048": {
       "c": "④土台",
@@ -56925,7 +56826,7 @@
       "c": "①入口",
       "s": "確か",
       "n": 3,
-      "w": "この instance で裏の掃除・cron・loop の走りを始めるか。off なら POST /v1/deployment/live-session（A-099）は 503、POST /v1/suggested-activities と /v1/suggested-activities/dismiss（A-325・A-326）は 404（A-099 はこの旗と BACKGROUND_DEPLOYMENT_ID が揃うときだけ通り、DEPLOYMENT_CONTROL_SECRET の bearer を見る、src/wiring.ts:3196・3229-3237、src/api/routes/deployment-live-smoke.ts:11-30、src/api/routes/suggested-activities.ts:21・57）"
+      "w": "この instance で裏の掃除・cron・loop の走りを始めるか。off なら POST /v1/deployment/live-session（A-099）は 503、POST /v1/suggested-activities と /v1/suggested-activities/dismiss（A-325・A-326）は 404（A-099 はこの旗と BACKGROUND_DEPLOYMENT_ID が揃うときだけ通り、DEPLOYMENT_CONTROL_SECRET の bearer を見る、src/wiring.ts:3184・3229-3237、src/api/routes/deployment-live-smoke.ts:11-30、src/api/routes/suggested-activities.ts:21・57）"
     },
     "S-096": {
       "c": "④土台",
@@ -61286,7 +61187,7 @@
       "kind": "未分類",
       "default": "読み口の行に無し",
       "effect": "環境変数ではない。会社の Claude の購読の資格（CLAUDE_AUTH_CREDENTIAL が指すキーチェーンの資格）の中から読む鍵の名で、CLAUDE_CODE_OAUTH_TOKEN が無いときの代わり。process の env からは読まない（src/ plugins/ cli/ に他の読み口は無い）",
-      "reader": "src/wiring.ts:1419",
+      "reader": "src/wiring.ts:1418",
       "parent": null
     },
     {
@@ -61339,19 +61240,6 @@
       "default": "48081",
       "effect": "外への通信を許すか判定する係の待ち受けポート",
       "reader": "src/egress-authz-main.ts:206",
-      "parent": null
-    },
-    {
-      "id": "S-023",
-      "name": "env:AUTH_ACCESS_TTL_S",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "120（秒。正の数でなければ 120）",
-      "effect": "ログインの access token の有効秒数",
-      "reader": "plugins/auth/src/config.ts:123",
       "parent": null
     },
     {
@@ -61446,19 +61334,6 @@
       "parent": null
     },
     {
-      "id": "S-031",
-      "name": "env:AUTH_CODE_TTL_S",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "120（秒。正の数でなければ 120）",
-      "effect": "ログインの認可コードの有効秒数",
-      "reader": "plugins/auth/src/config.ts:122",
-      "parent": null
-    },
-    {
       "id": "S-032",
       "name": "env:AUTH_EMAIL_FROM",
       "place": "環境",
@@ -61524,45 +61399,6 @@
       "parent": null
     },
     {
-      "id": "S-037",
-      "name": "env:AUTH_LINK_TTL_S",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "900（秒。正の数でなければ 900）",
-      "effect": "メールのログインリンクの有効秒数",
-      "reader": "plugins/auth/src/config.ts:121",
-      "parent": null
-    },
-    {
-      "id": "S-038",
-      "name": "env:AUTH_PASSWORD_LIMIT_PER_EMAIL",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "10（正の数でなければ 10）",
-      "effect": "パスワードの試行をメールごとに何回まで許すか",
-      "reader": "plugins/auth/src/config.ts:105",
-      "parent": null
-    },
-    {
-      "id": "S-039",
-      "name": "env:AUTH_PASSWORD_LIMIT_PER_IP",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "30（正の数でなければ 30）",
-      "effect": "パスワードの試行を IP ごとに何回まで許すか",
-      "reader": "plugins/auth/src/config.ts:106",
-      "parent": null
-    },
-    {
       "id": "S-040",
       "name": "env:AUTH_PASSWORD_USERS",
       "place": "環境",
@@ -61586,84 +61422,6 @@
       "default": "\"\"",
       "effect": "外部の IdP から戻る先の URL",
       "reader": "plugins/auth/src/config.ts:98",
-      "parent": null
-    },
-    {
-      "id": "S-042",
-      "name": "env:AUTH_REQUEST_TTL_S",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "900（秒。正の数でなければ 900）",
-      "effect": "ログインの依頼の有効秒数",
-      "reader": "plugins/auth/src/config.ts:124",
-      "parent": null
-    },
-    {
-      "id": "S-043",
-      "name": "env:AUTH_SEND_LIMIT_PER_EMAIL",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "5（正の数でなければ 5）",
-      "effect": "ログインのメールをメールごとに何通まで送るか",
-      "reader": "plugins/auth/src/config.ts:126",
-      "parent": null
-    },
-    {
-      "id": "S-044",
-      "name": "env:AUTH_SEND_LIMIT_PER_IP",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "20（正の数でなければ 20）",
-      "effect": "ログインのメールを IP ごとに何通まで送るか",
-      "reader": "plugins/auth/src/config.ts:127",
-      "parent": null
-    },
-    {
-      "id": "S-045",
-      "name": "env:AUTH_SEND_WINDOW_S",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "900（秒。正の数でなければ 900）",
-      "effect": "送信の上限を数える時間の幅",
-      "reader": "plugins/auth/src/config.ts:125",
-      "parent": null
-    },
-    {
-      "id": "S-046",
-      "name": "env:AUTH_SESSION_ABSOLUTE_S",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "7776000（秒＝90 日。正の数でなければこの値）",
-      "effect": "ログインの session の最長の秒数",
-      "reader": "plugins/auth/src/config.ts:120",
-      "parent": null
-    },
-    {
-      "id": "S-047",
-      "name": "env:AUTH_SESSION_IDLE_S",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "2592000（秒＝30 日。正の数でなければこの値）",
-      "effect": "操作が無いとき session が切れるまでの秒数",
-      "reader": "plugins/auth/src/config.ts:119",
       "parent": null
     },
     {
@@ -62431,7 +62189,7 @@
       "kind": "connect",
       "default": "読み口の行に無し",
       "effect": "CLAUDE_AUTH_CREDENTIAL が指すキーチェーンの env 資格情報の中で、Claude の購読の token を探す鍵の名（無ければ ANTHROPIC_AUTH_TOKEN を使う）。プロセスの環境変数としては読まない",
-      "reader": "src/wiring.ts:1418",
+      "reader": "src/wiring.ts:1417",
       "parent": null
     },
     {
@@ -63328,7 +63086,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "GitHub Actions の中で動いているかの印",
-      "reader": "cli/src/backends/aws.ts:4197",
+      "reader": "cli/src/backends/aws.ts:4186",
       "parent": null
     },
     {
@@ -63354,7 +63112,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "GitHub Actions が渡す repository の名",
-      "reader": "cli/src/backends/aws.ts:3359",
+      "reader": "cli/src/backends/aws.ts:3348",
       "parent": null
     },
     {
@@ -63458,7 +63216,7 @@
       "kind": "behavior-of-external",
       "default": "読み口の行に無し",
       "effect": "Google でつなぐのを許す Workspace のドメイン",
-      "reader": "src/connectors/oauth.ts:739",
+      "reader": "src/connectors/oauth.ts:738",
       "parent": null
     },
     {
@@ -65096,7 +64854,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "AWS への配備で、DB の戻しの遅れを許す上限",
-      "reader": "cli/src/backends/aws.ts:2175",
+      "reader": "cli/src/backends/aws.ts:2164",
       "parent": null
     },
     {
@@ -65109,7 +64867,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "AWS への配備の lease を更新する間隔",
-      "reader": "cli/src/aws-lease.ts:67",
+      "reader": "cli/src/aws-lease.ts:69",
       "parent": null
     },
     {
@@ -65122,7 +64880,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "AWS への配備の後、動いているかを確かめる期限",
-      "reader": "cli/src/backends/aws.ts:1865",
+      "reader": "cli/src/backends/aws.ts:1854",
       "parent": null
     },
     {
@@ -65135,7 +64893,7 @@
       "kind": "infra",
       "default": "5_000",
       "effect": "AWS への配備の後、動いているかを確かめる間隔",
-      "reader": "cli/src/backends/aws.ts:1872",
+      "reader": "cli/src/backends/aws.ts:1861",
       "parent": null
     },
     {
@@ -65146,9 +64904,9 @@
       "who": "運用者",
       "entry": "無し（env を直して立て直す）",
       "kind": "infra",
-      "default": "読み口の行に無し",
+      "default": "1800000（ミリ秒。30 分）",
       "effect": "AWS への配備の入れ替えを待つ期限",
-      "reader": "cli/src/backends/aws.ts:1274",
+      "reader": "cli/src/backends/aws.ts:1263",
       "parent": null
     },
     {
@@ -65161,7 +64919,7 @@
       "kind": "infra",
       "default": "5_000",
       "effect": "AWS への配備の入れ替えを確かめる間隔",
-      "reader": "cli/src/backends/aws.ts:1273",
+      "reader": "cli/src/backends/aws.ts:1262",
       "parent": null
     },
     {
@@ -65213,7 +64971,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "配備の進み具合を書く file",
-      "reader": "cli/src/backends/aws.ts:2221",
+      "reader": "cli/src/backends/aws.ts:2210",
       "parent": null
     },
     {
@@ -65226,7 +64984,7 @@
       "kind": "infra",
       "default": "読み口の行に無し",
       "effect": "配備の進み具合を書くときの印",
-      "reader": "cli/src/backends/aws.ts:2222",
+      "reader": "cli/src/backends/aws.ts:2211",
       "parent": null
     },
     {
@@ -65278,7 +65036,7 @@
       "kind": "未分類",
       "default": "読み口の行に無し",
       "effect": "未記入（層の目録だけに在る）",
-      "reader": "cli/src/backends/render.ts:738",
+      "reader": "cli/src/backends/render.ts:719",
       "parent": null
     },
     {
@@ -65525,7 +65283,7 @@
       "kind": "core",
       "default": "読み口の行に無し",
       "effect": "安全の判定の古い切り替え（off だけ受け付ける）",
-      "reader": "cli/src/config.ts:648",
+      "reader": "cli/src/config.ts:617",
       "parent": null
     },
     {
@@ -68598,7 +68356,7 @@
       "kind": "表の物（admin の資源の外）",
       "default": "boot の組織に付与が 1 件も無ければ、プロセスの中で最初に触れたときに env ADMIN_GRANTS を種にする（1 件でも在れば種にしない）。種まきが失敗したときは、次に触れたときに確かめ直す（src/admin/admin-grant-store.ts:52-54）。",
       "effect": "誰が組織の管理者か",
-      "reader": "src/wiring.ts:1884-1889",
+      "reader": "src/wiring.ts:1883-1888",
       "parent": "A-131"
     },
     {
@@ -69317,7 +69075,7 @@
       "kind": "組織の設定（tenants.settings）",
       "default": "無し（オフ）",
       "effect": "true のとき、組織の外の人がいるパートナーチャットで、組織の人に頼まれた AI が、その会話で本人が作ったアプリと定期実行を扱え、作業場のファイル・裏で動く命令・その会話のスキルを使える。無いか false なら断る。オンのとき作った定期実行は、オフに戻すと時刻が来ても動かない（src/triggers/run-trigger.ts:377）。変えてから効くまで最長 30 秒（src/tenants/settings.ts:52）。",
-      "reader": "src/core/orchestrator.ts:1058",
+      "reader": "src/core/orchestrator.ts:1056",
       "parent": null
     }
   ],
@@ -69350,7 +69108,7 @@
       "places": ["DB", "環境"],
       "order": "並んで効く",
       "how": "env SLACK_EXTERNAL_ACCESS は外部の人そのものとのやりとり、DB の旗は外部の人がいる部屋で社内の人が話せるか。どちらかが許せば部屋の回は通る",
-      "at": ["src/core/orchestrator.ts:572", "src/core/orchestrator.ts:725-728", "src/slack/config.ts:81-82"],
+      "at": ["src/core/orchestrator.ts:570", "src/core/orchestrator.ts:723-726", "src/slack/config.ts:81-82"],
       "source": "setting-rows.txt"
     },
     {
@@ -69375,7 +69133,7 @@
       "at": [
         "src/resolution/config-store.ts:731-733",
         "src/api/runtime-config.ts:37-44",
-        "cli/src/render-services.ts:141"
+        "cli/src/render-services.ts:137"
       ],
       "source": "setting-rows.txt"
     },
@@ -69418,7 +69176,7 @@
       "places": ["DB", "環境"],
       "order": "未確認",
       "how": "slug ごとに並ぶ。同じ slug でどちらが勝つかと admin の口の扱いは未確認（読んでいない）",
-      "at": ["src/wiring.ts:1281-1292", "src/api/routes/admin-resources.ts:824-829"],
+      "at": ["src/wiring.ts:1282-1293", "src/api/routes/admin-resources.ts:824-829"],
       "source": "setting-rows.txt"
     },
     {
@@ -69453,8 +69211,8 @@
       "rows": ["S-628", "S-003"],
       "places": ["DB", "環境"],
       "order": "DB が勝つ（env は種）",
-      "how": "env ADMIN_GRANTS が管理者の店に種として入るのは、boot の組織の管理者の表にプロセスの中で最初に触れたときで、その組織に付与が 1 件も無いときだけ。1 件でも在れば env は入らず、admin の画面で足し引きした付与とは合わさらない（src/admin/admin-grant-store.ts:48-49、src/wiring.ts:1884-1889）。種まきが失敗したときは、次に触れたときに確かめ直す（src/admin/admin-grant-store.ts:52-54）。",
-      "at": ["src/wiring.ts:1884-1889"],
+      "how": "env ADMIN_GRANTS が管理者の店に種として入るのは、boot の組織の管理者の表にプロセスの中で最初に触れたときで、その組織に付与が 1 件も無いときだけ。1 件でも在れば env は入らず、admin の画面で足し引きした付与とは合わさらない（src/admin/admin-grant-store.ts:48-49、src/wiring.ts:1883-1888）。種まきが失敗したときは、次に触れたときに確かめ直す（src/admin/admin-grant-store.ts:52-54）。",
+      "at": ["src/wiring.ts:1883-1888"],
       "source": "この調べ"
     },
     {
@@ -69522,7 +69280,7 @@
       "places": ["DB", "環境"],
       "order": "両方要る",
       "how": "env SWARMS_ENABLED=false なら機能ごと立てない。立てたときは DB の旗 swarms で個人ごとに出す",
-      "at": ["src/config.ts:668", "src/wiring.ts:1587"],
+      "at": ["src/config.ts:668", "src/wiring.ts:1586"],
       "source": "setting-rows.txt"
     },
     {
@@ -70689,11 +70447,11 @@
       "exits": [
         {
           "entry": "oauth:google",
-          "at": "src/connectors/oauth.ts:286"
+          "at": "src/connectors/oauth.ts:285"
         },
         {
           "entry": "outbound-host:accounts.google.com",
-          "at": "src/connectors/oauth.ts:295"
+          "at": "src/connectors/oauth.ts:294"
         },
         {
           "entry": "outbound-host:mail.google.com",
@@ -70701,19 +70459,19 @@
         },
         {
           "entry": "outbound-host:gmail.googleapis.com",
-          "at": "src/api/routes/connectors.ts:560"
+          "at": "src/api/routes/connectors.ts:537"
         },
         {
           "entry": "outbound-host:oauth2.googleapis.com",
-          "at": "src/connectors/oauth.ts:296"
+          "at": "src/connectors/oauth.ts:295"
         },
         {
           "entry": "outbound-host:www.googleapis.com",
-          "at": "src/connectors/oauth.ts:290"
+          "at": "src/connectors/oauth.ts:289"
         },
         {
           "entry": "outbound-host:console.cloud.google.com",
-          "at": "src/connectors/oauth.ts:324"
+          "at": "src/connectors/oauth.ts:323"
         },
         {
           "entry": "loop-source:gmail",
@@ -70722,7 +70480,7 @@
       ],
       "outside": [],
       "note": "",
-      "relay": ["src/connectors/oauth.ts:167", "src/connectors/gmail-api.ts:16", "src/api/credential-broker.ts:28"]
+      "relay": ["src/connectors/oauth.ts:166", "src/connectors/gmail-api.ts:16", "src/api/credential-broker.ts:28"]
     },
     {
       "id": "X-07",
@@ -70818,19 +70576,19 @@
       "exits": [
         {
           "entry": "oauth:microsoft",
-          "at": "src/connectors/oauth.ts:502"
+          "at": "src/connectors/oauth.ts:501"
         },
         {
           "entry": "outbound-host:login.microsoftonline.com",
-          "at": "src/connectors/oauth.ts:505"
-        },
-        {
-          "entry": "outbound-host:graph.microsoft.com",
           "at": "src/connectors/oauth.ts:504"
         },
         {
+          "entry": "outbound-host:graph.microsoft.com",
+          "at": "src/connectors/oauth.ts:503"
+        },
+        {
           "entry": "outbound-host:entra.microsoft.com",
-          "at": "src/connectors/oauth.ts:558"
+          "at": "src/connectors/oauth.ts:557"
         },
         {
           "entry": "loop-source:outlook",
@@ -71071,7 +70829,7 @@
         },
         {
           "entry": "oauth:slack",
-          "at": "src/connectors/oauth.ts:337"
+          "at": "src/connectors/oauth.ts:336"
         },
         {
           "entry": "webhook-scheme:slack",
@@ -71227,16 +70985,16 @@
       "fail": {
         "look": "断",
         "what": "OAuth の交換の失敗とスキルの束の取得の失敗を例外で返す",
-        "at": ["src/connectors/oauth.ts:167"]
+        "at": ["src/connectors/oauth.ts:166"]
       },
       "exits": [
         {
           "entry": "oauth:github",
-          "at": "src/connectors/oauth.ts:473"
+          "at": "src/connectors/oauth.ts:472"
         },
         {
           "entry": "outbound-host:github.com",
-          "at": "src/connectors/oauth.ts:476"
+          "at": "src/connectors/oauth.ts:475"
         },
         {
           "entry": "webhook-scheme:github",
@@ -71251,12 +71009,12 @@
         {
           "entry": "outbound-host:token.actions.githubusercontent.com",
           "why": "cli の AWS の配備だけが書く（cli/src/backends/aws.ts）。本体の外",
-          "at": "cli/src/backends/aws.ts:3410"
+          "at": "cli/src/backends/aws.ts:3399"
         }
       ],
       "note": "spawn:git は src/api/routes/deployments.ts でも走るが、そちらは公開アプリの Git を手元で受ける http-backend で外へ出ない",
       "relay": [
-        "src/connectors/oauth.ts:167",
+        "src/connectors/oauth.ts:166",
         "src/skills/pack-fetcher.ts:196",
         "src/webhooks/verifiers.ts:42",
         "src/api/credential-broker.ts:28"
@@ -71338,25 +71096,25 @@
       "fail": {
         "look": "断",
         "what": "鍵の交換・更新の失敗を例外で返す（15 秒で切る）",
-        "at": ["src/connectors/oauth.ts:99"]
+        "at": ["src/connectors/oauth.ts:98"]
       },
       "exits": [
         {
           "entry": "oauth:notion",
-          "at": "src/connectors/oauth.ts:386"
+          "at": "src/connectors/oauth.ts:385"
         },
         {
           "entry": "outbound-host:api.notion.com",
-          "at": "src/connectors/oauth.ts:388"
+          "at": "src/connectors/oauth.ts:387"
         },
         {
           "entry": "outbound-host:www.notion.so",
-          "at": "src/connectors/oauth.ts:403"
+          "at": "src/connectors/oauth.ts:402"
         }
       ],
       "outside": [],
       "note": "",
-      "relay": ["src/connectors/oauth.ts:167", "src/api/credential-broker.ts:28"]
+      "relay": ["src/connectors/oauth.ts:166", "src/api/credential-broker.ts:28"]
     },
     {
       "id": "X-11",
@@ -71434,20 +71192,20 @@
       "fail": {
         "look": "断",
         "what": "鍵の交換・更新の失敗を例外で返す（15 秒で切る）",
-        "at": ["src/connectors/oauth.ts:99"]
+        "at": ["src/connectors/oauth.ts:98"]
       },
       "exits": [
         {
           "entry": "oauth:linear",
-          "at": "src/connectors/oauth.ts:414"
+          "at": "src/connectors/oauth.ts:413"
         },
         {
           "entry": "outbound-host:linear.app",
-          "at": "src/connectors/oauth.ts:417"
+          "at": "src/connectors/oauth.ts:416"
         },
         {
           "entry": "outbound-host:api.linear.app",
-          "at": "src/connectors/oauth.ts:416"
+          "at": "src/connectors/oauth.ts:415"
         },
         {
           "entry": "webhook-scheme:linear",
@@ -71456,7 +71214,7 @@
       ],
       "outside": [],
       "note": "",
-      "relay": ["src/connectors/oauth.ts:167", "src/api/credential-broker.ts:28"]
+      "relay": ["src/connectors/oauth.ts:166", "src/api/credential-broker.ts:28"]
     },
     {
       "id": "X-12",
@@ -71534,25 +71292,25 @@
       "fail": {
         "look": "断",
         "what": "鍵の交換・更新の失敗を例外で返す（15 秒で切る）",
-        "at": ["src/connectors/oauth.ts:99"]
+        "at": ["src/connectors/oauth.ts:98"]
       },
       "exits": [
         {
           "entry": "oauth:dropbox",
-          "at": "src/connectors/oauth.ts:439"
+          "at": "src/connectors/oauth.ts:438"
         },
         {
           "entry": "outbound-host:www.dropbox.com",
-          "at": "src/connectors/oauth.ts:442"
+          "at": "src/connectors/oauth.ts:441"
         },
         {
           "entry": "outbound-host:api.dropboxapi.com",
-          "at": "src/connectors/oauth.ts:441"
+          "at": "src/connectors/oauth.ts:440"
         }
       ],
       "outside": [],
       "note": "",
-      "relay": ["src/connectors/oauth.ts:167", "src/api/credential-broker.ts:28"]
+      "relay": ["src/connectors/oauth.ts:166", "src/api/credential-broker.ts:28"]
     },
     {
       "id": "X-13",
@@ -71630,12 +71388,12 @@
       "fail": {
         "look": "断",
         "what": "鍵の交換・更新の失敗を例外で返す（15 秒で切る）",
-        "at": ["src/connectors/oauth.ts:99"]
+        "at": ["src/connectors/oauth.ts:98"]
       },
       "exits": [
         {
           "entry": "oauth:x",
-          "at": "src/connectors/oauth.ts:229"
+          "at": "src/connectors/oauth.ts:228"
         },
         {
           "entry": "outbound-host:api.x.com",
@@ -71643,16 +71401,16 @@
         },
         {
           "entry": "outbound-host:x.com",
-          "at": "src/connectors/oauth.ts:572"
+          "at": "src/connectors/oauth.ts:571"
         },
         {
           "entry": "outbound-host:developer.x.com",
-          "at": "src/connectors/oauth.ts:586"
+          "at": "src/connectors/oauth.ts:585"
         }
       ],
       "outside": [],
       "note": "",
-      "relay": ["src/connectors/oauth.ts:167", "src/api/credential-broker.ts:28"]
+      "relay": ["src/connectors/oauth.ts:166", "src/api/credential-broker.ts:28"]
     },
     {
       "id": "X-14",
@@ -71730,25 +71488,25 @@
       "fail": {
         "look": "断",
         "what": "鍵の交換・更新の失敗を例外で返す（15 秒で切る）",
-        "at": ["src/connectors/oauth.ts:99"]
+        "at": ["src/connectors/oauth.ts:98"]
       },
       "exits": [
         {
           "entry": "oauth:zoom",
-          "at": "src/connectors/oauth.ts:249"
+          "at": "src/connectors/oauth.ts:248"
         },
         {
           "entry": "outbound-host:zoom.us",
-          "at": "src/connectors/oauth.ts:601"
+          "at": "src/connectors/oauth.ts:600"
         },
         {
           "entry": "outbound-host:marketplace.zoom.us",
-          "at": "src/connectors/oauth.ts:614"
+          "at": "src/connectors/oauth.ts:613"
         }
       ],
       "outside": [],
       "note": "",
-      "relay": ["src/connectors/oauth.ts:167", "src/api/credential-broker.ts:28"]
+      "relay": ["src/connectors/oauth.ts:166", "src/api/credential-broker.ts:28"]
     },
     {
       "id": "X-15",
@@ -72299,7 +72057,7 @@
       "word_only": [],
       "exits": [],
       "outside": [],
-      "note": "generic chat の口（env は GENERIC_CHAT_*、受け口は POST /v1/surfaces/generic-chat/events、A-522）。つなぎ先（GENERIC_CHAT_URL・GENERIC_CHAT_SECRET）は配備で 1 つ（src/wiring.ts:2602）。届いた出来事は、その口座（account）を外の組織の表（tenant_external_orgs、発行元は配備の generic chat の issuer）で引いてその組織に入れる（src/wiring.ts:2604-2605、src/tenants/lookup.ts:25）。送るときも、宛先の口座がいまの組織に結ばれていなければ断る（src/surfaces/generic-chat/outbound.ts:39）。受けるのは POST /v1/surfaces/generic-chat/events、出るのは POST {GENERIC_CHAT_URL}/agent_app/messages ほか（src/api/routes/generic-chat-events.ts:29、src/surfaces/generic-chat/messages.ts:61、src/surfaces/generic-chat/client.ts:36-55）。結んだ操作は未確認。外部の物×処理（C）の行は無い",
+      "note": "generic chat の口（env は GENERIC_CHAT_*、受け口は POST /v1/surfaces/generic-chat/events、A-522）。つなぎ先（GENERIC_CHAT_URL・GENERIC_CHAT_SECRET）は配備で 1 つ（src/wiring.ts:2590）。届いた出来事は、その口座（account）を外の組織の表（tenant_external_orgs、発行元は配備の generic chat の issuer）で引いてその組織に入れる（src/wiring.ts:2592-2593、src/tenants/lookup.ts:25）。送るときも、宛先の口座がいまの組織に結ばれていなければ断る（src/surfaces/generic-chat/outbound.ts:39）。受けるのは POST /v1/surfaces/generic-chat/events、出るのは POST {GENERIC_CHAT_URL}/agent_app/messages ほか（src/api/routes/generic-chat-events.ts:29、src/surfaces/generic-chat/messages.ts:61、src/surfaces/generic-chat/client.ts:36-55）。結んだ操作は未確認。外部の物×処理（C）の行は無い",
       "relay": [
         "src/api/routes/generic-chat-events.ts:1-34",
         "src/surfaces/generic-chat/client.ts:36-55",
@@ -72506,7 +72264,7 @@
       "kind": "基盤",
       "dir": "出る",
       "uses": [
-        "OAuth の提供元の client id・secret を要る時に引く（接続の鍵の表、src/connectors/connector-client-store.ts:129 → src/connectors/oauth.ts:737）",
+        "OAuth の提供元の client id・secret を要る時に引く（接続の鍵の表、src/connectors/connector-client-store.ts:129 → src/connectors/oauth.ts:736）",
         "外向きの道の運用者の鍵の代わり（withOperatorTokenFallback）"
       ],
       "auth": ["鍵"],
@@ -72573,8 +72331,8 @@
         }
       ],
       "outside": [],
-      "note": "SECRETS_BACKEND=aws のとき env を先に引き、無ければ Secrets Manager を引く（層にした秘密の源、src/wiring.ts:1222-1235）。入口 src/credentials/secret-source.ts の中は読んでいない",
-      "relay": ["src/connectors/oauth.ts:737"]
+      "note": "SECRETS_BACKEND=aws のとき env を先に引き、無ければ Secrets Manager を引く（層にした秘密の源、src/wiring.ts:1223-1236）。入口 src/credentials/secret-source.ts の中は読んでいない",
+      "relay": ["src/connectors/oauth.ts:736"]
     },
     {
       "id": "B-04",
@@ -75990,7 +75748,7 @@
       "system_name": "Anthropic",
       "object": "Claude の購読の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "refreshClaudeTokens（src/model/subscription-oauth.ts:90）← 鍵束の refreshConnector（src/wiring.ts:1267-1270）",
+      "tool": "refreshClaudeTokens（src/model/subscription-oauth.ts:90）← 鍵束の refreshConnector（src/wiring.ts:1268-1271）",
       "amate_gate": "仕組み（本人の接続で回すとき）",
       "external_gate": "本人の refresh token",
       "destination": "鍵束（本人だけ）",
@@ -76046,7 +75804,7 @@
       "system_name": "OpenAI",
       "object": "ChatGPT の購読の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "refreshChatGPTTokens（src/model/subscription-oauth.ts:47）← src/wiring.ts:1263-1266・src/model/company-chatgpt-auth.ts:51",
+      "tool": "refreshChatGPTTokens（src/model/subscription-oauth.ts:47）← src/wiring.ts:1264-1267・src/model/company-chatgpt-auth.ts:51",
       "amate_gate": "仕組み（本人か組織の購読で回すとき）",
       "external_gate": "本人か組織の refresh token",
       "destination": "鍵束（持ち主だけ）",
@@ -76117,7 +75875,7 @@
       "object": "OpenRouter のモデルの目録",
       "verb": "一覧",
       "tool": "fetchOpenRouterModels（src/model/model-catalog.ts:128-129、openrouter.ai/api/v1/models）← selectableModelCatalog（:141）",
-      "amate_gate": "管理者がモデル提供元を開くとき（A-194 getModelProviders、model-providers.ts:34-37・52-55 authorizeAdmin）のほか、登録簿（model-registry.ts:160）・範囲の設定（scope-config.ts:338）・回のモデルの選び口（src/api/runtime-config.ts:103・279・315、src/api/routes/surface.ts:1309）・src/wiring.ts:1495 でも selectableModelCatalog を通して取る（cache あり）",
+      "amate_gate": "管理者がモデル提供元を開くとき（A-194 getModelProviders、model-providers.ts:34-37・52-55 authorizeAdmin）のほか、登録簿（model-registry.ts:160）・範囲の設定（scope-config.ts:338）・回のモデルの選び口（src/api/runtime-config.ts:103・279・315、src/api/routes/surface.ts:1309）・src/wiring.ts:1494 でも selectableModelCatalog を通して取る（cache あり）",
       "external_gate": "鍵なし（公開の目録）",
       "destination": "入らない（管理画面の応答。process の中に cache）",
       "a_ops": ["A-194"],
@@ -76172,9 +75930,9 @@
       "system_name": "モデルの関所（gateway）",
       "object": "判定役のモデル（decisions）",
       "verb": "推論を呼ぶ",
-      "tool": "postJson（src/decisions/providers.ts:64-77）← createDecisionBackend（src/wiring.ts:1475-1482）",
+      "tool": "postJson（src/decisions/providers.ts:64-77）← createDecisionBackend（src/wiring.ts:1474-1481）",
       "amate_gate": "判定の設定（decisions の providers）。管理者が組織の範囲で設定する（PUT の scope-config、src/api/routes/admin/scope-config.ts:40 authorizeAdmin → src/api/routes/decisions-resource.ts:26 org の範囲だけ）",
-      "external_gate": "関所の鍵か、組織のサービスの資格情報の slug（src/wiring.ts:1481-1485 getServiceCredentialSecret(org の範囲)）。baseUrl を空にすれば関所（wiring.ts:1480）",
+      "external_gate": "関所の鍵か、組織のサービスの資格情報の slug（src/wiring.ts:1480-1484 getServiceCredentialSecret(org の範囲)）。baseUrl を空にすれば関所（wiring.ts:1480）",
       "destination": "判定の結果（割り込みの判断 A-003 などに残る見込み）",
       "a_ops": ["A-526", "A-337"],
       "certainty": "見込み",
@@ -76187,7 +75945,7 @@
       "object": "関所のモデルの目録",
       "verb": "一覧",
       "tool": "readCatalog（src/model/gateway-catalog.ts:151-197、baseUrl/models と root/model_group/info、:157-158）",
-      "amate_gate": "仕組み。モデルの実行の組み立てごと（src/model/model-runtime.ts:118・218）、作業場のモデルの呼び出しごと（src/api/routes/sandbox-model.ts:55）、モデルの一覧の取り直し（src/wiring.ts:630・1363）で refresh を呼び、期限（gateway-catalog.ts:181）と失敗後の待ち（gateway-catalog.ts:197）の間は取り直さない",
+      "amate_gate": "仕組み。モデルの実行の組み立てごと（src/model/model-runtime.ts:118・218）、作業場のモデルの呼び出しごと（src/api/routes/sandbox-model.ts:55）、モデルの一覧の取り直し（src/wiring.ts:631・1363）で refresh を呼び、期限（gateway-catalog.ts:181）と失敗後の待ち（gateway-catalog.ts:197）の間は取り直さない",
       "external_gate": "組織の MODEL_GATEWAY_API_KEY",
       "destination": "入らない（process の中の目録）",
       "a_ops": ["A-526", "A-337", "A-243"],
@@ -76214,7 +75972,7 @@
       "system_name": "Google",
       "object": "Google の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:157）→ exchangeCode（src/connectors/oauth.ts:875）／googleExchange（src/connectors/oauth.ts:206）",
+      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:132）→ exchangeCode（src/connectors/oauth.ts:826）／googleExchange（src/connectors/oauth.ts:205）",
       "amate_gate": "始めは本人だけ（A-202 connectors.ts:386-395・660-673 query の principalId が印の本人、ブラウザは 397-409）。戻りは署名した state（provider・org 一致、nonce 一回限り）（A-203 connectors.ts:140-162）",
       "external_gate": "組織の OAuth client（GOOGLE_OAUTH_CLIENT_ID・SECRET、管理者が登録）＋本人の同意。要求する scope: gmail.modify・calendar・drive・spreadsheets・tasks・openid・email（oauth.ts:296-304）。admin-consent か本人の同意かは Google 側の設定",
       "destination": "鍵束（本人の連携のトークン。本人だけ）",
@@ -76228,7 +75986,7 @@
       "system_name": "Google",
       "object": "Google の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "鍵束の refreshConnector（src/wiring.ts:1260-1272）→ makeRefresh（src/connectors/oauth.ts:914）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:185）",
+      "tool": "鍵束の refreshConnector（src/wiring.ts:1261-1273）→ makeRefresh（src/connectors/oauth.ts:865）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:184）",
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新）。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
@@ -76243,7 +76001,7 @@
       "object": "Gmail の送信済みメール",
       "verb": "一覧",
       "tool": "GET /v1/connectors/gmail/sent → listSentEmails（src/connectors/gmail-sent.ts:30-40、messages?・profile）→ gmailApi（src/connectors/gmail-api.ts:16）",
-      "amate_gate": "印の p の本人の接続だけ（src/api/routes/connectors.ts:581-600 sentMail、ctx.actor.p が無ければ 403）",
+      "amate_gate": "印の p の本人の接続だけ（src/api/routes/connectors.ts:558-577 sentMail、ctx.actor.p が無ければ 403）",
       "external_gate": "本人の OAuth（gmail.modify）",
       "destination": "入らない（画面に返すだけ、no-store）",
       "a_ops": ["A-043"],
@@ -76354,13 +76112,13 @@
       "system_name": "Google",
       "object": "Google の API（Gmail・カレンダー・Drive・Sheets・Docs・Slides・Tasks）",
       "verb": "実行時に決まる（AI が作業場から本人のトークンで直に呼ぶ）",
-      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1720-1776、CONNECTOR_HOSTS は src/connectors/oauth.ts:664）",
+      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1718-1774、CONNECTOR_HOSTS は src/connectors/oauth.ts:663）",
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: gmail.modify・calendar・drive・spreadsheets・tasks。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
       "a_ops": ["A-239", "A-178"],
       "certainty": "確か",
-      "note": "Google の host は全部（gmail・www・sheets・docs・slides の googleapis.com）本人の範囲（DM）でだけ差す。mail: true の提供元の host は全部 PERSONAL_MAIL_HOSTS に入り、共有の会話では飛ばす（orchestrator.ts:1714、src/connectors/oauth.ts:286-294・310・627-629・647-650）。なので共有の会話で本人の Google の token は作業場に入らない"
+      "note": "Google の host は全部（gmail・www・sheets・docs・slides の googleapis.com）本人の範囲（DM）でだけ差す。mail: true の提供元の host は全部 PERSONAL_MAIL_HOSTS に入り、共有の会話では飛ばす（orchestrator.ts:1714、src/connectors/oauth.ts:285-293・310・627-629・647-650）。なので共有の会話で本人の Google の token は作業場に入らない"
     },
     {
       "id": "XO-031",
@@ -76368,9 +76126,9 @@
       "system_name": "Microsoft",
       "object": "Microsoft の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:157）→ exchangeCode（src/connectors/oauth.ts:875）／microsoftExchange（src/connectors/oauth.ts:245）",
+      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:132）→ exchangeCode（src/connectors/oauth.ts:826）／microsoftExchange（src/connectors/oauth.ts:244）",
       "amate_gate": "始めは本人だけ（A-202 connectors.ts:386-395・660-673 query の principalId が印の本人、ブラウザは 397-409）。戻りは署名した state（provider・org 一致、nonce 一回限り）（A-203 connectors.ts:140-162）",
-      "external_gate": "組織の OAuth client（MICROSOFT_OAUTH_CLIENT_ID・SECRET、tenant、管理者が登録）＋本人の同意。要求する scope: Mail.ReadWrite・Mail.Send・Calendars.ReadWrite・Calendars.Read.Shared・offline_access（src/connectors/oauth.ts:507-513）",
+      "external_gate": "組織の OAuth client（MICROSOFT_OAUTH_CLIENT_ID・SECRET、tenant、管理者が登録）＋本人の同意。要求する scope: Mail.ReadWrite・Mail.Send・Calendars.ReadWrite・Calendars.Read.Shared・offline_access（src/connectors/oauth.ts:506-512）",
       "destination": "鍵束（本人の連携のトークン。本人だけ）",
       "a_ops": ["A-202", "A-203"],
       "certainty": "確か",
@@ -76382,7 +76140,7 @@
       "system_name": "Microsoft",
       "object": "Microsoft の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "鍵束の refreshConnector（src/wiring.ts:1260-1272）→ makeRefresh（src/connectors/oauth.ts:914）→ microsoftRefresh（src/connectors/oauth.ts:247）",
+      "tool": "鍵束の refreshConnector（src/wiring.ts:1261-1273）→ makeRefresh（src/connectors/oauth.ts:865）→ microsoftRefresh（src/connectors/oauth.ts:246）",
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新）。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
@@ -76439,7 +76197,7 @@
       "object": "Outlook の予定の招待",
       "verb": "返事を送る（承諾・仮・辞退）。AMATE からは送らない",
       "tool": "道具なし。スキル outlook-mail の invitations（skills-seed/outlook-mail/scripts/outlook.py:256、GET me/mailFolders/inbox/messages）で未返事の招待を読むだけで、返事は Outlook で押すよう web link を渡す（skills-seed/outlook-mail/SKILL.md:66-71）",
-      "amate_gate": "mail broker の許す道（PROVIDERS.microsoft.mailBroker、src/connectors/oauth.ts:522-555）に events/:id/accept・tentativelyAccept・decline が無いので、brokerMailCall が not_allowed で断る（src/api/mail-broker.ts:142-151）",
+      "amate_gate": "mail broker の許す道（PROVIDERS.microsoft.mailBroker、src/connectors/oauth.ts:521-554）に events/:id/accept・tentativelyAccept・decline が無いので、brokerMailCall が not_allowed で断る（src/api/mail-broker.ts:142-151）",
       "external_gate": "Outlook で本人がサインインして押す",
       "destination": "Outlook の予定（AMATE の外）",
       "a_ops": ["A-167"],
@@ -76452,7 +76210,7 @@
       "system_name": "Microsoft",
       "object": "Outlook のメール（受信箱・メッセージ）",
       "verb": "一覧・読む（AI がメールの仲介で）",
-      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:522-555）",
+      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:521-554）",
       "amate_gate": "mail-broker の印は本人の範囲（DM）の回にだけ配る（orchestrator.ts:1696・1714-1733、mail-broker.ts:130-131）。生きた回（src/api/routes/mail-broker.ts:12-21）、https・host 一致、道と method が表にある（mail-broker.ts:132-150）、運べる欄だけ（mail-broker.ts:154-156）。拒否は監査 mail.broker",
       "external_gate": "本人の OAuth（Mail.ReadWrite）。トークンは作業場に渡さず仲介が差す",
       "destination": "会話（DM。本人だけ）",
@@ -76466,7 +76224,7 @@
       "system_name": "Microsoft",
       "object": "Outlook の下書き",
       "verb": "作る（新規・返信の下書き）",
-      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:522-555）（POST me/messages・createReply(All)、src/connectors/oauth.ts:526-531）",
+      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:521-554）（POST me/messages・createReply(All)、src/connectors/oauth.ts:525-530）",
       "amate_gate": "mail-broker の印は本人の範囲（DM）の回にだけ配る（orchestrator.ts:1696・1714-1733、mail-broker.ts:130-131）。生きた回（src/api/routes/mail-broker.ts:12-21）、https・host 一致、道と method が表にある（mail-broker.ts:132-150）、運べる欄だけ（mail-broker.ts:154-156）。拒否は監査 mail.broker",
       "external_gate": "本人の OAuth（Mail.ReadWrite）",
       "destination": "Outlook の下書き（本人の口座）。会話（DM）",
@@ -76480,7 +76238,7 @@
       "system_name": "Microsoft",
       "object": "Outlook の下書き",
       "verb": "更新",
-      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:522-555）（PATCH me/messages/:id、precheck draft で下書きだけ、src/connectors/oauth.ts:532-537）",
+      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:521-554）（PATCH me/messages/:id、precheck draft で下書きだけ、src/connectors/oauth.ts:531-536）",
       "amate_gate": "mail-broker の印は本人の範囲（DM）の回にだけ配る（orchestrator.ts:1696・1714-1733、mail-broker.ts:130-131）。生きた回（src/api/routes/mail-broker.ts:12-21）、https・host 一致、道と method が表にある（mail-broker.ts:132-150）、運べる欄だけ（mail-broker.ts:154-156）。拒否は監査 mail.broker",
       "external_gate": "本人の OAuth（Mail.ReadWrite）",
       "destination": "Outlook の下書き（本人の口座）",
@@ -76494,7 +76252,7 @@
       "system_name": "Microsoft",
       "object": "Outlook の下書き",
       "verb": "送る",
-      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:522-555）（POST me/messages/:id/send、precheck draft、src/connectors/oauth.ts:538-543）",
+      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:521-554）（POST me/messages/:id/send、precheck draft、src/connectors/oauth.ts:537-542）",
       "amate_gate": "mail-broker の印は本人の範囲（DM）の回にだけ配る（orchestrator.ts:1696・1714-1733、mail-broker.ts:130-131）。生きた回（src/api/routes/mail-broker.ts:12-21）、https・host 一致、道と method が表にある（mail-broker.ts:132-150）、運べる欄だけ（mail-broker.ts:154-156）。拒否は監査 mail.broker。加えて人のいる回だけ（livePersonOnly、mail-broker.ts:152-153）",
       "external_gate": "本人の OAuth（Mail.Send）",
       "destination": "宛先のメール。会話（DM）",
@@ -76508,7 +76266,7 @@
       "system_name": "Microsoft",
       "object": "Outlook の予定表と予定",
       "verb": "一覧・読む",
-      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:522-555）（me/calendars・calendarView・calendars/:id/calendarView・events/:id、src/connectors/oauth.ts:544-547）",
+      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:521-554）（me/calendars・calendarView・calendars/:id/calendarView・events/:id、src/connectors/oauth.ts:543-546）",
       "amate_gate": "mail-broker の印は本人の範囲（DM）の回にだけ配る（orchestrator.ts:1696・1714-1733、mail-broker.ts:130-131）。生きた回（src/api/routes/mail-broker.ts:12-21）、https・host 一致、道と method が表にある（mail-broker.ts:132-150）、運べる欄だけ（mail-broker.ts:154-156）。拒否は監査 mail.broker",
       "external_gate": "本人の OAuth（Calendars.ReadWrite・Calendars.Read.Shared）",
       "destination": "会話（DM。本人だけ）",
@@ -76522,7 +76280,7 @@
       "system_name": "Microsoft",
       "object": "Outlook の予定",
       "verb": "作る",
-      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:522-555）（POST me/events、運べる欄は EVENT_FIELDS、src/connectors/oauth.ts:548）",
+      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:521-554）（POST me/events、運べる欄は EVENT_FIELDS、src/connectors/oauth.ts:547）",
       "amate_gate": "mail-broker の印は本人の範囲（DM）の回にだけ配る（orchestrator.ts:1696・1714-1733、mail-broker.ts:130-131）。生きた回（src/api/routes/mail-broker.ts:12-21）、https・host 一致、道と method が表にある（mail-broker.ts:132-150）、運べる欄だけ（mail-broker.ts:154-156）。拒否は監査 mail.broker",
       "external_gate": "本人の OAuth（Calendars.ReadWrite）",
       "destination": "本人の予定表",
@@ -76536,7 +76294,7 @@
       "system_name": "Microsoft",
       "object": "Outlook の予定",
       "verb": "更新",
-      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:522-555）（PATCH me/events/:id、precheck soloEvent、src/connectors/oauth.ts:549-554）",
+      "tool": "POST /v1/mail/broker → brokerMailCall（src/api/mail-broker.ts:98-217）。許す道は PROVIDERS.microsoft.mailBroker（src/connectors/oauth.ts:521-554）（PATCH me/events/:id、precheck soloEvent、src/connectors/oauth.ts:548-553）",
       "amate_gate": "mail-broker の印は本人の範囲（DM）の回にだけ配る（orchestrator.ts:1696・1714-1733、mail-broker.ts:130-131）。生きた回（src/api/routes/mail-broker.ts:12-21）、https・host 一致、道と method が表にある（mail-broker.ts:132-150）、運べる欄だけ（mail-broker.ts:154-156）。拒否は監査 mail.broker",
       "external_gate": "本人の OAuth（Calendars.ReadWrite）",
       "destination": "本人の予定表",
@@ -76830,7 +76588,7 @@
       "system_name": "Slack",
       "object": "本人の Slack の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "oauthCallback（src/api/routes/connectors.ts:157）→ slackExchange（src/connectors/oauth.ts:250-268、oauth.v2.access）",
+      "tool": "oauthCallback（src/api/routes/connectors.ts:132）→ slackExchange（src/connectors/oauth.ts:249-267、oauth.v2.access）",
       "amate_gate": "A-202（本人）・A-203（署名した state）",
       "external_gate": "組織の OAuth client（SLACK_OAUTH_CLIENT_ID・SECRET）＋本人の同意。user_scope: users:read・channels/groups/im/mpim の read・history・write・chat:write・canvases:read/write・files:read・search:read 等（oauth.ts:340-358）",
       "destination": "鍵束（本人だけ）",
@@ -76858,7 +76616,7 @@
       "system_name": "Slack",
       "object": "本人の Slack のメッセージ",
       "verb": "一覧・検索（受信箱へ取り込む会話を探す）",
-      "tool": "createDiscoverer の slack（src/loops/verdict/discover.ts:30-79、search.messages・auth.test・conversations.info）← createInboxPass の走査（src/loops/verdict/pass.ts、src/wiring.ts:2831）",
+      "tool": "createDiscoverer の slack（src/loops/verdict/discover.ts:30-79、search.messages・auth.test・conversations.info）← createInboxPass の走査（src/loops/verdict/pass.ts、src/wiring.ts:2819）",
       "amate_gate": "受信箱のループの持ち主の token で、前回の走査の 30 分前から（初回は 3 日前から）の、本人が加わる会話（with:me -from:me）と本人を名指すメッセージだけ。受信箱の同期は inbox_loops の旗（A-158）",
       "external_gate": "持ち主の Slack user token",
       "destination": "受信箱のループの項目（持ち主）",
@@ -76872,7 +76630,7 @@
       "system_name": "Slack",
       "object": "本人の Slack の API（slack.com の Web API（受信箱の取り込みを含む））",
       "verb": "実行時に決まる（AI が作業場から本人のトークンで直に呼ぶ）",
-      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1720-1776、CONNECTOR_HOSTS は src/connectors/oauth.ts:664）",
+      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1718-1774、CONNECTOR_HOSTS は src/connectors/oauth.ts:663）",
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: 上の user_scope。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
@@ -76928,7 +76686,7 @@
       "system_name": "GitHub",
       "object": "GitHub の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:157）→ exchangeCode（src/connectors/oauth.ts:875）／github adapter（src/connectors/oauth.ts:227）",
+      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:132）→ exchangeCode（src/connectors/oauth.ts:826）／github adapter（src/connectors/oauth.ts:226）",
       "amate_gate": "始めは本人だけ（A-202 connectors.ts:386-395・660-673 query の principalId が印の本人、ブラウザは 397-409）。戻りは署名した state（provider・org 一致、nonce 一回限り）（A-203 connectors.ts:140-162）",
       "external_gate": "組織の OAuth client（GITHUB_OAUTH_CLIENT_ID・SECRET。provider の clientIdEnv・clientSecretEnv を createSecretClientResolver が読む（oauth.ts:732-743）。管理者が登録）＋本人の同意。要求する scope: repo・read:org（oauth.ts:478）",
       "destination": "鍵束（本人の連携のトークン。本人だけ）",
@@ -76942,7 +76700,7 @@
       "system_name": "GitHub",
       "object": "GitHub の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "鍵束の refreshConnector（src/wiring.ts:1260-1272）→ makeRefresh（src/connectors/oauth.ts:914）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:185）",
+      "tool": "鍵束の refreshConnector（src/wiring.ts:1261-1273）→ makeRefresh（src/connectors/oauth.ts:865）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:184）",
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
@@ -76956,7 +76714,7 @@
       "system_name": "GitHub",
       "object": "GitHub の API（api.github.com（repo・issue・PR・org））",
       "verb": "実行時に決まる（AI が作業場から本人のトークンで直に呼ぶ）",
-      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1720-1776、CONNECTOR_HOSTS は src/connectors/oauth.ts:664）",
+      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1718-1774、CONNECTOR_HOSTS は src/connectors/oauth.ts:663）",
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: repo・read:org。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
@@ -76984,7 +76742,7 @@
       "system_name": "GitHub",
       "object": "Git の repo（スキルの束）",
       "verb": "取得（clone・ref の解決）",
-      "tool": "createGitFetcher（src/skills/pack-fetcher.ts:153-275、git clone）← src/api/app-skills.ts:144・326・348、定期の同期 src/skills/skill-sync-engine.ts:26-40（src/wiring.ts:2973）",
+      "tool": "createGitFetcher（src/skills/pack-fetcher.ts:153-275、git clone）← src/api/app-skills.ts:144・326・348、定期の同期 src/skills/skill-sync-engine.ts:26-40（src/wiring.ts:2961）",
       "amate_gate": "管理者（A-279・A-282・A-283、skill-packs.ts:62・110・133 authorizeAdmin）。定期は仕組み",
       "external_gate": "鍵束の組織の鍵（authCredentialSlug、host・道・GET/POST が合うもの）か、束を作った人の GitHub の OAuth（pack-fetcher.ts:110-140）",
       "destination": "スキル（束の target の範囲）",
@@ -76998,7 +76756,7 @@
       "system_name": "Notion",
       "object": "Notion の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:157）→ exchangeCode（src/connectors/oauth.ts:875）／notionExchange（src/connectors/oauth.ts:272）",
+      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:132）→ exchangeCode（src/connectors/oauth.ts:826）／notionExchange（src/connectors/oauth.ts:271）",
       "amate_gate": "始めは本人だけ（A-202 connectors.ts:386-395・660-673 query の principalId が印の本人、ブラウザは 397-409）。戻りは署名した state（provider・org 一致、nonce 一回限り）（A-203 connectors.ts:140-162）",
       "external_gate": "組織の OAuth client（NOTION_OAUTH_CLIENT_ID・SECRET。provider の clientIdEnv・clientSecretEnv を createSecretClientResolver が読む（oauth.ts:732-743）。管理者が登録）＋本人の同意。要求する scope: なし（同意の画面で頁を選ぶ、oauth.ts:391・410）",
       "destination": "鍵束（本人の連携のトークン。本人だけ）",
@@ -77012,7 +76770,7 @@
       "system_name": "Notion",
       "object": "Notion の API（api.notion.com）",
       "verb": "実行時に決まる（AI が作業場から本人のトークンで直に呼ぶ）",
-      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1720-1776、CONNECTOR_HOSTS は src/connectors/oauth.ts:664）",
+      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1718-1774、CONNECTOR_HOSTS は src/connectors/oauth.ts:663）",
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: 同意で選んだ頁。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
@@ -77026,7 +76784,7 @@
       "system_name": "Linear",
       "object": "Linear の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:157）→ exchangeCode（src/connectors/oauth.ts:875）／makeTokenAdapters の exchange（src/connectors/oauth.ts:167）",
+      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:132）→ exchangeCode（src/connectors/oauth.ts:826）／makeTokenAdapters の exchange（src/connectors/oauth.ts:166）",
       "amate_gate": "始めは本人だけ（A-202 connectors.ts:386-395・660-673 query の principalId が印の本人、ブラウザは 397-409）。戻りは署名した state（provider・org 一致、nonce 一回限り）（A-203 connectors.ts:140-162）",
       "external_gate": "組織の OAuth client（LINEAR_OAUTH_CLIENT_ID・SECRET、管理者が登録）＋本人の同意。要求する scope: read・write（oauth.ts:419）",
       "destination": "鍵束（本人の連携のトークン。本人だけ）",
@@ -77040,7 +76798,7 @@
       "system_name": "Linear",
       "object": "Linear の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "鍵束の refreshConnector（src/wiring.ts:1260-1272）→ makeRefresh（src/connectors/oauth.ts:914）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:185）",
+      "tool": "鍵束の refreshConnector（src/wiring.ts:1261-1273）→ makeRefresh（src/connectors/oauth.ts:865）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:184）",
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
@@ -77054,7 +76812,7 @@
       "system_name": "Linear",
       "object": "Linear の API（api.linear.app（issue・project・comment））",
       "verb": "実行時に決まる（AI が作業場から本人のトークンで直に呼ぶ）",
-      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1720-1776、CONNECTOR_HOSTS は src/connectors/oauth.ts:664）",
+      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1718-1774、CONNECTOR_HOSTS は src/connectors/oauth.ts:663）",
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: read・write。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
@@ -77082,7 +76840,7 @@
       "system_name": "Dropbox",
       "object": "Dropbox の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:157）→ exchangeCode（src/connectors/oauth.ts:875）／makeTokenAdapters の exchange（src/connectors/oauth.ts:167）",
+      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:132）→ exchangeCode（src/connectors/oauth.ts:826）／makeTokenAdapters の exchange（src/connectors/oauth.ts:166）",
       "amate_gate": "始めは本人だけ（A-202 connectors.ts:386-395・660-673 query の principalId が印の本人、ブラウザは 397-409）。戻りは署名した state（provider・org 一致、nonce 一回限り）（A-203 connectors.ts:140-162）",
       "external_gate": "組織の OAuth client（DROPBOX_OAUTH_CLIENT_ID・SECRET、管理者が登録）＋本人の同意。要求する scope: account_info.read・files.metadata.read・files.content.read/write・sharing.read/write（oauth.ts:444-451）",
       "destination": "鍵束（本人の連携のトークン。本人だけ）",
@@ -77096,7 +76854,7 @@
       "system_name": "Dropbox",
       "object": "Dropbox の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "鍵束の refreshConnector（src/wiring.ts:1260-1272）→ makeRefresh（src/connectors/oauth.ts:914）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:185）",
+      "tool": "鍵束の refreshConnector（src/wiring.ts:1261-1273）→ makeRefresh（src/connectors/oauth.ts:865）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:184）",
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
@@ -77110,7 +76868,7 @@
       "system_name": "Dropbox",
       "object": "Dropbox の API（api.dropboxapi.com・content.dropboxapi.com）",
       "verb": "実行時に決まる（AI が作業場から本人のトークンで直に呼ぶ）",
-      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1720-1776、CONNECTOR_HOSTS は src/connectors/oauth.ts:664）",
+      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1718-1774、CONNECTOR_HOSTS は src/connectors/oauth.ts:663）",
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: files.*・sharing.*。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
@@ -77124,7 +76882,7 @@
       "system_name": "X",
       "object": "X の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:157）→ exchangeCode（src/connectors/oauth.ts:875）／x adapter（src/connectors/oauth.ts:229、client は basic）",
+      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:132）→ exchangeCode（src/connectors/oauth.ts:826）／x adapter（src/connectors/oauth.ts:228、client は basic）",
       "amate_gate": "始めは本人だけ（A-202 connectors.ts:386-395・660-673 query の principalId が印の本人、ブラウザは 397-409）。戻りは署名した state（provider・org 一致、nonce 一回限り）（A-203 connectors.ts:140-162）",
       "external_gate": "組織の OAuth client（X_OAUTH_CLIENT_ID・SECRET。provider の clientIdEnv・clientSecretEnv を createSecretClientResolver が読む（oauth.ts:732-743）。管理者が登録）＋本人の同意。要求する scope: tweet.read・tweet.write・users.read・offline.access（oauth.ts:574）",
       "destination": "鍵束（本人の連携のトークン。本人だけ）",
@@ -77138,7 +76896,7 @@
       "system_name": "X",
       "object": "X の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "鍵束の refreshConnector（src/wiring.ts:1260-1272）→ makeRefresh（src/connectors/oauth.ts:914）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:185）",
+      "tool": "鍵束の refreshConnector（src/wiring.ts:1261-1273）→ makeRefresh（src/connectors/oauth.ts:865）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:184）",
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
@@ -77152,7 +76910,7 @@
       "system_name": "X",
       "object": "X の API（api.x.com）",
       "verb": "実行時に決まる（AI が作業場から本人のトークンで直に呼ぶ）",
-      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1720-1776、CONNECTOR_HOSTS は src/connectors/oauth.ts:664）",
+      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1718-1774、CONNECTOR_HOSTS は src/connectors/oauth.ts:663）",
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: tweet.read・tweet.write・users.read。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
@@ -77180,7 +76938,7 @@
       "system_name": "Zoom",
       "object": "Zoom の OAuth のトークン",
       "verb": "作る（認可コードの交換）",
-      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:157）→ exchangeCode（src/connectors/oauth.ts:875）／zoom adapter（src/connectors/oauth.ts:249、client は basic）",
+      "tool": "GET /v1/connectors/oauth/:provider/callback → oauthCallback（src/api/routes/connectors.ts:132）→ exchangeCode（src/connectors/oauth.ts:826）／zoom adapter（src/connectors/oauth.ts:248、client は basic）",
       "amate_gate": "始めは本人だけ（A-202 connectors.ts:386-395・660-673 query の principalId が印の本人、ブラウザは 397-409）。戻りは署名した state（provider・org 一致、nonce 一回限り）（A-203 connectors.ts:140-162）",
       "external_gate": "組織の OAuth client（ZOOM_OAUTH_CLIENT_ID・SECRET。provider の clientIdEnv・clientSecretEnv を createSecretClientResolver が読む（oauth.ts:732-743）。管理者が登録）＋本人の同意。要求する scope: app 側で設定（meeting:read/write/update/delete・user:read:user、oauth.ts:603・618）",
       "destination": "鍵束（本人の連携のトークン。本人だけ）",
@@ -77194,7 +76952,7 @@
       "system_name": "Zoom",
       "object": "Zoom の OAuth のトークン",
       "verb": "更新（refresh）",
-      "tool": "鍵束の refreshConnector（src/wiring.ts:1260-1272）→ makeRefresh（src/connectors/oauth.ts:914）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:185）",
+      "tool": "鍵束の refreshConnector（src/wiring.ts:1261-1273）→ makeRefresh（src/connectors/oauth.ts:865）→ makeTokenAdapters の refresh（src/connectors/oauth.ts:184）",
       "amate_gate": "仕組み（本人のトークンを使う直前に期限切れなら更新。この判定の場所は未確認（読んでいない））。使う側の関門はその用途の行による",
       "external_gate": "本人の refresh token と組織の OAuth client",
       "destination": "鍵束（本人だけ）",
@@ -77208,7 +76966,7 @@
       "system_name": "Zoom",
       "object": "Zoom の API（api.zoom.us（会議））",
       "verb": "実行時に決まる（AI が作業場から本人のトークンで直に呼ぶ）",
-      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1720-1776、CONNECTOR_HOSTS は src/connectors/oauth.ts:664）",
+      "tool": "registerConnectorCredentials が本人の access token を作業場の env に差す（src/core/orchestrator.ts:1718-1774、CONNECTOR_HOSTS は src/connectors/oauth.ts:663）",
       "amate_gate": "外の Slack の回でなく、strictReadOnly でなく、ownCredentialsAllowed（本人の範囲＝DM か、共有の会話で人の発話の回かつ本人の共有の構えが open、または useOwnerKeychain の自動の回）（orchestrator.ts:1577-1593・1708）。共有の会話では使う度に authorizeOwnerCredentials が在籍と構えを確かめ直し keychain.open_speaker_use を監査（orchestrator.ts:1606-1618・1731）",
       "external_gate": "本人の OAuth のトークン。scope: app に設定した meeting・user の scope。相手側では本人に見える物だけ",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
@@ -77362,7 +77120,7 @@
       "system_name": "MCP サーバ",
       "object": "記憶の提供元（MCP）の記憶",
       "verb": "呼ぶ（recall・capture・query）",
-      "tool": "createRegistryMemoryService（src/memory/registry-memory.ts:47-87、src/wiring.ts:860-865）→ createMemoryProviders（src/memory/provider-factory.ts:38。operation 17-33 が組織の client の MCP client を作る）→ createMcpMemoryProvider（src/memory/mcp-memory-provider.ts:64-163）",
+      "tool": "createRegistryMemoryService（src/memory/registry-memory.ts:47-87、src/wiring.ts:861-866）→ createMemoryProviders（src/memory/provider-factory.ts:38。operation 17-33 が組織の client の MCP client を作る）→ createMcpMemoryProvider（src/memory/mcp-memory-provider.ts:64-163）",
       "amate_gate": "配備の設定 MEMORY_PROVIDER_CONFIG（src/config.ts:584、overlay）か、管理者が置く記憶の登録簿（src/api/routes/admin/memory-registry.ts。registry-memory.ts:66-87 が版ごとに読み直す）。記憶の読み書きの操作（A-182・A-186・A-187 見込み）",
       "external_gate": "設定の client-credentials（組織）",
       "destination": "記憶（記憶の範囲の共有）",
@@ -77516,7 +77274,7 @@
       "system_name": "Resend",
       "object": "サインインのメール",
       "verb": "送る",
-      "tool": "POST /authorize → authorizeSubmit（plugins/auth/src/server.ts:437-481）→ 裏で sendLink（plugins/auth/src/server.ts:392-435）→ mailerFor（plugins/auth/src/email.ts:35-37）",
+      "tool": "POST /authorize → authorizeSubmit（plugins/auth/src/server.ts:432-476）→ 裏で sendLink（plugins/auth/src/server.ts:387-430）→ mailerFor（plugins/auth/src/email.ts:35-37）",
       "amate_gate": "許された宛先（emailAllowed: 表・ドメイン・core の招待、server.ts:120-126・398）と、送り元 IP・宛先ごとの流量（server.ts:396-410）。core に届かなければ送らない（server.ts:411-417）",
       "external_gate": "組織の RESEND_API_KEY（AUTH_EMAIL_TRANSPORT が smtp でないとき）",
       "destination": "宛先のメール",
@@ -77530,7 +77288,7 @@
       "system_name": "SMTP",
       "object": "サインインのメール",
       "verb": "送る（SMTP）",
-      "tool": "smtpMailer（plugins/auth/src/email.ts:9-33、nodemailer）← sendLink（plugins/auth/src/server.ts:387-430、authorizeSubmit 475 から裏で呼ぶ）",
+      "tool": "smtpMailer（plugins/auth/src/email.ts:9-33、nodemailer）← sendLink（plugins/auth/src/server.ts:382-425、authorizeSubmit 475 から裏で呼ぶ）",
       "amate_gate": "X-20 のサインインのメールと同じ",
       "external_gate": "組織の SMTP_USERNAME・SMTP_PASSWORD（AUTH_EMAIL_TRANSPORT=smtp）",
       "destination": "宛先のメール",
@@ -77558,7 +77316,7 @@
       "system_name": "鍵束に登録したサービス",
       "object": "鍵束の鍵で呼ぶ相手の API",
       "verb": "実行時に決まる（作業場の env に差して AI が直に呼ぶ）",
-      "tool": "registerKeychainCredentials（src/core/orchestrator.ts:1673-1718、grantsForScope と本人の鍵）",
+      "tool": "registerKeychainCredentials（src/core/orchestrator.ts:1671-1716、grantsForScope と本人の鍵）",
       "amate_gate": "外の Slack の回でなく strictReadOnly でない。範囲への付与（keychain grants）の分（orchestrator.ts:1663-1683）、本人の鍵は ownCredentialsAllowed のとき（orchestrator.ts:1684-1704、使う度に authorizeOwnerCredentials）。broker の鍵と Composio などの裏の鍵は差さない（orchestrator.ts:1664・1686）。個人のメールの host を外すのは付与の分だけ（orchestrator.ts:1665）",
       "external_gate": "付与された鍵か本人の鍵",
       "destination": "会話（作業場の出力を AI が返す。その会話の参加者）",
@@ -78602,11 +78360,11 @@
       "ms": ["edited_at", "created_at", "deleted_at"],
       "shapes": [],
       "rels": [],
-      "skip": ["org_id は設定の ORG_ID（configOrgId()）の値（src/surface-cache/surface-cache.ts:54）"],
+      "skip": ["org_id は設定の ORG_ID（configOrgId()）の値（src/surface-cache/surface-cache.ts:61）"],
       "note": "",
       "src": [
         "?{channel_messages}: [{org_id:string}], [{container:string}], [{ts:string}], {sub:string}, {author_id:string}, {author_name:string}, {text:string!=\"\"}, {mentions:json}, {self:bool!=false}, {bot:bool!=false}, {mentions_self:bool!=false}, {edited_at:datetime(ms)}, {deleted:bool!=false}, {created_at:datetime(ms)!}, {handled:bool!=false}, {tsv:text_search:=to_tsvector('english', coalesce(text, ''))}, {deleted_at:datetime(ms)}, {broadcast:bool!=false}, {subtype:string}, {bot_id:string}, {raw:json}, {surface:string!=\"slack\"}, {account:string!=\"\"}",
-        "# 関係にしない: org_id は設定の ORG_ID（configOrgId()）の値（src/surface-cache/surface-cache.ts:54）",
+        "# 関係にしない: org_id は設定の ORG_ID（configOrgId()）の値（src/surface-cache/surface-cache.ts:61）",
         "@index channel_messages(org_id, container, ts)",
         "@index channel_messages(org_id, container) where deleted = FALSE",
         "@index channel_messages(org_id, container, sub, ts)",
@@ -78718,16 +78476,16 @@
     {
       "id": "channel_state",
       "kind": "専用の列",
-      "ncol": 8,
+      "ncol": 10,
       "pk": ["org_id", "container"],
-      "ms": ["updated_at"],
+      "ms": ["updated_at", "members_observed_at"],
       "shapes": [],
       "rels": [],
-      "skip": ["org_id は設定の ORG_ID（configOrgId()）の値（src/surface-cache/surface-cache.ts:54, 296）"],
+      "skip": ["org_id は設定の ORG_ID（configOrgId()）の値（src/surface-cache/surface-cache.ts:61, 296）"],
       "note": "",
       "src": [
-        "?{channel_state}: [{org_id:string}], [{container:string}], {last_ts:string}, {oldest_ts:string}, {name:string}, {kind:string}, {members:json!=\"[]\"}, {updated_at:datetime(ms)!}",
-        "# 関係にしない: org_id は設定の ORG_ID（configOrgId()）の値（src/surface-cache/surface-cache.ts:54, 296）"
+        "?{channel_state}: [{org_id:string}], [{container:string}], {last_ts:string}, {oldest_ts:string}, {name:string}, {kind:string}, {members:json!=\"[]\"}, {updated_at:datetime(ms)!}, {internal_members:json}, {members_observed_at:datetime(ms)}",
+        "# 関係にしない: org_id は設定の ORG_ID（configOrgId()）の値（src/surface-cache/surface-cache.ts:61, 296）"
       ],
       "did": "D-021",
       "parent": null,
@@ -79641,12 +79399,12 @@
           "why": "値の頭 personal:・channel:・team:・org:・group: で見分け、頭を外した残りが主キー（personal は principal）。src/processes/process-registry.ts:143"
         }
       ],
-      "skip": ["run_id は使われていない列。書き手が 0 で常に NULL（src/connectors/background-exec-broker.ts:179）"],
+      "skip": ["run_id は使われていない列。書き手が 0 で常に NULL（src/connectors/background-exec-broker.ts:173）"],
       "note": "",
       "src": [
         "?{process_sessions}: [{process_id:string}], ({scope_id:string!}), {kind:string!}, {command:string!}, {started_at:datetime(ms)!}, {expires_at:datetime(ms)!}, {status:string!}, {session_ref:string}, {run_id:string}, {sandbox_id:string}, {purpose:string}, {credential_files:json}",
         "~> 範囲{principal|channel|team|org|group via scope_id} <logical code>  # 値の頭 personal:・channel:・team:・org:・group: で見分け、頭を外した残りが主キー（personal は principal）。src/processes/process-registry.ts:143",
-        "# 関係にしない: run_id は使われていない列。書き手が 0 で常に NULL（src/connectors/background-exec-broker.ts:179）",
+        "# 関係にしない: run_id は使われていない列。書き手が 0 で常に NULL（src/connectors/background-exec-broker.ts:173）",
         "@index process_sessions(scope_id, status)",
         "@pg index process_sessions(scope_id, status) name=idx_proc_scope_status"
       ],
@@ -79704,14 +79462,14 @@
           "jn": "",
           "via": "run_id",
           "cf": "code",
-          "why": "コードで確かめた（src/core/orchestrator.ts:3973）"
+          "why": "コードで確かめた（src/core/orchestrator.ts:3972）"
         }
       ],
       "skip": [],
       "note": "",
       "src": [
         "?{run_activity}: [{id:bigint^}], ({run_id:string!}), {seq:bigint!}, {parent_seq:bigint}, {type:string!}, {payload:json!}, {created_at:datetime(ms)!}",
-        "~> runs{runs via run_id} <logical code>  # コードで確かめた（src/core/orchestrator.ts:3973）",
+        "~> runs{runs via run_id} <logical code>  # コードで確かめた（src/core/orchestrator.ts:3972）",
         "@index run_activity(run_id, id)",
         "@index run_activity(created_at)",
         "@pg index run_activity(run_id, id) name=idx_run_activity_run",
@@ -80097,7 +79855,7 @@
           "jn": "",
           "via": "author",
           "cf": "code",
-          "why": "src/core/orchestrator.ts:3645"
+          "why": "src/core/orchestrator.ts:3644"
         }
       ],
       "skip": ["書けない関係: items(session_id) と participants(session_id) は兄弟の結合（共通の親 sessions を介す）"],
@@ -80105,7 +79863,7 @@
       "src": [
         "    -- ?{items via session_id}: [({tenant_id:uuid})], [({session_id:string})], [{seq:bigint}], {turn_id:uuid}, {kind:enum(UserMessage|SteeringMessage|AgentMessage|Reasoning|ToolCall|ToolResult|Elicitation|ElicitationResponse|Wake|Error|ContextCompaction|Retraction|Stop|RuntimeChange)!}, ({author:string}), {call_id:string}, {elicit_id:string}, {wake_cause:enum(cron|webhook|child_done|system)}, {error_code:string}, {text:string}, {tool:string}, {step:int}, {variant:string}, {is_error:bool}, {hidden:bool}, {external_id:string}, {through_seq:bigint}, {approved:bool}, ({blob_sha:bytes}), {search:text_search:=to_tsvector('simple', coalesce(text, ''))}, {body:json!}, {created_at:datetime!}",
         "-> blobs{blobs via (tenant_id, blob_sha)}",
-        "~> principal{principal via author} <logical code>  # src/core/orchestrator.ts:3645",
+        "~> principal{principal via author} <logical code>  # src/core/orchestrator.ts:3644",
         "# 書けない関係: items(session_id) と participants(session_id) は兄弟の結合（共通の親 sessions を介す）",
         "@check items: seq >= 0",
         "@check items: author <> ''",
@@ -80520,7 +80278,7 @@
       "note": "",
       "src": [
         "?{auto_flagger_configs}: [{id:string}], {json:json<PersistedAutoFlaggerConfig>!}",
-        "% ?{PersistedAutoFlaggerConfig}: {scopeId:json!}  # 表と形 PersistedAutoFlaggerConfig は無い（自動の印付けの設定が無い。src/wiring.ts:1986 は表が在れば harnessId を消す移行だけ）"
+        "% ?{PersistedAutoFlaggerConfig}: {scopeId:json!}  # 表と形 PersistedAutoFlaggerConfig は無い（自動の印付けの設定が無い。src/wiring.ts:1985 は表が在れば harnessId を消す移行だけ）"
       ],
       "did": "D-075",
       "parent": null,
@@ -81414,7 +81172,7 @@
         "@index loop_outputs(id) where json->>'itemId' ~ '[^\\x01-\\x7f]'",
         "@pg index loop_outputs((lower(json->>'itemId'))) name=loop_outputs_itemid_fold using=hash concurrently",
         "@pg index loop_outputs(id) where json->>'itemId' ~ '[^\\x01-\\x7f]' name=loop_outputs_itemid_unicode concurrently",
-        "% ?{LoopOutput}: {id:string!}, {loopId:string!}, {itemId:string!}, {attemptId:string!}, {shipAction:string!}, {label:string}, {externalRef:string}, {title:string!}, {summary:string}, {state:json!}, {capturedBy:enum(ledger|classifier|agent)!}, {createdAt:datetime(ms)!}, {updatedAt:datetime(ms)!}, {decidedBy:string}, {decidedAt:datetime(ms)}, {decisionNote:string}, {claimedAt:datetime(ms)}, {claimToken:string}, {shipFireKey:string}, {shipResult:json}, {supersedesOutputIds:string[]}, {supersededByOutputIds:string[]}  # src/loops/types.ts:146"
+        "% ?{LoopOutput}: {id:string!}, {loopId:string!}, {itemId:string!}, {attemptId:string!}, {shipAction:string!}, {label:string}, {externalRef:string}, {title:string!}, {summary:string}, {state:json!}, {capturedBy:enum(ledger|classifier|agent)!}, {createdAt:datetime(ms)!}, {updatedAt:datetime(ms)!}, {decidedBy:string}, {decidedAt:datetime(ms)}, {decisionNote:string}, {claimedAt:datetime(ms)}, {claimToken:string}, {shipFireKey:string}, {shipResult:json}, {supersedesOutputIds:string[]}  # src/loops/types.ts:146"
       ],
       "did": "D-118",
       "parent": null,
@@ -81601,7 +81359,7 @@
       "note": "",
       "src": [
         "?{oauth_flows}: [{id:string}], {json:json<OAuthState>!}",
-        "% ?{OAuthState}: {provider:string!}, {principalId:string!}, {redirectUri:string!}, {issuedAt:datetime(ms)!}, {nonce:string!}, {returnTo:string}, {orgId:string}, {accountType:json}, {clientRef:string}, {codeVerifier:string}, {consentLinkId:string}  # src/connectors/oauth.ts:746"
+        "% ?{OAuthState}: {provider:string!}, {principalId:string!}, {redirectUri:string!}, {issuedAt:datetime(ms)!}, {nonce:string!}, {returnTo:string}, {orgId:string}, {accountType:json}, {clientRef:string}, {codeVerifier:string}, {consentLinkId:string}  # src/connectors/oauth.ts:745"
       ],
       "did": "D-127",
       "parent": null,
@@ -82764,7 +82522,7 @@
       "shapes": ["StoredRenderBase"],
       "rels": [],
       "skip": [],
-      "note": "Render の作業場で image を設定したときだけ作られる。src/wiring.ts:1004",
+      "note": "Render の作業場で image を設定したときだけ作られる。src/wiring.ts:1005",
       "src": [
         "?{render_sandbox_bases}: [{id:string}], {json:json<StoredRenderBase>!}",
         "% ?{StoredRenderBase}: {ref:string!}, {snapshot:json}, {readyAtMs:datetime(ms)}, {error:string}  # src/sandbox/render-base.ts:15"
@@ -83124,7 +82882,7 @@
       "shapes": ["StoredRenderNamespace"],
       "rels": [],
       "skip": [],
-      "note": "Render の作業場で image を設定したときだけ作られる。src/wiring.ts:1004",
+      "note": "Render の作業場で image を設定したときだけ作られる。src/wiring.ts:1005",
       "src": [
         "?{render_sandbox_namespace}: [{id:string}], {json:json<StoredRenderNamespace>!}",
         "% ?{StoredRenderNamespace}: {id:string!}  # src/sandbox/render-sandbox.ts:88"

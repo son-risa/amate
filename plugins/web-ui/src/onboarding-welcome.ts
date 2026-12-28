@@ -37,6 +37,38 @@ import "./slack-account";
 import "./welcome-about";
 import { firstName } from "./welcome-about-scenes";
 
+async function fetchPages<T>(
+  url: (cursor: string) => string,
+  signal: AbortSignal,
+  failed: string,
+  stuck: string,
+  onPage?: (items: T[]) => Promise<void>,
+): Promise<T[]> {
+  const items: T[] = [];
+  const seen = new Set<string>();
+  let cursor = "";
+  do {
+    if (seen.has(cursor)) throw new Error(stuck);
+    seen.add(cursor);
+    const response = await webFetch(url(cursor), { signal });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(result.items))
+      throw new Error(result.message ? serverText(result.message) : failed);
+    items.push(...result.items);
+    cursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
+    if (cursor) await onPage?.(items);
+  } while (cursor);
+  return items;
+}
+
+function rankServices(items: Array<Omit<ConnectionService, "popularity">>): ConnectionService[] {
+  const services: ConnectionService[] = [];
+  for (const item of items)
+    if (item.id !== "slack" && !services.some((service) => service.id === item.id))
+      services.push({ ...item, popularity: 100000 - services.length });
+  return services;
+}
+
 export class OnboardingWelcome extends LitElement {
   static properties = {
     me: { attribute: false },
@@ -326,21 +358,12 @@ export class OnboardingWelcome extends LitElement {
     const controller = (this.connectionsController = new AbortController());
     this.connectionError = "";
     try {
-      const accounts: ConnectedAccount[] = [];
-      const seen = new Set<string>();
-      let cursor = "";
-      do {
-        if (seen.has(cursor) || seen.size >= 100) throw new Error(t("Could not finish checking connected apps."));
-        seen.add(cursor);
-        const response = await webFetch(`${this.base}api/composio/connections?${new URLSearchParams({ cursor })}`, {
-          signal: controller.signal,
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !Array.isArray(result.items))
-          throw new Error(t("Could not check connected apps. Please try again."));
-        accounts.push(...result.items);
-        cursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
-      } while (cursor);
+      const accounts = await fetchPages<ConnectedAccount>(
+        (cursor) => `${this.base}api/composio/connections?${new URLSearchParams({ cursor })}`,
+        controller.signal,
+        t("Could not check connected apps. Please try again."),
+        t("Could not finish checking connected apps."),
+      );
       if (!this.isConnected || controller.signal.aborted) return;
       this.connections = accounts;
       this.connectionsChecked = true;
@@ -401,33 +424,17 @@ export class OnboardingWelcome extends LitElement {
       await this.updateComplete;
       this.drawPicker();
     };
-    const load = async (toolkit: string): Promise<ConnectionService[]> => {
-      const services: ConnectionService[] = [];
-      const cursors = new Set<string>();
-      let cursor = "";
-      do {
-        if (cursors.has(cursor)) throw new Error(t("Could not finish loading apps. Please try again."));
-        cursors.add(cursor);
-        const query = new URLSearchParams({ cursor, ...(toolkit ? { toolkit } : {}) });
-        const response = await webFetch(`${this.base}api/composio/toolkits?${query}`, { signal: controller.signal });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok)
-          throw new Error(
-            result.message
-              ? serverText(result.message)
-              : t("App connections are unavailable right now. Please try again."),
-          );
-        if (!Array.isArray(result.items)) throw new Error(t("Could not load apps. Please try again."));
-        for (const item of result.items as Array<Omit<ConnectionService, "popularity">>) {
-          if (item.id !== "slack" && !services.some((service) => service.id === item.id))
-            services.push({ ...item, popularity: 100000 - services.length });
-        }
-        cursor = typeof result.nextCursor === "string" ? result.nextCursor : "";
-        if (cursors.size > 100) throw new Error(t("Could not finish loading apps. Please try again."));
-        if (!toolkit && cursor) await show(services);
-      } while (cursor);
-      return services;
-    };
+    const load = async (toolkit: string): Promise<ConnectionService[]> =>
+      rankServices(
+        await fetchPages<Omit<ConnectionService, "popularity">>(
+          (cursor) =>
+            `${this.base}api/composio/toolkits?${new URLSearchParams({ cursor, ...(toolkit ? { toolkit } : {}) })}`,
+          controller.signal,
+          t("App connections are unavailable right now. Please try again."),
+          t("Could not finish loading apps. Please try again."),
+          toolkit ? undefined : (items) => show(rankServices(items)),
+        ),
+      );
     try {
       const asked = this.widget === "apps" ? this.toolkit : "";
       let services = asked ? await load(asked) : [];

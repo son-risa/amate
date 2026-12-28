@@ -1783,7 +1783,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-038", "S-039", "S-040", "S-357"]
+    "settings": ["S-040", "S-357"]
   },
   "PRM-197": {
     "name": "Even in a browser that signed in before, it cannot sign in silently when the remembered period has expired, when the remembering was revoked, when it was asked to sign in again, or when signing in by that person's email is no longer allowed, and it cannot get in when AMATE cannot read the remembered record",
@@ -1792,7 +1792,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-024", "S-046", "S-047"]
+    "settings": ["S-024"]
   },
   "PRM-198": {
     "name": "A request without the person's signature that AMATE's screen passes to AMATE's core, and a request with a signature made with a secret value that is not the screen's, are refused; a request to read, write or talk to the AI under the name of a person different from the signer is also refused, and an admin request is refused without the person's signature",
@@ -3645,31 +3645,20 @@
     ]
   },
   "PRM-445": {
-    "name": "With none of 24 sign-in settings in the environment (link, code, access, request and session lifetimes, send and password limits, SMTP, client, issuer and branding), the auth plugin uses its default for each, and with any one of them set, it uses that value: a number as given, a string without surrounding spaces, the issuer without a trailing slash and with its path as the public path, AUTH_EMAIL_TRANSPORT=smtp choosing SMTP, and SMTP_TLS, or SMTP_PORT=465 without it, choosing the TLS mode",
-    "ja": "環境に 24 のサインイン設定（リンク・コード・アクセス・求め・セッションの寿命、送信とパスワードの上限、SMTP、クライアント、発行元、ブランド）のどれもないとき、認証プラグインはそれぞれの既定を使い、どれかを設定したときは、その値を使う。数は与えたとおりに、文字列は前後の空白なしに、発行元は末尾のスラッシュなしでその道を公開の道として使い、AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ",
+    "name": "With none of 13 sign-in settings in the environment (SMTP, client, redirect address, token secret, issuer, branding and how email is sent), the auth plugin uses their defaults, and with any one of them set, it uses that value: a number as given, the client id, redirect address, brand name, favicon and SMTP host without surrounding spaces, the issuer without a trailing slash and with its path as the public path, AUTH_EMAIL_TRANSPORT=smtp choosing SMTP, and SMTP_TLS, or SMTP_PORT=465 without it, choosing the TLS mode",
+    "ja": "環境に 13 のサインイン設定（SMTP、クライアント、戻り先の住所、トークンの秘密、発行元、ブランド、メールの送り方）のどれもないとき、認証プラグインはそれぞれの既定を使い、どれかを設定したときは、その値を使う。数は与えたとおりに、クライアントの番号・戻り先の住所・ブランドの名・ファビコン・SMTP のホストは前後の空白なしに、発行元は末尾のスラッシュなしでその道を公開の道として使い、AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ",
     "requirement": "REQ-210",
     "origin": "amate",
     "state": "current",
     "operations": [],
     "settings": [
-      "S-023",
       "S-026",
       "S-029",
       "S-030",
-      "S-031",
       "S-033",
       "S-035",
       "S-036",
-      "S-037",
-      "S-038",
-      "S-039",
       "S-041",
-      "S-042",
-      "S-043",
-      "S-044",
-      "S-045",
-      "S-046",
-      "S-047",
       "S-049",
       "S-425",
       "S-426",
@@ -8434,8 +8423,8 @@
     "settings": []
   },
   "PRM-1271": {
-    "name": "Given a state sealed for another org (other) and signed in as the person the state names (U1), GET /v1/connectors/oauth/google/callback answers 400 with a message naming a different org, and does not exchange the code with the provider",
-    "ja": "別の組織（other）に封じた state を、state が名指す本人（U1）のサインインで渡すと、GET /v1/connectors/oauth/google/callback は、別の組織と述べる message 付きの 400 を返し、提供元とコードを交換しない",
+    "name": "Given a state made for another org (other) and signed in as the person the state names (U1), GET /v1/connectors/oauth/google/callback answers 400 with a message naming a different org, and does not exchange the code with the provider",
+    "ja": "別の組織（other）のために作った state を、state が名指す本人（U1）のサインインで渡すと、GET /v1/connectors/oauth/google/callback は、別の組織と述べる message 付きの 400 を返し、提供元とコードを交換しない",
     "requirement": "REQ-381",
     "origin": "amate",
     "state": "current",
@@ -10622,28 +10611,21 @@
     "closed": "検査の道具の性質"
   },
   "PRM-1532": {
-    "name": "In production the sign-in service refuses to start with no allowlist, with a missing or placeholder client id, client secret, token secret or signing key, without core's signing secret, with a short or reused secret, with an http address that is not loopback, with SMTP TLS off, with a malformed allowlist or sender, or with a link, code, access or request lifetime, a send limit or a send window over its ceiling. Without email settings it starts and creates no mailer. The sign-in email carries the same link in its text and its HTML, escaped in the HTML, and a refusal by Resend is raised with its reason",
-    "ja": "本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人、上限を超えた、リンク・コード・アクセス・求めの寿命、送る回数、送る回数を数える時間の幅。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML ではリンクの記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする",
+    "name": "In production the sign-in service refuses to start with no allowlist, with a missing or placeholder client id, client secret, token secret or signing key, without core's signing secret, with a short or reused secret, with an http address that is not loopback, with SMTP TLS off, or with a malformed allowlist or sender. Without email settings it starts and creates no mailer. The sign-in email carries the same link in its text and its HTML, escaped in the HTML, and a refusal by Resend is raised with its reason",
+    "ja": "本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML ではリンクの記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする",
     "requirement": "REQ-210",
     "origin": "upstream",
     "state": "current",
     "operations": [],
     "settings": [
-      "S-023",
       "S-024",
       "S-025",
       "S-029",
       "S-030",
-      "S-031",
       "S-032",
       "S-033",
       "S-036",
-      "S-037",
       "S-041",
-      "S-042",
-      "S-043",
-      "S-044",
-      "S-045",
       "S-048",
       "S-049",
       "S-115",

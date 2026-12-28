@@ -205,6 +205,7 @@ function capsFromBody(value: unknown): ParsedBody<Loop["caps"]> {
 }
 
 const TRIAGE_INSTRUCTIONS_MAX = 4000;
+const TRIAGE_ERROR = `triage must be {prioritize?, consolidate?: {enabled: boolean, instructions?: string up to ${TRIAGE_INSTRUCTIONS_MAX} chars}}`;
 
 function triageFromBody(value: unknown): LoopTriageConfig | null | undefined {
   if (value === undefined) return undefined;
@@ -222,37 +223,59 @@ function triageFromBody(value: unknown): LoopTriageConfig | null | undefined {
   return config;
 }
 
+interface LoopFields {
+  shipActions: Loop["shipActions"];
+  caps?: Loop["caps"];
+  governor?: Loop["governor"];
+  destination?: LoopPatch["destination"];
+}
+
+function destinationFromBody(ctx: ApiCtx, key: unknown, clearable: boolean): ParsedBody<LoopPatch["destination"]> {
+  if (key === undefined) return {};
+  if (typeof key !== "string" && !(clearable && key === null))
+    return { invalid: clearable ? "destinationKey must be a string or null" : "destinationKey must be a string" };
+  if (!ctx.capability) return { invalid: "destinationKey requires an agent capability" };
+  if (key === null) return { value: null };
+  const resolved = resolveCapabilityDestination(ctx.capability, key);
+  return resolved.ok && resolved.destination
+    ? { value: resolved.destination }
+    : { invalid: "destinationKey is not available" };
+}
+
+function loopFieldsFromBody(ctx: ApiCtx, b: Record<string, unknown>, clearable: boolean): ParsedBody<LoopFields> {
+  if (b.icon !== undefined && !validLoopIcon(b.icon))
+    return { invalid: loopIconError(translatorFor(ctx.req.headers["accept-language"])) };
+  const shipActions = shipActionsFromBody(b.shipActions);
+  if (shipActions === null) return { invalid: 'shipActions must be [{action, gate: "auto"|"hold"}]' };
+  const caps = capsFromBody(b.caps);
+  const governor = governorFromBody(b.governor);
+  const destination = destinationFromBody(ctx, b.destinationKey, clearable);
+  const invalid = caps.invalid ?? governor.invalid ?? destination.invalid;
+  if (invalid) return { invalid };
+  return {
+    value: { shipActions, caps: caps.value, governor: governor.value, destination: destination.value },
+  };
+}
+
 async function createLoop(ctx: ApiCtx): Promise<void> {
   const deps = ctx.deps.loops;
   const acting = actingPrincipal(ctx);
   if (!acting) return;
   const b = isObj(ctx.body) ? ctx.body : {};
-  if (b.icon !== undefined && !validLoopIcon(b.icon))
-    return sendJson(ctx.res, 400, {
-      error: "bad_request",
-      message: loopIconError(translatorFor(ctx.req.headers["accept-language"])),
-    });
   if (typeof b.name !== "string" || !b.name.trim())
     return sendJson(ctx.res, 400, { error: "bad_request", message: "name required" });
   if (typeof b.playbook !== "string" || !b.playbook.trim())
     return sendJson(ctx.res, 400, { error: "bad_request", message: "playbook required" });
   if (typeof b.successCondition !== "string" || !b.successCondition.trim())
     return sendJson(ctx.res, 400, { error: "bad_request", message: "successCondition required" });
-  const shipActions = shipActionsFromBody(b.shipActions);
-  if (shipActions === null)
-    return sendJson(ctx.res, 400, {
-      error: "bad_request",
-      message: 'shipActions must be [{action, gate: "auto"|"hold"}]',
-    });
+  const { value: fields, invalid } = loopFieldsFromBody(ctx, b, false);
+  if (!fields) return sendJson(ctx.res, 400, { error: "bad_request", message: invalid });
+  const { shipActions, caps, governor, destination } = fields;
   if (
     shipActions.some((policy) => policy.gate === "auto") &&
     !(await requireSignOff(ctx, (t) => t("Create a loop that ships without holding for review")))
   )
     return;
-  const { value: caps, invalid: invalidCaps } = capsFromBody(b.caps);
-  const { value: governor, invalid: invalidGovernor } = governorFromBody(b.governor);
-  const invalid = invalidCaps ?? invalidGovernor;
-  if (invalid) return sendJson(ctx.res, 400, { error: "bad_request", message: invalid });
   let schedule;
   if (b.schedule !== undefined) {
     const defaultTimezone =
@@ -268,18 +291,8 @@ async function createLoop(ctx: ApiCtx): Promise<void> {
       return sendJson(ctx.res, 400, { error: "bad_request", message: errMessage(e) });
     }
   }
-  let destination;
-  if (b.destinationKey !== undefined) {
-    if (typeof b.destinationKey !== "string")
-      return sendJson(ctx.res, 400, { error: "bad_request", message: "destinationKey must be a string" });
-    if (!ctx.capability)
-      return sendJson(ctx.res, 400, { error: "bad_request", message: "destinationKey requires an agent capability" });
-    const resolved = resolveCapabilityDestination(ctx.capability, b.destinationKey);
-    if (!resolved.ok || !resolved.destination)
-      return sendJson(ctx.res, 400, { error: "bad_request", message: "destinationKey is not available" });
-    if (!(await requireSignOff(ctx, (t) => t("Create a loop that posts to a chosen destination"), true))) return;
-    destination = resolved.destination;
-  }
+  if (destination && !(await requireSignOff(ctx, (t) => t("Create a loop that posts to a chosen destination"), true)))
+    return;
   const home =
     typeof b.persona === "string"
       ? await personaOwner(ctx.app, acting.capability ?? acting, b.persona, false, "loop")
@@ -396,16 +409,16 @@ async function patchLoop(ctx: ApiCtx): Promise<void> {
   const { deps, loop, acting } = loaded;
   if (!(await requireLoopAuthority(ctx, deps, loop))) return;
   const b = isObj(ctx.body) ? ctx.body : {};
-  if (b.icon !== undefined && !validLoopIcon(b.icon))
-    return sendJson(ctx.res, 400, {
-      error: "bad_request",
-      message: loopIconError(translatorFor(ctx.req.headers["accept-language"])),
-    });
   const onlyStops =
     Object.keys(b).every((key) => key === "state") &&
     b.state !== "enabled" &&
     (loop.state === "enabled" || b.state === "archived");
   if (!onlyStops && !(await ownerInstructs(ctx, loop, acting.actorId))) return;
+  const { value: fields, invalid } = loopFieldsFromBody(ctx, b, true);
+  if (!fields) return sendJson(ctx.res, 400, { error: "bad_request", message: invalid });
+  const triage = triageFromBody(b.triage);
+  if (triage === null) return sendJson(ctx.res, 400, { error: "bad_request", message: TRIAGE_ERROR });
+  const { shipActions, caps, governor, destination } = fields;
   const patch: LoopPatch = {};
   if (typeof b.playbook === "string" && b.playbook.trim()) {
     patch.playbookEdit = {
@@ -444,15 +457,7 @@ async function patchLoop(ctx: ApiCtx): Promise<void> {
       ? { successChecks: b.successChecks.filter((c): c is string => typeof c === "string") }
       : {}),
   });
-  const { value: governor, invalid: invalidGovernor } = governorFromBody(b.governor);
-  if (invalidGovernor) return sendJson(ctx.res, 400, { error: "bad_request", message: invalidGovernor });
   if (governor !== undefined) patch.governor = governor;
-  const shipActions = b.shipActions === undefined ? [] : shipActionsFromBody(b.shipActions);
-  if (shipActions === null)
-    return sendJson(ctx.res, 400, {
-      error: "bad_request",
-      message: 'shipActions must be [{action, gate: "auto"|"hold"}]',
-    });
   const existingGates = new Map(loop.shipActions.map((policy) => [policy.action, policy.gate]));
   if (shipActions.some((policy) => policy.gate === "auto" && existingGates.get(policy.action) !== "auto")) {
     if (
@@ -461,15 +466,7 @@ async function patchLoop(ctx: ApiCtx): Promise<void> {
       return;
   }
   if (b.shipActions !== undefined) patch.shipActions = shipActions;
-  const { value: caps, invalid: invalidCaps } = capsFromBody(b.caps);
-  if (invalidCaps) return sendJson(ctx.res, 400, { error: "bad_request", message: invalidCaps });
   if (caps !== undefined) patch.caps = caps;
-  const triage = triageFromBody(b.triage);
-  if (triage === null)
-    return sendJson(ctx.res, 400, {
-      error: "bad_request",
-      message: `triage must be {prioritize?, consolidate?: {enabled: boolean, instructions?: string up to ${TRIAGE_INSTRUCTIONS_MAX} chars}}`,
-    });
   if (triage !== undefined) {
     const enabling = Object.values(triage).some((setting) => setting?.enabled === true);
     if (enabling && !(await triageAvailable(ctx, loop)))
@@ -480,20 +477,9 @@ async function patchLoop(ctx: ApiCtx): Promise<void> {
     if (!(await requireSignOff(ctx, (t) => t('Change triage for loop "{name}"', { name: loop.name }), true))) return;
     patch.triage = triage;
   }
-  if (b.destinationKey !== undefined) {
-    if (b.destinationKey !== null && typeof b.destinationKey !== "string")
-      return sendJson(ctx.res, 400, { error: "bad_request", message: "destinationKey must be a string or null" });
-    if (!ctx.capability)
-      return sendJson(ctx.res, 400, { error: "bad_request", message: "destinationKey requires an agent capability" });
+  if (destination !== undefined) {
     if (!(await requireSignOff(ctx, (t) => t('Change where loop "{name}" posts', { name: loop.name }), true))) return;
-    if (b.destinationKey === null) {
-      patch.destination = null;
-    } else {
-      const resolved = resolveCapabilityDestination(ctx.capability, b.destinationKey);
-      if (!resolved.ok || !resolved.destination)
-        return sendJson(ctx.res, 400, { error: "bad_request", message: "destinationKey is not available" });
-      patch.destination = resolved.destination;
-    }
+    patch.destination = destination;
   }
   const updated = Object.keys(patch).length > 0 ? await deps.store.update(loop.id, patch) : loop;
   if (!updated) return sendJson(ctx.res, 404, { error: "not_found", message: "no such loop" });
@@ -538,7 +524,7 @@ async function deleteLoop(ctx: ApiCtx): Promise<void> {
     scopeLabel: loop.ownerScopeId,
     detail: JSON.stringify({ name: loop.name, ...(loop.cronId ? { cronId: loop.cronId } : {}) }),
   });
-  if (loop.cronId && deps.crons) await deps.crons.delete(loop.cronId);
+  if (loop.cronId) await deps.crons.delete(loop.cronId);
   await deps.grants.deleteByLoop(loop.id);
   await deps.items.deleteByLoop(loop.id);
   await deps.outputs.deleteByLoop(loop.id);
@@ -554,11 +540,7 @@ async function previewLoopTriage(ctx: ApiCtx): Promise<void> {
   if (!(await triageAvailable(ctx, loop)))
     return sendJson(ctx.res, 404, { error: "not_found", message: "loop triage is not available" });
   const triage = triageFromBody(isObj(ctx.body) ? ctx.body.triage : undefined);
-  if (!triage)
-    return sendJson(ctx.res, 400, {
-      error: "bad_request",
-      message: `triage must be {prioritize?, consolidate?: {enabled: boolean, instructions?: string up to ${TRIAGE_INSTRUCTIONS_MAX} chars}}`,
-    });
+  if (!triage) return sendJson(ctx.res, 400, { error: "bad_request", message: TRIAGE_ERROR });
   if (!(await requireSignOff(ctx, (t) => t('Preview triage for loop "{name}"', { name: loop.name }), true))) return;
   audit(ctx, {
     principalId: acting.actorId,
@@ -629,7 +611,7 @@ async function decideOutput(ctx: ApiCtx): Promise<void> {
       scopeLabel: loop.ownerScopeId,
       detail: JSON.stringify({ outputId, decision }),
     });
-  if (b.decision === "ship" || b.decision === "shipped") {
+  if (b.decision === "ship") {
     const before = (await deps.outputs.get(outputId))?.state;
     const recordShip = (output: LoopOutput | null) => {
       if (output && output.state !== before && (output.decidedBy ?? acting.actorId) === acting.actorId)
@@ -652,7 +634,7 @@ async function decideOutput(ctx: ApiCtx): Promise<void> {
       return sendJson(ctx.res, 502, { error: "ship_failed", message: errMessage(e) });
     }
   }
-  if (b.decision === "return" || b.decision === "returned") {
+  if (b.decision === "return") {
     if (!note)
       return sendJson(ctx.res, 400, { error: "bad_request", message: "a return needs a note for the next attempt" });
     const returned = await deps.fire.returnOutput(loop.id, outputId, acting.actorId, note);
@@ -660,7 +642,7 @@ async function decideOutput(ctx: ApiCtx): Promise<void> {
     recordDecision(returned.state);
     return sendJson(ctx.res, 200, { output: returned });
   }
-  return sendJson(ctx.res, 400, { error: "bad_request", message: 'decision must be "shipped" or "returned"' });
+  return sendJson(ctx.res, 400, { error: "bad_request", message: 'decision must be "ship" or "return"' });
 }
 
 async function graduateShipAction(ctx: ApiCtx): Promise<void> {
