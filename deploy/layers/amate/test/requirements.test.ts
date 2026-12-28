@@ -285,7 +285,7 @@ test("a key written twice in one object is found however it is spelled or laid o
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
   "test/harness-sessions.test.ts":
-    "The fork asks a trigger whether the person still manages the scope it writes to, so the stand-in for the trigger answers that. A wait names its conversation here, so the three calls that wait pass it, and the setup hands out one more value; the four lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES. The fork adds two tests, on a long turn started by news and on a session stopped before its bridge connects",
+    "The fork asks a trigger whether the person still manages the scope it writes to, so the stand-in for the trigger answers that. A wait names its conversation here, so the three calls that wait pass it; the three lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES",
   "test/execute-scratch.test.ts":
     "The fork adds one test, that the scratch computer carries the run's identity, and one refusal of a credential that would set it. No upstream line changes",
   "test/secret-masking.test.ts":
@@ -581,8 +581,6 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
   "test/harness-sessions.test.ts": {
-    "  return { harness, calls, deliveries, create, store, thread, sync };":
-      "  return { harness, calls, deliveries, create, store, thread, turn, sync };",
     "  const [progress] = (await harness.wait(s.id, 0, 0))!.events;":
       "  const [progress] = (await harness.wait(s.id, 0, 0, starter))!.events;",
     "  const waited = harness.wait(s.id, undefined, 5_000);":

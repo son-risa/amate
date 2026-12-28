@@ -296,9 +296,14 @@
       "uncounted": "the kinds of news that start a turn are one list in one file, and the test sends each of them"
     },
     {
-      "en": "Once Claude Code has been told to stop, its news starts none.",
-      "ja": "止めるように言った後は、知らせが来ても回は始まらない。",
+      "en": "Once Claude Code has been told to stop, its news starts none,",
+      "ja": "止めるように言った後は、知らせが来ても回は始まらず、",
       "held": ["harness-stopped-still-wakes"]
+    },
+    {
+      "en": "and if its program never connected, the session is gone at the next check once an hour has passed.",
+      "ja": "プログラムが一度もつながっていなければ、1 時間を過ぎた後の見回りで無くなる。",
+      "held": ["harness-stopped-unconnected-kept"]
     },
     {
       "en": "An order is handed to the program again",
@@ -1868,7 +1873,7 @@
       "en": "and the earlier news is not given again there, also when the first turn ran for more than five minutes.",
       "ja": "前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ",
       "held": ["harness-running-news-given-again"],
-      "unheld": "the five minutes are passed by a clock the test moves"
+      "unheld": "the six minutes are written into the store by the test"
     }
   ]
 }

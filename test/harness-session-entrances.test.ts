@@ -6,6 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import pg from "pg";
 import { createServer } from "../src/api/server.ts";
 import {
   CAPABILITY_TTL_MS,
@@ -22,7 +23,7 @@ import { browserSessionDeps } from "./support/browser-session.ts";
 import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
-import { testTenant } from "./support/test-tenant.ts";
+import { ownerUrl, testTenant } from "./support/test-tenant.ts";
 
 type Json = Record<string, any>;
 
@@ -45,17 +46,13 @@ const gateway = {
   models: { "claude-haiku-5-5": "router/claude-haiku-latest" },
 };
 
-const built = stopAtEnd(
-  buildApp(
-    testConfig({
-      signingSecret: SECRET,
-      publicUrl: "https://qm.test",
-      publicWebUrl: "https://qm.test",
-      modelGateway: gateway,
-    }),
-    { canClaimRuns: () => false },
-  ),
-);
+const config = testConfig({
+  signingSecret: SECRET,
+  publicUrl: "https://qm.test",
+  publicWebUrl: "https://qm.test",
+  modelGateway: gateway,
+});
+const built = stopAtEnd(buildApp(config, { canClaimRuns: () => false }));
 const server = createServer(built.app, {
   ...testCore(built),
   ...browserSessionDeps,
@@ -167,6 +164,17 @@ async function atWork({ threadRef }: Json) {
     } as unknown as OrchestratorInput,
   });
   return claim(run.id);
+}
+async function age(id: string, path: string[], minutes: number) {
+  const owner = new pg.Client({ connectionString: ownerUrl(config.databaseUrl!).toString() });
+  await owner.connect();
+  const { rowCount } = await owner.query(
+    `UPDATE harness_sessions SET json = jsonb_set(json, $2, to_jsonb((json #>> $2)::bigint - $3::bigint))
+     WHERE id = $1`,
+    [id, path, minutes * 60_000],
+  );
+  await owner.end();
+  assert.equal(rowCount, 1);
 }
 async function elsewhereWoken() {
   const other = await start();
@@ -415,19 +423,22 @@ test("news that comes while the conversation is at work starts one turn when tha
   assert.match(woken[0]!.request.text!, /"kind":"turn_done"[\s\S]*"kind":"error"/);
 });
 
-test("news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news", async () => {
-  const { session, sync } = await start();
-  await sync([{ seq: 1, at: 1, kind: "question", requestId: ASKED, tool: "AskUserQuestion" }]);
-  await until(async () => (await wakes(session.id)).length > 0);
-  const [first] = await wakes(session.id);
-  const turn = await claim(first!.id);
-  await sync([{ seq: 2, at: 2, kind: "error" }]);
-  await turn.end();
-  await until(async () => (await wakes(session.id)).length > 1);
-  const later = (await wakes(session.id)).filter((run) => run.id !== first!.id);
-  assert.equal(later.length, 1);
-  assert.match(later[0]!.request.text!, /"kind":"error"/);
-  assert.doesNotMatch(later[0]!.request.text!, /"kind":"question"/);
+test("news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news, however long it ran", async () => {
+  for (const ranMinutes of [0, 6]) {
+    const { session, sync } = await start();
+    await sync([{ seq: 1, at: 1, kind: "question", requestId: ASKED, tool: "AskUserQuestion" }]);
+    await until(async () => (await wakes(session.id)).length > 0);
+    const [first] = await wakes(session.id);
+    const turn = await claim(first!.id);
+    await age(session.id, ["wakes", "0", "firedAt"], ranMinutes);
+    await sync([{ seq: 2, at: 2, kind: "error" }]);
+    await turn.end();
+    await until(async () => (await wakes(session.id)).length > 1);
+    const later = (await wakes(session.id)).filter((run) => run.id !== first!.id);
+    assert.equal(later.length, 1);
+    assert.match(later[0]!.request.text!, /"kind":"error"/);
+    assert.doesNotMatch(later[0]!.request.text!, /"kind":"question"/);
+  }
 });
 
 test("news still starts a turn when the wait that would have taken it was cut off, or belonged to another conversation", async () => {
@@ -472,4 +483,15 @@ test("news from a session that was told to stop starts no turn", async () => {
   await elsewhereWoken();
   assert.deepEqual(await wakes(stopped.session.id), []);
   assert.equal((await stopped.alice("GET", stopped.path)).status, 404);
+});
+
+test("a session told to stop before its program connected is gone once an hour has passed, and starts no turn", async () => {
+  const [old, recent] = [await start(), await start()];
+  await age(old.session.id, ["createdAt"], 61);
+  for (const { alice, path } of [old, recent])
+    assert.equal((await alice("POST", `${path}/commands`, { type: "stop" })).status, 201);
+  await built.harness.sweep();
+  assert.equal((await old.alice("GET", old.path)).status, 404);
+  assert.equal((await recent.alice("GET", recent.path)).status, 200);
+  assert.deepEqual(await wakes(old.session.id), []);
 });

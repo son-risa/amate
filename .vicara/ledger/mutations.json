@@ -62730,6 +62730,18 @@
     "by": "hand, 2026-12-28"
   },
   {
+    "id": "harness-stopped-unconnected-kept",
+    "file": "src/harness/harness-sessions.ts",
+    "find": "if (!s.wakes.length) return dropIfDone(s);",
+    "replace": "if (!s.wakes.length) return;",
+    "expect_red": ["TST-4748"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2076",
+    "aim": "a session stopped before its program connected is left in the store",
+    "why": "a session that has ended stays open to its conversation for good, and is looked at in every round",
+    "by": "hand, 2026-12-28"
+  },
+  {
     "id": "picker-one-account-alone",
     "file": "src/api/runtime-config.ts",
     "find": "return { ...body, account, otherAccounts };",
@@ -62830,8 +62842,8 @@
     "file": "src/harness/harness-sessions.ts",
     "find": "if (fired) return { unseen, due: at - fired.firedAt! < WAKE_REDRIVE_MS ? undefined : { ...fired, firedAt: at } };",
     "replace": "if (fired && at - fired.firedAt! < WAKE_REDRIVE_MS) return { unseen, due: undefined };",
-    "expect_red": ["TST-4748"],
-    "runner": "core:harness-sessions",
+    "expect_red": ["TST-4747"],
+    "runner": "core:harness-session-entrances",
     "promise": "PRM-2139",
     "aim": "news that a long turn is already working on is merged into the next",
     "why": "the AI acts twice on the same question",

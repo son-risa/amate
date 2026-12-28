@@ -15520,8 +15520,8 @@
     "settings": []
   },
   "PRM-2076": {
-    "name": "A question from Claude Code starts one turn in the conversation that started it, and the question waits once even when the program sends the same events again. A request for permission, a finished turn, an error and the end each start a turn there as well, and progress on its own does not. Once Claude Code has been told to stop, its news starts none. An order is handed to the program again until it says that it has received it, and not after.",
-    "ja": "Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。止めるように言った後は、知らせが来ても回は始まらない。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない",
+    "name": "A question from Claude Code starts one turn in the conversation that started it, and the question waits once even when the program sends the same events again. A request for permission, a finished turn, an error and the end each start a turn there as well, and progress on its own does not. Once Claude Code has been told to stop, its news starts none, and if its program never connected, the session is gone at the next check once an hour has passed. An order is handed to the program again until it says that it has received it, and not after.",
+    "ja": "Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。止めるように言った後は、知らせが来ても回は始まらず、プログラムが一度もつながっていなければ、1 時間を過ぎた後の見回りで無くなる。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない",
     "requirement": "REQ-432",
     "origin": "amate",
     "state": "current",

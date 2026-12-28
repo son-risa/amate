@@ -19868,14 +19868,14 @@
   },
   "TST-4747": {
     "file": "test/harness-session-entrances.test.ts",
-    "name": "news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news",
+    "name": "news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news, however long it ran",
     "runner": "core:harness-session-entrances",
     "promises": ["PRM-2139"]
   },
   "TST-4748": {
-    "file": "test/harness-sessions.test.ts",
-    "name": "a turn that Claude Code's news started and that runs past the redrive is followed by the later news alone",
-    "runner": "core:harness-sessions",
-    "promises": ["PRM-2139"]
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "a session told to stop before its program connected is gone once an hour has passed, and starts no turn",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2076"]
   }
 }
