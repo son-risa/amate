@@ -807,6 +807,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 上流の commit を取り込む変更では、GitHub の自動の検査が、消えたこの repo の行を一覧に出し、見る門が無く、その取り込みに限った確認済みの一覧にも無い新しい面が入ったら赤になる。行の一覧を作れないときも赤になる。上流の commit を含まない変更は、この段では調べずに通す。 | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | ci-incoming-surface-ignored, ci-incoming-lines-not-listed, ci-incoming-list-failure-ignored, ci-incoming-judged-for-all |
 | 上流の試験の folder にあって索引に載っていない試験の file が、上限の数を超えると、GitHub の自動の検査が赤になる。索引で入口を通らないとした試験に結ばれ、理由の無い約束の数が上限を超えたときと、入口を通るとした試験のうち要件の名も理由も無い物の数が上限を超えたときも、赤になる。 | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | ci-unsorted-cap-lifted, ci-entry-reason-cap-lifted, ci-index-requirement-cap-lifted |
 | pull request では、変異試験の仕組みが、取り込み先の commit から変わった壊し方を頼み、80 個までの組に分け、どの壊し方もちょうど 1 つの組に入れる。試験が赤にならなかった壊し方があると道具が知らせた組は赤になり、頼んだ壊し方より結果が少ない組も赤になる。 | `deploy/layers/amate/test/mutation-workflow.test.ts` | mutation-run-asks-for-all, mutation-run-since-itself, mutation-run-shard-too-large, mutation-run-target-in-two-shards, mutation-run-green-survivor-passes, mutation-run-missing-results-pass |
+| 変異試験の仕組みが予定の時刻に始まると、その repository 自身の main ブランチで全部を通した、いちばん新しい結果と比べ、全部を通す時だと道具が言えば台帳の全部を組に分け、そうでなければ組を 1 つも始めない。 | `deploy/layers/amate/test/mutation-workflow.test.ts` | mutation-schedule-other-branch, mutation-schedule-other-repository, mutation-schedule-oldest-run, mutation-schedule-not-due-runs-all, mutation-schedule-due-skipped |
 
 ## Tests no promise names
 
