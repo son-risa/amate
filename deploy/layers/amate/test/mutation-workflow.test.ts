@@ -20,8 +20,10 @@ function stepRunner(t: TestContext, job: string, name: string, tool: string) {
     const dir = mkdtempSync(join(tmpdir(), "mutation-workflow-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(join(dir, "bin"));
-    writeFileSync(join(dir, "bin", "node"), `#!/bin/bash\n${tool}`);
-    chmodSync(join(dir, "bin", "node"), 0o755);
+    for (const command of ["node", "gh"]) {
+      writeFileSync(join(dir, "bin", command), `#!/bin/bash\n${tool}`);
+      chmodSync(join(dir, "bin", command), 0o755);
+    }
     for (const [file, text] of Object.entries(files)) writeFileSync(join(dir, file), text);
     const git = (...args: string[]) =>
       execFileSync("git", ["-c", "user.email=t@example.com", "-c", "user.name=t", ...args], { cwd: dir });
@@ -89,4 +91,38 @@ test("a pull request asks for the targets changed since the commit it is merged 
   assert.equal(asked[asked.indexOf("--since") + 1], run.base);
   assert.equal(run.read("output").trim(), "shards=[0,1,2]");
   assert.equal(pick({ EVENT: "pull_request", COUNT: "0" }, { many: "" }).read("output").trim(), "shards=[]");
+});
+
+test("a scheduled start compares with the newest whole run on this repository's main branch and splits every target only when a whole run is due", (t) => {
+  const pick = stepRunner(
+    t,
+    "pick",
+    "Choose the targets and split them into shards of about eighty",
+    'if [ "${0##*/}" = gh ]; then if [ "$1" = api ]; then cat page-1; if [ "$2" = --paginate ]; then cat page-2; fi; else echo "$3" > downloaded; fi; exit; fi\nprintf "%s\\n" "$@" > asked\necho "mode=$MODE" >> "$GITHUB_OUTPUT"\nwhile [ $# -gt 0 ]; do [ "$1" = --out ] && cp many "$2"; shift; done\nexit 0\n',
+  );
+  const kept = (id: number, head_branch = "main", head_repository_id = 1, expired = false) => ({
+    expired,
+    workflow_run: { id, head_branch, head_repository_id, repository_id: 1 },
+  });
+  const files = (first: object[], second: object[] = []) => ({
+    many: "target\n".repeat(161),
+    "page-1": JSON.stringify({ artifacts: first }),
+    "page-2": JSON.stringify({ artifacts: second }),
+  });
+  const env = { EVENT: "schedule", GITHUB_REPOSITORY: "o/r", MODE: "full" };
+
+  const due = pick(
+    env,
+    files([kept(3), kept(4), kept(6, "topic"), kept(7, "main", 2), kept(8, "main", 1, true)], [kept(5)]),
+  );
+  assert.equal(due.status, 0, due.said);
+  assert.equal(due.read("downloaded").trim(), "5");
+  assert.match(due.read("asked"), /^--results\n.*\/kept\/mutation_results\.json$/m);
+  assert.match(due.read("output"), /^shards=\[0,1,2\]$/m);
+
+  const first = pick(env, files([]));
+  assert.equal(first.status, 0, first.said);
+  assert.ok(!first.read("asked").includes("--results"));
+  for (const MODE of ["partial", "none"])
+    assert.match(pick({ ...env, MODE }, files([kept(5)])).read("output"), /^shards=\[\]$/m);
 });
