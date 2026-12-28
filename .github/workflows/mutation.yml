@@ -20,17 +20,28 @@ jobs:
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
-          fetch-depth: 2
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version-file: .node-version
+          node-version-file: repo/.node-version
       - name: Choose the targets and split them into shards of about eighty
         id: pick
         env:
-          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+          EVENT: ${{ github.event_name }}
         run: |
-          node deploy/layers/amate/six-lists/mutations-concerned.ts $BASE > keys.txt
+          if [ "$EVENT" = pull_request ]; then
+            node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" --changed-only --since "$(git -C repo rev-parse HEAD^1)"
+          else
+            node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/keys.txt"
+          fi
           count=$(wc -l < keys.txt)
           echo "$count targets" >> "$GITHUB_STEP_SUMMARY"
           echo "shards=$(jq -nc --argjson n "$count" '[range(($n + 79) / 80 | floor)]')" >> "$GITHUB_OUTPUT"
