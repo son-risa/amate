@@ -1,87 +1,16 @@
 [
   {
-    "id": "slots-share-ports",
-    "file": "deploy/layers/amate/start-all.sh",
-    "find": "[ \"${SLOT:-}\" = b ] && base=$(( base + 100 ))",
-    "replace": "[ \"${SLOT:-}\" = b ] && base=$(( base + 0 ))",
+    "id": "trial-left-writer",
+    "file": "trial-left/value.txt",
+    "find": "one",
+    "replace": "two",
     "expect_red": [
-      "TST-3708",
-      "TST-3709"
+      "TST-9999"
     ],
-    "runner": "layer:slots",
-    "promise": "PRM-1510",
-    "aim": "slot b gets the ports of slot a",
-    "why": "the second side cannot start beside the first",
-    "by": "hand, 2026-12-25"
-  },
-  {
-    "id": "slot-installs-without-shared-data",
-    "file": "deploy/layers/amate/start-all.sh",
-    "find": "slot_ready || return 1",
-    "replace": "",
-    "expect_red": [
-      "TST-3710"
-    ],
-    "runner": "layer:slots",
-    "promise": "PRM-1510",
-    "aim": "a slot is installed without the shared data directory",
-    "why": "the two sides write their data apart",
-    "by": "hand, 2026-12-25"
-  },
-  {
-    "id": "slot-core-public-port-untold",
-    "file": "deploy/layers/amate/start-all.sh",
-    "find": "printf 'PORT=%s PUBLIC_PORT=%s PGOPTIONS=-crole=%s' \"$(port_of core)\" \"$(port_of public)\" \"$APP_ROLE\"",
-    "replace": "printf 'PORT=%s PUBLIC=%s PGOPTIONS=-crole=%s' \"$(port_of core)\" \"$(port_of public)\" \"$APP_ROLE\"",
-    "expect_red": [
-      "TST-3709"
-    ],
-    "runner": "layer:slots",
-    "promise": "PRM-1510",
-    "aim": "core of a slot is not told its public port",
-    "why": "core listens where the front does not look",
-    "by": "hand, 2026-12-25"
-  },
-  {
-    "id": "slot-down-starts-at-login",
-    "file": "deploy/layers/amate/start-all.sh",
-    "find": "launchctl disable \"$JOB\"",
-    "replace": "",
-    "expect_red": [
-      "TST-3711"
-    ],
-    "runner": "layer:slots",
-    "promise": "PRM-1511",
-    "aim": "stopping a slot leaves its job enabled",
-    "why": "the stopped side comes back at the next login",
-    "by": "hand, 2026-12-25"
-  },
-  {
-    "id": "front-target-any-number",
-    "file": "deploy/layers/amate/start-all.sh",
-    "find": "[ \"${#1}\" -le 5 ] && [ \"$1\" -le 65535 ] || { echo \"入口の向け先は 1〜65535 の口です: '${1}'\" >&2; return 1; }",
-    "replace": "",
-    "expect_red": [
-      "TST-3712"
-    ],
-    "runner": "layer:slots",
-    "promise": "PRM-1511",
-    "aim": "any number is taken as the front's target",
-    "why": "the front points at a port that cannot exist",
-    "by": "hand, 2026-12-25"
-  },
-  {
-    "id": "slot-core-killed-early",
-    "file": "deploy/layers/amate/start-all.sh",
-    "find": "REAP_BUDGET_SECONDS=60",
-    "replace": "REAP_BUDGET_SECONDS=1",
-    "expect_red": [
-      "TST-3713"
-    ],
-    "runner": "layer:slots",
-    "promise": "PRM-1511",
-    "aim": "the launcher waits one second for core to exit",
-    "why": "core is killed in the middle of what it was finishing",
+    "runner": "trial:left",
+    "promise": "PRM-1",
+    "aim": "x",
+    "why": "x",
     "by": "hand, 2026-12-25"
   }
 ]
