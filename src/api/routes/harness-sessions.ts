@@ -149,7 +149,7 @@ async function command(ctx: ApiCtx) {
   if (!added) return sendJson(ctx.res, 409, { error: "session_ended" });
   const { type, requestId, behavior, mode } = added;
   audit(ctx, {
-    principalId: added.by,
+    principalId: ctx.capability!.actorId,
     action: "harness.command",
     resource: session.id,
     scopeLabel: session.ownerScopeId,

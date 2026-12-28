@@ -18903,7 +18903,8 @@
       "PRM-2111",
       "PRM-2113",
       "PRM-2114",
-      "PRM-2115"
+      "PRM-2115",
+      "PRM-2137"
     ]
   },
   "TST-4597": {
@@ -19361,7 +19362,17 @@
   },
   "TST-4668": {
     "file": "test/harness-session-entrances.test.ts",
-    "promises": ["PRM-2073", "PRM-2074", "PRM-2075", "PRM-2076", "PRM-2077", "PRM-2122"]
+    "promises": [
+      "PRM-2073",
+      "PRM-2074",
+      "PRM-2075",
+      "PRM-2076",
+      "PRM-2077",
+      "PRM-2122",
+      "PRM-2134",
+      "PRM-2135",
+      "PRM-2136"
+    ]
   },
   "TST-4669": {
     "file": "test/harness-session-entrances.test.ts",
@@ -19816,5 +19827,35 @@
     "name": "a bare principalId caller cannot change a loop's triage or revoke its grants",
     "runner": "core:loop-routes",
     "promises": ["PRM-538"]
+  },
+  "TST-4741": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "starting returns a script that installs the program beside Claude Code and starts it in the named folder on the named models",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2134"]
+  },
+  "TST-4742": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "a conversation at work waits for Claude Code's next news, and what it saw there wakes nothing later",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2135"]
+  },
+  "TST-4743": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "news that comes while the conversation is at work starts one turn when that work ends",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2136"]
+  },
+  "TST-4744": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "news from a session that was told to stop starts no turn",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2076"]
+  },
+  "TST-4745": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "the model picker offers the company's models beside the person's own accounts, and a message runs on the account it was picked from",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2137"]
   }
 }

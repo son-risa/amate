@@ -3575,17 +3575,18 @@
     "level": "medium",
     "parent": "REQ-43",
     "surfaces": [
-      "route:POST SYNC_PATH",
+      "route:POST HARNESS_SYNC_PATH",
       "route:GET /v1/harness-sessions",
       "route:GET /v1/harness-sessions/:id",
       "route:POST /v1/harness-sessions",
       "route:POST /v1/harness-sessions/:id/commands",
+      "route:POST /v1/harness-sessions/:id/wait",
       "trigger:HarnessSession",
       "sweeper:harness-wakes"
     ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 790f5640a までの取り込みで上流が足した（8e485fcdb）。操作の一覧の A-635〜A-639。src/api/routes/harness-sessions.ts と src/harness/harness-sessions.ts。PRM-2073〜2077・2122 は、入口を通る試験 test/harness-session-entrances.test.ts が持つ。PRM-2079 の見回りには人や呼び手の入口が無いので、上流の部品の試験 test/harness-sessions.test.ts に結んだ。指図の監査の行（harness.command）は AMATE が足した。上流には無い。"
+    "note": "上流 790f5640a までの取り込みで上流が足した（8e485fcdb）。操作の一覧の A-635〜A-640。src/api/routes/harness-sessions.ts と src/harness/harness-sessions.ts。PRM-2073〜2077・2122・2134〜2136 は、入口を通る試験 test/harness-session-entrances.test.ts が持つ。PRM-2079 の見回りには人や呼び手の入口が無いので、上流の部品の試験 test/harness-sessions.test.ts に結んだ。指図の監査の行（harness.command）は AMATE が足した。上流には無い。"
   },
   "REQ-433": {
     "name": "パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、どの発言からの頼みかをその MCP サーバに伝える",
@@ -3602,5 +3603,14 @@
     "origin": "upstream",
     "state": "current",
     "note": "上流 2dc8c053b の取り込みで足した。組織の設定 S-686（既定はオフ）。src/core/orchestrator.ts の allowGuestActions が、外の人がいるパートナーチャットの、人の頼みの回だけに開く。定期実行のときは src/triggers/run-trigger.ts がもう一度見る。どの試験も入口の道を通らない: PRM-2123〜2125・2129 は test/generic-chat-surface.test.ts で genericChatEvents と AI の道具を直に呼び、PRM-2126〜2128 は道具の組み立てと共有の関数を、設定をオンにした形で直に呼ぶ。設定からその形になる所は PRM-2123・2124 が持つ。予約の動いた記録を作った本人が読めるようにする 1 行（src/api/cron-administration.ts の canAdministerCron）は AMATE が足した。AMATE だけにある、部屋を管理する人の判定が先に断っていたため。"
+  },
+  "REQ-435": {
+    "name": "Web の画面では、会社のモデルと、自分でつないだ AI アカウントのモデルを同じ一覧から選べ、送った言葉は選んだ口座で動く。組織が個人の AI アカウントを求めているときは、会社のモデルは選べない",
+    "level": "medium",
+    "parent": "REQ-27",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 e892e431d までの取り込みで足した（7065c531c）。src/api/runtime-config.ts の pickerRuntimeConfigBody と src/api/app-turn.ts の turnAccount。約束は画面の口を通る試験 test/signed-in-actions.test.ts が持つ。選んだ口座の鍵で本当に提供元を呼ぶ所までは、約束の試験は見ていない。"
   }
 }

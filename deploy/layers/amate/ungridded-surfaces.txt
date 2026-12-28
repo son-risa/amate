@@ -175,5 +175,6 @@ route:POST /v1/harness-sessions
 route:GET /v1/harness-sessions
 route:GET /v1/harness-sessions/:id
 route:POST /v1/harness-sessions/:id/commands
+route:POST /v1/harness-sessions/:id/wait
 trigger:HarnessSession
 sweeper:harness-wakes

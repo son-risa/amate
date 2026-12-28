@@ -524,3 +524,37 @@ test("the owner deletes a loop with its items and standing permissions from the 
   given(await as("alice", "DELETE", `/loops/${id}`));
   assert.deepEqual(await left(), [false, 0, 0]);
 });
+
+test("the model picker offers the company's models beside the person's own accounts, and a message runs on the account it was picked from", async () => {
+  const person = "bob";
+  const scope = personalScope(person);
+  await built.userModelCredentials.setApiKey(person, "openai", "synthetic-openai");
+  const picker = async () => given(await as(person, "GET", `/runtime-config?scopeId=${encodeURIComponent(scope)}`));
+  const accounts = (offered: Json) => [offered.account, offered.otherAccounts.map((other: Json) => other.account)];
+  const ranOn = async (name: string, modelAccount: string, model: string) => {
+    const threadRef = `web:${person}:${name}`;
+    const said = await as(person, "POST", "/turn", { threadRef, text: "hello", model, modelAccount });
+    if (said.json.status === "refused") return "refused";
+    assert.ok(said.json.runId, said.text);
+    return (await built.runs.get(said.json.runId))!.request.modelAccount;
+  };
+  const offered = await picker();
+  assert.deepEqual(accounts(offered), ["company", ["openai"]]);
+  const own = offered.otherAccounts[0].models as string[];
+  const companyOnly = (offered.models as string[]).find((model) => !own.includes(model))!;
+  assert.ok(own.length && companyOnly, JSON.stringify([own, offered.models]));
+  assert.equal(await ranOn("own", "openai", own[0]!), "openai");
+  assert.equal(await ranOn("company", "company", companyOnly), "company");
+  assert.equal(await ranOn("mixed", "openai", companyOnly), "refused");
+
+  await built.config.setPersonalModelAuth(person, true, "openai");
+  assert.deepEqual(accounts(await picker()), ["openai", ["company"]]);
+  await built.config.setIndividualModelAuth(true);
+  try {
+    assert.deepEqual(accounts(await picker()), ["openai", []]);
+    assert.equal(await ranOn("required", "company", own[0]!), "openai");
+  } finally {
+    await built.config.setIndividualModelAuth(false);
+    await built.config.setPersonalModelAuth(person, false);
+  }
+});
