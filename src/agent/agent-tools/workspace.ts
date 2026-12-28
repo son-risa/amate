@@ -364,9 +364,7 @@ export function workspaceTools(kit: ToolKit) {
       ),
       name: Type.Optional(
         Type.String({
-          description: ref.current?.manageApp
-            ? "Required handle (lowercase letters/digits/hyphens) → /d/<name>/."
-            : "Unique handle (lowercase letters/digits/hyphens) → /d/<name>/.",
+          description: "Unique handle (lowercase letters/digits/hyphens) → /d/<name>/.",
         }),
       ),
       expected: Type.Optional(
@@ -377,9 +375,8 @@ export function workspaceTools(kit: ToolKit) {
             draftCommit: Type.Optional(Type.String({ minLength: 1 })),
           },
           {
-            description: ref.current?.manageApp
-              ? "Required for updates. Use expected from apps get."
-              : "Required for updates. From the original GET /v1/apps/:id: id, currentVersion and savedEdits.commit if present.",
+            description:
+              "Required for updates. From apps get if offered, else the original GET /v1/apps/:id: id, currentVersion and savedEdits.commit if present.",
           },
         ),
       ),
@@ -423,7 +420,7 @@ export function workspaceTools(kit: ToolKit) {
       try {
         const { sandbox_id: sandboxId, ...input } = params;
         const r = await tc.publish({ ...(input as PublishInput), ...(sandboxId !== undefined ? { sandboxId } : {}) });
-        const reach = describePublishAudience(tc.guestActions && r.audience?.kind === "owner" ? undefined : r.audience);
+        const reach = describePublishAudience(r.public && r.audience?.kind === "owner" ? undefined : r.audience);
         const alwaysOnNote = r.alwaysOn ? "\nAlways-on: the app is kept warm — no idle cold starts." : "";
         const embedNote = r.embedAncestors?.length ? `\nEmbeddable by: ${r.embedAncestors.join(", ")}` : "";
         const thumbnailNote = params.thumbnail !== undefined ? "\nThumbnail saved." : "";

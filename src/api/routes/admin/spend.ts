@@ -1,6 +1,7 @@
 import { DATE_ONLY } from "../../../util/time.ts";
 import { samePerson } from "../../../directory/person.ts";
 import { selfReadAudience } from "../../../auth/self-read-audience.ts";
+import type { ModelBilling } from "../../../model/model-route.ts";
 import { parseScopeId, personalScope, type ScopeId } from "../../../types.ts";
 import type { Cron } from "../../../triggers/types.ts";
 import type { SessionOrigin, SessionStore, SpendRow } from "../../../sessions/session-store.ts";
@@ -47,7 +48,7 @@ const CSV_TOTALS_HEADER = [
   "cache_hit_ratio",
 ];
 
-const SPEND_BREAKDOWNS = ["entity", "model", "cron"] as const;
+const SPEND_BREAKDOWNS = ["entity", "model", "cron", "provider"] as const;
 type SpendBreakdown = (typeof SPEND_BREAKDOWNS)[number];
 type SpendBucket = "day" | "week";
 
@@ -88,6 +89,11 @@ interface SpendCron extends SpendTotals {
   info: SpendCronInfo | null;
 }
 
+interface SpendProvider extends SpendTotals {
+  provider: string | null;
+  billing: ModelBilling | null;
+}
+
 interface SpendSeriesPoint {
   day: string;
   costUsd: number;
@@ -106,6 +112,7 @@ export interface SpendReport {
   scopes: SpendEntity[];
   crons: SpendCron[];
   models: ({ model: string | null } & SpendTotals)[];
+  providers: SpendProvider[];
 }
 
 export interface SpendExportRow extends Tally {
@@ -264,6 +271,7 @@ function byCostThen<T extends { costUsd: number }>(id: (row: T) => string | null
 
 const byCostThenId = byCostThen<SpendEntity>((entity) => entity.scopeId);
 const byCostThenModel = byCostThen<{ model: string | null; costUsd: number }>((row) => row.model);
+const byCostThenProvider = byCostThen<SpendProvider>((row) => JSON.stringify([row.provider, row.billing]));
 const byCostThenCron = byCostThen<SpendCron>((row) => row.cronId);
 
 export function summarizeSpend(rows: readonly SpendRow[], opts: SpendSummaryOptions): SpendReport {
@@ -273,6 +281,10 @@ export function summarizeSpend(rows: readonly SpendRow[], opts: SpendSummaryOpti
     { bySource: Record<SpendSource, Tally>; models: Map<string | null, number>; people: Map<string | null, number> }
   >();
   const modelBuckets = new Map<string | null, Record<SpendSource, Tally>>();
+  const providerBuckets = new Map<
+    string,
+    Pick<SpendProvider, "provider" | "billing"> & { bySource: Record<SpendSource, Tally> }
+  >();
   const cronBuckets = new Map<string, { scopeId: ScopeId; bySource: Record<SpendSource, Tally> }>();
   const orgSources = emptySources();
   for (const row of rows) {
@@ -300,6 +312,14 @@ export function summarizeSpend(rows: readonly SpendRow[], opts: SpendSummaryOpti
       modelBuckets.set(row.model, model);
     }
     addTally(model[source], row);
+    const { provider, billing } = row;
+    const providerKey = JSON.stringify([provider, billing]);
+    let payer = providerBuckets.get(providerKey);
+    if (!payer) {
+      payer = { provider, billing, bySource: emptySources() };
+      providerBuckets.set(providerKey, payer);
+    }
+    addTally(payer.bySource[source], row);
 
     const bucketKey = opts.bucket === "week" ? weekStart(row.day) : row.day;
     let bucket = buckets.get(bucketKey);
@@ -329,6 +349,10 @@ export function summarizeSpend(rows: readonly SpendRow[], opts: SpendSummaryOpti
   const models = [...modelBuckets.entries()]
     .map(([model, bySource]) => ({ model, ...totalsOf(bySource) }))
     .sort(byCostThenModel);
+
+  const providers = [...providerBuckets.values()]
+    .map(({ provider, billing, bySource }) => ({ provider, billing, ...totalsOf(bySource) }))
+    .sort(byCostThenProvider);
 
   const series = [...buckets.entries()]
     .sort(([a], [b]) => a - b)
@@ -362,6 +386,7 @@ export function summarizeSpend(rows: readonly SpendRow[], opts: SpendSummaryOpti
     scopes,
     crons,
     models,
+    providers,
   };
 }
 
@@ -423,6 +448,14 @@ function csvBreakdown(
     return {
       header: ["model"],
       rows: report.models.map((row) => ({ labels: [row.model ?? "Unknown model"], totals: row })),
+    };
+  if (breakdown === "provider")
+    return {
+      header: ["provider", "billing"],
+      rows: report.providers.map((row) => ({
+        labels: [row.provider ?? "Unknown", row.billing ?? "Unknown"],
+        totals: row,
+      })),
     };
   if (breakdown === "cron")
     return {
@@ -588,7 +621,7 @@ export async function spend(ctx: ApiCtx): Promise<void> {
   if (format !== "json" && format !== "csv") return bad('format must be "json" or "csv"');
 
   const breakdown = SPEND_BREAKDOWNS.find((value) => value === (url.searchParams.get("breakdown") ?? "entity"));
-  if (!breakdown) return bad('breakdown must be "entity", "model" or "cron"');
+  if (!breakdown) return bad('breakdown must be "entity", "model", "cron" or "provider"');
 
   const fallback = defaultSpendWindow();
   const toRaw = url.searchParams.get("to");

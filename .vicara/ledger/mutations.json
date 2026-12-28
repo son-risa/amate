@@ -15255,7 +15255,7 @@
   {
     "id": "admin-mcp-put-by-agent",
     "file": "src/api/routes/admin.ts",
-    "find": "      path: \"/v1/admin/mcp-servers/:id\",\n      auth: \"either\",\n      admin: { agent: { portalOnly: MCP_SERVERS }, owner: true },\n",
+    "find": "      path: \"/v1/admin/mcp-servers/:id\",\n      auth: \"either\",\n      admin: { agent: { portalOnly: MCP_SERVERS } },\n",
     "replace": "      path: \"/v1/admin/mcp-servers/:id\",\n      auth: \"either\",\n      admin: { owner: true },\n",
     "expect_red": ["TST-1955"],
     "runner": "core:admin-agent-capability",
@@ -15759,8 +15759,8 @@
   {
     "id": "cron-retarget-unknown-destination",
     "file": "src/api/control-service.ts",
-    "find": "      const resolved = resolveCapabilityDestination(capability, destinationKey);\n      if (!resolved.ok) {\n        return {\n          ok: false,\n          code: \"unknown_destination\",",
-    "replace": "      const resolved = resolveCapabilityDestination(capability, destinationKey);\n      if (false) {\n        return {\n          ok: false,\n          code: \"unknown_destination\",",
+    "find": "      const resolved = resolveCapabilityDestination(capability, destinationKey);\n      if (!resolved.ok) return UNKNOWN_DESTINATION;\n",
+    "replace": "      const resolved = resolveCapabilityDestination(capability, destinationKey);\n      if (false) return UNKNOWN_DESTINATION;\n",
     "expect_red": ["TST-1990", "TST-1995"],
     "runner": "core:capability-routes",
     "promise": "PRM-573",
@@ -30445,7 +30445,7 @@
   },
   {
     "id": "qm-config-aws-reach-target-group-value",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-routing-checks.ts",
     "find": "aws.services[route === CORE_PUBLIC_PORT_NAME ? \"core\" : route]?.targetGroup ??",
     "replace": "",
     "expect_red": ["TST-3503"],
@@ -30457,7 +30457,7 @@
   },
   {
     "id": "qm-config-aws-reach-target-group-default",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-routing-checks.ts",
     "find": ".update(`${aws.cluster}:${route}`)",
     "replace": ".update(route)",
     "expect_red": ["TST-3503"],
@@ -30781,7 +30781,7 @@
   },
   {
     "id": "cli-github-repository-value",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-github-trust.ts",
     "find": "let repo = process.env.GITHUB_REPOSITORY;",
     "replace": "let repo: string | undefined;",
     "expect_red": ["TST-3512"],
@@ -30793,7 +30793,7 @@
   },
   {
     "id": "cli-github-repository-default",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-github-trust.ts",
     "find": "repo = tfValue(\"github_repository\");",
     "replace": "repo = \"acme/qm\";",
     "expect_red": ["TST-3512"],
@@ -44191,7 +44191,7 @@
   },
   {
     "id": "aws-plugin-route-after-core",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-routing-checks.ts",
     "find": "throw new Error(\"public plugin routes must precede core routes\");",
     "replace": "continue;",
     "expect_red": ["TST-3988"],
@@ -44203,7 +44203,7 @@
   },
   {
     "id": "aws-plugin-route-wider",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-routing-checks.ts",
     "find": "      actual.length !== paths.length ||\n      paths.some((path) => !actual.includes(path))\n",
     "replace": "      actual.length === 0\n",
     "expect_red": ["TST-3989"],
@@ -44215,7 +44215,7 @@
   },
   {
     "id": "aws-private-service-exposed",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-routing-checks.ts",
     "find": "throw new Error(`private ECS service ${name} is attached to a load balancer`);",
     "replace": "continue;",
     "expect_red": ["TST-3990"],
@@ -44227,7 +44227,7 @@
   },
   {
     "id": "aws-proxy-balancer-refused",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-routing-checks.ts",
     "find": "      !(isServiceName(name) && serviceDef(name).tcpIngress) &&\n",
     "replace": "",
     "expect_red": ["TST-3990"],
@@ -44239,7 +44239,7 @@
   },
   {
     "id": "aws-any-tag-leaves-rule-out",
-    "file": "cli/src/backends/aws.ts",
+    "file": "cli/src/backends/aws-routing-checks.ts",
     "find": "description.Tags?.some((tag) => tag.Key === AWS_OPERATOR_RULE_TAG)",
     "replace": "description.Tags?.length",
     "expect_red": ["TST-3991"],
@@ -62204,7 +62204,7 @@
   {
     "id": "guest-app-nameless",
     "file": "src/tools/primitives.ts",
-    "find": "        if (!input.name) throw new Error(\"Provide an app name so the app can be updated later.\");\n",
+    "find": "      else if (!input.name) throw new Error(\"Provide an app name so the app can be updated later.\");\n",
     "replace": "",
     "expect_red": ["TST-4732"],
     "runner": "core:selected-sandbox-files",
@@ -62300,7 +62300,7 @@
   {
     "id": "guest-chat-task-share-offered",
     "file": "src/agent/agent-tools.ts",
-    "find": "const sharing = controlTools && !ref.current?.guestActions;",
+    "find": "const sharing = controlTools && !ref.current?.manageApp;",
     "replace": "const sharing = controlTools;",
     "expect_red": ["TST-4728"],
     "runner": "core:generic-chat-surface",

@@ -8,15 +8,6 @@ import { icon } from "./icons";
 import { locale, t } from "./i18n.ts";
 import { errMessage } from "../../chassis/src/errors";
 
-interface SentThreadMessage {
-  from: string;
-  to: string;
-  cc?: string;
-  sentAt: number;
-  body: string;
-  attachments?: string[];
-}
-
 type SentProvider = "gmail" | "outlook";
 
 export interface SentEmail {
@@ -381,25 +372,30 @@ export function sentMailTpl(
   `;
 }
 
-function sentMessageTpl(entry: SentThreadMessage): TemplateResult {
-  return html`<div class="inbox-context-msg inbox-sent-message">
-    <span class="inbox-avatar" aria-hidden="true">${initials(entry.from)}</span>
-    <div class="inbox-context-body">
-      <div class="inbox-context-head">
-        <span class="inbox-context-author">${entry.from}</span>
-        <span class="inbox-context-at" title=${new Date(entry.sentAt).toLocaleString(locale())}
-          >${relTime(entry.sentAt)}</span
-        >
+function sentMessageTpl(detail: SentDetail, message: SentEmail): TemplateResult {
+  const body = detail.html
+    ? plainSnippet(detail.body.replace(/<br\s*\/?>(|\s)|<\/(p|div|tr|li|h[1-6])>/gi, "\n"))
+    : detail.body;
+  return html`<div class="inbox-context">
+    <div class="inbox-context-msg inbox-sent-message">
+      <span class="inbox-avatar" aria-hidden="true">${initials(detail.from)}</span>
+      <div class="inbox-context-body">
+        <div class="inbox-context-head">
+          <span class="inbox-context-author">${detail.from}</span>
+          <span class="inbox-context-at" title=${new Date(message.sentAt).toLocaleString(locale())}
+            >${relTime(message.sentAt)}</span
+          >
+        </div>
+        <div class="inbox-sent-recipients">
+          To: ${message.to}${detail.cc ? html`<span> · Cc: ${detail.cc}</span>` : nothing}
+        </div>
+        <div class="inbox-context-text">${body || t("This email has no text body.")}</div>
+        ${
+          detail.attachments?.length
+            ? html`<div class="inbox-sent-attachments">Attachments: ${detail.attachments.join(", ")}</div>`
+            : nothing
+        }
       </div>
-      <div class="inbox-sent-recipients">
-        To: ${entry.to}${entry.cc ? html`<span> · Cc: ${entry.cc}</span>` : nothing}
-      </div>
-      <div class="inbox-context-text">${entry.body || t("This email has no text body.")}</div>
-      ${
-        entry.attachments?.length
-          ? html`<div class="inbox-sent-attachments">Attachments: ${entry.attachments.join(", ")}</div>`
-          : nothing
-      }
     </div>
   </div>`;
 }
@@ -422,21 +418,6 @@ export function sentEmailPageTpl(
   if (!selected) return nothing;
   const message = selected;
   const link = externalLink(message);
-  const body = detail?.html
-    ? plainSnippet(detail.body.replace(/<br\s*\/?>(|\s)|<\/(p|div|tr|li|h[1-6])>/gi, "\n"))
-    : detail?.body;
-  const entries: SentThreadMessage[] = detail
-    ? [
-        {
-          from: detail.from,
-          to: message.to,
-          cc: detail.cc,
-          sentAt: message.sentAt,
-          body: body || "This email has no text body.",
-          attachments: detail.attachments,
-        },
-      ]
-    : [];
   return html`
     <div class="pane-head inbox-item-head src-${message.provider ?? "gmail"}">
       <div class="inbox-item-head-copy">
@@ -465,8 +446,7 @@ export function sentEmailPageTpl(
             : nothing
         }
         ${!detail && !detailError ? html`<div role="status" class="empty compact">${t("Loading email…")}</div>` : nothing}
-        ${entries.length ? html`<div class="inbox-context">${entries.map(sentMessageTpl)}</div>` : nothing}
-        ${draft ?? nothing}
+        ${detail ? sentMessageTpl(detail, message) : nothing} ${draft ?? nothing}
         <div class="inbox-draft-head inbox-sent-actions">
           ${
             link

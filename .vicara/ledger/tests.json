@@ -4797,7 +4797,9 @@
   },
   "TST-1022": {
     "file": "test/admin-observability.test.ts",
-    "name": "monitor delivery origin context is scope-gated in admin",
+    "name": "recipient delivery rows expose monitor wake provenance without cron idempotency",
+    "runner": "core:admin-observability",
+    "built_at_runtime": true,
     "promises": ["PRM-249"]
   },
   "TST-1027": {
@@ -12007,7 +12009,7 @@
   },
   "TST-3214": {
     "file": "test/agent-api-discovery.test.ts",
-    "name": "discovery for an org admin's turn with person authority includes the admin plane (current grant check), with guidance",
+    "name": "discovery for an org admin's turn with person authority includes the admin plane (current grant check)",
     "runner": "core:agent-api-discovery",
     "promises": ["PRM-1203"]
   },

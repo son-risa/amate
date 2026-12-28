@@ -4,6 +4,7 @@ import { spendChart } from "./spend-chart.ts";
 import { pageHeader, table, card, segments, datum, skeletonCards } from "./shared.ts";
 import { locale } from "../i18n.ts";
 import { userHref } from "./user-detail.ts";
+import { providerName } from "../model-options.ts";
 
 const DAY = 86400000;
 const PRESETS = new Map(Object.entries({ "7d": 7, "30d": 30, "90d": 90 }));
@@ -75,6 +76,14 @@ export const spendAsOf = (asOf: number | null | undefined) =>
     : html`<p class="subline">
         ${"Totals as of " + new Date(asOf).toLocaleString(locale()) + ". Updated every minute."}
       </p>`;
+
+const PAYERS = new Map(
+  Object.entries({
+    model_gateway: "Shared gateway",
+    org_key: "Company key or subscription",
+    personal_account: "Personal account",
+  }),
+);
 
 const COLUMNS = ["Total", "Live", "Background", "Tokens", "Cache hit"];
 const amounts = (row: any) => [
@@ -182,6 +191,18 @@ export async function mount(page: AdminPage) {
           ...amounts(row),
         ]),
         "No model breakdown available in this window.",
+      ),
+    )}${card(
+      "Spend by provider and payer",
+      "Same org spend, split by model provider and who paid. Unknown covers calls made before QM recorded this.",
+      table(
+        ["Provider", "Paid by", ...COLUMNS],
+        (d.providers || []).map((row: any) => [
+          { text: row.provider ? providerName(row.provider) : "Unknown", cls: "mono" },
+          PAYERS.get(row.billing) ?? "Unknown",
+          ...amounts(row),
+        ]),
+        "No provider breakdown available in this window.",
       ),
     )}`,
     page.host,
