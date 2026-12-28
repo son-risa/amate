@@ -6400,6 +6400,9 @@
       - 検査 TST-4665 `deploy/layers/amate/test/clauses.test.ts` `a clause that says only lists every file of the code that does the thing, and is red when another file starts to`
       - 検査 TST-4666 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `a requirement reworded without its clauses fails layer-gates, and this tree passes`
       - 検査 TST-4667 `deploy/layers/amate/test/clauses.test.ts` `a row stays in the table for as long as its text is in force`
+    - PRM-2130 上流の commit を取り込む変更では、GitHub の自動の検査が、消えたこの repo の行を一覧に出し、見る門が無く、その取り込みに限った確認済みの一覧にも無い新しい面が入ったら赤になる。行の一覧を作れないときも赤になる。上流の commit を含まない変更は、この段では調べずに通す。（AMATE）—— 変異 4 本
+      - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
+      - 検査 TST-4734 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `a change that brings in upstream commits fails layer-gates on a surface no gate covers, and lists the lines it removed`
     - PRM-2131 上流の試験の folder にあって索引に載っていない試験の file が、上限の数を超えると、GitHub の自動の検査が赤になる。索引で入口を通らないとした試験に結ばれ、理由の無い約束の数が上限を超えたときと、入口を通るとした試験のうち要件の名も理由も無い物の数が上限を超えたときも、赤になる。（AMATE）—— 変異 3 本
       - 検査 TST-3718 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts`
       - 検査 TST-4735 `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` `layer-gates fails when a test file under the folders of the upstream tests is in no entry of the index, and when a promise tied only to tests below an entrance gives no reason`

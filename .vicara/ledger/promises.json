@@ -16005,6 +16005,16 @@
     "operations": ["A-522"],
     "settings": ["S-686"]
   },
+  "PRM-2130": {
+    "name": "When a change brings in upstream commits, CI's layer-gates job lists the lines of this repository that the change removed, and fails when the commits bring in a surface that no gate covers and that is not acknowledged for this merge; it fails too when the lines cannot be listed. A change without upstream commits passes this step unjudged.",
+    "ja": "上流の commit を取り込む変更では、GitHub の自動の検査が、消えたこの repo の行を一覧に出し、見る門が無く、その取り込みに限った確認済みの一覧にも無い新しい面が入ったら赤になる。行の一覧を作れないときも赤になる。上流の commit を含まない変更は、この段では調べずに通す。",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
+  },
   "PRM-2131": {
     "name": "CI's layer-gates job fails when more test files under the folders of the upstream tests are missing from their index than its cap allows. It fails too when more promises whose tests the index puts below an entrance give no reason than its cap allows, and when more index entries for tests through an entrance name no requirement and give no reason than its cap allows.",
     "ja": "上流の試験の folder にあって索引に載っていない試験の file が、上限の数を超えると、GitHub の自動の検査が赤になる。索引で入口を通らないとした試験に結ばれ、理由の無い約束の数が上限を超えたときと、入口を通るとした試験のうち要件の名も理由も無い物の数が上限を超えたときも、赤になる。",
