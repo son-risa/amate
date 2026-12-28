@@ -37,6 +37,10 @@ const NOT_PROSE = new Map<string, string>([
 ]);
 
 const FOR_THE_MODEL = new Map<string, string>([
+  [
+    "OUTSIDE_AUDIENCE_REFUSAL",
+    "the refusal an AI tool or the agent API gives when a turn asks for a computer that is closed to conversations with outsiders, read only by the model",
+  ],
   ["EMPTY_ENDING_NOTE", "instructions to the model"],
   [
     "ADMIN_PRIVATE_READ",

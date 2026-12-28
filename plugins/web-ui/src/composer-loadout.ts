@@ -1,12 +1,7 @@
 import type { Api, Model } from "@earendil-works/pi-ai";
 import type { ModelMetadata } from "./pi-models.ts";
 import { modelBrand } from "./icons.ts";
-import {
-  EFFORT_LEVELS,
-  effortLabel,
-  type EffortLevel,
-  type ModelOption,
-} from "./model-options.ts";
+import { EFFORT_LEVELS, effortLabel, type EffortLevel, type ModelOption } from "./model-options.ts";
 
 export interface LoadoutEntry {
   value: string;

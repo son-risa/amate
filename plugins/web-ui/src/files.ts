@@ -149,9 +149,7 @@ function emptyTpl(filtered: boolean): TemplateResult {
   if (filtered)
     return html`<div class="empty compact">
       ${t("No files match these filters.")}
-      <button class="btn" type="button" @click=${() => setFilters(NO_FILTERS)}>
-        ${t("Show all files")}
-      </button>
+      <button class="btn" type="button" @click=${() => setFilters(NO_FILTERS)}>${t("Show all files")}</button>
     </div>`;
   const bot = personaFor(uploadScope());
   if (!canAdd())
