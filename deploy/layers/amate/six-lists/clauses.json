@@ -303,7 +303,8 @@
     {
       "en": "and if its program never connected, the session is gone at the next check once an hour has passed.",
       "ja": "プログラムが一度もつながっていなければ、1 時間を過ぎた後の見回りで無くなる。",
-      "held": ["harness-stopped-unconnected-kept"]
+      "held": ["harness-stopped-unconnected-kept"],
+      "uncounted": "whether the program ever connected is one state of the session, and the test sets it by starting a session and never answering for it"
     },
     {
       "en": "An order is handed to the program again",
