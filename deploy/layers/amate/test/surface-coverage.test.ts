@@ -1366,7 +1366,7 @@ test("plugin route ledger: a drop removes the route its key names from its line 
     override: [{ at: `${web}:2`, mark: '"/b"', reason: "r", path: "/bb" }],
     extra: [
       { at: `${web}:3`, mark: '"cc"', reason: "r", method: "GET", path: "/cc" },
-      { at: `${web}:3`, mark: "gone()", reason: "r", method: "GET", path: "/dd" },
+      { at: `${web}:3`, mark: "gone()", reason: "r", method: "GET", path: "/bb" },
       { at: `${web}:3`, mark: '"bb"', reason: "r", method: "GET", path: "/zz/:id" },
       { at: `${web}:3`, mark: "c(", reason: "r", method: "GET", path: "/c" },
       { at: `${web}:3`, mark: "c(", reason: "r", method: "PUT", path: "/:id" },

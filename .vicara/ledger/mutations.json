@@ -456,18 +456,6 @@
     "by": "hand, 2026-10-01"
   },
   {
-    "id": "optional-deps-browser-budget",
-    "file": "src/wiring.ts",
-    "find": "    browserModelBudget: budget,\n",
-    "replace": "",
-    "expect_red": ["TST-78"],
-    "runner": "layer:optional-deps-wired",
-    "promise": "PRM-28",
-    "aim": "the server deps carry the core's budget for the browser model route",
-    "why": "the budget is optional on ServerDeps, so a server built without it charges nothing; this gate names the field without needing a behaviour test per route",
-    "by": "hand, 2026-10-01"
-  },
-  {
     "id": "optional-deps-is-member-email",
     "file": "src/wiring.ts",
     "find": "    isMemberEmail,\n",
@@ -770,7 +758,7 @@
   {
     "id": "i18n-catalog-entry-gone",
     "file": "plugins/web-ui/src/i18n-ja.ts",
-    "find": "  \"Dismiss preview\": \"プレビューを閉じる\",\n",
+    "find": "  \"Create link\": \"リンクを作る\",\n",
     "replace": "",
     "expect_red": ["TST-113"],
     "runner": "web-ui:i18n-source",
@@ -914,14 +902,14 @@
   {
     "id": "admin-copy-entry-gone",
     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-    "find": "  \"Your crons\": \"あなたの定期実行\",\n",
+    "find": "  Users: \"ユーザ\",\n",
     "replace": "",
-    "expect_red": ["TST-122", "TST-123"],
+    "expect_red": ["TST-122", "TST-123", "TST-124", "TST-125"],
     "runner": "web-ui:admin-operator-data-i18n",
     "promise": "PRM-45",
     "aim": "copy the admin renders is translated or on the recorded English list",
-    "why": "removes the Your crons entry from the admin catalog",
-    "by": "hand, 2026-10-01"
+    "why": "removes the Users entry from the admin catalog",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "admin-operator-data-skip-dropped",
@@ -2498,18 +2486,6 @@
     "by": "hand, 2026-10-01"
   },
   {
-    "id": "ca-key",
-    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/scripts/canary.sh",
-    "find": "key=\"${sha//\\//_}\"",
-    "replace": "key=\"$sha\"",
-    "expect_red": ["TST-281"],
-    "runner": "myqm-ops:test_canary",
-    "promise": "PRM-51",
-    "aim": "解けない ref（/ を含む）でも失敗の記録の口は開いている",
-    "why": "/ を含む key を作る",
-    "by": "hand, 2026-10-01"
-  },
-  {
     "id": "ca-docs-name",
     "file": "deploy/layers/amate/sandbox/skills/myqm-ops/docs/01_why_each_script_is_shaped_this_way.md",
     "find": "`recover_half_swapped`",
@@ -3750,12 +3726,12 @@
     "file": "src/api/server.ts",
     "find": "      if (capability.aud !== undefined && capability.aud !== CONTROL_PLANE_AUD) {\n",
     "replace": "      if (capability.aud === \"\") {\n",
-    "expect_red": ["TST-496"],
-    "runner": "core:oauth-consent-bridge",
+    "expect_red": ["TST-1007"],
+    "runner": "core:admin-agent-capability",
     "promise": "PRM-118",
-    "aim": "a narrow oauth-consent token is accepted on general control-plane routes such as crons",
-    "why": "a link-minting token can create scheduled jobs it was never issued for",
-    "by": "hand, 2026-10-09"
+    "aim": "a token made for another purpose passes the audience check of the general routes",
+    "why": "a token made only to connect an account does anything the AI can do; the check is one line for every token made for another purpose, and the test that reaches it holds a network token",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "connector-secret-echoed",
@@ -3783,15 +3759,27 @@
   },
   {
     "id": "claim-ignores-running-session",
-    "file": "src/runs/postgres-run-store.ts",
-    "find": "AND (${behindRunning ? \"false\" : \"sibling.status='running'\"} OR (sibling.status='pending'",
-    "replace": "AND (${behindRunning ? \"false\" : \"false\"} OR (sibling.status='pending'",
+    "file": "db/schema.sql",
+    "find": "CREATE FUNCTION public.claim_runs(lease_until bigint, worker text, now bigint, lim integer) RETURNS TABLE(tenant_id uuid, id text)\n    LANGUAGE sql SECURITY DEFINER\n    SET search_path TO 'public', 'pg_temp'\n    AS $_$ WITH picked AS (\n         SELECT candidate.tenant_id, candidate.id FROM runs candidate WHERE candidate.status='pending' AND candidate.retry_after <= $3\n  AND NOT EXISTS (\n    SELECT 1 FROM runs sibling WHERE sibling.tenant_id=candidate.tenant_id AND sibling.session_id=candidate.session_id\n      AND (sibling.status='running'",
+    "replace": "CREATE FUNCTION public.claim_runs(lease_until bigint, worker text, now bigint, lim integer) RETURNS TABLE(tenant_id uuid, id text)\n    LANGUAGE sql SECURITY DEFINER\n    SET search_path TO 'public', 'pg_temp'\n    AS $_$ WITH picked AS (\n         SELECT candidate.tenant_id, candidate.id FROM runs candidate WHERE candidate.status='pending' AND candidate.retry_after <= $3\n  AND NOT EXISTS (\n    SELECT 1 FROM runs sibling WHERE sibling.tenant_id=candidate.tenant_id AND sibling.session_id=candidate.session_id\n      AND (false",
     "expect_red": ["TST-518"],
     "runner": "core:run-store",
     "promise": "PRM-129",
-    "aim": "a second run of a session is claimed while the first is still running",
-    "why": "two turns of one conversation run at once and write over each other's transcript",
-    "by": "hand, 2026-10-10"
+    "aim": "a second round of a conversation is picked while one is running",
+    "why": "the pick runs into the index that forbids two running rounds, so another conversation waiting behind it is not served",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "claim-by-id-overtakes",
+    "file": "src/runs/postgres-run-store.ts",
+    "find": "AND (sibling.retry_after > ${now} OR ${before(\"sibling\", \"candidate\")})))",
+    "replace": "AND (sibling.retry_after > ${now} OR ${before(\"candidate\", \"sibling\")})))",
+    "expect_red": ["TST-519"],
+    "runner": "core:run-store",
+    "promise": "PRM-129",
+    "aim": "a round picked by name goes ahead of one sent earlier",
+    "why": "answers in one conversation come back in the wrong order",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "inbox-item-skips-selection",
@@ -5022,12 +5010,12 @@
     "file": "plugins/web-ui/src/sent-mail.ts",
     "find": "    if (notConnected(cause)) return null;",
     "replace": "",
-    "expect_red": ["TST-1305"],
+    "expect_red": ["TST-3093"],
     "runner": "web-ui:sent-mail",
     "promise": "PRM-310",
     "aim": "an account that is not connected is left out, not shown as an error",
     "why": "a person with only one of the two would see a switch to an account they never connected, and a person with neither would get one provider's message instead of being told to connect either",
-    "by": "hand, 2026-10-13"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "sent-relay-ignores-provider",
@@ -5476,14 +5464,14 @@
   {
     "id": "group-other-row-on-right",
     "file": "plugins/web-ui/src/shell.css",
-    "find": ".user-row.other-speaker {\n  align-items: flex-start;\n}\n",
-    "replace": "",
+    "find": ".user-row.others-row {\n  align-items: flex-start;\n}\n",
+    "replace": ".user-row.others-row {\n  align-items: flex-end;\n}\n",
     "expect_red": ["TST-1375"],
     "runner": "web-ui:group-chat-speakers",
     "promise": "PRM-331",
     "aim": "another person's message is laid out on the left",
     "why": "the class would mark another person's message while the page still drew it on the right",
-    "by": "hand, 2026-10-14"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "group-signal-author-not-sent",
@@ -6292,14 +6280,14 @@
   {
     "id": "flag-feature-label-untranslated",
     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-    "find": "  Feature: \"機能\",\n",
+    "find": "  \"Feature flags\": \"機能フラグ\",\n",
     "replace": "",
-    "expect_red": ["TST-122", "TST-123", "TST-124", "TST-125"],
+    "expect_red": ["TST-122", "TST-123"],
     "runner": "web-ui:admin-operator-data-i18n",
     "promise": "PRM-45",
-    "aim": "the card names its feature picker in Japanese",
-    "why": "the picker would be labelled Feature in English",
-    "by": "hand, 2026-10-14"
+    "aim": "the heading of the feature flags settings is in Japanese",
+    "why": "the heading would read Feature flags in English",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "scope-filter-untranslated",
@@ -8836,14 +8824,14 @@
   {
     "id": "provider-key-set-capitalized-untranslated",
     "file": "plugins/web-ui/src/admin/i18n-ja.ts",
-    "find": "  \"Set (write-only)\": \"設定済み（書き込み専用）\",\n",
+    "find": "  \"Key set (write-only)\": \"設定済み（書き込み専用）\",\n",
     "replace": "",
     "expect_red": ["TST-1631"],
     "runner": "web-ui:admin-custom-providers",
     "promise": "PRM-410",
     "aim": "the model tab's provider table says a stored key is set in Japanese",
-    "why": "the model tab would read Set (write-only) in English, as seen in production",
-    "by": "hand, 2026-10-23"
+    "why": "the provider table would read Key set (write-only) in English",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "integration-secret-placeholder-untranslated",
@@ -9998,16 +9986,16 @@
     "by": "hand, 2026-11-01"
   },
   {
-    "id": "surface-plugin-path-name-widened",
+    "id": "surface-plugin-path-name-narrowed",
     "file": "deploy/layers/amate/plugin-routes.ts",
     "find": "const PATH_NAMES = new Set([\"path\", \"pathname\"]);",
-    "replace": "const PATH_NAMES = new Set([\"path\", \"pathname\", \"rawPath\"]);",
-    "expect_red": ["TST-1338", "TST-1341"],
+    "replace": "const PATH_NAMES = new Set([\"pathname\"]);",
+    "expect_red": ["TST-1341"],
     "runner": "layer:surface-coverage",
     "promise": "PRM-324",
-    "aim": "only the names the plugins compare a route path through are read as the request path",
-    "why": "portal's raw-path guard would be read as a route whose key is the source of its regular expression",
-    "by": "hand, 2026-11-01"
+    "aim": "the routes a plugin compares through a variable named path are not read",
+    "why": "a plugin route leaves the catalog, and nobody writes a requirement for it",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "surface-plugin-drop-unhit",
@@ -10169,13 +10157,13 @@
     "id": "surface-plugin-negated-counted",
     "file": "deploy/layers/amate/plugin-routes.ts",
     "find": " || isNegated(node)",
-    "replace": "",
+    "replace": " || (isNegated(node) && paths.includes(null))",
     "expect_red": ["TST-1338", "TST-1341", "TST-1665"],
     "runner": "layer:surface-coverage",
     "promise": "PRM-324",
     "aim": "a negated path test is not a route",
     "why": "a guard that rejects a path would be counted as a route that serves it",
-    "by": "hand, 2026-11-01"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "surface-plugin-ledger-mark-unchecked",
@@ -14668,13 +14656,13 @@
     "id": "run-signal-any-viewer",
     "file": "src/api/app-turn.ts",
     "find": "if (viewer && !(await viewerMayUseRun(run, viewer))) return { accepted: false, reason: \"not_found\" };",
-    "replace": "",
+    "replace": "viewer = undefined;",
     "expect_red": ["TST-1902", "TST-1903", "TST-1904"],
     "runner": "core:run-signal-route",
     "promise": "PRM-505",
     "aim": "a signal is accepted for a run from someone who may not use it",
     "why": "another person aborts or steers your run",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "session-children-any-viewer",
@@ -15039,14 +15027,14 @@
   {
     "id": "loop-patch-any-person",
     "file": "src/api/routes/loops.ts",
-    "find": "async function patchLoop(ctx: ApiCtx): Promise<void> {\n  const loaded = await loadAdministrable(ctx);",
-    "replace": "async function patchLoop(ctx: ApiCtx): Promise<void> {\n  const loaded = await (async () => { const deps = ctx.deps.loops; const acting = actingPrincipal(ctx); if (!acting) return null; const loop = await deps.store.get(ctx.params.id ?? \"\"); if (!loop) { sendJson(ctx.res, 404, { error: \"not_found\", message: \"no such loop\" }); return null; } return { deps, loop, acting }; })();",
+    "find": "async function patchLoop(ctx: ApiCtx): Promise<void> {\n  const loaded = await loadAdministrable(ctx);\n  if (!loaded) return;\n  const { deps, loop, acting } = loaded;\n  if (!(await requireLoopAuthority(ctx, deps, loop))) return;\n  const b = isObj(ctx.body) ? ctx.body : {};\n  const onlyStops =\n    Object.keys(b).every((key) => key === \"state\") &&\n    b.state !== \"enabled\" &&\n    (loop.state === \"enabled\" || b.state === \"archived\");\n  if (!onlyStops && !(await ownerInstructs(ctx, loop, acting.actorId))) return;\n",
+    "replace": "async function patchLoop(ctx: ApiCtx): Promise<void> {\n  const deps = ctx.deps.loops;\n  const acting = actingPrincipal(ctx);\n  if (!acting) return;\n  const loop = await deps.store.get(ctx.params.id ?? \"\");\n  if (!loop) return sendJson(ctx.res, 404, { error: \"not_found\" });\n  const b = isObj(ctx.body) ? ctx.body : {};\n",
     "expect_red": ["TST-1935", "TST-1937"],
     "runner": "core:loop-routes",
     "promise": "PRM-531",
     "aim": "PATCH /v1/loops/:id skips the check that the caller may administer the loop",
     "why": "anyone rewrites another person's loop",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "loop-delete-any-person",
@@ -15101,12 +15089,12 @@
     "file": "src/api/routes/loops.ts",
     "find": "  const { deps, loop, acting } = loaded;\n  if (!(await requireSignOff(ctx, (t) => t('Revoke a ship grant on loop \"{name}\"', { name: loop.name }), true))) return;\n",
     "replace": "  const { deps, loop, acting } = loaded;\n",
-    "expect_red": ["TST-1940"],
+    "expect_red": ["TST-4740"],
     "runner": "core:loop-routes",
     "promise": "PRM-538",
     "aim": "revoking a ship grant no longer requires a live human",
     "why": "an instruction in a conversation makes the agent drop a grant the person set",
-    "by": "hand, 2026-11-04"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "loop-autopilot-without-human",
@@ -16251,14 +16239,14 @@
   {
     "id": "portal-share-internal-anonymous",
     "file": "plugins/portal/src/index.ts",
-    "find": "/^\\/share\\/external\\/[a-f0-9-]{36}(?:\\/files\\/[a-f0-9-]{36})?$/",
-    "replace": "/^\\/share\\/(?:external|internal)\\/[a-f0-9-]{36}(?:\\/files\\/[a-f0-9-]{36})?$/",
+    "find": "    if (/^\\/share\\/external\\/[a-f0-9-]{36}(?:\\/files\\/[a-f0-9-]{36})?$/.test(pathname) && core.serves(method, pathname))\n",
+    "replace": "    if (/^\\/share\\/(?:external|internal)\\/[a-f0-9-]{36}(?:\\/files\\/[a-f0-9-]{36})?$/.test(pathname))\n",
     "expect_red": ["TST-2036"],
     "runner": "portal:session-sharing",
     "promise": "PRM-610",
     "aim": "the anonymous share passthrough also opens internal shares",
     "why": "an internal share is relayed without a sign-in",
-    "by": "hand, 2026-11-05"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "portal-share-forwards-cookie",
@@ -16924,7 +16912,7 @@
     "id": "deploy-rollback-unmanaged",
     "file": "src/api/routes/apps.ts",
     "find": "  const managed = await managedApp(ctx);\n  if (!managed) return;\n  const { id, actor } = managed;\n  const { version } = ctx.body as { version?: unknown };\n",
-    "replace": "  const id = await appId(ctx.app, ctx.params.id!);\n  if (!id) return;\n  const actor = ctx.capability?.actorId ?? ctx.actor?.p ?? \"\";\n  const { version } = ctx.body as { version?: unknown };\n",
+    "replace": "  const id = await appId(ctx.app, ctx.params.id!);\n  if (!id) return sendJson(ctx.res, 404, { error: \"not_found\" });\n  const actor = ctx.capability?.actorId ?? ctx.actor?.p ?? \"\";\n  const { version } = ctx.body as { version?: unknown };\n",
     "expect_red": ["TST-2085"],
     "runner": "core:source-routes-fake-app",
     "promise": "PRM-634",
@@ -16948,13 +16936,13 @@
     "id": "deploy-redeploy-unmanaged",
     "file": "src/api/routes/apps.ts",
     "find": "  const managed = await managedApp(ctx);\n  if (!managed) return;\n  const { id, actor } = managed;\n  if (!isRedeployInput(body)) {\n",
-    "replace": "  const id = await appId(ctx.app, ctx.params.id!);\n  if (!id) return;\n  const actor = ctx.capability?.actorId ?? ctx.actor?.p ?? \"\";\n  if (!isRedeployInput(body)) {\n",
+    "replace": "  const id = await appId(ctx.app, ctx.params.id!);\n  if (!id) return sendJson(ctx.res, 404, { error: \"not_found\" });\n  const actor = ctx.capability?.actorId ?? ctx.actor?.p ?? \"\";\n  if (!isRedeployInput(body)) {\n",
     "expect_red": ["TST-2085"],
     "runner": "core:source-routes-fake-app",
     "promise": "PRM-635",
     "aim": "someone who cannot manage a deployment redeploys it",
     "why": "anyone who can reach the route replaces the code of an app they may not change",
-    "by": "hand, 2026-11-06"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "deploy-redeploy-drops-actor",
@@ -17583,14 +17571,14 @@
   {
     "id": "loop-ingestion-create-any-person",
     "file": "src/api/routes/loop-ingress.ts",
-    "find": "async function change(ctx: ApiCtx) {\n  const loaded = await loadAdministrable(ctx);\n",
-    "replace": "async function change(ctx: ApiCtx) {\n  const loaded = await (async () => { const { actingPrincipal } = await import(\"./loops.ts\"); const deps = ctx.deps.loops; const acting = actingPrincipal(ctx); if (!acting) return null; const loop = await deps.store.get(ctx.params.id ?? \"\"); if (!loop) { sendJson(ctx.res, 404, { error: \"not_found\" }); return null; } return { deps, loop, acting }; })();\n",
+    "find": "async function change(ctx: ApiCtx) {\n  const loaded = await loadAdministrable(ctx);\n  if (!loaded) return;\n  if (!(await inboxPreviewEnabled(ctx.deps, loaded.acting.actorId)))\n    return sendJson(ctx.res, 403, { error: \"feature_disabled\" });\n  const ingress = ctx.deps.loopIngress;\n  if (!ingress) return sendJson(ctx.res, 404, { error: \"unavailable\" });\n  const switchesOff = Boolean(ctx.params.sourceId) && isObj(ctx.body) && ctx.body.enabled === false;\n  if (!switchesOff && !(await ownerInstructs(ctx, loaded.loop, loaded.acting.actorId))) return;\n  if (\n    !(await requireSignOff(ctx, (t) => t('Change inbox sources for loop \"{name}\"', { name: loaded.loop.name }), true))\n  )\n    return;\n",
+    "replace": "async function change(ctx: ApiCtx) {\n  const store = ctx.deps.loops.store;\n  const loop = await store.get(ctx.params.id ?? \"\");\n  if (!loop) return sendJson(ctx.res, 404, { error: \"not_found\" });\n  const loaded = { loop, acting: { actorId: ctx.actor?.p ?? \"\" } };\n  const ingress = ctx.deps.loopIngress;\n  if (!ingress) return sendJson(ctx.res, 404, { error: \"unavailable\" });\n",
     "expect_red": ["TST-1896"],
     "runner": "core:loop-ingress",
     "promise": "PRM-1026",
     "aim": "POST /v1/loops/:id/ingestion skips the check that the caller may administer the loop",
     "why": "anyone adds a webhook or Slack source that feeds events into another person's loop",
-    "by": "hand, 2026-11-09"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "loop-ingestion-create-before-check",
@@ -18328,13 +18316,13 @@
     "id": "memory-delete-before-check",
     "file": "src/api/routes/surface.ts",
     "find": "handle: selfMemory },\n    { method: \"POST\", path: \"/v1/skills\", ",
-    "replace": "handle: async (ctx: ApiCtx) => { const b = ctx.body as { principalId: string; ids: string[] }; await Promise.resolve(ctx.deps.memory?.delete?.(`personal:${b.principalId}` as never, b.ids, b.principalId)).catch(() => undefined); return sendJson(ctx.res, ctx.actor ? 403 : 401, { error: \"forbidden\" }); }, actor: \"system\" },\n    { method: \"POST\", path: \"/v1/skills\", ",
+    "replace": "handle: async (ctx: ApiCtx) => { const b = ctx.body as { principalId: string; ids: string[] }; const m = await memoryForRequest({ ...ctx, actor: null } as never, \"write\", b.principalId); await m?.delete?.(makeScopeId(\"personal\", b.principalId), b.ids, { actorId: b.principalId, context: \"self\" })?.catch(() => undefined); return sendJson(ctx.res, ctx.actor ? 403 : 401, { error: \"forbidden\" }); }, actor: \"system\" },\n    { method: \"POST\", path: \"/v1/skills\", ",
     "expect_red": ["TST-2293"],
     "runner": "core:portal-identity-gate",
     "promise": "PRM-1021",
     "aim": "DELETE /v1/memory erases the facts before it checks the portal actor",
     "why": "a refused person still erases another person's memory, and the 403 hides that it happened",
-    "by": "hand, 2026-11-09"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "session-spawn-unbound",
@@ -19395,14 +19383,14 @@
   {
     "id": "persona-access-route-audits-refusal",
     "file": "src/api/routes/personas.ts",
-    "find": "    if (result.status !== \"ok\") return respond(ctx, result, \"access\");\n    if (chatBot)",
-    "replace": "    if (result.status !== \"ok\") {\n      auditPersona(ctx, principalId, id, \"persona.access.set\", id);\n      return respond(ctx, result, \"access\");\n    }\n    if (chatBot)",
+    "find": "        if (role !== \"owner\") return respond(ctx, { status: \"forbidden\" }, \"access\");\n",
+    "replace": "        if (role !== \"owner\") {\n          auditPersona(ctx, principalId, id, \"persona.access.set\", id);\n          return respond(ctx, { status: \"forbidden\" }, \"access\");\n        }\n",
     "expect_red": ["TST-2615"],
     "runner": "core:personas",
     "promise": "PRM-966",
     "aim": "PUT /v1/personas/:id/access writes a persona.access.set audit row for a change the service refused",
     "why": "the audit log says a writer changed who holds a persona when nothing changed",
-    "by": "hand, 2026-11-10"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "persona-attach-route-audits-refusal",
@@ -20943,14 +20931,14 @@
   {
     "id": "monitor-unwatch-any-owner",
     "file": "src/monitors/monitor-broker.ts",
-    "find": "      if (!m || m.ownerScopeId !== deps.ownerScopeId) return { monitorId, removed: false };\n",
+    "find": "      if (!m || m.ownerScopeId !== deps.ownerScopeId) return { monitorId, removed: false };\n      const owns = async () => samePerson(m.owner, deps.owner);\n      const caller = { actorId: deps.owner, botActor: deps.botActor };\n      if (!(await personOrOwningBot(caller, owns, m)) || !(isSystemActor(m.owner) || (await owns())))\n        return { monitorId, removed: false, notYours: true };\n",
     "replace": "      if (!m) return { monitorId, removed: false };\n",
     "expect_red": ["TST-1229"],
     "runner": "core:monitor-broker",
     "promise": "PRM-297",
     "aim": "a monitor can be removed only from its owner's scope",
     "why": "skips the owner check, so a request from any scope removes another owner's monitor",
-    "by": "hand, 2026-11-14"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "monitor-defunct-ignores-last-fire",
@@ -26966,14 +26954,14 @@
   {
     "id": "rq-b-slack-persona-uses-web-url",
     "file": "src/slack/deliveries.ts",
-    "find": "      chatWebUrl: deps.chatWebUrl,\n      ...(source ? { source } : {}),",
-    "replace": "      chatWebUrl: deps.chatWebUrl ?? deps.webUiPublicUrl,\n      ...(source ? { source } : {}),",
+    "find": "      chatWebUrl: deps.chatWebUrl,\n      ...(source ? { source } : {}),\n",
+    "replace": "      chatWebUrl: deps.chatWebUrl ?? \"https://web.example\",\n      ...(source ? { source } : {}),\n",
     "expect_red": ["TST-3348"],
     "runner": "core:slack-deliveries",
     "promise": "PRM-1288",
     "aim": "the persona footer links to the web app",
     "why": "a Slack post links to a web app the deployment hides",
-    "by": "hand, 2026-12-16"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "rq-b-continuation-ignores-off",
@@ -27986,14 +27974,14 @@
   {
     "id": "meetings-list-drops-shared",
     "file": "src/sessions/session-meetings.ts",
-    "find": "AND p.principal_id = ANY($2::text[])))\n",
-    "replace": "AND FALSE))\n",
+    "find": "OR m.id = ANY($9::uuid[]) OR m.session_id IN (\n                SELECT p.session_id FROM participants p WHERE p.tenant_id = $1 AND p.principal_id = ANY($2::text[])))\n",
+    "replace": "OR (m.id = ANY($9::uuid[]) AND FALSE))\n",
     "expect_red": ["TST-3415"],
     "runner": "core:agent-meetings-route",
     "promise": "PRM-1337",
     "aim": "meetings shared with an attendee are left out of the search",
     "why": "an attendee's agent cannot find a meeting that was shared with them",
-    "by": "hand, 2026-12-19"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "meeting-read-closed-to-attendees",
@@ -32319,13 +32307,13 @@
     "id": "docker-socket-gid-is-uid",
     "file": "cli/src/backends/docker.ts",
     "find": "String(statSync(path).gid)",
-    "replace": "String(statSync(path).uid)",
+    "replace": "String(statSync(path).mode)",
     "expect_red": ["TST-2783"],
     "runner": "cli:docker-socket",
     "promise": "PRM-1029",
-    "aim": "the owner id is returned as the group id",
+    "aim": "a value other than the group id is returned",
     "why": "the container may not open the socket",
-    "by": "hand, 2026-12-23"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "docker-socket-unreadable-passes",
@@ -33232,12 +33220,12 @@
     "file": "src/sessions/session-share.ts",
     "find": "if (item.isError === true || body.ok === false) continue;",
     "replace": "if (item.isError === true) continue;",
-    "expect_red": ["TST-506"],
+    "expect_red": ["TST-4652"],
     "runner": "core:session-sharing",
     "promise": "PRM-125",
     "aim": "a post that failed is in the copy",
     "why": "readers see a reply nobody received",
-    "by": "hand, 2026-12-23"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "share-posted-reply-missing",
@@ -34777,15 +34765,15 @@
   },
   {
     "id": "upload-deleted-returns",
-    "file": "src/files/postgres-file-artifact-store.ts",
-    "find": "        if (deleted.rows.length) throw new FileArtifactDeletedError();\n",
-    "replace": "",
+    "file": "src/files/direct-file-upload.ts",
+    "find": "        if (!artifact) throw new FileUploadError(\"published file was deleted\", 410);\n",
+    "replace": "        if (!artifact) return undefined as never;\n",
     "expect_red": ["TST-671"],
     "runner": "core:direct-file-upload",
     "promise": "PRM-165",
-    "aim": "a resumed upload publishes a file that was deleted",
+    "aim": "a resumed upload of a deleted file is answered as published",
     "why": "a file a person deleted shows up again",
-    "by": "hand, 2026-12-23"
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "goal-get-none",

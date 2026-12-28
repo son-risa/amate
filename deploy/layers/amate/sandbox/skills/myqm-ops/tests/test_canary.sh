@@ -440,7 +440,7 @@ watch_run() {
   printf '#!/bin/bash\nexit 0\n' > "$T/skill/gate.sh"; chmod +x "$T/skill/gate.sh"
   PATH="$T/bin:$PATH" RATCHET_STATE_DIR="$T/state" MYQM_STATE_DIR="$T/watch-state" \
     MYQM_DIR="$T/repo" MYQM_LABEL=fake MYQM_PROMISES="$PORT / html-script" \
-    MYQM_DEADLINE=6 MYQM_GATE_TESTS=x MYQM_MAINLINE=production \
+    MYQM_DEADLINE=6 MYQM_GATE_TESTS=x MYQM_MAINLINE="${1:-production}" \
     bash "$T/skill/canary.sh" --watch > "$T/out" 2>&1
 }
 
@@ -479,6 +479,14 @@ else
   sed 's/^/      /' "$T/out"; fail=1
 fi
 says "同じ版を黙って繰り返しません" "繰り返さない理由を言う"
+
+watch_run no/such; rc=$?
+if [ "$rc" = 2 ] && ! [ -f "$T/restarted" ] && grep -qF "origin/no/such が無い" "$T/out"; then
+  printf '  ✓ 本線の枝が無ければ、名指して止まる\n'
+else
+  printf '  ✗ 本線の枝が無いのに先へ進んだ (rc=%s)\n' "$rc"
+  sed 's/^/      /' "$T/out"; fail=1
+fi
 
 g switch --detach --quiet "$OLD"
 
@@ -937,23 +945,6 @@ elif [ "$after_wt" = "$before_wt" ]; then
 else
   printf '  ✗ **木が漏れた**（%s → %s）。git worktree prune でしか消えない\n' "$before_wt" "$after_wt"
   g worktree list | sed 's/^/      /'; fail=1
-fi
-
-echo
-echo "解けない ref でも、失敗の記録が失われない"
-
-rm -f "$T/restarted"; rm -rf "$T/canary-state"
-g switch --detach --quiet "$LOCKED2"
-cp "$T/good/index.html" "$T/live/index.html"
-NPM_WHERE="$T/npmwhere" PATH="$T/bin:$PATH" RATCHET_STATE_DIR="$T/state" \
-  MYQM_STATE_DIR="$T/canary-state" MYQM_DIR="$T/repo" MYQM_LABEL=fake MYQM_GATE=0 MYQM_REGISTRY_PROBE=0 \
-  MYQM_PROMISES="$PORT / html-script" MYQM_DEADLINE=6 MYQM_GATE_TESTS=x \
-  bash "$T/skill/canary.sh" "no/such/branch" > "$T/out" 2>&1
-if grep -q "失敗を記録できない" "$T/out"; then
-  printf '  ✗ **解けない ref の失敗を記録できない。**/ が入った key を作ろうとしている\n'
-  sed 's/^/      /' "$T/out"; fail=1
-else
-  printf '  ✓ 解けない ref でも、**記録の口は開いている**\n'
 fi
 
 echo

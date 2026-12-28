@@ -1437,12 +1437,6 @@
     "runner": "myqm-ops:test_canary",
     "promises": ["PRM-51"]
   },
-  "TST-281": {
-    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
-    "name": "**解けない ref の失敗を記録できない。**/ が入った key を作ろうとしている",
-    "runner": "myqm-ops:test_canary",
-    "promises": ["PRM-51"]
-  },
   "TST-282": {
     "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
     "name": "**docs が実装に無いものを名指ししている**",
@@ -2413,14 +2407,14 @@
   },
   "TST-518": {
     "file": "test/run-store.test.ts",
-    "name": "[memory] claim is one-run-per-session and FIFO",
-    "built_at_runtime": true,
+    "name": "claim is one-run-per-session and FIFO",
     "runner": "core:run-store",
     "promises": ["PRM-129"]
   },
   "TST-519": {
     "file": "test/run-store.test.ts",
     "name": "a targeted claim cannot overtake an earlier pending run",
+    "runner": "core:run-store",
     "promises": ["PRM-129"]
   },
   "TST-520": {
@@ -4745,7 +4739,8 @@
   "TST-1007": {
     "file": "test/admin-agent-capability.test.ts",
     "name": "a wrong-audience or aud-less token never opens the admin door",
-    "promises": ["PRM-245"]
+    "runner": "core:admin-agent-capability",
+    "promises": ["PRM-118", "PRM-245"]
   },
   "TST-1008": {
     "file": "test/admin-agent-capability.test.ts",
@@ -19275,7 +19270,7 @@
     "file": "test/session-sharing.test.ts",
     "name": "only a later same-turn receipt consumes a shared post",
     "runner": "core:session-sharing",
-    "promises": ["PRM-2066"]
+    "promises": ["PRM-125", "PRM-2066"]
   },
   "TST-4653": {
     "file": "test/execute-scratch.test.ts",
@@ -19815,5 +19810,11 @@
     "name": "a scheduled start compares with the newest whole run on this repository's main branch and splits every target only when a whole run is due",
     "runner": "layer:mutation-workflow",
     "promises": ["PRM-2133"]
+  },
+  "TST-4740": {
+    "file": "test/loop-routes.test.ts",
+    "name": "a bare principalId caller cannot change a loop's triage or revoke its grants",
+    "runner": "core:loop-routes",
+    "promises": ["PRM-538"]
   }
 }

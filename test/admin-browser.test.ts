@@ -185,7 +185,7 @@ async function serveAdminFiles(t: TestContext) {
   const built = stopAtEnd(buildApp(config));
   const server = createServer(built.app, { ...built, ...browserSessionDeps });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections()));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const download = (id: string) =>
     fetch(`${base}/api/admin/files/download?id=${id}`, { headers: { cookie: browserSessionCookie("admin-alice") } });
@@ -208,7 +208,7 @@ async function servePage(t: TestContext, env: NodeJS.ProcessEnv, path: string): 
   );
   const front = createHttpServer((req, res) => void shell.serve(req, res));
   await new Promise<void>((resolve) => front.listen(0, "127.0.0.1", resolve));
-  t.after(() => new Promise<void>((resolve) => front.close(() => resolve())));
+  t.after(() => new Promise<void>((resolve) => front.close(() => resolve()).closeAllConnections()));
   const page = await fetch(`http://127.0.0.1:${(front.address() as AddressInfo).port}${path}`);
   assert.equal(page.status, 200, path);
   await page.arrayBuffer();
