@@ -24,7 +24,7 @@
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
 - L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
-- L14 REQ-27 モデルと費用: 区分 2、約束 15（上流 5、AMATE 10）
+- L14 REQ-27 モデルと費用: 区分 2、約束 16（上流 5、AMATE 11）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
 - L16 REQ-156 運用（起動・監視・エラーと監査の記録）: 区分 17、約束 126（上流 69、AMATE 57）
 - L17 REQ-157 画面と API（web-ui・admin・外から使う口）: 区分 0、約束 35（上流 13、AMATE 22）
@@ -640,6 +640,9 @@
   - PRM-1985 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、定期実行そのものに選んだ、動かせるモデルと考える深さは、たまに動く物でもそうでない物でも、組織の設定より先に使われる（上流、retired）—— 変異 0 本
   - PRM-1986 組織の AI アカウントで動き、判定規則も仕事を決めた側もモデルを選んでいないとき、ループの回は、たまにしか動かなくても、定期実行のための設定に従い、定期実行が仕事を渡した先の AI は、渡した先の AI のための設定に従う（上流、retired）—— 変異 0 本
   - PRM-1987 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、会話でモデルを名指ししない便には、その会話で使ってきたモデルが答える。ただし、使い始めたときの設定がそのままで、本体がそのモデルを知っている間に限る。本体が知らないモデルなら設定の物を使う。便で名指ししたモデルは、そのどちらよりも先に使われる（上流、retired）—— 変異 0 本
+  - PRM-2141 管理者は、会社のモデルの費用を、モデルの提供元と費用を払う所で分けて見られる。提供元と払う所の記録が無い呼び出しは、別の行に出る。管理者でない人は断られる（AMATE）—— 変異 4 本
+    - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+    - 検査 TST-4752 `test/people-and-connection-entrances.test.ts` `an admin sees the company's model spend split by provider and by who paid, and a non-admin does not`
   - **REQ-149 管理者は、OpenAI の Chat Completions と同じ形の口を持つ、OpenAI 以外の提供元（Gemini など）を足して使える**（AMATE）
     - PRM-344 管理者が OpenAI Chat Completions プロトコルで足した提供元のモデルには、その求めにも pi 実行時のモデル一覧にも store フィールドを送らず、組み込みの OpenAI 提供元と OpenAI Responses プロトコルで足した提供元には、引き続き store false を送る（AMATE）—— 変異 3 本
       - 検査 TST-1453 `test/custom-provider-store-field.test.ts` `an OpenAI-compatible custom provider is not sent store, while OpenAI and Responses requests still send store false`
@@ -3171,7 +3174,7 @@
       - 検査 TST-3213 `test/agent-api-discovery.test.ts` `discovery for a regular user: base surface + whoami, no admin rows, no memory rows without claims`
       - 検査 TST-3216 `test/agent-api-discovery.test.ts`
     - PRM-1203 admin-alice を組織の管理者にした配備で、GET /v1/apis は、人の権限を持ち bot として動いていない admin-alice の印には、admin に isAdmin true と role org_admin を返して endpoints に /v1/admin/scopes を含め、人の権限を持たない admin-alice の印には、isAdmin true を返しても /v1/admin/scopes を含めない（AMATE）—— 変異 2 本
-      - 検査 TST-3214 `test/agent-api-discovery.test.ts` `discovery for an org admin's turn with person authority includes the admin plane (current grant check), with guidance`
+      - 検査 TST-3214 `test/agent-api-discovery.test.ts` `discovery for an org admin's turn with person authority includes the admin plane (current grant check)`
       - 検査 TST-3215 `test/agent-api-discovery.test.ts` `an admin's token carrying no person's authority is shown no admin plane — matching what the gate enforces`
       - 検査 TST-3216 `test/agent-api-discovery.test.ts`
   - **REQ-433 パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、どの発言からの頼みかをその MCP サーバに伝える**（上流）
@@ -3192,7 +3195,7 @@
       - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4726 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection false`
       - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
-    - PRM-2126 組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、頼んだ人が別の会話で作ったアプリも同じである。頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。名前の無いアプリの公開は、そこでは断られる（AMATE）—— 変異 4 本
+    - PRM-2126 組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、頼んだ人が別の会話で作ったアプリも同じである。頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。名前の無いアプリの公開は、そこでは断られ、AI はそこでアプリを別の持ち主へ譲り渡せない（AMATE）—— 変異 5 本
       - 検査 TST-4729 `test/selected-sandbox-files.test.ts`
       - 検査 TST-4732 `test/selected-sandbox-files.test.ts` `manage an app only from its guest chat as its owner`
     - PRM-2127 組織の外の人がいる会話で AI が公開したアプリには、配備がほかの所で公開するアプリに渡す鍵が渡らない。自動運転が使えるときは、先にファイルが査読され、査読が差し戻したファイルは配備されない（AMATE）—— 変異 2 本
@@ -4325,9 +4328,9 @@
       - 検査 TST-1018 `test/admin-keychain.test.ts` `/v1/admin/keychain returns metadata, grants, and asks without secrets; non-admin denied; audited`
       - 検査 TST-1019 `test/admin-keychain.test.ts` `credentials-page summary avoids unrelated history and exposes counts only`
       - 検査 TST-1020 `test/admin-keychain.test.ts` `user keychain reads only the selected owner's metadata and grants`
-    - PRM-249 管理画面で範囲を選んで外への通信の記録を見ると、その範囲の受け渡し役（broker）と防火壁（firewall）の記録だけが出て、ほかの人の見張りから届いた知らせの会話を開くと、組織の範囲では知らせの出どころ（見張りとその番号）と元の会話と AI に送った中身が出て、受け取った人の範囲では出どころ（見張りとその番号）だけが出て、元の会話と AI に送った中身は出ない（上流）—— 変異 1 本、升 GRD-1
+    - PRM-249 管理画面で範囲を選んで外への通信の記録を見ると、その範囲の受け渡し役（broker）と防火壁（firewall）の記録だけが出て、ほかの人の見張りから届いた知らせの会話を開くと、組織の範囲では知らせの出どころ（見張りとその番号）と元の会話と AI に送った中身が出て、受け取った人の範囲では、見張りから届いたことが出て、元の会話と AI に送った中身は出ない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-1021 `test/admin-egress.test.ts` `egress: a scoped read returns only that scope's records, across both sources`
-      - 検査 TST-1022 `test/admin-observability.test.ts` `monitor delivery origin context is scope-gated in admin`
+      - 検査 TST-1022 `test/admin-observability.test.ts` `recipient delivery rows expose monitor wake provenance without cron idempotency`
     - PRM-1166 GET /v1/admin/scopes/:scope/credential-usage は、管理者でない人（試した 1 人）には 403 を返す。組織の管理者が組織の範囲を指すと、200 と、その範囲に置いた鍵（試した 1 本）の使った回数（試した 1 回）と最近使った人を返し、どの範囲にも置いていない名の鍵（試した 1 本）の使用とそれを使った人は入れない（AMATE）—— 変異 5 本、升 GRD-1
       - 検査 TST-3166 `test/service-credential-route.test.ts` `usage summaries authorize before reads and include only the requested scope's credentials`
       - 検査 TST-3176 `test/service-credential-route.test.ts`
@@ -4725,6 +4728,19 @@
     - PRM-2137 Web の画面のモデルの一覧には、会社のモデルと、その人がつないだ AI アカウントのモデルが並び、送った言葉の回は、そのモデルを選んだ口座で始まる。名指した口座に無いモデルは断られる。組織が個人の AI アカウントを求めているときは、会社のモデルは並ばず、会社を名指して送っても、その人が使っている自分の口座で始まる（AMATE）—— 変異 5 本、升 GRD-1
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4745 `test/signed-in-actions.test.ts` `the model picker offers the company's models beside the person's own accounts, and a message runs on the account it was picked from`
+- 掛かる業務の節: REQ-17 外部サービスと鍵
+  - **REQ-436 MCP サーバを登録できるのは管理者だけで、登録した後のつなぎ先は、鍵を入れ直さずには移せず、人ごとにサインインするサーバでは変えられない**（上流）
+    - PRM-2142 役割が持ち主で、管理者でない人は、MCP サーバの登録を断られ、何も登録されない。Bearer の鍵で呼ぶサーバを、鍵を入れずに別の住所へ移すことは断られ、何も変わらない（AMATE）—— 変異 2 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4751 `test/people-and-connection-entrances.test.ts` `an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none`
+    - PRM-2143 人ごとにサインインする登録済みの MCP サーバでは、管理者も、住所を変えること、1 つのサインインを共用するサーバに変えること、サインインの相手のホストを変えること、アカウントの種類を変えることができない。その変更は断られ、登録は元のまま残る（AMATE）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4751 `test/people-and-connection-entrances.test.ts` `an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none`
+- 掛かる業務の節: REQ-48 記憶と検索
+  - **REQ-437 記憶の脳の秘密を入れるリンクのページは、会話の文がどこへ送られるかと、だれが最後に脳を変えたかを、入れる前に見せる**（上流）
+    - PRM-2144 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、見えない文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す（AMATE）—— 変異 4 本、升 GRD-1
+      - 検査 TST-4753 `test/memory-brain-secret-drop.test.ts`
+      - 検査 TST-4754 `test/memory-brain-secret-drop.test.ts` `a brain link shows the pinned endpoint first, then a normalised label and whether the agent last changed the brain`
 
 ## 升 GRD-2 に移した要件
 
