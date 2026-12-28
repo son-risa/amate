@@ -62438,7 +62438,7 @@
     "runner": "layer:mutation-workflow",
     "promise": "PRM-2132",
     "aim": "a part holds up to twice as many targets",
-    "why": "a part runs past its time limit and leaves no results",
+    "why": "a part takes up to twice as long, and the pull request waits for it",
     "by": "hand, 2026-12-28"
   },
   {
