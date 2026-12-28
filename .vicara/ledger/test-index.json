@@ -2,7 +2,10 @@
   "_upstream": [
     "cli/test/**/*.test.ts",
     "deploy/stacks/acme/test/**/*.test.ts",
+    "desktop/desk/tests/*.rs",
+    "desktop/test/**/*.electron.mjs",
     "desktop/test/**/*.test.*",
+    "ios/QMTests/**/*Tests.swift",
     "plugins/auth/test/**/*.test.ts",
     "plugins/portal/test/**/*.test.ts",
     "plugins/web-ui/test/**/*.test.*",
