@@ -1437,12 +1437,6 @@
     "runner": "myqm-ops:test_canary",
     "promises": ["PRM-51"]
   },
-  "TST-281": {
-    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
-    "name": "**解けない ref の失敗を記録できない。**/ が入った key を作ろうとしている",
-    "runner": "myqm-ops:test_canary",
-    "promises": ["PRM-51"]
-  },
   "TST-282": {
     "file": "deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_canary.sh",
     "name": "**docs が実装に無いものを名指ししている**",

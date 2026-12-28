@@ -1284,7 +1284,6 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "受信箱のループと、連携アプリを走査して返信を下書きする個人用の定期実行を作ります",
   Dark: "ダーク",
   Decided: "決定済み",
-  "Dismiss preview": "プレビューを閉じる",
   "Dismiss {name} preview": "{name} のプレビューを閉じる",
   Dismissed: "見送り",
   "Show assistant": "アシスタントを表示",

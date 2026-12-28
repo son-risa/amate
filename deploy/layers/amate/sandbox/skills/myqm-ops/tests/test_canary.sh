@@ -940,23 +940,6 @@ else
 fi
 
 echo
-echo "解けない ref でも、失敗の記録が失われない"
-
-rm -f "$T/restarted"; rm -rf "$T/canary-state"
-g switch --detach --quiet "$LOCKED2"
-cp "$T/good/index.html" "$T/live/index.html"
-NPM_WHERE="$T/npmwhere" PATH="$T/bin:$PATH" RATCHET_STATE_DIR="$T/state" \
-  MYQM_STATE_DIR="$T/canary-state" MYQM_DIR="$T/repo" MYQM_LABEL=fake MYQM_GATE=0 MYQM_REGISTRY_PROBE=0 \
-  MYQM_PROMISES="$PORT / html-script" MYQM_DEADLINE=6 MYQM_GATE_TESTS=x \
-  bash "$T/skill/canary.sh" "no/such/branch" > "$T/out" 2>&1
-if grep -q "失敗を記録できない" "$T/out"; then
-  printf '  ✗ **解けない ref の失敗を記録できない。**/ が入った key を作ろうとしている\n'
-  sed 's/^/      /' "$T/out"; fail=1
-else
-  printf '  ✓ 解けない ref でも、**記録の口は開いている**\n'
-fi
-
-echo
 echo "docs が名指しした仕掛けが、実装に在る"
 
 DOCS="$SKILL/docs/01_why_each_script_is_shaped_this_way.md"

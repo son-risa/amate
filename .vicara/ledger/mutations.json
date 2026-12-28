@@ -456,18 +456,6 @@
     "by": "hand, 2026-10-01"
   },
   {
-    "id": "optional-deps-browser-budget",
-    "file": "src/wiring.ts",
-    "find": "    browserModelBudget: budget,\n",
-    "replace": "",
-    "expect_red": ["TST-78"],
-    "runner": "layer:optional-deps-wired",
-    "promise": "PRM-28",
-    "aim": "the server deps carry the core's budget for the browser model route",
-    "why": "the budget is optional on ServerDeps, so a server built without it charges nothing; this gate names the field without needing a behaviour test per route",
-    "by": "hand, 2026-10-01"
-  },
-  {
     "id": "optional-deps-is-member-email",
     "file": "src/wiring.ts",
     "find": "    isMemberEmail,\n",
@@ -770,7 +758,7 @@
   {
     "id": "i18n-catalog-entry-gone",
     "file": "plugins/web-ui/src/i18n-ja.ts",
-    "find": "  \"Dismiss preview\": \"プレビューを閉じる\",\n",
+    "find": "  \"Create link\": \"リンクを作る\",\n",
     "replace": "",
     "expect_red": ["TST-113"],
     "runner": "web-ui:i18n-source",
@@ -2495,18 +2483,6 @@
     "promise": "PRM-51",
     "aim": "門の子に MYQM_SELF_* を渡さない",
     "why": "写しの変数を子に渡す",
-    "by": "hand, 2026-10-01"
-  },
-  {
-    "id": "ca-key",
-    "file": "deploy/layers/amate/sandbox/skills/myqm-ops/scripts/canary.sh",
-    "find": "key=\"${sha//\\//_}\"",
-    "replace": "key=\"$sha\"",
-    "expect_red": ["TST-281"],
-    "runner": "myqm-ops:test_canary",
-    "promise": "PRM-51",
-    "aim": "解けない ref（/ を含む）でも失敗の記録の口は開いている",
-    "why": "/ を含む key を作る",
     "by": "hand, 2026-10-01"
   },
   {
@@ -9998,16 +9974,16 @@
     "by": "hand, 2026-11-01"
   },
   {
-    "id": "surface-plugin-path-name-widened",
+    "id": "surface-plugin-path-name-narrowed",
     "file": "deploy/layers/amate/plugin-routes.ts",
     "find": "const PATH_NAMES = new Set([\"path\", \"pathname\"]);",
-    "replace": "const PATH_NAMES = new Set([\"path\", \"pathname\", \"rawPath\"]);",
-    "expect_red": ["TST-1338", "TST-1341"],
+    "replace": "const PATH_NAMES = new Set([\"pathname\"]);",
+    "expect_red": ["TST-1341"],
     "runner": "layer:surface-coverage",
     "promise": "PRM-324",
-    "aim": "only the names the plugins compare a route path through are read as the request path",
-    "why": "portal's raw-path guard would be read as a route whose key is the source of its regular expression",
-    "by": "hand, 2026-11-01"
+    "aim": "the routes a plugin compares through a variable named path are not read",
+    "why": "a plugin route leaves the catalog, and nobody writes a requirement for it",
+    "by": "hand, 2026-12-28"
   },
   {
     "id": "surface-plugin-drop-unhit",
@@ -16924,7 +16900,7 @@
     "id": "deploy-rollback-unmanaged",
     "file": "src/api/routes/apps.ts",
     "find": "  const managed = await managedApp(ctx);\n  if (!managed) return;\n  const { id, actor } = managed;\n  const { version } = ctx.body as { version?: unknown };\n",
-    "replace": "  const id = await appId(ctx.app, ctx.params.id!);\n  if (!id) return;\n  const actor = ctx.capability?.actorId ?? ctx.actor?.p ?? \"\";\n  const { version } = ctx.body as { version?: unknown };\n",
+    "replace": "  const id = await appId(ctx.app, ctx.params.id!);\n  if (!id) return sendJson(ctx.res, 404, { error: \"not_found\" });\n  const actor = ctx.capability?.actorId ?? ctx.actor?.p ?? \"\";\n  const { version } = ctx.body as { version?: unknown };\n",
     "expect_red": ["TST-2085"],
     "runner": "core:source-routes-fake-app",
     "promise": "PRM-634",

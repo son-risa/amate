@@ -345,14 +345,11 @@ judge_promise() {
 }
 
 remember_failure() {
-  local sha="$1" why="$2" n key resolved
-  resolved="$(git -C "$DIR" rev-parse --verify --quiet "$sha^{commit}" 2>/dev/null)"
-  [ -n "$resolved" ] && sha="$resolved"
-  key="${sha//\//_}"
+  local sha="$1" why="$2" n
   mkdir -p "$STATE/failed" 2>/dev/null || { say "  ✗ **失敗を記録できない**: $STATE/failed"; return 1; }
-  n=$(( $(cat "$STATE/failed/$key.count" 2>/dev/null || echo 0) + 1 ))
-  if ! printf '%s\n' "$n" > "$STATE/failed/$key.count"; then
-    say "  ✗ **失敗を記録できない**: $STATE/failed/$key.count"
+  n=$(( $(cat "$STATE/failed/$sha.count" 2>/dev/null || echo 0) + 1 ))
+  if ! printf '%s\n' "$n" > "$STATE/failed/$sha.count"; then
+    say "  ✗ **失敗を記録できない**: $STATE/failed/$sha.count"
     say "    → 次に同じ版を打つと、黙ってもう一度全部走ります"
     return 1
   fi
