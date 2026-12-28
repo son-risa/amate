@@ -41,7 +41,7 @@ const COUNTS: Record<string, number> = {
   "web-ui-view": 16,
   "web-ui-pane": 1,
   "admin-view": 26,
-  env: 453,
+  env: 442,
   oauth: 9,
   "model-provider": 3,
   "custom-protocol": 5,
