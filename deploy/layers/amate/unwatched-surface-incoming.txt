@@ -1,0 +1,16 @@
+# base 66c41437f5ee4ae1b969653970c42942adb75cff
+env-gone	AUTH_PASSWORD_LIMIT_PER_EMAIL	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_PASSWORD_LIMIT_PER_IP	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_SESSION_IDLE_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_SESSION_ABSOLUTE_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_LINK_TTL_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_CODE_TTL_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_ACCESS_TTL_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_REQUEST_TTL_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_SEND_WINDOW_S	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_SEND_LIMIT_PER_EMAIL	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+env-gone	AUTH_SEND_LIMIT_PER_IP	upstream 197cb6eca fixes it as a constant at its former default; the setting lists and PRM-445 drop it in this sync
+export-gone	iconElement	upstream 19286ee62 keeps it as a helper inside plugins/web-ui/src/icons.ts; nothing of the fork imports it
+export-gone	setFormMenuValue	upstream 19286ee62 moves the webhook scheme menu, its last caller, to menuSelect; nothing of the fork names it
+export-gone	sealOAuthState	upstream 9e9533ed0 accepts only a recorded OAuth state; the invariant test that sealed one now records it, and nothing of the fork names it
+export-gone	openOAuthState	upstream 9e9533ed0 accepts only a recorded OAuth state; nothing of the fork names it

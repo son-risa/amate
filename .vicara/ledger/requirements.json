@@ -2285,7 +2285,7 @@
     "parent": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "note": "設定の一覧のうち、plugins/auth の readConfig(env) が読む 22 個の env のうち、認証の plugin だけが読む数・文字・選択の 13 行（SMTP・client・戻り先・token の秘密・issuer・見た目・メールの送り方）。AUTH_PASSWORD_USERS と AUTH_SIGNING_JWK はハッシュと鍵の形で、残り 7 個は core も読むので、この要件の外。数はそのまま、文字は前後の空白を落とし、issuer は末尾の / を落とす。読み方は上流のもので、約束は試験の表が持つ。上流 66c41437f の取り込みで、有効期間・セッションの長さ・送信とパスワードの上限の 11 行は設定でなくなり、コードの決まった値になった。"
+    "note": "設定の一覧のうち、plugins/auth の readConfig(env) が読む 23 個の env のうち、認証の plugin だけが読む数・文字・選択の 13 行（SMTP・client・戻り先・token の秘密・issuer・見た目・メールの送り方）。AUTH_PASSWORD_USERS と AUTH_SIGNING_JWK はハッシュと鍵の形で、AUTH_EMAIL_SIGN_IN は別の行（S-648）が持ち、残り 7 個は core も読むので、この要件の外。数はそのまま、文字は前後の空白を落とし、issuer は末尾の / を落とす。読み方は上流のもので、約束は試験の表が持つ。上流 66c41437f の取り込みで、有効期間・セッションの長さ・送信とパスワードの上限の 11 行は設定でなくなり、コードの決まった値になった。"
   },
   "REQ-211": {
     "name": "Slack は、鍵があるとき、env に無い設定は既定を使い、env に入れた設定はその値を使う",
