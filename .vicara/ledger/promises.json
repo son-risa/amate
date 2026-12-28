@@ -16014,5 +16014,15 @@
     "operations": [],
     "settings": [],
     "closed": "検査の道具の性質"
+  },
+  "PRM-2131": {
+    "name": "CI's layer-gates job fails when more test files under the folders of the upstream tests are missing from their index than its cap allows. It fails too when more promises whose tests the index puts below an entrance give no reason than its cap allows, and when more index entries for tests through an entrance name no requirement and give no reason than its cap allows.",
+    "ja": "上流の試験の folder にあって索引に載っていない試験の file が、上限の数を超えると、GitHub の自動の検査が赤になる。索引で入口を通らないとした試験に結ばれ、理由の無い約束の数が上限を超えたときと、入口を通るとした試験のうち要件の名も理由も無い物の数が上限を超えたときも、赤になる。",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
   }
 }

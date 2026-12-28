@@ -1673,5 +1673,22 @@
       "ja": "上流の commit を含まない変更は、この段では調べずに通す。",
       "held": ["ci-incoming-judged-for-all"]
     }
+  ],
+  "PRM-2131": [
+    {
+      "en": "CI's layer-gates job fails when more test files under the folders of the upstream tests are missing from their index than its cap allows.",
+      "ja": "上流の試験の folder にあって索引に載っていない試験の file が、上限の数を超えると、GitHub の自動の検査が赤になる。",
+      "held": ["ci-unsorted-cap-lifted"]
+    },
+    {
+      "en": "It fails too when more promises whose tests the index puts below an entrance give no reason than its cap allows,",
+      "ja": "索引で入口を通らないとした試験に結ばれ、理由の無い約束の数が上限を超えたときと、",
+      "held": ["ci-entry-reason-cap-lifted"]
+    },
+    {
+      "en": "and when more index entries for tests through an entrance name no requirement and give no reason than its cap allows.",
+      "ja": "入口を通るとした試験のうち要件の名も理由も無い物の数が上限を超えたときも、赤になる。",
+      "held": ["ci-index-requirement-cap-lifted"]
+    }
   ]
 }

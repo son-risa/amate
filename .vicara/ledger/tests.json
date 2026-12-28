@@ -14359,7 +14359,7 @@
   },
   "TST-3718": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
-    "promises": ["PRM-1514", "PRM-1531", "PRM-1555", "PRM-2130"]
+    "promises": ["PRM-1514", "PRM-1531", "PRM-1555", "PRM-2130", "PRM-2131"]
   },
   "TST-3719": {
     "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
@@ -19787,5 +19787,11 @@
     "name": "a change that brings in upstream commits fails layer-gates on a surface no gate covers, and lists the lines it removed",
     "runner": "layer:ci-runs-layer-checks",
     "promises": ["PRM-2130"]
+  },
+  "TST-4735": {
+    "file": "deploy/layers/amate/test/ci-runs-layer-checks.test.ts",
+    "name": "layer-gates fails when a test file under the folders of the upstream tests is in no entry of the index, and when a promise tied only to tests below an entrance gives no reason",
+    "runner": "layer:ci-runs-layer-checks",
+    "promises": ["PRM-2131"]
   }
 }
