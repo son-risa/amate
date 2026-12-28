@@ -62320,5 +62320,41 @@
     "aim": "the tool for tasks offers a share action",
     "why": "the AI offers what a guest chat refuses",
     "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "ci-unsorted-cap-lifted",
+    "file": ".github/workflows/cicd.yml",
+    "find": "--max unsorted=",
+    "replace": "--max unsorted=9",
+    "expect_red": ["TST-4735"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-2131",
+    "aim": "CI lets test files outside the index pile up",
+    "why": "a test that came from upstream is never read, and nobody is told",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "ci-entry-reason-cap-lifted",
+    "file": ".github/workflows/cicd.yml",
+    "find": "promise_without_entry=",
+    "replace": "promise_without_entry=9",
+    "expect_red": ["TST-4735"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-2131",
+    "aim": "CI lets promises without an entrance test and without a reason pile up",
+    "why": "a promise looks held by a test that never goes through the door a person uses",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "ci-index-requirement-cap-lifted",
+    "file": ".github/workflows/cicd.yml",
+    "find": "a_without_requirement=",
+    "replace": "a_without_requirement=9",
+    "expect_red": ["TST-4735"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-2131",
+    "aim": "CI lets index entries that name no requirement pile up",
+    "why": "a test through an entrance points to no requirement, and the gap stays unseen",
+    "by": "hand, 2026-12-28"
   }
 ]
