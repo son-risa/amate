@@ -19787,5 +19787,21 @@
     "name": "layer-gates fails when a test file under the folders of the upstream tests is in no entry of the index, and when a promise tied only to tests below an entrance gives no reason",
     "runner": "layer:ci-runs-layer-checks",
     "promises": ["PRM-2131"]
+  },
+  "TST-4736": {
+    "file": "deploy/layers/amate/test/mutation-workflow.test.ts",
+    "promises": ["PRM-2132"]
+  },
+  "TST-4737": {
+    "file": "deploy/layers/amate/test/mutation-workflow.test.ts",
+    "name": "the mutation workflow breaks each chosen target in exactly one shard and is red when a pull request's target stays green or leaves no result",
+    "runner": "layer:mutation-workflow",
+    "promises": ["PRM-2132"]
+  },
+  "TST-4738": {
+    "file": "deploy/layers/amate/test/mutation-workflow.test.ts",
+    "name": "a pull request asks for the targets changed since the commit it is merged onto, eighty to a shard",
+    "runner": "layer:mutation-workflow",
+    "promises": ["PRM-2132"]
   }
 }

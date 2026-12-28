@@ -11430,5 +11430,18 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "requires": ["postgres"]
+  },
+  {
+    "name": "layer:mutation-workflow",
+    "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/mutation-workflow.test.ts"],
+    "timeout_s": 120,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
   }
 ]

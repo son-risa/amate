@@ -62380,5 +62380,77 @@
     "aim": "CI lets index entries that name no requirement pile up",
     "why": "a test through an entrance points to no requirement, and the gap stays unseen",
     "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-run-asks-for-all",
+    "file": ".github/workflows/mutation.yml",
+    "find": " --changed-only",
+    "replace": "",
+    "expect_red": ["TST-4738"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2132",
+    "aim": "a pull request breaks every target of the ledger",
+    "why": "each pull request takes hours, and people stop waiting for the result",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-run-since-itself",
+    "file": ".github/workflows/mutation.yml",
+    "find": "rev-parse HEAD^1",
+    "replace": "rev-parse HEAD",
+    "expect_red": ["TST-4738"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2132",
+    "aim": "the changed targets are looked for since the change itself",
+    "why": "no target is ever chosen, and the run is green without breaking anything",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-run-shard-too-large",
+    "file": ".github/workflows/mutation.yml",
+    "find": "/ 80 | floor",
+    "replace": "/ 160 | floor",
+    "expect_red": ["TST-4738"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2132",
+    "aim": "a part holds up to twice as many targets",
+    "why": "a part takes up to twice as long, and the pull request waits for it",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-run-target-in-two-shards",
+    "file": ".github/workflows/mutation.yml",
+    "find": "n / t) == i",
+    "replace": "n / t) <= i",
+    "expect_red": ["TST-4737"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2132",
+    "aim": "a target is broken in several parts",
+    "why": "the run takes far longer than the targets need",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-run-green-survivor-passes",
+    "file": ".github/workflows/mutation.yml",
+    "find": "then allowed=0; fi",
+    "replace": "then allowed=1; fi",
+    "expect_red": ["TST-4737"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2132",
+    "aim": "a pull request passes when a target stays green",
+    "why": "a test that no longer guards its promise goes unnoticed",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "mutation-run-missing-results-pass",
+    "file": ".github/workflows/mutation.yml",
+    "find": " && [ \"$judged\" -eq \"$(wc -l < out/keys.txt)\" ]",
+    "replace": "",
+    "expect_red": ["TST-4737"],
+    "runner": "layer:mutation-workflow",
+    "promise": "PRM-2132",
+    "aim": "a part passes with fewer results than targets",
+    "why": "a target that was never broken looks like one that turned its test red",
+    "by": "hand, 2026-12-28"
   }
 ]
