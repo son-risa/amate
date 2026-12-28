@@ -1,0 +1,78 @@
+name: Mutation tests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mutation
+  cancel-in-progress: false
+env:
+  VICARA: 017da160cfb0060e3146801ccd1cc6cdcf2685c8
+  SHARDS: 64
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1]
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: qm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: repo/.node-version
+      - name: Install
+        working-directory: repo
+        run: |
+          git remote add upstream https://github.com/yc-software/qm.git
+          git fetch --no-tags upstream main
+          npm ci
+          for package in cli plugins/auth plugins/portal plugins/web-ui; do npm ci --prefix "$package"; done
+          npm run build:connector-sdk
+          npm run build --prefix plugins/web-ui
+          bash deploy/layers/amate/six-lists/links/req-tools.sh
+      - name: Break the code at each target and expect the named tests to turn red
+        env:
+          SHARD: ${{ matrix.shard }}
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+        run: |
+          set -o pipefail
+          mkdir out
+          node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard "$SHARD/$SHARDS" --out "$PWD/out/keys.txt"
+          rc=0
+          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
+            --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
+          tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: shard-${{ matrix.shard }}
+          path: |
+            out/result-*.json
+            out/run-*.txt
+          if-no-files-found: ignore
