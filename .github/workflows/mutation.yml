@@ -1,6 +1,7 @@
 name: Mutation tests
 on:
-  workflow_dispatch:
+  push:
+    branches: [sonrisa/mutation-trial]
 permissions:
   contents: read
 concurrency:
