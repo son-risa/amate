@@ -1,25 +1,53 @@
 name: Mutation tests
 on:
-  workflow_dispatch:
   push:
     branches: [sonrisa/mutation-trial]
 permissions:
   contents: read
 concurrency:
   group: mutation
-  cancel-in-progress: false
+  cancel-in-progress: true
 env:
   VICARA: 017da160cfb0060e3146801ccd1cc6cdcf2685c8
-  SHARDS: 64
 jobs:
+  pick:
+    runs-on: ubuntu-latest
+    outputs:
+      at: ${{ steps.pick.outputs.at }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .node-version
+      - id: pick
+        run: |
+          cp mutations-concerned.ts "$RUNNER_TEMP/pick.ts"
+          git fetch -q origin main
+          rows=""
+          for pr in 121 118 117 115 110 109 103 101 97 96 92; do
+            sha=$(git log --first-parent --merges --format='%H %s' origin/main | grep -m1 "pull request #$pr " | cut -d' ' -f1)
+            git checkout -q -f "$sha"
+            n=$(node "$RUNNER_TEMP/pick.ts" "$sha^1" | wc -l)
+            of=$(( (n + 49) / 50 ))
+            echo "#$pr: $n targets, $of shards" | tee -a "$GITHUB_STEP_SUMMARY"
+            for i in $(seq 1 "$of"); do rows="$rows{\"pr\":\"$pr\",\"sha\":\"$sha\",\"shard\":$i,\"of\":$of},"; done
+          done
+          sha=$(git rev-parse origin/main)
+          rows="$rows{\"pr\":\"emptied\",\"sha\":\"$sha\",\"shard\":1,\"of\":1}"
+          echo "at=[$rows]" >> "$GITHUB_OUTPUT"
   shard:
+    needs: pick
+    name: "${{ matrix.at.pr }} ${{ matrix.at.shard }}/${{ matrix.at.of }}"
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 12
       matrix:
-        shard: [1]
+        at: ${{ fromJSON(needs.pick.outputs.at) }}
     services:
       postgres:
         image: pgvector/pgvector:0.8.1-pg17
@@ -37,7 +65,12 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           path: repo
+          ref: ${{ matrix.at.sha }}
           fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          path: tool
           persist-credentials: false
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
@@ -65,15 +98,35 @@ jobs:
           done
           docker restart ${{ job.services.postgres.id }}
           until docker exec ${{ job.services.postgres.id }} pg_isready -U postgres; do sleep 1; done
-      - name: What the tree holds after the install
-        working-directory: repo
-        run: git status --porcelain | head -40
-      - name: A few targets
+      - name: Break the code at each target and expect the named tests to turn red
         env:
+          PR: ${{ matrix.at.pr }}
+          SHARD: ${{ matrix.at.shard }}
+          OF: ${{ matrix.at.of }}
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
         run: |
+          set -o pipefail
           mkdir out
-          node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard "1/900" --out "$PWD/out/keys.txt"
-          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 --result-json "$PWD/out/result-1.json" 2>&1 | tail -5
-          git -C repo status --porcelain | head -40
-          jq .head out/result-1.json
+          cd repo
+          if [ "$PR" = emptied ]; then
+            f=deploy/layers/amate/test/ci-runs-layer-checks.test.ts
+            sed -i '/^test("layer-gates fails when a test file under/s/{$/{ return;/' "$f"
+            git -c user.name=AMATE -c user.email=noreply@invalid commit -qam "Empty one test"
+            git show --stat --format= HEAD
+          fi
+          node ../tool/mutations-concerned.ts HEAD^1 | awk -v i="$SHARD" -v n="$OF" 'NR % n == i % n' > ../out/keys.txt
+          wc -l ../out/keys.txt
+          cd ..
+          rc=0
+          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
+            --result-json "$PWD/out/result-$PR-$SHARD.json" 2>&1 | tee "out/run-$PR-$SHARD.txt" || rc=$?
+          tail -3 "out/run-$PR-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: at-${{ matrix.at.pr }}-${{ matrix.at.shard }}
+          path: |
+            out/result-*.json
+            out/run-*.txt
+          if-no-files-found: ignore
