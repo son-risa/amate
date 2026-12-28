@@ -4738,7 +4738,7 @@
       - 検査 TST-4751 `test/people-and-connection-entrances.test.ts` `an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none`
 - 掛かる業務の節: REQ-48 記憶と検索
   - **REQ-437 記憶の脳の秘密を入れるリンクのページは、会話の文がどこへ送られるかと、だれが最後に脳を変えたかを、入れる前に見せる**（上流）
-    - PRM-2144 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、見えない文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す（AMATE）—— 変異 4 本、升 GRD-1
+    - PRM-2144 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す（AMATE）—— 変異 5 本、升 GRD-1
       - 検査 TST-4753 `test/memory-brain-secret-drop.test.ts`
       - 検査 TST-4754 `test/memory-brain-secret-drop.test.ts` `a brain link shows the pinned endpoint first, then a normalised label and whether the agent last changed the brain`
 

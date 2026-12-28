@@ -818,7 +818,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 管理者は、会社のモデルの費用を、モデルの提供元と費用を払う所で分けて見られる。提供元と払う所の記録が無い呼び出しは、別の行に出る。管理者でない人は断られる | `test/people-and-connection-entrances.test.ts` | spend-provider-merged, spend-payer-merged, spend-unrecorded-dropped, spend-by-anyone |
 | 役割が持ち主で、管理者でない人は、MCP サーバの登録を断られ、何も登録されない。Bearer の鍵で呼ぶサーバを、鍵を入れずに別の住所へ移すことは断られ、何も変わらない | `test/people-and-connection-entrances.test.ts` | mcp-owner-registers, mcp-move-keeps-key |
 | 人ごとにサインインする登録済みの MCP サーバでは、管理者も、住所を変えること、1 つのサインインを共用するサーバに変えること、サインインの相手のホストを変えること、アカウントの種類を変えることができない。その変更は断られ、登録は元のまま残る | `test/people-and-connection-entrances.test.ts` | mcp-per-user-moves, mcp-per-user-becomes-shared, mcp-per-user-host-changes, mcp-per-user-account-kind-changes |
-| 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、見えない文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す | `test/memory-brain-secret-drop.test.ts` | brain-link-address-hidden, brain-link-invisible-label, brain-link-person-hidden, brain-link-agent-hidden |
+| 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す | `test/memory-brain-secret-drop.test.ts` | brain-link-address-hidden, brain-link-invisible-label, brain-link-direction-character, brain-link-person-hidden, brain-link-agent-hidden |
 
 ## Tests no promise names
 
