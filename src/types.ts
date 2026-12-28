@@ -502,7 +502,7 @@ export interface TurnRequestFields {
   cronScript?: import("./triggers/types.ts").CronScript;
   cronScriptTrial?: boolean;
   infrequentCron?: boolean;
-  modelAccount?: "company";
+  modelAccount?: import("./resolution/config-store.ts").ModelAccount;
   personaId?: string;
   botActor?: boolean;
   conversationHeader?: string;

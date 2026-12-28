@@ -4,7 +4,6 @@ import { modelBrand } from "./icons.ts";
 import {
   EFFORT_LEVELS,
   effortLabel,
-  migrateStoredModelValue,
   type EffortLevel,
   type ModelOption,
 } from "./model-options.ts";
@@ -27,13 +26,14 @@ export function isUltrafastModel(modelId: string): boolean {
 }
 
 export function presetModelId(value: string): string {
-  return ULTRAFAST_BASE_MODELS.get(value) ?? value;
+  const id = value.slice(value.indexOf(":") + 1);
+  return value.slice(0, -id.length) + (ULTRAFAST_BASE_MODELS.get(id) ?? id);
 }
 
 export function ultrafastChoice(options: readonly ModelOption[], selected: ModelOption): ModelOption | undefined {
   const id = selected.model.id;
   const target = ULTRAFAST_BASE_MODELS.get(id) ?? [...ULTRAFAST_BASE_MODELS].find(([, base]) => base === id)?.[0];
-  return options.find((option) => option.model.id === target);
+  return options.find((option) => option.model.id === target && option.account === selected.account);
 }
 
 function uniqueLoadout(entries: readonly LoadoutEntry[]): LoadoutEntry[] {
@@ -117,7 +117,7 @@ export function modelLoadoutOptions(options: readonly ModelOption[], entries: re
     const compatible = options.filter((option) => presetModelId(option.value) === modelId);
     const preferred =
       compatible.find(({ value }) => value === saved.get(modelId)) ??
-      compatible.find(({ model }) => model.id === modelId) ??
+      compatible.find(({ value }) => value === modelId) ??
       compatible[0];
     return preferred ? [preferred] : [];
   });
@@ -204,11 +204,7 @@ const LOADOUT_STORAGE_KEY = "web-ui:loadout";
 
 export function loadLoadout(key = LOADOUT_STORAGE_KEY): LoadoutEntry[] {
   try {
-    const entries = parseLoadout(localStorage.getItem(key));
-    const migrated = entries.map((entry) => ({ ...entry, value: migrateStoredModelValue(entry.value) }));
-    const normalized = uniqueLoadout(migrated);
-    if (migrated.some((entry, index) => entry.value !== entries[index]!.value)) saveLoadout(normalized, key);
-    return normalized;
+    return parseLoadout(localStorage.getItem(key));
   } catch {
     return [];
   }

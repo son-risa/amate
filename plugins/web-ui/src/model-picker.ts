@@ -149,8 +149,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
 
   function modelLabel(option: ModelOption): string {
     return isUltrafastModel(option.model.id)
-      ? (catalog.options().find((candidate) => candidate.model.id === presetModelId(option.value))?.label ??
-          option.label)
+      ? (catalog.options().find((candidate) => candidate.value === presetModelId(option.value))?.label ?? option.label)
       : option.label;
   }
 
@@ -169,6 +168,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
     const canMakeDefault =
       bindings.showDefaultAction !== false &&
       activeRuntimeConfig !== null &&
+      !option.account &&
       (!isDefault ||
         settings.effort !== (activeRuntimeConfig.effective.effortLevel ?? defaultEffortForModel(option.model)) ||
         settings.fast !== (activeRuntimeConfig.effective.fastMode === true));
@@ -450,7 +450,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
     const entries = seededLoadout(selected);
     const ultrafastOn = isUltrafastModel(selected.model.id);
     const ultrafastTarget = ultrafastChoice(catalog.options(), selected);
-    const modelSupportsFast = catalog.supportsFast(presetModelId(selected.value));
+    const modelSupportsFast = catalog.supportsFast(presetModelId(selected.model.id));
     const fastAvailable = !!choice && (!ultrafastOn || !!ultrafastTarget) && modelSupportsFast;
     const fastOn = fastAvailable && effectiveFastMode();
     const speedLabel = (ultrafastOn && t(", Ultrafast")) || (fastOn && t(", Fast")) || "";

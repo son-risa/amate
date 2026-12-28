@@ -97,6 +97,7 @@ import { createAwsRoleBroker, type AwsRoleBroker } from "./auth/aws-role-broker.
 import type { SessionShare, SessionShareStore } from "./sessions/session-share.ts";
 import { createModelOverlayStore } from "./model/model-overlay-store.ts";
 import { mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import type { StagedEnvelope } from "./slack/envelope-staging.ts";
 import { randomUUID } from "node:crypto";
 import { join, resolve } from "node:path";
@@ -2058,16 +2059,10 @@ export function buildApp(
   const monitors = createMonitorStore(artifactMap<Monitor>("monitors", ["ownerScopeId"]));
   const loopStore = createLoopStore(artifactMap<Loop>("loops"));
   const loopItemsMap = artifactMap<LoopItem>("loop_items", ["loopId"]);
-  const loopOwnerCache = new Map<string, string>();
   const publishLoopEvent = (event: import("./loops/ledger-events.ts").LedgerEvent): void => {
     void (async () => {
       const tenantId = boundTenant() ?? bootTenant();
-      const cacheKey = `${tenantId ?? ""}\0${event.loopId}`;
-      let owner = loopOwnerCache.get(cacheKey);
-      if (owner === undefined) {
-        owner = (await loopStore.get(event.loopId))?.owner ?? "";
-        loopOwnerCache.set(cacheKey, owner);
-      }
+      const owner = (await loopStore.get(event.loopId))?.owner;
       if (owner) ledgerEventBus.emit({ ...event, owner, ...(tenantId ? { tenantId } : {}) });
     })().catch(reportFailureAs("loops: publish ledger event", undefined, event.loopId));
   };
@@ -2200,9 +2195,9 @@ export function buildApp(
     modelRoutes,
   };
   const personalAuthorization = async () => {
-    const { actorId, personalKeys } = currentModelRequestContext();
+    const { actorId, modelAccount, personalKeys } = currentModelRequestContext();
     return personalKeys && actorId
-      ? (await personalRuntimeAccess({ deps: runtimeDeps }, actorId))?.authorize
+      ? (await personalRuntimeAccess({ deps: runtimeDeps }, actorId, modelAccount))?.authorize
       : undefined;
   };
   const sessionMailbox = createSessionMailbox(artifactMap<SessionMessage>("session_mailbox", ["recipientId", "wake"]));
@@ -2527,6 +2522,7 @@ export function buildApp(
     advisoryLock,
     monitors,
     featureFlags,
+    harness: { list: (scopeId: string) => harness.list(scopeId) },
   };
   const idpAccounts = config.idpInvite
     ? createIdpAccounts(
@@ -2916,8 +2912,14 @@ export function buildApp(
     trigger: triggerDeps,
     deliveries,
     commandBus: createPostgresNotifyBus<{ id: string }>(databaseUrl, "qm_harness_command", "harness commands"),
+    eventBus: createPostgresNotifyBus<{ id: string }>(databaseUrl, "qm_harness_event", "harness events"),
+    busy: async (threadRef) => (await runs.inFlightForThread(threadRef)).length > 0,
+    bridgeSource: () => readFile(join(config.skillsSeedDir, "harness/scripts/bridge.mjs"), "utf8"),
   });
   orchestratorDeps.harness = harness;
+  runs.onTerminal((run) => {
+    void harness.threadFreed(run.sessionId).catch(swallowAs("harness: deliver on turn end", undefined));
+  });
   const harnessWakeSweeper = createSweeper(
     () =>
       advisoryLock.tryWithLock("harness-wake-redrive", () =>
