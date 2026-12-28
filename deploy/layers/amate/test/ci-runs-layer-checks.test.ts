@@ -301,6 +301,39 @@ test("code left behind its promise fails layer-gates, and is only listed when th
   assert.equal(judge(crashed), 1, "a tool that crashed on upstream commits");
 });
 
+test("a change that brings in upstream commits fails layer-gates on a surface no gate covers, and lists the lines it removed", (t) => {
+  const step = layerGatesStep(
+    "Fail when upstream commits bring in a surface no gate covers, and list the lines of this repository they removed",
+  );
+  assert.deepEqual([step.if, step["continue-on-error"]], [undefined, undefined], "the step can be skipped or ignored");
+  const dir = temporaryDir(t);
+  const commit = "git -c user.name=t -c user.email=t@invalid -c commit.gpgsign=false";
+  const judge = (script: string, lost = 0, surface = 0) => {
+    const run = spawnSync("bash", ["-ec", script], {
+      cwd: dir,
+      env: { ...inheritedEnv(), LOST: String(lost), SURFACE: String(surface) },
+      encoding: "utf8",
+    });
+    return [run.status, run.stdout.trim()];
+  };
+  const tool = (name: string) =>
+    `console.log("${name}", process.argv.slice(2).join(" ")); process.exit(Number(process.env.${name}));`;
+  mkdirSync(join(dir, "deploy/layers/amate"), { recursive: true });
+  writeFileSync(join(dir, "deploy/layers/amate/fork-lines-lost.ts"), tool("LOST"));
+  writeFileSync(join(dir, "deploy/layers/amate/new-surface.ts"), tool("SURFACE"));
+  const [, shas] = judge(`git init -q -b main; ${commit} commit -q --allow-empty -m base; git rev-parse HEAD
+    git checkout -q -b theirs; ${commit} commit -q --allow-empty -m theirs; git update-ref refs/remotes/upstream/main HEAD
+    git rev-parse HEAD; git checkout -q main; ${commit} commit -q --allow-empty -m ours`);
+  const [before, after] = String(shas).split("\n");
+  const ran = step.run as string;
+  assert.deepEqual(judge(ran, 1, 1), [0, "This change brings in no upstream commits."]);
+  judge(`${commit} merge -q --no-edit theirs`);
+  const both = `LOST ${before} HEAD^1 ${after}\nSURFACE ${before} ${after} HEAD^1`;
+  assert.deepEqual(judge(ran), [0, both]);
+  assert.deepEqual(judge(ran, 0, 1), [1, both]);
+  assert.equal(judge(ran, 1, 0)[0], 1, "the lines could not be listed");
+});
+
 test("tests added here without a promise or a reason fail layer-gates once they pass their cap, and those from upstream are only counted", (t) => {
   const step = layerGatesStep(
     "Count the tests left without a promise or a reason, and fail when those added here pass their cap",

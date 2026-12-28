@@ -62322,6 +62322,54 @@
     "by": "hand, 2026-12-28"
   },
   {
+    "id": "ci-incoming-surface-ignored",
+    "file": ".github/workflows/cicd.yml",
+    "find": "new-surface.ts \"$before\" \"$after\" HEAD^1",
+    "replace": "new-surface.ts \"$before\" \"$after\" HEAD^1 || true",
+    "expect_red": ["TST-4734"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-2130",
+    "aim": "CI lets a surface no gate covers through",
+    "why": "an entrance from upstream reaches the main branch with nothing watching it",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "ci-incoming-lines-not-listed",
+    "file": ".github/workflows/cicd.yml",
+    "find": "          node deploy/layers/amate/fork-lines-lost.ts \"$before\" HEAD^1 \"$after\"\n",
+    "replace": "",
+    "expect_red": ["TST-4734"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-2130",
+    "aim": "the lines upstream removed are not listed",
+    "why": "a line of this repository goes missing in a merge and nobody is shown it",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "ci-incoming-list-failure-ignored",
+    "file": ".github/workflows/cicd.yml",
+    "find": "fork-lines-lost.ts \"$before\" HEAD^1 \"$after\"",
+    "replace": "fork-lines-lost.ts \"$before\" HEAD^1 \"$after\" || true",
+    "expect_red": ["TST-4734"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-2130",
+    "aim": "CI stays green when the list of removed lines cannot be made",
+    "why": "a merge lands with nobody told that the lines it removed were never looked for",
+    "by": "hand, 2026-12-28"
+  },
+  {
+    "id": "ci-incoming-judged-for-all",
+    "file": ".github/workflows/cicd.yml",
+    "find": "if [ \"$before\" = \"$after\" ]; then",
+    "replace": "if false; then",
+    "expect_red": ["TST-4734"],
+    "runner": "layer:ci-runs-layer-checks",
+    "promise": "PRM-2130",
+    "aim": "an ordinary change is judged as if it brought in upstream commits",
+    "why": "a change that took nothing from upstream is stopped by this step",
+    "by": "hand, 2026-12-28"
+  },
+  {
     "id": "ci-unsorted-cap-lifted",
     "file": ".github/workflows/cicd.yml",
     "find": "--max unsorted=",

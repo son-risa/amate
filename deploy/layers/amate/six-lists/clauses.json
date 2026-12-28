@@ -1652,6 +1652,28 @@
       "held": ["PRM-1271"]
     }
   ],
+  "PRM-2130": [
+    {
+      "en": "When a change brings in upstream commits, CI's layer-gates job lists the lines of this repository that the change removed,",
+      "ja": "上流の commit を取り込む変更では、GitHub の自動の検査が、消えたこの repo の行を一覧に出し、",
+      "held": ["ci-incoming-lines-not-listed"]
+    },
+    {
+      "en": "and fails when the commits bring in a surface that no gate covers and that is not acknowledged for this merge;",
+      "ja": "見る門が無く、その取り込みに限った確認済みの一覧にも無い新しい面が入ったら赤になる。",
+      "held": ["ci-incoming-surface-ignored"]
+    },
+    {
+      "en": "it fails too when the lines cannot be listed.",
+      "ja": "行の一覧を作れないときも赤になる。",
+      "held": ["ci-incoming-list-failure-ignored"]
+    },
+    {
+      "en": "A change without upstream commits passes this step unjudged.",
+      "ja": "上流の commit を含まない変更は、この段では調べずに通す。",
+      "held": ["ci-incoming-judged-for-all"]
+    }
+  ],
   "PRM-2131": [
     {
       "en": "CI's layer-gates job fails when more test files under the folders of the upstream tests are missing from their index than its cap allows.",

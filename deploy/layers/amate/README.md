@@ -804,6 +804,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 組織の外の人がいる会話で AI が公開したアプリには、配備がほかの所で公開するアプリに渡す鍵が渡らない。自動運転が使えるときは、先にファイルが査読され、査読が差し戻したファイルは配備されない | `test/selected-sandbox-files.test.ts` | guest-app-with-deployment-credentials, guest-app-unreviewed |
 | 組織の外の人がいる会話で AI に頼まれたアプリの共有は、承認されるまでだれにも開かれない。頼んだ人が別の会話で作ったアプリは、そこでは共有できず、アプリの持ち主を移すこともできない | `test/share-app.test.ts` | guest-app-share-unapproved, guest-app-share-from-any-chat, guest-app-moved |
 | allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットの AI が見るスキルの一覧には、その会話のスキルが出て、組織のスキルは出ず、使い捨ての作業場で命令を動かそうとすると断られ、定期実行の道具には共有の動作が出ない | `test/generic-chat-surface.test.ts` | guest-chat-organization-skills, guest-chat-scratch-computer, guest-chat-task-share-offered |
+| 上流の commit を取り込む変更では、GitHub の自動の検査が、消えたこの repo の行を一覧に出し、見る門が無く、その取り込みに限った確認済みの一覧にも無い新しい面が入ったら赤になる。行の一覧を作れないときも赤になる。上流の commit を含まない変更は、この段では調べずに通す。 | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | ci-incoming-surface-ignored, ci-incoming-lines-not-listed, ci-incoming-list-failure-ignored, ci-incoming-judged-for-all |
 | 上流の試験の folder にあって索引に載っていない試験の file が、上限の数を超えると、GitHub の自動の検査が赤になる。索引で入口を通らないとした試験に結ばれ、理由の無い約束の数が上限を超えたときと、入口を通るとした試験のうち要件の名も理由も無い物の数が上限を超えたときも、赤になる。 | `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` | ci-unsorted-cap-lifted, ci-entry-reason-cap-lifted, ci-index-requirement-cap-lifted |
 
 ## Tests no promise names
