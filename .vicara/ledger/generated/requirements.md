@@ -1448,11 +1448,12 @@
     - PRM-2075 作業場で Claude Code の隣で動くプログラムは、出来事と指図をやり取りする札を持つ。その札では、始めた Claude Code を見ることも、指図することもできず、ふつうの AI の札では、そのやり取りはできない。Claude Code が終わった後は、やり取りは「もう無い」と答え、会社のモデルのために渡した札では、モデルの一覧を読めなくなり、新しい指図は断られる（AMATE）—— 変異 5 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4671 `test/harness-session-entrances.test.ts` `the bridge's token opens its own sync alone, and both of its tokens stop when the session ends`
-    - PRM-2076 Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。止めるように言った後は、知らせが来ても回は始まらない。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない（AMATE）—— 変異 7 本
+    - PRM-2076 Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。止めるように言った後は、知らせが来ても回は始まらず、プログラムが一度もつながっていなければ、1 時間を過ぎた後の見回りで無くなる。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない（AMATE）—— 変異 8 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4672 `test/harness-session-entrances.test.ts` `a question wakes the conversation once, and an answer is handed over until the bridge says it has it`
       - 検査 TST-4673 `test/harness-session-entrances.test.ts` `a request for permission, a finished turn, an error and the end each wake the conversation, and progress does not`
       - 検査 TST-4744 `test/harness-session-entrances.test.ts` `news from a session that was told to stop starts no turn`
+      - 検査 TST-4748 `test/harness-session-entrances.test.ts` `a session told to stop before its program connected is gone once an hour has passed, and starts no turn`
     - PRM-2077 Claude Code が動いている作業場を組織の管理者がしまおうとすると、理由を付けて断られ、Claude Code が終わった後は、同じ頼みが通る（AMATE）—— 変異 2 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4674 `test/harness-session-entrances.test.ts` `a computer on which Claude Code runs cannot be retired until the session ends`
@@ -1475,8 +1476,7 @@
       - 検査 TST-4746 `test/harness-session-entrances.test.ts` `news still starts a turn when the wait that would have taken it was cut off, or belonged to another conversation`
     - PRM-2139 Claude Code の知らせで始まった回が動いている間に来た次の知らせは、その回が終わると、回を 1 つ始める。前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ（AMATE）—— 変異 2 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
-      - 検査 TST-4747 `test/harness-session-entrances.test.ts` `news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news`
-      - 検査 TST-4748 `test/harness-sessions.test.ts` `a turn that Claude Code's news started and that runs past the redrive is followed by the later news alone`
+      - 検査 TST-4747 `test/harness-session-entrances.test.ts` `news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news, however long it ran`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`
