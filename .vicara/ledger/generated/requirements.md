@@ -18,7 +18,7 @@
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 23（上流 5、AMATE 18）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 48（上流 19、AMATE 29）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 51（上流 19、AMATE 32）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
@@ -1438,7 +1438,7 @@
     - PRM-1721 査読の門を入れる作業は、その計算機に file を書けないときと、そこの git が門を動かさないとき、理由を付けて失敗する（上流）—— 変異 3 本
       - 検査 TST-4175 `test/review-gate.test.ts` `a computer that cannot take the gate fails its install`
   - **REQ-432 作業場で動かす Claude Code は、会社のモデルを使える会話からだけ始められ、同じ範囲の会話だけが見て指図でき、受け付けた指図はだれが出したかが監査の記録に残り、質問・許しの求め・終わりは始めた会話に届き、動いている間はその作業場をしまえず、つながらないものは片づく**（上流）
-    - 面: `route:POST SYNC_PATH`、`route:GET /v1/harness-sessions`、`route:GET /v1/harness-sessions/:id`、`route:POST /v1/harness-sessions`、`route:POST /v1/harness-sessions/:id/commands`、`trigger:HarnessSession`、`sweeper:harness-wakes`
+    - 面: `route:POST HARNESS_SYNC_PATH`、`route:GET /v1/harness-sessions`、`route:GET /v1/harness-sessions/:id`、`route:POST /v1/harness-sessions`、`route:POST /v1/harness-sessions/:id/commands`、`route:POST /v1/harness-sessions/:id/wait`、`trigger:HarnessSession`、`sweeper:harness-wakes`
     - PRM-2073 Claude Code は、会社のモデルを使える会話から、その会話の範囲の既定の作業場で始まる。会話の付いていない札は断られ、会社のモデルを使えない会話も、作業場を名指さず、既定の作業場も無い範囲も、その人が使えない作業場を名指したときも断られる。だれがどの範囲で始めたかは監査の記録に残る（AMATE）—— 変異 5 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4669 `test/harness-session-entrances.test.ts` `Claude Code starts from a conversation on the company's models, on a computer its person can use, and leaves a record`
@@ -1448,10 +1448,11 @@
     - PRM-2075 作業場で Claude Code の隣で動くプログラムは、出来事と指図をやり取りする札を持つ。その札では、始めた Claude Code を見ることも、指図することもできず、ふつうの AI の札では、そのやり取りはできない。Claude Code が終わった後は、やり取りは「もう無い」と答え、会社のモデルのために渡した札では、モデルの一覧を読めなくなり、新しい指図は断られる（AMATE）—— 変異 5 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4671 `test/harness-session-entrances.test.ts` `the bridge's token opens its own sync alone, and both of its tokens stop when the session ends`
-    - PRM-2076 Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない（AMATE）—— 変異 6 本
+    - PRM-2076 Claude Code が質問すると、始めた会話で回が 1 つ始まり、同じ出来事がもう一度送られても、待っている質問は 1 つのまま。許しの求め・回の終わり・誤り・Claude Code の終わりも、それぞれその会話で回を始め、途中の経過だけでは始めない。止めるように言った後は、知らせが来ても回は始まらない。指図は、プログラムに何度でも渡され、受け取ったと言われると、もう渡されない（AMATE）—— 変異 7 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4672 `test/harness-session-entrances.test.ts` `a question wakes the conversation once, and an answer is handed over until the bridge says it has it`
       - 検査 TST-4673 `test/harness-session-entrances.test.ts` `a request for permission, a finished turn, an error and the end each wake the conversation, and progress does not`
+      - 検査 TST-4744 `test/harness-session-entrances.test.ts` `news from a session that was told to stop starts no turn`
     - PRM-2077 Claude Code が動いている作業場を組織の管理者がしまおうとすると、理由を付けて断られ、Claude Code が終わった後は、同じ頼みが通る（AMATE）—— 変異 2 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4674 `test/harness-session-entrances.test.ts` `a computer on which Claude Code runs cannot be retired until the session ends`
@@ -1460,6 +1461,15 @@
     - PRM-2122 Claude Code が指図を受け付けると、だれが、どの Claude Code に、どの範囲で出したかが監査の記録に残り、指図の種類と、指図に書かれた求めの番号、許すか断るか、モードも付く。指図の文はそこに残らず、終わった Claude Code への指図は行を残さない（AMATE）—— 変異 8 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4723 `test/harness-session-entrances.test.ts` `each order Claude Code accepts leaves who gave it, its kind and the decision in the audit record, and never its text`
+    - PRM-2134 Claude Code を始めるには、働くフォルダと、使うモデル 2 つを渡す。どれかが無いと断られる。返ってくるのは台本で、作業場にプログラムを置き、そのフォルダで、そのモデルで動かし始める（AMATE）—— 変異 7 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4741 `test/harness-session-entrances.test.ts` `starting returns a script that installs the program beside Claude Code and starts it in the named folder on the named models`
+    - PRM-2135 Claude Code を待つ会話には、Claude Code が回を終えると返事が返り、前に見てからの出来事が渡される。決めた時間のうちにそうした知らせが無ければ、時間切れだと伝わる。そこで渡された出来事は、後で回を始めず、別の範囲の会話には、そのような Claude Code は無いと答える（AMATE）—— 変異 5 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4742 `test/harness-session-entrances.test.ts` `a conversation at work waits for Claude Code's next news, and what it saw there wakes nothing later`
+    - PRM-2136 会話の回が動いている間に来た Claude Code の知らせは、その横で別の回を始めない。その回が終わると、回が 1 つ始まり、その間に来た知らせがまとめて渡される（AMATE）—— 変異 3 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-4743 `test/harness-session-entrances.test.ts` `news that comes while the conversation is at work starts one turn when that work ends`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`
@@ -4703,6 +4713,11 @@
     - PRM-927 mallory の能力での skills の道具の edit は、mallory がいない非公開チャンネル C9 に属するスキルについて isn't yours to edit を返し、スキルはその説明を保つ（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2522 `test/skills-http.test.ts` `the skills tool cannot save or edit where the skill API refuses`
       - 検査 TST-2524 `test/skills-http.test.ts`
+- 掛かる業務の節: REQ-27 モデルと費用
+  - **REQ-435 Web の画面では、会社のモデルと、自分でつないだ AI アカウントのモデルを同じ一覧から選べ、送った言葉は選んだ口座で動く。組織が個人の AI アカウントを求めているときは、会社のモデルは選べない**（上流）
+    - PRM-2137 Web の画面のモデルの一覧には、会社のモデルと、その人がつないだ AI アカウントのモデルが並び、送った言葉の回は、そのモデルを選んだ口座で始まる。名指した口座に無いモデルは断られる。組織が個人の AI アカウントを求めているときは、会社のモデルは並ばず、会社を名指して送っても、その人が使っている自分の口座で始まる（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-4745 `test/signed-in-actions.test.ts` `the model picker offers the company's models beside the person's own accounts, and a message runs on the account it was picked from`
 
 ## 升 GRD-2 に移した要件
 
