@@ -549,7 +549,7 @@
     },
     "GET /v1/keychain/drops/:id/form": {
       "ops": ["A-145"],
-      "promises": ["PRM-745"]
+      "promises": ["PRM-745", "PRM-2144"]
     },
     "POST /v1/keychain/drops": {
       "ops": ["A-146"],
@@ -701,7 +701,7 @@
     },
     "PUT /v1/admin/mcp-servers/:id": {
       "ops": ["A-180"],
-      "promises": ["PRM-21", "PRM-484", "PRM-549", "PRM-2007", "PRM-2008"]
+      "promises": ["PRM-21", "PRM-484", "PRM-549", "PRM-2007", "PRM-2008", "PRM-2142", "PRM-2143"]
     },
     "DELETE /v1/admin/mcp-servers/:id": {
       "ops": ["A-181"],
@@ -1221,7 +1221,7 @@
     },
     "GET /v1/admin/spend": {
       "ops": ["A-318"],
-      "promises": ["PRM-93", "PRM-207", "PRM-246", "PRM-1534"]
+      "promises": ["PRM-93", "PRM-207", "PRM-246", "PRM-1534", "PRM-2141"]
     },
     "GET /v1/suggested-activities": {
       "ops": ["A-324"],
@@ -3387,7 +3387,7 @@
     "PUT /api/admin/mcp-servers/:id": {
       "alias": "PUT /v1/admin/mcp-servers/:id",
       "ops": ["A-180"],
-      "promises": ["PRM-21", "PRM-484", "PRM-549", "PRM-2007", "PRM-2008"]
+      "promises": ["PRM-21", "PRM-484", "PRM-549", "PRM-2007", "PRM-2008", "PRM-2142", "PRM-2143"]
     },
     "DELETE /api/admin/mcp-servers/:id": {
       "alias": "DELETE /v1/admin/mcp-servers/:id",
@@ -3482,7 +3482,7 @@
     "GET /api/admin/spend": {
       "alias": "GET /v1/admin/spend",
       "ops": ["A-318"],
-      "promises": ["PRM-93", "PRM-207", "PRM-246", "PRM-1534"]
+      "promises": ["PRM-93", "PRM-207", "PRM-246", "PRM-1534", "PRM-2141"]
     },
     "GET /api/admin/egress": {
       "alias": "GET /v1/admin/egress",
