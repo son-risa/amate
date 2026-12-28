@@ -25,7 +25,7 @@ export async function routeNames(): Promise<string[]> {
   return (await coreRouteTenancies()).map((r) => r.name);
 }
 
-export type RouteRow = { op: string; promises: string[] };
+type RouteRow = { op: string; promises: string[] };
 export type RoutePromises = { _why: string; routes: Record<string, RouteRow & { alias?: string }> };
 
 export async function routePromises(promises: Ledger["promises"]): Promise<RoutePromises> {
