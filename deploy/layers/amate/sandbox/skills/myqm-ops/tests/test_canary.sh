@@ -440,7 +440,7 @@ watch_run() {
   printf '#!/bin/bash\nexit 0\n' > "$T/skill/gate.sh"; chmod +x "$T/skill/gate.sh"
   PATH="$T/bin:$PATH" RATCHET_STATE_DIR="$T/state" MYQM_STATE_DIR="$T/watch-state" \
     MYQM_DIR="$T/repo" MYQM_LABEL=fake MYQM_PROMISES="$PORT / html-script" \
-    MYQM_DEADLINE=6 MYQM_GATE_TESTS=x MYQM_MAINLINE=production \
+    MYQM_DEADLINE=6 MYQM_GATE_TESTS=x MYQM_MAINLINE="${1:-production}" \
     bash "$T/skill/canary.sh" --watch > "$T/out" 2>&1
 }
 
@@ -479,6 +479,14 @@ else
   sed 's/^/      /' "$T/out"; fail=1
 fi
 says "同じ版を黙って繰り返しません" "繰り返さない理由を言う"
+
+watch_run no/such; rc=$?
+if [ "$rc" = 2 ] && ! [ -f "$T/restarted" ] && grep -qF "origin/no/such が無い" "$T/out"; then
+  printf '  ✓ 本線の枝が無ければ、名指して止まる\n'
+else
+  printf '  ✗ 本線の枝が無いのに先へ進んだ (rc=%s)\n' "$rc"
+  sed 's/^/      /' "$T/out"; fail=1
+fi
 
 g switch --detach --quiet "$OLD"
 

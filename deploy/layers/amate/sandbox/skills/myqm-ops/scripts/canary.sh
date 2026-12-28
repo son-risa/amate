@@ -136,7 +136,7 @@ MYQM_STATE_DIR="$STATE" bash "$OBSERVE" --owed
 if [ "$MODE" = watch ]; then
   git -C "$DIR" fetch --all --quiet 2>&1 | sed 's/^/    /'
   head_sha="$(git -C "$DIR" rev-parse HEAD)"
-  want_sha="$(git -C "$DIR" rev-parse "refs/remotes/origin/$MAINLINE" 2>/dev/null)"
+  want_sha="$(git -C "$DIR" rev-parse --verify --quiet "refs/remotes/origin/$MAINLINE^{commit}")"
   if [ -z "$want_sha" ]; then
     say "✗ origin/$MAINLINE が無い"
     say "    → MYQM_MAINLINE を確かめる"

@@ -908,7 +908,7 @@
     "runner": "web-ui:admin-operator-data-i18n",
     "promise": "PRM-45",
     "aim": "copy the admin renders is translated or on the recorded English list",
-    "why": "removes the Your crons entry from the admin catalog",
+    "why": "removes the Users entry from the admin catalog",
     "by": "hand, 2026-12-28"
   },
   {
@@ -3729,7 +3729,7 @@
     "expect_red": ["TST-1007"],
     "runner": "core:admin-agent-capability",
     "promise": "PRM-118",
-    "aim": "a narrow oauth-consent token is accepted on general control-plane routes such as crons",
+    "aim": "a token made for another purpose passes the audience check of the general routes",
     "why": "a token made only to connect an account does anything the AI can do; the check is one line for every token made for another purpose, and the test that reaches it holds a network token",
     "by": "hand, 2026-12-28"
   },
@@ -6285,8 +6285,8 @@
     "expect_red": ["TST-122", "TST-123"],
     "runner": "web-ui:admin-operator-data-i18n",
     "promise": "PRM-45",
-    "aim": "the card names its feature picker in Japanese",
-    "why": "the picker would be labelled Feature in English",
+    "aim": "the heading of the feature flags settings is in Japanese",
+    "why": "the heading would read Feature flags in English",
     "by": "hand, 2026-12-28"
   },
   {
@@ -8830,7 +8830,7 @@
     "runner": "web-ui:admin-custom-providers",
     "promise": "PRM-410",
     "aim": "the model tab's provider table says a stored key is set in Japanese",
-    "why": "the model tab would read Set (write-only) in English, as seen in production",
+    "why": "the provider table would read Key set (write-only) in English",
     "by": "hand, 2026-12-28"
   },
   {
@@ -32311,7 +32311,7 @@
     "expect_red": ["TST-2783"],
     "runner": "cli:docker-socket",
     "promise": "PRM-1029",
-    "aim": "the owner id is returned as the group id",
+    "aim": "a value other than the group id is returned",
     "why": "the container may not open the socket",
     "by": "hand, 2026-12-28"
   },
@@ -34767,11 +34767,11 @@
     "id": "upload-deleted-returns",
     "file": "src/files/direct-file-upload.ts",
     "find": "        if (!artifact) throw new FileUploadError(\"published file was deleted\", 410);\n",
-    "replace": "",
+    "replace": "        if (!artifact) return undefined as never;\n",
     "expect_red": ["TST-671"],
     "runner": "core:direct-file-upload",
     "promise": "PRM-165",
-    "aim": "a resumed upload publishes a file that was deleted",
+    "aim": "a resumed upload of a deleted file is answered as published",
     "why": "a file a person deleted shows up again",
     "by": "hand, 2026-12-28"
   },
