@@ -3324,7 +3324,7 @@
       - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
       - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
       - 検査 TST-4886 `test/guest-chat-entrances.test.ts` `PRM-2125: a task from a chat with a guest runs as one, with its connector, while its asker is listed`
-    - PRM-2126 組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、頼んだ人が別の会話で作ったアプリも同じである。頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。名前の無いアプリの公開は、そこでは断られ、AI はそこでアプリを別の持ち主へ譲り渡せない（AMATE）—— 変異 4 本
+    - PRM-2126 組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、頼んだ人が別の会話で作ったアプリも同じである。頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。名前の無いアプリの公開は、そこでは断られ、AI はそこでアプリを別の持ち主へ譲り渡せない（AMATE）—— 変異 5 本
       - 検査 TST-4732 `test/selected-sandbox-files.test.ts` `manage an app only from its guest chat as its owner`
       - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
       - 検査 TST-4887 `test/guest-chat-entrances.test.ts` `PRM-2126: in a chat with a guest the AI manages only the asker's own apps from that chat`
