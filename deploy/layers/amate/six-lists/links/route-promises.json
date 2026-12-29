@@ -541,7 +541,7 @@
     },
     "POST /v1/keychain/credentials": {
       "ops": ["A-143"],
-      "promises": ["PRM-547"]
+      "promises": ["PRM-547", "PRM-2146"]
     },
     "DELETE /v1/keychain/credentials/:id": {
       "ops": ["A-144"],
