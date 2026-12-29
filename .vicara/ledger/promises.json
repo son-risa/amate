@@ -16110,8 +16110,8 @@
     "closed": "検査の道具の性質"
   },
   "PRM-2145": {
-    "name": "A promise from upstream may be tied to test files that the test index marks with `own: true`, as long as it is also tied to another test file. The check of the ledger is red when such a promise is tied to those files alone, to a file upstream lacks that does not carry the mark, or to a file upstream holds that was rewritten here, even with the mark.",
-    "ja": "上流から来た約束には、試験の目次で `own: true` の印を付けた試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。そのような約束に結んだのがその file だけのとき、印の無い、上流に無い file を結んだとき、上流にある file をここで書き換えて結んだとき（印を付けても）は、台帳の検査が赤になる",
+    "name": "A promise from upstream may be tied to test files that the test index marks with `own: true`, as long as it is also tied to another test file. The check of the ledger is red when such a promise is tied to those files alone, or to a file upstream lacks that does not carry the mark. For a file upstream holds, the mark changes nothing.",
+    "ja": "上流から来た約束には、試験の目次で `own: true` の印を付けた試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。そのような約束に結んだのがその file だけのとき、印の無い、上流に無い file を結んだときは、台帳の検査が赤になる。上流にある file では、印を付けても何も変わらない",
     "requirement": "REQ-37",
     "origin": "amate",
     "state": "current",
