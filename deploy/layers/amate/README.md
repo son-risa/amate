@@ -820,6 +820,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 人ごとにサインインする登録済みの MCP サーバでは、管理者も、住所を変えること、1 つのサインインを共用するサーバに変えること、サインインの相手のホストを変えること、アカウントの種類を変えることができない。その変更は断られ、登録は元のまま残る | `test/people-and-connection-entrances.test.ts` | mcp-per-user-moves, mcp-per-user-becomes-shared, mcp-per-user-host-changes, mcp-per-user-account-kind-changes |
 | 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す | `test/memory-brain-secret-drop.test.ts` | brain-link-address-hidden, brain-link-invisible-label, brain-link-direction-character, brain-link-person-hidden, brain-link-agent-hidden |
 | 人の AI が、その人の Composio の鍵や、その人自身のモデルの鍵を保存しようとすると 403 が返り、その人の保存済みの鍵は元のまま残る。AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される | `test/people-and-connection-entrances.test.ts` | agent-saves-composio-key, agent-saves-model-key, agent-saves-composio-key-padded, agent-saves-composio-key-field-padded, agent-names-key-origin |
+| GET /v1/auth/broker/ の email-tenants・principal-tenants・host-tenant・link-tenant は、署名の無い求めに 401 を返す | `test/sign-in-lookup-entrances.test.ts` | email-tenants-unsigned, principal-tenants-unsigned, host-tenant-unsigned, link-tenant-unsigned |
 
 ## Tests no promise names
 

@@ -22,7 +22,7 @@
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 109（上流 64、AMATE 45）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 110（上流 64、AMATE 46）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 16（上流 5、AMATE 11）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
@@ -2297,6 +2297,9 @@
     - 検査 TST-4403 `test/member-recall-rooms.test.ts` `memberRecallRooms snapshots rooms, aliases, guards, and cross-tenant owner/RLS in one statement`
   - PRM-1894 本体のふだんの仕事のためのデータベースのログインでは、ある組織の仕事は、組織の表のうち自分の行だけが見え、そこに組織を足すことはデータベースが断る（上流）—— 変異 2 本
     - 検査 TST-4404 `test/tenant-tables.test.ts` `shows a tenant only its own tenants row and denies the login writes to it`
+  - PRM-2147 GET /v1/auth/broker/ の email-tenants・principal-tenants・host-tenant・link-tenant は、署名の無い求めに 401 を返す（AMATE）—— 変異 4 本
+    - 検査 TST-4761 `test/sign-in-lookup-entrances.test.ts`
+    - 検査 TST-4768 `test/sign-in-lookup-entrances.test.ts` `an unsigned request to any of the six routes answers 401`
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本

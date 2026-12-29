@@ -1858,19 +1858,19 @@
     },
     "GET /v1/auth/broker/email-tenants": {
       "ops": ["A-542"],
-      "promises": ["PRM-1141"]
+      "promises": ["PRM-1141", "PRM-2147"]
     },
     "GET /v1/auth/broker/principal-tenants": {
       "ops": ["A-543"],
-      "promises": ["PRM-1142", "PRM-1143"]
+      "promises": ["PRM-1142", "PRM-1143", "PRM-2147"]
     },
     "GET /v1/auth/broker/host-tenant": {
       "ops": ["A-544"],
-      "promises": ["PRM-1144", "PRM-1287"]
+      "promises": ["PRM-1144", "PRM-1287", "PRM-2147"]
     },
     "GET /v1/auth/broker/link-tenant": {
       "ops": ["A-596"],
-      "promises": ["PRM-1145"]
+      "promises": ["PRM-1145", "PRM-2147"]
     },
     "POST /v1/auth/broker/self-serve": {
       "ops": ["A-545"],
