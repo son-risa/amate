@@ -3371,7 +3371,8 @@
   },
   "test/sign-in-lookup-entrances.test.ts": {
     "requirements": ["REQ-51"],
-    "kind": "A"
+    "kind": "A",
+    "own": true
   },
   "test/signed-in-actions.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -3999,6 +4000,7 @@
   },
   "test/admin-refusal-entrances.test.ts": {
     "requirements": ["REQ-130"],
-    "kind": "A"
+    "kind": "A",
+    "own": true
   }
 }
