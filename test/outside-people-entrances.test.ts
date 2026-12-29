@@ -240,9 +240,12 @@ test("PRM-13: a share notice goes to members only, in the organization's languag
   await built.featureFlags.setEnabled("external_app_sharing", personalScope(person), true, ADMIN);
   const notices = async (to: string) =>
     (await built.deliveries.pending("principal")).filter((d) => d.destination.target === to).map((d) => d.text);
-  const detail = await browser(person, "GET", `/v1/apps/${app.id}`);
-  const { name, webUrl } = detail.json.app;
-  assert.ok(webUrl);
+  const seenAs = async (id: string) => {
+    const { name, webUrl } = (await browser(person, "GET", `/v1/apps/${id}`)).json.app;
+    assert.ok(webUrl);
+    return { name, webUrl };
+  };
+  const { name, webUrl } = await seenAs(app.id);
 
   const mail = mailed.length;
   assert.equal((await app.share({ email: guest, access: "view" })).status, 200);
@@ -256,6 +259,12 @@ test("PRM-13: a share notice goes to members only, in the organization's languag
   assert.equal((await app.share({ scope: personalScope(member), access: "manage" })).status, 200);
   const managing = `${person} さんがアプリ「${name}」を共有しました（管理もできます）。開く: ${webUrl}`;
   assert.deepEqual((await notices(member)).sort(), [viewing, managing].sort());
+
+  const second = await sharedApp(person);
+  assert.equal((await second.share({ email: member, access: "view" })).status, 200);
+  const other = await seenAs(second.id);
+  const byEmail = `${person} さんがアプリ「${other.name}」を共有しました。開く: ${other.webUrl}`;
+  assert.deepEqual((await notices(member)).sort(), [viewing, managing, byEmail].sort());
 });
 
 test("PRM-489: removing an external teammate or guest two days after their access ended freezes the address first and keeps the record when the freeze is refused", async () => {
