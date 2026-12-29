@@ -979,21 +979,6 @@
     "whole_s": 0.93
   },
   {
-    "name": "core:prompt-modes-group",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/prompt-modes.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=\"frames the reply for a group\""
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
     "name": "web-ui:runtime-unavailable-copy",
     "command": ["node", "--test", "--test-reporter=tap", "test/runtime-unavailable-copy.test.ts"],
     "cwd": "plugins/web-ui",
@@ -1686,21 +1671,6 @@
   {
     "name": "core:reach-app",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/reach-app.test.ts"],
-    "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
-    "name": "core:deploy-publish-gate-parity",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/deploy-publish-gate-parity.test.ts"],
     "timeout_s": 180,
     "cwd": ".",
     "env": {
@@ -4946,21 +4916,6 @@
     }
   },
   {
-    "name": "core:file-share",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/file-share.test.ts"],
-    "timeout_s": 180,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "layer:core-message-ja",
     "command": [
       "node",
@@ -6208,21 +6163,6 @@
   {
     "name": "core:todos",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/todos.test.ts"],
-    "timeout_s": 180,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
-    "name": "core:swarm-owner-directs",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/swarm-owner-directs.test.ts"],
     "timeout_s": 180,
     "requires": ["postgres"],
     "cwd": ".",
@@ -11499,6 +11439,38 @@
   {
     "name": "core:agent-computer-and-model-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/agent-computer-and-model-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:app-access-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/app-access-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:group-chat-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/group-chat-entrances.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",

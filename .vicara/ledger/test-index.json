@@ -4067,5 +4067,15 @@
     "requirements": ["REQ-151", "REQ-288"],
     "kind": "A",
     "own": true
+  },
+  "test/app-access-entrances.test.ts": {
+    "requirements": ["REQ-120", "REQ-121", "REQ-122", "REQ-127", "REQ-182"],
+    "kind": "A",
+    "own": true
+  },
+  "test/group-chat-entrances.test.ts": {
+    "requirements": ["REQ-58", "REQ-95", "REQ-142", "REQ-228", "REQ-389", "REQ-409"],
+    "kind": "A",
+    "own": true
   }
 }

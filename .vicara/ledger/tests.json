@@ -47,7 +47,7 @@
   },
   "TST-12": {
     "file": "test/share-app.test.ts",
-    "promises": ["PRM-12", "PRM-13", "PRM-14", "PRM-521", "PRM-1326", "PRM-1327"]
+    "promises": ["PRM-12", "PRM-13", "PRM-14", "PRM-521"]
   },
   "TST-13": {
     "file": "plugins/web-ui/test/app-view.test.ts",
@@ -1871,12 +1871,6 @@
   "TST-372": {
     "file": "test/prompt-modes.test.ts",
     "name": "a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame",
-    "runner": "core:prompt-modes-group",
-    "promises": ["PRM-68"]
-  },
-  "TST-375": {
-    "file": "test/prompt-modes.test.ts",
-    "runner": "core:prompt-modes-group",
     "promises": ["PRM-68"]
   },
   "TST-387": {
@@ -2996,13 +2990,11 @@
   "TST-663": {
     "file": "test/file-share.test.ts",
     "name": "a person-grant resolves in a shared room of {owner, grantee} — but never leaks to an unentitled member",
-    "runner": "core:file-share",
     "promises": ["PRM-164"]
   },
   "TST-664": {
     "file": "test/file-share.test.ts",
     "name": "an org grant surfaces for the whole audience; a team grant only when every member is in the team",
-    "runner": "core:file-share",
     "promises": ["PRM-164"]
   },
   "TST-665": {
@@ -4174,7 +4166,6 @@
   "TST-894": {
     "file": "test/deploy-publish-gate-parity.test.ts",
     "name": "canManage: a member of a shared-into channel still cannot manage from any context",
-    "runner": "core:deploy-publish-gate-parity",
     "promises": ["PRM-222"]
   },
   "TST-895": {
@@ -6601,14 +6592,6 @@
     "file": "deploy/layers/amate/test/surface-coverage.test.ts",
     "promises": ["PRM-366"]
   },
-  "TST-1483": {
-    "file": "test/publish-default-audience.test.ts",
-    "promises": ["PRM-221"]
-  },
-  "TST-1484": {
-    "file": "test/deploy-publish-gate-parity.test.ts",
-    "promises": ["PRM-222"]
-  },
   "TST-1485": {
     "file": "test/deploy-app-shell.test.ts",
     "name": "app shell: a member of the creation channel cannot manage or open the app or its assets without a read grant",
@@ -6630,10 +6613,6 @@
     "name": "principalGitPermission: a member of the channel the app was created in gets no git access without a share",
     "runner": "core:deploy-createdin-manage",
     "promises": ["PRM-221"]
-  },
-  "TST-1489": {
-    "file": "test/scope-resources-authz.test.ts",
-    "promises": ["PRM-164"]
   },
   "TST-1490": {
     "file": "test/deploy-app-shell.test.ts",
@@ -6701,10 +6680,6 @@
   "TST-1511": {
     "file": "plugins/web-ui/test/apps-page.test.ts",
     "promises": ["PRM-372"]
-  },
-  "TST-1512": {
-    "file": "test/reach-app.test.ts",
-    "promises": ["PRM-217", "PRM-218"]
   },
   "TST-1513": {
     "file": "test/deploy-git-rw.test.ts",
@@ -9990,11 +9965,6 @@
     "runner": "core:web-ui-crons",
     "promises": ["PRM-971", "PRM-1260"]
   },
-  "TST-2624": {
-    "file": "test/agent-tools-connectors.test.ts",
-    "runner": "core:agent-tools",
-    "promises": ["PRM-972"]
-  },
   "TST-2625": {
     "file": "test/person-route-refusals.test.ts",
     "name": "a person without the agent's token cannot pin into a conversation, and nothing is pinned",
@@ -11358,12 +11328,6 @@
   "TST-3097": {
     "file": "test/swarm-owner-directs.test.ts",
     "name": "another participant's turn cannot send, assign goals to or spawn workers in a person's swarm",
-    "runner": "core:swarm-owner-directs",
-    "promises": ["PRM-1108"]
-  },
-  "TST-3098": {
-    "file": "test/swarm-owner-directs.test.ts",
-    "runner": "core:swarm-owner-directs",
     "promises": ["PRM-1108"]
   },
   "TST-3099": {
@@ -11847,7 +11811,7 @@
   "TST-3207": {
     "file": "test/shared-chat.test.ts",
     "runner": "core:shared-chat",
-    "promises": ["PRM-1192", "PRM-1193", "PRM-1269", "PRM-1270"]
+    "promises": ["PRM-1192", "PRM-1269"]
   },
   "TST-3209": {
     "file": "test/agent-conversations-route.test.ts",
@@ -12601,11 +12565,6 @@
     "name": "an org admin cannot share or unshare a teammate's personal artifact",
     "runner": "core:share-verb",
     "promises": ["PRM-302"]
-  },
-  "TST-3429": {
-    "file": "test/share-verb.test.ts",
-    "runner": "core:share-verb",
-    "promises": ["PRM-578", "PRM-580"]
   },
   "TST-3430": {
     "file": "test/watchers.test.ts",
@@ -20609,5 +20568,97 @@
     "name": "PRM-644: the sandbox create needs a backend, creates in the asker's own scope and provisions what it created",
     "runner": "core:agent-computer-and-model-entrances",
     "promises": ["PRM-644"]
+  },
+  "TST-4899": {
+    "file": "test/app-access-entrances.test.ts",
+    "promises": ["PRM-217", "PRM-218", "PRM-221", "PRM-222", "PRM-578", "PRM-580", "PRM-1326", "PRM-1327"]
+  },
+  "TST-4900": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-217: a personal app opens only for the owner, those shared with and the current channel or group roster; an organization app for anyone; an unknown source opens nothing",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-217"]
+  },
+  "TST-4901": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-218: the app list shows only own and shared apps; logs and the screen are answered only to those who can open, others as for no app, an unknown source not at all",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-218"]
+  },
+  "TST-4902": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-221: a channel publish belongs to the publisher and remembers the channel, is shared with nobody and not public, refuses an audience at publish, and keeps a later share",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-221"]
+  },
+  "TST-4903": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-222: the owner edits from anywhere; others, channel members included, neither edit nor rename nor keep it running until the owner gives them edit",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-222"]
+  },
+  "TST-4904": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-578: a channel member outside the owning team cannot share the team's skill into the channel with write",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-578"]
+  },
+  "TST-4905": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-580: a call without the person's authority moves no skill: not out of a channel, not into one, not out of a team",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-580"]
+  },
+  "TST-4906": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-1326: sharing with an outsider hands the address and sign-in link to the identity provider, mails them its registration URL and leaves one audit row",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-1326"]
+  },
+  "TST-4907": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-1327: after 20 outside invitations in a day, the next answers 400 too many invitations, adds nobody and sends no mail",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-1327"]
+  },
+  "TST-4908": {
+    "file": "test/group-chat-entrances.test.ts",
+    "promises": ["PRM-68", "PRM-164", "PRM-972", "PRM-1108", "PRM-1193", "PRM-1270"]
+  },
+  "TST-4909": {
+    "file": "test/group-chat-entrances.test.ts",
+    "name": "PRM-68: a shared web chat with several people gets the group frame; one person alone keeps the private one",
+    "runner": "core:group-chat-entrances",
+    "promises": ["PRM-68"]
+  },
+  "TST-4910": {
+    "file": "test/group-chat-entrances.test.ts",
+    "name": "PRM-164: a shared file is usable only when everyone there may have it, and a conversation's file list stays its own",
+    "runner": "core:group-chat-entrances",
+    "promises": ["PRM-164"]
+  },
+  "TST-4911": {
+    "file": "test/group-chat-entrances.test.ts",
+    "name": "PRM-972: in a shared chat only the person who asked can have the AI withdraw their pending card",
+    "runner": "core:group-chat-entrances",
+    "promises": ["PRM-972"]
+  },
+  "TST-4912": {
+    "file": "test/group-chat-entrances.test.ts",
+    "name": "PRM-1108: in a person's swarm another participant may inspect but cannot send, park mail, assign goals or spawn",
+    "runner": "core:group-chat-entrances",
+    "promises": ["PRM-1108"]
+  },
+  "TST-4913": {
+    "file": "test/group-chat-entrances.test.ts",
+    "name": "PRM-1193: the owner adding a colleague to their solo web chat answers ok listing the owner and the colleague",
+    "runner": "core:group-chat-entrances",
+    "promises": ["PRM-1193"]
+  },
+  "TST-4914": {
+    "file": "test/group-chat-entrances.test.ts",
+    "name": "PRM-1270: adding then removing leaves an added and a removed line naming both, and the model is replayed neither",
+    "runner": "core:group-chat-entrances",
+    "promises": ["PRM-1270"]
   }
 }
