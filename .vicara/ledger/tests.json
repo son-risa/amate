@@ -7333,7 +7333,7 @@
   "TST-1696": {
     "file": "test/admin-external-users.test.ts",
     "runner": "core:admin-external-users",
-    "promises": ["PRM-421", "PRM-596", "PRM-1133", "PRM-1134", "PRM-1140", "PRM-1324", "PRM-1325"]
+    "promises": ["PRM-421", "PRM-596", "PRM-1133", "PRM-1140", "PRM-1324", "PRM-1325"]
   },
   "TST-1700": {
     "file": "deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts",
@@ -11575,7 +11575,7 @@
   "TST-3127": {
     "file": "test/tenant-sign-in.test.ts",
     "runner": "core:tenant-sign-in",
-    "promises": ["PRM-1139", "PRM-1141", "PRM-1142", "PRM-1144", "PRM-1145", "PRM-1228", "PRM-1229", "PRM-1230"]
+    "promises": ["PRM-1228", "PRM-1229", "PRM-1230"]
   },
   "TST-3128": {
     "file": "test/trusted-self-serve.test.ts",
