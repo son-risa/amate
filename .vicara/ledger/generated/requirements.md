@@ -731,39 +731,50 @@
     - 検査 TST-2997 `test/agent-tools-runtime.test.ts` `context recovery is not available in read-only mode`
   - PRM-1121 GET /v1/web/meetings は、その人の meeting_recorder の旗が立つまでは enabled false を返し、立つと、代行中でなければ enabled true を返す。OpenAI の鍵を持つサーバーでは openaiTranscription も true になる（AMATE）—— 変異 2 本
     - 検査 TST-3112 `test/meeting-routes.test.ts` `the recorder stays off until the person's flag is on, and while impersonating`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4828 `test/meeting-entrances.test.ts` `PRM-1121: GET /v1/web/meetings answers enabled false until the person's meeting_recorder flag is on, and once it is on answers enabled true when nobody is impersonating the person, with openaiTranscription true on a server that holds an OpenAI key`
   - PRM-1122 その人の meeting_recorder の旗が立っていないあいだは、POST /v1/web/meetings は 404 を返す（AMATE）—— 変異 1 本
     - 検査 TST-3112 `test/meeting-routes.test.ts` `the recorder stays off until the person's flag is on, and while impersonating`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4829 `test/meeting-entrances.test.ts` `PRM-1122: While the person's meeting_recorder flag is off, POST /v1/web/meetings answers 404`
   - PRM-1123 POST /v1/web/meetings に新しい会議の id を渡すと、開いた会話の道 /s/<会話の id> を付けて 201 を返し、その会話の題は startedAt に進行中の Google カレンダーの予定の題になる。Google カレンダーにつながっておらず app も渡さないときは、題は渡した時間帯での「Meeting · <月 日, 時刻>」になる（AMATE）—— 変異 3 本
     - 検査 TST-3113 `test/meeting-routes.test.ts` `a meeting opens with a brief, stores speech once as overheard lines, checks in, and is written up`
     - 検査 TST-3119 `test/meeting-routes.test.ts` `without a calendar connection the start turn ends silently and the note offers the connection`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4830 `test/meeting-entrances.test.ts` `PRM-1123: POST /v1/web/meetings with a new meeting id answers 201 with the path /s/<conversation id> of the conversation it opens, titled with the Google Calendar event under way at startedAt; with no Google Calendar connection and no app given, the conversation is titled Meeting · <month day, time> in the timezone given`
   - PRM-1124 POST /v1/web/meetings/:id/speech で文字に起こせた区切りは、聞き取った行として残り、speaker が others なら名前は Others になり、返事にはその文字と次の区切りの起こしに渡す文が入る。起こした文字が空の区切りには空の文字を返し、何も残さない（AMATE）—— 変異 2 本
     - 検査 TST-3113 `test/meeting-routes.test.ts` `a meeting opens with a brief, stores speech once as overheard lines, checks in, and is written up`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4831 `test/meeting-entrances.test.ts` `PRM-1124: A segment that POST /v1/web/meetings/:id/speech transcribes to text is stored as an overheard line, named Others for the speaker others, and the answer carries that text and the prompt for the next segment; a segment that transcribes to empty text is answered with empty text and nothing is stored`
   - PRM-1125 OpenAI の鍵を持たないサーバーでは、POST /v1/web/meetings/:id/speech に JSON で送った Mac で起こした文字は前後の空白を除いて残り、文字の無い JSON には 400 を、音声には 403 と transcription_unavailable を返す（AMATE）—— 変異 3 本
     - 検査 TST-3114 `test/meeting-routes.test.ts` `text transcribed on the Mac is stored without an OpenAI key, which audio still needs`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4832 `test/meeting-entrances.test.ts` `PRM-1125: On a server with no OpenAI key, POST /v1/web/meetings/:id/speech with a JSON body stores the text the Mac transcribed, trimmed, answers 400 to a JSON body with no text, and answers 403 with transcription_unavailable to audio`
   - PRM-1126 会議を共有された参加者が POST /v1/web/meetings/:id/stop を求めると 404 が返る（AMATE）—— 変異 1 本
     - 検査 TST-3117 `test/meeting-routes.test.ts` `an attendee shared into the meeting reads the whole note and keeps their own notes, but cannot run it`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4833 `test/meeting-entrances.test.ts` `PRM-1126: An attendee the meeting was shared with gets 404 from POST /v1/web/meetings/:id/stop`
   - PRM-1127 POST /v1/web/meetings/:id/stop に discard true を渡すと 202 を返し、会議の会話をアーカイブし、まとめを書く回を始めない（AMATE）—— 変異 2 本
     - 検査 TST-3116 `test/meeting-routes.test.ts` `a discarded recording is archived and not written up`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4834 `test/meeting-entrances.test.ts` `PRM-1127: POST /v1/web/meetings/:id/stop with discard true answers 202, archives the meeting's conversation and starts no write-up turn`
   - PRM-1128 終わっていない会議に POST /v1/web/meetings/:id/alive を求めると 200 を返し、その後の会議のノートは live に戻る。会議を止めた後は 409 と meeting_ended を返す（AMATE）—— 変異 2 本
     - 検査 TST-3120 `test/meeting-routes.test.ts` `the note stops saying Recording when the Mac stops checking in, and an ended meeting refuses check-ins`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4835 `test/meeting-entrances.test.ts` `PRM-1128: POST /v1/web/meetings/:id/alive on a meeting that has not ended answers 200, after which the meeting note reads live again; once the meeting is stopped it answers 409 with meeting_ended`
   - PRM-1129 GET /v1/web/meetings/:id は、会議を録音した人でも共有された人でもない人には 404 を返す。共有された参加者にはノートを返し、calendar は null、notes には録音した人のメモが入らない（AMATE）—— 変異 3 本
     - 検査 TST-3117 `test/meeting-routes.test.ts` `an attendee shared into the meeting reads the whole note and keeps their own notes, but cannot run it`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4836 `test/meeting-entrances.test.ts` `PRM-1129: GET /v1/web/meetings/:id answers 404 to a person who neither recorded the meeting nor was shared into it; an attendee shared into it gets the note with calendar null and notes that do not hold the recorder's notes`
   - PRM-1130 GET /v1/web/meetings/:id で、まとめの中の followups の塊は writeup から外れて、録音した人には followUps に並ぶ。共有された参加者には同じ writeup と空の followUps が返る。読めない followups の塊は writeup に残り、followUps は空になる（AMATE）—— 変異 3 本
     - 検査 TST-3118 `test/meeting-routes.test.ts` `the write-up's follow-ups are listed apart from it, for the person who recorded it`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4837 `test/meeting-entrances.test.ts` `PRM-1130: In GET /v1/web/meetings/:id, a followups block in the write-up is taken out of writeup and listed in followUps for the person who recorded the meeting, an attendee shared into it gets the same writeup with followUps empty, and a followups block that cannot be read stays in writeup with followUps empty`
   - PRM-1131 PUT /v1/web/meetings/:id/notes は、notes が文字でないと 400 を返し、文字のメモは前後の空白を除いて送った人のものとして残す。共有された参加者も、録音した人のメモとは別に自分のメモを残せる（AMATE）—— 変異 4 本
     - 検査 TST-3115 `test/meeting-routes.test.ts` `the meeting note carries the brief, lines heard, flags and the person's notes into the write-up`
     - 検査 TST-3117 `test/meeting-routes.test.ts` `an attendee shared into the meeting reads the whole note and keeps their own notes, but cannot run it`
-    - 検査 TST-3121 `test/meeting-routes.test.ts`
+    - 検査 TST-4827 `test/meeting-entrances.test.ts`
+    - 検査 TST-4838 `test/meeting-entrances.test.ts` `PRM-1131: PUT /v1/web/meetings/:id/notes answers 400 when notes is not text, saves text notes trimmed for the person who sent them, and lets an attendee shared into the meeting save their own notes beside the recorder's`
   - PRM-1132 POST /v1/web/meetings/:id/share は、会議に入っていない人からは 404 を返す。録音した人からは 200 を返し、カレンダーの参加者のうちワークスペースのメンバーを会議の会話に加える。録音した人自身・Bot・外の人は加えない（AMATE、retired）—— 変異 0 本
   - PRM-1206 DELETE /v1/web/ephemeral は、なりすましでない本人の web の会話の印（web:<本人>:…）が会話を指さないときは、200 と deleted false・reason not_found を返し、監査の行を書かない。本人が参加する一時の web の会話を指し、その会話に走っている run が無いとき（試験の会話）は、200 と deleted true を返し、本人と会話の印を名指す session.ephemeral.delete の監査の行を 1 行書く（AMATE）—— 変異 3 本
     - 検査 TST-2766 `test/web-person-audit.test.ts` `deleting an ephemeral web conversation writes a row naming the person, and a miss writes none`
