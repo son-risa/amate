@@ -3612,5 +3612,23 @@
     "origin": "upstream",
     "state": "current",
     "note": "上流 e892e431d までの取り込みで足した（7065c531c）。src/api/runtime-config.ts の pickerRuntimeConfigBody と src/api/app-turn.ts の turnAccount。約束は画面の口を通る試験 test/signed-in-actions.test.ts が持つ。選んだ口座の鍵で本当に提供元を呼ぶ所までは、約束の試験は見ていない。"
+  },
+  "REQ-436": {
+    "name": "MCP サーバを登録できるのは管理者だけで、登録した後のつなぎ先は、鍵を入れ直さずには移せず、人ごとにサインインするサーバでは変えられない",
+    "level": "medium",
+    "parent": "REQ-17",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 fb3086369 までの取り込みで足した（e08a21661）。src/api/routes/admin/mcp-servers.ts の putMcpServer。AI の印での登録を断ることは PRM-549 が持つ。約束は画面の口を通る試験 test/people-and-connection-entrances.test.ts が持つ。鍵の入れ直しは bearer の鍵だけを試し、client-credentials は試していない。"
+  },
+  "REQ-437": {
+    "name": "記憶の脳の秘密を入れるリンクのページは、会話の文がどこへ送られるかと、だれが最後に脳を変えたかを、入れる前に見せる",
+    "level": "medium",
+    "parent": "REQ-48",
+    "home": "GRD-1",
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 fb3086369 までの取り込みで文を改めた（325cb8e88）。src/api/routes/secret-drop.ts の brainDestination と dropFormHtml。約束は上流の試験 test/memory-brain-secret-drop.test.ts が持つ。エージェントを通さない変更のときの文は試験が見ていない。"
   }
 }

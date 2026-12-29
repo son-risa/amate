@@ -48,7 +48,10 @@ export const ja: Record<string, string> = {
     "入力内容は TLS 経由で QM のメモリ登録簿に直接送られ、保存時に暗号化されます。この brain を呼ぶために QM のコアだけが使い、チャット・キーチェーン・エージェントのコンピュータには届きません。このリンクは1回限り有効です。",
   "Could not save:": "保存できませんでした:",
   "Where conversation text goes:": "会話の文の送り先:",
-  "{label} at {endpoint}": "{label}（{endpoint}）",
+  "Named “{label}”.": "名前は「{label}」です。",
+  "Last changed by {person}, {when}.": "最後に変えた人は {person}、日時は {when} です。",
+  "Last changed by {person} through the agent, {when}.":
+    "最後に変えたのは {person}（エージェント経由）、日時は {when} です。",
   "QM sends recall queries to this brain and saves facts only where capture is enabled. Bound scopes: {scopes}.":
     "QM はこの brain に想起の問い合わせを送り、事実は記録が有効な所にだけ保存します。結び付いた範囲: {scopes}。",
   "none yet": "まだありません",

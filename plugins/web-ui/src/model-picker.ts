@@ -495,8 +495,9 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
         setting: settingLabel,
       });
     }
-    const effortSuffix = choice ? effortText(composerState.effortLevel) : "";
-    const suffix = routed ? reason : [effortSuffix, choice?.source].filter(Boolean).join(" · ");
+    const suffix = routed
+      ? reason
+      : choice && html`${effortText(composerState.effortLevel)}${choice.source ? ` · ${choice.source}` : nothing}`;
     return html`<div
       class="menu-control loadout-control"
       data-align="left"

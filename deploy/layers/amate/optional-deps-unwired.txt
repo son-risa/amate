@@ -5,6 +5,7 @@ src/agent/agent-run.ts AgentOptions captureRequests
 src/agent/agent-run.ts AgentOptions tempDirPrefix
 src/agent/agent-run.ts AgentOptions titleModelId
 src/agent/agent-run.ts AgentOptions turnWallClockMs
+src/agent/agent-run.ts oneShot(opts) billing
 src/agent/agent-run.ts oneShot(opts) recordLlmRequest
 src/agent/agent-run.ts oneShot(opts) signal
 src/agent/agent-run.ts oneShot(opts) thinkingLevel

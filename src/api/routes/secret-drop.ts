@@ -46,8 +46,16 @@ function dropGone(reason: "not_found" | "expired"): string {
 interface BrainDestination {
   label: string;
   endpoint: string;
+  changed: { person: string; when: string };
+  throughAgent: boolean;
   scopes: string[];
 }
+
+const brainLabel = (label: string): string =>
+  label
+    .replace(/\p{Cf}/gu, "")
+    .replace(/[\p{Cc}\p{Z}\s\u2800\u3164\uFFA0\u115F\u1160]+/gu, " ")
+    .trim();
 
 function dropPage(title: string, content: string): string {
   return `<!doctype html>
@@ -210,9 +218,9 @@ interface DropDisclosure {
   replaces?: number;
 }
 
-function withCode(translated: string, code: string): string {
+function withCode(translated: string, code: string, tag = "code"): string {
   const [before = "", after = ""] = translated.split("\u0000");
-  return `${escapeHtml(before)}<code>${escapeHtml(code)}</code>${escapeHtml(after)}`;
+  return `${escapeHtml(before)}<${tag}>${escapeHtml(code)}</${tag}>${escapeHtml(after)}`;
 }
 
 function dropDisclosureHtml(t: Translate, service: string, d: DropDisclosure): string {
@@ -277,7 +285,7 @@ function dropFormHtml(
 ${dropDisclosureHtml(t, rec.service, disclosure)}
 ${
   brain
-    ? `<div class="request"><p>${escapeHtml(t("Where conversation text goes:"))}</p><strong>${escapeHtml(t("{label} at {endpoint}", { label: brain.label, endpoint: brain.endpoint }))}</strong><span class="requested">${escapeHtml(t("QM sends recall queries to this brain and saves facts only where capture is enabled. Bound scopes: {scopes}.", { scopes: brain.scopes.length ? brain.scopes.join(", ") : t("none yet") }))}</span></div>`
+    ? `<div class="request"><p>${escapeHtml(t("Where conversation text goes:"))}</p><strong><code>${escapeHtml(brain.endpoint)}</code></strong><span class="requested">${withCode(t("Named “{label}”.", { label: "\u0000" }), brain.label, "bdi")} ${escapeHtml(brain.throughAgent ? t("Last changed by {person} through the agent, {when}.", brain.changed) : t("Last changed by {person}, {when}.", brain.changed))}</span><span class="requested">${escapeHtml(t("QM sends recall queries to this brain and saves facts only where capture is enabled. Bound scopes: {scopes}.", { scopes: brain.scopes.length ? brain.scopes.join(", ") : t("none yet") }))}</span></div>`
     : ""
 }
 <form id=f data-drop="${escapeHtml(dropId)}">
@@ -340,8 +348,10 @@ async function brainDestination(
   if (brain.url !== target.url) return { status: 409, refused: `brain ${target.id} changed after this link was made` };
   const url = new URL(target.url);
   return {
-    label: brain.label,
+    label: brainLabel(brain.label),
     endpoint: `${url.origin}${url.pathname}`,
+    changed: { person: brain.updatedBy, when: utcStamp(brain.updatedAt) },
+    throughAgent: Boolean(brain.updatedByAgent),
     scopes: record.bindings
       .filter((binding) => binding.brain === target.id)
       .map(({ scope }) => {

@@ -4797,7 +4797,9 @@
   },
   "TST-1022": {
     "file": "test/admin-observability.test.ts",
-    "name": "monitor delivery origin context is scope-gated in admin",
+    "name": "recipient delivery rows expose monitor wake provenance without cron idempotency",
+    "runner": "core:admin-observability",
+    "built_at_runtime": true,
     "promises": ["PRM-249"]
   },
   "TST-1027": {
@@ -12007,7 +12009,7 @@
   },
   "TST-3214": {
     "file": "test/agent-api-discovery.test.ts",
-    "name": "discovery for an org admin's turn with person authority includes the admin plane (current grant check), with guidance",
+    "name": "discovery for an org admin's turn with person authority includes the admin plane (current grant check)",
     "runner": "core:agent-api-discovery",
     "promises": ["PRM-1203"]
   },
@@ -19442,7 +19444,11 @@
       "PRM-2088",
       "PRM-2089",
       "PRM-2090",
-      "PRM-2108"
+      "PRM-2108",
+      "PRM-2141",
+      "PRM-2142",
+      "PRM-2143",
+      "PRM-2146"
     ]
   },
   "TST-4679": {
@@ -19734,13 +19740,6 @@
     "runner": "core:generic-chat-surface",
     "promises": ["PRM-2123"]
   },
-  "TST-4725": {
-    "file": "test/generic-chat-surface.test.ts",
-    "name": "guest chat actions with opt-in false and host selection true",
-    "built_at_runtime": true,
-    "runner": "core:generic-chat-surface",
-    "promises": ["PRM-2123"]
-  },
   "TST-4726": {
     "file": "test/generic-chat-surface.test.ts",
     "name": "guest chat actions with opt-in true and host selection false",
@@ -19888,5 +19887,34 @@
     "name": "route-promises.json holds the current promises of every core route, and of the web and portal addresses that lead to one",
     "runner": "layer:six-lists-links",
     "promises": ["PRM-2140"]
+  },
+  "TST-4753": {
+    "file": "test/memory-brain-secret-drop.test.ts",
+    "runner": "core:memory-brain-secret-drop",
+    "promises": ["PRM-2144"]
+  },
+  "TST-4752": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin sees the company's model spend split by provider and by who paid, and a non-admin does not",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2141"]
+  },
+  "TST-4754": {
+    "file": "test/memory-brain-secret-drop.test.ts",
+    "name": "a brain link shows the pinned endpoint first, then a normalised label and whether the agent last changed the brain",
+    "runner": "core:memory-brain-secret-drop",
+    "promises": ["PRM-2144"]
+  },
+  "TST-4751": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2142", "PRM-2143"]
+  },
+  "TST-4760": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "a person's agent cannot save that person's Composio or own model key, and cannot say where a key it saves came from",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2146"]
   }
 }
