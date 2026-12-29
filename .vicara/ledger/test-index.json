@@ -4027,5 +4027,10 @@
     "requirements": ["REQ-45", "REQ-120", "REQ-177", "REQ-287", "REQ-327", "REQ-349"],
     "kind": "A",
     "own": true
+  },
+  "test/meeting-entrances.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A",
+    "own": true
   }
 }

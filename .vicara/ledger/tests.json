@@ -11463,20 +11463,7 @@
   "TST-3121": {
     "file": "test/meeting-routes.test.ts",
     "runner": "core:meeting-routes",
-    "promises": [
-      "PRM-1121",
-      "PRM-1122",
-      "PRM-1123",
-      "PRM-1124",
-      "PRM-1125",
-      "PRM-1126",
-      "PRM-1127",
-      "PRM-1128",
-      "PRM-1129",
-      "PRM-1130",
-      "PRM-1131",
-      "PRM-1398"
-    ]
+    "promises": ["PRM-1398"]
   },
   "TST-3122": {
     "file": "test/tenant-sign-in.test.ts",
@@ -20237,5 +20224,87 @@
     "name": "PRM-1325: In a deployment with an identity provider invite endpoint and an invitation mailer, POST /v1/admin/users/invite by an org admin sends a mail carrying <portal>/auth/login instead of a magic link (auth/invite#token=) both to an address for which the identity provider returns no registration URL and to one for which the identity provider fails, and when it fails the answer's registrationLinkProblem carries the identity provider's failure",
     "runner": "core:source-and-invite-entrances",
     "promises": ["PRM-1325"]
+  },
+  "TST-4827": {
+    "file": "test/meeting-entrances.test.ts",
+    "promises": [
+      "PRM-1121",
+      "PRM-1122",
+      "PRM-1123",
+      "PRM-1124",
+      "PRM-1125",
+      "PRM-1126",
+      "PRM-1127",
+      "PRM-1128",
+      "PRM-1129",
+      "PRM-1130",
+      "PRM-1131"
+    ]
+  },
+  "TST-4828": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1121: GET /v1/web/meetings answers enabled false until the person's meeting_recorder flag is on, and once it is on answers enabled true when nobody is impersonating the person, with openaiTranscription true on a server that holds an OpenAI key",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1121"]
+  },
+  "TST-4829": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1122: While the person's meeting_recorder flag is off, POST /v1/web/meetings answers 404",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1122"]
+  },
+  "TST-4830": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1123: POST /v1/web/meetings with a new meeting id answers 201 with the path /s/<conversation id> of the conversation it opens, titled with the Google Calendar event under way at startedAt; with no Google Calendar connection and no app given, the conversation is titled Meeting · <month day, time> in the timezone given",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1123"]
+  },
+  "TST-4831": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1124: A segment that POST /v1/web/meetings/:id/speech transcribes to text is stored as an overheard line, named Others for the speaker others, and the answer carries that text and the prompt for the next segment; a segment that transcribes to empty text is answered with empty text and nothing is stored",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1124"]
+  },
+  "TST-4832": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1125: On a server with no OpenAI key, POST /v1/web/meetings/:id/speech with a JSON body stores the text the Mac transcribed, trimmed, answers 400 to a JSON body with no text, and answers 403 with transcription_unavailable to audio",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1125"]
+  },
+  "TST-4833": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1126: An attendee the meeting was shared with gets 404 from POST /v1/web/meetings/:id/stop",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1126"]
+  },
+  "TST-4834": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1127: POST /v1/web/meetings/:id/stop with discard true answers 202, archives the meeting's conversation and starts no write-up turn",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1127"]
+  },
+  "TST-4835": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1128: POST /v1/web/meetings/:id/alive on a meeting that has not ended answers 200, after which the meeting note reads live again; once the meeting is stopped it answers 409 with meeting_ended",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1128"]
+  },
+  "TST-4836": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1129: GET /v1/web/meetings/:id answers 404 to a person who neither recorded the meeting nor was shared into it; an attendee shared into it gets the note with calendar null and notes that do not hold the recorder's notes",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1129"]
+  },
+  "TST-4837": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1130: In GET /v1/web/meetings/:id, a followups block in the write-up is taken out of writeup and listed in followUps for the person who recorded the meeting, an attendee shared into it gets the same writeup with followUps empty, and a followups block that cannot be read stays in writeup with followUps empty",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1130"]
+  },
+  "TST-4838": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-1131: PUT /v1/web/meetings/:id/notes answers 400 when notes is not text, saves text notes trimmed for the person who sent them, and lets an attendee shared into the meeting save their own notes beside the recorder's",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-1131"]
   }
 }
