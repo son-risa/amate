@@ -1181,7 +1181,8 @@
   - **REQ-349 人が会話の群れを読めるのは、その会話を今見られるあいだだけで、会話を名指さない群れの口は AI の印（capability）の無い求めに答えない**（上流）
     - PRM-852 ポータルの身元でソース署名された GET /v1/sessions/:id/swarm は、会話が alice に見ることを許すあいだは alice に 200 を、会話の閲覧者の確認が彼女を断った後は alice に 403 session access denied を返す（AMATE）—— 変異 1 本
       - 検査 TST-2412 `test/swarm-api.test.ts` `a person reads a conversation's swarm only while the conversation lets them see it, and the bare swarm route needs a capability`
-      - 検査 TST-2413 `test/swarm-api.test.ts`
+      - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+      - 検査 TST-4820 `test/source-and-invite-entrances.test.ts` `PRM-852: GET /v1/sessions/:id/swarm, source-signed with a portal identity, answers 200 to alice while the conversation lets her see it, and 403 session access denied to alice once the conversation's viewer check refuses her`
     - PRM-853 GET /v1/swarm は、能力のないソース署名つきの呼び出しに、alice のポータルの身元の有無にかかわらず、403 session-bound authentication required を返す（AMATE）—— 変異 2 本
       - 検査 TST-2412 `test/swarm-api.test.ts` `a person reads a conversation's swarm only while the conversation lets them see it, and the bare swarm route needs a capability`
       - 検査 TST-4804 `test/share-pin-entrances.test.ts`
@@ -1567,8 +1568,9 @@
     - 検査 TST-1336 `test/outlook-sent-chat.test.ts` `a Gmail conversation opened from sent mail stays open when the verdict sees the person's own reply last`
     - 検査 TST-3754 `test/outlook-verdict.test.ts` `an Outlook conversation opened from sent mail reads its default mailbox and does not close as replied on the owner's own message`
   - PRM-1252 Gmail の push を設定した配備で、POST /v1/loop-ingress/gmail は、authorization の無い push に 401 を返す。確かめの通った知らせでも、どの Gmail の取り込み元も見ていないアドレス宛てなら、202 を返して配達を記録しない（AMATE）—— 変異 3 本
-    - 検査 TST-2263 `test/loop-ingress.test.ts`
     - 検査 TST-3293 `test/loop-ingress.test.ts` `Gmail routes verified mailbox notifications over HTTP and retains cursor across renewal`
+    - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+    - 検査 TST-4824 `test/source-and-invite-entrances.test.ts` `PRM-1252: On a deployment with Gmail push configured, POST /v1/loop-ingress/gmail answers 401 to a push with no authorization, and to a verified notification for an address no Gmail source watches it answers 202 and records no delivery`
   - PRM-1253 Gmail の push を設定し、宛先のアドレスから組織を引ける配備で、POST /v1/loop-ingress/gmail は、Gmail の取り込み元が見ているアドレス宛ての確かめの通った知らせに 202 を返し、その historyId が取り込み元の覚えている historyId（試したのは 10）より新しければ、それを処理すると変化を 1 回取りに行き、取り込み元は historyId 20 を覚える。後から来た、より古い historyId の知らせ（試したのは 20 の後の 11）には 202 を返し、何も取りに行かない（AMATE）—— 変異 3 本
     - 検査 TST-2263 `test/loop-ingress.test.ts`
     - 検査 TST-3293 `test/loop-ingress.test.ts` `Gmail routes verified mailbox notifications over HTTP and retains cursor across renewal`
@@ -1598,8 +1600,9 @@
       - 検査 TST-576 `test/inbox-pass.test.ts` `Gmail reads the item's own mailbox and treats a missing thread as gone`
   - **REQ-287 受信箱の画面が開く Gmail の受信箱のループは、頼んだ本人のものだけで、その同期の cron の要約を添える**（上流）
     - PRM-636 josh が surface が inbox:gmail のループを持つとき、josh の能力での GET /v1/loops/inbox はそのループつきで 200 を返し、ada の能力では {loop: null, syncCron: null} で 200 を返す（AMATE）—— 変異 1 本
-      - 検査 TST-1296 `test/loop-item-routes.test.ts`
       - 検査 TST-2104 `test/loop-item-routes.test.ts` `the inbox resolver answers with the asker's own Gmail inbox loop and never another person's`
+      - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+      - 検査 TST-4818 `test/source-and-invite-entrances.test.ts` `PRM-636: When josh has a loop whose surface is inbox:gmail, GET /v1/loops/inbox with josh's capability answers 200 with that loop, and with ada's capability answers 200 with {loop: null, syncCron: null}`
     - PRM-637 josh のループが Gmail を除くすべての種類の受信箱のループ（inbox:outlook と inbox:slack）であるとき、josh の能力での GET /v1/loops/inbox は {loop: null, syncCron: null} で 200 を返す。POST /v1/loops/inbox/sync-cron が surface が inbox:gmail の josh のループつきで答えた後は、GET /v1/loops/inbox がそのループつきで答える（AMATE）—— 変異 1 本
       - 検査 TST-1296 `test/loop-item-routes.test.ts`
       - 検査 TST-2105 `test/loop-item-routes.test.ts` `the inbox resolver answers with no loop when the asker has every inbox kind except Gmail`
@@ -1614,12 +1617,14 @@
     - PRM-740 alice のループへの POST /v1/loops/:id/ingestion は、mallory に 403 を返し、取り込みの元を足さない（AMATE、retired）—— 変異 0 本
     - PRM-741 alice のループの GET /v1/loops/:id/ingestion は、mallory に 403 forbidden を返し、alice のために inbox_loops が切れているあいだは alice に 403 feature_disabled を返し、入っているあいだは alice の 1 つの webhook の元を alice に一覧する（AMATE）—— 変異 3 本
       - 検査 TST-2252 `test/loop-ingress.test.ts` `only someone who may administer the loop lists its ingestion sources, and only while inbox loops are on`
-      - 検査 TST-2263 `test/loop-ingress.test.ts`
+      - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+      - 検査 TST-4819 `test/source-and-invite-entrances.test.ts` `PRM-741: GET /v1/loops/:id/ingestion on alice's loop answers 403 forbidden to mallory, answers 403 feature_disabled to alice while inbox_loops is off for her, and lists alice's one webhook source to her while it is on`
     - PRM-742 josh のループの POST /v1/loops/:id/triage/preview は、mallory に 403 forbidden を返す（AMATE、retired）—— 変異 0 本
     - PRM-1026 ループの持ち主でなく、org_admin としても通らない mallory に、ループの道は 403 を返す。alice のループへの POST /v1/loops/:id/ingestion は 403 を返し、取り込みの元を足さない。josh のループの POST /v1/loops/:id/triage/preview は 403 forbidden を返す（AMATE）—— 変異 3 本
       - 検査 TST-1896 `test/loop-ingress.test.ts` `ingestion configuration rejects nonowners and accepts its owner`
       - 検査 TST-2253 `test/loop-routes.test.ts` `only someone who may administer the loop previews its triage`
-      - 検査 TST-2263 `test/loop-ingress.test.ts`
+      - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+      - 検査 TST-4821 `test/source-and-invite-entrances.test.ts` `PRM-1026: To mallory, who is not the loop's owner and does not pass as an org admin, the loop routes answer 403: POST /v1/loops/:id/ingestion for alice's loop answers 403 and adds no ingestion source, and POST /v1/loops/:id/triage/preview on josh's loop answers 403 forbidden`
     - PRM-2019 inbox_loops が 2 人とも開いているとき、alice の個人のループに、Web の画面の /api の番地からサインインの印を付けて頼むと、alice は webhook の取り込み元を足し、それを切れる。mallory はどちらも 403 forbidden になり、取り込み元は増えず、入ったままになる（AMATE）—— 変異 3 本
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4602 `test/signed-in-actions.test.ts` `the owner adds an event source to a loop and turns it off from the web screen, and another person does neither`
@@ -2316,11 +2321,13 @@
   - **REQ-176 利用者の出入り（招待・IdP の登録・プロフィール・削除・サインインの入口の設定）**（AMATE、retired）
   - **REQ-177 招待のメールは配備の既定の言語で書き、IdP の passkey の登録リンクを載せる**（AMATE）
     - PRM-1324 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者が POST /v1/admin/users/invite で new@corp.example を招くと、core は IdP にその宛先と <portal の住所>/auth/login を渡し、メールは magic link（auth/invite#token=）でなく、IdP の返した登録の URL を passkey を作るリンクとして載せる。POST /v1/admin/external-users で招いた外の人へのメールも、IdP の返した登録の URL を載せる（AMATE）—— 変異 3 本
-      - 検査 TST-1696 `test/admin-external-users.test.ts`
       - 検査 TST-3398 `test/admin-external-users.test.ts` `with an identity provider the invitation carries its passkey registration link instead of a magic link`
+      - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+      - 検査 TST-4825 `test/source-and-invite-entrances.test.ts` `PRM-1324: In a deployment with an identity provider invite endpoint and an invitation mailer, when an org admin invites new@corp.example through POST /v1/admin/users/invite, core hands the identity provider that address and <portal>/auth/login, and the mail carries the registration URL the identity provider returned as a link to create a passkey instead of a magic link (auth/invite#token=); the mail to an outside person invited through POST /v1/admin/external-users also carries the returned registration URL`
     - PRM-1325 IdP の招待の口と招待のメールの送り手がある配備で、組織の管理者の POST /v1/admin/users/invite は、IdP が登録の URL を返さない宛先にも、IdP が失敗した宛先にも、magic link（auth/invite#token=）でなく <portal の住所>/auth/login を載せたメールを送り、IdP が失敗したときは答えの registrationLinkProblem に IdP の失敗の文を入れる（AMATE）—— 変異 3 本
-      - 検査 TST-1696 `test/admin-external-users.test.ts`
       - 検査 TST-3399 `test/admin-external-users.test.ts` `a registered address gets the sign-in page, and a failing identity provider still sends a passkey sign-in, not a magic link`
+      - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+      - 検査 TST-4826 `test/source-and-invite-entrances.test.ts` `PRM-1325: In a deployment with an identity provider invite endpoint and an invitation mailer, POST /v1/admin/users/invite by an org admin sends a mail carrying <portal>/auth/login instead of a magic link (auth/invite#token=) both to an address for which the identity provider returns no registration URL and to one for which the identity provider fails, and when it fails the answer's registrationLinkProblem carries the identity provider's failure`
   - **REQ-178 招待した人を消す（forget）前に IdP のアカウントを凍結し、凍結に失敗したら記録を消さない**（AMATE）
     - PRM-489 アクセスが 2 日前に終わった外部のチームメイトやゲストを外すとき、まず ID プロバイダーにアドレスを凍結するよう頼み、その後に記録を外し、removed: true を返し、idp=disabled で external_user.forget を監査する。凍結が HTTP 503 で失敗したときは、そのエラーを伴って 502 を返し、forget の監査なしで記録を残す。ID プロバイダーが protected と答えるときは、そのアドレスはその管理者の 1 つだという旨のメッセージを伴って 409 idp_protected を返し、forget の監査なしで記録を残す。終了日のないメンバーを 2 度外すと、removed: false を返し、凍結を求めない。ID プロバイダーのクライアントは、招待エンドポイントの Basic の認証情報で、招待エンドポイントの隣の accounts/disable にメールを POST し、disabled・already_disabled・not_found を受け入れ、409 protected には protected を返し、403 と未知の状態では失敗する（AMATE）—— 変異 9 本
       - 検査 TST-1861 `test/admin-external-users.test.ts` `forgetting a revoked member, teammate or guest, freezes their identity provider account first`
@@ -4017,10 +4024,12 @@
       - 検査 TST-1511 `plugins/web-ui/test/apps-page.test.ts`
     - PRM-1220 署名した portal の身元を求める配備で、U1 が公開したアプリについて、GET /v1/apps/:id/thumbnail は、サムネイルを持たないアプリと、共有を受けていない U2 と、sec-fetch-dest が document の求めには 404 を返す（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-2986 `test/deploy-thumbnail.test.ts` `a published thumbnail survives republishing, is replaced over HTTP by a manager, and is served as sandboxed HTML`
-      - 検査 TST-3244 `test/deploy-thumbnail.test.ts`
+      - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+      - 検査 TST-4822 `test/source-and-invite-entrances.test.ts` `PRM-1220: On a deployment that requires a signed portal identity, for apps U1 published, GET /v1/apps/:id/thumbnail answers 404 for an app with no thumbnail, to U2 who holds no share, and to a request whose sec-fetch-dest is document`
     - PRM-1221 署名した portal の身元を求める配備で、アプリを公開した U1 がトップの document でない求め（試したのは iframe）で GET /v1/apps/:id/thumbnail を求めると、サムネイルの HTML で終わる本文を text/html で、content-security-policy を sandbox; default-src 'none' で始めて返す。at にサムネイルの時刻を渡すと cache-control に immutable を含め、at を渡さないと no-store にする（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-2986 `test/deploy-thumbnail.test.ts` `a published thumbnail survives republishing, is replaced over HTTP by a manager, and is served as sandboxed HTML`
-      - 検査 TST-3244 `test/deploy-thumbnail.test.ts`
+      - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
+      - 検査 TST-4823 `test/source-and-invite-entrances.test.ts` `PRM-1221: On a deployment that requires a signed portal identity, GET /v1/apps/:id/thumbnail from U1, who published the app, in a request that is not a top-level document (an iframe one was tried), answers with a body ending in the thumbnail HTML as text/html under a content-security-policy beginning sandbox; default-src 'none'; with at set to the thumbnail's time its cache-control includes immutable, and without at it is no-store`
     - PRM-2053 動いている回の札を付けて頼むと、公開アプリの記録は、アプリの持ち主の AI と、アプリを共有された人の AI が読める。共有されていない人の AI は、無いアプリを頼んだときと同じ 404 not_found になる（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-4626 `test/app-connection-entrances.test.ts`
       - 検査 TST-4638 `test/app-connection-entrances.test.ts` `an app's log is read only by the AI of someone who can open the app`
