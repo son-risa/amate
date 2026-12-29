@@ -781,35 +781,44 @@
     - 検査 TST-3250 `test/web-person-audit.test.ts`
   - PRM-1209 OpenAI の鍵を持たない配備では、サインインした人（試験では alice）に、GET /v1/web/dictation は enabled false と provider null を返し、POST /v1/web/dictation は 404 と dictation_disabled を返す（AMATE）—— 変異 2 本
     - 検査 TST-3231 `test/voice-routes.test.ts` `without an OpenAI key nobody gets dictation or voice`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4840 `test/voice-entrances.test.ts` `PRM-1209: On a deployment with no OpenAI key, to a signed-in person (alice in the test), GET /v1/web/dictation answers enabled false and provider null, and POST /v1/web/dictation answers 404 with dictation_disabled`
   - PRM-1210 OpenAI の鍵を持たない配備では、サインインした人（試験では alice）に、GET /v1/web/voice は enabled false と model gpt-live-1 だけを返し、POST /v1/web/voice/sessions は 404 と voice_disabled を返す（AMATE）—— 変異 2 本
     - 検査 TST-3231 `test/voice-routes.test.ts` `without an OpenAI key nobody gets dictation or voice`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4841 `test/voice-entrances.test.ts` `PRM-1210: On a deployment with no OpenAI key, to a signed-in person (alice in the test), GET /v1/web/voice answers only enabled false and model gpt-live-1, and POST /v1/web/voice/sessions answers 404 with voice_disabled`
   - PRM-1211 OpenAI の鍵を持つ配備で、GET /v1/web/dictation は、試したサインインした人（alice と bob）に enabled true と provider OpenAI を cache-control no-store で返し、管理者がほかの人になりすましているときは enabled false を返す（AMATE）—— 変異 2 本
     - 検査 TST-3230 `test/voice-routes.test.ts` `dictation checks identity, origin, impersonation and format before provider access`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4842 `test/voice-entrances.test.ts` `PRM-1211: On a deployment with an OpenAI key, GET /v1/web/dictation answers enabled true and provider OpenAI with cache-control no-store to the signed-in people tried (alice and bob), and enabled false to an admin impersonating someone`
   - PRM-1212 OpenAI の鍵を持つ配備で、POST /v1/web/dictation は、サインインしたブラウザからでも、別の origin（試した https://evil.test と null）の求めと origin の無い求めには 403 を、管理者がほかの人になりすました求めには 404 を、音声でない content-type（text/plain）には 415 を返す（AMATE）—— 変異 3 本
     - 検査 TST-3230 `test/voice-routes.test.ts` `dictation checks identity, origin, impersonation and format before provider access`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4843 `test/voice-entrances.test.ts` `PRM-1212: On a deployment with an OpenAI key, POST /v1/web/dictation from a signed-in browser answers 403 to a request from another origin (https://evil.test and null were tried) or with no origin, 404 to an admin impersonating someone, and 415 to a content type that is not audio (text/plain)`
   - PRM-1213 OpenAI の鍵を持つ配備で、POST /v1/web/dictation は、空でない音声の本文（試した audio/mp4）を渡すと、OpenAI が返した文字起こしの前後の空白を除いた文を、text だけを持つ本文で 200 で返す。OpenAI が 401 で断ると 502 を返す（AMATE）—— 変異 3 本
     - 検査 TST-3232 `test/voice-routes.test.ts` `dictation uploads the whole recording to OpenAI and removes its spool file`
     - 検査 TST-3233 `test/voice-routes.test.ts` `dictation maps OpenAI errors by code`
     - 検査 TST-3234 `test/voice-routes.test.ts` `dictation returns only transcript text and sanitizes provider failures`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4844 `test/voice-entrances.test.ts` `PRM-1213: On a deployment with an OpenAI key, POST /v1/web/dictation given a non-empty audio body (audio/mp4 was tried) answers 200 with a body holding only text, the transcript OpenAI returned with its surrounding spaces removed; when OpenAI refuses with 401 it answers 502`
   - PRM-1214 OpenAI の鍵を持つ配備で、POST /v1/web/voice/sessions は、サインインの無い求めに 401 を、管理者がほかの人になりすました求めに 404 を返す。試した本文のうち、JSON として読めないものと、sdp が v=0 で始まる文字でないもの（{・null・[]・{}・sdp bad）には 400 を返す（AMATE）—— 変異 4 本
     - 検査 TST-3235 `test/voice-routes.test.ts` `voice sessions authenticate and refuse foreign origins and impersonation before spending`
     - 検査 TST-3236 `test/voice-routes.test.ts` `voice rejects invalid and oversized offers`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4845 `test/voice-entrances.test.ts` `PRM-1214: On a deployment with an OpenAI key, POST /v1/web/voice/sessions answers 401 to a request with no sign-in and 404 to an admin impersonating someone, and 400 to the bodies tried that are not JSON or whose sdp is not text beginning v=0 ({, null, [], {} and sdp bad)`
   - PRM-1215 OpenAI の鍵を持つ配備で、POST /v1/web/voice/sessions は、OpenAI が返した session の id と transport（type と sdp）だけを 201 で返し、OpenAI の答えにあった api_key は返さない。PUT /v1/web/voice で声を選んだ人（試験では carol）にはその声で、選んでいない人（dave）には marin で OpenAI に頼む（AMATE）—— 変異 2 本
     - 検査 TST-3237 `test/voice-routes.test.ts` `native voice works without web_voice and relays only a sanitized SDP result`
     - 検査 TST-3238 `test/voice-routes.test.ts` `a chosen voice is validated, remembered per person, and used for new sessions`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4846 `test/voice-entrances.test.ts` `PRM-1215: On a deployment with an OpenAI key, POST /v1/web/voice/sessions answers 201 with only the session id and the transport (type and sdp) OpenAI returned, leaving out the api_key OpenAI's answer carried, and asks OpenAI for the voice a person chose with PUT /v1/web/voice (carol) and for marin for a person who chose none (dave)`
   - PRM-1216 OpenAI の鍵を持つ配備で、PUT /v1/web/voice は、試した選べる声に無い voice（無し・nova・3・__proto__）に 400 と invalid_voice を返す。なりすましでない本人が同じ origin から選べる声（vesper）を送ると 200 を返し、その後の GET /v1/web/voice は、選んだ人（carol）にその声を、選んでいない別の人（dave）には marin を返す（AMATE）—— 変異 3 本
     - 検査 TST-3238 `test/voice-routes.test.ts` `a chosen voice is validated, remembered per person, and used for new sessions`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4847 `test/voice-entrances.test.ts` `PRM-1216: On a deployment with an OpenAI key, PUT /v1/web/voice answers 400 with invalid_voice to the voices tried that are not offered (none, nova, 3, __proto__); when a signed-in person, not an admin impersonating them, sends an offered voice (vesper) from the same origin it answers 200, after which GET /v1/web/voice answers that voice to the person who chose it (carol) and marin to another person who chose none (dave)`
   - PRM-1217 OpenAI の鍵を持つ配備で、GET /v1/web/voice は、声を選んでいないサインインした人（試験では bob）に、enabled true・model gpt-live-1・voice marin と、voices に選べる声の一覧、prompts に声の会話の決まり文句を、cache-control no-store で返す（AMATE）—— 変異 3 本
     - 検査 TST-3235 `test/voice-routes.test.ts` `voice sessions authenticate and refuse foreign origins and impersonation before spending`
-    - 検査 TST-3239 `test/voice-routes.test.ts`
+    - 検査 TST-4839 `test/voice-entrances.test.ts`
+    - 検査 TST-4848 `test/voice-entrances.test.ts` `PRM-1217: On a deployment with an OpenAI key, GET /v1/web/voice answers a signed-in person who chose no voice (bob) enabled true, model gpt-live-1, voice marin, the offered voices in voices and the voice prompt texts in prompts, with cache-control no-store`
   - PRM-1365 承認カードは、コマンド・要約・道具の入力の中の GitHub の token の値、bearer のヘッダ、`--password` の値を伏せ字に替え、`$GH_TOKEN`、uuid、長い実行の id は書かれたとおりに出す。（上流）—— 変異 8 本
     - 検査 TST-3438 `test/approval-view-masking.test.ts` `an approval card masks token-shaped values and shows env refs, uuids and long ids as written`
   - PRM-1367 Pi で動くターンがモデルに渡す道具は、QM の道具だけ。home の dir と作業の dir に置かれた指示の file・設定・MCP・拡張・スキルは、道具を増やさず、モデルへの送信にも入らない。（上流）—— 変異 2 本
