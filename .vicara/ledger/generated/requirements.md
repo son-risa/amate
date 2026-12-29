@@ -1422,22 +1422,27 @@
   - **REQ-288 AI の道具が裏の仕事と作業場を扱うときは、broker と作業場の目録とアクセスの判定の答えを使い、断られた仕事と作業場には触らない**（上流）
     - PRM-639 バックグラウンドのブローカーの handleFor がジョブ p-other を「no such background job」で断るとき、道具の文脈の p-other の backgroundPoll はそのメッセージで拒まれ、ブローカーは何も poll しない。handleFor が p-1 のコンピューター job-box を答えるときは、waitSeconds 2 の p-1 の backgroundPoll は waitMs 2000 で job-box を poll する（AMATE）—— 変異 2 本
       - 検査 TST-2108 `test/background-tool-context.test.ts` `backgroundPoll asks the broker which computer runs the job and never polls a job the broker refuses`
-      - 検査 TST-2114 `test/background-tool-context.test.ts`
+      - 検査 TST-4891 `test/agent-computer-and-model-entrances.test.ts`
+      - 検査 TST-4894 `test/agent-computer-and-model-entrances.test.ts` `PRM-639: backgroundPoll asks the broker which computer runs the job and never polls a job the broker refuses`
     - PRM-640 バックグラウンドのブローカーの handleFor がジョブ p-other を「no such background job」で断るとき、道具の文脈の p-other の backgroundStop はそのメッセージで拒まれ、ブローカーは何も止めない。handleFor が p-1 のコンピューター job-box を答えるときは、signal INT の p-1 の backgroundStop は job-box で signal INT で止める（AMATE）—— 変異 2 本
       - 検査 TST-2109 `test/background-tool-context.test.ts` `backgroundStop asks the broker which computer runs the job and never stops a job the broker refuses`
-      - 検査 TST-2114 `test/background-tool-context.test.ts`
+      - 検査 TST-4891 `test/agent-computer-and-model-entrances.test.ts`
+      - 検査 TST-4895 `test/agent-computer-and-model-entrances.test.ts` `PRM-640: backgroundStop asks the broker which computer runs the job and never stops a job the broker refuses`
     - PRM-641 handleFor が p-1 のための sandbox r-job のコンピューター job-box を答え、在庫が r-job を jobOnly とするとき、道具の文脈の "ABCD-1234\n" の p-1 への backgroundWrite は、非公開の認証情報を使うジョブは入力を受けないので拒まれ、ブローカーは何も書かない。r-job が jobOnly でないときは、job-box の p-1 に "ABCD-1234\n" を 1 度書く（AMATE）—— 変異 1 本
       - 検査 TST-2110 `test/background-tool-context.test.ts` `backgroundWrite refuses input to a job whose computer is a job-only sandbox`
       - 検査 TST-2114 `test/background-tool-context.test.ts`
     - PRM-642 在庫が sandbox r-a と r-b を一覧し、access が r-a を通して r-b を断るとき、道具の文脈の sandbox の一覧は、personal:U1 の U1 のために在庫に尋ね、r-a だけを返す（AMATE）—— 変異 3 本
       - 検査 TST-2111 `test/background-tool-context.test.ts` `the sandbox list answers only the sandboxes the asker may access`
-      - 検査 TST-2114 `test/background-tool-context.test.ts`
+      - 検査 TST-4891 `test/agent-computer-and-model-entrances.test.ts`
+      - 検査 TST-4896 `test/agent-computer-and-model-entrances.test.ts` `PRM-642: the sandbox list in a room asks for the asker and leaves out a computer the room may not use`
     - PRM-643 access が sandbox r-b を「not authorized for sandbox r-b」で断るとき、道具の文脈の r-b の sandbox retire はそのエラーで拒まれ、何も退役させない。access が r-a を通すときは、r-a を U1 として退役させて {retired: r-a} を返す（AMATE）—— 変異 3 本
       - 検査 TST-2112 `test/background-tool-context.test.ts` `the sandbox retire retires only a sandbox the asker may access`
-      - 検査 TST-2114 `test/background-tool-context.test.ts`
+      - 検査 TST-4891 `test/agent-computer-and-model-entrances.test.ts`
+      - 検査 TST-4897 `test/agent-computer-and-model-entrances.test.ts` `PRM-643: the sandbox retire in a room refuses a computer the room may not use and retires the room's own`
     - PRM-644 バックエンドなしの道具の文脈の sandbox create は「create requires an available backend」で拒まれ、何も作らない。バックエンド docker と名前 box があれば、personal:U1 の U1 として、バックエンド docker の box を作り、作った sandbox r-new を provision して r-new を返す（AMATE）—— 変異 7 本
       - 検査 TST-2113 `test/background-tool-context.test.ts` `the sandbox create needs a backend, creates in the asker's own scope and provisions what it created`
-      - 検査 TST-2114 `test/background-tool-context.test.ts`
+      - 検査 TST-4891 `test/agent-computer-and-model-entrances.test.ts`
+      - 検査 TST-4898 `test/agent-computer-and-model-entrances.test.ts` `PRM-644: the sandbox create needs a backend, creates in the asker's own scope and provisions what it created`
   - **REQ-331 ファイルの持ち込みは、持ち込む人が使える範囲にだけ置け、断られた持ち込みはファイルを残さない**（上流）
     - PRM-748 uploadFileForViewer は、U3 がいないチャンネル C1 と personal:U1 への U3 に null を返し、その後 U3 はファイルを持たない（AMATE）—— 変異 2 本
       - 検査 TST-2259 `test/files-http.test.ts` `uploadFileForViewer refuses a context the uploader cannot use and stores nothing`
@@ -2624,10 +2629,12 @@
       - 検査 TST-1118 `test/feature-flags.test.ts` `retired feature records are not offered as configurable flags`
     - PRM-587 実行時の道具の get は、アプリが能力の範囲を認めないとき、forbidden を返す（AMATE）—— 変異 1 本
       - 検査 TST-2009 `test/runtime-tool.test.ts` `runtime changes reject revoked access, bots, turns without a person's authority and foreign personal scopes`
-      - 検査 TST-2016 `test/runtime-tool.test.ts`
+      - 検査 TST-4891 `test/agent-computer-and-model-entrances.test.ts`
+      - 検査 TST-4892 `test/agent-computer-and-model-entrances.test.ts` `PRM-587: the runtime tool's get answers forbidden once the asker has left the room`
     - PRM-588 持ち主の人の権限のない cron の起動からの、範囲 lifetime つきの実行時の道具の set は、authority_required を返し、その範囲の保存された選択は空のままである（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2010 `test/runtime-tool.test.ts` `cron fires change their task runtime only with their owner's authority`
-      - 検査 TST-2016 `test/runtime-tool.test.ts`
+      - 検査 TST-4891 `test/agent-computer-and-model-entrances.test.ts`
+      - 検査 TST-4893 `test/agent-computer-and-model-entrances.test.ts` `PRM-588: a scheduled task saves a model choice only with its owner's authority`
     - PRM-1109 チャンネルの常の指示（SOUL）を書くには、そのチャンネルを管理できるメンバーである必要がある。だれでも入れるチャンネルのメンバーは soul_update_denied で断られ、同じメンバーも、チャンネルがプライベートで自分が名簿に載っていれば書ける（AMATE）—— 変異 1 本
       - 検査 TST-3099 `test/control-service.test.ts` `soul write in a channel scope needs a member who manages it, so a public channel is refused`
       - 検査 TST-4873 `test/shared-things-entrances.test.ts`
@@ -3266,32 +3273,39 @@
       - 検査 TST-4722 `test/generic-chat-surface.test.ts` `a guest chat uses only the host-scoped connector and sends its source`
   - **REQ-434 組織の外の人がいるパートナーチャットでは、AI によるアプリの公開や定期実行の仕事は断られ、組織の設定 allowGuestActions をオンにした組織では、頼んだ組織の人がその会話で作った定期実行とアプリを AI が扱え、組織のスキルや使い捨ての作業場には届かない**（上流）
     - PRM-2123 組織が allowGuestActions をオンにしていない間は、組織の外の人がいるパートナーチャットで組織の人に頼まれた AI は、ファイルを読む、スキルや裏で動く命令の一覧を見る、アプリを公開する、アプリの公開リンクを開く、定期実行を作る・一覧を見る、のどれをしても断られる（AMATE）—— 変異 1 本
-      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4724 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in false and host selection false`
       - 検査 TST-4725 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in false and host selection true`
+      - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
+      - 検査 TST-4884 `test/guest-chat-entrances.test.ts` `PRM-2123: with allowGuestActions off the AI in a chat with a guest is refused`
     - PRM-2124 allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットで組織の人が AI に作らせたお知らせの定期実行は、頼んだスレッドに投稿される。頼んだ人は、その定期実行の動いた記録を AI に見させ、直させ、止めさせ、消させることができる。その会話でほかの人が作った定期実行は、AI が読むことも消すこともできず、AI の見る一覧にも出ない。頼んだ人が自分の個人の範囲に持つ定期実行も、その会話では AI が読むことも消すこともできない（AMATE）—— 変異 5 本
-      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4726 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection false`
       - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
+      - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
+      - 検査 TST-4885 `test/guest-chat-entrances.test.ts` `PRM-2124: a reminder from a chat with a guest posts in its thread and only its asker manages it`
     - PRM-2125 allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットで作った AI の仕事の定期実行は、外の人がいる会話の回として動き、作ったときの発言が MCP サーバを名指していれば、その名指しも持つ。パートナーが送ったいちばん新しい参加者の一覧に、作った人がいなくなると、時刻が来ても断られて動かず、それより古い一覧が後から届いても、作った人は戻らない（AMATE）—— 変異 4 本
-      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4726 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection false`
       - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
+      - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
+      - 検査 TST-4886 `test/guest-chat-entrances.test.ts` `PRM-2125: a task from a chat with a guest runs as one, with its connector, while its asker is listed`
     - PRM-2126 組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、頼んだ人が別の会話で作ったアプリも同じである。頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。名前の無いアプリの公開は、そこでは断られ、AI はそこでアプリを別の持ち主へ譲り渡せない（AMATE）—— 変異 5 本
-      - 検査 TST-4729 `test/selected-sandbox-files.test.ts`
       - 検査 TST-4732 `test/selected-sandbox-files.test.ts` `manage an app only from its guest chat as its owner`
+      - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
+      - 検査 TST-4887 `test/guest-chat-entrances.test.ts` `PRM-2126: in a chat with a guest the AI manages only the asker's own apps from that chat`
     - PRM-2127 組織の外の人がいる会話で AI が公開したアプリには、配備がほかの所で公開するアプリに渡す鍵が渡らない。自動運転が使えるときは、先にファイルが査読され、査読が差し戻したファイルは配備されない（AMATE）—— 変異 2 本
-      - 検査 TST-4729 `test/selected-sandbox-files.test.ts`
       - 検査 TST-4730 `test/selected-sandbox-files.test.ts` `an opted-in guest chat can create an owner-only app without deployment credentials`
       - 検査 TST-4731 `test/selected-sandbox-files.test.ts` `guest publish reviews the exact files before deploying without exposing other auto-pilot actions`
+      - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
+      - 検査 TST-4888 `test/guest-chat-entrances.test.ts` `PRM-2127: an app published from a chat with a guest gets no app credentials and is reviewed`
     - PRM-2128 組織の外の人がいる会話で AI に頼まれたアプリの共有は、承認されるまでだれにも開かれない。頼んだ人が別の会話で作ったアプリは、そこでは共有できず、アプリの持ち主を移すこともできない（AMATE）—— 変異 3 本
-      - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-4733 `test/share-app.test.ts` `a guest chat can only share its caller's app from that chat after approval`
+      - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
+      - 検査 TST-4889 `test/guest-chat-entrances.test.ts` `PRM-2128: in a chat with a guest an app share waits for approval and stays with its chat and owner`
     - PRM-2129 allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットの AI が見るスキルの一覧には、その会話のスキルが出て、組織のスキルは出ず、使い捨ての作業場で命令を動かそうとすると断られ、定期実行の道具には共有の動作が出ない（AMATE）—— 変異 3 本
-      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4726 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection false`
       - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
       - 検査 TST-4728 `test/generic-chat-surface.test.ts` `guest chats use local tools, preserve task scripts and only offer app sharing`
+      - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
+      - 検査 TST-4890 `test/guest-chat-entrances.test.ts` `PRM-2129: in a chat with a guest the AI gets that chat's skills, no scratch computer, no task share`
 - **REQ-382 観測（顧客の業務の画面の操作を見て、手順と約束の候補にする）**（AMATE、planned）
   - **REQ-383 観測は見るだけで、何も操作しない。画面に出た文を AI への指示として扱わない**（AMATE、planned）
   - **REQ-384 観測の記録には操作の手順だけを残し、画面の中身（個人情報や業務のデータ）は残さない**（AMATE、planned）
