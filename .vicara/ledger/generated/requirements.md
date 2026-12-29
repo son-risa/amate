@@ -134,10 +134,11 @@
   - **REQ-7 Outlook を組織のディレクトリに委任の OAuth でつなぐ**（AMATE）
     - 面: `oauth:microsoft`
     - PRM-18 Microsoft の同意とトークン更新は、app が登録されているディレクトリに向かう（AMATE）—— 変異 3 本、升 GRD-6
-      - 検査 TST-16 `test/oauth.test.ts`
       - 検査 TST-309 `test/oauth.test.ts` `microsoft consent, exchange and refresh go to the directory the app is registered in`
       - 検査 TST-310 `test/oauth.test.ts` `microsoft without the directory ID refuses instead of sending consent to a placeholder`
       - 検査 TST-313 `test/oauth.test.ts` `microsoft refuses a multi-tenant alias`
+      - 検査 TST-4956 `test/named-person-entrances.test.ts`
+      - 検査 TST-4958 `test/named-person-entrances.test.ts` `PRM-18: consent and token refresh for Microsoft go to the directory the app is registered in`
   - **REQ-8 Outlook のメールを探して読む**（AMATE）
     - PRM-23 Outlook スキルは、接続したユーザーのメールをメールブローカー経由で読み、読むことでは何も書かない（AMATE）—— 変異 1 本、升 GRD-1・GRD-4・GRD-5・GRD-6
       - 検査 TST-21 `test/outlook-mail-skill.test.ts`
@@ -523,8 +524,9 @@
       - 検査 TST-4923 `test/outside-people-entrances.test.ts` `PRM-12: guest invitations hold their daily cap, and with outside sharing off none leaves`
   - **REQ-24 アプリをそれ自身のアドレスで出す**（上流）
     - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 3 本、升 GRD-9
-      - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-69 `test/share-app.test.ts` `with an apps domain, the app detail carries the app's own address, the same one a browser is redirected to`
+      - 検査 TST-4956 `test/named-person-entrances.test.ts`
+      - 検査 TST-4957 `test/named-person-entrances.test.ts` `PRM-14: an app's own address, as appUrl and as the browser redirect, is offered only when the gate that serves it is configured`
     - PRM-15 Web UI は app を app 自身のアドレスで表示し、コピーする（AMATE）—— 変異 1 本
       - 検査 TST-13 `plugins/web-ui/test/app-view.test.ts`
       - 検査 TST-70 `plugins/web-ui/test/app-view.test.ts` `an app with its own domain shows that address; without one it shows the /d/ path`
@@ -540,9 +542,10 @@
   - **REQ-26 アプリの箱を動かし続ける**（上流）
     - 面: `route:POST /v1/apps/:id/always-on`、`sweeper:fly-peer-termination`、`sweeper:var:idleSweeper`
     - PRM-16 止まった app のコンテナは再び起動され、使用中の host のポートは飛ばされる（AMATE）—— 変異 2 本、升 GRD-7
-      - 検査 TST-14 `test/docker-deploy-provider.test.ts`
       - 検査 TST-52 `test/docker-deploy-provider.test.ts` `a container left stopped by a host restart is reported missing`
       - 検査 TST-53 `test/docker-deploy-provider.test.ts` `a host port another container already holds is skipped`
+      - 検査 TST-4950 `test/operations-entrances.test.ts`
+      - 検査 TST-4951 `test/operations-entrances.test.ts` `PRM-16: a stopped app container is started again, and a taken host port is skipped`
     - PRM-340 使われていないアプリは、決めた時間を過ぎると止まった状態になり、アドレスも外れるが、箱を自分で眠らせて起こす提供元では動いている状態とアドレスを残し、いつも動かすと決めたアプリは止めず、その箱が無くなっていれば起こし直す（上流）—— 変異 6 本
       - 検査 TST-1424 `test/deploy-reap.test.ts` `unmanaged provider: an idle app is reaped (destroyed, stopped, endpoint cleared)`
       - 検査 TST-1425 `test/deploy-reap.test.ts` `managed provider: reap is a no-op — the platform sleeps/wakes it, endpoint stays valid`
@@ -1625,8 +1628,9 @@
     - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
     - 検査 TST-4872 `test/bot-and-inbox-entrances.test.ts` `PRM-1261: GET /v1/loops/:id/items/:itemId from the loop owner's agent in the owner's own DM answers the item with that id, and 404 to an item id that does not exist`
   - PRM-1487 AI が、ループの同じ項目に、AI の実行で行う同じ操作を同じ瞬間（同じミリ秒）に 2 回呼んでも、どちらも実行され、2 回目が 1 回目の繰り返しとして失敗しない（AMATE）—— 変異 1 本
-    - 検査 TST-339 `test/loop-fire.test.ts`
     - 検査 TST-3624 `test/loop-fire.test.ts` `a ship, an item action or a work turn counts only when the agent reports its result`
+    - 検査 TST-4950 `test/operations-entrances.test.ts`
+    - 検査 TST-4955 `test/operations-entrances.test.ts` `PRM-1487: an agent calling the same turn-carried action twice on one loop item in the same millisecond gets both runs carried out`
   - PRM-1843 本体は、動いているループの受け口を見回るとき、それぞれの持ち主がまだ使える人かを、その受け口の組織で確かめる。最初の見回りと、その後はおよそ 1 日に 1 度、届いて済んでから 30 日を過ぎた物を、どの組織の物も消す（上流）—— 変異 3 本
     - 検査 TST-4348 `test/tenant-background-crons.test.ts` `renews, processes and prunes each tenant's loop ingress under that tenant`
   - PRM-1844 動いているはずのループが、決めた時間より長く動いていないと分かり、ループの調子が前の見回りより悪くなったと見たとき、本体は、きっかけが死んでいるらしいという知らせを、そのループに決めた送り先へ、ループの組織のために送る。ただし、ループの持ち主がその送り先を見られるときだけ（上流）—— 変異 2 本
@@ -1974,7 +1978,8 @@
       - 検査 TST-1785 `test/slack-rate-limit-notice.test.ts` `no shared URL, unsafe setup URL, non429 and background requests stay quiet`
       - 検査 TST-1786 `test/slack-rate-limit-notice.test.ts` `automatic and tool reads share a cooldown after normalizing the requester, without suppressing other people`
       - 検査 TST-1787 `test/slack-rate-limit-notice.test.ts` `explicit read tools notify only for human Slack turns, using their original destination`
-      - 検査 TST-1873 `test/slack-rate-limit-notice.test.ts`
+      - 検査 TST-4950 `test/operations-entrances.test.ts`
+      - 検査 TST-4953 `test/operations-entrances.test.ts` `PRM-469: a Slack history rate limit in a person's turn tells that person, once a minute per channel, and only over an https setup URL`
   - **REQ-228 承認の札は、記録の要求者が押したときだけ回を再開する**（上流）
     - PRM-470 キャッシュされたカードが依頼者として名指すが保存された記録は名指さない人による Slack の承認カードのクリックは、回を送らず、コマンドを求めた人だけが承認または拒否できるという一時的な通知を得る。保存された記録の依頼者によるクリックは、保存された求めを承認済みで再生する回を 1 つ送り、保存された記録がなくなったカードのクリックは、回を送らず、承認の求めが期限切れと言うようにカードを書き換える（AMATE、retired）—— 変異 0 本
     - PRM-972 共有の会話で alice が求めた保留中の承認のカード id を渡した withdraw_approval の道具は、取り下げが bob として走るとき、[not found] no pending approval card <id> in this conversation; it may already be resolved. を返し、カードを保留のままにして監査イベントを書かず、alice として走るときは、[withdrawn] example_send — the card can no longer be approved. を返し、カードを取り除いて command_approval.withdraw イベントを 1 つ書く（AMATE）—— 変異 2 本
@@ -2506,10 +2511,11 @@
     - PRM-1021 portal-identity-gate の試験が requireSignedPortalIdentity: true を渡して立てる 2 つの server は、その試験が送る次の求めに、次のとおり答える。x-portal-identity の無い求めでは、principalId U2 と scopeId personal:U2 を本文に持つ POST /v1/sessions、GET /v1/connectors/oauth/google/start?principalId=U1、GET /v1/spend?principalId=U1、GET /v1/directory/channels?q=gen&principalId=U1、id a1 と principalId U1 を本文に持つ POST /v1/suggested-activities/dismiss、principalId U2 とその試験が personal:U2 に入れた事実の id を本文に持つ DELETE /v1/memory に、401 を返す。U1 の x-portal-identity を付けた求めでは、同じ本文の POST /v1/sessions と DELETE /v1/memory、GET /v1/connectors/oauth/google/start?principalId=U2、GET /v1/spend?principalId=U2、GET /v1/directory/channels?q=gen&principalId=U2、principalId の無い GET /v1/directory/channels?q=gen、id a1 と principalId U2 を本文に持つ POST /v1/suggested-activities/dismiss に、403 を返す。POST /v1/sessions への 401 と 403 の後、personal:U2 の範囲の会話の数は、その前と同じである。DELETE /v1/memory への 401 と 403 の後、U2 の x-portal-identity を付けた GET /v1/memory?principalId=U2 が返す事実は、text が Bob keeps a private fact の 1 件だけである。U2 の x-portal-identity を付けた同じ本文の POST /v1/sessions には 201 を返し、personal:U2 の範囲の会話の数は 1 つ増える。U1 の x-portal-identity を付けた GET /v1/connectors/oauth/google/start?principalId=U1 と GET /v1/spend?principalId=U1 には 401 も 403 も返さず、GET /v1/directory/channels?q=gen&principalId=U1 には、401 も、本文に portal identity does not match the requested actor を含む 403 も返さない。alice の署名された行為者のもとでの POST /v1/suggested-activities/dismiss の route は、principalId bob を名指す本文に 403 forbidden を返して何も却下せず、alice を名指す本文には 200 を返して alice のために s1 を却下する。personal-model-account の試験が requireSignedPortalIdentity: true を渡して立てる server は、alice@default-org の x-portal-identity を付け、principalId bob@default-org を本文で名指す、署名された POST /v1/user-model-auth/api-key、POST /v1/user-model-auth/disconnect、POST /v1/user-model-auth/chatgpt/poll、POST /v1/user-model-auth/claude/start、POST /v1/user-model-auth/claude/complete に、403 を返す（AMATE）—— 変異 22 本
       - 検査 TST-810 `test/portal-identity-gate.test.ts` `per-user reads bind their caller-named identity field to the portal actor`
       - 検査 TST-2293 `test/portal-identity-gate.test.ts` `deleting memory, starting a web conversation and starting an OAuth link bind their named principal to the portal actor`
-      - 検査 TST-2295 `test/portal-identity-gate.test.ts`
       - 検査 TST-2322 `test/personal-model-account.test.ts` `each personal AI connection route refuses a body naming someone other than the signed-in person`
       - 検査 TST-2406 `test/suggested-activities-route.test.ts` `a signed actor cannot dismiss another principal's suggestion`
       - 検査 TST-2602 `test/portal-identity-gate.test.ts` `binds the caller-named principalId of every person-scoped route to the portal actor`
+      - 検査 TST-4956 `test/named-person-entrances.test.ts`
+      - 検査 TST-4959 `test/named-person-entrances.test.ts` `PRM-1021: with a signed portal identity required, a request with none or naming another person is refused and changes nothing`
   - **REQ-350 画面からの書きはサインインした本人として動き、おすすめを消すのは本人の分だけ、送信済みのメールからの会話は本人の受信箱のループが on のときだけ開く**（上流）
     - PRM-848 送信済みの Outlook のメールについての info@example.co.jp の POST /v1/loops/inbox/sent-chat route は、personal:info@example.co.jp の inbox_loops が切れているあいだ 403 feature_disabled を返して受信箱のループを残さず、personal:info@example.co.jp の inbox_loops が入ると、同じ呼び出しは項目つきで 200 を返す（AMATE）—— 変異 5 本
       - 検査 TST-2404 `test/outlook-sent-chat.test.ts` `a chat on sent mail is refused while the person's inbox loops are off, and opens no inbox loop`
@@ -3025,7 +3031,8 @@
   - **REQ-167 監査の行は、書き込みに失敗しても黙って消えず、運用者が読むエラーログの audit の区分に出る**（AMATE）
     - PRM-1316 監査の行を書く Postgres に届かないとき、記録した監査の行 1 行について、エラーログに code audit_persist_failed の項が 1 つ残り、その項はその行の範囲を持つ（AMATE）—— 変異 3 本
       - 検査 TST-3390 `test/postgres-audit-log.test.ts` `pg audit log: a row that cannot be persisted lands in the error log instead of only the console`
-      - 検査 TST-3406 `test/postgres-audit-log.test.ts`
+      - 検査 TST-4950 `test/operations-entrances.test.ts`
+      - 検査 TST-4954 `test/operations-entrances.test.ts` `PRM-1316: an audit row the database cannot take leaves one error log entry coded audit_persist_failed under the row's scope`
   - **REQ-168 監査を書かない、状態を変える口は、減るだけの免除表に載り、表の行ごとに理由の節がある**（AMATE）
   - **REQ-169 状態を変える操作の監査の行は、作った人でなく操作した人を名指し、名指せないときはそのことを行に書く**（AMATE）
     - PRM-1318 internal:U1 が signalRun と withdrawRun で、DM の自分の回に差し込み（steer）と中断（abort）を送り、自分の待ち行列の別の回を引っ込めると、その 2 つの回の監査に run_steer・run_abort・run_withdraw の行がこの順に 1 行ずつ残り、どの行も internal:U1 を名指す（AMATE）—— 変異 4 本
@@ -5849,9 +5856,10 @@
 - 掛かる業務の節: REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）
   - **REQ-55 スキルの本文とファイルは、公開した（確かめて AI が使える状態にした）あとに書き換えられたまま AI に渡らない**（AMATE）
     - PRM-66 署名鍵を設定していると、内容が署名に合わなくなった公開済みのスキルは AI から差し止められて 1 度だけ報告され、管理者には一覧に残り、鍵のない配備はすべてのスキルを出し続ける（AMATE）—— 変異 5 本、升 GRD-9
-      - 検査 TST-345 `test/skills-visible.test.ts`
       - 検査 TST-346 `test/skills-visible.test.ts` `with a signing key configured, a published skill changed after signing is withheld from use and reported, but stays listed`
       - 検査 TST-347 `test/skills-visible.test.ts` `without a configured signing key the store keeps serving every published skill`
+      - 検査 TST-4950 `test/operations-entrances.test.ts`
+      - 検査 TST-4952 `test/operations-entrances.test.ts` `PRM-66: with a signing key, a rewritten published skill is withheld from the agent and reported once, stays listed for admins, and without a key every skill is served`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-138 AMATE の本体は、本番の設定に欠け・使い回し・壊れがあると、悪い設定を名指して、起動か読み込みを断る**（上流）
     - PRM-261 AI の求めの印（AI が AMATE に頼むときに付ける、話している人の名前の入った印）は、AMATE の本体だけが持つ秘密の値で確かめられ、入口（Slack や画面から来た求めを本体に渡す所）と分け合う秘密の値で作った印は断られ、本人の署名（画面が、サインインした人の名前に付けて AMATE の本体に送る署名）を求める設定のときと本番では、AI の求めの印の秘密の値と、本人の署名の秘密の値のどちらかが無いとき、どちらかが分け合う秘密の値と同じとき、2 つが同じときは、AMATE の本体は起動せず、本番では、分け合う秘密の値が無い本体は、外から切り離した台だと設定で明かしたときだけ起動する（上流）—— 変異 1 本、升 GRD-5・GRD-9
