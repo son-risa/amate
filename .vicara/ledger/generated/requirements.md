@@ -4136,7 +4136,8 @@
       - 検査 TST-1690 `test/admin-users.test.ts` `/v1/admin/directory: org_admin resolves a name or id to candidates; empty query → []; non-admin denied`
     - PRM-421 組織の管理者でない人は、POST /v1/admin/external-users で外部ユーザーを招くと 403 で断られ、組織の管理者の招待は、その外部ユーザーをその管理者が招いたものとして保存し、ユーザーとは別に一覧し、監査される（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1691 `test/admin-external-users.test.ts` `inviting an external user stores the record, lists it as active, audits, and reports the missing mailer`
-      - 検査 TST-1696 `test/admin-external-users.test.ts`
+      - 検査 TST-4769 `test/admin-refusal-entrances.test.ts`
+      - 検査 TST-4770 `test/admin-refusal-entrances.test.ts` `PRM-421: a person who is not an org admin is refused with 403 when inviting an external user, while an org admin's invitation is stored, listed apart and audited`
     - PRM-422 組織の管理者でない人は、POST /v1/admin/model-registry/lookup でモデルをその場で引くことも、POST /v1/admin/model-registry/:model/enable で組み込みのモデルを有効にすることも 403 で断られ、組織の管理者が有効にすると、モデルは足される前に提供元で確かめられる（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-1692 `test/admin-model-lookup.test.ts` `live lookup is admin-only and builtin enable verifies without a duplicate or changed default`
     - PRM-423 Slack の導入の処理は、組織の管理者でない人を、導入の状態を読むものも Slack の設定や導入を始めるものも 403 で断り、組織の管理者には設定のリンクを渡し、選んだ手順を始める（上流）—— 変異 2 本、升 GRD-1
@@ -4144,10 +4145,12 @@
       - 検査 TST-1694 `test/slack-setup-route.test.ts` `explicit browser start selects setup or installation and rejects arbitrary steps`
     - PRM-592 PUT /v1/admin/model-registry/:model は、組織の管理者でない x-admin-actor bob@default-org に 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1979 `test/model-overlay.test.ts` `live admin lifecycle is authorized, audited, immediately selectable and removed on delete`
-      - 検査 TST-2014 `test/model-overlay.test.ts`
+      - 検査 TST-4769 `test/admin-refusal-entrances.test.ts`
+      - 検査 TST-4771 `test/admin-refusal-entrances.test.ts` `PRM-592: PUT /v1/admin/model-registry/:model answers 403 to x-admin-actor bob@default-org, who is not an org admin`
     - PRM-593 DELETE /v1/admin/model-registry/:model は、組織の管理者でない x-admin-actor bob@default-org に 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1979 `test/model-overlay.test.ts` `live admin lifecycle is authorized, audited, immediately selectable and removed on delete`
-      - 検査 TST-2014 `test/model-overlay.test.ts`
+      - 検査 TST-4769 `test/admin-refusal-entrances.test.ts`
+      - 検査 TST-4772 `test/admin-refusal-entrances.test.ts` `PRM-593: DELETE /v1/admin/model-registry/:model answers 403 to x-admin-actor bob@default-org, who is not an org admin`
     - PRM-594 提供元 anthropic と verify true の POST /v1/admin/model-registry/claude-opus-4-6/enable は、組織の管理者でない x-admin-actor bob@default-org に 403 を返す（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1692 `test/admin-model-lookup.test.ts` `live lookup is admin-only and builtin enable verifies without a duplicate or changed default`
     - PRM-595 PUT /v1/admin/scopes/:scope/:resource は、org:default-org のブランドの強調色と、その cron・subagent・fallback の実行時（admin-resources）、その基本モデル claude-opus-4-8 とブラウザ操作のステップ上限 120（admin-observability）について、x-admin-actor nobody@default-org に 403 を返す（上流）—— 変異 2 本、升 GRD-1
@@ -4156,18 +4159,22 @@
       - 検査 TST-1982 `test/admin-observability.test.ts` `admin governance: base model round-trips per-scope, validates ids`
       - 検査 TST-1983 `test/admin-observability.test.ts` `admin governance: browse-max-steps round-trips, validates, and is org-scoped`
     - PRM-596 a@corp.example への POST /v1/admin/users/invite は、組織の管理者でない x-admin-actor user-uma@default-org に 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
-      - 検査 TST-1696 `test/admin-external-users.test.ts`
       - 検査 TST-1985 `test/admin-external-users.test.ts` `teammate invitations validate expiry, require admin, and do not demote existing admins`
+      - 検査 TST-4769 `test/admin-refusal-entrances.test.ts`
+      - 検査 TST-4773 `test/admin-refusal-entrances.test.ts` `PRM-596: POST /v1/admin/users/invite for a@corp.example answers 403 to x-admin-actor user-uma@default-org, who is not an org admin`
     - PRM-900 apply true つきの POST /v1/admin/users/U1/offboard は、管理者の付与を持たない x-admin-actor user-uma@default-org に 403 を返し、U1 は internal のままである。apply true つきの POST /v1/admin/users/admin-alice/offboard は、x-admin-actor admin-alice@default-org に 400 を返し、admin-alice は internal のままである（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-2500 `test/admin-offboard.test.ts` `offboarding refuses non-admins, the admin themselves, and unknown body fields`
-      - 検査 TST-2501 `test/admin-offboard.test.ts`
+      - 検査 TST-4769 `test/admin-refusal-entrances.test.ts`
+      - 検査 TST-4774 `test/admin-refusal-entrances.test.ts` `PRM-900: offboard of U1 with apply true answers 403 to user-uma and U1 stays internal; admin-alice offboarding admin-alice answers 400 and admin-alice stays internal`
     - PRM-901 本文のない POST /v1/admin/users/U1/reactivate は、管理者の付与を持たない x-admin-actor user-uma@default-org に 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2500 `test/admin-offboard.test.ts` `offboarding refuses non-admins, the admin themselves, and unknown body fields`
-      - 検査 TST-2501 `test/admin-offboard.test.ts`
+      - 検査 TST-4769 `test/admin-refusal-entrances.test.ts`
+      - 検査 TST-4775 `test/admin-refusal-entrances.test.ts` `PRM-901: POST /v1/admin/users/U1/reactivate with no body answers 403 to x-admin-actor user-uma@default-org, who holds no admin grant`
     - PRM-930 8 つの /v1/admin/memory-registry route（registry の読み取り、brain の読み取り・put・削除、binding の読み取り・put・削除、member-brains の put）は、管理者の付与を持たない x-admin-actor U-nobody@default-org に、personal:U1、brain.acme.example、qm-personal のどれも名指さずに 403 を返し、registry の記録は元のままである（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-2525 `test/memory-registry-pg.test.ts` `org-admin routes: admins only, secrets write-only, env providers read-only, audited`
       - 検査 TST-2526 `test/memory-registry-pg.test.ts` `a member without an admin grant reaches no registry route and changes nothing`
-      - 検査 TST-2529 `test/memory-registry-pg.test.ts`
+      - 検査 TST-4769 `test/admin-refusal-entrances.test.ts`
+      - 検査 TST-4776 `test/admin-refusal-entrances.test.ts` `PRM-930: the 8 /v1/admin/memory-registry routes answer 403 to x-admin-actor U-nobody@default-org, naming none of personal:U1, brain.acme.example or qm-personal, and the registry record stays as it was`
     - PRM-931 admin-alice のブラウザの cookie が admin-bob になりすましている状態を通して、8 つの memory registry の管理ページはそれぞれ、その /api の道でも /v1 の道でも 403 Unavailable while impersonating. を返し、admin-alice 自身の cookie から https://evil.example で行うそれぞれの書き込みは 403 cross-origin request refused を返す（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-2530 `test/admin-browser.test.ts` `every admin page refuses an impersonating admin, even when the target is an admin, and foreign-origin writes`
       - 検査 TST-2531 `test/admin-browser.test.ts`
@@ -4201,7 +4208,8 @@
       - 検査 TST-3083 `plugins/web-ui/test/permissions.test.ts` `loops view requires the loops permission`
     - PRM-1158 admin-alice が org_admin を持つあいだ、POST /v1/admin/slack-installation/create は、owner の役を持つ owner-pat に 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-3152 `test/admin-owner-role.test.ts` `owner whoami, org management, private-read denial, and privilege-escalation refusal`
-      - 検査 TST-3153 `test/admin-owner-role.test.ts`
+      - 検査 TST-4769 `test/admin-refusal-entrances.test.ts`
+      - 検査 TST-4777 `test/admin-refusal-entrances.test.ts` `PRM-1158: while admin-alice holds org_admin, POST /v1/admin/slack-installation/create answers 403 to owner-pat, who holds the owner role`
     - PRM-1395 GET・PUT・DELETE /v1/admin/slack-config-token は、組織の管理者でないサインイン済みの人に 403 を返す。管理者には、access token の PUT に 200 を返し、その後の GET は token を見せずに設定済みと答え、DELETE の後の GET は未設定と答える（AMATE）—— 変異 6 本、升 GRD-1
       - 検査 TST-3485 `test/web-route-answers.test.ts` `the workspace Slack token is shown, saved and removed only by an org admin`
       - 検査 TST-3534 `test/web-route-answers.test.ts`
