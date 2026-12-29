@@ -9795,7 +9795,7 @@
   "TST-2515": {
     "file": "test/web-turn-browser.test.ts",
     "runner": "core:web-turn-browser",
-    "promises": ["PRM-907", "PRM-909", "PRM-910"]
+    "promises": ["PRM-907"]
   },
   "TST-2516": {
     "file": "test/web-uploads.test.ts",
@@ -11983,19 +11983,12 @@
   "TST-3149": {
     "file": "test/slack-managed-relay.test.ts",
     "name": "installs into the tenant the relay names and records the workspace there",
-    "runner": "core:slack-managed-relay",
     "promises": ["PRM-1156"]
   },
   "TST-3150": {
     "file": "test/slack-managed-relay.test.ts",
     "name": "removes a relayed installation only for uninstalls newer than it",
-    "runner": "core:slack-managed-relay",
     "promises": ["PRM-1157"]
-  },
-  "TST-3151": {
-    "file": "test/slack-managed-relay.test.ts",
-    "runner": "core:slack-managed-relay",
-    "promises": ["PRM-1156", "PRM-1157"]
   },
   "TST-3152": {
     "file": "test/admin-owner-role.test.ts",
@@ -12579,7 +12572,7 @@
   "TST-3419": {
     "file": "test/teams-surface.test.ts",
     "runner": "core:teams-surface",
-    "promises": ["PRM-1340", "PRM-1341"]
+    "promises": ["PRM-1341"]
   },
   "TST-3420": {
     "file": "test/ando-surface.test.ts",
@@ -12590,7 +12583,7 @@
   "TST-3421": {
     "file": "test/ando-surface.test.ts",
     "runner": "core:ando-surface",
-    "promises": ["PRM-1342", "PRM-1343"]
+    "promises": ["PRM-1343"]
   },
   "TST-3422": {
     "file": "test/discord-integration.test.ts",
@@ -20359,5 +20352,45 @@
     "name": "PRM-1217: On a deployment with an OpenAI key, GET /v1/web/voice answers a signed-in person who chose no voice (bob) enabled true, model gpt-live-1, voice marin, the offered voices in voices and the voice prompt texts in prompts, with cache-control no-store",
     "runner": "core:voice-entrances",
     "promises": ["PRM-1217"]
+  },
+  "TST-4849": {
+    "file": "test/turn-and-relay-entrances.test.ts",
+    "promises": ["PRM-909", "PRM-910", "PRM-1156", "PRM-1157", "PRM-1340", "PRM-1342"]
+  },
+  "TST-4850": {
+    "file": "test/turn-and-relay-entrances.test.ts",
+    "name": "PRM-909: the server writes who sent a browser turn and where it goes, whatever the body claims",
+    "runner": "core:turn-and-relay-entrances",
+    "promises": ["PRM-909"]
+  },
+  "TST-4851": {
+    "file": "test/turn-and-relay-entrances.test.ts",
+    "name": "PRM-910: a steer to the inbox conversation is refused while the inbox_loops flag is off",
+    "runner": "core:turn-and-relay-entrances",
+    "promises": ["PRM-910"]
+  },
+  "TST-4852": {
+    "file": "test/turn-and-relay-entrances.test.ts",
+    "name": "PRM-1156: a relayed Slack installation is taken only with a relay or bridge token and lands in the named tenant",
+    "runner": "core:turn-and-relay-entrances",
+    "promises": ["PRM-1156"]
+  },
+  "TST-4853": {
+    "file": "test/turn-and-relay-entrances.test.ts",
+    "name": "PRM-1157: a relayed Slack uninstall removes only an installation older than it, in that tenant",
+    "runner": "core:turn-and-relay-entrances",
+    "promises": ["PRM-1157"]
+  },
+  "TST-4854": {
+    "file": "test/turn-and-relay-entrances.test.ts",
+    "name": "PRM-1340: a Teams activity for another bot or an unbound Microsoft tenant never reaches the agent",
+    "runner": "core:turn-and-relay-entrances",
+    "promises": ["PRM-1340"]
+  },
+  "TST-4855": {
+    "file": "test/turn-and-relay-entrances.test.ts",
+    "name": "PRM-1342: an Ando delivery with another key or for an unbound workspace never reaches the agent",
+    "runner": "core:turn-and-relay-entrances",
+    "promises": ["PRM-1342"]
   }
 }

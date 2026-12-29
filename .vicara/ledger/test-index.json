@@ -4037,5 +4037,10 @@
     "requirements": ["REQ-42"],
     "kind": "A",
     "own": true
+  },
+  "test/turn-and-relay-entrances.test.ts": {
+    "requirements": ["REQ-82", "REQ-110", "REQ-405", "REQ-421", "REQ-422"],
+    "kind": "A",
+    "own": true
   }
 }
