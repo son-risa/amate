@@ -28093,15 +28093,15 @@
   },
   {
     "id": "ando-bridge-passed",
-    "file": "src/surfaces/ando/inbound.ts",
-    "find": "    const { conversation, members: listed } = await deps.client.readers(conversationId);",
-    "replace": "    const { conversation, members: read } = await deps.client.readers(conversationId);\n    const listed = read ?? [];",
+    "file": "src/surfaces/ando/client.ts",
+    "find": "      if (found.is_bridge) return { conversation: found, members: null };\n",
+    "replace": "",
     "expect_red": ["TST-4928"],
     "runner": "core:outside-people-entrances",
     "promise": "PRM-1343",
-    "aim": "pass on a chat shared with another organization",
-    "why": "a message from a chat bridged to another organization reaches the agent with no roster to judge who is outside",
-    "by": "hand, 2026-12-19"
+    "aim": "read a chat shared with another organization as one of the organization's own",
+    "why": "a message from a chat bridged to another organization reaches the agent as if everyone in it were in this workspace",
+    "by": "hand, 2026-12-29"
   },
   {
     "id": "ando-guest-member",
