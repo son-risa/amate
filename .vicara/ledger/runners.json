@@ -4614,37 +4614,6 @@
     }
   },
   {
-    "name": "core:mcp-admin",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/mcp-admin.test.ts"],
-    "timeout_s": 300,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "whole_s": 7.59,
-    "slice": {
-      "cmd": [
-        "node",
-        "-e",
-        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
-        "--",
-        "{{name}}"
-      ],
-      "run": [
-        "bash",
-        "-c",
-        "p=$(cat .ratchet-slice-pattern) && NODE_OPTIONS=\"$NODE_OPTIONS --test-name-pattern=\\\"$p\\\"\" exec 'node' 'scripts/run-pg-tests.mjs' '--jobs' '1' 'test/mcp-admin.test.ts'"
-      ],
-      "files": [".ratchet-slice-pattern"]
-    }
-  },
-  {
     "name": "core:secret-drop",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/secret-drop.test.ts"],
     "timeout_s": 300,
@@ -4659,22 +4628,6 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "whole_s": 6.29
-  },
-  {
-    "name": "core:personal-runtime-picker",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/personal-runtime-picker.test.ts"],
-    "timeout_s": 300,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "whole_s": 5.96
   },
   {
     "name": "core:personas",
@@ -11462,6 +11415,22 @@
   {
     "name": "core:admin-unlock-read-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/admin-unlock-read-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:share-pin-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/share-pin-entrances.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",

@@ -4017,5 +4017,10 @@
     "requirements": ["REQ-53", "REQ-151"],
     "kind": "A",
     "own": true
+  },
+  "test/share-pin-entrances.test.ts": {
+    "requirements": ["REQ-78", "REQ-110", "REQ-295", "REQ-296", "REQ-330", "REQ-349", "REQ-390", "REQ-396"],
+    "kind": "A",
+    "own": true
   }
 }

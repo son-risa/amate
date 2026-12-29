@@ -9434,7 +9434,6 @@
   "TST-2145": {
     "file": "test/mcp-admin.test.ts",
     "name": "a non-admin can neither list nor remove registered MCP servers, and the server stays registered",
-    "runner": "core:mcp-admin",
     "promises": ["PRM-665", "PRM-666"]
   },
   "TST-2146": {
@@ -9454,16 +9453,6 @@
     "name": "a non-admin cannot remove the Slack installation, and it stays installed",
     "runner": "core:connector-byo-route",
     "promises": ["PRM-669"]
-  },
-  "TST-2149": {
-    "file": "test/mcp-admin.test.ts",
-    "runner": "core:mcp-admin",
-    "promises": ["PRM-665", "PRM-666"]
-  },
-  "TST-2150": {
-    "file": "test/admin-resources.test.ts",
-    "runner": "core:admin-resources",
-    "promises": ["PRM-667", "PRM-668"]
   },
   "TST-2151": {
     "file": "test/connector-byo-route.test.ts",
@@ -9509,7 +9498,6 @@
   "TST-2258": {
     "file": "test/personal-runtime-picker.test.ts",
     "name": "the channel header pin answers only for the caller's own scope or one they belong to, and a refused change keeps the pin",
-    "runner": "core:personal-runtime-picker",
     "promises": ["PRM-1027"]
   },
   "TST-2259": {
@@ -9546,11 +9534,6 @@
     "runner": "core:secret-drop",
     "promises": ["PRM-744", "PRM-745"]
   },
-  "TST-2265": {
-    "file": "test/personal-runtime-picker.test.ts",
-    "runner": "core:personal-runtime-picker",
-    "promises": ["PRM-1027"]
-  },
   "TST-2266": {
     "file": "test/files-http.test.ts",
     "runner": "core:files-http",
@@ -9586,7 +9569,7 @@
   "TST-2295": {
     "file": "test/portal-identity-gate.test.ts",
     "runner": "core:portal-identity-gate",
-    "promises": ["PRM-1021", "PRM-1199"]
+    "promises": ["PRM-1021"]
   },
   "TST-2322": {
     "file": "test/personal-model-account.test.ts",
@@ -9627,18 +9610,7 @@
   "TST-2329": {
     "file": "test/personas.test.ts",
     "runner": "core:personas",
-    "promises": [
-      "PRM-920",
-      "PRM-922",
-      "PRM-962",
-      "PRM-967",
-      "PRM-968",
-      "PRM-1023",
-      "PRM-1150",
-      "PRM-1151",
-      "PRM-1267",
-      "PRM-1480"
-    ]
+    "promises": ["PRM-920", "PRM-922", "PRM-962", "PRM-967", "PRM-968", "PRM-1023", "PRM-1150", "PRM-1151", "PRM-1480"]
   },
   "TST-2331": {
     "file": "test/browser-relay-moves.test.ts",
@@ -9742,7 +9714,7 @@
   },
   "TST-2413": {
     "file": "test/swarm-api.test.ts",
-    "promises": ["PRM-852", "PRM-853"]
+    "promises": ["PRM-852"]
   },
   "TST-2500": {
     "file": "test/admin-offboard.test.ts",
@@ -11931,11 +11903,6 @@
     "runner": "core:shared-chat",
     "promises": ["PRM-1192", "PRM-1193", "PRM-1268", "PRM-1269", "PRM-1270"]
   },
-  "TST-3208": {
-    "file": "test/session-sharing.test.ts",
-    "runner": "core:session-sharing",
-    "promises": ["PRM-1194", "PRM-1195"]
-  },
   "TST-3209": {
     "file": "test/agent-conversations-route.test.ts",
     "name": "deletes an own conversation and its subagents for good once the person signs off",
@@ -12164,7 +12131,7 @@
   "TST-3295": {
     "file": "test/scope-pins.test.ts",
     "runner": "core:scope-pins",
-    "promises": ["PRM-1254", "PRM-1255", "PRM-1256"]
+    "promises": ["PRM-1255"]
   },
   "TST-3297": {
     "file": "test/seeded-calendar-search.test.ts",
@@ -20122,5 +20089,94 @@
     "name": "PRM-1201: GET /v1/soul answers 200 with the scope's SOUL to its owner and its members, and the org scope to a teammate",
     "runner": "core:admin-unlock-read-entrances",
     "promises": ["PRM-1201"]
+  },
+  "TST-4804": {
+    "file": "test/share-pin-entrances.test.ts",
+    "promises": [
+      "PRM-665",
+      "PRM-666",
+      "PRM-667",
+      "PRM-668",
+      "PRM-853",
+      "PRM-1027",
+      "PRM-1194",
+      "PRM-1195",
+      "PRM-1199",
+      "PRM-1254",
+      "PRM-1256",
+      "PRM-1267"
+    ]
+  },
+  "TST-4805": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-665: GET /v1/admin/mcp-servers while the MCP server crm is registered answers 403 to x-admin-actor nobody@default-org, who is not an org admin",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-665"]
+  },
+  "TST-4806": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-666: DELETE /v1/admin/mcp-servers/crm for the registered MCP server crm answers 403 to x-admin-actor nobody@default-org, who is not an org admin, and crm is still the one registered MCP server",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-666"]
+  },
+  "TST-4807": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-667: GET /v1/admin/resources answers 403 to x-admin-actor nobody@default-org, who is not an org admin",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-667"]
+  },
+  "TST-4808": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-668: GET /v1/admin/security/flags answers 403 to x-admin-actor nobody@default-org, who is not an org admin",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-668"]
+  },
+  "TST-4809": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-853: GET /v1/swarm answers 403 session-bound authentication required to a source-signed call without a capability, with or without alice's portal identity",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-853"]
+  },
+  "TST-4810": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-1027: GET /v1/channel-header-pin answers 200 to U1 for personal:U1 and for group:room, which U1 belongs to, and answers 403 to U2 for personal:U1 and for group:room, which U2 does not belong to, and to U1 for org:default-org; PUT /v1/channel-header-pin answers 403 to U2 for personal:U1 and for group:room, and leaves both scopes without a pin setting of their own",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-1027"]
+  },
+  "TST-4811": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-1194: While the person who made the share can still see the conversation, GET /v1/shared-sessions/:token answers 200 with Cache-Control no-store to an internal share's token with the viewer bob given and no portal identity; it answers 403 to a blank viewer and to bob once deactivated, and 404 to an external share's token",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-1194"]
+  },
+  "TST-4812": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-1195: GET /v1/public-shares/:token answers 200 with no viewer to an external share's token and 404 to an internal share's token; once the person who made the share can no longer see the conversation, it answers 404 to the external share too",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-1195"]
+  },
+  "TST-4813": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-1199: On a deployment that requires a signed portal identity, GET /v1/suggested-activities answers 401 to a request without one",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-1199"]
+  },
+  "TST-4814": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-1254: PUT /v1/scope-pins/:id answers 200 to a bot's owner pinning their own chat to the bot's scope, and 403 to a person who has only read access to the bot",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-1254"]
+  },
+  "TST-4815": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-1256: GET /v1/scope-pins answers 404 to a person with no access to a bot's scope; to a person with only read access to the bot it answers canPin false and leaves out the chat pinned there that the person is not in",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-1256"]
+  },
+  "TST-4816": {
+    "file": "test/share-pin-entrances.test.ts",
+    "name": "PRM-1267: With team_scopes on for the org and team Ops (id ops) given bob, nols and former, former then deactivated (as in the test), GET /v1/directory/teams answers alice 200 with Ops as id ops, scopeId team:ops, name Ops and memberCount 3; with member=1 it answers alice, who is not in Ops, no teams, and answers bob Ops",
+    "runner": "core:share-pin-entrances",
+    "promises": ["PRM-1267"]
   }
 }
