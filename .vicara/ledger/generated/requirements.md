@@ -1110,7 +1110,8 @@
   - **REQ-192 AI が書いて画面に出す名前と目的の文は、読む人の言語で書き、読む人が何人もいれば会話の大半の言語で書く**（AMATE）
     - PRM-1010 DEFAULT_LANGUAGE が ja のとき、持ち主の既存の管理された suggested-activities の cron の task は、持ち主が次に新しいチャットを開くときに、「Write every title and prompt in Japanese.」の行が足され、持ち主が書き換えた task は書かれたままである（AMATE）—— 変異 1 本
       - 検査 TST-2687 `test/suggested-activities.test.ts` `the deployment language reaches the task of an existing managed cron`
-      - 検査 TST-2688 `test/suggested-activities.test.ts`
+      - 検査 TST-4936 `test/chat-and-todo-entrances.test.ts`
+      - 検査 TST-4938 `test/chat-and-todo-entrances.test.ts` `PRM-1010: with DEFAULT_LANGUAGE ja, a new chat adds the Japanese line to the owner's managed cron and leaves a rewritten task as written`
     - PRM-1120 DEFAULT_LANGUAGE が ja のとき、受信箱の予定の発火が判定の模型に渡す指示は「Write reason in Japanese.」の行で終わる。DEFAULT_LANGUAGE が無いときは、その行は渡らない（AMATE）—— 変異 2 本
       - 検査 TST-3110 `test/departed-owner-automation.test.ts` `the deployment language reaches the instructions a scheduled inbox fire gives the verdict model`
       - 検査 TST-3111 `test/departed-owner-automation.test.ts`
@@ -1255,7 +1256,8 @@
     - 面: `tool:edit_source_message`
     - PRM-1266 その横の会話から返事を 2 回直すと ok true を返し、その後、返事のいまの版は両方の直しを映し（Ship on Monday. Tell the team Monday.）、横の会話の引用は直しに合わせて Ship on Monday に移り、モデルに渡す履歴には、横の会話を名指す message-edited の書き添えとして直しが載る（AMATE）—— 変異 3 本
       - 検査 TST-3309 `test/side-chat-edit.test.ts` `a side chat edits its anchored reply in place, and every reader sees the current text`
-      - 検査 TST-3310 `test/side-chat-edit.test.ts`
+      - 検査 TST-4936 `test/chat-and-todo-entrances.test.ts`
+      - 検査 TST-4940 `test/chat-and-todo-entrances.test.ts` `PRM-1266: two edits of the reply from its side chat answer ok, and the reply, the quote and the replayed history show them`
   - **REQ-398 声で話す（Web と desktop の音声入力と、声で AI と話す）**（上流）
     - 面: `route:GET /v1/web/dictation`、`route:POST /v1/web/dictation`、`route:GET /v1/web/voice`、`route:PUT /v1/web/voice`、`route:POST /v1/web/voice/sessions`、`route:POST /v1/web/voice/control`
     - PRM-1364 POST /api/voice/control は、旗 web_voice の無い人と、代理で入っている管理者には 404 を、別の origin からの頼みには 403 を返す。つながると 201 と OpenAI の答えを返し、ブラウザが送った briefing は OpenAI に渡さない。OpenAI が断ると 502 の `voice_rejected` を返し、記録には OpenAI の request id と失敗の code を残し、失敗の文は残さない。（上流）—— 変異 9 本
@@ -1409,8 +1411,9 @@
   - **REQ-186 作業場の箱に実行の身元（回の id・頼んだ人・範囲）を渡し、別の範囲の箱には渡さない**（AMATE）
     - PRM-1328 U1 の既定の作業場が範囲の箱のとき、U1 の DM の回で使い捨ての箱（scratch）で走らせた printenv QM_SCOPE は、範囲の箱で走らせたものと同じ値を返し、使い捨ての箱の printenv QM_ACTOR は値を返す（AMATE）—— 変異 2 本
       - 検査 TST-3402 `test/execute-scratch.test.ts` `the scratch box carries the run's identity, like the scoped box`
-      - 検査 TST-3409 `test/execute-scratch.test.ts`
       - 検査 TST-3758 `deploy/layers/amate/test/sandbox-turn-additions.test.ts` `the sandbox turn still carries what this fork added to it`
+      - 検査 TST-4943 `test/room-and-computer-entrances.test.ts`
+      - 検査 TST-4949 `test/room-and-computer-entrances.test.ts` `PRM-1328: the scratch box in a DM turn names the same scope as the scoped box, and names who the run acts for`
     - PRM-1329 execute は、回に無い資格の handle を頼むと not available の、同じ env の鍵に違う値を持つ 2 つの資格を頼むと conflicting environment key の、QM_ACTOR を決める資格を頼むと cannot set the run identity のエラーで止まる（AMATE）—— 変異 3 本
       - 検査 TST-3403 `test/execute-scratch.test.ts` `execute rejects unavailable and conflicting credential requests`
       - 検査 TST-3409 `test/execute-scratch.test.ts`
@@ -1458,7 +1461,8 @@
   - **REQ-331 ファイルの持ち込みは、持ち込む人が使える範囲にだけ置け、断られた持ち込みはファイルを残さない**（上流）
     - PRM-748 uploadFileForViewer は、U3 がいないチャンネル C1 と personal:U1 への U3 に null を返し、その後 U3 はファイルを持たない（AMATE）—— 変異 2 本
       - 検査 TST-2259 `test/files-http.test.ts` `uploadFileForViewer refuses a context the uploader cannot use and stores nothing`
-      - 検査 TST-2266 `test/files-http.test.ts`
+      - 検査 TST-4943 `test/room-and-computer-entrances.test.ts`
+      - 検査 TST-4947 `test/room-and-computer-entrances.test.ts` `PRM-748: uploading into a channel the person is not in, or into another person's scope, is refused and they own no file`
     - PRM-985 GET /v1/files/upload-client は、無効にされた人の署名されたポータルの身元に 401 actor_required を、アップロードを始めていない bob にアップロードのクライアントの script つきで 200 を返す（AMATE）—— 変異 1 本
       - 検査 TST-2637 `test/person-route-refusals.test.ts` `the upload client is handed to any signed-in person and refused to a person no longer active`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
@@ -1633,8 +1637,9 @@
   - **REQ-40 受信箱の同期は、前回のあとに新着が無ければ AI を起こさない**（AMATE）
     - PRM-65 受信箱の同期がエージェントを起こすのは、最初の同期か 6 時間たった同期、開いた項目、最後の良い同期以降の Slack の知らせ、失敗した確認のときだけである（AMATE、retired）—— 変異 0 本
     - PRM-349 良い受信箱の同期だけが、最後の良い同期の印を動かす（AMATE）—— 変異 2 本、升 GRD-7
-      - 検査 TST-339 `test/loop-fire.test.ts`
       - 検査 TST-2092 `test/loop-fire.test.ts` `the scan watermark moves only on a clean discovery fire, untouched by failures or item-only fires`
+      - 検査 TST-4943 `test/room-and-computer-entrances.test.ts`
+      - 検査 TST-4945 `test/room-and-computer-entrances.test.ts` `PRM-349: only a good inbox sync moves the mark of its last good sync`
   - **REQ-86 受信箱のカードは、待っている話への本人の新しい返事でだけ閉じ、古い返事や別の会話や読めなかった元では閉じない**（上流）
     - PRM-143 関係の無い会話や、他の元で起きたことは、カードの出来事として積まない（上流）—— 変異 1 本
       - 検査 TST-573 `test/inbox-realtime.test.ts` `events in unrelated conversations or other sources queue nothing`
@@ -1682,7 +1687,8 @@
     - 面: `route:GET /v1/todos`、`route:POST /v1/todos/:id`
     - PRM-1106 人の To-dos の一覧は、その人が済み・見送りにしたものを出さず、その人の最新の一覧に無い id や、自分の To-dos を持たない人の閉じる求めは false を返して何も変えない（AMATE）—— 変異 2 本
       - 検査 TST-3094 `test/todos.test.ts` `done and dismissed to-dos stay hidden and reach the next run's task, only for their owner`
-      - 検査 TST-3095 `test/todos.test.ts`
+      - 検査 TST-4936 `test/chat-and-todo-entrances.test.ts`
+      - 検査 TST-4939 `test/chat-and-todo-entrances.test.ts` `PRM-1106: To-dos leave out what the person marked done or dismissed, and closing an id that is not theirs to close changes nothing`
   - **REQ-401 受信箱の同期の間隔は、丸めずに定期実行の決まりで確かめ、決まりに合わない間隔を断る**（上流）
     - PRM-1110 受信箱の同期の定期実行が既にある人が、間隔 everyMs に 30 秒（30000）を渡して POST /v1/loops/inbox/sync-cron を求めると、400 で断られる（AMATE）—— 変異 1 本
       - 検査 TST-3100 `test/loop-item-routes.test.ts` `sync-cron is created once, refreshes stale task text, and disables on request`
@@ -1896,7 +1902,8 @@
     - 面: `sweeper:passive-channel-memory`
     - PRM-1262 名簿が Slack のチャンネル C_ENG・Slack のグループ G_OPS・Generic Chat のグループ 1 つを、それぞれ社内の人 Maya と Sam の部屋として覆う配備（試験の配備）で、受け身の取り込みの見回りは、1 回で、各部屋の投稿からモデルが抜いた事柄をその部屋のノート（チャンネル C_ENG、グループ G_OPS、Generic Chat のグループの範囲）に書き、読んだ投稿を取り込み済みにして、2 回目の見回りではモデルに何も聞かない（AMATE）—— 変異 3 本
       - 検査 TST-3303 `test/passive-channel-memory.test.ts` `passive capture extracts verified Slack channels, Slack groups, and Generic Chat groups strictly into each room`
-      - 検査 TST-3304 `test/passive-channel-memory.test.ts`
+      - 検査 TST-4943 `test/room-and-computer-entrances.test.ts`
+      - 検査 TST-4948 `test/room-and-computer-entrances.test.ts` `PRM-1262: one tick of passive channel capture writes each room's facts into that room's notebook, and a second tick asks the model nothing more`
 - **REQ-49 Slack で使う**（上流）
   - 区分: `src/delivery`、`src/reach`、`src/slack`、`src/surface-cache`、`src/surfaces`
   - 面: `admin-view:ackemoji`、`admin-view:judgments`、`admin-view:slack-settings`、`dependency:@slack/bolt`、`dependency:@slack/socket-mode`、`dependency:@slack/web-api`、`dependency:emoji-datasource`、`identity-header:x-slack-request-timestamp`、`identity-header:x-slack-signature`、`outbound-host:api.slack.com`、`outbound-host:slack.com`、`route:DELETE /v1/admin/slack-installation`、`route:GET /v1/admin/ack-emoji-picks`、`route:GET /v1/admin/ambient-judgments`、`route:GET /v1/admin/slack-emoji`、`route:GET /v1/admin/slack-installation`、`route:GET /v1/admin/slack-mirror`、`route:GET /v1/admin/slack-mirror/messages`、`route:POST /slack/events`、`route:POST /v1/admin/slack-installation/start`、`route:POST /v1/deliveries/:id/ack`、`route:POST /v1/deliveries/ack-by-key`、`route:POST /v1/slack/managed/events`、`route:PUT /v1/admin/slack-installation`、`sweeper:slack envelope replay`、`sweeper:slack session status`、`tool-action:slack.delete`、`tool-action:slack.edit`、`tool-action:slack.post`、`tool-action:slack.reach`、`tool-action:slack.react`、`tool-action:slack.read_thread`、`tool-action:slack.search`、`tool-action:slack.whats_new`、`tool:slack`
@@ -3022,8 +3029,9 @@
   - **REQ-168 監査を書かない、状態を変える口は、減るだけの免除表に載り、表の行ごとに理由の節がある**（AMATE）
   - **REQ-169 状態を変える操作の監査の行は、作った人でなく操作した人を名指し、名指せないときはそのことを行に書く**（AMATE）
     - PRM-1318 internal:U1 が signalRun と withdrawRun で、DM の自分の回に差し込み（steer）と中断（abort）を送り、自分の待ち行列の別の回を引っ込めると、その 2 つの回の監査に run_steer・run_abort・run_withdraw の行がこの順に 1 行ずつ残り、どの行も internal:U1 を名指す（AMATE）—— 変異 4 本
-      - 検査 TST-1922 `test/run-signal-route.test.ts`
       - 検査 TST-3392 `test/run-signal-route.test.ts` `aborting, steering and withdrawing a run each leave an audit row naming who did it`
+      - 検査 TST-4936 `test/chat-and-todo-entrances.test.ts`
+      - 検査 TST-4941 `test/chat-and-todo-entrances.test.ts` `PRM-1318: steering and aborting one's own run and withdrawing a queued one leave run_steer, run_abort and run_withdraw rows naming the person`
   - **REQ-170 スキルを作業場に敷いたことと使ったことを監査に残し、usage-log の形で書き出せる**（AMATE）
     - PRM-1319 1 つの回の中で、ファイルを 1 つ持つスキル alpha を SKILL.md・SKILL.md・s.py の順に使うと、skills.use の監査の行は alpha の 1 行だけで、その行は via exec と、最初に使ったファイル SKILL.md を持つ（AMATE）—— 変異 3 本
       - 検査 TST-3393 `test/skills-use-audit.test.ts` `using a skill leaves one audit row per (skill, path), and names the file it reached for`
@@ -3034,7 +3042,8 @@
   - **REQ-171 MCP の道具の呼び出しは、起こした範囲と回の id つきで監査に残る**（AMATE）
     - PRM-485 呼び出し元の文脈つきの MCP の道具の呼び出しは、呼び出し元の範囲のラベル（channel:C1）の下で mcp.call として監査され、その詳細に run id（run-7）、principal に呼び出し元（internal:U1）が入る（AMATE）—— 変異 2 本
       - 検査 TST-1853 `test/mcp-connectors.test.ts` `a tool call is audited against the scope that made it, and names its run`
-      - 検査 TST-1869 `test/mcp-connectors.test.ts`
+      - 検査 TST-4943 `test/room-and-computer-entrances.test.ts`
+      - 検査 TST-4946 `test/room-and-computer-entrances.test.ts` `PRM-485: an MCP tool call from a turn is audited as mcp.call under the room's scope, with the run id and the caller`
   - **REQ-172 資格情報の仲介は、使用の記録を利用権のある人にだけ書かせ、形の悪い頼みも頼んだ人の名で残し、断りと失敗を分ける**（AMATE）
     - PRM-1321 資格の仲介（brokerCredentialCall）は、資格 stripe を名指さない印の attacker が stripe を頼むと、403 を返し、stripe の使用の行を書かず、stripe と attacker を名指す credential.broker.denied の監査の行を 1 行残す（AMATE）—— 変異 2 本
       - 検査 TST-3395 `test/credential-broker.test.ts` `a caller who is not entitled cannot write a usage row against that credential`
@@ -3262,7 +3271,8 @@
   - **REQ-363 パートナーチャットから届く事象は、共有の秘密の署名が合い、時刻が古すぎないものだけを受ける**（上流）
     - PRM-906 汎用チャットの受信の処理（アプリの genericChatEvents）は、v1=00 で署名されたイベント、別の秘密で署名されたイベント、301 秒前に正しく署名されたイベントに 401 を返す（AMATE）—— 変異 2 本
       - 検査 TST-2510 `test/generic-chat-surface.test.ts` `generic-chat events are rejected unless signed with the shared secret inside five minutes`
-      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
+      - 検査 TST-4936 `test/chat-and-todo-entrances.test.ts`
+      - 検査 TST-4937 `test/chat-and-todo-entrances.test.ts` `PRM-906: a partner-chat event signed v1=00, with another secret, or 301 seconds ago is answered 401`
     - PRM-2028 パートナーチャットの出来事を受ける本体の番地に、共有の秘密で署名した発言を送ると 200 になり、その会話の発言として 1 件入る。別の秘密で署名した発言と、共有の秘密で 301 秒前に署名した発言は 401 unauthorized になり、入らない（AMATE）—— 変異 3 本
       - 検査 TST-4611 `test/outside-entrances.test.ts`
       - 検査 TST-4612 `test/outside-entrances.test.ts` `a partner chat message is taken in only with a fresh signature made with the shared secret`
@@ -3286,9 +3296,10 @@
       - 検査 TST-3216 `test/agent-api-discovery.test.ts`
   - **REQ-433 パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、どの発言からの頼みかをその MCP サーバに伝える**（上流）
     - PRM-2121 パートナーチャットの署名の合った事象が、発言に使う MCP サーバを名指すと、その発言への AI の回に出る MCP サーバの一覧にはその MCP サーバが出て、ほかの MCP サーバは出ず、組織の中の人どうしの会話でも、組織の外の人がいる会話でも同じである。名指した MCP サーバを、管理者が外の人のいる会話に開くまでは、一覧は空で、その MCP サーバへの呼び出しには、頼みの元の口座と会話と発言の番号が付く（AMATE）—— 変異 5 本
-      - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4721 `test/generic-chat-surface.test.ts` `an internal chat uses only the host-scoped connector and sends its source`
       - 検査 TST-4722 `test/generic-chat-surface.test.ts` `a guest chat uses only the host-scoped connector and sends its source`
+      - 検査 TST-4936 `test/chat-and-todo-entrances.test.ts`
+      - 検査 TST-4942 `test/chat-and-todo-entrances.test.ts` `PRM-2121: the AI's turn for a partner-chat message lists only the MCP server it names, none until that server is opened to guests, and a call carries its source`
   - **REQ-434 組織の外の人がいるパートナーチャットでは、AI によるアプリの公開や定期実行の仕事は断られ、組織の設定 allowGuestActions をオンにした組織では、頼んだ組織の人がその会話で作った定期実行とアプリを AI が扱え、組織のスキルや使い捨ての作業場には届かない**（上流）
     - PRM-2123 組織が allowGuestActions をオンにしていない間は、組織の外の人がいるパートナーチャットで組織の人に頼まれた AI は、ファイルを読む、スキルや裏で動く命令の一覧を見る、アプリを公開する、アプリの公開リンクを開く、定期実行を作る・一覧を見る、のどれをしても断られる（AMATE）—— 変異 1 本
       - 検査 TST-4724 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in false and host selection false`
@@ -5080,8 +5091,9 @@
       - 検査 TST-32 `plugins/web-ui/test/i18n.test.ts`
       - 検査 TST-127 `plugins/web-ui/test/i18n.test.ts` `the inbox's default mail loop shows its name in the reader's language`
     - PRM-78 会話の自動の題は、人が書く言語で求め、それを囲む日本語の括弧と全角の句読点も、ラテン文字のものと同じく取り除く（AMATE）—— 変異 5 本、升 GRD-3
-      - 検査 TST-401 `test/session-title.test.ts`
       - 検査 TST-402 `test/session-title.test.ts` `titles follow the language the person writes in, and a Japanese title survives the cleanup`
+      - 検査 TST-4943 `test/room-and-computer-entrances.test.ts`
+      - 検査 TST-4944 `test/room-and-computer-entrances.test.ts` `PRM-78: a conversation's title is asked for in the person's language, and Japanese brackets and 。！、 are stripped like Latin ones`
     - PRM-335 Web UI の fork origin の行は、その表示と非表示の切り替えを読む人の言語で書き、英語では show と hide のままにする（AMATE）—— 変異 3 本、升 GRD-3
       - 検査 TST-1403 `plugins/web-ui/test/i18n.test.ts` `the fork origin row and its show and hide toggle are written in the screen's language`
       - 検査 TST-1405 `plugins/web-ui/test/i18n.test.ts`
