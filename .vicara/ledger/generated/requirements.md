@@ -389,10 +389,12 @@
   - **REQ-295 管理画面で、登録した MCP サーバの一覧を見るのと消すのは管理者だけができ、断られた消す求めはサーバを減らさない**（上流）
     - PRM-665 MCP サーバー crm が登録されているときの GET /v1/admin/mcp-servers は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返す（AMATE）—— 変異 2 本
       - 検査 TST-2145 `test/mcp-admin.test.ts` `a non-admin can neither list nor remove registered MCP servers, and the server stays registered`
-      - 検査 TST-2149 `test/mcp-admin.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4805 `test/share-pin-entrances.test.ts` `PRM-665: GET /v1/admin/mcp-servers while the MCP server crm is registered answers 403 to x-admin-actor nobody@default-org, who is not an org admin`
     - PRM-666 登録された MCP サーバー crm の DELETE /v1/admin/mcp-servers/crm は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返し、crm はなお登録された唯一の MCP サーバーである（AMATE）—— 変異 3 本
       - 検査 TST-2145 `test/mcp-admin.test.ts` `a non-admin can neither list nor remove registered MCP servers, and the server stays registered`
-      - 検査 TST-2149 `test/mcp-admin.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4806 `test/share-pin-entrances.test.ts` `PRM-666: DELETE /v1/admin/mcp-servers/crm for the registered MCP server crm answers 403 to x-admin-actor nobody@default-org, who is not an org admin, and crm is still the one registered MCP server`
   - **REQ-329 鍵の受け渡しのリンクは、その回で話した人のためにだけ作れ、サインインした持ち主だけが使え、ほかの人に断られてもリンクは持ち主に残る。鍵束の鍵を消せるのは持ち主だけで、ほかの人の消す求めは鍵を見せずに残す**（上流）
     - PRM-744 U_A のチャンネルの回でまだ話していない U_NEVER_SPOKE の onBehalfOf の POST /v1/keychain/drops は、403 を返す（AMATE）—— 変異 1 本
       - 検査 TST-2255 `test/secret-drop.test.ts` `mints onBehalfOf a teammate who steered this turn, binding the link to them`
@@ -1182,7 +1184,8 @@
       - 検査 TST-2413 `test/swarm-api.test.ts`
     - PRM-853 GET /v1/swarm は、能力のないソース署名つきの呼び出しに、alice のポータルの身元の有無にかかわらず、403 session-bound authentication required を返す（AMATE）—— 変異 2 本
       - 検査 TST-2412 `test/swarm-api.test.ts` `a person reads a conversation's swarm only while the conversation lets them see it, and the bare swarm route needs a capability`
-      - 検査 TST-2413 `test/swarm-api.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4809 `test/share-pin-entrances.test.ts` `PRM-853: GET /v1/swarm answers 403 session-bound authentication required to a source-signed call without a capability, with or without alice's portal identity`
   - **REQ-365 チャンネルのペルソナは、組織の全体にペルソナが on のときだけ、そのチャンネルにいる持ち主の人が自分で送った回で付けられ、チャンネルにいない人には、付いたペルソナもチャンネルの名も見せない**（上流、retired）
     - PRM-923 GET /v1/channels/:channel/persona は、#design にいない dan@example.com に Ada を名指さずに 404 を返し、いる cy@example.com は Ada つきで 200 を読む（AMATE、retired）—— 変異 0 本
     - PRM-924 channelPersonas.set は、personas が組織全体で入っていないあいだは disabled を返す。入った後は、#design にいない dan@example.com に、design と C0DESIGN について、Ada が現れず #design で終わる文字列のない返答で not_found を、Ada の書き手の bob@example.com に forbidden を、live でない回の ann@example.com に forbidden を返し、#design は persona をまとわない（AMATE、retired）—— 変異 0 本
@@ -1204,13 +1207,15 @@
     - 面: `route:GET /v1/scope-pins`、`route:PUT /v1/scope-pins/:id`、`route:DELETE /v1/scope-pins/:id`、`tool-action:sessions.pin`、`tool-action:sessions.unpin`
     - PRM-1254 PUT /v1/scope-pins/:id は、Bot の持ち主が自分の会話をその Bot の範囲に留めると 200 を返し、その Bot に読む権限だけを持つ人には 403 を返す（AMATE）—— 変異 3 本
       - 検査 TST-3294 `test/scope-pins.test.ts` `bot and shared scope pins enforce role write checks and normal chat access filtering`
-      - 検査 TST-3295 `test/scope-pins.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4814 `test/share-pin-entrances.test.ts` `PRM-1254: PUT /v1/scope-pins/:id answers 200 to a bot's owner pinning their own chat to the bot's scope, and 403 to a person who has only read access to the bot`
     - PRM-1255 DELETE /v1/scope-pins/:id は、Bot の持ち主からの求めに 200 を返して会話をその Bot の範囲から外し、その後の持ち主の GET /v1/scope-pins はその範囲に会話を並べない（AMATE）—— 変異 2 本
       - 検査 TST-3294 `test/scope-pins.test.ts` `bot and shared scope pins enforce role write checks and normal chat access filtering`
       - 検査 TST-3295 `test/scope-pins.test.ts`
     - PRM-1256 GET /v1/scope-pins は、Bot の範囲に何の権限も無い人には 404 を返す。その Bot に読む権限だけを持つ人には canPin false を返し、そこに留めた会話のうちその人が入っていないものを並べない（AMATE）—— 変異 3 本
       - 検査 TST-3294 `test/scope-pins.test.ts` `bot and shared scope pins enforce role write checks and normal chat access filtering`
-      - 検査 TST-3295 `test/scope-pins.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4815 `test/share-pin-entrances.test.ts` `PRM-1256: GET /v1/scope-pins answers 404 to a person with no access to a bot's scope; to a person with only read access to the bot it answers canPin false and leaves out the chat pinned there that the person is not in`
   - **REQ-395 横の会話から、開いた元の返事を直す**（上流）
     - 面: `tool:edit_source_message`
     - PRM-1266 その横の会話から返事を 2 回直すと ok true を返し、その後、返事のいまの版は両方の直しを映し（Ship on Monday. Tell the team Monday.）、横の会話の引用は直しに合わせて Ship on Monday に移り、モデルに渡す履歴には、横の会話を名指す message-edited の書き添えとして直しが載る（AMATE）—— 変異 3 本
@@ -2444,8 +2449,9 @@
   - **REQ-396 名簿からチームとおすすめの相手を引く（会話に人を加える・Bot のチームを選ぶとき）**（上流）
     - 面: `route:GET /v1/directory/teams`、`route:GET /v1/directory/suggested`
     - PRM-1267 組織で team_scopes を入れ、チーム Ops（id ops）に bob・nols・former を加えて former を止めた配備（試験の配備）で、GET /v1/directory/teams は、alice に 200 と、id ops・scopeId team:ops・name Ops・memberCount 3 の Ops を返す。member=1 を付けると、Ops にいない alice にはチームを 1 つも返さず、bob には Ops を返す（AMATE）—— 変異 4 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-3311 `test/personas.test.ts` `POST /v1/personas creates access + private Slack channel + team invites + pin atomically, and directory lists teams`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4816 `test/share-pin-entrances.test.ts` `PRM-1267: With team_scopes on for the org and team Ops (id ops) given bob, nols and former, former then deactivated (as in the test), GET /v1/directory/teams answers alice 200 with Ops as id ops, scopeId team:ops, name Ops and memberCount 3; with member=1 it answers alice, who is not in Ops, no teams, and answers bob Ops`
     - PRM-1268 名簿に owner・member・outsider を社内の人、helper を Bot、guest をゲストとして載せた配備（試験の配備）で、suggestedPeople（GET /v1/directory/suggested の裏）は、owner が会話を共有する前は owner に member、outsider の順で返す。owner が 1 つの会話を member と outsider に、もう 1 つを outsider に共有した後は、owner に outsider、member の順で、member には outsider、owner の順で返す（AMATE）—— 変異 2 本
       - 検査 TST-3207 `test/shared-chat.test.ts`
       - 検査 TST-3312 `test/shared-chat.test.ts` `people suggested for a mention are those the person shares the most chats with, then the rest of the directory`
@@ -2645,16 +2651,19 @@
   - **REQ-296 管理画面の設定の一覧と、安全の旗（危ういと印を付けた求めと隔離した道具の答え）の一覧を読めるのは管理者だけ**（上流）
     - PRM-667 GET /v1/admin/resources は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返す（AMATE）—— 変異 2 本
       - 検査 TST-2146 `test/admin-resources.test.ts` `a non-admin cannot read the admin resource manifest`
-      - 検査 TST-2150 `test/admin-resources.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4807 `test/share-pin-entrances.test.ts` `PRM-667: GET /v1/admin/resources answers 403 to x-admin-actor nobody@default-org, who is not an org admin`
     - PRM-668 GET /v1/admin/security/flags は、組織の管理者でない x-admin-actor nobody@default-org に 403 を返す（AMATE）—— 変異 2 本
       - 検査 TST-2147 `test/admin-resources.test.ts` `a non-admin cannot read the security flags`
-      - 検査 TST-2150 `test/admin-resources.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4808 `test/share-pin-entrances.test.ts` `PRM-668: GET /v1/admin/security/flags answers 403 to x-admin-actor nobody@default-org, who is not an org admin`
   - **REQ-330 チャンネルの見出しのピンの設定は、本人の範囲か本人が属する範囲でだけ読み書きでき、断られた変更は設定を変えない**（上流）
     - PRM-746 GET /v1/channel-header-pin は、personal:U1 と U1 が属する group:room について U1 に 200 を返し、personal:U1 と group:room について U2 に、org:default-org について U1 に 403 を返す（AMATE、retired）—— 変異 0 本
     - PRM-747 PUT /v1/channel-header-pin は、personal:U1 と U2 が属さない group:room について U2 に 403 を返し、その両方の範囲は、それ自身の固定の設定を持たないままである（AMATE、retired）—— 変異 0 本
     - PRM-1027 GET /v1/channel-header-pin は、personal:U1 と U1 が属する group:room について U1 に 200 を返し、personal:U1 と U2 が属さない group:room について U2 に、org:default-org について U1 に 403 を返す。PUT /v1/channel-header-pin は、personal:U1 と group:room について U2 に 403 を返し、その両方の範囲は、それ自身の固定の設定を持たないままである（AMATE）—— 変異 5 本
       - 検査 TST-2258 `test/personal-runtime-picker.test.ts` `the channel header pin answers only for the caller's own scope or one they belong to, and a refused change keeps the pin`
-      - 検査 TST-2265 `test/personal-runtime-picker.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4810 `test/share-pin-entrances.test.ts` `PRM-1027: GET /v1/channel-header-pin answers 200 to U1 for personal:U1 and for group:room, which U1 belongs to, and answers 403 to U2 for personal:U1 and for group:room, which U2 does not belong to, and to U1 for org:default-org; PUT /v1/channel-header-pin answers 403 to U2 for personal:U1 and for group:room, and leaves both scopes without a pin setting of their own`
 - **REQ-156 運用（起動・監視・エラーと監査の記録）**（上流）
   - 区分: `cli/src`、`plugins/chassis`、`src/INDEX.md`、`src/audit`、`src/config.ts`、`src/deployment`、`src/idempotency`、`src/index.ts`、`src/instrument.ts`、`src/migrate-main.ts`、`src/persistence`、`src/render`、`src/start.ts`、`src/tenants`、`src/types.ts`、`src/util`、`src/wiring.ts`
   - 面: `admin-view:egress`、`admin-view:errors`、`admin-view:history`、`agent-api:GET /v1/admin/audit|errors|egress?scope=`、`route:GET /v1/admin/errors`、`route:GET /v1/admin/retention`、`dependency:pg`、`route:GET /readyz`、`route:GET /v1/admin/deliveries/shadow`、`dependency:pg-connection-string`
@@ -3399,10 +3408,12 @@
       - 検査 TST-511 `test/session-sharing.test.ts` `fresh shares freeze messages and authorized attachments with separate audiences`
     - PRM-1194 GET /v1/shared-sessions/:token は、写しを作った人がその会話を見られるあいだ、社内向けの写しのトークンで、portal の身元を付けずに読む人（viewer）に bob を渡すと、200 と Cache-Control no-store を返す。読む人を空にした求めと、手で止めた後の bob には 403 を返し、社外向けの写しのトークンには 404 を返す（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-511 `test/session-sharing.test.ts` `fresh shares freeze messages and authorized attachments with separate audiences`
-      - 検査 TST-3208 `test/session-sharing.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4811 `test/share-pin-entrances.test.ts` `PRM-1194: While the person who made the share can still see the conversation, GET /v1/shared-sessions/:token answers 200 with Cache-Control no-store to an internal share's token with the viewer bob given and no portal identity; it answers 403 to a blank viewer and to bob once deactivated, and 404 to an external share's token`
     - PRM-1195 GET /v1/public-shares/:token は、社外向けの写しのトークンには読む人なしで 200 を返し、社内向けの写しのトークンには 404 を返す。写しを作った人がその会話を見られなくなった後は、社外向けの写しにも 404 を返す（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-511 `test/session-sharing.test.ts` `fresh shares freeze messages and authorized attachments with separate audiences`
-      - 検査 TST-3208 `test/session-sharing.test.ts`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4812 `test/share-pin-entrances.test.ts` `PRM-1195: GET /v1/public-shares/:token answers 200 with no viewer to an external share's token and 404 to an internal share's token; once the person who made the share can no longer see the conversation, it answers 404 to the external share too`
     - PRM-2026 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice は、自分だけの Web の会話の、社外向けの共有を作れ、残る写しには alice・その会話・社外向けが記される。会話に参加していない mallory は 404 not_found になる（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4609 `test/signed-in-actions.test.ts` `a person makes a link to a copy of their own chat from the web screen, and another person does not`
@@ -3883,8 +3894,9 @@
       - 検査 TST-2515 `test/web-turn-browser.test.ts`
     - PRM-953 署名されたポータルの身元を要る core で、principalId U1 つきの GET /v1/directory/channels?q=gen は、ポータルの身元がなければ 401 を返し、principalId U2 を名指す、または何も名指さない U1 のポータルの身元には 403 を返し、principalId U1 を名指す U1 のポータルの身元を処理に渡す（AMATE、retired）—— 変異 0 本、升 GRD-1
     - PRM-1199 portal の署名した身元を求める配備で、GET /v1/suggested-activities は、身元の無い求めに 401 を返す（AMATE）—— 変異 1 本、升 GRD-1
-      - 検査 TST-2295 `test/portal-identity-gate.test.ts`
       - 検査 TST-2602 `test/portal-identity-gate.test.ts` `binds the caller-named principalId of every person-scoped route to the portal actor`
+      - 検査 TST-4804 `test/share-pin-entrances.test.ts`
+      - 検査 TST-4813 `test/share-pin-entrances.test.ts` `PRM-1199: On a deployment that requires a signed portal identity, GET /v1/suggested-activities answers 401 to a request without one`
     - PRM-1383 POST /v1/surface-cache/ingest は、署名の無い求めに 401、署名があって出来事が無い求めに 400、署名があって出来事が 1 件の求めに 200 と upserted 1 を返す（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-3467 `test/web-route-answers.test.ts` `a signed surface event is stored for search, and an unsigned one is refused`
       - 検査 TST-3534 `test/web-route-answers.test.ts`
