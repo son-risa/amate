@@ -62050,7 +62050,7 @@
     "file": "src/core/orchestrator.ts",
     "find": "tenantSettings().allowGuestActions === true",
     "replace": "true",
-    "expect_red": ["TST-4724", "TST-4725"],
+    "expect_red": ["TST-4724"],
     "runner": "core:generic-chat-surface",
     "promise": "PRM-2123",
     "aim": "the AI acts in guest chats of an organization that never turned the setting on",

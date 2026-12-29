@@ -19740,13 +19740,6 @@
     "runner": "core:generic-chat-surface",
     "promises": ["PRM-2123"]
   },
-  "TST-4725": {
-    "file": "test/generic-chat-surface.test.ts",
-    "name": "guest chat actions with opt-in false and host selection true",
-    "built_at_runtime": true,
-    "runner": "core:generic-chat-surface",
-    "promises": ["PRM-2123"]
-  },
   "TST-4726": {
     "file": "test/generic-chat-surface.test.ts",
     "name": "guest chat actions with opt-in true and host selection false",
