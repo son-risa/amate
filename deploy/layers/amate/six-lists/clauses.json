@@ -1905,7 +1905,8 @@
     {
       "en": "The check of the ledger is red when such a promise is tied to those files alone, to a file upstream lacks that the index does not list so, or to a file upstream holds that was rewritten here and listed so.",
       "ja": "そのような約束に結んだのがその file だけのとき、目次がそう挙げていない、上流に無い file を結んだとき、上流にある file をここで書き換えてそう挙げたときは、台帳の検査が赤になる",
-      "held": ["own-test-alone-accepted", "own-test-unlisted-accepted", "upstream-file-listed-as-own"]
+      "held": ["own-test-alone-accepted", "own-test-unlisted-accepted", "upstream-file-listed-as-own"],
+      "uncounted": "the word limits one tie to those files; it does not speak of every place in the code"
     }
   ]
 }
