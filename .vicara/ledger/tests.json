@@ -1881,7 +1881,7 @@
   },
   "TST-387": {
     "file": "test/admin-resources.test.ts",
-    "promises": ["PRM-74", "PRM-1447", "PRM-1448", "PRM-1449", "PRM-1450", "PRM-1451"]
+    "promises": ["PRM-74", "PRM-1450"]
   },
   "TST-388": {
     "file": "test/admin-resources.test.ts",
@@ -11795,11 +11795,6 @@
     "runner": "core:service-credential-route",
     "promises": ["PRM-1166", "PRM-1167", "PRM-1391", "PRM-1392"]
   },
-  "TST-3177": {
-    "file": "test/admin-observability.test.ts",
-    "runner": "core:admin-observability",
-    "promises": ["PRM-1168", "PRM-1173", "PRM-1174"]
-  },
   "TST-3180": {
     "file": "test/admin-agent-capability.test.ts",
     "runner": "core:admin-agent-capability",
@@ -20392,5 +20387,51 @@
     "name": "PRM-1342: an Ando delivery with another key or for an unbound workspace never reaches the agent",
     "runner": "core:turn-and-relay-entrances",
     "promises": ["PRM-1342"]
+  },
+  "TST-4856": {
+    "file": "test/admin-read-write-entrances.test.ts",
+    "promises": ["PRM-1168", "PRM-1173", "PRM-1174", "PRM-1447", "PRM-1448", "PRM-1449", "PRM-1451"]
+  },
+  "TST-4857": {
+    "file": "test/admin-read-write-entrances.test.ts",
+    "name": "PRM-1168: GET /v1/admin/sessions/:id/items/:seq answers an org admin in full a tool output the transcript showed truncated",
+    "runner": "core:admin-read-write-entrances",
+    "promises": ["PRM-1168"]
+  },
+  "TST-4858": {
+    "file": "test/admin-read-write-entrances.test.ts",
+    "name": "PRM-1173: GET /v1/admin/files/download answers an org admin a saved document's bytes, inline or as an attachment by type",
+    "runner": "core:admin-read-write-entrances",
+    "promises": ["PRM-1173"]
+  },
+  "TST-4859": {
+    "file": "test/admin-read-write-entrances.test.ts",
+    "name": "PRM-1174: an org admin's file read is audited as file.read, and downloads leave file.view and file.download",
+    "runner": "core:admin-read-write-entrances",
+    "promises": ["PRM-1174"]
+  },
+  "TST-4860": {
+    "file": "test/admin-read-write-entrances.test.ts",
+    "name": "PRM-1447: an admin's PUT of the organization's SOUL is read back with the next version and its history, and a PUT from an older version answers 409",
+    "runner": "core:admin-read-write-entrances",
+    "promises": ["PRM-1447"]
+  },
+  "TST-4861": {
+    "file": "test/admin-read-write-entrances.test.ts",
+    "name": "PRM-1448: a channel has no base model until an admin sets one, an empty model clears it, and an unknown model answers 400",
+    "runner": "core:admin-read-write-entrances",
+    "promises": ["PRM-1448"]
+  },
+  "TST-4862": {
+    "file": "test/admin-read-write-entrances.test.ts",
+    "name": "PRM-1449: a channel's ambient policy is empty until an admin PUTs one, and refused PUTs answer 400 or 409",
+    "runner": "core:admin-read-write-entrances",
+    "promises": ["PRM-1449"]
+  },
+  "TST-4863": {
+    "file": "test/admin-read-write-entrances.test.ts",
+    "name": "PRM-1451: the organization's cron, subagent and fallback runtimes are read back as PUT, cleared one at a time, and bad PUTs answer 400",
+    "runner": "core:admin-read-write-entrances",
+    "promises": ["PRM-1451"]
   }
 }
