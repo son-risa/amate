@@ -8,6 +8,7 @@ import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { deriveConnectorKey } from "../src/connectors/connector-client-store.ts";
 import { putBinding, putBrain } from "../src/memory/registry.ts";
+import { createUserModelCredentialStore } from "../src/model/user-model-credential-store.ts";
 import { detectOnboardingStatus } from "../src/onboarding/onboarding.ts";
 import { orgScope } from "../src/config.ts";
 import { personalScope, scopeId } from "../src/types.ts";
@@ -155,7 +156,7 @@ const answered = (answer: Answer, status: number, error?: string) =>
   assert.deepEqual([answer.status, answer.json.error], [status, error], answer.text);
 const refusedToAgent = (answer: Answer) => {
   answered(answer, 403, "forbidden");
-  assert.match(answer.json.message, /the agent cannot|never goes through the agent/);
+  assert.match(answer.json.message, /the agent cannot|never goes through the agent|never saved by an agent/);
 };
 const standing = (person: string) => built.identity.classify(person).type;
 const recorded = async (action: string) =>
@@ -327,6 +328,25 @@ test("a person's agent saves that person's Slack sign-in only when the workspace
   answered(await save({ cookies, principalId: "carol" }), 200);
   assert.equal(await saved("carol"), null);
   assert.match((await saved("bob")) ?? "nothing saved", /"signed-in"/);
+});
+
+test("a person's agent cannot save that person's Composio or own model key, and cannot say where a key it saves came from", async () => {
+  const models = createUserModelCredentialStore({ keychain: built.keychain! });
+  await models.setApiKey("bob", "anthropic", "entered by bob");
+  const listed = () => built.keychain!.listByOwner("bob");
+  const before = await listed();
+  const save = (body: Json) => agentOf("bob", "POST", "/v1/keychain/credentials", body);
+  for (const body of [
+    { service: "composio", envKey: " COMPOSIO_API_KEY", secret: "chosen by the agent" },
+    { service: "composio", fields: [{ envKey: "COMPOSIO_API_KEY ", value: "chosen by the agent" }] },
+    { service: " Model-Anthropic", secret: "chosen by the agent" },
+  ])
+    refusedToAgent(await save(body));
+  assert.deepEqual(await listed(), before);
+  assert.equal((await models.get("bob", "anthropic"))?.apiKey, "entered by bob");
+  const saved = await save({ service: "npm", secret: "chosen by the agent", origin: "individual-model-auth" });
+  answered(saved, 200);
+  assert.equal(saved.json.credential.origin, `agent-session:${personalScope("bob")}`);
 });
 
 test("an admin erases one fact from the company's memory from the web screen, and a non-admin erases nothing", async () => {

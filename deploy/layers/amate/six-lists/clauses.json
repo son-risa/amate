@@ -2023,5 +2023,28 @@
       "ja": "それがエージェントを通した変更だったことを示す",
       "held": ["brain-link-agent-hidden"]
     }
+  ],
+  "PRM-2146": [
+    {
+      "en": "A save by a person's agent of that person's Composio key or own model key answers 403,",
+      "ja": "人の AI が、その人の Composio の鍵や、その人自身のモデルの鍵を保存しようとすると 403 が返り、",
+      "held": [
+        "agent-saves-composio-key",
+        "agent-saves-model-key",
+        "agent-saves-composio-key-padded",
+        "agent-saves-composio-key-field-padded"
+      ]
+    },
+    {
+      "en": "and the person's saved keys stay as they were.",
+      "ja": "その人の保存済みの鍵は元のまま残る。",
+      "held": [],
+      "unheld": "every break that lets a save through is red at the refusal before this is read"
+    },
+    {
+      "en": "Another key the agent saves is recorded as saved from the agent's conversation, even when the request names another origin",
+      "ja": "AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される",
+      "held": ["agent-names-key-origin"]
+    }
   ]
 }
