@@ -6389,21 +6389,6 @@
     "select": null
   },
   {
-    "name": "core:deploy-rename-display",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/deploy-rename-display.test.ts"],
-    "timeout_s": 120,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "core:principal-links",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/principal-links.test.ts"],
     "timeout_s": 120,
@@ -11497,6 +11482,22 @@
   {
     "name": "core:bot-and-inbox-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/bot-and-inbox-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:shared-things-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/shared-things-entrances.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",

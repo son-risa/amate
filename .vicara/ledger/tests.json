@@ -1881,7 +1881,7 @@
   },
   "TST-387": {
     "file": "test/admin-resources.test.ts",
-    "promises": ["PRM-74", "PRM-1450"]
+    "promises": ["PRM-74"]
   },
   "TST-388": {
     "file": "test/admin-resources.test.ts",
@@ -8938,7 +8938,7 @@
   },
   "TST-2015": {
     "file": "test/control-service.test.ts",
-    "promises": ["PRM-566", "PRM-569", "PRM-574", "PRM-575", "PRM-583", "PRM-1109", "PRM-1481"]
+    "promises": ["PRM-566"]
   },
   "TST-2016": {
     "file": "test/runtime-tool.test.ts",
@@ -11666,12 +11666,6 @@
   "TST-3245": {
     "file": "test/deploy-rename-display.test.ts",
     "name": "HTTP: changing the slug or display name returns the writer's app detail",
-    "runner": "core:deploy-rename-display",
-    "promises": ["PRM-1222"]
-  },
-  "TST-3246": {
-    "file": "test/deploy-rename-display.test.ts",
-    "runner": "core:deploy-rename-display",
     "promises": ["PRM-1222"]
   },
   "TST-3247": {
@@ -11859,7 +11853,7 @@
   "TST-3207": {
     "file": "test/shared-chat.test.ts",
     "runner": "core:shared-chat",
-    "promises": ["PRM-1192", "PRM-1193", "PRM-1268", "PRM-1269", "PRM-1270"]
+    "promises": ["PRM-1192", "PRM-1193", "PRM-1269", "PRM-1270"]
   },
   "TST-3209": {
     "file": "test/agent-conversations-route.test.ts",
@@ -20479,5 +20473,63 @@
     "name": "PRM-1261: GET /v1/loops/:id/items/:itemId from the loop owner's agent in the owner's own DM answers the item with that id, and 404 to an item id that does not exist",
     "runner": "core:bot-and-inbox-entrances",
     "promises": ["PRM-1261"]
+  },
+  "TST-4873": {
+    "file": "test/shared-things-entrances.test.ts",
+    "promises": ["PRM-569", "PRM-574", "PRM-575", "PRM-583", "PRM-1109", "PRM-1222", "PRM-1268", "PRM-1450", "PRM-1481"]
+  },
+  "TST-4874": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-569: control.noteCron on a cron U1 made in U1's personal scope answers forbidden to U9",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-569"]
+  },
+  "TST-4875": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-574: control.shareArtifact sharing U1's personal cron to personal:U2 with write permission answers bad_request",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-574"]
+  },
+  "TST-4876": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-575: control.shareArtifact from U2, who holds a write grant on U1's cron in private channel C9, sharing it to personal:U9 with write permission succeeds",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-575"]
+  },
+  "TST-4877": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-583: control.setWebhookEnabled(id, false) on a webhook U1 made answers forbidden to U9 even when the call is approved, and succeeds for U1",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-583"]
+  },
+  "TST-4878": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-1109: Writing a channel's standing instructions (SOUL) needs a member who manages that channel: a member of a public channel is refused with soul_update_denied, and the same member may write them once the channel is private and they are on its roster",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-1109"]
+  },
+  "TST-4879": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-1222: On a deployment that requires a signed portal identity, POST /v1/apps/:id/icon from U1, who published the app, answers the app carrying a single-emoji icon it was given (📌 was tried); it answers 400 to an emoji value of two words and to a body with no icon, leaving the stored icon as it was; and to icon null it answers the app with no icon",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-1222"]
+  },
+  "TST-4880": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-1268: On a deployment whose directory lists owner, member and outsider as internal people, helper as a bot and guest as a guest (as in the test), suggestedPeople (behind GET /v1/directory/suggested) answers owner member then outsider before owner shares a chat; once owner has shared one chat with member and outsider and another with outsider, it answers owner outsider then member, and member outsider then owner",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-1268"]
+  },
+  "TST-4881": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-1450: PUT webui-models for the organization saves the listed models in order without repeats, and both the scope read and GET /v1/surface-config give that list; an empty list clears it, and a personal scope or an unknown model answers 400",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-1450"]
+  },
+  "TST-4882": {
+    "file": "test/shared-things-entrances.test.ts",
+    "name": "PRM-1481: When a person holding a write grant on another person's cron in a private channel, and who is not an admin, rewrites what the cron does, the cron's owner becomes that person, the previous owner's script is removed, and the previous owner gets one notice. The record of who created the cron and the channel it belongs to stay as they were",
+    "runner": "core:shared-things-entrances",
+    "promises": ["PRM-1481"]
   }
 }

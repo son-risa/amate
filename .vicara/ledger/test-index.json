@@ -4052,5 +4052,10 @@
     "requirements": ["REQ-45", "REQ-287", "REQ-338", "REQ-390", "REQ-401", "REQ-404"],
     "kind": "A",
     "own": true
+  },
+  "test/shared-things-entrances.test.ts": {
+    "requirements": ["REQ-22", "REQ-59", "REQ-148", "REQ-151", "REQ-396"],
+    "kind": "A",
+    "own": true
   }
 }
