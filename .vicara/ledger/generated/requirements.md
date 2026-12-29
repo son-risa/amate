@@ -215,11 +215,12 @@
     - 検査 TST-1323 `test/provider-request-safety.test.ts`
     - 検査 TST-1326 `test/provider-request-safety.test.ts` `every mail call refuses to follow a redirect, so what is checked is what was asked for`
   - PRM-330 受信箱項目の画像プロキシは、Slack の URL から https の Slack の host へのリダイレクトだけを最大 3 回まで辿り、各要求にその人の Slack トークンを付けて送る。ほかのリダイレクトは、行き先の host に尋ねずに断る（AMATE）—— 変異 6 本、升 GRD-5・GRD-10
-    - 検査 TST-1296 `test/loop-item-routes.test.ts`
     - 検査 TST-1370 `test/loop-item-routes.test.ts` `the item image proxy refuses to follow a redirect from a URL that is not Slack's, so the agent's URL cannot hop to another host`
     - 検査 TST-1391 `test/loop-item-routes.test.ts` `the item image proxy follows Slack's redirect to another Slack host and sends the person's token on every request`
     - 検査 TST-1392 `test/loop-item-routes.test.ts` `the item image proxy refuses a Slack redirect that leaves Slack or drops to http, and never asks the next host`
     - 検査 TST-1393 `test/loop-item-routes.test.ts` `the item image proxy stops following Slack's redirects after three`
+    - 検査 TST-4929 `test/person-feature-entrances.test.ts`
+    - 検査 TST-4931 `test/person-feature-entrances.test.ts` `PRM-330: the inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, with the person's token, and never asks a refused host`
   - PRM-332 人の Slack 接続は、Slack のファイルの url_private の裏の画像を読むのに要る files:read を Slack に求める（AMATE）—— 変異 1 本、升 GRD-5
     - 検査 TST-16 `test/oauth.test.ts`
     - 検査 TST-1394 `test/oauth.test.ts` `Slack consent requests files:read so the inbox can show the images on a person's Slack messages`
@@ -836,7 +837,8 @@
     - 検査 TST-3448 `test/shell-reference-masking.test.ts`
   - PRM-1376 iPhone への知らせがある配備で、静かにする時間の内に web で AMATE を使っていた人へのふつうの返事の知らせは、そのときも後でもその人の iPhone に送られず、急ぎの知らせ（名指しや承認の求め）は取り置かれる。最近 web を使っていない人には、どちらもすぐに送られる。取り置いた知らせは、その人が web を使っていると数えられる間は出ず、静かにする時間が過ぎると、会話がまだ未読なら送ることを 1 度だけ試み、もう読んでいれば送られずに捨てられる（AMATE）—— 変異 8 本
     - 検査 TST-3460 `test/reply-notifications.test.ts` `while a person uses QM on the web a plain reply skips their iPhone, and a mention or approval waits until they go quiet unless they read it first`
-    - 検査 TST-3533 `test/reply-notifications.test.ts`
+    - 検査 TST-4929 `test/person-feature-entrances.test.ts`
+    - 検査 TST-4932 `test/person-feature-entrances.test.ts` `PRM-1376: a person on the web gets no iPhone notice of a plain reply and has an urgent one held until the web is quiet and it is unread; a person away gets both at once`
   - PRM-1379 知らせの流れ（GET /v1/web/events、画面からは /api/deliveries/events）は、サインインした人に 200 を返す。ループの項目の知らせは、そのループを治められる見る人に届き、治められない人には届かない（個人のループとグループのループで試した）（上流）—— 変異 3 本
     - 検査 TST-3462 `test/web-events.test.ts` `the live-update stream answers with the relay's SSE headers and only to a signed-in person`
     - 検査 TST-3463 `test/web-events.test.ts` `inbox items reach exactly the active watchers who can administer the loop, including group scopes and aliases`
@@ -1153,8 +1155,9 @@
       - 検査 TST-4778 `test/persona-access-entrances.test.ts`
       - 検査 TST-4785 `test/persona-access-entrances.test.ts` `PRM-969: PUT /v1/sessions/:id/persona with U_ALICE's persona Ada answers 404 not_found to U_CAROL, who reads Ada, for U_ALICE's DM, which U_CAROL cannot see, and to U_DAVE, who holds no role on Ada, for U_DAVE's own DM; both DMs keep no persona and no session.persona.set audit row is written, while U_ALICE's PUT on U_ALICE's DM answers 200, the DM wears Ada and one row names U_ALICE and that DM`
     - PRM-1480 ペルソナの持ち主は、ペルソナを持つ人の設定でチャンネルかグループに留められる。留めたチャンネルはペルソナの詳細に出て、そこで始まるメンバーの会話は、別のペルソナを付けられた会話を除き、外すまでそのペルソナをまとう。人に留めることと、別のペルソナが留まっているチャンネルに留めることは断られる（AMATE）—— 変異 2 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-3610 `test/personas.test.ts` `a persona pinned in a channel is worn by every conversation there until it's unpinned`
+      - 検査 TST-4929 `test/person-feature-entrances.test.ts`
+      - 検査 TST-4935 `test/person-feature-entrances.test.ts` `PRM-1480: an owner pins a persona in a channel or a group, conversations started there wear it until unpinned unless given another, and pinning to a person or over another persona is refused`
     - PRM-1491 チャンネルの会話が AI の人格（ペルソナ）を使っているとき、その人格を使う権利のない人は、それを付けることも、外すことも、別の人格に替えることもできない。共有された人は外せる。人格が消されたあとはだれでも替えられ、自分の DM ではいつでも外せる（AMATE）—— 変異 3 本
       - 検査 TST-3638 `test/persona-worn-turn-access.test.ts`
       - 検査 TST-3639 `test/persona-worn-turn-access.test.ts` `a channel member with no role on the worn persona can neither put it on nor take it off`
@@ -2253,7 +2256,8 @@
     - 検査 TST-3581 `test/tenant-external-ids.test.ts` `gives each tenant its own Composio identity for the same person, never the host's`
   - PRM-1465 パートナーチャットから届いた、つないだ会社あての事象は、会社に serving の設定が無い間は 200 で受け、serving が false になると 404 を返す（AMATE）—— 変異 2 本
     - 検査 TST-3582 `test/generic-chat-tenants.test.ts` `routes an account to the workspace its organization is linked to, and posts only for the sender's own`
-    - 検査 TST-3603 `test/generic-chat-tenants.test.ts`
+    - 検査 TST-4929 `test/person-feature-entrances.test.ts`
+    - 検査 TST-4934 `test/person-feature-entrances.test.ts` `PRM-1465: a partner-chat event for a linked company is accepted with 200 while the company has no serving setting, and answered 404 once its serving is false`
   - PRM-1575 開発用のサインインの省略を入れているとき、同じ機械のブラウザは、身元の確かめ役を通さずに、設定が名指す開発用の人としてサインインする。portal が開けない session の cookie が付いた求めは、その人の cookie に入れ替えてから先へ渡す。サインアウトの後は、頁を求めるのでない求めは 401 になり、先へ進まない。サインインの頁を開くと、サインアウトしたことを表す cookie が消える。同じ機械と数えるのは、127. で始まる住所と ::1 と、IPv6 の形で書いた 127. の住所。192.168.1.10 はどちらの形でも数えず、住所が無いときも数えない（上流）—— 変異 2 本
     - 検査 TST-3942 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass signs in loopback portal requests without OIDC`
     - 検査 TST-3943 `plugins/portal/test/local-auth-bypass.test.ts` `local auth bypass only treats loopback client addresses as local`
@@ -4681,7 +4685,8 @@
       - 検査 TST-3536 `test/app-pins.test.ts`
     - PRM-1397 本人の予定表のアプリを頼むと 1 度だけ作り、次からは同じアプリを返す。作り直しを頼むと同じアプリのまま戻し、無い種は断る（AMATE）—— 変異 3 本、升 GRD-1
       - 検査 TST-3488 `test/seeded-apps.test.ts` `a person's seeded calendar is created once, lent Google, and reset in place`
-      - 検査 TST-3537 `test/seeded-apps.test.ts`
+      - 検査 TST-4929 `test/person-feature-entrances.test.ts`
+      - 検査 TST-4933 `test/person-feature-entrances.test.ts` `PRM-1397: asking for a person's calendar app makes it once, answers the same app after that, resets it in place when asked, and refuses a seed that does not exist`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-254 本人の AI の使い方（本人の AI のアカウントか会社の AI か）を変えられるのは本人の名前の求めだけで、組織が本人の AI のアカウントを求めているときは会社の AI に戻せない**（上流）
     - PRM-515 POST /v1/user-model-auth/account は、alice@default-org の確認済みのポータルの身元のもとで principalId bob@default-org を名指す本文に 403 を返し、組織が個人の AI アカウントを要るようになった後は、company を選ぶ alice@default-org に 403 を返す（上流）—— 変異 2 本、升 GRD-1
@@ -5738,10 +5743,11 @@
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-59 Web の画面に出すモデルを、組織が選んだもの（Opus 5.5 と Sonnet 5.5）に絞る**（AMATE）
     - PRM-74 組織が Web のモデルの許可リストを設定すると、Web のモデル選択は、その回が受け入れるものだけを出す。許可リストがもう覆わない保存済みの選択は出さず、使えない印を付けて入力欄に代わりを求め、その回と AI の実行時の道具は断り、理由は日本語で人に届く（AMATE）—— 変異 4 本、升 GRD-2・GRD-3・GRD-8
-      - 検査 TST-387 `test/admin-resources.test.ts`
       - 検査 TST-388 `test/admin-resources.test.ts` `a saved company runtime the web allowlist no longer covers is offered as unavailable, matching the turn that refuses it`
       - 検査 TST-389 `plugins/web-ui/test/runtime-unavailable-copy.test.ts` `the reasons core gives for refusing or withholding a model reach a person in Japanese`
       - 検査 TST-390 `test/runtime-tool.test.ts` `a saved override removed from the model picker cannot be newly selected`
+      - 検査 TST-4929 `test/person-feature-entrances.test.ts`
+      - 検査 TST-4930 `test/person-feature-entrances.test.ts` `PRM-74: under a web model allowlist the picker offers only what the turn accepts, a saved choice it no longer covers is unavailable, and the turn and the runtime tool refuse it`
     - PRM-1450 組織の webui-models に PUT すると、並べたモデルを順のまま、重なりを除いて保存し、範囲の読み取りと GET /v1/surface-config のどちらもその一覧を返す。空の一覧で消え、個人の範囲と知らないモデルには 400 を返す（AMATE）—— 変異 5 本、升 GRD-8
       - 検査 TST-3561 `test/admin-resources.test.ts` `webui-models is an org-wide string-list read back via admin GET and surface-config`
       - 検査 TST-4873 `test/shared-things-entrances.test.ts`
