@@ -4007,5 +4007,15 @@
     "requirements": ["REQ-338", "REQ-339"],
     "kind": "A",
     "own": true
+  },
+  "test/loop-entrances.test.ts": {
+    "requirements": ["REQ-84", "REQ-260", "REQ-328"],
+    "kind": "A",
+    "own": true
+  },
+  "test/admin-unlock-read-entrances.test.ts": {
+    "requirements": ["REQ-53", "REQ-151"],
+    "kind": "A",
+    "own": true
   }
 }

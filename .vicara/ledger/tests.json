@@ -4659,7 +4659,6 @@
   "TST-993": {
     "file": "test/admin-artifact-pages.test.ts",
     "name": "per-kind artifact reads are scope-filtered, authz-gated, and audited",
-    "runner": "core:admin-artifact-pages",
     "promises": ["PRM-242", "PRM-1175"]
   },
   "TST-994": {
@@ -8625,20 +8624,7 @@
   },
   "TST-1957": {
     "file": "test/loop-routes.test.ts",
-    "promises": [
-      "PRM-530",
-      "PRM-531",
-      "PRM-532",
-      "PRM-533",
-      "PRM-534",
-      "PRM-535",
-      "PRM-536",
-      "PRM-537",
-      "PRM-538",
-      "PRM-539",
-      "PRM-743",
-      "PRM-1528"
-    ]
+    "promises": ["PRM-538", "PRM-539", "PRM-1528"]
   },
   "TST-1958": {
     "file": "test/admin-agent-capability.test.ts",
@@ -11842,7 +11828,6 @@
   "TST-3171": {
     "file": "test/admin-developer-role.test.ts",
     "name": "a developer reads one scope's sessions only for an hour after an audited unlock",
-    "runner": "core:admin-developer-role",
     "promises": ["PRM-1169", "PRM-1170", "PRM-1171"]
   },
   "TST-3172": {
@@ -11878,17 +11863,7 @@
   "TST-3177": {
     "file": "test/admin-observability.test.ts",
     "runner": "core:admin-observability",
-    "promises": ["PRM-1168", "PRM-1172", "PRM-1173", "PRM-1174"]
-  },
-  "TST-3178": {
-    "file": "test/admin-developer-role.test.ts",
-    "runner": "core:admin-developer-role",
-    "promises": ["PRM-1169", "PRM-1170", "PRM-1171"]
-  },
-  "TST-3179": {
-    "file": "test/admin-artifact-pages.test.ts",
-    "runner": "core:admin-artifact-pages",
-    "promises": ["PRM-1175"]
+    "promises": ["PRM-1168", "PRM-1173", "PRM-1174"]
   },
   "TST-3180": {
     "file": "test/admin-agent-capability.test.ts",
@@ -11975,12 +11950,6 @@
   "TST-3211": {
     "file": "test/soul-read-membership.test.ts",
     "name": "source-authenticated SOUL reads require the portal-verified principal to belong to the scope",
-    "runner": "core:soul-read-membership",
-    "promises": ["PRM-1200", "PRM-1201"]
-  },
-  "TST-3212": {
-    "file": "test/soul-read-membership.test.ts",
-    "runner": "core:soul-read-membership",
     "promises": ["PRM-1200", "PRM-1201"]
   },
   "TST-3213": {
@@ -20049,5 +20018,109 @@
     "name": "PRM-969: PUT /v1/sessions/:id/persona with U_ALICE's persona Ada answers 404 not_found to U_CAROL, who reads Ada, for U_ALICE's DM, which U_CAROL cannot see, and to U_DAVE, who holds no role on Ada, for U_DAVE's own DM; both DMs keep no persona and no session.persona.set audit row is written, while U_ALICE's PUT on U_ALICE's DM answers 200, the DM wears Ada and one row names U_ALICE and that DM",
     "runner": "core:persona-access-entrances",
     "promises": ["PRM-969"]
+  },
+  "TST-4786": {
+    "file": "test/loop-entrances.test.ts",
+    "promises": ["PRM-530", "PRM-531", "PRM-532", "PRM-533", "PRM-534", "PRM-535", "PRM-536", "PRM-537", "PRM-743"]
+  },
+  "TST-4787": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-530: GET /v1/loops/:id for josh's personal loop answers 403 to mallory's capability token and to a source call signed as mallory, and 200 to josh",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-530"]
+  },
+  "TST-4788": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-531: PATCH /v1/loops/:id on josh's personal loop answers 403 to mallory's capability token, whether it renames the loop or sets its icon",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-531"]
+  },
+  "TST-4789": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-532: DELETE /v1/loops/:id on josh's personal loop answers 403 to mallory's capability token",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-532"]
+  },
+  "TST-4790": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-533: GET /v1/loops answers mallory's capability token with an empty list while josh owns a personal loop",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-533"]
+  },
+  "TST-4791": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-534: POST /v1/loops/:id/autopilot with enabled false on josh's loop answers 403 to mallory's capability token",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-534"]
+  },
+  "TST-4792": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-535: POST /v1/loops/:id/autopilot with enabled true from josh's capability token without his person authority answers 202 approval_required and leaves every ship gate on hold, and the same request with his authority turns every gate to auto and grants every ship action",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-535"]
+  },
+  "TST-4793": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-536: POST /v1/loops/:id/outputs/:outputId/decide with ship from josh's capability token without his person authority answers 202 approval_required and ships nothing",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-536"]
+  },
+  "TST-4794": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-537: POST /v1/loops/:id/grants for open_pr from josh's capability token without his person authority answers 202 approval_required and adds no grant",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-537"]
+  },
+  "TST-4795": {
+    "file": "test/loop-entrances.test.ts",
+    "name": "PRM-743: POST /v1/loops with the destinationKey alerts answers 202 approval_required to josh's capability token without his person authority, and stores no loop",
+    "runner": "core:loop-entrances",
+    "promises": ["PRM-743"]
+  },
+  "TST-4796": {
+    "file": "test/admin-unlock-read-entrances.test.ts",
+    "promises": ["PRM-1169", "PRM-1170", "PRM-1171", "PRM-1172", "PRM-1175", "PRM-1200", "PRM-1201"]
+  },
+  "TST-4797": {
+    "file": "test/admin-unlock-read-entrances.test.ts",
+    "name": "PRM-1169: POST /v1/admin/unlocks refuses an owner without the developer role, and a developer's request with no reason or naming the org scope",
+    "runner": "core:admin-unlock-read-entrances",
+    "promises": ["PRM-1169"]
+  },
+  "TST-4798": {
+    "file": "test/admin-unlock-read-entrances.test.ts",
+    "name": "PRM-1170: a developer's agent is answered approval_required and unlocks nothing, while the developer's own unlock opens that one scope only",
+    "runner": "core:admin-unlock-read-entrances",
+    "promises": ["PRM-1170"]
+  },
+  "TST-4799": {
+    "file": "test/admin-unlock-read-entrances.test.ts",
+    "name": "PRM-1171: an unlock is left in the audit record with its reason, and one more than an hour old no longer opens the scope",
+    "runner": "core:admin-unlock-read-entrances",
+    "promises": ["PRM-1171"]
+  },
+  "TST-4800": {
+    "file": "test/admin-unlock-read-entrances.test.ts",
+    "name": "PRM-1172: GET /v1/admin/files/read answers an org admin the content of a saved text/plain and text/csv document",
+    "runner": "core:admin-unlock-read-entrances",
+    "promises": ["PRM-1172"]
+  },
+  "TST-4801": {
+    "file": "test/admin-unlock-read-entrances.test.ts",
+    "name": "PRM-1175: GET /v1/admin/crons/:id answers an org admin the list's row, 404 for another scope or an unknown id, and 403 to a person who is not an admin",
+    "runner": "core:admin-unlock-read-entrances",
+    "promises": ["PRM-1175"]
+  },
+  "TST-4802": {
+    "file": "test/admin-unlock-read-entrances.test.ts",
+    "name": "PRM-1200: GET /v1/soul answers 401 without a portal identity, and 403 to a person reading a scope they do not belong to",
+    "runner": "core:admin-unlock-read-entrances",
+    "promises": ["PRM-1200"]
+  },
+  "TST-4803": {
+    "file": "test/admin-unlock-read-entrances.test.ts",
+    "name": "PRM-1201: GET /v1/soul answers 200 with the scope's SOUL to its owner and its members, and the org scope to a teammate",
+    "runner": "core:admin-unlock-read-entrances",
+    "promises": ["PRM-1201"]
   }
 }

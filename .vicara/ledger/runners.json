@@ -6481,36 +6481,6 @@
     "select": null
   },
   {
-    "name": "core:admin-developer-role",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/admin-developer-role.test.ts"],
-    "timeout_s": 120,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
-    "name": "core:admin-artifact-pages",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/admin-artifact-pages.test.ts"],
-    "timeout_s": 120,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "core:web-ui-keychain",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/web-ui-keychain.test.ts"],
     "timeout_s": 120,
@@ -6544,21 +6514,6 @@
     "name": "core:shared-chat",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/shared-chat.test.ts"],
     "timeout_s": 300,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
-    "name": "core:soul-read-membership",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/soul-read-membership.test.ts"],
-    "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",
     "env": {
@@ -11475,6 +11430,38 @@
   {
     "name": "core:persona-access-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/persona-access-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:loop-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/loop-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:admin-unlock-read-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/admin-unlock-read-entrances.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",
