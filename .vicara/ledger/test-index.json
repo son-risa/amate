@@ -4112,5 +4112,10 @@
     "requirements": ["REQ-7", "REQ-24", "REQ-334"],
     "kind": "A",
     "own": true
+  },
+  "test/approval-command-entrances.test.ts": {
+    "requirements": ["REQ-42", "REQ-52"],
+    "kind": "A",
+    "own": true
   }
 }

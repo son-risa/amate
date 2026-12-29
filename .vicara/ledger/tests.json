@@ -13466,7 +13466,7 @@
   "TST-3609": {
     "file": "test/command-policy.test.ts",
     "runner": "core:command-policy",
-    "promises": ["PRM-1479", "PRM-1486", "PRM-1529"]
+    "promises": ["PRM-1529"]
   },
   "TST-3610": {
     "file": "test/personas.test.ts",
@@ -13530,18 +13530,11 @@
   "TST-3620": {
     "file": "test/agent-reply-check.test.ts",
     "name": "a turn that stops for an approval without writing anything does not repeat the previous turn's reply",
-    "runner": "core:agent-reply-check",
     "promises": ["PRM-1485"]
   },
   "TST-3621": {
     "file": "test/agent-reply-check.test.ts",
     "name": "a reply that sets off compaction of a long conversation is still delivered",
-    "runner": "core:agent-reply-check",
-    "promises": ["PRM-1485"]
-  },
-  "TST-3622": {
-    "file": "test/agent-reply-check.test.ts",
-    "runner": "core:agent-reply-check",
     "promises": ["PRM-1485"]
   },
   "TST-3623": {
@@ -14305,10 +14298,6 @@
     "name": "text and command names held in variables are read as the values they were given",
     "runner": "core:command-policy",
     "promises": ["PRM-1529"]
-  },
-  "TST-3767": {
-    "file": "test/postgres-run-activity-store.test.ts",
-    "promises": ["PRM-1530"]
   },
   "TST-3768": {
     "file": "test/postgres-run-activity-store.test.ts",
@@ -20785,5 +20774,33 @@
     "name": "PRM-1021: with a signed portal identity required, a request with none or naming another person is refused and changes nothing",
     "runner": "core:named-person-entrances",
     "promises": ["PRM-1021"]
+  },
+  "TST-4960": {
+    "file": "test/approval-command-entrances.test.ts",
+    "promises": ["PRM-1479", "PRM-1485", "PRM-1486", "PRM-1530"]
+  },
+  "TST-4961": {
+    "file": "test/approval-command-entrances.test.ts",
+    "name": "PRM-1479: a delete command named by a program variable needs approval, harmless values are allowed",
+    "runner": "core:approval-command-entrances",
+    "promises": ["PRM-1479"]
+  },
+  "TST-4962": {
+    "file": "test/approval-command-entrances.test.ts",
+    "name": "PRM-1485: a turn that stops for approval without writing has an empty reply, a compacting reply is delivered",
+    "runner": "core:approval-command-entrances",
+    "promises": ["PRM-1485"]
+  },
+  "TST-4963": {
+    "file": "test/approval-command-entrances.test.ts",
+    "name": "PRM-1486: rm -rf on a later line of a double-quoted script handed to a shell needs the same approval",
+    "runner": "core:approval-command-entrances",
+    "promises": ["PRM-1486"]
+  },
+  "TST-4964": {
+    "file": "test/approval-command-entrances.test.ts",
+    "name": "PRM-1530: old activity of a pending or running run is kept and of a done or failed run is cleared",
+    "runner": "core:approval-command-entrances",
+    "promises": ["PRM-1530"]
   }
 }
