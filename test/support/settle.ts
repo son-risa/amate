@@ -31,8 +31,10 @@ export const settle = async (check: () => boolean | Promise<boolean>, timeoutMs 
 };
 
 export async function settlesTo<T>(read: () => T | Promise<T>, expected: T): Promise<void> {
-  await settle(async () => isDeepStrictEqual(await read(), expected)).catch(() => undefined);
-  assert.deepEqual(await read(), expected);
+  await settle(async () => isDeepStrictEqual(await read(), expected)).catch(async (timedOut) => {
+    assert.deepEqual(await read(), expected);
+    throw timedOut;
+  });
 }
 
 export async function unrefused<T>(ask: () => T | Promise<T>): Promise<T> {
