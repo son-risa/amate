@@ -1749,7 +1749,7 @@
   },
   "TST-339": {
     "file": "test/loop-fire.test.ts",
-    "promises": ["PRM-349", "PRM-1487"]
+    "promises": ["PRM-1487"]
   },
   "TST-345": {
     "file": "test/skills-visible.test.ts",
@@ -1891,15 +1891,9 @@
     "runner": "core:runtime-tool-stale-choice",
     "promises": ["PRM-74"]
   },
-  "TST-401": {
-    "file": "test/session-title.test.ts",
-    "runner": "core:session-title-language",
-    "promises": ["PRM-78"]
-  },
   "TST-402": {
     "file": "test/session-title.test.ts",
     "name": "titles follow the language the person writes in, and a Japanese title survives the cleanup",
-    "runner": "core:session-title-language",
     "promises": ["PRM-78"]
   },
   "TST-417": {
@@ -8111,10 +8105,6 @@
     "file": "test/slack-delivery.test.ts",
     "promises": ["PRM-466"]
   },
-  "TST-1869": {
-    "file": "test/mcp-connectors.test.ts",
-    "promises": ["PRM-485"]
-  },
   "TST-1870": {
     "file": "plugins/portal/test/oidc.test.ts",
     "promises": ["PRM-487"]
@@ -8391,7 +8381,7 @@
   },
   "TST-1922": {
     "file": "test/run-signal-route.test.ts",
-    "promises": ["PRM-505", "PRM-1318"]
+    "promises": ["PRM-505"]
   },
   "TST-1923": {
     "file": "test/session-parentage.test.ts",
@@ -9479,11 +9469,6 @@
     "runner": "core:secret-drop",
     "promises": ["PRM-744", "PRM-745"]
   },
-  "TST-2266": {
-    "file": "test/files-http.test.ts",
-    "runner": "core:files-http",
-    "promises": ["PRM-748"]
-  },
   "TST-2267": {
     "file": "test/keychain.test.ts",
     "runner": "core:keychain",
@@ -9717,7 +9702,7 @@
   "TST-2511": {
     "file": "test/generic-chat-surface.test.ts",
     "runner": "core:generic-chat-surface",
-    "promises": ["PRM-906", "PRM-1444", "PRM-2121"]
+    "promises": ["PRM-1444"]
   },
   "TST-2512": {
     "file": "test/web-turn-browser.test.ts",
@@ -10214,12 +10199,6 @@
   "TST-2687": {
     "file": "test/suggested-activities.test.ts",
     "name": "the deployment language reaches the task of an existing managed cron",
-    "runner": "core:suggested-activities",
-    "promises": ["PRM-1010"]
-  },
-  "TST-2688": {
-    "file": "test/suggested-activities.test.ts",
-    "runner": "core:suggested-activities",
     "promises": ["PRM-1010"]
   },
   "TST-2689": {
@@ -11287,12 +11266,6 @@
   "TST-3094": {
     "file": "test/todos.test.ts",
     "name": "done and dismissed to-dos stay hidden and reach the next run's task, only for their owner",
-    "runner": "core:todos",
-    "promises": ["PRM-1106"]
-  },
-  "TST-3095": {
-    "file": "test/todos.test.ts",
-    "runner": "core:todos",
     "promises": ["PRM-1106"]
   },
   "TST-3096": {
@@ -12017,12 +11990,6 @@
   "TST-3303": {
     "file": "test/passive-channel-memory.test.ts",
     "name": "passive capture extracts verified Slack channels, Slack groups, and Generic Chat groups strictly into each room",
-    "runner": "core:passive-channel-memory",
-    "promises": ["PRM-1262"]
-  },
-  "TST-3304": {
-    "file": "test/passive-channel-memory.test.ts",
-    "runner": "core:passive-channel-memory",
     "promises": ["PRM-1262"]
   },
   "TST-3305": {
@@ -12051,12 +12018,6 @@
   "TST-3309": {
     "file": "test/side-chat-edit.test.ts",
     "name": "a side chat edits its anchored reply in place, and every reader sees the current text",
-    "runner": "core:side-chat-edit",
-    "promises": ["PRM-1266"]
-  },
-  "TST-3310": {
-    "file": "test/side-chat-edit.test.ts",
-    "runner": "core:side-chat-edit",
     "promises": ["PRM-1266"]
   },
   "TST-3311": {
@@ -12431,7 +12392,7 @@
   "TST-3409": {
     "file": "test/execute-scratch.test.ts",
     "runner": "core:execute-scratch",
-    "promises": ["PRM-1328", "PRM-1329"]
+    "promises": ["PRM-1329"]
   },
   "TST-3410": {
     "file": "test/local-sandbox-build-script.test.ts",
@@ -20724,5 +20685,85 @@
     "name": "PRM-1480: an owner pins a persona in a channel or a group, conversations started there wear it until unpinned unless given another, and pinning to a person or over another persona is refused",
     "runner": "core:person-feature-entrances",
     "promises": ["PRM-1480"]
+  },
+  "TST-4936": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "promises": ["PRM-906", "PRM-1010", "PRM-1106", "PRM-1266", "PRM-1318", "PRM-2121"]
+  },
+  "TST-4937": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "name": "PRM-906: a partner-chat event signed v1=00, with another secret, or 301 seconds ago is answered 401",
+    "runner": "core:chat-and-todo-entrances",
+    "promises": ["PRM-906"]
+  },
+  "TST-4938": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "name": "PRM-1010: with DEFAULT_LANGUAGE ja, a new chat adds the Japanese line to the owner's managed cron and leaves a rewritten task as written",
+    "runner": "core:chat-and-todo-entrances",
+    "promises": ["PRM-1010"]
+  },
+  "TST-4939": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "name": "PRM-1106: To-dos leave out what the person marked done or dismissed, and closing an id that is not theirs to close changes nothing",
+    "runner": "core:chat-and-todo-entrances",
+    "promises": ["PRM-1106"]
+  },
+  "TST-4940": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "name": "PRM-1266: two edits of the reply from its side chat answer ok, and the reply, the quote and the replayed history show them",
+    "runner": "core:chat-and-todo-entrances",
+    "promises": ["PRM-1266"]
+  },
+  "TST-4941": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "name": "PRM-1318: steering and aborting one's own run and withdrawing a queued one leave run_steer, run_abort and run_withdraw rows naming the person",
+    "runner": "core:chat-and-todo-entrances",
+    "promises": ["PRM-1318"]
+  },
+  "TST-4942": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "name": "PRM-2121: the AI's turn for a partner-chat message lists only the MCP server it names, none until that server is opened to guests, and a call carries its source",
+    "runner": "core:chat-and-todo-entrances",
+    "promises": ["PRM-2121"]
+  },
+  "TST-4943": {
+    "file": "test/room-and-computer-entrances.test.ts",
+    "promises": ["PRM-78", "PRM-349", "PRM-485", "PRM-748", "PRM-1262", "PRM-1328"]
+  },
+  "TST-4944": {
+    "file": "test/room-and-computer-entrances.test.ts",
+    "name": "PRM-78: a conversation's title is asked for in the person's language, and Japanese brackets and 。！、 are stripped like Latin ones",
+    "runner": "core:room-and-computer-entrances",
+    "promises": ["PRM-78"]
+  },
+  "TST-4945": {
+    "file": "test/room-and-computer-entrances.test.ts",
+    "name": "PRM-349: only a good inbox sync moves the mark of its last good sync",
+    "runner": "core:room-and-computer-entrances",
+    "promises": ["PRM-349"]
+  },
+  "TST-4946": {
+    "file": "test/room-and-computer-entrances.test.ts",
+    "name": "PRM-485: an MCP tool call from a turn is audited as mcp.call under the room's scope, with the run id and the caller",
+    "runner": "core:room-and-computer-entrances",
+    "promises": ["PRM-485"]
+  },
+  "TST-4947": {
+    "file": "test/room-and-computer-entrances.test.ts",
+    "name": "PRM-748: uploading into a channel the person is not in, or into another person's scope, is refused and they own no file",
+    "runner": "core:room-and-computer-entrances",
+    "promises": ["PRM-748"]
+  },
+  "TST-4948": {
+    "file": "test/room-and-computer-entrances.test.ts",
+    "name": "PRM-1262: one tick of passive channel capture writes each room's facts into that room's notebook, and a second tick asks the model nothing more",
+    "runner": "core:room-and-computer-entrances",
+    "promises": ["PRM-1262"]
+  },
+  "TST-4949": {
+    "file": "test/room-and-computer-entrances.test.ts",
+    "name": "PRM-1328: the scratch box in a DM turn names the same scope as the scoped box, and names who the run acts for",
+    "runner": "core:room-and-computer-entrances",
+    "promises": ["PRM-1328"]
   }
 }

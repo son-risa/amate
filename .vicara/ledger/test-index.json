@@ -4092,5 +4092,15 @@
     "requirements": ["REQ-17", "REQ-42", "REQ-51", "REQ-59", "REQ-253", "REQ-338"],
     "kind": "A",
     "own": true
+  },
+  "test/chat-and-todo-entrances.test.ts": {
+    "requirements": ["REQ-169", "REQ-192", "REQ-363", "REQ-391", "REQ-395", "REQ-433"],
+    "kind": "A",
+    "own": true
+  },
+  "test/room-and-computer-entrances.test.ts": {
+    "requirements": ["REQ-15", "REQ-40", "REQ-171", "REQ-186", "REQ-331", "REQ-393"],
+    "kind": "A",
+    "own": true
   }
 }
