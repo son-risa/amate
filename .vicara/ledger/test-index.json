@@ -4002,5 +4002,10 @@
     "requirements": ["REQ-130"],
     "kind": "A",
     "own": true
+  },
+  "test/persona-access-entrances.test.ts": {
+    "requirements": ["REQ-338", "REQ-339"],
+    "kind": "A",
+    "own": true
   }
 }

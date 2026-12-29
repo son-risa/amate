@@ -9644,16 +9644,9 @@
     "promises": [
       "PRM-920",
       "PRM-922",
-      "PRM-960",
-      "PRM-961",
       "PRM-962",
-      "PRM-963",
-      "PRM-964",
-      "PRM-965",
-      "PRM-966",
       "PRM-967",
       "PRM-968",
-      "PRM-969",
       "PRM-1023",
       "PRM-1150",
       "PRM-1151",
@@ -20010,5 +20003,51 @@
     "name": "PRM-1158: while admin-alice holds org_admin, POST /v1/admin/slack-installation/create answers 403 to owner-pat, who holds the owner role",
     "runner": "core:admin-refusal-entrances",
     "promises": ["PRM-1158"]
+  },
+  "TST-4778": {
+    "file": "test/persona-access-entrances.test.ts",
+    "promises": ["PRM-960", "PRM-961", "PRM-963", "PRM-964", "PRM-965", "PRM-966", "PRM-969"]
+  },
+  "TST-4779": {
+    "file": "test/persona-access-entrances.test.ts",
+    "name": "PRM-960: GET /v1/personas answers 200 with no personas to U_DAVE, who holds no role on U_ALICE's persona Ada, and 200 listing Ada with the role read to U_CAROL, who reads Ada",
+    "runner": "core:persona-access-entrances",
+    "promises": ["PRM-960"]
+  },
+  "TST-4780": {
+    "file": "test/persona-access-entrances.test.ts",
+    "name": "PRM-961: GET /v1/personas/:id of U_ALICE's persona Ada answers 404 not_found to U_DAVE, who holds no role on Ada, and 200 with Ada and the role read to U_CAROL, who reads Ada",
+    "runner": "core:persona-access-entrances",
+    "promises": ["PRM-961"]
+  },
+  "TST-4781": {
+    "file": "test/persona-access-entrances.test.ts",
+    "name": "PRM-963: PATCH /v1/personas/:id of U_ALICE's persona Ada answers 403 forbidden to U_CAROL, who only reads Ada, leaves Ada's detail as it was and writes no persona.update audit row, while U_BOB, a writer, gets 200 with the new description and one persona.update row naming U_BOB and Ada",
+    "runner": "core:persona-access-entrances",
+    "promises": ["PRM-963"]
+  },
+  "TST-4782": {
+    "file": "test/persona-access-entrances.test.ts",
+    "name": "PRM-964: DELETE /v1/personas/:id of U_ALICE's persona Ada answers 403 forbidden to U_BOB, a writer, leaves Ada's detail as it was and writes no persona.delete audit row, while U_ALICE, the owner, gets 200 with deleted true, Ada is gone and one persona.delete row names U_ALICE and Ada",
+    "runner": "core:persona-access-entrances",
+    "promises": ["PRM-964"]
+  },
+  "TST-4783": {
+    "file": "test/persona-access-entrances.test.ts",
+    "name": "PRM-965: POST /v1/personas/:id/versions/:version/restore of U_ALICE's persona Ada answers 403 forbidden to U_CAROL, who only reads Ada, restoring version 1, and 404 not_found to U_BOB, a writer, restoring version 9, which Ada never had, and Ada's detail stays as it was; U_BOB's restore of version 1 then answers 200 with version 3 and the instructions of version 1",
+    "runner": "core:persona-access-entrances",
+    "promises": ["PRM-965"]
+  },
+  "TST-4784": {
+    "file": "test/persona-access-entrances.test.ts",
+    "name": "PRM-966: PUT /v1/personas/:id/access on U_ALICE's persona Ada that gives U_CAROL write answers 403 forbidden to U_BOB, a writer, leaves Ada's detail as it was and writes no persona.access.set audit row, while the same change from U_ALICE, the owner, answers 200, gives U_CAROL write and writes one row naming U_ALICE and Ada",
+    "runner": "core:persona-access-entrances",
+    "promises": ["PRM-966"]
+  },
+  "TST-4785": {
+    "file": "test/persona-access-entrances.test.ts",
+    "name": "PRM-969: PUT /v1/sessions/:id/persona with U_ALICE's persona Ada answers 404 not_found to U_CAROL, who reads Ada, for U_ALICE's DM, which U_CAROL cannot see, and to U_DAVE, who holds no role on Ada, for U_DAVE's own DM; both DMs keep no persona and no session.persona.set audit row is written, while U_ALICE's PUT on U_ALICE's DM answers 200, the DM wears Ada and one row names U_ALICE and that DM",
+    "runner": "core:persona-access-entrances",
+    "promises": ["PRM-969"]
   }
 }
