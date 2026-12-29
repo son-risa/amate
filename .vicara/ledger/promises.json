@@ -16108,5 +16108,15 @@
     "operations": [],
     "settings": [],
     "closed": "検査の道具の性質"
+  },
+  "PRM-2145": {
+    "name": "A promise from upstream may be tied to test files the test index lists as written in this repository, as long as it is also tied to another test file. The check of the ledger is red when such a promise is tied to those files alone, to a file upstream lacks that the index does not list so, or to a file upstream holds that was rewritten here and listed so.",
+    "ja": "上流から来た約束には、試験の目次がこのリポジトリで書いた物として挙げる試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。そのような約束に結んだのがその file だけのとき、目次がそう挙げていない、上流に無い file を結んだとき、上流にある file をここで書き換えてそう挙げたときは、台帳の検査が赤になる",
+    "requirement": "REQ-37",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": [],
+    "closed": "検査の道具の性質"
   }
 }

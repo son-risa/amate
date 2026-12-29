@@ -19888,5 +19888,33 @@
     "name": "route-promises.json holds the current promises of every core route, and of the web and portal addresses that lead to one",
     "runner": "layer:six-lists-links",
     "promises": ["PRM-2140"]
+  },
+  "TST-4755": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "promises": ["PRM-2145"]
+  },
+  "TST-4756": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the upstream copy check passes a fork's own test file beside upstream's",
+    "runner": "layer:requirements",
+    "promises": ["PRM-2145"]
+  },
+  "TST-4757": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the upstream copy check fails a promise whose only test file is the fork's own",
+    "runner": "layer:requirements",
+    "promises": ["PRM-2145"]
+  },
+  "TST-4758": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the upstream copy check fails a file upstream lacks that is not listed as the fork's own",
+    "runner": "layer:requirements",
+    "promises": ["PRM-2145"]
+  },
+  "TST-4759": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the upstream copy check fails upstream's file listed as the fork's own after a rewrite",
+    "runner": "layer:requirements",
+    "promises": ["PRM-2145"]
   }
 }
