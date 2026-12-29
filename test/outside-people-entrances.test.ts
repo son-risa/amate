@@ -9,7 +9,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PUBLIC } from "@microsoft/teams.api";
-import type { AxiosAdapter, AxiosStatic } from "axios";
+import type { WebClientOptions } from "@slack/web-api";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { Agent } from "undici";
 import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
@@ -96,11 +96,12 @@ globalThis.fetch = async (input, init) => {
   return network(input, init);
 };
 let teamsRoster: Json[] = [];
-const connector: AxiosAdapter = async (request) => {
+type Connector = Extract<WebClientOptions["adapter"], (...args: never) => unknown>;
+const connector: Connector = async (request) => {
   const data = request.url?.toLowerCase().includes("members") ? { members: teamsRoster } : { id: "1700000000099" };
   return { data, status: 200, statusText: "OK", headers: {}, config: request };
 };
-(createRequire(import.meta.url)("axios") as AxiosStatic).defaults.adapter = connector;
+(createRequire(import.meta.url)("axios") as { defaults: { adapter: Connector } }).defaults.adapter = connector;
 const rerouted = new Map<string, string>();
 const loopback = new Agent();
 const dispatch = Agent.prototype.dispatch;

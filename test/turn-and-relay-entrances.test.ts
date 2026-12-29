@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
 import type { App as BoltApp } from "@slack/bolt";
 import { PUBLIC } from "@microsoft/teams.api";
-import type { AxiosAdapter, AxiosStatic } from "axios";
+import type { WebClientOptions } from "@slack/web-api";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { Agent } from "undici";
 import { createServer } from "../src/api/server.ts";
@@ -58,12 +58,13 @@ globalThis.fetch = async (input, init) => {
     throw new Error(`unexpected outside request to ${url.origin}${url.pathname}`);
   return network(input, init);
 };
-const connector: AxiosAdapter = async (config) => {
+type Connector = Extract<WebClientOptions["adapter"], (...args: never) => unknown>;
+const connector: Connector = async (config) => {
   const ada = { id: "29:ada", name: "Ada", email: "ada@example.com", tenantId: TEAMS.tenantId, userRole: "user" };
   const data = config.url?.toLowerCase().includes("members") ? { members: [ada] } : { id: "1700000000099" };
   return { data, status: 200, statusText: "OK", headers: {}, config };
 };
-(createRequire(import.meta.url)("axios") as AxiosStatic).defaults.adapter = connector;
+(createRequire(import.meta.url)("axios") as { defaults: { adapter: Connector } }).defaults.adapter = connector;
 const rerouted = new Map<string, string>();
 const loopback = new Agent();
 const dispatch = Agent.prototype.dispatch;
@@ -111,7 +112,7 @@ async function send(path: string, headers: Record<string, string>, body: Json, m
   const res = await fetch(`${base}${path}`, {
     method,
     headers: { "content-type": "application/json", ...headers },
-    body: JSON.stringify(body),
+    ...(method === "GET" ? {} : { body: JSON.stringify(body) }),
   });
   return { status: res.status, json: (await res.json()) as Json };
 }
