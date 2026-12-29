@@ -2551,7 +2551,8 @@
     - 検査 TST-1027 `plugins/web-ui/test/admin/users-page.test.ts` `admin promotion and admin invitations require confirmation before making a request`
   - PRM-1168 組織の管理者が組織の範囲で GET /v1/admin/sessions/:id/items/:seq に、会話の記録が切り詰めて見せた道具の出力（試した 1,000,000 文字）の番号を渡すと、その出力を切り詰めずに返す（AMATE）—— 変異 1 本
     - 検査 TST-3169 `test/admin-observability.test.ts` `admin transcripts project oversized tool output`
-    - 検査 TST-3177 `test/admin-observability.test.ts`
+    - 検査 TST-4856 `test/admin-read-write-entrances.test.ts`
+    - 検査 TST-4857 `test/admin-read-write-entrances.test.ts` `PRM-1168: GET /v1/admin/sessions/:id/items/:seq answers an org admin in full a tool output the transcript showed truncated`
   - PRM-1169 POST /v1/admin/unlocks は、開発者の役を持たない owner（試した 1 人）には 403 と forbidden を返し、開発者にも、reason の無い求めと組織の範囲を指す求めには 400 と bad_request を返す（AMATE）—— 変異 3 本
     - 検査 TST-3171 `test/admin-developer-role.test.ts` `a developer reads one scope's sessions only for an hour after an audited unlock`
     - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
@@ -2570,17 +2571,20 @@
     - 検査 TST-4800 `test/admin-unlock-read-entrances.test.ts` `PRM-1172: GET /v1/admin/files/read answers an org admin the content of a saved text/plain and text/csv document`
   - PRM-1173 GET /v1/admin/files/download は、組織の管理者に保存した文書（試した text/plain と text/csv）のバイトを 200 で返す。text/plain と image/png は inline で返して png には content-security-policy sandbox を付け、text/html と image/svg+xml は application/octet-stream の attachment で返す（AMATE）—— 変異 4 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
-    - 検査 TST-3177 `test/admin-observability.test.ts`
+    - 検査 TST-4856 `test/admin-read-write-entrances.test.ts`
+    - 検査 TST-4858 `test/admin-read-write-entrances.test.ts` `PRM-1173: GET /v1/admin/files/download answers an org admin a saved document's bytes, inline or as an attachment by type`
   - PRM-1174 組織の管理者の GET /v1/admin/files/read は file.read として監査の記録に残る。組織の管理者が GET /v1/admin/files/download で inline で返す型（試した text/plain と image/png）と attachment で返す型（試した text/html と image/svg+xml）を落とすと、file.view と file.download の両方が監査の記録に残る（AMATE）—— 変異 3 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
-    - 検査 TST-3177 `test/admin-observability.test.ts`
+    - 検査 TST-4856 `test/admin-read-write-entrances.test.ts`
+    - 検査 TST-4859 `test/admin-read-write-entrances.test.ts` `PRM-1174: an org admin's file read is audited as file.read, and downloads leave file.view and file.download`
   - PRM-1175 GET /v1/admin/crons/:id は、組織の管理者に、指した範囲（試した personal:U1）の定期実行を一覧と同じ行で返す。その定期実行の入っていない範囲（試した personal:OTHER）を指した求めと無い id には 404 を返し、管理者でない人（試した 1 人）には 403 を返す（AMATE）—— 変異 4 本
     - 検査 TST-993 `test/admin-artifact-pages.test.ts` `per-kind artifact reads are scope-filtered, authz-gated, and audited`
     - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
     - 検査 TST-4801 `test/admin-unlock-read-entrances.test.ts` `PRM-1175: GET /v1/admin/crons/:id answers an org admin the list's row, 404 for another scope or an unknown id, and 403 to a person who is not an admin`
   - PRM-1451 組織の、定期実行・子の AI・代わりのモデルの動かし方（モデル・考える深さ・速いモード）は、それぞれ PUT したとおりに読め、inherit か空の PUT でその 1 つが消える。個人の範囲・知らないモデル・知らない深さ・速いモードの無いモデルでの速いモードには 400 を返す（AMATE）—— 変異 6 本
-    - 検査 TST-387 `test/admin-resources.test.ts`
     - 検査 TST-1981 `test/admin-resources.test.ts` `org purpose runtimes round-trip, validate, and clear independently`
+    - 検査 TST-4856 `test/admin-read-write-entrances.test.ts`
+    - 検査 TST-4863 `test/admin-read-write-entrances.test.ts` `PRM-1451: the organization's cron, subagent and fallback runtimes are read back as PUT, cleared one at a time, and bad PUTs answer 400`
   - PRM-1453 組織の受け取りの印の絵文字は、消すまで、入れたとおりに読める。入っている間、Slack の bot はその中からだけ選び、入っていなければ、AMATE が選んだ絵文字と既定の絵文字が候補に入る（上流）—— 変異 4 本
     - 検査 TST-3564 `test/slack-ack-emoji.test.ts` `config store: ack emoji set/get/clear roundtrip, durable read included`
     - 検査 TST-3565 `test/slack-ack-emoji.test.ts` `ackPickCandidates: a live org override fully replaces the stock candidate set`
@@ -2630,14 +2634,17 @@
     - PRM-1382 guidance の道具の edit は、チャンネルと会話のどちらの指示でも、名指した 1 か所だけを書き換える。その文が無いときと 2 か所以上あるときは断り、指示は元のまま残す（上流）—— 変異 2 本
       - 検査 TST-3466 `test/agent-tools-control.test.ts` `guidance edit swaps one exact passage in either scope and refuses ambiguous or missing matches`
     - PRM-1447 管理者が組織の SOUL を PUT すると 200 が返り、範囲を読むと、新しい文、1 つ進んだ版の番号、文と書いた人の載った履歴が返る。古い版をもとにした PUT には 409 を返す（AMATE）—— 変異 2 本
-      - 検査 TST-387 `test/admin-resources.test.ts`
       - 検査 TST-3558 `test/admin-resources.test.ts` `a generic resource round-trips through the registry dispatch + read loop`
+      - 検査 TST-4856 `test/admin-read-write-entrances.test.ts`
+      - 検査 TST-4860 `test/admin-read-write-entrances.test.ts` `PRM-1447: an admin's PUT of the organization's SOUL is read back with the next version and its history, and a PUT from an older version answers 409`
     - PRM-1448 チャンネルには、管理者が決めるまで、自分の既定のモデルが無い。知っているモデルを base-model に PUT すると、そのチャンネルの値として読め、空のモデルで消え、知らないモデルには 400 を返す（AMATE）—— 変異 4 本
-      - 検査 TST-387 `test/admin-resources.test.ts`
       - 検査 TST-3559 `test/admin-resources.test.ts` `base-model is a sparse per-scope override: a channel pins its own model, empty clears back to inherit`
+      - 検査 TST-4856 `test/admin-read-write-entrances.test.ts`
+      - 検査 TST-4861 `test/admin-read-write-entrances.test.ts` `PRM-1448: a channel has no base model until an admin sets one, an empty model clears it, and an unknown model answers 400`
     - PRM-1449 チャンネルの見張りの方針は、管理者が PUT するまで空である。PUT した指示と、きっかけにする bot は、そのまま読める。組織の範囲への PUT と、bot を ID でなく名前で書いた PUT には 400、古い写しをもとにした PUT には 409 を返し、方針を変えない（AMATE）—— 変異 5 本
-      - 検査 TST-387 `test/admin-resources.test.ts`
       - 検査 TST-3560 `test/admin-resources.test.ts` `ambient-policy edits a channel's standing order and trigger bots through the registry`
+      - 検査 TST-4856 `test/admin-read-write-entrances.test.ts`
+      - 検査 TST-4862 `test/admin-read-write-entrances.test.ts` `PRM-1449: a channel's ambient policy is empty until an admin PUTs one, and refused PUTs answer 400 or 409`
     - PRM-1452 組織の、人の回を速いモードで回す設定は、入れるまで切れていて、入れると、同じ保存先を読む別の core でも入っている。入っているとき、人の回は、自分で選んでいない場合だけ速いモードになり、人が始めていない回は速いモードにならない（上流）—— 変異 5 本
       - 検査 TST-3562 `test/interactive-fast-mode.test.ts` `interactive fast mode defaults off and persists across instances`
       - 検査 TST-3563 `test/interactive-fast-mode.test.ts` `the org default reaches only human turns that expressed no preference`
