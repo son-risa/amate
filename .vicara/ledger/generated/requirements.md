@@ -2085,10 +2085,12 @@
   - **REQ-405 管理された Slack の入れ込みの受け渡しは、中継の鍵を持つ求めだけを受けて名指された組織に結び、取り外しは入れ込みより後のものだけが効く**（上流）
     - PRM-1156 組織が 2 つあり、管理された Slack の中継の鍵を持つ host で、POST /v1/slack/managed/installation は、中継の鍵でも組織の bridge の鍵でもない bearer に 401 を返し、中継の鍵での、別の組織に結ばれておらず、その組織により新しい入れ込みも無いワークスペースの入れ込みでは、そのワークスペースを本文の tenant の組織に結び、その組織でその installId の受け手が動いていれば 200 を返す（AMATE）—— 変異 2 本
       - 検査 TST-3149 `test/slack-managed-relay.test.ts` `installs into the tenant the relay names and records the workspace there`
-      - 検査 TST-3151 `test/slack-managed-relay.test.ts`
+      - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
+      - 検査 TST-4852 `test/turn-and-relay-entrances.test.ts` `PRM-1156: a relayed Slack installation is taken only with a relay or bridge token and lands in the named tenant`
     - PRM-1157 同じ host で、中継の鍵での DELETE /v1/slack/managed/installation は、teamId のワークスペースの入れ込みより前の eventTime の取り外しには 200 を返して入れ込みを残し、後の eventTime の取り外しではその組織の入れ込みを消す。入れ込みに無い installId の取り外しにも 200 を返し、入れ込みを残す（AMATE）—— 変異 3 本
       - 検査 TST-3150 `test/slack-managed-relay.test.ts` `removes a relayed installation only for uninstalls newer than it`
-      - 検査 TST-3151 `test/slack-managed-relay.test.ts`
+      - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
+      - 検査 TST-4853 `test/turn-and-relay-entrances.test.ts` `PRM-1157: a relayed Slack uninstall removes only an installation older than it, in that tenant`
     - PRM-1576 サインインが無くても、portal は、管理された Slack の入れ込み（POST と DELETE）、管理された Slack の出来事（POST）、1 つのペルソナの Slack アプリの出来事（POST）、Slack の同意の頁からの戻り（GET、? の後ろも付けて）を core へ渡し、core の答えを返す。管理された求めは authorization の見出しと本文を保ち、ブラウザの cookie はどれにも渡さない。管理された住所への別のメソッドと、それより長い道は 404 で、core に届かない。アプリの出来事より長い道は、頁を求めるのでない求めなら 401 になる（上流）—— 変異 5 本
       - 検査 TST-3945 `plugins/portal/test/slack-managed.test.ts` `managed Slack forwards exact methods and paths with service auth but no browser identity`
       - 検査 TST-3946 `plugins/portal/test/slack-managed.test.ts` `per-app Slack events and OAuth callback forward without a portal session`
@@ -2108,7 +2110,8 @@
     - 面: `route:POST /v1/surfaces/teams/activities`、`plugin-route:portal POST /v1/surfaces/teams/activities`
     - PRM-1340 POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない（AMATE）—— 変異 2 本
       - 検査 TST-3418 `test/teams-surface.test.ts` `turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens`
-      - 検査 TST-3419 `test/teams-surface.test.ts`
+      - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
+      - 検査 TST-4854 `test/turn-and-relay-entrances.test.ts` `PRM-1340: a Teams activity for another bot or an unbound Microsoft tenant never reaches the agent`
     - PRM-1341 結んだ Microsoft の組織からの署名つきの出来事は、その組織の会話の出来事として AI に届き、会話に居るほかの Microsoft の組織のゲストは社内の人の印を持たない（AMATE）—— 変異 1 本
       - 検査 TST-3418 `test/teams-surface.test.ts` `turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens`
       - 検査 TST-3419 `test/teams-surface.test.ts`
@@ -2119,7 +2122,8 @@
     - 面: `route:POST /v1/surfaces/ando/events`、`plugin-route:portal POST /v1/surfaces/ando/events`
     - PRM-1342 POST /v1/surfaces/ando/events は、結んだワークスペースの送り手の鍵でない印の届けと、どのワークスペースも結んでいない Ando のワークスペースあての届けに 401 を返し、どちらも AI に渡さない（AMATE）—— 変異 1 本
       - 検査 TST-3420 `test/ando-surface.test.ts` `turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest`
-      - 検査 TST-3421 `test/ando-surface.test.ts`
+      - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
+      - 検査 TST-4855 `test/turn-and-relay-entrances.test.ts` `PRM-1342: an Ando delivery with another key or for an unbound workspace never reaches the agent`
     - PRM-1343 ほかの組織と共有された会話からの届けは 200 を返して AI には何も渡らず、AI に渡る会話に居るワークスペースのゲストは社内の人の印を持たない（AMATE）—— 変異 2 本
       - 検査 TST-3420 `test/ando-surface.test.ts` `turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest`
       - 検査 TST-3421 `test/ando-surface.test.ts`
@@ -3467,7 +3471,8 @@
       - 検査 TST-1895 `test/inbox-selection.test.ts` `the feed projects only summary payload fields and the flag-disabled endpoint reads nothing`
     - PRM-910 alice の inbox_loops の旗が切れているあいだ、text Summarize で scopeId のない steer の web:alice:inbox への POST /api/turn は、app.turn や signalRun に届かずに 403 feature_disabled を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2514 `test/web-turn-browser.test.ts` `inbox turns, steers and approvals need the inbox feature flag`
-      - 検査 TST-2515 `test/web-turn-browser.test.ts`
+      - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
+      - 検査 TST-4851 `test/turn-and-relay-entrances.test.ts` `PRM-910: a steer to the inbox conversation is refused while the inbox_loops flag is off`
 - 掛かる業務の節: REQ-45 受信箱（届いた仕事を AI が片付ける）
   - **REQ-84 止めたループは動かず、手順書に無い送り出しや許しの無い送り出しは人に断りなく出ない**（上流）
     - PRM-139 止めたループは何も取り込まず動かず、失敗が続くループと手順書に無い送り出しをしたループは止められる（上流）—— 変異 1 本、升 GRD-1・GRD-4・GRD-6
@@ -3918,7 +3923,8 @@
       - 検査 TST-2022 `test/directory-resolve.test.ts` `authenticates directory reads with the separate portal key`
     - PRM-909 alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダー、analyticsSuppressed を名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、彼女の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーも analyticsSuppressed もなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-2513 `test/web-turn-browser.test.ts` `the server writes who sent a turn and where it goes; the browser's own claims never reach the agent`
-      - 検査 TST-2515 `test/web-turn-browser.test.ts`
+      - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
+      - 検査 TST-4850 `test/turn-and-relay-entrances.test.ts` `PRM-909: the server writes who sent a browser turn and where it goes, whatever the body claims`
     - PRM-953 署名されたポータルの身元を要る core で、principalId U1 つきの GET /v1/directory/channels?q=gen は、ポータルの身元がなければ 401 を返し、principalId U2 を名指す、または何も名指さない U1 のポータルの身元には 403 を返し、principalId U1 を名指す U1 のポータルの身元を処理に渡す（AMATE、retired）—— 変異 0 本、升 GRD-1
     - PRM-1199 portal の署名した身元を求める配備で、GET /v1/suggested-activities は、身元の無い求めに 401 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2602 `test/portal-identity-gate.test.ts` `binds the caller-named principalId of every person-scoped route to the portal actor`
