@@ -62226,6 +62226,18 @@
     "by": "hand, 2026-12-28"
   },
   {
+    "id": "guest-app-handed-over",
+    "file": "src/api/control-service.ts",
+    "find": "      const personAuthority = carriesPersonAuthority(capability);\n      if (capability.allowGuestActions && (req.type !== \"deploy\" || req.move))",
+    "replace": "      const personAuthority = true as boolean;\n      if (capability.allowGuestActions && req.type !== \"deploy\")",
+    "expect_red": ["TST-4887"],
+    "runner": "core:guest-chat-entrances",
+    "promise": "PRM-2126",
+    "aim": "the AI moves an app to another owner in a chat with a guest",
+    "why": "an app of the company leaves its owner from a chat a guest takes part in",
+    "by": "hand, 2026-12-29"
+  },
+  {
     "id": "guest-app-with-deployment-credentials",
     "file": "src/tools/primitives.ts",
     "find": "effectiveEntrypoint && !deps.allowGuestActions",

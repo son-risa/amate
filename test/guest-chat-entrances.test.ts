@@ -431,7 +431,9 @@ test("PRM-2126: in a chat with a guest the AI manages only the asker's own apps 
   assert.match(await handOver(ada.tools), /Invalid arguments/);
   assert.doesNotMatch(await handOver(internal.tools), /Invalid arguments/);
   const toScope = scopeId("personal", GRACE.email);
-  const moved = await ada.tools.shareArtifact({ type: "deploy", id: mine.id, scope: toScope, move: true });
+  const moved = await unrefused(() =>
+    ada.tools.shareArtifact({ type: "deploy", id: mine.id, scope: toScope, move: true }),
+  );
   assert.ok(!moved.ok && moved.message === "Only app access can be changed in a guest chat.", JSON.stringify(moved));
   await assert.rejects(ada.tools.shareArtifact({ type: "deploy", id: mine.id, scope: toScope }), NeedsApproval);
 });
