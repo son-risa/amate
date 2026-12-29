@@ -79,8 +79,9 @@
     - 検査 TST-1319 `test/outlook-mail-skill.test.ts`
     - 検査 TST-1329 `test/outlook-mail-skill.test.ts` `outlook-mail's invitations read every page of the Inbox up to a cap that they name, and leave out invitations that ask for no answer`
   - PRM-316 受信箱の項目の押下は、その検査を走らせた元だけが処理する。検査の後に項目が別の元に引き取られた場合、core は押下を変更ありとして断り、何も送らず、エージェントに何も渡さない（AMATE）—— 変異 1 本、升 GRD-7
-    - 検査 TST-1296 `test/loop-item-routes.test.ts`
     - 検査 TST-1322 `test/loop-item-routes.test.ts` `a press is acted on only by the source it was checked against, so an item adopted midway sends nothing`
+    - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
+    - 検査 TST-4918 `test/inbox-loop-entrances.test.ts` `PRM-316: a press on an inbox item taken up by a source after its checks is refused as changed, sends nothing and hands nothing to the agent`
   - PRM-319 Outlook の招待を受けるループだけが、同期の task に招待の手順を持ち、その手順は、人が Outlook で答えたか予定が取り消されたとき、招待の項目を閉じる（AMATE、retired）—— 変異 0 本
   - PRM-320 招待の項目への、主催者あての人のメモは、見た版のどの下書きとも同じく項目に保存されるので、再読み込みしても残る（AMATE、retired）—— 変異 0 本
   - PRM-321 Microsoft をつないだ人のために core が作る招待のループは、受信箱で読む人の言語の名前を、予定表のページとは別の独自の語の下に示し、人が選んだ名前は書かれたままにする（AMATE、retired）—— 変異 0 本
@@ -514,10 +515,11 @@
       - 検査 TST-64 `plugins/portal/test/app-only.test.ts` `a browser opening an ordinary screen with an app-only sign-in gets a page in its language`
       - 検査 TST-72 `plugins/portal/test/app-only.test.ts` `the different-account link asks the identity provider to sign in again`
     - PRM-12 ゲストの招待は 1 日の上限を守り、外への共有が切れているときは 1 通も出ない（AMATE）—— 変異 2 本、升 GRD-1・GRD-2・GRD-6・GRD-9
-      - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-50 `test/share-app.test.ts` `guest invitations sent at once to different people cannot pass the daily cap together`
       - 検査 TST-58 `test/share-app.test.ts` `with external app sharing off, a guest invitation is refused before anything leaves`
       - 検査 TST-59 `test/share-app.test.ts` `with external app sharing off, public links and outside emails are refused while org sharing still works`
+      - 検査 TST-4922 `test/outside-people-entrances.test.ts`
+      - 検査 TST-4923 `test/outside-people-entrances.test.ts` `PRM-12: guest invitations hold their daily cap, and with outside sharing off none leaves`
   - **REQ-24 アプリをそれ自身のアドレスで出す**（上流）
     - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 3 本、升 GRD-9
       - 検査 TST-12 `test/share-app.test.ts`
@@ -530,9 +532,10 @@
       - 検査 TST-4595 `test/deploy-subdomain-reach.test.ts` `subdomain ingress: an upstream 429 opens a shield that stops re-dialing the throttled app`
   - **REQ-25 共有の知らせ**（上流）
     - PRM-13 共有の通知はメンバーにだけ、組織の言語で届く（AMATE）—— 変異 4 本、升 GRD-1・GRD-3
-      - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-67 `test/share-app.test.ts` `a share notice goes to members only`
       - 検査 TST-74 `test/share-app.test.ts` `the share notice is written in the organization's language`
+      - 検査 TST-4922 `test/outside-people-entrances.test.ts`
+      - 検査 TST-4924 `test/outside-people-entrances.test.ts` `PRM-13: a share notice goes to members only, in the organization's language`
   - **REQ-26 アプリの箱を動かし続ける**（上流）
     - 面: `route:POST /v1/apps/:id/always-on`、`sweeper:fly-peer-termination`、`sweeper:var:idleSweeper`
     - PRM-16 止まった app のコンテナは再び起動され、使用中の host のポートは飛ばされる（AMATE）—— 変異 2 本、升 GRD-7
@@ -2135,7 +2138,8 @@
       - 検査 TST-4854 `test/turn-and-relay-entrances.test.ts` `PRM-1340: a Teams activity for another bot or an unbound Microsoft tenant never reaches the agent`
     - PRM-1341 結んだ Microsoft の組織からの署名つきの出来事は、その組織の会話の出来事として AI に届き、会話に居るほかの Microsoft の組織のゲストは社内の人の印を持たない（AMATE）—— 変異 1 本
       - 検査 TST-3418 `test/teams-surface.test.ts` `turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens`
-      - 検査 TST-3419 `test/teams-surface.test.ts`
+      - 検査 TST-4922 `test/outside-people-entrances.test.ts`
+      - 検査 TST-4927 `test/outside-people-entrances.test.ts` `PRM-1341: a signed activity from the bound Microsoft tenant reaches the agent, and a guest from another tenant is not a member`
     - PRM-2030 Teams の出来事を受ける本体の番地に、結んだ bot あてで、名指した相手先の住所あてに Microsoft の鍵で署名した出来事を送ると、確かめを通って 200 になる（試したのは AMATE が読まない種類の会話の物で、読まなかったと答える）。別の鍵の署名、別の bot あて、別の相手先の住所あては 401 unauthorized、結んでいない Microsoft の組織からの物は 404 unknown_account になる（AMATE）—— 変異 5 本
       - 検査 TST-4611 `test/outside-entrances.test.ts`
       - 検査 TST-4614 `test/outside-entrances.test.ts` `a Teams activity is accepted only for a bound Microsoft tenant, with Microsoft's signature for this bot and this service`
@@ -2147,7 +2151,8 @@
       - 検査 TST-4855 `test/turn-and-relay-entrances.test.ts` `PRM-1342: an Ando delivery with another key or for an unbound workspace never reaches the agent`
     - PRM-1343 ほかの組織と共有された会話からの届けは 200 を返して AI には何も渡らず、AI に渡る会話に居るワークスペースのゲストは社内の人の印を持たない（AMATE）—— 変異 2 本
       - 検査 TST-3420 `test/ando-surface.test.ts` `turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest`
-      - 検査 TST-3421 `test/ando-surface.test.ts`
+      - 検査 TST-4922 `test/outside-people-entrances.test.ts`
+      - 検査 TST-4928 `test/outside-people-entrances.test.ts` `PRM-1343: a delivery from a chat shared with another organization reaches the agent as nothing, and a workspace guest is not a member`
     - PRM-2029 Ando の出来事を受ける本体の番地に、結んだワークスペースの送り手の鍵で発言を送ると 200 になり、その会話の発言として入る。別の鍵の出来事と、結んでいないワークスペースを名乗る出来事は 401 unauthorized になり、何も入らない（AMATE）—— 変異 3 本
       - 検査 TST-4611 `test/outside-entrances.test.ts`
       - 検査 TST-4613 `test/outside-entrances.test.ts` `an Ando message is taken in only from the workspace this organization is bound to, with its sender key`
@@ -2380,7 +2385,8 @@
       - 検査 TST-1863 `test/admin-external-users.test.ts` `an identity provider admin is not forgotten, and the admin is told why`
       - 検査 TST-1864 `test/admin-external-users.test.ts` `revoking does not freeze the identity provider account; only forgetting a day later does`
       - 検査 TST-1865 `test/admin-external-users.test.ts` `createIdpAccounts freezes an account beside the invite endpoint with the same credentials`
-      - 検査 TST-1871 `test/admin-external-users.test.ts`
+      - 検査 TST-4922 `test/outside-people-entrances.test.ts`
+      - 検査 TST-4925 `test/outside-people-entrances.test.ts` `PRM-489: removing an external teammate or guest two days after their access ended freezes the address first and keeps the record when the freeze is refused`
   - **REQ-179 設定の Account に、IdP のプロフィールを直すリンクを出す**（AMATE）
     - PRM-805 GET /me は、WEB_UI_PROFILE_URL が https のアドレスのときだけ profileUrl を運び（http、javascript:、解析できないもの、空白は持たない）、管理者がなりすましているあいだは決して運ばない（AMATE）—— 変異 2 本
       - 検査 TST-2332 `test/web-me.test.ts` `/me describes the signed-in person, the company and the web app's settings, in the relay's shape`
@@ -2542,8 +2548,9 @@
       - 検査 TST-3127 `test/tenant-sign-in.test.ts`
       - 検査 TST-3261 `test/tenant-sign-in.test.ts` `the portal stores a signed-in person's name in their own tenant, and the canonical lookup returns it`
     - PRM-1230 組織を 1 つに決めていない、署名した portal の身元を求め、署名の無い source の求めを通す配備で、principalId が内の人である portal の身元の人自身で、まだ名前を記録していない人への POST /v1/principals/profile は、200 と ok true・changed true を返す。その後のその id の GET /v1/principals/:id/canonical は、送った名前の前後の空白を除き、続く空白を 1 つにしたものを displayName に返す（AMATE）—— 変異 4 本
-      - 検査 TST-3127 `test/tenant-sign-in.test.ts`
       - 検査 TST-3261 `test/tenant-sign-in.test.ts` `the portal stores a signed-in person's name in their own tenant, and the canonical lookup returns it`
+      - 検査 TST-4922 `test/outside-people-entrances.test.ts`
+      - 検査 TST-4926 `test/outside-people-entrances.test.ts` `PRM-1230: with no fixed tenant, the portal records the signed-in person's name, trimmed and single spaced`
     - PRM-1570 portal は、サインインした人が誰かを core に尋ね、その答えを 1 分のあいだ尋ね直さずに使う。その後は、使う前に core に尋ね直す。core が答えられないあいだは、最後の答えを、古い物という印を付けて、core が最後に確かめてから 5 分まで使い、使える答えが無ければ、誰か分からないと返す。core がその人をもう受け入れないと答えたら、前の答えの代わりに、すぐにそう返す。1 分を過ぎた後に同じ人の求めが同時に来ても、core には 1 回だけ尋ねる（上流）—— 変異 6 本
       - 検査 TST-3930 `plugins/portal/test/canonical.test.ts` `a failed lookup with no earlier answer reports the identity as unavailable`
       - 検査 TST-3931 `plugins/portal/test/canonical.test.ts` `an expired answer is refreshed before use, and the last one is reused only when core cannot answer`
@@ -3565,10 +3572,12 @@
       - 検査 TST-570 `test/loop-source-send.test.ts` `an agent posting through the API and an item with unknown provenance get every mention disarmed`
     - PRM-309 エージェントが受信箱の項目を送れるのは、その項目自身の会話からだけである。その会話は人だけが（書き込むか操作の 1 つを押して）開き、そこから再開した後の回が続く。定期の同期や別の項目の会話からの送信は断って記録し、人自身の押下は引き続き送る（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-1295 `test/loop-item-routes.test.ts` `an agent sends an inbox item only from a turn the person started on that item`
-      - 検査 TST-1296 `test/loop-item-routes.test.ts`
+      - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
+      - 検査 TST-4916 `test/inbox-loop-entrances.test.ts` `PRM-309: the agent sends an inbox item only from that item's own conversation, which the person opens; other sends are refused and recorded`
     - PRM-315 既知の元の受信箱の項目は、その元の解析が受け入れたものだけを持つ。元を名指さない取り込みは、その元を payload でかたることも、すでに 1 つの元が持つ項目を上書きすることもできない（AMATE）—— 変異 2 本、升 GRD-1
-      - 検査 TST-1296 `test/loop-item-routes.test.ts`
       - 検査 TST-1321 `test/loop-item-routes.test.ts` `an item cannot pose as a known source without being parsed as one, nor overwrite one that was`
+      - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
+      - 検査 TST-4917 `test/inbox-loop-entrances.test.ts` `PRM-315: an inbox item for a known source holds only what that source's parse accepted; an unnamed ingest can neither claim nor overwrite it`
 - 掛かる業務の節: REQ-48 記憶と検索
   - **REQ-89 記憶は会話で決まったノートに書かれる。AI がほかに書く先として選べるのは、その回に書く権利のある、組織のノートとペルソナのノート、それに管理者の権限で動く回に管理の口が許すノートだけで、出所の印は AI も会話の文も変えられない**（上流）
     - PRM-149 AI の記憶の道具は、読むのは許されたノートだけを横断して探し、書くのは会話で決まったノートだけで、読むだけの回と、記憶に書かない設定のときは書かない（上流）—— 変異 1 本、升 GRD-1・GRD-2
@@ -5146,8 +5155,9 @@
       - 検査 TST-3762 `test/deploy-createdin-manage.test.ts` `every change a manager makes to an app names that manager; a signed rollback that names no one is refused`
       - 検査 TST-3763 `test/deploy-git-rw.test.ts` `a push names the person who pushed in the audit, not the app's creator`
     - PRM-1528 ループを作る・変える・動かす・消す、出荷の許しを出す・取り消す、自動運転を入れる・切る、できた出力を決める操作は、どれも、した人を名指す監査の行を残す。組織の管理者の carol が josh のループの許しを取り消し、自動運転を切り、止め、動かし、消したときは、josh でなく carol を名指す。もう出荷済みの出力で出荷を押しても、行は残らない（AMATE）—— 変異 3 本、升 GRD-4
-      - 検査 TST-1957 `test/loop-routes.test.ts`
       - 検査 TST-3761 `test/loop-routes.test.ts` `every change to a loop leaves an audit row naming who did it`
+      - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
+      - 検査 TST-4921 `test/inbox-loop-entrances.test.ts` `PRM-1528: every change to a loop leaves an audit row naming who did it, an admin's included, and shipping a shipped output leaves none`
 - **REQ-41 監査**（上流、retired）
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-60 監査の記録は、再起動しても消えず、二度書いても 1 行になる**（上流）
@@ -5302,11 +5312,13 @@
   - **REQ-39 受信箱の同期は、持ち主が元に届かないあいだ AI を起こさない**（AMATE）
     - PRM-64 受信箱の同期は、持ち主がその元のどれにも届かないときはエージェントを起こさず、その確認が失敗したときは動く（AMATE、retired）—— 変異 0 本、升 GRD-6
     - PRM-1302 受信箱の取り込みと判定の処理がつながった配備で、受信箱のループ（試した inbox:slack）の発火は、AI の回を起こさず、その処理を新しい会話を探す指定（discover true）で走らせ、silent と、処理の数を並べた note（試した `scanned 5, new 2, verdicts 3`）を返す（AMATE）—— 変異 3 本、升 GRD-6
-      - 検査 TST-339 `test/loop-fire.test.ts`
       - 検査 TST-3364 `test/loop-fire.test.ts` `inbox fires run the fetch and verdict pass instead of an agent turn`
+      - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
+      - 検査 TST-4919 `test/inbox-loop-entrances.test.ts` `PRM-1302: a fire of an inbox loop starts no agent turn, runs the fetch and verdict pass looking for new conversations, and answers silent with its counts`
     - PRM-1303 受信箱の取り込みと判定の処理がつながった配備で、受信箱のループ（試した inbox:slack）の発火は、その処理が例外を投げると failed を返して続けての失敗を 1 と数え、次の発火で処理が通ると silent を返して続けての失敗を 0 に戻す（AMATE）—— 変異 2 本、升 GRD-6
-      - 検査 TST-339 `test/loop-fire.test.ts`
       - 検査 TST-3365 `test/loop-fire.test.ts` `inbox pass exceptions count once and recover on a successful retry`
+      - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
+      - 検査 TST-4920 `test/inbox-loop-entrances.test.ts` `PRM-1303: an inbox fire whose pass throws answers failed and counts one failure, and the next successful one answers silent and resets it`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-54 運用の監視**（上流）
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
