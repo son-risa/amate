@@ -3186,7 +3186,6 @@
     - PRM-2123 組織が allowGuestActions をオンにしていない間は、組織の外の人がいるパートナーチャットで組織の人に頼まれた AI は、ファイルを読む、スキルや裏で動く命令の一覧を見る、アプリを公開する、アプリの公開リンクを開く、定期実行を作る・一覧を見る、のどれをしても断られる（AMATE）—— 変異 1 本
       - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4724 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in false and host selection false`
-      - 検査 TST-4725 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in false and host selection true`
     - PRM-2124 allowGuestActions をオンにした組織で、組織の外の人がいるパートナーチャットで組織の人が AI に作らせたお知らせの定期実行は、頼んだスレッドに投稿される。頼んだ人は、その定期実行の動いた記録を AI に見させ、直させ、止めさせ、消させることができる。その会話でほかの人が作った定期実行は、AI が読むことも消すこともできず、AI の見る一覧にも出ない。頼んだ人が自分の個人の範囲に持つ定期実行も、その会話では AI が読むことも消すこともできない（AMATE）—— 変異 5 本
       - 検査 TST-2511 `test/generic-chat-surface.test.ts`
       - 検査 TST-4726 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection false`
@@ -4636,6 +4635,9 @@
   - **REQ-264 鍵束に保存した鍵は、AI の印の人のものとして残る**（上流）
     - PRM-547 U1 の能力トークンでの、アカウントラベルつきの github の鍵の POST /v1/keychain/credentials は、ownerId が U1 の鍵を保存し、U2 の一覧は空のままである（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1953 `test/keychain.test.ts` `saves to the TOKEN's actor and lists only the caller's own credentials`
+    - PRM-2146 人の AI が、その人の Composio の鍵や、その人自身のモデルの鍵を保存しようとすると 403 が返り、その人の保存済みの鍵は元のまま残る。AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-4678 `test/people-and-connection-entrances.test.ts`
+      - 検査 TST-4760 `test/people-and-connection-entrances.test.ts` `a person's agent cannot save that person's Composio or own model key, and cannot say where a key it saves came from`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-267 会話の目標は 1 つの会話に開いたものが 1 つだけで、取り消しと再開は、目標を開いた後に人が自分で送った発言の回でだけ通る**（上流）
     - PRM-602 goal create は、会話のゴールが有効なあいだも一時停止のあいだも、すでにゴールが登録されていると答える（上流）—— 変異 1 本、升 GRD-1

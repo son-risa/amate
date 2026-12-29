@@ -16144,5 +16144,14 @@
     "state": "current",
     "operations": ["A-145"],
     "settings": []
+  },
+  "PRM-2146": {
+    "name": "A save by a person's agent of that person's Composio key or own model key answers 403, and the person's saved keys stay as they were. Another key the agent saves is recorded as saved from the agent's conversation, even when the request names another origin",
+    "ja": "人の AI が、その人の Composio の鍵や、その人自身のモデルの鍵を保存しようとすると 403 が返り、その人の保存済みの鍵は元のまま残る。AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される",
+    "requirement": "REQ-264",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-143"],
+    "settings": []
   }
 }

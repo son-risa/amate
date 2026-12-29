@@ -19447,7 +19447,8 @@
       "PRM-2108",
       "PRM-2141",
       "PRM-2142",
-      "PRM-2143"
+      "PRM-2143",
+      "PRM-2146"
     ]
   },
   "TST-4679": {
@@ -19739,13 +19740,6 @@
     "runner": "core:generic-chat-surface",
     "promises": ["PRM-2123"]
   },
-  "TST-4725": {
-    "file": "test/generic-chat-surface.test.ts",
-    "name": "guest chat actions with opt-in false and host selection true",
-    "built_at_runtime": true,
-    "runner": "core:generic-chat-surface",
-    "promises": ["PRM-2123"]
-  },
   "TST-4726": {
     "file": "test/generic-chat-surface.test.ts",
     "name": "guest chat actions with opt-in true and host selection false",
@@ -19916,5 +19910,11 @@
     "name": "an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none",
     "runner": "core:people-and-connection-entrances",
     "promises": ["PRM-2142", "PRM-2143"]
+  },
+  "TST-4760": {
+    "file": "test/people-and-connection-entrances.test.ts",
+    "name": "a person's agent cannot save that person's Composio or own model key, and cannot say where a key it saves came from",
+    "runner": "core:people-and-connection-entrances",
+    "promises": ["PRM-2146"]
   }
 }

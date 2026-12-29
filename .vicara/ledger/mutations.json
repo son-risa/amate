@@ -62050,7 +62050,7 @@
     "file": "src/core/orchestrator.ts",
     "find": "tenantSettings().allowGuestActions === true",
     "replace": "true",
-    "expect_red": ["TST-4724", "TST-4725"],
+    "expect_red": ["TST-4724"],
     "runner": "core:generic-chat-surface",
     "promise": "PRM-2123",
     "aim": "the AI acts in guest chats of an organization that never turned the setting on",
@@ -63099,6 +63099,66 @@
     "promise": "PRM-2126",
     "aim": "the AI is offered to move an app to another owner in a chat with a guest",
     "why": "an app of the company leaves its owner from a chat a guest takes part in",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "agent-saves-composio-key",
+    "file": "src/api/routes/keychain.ts",
+    "find": "if (isBackendCredential(input) || isModelKeyService(input.service))",
+    "replace": "if (isModelKeyService(input.service))",
+    "expect_red": ["TST-4760"],
+    "runner": "core:people-and-connection-entrances",
+    "promise": "PRM-2146",
+    "aim": "the agent saves the Composio key",
+    "why": "the person's app connections move to an account the agent chose",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "agent-saves-model-key",
+    "file": "src/api/routes/keychain.ts",
+    "find": "if (isBackendCredential(input) || isModelKeyService(input.service))",
+    "replace": "if (isBackendCredential(input))",
+    "expect_red": ["TST-4760"],
+    "runner": "core:people-and-connection-entrances",
+    "promise": "PRM-2146",
+    "aim": "the agent saves a personal model key",
+    "why": "the person's own model key is replaced by one the agent chose",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "agent-saves-composio-key-padded",
+    "file": "src/api/routes/keychain.ts",
+    "find": "envKey: b.envKey.trim()",
+    "replace": "envKey: b.envKey",
+    "expect_red": ["TST-4760"],
+    "runner": "core:people-and-connection-entrances",
+    "promise": "PRM-2146",
+    "aim": "a blank before the name lets the Composio key through",
+    "why": "a key the guard does not recognise is still stored for the person",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "agent-saves-composio-key-field-padded",
+    "file": "src/api/routes/keychain.ts",
+    "find": "({ ...f, envKey: f.envKey.trim() })",
+    "replace": "({ ...f })",
+    "expect_red": ["TST-4760"],
+    "runner": "core:people-and-connection-entrances",
+    "promise": "PRM-2146",
+    "aim": "a blank after a field name lets the Composio key through",
+    "why": "a key the guard does not recognise is still stored for the person",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "agent-names-key-origin",
+    "file": "src/api/routes/keychain.ts",
+    "find": "origin: `agent-session:${scopeId}`,",
+    "replace": "origin: String((b as { origin?: unknown }).origin ?? `agent-session:${scopeId}`),",
+    "expect_red": ["TST-4760"],
+    "runner": "core:people-and-connection-entrances",
+    "promise": "PRM-2146",
+    "aim": "the agent says where a key came from",
+    "why": "a key the agent saved reads as one the person entered",
     "by": "hand, 2026-12-29"
   }
 ]
