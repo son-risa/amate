@@ -89,21 +89,6 @@
     "requires": ["postgres"]
   },
   {
-    "name": "core:docker-deploy-provider",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/docker-deploy-provider.test.ts"],
-    "timeout_s": 120,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
     "name": "portal:router",
     "command": ["node", "--test", "--test-reporter=tap", "test/router.test.ts"],
     "timeout_s": 120,
@@ -858,21 +843,6 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "whole_s": 0.4
-  },
-  {
-    "name": "core:loop-fire",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/loop-fire.test.ts"],
-    "timeout_s": 120,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
   },
   {
     "name": "core:skills-visible",
@@ -2685,26 +2655,6 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "whole_s": 0.95
-  },
-  {
-    "name": "core:slack-rate-limit-notice",
-    "command": [
-      "node",
-      "--experimental-test-module-mocks",
-      "--test",
-      "--test-reporter=tap",
-      "test/slack-rate-limit-notice.test.ts"
-    ],
-    "timeout_s": 120,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "whole_s": 0.54
   },
   {
     "name": "core:slack-approval-repost",
@@ -11347,6 +11297,38 @@
   {
     "name": "core:room-and-computer-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/room-and-computer-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:operations-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/operations-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:named-person-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/named-person-entrances.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",

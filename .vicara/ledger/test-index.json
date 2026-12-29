@@ -4102,5 +4102,15 @@
     "requirements": ["REQ-15", "REQ-40", "REQ-171", "REQ-186", "REQ-331", "REQ-393"],
     "kind": "A",
     "own": true
+  },
+  "test/operations-entrances.test.ts": {
+    "requirements": ["REQ-26", "REQ-45", "REQ-55", "REQ-167", "REQ-227"],
+    "kind": "A",
+    "own": true
+  },
+  "test/named-person-entrances.test.ts": {
+    "requirements": ["REQ-7", "REQ-24", "REQ-334"],
+    "kind": "A",
+    "own": true
   }
 }

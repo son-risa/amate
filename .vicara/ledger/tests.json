@@ -47,15 +47,11 @@
   },
   "TST-12": {
     "file": "test/share-app.test.ts",
-    "promises": ["PRM-14", "PRM-521"]
+    "promises": ["PRM-521"]
   },
   "TST-13": {
     "file": "plugins/web-ui/test/app-view.test.ts",
     "promises": ["PRM-15"]
-  },
-  "TST-14": {
-    "file": "test/docker-deploy-provider.test.ts",
-    "promises": ["PRM-16"]
   },
   "TST-15": {
     "file": "test/browser-model.test.ts",
@@ -63,7 +59,7 @@
   },
   "TST-16": {
     "file": "test/oauth.test.ts",
-    "promises": ["PRM-18", "PRM-332", "PRM-1402"]
+    "promises": ["PRM-332", "PRM-1402"]
   },
   "TST-17": {
     "file": "test/connectors.test.ts",
@@ -220,13 +216,11 @@
   "TST-52": {
     "file": "test/docker-deploy-provider.test.ts",
     "name": "a container left stopped by a host restart is reported missing",
-    "runner": "core:docker-deploy-provider",
     "promises": ["PRM-16"]
   },
   "TST-53": {
     "file": "test/docker-deploy-provider.test.ts",
     "name": "a host port another container already holds is skipped",
-    "runner": "core:docker-deploy-provider",
     "promises": ["PRM-16"]
   },
   "TST-54": {
@@ -1746,14 +1740,6 @@
     "name": "the mail broker sends the body it checked and drops the query on a write",
     "runner": "core:mail-broker",
     "promises": ["PRM-62", "PRM-63"]
-  },
-  "TST-339": {
-    "file": "test/loop-fire.test.ts",
-    "promises": ["PRM-1487"]
-  },
-  "TST-345": {
-    "file": "test/skills-visible.test.ts",
-    "promises": ["PRM-66"]
   },
   "TST-346": {
     "file": "test/skills-visible.test.ts",
@@ -7648,25 +7634,21 @@
   "TST-1784": {
     "file": "test/slack-rate-limit-notice.test.ts",
     "name": "DM notice is a normal reply and concurrent channel requester stays isolated",
-    "runner": "core:slack-rate-limit-notice",
     "promises": ["PRM-469"]
   },
   "TST-1785": {
     "file": "test/slack-rate-limit-notice.test.ts",
     "name": "no shared URL, unsafe setup URL, non429 and background requests stay quiet",
-    "runner": "core:slack-rate-limit-notice",
     "promises": ["PRM-469"]
   },
   "TST-1786": {
     "file": "test/slack-rate-limit-notice.test.ts",
     "name": "automatic and tool reads share a cooldown after normalizing the requester, without suppressing other people",
-    "runner": "core:slack-rate-limit-notice",
     "promises": ["PRM-469"]
   },
   "TST-1787": {
     "file": "test/slack-rate-limit-notice.test.ts",
     "name": "explicit read tools notify only for human Slack turns, using their original destination",
-    "runner": "core:slack-rate-limit-notice",
     "promises": ["PRM-469"]
   },
   "TST-1788": {
@@ -8112,10 +8094,6 @@
   "TST-1872": {
     "file": "test/slack-delivery.test.ts",
     "promises": ["PRM-467"]
-  },
-  "TST-1873": {
-    "file": "test/slack-rate-limit-notice.test.ts",
-    "promises": ["PRM-469"]
   },
   "TST-1874": {
     "file": "test/slack-approval-repost.test.ts",
@@ -9237,7 +9215,6 @@
   "TST-2092": {
     "file": "test/loop-fire.test.ts",
     "name": "the scan watermark moves only on a clean discovery fire, untouched by failures or item-only fires",
-    "runner": "core:loop-fire",
     "promises": ["PRM-349"]
   },
   "TST-2099": {
@@ -9495,11 +9472,6 @@
     "file": "test/auth-gate.test.ts",
     "runner": "core:auth-gate",
     "promises": ["PRM-1025"]
-  },
-  "TST-2295": {
-    "file": "test/portal-identity-gate.test.ts",
-    "runner": "core:portal-identity-gate",
-    "promises": ["PRM-1021"]
   },
   "TST-2322": {
     "file": "test/personal-model-account.test.ts",
@@ -12186,13 +12158,11 @@
   "TST-3364": {
     "file": "test/loop-fire.test.ts",
     "name": "inbox fires run the fetch and verdict pass instead of an agent turn",
-    "runner": "core:loop-fire",
     "promises": ["PRM-1302"]
   },
   "TST-3365": {
     "file": "test/loop-fire.test.ts",
     "name": "inbox pass exceptions count once and recover on a successful retry",
-    "runner": "core:loop-fire",
     "promises": ["PRM-1303"]
   },
   "TST-3366": {
@@ -12373,11 +12343,6 @@
     "name": "the container CLI is the one the core is configured to drive",
     "runner": "core:local-sandbox-build-script",
     "promises": ["PRM-1330"]
-  },
-  "TST-3406": {
-    "file": "test/postgres-audit-log.test.ts",
-    "runner": "core:postgres-audit-log",
-    "promises": ["PRM-1316"]
   },
   "TST-3407": {
     "file": "test/skills-use-audit.test.ts",
@@ -13588,7 +13553,6 @@
   "TST-3624": {
     "file": "test/loop-fire.test.ts",
     "name": "a ship, an item action or a work turn counts only when the agent reports its result",
-    "runner": "core:loop-fire",
     "promises": ["PRM-1487"]
   },
   "TST-3625": {
@@ -20765,5 +20729,61 @@
     "name": "PRM-1328: the scratch box in a DM turn names the same scope as the scoped box, and names who the run acts for",
     "runner": "core:room-and-computer-entrances",
     "promises": ["PRM-1328"]
+  },
+  "TST-4950": {
+    "file": "test/operations-entrances.test.ts",
+    "promises": ["PRM-16", "PRM-66", "PRM-469", "PRM-1316", "PRM-1487"]
+  },
+  "TST-4951": {
+    "file": "test/operations-entrances.test.ts",
+    "name": "PRM-16: a stopped app container is started again, and a taken host port is skipped",
+    "runner": "core:operations-entrances",
+    "promises": ["PRM-16"]
+  },
+  "TST-4952": {
+    "file": "test/operations-entrances.test.ts",
+    "name": "PRM-66: with a signing key, a rewritten published skill is withheld from the agent and reported once, stays listed for admins, and without a key every skill is served",
+    "runner": "core:operations-entrances",
+    "promises": ["PRM-66"]
+  },
+  "TST-4953": {
+    "file": "test/operations-entrances.test.ts",
+    "name": "PRM-469: a Slack history rate limit in a person's turn tells that person, once a minute per channel, and only over an https setup URL",
+    "runner": "core:operations-entrances",
+    "promises": ["PRM-469"]
+  },
+  "TST-4954": {
+    "file": "test/operations-entrances.test.ts",
+    "name": "PRM-1316: an audit row the database cannot take leaves one error log entry coded audit_persist_failed under the row's scope",
+    "runner": "core:operations-entrances",
+    "promises": ["PRM-1316"]
+  },
+  "TST-4955": {
+    "file": "test/operations-entrances.test.ts",
+    "name": "PRM-1487: an agent calling the same turn-carried action twice on one loop item in the same millisecond gets both runs carried out",
+    "runner": "core:operations-entrances",
+    "promises": ["PRM-1487"]
+  },
+  "TST-4956": {
+    "file": "test/named-person-entrances.test.ts",
+    "promises": ["PRM-14", "PRM-18", "PRM-1021"]
+  },
+  "TST-4957": {
+    "file": "test/named-person-entrances.test.ts",
+    "name": "PRM-14: an app's own address, as appUrl and as the browser redirect, is offered only when the gate that serves it is configured",
+    "runner": "core:named-person-entrances",
+    "promises": ["PRM-14"]
+  },
+  "TST-4958": {
+    "file": "test/named-person-entrances.test.ts",
+    "name": "PRM-18: consent and token refresh for Microsoft go to the directory the app is registered in",
+    "runner": "core:named-person-entrances",
+    "promises": ["PRM-18"]
+  },
+  "TST-4959": {
+    "file": "test/named-person-entrances.test.ts",
+    "name": "PRM-1021: with a signed portal identity required, a request with none or naming another person is refused and changes nothing",
+    "runner": "core:named-person-entrances",
+    "promises": ["PRM-1021"]
   }
 }
