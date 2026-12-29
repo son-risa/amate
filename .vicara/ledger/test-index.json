@@ -79,9 +79,6 @@
   "cli/test/aws.test.ts": {
     "kind": "C"
   },
-  "cli/test/cli-dispatch.test.ts": {
-    "kind": "C"
-  },
   "cli/test/combined-services.test.ts": {
     "kind": "D"
   },
@@ -760,7 +757,7 @@
     "kind": "A"
   },
   "plugins/web-ui/test/effort-confetti.test.ts": {
-    "kind": "D"
+    "kind": "B"
   },
   "plugins/web-ui/test/emoji-completion.test.ts": {
     "requirements": ["REQ-157"],
@@ -1168,7 +1165,7 @@
     "kind": "A"
   },
   "plugins/web-ui/test/side-chat-retry.test.ts": {
-    "kind": "C"
+    "kind": "B"
   },
   "plugins/web-ui/test/side-chat-running.test.ts": {
     "requirements": ["REQ-42"],
@@ -2119,7 +2116,7 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/dev-cli-lib.test.ts": {
-    "kind": "C"
+    "kind": "B"
   },
   "test/dev-doctor-event-delivery.test.ts": {
     "kind": "D"
