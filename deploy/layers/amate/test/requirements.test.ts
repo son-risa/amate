@@ -15,6 +15,7 @@ import {
   repeatedKey,
   requirementsMarkdown,
   testsOf,
+  checksHeldToUpstream,
   withMap,
   codeAreas,
   placementFaults,
@@ -834,9 +835,13 @@ test("a test file an upstream promise names is upstream's file at the tree's ups
     "base" in resolved,
     `the tree's upstream base could not be resolved (${"why" in resolved ? resolved.why : ""}). Fetch upstream`,
   );
-  const checks = Object.entries(promises)
-    .filter(([, p]) => p.origin === "upstream" && p.state === "current")
-    .flatMap(([id]) => testsOf(ledger, id).map((tid) => tests[tid]!));
+  const checks = checksHeldToUpstream(
+    Object.entries(promises)
+      .filter(([, p]) => p.origin === "upstream" && p.state === "current")
+      .map(([id]) => testsOf(ledger, id).map((tid) => tests[tid]!)),
+    JSON.parse(readFileSync(join(REPO, ".vicara/ledger/test-index.json"), "utf8")),
+    treeAt(REPO, resolved.base),
+  );
   const named = [...new Set(checks.map((check) => check.file))].sort();
   assert.deepEqual(
     upstreamCopyFaults(
@@ -884,6 +889,50 @@ test("the upstream copy check passes a fork that only adds to its excepted file"
     [],
   );
 });
+
+const OWN = "test/own.test.ts";
+const MARKED = { own: true };
+
+for (const [name, checked, index, fault] of [
+  [
+    "the upstream copy check passes a fork's own test file beside upstream's",
+    [KEPT, OWN],
+    { [OWN]: MARKED },
+    undefined,
+  ],
+  [
+    "the upstream copy check fails a promise whose only test file is the fork's own",
+    [OWN],
+    { [OWN]: MARKED },
+    /own\.test\.ts: differs from upstream/,
+  ],
+  [
+    "the upstream copy check fails a file upstream lacks without the fork's own mark",
+    [KEPT, OWN],
+    { [OWN]: { excluded: "Written in this repository; upstream has no such file" } },
+    /own\.test\.ts: differs/,
+  ],
+  [
+    "the upstream copy check fails upstream's file rewritten here, even with the fork's own mark",
+    [KEPT, ADDS],
+    { [ADDS]: MARKED },
+    /adds\.test\.ts: differs/,
+  ],
+] as const)
+  test(name, () => {
+    const faults = withFixture((f) => {
+      f.write(KEPT, "a\n");
+      f.write(ADDS, THEIRS);
+      const base = f.commit("upstream");
+      f.write(ADDS, OURS);
+      f.write(OWN, "b\n");
+      f.commit("fork");
+      const held = checksHeldToUpstream([checked.map((file) => ({ file }))], index, treeAt(f.root, base));
+      return upstreamCopyFaults(f.root, base, [...new Set(held.map(({ file }) => file))], {});
+    });
+    if (fault) assert.match(faults.join("\n"), fault);
+    else assert.deepEqual(faults, []);
+  });
 
 for (const [shape, fault, change] of [
   ["a named file rewritten on disk", /differs from HEAD/, (f) => f.write(KEPT, "a\nc\n")],

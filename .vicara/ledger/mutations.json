@@ -63160,5 +63160,53 @@
     "aim": "the agent says where a key came from",
     "why": "a key the agent saved reads as one the person entered",
     "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "own-test-beside-upstream-refused",
+    "file": "deploy/layers/amate/requirements.ts",
+    "find": "checks.filter((check) => !isOwn(check))",
+    "replace": "checks",
+    "expect_red": ["TST-4756"],
+    "runner": "layer:requirements",
+    "promise": "PRM-2145",
+    "aim": "a test file written here may stand beside upstream's",
+    "why": "an entrance test written here could not be tied to a promise from upstream",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "own-test-alone-accepted",
+    "file": "deploy/layers/amate/requirements.ts",
+    "find": "checks.every(isOwn) ? checks : checks.filter",
+    "replace": "checks.filter",
+    "expect_red": ["TST-4757"],
+    "runner": "layer:requirements",
+    "promise": "PRM-2145",
+    "aim": "a promise tied to this repository's test files alone is reported",
+    "why": "a copy written here could take the place of upstream's test with nobody told",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "own-test-unlisted-accepted",
+    "file": "deploy/layers/amate/requirements.ts",
+    "find": "index[file]?.own === true && !upstream.has(file)",
+    "replace": "index[file] !== undefined && !upstream.has(file)",
+    "expect_red": ["TST-4758"],
+    "runner": "layer:requirements",
+    "promise": "PRM-2145",
+    "aim": "only a file the index marks as written here is let through",
+    "why": "a test file upstream has dropped would still pass as checking upstream's promise",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "upstream-file-listed-as-own",
+    "file": "deploy/layers/amate/requirements.ts",
+    "find": "index[file]?.own === true && !upstream.has(file)",
+    "replace": "index[file]?.own === true",
+    "expect_red": ["TST-4759"],
+    "runner": "layer:requirements",
+    "promise": "PRM-2145",
+    "aim": "a file upstream holds is never taken as written here",
+    "why": "upstream's test could be rewritten here once the index marks the file",
+    "by": "hand, 2026-12-29"
   }
 ]
