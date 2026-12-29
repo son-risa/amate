@@ -19923,13 +19923,13 @@
   },
   "TST-4759": {
     "file": "deploy/layers/amate/test/requirements.test.ts",
-    "name": "the upstream copy check fails upstream's file listed as the fork's own after a rewrite",
+    "name": "the upstream copy check fails upstream's file rewritten here, even with the fork's own mark",
     "runner": "layer:requirements",
     "promises": ["PRM-2145"]
   },
   "TST-4758": {
     "file": "deploy/layers/amate/test/requirements.test.ts",
-    "name": "the upstream copy check fails a file upstream lacks that is not listed as the fork's own",
+    "name": "the upstream copy check fails a file upstream lacks without the fork's own mark",
     "runner": "layer:requirements",
     "promises": ["PRM-2145"]
   },

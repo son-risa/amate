@@ -2049,13 +2049,13 @@
   ],
   "PRM-2145": [
     {
-      "en": "A promise from upstream may be tied to test files the test index lists as written in this repository, as long as it is also tied to another test file.",
-      "ja": "上流から来た約束には、試験の目次がこのリポジトリで書いた物として挙げる試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。",
+      "en": "A promise from upstream may be tied to test files that the test index marks with `own: true`, as long as it is also tied to another test file.",
+      "ja": "上流から来た約束には、試験の目次で `own: true` の印を付けた試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。",
       "held": ["own-test-beside-upstream-refused"]
     },
     {
-      "en": "The check of the ledger is red when such a promise is tied to those files alone, to a file upstream lacks that the index does not list so, or to a file upstream holds that was rewritten here and listed so.",
-      "ja": "そのような約束に結んだのがその file だけのとき、目次がそう挙げていない、上流に無い file を結んだとき、上流にある file をここで書き換えてそう挙げたときは、台帳の検査が赤になる",
+      "en": "The check of the ledger is red when such a promise is tied to those files alone, to a file upstream lacks that does not carry the mark, or to a file upstream holds that was rewritten here, even with the mark.",
+      "ja": "そのような約束に結んだのがその file だけのとき、印の無い、上流に無い file を結んだとき、上流にある file をここで書き換えて結んだとき（印を付けても）は、台帳の検査が赤になる",
       "held": ["own-test-alone-accepted", "own-test-unlisted-accepted", "upstream-file-listed-as-own"],
       "uncounted": "the word limits one tie to those files; it does not speak of every place in the code"
     }

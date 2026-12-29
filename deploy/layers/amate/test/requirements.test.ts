@@ -907,13 +907,13 @@ for (const [name, checked, index, fault] of [
     /own\.test\.ts: differs from upstream/,
   ],
   [
-    "the upstream copy check fails a file upstream lacks that is not listed as the fork's own",
+    "the upstream copy check fails a file upstream lacks without the fork's own mark",
     [KEPT, OWN],
-    { [OWN]: { excluded: "Tests a developer tool" } },
+    { [OWN]: { excluded: "Written in this repository; upstream has no such file" } },
     /own\.test\.ts: differs/,
   ],
   [
-    "the upstream copy check fails upstream's file listed as the fork's own after a rewrite",
+    "the upstream copy check fails upstream's file rewritten here, even with the fork's own mark",
     [KEPT, ADDS],
     { [ADDS]: MARKED },
     /adds\.test\.ts: differs/,
