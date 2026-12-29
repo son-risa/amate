@@ -3995,5 +3995,8 @@
   },
   "test/worker-reaper.test.ts": {
     "kind": "B"
+  },
+  "test/admin-refusal-entrances.test.ts": {
+    "excluded": "Written in this repository; upstream has no such file"
   }
 }

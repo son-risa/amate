@@ -7333,7 +7333,7 @@
   "TST-1696": {
     "file": "test/admin-external-users.test.ts",
     "runner": "core:admin-external-users",
-    "promises": ["PRM-421", "PRM-596", "PRM-1133", "PRM-1140", "PRM-1324", "PRM-1325"]
+    "promises": ["PRM-1133", "PRM-1140", "PRM-1324", "PRM-1325"]
   },
   "TST-1700": {
     "file": "deploy/layers/amate/test/pi-ai-claude-code-2280.test.ts",
@@ -8951,10 +8951,6 @@
     "runner": "core:admin-tool",
     "promises": ["PRM-591"]
   },
-  "TST-2014": {
-    "file": "test/model-overlay.test.ts",
-    "promises": ["PRM-592", "PRM-593"]
-  },
   "TST-2015": {
     "file": "test/control-service.test.ts",
     "promises": ["PRM-566", "PRM-569", "PRM-574", "PRM-575", "PRM-583", "PRM-1109", "PRM-1481"]
@@ -9776,11 +9772,6 @@
     "runner": "core:admin-offboard",
     "promises": ["PRM-900", "PRM-901"]
   },
-  "TST-2501": {
-    "file": "test/admin-offboard.test.ts",
-    "runner": "core:admin-offboard",
-    "promises": ["PRM-900", "PRM-901"]
-  },
   "TST-2502": {
     "file": "test/file-content-browser.test.ts",
     "name": "sandbox markdown download resolves the newest authorized file-library item by name",
@@ -9926,7 +9917,7 @@
   },
   "TST-2529": {
     "file": "test/memory-registry-pg.test.ts",
-    "promises": ["PRM-930", "PRM-932", "PRM-933", "PRM-950", "PRM-951", "PRM-952"]
+    "promises": ["PRM-932", "PRM-933", "PRM-950", "PRM-951", "PRM-952"]
   },
   "TST-2530": {
     "file": "test/admin-browser.test.ts",
@@ -12125,7 +12116,7 @@
   "TST-3153": {
     "file": "test/admin-owner-role.test.ts",
     "runner": "core:admin-owner-role",
-    "promises": ["PRM-1158", "PRM-1346"]
+    "promises": ["PRM-1346"]
   },
   "TST-3286": {
     "file": "test/spend-export.test.ts",
@@ -19969,5 +19960,57 @@
     "name": "an unsigned request to any of the six routes answers 401",
     "runner": "core:sign-in-lookup-entrances",
     "promises": ["PRM-2147"]
+  },
+  "TST-4769": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "promises": ["PRM-421", "PRM-592", "PRM-593", "PRM-596", "PRM-900", "PRM-901", "PRM-930", "PRM-1158"]
+  },
+  "TST-4770": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "name": "PRM-421: a person who is not an org admin is refused with 403 when inviting an external user, while an org admin's invitation is stored, listed apart and audited",
+    "runner": "core:admin-refusal-entrances",
+    "promises": ["PRM-421"]
+  },
+  "TST-4771": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "name": "PRM-592: PUT /v1/admin/model-registry/:model answers 403 to x-admin-actor bob@default-org, who is not an org admin",
+    "runner": "core:admin-refusal-entrances",
+    "promises": ["PRM-592"]
+  },
+  "TST-4772": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "name": "PRM-593: DELETE /v1/admin/model-registry/:model answers 403 to x-admin-actor bob@default-org, who is not an org admin",
+    "runner": "core:admin-refusal-entrances",
+    "promises": ["PRM-593"]
+  },
+  "TST-4773": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "name": "PRM-596: POST /v1/admin/users/invite for a@corp.example answers 403 to x-admin-actor user-uma@default-org, who is not an org admin",
+    "runner": "core:admin-refusal-entrances",
+    "promises": ["PRM-596"]
+  },
+  "TST-4774": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "name": "PRM-900: offboard of U1 with apply true answers 403 to user-uma and U1 stays internal; admin-alice offboarding admin-alice answers 400 and admin-alice stays internal",
+    "runner": "core:admin-refusal-entrances",
+    "promises": ["PRM-900"]
+  },
+  "TST-4775": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "name": "PRM-901: POST /v1/admin/users/U1/reactivate with no body answers 403 to x-admin-actor user-uma@default-org, who holds no admin grant",
+    "runner": "core:admin-refusal-entrances",
+    "promises": ["PRM-901"]
+  },
+  "TST-4776": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "name": "PRM-930: the 8 /v1/admin/memory-registry routes answer 403 to x-admin-actor U-nobody@default-org, naming none of personal:U1, brain.acme.example or qm-personal, and the registry record stays as it was",
+    "runner": "core:admin-refusal-entrances",
+    "promises": ["PRM-930"]
+  },
+  "TST-4777": {
+    "file": "test/admin-refusal-entrances.test.ts",
+    "name": "PRM-1158: while admin-alice holds org_admin, POST /v1/admin/slack-installation/create answers 403 to owner-pat, who holds the owner role",
+    "runner": "core:admin-refusal-entrances",
+    "promises": ["PRM-1158"]
   }
 }
