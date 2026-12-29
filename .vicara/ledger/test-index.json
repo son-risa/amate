@@ -4077,5 +4077,15 @@
     "requirements": ["REQ-58", "REQ-95", "REQ-142", "REQ-228", "REQ-389", "REQ-409"],
     "kind": "A",
     "own": true
+  },
+  "test/inbox-loop-entrances.test.ts": {
+    "requirements": ["REQ-1", "REQ-20", "REQ-39", "REQ-85"],
+    "kind": "A",
+    "own": true
+  },
+  "test/outside-people-entrances.test.ts": {
+    "requirements": ["REQ-23", "REQ-25", "REQ-178", "REQ-416", "REQ-421", "REQ-422"],
+    "kind": "A",
+    "own": true
   }
 }

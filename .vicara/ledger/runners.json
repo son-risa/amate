@@ -6811,36 +6811,6 @@
     "select": null
   },
   {
-    "name": "core:teams-surface",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/teams-surface.test.ts"],
-    "timeout_s": 120,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
-    "name": "core:ando-surface",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/ando-surface.test.ts"],
-    "timeout_s": 120,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "core:discord-integration",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/discord-integration.test.ts"],
     "timeout_s": 120,
@@ -11471,6 +11441,38 @@
   {
     "name": "core:group-chat-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/group-chat-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:inbox-loop-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/inbox-loop-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:outside-people-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/outside-people-entrances.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",

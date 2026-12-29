@@ -47,7 +47,7 @@
   },
   "TST-12": {
     "file": "test/share-app.test.ts",
-    "promises": ["PRM-12", "PRM-13", "PRM-14", "PRM-521"]
+    "promises": ["PRM-14", "PRM-521"]
   },
   "TST-13": {
     "file": "plugins/web-ui/test/app-view.test.ts",
@@ -1749,7 +1749,7 @@
   },
   "TST-339": {
     "file": "test/loop-fire.test.ts",
-    "promises": ["PRM-349", "PRM-1302", "PRM-1303", "PRM-1487"]
+    "promises": ["PRM-349", "PRM-1487"]
   },
   "TST-345": {
     "file": "test/skills-visible.test.ts",
@@ -5864,7 +5864,7 @@
   "TST-1296": {
     "file": "test/loop-item-routes.test.ts",
     "runner": "core:loop-item-routes",
-    "promises": ["PRM-309", "PRM-315", "PRM-316", "PRM-330"]
+    "promises": ["PRM-330"]
   },
   "TST-1297": {
     "file": "test/outlook-sent.test.ts",
@@ -8135,10 +8135,6 @@
     "file": "plugins/portal/test/oidc.test.ts",
     "promises": ["PRM-487"]
   },
-  "TST-1871": {
-    "file": "test/admin-external-users.test.ts",
-    "promises": ["PRM-489"]
-  },
   "TST-1872": {
     "file": "test/slack-delivery.test.ts",
     "promises": ["PRM-467"]
@@ -8599,7 +8595,7 @@
   },
   "TST-1957": {
     "file": "test/loop-routes.test.ts",
-    "promises": ["PRM-538", "PRM-539", "PRM-1528"]
+    "promises": ["PRM-538", "PRM-539"]
   },
   "TST-1958": {
     "file": "test/admin-agent-capability.test.ts",
@@ -11456,7 +11452,7 @@
   "TST-3127": {
     "file": "test/tenant-sign-in.test.ts",
     "runner": "core:tenant-sign-in",
-    "promises": ["PRM-1228", "PRM-1229", "PRM-1230"]
+    "promises": ["PRM-1228", "PRM-1229"]
   },
   "TST-3128": {
     "file": "test/trusted-self-serve.test.ts",
@@ -12507,24 +12503,12 @@
   "TST-3418": {
     "file": "test/teams-surface.test.ts",
     "name": "turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens",
-    "runner": "core:teams-surface",
     "promises": ["PRM-1340", "PRM-1341"]
-  },
-  "TST-3419": {
-    "file": "test/teams-surface.test.ts",
-    "runner": "core:teams-surface",
-    "promises": ["PRM-1341"]
   },
   "TST-3420": {
     "file": "test/ando-surface.test.ts",
     "name": "turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest",
-    "runner": "core:ando-surface",
     "promises": ["PRM-1342", "PRM-1343"]
-  },
-  "TST-3421": {
-    "file": "test/ando-surface.test.ts",
-    "runner": "core:ando-surface",
-    "promises": ["PRM-1343"]
   },
   "TST-3422": {
     "file": "test/discord-integration.test.ts",
@@ -20660,5 +20644,85 @@
     "name": "PRM-1270: adding then removing leaves an added and a removed line naming both, and the model is replayed neither",
     "runner": "core:group-chat-entrances",
     "promises": ["PRM-1270"]
+  },
+  "TST-4915": {
+    "file": "test/inbox-loop-entrances.test.ts",
+    "promises": ["PRM-309", "PRM-315", "PRM-316", "PRM-1302", "PRM-1303", "PRM-1528"]
+  },
+  "TST-4916": {
+    "file": "test/inbox-loop-entrances.test.ts",
+    "name": "PRM-309: the agent sends an inbox item only from that item's own conversation, which the person opens; other sends are refused and recorded",
+    "runner": "core:inbox-loop-entrances",
+    "promises": ["PRM-309"]
+  },
+  "TST-4917": {
+    "file": "test/inbox-loop-entrances.test.ts",
+    "name": "PRM-315: an inbox item for a known source holds only what that source's parse accepted; an unnamed ingest can neither claim nor overwrite it",
+    "runner": "core:inbox-loop-entrances",
+    "promises": ["PRM-315"]
+  },
+  "TST-4918": {
+    "file": "test/inbox-loop-entrances.test.ts",
+    "name": "PRM-316: a press on an inbox item taken up by a source after its checks is refused as changed, sends nothing and hands nothing to the agent",
+    "runner": "core:inbox-loop-entrances",
+    "promises": ["PRM-316"]
+  },
+  "TST-4919": {
+    "file": "test/inbox-loop-entrances.test.ts",
+    "name": "PRM-1302: a fire of an inbox loop starts no agent turn, runs the fetch and verdict pass looking for new conversations, and answers silent with its counts",
+    "runner": "core:inbox-loop-entrances",
+    "promises": ["PRM-1302"]
+  },
+  "TST-4920": {
+    "file": "test/inbox-loop-entrances.test.ts",
+    "name": "PRM-1303: an inbox fire whose pass throws answers failed and counts one failure, and the next successful one answers silent and resets it",
+    "runner": "core:inbox-loop-entrances",
+    "promises": ["PRM-1303"]
+  },
+  "TST-4921": {
+    "file": "test/inbox-loop-entrances.test.ts",
+    "name": "PRM-1528: every change to a loop leaves an audit row naming who did it, an admin's included, and shipping a shipped output leaves none",
+    "runner": "core:inbox-loop-entrances",
+    "promises": ["PRM-1528"]
+  },
+  "TST-4922": {
+    "file": "test/outside-people-entrances.test.ts",
+    "promises": ["PRM-12", "PRM-13", "PRM-489", "PRM-1230", "PRM-1341", "PRM-1343"]
+  },
+  "TST-4923": {
+    "file": "test/outside-people-entrances.test.ts",
+    "name": "PRM-12: guest invitations hold their daily cap, and with outside sharing off none leaves",
+    "runner": "core:outside-people-entrances",
+    "promises": ["PRM-12"]
+  },
+  "TST-4924": {
+    "file": "test/outside-people-entrances.test.ts",
+    "name": "PRM-13: a share notice goes to members only, in the organization's language",
+    "runner": "core:outside-people-entrances",
+    "promises": ["PRM-13"]
+  },
+  "TST-4925": {
+    "file": "test/outside-people-entrances.test.ts",
+    "name": "PRM-489: removing an external teammate or guest two days after their access ended freezes the address first and keeps the record when the freeze is refused",
+    "runner": "core:outside-people-entrances",
+    "promises": ["PRM-489"]
+  },
+  "TST-4926": {
+    "file": "test/outside-people-entrances.test.ts",
+    "name": "PRM-1230: with no fixed tenant, the portal records the signed-in person's name, trimmed and single spaced",
+    "runner": "core:outside-people-entrances",
+    "promises": ["PRM-1230"]
+  },
+  "TST-4927": {
+    "file": "test/outside-people-entrances.test.ts",
+    "name": "PRM-1341: a signed activity from the bound Microsoft tenant reaches the agent, and a guest from another tenant is not a member",
+    "runner": "core:outside-people-entrances",
+    "promises": ["PRM-1341"]
+  },
+  "TST-4928": {
+    "file": "test/outside-people-entrances.test.ts",
+    "name": "PRM-1343: a delivery from a chat shared with another organization reaches the agent as nothing, and a workspace guest is not a member",
+    "runner": "core:outside-people-entrances",
+    "promises": ["PRM-1343"]
   }
 }
