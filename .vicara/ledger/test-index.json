@@ -4047,5 +4047,10 @@
     "requirements": ["REQ-53", "REQ-151"],
     "kind": "A",
     "own": true
+  },
+  "test/bot-and-inbox-entrances.test.ts": {
+    "requirements": ["REQ-45", "REQ-287", "REQ-338", "REQ-390", "REQ-401", "REQ-404"],
+    "kind": "A",
+    "own": true
   }
 }

@@ -5873,7 +5873,7 @@
   "TST-1296": {
     "file": "test/loop-item-routes.test.ts",
     "runner": "core:loop-item-routes",
-    "promises": ["PRM-309", "PRM-315", "PRM-316", "PRM-330", "PRM-637", "PRM-638", "PRM-1110", "PRM-1261"]
+    "promises": ["PRM-309", "PRM-315", "PRM-316", "PRM-330"]
   },
   "TST-1297": {
     "file": "test/outlook-sent.test.ts",
@@ -9610,7 +9610,7 @@
   "TST-2329": {
     "file": "test/personas.test.ts",
     "runner": "core:personas",
-    "promises": ["PRM-920", "PRM-922", "PRM-962", "PRM-967", "PRM-968", "PRM-1023", "PRM-1150", "PRM-1151", "PRM-1480"]
+    "promises": ["PRM-920", "PRM-922", "PRM-967", "PRM-968", "PRM-1023", "PRM-1480"]
   },
   "TST-2331": {
     "file": "test/browser-relay-moves.test.ts",
@@ -12041,7 +12041,6 @@
   "TST-3294": {
     "file": "test/scope-pins.test.ts",
     "name": "bot and shared scope pins enforce role write checks and normal chat access filtering",
-    "runner": "core:scope-pins",
     "promises": ["PRM-1254", "PRM-1255", "PRM-1256"]
   },
   "TST-3296": {
@@ -12078,11 +12077,6 @@
     "file": "test/spend-export.test.ts",
     "runner": "core:spend-export",
     "promises": ["PRM-1246", "PRM-1247", "PRM-1248", "PRM-1249", "PRM-1250", "PRM-1251"]
-  },
-  "TST-3295": {
-    "file": "test/scope-pins.test.ts",
-    "runner": "core:scope-pins",
-    "promises": ["PRM-1255"]
   },
   "TST-3297": {
     "file": "test/seeded-calendar-search.test.ts",
@@ -20433,5 +20427,57 @@
     "name": "PRM-1451: the organization's cron, subagent and fallback runtimes are read back as PUT, cleared one at a time, and bad PUTs answer 400",
     "runner": "core:admin-read-write-entrances",
     "promises": ["PRM-1451"]
+  },
+  "TST-4864": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "promises": ["PRM-637", "PRM-638", "PRM-962", "PRM-1110", "PRM-1150", "PRM-1151", "PRM-1255", "PRM-1261"]
+  },
+  "TST-4865": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "name": "PRM-637: When josh's loops are the inbox loops of every kind except Gmail (inbox:outlook and inbox:slack), GET /v1/loops/inbox with josh's capability answers 200 with {loop: null, syncCron: null}; and after POST /v1/loops/inbox/sync-cron answers with josh's loop whose surface is inbox:gmail, GET /v1/loops/inbox answers with that loop",
+    "runner": "core:bot-and-inbox-entrances",
+    "promises": ["PRM-637"]
+  },
+  "TST-4866": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "name": "PRM-638: When josh's loop with surface inbox:gmail names the cron cron-sync, which is enabled with schedule {everyMs: 600000} and lastFiredAt 1234, GET /v1/loops/inbox with josh's capability answers 200 with that loop and syncCron {id: cron-sync, enabled: true, schedule: {everyMs: 600000}, lastFiredAt: 1234}",
+    "runner": "core:bot-and-inbox-entrances",
+    "promises": ["PRM-638"]
+  },
+  "TST-4867": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "name": "PRM-962: POST /v1/personas answers 201 to U_EVE, who holds no persona, and writes one persona.create audit row naming U_EVE and the new persona",
+    "runner": "core:bot-and-inbox-entrances",
+    "promises": ["PRM-962"]
+  },
+  "TST-4868": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "name": "PRM-1110: When a person's inbox sync cron already exists, POST /v1/loops/inbox/sync-cron with an everyMs of 30 seconds (30000) is refused with 400",
+    "runner": "core:bot-and-inbox-entrances",
+    "promises": ["PRM-1110"]
+  },
+  "TST-4869": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "name": "PRM-1150: POST /v1/personas/suggest answers 400 to a brief of only spaces and to a brief over 4000 characters, and in the case tried, where the model answers the JSON name `Inbox Triage`, description `Sorts my inbox each morning` and emoji 📥, it answers 200 with that name, that description and an icon of that emoji",
+    "runner": "core:bot-and-inbox-entrances",
+    "promises": ["PRM-1150"]
+  },
+  "TST-4870": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "name": "PRM-1151: In the case tried, with the one-line brief `Summarize my email every morning`, POST /v1/personas/suggest answers that brief as the description when the model's answer has none, picks 📬 from the word email instead of the model's 🤖 emoji, and when the model's answer is not JSON names the persona `Summarize Email Every`, leaving out the filler word my",
+    "runner": "core:bot-and-inbox-entrances",
+    "promises": ["PRM-1151"]
+  },
+  "TST-4871": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "name": "PRM-1255: DELETE /v1/scope-pins/:id from a bot's owner answers 200 and takes the chat off the bot's scope, so the owner's GET /v1/scope-pins for that scope then lists no chat",
+    "runner": "core:bot-and-inbox-entrances",
+    "promises": ["PRM-1255"]
+  },
+  "TST-4872": {
+    "file": "test/bot-and-inbox-entrances.test.ts",
+    "name": "PRM-1261: GET /v1/loops/:id/items/:itemId from the loop owner's agent in the owner's own DM answers the item with that id, and 404 to an item id that does not exist",
+    "runner": "core:bot-and-inbox-entrances",
+    "promises": ["PRM-1261"]
   }
 }
