@@ -4032,5 +4032,10 @@
     "requirements": ["REQ-42"],
     "kind": "A",
     "own": true
+  },
+  "test/voice-entrances.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A",
+    "own": true
   }
 }

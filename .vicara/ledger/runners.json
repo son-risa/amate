@@ -11475,5 +11475,21 @@
     "done_line": "^# fail \\d+$",
     "select": null,
     "whole_s": 5
+  },
+  {
+    "name": "core:voice-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/voice-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
   }
 ]

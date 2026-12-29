@@ -11641,21 +11641,6 @@
     "runner": "core:voice-routes",
     "promises": ["PRM-1215", "PRM-1216"]
   },
-  "TST-3239": {
-    "file": "test/voice-routes.test.ts",
-    "runner": "core:voice-routes",
-    "promises": [
-      "PRM-1209",
-      "PRM-1210",
-      "PRM-1211",
-      "PRM-1212",
-      "PRM-1213",
-      "PRM-1214",
-      "PRM-1215",
-      "PRM-1216",
-      "PRM-1217"
-    ]
-  },
   "TST-3240": {
     "file": "test/desktop-download.test.ts",
     "name": "every download serves the verified installer or a 503",
@@ -20306,5 +20291,73 @@
     "name": "PRM-1131: PUT /v1/web/meetings/:id/notes answers 400 when notes is not text, saves text notes trimmed for the person who sent them, and lets an attendee shared into the meeting save their own notes beside the recorder's",
     "runner": "core:meeting-entrances",
     "promises": ["PRM-1131"]
+  },
+  "TST-4839": {
+    "file": "test/voice-entrances.test.ts",
+    "promises": [
+      "PRM-1209",
+      "PRM-1210",
+      "PRM-1211",
+      "PRM-1212",
+      "PRM-1213",
+      "PRM-1214",
+      "PRM-1215",
+      "PRM-1216",
+      "PRM-1217"
+    ]
+  },
+  "TST-4840": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1209: On a deployment with no OpenAI key, to a signed-in person (alice in the test), GET /v1/web/dictation answers enabled false and provider null, and POST /v1/web/dictation answers 404 with dictation_disabled",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1209"]
+  },
+  "TST-4841": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1210: On a deployment with no OpenAI key, to a signed-in person (alice in the test), GET /v1/web/voice answers only enabled false and model gpt-live-1, and POST /v1/web/voice/sessions answers 404 with voice_disabled",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1210"]
+  },
+  "TST-4842": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1211: On a deployment with an OpenAI key, GET /v1/web/dictation answers enabled true and provider OpenAI with cache-control no-store to the signed-in people tried (alice and bob), and enabled false to an admin impersonating someone",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1211"]
+  },
+  "TST-4843": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1212: On a deployment with an OpenAI key, POST /v1/web/dictation from a signed-in browser answers 403 to a request from another origin (https://evil.test and null were tried) or with no origin, 404 to an admin impersonating someone, and 415 to a content type that is not audio (text/plain)",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1212"]
+  },
+  "TST-4844": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1213: On a deployment with an OpenAI key, POST /v1/web/dictation given a non-empty audio body (audio/mp4 was tried) answers 200 with a body holding only text, the transcript OpenAI returned with its surrounding spaces removed; when OpenAI refuses with 401 it answers 502",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1213"]
+  },
+  "TST-4845": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1214: On a deployment with an OpenAI key, POST /v1/web/voice/sessions answers 401 to a request with no sign-in and 404 to an admin impersonating someone, and 400 to the bodies tried that are not JSON or whose sdp is not text beginning v=0 ({, null, [], {} and sdp bad)",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1214"]
+  },
+  "TST-4846": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1215: On a deployment with an OpenAI key, POST /v1/web/voice/sessions answers 201 with only the session id and the transport (type and sdp) OpenAI returned, leaving out the api_key OpenAI's answer carried, and asks OpenAI for the voice a person chose with PUT /v1/web/voice (carol) and for marin for a person who chose none (dave)",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1215"]
+  },
+  "TST-4847": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1216: On a deployment with an OpenAI key, PUT /v1/web/voice answers 400 with invalid_voice to the voices tried that are not offered (none, nova, 3, __proto__); when a signed-in person, not an admin impersonating them, sends an offered voice (vesper) from the same origin it answers 200, after which GET /v1/web/voice answers that voice to the person who chose it (carol) and marin to another person who chose none (dave)",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1216"]
+  },
+  "TST-4848": {
+    "file": "test/voice-entrances.test.ts",
+    "name": "PRM-1217: On a deployment with an OpenAI key, GET /v1/web/voice answers a signed-in person who chose no voice (bob) enabled true, model gpt-live-1, voice marin, the offered voices in voices and the voice prompt texts in prompts, with cache-control no-store",
+    "runner": "core:voice-entrances",
+    "promises": ["PRM-1217"]
   }
 }
