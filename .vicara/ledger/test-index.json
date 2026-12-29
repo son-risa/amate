@@ -4022,5 +4022,10 @@
     "requirements": ["REQ-78", "REQ-110", "REQ-295", "REQ-296", "REQ-330", "REQ-349", "REQ-390", "REQ-396"],
     "kind": "A",
     "own": true
+  },
+  "test/source-and-invite-entrances.test.ts": {
+    "requirements": ["REQ-45", "REQ-120", "REQ-177", "REQ-287", "REQ-327", "REQ-349"],
+    "kind": "A",
+    "own": true
   }
 }
