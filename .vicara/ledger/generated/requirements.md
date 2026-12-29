@@ -1107,17 +1107,20 @@
       - 検査 TST-2532 `test/personas.test.ts` `skills written into a persona show for everyone with a role on it, and nobody else`
     - PRM-921 GET /v1/personas/:id/versions は、personas の旗が入っていて U_ALICE の persona Ada への役割を持たない U_DAVE に 404 not_found を返し、Ada を読む U_CAROL に version 1 つきで 200 を返す（AMATE、retired）—— 変異 0 本
     - PRM-960 GET /v1/personas は、U_ALICE の persona Ada への役割を持たない U_DAVE に persona なしで 200 を、Ada を読む U_CAROL に役割 read つきで Ada を一覧して 200 を返す（AMATE）—— 変異 3 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2609 `test/personas.test.ts` `over HTTP, the persona list shows nothing to someone with no role`
+      - 検査 TST-4778 `test/persona-access-entrances.test.ts`
+      - 検査 TST-4779 `test/persona-access-entrances.test.ts` `PRM-960: GET /v1/personas answers 200 with no personas to U_DAVE, who holds no role on U_ALICE's persona Ada, and 200 listing Ada with the role read to U_CAROL, who reads Ada`
     - PRM-961 U_ALICE の persona Ada の GET /v1/personas/:id は、Ada への役割を持たない U_DAVE に 404 not_found を、Ada を読む U_CAROL に Ada と役割 read つきで 200 を返す（AMATE）—— 変異 1 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2610 `test/personas.test.ts` `over HTTP, a persona's page answers not found to someone with no role on it`
+      - 検査 TST-4778 `test/persona-access-entrances.test.ts`
+      - 検査 TST-4780 `test/persona-access-entrances.test.ts` `PRM-961: GET /v1/personas/:id of U_ALICE's persona Ada answers 404 not_found to U_DAVE, who holds no role on Ada, and 200 with Ada and the role read to U_CAROL, who reads Ada`
     - PRM-962 POST /v1/personas は、persona を持たない U_EVE に 201 を返し、U_EVE と新しい persona を名指す persona.create の監査の行を 1 つ書く（AMATE）—— 変異 3 本
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2611 `test/personas.test.ts` `over HTTP, creating a persona writes one audit row naming its maker`
     - PRM-969 U_ALICE の persona Ada の PUT /v1/sessions/:id/persona は、U_CAROL が見られない U_ALICE の DM について Ada を読む U_CAROL に、また U_DAVE 自身の DM について Ada への役割を持たない U_DAVE に 404 not_found を返し、どちらの DM も persona を持たず、session.persona.set の監査の行も書かれない。U_ALICE の DM への U_ALICE の PUT は 200 を返し、その DM は Ada をまとい、U_ALICE とその DM を名指す行が 1 つ書かれる（AMATE）—— 変異 2 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2618 `test/personas.test.ts` `over HTTP, putting a persona on a conversation the caller cannot see is refused and leaves it without one`
+      - 検査 TST-4778 `test/persona-access-entrances.test.ts`
+      - 検査 TST-4785 `test/persona-access-entrances.test.ts` `PRM-969: PUT /v1/sessions/:id/persona with U_ALICE's persona Ada answers 404 not_found to U_CAROL, who reads Ada, for U_ALICE's DM, which U_CAROL cannot see, and to U_DAVE, who holds no role on Ada, for U_DAVE's own DM; both DMs keep no persona and no session.persona.set audit row is written, while U_ALICE's PUT on U_ALICE's DM answers 200, the DM wears Ada and one row names U_ALICE and that DM`
     - PRM-1480 ペルソナの持ち主は、ペルソナを持つ人の設定でチャンネルかグループに留められる。留めたチャンネルはペルソナの詳細に出て、そこで始まるメンバーの会話は、別のペルソナを付けられた会話を除き、外すまでそのペルソナをまとう。人に留めることと、別のペルソナが留まっているチャンネルに留めることは断られる（AMATE）—— 変異 2 本
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-3610 `test/personas.test.ts` `a persona pinned in a channel is worn by every conversation there until it's unpinned`
@@ -1141,17 +1144,21 @@
       - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2518 `test/personas.test.ts` `every edit that changes a persona is a version anyone with a role can read, and writers can roll back`
     - PRM-963 U_ALICE の persona Ada の PATCH /v1/personas/:id は、Ada を読むだけの U_CAROL に 403 forbidden を返し、Ada の詳細を元のままにして persona.update の監査の行を書かず、書き手の U_BOB は新しい説明つきで 200 を得て、U_BOB と Ada を名指す persona.update の行が 1 つ書かれる（AMATE）—— 変異 1 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2612 `test/personas.test.ts` `over HTTP, a reader's edit of a persona is refused, changes nothing and writes no audit row`
+      - 検査 TST-4778 `test/persona-access-entrances.test.ts`
+      - 検査 TST-4781 `test/persona-access-entrances.test.ts` `PRM-963: PATCH /v1/personas/:id of U_ALICE's persona Ada answers 403 forbidden to U_CAROL, who only reads Ada, leaves Ada's detail as it was and writes no persona.update audit row, while U_BOB, a writer, gets 200 with the new description and one persona.update row naming U_BOB and Ada`
     - PRM-964 U_ALICE の persona Ada の DELETE /v1/personas/:id は、書き手の U_BOB に 403 forbidden を返し、Ada の詳細を元のままにして persona.delete の監査の行を書かず、持ち主の U_ALICE は deleted true で 200 を得て、Ada は消え、U_ALICE と Ada を名指す persona.delete の行が 1 つ書かれる（AMATE）—— 変異 1 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2613 `test/personas.test.ts` `over HTTP, a writer's delete of a persona is refused, changes nothing and writes no audit row`
+      - 検査 TST-4778 `test/persona-access-entrances.test.ts`
+      - 検査 TST-4782 `test/persona-access-entrances.test.ts` `PRM-964: DELETE /v1/personas/:id of U_ALICE's persona Ada answers 403 forbidden to U_BOB, a writer, leaves Ada's detail as it was and writes no persona.delete audit row, while U_ALICE, the owner, gets 200 with deleted true, Ada is gone and one persona.delete row names U_ALICE and Ada`
     - PRM-965 U_ALICE の persona Ada の POST /v1/personas/:id/versions/:version/restore は、Ada を読むだけの U_CAROL が version 1 を復元するときに 403 forbidden を、書き手の U_BOB が Ada が持ったことのない version 9 を復元するときに 404 not_found を返し、Ada の詳細は元のままである。U_BOB の version 1 の復元は、その後 version 3 と version 1 の指示つきで 200 を返す（AMATE）—— 変異 1 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2614 `test/personas.test.ts` `over HTTP, a reader's roll-back and a roll-back to a version the persona never had are refused and change nothing`
+      - 検査 TST-4778 `test/persona-access-entrances.test.ts`
+      - 検査 TST-4783 `test/persona-access-entrances.test.ts` `PRM-965: POST /v1/personas/:id/versions/:version/restore of U_ALICE's persona Ada answers 403 forbidden to U_CAROL, who only reads Ada, restoring version 1, and 404 not_found to U_BOB, a writer, restoring version 9, which Ada never had, and Ada's detail stays as it was; U_BOB's restore of version 1 then answers 200 with version 3 and the instructions of version 1`
     - PRM-966 U_ALICE の persona Ada に U_CAROL への write を与える PUT /v1/personas/:id/access は、書き手の U_BOB に 403 forbidden を返し、Ada の詳細を元のままにして persona.access.set の監査の行を書かず、持ち主の U_ALICE からの同じ変更は 200 を返し、U_CAROL に write を与えて、U_ALICE と Ada を名指す行を 1 つ書く（AMATE）—— 変異 1 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2615 `test/personas.test.ts` `over HTTP, a writer's change to who holds a persona is refused, changes nothing and writes no audit row`
+      - 検査 TST-4778 `test/persona-access-entrances.test.ts`
+      - 検査 TST-4784 `test/persona-access-entrances.test.ts` `PRM-966: PUT /v1/personas/:id/access on U_ALICE's persona Ada that gives U_CAROL write answers 403 forbidden to U_BOB, a writer, leaves Ada's detail as it was and writes no persona.access.set audit row, while the same change from U_ALICE, the owner, answers 200, gives U_CAROL write and writes one row naming U_ALICE and Ada`
     - PRM-1023 U_ALICE の persona Ada について、persona のサービスは次のとおり答える。Ada への役割を持たない次の呼び手には not_found を返す。U_BOB への personas.detail は not_found を返す。personas.assign は、U_BOB の DM と U_DAVE の DM について not_found を返し、U_DAVE の DM は persona を持たないままである。GET /v1/personas/:id/versions は、U_DAVE に 404 not_found を返し、Ada を読む U_CAROL には version 1 つきで 200 を返す。Ada への役割を持つ次の呼び手には forbidden を返す。読み取りだけを持つ U_CAROL への personas.update と、書き込みを持つ U_BOB への personas.setAccess、personas.remove、U_ALICE が付けた付与の personas.detachCredential は forbidden を返し、この 4 つのどの後も、アクセスと付けた鍵を含む Ada の詳細は元のままである。U_BOB 自身の保存した鍵を付ける personas.attachCredential は、読み取りを持つあいだの U_BOB にも、書き込みを持つあいだの U_BOB にも forbidden を返し、読み取りのもとでの断りの後、U_BOB の鍵は Ada に付いておらず、書き込みのもとでの断りの後、Ada の詳細は元のままである（AMATE）—— 変異 14 本
       - 検査 TST-2323 `test/personas.test.ts` `the creator owns the personas they make and others cannot see them`
       - 検査 TST-2324 `test/personas.test.ts` `readers chat, writers edit, only owners share, and the last owner cannot be removed`
