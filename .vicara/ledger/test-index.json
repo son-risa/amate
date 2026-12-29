@@ -225,7 +225,7 @@
     "kind": "D"
   },
   "desktop/test/install-handoff.test.mjs": {
-    "kind": "C"
+    "kind": "B"
   },
   "desktop/test/install.test.mjs": {
     "kind": "D"
