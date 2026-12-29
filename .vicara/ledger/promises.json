@@ -16153,5 +16153,14 @@
     "state": "current",
     "operations": ["A-143"],
     "settings": []
+  },
+  "PRM-2147": {
+    "name": "GET /v1/auth/broker/email-tenants, principal-tenants, host-tenant and link-tenant answer 401 to an unsigned request",
+    "ja": "GET /v1/auth/broker/ の email-tenants・principal-tenants・host-tenant・link-tenant は、署名の無い求めに 401 を返す",
+    "requirement": "REQ-51",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-542", "A-543", "A-544", "A-596"],
+    "settings": []
   }
 }

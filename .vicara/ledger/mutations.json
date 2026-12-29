@@ -63160,5 +63160,53 @@
     "aim": "the agent says where a key came from",
     "why": "a key the agent saved reads as one the person entered",
     "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "email-tenants-unsigned",
+    "file": "src/api/routes/auth-broker.ts",
+    "find": "path: \"/v1/auth/broker/email-tenants\", auth: \"source\",",
+    "replace": "path: \"/v1/auth/broker/email-tenants\", auth: \"public\",",
+    "expect_red": ["TST-4768"],
+    "runner": "core:sign-in-lookup-entrances",
+    "promise": "PRM-2147",
+    "aim": "email-tenants answers a request that carries no signature",
+    "why": "anyone who reaches the core could ask which organization a person, a host or a link belongs to",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "principal-tenants-unsigned",
+    "file": "src/api/routes/auth-broker.ts",
+    "find": "path: \"/v1/auth/broker/principal-tenants\",\n    auth: \"source\",",
+    "replace": "path: \"/v1/auth/broker/principal-tenants\",\n    auth: \"public\",",
+    "expect_red": ["TST-4768"],
+    "runner": "core:sign-in-lookup-entrances",
+    "promise": "PRM-2147",
+    "aim": "principal-tenants answers a request that carries no signature",
+    "why": "anyone who reaches the core could ask which organization a person, a host or a link belongs to",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "host-tenant-unsigned",
+    "file": "src/api/routes/auth-broker.ts",
+    "find": "path: \"/v1/auth/broker/host-tenant\", auth: \"source\",",
+    "replace": "path: \"/v1/auth/broker/host-tenant\", auth: \"public\",",
+    "expect_red": ["TST-4768"],
+    "runner": "core:sign-in-lookup-entrances",
+    "promise": "PRM-2147",
+    "aim": "host-tenant answers a request that carries no signature",
+    "why": "anyone who reaches the core could ask which organization a person, a host or a link belongs to",
+    "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "link-tenant-unsigned",
+    "file": "src/api/routes/auth-broker.ts",
+    "find": "path: \"/v1/auth/broker/link-tenant\", auth: \"source\",",
+    "replace": "path: \"/v1/auth/broker/link-tenant\", auth: \"public\",",
+    "expect_red": ["TST-4768"],
+    "runner": "core:sign-in-lookup-entrances",
+    "promise": "PRM-2147",
+    "aim": "link-tenant answers a request that carries no signature",
+    "why": "anyone who reaches the core could ask which organization a person, a host or a link belongs to",
+    "by": "hand, 2026-12-29"
   }
 ]

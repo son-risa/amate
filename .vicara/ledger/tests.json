@@ -19926,7 +19926,7 @@
   },
   "TST-4761": {
     "file": "test/sign-in-lookup-entrances.test.ts",
-    "promises": ["PRM-1134", "PRM-1139", "PRM-1141", "PRM-1142", "PRM-1144", "PRM-1145"]
+    "promises": ["PRM-1134", "PRM-1139", "PRM-1141", "PRM-1142", "PRM-1144", "PRM-1145", "PRM-2147"]
   },
   "TST-4762": {
     "file": "test/sign-in-lookup-entrances.test.ts",
@@ -19963,5 +19963,11 @@
     "name": "PRM-1145: link-tenant names the tenant of a consent link, by its kind only",
     "runner": "core:sign-in-lookup-entrances",
     "promises": ["PRM-1145"]
+  },
+  "TST-4768": {
+    "file": "test/sign-in-lookup-entrances.test.ts",
+    "name": "an unsigned request to any of the six routes answers 401",
+    "runner": "core:sign-in-lookup-entrances",
+    "promises": ["PRM-2147"]
   }
 }

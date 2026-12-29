@@ -2130,9 +2130,10 @@
     - 検査 TST-3133 `test/admin-external-users.test.ts` `invitation links work without email delivery and are single use, scoped, and revocable`
     - 検査 TST-3134 `test/admin-external-users.test.ts` `invitation redemption requires source authentication before consuming a valid invitation`
   - PRM-1134 POST /v1/auth/invitations/redeem は、期限の切れた・別の組織宛ての・別の portal 宛ての・正しい組織の id を持たない招待のトークンには 400 を返し、招待を取り消した後は、その招待のトークンに 403 を返す（AMATE）—— 変異 5 本
-    - 検査 TST-1696 `test/admin-external-users.test.ts`
     - 検査 TST-3133 `test/admin-external-users.test.ts` `invitation links work without email delivery and are single use, scoped, and revocable`
     - 検査 TST-3134 `test/admin-external-users.test.ts` `invitation redemption requires source authentication before consuming a valid invitation`
+    - 検査 TST-4761 `test/sign-in-lookup-entrances.test.ts`
+    - 検査 TST-4762 `test/sign-in-lookup-entrances.test.ts` `PRM-1134: a bad invitation token answers 400 and a revoked invitation's token answers 403`
   - PRM-1135 POST /v1/auth/broker/self-serve は、別の目的の・別の組織宛ての・期限の切れた・email がアドレスの形でない・externalOrg の無い主張を 400 以上で断り、受け付けた主張と同じ主張の 2 度目には 409 を返す。portal の身元の鍵を持たない配備では 503 を返す（AMATE）—— 変異 7 本
     - 検査 TST-3129 `test/trusted-self-serve.test.ts` `self-serve rejects forged, unrelated, expired and replayed assertions, and is off without a portal identity secret`
     - 検査 TST-3132 `test/trusted-self-serve.test.ts`
@@ -2148,25 +2149,30 @@
   - PRM-1139 組織を 1 つに決めていない配備で、GET /v1/auth/broker/email-allowed は、組織を名乗らない求めには、名簿の引き当てがそのメールに返す組織を 1 つずつ当て、どれか 1 つで認められれば allowed true を返す。サインインの身元で組織を名乗る求めには、その組織でだけ判断する。内の人と分類され手で止めていない人なら、その組織の名簿にあるメールと、その組織の許すメールの一覧に合うメールに true を返す。公開アプリの共有を受けていないメールなら、ほかの組織の名簿にだけあるメールと、配備のメールのドメインの設定にだけ合うメールには false を返す（AMATE）—— 変異 5 本
     - 検査 TST-3122 `test/tenant-sign-in.test.ts` `on a host with two tenants the broker finds an email's tenants and admits it under the one that lists it`
     - 検査 TST-3123 `test/tenant-sign-in.test.ts` `under a company the directory is the roster, its allowed-emails list admits more, and the install list does not apply`
-    - 検査 TST-3127 `test/tenant-sign-in.test.ts`
+    - 検査 TST-4761 `test/sign-in-lookup-entrances.test.ts`
+    - 検査 TST-4763 `test/sign-in-lookup-entrances.test.ts` `PRM-1139: email-allowed tries each listed tenant when none is named, and judges only in a named one`
   - PRM-1140 組織が 1 つの配備で、GET /v1/auth/broker/email-allowed は、署名の無い求めに 401 を返す。招待した外の人のメールには、期限の内は allowed true を返す。公開アプリの共有を受けていないメールなら、期限を過ぎた後と、手で止めた後は allowed true を返さない（AMATE）—— 変異 3 本
     - 検査 TST-1696 `test/admin-external-users.test.ts`
     - 検査 TST-3135 `test/admin-external-users.test.ts` `expiry classifies an external as guest, and the signed broker check answers accordingly`
   - PRM-1141 組織を 1 つに決めていない配備で、GET /v1/auth/broker/email-tenants は、名簿の引き当てがそのメールに返す組織を tenants に並べ、shared true を付けて 200 を返す（AMATE）—— 変異 2 本
     - 検査 TST-3122 `test/tenant-sign-in.test.ts` `on a host with two tenants the broker finds an email's tenants and admits it under the one that lists it`
-    - 検査 TST-3127 `test/tenant-sign-in.test.ts`
+    - 検査 TST-4761 `test/sign-in-lookup-entrances.test.ts`
+    - 検査 TST-4764 `test/sign-in-lookup-entrances.test.ts` `PRM-1141: email-tenants lists the tenants the directory returns for the email, with shared true`
   - PRM-1142 組織を 1 つに決めていない配備で、GET /v1/auth/broker/principal-tenants は、渡した主体のサインインのつながりがある組織を tenants に並べ、shared true を付けて返す（AMATE）—— 変異 2 本
     - 検査 TST-3124 `test/tenant-sign-in.test.ts` `a trusted principal maps to the tenants whose sign-in links name it, through the broker route`
-    - 検査 TST-3127 `test/tenant-sign-in.test.ts`
+    - 検査 TST-4761 `test/sign-in-lookup-entrances.test.ts`
+    - 検査 TST-4765 `test/sign-in-lookup-entrances.test.ts` `PRM-1142: principal-tenants lists the tenants where the principal has a sign-in link, with shared true`
   - PRM-1143 組織を 1 つに決めていない配備で、GET /v1/auth/broker/principal-tenants は、portal の身元の鍵と組織を作る係（workspace provisioner）があるときは selfServe true を付け、portal の身元の鍵があっても組織を作る係が無いときは付けない（AMATE）—— 変異 2 本
     - 検査 TST-3129 `test/trusted-self-serve.test.ts` `self-serve rejects forged, unrelated, expired and replayed assertions, and is off without a portal identity secret`
     - 検査 TST-3132 `test/trusted-self-serve.test.ts`
   - PRM-1144 GET /v1/auth/broker/host-tenant は、アプリのドメインの下の <組織の handle>-<アプリの名前> の住所で、その組織にその名前のアプリがあるときは、その組織の id と app true を返し、さらに 1 段下の住所（x.<組織の handle>-<アプリの名前>.<アプリのドメイン>）には tenant null を返す（AMATE）—— 変異 2 本
     - 検査 TST-3125 `test/tenant-sign-in.test.ts` `a company hostname no longer maps and only a workspace app host names its company`
-    - 検査 TST-3127 `test/tenant-sign-in.test.ts`
+    - 検査 TST-4761 `test/sign-in-lookup-entrances.test.ts`
+    - 検査 TST-4766 `test/sign-in-lookup-entrances.test.ts` `PRM-1144: host-tenant names the tenant of an app host, and none for a host one label further down`
   - PRM-1145 GET /v1/auth/broker/link-tenant は、kind consent_link と同意のリンクの id を渡すと、そのリンクのある組織の id を返し、同じ id でも kind secret_drop には tenant null を返す。kind share には 400 を返す（AMATE）—— 変異 3 本
     - 検査 TST-3126 `test/tenant-sign-in.test.ts` `the broker names the workspace a connect or drop link belongs to, and refuses other kinds`
-    - 検査 TST-3127 `test/tenant-sign-in.test.ts`
+    - 検査 TST-4761 `test/sign-in-lookup-entrances.test.ts`
+    - 検査 TST-4767 `test/sign-in-lookup-entrances.test.ts` `PRM-1145: link-tenant names the tenant of a consent link, by its kind only`
   - PRM-1393 運用の命令 tenant list は、作った組織を名前つきで出す。tenant members add に --admin を付けると、その人をその組織のメンバー兼管理者にし、メールの形でない引数は断る（上流）—— 変異 4 本
     - 検査 TST-3482 `test/tenant-settings.test.ts` `creates a tenant with a member and an admin that only that tenant can see`
     - 検査 TST-3483 `test/tenant-settings.test.ts` `prints usage for unknown commands and flags`

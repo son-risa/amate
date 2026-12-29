@@ -2046,5 +2046,12 @@
       "ja": "AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される",
       "held": ["agent-names-key-origin"]
     }
+  ],
+  "PRM-2147": [
+    {
+      "en": "GET /v1/auth/broker/email-tenants, principal-tenants, host-tenant and link-tenant answer 401 to an unsigned request",
+      "ja": "GET /v1/auth/broker/ の email-tenants・principal-tenants・host-tenant・link-tenant は、署名の無い求めに 401 を返す",
+      "held": ["email-tenants-unsigned", "principal-tenants-unsigned", "host-tenant-unsigned", "link-tenant-unsigned"]
+    }
   ]
 }
