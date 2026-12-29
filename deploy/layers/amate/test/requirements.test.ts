@@ -29,13 +29,6 @@ import {
 } from "../requirements.ts";
 
 const LAYER = join(REPO, "deploy/layers/amate");
-const TEST_INDEX = JSON.parse(readFileSync(join(REPO, ".vicara/ledger/test-index.json"), "utf8")) as Record<
-  string,
-  { excluded?: string; own?: boolean }
->;
-const OWN_TEST_FILES = new Set(
-  Object.keys(TEST_INDEX).filter((file) => TEST_INDEX[file]!.excluded || TEST_INDEX[file]!.own),
-);
 const ledger = loadLedger();
 const { requirements, promises, tests } = ledger;
 const kinds = JSON.parse(readFileSync(join(REPO, ".vicara/ledger/kinds.json"), "utf8")) as Record<
@@ -846,7 +839,7 @@ test("a test file an upstream promise names is upstream's file at the tree's ups
     Object.entries(promises)
       .filter(([, p]) => p.origin === "upstream" && p.state === "current")
       .map(([id]) => testsOf(ledger, id).map((tid) => tests[tid]!)),
-    OWN_TEST_FILES,
+    JSON.parse(readFileSync(join(REPO, ".vicara/ledger/test-index.json"), "utf8")),
     treeAt(REPO, resolved.base),
   );
   const named = [...new Set(checks.map((check) => check.file))].sort();
@@ -898,25 +891,31 @@ test("the upstream copy check passes a fork that only adds to its excepted file"
 });
 
 const OWN = "test/own.test.ts";
+const MARKED = { own: true };
 
-for (const [name, checked, own, fault] of [
-  ["the upstream copy check passes a fork's own test file beside upstream's", [KEPT, OWN], [OWN], undefined],
+for (const [name, checked, index, fault] of [
+  [
+    "the upstream copy check passes a fork's own test file beside upstream's",
+    [KEPT, OWN],
+    { [OWN]: MARKED },
+    undefined,
+  ],
   [
     "the upstream copy check fails a promise whose only test file is the fork's own",
     [OWN],
-    [OWN],
+    { [OWN]: MARKED },
     /own\.test\.ts: differs from upstream/,
   ],
   [
     "the upstream copy check fails a file upstream lacks that is not listed as the fork's own",
     [KEPT, OWN],
-    [],
+    { [OWN]: { excluded: "Tests a developer tool" } },
     /own\.test\.ts: differs/,
   ],
   [
     "the upstream copy check fails upstream's file listed as the fork's own after a rewrite",
     [KEPT, ADDS],
-    [ADDS],
+    { [ADDS]: MARKED },
     /adds\.test\.ts: differs/,
   ],
 ] as const)
@@ -928,7 +927,7 @@ for (const [name, checked, own, fault] of [
       f.write(ADDS, OURS);
       f.write(OWN, "b\n");
       f.commit("fork");
-      const held = checksHeldToUpstream([checked.map((file) => ({ file }))], new Set(own), treeAt(f.root, base));
+      const held = checksHeldToUpstream([checked.map((file) => ({ file }))], index, treeAt(f.root, base));
       return upstreamCopyFaults(f.root, base, [...new Set(held.map(({ file }) => file))], {});
     });
     if (fault) assert.match(faults.join("\n"), fault);

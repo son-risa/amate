@@ -224,10 +224,10 @@ export function testsOf(ledger: Ledger, promise: string): string[] {
 
 export function checksHeldToUpstream(
   promised: { file: string; name?: string }[][],
-  own: ReadonlySet<string>,
+  index: Record<string, { own?: boolean; excluded?: string }>,
   upstream: { has(file: string): boolean },
 ): { file: string; name?: string }[] {
-  const isOwn = ({ file }: { file: string; name?: string }) => own.has(file) && !upstream.has(file);
+  const isOwn = ({ file }: { file: string; name?: string }) => index[file]?.own === true && !upstream.has(file);
   return promised.flatMap((checks) => (checks.every(isOwn) ? checks : checks.filter((check) => !isOwn(check))));
 }
 
