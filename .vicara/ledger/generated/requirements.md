@@ -1620,8 +1620,9 @@
       - 検査 TST-4602 `test/signed-in-actions.test.ts` `the owner adds an event source to a loop and turns it off from the web screen, and another person does neither`
   - **REQ-328 知らせ先（destinationKey）を付けてループを作れるのは生きた人の回だけで、断られた求めはループを作らない**（上流）
     - PRM-743 destinationKey alerts つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を返し、ループを保存しない（AMATE）—— 変異 2 本
-      - 検査 TST-1957 `test/loop-routes.test.ts`
       - 検査 TST-2254 `test/loop-routes.test.ts` `only a live human can create a loop with an escalation destination`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4795 `test/loop-entrances.test.ts` `PRM-743: POST /v1/loops with the destinationKey alerts answers 202 approval_required to josh's capability token without his person authority, and stores no loop`
   - **REQ-391 やること（To-dos）は、本人の分だけを夜ごとに作り直して見せ、本人が済み・見送りにしたものは次の一覧に戻さない**（上流）
     - 面: `route:GET /v1/todos`、`route:POST /v1/todos/:id`
     - PRM-1106 人の To-dos の一覧は、その人が済み・見送りにしたものを出さず、その人の最新の一覧に無い id や、自分の To-dos を持たない人の閉じる求めは false を返して何も変えない（AMATE）—— 変異 2 本
@@ -2516,16 +2517,20 @@
     - 検査 TST-3177 `test/admin-observability.test.ts`
   - PRM-1169 POST /v1/admin/unlocks は、開発者の役を持たない owner（試した 1 人）には 403 と forbidden を返し、開発者にも、reason の無い求めと組織の範囲を指す求めには 400 と bad_request を返す（AMATE）—— 変異 3 本
     - 検査 TST-3171 `test/admin-developer-role.test.ts` `a developer reads one scope's sessions only for an hour after an audited unlock`
-    - 検査 TST-3178 `test/admin-developer-role.test.ts`
+    - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
+    - 検査 TST-4797 `test/admin-unlock-read-entrances.test.ts` `PRM-1169: POST /v1/admin/unlocks refuses an owner without the developer role, and a developer's request with no reason or naming the org scope`
   - PRM-1170 開発者の、動いている仕事に結びついたエージェントトークンを通した POST /v1/admin/unlocks には 202 と approval_required を返し、範囲は locked のまま。開発者が自分で reason と 1 人の範囲（試した personal:bob）を渡すと 200 を返し、その後はその範囲の会話の一覧と記録を開発者に 200 で返す。ほかの人の範囲（試した personal:carol）は locked のまま（AMATE）—— 変異 3 本
     - 検査 TST-3171 `test/admin-developer-role.test.ts` `a developer reads one scope's sessions only for an hour after an audited unlock`
-    - 検査 TST-3178 `test/admin-developer-role.test.ts`
+    - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
+    - 検査 TST-4798 `test/admin-unlock-read-entrances.test.ts` `PRM-1170: a developer's agent is answered approval_required and unlocks nothing, while the developer's own unlock opens that one scope only`
   - PRM-1171 POST /v1/admin/unlocks で開けたことは、渡した reason とともに監査の記録に残る。1 時間より前の解除の記録しか無い範囲は、開発者に locked を返す（AMATE）—— 変異 2 本
     - 検査 TST-3171 `test/admin-developer-role.test.ts` `a developer reads one scope's sessions only for an hour after an audited unlock`
-    - 検査 TST-3178 `test/admin-developer-role.test.ts`
+    - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
+    - 検査 TST-4799 `test/admin-unlock-read-entrances.test.ts` `PRM-1171: an unlock is left in the audit record with its reason, and one more than an hour old no longer opens the scope`
   - PRM-1172 組織の管理者が GET /v1/admin/files/read に保存した文書（試した text/plain と text/csv）の id を渡すと、その中身を content に入れて返す（AMATE）—— 変異 1 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
-    - 検査 TST-3177 `test/admin-observability.test.ts`
+    - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
+    - 検査 TST-4800 `test/admin-unlock-read-entrances.test.ts` `PRM-1172: GET /v1/admin/files/read answers an org admin the content of a saved text/plain and text/csv document`
   - PRM-1173 GET /v1/admin/files/download は、組織の管理者に保存した文書（試した text/plain と text/csv）のバイトを 200 で返す。text/plain と image/png は inline で返して png には content-security-policy sandbox を付け、text/html と image/svg+xml は application/octet-stream の attachment で返す（AMATE）—— 変異 4 本
     - 検査 TST-3168 `test/admin-observability.test.ts` `an org admin sees conversations, transcripts, and files top-down`
     - 検査 TST-3177 `test/admin-observability.test.ts`
@@ -2534,7 +2539,8 @@
     - 検査 TST-3177 `test/admin-observability.test.ts`
   - PRM-1175 GET /v1/admin/crons/:id は、組織の管理者に、指した範囲（試した personal:U1）の定期実行を一覧と同じ行で返す。その定期実行の入っていない範囲（試した personal:OTHER）を指した求めと無い id には 404 を返し、管理者でない人（試した 1 人）には 403 を返す（AMATE）—— 変異 4 本
     - 検査 TST-993 `test/admin-artifact-pages.test.ts` `per-kind artifact reads are scope-filtered, authz-gated, and audited`
-    - 検査 TST-3179 `test/admin-artifact-pages.test.ts`
+    - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
+    - 検査 TST-4801 `test/admin-unlock-read-entrances.test.ts` `PRM-1175: GET /v1/admin/crons/:id answers an org admin the list's row, 404 for another scope or an unknown id, and 403 to a person who is not an admin`
   - PRM-1451 組織の、定期実行・子の AI・代わりのモデルの動かし方（モデル・考える深さ・速いモード）は、それぞれ PUT したとおりに読め、inherit か空の PUT でその 1 つが消える。個人の範囲・知らないモデル・知らない深さ・速いモードの無いモデルでの速いモードには 400 を返す（AMATE）—— 変異 6 本
     - 検査 TST-387 `test/admin-resources.test.ts`
     - 検査 TST-1981 `test/admin-resources.test.ts` `org purpose runtimes round-trip, validate, and clear independently`
@@ -2576,10 +2582,12 @@
       - 検査 TST-3099 `test/control-service.test.ts` `soul write in a channel scope needs a member who manages it, so a public channel is refused`
     - PRM-1200 portal の署名した身元を求める配備で、GET /v1/soul は、AI の印を持たない求めのうち、身元の無い求めに 401 を返し、alice が自分の名で bob の個人の範囲を読む求めと、チャンネル C に入っていない bob が C の範囲を読む求めに 403 を返す（AMATE）—— 変異 2 本
       - 検査 TST-3211 `test/soul-read-membership.test.ts` `source-authenticated SOUL reads require the portal-verified principal to belong to the scope`
-      - 検査 TST-3212 `test/soul-read-membership.test.ts`
+      - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
+      - 検査 TST-4802 `test/admin-unlock-read-entrances.test.ts` `PRM-1200: GET /v1/soul answers 401 without a portal identity, and 403 to a person reading a scope they do not belong to`
     - PRM-1201 その配備で、GET /v1/soul は、AI の印を持たない求めのうち、bob が自分の個人の範囲を読む求めと、チャンネル C に入っている alice が C を読む求めに、200 とその範囲の SOUL を返し、alice が組織の範囲を読む求めに 200 を返す（AMATE）—— 変異 2 本
       - 検査 TST-3211 `test/soul-read-membership.test.ts` `source-authenticated SOUL reads require the portal-verified principal to belong to the scope`
-      - 検査 TST-3212 `test/soul-read-membership.test.ts`
+      - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
+      - 検査 TST-4803 `test/admin-unlock-read-entrances.test.ts` `PRM-1201: GET /v1/soul answers 200 with the scope's SOUL to its owner and its members, and the org scope to a teammate`
     - PRM-1366 移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。（上流）—— 変異 0 本
       - 検査 TST-3439 `test/fold-soul-history-migration.test.ts` `0049 folds old soul_history rows and the current revision into each SOUL row's embedded history`
     - PRM-1382 guidance の道具の edit は、チャンネルと会話のどちらの指示でも、名指した 1 か所だけを書き換える。その文が無いときと 2 か所以上あるときは断り、指示は元のまま残す（上流）—— 変異 2 本
@@ -3436,13 +3444,16 @@
       - 検査 TST-561 `test/loop-runner.test.ts` `an undeclared ship action parks the item and is surfaced for the governor`
     - PRM-535 josh の能力トークンからの、彼の人の権限なしの enabled true つきの POST /v1/loops/:id/autopilot は、202 approval_required を返してすべての出荷の門を保留のままにし、彼の権限つきの同じ求めは、すべての門を auto にし、すべての出荷の操作を付与する（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1941 `test/loop-routes.test.ts` `turning on autopilot raises an approval card, then enables every gate and grant`
-      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4792 `test/loop-entrances.test.ts` `PRM-535: POST /v1/loops/:id/autopilot with enabled true from josh's capability token without his person authority answers 202 approval_required and leaves every ship gate on hold, and the same request with his authority turns every gate to auto and grants every ship action`
     - PRM-536 josh の人の権限なしの能力トークンからの、ship つきの POST /v1/loops/:id/outputs/:outputId/decide は、202 approval_required を返し、何も出荷しない（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1939 `test/loop-routes.test.ts` `decisions and grants raise approval cards`
-      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4793 `test/loop-entrances.test.ts` `PRM-536: POST /v1/loops/:id/outputs/:outputId/decide with ship from josh's capability token without his person authority answers 202 approval_required and ships nothing`
     - PRM-537 josh の人の権限なしの能力トークンからの、open_pr の POST /v1/loops/:id/grants は、202 approval_required を返し、付与を足さない（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1939 `test/loop-routes.test.ts` `decisions and grants raise approval cards`
-      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4794 `test/loop-entrances.test.ts` `PRM-537: POST /v1/loops/:id/grants for open_pr from josh's capability token without his person authority answers 202 approval_required and adds no grant`
     - PRM-538 DELETE /v1/loops/:id/grants/:grantId は、josh として署名されたソースの呼び出しに 403 approval_unavailable を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1940 `test/loop-routes.test.ts` `ship grants become stale after policy edits and can be revoked by their owner`
       - 検査 TST-1957 `test/loop-routes.test.ts`
@@ -4616,20 +4627,25 @@
     - PRM-530 josh の個人のループの GET /v1/loops/:id は、mallory の能力トークンと mallory として署名されたソースの呼び出しに 403 を、josh に 200 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1935 `test/loop-routes.test.ts` `only the owner may read, patch, or delete a personal loop`
       - 検査 TST-1936 `test/loop-routes.test.ts` `the portal's source-authed path acts as the signed principalId`
-      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4787 `test/loop-entrances.test.ts` `PRM-530: GET /v1/loops/:id for josh's personal loop answers 403 to mallory's capability token and to a source call signed as mallory, and 200 to josh`
     - PRM-531 josh の個人のループの PATCH /v1/loops/:id は、ループの名前を変えるときもアイコンを設定するときも、mallory の能力トークンに 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1935 `test/loop-routes.test.ts` `only the owner may read, patch, or delete a personal loop`
       - 検査 TST-1937 `test/loop-routes.test.ts` `loop icons can be set and reset by their owner, reject invalid input and retain authorization`
-      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4788 `test/loop-entrances.test.ts` `PRM-531: PATCH /v1/loops/:id on josh's personal loop answers 403 to mallory's capability token, whether it renames the loop or sets its icon`
     - PRM-532 josh の個人のループの DELETE /v1/loops/:id は、mallory の能力トークンに 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1935 `test/loop-routes.test.ts` `only the owner may read, patch, or delete a personal loop`
-      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4789 `test/loop-entrances.test.ts` `PRM-532: DELETE /v1/loops/:id on josh's personal loop answers 403 to mallory's capability token`
     - PRM-533 GET /v1/loops は、josh が個人のループを持つあいだ、mallory の能力トークンに空の一覧を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1935 `test/loop-routes.test.ts` `only the owner may read, patch, or delete a personal loop`
-      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4790 `test/loop-entrances.test.ts` `PRM-533: GET /v1/loops answers mallory's capability token with an empty list while josh owns a personal loop`
     - PRM-534 josh のループの enabled false つきの POST /v1/loops/:id/autopilot は、mallory の能力トークンに 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1938 `test/loop-routes.test.ts` `an agent can disable autopilot and revoke every active grant`
-      - 検査 TST-1957 `test/loop-routes.test.ts`
+      - 検査 TST-4786 `test/loop-entrances.test.ts`
+      - 検査 TST-4791 `test/loop-entrances.test.ts` `PRM-534: POST /v1/loops/:id/autopilot with enabled false on josh's loop answers 403 to mallory's capability token`
     - PRM-540 alice のループの POST /v1/loops/:id/events は、mallory に 403 を返す（上流、retired）—— 変異 0 本、升 GRD-1
     - PRM-988 bob のブラウザのセッションを通した alice のループの POST /v1/loops/:id/fire は、メッセージ you may not administer this loop つきで 403 forbidden を返し、起動せず loop_fire イベントも書かず、alice の同じ求めは ok true で 200 を返し、ループを 1 度起動して loop_fire イベントを 1 つ書く（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2640 `test/person-route-refusals.test.ts` `a person who may not administer a loop cannot fire it from the browser, and it does not fire`
