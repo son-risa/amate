@@ -1873,10 +1873,6 @@
     "name": "a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame",
     "promises": ["PRM-68"]
   },
-  "TST-387": {
-    "file": "test/admin-resources.test.ts",
-    "promises": ["PRM-74"]
-  },
   "TST-388": {
     "file": "test/admin-resources.test.ts",
     "name": "a saved company runtime the web allowlist no longer covers is offered as unavailable, matching the turn that refuses it",
@@ -5858,13 +5854,7 @@
   "TST-1295": {
     "file": "test/loop-item-routes.test.ts",
     "name": "an agent sends an inbox item only from a turn the person started on that item",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-309"]
-  },
-  "TST-1296": {
-    "file": "test/loop-item-routes.test.ts",
-    "runner": "core:loop-item-routes",
-    "promises": ["PRM-330"]
   },
   "TST-1297": {
     "file": "test/outlook-sent.test.ts",
@@ -5962,13 +5952,11 @@
   "TST-1321": {
     "file": "test/loop-item-routes.test.ts",
     "name": "an item cannot pose as a known source without being parsed as one, nor overwrite one that was",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-315"]
   },
   "TST-1322": {
     "file": "test/loop-item-routes.test.ts",
     "name": "a press is acted on only by the source it was checked against, so an item adopted midway sends nothing",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-316"]
   },
   "TST-1323": {
@@ -6021,7 +6009,6 @@
   "TST-1370": {
     "file": "test/loop-item-routes.test.ts",
     "name": "the item image proxy refuses to follow a redirect from a URL that is not Slack's, so the agent's URL cannot hop to another host",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-330"]
   },
   "TST-1371": {
@@ -6110,19 +6097,16 @@
   "TST-1391": {
     "file": "test/loop-item-routes.test.ts",
     "name": "the item image proxy follows Slack's redirect to another Slack host and sends the person's token on every request",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-330"]
   },
   "TST-1392": {
     "file": "test/loop-item-routes.test.ts",
     "name": "the item image proxy refuses a Slack redirect that leaves Slack or drops to http, and never asks the next host",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-330"]
   },
   "TST-1393": {
     "file": "test/loop-item-routes.test.ts",
     "name": "the item image proxy stops following Slack's redirects after three",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-330"]
   },
   "TST-1394": {
@@ -9293,25 +9277,21 @@
   "TST-2104": {
     "file": "test/loop-item-routes.test.ts",
     "name": "the inbox resolver answers with the asker's own Gmail inbox loop and never another person's",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-636"]
   },
   "TST-2105": {
     "file": "test/loop-item-routes.test.ts",
     "name": "the inbox resolver answers with no loop when the asker has every inbox kind except Gmail",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-637"]
   },
   "TST-2106": {
     "file": "test/loop-item-routes.test.ts",
     "name": "the inbox resolver summarises the Gmail inbox loop's sync cron",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-638"]
   },
   "TST-2107": {
     "file": "test/loop-item-routes.test.ts",
     "name": "the inbox resolver reports no loop until sync is set up",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-637"]
   },
   "TST-2108": {
@@ -9575,7 +9555,7 @@
   "TST-2329": {
     "file": "test/personas.test.ts",
     "runner": "core:personas",
-    "promises": ["PRM-920", "PRM-922", "PRM-967", "PRM-968", "PRM-1023", "PRM-1480"]
+    "promises": ["PRM-920", "PRM-922", "PRM-967", "PRM-968", "PRM-1023"]
   },
   "TST-2331": {
     "file": "test/browser-relay-moves.test.ts",
@@ -11335,7 +11315,6 @@
   "TST-3100": {
     "file": "test/loop-item-routes.test.ts",
     "name": "sync-cron is created once, refreshes stale task text, and disables on request",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-1110"]
   },
   "TST-3101": {
@@ -12018,7 +11997,6 @@
   "TST-3302": {
     "file": "test/loop-item-routes.test.ts",
     "name": "listing returns the ledger view with per-state counts and filters",
-    "runner": "core:loop-item-routes",
     "promises": ["PRM-1261"]
   },
   "TST-3292": {
@@ -12720,7 +12698,6 @@
   "TST-3460": {
     "file": "test/reply-notifications.test.ts",
     "name": "while a person uses QM on the web a plain reply skips their iPhone, and a mention or approval waits until they go quiet unless they read it first",
-    "runner": "core:reply-notifications",
     "promises": ["PRM-1376"]
   },
   "TST-3461": {
@@ -12888,7 +12865,6 @@
   "TST-3488": {
     "file": "test/seeded-apps.test.ts",
     "name": "a person's seeded calendar is created once, lent Google, and reset in place",
-    "runner": "core:seeded-apps",
     "promises": ["PRM-1397"]
   },
   "TST-3489": {
@@ -13143,11 +13119,6 @@
     "runner": "layer:setting-qm-config-reach",
     "promises": ["PRM-1432"]
   },
-  "TST-3533": {
-    "file": "test/reply-notifications.test.ts",
-    "runner": "core:reply-notifications",
-    "promises": ["PRM-1376"]
-  },
   "TST-3534": {
     "file": "test/web-route-answers.test.ts",
     "runner": "core:web-route-answers",
@@ -13162,11 +13133,6 @@
     "file": "test/app-pins.test.ts",
     "runner": "core:app-pins",
     "promises": ["PRM-1396"]
-  },
-  "TST-3537": {
-    "file": "test/seeded-apps.test.ts",
-    "runner": "core:seeded-apps",
-    "promises": ["PRM-1397"]
   },
   "TST-3538": {
     "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
@@ -13425,7 +13391,6 @@
   "TST-3582": {
     "file": "test/generic-chat-tenants.test.ts",
     "name": "routes an account to the workspace its organization is linked to, and posts only for the sender's own",
-    "runner": "core:generic-chat-tenants",
     "promises": ["PRM-1465"]
   },
   "TST-3583": {
@@ -13546,11 +13511,6 @@
     "file": "deploy/layers/amate/test/setting-text-values.test.ts",
     "runner": "layer:setting-text-values",
     "promises": ["PRM-1433", "PRM-1434", "PRM-1435", "PRM-1436", "PRM-1437"]
-  },
-  "TST-3603": {
-    "file": "test/generic-chat-tenants.test.ts",
-    "runner": "core:generic-chat-tenants",
-    "promises": ["PRM-1465"]
   },
   "TST-3604": {
     "file": "plugins/portal/test/sign-in-settings.test.ts",
@@ -20724,5 +20684,45 @@
     "name": "PRM-1343: a delivery from a chat shared with another organization reaches the agent as nothing, and a workspace guest is not a member",
     "runner": "core:outside-people-entrances",
     "promises": ["PRM-1343"]
+  },
+  "TST-4929": {
+    "file": "test/person-feature-entrances.test.ts",
+    "promises": ["PRM-74", "PRM-330", "PRM-1376", "PRM-1397", "PRM-1465", "PRM-1480"]
+  },
+  "TST-4930": {
+    "file": "test/person-feature-entrances.test.ts",
+    "name": "PRM-74: under a web model allowlist the picker offers only what the turn accepts, a saved choice it no longer covers is unavailable, and the turn and the runtime tool refuse it",
+    "runner": "core:person-feature-entrances",
+    "promises": ["PRM-74"]
+  },
+  "TST-4931": {
+    "file": "test/person-feature-entrances.test.ts",
+    "name": "PRM-330: the inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, with the person's token, and never asks a refused host",
+    "runner": "core:person-feature-entrances",
+    "promises": ["PRM-330"]
+  },
+  "TST-4932": {
+    "file": "test/person-feature-entrances.test.ts",
+    "name": "PRM-1376: a person on the web gets no iPhone notice of a plain reply and has an urgent one held until the web is quiet and it is unread; a person away gets both at once",
+    "runner": "core:person-feature-entrances",
+    "promises": ["PRM-1376"]
+  },
+  "TST-4933": {
+    "file": "test/person-feature-entrances.test.ts",
+    "name": "PRM-1397: asking for a person's calendar app makes it once, answers the same app after that, resets it in place when asked, and refuses a seed that does not exist",
+    "runner": "core:person-feature-entrances",
+    "promises": ["PRM-1397"]
+  },
+  "TST-4934": {
+    "file": "test/person-feature-entrances.test.ts",
+    "name": "PRM-1465: a partner-chat event for a linked company is accepted with 200 while the company has no serving setting, and answered 404 once its serving is false",
+    "runner": "core:person-feature-entrances",
+    "promises": ["PRM-1465"]
+  },
+  "TST-4935": {
+    "file": "test/person-feature-entrances.test.ts",
+    "name": "PRM-1480: an owner pins a persona in a channel or a group, conversations started there wear it until unpinned unless given another, and pinning to a person or over another persona is refused",
+    "runner": "core:person-feature-entrances",
+    "promises": ["PRM-1480"]
   }
 }

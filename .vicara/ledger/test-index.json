@@ -4087,5 +4087,10 @@
     "requirements": ["REQ-23", "REQ-25", "REQ-178", "REQ-416", "REQ-421", "REQ-422"],
     "kind": "A",
     "own": true
+  },
+  "test/person-feature-entrances.test.ts": {
+    "requirements": ["REQ-17", "REQ-42", "REQ-51", "REQ-59", "REQ-253", "REQ-338"],
+    "kind": "A",
+    "own": true
   }
 }

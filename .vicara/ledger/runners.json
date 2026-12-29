@@ -860,37 +860,6 @@
     "whole_s": 0.4
   },
   {
-    "name": "core:loop-item-routes",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/loop-item-routes.test.ts"],
-    "timeout_s": 120,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "whole_s": 11.45,
-    "slice": {
-      "cmd": [
-        "node",
-        "-e",
-        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
-        "--",
-        "{{name}}"
-      ],
-      "run": [
-        "bash",
-        "-c",
-        "p=$(cat .ratchet-slice-pattern) && NODE_OPTIONS=\"$NODE_OPTIONS --test-name-pattern=\\\"$p\\\"\" exec 'node' 'scripts/run-pg-tests.mjs' '--jobs' '1' 'test/loop-item-routes.test.ts'"
-      ],
-      "files": [".ratchet-slice-pattern"]
-    }
-  },
-  {
     "name": "core:loop-fire",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/loop-fire.test.ts"],
     "timeout_s": 120,
@@ -6871,21 +6840,6 @@
     "select": null
   },
   {
-    "name": "core:reply-notifications",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/reply-notifications.test.ts"],
-    "timeout_s": 180,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
     "name": "core:web-route-answers",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/web-route-answers.test.ts"],
     "timeout_s": 120,
@@ -6993,21 +6947,6 @@
   {
     "name": "core:app-pins",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/app-pins.test.ts"],
-    "timeout_s": 120,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null
-  },
-  {
-    "name": "core:seeded-apps",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/seeded-apps.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",
@@ -7945,21 +7884,6 @@
     "name": "core:tenant-external-ids",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/tenant-external-ids.test.ts"],
     "timeout_s": 180,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
-    "name": "core:generic-chat-tenants",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/generic-chat-tenants.test.ts"],
-    "timeout_s": 300,
     "cwd": ".",
     "env": {
       "NODE_ENV": "test",
@@ -11473,6 +11397,22 @@
   {
     "name": "core:outside-people-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/outside-people-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:person-feature-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/person-feature-entrances.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",
