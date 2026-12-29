@@ -3993,7 +3993,7 @@
     - PRM-599 ポータルの身元を強制しているとき、GET /v1/directory/resolve は、ヘッダーのない求めとソースの署名だけの求めに 401 を返し、U1 のポータルの身元を運ぶ求めには 401 以外を返す（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-2021 `test/portal-identity-gate.test.ts` `directory resolve requires a portal actor even though it names no identity field`
       - 検査 TST-2022 `test/directory-resolve.test.ts` `authenticates directory reads with the separate portal key`
-    - PRM-909 alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダー、analyticsSuppressed を名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、彼女の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーも analyticsSuppressed もなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く（AMATE）—— 変異 2 本、升 GRD-1
+    - PRM-909 alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダーを名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、alice の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-2513 `test/web-turn-browser.test.ts` `the server writes who sent a turn and where it goes; the browser's own claims never reach the agent`
       - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
       - 検査 TST-4850 `test/turn-and-relay-entrances.test.ts` `PRM-909: the server writes who sent a browser turn and where it goes, whatever the body claims`

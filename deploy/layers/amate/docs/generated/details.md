@@ -556,7 +556,7 @@
 - RD-906: 汎用チャットの受信の処理（アプリの genericChatEvents）は、v1=00 で署名されたイベント、別の秘密で署名されたイベント、301 秒前に正しく署名されたイベントに 401 を返す（A-522・S-651）
 - RD-907: alice のブラウザのセッションを通して、POST /api/approvals/a-1 は、空・解析できない・null・文字列・文字列の approved・空のオブジェクトの本文に 400 bad_request を返し、approved true つきの POST /api/approvals/:requestId は、a-missing、保存された求めが bob のものの a-theirs、保存されたスレッドが dm:D1 の a-slack に 404 not_found を返し、どれも app.turn や signalRun に届かない（A-523）
 - RD-908: alice のブラウザのセッションを通して、POST /api/blobs は、sha がない・短い・大文字のものに 400 「sha (hex sha-256) required」を、別のバイトの sha に 400 hash_mismatch を返す（A-525）
-- RD-909: alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダー、analyticsSuppressed を名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、彼女の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーも analyticsSuppressed もなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く（A-337・A-526）
+- RD-909: alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダーを名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、alice の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く（A-337・A-526）
 - RD-910: alice の inbox_loops の旗が切れているあいだ、text Summarize で scopeId のない steer の web:alice:inbox への POST /api/turn は、app.turn や signalRun に届かずに 403 feature_disabled を返す（A-526・S-607）
 - RD-911: alice のブラウザのセッションを通して、GET /api/playgrounds/:id は、bob のファイル bob.png に 404 not_found を返す（A-123・A-511）
 - RD-920: personas.list は、U_ALICE の persona Ada への役割を持たない U_BOB に、チャンネル C_PERSONA だけが Ada を読むあいだも含めて、空の一覧で ok を返し、Ada に属するスキルは、Ada への役割を持たない U_CAROL が見られるスキルに入らない（A-284・A-481）
