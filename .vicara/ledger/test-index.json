@@ -4057,5 +4057,15 @@
     "requirements": ["REQ-22", "REQ-59", "REQ-148", "REQ-151", "REQ-396"],
     "kind": "A",
     "own": true
+  },
+  "test/guest-chat-entrances.test.ts": {
+    "requirements": ["REQ-434"],
+    "kind": "A",
+    "own": true
+  },
+  "test/agent-computer-and-model-entrances.test.ts": {
+    "requirements": ["REQ-151", "REQ-288"],
+    "kind": "A",
+    "own": true
   }
 }

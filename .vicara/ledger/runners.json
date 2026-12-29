@@ -3920,22 +3920,6 @@
     "whole_s": 7.16
   },
   {
-    "name": "core:runtime-tool",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/runtime-tool.test.ts"],
-    "timeout_s": 300,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "whole_s": 5.51
-  },
-  {
     "name": "core:session-syscalls",
     "command": [
       "node",
@@ -11248,21 +11232,6 @@
     "select": null
   },
   {
-    "name": "core:selected-sandbox-files",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/selected-sandbox-files.test.ts"],
-    "timeout_s": 120,
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "requires": ["postgres"]
-  },
-  {
     "name": "layer:mutation-workflow",
     "command": ["node", "--test", "--test-reporter=tap", "deploy/layers/amate/test/mutation-workflow.test.ts"],
     "timeout_s": 120,
@@ -11498,6 +11467,38 @@
   {
     "name": "core:shared-things-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/shared-things-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:guest-chat-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/guest-chat-entrances.test.ts"],
+    "timeout_s": 120,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5
+  },
+  {
+    "name": "core:agent-computer-and-model-entrances",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/agent-computer-and-model-entrances.test.ts"],
     "timeout_s": 120,
     "requires": ["postgres"],
     "cwd": ".",

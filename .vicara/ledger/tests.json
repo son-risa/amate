@@ -47,7 +47,7 @@
   },
   "TST-12": {
     "file": "test/share-app.test.ts",
-    "promises": ["PRM-12", "PRM-13", "PRM-14", "PRM-521", "PRM-1326", "PRM-1327", "PRM-2128"]
+    "promises": ["PRM-12", "PRM-13", "PRM-14", "PRM-521", "PRM-1326", "PRM-1327"]
   },
   "TST-13": {
     "file": "plugins/web-ui/test/app-view.test.ts",
@@ -8909,13 +8909,11 @@
   "TST-2009": {
     "file": "test/runtime-tool.test.ts",
     "name": "runtime changes reject revoked access, bots, turns without a person's authority and foreign personal scopes",
-    "runner": "core:runtime-tool",
     "promises": ["PRM-587"]
   },
   "TST-2010": {
     "file": "test/runtime-tool.test.ts",
     "name": "cron fires change their task runtime only with their owner's authority",
-    "runner": "core:runtime-tool",
     "promises": ["PRM-588"]
   },
   "TST-2011": {
@@ -8939,10 +8937,6 @@
   "TST-2015": {
     "file": "test/control-service.test.ts",
     "promises": ["PRM-566"]
-  },
-  "TST-2016": {
-    "file": "test/runtime-tool.test.ts",
-    "promises": ["PRM-587", "PRM-588"]
   },
   "TST-2017": {
     "file": "test/sandbox-resources.test.ts",
@@ -9388,7 +9382,7 @@
   "TST-2114": {
     "file": "test/background-tool-context.test.ts",
     "runner": "core:background-tool-context",
-    "promises": ["PRM-639", "PRM-640", "PRM-641", "PRM-642", "PRM-643", "PRM-644"]
+    "promises": ["PRM-641"]
   },
   "TST-2115": {
     "file": "test/memory-http.test.ts",
@@ -9772,7 +9766,7 @@
   "TST-2511": {
     "file": "test/generic-chat-surface.test.ts",
     "runner": "core:generic-chat-surface",
-    "promises": ["PRM-906", "PRM-1444", "PRM-2121", "PRM-2123", "PRM-2124", "PRM-2125", "PRM-2129"]
+    "promises": ["PRM-906", "PRM-1444", "PRM-2121"]
   },
   "TST-2512": {
     "file": "test/web-turn-browser.test.ts",
@@ -19624,27 +19618,19 @@
     "runner": "core:generic-chat-surface",
     "promises": ["PRM-2129"]
   },
-  "TST-4729": {
-    "file": "test/selected-sandbox-files.test.ts",
-    "runner": "core:selected-sandbox-files",
-    "promises": ["PRM-2126", "PRM-2127"]
-  },
   "TST-4730": {
     "file": "test/selected-sandbox-files.test.ts",
     "name": "an opted-in guest chat can create an owner-only app without deployment credentials",
-    "runner": "core:selected-sandbox-files",
     "promises": ["PRM-2127"]
   },
   "TST-4731": {
     "file": "test/selected-sandbox-files.test.ts",
     "name": "guest publish reviews the exact files before deploying without exposing other auto-pilot actions",
-    "runner": "core:selected-sandbox-files",
     "promises": ["PRM-2127"]
   },
   "TST-4732": {
     "file": "test/selected-sandbox-files.test.ts",
     "name": "manage an app only from its guest chat as its owner",
-    "runner": "core:selected-sandbox-files",
     "promises": ["PRM-2126"]
   },
   "TST-4733": {
@@ -20531,5 +20517,97 @@
     "name": "PRM-1481: When a person holding a write grant on another person's cron in a private channel, and who is not an admin, rewrites what the cron does, the cron's owner becomes that person, the previous owner's script is removed, and the previous owner gets one notice. The record of who created the cron and the channel it belongs to stay as they were",
     "runner": "core:shared-things-entrances",
     "promises": ["PRM-1481"]
+  },
+  "TST-4883": {
+    "file": "test/guest-chat-entrances.test.ts",
+    "promises": ["PRM-2123", "PRM-2124", "PRM-2125", "PRM-2126", "PRM-2127", "PRM-2128", "PRM-2129"]
+  },
+  "TST-4884": {
+    "file": "test/guest-chat-entrances.test.ts",
+    "name": "PRM-2123: with allowGuestActions off the AI in a chat with a guest is refused",
+    "runner": "core:guest-chat-entrances",
+    "promises": ["PRM-2123"]
+  },
+  "TST-4885": {
+    "file": "test/guest-chat-entrances.test.ts",
+    "name": "PRM-2124: a reminder from a chat with a guest posts in its thread and only its asker manages it",
+    "runner": "core:guest-chat-entrances",
+    "promises": ["PRM-2124"]
+  },
+  "TST-4886": {
+    "file": "test/guest-chat-entrances.test.ts",
+    "name": "PRM-2125: a task from a chat with a guest runs as one, with its connector, while its asker is listed",
+    "runner": "core:guest-chat-entrances",
+    "promises": ["PRM-2125"]
+  },
+  "TST-4887": {
+    "file": "test/guest-chat-entrances.test.ts",
+    "name": "PRM-2126: in a chat with a guest the AI manages only the asker's own apps from that chat",
+    "runner": "core:guest-chat-entrances",
+    "promises": ["PRM-2126"]
+  },
+  "TST-4888": {
+    "file": "test/guest-chat-entrances.test.ts",
+    "name": "PRM-2127: an app published from a chat with a guest gets no app credentials and is reviewed",
+    "runner": "core:guest-chat-entrances",
+    "promises": ["PRM-2127"]
+  },
+  "TST-4889": {
+    "file": "test/guest-chat-entrances.test.ts",
+    "name": "PRM-2128: in a chat with a guest an app share waits for approval and stays with its chat and owner",
+    "runner": "core:guest-chat-entrances",
+    "promises": ["PRM-2128"]
+  },
+  "TST-4890": {
+    "file": "test/guest-chat-entrances.test.ts",
+    "name": "PRM-2129: in a chat with a guest the AI gets that chat's skills, no scratch computer, no task share",
+    "runner": "core:guest-chat-entrances",
+    "promises": ["PRM-2129"]
+  },
+  "TST-4891": {
+    "file": "test/agent-computer-and-model-entrances.test.ts",
+    "promises": ["PRM-587", "PRM-588", "PRM-639", "PRM-640", "PRM-642", "PRM-643", "PRM-644"]
+  },
+  "TST-4892": {
+    "file": "test/agent-computer-and-model-entrances.test.ts",
+    "name": "PRM-587: the runtime tool's get answers forbidden once the asker has left the room",
+    "runner": "core:agent-computer-and-model-entrances",
+    "promises": ["PRM-587"]
+  },
+  "TST-4893": {
+    "file": "test/agent-computer-and-model-entrances.test.ts",
+    "name": "PRM-588: a scheduled task saves a model choice only with its owner's authority",
+    "runner": "core:agent-computer-and-model-entrances",
+    "promises": ["PRM-588"]
+  },
+  "TST-4894": {
+    "file": "test/agent-computer-and-model-entrances.test.ts",
+    "name": "PRM-639: backgroundPoll asks the broker which computer runs the job and never polls a job the broker refuses",
+    "runner": "core:agent-computer-and-model-entrances",
+    "promises": ["PRM-639"]
+  },
+  "TST-4895": {
+    "file": "test/agent-computer-and-model-entrances.test.ts",
+    "name": "PRM-640: backgroundStop asks the broker which computer runs the job and never stops a job the broker refuses",
+    "runner": "core:agent-computer-and-model-entrances",
+    "promises": ["PRM-640"]
+  },
+  "TST-4896": {
+    "file": "test/agent-computer-and-model-entrances.test.ts",
+    "name": "PRM-642: the sandbox list in a room asks for the asker and leaves out a computer the room may not use",
+    "runner": "core:agent-computer-and-model-entrances",
+    "promises": ["PRM-642"]
+  },
+  "TST-4897": {
+    "file": "test/agent-computer-and-model-entrances.test.ts",
+    "name": "PRM-643: the sandbox retire in a room refuses a computer the room may not use and retires the room's own",
+    "runner": "core:agent-computer-and-model-entrances",
+    "promises": ["PRM-643"]
+  },
+  "TST-4898": {
+    "file": "test/agent-computer-and-model-entrances.test.ts",
+    "name": "PRM-644: the sandbox create needs a backend, creates in the asker's own scope and provisions what it created",
+    "runner": "core:agent-computer-and-model-entrances",
+    "promises": ["PRM-644"]
   }
 }
