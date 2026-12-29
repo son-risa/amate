@@ -19916,5 +19916,45 @@
     "name": "an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none",
     "runner": "core:people-and-connection-entrances",
     "promises": ["PRM-2142", "PRM-2143"]
+  },
+  "TST-4761": {
+    "file": "test/sign-in-lookup-entrances.test.ts",
+    "promises": ["PRM-1134", "PRM-1139", "PRM-1141", "PRM-1142", "PRM-1144", "PRM-1145"]
+  },
+  "TST-4762": {
+    "file": "test/sign-in-lookup-entrances.test.ts",
+    "name": "PRM-1134: a bad invitation token answers 400 and a revoked invitation's token answers 403",
+    "runner": "core:sign-in-lookup-entrances",
+    "promises": ["PRM-1134"]
+  },
+  "TST-4763": {
+    "file": "test/sign-in-lookup-entrances.test.ts",
+    "name": "PRM-1139: email-allowed tries each listed tenant when none is named, and judges only in a named one",
+    "runner": "core:sign-in-lookup-entrances",
+    "promises": ["PRM-1139"]
+  },
+  "TST-4764": {
+    "file": "test/sign-in-lookup-entrances.test.ts",
+    "name": "PRM-1141: email-tenants lists the tenants the directory returns for the email, with shared true",
+    "runner": "core:sign-in-lookup-entrances",
+    "promises": ["PRM-1141"]
+  },
+  "TST-4765": {
+    "file": "test/sign-in-lookup-entrances.test.ts",
+    "name": "PRM-1142: principal-tenants lists the tenants where the principal has a sign-in link, with shared true",
+    "runner": "core:sign-in-lookup-entrances",
+    "promises": ["PRM-1142"]
+  },
+  "TST-4766": {
+    "file": "test/sign-in-lookup-entrances.test.ts",
+    "name": "PRM-1144: host-tenant names the tenant of an app host, and none for a host one label further down",
+    "runner": "core:sign-in-lookup-entrances",
+    "promises": ["PRM-1144"]
+  },
+  "TST-4767": {
+    "file": "test/sign-in-lookup-entrances.test.ts",
+    "name": "PRM-1145: link-tenant names the tenant of a consent link, by its kind only",
+    "runner": "core:sign-in-lookup-entrances",
+    "promises": ["PRM-1145"]
   }
 }

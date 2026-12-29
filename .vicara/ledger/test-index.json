@@ -3369,6 +3369,9 @@
   "test/side-chat-edit.test.ts": {
     "kind": "B"
   },
+  "test/sign-in-lookup-entrances.test.ts": {
+    "excluded": "Written in this repository; upstream has no such file"
+  },
   "test/signed-in-actions.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
