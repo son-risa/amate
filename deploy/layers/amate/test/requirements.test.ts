@@ -31,9 +31,11 @@ import {
 const LAYER = join(REPO, "deploy/layers/amate");
 const TEST_INDEX = JSON.parse(readFileSync(join(REPO, ".vicara/ledger/test-index.json"), "utf8")) as Record<
   string,
-  { excluded?: string }
+  { excluded?: string; own?: boolean }
 >;
-const OWN_TEST_FILES = new Set(Object.keys(TEST_INDEX).filter((file) => TEST_INDEX[file]!.excluded));
+const OWN_TEST_FILES = new Set(
+  Object.keys(TEST_INDEX).filter((file) => TEST_INDEX[file]!.excluded || TEST_INDEX[file]!.own),
+);
 const ledger = loadLedger();
 const { requirements, promises, tests } = ledger;
 const kinds = JSON.parse(readFileSync(join(REPO, ".vicara/ledger/kinds.json"), "utf8")) as Record<
