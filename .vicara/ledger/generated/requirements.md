@@ -567,11 +567,13 @@
       - 検査 TST-4364 `test/tenant-background-sweeps.test.ts` `app keep-warm and idle reaping act on each tenant's apps under that tenant`
   - **REQ-182 アプリを社外の来客に共有すると、招待に IdP の登録リンクを付け、1 日に送れる通数に上限がある**（AMATE）
     - PRM-1326 IdP の招待の口と招待のメールの送り手があり、外への共有が使える配備で、アプリの持ち主 U1 が組織の外の guest@partner.test にアプリを共有すると、IdP にその宛先と <PUBLIC_WEB_URL>/auth/login?returnTo=<アプリの住所> を渡し、その人に IdP の返した登録の URL を載せたメールを 1 通送り、deployment.invite_guest の監査の行を 1 行残す（AMATE）—— 変異 3 本
-      - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-3400 `test/share-app.test.ts` `a guest invitation carries the identity provider's first sign-up link, which comes back through sign-in to the app`
+      - 検査 TST-4899 `test/app-access-entrances.test.ts`
+      - 検査 TST-4906 `test/app-access-entrances.test.ts` `PRM-1326: sharing with an outsider hands the address and sign-in link to the identity provider, mails them its registration URL and leaves one audit row`
     - PRM-1327 外への共有が使える配備で、直近 1 日に U1 の deployment.invite_guest の監査の行が 20 行あると、アプリの持ち主 U1 が組織の外の人にアプリを共有したとき、400 と too many invitations の文を返し、その人を共有先に加えず、メールを送らない（AMATE）—— 変異 1 本
-      - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-3401 `test/share-app.test.ts` `guest invitations are capped per owner per day, refused before any grant`
+      - 検査 TST-4899 `test/app-access-entrances.test.ts`
+      - 検査 TST-4907 `test/app-access-entrances.test.ts` `PRM-1327: after 20 outside invitations in a day, the next answers 400 too many invitations, adds nobody and sends no mail`
   - **REQ-183 アプリの住所を、AMATE の住所の下と、顧客のドメインの下の 2 つの形で置ける**（AMATE）
     - PRM-419 apps domain を設定しているとき、その下で運用者が予約した名前の host は、設定がどんな大文字小文字で書いていても 404 を返し、core の app の門には届かない（AMATE）—— 変異 1 本
       - 検査 TST-1686 `plugins/portal/test/apps-sibling-layout.test.ts`
@@ -981,7 +983,8 @@
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
-      - 検査 TST-375 `test/prompt-modes.test.ts`
+      - 検査 TST-4908 `test/group-chat-entrances.test.ts`
+      - 検査 TST-4909 `test/group-chat-entrances.test.ts` `PRM-68: a shared web chat with several people gets the group frame; one person alone keeps the private one`
     - PRM-69 複数のメンバーがいる Web プロジェクトで、AI を @ で名指さないメッセージは、書いた人つきですべてのメンバーに残り、モデルを動かさない。選別したメッセージの承認済みの再生もそのままのメッセージで、拒否されたものは残さない（AMATE、retired）—— 変異 0 本
     - PRM-70 AI に @ なしでメッセージが届くのは、送った時点の AI の直前の返信が質問で終わり、その中のどこかで（表示名、ディレクトリ名、id のいずれかで）送り手を @ 名指ししているときだけである。部屋や他の人への質問には人が答える（AMATE、retired）—— 変異 0 本
     - PRM-71 複数の人が共有するプロジェクトでだけ、入力欄は AI に頼むを出し、これは下書きがすでに AI を名指していない限り、下書きに @<AI の名前> を付けて送る（AMATE、retired）—— 変異 0 本
@@ -1051,7 +1054,8 @@
       - 検査 TST-2030 `test/session-syscalls-mail.test.ts` `session tools cannot bypass swarm worker admission or message budgets`
     - PRM-1108 人が始めた群れでは、ほかの参加者の回は、仕事を送る・便を置く・目標を渡す・子を起こすのどれもできず、どれも断られ、群れは子の数を変えず、その参加者の便を持たず、その参加者の文で子の回は始まらない。その参加者も群れを見ることはできる（AMATE）—— 変異 1 本
       - 検査 TST-3097 `test/swarm-owner-directs.test.ts` `another participant's turn cannot send, assign goals to or spawn workers in a person's swarm`
-      - 検査 TST-3098 `test/swarm-owner-directs.test.ts`
+      - 検査 TST-4908 `test/group-chat-entrances.test.ts`
+      - 検査 TST-4912 `test/group-chat-entrances.test.ts` `PRM-1108: in a person's swarm another participant may inspect but cannot send, park mail, assign goals or spawn`
     - PRM-1443 SWARM_DEFAULTS が無ければ、loadConfig は AMATE に組み込みの群れの設定を使い、伝言・知らせ・子を起こす求めの数と寿命の上限は付けない。SWARM_DEFAULTS があれば、そこに書いた値を使い、残りは組み込みの値のままにする。JSON のオブジェクトでない値、知らない設定の名前、1 より小さい数は断る（上流）—— 変異 6 本
       - 検査 TST-3552 `test/swarm-settings.test.ts` `backend defaults validate every setting and preserve unspecified defaults`
       - 検査 TST-3553 `test/swarm-settings.test.ts` `budget settings are optional, off by default, and honored from SWARM_DEFAULTS`
@@ -1219,7 +1223,8 @@
       - 検査 TST-3207 `test/shared-chat.test.ts`
     - PRM-1270 その会話で、owner が member を加え、その後外すと、members_changed の行が added、removed の順に 2 行残り、どちらも変えた人に owner、メンバーに member を名指す。どちらの行もモデルに渡す履歴に載らない（AMATE）—— 変異 4 本
       - 検査 TST-3206 `test/shared-chat.test.ts` `adding a colleague turns a private chat into a group chat in place, after confirmation`
-      - 検査 TST-3207 `test/shared-chat.test.ts`
+      - 検査 TST-4908 `test/group-chat-entrances.test.ts`
+      - 検査 TST-4914 `test/group-chat-entrances.test.ts` `PRM-1270: adding then removing leaves an added and a removed line naming both, and the model is replayed neither`
     - PRM-1400 GET /v1/sessions/:id/participants は、参加者に会話の人々を 200 で返し、参加していない人には 404 を返す（AMATE）—— 変異 3 本
       - 検査 TST-3491 `test/web-route-answers.test.ts` `a conversation's people are listed to its member and hidden from anyone else`
       - 検査 TST-3534 `test/web-route-answers.test.ts`
@@ -1290,7 +1295,8 @@
       - 検査 TST-3207 `test/shared-chat.test.ts`
     - PRM-1193 member を社内の人として名簿に載せた配備で、owner の個人の範囲の、owner だけが参加する Web の会話（fire-and-forget・side chat・子の会話でないもの）に、owner が audience に member を入れて member を加えると、addSessionParticipants は ok と、owner（owner true）と member を並べた members を返す（AMATE）—— 変異 1 本
       - 検査 TST-3206 `test/shared-chat.test.ts` `adding a colleague turns a private chat into a group chat in place, after confirmation`
-      - 検査 TST-3207 `test/shared-chat.test.ts`
+      - 検査 TST-4908 `test/group-chat-entrances.test.ts`
+      - 検査 TST-4913 `test/group-chat-entrances.test.ts` `PRM-1193: the owner adding a colleague to their solo web chat answers ok listing the owner and the colleague`
     - PRM-2024 Web の画面の /api の番地に、サインインの印を付けて頼むと、alice が、自分だけの Web の会話に bob を、見えるようになる人を書かずに加えようとすると、bob を挙げた 409 confirm_audience になり、bob はまだ参加者の一覧を読めない。bob を書いて頼むと読めるようになる。参加していない mallory は、自分を加えることも参加者の一覧を読むことも 404 not_found になる（AMATE）—— 変異 4 本
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4607 `test/signed-in-actions.test.ts` `a person adds a colleague to their own chat from the web screen after seeing who gains access, and another person does not`
@@ -1960,7 +1966,8 @@
     - PRM-470 キャッシュされたカードが依頼者として名指すが保存された記録は名指さない人による Slack の承認カードのクリックは、回を送らず、コマンドを求めた人だけが承認または拒否できるという一時的な通知を得る。保存された記録の依頼者によるクリックは、保存された求めを承認済みで再生する回を 1 つ送り、保存された記録がなくなったカードのクリックは、回を送らず、承認の求めが期限切れと言うようにカードを書き換える（AMATE、retired）—— 変異 0 本
     - PRM-972 共有の会話で alice が求めた保留中の承認のカード id を渡した withdraw_approval の道具は、取り下げが bob として走るとき、[not found] no pending approval card <id> in this conversation; it may already be resolved. を返し、カードを保留のままにして監査イベントを書かず、alice として走るときは、[withdrawn] example_send — the card can no longer be approved. を返し、カードを取り除いて command_approval.withdraw イベントを 1 つ書く（AMATE）—— 変異 2 本
       - 検査 TST-2621 `test/agent-tools-connectors.test.ts` `withdraw_approval leaves a card another person asked for pending and answers not found`
-      - 検査 TST-2624 `test/agent-tools-connectors.test.ts`
+      - 検査 TST-4908 `test/group-chat-entrances.test.ts`
+      - 検査 TST-4911 `test/group-chat-entrances.test.ts` `PRM-972: in a shared chat only the person who asked can have the AI withdraw their pending card`
     - PRM-1105 キャッシュされたカードが依頼者として名指すが保存された記録は名指さない人による Slack の承認カードのクリックは、回を送らず、コマンドを求めた人だけが承認または拒否できるという一時的な通知を得る。保存された記録の依頼者によるクリックは、保存された求めを承認済みで再生する回を 1 つ送り、保存された記録がなくなったカードのクリックは、回を送らず、何も投稿せず、カードを消す（AMATE）—— 変異 3 本
       - 検査 TST-1788 `test/slack-approval-repost.test.ts` `a click resumes from the stored record, not from whatever the card registry last cached`
       - 検査 TST-1789 `test/slack-approval-repost.test.ts` `a click on a card whose record is already consumed deletes the card and posts nothing`
@@ -3715,7 +3722,8 @@
       - 検査 TST-665 `test/scope-resources-authz.test.ts` `a context view never leaks another scope's files or crons`
       - 検査 TST-666 `test/scope-resources-authz.test.ts` `personal contexts are isolated: a viewer sees their own, never a teammate's`
       - 検査 TST-667 `test/scope-resources-authz.test.ts` `every file a context lists is one the viewer is authorized to open`
-      - 検査 TST-1489 `test/scope-resources-authz.test.ts`
+      - 検査 TST-4908 `test/group-chat-entrances.test.ts`
+      - 検査 TST-4910 `test/group-chat-entrances.test.ts` `PRM-164: a shared file is usable only when everyone there may have it, and a conversation's file list stays its own`
     - PRM-165 AI が今の回の持ち主の外でアップロードを始めようとすると断られ、チャンネルなど共有の会話の回からは本人のアップロードを読むことも続けることもできず、別の人にはアップロードが見つからず、消したファイルは、止まったアップロードを続け直しても戻らない（上流）—— 変異 4 本、升 GRD-1・GRD-2
       - 検査 TST-668 `test/file-upload-routes.test.ts` `an agent can initiate only inside the token scope even when actor belongs elsewhere`
       - 検査 TST-669 `test/file-upload-routes.test.ts` `shared-scope tokens cannot read, sign, finish or abort the actor's personal uploads`
@@ -4055,14 +4063,16 @@
       - 検査 TST-874 `test/reach-app.test.ts` `reachApp: a read grant lets a non-owner reach a personal app; revoke re-denies`
       - 検査 TST-875 `test/reach-app.test.ts` `reachApp: shared-scope read grants require current channel or group membership`
       - 検査 TST-876 `test/reach-app.test.ts` `reachApp: an org grant on a personal app opens it to any verified principal`
-      - 検査 TST-1512 `test/reach-app.test.ts`
+      - 検査 TST-4899 `test/app-access-entrances.test.ts`
+      - 検査 TST-4900 `test/app-access-entrances.test.ts` `PRM-217: a personal app opens only for the owner, those shared with and the current channel or group roster; an organization app for anyone; an unknown source opens nothing`
     - PRM-218 自分が開けるアプリの一覧には、自分のアプリと、自分に共有されたアプリだけが出て、アプリの記録（ログ）と、AI がアプリの画面を読み取る求めは、そのアプリを開ける人にだけ答え、開けない人には、無いアプリと同じ答えを返し、だれからか分からない求めには答えない（AMATE）—— 変異 1 本、升 GRD-1・GRD-2
       - 検査 TST-877 `test/reach-app.test.ts` `listAppsForViewer includes owned and ACL-visible apps only`
       - 検査 TST-878 `test/reach-app.test.ts` `HTTP: /v1/apps?principalId= filters through viewer authz`
       - 検査 TST-879 `test/deploy-logs-route.test.ts` `hides denied and missing deployments as not_found`
       - 検査 TST-880 `test/agent-app-fetch.test.ts` `hides an out-of-reach app`
       - 検査 TST-881 `test/agent-app-fetch.test.ts` `requires an identified viewer`
-      - 検査 TST-1512 `test/reach-app.test.ts`
+      - 検査 TST-4899 `test/app-access-entrances.test.ts`
+      - 検査 TST-4901 `test/app-access-entrances.test.ts` `PRM-218: the app list shows only own and shared apps; logs and the screen are answered only to those who can open, others as for no app, an unknown source not at all`
     - PRM-219 アプリ自身のアドレス（アプリごとに名前の付いたアドレス）で開くと、サインインしていない人はサインインの画面に送られ、偽のサインインはサインインしていないものとして扱われ、サインインした人でも、共有されていない人は断られ、組織に共有したアプリは組織の人だけが開け、組織の外の来客と組織を離れた人は開けず、前の共有のリンクに付けた印だけでは開けず、サインインなしで開けるようにしたアプリでは、開く人の名前はアプリに渡らず、組織の外への共有を止めると、そのアプリにもサインインが要り、サインインの設定が無いときは、だれも入れない（上流）—— 変異 1 本、升 GRD-1・GRD-2
       - 検査 TST-882 `test/deploy-subdomain-signin.test.ts` `subdomain ingress: portal sign-in admits the owner, denies strangers, bounces the signed-out`
       - 検査 TST-883 `test/deploy-subdomain-signin.test.ts` `org-wide app access admits only signed-in org members`
@@ -4101,9 +4111,10 @@
       - 検査 TST-890 `test/publish-default-audience.test.ts` `first publish is owner-only in every conversation kind`
       - 検査 TST-891 `test/publish-default-audience.test.ts` `publish refuses visibility inputs and points to the share action`
       - 検査 TST-892 `test/publish-default-audience.test.ts` `sharing after publish grants access separately`
-      - 検査 TST-1483 `test/publish-default-audience.test.ts`
       - 検査 TST-1485 `test/deploy-app-shell.test.ts` `app shell: a member of the creation channel cannot manage or open the app or its assets without a read grant`
       - 検査 TST-1488 `test/deploy-createdin-manage.test.ts` `principalGitPermission: a member of the channel the app was created in gets no git access without a share`
+      - 検査 TST-4899 `test/app-access-entrances.test.ts`
+      - 検査 TST-4902 `test/app-access-entrances.test.ts` `PRM-221: a channel publish belongs to the publisher and remembers the channel, is shared with nobody and not public, refuses an audience at publish, and keeps a later share`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-122 アプリを直せるのは、持ち主と、直せる共有を受けた相手と、アプリを作ったチャンネルに今いる人だけ**（上流）
     - PRM-222 持ち主はどの会話からでもアプリを直せ、アプリを作ったチャンネルの人も、持ち主から直せる共有を受けるまでは、どの会話からも直せず名前も変えられず、見る共有を受けただけのチャンネルの人と、作ったのと別のチャンネルにいる人は、どの会話からも直せず、チャンネルの名簿を引けないときは、作ったチャンネルの人でもほかの会話からは直せず、直せない人は、アプリをいつも動かしておく設定も変えられない（AMATE）—— 変異 1 本、升 GRD-1・GRD-2
@@ -4114,7 +4125,8 @@
       - 検査 TST-897 `test/publish-default-audience.test.ts` `D1: a member acting in the creation channel cannot manage the app until the owner shares write`
       - 検査 TST-898 `test/publish-default-audience.test.ts` `Defect-2: acting in a different channel than the one the app was created in does not confer manage`
       - 検査 TST-899 `test/deploy-always-on-route.test.ts` `rejects a caller who does not manage the app`
-      - 検査 TST-1484 `test/deploy-publish-gate-parity.test.ts`
+      - 検査 TST-4899 `test/app-access-entrances.test.ts`
+      - 検査 TST-4903 `test/app-access-entrances.test.ts` `PRM-222: the owner edits from anywhere; others, channel members included, neither edit nor rename nor keep it running until the owner gives them edit`
     - PRM-223 持ち主用の枠は、直せる人にだけ出て、見る共有を受けた人・偽のサインイン・期限の切れたサインイン・前の持ち主の印（cookie: ブラウザに置く小さな記録）では出ず、直せる共有を見る共有に替えると、次に開いたときから出なくなり、作ったチャンネルの人も、見る共有が無ければアプリを開けない（AMATE）—— 変異 1 本、升 GRD-1・GRD-2
       - 検査 TST-900 `test/deploy-app-shell.test.ts` `app shell: a plain visitor (granted, signed in) gets untouched HTML and no shell endpoints`
       - 検査 TST-901 `test/deploy-app-shell.test.ts` `app shell: forged and expired sessions cannot activate the shell`
@@ -4170,14 +4182,16 @@
       - 検査 TST-1934 `test/share-verb.test.ts` `POST /v1/share: no capability → 403; bad type/missing fields → 400; non-admin org cede → 403`
     - PRM-578 チャンネル C7 にいるがスキル TS を持つチーム alpha にいない U3 が、TS を write 権限つきで C7 に共有する control.shareArtifact は、ok でないと答える（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1997 `test/share-verb.test.ts` `a team member who didn't create a team-owned skill can share it onward; a token without their authority cannot move it out`
-      - 検査 TST-3429 `test/share-verb.test.ts`
+      - 検査 TST-4899 `test/app-access-entrances.test.ts`
+      - 検査 TST-4904 `test/app-access-entrances.test.ts` `PRM-578: a channel member outside the owning team cannot share the team's skill into the channel with write`
     - PRM-579 U1 がスキル S1 を受け手 carol に移す control.shareArtifact は、forbidden を返し、何も移さない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2000 `test/share-verb.test.ts` `move into a teammate's personal scope is refused — a move re-homes only into a context you belong to`
     - PRM-580 人の権限のない起動は、非公開チャンネル C1 からグループ G9 へのスキル CM、U1 の個人の範囲からチャンネル C1 へのスキル S1、チーム alpha のスキル TS から personal:U2 への移動を、断って何も動かさず、CM と S1 には forbidden を返す。人の権限を運ぶ同じ CM と S1 の移動は通る（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-948 `test/share-verb.test.ts` `a token without the person's authority cannot MOVE a skill out of its shared home — the move-verb sibling of the shared-skill mutation guard`
       - 検査 TST-949 `test/share-verb.test.ts` `a token without the person's authority cannot MOVE a personal skill INTO a shared scope either — a move that authors a group-wide skill is guarded like create`
       - 検査 TST-1997 `test/share-verb.test.ts` `a team member who didn't create a team-owned skill can share it onward; a token without their authority cannot move it out`
-      - 検査 TST-3429 `test/share-verb.test.ts`
+      - 検査 TST-4899 `test/app-access-entrances.test.ts`
+      - 検査 TST-4905 `test/app-access-entrances.test.ts` `PRM-580: a call without the person's authority moves no skill: not out of a channel, not into one, not out of a team`
     - PRM-1381 AI の skills の道具の share は、その id のスキルを名指した相手へ共有するよう頼み、断られたとき（持ち主でない）はその理由を AI に見せる（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-3465 `test/agent-tools-resources.test.ts` `resource actions preserve sharing targets and file contents`
 - 掛かる業務の節: REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）
