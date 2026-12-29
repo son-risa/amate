@@ -3370,7 +3370,8 @@
     "kind": "B"
   },
   "test/sign-in-lookup-entrances.test.ts": {
-    "excluded": "Written in this repository; upstream has no such file"
+    "requirements": ["REQ-51"],
+    "kind": "A"
   },
   "test/signed-in-actions.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -3997,6 +3998,7 @@
     "kind": "B"
   },
   "test/admin-refusal-entrances.test.ts": {
-    "excluded": "Written in this repository; upstream has no such file"
+    "requirements": ["REQ-130"],
+    "kind": "A"
   }
 }

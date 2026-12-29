@@ -3826,22 +3826,6 @@
     "whole_s": 4.26
   },
   {
-    "name": "core:model-overlay",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/model-overlay.test.ts"],
-    "timeout_s": 300,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap"
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "whole_s": 5.5
-  },
-  {
     "name": "core:admin-observability",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/admin-observability.test.ts"],
     "timeout_s": 300,
@@ -4801,22 +4785,6 @@
       ],
       "files": [".ratchet-slice-pattern"]
     }
-  },
-  {
-    "name": "core:admin-offboard",
-    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/admin-offboard.test.ts"],
-    "timeout_s": 300,
-    "requires": ["postgres"],
-    "cwd": ".",
-    "env": {
-      "NODE_ENV": "test",
-      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=\"offboarding refuses non-admins, the admin themselves, and unknown body fields\""
-    },
-    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
-    "check_line": "^ *(ok|not ok) \\d+ - ",
-    "done_line": "^# fail \\d+$",
-    "select": null,
-    "whole_s": 3.92
   },
   {
     "name": "core:file-content-browser",

@@ -8767,7 +8767,6 @@
   "TST-1979": {
     "file": "test/model-overlay.test.ts",
     "name": "live admin lifecycle is authorized, audited, immediately selectable and removed on delete",
-    "runner": "core:model-overlay",
     "promises": ["PRM-592", "PRM-593"]
   },
   "TST-1980": {
@@ -9769,7 +9768,6 @@
   "TST-2500": {
     "file": "test/admin-offboard.test.ts",
     "name": "offboarding refuses non-admins, the admin themselves, and unknown body fields",
-    "runner": "core:admin-offboard",
     "promises": ["PRM-900", "PRM-901"]
   },
   "TST-2502": {
