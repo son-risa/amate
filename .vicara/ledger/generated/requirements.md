@@ -3324,7 +3324,7 @@
       - 検査 TST-4727 `test/generic-chat-surface.test.ts` `guest chat actions with opt-in true and host selection true`
       - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
       - 検査 TST-4886 `test/guest-chat-entrances.test.ts` `PRM-2125: a task from a chat with a guest runs as one, with its connector, while its asker is listed`
-    - PRM-2126 組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、頼んだ人が別の会話で作ったアプリも同じである。頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。名前の無いアプリの公開は、そこでは断られ、AI はそこでアプリを別の持ち主へ譲り渡せない（AMATE）—— 変異 5 本
+    - PRM-2126 組織の外の人がいる会話で AI が働けるとき、AI は、ほかの人がその会話で作ったアプリを、しまうことも新しい版にすることもできず、頼んだ人が別の会話で作ったアプリも同じである。頼んだ人がその会話で作ったアプリは、しまうと止まり、戻すとまた動く。名前の無いアプリの公開は、そこでは断られ、AI はそこでアプリを別の持ち主へ譲り渡せない（AMATE）—— 変異 4 本
       - 検査 TST-4732 `test/selected-sandbox-files.test.ts` `manage an app only from its guest chat as its owner`
       - 検査 TST-4883 `test/guest-chat-entrances.test.ts`
       - 検査 TST-4887 `test/guest-chat-entrances.test.ts` `PRM-2126: in a chat with a guest the AI manages only the asker's own apps from that chat`
@@ -5340,7 +5340,7 @@
       - 検査 TST-3364 `test/loop-fire.test.ts` `inbox fires run the fetch and verdict pass instead of an agent turn`
       - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
       - 検査 TST-4919 `test/inbox-loop-entrances.test.ts` `PRM-1302: a fire of an inbox loop starts no agent turn, runs the fetch and verdict pass looking for new conversations, and answers silent with its counts`
-    - PRM-1303 受信箱の取り込みと判定の処理がつながった配備で、受信箱のループ（試した inbox:slack）の発火は、その処理が例外を投げると failed を返して続けての失敗を 1 と数え、次の発火で処理が通ると silent を返して続けての失敗を 0 に戻す（AMATE）—— 変異 2 本、升 GRD-6
+    - PRM-1303 受信箱の取り込みと判定の処理がつながった配備で、受信箱のループ（試した inbox:slack）の発火は、その処理が例外を投げると failed を返して続けての失敗を 1 と数え、次の発火で処理が通ると silent を返して続けての失敗を 0 に戻す（AMATE）—— 変異 3 本、升 GRD-6
       - 検査 TST-3365 `test/loop-fire.test.ts` `inbox pass exceptions count once and recover on a successful retry`
       - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
       - 検査 TST-4920 `test/inbox-loop-entrances.test.ts` `PRM-1303: an inbox fire whose pass throws answers failed and counts one failure, and the next successful one answers silent and resets it`
