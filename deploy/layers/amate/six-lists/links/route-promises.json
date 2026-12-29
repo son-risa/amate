@@ -35,15 +35,15 @@
     },
     "POST /v1/auth/broker/sessions": {
       "ops": ["A-011"],
-      "promises": ["PRM-518", "PRM-519"]
+      "promises": ["PRM-518", "PRM-519", "PRM-1634"]
     },
     "POST /v1/auth/broker/sessions/use": {
       "ops": ["A-012"],
-      "promises": ["PRM-1377"]
+      "promises": ["PRM-1377", "PRM-1634"]
     },
     "POST /v1/auth/broker/sessions/revoke": {
       "ops": ["A-013"],
-      "promises": ["PRM-518"]
+      "promises": ["PRM-518", "PRM-1634"]
     },
     "POST /v1/auth/broker/claim": {
       "ops": ["A-014"],
@@ -139,11 +139,11 @@
     },
     "GET /v1/connectors/gmail/sent": {
       "ops": ["A-043"],
-      "promises": ["PRM-310", "PRM-2116"]
+      "promises": ["PRM-58", "PRM-310", "PRM-2116"]
     },
     "GET /v1/connectors/gmail/sent/:messageId": {
       "ops": ["A-044"],
-      "promises": ["PRM-317", "PRM-318", "PRM-2116"]
+      "promises": ["PRM-58", "PRM-317", "PRM-318", "PRM-2116"]
     },
     "GET /v1/connectors/oauth/consent/redeem/:linkId": {
       "ops": ["A-045"],
@@ -394,7 +394,7 @@
     },
     "POST /v1/emoji": {
       "ops": ["A-107"],
-      "promises": ["PRM-472", "PRM-976"]
+      "promises": ["PRM-472", "PRM-976", "PRM-1674"]
     },
     "GET /v1/environments": {
       "ops": ["A-108"],
@@ -969,11 +969,11 @@
     },
     "GET /v1/runtime-config": {
       "ops": ["A-234"],
-      "promises": ["PRM-587", "PRM-588", "PRM-2137"]
+      "promises": ["PRM-216", "PRM-587", "PRM-588", "PRM-2137"]
     },
     "PUT /v1/runtime-config": {
       "ops": ["A-235"],
-      "promises": ["PRM-74", "PRM-587", "PRM-588", "PRM-1669"]
+      "promises": ["PRM-74", "PRM-216", "PRM-587", "PRM-588", "PRM-1669"]
     },
     "GET /v1/scope-resources": {
       "ops": ["A-240"],
@@ -1281,7 +1281,9 @@
         "PRM-129",
         "PRM-131",
         "PRM-198",
+        "PRM-215",
         "PRM-266",
+        "PRM-459",
         "PRM-909",
         "PRM-1105",
         "PRM-1485",
@@ -1834,7 +1836,7 @@
     },
     "PUT /v1/emoji/session": {
       "ops": ["A-540"],
-      "promises": ["PRM-472", "PRM-2088"]
+      "promises": ["PRM-472", "PRM-1674", "PRM-2088"]
     },
     "GET /v1/sandbox-model/v1/models": {
       "ops": ["A-541"],
@@ -2660,12 +2662,12 @@
     "GET /api/runtime-config": {
       "alias": "GET /v1/runtime-config",
       "ops": ["A-234"],
-      "promises": ["PRM-587", "PRM-588", "PRM-2137"]
+      "promises": ["PRM-216", "PRM-587", "PRM-588", "PRM-2137"]
     },
     "PUT /api/runtime-config": {
       "alias": "PUT /v1/runtime-config",
       "ops": ["A-235"],
-      "promises": ["PRM-74", "PRM-587", "PRM-588", "PRM-1669"]
+      "promises": ["PRM-74", "PRM-216", "PRM-587", "PRM-588", "PRM-1669"]
     },
     "GET /api/channel-header-pin": {
       "alias": "GET /v1/channel-header-pin",
@@ -3167,12 +3169,12 @@
     "GET /api/inbox/sent": {
       "alias": "GET /v1/connectors/gmail/sent",
       "ops": ["A-043"],
-      "promises": ["PRM-310", "PRM-2116"]
+      "promises": ["PRM-58", "PRM-310", "PRM-2116"]
     },
     "GET /api/inbox/sent/:messageId": {
       "alias": "GET /v1/connectors/gmail/sent/:messageId",
       "ops": ["A-044"],
-      "promises": ["PRM-317", "PRM-318", "PRM-2116"]
+      "promises": ["PRM-58", "PRM-317", "PRM-318", "PRM-2116"]
     },
     "GET /api/inbox/outlook/sent": {
       "alias": "GET /v1/connectors/outlook/sent",
