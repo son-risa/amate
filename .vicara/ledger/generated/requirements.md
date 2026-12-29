@@ -1137,8 +1137,9 @@
       - 検査 TST-4778 `test/persona-access-entrances.test.ts`
       - 検査 TST-4780 `test/persona-access-entrances.test.ts` `PRM-961: GET /v1/personas/:id of U_ALICE's persona Ada answers 404 not_found to U_DAVE, who holds no role on Ada, and 200 with Ada and the role read to U_CAROL, who reads Ada`
     - PRM-962 POST /v1/personas は、persona を持たない U_EVE に 201 を返し、U_EVE と新しい persona を名指す persona.create の監査の行を 1 つ書く（AMATE）—— 変異 3 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-2611 `test/personas.test.ts` `over HTTP, creating a persona writes one audit row naming its maker`
+      - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
+      - 検査 TST-4867 `test/bot-and-inbox-entrances.test.ts` `PRM-962: POST /v1/personas answers 201 to U_EVE, who holds no persona, and writes one persona.create audit row naming U_EVE and the new persona`
     - PRM-969 U_ALICE の persona Ada の PUT /v1/sessions/:id/persona は、U_CAROL が見られない U_ALICE の DM について Ada を読む U_CAROL に、また U_DAVE 自身の DM について Ada への役割を持たない U_DAVE に 404 not_found を返し、どちらの DM も persona を持たず、session.persona.set の監査の行も書かれない。U_ALICE の DM への U_ALICE の PUT は 200 を返し、その DM は Ada をまとい、U_ALICE とその DM を名指す行が 1 つ書かれる（AMATE）—— 変異 2 本
       - 検査 TST-2618 `test/personas.test.ts` `over HTTP, putting a persona on a conversation the caller cannot see is refused and leaves it without one`
       - 検査 TST-4778 `test/persona-access-entrances.test.ts`
@@ -1232,7 +1233,8 @@
       - 検査 TST-4814 `test/share-pin-entrances.test.ts` `PRM-1254: PUT /v1/scope-pins/:id answers 200 to a bot's owner pinning their own chat to the bot's scope, and 403 to a person who has only read access to the bot`
     - PRM-1255 DELETE /v1/scope-pins/:id は、Bot の持ち主からの求めに 200 を返して会話をその Bot の範囲から外し、その後の持ち主の GET /v1/scope-pins はその範囲に会話を並べない（AMATE）—— 変異 2 本
       - 検査 TST-3294 `test/scope-pins.test.ts` `bot and shared scope pins enforce role write checks and normal chat access filtering`
-      - 検査 TST-3295 `test/scope-pins.test.ts`
+      - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
+      - 検査 TST-4871 `test/bot-and-inbox-entrances.test.ts` `PRM-1255: DELETE /v1/scope-pins/:id from a bot's owner answers 200 and takes the chat off the bot's scope, so the owner's GET /v1/scope-pins for that scope then lists no chat`
     - PRM-1256 GET /v1/scope-pins は、Bot の範囲に何の権限も無い人には 404 を返す。その Bot に読む権限だけを持つ人には canPin false を返し、そこに留めた会話のうちその人が入っていないものを並べない（AMATE）—— 変異 3 本
       - 検査 TST-3294 `test/scope-pins.test.ts` `bot and shared scope pins enforce role write checks and normal chat access filtering`
       - 検査 TST-4804 `test/share-pin-entrances.test.ts`
@@ -1252,11 +1254,13 @@
       - 検査 TST-3102 `plugins/web-ui/test/search-race.test.ts`
   - **REQ-404 ペルソナを作るとき、短い説明から名前・説明・絵文字の案を出し、モデルの答えが欠けたり形が違ったりしても、説明から作った案で埋める**（上流）
     - PRM-1150 POST /v1/personas/suggest は、空白だけの brief と 4000 字を超える brief に 400 を返す。試した場合（モデルが JSON で name `Inbox Triage`・description `Sorts my inbox each morning`・emoji 📥 を答える）には、200 でその名前と説明と、その絵文字のアイコンを返す（AMATE）—— 変異 3 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-3143 `test/personas.test.ts` `a brief suggests a name, description and emoji, and anything the model gets wrong falls back`
+      - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
+      - 検査 TST-4869 `test/bot-and-inbox-entrances.test.ts` `PRM-1150: POST /v1/personas/suggest answers 400 to a brief of only spaces and to a brief over 4000 characters, and in the case tried, where the model answers the JSON name `Inbox Triage`, description `Sorts my inbox each morning` and emoji 📥, it answers 200 with that name, that description and an icon of that emoji`
     - PRM-1151 試した場合（1 行の brief `Summarize my email every morning`）に、POST /v1/personas/suggest は、モデルの答えに description が無いとその brief を説明にし、モデルの絵文字 🤖 を使わずに email の語から 📬 を選ぶ。モデルの答えが JSON でないと、つなぎの語 my を除いて名前を `Summarize Email Every` にする（AMATE）—— 変異 5 本
-      - 検査 TST-2329 `test/personas.test.ts`
       - 検査 TST-3143 `test/personas.test.ts` `a brief suggests a name, description and emoji, and anything the model gets wrong falls back`
+      - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
+      - 検査 TST-4870 `test/bot-and-inbox-entrances.test.ts` `PRM-1151: In the case tried, with the one-line brief `Summarize my email every morning`, POST /v1/personas/suggest answers that brief as the description when the model's answer has none, picks 📬 from the word email instead of the model's 🤖 emoji, and when the model's answer is not JSON names the persona `Summarize Email Every`, leaving out the filler word my`
   - **REQ-409 Web の会話の参加者は、会話を枝分かれさせ、次の発言の候補を受け取り、止まった目標を再開し、同僚を加えられ、参加していない人の求めには答えない**（AMATE）
     - PRM-1186 U1 が参加する一時的でない Web の会話を U1 が枝分かれさせると（POST /v1/sessions/:id/fork の裏の forkSession）、別の id で新しい web:U1: の thread の Web の会話ができ、元の保存した発言のうち U1 に見えるものを写す。upToSeq を渡すと、その番号より後の人の発言（試した 1 つ）は写さない。枝分かれの先での回は、元の会話の発言の数を変えない（AMATE）—— 変異 4 本
       - 検査 TST-1203 `test/session-fork.test.ts` `forking copies the transcript into a fresh independent web session`
@@ -1595,8 +1599,9 @@
     - 検査 TST-2263 `test/loop-ingress.test.ts`
     - 検査 TST-3293 `test/loop-ingress.test.ts` `Gmail routes verified mailbox notifications over HTTP and retains cursor across renewal`
   - PRM-1261 GET /v1/loops/:id/items/:itemId は、ループの持ち主の AI が自分の DM から求めると、その id の項目を返し、存在しない項目の id には 404 を返す（AMATE）—— 変異 2 本
-    - 検査 TST-1296 `test/loop-item-routes.test.ts`
     - 検査 TST-3302 `test/loop-item-routes.test.ts` `listing returns the ledger view with per-state counts and filters`
+    - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
+    - 検査 TST-4872 `test/bot-and-inbox-entrances.test.ts` `PRM-1261: GET /v1/loops/:id/items/:itemId from the loop owner's agent in the owner's own DM answers the item with that id, and 404 to an item id that does not exist`
   - PRM-1487 AI が、ループの同じ項目に、AI の実行で行う同じ操作を同じ瞬間（同じミリ秒）に 2 回呼んでも、どちらも実行され、2 回目が 1 回目の繰り返しとして失敗しない（AMATE）—— 変異 1 本
     - 検査 TST-339 `test/loop-fire.test.ts`
     - 検査 TST-3624 `test/loop-fire.test.ts` `a ship, an item action or a work turn counts only when the agent reports its result`
@@ -1624,12 +1629,14 @@
       - 検査 TST-4817 `test/source-and-invite-entrances.test.ts`
       - 検査 TST-4818 `test/source-and-invite-entrances.test.ts` `PRM-636: When josh has a loop whose surface is inbox:gmail, GET /v1/loops/inbox with josh's capability answers 200 with that loop, and with ada's capability answers 200 with {loop: null, syncCron: null}`
     - PRM-637 josh のループが Gmail を除くすべての種類の受信箱のループ（inbox:outlook と inbox:slack）であるとき、josh の能力での GET /v1/loops/inbox は {loop: null, syncCron: null} で 200 を返す。POST /v1/loops/inbox/sync-cron が surface が inbox:gmail の josh のループつきで答えた後は、GET /v1/loops/inbox がそのループつきで答える（AMATE）—— 変異 1 本
-      - 検査 TST-1296 `test/loop-item-routes.test.ts`
       - 検査 TST-2105 `test/loop-item-routes.test.ts` `the inbox resolver answers with no loop when the asker has every inbox kind except Gmail`
       - 検査 TST-2107 `test/loop-item-routes.test.ts` `the inbox resolver reports no loop until sync is set up`
+      - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
+      - 検査 TST-4865 `test/bot-and-inbox-entrances.test.ts` `PRM-637: When josh's loops are the inbox loops of every kind except Gmail (inbox:outlook and inbox:slack), GET /v1/loops/inbox with josh's capability answers 200 with {loop: null, syncCron: null}; and after POST /v1/loops/inbox/sync-cron answers with josh's loop whose surface is inbox:gmail, GET /v1/loops/inbox answers with that loop`
     - PRM-638 surface が inbox:gmail の josh のループが、schedule {everyMs: 600000} と lastFiredAt 1234 で有効な cron cron-sync を名指すとき、josh の能力での GET /v1/loops/inbox は、そのループと syncCron {id: cron-sync, enabled: true, schedule: {everyMs: 600000}, lastFiredAt: 1234} つきで 200 を返す（AMATE）—— 変異 1 本
-      - 検査 TST-1296 `test/loop-item-routes.test.ts`
       - 検査 TST-2106 `test/loop-item-routes.test.ts` `the inbox resolver summarises the Gmail inbox loop's sync cron`
+      - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
+      - 検査 TST-4866 `test/bot-and-inbox-entrances.test.ts` `PRM-638: When josh's loop with surface inbox:gmail names the cron cron-sync, which is enabled with schedule {everyMs: 600000} and lastFiredAt 1234, GET /v1/loops/inbox with josh's capability answers 200 with that loop and syncCron {id: cron-sync, enabled: true, schedule: {everyMs: 600000}, lastFiredAt: 1234}`
     - PRM-2114 本人の DM で頼まれた AI は、その人自身の Gmail の受信箱のループを見つけ、mallory がまだ持っていない間は、alice のループも、mallory のほかの種類のループも返さず、ループは無いと答える（AMATE）—— 変異 3 本
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4714 `test/signed-in-actions.test.ts` `a person's agent finds that person's own mail inbox loop, and never another person's`
@@ -1660,8 +1667,9 @@
       - 検査 TST-3095 `test/todos.test.ts`
   - **REQ-401 受信箱の同期の間隔は、丸めずに定期実行の決まりで確かめ、決まりに合わない間隔を断る**（上流）
     - PRM-1110 受信箱の同期の定期実行が既にある人が、間隔 everyMs に 30 秒（30000）を渡して POST /v1/loops/inbox/sync-cron を求めると、400 で断られる（AMATE）—— 変異 1 本
-      - 検査 TST-1296 `test/loop-item-routes.test.ts`
       - 検査 TST-3100 `test/loop-item-routes.test.ts` `sync-cron is created once, refreshes stale task text, and disables on request`
+      - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
+      - 検査 TST-4868 `test/bot-and-inbox-entrances.test.ts` `PRM-1110: When a person's inbox sync cron already exists, POST /v1/loops/inbox/sync-cron with an everyMs of 30 seconds (30000) is refused with 400`
 - **REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）**（上流）
   - 区分: `src/skills`
   - 面: `admin-view:skills`、`route:DELETE /v1/skills/:id`、`route:POST /v1/skills/:id/restore`、`route:PUT /v1/skills/:id`、`plugin:onboarding`、`route:DELETE /v1/admin/skill-packs/:id`、`route:DELETE /v1/admin/skills/:id`、`route:GET /v1/admin/skill-packs`、`route:GET /v1/admin/skill-packs/:id/catalog`、`route:GET /v1/admin/skills/:id`、`route:PATCH /v1/admin/skill-packs/:id`、`route:POST /v1/admin/skill-packs`、`route:POST /v1/admin/skill-packs/:id/import`、`route:POST /v1/admin/skill-packs/:id/sync`、`sweeper:skill-sync`、`tool-action:skills.share`、`tool:skills`、`web-ui-view:skills`
