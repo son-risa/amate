@@ -6458,7 +6458,7 @@
     - PRM-2140 作り直せる表に、core の経路ごとに、それを持つ操作と、その操作に付いた有効な約束が載る。Web の画面やサインインの頁の番地のうち、経路に読み替えられる物の行には、読み替えた先の経路と、その経路と番地自身の両方の操作と約束が載る。表が台帳か経路より古いと、試験が赤になる（AMATE）—— 変異 4 本
       - 検査 TST-4749 `deploy/layers/amate/test/six-lists-links.test.ts`
       - 検査 TST-4750 `deploy/layers/amate/test/six-lists-links.test.ts` `route-promises.json holds the current promises of every core route, and of the web and portal addresses that lead to one`
-    - PRM-2145 上流から来た約束には、試験の目次で `own: true` の印を付けた試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。そのような約束に結んだのがその file だけのとき、印の無い、上流に無い file を結んだとき、上流にある file をここで書き換えて結んだとき（印を付けても）は、台帳の検査が赤になる（AMATE）—— 変異 4 本
+    - PRM-2145 上流から来た約束には、試験の目次で `own: true` の印を付けた試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。そのような約束に結んだのがその file だけのとき、印の無い、上流に無い file を結んだときは、台帳の検査が赤になる。上流にある file では、印を付けても何も変わらない（AMATE）—— 変異 4 本
       - 検査 TST-4755 `deploy/layers/amate/test/requirements.test.ts`
       - 検査 TST-4756 `deploy/layers/amate/test/requirements.test.ts` `the upstream copy check passes a fork's own test file beside upstream's`
       - 検査 TST-4757 `deploy/layers/amate/test/requirements.test.ts` `the upstream copy check fails a promise whose only test file is the fork's own`
