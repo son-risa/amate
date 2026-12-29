@@ -539,7 +539,7 @@
     "requirement": "REQ-2",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-043", "A-044"],
     "settings": ["S-601"]
   },
   "PRM-59": {
@@ -1969,7 +1969,7 @@
     "requirement": "REQ-119",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": ["S-592"]
   },
   "PRM-216": {
@@ -1978,7 +1978,7 @@
     "requirement": "REQ-119",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-234", "A-235"],
     "settings": ["S-589", "S-616"]
   },
   "PRM-217": {
@@ -3872,7 +3872,7 @@
     "requirement": "REQ-219",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": ["S-242", "S-243", "S-245", "S-576"]
   },
   "PRM-460": {
@@ -11554,7 +11554,7 @@
     "requirement": "REQ-255",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-011", "A-012", "A-013"],
     "settings": []
   },
   "PRM-1635": {
@@ -11914,7 +11914,7 @@
     "requirement": "REQ-230",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-107", "A-540"],
     "settings": []
   },
   "PRM-1675": {
@@ -11932,7 +11932,7 @@
     "requirement": "REQ-50",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1677": {
@@ -11941,7 +11941,7 @@
     "requirement": "REQ-50",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1678": {
