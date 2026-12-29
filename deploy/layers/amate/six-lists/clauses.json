@@ -2047,6 +2047,24 @@
       "held": ["agent-names-key-origin"]
     }
   ],
+  "PRM-2145": [
+    {
+      "en": "A promise from upstream may be tied to test files that the test index marks with `own: true`, as long as it is also tied to another test file.",
+      "ja": "上流から来た約束には、試験の目次で `own: true` の印を付けた試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。",
+      "held": ["own-test-beside-upstream-refused"]
+    },
+    {
+      "en": "The check of the ledger is red when such a promise is tied to those files alone, or to a file upstream lacks that does not carry the mark.",
+      "ja": "そのような約束に結んだのがその file だけのとき、印の無い、上流に無い file を結んだときは、台帳の検査が赤になる。",
+      "held": ["own-test-alone-accepted", "own-test-unlisted-accepted"],
+      "uncounted": "the word limits one tie to those files; it does not speak of every place in the code"
+    },
+    {
+      "en": "For a file upstream holds, the mark changes nothing.",
+      "ja": "上流にある file では、印を付けても何も変わらない",
+      "held": ["upstream-file-listed-as-own"]
+    }
+  ],
   "PRM-2147": [
     {
       "en": "GET /v1/auth/broker/email-tenants, principal-tenants, host-tenant and link-tenant answer 401 to an unsigned request",

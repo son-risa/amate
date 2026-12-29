@@ -23,6 +23,7 @@ const activities = ["app", "brief", "deck", "hire", "plan"].map((id) => ({
 function fixture(used = true) {
   let time = Date.now();
   let output = JSON.stringify(activities);
+  let held: Promise<void> | undefined;
   const store = testMap<SuggestedActivityProfile>();
   const sessions = createPostgresSessionStore(testDatabaseUrl());
   const crons = createCronStore(testMap(), { fires: createPostgresCronFireStore(testDatabaseUrl()) });
@@ -39,6 +40,7 @@ function fixture(used = true) {
     idempotency: createIdempotencyStore(testMap()),
     run: async (request) => {
       calls.push(request);
+      await held;
       const scope = scopeId("personal", request.actor.externalId);
       const session = await sessions.getOrCreateByThread(
         request.conversation.threadRef,
@@ -81,6 +83,11 @@ function fixture(used = true) {
     },
     output: (value: string) => {
       output = value;
+    },
+    hold: () => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      held = promise;
+      return resolve;
     },
   };
 }
@@ -351,6 +358,7 @@ test("a refresh runs once per batch of dismissals and never while a run is in fl
   f.advance(1_000);
   const fresh = activities.map((activity) => ({ ...activity, id: `${activity.id}-next` }));
   f.output(JSON.stringify(fresh));
+  const finish = f.hold();
   const results = await Promise.all([
     f.service.get(tenant, "alice", [], { poll: true, refresh: true }),
     f.service.get(tenant, "alice", [], { poll: true, refresh: true }),
@@ -359,6 +367,7 @@ test("a refresh runs once per batch of dismissals and never while a run is in fl
     results.map((result) => result.pending || result.activities[0]?.id === "app-next"),
     [true, true],
   );
+  finish();
   await f.settle();
   assert.equal(f.calls.length, 2);
   f.advance(1_000);
