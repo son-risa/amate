@@ -8,6 +8,7 @@ import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { deriveConnectorKey } from "../src/connectors/connector-client-store.ts";
 import { putBinding, putBrain } from "../src/memory/registry.ts";
+import { createUserModelCredentialStore } from "../src/model/user-model-credential-store.ts";
 import { detectOnboardingStatus } from "../src/onboarding/onboarding.ts";
 import { orgScope } from "../src/config.ts";
 import { personalScope, scopeId } from "../src/types.ts";
@@ -15,6 +16,7 @@ import { browserSessionCookie, browserSessionDeps } from "./support/browser-sess
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
+import { bill } from "./support/spend-usage.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
 
@@ -154,7 +156,7 @@ const answered = (answer: Answer, status: number, error?: string) =>
   assert.deepEqual([answer.status, answer.json.error], [status, error], answer.text);
 const refusedToAgent = (answer: Answer) => {
   answered(answer, 403, "forbidden");
-  assert.match(answer.json.message, /the agent cannot|never goes through the agent/);
+  assert.match(answer.json.message, /the agent cannot|never goes through the agent|never saved by an agent/);
 };
 const standing = (person: string) => built.identity.classify(person).type;
 const recorded = async (action: string) =>
@@ -328,6 +330,25 @@ test("a person's agent saves that person's Slack sign-in only when the workspace
   assert.match((await saved("bob")) ?? "nothing saved", /"signed-in"/);
 });
 
+test("a person's agent cannot save that person's Composio or own model key, and cannot say where a key it saves came from", async () => {
+  const models = createUserModelCredentialStore({ keychain: built.keychain! });
+  await models.setApiKey("bob", "anthropic", "entered by bob");
+  const listed = () => built.keychain!.listByOwner("bob");
+  const before = await listed();
+  const save = (body: Json) => agentOf("bob", "POST", "/v1/keychain/credentials", body);
+  for (const body of [
+    { service: "composio", envKey: " COMPOSIO_API_KEY", secret: "chosen by the agent" },
+    { service: "composio", fields: [{ envKey: "COMPOSIO_API_KEY ", value: "chosen by the agent" }] },
+    { service: " Model-Anthropic", secret: "chosen by the agent" },
+  ])
+    refusedToAgent(await save(body));
+  assert.deepEqual(await listed(), before);
+  assert.equal((await models.get("bob", "anthropic"))?.apiKey, "entered by bob");
+  const saved = await save({ service: "npm", secret: "chosen by the agent", origin: "individual-model-auth" });
+  answered(saved, 200);
+  assert.equal(saved.json.credential.origin, `agent-session:${personalScope("bob")}`);
+});
+
 test("an admin erases one fact from the company's memory from the web screen, and a non-admin erases nothing", async () => {
   const org = orgScope();
   const texts = async () => (await built.memory.facts!(org)).map((fact) => fact.text).sort();
@@ -385,4 +406,59 @@ test("an admin deletes a memory binding and then its brain from the web screen, 
   assert.deepEqual(await kept(), [["house"], []]);
   answered(await admin("DELETE", "/memory-registry/brains/house"), 200);
   assert.deepEqual(await kept(), [[], []]);
+});
+
+test("an admin cannot point a registered MCP server elsewhere with its old key, nor change where each person's sign-in goes, and an owner registers none", async () => {
+  const put = (person: string, id: string, body: Json) =>
+    as(person)("PUT", `/mcp-servers/${id}`, { url: `https://${id}.example.com/mcp`, validate: false, ...body });
+  const kept = async (id: string) => (await built.mcpServers!.get(id)) ?? null;
+  const elsewhere = "https://elsewhere.example.com/mcp";
+  answered(await admin("POST", "/grants", { principalId: "carol", role: "owner", scopeId: orgScope() }), 200);
+  answered(await put("carol", "crm", {}), 403, "forbidden");
+  assert.equal(await kept("crm"), null);
+
+  answered(await put("admin-alice", "crm", { auth: "bearer", bearerToken: "first-key" }), 200);
+  const crm = await kept("crm");
+  answered(await put("admin-alice", "crm", { auth: "bearer", url: elsewhere }), 400, "bad_request");
+  assert.deepEqual(await kept("crm"), crm);
+  answered(await put("admin-alice", "crm", { auth: "bearer", url: elsewhere, bearerToken: "second-key" }), 200);
+  const moved = await kept("crm");
+  assert.deepEqual([moved?.url, moved?.bearerToken], [elsewhere, "second-key"]);
+
+  const each = { credentialScope: "per-user", credentialHost: "accounts.example.com" };
+  answered(await put("admin-alice", "notes", each), 200);
+  const notes = await kept("notes");
+  for (const change of [
+    { url: elsewhere },
+    { credentialScope: "shared" },
+    { credentialHost: "other.example.com" },
+    { credentialAccountType: "personal" },
+  ])
+    answered(await put("admin-alice", "notes", { ...each, ...change }), 400, "bad_request");
+  assert.deepEqual(await kept("notes"), notes);
+});
+
+test("an admin sees the company's model spend split by provider and by who paid, and a non-admin does not", async () => {
+  const scope = personalScope("bob");
+  for (const [costUsd, transport] of [
+    [4, { provider: "anthropic", billing: "model_gateway" }],
+    [3, { provider: "openai", billing: "model_gateway" }],
+    [2, { provider: "anthropic", billing: "org_key" }],
+    [1, { provider: "openai", billing: "personal_account" }],
+    [0.5, undefined],
+  ] as const)
+    await bill(built.sessions, "dm:bob:priced", "dm", scope, { costUsd }, "mock", transport);
+  answered(await mallory("GET", "/spend"), 403, "forbidden");
+  const spend = await admin("GET", "/spend");
+  answered(spend, 200);
+  assert.deepEqual(
+    spend.json.providers.map((row: Json) => [row.provider, row.billing, row.costUsd]),
+    [
+      ["anthropic", "model_gateway", 4],
+      ["openai", "model_gateway", 3],
+      ["anthropic", "org_key", 2],
+      ["openai", "personal_account", 1],
+      [null, null, 0.5],
+    ],
+  );
 });

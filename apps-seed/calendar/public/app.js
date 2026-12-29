@@ -5,6 +5,7 @@ import {
   eventSpan,
   formatter,
   HOUR_ONLY,
+  isSameDay,
   laneBars,
   LONG_DATE,
   SHORT_MONTH_YEAR,
@@ -111,9 +112,8 @@ async function call(path, init) {
 
 function problemOf(cause) {
   const message = cause.message || t("Couldn't load your calendar.");
-  if (cause.body?.error === "not_connected") return { kind: "not_connected", message };
-  if (cause.body?.reconnect) return { kind: "reconnect", message };
-  return { kind: "error", message };
+  const kind = { not_connected: "not_connected", reconnect_required: "reconnect" }[cause.body?.error];
+  return { kind: kind ?? "error", message };
 }
 
 async function load() {
@@ -166,7 +166,8 @@ async function respond(status) {
   draw();
   try {
     const path = `api/events/${encodeURIComponent(before.calendarId)}/${encodeURIComponent(before.id)}`;
-    replaceEvent(optimistic, await call(path, { method: "PATCH", body: JSON.stringify({ responseStatus: status }) }));
+    const reply = await call(path, { method: "PATCH", body: JSON.stringify({ responseStatus: status }) });
+    replaceEvent(optimistic, { ...optimistic, ...reply });
     if (state.popover) state.popover.busy = false;
   } catch (cause) {
     replaceEvent(optimistic, before);
@@ -223,7 +224,7 @@ function onEventClick(event) {
 }
 
 const embedded = window.parent !== window;
-const isToday = (day) => startOfDay(day).getTime() === startOfDay(new Date()).getTime();
+const isToday = (day) => isSameDay(day, new Date());
 const titleOf = (event) => event.title || t("(No title)");
 
 function toolbar() {
@@ -304,7 +305,7 @@ function headerRow(days) {
       h(
         "div",
         {
-          class: `cal-day-head ${isToday(day) ? "is-today" : ""} ${day < startOfDay(new Date()) ? "is-past" : ""}`,
+          class: `cal-day-head ${isToday(day) ? "is-today" : ""}`,
           "aria-label": LONG_DATE.format(day),
         },
         h("span", { class: "cal-dow" }, WEEKDAY.format(day)),

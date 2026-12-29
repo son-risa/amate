@@ -1504,9 +1504,14 @@
       "held": ["guest-app-archive-does-nothing"]
     },
     {
-      "en": "Publishing an app without a name is refused there",
-      "ja": "名前の無いアプリの公開は、そこでは断られる",
+      "en": "Publishing an app without a name is refused there,",
+      "ja": "名前の無いアプリの公開は、そこでは断られ、",
       "held": ["guest-app-nameless"]
+    },
+    {
+      "en": "and the AI cannot hand an app over to another owner there",
+      "ja": "AI はそこでアプリを別の持ち主へ譲り渡せない",
+      "held": ["guest-app-handed-over"]
     }
   ],
   "PRM-2127": [
@@ -1894,6 +1899,152 @@
       "ja": "表が台帳か経路より古いと、試験が赤になる",
       "held": [],
       "unheld": "the comparison is the test; each break of this promise makes the table differ and turns it red"
+    }
+  ],
+  "PRM-249": [
+    {
+      "en": "Viewing outbound traffic records in the admin screen with a scope chosen shows only the broker and firewall records of that scope;",
+      "ja": "管理画面で範囲を選んで外への通信の記録を見ると、その範囲の受け渡し役（broker）と防火壁（firewall）の記録だけが出て、",
+      "held": ["egress-scoped-read-unfiltered"],
+      "uncounted": "だけ は記録の範囲の絞りで、記録の一覧の試験が範囲の外の行の無いことを見る"
+    },
+    {
+      "en": "opening a conversation of a notice that came from another person's watcher shows, in the organization's scope, the notice's source (the watcher and its number), the original conversation and what was sent to the AI,",
+      "ja": "ほかの人の見張りから届いた知らせの会話を開くと、組織の範囲では知らせの出どころ（見張りとその番号）と元の会話と AI に送った中身が出て、",
+      "held": [],
+      "unheld": "TST-1022 が見る。壊し方は置いていない"
+    },
+    {
+      "en": "and in the receiving person's scope shows that a watcher sent it and not the original conversation or what was sent to the AI",
+      "ja": "受け取った人の範囲では、見張りから届いたことが出て、元の会話と AI に送った中身は出ない",
+      "held": ["delivery-source-outside-scope"]
+    }
+  ],
+  "PRM-2142": [
+    {
+      "en": "A person whose role is owner, and not administrator, is refused when registering an MCP server, and nothing is registered.",
+      "ja": "役割が持ち主で、管理者でない人は、MCP サーバの登録を断られ、何も登録されない。",
+      "held": ["mcp-owner-registers"]
+    },
+    {
+      "en": "Moving a server that is called with a bearer key to another address without entering a key is refused and changes nothing",
+      "ja": "Bearer の鍵で呼ぶサーバを、鍵を入れずに別の住所へ移すことは断られ、何も変わらない",
+      "held": ["mcp-move-keeps-key"]
+    }
+  ],
+  "REQ-436": [
+    {
+      "ja": "MCP サーバを登録できるのは管理者だけで、",
+      "held": ["PRM-2142"],
+      "uncounted": "断られる側は、持ち主の役（PRM-2142）と AI の印（PRM-549）を試す"
+    },
+    {
+      "ja": "登録した後のつなぎ先は、鍵を入れ直さずには移せず、",
+      "held": ["PRM-2142"]
+    },
+    {
+      "ja": "人ごとにサインインするサーバでは変えられない",
+      "held": ["PRM-2143"]
+    }
+  ],
+  "PRM-2141": [
+    {
+      "en": "An administrator sees the company's model spend split by the model provider",
+      "ja": "管理者は、会社のモデルの費用を、モデルの提供元と",
+      "held": ["spend-provider-merged"]
+    },
+    {
+      "en": "and by who paid.",
+      "ja": "費用を払う所で分けて見られる。",
+      "held": ["spend-payer-merged"]
+    },
+    {
+      "en": "Calls recorded without a provider and a payer have a row of their own.",
+      "ja": "提供元と払う所の記録が無い呼び出しは、別の行に出る。",
+      "held": ["spend-unrecorded-dropped"]
+    },
+    {
+      "en": "A person who is not an administrator is refused",
+      "ja": "管理者でない人は断られる",
+      "held": ["spend-by-anyone"]
+    }
+  ],
+  "PRM-2143": [
+    {
+      "en": "On a registered MCP server that each person signs in to, an administrator cannot change its address,",
+      "ja": "人ごとにサインインする登録済みの MCP サーバでは、管理者も、住所を変えること、",
+      "held": ["mcp-per-user-moves"],
+      "uncounted": "「each person」は種類の名（credentialScope が per-user）で、数の言い切りでない"
+    },
+    {
+      "en": "turn it into a server with one shared sign-in,",
+      "ja": "1 つのサインインを共用するサーバに変えること、",
+      "held": ["mcp-per-user-becomes-shared"]
+    },
+    {
+      "en": "change the host of the sign-in,",
+      "ja": "サインインの相手のホストを変えること、",
+      "held": ["mcp-per-user-host-changes"]
+    },
+    {
+      "en": "or change the kind of account. Such a change is refused and the registration stays as it was",
+      "ja": "アカウントの種類を変えることができない。その変更は断られ、登録は元のまま残る",
+      "held": ["mcp-per-user-account-kind-changes"]
+    }
+  ],
+  "REQ-437": [
+    {
+      "ja": "記憶の脳の秘密を入れるリンクのページは、会話の文がどこへ送られるかと、",
+      "held": ["PRM-2144"]
+    },
+    {
+      "ja": "だれが最後に脳を変えたかを、入れる前に見せる",
+      "held": ["PRM-2144"]
+    }
+  ],
+  "PRM-2144": [
+    {
+      "en": "The page of a link for a memory brain's secret shows the address where conversation text goes,",
+      "ja": "記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、",
+      "held": ["brain-link-address-hidden"]
+    },
+    {
+      "en": "then the brain's name without special blank characters or characters that turn the reading direction,",
+      "ja": "続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、",
+      "held": ["brain-link-invisible-label", "brain-link-direction-character"]
+    },
+    {
+      "en": "and who last changed the brain",
+      "ja": "最後に変えた人と、",
+      "held": ["brain-link-person-hidden"]
+    },
+    {
+      "en": "and that it was through the agent",
+      "ja": "それがエージェントを通した変更だったことを示す",
+      "held": ["brain-link-agent-hidden"]
+    }
+  ],
+  "PRM-2146": [
+    {
+      "en": "A save by a person's agent of that person's Composio key or own model key answers 403,",
+      "ja": "人の AI が、その人の Composio の鍵や、その人自身のモデルの鍵を保存しようとすると 403 が返り、",
+      "held": [
+        "agent-saves-composio-key",
+        "agent-saves-model-key",
+        "agent-saves-composio-key-padded",
+        "agent-saves-composio-key-field-padded"
+      ]
+    },
+    {
+      "en": "and the person's saved keys stay as they were.",
+      "ja": "その人の保存済みの鍵は元のまま残る。",
+      "held": [],
+      "unheld": "every break that lets a save through is red at the refusal before this is read"
+    },
+    {
+      "en": "Another key the agent saves is recorded as saved from the agent's conversation, even when the request names another origin",
+      "ja": "AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される",
+      "held": ["agent-names-key-origin"]
     }
   ],
   "PRM-2145": [

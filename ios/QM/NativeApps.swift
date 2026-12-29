@@ -328,7 +328,7 @@ final class AppPermissionsModel {
   var error: String?
   var busy: Bool { savingScope != nil || savingPublic }
   private var saves = 0
-  private var endpoint: String { "api/apps/\(app.id.apiComponent)/share" }
+  private var endpoint: String { "api/shares/deploy/\(app.id.apiComponent)" }
   init(client: APIClient, app: NativeApp) {
     self.client = client
     self.app = app

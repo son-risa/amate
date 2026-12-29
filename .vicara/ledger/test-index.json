@@ -1969,7 +1969,7 @@
     "kind": "A"
   },
   "test/memory-brain-secret-drop.test.ts": {
-    "requirements": ["REQ-329", "REQ-380"],
+    "requirements": ["REQ-329", "REQ-380", "REQ-437"],
     "kind": "A"
   },
   "test/memory-capture-async.test.ts": {

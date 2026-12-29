@@ -2166,6 +2166,8 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "an mcp pack takes its credentials from its MCP server and has no ref":
     "MCP のパックは資格情報を MCP サーバから受け取るので、ref を持ちません",
   "an mcp pack has no ref": "MCP のパックは ref を持ちません",
+  "Composio and personal model keys are entered by their owner through a secret-drop link or Settings, never saved by an agent":
+    "Composio の鍵と個人のモデルの鍵は、持ち主が一度きりの入力ページか設定で入れます。エージェントは保存できません",
   "new direct uploads are disabled": "新しい直接のアップロードは無効です",
   "unknown credential": "不明な資格情報です",
   "the requester and credential owner must have current access to this conversation":
