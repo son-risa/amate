@@ -20,7 +20,7 @@ import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
 import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
-import { settle } from "./support/settle.ts";
+import { fireSettled, settle, unrefused } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ownerUrl, TEST_TENANT, testTenant } from "./support/test-tenant.ts";
 
@@ -253,9 +253,8 @@ test("PRM-1106: To-dos leave out what the person marked done or dismissed, and c
     (await built.crons.list()).find((entry) => entry.owner === person && entry.title === "Refresh my to-dos");
   const refresh = async (person: string, ids: string[]) => {
     listedTodos = ids;
-    const run = await built.scheduler.runNow((await cron(person))!.id);
-    assert.ok(run.started);
-    await run.settled;
+    const { id } = (await cron(person))!;
+    await fireSettled(built, id, () => browser(person, "POST", `/v1/crons/${id}/run`, {}));
   };
 
   listedTodos = ["deck", "invoice", "memo"];
@@ -372,7 +371,7 @@ test("PRM-2121: the AI's turn for a partner-chat message lists only the MCP serv
       assert.equal(await deliver(payload), 200);
       try {
         const { tools } = await turnNamed(name);
-        const listed = async () => (await tools.mcpTools())?.map((tool) => tool.name);
+        const listed = async () => (await unrefused(() => tools.mcpTools()))?.map((tool) => tool.name);
         if (named === "records") {
           assert.deepEqual(await listed(), []);
           await open("guests");
@@ -381,7 +380,10 @@ test("PRM-2121: the AI's turn for a partner-chat message lists only the MCP serv
         const start = remote.requests.length;
         await assert.rejects(tools.callMcpTool(unnamed, { operation: "invoke", tool: "query" }));
         assert.equal(remote.requests.length, start);
-        assert.equal(await tools.callMcpTool(named, { operation: "invoke", tool: "query" }), "ran query");
+        assert.equal(
+          await unrefused(() => tools.callMcpTool(named, { operation: "invoke", tool: "query" })),
+          "ran query",
+        );
         const sent = remote.requests.slice(start).find((request) => request.rpc === "tools/call");
         assert.deepEqual([sent?.actor, sent?.source], [ADA.email, `7001/${room}/${payload.message.id}`]);
       } finally {

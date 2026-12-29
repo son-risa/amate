@@ -25,7 +25,7 @@ import { browserSessionDeps } from "./support/browser-session.ts";
 import { buildApp } from "./support/build-app.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
 import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
-import { runNowSettled, settle } from "./support/settle.ts";
+import { fireSettled, settle, settlesTo, unrefused } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ownerUrl, TEST_TENANT } from "./support/test-tenant.ts";
 
@@ -170,6 +170,12 @@ async function server(t: TestContext, { on = true } = {}) {
     assert.equal(response.status, 200);
   }
 
+  const fire = (id: string) =>
+    fireSettled(built, id, async () => {
+      await built.crons.update(id, { schedule: { ...EVERY, firstFireAt: Date.now() } });
+      await built.scheduler.tick();
+    });
+
   function message(body: string, { room = "guest", from = ADA, connector }: Ask) {
     const id = String(++sequence);
     const members = { guest: [ADA, GRACE, GUEST], other: [ADA, GRACE, GUEST], internal: [ADA, GRACE], dm: [from] };
@@ -232,7 +238,7 @@ async function server(t: TestContext, { on = true } = {}) {
     return call((await turn(asked.name)).tools);
   }
 
-  return { built, posted, docker, post, message, ask, turn, approved, setting };
+  return { built, fire, posted, docker, post, message, ask, turn, approved, setting };
 }
 
 type Server = Awaited<ReturnType<typeof server>>;
@@ -303,8 +309,8 @@ test("PRM-2124: a reminder from a chat with a guest posts in its thread and only
   const ada = await s.ask();
   const mine = await created(ada.tools, { schedule: EVERY, text: "time to review" });
 
-  await runNowSettled(s.built.scheduler, mine);
-  await settle(async () => s.posted.some((m) => m.body === "time to review" && m.thread_id === ada.messageId));
+  await s.fire(mine);
+  await settlesTo(() => s.posted.filter((m) => m.body === "time to review").map((m) => m.thread_id), [ada.messageId]);
 
   for (const id of [theirs, personal]) {
     assert.equal((await ada.tools.cronGet(id)).ok, false);
@@ -343,17 +349,18 @@ test("PRM-2125: a task from a chat with a guest runs as one, with its connector,
     (await s.built.crons.listFires(id)).runs.filter((run) => run.status === "refused").length;
 
   async function fires() {
-    const fired = runNowSettled(s.built.scheduler, id);
+    const fired = s.fire(id);
     const { tools } = await s.turn("fired");
     await assert.rejects(tools.execute("pwd", { scratch: true }), REFUSED);
     assert.throws(() => tools.listSkills(), REFUSED);
     assert.deepEqual(
-      (await tools.mcpTools())?.map((tool) => tool.name),
+      (await unrefused(() => tools.mcpTools()))?.map((tool) => tool.name),
       ["records"],
     );
     await assert.rejects(tools.callMcpTool("other", { operation: "invoke", tool: "query" }));
     const start = remote.requests.length;
-    assert.equal(await tools.callMcpTool("records", { operation: "invoke", tool: "query" }), "ran query");
+    const ran = await unrefused(() => tools.callMcpTool("records", { operation: "invoke", tool: "query" }));
+    assert.equal(ran, "ran query");
     const call = remote.requests.slice(start).find((r) => r.rpc === "tools/call");
     assert.equal(call?.source, `7001/88/${ask.messageId}`);
     mockHeldTurns.release("fired");
@@ -362,7 +369,7 @@ test("PRM-2125: a task from a chat with a guest runs as one, with its connector,
   async function refused() {
     const before = await refusals();
     await s.built.crons.setEnabled(id, true);
-    await runNowSettled(s.built.scheduler, id);
+    await s.fire(id);
     assert.equal(await refusals(), before + 1);
     assert.equal(mockHeldTurns.get("fired"), undefined);
   }
@@ -407,10 +414,11 @@ test("PRM-2126: in a chat with a guest the AI manages only the asker's own apps 
   const status = async () => JSON.stringify(await ada.tools.manageApp!("list"));
   const container = `agent-deploy-${mine.id.slice(0, 12)}`;
   const runs = () => s.docker().filter((argv) => argv[0] === "run" && argv.includes(container)).length;
-  const started = runs();
+  const removed = () => s.docker().filter((argv) => argv[0] === "rm" && argv.includes(container)).length;
+  const [started, gone] = [runs(), removed()];
   await ada.tools.manageApp!("archive", mine.id);
   assert.match(await status(), /"status":"archived"/);
-  assert.ok(s.docker().some((argv) => argv[0] === "rm" && argv.includes(container)));
+  assert.ok(removed() > gone);
   await ada.tools.manageApp!("restore", mine.id);
   assert.match(await status(), /"status":"running"/);
   assert.equal(runs(), started + 1);
@@ -481,10 +489,10 @@ test("PRM-2128: in a chat with a guest an app share waits for approval and stays
     tools.shareArtifact({ type: "deploy", id, scope, notify: false, ...(move ? { move } : {}) });
   const grantees = async (id: string) => (await s.built.app.appGrantees(id)).map((grant) => grant.scope);
 
-  const foreign = await share(ada.tools, away.id);
+  const foreign = await unrefused(() => share(ada.tools, away.id));
   assert.ok(!foreign.ok && foreign.code === "not_found", JSON.stringify(foreign));
   await assert.rejects(share(elsewhere.tools, away.id), NeedsApproval);
-  const moved = await share(ada.tools, mine.id, true);
+  const moved = await unrefused(() => share(ada.tools, mine.id, true));
   assert.ok(!moved.ok && moved.code === "forbidden", JSON.stringify(moved));
   const granted = await s.approved(ada, async (tools) => {
     try {

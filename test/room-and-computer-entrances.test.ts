@@ -21,7 +21,7 @@ import { channelPair, privateRoom, seedChannels, seedMembers, testMember } from 
 import { anthropicStream } from "./support/gateway-stream.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
 import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
-import { settle } from "./support/settle.ts";
+import { settle, settlesTo } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
 
@@ -289,8 +289,9 @@ test("PRM-349: only a good inbox sync moves the mark of its last good sync", asy
   slackDown = "";
   const ledger = built.loops.items;
   const byLoop = ledger.byLoop;
+  let broken = 2;
   ledger.byLoop = async (loopId) => {
-    if (loopId === id) throw new Error("ledger unavailable");
+    if (loopId === id && broken-- > 0) throw new Error("ledger unavailable");
     return byLoop(loopId);
   };
   try {
@@ -355,7 +356,7 @@ test("PRM-485: an MCP tool call from a turn is audited as mcp.call under the roo
   const [row, ...rest] = await calls();
   assert.equal(rest.length, 0);
   assert.equal(row!.scopeLabel, "channel:C1");
-  assert.deepEqual(JSON.parse(row!.detail!), { runId });
+  assert.equal(row!.detail, JSON.stringify({ runId }));
   assert.equal(row!.principalId, "U-mcp");
 });
 
@@ -436,7 +437,11 @@ test("PRM-1262: one tick of passive channel capture writes each room's facts int
       if (!ticks) t.mock.timers.tick(30_000);
       return ticks > 0;
     });
-    await settle(async () => (await notebooks()).every((text, i) => text.includes(ROOMS[i]!.fact)));
+    const written = async () => (await notebooks()).map((text, i) => text.includes(ROOMS[i]!.fact));
+    await settlesTo(
+      written,
+      ROOMS.map(() => true),
+    );
     const seen = ticks;
     await tickUntil(() => ticks >= seen + 2);
   } finally {

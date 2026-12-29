@@ -29,7 +29,7 @@ import {
   testMember,
 } from "./support/directory-fixtures.ts";
 import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
-import { settle } from "./support/settle.ts";
+import { settle, settlesTo } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ownerUrl, TEST_TENANT } from "./support/test-tenant.ts";
 import type { AgentTurnInput } from "../src/agent/agent.ts";
@@ -349,11 +349,11 @@ test("PRM-1376: a person on the web gets no iPhone notice of a plain reply and h
     await active(witness);
     const before = count(witness);
     await answered(witness, elsewhere, `!paused-approval ${randomUUID()}`);
-    await settle(async () => (await waiting(witness)) === 1);
+    await settlesTo(() => waiting(witness), 1);
     assert.equal(count(witness), before);
     await age(witness, WEB_ACTIVE_QUIET_MS + 1000);
     minuteTimers.forEach((run) => run());
-    await settle(async () => count(witness) === before + 1 && (await waiting(witness)) === 0);
+    await settlesTo(async () => [count(witness), await waiting(witness)], [before + 1, 0]);
   }
   let sessionId = "";
   const read = (unread: boolean) => ok(ada, "POST", `/v1/sessions/${sessionId}`, { unread });
@@ -369,7 +369,7 @@ test("PRM-1376: a person on the web gets no iPhone notice of a plain reply and h
     },
     { scopeId: scope },
   );
-  await settle(() => count(grace) === 1);
+  await settlesTo(() => count(grace), 1);
   assert.deepEqual([count(ada), await waiting(ada)], [0, 0]);
   await age(ada, WEB_ACTIVE_QUIET_MS + 1000);
   await sweep();
@@ -378,7 +378,7 @@ test("PRM-1376: a person on the web gets no iPhone notice of a plain reply and h
   await read(false);
   await active(ada);
   await answered(grace, threadRef, `<@${ada}|Ada> look`, { scopeId: scope });
-  await settle(async () => (await waiting(ada)) === 1);
+  await settlesTo(() => waiting(ada), 1);
   assert.equal(count(ada), 0);
   await age(ada, WEB_ACTIVE_QUIET_MS - 60_000);
   await sweep();

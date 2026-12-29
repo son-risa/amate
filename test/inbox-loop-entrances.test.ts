@@ -13,7 +13,7 @@ import { personalScope } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
-import { runNowSettled, settle } from "./support/settle.ts";
+import { fireSettled, settle } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
 
@@ -141,7 +141,7 @@ async function scheduled(person: string, use: (turn: AgentTurnInput) => Promise<
     schedule: { everyMs: 3_600_000 },
     action: "sync the mail",
   });
-  await during(() => runNowSettled(built.scheduler, id), use);
+  await during(() => fireSettled(built, id, () => browser(person, "POST", `/v1/crons/${id}/run`, {})), use);
   await built.crons.delete(id);
 }
 
@@ -357,7 +357,7 @@ const loopAsSeen = async (person: string, id: string) => (await browser(person, 
 
 async function fired(person: string, cronId: string) {
   const before = turns.length;
-  await runNowSettled(built.scheduler, cronId);
+  await fireSettled(built, cronId, () => browser(person, "POST", `/v1/crons/${cronId}/run`, {}));
   assert.equal(turns.length, before);
   const res = await browser(person, "GET", `/v1/crons/${cronId}/runs`);
   assert.equal(res.status, 200, JSON.stringify(res.json));
@@ -385,8 +385,9 @@ test("PRM-1303: an inbox fire whose pass throws answers failed and counts one fa
   slackMatches = [];
   const ledger = built.loops.items;
   const byLoop = ledger.byLoop;
+  let broken = 2;
   ledger.byLoop = async (loopId) => {
-    if (loopId === id) throw new Error("ledger unavailable");
+    if (loopId === id && broken-- > 0) throw new Error("ledger unavailable");
     return byLoop(loopId);
   };
   try {

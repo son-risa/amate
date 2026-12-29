@@ -139,7 +139,6 @@ test("PRM-909: the server writes who sent a browser turn and where it goes, what
       deliveryTarget: "dm:D9",
       origin: { kind: "cron" },
       conversationHeader: "injected",
-      analyticsSuppressed: true,
     },
     "Alice Example",
   );
@@ -155,7 +154,6 @@ test("PRM-909: the server writes who sent a browser turn and where it goes, what
   assert.equal(turn.deliveryTarget, "web:alice:claims");
   assert.equal(turn.origin.kind, "human");
   assert.equal("conversationHeader" in turn, false);
-  assert.equal("analyticsSuppressed" in turn, false);
 
   assert.equal((await aliceSays({ text: "hello", threadRef: "dm:D1" })).status, 202);
   assert.deepEqual(await ran("dm:D1"), []);
@@ -166,15 +164,19 @@ test("PRM-909: the server writes who sent a browser turn and where it goes, what
 });
 
 test("PRM-910: a steer to the inbox conversation is refused while the inbox_loops flag is off", async () => {
-  const steer = { kind: "steer", text: "Summarize", threadRef: "web:alice:inbox" };
+  const steer = { midTurn: "steer", text: "Summarize", threadRef: "web:alice:inbox" };
+  const flag = (on: boolean) => built.featureFlags.setEnabled("inbox_loops", personalScope("alice"), on, "test");
+  await flag(true);
+  assert.equal((await aliceSays({ text: "Start", threadRef: "web:alice:inbox" })).status, 202);
+  await flag(false);
   const before = [(await ran()).length, await signalled()];
   const off = await aliceSays(steer);
   assert.deepEqual([off.status, off.json.error], [403, "feature_disabled"]);
   assert.deepEqual([(await ran()).length, await signalled()], before);
 
-  await built.featureFlags.setEnabled("inbox_loops", personalScope("alice"), true, "test");
-  assert.equal((await aliceSays(steer)).status, 202);
-  assert.equal((await ran("web:alice:inbox")).length, 1);
+  await flag(true);
+  await aliceSays(steer);
+  assert.deepEqual([(await ran()).length, await signalled()], [before[0], before[1]! + 1]);
 });
 
 async function newTenant(settings: Json = {}) {

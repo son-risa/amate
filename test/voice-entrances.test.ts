@@ -52,7 +52,12 @@ mock.method(globalThis, "fetch", async (input: Parameters<typeof fetch>[0], init
   asked.push({ url, authorization, body: await new Response(init?.body).text() });
   if (url.endsWith("/audio/transcriptions"))
     return Response.json({ text: "  Review this draft. \n", token: "must not leak" }, { status: transcriptionStatus });
-  return Response.json({ ...ANSWER, api_key: "must not leak" });
+  const extra = { api_key: "must not leak" };
+  return Response.json({
+    ...extra,
+    session: { ...ANSWER.session, ...extra },
+    transport: { ...ANSWER.transport, ...extra },
+  });
 });
 
 async function listen(server: Server) {
@@ -178,7 +183,7 @@ test("PRM-1214: On a deployment with an OpenAI key, POST /v1/web/voice/sessions 
     assert.deepEqual([refused.status, refused.json.error], [400, "invalid_offer"], body);
   }
   assert.deepEqual(asked, []);
-  assert.notEqual(await signedOffer("alice"), 401);
+  assert.equal(await signedOffer("alice"), 400);
   for (const person of ["alice", "admin-alice"]) assert.equal((await offer({ person })).status, 201, person);
 });
 

@@ -73,7 +73,12 @@ const outsideServices: typeof fetch = async (url, init) => {
   const at = (minutes: number) => new Date(STARTED_AT + minutes * 60_000).toISOString();
   return Response.json({
     items: [
-      { summary: "Earlier review", start: { dateTime: at(-120) }, end: { dateTime: at(-90) } },
+      {
+        summary: "Earlier review",
+        start: { dateTime: at(-1) },
+        end: { dateTime: at(-0.5) },
+        attendees: [{ email: "dana@example.com" }],
+      },
       {
         summary: "Weekly sync",
         start: { dateTime: at(-2) },

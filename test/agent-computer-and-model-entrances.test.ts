@@ -13,7 +13,7 @@ import { personalScope, scopeId, type ScopeId } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { channelPair, privateRoom, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
-import { runNowSettled, settle } from "./support/settle.ts";
+import { fireSettled, settle, unrefused } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 
 const SECRET = "computer-entrance-source".repeat(3);
@@ -70,9 +70,24 @@ async function heldTurn(name: string) {
   return mockHeldTurns.get(name)!.tools;
 }
 
+async function browser(person: string, path: string, payload: Record<string, unknown>) {
+  const body = JSON.stringify(payload);
+  const target = withSourceAuthNonce(path, SECRET);
+  const identity = mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
+  return fetch(`${base}${target}`, {
+    method: "POST",
+    headers: {
+      ...signedHeaders(SECRET, "POST", target, body),
+      "content-type": "application/json",
+      [PORTAL_IDENTITY_HEADER]: identity,
+    },
+    body,
+  });
+}
+
 async function ask(person: string, extra: Record<string, unknown> = {}) {
   const name = randomUUID();
-  const body = JSON.stringify({
+  const response = await browser(person, "/v1/turns", {
     surface: "web",
     actor: { externalId: person },
     conversation: {
@@ -84,17 +99,6 @@ async function ask(person: string, extra: Record<string, unknown> = {}) {
     origin: { kind: "human" },
     async: true,
     ...extra,
-  });
-  const target = withSourceAuthNonce("/v1/turns", SECRET);
-  const identity = mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  const response = await fetch(`${base}${target}`, {
-    method: "POST",
-    headers: {
-      ...signedHeaders(SECRET, "POST", target, body),
-      "content-type": "application/json",
-      [PORTAL_IDENTITY_HEADER]: identity,
-    },
-    body,
   });
   assert.equal(response.status, 202, await response.text());
   return heldTurn(name);
@@ -131,7 +135,10 @@ async function inRoom(person: string) {
 }
 
 const listed = async (tools: ToolContext) =>
-  (await tools.sandboxResources!("list")) as { sandboxes: SandboxResource[]; defaultSandboxId: string | null };
+  (await unrefused(() => tools.sandboxResources!("list"))) as {
+    sandboxes: SandboxResource[];
+    defaultSandboxId: string | null;
+  };
 
 const received = (text: string) => fakeSprites.calls.filter((entry) => entry.script?.includes(text));
 const machinesOf = (calls: typeof fakeSprites.calls) => [...new Set(calls.map((entry) => entry.path.split("/")[3]))];
@@ -145,8 +152,8 @@ test("PRM-639: backgroundPoll asks the broker which computer runs the job and ne
   const ada = await signedIn(ADA);
   const grace = await signedIn(GRACE);
   const elsewhere = await computer(ADA);
-  const job = await ada.backgroundStart("sleep 30", { purpose: "Run the slow job", sandboxId: elsewhere.id });
-  const theirs = await grace.backgroundStart("sleep 30", { purpose: "Run the other job" });
+  const job = await ada.backgroundStart("sleep 120", { purpose: "Run the slow job", sandboxId: elsewhere.id });
+  const theirs = await grace.backgroundStart("sleep 120", { purpose: "Run the other job" });
   const ran = machinesOf(received(job.processId));
   assert.equal(ran.length, 1);
 
@@ -167,8 +174,8 @@ test("PRM-640: backgroundStop asks the broker which computer runs the job and ne
   const ada = await signedIn(ADA);
   const grace = await signedIn(GRACE);
   const elsewhere = await computer(ADA);
-  const job = await ada.backgroundStart("sleep 30", { purpose: "Run the slow job", sandboxId: elsewhere.id });
-  const theirs = await grace.backgroundStart("sleep 30", { purpose: "Run the other job" });
+  const job = await ada.backgroundStart("sleep 120", { purpose: "Run the slow job", sandboxId: elsewhere.id });
+  const theirs = await grace.backgroundStart("sleep 120", { purpose: "Run the other job" });
   const ran = machinesOf(received(job.processId));
 
   assert.deepEqual(await reached(() => assert.rejects(ada.backgroundStop(theirs.processId), NO_JOB)), []);
@@ -207,7 +214,9 @@ test("PRM-643: the sandbox retire in a room refuses a computer the room may not 
 
   await assert.rejects(room.sandboxResources!("retire", { sandboxId: own.id }), /no longer authorized in this/);
   assert.notEqual(await state(own.id), "retired");
-  assert.deepEqual(await room.sandboxResources!("retire", { sandboxId: shared.id }), { retired: shared.id });
+  assert.deepEqual(await unrefused(() => room.sandboxResources!("retire", { sandboxId: shared.id })), {
+    retired: shared.id,
+  });
   assert.equal(await state(shared.id), "retired");
 
   const direct = await signedIn(ADA);
@@ -227,7 +236,8 @@ test("PRM-644: the sandbox create needs a backend, creates in the asker's own sc
   assert.equal(await boxes(), 0);
   assert.deepEqual(machines(), before);
 
-  const created = (await ada.sandboxResources!("create", { backend: "sprites", name: "box" })) as SandboxResource;
+  const ask = () => ada.sandboxResources!("create", { backend: "sprites", name: "box" });
+  const created = (await unrefused(ask)) as SandboxResource;
   assert.equal(created.backend, "sprites");
   assert.equal(created.ownerScopeId, personalScope(ADA));
   assert.equal(await boxes(), 1);
@@ -258,7 +268,7 @@ test("PRM-588: a scheduled task saves a model choice only with its owner's autho
       action: `!hold ${name}`,
       ...(botActor ? { botActor } : {}),
     });
-    const fired = runNowSettled(built.scheduler, id);
+    const fired = fireSettled(built, id, () => browser(ADA, `/v1/crons/${id}/run?principalId=${ADA}`, {}));
     const tools = await heldTurn(name);
     const result = await tools.runtime!({ action: "set", effort: "low", lifetime: "scope" });
     mockHeldTurns.release(name);

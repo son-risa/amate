@@ -63,15 +63,8 @@ globalThis.fetch = async (input, init) => {
   return realFetch(input, init);
 };
 
-const appContainers: ReturnType<typeof createHttpServer>[] = [];
 const daemon = createHttpServer(async (req, res) => {
   const args: string[] = JSON.parse(Buffer.concat(await req.toArray()).toString());
-  if (args[0] === "run") {
-    const container = createHttpServer((_req, answer) => answer.end("board"));
-    appContainers.push(container);
-    const port = Number(args[args.indexOf("-p") + 1]!.split(":")[1]);
-    await new Promise<void>((resolve) => container.listen(port, "127.0.0.1", resolve));
-  }
   if (args[0] === "ps") return void res.end(`${args[3]!.slice("name=".length)}\tnet\n`);
   res.end(args[0] === "inspect" ? "true\n" : "");
 });
@@ -120,7 +113,7 @@ before(async () => {
 });
 
 after(async () => {
-  for (const listening of [server, daemon, ...appContainers])
+  for (const listening of [server, daemon])
     await new Promise<void>((resolve) => listening.close(() => resolve()).closeAllConnections());
   rmSync(binDir, { recursive: true, force: true });
   globalThis.fetch = realFetch;
@@ -313,7 +306,7 @@ test("PRM-1221: On a deployment that requires a signed portal identity, GET /v1/
   assert.equal(pinned.status, 200);
   assert.ok(pinned.text.endsWith(card));
   assert.match(pinned.headers.get("content-type")!, /^text\/html/);
-  assert.match(pinned.headers.get("content-security-policy")!, /^sandbox; default-src 'none'/);
+  assert.match(pinned.headers.get("content-security-policy") ?? "", /^sandbox; default-src 'none'/);
   assert.match(pinned.headers.get("cache-control")!, /immutable/);
   assert.equal((await read(path)).headers.get("cache-control"), "no-store");
 });
@@ -389,5 +382,5 @@ test("PRM-1325: In a deployment with an identity provider invite endpoint and an
   assert.equal(known.json.registrationLinkProblem, undefined);
   const late = await invite("/v1/admin/users/invite", { email: "late@corp.example" });
   passkeySignIn(late.mail);
-  assert.match(late.json.registrationLinkProblem, /HTTP 403/);
+  assert.match(late.json.registrationLinkProblem ?? "", /HTTP 403/);
 });

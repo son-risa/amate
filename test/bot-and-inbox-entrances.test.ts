@@ -221,6 +221,7 @@ test("PRM-1110: When a person's inbox sync cron already exists, POST /v1/loops/i
   assert.equal((await syncCron({ everyMs: 600_000 })).status, 200);
   const existing = (await inbox()).json.syncCron;
   assert.deepEqual([existing.enabled, existing.schedule.everyMs], [true, 600_000]);
+  assert.equal((await syncCron({ everyMs: 30_000 })).status, 400);
   assert.equal((await syncCron({ everyMs: 30_000, enabled: false })).status, 400);
   assert.deepEqual((await inbox()).json.syncCron, existing);
   assert.equal((await syncCron({ everyMs: 600_000, enabled: false })).status, 200);

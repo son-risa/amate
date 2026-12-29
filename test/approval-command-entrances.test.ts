@@ -23,14 +23,14 @@ const config = testConfig({ signingSecret: SECRET, capabilitySecret: CAPABILITY_
 
 let steps: Step[] = [];
 let inputTokens = 5;
-const asked: boolean[] = [];
+const summaries: boolean[] = [];
 const outside = globalThis.fetch;
 globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = input instanceof Request ? input.url : String(input);
   if (!url.startsWith("https://api.anthropic.com/")) return outside(input, init);
   const request = JSON.parse(String(init?.body)) as Json;
   const main = !!request.tools?.some((tool: Json) => tool.name === "execute");
-  asked.push(main);
+  summaries.push(String(JSON.stringify(request.system)).includes("context summarization assistant"));
   const step = (main && steps.shift()) || says("A summary.");
   return step(init!.signal!);
 }) as typeof fetch;
@@ -140,6 +140,8 @@ type Instance = Awaited<ReturnType<typeof serve>>;
 async function attempt(on: Instance, command: string) {
   const threadRef = `web:U1:${randomUUID()}`;
   const before = received.length;
+  const quoted = (text: string) => text.replaceAll("'", "'\\''");
+  const shapes = [command, quoted(command), quoted(quoted(command))];
   const run = await on.turn(threadRef, "run it", runs(command), says("done"));
   const cards = (await on.browser("GET", `/v1/sessions/${await on.session(threadRef)}/approvals`)).approvals as Json[];
   assert.ok(!fakeSprites.execScripts().some((script) => script.includes(command)), "a command reached this Mac");
@@ -147,7 +149,7 @@ async function attempt(on: Instance, command: string) {
     status: run.status as string,
     waiting: cards.map((card) => card.command),
     reason: cards.map((card) => card.reason),
-    received: received.slice(before).some((script) => script.includes(command)),
+    received: received.slice(before).some((script) => shapes.some((shape) => script.includes(shape))),
   };
 }
 
@@ -170,14 +172,14 @@ test("PRM-1479: a delete command named by a program variable needs approval, har
     const seen = await attempt(on, command);
     assert.deepEqual([seen.status, seen.waiting, seen.received], ["done", [command], false], command);
   }
-  await allowed(on, ["PAGER=cat git log", "EDITOR=vi git commit --dry-run", "FOO=bar git diff"]);
+  await allowed(on, ["PAGER=cat git log", "EDITOR=vi git commit --dry-run", "FOO='rm -rf /tmp/x' git diff"]);
 });
 
 test("PRM-1486: rm -rf on a later line of a double-quoted script handed to a shell needs the same approval", async (t) => {
   const on = await serve(t);
   const direct = await attempt(on, "rm -rf build");
   assert.deepEqual([direct.waiting, direct.received], [["rm -rf build"], false]);
-  for (const command of ['bash -c "cd .\nrm -rf build"', 'eval "x=1\nrm -rf build"', 'echo "ls\nrm -rf build" | sh']) {
+  for (const command of ['bash -c "x=1\nrm -rf build"', 'eval "x=1\nrm -rf build"', 'echo "ls\nrm -rf build" | sh']) {
     const seen = await attempt(on, command);
     assert.deepEqual([seen.waiting, seen.received], [[command], false], command);
     assert.deepEqual(seen.reason, direct.reason, command);
@@ -203,10 +205,10 @@ test("PRM-1485: a turn that stops for approval without writing has an empty repl
   const long = `web:U1:${randomUUID()}`;
   for (let i = 0; i < 8; i++) await on.turn(long, `${i} ${"word ".repeat(3000)}`, says("noted"));
   inputTokens = 990_000;
-  const from = asked.length;
+  const from = summaries.length;
   const last = await on.turn(long, "finish", says("The final answer."));
   inputTokens = 5;
-  assert.ok(asked.slice(from).includes(false), "nothing was summarised");
+  assert.ok(summaries.slice(from).includes(true), "nothing was summarised");
   assert.equal(last.result.reply, "The final answer.");
   assert.ok((await read(long)).includes("The final answer."));
 });

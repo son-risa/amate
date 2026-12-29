@@ -39,27 +39,49 @@ const WEB = "https://web.example.test";
 const REGISTER = "https://idp.example.test/register?t=plain";
 
 const listening: Server[] = [];
+const closed = (server?: Server) =>
+  new Promise<void>((resolve) => (server ? server.close(() => resolve()).closeAllConnections() : resolve()));
 async function listen(server: Server, port = 0) {
   await new Promise<void>((resolve, reject) => server.once("error", reject).listen(port, "127.0.0.1", resolve));
   listening.push(server);
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
 
+const containers = new Map<string, Server>();
+async function docker(args: string[]): Promise<{ code?: number; stdout?: string; stderr?: string }> {
+  if (args[0] === "inspect") return { stdout: "true\n" };
+  if (args[0] === "ps") return { stdout: `${args[args.indexOf("--filter") + 1]!.slice("name=".length)}\tnet\n` };
+  if (args[0] === "rm") await closed(containers.get(args.at(-1)!));
+  if (args[0] === "run") {
+    const port = Number(args[args.indexOf("-p") + 1]!.split(":").at(-2));
+    const container = createHttpServer((_req, res) =>
+      res.writeHead(200, { "content-type": "text/plain" }).end(`data ${port}`),
+    );
+    try {
+      await listen(container, port);
+    } catch {
+      return { code: 125, stderr: "port is already allocated" };
+    }
+    containers.set(args[args.indexOf("--name") + 1]!, container);
+  }
+  return {};
+}
+const daemon = createHttpServer(async (req, res) => {
+  res.end(JSON.stringify(await docker(JSON.parse(Buffer.concat(await req.toArray()).toString()))));
+});
+process.env.TEST_DOCKER_DAEMON = await listen(daemon);
+
 const bin = mkdtempSync(join(tmpdir(), "app-access-docker-"));
 writeFileSync(
   join(bin, "docker"),
   `#!${process.execPath}
-const args = process.argv.slice(2);
-if (args[0] === "inspect") console.log("true");
-if (args[0] === "ps") console.log(args[args.indexOf("--filter") + 1].slice(5) + "\\tnet");
-if (args[0] === "run") {
-  const probe = require("node:net").createServer();
-  probe.once("error", () => {
-    console.error("port is already allocated");
-    process.exit(125);
+fetch(process.env.TEST_DOCKER_DAEMON, { method: "POST", body: JSON.stringify(process.argv.slice(2)) })
+  .then((res) => res.json())
+  .then(({ code = 0, stdout = "", stderr = "" }) => {
+    process.stdout.write(stdout);
+    process.stderr.write(stderr);
+    process.exitCode = code;
   });
-  probe.listen(Number(args[args.indexOf("-p") + 1].split(":").at(-2)), "127.0.0.1", () => probe.close());
-}
 `,
 );
 chmodSync(join(bin, "docker"), 0o755);
@@ -119,9 +141,7 @@ before(async () => {
 
 after(async () => {
   globalThis.fetch = realFetch;
-  await Promise.all(
-    listening.map((each) => new Promise<void>((resolve) => each.close(() => resolve()).closeAllConnections())),
-  );
+  await Promise.all(listening.map(closed));
 });
 
 async function send(method: string, path: string, headers: Record<string, string> = {}, raw?: string) {
@@ -218,20 +238,8 @@ const publish = (person: string, where: string, name: string, extra: Json = {}) 
   });
 
 const portOf = async (id: string) => (await built.app.getApp(id))!.endpoint!.port;
-const served = new Set<number>();
-async function serve(id: string) {
-  const port = await portOf(id);
-  if (served.has(port)) return;
-  served.add(port);
-  await listen(
-    createHttpServer((_req, res) => res.writeHead(200, { "content-type": "text/plain" }).end(`data ${port}`)),
-    port,
-  );
-}
-
 async function deployed(owner: string, name: string, ownerScopeId: ScopeId = personalScope(owner)) {
   const app = await built.app.deploy({ ownerScopeId, createdBy: owner, entrypoint: "x", files: [], name });
-  await serve(app.id);
   return { id: app.id, name, data: `data ${await portOf(app.id)}` };
 }
 
@@ -253,11 +261,13 @@ const people = (...ids: string[]) =>
     built.app,
     ids.map((id) => testMember(id)),
   );
-const rooms = (rosters: Record<string, string[]>, make = privateRoom) =>
+const rooms = (rosters: Record<string, string[]>, make = privateRoom, complete?: string[]) =>
   seedChannels(
     built.app,
     Object.keys(rosters).map((room) => make(room, room.toLowerCase())),
     Object.entries(rosters).flatMap(([room, roster]) => roster.map((id) => channelPair(room, id))),
+    undefined,
+    complete,
   );
 
 test("PRM-217: a personal app opens only for the owner, those shared with and the current channel or group roster; an organization app for anyone; an unknown source opens nothing", async () => {
@@ -342,7 +352,6 @@ test("PRM-221: a channel publish belongs to the publisher and remembers the chan
       assert.equal(await built.app.getApp(name), null);
     }
     const { id } = await publish(owner!, where, name);
-    await serve(id);
     const stored = (await built.app.getApp(id))!;
     assert.equal(stored.ownerScopeId, personalScope(owner!));
     const theirCopy = publish(other!, where, name, { expected: { id, version: stored.currentVersion } });
@@ -368,7 +377,6 @@ test("PRM-221: a channel publish belongs to the publisher and remembers the chan
   const expected = { id: app.id, version: app.currentVersion };
   const again = await publish(owner!, "channel:C221", app.name!, { expected });
   assert.equal(again.version, app.currentVersion + 1);
-  await serve(app.id);
   assert.deepEqual(await granteesOf(owner!, "deploy", app.id), [[personalScope(other!), "read"]]);
   assert.equal((await open(other!, app.name!)).status, 200);
   const published = await shareApp(owner!, app.id, { public: true });
@@ -429,7 +437,7 @@ test("PRM-222: the owner edits from anywhere; others, channel members included, 
   await share(owner!, id, scopeId("channel", "C9222"), "manage");
   await edits(roster!, "dm");
   const { C9222: _lost, ...known } = channels;
-  await rooms(known);
+  await rooms(channels, privateRoom, Object.keys(known));
   await cannotEdit(roster!, "dm");
 });
 

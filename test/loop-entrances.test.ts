@@ -79,12 +79,14 @@ async function agent(person: string, method: string, path: string, body?: Json, 
   return send(path, method, headers, body && JSON.stringify(body));
 }
 
-function source(person: string, method: string, path: string) {
+function source(person: string, method: string, path: string, body?: Json) {
+  const raw = body && JSON.stringify(body);
   const target = withSourceAuthNonce(`${path}?principalId=${person}`, SECRET);
-  return send(target, method, {
-    ...signedHeaders(SECRET, method, target),
+  const headers = {
+    ...signedHeaders(SECRET, method, target, raw),
     [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
-  });
+  };
+  return send(target, method, headers, raw);
 }
 
 async function approved(person: string, action: ApiAction) {
@@ -170,7 +172,7 @@ test("PRM-535: POST /v1/loops/:id/autopilot with enabled true from josh's capabi
   assertCard(await agent("josh", on.method, on.path, on.body, false));
   assert.deepEqual(await gatesOf(loop), ["hold", "hold"]);
   assert.deepEqual(await grantsOf(loop), []);
-  const answer = await approved("josh", on);
+  const answer = await source("josh", on.method, on.path, on.body);
   assert.equal(answer.status, 200, JSON.stringify(answer.json));
   assert.deepEqual(await gatesOf(loop), ["auto", "auto"]);
   assert.deepEqual((await grantsOf(loop)).sort(), SHIP_ACTIONS);

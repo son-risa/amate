@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
 import type { Scheduler } from "../../src/cron/scheduler.ts";
 import type { Core } from "../../src/wiring.ts";
 import type { TurnRequest } from "../../src/types.ts";
@@ -27,3 +29,25 @@ export const settle = async (check: () => boolean | Promise<boolean>, timeoutMs 
   }
   throw new Error(`condition never held within ${timeoutMs}ms`, { cause: lastError });
 };
+
+export async function settlesTo<T>(read: () => T | Promise<T>, expected: T): Promise<void> {
+  await settle(async () => isDeepStrictEqual(await read(), expected)).catch(() => undefined);
+  assert.deepEqual(await read(), expected);
+}
+
+export async function unrefused<T>(ask: () => T | Promise<T>): Promise<T> {
+  let answer: { value: T } | undefined;
+  await assert.doesNotReject(async () => {
+    answer = { value: await ask() };
+  });
+  return answer!.value;
+}
+
+export async function fireSettled(built: Core, cronId: string, start: () => Promise<unknown>) {
+  const { total } = await built.crons.listFires(cronId);
+  await start();
+  await settle(async () => {
+    const fires = await built.crons.listFires(cronId);
+    return fires.total > total && fires.runs.every((run) => run.status !== "running");
+  });
+}

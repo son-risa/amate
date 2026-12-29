@@ -2,7 +2,7 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
-import { appendFileSync, chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import { createServer as createHttpServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -41,28 +41,43 @@ async function listen(server: Server, port = 0) {
   return (server.address() as AddressInfo).port;
 }
 const close = (server: Server) => new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
-const answering = (text: string) => createHttpServer((_req, res) => res.end(text));
+
+const containers = new Map<string, Server>();
+const portsTried: number[] = [];
+async function docker(args: string[]): Promise<{ code?: number; stdout?: string; stderr?: string }> {
+  const named = containers.get(args.at(-1)!);
+  if (args[0] === "inspect") return { stdout: `${!!named?.listening}\n` };
+  if (args[0] === "ps") return { stdout: `${args[args.indexOf("--filter") + 1]!.slice("name=".length)}\tnet\n` };
+  if (args[0] === "rm" && named?.listening) await close(named);
+  if (args[0] === "run") {
+    const port = Number(args[args.indexOf("-p") + 1]!.split(":").at(-2));
+    portsTried.push(port);
+    const container = createHttpServer((_req, res) => res.end("app data"));
+    try {
+      await listen(container, port);
+    } catch {
+      return { code: 125, stderr: "port is already allocated" };
+    }
+    containers.set(args[args.indexOf("--name") + 1]!, container);
+  }
+  return {};
+}
+const daemon = createHttpServer(async (req, res) => {
+  res.end(JSON.stringify(await docker(JSON.parse(Buffer.concat(await req.toArray()).toString()))));
+});
+process.env.TEST_DOCKER_DAEMON = `http://127.0.0.1:${await listen(daemon)}`;
 
 const bin = mkdtempSync(join(tmpdir(), "operations-docker-"));
-const stopped = join(bin, "stopped");
-const ran = join(bin, "ran");
 writeFileSync(
   join(bin, "docker"),
   `#!${process.execPath}
-const fs = require("node:fs");
-const args = process.argv.slice(2);
-if (args[0] === "inspect") console.log(String(!fs.existsSync(${JSON.stringify(stopped)})));
-if (args[0] === "ps") console.log(args[args.indexOf("--filter") + 1].slice(5) + "\\tnet");
-if (args[0] === "run") {
-  const port = Number(args[args.indexOf("-p") + 1].split(":").at(-2));
-  fs.appendFileSync(${JSON.stringify(ran)}, port + "\\n");
-  const probe = require("node:net").createServer();
-  probe.once("error", () => {
-    console.error("port is already allocated");
-    process.exit(125);
+fetch(process.env.TEST_DOCKER_DAEMON, { method: "POST", body: JSON.stringify(process.argv.slice(2)) })
+  .then((res) => res.json())
+  .then(({ code = 0, stdout = "", stderr = "" }) => {
+    process.stdout.write(stdout);
+    process.stderr.write(stderr);
+    process.exitCode = code;
   });
-  probe.listen(port, "127.0.0.1", () => probe.close(() => fs.rmSync(${JSON.stringify(stopped)}, { force: true })));
-}
 `,
 );
 chmodSync(join(bin, "docker"), 0o755);
@@ -138,12 +153,15 @@ const agent = {
   },
 };
 const built = stopAtEnd(buildApp(config, { agent }));
-const server = createServer(built.app, {
-  ...testCore(built),
+const signed = {
   signingSecret: SECRET,
   capabilitySecret: CAPABILITY_SECRET,
   portalIdentitySecret: IDENTITY_SECRET,
   requireSignedPortalIdentity: true,
+};
+const server = createServer(built.app, {
+  ...testCore(built),
+  ...signed,
   deployAppsDomain: "apps.example.com",
   deployGateSecret: SECRET,
   deployAppsSessionSecret: "operations-session".repeat(3),
@@ -165,12 +183,12 @@ after(async () => {
 
 const identity = (person: string) => mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
 
-async function browser(person: string, method: string, path: string, body?: Json) {
+async function browser(person: string, method: string, path: string, body?: Json, core = base) {
   const raw = body && JSON.stringify(body);
   const query = `${path.includes("?") ? "&" : "?"}principalId=${person}`;
   const target = withSourceAuthNonce(`${path}${query}`, SECRET);
   const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity(person) };
-  const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
+  const res = await fetch(`${core}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   return { status: res.status, json: (await res.json()) as Json };
 }
 
@@ -181,12 +199,19 @@ async function open(person: string, name: string) {
   return res.text();
 }
 
-async function inTurn<R>(person: string, use: (turn: AgentTurnInput) => Promise<R>, app = built.app): Promise<R> {
+async function inTurn<R>(person: string, use: (turn: AgentTurnInput) => Promise<R>, core = base): Promise<R> {
   const name = randomUUID();
-  const actor = { externalId: person, type: "internal" as const, displayName: person };
-  const conversation = { kind: "dm" as const, threadRef: `entrance:${name}`, audience: [actor] };
-  const origin = { kind: "human" as const };
-  await app.turn({ surface: "test", actor, conversation, origin, text: `!hold ${name}`, async: true });
+  const audience = [{ externalId: person, type: "internal" }];
+  const turn = {
+    surface: "web",
+    actor: { externalId: person },
+    conversation: { kind: "dm", threadRef: `web:${person}:${name}`, audience },
+    origin: { kind: "human" },
+    text: `!hold ${name}`,
+    async: true,
+  };
+  const started = await browser(person, "POST", "/v1/turns", turn, core);
+  assert.equal(started.status, 202, JSON.stringify(started.json));
   await settle(() => !!mockHeldTurns.get(name));
   try {
     return await use(mockHeldTurns.get(name)!);
@@ -213,25 +238,22 @@ test("PRM-16: a stopped app container is started again, and a taken host port is
   });
   const portOf = async () => (await built.app.getApp(id))!.endpoint!.port;
   const first = await portOf();
-  await listen(answering("another container"), first);
-  writeFileSync(stopped, "");
-  appendFileSync(ran, "restart\n");
-  await open("o16", "site-16");
-  assert.equal(existsSync(stopped), false);
-  const second = await portOf();
-  const tried = readFileSync(ran, "utf8").split("restart\n")[1]!.trim().split("\n").map(Number);
-  assert.equal(tried[0], first);
-  assert.equal(tried.at(-1), second);
-  assert.notEqual(second, first);
-  await listen(answering("app data"), second);
+  await Promise.all([...containers.values()].map(close));
+  const squatter = createHttpServer((_req, res) => res.end("another container"));
+  await listen(squatter, first).catch((error) => assert.equal(error.code, "EADDRINUSE"));
+  portsTried.length = 0;
   assert.equal(await open("o16", "site-16"), "app data");
-  rmSync(ran);
+  const second = await portOf();
+  assert.equal(portsTried[0], first);
+  assert.equal(portsTried.at(-1), second);
+  assert.notEqual(second, first);
 });
 
 test("PRM-66: with a signing key, a rewritten published skill is withheld from the agent and reported once, stays listed for admins, and without a key every skill is served", async () => {
   const own = testMigratedDatabaseUrl();
   const keyless = stopAtEnd(buildApp({ ...config, skillSigningSecret: undefined, databaseUrl: own }, { agent }));
   keyless.runtime.start();
+  const keylessBase = `http://127.0.0.1:${await listen(createServer(keyless.app, { ...testCore(keyless), ...signed }))}`;
   const publish = async (core: typeof built, name: string) => {
     const manifest = { name, description: `about ${name}`, requiredCapabilities: [], body: `# ${name} as signed` };
     const { id } = await core.skills.create({ scopeId: personalScope("u66"), createdBy: "u66", manifest });
@@ -247,7 +269,7 @@ test("PRM-66: with a signing key, a rewritten published skill is withheld from t
     );
     assert.equal(changed.rowCount, 1);
   };
-  const seen = (name: string, app = built.app) =>
+  const seen = (name: string, core = base) =>
     inTurn(
       "u66",
       async ({ tools, systemPrompt }) => {
@@ -260,7 +282,7 @@ test("PRM-66: with a signing key, a rewritten published skill is withheld from t
           );
         return { indexed: systemPrompt.includes(`about ${name}`), loaded: result };
       },
-      app,
+      core,
     );
   for (const app of [built, keyless]) await seedMembers(app.app, [testMember("u66")]);
   await publish(built, "kept-66");
@@ -283,7 +305,7 @@ test("PRM-66: with a signing key, a rewritten published skill is withheld from t
     [changed],
   );
   await rewrite(own, await publish(keyless, "unkeyed-66"));
-  const served = await seen("unkeyed-66", keyless.app);
+  const served = await seen("unkeyed-66", keylessBase);
   assert.equal(served.indexed, true);
   assert.match(served.loaded, /# rewritten/);
   const listed = await browser(ADMIN, "GET", "/v1/admin/skills?scope=personal:u66");
@@ -477,8 +499,8 @@ test("PRM-1316: an audit row the database cannot take leaves one error log entry
   const scope = "channel:C1316";
   await sql(
     config.databaseUrl!,
-    `CREATE FUNCTION refuse_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'audit refused'; END $$;
-     CREATE TRIGGER refuse_audit BEFORE INSERT ON audit_log FOR EACH ROW WHEN (NEW.scope_label = '${scope}' AND NEW.action = 'ambient-policy.update') EXECUTE FUNCTION refuse_audit()`,
+    `CREATE FUNCTION lose_connection() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_terminate_backend(pg_backend_pid()); RETURN NEW; END $$;
+     CREATE TRIGGER lose_connection BEFORE INSERT ON audit_log FOR EACH ROW WHEN (NEW.scope_label = '${scope}' AND NEW.action = 'ambient-policy.update') EXECUTE FUNCTION lose_connection()`,
   );
   const errors = async () => {
     const res = await browser(ADMIN, "GET", "/v1/admin/errors?limit=200&scope=org:default-org");
@@ -495,9 +517,9 @@ test("PRM-1316: an audit row the database cannot take leaves one error log entry
     await built.auditLog.events(testTenant);
     const found = await errors();
     assert.equal(found.length, 1, JSON.stringify(found));
-    assert.match(found[0]!.message, /audit refused/);
+    assert.match(found[0]!.message, /terminat/);
   } finally {
-    await sql(config.databaseUrl!, "DROP TRIGGER refuse_audit ON audit_log; DROP FUNCTION refuse_audit()");
+    await sql(config.databaseUrl!, "DROP TRIGGER lose_connection ON audit_log; DROP FUNCTION lose_connection()");
   }
 });
 

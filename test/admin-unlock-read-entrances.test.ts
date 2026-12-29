@@ -138,7 +138,8 @@ test("PRM-1170: a developer's agent is answered approval_required and unlocks no
 
   assert.equal((await unlock(DEVELOPER, request)).status, 200);
   const list = await sessionsOf(DEVELOPER, "personal:bob");
-  assert.deepEqual([list.status, list.json.sessions.length], [200, 1]);
+  assert.equal(list.status, 200);
+  assert.equal(list.json.sessions.length, 1);
   const transcript = await get(DEVELOPER, bobs);
   assert.equal(transcript.status, 200);
   assert.ok(JSON.stringify(transcript.json.items).includes("bob says hello"));
