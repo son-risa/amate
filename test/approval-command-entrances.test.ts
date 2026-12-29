@@ -144,7 +144,10 @@ async function attempt(on: Instance, command: string) {
   const shapes = [command, quoted(command), quoted(quoted(command))];
   const run = await on.turn(threadRef, "run it", runs(command), says("done"));
   const cards = (await on.browser("GET", `/v1/sessions/${await on.session(threadRef)}/approvals`)).approvals as Json[];
-  assert.ok(!fakeSprites.execScripts().some((script) => script.includes(command)), "a command reached this Mac");
+  assert.ok(
+    !fakeSprites.execScripts().some((script) => shapes.some((shape) => script.includes(shape))),
+    "a command reached this Mac",
+  );
   return {
     status: run.status as string,
     waiting: cards.map((card) => card.command),

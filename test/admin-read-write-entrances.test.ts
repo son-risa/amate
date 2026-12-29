@@ -127,6 +127,9 @@ test("PRM-1173: GET /v1/admin/files/download answers an org admin a saved docume
     assert.equal(got.headers.get("content-disposition")?.split(";")[0], disposition, id);
     if (id === "served-png") assert.equal(got.headers.get("content-security-policy"), "sandbox");
   }
+  await saveDocument("served-csv", "text/csv", "bytes of served-csv");
+  const csv = await download("served-csv");
+  assert.deepEqual([csv.status, csv.bytes], [200, "bytes of served-csv"]);
 });
 
 test("PRM-1174: an org admin's file read is audited as file.read, and downloads leave file.view and file.download", async () => {

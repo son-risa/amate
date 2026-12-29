@@ -6135,8 +6135,8 @@
     "settings": []
   },
   "PRM-909": {
-    "name": "Through alice's browser session, a POST /api/turn with text hello there whose body claims surface slack, actor mallory, a channel conversation C9, delivery target dm:D9, origin cron, a conversation header and analyticsSuppressed reaches app.turn as a web turn from alice, with her cookie's display name, in DM web:alice:claims delivered there, with origin human and neither header nor analyticsSuppressed; a POST /api/turn with text hello and threadRef dm:D1 reaches app.turn in web:alice:default",
-    "ja": "alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダー、analyticsSuppressed を名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、彼女の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーも analyticsSuppressed もなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く",
+    "name": "Through alice's browser session, a POST /api/turn with text hello there whose body claims surface slack, actor mallory, a channel conversation C9, delivery target dm:D9, origin cron and a conversation header reaches app.turn as a web turn from alice, with her cookie's display name, in DM web:alice:claims delivered there, with origin human and no header; a POST /api/turn with text hello and threadRef dm:D1 reaches app.turn in web:alice:default",
+    "ja": "alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダーを名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、alice の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く",
     "requirement": "REQ-110",
     "origin": "amate",
     "state": "current",

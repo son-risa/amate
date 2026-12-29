@@ -45,9 +45,10 @@ export async function unrefused<T>(ask: () => T | Promise<T>): Promise<T> {
   return answer!.value;
 }
 
-export async function fireSettled(built: Core, cronId: string, start: () => Promise<unknown>) {
+export async function fireSettled(built: Core, cronId: string, start: () => Promise<{ status: number } | void>) {
   const { total } = await built.crons.listFires(cronId);
-  await start();
+  const answer = await start();
+  if (answer) assert.equal(answer.status, 200, JSON.stringify(answer));
   await settle(async () => {
     const fires = await built.crons.listFires(cronId);
     return fires.total > total && fires.runs.every((run) => run.status !== "running");

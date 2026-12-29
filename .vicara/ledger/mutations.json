@@ -18632,8 +18632,8 @@
     "expect_red": ["TST-4820"],
     "runner": "core:source-and-invite-entrances",
     "promise": "PRM-852",
-    "aim": "GET /v1/sessions/:id/swarm answers from the swarm when the conversation does not let the caller see it",
-    "why": "someone who lost sight of a conversation still reads its swarm",
+    "aim": "a hidden viewer's request for a swarm is refused as a bad request",
+    "why": "the refusal no longer says that the viewer has no access",
     "by": "hand, 2026-11-09"
   },
   {
@@ -27187,7 +27187,7 @@
     "expect_red": ["TST-4920"],
     "runner": "core:inbox-loop-entrances",
     "promise": "PRM-1303",
-    "aim": "a throwing pass is not counted as a failure",
+    "aim": "a failed inbox sync answers silent",
     "why": "a sync that broke looks like one that found nothing new",
     "by": "hand, 2026-12-16"
   },
