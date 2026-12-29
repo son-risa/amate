@@ -484,7 +484,8 @@
     - 検査 TST-2844 `test/fly-deploy-provider.test.ts` `an invalid app prefix fails before reaching Fly`
   - PRM-1222 署名した portal の身元を求める配備で、アプリを公開した U1 が POST /v1/apps/:id/icon に 1 つの emoji の icon（試した 📌）を渡すと、その icon を付けたアプリを返す。emoji の値が 2 語の icon と icon の無い本文には 400 を返し、保存した icon を変えない。icon null には icon の無いアプリを返す（AMATE）—— 変異 3 本
     - 検査 TST-3245 `test/deploy-rename-display.test.ts` `HTTP: changing the slug or display name returns the writer's app detail`
-    - 検査 TST-3246 `test/deploy-rename-display.test.ts`
+    - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+    - 検査 TST-4879 `test/shared-things-entrances.test.ts` `PRM-1222: On a deployment that requires a signed portal identity, POST /v1/apps/:id/icon from U1, who published the app, answers the app carrying a single-emoji icon it was given (📌 was tried); it answers 400 to an emoji value of two words and to a body with no icon, leaving the stored icon as it was; and to icon null it answers the app with no icon`
   - PRM-1249 費用の書き出しの鍵を持たない配備で、GET /v1/apps/export は 404 を返す。鍵を持つ配備では、試した「Bearer とその鍵」でない求め（費用の書き出しと同じ 6 つ）に 401 を返し、それらの求めではアプリの一覧を読まない（AMATE）—— 変異 2 本
     - 検査 TST-3286 `test/spend-export.test.ts` `spend export: absent unless a token is configured`
     - 検査 TST-3287 `test/spend-export.test.ts` `spend export: missing, wrong, admin-identity and source-signed requests are refused before any spend read`
@@ -2492,8 +2493,9 @@
       - 検査 TST-4804 `test/share-pin-entrances.test.ts`
       - 検査 TST-4816 `test/share-pin-entrances.test.ts` `PRM-1267: With team_scopes on for the org and team Ops (id ops) given bob, nols and former, former then deactivated (as in the test), GET /v1/directory/teams answers alice 200 with Ops as id ops, scopeId team:ops, name Ops and memberCount 3; with member=1 it answers alice, who is not in Ops, no teams, and answers bob Ops`
     - PRM-1268 名簿に owner・member・outsider を社内の人、helper を Bot、guest をゲストとして載せた配備（試験の配備）で、suggestedPeople（GET /v1/directory/suggested の裏）は、owner が会話を共有する前は owner に member、outsider の順で返す。owner が 1 つの会話を member と outsider に、もう 1 つを outsider に共有した後は、owner に outsider、member の順で、member には outsider、owner の順で返す（AMATE）—— 変異 2 本
-      - 検査 TST-3207 `test/shared-chat.test.ts`
       - 検査 TST-3312 `test/shared-chat.test.ts` `people suggested for a mention are those the person shares the most chats with, then the rest of the directory`
+      - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+      - 検査 TST-4880 `test/shared-things-entrances.test.ts` `PRM-1268: On a deployment whose directory lists owner, member and outsider as internal people, helper as a bot and guest as a guest (as in the test), suggestedPeople (behind GET /v1/directory/suggested) answers owner member then outsider before owner shares a chat; once owner has shared one chat with member and outsider and another with outsider, it answers owner outsider then member, and member outsider then owner`
     - PRM-1658 team_scopes がオンのとき、チームの人数はメンバーと管理者を合わせて数える。チームから外した人は、もうチームにいることにならず、人数にも入らない。メールの大文字と小文字が違っても、チームにいる人は見つかる。会話については、そこにいる人が入っているチームを、そのうちのだれがチームにいるかと、チームがその部屋に決めてあるかを付けて受け取る（上流）—— 変異 5 本
       - 検査 TST-4082 `test/postgres-teams.test.ts` `pg teams: members are rows, edited one at a time, looked up by person`
     - PRM-1659 チームを消すと、だれが入っていたかと、どの部屋に決めてあったかの記録も一緒に消え、一覧にも会話にも出なくなる（上流）—— 変異 1 本
@@ -2627,8 +2629,9 @@
       - 検査 TST-2010 `test/runtime-tool.test.ts` `cron fires change their task runtime only with their owner's authority`
       - 検査 TST-2016 `test/runtime-tool.test.ts`
     - PRM-1109 チャンネルの常の指示（SOUL）を書くには、そのチャンネルを管理できるメンバーである必要がある。だれでも入れるチャンネルのメンバーは soul_update_denied で断られ、同じメンバーも、チャンネルがプライベートで自分が名簿に載っていれば書ける（AMATE）—— 変異 1 本
-      - 検査 TST-2015 `test/control-service.test.ts`
       - 検査 TST-3099 `test/control-service.test.ts` `soul write in a channel scope needs a member who manages it, so a public channel is refused`
+      - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+      - 検査 TST-4878 `test/shared-things-entrances.test.ts` `PRM-1109: Writing a channel's standing instructions (SOUL) needs a member who manages that channel: a member of a public channel is refused with soul_update_denied, and the same member may write them once the channel is private and they are on its roster`
     - PRM-1200 portal の署名した身元を求める配備で、GET /v1/soul は、AI の印を持たない求めのうち、身元の無い求めに 401 を返し、alice が自分の名で bob の個人の範囲を読む求めと、チャンネル C に入っていない bob が C の範囲を読む求めに 403 を返す（AMATE）—— 変異 2 本
       - 検査 TST-3211 `test/soul-read-membership.test.ts` `source-authenticated SOUL reads require the portal-verified principal to belong to the scope`
       - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
@@ -4486,7 +4489,8 @@
     - PRM-568 admin-alice が無人の付与 admin.sessions.read つきで作った cron への control.runCron は、live の回を運ばない admin-alice の claims に、live の回を名指すメッセージつきで、ok でないと答える（AMATE、retired）—— 変異 0 本、升 GRD-1
     - PRM-569 U1 の個人の範囲で U1 が作った cron への control.noteCron は、U9 に forbidden を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1991 `test/control-service.test.ts` `noteCron stores a flattened shift-change note, overwriting the previous one, with owner authz`
-      - 検査 TST-2015 `test/control-service.test.ts`
+      - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+      - 検査 TST-4874 `test/shared-things-entrances.test.ts` `PRM-569: control.noteCron on a cron U1 made in U1's personal scope answers forbidden to U9`
     - PRM-570 admin-alice が無人の付与 admin.sessions.read つきで作った cron に、cron 自身の起動でも live の回でもない admin-alice のトークンからのメモは、POST /v1/crons/:id/note では 403 を、control.noteCron では forbidden を返し、cron 自身の起動のスレッドからのメモは、HTTP では 200 を返し、control.noteCron では保存される（AMATE、retired）—— 変異 0 本、升 GRD-1
     - PRM-571 U1 の個人の範囲で U1 が作った cron への POST /v1/crons/:id/disable は、U2 の個人の範囲のトークンに 403 を返す（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-1989 `test/capability-routes.test.ts` `a capability cannot cancel another user's cron`
@@ -4494,17 +4498,20 @@
       - 検査 TST-1990 `test/capability-routes.test.ts` `retarget is owner-gated (another user's token → 403) and rejects an unknown key (400)`
     - PRM-574 U1 の個人の cron を write 権限つきで personal:U2 に共有する control.shareArtifact は、bad_request を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1988 `test/control-service.test.ts` `a channel cron belongs to its creator: members see it, only the owner or a write grantee changes it`
-      - 検査 TST-2015 `test/control-service.test.ts`
+      - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+      - 検査 TST-4875 `test/shared-things-entrances.test.ts` `PRM-574: control.shareArtifact sharing U1's personal cron to personal:U2 with write permission answers bad_request`
     - PRM-575 非公開チャンネル C9 の U1 の cron への write の付与を持つ U2 が、それを write 権限つきで personal:U9 に共有する control.shareArtifact は、成功する（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1988 `test/control-service.test.ts` `a channel cron belongs to its creator: members see it, only the owner or a write grantee changes it`
-      - 検査 TST-2015 `test/control-service.test.ts`
+      - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+      - 検査 TST-4876 `test/shared-things-entrances.test.ts` `PRM-575: control.shareArtifact from U2, who holds a write grant on U1's cron in private channel C9, sharing it to personal:U9 with write permission succeeds`
     - PRM-581 U2 が webhook を作った後の、U1 の個人の範囲の能力トークンでの GET /v1/webhooks は、持ち主が U1 の webhook だけを一覧する（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2001 `test/capability-routes.test.ts` `lists only the caller's own webhooks under a capability, with secrets redacted`
     - PRM-582 U1 が作った webhook への POST /v1/webhooks/:id/disable は、組織の管理者の admin-alice の、人の権限つきの個人の範囲のトークンに 403 を返し、U1 のトークンには U1 がその求めを承認した後に 200 を返す（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-2002 `test/capability-routes.test.ts` `webhook changes require person authority, the right conversation and approval of the exact request`
     - PRM-583 U1 が作った webhook への control.setWebhookEnabled(id, false) は、承認があっても U9 に forbidden を返し、U1 には成功する（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2003 `test/control-service.test.ts` `webhook create waits on a sign-off, then surfaces the inbound url + the secret verbatim; list elides; disable is owner-gated`
-      - 検査 TST-2015 `test/control-service.test.ts`
+      - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+      - 検査 TST-4877 `test/shared-things-entrances.test.ts` `PRM-583: control.setWebhookEnabled(id, false) on a webhook U1 made answers forbidden to U9 even when the call is approved, and succeeds for U1`
     - PRM-971 bob のブラウザのセッションを通して、alice の止めた cron への POST /api/crons/:id/enable は 404 not_found を返し、cron は無効のままであり、alice の同じ求めは 200 を返して cron は有効になる（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2620 `test/web-ui-crons.test.ts` `a person who does not own a stopped cron cannot enable it, and it stays stopped`
       - 検査 TST-2623 `test/web-ui-crons.test.ts`
@@ -4514,8 +4521,9 @@
       - 検査 TST-2762 `deploy/layers/amate/test/webhook-can-edit.test.ts` `the webhook list marks canEdit true for bob on his own webhooks, including one owned under a second address whose roster row carries his Slack ID, while the sign-in roster lookup is failing, and false on bob's project webhook for carol, a project member who does not own it`
       - 検査 TST-2763 `deploy/layers/amate/test/webhook-can-edit.test.ts` `the webhook list marks canEdit false on bob's project webhook for admin-alice, a project member who is an org admin and does not own it`
     - PRM-1481 非公開チャンネルにある他の人の cron に write の付与を持つ、管理者でない人が、cron のやることを書き換えると、cron の持ち主はその人に替わり、前の持ち主の script は消え、前の持ち主に知らせが 1 通届く。作った人の記録と、cron が属するチャンネルは変わらない（AMATE）—— 変異 3 本、升 GRD-1
-      - 検査 TST-2015 `test/control-service.test.ts`
       - 検査 TST-3612 `test/control-service.test.ts` `a write grantee who rewrites a shared cron's task becomes its owner, and the previous owner hears about it`
+      - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+      - 検査 TST-4882 `test/shared-things-entrances.test.ts` `PRM-1481: When a person holding a write grant on another person's cron in a private channel, and who is not an admin, rewrites what the cron does, the cron's owner becomes that person, the previous owner's script is removed, and the previous owner gets one notice. The record of who created the cron and the channel it belongs to stay as they were`
     - PRM-1482 組織の管理者の admin-alice は、bob の個人の cron と skill を、自分の DM からは id で変えられ、チャンネル C1 からは C1 が Open のときだけ変えられる。carol は変えられない。部屋の cron は、C1 が Open でなくても C1 から管理できる。admin-alice の id を運ぶ bot の回は bob の cron を管理できず、人の権限なしに C1 で作った admin-alice の能力は、どちらの cron も管理できない（AMATE）—— 変異 7 本、升 GRD-1
       - 検査 TST-3615 `deploy/layers/amate/test/org-admin-cron.test.ts` `admin-alice, an org admin, administers bob's personal cron by id, and carol, who is not, does not`
       - 検査 TST-3616 `deploy/layers/amate/test/org-admin-cron.test.ts` `a bot turn carrying admin-alice's id does not administer bob's personal cron`
@@ -5695,8 +5703,9 @@
       - 検査 TST-389 `plugins/web-ui/test/runtime-unavailable-copy.test.ts` `the reasons core gives for refusing or withholding a model reach a person in Japanese`
       - 検査 TST-390 `test/runtime-tool.test.ts` `a saved override removed from the model picker cannot be newly selected`
     - PRM-1450 組織の webui-models に PUT すると、並べたモデルを順のまま、重なりを除いて保存し、範囲の読み取りと GET /v1/surface-config のどちらもその一覧を返す。空の一覧で消え、個人の範囲と知らないモデルには 400 を返す（AMATE）—— 変異 5 本、升 GRD-8
-      - 検査 TST-387 `test/admin-resources.test.ts`
       - 検査 TST-3561 `test/admin-resources.test.ts` `webui-models is an org-wide string-list read back via admin GET and surface-config`
+      - 検査 TST-4873 `test/shared-things-entrances.test.ts`
+      - 検査 TST-4881 `test/shared-things-entrances.test.ts` `PRM-1450: PUT webui-models for the organization saves the listed models in order without repeats, and both the scope read and GET /v1/surface-config give that list; an empty list clears it, and a personal scope or an unknown model answers 400`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-116 管理者が足したモデルは、AI の提供元（Anthropic・OpenAI など、モデルを出す会社）で使えると確かめた後にだけ使え、確かめた後に設定かモデルの鍵（AI の提供元のモデルを使うための鍵）が変わると、確かめ直すまで使えない**（上流）
     - PRM-209 管理者がモデルを足すと、AMATE は提供元に試しの求めを送って確かめ、確かめていないモデル・確かめて失敗したモデル・確かめている途中のモデルは使えず、確かめて失敗しても、前に確かめた設定は残り、確かめた印（確かめたときの設定とモデルの鍵から作る印）は管理画面に出ない（上流）—— 変異 1 本、升 GRD-5・GRD-8
