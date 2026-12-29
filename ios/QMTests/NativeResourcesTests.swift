@@ -22,7 +22,7 @@ final class NativeResourcesProtocol: URLProtocol, @unchecked Sendable {
       state.requests.append(request)
       state.bodies.append(payloadData)
       if state.holdsAccessLoad, request.httpMethod == "GET",
-        request.url!.path == "/api/apps/d1/share"
+        request.url!.path == "/api/shares/deploy/d1"
       {
         state.heldAccessLoad = self
       }
@@ -55,7 +55,7 @@ final class NativeResourcesProtocol: URLProtocol, @unchecked Sendable {
         #"{"id":"a1","credentialId":"c1","requesterId":"bob","requesterScopeId":"group:launch","purpose":"Deploy","requestedMode":"once","expiresAt":1800000000000}"#
       body =
         "{\"credentials\":[{\"id\":\"c1\",\"service\":\"vercel\"}],\"connectorCredentials\":[],\"grants\":[],\"asks\":[\(ask)],\"scopeNames\":{\"group:launch\":\"Launch\"}}"
-    } else if url.path == "/api/apps/d1/share" {
+    } else if url.path == "/api/shares/deploy/d1" {
       let grantees = #"[{"scope":"personal:bob","permission":"read"}]"#
       if request.httpMethod == "GET" {
         body = "{\"public\":false,\"externalSharing\":true,\"grantees\":\(grantees)}"
