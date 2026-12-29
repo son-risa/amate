@@ -819,6 +819,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 役割が持ち主で、管理者でない人は、MCP サーバの登録を断られ、何も登録されない。Bearer の鍵で呼ぶサーバを、鍵を入れずに別の住所へ移すことは断られ、何も変わらない | `test/people-and-connection-entrances.test.ts` | mcp-owner-registers, mcp-move-keeps-key |
 | 人ごとにサインインする登録済みの MCP サーバでは、管理者も、住所を変えること、1 つのサインインを共用するサーバに変えること、サインインの相手のホストを変えること、アカウントの種類を変えることができない。その変更は断られ、登録は元のまま残る | `test/people-and-connection-entrances.test.ts` | mcp-per-user-moves, mcp-per-user-becomes-shared, mcp-per-user-host-changes, mcp-per-user-account-kind-changes |
 | 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す | `test/memory-brain-secret-drop.test.ts` | brain-link-address-hidden, brain-link-invisible-label, brain-link-direction-character, brain-link-person-hidden, brain-link-agent-hidden |
+| 上流から来た約束には、試験の目次で `own: true` の印を付けた試験 file を、ほかの試験 file も結ばれているときに限り、足して結べる。そのような約束に結んだのがその file だけのとき、印の無い、上流に無い file を結んだときは、台帳の検査が赤になる。上流にある file では、印を付けても何も変わらない | `deploy/layers/amate/test/requirements.test.ts` | own-test-beside-upstream-refused, own-test-alone-accepted, own-test-unlisted-accepted, upstream-file-listed-as-own |
 | 人の AI が、その人の Composio の鍵や、その人自身のモデルの鍵を保存しようとすると 403 が返り、その人の保存済みの鍵は元のまま残る。AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される | `test/people-and-connection-entrances.test.ts` | agent-saves-composio-key, agent-saves-model-key, agent-saves-composio-key-padded, agent-saves-composio-key-field-padded, agent-names-key-origin |
 
 ## Tests no promise names

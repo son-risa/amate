@@ -222,6 +222,15 @@ export function testsOf(ledger: Ledger, promise: string): string[] {
     .sort(byNumber);
 }
 
+export function checksHeldToUpstream(
+  promised: { file: string; name?: string }[][],
+  index: Record<string, { own?: boolean; excluded?: string }>,
+  upstream: { has(file: string): boolean },
+): { file: string; name?: string }[] {
+  const isOwn = ({ file }: { file: string; name?: string }) => index[file]?.own === true && !upstream.has(file);
+  return promised.flatMap((checks) => (checks.every(isOwn) ? checks : checks.filter((check) => !isOwn(check))));
+}
+
 export function holdingFile(ledger: Ledger, promise: string): string {
   const files = testsOf(ledger, promise).filter((id) => ledger.tests[id]!.name === undefined);
   if (files.length !== 1) throw new Error(`${promise} is held by ${files.length} test files, not one`);

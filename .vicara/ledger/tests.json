@@ -19916,5 +19916,33 @@
     "name": "a person's agent cannot save that person's Composio or own model key, and cannot say where a key it saves came from",
     "runner": "core:people-and-connection-entrances",
     "promises": ["PRM-2146"]
+  },
+  "TST-4755": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "promises": ["PRM-2145"]
+  },
+  "TST-4759": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the upstream copy check fails upstream's file rewritten here, even with the fork's own mark",
+    "runner": "layer:requirements",
+    "promises": ["PRM-2145"]
+  },
+  "TST-4758": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the upstream copy check fails a file upstream lacks without the fork's own mark",
+    "runner": "layer:requirements",
+    "promises": ["PRM-2145"]
+  },
+  "TST-4757": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the upstream copy check fails a promise whose only test file is the fork's own",
+    "runner": "layer:requirements",
+    "promises": ["PRM-2145"]
+  },
+  "TST-4756": {
+    "file": "deploy/layers/amate/test/requirements.test.ts",
+    "name": "the upstream copy check passes a fork's own test file beside upstream's",
+    "runner": "layer:requirements",
+    "promises": ["PRM-2145"]
   }
 }
