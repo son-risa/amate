@@ -2124,8 +2124,8 @@
       ]
     },
     {
-      "en": "a new file under src or cli/src included when no promise's test at the root or in a screen plugin turns red for a way to break it,",
-      "ja": "src と cli/src の新しい file のうち、壊すと根か画面の plugin にある約束の試験が赤になる物の無い file も含めて、",
+      "en": "a new file under src or cli/src (tests and README, CHANGELOG and INDEX pages aside) included when no promise's test at the root or in a screen plugin turns red for a way to break it,",
+      "ja": "src と cli/src の新しい file（試験と README・CHANGELOG・INDEX の頁は除く）のうち、壊すと根か画面の plugin にある約束の試験が赤になる物の無い file も含めて、",
       "held": [
         "new-surface-source-unlisted",
         "new-surface-source-other-kinds-unlisted",

@@ -3388,8 +3388,8 @@
   {
     "id": "new-surface-source-index-listed",
     "file": "deploy/layers/amate/new-surface.ts",
-    "find": "README|CHANGELOG|INDEX",
-    "replace": "README|CHANGELOG",
+    "find": "(?:README|CHANGELOG)[^/]*|INDEX",
+    "replace": "(?:README|CHANGELOG)[^/]*",
     "expect_red": ["TST-90"],
     "runner": "layer:new-surface",
     "promise": "PRM-31",

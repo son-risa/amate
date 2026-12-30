@@ -281,8 +281,8 @@
     "closed": "検査の道具の性質"
   },
   "PRM-31": {
-    "name": "Surface upstream added that no gate walks, a new file under src or cli/src included when no promise's test at the root or in a screen plugin turns red for a way to break it, is red unless acknowledged for this sync only",
-    "ja": "上流が足した、どの門も歩かない面は、src と cli/src の新しい file のうち、壊すと根か画面の plugin にある約束の試験が赤になる物の無い file も含めて、この同期に限って確認済みとしない限り赤になる",
+    "name": "Surface upstream added that no gate walks, a new file under src or cli/src (tests and README, CHANGELOG and INDEX pages aside) included when no promise's test at the root or in a screen plugin turns red for a way to break it, is red unless acknowledged for this sync only",
+    "ja": "上流が足した、どの門も歩かない面は、src と cli/src の新しい file（試験と README・CHANGELOG・INDEX の頁は除く）のうち、壊すと根か画面の plugin にある約束の試験が赤になる物の無い file も含めて、この同期に限って確認済みとしない限り赤になる",
     "requirement": "REQ-36",
     "origin": "amate",
     "state": "current",
