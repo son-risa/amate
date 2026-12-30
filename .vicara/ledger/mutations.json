@@ -63343,9 +63343,9 @@
   },
   {
     "id": "security-screen-off-still-asks",
-    "file": "src/core/orchestrator.ts",
-    "find": "securityPolicy.screening !== \"off\" && !replaysInbound",
-    "replace": "!replaysInbound",
+    "file": "src/config.ts",
+    "find": "    securityScreen,\n    securityScreenClassifier,\n",
+    "replace": "    securityScreen: securityScreen === \"off\" ? \"observe\" : securityScreen,\n    securityScreenClassifier,\n",
     "expect_red": ["TST-4967"],
     "runner": "core:spend-and-screen-entrances",
     "promise": "PRM-2149",

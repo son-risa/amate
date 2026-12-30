@@ -5377,6 +5377,9 @@
       - 検査 TST-839 `test/postgres-budget.test.ts` `pg budget: caps are opt-in — unconfigured allows, configured refuses`
     - PRM-1877 組織が費用の上限に届いたかは、その組織が使った額で決まる。範囲の名が同じ別の組織の額を、本体が足し上げた直後でもそうなる（上流）—— 変異 1 本、升 GRD-6
       - 検査 TST-4388 `test/tenant-caches.test.ts` `spend totals are cached per tenant`
+    - PRM-2148 管理者が組織の 1 日の使用額の上限を 0 ドルにすると、自分の上限が無い人の次の回は、モデルの予算を超えたとして断られ、自分の上限が 1 日 5 ドルの人には答えが返る。管理者は決めた上限を読み返せて、管理者でない人が上限を決めようとすると 403 が返る（AMATE）—— 変異 5 本、升 GRD-6
+      - 検査 TST-4965 `test/spend-and-screen-entrances.test.ts`
+      - 検査 TST-4966 `test/spend-and-screen-entrances.test.ts` `PRM-2148: an organization limit of 0 dollars a day refuses a person with no limit of their own, a limit of 5 dollars of their own lets a person through, and a non-admin gets 403`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-115 1 人が決めた時間の中で AI に送れる求めの数には、上限がある**（上流、retired）
     - PRM-208 AMATE は、求めの数を人ごとに数え、上限に届いた人の求めを、数え始めてから決めた時間が過ぎるまで断り、ほかの人の求めは断らず、同時に動くほかの台に届いた求めも合わせて数える（上流、retired）—— 変異 0 本、升 GRD-6
@@ -6012,6 +6015,9 @@
     - PRM-1811 本人の安全の構えが組織の構えより厳しければ、本人だけの会話では本人の構えが効く。道具の呼び出しに決まりとして承認を求めるのは、strict の構えだけ。文の選別は配備の設定どおりに行うが、dangerous の構えでは、止める設定でも見るだけになる（上流）—— 変異 4 本、升 GRD-10
       - 検査 TST-4300 `test/resolution.test.ts` `resolution carries the durable effective security posture`
       - 検査 TST-4301 `test/resolution.test.ts` `deployment screening mode is capped only by dangerous posture`
+    - PRM-2149 安全の判定が危ういと見る出来事を webhook が届けたとき、SECURITY_SCREEN が off なら判定に聞かずに回を動かし、observe なら判定に聞いたうえで回を動かし、enforce なら判定に聞いて、承認を待つために回を止める（AMATE）—— 変異 4 本、升 GRD-10
+      - 検査 TST-4965 `test/spend-and-screen-entrances.test.ts`
+      - 検査 TST-4967 `test/spend-and-screen-entrances.test.ts` `PRM-2149: for a flagged webhook event, SECURITY_SCREEN off runs the turn without the screen, observe asks it and runs the turn, and enforce asks it and holds the turn`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10
