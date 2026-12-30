@@ -2102,6 +2102,47 @@
       "unheld": "no target breaks it yet; TST-4850 checks that the turn runs in the default conversation"
     }
   ],
+  "PRM-31": [
+    {
+      "en": "Surface upstream added that no gate walks,",
+      "ja": "上流が足した、どの門も歩かない面は、",
+      "held": [
+        "new-surface-env-unwatched",
+        "new-surface-promise-watch",
+        "new-surface-only-check-runs",
+        "new-surface-mutation-aim",
+        "new-surface-whole-word",
+        "new-surface-names-undeclared",
+        "new-surface-aim-must-remove",
+        "new-surface-names-missing-ledger-file",
+        "new-surface-env-helper-unseen",
+        "new-surface-cli-env-merged",
+        "surface-env-method-helper-unseen",
+        "surface-helper-shared-tree-wide",
+        "surface-secret-source-get-unknown",
+        "surface-helper-identifier-use-unseen"
+      ]
+    },
+    {
+      "en": "a new file under src or cli/src (tests and README, CHANGELOG and INDEX pages aside) included when no promise's test at the root or in a screen plugin turns red for a way to break it,",
+      "ja": "src と cli/src の新しい file（試験と README・CHANGELOG・INDEX の頁は除く）のうち、壊すと根か画面の plugin にある約束の試験が赤になる物の無い file も含めて、",
+      "held": [
+        "new-surface-source-unlisted",
+        "new-surface-source-other-kinds-unlisted",
+        "new-surface-source-index-listed",
+        "new-surface-source-renamed-unlisted",
+        "new-surface-source-cli-unlisted",
+        "new-surface-source-name-quoted",
+        "new-surface-source-never-watched"
+      ]
+    },
+    {
+      "en": "is red unless acknowledged for this sync only",
+      "ja": "この同期に限って確認済みとしない限り赤になる",
+      "held": ["new-surface-ack-expires", "new-surface-stale-ack"],
+      "uncounted": "only means this one sync here, and one file, new-surface.ts, reads the acknowledged list"
+    }
+  ],
   "PRM-2148": [
     {
       "en": "Once an admin sets the organization's daily spend limit to 0 dollars, a person with no limit of their own has the next turn in their direct chat refused as over the model budget,",
