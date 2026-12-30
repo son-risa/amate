@@ -62,8 +62,12 @@ const ROUTE_TABLE = (rows: string[]): string =>
 function history(gates: Record<string, string> = GATES): { repo: string; before: string; after: string } {
   const repo = mkdtempSync(join(tmpdir(), "new-surface-"));
   git(repo, "init", "-q");
+  const old = "export const kept = 1;\n".repeat(20);
   const before = write(repo, {
     ...gates,
+    "src/old.ts": old,
+    "src/as-is.ts": "export const same = 1;\n",
+    "plugins/auth/src/old-form.ts": old,
     "src/api/routes/things.ts": ROUTE_TABLE([
       '{ method: "GET", path: "/v1/things", auth: "either", handle: listThings }',
     ]),
@@ -75,7 +79,14 @@ function history(gates: Record<string, string> = GATES): { repo: string; before:
     "plugins/auth/src/pages.ts": 'const title = "Sign in here";\n',
     "plugins/web-ui/src/chat.ts": 'const empty = t("Nothing yet");\n',
   });
+  for (const gone of ["src/old.ts", "src/as-is.ts", "plugins/auth/src/old-form.ts"]) rmSync(join(repo, gone));
   const after = write(repo, {
+    "src/grown.ts": `${old}export const more = 1;\n`,
+    "src/moved-as-is.ts": "export const same = 1;\n",
+    "plugins/auth/src/form.ts": `${old}export const more = 1;\n`,
+    "src/INDEX.md": "- Gifts: `src/gift.ts`.\n",
+    "src/wrap.sh": "echo wrapped\n",
+    "cli/src/gift.ts": "export const present = 1;\n",
     "src/api/routes/things.ts": ROUTE_TABLE([
       '{ method: "GET", path: "/v1/things", auth: "either", handle: listThings }',
       '{ method: "POST", path: "/v1/things", auth: "either", handle: createThing }',
@@ -93,6 +104,14 @@ function history(gates: Record<string, string> = GATES): { repo: string; before:
     "plugins/web-ui/src/chat.ts": 'const empty = t("Nothing yet");\nconst label = "Email filter";\n',
     "plugins/web-ui/src/inbox-chat.ts": 'const head = "Inbox assistant";\n',
     "plugins/fresh/src/index.ts": 'const hello = "Hello there";\n',
+    "src/gift.ts": "export const gift = 1;\n",
+    "src/贈り物.md": "Give one gift.\n",
+    "src/held.ts": "export const held = 1;\n",
+    "test/held.test.ts": "",
+    ".vicara/ledger/tests.json": JSON.stringify({ "TST-1": { file: "test/held.test.ts", promises: ["PRM-1"] } }),
+    ".vicara/ledger/mutations.json": JSON.stringify([
+      { id: "breaks-held", file: "src/held.ts", find: "1", replace: "2", expect_red: ["TST-1"], promise: "PRM-1" },
+    ]),
   });
   return { repo, before, after };
 }
@@ -119,9 +138,16 @@ test("each kind lists only what the new base added, names the gate that walks it
       "migration things/store/0002-backfill <- deploy/layers/amate/test/migration-drift.test.ts",
       "route POST /v1/things <- deploy/layers/amate/test/route-auth.test.ts",
       "screen plugins/admin/ui/spend.ts UNWATCHED +2",
+      "screen plugins/auth/src/form.ts UNWATCHED",
       "screen plugins/auth/src/moved.ts UNWATCHED",
       "screen plugins/fresh/ UNWATCHED",
       "screen plugins/web-ui/src/inbox-chat.ts <- plugins/web-ui/test/bare-copy.test.ts",
+      "source cli/src/gift.ts UNWATCHED",
+      "source src/gift.ts UNWATCHED",
+      "source src/grown.ts UNWATCHED",
+      "source src/held.ts <- test/held.test.ts",
+      "source src/wrap.sh UNWATCHED",
+      "source src/贈り物.md UNWATCHED",
     ]);
   } finally {
     rmSync(repo, { recursive: true, force: true });
@@ -374,8 +400,8 @@ test("each direction is listed on its own: a diff that only adds shows nothing g
       newSurface(gone.repo, gone.before, gone.after)
         .filter((i) => !i.kind.endsWith("-gone"))
         .map((i) => `${i.kind} ${i.key}`),
-      [],
-      "the removing history adds nothing",
+      ["source src/helpers.ts"],
+      "the removing history adds only the file a helper moved to",
     );
   } finally {
     rmSync(gone.repo, { recursive: true, force: true });
@@ -632,9 +658,9 @@ test(
       "env-gone SANDBOX_RESOURCES_ENABLED UNWATCHED",
       "route-gone GET /v1/admin/sandbox-routes UNWATCHED",
       "route-gone POST /v1/admin/sandbox-routes/:scopeId/migrate UNWATCHED",
-      "export-gone sanitizeErrorEvent <- test/error-reporting.test.ts",
+      "export-gone sanitizeErrorEvent <- test/analytics-setting-and-sentry-report-entrances.test.ts",
       "export-gone sanitizeTransactionEvent UNWATCHED",
-      "export-gone sanitizeBrowserError <- plugins/web-ui/test/browser-errors.test.ts",
+      "export-gone sanitizeBrowserError <- plugins/web-ui/test/browser-report-redaction-entrances.test.ts",
     ])
       assert.ok(keys.includes(expected), `missing ${expected}:\n${keys.join("\n")}`);
     const leaned = items.filter((i) => i.forkLeans).map((i) => i.key);

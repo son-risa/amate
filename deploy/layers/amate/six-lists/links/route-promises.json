@@ -985,7 +985,7 @@
     },
     "PUT /v1/admin/scopes/:scope/:resource": {
       "ops": ["A-243", "A-477", "A-479", "A-480"],
-      "promises": ["PRM-595", "PRM-1391", "PRM-1392"]
+      "promises": ["PRM-595", "PRM-1391", "PRM-1392", "PRM-2148"]
     },
     "GET /v1/admin/scopes": {
       "ops": ["A-244"],
@@ -993,7 +993,7 @@
     },
     "GET /v1/admin/scopes/:scope": {
       "ops": ["A-245", "A-478"],
-      "promises": ["PRM-213", "PRM-595", "PRM-1391"]
+      "promises": ["PRM-213", "PRM-595", "PRM-1391", "PRM-2148"]
     },
     "POST /v1/search": {
       "ops": ["A-246"],
@@ -3447,7 +3447,7 @@
     "PUT /api/admin/scopes/:scope/:resource": {
       "alias": "PUT /v1/admin/scopes/:scope/:resource",
       "ops": ["A-243", "A-477", "A-479", "A-480"],
-      "promises": ["PRM-595", "PRM-1391", "PRM-1392"]
+      "promises": ["PRM-595", "PRM-1391", "PRM-1392", "PRM-2148"]
     },
     "GET /api/admin/whoami": {
       "alias": "GET /v1/admin/whoami",
@@ -3462,7 +3462,7 @@
     "GET /api/admin/scopes/:scope": {
       "alias": "GET /v1/admin/scopes/:scope",
       "ops": ["A-245", "A-478"],
-      "promises": ["PRM-213", "PRM-595", "PRM-1391"]
+      "promises": ["PRM-213", "PRM-595", "PRM-1391", "PRM-2148"]
     },
     "GET /api/admin/scopes/:scope/credential-usage": {
       "alias": "GET /v1/admin/scopes/:scope/credential-usage",

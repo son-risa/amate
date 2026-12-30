@@ -589,6 +589,21 @@
       "id": "S-646",
       "ja": "消えた機能の旗で、守る振る舞いが無い（src/feature-flags.ts の FEATURES に personas が無く、ボットは旗なしで使える）",
       "en": "A removed feature flag with no behavior to promise. FEATURES in src/feature-flags.ts does not list personas, and bots work without a flag."
+    },
+    {
+      "id": "B-01",
+      "ja": "どの操作も記録を Postgres に置くので、1 つの操作には結べない。つなぎ方の約束は、設定の行（S-123 など）に結んである",
+      "en": "Every operation keeps its records in Postgres, so the row ties to no single operation. The promises about connecting to it are tied to its setting rows, such as S-123."
+    },
+    {
+      "id": "B-15",
+      "ja": "どの操作の失敗も Sentry に報告されうるので、1 つの操作には結べない。何を送り何を送らないかの約束は、設定の行（S-378〜S-384）に結んである",
+      "en": "A failure of any operation can be reported to Sentry, so the row ties to no single operation. The promises about what is sent are tied to its setting rows, S-378 to S-384."
+    },
+    {
+      "id": "qm_schema_migrations",
+      "ja": "移行の済みの印を置く内部の表で、読み書きする操作が無い。移行が 1 度だけ当たることは PRM-257、当てた移行を書き換えないことは PRM-5 が守る",
+      "en": "An internal table that marks the migrations already applied; no operation reads or writes it. PRM-257 holds that a migration is applied once, and PRM-5 that an applied one is not rewritten."
     }
   ]
 }
