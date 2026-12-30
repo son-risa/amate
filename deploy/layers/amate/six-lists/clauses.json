@@ -2106,7 +2106,8 @@
     {
       "en": "Once an admin sets the organization's daily spend limit to 0 dollars, a person with no limit of their own has the next turn in their direct chat refused as over the model budget,",
       "ja": "管理者が組織の 1 日の使用額の上限を 0 ドルにすると、自分の上限が無い人の、本人だけの会話の次の回は、モデルの予算を超えたとして断られ、",
-      "held": ["spend-limit-over-runs-anyway", "spend-limit-org-default-lost"]
+      "held": ["spend-limit-over-runs-anyway", "spend-limit-org-default-lost"],
+      "uncounted": "「本人だけの会話」は会話の種類の名（direct chat）で、数の言い切りでない"
     },
     {
       "en": "while a person whose own limit is 5 dollars a day gets an answer.",
