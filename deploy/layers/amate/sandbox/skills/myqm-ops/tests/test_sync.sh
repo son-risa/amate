@@ -144,7 +144,10 @@ ACK="$W/deploy/layers/amate/unwatched-surface-incoming.txt"
 out="$(MYQM_DIR="$W" bash "$TOOL" --check 2>&1)"; rc=$?
 [ "$rc" = 1 ] && grep -q '✗ 門なし: NEW_KNOB' <<< "$out" && ok unwatched "上流が足した面のうち、どの門も歩かない種類（環境変数）の項目があれば赤" || bad unwatched "門の無い新しい環境変数を通した（rc=${rc}）"
 grep -q 'route-auth.test.ts.*が見る 1 件' <<< "$out" && grep -q 'GET /v1/things' <<< "$out" && ! grep -q '門なし: GET /v1/things' <<< "$out" && ok watched "門が全部を歩く種類（API の口）は、門の名前と並べて出すが赤にしない" || bad watched "門のある新しい口を、門と並べて出していない、または赤にした"
-printf '# base %s\nenv\tNEW_KNOB\t試しの環境変数。既定で何もしない\n' "$(g rev-parse upstream/main)" > "$ACK"
+printf '# base %s\nenv\tNEW_KNOB\t試しの環境変数。既定で何もしない\nsource\tsrc/config.ts\t環境変数を読むだけの file\n' "$(g rev-parse upstream/main)" > "$ACK"
+out="$(MYQM_DIR="$W" bash "$TOOL" --check 2>&1)"; rc=$?
+[ "$rc" = 1 ] && grep -q '✗ 門なし: src/api/routes/things.ts' <<< "$out" && ! grep -q '✗ 門なし: src/config.ts' <<< "$out" && ok source "上流が足した src の file は、承知の一覧に無ければ赤" || bad source "承知していない src の新しい file を通した（rc=${rc}）"
+printf 'source\tsrc/api/routes/things.ts\t口を 1 つ持つだけの file\n' >> "$ACK"
 out="$(MYQM_DIR="$W" bash "$TOOL" --check 2>&1)"; rc=$?
 [ "$rc" = 0 ] && grep -q '✓ 承知: NEW_KNOB' <<< "$out" && ok acknowledged "今回の上流の base を押した承知の一覧に理由つきで載せれば緑" || bad acknowledged "承知した項目がまだ赤い（rc=${rc}）"
 printf '# base %s\nenv\tNEW_KNOB\t前の取り込みで書いた理由\n' "$BASE" > "$ACK"
