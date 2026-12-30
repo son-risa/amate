@@ -2567,9 +2567,8 @@
       - 検査 TST-3127 `test/tenant-sign-in.test.ts`
       - 検査 TST-3261 `test/tenant-sign-in.test.ts` `the portal stores a signed-in person's name in their own tenant, and the canonical lookup returns it`
     - PRM-1230 組織を 1 つに決めていない、署名した portal の身元を求め、署名の無い source の求めを通す配備で、principalId が内の人である portal の身元の人自身で、まだ名前を記録していない人への POST /v1/principals/profile は、200 と ok true・changed true を返す。その後のその id の GET /v1/principals/:id/canonical は、送った名前の前後の空白を除き、続く空白を 1 つにしたものを displayName に返す（AMATE）—— 変異 4 本
+      - 検査 TST-3127 `test/tenant-sign-in.test.ts`
       - 検査 TST-3261 `test/tenant-sign-in.test.ts` `the portal stores a signed-in person's name in their own tenant, and the canonical lookup returns it`
-      - 検査 TST-4922 `test/outside-people-entrances.test.ts`
-      - 検査 TST-4926 `test/outside-people-entrances.test.ts` `PRM-1230: with no fixed tenant, the portal records the signed-in person's name, trimmed and single spaced`
     - PRM-1570 portal は、サインインした人が誰かを core に尋ね、その答えを 1 分のあいだ尋ね直さずに使う。その後は、使う前に core に尋ね直す。core が答えられないあいだは、最後の答えを、古い物という印を付けて、core が最後に確かめてから 5 分まで使い、使える答えが無ければ、誰か分からないと返す。core がその人をもう受け入れないと答えたら、前の答えの代わりに、すぐにそう返す。1 分を過ぎた後に同じ人の求めが同時に来ても、core には 1 回だけ尋ねる（上流）—— 変異 6 本
       - 検査 TST-3930 `plugins/portal/test/canonical.test.ts` `a failed lookup with no earlier answer reports the identity as unavailable`
       - 検査 TST-3931 `plugins/portal/test/canonical.test.ts` `an expired answer is refreshed before use, and the last one is reused only when core cannot answer`
