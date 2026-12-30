@@ -1692,7 +1692,7 @@
     - PRM-1370 POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。（AMATE）—— 変異 3 本
       - 検査 TST-3443 `test/watchers.test.ts` `a group cannot watch a member's Gmail, not even through that member's standing grant`
       - 検査 TST-3446 `test/watchers.test.ts`
-      - 検査 TST-5176 `test/watchers.test.ts` `an org admin is refused a new watch in a group, a stored one stops with the admin's rights, and another person's watch can only be paused`
+      - 検査 TST-5176 `test/watchers.test.ts` `an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused`
 - **REQ-45 受信箱（届いた仕事を AI が片付ける）**（上流）
   - 区分: `src/loops`、`src/suggestions`
   - 面: `route:GET /v1/loops/:id/items`、`route:GET /v1/loops/:id/items/:itemId`、`route:PATCH /v1/loops/:id`、`route:POST /v1/loops/:id/fire`、`route:POST /v1/loops/:id/outputs/:outputId/decide`、`loop-source:slack`、`route:GET /v1/inbox`、`route:GET /v1/loops/:id/items/:itemId/image`、`trigger:Loop`、`web-ui-pane:inboxView`、`web-ui-view:inbox`、`web-ui-view:loops`

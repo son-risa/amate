@@ -21548,7 +21548,7 @@
   },
   "TST-5176": {
     "file": "test/watchers.test.ts",
-    "name": "an org admin is refused a new watch in a group, a stored one stops with the admin's rights, and another person's watch can only be paused",
+    "name": "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused",
     "runner": "core:watchers",
     "promises": ["PRM-1370"]
   },
