@@ -93,6 +93,14 @@ function history(gates: Record<string, string> = GATES): { repo: string; before:
     "plugins/web-ui/src/chat.ts": 'const empty = t("Nothing yet");\nconst label = "Email filter";\n',
     "plugins/web-ui/src/inbox-chat.ts": 'const head = "Inbox assistant";\n',
     "plugins/fresh/src/index.ts": 'const hello = "Hello there";\n',
+    "src/gift.ts": "export const gift = 1;\n",
+    "src/gift-rules.md": "Give one gift.\n",
+    "src/held.ts": "export const held = 1;\n",
+    "test/held.test.ts": "",
+    ".vicara/ledger/tests.json": JSON.stringify({ "TST-1": { file: "test/held.test.ts", promises: ["PRM-1"] } }),
+    ".vicara/ledger/mutations.json": JSON.stringify([
+      { id: "breaks-held", file: "src/held.ts", find: "1", replace: "2", expect_red: ["TST-1"], promise: "PRM-1" },
+    ]),
   });
   return { repo, before, after };
 }
@@ -122,6 +130,9 @@ test("each kind lists only what the new base added, names the gate that walks it
       "screen plugins/auth/src/moved.ts UNWATCHED",
       "screen plugins/fresh/ UNWATCHED",
       "screen plugins/web-ui/src/inbox-chat.ts <- plugins/web-ui/test/bare-copy.test.ts",
+      "source src/gift-rules.md UNWATCHED",
+      "source src/gift.ts UNWATCHED",
+      "source src/held.ts <- test/held.test.ts",
     ]);
   } finally {
     rmSync(repo, { recursive: true, force: true });
@@ -374,8 +385,8 @@ test("each direction is listed on its own: a diff that only adds shows nothing g
       newSurface(gone.repo, gone.before, gone.after)
         .filter((i) => !i.kind.endsWith("-gone"))
         .map((i) => `${i.kind} ${i.key}`),
-      [],
-      "the removing history adds nothing",
+      ["source src/helpers.ts"],
+      "the removing history adds only the file a helper moved to",
     );
   } finally {
     rmSync(gone.repo, { recursive: true, force: true });

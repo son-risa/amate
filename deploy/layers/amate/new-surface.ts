@@ -15,6 +15,7 @@ const PHRASE = /(?<=["'`>]\s*)[A-Z][a-z’']*(?: [A-Za-z’'-]+)+[.!?…:]?(?=\s
 const SCREEN_SOURCE = /^plugins\/(?:admin|auth|portal|web-ui)\/(?:src|ui|server|public)\/.+\.(?:ts|html)$/;
 const CODE = /^(?:src|plugins\/[^/]+\/(?:src|server))\/.+\.ts$/;
 const PLUGIN_FILE = /^plugins\/[^/]+\/(?:src|ui|server|public)\/.+\.(?:ts|html|js)$/;
+const SOURCE_FILE = /^src\/.+\.(?:ts|md)$/;
 const TEST_FILE = /(?:^|\/)test\/|\.test\.ts$/;
 const EXPORT_SOURCE = /^(?:src|cli\/src|plugins\/[^/]+\/(?:src|server|ui))\/.+\.ts$/;
 const EXPORTED = /^export (?:async )?(?:function|const|class) ([A-Za-z_$][\w$]*)/gm;
@@ -46,6 +47,7 @@ export const KINDS = [
   "env",
   "copy",
   "screen",
+  "source",
   "route-gone",
   "env-gone",
   "screen-gone",
@@ -59,6 +61,7 @@ const KIND_LABEL: Record<Kind, string> = {
   env: "読む環境変数（cli/src が読むものは鍵の頭に cli/src: を付け、core と分けて差を取る）",
   copy: "画面の英語の文（2 語以上）",
   screen: "plugin の file（画面・口）",
+  source: "src の file（AI が読む .md を含む）",
   "route-gone": "消えた API の口",
   "env-gone": "読まなくなった環境変数",
   "screen-gone": "消えた plugin の file",
@@ -201,7 +204,9 @@ function watchByPromises(repo: string, items: Item[]): void {
     const name = item.gate ? null : nameOf(item);
     if (!name) continue;
     const hit = spells(name);
-    const aimed = mutations.filter((m) => m.file === item.file && hit(m.find) && !hit(m.replace));
+    const aimed = mutations.filter(
+      (m) => m.file === item.file && (item.kind === "source" || (hit(m.find) && !hit(m.replace))),
+    );
     const files = new Set<string>();
     const by = new Set<string>();
     for (const mutation of aimed)
@@ -214,7 +219,7 @@ function watchByPromises(repo: string, items: Item[]): void {
     if (!files.size) continue;
     item.gate = {
       files: [...files].sort(),
-      walks: `約束 ${[...by].sort().join("・")} がこの名を消すと赤になる試験。sync.sh --check がその試験を回す`,
+      walks: `約束 ${[...by].sort().join("・")} がこの片を壊すと赤になる試験。sync.sh --check がその試験を回す`,
     };
   }
 }
@@ -286,7 +291,7 @@ export function newSurface(repo: string, oldSha: string, newSha: string, fork = 
   const before = surfaceAt(repo, oldSha);
   const after = surfaceAt(repo, newSha);
   const added = new Set(
-    git(repo, ["diff", "--name-only", "--find-renames", "--diff-filter=A", oldSha, newSha, "--", "plugins"])
+    git(repo, ["diff", "--name-only", "--find-renames", "--diff-filter=A", oldSha, newSha, "--", "plugins", "src"])
       .toString("utf8")
       .split("\n")
       .filter(Boolean),
@@ -298,6 +303,8 @@ export function newSurface(repo: string, oldSha: string, newSha: string, fork = 
   for (const kind of ["route", "env"] as const)
     for (const [key, file] of before[kind])
       if (!after[kind].has(key)) items.push({ kind: `${kind}-gone`, key, file, gate: null });
+  for (const file of added)
+    if (SOURCE_FILE.test(file) && !TEST_FILE.test(file)) items.push({ kind: "source", key: file, file, gate: null });
   const goneExports = [...before.export].filter(([name]) => !after.export.has(name));
   const leans = forkLeansOn(
     repo,
