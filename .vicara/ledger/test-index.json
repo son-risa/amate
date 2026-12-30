@@ -12,6 +12,12 @@
     "test/**/*.test.*",
     "test/run-availability.ts"
   ],
+  "_entrances": [
+    {
+      "call": "\\b(?:fetch|httpRequest)\\(",
+      "with": ["x-agent-capability", "\\bsigned\\w*Headers\\(", "[cC]ookie", "\\bsign\\("]
+    }
+  ],
   "_note": "Upstream tests, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the server skips the source signature on a request that carries no capability token or sign-in cookie, or signs people in without a provider (the local bypass), the tested part or the whole app behind the server is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Every upstream file tied to a promise is listed; the files left out are the ones ledger.ts counts as unsorted, and a file that fits no single requirement is among them. C and D are as req-tools' ledger.md defines them. A B, C or D row without requirements takes them from the promises tied to its file. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it. `own: true` beside a kind marks a test file written in this repository that may stand beside upstream's test on a promise from upstream.",
   "_no_entrance_test": {
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The group named later waits for a test: judged from what each one does, less is at stake.",
@@ -285,13 +291,15 @@
     "kind": "C"
   },
   "plugins/portal/test/apps-domain-host-cookie.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["an apps domain under the portal host keeps the session cookie on the portal host"]
   },
   "plugins/portal/test/apps-sibling-layout.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/portal/test/apps-subdomain-signin.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["the session cookie is scoped to the parent domain so app subdomains receive it"]
   },
   "plugins/portal/test/auth-flow-source.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -334,7 +342,11 @@
     "kind": "A"
   },
   "plugins/portal/test/local-auth-bypass.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "local auth bypass respects logout until explicit login",
+      "local auth bypass signs in loopback portal requests without OIDC"
+    ]
   },
   "plugins/portal/test/logout-routes.test.ts": {
     "requirements": ["REQ-273"],
@@ -359,7 +371,8 @@
     "kind": "C"
   },
   "plugins/portal/test/proxy-errors.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["a transient admin-probe failure is retried before denying access"]
   },
   "plugins/portal/test/router.test.ts": {
     "requirements": ["REQ-110", "REQ-139", "REQ-272", "REQ-273", "REQ-275", "REQ-276", "REQ-428"],
@@ -1431,7 +1444,12 @@
     "kind": "D"
   },
   "test/admin-browser.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "an admin's file download opens viewable files in a sandbox and hands everything else over as an opaque attachment",
+      "every admin page refuses a browser that is not signed in, and an unsigned grant changes nobody's role",
+      "every admin page refuses an impersonating admin, even when the target is an admin, and foreign-origin writes"
+    ]
   },
   "test/admin-developer-role.test.ts": {
     "kind": "B"
@@ -1440,7 +1458,11 @@
     "kind": "B"
   },
   "test/admin-external-users.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "expiry classifies an external as guest, and the signed broker check answers accordingly",
+      "invitation redemption requires source authentication before consuming a valid invitation"
+    ]
   },
   "test/admin-gate-encoded-path.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -1517,7 +1539,12 @@
     "kind": "B"
   },
   "test/agent-api-discovery.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "an admin's token carrying no person's authority is shown no admin plane — matching what the gate enforces",
+      "discovery for a regular user: base surface + whoami, no admin rows, no memory rows without claims",
+      "discovery for an org admin's turn with person authority includes the admin plane (current grant check)"
+    ]
   },
   "test/agent-api-parity.test.ts": {
     "kind": "D"
@@ -1529,7 +1556,8 @@
     "kind": "B"
   },
   "test/agent-conversations-route.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["deletes an own conversation and its subagents for good once the person signs off"]
   },
   "test/agent-files-route.test.ts": {
     "kind": "B"
@@ -1613,7 +1641,12 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/app-connector-lending.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "a guest in the room blocks a public-link change before it is stored",
+      "only the publisher can lend, with a signed-off card, per app and per connected-app host",
+      "public apps cannot borrow connectors"
+    ]
   },
   "test/app-credentials.test.ts": {
     "kind": "B"
@@ -1677,7 +1710,11 @@
     "kind": "A"
   },
   "test/auth-gate.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "egress-audit ingest requires source auth: unsigned is 401, signed lands — including under portal-identity enforcement",
+      "with a signing secret, unsigned surface plumbing calls answer 401 and a refused write changes nothing"
+    ]
   },
   "test/auto-pilot-bench.test.ts": {
     "kind": "C"
@@ -1754,14 +1791,22 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/browser-api-aliases.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "a person lists and revokes only their own standing approvals",
+      "the public front door hands every browser request to core in-process"
+    ]
   },
   "test/browser-model-account.test.ts": {
     "requirements": ["REQ-28", "REQ-119"],
     "kind": "A"
   },
   "test/browser-model.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "company browser inference counts against the AI budget and stops when the budget is spent",
+      "company browser inference without a gateway counts against the AI budget too"
+    ]
   },
   "test/browser-relay-moves.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -1783,7 +1828,8 @@
     "kind": "B"
   },
   "test/capability-secret-isolation.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["accepts a source-signed request under the previous source secret during rotation"]
   },
   "test/capability-token.test.ts": {
     "kind": "D"
@@ -1856,7 +1902,8 @@
     "kind": "B"
   },
   "test/connector-byo-route.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["an agent capability token can read the connector catalog; an unauthenticated request cannot"]
   },
   "test/connector-client-store.test.ts": {
     "kind": "B"
@@ -1995,7 +2042,8 @@
     "kind": "B"
   },
   "test/deploy-createdin-manage.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["someone who cannot manage an app cannot change who may embed it, and the app keeps its embed list"]
   },
   "test/deploy-drain.test.ts": {
     "kind": "B"
@@ -2417,7 +2465,8 @@
     "kind": "B"
   },
   "test/keychain.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["a credential's writer lease admits one holder until it is released or ends"]
   },
   "test/leader-lease.test.ts": {
     "kind": "B"
@@ -2569,7 +2618,11 @@
     "kind": "D"
   },
   "test/memory-registry-pg.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "an admin's agent can register and bind a brain but never carries its secret, moves its url, deletes an entry or reaches the brain before its secret is set",
+      "an agent reaches every registry route only where the registry may be shown"
+    ]
   },
   "test/memory-registry.test.ts": {
     "kind": "D"
@@ -2783,7 +2836,8 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/portal-identity-gate.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["run event streams require a verified actor and preserve run visibility"]
   },
   "test/portal-identity.test.ts": {
     "kind": "D"
@@ -2897,7 +2951,8 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/principal-links.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["only an org admin manages links, the agent never does, and a directory member stays canonical"]
   },
   "test/process-level-stores.test.ts": {
     "kind": "B"
@@ -3135,7 +3190,8 @@
     "kind": "B"
   },
   "test/sandbox-model.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["sandbox SDK calls reach the company gateway with the sandbox token as their API key"]
   },
   "test/sandbox-open-continuity.test.ts": {
     "kind": "D"
@@ -3264,7 +3320,8 @@
     "kind": "B"
   },
   "test/session-fork.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["side-chat reads bind the query principal to the authenticated portal identity"]
   },
   "test/session-goal-cancel.test.ts": {
     "kind": "B"
@@ -3338,7 +3395,8 @@
     "kind": "B"
   },
   "test/shared-chat-trigger-auth.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["shared-chat trigger access follows current membership while Slack-group owner access is unchanged"]
   },
   "test/shared-chat.test.ts": {
     "kind": "B"
@@ -3409,7 +3467,15 @@
     "kind": "B"
   },
   "test/skills-http.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "POST /v1/skills refuses to home a skill directly in an org or team scope (promotion path only)",
+      "a PERSONAL-scope token without the person's authority cannot edit or delete a skill homed in a private channel they belong to",
+      "a PERSONAL-scope token without the person's authority may still edit + delete its OWNER'S OWN personal skill",
+      "a shared-scope skill cannot be created/edited/deleted by a token without the person's authority",
+      "an ORG- or TEAM-homed skill is never inline-managed, even by its author (promotion/admin only)",
+      "the skills tool cannot save or edit where the skill API refuses"
+    ]
   },
   "test/skills-materialize.test.ts": {
     "kind": "D"
@@ -3813,7 +3879,11 @@
     "kind": "A"
   },
   "test/trusted-self-serve.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "a company's workspace is found for its members and for no one else",
+      "self-serve rejects forged, unrelated, expired and replayed assertions, and is off without a portal identity secret"
+    ]
   },
   "test/turn-bookkeeping-failures.test.ts": {
     "kind": "B"
@@ -3851,7 +3921,10 @@
     "kind": "A"
   },
   "test/ui-canvas.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "serves the signed-in browser its canvas, script at the current revision and pin, and nothing while impersonating"
+    ]
   },
   "test/ui-state-http.test.ts": {
     "kind": "B"
@@ -3914,10 +3987,18 @@
     "kind": "D"
   },
   "test/web-events.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["the live-update stream answers with the relay's SSE headers and only to a signed-in person"]
   },
   "test/web-me.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "/me carries the activity seeds set on the organization, and a rejected write names the entry",
+      "/me describes the signed-in person, the company and the web app's settings, in the relay's shape",
+      "an admin impersonating another admin gets no admin pages, since every admin route refuses impersonation",
+      "an impersonating admin sees the target's /me, marked as impersonated and without analytics or error reporting",
+      "loops and inbox permissions follow the person's inbox_loops flag"
+    ]
   },
   "test/web-person-audit.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -3932,7 +4013,8 @@
     "kind": "B"
   },
   "test/web-shell.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["share pages render the frozen snapshot from core for their audience only"]
   },
   "test/web-transcript-delivery.test.ts": {
     "kind": "B"
@@ -3975,7 +4057,8 @@
     "kind": "B"
   },
   "test/webhook-routes.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["signed webhook history enforces viewer permissions and links to an owner-readable worklog"]
   },
   "test/webhook-store.test.ts": {
     "kind": "B"

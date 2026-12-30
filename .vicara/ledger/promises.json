@@ -895,6 +895,14 @@
     "settings": []
   },
   "PRM-98": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/security/security-posture.ts": "41d59ff019ee8f1486cc23c545d960a978e8159fb736d2bff1b2d142fa442eb9" }
+      }
+    },
     "name": "A narrow scope's safety stance and approval rules can be strengthened but never weakened below the organization's floor",
     "ja": "狭い範囲の安全の構えと承認の決まりは、強めることはできても、組織の床より弱められない",
     "requirement": "REQ-66",
@@ -904,6 +912,16 @@
     "settings": ["S-573", "S-577"]
   },
   "PRM-99": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/security/security-posture.ts": "41d59ff019ee8f1486cc23c545d960a978e8159fb736d2bff1b2d142fa442eb9"
+        }
+      }
+    },
     "name": "Large tool results coming from outside are cut to a fixed length, and the tail is included in the cut",
     "ja": "外から来た大きな道具の結果は、決まった長さに区切られ、末尾まで区切りに入る",
     "requirement": "REQ-66",
@@ -931,6 +949,17 @@
     "settings": []
   },
   "PRM-102": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the files named here, byte for byte as upstream has them",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/cron/cron-store.ts": "a21dabe879f888f6bd341faac450544d4a995abadd00cfecdfc735f233f6b85b",
+          "src/cron/schedule.ts": "382e63dca93447a571d75ccf935c3a993ab2d02deb165b970dbcf2af44e8b7db"
+        }
+      }
+    },
     "name": "A recurring run does not run right after it is created and runs only once per interval. A one-time run never runs again once it has run",
     "ja": "繰り返しの実行は、作った直後には動かず、間隔ごとに 1 度だけ動く。1 回きりの実行は 1 度動いたら二度と動かない",
     "requirement": "REQ-68",
@@ -940,6 +969,14 @@
     "settings": []
   },
   "PRM-103": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/cron/cron-store.ts": "a21dabe879f888f6bd341faac450544d4a995abadd00cfecdfc735f233f6b85b" }
+      }
+    },
     "name": "A scheduled run that was stopped or put away does not run when its time comes. Writing the record of a run does not erase an operation that stopped it at the same time",
     "ja": "止めた・しまった定期実行は、時が来ても動かない。動いた記録の書き込みが、同時に止めた操作を消さない",
     "requirement": "REQ-68",
@@ -949,6 +986,14 @@
     "settings": []
   },
   "PRM-104": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/cron/cron-store.ts": "a21dabe879f888f6bd341faac450544d4a995abadd00cfecdfc735f233f6b85b" }
+      }
+    },
     "name": "Even when several workers compete for the same run, only one runs",
     "ja": "同じ回を複数の作業者が取り合っても、動くのは 1 つだけ",
     "requirement": "REQ-68",
@@ -958,6 +1003,14 @@
     "settings": []
   },
   "PRM-105": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/cron/schedule.ts": "382e63dca93447a571d75ccf935c3a993ab2d02deb165b970dbcf2af44e8b7db" }
+      }
+    },
     "name": "A calendar run fires at the time of the chosen locale and does not drift across a daylight saving switch",
     "ja": "暦の実行は決めた土地の時刻で動き、夏時間の切り替えでも時刻がずれない",
     "requirement": "REQ-69",
@@ -1030,6 +1083,14 @@
     "settings": []
   },
   "PRM-113": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/triggers/keychain-ask.ts": "9313965641c9b7f1160c2f8b872f4e00ebc259f7310c89e15d6aecba83e862bd" }
+      }
+    },
     "name": "A request past its deadline becomes expired at the moment it is read, and keeps being returned as a request to notify about until it is marked as notified; even if the patrol runs twice, the process that sends the notice is called only once",
     "ja": "期限の切れた頼みは読んだ時点で期限切れになり、知らせたと印を付けるまでは、知らせる頼みとして返され続け、見回りが 2 度動いても、知らせを出す処理は 1 度だけ呼ばれる",
     "requirement": "REQ-73",
@@ -1111,6 +1172,14 @@
     "settings": []
   },
   "PRM-122": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sessions/session-search.ts": "ab611c8ad6b016641185edd1623ec42675299f695d4b3f535e57ffa9c3304684" }
+      }
+    },
     "name": "Conversation search returns hits, including statements from before the person joined, to a person who is currently a participant, and returns nothing to a person who is not a participant or was removed. The app's search leaves tool results out of the hits and returns only that person's conversation hits, each with the title, the statement number, an excerpt containing the search term and the author, and returns nothing for an empty search term",
     "ja": "会話の検索は、いま参加している人には、その人が入る前の発言も含めて当たりを返し、参加していない人と外された人には何も返さず、app の検索は、道具の結果を当たりに入らず、その人の会話の当たりだけを、題名・発言の番号・検索語を含む抜き出し・書いた人を付けて返し、空の検索語には何も返さない",
     "requirement": "REQ-77",
@@ -1138,6 +1207,14 @@
     "settings": []
   },
   "PRM-125": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sessions/session-share.ts": "03359fb34bad9626559c74cca6b87825060b133e4085e4fee681ff0088d6c992" }
+      }
+    },
     "name": "A conversation share's copy carries only the text visible to the user and the replies that were delivered, plus the attachments the user added and the attachments whose delivery was confirmed; it does not carry the thinking in progress, the contents of tools, approval decisions or hidden statements",
     "ja": "共有の写しには、利用者に見える文と届けた返事、利用者が付けた添付と届けを確かめた添付だけが載り、考えの途中・道具の中身・承認の決め・隠した発言は載らない",
     "requirement": "REQ-42",
@@ -1147,6 +1224,14 @@
     "settings": ["S-576"]
   },
   "PRM-126": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/api/routes/session-sharing.ts": "f27ca99ea72fda1fa369a8a74e8a9cd65830c2ea96a5893517fd56aa63fb6481" }
+      }
+    },
     "name": "A copy for sharing a conversation can be made only when the person making it can currently view the conversation (404 for a person who cannot, 400 when the audience is other than internal and external). The copy does not carry the secret fields (SECRET, blobKey, createdBy, attachmentIds), returns attachments under numbers different from the original, stays as the statements were when it was made without adding later statements, and an internal copy refuses with 403 a request from a reader it does not recognize and a request from a person whose access was disabled, and gives 404 on the external route; an external copy can be read without a reader and gives 404 on the internal route; only attachments of deliveries confirmed as delivered go into the copy, a copy of a conversation pointing to an attachment with no original is refused with 409, even if the original attachment is deleted after copying the copy's attachment still returns as an attachment, and when the person who made the copy can no longer view the conversation, the external copy becomes 404",
     "ja": "会話の共有の写しは、写しを作る人がいまその会話を見られるときだけ作れ（見られない人には 404、audience が internal と external 以外なら 400）、写しは秘密の欄（SECRET・blobKey・createdBy・attachmentIds）を載せず、添付を元と違う番号で返し、作った時点の発言のまま後の発言を入れず、社内向けの写しは、読む人の分からない求めと無効にされた人の求めを 403 で断り、社外向けの道では 404 になり、社外向けの写しは読む人なしで読めて社内向けの道では 404 になり、配達の添付は届いたと確かめた配達のものだけが写しに入り、元の無い添付を指す会話の写しは 409 で断り、写した後に元の添付が消えても写しの添付は attachment として返り、写しを作った人が会話を見られなくなると社外向けの写しは 404 になる",
     "requirement": "REQ-78",
@@ -1156,6 +1241,17 @@
     "settings": []
   },
   "PRM-127": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the files named here, byte for byte as upstream has them",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/runs/postgres-run-signal-store.ts": "e6247f2f8f5f5668d7fc6f026c54c6b82cefbb1d9d1c7a6734ca746e645d39a2",
+          "src/runs/run-signal-store.ts": "d017e538f74d5922a41f6832f92c138de957982fd7d0185e41af9e3c7d5925d5"
+        }
+      }
+    },
     "name": "A user's stop is left, not erased, by the side that lost the assignment, is delivered as a stop signal to the side that took the assignment back, and is erased only when the round ends",
     "ja": "利用者の止めは、受け持ちを失った側が消さずに残し、受け持ちを取り直した側へ止めの合図として届き、回が終わるときにだけ消える",
     "requirement": "REQ-79",
@@ -1165,6 +1261,14 @@
     "settings": []
   },
   "PRM-128": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/runs/run-signal-store.ts": "d017e538f74d5922a41f6832f92c138de957982fd7d0185e41af9e3c7d5925d5" }
+      }
+    },
     "name": "Even if delivering the stop signal fails, the stop remains and is delivered again next time, and even if preparing an attachment fails, the stop signal is still delivered",
     "ja": "止めの合図を届けるのに失敗しても止めは残って次に届け直され、添付の用意に失敗しても止めの合図は届く",
     "requirement": "REQ-79",
@@ -1174,6 +1278,17 @@
     "settings": []
   },
   "PRM-129": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the files named here, byte for byte as upstream has them",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "db/schema.sql": "afe61e3c5e9ab837ddb20bfc84f87bb7a5d0a19dc4c7f44d3e468f88e00fa015",
+          "src/runs/postgres-run-store.ts": "2d10e3c924a95c938e6e30496c5308454348475c25a1ee723dd600daca7d0e18"
+        }
+      }
+    },
     "name": "Only one round can be taken at a time in one conversation, and a round sent later does not overtake a round sent earlier",
     "ja": "1 つの会話で同時に取れる回は 1 つだけで、後から送った回は先に送った回を追い越さない",
     "requirement": "REQ-80",
@@ -1183,6 +1298,10 @@
     "settings": []
   },
   "PRM-130": {
+    "no_entry": {
+      "en": "Internal mechanism: the assignment mark passes only between core's workers and the run store, and no request carries it",
+      "ja": "内部の仕組み。受け持ちの印は本体の働き手と回の置き場の間だけで渡り、外からの求めには入らない"
+    },
     "name": "A side whose assignment mark does not match can neither continue, finish nor give up a round, and a finished round or a continuing round is not taken back",
     "ja": "受け持ちの印が合わない側は、回を続けることも終えることも手放すこともできず、終わった回と続いている回は取り直されない",
     "requirement": "REQ-80",
@@ -1192,6 +1311,14 @@
     "settings": []
   },
   "PRM-131": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/runs/postgres-run-store.ts": "2d10e3c924a95c938e6e30496c5308454348475c25a1ee723dd600daca7d0e18" }
+      }
+    },
     "name": "Requests with the same deduplication number are gathered into one round, requests with different numbers become separate rounds, a withdrawn request sent again with the same number becomes a new round, and a refused request sent again with the same number is gathered into the original round",
     "ja": "重複を見分ける番号が同じ頼みは 1 つの回にまとまり、違う番号の頼みは別の回になり、取り下げた頼みは同じ番号で送り直すと新しい回になり、断られた（refused）頼みは同じ番号で送り直しても元の回にまとまる",
     "requirement": "REQ-81",
@@ -1255,6 +1382,14 @@
     "settings": []
   },
   "PRM-138": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/loops/output-store.ts": "385758e13d2c362125f13c1d6d41d374dff6c7944eb004418a63997c11e75508" }
+      }
+    },
     "name": "Only one side can send out one output, an output decision that a person made is not overturned, and the old side whose assignment was taken back cannot finish sending out",
     "ja": "1 つの出力を送り出せるのは 1 つの側だけで、人が決めた出力の決めは覆らず、受け持ちを取り直された古い側は送り出しを終えられない",
     "requirement": "REQ-83",
@@ -1264,6 +1399,14 @@
     "settings": []
   },
   "PRM-139": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/loops/runner.ts": "5d6c0913c94ebb7079d1252d83c7de5acadd4e5694d0915b58c5686be9edb95c" }
+      }
+    },
     "name": "A stopped loop takes in nothing and does not run, and a loop with continuing failures and a loop that sent out something not in the procedure can be stopped",
     "ja": "止めたループは何も取り込まず動かず、失敗が続くループと手順書に無い送り出しをしたループは止められる",
     "requirement": "REQ-84",
@@ -1273,6 +1416,17 @@
     "settings": []
   },
   "PRM-140": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the files named here, byte for byte as upstream has them",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/loops/runner.ts": "5d6c0913c94ebb7079d1252d83c7de5acadd4e5694d0915b58c5686be9edb95c",
+          "src/loops/ship-gate.ts": "e9188c4edf2ac1b1971f8973a5c1c463ed0c41cb427b082dcd53088f196f63e5"
+        }
+      }
+    },
     "name": "A loop does not send out anything not in the procedure, waits for a person's decision for a send-out in the procedure when there is no permission, and does not use another loop's permission",
     "ja": "ループは、手順書に無い送り出しをせず、手順書にある送り出しも許しが無ければ人の決めを待ち、別のループの許しを使わない",
     "requirement": "REQ-84",
@@ -1336,6 +1490,14 @@
     "settings": []
   },
   "PRM-147": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/memory/disclosure.ts": "b1e916ad38201f0f8ae9dddc93bfe989de10091cb1a73ce2403c3db3f2af19d6" }
+      }
+    },
     "name": "Personal memory is not shown in a shared room even when only the person is there, and copying it into a readable note does not widen who may be shown it",
     "ja": "個人の記憶は、本人しかいなくても共有の部屋には出さず、読めるノートへ写しても出してよい相手は広がらない",
     "requirement": "REQ-88",
@@ -1345,6 +1507,14 @@
     "settings": []
   },
   "PRM-148": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/memory/disclosure.ts": "b1e916ad38201f0f8ae9dddc93bfe989de10091cb1a73ce2403c3db3f2af19d6" }
+      }
+    },
     "name": "Whether memory may be shown is decided each time it is read, for each of the current participants one by one, a personal note is not made viewable to anyone but the person, and it is not shown when the participants are unknown, when checking fails, or when an outsider (a guest, a person of another company, a person who left) is mixed in",
     "ja": "記憶を出してよいかは、読むたびに今の参加者の一人ひとりについて決め、個人のノートは本人のほかには見てよいとせず、参加者が分からないときや、確かめるのに失敗したときや、外の人（ゲスト・ほかの会社の人・退職した人）が混じるときは出さない",
     "requirement": "REQ-88",
@@ -1354,6 +1524,14 @@
     "settings": ["S-576"]
   },
   "PRM-149": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/agent/agent-tools/recall.ts": "5fc4aeadfba177c2bf68a739d576c4a6b36ec1727c92b48294e79a04be9f6579" }
+      }
+    },
     "name": "The AI's memory tool reads by searching across only the permitted notes, writes only the notes decided by the conversation, and does not write in a read-only round or under the setting that does not write memory",
     "ja": "AI の記憶の道具は、読むのは許されたノートだけを横断して探し、書くのは会話で決まったノートだけで、読むだけの回と、記憶に書かない設定のときは書かない",
     "requirement": "REQ-89",
@@ -1372,6 +1550,14 @@
     "settings": []
   },
   "PRM-151": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/memory/facts.ts": "af93a003d4b10a5b73a3e4c578df1b7d0fb05f3faa5bf6c907bea89b298c5b27" }
+      }
+    },
     "name": "Writing a date or a source mark inside the sentence written to memory does not make it a real mark, and a source the AI stated does not remain as the memory's source",
     "ja": "記憶に書く文の中に日付や出所の印を書いても本物の印にはならず、AI が言った出所は記憶の出所として残らない",
     "requirement": "REQ-89",
@@ -1417,6 +1603,14 @@
     "settings": []
   },
   "PRM-156": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/search/backends.ts": "044cd3ac06e8e9213277e335b5b641531685fbcc5c08bf25b79be4019c89f618" }
+      }
+    },
     "name": "Search returns only what is visible to everyone searching together, does not widen the searchers' scope by a claim in the request, and even if searching one place to search (a file, Slack and so on) fails, the results from other places are returned",
     "ja": "検索は、一緒に探すすべての人に見えるものだけを返し、探す人の範囲を頼みの中の名乗りで広げず、1 つの探し先（ファイルや Slack など）で探すのに失敗しても、他の探し先の結果は返す",
     "requirement": "REQ-91",
@@ -1426,6 +1620,16 @@
     "settings": []
   },
   "PRM-157": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/connectors/background-exec-broker.ts": "333f8a9da65d781849b0171f02f2efb951a6f23dcafe4623679c6f2f19593b4b"
+        }
+      }
+    },
     "name": "A background process appears in the list only in the conversation of the owner who started it and its output can be read from that conversation; even if a process number is passed from a conversation of another owner, the output can be neither read nor stopped and it is refused as a nonexistent process, and writing to the number of a nonexistent process is refused",
     "ja": "裏で動く処理は、起こした持ち主の会話でだけ一覧に出て、その会話から出力を読め、別の持ち主の会話から処理の番号を渡しても、出力を読むことも止めることもできずに無い処理として断られ、無い処理の番号に書き込もうとしても断られる",
     "requirement": "REQ-92",
@@ -1435,6 +1639,14 @@
     "settings": []
   },
   "PRM-158": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/sandbox-resources.ts": "5cf9c2c2a11c178bbfdd7d060546afca7140ae9cc6ac5937566ec4c894d230f0" }
+      }
+    },
     "name": "For a computer alice made in personal:alice, accessing it, listing personal:alice, creating in personal:alice and setting personal:alice's default all reject bob with a permission error while admin can access it, and admin setting personal:bob's default to it rejects because the default must belong to this scope; in channel scope C1, alice creating directly rejects with a permission error, and on a turn where alice is the verified speaker there, creating as bob in C1 or as alice in personal:bob rejects with a permission error",
     "ja": "alice が personal:alice に作ったコンピューターについて、それへのアクセス、personal:alice の一覧、personal:alice での作成、personal:alice の既定の設定は、いずれも bob を権限エラーで断り、admin はアクセスできる。admin が personal:bob の既定をそれに設定しようとすると、既定はこの範囲のものでなければならないので断られる。チャンネルの範囲 C1 では、alice が直接作ると権限エラーで断られ、alice がそこで確かめ済みの話し手である回では、C1 で bob として作ることも personal:bob で alice として作ることも権限エラーで断られる",
     "requirement": "REQ-92",
@@ -1453,6 +1665,14 @@
     "settings": []
   },
   "PRM-160": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/exec-file-ops.ts": "74993ae39ddedf0ab37eb51a7faee13db41019e0bc6fa9d96e27dd8db26967ac" }
+      }
+    },
     "name": "When reading, writing, sending or publishing a workspace file, a name containing \"..\" that goes up a level is refused and stops before any file outside the workspace is read",
     "ja": "作業場のファイルを読む・書く・送る・公開するとき、上の階層へ上がる「..」を含む名前は断られ、作業場の外のファイルを読む前に止まる",
     "requirement": "REQ-93",
@@ -1462,6 +1682,14 @@
     "settings": []
   },
   "PRM-161": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/smolmachines-sandbox.ts": "ae80955901f5e1a87ef9d8a5da336a493313b3504567dd3f202049639dd74c57" }
+      }
+    },
     "name": "With the setting that narrows outbound traffic, the workspace is built to reach only the permitted destinations, the proxy settings the AI passes are not used, and a workspace that cannot be confirmed as narrowed and a workspace stopped before the traffic rules changed are not used as they are",
     "ja": "外への通信を絞る設定では、作業場は許した宛先にだけ通じるように作られ、AI が渡した中継（プロキシ）の設定は使われず、絞れていると確かめられない作業場と、通信の決まりが変わる前に止めてあった作業場は、そのまま使われない",
     "requirement": "REQ-93",
@@ -1471,6 +1699,14 @@
     "settings": ["S-196", "S-581"]
   },
   "PRM-162": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/exec-process-session.ts": "5a68eaa8156804b1a60b66498e3cf9063de6522fe856bf0fc8f04310c6d87d2a" }
+      }
+    },
     "name": "A key passed to a command does not remain in the workspace as a file, is hidden in the process list and the records, and the current round's environment variables are not added to the settings used when starting a background process",
     "ja": "命令に渡した鍵は、作業場の中にファイルとして残らず、処理の一覧と記録には伏せて出て、裏で動く処理を起こすときの設定には、今の回の環境変数を足さない",
     "requirement": "REQ-94",
@@ -1516,6 +1752,14 @@
     "settings": ["S-166", "S-167"]
   },
   "PRM-167": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/processes/process-reaper.ts": "3ff1c292d20cd1968688ca6904b77a061075658b2db956c736fc8a391e9e67cc" }
+      }
+    },
     "name": "A stop signal is sent to a process past its deadline, a hard stop if it does not respond, and a process that still does not end is not treated as stopped and is stopped again at the next patrol; the patrol is done by only one of the instances running at the same time",
     "ja": "期限の過ぎた処理には止める合図を送り、応えなければ強く止め、それでも終わらない処理は止めたことにせず次の見回りでまた止め、見回りは同時に動く台のうち 1 台だけがする",
     "requirement": "REQ-96",
@@ -1525,6 +1769,14 @@
     "settings": []
   },
   "PRM-168": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/sandbox-resources.ts": "5cf9c2c2a11c178bbfdd7d060546afca7140ae9cc6ac5937566ec4c894d230f0" }
+      }
+    },
     "name": "Retiring alice's computer while it is personal:alice's default rejects with a message about the default; once unset, retiring it while a command is running does not wait for the command, and the backend destroys it; afterwards running a command on it rejects as retired, and so do reading, reading as bytes, writing and writing as bytes its files, listing and removing its directories, tearing it down, starting, reading, writing to, signalling and listing its processes, exporting, staging in, staging out and importing its files, status and restart, while startProcess, readProcess, writeStdin, signalProcess, exportFiles, stageIn, stageOut and importFiles never reach the backend; setting it as personal:alice's default rejects as retired; a computer whose destroy failed stays retired, and setting it as the default also rejects as retired",
     "ja": "alice のコンピューターが personal:alice の既定であるとき、それを退役させると既定についてのメッセージつきで断られる。既定を外した後は、コマンドが実行中でもコマンドを待たずに退役させ、バックエンドがそれを破棄する。その後は、そこでのコマンド実行は退役済みとして断られ、そのファイルの読み取り・バイトとしての読み取り・書き込み・バイトとしての書き込み、ディレクトリの一覧と削除、後始末、プロセスの開始・読み取り・書き込み・シグナル送出・一覧、書き出し、持ち込み、持ち出し、取り込み、状態と再起動も同じく断られ、startProcess、readProcess、writeStdin、signalProcess、exportFiles、stageIn、stageOut、importFiles はバックエンドに届かない。personal:alice の既定にすることも退役済みとして断られる。破棄に失敗したコンピューターは退役のままで、それを既定にしようとしても退役済みとして断られる",
     "requirement": "REQ-96",
@@ -1570,6 +1822,14 @@
     "settings": ["S-125"]
   },
   "PRM-173": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/modal-sandbox.ts": "860219636e0844f563c5b7bd2c170af84e92c29cfea7e6fb7121f46d78a21fd6" }
+      }
+    },
     "name": "A recently used workspace and a workspace with a background process running are not stopped, and a backup of a workspace that no longer exists is kept",
     "ja": "最近使った作業場と、裏で処理が動いている作業場は止めず、もう無い作業場の写しは残す",
     "requirement": "REQ-98",
@@ -1579,6 +1839,14 @@
     "settings": []
   },
   "PRM-174": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/modal-sandbox.ts": "860219636e0844f563c5b7bd2c170af84e92c29cfea7e6fb7121f46d78a21fd6" }
+      }
+    },
     "name": "A workspace not in AMATE's records is stopped after a grace period from when it is found, and throwaway workspaces and workspaces of a separately running AMATE are not stopped",
     "ja": "AMATE の記録に無い作業場は、見つけてから猶予を置いて止められ、使い捨ての作業場と、別に動かしている AMATE の作業場は止めない",
     "requirement": "REQ-98",
@@ -1588,6 +1856,17 @@
     "settings": []
   },
   "PRM-175": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the files named here, byte for byte as upstream has them",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/sandbox/modal-sandbox.ts": "860219636e0844f563c5b7bd2c170af84e92c29cfea7e6fb7121f46d78a21fd6",
+          "src/sandbox/superserve-sandbox.ts": "ae28c4d7f6f622e65476d3ed46cfb0a9b867aa085637a5915ac1b5f8ff77f766"
+        }
+      }
+    },
     "name": "When deleting a workspace, the workspace's actual instance is found and deleted without waking the workspace, if the instance is already gone it just finishes, and if deleting fails it returns a failure and leaves a record so it can be deleted again next time",
     "ja": "作業場を消すときは、作業場を起こさずに作業場の実体を見つけて消し、実体がもう無ければそのまま済ませ、消し損ねたときは失敗を返して記録を残し、次にまた消せる",
     "requirement": "REQ-99",
@@ -1597,6 +1876,14 @@
     "settings": []
   },
   "PRM-176": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/modal-sandbox.ts": "860219636e0844f563c5b7bd2c170af84e92c29cfea7e6fb7121f46d78a21fd6" }
+      }
+    },
     "name": "Deleting one owner's workspace leaves another owner's workspace and its backup, the record of a workspace made without an owner does not change even if other workspaces are deleted twice in a row, and tidying old workspaces leaves the workspace rebuilt for the same owner",
     "ja": "1 つの持ち主の作業場を消しても、別の持ち主の作業場とその写しは残り、持ち主を付けずに作った作業場の記録は、ほかの作業場を 2 度続けて消しても変わらず、古い作業場を片づけても、同じ持ち主のために作り直した作業場は残る",
     "requirement": "REQ-99",
@@ -1606,6 +1893,14 @@
     "settings": []
   },
   "PRM-177": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/superserve-sandbox.ts": "ae28c4d7f6f622e65476d3ed46cfb0a9b867aa085637a5915ac1b5f8ff77f766" }
+      }
+    },
     "name": "Deleting an owner's workspace also finds and deletes the same owner's workspace made by another instance running at the same time, and on the next use it starts in a new workspace without continuing to use the earlier one",
     "ja": "持ち主の作業場を消すと、同時に動く別の台が作った同じ持ち主の作業場も見つけて消し、次に使うと前の作業場を使い続けずに新しい作業場で始まる",
     "requirement": "REQ-99",
@@ -1687,6 +1982,14 @@
     "settings": []
   },
   "PRM-186": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/surfaces/surface-tools.ts": "89e6ea5da63d98d7c2945f60daeedb1e249067855dce2cd9a8eae80006373530" }
+      }
+    },
     "name": "In a conversation that includes an outsider, the AI answers without reading the Slack posts AMATE has accumulated or the Slack history, and in any conversation the posts AMATE accumulated that the AI searches and returns are only the posts of the current conversation",
     "ja": "外の人が入った会話では、AI は AMATE が貯めた Slack の投稿も Slack の履歴も読まずに答え、どの会話でも、AMATE が貯めた投稿を AI が探して返るのは今の会話の投稿だけ",
     "requirement": "REQ-104",
@@ -1820,6 +2123,14 @@
     "settings": []
   },
   "PRM-199": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/identity/identity-service.ts": "4fd8a46d2a57d68bc2b166ee3b8742790b6c3348203f79d2f7951959cdde4aab" }
+      }
+    },
     "name": "A removed person is not treated as an insider, stays removed even if the email differs in upper and lower case, the removal remains even after AMATE is restarted and on other instances running at the same time, and a person an admin removed by hand stays removed even if they return to the Slack roster",
     "ja": "外した人は社内の人として扱われず、メールの大文字と小文字が違っても外れたままで、外したことは AMATE を起こし直しても、同時に動くほかの台でも残り、管理者が手で外した人は、Slack の名簿に戻っても外れたまま",
     "requirement": "REQ-111",
@@ -1919,6 +2230,14 @@
     "settings": ["S-592", "S-618", "S-623"]
   },
   "PRM-210": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/model/model-overlay-store.ts": "5e1eca6fe7e2dfc8b71883b856e06a7ccb43672935cd396d25acc53ae8a9353c" }
+      }
+    },
     "name": "After verification, a model whose key, setting, provider address or gateway key (a gateway is a mechanism that uses models from many providers through one entry) has changed, and a model whose verification mark does not match the current model (one copied from another model's verification mark, or one whose stored record is broken) cannot be used until verified again; when the model's key changes during verification or the model is deleted it does not count as verified, and if re-verification fails the earlier verification is also revoked",
     "ja": "確かめた後に、モデルの鍵・モデルの設定・提供元の宛先・窓口（ゲートウェイ: いくつもの提供元のモデルを 1 つの口から使う仕組み）の鍵が変わったモデルと、確かめた印が今のモデルと合わないモデル（ほかのモデルの確かめた印を写したもの・保存した記録が壊れたもの）は、確かめ直すまで使えず、確かめている間にモデルの鍵が変わったときとモデルを消したときは、確かめたことにならず、確かめ直して失敗すると、前に確かめたことも取り消される",
     "requirement": "REQ-116",
@@ -1937,6 +2256,14 @@
     "settings": ["S-592"]
   },
   "PRM-212": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/model/pi-models.ts": "7d6d377aeaac8f0ea4e980adc6f21212f6db50a3167a271ac065be8feec14af3" }
+      }
+    },
     "name": "A model with no model key is not counted as a usable model; from the gateway's catalog (the list of models the gateway offers), only models the gateway answers are usable, can use tools, and have correct size and price fields can be selected, and no model becomes selectable from a broken catalog or an oversized catalog",
     "ja": "モデルの鍵が無いモデルは使えるモデルに数えられず、窓口の目録（窓口が出すモデルの一覧）からは、窓口が使えると答え、道具を使えて大きさと値段の欄が正しいモデルだけが選べ、壊れた目録と大きすぎる目録からは、どのモデルも選べるようにならない",
     "requirement": "REQ-117",
@@ -2063,6 +2390,14 @@
     "settings": ["S-133"]
   },
   "PRM-226": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/deploy/embed-ancestors.ts": "e1e5a9a98c53ec1702ea5d228d131e37764e475faa1b960a4b70cc220a164034" }
+      }
+    },
     "name": "An app can be embedded in other sites only by https sites the owner names (up to 16); anything that allows embedding wider than naming, such as all sites, http sites, addresses with a path or a port number, and address-only IP addresses, is refused, nothing is published when refused, and in an app that does not allow embedding the sign-in mark for embedding is not used",
     "ja": "アプリをほかのサイトに埋め込めるのは、持ち主が名指した https のサイト（16 まで）だけで、すべてのサイト・http のサイト・道（パス）や口の番号（ポート）の付いたアドレス・番号だけのアドレス（IP アドレス）など、名指しより広く埋め込めるものは断られ、断られると何も公開されず、埋め込みを許していないアプリでは、埋め込み用のサインインの印は使われない",
     "requirement": "REQ-123",
@@ -2216,6 +2551,14 @@
     "settings": ["S-581"]
   },
   "PRM-243": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/admin/admin-service.ts": "6a774fcf5dce9c00a265b36cb6a125abd929abfa32c96eafdedb7fef9e54df94" }
+      }
+    },
     "name": "Only an organization's admin can add or remove admins, a request from a non-admin is refused, a request of another role such as a team admin, a request whose scope does not match and a request with no one named to become admin are also refused, the organization's last admin cannot be removed, and a person recorded twice because of differing upper and lower case is counted as one admin",
     "ja": "管理者を増やす・外す操作は組織の管理者だけができ、管理者でない人の求めは断られ、チームの管理者などのほかの役の求めと、範囲の合わない求めと、だれを管理者にするかが無い求めも断られ、組織の最後の管理者は外せず、1 人の名前が大文字と小文字の違いで 2 つ記録されていても、管理者 1 人と数える",
     "requirement": "REQ-130",
@@ -2343,6 +2686,14 @@
     "settings": []
   },
   "PRM-254": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/idempotency/idempotency-store.ts": "3d40de8abd7ac1d9c0eae626b23632e889878178d14c7918db81e7bfa6b6a3cf" }
+      }
+    },
     "name": "A job done once does not run when asked a second time under the same job name, a failed job is not recorded as done and can be done once more, the done record remains in the store and does not run a second time even if AMATE's core is restarted, and a record past the period decided for keeping done records does not stop a second run even before it is deleted, and after that it is deleted from the store too",
     "ja": "1 度だけする仕事は、同じ仕事の名前で 2 度目に頼まれると動かず、失敗した仕事は済んだと記録されずにもう 1 度でき、済んだ記録は保存先に残って、AMATE の本体を起こし直しても 2 度目を動かさず、済んだ記録を残すと決めた期間を過ぎた記録は、消す前でも 2 度目を止めず、その後は保存先からも消える",
     "requirement": "REQ-135",
@@ -2352,6 +2703,10 @@
     "settings": []
   },
   "PRM-255": {
+    "no_entry": {
+      "en": "Internal mechanism: which running instance holds the patrol's turn is settled between instances, and no entrance shows it",
+      "ja": "内部の仕組み。見回りの番をどの台が持つかは台どうしで決まり、どの入口にも出ない"
+    },
     "name": "The patrol's turn (a rotating right so that only one of the instances running at the same time patrols) is not passed, while one instance is patrolling, to another instance's patrol or to the same instance's second patrol, and that patrol is skipped; the turn is separate for each kind of patrol; even if a patrol fails the turn is released and the failure is conveyed; when the connection between the instance holding the turn and the DB is cut another instance can take the turn at once, the instance that held it is told it lost the turn, and that instance can take the turn again too",
     "ja": "見回りの番（同時に動く台のうち 1 台だけが見回りをするための、持ち回りの権利）は、1 台が見回りをしている間、ほかの台の見回りにも同じ台の 2 つ目の見回りにも渡らず、その見回りは飛ばされ、番は見回りの種類ごとに別にあり、見回りが失敗しても番は手放されて失敗は伝わり、番を持つ台と DB とのつながりが切れると、ほかの台がすぐに番を取れ、番を持っていた台には番を失ったと伝わり、その台もまた番を取れる",
     "requirement": "REQ-135",
@@ -2361,6 +2716,10 @@
     "settings": []
   },
   "PRM-256": {
+    "no_entry": {
+      "en": "Internal mechanism: the lock is taken and released between instances inside core, and no entrance names or shows it",
+      "ja": "内部の仕組み。錠は本体の台どうしが取って放す物で、どの入口からも名指せず、見えない"
+    },
     "name": "A lock for jobs that must not run at the same time (a rule that runs jobs of the same name one at a time across instances) does not overlap jobs of the same name and starts the next after one ends, runs jobs with different names at the same time, releases the lock even when a job fails, and when the lock cannot be taken within the decided wait it returns a failure naming which job's lock it was",
     "ja": "同時にしてはいけない仕事の錠（台をまたいで、同じ名前の仕事を 1 つずつ動かすための決まり）は、同じ名前の仕事を重ねずに、1 つが終わってから次を始め、名前の違う仕事は同時に動かし、仕事が失敗しても錠を外し、決めた待ち時間を過ぎても錠が取れないときは、どの仕事の錠かを名指した失敗を返す",
     "requirement": "REQ-135",
@@ -2424,6 +2783,14 @@
     "settings": ["S-128"]
   },
   "PRM-263": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "cli/src/secrets.ts": "ae7d25a6656d0d00c004904ccfcbe822604d61869fa87585c448018cffc5041d" }
+      }
+    },
     "name": "The function that checks whether the secret values AMATE's core settings require are in place names a value as missing when the value that encrypts external-service keys is short in production, when in the setting that publishes apps on AWS the published app's entrance secret is missing, is the placeholder (replace-me) or is short, and when an AI provider was decided but that provider's model key is missing or a placeholder; every secret value checked can be put in with the tool that puts in settings (the CLI: a tool used by typing commands)",
     "ja": "AMATE の本体の設定に、要る秘密の値がそろっているかを確かめる働きは、本番で外部サービスの鍵を暗号にする値が短いときと、AWS でアプリを公開する設定で、公開したアプリの入口の秘密の値が無いか、仮の値（replace-me）か、短いときと、AI の提供元を決めたのに、その提供元のモデルの鍵が無いか仮の値のときは、その値を足りないものとして名指し、確かめる秘密の値はどれも、設定を入れる道具（CLI: 命令を打って使う道具）で入れられる",
     "requirement": "REQ-138",
@@ -2511,6 +2878,14 @@
     "settings": ["S-593", "S-594"]
   },
   "PRM-271": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/feature-flags.ts": "45d2d9cfebec8ed8741b6adf4150c45002bfef20d3db1652f05d438c75421ca1" }
+      }
+    },
     "name": "A feature flag is off in a scope where it is not turned on, is on only in the channel or person scope it was turned on for, goes off when turned off, when turned on in the organization scope it is on in every scope, and even if the record of a retired flag remains in the store it does not appear in the list of settable flags",
     "ja": "機能の旗は、入れていない範囲では切れていて、入れたチャンネルか人の範囲だけで入り、切ると切れ、組織の範囲で入れると、どの範囲でも入り、廃止した旗の記録が保存先に残っていても、設定できる旗の一覧には出ない",
     "requirement": "REQ-151",
@@ -2610,6 +2985,14 @@
     "settings": ["S-592"]
   },
   "PRM-282": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/runs/worker.ts": "311d5b82e35f37a377f5a4e105aa5426746bae4137f6bee9f71521fcd4be8dcc" }
+      }
+    },
     "name": "When an instance of the core is stopped, the side holding rounds immediately tells running rounds to cancel (the round can be told apart from a user's stop), does not return a round to waiting until the round that responded to the cancel ends, during which other sides cannot take that round, and after it ends returns it to waiting without increasing the failure count; a round that does not respond to the cancel is also returned to waiting after a grace period, but until the old instance is gone no one can take that round, the old holder's mark can neither write to the conversation nor end the round, the next side continues and ends that round once as a second attempt, after returning it the old side can neither return the new side's holding, end the round nor make it a failure, and a round that is about to end waits for it to end before stopping",
     "ja": "本体の台を止めるとき、回を受け持つ側は、走っている回にすぐ取り消しを伝え（回は利用者の止めと見分けられる）、取り消しに応じた回が終わるまでは回を待ちに戻さず、その間ほかの側はその回を取れず、終わってから失敗の数を増やさずに待ちに戻し、取り消しに応じない回も猶予の後に待ちに戻すが、古い台が抜けるまではだれもその回を取れず、古い受け持ちの印では会話に書くことも回を終えることもできず、次の側がその回を 2 度目の試みとして 1 度だけ続けて終え、戻した後の古い側は、新しい側の受け持ちを戻すことも、回を終えることも失敗にすることもできず、終えかけている回は、終わるのを待ってから止まる",
     "requirement": "REQ-143",
@@ -2619,6 +3002,14 @@
     "settings": ["S-592"]
   },
   "PRM-283": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sessions/postgres-session-store.ts": "c3c186f1948c7ed0986f6ab4673a2d42984f364301da6d2f1622b8f36000c6c5" }
+      }
+    },
     "name": "A conversation with records is not discarded as an empty conversation, a conversation refused discarding stays as it is, a conversation with no records is discarded, a discarded conversation cannot be read, nothing can be written to a discarded conversation later, and not one row of a discarded conversation's records remains",
     "ja": "記録のある会話は空の会話として捨てられず、捨てるのを断られた会話はそのまま残り、記録の無い会話は捨てられ、捨てた会話は読めず、捨てた会話には後から書けず、捨てた会話の記録は 1 行も残らない",
     "requirement": "REQ-144",
@@ -2682,6 +3073,17 @@
     "settings": []
   },
   "PRM-297": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the files named here, byte for byte as upstream has them",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/monitors/monitor-broker.ts": "b792f6d2c2ef91ac589205f9287c75efd53e92c33d83293e1b6cc24e28a47b1c",
+          "src/monitors/monitor-store.ts": "a4458f7c85a4b7d766b34c908dfa99dcc9520608d4aacf273321dbac93940260"
+        }
+      }
+    },
     "name": "A watcher can be removed only by a request from the scope of the watcher's owner, another owner's watcher is not removed and remains, a stopped watcher is deleted after 7 days, the deadline, the last time it fired and the time it was made all serve as the start of the 7 days until deletion, and a watcher not stopped, a watcher within the 7 days and a watcher that started running again before deletion are not deleted",
     "ja": "見張りを外せるのは、その見張りの持ち主の範囲からの求めだけで、ほかの持ち主の見張りは外れずに残り、止めた見張りは、7 日を過ぎると消え、期限・最後に起きた時・作った時のどれもが、消えるまでの 7 日の起点になり、止めていない見張りと、7 日の内の見張りと、消す前にまた動かし始めた見張りは消えない",
     "requirement": "REQ-148",
@@ -2700,6 +3102,14 @@
     "settings": []
   },
   "PRM-303": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/api/routes/admin/memory.ts": "4a46d97fca28be9e943f818af77e64f48bbd499996425b1bd90900a6d5a30716" }
+      }
+    },
     "name": "The admin screen's requests to read and write memory notes are refused with 403 from a person who is not an admin, a refused write request writes nothing to memory, a read request with no scope is refused with 400, an admin can read, replace wholesale and empty memory, including that of scopes that are not their own such as channels, and after reading and writing the audit record has a read mark and a write mark",
     "ja": "管理画面で記憶のノートを読む・書く求めは、管理者でない人からは 403 で断られ、断られた書く求めは記憶に何も書かず、範囲の無い読む求めは 400 で断られ、管理者は、チャンネルなど自分のものでない範囲の記憶も読み、丸ごと置き換え、空にでき、読み書きの後、監査の記録に読んだ印と書いた印が在る",
     "requirement": "REQ-130",
@@ -2983,6 +3393,14 @@
     "settings": []
   },
   "PRM-342": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/skills/skill-sync-engine.ts": "07d01dd2fc13187cb44bd3d955fd03bdaffc6a6ec2b2ba75e79364fef66ac135" }
+      }
+    },
     "name": "A pack that follows its source version is re-imported only when the source version advances; a pack with its version pinned is not re-imported even if the source version advances but is marked as having a newer version, and the mark is removed when the source's head is the same as the pinned version",
     "ja": "元の版を追いかけるパックは、元の版が進んだときだけ取り込み直し、版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す",
     "requirement": "REQ-47",
@@ -3105,6 +3523,14 @@
     "settings": []
   },
   "PRM-355": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/wake/wake-envelope.ts": "e28feca07feb6d16b0ad656d363c9c6adedf9ad644f92b32b26707654dc972b3" }
+      }
+    },
     "name": "The output when a watcher wakes does not break out of its enclosure to become an instruction",
     "ja": "見張りが起こすときの出力は、囲いを破って指示にならない",
     "requirement": "REQ-44",
@@ -3178,6 +3604,14 @@
     "settings": ["S-136"]
   },
   "PRM-363": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/surfaces/approval-store.ts": "9bae9d556b41cada4691f84ea70f0ab9d853998bbcb4574859fcdfd811b7f539" }
+      }
+    },
     "name": "Even if putting a command's approval request into the queue of notices to the person fails, the request remains and the patrol puts it in again, and even if the patrol repeats, the queue holds one row",
     "ja": "命令の承認の頼みは、本人向けの知らせの列に積むのに失敗しても頼みは残って見回りが積み直し、見回りを繰り返しても列の行は 1 つのまま",
     "requirement": "REQ-42",
@@ -4200,6 +4634,14 @@
     "settings": []
   },
   "PRM-496": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/api/routes/context-policy.ts": "b17ea0864a727d6063fadcf1ab9b5d63aa6c95f90a4ca815f56c61f0a8101e7c" }
+      }
+    },
     "name": "The handler of PUT /v1/contexts/policy answers 403 to mallory, who is in no context, writing the policy of channel:C2, and keeps the standing order watch for deploy failures that alice stored there",
     "ja": "PUT /v1/contexts/policy の処理は、どの文脈にもいない mallory が channel:C2 の方針を書くことには 403 を返し、alice がそこに保存した、デプロイの失敗を見張るという常設の指示を保つ",
     "requirement": "REQ-249",
@@ -4767,6 +5209,14 @@
     "settings": []
   },
   "PRM-559": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/managed-agents-sandbox.ts": "04e62f8abe2aadd7f80f76f861d89c8368cf6b135edacd81e467c7cc071f57eb" }
+      }
+    },
     "name": "On the DigitalOcean managed agents sandbox with a fake client, restartComputer after a teardown rolls the same session back to the checkpoint the teardown stored once, without resuming or disconnecting the old guest, and stores a new sandbox id as running; without a checkpoint it rejects with no checkpoint to restore and calls no rollback",
     "ja": "偽のクライアントを使う DigitalOcean の管理された agents の sandbox で、破棄の後の restartComputer は、同じセッションを破棄が保存したチェックポイントに 1 度だけ巻き戻し、古いゲストを再開も切断もせず、新しい sandbox id を running として保存する。チェックポイントがないときは、戻すチェックポイントがないとして拒み、巻き戻しを呼ばない",
     "requirement": "REQ-43",
@@ -4794,6 +5244,14 @@
     "settings": []
   },
   "PRM-562": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/deploy/aws-deploy-provider.ts": "5ec53261ef737a4bd79b1923e2bf157ef29bc0321c5fb8fe75f6b67bcc20b1ea" }
+      }
+    },
     "name": "On the AWS deploy provider with a fake API, rotationDue answers false for a body just applied and true once that body is suspended and was created 7 hours and 1 minute ago; the next apply runs the replacement before terminating the old body, after which rotationDue answers false; and park leaves the machine of a deployment with alwaysOn true RUNNING and suspends the machine of the same deployment with no alwaysOn",
     "ja": "偽の API を使う AWS の配備提供元で、rotationDue は、適用したばかりの本体には false を、その本体が suspend され 7 時間 1 分前に作られたときは true を返す。次の apply は古い本体を終了する前に置き換えを走らせ、その後 rotationDue は false を返し、park は alwaysOn true の配備の機械を RUNNING のままにして、alwaysOn のない同じ配備の機械を suspend する",
     "requirement": "REQ-26",
@@ -4812,6 +5270,16 @@
     "settings": ["S-483"]
   },
   "PRM-564": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/connectors/background-exec-broker.ts": "333f8a9da65d781849b0171f02f2efb951a6f23dcafe4623679c6f2f19593b4b"
+        }
+      }
+    },
     "name": "A background broker for personal:B refuses to poll a job that personal:A's broker started on the same registry, with no such background job, while personal:A's broker polls it",
     "ja": "personal:B のバックグラウンドのブローカーは、personal:A のブローカーが同じ registry で起こしたジョブを、そのようなバックグラウンドジョブはないとして polling を断り、personal:A のブローカーはそれを poll する",
     "requirement": "REQ-92",
@@ -4821,6 +5289,16 @@
     "settings": []
   },
   "PRM-565": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/connectors/background-exec-broker.ts": "333f8a9da65d781849b0171f02f2efb951a6f23dcafe4623679c6f2f19593b4b"
+        }
+      }
+    },
     "name": "A background broker for personal:B refuses to stop a job that personal:A's broker started on the same registry, with no such background job",
     "ja": "personal:B のバックグラウンドのブローカーは、personal:A のブローカーが同じ registry で起こしたジョブを、そのようなバックグラウンドジョブはないとして止めることを断る",
     "requirement": "REQ-92",
@@ -5082,6 +5560,14 @@
     "settings": []
   },
   "PRM-594": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/api/routes/admin/model-registry.ts": "0d39ca9b3594b6cd0069bae3a5bcd6a6e155ec50d2262a10f9e6ed016c84f3b2" }
+      }
+    },
     "name": "POST /v1/admin/model-registry/claude-opus-4-6/enable with provider anthropic and verify true answers 403 to x-admin-actor bob@default-org, who is not an org admin",
     "ja": "提供元 anthropic と verify true の POST /v1/admin/model-registry/claude-opus-4-6/enable は、組織の管理者でない x-admin-actor bob@default-org に 403 を返す",
     "requirement": "REQ-130",
@@ -5109,6 +5595,14 @@
     "settings": []
   },
   "PRM-597": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/sandbox-resources.ts": "5cf9c2c2a11c178bbfdd7d060546afca7140ae9cc6ac5937566ec4c894d230f0" }
+      }
+    },
     "name": "resources.status on a job computer alice made in personal:alice rejects, for alice and for admin, as belonging to a background job that uses private credentials",
     "ja": "alice が personal:alice に作ったジョブのコンピューターへの resources.status は、alice に対しても admin に対しても、非公開の認証情報を使うバックグラウンドジョブのものとして拒む",
     "requirement": "REQ-92",
@@ -5118,6 +5612,14 @@
     "settings": []
   },
   "PRM-598": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/sandbox-resources.ts": "5cf9c2c2a11c178bbfdd7d060546afca7140ae9cc6ac5937566ec4c894d230f0" }
+      }
+    },
     "name": "Retiring alice's computer in personal:alice as mallory rejects with a permission error, and retiring a job computer alice made rejects, for alice and for admin, as belonging to a background job that uses private credentials",
     "ja": "mallory が personal:alice の alice のコンピューターを退役させようとすると権限エラーで拒まれ、alice が作ったジョブのコンピューターの退役は、alice に対しても admin に対しても、非公開の認証情報を使うバックグラウンドジョブのものとして拒まれる",
     "requirement": "REQ-92",
@@ -5199,6 +5701,14 @@
     "settings": []
   },
   "PRM-607": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/agent/agent-tools/turn.ts": "abaac04529b6c88f6b0502670749d68fb566d77e176e5b3ee4a0e4f110adf40e" }
+      }
+    },
     "name": "finish_silently on a poll fire returns terminate and records the silent request, and on a turn that is not a poll fire, with tools built without surface tools, returns a no-op text without terminate and leaves the silent request unset",
     "ja": "poll の起動での finish_silently は terminate を返して無言の求めを記録し、surface の道具なしで作られた道具での、poll の起動でない回では、terminate なしで何もしない文を返し、無言の求めを未設定のままにする",
     "requirement": "REQ-271",
@@ -7145,6 +7655,14 @@
     "settings": ["S-433"]
   },
   "PRM-1058": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/deploy/fly-deploy-provider.ts": "847931dea0e5e346be489eb225d037fd356c9c457977bd6020f6f2334658ae82" }
+      }
+    },
     "name": "The Fly deploy provider rejects apply and destroy with /FLY_DEPLOY_API_TOKEN not set \\(DEPLOY_PROVIDER=fly\\)/, /FLY_DEPLOY_APP_PREFIX not set \\(DEPLOY_PROVIDER=fly\\)/, /FLY_DEPLOY_BASE_IMAGE not set \\(DEPLOY_PROVIDER=fly\\)/ or /FLY_ORG not set \\(DEPLOY_PROVIDER=fly\\)/ when token, appPrefix, baseImage or org is \"\", rejects apply with /FLY_DEPLOY_APP_PREFIX must be a lowercase DNS label no longer than 26 characters/ when appPrefix is \"Bad_Prefix\" or 27 \"a\" characters, and makes no fetch call in any of these cases.",
     "ja": "Fly の公開の係は、token、appPrefix、baseImage、org のどれかが \"\" のとき、apply と destroy をそれぞれ /FLY_DEPLOY_API_TOKEN not set \\(DEPLOY_PROVIDER=fly\\)/、/FLY_DEPLOY_APP_PREFIX not set \\(DEPLOY_PROVIDER=fly\\)/、/FLY_DEPLOY_BASE_IMAGE not set \\(DEPLOY_PROVIDER=fly\\)/、/FLY_ORG not set \\(DEPLOY_PROVIDER=fly\\)/ で断る。appPrefix が \"Bad_Prefix\" か \"a\" を 27 個並べた文字列のとき、apply を /FLY_DEPLOY_APP_PREFIX must be a lowercase DNS label no longer than 26 characters/ で断る。どの場合も fetch を 1 度も呼ばない。",
     "requirement": "REQ-22",
@@ -7163,6 +7681,14 @@
     "settings": ["S-310", "S-313"]
   },
   "PRM-1060": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/memory/memorable/config.ts": "1bf02d02d96e6d3d6b995655e211fc6ec48a85a7639377b57088787a9dbaa242" }
+      }
+    },
     "name": "parseMemoryProviderConfig, given a memorable provider with passEnv [\"MEMORABLE_STORE_KEY\"] and the environment { DATABASE_URL: \"postgres://qm\", PATH: \"/usr/bin\", ANTHROPIC_API_KEY: \"sk-never\", MEMORABLE_API_KEY: \"mk\", MEMORABLE_STORE_KEY: \"aa\" }, returns provider.env equal to { PATH: \"/usr/bin\", MEMORABLE_API_KEY: \"mk\", MEMORABLE_STORE_KEY: \"aa\", MEMORABLE_BACKEND: \"qm\", MEMORABLE_DB_URL: \"postgres://qm\" } and redactValues.ANTHROPIC_API_KEY equal to \"sk-never\".",
     "ja": "parseMemoryProviderConfig は、passEnv が [\"MEMORABLE_STORE_KEY\"] の memorable の提供元と、env { DATABASE_URL: \"postgres://qm\", PATH: \"/usr/bin\", ANTHROPIC_API_KEY: \"sk-never\", MEMORABLE_API_KEY: \"mk\", MEMORABLE_STORE_KEY: \"aa\" } を受けると、provider.env を { PATH: \"/usr/bin\", MEMORABLE_API_KEY: \"mk\", MEMORABLE_STORE_KEY: \"aa\", MEMORABLE_BACKEND: \"qm\", MEMORABLE_DB_URL: \"postgres://qm\" } にし、redactValues.ANTHROPIC_API_KEY を \"sk-never\" にする。",
     "requirement": "REQ-48",
@@ -7181,6 +7707,18 @@
     "settings": ["S-170"]
   },
   "PRM-1063": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the files named here, byte for byte as upstream has them",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/memory/memorable/config.ts": "1bf02d02d96e6d3d6b995655e211fc6ec48a85a7639377b57088787a9dbaa242",
+          "src/memory/provider-config.ts": "0579df07cb71e7850811204ec49a500701aa19831de4de1a9371c01d55f81a16",
+          "src/memory/registry.ts": "a3b31147b9f196de21786458098de6a31367e13f0d1aeee1f75b55d681e9e318"
+        }
+      }
+    },
     "name": "parseMemoryProviderConfig throws: /unknown memory provider/ for a route to provider \"missing\"; /HTTPS or a recognized private HTTP host/ when the MCP provider's url is \"http://example.com:48081\" and the env holds no PRIVATE_NETWORK_ALLOWED_ORIGINS; /does not support capture \"explicit\"/ for capture \"explicit\" on a memorable route; /passEnv/ for a provider of type \"memorable\" with passEnv [\"lower\"]; /bin/ for a provider of type \"memorable\" with bin []. putBrain refuses id \"gbrain\", which is in overlayIds, with 409 and /MEMORY_PROVIDER_CONFIG/. resolveMemoryRegistry turns a stored record whose only binding is \"p1\" to brain \"acme-personal\", which is in overlayIds, into routes [] and disabled [[\"p1\", \"id_taken\"]].",
     "ja": "parseMemoryProviderConfig は、提供元 \"missing\" への route を /unknown memory provider/、env が PRIVATE_NETWORK_ALLOWED_ORIGINS を持たないとき、MCP の提供元の url が \"http://example.com:48081\" のものを /HTTPS or a recognized private HTTP host/、memorable の route の capture \"explicit\" を /does not support capture \"explicit\"/、型 \"memorable\" の提供元の passEnv [\"lower\"] を /passEnv/、型 \"memorable\" の提供元の bin [] を /bin/ で投げる。putBrain は overlayIds に在る id \"gbrain\" を 409 と /MEMORY_PROVIDER_CONFIG/ で断る。resolveMemoryRegistry は、overlayIds に在る brain \"acme-personal\" への結び \"p1\" だけを持つ保存済みの記録を、routes [] と disabled [[\"p1\", \"id_taken\"]] にする。",
     "requirement": "REQ-138",
@@ -7190,6 +7728,14 @@
     "settings": ["S-223"]
   },
   "PRM-1064": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/tenant-sandbox-shape.ts": "03d8a4a52573356392b20a2e1e2c94ad8c9c3d02918c9dacc8fe9d15f58c44fb" }
+      }
+    },
     "name": "tenantModalClient, built on the base shape { appName: \"qm-shared\", environment: \"shared\" }, looks up name \"x\" with the shape { appName: \"qm-moved\", environment: \"qm-moved\" } under a tenant whose settings hold modalAppName \"qm-moved\" and modalEnvironment \"qm-moved\", and looks up name \"y\" with the base shape under a tenant without those settings. When a Modal sandbox built on that client runs \"sleep 5\" under the first tenant and the run's signal is aborted from a context with no bound tenant (withoutTenant), a command that includes \"kill -KILL\" is sent under appName \"qm-moved\".",
     "ja": "配備の形 { appName: \"qm-shared\", environment: \"shared\" } の上に作った tenantModalClient は、設定に modalAppName \"qm-moved\" と modalEnvironment \"qm-moved\" を持つ組織では名 \"x\" を形 { appName: \"qm-moved\", environment: \"qm-moved\" } で引き、その設定を持たない組織では名 \"y\" を配備の形で引く。その client で作った Modal の sandbox が、前者の組織で \"sleep 5\" を走らせ、組織に結んでいない文脈（withoutTenant）からその走行の signal を abort すると、\"kill -KILL\" を含むコマンドが appName \"qm-moved\" で送られる。",
     "requirement": "REQ-92",
@@ -7208,6 +7754,14 @@
     "settings": ["S-667"]
   },
   "PRM-1067": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the file named here, byte for byte as upstream has it",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": { "src/sandbox/tenant-sandbox-shape.ts": "03d8a4a52573356392b20a2e1e2c94ad8c9c3d02918c9dacc8fe9d15f58c44fb" }
+      }
+    },
     "name": "tenantSpritesShape, tenantModalNamePrefix and tenantSuperserveSandbox behave as follows: Sprites, on a deployment sandbox with token FAKE_SPRITES_TOKEN and namePrefix \"qmt\": the tenant whose settings hold spritesToken \"moved-company-sprites-token\" and spritesNamePrefix \"qm-moved-sandbox\" gets sprite id sandboxScopeName(\"qm-moved-sandbox\", scope), reached with \"moved-company-sprites-token\". The tenant b, whose settings hold neither, gets sandboxScopeName(tenantNamePrefix(\"qmt\", b), scope), reached with FAKE_SPRITES_TOKEN. Superserve, deployment key \"deploy-key\" and deployment namePrefix \"qm\": runs use \"moved-key\" for the tenant whose settings hold superserveApiKey \"moved-key\" and \"deploy-key\" for the tenant without one. While neither tenant's settings hold superserveNamePrefix, the name prefix is tenantNamePrefix(\"qm\", tenant) for both. Once the tenant holding \"moved-key\" also sets superserveNamePrefix \"qm-moved\", its name prefix is \"qm-moved\". Superserve, deployment without a key: a tenant without a key is refused with /superserve has no API key for this tenant/. Unbound work, once tenancy has booted and the boot tenant resolves to undefined: tenantSpritesShape, tenantModalNamePrefix and sandbox.run on a handle not obtained from provision are all refused with /needs a bound tenant/.",
     "ja": "tenantSpritesShape・tenantModalNamePrefix・tenantSuperserveSandbox は次のように振る舞う。 Sprites で配備の sandbox が token FAKE_SPRITES_TOKEN・namePrefix \"qmt\" のとき: 設定に spritesToken \"moved-company-sprites-token\" と spritesNamePrefix \"qm-moved-sandbox\" を持つ組織の sprite の id は sandboxScopeName(\"qm-moved-sandbox\", scope) で、\"moved-company-sprites-token\" で届く。そのどちらも持たない組織 b の id は sandboxScopeName(tenantNamePrefix(\"qmt\", b), scope) で、FAKE_SPRITES_TOKEN で届く。 Superserve で配備の鍵が \"deploy-key\"・配備の namePrefix が \"qm\": 設定に superserveApiKey \"moved-key\" を持つ組織は \"moved-key\" で、持たない組織は \"deploy-key\" で走る。どちらの組織も設定に superserveNamePrefix を持たないうちは、名の頭はどちらも tenantNamePrefix(\"qm\", 組織) になる。\"moved-key\" を持つ組織が superserveNamePrefix \"qm-moved\" も設定すると、その組織の名の頭は \"qm-moved\" になる。 Superserve で配備に鍵が無い: 鍵を持たない組織は /superserve has no API key for this tenant/ で断られる。 組織に結んでいない作業（tenancy の起動が済み、起動の組織が undefined のとき）: tenantSpritesShape・tenantModalNamePrefix・provision で得ていない handle への sandbox.run はどれも /needs a bound tenant/ で断られる。",
     "requirement": "REQ-92",
@@ -7235,6 +7789,10 @@
     "settings": []
   },
   "PRM-1102": {
+    "no_entry": {
+      "en": "Internal mechanism: table definitions and row policies are read in the database itself, and no entrance shows them",
+      "ja": "内部の仕組み。表の形と行の決まりはデータベースの中で読む物で、どの入口にも出ない"
+    },
     "name": "On the migrated test database, the owner's query over the tables of current_schema() with relkind 'r' or 'p' finds sessions, items, runs, crons, budget_spend, file_uploads, app_page_views and superserve_config_epochs. Among the tables outside the test's untenanted list (qm_schema_migrations, tenants, qm_settings, source_auth_replay, instance_heartbeats, auth_broker_sessions, deployment_layer, render_sandbox_bases, superserve_config_epochs, fly_peer_claims, fly_deploy_ports, app_hosts, tenant_external_orgs), none lacks any of: a NOT NULL tenant_id column, row-level security enabled, a policy named tenant_isolation, and tenant_id as the first column of every unique index. Among the tables on that list other than tenants, none has a NOT NULL tenant_id column. The tenants table has row-level security enabled and a tenant_isolation policy. createPostgresMap \"tenant_probe\", opened on the app pool, which connects with the owner's login under the role qm_app that owns no tables, with tenantA and tenantB registered in tenants and the table tenant_probe created by the owner with row-level security and the tenant_isolation policy, after tenantA puts \"same-id\" { who: \"a\" } and \"only-a\" { who: \"a\" } and tenantB puts \"same-id\" { who: \"b\" }, returns { who: \"a\" } for \"same-id\" under tenantA and { who: \"b\" } under tenantB, null for \"only-a\" under tenantB, and still { who: \"a\" } under tenantA after tenantB deletes \"same-id\".",
     "ja": "移行を済ませた試験の DB で、持ち主が current_schema() の relkind 'r' または 'p' の表を問い合わせると、sessions、items、runs、crons、budget_spend、file_uploads、app_page_views、superserve_config_epochs が見つかる。試験の組織なしの一覧（qm_schema_migrations、tenants、qm_settings、source_auth_replay、instance_heartbeats、auth_broker_sessions、deployment_layer、render_sandbox_bases、superserve_config_epochs、fly_peer_claims、fly_deploy_ports、app_hosts、tenant_external_orgs）の外の表は、どれも NOT NULL の tenant_id 列・有効な行単位の守り（RLS）・名 tenant_isolation の policy・すべての一意の索引の先頭の列が tenant_id、のどれも欠けていない。一覧の表のうち tenants 以外は、どれも NOT NULL の tenant_id 列を持たない。tenants の表は RLS が有効で、tenant_isolation の policy を持つ。持ち主が表 tenant_probe を行単位の守り（RLS）と tenant_isolation の policy つきで作り、tenants に tenantA と tenantB を登録した上で、持ち主の login に表を持たない役 qm_app を置いて入る app の pool で開いた createPostgresMap（\"tenant_probe\"）は、tenantA が \"same-id\" に { who: \"a\" }、\"only-a\" に { who: \"a\" } を、tenantB が \"same-id\" に { who: \"b\" } を put した後、\"same-id\" を tenantA では { who: \"a\" }、tenantB では { who: \"b\" } で返し、tenantA だけが書いた \"only-a\" には tenantB で null を返す。tenantB が \"same-id\" を消した後も、tenantA には { who: \"a\" } を返す。",
     "requirement": "REQ-140",
@@ -9010,6 +9568,17 @@
     "settings": []
   },
   "PRM-1358": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the files named here, byte for byte as upstream has them",
+      "ja": "上流の動きのまま。この約束が言うコードはここに挙げた file で、上流の版と 1 文字も違わない",
+      "upstream": {
+        "commit": "fb30863696c98c513a78d6a3b70cb5151cb6fddc",
+        "files": {
+          "src/connectors/gmail-push.ts": "9d41c2c1e3b8aedfe45f8edc583702179d3dd2e8179a134c2f7177bb8d23a8bb",
+          "src/util/decimal-id.ts": "6df35a1c316420e08cabbb3fd94b0d4caf1622b16632d48f5a9b1a66e72e19a1"
+        }
+      }
+    },
     "name": "A Gmail notice's history id is kept digit for digit: 9007199254740993 stays `9007199254740993` and the string `00123` stays `00123`. A value that is not a plain run of digits, such as `1e3`, `-1`, `0x10` or an empty string, is rejected.",
     "ja": "Gmail の知らせの履歴の番号は、桁をそのまま保つ。9007199254740993 は `9007199254740993` のまま、文字列 `00123` は `00123` のままになる。`1e3`、`-1`、`0x10`、空の文字列のように、数字だけの並びでない値は断る。",
     "requirement": "REQ-427",
@@ -11688,6 +12257,10 @@
     "settings": []
   },
   "PRM-1648": {
+    "no_entry": {
+      "en": "Internal mechanism: a record past the limit already counts as absent before it is removed, so clearing it changes no answer",
+      "ja": "内部の仕組み。期限を過ぎた記録は、消す前から無い物として扱われるので、片づけても返る答えは変わらない"
+    },
     "name": "When core clears old rows one organization at a time, as it does for its records of requests already handled, it goes once through each organization it serves that has rows and removes that organization's rows older than the limit. The newer rows stay",
     "ja": "済んだ要求の記録のように、古い行を組織ごとに片づけるとき、本体は、受け持っている組織のうち行のある組織を 1 回ずつ回り、その組織の、期限より古い行を消す。新しい行は残る",
     "requirement": "REQ-51",
@@ -11697,6 +12270,10 @@
     "settings": []
   },
   "PRM-1649": {
+    "no_entry": {
+      "en": "Internal mechanism: the number and order of reads in this loading step appear in no answer",
+      "ja": "内部の仕組み。この読み込みの段で何回どの順に読むかは、どの答えにも出ない"
+    },
     "name": "The step that loads the rows core picked up together reads once for each organization and hands them on in the order they were picked up, each with its organization. A row that no longer exists is left out",
     "ja": "本体が拾った行をまとめて読み込む段は、読むのは組織ごとに 1 回で、拾った順に、それぞれの組織を付けて次へ渡す。もう無い行は省く",
     "requirement": "REQ-51",
@@ -11724,6 +12301,10 @@
     "settings": []
   },
   "PRM-1652": {
+    "no_entry": {
+      "en": "Internal mechanism: the pass is an object inside the core process, and no request can carry one",
+      "ja": "内部の仕組み。通行証は本体のプロセスの中の物で、外からの求めには載せられない"
+    },
     "name": "The pass that names an organization for the database is made only by tying work to that organization, and that work gets the same pass when it asks for its own. A pass made in another way is refused, and work tied to no organization has none",
     "ja": "データベースに組織を伝える通行証は、仕事をその組織に結ぶときにだけ作られ、その仕事が自分の通行証を尋ねると同じ物が返る。別のやり方で作った通行証は断り、どの組織にも結ばれていない仕事には通行証が無い",
     "requirement": "REQ-51",
@@ -11733,6 +12314,10 @@
     "settings": []
   },
   "PRM-1653": {
+    "no_entry": {
+      "en": "Internal mechanism: only core's own code sends a query with a pass, and no request chooses the pass",
+      "ja": "内部の仕組み。通行証を付けた問い合わせを送るのは本体のコードだけで、外からの求めは通行証を選べない"
+    },
     "name": "A database query sent with a pass runs for the organization of the pass, both from work tied to none and from work tied to that same one. Through a database login that the row rules hold back, it sees only that organization in the table of organizations. From work tied to another organization the query is refused",
     "ja": "通行証を付けたデータベースの問い合わせは、どの組織にも結ばれていない仕事からでも、同じ組織に結ばれた仕事からでも、通行証の組織のために動く。行の決まりが効くデータベースのログインでは、組織の表のうちその組織だけが見える。別の組織に結ばれた仕事からの問い合わせは断る",
     "requirement": "REQ-51",
@@ -12021,6 +12606,10 @@
     "settings": []
   },
   "PRM-1685": {
+    "no_entry": {
+      "en": "Internal mechanism: it is a constraint in the database, and no entrance records a view of an unknown app or deletes the row of an app",
+      "ja": "内部の仕組み。データベースの中の決まりで、無いアプリの閲覧を記録する入口も、アプリの行を消す入口も無い"
+    },
     "name": "The database refuses a view of an app it does not have, and refuses to delete the row of an app that has views",
     "ja": "データベースは、無いアプリの閲覧の記録を断り、閲覧の記録があるアプリの行を消すことも断る",
     "requirement": "REQ-22",
@@ -13335,6 +13924,10 @@
     "settings": []
   },
   "PRM-1831": {
+    "no_entry": {
+      "en": "Internal mechanism: a request is tied to an organization or refused before any query, so this refusal by the database is met only from inside core",
+      "ja": "内部の仕組み。外からの求めは、問い合わせの前に組織に結ばれるか断られるので、データベースのこの断りに当たるのは本体の中からだけ"
+    },
     "name": "On a table that is split by organization and read with a database login held to the row rules, the database refuses to read or add rows for work that no organization is bound to",
     "ja": "組織ごとに分けた表を、行の決まりが効くデータベースのログインで使うとき、どの組織にも結ばれていない仕事が行を読むことも足すことも、データベースが断る",
     "requirement": "REQ-51",
@@ -13353,6 +13946,10 @@
     "settings": []
   },
   "PRM-1833": {
+    "no_entry": {
+      "en": "Internal mechanism: only core's own code can try to switch organizations inside an open transaction",
+      "ja": "内部の仕組み。開いたひとまとまりの書き込みの中で組織を切り替えようとできるのは、本体のコードだけ"
+    },
     "name": "While a transaction is open, the work inside it cannot switch to another organization or to none, and in one that was opened for none it cannot switch to an organization. After a transaction has failed and ended, work that it started can switch again",
     "ja": "ひとまとまりの書き込みが開いているあいだ、その中の仕事は、別の組織にも、組織なしにも切り替えられない。組織なしで開いた物の中では、組織に切り替えられない。失敗して終わった後は、その中で始まった仕事もまた切り替えられる",
     "requirement": "REQ-51",
@@ -13497,6 +14094,10 @@
     "settings": []
   },
   "PRM-1849": {
+    "no_entry": {
+      "en": "Internal mechanism: the order, the batch size and the place where the sweep goes on appear in no answer",
+      "ja": "内部の仕組み。拾う順、1 度に拾う数、続きを始める所は、どの答えにも出ない"
+    },
     "name": "Core picks up the swarms that have work waiting in several organizations at once, each with its organization, in the order of their ids and a limited number at a time. It can go on after the id where it stopped, and swarms with nothing waiting are left out",
     "ja": "本体は、仕事の待っている群れを、いくつもの組織から、それぞれの組織と一緒に、id の順で、決まった数までまとめて拾う。前に止めた id の後から続けることもでき、待っている仕事の無い群れは拾わない",
     "requirement": "REQ-142",
@@ -13902,6 +14503,10 @@
     "settings": []
   },
   "PRM-1894": {
+    "no_entry": {
+      "en": "Internal mechanism: these are the rights of the database login core uses, and no entrance reaches the table with that login",
+      "ja": "内部の仕組み。本体が使うデータベースのログインの権利で、そのログインで表に触れる入口は無い"
+    },
     "name": "With the database login meant for core's daily work, work of an organization sees only its own row in the table of organizations, and the database refuses to let it add an organization there",
     "ja": "本体のふだんの仕事のためのデータベースのログインでは、ある組織の仕事は、組織の表のうち自分の行だけが見え、そこに組織を足すことはデータベースが断る",
     "requirement": "REQ-51",
