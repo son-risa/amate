@@ -6362,7 +6362,7 @@
       - 検査 TST-2751 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**src/index.ts の後ろに引数が続く node は core とみなさない**`
       - 検査 TST-2752 `deploy/layers/amate/sandbox/skills/myqm-ops/tests/test_runtime_vulns.sh` `**名が node で終わるだけの別の実行 file は core とみなさない**`
   - **REQ-36 上流が足した面を見張る**（AMATE）
-    - PRM-31 上流が足した、どの門も歩かない面は、この同期に限って確認済みとしない限り赤になる（AMATE）—— 変異 19 本
+    - PRM-31 上流が足した、どの門も歩かない面は、約束の壊し方が触れない src の新しい file も含めて、この同期に限って確認済みとしない限り赤になる（AMATE）—— 変異 19 本
       - 検査 TST-28 `deploy/layers/amate/test/new-surface.test.ts`
       - 検査 TST-88 `deploy/layers/amate/test/new-surface.test.ts` `the list expires at the next sync: a line stamped with another base, or with none, vouches for nothing`
       - 検査 TST-89 `deploy/layers/amate/test/new-surface.test.ts` `a line that names nothing new, names a watched item, repeats, or gives no reason is itself red`
