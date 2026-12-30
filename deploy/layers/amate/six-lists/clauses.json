@@ -2131,7 +2131,8 @@
     {
       "en": "is red unless acknowledged for this sync only",
       "ja": "この同期に限って確認済みとしない限り赤になる",
-      "held": ["new-surface-ack-expires", "new-surface-stale-ack"]
+      "held": ["new-surface-ack-expires", "new-surface-stale-ack"],
+      "uncounted": "only means this one sync here, and one file, new-surface.ts, reads the acknowledged list"
     }
   ]
 }
