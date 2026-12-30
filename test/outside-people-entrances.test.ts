@@ -3,9 +3,12 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
+import { createRequire } from "node:module";
 import { createServer as createHttpServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { PUBLIC } from "@microsoft/teams.api";
+import type { WebClientOptions } from "@slack/web-api";
 import { createInsecureTestServer, createServer } from "../src/api/server.ts";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
 import { bindBootTenant } from "../src/tenants/boot.ts";
@@ -13,6 +16,7 @@ import { withoutTenant } from "../src/tenants/context.ts";
 import { personalScope, scopeId } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
+import { fakeEntra } from "./support/fake-entra.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testDeployBackings } from "./support/test-database.ts";
@@ -23,8 +27,10 @@ import {
   ANDO,
   TEAMS,
   TEAMS_SERVICE_URL,
+  assertInsideRequest,
   connectOutsideVendors,
-  stubOutsideVendors,
+  rerouteOutsideConnections,
+  vendorSigner,
 } from "./support/outside-vendors.ts";
 
 type Json = Record<string, any>;
@@ -60,9 +66,36 @@ const idp = createHttpServer((req, res) => {
 });
 const idpUrl = await serve(idp);
 
-const vendors = await stubOutsideVendors();
+const microsoft = await vendorSigner();
+const vendors = new Map<string, (init?: RequestInit) => Response>();
+vendors.set(new URL("keys", PUBLIC.openIdMetadataUrl).href, () => Response.json(microsoft.jwks));
+const entra = fakeEntra(() => ({ token: "bot-token" })).network;
+const network = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+  const url = new URL(input instanceof Request ? input.url : String(input));
+  if (url.hostname === "login.microsoftonline.com") {
+    const options = { headers: {}, body: String(init?.body ?? "") };
+    const answer =
+      init?.method === "POST"
+        ? await entra.sendPostRequestAsync(url.href, options)
+        : await entra.sendGetRequestAsync(url.href, options);
+    return Response.json(answer.body, { status: answer.status });
+  }
+  const vendor = vendors.get(`${url.origin}${url.pathname}`);
+  if (vendor) return vendor(init);
+  assertInsideRequest(url);
+  return network(input, init);
+};
+let teamsRoster: unknown[] = [];
+type Connector = Extract<WebClientOptions["adapter"], (...args: never) => unknown>;
+const connector: Connector = async (config) => {
+  const data = config.url?.toLowerCase().includes("members") ? { members: teamsRoster } : { id: "1700000000099" };
+  return { data, status: 200, statusText: "OK", headers: {}, config };
+};
+(createRequire(import.meta.url)("axios") as { defaults: { adapter: Connector } }).defaults.adapter = connector;
+const outside = rerouteOutsideConnections();
 const mailed: Array<{ to: string[] }> = [];
-vendors.answers.set("https://api.resend.com/emails", (init) => {
+vendors.set("https://api.resend.com/emails", (init) => {
   mailed.push(JSON.parse(String(init!.body)));
   return Response.json({ id: "message" });
 });
@@ -99,7 +132,8 @@ before(async () => {
 });
 
 after(async () => {
-  vendors.restore();
+  globalThis.fetch = network;
+  outside.restore();
   await owner.close();
   await Promise.all(listening.map(close));
 });
@@ -318,7 +352,7 @@ const guestsIn = (request: Json) =>
   Object.fromEntries((request.conversation.audience as Json[]).map((each) => [each.displayName, each.type]));
 
 test("PRM-1341: a signed activity from the bound Microsoft tenant reaches the agent, and a guest from another tenant is not a member", async () => {
-  const token = await vendors.teamsToken();
+  const token = await microsoft.sign(PUBLIC.tokenIssuer, TEAMS.appId, { serviceurl: TEAMS_SERVICE_URL });
   const teammate = (id: string, name: string, email: string, tenantId = TEAMS.tenantId) => ({
     id: `29:${id}`,
     name,
@@ -327,7 +361,7 @@ test("PRM-1341: a signed activity from the bound Microsoft tenant reaches the ag
     userRole: "user",
   });
   const deliver = async (conversation: string, visitorTenant: string) => {
-    vendors.teams.roster = [
+    teamsRoster = [
       teammate("ada", "Ada", "ada@example.com"),
       teammate("vic", "Vic", "vic@partner.test", visitorTenant),
     ];
@@ -394,9 +428,9 @@ test("PRM-1343: a delivery from a chat shared with another organization reaches 
       call: (name) => ({ content: [{ type: "text", text: JSON.stringify(tools[name]?.() ?? {}) }] }),
     },
   );
-  vendors.rerouted.set("https://mcp.ando.so", mcp.url);
+  outside.rerouted.set("https://mcp.ando.so", mcp.url);
   const deliver = (message: string, conversation: string) => {
-    vendors.answers.set(`https://api.ando.so/v1/conversation-messages/${message}`, () =>
+    vendors.set(`https://api.ando.so/v1/conversation-messages/${message}`, () =>
       Response.json({
         data: {
           id: message,

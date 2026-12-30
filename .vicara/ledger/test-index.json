@@ -2702,7 +2702,24 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/outside-entrances.test.ts": {
-    "excluded": "Written in this repository; upstream has no such file"
+    "requirements": [
+      "REQ-1",
+      "REQ-8",
+      "REQ-42",
+      "REQ-45",
+      "REQ-71",
+      "REQ-102",
+      "REQ-218",
+      "REQ-254",
+      "REQ-363",
+      "REQ-403",
+      "REQ-405",
+      "REQ-421",
+      "REQ-422",
+      "REQ-428"
+    ],
+    "kind": "A",
+    "own": true
   },
   "test/passive-channel-memory.test.ts": {
     "kind": "B"
@@ -4013,7 +4030,7 @@
     "own": true
   },
   "test/turn-and-relay-entrances.test.ts": {
-    "requirements": ["REQ-82", "REQ-110", "REQ-405", "REQ-421", "REQ-422"],
+    "requirements": ["REQ-82", "REQ-110", "REQ-405"],
     "kind": "A",
     "own": true
   },

@@ -1,13 +1,7 @@
-import { createRequire } from "node:module";
-import { PUBLIC } from "@microsoft/teams.api";
-import type { WebClientOptions } from "@slack/web-api";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { exportJWK, generateKeyPair, SignJWT, type JWTPayload } from "jose";
 import { Agent } from "undici";
 import { createPgPool } from "../../src/persistence/pg-pool.ts";
-import { fakeEntra } from "./fake-entra.ts";
 import { ownerUrl, TEST_TENANT } from "./test-tenant.ts";
-
-type Connector = Extract<WebClientOptions["adapter"], (...args: never) => unknown>;
 
 export const ANDO = {
   workspaceId: "ws_01jzn7e61x3a7v9h2r7t2m3q4p",
@@ -30,39 +24,28 @@ export async function connectOutsideVendors(databaseUrl: string) {
   return owner;
 }
 
-export async function stubOutsideVendors() {
+export async function vendorSigner() {
   const key = await generateKeyPair("RS256");
-  const keys = { keys: [{ ...(await exportJWK(key.publicKey)), kid: "k1", alg: "RS256" }] };
-  const answers = new Map<string, (init?: RequestInit) => Response>();
-  answers.set(new URL("keys", PUBLIC.openIdMetadataUrl).href, () => Response.json(keys));
+  return {
+    jwks: { keys: [{ ...(await exportJWK(key.publicKey)), kid: "k1", alg: "RS256" }] },
+    sign: (issuer: string, audience: string, claims: JWTPayload) =>
+      new SignJWT(claims)
+        .setProtectedHeader({ alg: "RS256", kid: "k1" })
+        .setIssuer(issuer)
+        .setAudience(audience)
+        .setIssuedAt()
+        .setExpirationTime("5m")
+        .sign(key.privateKey),
+  };
+}
+
+export function assertInsideRequest(url: URL) {
+  if (url.hostname !== "127.0.0.1" && !url.hostname.endsWith("sprites.dev") && !url.hostname.endsWith(".invalid"))
+    throw new Error(`unexpected outside request to ${url.origin}${url.pathname}`);
+}
+
+export function rerouteOutsideConnections() {
   const rerouted = new Map<string, string>();
-  const teams: { roster: unknown[] } = { roster: [] };
-
-  const entra = fakeEntra(() => ({ token: "bot-token" })).network;
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : String(input));
-    if (url.hostname === "login.microsoftonline.com") {
-      const options = { headers: {}, body: String(init?.body ?? "") };
-      const answer =
-        init?.method === "POST"
-          ? await entra.sendPostRequestAsync(url.href, options)
-          : await entra.sendGetRequestAsync(url.href, options);
-      return Response.json(answer.body, { status: answer.status });
-    }
-    const answer = answers.get(`${url.origin}${url.pathname}`);
-    if (answer) return answer(init);
-    if (url.hostname !== "127.0.0.1" && !url.hostname.endsWith("sprites.dev") && !url.hostname.endsWith(".invalid"))
-      throw new Error(`unexpected outside request to ${url.origin}${url.pathname}`);
-    return realFetch(input, init);
-  };
-
-  const connector: Connector = async (config) => {
-    const data = config.url?.toLowerCase().includes("members") ? { members: teams.roster } : { id: "1700000000099" };
-    return { data, status: 200, statusText: "OK", headers: {}, config };
-  };
-  (createRequire(import.meta.url)("axios") as { defaults: { adapter: Connector } }).defaults.adapter = connector;
-
   const loopback = new Agent();
   const dispatch = Agent.prototype.dispatch;
   Agent.prototype.dispatch = function (options, handler) {
@@ -70,22 +53,5 @@ export async function stubOutsideVendors() {
     if (!origin) throw new Error(`unexpected outside request to ${options.origin}`);
     return dispatch.call(loopback, { ...options, origin }, handler);
   };
-
-  return {
-    answers,
-    rerouted,
-    teams,
-    teamsToken: (audience = TEAMS.appId) =>
-      new SignJWT({ serviceurl: TEAMS_SERVICE_URL })
-        .setProtectedHeader({ alg: "RS256", kid: "k1" })
-        .setIssuer(PUBLIC.tokenIssuer)
-        .setAudience(audience)
-        .setIssuedAt()
-        .setExpirationTime("5m")
-        .sign(key.privateKey),
-    restore: () => {
-      globalThis.fetch = realFetch;
-      Agent.prototype.dispatch = dispatch;
-    },
-  };
+  return { rerouted, restore: () => void (Agent.prototype.dispatch = dispatch) };
 }

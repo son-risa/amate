@@ -18664,6 +18664,8 @@
   "TST-4611": {
     "file": "test/outside-entrances.test.ts",
     "promises": [
+      "PRM-1340",
+      "PRM-1342",
       "PRM-2028",
       "PRM-2029",
       "PRM-2030",
@@ -18695,13 +18697,13 @@
     "file": "test/outside-entrances.test.ts",
     "name": "an Ando message is taken in only from the workspace this organization is bound to, with its sender key",
     "runner": "core:outside-entrances",
-    "promises": ["PRM-2029"]
+    "promises": ["PRM-1342", "PRM-2029"]
   },
   "TST-4614": {
     "file": "test/outside-entrances.test.ts",
     "name": "a Teams activity is accepted only for a bound Microsoft tenant, with Microsoft's signature for this bot and this service",
     "runner": "core:outside-entrances",
-    "promises": ["PRM-2030"]
+    "promises": ["PRM-1340", "PRM-2030"]
   },
   "TST-4615": {
     "file": "test/outside-entrances.test.ts",
@@ -19991,12 +19993,6 @@
     "runner": "core:meeting-entrances",
     "promises": ["PRM-1127"]
   },
-  "TST-4854": {
-    "file": "test/turn-and-relay-entrances.test.ts",
-    "name": "PRM-1340: a Teams activity for another bot or an unbound Microsoft tenant never reaches the agent",
-    "runner": "core:turn-and-relay-entrances",
-    "promises": ["PRM-1340"]
-  },
   "TST-4920": {
     "file": "test/inbox-loop-entrances.test.ts",
     "name": "PRM-1303: an inbox fire whose pass throws answers failed and counts one failure, and the next successful one answers silent and resets it",
@@ -20322,12 +20318,6 @@
   "TST-4891": {
     "file": "test/agent-computer-and-model-entrances.test.ts",
     "promises": ["PRM-587", "PRM-588", "PRM-639", "PRM-640", "PRM-642", "PRM-643", "PRM-644"]
-  },
-  "TST-4855": {
-    "file": "test/turn-and-relay-entrances.test.ts",
-    "name": "PRM-1342: an Ando delivery with another key or for an unbound workspace never reaches the agent",
-    "runner": "core:turn-and-relay-entrances",
-    "promises": ["PRM-1342"]
   },
   "TST-4928": {
     "file": "test/outside-people-entrances.test.ts",
@@ -20666,7 +20656,7 @@
   },
   "TST-4849": {
     "file": "test/turn-and-relay-entrances.test.ts",
-    "promises": ["PRM-909", "PRM-910", "PRM-1156", "PRM-1157", "PRM-1340", "PRM-1342"]
+    "promises": ["PRM-909", "PRM-910", "PRM-1156", "PRM-1157"]
   },
   "TST-4867": {
     "file": "test/bot-and-inbox-entrances.test.ts",

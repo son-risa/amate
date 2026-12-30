@@ -4,37 +4,25 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { App as BoltApp } from "@slack/bolt";
 import { createServer } from "../src/api/server.ts";
+import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { createManagedSlack } from "../src/surfaces/slack-managed.ts";
 import { inTenant } from "../src/tenants/claim.ts";
 import { personalScope } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
-import { startMcpTestServer } from "./support/mcp-test-server.ts";
 import { testConfig } from "./support/test-config.ts";
+import { ownerUrl } from "./support/test-tenant.ts";
 import { listen, close } from "./support/http-server.ts";
-import {
-  ANDO,
-  TEAMS,
-  TEAMS_SERVICE_URL,
-  connectOutsideVendors,
-  stubOutsideVendors,
-} from "./support/outside-vendors.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "turn-relay-entrances-source".repeat(2);
 const RELAY_TOKEN = "turn-relay-entrances-relay".repeat(2);
 const BRIDGE_TOKEN = "turn-relay-entrances-bridge".repeat(2);
-const OTHER_ID = "1b4e28ba-2fa1-11d2-883f-0016d3cca427";
-
-const vendors = await stubOutsideVendors();
-vendors.teams.roster = [
-  { id: "29:ada", name: "Ada", email: "ada@example.com", tenantId: TEAMS.tenantId, userRole: "user" },
-];
 
 const config = testConfig({ signingSecret: SECRET, publicUrl: "https://qm.test", emailAuthDomain: "example.com" });
-const owner = await connectOutsideVendors(config.databaseUrl!);
+const owner = createPgPool(ownerUrl(config.databaseUrl!).toString());
 const built = stopAtEnd(buildApp(config));
 const managedSlack = createManagedSlack({
   serviceUrl: "https://bridge.example",
@@ -190,89 +178,4 @@ test("PRM-1157: a relayed Slack uninstall removes only an installation older tha
 
   assert.equal((await uninstall({ teamId: "T2002", installId: "not-installed" })).status, 200);
   assert.equal((await installationOf(kept))?.installId, "install-kept");
-});
-
-test("PRM-1340: a Teams activity for another bot or an unbound Microsoft tenant never reaches the agent", async () => {
-  const deliver = async (audience = TEAMS.appId, tenantId = TEAMS.tenantId) => {
-    const token = await vendors.teamsToken(audience);
-    return send("/v1/surfaces/teams/activities", bearer(token), {
-      type: "message",
-      id: "1700000000002",
-      serviceUrl: TEAMS_SERVICE_URL,
-      from: { id: "29:ada", name: "Ada" },
-      recipient: { id: `28:${TEAMS.appId}`, name: "QM" },
-      conversation: { id: "a:personal-ada", conversationType: "personal", tenantId },
-      text: "teams hello",
-    });
-  };
-  const before = (await ran()).length;
-  const otherBot = await deliver(OTHER_ID);
-  assert.deepEqual([otherBot.status, otherBot.json.error], [401, "unauthorized"]);
-  assert.equal((await ran()).length, before);
-  const unbound = await deliver(TEAMS.appId, OTHER_ID);
-  assert.deepEqual([unbound.status, unbound.json.error], [404, "unknown_account"]);
-  assert.equal((await ran()).length, before);
-
-  assert.equal((await deliver()).status, 200);
-  const reached = (await ran()).filter((request) => request.text.includes("teams hello"));
-  assert.equal(reached.length, 1);
-});
-
-test("PRM-1342: an Ando delivery with another key or for an unbound workspace never reaches the agent", async () => {
-  const roster = [
-    { id: "wm_ada", display_name: "Ada", email: "ada@example.com", principal_type: "user", workspace_role: "member" },
-    { id: "wm_qm", display_name: "QM", email: null, principal_type: "agent", workspace_role: "member" },
-  ];
-  const tools: Record<string, unknown> = {
-    list_conversations: {
-      items: [{ conversation_id: "cv_1", name: "launch", kind: "channel", visibility: "public", is_bridge: false }],
-    },
-    list_workspace_members: {
-      items: roster,
-      page: { next_cursor: null },
-      coverage: { omitted_count: 0, content_truncated: false },
-    },
-  };
-  const mcp = await startMcpTestServer(
-    { after },
-    {
-      stateless: true,
-      json: true,
-      tools: Object.keys(tools).map((name) => ({ name, inputSchema: { type: "object" } })),
-      call: (name) => ({ content: [{ type: "text", text: JSON.stringify(tools[name] ?? {}) }] }),
-    },
-  );
-  vendors.rerouted.set("https://mcp.ando.so", mcp.url);
-  vendors.answers.set("https://api.ando.so/v1/conversation-messages/msg_1", () =>
-    Response.json({
-      data: {
-        id: "msg_1",
-        conversation_id: "cv_1",
-        author_workspace_membership_id: "wm_ada",
-        content: "ando hello",
-        attachments: [],
-        thread_root_id: null,
-        created_at: "2026-11-02T20:00:00Z",
-      },
-    }),
-  );
-  const deliver = (key: string, workspace = ANDO.workspaceId) =>
-    send("/v1/surfaces/ando/events", bearer(key), {
-      id: "evt_1",
-      type: "message.created",
-      workspace_id: workspace,
-      data: { object: { id: "msg_1" } },
-      delivery: { recipient_workspace_membership_id: "wm_qm", wake_reason: "direct_mention" },
-    });
-  const before = (await ran()).length;
-  const otherKey = await deliver("ando-sender-key-2");
-  assert.deepEqual([otherKey.status, otherKey.json.error], [401, "unauthorized"]);
-  assert.equal((await ran()).length, before);
-  const unbound = await deliver(ANDO.senderKey, "ws_01jzn7e61x3a7v9h2r7t2m3q4z");
-  assert.deepEqual([unbound.status, unbound.json.error], [401, "unauthorized"]);
-  assert.equal((await ran()).length, before);
-
-  assert.equal((await deliver(ANDO.senderKey)).status, 200);
-  const reached = (await ran()).filter((request) => request.text.includes("ando hello"));
-  assert.equal(reached.length, 1);
 });
