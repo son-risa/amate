@@ -542,9 +542,9 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | GET /v1/meetings が返すのは、求めた人が録音した会議と、参加者として共有された会議だけである。他人の録音は出ず、共有された参加者には共有された会議が出るが、録音した人のほかの会議は出ない | `test/agent-meetings-route.test.ts` | meetings-list-shows-others, meetings-list-drops-shared |
 | GET /v1/meetings/:id は、録音した人と、共有された参加者には文字起こしつきで会議を返し、それ以外の人には 404 を返す。同じ録音者の別の会議に共有された人も 404 になる | `test/agent-meetings-route.test.ts` | meeting-read-closed-to-attendees, meeting-read-open-to-anyone |
 | GET /v1/meetings と GET /v1/meetings/:id は、本人の権限を持たない回の求めには、本人の個人の会話からでも、自分が録音した会議でも 403 を返す | `test/agent-meetings-route.test.ts` | meetings-read-without-person, meetings-search-ungated, meeting-read-ungated |
-| POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない | `test/turn-and-relay-entrances.test.ts` | teams-activity-any-audience, teams-activity-unknown-tenant-accepted |
+| POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない | `test/outside-entrances.test.ts` | teams-activity-any-audience, teams-activity-unknown-tenant-accepted |
 | 結んだ Microsoft の組織からの署名つきの出来事は、その組織の会話の出来事として AI に届き、会話に居るほかの Microsoft の組織のゲストは社内の人の印を持たない | `test/outside-people-entrances.test.ts` | teams-guest-as-member |
-| POST /v1/surfaces/ando/events は、結んだワークスペースの送り手の鍵でない印の届けと、どのワークスペースも結んでいない Ando のワークスペースあての届けに 401 を返し、どちらも AI に渡さない | `test/turn-and-relay-entrances.test.ts` | ando-any-sender-key |
+| POST /v1/surfaces/ando/events は、結んだワークスペースの送り手の鍵でない印の届けと、どのワークスペースも結んでいない Ando のワークスペースあての届けに 401 を返し、どちらも AI に渡さない | `test/outside-entrances.test.ts` | ando-any-sender-key |
 | ほかの組織と共有された会話からの届けは 200 を返して AI には何も渡らず、AI に渡る会話に居るワークスペースのゲストは社内の人の印を持たない | `test/outside-people-entrances.test.ts` | ando-bridge-passed, ando-guest-member |
 | GET /v1/keychain/unshared は、求めた人と会話に今いる人の資格のうち、ここで共有されていないものだけを、持ち主の名前・サービス・handle で、秘密の値とアカウントの名札を出さずに返す。会話を抜けた人の資格は出ず、この会話か、回が動くペルソナに許した資格も出ない | `test/keychain.test.ts` | unshared-lists-departed, unshared-ignores-grants |
 | GET /v1/keychain/unshared は、bot が始めた回、相手が社内だけでない回、会話に今いない人に 403 を返す | `test/keychain.test.ts` | unshared-outside-audience, unshared-nonmember |

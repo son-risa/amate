@@ -2151,8 +2151,8 @@
     - 面: `route:POST /v1/surfaces/teams/activities`、`plugin-route:portal POST /v1/surfaces/teams/activities`
     - PRM-1340 POST /v1/surfaces/teams/activities は、結んだワークスペースの bot でない相手あてに Microsoft が署名した印の出来事に 401 を、どのワークスペースも結んでいない Microsoft の組織からの出来事に 404 を返し、どちらも AI に渡さない（AMATE）—— 変異 2 本
       - 検査 TST-3418 `test/teams-surface.test.ts` `turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens`
-      - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
-      - 検査 TST-4854 `test/turn-and-relay-entrances.test.ts` `PRM-1340: a Teams activity for another bot or an unbound Microsoft tenant never reaches the agent`
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4614 `test/outside-entrances.test.ts` `a Teams activity is accepted only for a bound Microsoft tenant, with Microsoft's signature for this bot and this service`
     - PRM-1341 結んだ Microsoft の組織からの署名つきの出来事は、その組織の会話の出来事として AI に届き、会話に居るほかの Microsoft の組織のゲストは社内の人の印を持たない（AMATE）—— 変異 1 本
       - 検査 TST-3418 `test/teams-surface.test.ts` `turns a signed activity into a generic chat event from the bound workspace, and refuses other tokens`
       - 検査 TST-4922 `test/outside-people-entrances.test.ts`
@@ -2164,8 +2164,8 @@
     - 面: `route:POST /v1/surfaces/ando/events`、`plugin-route:portal POST /v1/surfaces/ando/events`
     - PRM-1342 POST /v1/surfaces/ando/events は、結んだワークスペースの送り手の鍵でない印の届けと、どのワークスペースも結んでいない Ando のワークスペースあての届けに 401 を返し、どちらも AI に渡さない（AMATE）—— 変異 1 本
       - 検査 TST-3420 `test/ando-surface.test.ts` `turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest`
-      - 検査 TST-4849 `test/turn-and-relay-entrances.test.ts`
-      - 検査 TST-4855 `test/turn-and-relay-entrances.test.ts` `PRM-1342: an Ando delivery with another key or for an unbound workspace never reaches the agent`
+      - 検査 TST-4611 `test/outside-entrances.test.ts`
+      - 検査 TST-4613 `test/outside-entrances.test.ts` `an Ando message is taken in only from the workspace this organization is bound to, with its sender key`
     - PRM-1343 ほかの組織と共有された会話からの届けは 200 を返して AI には何も渡らず、AI に渡る会話に居るワークスペースのゲストは社内の人の印を持たない（AMATE）—— 変異 2 本
       - 検査 TST-3420 `test/ando-surface.test.ts` `turns a delivery carrying the sender key into a generic chat event from the bound workspace, and refuses the rest`
       - 検査 TST-4922 `test/outside-people-entrances.test.ts`
