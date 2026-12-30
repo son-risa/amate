@@ -297,6 +297,11 @@ const askStripe = async (person: string, claims: Partial<CapabilityClaims> = {},
   const { status, json } = await (await broker("/v1/credentials/broker", person, all, body)).call();
   return [status, json.error];
 };
+const nextMillisecond = async () => {
+  const last = Date.now();
+  await settle(() => Date.now() > last);
+  return Date.now();
+};
 const usedSince = async (since: number) =>
   (await built.credentialUsage.list(testTenant, { since })).map((row) => [row.slug, row.principalId, row.status]);
 const deniedSince = async (person: string, since: number) =>
@@ -304,7 +309,7 @@ const deniedSince = async (person: string, since: number) =>
 
 test("PRM-1321: the credential broker answers 403 to attacker, whose token does not name stripe, writes no usage row for stripe, and leaves one audit row naming stripe and attacker", async () => {
   await saveStripe();
-  const since = Date.now();
+  const since = await nextMillisecond();
   assert.deepEqual(await askStripe("attacker", { credentials: ["mine"] }), [403, "not_entitled"]);
   assert.deepEqual(await askStripe("U1"), [200, undefined]);
   await settlesTo(() => usedSince(since), [["stripe", "U1", "ok"]]);
@@ -313,7 +318,7 @@ test("PRM-1321: the credential broker answers 403 to attacker, whose token does 
 
 test("PRM-1322: the credential broker answers 400 when U1 asks for keychain:Stripe:cred1, which is not a slug, writes no usage row, and leaves one audit row naming (malformed) and U1", async () => {
   await saveStripe();
-  const since = Date.now();
+  const since = await nextMillisecond();
   assert.deepEqual(await askStripe("U1", {}, "keychain:Stripe:cred1"), [400, "bad_request"]);
   assert.deepEqual(await deniedSince("U1", since), ["(malformed)"]);
   assert.deepEqual(await askStripe("U1"), [200, undefined]);
@@ -322,7 +327,7 @@ test("PRM-1322: the credential broker answers 400 when U1 asks for keychain:Stri
 
 test("PRM-1323: the credential broker answers 404 when U1 asks for stripe while it is switched off, and writes one usage row for stripe with status denied", async () => {
   await saveStripe({ enabled: false });
-  const since = Date.now();
+  const since = await nextMillisecond();
   assert.equal((await askStripe("U1"))[0], 404);
   await settlesTo(() => usedSince(since), [["stripe", "U1", "denied"]]);
   await saveStripe();
