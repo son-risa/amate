@@ -86,7 +86,7 @@ const advisoryFixes = {
   "@modelcontextprotocol/sdk": "1.32.0",
   "follow-redirects": "1.16.2",
   glob: "14.0.6",
-  minimatch: "11.0.1",
+  minimatch: "11.0.25",
   "proxy-addr": "2.0.8",
   semver: "7.8.6",
   "smol-toml": "1.9.0",
