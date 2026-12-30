@@ -556,7 +556,7 @@
 - RD-906: 汎用チャットの受信の処理（アプリの genericChatEvents）は、v1=00 で署名されたイベント、別の秘密で署名されたイベント、301 秒前に正しく署名されたイベントに 401 を返す（A-522・S-651）
 - RD-907: alice のブラウザのセッションを通して、POST /api/approvals/a-1 は、空・解析できない・null・文字列・文字列の approved・空のオブジェクトの本文に 400 bad_request を返し、approved true つきの POST /api/approvals/:requestId は、a-missing、保存された求めが bob のものの a-theirs、保存されたスレッドが dm:D1 の a-slack に 404 not_found を返し、どれも app.turn や signalRun に届かない（A-523）
 - RD-908: alice のブラウザのセッションを通して、POST /api/blobs は、sha がない・短い・大文字のものに 400 「sha (hex sha-256) required」を、別のバイトの sha に 400 hash_mismatch を返す（A-525）
-- RD-909: alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダー、analyticsSuppressed を名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、彼女の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーも analyticsSuppressed もなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く（A-337・A-526）
+- RD-909: alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダーを名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、alice の cookie の表示名で、そこに配達される DM web:alice:claims で、origin human にしてヘッダーなしに app.turn に届く。text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く（A-337・A-526）
 - RD-910: alice の inbox_loops の旗が切れているあいだ、text Summarize で scopeId のない steer の web:alice:inbox への POST /api/turn は、app.turn や signalRun に届かずに 403 feature_disabled を返す（A-526・S-607）
 - RD-911: alice のブラウザのセッションを通して、GET /api/playgrounds/:id は、bob のファイル bob.png に 404 not_found を返す（A-123・A-511）
 - RD-920: personas.list は、U_ALICE の persona Ada への役割を持たない U_BOB に、チャンネル C_PERSONA だけが Ada を読むあいだも含めて、空の一覧で ok を返し、Ada に属するスキルは、Ada への役割を持たない U_CAROL が見られるスキルに入らない（A-284・A-481）
@@ -1572,6 +1572,7 @@
 - RD-2143: 人ごとにサインインする登録済みの MCP サーバでは、管理者も、住所を変えること、1 つのサインインを共用するサーバに変えること、サインインの相手のホストを変えること、アカウントの種類を変えることができない。その変更は断られ、登録は元のまま残る（A-180）
 - RD-2144: 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す（A-145）
 - RD-2146: 人の AI が、その人の Composio の鍵や、その人自身のモデルの鍵を保存しようとすると 403 が返り、その人の保存済みの鍵は元のまま残る。AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される（A-143）
+- RD-2147: GET /v1/auth/broker/ の email-tenants・principal-tenants・host-tenant・link-tenant は、署名の無い求めに 401 を返す（A-542・A-543・A-544・A-596）
 
 ## 行ごとの要件詳細
 
@@ -2036,10 +2037,10 @@
 - A-539: RD-1189・RD-1188
 - A-540: RD-472・RD-2088
 - A-541: RD-483・RD-2075
-- A-542: RD-1141
-- A-543: RD-1142・RD-1143
-- A-544: RD-1144・RD-1287
-- A-596: RD-1145
+- A-542: RD-1141・RD-2147
+- A-543: RD-1142・RD-1143・RD-2147
+- A-544: RD-1144・RD-1287・RD-2147
+- A-596: RD-1145・RD-2147
 - A-545: RD-1135・RD-1136
 - A-546: RD-1393
 - A-547: RD-1394

@@ -2,11 +2,6 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createServer as createHttpServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
 import { createServer } from "../src/api/server.ts";
 import { composioUserId } from "../src/api/routes/composio.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
@@ -17,6 +12,8 @@ import { browserImpersonationCookie, browserSessionCookie, browserSessionDeps } 
 import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { putDockerOnPath } from "./support/docker-command.ts";
 
 type Json = Record<string, any>;
 
@@ -106,45 +103,14 @@ globalThis.fetch = async (input, init) => {
   return typeof answer === "number" ? Response.json({ error: "refused" }, { status: answer }) : Response.json(answer);
 };
 
-const appContainers: Server[] = [];
 let appLog = "";
-async function docker(args: string[]): Promise<{ code: number; stdout?: string; stderr?: string }> {
-  if (args[0] === "run") {
-    const port = Number(args[args.indexOf("-p") + 1]!.split(":")[1]);
-    const container = createHttpServer((req, res) => {
-      res.setHeader("content-type", "text/html");
-      res.end(`<h1>Board at ${req.url}</h1>`);
-    });
-    const taken = await new Promise<boolean>((resolve) => {
-      container.once("error", () => resolve(true));
-      container.listen(port, "127.0.0.1", () => resolve(false));
-    });
-    if (taken) return { code: 125, stderr: "port is already allocated" };
-    appContainers.push(container);
-  }
-  if (args[0] === "ps") return { code: 0, stdout: `${args[3]!.slice("name=".length)}\tnet\n` };
-  if (args[0] === "inspect") return { code: 0, stdout: "true\n" };
-  return { code: 0, stdout: args.at(-1)!.startsWith("tail -n") ? appLog : "" };
-}
-const daemon = createHttpServer(async (req, res) => {
-  const args = JSON.parse(Buffer.concat(await req.toArray()).toString());
-  res.end(JSON.stringify(await docker(args)));
-});
-const binDir = mkdtempSync(join(tmpdir(), "app-connection-entrances-"));
-writeFileSync(
-  join(binDir, "docker"),
-  `#!${process.execPath}
-fetch(process.env.TEST_DOCKER_DAEMON, { method: "POST", body: JSON.stringify(process.argv.slice(2)) })
-  .then((res) => res.json())
-  .then(({ code, stdout = "", stderr = "" }) => {
-    process.stdout.write(stdout);
-    process.stderr.write(stderr);
-    process.exitCode = code;
-  });
-`,
-  { mode: 0o755 },
+const docker = await putDockerOnPath(
+  () => (req, res) => {
+    res.setHeader("content-type", "text/html");
+    res.end(`<h1>Board at ${req.url}</h1>`);
+  },
+  (args) => (args.at(-1)!.startsWith("tail -n") ? appLog : ""),
 );
-process.env.PATH = `${binDir}${delimiter}${process.env.PATH}`;
 
 const built = stopAtEnd(
   buildApp(testConfig({ signingSecret: SECRET, publicUrl: "https://qm.test", publicWebUrl: "https://qm.test" }), {
@@ -161,15 +127,6 @@ const server = createServer(built.app, {
   requireSignedPortalIdentity: true,
 });
 let base = "";
-
-const listening = async (target: Server) => {
-  await new Promise<void>((resolve) => target.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(target.address() as AddressInfo).port}`;
-};
-const closed = (target: Server) => {
-  target.closeAllConnections();
-  return new Promise<void>((resolve) => target.close(() => resolve()));
-};
 
 before(async () => {
   await seedMembers(built.app, [
@@ -195,8 +152,7 @@ before(async () => {
     installId: "I1",
     installedAt: 1,
   });
-  process.env.TEST_DOCKER_DAEMON = await listening(daemon);
-  base = await listening(server);
+  base = await listen(server);
 });
 
 beforeEach(() => {
@@ -207,8 +163,8 @@ beforeEach(() => {
 });
 
 after(async () => {
-  await Promise.all([server, daemon, ...appContainers].map(closed));
-  rmSync(binDir, { recursive: true });
+  await close(server);
+  await docker.close();
 });
 
 async function send(method: string, path: string, headers: Record<string, string>, body?: unknown) {

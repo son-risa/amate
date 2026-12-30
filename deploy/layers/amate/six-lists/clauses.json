@@ -2064,5 +2064,42 @@
       "ja": "上流にある file では、印を付けても何も変わらない",
       "held": ["upstream-file-listed-as-own"]
     }
+  ],
+  "PRM-2147": [
+    {
+      "en": "GET /v1/auth/broker/email-tenants, principal-tenants, host-tenant and link-tenant answer 401 to an unsigned request",
+      "ja": "GET /v1/auth/broker/ の email-tenants・principal-tenants・host-tenant・link-tenant は、署名の無い求めに 401 を返す",
+      "held": ["email-tenants-unsigned", "principal-tenants-unsigned", "host-tenant-unsigned", "link-tenant-unsigned"]
+    }
+  ],
+  "PRM-909": [
+    {
+      "en": "Through alice's browser session, a POST /api/turn with text hello there whose body claims surface slack, actor mallory, a channel conversation C9, delivery target dm:D9, origin cron and a conversation header reaches app.turn as a web turn from alice,",
+      "ja": "alice のブラウザのセッションを通して、本文が surface slack、actor mallory、チャンネルの会話 C9、配達先 dm:D9、origin cron、会話のヘッダーを名乗る、text hello there つきの POST /api/turn は、alice の Web の回として、",
+      "held": ["web-turn-actor-from-body"]
+    },
+    {
+      "en": "with her cookie's display name, in DM web:alice:claims delivered there,",
+      "ja": "alice の cookie の表示名で、そこに配達される DM web:alice:claims で、",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-4850 checks the name and where the turn goes"
+    },
+    {
+      "en": "with origin human",
+      "ja": "origin human にして",
+      "held": ["web-turn-origin-from-body"]
+    },
+    {
+      "en": "and no header;",
+      "ja": "ヘッダーなしに app.turn に届く。",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-4850 checks that the request has no header"
+    },
+    {
+      "en": "a POST /api/turn with text hello and threadRef dm:D1 reaches app.turn in web:alice:default",
+      "ja": "text hello と threadRef dm:D1 つきの POST /api/turn は、web:alice:default の app.turn に届く",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-4850 checks that the turn runs in the default conversation"
+    }
   ]
 }

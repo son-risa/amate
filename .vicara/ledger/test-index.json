@@ -25,44 +25,22 @@
       "A-104": "GET /v1/admin/directory",
       "A-107": "POST /v1/emoji",
       "A-119": "DELETE /v1/files/uploads/:id",
-      "A-158": "POST /v1/loops/inbox/sync-cron",
       "A-159": "POST /v1/loops/inbox/sent-chat",
-      "A-161": "GET /v1/loops/:id/ingestion",
-      "A-165": "POST /v1/loops/:id/items",
-      "A-168": "POST /v1/loops/:id/items/:itemId/followup",
-      "A-170": "POST /v1/loops/:id/triage/preview",
       "A-194": "GET /v1/admin/model-providers",
       "A-197": "GET /v1/admin/model-registry",
-      "A-224": "GET /v1/admin/resources",
       "A-225": "GET /v1/admin/retention",
       "A-258": "POST /v1/sessions/:id/goal/cancel",
       "A-277": "GET /v1/admin/skill-packs/:id/catalog",
       "A-278": "GET /v1/admin/skill-packs",
       "A-295": "GET /v1/admin/slack-emoji",
-      "A-324": "GET /v1/suggested-activities",
-      "A-326": "POST /v1/suggested-activities/dismiss",
       "A-327": "GET /v1/surface-cache/policy",
       "A-468": "POST /v1/sessions/:id/expand",
       "A-535": "GET /v1/app-return",
       "A-537": "POST /v1/principals/profile",
       "A-538": "POST /v1/sessions/:id/goal/resume",
       "A-539": "POST /v1/sessions/:id/next-prompt",
-      "A-542": "GET /v1/auth/broker/email-tenants",
-      "A-571": "POST /v1/personas/suggest",
-      "A-573": "GET /v1/apps/:id/thumbnail",
       "A-575": "PUT /v1/app-pins/:id",
-      "A-577": "POST /v1/seeded-apps/:seed",
-      "A-582": "PUT /v1/web/push/device",
       "A-583": "DELETE /v1/web/push/device",
-      "A-584": "PUT /v1/web/voice",
-      "A-586": "POST /v1/web/meetings",
-      "A-588": "POST /v1/web/meetings/:id/speech",
-      "A-589": "POST /v1/web/meetings/:id/stop",
-      "A-590": "POST /v1/web/meetings/:id/alive",
-      "A-596": "GET /v1/auth/broker/link-tenant",
-      "A-601": "DELETE /v1/scope-pins/:id",
-      "A-604": "GET /v1/directory/suggested",
-      "A-608": "POST /v1/todos/:id",
       "A-621": "GET /v1/admin/discord-tenant",
       "A-634": "POST /v1/web/voice/control"
     }
@@ -2725,7 +2703,24 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/outside-entrances.test.ts": {
-    "excluded": "Written in this repository; upstream has no such file"
+    "requirements": [
+      "REQ-1",
+      "REQ-8",
+      "REQ-42",
+      "REQ-45",
+      "REQ-71",
+      "REQ-102",
+      "REQ-218",
+      "REQ-254",
+      "REQ-363",
+      "REQ-403",
+      "REQ-405",
+      "REQ-421",
+      "REQ-422",
+      "REQ-428"
+    ],
+    "kind": "A",
+    "own": true
   },
   "test/passive-channel-memory.test.ts": {
     "kind": "B"
@@ -3366,6 +3361,11 @@
   "test/side-chat-edit.test.ts": {
     "kind": "B"
   },
+  "test/sign-in-lookup-entrances.test.ts": {
+    "requirements": ["REQ-51"],
+    "kind": "A",
+    "own": true
+  },
   "test/signed-in-actions.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
@@ -3989,5 +3989,125 @@
   },
   "test/worker-reaper.test.ts": {
     "kind": "B"
+  },
+  "test/admin-refusal-entrances.test.ts": {
+    "requirements": ["REQ-130"],
+    "kind": "A",
+    "own": true
+  },
+  "test/persona-access-entrances.test.ts": {
+    "requirements": ["REQ-338", "REQ-339"],
+    "kind": "A",
+    "own": true
+  },
+  "test/loop-entrances.test.ts": {
+    "requirements": ["REQ-84", "REQ-260", "REQ-328"],
+    "kind": "A",
+    "own": true
+  },
+  "test/admin-unlock-read-entrances.test.ts": {
+    "requirements": ["REQ-53", "REQ-151"],
+    "kind": "A",
+    "own": true
+  },
+  "test/share-pin-entrances.test.ts": {
+    "requirements": ["REQ-78", "REQ-110", "REQ-295", "REQ-296", "REQ-330", "REQ-349", "REQ-390", "REQ-396"],
+    "kind": "A",
+    "own": true
+  },
+  "test/source-and-invite-entrances.test.ts": {
+    "requirements": ["REQ-45", "REQ-120", "REQ-177", "REQ-287", "REQ-327", "REQ-349"],
+    "kind": "A",
+    "own": true
+  },
+  "test/meeting-entrances.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A",
+    "own": true
+  },
+  "test/voice-entrances.test.ts": {
+    "requirements": ["REQ-42"],
+    "kind": "A",
+    "own": true
+  },
+  "test/turn-and-relay-entrances.test.ts": {
+    "requirements": ["REQ-82", "REQ-110", "REQ-405"],
+    "kind": "A",
+    "own": true
+  },
+  "test/admin-read-write-entrances.test.ts": {
+    "requirements": ["REQ-53", "REQ-151"],
+    "kind": "A",
+    "own": true
+  },
+  "test/bot-and-inbox-entrances.test.ts": {
+    "requirements": ["REQ-45", "REQ-287", "REQ-338", "REQ-390", "REQ-401", "REQ-404"],
+    "kind": "A",
+    "own": true
+  },
+  "test/shared-things-entrances.test.ts": {
+    "requirements": ["REQ-22", "REQ-59", "REQ-148", "REQ-151", "REQ-396"],
+    "kind": "A",
+    "own": true
+  },
+  "test/guest-chat-entrances.test.ts": {
+    "requirements": ["REQ-434"],
+    "kind": "A",
+    "own": true
+  },
+  "test/agent-computer-and-model-entrances.test.ts": {
+    "requirements": ["REQ-151", "REQ-288"],
+    "kind": "A",
+    "own": true
+  },
+  "test/app-access-entrances.test.ts": {
+    "requirements": ["REQ-120", "REQ-121", "REQ-122", "REQ-127", "REQ-182"],
+    "kind": "A",
+    "own": true
+  },
+  "test/group-chat-entrances.test.ts": {
+    "requirements": ["REQ-58", "REQ-95", "REQ-142", "REQ-228", "REQ-389", "REQ-409"],
+    "kind": "A",
+    "own": true
+  },
+  "test/inbox-loop-entrances.test.ts": {
+    "requirements": ["REQ-1", "REQ-20", "REQ-39", "REQ-85"],
+    "kind": "A",
+    "own": true
+  },
+  "test/outside-people-entrances.test.ts": {
+    "requirements": ["REQ-23", "REQ-25", "REQ-178", "REQ-421", "REQ-422"],
+    "kind": "A",
+    "own": true
+  },
+  "test/person-feature-entrances.test.ts": {
+    "requirements": ["REQ-17", "REQ-42", "REQ-51", "REQ-59", "REQ-253", "REQ-338"],
+    "kind": "A",
+    "own": true
+  },
+  "test/chat-and-todo-entrances.test.ts": {
+    "requirements": ["REQ-169", "REQ-192", "REQ-363", "REQ-391", "REQ-395", "REQ-433"],
+    "kind": "A",
+    "own": true
+  },
+  "test/room-and-computer-entrances.test.ts": {
+    "requirements": ["REQ-15", "REQ-40", "REQ-171", "REQ-186", "REQ-331", "REQ-393"],
+    "kind": "A",
+    "own": true
+  },
+  "test/operations-entrances.test.ts": {
+    "requirements": ["REQ-26", "REQ-45", "REQ-55", "REQ-167", "REQ-227"],
+    "kind": "A",
+    "own": true
+  },
+  "test/named-person-entrances.test.ts": {
+    "requirements": ["REQ-7", "REQ-24", "REQ-334"],
+    "kind": "A",
+    "own": true
+  },
+  "test/approval-command-entrances.test.ts": {
+    "requirements": ["REQ-42", "REQ-52"],
+    "kind": "A",
+    "own": true
   }
 }

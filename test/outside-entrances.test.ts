@@ -5,13 +5,10 @@ import { createHash, createHmac, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import type { App as BoltApp } from "@slack/bolt";
 import { PUBLIC } from "@microsoft/teams.api";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { Agent } from "undici";
 import { createServer } from "../src/api/server.ts";
 import { orgId } from "../src/config.ts";
 import { installCronQueue } from "../src/cron/job-queue.ts";
 import { grantAppRole } from "../src/persistence/app-role-grants.ts";
-import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { createManagedSlack } from "../src/surfaces/slack-managed.ts";
 import { signGenericChat, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "../src/surfaces/generic-chat/protocol.ts";
 import { inTenant } from "../src/tenants/claim.ts";
@@ -20,6 +17,15 @@ import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { browserImpersonationCookie, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
+import {
+  ANDO,
+  TEAMS,
+  TEAMS_SERVICE_URL,
+  assertInsideRequest,
+  connectOutsideVendors,
+  rerouteOutsideConnections,
+  vendorSigner,
+} from "./support/outside-vendors.ts";
 import { settle } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { APP_ROLE, ownerUrl, TEST_TENANT, testTenant } from "./support/test-tenant.ts";
@@ -36,39 +42,23 @@ const CHAT_SECRET = "outside-entrances-partner-chat".repeat(2);
 const CHAT_ISSUER = "https://idp.example";
 const RELAY_TOKEN = "outside-entrances-slack-relay".repeat(2);
 const OPENAI_KEY = "sk-company-voice";
-const ANDO = { workspaceId: "ws_01jzn7e61x3a7v9h2r7t2m3q4p", apiKey: "ando_sk_test", senderKey: "ando-sender-key-1" };
-const TEAMS = {
-  tenantId: "0f2e7c64-5b1a-4d3e-9c8b-2a6f1e4d7b90",
-  appId: "3d9b1f27-8e4c-4a6b-b5d2-7c1e9f0a4b63",
-  appSecret: "bot-secret",
-};
 const GMAIL = {
   topic: "projects/test/topics/gmail",
   audience: "https://qm.test/v1/loop-ingress/gmail",
   serviceAccount: "push@test.iam.gserviceaccount.com",
 };
 
-const vendorKey = await generateKeyPair("RS256");
-const strangerKey = await generateKeyPair("RS256");
-const vendorKeys = { keys: [{ ...(await exportJWK(vendorKey.publicKey)), kid: "k1", alg: "RS256" }] };
-const signedBy = (key: typeof vendorKey.privateKey, issuer: string, audience: string, claims: Json) =>
-  new SignJWT(claims)
-    .setProtectedHeader({ alg: "RS256", kid: "k1" })
-    .setIssuer(issuer)
-    .setAudience(audience)
-    .setIssuedAt()
-    .setExpirationTime("5m")
-    .sign(key);
+const vendor = await vendorSigner();
+const stranger = await vendorSigner();
 
 const vendors = new Map<string, (asked: Asked) => Response | Promise<Response>>();
 const asked: { url: string; request: Asked }[] = [];
 const network = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : String(input));
-  const vendor = vendors.get(`${url.origin}${url.pathname}`);
-  if (!vendor) {
-    if (url.hostname !== "127.0.0.1" && !url.hostname.endsWith("sprites.dev") && !url.hostname.endsWith(".invalid"))
-      throw new Error(`unexpected outside request to ${url.origin}${url.pathname}`);
+  const answer = vendors.get(`${url.origin}${url.pathname}`);
+  if (!answer) {
+    assertInsideRequest(url);
     return network(input, init);
   }
   const request = {
@@ -77,18 +67,11 @@ globalThis.fetch = async (input, init) => {
     body: init?.body ? Buffer.from(await new Response(init.body).arrayBuffer()).toString() : "",
   };
   asked.push({ url: url.href, request });
-  return vendor(request);
+  return answer(request);
 };
-const rerouted = new Map<string, string>();
-const loopback = new Agent();
-const dispatch = Agent.prototype.dispatch;
-Agent.prototype.dispatch = function (options, handler) {
-  const origin = rerouted.get(new URL(options.origin!).origin);
-  if (!origin) throw new Error(`unexpected outside request to ${options.origin}`);
-  return dispatch.call(loopback, { ...options, origin }, handler);
-};
-vendors.set("https://www.googleapis.com/oauth2/v3/certs", () => Response.json(vendorKeys));
-vendors.set(new URL("keys", PUBLIC.openIdMetadataUrl).href, () => Response.json(vendorKeys));
+const { rerouted } = rerouteOutsideConnections();
+vendors.set("https://www.googleapis.com/oauth2/v3/certs", () => Response.json(vendor.jwks));
+vendors.set(new URL("keys", PUBLIC.openIdMetadataUrl).href, () => Response.json(vendor.jwks));
 
 const config = testConfig({
   signingSecret: SECRET,
@@ -99,11 +82,7 @@ const config = testConfig({
   gmailPubSub: GMAIL,
   openaiApiKey: OPENAI_KEY,
 });
-const owner = createPgPool(ownerUrl(config.databaseUrl!).toString());
-await owner.q("UPDATE tenants SET settings = settings || $2 WHERE id = $1", [
-  TEST_TENANT,
-  { ando: ANDO, teams: TEAMS },
-]);
+const owner = await connectOutsideVendors(config.databaseUrl!);
 await owner.q("INSERT INTO tenant_external_orgs(issuer, org_id, tenant) VALUES ($1, '7001', $2)", [
   CHAT_ISSUER,
   TEST_TENANT,
@@ -264,24 +243,24 @@ test("an Ando message is taken in only from the workspace this organization is b
 
 test("a Teams activity is accepted only for a bound Microsoft tenant, with Microsoft's signature for this bot and this service", async () => {
   const deliver = async (
-    { key = vendorKey.privateKey, audience = TEAMS.appId, serviceurl = "https://smba.trafficmanager.net/amer/" } = {},
+    { signer = vendor, audience = TEAMS.appId, serviceurl = TEAMS_SERVICE_URL } = {},
     tenantId = TEAMS.tenantId,
   ) =>
     send(
       "POST",
       "/v1/surfaces/teams/activities",
-      bearer(await signedBy(key, PUBLIC.tokenIssuer, audience, { serviceurl })),
+      bearer(await signer.sign(PUBLIC.tokenIssuer, audience, { serviceurl })),
       JSON.stringify({
         type: "message",
         id: "1700000000002",
-        serviceUrl: "https://smba.trafficmanager.net/amer/",
+        serviceUrl: TEAMS_SERVICE_URL,
         from: { id: "29:ada", name: "Ada" },
         recipient: { id: `28:${TEAMS.appId}`, name: "QM" },
         conversation: { id: "19:abc@thread.tacv2", conversationType: "meeting", tenantId },
         text: "hello",
       }),
     );
-  refused(await deliver({ key: strangerKey.privateKey }), 401, "unauthorized");
+  refused(await deliver({ signer: stranger }), 401, "unauthorized");
   refused(await deliver({ audience: "1b4e28ba-2fa1-11d2-883f-0016d3cca427" }), 401, "unauthorized");
   refused(await deliver({ serviceurl: "https://elsewhere.example/" }), 401, "unauthorized");
   refused(await deliver({}, "1b4e28ba-2fa1-11d2-883f-0016d3cca427"), 404, "unknown_account");
@@ -335,7 +314,7 @@ test("a Gmail notice is taken in only when Google signed it for this address and
     { kind: "gmail", gmail: { email: "alice@example.com", historyId: "10", expiresAt: Date.now() + 3_600_000 } },
   ]);
   const deliver = async ({
-    key = vendorKey.privateKey,
+    signer = vendor,
     audience = GMAIL.audience,
     email = GMAIL.serviceAccount,
     mailbox = "alice@example.com",
@@ -343,7 +322,7 @@ test("a Gmail notice is taken in only when Google signed it for this address and
     send(
       "POST",
       "/v1/loop-ingress/gmail",
-      bearer(await signedBy(key, "https://accounts.google.com", audience, { email, email_verified: true })),
+      bearer(await signer.sign("https://accounts.google.com", audience, { email, email_verified: true })),
       JSON.stringify({
         message: {
           data: Buffer.from(JSON.stringify({ emailAddress: mailbox, historyId: "20" })).toString("base64"),
@@ -351,7 +330,7 @@ test("a Gmail notice is taken in only when Google signed it for this address and
       }),
     );
   for (const [forgery, changed] of Object.entries({
-    "another key": { key: strangerKey.privateKey },
+    "another key": { signer: stranger },
     "another address": { audience: "https://elsewhere.example/" },
     "another service account": { email: "push@example.com" },
   })) {
@@ -787,12 +766,12 @@ test("a mailbox notice checks only the watch on that mailbox, and only when Goog
     (await owner.q("SELECT data->>'id' AS id FROM pgboss.job WHERE name = 'watch-check' AND data ? 'id'")).map(
       (r) => r.id,
     );
-  const deliver = async (email: string, key = vendorKey.privateKey, serviceAccount = GMAIL.serviceAccount) =>
+  const deliver = async (email: string, signer = vendor, serviceAccount = GMAIL.serviceAccount) =>
     send(
       "POST",
       "/v1/gmail/push",
       bearer(
-        await signedBy(key, "https://accounts.google.com", GMAIL.audience, {
+        await signer.sign("https://accounts.google.com", GMAIL.audience, {
           email: serviceAccount,
           email_verified: true,
         }),
@@ -801,7 +780,7 @@ test("a mailbox notice checks only the watch on that mailbox, and only when Goog
         message: { data: Buffer.from(JSON.stringify({ emailAddress: email, historyId: 12 })).toString("base64") },
       }),
     );
-  refused(await deliver("bob@example.com", strangerKey.privateKey), 401, "unauthorized");
+  refused(await deliver("bob@example.com", stranger), 401, "unauthorized");
   refused(await deliver("bob@example.com", undefined, "someone@example.com"), 401, "unauthorized");
   assert.deepEqual(await queued(), []);
   answered(await deliver("alice@example.com"), 202, { ok: true });
