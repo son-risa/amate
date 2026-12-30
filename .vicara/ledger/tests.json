@@ -8487,13 +8487,7 @@
   },
   "TST-1986": {
     "file": "test/capability-routes.test.ts",
-    "name": "another public-channel user can read an OWNER cron but cannot patch, run, or delete it",
-    "runner": "core:capability-routes",
-    "promises": ["PRM-566", "PRM-567"]
-  },
-  "TST-1987": {
-    "file": "test/capability-routes.test.ts",
-    "name": "a channel cron is readable by a member but never administrable by them (your boss's channel cron stays out of your DM's control)",
+    "name": "another user can read a cron but never administer it, from the same public channel or from their DM",
     "runner": "core:capability-routes",
     "promises": ["PRM-566", "PRM-567"]
   },
@@ -10995,7 +10989,7 @@
   },
   "TST-3119": {
     "file": "test/meeting-routes.test.ts",
-    "name": "without a calendar connection the start turn ends silently and the note offers the connection",
+    "name": "without a calendar connection the meeting is titled by its start and the note has no brief",
     "promises": ["PRM-1123"]
   },
   "TST-3120": {
@@ -11069,7 +11063,7 @@
   },
   "TST-3133": {
     "file": "test/admin-external-users.test.ts",
-    "name": "invitation links work without email delivery and are single use, scoped, and revocable",
+    "name": "mailbox invitation links are single use, scoped, and revocable",
     "runner": "core:admin-external-users",
     "promises": ["PRM-1133", "PRM-1134"]
   },
@@ -12098,7 +12092,7 @@
   },
   "TST-3446": {
     "file": "test/watchers.test.ts",
-    "promises": ["PRM-1370"]
+    "promises": ["PRM-1370", "PRM-2153"]
   },
   "TST-3447": {
     "file": "test/japanese-session-search.test.ts",
@@ -12773,14 +12767,7 @@
   },
   "TST-3567": {
     "file": "test/app-edit-runtime.test.ts",
-    "name": "app edit chats default to Sol Ultrafast, the org setting replaces it, and clearing it restores the default",
-    "runner": "core:app-edit-runtime",
-    "promises": ["PRM-1454"]
-  },
-  "TST-3568": {
-    "file": "test/app-edit-runtime.test.ts",
-    "name": "a deployment that does not offer Sol Ultrafast falls back to the conversation runtime and logs why",
-    "runner": "core:app-edit-runtime",
+    "name": "an own OpenAI key is offered neither Sol Ultrafast for app edits nor fast mode, and the org setting still applies",
     "promises": ["PRM-1454"]
   },
   "TST-3569": {
@@ -14227,18 +14214,6 @@
     "name": "validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader",
     "runner": "core:auto-pilot-scripts",
     "promises": ["PRM-1539"]
-  },
-  "TST-3838": {
-    "file": "test/auto-pilot-tier.test.ts",
-    "name": "ordinary code and tests reach the tier reviewer; protected paths hold the whole change",
-    "runner": "core:auto-pilot-tier",
-    "promises": ["PRM-1540"]
-  },
-  "TST-3839": {
-    "file": "test/auto-pilot-tier.test.ts",
-    "name": "a rename is judged by both of its paths and a link always needs a human, as git reports them",
-    "runner": "core:auto-pilot-tier",
-    "promises": ["PRM-1540"]
   },
   "TST-3840": {
     "file": "test/ci-watch.test.ts",
@@ -18553,7 +18528,9 @@
       "PRM-2135",
       "PRM-2136",
       "PRM-2138",
-      "PRM-2139"
+      "PRM-2139",
+      "PRM-2154",
+      "PRM-2156"
     ]
   },
   "TST-4669": {
@@ -19165,7 +19142,7 @@
   },
   "TST-4936": {
     "file": "test/chat-and-todo-entrances.test.ts",
-    "promises": ["PRM-906", "PRM-1010", "PRM-1106", "PRM-1266", "PRM-1318", "PRM-2121"]
+    "promises": ["PRM-906", "PRM-1010", "PRM-1106", "PRM-1266", "PRM-1318", "PRM-2121", "PRM-2152"]
   },
   "TST-4885": {
     "file": "test/guest-chat-entrances.test.ts",
@@ -19325,7 +19302,7 @@
   },
   "TST-4960": {
     "file": "test/approval-command-entrances.test.ts",
-    "promises": ["PRM-1479", "PRM-1485", "PRM-1486", "PRM-1530"]
+    "promises": ["PRM-1479", "PRM-1485", "PRM-1486", "PRM-1530", "PRM-2151"]
   },
   "TST-4856": {
     "file": "test/admin-read-write-entrances.test.ts",
@@ -21068,7 +21045,7 @@
   },
   "TST-5096": {
     "file": "test/provider-and-session-settings-entrances.test.ts",
-    "promises": ["PRM-1033", "PRM-1051", "PRM-1059", "PRM-1438", "PRM-2070"]
+    "promises": ["PRM-1033", "PRM-1051", "PRM-1059", "PRM-1438", "PRM-2070", "PRM-2155"]
   },
   "TST-5097": {
     "file": "test/provider-and-session-settings-entrances.test.ts",
@@ -21108,6 +21085,7 @@
       "PRM-1263",
       "PRM-1264",
       "PRM-1305",
+      "PRM-1540",
       "PRM-1767",
       "PRM-1817",
       "PRM-2071",
@@ -21542,5 +21520,80 @@
     "name": "sent view opens on Gmail when it sent last, and shows Outlook alone without a switch",
     "runner": "web-ui:sent-mail",
     "promises": ["PRM-310"]
+  },
+  "TST-5171": {
+    "file": "test/outsider-trust-entrances.test.ts",
+    "name": "PRM-2150: a Slack room with outsiders is answered only for the ones an admin trusted there",
+    "runner": "core:outsider-trust-entrances",
+    "promises": ["PRM-2150"]
+  },
+  "TST-5172": {
+    "file": "test/outsider-trust-entrances.test.ts",
+    "runner": "core:outsider-trust-entrances",
+    "promises": ["PRM-2150"]
+  },
+  "TST-5173": {
+    "file": "test/app-edit-default-entrances.test.ts",
+    "promises": ["PRM-1454"]
+  },
+  "TST-5174": {
+    "file": "test/app-edit-default-entrances.test.ts",
+    "name": "PRM-1454: app edits run on the default model where it is offered, on the admin's while set, and on neither where it is not offered",
+    "runner": "core:app-edit-default-entrances",
+    "promises": ["PRM-1454"]
+  },
+  "TST-5175": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-1540: one protected path, a file moved out of one, or a link sends the whole change to a person",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-1540"]
+  },
+  "TST-5176": {
+    "file": "test/watchers.test.ts",
+    "name": "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused",
+    "runner": "core:watchers",
+    "promises": ["PRM-1370", "PRM-2153"]
+  },
+  "TST-5177": {
+    "file": "test/approval-command-entrances.test.ts",
+    "name": "PRM-2151: a recursive delete waits for approval, making a file system is refused, deleting one file runs",
+    "runner": "core:approval-command-entrances",
+    "promises": ["PRM-2151"]
+  },
+  "TST-5178": {
+    "file": "test/command-policy.test.ts",
+    "name": "recursive delete is gated in every flag form and order",
+    "runner": "core:command-policy",
+    "promises": ["PRM-2151"]
+  },
+  "TST-5179": {
+    "file": "test/command-policy.test.ts",
+    "name": "fork bomb is denied",
+    "runner": "core:command-policy",
+    "promises": ["PRM-2151"]
+  },
+  "TST-5180": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "name": "PRM-2152: a person the directory sync took out stays refused after the chat host calls them a member",
+    "runner": "core:chat-and-todo-entrances",
+    "promises": ["PRM-2152"]
+  },
+  "TST-5181": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "PRM-2154: session logs are saved for the conversation or session that sent them, and a caller outside it is refused",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2154"]
+  },
+  "TST-5182": {
+    "file": "test/provider-and-session-settings-entrances.test.ts",
+    "name": "PRM-2155: session logs are taken only where SESSION_ARCHIVES_ENABLED is true, and a retention outside its range stops the start",
+    "runner": "core:provider-and-session-settings-entrances",
+    "promises": ["PRM-2155"]
+  },
+  "TST-5183": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "PRM-2156: a release notice without a sandbox provider's secret is refused the same for a computer that exists and one that does not",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2156"]
   }
 }

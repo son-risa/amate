@@ -1,6 +1,6 @@
 import type { Tenant } from "../tenants/context.ts";
 import { asError, errMessage } from "../util/errors.ts";
-import { headSlice } from "../util/text.ts";
+import { headSlice } from "../../plugins/chassis/src/text.ts";
 const DECISION_MODES = ["off", "observe", "enforce"] as const;
 type DecisionMode = (typeof DECISION_MODES)[number];
 const DECISION_HOOK_POINTS = {

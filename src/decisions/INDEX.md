@@ -55,13 +55,13 @@ A decision rule asks a classifier model one multiple-choice question about a tur
 
 ## Files
 
-| File                         | What it is                                                                                                                               |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/decisions/decisions.ts` | Types, hook table, rule and provider validation, `checkRuleSet`, `settle`, `runHook`, persona wildcard expansion.                        |
-| `src/decisions/hooks.ts`     | `createDecisionHooks`, `createReplyCheck`, `turnStartOnce`, `routeTurnRuntime`, state text builders, `auditDecision`.                    |
-| `src/decisions/providers.ts` | `createDecisionBackend`: endpoint and auth resolution, the four protocols, response parsing.                                             |
-| `src/decisions/steer.ts`     | Guardrail steering: `createSteering`, `steeringCheckpoints`, `parseGuardrails`, `skillGuardrails`, the built-in steer rule and provider. |
-| `src/decisions/store.ts`     | `createPostgresDecisionStore`: providers and rules in Postgres with a short cache.                                                       |
+| File                         | What it is                                                                                                                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/decisions/decisions.ts` | Types, hook table, rule and provider validation, `checkRuleSet`, `settle`, `runHook`, persona wildcard expansion. Error text is cut with `plugins/chassis/src/text.ts#headSlice`. |
+| `src/decisions/hooks.ts`     | `createDecisionHooks`, `createReplyCheck`, `turnStartOnce`, `routeTurnRuntime`, state text builders, `auditDecision`.                                                             |
+| `src/decisions/providers.ts` | `createDecisionBackend`: endpoint and auth resolution, the four protocols, response parsing.                                                                                      |
+| `src/decisions/steer.ts`     | Guardrail steering: `createSteering`, `steeringCheckpoints`, `parseGuardrails`, `skillGuardrails`, the built-in steer rule and provider.                                          |
+| `src/decisions/store.ts`     | `createPostgresDecisionStore`: providers and rules in Postgres with a short cache.                                                                                                |
 
 ## Tests
 

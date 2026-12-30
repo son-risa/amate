@@ -320,7 +320,7 @@ export function createModelPicker<T>(bindings: ModelPickerBindings<T>) {
       @mouseenter=${() => cancelLoadoutClose()}
       @mouseleave=${() => queueLoadoutClose()}
       @keydown=${(e: KeyboardEvent) => {
-        if (e.key === "ArrowLeft" || e.key === "Escape") {
+        if (e.key === "Escape" || (e.key === "ArrowLeft" && !(e.target as HTMLElement).matches("input"))) {
           e.preventDefault();
           e.stopPropagation();
           closeLoadoutSection();

@@ -61,12 +61,8 @@ async function fetchPages<T>(
   return items;
 }
 
-function rankServices(items: Array<Omit<ConnectionService, "popularity">>): ConnectionService[] {
-  const services: ConnectionService[] = [];
-  for (const item of items)
-    if (item.id !== "slack" && !services.some((service) => service.id === item.id))
-      services.push({ ...item, popularity: 100000 - services.length });
-  return services;
+function uniqueServices(items: ConnectionService[]): ConnectionService[] {
+  return items.filter((item, at) => item.id !== "slack" && items.findIndex(({ id }) => id === item.id) === at);
 }
 
 export class OnboardingWelcome extends LitElement {
@@ -292,7 +288,6 @@ export class OnboardingWelcome extends LitElement {
           id: account.toolkit,
           name: account.toolkit,
           description: "",
-          popularity: 0,
         };
         const stale = Boolean(account.missingScopes?.length);
         return html`<li class=${stale ? "stale" : ""}>
@@ -423,14 +418,14 @@ export class OnboardingWelcome extends LitElement {
       this.drawPicker();
     };
     const load = async (toolkit: string): Promise<ConnectionService[]> =>
-      rankServices(
-        await fetchPages<Omit<ConnectionService, "popularity">>(
+      uniqueServices(
+        await fetchPages<ConnectionService>(
           (cursor) =>
             `${this.base}api/composio/toolkits?${new URLSearchParams({ cursor, ...(toolkit ? { toolkit } : {}) })}`,
           controller.signal,
           t("App connections are unavailable right now. Please try again."),
           t("Could not finish loading apps. Please try again."),
-          toolkit ? undefined : (items) => show(rankServices(items)),
+          toolkit ? undefined : (items) => show(uniqueServices(items)),
         ),
       );
     try {
@@ -666,7 +661,7 @@ export class OnboardingWelcome extends LitElement {
                     >
                       <strong>${outcome.title}</strong>
                       ${outcome.detail ? html`<p>${outcome.detail}</p>` : nothing}
-                      ${["cancelled", "failed"].includes(this.connectionOutcome) && this.retryService ? html`<button class="btn" @click=${() => this.authorize({ ...this.retryService!, description: "", popularity: 0 }, this.retryService!.replaces)}>${t("Try again")}</button>` : nothing}
+                      ${["cancelled", "failed"].includes(this.connectionOutcome) && this.retryService ? html`<button class="btn" @click=${() => this.authorize({ ...this.retryService!, description: "" }, this.retryService!.replaces)}>${t("Try again")}</button>` : nothing}
                     </div>`
                   : nothing
               }

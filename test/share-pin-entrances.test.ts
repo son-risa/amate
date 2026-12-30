@@ -10,7 +10,7 @@ import { portalSigner, browserSessionCookie, browserSessionDeps } from "./suppor
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
-import { testMap } from "./support/test-database.ts";
+import { mcpKey, testMap } from "./support/test-database.ts";
 import { testTenant } from "./support/test-tenant.ts";
 import { listen, close } from "./support/http-server.ts";
 
@@ -26,7 +26,7 @@ const config = testConfig({
   adminGrants: "admin-alice:org_admin",
 });
 const built = stopAtEnd(buildApp(config));
-const mcpServers = createMcpServerStore(testMap<McpServer>());
+const mcpServers = createMcpServerStore(testMap<McpServer>(), mcpKey);
 const deps = {
   ...testCore(built),
   ...browserSessionDeps,

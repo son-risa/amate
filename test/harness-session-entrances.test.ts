@@ -2,6 +2,7 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -51,6 +52,7 @@ const config = testConfig({
   publicUrl: "https://qm.test",
   publicWebUrl: "https://qm.test",
   modelGateway: gateway,
+  sessionArchiveRetentionDays: 90,
 });
 const built = stopAtEnd(buildApp(config, { canClaimRuns: () => false }));
 const server = createServer(built.app, {
@@ -494,4 +496,42 @@ test("a session told to stop before its program connected is gone once an hour h
   assert.equal((await old.alice("GET", old.path)).status, 404);
   assert.equal((await recent.alice("GET", recent.path)).status, 200);
   assert.deepEqual(await wakes(old.session.id), []);
+});
+
+const archived = () => ({ archiveId: randomUUID(), report: "# what went wrong" });
+
+test("PRM-2154: session logs are saved for the conversation or session that sent them, and a caller outside it is refused", async () => {
+  const { alice, session, token } = await start();
+  const bridge = bearer(token);
+  const inRoom = await agent("alice", ROOM, { audienceScopeId: ROOM });
+  const saved = [
+    await inRoom("POST", "/v1/session-archives", archived()),
+    await bridge("POST", `${SESSIONS}/archive`, archived()),
+  ];
+  for (const { status, json, text } of saved) {
+    assert.equal(status, 201, text);
+    assert.equal((await built.files.get(json.report.id))?.ownerScopeId, ROOM);
+  }
+  const rows = await built.auditLog.tail(testTenant, { limit: 10, scopeLabel: ROOM, action: "session.archive" });
+  assert.deepEqual(
+    rows.map((row) => [row.principalId, row.resource]).toSorted(),
+    saved.map(({ json }) => [session.owner, json.report.id]).toSorted(),
+  );
+
+  const outsider = await agent("carol", personalScope("carol"), { audienceScopeId: ROOM });
+  const unbound = await agent("alice", ROOM, { audienceScopeId: ROOM, threadRef: undefined });
+  assert.equal((await outsider("POST", "/v1/session-archives", archived())).status, 403);
+  const loose = await unbound("POST", "/v1/session-archives", archived());
+  assert.deepEqual([loose.status, loose.json.error], [403, "conversation_token_required"]);
+  assert.equal((await alice("POST", `${SESSIONS}/archive`, archived())).status, 403);
+});
+
+test("PRM-2156: a release notice without a sandbox provider's secret is refused the same for a computer that exists and one that does not", async () => {
+  const { session } = await start();
+  const notice = (id: string) =>
+    send("POST", `/v1/sandboxes/${id}/release-notice`, { authorization: "Bearer wrong" }, { reason: "idle" });
+  for (const id of [session.sandboxId, "no-such-computer"]) {
+    const { status, json } = await notice(id);
+    assert.deepEqual([status, json.error], [401, "unauthorized"]);
+  }
 });

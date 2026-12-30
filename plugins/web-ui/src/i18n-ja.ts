@@ -3920,4 +3920,9 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "this conversation has no default computer; pass sandboxId":
     "この会話には既定のコンピュータがありません。sandboxId を指定してください",
   "the harness session this grant belongs to has ended": "この許可を出した Claude Code の作業は、もう終わっています",
+  "this deployment does not save session logs": "この環境では、セッションのログを保存しません",
+  "Another person's watch can only be paused, and only by an org admin.":
+    "ほかの人の見張りは一時停止しかできません。一時停止できるのは組織の管理者だけです。",
+  "destinationKey is not one of the destinations available for this conversation":
+    "destinationKey が、この会話で使える送り先のどれでもありません",
 } satisfies Record<string, string>);

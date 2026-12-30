@@ -3521,10 +3521,16 @@
     "name": "見張り（watcher）は、持ち主が認めた元だけを持ち主の資格で読み、認めた範囲の外では動かず、取り消しや会員の外れで止まる",
     "level": "medium",
     "parent": "REQ-44",
-    "surfaces": ["route:GET /v1/watchers", "route:POST /v1/watchers", "trigger:Watcher"],
+    "surfaces": [
+      "route:GET /v1/watchers",
+      "route:POST /v1/watchers",
+      "route:GET /v1/admin/watchers",
+      "route:POST /v1/admin/watchers",
+      "trigger:Watcher"
+    ],
     "origin": "upstream",
     "state": "current",
-    "note": "上流 cd77a7478a までの取り込みで上流が足した（7997f2ab99）。操作の一覧の A-628（GET /v1/watchers）と A-629（POST /v1/watchers）。src/api/routes/watchers.ts の manage。約束は上流の試験 test/watchers.test.ts が持つ。グループの範囲と、同僚の許しでの見張りは、メールは持ち主だけが使うという fork の決まりで断る（パッチ 0886、約束 PRM-1370）。"
+    "note": "上流 cd77a7478a までの取り込みで上流が足した（7997f2ab99）。操作の一覧の A-628（GET /v1/watchers）と A-629（POST /v1/watchers）。src/api/routes/watchers.ts の manage。約束は上流の試験 test/watchers.test.ts が持つ。グループの範囲と、同僚の許しでの見張りは、メールは持ち主だけが使うという fork の決まりで断る（パッチ 0886、約束 PRM-1370）。 管理者の口（A-641・A-642）は上流 738108438 までの取り込みで足した。約束は PRM-2153。"
   },
   "REQ-428": {
     "name": "外のアプリの知らせ（Gmail・Composio）は、署名の合うものだけを受け、合う見張りを起こすだけで、知らせの本文を AI に渡さない",
@@ -3630,5 +3636,23 @@
     "origin": "upstream",
     "state": "current",
     "note": "上流 fb3086369 までの取り込みで文を改めた（325cb8e88）。src/api/routes/secret-drop.ts の brainDestination と dropFormHtml。約束は上流の試験 test/memory-brain-secret-drop.test.ts が持つ。エージェントを通さない変更のときの文は試験が見ていない。"
+  },
+  "REQ-438": {
+    "name": "作業の記録の保存は、設定を入れなければ動かず、入れた配備では、会話と Claude Code が送った記録をその範囲のファイルとして保存し、範囲の外の人と、提供元の秘密の無い知らせは断る",
+    "level": "medium",
+    "parent": "REQ-43",
+    "surfaces": [
+      "route:POST HARNESS_ARCHIVE_PATH",
+      "route:POST SESSION_ARCHIVE_PATH",
+      "route:GET /v1/session-archives/collector",
+      "route:POST SANDBOX_RELEASE_NOTICE_PATH",
+      "agent-api:POST /v1/session-archives",
+      "env:SESSION_ARCHIVES_ENABLED",
+      "env:SESSION_ARCHIVE_RETENTION_DAYS",
+      "sweeper:session archive retention"
+    ],
+    "origin": "upstream",
+    "state": "current",
+    "note": "上流 738108438 までの取り込みで上流が足した。既定はオフ。操作の一覧の A-643〜A-646、設定の S-687・S-688、表の D-204。src/harness/session-archive.ts と src/api/routes/harness-sessions.ts。約束は PRM-2154〜2156。期限が来た記録を消す見回りと、同じ記録を 2 度送っても 1 つなことは、上流の部品の試験 test/session-archive.test.ts が見ていて、約束には結んでいない。提供元の秘密を持つ作業場の種類は、いまの木には無い。"
   }
 }

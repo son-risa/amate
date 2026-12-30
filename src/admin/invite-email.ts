@@ -1,6 +1,19 @@
+import { randomUUID } from "node:crypto";
+import pg from "pg";
+import { mintSignedPayload } from "../auth/signed-token.ts";
+import type { createInvitationReceipts } from "../auth/replay-dedupe.ts";
+import type { Tenant } from "../tenants/context.ts";
+import type { ExternalMember } from "../identity/external-members.ts";
+import { errorCategory } from "../util/errors.ts";
+import { trimTrailingSlashes } from "../util/text.ts";
+import { type Mailer, ResendError } from "../../plugins/chassis/src/resend.ts";
 import { idpAssertionSigner, postAsClient, type ClientAssertion } from "../../plugins/chassis/src/client-assertion.ts";
 import { escapeHtml } from "../../plugins/chassis/src/html-escape.ts";
 import { supportedLanguage, translator } from "../util/i18n.ts";
+
+export const INVITE_PURPOSE = "accepted-email-invite";
+const INVITE_TTL_HOURS = 24;
+export const INVITE_TTL_MS = INVITE_TTL_HOURS * 60 * 60 * 1000;
 
 export const INVITE_EMAIL_NOT_CONFIGURED =
   "invitation emails are not configured — set RESEND_API_KEY and AUTH_EMAIL_FROM on core (the same Resend key and verified sender the sign-in broker uses)";
@@ -51,6 +64,67 @@ export function createIdpAccounts(
       throw new Error(`the identity provider refused to freeze the account: HTTP ${r.status}`);
     },
   };
+}
+
+function deliveryFailure(error: unknown): string {
+  if (error instanceof ResendError) return error.message;
+  const cause = error instanceof Error ? (error.cause ?? error) : error;
+  if (cause && typeof cause === "object" && "code" in cause) {
+    const code = ["ENOTFOUND", "EAI_AGAIN", "CERT_HAS_EXPIRED", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET"].find(
+      (name) => name === cause.code,
+    );
+    if (code) return code;
+  }
+  return errorCategory(cause instanceof Error ? cause : error);
+}
+
+export async function sendInvitation(
+  tenant: Tenant,
+  a: {
+    member: ExternalMember;
+    org: string;
+    invitedBy: string;
+    brandName: string;
+    portalUrl: string;
+    secret: string;
+    mailer: Mailer;
+    receipts: ReturnType<typeof createInvitationReceipts>;
+    language?: string;
+  },
+): Promise<string | undefined> {
+  const { email, inviteId, expiresAt, updatedAt: iat } = a.member;
+  const aud = trimTrailingSlashes(a.portalUrl);
+  const jti = randomUUID();
+  const exp = iat + INVITE_TTL_MS;
+  const token = await mintSignedPayload(
+    { purpose: INVITE_PURPOSE, inviteId, email, org: a.org, t: tenant.id, aud, iat, exp, jti },
+    a.secret,
+  );
+  const t = translator(supportedLanguage(a.language));
+  const signInUrl = `${aud}/auth/invite#token=${encodeURIComponent(token)}`;
+  const message = renderInviteEmail({
+    to: email,
+    brandName: a.brandName,
+    invitedBy: a.invitedBy,
+    signInUrl,
+    expiresAt,
+    magicLink: true,
+    ...(a.language ? { language: a.language } : {}),
+  });
+  try {
+    const receipt = await a.mailer.send({ to: email, ...message });
+    if (!receipt?.trim())
+      return t("Invitation email acceptance unconfirmed: unreadable response or missing message ID");
+  } catch (e) {
+    return t("Invitation email delivery failed: {reason}", { reason: deliveryFailure(e) });
+  }
+  try {
+    if (!(await a.receipts.record(tenant, jti, exp))) return t("Invitation link activation failed: duplicate receipt");
+  } catch (e) {
+    const reason = e instanceof pg.DatabaseError ? `SQLSTATE ${e.code}` : errorCategory(e);
+    console.warn(`[invite] receipt write failed: ${reason}`);
+    return t("Invitation email accepted but link activation failed");
+  }
 }
 
 export function renderInviteEmail(a: {

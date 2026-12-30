@@ -61,6 +61,7 @@ The service is built once at boot as nested wrappers, inside out: `createPostgre
 
 ## Already here, don't rebuild
 
+- Surrogate-safe head cut for captured and injected text: `plugins/chassis/src/text.ts#headSlice`.
 - Per-conversation filtering: wrap with `src/memory/disclosure.ts#disclosedMemory` (API routes: `src/api/routes/memory-access.ts#memoryForRequest`). Do not filter facts by hand.
 - Writes and forgets that must report provider problems: `src/memory/provider-outcome.ts#writeFacts`, `forgetFacts`. For other operations `withProviders` collects outcomes, and `problemOf` and `problemLine` phrase them. `requestKey` makes the deterministic idempotency key.
 - Multi-scope reads with de-duplication across notebooks and providers: `recallAcrossScopes`, `searchAcrossScopes` (`src/memory/cross-scope.ts#copyRounds`). Rendering: `renderRecall` (fact blocks and brain cards in one fenced block, `src/util/text.ts#quotedSections`), `renderFacts`, `factLine`; other untrusted text is fenced by `src/util/text.ts#quotedData`.
@@ -136,7 +137,7 @@ The service is built once at boot as nested wrappers, inside out: `createPostgre
 - Search results carry a provider ref only when that provider has `delete` (`src/memory/provider-router.ts#tagged`). Rows from a room brain carry `source.turnLocal`; the caller renders them every turn and keeps them out of `memoryRecallDelta` (`src/core/orchestrator/run-segment.ts#turnLocal`).
 - `createPerTurnStrategy` defaults `captureQuietMs` to 0 (capture after every turn); the 180 s default is `src/memory/strategies/per-turn.ts#DEFAULT_CAPTURE_QUIET_MS`, applied by `src/config.ts#MEMORY_CAPTURE_QUIET_MS`.
 - Turn-end extraction swallows model and parse errors and captures nothing (`src/memory/strategies/per-turn.ts#extractFacts`). `extractChannelMessages` throws instead, which lets passive capture halve the batch and retry (`src/memory/passive-channel-capture.ts#isTerminalExtractionError`).
-- `classifiedMemory.capture` skips its model call when the mode is `automatic` and one label per fact was supplied (`src/memory/classification.ts#preclassified`); otherwise it keeps the stricter of the supplied and the model's label. A failed classification yields `unknown`.
+- `classifiedMemory.capture` skips its model call when the mode is `automatic` and one label per fact was supplied (`src/memory/classification.ts#preclassified`); otherwise it keeps the stricter of the supplied and the model's label. A failed classification yields `unknown`. Outside a request it is attributed to the fact's author on the company account, never the author's personal key (`src/memory/classification.ts#modelAccount: "company"`).
 - A registry version that fails to resolve keeps the last valid snapshot and is not retried until the version changes (`src/memory/registry-memory.ts#current`). Disabled bindings still run as refusing routes so calls report a `disabled` outcome (`src/memory/registry-memory.ts#disabledRoute`), except those disabled as `id_taken`.
 - The registry service's `roomNotes` always uses the notebook-plus-overlay service, not the current registry snapshot (`src/memory/registry-memory.ts#overlayOnly`).
 - Routed `capture` returns the largest provider count, not the sum (`src/memory/provider-router.ts#Math.max`).

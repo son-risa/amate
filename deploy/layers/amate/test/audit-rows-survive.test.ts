@@ -224,6 +224,7 @@ const UNRECORDED = new Map<string, { why: string; rows?: [string, number][] }>([
     { why: "egress decisions go to the egress audit sink, not the audit log", rows: [["", 1]] },
   ],
   ["src/audit/audit-log.ts", { why: "recordAuditInBinding itself; its rows are counted where it is called" }],
+  ["src/api/slack-core-client.ts", { why: AT_BASE }],
   ["src/connectors/gmail-watch.ts", { why: AT_BASE }],
   ["src/core/approval-requester.ts", { why: AT_BASE }],
   ["src/core/orchestrator/admit.ts", { why: AT_BASE }],

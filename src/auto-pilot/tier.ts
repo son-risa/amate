@@ -1,3 +1,5 @@
+import type { Checkout } from "./review.ts";
+
 const protectedDirectories = new Set(
   ".auto-pilot .claude .codex .cursor .agents .github .gitlab .husky skills skills-seed prompts auto-pilot workflows scripts auth authentication authorization security secrets credentials crypto infra infrastructure deploy deployment migrations terraform helm k8s kubernetes".split(
     " ",
@@ -18,13 +20,6 @@ export const protectedPaths = {
   modes: LINK_MODES,
 };
 
-export interface Tier {
-  label: "review" | "needs-human";
-  reasons: string[];
-  decision?: "low-risk" | "needs-human";
-  reason?: string;
-}
-
 function protectedPath(path: string): boolean {
   const segments = path.split("/");
   const name = segments.at(-1)!.toLowerCase();
@@ -36,22 +31,15 @@ function protectedPath(path: string): boolean {
   );
 }
 
-export function tierOf(rawDiff: string): Tier {
-  const fields = rawDiff.split("\0");
-  const held: string[] = [];
-  const allowed: string[] = [];
-  for (let at = 0; at < fields.length; at++) {
-    if (!fields[at]!.startsWith(":")) continue;
-    const [oldMode, newMode, , , status = ""] = fields[at]!.slice(1).split(" ");
-    const paths = "RC".includes(status[0] ?? "") ? [fields[++at]!, fields[++at]!] : [fields[++at]!];
-    const link = [oldMode, newMode].some((mode) => LINK_MODES.includes(mode ?? ""));
-    for (const path of paths) {
-      const shown = paths.length > 1 && path === paths[0] ? `${path} (renamed to ${paths[1]})` : path;
-      if (link) held.push(`${shown}: symbolic link or submodule`);
-      else if (protectedPath(path)) held.push(`${shown}: protected authentication, security or infrastructure path`);
-      else allowed.push(shown);
-    }
-  }
-  if (held.length) return { label: "needs-human", reasons: held };
-  return { label: "review", reasons: allowed.length ? allowed : ["no changed files between the base and HEAD"] };
+export function heldPaths({ paths, modes }: Pick<Checkout, "paths" | "modes">): string[] {
+  const linked = modes.split("\n").some((line) =>
+    line
+      .split(" ")
+      .slice(0, 2)
+      .some((mode) => LINK_MODES.includes(mode)),
+  );
+  return [
+    ...(linked ? ["symbolic link or submodule"] : []),
+    ...paths.filter(protectedPath).map((path) => `${path}: protected authentication, security or infrastructure path`),
+  ];
 }

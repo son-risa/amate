@@ -1045,11 +1045,11 @@
     },
     "GET /v1/sessions": {
       "ops": ["A-263"],
-      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289"]
+      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-2152"]
     },
     "GET /v1/sessions/search": {
       "ops": ["A-263"],
-      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289"]
+      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-2152"]
     },
     "GET /v1/sessions/:id": {
       "ops": ["A-265"],
@@ -1768,7 +1768,17 @@
     },
     "POST /v1/surfaces/generic-chat/events": {
       "ops": ["A-522"],
-      "promises": ["PRM-115", "PRM-906", "PRM-2028", "PRM-2121", "PRM-2123", "PRM-2124", "PRM-2125", "PRM-2129"]
+      "promises": [
+        "PRM-115",
+        "PRM-906",
+        "PRM-2028",
+        "PRM-2121",
+        "PRM-2123",
+        "PRM-2124",
+        "PRM-2125",
+        "PRM-2129",
+        "PRM-2152"
+      ]
     },
     "POST /v1/web/approvals/:requestId": {
       "ops": ["A-523"],
@@ -2204,10 +2214,34 @@
       "ops": ["A-640"],
       "promises": ["PRM-2135", "PRM-2138"]
     },
+    "GET /v1/admin/watchers": {
+      "ops": ["A-641"],
+      "promises": ["PRM-2153"]
+    },
+    "POST /v1/admin/watchers": {
+      "ops": ["A-642"],
+      "promises": ["PRM-2153"]
+    },
+    "POST /v1/harness-sessions/archive": {
+      "ops": ["A-643"],
+      "promises": ["PRM-2154"]
+    },
+    "POST /v1/session-archives": {
+      "ops": ["A-644"],
+      "promises": ["PRM-2154"]
+    },
+    "GET /v1/session-archives/collector": {
+      "ops": ["A-645"],
+      "promises": ["PRM-2155"]
+    },
+    "POST /v1/sandboxes/:id/release-notice": {
+      "ops": ["A-646"],
+      "promises": ["PRM-2155", "PRM-2156"]
+    },
     "GET /api/sessions": {
       "alias": "GET /v1/sessions",
       "ops": ["A-263"],
-      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289"]
+      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-2152"]
     },
     "GET /api/sessions/row": {
       "alias": "GET /v1/sessions/row",
@@ -2272,7 +2306,7 @@
     "GET /api/search": {
       "alias": "GET /v1/sessions/search",
       "ops": ["A-263"],
-      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289"]
+      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-2152"]
     },
     "GET /api/resources/search": {
       "alias": "GET /v1/resources/search",

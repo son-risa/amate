@@ -160,6 +160,8 @@ route:GET /v1/web/shared-meetings
 tool-action:auto_pilot.policy
 route:GET /v1/watchers
 route:POST /v1/watchers
+route:GET /v1/admin/watchers
+route:POST /v1/admin/watchers
 trigger:Watcher
 route:POST /v1/gmail/push
 route:POST /v1/composio/push
@@ -176,5 +178,11 @@ route:GET /v1/harness-sessions
 route:GET /v1/harness-sessions/:id
 route:POST /v1/harness-sessions/:id/commands
 route:POST /v1/harness-sessions/:id/wait
+route:POST HARNESS_ARCHIVE_PATH
+route:POST SESSION_ARCHIVE_PATH
+route:GET /v1/session-archives/collector
+route:POST SANDBOX_RELEASE_NOTICE_PATH
+agent-api:POST /v1/session-archives
+sweeper:session archive retention
 trigger:HarnessSession
 sweeper:harness-wakes

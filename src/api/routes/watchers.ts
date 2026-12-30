@@ -3,73 +3,144 @@ import type { RuntimeChoice } from "../../agent/agent.ts";
 import { canManageWatchers } from "../../auth/self-read-audience.ts";
 import { watchAccounts, watchOptions, watchRoute, watchSetup, watchSource } from "../../connectors/watch-sources.ts";
 import { isCronRuntime } from "../../cron/runtime.ts";
-import { parseScopeId } from "../../types.ts";
+import { parseScopeId, type Destination, type ScopeId } from "../../types.ts";
+import { resolveCapabilityDestination } from "../capability-destination.ts";
 import { approvedReplays } from "../contract.ts";
-import { audit } from "./shared.ts";
+import { audit, requireScopedAdmin } from "./shared.ts";
 import { errMessage, reportFailure } from "../../util/errors.ts";
 import { actionApproved } from "../action-approval.ts";
 import { sendJson } from "../http.ts";
 import { supportedLanguage, translator } from "../../util/i18n.ts";
-import { tenantOf, type ApiCtx, type Route } from "./route.ts";
+import { tenantOf, withAdmin, type ApiCtx, type Route } from "./route.ts";
 
 const setup = z.strictObject({
   source: watchSource,
   instruction: z.string().trim().min(1).nullable(),
   runtime: z.custom<RuntimeChoice | null>(isCronRuntime).optional(),
+  destinationKey: z.string().min(1).nullable().optional(),
+  owner: z.string().min(1).optional(),
 });
 
 async function manage(ctx: ApiCtx) {
   const { capability, res } = ctx;
-  const { watchers } = ctx.deps;
   if (!capability || !canManageWatchers(capability)) return sendJson(res, 403, { error: "private_connections" });
-  const { actorId: owner, scopeId: scope } = capability;
+  const { actorId, scopeId } = capability;
+  if (ctx.method === "POST") return saveWatch(ctx, actorId, scopeId);
+  const group = parseScopeId(scopeId).kind === "group";
+  try {
+    const accounts = !group && (await watchAccounts(ctx));
+    if (accounts) return sendJson(res, 200, accounts);
+    const watches = await ctx.deps.watchers.list(tenantOf(ctx), actorId, scopeId);
+    return sendJson(res, 200, { ...watchOptions(ctx.deps, group), watches });
+  } catch (error) {
+    return setupFailed(res, error);
+  }
+}
+
+function setupFailed(res: ApiCtx["res"], error: unknown) {
+  reportFailure("Watch setup", error);
+  return sendJson(res, 400, { error: "watch_setup_failed", message: errMessage(error) });
+}
+
+async function manageAsAdmin(ctx: ApiCtx) {
+  const authz = await requireScopedAdmin(ctx);
+  if (!authz) return;
+  const { actor, scope } = authz;
+  if (ctx.method === "POST") return saveWatch(ctx, actor.id, scope, true);
+  audit(ctx, { principalId: actor.id, action: "watchers.read", resource: "watchers", scopeLabel: scope });
+  const watches = await ctx.deps.watchers.listScope(tenantOf(ctx), scope);
+  return sendJson(ctx.res, 200, { scopeId: scope, watches });
+}
+
+async function saveWatch(ctx: ApiCtx, actor: string, scope: ScopeId, admin = false) {
+  const { capability, res } = ctx;
+  const { watchers } = ctx.deps;
   const group = parseScopeId(scope).kind === "group";
   try {
-    if (ctx.method === "GET") {
-      const accounts = !group && (await watchAccounts(ctx));
-      if (accounts) return sendJson(res, 200, accounts);
-      const watches = await watchers.list(owner, scope);
-      return sendJson(res, 200, { ...watchOptions(ctx.deps, group), watches });
-    }
     const parsed = setup.safeParse(ctx.body);
     if (!parsed.success) return sendJson(res, 400, { error: "bad_request" });
-    const { source, instruction } = parsed.data;
+    const { source, instruction, runtime, destinationKey, owner = actor } = parsed.data;
+    if (owner !== actor && (!admin || instruction !== null))
+      return sendJson(res, 403, {
+        error: "forbidden",
+        message: "Another person's watch can only be paused, and only by an org admin.",
+      });
     if (group || "grantId" in source) return sendJson(res, 403, { error: "wrong_watch_scope" });
+    let destination: Destination | null | undefined;
+    let defaultDestination: Destination | undefined;
+    if (destinationKey === null) {
+      destination = null;
+    } else if (destinationKey !== undefined) {
+      const resolved = capability && resolveCapabilityDestination(capability, destinationKey);
+      if (!resolved?.ok || !resolved.destination) {
+        return sendJson(res, 400, {
+          error: "unknown_destination",
+          message: "destinationKey is not one of the destinations available for this conversation",
+        });
+      }
+      destination = resolved.destination;
+    } else if (capability) {
+      const resolved = resolveCapabilityDestination(capability, undefined);
+      defaultDestination = resolved.ok ? resolved.destination : undefined;
+    }
     const { error, registration } = await watchSetup(ctx, source, instruction !== null);
     if (instruction && error) return sendJson(res, 409, { error });
-    const watch = await watchers.save(tenantOf(ctx), owner, parsed.data, scope, async (replace, editing) => {
-      if (
-        !replace &&
-        (editing || !registration) &&
-        !approvedReplays.has(ctx.req) &&
-        (await ctx.deps.featureFlags.enabled("watch_without_approval", scope))
-      )
-        return true;
-      const t = translator(supportedLanguage(ctx.deps.defaultLanguage));
-      const route = watchRoute(source);
-      let summary = t("Watch {route}", { route });
-      if (!instruction) summary = registration?.pause?.(t, route) ?? t("Pause {route}", { route });
-      else if (editing) summary = t("Update watch instructions or model for {route}", { route });
-      else if (registration) summary = registration.start(t, route);
-      else if (replace) summary = t("Switch connection or feed for {route}", { route });
-      return actionApproved(ctx, { summary });
-    });
+    const watch = await watchers.save(
+      tenantOf(ctx),
+      owner,
+      { source, instruction, runtime, destination, defaultDestination },
+      scope,
+      async (replace, editing) => {
+        if (
+          !admin &&
+          !replace &&
+          (editing || !registration) &&
+          !approvedReplays.has(ctx.req) &&
+          (await ctx.deps.featureFlags.enabled("watch_without_approval", scope))
+        )
+          return true;
+        const t = translator(supportedLanguage(ctx.deps.defaultLanguage));
+        const route = watchRoute(source);
+        let summary = t("Watch {route}", { route });
+        if (!instruction) summary = registration?.pause?.(t, route) ?? t("Pause {route}", { route });
+        else if (editing) summary = t("Update watch instructions or model for {route}", { route });
+        else if (registration) summary = registration.start(t, route);
+        else if (replace) summary = t("Switch connection or feed for {route}", { route });
+        const where = admin ? t(" in {scope}, owned by {owner}", { scope, owner }) : "";
+        return actionApproved(ctx, { summary: `${summary}${where}` });
+      },
+    );
     if (res.writableEnded) return;
     if (watch)
       audit(ctx, {
-        principalId: owner,
+        principalId: actor,
         action: instruction ? "watch.save" : "watch.pause",
         resource: watch.id,
         scopeLabel: scope,
       });
     return watch ? sendJson(res, 201, { watch }) : sendJson(res, 404, { error: "not_found" });
   } catch (error) {
-    reportFailure("Watch setup", error);
-    return sendJson(res, 400, { error: "watch_setup_failed", message: errMessage(error) });
+    return setupFailed(res, error);
   }
 }
 
 export const watcherRoutes: ReadonlyArray<Route<ApiCtx>> = [
   { method: "GET", path: "/v1/watchers", auth: "either", handle: manage },
   { method: "POST", path: "/v1/watchers", auth: "either", handle: manage },
+  ...withAdmin<ApiCtx>([
+    {
+      method: "GET",
+      path: "/v1/admin/watchers",
+      auth: "either",
+      admin: { privateRead: "always" },
+      handle: manageAsAdmin,
+    },
+    {
+      method: "POST",
+      path: "/v1/admin/watchers",
+      auth: "either",
+      admin: { privateRead: "always" },
+      handle: manageAsAdmin,
+    },
+  ]),
 ];

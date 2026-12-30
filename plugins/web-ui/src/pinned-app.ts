@@ -166,20 +166,8 @@ function manageApp(app: FramedApp): void {
   switchView("apps");
 }
 
-function confirmReset(): void {
-  if (confirm(t("Go back to QM's {title} app? Your changes stay in its version history.", { title: page.title })))
-    void load(true);
-}
-
-function confirmUpdate(): void {
-  if (
-    confirm(
-      t("Replace your customized {title} app with QM's latest version? Your changes stay in its version history.", {
-        title: page.title,
-      }),
-    )
-  )
-    void load(true);
+function confirmReplace(question: string): void {
+  if (confirm(question)) void load(true);
 }
 
 const owns = (app: FramedApp | null): boolean => app?.permission === "write";
@@ -309,7 +297,7 @@ function headTpl(app: FramedApp | null, framed: boolean, chats: boolean): Templa
       ${
         app && owns(app)
           ? html`${action(t("Versions"), icon(History, 15), () => manageApp(app))}
-            ${page.customized && !page.resetting ? action(t("Reset"), icon(RotateCcw, 15), confirmReset) : nothing}`
+            ${page.customized && !page.resetting ? action(t("Reset"), icon(RotateCcw, 15), () => confirmReplace(t("Go back to QM's {title} app? Your changes stay in its version history.", { title: page.title }))) : nothing}`
           : nothing
       }
       ${
@@ -376,7 +364,20 @@ function framedTpl(app: FramedApp, chats: boolean): TemplateResult {
       page.updateAvailable
         ? notice(
             t("QM has a newer {title} app. Yours is customized, so it hasn't changed.", { title: page.title }),
-            html`<button class="btn" type="button" ?disabled=${page.resetting} @click=${confirmUpdate}>
+            html`<button
+              class="btn"
+              type="button"
+              ?disabled=${page.resetting}
+              @click=${() =>
+                confirmReplace(
+                  t(
+                    "Replace your customized {title} app with QM's latest version? Your changes stay in its version history.",
+                    {
+                      title: page.title,
+                    },
+                  ),
+                )}
+            >
               ${t("Update")}
             </button>`,
           )

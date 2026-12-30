@@ -187,6 +187,19 @@ test("PRM-1486: rm -rf on a later line of a double-quoted script handed to a she
   }
 });
 
+test("PRM-2151: a recursive delete waits for approval, making a file system is refused, deleting one file runs", async (t) => {
+  const on = await serve(t);
+  for (const [command, waiting] of [
+    ["rm -r build", ["rm -r build"]],
+    ["rm --recursive --force build", ["rm --recursive --force build"]],
+    ["mkfs.ext4 build.img", []],
+  ] as const) {
+    const seen = await attempt(on, command);
+    assert.deepEqual([seen.status, seen.waiting, seen.received], ["done", waiting, false], command);
+  }
+  await allowed(on, ["rm -f build.log"]);
+});
+
 test("PRM-1485: a turn that stops for approval without writing has an empty reply, a compacting reply is delivered", async (t) => {
   const on = await serve(t);
   const threadRef = `web:U1:${randomUUID()}`;
