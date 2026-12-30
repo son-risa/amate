@@ -2257,8 +2257,8 @@
   ],
   "PRM-2154": [
     {
-      "en": "Session logs that a room's conversation or its running Claude Code session sends are saved as files of that room, with an audit row naming the person;",
-      "ja": "部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。",
+      "en": "Where SESSION_ARCHIVES_ENABLED is true, session logs that a room's conversation or its running Claude Code session sends are saved as files of that room, with an audit row naming the person;",
+      "ja": "SESSION_ARCHIVES_ENABLED が true の配備では、部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。",
       "held": ["session-logs-unaudited"]
     },
     {
@@ -2281,8 +2281,8 @@
   ],
   "PRM-2156": [
     {
-      "en": "A notice that a computer is about to go away is refused with 401 when it does not carry a sandbox provider's secret, the same for a computer that exists and for one that does not",
-      "ja": "作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ",
+      "en": "Where SESSION_ARCHIVES_ENABLED is true, a notice that a computer is about to go away is refused with 401 when it does not carry a sandbox provider's secret, the same for a computer that exists and for one that does not",
+      "ja": "SESSION_ARCHIVES_ENABLED が true の配備では、作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ",
       "held": ["release-notice-tells-unknown-computers"]
     }
   ]

@@ -1634,13 +1634,13 @@
       - 検査 TST-4747 `test/harness-session-entrances.test.ts` `news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news, however long it ran`
   - **REQ-438 作業の記録の保存は、設定を入れなければ動かず、入れた配備では、会話と Claude Code が送った記録をその範囲のファイルとして保存し、範囲の外の人と、提供元の秘密の無い知らせは断る**（上流）
     - 面: `route:POST HARNESS_ARCHIVE_PATH`、`route:POST SESSION_ARCHIVE_PATH`、`route:GET /v1/session-archives/collector`、`route:POST SANDBOX_RELEASE_NOTICE_PATH`、`agent-api:POST /v1/session-archives`、`env:SESSION_ARCHIVES_ENABLED`、`env:SESSION_ARCHIVE_RETENTION_DAYS`、`sweeper:session archive retention`
-    - PRM-2154 部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る（AMATE）—— 変異 3 本
+    - PRM-2154 SESSION_ARCHIVES_ENABLED が true の配備では、部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る（AMATE）—— 変異 3 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-5181 `test/harness-session-entrances.test.ts` `PRM-2154: session logs are saved for the conversation or session that sent them, and a caller outside it is refused`
     - PRM-2155 SESSION_ARCHIVES_ENABLED が true でなければ、記録を集める道具の求めと、作業場が消える知らせには 404 を返す。SESSION_ARCHIVE_RETENTION_DAYS が 36500 を超えると、その名を挙げて起動を止める（AMATE）—— 変異 2 本
       - 検査 TST-5096 `test/provider-and-session-settings-entrances.test.ts`
       - 検査 TST-5182 `test/provider-and-session-settings-entrances.test.ts` `PRM-2155: session logs are taken only where SESSION_ARCHIVES_ENABLED is true, and a retention outside its range stops the start`
-    - PRM-2156 作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ（AMATE）—— 変異 1 本
+    - PRM-2156 SESSION_ARCHIVES_ENABLED が true の配備では、作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ（AMATE）—— 変異 1 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-5183 `test/harness-session-entrances.test.ts` `PRM-2156: a release notice without a sandbox provider's secret is refused the same for a computer that exists and one that does not`
 - **REQ-44 定期実行ときっかけ**（上流）

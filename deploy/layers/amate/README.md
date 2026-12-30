@@ -829,9 +829,9 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 命令の既定の決まりでは、フォルダを中身ごと消す命令（rm -r・-rf・--recursive）は、人の承認を待つ。ファイルシステムを作る命令（mkfs）と、増え続けるプログラムを定義する命令は断る。1 つの file を消す命令は実行する | `test/approval-command-entrances.test.ts` | floor-recursive-delete-runs, floor-making-a-file-system-runs, floor-long-delete-flag-unread, floor-fork-bomb-runs, floor-single-delete-asks |
 | 名簿の同期で外れた人が自分の会話の一覧を求めても断られる。外のチャットが、その人を会員として載せた発言を送ってきた後も同じ | `test/chat-and-todo-entrances.test.ts` | chat-host-word-brings-back-a-leaver |
 | 組織の管理者は /v1/admin/watchers で、ある範囲の見張りを見られ、ほかの人の見張りを止められる。止めると、管理者の名が監査の記録に残る。その見張りへの指示は変えられない | `test/watchers.test.ts` | admin-rewrites-anothers-watch, watch-pause-recorded-as-save |
-| 部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る | `test/harness-session-entrances.test.ts` | session-logs-from-outside-the-room, session-logs-from-no-conversation, session-logs-unaudited |
+| SESSION_ARCHIVES_ENABLED が true の配備では、部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る | `test/harness-session-entrances.test.ts` | session-logs-from-outside-the-room, session-logs-from-no-conversation, session-logs-unaudited |
 | SESSION_ARCHIVES_ENABLED が true でなければ、記録を集める道具の求めと、作業場が消える知らせには 404 を返す。SESSION_ARCHIVE_RETENTION_DAYS が 36500 を超えると、その名を挙げて起動を止める | `test/provider-and-session-settings-entrances.test.ts` | session-archives-on-by-default, session-archive-retention-unbounded |
-| 作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ | `test/harness-session-entrances.test.ts` | release-notice-tells-unknown-computers |
+| SESSION_ARCHIVES_ENABLED が true の配備では、作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ | `test/harness-session-entrances.test.ts` | release-notice-tells-unknown-computers |
 
 ## Tests no promise names
 

@@ -4,5 +4,7 @@
 # line here also writes a base line, `# base` and the upstream commit it brought in, and the
 # gate fails once the tree's base moves while a line is still here. An empty door names no base.
 # The change that adds a line says what it is waiting on.
+# releaseNotice saves the logs a sandbox provider sends, with no audit row; the caller is a
+# provider, not a person. It waits on a provider that sends the notice, and none here does.
 # base 73810843848d5a1804bf5f5f99ce78bd03e3a8e9
 harness-sessions.ts POST SANDBOX_RELEASE_NOTICE_PATH releaseNotice

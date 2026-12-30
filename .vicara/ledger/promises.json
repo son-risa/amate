@@ -17590,8 +17590,8 @@
     "settings": []
   },
   "PRM-2154": {
-    "name": "Session logs that a room's conversation or its running Claude Code session sends are saved as files of that room, with an audit row naming the person; a person outside the room, a token bound to no conversation, and an ordinary agent token at the Claude Code entrance are refused",
-    "ja": "部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る",
+    "name": "Where SESSION_ARCHIVES_ENABLED is true, session logs that a room's conversation or its running Claude Code session sends are saved as files of that room, with an audit row naming the person; a person outside the room, a token bound to no conversation, and an ordinary agent token at the Claude Code entrance are refused",
+    "ja": "SESSION_ARCHIVES_ENABLED が true の配備では、部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る",
     "requirement": "REQ-438",
     "origin": "amate",
     "state": "current",
@@ -17608,8 +17608,8 @@
     "settings": ["S-687", "S-688"]
   },
   "PRM-2156": {
-    "name": "A notice that a computer is about to go away is refused with 401 when it does not carry a sandbox provider's secret, the same for a computer that exists and for one that does not",
-    "ja": "作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ",
+    "name": "Where SESSION_ARCHIVES_ENABLED is true, a notice that a computer is about to go away is refused with 401 when it does not carry a sandbox provider's secret, the same for a computer that exists and for one that does not",
+    "ja": "SESSION_ARCHIVES_ENABLED が true の配備では、作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ",
     "requirement": "REQ-438",
     "origin": "amate",
     "state": "current",
