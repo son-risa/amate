@@ -10842,5 +10842,48 @@
     "check_line": "^ *(ok|not ok) \\d+ - ",
     "done_line": "^# fail \\d+$",
     "select": null
+  },
+  {
+    "name": "web-ui:sent-mail",
+    "command": ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "test/sent-mail.test.ts"],
+    "timeout_s": 180,
+    "cwd": "plugins/web-ui",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 2.36
+  },
+  {
+    "name": "web-ui:group-chat-speakers",
+    "command": ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "test/group-chat-speakers.test.ts"],
+    "timeout_s": 180,
+    "cwd": "plugins/web-ui",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 5.35,
+    "slice": {
+      "cmd": [
+        "node",
+        "-e",
+        "require('node:fs').writeFileSync('.ratchet-slice-pattern', Array.from(process.argv[1], (c) => \"\\\\^$.*+?()[]{}|\\\"'`\".includes(c) ? '.' : c).join(''))",
+        "--",
+        "{{name}}"
+      ],
+      "run": [
+        "bash",
+        "-c",
+        "p=$(cat ../../.ratchet-slice-pattern) && exec 'node' '--test' '--test-concurrency=1' '--test-reporter=tap' --test-name-pattern=\"$p\" 'test/group-chat-speakers.test.ts'"
+      ],
+      "files": [".ratchet-slice-pattern"]
+    }
   }
 ]

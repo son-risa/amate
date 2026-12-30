@@ -8,7 +8,6 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test, type TestContext } from "node:test";
-import { freePort } from "../../../scripts/dev/lib/proc.ts";
 import { settle } from "../../../test/support/settle.ts";
 
 const ENTRY = new URL("../src/index.ts", import.meta.url).href;
@@ -86,6 +85,14 @@ async function outsideServices(t: TestContext) {
       claims = next;
     },
   };
+}
+
+async function freePort(): Promise<number> {
+  const server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+  return port;
 }
 
 async function startPortal(t: TestContext, idp: string, issuer: string, env: Record<string, string> = {}) {

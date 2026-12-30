@@ -22,17 +22,11 @@ let outside: (url: URL, init: RequestInit) => Response | Promise<Response> = () 
   throw new Error("unexpected outside request");
 };
 let lax = "";
-let screenPerson = "";
 globalThis.fetch = async (input, init = {}) => {
   const href = input instanceof Request ? input.url : String(input);
-  const url = new URL(href, "http://screen.test");
+  const url = new URL(href);
   if (/^(gmail\.googleapis\.com|graph\.microsoft\.com)$/.test(url.hostname)) return outside(url, init);
-  if (url.hostname !== "screen.test" && url.hostname !== "localhost") return realFetch(input, init);
-  if (!url.pathname.includes("/api/")) return realFetch(input, init);
-  const headers = new Headers(init.headers);
-  headers.set("cookie", browserSessionCookie(screenPerson));
-  headers.set("origin", "https://qm.test");
-  return realFetch(`${lax}${url.pathname.slice(url.pathname.indexOf("/api/"))}${url.search}`, { ...init, headers });
+  return realFetch(input, init);
 };
 
 const { composioServer } = await import("./support/composio-server.ts");
@@ -289,8 +283,7 @@ test("PRM-58: sent mail needs a signed-in person and reads only that person's ma
   }
 });
 
-test("PRM-310: the sent tab shows Outlook Sent Items, switches to the newer mailbox, and asks to connect either", async (t) => {
-  const times = { gmail: "2026-10-01T00:00:00Z", outlook: "2026-10-02T00:00:00Z" };
+test("PRM-310: the sent mail paths answer each mailbox's own sent mail, only from Sent Items, and say which is not connected", async () => {
   let folder: Json = { id: "sent-folder" };
   const found: Record<string, Json> = {
     "in-sent": { parentFolderId: "sent-folder", body: { content: "Body from Sent Items" } },
@@ -302,13 +295,15 @@ test("PRM-310: the sent tab shows Outlook Sent Items, switches to the newer mail
       if (url.pathname.endsWith("/profile")) return Response.json({ emailAddress: "old@example.com" });
       if (url.pathname.endsWith("/messages")) return Response.json({ messages: [{ id: "g1" }] });
       const headers = [{ name: "Subject", value: "From Gmail" }];
-      const internalDate = String(Date.parse(times.gmail));
+      const internalDate = String(Date.parse("2026-10-01T00:00:00Z"));
       return Response.json({ id: "g1", threadId: "t1", internalDate, payload: { headers } });
     }
     if (url.pathname === "/v1.0/me") return Response.json({ mail: "new@example.com" });
     if (url.pathname.endsWith("/mailFolders/sentitems")) return Response.json(folder);
     if (url.pathname.endsWith("/mailFolders/sentitems/messages"))
-      return Response.json({ value: [{ id: "in-sent", subject: "From Outlook", sentDateTime: times.outlook }] });
+      return Response.json({
+        value: [{ id: "in-sent", subject: "From Outlook", sentDateTime: "2026-10-02T00:00:00Z" }],
+      });
     const id = url.pathname.split("/").at(-1)!;
     return found[id]
       ? Response.json({ id, subject: id, ...found[id] })
@@ -321,60 +316,22 @@ test("PRM-310: the sent tab shows Outlook Sent Items, switches to the newer mail
   await person("both", "gmail.googleapis.com", "graph.microsoft.com");
   await person("outlook-only", "graph.microsoft.com");
   await person("neither");
-  const webUi = new URL("../plugins/web-ui/", import.meta.url);
-  const home = process.cwd();
-  process.chdir(webUi.pathname);
-  const { browserEnv } = await import(new URL("test/browser-env.ts", webUi).href);
-  const env = await browserEnv({ dom: { url: "http://localhost/web-ui/" } });
-  t.after(async () => {
-    await env.close();
-    process.chdir(home);
-  });
-  await env.vite.ssrLoadModule("/src/shell.ts");
-  const sent = await env.vite.ssrLoadModule("/src/sent-mail.ts");
-  const lit = await env.vite.ssrLoadModule("lit");
-  const host = env.win.document.getElementById("main")!;
-  const draw = () => lit.render(sent.sentMailTpl(draw), host);
-  const openTab = async (name: string) => {
-    screenPerson = name;
-    sent.resetSentMail();
-    await sent.loadSentMail(draw);
-    const chips = [...host.querySelectorAll(".inbox-chip")] as Json[];
-    return {
-      chips: chips.map((chip) => [chip.textContent.trim(), chip.getAttribute("aria-selected")]),
-      rows: ([...host.querySelectorAll(".inbox-sent-row")] as Json[]).map((row) => row.getAttribute("aria-label")),
-      alert: host.querySelector('[role="alert"]')?.textContent.trim().split(" Try again")[0] ?? "",
-    };
+  const outlook = "/api/inbox/outlook/sent";
+  const asked = async (name: string, path: string) => {
+    const res = await realFetch(`${lax}${path}`, { headers: { cookie: browserSessionCookie(name) } });
+    const { messages, body, error } = (await res.json()) as Json;
+    return [res.status, messages?.map((m: Json) => m.subject) ?? body ?? error];
   };
-  const outlookRows = ["Open sent email: From Outlook"];
-  const newerOutlook = await openTab("both");
-  assert.deepEqual(newerOutlook.chips, [
-    ["Gmail", "false"],
-    ["Outlook", "true"],
-  ]);
-  assert.deepEqual(newerOutlook.rows, outlookRows);
-  times.gmail = "2026-10-03T00:00:00Z";
-  const newerGmail = await openTab("both");
-  assert.deepEqual(newerGmail.chips, [
-    ["Gmail", "true"],
-    ["Outlook", "false"],
-  ]);
-  assert.deepEqual(newerGmail.rows, ["Open sent email: From Gmail"]);
-  const only = await openTab("outlook-only");
-  assert.deepEqual([only.chips, only.rows, only.alert], [[], outlookRows, ""]);
-  const openedPage = async (id: string) => {
-    await sent.openSentEmailById(id, draw);
-    lit.render(sent.sentEmailPageTpl(draw), host);
-    return host.textContent as string;
-  };
-  assert.match(await openedPage("in-sent"), /Body from Sent Items/);
-  assert.doesNotMatch(await openedPage("in-inbox"), /Body from the inbox/);
+  assert.deepEqual(await asked("both", outlook), [200, ["From Outlook"]]);
+  assert.deepEqual(await asked("both", "/api/inbox/sent"), [200, ["From Gmail"]]);
+  assert.deepEqual(await asked("outlook-only", outlook), [200, ["From Outlook"]]);
+  assert.deepEqual(await asked("outlook-only", "/api/inbox/sent"), [409, "not_connected"]);
+  assert.deepEqual(await asked("neither", outlook), [409, "not_connected"]);
+  assert.deepEqual(await asked("both", `${outlook}/in-sent`), [200, "Body from Sent Items"]);
+  const [inboxStatus] = await asked("both", `${outlook}/in-inbox`);
   folder = {};
-  assert.doesNotMatch(await openedPage("no-folder"), /Body with no folder/);
-  sent.resetSelectedSentEmail();
-  const none = await openTab("neither");
-  assert.deepEqual(none.chips, []);
-  assert.match(none.alert, /^Connect Gmail or Outlook in Settings to see sent mail\./);
+  const [unnamedStatus] = await asked("both", `${outlook}/no-folder`);
+  assert.deepEqual([inboxStatus, unnamedStatus], [404, 404]);
 });
 
 test("PRM-1219: the app return reopens the app with the attempt and outcome only, and only for this site", async () => {

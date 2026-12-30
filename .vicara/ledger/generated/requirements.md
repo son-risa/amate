@@ -173,7 +173,7 @@
       - 検査 TST-1309 `test/outlook-sent.test.ts` `an Outlook message is not shown as sent when Graph names no folder for it or for Sent Items`
       - 検査 TST-3093 `plugins/web-ui/test/sent-mail.test.ts` `sent view asks to connect Gmail or Outlook when neither is connected`
       - 検査 TST-5021 `test/connection-and-sent-mail-entrances.test.ts`
-      - 検査 TST-5024 `test/connection-and-sent-mail-entrances.test.ts` `PRM-310: the sent tab shows Outlook Sent Items, switches to the newer mailbox, and asks to connect either`
+      - 検査 TST-5024 `test/connection-and-sent-mail-entrances.test.ts` `PRM-310: the sent mail paths answer each mailbox's own sent mail, only from Sent Items, and say which is not connected`
     - PRM-360 送信済みのタブが出す Outlook の送信済みアイテムは、サインインした人自身のものであり、その読み取りが失敗したときは、提供元と Graph のエラーコードつきで記録する（AMATE）—— 変異 1 本、升 GRD-1・GRD-6
       - 検査 TST-1302 `test/outlook-sent.test.ts` `Outlook sent mail reads the Microsoft connection, and says so when it is missing`
       - 検査 TST-1303 `test/outlook-sent.test.ts` `an Outlook read failure is reported as Outlook, and a forged cursor is a bad request`
@@ -1075,7 +1075,7 @@
       - 検査 TST-2102 `test/group-chat-speakers.test.ts` `a reader of a public channel who puts a message into its running turn is recorded under their directory name`
       - 検査 TST-2103 `test/group-chat-speakers.test.ts` `an ambient wake beside a live ambient run someone asked for is not recorded as that person's`
       - 検査 TST-5112 `test/shared-speaker-entrances.test.ts`
-      - 検査 TST-5113 `test/shared-speaker-entrances.test.ts` `PRM-331: a shared web conversation records who wrote every message, and the screen puts the viewer's own on the right and other people's on the left under their name`
+      - 検査 TST-5113 `test/shared-speaker-entrances.test.ts` `PRM-331: a shared web conversation records who wrote every message, and names the viewer by the id their sign-in is linked to`
     - PRM-350 プロジェクトの進行役に、持ち主を含むプロジェクトのメンバーが名乗る名前を付けようとしたときの断りは、日本語で読める（AMATE、retired）—— 変異 0 本
     - PRM-351 プロジェクトの記録係を設定できるのはプロジェクトの持ち主だけで、ほかの誰かが設定したときの断りと、役割の名前がプロジェクトの人々・AI の役割・アシスタント自身のどれかの名前とぶつかるときの断りは、日本語で読める（AMATE、retired）—— 変異 0 本
     - PRM-352 プロジェクトの記録係は、会話の範囲ごとに、巡回や再起動をまたいでも 1 度だけ実行し、成功したときだけ印を動かし、失敗の後は間を置く（AMATE、retired）—— 変異 0 本

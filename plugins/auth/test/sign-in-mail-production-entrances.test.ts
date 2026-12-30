@@ -5,7 +5,6 @@ import { once } from "node:events";
 import { createServer as createHttpServer } from "node:http";
 import { createServer, type AddressInfo, type Server, type Socket } from "node:net";
 import { test, type TestContext } from "node:test";
-import { freePort } from "../../../scripts/dev/lib/proc.ts";
 import { settle } from "../../../test/support/settle.ts";
 
 const ENTRY = new URL("../src/index.ts", import.meta.url).href;
@@ -23,6 +22,13 @@ async function listening(server: Server): Promise<number> {
 }
 
 const closed = (server: Server) => new Promise<void>((resolve) => server.close(() => resolve()));
+
+async function freePort(): Promise<number> {
+  const server = createServer();
+  const port = await listening(server);
+  await closed(server);
+  return port;
+}
 
 async function startAuth(t: TestContext, env: Record<string, string>) {
   const port = await freePort();

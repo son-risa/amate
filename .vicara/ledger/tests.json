@@ -5810,6 +5810,7 @@
   "TST-1305": {
     "file": "plugins/web-ui/test/sent-mail.test.ts",
     "name": "sent view switches between Gmail and Outlook and opens Outlook mail through its own path",
+    "runner": "web-ui:sent-mail",
     "promises": ["PRM-310"]
   },
   "TST-1306": {
@@ -5916,16 +5917,19 @@
   "TST-1372": {
     "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
     "name": "in a group chat, the viewer's messages stay on the right and other people's sit on the left under their name",
+    "runner": "web-ui:group-chat-speakers",
     "promises": ["PRM-331"]
   },
   "TST-1374": {
     "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
     "name": "the viewer is told apart by the id their sign-in is linked to as well as by the sign-in itself",
+    "runner": "web-ui:group-chat-speakers",
     "promises": ["PRM-331"]
   },
   "TST-1375": {
     "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
     "name": "another person's attachments sit on the left with their message, and the viewer's stay on the right",
+    "runner": "web-ui:group-chat-speakers",
     "promises": ["PRM-331"]
   },
   "TST-1376": {
@@ -5955,6 +5959,7 @@
   "TST-1382": {
     "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
     "name": "another person's message put into a running turn sits on the left under their name, with its time",
+    "runner": "web-ui:group-chat-speakers",
     "promises": ["PRM-331"]
   },
   "TST-1384": {
@@ -10901,6 +10906,7 @@
   "TST-3093": {
     "file": "plugins/web-ui/test/sent-mail.test.ts",
     "name": "sent view asks to connect Gmail or Outlook when neither is connected",
+    "runner": "web-ui:sent-mail",
     "promises": ["PRM-310"]
   },
   "TST-3094": {
@@ -20636,7 +20642,7 @@
   },
   "TST-5024": {
     "file": "test/connection-and-sent-mail-entrances.test.ts",
-    "name": "PRM-310: the sent tab shows Outlook Sent Items, switches to the newer mailbox, and asks to connect either",
+    "name": "PRM-310: the sent mail paths answer each mailbox's own sent mail, only from Sent Items, and say which is not connected",
     "runner": "core:connection-and-sent-mail-entrances",
     "promises": ["PRM-310"]
   },
@@ -21168,7 +21174,7 @@
   },
   "TST-5113": {
     "file": "test/shared-speaker-entrances.test.ts",
-    "name": "PRM-331: a shared web conversation records who wrote every message, and the screen puts the viewer's own on the right and other people's on the left under their name",
+    "name": "PRM-331: a shared web conversation records who wrote every message, and names the viewer by the id their sign-in is linked to",
     "runner": "core:shared-speaker-entrances",
     "promises": ["PRM-331"]
   },
