@@ -517,10 +517,10 @@ test("PRM-2079: the regular sweep resends news a crash kept from starting a turn
     assert.equal(rowCount, 1);
   };
   const sweep = async (done: () => Promise<boolean>) => {
-    await settle(async () => {
+    for (let swept = 0; swept < 15 && !(await done()); swept++) {
       t.mock.timers.tick(60_000);
-      return done();
-    }, 5_000).catch(() => {});
+      await settle(done, 1_000).catch(() => {});
+    }
   };
   await age(silent.id, ["createdAt"], 59);
   await age(connected.id, ["wakes", "0", "firedAt"], 6);
