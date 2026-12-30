@@ -5276,6 +5276,7 @@
       - 検査 TST-864 `test/custom-provider-route.test.ts` `custom provider lifecycle: register, list, resolve, delete — admin only, no key leakage`
       - 検査 TST-865 `test/custom-provider-route.test.ts` `a rejected key blocks registration unless validate:false`
       - 検査 TST-866 `test/custom-providers.test.ts` `store round-trip: upsert encrypts the key, statuses never leak it, delete disables`
+      - 検査 TST-1628 `test/custom-provider-google.test.ts` `a google listing that fails for a reason other than the key is refused as a bad request, not a bad key`
     - PRM-2057 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は組織の OpenAI の鍵を保存でき、答えにその鍵は出ない。管理者でない mallory は 403 forbidden、提供元が 401 を返す鍵は 400 invalid_api_key になり、はじめの鍵が使われ続ける（AMATE）—— 変異 3 本、升 GRD-5
       - 検査 TST-4642 `test/model-setting-entrances.test.ts`
       - 検査 TST-4643 `test/model-setting-entrances.test.ts` `an admin saves the company's model key from the web screen, and a non-admin or a refused key does not change it`
