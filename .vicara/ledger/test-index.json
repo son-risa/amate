@@ -57,6 +57,13 @@
   "cli/test/aws.test.ts": {
     "kind": "C"
   },
+  "cli/test/check.test.ts": {
+    "kind": "C"
+  },
+  "cli/test/cli-dispatch.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
   "cli/test/combined-services.test.ts": {
     "kind": "D"
   },
@@ -69,11 +76,25 @@
   "cli/test/deployment-layer-fly.test.ts": {
     "kind": "C"
   },
+  "cli/test/deployment-layer.test.ts": {
+    "kind": "C"
+  },
+  "cli/test/dev-ci-routing.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/docker-front-door.test.ts": {
+    "kind": "C"
+  },
   "cli/test/docker-secrets.test.ts": {
     "kind": "C"
   },
   "cli/test/docker-socket.test.ts": {
     "kind": "D"
+  },
+  "cli/test/docker-stale.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
   },
   "cli/test/doctor.test.ts": {
     "kind": "C"
@@ -127,7 +148,20 @@
   "cli/test/fly-live.test.ts": {
     "kind": "C"
   },
+  "cli/test/fly-logs.test.ts": {
+    "kind": "C"
+  },
+  "cli/test/fly-sandbox.test.ts": {
+    "kind": "C"
+  },
   "cli/test/fly-secrets.test.ts": {
+    "kind": "C"
+  },
+  "cli/test/fly-timing.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
+  "cli/test/fly-up.test.ts": {
     "kind": "C"
   },
   "cli/test/infra-image.test.ts": {
@@ -154,13 +188,32 @@
   "cli/test/outputs.test.ts": {
     "kind": "D"
   },
+  "cli/test/package.test.ts": {
+    "kind": "B"
+  },
+  "cli/test/plugins.test.ts": {
+    "kind": "D"
+  },
   "cli/test/preflight.test.ts": {
     "kind": "C"
   },
   "cli/test/providers.test.ts": {
     "kind": "D"
   },
+  "cli/test/render-domains.test.ts": {
+    "kind": "C"
+  },
+  "cli/test/render-init.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
   "cli/test/render-live-checks.test.ts": {
+    "kind": "C"
+  },
+  "cli/test/render-logs.test.ts": {
+    "kind": "C"
+  },
+  "cli/test/render-minio.test.ts": {
     "kind": "C"
   },
   "cli/test/render-ops.test.ts": {
@@ -169,11 +222,17 @@
   "cli/test/render-recovery.test.ts": {
     "kind": "C"
   },
+  "cli/test/render-rollback.test.ts": {
+    "kind": "C"
+  },
   "cli/test/render-services.test.ts": {
     "kind": "D"
   },
   "cli/test/render-up.test.ts": {
     "kind": "C"
+  },
+  "cli/test/sandbox-build.test.ts": {
+    "kind": "D"
   },
   "cli/test/scope-storage-key.test.ts": {
     "kind": "D"
@@ -202,6 +261,21 @@
   "cli/test/ui-publish-targets.test.ts": {
     "kind": "D"
   },
+  "cli/test/util.test.ts": {
+    "kind": "C"
+  },
+  "deploy/stacks/acme/test/conformance.test.ts": {
+    "kind": "D"
+  },
+  "desktop/desk/tests/cancellation.rs": {
+    "kind": "C"
+  },
+  "desktop/desk/tests/framing.rs": {
+    "kind": "C"
+  },
+  "desktop/test/desk.test.mjs": {
+    "kind": "C"
+  },
   "desktop/test/install-handoff.test.mjs": {
     "kind": "B"
   },
@@ -211,14 +285,38 @@
   "desktop/test/installation.test.mjs": {
     "kind": "C"
   },
+  "desktop/test/live.electron.mjs": {
+    "kind": "B"
+  },
+  "desktop/test/live.test.mjs": {
+    "kind": "C"
+  },
   "desktop/test/login.test.mjs": {
     "kind": "D"
+  },
+  "desktop/test/main.test.mjs": {
+    "kind": "C"
   },
   "desktop/test/meeting-agenda.test.mjs": {
     "kind": "D"
   },
   "desktop/test/meeting-prompt.test.mjs": {
     "kind": "D"
+  },
+  "desktop/test/meetings.electron.mjs": {
+    "kind": "B"
+  },
+  "desktop/test/meetings.test.mjs": {
+    "kind": "C"
+  },
+  "desktop/test/navigation.electron.mjs": {
+    "kind": "B"
+  },
+  "desktop/test/permissions-ui.test.mjs": {
+    "kind": "B"
+  },
+  "desktop/test/permissions.test.mjs": {
+    "kind": "C"
   },
   "desktop/test/runtime-checks.test.mjs": {
     "kind": "D"
@@ -229,16 +327,196 @@
   "desktop/test/runtime-notes.test.mjs": {
     "kind": "D"
   },
+  "desktop/test/runtime-owner.test.mjs": {
+    "kind": "C"
+  },
   "desktop/test/runtime.electron.mjs": {
+    "kind": "C"
+  },
+  "desktop/test/setup-ui.test.mjs": {
+    "kind": "B"
+  },
+  "desktop/test/shell.test.mjs": {
     "kind": "C"
   },
   "desktop/test/shortcuts.test.mjs": {
     "kind": "D"
   },
+  "desktop/test/updates.test.mjs": {
+    "kind": "C"
+  },
   "desktop/test/url.test.mjs": {
     "kind": "D"
   },
   "desktop/test/workspace.test.mjs": {
+    "kind": "C"
+  },
+  "ios/QMTests/AttachmentPickerTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/AttachmentSubmissionTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/ChatActionTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/ChatReconciliationTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/ChatRecoveryTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/ChatRunLifecycleTests.swift": {
+    "kind": "B"
+  },
+  "ios/QMTests/ChatScrollTests.swift": {
+    "kind": "B"
+  },
+  "ios/QMTests/ChatTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/ClientTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/ConnectionAuthorizationTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/ConversationReadTests.swift": {
+    "kind": "B"
+  },
+  "ios/QMTests/DraftStoreTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/EventStreamDecoderTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/FilePreviewTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/ForegroundSyncTests.swift": {
+    "kind": "B"
+  },
+  "ios/QMTests/LoadGuardTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/MarkdownImagesTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeActionLabelTests.swift": {
+    "kind": "B"
+  },
+  "ios/QMTests/NativeActivityPresentationTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/NativeActivityTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/NativeAgentPromptTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeAgentTrailTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeApprovalCardTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/NativeBrandAssetTests.swift": {
+    "kind": "B"
+  },
+  "ios/QMTests/NativeChatMessageTests.swift": {
+    "kind": "B"
+  },
+  "ios/QMTests/NativeCollectionLoadingTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeConnectedAppsTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeConversationDrawerTests.swift": {
+    "kind": "B"
+  },
+  "ios/QMTests/NativeConversationSidebarTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeDictationTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeInboxTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeLoopsTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeMemoryTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeMutationTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativePeopleSearchTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeResourcesTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeRunTimelineTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/NativeServerContractTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeSlackThreadTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/NativeSubagentMonitoringTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeSwarmTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeThemeTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/NativeTranscriptContractTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/NativeVoiceBridgeTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/NativeVoiceTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/NativeWorkPresentationTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/PushNotificationTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/QueuedRunsTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/RuntimeControlsTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/SignInTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/StreamTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/TranscriptTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/UploadAttachmentTests.swift": {
+    "kind": "D"
+  },
+  "ios/QMTests/WebAuthenticationTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/WorkspacePickerTests.swift": {
+    "kind": "C"
+  },
+  "ios/QMTests/WorkspaceTests.swift": {
     "kind": "C"
   },
   "plugins/auth/test/config.test.ts": {
@@ -406,6 +684,9 @@
     "requirements": ["REQ-42"],
     "kind": "A"
   },
+  "plugins/web-ui/test/activity-presentation.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/admin/artifacts-lit.test.ts": {
     "requirements": ["REQ-53"],
     "kind": "A"
@@ -548,6 +829,12 @@
     "requirements": ["REQ-120"],
     "kind": "A"
   },
+  "plugins/web-ui/test/attachment-limits.test.ts": {
+    "kind": "C"
+  },
+  "plugins/web-ui/test/attachment-send-hold.test.ts": {
+    "kind": "C"
+  },
   "plugins/web-ui/test/bare-copy.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
@@ -666,6 +953,9 @@
     "requirements": ["REQ-238"],
     "kind": "A"
   },
+  "plugins/web-ui/test/connection-return.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/connection-wake-resume.test.ts": {
     "requirements": ["REQ-42"],
     "kind": "A"
@@ -673,7 +963,13 @@
   "plugins/web-ui/test/connector-link-strip.test.ts": {
     "kind": "D"
   },
+  "plugins/web-ui/test/copy-button-lit.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/core-bridge-idle.test.ts": {
+    "kind": "C"
+  },
+  "plugins/web-ui/test/core-bridge-retry.test.ts": {
     "kind": "C"
   },
   "plugins/web-ui/test/credential-approval-resolution.test.ts": {
@@ -722,6 +1018,9 @@
     "requirements": ["REQ-157"],
     "kind": "A"
   },
+  "plugins/web-ui/test/dialog-focus.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/directory-speaker-avatars.test.ts": {
     "requirements": ["REQ-42"],
     "kind": "A"
@@ -734,12 +1033,18 @@
     "requirements": ["REQ-42"],
     "kind": "A"
   },
+  "plugins/web-ui/test/drafts.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/effort-confetti.test.ts": {
     "kind": "B"
   },
   "plugins/web-ui/test/emoji-completion.test.ts": {
     "requirements": ["REQ-157"],
     "kind": "A"
+  },
+  "plugins/web-ui/test/emoji-picker.test.ts": {
+    "kind": "D"
   },
   "plugins/web-ui/test/error-banner.test.ts": {
     "kind": "D"
@@ -757,6 +1062,9 @@
     "requirements": ["REQ-46"],
     "kind": "A"
   },
+  "plugins/web-ui/test/file-peek.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/file-viewer.test.ts": {
     "requirements": ["REQ-46"],
     "kind": "B"
@@ -767,6 +1075,9 @@
   "plugins/web-ui/test/files-page.test.ts": {
     "requirements": ["REQ-46"],
     "kind": "A"
+  },
+  "plugins/web-ui/test/finished-reply-entry.test.ts": {
+    "kind": "D"
   },
   "plugins/web-ui/test/fire-and-forget.test.ts": {
     "requirements": ["REQ-42"],
@@ -820,6 +1131,9 @@
   "plugins/web-ui/test/history-posts.test.ts": {
     "kind": "D"
   },
+  "plugins/web-ui/test/history.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/host-return-app.test.ts": {
     "requirements": ["REQ-238"],
     "kind": "A"
@@ -845,6 +1159,9 @@
   },
   "plugins/web-ui/test/i18n.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "plugins/web-ui/test/icon-pointer-events.test.ts": {
+    "kind": "D"
   },
   "plugins/web-ui/test/ime-composition.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -908,6 +1225,9 @@
   "plugins/web-ui/test/lazy-libs.test.ts": {
     "kind": "D"
   },
+  "plugins/web-ui/test/link-marks.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/linkify.test.ts": {
     "kind": "D"
   },
@@ -931,6 +1251,12 @@
   "plugins/web-ui/test/markdown-sanitize.test.ts": {
     "kind": "D"
   },
+  "plugins/web-ui/test/markdown-tilde.test.ts": {
+    "kind": "D"
+  },
+  "plugins/web-ui/test/marked-dedupe.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/media-layout.test.ts": {
     "kind": "D"
   },
@@ -944,6 +1270,9 @@
   "plugins/web-ui/test/mention-add.test.ts": {
     "requirements": ["REQ-389"],
     "kind": "A"
+  },
+  "plugins/web-ui/test/menu-placement.test.ts": {
+    "kind": "D"
   },
   "plugins/web-ui/test/menu-select.test.ts": {
     "requirements": ["REQ-157"],
@@ -997,8 +1326,14 @@
     "requirements": ["REQ-157"],
     "kind": "A"
   },
+  "plugins/web-ui/test/openrouter-turn.test.ts": {
+    "kind": "C"
+  },
   "plugins/web-ui/test/org-name-ja.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "plugins/web-ui/test/pane-focus.test.ts": {
+    "kind": "D"
   },
   "plugins/web-ui/test/paste-text.test.ts": {
     "kind": "D"
@@ -1014,9 +1349,15 @@
     "requirements": ["REQ-338"],
     "kind": "B"
   },
+  "plugins/web-ui/test/pi-models.test.ts": {
+    "kind": "C"
+  },
   "plugins/web-ui/test/pinned-markdown.test.ts": {
     "requirements": ["REQ-152"],
     "kind": "A"
+  },
+  "plugins/web-ui/test/pinned-prompt-collapse.test.ts": {
+    "kind": "D"
   },
   "plugins/web-ui/test/pinned-sidebar.test.ts": {
     "requirements": ["REQ-397"],
@@ -1058,6 +1399,9 @@
     "requirements": ["REQ-42"],
     "kind": "A"
   },
+  "plugins/web-ui/test/resume-without-user-message.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/retracted-reply.test.ts": {
     "requirements": ["REQ-42"],
     "kind": "A"
@@ -1065,6 +1409,12 @@
   "plugins/web-ui/test/rtl-direction.test.ts": {
     "requirements": ["REQ-157"],
     "kind": "B"
+  },
+  "plugins/web-ui/test/run-connection.test.ts": {
+    "kind": "C"
+  },
+  "plugins/web-ui/test/runtime-config-sync.test.ts": {
+    "kind": "C"
   },
   "plugins/web-ui/test/runtime-config-views.test.ts": {
     "requirements": ["REQ-151"],
@@ -1101,6 +1451,9 @@
   },
   "plugins/web-ui/test/session-tool-view.test.ts": {
     "kind": "D"
+  },
+  "plugins/web-ui/test/sessions-refresh-race.test.ts": {
+    "kind": "C"
   },
   "plugins/web-ui/test/setup-cards.test.ts": {
     "kind": "D"
@@ -1167,6 +1520,9 @@
   },
   "plugins/web-ui/test/sign-out-source.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "plugins/web-ui/test/signin-return.test.ts": {
+    "kind": "C"
   },
   "plugins/web-ui/test/single-view-navigation.test.ts": {
     "requirements": ["REQ-157"],
@@ -1280,6 +1636,9 @@
     "requirements": ["REQ-49"],
     "kind": "A"
   },
+  "plugins/web-ui/test/split-drop-preview.test.ts": {
+    "kind": "B"
+  },
   "plugins/web-ui/test/split-layout.test.ts": {
     "kind": "D"
   },
@@ -1333,6 +1692,9 @@
     "requirements": ["REQ-150"],
     "kind": "B"
   },
+  "plugins/web-ui/test/surface-post.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/swarm-approvals.test.ts": {
     "requirements": ["REQ-228"],
     "kind": "B"
@@ -1340,6 +1702,12 @@
   "plugins/web-ui/test/swarm-live-view.test.ts": {
     "requirements": ["REQ-157"],
     "kind": "A"
+  },
+  "plugins/web-ui/test/text-code.test.ts": {
+    "kind": "D"
+  },
+  "plugins/web-ui/test/text-search.test.ts": {
+    "kind": "D"
   },
   "plugins/web-ui/test/theme-import.test.ts": {
     "kind": "D"
@@ -1357,17 +1725,38 @@
     "requirements": ["REQ-157"],
     "kind": "B"
   },
+  "plugins/web-ui/test/transcript-viewport.test.ts": {
+    "kind": "D"
+  },
+  "plugins/web-ui/test/turn-blocked-feedback.test.ts": {
+    "kind": "C"
+  },
+  "plugins/web-ui/test/turn-client-surface-header.test.ts": {
+    "kind": "C"
+  },
   "plugins/web-ui/test/ui-canvas-load.test.ts": {
     "kind": "C"
   },
   "plugins/web-ui/test/ui-canvas-snapshot.test.ts": {
     "kind": "D"
   },
+  "plugins/web-ui/test/ui-copy.test.ts": {
+    "kind": "D"
+  },
+  "plugins/web-ui/test/ui-render-stability.test.ts": {
+    "kind": "D"
+  },
   "plugins/web-ui/test/via-label.test.ts": {
+    "kind": "D"
+  },
+  "plugins/web-ui/test/viewport.test.ts": {
     "kind": "D"
   },
   "plugins/web-ui/test/voice-bridge.test.ts": {
     "kind": "D"
+  },
+  "plugins/web-ui/test/voice-engine.test.ts": {
+    "kind": "C"
   },
   "plugins/web-ui/test/voice-native.test.ts": {
     "kind": "D"
@@ -1387,6 +1776,9 @@
     "kind": "B"
   },
   "plugins/web-ui/test/welcome-session.test.ts": {
+    "kind": "D"
+  },
+  "plugins/web-ui/test/work-duration-reconciliation.test.ts": {
     "kind": "D"
   },
   "plugins/web-ui/test/work-rows.test.ts": {
@@ -1543,6 +1935,9 @@
   "test/agent-run-cancel-exit.test.ts": {
     "kind": "B"
   },
+  "test/agent-run-continue.test.ts": {
+    "kind": "C"
+  },
   "test/agent-run-effort-wire.test.ts": {
     "kind": "C"
   },
@@ -1552,11 +1947,20 @@
   "test/agent-run-fast-mode.test.ts": {
     "kind": "C"
   },
+  "test/agent-run-freshness.test.ts": {
+    "kind": "C"
+  },
   "test/agent-run-goal-provider-failure.test.ts": {
+    "kind": "C"
+  },
+  "test/agent-run-model-request.test.ts": {
     "kind": "C"
   },
   "test/agent-run-oneshot.test.ts": {
     "kind": "C"
+  },
+  "test/agent-run-output-guard.test.ts": {
+    "kind": "D"
   },
   "test/agent-run-replay-fidelity.test.ts": {
     "kind": "B"
@@ -1588,6 +1992,9 @@
   "test/agent-tools-runtime.test.ts": {
     "kind": "D"
   },
+  "test/agent-tools-sandbox.test.ts": {
+    "kind": "B"
+  },
   "test/agent-tools-sessions.test.ts": {
     "kind": "B"
   },
@@ -1597,10 +2004,16 @@
   "test/agent37-sandbox.test.ts": {
     "kind": "B"
   },
+  "test/ambient-helper-delegation.test.ts": {
+    "kind": "B"
+  },
   "test/ambient-judge.test.ts": {
     "kind": "D"
   },
   "test/ambient-judgment-store.test.ts": {
+    "kind": "B"
+  },
+  "test/ambient-trigger-files.test.ts": {
     "kind": "B"
   },
   "test/ando-surface.test.ts": {
@@ -1621,7 +2034,16 @@
   "test/app-edit-runtime.test.ts": {
     "kind": "B"
   },
+  "test/app-files.test.ts": {
+    "kind": "B"
+  },
+  "test/app-invite-email-wiring.test.ts": {
+    "kind": "B"
+  },
   "test/app-login-migrations.test.ts": {
+    "kind": "B"
+  },
+  "test/app-page-views.test.ts": {
     "kind": "B"
   },
   "test/app-pins.test.ts": {
@@ -1655,6 +2077,9 @@
     "kind": "B"
   },
   "test/arga-provisioning.test.ts": {
+    "kind": "C"
+  },
+  "test/arga-scopes.test.ts": {
     "kind": "C"
   },
   "test/audience-floor.test.ts": {
@@ -1699,6 +2124,9 @@
   },
   "test/aws-microvm-api.test.ts": {
     "kind": "C"
+  },
+  "test/aws-recovery-drills.test.ts": {
+    "kind": "B"
   },
   "test/aws-role-broker.test.ts": {
     "kind": "D"
@@ -1747,8 +2175,14 @@
     "requirements": ["REQ-88", "REQ-380"],
     "kind": "B"
   },
+  "test/branding.test.ts": {
+    "kind": "B"
+  },
   "test/broker-daily-cap-git.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/broker-layer-compatibility.test.ts": {
+    "kind": "B"
   },
   "test/broker-upstream-outcome.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -1775,6 +2209,9 @@
   "test/cache-observability.test.ts": {
     "kind": "B"
   },
+  "test/calendar-app.test.ts": {
+    "kind": "C"
+  },
   "test/capability-routes.test.ts": {
     "requirements": ["REQ-148", "REQ-70"],
     "kind": "A"
@@ -1797,6 +2234,9 @@
   "test/child-isolation-wiring.test.ts": {
     "kind": "B"
   },
+  "test/child-isolation.test.ts": {
+    "kind": "B"
+  },
   "test/ci-changes-core.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
@@ -1808,6 +2248,9 @@
   },
   "test/claude-subscription-e2e.test.ts": {
     "kind": "B"
+  },
+  "test/code-tool.test.ts": {
+    "kind": "C"
   },
   "test/command-policy-ratchet.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -1825,8 +2268,14 @@
   "test/compaction-bench.test.ts": {
     "kind": "D"
   },
+  "test/company-chatgpt-auth.test.ts": {
+    "kind": "C"
+  },
   "test/company-claude-login.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/company-subscription.test.ts": {
+    "kind": "C"
   },
   "test/composio-proxy.test.ts": {
     "kind": "B"
@@ -1867,6 +2316,9 @@
   "test/connector-invariants.test.ts": {
     "kind": "B"
   },
+  "test/connector-sdk.test.ts": {
+    "kind": "C"
+  },
   "test/connector-skill-filter.test.ts": {
     "kind": "D"
   },
@@ -1874,6 +2326,9 @@
     "kind": "D"
   },
   "test/connectors.test.ts": {
+    "kind": "B"
+  },
+  "test/context-compaction.test.ts": {
     "kind": "B"
   },
   "test/context-policy-routes.test.ts": {
@@ -1891,7 +2346,13 @@
   "test/control-service.test.ts": {
     "kind": "B"
   },
+  "test/control-tool-context.test.ts": {
+    "kind": "B"
+  },
   "test/conversation-links.test.ts": {
+    "kind": "D"
+  },
+  "test/core-cli-import-closure.test.ts": {
     "kind": "D"
   },
   "test/core-search.test.ts": {
@@ -1899,6 +2360,9 @@
   },
   "test/credential-broker.test.ts": {
     "kind": "B"
+  },
+  "test/credential-file-merge.test.ts": {
+    "kind": "D"
   },
   "test/cron-credential-resumption.test.ts": {
     "kind": "B"
@@ -1908,6 +2372,9 @@
   },
   "test/cron-queue-install.test.ts": {
     "kind": "B"
+  },
+  "test/cron-queue-lifecycle.test.ts": {
+    "kind": "C"
   },
   "test/cron-queue.test.ts": {
     "kind": "B"
@@ -1927,11 +2394,20 @@
   "test/cron-script.test.ts": {
     "kind": "B"
   },
+  "test/cron-session-link.test.ts": {
+    "kind": "B"
+  },
+  "test/cron-share.test.ts": {
+    "kind": "B"
+  },
   "test/cron-store.test.ts": {
     "kind": "B"
   },
   "test/cross-scope-memory.test.ts": {
     "kind": "B"
+  },
+  "test/custom-anthropic-thinking.test.ts": {
+    "kind": "C"
   },
   "test/custom-provider-boot-wiring.test.ts": {
     "requirements": ["REQ-118"],
@@ -1985,6 +2461,9 @@
   "test/deploy-app-shell.test.ts": {
     "kind": "B"
   },
+  "test/deploy-app-size.test.ts": {
+    "kind": "B"
+  },
   "test/deploy-apps-reserved-names.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
@@ -1993,6 +2472,9 @@
   },
   "test/deploy-concurrency.test.ts": {
     "kind": "B"
+  },
+  "test/deploy-core-image.test.ts": {
+    "kind": "D"
   },
   "test/deploy-createdin-manage.test.ts": {
     "kind": "B"
@@ -2017,11 +2499,17 @@
     "requirements": ["REQ-122", "REQ-20"],
     "kind": "A"
   },
+  "test/deploy-git-store-files.test.ts": {
+    "kind": "C"
+  },
   "test/deploy-live-edits.test.ts": {
     "kind": "B"
   },
   "test/deploy-logs-route.test.ts": {
     "kind": "B"
+  },
+  "test/deploy-notice.test.ts": {
+    "kind": "C"
   },
   "test/deploy-path-serving.test.ts": {
     "kind": "B"
@@ -2050,6 +2538,9 @@
     "kind": "B"
   },
   "test/deploy-store-pg.test.ts": {
+    "kind": "B"
+  },
+  "test/deploy-store.test.ts": {
     "kind": "B"
   },
   "test/deploy-subdomain-reach.test.ts": {
@@ -2090,8 +2581,14 @@
     "requirements": ["REQ-31"],
     "kind": "A"
   },
+  "test/deployment-skill.test.ts": {
+    "kind": "D"
+  },
   "test/desktop-download.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/dev-canary-pick.test.ts": {
+    "kind": "C"
   },
   "test/dev-cli-lib.test.ts": {
     "kind": "B"
@@ -2101,6 +2598,12 @@
   },
   "test/dev-superserve.test.ts": {
     "kind": "D"
+  },
+  "test/dev-supervisor-child.test.ts": {
+    "kind": "C"
+  },
+  "test/dev-tunnel-commit.test.ts": {
+    "kind": "C"
   },
   "test/direct-file-upload.test.ts": {
     "kind": "B"
@@ -2121,11 +2624,17 @@
   "test/discord-gateway-events.test.ts": {
     "kind": "C"
   },
+  "test/discord-inbound.test.ts": {
+    "kind": "C"
+  },
   "test/discord-integration.test.ts": {
     "kind": "B"
   },
   "test/discord-privacy.test.ts": {
     "kind": "B"
+  },
+  "test/discord-rest.test.ts": {
+    "kind": "C"
   },
   "test/dm-relay.test.ts": {
     "kind": "B"
@@ -2142,6 +2651,9 @@
   "test/document-context-budget.test.ts": {
     "kind": "D"
   },
+  "test/document-inputs.test.ts": {
+    "kind": "C"
+  },
   "test/durable-process-sessions.test.ts": {
     "kind": "B"
   },
@@ -2154,6 +2666,9 @@
   "test/dynamic-openrouter-model.test.ts": {
     "kind": "B"
   },
+  "test/e2b-deploy-provider.test.ts": {
+    "kind": "B"
+  },
   "test/e2b-sandbox.test.ts": {
     "kind": "B"
   },
@@ -2164,12 +2679,21 @@
     "requirements": ["REQ-42"],
     "kind": "B"
   },
+  "test/e2e/memorable-cli.e2e.test.ts": {
+    "kind": "B"
+  },
+  "test/e2e/memorable-live.e2e.test.ts": {
+    "kind": "B"
+  },
   "test/e2e/memorable-provider.e2e.test.ts": {
     "requirements": ["REQ-48"],
     "kind": "B"
   },
   "test/e2e/memory-provider.e2e.test.ts": {
     "requirements": ["REQ-48"],
+    "kind": "B"
+  },
+  "test/early-task-ack.test.ts": {
     "kind": "B"
   },
   "test/egress-audit-tenant.test.ts": {
@@ -2210,6 +2734,9 @@
   "test/environment-store.test.ts": {
     "kind": "B"
   },
+  "test/ephemeral-session.test.ts": {
+    "kind": "B"
+  },
   "test/error-log-dedup.test.ts": {
     "kind": "B"
   },
@@ -2228,8 +2755,14 @@
   "test/event-bus.test.ts": {
     "kind": "D"
   },
+  "test/event-loop-lag.test.ts": {
+    "kind": "D"
+  },
   "test/exec-file-ops.test.ts": {
     "kind": "C"
+  },
+  "test/exec-kill.test.ts": {
+    "kind": "B"
   },
   "test/exec-process-session.test.ts": {
     "kind": "C"
@@ -2243,6 +2776,12 @@
   "test/execute-credential-preparation.test.ts": {
     "kind": "B"
   },
+  "test/execute-env-credentials.test.ts": {
+    "kind": "B"
+  },
+  "test/execute-file-credentials.test.ts": {
+    "kind": "B"
+  },
   "test/execute-scratch.test.ts": {
     "kind": "B"
   },
@@ -2250,6 +2789,9 @@
     "kind": "B"
   },
   "test/exemplar-piratey-standing-order.test.ts": {
+    "kind": "B"
+  },
+  "test/exemplar-topic-scope.test.ts": {
     "kind": "B"
   },
   "test/external-slack-core.test.ts": {
@@ -2263,10 +2805,16 @@
   "test/external-slack-policy.test.ts": {
     "kind": "B"
   },
+  "test/failure-copy.test.ts": {
+    "kind": "D"
+  },
   "test/feature-flags.test.ts": {
     "kind": "B"
   },
   "test/file-artifact-store.test.ts": {
+    "kind": "B"
+  },
+  "test/file-channel-share.test.ts": {
     "kind": "B"
   },
   "test/file-content-browser.test.ts": {
@@ -2274,6 +2822,9 @@
     "kind": "A"
   },
   "test/file-share.test.ts": {
+    "kind": "B"
+  },
+  "test/file-sharing.test.ts": {
     "kind": "B"
   },
   "test/file-store-population.test.ts": {
@@ -2295,6 +2846,9 @@
   "test/finalize-on-reply-ready.test.ts": {
     "kind": "B"
   },
+  "test/fire-and-forget.test.ts": {
+    "kind": "B"
+  },
   "test/fly-deploy-provider.test.ts": {
     "kind": "B"
   },
@@ -2313,8 +2867,20 @@
   "test/gateway-catalog.test.ts": {
     "kind": "B"
   },
+  "test/gateway-context.test.ts": {
+    "kind": "B"
+  },
+  "test/gateway-discovery-e2e.test.ts": {
+    "kind": "B"
+  },
+  "test/gateway-request-context.test.ts": {
+    "kind": "B"
+  },
   "test/gbrain-memory-provider.test.ts": {
     "kind": "D"
+  },
+  "test/generic-chat-files.test.ts": {
+    "kind": "B"
   },
   "test/generic-chat-surface.test.ts": {
     "kind": "B"
@@ -2322,11 +2888,20 @@
   "test/generic-chat-tenants.test.ts": {
     "kind": "B"
   },
+  "test/git-cli-smoke.test.ts": {
+    "kind": "C"
+  },
+  "test/git-http-broker.test.ts": {
+    "kind": "B"
+  },
   "test/gmail-mime.test.ts": {
     "kind": "C"
   },
   "test/gmail-sent-route.test.ts": {
     "kind": "B"
+  },
+  "test/gmail-sent.test.ts": {
+    "kind": "C"
   },
   "test/goal-compaction.test.ts": {
     "kind": "B"
@@ -2337,11 +2912,20 @@
   "test/goal.test.ts": {
     "kind": "D"
   },
+  "test/google-workspace-read-smoke-command.test.ts": {
+    "kind": "C"
+  },
   "test/grant-authority.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/group-chat-speakers.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/group-dm-open.test.ts": {
+    "kind": "B"
+  },
+  "test/harness-bridge.test.ts": {
+    "kind": "C"
   },
   "test/harness-session-entrances.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -2352,11 +2936,23 @@
   "test/healthz-language.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
+  "test/helm-chart.test.ts": {
+    "kind": "C"
+  },
   "test/history-search.test.ts": {
     "kind": "D"
   },
+  "test/history-summary.test.ts": {
+    "kind": "C"
+  },
   "test/home-snapshot-tenant.test.ts": {
     "kind": "C"
+  },
+  "test/home-snapshot.test.ts": {
+    "kind": "C"
+  },
+  "test/http-body-deadline.test.ts": {
+    "kind": "D"
   },
   "test/i18n-surfaces.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -2372,6 +2968,9 @@
   },
   "test/identity.test.ts": {
     "kind": "B"
+  },
+  "test/image-downscale.test.ts": {
+    "kind": "C"
   },
   "test/inbound-expiry.test.ts": {
     "kind": "D"
@@ -2395,6 +2994,10 @@
   "test/ingest.test.ts": {
     "kind": "B"
   },
+  "test/integration/admin-login.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A"
+  },
   "test/interactive-fast-mode.test.ts": {
     "kind": "B"
   },
@@ -2416,8 +3019,17 @@
   "test/keychain-connector-refresh.test.ts": {
     "kind": "B"
   },
+  "test/keychain-unconfigured.test.ts": {
+    "kind": "B"
+  },
   "test/keychain.test.ts": {
     "kind": "B"
+  },
+  "test/large-channel-queries.test.ts": {
+    "kind": "B"
+  },
+  "test/layer-tool-install.test.ts": {
+    "kind": "C"
   },
   "test/leader-lease.test.ts": {
     "kind": "B"
@@ -2425,14 +3037,35 @@
   "test/ledger-event-bus.test.ts": {
     "kind": "B"
   },
+  "test/live-slack-attachment-wait.test.ts": {
+    "kind": "B"
+  },
   "test/live-slack-catalog.test.ts": {
+    "kind": "C"
+  },
+  "test/live-slack-judge-endpoint.test.ts": {
+    "kind": "D"
+  },
+  "test/live-slack-release-policy.test.ts": {
+    "kind": "B"
+  },
+  "test/live-slack-request-bounds.test.ts": {
     "kind": "C"
   },
   "test/live-slack-runtime-handoff.test.ts": {
     "kind": "D"
   },
+  "test/live-slack-sandbox-providers.test.ts": {
+    "kind": "D"
+  },
+  "test/load-probe.test.ts": {
+    "kind": "C"
+  },
   "test/local-sandbox-build-script.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/local-sandbox.test.ts": {
+    "kind": "C"
   },
   "test/loop-cron-delegation.test.ts": {
     "kind": "B"
@@ -2491,6 +3124,9 @@
   "test/main-chat.test.ts": {
     "kind": "B"
   },
+  "test/managed-agents-client.test.ts": {
+    "kind": "C"
+  },
   "test/managed-agents-egress-forward.test.ts": {
     "kind": "C"
   },
@@ -2503,8 +3139,14 @@
   "test/mcp-connectors.test.ts": {
     "kind": "B"
   },
+  "test/mcp-memory-provider.test.ts": {
+    "kind": "C"
+  },
   "test/mcp-oauth-user.test.ts": {
     "kind": "B"
+  },
+  "test/mcp-pack-fetcher.test.ts": {
+    "kind": "C"
   },
   "test/mcp-servers-cli.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -2521,8 +3163,14 @@
   "test/memorable-capture.test.ts": {
     "kind": "D"
   },
+  "test/memorable-inject.test.ts": {
+    "kind": "C"
+  },
   "test/memorable-provider.test.ts": {
     "kind": "D"
+  },
+  "test/memorable-relay.test.ts": {
+    "kind": "C"
   },
   "test/memory-agent-routes.test.ts": {
     "requirements": ["REQ-48", "REQ-88", "REQ-89", "REQ-90"],
@@ -2550,14 +3198,29 @@
   "test/memory-http.test.ts": {
     "kind": "B"
   },
+  "test/memory-member-brain.test.ts": {
+    "kind": "C"
+  },
   "test/memory-per-turn.test.ts": {
     "kind": "B"
   },
   "test/memory-provider-config.test.ts": {
     "kind": "B"
   },
+  "test/memory-provider-factory.test.ts": {
+    "kind": "C"
+  },
   "test/memory-provider-outcomes.test.ts": {
     "kind": "C"
+  },
+  "test/memory-provider-quoting.test.ts": {
+    "kind": "B"
+  },
+  "test/memory-provider-router.test.ts": {
+    "kind": "C"
+  },
+  "test/memory-provider-unreachable.test.ts": {
+    "kind": "B"
   },
   "test/memory-recall-delta.test.ts": {
     "kind": "B"
@@ -2586,6 +3249,9 @@
   "test/memory-tool.test.ts": {
     "kind": "B"
   },
+  "test/memory-vector-indexer.test.ts": {
+    "kind": "B"
+  },
   "test/memory.test.ts": {
     "kind": "B"
   },
@@ -2610,6 +3276,9 @@
   "test/modal-sandbox.test.ts": {
     "kind": "B"
   },
+  "test/model-budget-ux.test.ts": {
+    "kind": "B"
+  },
   "test/model-credential-route.test.ts": {
     "kind": "B"
   },
@@ -2627,6 +3296,9 @@
   },
   "test/model-registry.test.ts": {
     "kind": "D"
+  },
+  "test/model-route-own-provider.test.ts": {
+    "kind": "B"
   },
   "test/model-route.test.ts": {
     "kind": "B"
@@ -2649,8 +3321,14 @@
   "test/native-auto-reasoning.test.ts": {
     "kind": "B"
   },
+  "test/native-provider-clients.test.ts": {
+    "kind": "B"
+  },
   "test/next-prompt.test.ts": {
     "kind": "B"
+  },
+  "test/no-comments-lint.test.ts": {
+    "kind": "D"
   },
   "test/normalize.test.ts": {
     "kind": "D"
@@ -2672,16 +3350,43 @@
   "test/onboarding-slack-contract.test.ts": {
     "kind": "D"
   },
+  "test/onboarding.test.ts": {
+    "kind": "B"
+  },
   "test/open-continuity-http.test.ts": {
     "kind": "B"
   },
+  "test/openai-credential.test.ts": {
+    "kind": "C"
+  },
+  "test/orchestrator-approvals.test.ts": {
+    "kind": "B"
+  },
   "test/orchestrator-attachments.test.ts": {
+    "kind": "B"
+  },
+  "test/orchestrator-attestation.test.ts": {
+    "kind": "B"
+  },
+  "test/orchestrator-conversation.test.ts": {
+    "kind": "B"
+  },
+  "test/orchestrator-credentials.test.ts": {
     "kind": "B"
   },
   "test/orchestrator-documents.test.ts": {
     "kind": "B"
   },
   "test/orchestrator-lifecycle.test.ts": {
+    "kind": "B"
+  },
+  "test/orchestrator-screening.test.ts": {
+    "kind": "B"
+  },
+  "test/orchestrator-steer-visibility.test.ts": {
+    "kind": "B"
+  },
+  "test/orchestrator-transcript.test.ts": {
     "kind": "B"
   },
   "test/org-admin-private-reads.test.ts": {
@@ -2722,6 +3427,12 @@
     "kind": "A",
     "own": true
   },
+  "test/own-credential-automation.test.ts": {
+    "kind": "B"
+  },
+  "test/pack-fetcher.test.ts": {
+    "kind": "C"
+  },
   "test/passive-channel-memory.test.ts": {
     "kind": "B"
   },
@@ -2731,8 +3442,14 @@
   "test/people-and-connection-entrances.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
+  "test/persistence-init-retry.test.ts": {
+    "kind": "B"
+  },
   "test/person-identity.test.ts": {
     "kind": "B"
+  },
+  "test/person-namer.test.ts": {
+    "kind": "C"
   },
   "test/person-names.test.ts": {
     "kind": "D"
@@ -2749,8 +3466,14 @@
   "test/persona-slack-install-authority.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
+  "test/persona-slack.test.ts": {
+    "kind": "B"
+  },
   "test/persona-worn-turn-access.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/personal-git-proxy.test.ts": {
+    "kind": "B"
   },
   "test/personal-model-account-execution.test.ts": {
     "kind": "B"
@@ -2767,6 +3490,27 @@
   "test/pg-ca-options.test.ts": {
     "kind": "B"
   },
+  "test/pg-pool-routing.test.ts": {
+    "kind": "B"
+  },
+  "test/pg-pool-sizing.test.ts": {
+    "kind": "B"
+  },
+  "test/pg-pool-timeout.test.ts": {
+    "kind": "B"
+  },
+  "test/pg-pool.test.ts": {
+    "kind": "C"
+  },
+  "test/pg-transaction-rollback.test.ts": {
+    "kind": "C"
+  },
+  "test/pi-codex-subscription.test.ts": {
+    "kind": "C"
+  },
+  "test/pi-dependency-security.test.ts": {
+    "kind": "C"
+  },
   "test/pi-models.test.ts": {
     "kind": "D"
   },
@@ -2776,11 +3520,17 @@
   "test/pi-session.test.ts": {
     "kind": "C"
   },
+  "test/pi-turn-error.test.ts": {
+    "kind": "D"
+  },
   "test/playground.test.ts": {
     "kind": "B"
   },
   "test/plugin-env-readers.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/poll-fire-silence.test.ts": {
+    "kind": "B"
   },
   "test/portal-identity-gate.test.ts": {
     "kind": "B"
@@ -2794,8 +3544,17 @@
   "test/portal-public-routes-drift.test.ts": {
     "kind": "D"
   },
+  "test/porter-deploy-provider.test.ts": {
+    "kind": "B"
+  },
+  "test/porter-sandbox.test.ts": {
+    "kind": "B"
+  },
   "test/postdeploy-database-check.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/postdeploy-session-command.test.ts": {
+    "kind": "B"
   },
   "test/postdeploy-smoke.test.ts": {
     "kind": "D"
@@ -2822,6 +3581,9 @@
     "kind": "B"
   },
   "test/postgres-credential-usage-sink.test.ts": {
+    "kind": "B"
+  },
+  "test/postgres-cron-fires.test.ts": {
     "kind": "B"
   },
   "test/postgres-decisions.test.ts": {
@@ -2851,6 +3613,9 @@
   "test/postgres-hold-bot-loop-ships-migration.test.ts": {
     "kind": "B"
   },
+  "test/postgres-instance-registry.test.ts": {
+    "kind": "B"
+  },
   "test/postgres-items-contract.test.ts": {
     "kind": "B"
   },
@@ -2860,6 +3625,9 @@
   "test/postgres-listener-race.test.ts": {
     "kind": "C"
   },
+  "test/postgres-listener.test.ts": {
+    "kind": "B"
+  },
   "test/postgres-map.test.ts": {
     "kind": "B"
   },
@@ -2867,6 +3635,9 @@
     "kind": "B"
   },
   "test/postgres-migrations.test.ts": {
+    "kind": "B"
+  },
+  "test/postgres-notify-order.test.ts": {
     "kind": "B"
   },
   "test/postgres-replay-dedupe.test.ts": {
@@ -2884,6 +3655,9 @@
   "test/postgres-store.test.ts": {
     "kind": "B"
   },
+  "test/postgres-surface-cache.test.ts": {
+    "kind": "B"
+  },
   "test/postgres-swarms.test.ts": {
     "kind": "B"
   },
@@ -2891,6 +3665,9 @@
     "kind": "B"
   },
   "test/postgres-tenancy.test.ts": {
+    "kind": "B"
+  },
+  "test/pre-baseline-refusal.test.ts": {
     "kind": "B"
   },
   "test/principal-links-ja.test.ts": {
@@ -2920,17 +3697,29 @@
   "test/prompt-envelope.test.ts": {
     "kind": "D"
   },
+  "test/prompt-inventory-order.test.ts": {
+    "kind": "D"
+  },
+  "test/prompt-modes-identity.test.ts": {
+    "kind": "B"
+  },
   "test/prompt-modes.test.ts": {
     "kind": "B"
   },
   "test/provider-endpoints.test.ts": {
     "kind": "D"
   },
+  "test/provider-error.test.ts": {
+    "kind": "C"
+  },
   "test/provider-payload.test.ts": {
     "kind": "D"
   },
   "test/provider-request-safety.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/public-architecture-docs.test.ts": {
+    "kind": "C"
   },
   "test/public-fetch.test.ts": {
     "kind": "C"
@@ -2967,6 +3756,9 @@
   "test/reach.test.ts": {
     "kind": "B"
   },
+  "test/read-cancellation.test.ts": {
+    "kind": "B"
+  },
   "test/readiness.test.ts": {
     "requirements": ["REQ-139"],
     "kind": "A"
@@ -2992,11 +3784,29 @@
   "test/render-base.test.ts": {
     "kind": "B"
   },
+  "test/render-client.test.ts": {
+    "kind": "C"
+  },
+  "test/render-deploy-provider.test.ts": {
+    "kind": "B"
+  },
+  "test/render-deploy-runner.test.ts": {
+    "kind": "B"
+  },
+  "test/render-minio-scripts.test.ts": {
+    "kind": "C"
+  },
+  "test/render-sandbox-wiring.test.ts": {
+    "kind": "B"
+  },
   "test/render-sandbox.test.ts": {
     "kind": "B"
   },
   "test/render-scratch.test.ts": {
     "kind": "B"
+  },
+  "test/render-start.test.ts": {
+    "kind": "C"
   },
   "test/render-tool-output-wiring.test.ts": {
     "kind": "B"
@@ -3035,6 +3845,9 @@
     "kind": "D"
   },
   "test/resource-search.test.ts": {
+    "kind": "B"
+  },
+  "test/response-compression.test.ts": {
     "kind": "B"
   },
   "test/resume-surface-post.test.ts": {
@@ -3106,6 +3919,9 @@
   "test/run-trigger.test.ts": {
     "kind": "B"
   },
+  "test/run-wait.test.ts": {
+    "kind": "B"
+  },
   "test/runtime-config-person-authority.test.ts": {
     "requirements": ["REQ-151"],
     "kind": "A"
@@ -3128,6 +3944,9 @@
   "test/safe-cut.test.ts": {
     "kind": "D"
   },
+  "test/sandbox-base-image.test.ts": {
+    "kind": "D"
+  },
   "test/sandbox-destroy-scope.test.ts": {
     "kind": "B"
   },
@@ -3137,7 +3956,13 @@
   "test/sandbox-model.test.ts": {
     "kind": "B"
   },
+  "test/sandbox-noninteractive.test.ts": {
+    "kind": "B"
+  },
   "test/sandbox-open-continuity.test.ts": {
+    "kind": "D"
+  },
+  "test/sandbox-providers.test.ts": {
     "kind": "D"
   },
   "test/sandbox-resources.test.ts": {
@@ -3148,6 +3973,12 @@
   },
   "test/sandbox-tenant-separation.test.ts": {
     "kind": "D"
+  },
+  "test/sandbox-upgrade-wiring.test.ts": {
+    "kind": "B"
+  },
+  "test/save-login.test.ts": {
+    "kind": "B"
   },
   "test/scope-labels.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -3231,6 +4062,9 @@
     "requirements": ["REQ-48", "REQ-88"],
     "kind": "B"
   },
+  "test/semantic-memory-large-pg.test.ts": {
+    "kind": "B"
+  },
   "test/semantic-memory-pg.test.ts": {
     "kind": "B"
   },
@@ -3246,6 +4080,9 @@
   "test/server-browser-session.test.ts": {
     "requirements": ["REQ-110"],
     "kind": "B"
+  },
+  "test/server-log-path.test.ts": {
+    "kind": "D"
   },
   "test/service-credential-route.test.ts": {
     "kind": "B"
@@ -3272,6 +4109,9 @@
   "test/session-human-replay.test.ts": {
     "kind": "B"
   },
+  "test/session-list-lean.test.ts": {
+    "kind": "B"
+  },
   "test/session-list-paging.test.ts": {
     "kind": "B"
   },
@@ -3288,6 +4128,9 @@
     "kind": "B"
   },
   "test/session-pins.test.ts": {
+    "kind": "B"
+  },
+  "test/session-runtime-setting.test.ts": {
     "kind": "B"
   },
   "test/session-search-tool.test.ts": {
@@ -3318,17 +4161,29 @@
   "test/session-syscalls-mail.test.ts": {
     "kind": "B"
   },
+  "test/session-syscalls.test.ts": {
+    "kind": "B"
+  },
   "test/session-title.test.ts": {
+    "kind": "B"
+  },
+  "test/session-view-bounds.test.ts": {
     "kind": "B"
   },
   "test/session-view-patch.test.ts": {
     "requirements": ["REQ-253"],
     "kind": "B"
   },
+  "test/sessions-awaiting-input.test.ts": {
+    "kind": "B"
+  },
   "test/sessions-background-activity.test.ts": {
     "kind": "B"
   },
   "test/sessions-empty.test.ts": {
+    "kind": "B"
+  },
+  "test/sessions-working.test.ts": {
     "kind": "B"
   },
   "test/share-app.test.ts": {
@@ -3354,6 +4209,9 @@
   },
   "test/shell-reference-masking.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/shutdown-sequencing.test.ts": {
+    "kind": "B"
   },
   "test/side-chat-context.test.ts": {
     "kind": "B"
@@ -3418,6 +4276,9 @@
     "requirements": ["REQ-55", "REQ-129"],
     "kind": "B"
   },
+  "test/skills-source-read.test.ts": {
+    "kind": "B"
+  },
   "test/skills-use-audit.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
@@ -3429,6 +4290,9 @@
   },
   "test/slack-adapter-conversation-keys.test.ts": {
     "kind": "D"
+  },
+  "test/slack-agent-pin.test.ts": {
+    "kind": "C"
   },
   "test/slack-allow-from.test.ts": {
     "kind": "D"
@@ -3445,8 +4309,14 @@
   "test/slack-attachments.test.ts": {
     "kind": "C"
   },
+  "test/slack-context-reconciliation.test.ts": {
+    "kind": "B"
+  },
   "test/slack-conversation.test.ts": {
     "kind": "D"
+  },
+  "test/slack-deferred-ack.test.ts": {
+    "kind": "C"
   },
   "test/slack-deliveries.test.ts": {
     "kind": "D"
@@ -3462,6 +4332,9 @@
   },
   "test/slack-delivery.test.ts": {
     "kind": "D"
+  },
+  "test/slack-dev-introspection.test.ts": {
+    "kind": "C"
   },
   "test/slack-directory-freshness.test.ts": {
     "kind": "B"
@@ -3485,8 +4358,14 @@
   "test/slack-inactive-token.test.ts": {
     "kind": "C"
   },
+  "test/slack-index.integration.test.ts": {
+    "kind": "C"
+  },
   "test/slack-installation-validation.test.ts": {
     "kind": "C"
+  },
+  "test/slack-live-search-auth.test.ts": {
+    "kind": "B"
   },
   "test/slack-managed-relay.test.ts": {
     "kind": "B"
@@ -3494,11 +4373,17 @@
   "test/slack-managed-tenants.test.ts": {
     "kind": "B"
   },
+  "test/slack-managed.test.ts": {
+    "kind": "B"
+  },
   "test/slack-manifest.test.ts": {
     "kind": "D"
   },
   "test/slack-message-authorship.test.ts": {
     "kind": "C"
+  },
+  "test/slack-message-content.test.ts": {
+    "kind": "D"
   },
   "test/slack-message-gating.test.ts": {
     "kind": "D"
@@ -3539,11 +4424,20 @@
   "test/slack-rate-limit-notice.test.ts": {
     "kind": "B"
   },
+  "test/slack-reactions.test.ts": {
+    "kind": "C"
+  },
   "test/slack-receipt-transcript.test.ts": {
+    "kind": "B"
+  },
+  "test/slack-redelivery-dedup.test.ts": {
     "kind": "B"
   },
   "test/slack-refusals.test.ts": {
     "kind": "D"
+  },
+  "test/slack-reply-ack-ordering.test.ts": {
+    "kind": "C"
   },
   "test/slack-runtime.test.ts": {
     "kind": "D"
@@ -3609,6 +4503,9 @@
   "test/stall-watchdog.test.ts": {
     "kind": "D"
   },
+  "test/start-qm.test.ts": {
+    "kind": "B"
+  },
   "test/startup-hydration.test.ts": {
     "kind": "B"
   },
@@ -3624,7 +4521,19 @@
   "test/step-recorder-empty-call-ids.test.ts": {
     "kind": "D"
   },
+  "test/step-recorder-stop.test.ts": {
+    "kind": "D"
+  },
+  "test/subagent-open-runtime-wiring.test.ts": {
+    "kind": "B"
+  },
   "test/subagent-parity.test.ts": {
+    "kind": "B"
+  },
+  "test/subagent-runtime-inheritance.test.ts": {
+    "kind": "B"
+  },
+  "test/subagent-task-visibility.test.ts": {
     "kind": "B"
   },
   "test/subscription-oauth.test.ts": {
@@ -3636,10 +4545,19 @@
   "test/suggested-activities.test.ts": {
     "kind": "B"
   },
+  "test/superserve-client.test.ts": {
+    "kind": "C"
+  },
   "test/superserve-output-cap.test.ts": {
     "kind": "D"
   },
   "test/superserve-sandbox.test.ts": {
+    "kind": "B"
+  },
+  "test/superserve-template.test.ts": {
+    "kind": "C"
+  },
+  "test/surface-cache-ambient.test.ts": {
     "kind": "B"
   },
   "test/surface-cache-ingest-mapper.test.ts": {
@@ -3647,6 +4565,9 @@
   },
   "test/surface-cache.test.ts": {
     "kind": "B"
+  },
+  "test/surface-context-puller.test.ts": {
+    "kind": "C"
   },
   "test/surface-context.test.ts": {
     "kind": "B"
@@ -3669,6 +4590,12 @@
   "test/surface-session-audit.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
+  "test/surface-spine-routing.test.ts": {
+    "kind": "B"
+  },
+  "test/surfaces-contract.test.ts": {
+    "kind": "B"
+  },
   "test/swarm-api.test.ts": {
     "kind": "B"
   },
@@ -3676,6 +4603,9 @@
     "kind": "B"
   },
   "test/swarm-bot-computers.test.ts": {
+    "kind": "B"
+  },
+  "test/swarm-goals.test.ts": {
     "kind": "B"
   },
   "test/swarm-mailbox.test.ts": {
@@ -3690,7 +4620,16 @@
   "test/swarm-owner-directs.test.ts": {
     "kind": "B"
   },
+  "test/swarm-provenance.test.ts": {
+    "kind": "B"
+  },
+  "test/swarm-reduction.test.ts": {
+    "kind": "B"
+  },
   "test/swarm-regressions.test.ts": {
+    "kind": "B"
+  },
+  "test/swarm-runtime.test.ts": {
     "kind": "B"
   },
   "test/swarm-settings.test.ts": {
@@ -3713,6 +4652,9 @@
   },
   "test/system-prompt-steering.test.ts": {
     "kind": "B"
+  },
+  "test/tar.test.ts": {
+    "kind": "C"
   },
   "test/team-artifact-manage.test.ts": {
     "kind": "D"
@@ -3796,6 +4738,12 @@
   "test/tool-call-resume.test.ts": {
     "kind": "B"
   },
+  "test/tool-output-readback.test.ts": {
+    "kind": "B"
+  },
+  "test/tool-output.test.ts": {
+    "kind": "C"
+  },
   "test/transcript-window.test.ts": {
     "kind": "B"
   },
@@ -3840,10 +4788,25 @@
   "test/turn-outcome.test.ts": {
     "kind": "D"
   },
+  "test/turn-refusals.test.ts": {
+    "kind": "B"
+  },
   "test/turn-resume.test.ts": {
     "kind": "D"
   },
   "test/turn-retry-replay.test.ts": {
+    "kind": "B"
+  },
+  "test/turn-runtime-status.test.ts": {
+    "kind": "B"
+  },
+  "test/turn-sandbox-pool.test.ts": {
+    "kind": "C"
+  },
+  "test/turn-stream.test.ts": {
+    "kind": "B"
+  },
+  "test/turn-trace.test.ts": {
     "kind": "B"
   },
   "test/turns-body-guard.test.ts": {
@@ -3854,6 +4817,18 @@
     "kind": "B"
   },
   "test/ui-state-http.test.ts": {
+    "kind": "B"
+  },
+  "test/ultrafast.test.ts": {
+    "kind": "C"
+  },
+  "test/unanswered-close-log.test.ts": {
+    "kind": "C"
+  },
+  "test/upload-no-default-native.test.ts": {
+    "kind": "B"
+  },
+  "test/upload-without-default-sandbox.test.ts": {
     "kind": "B"
   },
   "test/user-model-auth-injection.test.ts": {
@@ -3879,6 +4854,9 @@
   },
   "test/util-text.test.ts": {
     "kind": "D"
+  },
+  "test/vault-secret-store.test.ts": {
+    "kind": "B"
   },
   "test/visibility.test.ts": {
     "kind": "B"
@@ -3922,6 +4900,9 @@
   "test/web-person-audit.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
+  "test/web-picker-send-parity.test.ts": {
+    "kind": "B"
+  },
   "test/web-releases.test.ts": {
     "kind": "D"
   },
@@ -3951,6 +4932,9 @@
   "test/web-ui-memory.test.ts": {
     "requirements": ["REQ-87"],
     "kind": "A"
+  },
+  "test/web-ui-release-publish.test.ts": {
+    "kind": "B"
   },
   "test/web-ui-shared-threads.test.ts": {
     "requirements": ["REQ-77"],
