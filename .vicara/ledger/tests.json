@@ -6844,7 +6844,7 @@
   },
   "TST-1618": {
     "file": "test/custom-provider-google.test.ts",
-    "promises": ["PRM-407"]
+    "promises": ["PRM-214", "PRM-407"]
   },
   "TST-1619": {
     "file": "test/custom-provider-google.test.ts",
@@ -6872,7 +6872,7 @@
     "file": "test/custom-provider-google.test.ts",
     "name": "a google listing that fails for a reason other than the key is refused as a bad request, not a bad key",
     "runner": "core:custom-provider-google",
-    "promises": ["PRM-407", "PRM-408"]
+    "promises": ["PRM-214", "PRM-407", "PRM-408"]
   },
   "TST-1629": {
     "file": "plugins/web-ui/test/admin/custom-providers.test.ts",

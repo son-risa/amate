@@ -2100,7 +2100,7 @@
     "name": "Only an admin can see the list of providers an admin adds (an AI model entry an organization prepared itself), the key appears neither in answers nor in the provider list and is stored encrypted, except when the admin states explicitly to register without checking, a key the provider refuses cannot be registered, and deleting it makes that provider's models unusable",
     "ja": "管理者が足す提供元（組織が自分で用意した、AI のモデルの口）の一覧を見られるのは管理者だけで、鍵は答えにも提供元の一覧にも出ずに暗号にして保存され、管理者が確かめずに登録すると明示したときを除き、提供元が断る鍵では登録できず、消すとその提供元のモデルは使えなくなる",
     "requirement": "REQ-118",
-    "origin": "upstream",
+    "origin": "amate",
     "state": "current",
     "operations": ["A-075", "A-076", "A-077"],
     "settings": ["S-462", "S-592", "S-622"]

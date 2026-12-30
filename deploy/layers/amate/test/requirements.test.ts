@@ -373,8 +373,6 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "fork が、作業場の一覧が求めた人の見える会話だけを返し、作った会話が見えない人には作業場の id を出さないことを確かめる試験を同じ file に足す。非公開のチャンネルはその試験の中で名簿に足し、上流の setup は書き換えない。PRM-180 が名指す上流の試験は書き換えない",
   "test/model-credential-route.test.ts":
     "fork が、保存した鍵を消すと env の鍵に戻ること、戻した後も無効化が env の鍵を止めること、管理者でない者は戻せないこと、店が記録を消すことを確かめる試験を同じ file に足し、戻しの後の状態を一覧の読み直しで確かめる形に直す。PRM-213 が名指す上流の試験は書き換えない",
-  "test/custom-providers.test.ts":
-    "fork が、検証器がモデルの id と名前の文字の決まりと長さに外れるものを断ることを確かめる試験を同じ file に足す。上流の約束が名指す試験は書き換えない",
   "test/oauth.test.ts":
     "fork が、Microsoft と Outlook の接続・メールの鍵・Slack の画像の転送を確かめる試験を同じ file に足す。PRM-460・PRM-461・PRM-462 が名指す上流の試験は書き換えない",
   "test/admin-resources.test.ts":
