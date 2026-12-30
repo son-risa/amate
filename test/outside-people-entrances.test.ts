@@ -2,17 +2,12 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer as createHttpServer, type Server } from "node:http";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { PUBLIC } from "@microsoft/teams.api";
 import type { WebClientOptions } from "@slack/web-api";
-import { createInsecureTestServer, createServer } from "../src/api/server.ts";
+import { createServer } from "../src/api/server.ts";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
-import { bindBootTenant } from "../src/tenants/boot.ts";
-import { withoutTenant } from "../src/tenants/context.ts";
 import { personalScope, scopeId } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
@@ -20,9 +15,9 @@ import { fakeEntra } from "./support/fake-entra.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testDeployBackings } from "./support/test-database.ts";
-import { TEST_TENANT, testTenant } from "./support/test-tenant.ts";
+import { testTenant } from "./support/test-tenant.ts";
 import { listen, close } from "./support/http-server.ts";
-import { portalSigner, portalIdentityHeader } from "./support/browser-session.ts";
+import { portalSigner } from "./support/browser-session.ts";
 import {
   ANDO,
   TEAMS,
@@ -308,42 +303,6 @@ test("PRM-489: removing an external teammate or guest two days after their acces
   }
   assert.deepEqual(freezes(lasting), []);
   assert.ok(built.identity.externalMember(lasting));
-});
-
-test("PRM-1230: with no fixed tenant, the portal records the signed-in person's name, trimmed and single spaced", async () => {
-  const tenant = randomUUID();
-  await owner.q("INSERT INTO tenants(id, settings) VALUES ($1, $2)", [tenant, { serving: true }]);
-  await bindBootTenant(async () => undefined);
-  try {
-    await withoutTenant(async () => {
-      const unfixed = stopAtEnd(
-        buildApp(
-          testConfig({
-            databaseUrl: config.databaseUrl,
-            dataDir: mkdtempSync(join(tmpdir(), "outside-people-")),
-          }),
-        ),
-      );
-      const url = await serve(
-        createInsecureTestServer(unfixed.app, {
-          ...testCore(unfixed),
-          portalIdentitySecret: IDENTITY_SECRET,
-          requireSignedPortalIdentity: true,
-          emailAuthDomain: "example.com",
-        }),
-      );
-      const person = "founder@example.com";
-      const headers = portalIdentityHeader(IDENTITY_SECRET, person, { t: tenant });
-      const canonical = () => send(`${url}/v1/principals/${encodeURIComponent(person)}/canonical`, "GET", headers);
-      assert.equal((await canonical()).json.displayName, undefined);
-      const body = JSON.stringify({ principalId: person, displayName: "  Named   Founder  " });
-      const saved = await send(`${url}/v1/principals/profile`, "POST", headers, body);
-      assert.deepEqual(saved, { status: 200, json: { ok: true, changed: true } });
-      assert.equal((await canonical()).json.displayName, "Named Founder");
-    });
-  } finally {
-    await bindBootTenant(async () => TEST_TENANT);
-  }
 });
 
 const ran = async () => (await built.runs.list({})).map((run) => run.request as unknown as Json);

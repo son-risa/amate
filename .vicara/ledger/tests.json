@@ -11376,7 +11376,7 @@
   "TST-3127": {
     "file": "test/tenant-sign-in.test.ts",
     "runner": "core:tenant-sign-in",
-    "promises": ["PRM-1228", "PRM-1229"]
+    "promises": ["PRM-1228", "PRM-1229", "PRM-1230"]
   },
   "TST-3128": {
     "file": "test/trusted-self-serve.test.ts",
@@ -19903,12 +19903,6 @@
     "runner": "core:room-and-computer-entrances",
     "promises": ["PRM-748"]
   },
-  "TST-4926": {
-    "file": "test/outside-people-entrances.test.ts",
-    "name": "PRM-1230: with no fixed tenant, the portal records the signed-in person's name, trimmed and single spaced",
-    "runner": "core:outside-people-entrances",
-    "promises": ["PRM-1230"]
-  },
   "TST-4780": {
     "file": "test/persona-access-entrances.test.ts",
     "name": "PRM-961: GET /v1/personas/:id of U_ALICE's persona Ada answers 404 not_found to U_DAVE, who holds no role on Ada, and 200 with Ada and the role read to U_CAROL, who reads Ada",
@@ -19971,7 +19965,7 @@
   },
   "TST-4922": {
     "file": "test/outside-people-entrances.test.ts",
-    "promises": ["PRM-12", "PRM-13", "PRM-489", "PRM-1230", "PRM-1341", "PRM-1343"]
+    "promises": ["PRM-12", "PRM-13", "PRM-489", "PRM-1341", "PRM-1343"]
   },
   "TST-4817": {
     "file": "test/source-and-invite-entrances.test.ts",
