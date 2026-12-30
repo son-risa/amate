@@ -16513,6 +16513,18 @@
     "by": "hand, 2026-11-06"
   },
   {
+    "id": "custom-provider-refusal-keeps-key",
+    "file": "src/api/routes/admin/custom-providers.ts",
+    "find": "message: maskKey(message)",
+    "replace": "message",
+    "expect_red": ["TST-865"],
+    "runner": "core:custom-provider-route",
+    "promise": "PRM-214",
+    "aim": "a refusal carries the provider's own words as they came",
+    "why": "the key would be in an answer when a provider repeats it",
+    "by": "hand, 2026-12-30"
+  },
+  {
     "id": "admin-gate-open-directory",
     "file": "src/api/routes/shared.ts",
     "find": "  if (!actor || !standing) {\n",

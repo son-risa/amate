@@ -119,15 +119,23 @@ test("key validation refuses an endpoint on a private network address without se
 });
 
 test("a rejected key blocks registration unless validate:false", async () => {
-  const srv = start(async () => new Response(null, { status: 401 }));
+  const srv = start(async () => new Response(`no access for ${BODY.apiKey}`, { status: 401 }));
   try {
-    const put = await fetch(`${srv.base}/v1/admin/custom-providers/acme-gateway`, {
-      method: "PUT",
-      headers: ADMIN,
-      body: JSON.stringify(BODY),
-    });
-    assert.equal(put.status, 400);
-    assert.equal(((await put.json()) as { error: string }).error, "invalid_api_key");
+    for (const [body, error, cause] of [
+      [BODY, "invalid_api_key", /http 401 no access for /],
+      [{ ...BODY, protocol: "ollama", models: [], validate: false }, "bad_request", /answered 401: no access for /],
+    ] as const) {
+      const put = await fetch(`${srv.base}/v1/admin/custom-providers/acme-gateway`, {
+        method: "PUT",
+        headers: ADMIN,
+        body: JSON.stringify(body),
+      });
+      assert.equal(put.status, 400);
+      const refused = (await put.json()) as { error: string; message: string };
+      assert.equal(refused.error, error);
+      assert.match(refused.message, cause);
+      assert.ok(!refused.message.includes(BODY.apiKey));
+    }
 
     const skip = await fetch(`${srv.base}/v1/admin/custom-providers/acme-gateway`, {
       method: "PUT",

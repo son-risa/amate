@@ -547,10 +547,11 @@ test("a google listing that fails for a reason other than the key is refused as 
     assert.deepEqual(redirected, []);
 
     for (const status of [401, 403]) {
-      reply = { status, body: `{"error":{"status":"KEY_REFUSED_${status}"}}` };
+      reply = { status, body: `{"error":{"status":"KEY_REFUSED_${status}","key":"${KEY}"}}` };
       const refused = await register(baseUrl);
       assert.equal(refused.body.error, "invalid_api_key");
       assert.match(refused.body.message ?? "", new RegExp(`http ${status} .*KEY_REFUSED_${status}`));
+      assert.ok(!refused.body.message?.includes(KEY));
     }
     reply = { status: 400, body: `{"error":{"details":[{"reason":"API_KEY_INVALID"}]}}` };
     const badKey = await register(baseUrl);

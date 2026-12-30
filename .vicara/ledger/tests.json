@@ -3989,6 +3989,7 @@
   "TST-865": {
     "file": "test/custom-provider-route.test.ts",
     "name": "a rejected key blocks registration unless validate:false",
+    "runner": "core:custom-provider-route",
     "promises": ["PRM-214"]
   },
   "TST-866": {

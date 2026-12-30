@@ -14,6 +14,7 @@ import type { ApiCtx } from "../route.ts";
 import { audit, requireOrgAdmin, orgScope } from "../shared.ts";
 import { trimTrailingSlashes } from "../../../util/text.ts";
 import { publicFetch } from "../../../util/network.ts";
+import { createExactSecretValueMasker } from "../../../security/secret-masking.ts";
 import { discoverOllamaModels } from "../../../model/ollama.ts";
 import { VALIDATION_REQUESTS } from "./model-providers.ts";
 
@@ -195,28 +196,30 @@ export async function putCustomProvider(ctx: ApiCtx): Promise<void> {
     spec.protocol === "google" && spec.models.length === 0 && body.validate !== false
       ? (apiKey ?? (await ctx.deps.customProviders.resolveKey(id)) ?? undefined)
       : undefined;
+  const maskKey = createExactSecretValueMasker([apiKey ?? "", listKey ?? ""]);
+  const refuse = (error: string, message: string) => sendJson(ctx.res, 400, { error, message: maskKey(message) });
   if (listKey) {
     const listed = await listGeminiModels(ctx, spec.baseUrl, listKey);
     if (typeof listed === "object" && "refused" in listed) {
-      return sendJson(ctx.res, 400, {
-        error: "invalid_api_key",
-        message: `${spec.baseUrl} did not list models for this API key (${listed.refused}); enter the model ids to expose`,
-      });
+      return refuse(
+        "invalid_api_key",
+        `${spec.baseUrl} did not list models for this API key (${listed.refused}); enter the model ids to expose`,
+      );
     }
     if (typeof listed === "object" && "failed" in listed) {
-      return sendJson(ctx.res, 400, {
-        error: "bad_request",
-        message: `${spec.baseUrl} did not return its model list (${listed.failed}); enter the model ids to expose`,
-      });
+      return refuse(
+        "bad_request",
+        `${spec.baseUrl} did not return its model list (${listed.failed}); enter the model ids to expose`,
+      );
     }
     if (listed === "unbounded") {
-      return sendJson(ctx.res, 400, {
-        error: "bad_request",
-        message: `${spec.baseUrl} kept paging its model list without an end; enter the model ids to expose`,
-      });
+      return refuse(
+        "bad_request",
+        `${spec.baseUrl} kept paging its model list without an end; enter the model ids to expose`,
+      );
     }
     if (typeof listed === "object" && "empty" in listed) {
-      return sendJson(ctx.res, 400, { error: "bad_request", message: `${spec.baseUrl} ${listed.empty}` });
+      return refuse("bad_request", `${spec.baseUrl} ${listed.empty}`);
     }
     spec.models = listed;
   }
@@ -225,33 +228,33 @@ export async function putCustomProvider(ctx: ApiCtx): Promise<void> {
   try {
     validation = shouldValidate ? await validateKey(ctx, spec.protocol, spec.baseUrl, apiKey!) : null;
   } catch (e) {
-    return sendJson(ctx.res, 400, { error: "bad_request", message: errMessage(e) });
+    return refuse("bad_request", errMessage(e));
   }
   if (validation && "refused" in validation) {
-    return sendJson(ctx.res, 400, {
-      error: "invalid_api_key",
-      message: `${spec.baseUrl} rejected this API key (${validation.refused}); pass "validate": false to skip for endpoints without a models listing`,
-    });
+    return refuse(
+      "invalid_api_key",
+      `${spec.baseUrl} rejected this API key (${validation.refused}); pass "validate": false to skip for endpoints without a models listing`,
+    );
   }
   if (validation) {
-    return sendJson(ctx.res, 400, {
-      error: "bad_request",
-      message: `${spec.baseUrl} did not return its model list (${validation.failed}); pass "validate": false to skip for endpoints without a models listing`,
-    });
+    return refuse(
+      "bad_request",
+      `${spec.baseUrl} did not return its model list (${validation.failed}); pass "validate": false to skip for endpoints without a models listing`,
+    );
   }
   try {
     if (spec.protocol === "ollama" && spec.models.length === 0) {
       spec.models = await discoverOllamaModels(spec.baseUrl, apiKey, ctx.deps.modelCredentialFetch ?? publicFetch);
       if (spec.models.length === 0) {
-        return sendJson(ctx.res, 400, {
-          error: "no_models",
-          message: `${spec.baseUrl} has no models that support tool calls; pull one with \`ollama pull\` and save again`,
-        });
+        return refuse(
+          "no_models",
+          `${spec.baseUrl} has no models that support tool calls; pull one with \`ollama pull\` and save again`,
+        );
       }
     }
     await ctx.deps.customProviders.upsert(spec, apiKey, authorized.id);
   } catch (e) {
-    return sendJson(ctx.res, 400, { error: "bad_request", message: errMessage(e) });
+    return refuse("bad_request", errMessage(e));
   }
   await ctx.deps.refreshCustomProviders();
   audit(ctx, {
