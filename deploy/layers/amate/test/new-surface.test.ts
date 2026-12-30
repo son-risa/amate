@@ -658,9 +658,9 @@ test(
       "env-gone SANDBOX_RESOURCES_ENABLED UNWATCHED",
       "route-gone GET /v1/admin/sandbox-routes UNWATCHED",
       "route-gone POST /v1/admin/sandbox-routes/:scopeId/migrate UNWATCHED",
-      "export-gone sanitizeErrorEvent <- test/error-reporting.test.ts",
+      "export-gone sanitizeErrorEvent <- test/analytics-setting-and-sentry-report-entrances.test.ts",
       "export-gone sanitizeTransactionEvent UNWATCHED",
-      "export-gone sanitizeBrowserError <- plugins/web-ui/test/browser-errors.test.ts",
+      "export-gone sanitizeBrowserError <- plugins/web-ui/test/browser-report-redaction-entrances.test.ts",
     ])
       assert.ok(keys.includes(expected), `missing ${expected}:\n${keys.join("\n")}`);
     const leaned = items.filter((i) => i.forkLeans).map((i) => i.key);
