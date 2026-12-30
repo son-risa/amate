@@ -5181,7 +5181,7 @@
     "own": true
   },
   "test/chat-and-todo-entrances.test.ts": {
-    "requirements": ["REQ-169", "REQ-192", "REQ-363", "REQ-391", "REQ-395", "REQ-433"],
+    "requirements": ["REQ-111", "REQ-169", "REQ-192", "REQ-363", "REQ-391", "REQ-395", "REQ-433"],
     "kind": "A",
     "own": true
   },

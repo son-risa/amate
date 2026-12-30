@@ -17570,5 +17570,14 @@
     "state": "current",
     "operations": [],
     "settings": ["S-578"]
+  },
+  "PRM-2152": {
+    "name": "A person taken out by the directory sync stays refused when they ask for their conversations, also after a partner chat host sends a message that lists them as a member",
+    "ja": "名簿の同期で外れた人が自分の会話の一覧を求めても断られる。外のチャットが、その人を会員として載せた発言を送ってきた後も同じ",
+    "requirement": "REQ-111",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-263", "A-522"],
+    "settings": []
   }
 }

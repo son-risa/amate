@@ -947,13 +947,10 @@ test("a chat with any member neither the deployment nor the host vouches for, or
     vouched.chat.members.push(vouched.message.user);
     assert.equal((await deliver(vouched)).body.ignored, undefined);
     await withTenant(TEST_TENANT, () => built.identity.deactivate("founder@startup.dev", "directory-sync"));
-    const synced = event({ body: "!post back", mentions: true, eventId: "ev-vouched-sync", messageId: "1044" });
-    synced.message.user = founder;
-    synced.chat.members.push(founder);
+    const synced = { ...vouched, event_id: "ev-vouched-sync", message: { ...vouched.message, id: "1044" } };
     assert.equal((await deliver(synced)).body.ignored, undefined);
-    await settle(async () => genericChat.shown().some((m) => m.thread_id === "1044" && m.body === "back"));
-    const unvouched = await withTenant(TEST_TENANT, () => built.identity.classify("founder@startup.dev"));
-    assert.equal(unvouched.type, "internal");
+    const elsewhere = await withTenant(TEST_TENANT, () => built.identity.classify("founder@startup.dev"));
+    assert.notEqual(elsewhere.type, "internal");
     await withTenant(TEST_TENANT, () => built.identity.deactivate("founder@startup.dev"));
     const again = { ...vouched, event_id: "ev-vouched-2", message: { ...vouched.message, id: "1043" } };
     assert.equal((await deliver(again)).body.ignored, "unvouched_participants");

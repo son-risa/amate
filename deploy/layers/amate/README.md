@@ -827,6 +827,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 安全の判定が危ういと見る出来事を webhook が届けたとき、SECURITY_SCREEN が off なら判定に聞かずに回を動かし、observe なら判定に聞いたうえで回を動かし、enforce なら判定に聞いて、安全の構えが dangerous でなければ、承認を待つために回を止める | `test/spend-and-screen-entrances.test.ts` | security-screen-setting-unread, security-screen-off-still-asks, security-screen-observe-holds, security-screen-enforce-runs |
 | 社外の人がいる Slack の部屋について組織も配備も何も決めていないとき、その部屋の回は、組織の owner か admin がそこにいる社外の人を信頼するまで断る。admin でない社員は信頼できず、信頼が効くのはその部屋と名指した社外の人だけで、組織が社外の人の参加を切った後は、だれも信頼できず、回は断られたまま | `test/outsider-trust-entrances.test.ts` | outsider-trust-by-any-member, outsider-trust-covers-the-unnamed, outsider-trust-despite-the-off, outsider-trust-unread-by-the-turn, outsider-trust-in-every-room |
 | 命令の既定の決まりでは、フォルダを中身ごと消す命令（rm -r・-rf・--recursive）は、人の承認を待つ。ファイルシステムを作る命令（mkfs）と、増え続けるプログラムを定義する命令は断る。1 つの file を消す命令は実行する | `test/approval-command-entrances.test.ts` | floor-recursive-delete-runs, floor-making-a-file-system-runs, floor-long-delete-flag-unread, floor-fork-bomb-runs, floor-single-delete-asks |
+| 名簿の同期で外れた人が自分の会話の一覧を求めても断られる。外のチャットが、その人を会員として載せた発言を送ってきた後も同じ | `test/chat-and-todo-entrances.test.ts` | chat-host-word-brings-back-a-leaver |
 
 ## Tests no promise names
 

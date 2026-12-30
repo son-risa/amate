@@ -4248,6 +4248,9 @@
       - 検査 TST-3614 `test/identity-offboarding.test.ts` `a signed-in member's agent capability token is refused by the principals routes`
     - PRM-1875 1 つの組織が手で外した人は、その組織では社内の人として扱われず、別の組織から外れることはない。1 つの組織で同じ人として結んだ 2 つの名前は、別の組織では結ばれない。1 つの組織のために外した人を読み直しても、別の組織の分は読み直さない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4386 `test/tenant-caches.test.ts` `identity rosters and principal links are kept and refreshed per tenant`
+    - PRM-2152 名簿の同期で外れた人が自分の会話の一覧を求めても断られる。外のチャットが、その人を会員として載せた発言を送ってきた後も同じ（AMATE）—— 変異 1 本、升 GRD-1
+      - 検査 TST-4936 `test/chat-and-todo-entrances.test.ts`
+      - 検査 TST-5180 `test/chat-and-todo-entrances.test.ts` `PRM-2152: a person the directory sync took out stays refused after the chat host calls them a member`
 - 掛かる業務の節: REQ-51 サインインと利用者
   - **REQ-112 管理者として扱われるのは、管理者の権限を与えた人だけ**（上流）
     - PRM-201 AMATE が信頼すると決めたサインインの出どころから、組織を始めた人を管理者にする知らせが来ても、偽の知らせ・ほかの組織やほかの出どころの知らせ・期限の切れた知らせ・ほかの人になりすました知らせ・使い回した知らせは断られ、AMATE の設定で許していなければ断られ、外した人は管理者にならない（上流）—— 変異 1 本、升 GRD-1・GRD-4

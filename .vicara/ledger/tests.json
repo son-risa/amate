@@ -19140,7 +19140,7 @@
   },
   "TST-4936": {
     "file": "test/chat-and-todo-entrances.test.ts",
-    "promises": ["PRM-906", "PRM-1010", "PRM-1106", "PRM-1266", "PRM-1318", "PRM-2121"]
+    "promises": ["PRM-906", "PRM-1010", "PRM-1106", "PRM-1266", "PRM-1318", "PRM-2121", "PRM-2152"]
   },
   "TST-4885": {
     "file": "test/guest-chat-entrances.test.ts",
@@ -21569,5 +21569,11 @@
     "name": "fork bomb is denied",
     "runner": "core:command-policy",
     "promises": ["PRM-2151"]
+  },
+  "TST-5180": {
+    "file": "test/chat-and-todo-entrances.test.ts",
+    "name": "PRM-2152: a person the directory sync took out stays refused after the chat host calls them a member",
+    "runner": "core:chat-and-todo-entrances",
+    "promises": ["PRM-2152"]
   }
 }

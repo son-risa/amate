@@ -63665,5 +63665,17 @@
     "aim": "deleting one file also waits for approval",
     "why": "the default policy of an organization",
     "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "chat-host-word-brings-back-a-leaver",
+    "file": "src/wiring.ts",
+    "find": "        await identity.refresh();\n        return identity.isInternal(identity.classify(email, false, true));",
+    "replace": "        await identity.refresh(true);\n        await identity.recordDirectorySync([], [email]);\n        return identity.isInternal(identity.classify(email, false, true));",
+    "expect_red": ["TST-5180"],
+    "runner": "core:chat-and-todo-entrances",
+    "promise": "PRM-2152",
+    "aim": "a chat host's word clears a directory-sync deactivation everywhere",
+    "why": "the partner chat host vouches for the people it lists",
+    "by": "hand, 2026-12-30"
   }
 ]

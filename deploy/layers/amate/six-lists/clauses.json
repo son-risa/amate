@@ -2217,5 +2217,12 @@
       "ja": "1 つの file を消す命令は実行する",
       "held": ["floor-single-delete-asks"]
     }
+  ],
+  "PRM-2152": [
+    {
+      "en": "A person taken out by the directory sync stays refused when they ask for their conversations, also after a partner chat host sends a message that lists them as a member",
+      "ja": "名簿の同期で外れた人が自分の会話の一覧を求めても断られる。外のチャットが、その人を会員として載せた発言を送ってきた後も同じ",
+      "held": ["chat-host-word-brings-back-a-leaver"]
+    }
   ]
 }

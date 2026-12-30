@@ -195,6 +195,20 @@ test("PRM-906: a partner-chat event signed v1=00, with another secret, or 301 se
   }
 });
 
+test("PRM-2152: a person the directory sync took out stays refused after the chat host calls them a member", async () => {
+  const leaver = { id: "8", email: "leaver@example.com", name: "Lee Leaver", member: true };
+  const asked = async () => (await browser(leaver.email, "GET", "/v1/sessions")).status;
+  await seedMembers(built.app, [...members, testMember(leaver.email)]);
+  assert.equal(await asked(), 200);
+  await seedMembers(built.app, members);
+  const refused = await asked();
+  assert.ok([401, 403].includes(refused), String(refused));
+  const event = chatMessage("hello from the room", "90");
+  event.chat.members.push(leaver);
+  assert.equal(await deliver({ ...event, message: { ...event.message, user: leaver } }), 200);
+  assert.equal(await asked(), refused);
+});
+
 test("PRM-1010: with DEFAULT_LANGUAGE ja, a new chat adds the Japanese line to the owner's managed cron and leaves a rewritten task as written", async () => {
   const line = "Write every title and prompt in Japanese.";
   const owners = [await newPerson(), await newPerson()];
