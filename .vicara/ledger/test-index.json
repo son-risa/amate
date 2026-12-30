@@ -18,7 +18,7 @@
       "with": ["x-agent-capability", "\\bsigned\\w*Headers\\(", "[cC]ookie", "\\bsign\\("]
     }
   ],
-  "_note": "Upstream tests, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the server skips the source signature on a request that carries no capability token or sign-in cookie, or signs people in without a provider (the local bypass), the tested part or the whole app behind the server is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Every upstream file tied to a promise is listed; the files left out are the ones ledger.ts counts as unsorted, and a file that fits no single requirement is among them. C and D are as req-tools' ledger.md defines them. A B, C or D row without requirements takes them from the promises tied to its file. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it. `own: true` beside a kind marks a test file written in this repository that may stand beside upstream's test on a promise from upstream.",
+  "_note": "Upstream tests, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the server skips the source signature on a request that carries no capability token or sign-in cookie, or signs people in without a provider (the local bypass), the tested part or the whole app behind the server is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Every upstream file is listed; one that fits no single requirement has a kind and no requirements. C and D are as req-tools' ledger.md defines them. A B, C or D row without requirements takes them from the promises tied to its file. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it. `own: true` beside a kind marks a test file written in this repository that may stand beside upstream's test on a promise from upstream.",
   "_no_entrance_test": {
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The group named later waits for a test: judged from what each one does, less is at stake.",
     "later": {
@@ -2016,7 +2016,7 @@
     "kind": "D"
   },
   "test/agent-tools-sandbox.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/agent-tools-sessions.test.ts": {
     "kind": "B"
@@ -2158,7 +2158,7 @@
     "kind": "C"
   },
   "test/aws-recovery-drills.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/aws-role-broker.test.ts": {
     "kind": "D"
@@ -2208,7 +2208,7 @@
     "kind": "B"
   },
   "test/branding.test.ts": {
-    "kind": "B"
+    "kind": "D"
   },
   "test/broker-daily-cap-git.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -2872,7 +2872,7 @@
     "kind": "B"
   },
   "test/file-sharing.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/file-store-population.test.ts": {
     "kind": "B"
@@ -2927,7 +2927,7 @@
     "kind": "D"
   },
   "test/generic-chat-files.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/generic-chat-surface.test.ts": {
     "kind": "B"
@@ -2969,7 +2969,7 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/group-dm-open.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/harness-bridge.test.ts": {
     "kind": "C"
@@ -3090,7 +3090,7 @@
     "kind": "B"
   },
   "test/live-slack-attachment-wait.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/live-slack-catalog.test.ts": {
     "kind": "C"
@@ -3099,7 +3099,7 @@
     "kind": "D"
   },
   "test/live-slack-release-policy.test.ts": {
-    "kind": "B"
+    "kind": "D"
   },
   "test/live-slack-request-bounds.test.ts": {
     "kind": "C"
@@ -3306,7 +3306,7 @@
     "kind": "B"
   },
   "test/memory-vector-indexer.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/memory.test.ts": {
     "kind": "B"
@@ -3333,7 +3333,7 @@
     "kind": "B"
   },
   "test/model-budget-ux.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/model-credential-route.test.ts": {
     "kind": "B"
@@ -3354,7 +3354,7 @@
     "kind": "D"
   },
   "test/model-route-own-provider.test.ts": {
-    "kind": "B"
+    "kind": "D"
   },
   "test/model-route.test.ts": {
     "kind": "B"
@@ -3523,7 +3523,7 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/persona-slack.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/persona-worn-turn-access.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -3611,7 +3611,7 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/postdeploy-session-command.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/postdeploy-smoke.test.ts": {
     "kind": "D"
@@ -3695,7 +3695,7 @@
     "kind": "B"
   },
   "test/postgres-notify-order.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/postgres-replay-dedupe.test.ts": {
     "kind": "B"
@@ -3818,7 +3818,7 @@
     "kind": "B"
   },
   "test/read-cancellation.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/readiness.test.ts": {
     "requirements": ["REQ-139"],
@@ -4449,7 +4449,7 @@
     "kind": "C"
   },
   "test/slack-live-search-auth.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/slack-managed-relay.test.ts": {
     "kind": "B"
@@ -4683,7 +4683,7 @@
     "kind": "B"
   },
   "test/surfaces-contract.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/swarm-api.test.ts": {
     "kind": "B"
@@ -4828,7 +4828,7 @@
     "kind": "B"
   },
   "test/tool-output-readback.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/tool-output.test.ts": {
     "kind": "C"
@@ -4952,7 +4952,7 @@
     "kind": "D"
   },
   "test/vault-secret-store.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/visibility.test.ts": {
     "kind": "B"
