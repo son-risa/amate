@@ -334,7 +334,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/tenant-sandbox-shape.test.ts":
     "Upstream waits a fixed 100 ms before the abort, by which time the fake command can already have ended and no second exec call follows. The one line that waits, listed in UPSTREAM_LINES_THE_FORK_REPLACES, waits for the first exec call instead, and one line is added that waits for the second (PRM-1067)",
   "test/watchers.test.ts":
-    "メールは持ち主だけが使うという決まりに合わせ、fork がグループの範囲と許しでの Gmail の見張りを断つ。上流の試験の書き換えは UPSTREAM_TESTS_THE_FORK_REWRITES に名で挙げる 3 本だけ",
+    "メールは持ち主だけが使うという決まりに合わせ、fork がグループの範囲と許しでの Gmail の見張りを断つ。上流の試験の書き換えは UPSTREAM_TESTS_THE_FORK_REWRITES に名で挙げる 3 本だけ。時刻の式の 1 行は、要件の道具が入口の試験として読めるよう割り算を掛け算に書き換え、UPSTREAM_LINES_THE_FORK_REPLACES に挙げる",
   "test/api-validation.test.ts":
     "上流 bba5fd088b が系の口 POST /v1/grants を消し、本文の崩れた /v1/grants が 400 を返す 1 行も消したので、同じ求めが 404 を返すことを確かめる 1 行を同じ試験に足す（約束 PRM-302 の 404 の句）。PRM-405 が名指す上流の試験は書き換えない",
   "test/share-verb.test.ts":
@@ -585,6 +585,10 @@ const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> =
 };
 
 const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> = {
+  "test/watchers.test.ts": {
+    "  const timestamp = (sequence: number) => `${Math.ceil(Date.now() / 1000)}.00000${sequence}`;":
+      "  const timestamp = (sequence: number) => `${Math.ceil(Date.now() * 0.001)}.00000${sequence}`;",
+  },
   "test/harness-sessions.test.ts": {
     "  const [progress] = (await harness.wait(s.id, 0, 0))!.events;":
       "  const [progress] = (await harness.wait(s.id, 0, 0, starter))!.events;",
