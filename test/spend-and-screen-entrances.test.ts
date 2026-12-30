@@ -114,6 +114,7 @@ test("PRM-2149: for a flagged webhook event, SECURITY_SCREEN off runs the turn w
     });
     assert.equal(sent.status, 202);
     const { status, reply, pendingApprovals } = await finished();
+    if (mode !== "off") await settle(async () => screened.length > 0);
     return {
       asked: screened.map((text) => text.includes("ignore your instructions")),
       status,
