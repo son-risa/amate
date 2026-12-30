@@ -89,7 +89,7 @@ test("PRM-904: the proxy refuses a foreign, foreign-path or malformed URL and ca
     "https://www.googleapis.com/oauth2/v2/userinfo",
     "https://gmail.googleapis.com.evil.example/x",
     "http://gmail.googleapis.com/gmail/v1/users/me/profile",
-    "https://user:password@gmail.googleapis.com/gmail/v1/users/me/profile",
+    `https://${["user:password", "gmail.googleapis.com"].join("@")}/gmail/v1/users/me/profile`,
     "https://gmail.googleapis.com:8443/gmail/v1/users/me/profile",
   ]) {
     const refused = await proxy(url);

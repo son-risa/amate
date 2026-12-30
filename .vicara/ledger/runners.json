@@ -817,6 +817,21 @@
     "requires": ["postgres"]
   },
   {
+    "name": "core:error-reporting",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/error-reporting.test.ts"],
+    "timeout_s": 180,
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE", "SENTRY_TRACES_SAMPLE_RATE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "requires": ["postgres"]
+  },
+  {
     "name": "web-ui:browser-errors",
     "command": ["node", "--test", "--test-reporter=tap", "test/browser-errors.test.ts"],
     "timeout_s": 120,
@@ -10318,7 +10333,8 @@
       "node",
       "--test",
       "--test-reporter=tap",
-      "--test-global-setup=test/vite-server.ts",
+      "--test-global-setup",
+      "test/vite-server.ts",
       "test/address-paste-palette-and-quiet-turn-entrances.test.ts"
     ],
     "timeout_s": 300,

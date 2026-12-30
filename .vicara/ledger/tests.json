@@ -1727,11 +1727,13 @@
   "TST-350": {
     "file": "test/error-reporting.test.ts",
     "name": "real SDK sends one redacted exception when captured and logged, plus a classified record",
+    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-351": {
     "file": "test/error-reporting.test.ts",
     "name": "error event allowlist excludes content, credentials, paths and ambient scope",
+    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-352": {
@@ -1754,11 +1756,13 @@
   "TST-355": {
     "file": "test/error-reporting.test.ts",
     "name": "operator error records retain local details and send one classified event after safe logging",
+    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-356": {
     "file": "test/error-reporting.test.ts",
     "name": "reportFailure sends one classified event per distinct failure and skips cancellations and recorded errors",
+    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-357": {
@@ -10890,6 +10894,7 @@
   "TST-3091": {
     "file": "test/error-reporting.test.ts",
     "name": "tracing is off unless a valid sample rate is configured; errors still report",
+    "runner": "core:error-reporting",
     "promises": ["PRM-1103"]
   },
   "TST-3093": {
@@ -11613,6 +11618,7 @@
   "TST-3331": {
     "file": "test/error-reporting.test.ts",
     "name": "real SDK does not send a database connect timeout raised right after start, but still sends other failures",
+    "runner": "core:error-reporting",
     "promises": ["PRM-1280"]
   },
   "TST-3332": {

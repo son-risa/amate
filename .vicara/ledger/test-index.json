@@ -5344,6 +5344,8 @@
     "mail-host-raw-spelling": "canonicalHost in src/connectors/oauth.ts refuses the host first (canonical-host-accepts-any turns that red)",
     "mcp-per-user-call-without-caller-allowed": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
     "persona-access-before-check": "setPersonaAccess in src/api/routes/personas.ts answers 403 to anyone but an owner first",
+    "sentry-cause-keeps-text": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "sentry-sanitizer-keeps-text": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
     "slack-approval-gone-submitted": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
     "web-approval-other-actor": "src/api/routes/web-turns.ts looks the approval up for the asking person first and answers 404"
   }
