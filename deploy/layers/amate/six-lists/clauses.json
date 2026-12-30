@@ -2101,5 +2101,37 @@
       "held": [],
       "unheld": "no target breaks it yet; TST-4850 checks that the turn runs in the default conversation"
     }
+  ],
+  "PRM-31": [
+    {
+      "en": "Surface upstream added that no gate walks,",
+      "ja": "上流が足した、どの門も歩かない面は、",
+      "held": [
+        "new-surface-env-unwatched",
+        "new-surface-promise-watch",
+        "new-surface-only-check-runs",
+        "new-surface-mutation-aim",
+        "new-surface-whole-word",
+        "new-surface-names-undeclared",
+        "new-surface-aim-must-remove",
+        "new-surface-names-missing-ledger-file",
+        "new-surface-env-helper-unseen",
+        "new-surface-cli-env-merged",
+        "surface-env-method-helper-unseen",
+        "surface-helper-shared-tree-wide",
+        "surface-secret-source-get-unknown",
+        "surface-helper-identifier-use-unseen"
+      ]
+    },
+    {
+      "en": "a new file under src that no promise's way to break touches included,",
+      "ja": "約束の壊し方が触れない src の新しい file も含めて、",
+      "held": ["new-surface-source-unlisted", "new-surface-source-md-unlisted", "new-surface-source-never-watched"]
+    },
+    {
+      "en": "is red unless acknowledged for this sync only",
+      "ja": "この同期に限って確認済みとしない限り赤になる",
+      "held": ["new-surface-ack-expires", "new-surface-stale-ack"]
+    }
   ]
 }
