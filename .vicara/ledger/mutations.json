@@ -63268,5 +63268,113 @@
     "aim": "link-tenant answers a request that carries no signature",
     "why": "anyone who reaches the core could ask which organization a person, a host or a link belongs to",
     "by": "hand, 2026-12-29"
+  },
+  {
+    "id": "spend-limit-set-by-anyone",
+    "file": "src/api/routes/admin/scope-config.ts",
+    "find": "  const actor = await authorizeAdmin(ctx, targetScope);\n  if (!actor) return;\n  if (resource === \"command-policy-simulate\")",
+    "replace": "  const actor = adminActorFrom(ctx) ?? await authorizeAdmin(ctx, targetScope);\n  if (!actor) return;\n  if (resource === \"command-policy-simulate\")",
+    "expect_red": ["TST-4966"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2148",
+    "aim": "bob's PUT of the organization's limit answers 200",
+    "why": "A person who can move the limit can lift it from their own spending or stop the whole organization.",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "spend-limit-over-runs-anyway",
+    "file": "src/core/orchestrator/admit.ts",
+    "find": "  if (spendLimit?.over) {",
+    "replace": "  if (spendLimit?.over && !spendLimit.orgDefault) {",
+    "expect_red": ["TST-4966"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2148",
+    "aim": "bob is answered though the organization allows 0 dollars a day",
+    "why": "A limit that is measured but not enforced lets spending go on.",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "spend-limit-org-default-lost",
+    "file": "src/ratelimit/spend-limits.ts",
+    "find": "    return fallback ? { limit: fallback, orgDefault: true } : null;",
+    "replace": "    return fallback ? null : fallback;",
+    "expect_red": ["TST-4966"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2148",
+    "aim": "bob, with no limit of his own, is answered under an organization limit of 0",
+    "why": "A person without a row of their own would spend with no limit at all.",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "spend-limit-own-limit-ignored",
+    "file": "src/ratelimit/spend-limits.ts",
+    "find": "    if (own) return { limit: own, orgDefault: false };\n",
+    "replace": "    if (own && parseScopeId(scopeId).kind !== \"personal\") return { limit: own, orgDefault: false };\n",
+    "expect_red": ["TST-4966"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2148",
+    "aim": "bob is refused though his own limit is 5 dollars a day",
+    "why": "An admin could not let one person work past the organization default.",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "spend-limit-not-read-back",
+    "file": "src/api/routes/admin-resources.ts",
+    "find": "    get: (deps, scope) => deps.config.getSpendLimitDurable(scope),",
+    "replace": "    get: async () => null,",
+    "expect_red": ["TST-4966"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2148",
+    "aim": "the scope view shows no limit after the admin set one",
+    "why": "An admin who cannot see the limit cannot tell why turns are refused.",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "security-screen-setting-unread",
+    "file": "src/config.ts",
+    "find": "choiceEnvStrict(\"SECURITY_SCREEN\", env.SECURITY_SCREEN, SECURITY_SCREEN_MODES)",
+    "replace": "choiceEnvStrict(\"SECURITY_SCREEN\", undefined, SECURITY_SCREEN_MODES)",
+    "expect_red": ["TST-4967"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2149",
+    "aim": "one of the three modes acts as the default",
+    "why": "An operator who picks a mode would run with another one.",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "security-screen-off-still-asks",
+    "file": "src/config.ts",
+    "find": "    securityScreen,\n    securityScreenClassifier,\n",
+    "replace": "    securityScreen: securityScreen === \"off\" ? \"observe\" : securityScreen,\n    securityScreenClassifier,\n",
+    "expect_red": ["TST-4967"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2149",
+    "aim": "off sends the event to the screen",
+    "why": "With the screen off, what people receive would still leave for the outside screen.",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "security-screen-observe-holds",
+    "file": "src/security/security-posture.ts",
+    "find": "\"dangerous\" ? \"observe\" : deployment;",
+    "replace": "\"dangerous\" ? \"observe\" : deployment === \"observe\" ? \"enforce\" : deployment;",
+    "expect_red": ["TST-4967"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2149",
+    "aim": "observe holds the flagged turn for approval",
+    "why": "Observe is for watching what the screen would flag; holding turns would stop the work of the organization.",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "security-screen-enforce-runs",
+    "file": "src/security/security-posture.ts",
+    "find": "deployment === \"enforce\" && posture === \"dangerous\"",
+    "replace": "deployment === \"enforce\"",
+    "expect_red": ["TST-4967"],
+    "runner": "core:spend-and-screen-entrances",
+    "promise": "PRM-2149",
+    "aim": "enforce runs the flagged turn",
+    "why": "A flagged instruction from outside would reach the AI though the operator asked for it to be held.",
+    "by": "hand, 2026-12-30"
   }
 ]

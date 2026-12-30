@@ -934,7 +934,7 @@
 - RD-1426: AWS では、`secretEnv.core` と `secretEnv.slack` の各項目が、書いた環境変数の名前で、Secrets Manager への参照として本体のタスクに届き、保管先の秘密の名前が違っていてもそうなる。CLI は、知らないサービス、どちらかの側の環境変数の形でない名前、文字でない値、`PORT` を断る。（S-561）
 - RD-1427: AWS では、プラグインのタスクは、本体の住所と署名の秘密、書いた `secrets`（`required` が false のものは、その秘密があるときだけ）を受け取る。`coreAccess` が false なら、本体の住所も署名の秘密も受け取らない。（S-530・S-534・S-537）
 - RD-1428: プラグインに書いた秘密は、そのプラグインに届き、`required` が false でなければ必須になり、説明は `description`、無ければ「そのプラグインが使う」という文になる。（S-535・S-536）
-- RD-1429: Docker 向けの計画で、`image` のあるプラグインはそこから取得し、`plugins/<name>/Dockerfile` だけがあるプラグインは作る。CLI は、`image` が空、`name` が `core` かほかと同じ、`coreAccess` が `"no"`、`coreAccess` が false なのに `CORE_API_URL` か `CORE_SIGNING_SECRET` を入れたプラグインを断る。（S-529・S-532・S-533）
+- RD-1429: Docker 向けの計画で、`image` のあるプラグインはそこから取得し、`plugins/<name>/Dockerfile` だけがあるプラグインは作る。CLI は、`image` が空、`name` が `core` かほかと同じ、`coreAccess` が `"no"`、`coreAccess` が false なのに `CORE_API_URL` か `CORE_SIGNING_SECRET` を入れたプラグインを断る。（S-529・S-531・S-532・S-533）
 - RD-1430: `sandbox.env` と、`sandbox.secretEnv` で名指した秘密は、`FLY_RESIDENT_ENV_<名前>` として本体に届き、名指した秘密に値が無ければ、代わりに無いと知らせる。`local` のとき `sandbox.image` は `LOCAL_SANDBOX_IMAGE` として本体に届く。`sandbox` の塊が無ければ何も足さない。（S-554・S-558・S-559・S-560）
 - RD-1431: `qm check` は、`skills` の項目がディレクトリなら受け入れ、無いか file なら、その項目を名指して断る。（S-568）
 - RD-1432: CLI は、`env.core` か `secretEnv.core` に `SECURITY_SCREEN_BACKEND` を書いた配備の file を、`securityScreen` が管理していると告げて断る。（S-371）
@@ -942,7 +942,7 @@
 - RD-1434: PORTER_DEPLOY_PROJECT_ID が 7、PORTER_DEPLOY_CLUSTER_ID が 9 のとき、Porter の sandbox の API の住所は、PORTER_DEPLOY_URL が未設定なら https://dashboard.porter.run/api/v2/alpha/projects/7/clusters/9 になり、PORTER_DEPLOY_URL を入れると末尾の斜線を除いたその住所から始まり、PORTER_SANDBOX_BASE_URL も入れるとその値だけになる（S-315）
 - RD-1435: core は環境を読むとき、DATABASE_POOL_URL・DATABASE_POOL_CA_CERT・GIT_SHA・PI_MODEL・PI_TITLE_MODEL・SUGGESTED_ACTIVITIES_CONTEXT が無ければ、プール経由の DB の住所とその CA 証明書・ビルドの commit・既定のモデル・題のモデル・活動の提案の文脈を未設定のままにし、OPENROUTER_BASE_URL が無ければ OpenRouter の住所を替えず、DEPLOY_GIT_DIR が無ければアプリの Git をデータの置き場の下の deploy-git に置き、SECRETS_BACKEND が無ければ秘密を環境から読み、SECRETS_PREFIX が無ければ接頭辞を空にする。10 のどれも、値を入れるとその値を使う（S-120・S-122・S-135・S-184・S-269・S-280・S-281・S-368・S-369・S-442）
 - RD-1436: core は、SECRETS_BACKEND が aws で SECRETS_PREFIX が空のとき、また SECRETS_BACKEND が知らない値（試したのは vault）のとき、設定の読み込みを断り、エラーに設定の名前を書く
-- RD-1437: 記憶のプログラム memorable は、core の環境にある ALL_PROXY・HTTP_PROXY・NO_PROXY・LANG・LC_ALL・SSL_CERT_DIR・TMPDIR・MEMORABLE_API_URL・MEMORABLE_HOME・MEMORABLE_BACKEND と、PATH・HOME・HTTPS_PROXY・SSL_CERT_FILE・NODE_EXTRA_CA_CERTS・MEMORABLE_API_KEY・MEMORABLE_DB_URL をそのまま受け取る。MEMORABLE_DB_URL が無ければ、DATABASE_URL の値をその名で受け取る。それ以外で passEnv に名の無い変数は渡されず、環境が空のときに受け取るのは MEMORABLE_BACKEND の qm だけになる（S-016・S-197・S-203・S-204・S-216・S-217・S-219・S-252・S-439・S-457）
+- RD-1437: 記憶のプログラム memorable は、core の環境にある ALL_PROXY・HTTP_PROXY・NO_PROXY・LANG・LC_ALL・SSL_CERT_DIR・TMPDIR・MEMORABLE_API_URL・MEMORABLE_HOME・MEMORABLE_BACKEND と、PATH・HOME・HTTPS_PROXY・SSL_CERT_FILE・NODE_EXTRA_CA_CERTS・MEMORABLE_API_KEY・MEMORABLE_DB_URL をそのまま受け取る。MEMORABLE_DB_URL が無ければ、DATABASE_URL の値をその名で受け取る。それ以外で passEnv に名の無い変数は渡されず、環境が空のときに受け取るのは MEMORABLE_BACKEND の qm だけになる（S-016・S-197・S-203・S-204・S-216・S-217・S-219・S-250・S-252・S-439・S-440・S-457）
 - RD-1438: SANDBOX_BACKEND が render のとき、loadConfig は、RENDER_SANDBOX_IMAGE が無ければその名前を書いて断り、タグの無いイメージも断り、タグと digest の付いたイメージはそのまま使う。ほかの sandbox を使う配備では、Render の鍵・作業場・RENDER_SANDBOX_IMAGE がそろったときだけ、Render を 2 つ目の提供元として使える（S-643）
 - RD-1439: loadConfig は、TRANSFER_STORE の s3 と local（前後の空白は無視する）をそのまま読み、空の値は local とする。S3・Local・aws・bogus は is not recognized と断り、s3 なのに S3_BUCKET が無いか空白だけのときも断る（S-458）
 - RD-1440: loadConfig は、S3_REGION の前後の空白を除いた値を使い、空白だけの値なら地域を未設定のままにする（S-362）
@@ -977,7 +977,7 @@
 - RD-1469: PORTAL_COOKIE_DOMAIN があれば、入口はサインインの cookie をそのドメインあてに出し、その下のアプリの住所にも届く（S-287）
 - RD-1470: PORTAL_COOKIE_DOMAIN が無ければ、アプリのドメインを入れていても、サインインの cookie は入口の host だけに留まる（S-287）
 - RD-1471: PORTAL_TRUSTED_OIDC_LABEL があれば、信頼する提供元からサインインした人は、サインアウトの後でも、次のサインインでその提供元に送られる（S-306）
-- RD-1472: PORTAL_TRUSTED_OIDC_LABEL が無ければ、信頼する提供元からサインインした人も、次のサインインは主の提供元に送られる（S-306）
+- RD-1472: PORTAL_TRUSTED_OIDC_LABEL が無ければ、信頼する提供元からサインインした人も、次のサインインは主の提供元に送られる（S-255・S-306）
 - RD-1473: 信頼する提供元があるとき、AUTH_EMAIL_SIGN_IN を off にすると、サインインはその提供元へ直接送られ、メールでのサインインの求めには 503 を返してメールを送らない。設定が無ければ、サインインの頁は提供元とメールのリンクの両方を出す（S-648）
 - RD-1474: DEV_INTROSPECTION が 1 のとき、Slack の設定は、開発用の調べ口の番号を DEV_HEALTH_PORT とし、無ければ 0（空いている番号）とする。DEV_INTROSPECTION が無ければ、DEV_HEALTH_PORT があっても調べ口は無い（S-138）
 - RD-1475: 外への通信の門は 127.0.0.1 の 48081 番で待ち受け、AUTHZ_PORT があればその番号で待ち受ける（S-022）
@@ -1291,7 +1291,7 @@
 - RD-1816: 開いた共有のとき、本人だけの会話では、AI は、開いた共有で本人に足された部屋のスキルも見つけられる。1 人に許されたスキルは、その人との会話で見つけられるが、許されていない人がその場にいるときは外れる。スキルを許す・取り消す、本人が部屋を抜ける、のどれも、同じ回の次に探すときから効く。AI が持ち主を 1 つ選んで探すときは、その持ち主の物だけを調べる
 - RD-1817: 人が許しを付けて会話に共有した 2 つのファイルが同じ名のとき、AI はどちらも受け取らず、名があいまいだと知らされる。片方の共有が外れれば、残りを受け取れる。回の途中で共有が取り消されるか、ファイルの元の部屋を本人が抜けるか、元のボットを使えなくなると、同じ回の中でも AI はそのファイルを読めなくなり、断ったことが監査に残る
 - RD-1819: 組織のために動き、住所の中の鍵から組織を見つけるのではない道では、正しい AI の印の付いた求めを、印に書かれた組織に結ぶ。自分の組織が 1 つに決まっている配備でも同じ。正しい印に組織が書かれていなければ、その 1 つの組織に結ぶ
-- RD-1820: 本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない。どちらも、組織が無くても動く道と、住所の中の鍵から組織を見つける道は別
+- RD-1820: 本体に決まった 1 つの組織が無いとき、どの組織のためかが分からない求めには 401 を返す。組織の書かれていない AI の印にも 401 を返し、組織の書かれたサインインの身元が一緒に来ても、その組織を借りない。どちらも、組織が無くても動く道と、住所の中の鍵から組織を見つける道は別（S-681）
 - RD-1821: 組織が正しい id の形で書かれていない AI の印は、受け付けない
 - RD-1822: 組織なしで動くと決めた道は、組織の書かれた AI の印が付いた求めでも、どの組織にも結ばずに始まる
 - RD-1823: 本体は、組織の求めを扱う前に、その組織の設定を読み込む段を呼ぶ
@@ -1573,6 +1573,8 @@
 - RD-2144: 記憶の脳の秘密を入れるリンクのページは、会話の文の送り先の住所を示し、続けて、特別な空白の文字と読む向きを変える文字を除いた脳の名と、最後に変えた人と、それがエージェントを通した変更だったことを示す（A-145）
 - RD-2146: 人の AI が、その人の Composio の鍵や、その人自身のモデルの鍵を保存しようとすると 403 が返り、その人の保存済みの鍵は元のまま残る。AI が保存したほかの鍵は、頼みが別の出所を名乗っても、AI の会話から保存された物として記録される（A-143）
 - RD-2147: GET /v1/auth/broker/ の email-tenants・principal-tenants・host-tenant・link-tenant は、署名の無い求めに 401 を返す（A-542・A-543・A-544・A-596）
+- RD-2148: 管理者が組織の 1 日の使用額の上限を 0 ドルにすると、自分の上限が無い人の、本人だけの会話の次の回は、モデルの予算を超えたとして断られ、自分の上限が 1 日 5 ドルの人には答えが返る。管理者は決めた上限を読み返せて、管理者でない人が上限を決めようとすると 403 が返る（A-243・A-245・S-632・S-633）
+- RD-2149: 安全の判定が危ういと見る出来事を webhook が届けたとき、SECURITY_SCREEN が off なら判定に聞かずに回を動かし、observe なら判定に聞いたうえで回を動かし、enforce なら判定に聞いて、安全の構えが dangerous でなければ、承認を待つために回を止める（S-370）
 
 ## 行ごとの要件詳細
 
@@ -1797,9 +1799,9 @@
 - A-239: RD-122・RD-125・RD-159・RD-166・RD-170・RD-171・RD-305・RD-331・RD-490・RD-491・RD-557・RD-558・RD-559・RD-622・RD-628・RD-1328・RD-1329・RD-2067・RD-2068・RD-2069
 - A-240: RD-164・RD-400
 - A-242: RD-1166・RD-1167・RD-2096
-- A-243: RD-595
+- A-243: RD-595・RD-2148
 - A-244: RD-246
-- A-245: RD-213・RD-595
+- A-245: RD-213・RD-595・RD-2148
 - A-246: RD-156
 - A-247: RD-668・RD-2107
 - A-249: RD-286・RD-1834・RD-1862・RD-1863
@@ -2329,7 +2331,9 @@
 - S-247: RD-444
 - S-248: RD-444
 - S-249: RD-263・RD-275
+- S-250: RD-1437
 - S-252: RD-1437
+- S-255: RD-1472
 - S-256: RD-488・RD-1496
 - S-257: RD-1466・RD-1496
 - S-258: RD-1466
@@ -2414,6 +2418,7 @@
 - S-367: RD-444
 - S-368: RD-1435
 - S-369: RD-1435
+- S-370: RD-2149
 - S-371: RD-1432
 - S-372: RD-1037
 - S-373: RD-1037
@@ -2474,6 +2479,7 @@
 - S-437: RD-1433
 - S-438: RD-447
 - S-439: RD-1437
+- S-440: RD-1437
 - S-442: RD-1435
 - S-443: RD-442
 - S-444: RD-447
@@ -2549,6 +2555,7 @@
 - S-528: RD-1039
 - S-529: RD-1429
 - S-530: RD-1427
+- S-531: RD-1429
 - S-532: RD-1429
 - S-533: RD-1429
 - S-534: RD-1427
@@ -2630,6 +2637,8 @@
 - S-626: RD-87・RD-417
 - S-628: RD-92・RD-243
 - S-630: RD-67
+- S-632: RD-2148
+- S-633: RD-2148
 - S-636: RD-1043
 - S-637: RD-1043
 - S-641: RD-1441
@@ -2665,6 +2674,7 @@
 - S-678: RD-1036
 - S-679: RD-1465
 - S-680: RD-1459
+- S-681: RD-1820
 - S-682: RD-1359
 - S-683: RD-1355
 - S-684: RD-1999
