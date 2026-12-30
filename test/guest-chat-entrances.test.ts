@@ -140,9 +140,12 @@ async function server(t: TestContext, { on = true } = {}) {
   const base = await listen(api);
   await storeMembers(built.directory, [testMember(ADA.email), testMember(GRACE.email)]);
   const held = new Set<string>();
-  t.after(async () => {
+  const { stop } = built.runtime;
+  built.runtime.stop = async () => {
     for (const name of held) mockHeldTurns.release(name);
-    await built.runtime.stop();
+    await stop();
+  };
+  t.after(async () => {
     await close(api);
     await close(chat);
   });

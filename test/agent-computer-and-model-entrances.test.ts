@@ -142,8 +142,10 @@ test("PRM-639: backgroundPoll asks the broker which computer runs the job and ne
   const ada = await signedIn(ADA);
   const grace = await signedIn(GRACE);
   const elsewhere = await computer(ADA);
-  const job = await ada.backgroundStart("sleep 120", { purpose: "Run the slow job", sandboxId: elsewhere.id });
-  const theirs = await grace.backgroundStart("sleep 120", { purpose: "Run the other job" });
+  const [job, theirs] = await Promise.all([
+    ada.backgroundStart("sleep 120", { purpose: "Run the slow job", sandboxId: elsewhere.id }),
+    grace.backgroundStart("sleep 120", { purpose: "Run the other job" }),
+  ]);
   const ran = machinesOf(received(job.processId));
   assert.equal(ran.length, 1);
 
@@ -164,8 +166,10 @@ test("PRM-640: backgroundStop asks the broker which computer runs the job and ne
   const ada = await signedIn(ADA);
   const grace = await signedIn(GRACE);
   const elsewhere = await computer(ADA);
-  const job = await ada.backgroundStart("sleep 120", { purpose: "Run the slow job", sandboxId: elsewhere.id });
-  const theirs = await grace.backgroundStart("sleep 120", { purpose: "Run the other job" });
+  const [job, theirs] = await Promise.all([
+    ada.backgroundStart("sleep 120", { purpose: "Run the slow job", sandboxId: elsewhere.id }),
+    grace.backgroundStart("sleep 120", { purpose: "Run the other job" }),
+  ]);
   const ran = machinesOf(received(job.processId));
 
   assert.deepEqual(await reached(() => assert.rejects(ada.backgroundStop(theirs.processId), NO_JOB)), []);
