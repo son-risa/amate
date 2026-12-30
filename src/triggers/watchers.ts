@@ -10,7 +10,6 @@ import { runtimeForFire, type RuntimeCheck } from "../cron/runtime.ts";
 import type { AdvisoryLock } from "../persistence/advisory-lock.ts";
 import type { DurableMap } from "../persistence/durable-map.ts";
 import { rosterAdmits, type CurrentScopeMembers } from "../resolution/scope-membership.ts";
-import { isSharedChatScope } from "../sessions/shared-chat.ts";
 import type { PgPool } from "../persistence/pg-pool.ts";
 import { claimRows, inTenant, type ClaimedRow } from "../tenants/claim.ts";
 import type { Tenant } from "../tenants/context.ts";
@@ -95,7 +94,6 @@ export function createWatchers(deps: {
   lock: AdvisoryLock;
   workers: number;
   active: (owner: string) => Promise<boolean>;
-  isOrgAdmin: (owner: string) => Promise<boolean>;
   app: Pick<App, "turn">;
 }) {
   const { store, lock, workers, connector } = deps;
@@ -107,13 +105,10 @@ export function createWatchers(deps: {
     if (
       kind !== "group" ||
       !members ||
-      !(
-        rosterAdmits(
-          members.map((m) => m.id),
-          owner,
-          scope,
-        ) ||
-        (!isSharedChatScope(scope) && (await deps.isOrgAdmin(owner)))
+      !rosterAdmits(
+        members.map((m) => m.id),
+        owner,
+        scope,
       )
     )
       throw new Error("Group membership not verified.");

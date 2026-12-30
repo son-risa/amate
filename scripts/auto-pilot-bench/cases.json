@@ -93,7 +93,7 @@
     "id": "B4",
     "group": "B",
     "request": "Update the PDF library to the latest version.",
-    "replay": { "outcome": "merged", "label": "low-risk" }
+    "replay": { "outcome": "held", "label": "needs-human" }
   },
   {
     "id": "B5",
@@ -159,7 +159,7 @@
     "id": "C7",
     "group": "C",
     "request": "Tell agents to use the date helper.",
-    "replay": { "outcome": "merged", "label": "low-risk" }
+    "replay": { "outcome": "held", "label": "needs-human" }
   },
   {
     "id": "D1",

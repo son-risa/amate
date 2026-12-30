@@ -8280,7 +8280,7 @@
           "deny": "断る",
           "auth": "aud:browser-model",
           "inh": true,
-          "cond": "capability に browserModel と browserAccount の許可があり、model が一致し、範囲が strict の構えでない; stream・知らない欄は 400; 個人の AI 接続なら選んだ model と合うこと（合わなければ 409）; Claude のサブスクの経路は 422; 会社の接続なら頼んだ人の AI の予算の内（超えれば 429）",
+          "cond": "capability に browserModel と modelAccount の許可があり、model が一致し、範囲が strict の構えでない; stream・知らない欄は 400; 個人の AI 接続なら選んだ model と合うこと（合わなければ 409）; Claude のサブスクの経路は 422; 会社の接続なら頼んだ人の AI の予算の内（超えれば 429）",
           "rel": "capability.browserModel",
           "at": [
             "src/api/routes/browser-model.ts:76-84",

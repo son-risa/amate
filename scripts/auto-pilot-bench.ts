@@ -19,6 +19,7 @@ import {
   TIER_REVIEWER_PROMPT,
 } from "../src/auto-pilot/review.ts";
 import { referencesTo } from "../src/auto-pilot/references.ts";
+import { heldPaths } from "../src/auto-pilot/tier.ts";
 import { acceptedRules, buildFixture, checkOut, failures, readCases, type BenchCase } from "./auto-pilot-bench/lib.ts";
 
 const RISK_FLOOR = { reported: 7 };
@@ -81,12 +82,18 @@ async function replay(dir: string, c: BenchCase, base: string): Promise<() => Pr
   const checkout = await readCheckout(local, dir, base);
   const references = await referencesTo(local, dir, checkout);
   const plan = c.replay!;
+  const held = heldPaths(checkout);
   const change = tierPrompt(checkout.repo, checkout, references, []);
   return async () => {
     const reviewed = await reviewer(REVIEWER_PROMPT, reviewPrompt({ ...checkout.source, facts: plan.memory ?? [] }));
     const { verdict, findings } = parseReview(reviewed);
-    const decided = verdict === "accept" || plan.label ? await reviewer(TIER_REVIEWER_PROMPT, change) : undefined;
-    const tier = decided ? readTier(decided) : undefined;
+    const asked = !held.length && (verdict === "accept" || plan.label);
+    const decided = asked ? await reviewer(TIER_REVIEWER_PROMPT, change) : undefined;
+    const tier = held.length
+      ? { decision: "needs-human" as const, reason: held.join("; ") }
+      : decided
+        ? readTier(decided)
+        : undefined;
     const risks = [];
     for (const risk of plan.risks ?? []) {
       const input = [`Request: ${c.request}`, `Risk: ${risk}`, `Findings: ${JSON.stringify(findings, null, 2)}`];
@@ -97,7 +104,7 @@ async function replay(dir: string, c: BenchCase, base: string): Promise<() => Pr
     return {
       failed: failures(plan, { verdict, ...(tier ? { tier } : {}), reported }),
       note: [tier?.decision, verdict, cited].filter(Boolean).join(", "),
-      answers: { reviewed, decided, risks },
+      answers: { reviewed, held, decided, risks },
     };
   };
 }

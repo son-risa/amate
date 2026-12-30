@@ -402,7 +402,7 @@ test("a group cannot watch a member's Gmail, not even through that member's stan
   );
 });
 
-test("an org admin is refused a new watch in a group, a stored one stops with the admin's rights, and another person's watch can only be paused", async (t) => {
+test("an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused", async (t) => {
   const { b, call, approve } = await client(t);
   const admin = { actorId: "admin-alice", scopeId: "personal:admin-alice", audienceScopeId: "personal:admin-alice" };
   const scope = "group:G1";
@@ -412,7 +412,7 @@ test("an org admin is refused a new watch in a group, a stored one stops with th
     b.directory,
     people.map((principalId) => ({ principalId, displayName: principalId, type: "internal", slackId: principalId })),
   );
-  await b.directory.upsertGroup(testTenant, "G1", ["bob"], "slack");
+  await b.directory.upsertGroup(testTenant, "G1", people, "slack");
   const host = "gmail.googleapis.com";
   await b.keychain!.setConnectorToken(host, "bob", { accessToken: "delegated" });
   const grant = await b.keychain!.grantConnectorToScope({
@@ -446,11 +446,10 @@ test("an org admin is refused a new watch in a group, a stored one stops with th
   const [run] = await b.runs.list({ limit: 10 });
   assert.equal(run?.request.actor.id, "admin-alice");
   assert.equal(run.request.conversation.channelRef, "G1");
-  const isAdmin = t.mock.method(b.admin, "adminStatusOf", async () => ({ isAdmin: false, role: null }));
+  await b.directory.upsertGroup(testTenant, "G1", ["bob"], "slack");
   historyId = "3";
   await check();
   assert.match((await watches())[0]!.lastError ?? "", /membership/);
-  isAdmin.mock.restore();
   const personal = personalScope("bob");
   const own = { kind: "gmail" as const, accountId: "default" as const, email: "bob@example.test" };
   await b.keychain!.setConnectorToken(host, "bob", { accessToken: "own" }, "default");
