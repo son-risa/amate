@@ -63677,5 +63677,101 @@
     "aim": "a chat host's word clears a directory-sync deactivation everywhere",
     "why": "the partner chat host vouches for the people it lists",
     "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "admin-rewrites-anothers-watch",
+    "file": "src/api/routes/watchers.ts",
+    "find": "if (owner !== actor && (!admin || instruction !== null))",
+    "replace": "if (owner !== actor && !admin)",
+    "expect_red": ["TST-5176"],
+    "runner": "core:watchers",
+    "promise": "PRM-2153",
+    "aim": "an admin changes what another person's watch is told to do",
+    "why": "an admin manages the scope",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "watch-pause-recorded-as-save",
+    "file": "src/api/routes/watchers.ts",
+    "find": "action: instruction ? \"watch.save\" : \"watch.pause\",",
+    "replace": "action: \"watch.save\",",
+    "expect_red": ["TST-5176"],
+    "runner": "core:watchers",
+    "promise": "PRM-2153",
+    "aim": "pausing a watch is recorded as saving one",
+    "why": "both go through the same save",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "session-logs-from-outside-the-room",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "if (!scope || !(await scopeAuthorized(ctx, capability.actorId, scope)))",
+    "replace": "if (!scope)",
+    "expect_red": ["TST-5181"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2154",
+    "aim": "a person outside the room saves files into it",
+    "why": "the token names the room",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "session-logs-from-no-conversation",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "if (!capability?.threadRef) return sendJson(ctx.res, 403, { error: \"conversation_token_required\" });\n  const scope = uploadScope",
+    "replace": "if (!capability) return sendJson(ctx.res, 403, { error: \"conversation_token_required\" });\n  const scope = uploadScope",
+    "expect_red": ["TST-5181"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2154",
+    "aim": "a token bound to no conversation saves session logs",
+    "why": "the token still names a person and a room",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "session-logs-unaudited",
+    "file": "src/api/routes/harness-sessions.ts",
+    "find": "    principalId: input.createdBy,\n    action: \"session.archive\",",
+    "replace": "    principalId: \"system\",\n    action: \"session.archive\",",
+    "expect_red": ["TST-5181"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2154",
+    "aim": "the audit row of saved logs does not name the person",
+    "why": "the save runs in the background of a session",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "session-archives-on-by-default",
+    "file": "src/config.ts",
+    "find": "if (!boolEnvStrict(\"SESSION_ARCHIVES_ENABLED\", env.SESSION_ARCHIVES_ENABLED)) return {};",
+    "replace": "if (env.SESSION_ARCHIVES_ENABLED === \"false\") return {};",
+    "expect_red": ["TST-5182"],
+    "runner": "core:provider-and-session-settings-entrances",
+    "promise": "PRM-2155",
+    "aim": "a deployment that said nothing takes session logs",
+    "why": "a retention is set, so archives look wanted",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "session-archive-retention-unbounded",
+    "file": "src/config.ts",
+    "find": "days >= 0 && days <= MAX_ARCHIVE_RETENTION_DAYS)",
+    "replace": "days >= 0)",
+    "expect_red": ["TST-5182"],
+    "runner": "core:provider-and-session-settings-entrances",
+    "promise": "PRM-2155",
+    "aim": "a retention of any length is taken",
+    "why": "a longer retention only keeps more",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "release-notice-tells-unknown-computers",
+    "file": "src/harness/session-archive.ts",
+    "find": "if (!fromABackend) return \"unauthorized\";",
+    "replace": "",
+    "expect_red": ["TST-5183"],
+    "runner": "core:harness-session-entrances",
+    "promise": "PRM-2156",
+    "aim": "an unsigned notice learns whether a computer exists",
+    "why": "the computer itself is checked right after",
+    "by": "hand, 2026-12-30"
   }
 ]

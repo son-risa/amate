@@ -2216,27 +2216,27 @@
     },
     "GET /v1/admin/watchers": {
       "ops": ["A-641"],
-      "promises": []
+      "promises": ["PRM-2153"]
     },
     "POST /v1/admin/watchers": {
       "ops": ["A-642"],
-      "promises": []
+      "promises": ["PRM-2153"]
     },
     "POST /v1/harness-sessions/archive": {
       "ops": ["A-643"],
-      "promises": []
+      "promises": ["PRM-2154"]
     },
     "POST /v1/session-archives": {
       "ops": ["A-644"],
-      "promises": []
+      "promises": ["PRM-2154"]
     },
     "GET /v1/session-archives/collector": {
       "ops": ["A-645"],
-      "promises": []
+      "promises": ["PRM-2155"]
     },
     "POST /v1/sandboxes/:id/release-notice": {
       "ops": ["A-646"],
-      "promises": []
+      "promises": ["PRM-2155", "PRM-2156"]
     },
     "GET /api/sessions": {
       "alias": "GET /v1/sessions",

@@ -140,3 +140,7 @@ route:GET /v1/admin/crons/:id
 route:PUT /v1/files/:id/content
 route:POST /v1/web/voice/control
 route:POST HARNESS_SYNC_PATH
+route:POST HARNESS_ARCHIVE_PATH
+route:POST SESSION_ARCHIVE_PATH
+route:POST SANDBOX_RELEASE_NOTICE_PATH
+route:POST /v1/admin/watchers

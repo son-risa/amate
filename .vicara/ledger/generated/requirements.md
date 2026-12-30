@@ -14,11 +14,11 @@
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
 - L1 REQ-42 AI と会話する: 区分 15、約束 153（上流 66、AMATE 87）
-- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 17（上流 13、AMATE 4）
+- L2 REQ-44 定期実行ときっかけ: 区分 5、約束 18（上流 13、AMATE 5）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 23（上流 5、AMATE 18）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 53（上流 18、AMATE 35）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 56（上流 18、AMATE 38）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
@@ -1632,6 +1632,17 @@
     - PRM-2139 Claude Code の知らせで始まった回が動いている間に来た次の知らせは、その回が終わると、回を 1 つ始める。前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ（AMATE）—— 変異 2 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4747 `test/harness-session-entrances.test.ts` `news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news, however long it ran`
+  - **REQ-438 作業の記録を保存する設定を入れた配備だけが、会話と Claude Code が送った記録をその範囲のファイルとして保存し、範囲の外の人と、提供元の秘密の無い知らせは断る**（上流）
+    - 面: `route:POST HARNESS_ARCHIVE_PATH`、`route:POST SESSION_ARCHIVE_PATH`、`route:GET /v1/session-archives/collector`、`route:POST SANDBOX_RELEASE_NOTICE_PATH`、`agent-api:POST /v1/session-archives`、`env:SESSION_ARCHIVES_ENABLED`、`env:SESSION_ARCHIVE_RETENTION_DAYS`、`sweeper:session archive retention`
+    - PRM-2154 部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る（AMATE）—— 変異 3 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-5181 `test/harness-session-entrances.test.ts` `PRM-2154: session logs are saved for the conversation or session that sent them, and a caller outside it is refused`
+    - PRM-2155 SESSION_ARCHIVES_ENABLED が true でなければ、記録を集める道具の求めと、作業場が消える知らせには 404 を返す。SESSION_ARCHIVE_RETENTION_DAYS が 36500 を超えると、その名を挙げて起動を止める（AMATE）—— 変異 2 本
+      - 検査 TST-5096 `test/provider-and-session-settings-entrances.test.ts`
+      - 検査 TST-5182 `test/provider-and-session-settings-entrances.test.ts` `PRM-2155: session logs are taken only where SESSION_ARCHIVES_ENABLED is true, and a retention outside its range stops the start`
+    - PRM-2156 作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ（AMATE）—— 変異 1 本
+      - 検査 TST-4668 `test/harness-session-entrances.test.ts`
+      - 検査 TST-5183 `test/harness-session-entrances.test.ts` `PRM-2156: a release notice without a sandbox provider's secret is refused the same for a computer that exists and one that does not`
 - **REQ-44 定期実行ときっかけ**（上流）
   - 区分: `src/cron`、`src/monitors`、`src/triggers`、`src/wake`、`src/webhooks`
   - 面: `admin-view:crons`、`dependency:@date-fns/tz`、`dependency:date-fns`、`dependency:pg-boss`、`identity-header:x-hub-signature-256`、`route:match cronById /v1/crons/ / GET PATCH DELETE`、`route:GET /v1/webhooks`、`route:POST /v1/crons/:id/disable`、`route:POST /v1/crons/:id/run`、`route:GET /v1/crons`、`route:GET /v1/crons/:id/runs`、`route:GET /v1/webhooks/:id/events`、`route:POST /v1/crons/:id/destination`、`route:POST /v1/webhooks/:id/disable`、`route:POST /v1/webhooks/incoming/:id`、`route:PUT /v1/admin/crons/:id/destination`、`route:PUT /v1/admin/crons/:id/runtime`、`sweeper:monitor`、`sweeper:monitor-retention`、`sweeper:scheduler`、`sweeper:scheduler lease guard`、`tool-action:cron.delete`、`tool-action:cron.disable`、`tool-action:cron.get`、`tool-action:cron.list`、`tool-action:cron.patch`、`tool-action:cron.retarget`、`tool-action:cron.run`、`tool-action:cron.runs`、`tool-action:cron.share`、`tool-action:webhook.disable`、`tool-action:webhook.list`、`tool:cron`、`tool:webhook`、`trigger:Cron`、`trigger:Monitor`、`trigger:Webhook`、`web-ui-view:crons`、`web-ui-view:webhooks`、`webhook-scheme:github`、`webhook-scheme:hmac-sha256`、`webhook-scheme:linear`、`webhook-scheme:slack`、`webhook-scheme:stripe`、`route:GET /v1/admin/crons/:id`
@@ -1677,7 +1688,7 @@
       - 検査 TST-463 `test/cron-store.test.ts` `calendar crons preserve local wall-clock time across DST shifts`
     - PRM-1979 時刻と時間帯で決めた定期実行は、どちらも書いたとおりに残り、次の回は先の時になる（上流、retired）—— 変異 0 本
   - **REQ-427 見張り（watcher）は、持ち主が認めた元だけを持ち主の資格で読み、認めた範囲の外では動かず、取り消しや会員の外れで止まる**（上流）
-    - 面: `route:GET /v1/watchers`、`route:POST /v1/watchers`、`trigger:Watcher`
+    - 面: `route:GET /v1/watchers`、`route:POST /v1/watchers`、`route:GET /v1/admin/watchers`、`route:POST /v1/admin/watchers`、`trigger:Watcher`
     - PRM-1354 見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。（上流）—— 変異 9 本
       - 検査 TST-3430 `test/watchers.test.ts` `only the owner can approve a feed, replay is safe and pausing retains its checkpoint`
     - PRM-1355 非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。（上流）—— 変異 5 本
@@ -1691,6 +1702,9 @@
       - 検査 TST-3434 `test/watchers.test.ts` `mail cursors preserve exact integers`
     - PRM-1370 POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。（AMATE）—— 変異 3 本
       - 検査 TST-3443 `test/watchers.test.ts` `a group cannot watch a member's Gmail, not even through that member's standing grant`
+      - 検査 TST-3446 `test/watchers.test.ts`
+      - 検査 TST-5176 `test/watchers.test.ts` `an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused`
+    - PRM-2153 組織の管理者は /v1/admin/watchers で、ある範囲の見張りを見られ、ほかの人の見張りを止められる。止めると、管理者の名が監査の記録に残る。その見張りへの指示は変えられない（AMATE）—— 変異 2 本
       - 検査 TST-3446 `test/watchers.test.ts`
       - 検査 TST-5176 `test/watchers.test.ts` `an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused`
 - **REQ-45 受信箱（届いた仕事を AI が片付ける）**（上流）

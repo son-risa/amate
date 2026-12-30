@@ -12092,7 +12092,7 @@
   },
   "TST-3446": {
     "file": "test/watchers.test.ts",
-    "promises": ["PRM-1370"]
+    "promises": ["PRM-1370", "PRM-2153"]
   },
   "TST-3447": {
     "file": "test/japanese-session-search.test.ts",
@@ -18528,7 +18528,9 @@
       "PRM-2135",
       "PRM-2136",
       "PRM-2138",
-      "PRM-2139"
+      "PRM-2139",
+      "PRM-2154",
+      "PRM-2156"
     ]
   },
   "TST-4669": {
@@ -21043,7 +21045,7 @@
   },
   "TST-5096": {
     "file": "test/provider-and-session-settings-entrances.test.ts",
-    "promises": ["PRM-1033", "PRM-1051", "PRM-1059", "PRM-1438", "PRM-2070"]
+    "promises": ["PRM-1033", "PRM-1051", "PRM-1059", "PRM-1438", "PRM-2070", "PRM-2155"]
   },
   "TST-5097": {
     "file": "test/provider-and-session-settings-entrances.test.ts",
@@ -21550,7 +21552,7 @@
     "file": "test/watchers.test.ts",
     "name": "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused",
     "runner": "core:watchers",
-    "promises": ["PRM-1370"]
+    "promises": ["PRM-1370", "PRM-2153"]
   },
   "TST-5177": {
     "file": "test/approval-command-entrances.test.ts",
@@ -21575,5 +21577,23 @@
     "name": "PRM-2152: a person the directory sync took out stays refused after the chat host calls them a member",
     "runner": "core:chat-and-todo-entrances",
     "promises": ["PRM-2152"]
+  },
+  "TST-5181": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "PRM-2154: session logs are saved for the conversation or session that sent them, and a caller outside it is refused",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2154"]
+  },
+  "TST-5182": {
+    "file": "test/provider-and-session-settings-entrances.test.ts",
+    "name": "PRM-2155: session logs are taken only where SESSION_ARCHIVES_ENABLED is true, and a retention outside its range stops the start",
+    "runner": "core:provider-and-session-settings-entrances",
+    "promises": ["PRM-2155"]
+  },
+  "TST-5183": {
+    "file": "test/harness-session-entrances.test.ts",
+    "name": "PRM-2156: a release notice without a sandbox provider's secret is refused the same for a computer that exists and one that does not",
+    "runner": "core:harness-session-entrances",
+    "promises": ["PRM-2156"]
   }
 }

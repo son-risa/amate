@@ -6432,6 +6432,14 @@
     "S-686": {
       "t": "なし",
       "p": []
+    },
+    "S-687": {
+      "t": "なし",
+      "p": []
+    },
+    "S-688": {
+      "t": "なし",
+      "p": []
     }
   },
   "ROWS": [
@@ -59511,6 +59519,14 @@
     "S-686": {
       "c": "未確認",
       "s": "見込み"
+    },
+    "S-687": {
+      "c": "未確認",
+      "s": "見込み"
+    },
+    "S-688": {
+      "c": "未確認",
+      "s": "見込み"
     }
   },
   "GPID": {
@@ -69548,6 +69564,32 @@
       "default": "無し（オフ）",
       "effect": "true のとき、組織の外の人がいるパートナーチャットで、組織の人に頼まれた AI が、その会話で本人が作ったアプリと定期実行を扱え、作業場のファイル・裏で動く命令・その会話のスキルを使える。無いか false なら断る。オンのとき作った定期実行は、オフに戻すと時刻が来ても動かない（src/triggers/run-trigger.ts:377）。変えてから効くまで最長 30 秒（src/tenants/settings.ts:52）。",
       "reader": "src/core/orchestrator.ts:1057",
+      "parent": null
+    },
+    {
+      "id": "S-687",
+      "name": "env:SESSION_ARCHIVES_ENABLED",
+      "place": "環境",
+      "scope": "配備全体",
+      "who": "運用者",
+      "entry": "無し（env を直して立て直す）",
+      "kind": "connect",
+      "default": "false（作業の記録を保存しない）",
+      "effect": "true のとき、会話と Claude Code が送った作業の記録を、その範囲のファイルとして保存する。偽なら保存の口は 404 を返す",
+      "reader": "src/config.ts:949",
+      "parent": null
+    },
+    {
+      "id": "S-688",
+      "name": "env:SESSION_ARCHIVE_RETENTION_DAYS",
+      "place": "環境",
+      "scope": "配備全体",
+      "who": "運用者",
+      "entry": "無し（env を直して立て直す）",
+      "kind": "connect",
+      "default": "90",
+      "effect": "保存した作業の記録を消すまでの日数。0 は消さない。0〜36500 の整数でなければ起動で断る",
+      "reader": "src/config.ts:944",
       "parent": null
     }
   ],
@@ -83389,6 +83431,26 @@
       ],
       "dirs": [],
       "gap": []
+    },
+    {
+      "id": "session_archive_expiries",
+      "kind": "durable-map",
+      "ncol": 2,
+      "pk": ["id"],
+      "ms": [],
+      "shapes": ["ArchiveExpiry"],
+      "rels": [],
+      "skip": [],
+      "note": "",
+      "src": [
+        "?{session_archive_expiries}: [{id:string}], {json:json<ArchiveExpiry>!}",
+        "% ?{ArchiveExpiry}: {fileIds:json!}, {expiresAt:datetime(ms)!}  # src/harness/session-archive.ts"
+      ],
+      "did": "D-204",
+      "parent": null,
+      "pg": [],
+      "dirs": [],
+      "gap": []
     }
   ],
   "DMOP": {
@@ -86561,6 +86623,14 @@
       "e": 0,
       "x": false,
       "u": "内部の仕組み（見回りと、会話を起こすところ）の読み書きは辿っていない"
+    },
+    "session_archive_expiries": {
+      "o": ["A-643", "A-644", "A-646"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": "内部の仕組み（期限が来た記録を消す見回り）の読み書きは辿っていない"
     }
   },
   "NR": [
