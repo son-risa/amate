@@ -1727,13 +1727,11 @@
   "TST-350": {
     "file": "test/error-reporting.test.ts",
     "name": "real SDK sends one redacted exception when captured and logged, plus a classified record",
-    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-351": {
     "file": "test/error-reporting.test.ts",
     "name": "error event allowlist excludes content, credentials, paths and ambient scope",
-    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-352": {
@@ -1756,13 +1754,11 @@
   "TST-355": {
     "file": "test/error-reporting.test.ts",
     "name": "operator error records retain local details and send one classified event after safe logging",
-    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-356": {
     "file": "test/error-reporting.test.ts",
     "name": "reportFailure sends one classified event per distinct failure and skips cancellations and recorded errors",
-    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-357": {
@@ -10275,32 +10271,38 @@
   "TST-2777": {
     "file": "test/provider-endpoints.test.ts",
     "name": "parseProviderBaseUrl normalizes trailing slashes and whitespace",
-    "promises": ["PRM-1028"]
+    "promises": ["PRM-1028"],
+    "runner": "core:provider-endpoints"
   },
   "TST-2778": {
     "file": "test/provider-endpoints.test.ts",
     "name": "parseProviderBaseUrl rejects bad values",
-    "promises": ["PRM-1028"]
+    "promises": ["PRM-1028"],
+    "runner": "core:provider-endpoints"
   },
   "TST-2779": {
     "file": "test/provider-endpoints.test.ts",
     "name": "providerBaseUrlsFromEnv reads the three provider variables",
-    "promises": ["PRM-1028"]
+    "promises": ["PRM-1028"],
+    "runner": "core:provider-endpoints"
   },
   "TST-2780": {
     "file": "test/provider-endpoints.test.ts",
     "name": "loadConfig parses provider base URLs",
-    "promises": ["PRM-1028"]
+    "promises": ["PRM-1028"],
+    "runner": "core:provider-endpoints"
   },
   "TST-2781": {
     "file": "test/provider-endpoints.test.ts",
     "name": "loadConfig rejects an invalid provider base URL",
-    "promises": ["PRM-1028"]
+    "promises": ["PRM-1028"],
+    "runner": "core:provider-endpoints"
   },
   "TST-2782": {
     "file": "test/provider-endpoints.test.ts",
     "name": "loadConfig leaves provider base URLs empty when no override is set",
-    "promises": ["PRM-1028"]
+    "promises": ["PRM-1028"],
+    "runner": "core:provider-endpoints"
   },
   "TST-2783": {
     "file": "cli/test/docker-socket.test.ts",
@@ -10894,7 +10896,6 @@
   "TST-3091": {
     "file": "test/error-reporting.test.ts",
     "name": "tracing is off unless a valid sample rate is configured; errors still report",
-    "runner": "core:error-reporting",
     "promises": ["PRM-1103"]
   },
   "TST-3093": {
@@ -11618,7 +11619,6 @@
   "TST-3331": {
     "file": "test/error-reporting.test.ts",
     "name": "real SDK does not send a database connect timeout raised right after start, but still sends other failures",
-    "runner": "core:error-reporting",
     "promises": ["PRM-1280"]
   },
   "TST-3332": {
@@ -13825,6 +13825,7 @@
   "TST-3768": {
     "file": "test/postgres-run-activity-store.test.ts",
     "name": "pg store: a run keeps activity older than an hour until it ends",
+    "runner": "core:postgres-run-activity-store",
     "promises": ["PRM-1530"]
   },
   "TST-3769": {
@@ -16299,6 +16300,7 @@
   "TST-4223": {
     "file": "test/postgres-run-activity-store.test.ts",
     "name": "pg store: activity written by one instance is readable by another, in arrival order",
+    "runner": "core:postgres-run-activity-store",
     "promises": ["PRM-1767"]
   },
   "TST-4224": {

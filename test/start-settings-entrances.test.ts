@@ -336,6 +336,11 @@ test("PRM-1288: PUBLIC_WEB_URL is chat's web URL too, unless CHAT_WEB_LINKS=off 
       }),
     }));
     const database = testDatabaseUrl();
+    await createPostgresDeliveryStore(database).enqueue({
+      idempotencyKey: randomUUID(),
+      text: "Hello",
+      destination: { type: "slack", target: "C1", persona: { id: "p 1", name: "Ada" } },
+    });
     const server = await serving(t, {
       DATABASE_URL: database,
       PUBLIC_WEB_URL: "https://web.example.test",
@@ -358,11 +363,6 @@ test("PRM-1288: PUBLIC_WEB_URL is chat's web URL too, unless CHAT_WEB_LINKS=off 
     );
     assert.ok(drop.json.url?.startsWith("https://web.example.test/drop/"), drop.text);
 
-    await createPostgresDeliveryStore(database).enqueue({
-      idempotencyKey: randomUUID(),
-      text: "Hello",
-      destination: { type: "slack", target: "C1", persona: { id: "p 1", name: "Ada" } },
-    });
     const posted = () => slack.seen.find((request) => request.url.endsWith("chat.postMessage"));
     await settle(() => posted() !== undefined, 45_000).catch(() => {});
     assert.ok(posted(), server.output().slice(-3000));
@@ -431,7 +431,13 @@ test("PRM-1441: only the listed private origins are allowed, and an entry with c
   const refusal = "a deployment operator can allow this exact origin";
   const listed = "http://192.0.2.1:8787 , http://192.0.2.2:8787/";
   for (const [value, cases] of [
-    [undefined, [["http://192.0.2.1:8787", true]]],
+    [
+      undefined,
+      [
+        ["http://192.0.2.1:8787", true],
+        ["http://10.0.0.1", true],
+      ],
+    ],
     [
       listed,
       [
