@@ -125,6 +125,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | 断られたサインインは、理由つきで記録される | `test/auth-audit-route.test.ts` | auth-audit-refusal-reason-dropped |
 | サインインの記録の長すぎる値は、捨ても全文保存もせず切り詰めて残し、アドレスでない ip は記録から外す | `test/auth-audit-route.test.ts` | auth-audit-field-truncate |
 | 何人かで話す会話で、分け与えたファイルを使えるのは、そこにいる全員が持ち主か分け与えた相手に入るときだけで、会話ごとのファイルの一覧は、別の人の個人の一覧を見せず、別の会話のファイルを含めず、一覧に出るファイルは、見る人が開けるものになっている | `test/group-chat-entrances.test.ts` | file-grant-reaches-any-member |
+| 管理者が足す提供元（組織が自分で用意した、AI のモデルの口）の一覧を見られるのは管理者だけで、鍵は答えにも提供元の一覧にも出ずに暗号にして保存され、管理者が確かめずに登録すると明示したときを除き、提供元が断る鍵では登録できず、消すとその提供元のモデルは使えなくなる | `test/custom-provider-google.test.ts` | admin-gate-open-custom-provider, custom-provider-refusal-keeps-key |
 | 個人のアプリ（1 人が持ち主のアプリ）は、持ち主と、持ち主が共有した人と、共有したチャンネルかグループの名簿に今いる人だけが開け、共有を外すと、その人は開けなくなり、組織のアプリ（組織が持ち主のアプリ）と組織に共有したアプリは、組織のだれでも開け、だれからか分からない求めは、どのアプリも開けない | `test/app-access-entrances.test.ts` | deploy-reach-grant-outside-scope |
 | 自分が開けるアプリの一覧には、自分のアプリと、自分に共有されたアプリだけが出て、アプリの記録（ログ）と、AI がアプリの画面を読み取る求めは、そのアプリを開ける人にだけ答え、開けない人には、無いアプリと同じ答えを返し、だれからか分からない求めには答えない | `test/app-access-entrances.test.ts` | viewer-app-list-includes-unreachable |
 | チャンネルで公開したアプリは、公開した人が持ち主になり、チャンネルは作った場所として残り、どの会話で初めて公開しても、共有の相手は無く、サインインなしで開けるようにもならず、ほかの人は開けず、公開と一緒に見せる相手を決めようとすると断られて、共有の操作を使うよう案内され、後から共有した相手は、持ち主が公開し直しても残る | `test/app-access-entrances.test.ts` | creation-channel-manages, creation-channel-git-write |

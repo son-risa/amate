@@ -5272,10 +5272,11 @@
       - 検査 TST-861 `test/model-credential-route.test.ts` `admin model credentials are encrypted, write-only, live, and removable`
       - 検査 TST-862 `test/model-credential-route.test.ts` `a rejected rotation preserves the prior key and disabling suppresses environment fallback`
       - 検査 TST-863 `test/model-credential-route.test.ts` `admin model credentials survive a second app instance on the same durable store`
-    - PRM-214 管理者が足す提供元（組織が自分で用意した、AI のモデルの口）の一覧を見られるのは管理者だけで、鍵は答えにも提供元の一覧にも出ずに暗号にして保存され、管理者が確かめずに登録すると明示したときを除き、提供元が断る鍵では登録できず、消すとその提供元のモデルは使えなくなる（上流）—— 変異 2 本、升 GRD-1・GRD-5
+    - PRM-214 管理者が足す提供元（組織が自分で用意した、AI のモデルの口）の一覧を見られるのは管理者だけで、鍵は答えにも提供元の一覧にも出ずに暗号にして保存され、管理者が確かめずに登録すると明示したときを除き、提供元が断る鍵では登録できず、消すとその提供元のモデルは使えなくなる（AMATE）—— 変異 2 本、升 GRD-1・GRD-5
       - 検査 TST-864 `test/custom-provider-route.test.ts` `custom provider lifecycle: register, list, resolve, delete — admin only, no key leakage`
       - 検査 TST-865 `test/custom-provider-route.test.ts` `a rejected key blocks registration unless validate:false`
       - 検査 TST-866 `test/custom-providers.test.ts` `store round-trip: upsert encrypts the key, statuses never leak it, delete disables`
+      - 検査 TST-1618 `test/custom-provider-google.test.ts`
       - 検査 TST-1628 `test/custom-provider-google.test.ts` `a google listing that fails for a reason other than the key is refused as a bad request, not a bad key`
     - PRM-2057 Web の画面の /api の番地に、サインインの印を付けて頼むと、組織の管理者は組織の OpenAI の鍵を保存でき、答えにその鍵は出ない。管理者でない mallory は 403 forbidden、提供元が 401 を返す鍵は 400 invalid_api_key になり、はじめの鍵が使われ続ける（AMATE）—— 変異 3 本、升 GRD-5
       - 検査 TST-4642 `test/model-setting-entrances.test.ts`
