@@ -178,6 +178,16 @@ async function age(id: string, path: string[], minutes: number) {
   await owner.end();
   assert.equal(rowCount, 1);
 }
+async function holdSettling(id: string, seq: number) {
+  const owner = new pg.Client({ connectionString: ownerUrl(config.databaseUrl!).toString() });
+  await owner.connect();
+  await owner.query("BEGIN");
+  const { rowCount } = await owner.query("SELECT id FROM idempotency WHERE id = $1 FOR UPDATE", [
+    `harness:${id}:${seq}`,
+  ]);
+  assert.equal(rowCount, 1);
+  return () => owner.end();
+}
 async function elsewhereWoken() {
   const other = await start();
   await other.sync([EXIT]);
@@ -434,7 +444,10 @@ test("news that comes while a turn started by Claude Code is running starts one 
     const turn = await claim(first!.id);
     await age(session.id, ["wakes", "0", "firedAt"], ranMinutes);
     await sync([{ seq: 2, at: 2, kind: "error" }]);
+    const letSettle = await holdSettling(session.id, 1);
     await turn.end();
+    await elsewhereWoken();
+    await letSettle();
     await until(async () => (await wakes(session.id)).length > 1);
     const later = (await wakes(session.id)).filter((run) => run.id !== first!.id);
     assert.equal(later.length, 1);
