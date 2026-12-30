@@ -507,11 +507,6 @@
     "closed": "検査の道具の性質"
   },
   "PRM-55": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (a host field on the Gmail adapter) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（Gmail の口に足した host の欄）は、この約束に触れない",
-      "upstream": { "files": ["src/loops/sources/gmail.ts"] }
-    },
     "name": "A draft that was approved and held is sent as it stands",
     "ja": "承認して保留した下書きが、そのまま送られる",
     "requirement": "REQ-5",
@@ -1248,10 +1243,6 @@
     "settings": []
   },
   "PRM-130": {
-    "no_entry": {
-      "en": "Internal mechanism: the assignment mark passes only between core's workers and the run store, and no request carries it",
-      "ja": "内部の仕組み。受け持ちの印は本体の働き手と回の置き場の間だけで渡り、外からの求めには入らない"
-    },
     "name": "A side whose assignment mark does not match can neither continue, finish nor give up a round, and a finished round or a continuing round is not taken back",
     "ja": "受け持ちの印が合わない側は、回を続けることも終えることも手放すこともできず、終わった回と続いている回は取り直されない",
     "requirement": "REQ-80",
@@ -1317,8 +1308,8 @@
   },
   "PRM-136": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (chats the person already sent, and Outlook replies) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（本人がもう送った会話と、Outlook の返事の扱い）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (chats the person already sent, Outlook replies, and an item one source holds not being overwritten by another) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（本人がもう送った会話、Outlook の返事の扱い、ある元の物が別の元の物で上書きされないこと）は、この約束に触れない",
       "upstream": { "files": ["src/loops/item-ledger.ts#createLoopItemLedger"] }
     },
     "name": "A loop gathers work into one even if it takes in the same source item many times, and does not work on it twice",
@@ -1371,11 +1362,6 @@
     "settings": []
   },
   "PRM-141": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (a host field on the Slack adapter) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（Slack の口に足した host の欄）は、この約束に触れない",
-      "upstream": { "files": ["src/loops/sources/slack.ts"] }
-    },
     "name": "The inbox does not send an empty draft, sends only through the decided mail channel and to the right recipient, and does not switch to another draft or channel when it cannot send",
     "ja": "受信箱は、空の下書きを送らず、決めたメールの口と正しい宛先でしか送らず、送れないときに別の下書きや口へ替えない",
     "requirement": "REQ-45",
@@ -2107,11 +2093,6 @@
     "settings": []
   },
   "PRM-213": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an unlock counts only for the scope it was made for) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵開けは、それを行った範囲にだけ効くこと）は、この約束に触れない",
-      "upstream": { "files": ["src/api/routes/shared.ts"] }
-    },
     "name": "Only an admin can register an organization's model key, the registered key appears neither in answers nor in the key status list, it is stored encrypted in the saved record, it can be used on other instances reading the same record, trying to replace it with a key the provider refuses leaves the previous key, and when an admin deletes it, it does not fall back to the key written in AMATE's settings",
     "ja": "組織のモデルの鍵を登録できるのは管理者だけで、登録した鍵は答えにも鍵の状態の一覧にも出ず、保存した記録には暗号にして残り、同じ記録を読むほかの台でも使え、提供元が断る鍵に替えようとすると前の鍵が残り、管理者が消すと、AMATE の設定に書いた鍵にも戻らない",
     "requirement": "REQ-118",
@@ -2121,11 +2102,6 @@
     "settings": ["S-621"]
   },
   "PRM-214": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an unlock counts only for the scope it was made for) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵開けは、それを行った範囲にだけ効くこと）は、この約束に触れない",
-      "upstream": { "files": ["src/api/routes/shared.ts"] }
-    },
     "name": "Only an admin can see the list of providers an admin adds (an AI model entry an organization prepared itself), the key appears neither in answers nor in the provider list and is stored encrypted, except when the admin states explicitly to register without checking, a key the provider refuses cannot be registered, and deleting it makes that provider's models unusable",
     "ja": "管理者が足す提供元（組織が自分で用意した、AI のモデルの口）の一覧を見られるのは管理者だけで、鍵は答えにも提供元の一覧にも出ずに暗号にして保存され、管理者が確かめずに登録すると明示したときを除き、提供元が断る鍵では登録できず、消すとその提供元のモデルは使えなくなる",
     "requirement": "REQ-118",
@@ -2253,8 +2229,8 @@
   },
   "PRM-228": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages an app, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理する人、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "When a put-away app is restored, AMATE reapplies the app's current version before making it running, and if it cannot reapply it stays put away and unopenable even to the owner, and restoring at the same time or restoring again in succession leaves it unchanged in the running state",
@@ -2280,11 +2256,6 @@
     "settings": []
   },
   "PRM-230": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/skills/skill-store.ts"] }
-    },
     "name": "A skill shared from person to person can be used by the AI only when everyone in the conversation is the owner or someone it was shared with, and cannot be used if even one person not shared with is there; when a skill of the same name exists among the person's, channel's or organization's skills visible in that conversation, that one is used; and a share of a skill not yet published and a share whose owner in the sharing record differs from the skill's true owner are treated as nonexistent",
     "ja": "人から人へ共有したスキルは、会話にいる人がみな持ち主か共有を受けた人のときだけ AI が使え、共有を受けていない人が 1 人でもいると使えず、その会話で見える本人・チャンネル・組織のスキルに同じ名前のものがあるときは、そちらが使われ、まだ公開していないスキルの共有と、共有の記録に書いた持ち主がスキルの本当の持ち主と違う共有は、無いものとして扱われる",
     "requirement": "REQ-126",
@@ -2294,11 +2265,6 @@
     "settings": []
   },
   "PRM-231": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names every object carries are not taken for a skill's connection) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（どの物にも初めからある名前を、スキルの接続先と取り違えないこと）は、この約束に触れない",
-      "upstream": { "files": ["src/core/orchestrator/turn-helpers.ts"] }
-    },
     "name": "A skill for using an external service (a skill for Google, Dropbox, Linear, Slack and so on) is shown to the AI only when the admin has connected that external service",
     "ja": "外部サービスを使うためのスキル（Google・Dropbox・Linear・Slack などのスキル）は、管理者がその外部サービスをつないだときだけ AI に示される",
     "requirement": "REQ-126",
@@ -2529,11 +2495,6 @@
     "settings": ["S-592"]
   },
   "PRM-248": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an unlock counts only for the scope it was made for) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵開けは、それを行った範囲にだけ効くこと）は、この約束に触れない",
-      "upstream": { "files": ["src/api/routes/shared.ts"] }
-    },
     "name": "A request in the admin screen to see external-service keys returns only information such as names, permissions to use, and requests to use, and never the secret value; a request to see the summary returns only the number of holders and the number of permissions to keep using; a request choosing one person returns only that person's; a request of a non-admin is refused; and the viewing is left in the audit record",
     "ja": "管理画面で外部サービスの鍵を見る求めには、名前などの情報・使ってよいという許し・使いたいという頼みだけを返して秘密の値は返さず、まとめを見る求めには、持つ人の数と、続けて使ってよい許しの数だけを返し、1 人を選んだ求めにはその人のものだけを返し、管理者でない人の求めは断られ、見たことは監査の記録に残る",
     "requirement": "REQ-132",
@@ -2608,8 +2569,8 @@
   },
   "PRM-255": {
     "no_entry": {
-      "en": "Internal mechanism: which running instance holds the patrol's turn is settled between instances, and no entrance shows it",
-      "ja": "内部の仕組み。見回りの番をどの台が持つかは台どうしで決まり、どの入口にも出ない"
+      "en": "Internal mechanism: except for the Discord connection, which running instance holds the patrol's turn is settled between instances, and no entrance shows it",
+      "ja": "内部の仕組み。Discord の接続を除き、見回りの番をどの台が持つかは台どうしで決まり、どの入口にも出ない"
     },
     "name": "The patrol's turn (a rotating right so that only one of the instances running at the same time patrols) is not passed, while one instance is patrolling, to another instance's patrol or to the same instance's second patrol, and that patrol is skipped; the turn is separate for each kind of patrol; even if a patrol fails the turn is released and the failure is conveyed; when the connection between the instance holding the turn and the DB is cut another instance can take the turn at once, the instance that held it is told it lost the turn, and that instance can take the turn again too",
     "ja": "見回りの番（同時に動く台のうち 1 台だけが見回りをするための、持ち回りの権利）は、1 台が見回りをしている間、ほかの台の見回りにも同じ台の 2 つ目の見回りにも渡らず、その見回りは飛ばされ、番は見回りの種類ごとに別にあり、見回りが失敗しても番は手放されて失敗は伝わり、番を持つ台と DB とのつながりが切れると、ほかの台がすぐに番を取れ、番を持っていた台には番を失ったと伝わり、その台もまた番を取れる",
@@ -2621,8 +2582,8 @@
   },
   "PRM-256": {
     "no_entry": {
-      "en": "Internal mechanism: the lock is taken and released between instances inside core, and no entrance names or shows it",
-      "ja": "内部の仕組み。錠は本体の台どうしが取って放す物で、どの入口からも名指せず、見えない"
+      "en": "Internal mechanism: no entrance names the lock or shows who holds it; the work it keeps from overlapping is seen from an entrance and held by PRM-1101",
+      "ja": "内部の仕組み。どの入口からも錠を名指せず、誰が持つかも見えない。錠が守る、重なってはいけない仕事のほうは入口から見え、PRM-1101 が守る"
     },
     "name": "A lock for jobs that must not run at the same time (a rule that runs jobs of the same name one at a time across instances) does not overlap jobs of the same name and starts the next after one ends, runs jobs with different names at the same time, releases the lock even when a job fails, and when the lock cannot be taken within the decided wait it returns a failure naming which job's lock it was",
     "ja": "同時にしてはいけない仕事の錠（台をまたいで、同じ名前の仕事を 1 つずつ動かすための決まり）は、同じ名前の仕事を重ねずに、1 つが終わってから次を始め、名前の違う仕事は同時に動かし、仕事が失敗しても錠を外し、決めた待ち時間を過ぎても錠が取れないときは、どの仕事の錠かを名指した失敗を返す",
@@ -3029,11 +2990,6 @@
     "settings": []
   },
   "PRM-304": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an unlock counts only for the scope it was made for) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵開けは、それを行った範囲にだけ効くこと）は、この約束に触れない",
-      "upstream": { "files": ["src/api/routes/shared.ts"] }
-    },
     "name": "The admin screen's request to return a user to brand new is refused with 403 from a person who is not an admin, and when an admin resets a person who has one personal conversation, that conversation is deleted and the initial guide returns to before starting",
     "ja": "管理画面で利用者を新品に戻す求めは、管理者でない人からは 403 で断られ、個人の会話が 1 件の人を管理者が戻すと、その会話が消え、始めの案内は始める前に戻る",
     "requirement": "REQ-130",
@@ -3291,8 +3247,8 @@
   },
   "PRM-340": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages an app, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理する人、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "An app that is not in use becomes stopped after the decided time and its address is detached, but with a provider that puts the box to sleep and wakes it itself it keeps the running state and the address, an app decided to be always running is not stopped, and if its box is gone it is started again",
@@ -3449,11 +3405,6 @@
     "settings": []
   },
   "PRM-356": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an unlock counts only for the scope it was made for) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵開けは、それを行った範囲にだけ効くこと）は、この約束に触れない",
-      "upstream": { "files": ["src/api/routes/shared.ts"] }
-    },
     "name": "Only an admin can handle packs, and when an admin handles a pack it is left in the audit record",
     "ja": "パックを扱えるのは管理者だけで、管理者がパックを扱うと、監査の記録に残る",
     "requirement": "REQ-47",
@@ -3515,8 +3466,8 @@
   },
   "PRM-362": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages an app, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理する人、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "An app decided to be always running is not stopped by rechecking the decision just before it is put away, and an app whose decision was turned off after the put-away list was taken is not started again",
@@ -4359,8 +4310,8 @@
   },
   "PRM-465": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how long a room's member check is remembered, and group conversations kept apart in it) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（部屋の人の確かめを覚えておく仕方と、そこで複数人の会話を分けること）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (group conversations kept apart in a room's member check, and going on when a group's room cannot be read) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（部屋の人の確かめで複数人の会話を分けることと、複数人の会話の部屋を読めなくても続けること）は、この約束に触れない",
       "upstream": { "files": ["src/slack/directory.ts#createDirectory", "src/directory/directory-sync.ts"] }
     },
     "name": "When the Slack bot's channel listing marks a known channel private and renames it, the directory stores the channel as private and pushes the new name, and stores it as public again once a listing shows it public; when a forced sync of that channel cannot list its members, the stored members are cleared while the room and its privacy stay; when a full refresh cannot list channels, the stored privacy stays; and when a later full refresh lists channels successfully without the channel, its privacy and its member are removed",
@@ -5345,8 +5296,8 @@
   },
   "PRM-561": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages an app, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理する人、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "With a fake deploy provider whose rotationDue answers true for one of two deployments, maintainDeployments calls apply once in total, returns 1, leaves the due deployment running and parks only it",
@@ -7950,8 +7901,8 @@
   },
   "PRM-1102": {
     "no_entry": {
-      "en": "Internal mechanism: table definitions and row policies are read in the database itself, and no entrance shows them",
-      "ja": "内部の仕組み。表の形と行の決まりはデータベースの中で読む物で、どの入口にも出ない"
+      "en": "Internal mechanism: this sentence reads table definitions and row policies in the database itself; what they give a person, an organization's rows kept from another, is held by PRM-1832 and PRM-1650",
+      "ja": "内部の仕組み。この文は表の形と行の決まりをデータベースの中で読む。それが人にもたらすこと（ある組織の行がほかの組織に見えないこと）は PRM-1832 と PRM-1650 が守る"
     },
     "name": "On the migrated test database, the owner's query over the tables of current_schema() with relkind 'r' or 'p' finds sessions, items, runs, crons, budget_spend, file_uploads, app_page_views and superserve_config_epochs. Among the tables outside the test's untenanted list (qm_schema_migrations, tenants, qm_settings, source_auth_replay, instance_heartbeats, auth_broker_sessions, deployment_layer, render_sandbox_bases, superserve_config_epochs, fly_peer_claims, fly_deploy_ports, app_hosts, tenant_external_orgs), none lacks any of: a NOT NULL tenant_id column, row-level security enabled, a policy named tenant_isolation, and tenant_id as the first column of every unique index. Among the tables on that list other than tenants, none has a NOT NULL tenant_id column. The tenants table has row-level security enabled and a tenant_isolation policy. createPostgresMap \"tenant_probe\", opened on the app pool, which connects with the owner's login under the role qm_app that owns no tables, with tenantA and tenantB registered in tenants and the table tenant_probe created by the owner with row-level security and the tenant_isolation policy, after tenantA puts \"same-id\" { who: \"a\" } and \"only-a\" { who: \"a\" } and tenantB puts \"same-id\" { who: \"b\" }, returns { who: \"a\" } for \"same-id\" under tenantA and { who: \"b\" } under tenantB, null for \"only-a\" under tenantB, and still { who: \"a\" } under tenantA after tenantB deletes \"same-id\".",
     "ja": "移行を済ませた試験の DB で、持ち主が current_schema() の relkind 'r' または 'p' の表を問い合わせると、sessions、items、runs、crons、budget_spend、file_uploads、app_page_views、superserve_config_epochs が見つかる。試験の組織なしの一覧（qm_schema_migrations、tenants、qm_settings、source_auth_replay、instance_heartbeats、auth_broker_sessions、deployment_layer、render_sandbox_bases、superserve_config_epochs、fly_peer_claims、fly_deploy_ports、app_hosts、tenant_external_orgs）の外の表は、どれも NOT NULL の tenant_id 列・有効な行単位の守り（RLS）・名 tenant_isolation の policy・すべての一意の索引の先頭の列が tenant_id、のどれも欠けていない。一覧の表のうち tenants 以外は、どれも NOT NULL の tenant_id 列を持たない。tenants の表は RLS が有効で、tenant_isolation の policy を持つ。持ち主が表 tenant_probe を行単位の守り（RLS）と tenant_isolation の policy つきで作り、tenants に tenantA と tenantB を登録した上で、持ち主の login に表を持たない役 qm_app を置いて入る app の pool で開いた createPostgresMap（\"tenant_probe\"）は、tenantA が \"same-id\" に { who: \"a\" }、\"only-a\" に { who: \"a\" } を、tenantB が \"same-id\" に { who: \"b\" } を put した後、\"same-id\" を tenantA では { who: \"a\" }、tenantB では { who: \"b\" } で返し、tenantA だけが書いた \"only-a\" には tenantB で null を返す。tenantB が \"same-id\" を消した後も、tenantA には { who: \"a\" } を返す。",
@@ -10751,8 +10702,8 @@
   },
   "PRM-1454": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how the approval rules of commands are read) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（命令の承認の決まりの読み方）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how the approval rules of commands are read, and one failure text) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（命令の承認の決まりの読み方と、失敗の文 1 つ）は、この約束に触れない",
       "upstream": { "files": ["src/api/runtime-config.ts", "src/resolution/config-store.ts#createConfigStore"] }
     },
     "name": "GET /v1/runtime-config gives gpt-6.1-sol-ultrafast as the runtime of app edit chats until an admin PUTs another, gives the admin's model and effort while set, and the default again after inherit; on a deployment that does not offer the model it gives no app edit runtime and logs the model and the reason",
@@ -10815,8 +10766,8 @@
   },
   "PRM-1459": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (the name the assistant calls itself is kept too) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（AI が自分を呼ぶ名も持っておくこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (the name the assistant calls itself is kept too, and a bare ? or # in a base URL is refused) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（AI が自分を呼ぶ名も持っておくことと、元の URL の後ろに ? や # だけがある物を断ること）は、この約束に触れない",
       "upstream": {
         "files": ["src/resolution/branding.ts#resolveBranding", "src/model/provider-endpoints.ts#gatewayKey"]
       }
@@ -12688,10 +12639,6 @@
     "settings": []
   },
   "PRM-1648": {
-    "no_entry": {
-      "en": "Internal mechanism: a record past the limit already counts as absent before it is removed, so clearing it changes no answer",
-      "ja": "内部の仕組み。期限を過ぎた記録は、消す前から無い物として扱われるので、片づけても返る答えは変わらない"
-    },
     "name": "When core clears old rows one organization at a time, as it does for its records of requests already handled, it goes once through each organization it serves that has rows and removes that organization's rows older than the limit. The newer rows stay",
     "ja": "済んだ要求の記録のように、古い行を組織ごとに片づけるとき、本体は、受け持っている組織のうち行のある組織を 1 回ずつ回り、その組織の、期限より古い行を消す。新しい行は残る",
     "requirement": "REQ-51",
@@ -14627,8 +14574,8 @@
   },
   "PRM-1831": {
     "no_entry": {
-      "en": "Internal mechanism: a request is tied to an organization or refused before any query, so this refusal by the database is met only from inside core",
-      "ja": "内部の仕組み。外からの求めは、問い合わせの前に組織に結ばれるか断られるので、データベースのこの断りに当たるのは本体の中からだけ"
+      "en": "Internal mechanism: a request is tied to an organization, or to one that holds nothing, before any query, so this refusal by the database is met only from inside core",
+      "ja": "内部の仕組み。外からの求めは、問い合わせの前に、組織か、何も持たない組織に結ばれるので、データベースのこの断りに当たるのは本体の中からだけ"
     },
     "name": "On a table that is split by organization and read with a database login held to the row rules, the database refuses to read or add rows for work that no organization is bound to",
     "ja": "組織ごとに分けた表を、行の決まりが効くデータベースのログインで使うとき、どの組織にも結ばれていない仕事が行を読むことも足すことも、データベースが断る",
@@ -14824,8 +14771,8 @@
   },
   "PRM-1849": {
     "no_entry": {
-      "en": "Internal mechanism: the order, the batch size and the place where the sweep goes on appear in no answer",
-      "ja": "内部の仕組み。拾う順、1 度に拾う数、続きを始める所は、どの答えにも出ない"
+      "en": "Internal mechanism: the order, the batch size and the place where the sweep goes on appear in no answer; that each swarm keeps its organization is seen from an entrance, and test/swarm-and-owner-entrances.test.ts turns red when it is lost",
+      "ja": "内部の仕組み。拾う順、1 度に拾う数、続きを始める所は、どの答えにも出ない。群れが自分の組織を持ち続けることは入口から見え、無くすと test/swarm-and-owner-entrances.test.ts が赤になる"
     },
     "name": "Core picks up the swarms that have work waiting in several organizations at once, each with its organization, in the order of their ids and a limited number at a time. It can go on after the id where it stopped, and swarms with nothing waiting are left out",
     "ja": "本体は、仕事の待っている群れを、いくつもの組織から、それぞれの組織と一緒に、id の順で、決まった数までまとめて拾う。前に止めた id の後から続けることもでき、待っている仕事の無い群れは拾わない",
@@ -14932,8 +14879,8 @@
   },
   "PRM-1860": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages an app, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理する人、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "Apps that nobody has used for the set time are stopped in every organization, each for the organization it belongs to, and are marked as stopped there. Apps set to be always running are left out, and where the place that runs the apps puts them to sleep by itself, core stops none",

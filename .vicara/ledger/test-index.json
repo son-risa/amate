@@ -4111,6 +4111,11 @@
   "test/seeded-calendar-unnamed-migration.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
   },
+  "test/seeds-and-shared-chat-entrances.test.ts": {
+    "requirements": ["REQ-53", "REQ-72"],
+    "kind": "A",
+    "own": true
+  },
   "test/select-ci.test.ts": {
     "kind": "D"
   },
@@ -4194,7 +4199,6 @@
     "kind": "B",
     "a_tests": [
       "caps pins per conversation",
-      "mirrors an entry pin to a native Slack pin in a DM — and only there",
       "nested children pin, list, and remove notes in the human conversation",
       "pinning and unpinning each leave an audit row naming who did it",
       "pins a free-text note and lists it",
@@ -4994,7 +4998,6 @@
   "test/web-me.test.ts": {
     "kind": "B",
     "a_tests": [
-      "/me carries the activity seeds set on the organization, and a rejected write names the entry",
       "/me describes the signed-in person, the company and the web app's settings, in the relay's shape",
       "an admin impersonating another admin gets no admin pages, since every admin route refuses impersonation",
       "an impersonating admin sees the target's /me, marked as impersonated and without analytics or error reporting",
@@ -5311,7 +5314,7 @@
     "own": true
   },
   "test/slack-emoji-and-discord-entrances.test.ts": {
-    "requirements": ["REQ-106", "REQ-224", "REQ-225", "REQ-228", "REQ-230", "REQ-231", "REQ-424"],
+    "requirements": ["REQ-106", "REQ-152", "REQ-224", "REQ-225", "REQ-228", "REQ-230", "REQ-231", "REQ-424"],
     "kind": "A",
     "own": true
   },
@@ -5348,6 +5351,7 @@
     "provider-config-default": "the address written in is the one the model uses anyway, so nothing differs from outside",
     "run-activity-by-place": "the rows come back in the same order through the entrance, because they were written in that order",
     "slack-approval-gone-submitted": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "slack-pin-through-any-app": "the entrance test has one Slack app, so a call that names no app reaches the same one; the older test named in expect_red is what turns red",
     "web-approval-other-actor": "src/api/routes/web-turns.ts looks the approval up for the asking person first and answers 404"
   }
 }

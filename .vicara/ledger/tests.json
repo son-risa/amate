@@ -9287,7 +9287,7 @@
   "TST-2336": {
     "file": "test/web-me.test.ts",
     "runner": "core:web-me",
-    "promises": ["PRM-804", "PRM-805", "PRM-1455"]
+    "promises": ["PRM-804", "PRM-805"]
   },
   "TST-2337": {
     "file": "test/inbox-loops-browser.test.ts",
@@ -21174,7 +21174,7 @@
   },
   "TST-5114": {
     "file": "test/slack-emoji-and-discord-entrances.test.ts",
-    "promises": ["PRM-191", "PRM-466", "PRM-467", "PRM-472", "PRM-473", "PRM-1105", "PRM-1347", "PRM-1348"]
+    "promises": ["PRM-191", "PRM-466", "PRM-467", "PRM-472", "PRM-473", "PRM-1105", "PRM-1347", "PRM-1348", "PRM-2004"]
   },
   "TST-5115": {
     "file": "test/slack-emoji-and-discord-entrances.test.ts",
@@ -21508,5 +21508,27 @@
     "name": "PRM-1329: execute fails for a handle the turn lacks, for two values of one key, and for a key that sets QM_ACTOR",
     "runner": "core:turn-command-entrances",
     "promises": ["PRM-1329"]
+  },
+  "TST-5166": {
+    "file": "test/seeds-and-shared-chat-entrances.test.ts",
+    "promises": ["PRM-1455", "PRM-1751"]
+  },
+  "TST-5167": {
+    "file": "test/seeds-and-shared-chat-entrances.test.ts",
+    "name": "PRM-1455: an admin's activity seeds are the organization's welcome until cleared, and a refused write names what is wrong and changes nothing",
+    "runner": "core:seeds-and-shared-chat-entrances",
+    "promises": ["PRM-1455"]
+  },
+  "TST-5168": {
+    "file": "test/seeds-and-shared-chat-entrances.test.ts",
+    "name": "PRM-1751: when a person is taken out of a shared chat, their scheduled run there is gone at its next time and the others' runs stay",
+    "runner": "core:seeds-and-shared-chat-entrances",
+    "promises": ["PRM-1751"]
+  },
+  "TST-5169": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-2004: pinning a message a person wrote in a Slack direct message pins it there, and taking the pin off unpins it there",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-2004"]
   }
 }

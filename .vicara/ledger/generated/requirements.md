@@ -1162,6 +1162,8 @@
       - 検査 TST-4576 `test/session-pins.test.ts` `caps pins per conversation`
     - PRM-2004 Slack の DM で人が書いた便を番号で留めると、その DM の相手の Slack アプリを通して、Slack の側でもその便を留めるよう頼む。ピンを外すと、Slack の側でも外すよう頼む（上流）—— 変異 3 本
       - 検査 TST-4577 `test/session-pins.test.ts` `mirrors an entry pin to a native Slack pin in a DM — and only there`
+      - 検査 TST-5114 `test/slack-emoji-and-discord-entrances.test.ts`
+      - 検査 TST-5169 `test/slack-emoji-and-discord-entrances.test.ts` `PRM-2004: pinning a message a person wrote in a Slack direct message pins it there, and taking the pin off unpins it there`
     - PRM-2005 ピンを留めた監査の行と、外した監査の行は、どちらも、使われた能力トークンの本人を名指す（AMATE）—— 変異 2 本
       - 検査 TST-4578 `test/session-pins.test.ts` `pinning and unpinning each leave an audit row naming who did it`
       - 検査 TST-4579 `test/session-pins.test.ts`
@@ -2754,8 +2756,9 @@
     - 検査 TST-3567 `test/app-edit-runtime.test.ts` `app edit chats default to Sol Ultrafast, the org setting replaces it, and clearing it restores the default`
     - 検査 TST-3568 `test/app-edit-runtime.test.ts` `a deployment that does not offer Sol Ultrafast falls back to the conversation runtime and logs why`
   - PRM-1455 GET /me は、組織の活動の種（はじめの提案）が入るまで welcome を返さず、入ると種を welcome に入れて返し、消すとまた返さなくなる。個人の範囲への書き込みと、絵文字の無い活動を含む書き込みは断り、後のほうはどの項目かを挙げる（AMATE）—— 変異 4 本
-    - 検査 TST-2336 `test/web-me.test.ts`
     - 検査 TST-3569 `test/web-me.test.ts` `/me carries the activity seeds set on the organization, and a rejected write names the entry`
+    - 検査 TST-5166 `test/seeds-and-shared-chat-entrances.test.ts`
+    - 検査 TST-5167 `test/seeds-and-shared-chat-entrances.test.ts` `PRM-1455: an admin's activity seeds are the organization's welcome until cleared, and a refused write names what is wrong and changes nothing`
   - PRM-1456 組織の compaction-keep-percent と history-budget-tokens は、PUT した値（試したのは 25 と 60000）がそのまま読め、空の PUT で null になる。チャンネルの範囲と、範囲の外の値（割合は 0・70・2.5・abc、トークンは 0・-5・20000.5・abc）には 400 を返す（上流）—— 変異 7 本
     - 検査 TST-3570 `test/admin-observability.test.ts` `round-trips, validates, and is org-scoped`
   - PRM-1667 管理画面が、信頼した提供元でサインインする人の名前を引くとき、その画面の人の一覧にサインインの id そのものが無ければ、サインインに結びついた id やメールについて一覧にある名前を使い、どれにも名前が無ければ、結びついたメールを使う。何も結びついていなければ、名前は見つからない（上流、retired）—— 変異 0 本
@@ -3543,6 +3546,8 @@
       - 検査 TST-5137 `test/swarm-and-owner-entrances.test.ts` `PRM-111: crons, webhooks and watchers of a gone or disabled owner stop without running a round`
     - PRM-1751 共有の会話で誰かが持つ定期実行は、その人が会話から外された後、次に動くときに消える（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4207 `test/shared-chat-trigger-auth.test.ts` `shared-chat trigger access follows current membership while Slack-group owner access is unchanged`
+      - 検査 TST-5166 `test/seeds-and-shared-chat-entrances.test.ts`
+      - 検査 TST-5168 `test/seeds-and-shared-chat-entrances.test.ts` `PRM-1751: when a person is taken out of a shared chat, their scheduled run there is gone at its next time and the others' runs stay`
 - 掛かる業務の節: REQ-17 外部サービスと鍵
   - **REQ-73 外部サービスの鍵を使う頼みは、持ち主だけが決められ、決まるのも期限切れになるのも 1 度だけ**（上流）
     - PRM-112 鍵を使う頼みを認める・断るのは持ち主だけで、決まりは 1 度しか起きない（上流）—— 変異 6 本、升 GRD-1・GRD-2・GRD-4・GRD-5

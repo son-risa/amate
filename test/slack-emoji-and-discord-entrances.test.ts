@@ -3,7 +3,12 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer as createHttpServer, type Server } from "node:http";
-import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
+import {
+  CAPABILITY_TTL_MS,
+  CONTROL_PLANE_AUD,
+  mintCapabilityToken,
+  type CapabilityClaims,
+} from "../src/auth/capability-token.ts";
 import type { Config } from "../src/config.ts";
 import { installCronQueue } from "../src/cron/job-queue.ts";
 import { grantAppRole } from "../src/persistence/app-role-grants.ts";
@@ -431,6 +436,7 @@ async function say(channel: string, text: string, answered?: () => boolean) {
     "application/json",
   );
   await settle(answered ?? (() => calls("chat.postMessage", channel).length > before));
+  return ts;
 }
 
 let cardsSeen = 0;
@@ -611,7 +617,7 @@ test("PRM-467: the channel header is never written where outsiders or a group DM
   assert.equal(calls("chat.update", "C467").length, 0);
 });
 
-async function asAi(person: string, path: string, body: Json) {
+async function asAi(person: string, path: string, body?: Json, claims: Partial<CapabilityClaims> = {}) {
   const scope = personalScope(person);
   const token = await mintCapabilityToken(
     {
@@ -622,11 +628,12 @@ async function asAi(person: string, path: string, body: Json) {
       internalAudience: true,
       personAuthority: true,
       exp: Date.now() + CAPABILITY_TTL_MS,
+      ...claims,
     },
     config.capabilitySecret!,
   );
   const headers = { "x-agent-capability": token, "content-type": "application/json" };
-  return send("POST", path, headers, JSON.stringify(body));
+  return send(body ? "POST" : "DELETE", path, headers, body && JSON.stringify(body));
 }
 
 test("PRM-191: the AI's post calls only rostered people outside addresses, links and code, and a sent quote names people without calling them", async () => {
@@ -670,4 +677,24 @@ test("PRM-191: the AI's post calls only rostered people outside addresses, links
   const quoted = calls("chat.postMessage", "C191Q")[0]!.form.get("text")!;
   assert.ok(!quoted.includes("<@"), quoted);
   assert.match(quoted, /^You wrote: @bo[. ]person and @Cy please look$/i);
+});
+
+test("PRM-2004: pinning a message a person wrote in a Slack direct message pins it there, and taking the pin off unpins it there", async () => {
+  const channel = "D2004";
+  await say(channel, "the first thing said");
+  const ts = await say(channel, "the venue is booked for Sept 4");
+  const session = (await built.sessions.getByThread(`dm:${channel}`))!;
+  const items = await built.sessions.getItems(session.id);
+  const seq = items.find((item) => JSON.stringify(item).includes("the venue is booked"))!.seq;
+  const inChat = { sessionId: session.id, threadRef: session.threadRef };
+  const asked = (method: string) => calls(method, channel).map((call) => call.form.get("timestamp"));
+
+  const pinned = await asAi("u1@example.com", "/v1/pins", { seq }, inChat);
+  assert.equal(pinned.status, 200, JSON.stringify(pinned.json));
+  await eventually(() => asked("pins.add").length > 0);
+  assert.deepEqual([asked("pins.add"), asked("pins.remove")], [[ts], []]);
+  const taken = await asAi("u1@example.com", `/v1/pins/${pinned.json.pin.id}`, undefined, inChat);
+  assert.equal(taken.status, 200, JSON.stringify(taken.json));
+  await eventually(() => asked("pins.remove").length > 0);
+  assert.deepEqual([asked("pins.add"), asked("pins.remove")], [[ts], [ts]]);
 });

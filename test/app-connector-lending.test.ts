@@ -313,13 +313,18 @@ test("a guest in the room blocks a public-link change before it is stored", asyn
   const refused = await h.control(path, { public: false }, { scopeId: room, audienceScopeId: room }, PUBLISHER, true);
   assert.deepEqual([refused.status, refused.json.error], [403, "internal_audience_required"]);
   assert.equal((await h.app.getApp(h.d.id))?.public, true);
-  const scopeRefused = await h.control(
-    `/v1/scope-labels?scope=${encodeURIComponent(scopeId("personal", PUBLISHER))}`,
-    undefined,
-    { scopeId: room, audienceScopeId: room },
-    PUBLISHER,
-  );
+  const labels = () =>
+    h.control(
+      `/v1/scope-labels?scope=${encodeURIComponent(scopeId("personal", PUBLISHER))}`,
+      undefined,
+      { scopeId: room, audienceScopeId: room },
+      PUBLISHER,
+    );
+  const scopeRefused = await labels();
   assert.deepEqual([scopeRefused.status, scopeRefused.json.error], [403, "internal_audience_required"]);
+  await seedChannels(h.app, [privateRoom("C1", "eng")], [channelPair("C1", PUBLISHER)]);
+  const scopeAllowed = await labels();
+  assert.equal(scopeAllowed.status, 200, JSON.stringify(scopeAllowed.json));
 });
 
 test("a new running version from anyone but the publisher withdraws the loan", async (t) => {
