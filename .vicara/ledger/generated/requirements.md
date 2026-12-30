@@ -39,7 +39,9 @@
     - 検査 TST-5058 `test/key-broker-entrances.test.ts` `PRM-19: a mail token reaches only its owner, in the owner's own conversation, and a token set for the whole deployment reaches nobody`
   - PRM-20 メールのトークンは、持ち主が話す Open の会話も含め、共有の会話には出ない（AMATE）—— 変異 1 本、升 GRD-1・GRD-2・GRD-5
     - 検査 TST-315 `test/sharing-context-e2e.test.ts` `Open speaker keychain uses a disposable computer, follows the speaker, and never grants the room`
+    - 検査 TST-1260 `test/sharing-context-e2e.test.ts` `a mail connector granted to a room never reaches the room's computer, not even as a mail broker session, while another connector granted the same way does`
     - 検査 TST-1887 `test/sharing-context-e2e.test.ts` `one Google connection stores its mail-capable token on every Google host, so none of them reaches a shared conversation, even an Open one, while the person's DM gets each`
+    - 検査 TST-5061 `test/key-broker-entrances.test.ts` `PRM-63: a mail connection granted to a room is not handed to it, while another connection granted the same way is`
     - 検査 TST-5155 `test/turn-command-entrances.test.ts`
     - 検査 TST-5156 `test/turn-command-entrances.test.ts` `PRM-20: a mail token stays out of every shared conversation, even an Open one where the owner speaks`
   - PRM-21 ユーザーごとの MCP サーバーは、メールのトークンを送らない（AMATE）—— 変異 4 本、升 GRD-5
@@ -114,7 +116,7 @@
     - 検査 TST-4718 `test/outside-entrances.test.ts` `the meeting reminders come from the signed-in person's own calendar, and never open for an administrator viewing as them`
   - **REQ-2 Gmail**（上流）
     - 面: `outbound-host:gmail.googleapis.com`、`outbound-host:mail.google.com`
-    - PRM-58 `GET /v1/connectors/gmail/sent` と `GET /v1/connectors/gmail/sent/:messageId` が共有する送信済みメールの処理は、ポータルの操作者がおらず問い合わせが principalId=someone-else を名指す求めには 403 を返してコネクタのトークンを求めず、サインインした操作者 signed-in-user には signed-in-user のトークンを求める（上流）—— 変異 2 本、升 GRD-1・GRD-2・GRD-5
+    - PRM-58 `GET /v1/connectors/gmail/sent` と `GET /v1/connectors/gmail/sent/:messageId` が共有する送信済みメールの処理は、ポータルの操作者がおらず問い合わせが principalId=someone-else を名指す求めには 403 を返してコネクタのトークンを求めず、サインインした操作者 signed-in-user には signed-in-user のトークンを求める（上流）—— 変異 3 本、升 GRD-1・GRD-2・GRD-5
       - 検査 TST-46 `test/gmail-sent-route.test.ts` `sent mail requires portal identity and ignores a forged principal query`
       - 検査 TST-5021 `test/connection-and-sent-mail-entrances.test.ts`
       - 検査 TST-5023 `test/connection-and-sent-mail-entrances.test.ts` `PRM-58: sent mail needs a signed-in person and reads only that person's mailbox`
@@ -1559,7 +1561,7 @@
       - 検査 TST-3096 `test/file-content-browser.test.ts` `a text file is saved in place only from the version that was opened`
   - **REQ-394 Auto-pilot（AI が出した変更を、査読と決まりに照らして人なしでマージしてよいかを決める）**（上流）
     - 面: `tool:auto_pilot`、`tool-action:auto_pilot.review`、`tool-action:auto_pilot.waive`、`tool-action:auto_pilot.policy`、`route:GET /v1/auto-pilot/reviews/:id`、`sweeper:held-pushes`、`outbound-host:api.github.com`
-    - PRM-1263 査読の係が指摘を 1 つ付けて accept と答えたとき（試験の場合）、review は HEAD に request-changes を残し、記録は通らない。waive は、記録に無い指摘の文（no finding）と、空白だけの理由（needs a reason）を断る。理由を付けて指摘を見逃すと記録は通り、見逃しには見逃した人（U1）が残る（AMATE）—— 変異 5 本
+    - PRM-1263 査読の係が指摘を 1 つ付けて accept と答えたとき（試験の場合）、review は HEAD に request-changes を残し、記録は通らない。waive は、記録に無い指摘の文（no finding）と、空白だけの理由（needs a reason）を断る。理由を付けて指摘を見逃すと記録は通り、見逃しには見逃した人（U1）が残る（AMATE）—— 変異 6 本
       - 検査 TST-3305 `test/auto-pilot-review.test.ts` `findings hold the commit until the person waives each one with a reason`
       - 検査 TST-5102 `test/review-keys-memory-and-records-entrances.test.ts`
       - 検査 TST-5105 `test/review-keys-memory-and-records-entrances.test.ts` `PRM-1263: a finding holds the commit until a person waives it with a reason, and the waiver names them`
@@ -2147,7 +2149,7 @@
       - 検査 TST-4626 `test/app-connection-entrances.test.ts`
       - 検査 TST-4633 `test/app-connection-entrances.test.ts` `a reply typed in the browser goes to the chat's own Slack thread, as the person who typed it`
   - **REQ-240 Composio の Slack の接続は、本人の ACTIVE な接続で、auth.test が bot でない人と会社のワークスペースを答えたときだけ本人に結ぶ**（上流）
-    - PRM-482 POST /v1/composio/slack/authorize の後、そのチケットでの POST /v1/composio/slack/complete は、Composio が ca_test は alice の ACTIVE な slack アカウントだと答え、auth.test が導入された workspace のチーム T123 で U123 を返すとき、200 を返し、work@example.test（Slack U123、internal）を alice にリンクし、alice のアカウント ca_test を保存する。チケットが期限切れ、アカウントが bob のものか INITIATED、auth.test が bot_id B123 か team T999 を返す、その Slack の身元がすでに接続したアカウントか自身の Composio の鍵を持つ、会社の Composio プロジェクトがすでにそのためのアカウントを持つときは、complete の呼び出しは 400 以上を返し、誰もリンクせずアカウントも保存しない（AMATE）—— 変異 8 本
+    - PRM-482 POST /v1/composio/slack/authorize の後、そのチケットでの POST /v1/composio/slack/complete は、Composio が ca_test は alice の ACTIVE な slack アカウントだと答え、auth.test が導入された workspace のチーム T123 で U123 を返すとき、200 を返し、work@example.test（Slack U123、internal）を alice にリンクし、alice のアカウント ca_test を保存する。チケットが期限切れ、アカウントが bob のものか INITIATED、auth.test が bot_id B123 か team T999 を返す、その Slack の身元がすでに接続したアカウントか自身の Composio の鍵を持つ、会社の Composio プロジェクトがすでにそのためのアカウントを持つときは、complete の呼び出しは 400 以上を返し、誰もリンクせずアカウントも保存しない（AMATE）—— 変異 9 本
       - 検査 TST-1848 `test/composio-route.test.ts` `Slack connection links verified workspace identity to the web owner and persists status`
       - 検査 TST-1849 `test/composio-route.test.ts` `Slack link rejects changed browser accounts, wrong owner, bots, other workspaces and inactive connections`
       - 検査 TST-5006 `test/composio-entrances.test.ts`
@@ -4040,7 +4042,7 @@
       - 検査 TST-770 `test/slack-mrkdwn.test.ts` `toSlackMrkdwn disarms encoded mass mentions outside code, leaves real mentions alone`
       - 検査 TST-771 `test/slack-mrkdwn.test.ts` `neutralizeMassMentions only touches the encoded broadcast forms`
       - 検査 TST-772 `test/slack-mrkdwn.test.ts` `armUserMentions: reserved broadcast names never arm`
-    - PRM-191 AI の投稿の @名前 は名簿にある人だけを呼び、メールのアドレス・URL・コードの中の @ では呼ばず、Slack の投稿を引いて書くときは、その中の呼び出しを名前の文字に変えて呼ばない（上流）—— 変異 5 本、升 GRD-1
+    - PRM-191 AI の投稿の @名前 は名簿にある人だけを呼び、メールのアドレス・URL・コードの中の @ では呼ばず、Slack の投稿を引いて書くときは、その中の呼び出しを名前の文字に変えて呼ばない（上流）—— 変異 7 本、升 GRD-1
       - 検査 TST-773 `test/slack-mrkdwn.test.ts` `armUserMentions: plain @name arms to <@id> via toSlackMrkdwn`
       - 検査 TST-774 `test/slack-mrkdwn.test.ts` `wire mentions can be disarmed wholesale or only for the identities another author wrote`
       - 検査 TST-775 `test/slack-mrkdwn.test.ts` `a label-less wire mention is disarmed to the person's name when the directory knows it`

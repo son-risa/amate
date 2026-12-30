@@ -630,15 +630,15 @@ async function asAi(person: string, path: string, body: Json) {
 }
 
 test("PRM-191: the AI's post calls only rostered people outside addresses, links and code, and a sent quote names people without calling them", async () => {
-  const written = "@Bo Person and @Nobody, write a@bo.test or http://example.com/@u2 and `@Bo Person`";
+  const written = "@Bo Person and @Nobody, write a@bo.person or http://example.com/@bo.person and `@Bo Person`";
   await say("C191", `!post ${written}`);
   await settle(() => calls("chat.postMessage", "C191").some((c) => c.form.get("text")?.includes("write")));
   const post = calls("chat.postMessage", "C191")
     .map((c) => c.form.get("text")!)
     .find((text) => text.includes("write"))!;
   assert.ok(post.startsWith("<@U2> and @Nobody"), post);
-  assert.ok(post.includes("a@bo.test"), post);
-  assert.ok(post.includes("<http://example.com/@u2>"), post);
+  assert.ok(post.includes("a@bo.person"), post);
+  assert.ok(post.includes("<http://example.com/@bo.person>"), post);
   assert.ok(post.includes("`@Bo Person`"), post);
   assert.equal(post.split("<@").length, 2, post);
 

@@ -5553,7 +5553,7 @@
   "TST-1260": {
     "file": "test/sharing-context-e2e.test.ts",
     "name": "a mail connector granted to a room never reaches the room's computer, not even as a mail broker session, while another connector granted the same way does",
-    "promises": ["PRM-63", "PRM-490"]
+    "promises": ["PRM-20", "PRM-63", "PRM-490"]
   },
   "TST-1261": {
     "file": "test/mail-broker.test.ts",
@@ -20852,7 +20852,7 @@
     "file": "test/key-broker-entrances.test.ts",
     "name": "PRM-63: a mail connection granted to a room is not handed to it, while another connection granted the same way is",
     "runner": "core:key-broker-entrances",
-    "promises": ["PRM-63"]
+    "promises": ["PRM-20", "PRM-63"]
   },
   "TST-5062": {
     "file": "test/key-broker-entrances.test.ts",

@@ -495,11 +495,12 @@ test("PRM-482: completing a Slack link joins the workspace identity to the web o
   let found: Json = mine;
   let slack: Json = human;
   let holder: string | undefined;
-  respond = ({ path, key }) => {
+  respond = ({ path, key, query }) => {
     if (path === "/tool_router/session") return { session_id: "trs_1" };
     if (path.endsWith("/link"))
       return { connected_account_id: "ca_test", redirect_url: "https://connect.composio.dev/link/lk_test" };
-    if (path === "/connected_accounts") return { items: key === holder ? [{ id: "ca_old" }] : [] };
+    if (path === "/connected_accounts")
+      return { items: key === holder && query.get("user_ids") === userOf(member) ? [{ id: "ca_old" }] : [] };
     if (path === "/tools/execute/proxy") return { data: slack };
     return found;
   };

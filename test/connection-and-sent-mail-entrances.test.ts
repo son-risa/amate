@@ -124,14 +124,18 @@ const recordAccount = () =>
     workspace: "Test",
   });
 
-const botInstall = () =>
-  slack.built.slackInstallation.setManaged({
-    botToken: "workspace bot words",
-    appId: "A123",
-    teamId: "T123",
-    installId: "I1",
-    installedAt: 1,
-  });
+let installs = 0;
+const botInstall = async () =>
+  assert.equal(
+    await slack.built.slackInstallation.setManaged({
+      botToken: "workspace bot words",
+      appId: "A123",
+      teamId: "T123",
+      installId: "I1",
+      installedAt: ++installs,
+    }),
+    true,
+  );
 
 function composioSlack(owner = "alice", conversation: Json = { ok: true }) {
   composio = (path, body) => {
@@ -261,22 +265,28 @@ test("PRM-58: sent mail needs a signed-in person and reads only that person's ma
   const bearers = new Set<string | null>();
   outside = (url, init) => {
     bearers.add(new Headers(init.headers).get("authorization"));
-    return Response.json(url.pathname.endsWith("/profile") ? { emailAddress: "a@example.com" } : {});
+    if (url.pathname.endsWith("/profile")) return Response.json({ emailAddress: "a@example.com" });
+    const message = { id: "m1", threadId: "t1", internalDate: "1", labelIds: ["SENT"], payload: { headers: [] } };
+    return Response.json(url.pathname.endsWith("/m1") ? message : {});
   };
   const lookups = t.mock.method(built.connectorTokens, "connectorDerivedAuth");
-  const path = "/v1/connectors/gmail/sent?principalId=someone-else";
-  const { target, headers } = portalSigner(main.signingSecret, main.identitySecret)(null, "GET", path);
-  const refused = await request(`${lax}${target}`, "GET", headers);
-  assert.deepEqual(
-    [refused.status, refused.json.message],
-    [403, "Sign in to read sent mail."],
-    JSON.stringify(refused.json),
-  );
-  assert.equal(lookups.mock.callCount(), 0);
-  const read = await signed("signed-in-user", "GET", path);
-  assert.equal(read.status, 200, JSON.stringify(read.json));
-  assert.deepEqual([...new Set(lookups.mock.calls.map((call) => call.arguments[1]))], ["signed-in-user"]);
-  assert.deepEqual([...bearers], ["Bearer signed-in-user mail words"]);
+  for (const mail of ["sent", "sent/m1"]) {
+    lookups.mock.resetCalls();
+    bearers.clear();
+    const path = `/v1/connectors/gmail/${mail}?principalId=someone-else`;
+    const { target, headers } = portalSigner(main.signingSecret, main.identitySecret)(null, "GET", path);
+    const refused = await request(`${lax}${target}`, "GET", headers);
+    assert.deepEqual(
+      [refused.status, refused.json.message],
+      [403, "Sign in to read sent mail."],
+      JSON.stringify(refused.json),
+    );
+    assert.equal(lookups.mock.callCount(), 0);
+    const read = await signed("signed-in-user", "GET", path);
+    assert.equal(read.status, 200, JSON.stringify(read.json));
+    assert.deepEqual([...new Set(lookups.mock.calls.map((call) => call.arguments[1]))], ["signed-in-user"]);
+    assert.deepEqual([...bearers], ["Bearer signed-in-user mail words"]);
+  }
 });
 
 test("PRM-310: the sent tab shows Outlook Sent Items, switches to the newer mailbox, and asks to connect either", async (t) => {

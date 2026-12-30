@@ -13130,6 +13130,18 @@
     "by": "hand, 2026-11-04"
   },
   {
+    "id": "composio-slack-link-established-other-person",
+    "file": "src/api/routes/slack-link.ts",
+    "find": "user_ids: composioUserId(externalOrgId(), member.principalId), limit: \"1\"",
+    "replace": "user_ids: composioUserId(externalOrgId(), principal), limit: \"1\"",
+    "expect_red": ["TST-5013"],
+    "runner": "core:composio-entrances",
+    "promise": "PRM-482",
+    "aim": "the web person's accounts are looked up instead of the Slack identity's",
+    "why": "an identity that already has its own connections is linked over",
+    "by": "hand, 2026-12-30"
+  },
+  {
     "id": "sandbox-model-strict-posture-ignored",
     "file": "src/api/routes/sandbox-model.ts",
     "find": "if (posture === \"strict\") {",
@@ -14544,6 +14556,18 @@
     "aim": "the principal named in the query picks whose sent mail is read",
     "why": "a signed-in person reads another person's sent mail by naming them",
     "by": "hand, 2026-11-04"
+  },
+  {
+    "id": "sent-mail-message-query-principal",
+    "file": "src/api/routes/connectors.ts",
+    "find": "    const principal = ctx.actor?.p;\n    ctx.res.setHeader(\"Cache-Control\", \"no-store\");\n    if (!principal) return sendJson(ctx.res, 403, { error: \"forbidden\", message: \"Sign in to read sent mail.\" });",
+    "replace": "    const principal = ctx.params.messageId ? (ctx.url.searchParams.get(\"principalId\") ?? ctx.actor?.p) : ctx.actor?.p;\n    ctx.res.setHeader(\"Cache-Control\", \"no-store\");\n    if (!principal) return sendJson(ctx.res, 403, { error: \"forbidden\", message: \"Sign in to read sent mail.\" });",
+    "expect_red": ["TST-5023"],
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promise": "PRM-58",
+    "aim": "the principal named in the query picks whose single sent message is read",
+    "why": "a signed-in person reads another person's message by naming them",
+    "by": "hand, 2026-12-30"
   },
   {
     "id": "context-policy-any-member",
@@ -26449,6 +26473,18 @@
     "by": "hand, 2026-12-16"
   },
   {
+    "id": "review-waive-without-approval",
+    "file": "src/agent/agent-tools.ts",
+    "find": "isObj(params) && params.action === \"waive\"",
+    "replace": "false",
+    "expect_red": ["TST-5105"],
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promise": "PRM-1263",
+    "aim": "the AI waives a finding without the person's approval",
+    "why": "the AI clears findings on its own work and the record names the person",
+    "by": "hand, 2026-12-30"
+  },
+  {
     "id": "rq-a-autopilot-low-risk-ignored",
     "file": "src/auto-pilot/service.ts",
     "find": "      decision: label === \"low-risk\" ? \"low-risk\" : \"needs-human\",\n",
@@ -33599,6 +33635,30 @@
     "aim": "a disarmed mention shows the id instead of the name",
     "why": "readers see U1 instead of who was named",
     "by": "hand, 2026-12-23"
+  },
+  {
+    "id": "slack-mention-inside-email",
+    "file": "src/slack/mrkdwn.ts",
+    "find": "(?<![\\p{L}\\p{N}<@])@(${MENTION_WORD}",
+    "replace": "(?<![<@])@(${MENTION_WORD}",
+    "expect_red": ["TST-5115"],
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promise": "PRM-191",
+    "aim": "a colleague's name after @ in an email address calls the colleague",
+    "why": "writing an address pings a person nobody meant to call",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "slack-mention-inside-url",
+    "file": "src/slack/mrkdwn.ts",
+    "find": "  text = text.replace(\n    /(?<![a-zA-Z0-9])https?",
+    "replace": "  text = armUserMentions(text, keep);\n\n  text = text.replace(\n    /(?<![a-zA-Z0-9])https?",
+    "expect_red": ["TST-5115"],
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promise": "PRM-191",
+    "aim": "a colleague's name after @ in a link calls the colleague",
+    "why": "posting a link pings a person and breaks the link",
+    "by": "hand, 2026-12-30"
   },
   {
     "id": "persona-list-shows-everyone",

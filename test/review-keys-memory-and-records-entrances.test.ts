@@ -173,8 +173,8 @@ async function turn(server: Server, person: string, script: (turn: AgentTurnInpu
   return res.json;
 }
 
-async function tool(input: AgentTurnInput, name: string, params: Json) {
-  const found = createAgentTools({ current: input.tools, toolApprovalGate: () => true }).find(
+async function tool(input: AgentTurnInput, name: string, params: Json, approved = true) {
+  const found = createAgentTools({ current: input.tools, toolApprovalGate: () => approved }).find(
     (entry) => entry.name === name,
   )!;
   return textOut(await call(found, params));
@@ -225,12 +225,19 @@ test("PRM-1263: a finding holds the commit until a person waives it with a reaso
       assert.deepEqual([res.status, res.json.reviewed, res.json.verdict], [409, false, "request-changes"]);
     };
     await held();
-    const waive = (text: string, reason: string) =>
-      tool(input, "auto_pilot", { action: "waive", id: head, waivers: [{ finding: text, reason }] });
+    const waive = (text: string, reason: string, approved = true) =>
+      tool(
+        input,
+        "auto_pilot",
+        { action: "waive", id: head, waivers: [{ finding: text, reason }], purpose: "Clear this finding?" },
+        approved,
+      );
     const shown = findingText({ where: "src/a.ts:1", ...finding });
     assert.match(await waive("something else", "r"), /^\[error\] no finding/);
     await held();
     assert.match(await waive(shown, "   "), /^\[error\] every waiver needs a reason/);
+    await held();
+    assert.match(await waive(shown, "internal tool only", false), /only the person can waive/);
     await held();
     assert.match(await waive(shown, "internal tool only"), /waived: internal tool only/);
     const cleared = await gate(head);
