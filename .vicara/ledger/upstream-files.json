@@ -163,7 +163,6 @@
     "src/api/routes/egress-audit.ts": "a5b40d0b96d7e32c5f6fee4c361a402c4423628c5b9f127e62da60fcca001d25",
     "src/api/routes/inbox.ts": "6c58cb4fdb5b58e3f1c167ca9aeca994d28d1980624d06734fb42c33d3115eb0",
     "src/api/routes/index.ts": "4c05f2682eee4db6d46bcafab3d1ffebede02b51eca0b81aebd0073377212c90",
-    "src/api/routes/keychain.ts": "7be8ccbd5fad2842a33a5cb3da87dc0c4a2e9d450499ee2327711dbfd2eecca8",
     "src/api/routes/loops.ts": {
       "inboxPreviewEnabled": "1c1e46d4a37e2dcb8a6b42a4ba766d17d10b0970a8f9ed454b008f4c37611a62"
     },

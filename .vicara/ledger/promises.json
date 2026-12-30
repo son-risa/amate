@@ -2525,11 +2525,6 @@
     "settings": ["S-592"]
   },
   "PRM-248": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an admin unlock counts only for the scope it names, a check that an agent's run is still active) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（管理者の解錠をその範囲だけに効かせること、AI の実行が続いているかの確かめ）は、この約束に触れない",
-      "upstream": { "files": ["src/api/routes/shared.ts"] }
-    },
     "name": "A request in the admin screen to see external-service keys returns only information such as names, permissions to use, and requests to use, and never the secret value; a request to see the summary returns only the number of holders and the number of permissions to keep using; a request choosing one person returns only that person's; a request of a non-admin is refused; and the viewing is left in the audit record",
     "ja": "管理画面で外部サービスの鍵を見る求めには、名前などの情報・使ってよいという許し・使いたいという頼みだけを返して秘密の値は返さず、まとめを見る求めには、持つ人の数と、続けて使ってよい許しの数だけを返し、1 人を選んだ求めにはその人のものだけを返し、管理者でない人の求めは断られ、見たことは監査の記録に残る",
     "requirement": "REQ-132",
@@ -6305,11 +6300,6 @@
     "settings": []
   },
   "PRM-745": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/api/routes/secret-drop.ts"] }
-    },
     "name": "POST /v1/keychain/drops/:id with U_A's drop link answers 403 while U_someone_else or U_thief is signed in, and U_A then saves the stripe key through the same link",
     "ja": "U_A の drop のリンクでの POST /v1/keychain/drops/:id は、U_someone_else か U_thief がサインインしているあいだは 403 を返し、その後 U_A は同じリンクで stripe の鍵を保存できる",
     "requirement": "REQ-329",
@@ -9692,11 +9682,6 @@
     "settings": []
   },
   "PRM-1344": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/api/routes/keychain.ts"] }
-    },
     "name": "GET /v1/keychain/unshared lists, for the asker and the conversation's current members, only the credentials not shared here, each as owner name, service and handle without the secret or account label; a person who has left the conversation is not listed, and a credential granted to this conversation or to the persona the turn runs as is not listed",
     "ja": "GET /v1/keychain/unshared は、求めた人と会話に今いる人の資格のうち、ここで共有されていないものだけを、持ち主の名前・サービス・handle で、秘密の値とアカウントの名札を出さずに返す。会話を抜けた人の資格は出ず、この会話か、回が動くペルソナに許した資格も出ない",
     "requirement": "REQ-425",
@@ -9706,11 +9691,6 @@
     "settings": []
   },
   "PRM-1345": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/api/routes/keychain.ts"] }
-    },
     "name": "GET /v1/keychain/unshared answers 403 to a turn a bot started, to a turn whose audience is not internal, and to a person who is not a current member of the conversation",
     "ja": "GET /v1/keychain/unshared は、bot が始めた回、相手が社内だけでない回、会話に今いない人に 403 を返す",
     "requirement": "REQ-425",
