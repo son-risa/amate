@@ -1740,11 +1740,11 @@
   - **REQ-86 受信箱のカードは、待っている話への本人の新しい返事でだけ閉じ、古い返事や別の会話や読めなかった元では閉じない**（上流）
     - PRM-143 関係の無い会話や、他の元で起きたことは、カードの出来事として積まない（上流）—— 変異 1 本
       - 検査 TST-573 `test/inbox-realtime.test.ts` `events in unrelated conversations or other sources queue nothing`
-    - PRM-144 元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、次の判定では読み直さない。認証の失敗は元が消えた扱いにせず、失敗として上げる（上流）—— 変異 2 本、升 GRD-6
+    - PRM-144 元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、次の判定では読み直さない。認証の失敗は元が消えた扱いにせず、失敗として上げる（上流）—— 変異 3 本、升 GRD-6
       - 検査 TST-575 `test/inbox-pass.test.ts` `a deleted or unreadable source skips the item without an error and stops re-reading it`
       - 検査 TST-576 `test/inbox-pass.test.ts` `Gmail reads the item's own mailbox and treats a missing thread as gone`
       - 検査 TST-5076 `test/outside-source-and-secret-entrances.test.ts`
-      - 検査 TST-5078 `test/outside-source-and-secret-entrances.test.ts` `PRM-144: an item whose source is gone or unreadable is skipped with that reason and not read again, but an authentication failure is raised`
+      - 検査 TST-5078 `test/outside-source-and-secret-entrances.test.ts` `PRM-144: an item whose source is gone or unreadable is skipped with that reason and not read again once the search stops returning it, but an authentication failure is raised`
   - **REQ-287 受信箱の画面が開く Gmail の受信箱のループは、頼んだ本人のものだけで、その同期の cron の要約を添える**（上流）
     - PRM-636 josh が surface が inbox:gmail のループを持つとき、josh の能力での GET /v1/loops/inbox はそのループつきで 200 を返し、ada の能力では {loop: null, syncCron: null} で 200 を返す（AMATE）—— 変異 1 本
       - 検査 TST-2104 `test/loop-item-routes.test.ts` `the inbox resolver answers with the asker's own Gmail inbox loop and never another person's`
