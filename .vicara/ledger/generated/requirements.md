@@ -1632,7 +1632,7 @@
     - PRM-2139 Claude Code の知らせで始まった回が動いている間に来た次の知らせは、その回が終わると、回を 1 つ始める。前の知らせは、そこでもう一度は渡されない。初めの回が 5 分を超えて動いたときも同じ（AMATE）—— 変異 2 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`
       - 検査 TST-4747 `test/harness-session-entrances.test.ts` `news that comes while a turn started by Claude Code is running starts one turn after it, without the earlier news, however long it ran`
-  - **REQ-438 作業の記録を保存する設定を入れた配備だけが、会話と Claude Code が送った記録をその範囲のファイルとして保存し、範囲の外の人と、提供元の秘密の無い知らせは断る**（上流）
+  - **REQ-438 作業の記録の保存は、設定を入れなければ動かず、入れた配備では、会話と Claude Code が送った記録をその範囲のファイルとして保存し、範囲の外の人と、提供元の秘密の無い知らせは断る**（上流）
     - 面: `route:POST HARNESS_ARCHIVE_PATH`、`route:POST SESSION_ARCHIVE_PATH`、`route:GET /v1/session-archives/collector`、`route:POST SANDBOX_RELEASE_NOTICE_PATH`、`agent-api:POST /v1/session-archives`、`env:SESSION_ARCHIVES_ENABLED`、`env:SESSION_ARCHIVE_RETENTION_DAYS`、`sweeper:session archive retention`
     - PRM-2154 部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る（AMATE）—— 変異 3 本
       - 検査 TST-4668 `test/harness-session-entrances.test.ts`

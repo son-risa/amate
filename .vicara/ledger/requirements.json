@@ -3638,7 +3638,7 @@
     "note": "上流 fb3086369 までの取り込みで文を改めた（325cb8e88）。src/api/routes/secret-drop.ts の brainDestination と dropFormHtml。約束は上流の試験 test/memory-brain-secret-drop.test.ts が持つ。エージェントを通さない変更のときの文は試験が見ていない。"
   },
   "REQ-438": {
-    "name": "作業の記録を保存する設定を入れた配備だけが、会話と Claude Code が送った記録をその範囲のファイルとして保存し、範囲の外の人と、提供元の秘密の無い知らせは断る",
+    "name": "作業の記録の保存は、設定を入れなければ動かず、入れた配備では、会話と Claude Code が送った記録をその範囲のファイルとして保存し、範囲の外の人と、提供元の秘密の無い知らせは断る",
     "level": "medium",
     "parent": "REQ-43",
     "surfaces": [
