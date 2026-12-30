@@ -1,8 +1,6 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
 import { createServer } from "../src/api/server.ts";
 import { putBinding, putBrain } from "../src/memory/registry.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
@@ -10,8 +8,11 @@ import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 const SECRET = "admin-refusal-entrance-secret".repeat(2);
+const sign = portalSigner(SECRET, SECRET);
 const PORTAL = "https://portal.example.com";
 const ADMIN = "admin-alice@default-org";
 const UMA = "user-uma@default-org";
@@ -55,20 +56,19 @@ before(async () => {
     built.app,
     ["admin-alice", "admin-bea", "owner-pat", "user-uma", "bob", "U1"].map((person) => testMember(person)),
   );
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 async function call(actor: string, method: string, path: string, body?: unknown) {
   const raw = body === undefined ? undefined : JSON.stringify(body);
-  const target = withSourceAuthNonce(path, SECRET);
+  const { target, headers } = sign(null, method, path, raw);
   const res = await fetch(`${base}${target}`, {
     method,
-    headers: { ...signedHeaders(SECRET, method, target, raw), "x-admin-actor": actor },
+    headers: { ...headers, "x-admin-actor": actor },
     ...(raw === undefined ? {} : { body: raw }),
   });
   const text = await res.text();

@@ -1,9 +1,6 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import type { OrchestratorInput } from "../src/core/orchestrator.ts";
@@ -12,12 +9,15 @@ import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { channelPair, privateRoom, seedMembers, storeChannels, testMember } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "admin-unlock-read-source".repeat(3);
 const CAPABILITY_SECRET = "admin-unlock-read-agent".repeat(3);
 const IDENTITY_SECRET = "admin-unlock-read-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const DEVELOPER = "dev-dana";
 const OWNER = "owner-pat";
@@ -50,24 +50,18 @@ before(async () => {
     built.app,
     [ADMIN, DEVELOPER, OWNER, "mallory", "alice", "bob", "carol"].map((person) => testMember(person)),
   );
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 async function call(person: string | null, method: string, path: string, body?: Json, agent?: string) {
   const raw = body ? JSON.stringify(body) : undefined;
-  const target = withSourceAuthNonce(path, SECRET);
-  const identity: Record<string, string> = person
-    ? { [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET) }
-    : {};
-  const headers: Record<string, string> = agent
-    ? { "x-agent-capability": agent }
-    : { ...signedHeaders(SECRET, method, target, raw), ...identity };
-  const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
+  const signed = sign(person, method, path, raw);
+  const headers: Record<string, string> = agent ? { "x-agent-capability": agent } : signed.headers;
+  const res = await fetch(`${base}${signed.target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   return { status: res.status, json: (await res.json()) as Json };
 }
 

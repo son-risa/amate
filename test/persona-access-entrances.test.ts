@@ -1,9 +1,6 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import type { PersonaResult } from "../src/personas/persona-service.ts";
 import { scopeId } from "../src/types.ts";
@@ -12,10 +9,13 @@ import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 const SECRET = "persona-access-entrance-source".repeat(2);
 const CAPABILITY_SECRET = "persona-access-entrance-agent".repeat(2);
 const IDENTITY_SECRET = "persona-access-entrance-person".repeat(2);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ALICE = "U_ALICE";
 const BOB = "U_BOB";
 const CAROL = "U_CAROL";
@@ -40,26 +40,18 @@ before(async () => {
     built.app,
     [ALICE, BOB, CAROL, DAVE].map((person) => testMember(person)),
   );
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 async function call(person: string, method: string, path: string, body?: Record<string, unknown>) {
   const query = body ? "" : `?principalId=${person}`;
   const raw = body ? JSON.stringify({ principalId: person, ...body }) : undefined;
-  const target = withSourceAuthNonce(`${path}${query}`, SECRET);
-  const res = await fetch(`${base}${target}`, {
-    method,
-    headers: {
-      ...signedHeaders(SECRET, method, target, raw),
-      [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
-    },
-    ...(raw ? { body: raw } : {}),
-  });
+  const { target, headers } = sign(person, method, `${path}${query}`, raw);
+  const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   return { status: res.status, json: (await res.json()) as Record<string, any> };
 }
 

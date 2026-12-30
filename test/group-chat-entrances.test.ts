@@ -2,9 +2,6 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createAgentTools } from "../src/agent/agent-tools.ts";
 import { reconstructMessagesFromHistory } from "../src/agent/replay.ts";
 import { createServer } from "../src/api/server.ts";
@@ -18,12 +15,15 @@ import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
 import { settle } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "group-chat-source".repeat(3);
 const CAPABILITY_SECRET = "group-chat-agent".repeat(3);
 const IDENTITY_SECRET = "group-chat-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const CORE = "http://core.test";
 
 const config = testConfig({
@@ -54,8 +54,7 @@ let base = "";
 
 before(async () => {
   built.runtime.start();
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
   globalThis.fetch = (input, init) => realFetch(String(input).replace(CORE, base), init);
   await seedMembers(
     built.app,
@@ -65,19 +64,13 @@ before(async () => {
 
 after(async () => {
   globalThis.fetch = realFetch;
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 async function browser(person: string, method: string, path: string, body?: Json) {
   const raw = body && JSON.stringify(body);
   const query = body ? "" : `${path.includes("?") ? "&" : "?"}principalId=${person}&viewer=${person}`;
-  const target = withSourceAuthNonce(`${path}${query}`, SECRET);
-  const identity = mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  const headers = {
-    ...signedHeaders(SECRET, method, target, raw),
-    "content-type": "application/json",
-    [PORTAL_IDENTITY_HEADER]: identity,
-  };
+  const { target, headers } = sign(person, method, `${path}${query}`, raw);
   const res = await realFetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   const text = await res.text();
   const json = (res.headers.get("content-type")?.includes("json") ? JSON.parse(text) : {}) as Json;

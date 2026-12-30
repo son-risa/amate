@@ -2,10 +2,7 @@ import "./support/auto-fake-sprites.ts";
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
-import { createServer as createHttpServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
+import { createServer as createHttpServer } from "node:http";
 import { seal } from "../plugins/chassis/src/sealed.ts";
 import { deriveKey } from "../plugins/portal/src/session.ts";
 import { createAgent } from "../src/agent/agent-run.ts";
@@ -24,20 +21,17 @@ import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
 import { settle, settlesTo } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "room-computer-source".repeat(3);
 const CAPABILITY_SECRET = "room-computer-agent".repeat(3);
 const IDENTITY_SECRET = "room-computer-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const SESSION_SECRET = "room-computer-cookie".repeat(3);
 const ORIGIN = "https://qm.example.com";
-
-const listen = async (server: Server) => {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-};
-const close = (server: Server) => new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
 
 const titleRequests: string[] = [];
 let titleReply = "定例の議題案";
@@ -159,9 +153,7 @@ async function send(method: string, target: string, headers: Record<string, stri
 
 function browser(person: string, method: string, path: string, body?: Json) {
   const raw = body && JSON.stringify(body);
-  const target = withSourceAuthNonce(`${path}?principalId=${person}`, SECRET);
-  const identity = mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity };
+  const { target, headers } = sign(person, method, `${path}?principalId=${person}`, raw);
   return send(method, target, headers, raw);
 }
 
@@ -409,8 +401,8 @@ test("PRM-1262: one tick of passive channel capture writes each room's facts int
   });
   const ingest = async (event: ReturnType<typeof message>) => {
     const raw = JSON.stringify({ surface: "slack", events: [event] });
-    const target = withSourceAuthNonce("/v1/surface-cache/ingest", SECRET);
-    const res = await send("POST", target, signedHeaders(SECRET, "POST", target, raw), raw);
+    const { target, headers } = sign(null, "POST", "/v1/surface-cache/ingest", raw);
+    const res = await send("POST", target, headers, raw);
     assert.equal(res.status, 200, JSON.stringify(res.json));
   };
   const passive = stopAtEnd(buildApp({ ...config, memoryCaptureQuietMs: 0 }, agent));

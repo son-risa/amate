@@ -2,9 +2,6 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
@@ -21,12 +18,15 @@ import {
 } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testDeployBackings } from "./support/test-database.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "shared-things-source".repeat(3);
 const CAPABILITY_SECRET = "shared-things-agent".repeat(3);
 const IDENTITY_SECRET = "shared-things-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const ORG = "org:default-org";
 const CHANNEL = scopeId("channel", "C9");
@@ -47,12 +47,11 @@ const server = createServer(built.app, {
 let base = "";
 
 before(async () => {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 async function agentTurn(person: string, scope: ScopeId = personalScope(person)) {
@@ -91,9 +90,7 @@ async function send(method: string, path: string, headers: Record<string, string
 function browser(person: string, method: string, path: string, body?: Json) {
   const raw = body && JSON.stringify(body);
   const query = body ? "" : `${path.includes("?") ? "&" : "?"}principalId=${person}`;
-  const target = withSourceAuthNonce(`${path}${query}`, SECRET);
-  const identity = mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity };
+  const { target, headers } = sign(person, method, `${path}${query}`, raw);
   return send(method, target, headers, raw);
 }
 

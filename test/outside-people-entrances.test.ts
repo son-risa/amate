@@ -4,50 +4,42 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { createServer as createHttpServer, type Server } from "node:http";
-import { createRequire } from "node:module";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PUBLIC } from "@microsoft/teams.api";
-import type { WebClientOptions } from "@slack/web-api";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { Agent } from "undici";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createInsecureTestServer, createServer } from "../src/api/server.ts";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
-import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { bindBootTenant } from "../src/tenants/boot.ts";
 import { withoutTenant } from "../src/tenants/context.ts";
 import { personalScope, scopeId } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
-import { fakeEntra } from "./support/fake-entra.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testDeployBackings } from "./support/test-database.ts";
-import { ownerUrl, TEST_TENANT, testTenant } from "./support/test-tenant.ts";
+import { TEST_TENANT, testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner, portalIdentityHeader } from "./support/browser-session.ts";
+import {
+  ANDO,
+  TEAMS,
+  TEAMS_SERVICE_URL,
+  connectOutsideVendors,
+  stubOutsideVendors,
+} from "./support/outside-vendors.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "outside-people-source".repeat(3);
 const IDENTITY_SECRET = "outside-people-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const MEMBER = "teammate-13@example.com";
 const ORG = scopeId("org", "default-org");
 const DAY_MS = 24 * 60 * 60 * 1000;
-const ANDO = { workspaceId: "ws_01jzn7e61x3a7v9h2r7t2m3q4p", apiKey: "ando_sk_test", senderKey: "ando-sender-key-1" };
-const TEAMS = {
-  tenantId: "0f2e7c64-5b1a-4d3e-9c8b-2a6f1e4d7b90",
-  appId: "3d9b1f27-8e4c-4a6b-b5d2-7c1e9f0a4b63",
-  appSecret: "bot-secret",
-};
-
 const listening: Server[] = [];
-async function listen(server: Server) {
+async function serve(server: Server) {
   listening.push(server);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return listen(server);
 }
 
 const asked: Array<{ path: string; email: string; authorization?: string; method?: string; recorded: boolean }> = [];
@@ -66,50 +58,14 @@ const idp = createHttpServer((req, res) => {
     res.end(JSON.stringify({ status: answer, url: "https://idp.example.test/register" }));
   });
 });
-const idpUrl = await listen(idp);
+const idpUrl = await serve(idp);
 
-const vendorKey = await generateKeyPair("RS256");
-const vendorKeys = { keys: [{ ...(await exportJWK(vendorKey.publicKey)), kid: "k1", alg: "RS256" }] };
-const vendors = new Map<string, () => Response>();
-vendors.set(new URL("keys", PUBLIC.openIdMetadataUrl).href, () => Response.json(vendorKeys));
-const entra = fakeEntra(() => ({ token: "bot-token" })).network;
+const vendors = await stubOutsideVendors();
 const mailed: Array<{ to: string[] }> = [];
-const network = globalThis.fetch;
-globalThis.fetch = async (input, init) => {
-  const url = new URL(input instanceof Request ? input.url : String(input));
-  if (url.hostname === "api.resend.com") {
-    mailed.push(JSON.parse(String(init!.body)));
-    return Response.json({ id: "message" });
-  }
-  if (url.hostname === "login.microsoftonline.com") {
-    const options = { headers: {}, body: String(init?.body ?? "") };
-    const answer =
-      init?.method === "POST"
-        ? await entra.sendPostRequestAsync(url.href, options)
-        : await entra.sendGetRequestAsync(url.href, options);
-    return Response.json(answer.body, { status: answer.status });
-  }
-  const vendor = vendors.get(`${url.origin}${url.pathname}`);
-  if (vendor) return vendor();
-  if (url.hostname !== "127.0.0.1" && !url.hostname.endsWith("sprites.dev") && !url.hostname.endsWith(".invalid"))
-    throw new Error(`unexpected outside request to ${url.origin}`);
-  return network(input, init);
-};
-let teamsRoster: Json[] = [];
-type Connector = Extract<WebClientOptions["adapter"], (...args: never) => unknown>;
-const connector: Connector = async (request) => {
-  const data = request.url?.toLowerCase().includes("members") ? { members: teamsRoster } : { id: "1700000000099" };
-  return { data, status: 200, statusText: "OK", headers: {}, config: request };
-};
-(createRequire(import.meta.url)("axios") as { defaults: { adapter: Connector } }).defaults.adapter = connector;
-const rerouted = new Map<string, string>();
-const loopback = new Agent();
-const dispatch = Agent.prototype.dispatch;
-Agent.prototype.dispatch = function (options, handler) {
-  const origin = rerouted.get(new URL(options.origin!).origin);
-  if (!origin) throw new Error(`unexpected outside request to ${options.origin}`);
-  return dispatch.call(loopback, { ...options, origin }, handler);
-};
+vendors.answers.set("https://api.resend.com/emails", (init) => {
+  mailed.push(JSON.parse(String(init!.body)));
+  return Response.json({ id: "message" });
+});
 
 const config = testConfig({
   signingSecret: SECRET,
@@ -123,11 +79,7 @@ const config = testConfig({
   idpInvite: { url: `${idpUrl}/oidc/invites`, clientId: "plain", clientSecret: "plain" },
 });
 config.awsDeploy = { ...config.awsDeploy, appsDomain: "apps.example.com", gateSecret: SECRET };
-const owner = createPgPool(ownerUrl(config.databaseUrl!).toString());
-await owner.q("UPDATE tenants SET settings = settings || $2 WHERE id = $1", [
-  TEST_TENANT,
-  { ando: ANDO, teams: TEAMS },
-]);
+const owner = await connectOutsideVendors(config.databaseUrl!);
 const built = stopAtEnd(buildApp(config));
 const server = createServer(built.app, {
   ...testCore(built),
@@ -141,18 +93,15 @@ const server = createServer(built.app, {
 let base = "";
 
 before(async () => {
-  base = await listen(server);
+  base = await serve(server);
   const people = [ADMIN, "owner-12", "owner-13", MEMBER].map((id) => testMember(id));
   await seedMembers(built.app, people);
 });
 
 after(async () => {
-  globalThis.fetch = network;
-  Agent.prototype.dispatch = dispatch;
+  vendors.restore();
   await owner.close();
-  await Promise.all(
-    listening.map((each) => new Promise<void>((resolve) => each.close(() => resolve()).closeAllConnections())),
-  );
+  await Promise.all(listening.map(close));
 });
 
 async function send(url: string, method: string, headers: Record<string, string>, raw?: string) {
@@ -164,13 +113,9 @@ async function send(url: string, method: string, headers: Record<string, string>
   return { status: res.status, json: (await res.json()) as Json };
 }
 
-const identity = (p: string, t?: string) =>
-  mintPortalIdentity({ p, ...(t ? { t } : {}), exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-
 function browser(person: string, method: string, path: string, body?: Json) {
   const raw = body && JSON.stringify(body);
-  const target = withSourceAuthNonce(body ? path : `${path}?principalId=${person}`, SECRET);
-  const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity(person) };
+  const { target, headers } = sign(person, method, body ? path : `${path}?principalId=${person}`, raw);
   return send(`${base}${target}`, method, headers, raw);
 }
 
@@ -345,7 +290,7 @@ test("PRM-1230: with no fixed tenant, the portal records the signed-in person's 
           }),
         ),
       );
-      const url = await listen(
+      const url = await serve(
         createInsecureTestServer(unfixed.app, {
           ...testCore(unfixed),
           portalIdentitySecret: IDENTITY_SECRET,
@@ -354,7 +299,7 @@ test("PRM-1230: with no fixed tenant, the portal records the signed-in person's 
         }),
       );
       const person = "founder@example.com";
-      const headers = { [PORTAL_IDENTITY_HEADER]: identity(person, tenant) };
+      const headers = portalIdentityHeader(IDENTITY_SECRET, person, { t: tenant });
       const canonical = () => send(`${url}/v1/principals/${encodeURIComponent(person)}/canonical`, "GET", headers);
       assert.equal((await canonical()).json.displayName, undefined);
       const body = JSON.stringify({ principalId: person, displayName: "  Named   Founder  " });
@@ -373,13 +318,7 @@ const guestsIn = (request: Json) =>
   Object.fromEntries((request.conversation.audience as Json[]).map((each) => [each.displayName, each.type]));
 
 test("PRM-1341: a signed activity from the bound Microsoft tenant reaches the agent, and a guest from another tenant is not a member", async () => {
-  const token = await new SignJWT({ serviceurl: "https://smba.trafficmanager.net/amer/" })
-    .setProtectedHeader({ alg: "RS256", kid: "k1" })
-    .setIssuer(PUBLIC.tokenIssuer)
-    .setAudience(TEAMS.appId)
-    .setIssuedAt()
-    .setExpirationTime("5m")
-    .sign(vendorKey.privateKey);
+  const token = await vendors.teamsToken();
   const teammate = (id: string, name: string, email: string, tenantId = TEAMS.tenantId) => ({
     id: `29:${id}`,
     name,
@@ -388,14 +327,14 @@ test("PRM-1341: a signed activity from the bound Microsoft tenant reaches the ag
     userRole: "user",
   });
   const deliver = async (conversation: string, visitorTenant: string) => {
-    teamsRoster = [
+    vendors.teams.roster = [
       teammate("ada", "Ada", "ada@example.com"),
       teammate("vic", "Vic", "vic@partner.test", visitorTenant),
     ];
     const answer = await delivery("/v1/surfaces/teams/activities", token, {
       type: "message",
       id: `17000000000${conversation.length}`,
-      serviceUrl: "https://smba.trafficmanager.net/amer/",
+      serviceUrl: TEAMS_SERVICE_URL,
       from: { id: "29:ada", name: "Ada" },
       recipient: { id: `28:${TEAMS.appId}`, name: "QM" },
       conversation: { id: `19:${conversation}@thread.v2`, conversationType: "groupChat", tenantId: TEAMS.tenantId },
@@ -455,9 +394,9 @@ test("PRM-1343: a delivery from a chat shared with another organization reaches 
       call: (name) => ({ content: [{ type: "text", text: JSON.stringify(tools[name]?.() ?? {}) }] }),
     },
   );
-  rerouted.set("https://mcp.ando.so", mcp.url);
+  vendors.rerouted.set("https://mcp.ando.so", mcp.url);
   const deliver = (message: string, conversation: string) => {
-    vendors.set(`https://api.ando.so/v1/conversation-messages/${message}`, () =>
+    vendors.answers.set(`https://api.ando.so/v1/conversation-messages/${message}`, () =>
       Response.json({
         data: {
           id: message,

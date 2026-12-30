@@ -2,9 +2,6 @@ import { fakeSprites } from "./support/auto-fake-sprites.ts";
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
@@ -12,12 +9,15 @@ import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { replyEvents, sse } from "./support/gateway-stream.ts";
 import { settle } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 type Step = (signal: AbortSignal) => Response | Promise<Response>;
 
 const SECRET = "approval-command-source".repeat(3);
 const IDENTITY_SECRET = "approval-command-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const CAPABILITY_SECRET = "approval-command-agent".repeat(3);
 const config = testConfig({ signingSecret: SECRET, capabilitySecret: CAPABILITY_SECRET });
 
@@ -92,20 +92,17 @@ async function serve(t: TestContext) {
     portalIdentitySecret: IDENTITY_SECRET,
     requireSignedPortalIdentity: true,
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const base = await listen(server);
   t.after(async () => {
     claiming = false;
-    await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+    await close(server);
   });
   built.runtime.start();
   await seedMembers(built.app, [testMember("U1")]);
 
   async function browser(method: string, path: string, body?: Json) {
     const raw = body && JSON.stringify({ principalId: "U1", ...body });
-    const target = withSourceAuthNonce(`${path}?principalId=U1&viewer=U1`, SECRET);
-    const identity = mintPortalIdentity({ p: "U1", exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-    const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity };
+    const { target, headers } = sign("U1", method, `${path}?principalId=U1&viewer=U1`, raw);
     const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
     const json = (await res.json()) as Json;
     assert.ok(res.status === 200 || res.status === 202, `${method} ${path}: ${res.status} ${JSON.stringify(json)}`);

@@ -2,10 +2,7 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
 import { createServer } from "../src/api/server.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../src/auth/portal-identity.ts";
 import { mintSignedPayload } from "../src/auth/signed-token.ts";
 import { orgId } from "../src/config.ts";
 import { createPgPool } from "../src/persistence/pg-pool.ts";
@@ -17,9 +14,12 @@ import { liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testMigratedDatabaseUrl } from "./support/test-database.ts";
 import { appUrl, ownerUrl } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner, portalIdentityHeader } from "./support/browser-session.ts";
 
 const SECRET = "sign-in-entrance-source-secret".repeat(2);
 const IDENTITY_SECRET = "sign-in-entrance-identity-secret".repeat(2);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const PORTAL = "https://portal.example.com";
 const alpha = randomUUID();
 const beta = randomUUID();
@@ -57,12 +57,11 @@ before(async () => {
        VALUES ($1, $2, $3, $3, $3, 'internal')`,
       [tenant, orgId(), email],
     );
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
   await owner.q(`DELETE FROM directory_members WHERE tenant_id IN ($1, $2)`, [alpha, beta]);
   await owner.close();
 });
@@ -70,15 +69,11 @@ after(async () => {
 async function call(path: string, { body, tenant, signed = true }: CallOptions = {}) {
   const method = body === undefined ? "GET" : "POST";
   const raw = body === undefined ? undefined : JSON.stringify(body);
-  const target = withSourceAuthNonce(path, SECRET);
-  const headers: Record<string, string> = signed
-    ? signedHeaders(SECRET, method, target, raw)
-    : { "content-type": "application/json" };
-  if (tenant)
-    headers[PORTAL_IDENTITY_HEADER] = await mintPortalIdentity(
-      { p: "reader@example.com", t: tenant, exp: Date.now() + 60_000 },
-      IDENTITY_SECRET,
-    );
+  const { target, headers: signature } = sign(null, method, path, raw);
+  const headers: Record<string, string> = {
+    ...(signed ? signature : { "content-type": "application/json" }),
+    ...(tenant ? portalIdentityHeader(IDENTITY_SECRET, "reader@example.com", { t: tenant }) : {}),
+  };
   const res = await fetch(`${base}${target}`, { method, headers, ...(raw === undefined ? {} : { body: raw }) });
   return { status: res.status, body: (await res.json()) as Record<string, unknown> };
 }

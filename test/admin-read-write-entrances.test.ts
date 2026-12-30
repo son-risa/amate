@@ -1,20 +1,20 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { personalScope } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "admin-read-write-source".repeat(3);
 const CAPABILITY_SECRET = "admin-read-write-agent".repeat(3);
 const IDENTITY_SECRET = "admin-read-write-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const ORG = "org:default-org";
 
@@ -34,19 +34,16 @@ let base = "";
 
 before(async () => {
   await seedMembers(built.app, [testMember(ADMIN)]);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 async function send(method: string, path: string, body?: unknown) {
   const raw = body === undefined ? undefined : JSON.stringify(body);
-  const target = withSourceAuthNonce(path, SECRET);
-  const identity = mintPortalIdentity({ p: ADMIN, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity };
+  const { target, headers } = sign(ADMIN, method, path, raw);
   return fetch(`${base}${target}`, { method, headers, ...(raw === undefined ? {} : { body: raw }) });
 }
 

@@ -2,14 +2,9 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
-import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import { createServer as createHttpServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
 import pg from "pg";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
+import { withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
 import { signedRequestHeaders } from "../plugins/chassis/src/source-auth-sign.ts";
 import type { AgentTurnInput } from "../src/agent/agent.ts";
 import { createAgentTools } from "../src/agent/agent-tools.ts";
@@ -24,64 +19,27 @@ import { settle } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testMigratedDatabaseUrl } from "./support/test-database.ts";
 import { ownerUrl, testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { putDockerOnPath } from "./support/docker-command.ts";
+import { portalIdentityHeader, portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "operations-source".repeat(3);
 const CAPABILITY_SECRET = "operations-agent".repeat(3);
 const IDENTITY_SECRET = "operations-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const SIGNING = "plain plain plain";
 const CORE = "http://core.test";
 const ADMIN = "admin-alice";
 
 const listening: Server[] = [];
-async function listen(server: Server, port = 0) {
-  await new Promise<void>((resolve, reject) => server.once("error", reject).listen(port, "127.0.0.1", resolve));
+async function serve(server: Server) {
   listening.push(server);
-  return (server.address() as AddressInfo).port;
+  return listen(server);
 }
-const close = (server: Server) => new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
 
-const containers = new Map<string, Server>();
-const portsTried: number[] = [];
-async function docker(args: string[]): Promise<{ code?: number; stdout?: string; stderr?: string }> {
-  const named = containers.get(args.at(-1)!);
-  if (args[0] === "inspect") return { stdout: `${!!named?.listening}\n` };
-  if (args[0] === "ps") return { stdout: `${args[args.indexOf("--filter") + 1]!.slice("name=".length)}\tnet\n` };
-  if (args[0] === "rm" && named?.listening) await close(named);
-  if (args[0] === "run") {
-    const port = Number(args[args.indexOf("-p") + 1]!.split(":").at(-2));
-    portsTried.push(port);
-    const container = createHttpServer((_req, res) => res.end("app data"));
-    try {
-      await listen(container, port);
-    } catch {
-      return { code: 125, stderr: "port is already allocated" };
-    }
-    containers.set(args[args.indexOf("--name") + 1]!, container);
-  }
-  return {};
-}
-const daemon = createHttpServer(async (req, res) => {
-  res.end(JSON.stringify(await docker(JSON.parse(Buffer.concat(await req.toArray()).toString()))));
-});
-process.env.TEST_DOCKER_DAEMON = `http://127.0.0.1:${await listen(daemon)}`;
-
-const bin = mkdtempSync(join(tmpdir(), "operations-docker-"));
-writeFileSync(
-  join(bin, "docker"),
-  `#!${process.execPath}
-fetch(process.env.TEST_DOCKER_DAEMON, { method: "POST", body: JSON.stringify(process.argv.slice(2)) })
-  .then((res) => res.json())
-  .then(({ code = 0, stdout = "", stderr = "" }) => {
-    process.stdout.write(stdout);
-    process.stderr.write(stderr);
-    process.exitCode = code;
-  });
-`,
-);
-chmodSync(join(bin, "docker"), 0o755);
-process.env.PATH = `${bin}${delimiter}${process.env.PATH}`;
+const docker = await putDockerOnPath(() => (_req, res) => res.end("app data"));
 
 let limited = false;
 let broken = false;
@@ -128,7 +86,7 @@ const slack = createHttpServer((req, res) => {
     res.end(JSON.stringify(failed ? { ok: false, error: "internal_error" } : { ok: true, ...answers[method] }));
   });
 });
-const slackUrl = `http://127.0.0.1:${await listen(slack)}`;
+const slackUrl = await serve(slack);
 
 const config = testConfig({
   signingSecret: SECRET,
@@ -172,22 +130,20 @@ let base = "";
 
 before(async () => {
   built.runtime.start();
-  base = `http://127.0.0.1:${await listen(server)}`;
+  base = await serve(server);
   globalThis.fetch = (input, init) => realFetch(String(input).replace(CORE, base), init);
 });
 
 after(async () => {
   globalThis.fetch = realFetch;
   await Promise.all(listening.map(close));
+  await docker.close();
 });
-
-const identity = (person: string) => mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
 
 async function browser(person: string, method: string, path: string, body?: Json, core = base) {
   const raw = body && JSON.stringify(body);
   const query = `${path.includes("?") ? "&" : "?"}principalId=${person}`;
-  const target = withSourceAuthNonce(`${path}${query}`, SECRET);
-  const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity(person) };
+  const { target, headers } = sign(person, method, `${path}${query}`, raw);
   const res = await fetch(`${core}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   return { status: res.status, json: (await res.json()) as Json };
 }
@@ -195,7 +151,9 @@ async function browser(person: string, method: string, path: string, body?: Json
 async function open(person: string, name: string) {
   const path = withSourceAuthNonce(`/d/${name}/`, SECRET);
   const headers = signedRequestHeaders(SECRET, "GET", path, person, { "x-as-principal": person });
-  const res = await fetch(`${base}${path}`, { headers: { ...headers, [PORTAL_IDENTITY_HEADER]: identity(person) } });
+  const res = await fetch(`${base}${path}`, {
+    headers: { ...headers, ...portalIdentityHeader(IDENTITY_SECRET, person) },
+  });
   return res.text();
 }
 
@@ -238,14 +196,15 @@ test("PRM-16: a stopped app container is started again, and a taken host port is
   });
   const portOf = async () => (await built.app.getApp(id))!.endpoint!.port;
   const first = await portOf();
-  await Promise.all([...containers.values()].map(close));
+  await docker.stopApps();
   const squatter = createHttpServer((_req, res) => res.end("another container"));
+  listening.push(squatter);
   await listen(squatter, first).catch((error) => assert.equal(error.code, "EADDRINUSE"));
-  portsTried.length = 0;
+  docker.portsTried.length = 0;
   assert.equal(await open("o16", "site-16"), "app data");
   const second = await portOf();
-  assert.equal(portsTried[0], first);
-  assert.equal(portsTried.at(-1), second);
+  assert.equal(docker.portsTried[0], first);
+  assert.equal(docker.portsTried.at(-1), second);
   assert.notEqual(second, first);
 });
 
@@ -253,7 +212,7 @@ test("PRM-66: with a signing key, a rewritten published skill is withheld from t
   const own = testMigratedDatabaseUrl();
   const keyless = stopAtEnd(buildApp({ ...config, skillSigningSecret: undefined, databaseUrl: own }, { agent }));
   keyless.runtime.start();
-  const keylessBase = `http://127.0.0.1:${await listen(createServer(keyless.app, { ...testCore(keyless), ...signed }))}`;
+  const keylessBase = await serve(createServer(keyless.app, { ...testCore(keyless), ...signed }));
   const publish = async (core: typeof built, name: string) => {
     const manifest = { name, description: `about ${name}`, requiredCapabilities: [], body: `# ${name} as signed` };
     const { id } = await core.skills.create({ scopeId: personalScope("u66"), createdBy: "u66", manifest });
@@ -319,7 +278,7 @@ test("PRM-469: a Slack history rate limit in a person's turn tells that person, 
   t.mock.method(performance, "now", () => now() + skew);
   const signing = "plain plain plain";
   const spare = createHttpServer();
-  const port = await listen(spare);
+  const port = Number(new URL(await listen(spare)).port);
   await close(spare);
   const start = (webUiPublicUrl: string) =>
     startSlackPlugin(

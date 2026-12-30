@@ -1,11 +1,9 @@
 import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { storeMembers, testMember } from "./support/directory-fixtures.ts";
 import "./support/auto-fake-sprites.ts";
-
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { createServer as createHttpServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
@@ -28,6 +26,7 @@ import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
 import { fireSettled, settle, settlesTo, unrefused } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ownerUrl, TEST_TENANT } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
 
 const SECRET = "guest-entrance-chat-secret".repeat(2);
 const APP_KEY = "plain-words-plain-words";
@@ -50,14 +49,6 @@ const chatScope = (room: Room): ScopeId => {
   return scopeId("group", room === "internal" ? container(room) : `guests:${container(room)}`);
 };
 let sequence = 1000;
-
-async function listen(server: ReturnType<typeof createHttpServer>) {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-}
-
-const closed = (server: ReturnType<typeof createHttpServer>) =>
-  new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
 
 function fakeDocker(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "fake-docker-"));
@@ -152,8 +143,8 @@ async function server(t: TestContext, { on = true } = {}) {
   t.after(async () => {
     for (const name of held) mockHeldTurns.release(name);
     await built.runtime.stop();
-    await closed(api);
-    await closed(chat);
+    await close(api);
+    await close(chat);
   });
 
   async function post(payload: unknown, at = Math.floor(Date.now() / 1000)) {

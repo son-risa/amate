@@ -1,21 +1,24 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, beforeEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
-import type { AddressInfo } from "node:net";
-import type { Server } from "node:http";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { VOICE_PROMPTS } from "../plugins/chassis/src/voice-prompts.ts";
 import { createServer } from "../src/api/server.ts";
 import { LIVE_VOICES } from "../src/voice/voice.ts";
-import { browserImpersonationCookie, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
+import {
+  portalSigner,
+  browserImpersonationCookie,
+  browserSessionCookie,
+  browserSessionDeps,
+} from "./support/browser-session.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
+import { listen, close } from "./support/http-server.ts";
 
 const SECRET = "voice-entrance-source".repeat(3);
 const CAPABILITY_SECRET = "voice-entrance-agent".repeat(3);
 const IDENTITY_SECRET = "voice-entrance-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const OPENAI_KEY = "voice-entrance-openai".repeat(3);
 const ORIGIN = browserSessionDeps.portalUrl;
 const OFFER = JSON.stringify({ sdp: "v=0\r\no=offer" });
@@ -60,11 +63,6 @@ mock.method(globalThis, "fetch", async (input: Parameters<typeof fetch>[0], init
   });
 });
 
-async function listen(server: Server) {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-}
-
 before(async () => {
   await seedMembers(
     built.app,
@@ -80,8 +78,7 @@ beforeEach(() => {
 });
 
 after(async () => {
-  for (const server of [keyed, keyless])
-    await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  for (const server of [keyed, keyless]) await close(server);
   mock.restoreAll();
 });
 
@@ -103,16 +100,10 @@ async function call(method: string, path: string, caller: Caller, body?: string)
 }
 
 async function signedOffer(person?: string) {
-  const target = withSourceAuthNonce("/v1/web/voice/sessions", SECRET);
+  const { target, headers } = sign(person ?? null, "POST", "/v1/web/voice/sessions", OFFER);
   const res = await fetch(`${keyedBase}${target}`, {
     method: "POST",
-    headers: {
-      ...signedHeaders(SECRET, "POST", target, OFFER),
-      "content-type": "application/json",
-      ...(person
-        ? { [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET) }
-        : {}),
-    },
+    headers: { ...headers, "content-type": "application/json" },
     body: OFFER,
   });
   return res.status;

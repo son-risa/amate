@@ -2,10 +2,7 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { createServer as createHttpServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
+import { createServer as createHttpServer } from "node:http";
 import type { AgentTurnInput } from "../src/agent/agent.ts";
 import { createAgentTools } from "../src/agent/agent-tools.ts";
 import { reconstructMessagesFromHistory } from "../src/agent/replay.ts";
@@ -23,12 +20,15 @@ import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
 import { fireSettled, settle, unrefused } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ownerUrl, TEST_TENANT, testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "chat-todo-source".repeat(3);
 const CAPABILITY_SECRET = "chat-todo-agent".repeat(3);
 const IDENTITY_SECRET = "chat-todo-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ISSUER = "https://idp.example.test";
 const ADA = { id: "5", email: "ada@example.com", name: "Ada Lovelace" };
 const GRACE = { id: "6", email: "grace@example.com", name: "Grace Hopper" };
@@ -37,12 +37,6 @@ const BOT = { id: "9", name: "QM", bot: true };
 
 let listedTodos: string[] = [];
 const todo = (id: string) => ({ id, title: `Send the ${id}`, prompt: `Send the ${id}.`, icon: "📌", source: "mail" });
-
-const listen = async (target: Server) => {
-  await new Promise<void>((resolve) => target.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(target.address() as AddressInfo).port}`;
-};
-const close = (target: Server) => new Promise<void>((resolve) => target.close(() => resolve()).closeAllConnections());
 
 function serve(overrides: Partial<Config>) {
   const config = testConfig({
@@ -113,9 +107,7 @@ after(async () => {
 async function browser(person: string, method: string, path: string, body?: Json, at = base) {
   const raw = body && JSON.stringify({ principalId: person, ...body });
   const query = `${path.includes("?") ? "&" : "?"}principalId=${person}&viewer=${person}`;
-  const target = withSourceAuthNonce(`${path}${query}`, SECRET);
-  const identity = mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity };
+  const { target, headers } = sign(person, method, `${path}${query}`, raw);
   const res = await fetch(`${at}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   return { status: res.status, json: (await res.json()) as Json };
 }

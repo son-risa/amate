@@ -1,25 +1,23 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import type { AddressInfo } from "node:net";
-import type { Server } from "node:http";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { orgId } from "../src/config.ts";
 import { createMcpServerStore, type McpServer } from "../src/mcp/mcp-server-store.ts";
 import { personalScope, scopeId } from "../src/types.ts";
-import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
+import { portalSigner, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testMap } from "./support/test-database.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
 
 const SECRET = "share-pin-entrance-source".repeat(2);
 const CAPABILITY_SECRET = "share-pin-entrance-agent".repeat(2);
 const IDENTITY_SECRET = "share-pin-entrance-person".repeat(2);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 
 const config = testConfig({
   signingSecret: SECRET,
@@ -42,11 +40,6 @@ const lax = createServer(built.app, deps);
 let strictBase = "";
 let laxBase = "";
 
-async function listen(server: Server) {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-}
-
 before(async () => {
   await seedMembers(
     built.app,
@@ -68,24 +61,19 @@ before(async () => {
 });
 
 after(async () => {
-  for (const server of [strict, lax])
-    await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  for (const server of [strict, lax]) await close(server);
 });
 
 type Caller = { cookie?: string; identity?: string; admin?: string; capability?: string; lax?: boolean };
 
 async function call(method: string, path: string, caller: Caller = {}, body?: unknown) {
   const raw = body === undefined ? undefined : JSON.stringify(body);
-  const target = caller.cookie || caller.capability ? path : withSourceAuthNonce(path, SECRET);
+  const signed = sign(caller.identity ?? null, method, path, raw);
+  const target = caller.cookie || caller.capability ? path : signed.target;
   let headers: Record<string, string>;
   if (caller.cookie) headers = { cookie: browserSessionCookie(caller.cookie), origin: browserSessionDeps.portalUrl };
   else if (caller.capability) headers = { "x-agent-capability": caller.capability };
-  else headers = signedHeaders(SECRET, method, target, raw);
-  if (caller.identity)
-    headers[PORTAL_IDENTITY_HEADER] = mintPortalIdentity(
-      { p: caller.identity, exp: Date.now() + 60_000 },
-      IDENTITY_SECRET,
-    );
+  else headers = signed.headers;
   if (caller.admin) headers["x-admin-actor"] = caller.admin;
   if (raw !== undefined) headers["content-type"] = "application/json";
   const res = await fetch(`${caller.lax ? laxBase : strictBase}${target}`, {

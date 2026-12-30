@@ -6,9 +6,7 @@ import { subscribe } from "node:diagnostics_channel";
 import dns from "node:dns";
 import type { Server } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
+import { withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
 import { signedRequestHeaders } from "../plugins/chassis/src/source-auth-sign.ts";
 import { createServer } from "../src/api/server.ts";
 import { createDeployStore } from "../src/deploy/deploy-store.ts";
@@ -18,12 +16,15 @@ import { channelPair, seedChannels, seedMembers, testMember } from "./support/di
 import { testConfig } from "./support/test-config.ts";
 import { testDeployBackings } from "./support/test-database.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalIdentityHeader, portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "named-person-source".repeat(3);
 const CAPABILITY_SECRET = "named-person-agent".repeat(3);
 const IDENTITY_SECRET = "named-person-identity".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const TENANT_ID = "90e4b7f7-f6af-4a2a-b8d3-942714b0d6f2";
 const DIRECTORY = `https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0`;
@@ -77,8 +78,7 @@ async function serve(apps: Partial<typeof gate>) {
     ...apps,
   });
   listening.push(server);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return listen(server);
 }
 
 let base = "";
@@ -88,20 +88,12 @@ before(async () => {
 
 after(async () => {
   globalThis.fetch = network;
-  await Promise.all(
-    listening.map((each) => new Promise<void>((resolve) => each.close(() => resolve()).closeAllConnections())),
-  );
+  await Promise.all(listening.map(close));
 });
-
-const identity = (person: string) => mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
 
 async function send(person: string | null, method: string, path: string, body?: Json, at = base) {
   const raw = body && JSON.stringify(body);
-  const target = withSourceAuthNonce(path, SECRET);
-  const headers = {
-    ...signedHeaders(SECRET, method, target, raw),
-    ...(person ? { [PORTAL_IDENTITY_HEADER]: identity(person) } : {}),
-  };
+  const { target, headers } = sign(person, method, path, raw);
   const res = await fetch(`${at}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   return { status: res.status, json: (await res.json()) as Json };
 }
@@ -137,7 +129,7 @@ test("PRM-14: an app's own address, as appUrl and as the browser redirect, is of
     const path = withSourceAuthNonce(`/d/${name}/`, SECRET);
     const headers = {
       ...signedRequestHeaders(SECRET, "GET", path, "maker", { "x-as-principal": "maker" }),
-      [PORTAL_IDENTITY_HEADER]: identity("maker"),
+      ...portalIdentityHeader(IDENTITY_SECRET, "maker"),
       "sec-fetch-dest": "document",
     };
     const opened = await fetch(`${at}${path}`, { headers, redirect: "manual" });

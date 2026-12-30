@@ -1,6 +1,6 @@
 import { seal } from "../../plugins/chassis/src/sealed.ts";
 import { deriveKey } from "../../plugins/portal/src/session.ts";
-import { signedHeaders } from "../../plugins/chassis/src/core-client.ts";
+import { signedHeaders, withSourceAuthNonce } from "../../plugins/chassis/src/core-client.ts";
 import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../../plugins/chassis/src/portal-identity.ts";
 
 const SECRET = "test-browser-session-secret-0123456789abcdef";
@@ -22,6 +22,23 @@ export function browserImpersonationCookie(actor: string, target: string): strin
   return `portal_impersonate=${encodeURIComponent(seal(claims, deriveKey(SECRET, "portal.impersonate.v1")))}`;
 }
 
+type IdentityClaims = { imp?: string; t?: string };
+
+export function portalIdentityHeader(secret: string, person: string, claims: IdentityClaims = {}) {
+  return { [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, ...claims, exp: Date.now() + 60_000 }, secret) };
+}
+
+export function portalSigner(signingSecret: string, portalIdentitySecret: string) {
+  return (person: string | null, method: string, path: string, body?: string, claims?: IdentityClaims) => {
+    const target = withSourceAuthNonce(path, signingSecret);
+    const headers: Record<string, string> = {
+      ...signedHeaders(signingSecret, method, target, body),
+      ...(person ? portalIdentityHeader(portalIdentitySecret, person, claims) : {}),
+    };
+    return { target, headers };
+  };
+}
+
 export function signedPortalHeaders(
   secret: string,
   pathWithQuery: string,
@@ -30,13 +47,6 @@ export function signedPortalHeaders(
 ): Record<string, string> {
   return {
     ...signedHeaders(secret, "GET", pathWithQuery),
-    ...(principalId
-      ? {
-          [PORTAL_IDENTITY_HEADER]: mintPortalIdentity(
-            { p: principalId, ...(imp ? { imp } : {}), exp: Date.now() + 60_000 },
-            secret,
-          ),
-        }
-      : {}),
+    ...(principalId ? portalIdentityHeader(secret, principalId, imp ? { imp } : {}) : {}),
   };
 }

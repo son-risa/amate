@@ -2,26 +2,24 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import pg from "pg";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { isOverheard } from "../src/sessions/items.ts";
 import { personalScope } from "../src/types.ts";
-import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
+import { portalSigner, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { buildApp, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { createMockAgent } from "./support/mock-agent.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "meeting-entrance-source".repeat(3);
 const CAPABILITY_SECRET = "meeting-entrance-agent".repeat(3);
 const IDENTITY_SECRET = "meeting-entrance-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const STARTED_AT = Date.UTC(2026, 10, 23, 18, 2);
 const ENDED_AT = Date.UTC(2026, 10, 23, 18, 47);
 const TIMEZONE = "America/Los_Angeles";
@@ -60,11 +58,6 @@ const keyed = serve("meeting-entrance-openai");
 const keyless = serve();
 let base = "";
 let keylessBase = "";
-
-async function listen(server: Server) {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-}
 
 const realFetch = globalThis.fetch;
 const outsideServices: typeof fetch = async (url, init) => {
@@ -109,8 +102,7 @@ before(async () => {
 
 after(async () => {
   globalThis.fetch = realFetch;
-  for (const server of [keyed, keyless])
-    await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  for (const server of [keyed, keyless]) await close(server);
 });
 
 const enableRecorder = (person: string) =>
@@ -128,14 +120,12 @@ async function call(person: string, method: string, path: string, sent: Sent = {
   let raw: string | undefined;
   if (sent.body !== undefined) raw = JSON.stringify(sent.body);
   if (sent.audio) raw = "audio";
-  const target = sent.browser ? path.replace("/v1/web/", "/api/") : withSourceAuthNonce(path, SECRET);
-  const identity = { p: person, ...(sent.imp ? { imp: sent.imp } : {}), exp: Date.now() + 60_000 };
-  const caller: Record<string, string> = sent.browser
-    ? { cookie: browserSessionCookie(person), origin: browserSessionDeps.portalUrl }
-    : {
-        ...signedHeaders(SECRET, method, target, raw),
-        [PORTAL_IDENTITY_HEADER]: mintPortalIdentity(identity, IDENTITY_SECRET),
-      };
+  const { target, headers: caller } = sent.browser
+    ? {
+        target: path.replace("/v1/web/", "/api/"),
+        headers: { cookie: browserSessionCookie(person), origin: browserSessionDeps.portalUrl },
+      }
+    : sign(person, method, path, raw, sent.imp ? { imp: sent.imp } : {});
   const res = await fetch(`${sent.server ?? base}${target}`, {
     method,
     headers: {

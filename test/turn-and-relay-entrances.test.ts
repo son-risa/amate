@@ -2,84 +2,39 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { createRequire } from "node:module";
-import type { AddressInfo } from "node:net";
 import type { App as BoltApp } from "@slack/bolt";
-import { PUBLIC } from "@microsoft/teams.api";
-import type { WebClientOptions } from "@slack/web-api";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { Agent } from "undici";
 import { createServer } from "../src/api/server.ts";
-import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { createManagedSlack } from "../src/surfaces/slack-managed.ts";
 import { inTenant } from "../src/tenants/claim.ts";
 import { personalScope } from "../src/types.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
-import { fakeEntra } from "./support/fake-entra.ts";
 import { startMcpTestServer } from "./support/mcp-test-server.ts";
 import { testConfig } from "./support/test-config.ts";
-import { ownerUrl, TEST_TENANT } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import {
+  ANDO,
+  TEAMS,
+  TEAMS_SERVICE_URL,
+  connectOutsideVendors,
+  stubOutsideVendors,
+} from "./support/outside-vendors.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "turn-relay-entrances-source".repeat(2);
 const RELAY_TOKEN = "turn-relay-entrances-relay".repeat(2);
 const BRIDGE_TOKEN = "turn-relay-entrances-bridge".repeat(2);
-const ANDO = { workspaceId: "ws_01jzn7e61x3a7v9h2r7t2m3q4p", apiKey: "ando_sk_test", senderKey: "ando-sender-key-1" };
-const TEAMS = {
-  tenantId: "0f2e7c64-5b1a-4d3e-9c8b-2a6f1e4d7b90",
-  appId: "3d9b1f27-8e4c-4a6b-b5d2-7c1e9f0a4b63",
-  appSecret: "bot-secret",
-};
-const SERVICE_URL = "https://smba.trafficmanager.net/amer/";
 const OTHER_ID = "1b4e28ba-2fa1-11d2-883f-0016d3cca427";
 
-const vendorKey = await generateKeyPair("RS256");
-const vendorKeys = { keys: [{ ...(await exportJWK(vendorKey.publicKey)), kid: "k1", alg: "RS256" }] };
-const vendors = new Map<string, () => Response>();
-vendors.set(new URL("keys", PUBLIC.openIdMetadataUrl).href, () => Response.json(vendorKeys));
-const entra = fakeEntra(() => ({ token: "bot-token" })).network;
-const network = globalThis.fetch;
-globalThis.fetch = async (input, init) => {
-  const url = new URL(input instanceof Request ? input.url : String(input));
-  if (url.hostname === "login.microsoftonline.com") {
-    const options = { headers: {}, body: String(init?.body ?? "") };
-    const answer =
-      init?.method === "POST"
-        ? await entra.sendPostRequestAsync(url.href, options)
-        : await entra.sendGetRequestAsync(url.href, options);
-    return Response.json(answer.body, { status: answer.status });
-  }
-  const vendor = vendors.get(`${url.origin}${url.pathname}`);
-  if (vendor) return vendor();
-  if (url.hostname !== "127.0.0.1" && !url.hostname.endsWith("sprites.dev") && !url.hostname.endsWith(".invalid"))
-    throw new Error(`unexpected outside request to ${url.origin}${url.pathname}`);
-  return network(input, init);
-};
-type Connector = Extract<WebClientOptions["adapter"], (...args: never) => unknown>;
-const connector: Connector = async (config) => {
-  const ada = { id: "29:ada", name: "Ada", email: "ada@example.com", tenantId: TEAMS.tenantId, userRole: "user" };
-  const data = config.url?.toLowerCase().includes("members") ? { members: [ada] } : { id: "1700000000099" };
-  return { data, status: 200, statusText: "OK", headers: {}, config };
-};
-(createRequire(import.meta.url)("axios") as { defaults: { adapter: Connector } }).defaults.adapter = connector;
-const rerouted = new Map<string, string>();
-const loopback = new Agent();
-const dispatch = Agent.prototype.dispatch;
-Agent.prototype.dispatch = function (options, handler) {
-  const origin = rerouted.get(new URL(options.origin!).origin);
-  if (!origin) throw new Error(`unexpected outside request to ${options.origin}`);
-  return dispatch.call(loopback, { ...options, origin }, handler);
-};
+const vendors = await stubOutsideVendors();
+vendors.teams.roster = [
+  { id: "29:ada", name: "Ada", email: "ada@example.com", tenantId: TEAMS.tenantId, userRole: "user" },
+];
 
 const config = testConfig({ signingSecret: SECRET, publicUrl: "https://qm.test", emailAuthDomain: "example.com" });
-const owner = createPgPool(ownerUrl(config.databaseUrl!).toString());
-await owner.q("UPDATE tenants SET settings = settings || $2 WHERE id = $1", [
-  TEST_TENANT,
-  { ando: ANDO, teams: TEAMS },
-]);
+const owner = await connectOutsideVendors(config.databaseUrl!);
 const built = stopAtEnd(buildApp(config));
 const managedSlack = createManagedSlack({
   serviceUrl: "https://bridge.example",
@@ -100,12 +55,11 @@ let base = "";
 
 before(async () => {
   await seedMembers(built.app, [testMember("alice", "alice")]);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 async function send(path: string, headers: Record<string, string>, body: Json, method = "POST") {
@@ -240,17 +194,11 @@ test("PRM-1157: a relayed Slack uninstall removes only an installation older tha
 
 test("PRM-1340: a Teams activity for another bot or an unbound Microsoft tenant never reaches the agent", async () => {
   const deliver = async (audience = TEAMS.appId, tenantId = TEAMS.tenantId) => {
-    const token = await new SignJWT({ serviceurl: SERVICE_URL })
-      .setProtectedHeader({ alg: "RS256", kid: "k1" })
-      .setIssuer(PUBLIC.tokenIssuer)
-      .setAudience(audience)
-      .setIssuedAt()
-      .setExpirationTime("5m")
-      .sign(vendorKey.privateKey);
+    const token = await vendors.teamsToken(audience);
     return send("/v1/surfaces/teams/activities", bearer(token), {
       type: "message",
       id: "1700000000002",
-      serviceUrl: SERVICE_URL,
+      serviceUrl: TEAMS_SERVICE_URL,
       from: { id: "29:ada", name: "Ada" },
       recipient: { id: `28:${TEAMS.appId}`, name: "QM" },
       conversation: { id: "a:personal-ada", conversationType: "personal", tenantId },
@@ -294,8 +242,8 @@ test("PRM-1342: an Ando delivery with another key or for an unbound workspace ne
       call: (name) => ({ content: [{ type: "text", text: JSON.stringify(tools[name] ?? {}) }] }),
     },
   );
-  rerouted.set("https://mcp.ando.so", mcp.url);
-  vendors.set("https://api.ando.so/v1/conversation-messages/msg_1", () =>
+  vendors.rerouted.set("https://mcp.ando.so", mcp.url);
+  vendors.answers.set("https://api.ando.so/v1/conversation-messages/msg_1", () =>
     Response.json({
       data: {
         id: "msg_1",

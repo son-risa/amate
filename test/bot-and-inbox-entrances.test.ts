@@ -1,10 +1,7 @@
 import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { createServer as createHttpServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { ensureInboxLoops } from "../src/loops/inbox-loop.ts";
@@ -15,12 +12,15 @@ import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "bot-inbox-entrance-source".repeat(2);
 const CAPABILITY_SECRET = "bot-inbox-entrance-agent".repeat(2);
 const IDENTITY_SECRET = "bot-inbox-entrance-person".repeat(2);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ALICE = "U_ALICE";
 const EVE = "U_EVE";
 
@@ -53,12 +53,6 @@ const provider = createHttpServer((req, res) => {
     res.end(events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(""));
   });
 });
-
-const listen = async (server: Server) => {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-};
-const close = (server: Server) => new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
 
 const config = testConfig({
   signingSecret: SECRET,
@@ -114,11 +108,7 @@ async function request(person: string, method: string, path: string, body?: Json
   } else {
     raw = body && JSON.stringify({ principalId: person, ...body });
     const query = body ? "" : `${path.includes("?") ? "&" : "?"}principalId=${person}`;
-    target = withSourceAuthNonce(`${path}${query}`, SECRET);
-    headers = {
-      ...signedHeaders(SECRET, method, target, raw),
-      [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
-    };
+    ({ target, headers } = sign(person, method, `${path}${query}`, raw));
   }
   const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   return { status: res.status, json: (await res.json()) as Json };

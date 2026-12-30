@@ -3,13 +3,10 @@ import { after, before, mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
-import { createServer as createHttpServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { createServer as createHttpServer } from "node:http";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { ApnsClient, type Notification } from "apns2";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { WEB_ACTIVE_QUIET_MS } from "../src/notifications/apns.ts";
@@ -33,12 +30,15 @@ import { settle, settlesTo } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ownerUrl, TEST_TENANT } from "./support/test-tenant.ts";
 import type { AgentTurnInput } from "../src/agent/agent.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "person-feature-source".repeat(3);
 const CAPABILITY_SECRET = "person-feature-agent".repeat(3);
 const IDENTITY_SECRET = "person-feature-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const ORG = "org:default-org";
 
@@ -111,12 +111,6 @@ const channels: ReturnType<typeof privateRoom>[] = [];
 const groups: ReturnType<typeof groupPair>[] = [];
 const rosters: ReturnType<typeof channelPair>[] = [];
 
-const listen = async (target: Server) => {
-  await new Promise<void>((resolve) => target.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(target.address() as AddressInfo).port}`;
-};
-const close = (target: Server) => new Promise<void>((resolve) => target.close(() => resolve()).closeAllConnections());
-
 before(async () => {
   const realSetInterval = globalThis.setInterval;
   globalThis.setInterval = ((run: () => void, ms?: number) => {
@@ -137,9 +131,7 @@ after(async () => {
 async function browser(person: string, method: string, path: string, body?: Json) {
   const raw = body && JSON.stringify({ principalId: person, ...body });
   const query = `${path.includes("?") ? "&" : "?"}principalId=${person}`;
-  const target = withSourceAuthNonce(`${path}${query}`, SECRET);
-  const identity = mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity };
+  const { target, headers } = sign(person, method, `${path}${query}`, raw);
   const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   const text = await res.text();
   const json = res.headers.get("content-type")?.includes("json") ? (JSON.parse(text) as Json) : {};

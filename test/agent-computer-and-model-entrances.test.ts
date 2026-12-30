@@ -3,9 +3,6 @@ import { fakeSprites } from "./support/auto-fake-sprites.ts";
 import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import type { ToolContext } from "../src/tools/primitives.ts";
 import type { SandboxResource } from "../src/sandbox/sandbox-resources.ts";
@@ -15,9 +12,12 @@ import { channelPair, privateRoom, seedChannels, seedMembers, testMember } from 
 import { createMockAgent, mockHeldTurns } from "./support/mock-agent.ts";
 import { fireSettled, settle, unrefused } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 const SECRET = "computer-entrance-source".repeat(3);
 const IDENTITY_SECRET = "computer-entrance-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const CAPABILITY_SECRET = "computer-entrance-agent".repeat(3);
 const ADA = "U-ada";
 const GRACE = "U-grace";
@@ -49,8 +49,7 @@ let base = "";
 
 before(async () => {
   built.runtime.start();
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
   await seedMembers(built.app, [testMember(ADA), testMember(GRACE)]);
   await roster(ADA, GRACE);
 });
@@ -61,7 +60,7 @@ afterEach(() => {
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 async function heldTurn(name: string) {
@@ -72,17 +71,8 @@ async function heldTurn(name: string) {
 
 async function browser(person: string, path: string, payload: Record<string, unknown>) {
   const body = JSON.stringify(payload);
-  const target = withSourceAuthNonce(path, SECRET);
-  const identity = mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  return fetch(`${base}${target}`, {
-    method: "POST",
-    headers: {
-      ...signedHeaders(SECRET, "POST", target, body),
-      "content-type": "application/json",
-      [PORTAL_IDENTITY_HEADER]: identity,
-    },
-    body,
-  });
+  const { target, headers } = sign(person, "POST", path, body);
+  return fetch(`${base}${target}`, { method: "POST", headers, body });
 }
 
 async function ask(person: string, extra: Record<string, unknown> = {}) {

@@ -2,9 +2,6 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { AddressInfo } from "node:net";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import type { Loop } from "../src/loops/types.ts";
@@ -14,12 +11,15 @@ import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { sendApproved, signOffs, type ApiAction } from "./support/signed-off-action.ts";
 import { testConfig } from "./support/test-config.ts";
+import { listen, close } from "./support/http-server.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "loop-entrance-source".repeat(3);
 const CAPABILITY_SECRET = "loop-entrance-agent".repeat(3);
 const IDENTITY_SECRET = "loop-entrance-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const SHIP_ACTIONS = ["open_pr", "send_email"];
 
 const built = buildApp(testConfig({ signingSecret: SECRET, capabilitySecret: CAPABILITY_SECRET }));
@@ -45,12 +45,11 @@ before(async () => {
   );
   for (const person of ["josh", "mallory"])
     await built.featureFlags.setEnabled("inbox_loops", personalScope(person), true, "josh");
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections());
+  await close(server);
 });
 
 const tokenFor = (person: string, personAuthority = true) =>
@@ -81,11 +80,7 @@ async function agent(person: string, method: string, path: string, body?: Json, 
 
 function source(person: string, method: string, path: string, body?: Json) {
   const raw = body && JSON.stringify(body);
-  const target = withSourceAuthNonce(`${path}?principalId=${person}`, SECRET);
-  const headers = {
-    ...signedHeaders(SECRET, method, target, raw),
-    [PORTAL_IDENTITY_HEADER]: mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET),
-  };
+  const { target, headers } = sign(person, method, `${path}?principalId=${person}`, raw);
   return send(target, method, headers, raw);
 }
 

@@ -2,14 +2,9 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
-import { createServer as createHttpServer, request as httpRequest, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { createServer as createHttpServer, request as httpRequest } from "node:http";
 import { signedRequestHeaders } from "../plugins/chassis/src/source-auth-sign.ts";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
+import { withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import type { ToolContext } from "../src/tools/primitives.ts";
@@ -27,65 +22,25 @@ import {
 import { mockHeldTurns } from "./support/mock-agent.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { putDockerOnPath } from "./support/docker-command.ts";
+import { settle } from "./support/settle.ts";
+import { portalSigner, portalIdentityHeader } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "app-access-source".repeat(3);
 const CAPABILITY_SECRET = "app-access-agent".repeat(3);
 const IDENTITY_SECRET = "app-access-person".repeat(3);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const ORG = scopeId("org", "default-org");
 const WEB = "https://web.example.test";
 const REGISTER = "https://idp.example.test/register?t=plain";
 
-const listening: Server[] = [];
-const closed = (server?: Server) =>
-  new Promise<void>((resolve) => (server ? server.close(() => resolve()).closeAllConnections() : resolve()));
-async function listen(server: Server, port = 0) {
-  await new Promise<void>((resolve, reject) => server.once("error", reject).listen(port, "127.0.0.1", resolve));
-  listening.push(server);
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-}
-
-const containers = new Map<string, Server>();
-async function docker(args: string[]): Promise<{ code?: number; stdout?: string; stderr?: string }> {
-  if (args[0] === "inspect") return { stdout: "true\n" };
-  if (args[0] === "ps") return { stdout: `${args[args.indexOf("--filter") + 1]!.slice("name=".length)}\tnet\n` };
-  if (args[0] === "rm") await closed(containers.get(args.at(-1)!));
-  if (args[0] === "run") {
-    const port = Number(args[args.indexOf("-p") + 1]!.split(":").at(-2));
-    const container = createHttpServer((_req, res) =>
-      res.writeHead(200, { "content-type": "text/plain" }).end(`data ${port}`),
-    );
-    try {
-      await listen(container, port);
-    } catch {
-      return { code: 125, stderr: "port is already allocated" };
-    }
-    containers.set(args[args.indexOf("--name") + 1]!, container);
-  }
-  return {};
-}
-const daemon = createHttpServer(async (req, res) => {
-  res.end(JSON.stringify(await docker(JSON.parse(Buffer.concat(await req.toArray()).toString()))));
-});
-process.env.TEST_DOCKER_DAEMON = await listen(daemon);
-
-const bin = mkdtempSync(join(tmpdir(), "app-access-docker-"));
-writeFileSync(
-  join(bin, "docker"),
-  `#!${process.execPath}
-fetch(process.env.TEST_DOCKER_DAEMON, { method: "POST", body: JSON.stringify(process.argv.slice(2)) })
-  .then((res) => res.json())
-  .then(({ code = 0, stdout = "", stderr = "" }) => {
-    process.stdout.write(stdout);
-    process.stderr.write(stderr);
-    process.exitCode = code;
-  });
-`,
+const docker = await putDockerOnPath(
+  (port) => (_req, res) => res.writeHead(200, { "content-type": "text/plain" }).end(`data ${port}`),
 );
-chmodSync(join(bin, "docker"), 0o755);
-process.env.PATH = `${bin}${delimiter}${process.env.PATH}`;
 
 const invited: Array<{ email: string | null; returnTo: string | null }> = [];
 const idp = createHttpServer((req, res) => {
@@ -141,7 +96,8 @@ before(async () => {
 
 after(async () => {
   globalThis.fetch = realFetch;
-  await Promise.all(listening.map(closed));
+  await Promise.all([server, idp].map(close));
+  await docker.close();
 });
 
 async function send(method: string, path: string, headers: Record<string, string> = {}, raw?: string) {
@@ -151,19 +107,16 @@ async function send(method: string, path: string, headers: Record<string, string
   return { status: res.status, json, text };
 }
 
-const identity = (person: string) => mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-
 function browser(person: string, method: string, path: string, body?: Json) {
   const raw = body && JSON.stringify(body);
-  const target = withSourceAuthNonce(body ? path : `${path}?principalId=${person}`, SECRET);
-  const headers = { ...signedHeaders(SECRET, method, target, raw), [PORTAL_IDENTITY_HEADER]: identity(person) };
+  const { target, headers } = sign(person, method, body ? path : `${path}?principalId=${person}`, raw);
   return send(method, target, headers, raw);
 }
 
 function open(person: string, name: string) {
   const path = withSourceAuthNonce(`/d/${name}/`, SECRET);
   const headers = signedRequestHeaders(SECRET, "GET", path, person, { "x-as-principal": person });
-  return send("GET", path, { ...headers, ...(person ? { [PORTAL_IDENTITY_HEADER]: identity(person) } : {}) });
+  return send("GET", path, { ...headers, ...(person ? portalIdentityHeader(IDENTITY_SECRET, person) : {}) });
 }
 
 function anonymous(name: string) {
@@ -220,10 +173,7 @@ async function inTurn<R>(person: string, where: string, use: (tools: ToolContext
     text: `!hold ${name}`,
     async: true,
   });
-  for (let waited = 0; !mockHeldTurns.get(name); waited += 20) {
-    assert.ok(waited < 20_000, `no turn for ${person} in ${where}`);
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
+  await settle(() => !!mockHeldTurns.get(name));
   try {
     return await use(mockHeldTurns.get(name)!.tools);
   } finally {

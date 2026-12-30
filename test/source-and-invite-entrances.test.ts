@@ -2,15 +2,8 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createServer as createHttpServer } from "node:http";
-import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import pg from "pg";
-import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
-import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { personalScope, scopeId } from "../src/types.ts";
@@ -19,12 +12,16 @@ import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { testConfig } from "./support/test-config.ts";
 import { testTenant } from "./support/test-tenant.ts";
+import { listen, close } from "./support/http-server.ts";
+import { putDockerOnPath } from "./support/docker-command.ts";
+import { portalSigner } from "./support/browser-session.ts";
 
 type Json = Record<string, any>;
 
 const SECRET = "source-invite-entrance-source".repeat(2);
 const CAPABILITY_SECRET = "source-invite-entrance-agent".repeat(2);
 const IDENTITY_SECRET = "source-invite-entrance-person".repeat(2);
+const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const PORTAL = "https://portal.example.com";
 const IDP = "https://idp.example.test/oidc/invites";
 const PUSH_AUDIENCE = "https://qm.example.test/push";
@@ -63,22 +60,7 @@ globalThis.fetch = async (input, init) => {
   return realFetch(input, init);
 };
 
-const daemon = createHttpServer(async (req, res) => {
-  const args: string[] = JSON.parse(Buffer.concat(await req.toArray()).toString());
-  if (args[0] === "ps") return void res.end(`${args[3]!.slice("name=".length)}\tnet\n`);
-  res.end(args[0] === "inspect" ? "true\n" : "");
-});
-const binDir = mkdtempSync(join(tmpdir(), "source-invite-entrances-"));
-writeFileSync(
-  join(binDir, "docker"),
-  `#!${process.execPath}
-fetch(process.env.TEST_DOCKER_DAEMON, { method: "POST", body: JSON.stringify(process.argv.slice(2)) })
-  .then((res) => res.text())
-  .then((out) => process.stdout.write(out));
-`,
-  { mode: 0o755 },
-);
-process.env.PATH = `${binDir}${delimiter}${process.env.PATH}`;
+const docker = await putDockerOnPath(() => (_req, res) => res.end());
 
 const config = testConfig({
   signingSecret: SECRET,
@@ -106,16 +88,12 @@ before(async () => {
     ["U1", "U2", "alice", "bob", "mallory", "josh", "ada"].map((person) => testMember(person)),
   );
   for (const person of ["alice", "josh", "mallory"]) await inboxLoops(person, true);
-  await new Promise<void>((resolve) => daemon.listen(0, "127.0.0.1", resolve));
-  process.env.TEST_DOCKER_DAEMON = `http://127.0.0.1:${(daemon.address() as AddressInfo).port}`;
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  base = await listen(server);
 });
 
 after(async () => {
-  for (const listening of [server, daemon])
-    await new Promise<void>((resolve) => listening.close(() => resolve()).closeAllConnections());
-  rmSync(binDir, { recursive: true, force: true });
+  await close(server);
+  await docker.close();
   globalThis.fetch = realFetch;
 });
 
@@ -132,18 +110,8 @@ async function send(method: string, path: string, headers: Record<string, string
 function call(person: string | null, method: string, path: string, body?: Json, extra: Record<string, string> = {}) {
   const raw = body && JSON.stringify(body);
   const query = person ? `${path.includes("?") ? "&" : "?"}principalId=${person}` : "";
-  const target = withSourceAuthNonce(`${path}${query}`, SECRET);
-  const identity = person && mintPortalIdentity({ p: person, exp: Date.now() + 60_000 }, IDENTITY_SECRET);
-  return send(
-    method,
-    target,
-    {
-      ...signedHeaders(SECRET, method, target, raw),
-      ...(identity ? { [PORTAL_IDENTITY_HEADER]: identity } : {}),
-      ...extra,
-    },
-    raw,
-  );
+  const { target, headers } = sign(person, method, `${path}${query}`, raw);
+  return send(method, target, { ...headers, ...extra }, raw);
 }
 
 async function agent(person: string, method: string, path: string, body?: Json, claims: Json = {}) {
