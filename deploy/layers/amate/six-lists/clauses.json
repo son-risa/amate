@@ -2101,5 +2101,44 @@
       "held": [],
       "unheld": "no target breaks it yet; TST-4850 checks that the turn runs in the default conversation"
     }
+  ],
+  "PRM-2148": [
+    {
+      "en": "Once an admin sets the organization's daily spend limit to 0 dollars, a person with no limit of their own has the next turn refused as over the model budget,",
+      "ja": "管理者が組織の 1 日の使用額の上限を 0 ドルにすると、自分の上限が無い人の次の回は、モデルの予算を超えたとして断られ、",
+      "held": ["spend-limit-over-runs-anyway", "spend-limit-org-default-lost"]
+    },
+    {
+      "en": "while a person whose own limit is 5 dollars a day gets an answer.",
+      "ja": "自分の上限が 1 日 5 ドルの人には答えが返る。",
+      "held": ["spend-limit-own-limit-ignored"]
+    },
+    {
+      "en": "The admin reads the limit back,",
+      "ja": "管理者は決めた上限を読み返せて、",
+      "held": ["spend-limit-not-read-back"]
+    },
+    {
+      "en": "and a person who is not an admin gets 403 when setting it",
+      "ja": "管理者でない人が上限を決めようとすると 403 が返る",
+      "held": ["spend-limit-set-by-anyone"]
+    }
+  ],
+  "PRM-2149": [
+    {
+      "en": "When a webhook delivers an event that the security screen would flag, SECURITY_SCREEN off runs the turn without asking the screen,",
+      "ja": "安全の判定が危ういと見る出来事を webhook が届けたとき、SECURITY_SCREEN が off なら判定に聞かずに回を動かし、",
+      "held": ["security-screen-setting-unread", "security-screen-off-still-asks"]
+    },
+    {
+      "en": "observe asks the screen and runs the turn,",
+      "ja": "observe なら判定に聞いたうえで回を動かし、",
+      "held": ["security-screen-observe-holds"]
+    },
+    {
+      "en": "and enforce asks the screen and holds the turn for approval",
+      "ja": "enforce なら判定に聞いて、承認を待つために回を止める",
+      "held": ["security-screen-enforce-runs"]
+    }
   ]
 }

@@ -4109,5 +4109,10 @@
     "requirements": ["REQ-42", "REQ-52"],
     "kind": "A",
     "own": true
+  },
+  "test/spend-and-screen-entrances.test.ts": {
+    "requirements": ["REQ-52", "REQ-114"],
+    "kind": "A",
+    "own": true
   }
 }

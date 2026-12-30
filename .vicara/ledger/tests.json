@@ -20807,5 +20807,21 @@
     "name": "PRM-1324: In a deployment with an identity provider invite endpoint and an invitation mailer, when an org admin invites new@corp.example through POST /v1/admin/users/invite, core hands the identity provider that address and <portal>/auth/login, and the mail carries the registration URL the identity provider returned as a link to create a passkey instead of a magic link (auth/invite#token=); the mail to an outside person invited through POST /v1/admin/external-users also carries the returned registration URL",
     "runner": "core:source-and-invite-entrances",
     "promises": ["PRM-1324"]
+  },
+  "TST-4965": {
+    "file": "test/spend-and-screen-entrances.test.ts",
+    "promises": ["PRM-2148", "PRM-2149"]
+  },
+  "TST-4966": {
+    "file": "test/spend-and-screen-entrances.test.ts",
+    "name": "PRM-2148: an organization limit of 0 dollars a day refuses a person with no limit of their own, a limit of 5 dollars of their own lets a person through, and a non-admin gets 403",
+    "runner": "core:spend-and-screen-entrances",
+    "promises": ["PRM-2148"]
+  },
+  "TST-4967": {
+    "file": "test/spend-and-screen-entrances.test.ts",
+    "name": "PRM-2149: for a flagged webhook event, SECURITY_SCREEN off runs the turn without the screen, observe asks it and runs the turn, and enforce asks it and holds the turn",
+    "runner": "core:spend-and-screen-entrances",
+    "promises": ["PRM-2149"]
   }
 }
