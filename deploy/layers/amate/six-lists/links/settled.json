@@ -597,8 +597,8 @@
     },
     {
       "id": "B-15",
-      "ja": "どの操作の失敗も Sentry に報告されうるので、1 つの操作には結べない。何を送り何を送らないかの約束は、設定の行（S-378〜S-384・S-630・S-113）に結んである",
-      "en": "A failure of any operation can be reported to Sentry, so the row ties to no single operation. The promises about what is sent are tied to its setting rows, S-378 to S-384, S-630 and S-113."
+      "ja": "どの操作の失敗も Sentry に報告されうるので、1 つの操作には結べない。何を送り何を送らないかの約束は、設定の行（S-378〜S-384）に結んである",
+      "en": "A failure of any operation can be reported to Sentry, so the row ties to no single operation. The promises about what is sent are tied to its setting rows, S-378 to S-384."
     },
     {
       "id": "qm_schema_migrations",
