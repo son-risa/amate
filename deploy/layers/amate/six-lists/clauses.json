@@ -2002,6 +2002,24 @@
       "held": ["PRM-2144"]
     }
   ],
+  "REQ-438": [
+    {
+      "ja": "作業の記録を保存する設定を入れた配備だけが、",
+      "held": ["PRM-2155"]
+    },
+    {
+      "ja": "会話と Claude Code が送った記録をその範囲のファイルとして保存し、",
+      "held": ["PRM-2154"]
+    },
+    {
+      "ja": "範囲の外の人と、",
+      "held": ["PRM-2154"]
+    },
+    {
+      "ja": "提供元の秘密の無い知らせは断る",
+      "held": ["PRM-2156"]
+    }
+  ],
   "PRM-2144": [
     {
       "en": "The page of a link for a memory brain's secret shows the address where conversation text goes,",

@@ -118,7 +118,7 @@ test("a private watch batches new posts per owner and rechecks channel membershi
   assert.deepEqual(await b.watchers.list(testTenant, "bob"), []);
   const bob = () => b.watchers.save(testTenant, "bob", body);
   await assert.rejects(bob(), /membership/);
-  const timestamp = (sequence: number) => `${Math.ceil(Date.now() / 1000)}.00000${sequence}`;
+  const timestamp = (sequence: number) => `${Math.ceil(Date.now() * 0.001)}.00000${sequence}`;
   const event = {
     kind: "channel" as const,
     container: channelId,

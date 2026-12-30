@@ -4985,7 +4985,10 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/watchers.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused"
+    ]
   },
   "test/web-contexts.test.ts": {
     "kind": "B"
