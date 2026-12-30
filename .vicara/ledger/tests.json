@@ -20945,7 +20945,7 @@
   },
   "TST-5078": {
     "file": "test/outside-source-and-secret-entrances.test.ts",
-    "name": "PRM-144: an item whose source is gone or unreadable is skipped with that reason and not read again, but an authentication failure is raised",
+    "name": "PRM-144: an item whose source is gone or unreadable is skipped with that reason and not read again once the search stops returning it, but an authentication failure is raised",
     "runner": "core:outside-source-and-secret-entrances",
     "promises": ["PRM-144"]
   },

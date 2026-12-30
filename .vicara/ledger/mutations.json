@@ -21890,6 +21890,18 @@
     "by": "hand, 2026-11-20"
   },
   {
+    "id": "gone-source-read-again",
+    "file": "src/loops/verdict/pass.ts",
+    "find": "if (!item.verdict) return item.status !== \"skipped\";",
+    "replace": "if (!item.verdict) return true;",
+    "expect_red": ["TST-5078"],
+    "runner": "core:outside-source-and-secret-entrances",
+    "promise": "PRM-144",
+    "aim": "an item closed because its source is gone is read again at every judgment",
+    "why": "every sync would ask for a conversation that is no longer there",
+    "by": "hand, 2026-12-30"
+  },
+  {
     "id": "gone-source-kept-open",
     "file": "src/loops/verdict/fetch.ts",
     "find": "      if (message) return { kind: \"skipped\", reason: \"source_gone\", message };",
@@ -26464,7 +26476,7 @@
     "id": "rq-a-autopilot-waiver-by-reviewer",
     "file": "src/auto-pilot/service.ts",
     "find": "            ...waivers.map((w) => ({ finding: w.finding, reason: w.reason.trim(), by: turn.actorId, at: now })),\n",
-    "replace": "            ...waivers.map((w) => ({ finding: w.finding, reason: w.reason.trim(), by: record.by + \"-reviewer\", at: now })),\n",
+    "replace": "            ...waivers.map((w) => ({ finding: w.finding, reason: w.reason.trim(), by: record.by, at: now })),\n",
     "expect_red": ["TST-5105"],
     "runner": "core:review-keys-memory-and-records-entrances",
     "promise": "PRM-1263",

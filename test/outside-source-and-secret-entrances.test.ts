@@ -225,7 +225,7 @@ test("PRM-59: a Gmail item that was replied to outside the inbox is closed", asy
   );
 });
 
-test("PRM-144: an item whose source is gone or unreadable is skipped with that reason and not read again, but an authentication failure is raised", async () => {
+test("PRM-144: an item whose source is gone or unreadable is skipped with that reason and not read again once the search stops returning it, but an authentication failure is raised", async () => {
   const person = await newPerson("p144");
   const gone = "The conversation is no longer available in Slack.";
   const channels: [string, string, string, string?][] = [

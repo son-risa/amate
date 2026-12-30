@@ -212,14 +212,18 @@ before(async () => {
 const gate = (id: string) => main.send("GET", `/v1/auto-pilot/reviews/${id}`, { "x-agent-capability": tokens.gate });
 
 test("PRM-1263: a finding holds the commit until a person waives it with a reason, and the waiver names them", async () => {
-  await built.featureFlags.setEnabled("auto_pilot", personalScope("U1"), true, ADMIN);
+  for (const person of ["U1", "U2"])
+    await built.featureFlags.setEnabled("auto_pilot", personalScope(person), true, ADMIN);
   const finding = { file: "src/a.ts", line: 1, guardrail: "SC-1", severity: "high", why: "w", fix: "f" };
   reviewer.answer = `{"verdict": "accept", "findings": [${JSON.stringify(finding)}]}`;
-  await selectDefaultSandbox(built, "U1", personalScope("U1"));
+  await selectDefaultSandbox(built, "U2", personalScope("U2"));
+  let head = "";
+  await turn(main, "U2", async (input) => {
+    const made = await checkout(input, APP_CHANGE);
+    head = made.head;
+    assert.match(await review(input, made.dir), /^\[review request-changes\]/);
+  });
   await turn(main, "U1", async (input) => {
-    const { dir, head } = await checkout(input, APP_CHANGE);
-    const reviewed = await review(input, dir);
-    assert.match(reviewed, /^\[review request-changes\]/);
     const held = async () => {
       const res = await gate(head);
       assert.deepEqual([res.status, res.json.reviewed, res.json.verdict], [409, false, "request-changes"]);
