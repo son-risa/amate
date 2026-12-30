@@ -65,6 +65,7 @@ test("core declares a tenancy on these routes alone, and every other core route 
       "POST /v1/webhooks/incoming/:id": "鍵で引く（webhook）",
       "POST /v1/loop-ingress/gmail": "組織なし",
       "POST /v1/loop-ingress/:id": "鍵で引く（loop_ingress）",
+      "POST /v1/sandboxes/:id/release-notice": "鍵で引く（sandbox）",
       "GET /v1/app-return": "組織なし",
       "GET /v1/slack/oauth/callback": "鍵で引く（slack_app）",
       "POST /slack/events/app/:target": "鍵で引く（slack_app）",
