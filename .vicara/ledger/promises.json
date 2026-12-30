@@ -530,11 +530,6 @@
     "settings": []
   },
   "PRM-57": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/loops/sources/gmail.ts"] }
-    },
     "name": "A reply is connected to the original conversation",
     "ja": "返信は元の会話につながる",
     "requirement": "REQ-5",
@@ -2274,11 +2269,6 @@
     "settings": ["S-601"]
   },
   "PRM-232": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/api/routes/surface.ts"] }
-    },
     "name": "The skill list returns only names and descriptions and not the body, the body is returned only to people allowed to see it, a request to see or restore another person's personal skill gets the same answer as a nonexistent skill, a request from an unknown source is refused, a request with the AI's request mark is treated as the marked person's request even if another person's name is written in the contents, and another owner's skill cannot be edited",
     "ja": "スキルの一覧は名前と説明だけを返して本文を返さず、本文は見てよい人にだけ返し、ほかの人の個人のスキルを見る求めと戻す求めには、無いスキルと同じ答えを返し、だれからか分からない求めは断り、AI の求めの印を付けた求めでは、求めの中身に別の人の名前を書いても、印の人の求めとして扱い、ほかの持ち主のスキルは直せない",
     "requirement": "REQ-126",
@@ -2288,11 +2278,6 @@
     "settings": []
   },
   "PRM-233": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/resolution/scope-membership.ts#createCanManageScope"] }
-    },
     "name": "A personal skill can be edited only by the owner; skills of private channels and groups can be edited and put away from any conversation by any current participant, editing does not change the creator's record, even the creator cannot edit after leaving the channel, a person who is not a participant in AMATE's roster (the list of who is a participant of which conversation) cannot edit even with a record of having been in that conversation before, a skill of a channel anyone can join can be edited only by its creator, and the \"editable\" mark in the skill list is attached only to people who can edit",
     "ja": "個人のスキルは持ち主の人だけが直せ、プライベートチャンネルとグループのスキルは、今の参加者のだれもが、どの会話からでも直して片づけられ、直しても作った人の記録は変わらず、作った人でもチャンネルを離れると直せず、AMATE の名簿（だれがどの会話の参加者かの一覧）で参加者でない人は、前にその会話にいた記録があっても直せず、だれでも入れるチャンネルのスキルは作った人だけが直せ、スキルの一覧の「直せる」の印も、直せる人にだけ付く",
     "requirement": "REQ-127",
@@ -2320,11 +2305,6 @@
     "settings": []
   },
   "PRM-236": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/skills/skill-store.ts", "src/api/routes/surface.ts"] }
-    },
     "name": "A put-away skill is not handed over even if the AI names it and does not appear in the skill list shown to the AI, but the record remains; it can be used again after publishing again or after someone who can edit restores it, a new skill can be made under the name of a put-away skill, and a channel skill an admin put away does not come back even if a participant edits it and its contents do not change",
     "ja": "片づけたスキルは、AI が名前を指しても渡らず、AI に示すスキルの一覧にも出ないが、記録は残り、もう一度公開するか、直せる人が戻すと使え、片づけたスキルの名前で新しいスキルを作れ、管理者が片づけたチャンネルのスキルは、参加者が直しても戻らず、中身も変わらない",
     "requirement": "REQ-128",
@@ -2793,11 +2773,6 @@
     "settings": []
   },
   "PRM-275": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["deploy/core/Dockerfile"] }
-    },
     "name": "The names of the secret values AMATE's core checks at startup match, without excess or shortage, the names of the secret values the settings tool decided the core needs, there is only one rule naming one secret value, and even when two rules ask for the same model key that key is named only once; the tool's table of AI-running mechanisms usable per AI provider matches what the core's model list can produce; the production core's container type (the Docker image) fixes NODE_ENV=production (the place that checks secret values only in production relies on this line); and under the setting using Porter (the cloud where the app is placed) it names the missing key for using Porter, and under the setting publishing in one app on Fly (the cloud where the app is placed) it names the missing secret value for the partner connected with that app",
     "ja": "AMATE の本体が起動のときに確かめる秘密の値の名は、設定を入れる道具が本体に要ると決めた秘密の値の名と、過不足なくそろい、1 つの秘密の値を名指す決まりは 1 つだけで、2 つの決まりが同じモデルの鍵を求めても、その鍵を 1 度だけ名指し、道具の、AI の提供元ごとに使える、AI を動かす仕組みの表は、本体のモデルの一覧が出せるものとそろい、本番の本体の箱の型（Docker の像）は NODE_ENV=production を固定し（本番のときだけ秘密の値を確かめる所は、この行に頼る）、Porter（アプリを置く先のクラウド）を使う設定では Porter を使うための鍵が無いと、Fly（アプリを置く先のクラウド）の 1 つのアプリにまとめて公開する設定では、そのアプリとつなぐ相手の秘密の値が無いと名指す",
     "requirement": "REQ-138",
@@ -3648,11 +3623,6 @@
     "closed": "検査の道具の性質"
   },
   "PRM-405": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/api/routes/crons.ts"] }
-    },
     "name": "A request with a malformed body is answered 400, and a request for a resource or route that does not exist is answered 404, never a silent 200 or a 500",
     "ja": "形の崩れた本文の求めには 400 を返し、無い資源や route への求めには 404 を返し、黙った 200 や 500 は返さない",
     "requirement": "REQ-162",
@@ -7441,11 +7411,6 @@
     "settings": ["S-142"]
   },
   "PRM-1030": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/deploy/deploy-settings.ts#deployAppsEnv"] }
-    },
     "name": "loadConfig with DEPLOY_APPS_SESSION_SECRET and PUBLIC_WEB_URL https://qm.example.com/ sets the deployed apps' sign-in address to https://qm.example.com and its path to /auth/login; it accepts DEPLOY_APPS_LOGIN_PATH /auth/trusted/login and refuses //evil.example; DEPLOY_APPS_LOGIN_URL https://portal.example.com/ becomes the address without the trailing slash; DEPLOY_APPS_SESSION_SECRET with neither address is refused, and DEPLOY_APPS_LOGIN_URL without DEPLOY_APPS_SESSION_SECRET is refused; PORTAL_SESSION_SECRET with PUBLIC_WEB_URL becomes the viewer secret, with no address it sets none, and DEPLOY_APPS_SESSION_SECRET wins over it",
     "ja": "loadConfig は DEPLOY_APPS_SESSION_SECRET と PUBLIC_WEB_URL https://qm.example.com/ で、公開アプリのサインインの宛先を https://qm.example.com、道を /auth/login にする。DEPLOY_APPS_LOGIN_PATH の /auth/trusted/login は受け、//evil.example は断る。DEPLOY_APPS_LOGIN_URL https://portal.example.com/ は末尾の斜線を除いて宛先になる。どちらの宛先も無い DEPLOY_APPS_SESSION_SECRET と、DEPLOY_APPS_SESSION_SECRET の無い DEPLOY_APPS_LOGIN_URL は断る。PUBLIC_WEB_URL のある PORTAL_SESSION_SECRET は閲覧の秘密になり、宛先が無ければ何も付けず、DEPLOY_APPS_SESSION_SECRET があればそちらが勝つ",
     "requirement": "REQ-22",
@@ -11545,11 +11510,6 @@
     "settings": []
   },
   "PRM-1542": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/connectors/connector-client-store.ts#decryptSecret"] }
-    },
     "name": "Connector secrets saved before the encryption key was split off can still be read under the new key while the old key is kept as a fallback; with no fallback, or a wrong one, reading fails",
     "ja": "暗号の鍵を分ける前に保存した接続の秘密は、前の鍵を控えに残しておけば、新しい鍵に替えた後も読める。控えが無いときと、控えが違う鍵のときは、読むのに失敗する",
     "requirement": "REQ-76",
@@ -12661,11 +12621,6 @@
     "settings": []
   },
   "PRM-1650": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/api/inbound-tenant.ts#withInboundTenant"] }
-    },
     "name": "On an address several organizations share, an app under /d/ is looked up in the organization of the signed-in person. When two organizations use the same app name, each person gets the app of their own, and an app of another organization is not found by its id or by its name",
     "ja": "いくつもの組織が使う住所では、/d/ の下のアプリは、サインインしている人の組織の中で探す。2 つの組織が同じ名のアプリを持つときは、それぞれ自分の組織のアプリが出て、別の組織のアプリは、id でも名でも見つからない",
     "requirement": "REQ-51",
@@ -12675,11 +12630,6 @@
     "settings": []
   },
   "PRM-1651": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/api/inbound-tenant.ts#withInboundTenant", "src/api/request-tenant.ts"] }
-    },
     "name": "A sign-in text signed with another secret does not choose the organization for an app under /d/. The app's own organization is used, and a name that two organizations use leads to no app",
     "ja": "別の秘密で署名したサインインの文は、/d/ の下のアプリの組織を決めない。そのときはアプリ自身の組織を使い、2 つの組織が使っている名では、どのアプリにも着かない",
     "requirement": "REQ-51",
@@ -16846,11 +16796,6 @@
     "settings": []
   },
   "PRM-2068": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/security/secret-masking.ts"] }
-    },
     "name": "The masking of command output replaces a key given to the command at any length, and a value of the command's environment from eight characters up, except the settings listed as not secret. From eight characters up it also replaces the base64 of the value, and leaves none of its lines when a line break splits it. The tests call the masking directly",
     "ja": "命令の出力の伏せ字は、命令に渡した鍵はどの長さでも、命令の環境変数の値は、秘密でないと決めた設定を除き、8 文字から置き換える。8 文字からは、値の base64 も置き換え、途中で改行されていても、どの行も残さない。試験は、伏せ字の処理を直に呼ぶ",
     "requirement": "REQ-94",
@@ -16860,11 +16805,6 @@
     "settings": []
   },
   "PRM-2069": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
-      "upstream": { "files": ["src/security/secret-masking.ts"] }
-    },
     "name": "When the values to mask overlap in a text, the masking replaces them up to the end of the last one, and a value that contains the base64 of another is replaced whole, as written and URL-encoded. The tests call the masking directly",
     "ja": "伏せる値どうしが文の中で重なるとき、伏せ字は最後の値の終わりまでを置き換える。別の値の base64 を中に含む値は、そのままの形でも URL の形でも、まるごと置き換える。試験は、伏せ字の処理を直に呼ぶ",
     "requirement": "REQ-94",
