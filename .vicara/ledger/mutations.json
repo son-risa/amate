@@ -30196,7 +30196,7 @@
     "id": "google-domain-not-asked",
     "file": "src/connectors/oauth.ts",
     "find": "q.set(\"hd\", opts.client.hostedDomain);",
-    "replace": "",
+    "replace": ";",
     "expect_red": ["TST-5154"],
     "runner": "core:swarm-and-owner-entrances",
     "promise": "PRM-1402",
