@@ -2,6 +2,7 @@ import "./support/auto-fake-sprites.ts";
 import { after, before, test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { INVITE_PURPOSE } from "../src/admin/invite-email.ts";
 import { createServer } from "../src/api/server.ts";
 import { mintSignedPayload } from "../src/auth/signed-token.ts";
 import { orgId } from "../src/config.ts";
@@ -104,7 +105,7 @@ test("PRM-1134: a bad invitation token answers 400 and a revoked invitation's to
   await withTenant(alpha, () => built.identity.putExternalMember(member));
   t.after(() => withTenant(alpha, () => built.identity.removeExternalMember(email)));
   const claims = {
-    purpose: "invite",
+    purpose: INVITE_PURPOSE,
     org: scopeId("org", orgId()),
     t: alpha,
     aud: PORTAL,
@@ -113,10 +114,13 @@ test("PRM-1134: a bad invitation token answers 400 and a revoked invitation's to
     iat: now - 1000,
     exp: now + 60_000,
   };
-  const redeem = async (changes: object = {}) =>
-    call("/v1/auth/invitations/redeem", {
-      body: { token: await mintSignedPayload({ ...claims, jti: randomUUID(), ...changes }, IDENTITY_SECRET) },
+  const redeem = async (changes: object = {}) => {
+    const jti = randomUUID();
+    await withTenant(alpha, (tenant) => built.invitationReceipts.record(tenant, jti, claims.exp));
+    return call("/v1/auth/invitations/redeem", {
+      body: { token: await mintSignedPayload({ ...claims, jti, ...changes }, IDENTITY_SECRET) },
     });
+  };
   for (const bad of [
     { exp: now - 1 },
     { org: "org:other" },
