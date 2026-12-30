@@ -334,14 +334,8 @@ export function createTurnHandler(deps: {
     if (access !== "allowed") {
       if (inc.unprompted) return;
       const askable = access === "askable" && inc.kind === "channel";
-      const { text: refusal, blocks } = askable
-        ? outsiderRefusal(audience, askable, await core.mayTrustOutsiders(deps.tenant, actor), t)
-        : {
-            text: t(
-              "I can't respond here — this conversation isn't fully internal. Try a DM or a fully-internal channel.",
-            ),
-            blocks: undefined,
-          };
+      const mayTrust = askable && (await core.mayTrustOutsiders(deps.tenant, actor));
+      const { text: refusal, blocks } = outsiderRefusal(audience, askable, mayTrust, t);
       const prompted =
         blocks &&
         (await client.chat

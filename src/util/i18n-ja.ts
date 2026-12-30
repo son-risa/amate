@@ -80,8 +80,6 @@ export const ja: Record<string, string> = {
   "Hide bar (⌘⇧. to bring it back)": "バーを隠す（⌘⇧. で戻す）",
   "Hide bar": "バーを隠す",
   "Resize chat": "チャットの幅を変える",
-  "I can't respond here — this conversation isn't fully internal. Try a DM or a fully-internal channel.":
-    "ここでは応答できません。この会話は社内メンバーだけではありません。DM か、社内メンバーだけのチャンネルでお試しください。",
   "I only take requests from the team I work for, so I can't help with this one here.":
     "私が依頼を受けるのは担当のチームからだけなので、ここではお手伝いできません。",
 
