@@ -249,3 +249,25 @@ test("sent view switches between Gmail and Outlook and opens Outlook mail throug
   assert.equal(host.querySelector("a")!.href, "https://outlook.office365.com/owa/?ItemID=outlook-sent");
   assert.match(host.querySelector("a")!.textContent!, /Open in Outlook/);
 });
+
+test("sent view opens on Gmail when it sent last, and shows Outlook alone without a switch", async () => {
+  let gmailConnected = true;
+  globalThis.fetch = async (input) => {
+    const outlook = String(input).includes("/api/inbox/outlook/sent");
+    if (!outlook && !gmailConnected) return notConnected("Google");
+    const name = outlook ? "Outlook" : "Gmail";
+    const message = { id: name, threadId: name, to: "", subject: `From ${name}`, snippet: "" };
+    return Response.json({ accountEmail: "", messages: [{ ...message, sentAt: outlook ? 1000 : 3000 }] });
+  };
+  const shown = () => ({
+    chosen: [...host.querySelectorAll(".inbox-chip")].map((chip) => chip.getAttribute("aria-selected")),
+    rows: [...host.querySelectorAll(".inbox-sent-row")].map((row) => row.getAttribute("aria-label")),
+    alert: host.querySelector('[role="alert"]'),
+  });
+  await sent.loadSentMail(draw);
+  assert.deepEqual(shown(), { chosen: ["true", "false"], rows: ["Open sent email: From Gmail"], alert: null });
+  sent.resetSentMail();
+  gmailConnected = false;
+  await sent.loadSentMail(draw);
+  assert.deepEqual(shown(), { chosen: [], rows: ["Open sent email: From Outlook"], alert: null });
+});
