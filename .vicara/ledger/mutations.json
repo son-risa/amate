@@ -16636,8 +16636,8 @@
   {
     "id": "custom-provider-refusal-keeps-stored-key",
     "file": "src/api/routes/admin/custom-providers.ts",
-    "find": "createExactSecretValueMasker([apiKey ?? \"\", listKey ?? \"\"])",
-    "replace": "createExactSecretValueMasker([apiKey ?? \"\"])",
+    "find": "    usedKeys.add(listKey);\n",
+    "replace": "",
     "expect_red": ["TST-1628"],
     "runner": "core:custom-provider-google",
     "promise": "PRM-214",
@@ -16648,8 +16648,8 @@
   {
     "id": "custom-provider-address-refusal-keeps-key",
     "file": "src/api/routes/admin/custom-providers.ts",
-    "find": "return refuse(\"bad_request\", errMessage(e));\n  }\n  listKey =",
-    "replace": "return sendJson(ctx.res, 400, { error: \"bad_request\", message: errMessage(e) });\n  }\n  listKey =",
+    "find": "return refuse(\"bad_request\", errMessage(e));\n  }\n  const listKey =",
+    "replace": "return sendJson(ctx.res, 400, { error: \"bad_request\", message: errMessage(e) });\n  }\n  const listKey =",
     "expect_red": ["TST-1628"],
     "runner": "core:custom-provider-google",
     "promise": "PRM-214",
