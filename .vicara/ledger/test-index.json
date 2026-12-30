@@ -1993,7 +1993,7 @@
     "kind": "D"
   },
   "test/agent-tools-sandbox.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/agent-tools-sessions.test.ts": {
     "kind": "B"
@@ -2126,7 +2126,7 @@
     "kind": "C"
   },
   "test/aws-recovery-drills.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/aws-role-broker.test.ts": {
     "kind": "D"
@@ -2176,7 +2176,7 @@
     "kind": "B"
   },
   "test/branding.test.ts": {
-    "kind": "B"
+    "kind": "D"
   },
   "test/broker-daily-cap-git.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -2825,7 +2825,7 @@
     "kind": "B"
   },
   "test/file-sharing.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/file-store-population.test.ts": {
     "kind": "B"
@@ -2880,7 +2880,7 @@
     "kind": "D"
   },
   "test/generic-chat-files.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/generic-chat-surface.test.ts": {
     "kind": "B"
@@ -2922,7 +2922,7 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/group-dm-open.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/harness-bridge.test.ts": {
     "kind": "C"
@@ -3038,7 +3038,7 @@
     "kind": "B"
   },
   "test/live-slack-attachment-wait.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/live-slack-catalog.test.ts": {
     "kind": "C"
@@ -3047,7 +3047,7 @@
     "kind": "D"
   },
   "test/live-slack-release-policy.test.ts": {
-    "kind": "B"
+    "kind": "D"
   },
   "test/live-slack-request-bounds.test.ts": {
     "kind": "C"
@@ -3250,7 +3250,7 @@
     "kind": "B"
   },
   "test/memory-vector-indexer.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/memory.test.ts": {
     "kind": "B"
@@ -3277,7 +3277,7 @@
     "kind": "B"
   },
   "test/model-budget-ux.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/model-credential-route.test.ts": {
     "kind": "B"
@@ -3298,7 +3298,7 @@
     "kind": "D"
   },
   "test/model-route-own-provider.test.ts": {
-    "kind": "B"
+    "kind": "D"
   },
   "test/model-route.test.ts": {
     "kind": "B"
@@ -3467,7 +3467,7 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/persona-slack.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/persona-worn-turn-access.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -3554,7 +3554,7 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/postdeploy-session-command.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/postdeploy-smoke.test.ts": {
     "kind": "D"
@@ -3638,7 +3638,7 @@
     "kind": "B"
   },
   "test/postgres-notify-order.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/postgres-replay-dedupe.test.ts": {
     "kind": "B"
@@ -3757,7 +3757,7 @@
     "kind": "B"
   },
   "test/read-cancellation.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/readiness.test.ts": {
     "requirements": ["REQ-139"],
@@ -4365,7 +4365,7 @@
     "kind": "C"
   },
   "test/slack-live-search-auth.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/slack-managed-relay.test.ts": {
     "kind": "B"
@@ -4594,7 +4594,7 @@
     "kind": "B"
   },
   "test/surfaces-contract.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/swarm-api.test.ts": {
     "kind": "B"
@@ -4739,7 +4739,7 @@
     "kind": "B"
   },
   "test/tool-output-readback.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/tool-output.test.ts": {
     "kind": "C"
@@ -4856,7 +4856,7 @@
     "kind": "D"
   },
   "test/vault-secret-store.test.ts": {
-    "kind": "B"
+    "kind": "C"
   },
   "test/visibility.test.ts": {
     "kind": "B"
