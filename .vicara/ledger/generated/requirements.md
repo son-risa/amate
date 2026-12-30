@@ -37,6 +37,7 @@
     - 検査 TST-312 `test/connectors.test.ts` `operator token fallback: a mail host keeps a person's own token and never hands out a host-wide one`
     - 検査 TST-5057 `test/key-broker-entrances.test.ts`
     - 検査 TST-5058 `test/key-broker-entrances.test.ts` `PRM-19: a mail token reaches only its owner, in the owner's own conversation, and a token set for the whole deployment reaches nobody`
+    - 検査 TST-5156 `test/turn-command-entrances.test.ts` `PRM-20: a mail token stays out of every shared conversation, even an Open one where the owner speaks`
   - PRM-20 メールのトークンは、持ち主が話す Open の会話も含め、共有の会話には出ない（AMATE）—— 変異 1 本、升 GRD-1・GRD-2・GRD-5
     - 検査 TST-315 `test/sharing-context-e2e.test.ts` `Open speaker keychain uses a disposable computer, follows the speaker, and never grants the room`
     - 検査 TST-1260 `test/sharing-context-e2e.test.ts` `a mail connector granted to a room never reaches the room's computer, not even as a mail broker session, while another connector granted the same way does`
@@ -71,7 +72,7 @@
     - 検査 TST-5059 `test/key-broker-entrances.test.ts` `PRM-63: the mail broker lets only the owner read, write drafts and send a draft, never shows the token, and records every call`
     - 検査 TST-5060 `test/key-broker-entrances.test.ts` `PRM-63: the mail broker records a refusal by the mail service as an error, passes no split header, and serves no session past its run`
     - 検査 TST-5061 `test/key-broker-entrances.test.ts` `PRM-63: a mail connection granted to a room is not handed to it, while another connection granted the same way is`
-    - 検査 TST-5062 `test/key-broker-entrances.test.ts` `PRM-63: on the person's computer a mail connection is a broker session and never the token, and it sends only in the turn the person spoke in`
+    - 検査 TST-5062 `test/key-broker-entrances.test.ts` `PRM-63: on the person's computer an Outlook connection is a broker session and never the token, and it sends only in the turn the person spoke in`
   - PRM-307 エージェントは、メールブローカー経由で人の Outlook の予定表に届く。その人の予定表と共有された予定表を読み、その人自身の予定表に予定を足し、その人が主催する予定を変える（AMATE）—— 変異 3 本
     - 検査 TST-1273 `test/mail-broker-calendar.test.ts` `the mail broker reads the person's calendars, including ones shared with them`
     - 検査 TST-1274 `test/mail-broker-calendar.test.ts` `the mail broker adds an event to the person's own calendar only without attendees`
@@ -3550,7 +3551,7 @@
       - 検査 TST-5168 `test/seeds-and-shared-chat-entrances.test.ts` `PRM-1751: when a person is taken out of a shared chat, their scheduled run there is gone at its next time and the others' runs stay`
 - 掛かる業務の節: REQ-17 外部サービスと鍵
   - **REQ-73 外部サービスの鍵を使う頼みは、持ち主だけが決められ、決まるのも期限切れになるのも 1 度だけ**（上流）
-    - PRM-112 鍵を使う頼みを認める・断るのは持ち主だけで、決まりは 1 度しか起きない（上流）—— 変異 6 本、升 GRD-1・GRD-2・GRD-4・GRD-5
+    - PRM-112 鍵を使う頼みを認める・断るのは持ち主だけで、決まりは 1 度しか起きない（上流）—— 変異 7 本、升 GRD-1・GRD-2・GRD-4・GRD-5
       - 検査 TST-481 `test/keychain-ask.test.ts` `approveAsk: same createGrant owner gate, audience from the record, single resolution`
       - 検査 TST-482 `test/keychain-ask.test.ts` `declineAsk is owner-gated and single-resolution`
       - 検査 TST-5050 `test/key-ask-entrances.test.ts`
@@ -3569,6 +3570,7 @@
       - 検査 TST-5050 `test/key-ask-entrances.test.ts`
       - 検査 TST-5053 `test/key-ask-entrances.test.ts` `PRM-114: an approval card gives nothing to a person who is not the owner, once a person was removed, or past the deadline`
       - 検査 TST-5054 `test/key-ask-entrances.test.ts` `PRM-114: on an approval card, one time gives one use and refuse gives nothing`
+      - 検査 TST-5159 `test/turn-command-entrances.test.ts` `PRM-171: one one-time key per command, spent only after the others hold up, and a revoked key is refused`
     - PRM-115 承認のカードは鍵の持ち主に届き、頼みの出た場所に届くのは、同じチャンネルの Slack から頼んだときだけで、ほかの人の DM には届かず、見る権限の無い会話の題名を出さない（上流）—— 変異 5 本、升 GRD-1・GRD-2
       - 検査 TST-487 `test/keychain-approval-card.test.ts` `the card goes where the request came from, never to someone else's DM`
       - 検査 TST-488 `test/keychain-approval-card.test.ts` `approval labels use the owner's session title without exposing inaccessible titles`
