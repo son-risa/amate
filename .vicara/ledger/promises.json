@@ -507,11 +507,6 @@
     "closed": "検査の道具の性質"
   },
   "PRM-55": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how the sending account is chosen, a thread id of only dots refused) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（送るアカウントの選び方、点だけのスレッドの番号を断ること）は、この約束に触れない",
-      "upstream": { "files": ["src/loops/sources/gmail.ts"] }
-    },
     "name": "A draft that was approved and held is sent as it stands",
     "ja": "承認して保留した下書きが、そのまま送られる",
     "requirement": "REQ-5",
@@ -535,11 +530,6 @@
     "settings": []
   },
   "PRM-57": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how the sending account is chosen, a thread id of only dots refused) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（送るアカウントの選び方、点だけのスレッドの番号を断ること）は、この約束に触れない",
-      "upstream": { "files": ["src/loops/sources/gmail.ts"] }
-    },
     "name": "A reply is connected to the original conversation",
     "ja": "返信は元の会話につながる",
     "requirement": "REQ-5",
@@ -1387,11 +1377,6 @@
     "settings": []
   },
   "PRM-141": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (each channel names its service's host, how the sending account is chosen, a thread id of only dots refused) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（道ごとにサービスの住所を持つこと、送るアカウントの選び方、点だけのスレッドの番号を断ること）は、この約束に触れない",
-      "upstream": { "files": ["src/loops/sources/gmail.ts", "src/loops/sources/slack.ts"] }
-    },
     "name": "The inbox does not send an empty draft, sends only through the decided mail channel and to the right recipient, and does not switch to another draft or channel when it cannot send",
     "ja": "受信箱は、空の下書きを送らず、決めたメールの口と正しい宛先でしか送らず、送れないときに別の下書きや口へ替えない",
     "requirement": "REQ-45",
@@ -3018,7 +3003,7 @@
     "no_entry": {
       "en": "Upstream behavior unchanged: this fork's changes in the code named here (an admin unlock counts only for the scope it names, a check that an agent's run is still active) do not touch this promise",
       "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（管理者の解錠をその範囲だけに効かせること、AI の実行が続いているかの確かめ）は、この約束に触れない",
-      "upstream": { "files": ["src/api/routes/shared.ts"] }
+      "upstream": { "files": ["src/api/routes/admin/users.ts#resetUserToBrandNew", "src/api/routes/shared.ts"] }
     },
     "name": "The admin screen's request to return a user to brand new is refused with 403 from a person who is not an admin, and when an admin resets a person who has one personal conversation, that conversation is deleted and the initial guide returns to before starting",
     "ja": "管理画面で利用者を新品に戻す求めは、管理者でない人からは 403 で断られ、個人の会話が 1 件の人を管理者が戻すと、その会話が消え、始めの案内は始める前に戻る",
@@ -7433,9 +7418,11 @@
   },
   "PRM-1024": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (a pack with copies in a person's own scope refused outside a private place, after the admin check) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（管理者かを見た後で、個人の範囲に写しのあるパックを自分だけの場所の外では断ること）は、この約束に触れない",
-      "upstream": { "files": ["src/api/routes/admin/memory.ts", "src/api/routes/skill-packs.ts"] }
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an admin unlock counts only for the scope it names, a check that an agent's run is still active, a pack with copies in a person's own scope refused outside a private place, after the admin check) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（管理者の解錠をその範囲だけに効かせること、AI の実行が続いているかの確かめ、管理者かを見た後で、個人の範囲に写しのあるパックを自分だけの場所の外では断ること）は、この約束に触れない",
+      "upstream": {
+        "files": ["src/api/routes/admin/memory.ts", "src/api/routes/shared.ts", "src/api/routes/skill-packs.ts"]
+      }
     },
     "name": "The insecure test servers that the memory-http and skill-packs-routes tests start answer 403 to these requests sent with x-admin-actor nobody@default-org, who holds no admin grant, neither org_admin nor one with owner standing: GET /v1/admin/memory/scopes; DELETE /v1/admin/memory?scope=channel:C9 for the id of the fact in that notebook, after which the notebook still holds the fact; GET /v1/admin/skill-packs/:id/catalog for a registered pack; PATCH /v1/admin/skill-packs/:id with syncMode tracked for a registered pinned pack, after which the pack stays pinned; DELETE /v1/admin/skill-packs/:id for a registered pack, after which that pack is still the one registered pack; and POST /v1/admin/skill-packs/:id/sync for a registered pack",
     "ja": "memory-http と skill-packs-routes の試験が立てる、署名を確かめない試験用の server は、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない x-admin-actor nobody@default-org の次の求めに、403 を返す。GET /v1/admin/memory/scopes。そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 で、その後もノートはその事実を持つ。登録されたパックの GET /v1/admin/skill-packs/:id/catalog。登録された固定のパックへの syncMode tracked つきの PATCH /v1/admin/skill-packs/:id で、その後もパックは固定のままである。登録されたパックの DELETE /v1/admin/skill-packs/:id で、その後もそのパックは登録された唯一のパックである。登録されたパックの POST /v1/admin/skill-packs/:id/sync",
