@@ -160,7 +160,7 @@
       - 検査 TST-311 `test/outlook-mail-skill.test.ts` `outlook-mail lists unread inbox mail through the mail broker and only reads`
       - 検査 TST-325 `test/outlook-mail-skill.test.ts` `outlook-mail sends only a draft`
       - 検査 TST-1267 `test/outlook-mail-skill.test.ts` `outlook-mail's inbox lists read and unread mail alike`
-    - PRM-310 送信済みのタブは、Microsoft がつながっているときは Outlook の送信済みアイテムを出し、そのフォルダーにあるメッセージだけを出す。Gmail と Outlook の両方をつないだ人には切り替えが付き、最後に送ったほうで開く。どちらもつないでいない人には Gmail か Outlook をつなぐよう伝える（AMATE）—— 変異 7 本
+    - PRM-310 送信済みのタブは、Microsoft がつながっているときは Outlook の送信済みアイテムを出し、そのフォルダーにあるメッセージだけを出す。Gmail と Outlook の両方をつないだ人には切り替えが付き、最後に送ったほうで開く。どちらもつないでいない人には Gmail か Outlook をつなぐよう伝える（AMATE）—— 変異 8 本
       - 検査 TST-1297 `test/outlook-sent.test.ts` `Outlook sent mail reads only the Sent Items folder, newest first, and pages by offset`
       - 検査 TST-1298 `test/outlook-sent.test.ts` `Outlook sent mail stops paging at the last page and refuses a cursor it did not issue`
       - 検査 TST-1299 `test/outlook-sent.test.ts` `an Outlook message outside Sent Items is not shown as sent mail`
@@ -174,6 +174,7 @@
       - 検査 TST-3093 `plugins/web-ui/test/sent-mail.test.ts` `sent view asks to connect Gmail or Outlook when neither is connected`
       - 検査 TST-5021 `test/connection-and-sent-mail-entrances.test.ts`
       - 検査 TST-5024 `test/connection-and-sent-mail-entrances.test.ts` `PRM-310: the sent mail paths answer each mailbox's own sent mail, only from Sent Items, and say which is not connected`
+      - 検査 TST-5170 `plugins/web-ui/test/sent-mail.test.ts` `sent view opens on Gmail when it sent last, and shows Outlook alone without a switch`
     - PRM-360 送信済みのタブが出す Outlook の送信済みアイテムは、サインインした人自身のものであり、その読み取りが失敗したときは、提供元と Graph のエラーコードつきで記録する（AMATE）—— 変異 1 本、升 GRD-1・GRD-6
       - 検査 TST-1302 `test/outlook-sent.test.ts` `Outlook sent mail reads the Microsoft connection, and says so when it is missing`
       - 検査 TST-1303 `test/outlook-sent.test.ts` `an Outlook read failure is reported as Outlook, and a forged cursor is a bad request`

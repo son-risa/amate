@@ -8,7 +8,6 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test, type TestContext } from "node:test";
-import { settle } from "../../../test/support/settle.ts";
 
 const ENTRY = new URL("../src/index.ts", import.meta.url).href;
 const HOME = mkdtempSync(join(tmpdir(), "qm-portal-start-"));
@@ -35,6 +34,14 @@ function idToken(claims: object): string {
   const body = `${encoded({ alg: "ES256", kid: "made-up" })}.${encoded(claims)}`;
   const signature = sign("sha256", Buffer.from(body), { key: keys.privateKey, dsaEncoding: "ieee-p1363" });
   return `${body}.${signature.toString("base64url")}`;
+}
+
+async function settle(check: () => boolean, log: () => string): Promise<void> {
+  const deadline = Date.now() + 15_000;
+  while (!check()) {
+    if (Date.now() > deadline) throw new Error(`condition never held: ${log()}`);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
 }
 
 async function serve(t: TestContext, server: Server): Promise<string> {
@@ -124,7 +131,10 @@ async function startPortal(t: TestContext, idp: string, issuer: string, env: Rec
     child.kill("SIGKILL");
     await once(child, "exit");
   });
-  await settle(() => log.includes("public front door") || child.exitCode !== null);
+  await settle(
+    () => log.includes("public front door") || child.exitCode !== null,
+    () => log,
+  );
   assert.equal(child.exitCode, null, log);
   const base = `http://127.0.0.1:${port}`;
   const jar = new Map<string, string>();

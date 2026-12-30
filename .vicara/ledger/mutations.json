@@ -4998,7 +4998,7 @@
     "file": "plugins/web-ui/src/sent-mail.ts",
     "find": "            (views.get(source)!.messages[0]?.sentAt ?? 0) > (views.get(best)!.messages[0]?.sentAt ?? 0) ? source : best,",
     "replace": "            (views.get(source)!.messages[0]?.sentAt ?? 0) < (views.get(best)!.messages[0]?.sentAt ?? 0) ? source : best,",
-    "expect_red": ["TST-1305"],
+    "expect_red": ["TST-1305", "TST-5170"],
     "runner": "web-ui:sent-mail",
     "promise": "PRM-310",
     "aim": "with both connected, the switch opens on the account that sent most recently",
@@ -5006,11 +5006,23 @@
     "by": "hand, 2026-10-13"
   },
   {
+    "id": "sent-switch-always-outlook",
+    "file": "plugins/web-ui/src/sent-mail.ts",
+    "find": "            (views.get(source)!.messages[0]?.sentAt ?? 0) > (views.get(best)!.messages[0]?.sentAt ?? 0) ? source : best,",
+    "replace": "            source || best,",
+    "expect_red": ["TST-5170"],
+    "runner": "web-ui:sent-mail",
+    "promise": "PRM-310",
+    "aim": "with both connected, Gmail opens when it is the one that sent most recently",
+    "why": "a person who last sent from Gmail would land on the older Outlook mailbox",
+    "by": "hand, 2026-12-30"
+  },
+  {
     "id": "sent-not-connected-shown-as-error",
     "file": "plugins/web-ui/src/sent-mail.ts",
     "find": "    if (notConnected(cause)) return null;",
     "replace": "",
-    "expect_red": ["TST-3093"],
+    "expect_red": ["TST-3093", "TST-5170"],
     "runner": "web-ui:sent-mail",
     "promise": "PRM-310",
     "aim": "an account that is not connected is left out, not shown as an error",

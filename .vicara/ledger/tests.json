@@ -21536,5 +21536,11 @@
     "name": "PRM-2004: pinning a message a person wrote in a Slack direct message pins it there, and taking the pin off unpins it there",
     "runner": "core:slack-emoji-and-discord-entrances",
     "promises": ["PRM-2004"]
+  },
+  "TST-5170": {
+    "file": "plugins/web-ui/test/sent-mail.test.ts",
+    "name": "sent view opens on Gmail when it sent last, and shows Outlook alone without a switch",
+    "runner": "web-ui:sent-mail",
+    "promises": ["PRM-310"]
   }
 }

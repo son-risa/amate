@@ -5,7 +5,6 @@ import { once } from "node:events";
 import { createServer as createHttpServer } from "node:http";
 import { createServer, type AddressInfo, type Server, type Socket } from "node:net";
 import { test, type TestContext } from "node:test";
-import { settle } from "../../../test/support/settle.ts";
 
 const ENTRY = new URL("../src/index.ts", import.meta.url).href;
 const START = `
@@ -28,6 +27,14 @@ async function freePort(): Promise<number> {
   const port = await listening(server);
   await closed(server);
   return port;
+}
+
+async function settle(check: () => boolean, log: () => string): Promise<void> {
+  const deadline = Date.now() + 15_000;
+  while (!check()) {
+    if (Date.now() > deadline) throw new Error(`condition never held: ${log()}`);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
 }
 
 async function startAuth(t: TestContext, env: Record<string, string>) {
@@ -58,7 +65,10 @@ async function startAuth(t: TestContext, env: Record<string, string>) {
     child.kill("SIGKILL");
     await exited;
   });
-  await settle(() => log.includes("sign-in broker on") || child.exitCode !== null);
+  await settle(
+    () => log.includes("sign-in broker on") || child.exitCode !== null,
+    () => log,
+  );
   return { base: `http://127.0.0.1:${port}`, child, exited, log: () => log };
 }
 
@@ -145,7 +155,7 @@ async function askForLink(auth: Awaited<ReturnType<typeof startAuth>>): Promise<
     body: new URLSearchParams({ request, email: "admin@example.com" }),
   });
   assert.equal(sent.status, 200, auth.log());
-  await settle(() => outcomes(auth.log()).length > before);
+  await settle(() => outcomes(auth.log()).length > before, auth.log);
   return outcomes(auth.log()).at(-1)!;
 }
 
