@@ -23,6 +23,7 @@ async function start(t: TestContext, env: Record<string, string> = {}) {
   const publicPort = await freePort();
   const { base, code, data, output, stop, terminate } = await startProgram(HOME, {
     PUBLIC_PORT: String(publicPort),
+    SHUTDOWN_DRAIN_MS: "100",
     DATABASE_URL: testDatabaseUrl(),
     PORTAL_SESSION_SECRET: browserSessionDeps.portalSession.secret,
     ...env,
