@@ -67,6 +67,7 @@ function history(gates: Record<string, string> = GATES): { repo: string; before:
     ...gates,
     "src/old.ts": old,
     "src/as-is.ts": "export const same = 1;\n",
+    "plugins/auth/src/old-form.ts": old,
     "src/api/routes/things.ts": ROUTE_TABLE([
       '{ method: "GET", path: "/v1/things", auth: "either", handle: listThings }',
     ]),
@@ -78,10 +79,13 @@ function history(gates: Record<string, string> = GATES): { repo: string; before:
     "plugins/auth/src/pages.ts": 'const title = "Sign in here";\n',
     "plugins/web-ui/src/chat.ts": 'const empty = t("Nothing yet");\n',
   });
-  for (const gone of ["src/old.ts", "src/as-is.ts"]) rmSync(join(repo, gone));
+  for (const gone of ["src/old.ts", "src/as-is.ts", "plugins/auth/src/old-form.ts"]) rmSync(join(repo, gone));
   const after = write(repo, {
     "src/grown.ts": `${old}export const more = 1;\n`,
     "src/moved-as-is.ts": "export const same = 1;\n",
+    "plugins/auth/src/form.ts": `${old}export const more = 1;\n`,
+    "src/INDEX.md": "- Gifts: `src/gift.ts`.\n",
+    "src/wrap.sh": "echo wrapped\n",
     "cli/src/gift.ts": "export const present = 1;\n",
     "src/api/routes/things.ts": ROUTE_TABLE([
       '{ method: "GET", path: "/v1/things", auth: "either", handle: listThings }',
@@ -134,6 +138,7 @@ test("each kind lists only what the new base added, names the gate that walks it
       "migration things/store/0002-backfill <- deploy/layers/amate/test/migration-drift.test.ts",
       "route POST /v1/things <- deploy/layers/amate/test/route-auth.test.ts",
       "screen plugins/admin/ui/spend.ts UNWATCHED +2",
+      "screen plugins/auth/src/form.ts UNWATCHED",
       "screen plugins/auth/src/moved.ts UNWATCHED",
       "screen plugins/fresh/ UNWATCHED",
       "screen plugins/web-ui/src/inbox-chat.ts <- plugins/web-ui/test/bare-copy.test.ts",
@@ -141,6 +146,7 @@ test("each kind lists only what the new base added, names the gate that walks it
       "source src/gift.ts UNWATCHED",
       "source src/grown.ts UNWATCHED",
       "source src/held.ts <- test/held.test.ts",
+      "source src/wrap.sh UNWATCHED",
       "source src/贈り物.md UNWATCHED",
     ]);
   } finally {

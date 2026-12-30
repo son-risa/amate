@@ -3374,15 +3374,27 @@
     "by": "hand, 2026-12-30"
   },
   {
-    "id": "new-surface-source-md-unlisted",
+    "id": "new-surface-source-other-kinds-unlisted",
     "file": "deploy/layers/amate/new-surface.ts",
-    "find": "(?:ts|md)$/;\nconst TEST_FILE",
-    "replace": "ts$/;\nconst TEST_FILE",
+    "find": "const SOURCE_FILE = /^(?:cli\\/)?src\\//;",
+    "replace": "const SOURCE_FILE = /^(?:cli\\/)?src\\/.+\\.ts$/;",
     "expect_red": ["TST-90"],
     "runner": "layer:new-surface",
     "promise": "PRM-31",
-    "aim": "a text the AI reads that upstream adds under src is new surface",
-    "why": "a new instruction to the AI would land with no word to a person",
+    "aim": "a new file of any kind under src is new surface, not only TypeScript",
+    "why": "a shell script, or words the AI reads, could land with no word to a person",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "new-surface-source-index-listed",
+    "file": "deploy/layers/amate/new-surface.ts",
+    "find": "README|CHANGELOG|INDEX",
+    "replace": "README|CHANGELOG",
+    "expect_red": ["TST-90"],
+    "runner": "layer:new-surface",
+    "promise": "PRM-31",
+    "aim": "an index page for people who change the code is not new surface",
+    "why": "each new folder would ask a person to acknowledge a page with no behavior",
     "by": "hand, 2026-12-30"
   },
   {

@@ -2128,7 +2128,8 @@
       "ja": "src と cli/src の新しい file のうち、壊すと根か画面の plugin にある約束の試験が赤になる物の無い file も含めて、",
       "held": [
         "new-surface-source-unlisted",
-        "new-surface-source-md-unlisted",
+        "new-surface-source-other-kinds-unlisted",
+        "new-surface-source-index-listed",
         "new-surface-source-renamed-unlisted",
         "new-surface-source-cli-unlisted",
         "new-surface-source-name-quoted",

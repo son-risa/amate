@@ -15,7 +15,8 @@ const PHRASE = /(?<=["'`>]\s*)[A-Z][a-z’']*(?: [A-Za-z’'-]+)+[.!?…:]?(?=\s
 const SCREEN_SOURCE = /^plugins\/(?:admin|auth|portal|web-ui)\/(?:src|ui|server|public)\/.+\.(?:ts|html)$/;
 const CODE = /^(?:src|plugins\/[^/]+\/(?:src|server))\/.+\.ts$/;
 const PLUGIN_FILE = /^plugins\/[^/]+\/(?:src|ui|server|public)\/.+\.(?:ts|html|js)$/;
-const SOURCE_FILE = /^(?:cli\/)?src\/.+\.(?:ts|md)$/;
+const SOURCE_FILE = /^(?:cli\/)?src\//;
+const PEOPLE_DOCUMENT = /^(?:docs|adrs)\/|(?:^|\/)(?:README|CHANGELOG|INDEX)[^/]*\.md$|^(?:AGENTS|CLAUDE)\.md$/;
 const TEST_FILE = /(?:^|\/)test\/|\.test\.ts$/;
 const EXPORT_SOURCE = /^(?:src|cli\/src|plugins\/[^/]+\/(?:src|server|ui))\/.+\.ts$/;
 const EXPORTED = /^export (?:async )?(?:function|const|class) ([A-Za-z_$][\w$]*)/gm;
@@ -29,7 +30,7 @@ const UNCOUNTED: ReadonlyArray<{ name: string; files: RegExp; why: string }> = [
   { name: "試験", files: TEST_FILE, why: "片ではなく検査。上流が足したか変えた試験は sync.sh --check が回す" },
   {
     name: "文書",
-    files: /^(?:docs|adrs)\/|(?:^|\/)(?:README|CHANGELOG)[^/]*\.md$|^(?:AGENTS|CLAUDE)\.md$/,
+    files: PEOPLE_DOCUMENT,
     why: "人が読む文書。AI が読む .md（SKILL.md・src の下の約束事の文）は含めない",
   },
   { name: "依存の宣言", files: /(?:^|\/)package(?:-lock)?\.json$/, why: "npm ci の後の型検査と試験が当たる" },
@@ -61,7 +62,7 @@ const KIND_LABEL: Record<Kind, string> = {
   env: "読む環境変数（cli/src が読むものは鍵の頭に cli/src: を付け、core と分けて差を取る）",
   copy: "画面の英語の文（2 語以上）",
   screen: "plugin の file（画面・口）",
-  source: "src と cli/src の file（AI が読む .md を含む）",
+  source: "src と cli/src の file（種類を問わない。AI が読む .md を含み、試験と人が読む文書は除く）",
   "route-gone": "消えた API の口",
   "env-gone": "読まなくなった環境変数",
   "screen-gone": "消えた plugin の file",
@@ -315,7 +316,8 @@ export function newSurface(repo: string, oldSha: string, newSha: string, fork = 
     for (const [key, file] of before[kind])
       if (!after[kind].has(key)) items.push({ kind: `${kind}-gone`, key, file, gate: null });
   for (const file of added)
-    if (SOURCE_FILE.test(file) && !TEST_FILE.test(file)) items.push({ kind: "source", key: file, file, gate: null });
+    if (SOURCE_FILE.test(file) && !TEST_FILE.test(file) && !PEOPLE_DOCUMENT.test(file))
+      items.push({ kind: "source", key: file, file, gate: null });
   const goneExports = [...before.export].filter(([name]) => !after.export.has(name));
   const leans = forkLeansOn(
     repo,
