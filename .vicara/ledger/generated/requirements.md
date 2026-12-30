@@ -1692,6 +1692,7 @@
     - PRM-1370 POST /v1/watchers は、グループの範囲からの Gmail の見張りには、頼んだ会員本人の受信箱でも、同僚がそのグループに常設の許しを出した受信箱でも、403 と wrong_watch_scope を返し、何も保存しない。本人の範囲から、その許しで同僚の受信箱を見張る求めにも、同じ答えを返す。（AMATE）—— 変異 3 本
       - 検査 TST-3443 `test/watchers.test.ts` `a group cannot watch a member's Gmail, not even through that member's standing grant`
       - 検査 TST-3446 `test/watchers.test.ts`
+      - 検査 TST-5176 `test/watchers.test.ts` `an org admin is refused a new watch in a group, a stored one stops with the admin's rights, and another person's watch can only be paused`
 - **REQ-45 受信箱（届いた仕事を AI が片付ける）**（上流）
   - 区分: `src/loops`、`src/suggestions`
   - 面: `route:GET /v1/loops/:id/items`、`route:GET /v1/loops/:id/items/:itemId`、`route:PATCH /v1/loops/:id`、`route:POST /v1/loops/:id/fire`、`route:POST /v1/loops/:id/outputs/:outputId/decide`、`loop-source:slack`、`route:GET /v1/inbox`、`route:GET /v1/loops/:id/items/:itemId/image`、`trigger:Loop`、`web-ui-pane:inboxView`、`web-ui-view:inbox`、`web-ui-view:loops`
@@ -6253,6 +6254,11 @@
     - PRM-2149 安全の判定が危ういと見る出来事を webhook が届けたとき、SECURITY_SCREEN が off なら判定に聞かずに回を動かし、observe なら判定に聞いたうえで回を動かし、enforce なら判定に聞いて、安全の構えが dangerous でなければ、承認を待つために回を止める（AMATE）—— 変異 4 本、升 GRD-10
       - 検査 TST-4965 `test/spend-and-screen-entrances.test.ts`
       - 検査 TST-4967 `test/spend-and-screen-entrances.test.ts` `PRM-2149: for a flagged webhook event, SECURITY_SCREEN off runs the turn without the screen, observe asks it and runs the turn, and enforce asks it and holds the turn`
+    - PRM-2151 命令の既定の決まりでは、フォルダを中身ごと消す命令（rm -r・-rf・--recursive）は、人の承認を待つ。ファイルシステムを作る命令（mkfs）と、増え続けるプログラムを定義する命令は断る。1 つの file を消す命令は実行する（AMATE）—— 変異 5 本、升 GRD-10
+      - 検査 TST-4960 `test/approval-command-entrances.test.ts`
+      - 検査 TST-5177 `test/approval-command-entrances.test.ts` `PRM-2151: a recursive delete waits for approval, making a file system is refused, deleting one file runs`
+      - 検査 TST-5178 `test/command-policy.test.ts` `recursive delete is gated in every flag form and order`
+      - 検査 TST-5179 `test/command-policy.test.ts` `fork bomb is denied`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
     - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10

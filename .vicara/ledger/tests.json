@@ -19300,7 +19300,7 @@
   },
   "TST-4960": {
     "file": "test/approval-command-entrances.test.ts",
-    "promises": ["PRM-1479", "PRM-1485", "PRM-1486", "PRM-1530"]
+    "promises": ["PRM-1479", "PRM-1485", "PRM-1486", "PRM-1530", "PRM-2151"]
   },
   "TST-4856": {
     "file": "test/admin-read-write-entrances.test.ts",
@@ -21545,5 +21545,29 @@
     "name": "PRM-1540: one protected path, a file moved out of one, or a link sends the whole change to a person",
     "runner": "core:review-keys-memory-and-records-entrances",
     "promises": ["PRM-1540"]
+  },
+  "TST-5176": {
+    "file": "test/watchers.test.ts",
+    "name": "an org admin is refused a new watch in a group, a stored one stops with the admin's rights, and another person's watch can only be paused",
+    "runner": "core:watchers",
+    "promises": ["PRM-1370"]
+  },
+  "TST-5177": {
+    "file": "test/approval-command-entrances.test.ts",
+    "name": "PRM-2151: a recursive delete waits for approval, making a file system is refused, deleting one file runs",
+    "runner": "core:approval-command-entrances",
+    "promises": ["PRM-2151"]
+  },
+  "TST-5178": {
+    "file": "test/command-policy.test.ts",
+    "name": "recursive delete is gated in every flag form and order",
+    "runner": "core:command-policy",
+    "promises": ["PRM-2151"]
+  },
+  "TST-5179": {
+    "file": "test/command-policy.test.ts",
+    "name": "fork bomb is denied",
+    "runner": "core:command-policy",
+    "promises": ["PRM-2151"]
   }
 }

@@ -63605,5 +63605,65 @@
     "aim": "trust given in one room opens every room",
     "why": "People from outside would be answered in rooms where nobody decided about them.",
     "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "floor-recursive-delete-runs",
+    "file": "src/policy/command-policy.ts",
+    "find": "    decision: \"require_approval\",\n    reason: \"recursive delete\",\n  },\n  {\n    pattern: \"\\\\bgit\\\\s+push\\\\b[^",
+    "replace": "    decision: \"allow\",\n    reason: \"recursive delete\",\n  },\n  {\n    pattern: \"\\\\bgit\\\\s+push\\\\b[^",
+    "expect_red": ["TST-5177"],
+    "runner": "core:approval-command-entrances",
+    "promise": "PRM-2151",
+    "aim": "a recursive delete runs without approval",
+    "why": "the default policy of an organization",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "floor-making-a-file-system-runs",
+    "file": "src/policy/command-policy.ts",
+    "find": "decision: \"deny\", reason: \"destructive / fork bomb\"",
+    "replace": "decision: \"allow\", reason: \"destructive / fork bomb\"",
+    "expect_red": ["TST-5177"],
+    "runner": "core:approval-command-entrances",
+    "promise": "PRM-2151",
+    "aim": "making a file system runs",
+    "why": "the default policy of an organization",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "floor-long-delete-flag-unread",
+    "file": "src/policy/command-policy.ts",
+    "find": "--recursiv|--recursive)(?:\\\\s|$)",
+    "replace": "--recursiv)(?:\\\\s|$)",
+    "expect_red": ["TST-5178"],
+    "runner": "core:command-policy",
+    "promise": "PRM-2151",
+    "aim": "a recursive delete written with the long flag runs without approval",
+    "why": "the default policy of an organization",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "floor-fork-bomb-runs",
+    "file": "src/policy/command-policy.ts",
+    "find": "\"\\\\bmkfs\\\\b|:\\\\(\\\\)\\\\s*\\\\{\"",
+    "replace": "\"\\\\bmkfs\\\\b\"",
+    "expect_red": ["TST-5179"],
+    "runner": "core:command-policy",
+    "promise": "PRM-2151",
+    "aim": "a fork bomb runs",
+    "why": "the default policy of an organization",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "floor-single-delete-asks",
+    "file": "src/policy/command-policy.ts",
+    "find": "-[a-zA-Z]*r[a-zA-Z]*|--r|--re|",
+    "replace": "-[a-zA-Z]+|--r|--re|",
+    "expect_red": ["TST-5177"],
+    "runner": "core:approval-command-entrances",
+    "promise": "PRM-2151",
+    "aim": "deleting one file also waits for approval",
+    "why": "the default policy of an organization",
+    "by": "hand, 2026-12-30"
   }
 ]

@@ -17561,5 +17561,14 @@
     "state": "current",
     "operations": [],
     "settings": ["S-585"]
+  },
+  "PRM-2151": {
+    "name": "Under the default command policy, a command that deletes a folder with everything in it (rm -r, -rf, --recursive) waits for a person's approval; a command that makes a file system (mkfs) or defines a fork bomb is refused, and deleting a single file runs",
+    "ja": "命令の既定の決まりでは、フォルダを中身ごと消す命令（rm -r・-rf・--recursive）は、人の承認を待つ。ファイルシステムを作る命令（mkfs）と、増え続けるプログラムを定義する命令は断る。1 つの file を消す命令は実行する",
+    "requirement": "REQ-52",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-578"]
   }
 }

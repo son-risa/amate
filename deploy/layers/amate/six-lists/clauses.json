@@ -2192,12 +2192,30 @@
     {
       "en": "a member who is not an admin cannot trust them, the trust covers only that room and only the outsiders named,",
       "ja": "admin でない社員は信頼できず、信頼が効くのはその部屋と名指した社外の人だけで、",
-      "held": ["outsider-trust-by-any-member", "outsider-trust-covers-the-unnamed", "outsider-trust-opens-every-room"]
+      "held": ["outsider-trust-by-any-member", "outsider-trust-covers-the-unnamed", "outsider-trust-opens-every-room"],
+      "uncounted": "trustOutsiders in slack-core-client.ts is the one place that writes a trust, and the turn reads it by room and person"
     },
     {
       "en": "and once the organization has turned outside participants off nobody can trust and the turn stays refused",
       "ja": "組織が社外の人の参加を切った後は、だれも信頼できず、回は断られたまま",
       "held": ["outsider-trust-despite-the-off"]
+    }
+  ],
+  "PRM-2151": [
+    {
+      "en": "Under the default command policy, a command that deletes a folder with everything in it (rm -r, -rf, --recursive) waits for a person's approval;",
+      "ja": "命令の既定の決まりでは、フォルダを中身ごと消す命令（rm -r・-rf・--recursive）は、人の承認を待つ。",
+      "held": ["floor-recursive-delete-runs", "floor-long-delete-flag-unread"]
+    },
+    {
+      "en": "a command that makes a file system (mkfs) or defines a fork bomb is refused,",
+      "ja": "ファイルシステムを作る命令（mkfs）と、増え続けるプログラムを定義する命令は断る。",
+      "held": ["floor-making-a-file-system-runs", "floor-fork-bomb-runs"]
+    },
+    {
+      "en": "and deleting a single file runs",
+      "ja": "1 つの file を消す命令は実行する",
+      "held": ["floor-single-delete-asks"]
     }
   ]
 }
