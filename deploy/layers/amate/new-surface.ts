@@ -15,7 +15,7 @@ const PHRASE = /(?<=["'`>]\s*)[A-Z][a-z’']*(?: [A-Za-z’'-]+)+[.!?…:]?(?=\s
 const SCREEN_SOURCE = /^plugins\/(?:admin|auth|portal|web-ui)\/(?:src|ui|server|public)\/.+\.(?:ts|html)$/;
 const CODE = /^(?:src|plugins\/[^/]+\/(?:src|server))\/.+\.ts$/;
 const PLUGIN_FILE = /^plugins\/[^/]+\/(?:src|ui|server|public)\/.+\.(?:ts|html|js)$/;
-const SOURCE_FILE = /^src\/.+\.(?:ts|md)$/;
+const SOURCE_FILE = /^(?:cli\/)?src\/.+\.(?:ts|md)$/;
 const TEST_FILE = /(?:^|\/)test\/|\.test\.ts$/;
 const EXPORT_SOURCE = /^(?:src|cli\/src|plugins\/[^/]+\/(?:src|server|ui))\/.+\.ts$/;
 const EXPORTED = /^export (?:async )?(?:function|const|class) ([A-Za-z_$][\w$]*)/gm;
@@ -61,7 +61,7 @@ const KIND_LABEL: Record<Kind, string> = {
   env: "読む環境変数（cli/src が読むものは鍵の頭に cli/src: を付け、core と分けて差を取る）",
   copy: "画面の英語の文（2 語以上）",
   screen: "plugin の file（画面・口）",
-  source: "src の file（AI が読む .md を含む）",
+  source: "src と cli/src の file（AI が読む .md を含む）",
   "route-gone": "消えた API の口",
   "env-gone": "読まなくなった環境変数",
   "screen-gone": "消えた plugin の file",
@@ -90,7 +90,7 @@ const WEB_UI_GATE: Gate = {
 export type Item = { kind: Kind; key: string; file: string; gate: Gate | null; phrases?: number; forkLeans?: string[] };
 
 function git(repo: string, args: string[], input?: string): Buffer {
-  return execFileSync("git", args, {
+  return execFileSync("git", ["-c", "core.quotePath=false", ...args], {
     cwd: repo,
     input,
     maxBuffer: 1024 * 1024 * 1024,
@@ -291,7 +291,18 @@ export function newSurface(repo: string, oldSha: string, newSha: string, fork = 
   const before = surfaceAt(repo, oldSha);
   const after = surfaceAt(repo, newSha);
   const added = new Set(
-    git(repo, ["diff", "--name-only", "--find-renames", "--diff-filter=A", oldSha, newSha, "--", "plugins", "src"])
+    git(repo, [
+      "diff",
+      "--name-only",
+      "--find-renames=100%",
+      "--diff-filter=A",
+      oldSha,
+      newSha,
+      "--",
+      "plugins",
+      "src",
+      "cli/src",
+    ])
       .toString("utf8")
       .split("\n")
       .filter(Boolean),

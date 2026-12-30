@@ -281,8 +281,8 @@
     "closed": "検査の道具の性質"
   },
   "PRM-31": {
-    "name": "Surface upstream added that no gate walks, a new file under src that no promise's way to break touches included, is red unless acknowledged for this sync only",
-    "ja": "上流が足した、どの門も歩かない面は、約束の壊し方が触れない src の新しい file も含めて、この同期に限って確認済みとしない限り赤になる",
+    "name": "Surface upstream added that no gate walks, a new file under src or cli/src included when no test the sync check runs turns red for a way to break it, is red unless acknowledged for this sync only",
+    "ja": "上流が足した、どの門も歩かない面は、src と cli/src の新しい file のうち、壊すと取り込みの点検が回す試験が赤になる物の無い file も含めて、この同期に限って確認済みとしない限り赤になる",
     "requirement": "REQ-36",
     "origin": "amate",
     "state": "current",

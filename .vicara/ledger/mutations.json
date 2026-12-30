@@ -3386,6 +3386,42 @@
     "by": "hand, 2026-12-30"
   },
   {
+    "id": "new-surface-source-renamed-unlisted",
+    "file": "deploy/layers/amate/new-surface.ts",
+    "find": "--find-renames=100%",
+    "replace": "--find-renames",
+    "expect_red": ["TST-90"],
+    "runner": "layer:new-surface",
+    "promise": "PRM-31",
+    "aim": "a source file moved and changed in the same sync is new surface",
+    "why": "a grown file under a new name would land with no word to a person",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "new-surface-source-cli-unlisted",
+    "file": "deploy/layers/amate/new-surface.ts",
+    "find": "/^(?:cli\\/)?src",
+    "replace": "/^src",
+    "expect_red": ["TST-90"],
+    "runner": "layer:new-surface",
+    "promise": "PRM-31",
+    "aim": "a new file of the command line is new surface",
+    "why": "a new command could land with no word to a person",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "new-surface-source-name-quoted",
+    "file": "deploy/layers/amate/new-surface.ts",
+    "find": "[\"-c\", \"core.quotePath=false\", ...args]",
+    "replace": "args",
+    "expect_red": ["TST-90"],
+    "runner": "layer:new-surface",
+    "promise": "PRM-31",
+    "aim": "a file name outside ASCII is read as it is written",
+    "why": "a file git prints in quotes would match no rule",
+    "by": "hand, 2026-12-30"
+  },
+  {
     "id": "new-surface-source-never-watched",
     "file": "deploy/layers/amate/new-surface.ts",
     "find": "item.kind === \"source\" || ",
