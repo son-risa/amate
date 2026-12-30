@@ -1949,7 +1949,11 @@
   },
   "test/agent-conversations-route.test.ts": {
     "kind": "B",
-    "a_tests": ["deletes an own conversation and its subagents for good once the person signs off"]
+    "a_tests": [
+      "deletes an own conversation and its subagents for good once the person signs off",
+      "lists only the actor's own conversations",
+      "refuses a conversation the actor can't see (404, no existence leak)"
+    ]
   },
   "test/agent-files-route.test.ts": {
     "kind": "B"
@@ -2266,7 +2270,11 @@
   },
   "test/capability-secret-isolation.test.ts": {
     "kind": "B",
-    "a_tests": ["accepts a source-signed request under the previous source secret during rotation"]
+    "a_tests": [
+      "accepts a source-signed request under the previous source secret during rotation",
+      "accepts a capability signed with the previous capability secret during rotation, never the previous source secret",
+      "rejects a capability forged with only the shared source-auth secret (what a surface holds)"
+    ]
   },
   "test/capability-token.test.ts": {
     "kind": "D"
@@ -3072,7 +3080,11 @@
   },
   "test/keychain.test.ts": {
     "kind": "B",
-    "a_tests": ["a credential's writer lease admits one holder until it is released or ends"]
+    "a_tests": [
+      "a credential's writer lease admits one holder until it is released or ends",
+      "deleting a credential needs a capability token and never reaches another person's credential",
+      "saves to the TOKEN's actor and lists only the caller's own credentials"
+    ]
   },
   "test/large-channel-queries.test.ts": {
     "kind": "B"
@@ -3729,7 +3741,10 @@
   },
   "test/principal-links.test.ts": {
     "kind": "B",
-    "a_tests": ["only an org admin manages links, the agent never does, and a directory member stays canonical"]
+    "a_tests": [
+      "only an org admin manages links, the agent never does, and a directory member stays canonical",
+      "surfaces resolve a sign-in to its canonical principal"
+    ]
   },
   "test/process-level-stores.test.ts": {
     "kind": "B"
@@ -4185,7 +4200,19 @@
     "kind": "B"
   },
   "test/session-pins.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "caps pins per conversation",
+      "mirrors an entry pin to a native Slack pin in a DM — and only there",
+      "nested children pin, list, and remove notes in the human conversation",
+      "pinning and unpinning each leave an audit row naming who did it",
+      "pins a free-text note and lists it",
+      "pins a transcript entry by seq with a preview",
+      "rejects a seq that doesn't exist",
+      "rejects a token not bound to a conversation",
+      "rejects an empty pin",
+      "unpins an item"
+    ]
   },
   "test/session-runtime-setting.test.ts": {
     "kind": "B"
@@ -4636,7 +4663,12 @@
     "kind": "C"
   },
   "test/surface-context.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "gates a file pull on the ASKER's visibility — a private channel's file is refused to a non-member, served to a member",
+      "refuses a private channel the asking actor isn't a member of — never parks it",
+      "refuses a raw channel id the actor can't be confirmed to see (fail-closed)"
+    ]
   },
   "test/surface-post-files.test.ts": {
     "kind": "B"
