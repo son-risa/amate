@@ -11,7 +11,7 @@ concurrency:
   group: mutation-${{ github.event.pull_request.number || github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
-  VICARA: 21d1b1908fb64de8fede4cf9b41d0ea7defe342b
+  REQ_TOOLS: 3e640901c8e96588cd9f834b917a22f1d6153249
 jobs:
   pick:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
@@ -30,9 +30,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
-          repository: son-risa/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: son-risa/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -45,15 +45,15 @@ jobs:
         run: |
           set -o pipefail
           if [ "$EVENT" = pull_request ]; then
-            node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" --changed-only --since "$(git -C repo rev-parse HEAD^1)"
+            node req-tools/mutation/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" --changed-only --since "$(git -C repo rev-parse HEAD^1)"
           elif [ "$EVENT" = schedule ]; then
             last=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mutation-results&per_page=100" |
               jq -rs '[.[].artifacts[] | select(.expired | not).workflow_run | select(.head_branch == "main" and .head_repository_id == .repository_id).id] | max // empty')
             if [ -n "$last" ]; then gh run download "$last" --repo "$GITHUB_REPOSITORY" --name mutation-results --dir kept; fi
-            node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" ${last:+--results "$PWD/kept/mutation_results.json"}
+            node req-tools/mutation/bin/mutation-due.ts --repo repo --out "$PWD/keys.txt" ${last:+--results "$PWD/kept/mutation_results.json"}
             if ! grep -qx mode=full "$GITHUB_OUTPUT"; then : > keys.txt; fi
           else
-            node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/keys.txt"
+            node req-tools/mutation/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/keys.txt"
           fi
           count=$(wc -l < keys.txt)
           echo "$count targets" >> "$GITHUB_STEP_SUMMARY"
@@ -93,9 +93,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
-          repository: son-risa/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: son-risa/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -133,7 +133,7 @@ jobs:
           allowed=1
           if [ "$EVENT" = pull_request ]; then allowed=0; fi
           rc=0
-          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
+          node req-tools/mutation/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --early -j 3 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
           judged=$(jq '.results | length' "out/result-$SHARD.json") || judged=0
@@ -160,9 +160,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
-          repository: son-risa/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: son-risa/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -175,7 +175,7 @@ jobs:
       - name: Put the shards together
         run: |
           rc=0
-          node vicara/packages/core/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$VICARA" --os linux \
+          node req-tools/mutation/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$REQ_TOOLS" --os linux \
             --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" shards/result-*.json > merged.txt 2>&1 || rc=$?
           tee -a "$GITHUB_STEP_SUMMARY" < merged.txt
           exit "$rc"
