@@ -34957,6 +34957,18 @@
     "by": "hand, 2026-12-23"
   },
   {
+    "id": "ask-decide-in-another-name",
+    "file": "src/api/routes/keychain.ts",
+    "find": "    path: \"/v1/keychain/approvals/:id\",\n    browser: true,\n    actor: \"body.principalId\",\n",
+    "replace": "    path: \"/v1/keychain/approvals/:id\",\n    browser: true,\n",
+    "expect_red": ["TST-5051"],
+    "runner": "core:key-ask-entrances",
+    "promise": "PRM-112",
+    "aim": "a signed-in person decides on a request in the owner's name",
+    "why": "anyone signed in could approve the use of someone else's key",
+    "by": "hand, 2026-12-30"
+  },
+  {
     "id": "ask-approve-anyone",
     "file": "src/credentials/keychain.ts",
     "find": "    if (!samePerson(cred.ownerId, ownerId)) {\n",

@@ -502,7 +502,7 @@ test("PRM-1101: when the refresh lock cannot be taken, a token still valid is us
   assert.deepEqual(await withLockHeld("U2"), [409, undefined]);
 });
 
-test("PRM-63: on the person's computer a mail connection is a broker session and never the token, and it sends only in the turn the person spoke in", async () => {
+test("PRM-63: on the person's computer an Outlook connection is a broker session and never the token, and it sends only in the turn the person spoke in", async () => {
   await selectDefaultSandbox(built, "U1", personalScope("U1"));
   await connect("U1");
   answer = () => ({ json: DRAFT });

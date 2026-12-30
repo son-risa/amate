@@ -32,10 +32,11 @@ before(async () => {
 });
 
 let saved = 0;
-async function asked(claims: Partial<CapabilityClaims> = {}, extra: Json = {}) {
+async function asked(claims: Partial<CapabilityClaims> = {}, extra: Json = {}, title?: string) {
   const service = `service-${++saved}`;
   const { id } = await built.keychain!.save({ ownerId: "alice", service, secret: "plain words", envKey: "PLAIN" });
   const turn = await agentTurn("bob", CHANNEL, claims);
+  if (title) await built.sessions.updateTitle(turn.sessionId, title);
   const headers = { "x-agent-capability": turn.token, "content-type": "application/json" };
   const body = JSON.stringify({ credential: id, purpose: "read the report", ...extra });
   const { status, json } = await send("POST", "/v1/keychain/asks", headers, body);
@@ -44,9 +45,9 @@ async function asked(claims: Partial<CapabilityClaims> = {}, extra: Json = {}) {
   return { ask: json.ask as Json, credential: id, sessionId: turn.sessionId };
 }
 
-async function decide(person: string, ask: Json, decision: "once" | "standing" | "deny") {
+async function decide(person: string, ask: Json, decision: "once" | "standing" | "deny", as = person) {
   const { status, json } = await signed(person, "POST", `/v1/keychain/approvals/${ask.id}`, {
-    principalId: person,
+    principalId: as,
     decision,
   });
   return { status, json, state: json.ask?.status };
@@ -61,11 +62,13 @@ const waiting = async (ask: Json) => ((await overview()).asks as Json[]).some((o
 
 test("PRM-112: only the owner approves or declines a request that uses a key", async () => {
   const { ask, credential } = await asked();
-  for (const [person, decision] of [
-    ["bob", "standing"],
-    ["mallory", "deny"],
+  for (const [person, decision, as] of [
+    ["bob", "standing", "bob"],
+    ["bob", "standing", "alice"],
+    ["mallory", "deny", "mallory"],
+    ["mallory", "deny", "alice"],
   ] as const) {
-    assert.equal((await decide(person, ask, decision)).status, 403, person);
+    assert.equal((await decide(person, ask, decision, as)).status, 403, `${person} as ${as}`);
     assert.deepEqual([await waiting(ask), await grantsOf(credential)], [true, []], person);
   }
   const approved = await decide("alice", ask, "standing");
@@ -171,8 +174,10 @@ test("PRM-115: an approval card reaches the owner, and the place the request cam
 
 test("PRM-115: an approval card names a conversation by its title only to an owner who may see it", async () => {
   const shown = async (title: string, mayRead: boolean) => {
-    const { ask, sessionId } = await asked();
-    await built.sessions.updateTitle(sessionId, title);
+    const { ask, sessionId } = await asked({}, {}, title);
+    const card = (await built.deliveries.pending("principal")).find((d) => d.destination.keychainAskId === ask.id);
+    assert.ok(card);
+    assert.ok(!JSON.stringify(card).includes("Quiet plan"));
     if (mayRead) await built.sessions.addParticipant(sessionId, "alice");
     return (await decide("alice", ask, "deny")).json.conversation;
   };

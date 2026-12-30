@@ -67,7 +67,7 @@ const slackUser = (id: string) => {
     id,
     team_id: "T1",
     is_bot: id === "UBOT",
-    name: { U2: "bo.person" }[id] ?? id.toLowerCase(),
+    name: { U2: "bo.test" }[id] ?? id.toLowerCase(),
     real_name: name,
     profile: { email: `${id.toLowerCase()}@example.com`, display_name: name },
   };
@@ -637,15 +637,15 @@ async function asAi(person: string, path: string, body?: Json, claims: Partial<C
 }
 
 test("PRM-191: the AI's post calls only rostered people outside addresses, links and code, and a sent quote names people without calling them", async () => {
-  const written = "@Bo Person and @Nobody, write a@bo.person or http://example.com/@bo.person and `@Bo Person`";
+  const written = "@Bo Person and @Nobody, write a@bo.test or http://example.com/@bo.test and `@Bo Person`";
   await say("C191", `!post ${written}`);
   await settle(() => calls("chat.postMessage", "C191").some((c) => c.form.get("text")?.includes("write")));
   const post = calls("chat.postMessage", "C191")
     .map((c) => c.form.get("text")!)
     .find((text) => text.includes("write"))!;
   assert.ok(post.startsWith("<@U2> and @Nobody"), post);
-  assert.ok(post.includes("a@bo.person"), post);
-  assert.ok(post.includes("<http://example.com/@bo.person>"), post);
+  assert.ok(post.includes("a@bo.test"), post);
+  assert.ok(post.includes("<http://example.com/@bo.test>"), post);
   assert.ok(post.includes("`@Bo Person`"), post);
   assert.equal(post.split("<@").length, 2, post);
 
@@ -676,7 +676,7 @@ test("PRM-191: the AI's post calls only rostered people outside addresses, links
   assert.equal(out.status, 200, JSON.stringify(out.json));
   const quoted = calls("chat.postMessage", "C191Q")[0]!.form.get("text")!;
   assert.ok(!quoted.includes("<@"), quoted);
-  assert.match(quoted, /^You wrote: @bo[. ]person and @Cy please look$/i);
+  assert.match(quoted, /^You wrote: @bo[. ](?:person|test) and @Cy please look$/i);
 });
 
 test("PRM-2004: pinning a message a person wrote in a Slack direct message pins it there, and taking the pin off unpins it there", async () => {

@@ -20856,7 +20856,7 @@
   },
   "TST-5062": {
     "file": "test/key-broker-entrances.test.ts",
-    "name": "PRM-63: on the person's computer a mail connection is a broker session and never the token, and it sends only in the turn the person spoke in",
+    "name": "PRM-63: on the person's computer an Outlook connection is a broker session and never the token, and it sends only in the turn the person spoke in",
     "runner": "core:key-broker-entrances",
     "promises": ["PRM-63"]
   },
@@ -21453,7 +21453,7 @@
     "file": "test/turn-command-entrances.test.ts",
     "name": "PRM-20: a mail token stays out of every shared conversation, even an Open one where the owner speaks",
     "runner": "core:turn-command-entrances",
-    "promises": ["PRM-20"]
+    "promises": ["PRM-19", "PRM-20"]
   },
   "TST-5157": {
     "file": "test/turn-command-entrances.test.ts",
@@ -21471,7 +21471,7 @@
     "file": "test/turn-command-entrances.test.ts",
     "name": "PRM-171: one one-time key per command, spent only after the others hold up, and a revoked key is refused",
     "runner": "core:turn-command-entrances",
-    "promises": ["PRM-171"]
+    "promises": ["PRM-114", "PRM-171"]
   },
   "TST-5160": {
     "file": "test/turn-command-entrances.test.ts",
