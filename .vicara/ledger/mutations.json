@@ -16634,6 +16634,30 @@
     "by": "hand, 2026-12-30"
   },
   {
+    "id": "custom-provider-refusal-keeps-stored-key",
+    "file": "src/api/routes/admin/custom-providers.ts",
+    "find": "createExactSecretValueMasker([apiKey ?? \"\", listKey ?? \"\"])",
+    "replace": "createExactSecretValueMasker([apiKey ?? \"\"])",
+    "expect_red": ["TST-1628"],
+    "runner": "core:custom-provider-google",
+    "promise": "PRM-214",
+    "aim": "only the key typed in the request is masked",
+    "why": "a refused listing made with the saved key would hold that key",
+    "by": "hand, 2026-12-30"
+  },
+  {
+    "id": "custom-provider-address-refusal-keeps-key",
+    "file": "src/api/routes/admin/custom-providers.ts",
+    "find": "return refuse(\"bad_request\", errMessage(e));\n  }\n  listKey =",
+    "replace": "return sendJson(ctx.res, 400, { error: \"bad_request\", message: errMessage(e) });\n  }\n  listKey =",
+    "expect_red": ["TST-1628"],
+    "runner": "core:custom-provider-google",
+    "promise": "PRM-214",
+    "aim": "the refusal of an address goes out without the mask",
+    "why": "a key put in the address by mistake would be in the answer",
+    "by": "hand, 2026-12-30"
+  },
+  {
     "id": "admin-gate-open-directory",
     "file": "src/api/routes/shared.ts",
     "find": "  if (!actor || !standing) {\n",

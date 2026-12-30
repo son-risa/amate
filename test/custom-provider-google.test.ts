@@ -545,6 +545,8 @@ test("a google listing that fails for a reason other than the key is refused as 
     assert.equal((await register(baseUrl)).body.error, "bad_request");
     assert.equal((await register(baseUrl, "openai", [{ id: "gemfail-openai" }])).body.error, "bad_request");
     assert.deepEqual(redirected, []);
+    const badAddress = await register(`${KEY}://x`);
+    assert.match(badAddress.body.message ?? "", /must be an http\(s\) URL, got (?!goog-qa-key)/);
 
     for (const status of [401, 403]) {
       reply = { status, body: `{"error":{"status":"KEY_REFUSED_${status}","key":"${KEY}"}}` };
@@ -600,6 +602,16 @@ test("a google listing that fails for a reason other than the key is refused as 
     assert.equal((await register(baseUrl)).status, 200);
     const listed = (await built.customProviders!.statuses()).find((p) => p.id === "gemfail");
     assert.deepEqual(listed?.models, [{ id: "gemini-ok" }]);
+
+    const accepting = reply;
+    reply = { status: 401, body: `no access for ${KEY}` };
+    const stored = await fetch(`${base}/v1/admin/custom-providers/gemfail`, {
+      method: "PUT",
+      headers: ADMIN,
+      body: JSON.stringify({ name: "Gemini Failure", protocol: "google", baseUrl, models: [] }),
+    });
+    assert.match(((await stored.json()) as { message: string }).message, /http 401 no access for (?!goog-qa-key)/);
+    reply = accepting;
 
     const second = await fetch(`${base}/v1/admin/custom-providers/gemfail2`, {
       method: "PUT",

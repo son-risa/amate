@@ -186,18 +186,21 @@ export async function putCustomProvider(ctx: ApiCtx): Promise<void> {
     models: Array.isArray(body.models) ? (body.models as CustomProviderSpec["models"]) : [],
   };
   const apiKey = typeof body.apiKey === "string" && body.apiKey.trim() ? body.apiKey.trim() : undefined;
+  let listKey: string | undefined;
+  const refuse = (error: string, message: string) => {
+    const maskKey = createExactSecretValueMasker([apiKey ?? "", listKey ?? ""]);
+    return sendJson(ctx.res, 400, { error, message: maskKey(message) });
+  };
   try {
     parseProviderBaseUrl(`custom provider ${id} baseUrl`, spec.baseUrl);
     if (apiKey !== undefined) validateHeaderValue("apiKey", apiKey);
   } catch (e) {
-    return sendJson(ctx.res, 400, { error: "bad_request", message: errMessage(e) });
+    return refuse("bad_request", errMessage(e));
   }
-  const listKey =
+  listKey =
     spec.protocol === "google" && spec.models.length === 0 && body.validate !== false
       ? (apiKey ?? (await ctx.deps.customProviders.resolveKey(id)) ?? undefined)
       : undefined;
-  const maskKey = createExactSecretValueMasker([apiKey ?? "", listKey ?? ""]);
-  const refuse = (error: string, message: string) => sendJson(ctx.res, 400, { error, message: maskKey(message) });
   if (listKey) {
     const listed = await listGeminiModels(ctx, spec.baseUrl, listKey);
     if (typeof listed === "object" && "refused" in listed) {
