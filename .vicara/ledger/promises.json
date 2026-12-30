@@ -10666,11 +10666,6 @@
     "settings": ["S-597"]
   },
   "PRM-1454": {
-    "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how the approval rules of commands are read, and one failure text) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（命令の承認の決まりの読み方と、失敗の文 1 つ）は、この約束に触れない",
-      "upstream": { "files": ["src/api/runtime-config.ts", "src/resolution/config-store.ts#createConfigStore"] }
-    },
     "name": "GET /v1/runtime-config gives gpt-6.1-sol-ultrafast as the runtime of app edit chats until an admin PUTs another, gives the admin's model and effort while set, and the default again after inherit; on a deployment that does not offer the model it gives no app edit runtime and logs the model and the reason",
     "ja": "GET /v1/runtime-config は、アプリを直す会話のモデルとして、管理者が別のものを PUT するまで gpt-6.1-sol-ultrafast を返し、入っている間は管理者のモデルと深さを、inherit の後はまた既定を返す。そのモデルを出していない配備では、アプリを直す会話のモデルを返さず、モデルの名前と理由を記録に出す",
     "requirement": "REQ-53",
@@ -11495,7 +11490,7 @@
     "name": "An auto-pilot change that touches one protected path goes to a person as a whole, even when its other files are ordinary; a file moved out of a protected path still goes to a person, and so does a symbolic link",
     "ja": "自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す",
     "requirement": "REQ-394",
-    "origin": "upstream",
+    "origin": "amate",
     "state": "current",
     "operations": [],
     "settings": []
@@ -17557,5 +17552,14 @@
     "state": "current",
     "operations": [],
     "settings": ["S-370"]
+  },
+  "PRM-2150": {
+    "name": "Where neither the organization nor the deployment has set anything for Slack rooms with people from outside, a turn in such a room is refused until an organization owner or admin trusts the outsiders there; a member who is not an admin cannot trust them, the trust covers only that room and only the outsiders named, and once the organization has turned outside participants off nobody can trust and the turn stays refused",
+    "ja": "社外の人がいる Slack の部屋について組織も配備も何も決めていないとき、その部屋の回は、組織の owner か admin がそこにいる社外の人を信頼するまで断る。admin でない社員は信頼できず、信頼が効くのはその部屋と名指した社外の人だけで、組織が社外の人の参加を切った後は、だれも信頼できず、回は断られたまま",
+    "requirement": "REQ-103",
+    "origin": "amate",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-585"]
   }
 }

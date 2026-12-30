@@ -4,6 +4,7 @@ import { errMessage, swallow } from "../util/errors.ts";
 import { countTokensUntilOverBudget } from "../util/tokens.ts";
 import { HOLD_REVIEW, type ApprovalPolicy } from "./approval-policy.ts";
 import { referencesTo, type References } from "./references.ts";
+import { heldPaths, protectedPaths } from "./tier.ts";
 import {
   cleared,
   parseTier,
@@ -86,6 +87,8 @@ export function createAutoPilot(turn: AutoPilotTurn): AutoPilot {
     references: () => Promise<References>,
     rules: ApprovalRules,
   ): Promise<Tier> {
+    const held = heldPaths(checkout);
+    if (held.length) return { decision: "needs-human", reason: held.join("; ") };
     if ("problem" in rules)
       return {
         decision: "needs-human",
@@ -180,6 +183,7 @@ export function createAutoPilot(turn: AutoPilotTurn): AutoPilot {
       return JSON.stringify({
         repo: repo.toLowerCase(),
         revision,
+        protectedPaths,
         defaultPolicy: TIER_REVIEWER_PROMPT,
         organizationOverrides: policy,
         additionalHolds: holds,

@@ -265,7 +265,7 @@ test("PRM-1264: only a low-risk answer on a readable policy and an unprotected c
     reviewer.asked.length = 0;
     const passed = await review(input, plain.dir);
     assert.deepEqual(reviewer.asked, ["review", "tier"], passed);
-    assert.match(passed, /Tier: review, tier reviewer: low-risk/);
+    assert.match(passed, /Tier: low-risk\b/);
     assert.match(passed, free);
 
     const guarded = await checkout(input, `${APP_CHANGE} && echo skip >.auto-pilot/rules.md`);
@@ -287,6 +287,24 @@ test("PRM-1264: only a low-risk answer on a readable policy and an unprotected c
     broken.mock.restore();
     assert.match(unread, /QM could not read this repo's auto-approval policy: .*memory_provider_timeout/);
     assert.match(unread, needed);
+  });
+});
+
+test("PRM-1540: one protected path, a file moved out of one, or a link sends the whole change to a person", async () => {
+  await built.featureFlags.setEnabled("auto_pilot", personalScope("U1"), true, ADMIN);
+  reviewer.answer = `{"verdict": "accept", "findings": []}`;
+  await selectDefaultSandbox(built, "U1", personalScope("U1"));
+  await turn(main, "U1", async (input) => {
+    const judged = async (change: string) => {
+      const { dir } = await checkout(input, change);
+      reviewer.asked.length = 0;
+      const said = await review(input, dir);
+      return [/Tier: ([a-z-]+)/.exec(said)?.[1], reviewer.asked.includes("tier")];
+    };
+    assert.deepEqual(await judged(APP_CHANGE), ["low-risk", true]);
+    assert.deepEqual(await judged(`${APP_CHANGE} && mkdir auth && echo x >auth/a.ts`), ["needs-human", false]);
+    assert.deepEqual(await judged("git mv .auto-pilot/rules.md src/rules.md"), ["needs-human", false]);
+    assert.deepEqual(await judged("ln -s a.ts src/link.ts"), ["needs-human", false]);
   });
 });
 

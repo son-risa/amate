@@ -2182,5 +2182,22 @@
       "ja": "enforce なら判定に聞いて、安全の構えが dangerous でなければ、承認を待つために回を止める",
       "held": ["security-screen-enforce-runs"]
     }
+  ],
+  "PRM-2150": [
+    {
+      "en": "Where neither the organization nor the deployment has set anything for Slack rooms with people from outside, a turn in such a room is refused until an organization owner or admin trusts the outsiders there;",
+      "ja": "社外の人がいる Slack の部屋について組織も配備も何も決めていないとき、その部屋の回は、組織の owner か admin がそこにいる社外の人を信頼するまで断る。",
+      "held": ["outsider-trust-unread-by-the-turn"]
+    },
+    {
+      "en": "a member who is not an admin cannot trust them, the trust covers only that room and only the outsiders named,",
+      "ja": "admin でない社員は信頼できず、信頼が効くのはその部屋と名指した社外の人だけで、",
+      "held": ["outsider-trust-by-any-member", "outsider-trust-covers-the-unnamed", "outsider-trust-opens-every-room"]
+    },
+    {
+      "en": "and once the organization has turned outside participants off nobody can trust and the turn stays refused",
+      "ja": "組織が社外の人の参加を切った後は、だれも信頼できず、回は断られたまま",
+      "held": ["outsider-trust-despite-the-off"]
+    }
   ]
 }

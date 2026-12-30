@@ -8487,13 +8487,7 @@
   },
   "TST-1986": {
     "file": "test/capability-routes.test.ts",
-    "name": "another public-channel user can read an OWNER cron but cannot patch, run, or delete it",
-    "runner": "core:capability-routes",
-    "promises": ["PRM-566", "PRM-567"]
-  },
-  "TST-1987": {
-    "file": "test/capability-routes.test.ts",
-    "name": "a channel cron is readable by a member but never administrable by them (your boss's channel cron stays out of your DM's control)",
+    "name": "another user can read a cron but never administer it, from the same public channel or from their DM",
     "runner": "core:capability-routes",
     "promises": ["PRM-566", "PRM-567"]
   },
@@ -10995,7 +10989,7 @@
   },
   "TST-3119": {
     "file": "test/meeting-routes.test.ts",
-    "name": "without a calendar connection the start turn ends silently and the note offers the connection",
+    "name": "without a calendar connection the meeting is titled by its start and the note has no brief",
     "promises": ["PRM-1123"]
   },
   "TST-3120": {
@@ -11069,7 +11063,7 @@
   },
   "TST-3133": {
     "file": "test/admin-external-users.test.ts",
-    "name": "invitation links work without email delivery and are single use, scoped, and revocable",
+    "name": "mailbox invitation links are single use, scoped, and revocable",
     "runner": "core:admin-external-users",
     "promises": ["PRM-1133", "PRM-1134"]
   },
@@ -12773,14 +12767,7 @@
   },
   "TST-3567": {
     "file": "test/app-edit-runtime.test.ts",
-    "name": "app edit chats default to Sol Ultrafast, the org setting replaces it, and clearing it restores the default",
-    "runner": "core:app-edit-runtime",
-    "promises": ["PRM-1454"]
-  },
-  "TST-3568": {
-    "file": "test/app-edit-runtime.test.ts",
-    "name": "a deployment that does not offer Sol Ultrafast falls back to the conversation runtime and logs why",
-    "runner": "core:app-edit-runtime",
+    "name": "an own OpenAI key is offered neither Sol Ultrafast for app edits nor fast mode, and the org setting still applies",
     "promises": ["PRM-1454"]
   },
   "TST-3569": {
@@ -14227,18 +14214,6 @@
     "name": "validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader",
     "runner": "core:auto-pilot-scripts",
     "promises": ["PRM-1539"]
-  },
-  "TST-3838": {
-    "file": "test/auto-pilot-tier.test.ts",
-    "name": "ordinary code and tests reach the tier reviewer; protected paths hold the whole change",
-    "runner": "core:auto-pilot-tier",
-    "promises": ["PRM-1540"]
-  },
-  "TST-3839": {
-    "file": "test/auto-pilot-tier.test.ts",
-    "name": "a rename is judged by both of its paths and a link always needs a human, as git reports them",
-    "runner": "core:auto-pilot-tier",
-    "promises": ["PRM-1540"]
   },
   "TST-3840": {
     "file": "test/ci-watch.test.ts",
@@ -21108,6 +21083,7 @@
       "PRM-1263",
       "PRM-1264",
       "PRM-1305",
+      "PRM-1540",
       "PRM-1767",
       "PRM-1817",
       "PRM-2071",
@@ -21542,5 +21518,32 @@
     "name": "sent view opens on Gmail when it sent last, and shows Outlook alone without a switch",
     "runner": "web-ui:sent-mail",
     "promises": ["PRM-310"]
+  },
+  "TST-5171": {
+    "file": "test/outsider-trust-entrances.test.ts",
+    "name": "PRM-2150: a Slack room with outsiders is answered only for the ones an admin trusted there",
+    "runner": "core:outsider-trust-entrances",
+    "promises": ["PRM-2150"]
+  },
+  "TST-5172": {
+    "file": "test/outsider-trust-entrances.test.ts",
+    "runner": "core:outsider-trust-entrances",
+    "promises": ["PRM-2150"]
+  },
+  "TST-5173": {
+    "file": "test/app-edit-default-entrances.test.ts",
+    "promises": ["PRM-1454"]
+  },
+  "TST-5174": {
+    "file": "test/app-edit-default-entrances.test.ts",
+    "name": "PRM-1454: app edits run on the default model where it is offered, on the admin's while set, and on neither where it is not offered",
+    "runner": "core:app-edit-default-entrances",
+    "promises": ["PRM-1454"]
+  },
+  "TST-5175": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-1540: one protected path, a file moved out of one, or a link sends the whole change to a person",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-1540"]
   }
 }

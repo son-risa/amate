@@ -134,7 +134,7 @@ test("a clean app change goes to the tier reviewer with the org's approval polic
     "sh",
     [
       "-c",
-      `git checkout -q main && mkdir -p .github bin lib/src && echo 'jobs: .github/jobs.json' >.github/ci.yml && echo '{"run":"npm run check"}' >.github/jobs.json && echo 'node src/a.ts' >bin/check.sh && echo 'CI runs src/a.ts' >INDEX.md && echo 'lib/src/a.ts' >other.txt && touch lib/src/a.ts && ln -s /etc/hosts moved && echo '{"scripts":{"check":"sh bin/check.sh"}}' >package.json && git add -A && git -c user.name=A -c user.email=a@x commit -qm ci && git checkout -qb feature && echo 'export const a = 3' >src/a.ts && echo 'export * from "./src/a.ts"' >new.ts && ln -s /etc/hosts hosts && git mv moved lib/moved && git update-index --add --cacheinfo 160000,${"a".repeat(40)},vendor && git config diff.ignoreSubmodules all && git add new.ts hosts src && git -c user.name=A -c user.email=a@x commit -qm app`,
+      `git checkout -q main && mkdir -p .github bin lib/src && echo 'jobs: .github/jobs.json' >.github/ci.yml && echo '{"run":"npm run check"}' >.github/jobs.json && echo 'node src/a.ts' >bin/check.sh && echo 'CI runs src/a.ts' >INDEX.md && echo 'lib/src/a.ts' >other.txt && touch lib/src/a.ts && echo '{"scripts":{"check":"sh bin/check.sh"}}' >package.json && git add -A && git -c user.name=A -c user.email=a@x commit -qm ci && git checkout -qb feature && echo 'export const a = 3' >src/a.ts && echo 'export * from "./src/a.ts"' >new.ts && git add new.ts src && git -c user.name=A -c user.email=a@x commit -qm app`,
     ],
     { cwd: dir },
   );
@@ -155,14 +155,7 @@ test("a clean app change goes to the tier reviewer with the org's approval polic
   });
   const tierInput = JSON.parse(prompts[1]!);
   assert.match(tierInput.change.body, /\+export const a = 3/);
-  assert.deepEqual(tierInput.modes.split("\n"), [
-    "000000 120000 hosts",
-    "000000 120000 lib/moved",
-    "120000 000000 moved",
-    "000000 100644 new.ts",
-    "100644 100644 src/a.ts",
-    "000000 160000 vendor",
-  ]);
+  assert.deepEqual(tierInput.modes.split("\n"), ["000000 100644 new.ts", "100644 100644 src/a.ts"]);
   assert.equal(
     tierInput.references,
     'INDEX.md\n1:CI runs src/a.ts\nbin/check.sh\n1:node src/a.ts\npackage.json\n1:{"scripts":{"check":"sh bin/check.sh"}}\n.github/jobs.json\n1:{"run":"npm run check"}\n.github/ci.yml\n1:jobs: .github/jobs.json\nnew.ts imports src/a.ts\n',
@@ -239,7 +232,7 @@ test("a clean app change goes to the tier reviewer with the org's approval polic
   assert.equal(mergeable((await autoPilot.review({ dir, base: "main" })).record), true);
   const evidence = JSON.parse(prompts.at(-1)!);
   assert.equal(evidence.change, undefined);
-  assert.deepEqual(evidence.files, ["hosts", "lib/moved", "moved", "new.ts", "src/a.ts", "vendor"]);
+  assert.deepEqual(evidence.files, ["new.ts", "src/a.ts"]);
   const unread = createAutoPilot({
     ...turn,
     approvalPolicy: async () => {

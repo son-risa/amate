@@ -18,7 +18,7 @@
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 23（上流 5、AMATE 18）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 53（上流 19、AMATE 34）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 53（上流 18、AMATE 35）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
@@ -794,7 +794,7 @@
     - 検査 TST-4829 `test/meeting-entrances.test.ts` `PRM-1122: While the person's meeting_recorder flag is off, POST /v1/web/meetings answers 404`
   - PRM-1123 POST /v1/web/meetings に新しい会議の id を渡すと、開いた会話の道 /s/<会話の id> を付けて 201 を返し、その会話の題は startedAt に進行中の Google カレンダーの予定の題になる。Google カレンダーにつながっておらず app も渡さないときは、題は渡した時間帯での「Meeting · <月 日, 時刻>」になる（AMATE）—— 変異 3 本
     - 検査 TST-3113 `test/meeting-routes.test.ts` `a meeting opens with a brief, stores speech once as overheard lines, checks in, and is written up`
-    - 検査 TST-3119 `test/meeting-routes.test.ts` `without a calendar connection the start turn ends silently and the note offers the connection`
+    - 検査 TST-3119 `test/meeting-routes.test.ts` `without a calendar connection the meeting is titled by its start and the note has no brief`
     - 検査 TST-4827 `test/meeting-entrances.test.ts`
     - 検査 TST-4830 `test/meeting-entrances.test.ts` `PRM-1123: POST /v1/web/meetings with a new meeting id answers 201 with the path /s/<conversation id> of the conversation it opens, titled with the Google Calendar event under way at startedAt; with no Google Calendar connection and no app given, the conversation is titled Meeting · <month day, time> in the timezone given`
   - PRM-1124 POST /v1/web/meetings/:id/speech で文字に起こせた区切りは、聞き取った行として残り、speaker が others なら名前は Others になり、返事にはその文字と次の区切りの起こしに渡す文が入る。起こした文字が空の区切りには空の文字を返し、何も残さない（AMATE）—— 変異 2 本
@@ -1581,9 +1581,9 @@
       - 検査 TST-3835 `test/auto-pilot-scripts.test.ts` `validate-guardrails accepts a grounded rule and prints its memory fact`
       - 検査 TST-3836 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects rules that are malformed, repeated or not grounded in files that were read`
       - 検査 TST-3837 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader`
-    - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す（上流）—— 変異 3 本
-      - 検査 TST-3838 `test/auto-pilot-tier.test.ts` `ordinary code and tests reach the tier reviewer; protected paths hold the whole change`
-      - 検査 TST-3839 `test/auto-pilot-tier.test.ts` `a rename is judged by both of its paths and a link always needs a human, as git reports them`
+    - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す（AMATE）—— 変異 3 本
+      - 検査 TST-5102 `test/review-keys-memory-and-records-entrances.test.ts`
+      - 検査 TST-5175 `test/review-keys-memory-and-records-entrances.test.ts` `PRM-1540: one protected path, a file moved out of one, or a link sends the whole change to a person`
     - PRM-1719 査読の門のある計算機では、git push は、相手先にまだ無い commit を、本体にその査読の記録が無いとき、査読に直していない指摘が残るとき、査読の始まりの commit が相手先にまだ無いとき、本体に聞けないときに止め、理由を言う。査読が済んだ commit は通る。相手先にもうある commit と、枝の削除は聞かない。新しい clone のときは、読むべき auto-pilot の skill の名を出す（上流）—— 変異 7 本
       - 検査 TST-4173 `test/review-gate.test.ts` `an armed computer names the skill on clone and holds a push until its commit is reviewed`
     - PRM-1720 査読の門のある計算機でも、リポジトリが自分で決めた hook は動く。push の前に動く自分の確かめは、査読の門が push を通した後にだけ動き、何を push するかを git が伝える中身も受け取る（上流）—— 変異 3 本
@@ -2323,10 +2323,10 @@
     - 検査 TST-1400 `plugins/web-ui/test/i18n.test.ts`
   - PRM-1133 POST /v1/auth/invitations/redeem は、署名の無い求めには 401 を返す。署名した求めで招待のトークンを渡すと、200 と招待したメールと組織の id を返し、同じトークンの 2 度目には 400 と invitation_used を返す。同じトークンを同時に 2 度送っても、200 になるのは 1 度だけ（AMATE）—— 変異 3 本
     - 検査 TST-1696 `test/admin-external-users.test.ts`
-    - 検査 TST-3133 `test/admin-external-users.test.ts` `invitation links work without email delivery and are single use, scoped, and revocable`
+    - 検査 TST-3133 `test/admin-external-users.test.ts` `mailbox invitation links are single use, scoped, and revocable`
     - 検査 TST-3134 `test/admin-external-users.test.ts` `invitation redemption requires source authentication before consuming a valid invitation`
   - PRM-1134 POST /v1/auth/invitations/redeem は、期限の切れた・別の組織宛ての・別の portal 宛ての・正しい組織の id を持たない招待のトークンには 400 を返し、招待を取り消した後は、その招待のトークンに 403 を返す（AMATE）—— 変異 5 本
-    - 検査 TST-3133 `test/admin-external-users.test.ts` `invitation links work without email delivery and are single use, scoped, and revocable`
+    - 検査 TST-3133 `test/admin-external-users.test.ts` `mailbox invitation links are single use, scoped, and revocable`
     - 検査 TST-3134 `test/admin-external-users.test.ts` `invitation redemption requires source authentication before consuming a valid invitation`
     - 検査 TST-4761 `test/sign-in-lookup-entrances.test.ts`
     - 検査 TST-4762 `test/sign-in-lookup-entrances.test.ts` `PRM-1134: a bad invitation token answers 400 and a revoked invitation's token answers 403`
@@ -2755,8 +2755,9 @@
     - 検査 TST-3565 `test/slack-ack-emoji.test.ts` `ackPickCandidates: a live org override fully replaces the stock candidate set`
     - 検査 TST-3566 `test/slack-ack-emoji.test.ts` `ackPickCandidates: without an override the curated + default sets remain`
   - PRM-1454 GET /v1/runtime-config は、アプリを直す会話のモデルとして、管理者が別のものを PUT するまで gpt-6.1-sol-ultrafast を返し、入っている間は管理者のモデルと深さを、inherit の後はまた既定を返す。そのモデルを出していない配備では、アプリを直す会話のモデルを返さず、モデルの名前と理由を記録に出す（上流）—— 変異 5 本
-    - 検査 TST-3567 `test/app-edit-runtime.test.ts` `app edit chats default to Sol Ultrafast, the org setting replaces it, and clearing it restores the default`
-    - 検査 TST-3568 `test/app-edit-runtime.test.ts` `a deployment that does not offer Sol Ultrafast falls back to the conversation runtime and logs why`
+    - 検査 TST-3567 `test/app-edit-runtime.test.ts` `an own OpenAI key is offered neither Sol Ultrafast for app edits nor fast mode, and the org setting still applies`
+    - 検査 TST-5173 `test/app-edit-default-entrances.test.ts`
+    - 検査 TST-5174 `test/app-edit-default-entrances.test.ts` `PRM-1454: app edits run on the default model where it is offered, on the admin's while set, and on neither where it is not offered`
   - PRM-1455 GET /me は、組織の活動の種（はじめの提案）が入るまで welcome を返さず、入ると種を welcome に入れて返し、消すとまた返さなくなる。個人の範囲への書き込みと、絵文字の無い活動を含む書き込みは断り、後のほうはどの項目かを挙げる（AMATE）—— 変異 4 本
     - 検査 TST-3569 `test/web-me.test.ts` `/me carries the activity seeds set on the organization, and a rejected write names the entry`
     - 検査 TST-5166 `test/seeds-and-shared-chat-entrances.test.ts`
@@ -4044,6 +4045,9 @@
       - 検査 TST-3556 `test/slack-allow-from.test.ts` `slackAccountConfigsFromEnv is empty without SLACK_ACCOUNTS and fails closed on bad input`
     - PRM-1808 組織の外の人が見られる回では、組織の常の指示もそのチャンネルの指示も AI に渡らない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-4296 `test/resolution.test.ts` `external audiences receive no organization or scope policy`
+    - PRM-2150 社外の人がいる Slack の部屋について組織も配備も何も決めていないとき、その部屋の回は、組織の owner か admin がそこにいる社外の人を信頼するまで断る。admin でない社員は信頼できず、信頼が効くのはその部屋と名指した社外の人だけで、組織が社外の人の参加を切った後は、だれも信頼できず、回は断られたまま（AMATE）—— 変異 5 本、升 GRD-1
+      - 検査 TST-5171 `test/outsider-trust-entrances.test.ts` `PRM-2150: a Slack room with outsiders is answered only for the ones an admin trusted there`
+      - 検査 TST-5172 `test/outsider-trust-entrances.test.ts`
 - 掛かる業務の節: REQ-49 Slack で使う
   - **REQ-106 AI の投稿は名指した人だけを呼び、チャンネルの全員を呼ぶ呼び出し（@here など）ではだれも呼ばない**（上流）
     - PRM-190 AI の投稿の中の @here・@channel・@everyone の呼び出しは、コードの中を除いて、だれも呼ばない文字に変えられ、名簿に here という名前の人がいても呼ばない（上流）—— 変異 1 本、升 GRD-1
@@ -4727,13 +4731,11 @@
     - PRM-541 U1 の webhook の GET /v1/webhooks/:id/events は、閲覧者 U2 を名指す署名つきの呼び出しと、閲覧者を名指さない署名つきの呼び出しに 404 を返す（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-1944 `test/webhook-routes.test.ts` `signed webhook history enforces viewer permissions and links to an owner-readable worklog`
     - PRM-566 DELETE /v1/crons/:id は、チャンネル C で U1 が作った cron について U2 のチャンネル C のトークンに、チャンネル C のメンバーのために U1 が作った cron について U2 の個人の範囲のトークンに 403 を返し、非公開チャンネル C9 で U1 が作った cron についての U9 の個人の範囲からの control.deleteCron は、ok でないと答える（AMATE）—— 変異 2 本、升 GRD-1
-      - 検査 TST-1986 `test/capability-routes.test.ts` `another public-channel user can read an OWNER cron but cannot patch, run, or delete it`
-      - 検査 TST-1987 `test/capability-routes.test.ts` `a channel cron is readable by a member but never administrable by them (your boss's channel cron stays out of your DM's control)`
+      - 検査 TST-1986 `test/capability-routes.test.ts` `another user can read a cron but never administer it, from the same public channel or from their DM`
       - 検査 TST-1988 `test/control-service.test.ts` `a channel cron belongs to its creator: members see it, only the owner or a write grantee changes it`
       - 検査 TST-2015 `test/control-service.test.ts`
     - PRM-567 POST /v1/crons/:id/run は、チャンネル C で U1 が作った cron について U2 のチャンネル C のトークンに、チャンネル C のメンバーのために U1 が作った cron について U2 の個人の範囲のトークンに 403 を返す（上流）—— 変異 1 本、升 GRD-1
-      - 検査 TST-1986 `test/capability-routes.test.ts` `another public-channel user can read an OWNER cron but cannot patch, run, or delete it`
-      - 検査 TST-1987 `test/capability-routes.test.ts` `a channel cron is readable by a member but never administrable by them (your boss's channel cron stays out of your DM's control)`
+      - 検査 TST-1986 `test/capability-routes.test.ts` `another user can read a cron but never administer it, from the same public channel or from their DM`
     - PRM-568 admin-alice が無人の付与 admin.sessions.read つきで作った cron への control.runCron は、live の回を運ばない admin-alice の claims に、live の回を名指すメッセージつきで、ok でないと答える（AMATE、retired）—— 変異 0 本、升 GRD-1
     - PRM-569 U1 の個人の範囲で U1 が作った cron への control.noteCron は、U9 に forbidden を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1991 `test/control-service.test.ts` `noteCron stores a flattened shift-change note, overwriting the previous one, with owner authz`

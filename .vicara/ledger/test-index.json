@@ -2059,6 +2059,11 @@
   "test/app-credentials.test.ts": {
     "kind": "B"
   },
+  "test/app-edit-default-entrances.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "A",
+    "own": true
+  },
   "test/app-edit-runtime.test.ts": {
     "kind": "B"
   },
@@ -2143,9 +2148,6 @@
     "kind": "B"
   },
   "test/auto-pilot-scripts.test.ts": {
-    "kind": "C"
-  },
-  "test/auto-pilot-tier.test.ts": {
     "kind": "C"
   },
   "test/aws-deploy-provider.test.ts": {
@@ -5353,5 +5355,16 @@
     "slack-approval-gone-submitted": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
     "slack-pin-through-any-app": "the entrance test has one Slack app, so a call that names no app reaches the same one; the older test named in expect_red is what turns red",
     "web-approval-other-actor": "src/api/routes/web-turns.ts looks the approval up for the asking person first and answers 404"
+  },
+  "test/outsider-trust-entrances.test.ts": {
+    "requirements": ["REQ-103"],
+    "kind": "A",
+    "own": true
+  },
+  "test/release-age.test.ts": {
+    "kind": "C"
+  },
+  "test/session-archive.test.ts": {
+    "kind": "B"
   }
 }

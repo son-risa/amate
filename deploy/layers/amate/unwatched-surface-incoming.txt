@@ -1,7 +1,16 @@
-# base fb30863696c98c513a78d6a3b70cb5151cb6fddc
-copy	plugins/web-ui: Shared gateway	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: Company key or subscription	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: Personal account	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: Spend by provider and payer	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: Paid by	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: No provider breakdown available in this window.	upstream 3ec066c76 adds the spend card; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+# base 73810843848d5a1804bf5f5f99ce78bd03e3a8e9
+env	SESSION_ARCHIVE_RETENTION_DAYS	session archives are off unless SESSION_ARCHIVES_ENABLED is set, and AMATE does not set it; test/session-archive.test.ts holds the upstream behavior
+env	SESSION_ARCHIVES_ENABLED	session archives are off unless SESSION_ARCHIVES_ENABLED is set, and AMATE does not set it; test/session-archive.test.ts holds the upstream behavior
+copy	plugins/web-ui: Ask in each room	the choice for Slack rooms with people from outside, held by PRM-2150; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: Ask before answering in mixed Slack rooms?	the choice for Slack rooms with people from outside, held by PRM-2150; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: Secret on file	the form for a shared key; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: Blank keeps the header value unprefixed.	the form for a shared key; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+copy	plugins/web-ui: No prefix	the form for a shared key; its words are in plugins/web-ui/src/admin/i18n-ja.ts
+screen	plugins/chassis/src/text.ts	the clip moved from src/util/text.ts; PRM-1017 holds it with a layer test
+source	src/auto-pilot/merge-follow-up.md	words the AI reads when it reports a merge; no permission or money depends on them
+source	src/auto-pilot/references.ts	lines shown to the tier reviewer as evidence; the protected paths and links of PRM-1540 are held before it
+source	src/harness/session-archive.ts	session archives are off unless SESSION_ARCHIVES_ENABLED is set, and AMATE does not set it; test/session-archive.test.ts holds the upstream behavior
+source	src/persistence/install-setting.ts	reads one row of qm_settings with a 30 s cache, for the size of tool output kept inline and for outsiders trusted by the deployment; both rows are absent until an operator adds one
+source	src/slack/outsider-trust.ts	the button in Slack; the decision behind it is held by PRM-2150
+export-gone	followUpTimeline	upstream moved the text to src/auto-pilot/merge-follow-up.md
+export-gone	tierOf	the hold on protected paths and links is now heldPaths in the same file, held by PRM-1540
