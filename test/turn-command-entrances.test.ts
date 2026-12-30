@@ -18,7 +18,21 @@ import { testTenant } from "./support/test-tenant.ts";
 const shared = { memoryCapture: "off", apiBaseUrl: "http://core.test", maxAttempts: 1 } as const;
 const scripted = signedServer("turn-command", { config: shared });
 const pi = signedServer("turn-command-pi", {
-  config: { ...shared, securityScreen: "off", openaiApiKey: "plain-openai-test" },
+  config: { ...shared, securityScreen: "off" },
+  app: { agent: undefined },
+});
+const GATEWAY = "https://models.example.test";
+const viaGateway = signedServer("turn-command-gateway", {
+  config: {
+    ...shared,
+    securityScreen: "off",
+    modelGateway: {
+      url: GATEWAY,
+      apiKey: "plain-gateway-test",
+      apiKeyHeader: "x-gateway-key",
+      models: { "gpt-5.6-sol": "sol-route" },
+    },
+  },
   app: { agent: undefined },
 });
 
@@ -45,6 +59,7 @@ async function prepare(built: Built) {
 before(async () => {
   await prepare(scripted.built);
   await prepare(pi.built);
+  await prepare(viaGateway.built);
 });
 
 beforeEach(async () => {
@@ -132,7 +147,7 @@ function model(t: TestContext, respond: (body: Json) => Response) {
   const real = globalThis.fetch;
   t.mock.method(globalThis, "fetch", async (url: string | URL | Request, init?: RequestInit) => {
     const host = new URL(url instanceof Request ? url.url : String(url)).hostname;
-    if (host !== "api.anthropic.com" && host !== "api.openai.com") return real(url, init);
+    if (host !== "api.anthropic.com" && host !== new URL(GATEWAY).hostname) return real(url, init);
     const body = JSON.parse(String(init?.body ?? "{}")) as Json;
     if (!body.tools?.length) return sse(textReplyEvents("aside"));
     calls.push({ body, beta: new Headers(init?.headers).get("anthropic-beta") ?? "" });
@@ -208,16 +223,17 @@ async function fastTurn(
   isFast: (call: Call) => boolean,
   refusalError: Json,
   answer: () => Response,
+  { server = pi, sentAs = modelId } = {},
 ) {
   const calls = model(t, (body) =>
     body.speed === "fast" || body.service_tier === "priority" ? refused429(refusalError) : answer(),
   );
-  const result = await post(pi, turnBody("go fast", "dm", "U1", { model: modelId, fastMode: true }));
+  const result = await post(server, turnBody("go fast", "dm", "U1", { model: modelId, fastMode: true }));
   assert.equal(result.reply, "recovered", JSON.stringify(result));
   assert.ok(calls.length >= 2);
   assert.deepEqual(
     calls.map((call) => call.body.model),
-    calls.map(() => modelId),
+    calls.map(() => sentAs),
   );
   assert.deepEqual(
     calls.map(isFast),
@@ -256,6 +272,7 @@ test("PRM-1006: a fast turn rate-limited for another reason is also answered by 
     (call) => call.body.service_tier === "priority",
     { type: "rate_limit_exceeded", code: "rate_limit_exceeded", message: "Rate limit reached" },
     () => openaiReply("recovered"),
+    { server: viaGateway, sentAs: "sol-route" },
   );
   assert.equal("service_tier" in tier.at(-1)!.body, false);
 });
