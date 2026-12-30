@@ -198,6 +198,7 @@ function principalAssertion(p: Principal): ActorAssertion {
     ...(p.type === "guest" ? { isExternalGuest: true } : {}),
     ...(p.teamIds ? { teamIds: p.teamIds } : {}),
     ...(p.displayName ? { displayName: p.displayName } : {}),
+    ...(p.outsiderKey ? { outsiderKey: p.outsiderKey } : {}),
   };
 }
 

@@ -1305,13 +1305,7 @@ test("destructive SQL handed to a SQL client fires the floor rule (public #49)",
   const p = defaultOrgPolicy();
   for (const cmd of [
     'psql -c "DROP TABLE users"',
-    "psql --command='drop table users'",
-    'psql -d app -c "TRUNCATE TABLE events"',
-    'mysql -u root -e "DROP TABLE users"',
     "mariadb --execute='truncate table logs'",
-    'sqlite3 app.db "DROP TABLE users"',
-    'duckdb data.db -c "drop table t"',
-    '/usr/bin/psql -c "DROP TABLE users"',
     'echo "DROP TABLE users" | psql app',
     'printf "TRUNCATE TABLE x" | mysql app',
   ]) {

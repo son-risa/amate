@@ -189,9 +189,15 @@ function viewOf(page: SentMailPage, source: SentProvider, before: SentEmail[] = 
   return {
     messages: [
       ...new Map(
-        [...before, ...page.messages.map((message) => ({ ...message, accountType: type, provider: source }))].map(
-          (message) => [message.id, message],
-        ),
+        [
+          ...before,
+          ...page.messages.map((message) => ({
+            ...message,
+            snippet: plainSnippet(message.snippet),
+            accountType: type,
+            provider: source,
+          })),
+        ].map((message) => [message.id, message]),
       ).values(),
     ].sort((a, b) => b.sentAt - a.sentAt),
     ...(page.nextPageToken ? { nextPageToken: page.nextPageToken } : {}),
@@ -356,7 +362,7 @@ export function sentMailTpl(
                     ><span class="inbox-item-heading">To: ${message.to || t("Undisclosed recipients")}</span
                     ><span class="inbox-item-sub">${message.subject || t("(No subject)")}</span></span
                   >
-                  <span class="inbox-item-snippet">${plainSnippet(message.snippet)}</span>
+                  <span class="inbox-item-snippet">${message.snippet}</span>
                 </span>
                 <span class="inbox-item-side"
                   ><span class="inbox-item-time" title=${new Date(message.sentAt).toLocaleString(locale())}

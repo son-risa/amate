@@ -1,4 +1,5 @@
 import { locale, t } from "./i18n.ts";
+import { snippet } from "../../chassis/src/text.ts";
 
 export interface GoalStripState {
   objective: string;
@@ -34,11 +35,7 @@ export function goalElapsedLabel(startedAt: number, now: number): string {
 }
 
 export function goalObjectiveLabel(objective: string, max = 120): string {
-  const oneLine = objective
-    .replace(/[\r\n\t]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return oneLine.length > max ? `${oneLine.slice(0, max - 1)}…` : oneLine;
+  return snippet(objective, max);
 }
 
 export function goalWorkedLabel(workedMs: number, floor?: string | null): string {

@@ -632,4 +632,39 @@ export const ja: Record<string, string> = {
   "Connect this AI account first.": "先にこの AI アカウントを接続してください。",
   "The message is empty. Write something or attach a file.":
     "メッセージが空です。何か書くか、ファイルを添付してください。",
+  "I can't respond here — this conversation isn't fully internal.":
+    "ここでは返信できません。この会話には社外の人がいます。",
+  "Try a DM or a fully-internal channel.": "DM か、社内の人だけのチャンネルで試してください。",
+  "From outside your organization: {people}.": "組織の外の人：{people}。",
+  "An organization owner or admin whose Slack account is connected to me can mention me here to trust them.":
+    "Slack アカウントを接続済みの組織のオーナーか管理者がここで私にメンションすると、その人たちを信頼できます。",
+  "If you trust them, I'll answer your team here and everyone in the conversation will see what I post.":
+    "この人たちを信頼すると、私はここであなたのチームに答えます。私の投稿は、この会話の全員が読めます。",
+  "Trust everyone here": "ここにいる全員を信頼",
+  "The people here changed since I asked, so I didn't trust anyone. Mention me again to see who is here now.":
+    "確認の後でメンバーが変わったため、だれも信頼していません。いまいる人を確かめるには、もう一度メンションしてください。",
+  "Couldn't trust this conversation: {error}": "この会話を信頼できませんでした：{error}",
+  "Trusted. Mention me again and I'll answer. If someone new from outside joins, I'll stop and ask again. To undo this, DM me to stop answering here.":
+    "信頼しました。もう一度メンションすると答えます。社外の新しい人が参加したら、返信を止めて改めて確認します。取り消すには、ここで答えるのをやめるよう DM で伝えてください。",
+  "Only an organization owner or admin can do this.": "これは組織のオーナーか管理者だけができます。",
+  "Outside participants are turned off here, or I couldn't confirm who everyone is.":
+    "ここでは社外の参加者が無効になっているか、全員がだれかを確認できませんでした。",
+  "Invitation email acceptance unconfirmed: unreadable response or missing message ID":
+    "招待メールが受け付けられたか確認できません：応答を読み取れないか、メッセージ ID がありません",
+  "Invitation email delivery failed: {reason}": "招待メールを送れませんでした：{reason}",
+  "Invitation link activation failed: duplicate receipt":
+    "招待リンクを有効にできませんでした：受付の記録が重複しています",
+  "Invitation email accepted but link activation failed":
+    "招待メールは受け付けられましたが、リンクを有効にできませんでした",
+  " in {scope}, owned by {owner}": "（場所：{scope}、持ち主：{owner}）",
+  "Session logs saved for *{label}*:": "*{label}* のセッションログを保存しました：",
+  "{label} (file {id})": "{label}（ファイル {id}）",
+  "report of problems hit": "起きた問題の報告",
+  "logs, secrets scrubbed": "ログ（秘密の値は除去済み）",
+  "no logs uploaded (none found, or too large); the report says which":
+    "ログはアップロードしていません（見つからないか、大きすぎます）。どちらかは報告に書いてあります",
+  "{name} before release ({reason})": "解放前の {name}（{reason}）",
+  "retired by QM": "QM が廃止",
+  "coding session": "コーディングのセッション",
+  "Claude Code: {purpose}": "Claude Code：{purpose}",
 };

@@ -2273,4 +2273,21 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Register your own Teams bot, connect it here, and add the generated app to Teams.":
     "自分の Teams ボットを登録してここでつなぎ、作られたアプリを Teams に追加します。",
   "Invalid audit cursor": "監査の一覧の位置が正しくありません",
+  "Ask in each room": "ルームごとに確認",
+  "Ask before answering in mixed Slack rooms?": "社外の人がいる Slack ルームでは、答える前に確認しますか？",
+  "Mixed-audience Slack rooms will stop receiving agent replies after this change, including rooms an owner or admin trusted.":
+    "この変更の後は、社外の人がいる Slack ルームにエージェントが返信しなくなります。オーナーや管理者が信頼したルームも含みます。",
+  "The agent answers in a mixed Slack room only once the outside people there are trusted. An owner or admin can do that from the room. External users still cannot drive the agent.":
+    "社外の人がいる Slack ルームでは、その社外の人を信頼するまでエージェントは答えません。信頼は、オーナーか管理者がそのルームから行えます。社外の利用者がエージェントを操作できないのは変わりません。",
+  "Whether internal members may chat with the agent in Slack rooms that include an external user (Connect member or guest). By default it asks: an owner or admin can trust the people in a room from Slack. Its replies, and anything it reads there, are visible to those externals. Externals themselves still can't interact.":
+    "社外の利用者（Connect のメンバーかゲスト）がいる Slack ルームで、社内のメンバーがエージェントと会話できるかどうかです。既定では確認します。オーナーか管理者が、ルームにいる人を Slack から信頼できます。エージェントの返信と、そこで読んだ内容は、社外の人にも見えます。社外の人自身は、引き続き操作できません。",
+  "Secret on file": "シークレットは保存済み",
+  "Blank keeps the header value unprefixed.": "空なら、ヘッダの値に接頭辞を付けません。",
+  "No prefix": "接頭辞なし",
+  "Re-enter the secret if you change the host, delivery, variable name, header or prefix.":
+    "ホスト、渡し方、変数名、ヘッダ、接頭辞を変えるときは、シークレットを入力し直してください。",
+  'Supports external Slack participants: internal members may chat with the agent in Slack rooms whose audience includes an external user (Connect member or guest). Externals themselves still can\'t interact. on: true allows every room, on: false none, and on: null lets an owner or admin trust the people in one room from Slack; send { on: false, room: "channel:<id>" | "group:<id>" } to undo that.':
+    'Slack の外部参加者に対応します。社外の利用者（Connect のメンバーかゲスト）がいる Slack ルームで、社内のメンバーがエージェントと会話できます。社外の人自身は、引き続き操作できません。on: true はすべてのルームで許可し、on: false はどこでも許可しません。on: null では、オーナーか管理者が、1 つのルームにいる人を Slack から信頼できます。取り消すには { on: false, room: "channel:<id>" | "group:<id>" } を送ります。',
+  "Claude Code runs on the company's models, which this conversation cannot use":
+    "Claude Code は会社のモデルで動きます。この会話では会社のモデルを使えません",
 } satisfies Record<string, string>);

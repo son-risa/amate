@@ -14,7 +14,7 @@ import { WatchConflict } from "../cron/cron-store.ts";
 import { followUps } from "./merge-chat.ts";
 import { CI_WINDOW, pullWatchKey, withinWatchWindow } from "./pull-watch.ts";
 import type { ApprovalPolicy } from "./approval-policy.ts";
-import { brokerChatRun, liveBrokerRun } from "./broker-chat-run.ts";
+import { liveBrokerRun, watchChatRun } from "./broker-chat-run.ts";
 import { reviewedHead, type MergeTarget } from "./merge-gate.ts";
 
 class WatchError extends Error {}
@@ -90,6 +90,7 @@ async function watchScope(
     throw new WatchError(prior.why);
   }
   signal.throwIfAborted();
+  if (prior.evidence.some(({ from }) => from !== "person")) throw new WatchError("a different person replied");
   const messages = prior.evidence.map(({ text, confirmed }) => ({ text, confirmed }));
   const result = await deps
     .autoPilotAsk(WATCH_SCOPE, JSON.stringify({ repo, rules, holds, guidance, messages, target }), signal)
@@ -176,7 +177,7 @@ export async function watchCreatedPull(
   if (typeof review === "string") throw new WatchError("No matching accepted review");
   if (review.record.by !== claims.actorId) return;
   if (!isCommit(review.subject.from)) throw new WatchError("Invalid review base");
-  const run = await brokerChatRun(deps, live, claims.chatReplyRunId).catch(failed("chat origin"));
+  const run = await watchChatRun(deps, live, claims.chatReplyRunId).catch(failed("chat origin"));
   if (!run) throw new WatchError("No verified chat origin");
   const origin = { watchKey, sessionRef: run.sessionId, ownerScopeId: claims.scopeId, owner: claims.actorId };
   const sessionId = await watchSession(origin, deps.sessions).catch(failed("watch session"));

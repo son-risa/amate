@@ -419,7 +419,9 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     return composerState.fastMode === true;
   }
 
-  const composerTextarea = () => ctx.chat.state.host?.querySelector<HTMLTextAreaElement>(".composer-input");
+  const formId = `composer-${crypto.randomUUID()}`;
+  const form = () => ctx.chat.state.host?.querySelector<HTMLElement>(`#${formId}`) ?? null;
+  const composerTextarea = () => form()?.querySelector<HTMLTextAreaElement>(".composer-input");
 
   function focusComposerAt(cursor?: number): void {
     requestAnimationFrame(() => {
@@ -445,7 +447,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     focus: () => focusComposerAt(),
     restingHeight: () => {
       const rows = [".composer-input", ".composer-toolbar"].flatMap((part) => {
-        const row = ctx.chat.state.host?.querySelector(part)?.getBoundingClientRect();
+        const row = form()?.querySelector(part)?.getBoundingClientRect();
         return row ? [row] : [];
       });
       if (!rows.length) return 0;
@@ -784,6 +786,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     }
     return html`
       <form
+        id=${formId}
         class="composer-wrap ${compact ? "compact" : ""} ${docked.length ? "has-approval" : ""} ${voice.active() ? "voice-active" : ""}"
         @submit=${(e: Event) => submitComposer(e, agent)}
         @keydown=${(e: KeyboardEvent) => composerShortcut(e, agent, inputBlocked)}
@@ -1304,7 +1307,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
 
   let loadout = loadLoadout(loadoutKey);
   const modelPicker = createModelPicker<Agent>({
-    host: () => ctx.chat.state.host,
+    host: form,
     redraw: () => ctx.chat.drawActiveChat(),
     scopeKey,
     state: composerState,
@@ -1568,7 +1571,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     slashActiveIndex = 0;
     const armed = !options.slack && slashQuery(composerState.draft) !== null;
     if (armed && skillsCache === null && !skillsLoading) void loadSkills(agent);
-    const popoverShown = Boolean(ctx.chat.state.host?.querySelector(".slash-popover"));
+    const popoverShown = Boolean(form()?.querySelector(".slash-popover"));
     if (
       armed ||
       popoverShown ||
@@ -1603,7 +1606,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
 
   function syncComposerControls(agent: Agent): void {
     if (!ctx.chat.state.host || agent !== ctx.chat.state.agent) return;
-    const send = ctx.chat.state.host.querySelector<HTMLButtonElement>(".send-btn");
+    const send = form()?.querySelector<HTMLButtonElement>(".send-btn");
     if (send) send.disabled = !composerCanSend();
   }
 
@@ -1616,7 +1619,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       input.style.overflowY = "hidden";
       input.scrollTop = 0;
     }
-    const send = ctx.chat.state.host.querySelector<HTMLButtonElement>(".send-btn");
+    const send = form()?.querySelector<HTMLButtonElement>(".send-btn");
     if (send) send.disabled = true;
   }
 
@@ -2051,7 +2054,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
   }
 
   async function fireAway(agent: Agent, draft: string): Promise<void> {
-    const sendButton = (): HTMLElement | null => ctx.chat.state.host?.querySelector<HTMLElement>(".send-btn") ?? null;
+    const sendButton = (): HTMLElement | null => form()?.querySelector<HTMLElement>(".send-btn") ?? null;
     const chip = sentFrom(sendButton());
     clearComposerDom(agent);
     await nextPaint();
@@ -2320,7 +2323,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
 
   function pickFiles(): void {
     if (ctx.chat.state.resolvingApprovals.size > 0) return;
-    ctx.chat.state.host?.querySelector<HTMLInputElement>(".file-input")?.click();
+    form()?.querySelector<HTMLInputElement>(".file-input")?.click();
   }
 
   const stagedSources = new Map<string, string>();
