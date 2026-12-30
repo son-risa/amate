@@ -23,6 +23,7 @@ import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-
 import { browserSessionDeps } from "./support/browser-session.ts";
 import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
+import { settle } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ownerUrl, testTenant } from "./support/test-tenant.ts";
 
@@ -177,6 +178,20 @@ async function age(id: string, path: string[], minutes: number) {
   );
   await owner.end();
   assert.equal(rowCount, 1);
+}
+async function whileUnsettled(id: string, seq: number, work: () => Promise<void>) {
+  const owner = new pg.Client({ connectionString: ownerUrl(config.databaseUrl!).toString() });
+  await owner.connect();
+  try {
+    await owner.query("BEGIN");
+    const { rowCount } = await owner.query("SELECT id FROM idempotency WHERE id = $1 FOR UPDATE", [
+      `harness:${id}:${seq}`,
+    ]);
+    assert.equal(rowCount, 1);
+    await work();
+  } finally {
+    await owner.end();
+  }
 }
 async function elsewhereWoken() {
   const other = await start();
@@ -434,7 +449,10 @@ test("news that comes while a turn started by Claude Code is running starts one 
     const turn = await claim(first!.id);
     await age(session.id, ["wakes", "0", "firedAt"], ranMinutes);
     await sync([{ seq: 2, at: 2, kind: "error" }]);
-    await turn.end();
+    await whileUnsettled(session.id, 1, async () => {
+      await turn.end();
+      await settle(async () => Date.now() - (await built.harness.get(session.id))!.wakes[0]!.firedAt! < 60_000);
+    });
     await until(async () => (await wakes(session.id)).length > 1);
     const later = (await wakes(session.id)).filter((run) => run.id !== first!.id);
     assert.equal(later.length, 1);
