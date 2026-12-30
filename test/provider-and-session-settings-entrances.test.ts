@@ -1,28 +1,17 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test, type TestContext } from "node:test";
-import { fileURLToPath } from "node:url";
-import { portalSigner } from "./support/browser-session.ts";
 import { close, listen } from "./support/http-server.ts";
+import { freePort } from "../scripts/dev/lib/proc.ts";
 import { settle } from "./support/settle.ts";
+import { signToProgram, startProgram } from "./support/started-program.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
 
 type Json = Record<string, any>;
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const SECRETS = {
-  CORE_SIGNING_SECRET: "made-up-source-words".repeat(3),
-  CAPABILITY_SECRET: "made-up-agent-words".repeat(3),
-  PORTAL_IDENTITY_SECRET: "made-up-person-words".repeat(3),
-  CONNECTOR_SECRET_KEY: "made-up-connector-words".repeat(3),
-  SKILL_SIGNING_SECRET: "made-up-skill-words".repeat(3),
-  PORTAL_SESSION_SECRET: "made-up-session-words".repeat(3),
-};
-const sign = portalSigner(SECRETS.CORE_SIGNING_SECRET, SECRETS.PORTAL_IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const HOME = mkdtempSync(join(tmpdir(), "qm-providers-"));
 
@@ -32,12 +21,6 @@ const PRELOAD = `
 import dns from "node:dns";
 import net from "node:net";
 import { syncBuiltinESMExports } from "node:module";
-const listen = net.Server.prototype.listen;
-net.Server.prototype.listen = function (first, ...rest) {
-  if (typeof first === "object" && first && "port" in first) return listen.call(this, { ...first, host: "127.0.0.1" }, ...rest);
-  if (!Number.isInteger(Number(first))) return listen.call(this, first, ...rest);
-  return listen.call(this, Number(first), "127.0.0.1", ...rest.filter((value) => typeof value !== "string"));
-};
 const local = (name) => name === "localhost" || net.isIP(name) !== 0;
 const missing = (name) => Object.assign(new Error("getaddrinfo ENOTFOUND " + name), { code: "ENOTFOUND" });
 const lookup = dns.lookup;
@@ -74,64 +57,25 @@ interface Outside {
   body: string;
 }
 
-async function freePort(): Promise<number> {
-  const server = createServer();
-  const port = Number(new URL(await listen(server)).port);
-  await close(server);
-  return port;
-}
-
 async function start(env: Record<string, string>) {
-  const port = await freePort();
-  const child = spawn(
-    process.execPath,
-    ["--import", `data:text/javascript,${encodeURIComponent(PRELOAD)}`, join(ROOT, "src/index.ts")],
-    {
-      cwd: HOME,
-      env: {
-        PATH: process.env.PATH!,
-        HOME,
-        NODE_COMPILE_CACHE: join(HOME, "compiled"),
-        PORT: String(port),
-        DATA_DIR: join(HOME, `data-${port}`),
-        ...SECRETS,
-        ...env,
-      },
-    },
-  );
-  let output = "";
-  const exited = new Promise<number | null>((resolve) => child.once("close", (code) => resolve(code)));
-  const ready = new Promise<null>((resolve) => {
-    for (const stream of [child.stdout, child.stderr])
-      stream.on("data", (chunk) => {
-        output += chunk;
-        if (output.includes("[qm] listening on")) resolve(null);
-      });
-  });
-  const stop = async () => {
-    child.kill("SIGKILL");
-    await exited;
-  };
-  const deadline = setTimeout(() => child.kill("SIGKILL"), 60_000);
-  const code = await Promise.race([ready, exited]);
-  clearTimeout(deadline);
+  const { base, code, output, stop } = await startProgram(HOME, env, { preload: PRELOAD });
 
   async function signed(method: string, path: string, person: string | null, body?: Json) {
     const raw = body && JSON.stringify(body);
-    const { target, headers } = sign(person, method, path, raw);
-    const res = await fetch(`http://127.0.0.1:${port}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
+    const { target, headers } = signToProgram(person, method, path, raw);
+    const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
     const text = await res.text();
     return { status: res.status, text, json: (text.startsWith("{") ? JSON.parse(text) : {}) as Json };
   }
 
   const lines = (mark: string) =>
-    output
+    output()
       .split("\n")
       .filter((line) => line.startsWith(mark))
       .map((line) => line.slice(mark.length));
   const outside = () => lines("OUTSIDE ").map((line) => JSON.parse(line) as Outside);
 
-  return { code, stop, signed, outside, lookups: () => lines("LOOKUP "), output: () => output };
+  return { code, stop, signed, outside, lookups: () => lines("LOOKUP "), output };
 }
 
 async function serving(t: TestContext, env: Record<string, string>) {

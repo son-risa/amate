@@ -20,6 +20,7 @@ export type Json = Record<string, any>;
 interface Options {
   config?: Partial<Config>;
   app?: Parameters<typeof buildApp>[1];
+  server?: Partial<Parameters<typeof createServer>[1]>;
 }
 
 export function signedServer(name: string, options: Options = {}) {
@@ -35,6 +36,7 @@ export function signedServer(name: string, options: Options = {}) {
     capabilitySecret,
     portalIdentitySecret: identitySecret,
     requireSignedPortalIdentity: true,
+    ...options.server,
   });
   let base = "";
 
@@ -48,7 +50,8 @@ export function signedServer(name: string, options: Options = {}) {
 
   async function send(method: string, path: string, headers: Record<string, string>, raw?: string) {
     const res = await fetch(`${base}${path}`, { method, headers, ...(raw ? { body: raw } : {}) });
-    return { status: res.status, json: (await res.json()) as Json };
+    const text = await res.text();
+    return { status: res.status, text, json: JSON.parse(text) as Json };
   }
 
   function signed(
@@ -63,6 +66,25 @@ export function signedServer(name: string, options: Options = {}) {
     return send(method, target, { ...headers, ...extra }, raw);
   }
 
+  async function claimRun(runId: string, scope: ScopeId, sessionId: string, threadRef: string) {
+    const run = (await built.runs.claimById(runId, "entrance-worker", 600_000))!;
+    const claims: CapabilityClaims = {
+      actorId: run.request.actor.id,
+      scopeId: scope,
+      audienceScopeId: scope,
+      aud: CONTROL_PLANE_AUD,
+      sessionId,
+      threadRef,
+      runId,
+      runAttempt: run.attempts,
+      runLeaseToken: run.leaseToken!,
+      internalAudience: true,
+      personAuthority: true,
+      exp: Date.now() + CAPABILITY_TTL_MS,
+    };
+    return claims;
+  }
+
   async function agentTurn(
     person: string,
     scope: ScopeId = personalScope(person),
@@ -74,26 +96,9 @@ export function signedServer(name: string, options: Options = {}) {
     const conversation = { kind: "dm" as const, threadRef, audience: [actor] };
     const request = { surface: "test", actor, conversation, origin: { kind: "human" as const }, text: "run it" };
     const { run } = await built.runs.enqueue({ sessionId: threadRef, request });
-    const claimed = await built.runs.claimById(run.id, "entrance-worker", 600_000);
-    const token = await mintCapabilityToken(
-      {
-        actorId: person,
-        scopeId: scope,
-        audienceScopeId: scope,
-        aud: CONTROL_PLANE_AUD,
-        sessionId: session.id,
-        threadRef,
-        runId: run.id,
-        runAttempt: claimed!.attempts,
-        runLeaseToken: claimed!.leaseToken!,
-        internalAudience: true,
-        personAuthority: true,
-        exp: Date.now() + CAPABILITY_TTL_MS,
-        ...claims,
-      },
-      capabilitySecret,
-    );
-    return { token, sessionId: session.id, runId: run.id, leaseToken: claimed!.leaseToken! };
+    const own = await claimRun(run.id, scope, session.id, threadRef);
+    const token = await mintCapabilityToken({ ...own, ...claims }, capabilitySecret);
+    return { token, sessionId: session.id, runId: run.id, leaseToken: own.runLeaseToken! };
   }
 
   async function holder(person: string, scope?: ScopeId) {
@@ -124,5 +129,18 @@ export function signedServer(name: string, options: Options = {}) {
     return { status: res.status, json: res.body as Json };
   }
 
-  return { config, built, signingSecret, identitySecret, url: () => base, send, signed, agentTurn, holder, approved };
+  return {
+    config,
+    built,
+    signingSecret,
+    identitySecret,
+    url: () => base,
+    sign,
+    send,
+    signed,
+    claimRun,
+    agentTurn,
+    holder,
+    approved,
+  };
 }

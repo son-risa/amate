@@ -1,27 +1,12 @@
-import { after, before } from "node:test";
-import { randomUUID } from "node:crypto";
-import { createServer } from "../../src/api/server.ts";
 import { composioUserId } from "../../src/api/routes/composio.ts";
-import {
-  CAPABILITY_TTL_MS,
-  CONTROL_PLANE_AUD,
-  mintCapabilityToken,
-  type CapabilityClaims,
-} from "../../src/auth/capability-token.ts";
+import type { CapabilityClaims } from "../../src/auth/capability-token.ts";
 import { orgId } from "../../src/config.ts";
-import { personalScope } from "../../src/types.ts";
-import { buildApp, stopAtEnd, testCore } from "./build-app.ts";
-import { portalSigner } from "./browser-session.ts";
-import { close, listen } from "./http-server.ts";
-import { testConfig } from "./test-config.ts";
+import { signedServer, type Json } from "./signed-server.ts";
 import { testTenant } from "./test-tenant.ts";
 
-export type Json = Record<string, any>;
+export type { Json };
 export type Call = { method: string; path: string; query: URLSearchParams; key: string | null; body: Json };
 
-const SECRET = "composio-entrances-source".repeat(3);
-const CAPABILITY_SECRET = "composio-entrances-agent".repeat(3);
-const IDENTITY_SECRET = "composio-entrances-person".repeat(3);
 const COMPOSIO = "https://backend.composio.dev/api/v3.1";
 
 export function composioServer(respond: (call: Call) => unknown) {
@@ -43,75 +28,27 @@ export function composioServer(respond: (call: Call) => unknown) {
     return answer instanceof Response ? answer : Response.json(answer);
   };
 
-  const config = testConfig({ signingSecret: SECRET });
-  const built = stopAtEnd(buildApp(config, { canClaimRuns: () => false }));
-  const server = createServer(built.app, {
-    ...testCore(built),
-    portalUrl: "https://qm.example",
-    signingSecret: SECRET,
-    capabilitySecret: CAPABILITY_SECRET,
-    portalIdentitySecret: IDENTITY_SECRET,
+  const world = signedServer("composio-entrances", {
+    app: { canClaimRuns: () => false },
+    server: { portalUrl: "https://qm.example", requireSignedPortalIdentity: false },
   });
-  const sign = portalSigner(SECRET, IDENTITY_SECRET);
-  let base = "";
-
-  before(async () => {
-    base = await listen(server);
-  });
-
-  after(async () => {
-    await close(server);
-  });
-
-  async function send(method: string, path: string, headers: Record<string, string>, body?: unknown) {
-    const res = await fetch(`${base}${path}`, {
-      method,
-      headers: { "content-type": "application/json", ...headers },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const text = await res.text();
-    return { status: res.status, text, json: JSON.parse(text) as Json };
-  }
+  const { config, built, url, sign, send, agentTurn } = world;
 
   function browser(person: string | null, method: string, path: string, body?: Json, imp?: string) {
     const raw = body && JSON.stringify(body);
     const { target, headers } = sign(person, method, path, raw, imp ? { imp } : undefined);
-    return send(method, target, headers, body);
+    return send(method, target, headers, raw);
   }
 
   async function agent(person: string, claims: Partial<CapabilityClaims> = {}) {
-    const scope = personalScope(person);
-    const actor = { id: person, type: "internal" as const };
-    const session = await built.sessions.getOrCreateByThread(`web:${person}:${randomUUID()}`, "dm", scope);
-    const conversation = { kind: "dm" as const, threadRef: session.threadRef, audience: [actor] };
-    const request = { surface: "web", actor, conversation, origin: { kind: "human" as const }, text: "do it" };
-    const { run } = await built.runs.enqueue({ sessionId: session.threadRef, request });
-    const claimed = (await built.runs.claimById(run.id, "composio-entrances", 600_000))!;
-    const token = await mintCapabilityToken(
-      {
-        actorId: person,
-        scopeId: scope,
-        audienceScopeId: scope,
-        aud: CONTROL_PLANE_AUD,
-        sessionId: session.id,
-        threadRef: session.threadRef,
-        runId: run.id,
-        runAttempt: claimed.attempts,
-        runLeaseToken: claimed.leaseToken!,
-        internalAudience: true,
-        personAuthority: true,
-        ownerConnections: true,
-        exp: Date.now() + CAPABILITY_TTL_MS,
-        ...claims,
-      },
-      CAPABILITY_SECRET,
-    );
+    const turn = await agentTurn(person, undefined, { ownerConnections: true, ...claims });
+    const headers = { "x-agent-capability": turn.token, "content-type": "application/json" };
     return {
-      token,
-      sessionId: session.id,
-      runId: run.id,
-      send: (method: string, path: string, body?: Json) => send(method, path, { "x-agent-capability": token }, body),
-      finish: () => built.runs.complete(run.id, claimed.leaseToken!, { status: "ok" }),
+      token: turn.token,
+      sessionId: turn.sessionId,
+      runId: turn.runId,
+      send: (method: string, path: string, body?: Json) => send(method, path, headers, body && JSON.stringify(body)),
+      finish: () => built.runs.complete(turn.runId, turn.leaseToken, { status: "ok" }),
     };
   }
 
@@ -153,8 +90,8 @@ export function composioServer(respond: (call: Call) => unknown) {
     asked,
     built,
     config,
-    secret: SECRET,
-    url: () => base,
+    secret: world.signingSecret,
+    url,
     browser,
     agent,
     noKeys,

@@ -1,49 +1,32 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test, type TestContext } from "node:test";
-import { fileURLToPath } from "node:url";
 import { CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import { mintSignedPayload } from "../src/auth/signed-token.ts";
 import { createPostgresDeliveryStore } from "../src/delivery/postgres-delivery-store.ts";
 import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { personalScope } from "../src/types.ts";
-import { portalSigner } from "./support/browser-session.ts";
 import { replyEvents, sseBody } from "./support/gateway-stream.ts";
 import { close, listen } from "./support/http-server.ts";
+import { freePort } from "../scripts/dev/lib/proc.ts";
 import { settle } from "./support/settle.ts";
+import { ROOT, SECRETS, signToProgram, startProgram } from "./support/started-program.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
 import { ownerUrl } from "./support/test-tenant.ts";
 
 type Json = Record<string, any>;
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const SECRETS = {
-  CORE_SIGNING_SECRET: "made-up-source-words".repeat(3),
-  CAPABILITY_SECRET: "made-up-agent-words".repeat(3),
-  PORTAL_IDENTITY_SECRET: "made-up-person-words".repeat(3),
-  CONNECTOR_SECRET_KEY: "made-up-connector-words".repeat(3),
-  SKILL_SIGNING_SECRET: "made-up-skill-words".repeat(3),
-  PORTAL_SESSION_SECRET: "made-up-session-words".repeat(3),
-};
-const sign = portalSigner(SECRETS.CORE_SIGNING_SECRET, SECRETS.PORTAL_IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const HOME = mkdtempSync(join(tmpdir(), "qm-start-"));
 
 after(() => rmSync(HOME, { recursive: true, force: true }));
 
 const PRELOAD = `
-import net from "node:net";
-const listen = net.Server.prototype.listen;
-net.Server.prototype.listen = function (first, ...rest) {
-  if (typeof first === "object" && first && "port" in first) return listen.call(this, { ...first, host: "127.0.0.1" }, ...rest);
-  if (!Number.isInteger(Number(first))) return listen.call(this, first, ...rest);
-  return listen.call(this, Number(first), "127.0.0.1", ...rest.filter((value) => typeof value !== "string"));
-};
 const real = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = String(input?.url ?? input);
@@ -56,48 +39,8 @@ globalThis.fetch = async (input, init) => {
 };
 `;
 
-async function freePort(): Promise<number> {
-  const server = createServer();
-  const port = Number(new URL(await listen(server)).port);
-  await close(server);
-  return port;
-}
-
 async function start(env: Record<string, string>, cwd = HOME) {
-  const port = await freePort();
-  const child = spawn(
-    process.execPath,
-    ["--import", `data:text/javascript,${encodeURIComponent(PRELOAD)}`, join(ROOT, "src/index.ts")],
-    {
-      cwd,
-      env: {
-        PATH: process.env.PATH!,
-        HOME,
-        NODE_COMPILE_CACHE: join(HOME, "compiled"),
-        PORT: String(port),
-        DATA_DIR: join(HOME, `data-${port}`),
-        ...SECRETS,
-        ...env,
-      },
-    },
-  );
-  let output = "";
-  const exited = new Promise<number | null>((resolve) => child.once("close", (code) => resolve(code)));
-  const ready = new Promise<null>((resolve) => {
-    for (const stream of [child.stdout, child.stderr])
-      stream.on("data", (chunk) => {
-        output += chunk;
-        if (output.includes("[qm] listening on")) resolve(null);
-      });
-  });
-  const stop = async () => {
-    child.kill("SIGKILL");
-    await exited;
-  };
-  const deadline = setTimeout(() => child.kill("SIGKILL"), 60_000);
-  const code = await Promise.race([ready, exited]);
-  clearTimeout(deadline);
-  const base = `http://127.0.0.1:${port}`;
+  const { base, code, output, stop } = await startProgram(HOME, env, { cwd, preload: PRELOAD });
 
   async function send(method: string, path: string, headers: Record<string, string>, raw?: string) {
     const res = await fetch(`${base}${path}`, { method, headers, ...(raw ? { body: raw } : {}) });
@@ -107,17 +50,17 @@ async function start(env: Record<string, string>, cwd = HOME) {
 
   function signed(person: string | null, method: string, path: string, body?: Json) {
     const raw = body && JSON.stringify(body);
-    const { target, headers } = sign(person, method, path, raw);
+    const { target, headers } = signToProgram(person, method, path, raw);
     return send(method, target, headers, raw);
   }
 
   const outside = () =>
-    output
+    output()
       .split("\n")
       .filter((line) => line.startsWith("OUTSIDE "))
       .map((line) => JSON.parse(line.slice(8)) as { url: string; key: string | null; body: string });
 
-  return { code, base, stop, send, signed, outside, output: () => output };
+  return { code, base, stop, send, signed, outside, output };
 }
 
 async function serving(t: TestContext, env: Record<string, string>, cwd?: string) {
@@ -376,7 +319,7 @@ test("PRM-1288: PUBLIC_WEB_URL is chat's web URL too, unless CHAT_WEB_LINKS=off 
 async function upload(server: Awaited<ReturnType<typeof start>>) {
   const body = "made-up bytes";
   const sha = createHash("sha256").update(body).digest("hex");
-  const { target, headers } = sign(null, "POST", "/v1/blobs", sha);
+  const { target, headers } = signToProgram(null, "POST", "/v1/blobs", sha);
   const answer = await server.send("POST", target, { ...headers, "x-content-sha256": sha }, body);
   assert.equal(answer.status, 200, `${answer.text}\n${server.output().slice(-3000)}`);
   return answer.json.blobId as string;

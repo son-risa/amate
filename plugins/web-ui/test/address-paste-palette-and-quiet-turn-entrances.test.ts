@@ -11,9 +11,9 @@ test("PRM-15: the web UI shows and copies an app at its own address", async () =
   const listed = [
     {
       id: "own",
-      name: "amate-share-test",
-      webUrl: "/d/amate-share-test/",
-      appUrl: "https://amate-share-test.amate.ai/",
+      name: "share-test",
+      webUrl: "/d/share-test/",
+      appUrl: "https://share-test.apps.example.com/",
     },
     { id: "handle", name: "launch", webUrl: "/d/launch/", appUrl: "https://acme-launch.apps.example.com/" },
     { id: "path", name: "notes", webUrl: "/d/notes/" },
@@ -42,7 +42,7 @@ test("PRM-15: the web UI shows and copies an app at its own address", async () =
       me: { user: "tester", personalScope: "personal:tester", org: "test" },
     });
     for (const [id, shown, address] of [
-      ["own", "https://amate-share-test.amate.ai/", "https://amate-share-test.amate.ai/"],
+      ["own", "https://share-test.apps.example.com/", "https://share-test.apps.example.com/"],
       ["handle", "https://acme-launch.apps.example.com/", "https://acme-launch.apps.example.com/"],
       ["path", "/d/notes/", "http://localhost/d/notes/"],
     ] as const) {

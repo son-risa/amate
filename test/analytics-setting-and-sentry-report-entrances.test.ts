@@ -1,89 +1,33 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test, type TestContext } from "node:test";
-import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { freePort } from "../scripts/dev/lib/proc.ts";
 import { createLocalWebReleaseStore, deployBundledRelease } from "../src/web/releases.ts";
-import { browserSessionCookie, browserSessionDeps, portalSigner } from "./support/browser-session.ts";
+import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { close, listen } from "./support/http-server.ts";
 import { settle } from "./support/settle.ts";
+import { signToProgram, startProgram } from "./support/started-program.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
 
 type Json = Record<string, any>;
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const SECRETS = {
-  CORE_SIGNING_SECRET: "made-up-source-words".repeat(3),
-  CAPABILITY_SECRET: "made-up-agent-words".repeat(3),
-  PORTAL_IDENTITY_SECRET: "made-up-person-words".repeat(3),
-  CONNECTOR_SECRET_KEY: "made-up-connector-words".repeat(3),
-  SKILL_SIGNING_SECRET: "made-up-skill-words".repeat(3),
-  PORTAL_SESSION_SECRET: browserSessionDeps.portalSession.secret,
-};
-const sign = portalSigner(SECRETS.CORE_SIGNING_SECRET, SECRETS.PORTAL_IDENTITY_SECRET);
 const HOME = mkdtempSync(join(tmpdir(), "qm-report-"));
 
 after(() => rmSync(HOME, { recursive: true, force: true }));
 
-const PRELOAD = `
-import net from "node:net";
-const listen = net.Server.prototype.listen;
-net.Server.prototype.listen = function (first, ...rest) {
-  if (typeof first === "object" && first && "port" in first) return listen.call(this, { ...first, host: "127.0.0.1" }, ...rest);
-  if (!Number.isInteger(Number(first))) return listen.call(this, first, ...rest);
-  return listen.call(this, Number(first), "127.0.0.1", ...rest.filter((value) => typeof value !== "string"));
-};
-`;
-
-async function freePort(): Promise<number> {
-  const server = createServer();
-  const port = Number(new URL(await listen(server)).port);
-  await close(server);
-  return port;
-}
-
 async function start(t: TestContext, env: Record<string, string> = {}) {
-  const port = await freePort();
   const publicPort = await freePort();
-  const data = join(HOME, `private-data-${port}`);
-  const child = spawn(
-    process.execPath,
-    ["--import", `data:text/javascript,${encodeURIComponent(PRELOAD)}`, join(ROOT, "src/index.ts")],
-    {
-      cwd: HOME,
-      env: {
-        PATH: process.env.PATH!,
-        HOME,
-        NODE_COMPILE_CACHE: join(HOME, "compiled"),
-        PORT: String(port),
-        PUBLIC_PORT: String(publicPort),
-        DATA_DIR: data,
-        DATABASE_URL: testDatabaseUrl(),
-        ...SECRETS,
-        ...env,
-      },
-    },
-  );
-  let output = "";
-  const exited = new Promise<number | null>((resolve) => child.once("close", (code) => resolve(code)));
-  const ready = new Promise<null>((resolve) => {
-    for (const stream of [child.stdout, child.stderr])
-      stream.on("data", (chunk) => {
-        output += chunk;
-        if (output.includes("[qm] listening on")) resolve(null);
-      });
+  const { base, code, data, output, stop, terminate } = await startProgram(HOME, {
+    PUBLIC_PORT: String(publicPort),
+    DATABASE_URL: testDatabaseUrl(),
+    PORTAL_SESSION_SECRET: browserSessionDeps.portalSession.secret,
+    ...env,
   });
-  t.after(async () => {
-    child.kill("SIGKILL");
-    await exited;
-  });
-  const deadline = setTimeout(() => child.kill("SIGKILL"), 60_000);
-  const code = await Promise.race([ready, exited]);
-  clearTimeout(deadline);
+  t.after(stop);
 
   async function get(url: string, headers: Record<string, string>) {
     const res = await fetch(url, { headers });
@@ -93,18 +37,15 @@ async function start(t: TestContext, env: Record<string, string> = {}) {
   return {
     code,
     data,
-    output: () => output,
+    output,
     me(person: string) {
-      const { target, headers } = sign(person, "GET", "/v1/web/me");
-      return get(`http://127.0.0.1:${port}${target}`, headers);
+      const { target, headers } = signToProgram(person, "GET", "/v1/web/me");
+      return get(`${base}${target}`, headers);
     },
     page(person: string, path = "/", extra: Record<string, unknown> = {}) {
       return get(`http://127.0.0.1:${publicPort}${path}`, { cookie: browserSessionCookie(person, extra) });
     },
-    async terminate() {
-      child.kill("SIGTERM");
-      return exited;
-    },
+    terminate,
   };
 }
 

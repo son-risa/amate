@@ -5,7 +5,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
 import { createServer } from "../src/api/server.ts";
 import { installPrincipalLinks } from "../src/directory/person.ts";
-import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
+import { mintCapabilityToken } from "../src/auth/capability-token.ts";
 import type { CapabilityClaims } from "../src/auth/capability-token.ts";
 import { personalScope, scopeId, type ScopeId } from "../src/types.ts";
 import type { SessionSyscalls } from "../src/sessions/session-syscalls.ts";
@@ -81,26 +81,7 @@ async function turnOf(root: Root, guests: string[] = []) {
     : { kind: "dm" as const, threadRef: root.threadRef, audience };
   const request = { surface: "web", actor, conversation, origin: { kind: "human" as const }, text: "run it" };
   const { run } = await built.runs.enqueue({ sessionId: root.threadRef, request });
-  return claimsFor(run.id, root.scope, root.id, root.threadRef);
-}
-
-async function claimsFor(runId: string, scope: ScopeId, sessionId: string, threadRef: string) {
-  const run = (await built.runs.claimById(runId, "entrance-worker", 600_000))!;
-  const claims: CapabilityClaims = {
-    actorId: run.request.actor.id,
-    scopeId: scope,
-    audienceScopeId: scope,
-    aud: CONTROL_PLANE_AUD,
-    sessionId,
-    threadRef,
-    runId,
-    runAttempt: run.attempts,
-    runLeaseToken: run.leaseToken!,
-    internalAudience: true,
-    personAuthority: true,
-    exp: Date.now() + CAPABILITY_TTL_MS,
-  };
-  return claims;
+  return main.claimRun(run.id, root.scope, root.id, root.threadRef);
 }
 
 async function ai(claims: CapabilityClaims, server = main) {
@@ -145,7 +126,7 @@ async function started(extra: Json = {}, root?: Root) {
 async function childAi(agent: Ai, scope: ScopeId, id: string) {
   const member = (await peers(agent)).find((peer) => peer.id === id)!;
   const [round] = await roundsFor(id);
-  return ai(await claimsFor(round!.id, scope, member.sessionId, member.threadRef));
+  return ai(await main.claimRun(round!.id, scope, member.sessionId, member.threadRef));
 }
 
 test("PRM-277: swarm requests are taken only from a running round of the swarm", async () => {
@@ -170,7 +151,7 @@ test("PRM-277: swarm requests are taken only from a running round of the swarm",
     const run = claims.runId!;
     if (name === "expired") await built.runs.heartbeat(run, claims.runLeaseToken!, 600_000);
     let restored = claims;
-    if (name === "waiting") restored = await claimsFor(run, root.scope, root.id, root.threadRef);
+    if (name === "waiting") restored = await main.claimRun(run, root.scope, root.id, root.threadRef);
     if (name === "finished" || name === "failed") restored = await turnOf(root);
     const running = await ai(restored);
     assert.deepEqual([(await peers(running)).length, (await messages(running)).length], [2, 1], name);
@@ -188,7 +169,7 @@ test("PRM-277: a round handed to another worker after acceptance makes no swarm"
   built.sandboxResources.list = async (...args) => {
     built.sandboxResources.list = list;
     await built.runs.releaseLease(claims.runId!, claims.runLeaseToken!);
-    replacement = await claimsFor(claims.runId!, root.scope, root.id, root.threadRef);
+    replacement = await main.claimRun(claims.runId!, root.scope, root.id, root.threadRef);
     return list(...args);
   };
   assert.deepEqual(answer(await agent.spawn("initial")), [400, "active capability run required"]);

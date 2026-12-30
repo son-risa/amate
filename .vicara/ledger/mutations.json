@@ -320,7 +320,7 @@
     "runner": "web-ui:address-paste-palette-and-quiet-turn-entrances",
     "promise": "PRM-15",
     "aim": "an app with its own domain shows https://<handle>-<name>.<domain>/ in the app detail",
-    "why": "the report: the detail said /d/amate-share-test/ while the app opened at amate-share-test.amate.ai",
+    "why": "the report: the detail said /d/share-test/ while the app opened at an address of its own",
     "by": "hand, 2026-10-01"
   },
   {
