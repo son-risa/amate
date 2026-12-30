@@ -6938,7 +6938,7 @@
   },
   "TST-1618": {
     "file": "test/custom-provider-google.test.ts",
-    "promises": ["PRM-407"]
+    "promises": ["PRM-214", "PRM-407"]
   },
   "TST-1619": {
     "file": "test/custom-provider-google.test.ts",
