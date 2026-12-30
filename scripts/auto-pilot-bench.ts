@@ -82,18 +82,15 @@ async function replay(dir: string, c: BenchCase, base: string): Promise<() => Pr
   const checkout = await readCheckout(local, dir, base);
   const references = await referencesTo(local, dir, checkout);
   const plan = c.replay!;
-  const held = heldPaths(checkout);
+  const paths = heldPaths(checkout);
+  const held = paths.length ? { decision: "needs-human" as const, reason: paths.join("; ") } : undefined;
   const change = tierPrompt(checkout.repo, checkout, references, []);
   return async () => {
     const reviewed = await reviewer(REVIEWER_PROMPT, reviewPrompt({ ...checkout.source, facts: plan.memory ?? [] }));
     const { verdict, findings } = parseReview(reviewed);
-    const asked = !held.length && (verdict === "accept" || plan.label);
+    const asked = !held && (verdict === "accept" || plan.label);
     const decided = asked ? await reviewer(TIER_REVIEWER_PROMPT, change) : undefined;
-    const tier = held.length
-      ? { decision: "needs-human" as const, reason: held.join("; ") }
-      : decided
-        ? readTier(decided)
-        : undefined;
+    const tier = held ?? (decided ? readTier(decided) : undefined);
     const risks = [];
     for (const risk of plan.risks ?? []) {
       const input = [`Request: ${c.request}`, `Risk: ${risk}`, `Findings: ${JSON.stringify(findings, null, 2)}`];
