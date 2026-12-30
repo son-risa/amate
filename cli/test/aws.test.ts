@@ -5076,7 +5076,7 @@ test("AWS live check retries a failing probe every QM_AWS_LIVE_PROBE_POLL_MS unt
   const dir = tempDir(t);
   fakeDocker(t, dir, DOCKER_DIGEST);
   const single = oneServiceConfig();
-  const fake = statefulAws(t, dir, single);
+  statefulAws(t, dir, single);
   restoreEnvAfter(t, "AWS_FAKE_HTTP_STATUS", "QM_AWS_LIVE_PROBE_POLL_MS", "QM_AWS_LIVE_PROBE_DEADLINE_MS");
   await awsUp(single, dir, { yes: true });
   process.env.AWS_FAKE_HTTP_STATUS = "503";
@@ -5117,7 +5117,7 @@ test("AWS up accepts a restore point as old as QM_AWS_DB_MAX_RESTORE_LAG_MS allo
   const dir = tempDir(t);
   fakeDocker(t, dir, DOCKER_DIGEST);
   const single = oneServiceConfig();
-  const fake = statefulAws(t, dir, single);
+  statefulAws(t, dir, single);
   restoreEnvAfter(t, "AWS_FAKE_DB_RESTORABLE_AT", "QM_AWS_DB_MAX_RESTORE_LAG_MS");
   const minutesAgo = (minutes: number): string => new Date(Date.now() - minutes * 60_000).toISOString();
   const behind = /its continuous backup stream is behind/;
