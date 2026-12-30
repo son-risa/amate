@@ -23,6 +23,7 @@ import { signedHeaders, withSourceAuthNonce } from "../plugins/chassis/src/core-
 import { browserSessionDeps } from "./support/browser-session.ts";
 import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { channelPair, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
+import { settle } from "./support/settle.ts";
 import { testConfig } from "./support/test-config.ts";
 import { ownerUrl, testTenant } from "./support/test-tenant.ts";
 
@@ -450,7 +451,7 @@ test("news that comes while a turn started by Claude Code is running starts one 
     await sync([{ seq: 2, at: 2, kind: "error" }]);
     await whileUnsettled(session.id, 1, async () => {
       await turn.end();
-      await until(async () => Date.now() - (await built.harness.get(session.id))!.wakes[0]!.firedAt! < 60_000);
+      await settle(async () => Date.now() - (await built.harness.get(session.id))!.wakes[0]!.firedAt! < 60_000);
     });
     await until(async () => (await wakes(session.id)).length > 1);
     const later = (await wakes(session.id)).filter((run) => run.id !== first!.id);
