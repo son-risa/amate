@@ -1,0 +1,229 @@
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { generateKeyPairSync, sign } from "node:crypto";
+import { once } from "node:events";
+import { mkdtempSync, rmSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test, type TestContext } from "node:test";
+import { settle } from "../../../test/support/settle.ts";
+
+const ENTRY = new URL("../src/index.ts", import.meta.url).href;
+const HOME = mkdtempSync(join(tmpdir(), "qm-portal-start-"));
+const SECURE_IDP = "https://idp.example.test";
+const START = `
+const real = globalThis.fetch;
+globalThis.fetch = (input, init) => {
+  const url = String(input?.url ?? input);
+  if (url.startsWith("http://127.0.0.1:")) return real(input, init);
+  if (url.startsWith("${SECURE_IDP}/")) return real(process.env.IDP + url.slice(${SECURE_IDP.length}), init);
+  console.log("OUTSIDE " + url);
+  return Promise.resolve(new Response("{}", { status: 400 }));
+};
+const portal = await import(process.env.ENTRY);
+await portal.startServer({ port: Number(process.env.PORT), host: "127.0.0.1" });
+`;
+
+after(() => rmSync(HOME, { recursive: true, force: true }));
+
+const keys = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const encoded = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+
+function idToken(claims: object): string {
+  const body = `${encoded({ alg: "ES256", kid: "made-up" })}.${encoded(claims)}`;
+  const signature = sign("sha256", Buffer.from(body), { key: keys.privateKey, dsaEncoding: "ieee-p1363" });
+  return `${body}.${signature.toString("base64url")}`;
+}
+
+async function serve(t: TestContext, server: Server): Promise<string> {
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve()).closeAllConnections()));
+  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+}
+
+const named = (issuer: string, at = issuer) => ({
+  issuer,
+  authorization_endpoint: `${at}/named/authorize`,
+  token_endpoint: `${at}/named/token`,
+  userinfo_endpoint: `${at}/named/userinfo`,
+  jwks_uri: `${at}/named/jwks`,
+  end_session_endpoint: `${at}/named/end-session`,
+});
+
+async function outsideServices(t: TestContext) {
+  const hits: string[] = [];
+  const documents = new Map<string, { status: number; body: unknown }>();
+  let claims: object = {};
+  const server = createServer((req, res) => {
+    const path = req.url!.split("?")[0]!;
+    req.resume().on("end", () => {
+      const reply = (status: number, body: unknown) => {
+        res.writeHead(status, { "content-type": "application/json" });
+        res.end(JSON.stringify(body));
+      };
+      if (path.startsWith("/v1/")) return reply(200, {});
+      hits.push(path);
+      const document = documents.get(path);
+      if (document) return reply(document.status, document.body);
+      if (path.endsWith("/named/token")) return reply(200, { access_token: "made-up", id_token: idToken(claims) });
+      if (path.endsWith("/named/userinfo")) return reply(200, { sub: "U-alice", name: "Alice" });
+      if (path.endsWith("/named/jwks"))
+        return reply(200, { keys: [{ ...keys.publicKey.export({ format: "jwk" }), kid: "made-up", alg: "ES256" }] });
+      return reply(404, {});
+    });
+  });
+  const base = await serve(t, server);
+  return {
+    base,
+    hits,
+    publish(realm: string, body: unknown, status = 200) {
+      documents.set(`/${realm}/.well-known/openid-configuration`, { status, body });
+    },
+    expect(next: object) {
+      claims = next;
+    },
+  };
+}
+
+async function freePort(): Promise<number> {
+  const server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+  return port;
+}
+
+async function startPortal(t: TestContext, idp: string, issuer: string, env: Record<string, string> = {}) {
+  const port = await freePort();
+  const child: ChildProcess = spawn(process.execPath, ["--input-type=module", "-e", START], {
+    cwd: HOME,
+    env: {
+      PATH: process.env.PATH!,
+      HOME,
+      ENTRY,
+      IDP: idp,
+      PORT: String(port),
+      CORE_API_URL: idp,
+      CORE_SIGNING_SECRET: "made-up-source-words".repeat(3),
+      PORTAL_SESSION_SECRET: "made-up-session-words".repeat(3),
+      PUBLIC_WEB_URL: "https://app.example.com",
+      OIDC_ISSUER: issuer,
+      OIDC_CLIENT_ID: "portal-client",
+      OIDC_CLIENT_SECRET: "made-up-client-words",
+      OIDC_PRINCIPAL_CLAIM: "sub",
+      ...env,
+    },
+  });
+  let log = "";
+  child.stdout!.on("data", (chunk) => (log += chunk));
+  child.stderr!.on("data", (chunk) => (log += chunk));
+  t.after(async () => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    child.kill("SIGKILL");
+    await once(child, "exit");
+  });
+  await settle(() => log.includes("public front door") || child.exitCode !== null);
+  assert.equal(child.exitCode, null, log);
+  const base = `http://127.0.0.1:${port}`;
+  const jar = new Map<string, string>();
+  const visit = async (path: string, method = "GET") => {
+    const res = await fetch(`${base}${path}`, {
+      method,
+      redirect: "manual",
+      headers: {
+        cookie: [...jar].map(([name, value]) => `${name}=${value}`).join("; "),
+        origin: "https://app.example.com",
+        accept: "text/html",
+      },
+    });
+    for (const line of res.headers.getSetCookie()) {
+      const [name, ...value] = line.split(";")[0]!.split("=");
+      jar.set(name!, value.join("="));
+    }
+    await res.arrayBuffer();
+    return { status: res.status, location: res.headers.get("location") ?? "" };
+  };
+  return { visit, log: () => log };
+}
+
+type Portal = Awaited<ReturnType<typeof startPortal>>;
+
+async function signIn(portal: Portal, idp: { expect(claims: object): void }, issuer: string, returnTo = "/") {
+  const login = await portal.visit(`/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
+  const authorize = new URL(login.location);
+  const now = Math.floor(Date.now() / 1000);
+  idp.expect({
+    iss: issuer,
+    aud: "portal-client",
+    sub: "U-alice",
+    nonce: authorize.searchParams.get("nonce"),
+    iat: now,
+    exp: now + 600,
+  });
+  const callback = await portal.visit(`/auth/callback?code=made-up&state=${authorize.searchParams.get("state")}`);
+  return { authorize: `${authorize.origin}${authorize.pathname}`, callback };
+}
+
+test("PRM-487: the portal signs people in and out through the endpoints its issuer's discovery document names, and refuses a wrong document", async (t) => {
+  const idp = await outsideServices(t);
+  const issuer = `${idp.base}/realm`;
+  idp.publish("realm", named(issuer));
+  const portal = await startPortal(t, idp.base, issuer);
+  assert.equal(idp.hits[0], "/realm/.well-known/openid-configuration", portal.log());
+  const signed = await signIn(portal, idp, issuer);
+  assert.equal(signed.authorize, `${issuer}/named/authorize`);
+  assert.ok(idp.hits.includes("/realm/named/token"), portal.log());
+  assert.ok(idp.hits.includes("/realm/named/jwks"), portal.log());
+  assert.ok(idp.hits.includes("/realm/named/userinfo"), portal.log());
+  assert.equal(signed.callback.status, 302, portal.log());
+  const left = new URL((await portal.visit("/auth/logout", "POST")).location, "https://app.example.com");
+  assert.equal(`${left.origin}${left.pathname}`, `${issuer}/named/end-session`);
+
+  idp.publish("slashed", named(`${idp.base}/slashed`));
+  const slashed = await startPortal(t, idp.base, `${idp.base}/slashed/`);
+  const slashedLogin = new URL((await slashed.visit("/auth/login")).location);
+  assert.equal(`${slashedLogin.origin}${slashedLogin.pathname}`, `${idp.base}/slashed/named/authorize`, slashed.log());
+
+  const refusals = [
+    { realm: "other", body: named(`${idp.base}/impostor`, `${idp.base}/other`), status: 200, why: "does not match" },
+    { realm: "gone", body: named(`${idp.base}/gone`), status: 404, why: "returned 404" },
+    { realm: "scalar", body: "openid-configuration", status: 200, why: "not an object" },
+  ];
+  for (const { realm, body, status, why } of refusals) {
+    idp.publish(realm, body, status);
+    const refused = await startPortal(t, idp.base, `${idp.base}/${realm}`);
+    assert.ok(refused.log().includes(why), `${realm}: ${refused.log()}`);
+    const login = await refused.visit("/auth/login");
+    assert.equal(new URL(login.location).origin, "https://slack.com", `${realm}: ${login.location}`);
+  }
+
+  const secure = `${SECURE_IDP}/secure`;
+  idp.publish("secure", { ...named(secure), token_endpoint: "http://idp.example.test/secure/named/token" });
+  const downgraded = await startPortal(t, idp.base, secure);
+  const attempt = await signIn(downgraded, idp, secure);
+  assert.equal(attempt.authorize, `${secure}/named/authorize`, downgraded.log());
+  const outside = downgraded.log().match(/^OUTSIDE .*$/gm);
+  assert.deepEqual(outside, ["OUTSIDE https://slack.com/api/openid.connect.token"], downgraded.log());
+});
+
+test("PRM-10: sign-in returns to an app, but never to a reserved name or to the portal's own host as if it were an app", async (t) => {
+  const idp = await outsideServices(t);
+  const issuer = `${idp.base}/realm`;
+  idp.publish("realm", named(issuer));
+  const portal = await startPortal(t, idp.base, issuer, {
+    PORTAL_APPS_DOMAIN: "example.com",
+    PORTAL_APPS_RESERVED_NAMES: "www,api",
+  });
+  const landing = async (returnTo: string) => {
+    const { callback } = await signIn(portal, idp, issuer, returnTo);
+    assert.equal(callback.status, 302, portal.log());
+    return callback.location;
+  };
+  assert.equal(await landing("https://notes.example.com/x"), "https://notes.example.com/x");
+  assert.equal(await landing("https://www.example.com/x"), "/");
+  assert.equal(await landing("https://WWW.example.com/x"), "/");
+  assert.equal(await landing("https://api.example.com/x"), "/");
+  assert.equal(await landing("https://app.example.com/x"), "/");
+});

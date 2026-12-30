@@ -37,10 +37,6 @@
     "file": "deploy/layers/amate/test/apps-domain-promises.test.ts",
     "promises": ["PRM-9"]
   },
-  "TST-10": {
-    "file": "plugins/portal/test/session.test.ts",
-    "promises": ["PRM-10"]
-  },
   "TST-11": {
     "file": "plugins/portal/test/app-only.test.ts",
     "promises": ["PRM-11"]
@@ -49,29 +45,9 @@
     "file": "test/share-app.test.ts",
     "promises": ["PRM-521"]
   },
-  "TST-13": {
-    "file": "plugins/web-ui/test/app-view.test.ts",
-    "promises": ["PRM-15"]
-  },
   "TST-15": {
     "file": "test/browser-model.test.ts",
     "promises": ["PRM-17"]
-  },
-  "TST-16": {
-    "file": "test/oauth.test.ts",
-    "promises": ["PRM-332", "PRM-1402"]
-  },
-  "TST-17": {
-    "file": "test/connectors.test.ts",
-    "promises": ["PRM-19"]
-  },
-  "TST-18": {
-    "file": "test/sharing-context-e2e.test.ts",
-    "promises": ["PRM-20"]
-  },
-  "TST-19": {
-    "file": "test/mcp-connectors.test.ts",
-    "promises": ["PRM-21"]
   },
   "TST-20": {
     "file": "plugins/web-ui/test/admin/connector-provider-select.test.ts",
@@ -182,13 +158,11 @@
   "TST-46": {
     "file": "test/gmail-sent-route.test.ts",
     "name": "sent mail requires portal identity and ignores a forged principal query",
-    "runner": "core:gmail-sent-route",
     "promises": ["PRM-58"]
   },
   "TST-47": {
     "file": "test/inbox-pass.test.ts",
     "name": "Gmail threads mark SENT messages as the owner's, drop drafts, decode bodies and compute reply recipients",
-    "runner": "core:inbox-pass",
     "promises": ["PRM-59"]
   },
   "TST-48": {
@@ -210,7 +184,6 @@
   "TST-51": {
     "file": "plugins/portal/test/session.test.ts",
     "name": "sanitizeReturnTo in the sibling layout never sends sign-in to a reserved name",
-    "runner": "portal:session",
     "promises": ["PRM-10"]
   },
   "TST-52": {
@@ -316,7 +289,6 @@
   "TST-70": {
     "file": "plugins/web-ui/test/app-view.test.ts",
     "name": "an app with its own domain shows that address; without one it shows the /d/ path",
-    "runner": "web-ui:app-view",
     "promises": ["PRM-15"]
   },
   "TST-72": {
@@ -1614,7 +1586,6 @@
   "TST-312": {
     "file": "test/connectors.test.ts",
     "name": "operator token fallback: a mail host keeps a person's own token and never hands out a host-wide one",
-    "runner": "core:connectors-operator-fallback",
     "promises": ["PRM-19"]
   },
   "TST-313": {
@@ -1632,7 +1603,6 @@
   "TST-315": {
     "file": "test/sharing-context-e2e.test.ts",
     "name": "Open speaker keychain uses a disposable computer, follows the speaker, and never grants the room",
-    "runner": "core:sharing-context-e2e",
     "promises": ["PRM-20", "PRM-490", "PRM-491"]
   },
   "TST-316": {
@@ -1695,10 +1665,6 @@
     "runner": "core:outlook-mail-skill",
     "promises": ["PRM-23", "PRM-61"]
   },
-  "TST-326": {
-    "file": "test/mail-broker.test.ts",
-    "promises": ["PRM-63"]
-  },
   "TST-327": {
     "file": "test/mail-broker.test.ts",
     "name": "the mail broker reads mail and writes drafts with the owner's token",
@@ -1726,7 +1692,6 @@
   "TST-331": {
     "file": "test/sharing-context-e2e.test.ts",
     "name": "a person's own Outlook reaches the computer as a mail broker session, never as the token",
-    "runner": "core:sharing-context-e2e",
     "promises": ["PRM-63"]
   },
   "TST-332": {
@@ -1759,21 +1724,14 @@
     "runner": "myqm-ops:test_sync",
     "promises": ["PRM-26"]
   },
-  "TST-349": {
-    "file": "test/error-reporting.test.ts",
-    "runner": "core:error-reporting",
-    "promises": ["PRM-67"]
-  },
   "TST-350": {
     "file": "test/error-reporting.test.ts",
     "name": "real SDK sends one redacted exception when captured and logged, plus a classified record",
-    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-351": {
     "file": "test/error-reporting.test.ts",
     "name": "error event allowlist excludes content, credentials, paths and ambient scope",
-    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-352": {
@@ -1785,7 +1743,6 @@
   "TST-353": {
     "file": "test/request-timing.test.ts",
     "name": "core requests are named by route template and carry no URL, query or header values",
-    "runner": "core:request-timing",
     "promises": ["PRM-67"]
   },
   "TST-354": {
@@ -1797,13 +1754,11 @@
   "TST-355": {
     "file": "test/error-reporting.test.ts",
     "name": "operator error records retain local details and send one classified event after safe logging",
-    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-356": {
     "file": "test/error-reporting.test.ts",
     "name": "reportFailure sends one classified event per distinct failure and skips cancellations and recorded errors",
-    "runner": "core:error-reporting",
     "promises": ["PRM-67"]
   },
   "TST-357": {
@@ -1882,15 +1837,9 @@
     "name": "titles follow the language the person writes in, and a Japanese title survives the cleanup",
     "promises": ["PRM-78"]
   },
-  "TST-417": {
-    "file": "test/agent-run-cancel-exit.test.ts",
-    "runner": "core:pi-harness-cancel-exit",
-    "promises": ["PRM-83"]
-  },
   "TST-418": {
     "file": "test/agent-run-cancel-exit.test.ts",
     "name": "a cancel that lands before the model run starts still takes the stopped exit",
-    "runner": "core:pi-harness-cancel-exit",
     "promises": ["PRM-83"]
   },
   "TST-426": {
@@ -2194,26 +2143,22 @@
   "TST-485": {
     "file": "test/keychain-approval-card.test.ts",
     "name": "wrong owner, revoked membership, and expired requests never grant access",
-    "promises": ["PRM-114"],
-    "runner": "core:keychain-approval-card-refusals"
+    "promises": ["PRM-114"]
   },
   "TST-486": {
     "file": "test/keychain-approval-card.test.ts",
     "name": "one-time and denial decisions keep their exact meaning",
-    "promises": ["PRM-114"],
-    "runner": "core:keychain-approval-card"
+    "promises": ["PRM-114"]
   },
   "TST-487": {
     "file": "test/keychain-approval-card.test.ts",
     "name": "the card goes where the request came from, never to someone else's DM",
-    "promises": ["PRM-115"],
-    "runner": "core:keychain-approval-card"
+    "promises": ["PRM-115"]
   },
   "TST-488": {
     "file": "test/keychain-approval-card.test.ts",
     "name": "approval labels use the owner's session title without exposing inaccessible titles",
-    "promises": ["PRM-115"],
-    "runner": "core:keychain-approval-card"
+    "promises": ["PRM-115"]
   },
   "TST-489": {
     "file": "test/oauth-consent-bridge.test.ts",
@@ -2471,7 +2416,6 @@
   "TST-542": {
     "file": "test/sent-chat.test.ts",
     "name": "a sent email draft saves and sends into the original Gmail thread exactly once",
-    "runner": "core:sent-chat",
     "promises": ["PRM-135"]
   },
   "TST-543": {
@@ -2636,13 +2580,11 @@
   "TST-575": {
     "file": "test/inbox-pass.test.ts",
     "name": "a deleted or unreadable source skips the item without an error and stops re-reading it",
-    "runner": "core:inbox-pass",
     "promises": ["PRM-144"]
   },
   "TST-576": {
     "file": "test/inbox-pass.test.ts",
     "name": "Gmail reads the item's own mailbox and treats a missing thread as gone",
-    "runner": "core:inbox-pass",
     "promises": ["PRM-144"]
   },
   "TST-579": {
@@ -3079,7 +3021,6 @@
   "TST-685": {
     "file": "test/execute-credential-preparation.test.ts",
     "name": "conflicting env credentials fail before grant consumption",
-    "runner": "core:execute-credential-preparation",
     "promises": ["PRM-170"]
   },
   "TST-686": {
@@ -3090,7 +3031,6 @@
   "TST-687": {
     "file": "test/execute-credential-preparation.test.ts",
     "name": "multiple single-use grants are rejected before any grant is committed",
-    "runner": "core:execute-credential-preparation",
     "promises": ["PRM-171"]
   },
   "TST-688": {
@@ -3503,20 +3443,17 @@
   "TST-773": {
     "file": "test/slack-mrkdwn.test.ts",
     "name": "armUserMentions: plain @name arms to <@id> via toSlackMrkdwn",
-    "promises": ["PRM-191"],
-    "runner": "core:slack-mentions"
+    "promises": ["PRM-191"]
   },
   "TST-774": {
     "file": "test/slack-mrkdwn.test.ts",
     "name": "wire mentions can be disarmed wholesale or only for the identities another author wrote",
-    "promises": ["PRM-191"],
-    "runner": "core:slack-mentions"
+    "promises": ["PRM-191"]
   },
   "TST-775": {
     "file": "test/slack-mrkdwn.test.ts",
     "name": "a label-less wire mention is disarmed to the person's name when the directory knows it",
-    "promises": ["PRM-191"],
-    "runner": "core:slack-mentions"
+    "promises": ["PRM-191"]
   },
   "TST-776": {
     "file": "test/reach.test.ts",
@@ -4014,13 +3951,11 @@
   "TST-870": {
     "file": "test/user-model-auth-injection.test.ts",
     "name": "routing: no credentials -> null (falls through to gate, no deployment key)",
-    "runner": "core:user-model-auth-injection",
     "promises": ["PRM-215"]
   },
   "TST-871": {
     "file": "test/user-model-auth-injection.test.ts",
     "name": "user model credential store round-trips api key and oauth per user+provider",
-    "runner": "core:user-model-auth-injection",
     "promises": ["PRM-216"]
   },
   "TST-872": {
@@ -4200,13 +4135,11 @@
   "TST-905": {
     "file": "test/deploy-path-serving.test.ts",
     "name": "/d/ path serving sandboxes proxied HTML so an app cannot act on the portal's origin",
-    "runner": "core:deploy-path-serving",
     "promises": ["PRM-224"]
   },
   "TST-906": {
     "file": "test/deploy-path-serving.test.ts",
     "name": "/d/ path serving sandboxes every response — content-type spoofing cannot dodge it",
-    "runner": "core:deploy-path-serving",
     "promises": ["PRM-224"]
   },
   "TST-907": {
@@ -4259,13 +4192,11 @@
   "TST-916": {
     "file": "test/app-token-gate.test.ts",
     "name": "reaches upstream while the app is running and the credential is on for apps",
-    "runner": "core:app-token-gate",
     "promises": ["PRM-227"]
   },
   "TST-917": {
     "file": "test/app-token-gate.test.ts",
     "name": "is refused once the app is stopped, archived or gone, and for a token whose actor is not the publisher",
-    "runner": "core:app-token-gate",
     "promises": ["PRM-227"]
   },
   "TST-918": {
@@ -5275,13 +5206,11 @@
   "TST-1135": {
     "file": "test/swarm-board-controls.test.ts",
     "name": "pausing holds delivery, resuming releases it, and stopping is terminal",
-    "runner": "core:swarm-board-controls",
     "promises": ["PRM-276", "PRM-357"]
   },
   "TST-1136": {
     "file": "test/swarm-board-controls.test.ts",
     "name": "a worker cannot control a sibling",
-    "runner": "core:swarm-board-controls",
     "promises": ["PRM-357"]
   },
   "TST-1137": {
@@ -5292,7 +5221,6 @@
   "TST-1140": {
     "file": "test/swarms.test.ts",
     "name": "every agent swarm operation requires a running persisted run with a live lease",
-    "runner": "core:swarms",
     "promises": ["PRM-277"]
   },
   "TST-1141": {
@@ -5303,7 +5231,6 @@
   "TST-1142": {
     "file": "test/swarms.test.ts",
     "name": "eligible recipients exclude a session whose roster changes",
-    "runner": "core:swarms",
     "promises": ["PRM-277"]
   },
   "TST-1143": {
@@ -5314,7 +5241,6 @@
   "TST-1144": {
     "file": "test/swarms.test.ts",
     "name": "expired swarms retain readable history but cannot reserve or wake more work",
-    "runner": "core:swarms",
     "promises": ["PRM-278"]
   },
   "TST-1146": {
@@ -5342,7 +5268,6 @@
   "TST-1153": {
     "file": "test/swarms.test.ts",
     "name": "notification and message budgets include initial work and prevent recursion loops",
-    "runner": "core:swarms",
     "promises": ["PRM-279"]
   },
   "TST-1154": {
@@ -5628,7 +5553,6 @@
   "TST-1260": {
     "file": "test/sharing-context-e2e.test.ts",
     "name": "a mail connector granted to a room never reaches the room's computer, not even as a mail broker session, while another connector granted the same way does",
-    "runner": "core:sharing-context-e2e",
     "promises": ["PRM-63", "PRM-490"]
   },
   "TST-1261": {
@@ -5640,7 +5564,6 @@
   "TST-1262": {
     "file": "test/sharing-context-e2e.test.ts",
     "name": "a person's own Outlook connector is not an own key either",
-    "runner": "core:sharing-context-e2e",
     "promises": ["PRM-63"]
   },
   "TST-1263": {
@@ -5887,7 +5810,6 @@
   "TST-1305": {
     "file": "plugins/web-ui/test/sent-mail.test.ts",
     "name": "sent view switches between Gmail and Outlook and opens Outlook mail through its own path",
-    "runner": "web-ui:sent-mail",
     "promises": ["PRM-310"]
   },
   "TST-1306": {
@@ -5899,7 +5821,7 @@
   "TST-1307": {
     "file": "test/outlook-sent.test.ts",
     "runner": "core:outlook-sent",
-    "promises": ["PRM-310", "PRM-360"]
+    "promises": ["PRM-360"]
   },
   "TST-1308": {
     "file": "test/outlook-sent-chat.test.ts",
@@ -5991,27 +5913,19 @@
     "name": "the item image proxy refuses to follow a redirect from a URL that is not Slack's, so the agent's URL cannot hop to another host",
     "promises": ["PRM-330"]
   },
-  "TST-1371": {
-    "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
-    "runner": "web-ui:group-chat-speakers",
-    "promises": ["PRM-331"]
-  },
   "TST-1372": {
     "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
     "name": "in a group chat, the viewer's messages stay on the right and other people's sit on the left under their name",
-    "runner": "web-ui:group-chat-speakers",
     "promises": ["PRM-331"]
   },
   "TST-1374": {
     "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
     "name": "the viewer is told apart by the id their sign-in is linked to as well as by the sign-in itself",
-    "runner": "web-ui:group-chat-speakers",
     "promises": ["PRM-331"]
   },
   "TST-1375": {
     "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
     "name": "another person's attachments sit on the left with their message, and the viewer's stay on the right",
-    "runner": "web-ui:group-chat-speakers",
     "promises": ["PRM-331"]
   },
   "TST-1376": {
@@ -6041,7 +5955,6 @@
   "TST-1382": {
     "file": "plugins/web-ui/test/group-chat-speakers.test.ts",
     "name": "another person's message put into a running turn sits on the left under their name, with its time",
-    "runner": "web-ui:group-chat-speakers",
     "promises": ["PRM-331"]
   },
   "TST-1384": {
@@ -6053,7 +5966,6 @@
   "TST-1387": {
     "file": "test/agent-run-steering.test.ts",
     "name": "a steer is recorded under the person the signal names, as core prepared them",
-    "runner": "core:pi-harness-steering",
     "promises": ["PRM-331"]
   },
   "TST-1388": {
@@ -6218,42 +6130,31 @@
   "TST-1406": {
     "file": "plugins/web-ui/test/paste-text.test.ts",
     "name": "a paste carrying text beside images, as Office copies a text box, pastes the text",
-    "runner": "web-ui:paste-text",
     "promises": ["PRM-336"]
   },
   "TST-1407": {
     "file": "plugins/web-ui/test/paste-text.test.ts",
     "name": "a paste attaches its files when it has no text or carries a file that is not an image",
-    "runner": "web-ui:paste-text",
     "promises": ["PRM-336"]
   },
   "TST-1408": {
     "file": "plugins/web-ui/test/paste-text.test.ts",
     "name": "a paste with no files never attaches",
-    "runner": "web-ui:paste-text",
     "promises": ["PRM-336"]
   },
   "TST-1409": {
     "file": "plugins/web-ui/test/paste-text.test.ts",
     "name": "the composer decides a paste's files with pasteAttachesFiles before the long-text path",
-    "runner": "web-ui:paste-text",
-    "promises": ["PRM-336"]
-  },
-  "TST-1410": {
-    "file": "plugins/web-ui/test/paste-text.test.ts",
-    "runner": "web-ui:paste-text",
     "promises": ["PRM-336"]
   },
   "TST-1411": {
     "file": "plugins/web-ui/test/paste-text.test.ts",
     "name": "a paste whose text is the names of its files, as Finder copies image files, attaches the files",
-    "runner": "web-ui:paste-text",
     "promises": ["PRM-336"]
   },
   "TST-1412": {
     "file": "plugins/web-ui/test/paste-text.test.ts",
     "name": "a paste whose text is only web or file addresses, as a browser copies an image, attaches the files",
-    "runner": "web-ui:paste-text",
     "promises": ["PRM-336"]
   },
   "TST-1424": {
@@ -6946,10 +6847,6 @@
     "runner": "core:custom-provider-google",
     "promises": ["PRM-407", "PRM-408"]
   },
-  "TST-1621": {
-    "file": "test/custom-provider-google.test.ts",
-    "promises": ["PRM-408"]
-  },
   "TST-1622": {
     "file": "plugins/web-ui/test/admin/custom-providers.test.ts",
     "name": "a google provider saves with no models and says the endpoint's models are fetched",
@@ -6981,7 +6878,6 @@
   "TST-1630": {
     "file": "test/custom-providers.test.ts",
     "name": "spec validation rejects reserved ids, bad slugs, bad URLs, and empty model lists",
-    "runner": "core:custom-providers",
     "promises": ["PRM-408"]
   },
   "TST-1631": {
@@ -7384,30 +7280,21 @@
   "TST-1722": {
     "file": "plugins/auth/test/smtp.test.ts",
     "name": "the sign-in email is delivered as multipart/alternative over the full SMTP conversation",
-    "runner": "auth:smtp",
     "promises": ["PRM-450"]
   },
   "TST-1723": {
     "file": "plugins/auth/test/smtp.test.ts",
     "name": "a CRLF in the subject cannot add a header and a non-ASCII subject is RFC 2047 encoded",
-    "runner": "auth:smtp",
     "promises": ["PRM-450"]
   },
   "TST-1724": {
     "file": "plugins/auth/test/smtp.test.ts",
     "name": "a rejected recipient and rejected credentials both surface as errors",
-    "runner": "auth:smtp",
     "promises": ["PRM-450"]
   },
   "TST-1725": {
     "file": "plugins/auth/test/smtp.test.ts",
     "name": "STARTTLS mode refuses a server that does not advertise STARTTLS before sending credentials",
-    "runner": "auth:smtp",
-    "promises": ["PRM-450"]
-  },
-  "TST-1726": {
-    "file": "plugins/auth/test/smtp.test.ts",
-    "runner": "auth:smtp",
     "promises": ["PRM-450"]
   },
   "TST-1738": {
@@ -7568,37 +7455,31 @@
   "TST-1769": {
     "file": "test/slack-delivery.test.ts",
     "name": "a DM topic the bot wrote in an older deploy is cleared, once",
-    "runner": "core:slack-delivery",
     "promises": ["PRM-466"]
   },
   "TST-1770": {
     "file": "test/slack-delivery.test.ts",
     "name": "a DM topic a person wrote is left alone",
-    "runner": "core:slack-delivery",
     "promises": ["PRM-466"]
   },
   "TST-1771": {
     "file": "test/slack-delivery.test.ts",
     "name": "a DM topic Slack refused to clear is tried again on the next turn",
-    "runner": "core:slack-delivery",
     "promises": ["PRM-466"]
   },
   "TST-1772": {
     "file": "test/slack-delivery.test.ts",
     "name": "surface header ensurer writes no channel header where an external member could read it",
-    "runner": "core:slack-delivery",
     "promises": ["PRM-467"]
   },
   "TST-1773": {
     "file": "test/slack-delivery.test.ts",
     "name": "findHeaderPin picks only the bot's own pinned header message",
-    "runner": "core:slack-delivery",
     "promises": ["PRM-467"]
   },
   "TST-1774": {
     "file": "test/slack-delivery.test.ts",
     "name": "disabling the toggle unpins and deletes the bot's header message",
-    "runner": "core:slack-delivery",
     "promises": ["PRM-467"]
   },
   "TST-1778": {
@@ -7672,91 +7553,76 @@
   "TST-1791": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "successful upload: mints a token from the cookie, POSTs emoji.add with mode/name/token/image",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1792": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "a GIF image is sent with a .gif filename and image/gif type",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1793": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "an explicit workspace overrides the connector workspace",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1795": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "a stored session that can't mint a token (signed out) → session-expired, no emoji.add",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1796": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "a stored session with no d cookie → session-expired before any network call",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1797": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "Slack auth error from emoji.add maps to session-expired",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1798": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "error_name_taken is treated as success — the emoji already exists and is ready to use",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1799": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "a too-large image error is surfaced with sizing guidance",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1800": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "a network failure while minting the token is surfaced as a real result, not a throw",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1802": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "an actor with no saved session gets a clear error and never borrows another principal's session",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1803": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "slackCookieHeader keeps every *.slack.com cookie, drops others, requires a d cookie",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1804": {
     "file": "test/emoji-upload-service.test.ts",
     "name": "normalizeWorkspace accepts only Slack HTTPS origins",
-    "runner": "core:emoji-upload-service",
     "promises": ["PRM-472"]
   },
   "TST-1805": {
     "file": "test/slack-installation-validation.test.ts",
     "name": "Slack validation explains provider throttling without trying to parse a non-JSON response",
-    "runner": "core:slack-installation-validation",
     "promises": ["PRM-473"]
   },
   "TST-1806": {
     "file": "test/slack-installation-validation.test.ts",
     "name": "Slack validation identifies which token needs a scope",
-    "runner": "core:slack-installation-validation",
     "promises": ["PRM-473"]
   },
   "TST-1807": {
     "file": "test/slack-installation-validation.test.ts",
     "name": "Slack validation gives a recoverable bot-token error without revealing credentials",
-    "runner": "core:slack-installation-validation",
     "promises": ["PRM-473"]
   },
   "TST-1808": {
@@ -7798,55 +7664,46 @@
   "TST-1819": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "uploads an image through the caller's own X connection and returns only the media id",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1820": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "images larger than one proxy request are appended in ordered segments",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1821": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "other owners, inactive or disabled accounts and non-X connections are refused before uploading",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1822": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "the agent cannot choose the endpoint, identity or media type, and only real images are sent",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1823": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "uploads need the current run's agent capability",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1824": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "ending the run during account lookup prevents the upload",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1825": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "an X refusal stops the upload and points the agent at reconnecting",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1826": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "ending the run partway through stops sending segments",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1827": {
     "file": "test/composio-twitter-media.test.ts",
     "name": "provider details are masked before they reach the agent",
-    "runner": "core:composio-twitter-media",
     "promises": ["PRM-475"]
   },
   "TST-1828": {
@@ -8080,68 +7937,15 @@
   "TST-1866": {
     "file": "test/sharing-context-e2e.test.ts",
     "name": "shared conversations run named credentials on the turn's scratch computer and never stage them on the room computer",
-    "runner": "core:sharing-context-e2e",
     "promises": ["PRM-490"]
-  },
-  "TST-1868": {
-    "file": "test/slack-delivery.test.ts",
-    "promises": ["PRM-466"]
-  },
-  "TST-1870": {
-    "file": "plugins/portal/test/oidc.test.ts",
-    "promises": ["PRM-487"]
-  },
-  "TST-1872": {
-    "file": "test/slack-delivery.test.ts",
-    "promises": ["PRM-467"]
-  },
-  "TST-1874": {
-    "file": "test/slack-approval-repost.test.ts",
-    "promises": ["PRM-1105"]
   },
   "TST-1875": {
     "file": "test/connector-byo-route.test.ts",
-    "promises": ["PRM-473", "PRM-601"]
-  },
-  "TST-1876": {
-    "file": "test/composio-route.test.ts",
-    "promises": ["PRM-474"]
-  },
-  "TST-1877": {
-    "file": "test/composio-route.test.ts",
-    "promises": ["PRM-476"]
-  },
-  "TST-1878": {
-    "file": "test/composio-route.test.ts",
-    "promises": ["PRM-477"]
-  },
-  "TST-1879": {
-    "file": "test/composio-route.test.ts",
-    "promises": ["PRM-478"]
-  },
-  "TST-1880": {
-    "file": "test/composio-route.test.ts",
-    "promises": ["PRM-479"]
+    "promises": ["PRM-601"]
   },
   "TST-1881": {
     "file": "test/composio-route.test.ts",
     "promises": ["PRM-480"]
-  },
-  "TST-1882": {
-    "file": "test/composio-route.test.ts",
-    "promises": ["PRM-481"]
-  },
-  "TST-1883": {
-    "file": "test/composio-route.test.ts",
-    "promises": ["PRM-482"]
-  },
-  "TST-1884": {
-    "file": "test/sharing-context-e2e.test.ts",
-    "promises": ["PRM-490"]
-  },
-  "TST-1885": {
-    "file": "test/sharing-context-e2e.test.ts",
-    "promises": ["PRM-491"]
   },
   "TST-1886": {
     "file": "test/slack-directory-freshness.test.ts",
@@ -8152,7 +7956,6 @@
   "TST-1887": {
     "file": "test/sharing-context-e2e.test.ts",
     "name": "one Google connection stores its mail-capable token on every Google host, so none of them reaches a shared conversation, even an Open one, while the person's DM gets each",
-    "runner": "core:sharing-context-e2e",
     "promises": ["PRM-20", "PRM-491"]
   },
   "TST-1888": {
@@ -8206,7 +8009,6 @@
   "TST-1896": {
     "file": "test/loop-ingress.test.ts",
     "name": "ingestion configuration rejects nonowners and accepts its owner",
-    "runner": "core:loop-ingress",
     "promises": ["PRM-498", "PRM-1026"]
   },
   "TST-1897": {
@@ -8263,20 +8065,6 @@
     "runner": "core:session-list-paging",
     "promises": ["PRM-506"]
   },
-  "TST-1906": {
-    "file": "test/session-goal-cancel.test.ts",
-    "name": "the owner cancels an idle active goal; it closes for good and frees the session for a new goal",
-    "built_at_runtime": true,
-    "runner": "core:session-goal-cancel",
-    "promises": ["PRM-507"]
-  },
-  "TST-1907": {
-    "file": "test/session-goal-cancel.test.ts",
-    "name": "the owner cancels an idle paused goal; it closes for good and frees the session for a new goal",
-    "built_at_runtime": true,
-    "runner": "core:session-goal-cancel",
-    "promises": ["PRM-507"]
-  },
   "TST-1908": {
     "file": "test/session-list-paging.test.ts",
     "name": "one row can be looked up by id or thread, and only by someone who can see it",
@@ -8286,7 +8074,6 @@
   "TST-1909": {
     "file": "test/session-parentage.test.ts",
     "name": "detaching a subagent session requires current channel membership",
-    "runner": "core:session-parentage",
     "promises": ["PRM-509"]
   },
   "TST-1910": {
@@ -8361,10 +8148,6 @@
     "file": "test/run-signal-route.test.ts",
     "promises": ["PRM-505"]
   },
-  "TST-1923": {
-    "file": "test/session-parentage.test.ts",
-    "promises": ["PRM-509"]
-  },
   "TST-1924": {
     "file": "test/personal-model-account.test.ts",
     "name": "account API binds choice to the signed-in person, preserves connections, fails closed after disconnect, and moves off a disconnected account",
@@ -8428,49 +8211,41 @@
   "TST-1935": {
     "file": "test/loop-routes.test.ts",
     "name": "only the owner may read, patch, or delete a personal loop",
-    "runner": "core:loop-routes",
     "promises": ["PRM-530", "PRM-531", "PRM-532", "PRM-533"]
   },
   "TST-1936": {
     "file": "test/loop-routes.test.ts",
     "name": "the portal's source-authed path acts as the signed principalId",
-    "runner": "core:loop-routes",
     "promises": ["PRM-530"]
   },
   "TST-1937": {
     "file": "test/loop-routes.test.ts",
     "name": "loop icons can be set and reset by their owner, reject invalid input and retain authorization",
-    "runner": "core:loop-routes",
     "promises": ["PRM-531"]
   },
   "TST-1938": {
     "file": "test/loop-routes.test.ts",
     "name": "an agent can disable autopilot and revoke every active grant",
-    "runner": "core:loop-routes",
     "promises": ["PRM-534"]
   },
   "TST-1939": {
     "file": "test/loop-routes.test.ts",
     "name": "decisions and grants raise approval cards",
-    "runner": "core:loop-routes",
     "promises": ["PRM-536", "PRM-537"]
   },
   "TST-1940": {
     "file": "test/loop-routes.test.ts",
     "name": "ship grants become stale after policy edits and can be revoked by their owner",
-    "runner": "core:loop-routes",
     "promises": ["PRM-538"]
   },
   "TST-1941": {
     "file": "test/loop-routes.test.ts",
     "name": "turning on autopilot raises an approval card, then enables every gate and grant",
-    "runner": "core:loop-routes",
     "promises": ["PRM-535"]
   },
   "TST-1942": {
     "file": "test/loop-routes.test.ts",
     "name": "introducing an auto ship gate raises an approval card and applies once approved",
-    "runner": "core:loop-routes",
     "promises": ["PRM-539"]
   },
   "TST-1944": {
@@ -8544,10 +8319,6 @@
     "name": "rewriting another scope's notebook or uploading into its files needs a DM-scoped token, like reading them",
     "runner": "core:admin-agent-capability",
     "promises": ["PRM-247", "PRM-550", "PRM-551"]
-  },
-  "TST-1957": {
-    "file": "test/loop-routes.test.ts",
-    "promises": ["PRM-538", "PRM-539"]
   },
   "TST-1958": {
     "file": "test/admin-agent-capability.test.ts",
@@ -9105,7 +8876,7 @@
   "TST-2071": {
     "file": "test/connector-invariants.test.ts",
     "runner": "core:connector-invariants",
-    "promises": ["PRM-628", "PRM-1271"]
+    "promises": ["PRM-1271"]
   },
   "TST-2072": {
     "file": "plugins/portal/test/admin-login-route.test.ts",
@@ -9226,7 +8997,6 @@
   "TST-2101": {
     "file": "test/agent-run-steering.test.ts",
     "name": "a steer is recorded as the person wrote it, with their name only in what the model reads",
-    "runner": "core:pi-harness-steering",
     "promises": ["PRM-331"]
   },
   "TST-2102": {
@@ -9264,43 +9034,32 @@
   "TST-2108": {
     "file": "test/background-tool-context.test.ts",
     "name": "backgroundPoll asks the broker which computer runs the job and never polls a job the broker refuses",
-    "runner": "core:background-tool-context",
     "promises": ["PRM-639"]
   },
   "TST-2109": {
     "file": "test/background-tool-context.test.ts",
     "name": "backgroundStop asks the broker which computer runs the job and never stops a job the broker refuses",
-    "runner": "core:background-tool-context",
     "promises": ["PRM-640"]
   },
   "TST-2110": {
     "file": "test/background-tool-context.test.ts",
     "name": "backgroundWrite refuses input to a job whose computer is a job-only sandbox",
-    "runner": "core:background-tool-context",
     "promises": ["PRM-641"]
   },
   "TST-2111": {
     "file": "test/background-tool-context.test.ts",
     "name": "the sandbox list answers only the sandboxes the asker may access",
-    "runner": "core:background-tool-context",
     "promises": ["PRM-642"]
   },
   "TST-2112": {
     "file": "test/background-tool-context.test.ts",
     "name": "the sandbox retire retires only a sandbox the asker may access",
-    "runner": "core:background-tool-context",
     "promises": ["PRM-643"]
   },
   "TST-2113": {
     "file": "test/background-tool-context.test.ts",
     "name": "the sandbox create needs a backend, creates in the asker's own scope and provisions what it created",
-    "runner": "core:background-tool-context",
     "promises": ["PRM-644"]
-  },
-  "TST-2114": {
-    "file": "test/background-tool-context.test.ts",
-    "runner": "core:background-tool-context",
-    "promises": ["PRM-641"]
   },
   "TST-2115": {
     "file": "test/memory-http.test.ts",
@@ -9366,27 +9125,19 @@
     "runner": "core:connector-byo-route",
     "promises": ["PRM-669"]
   },
-  "TST-2151": {
-    "file": "test/connector-byo-route.test.ts",
-    "runner": "core:connector-byo-route",
-    "promises": ["PRM-669"]
-  },
   "TST-2252": {
     "file": "test/loop-ingress.test.ts",
     "name": "only someone who may administer the loop lists its ingestion sources, and only while inbox loops are on",
-    "runner": "core:loop-ingress",
     "promises": ["PRM-741"]
   },
   "TST-2253": {
     "file": "test/loop-routes.test.ts",
     "name": "only someone who may administer the loop previews its triage",
-    "runner": "core:loop-routes",
     "promises": ["PRM-1026"]
   },
   "TST-2254": {
     "file": "test/loop-routes.test.ts",
     "name": "only a live human can create a loop with an escalation destination",
-    "runner": "core:loop-routes",
     "promises": ["PRM-743"]
   },
   "TST-2255": {
@@ -9435,11 +9186,6 @@
     "name": "lists only the actor's own conversations",
     "runner": "core:agent-conversations-route",
     "promises": ["PRM-750"]
-  },
-  "TST-2263": {
-    "file": "test/loop-ingress.test.ts",
-    "runner": "core:loop-ingress",
-    "promises": ["PRM-1253"]
   },
   "TST-2264": {
     "file": "test/secret-drop.test.ts",
@@ -9508,11 +9254,6 @@
     "name": "a refused persona call changes nothing: no persona, edit, access, credential or conversation persona",
     "runner": "core:personas",
     "promises": ["PRM-1023"]
-  },
-  "TST-2329": {
-    "file": "test/personas.test.ts",
-    "runner": "core:personas",
-    "promises": ["PRM-920", "PRM-922", "PRM-967", "PRM-968", "PRM-1023"]
   },
   "TST-2331": {
     "file": "test/browser-relay-moves.test.ts",
@@ -9594,10 +9335,6 @@
     "runner": "core:composio-route",
     "promises": ["PRM-850"]
   },
-  "TST-2409": {
-    "file": "test/composio-route.test.ts",
-    "promises": ["PRM-850"]
-  },
   "TST-2410": {
     "file": "test/deploy-createdin-manage.test.ts",
     "name": "someone who cannot manage an app cannot change who may embed it, and the app keeps its embed list",
@@ -9651,30 +9388,18 @@
   "TST-2507": {
     "file": "test/composio-proxy.test.ts",
     "name": "only an app's own API hosts are reachable, and only with that app's connection",
-    "runner": "core:composio-proxy",
     "promises": ["PRM-904", "PRM-905"]
   },
   "TST-2508": {
     "file": "test/composio-proxy.test.ts",
     "name": "an explicit account of another app cannot reach this app's API",
-    "runner": "core:composio-proxy",
     "promises": ["PRM-905"]
-  },
-  "TST-2509": {
-    "file": "test/composio-proxy.test.ts",
-    "runner": "core:composio-proxy",
-    "promises": ["PRM-904", "PRM-905", "PRM-1019"]
   },
   "TST-2510": {
     "file": "test/generic-chat-surface.test.ts",
     "name": "generic-chat events are rejected unless signed with the shared secret inside five minutes",
     "runner": "core:generic-chat-surface",
     "promises": ["PRM-906"]
-  },
-  "TST-2511": {
-    "file": "test/generic-chat-surface.test.ts",
-    "runner": "core:generic-chat-surface",
-    "promises": ["PRM-1444"]
   },
   "TST-2512": {
     "file": "test/web-turn-browser.test.ts",
@@ -9693,11 +9418,6 @@
     "name": "inbox turns, steers and approvals need the inbox feature flag",
     "runner": "core:web-turn-browser",
     "promises": ["PRM-910"]
-  },
-  "TST-2515": {
-    "file": "test/web-turn-browser.test.ts",
-    "runner": "core:web-turn-browser",
-    "promises": ["PRM-907"]
   },
   "TST-2516": {
     "file": "test/web-uploads.test.ts",
@@ -10054,24 +9774,16 @@
   "TST-2667": {
     "file": "test/agent-run-fast-mode.test.ts",
     "name": "a fast request the provider refuses with 429 is sent again at standard speed",
-    "runner": "core:agent-run-fast-mode",
     "promises": ["PRM-1005"]
-  },
-  "TST-2668": {
-    "file": "test/agent-run-fast-mode.test.ts",
-    "runner": "core:agent-run-fast-mode",
-    "promises": ["PRM-1005", "PRM-1006"]
   },
   "TST-2669": {
     "file": "test/agent-run-fast-mode.test.ts",
     "name": "an Anthropic per-minute rate limit on a fast request is also sent again at standard speed",
-    "runner": "core:agent-run-fast-mode",
     "promises": ["PRM-1006"]
   },
   "TST-2670": {
     "file": "test/agent-run-fast-mode.test.ts",
     "name": "an OpenAI priority-tier rate limit on a fast request is also sent again at standard speed",
-    "runner": "core:agent-run-fast-mode",
     "promises": ["PRM-1006"]
   },
   "TST-2671": {
@@ -10173,34 +9885,19 @@
     "name": "the deployment language reaches the task of an existing managed cron",
     "promises": ["PRM-1010"]
   },
-  "TST-2689": {
-    "file": "test/deploy-path-serving.test.ts",
-    "runner": "core:deploy-path-serving",
-    "promises": ["PRM-224"]
-  },
-  "TST-2690": {
-    "file": "test/deploy-path-serving.test.ts",
-    "name": "a company without an app handle keeps /d/ document navigations in place",
-    "runner": "core:deploy-path-serving",
-    "promises": ["PRM-224"],
-    "built_at_runtime": true
-  },
   "TST-2691": {
     "file": "test/deploy-path-serving.test.ts",
     "name": "a /d/ document navigation upgrades to the app's subdomain once one is configured",
-    "runner": "core:deploy-path-serving",
     "promises": ["PRM-224"]
   },
   "TST-2692": {
     "file": "plugins/web-ui/test/app-view.test.ts",
     "name": "an app at its company's handle address shows that address with the handle in front of its name",
-    "runner": "web-ui:app-view",
     "promises": ["PRM-15"]
   },
   "TST-2693": {
     "file": "test/inbox-pass.test.ts",
     "name": "a conversation the owner answered in the source lands in Handled as replied and reopens only on a new ask",
-    "runner": "core:inbox-pass",
     "promises": ["PRM-59"]
   },
   "TST-2695": {
@@ -10217,7 +9914,6 @@
   "TST-2698": {
     "file": "test/custom-providers.test.ts",
     "name": "spec validation accepts large catalogs and long names",
-    "runner": "core:custom-providers",
     "promises": ["PRM-408"]
   },
   "TST-2699": {
@@ -10230,11 +9926,6 @@
     "file": "deploy/layers/amate/test/route-callers.test.ts",
     "runner": "layer:route-callers",
     "promises": ["PRM-1013"]
-  },
-  "TST-2701": {
-    "file": "test/session-goal-cancel.test.ts",
-    "runner": "core:session-goal-cancel",
-    "promises": ["PRM-507", "PRM-1190"]
   },
   "TST-2757": {
     "file": "deploy/layers/amate/test/persona-wildcard-cap.test.ts",
@@ -10527,20 +10218,14 @@
     "runner": "core:web-person-audit",
     "promises": ["PRM-1", "PRM-1206"]
   },
-  "TST-2767": {
-    "file": "test/composio-twitter-media.test.ts",
-    "promises": ["PRM-475"]
-  },
   "TST-2768": {
     "file": "test/sharing-context-e2e.test.ts",
     "name": "a subagent's completion waking the person's DM after their turn ended gets a mail broker session that is not a conversation turn's",
-    "runner": "core:sharing-context-e2e",
     "promises": ["PRM-63"]
   },
   "TST-2769": {
     "file": "test/composio-proxy.test.ts",
     "name": "ending the run during account lookup prevents the raw request",
-    "runner": "core:composio-proxy",
     "promises": ["PRM-1019"]
   },
   "TST-2770": {
@@ -10586,38 +10271,32 @@
   "TST-2777": {
     "file": "test/provider-endpoints.test.ts",
     "name": "parseProviderBaseUrl normalizes trailing slashes and whitespace",
-    "promises": ["PRM-1028"],
-    "runner": "core:provider-endpoints"
+    "promises": ["PRM-1028"]
   },
   "TST-2778": {
     "file": "test/provider-endpoints.test.ts",
     "name": "parseProviderBaseUrl rejects bad values",
-    "promises": ["PRM-1028"],
-    "runner": "core:provider-endpoints"
+    "promises": ["PRM-1028"]
   },
   "TST-2779": {
     "file": "test/provider-endpoints.test.ts",
     "name": "providerBaseUrlsFromEnv reads the three provider variables",
-    "promises": ["PRM-1028"],
-    "runner": "core:provider-endpoints"
+    "promises": ["PRM-1028"]
   },
   "TST-2780": {
     "file": "test/provider-endpoints.test.ts",
     "name": "loadConfig parses provider base URLs",
-    "promises": ["PRM-1028"],
-    "runner": "core:provider-endpoints"
+    "promises": ["PRM-1028"]
   },
   "TST-2781": {
     "file": "test/provider-endpoints.test.ts",
     "name": "loadConfig rejects an invalid provider base URL",
-    "promises": ["PRM-1028"],
-    "runner": "core:provider-endpoints"
+    "promises": ["PRM-1028"]
   },
   "TST-2782": {
     "file": "test/provider-endpoints.test.ts",
     "name": "loadConfig leaves provider base URLs empty when no override is set",
-    "promises": ["PRM-1028"],
-    "runner": "core:provider-endpoints"
+    "promises": ["PRM-1028"]
   },
   "TST-2783": {
     "file": "cli/test/docker-socket.test.ts",
@@ -10658,8 +10337,7 @@
   "TST-2789": {
     "file": "plugins/portal/test/entry.test.ts",
     "name": "a session TTL above the default max ceiling still boots, but a contradictory pair does not",
-    "promises": ["PRM-1033"],
-    "runner": "portal:entry"
+    "promises": ["PRM-1033"]
   },
   "TST-2790": {
     "file": "test/config.test.ts",
@@ -10826,7 +10504,6 @@
   "TST-2986": {
     "file": "test/deploy-thumbnail.test.ts",
     "name": "a published thumbnail survives republishing, is replaced over HTTP by a manager, and is served as sandboxed HTML",
-    "runner": "core:deploy-thumbnail",
     "promises": ["PRM-1082", "PRM-1220", "PRM-1221"]
   },
   "TST-2994": {
@@ -11108,8 +10785,7 @@
   "TST-2888": {
     "file": "test/slack-managed-tenants.test.ts",
     "name": "binds each installation handoff to the tenant named by its own bridge token",
-    "promises": ["PRM-1065"],
-    "runner": "core:slack-managed-tenants"
+    "promises": ["PRM-1065"]
   },
   "TST-2889": {
     "file": "test/slack-managed-tenants.test.ts",
@@ -11119,14 +10795,12 @@
   "TST-2890": {
     "file": "test/slack-managed-tenants.test.ts",
     "name": "delivers each tenant's events only to that tenant's own listener",
-    "promises": ["PRM-1065"],
-    "runner": "core:slack-managed-tenants"
+    "promises": ["PRM-1065"]
   },
   "TST-2891": {
     "file": "test/slack-managed-tenants.test.ts",
     "name": "calls the Slack service with the bound tenant's own bridge token",
-    "promises": ["PRM-1065"],
-    "runner": "core:slack-managed-tenants"
+    "promises": ["PRM-1065"]
   },
   "TST-2898": {
     "file": "test/tenant-sandbox-shape.test.ts",
@@ -11179,32 +10853,27 @@
   "TST-3084": {
     "file": "test/keychain-connector-refresh.test.ts",
     "name": "processes sharing a store refresh a rotating token once and keep the live refresh token",
-    "promises": ["PRM-1101"],
-    "runner": "core:keychain-connector-refresh"
+    "promises": ["PRM-1101"]
   },
   "TST-3085": {
     "file": "test/keychain-connector-refresh.test.ts",
     "name": "a reconnect that lands during a refresh is not overwritten by the refreshed token",
-    "promises": ["PRM-1101"],
-    "runner": "core:keychain-connector-refresh"
+    "promises": ["PRM-1101"]
   },
   "TST-3086": {
     "file": "test/keychain-connector-refresh.test.ts",
     "name": "recording a refresh failure never overwrites a rotation that landed concurrently",
-    "promises": ["PRM-1101"],
-    "runner": "core:keychain-connector-refresh"
+    "promises": ["PRM-1101"]
   },
   "TST-3087": {
     "file": "test/keychain-connector-refresh.test.ts",
     "name": "a failed refresh inside the margin falls back to the still-valid access token",
-    "promises": ["PRM-1101"],
-    "runner": "core:keychain-connector-refresh"
+    "promises": ["PRM-1101"]
   },
   "TST-3088": {
     "file": "test/keychain-connector-refresh.test.ts",
     "name": "a refresh that cannot take its lock still serves the unexpired token",
-    "promises": ["PRM-1101"],
-    "runner": "core:keychain-connector-refresh"
+    "promises": ["PRM-1101"]
   },
   "TST-3089": {
     "file": "test/tenant-tables.test.ts",
@@ -11221,18 +10890,11 @@
   "TST-3091": {
     "file": "test/error-reporting.test.ts",
     "name": "tracing is off unless a valid sample rate is configured; errors still report",
-    "runner": "core:error-reporting",
-    "promises": ["PRM-1103"]
-  },
-  "TST-3092": {
-    "file": "test/error-reporting.test.ts",
-    "runner": "core:error-reporting",
     "promises": ["PRM-1103"]
   },
   "TST-3093": {
     "file": "plugins/web-ui/test/sent-mail.test.ts",
     "name": "sent view asks to connect Gmail or Outlook when neither is connected",
-    "runner": "web-ui:sent-mail",
     "promises": ["PRM-310"]
   },
   "TST-3094": {
@@ -11287,61 +10949,47 @@
   "TST-3112": {
     "file": "test/meeting-routes.test.ts",
     "name": "the recorder stays off until the person's flag is on, and while impersonating",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1121", "PRM-1122"]
   },
   "TST-3113": {
     "file": "test/meeting-routes.test.ts",
     "name": "a meeting opens with a brief, stores speech once as overheard lines, checks in, and is written up",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1123", "PRM-1124"]
   },
   "TST-3114": {
     "file": "test/meeting-routes.test.ts",
     "name": "text transcribed on the Mac is stored without an OpenAI key, which audio still needs",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1125"]
   },
   "TST-3115": {
     "file": "test/meeting-routes.test.ts",
     "name": "the meeting note carries the brief, lines heard, flags and the person's notes into the write-up",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1131"]
   },
   "TST-3116": {
     "file": "test/meeting-routes.test.ts",
     "name": "a discarded recording is archived and not written up",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1127"]
   },
   "TST-3117": {
     "file": "test/meeting-routes.test.ts",
     "name": "an attendee shared into the meeting reads the whole note and keeps their own notes, but cannot run it",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1126", "PRM-1129", "PRM-1131"]
   },
   "TST-3118": {
     "file": "test/meeting-routes.test.ts",
     "name": "the write-up's follow-ups are listed apart from it, for the person who recorded it",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1130"]
   },
   "TST-3119": {
     "file": "test/meeting-routes.test.ts",
     "name": "without a calendar connection the start turn ends silently and the note offers the connection",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1123"]
   },
   "TST-3120": {
     "file": "test/meeting-routes.test.ts",
     "name": "the note stops saying Recording when the Mac stops checking in, and an ended meeting refuses check-ins",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1128"]
-  },
-  "TST-3121": {
-    "file": "test/meeting-routes.test.ts",
-    "runner": "core:meeting-routes",
-    "promises": ["PRM-1398"]
   },
   "TST-3122": {
     "file": "test/tenant-sign-in.test.ts",
@@ -11533,12 +11181,6 @@
   "TST-3242": {
     "file": "test/app-return.test.ts",
     "name": "a finished app sign-in reopens the app with its attempt, context and outcome only",
-    "runner": "core:app-return",
-    "promises": ["PRM-1219"]
-  },
-  "TST-3243": {
-    "file": "test/app-return.test.ts",
-    "runner": "core:app-return",
     "promises": ["PRM-1219"]
   },
   "TST-3245": {
@@ -11611,13 +11253,11 @@
   "TST-3166": {
     "file": "test/service-credential-route.test.ts",
     "name": "usage summaries authorize before reads and include only the requested scope's credentials",
-    "runner": "core:service-credential-route",
     "promises": ["PRM-1166"]
   },
   "TST-3167": {
     "file": "test/service-credential-route.test.ts",
     "name": "denied rows cannot push a real use out of the admin view's window",
-    "runner": "core:service-credential-route",
     "promises": ["PRM-1167"]
   },
   "TST-3168": {
@@ -11662,11 +11302,6 @@
     "runner": "core:web-ui-keychain",
     "promises": ["PRM-1180", "PRM-1181"]
   },
-  "TST-3176": {
-    "file": "test/service-credential-route.test.ts",
-    "runner": "core:service-credential-route",
-    "promises": ["PRM-1166", "PRM-1167", "PRM-1391", "PRM-1392"]
-  },
   "TST-3180": {
     "file": "test/admin-agent-capability.test.ts",
     "runner": "core:admin-agent-capability",
@@ -11697,41 +11332,27 @@
   "TST-3198": {
     "file": "test/session-fork.test.ts",
     "runner": "core:session-fork",
-    "promises": ["PRM-1186", "PRM-1187"]
+    "promises": ["PRM-1187"]
   },
   "TST-3199": {
     "file": "test/next-prompt.test.ts",
     "name": "next-prompt suggestions run only for people with the flag, on the session's latest reply and their voice profile",
-    "runner": "core:next-prompt",
     "promises": ["PRM-1188"]
   },
   "TST-3200": {
     "file": "test/next-prompt.test.ts",
     "name": "a hidden wake that ends without a reply leaves the suggestion on the latest visible reply",
-    "runner": "core:next-prompt",
-    "promises": ["PRM-1188"]
-  },
-  "TST-3201": {
-    "file": "test/next-prompt.test.ts",
-    "runner": "core:next-prompt",
     "promises": ["PRM-1188"]
   },
   "TST-3205": {
     "file": "test/session-goal-cancel.test.ts",
     "name": "the owner resumes a paused goal from the goal bar; a running reply or a closed goal refuses",
-    "runner": "core:session-goal-cancel",
     "promises": ["PRM-1190"]
   },
   "TST-3206": {
     "file": "test/shared-chat.test.ts",
     "name": "adding a colleague turns a private chat into a group chat in place, after confirmation",
-    "runner": "core:shared-chat",
     "promises": ["PRM-1192", "PRM-1193", "PRM-1269", "PRM-1270"]
-  },
-  "TST-3207": {
-    "file": "test/shared-chat.test.ts",
-    "runner": "core:shared-chat",
-    "promises": ["PRM-1192", "PRM-1269"]
   },
   "TST-3209": {
     "file": "test/agent-conversations-route.test.ts",
@@ -11831,20 +11452,9 @@
     "runner": "core:composio-route",
     "promises": ["PRM-1153"]
   },
-  "TST-3146": {
-    "file": "test/composio-route.test.ts",
-    "runner": "core:composio-route",
-    "promises": ["PRM-1152", "PRM-1153", "PRM-1155"]
-  },
   "TST-3147": {
     "file": "test/composio-return-url.test.ts",
     "name": "a signed-in browser's invalid return page is refused before any app connection starts",
-    "runner": "core:composio-return-url",
-    "promises": ["PRM-1154"]
-  },
-  "TST-3148": {
-    "file": "test/composio-return-url.test.ts",
-    "runner": "core:composio-return-url",
     "promises": ["PRM-1154"]
   },
   "TST-3149": {
@@ -11907,7 +11517,6 @@
   "TST-3293": {
     "file": "test/loop-ingress.test.ts",
     "name": "Gmail routes verified mailbox notifications over HTTP and retains cursor across renewal",
-    "runner": "core:loop-ingress",
     "promises": ["PRM-1252", "PRM-1253"]
   },
   "TST-3294": {
@@ -11967,25 +11576,17 @@
   "TST-3305": {
     "file": "test/auto-pilot-review.test.ts",
     "name": "findings hold the commit until the person waives each one with a reason",
-    "runner": "core:auto-pilot-review",
     "promises": ["PRM-1263"]
   },
   "TST-3306": {
     "file": "test/auto-pilot-review.test.ts",
     "name": "core reviews HEAD against the base branch's guardrails and this repo's facts, then records the verdict",
-    "runner": "core:auto-pilot-review",
     "promises": ["PRM-1264"]
   },
   "TST-3307": {
     "file": "test/auto-pilot-review.test.ts",
     "name": "a clean app change goes to the tier reviewer with the org's approval policy and other notebooks' holds, and may merge only on its low-risk answer",
-    "runner": "core:auto-pilot-review",
     "promises": ["PRM-1264"]
-  },
-  "TST-3308": {
-    "file": "test/auto-pilot-review.test.ts",
-    "runner": "core:auto-pilot-review",
-    "promises": ["PRM-1263", "PRM-1264"]
   },
   "TST-3309": {
     "file": "test/side-chat-edit.test.ts",
@@ -12001,7 +11602,6 @@
   "TST-3312": {
     "file": "test/shared-chat.test.ts",
     "name": "people suggested for a mention are those the person shares the most chats with, then the rest of the directory",
-    "runner": "core:shared-chat",
     "promises": ["PRM-1268"]
   },
   "TST-3313": {
@@ -12010,15 +11610,9 @@
     "runner": "core:connector-invariants",
     "promises": ["PRM-1271"]
   },
-  "TST-3330": {
-    "file": "test/error-reporting.test.ts",
-    "runner": "core:error-reporting",
-    "promises": ["PRM-1280"]
-  },
   "TST-3331": {
     "file": "test/error-reporting.test.ts",
     "name": "real SDK does not send a database connect timeout raised right after start, but still sends other failures",
-    "runner": "core:error-reporting",
     "promises": ["PRM-1280"]
   },
   "TST-3332": {
@@ -12101,11 +11695,6 @@
     "runner": "core:capability-secret-isolation",
     "promises": ["PRM-1287"]
   },
-  "TST-3346": {
-    "file": "test/config.test.ts",
-    "runner": "core:config",
-    "promises": ["PRM-1288", "PRM-1438", "PRM-1439", "PRM-1440", "PRM-1441", "PRM-1442", "PRM-2070"]
-  },
   "TST-3347": {
     "file": "test/config.test.ts",
     "name": "CHAT_WEB_LINKS=off keeps QM web links out of chat while the web app keeps its URL",
@@ -12115,7 +11704,6 @@
   "TST-3348": {
     "file": "test/slack-deliveries.test.ts",
     "name": "a persona post names where it came from without web links when chat web links are off",
-    "runner": "core:slack-deliveries",
     "promises": ["PRM-1288"]
   },
   "TST-3349": {
@@ -12180,19 +11768,16 @@
   "TST-3368": {
     "file": "plugins/web-ui/test/analytics-config.test.ts",
     "name": "WEB_UI_ANALYTICS names the deployment's analytics module, its CSP origins and opaque options",
-    "runner": "web-ui:analytics-config",
     "promises": ["PRM-1306", "PRM-1307"]
   },
   "TST-3369": {
     "file": "plugins/web-ui/test/theme-import.test.ts",
     "name": "a dark terminal palette turns dark mode on; a light one turns it off",
-    "runner": "web-ui:theme-import",
     "promises": ["PRM-1308"]
   },
   "TST-3370": {
     "file": "plugins/web-ui/test/theme-import.test.ts",
     "name": "a VS Code theme's declared type wins over guessing from the background",
-    "runner": "web-ui:theme-import",
     "promises": ["PRM-1308"]
   },
   "TST-3371": {
@@ -12204,13 +11789,11 @@
   "TST-3372": {
     "file": "plugins/web-ui/test/timeline.test.ts",
     "name": "the tools that only end a turn quietly never become a row the reader has to decode",
-    "runner": "web-ui:timeline",
     "promises": ["PRM-1310"]
   },
   "TST-3373": {
     "file": "plugins/web-ui/test/history-posts.test.ts",
     "name": "a silent wake keeps its real tool work but drops the finish_silently call",
-    "runner": "web-ui:history-posts",
     "promises": ["PRM-1311"]
   },
   "TST-3374": {
@@ -12227,32 +11810,12 @@
   "TST-3377": {
     "file": "test/postgres-memory-service.test.ts",
     "runner": "core:postgres-memory-service",
-    "promises": ["PRM-1304", "PRM-1305"]
-  },
-  "TST-3378": {
-    "file": "plugins/web-ui/test/analytics-config.test.ts",
-    "runner": "web-ui:analytics-config",
-    "promises": ["PRM-1306", "PRM-1307"]
-  },
-  "TST-3379": {
-    "file": "plugins/web-ui/test/theme-import.test.ts",
-    "runner": "web-ui:theme-import",
-    "promises": ["PRM-1308"]
+    "promises": ["PRM-1304"]
   },
   "TST-3380": {
     "file": "plugins/web-ui/test/app-shell-theme.test.ts",
     "runner": "web-ui:app-shell-theme",
     "promises": ["PRM-1309"]
-  },
-  "TST-3381": {
-    "file": "plugins/web-ui/test/timeline.test.ts",
-    "runner": "web-ui:timeline",
-    "promises": ["PRM-1310"]
-  },
-  "TST-3382": {
-    "file": "plugins/web-ui/test/history-posts.test.ts",
-    "runner": "web-ui:history-posts",
-    "promises": ["PRM-1311"]
   },
   "TST-3390": {
     "file": "test/postgres-audit-log.test.ts",
@@ -12281,19 +11844,16 @@
   "TST-3395": {
     "file": "test/credential-broker.test.ts",
     "name": "a caller who is not entitled cannot write a usage row against that credential",
-    "runner": "core:credential-broker",
     "promises": ["PRM-1321"]
   },
   "TST-3396": {
     "file": "test/credential-broker.test.ts",
     "name": "a malformed slug leaves a trace under the caller, not under a credential",
-    "runner": "core:credential-broker",
     "promises": ["PRM-1322"]
   },
   "TST-3397": {
     "file": "test/credential-broker.test.ts",
     "name": "a denial after entitlement still records the use",
-    "runner": "core:credential-broker",
     "promises": ["PRM-1323"]
   },
   "TST-3398": {
@@ -12323,13 +11883,11 @@
   "TST-3402": {
     "file": "test/execute-scratch.test.ts",
     "name": "the scratch box carries the run's identity, like the scoped box",
-    "runner": "core:execute-scratch",
     "promises": ["PRM-1328"]
   },
   "TST-3403": {
     "file": "test/execute-scratch.test.ts",
     "name": "execute rejects unavailable and conflicting credential requests",
-    "runner": "core:execute-scratch",
     "promises": ["PRM-1329"]
   },
   "TST-3404": {
@@ -12348,16 +11906,6 @@
     "file": "test/skills-use-audit.test.ts",
     "runner": "core:skills-use-audit",
     "promises": ["PRM-1319"]
-  },
-  "TST-3408": {
-    "file": "test/credential-broker.test.ts",
-    "runner": "core:credential-broker",
-    "promises": ["PRM-1321", "PRM-1322", "PRM-1323"]
-  },
-  "TST-3409": {
-    "file": "test/execute-scratch.test.ts",
-    "runner": "core:execute-scratch",
-    "promises": ["PRM-1329"]
   },
   "TST-3410": {
     "file": "test/local-sandbox-build-script.test.ts",
@@ -12417,12 +11965,6 @@
   "TST-3422": {
     "file": "test/discord-integration.test.ts",
     "name": "uses write-only secrets, reserves a bot to one tenant, and treats even mapped server participants as external",
-    "runner": "core:discord-integration",
-    "promises": ["PRM-1347", "PRM-1348"]
-  },
-  "TST-3423": {
-    "file": "test/discord-integration.test.ts",
-    "runner": "core:discord-integration",
     "promises": ["PRM-1347", "PRM-1348"]
   },
   "TST-3424": {
@@ -12499,8 +12041,7 @@
   "TST-3438": {
     "file": "test/approval-view-masking.test.ts",
     "name": "an approval card masks token-shaped values and shows env refs, uuids and long ids as written",
-    "promises": ["PRM-1365"],
-    "runner": "core:approval-view-masking"
+    "promises": ["PRM-1365"]
   },
   "TST-3439": {
     "file": "test/fold-soul-history-migration.test.ts",
@@ -12731,25 +12272,21 @@
   "TST-3478": {
     "file": "test/service-credential-route.test.ts",
     "name": "admin creates a credential (default org-wide); GET projects it WITHOUT the secret",
-    "runner": "core:service-credential-route",
     "promises": ["PRM-1391"]
   },
   "TST-3479": {
     "file": "test/service-credential-route.test.ts",
     "name": "a non-admin cannot vend a credential (authz unchanged)",
-    "runner": "core:service-credential-route",
     "promises": ["PRM-1391"]
   },
   "TST-3480": {
     "file": "test/service-credential-route.test.ts",
     "name": "admin credential edits reject a stale loaded revision",
-    "runner": "core:service-credential-route",
     "promises": ["PRM-1392"]
   },
   "TST-3481": {
     "file": "test/service-credential-route.test.ts",
     "name": "re-sharing reconciles the ACL allow-list (org-wide → specific people → delete)",
-    "runner": "core:service-credential-route",
     "promises": ["PRM-1392"]
   },
   "TST-3482": {
@@ -12779,13 +12316,11 @@
   "TST-3486": {
     "file": "test/app-pins.test.ts",
     "name": "pins are personal, capped at four, and idempotent; archived and unreadable apps are refused",
-    "runner": "core:app-pins",
     "promises": ["PRM-1396"]
   },
   "TST-3487": {
     "file": "test/app-pins.test.ts",
     "name": "Calendar is pinned once by default, resolves to the seeded app, and unpinning sticks",
-    "runner": "core:app-pins",
     "promises": ["PRM-1396"]
   },
   "TST-3488": {
@@ -12796,7 +12331,6 @@
   "TST-3489": {
     "file": "test/meeting-routes.test.ts",
     "name": "the agenda route answers a person's coming events, and says when Google is not connected or fails",
-    "runner": "core:meeting-routes",
     "promises": ["PRM-1398"]
   },
   "TST-3490": {
@@ -13054,11 +12588,6 @@
     "file": "test/personal-model-account.test.ts",
     "runner": "core:personal-model-account",
     "promises": ["PRM-1384"]
-  },
-  "TST-3536": {
-    "file": "test/app-pins.test.ts",
-    "runner": "core:app-pins",
-    "promises": ["PRM-1396"]
   },
   "TST-3538": {
     "file": "deploy/layers/amate/test/setting-deploy-env.test.ts",
@@ -13430,7 +12959,6 @@
   "TST-3601": {
     "file": "test/command-policy.test.ts",
     "name": "a program named by an environment prefix is scanned, not treated as a value",
-    "runner": "core:command-policy",
     "promises": ["PRM-1479"]
   },
   "TST-3602": {
@@ -13463,11 +12991,6 @@
     "runner": "core:company-claude-login",
     "promises": ["PRM-1478"]
   },
-  "TST-3609": {
-    "file": "test/command-policy.test.ts",
-    "runner": "core:command-policy",
-    "promises": ["PRM-1529"]
-  },
   "TST-3610": {
     "file": "test/personas.test.ts",
     "name": "a persona pinned in a channel is worn by every conversation there until it's unpinned",
@@ -13489,7 +13012,6 @@
   "TST-3613": {
     "file": "test/agent-run-cancel-exit.test.ts",
     "name": "a cancel that lands while the prompt is being prepared stops the turn before any model request",
-    "runner": "core:pi-harness-cancel-exit",
     "promises": ["PRM-83"]
   },
   "TST-3614": {
@@ -13540,7 +13062,6 @@
   "TST-3623": {
     "file": "test/command-policy.test.ts",
     "name": "a double-quoted script keeps its line breaks, so a command on a later line is seen",
-    "runner": "core:command-policy",
     "promises": ["PRM-1486"]
   },
   "TST-3624": {
@@ -14266,7 +13787,6 @@
   "TST-3761": {
     "file": "test/loop-routes.test.ts",
     "name": "every change to a loop leaves an audit row naming who did it",
-    "runner": "core:loop-routes",
     "promises": ["PRM-1528"]
   },
   "TST-3762": {
@@ -14284,25 +13804,21 @@
   "TST-3764": {
     "file": "test/command-policy.test.ts",
     "name": "a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditional is read the same as the bare stage",
-    "runner": "core:command-policy",
     "promises": ["PRM-1529"]
   },
   "TST-3765": {
     "file": "test/command-policy.test.ts",
     "name": "literal stdin executed by a shell and simple command variables stay inside the gate",
-    "runner": "core:command-policy",
     "promises": ["PRM-1529"]
   },
   "TST-3766": {
     "file": "test/command-policy.test.ts",
     "name": "text and command names held in variables are read as the values they were given",
-    "runner": "core:command-policy",
     "promises": ["PRM-1529"]
   },
   "TST-3768": {
     "file": "test/postgres-run-activity-store.test.ts",
     "name": "pg store: a run keeps activity older than an hour until it ends",
-    "runner": "core:postgres-run-activity-store",
     "promises": ["PRM-1530"]
   },
   "TST-3769": {
@@ -14924,10 +14440,6 @@
     "runner": "core:turns-body-guard",
     "promises": ["PRM-1553"]
   },
-  "TST-3877": {
-    "file": "plugins/auth/test/config.test.ts",
-    "promises": ["PRM-1554"]
-  },
   "TST-3878": {
     "file": "plugins/auth/test/config.test.ts",
     "name": "a NODE_ENV that carries whitespace still counts as production at boot",
@@ -15472,11 +14984,6 @@
     "runner": "cli:fly-secrets",
     "promises": ["PRM-1585"]
   },
-  "TST-3967": {
-    "file": "cli/test/docker-secrets.test.ts",
-    "runner": "cli:docker-secrets",
-    "promises": ["PRM-1582"]
-  },
   "TST-3968": {
     "file": "cli/test/fly-secrets.test.ts",
     "runner": "cli:fly-secrets",
@@ -15777,7 +15284,6 @@
   "TST-4031": {
     "file": "test/postgres-broker-sessions.test.ts",
     "name": "broker sessions persist across instances, expire strictly, and revoke every remembered browser",
-    "runner": "core:postgres-broker-sessions",
     "promises": ["PRM-1634"]
   },
   "TST-4032": {
@@ -16029,7 +15535,6 @@
   "TST-4076": {
     "file": "test/postgres-linked-identity-membership.test.ts",
     "name": "pg: a linked identity manages its own cron in a private channel whose roster lists the linked email",
-    "runner": "core:postgres-linked-identity-membership",
     "promises": ["PRM-1655"]
   },
   "TST-4077": {
@@ -16149,7 +15654,6 @@
   "TST-4098": {
     "file": "test/admin-paging-params.test.ts",
     "name": "admin list endpoints accept fractional limit values",
-    "runner": "core:admin-paging-params",
     "promises": ["PRM-1671"]
   },
   "TST-4099": {
@@ -16779,19 +16283,16 @@
   "TST-4220": {
     "file": "test/run-activity-store.test.ts",
     "name": "append/list preserves arrival order and isolates runs",
-    "runner": "core:run-activity-store",
     "promises": ["PRM-1767"]
   },
   "TST-4221": {
     "file": "test/run-activity-store.test.ts",
     "name": "list returns a copy — mutating it can't corrupt the store",
-    "runner": "core:run-activity-store",
     "promises": ["PRM-1767"]
   },
   "TST-4223": {
     "file": "test/postgres-run-activity-store.test.ts",
     "name": "pg store: activity written by one instance is readable by another, in arrival order",
-    "runner": "core:postgres-run-activity-store",
     "promises": ["PRM-1767"]
   },
   "TST-4224": {
@@ -18948,7 +18449,6 @@
   "TST-4653": {
     "file": "test/execute-scratch.test.ts",
     "name": "execute masks credential output before model delivery, screening, and transcript logging",
-    "runner": "core:execute-scratch",
     "promises": ["PRM-2067"]
   },
   "TST-4654": {
@@ -18975,15 +18475,9 @@
     "runner": "core:secret-masking",
     "promises": ["PRM-2069"]
   },
-  "TST-4659": {
-    "file": "test/memorable-provider.test.ts",
-    "runner": "core:memorable-provider",
-    "promises": ["PRM-2071"]
-  },
   "TST-4660": {
     "file": "test/memorable-provider.test.ts",
     "name": "a key in base64 after a line break leaves nested tool input whole and is not relayed",
-    "runner": "core:memorable-provider",
     "promises": ["PRM-2071"]
   },
   "TST-4658": {
@@ -19097,7 +18591,6 @@
   "TST-4677": {
     "file": "test/harness-sessions.test.ts",
     "name": "the sweep fires a wake a crash left unfired and drops ended and never-started sessions",
-    "runner": "core:harness-sessions",
     "promises": ["PRM-2079"]
   },
   "TST-4678": {
@@ -19488,7 +18981,6 @@
   "TST-4740": {
     "file": "test/loop-routes.test.ts",
     "name": "a bare principalId caller cannot change a loop's triage or revoke its grants",
-    "runner": "core:loop-routes",
     "promises": ["PRM-538"]
   },
   "TST-4741": {
@@ -20823,5 +20315,1190 @@
     "name": "PRM-2149: for a flagged webhook event, SECURITY_SCREEN off runs the turn without the screen, observe asks it and runs the turn, and enforce asks it and holds the turn",
     "runner": "core:spend-and-screen-entrances",
     "promises": ["PRM-2149"]
+  },
+  "TST-4968": {
+    "file": "cli/test/database-url-and-secrets-push-entrances.test.ts",
+    "promises": ["PRM-1582", "PRM-1584"]
+  },
+  "TST-4969": {
+    "file": "cli/test/database-url-and-secrets-push-entrances.test.ts",
+    "name": "PRM-1582: on Docker a blank DATABASE_URL in the environment leaves .env's address in force with no local Postgres, both blank starts one, and no container is handed a blank address",
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promises": ["PRM-1582"]
+  },
+  "TST-4970": {
+    "file": "cli/test/database-url-and-secrets-push-entrances.test.ts",
+    "name": "PRM-1584: qm secrets push on Fly calls nothing for a short signing key, stores no secret for an app outside the organization, and refuses an unmarked app without storing CAPABILITY_SECRET",
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promises": ["PRM-1584"]
+  },
+  "TST-4971": {
+    "file": "plugins/auth/test/sign-in-mail-production-entrances.test.ts",
+    "promises": ["PRM-450", "PRM-1554"]
+  },
+  "TST-4972": {
+    "file": "plugins/auth/test/sign-in-mail-production-entrances.test.ts",
+    "name": "PRM-450: a sign-in email goes over SMTP with the configured sender, recipient and credentials, and a refusal comes back as an error",
+    "runner": "auth:sign-in-mail-production-entrances",
+    "promises": ["PRM-450"]
+  },
+  "TST-4973": {
+    "file": "plugins/auth/test/sign-in-mail-production-entrances.test.ts",
+    "name": "PRM-1554: NODE_ENV with a space or a newline around production still refuses a plain http issuer or callback",
+    "runner": "auth:sign-in-mail-production-entrances",
+    "promises": ["PRM-1554"]
+  },
+  "TST-4974": {
+    "file": "plugins/portal/test/discovery-return-entrances.test.ts",
+    "promises": ["PRM-10", "PRM-487"]
+  },
+  "TST-4975": {
+    "file": "plugins/portal/test/discovery-return-entrances.test.ts",
+    "name": "PRM-10: sign-in returns to an app, but never to a reserved name or to the portal's own host as if it were an app",
+    "runner": "portal:discovery-return-entrances",
+    "promises": ["PRM-10"]
+  },
+  "TST-4976": {
+    "file": "plugins/portal/test/discovery-return-entrances.test.ts",
+    "name": "PRM-487: the portal signs people in and out through the endpoints its issuer's discovery document names, and refuses a wrong document",
+    "runner": "portal:discovery-return-entrances",
+    "promises": ["PRM-487"]
+  },
+  "TST-4977": {
+    "file": "plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts",
+    "promises": ["PRM-15", "PRM-336", "PRM-1308", "PRM-1310", "PRM-1311"]
+  },
+  "TST-4978": {
+    "file": "plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts",
+    "name": "PRM-15: the web UI shows and copies an app at its own address",
+    "runner": "web-ui:address-paste-palette-and-quiet-turn-entrances",
+    "promises": ["PRM-15"]
+  },
+  "TST-4979": {
+    "file": "plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts",
+    "name": "PRM-336: a paste of images with other text pastes as text, and every other paste with files attaches them",
+    "runner": "web-ui:address-paste-palette-and-quiet-turn-entrances",
+    "promises": ["PRM-336"]
+  },
+  "TST-4980": {
+    "file": "plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts",
+    "name": "PRM-1308: an imported palette sets dark mode from its background or declared type, and paints its colours",
+    "runner": "web-ui:address-paste-palette-and-quiet-turn-entrances",
+    "promises": ["PRM-1308"]
+  },
+  "TST-4981": {
+    "file": "plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts",
+    "name": "PRM-1310: the work timeline shows the execute call and its result, and no row for the tools that only end a turn",
+    "runner": "web-ui:address-paste-palette-and-quiet-turn-entrances",
+    "promises": ["PRM-1310"]
+  },
+  "TST-4982": {
+    "file": "plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts",
+    "name": "PRM-1311: a hidden wake that finishes silently is one empty reply that keeps its real work and drops finish_silently",
+    "runner": "web-ui:address-paste-palette-and-quiet-turn-entrances",
+    "promises": ["PRM-1311"]
+  },
+  "TST-4984": {
+    "file": "plugins/web-ui/test/browser-report-redaction-entrances.test.ts",
+    "name": "PRM-67: the error and timing reports the booted web UI sends to Sentry carry no exception text, cause, extra data, raw URL, user or org",
+    "runner": "web-ui:browser-report-redaction-entrances",
+    "promises": ["PRM-67"]
+  },
+  "TST-4985": {
+    "file": "test/admin-record-entrances.test.ts",
+    "promises": ["PRM-86", "PRM-408", "PRM-669", "PRM-1065", "PRM-1166", "PRM-1167", "PRM-1391", "PRM-1392", "PRM-1671"]
+  },
+  "TST-4986": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-86: an audit record stays in the database and is read at once, narrowed by scope and time, newest first",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-86"]
+  },
+  "TST-4987": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-408: a Google provider added with a key and no models gets the endpoint's usable models, and every failed listing or bad entry is refused for its own reason",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-408"]
+  },
+  "TST-4988": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-669: a non-admin cannot remove the installed Slack app, and it keeps its bot token",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-669"]
+  },
+  "TST-4989": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-1065: each tenant's Slack bridge token installs, receives events and reads setup status for that tenant only",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-1065"]
+  },
+  "TST-4990": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-1166: an org admin reads the use of the keys the scope holds and of no other name, and a non-admin is refused",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-1166"]
+  },
+  "TST-4991": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-1167: 5000 denied calls do not push the one allowed call out of the admin's usage view",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-1167"]
+  },
+  "TST-4992": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-1391: an admin's new shared key is listed as having a secret without showing it, and a non-admin's PUT is refused",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-1391"]
+  },
+  "TST-4993": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-1392: an admin's edit of a shared key needs the loaded version, naming two people replaces org-wide sharing, and deleting removes it",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-1392"]
+  },
+  "TST-4994": {
+    "file": "test/admin-record-entrances.test.ts",
+    "name": "PRM-1671: the admin lists of conversations and audit records take a fractional limit, and conversations a malformed cursor",
+    "runner": "core:admin-record-entrances",
+    "promises": ["PRM-1671"]
+  },
+  "TST-4995": {
+    "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
+    "promises": ["PRM-67", "PRM-1103", "PRM-1280", "PRM-1306", "PRM-1307"]
+  },
+  "TST-4996": {
+    "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
+    "name": "PRM-67: the error and timing reports the program sends to Sentry carry no exception text, cause, extra data, raw URL, user or org",
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promises": ["PRM-67"]
+  },
+  "TST-4997": {
+    "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
+    "name": "PRM-1103: with SENTRY_TRACES_SAMPLE_RATE absent, 5 or 0 the program sends no transaction, still sends its 3 errors and exits 0",
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promises": ["PRM-1103"]
+  },
+  "TST-4998": {
+    "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
+    "name": "PRM-1280: just after start the program sends no event for either database connect timeout, and does send another failure",
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promises": ["PRM-1280"]
+  },
+  "TST-4999": {
+    "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
+    "name": "PRM-1306: with no WEB_UI_ANALYTICS the program passes no module and allows no origin; a named HTTPS module is passed with its options and its origins allowed",
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promises": ["PRM-1306"]
+  },
+  "TST-5000": {
+    "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
+    "name": "PRM-1307: the program refuses to start, naming WEB_UI_ANALYTICS, on each of the six shapes",
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promises": ["PRM-1307"]
+  },
+  "TST-5001": {
+    "file": "test/broker-and-ingress-entrances.test.ts",
+    "promises": ["PRM-135", "PRM-498", "PRM-1253", "PRM-1843"]
+  },
+  "TST-5002": {
+    "file": "test/broker-and-ingress-entrances.test.ts",
+    "name": "PRM-135: the copy of a sent conversation is visible only to the person who entered, is not made twice, and the mail is sent only once to the original thread",
+    "runner": "core:broker-and-ingress-entrances",
+    "promises": ["PRM-135"]
+  },
+  "TST-5003": {
+    "file": "test/broker-and-ingress-entrances.test.ts",
+    "name": "PRM-498: POST /v1/loops/:id/ingestion for alice's loop answers 403 to mallory and to a call naming alice with no signed-in person, and 201 to alice",
+    "runner": "core:broker-and-ingress-entrances",
+    "promises": ["PRM-498"]
+  },
+  "TST-5004": {
+    "file": "test/broker-and-ingress-entrances.test.ts",
+    "name": "PRM-1253: a verified Gmail notification answers 202, a newer historyId fetches changes once and is then held, and an older one fetches nothing",
+    "runner": "core:broker-and-ingress-entrances",
+    "promises": ["PRM-1253"]
+  },
+  "TST-5005": {
+    "file": "test/broker-and-ingress-entrances.test.ts",
+    "name": "PRM-1843: looking after loop inboxes asks about each switched-on one in its own organization, and on the first look and then daily removes what was finished over 30 days ago in every organization",
+    "runner": "core:broker-and-ingress-entrances",
+    "promises": ["PRM-1843"]
+  },
+  "TST-5006": {
+    "file": "test/composio-entrances.test.ts",
+    "promises": ["PRM-475", "PRM-476", "PRM-477", "PRM-478", "PRM-479", "PRM-481", "PRM-482"]
+  },
+  "TST-5007": {
+    "file": "test/composio-entrances.test.ts",
+    "name": "PRM-475: a PNG goes to X only from the current run through alice's own live X connection, in ordered segments, and a failure is reported without the key",
+    "runner": "core:composio-entrances",
+    "promises": ["PRM-475"]
+  },
+  "TST-5008": {
+    "file": "test/composio-entrances.test.ts",
+    "name": "PRM-476: connections lists only the caller's own usable accounts, a company key needs a grant and to be enabled, and an agent reaches them only where the owner's connections are open",
+    "runner": "core:composio-entrances",
+    "promises": ["PRM-476"]
+  },
+  "TST-5009": {
+    "file": "test/composio-entrances.test.ts",
+    "name": "PRM-477: the toolkit catalog is asked by usage from the given cursor and comes back without the provider's extra fields",
+    "runner": "core:composio-entrances",
+    "promises": ["PRM-477"]
+  },
+  "TST-5010": {
+    "file": "test/composio-entrances.test.ts",
+    "name": "PRM-478: execute refuses added identity or key fields, meta tools, a connection that is not the caller's live one for that app, and an owner link removed mid-call",
+    "runner": "core:composio-entrances",
+    "promises": ["PRM-478"]
+  },
+  "TST-5011": {
+    "file": "test/composio-entrances.test.ts",
+    "name": "PRM-479: authorize opens a session for the signed-in person and the chosen app only, and gives back only a Composio consent link",
+    "runner": "core:composio-entrances",
+    "promises": ["PRM-479"]
+  },
+  "TST-5012": {
+    "file": "test/composio-entrances.test.ts",
+    "name": "PRM-481: disconnect removes only the caller's own account, never while impersonating or after the run ended, and records it",
+    "runner": "core:composio-entrances",
+    "promises": ["PRM-481"]
+  },
+  "TST-5013": {
+    "file": "test/composio-entrances.test.ts",
+    "name": "PRM-482: completing a Slack link joins the workspace identity to the web owner only for a fresh ticket, their own live account and an unused person of this workspace",
+    "runner": "core:composio-entrances",
+    "promises": ["PRM-482"]
+  },
+  "TST-5014": {
+    "file": "test/composio-slack-and-proxy-entrances.test.ts",
+    "promises": ["PRM-850", "PRM-904", "PRM-905", "PRM-1019", "PRM-1154", "PRM-1155"]
+  },
+  "TST-5015": {
+    "file": "test/composio-slack-and-proxy-entrances.test.ts",
+    "name": "PRM-850: completing a Slack link while impersonating is refused, calls nothing and links nothing",
+    "runner": "core:composio-slack-and-proxy-entrances",
+    "promises": ["PRM-850"]
+  },
+  "TST-5016": {
+    "file": "test/composio-slack-and-proxy-entrances.test.ts",
+    "name": "PRM-904: the proxy refuses a foreign, foreign-path or malformed URL and calls Composio for none",
+    "runner": "core:composio-slack-and-proxy-entrances",
+    "promises": ["PRM-904"]
+  },
+  "TST-5017": {
+    "file": "test/composio-slack-and-proxy-entrances.test.ts",
+    "name": "PRM-905: a named account of another app reaches neither Gmail nor a path that climbs out of calendar",
+    "runner": "core:composio-slack-and-proxy-entrances",
+    "promises": ["PRM-905"]
+  },
+  "TST-5018": {
+    "file": "test/composio-slack-and-proxy-entrances.test.ts",
+    "name": "PRM-1019: a run that ends during the account lookup gets 403 and no raw request is sent",
+    "runner": "core:composio-slack-and-proxy-entrances",
+    "promises": ["PRM-1019"]
+  },
+  "TST-5019": {
+    "file": "test/composio-slack-and-proxy-entrances.test.ts",
+    "name": "PRM-1154: a Slack link without a return page, or with a foreign one, is refused before Composio",
+    "runner": "core:composio-slack-and-proxy-entrances",
+    "promises": ["PRM-1154"]
+  },
+  "TST-5020": {
+    "file": "test/composio-slack-and-proxy-entrances.test.ts",
+    "name": "PRM-1155: a signed-in person starts a Slack link with a return state and can complete its ticket",
+    "runner": "core:composio-slack-and-proxy-entrances",
+    "promises": ["PRM-1155"]
+  },
+  "TST-5021": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "promises": ["PRM-21", "PRM-58", "PRM-310", "PRM-474", "PRM-484", "PRM-907", "PRM-1152", "PRM-1153", "PRM-1219"]
+  },
+  "TST-5022": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-21: a per-user MCP server never sends a mail token, however the mail host is spelled",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-21"]
+  },
+  "TST-5023": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-58: sent mail needs a signed-in person and reads only that person's mailbox",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-58"]
+  },
+  "TST-5024": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-310: the sent tab shows Outlook Sent Items, switches to the newer mailbox, and asks to connect either",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-310"]
+  },
+  "TST-5025": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-474: a Slack reply goes out as the person into the session's own thread, never for an impersonator",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-474"]
+  },
+  "TST-5026": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-484: MCP tools ask for approval as annotated or set, and a per-user call carries only the caller's token",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-484"]
+  },
+  "TST-5027": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-907: a malformed approval or one that is not the approver's own is refused and resolves nothing",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-907"]
+  },
+  "TST-5028": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-1152: reply-status with a recorded Composio Slack account answers connected without checking or posting",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-1152"]
+  },
+  "TST-5029": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-1153: reply-status for a person with no Slack connection answers not connected and uses no bot token",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-1153"]
+  },
+  "TST-5030": {
+    "file": "test/connection-and-sent-mail-entrances.test.ts",
+    "name": "PRM-1219: the app return reopens the app with the attempt and outcome only, and only for this site",
+    "runner": "core:connection-and-sent-mail-entrances",
+    "promises": ["PRM-1219"]
+  },
+  "TST-5031": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "promises": ["PRM-121", "PRM-507", "PRM-509", "PRM-520", "PRM-1186", "PRM-1188", "PRM-1190", "PRM-1192", "PRM-1269"]
+  },
+  "TST-5032": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-121: a person who is not a participant is shown neither a conversation's contents nor its title",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-121"]
+  },
+  "TST-5033": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-507: a participant who cannot write U1's personal scope cannot cancel U1's active or paused goal",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-507"]
+  },
+  "TST-5034": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-509: U1, having left private channel C7, cannot detach its subagent session from the parent",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-509"]
+  },
+  "TST-5035": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-520: GET /v1/contexts lists no private channel to a non-member and no group to a person the directory does not record in it",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-520"]
+  },
+  "TST-5036": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-1186: forking starts a new web conversation with a copy of the source, cut at upToSeq, that leaves the source alone",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-1186"]
+  },
+  "TST-5037": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-1188: a next-prompt suggestion goes only to a person who can read the conversation and is drawn without hidden messages",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-1188"]
+  },
+  "TST-5038": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-1190: only the owner resumes a paused goal, not while a run is running and not once it is cancelled",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-1190"]
+  },
+  "TST-5039": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-1192: adding to a private chat answers not_found to an outsider to it and asks its owner to confirm who gains it",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-1192"]
+  },
+  "TST-5040": {
+    "file": "test/conversation-access-entrances.test.ts",
+    "name": "PRM-1269: in a shared chat a member cannot remove the owner, and a member the owner removes can no longer read it",
+    "runner": "core:conversation-access-entrances",
+    "promises": ["PRM-1269"]
+  },
+  "TST-5041": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "promises": ["PRM-198", "PRM-204", "PRM-576", "PRM-577", "PRM-1484", "PRM-1655", "PRM-1706", "PRM-1707"]
+  },
+  "TST-5042": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "name": "PRM-198: AMATE's core refuses a request with no or a forged person signature, one naming another person, and an unsigned admin request",
+    "runner": "core:identity-and-share-entrances",
+    "promises": ["PRM-198"]
+  },
+  "TST-5043": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "name": "PRM-204: two linked sign-ins read as the same person by either name, not under another's, and a signature made while linked is refused once separated",
+    "runner": "core:identity-and-share-entrances",
+    "promises": ["PRM-204"]
+  },
+  "TST-5044": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "name": "PRM-576: sharing U1's personal file into a channel U2 is in answers forbidden to U2",
+    "runner": "core:identity-and-share-entrances",
+    "promises": ["PRM-576"]
+  },
+  "TST-5045": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "name": "PRM-577: U1 sharing a file into a channel or a team U1 is not in answers forbidden and records no grant",
+    "runner": "core:identity-and-share-entrances",
+    "promises": ["PRM-577"]
+  },
+  "TST-5046": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "name": "PRM-1484: a channel member can disable another's channel webhook, audited and told to the owner, but cannot enable it or read its events",
+    "runner": "core:identity-and-share-entrances",
+    "promises": ["PRM-1484"]
+  },
+  "TST-5047": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "name": "PRM-1655: a linked person stops and deletes their channel job while the list has their email, not after it or the link is gone, and an outsider cannot",
+    "runner": "core:identity-and-share-entrances",
+    "promises": ["PRM-1655"]
+  },
+  "TST-5048": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "name": "PRM-1706: AI acts in a private channel or group DM only while the person is on its list, and in a public channel without being on it",
+    "runner": "core:identity-and-share-entrances",
+    "promises": ["PRM-1706"]
+  },
+  "TST-5049": {
+    "file": "test/identity-and-share-entrances.test.ts",
+    "name": "PRM-1707: a linked person passes where the linked account is listed, from the link until the account leaves the list or the link is removed",
+    "runner": "core:identity-and-share-entrances",
+    "promises": ["PRM-1707"]
+  },
+  "TST-5050": {
+    "file": "test/key-ask-entrances.test.ts",
+    "promises": ["PRM-112", "PRM-114", "PRM-115"]
+  },
+  "TST-5051": {
+    "file": "test/key-ask-entrances.test.ts",
+    "name": "PRM-112: only the owner approves or declines a request that uses a key",
+    "runner": "core:key-ask-entrances",
+    "promises": ["PRM-112"]
+  },
+  "TST-5052": {
+    "file": "test/key-ask-entrances.test.ts",
+    "name": "PRM-112: two decisions on one request made at the same moment leave only the first",
+    "runner": "core:key-ask-entrances",
+    "promises": ["PRM-112"]
+  },
+  "TST-5053": {
+    "file": "test/key-ask-entrances.test.ts",
+    "name": "PRM-114: an approval card gives nothing to a person who is not the owner, once a person was removed, or past the deadline",
+    "runner": "core:key-ask-entrances",
+    "promises": ["PRM-114"]
+  },
+  "TST-5054": {
+    "file": "test/key-ask-entrances.test.ts",
+    "name": "PRM-114: on an approval card, one time gives one use and refuse gives nothing",
+    "runner": "core:key-ask-entrances",
+    "promises": ["PRM-114"]
+  },
+  "TST-5055": {
+    "file": "test/key-ask-entrances.test.ts",
+    "name": "PRM-115: an approval card reaches the owner, and the place the request came from only when that is the same Slack channel",
+    "runner": "core:key-ask-entrances",
+    "promises": ["PRM-115"]
+  },
+  "TST-5056": {
+    "file": "test/key-ask-entrances.test.ts",
+    "name": "PRM-115: an approval card names a conversation by its title only to an owner who may see it",
+    "runner": "core:key-ask-entrances",
+    "promises": ["PRM-115"]
+  },
+  "TST-5057": {
+    "file": "test/key-broker-entrances.test.ts",
+    "promises": ["PRM-19", "PRM-63", "PRM-227", "PRM-1101", "PRM-1321", "PRM-1322", "PRM-1323"]
+  },
+  "TST-5058": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-19: a mail token reaches only its owner, in the owner's own conversation, and a token set for the whole deployment reaches nobody",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-19"]
+  },
+  "TST-5059": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-63: the mail broker lets only the owner read, write drafts and send a draft, never shows the token, and records every call",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-63"]
+  },
+  "TST-5060": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-63: the mail broker records a refusal by the mail service as an error, passes no split header, and serves no session past its run",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-63"]
+  },
+  "TST-5061": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-63: a mail connection granted to a room is not handed to it, while another connection granted the same way is",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-63"]
+  },
+  "TST-5062": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-63: on the person's computer a mail connection is a broker session and never the token, and it sends only in the turn the person spoke in",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-63"]
+  },
+  "TST-5063": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-227: a published app's token passes only while the app runs, for its publisher, its purpose and a key open to apps",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-227"]
+  },
+  "TST-5064": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-1101: two servers that share a store refresh an expired token once, both use the new one, and the refresh token left stored is the valid one",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-1101"]
+  },
+  "TST-5065": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-1101: a new connection made while a refresh is under way is the one used and kept",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-1101"]
+  },
+  "TST-5066": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-1101: a failed refresh does not overwrite or mark a token another server stored meanwhile",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-1101"]
+  },
+  "TST-5067": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-1101: when the provider is down, a token with 5 minutes left is still used and the failure is recorded, and an expired one is not used",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-1101"]
+  },
+  "TST-5068": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-1101: when the refresh lock cannot be taken, a token still valid is used and an expired one is not",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-1101"]
+  },
+  "TST-5069": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-1321: the credential broker answers 403 to attacker, whose token does not name stripe, writes no usage row for stripe, and leaves one audit row naming stripe and attacker",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-1321"]
+  },
+  "TST-5070": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-1322: the credential broker answers 400 when U1 asks for keychain:Stripe:cred1, which is not a slug, writes no usage row, and leaves one audit row naming (malformed) and U1",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-1322"]
+  },
+  "TST-5071": {
+    "file": "test/key-broker-entrances.test.ts",
+    "name": "PRM-1323: the credential broker answers 404 when U1 asks for stripe while it is switched off, and writes one usage row for stripe with status denied",
+    "runner": "core:key-broker-entrances",
+    "promises": ["PRM-1323"]
+  },
+  "TST-5072": {
+    "file": "test/old-rows-migration-entrances.test.ts",
+    "promises": ["PRM-1366", "PRM-1552", "PRM-1632"]
+  },
+  "TST-5073": {
+    "file": "test/old-rows-migration-entrances.test.ts",
+    "name": "PRM-1366: migration 0064 folds every old SOUL revision into its row, newest first, once each, the row's copy winning, and a second run changes nothing",
+    "promises": ["PRM-1366"]
+  },
+  "TST-5074": {
+    "file": "test/old-rows-migration-entrances.test.ts",
+    "name": "PRM-1552: the move marking earlier work of app sign-ins marks a loop made under a linked name as an app's, holds its shipping and revokes its grant as the system, and leaves an app loop of another name shipping",
+    "promises": ["PRM-1552"]
+  },
+  "TST-5075": {
+    "file": "test/old-rows-migration-entrances.test.ts",
+    "name": "PRM-1632: migration 0041 gives each of several organizations a handle from its slug, else its brand, else workspace, numbered or cut as needed, keeps a set one, and gives a lone brand-only one none",
+    "promises": ["PRM-1632"]
+  },
+  "TST-5076": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "promises": ["PRM-59", "PRM-144", "PRM-641", "PRM-1356", "PRM-1365", "PRM-1529", "PRM-1634", "PRM-2067"]
+  },
+  "TST-5077": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-59: a Gmail item that was replied to outside the inbox is closed",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-59"]
+  },
+  "TST-5078": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-144: an item whose source is gone or unreadable is skipped with that reason and not read again, but an authentication failure is raised",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-144"]
+  },
+  "TST-5079": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-641: a job on a computer that uses private credentials takes no input, and a job on an ordinary computer takes it once",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-641"]
+  },
+  "TST-5080": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-1356: a Gmail watch keeps its position through a failure, rebuilds lost history in one run, and stays off for another mailbox",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-1356"]
+  },
+  "TST-5081": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-1365: an approval card masks token values, bearer headers and --password in command, summary and tool input, and shows $GH_TOKEN, uuids and long run ids",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-1365"]
+  },
+  "TST-5082": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-1529: under the default policy the listed pipelines, stdin scripts and variable-held commands need approval and the harmless ones are allowed",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-1529"]
+  },
+  "TST-5083": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-1634: a remembered sign-in is stored hashed, works from another AMATE process, is extended by use up to its limit, stops past either limit and ends on revoke",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-1634"]
+  },
+  "TST-5084": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-2067: a printed key, as written or in base64, is a mark in what AI receives, in the progress shown and in the screened text",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-2067"]
+  },
+  "TST-5085": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "promises": [
+      "PRM-224",
+      "PRM-538",
+      "PRM-539",
+      "PRM-920",
+      "PRM-922",
+      "PRM-967",
+      "PRM-968",
+      "PRM-1023",
+      "PRM-1082",
+      "PRM-1396"
+    ]
+  },
+  "TST-5086": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-224: an app under /d/ is sandboxed on every answer, cannot sign the viewer out, and moves to its own host for a company with a handle",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-224"]
+  },
+  "TST-5087": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-538: a source call signed as josh cannot revoke a ship grant",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-538"]
+  },
+  "TST-5088": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-539: an auto ship gate asks for approval from josh's token without person authority and refuses a source call",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-539"]
+  },
+  "TST-5089": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-920: someone with no role on a persona gets an empty persona list, and its skill is not among theirs",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-920"]
+  },
+  "TST-5090": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-922: a reader's restore is forbidden and a restore of a missing version is not found, and neither adds a version",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-922"]
+  },
+  "TST-5091": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-967: a writer's own key on another person's persona is refused without an audit row; the owner's is attached and audited",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-967"]
+  },
+  "TST-5092": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-968: a writer's removal of the owner's key is refused without an audit row; the owner's removal is audited",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-968"]
+  },
+  "TST-5093": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-1023: a persona answers not found to people with no role and forbidden to people whose role is too low, changing nothing",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-1023"]
+  },
+  "TST-5094": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-1082: an app's thumbnail is set by its owner and by someone given write, refused to others and for a non-string",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-1082"]
+  },
+  "TST-5095": {
+    "file": "test/persona-and-app-entrances.test.ts",
+    "name": "PRM-1396: pins are personal, once each and at most four; unreadable and archived apps are refused; unpinning sticks",
+    "runner": "core:persona-and-app-entrances",
+    "promises": ["PRM-1396"]
+  },
+  "TST-5096": {
+    "file": "test/provider-and-session-settings-entrances.test.ts",
+    "promises": ["PRM-1033", "PRM-1051", "PRM-1059", "PRM-1438", "PRM-2070"]
+  },
+  "TST-5097": {
+    "file": "test/provider-and-session-settings-entrances.test.ts",
+    "name": "PRM-1033: in production a long session length starts, and a maximum below it stops the start by name",
+    "runner": "core:provider-and-session-settings-entrances",
+    "promises": ["PRM-1033"]
+  },
+  "TST-5098": {
+    "file": "test/provider-and-session-settings-entrances.test.ts",
+    "name": "PRM-1051: the AWS snapshot prefix is read without the spaces around it, and a blank one is unset",
+    "runner": "core:provider-and-session-settings-entrances",
+    "promises": ["PRM-1051"]
+  },
+  "TST-5099": {
+    "file": "test/provider-and-session-settings-entrances.test.ts",
+    "name": "PRM-1059: the Porter deploy settings read at start reach Porter, the apps domain, the warning and the refusal",
+    "runner": "core:provider-and-session-settings-entrances",
+    "promises": ["PRM-1059"]
+  },
+  "TST-5100": {
+    "file": "test/provider-and-session-settings-entrances.test.ts",
+    "name": "PRM-1438: Render needs a tagged, pinned image, and is a second provider only with key, workspace and image",
+    "runner": "core:provider-and-session-settings-entrances",
+    "promises": ["PRM-1438"]
+  },
+  "TST-5101": {
+    "file": "test/provider-and-session-settings-entrances.test.ts",
+    "name": "PRM-2070: the Render sandbox group is read without the spaces around it, and another id stops the start",
+    "runner": "core:provider-and-session-settings-entrances",
+    "promises": ["PRM-2070"]
+  },
+  "TST-5102": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "promises": [
+      "PRM-215",
+      "PRM-216",
+      "PRM-1263",
+      "PRM-1264",
+      "PRM-1305",
+      "PRM-1767",
+      "PRM-1817",
+      "PRM-2071",
+      "PRM-2079"
+    ]
+  },
+  "TST-5103": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-215: a turn on a person's own key never moves to another key, and unusable selections are refused",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-215"]
+  },
+  "TST-5104": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-216: own model keys stay per person and provider, and the picker offers only what the opener's key serves",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-216"]
+  },
+  "TST-5105": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-1263: a finding holds the commit until a person waives it with a reason, and the waiver names them",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-1263"]
+  },
+  "TST-5106": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-1264: only a low-risk answer on a readable policy and an unprotected change makes a review mergeable",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-1264"]
+  },
+  "TST-5107": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-1305: an edited fact keeps its capture date, and a deleted one is gone for a fresh service but kept marked",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-1305"]
+  },
+  "TST-5108": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-1767: what a run did is read on another instance, once each, in order, apart from other runs",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-1767"]
+  },
+  "TST-5109": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-1817: AI gets no file under an ambiguous name, and loses a file the moment its share or access ends",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-1817"]
+  },
+  "TST-5110": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-2071: a value to hide is marked throughout the tool input sent to a memorable service, keeping its shape",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-2071"]
+  },
+  "TST-5111": {
+    "file": "test/review-keys-memory-and-records-entrances.test.ts",
+    "name": "PRM-2079: the regular sweep resends news a crash kept from starting a turn, and ends a never-connected session",
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promises": ["PRM-2079"]
+  },
+  "TST-5112": {
+    "file": "test/shared-speaker-entrances.test.ts",
+    "promises": ["PRM-331"]
+  },
+  "TST-5113": {
+    "file": "test/shared-speaker-entrances.test.ts",
+    "name": "PRM-331: a shared web conversation records who wrote every message, and the screen puts the viewer's own on the right and other people's on the left under their name",
+    "runner": "core:shared-speaker-entrances",
+    "promises": ["PRM-331"]
+  },
+  "TST-5114": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "promises": ["PRM-191", "PRM-466", "PRM-467", "PRM-472", "PRM-473", "PRM-1105", "PRM-1347", "PRM-1348"]
+  },
+  "TST-5115": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-191: the AI's post calls only rostered people outside addresses, links and code, and a sent quote names people without calling them",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-191"]
+  },
+  "TST-5116": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-466: a DM topic the bot wrote is cleared, visiting each DM once; a person's topic stays; a refused clear is tried again",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-466"]
+  },
+  "TST-5117": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-467: the channel header is never written where outsiders or a group DM read it, only the bot's own header pin is touched, and turning it off removes it",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-467"]
+  },
+  "TST-5118": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-472: the emoji uploader sends only the asking person's own Slack cookies, only to a Slack workspace origin, without following redirects",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-472"]
+  },
+  "TST-5119": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-473: Slack installation validation says what to do about a throttle, a missing scope, a revoked token and tokens of different apps, and stores nothing",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-473"]
+  },
+  "TST-5120": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-1105: a Slack approval click follows the stored record, not the cached card, and a card with no record is only deleted",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-1105"]
+  },
+  "TST-5121": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-1347: a connected Discord bot token is only in the secret store, another workspace cannot take the bot, and a replaced token is gone",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-1347"]
+  },
+  "TST-5122": {
+    "file": "test/slack-emoji-and-discord-entrances.test.ts",
+    "name": "PRM-1348: disconnecting a Discord server removes and records its person links and deletes the stored bot token",
+    "runner": "core:slack-emoji-and-discord-entrances",
+    "promises": ["PRM-1348"]
+  },
+  "TST-5123": {
+    "file": "test/start-settings-entrances.test.ts",
+    "promises": [
+      "PRM-1028",
+      "PRM-1032",
+      "PRM-1037",
+      "PRM-1052",
+      "PRM-1055",
+      "PRM-1288",
+      "PRM-1439",
+      "PRM-1440",
+      "PRM-1441",
+      "PRM-1442",
+      "PRM-1444"
+    ]
+  },
+  "TST-5124": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1028: provider base URLs are trimmed, a bad one stops the start, and none leaves the built-in addresses",
+    "runner": "core:start-settings-entrances-PRM-1028",
+    "promises": ["PRM-1028"]
+  },
+  "TST-5125": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1032: MEMORY_STRATEGY is read past whitespace, defaults to per-turn, and an unknown spelling stops the start",
+    "runner": "core:start-settings-entrances-PRM-1032",
+    "promises": ["PRM-1032"]
+  },
+  "TST-5126": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1037: the screening proxy needs all three settings and the proxy classifier, and refuses a bad provider or endpoint",
+    "runner": "core:start-settings-entrances-PRM-1037",
+    "promises": ["PRM-1037"]
+  },
+  "TST-5127": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1037: qm.config declares a proxy screen only with its secret, and refuses anything else",
+    "runner": "core:start-settings-entrances-PRM-1037",
+    "promises": ["PRM-1037"]
+  },
+  "TST-5128": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1052: a blank ORG_ID starts the same organization as no ORG_ID",
+    "runner": "core:start-settings-entrances-PRM-1052",
+    "promises": ["PRM-1052"]
+  },
+  "TST-5129": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1055: a blank DATA_DIR or SKILLS_SEED_DIR means the default, and PLUGIN_SKILLS_DIRS picks or disables plugin skills",
+    "runner": "core:start-settings-entrances-PRM-1055",
+    "promises": ["PRM-1055"]
+  },
+  "TST-5130": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1288: PUBLIC_WEB_URL is chat's web URL too, unless CHAT_WEB_LINKS=off keeps it for the web app only",
+    "runner": "core:start-settings-entrances-PRM-1288",
+    "promises": ["PRM-1288"]
+  },
+  "TST-5131": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1439 PRM-1440: TRANSFER_STORE picks the byte store, refuses other names and a bucketless s3, and S3_REGION is trimmed",
+    "runner": "core:start-settings-entrances-PRM-1439",
+    "promises": ["PRM-1439"]
+  },
+  "TST-5132": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1439 PRM-1440: TRANSFER_STORE picks the byte store, refuses other names and a bucketless s3, and S3_REGION is trimmed",
+    "runner": "core:start-settings-entrances-PRM-1440",
+    "promises": ["PRM-1440"]
+  },
+  "TST-5133": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1441: only the listed private origins are allowed, and an entry with credentials stops the start unshown",
+    "runner": "core:start-settings-entrances-PRM-1441",
+    "promises": ["PRM-1441"]
+  },
+  "TST-5134": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1442: WORKSPACE_PROVISIONER_URL is used as given, and refused without a signing secret or beside model keys",
+    "runner": "core:start-settings-entrances-PRM-1442",
+    "promises": ["PRM-1442"]
+  },
+  "TST-5135": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-1444: the partner chat shows its configured label and mark, and a mark that is not path data stops the start",
+    "runner": "core:start-settings-entrances-PRM-1444",
+    "promises": ["PRM-1444"]
+  },
+  "TST-5136": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "promises": [
+      "PRM-111",
+      "PRM-276",
+      "PRM-277",
+      "PRM-278",
+      "PRM-279",
+      "PRM-332",
+      "PRM-357",
+      "PRM-1085",
+      "PRM-1398",
+      "PRM-1402"
+    ]
+  },
+  "TST-5137": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-111: crons, webhooks and watchers of a gone or disabled owner stop without running a round",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-111"]
+  },
+  "TST-5138": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-276: a paused child gets no message until resumed, and a stopped child stays stopped",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-276"]
+  },
+  "TST-5139": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-276: with 120 children, pausing or stopping the root's children passes a message to none",
+    "promises": ["PRM-276"]
+  },
+  "TST-5140": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-277: swarm requests are taken only from a running round of the swarm",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-277"]
+  },
+  "TST-5141": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-277: a round handed to another worker after acceptance makes no swarm",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-277"]
+  },
+  "TST-5142": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-277: a swarm is not shown to a claim of another conversation, person or owner, or without the round",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-277"]
+  },
+  "TST-5143": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-277: seeing and reading are refused when the scope decision says no, also during a waiting read",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-277"]
+  },
+  "TST-5144": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-277: people added to the root or a child conversation lose the swarm's messages there",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-277"]
+  },
+  "TST-5145": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-278: an expired swarm shows its messages but takes no child or message and makes no round",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-278"]
+  },
+  "TST-5146": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-279: a repeated spawn or send under one request number gathers into one, across retries and restarts",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-279"]
+  },
+  "TST-5147": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-279: a restarted core's patrol overlapping an earlier one makes no second round",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-279"]
+  },
+  "TST-5148": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-279: requests past the cap on waking messages or on messages are refused",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-279"]
+  },
+  "TST-5149": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-332: connecting Slack asks for files:read",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-332"]
+  },
+  "TST-5150": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-357: the root cannot be stopped, and a child operates only itself and the children under it",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-357"]
+  },
+  "TST-5151": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-357: the web screen passes on seeing and controlling children, and refuses waking, sending and context",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-357"]
+  },
+  "TST-5152": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-1085: subagent syscalls follow the channel's live members and never reach other private or other-tree work",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-1085"]
+  },
+  "TST-5153": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-1398: the agenda answers coming events, not_connected, unavailable, and 404 while impersonating",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-1398"]
+  },
+  "TST-5154": {
+    "file": "test/swarm-and-owner-entrances.test.ts",
+    "name": "PRM-1402: a company Google connection asks for the domain, takes its accounts and refuses others",
+    "runner": "core:swarm-and-owner-entrances",
+    "promises": ["PRM-1402"]
+  },
+  "TST-5155": {
+    "file": "test/turn-command-entrances.test.ts",
+    "promises": [
+      "PRM-20",
+      "PRM-83",
+      "PRM-170",
+      "PRM-171",
+      "PRM-490",
+      "PRM-491",
+      "PRM-628",
+      "PRM-1005",
+      "PRM-1006",
+      "PRM-1329"
+    ]
+  },
+  "TST-5156": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-20: a mail token stays out of every shared conversation, even an Open one where the owner speaks",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-20"]
+  },
+  "TST-5157": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-83: a stop that lands before a Pi turn's model run starts ends the turn as stopped",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-83"]
+  },
+  "TST-5158": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-170: a key is taken after the command's rules and workspace, and a canceled or conflicting command neither runs nor uses it",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-170"]
+  },
+  "TST-5159": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-171: one one-time key per command, spent only after the others hold up, and a revoked key is refused",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-171"]
+  },
+  "TST-5160": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-490: own-key use is audited, and a connector, a key and a login file granted to the channel reach its commands off the room computer",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-490"]
+  },
+  "TST-5161": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-491: connector:api.github.com:default gives the speaker's own GitHub token in a shared channel and group",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-491"]
+  },
+  "TST-5162": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-628: a live DM command gets the selected Gmail token, none unselected, and a channel refuses the selection",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-628"]
+  },
+  "TST-5163": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-1005: a fast claude-opus-5-5 turn refused for usage credits is answered by one more request at standard speed",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-1005"]
+  },
+  "TST-5164": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-1006: a fast turn rate-limited for another reason is also answered by one request without the fast setting",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-1006"]
+  },
+  "TST-5165": {
+    "file": "test/turn-command-entrances.test.ts",
+    "name": "PRM-1329: execute fails for a handle the turn lacks, for two values of one key, and for a key that sets QM_ACTOR",
+    "runner": "core:turn-command-entrances",
+    "promises": ["PRM-1329"]
   }
 }

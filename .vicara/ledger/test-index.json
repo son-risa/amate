@@ -23,29 +23,20 @@
     "why": "Operations with an HTTP entrance that no test reaches successfully through the really assembled server with a checked signature, capability token or sign-in cookie. The group named later waits for a test: judged from what each one does, less is at stake.",
     "later": {
       "A-009": "POST /v1/auth-audit",
-      "A-034": "POST /v1/composio/slack/reply-status",
-      "A-035": "GET /v1/composio/toolkits",
       "A-075": "GET /v1/admin/custom-providers",
       "A-080": "POST /v1/deliveries/:id/ack; POST /v1/deliveries/ack-by-key",
       "A-101": "GET /v1/directory/meta",
       "A-104": "GET /v1/admin/directory",
-      "A-107": "POST /v1/emoji",
       "A-119": "DELETE /v1/files/uploads/:id",
-      "A-159": "POST /v1/loops/inbox/sent-chat",
       "A-194": "GET /v1/admin/model-providers",
       "A-197": "GET /v1/admin/model-registry",
       "A-225": "GET /v1/admin/retention",
-      "A-258": "POST /v1/sessions/:id/goal/cancel",
       "A-277": "GET /v1/admin/skill-packs/:id/catalog",
       "A-278": "GET /v1/admin/skill-packs",
       "A-295": "GET /v1/admin/slack-emoji",
       "A-327": "GET /v1/surface-cache/policy",
       "A-468": "POST /v1/sessions/:id/expand",
-      "A-535": "GET /v1/app-return",
       "A-537": "POST /v1/principals/profile",
-      "A-538": "POST /v1/sessions/:id/goal/resume",
-      "A-539": "POST /v1/sessions/:id/next-prompt",
-      "A-575": "PUT /v1/app-pins/:id",
       "A-583": "DELETE /v1/web/push/device",
       "A-621": "GET /v1/admin/discord-tenant",
       "A-634": "POST /v1/web/voice/control"
@@ -5213,5 +5204,147 @@
     "requirements": ["REQ-52", "REQ-114"],
     "kind": "A",
     "own": true
+  },
+  "cli/test/database-url-and-secrets-push-entrances.test.ts": {
+    "requirements": ["REQ-153"],
+    "kind": "A",
+    "own": true
+  },
+  "plugins/auth/test/sign-in-mail-production-entrances.test.ts": {
+    "requirements": ["REQ-210", "REQ-215"],
+    "kind": "A",
+    "own": true
+  },
+  "plugins/portal/test/discovery-return-entrances.test.ts": {
+    "requirements": ["REQ-23", "REQ-180"],
+    "kind": "A",
+    "own": true
+  },
+  "plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts": {
+    "requirements": ["REQ-24", "REQ-42", "REQ-158", "REQ-189"],
+    "kind": "A",
+    "own": true
+  },
+  "plugins/web-ui/test/browser-report-redaction-entrances.test.ts": {
+    "requirements": ["REQ-57"],
+    "kind": "A",
+    "own": true
+  },
+  "test/admin-record-entrances.test.ts": {
+    "requirements": ["REQ-17", "REQ-53", "REQ-60", "REQ-102", "REQ-132", "REQ-165", "REQ-297"],
+    "kind": "A",
+    "own": true
+  },
+  "test/analytics-setting-and-sentry-report-entrances.test.ts": {
+    "requirements": ["REQ-57", "REQ-154", "REQ-155", "REQ-195"],
+    "kind": "A",
+    "own": true
+  },
+  "test/broker-and-ingress-entrances.test.ts": {
+    "requirements": ["REQ-45", "REQ-82", "REQ-250"],
+    "kind": "A",
+    "own": true
+  },
+  "test/composio-entrances.test.ts": {
+    "requirements": ["REQ-233", "REQ-234", "REQ-235", "REQ-236", "REQ-237", "REQ-239", "REQ-240"],
+    "kind": "A",
+    "own": true
+  },
+  "test/composio-slack-and-proxy-entrances.test.ts": {
+    "requirements": ["REQ-240", "REQ-362"],
+    "kind": "A",
+    "own": true
+  },
+  "test/connection-and-sent-mail-entrances.test.ts": {
+    "requirements": ["REQ-1", "REQ-2", "REQ-8", "REQ-157", "REQ-232", "REQ-242", "REQ-246"],
+    "kind": "A",
+    "own": true
+  },
+  "test/conversation-access-entrances.test.ts": {
+    "requirements": ["REQ-77", "REQ-252", "REQ-256", "REQ-389", "REQ-409"],
+    "kind": "A",
+    "own": true
+  },
+  "test/identity-and-share-entrances.test.ts": {
+    "requirements": ["REQ-77", "REQ-95", "REQ-110", "REQ-113", "REQ-148"],
+    "kind": "A",
+    "own": true
+  },
+  "test/key-ask-entrances.test.ts": {
+    "requirements": ["REQ-73", "REQ-74"],
+    "kind": "A",
+    "own": true
+  },
+  "test/key-broker-entrances.test.ts": {
+    "requirements": ["REQ-1", "REQ-50", "REQ-124", "REQ-172"],
+    "kind": "A",
+    "own": true
+  },
+  "test/old-rows-migration-entrances.test.ts": {
+    "requirements": ["REQ-32", "REQ-51", "REQ-151"],
+    "kind": "A",
+    "own": true
+  },
+  "test/outside-source-and-secret-entrances.test.ts": {
+    "requirements": ["REQ-6", "REQ-42", "REQ-52", "REQ-86", "REQ-94", "REQ-255", "REQ-288", "REQ-427"],
+    "kind": "A",
+    "own": true
+  },
+  "test/persona-and-app-entrances.test.ts": {
+    "requirements": ["REQ-84", "REQ-122", "REQ-123", "REQ-253", "REQ-338", "REQ-339", "REQ-340"],
+    "kind": "A",
+    "own": true
+  },
+  "test/provider-and-session-settings-entrances.test.ts": {
+    "requirements": ["REQ-138", "REQ-209", "REQ-210"],
+    "kind": "A",
+    "own": true
+  },
+  "test/review-keys-memory-and-records-entrances.test.ts": {
+    "requirements": ["REQ-42", "REQ-90", "REQ-94", "REQ-95", "REQ-119", "REQ-394", "REQ-432"],
+    "kind": "A",
+    "own": true
+  },
+  "test/shared-speaker-entrances.test.ts": {
+    "requirements": ["REQ-58"],
+    "kind": "A",
+    "own": true
+  },
+  "test/slack-emoji-and-discord-entrances.test.ts": {
+    "requirements": ["REQ-106", "REQ-224", "REQ-225", "REQ-228", "REQ-230", "REQ-231", "REQ-424"],
+    "kind": "A",
+    "own": true
+  },
+  "test/start-settings-entrances.test.ts": {
+    "requirements": ["REQ-64", "REQ-138", "REQ-208", "REQ-209", "REQ-400"],
+    "kind": "A",
+    "own": true
+  },
+  "test/swarm-and-owner-entrances.test.ts": {
+    "requirements": ["REQ-1", "REQ-17", "REQ-72", "REQ-77", "REQ-142"],
+    "kind": "A",
+    "own": true
+  },
+  "test/turn-command-entrances.test.ts": {
+    "requirements": ["REQ-1", "REQ-42", "REQ-97", "REQ-186", "REQ-207", "REQ-245", "REQ-282"],
+    "kind": "A",
+    "own": true
+  },
+  "_no_entrance_mutation": {
+    "why": "Ways to break a promise that its test through an entrance does not catch, because another check answers first or the result is the same from outside.",
+    "ask-approve-anyone": "the read of the ask in src/credentials/keychain-approval.ts refuses anyone else first (approval-card-other-person-decides turns that red)",
+    "ask-decline-anyone": "the read of the ask in src/credentials/keychain-approval.ts refuses anyone else first (approval-card-other-person-decides turns that red)",
+    "group-ambient-author-not-sent": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "group-failure-author-id-dropped": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "group-replay-unattributed": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "group-route-author-not-sent": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "group-steer-name-not-from-roster": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "group-steer-unnamed-speaker-blank": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "group-turn-author-id-dropped": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "mail-host-raw-spelling": "canonicalHost in src/connectors/oauth.ts refuses the host first (canonical-host-accepts-any turns that red)",
+    "mcp-per-user-call-without-caller-allowed": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "persona-access-before-check": "setPersonaAccess in src/api/routes/personas.ts answers 403 to anyone but an owner first",
+    "slack-approval-gone-submitted": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
+    "web-approval-other-actor": "src/api/routes/web-turns.ts looks the approval up for the asking person first and answers 404"
   }
 }
