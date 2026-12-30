@@ -47,7 +47,7 @@ test("Pi and MCP security overrides are materialized by the root lockfile", () =
   for (const { path, resolved } of piPackages) assert.equal(packages[path]?.resolved, resolved);
   assert.deepEqual(lockedVersions(packages, "@earendil-works/pi-ai"), ["1.10.0"]);
 
-  assert.deepEqual(lockedVersions(packages, "brace-expansion"), ["5.0.12"]);
+  assert.deepEqual(lockedVersions(packages, "brace-expansion"), ["5.1.6"]);
   assert.deepEqual(lockedVersions(packages, "fast-uri").sort(), ["3.1.9", "4.2.3"]);
   assert.deepEqual(lockedVersions(packages, "hono"), ["4.13.18"]);
   assert.deepEqual(lockedVersions(packages, "protobufjs"), ["7.6.6"]);
@@ -58,7 +58,7 @@ test("Pi and MCP security overrides are materialized by the root lockfile", () =
     "e2b 2.51 pins an exact undici8 alias; drop the e2b > undici8 override once e2b >= 2.56 removes it",
   );
   assert.deepEqual(lockedVersions(packages, "@hono/node-server"), ["2.1.6"]);
-  assert.equal(dependencyVersion(minimatchManifest, "brace-expansion"), "5.0.12");
+  assert.equal(dependencyVersion(minimatchManifest, "brace-expansion"), "5.1.6");
   for (const dependency of ["@fastify/ajv-compiler", "ajv", "fast-json-stringify"]) {
     const parentManifest = new URL(`../node_modules/${dependency}/package.json`, import.meta.url);
     assert.equal(
