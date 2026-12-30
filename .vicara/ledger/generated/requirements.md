@@ -5272,7 +5272,7 @@
       - 検査 TST-861 `test/model-credential-route.test.ts` `admin model credentials are encrypted, write-only, live, and removable`
       - 検査 TST-862 `test/model-credential-route.test.ts` `a rejected rotation preserves the prior key and disabling suppresses environment fallback`
       - 検査 TST-863 `test/model-credential-route.test.ts` `admin model credentials survive a second app instance on the same durable store`
-    - PRM-214 管理者が足す提供元（組織が自分で用意した、AI のモデルの口）の一覧を見られるのは管理者だけで、鍵は答えにも提供元の一覧にも出ずに暗号にして保存され、管理者が確かめずに登録すると明示したときを除き、提供元が断る鍵では登録できず、消すとその提供元のモデルは使えなくなる（上流）—— 変異 1 本、升 GRD-1・GRD-5
+    - PRM-214 管理者が足す提供元（組織が自分で用意した、AI のモデルの口）の一覧を見られるのは管理者だけで、鍵は答えにも提供元の一覧にも出ずに暗号にして保存され、管理者が確かめずに登録すると明示したときを除き、提供元が断る鍵では登録できず、消すとその提供元のモデルは使えなくなる（上流）—— 変異 2 本、升 GRD-1・GRD-5
       - 検査 TST-864 `test/custom-provider-route.test.ts` `custom provider lifecycle: register, list, resolve, delete — admin only, no key leakage`
       - 検査 TST-865 `test/custom-provider-route.test.ts` `a rejected key blocks registration unless validate:false`
       - 検査 TST-866 `test/custom-providers.test.ts` `store round-trip: upsert encrypts the key, statuses never leak it, delete disables`

@@ -553,6 +553,12 @@ test("a google listing that fails for a reason other than the key is refused as 
       assert.match(refused.body.message ?? "", new RegExp(`http ${status} .*KEY_REFUSED_${status}`));
       assert.ok(!refused.body.message?.includes(KEY));
     }
+    reply = { status: 401, body: `no access for ${KEY}` };
+    for (const refused of [
+      await register(baseUrl, "openai", [{ id: "gemfail-openai" }]),
+      await register(baseUrl, "ollama", [], false),
+    ])
+      assert.match(refused.body.message ?? "", /401:? no access for (?!goog-qa-key)/);
     reply = { status: 400, body: `{"error":{"details":[{"reason":"API_KEY_INVALID"}]}}` };
     const badKey = await register(baseUrl);
     assert.equal(badKey.body.error, "invalid_api_key");

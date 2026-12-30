@@ -3989,7 +3989,6 @@
   "TST-865": {
     "file": "test/custom-provider-route.test.ts",
     "name": "a rejected key blocks registration unless validate:false",
-    "runner": "core:custom-provider-route",
     "promises": ["PRM-214"]
   },
   "TST-866": {
@@ -6971,7 +6970,7 @@
     "file": "test/custom-provider-google.test.ts",
     "name": "a google listing that fails for a reason other than the key is refused as a bad request, not a bad key",
     "runner": "core:custom-provider-google",
-    "promises": ["PRM-407", "PRM-408"]
+    "promises": ["PRM-214", "PRM-407", "PRM-408"]
   },
   "TST-1629": {
     "file": "plugins/web-ui/test/admin/custom-providers.test.ts",
