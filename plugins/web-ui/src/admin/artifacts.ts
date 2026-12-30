@@ -20,6 +20,7 @@ import { orgWide, plural, scopeName, scopeRows, scopeSelect, when } from "./acti
 import { locale } from "../i18n.ts";
 import { cronName } from "./history.ts";
 import { errChain } from "../../../chassis/src/errors.ts";
+import { headSlice } from "../../../chassis/src/text.ts";
 
 type Row = Record<string, any>;
 const queries = new Map<string, string>();
@@ -199,7 +200,7 @@ function crons(page: AdminPage, data: Row, header: Header) {
     preview: segments([
       [orgWide(page) && scopeName(r.ownerScopeId), true],
       [cronStatus(r) !== "enabled" && cronStatus(r), false],
-      [(r.title ? r.action || r.message : r.message && r.action)?.split("\n")[0].slice(0, 200), true],
+      [headSlice((r.title ? r.action || r.message : r.message && r.action)?.split("\n")[0] ?? "", 200), true],
     ]),
     time: cronScheduleSummary(r as never) + " · " + (r.lastFiredAt ? relTime(r.lastFiredAt) : "never fired"),
     cls: cronStatus(r) === "enabled" ? "" : "dim",

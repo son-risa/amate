@@ -22,6 +22,7 @@ const PUBLIC = [
   "slack-events.ts slackEventRawRoutes: POST /slack/events",
   "loop-ingress.ts loopIngressRawRoutes: POST /v1/loop-ingress/:id",
   "gmail-push.ts gmailPushRoutes: POST /v1/gmail/push",
+  "harness-sessions.ts harnessSessionRoutes: POST SANDBOX_RELEASE_NOTICE_PATH",
   "gmail-push.ts gmailPushRoutes: POST /v1/composio/push",
   "loop-ingress.ts loopIngressRawRoutes: POST /v1/loop-ingress/gmail",
   "generic-chat-events.ts genericChatEventRawRoutes: POST /v1/surfaces/generic-chat/events",

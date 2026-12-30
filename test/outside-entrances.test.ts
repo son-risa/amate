@@ -155,7 +155,7 @@ const audited = async (action: string) =>
   (await built.auditLog.events(testTenant)).filter((e) => e.action === action).map((e) => e.principalId);
 
 const chatMessages = async (surface: string, container: string) =>
-  (await built.surfaceCache.readMessages(container, { surface, noFallback: true })).map((m) => m.text);
+  (await built.surfaceCache.readMessages(container, { surface })).map((m) => m.text);
 
 test("a partner chat message is taken in only with a fresh signature made with the shared secret", async () => {
   const deliver = (id: string, body: string, secret: string, at = seconds()) => {
@@ -761,7 +761,8 @@ test("a mailbox notice checks only the watch on that mailbox, and only when Goog
     const source = { kind: "gmail" as const, accountId: "personal" as const, email: `${person}@example.com` };
     await built.watchers.save(testTenant, person, { source, instruction: "Flag invoices" });
   }
-  const received = async (person: string) => Boolean((await built.watchers.list(person))[0]!.lastReceivedAt);
+  const received = async (person: string) =>
+    Boolean((await built.watchers.list(testTenant, person))[0]!.lastReceivedAt);
   const queued = async () =>
     (await owner.q("SELECT data->>'id' AS id FROM pgboss.job WHERE name = 'watch-check' AND data ? 'id'")).map(
       (r) => r.id,
@@ -784,7 +785,7 @@ test("a mailbox notice checks only the watch on that mailbox, and only when Goog
   refused(await deliver("bob@example.com", undefined, "someone@example.com"), 401, "unauthorized");
   assert.deepEqual(await queued(), []);
   answered(await deliver("alice@example.com"), 202, { ok: true });
-  assert.deepEqual(await queued(), [(await built.watchers.list("alice"))[0]!.id]);
+  assert.deepEqual(await queued(), [(await built.watchers.list(testTenant, "alice"))[0]!.id]);
   await settle(() => received("alice"));
   assert.equal(await received("bob"), false);
 });

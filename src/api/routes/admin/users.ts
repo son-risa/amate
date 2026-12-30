@@ -1,14 +1,13 @@
 import { DATE_ONLY } from "../../../util/time.ts";
 import { randomUUID } from "node:crypto";
 import { gatewayActorId } from "../../../model/provider-endpoints.ts";
-import { mintSignedPayload } from "../../../auth/signed-token.ts";
 import { scopeId as makeScopeId, type ScopeId } from "../../../types.ts";
 import { adminStatusFromGrants, AdminError, type AdminGrant } from "../../../admin/admin-service.ts";
 import { personKey, samePerson } from "../../../directory/person.ts";
 import { isAdminRole, isGrantRole, type AdminRole, type GrantRole } from "../../../admin/admin-grant-store.ts";
 import type { DirectoryMember } from "../../../directory/directory-store.ts";
 import { computeUsers } from "../../../admin/users.ts";
-import { INVITE_EMAIL_NOT_CONFIGURED, renderInviteEmail } from "../../../admin/invite-email.ts";
+import { INVITE_EMAIL_NOT_CONFIGURED, renderInviteEmail, sendInvitation } from "../../../admin/invite-email.ts";
 import { externalMemberActive, validEmail, type ExternalMember } from "../../../identity/external-members.ts";
 import { resolveBranding } from "../../../resolution/branding.ts";
 import { errMessage } from "../../../util/errors.ts";
@@ -250,22 +249,6 @@ async function inviteUser(ctx: ApiCtx, teammate: boolean): Promise<void> {
     resource: email,
     scopeLabel: scope,
   });
-  const signInUrl = `${trimTrailingSlashes(deps.portalUrl)}/auth/invite#token=${encodeURIComponent(
-    await mintSignedPayload(
-      {
-        purpose: "invite",
-        inviteId: member.inviteId,
-        email,
-        org: scope,
-        t: tenantOf(ctx).id,
-        aud: trimTrailingSlashes(deps.portalUrl),
-        iat: now,
-        exp: now + 24 * 60 * 60 * 1000,
-        jti: randomUUID(),
-      },
-      deps.portalIdentitySecret,
-    ),
-  )}`;
   let emailSent = false;
   let emailProblem: string | undefined;
   let registrationLinkProblem: string | undefined;
@@ -275,24 +258,39 @@ async function inviteUser(ctx: ApiCtx, teammate: boolean): Promise<void> {
       const branding = await resolveBranding(deps.config, scope, deps.brandingDefault);
       const passkey = await passkeyLink(deps, email);
       registrationLinkProblem = passkey?.problem;
-      try {
-        await deps.inviteMailer.send({
-          to: email,
-          ...renderInviteEmail({
+      if (passkey) {
+        try {
+          await deps.inviteMailer.send({
             to: email,
-            brandName: branding.selfLabel ?? "qm",
-            invitedBy: actor.id,
-            signInUrl: passkey?.url ?? signInUrl,
-            expiresAt: member.expiresAt,
-            magicLink: !passkey,
-            registrationLink: passkey?.registration === true,
-            ...(deps.defaultLanguage ? { language: deps.defaultLanguage } : {}),
-          }),
+            ...renderInviteEmail({
+              to: email,
+              brandName: branding.selfLabel ?? "qm",
+              invitedBy: actor.id,
+              signInUrl: passkey.url,
+              expiresAt: member.expiresAt,
+              magicLink: false,
+              registrationLink: passkey.registration,
+              ...(deps.defaultLanguage ? { language: deps.defaultLanguage } : {}),
+            }),
+          });
+        } catch (e) {
+          emailProblem = errMessage(e);
+        }
+      } else {
+        emailProblem = await sendInvitation(tenantOf(ctx), {
+          member,
+          org: scope,
+          invitedBy: actor.id,
+          brandName: branding.selfLabel ?? "qm",
+          portalUrl: deps.portalUrl,
+          secret: deps.portalIdentitySecret,
+          mailer: deps.inviteMailer,
+          receipts: deps.invitationReceipts,
+          ...(deps.defaultLanguage ? { language: deps.defaultLanguage } : {}),
         });
-        emailSent = true;
-      } catch (e) {
-        emailProblem = errMessage(e);
       }
+      emailSent = emailProblem === undefined;
+      if (emailProblem) console.warn(`[invite] ${emailProblem}`);
     }
   }
   return sendJson(res, 200, {
@@ -302,7 +300,7 @@ async function inviteUser(ctx: ApiCtx, teammate: boolean): Promise<void> {
     emailSent,
     ...(emailProblem ? { emailProblem } : {}),
     ...(registrationLinkProblem ? { registrationLinkProblem } : {}),
-    ...(emailSent ? {} : { signInUrl: ctx.capability ? signInUrlOf(deps) : signInUrl }),
+    ...(emailSent ? {} : { signInUrl: signInUrlOf(deps) }),
   });
 }
 

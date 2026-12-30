@@ -529,3 +529,5 @@ qm-config:vms
 qm-config:vms.memory
 qm-config:vms.size
 user-setting:model-key
+env:SESSION_ARCHIVES_ENABLED
+env:SESSION_ARCHIVE_RETENTION_DAYS

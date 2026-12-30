@@ -1,4 +1,5 @@
 import { postCallText, postResultOk } from "./surface-post.ts";
+import { headSlice } from "../../chassis/src/text.ts";
 import { t } from "./i18n.ts";
 import { storedTitle, type PendingApproval, type WorkBlock } from "./core-bridge.ts";
 import {
@@ -342,7 +343,7 @@ export function sessionToolView(
     return { action, detail: t("{count} subagents", { count: result.children }) };
   }
   if (action === "open" && !session?.title && !result.title && !call.name && call.task) {
-    chipTitle = call.task.split("\n")[0]!.slice(0, 48);
+    chipTitle = headSlice(call.task.split("\n")[0]!, 48);
   }
   if (action === "write" || action === "send_message" || action === "followup_task") {
     const verbs: Record<string, string> = {

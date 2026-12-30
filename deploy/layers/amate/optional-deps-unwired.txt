@@ -102,6 +102,7 @@ src/feature-flags.ts createFeatureFlagStore(opts) now
 src/files/direct-file-upload.ts createDirectFileUploads(options) now
 src/harness/harness-sessions.ts createHarnessSessions(deps) longPollMs
 src/harness/harness-sessions.ts createHarnessSessions(deps) now
+src/harness/session-archive.ts SessionArchivesDeps now
 src/idempotency/idempotency-store.ts IdempotencyStoreOptions now
 src/idempotency/idempotency-store.ts IdempotencyStoreOptions pruneIntervalMs
 src/idempotency/idempotency-store.ts IdempotencyStoreOptions retentionMs
@@ -248,6 +249,7 @@ src/sandbox/transfer-proxy.ts TransferNetwork egressProxyUrl
 src/sandbox/transfer-proxy.ts TransferNetwork snapshotEgress
 src/security/security-screener.ts createSecurityScreenProxy(opts) fetch
 src/sessions/session-store.ts GetItemsOptions beforeSeq
+src/sessions/session-store.ts GetItemsOptions createdThrough
 src/sessions/session-store.ts GetItemsOptions messagesOnly
 src/sessions/session-store.ts GetItemsOptions resultsFor
 src/sessions/session-store.ts GetItemsOptions seqs

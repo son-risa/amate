@@ -587,7 +587,7 @@ function rosterShown(members: readonly DirectoryMember[]): DirectoryMember[] {
   return members.toSorted((a, b) => a.principalId.localeCompare(b.principalId)).slice(0, ROSTER_CAP);
 }
 
-export function renderConversationRoster(members: DirectoryMember[]): string | null {
+export function renderConversationRoster(members: DirectoryMember[], outsiders = false): string | null {
   if (members.length === 0) return null;
   const lines = rosterShown(members).map(rosterMemberLine);
   const more = members.length > ROSTER_CAP ? `\n…and ${members.length - ROSTER_CAP} more in this conversation.` : "";
@@ -596,7 +596,11 @@ export function renderConversationRoster(members: DirectoryMember[]): string | n
       "## Who's in this conversation",
       "Each is a distinct, real person from the company directory; a request naming someone means this person.",
       ...lines,
-    ].join("\n") + more
+    ].join("\n") +
+    more +
+    (outsiders
+      ? "\nPeople from outside the organization are here too and read everything you post. Post only what the request needs, and take anything private to a DM with the requester."
+      : "")
   );
 }
 

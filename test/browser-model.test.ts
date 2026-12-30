@@ -77,7 +77,7 @@ test("company browser inference runs on the session route through the gateway", 
     scopeId: personalScope("U1"),
     browserModel: model,
     aud: BROWSER_MODEL_AUD,
-    browserAccount: "company" as const,
+    modelAccount: "company" as const,
     sessionId: "session-browser",
     origin: "conversation" as const,
     exp: Date.now() + 60_000,
@@ -256,7 +256,7 @@ test("company browsing without a gateway uses current deployment credentials and
   assert.equal(env.BROWSE_LAB_MODEL, model);
   assert.ok(!Object.values(env).includes("deployment-key"));
   const token = env.BROWSE_LAB_MODEL_TOKEN!;
-  assert.equal((await verifyCapabilityToken(token, TEST_CAPABILITY_SECRET))?.browserAccount, "company");
+  assert.equal((await verifyCapabilityToken(token, TEST_CAPABILITY_SECRET))?.modelAccount, "company");
   const post = () =>
     fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/browser-model/chat/completions`, {
       method: "POST",
@@ -343,7 +343,7 @@ test("company browser inference counts against the AI budget and stops when the 
       scopeId: "personal:U1" as const,
       browserModel: model,
       aud: BROWSER_MODEL_AUD,
-      browserAccount: "company" as const,
+      modelAccount: "company" as const,
       exp: Date.now() + 60_000,
     },
     TEST_CAPABILITY_SECRET,
@@ -417,7 +417,7 @@ test("company browser inference without a gateway counts against the AI budget t
       scopeId: "personal:U1" as const,
       browserModel: model,
       aud: BROWSER_MODEL_AUD,
-      browserAccount: "company" as const,
+      modelAccount: "company" as const,
       exp: Date.now() + 60_000,
     },
     TEST_CAPABILITY_SECRET,
@@ -474,7 +474,7 @@ test("a budget record that fails after company browser inference leaves a named 
       scopeId: "personal:U1" as const,
       browserModel: model,
       aud: BROWSER_MODEL_AUD,
-      browserAccount: "company" as const,
+      modelAccount: "company" as const,
       exp: Date.now() + 60_000,
     },
     TEST_CAPABILITY_SECRET,

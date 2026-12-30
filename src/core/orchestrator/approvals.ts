@@ -19,7 +19,8 @@ import { stoppableRoot } from "../../sessions/session-syscalls.ts";
 import { principalEntitledToScope } from "../../resolution/context-filter.ts";
 import { errMessage, reportFailure, swallowAs } from "../../util/errors.ts";
 import { deleteApprovalCards } from "../../surfaces/approval-store.ts";
-import { headSlice, jsonbStringify, pgTextSafe } from "../../util/text.ts";
+import { jsonbStringify, pgTextSafe } from "../../util/text.ts";
+import { headSlice } from "../../../plugins/chassis/src/text.ts";
 import type { Translate } from "../../util/i18n.ts";
 import { approvalGrantId, replayableRequest } from "./turn-helpers.ts";
 import type { OrchestratorDeps, OrchestratorInput } from "./types.ts";
@@ -353,7 +354,7 @@ export async function createApprovalLedger(turn: {
     commandUses.set(key, uses - 1);
     return true;
   };
-  const authorizeToolCall = (tool: string): boolean => consumeApproval(`tool:${tool}`);
+  const authorizeToolCall = (tool: string): boolean => commandUses.get(`tool:${tool}`) === Infinity;
   const authorizeGatedCall = (callKey: string, grant?: ApprovalGrantOffer): boolean => {
     if (consumeApproval(callKey)) return true;
     if (!grant || !standingUnits.has(grant.key)) return false;

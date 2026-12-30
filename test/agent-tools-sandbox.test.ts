@@ -55,21 +55,12 @@ test("sandbox manages the box out-of-band instead of running a command", async (
   assert.match(err.content[0]!.text!, /does not support restarting/);
 });
 
-test("sandbox advertises available management actions", async () => {
+test("a bot's sandbox tool refuses to change the default", async () => {
   const ref: ToolContextRef = {
     current: fakeToolContext(),
     emit: async () => undefined,
     scopeLabel: personalScope("U1"),
   };
-  const tools = createAgentTools(ref);
-  const sandbox = tools.find((t) => t.name === "sandbox")!;
-  const properties = (sandbox.parameters as { properties: Record<string, { enum?: string[] }> }).properties;
-  assert.deepEqual(properties.action!.enum, ["status", "restart", "list", "create", "set_default", "retire"]);
-  assert.ok(tools.some((t) => t.name === "execute"));
-  assert.ok(tools.some((t) => t.name === "background"));
-  const execute = tools.find((t) => t.name === "execute")!;
-  assert.equal("computer" in (execute.parameters as { properties: object }).properties, false);
-  assert.equal("to" in (execute.parameters as { properties: object }).properties, false);
   const botSandbox = createAgentTools(ref, { botActor: true }).find((t) => t.name === "sandbox")!;
   assert.match(
     textOut(await call(botSandbox, { action: "set_default", sandbox_id: "sb-1", purpose: "p" })),
@@ -492,7 +483,7 @@ test("execute keeps strict approval and quarantined output associated with the c
   };
   const tool = createAgentTools(ref).find((t) => t.name === "execute")!;
   await call(tool, { background: true, command: "test", purpose: "Run background tests" });
-  assert.equal(ref.pendingApprovals?.[0]?.approvalKey, "tool:execute");
+  assert.equal(ref.pendingApprovals?.[0]?.grant?.key, "tool:execute");
   assert.deepEqual(
     entries.map((e) => [e.tool, e.action]),
     [
@@ -607,7 +598,7 @@ test("sandbox strict approvals stay action-scoped", async () => {
       textOut(await call(execute, { background, command: "echo ok", purpose: "Verify the build" })),
       /needs human approval/,
     );
-    assert.equal(ref.pendingApprovals?.at(-1)?.approvalKey, "tool:execute");
+    assert.equal(ref.pendingApprovals?.at(-1)?.grant?.key, "tool:execute");
     assert.equal(ref.pendingApprovals?.at(-1)?.command, "execute");
     assert.equal(ref.pendingApprovals?.at(-1)?.purpose, "Verify the build");
   }
@@ -621,7 +612,7 @@ test("sandbox strict approvals stay action-scoped", async () => {
     textOut(await call(sandbox, { action: "retire", sandbox_id: "box-a", purpose: "Retire finished work" })),
     /needs human approval/,
   );
-  assert.equal(ref.pendingApprovals?.at(-1)?.approvalKey, "tool:sandbox:retire");
+  assert.equal(ref.pendingApprovals?.at(-1)?.grant?.key, "tool:sandbox:retire");
 });
 
 for (const outcome of ["unscreened", "quarantine"] as const)

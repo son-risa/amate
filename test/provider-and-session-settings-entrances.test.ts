@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { after, test, type TestContext } from "node:test";
 import { close, listen } from "./support/http-server.ts";
 import { freePort } from "../scripts/dev/lib/proc.ts";
@@ -292,6 +292,19 @@ test("PRM-2070: the Render sandbox group is read without the spaces around it, a
       .filter((path) => path.startsWith("/v1/sandbox-groups"));
   await settle(() => inGroups().length > 0, 10_000).catch(() => {});
   assert.equal(inGroups()[0], "/v1/sandbox-groups/sbg-made-up/builds", server.output().slice(-3000));
+});
+
+test("PRM-2155: session logs are taken only where SESSION_ARCHIVES_ENABLED is true, and a retention outside its range stops the start", async (t) => {
+  await refused({ SESSION_ARCHIVE_RETENTION_DAYS: "36501" }, /SESSION_ARCHIVE_RETENTION_DAYS must be a whole number/);
+  const answers = async (env: Record<string, string>) => {
+    const server = await serving(t, { SKILLS_SEED_DIR: resolve("skills-seed"), ...env });
+    const collector = await server.signed("GET", "/v1/session-archives/collector", ADMIN);
+    const notice = await server.signed("POST", "/v1/sandboxes/box-1/release-notice", null, { reason: "idle" });
+    await server.stop();
+    return [collector.status, collector.json.error, notice.status];
+  };
+  assert.deepEqual(await answers({ SESSION_ARCHIVE_RETENTION_DAYS: "30" }), [404, "session_archives_off", 404]);
+  assert.deepEqual(await answers({ SESSION_ARCHIVES_ENABLED: "true" }), [200, undefined, 401]);
 });
 
 test("PRM-1033: in production a long session length starts, and a maximum below it stops the start by name", async (t) => {

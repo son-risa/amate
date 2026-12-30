@@ -4,10 +4,11 @@ import { perTenant } from "../tenants/cache.ts";
 import { externalSlackNamespace, type ExternalSlackAccess } from "./external-access.ts";
 import { registerKeychainApprovalActions } from "./keychain-approvals.ts";
 import { registerDeployAccessActions } from "./deploy-access.ts";
+import { outsiderKeys, registerOutsiderTrustAction } from "./outsider-trust.ts";
 import { SlackPluginStartCleanupError } from "../surfaces/slack-runtime.ts";
 import { createSlackRateLimitNotice } from "./rate-limit-notice.ts";
 import { createSlackHistoryReader } from "./history.ts";
-import { reportFailure, swallow, swallowAs } from "../util/errors.ts";
+import { reportFailure, reportFailureAs, swallow, swallowAs } from "../util/errors.ts";
 import { createEnvelopeStaging } from "./envelope-staging.ts";
 import { createSweeper } from "../util/sweeper.ts";
 import { createTtlRefresh } from "../util/async.ts";
@@ -48,7 +49,8 @@ import type { SlackCoreClient, SurfaceContextRequest } from "../api/slack-core-c
 import type { AuthTestResponse } from "@slack/web-api";
 import type { SlackStatusCard } from "./session-status.ts";
 import { trimTrailingSlashes } from "../util/text.ts";
-import { parseScopeId } from "../types.ts";
+import type { OutsiderAccess } from "../resolution/config-store.ts";
+import { parseScopeId, type ActorAssertion, type ScopeId } from "../types.ts";
 const { App } = bolt;
 
 export type { SlackCoreClient };
@@ -124,7 +126,7 @@ export async function startSlackPlugin(
   const ENVELOPE_REPLAY_RETRY_NUM = 99;
   const configuredActorGate = createActorGate(cfg.allowFrom);
   const allowActor = cfg.externalAccess
-    ? (actor: import("../types.ts").ActorAssertion) =>
+    ? (actor: ActorAssertion) =>
         !actor.isExternalGuest && !actor.isBot && (!configuredActorGate || configuredActorGate(actor))
     : configuredActorGate;
   const denyResponder = allowActor ? createDenyResponder(cfg.denyMessage) : undefined;
@@ -146,6 +148,13 @@ export async function startSlackPlugin(
   function ackEmojiOverride(): readonly string[] | null {
     refreshAckOverride().catch(swallowAs("slack: ack-emoji override read", undefined));
     return ackOverride;
+  }
+
+  async function outsiderAccess(room: ScopeId, audience: readonly ActorAssertion[]): Promise<OutsiderAccess> {
+    if (cfg.externalAccess) return "allowed";
+    return core
+      .outsiderAccess(room, outsiderKeys(audience))
+      .catch(reportFailureAs("slack: outsider access read", "blocked" as const));
   }
 
   const EXTERNAL_PARTICIPANTS_CACHE_MS = 30_000;
@@ -305,7 +314,7 @@ export async function startSlackPlugin(
     ids,
     siblings,
     directory,
-    externalParticipantsEnabled,
+    outsiderAccess,
     ...(cfg.recentMessages ? { recentMessages: cfg.recentMessages } : {}),
   });
   const approvals = createApprovals({
@@ -320,6 +329,7 @@ export async function startSlackPlugin(
   });
   registerKeychainApprovalActions(app, { core, directory, t, chatWebUrl: cfg.chatWebUrl });
   registerDeployAccessActions(app, { core, directory, t });
+  registerOutsiderTrustAction(app, { core, directory, tenant, t });
   const ensureHeader = createSurfaceHeaderEnsurer({
     appPersonaId: cfg.personaId,
     headerFacts: (scope) => core.surfaceHeaderFacts(scope),
@@ -383,6 +393,8 @@ export async function startSlackPlugin(
   };
   const statusSweep = createSweeper(reconcileStatus, 5_000, { label: "slack session status", immediate: true });
   const handler = createTurnHandler({
+    tenant,
+    outsiderAccess,
     accountId: ACCOUNT_LABEL,
     ...(cfg.personaId ? { personaId: cfg.personaId } : {}),
     siblings,
@@ -411,7 +423,6 @@ export async function startSlackPlugin(
     ids,
     threads,
     deduper,
-    externalParticipantsEnabled,
     ...(allowActor ? { allowActor } : {}),
     ...(devIntrospection ? { markEvent: () => devIntrospection.markEvent() } : {}),
     botToken: BOT_TOKEN,
@@ -483,6 +494,7 @@ export async function startSlackPlugin(
     directory,
     serializer,
     externalParticipantsEnabled,
+    outsiderAccess,
     externalAccess: !!cfg.externalAccess,
     botToken: BOT_TOKEN,
     ...(TRUSTED_FILE_HOST ? { trustedFileHost: TRUSTED_FILE_HOST } : {}),

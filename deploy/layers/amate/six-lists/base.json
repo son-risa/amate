@@ -2899,6 +2899,36 @@
       "t": "未確認",
       "s": [],
       "w": []
+    },
+    "A-641": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-642": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-643": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-644": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-645": {
+      "t": "未確認",
+      "s": [],
+      "w": []
+    },
+    "A-646": {
+      "t": "未確認",
+      "s": [],
+      "w": []
     }
   },
   "PV": {
@@ -6422,6 +6452,14 @@
     "S-686": {
       "t": "なし",
       "p": []
+    },
+    "S-687": {
+      "t": "なし",
+      "p": []
+    },
+    "S-688": {
+      "t": "なし",
+      "p": []
     }
   },
   "ROWS": [
@@ -8270,7 +8308,7 @@
           "deny": "断る",
           "auth": "aud:browser-model",
           "inh": true,
-          "cond": "capability に browserModel と browserAccount の許可があり、model が一致し、範囲が strict の構えでない; stream・知らない欄は 400; 個人の AI 接続なら選んだ model と合うこと（合わなければ 409）; Claude のサブスクの経路は 422; 会社の接続なら頼んだ人の AI の予算の内（超えれば 429）",
+          "cond": "capability に browserModel と modelAccount の許可があり、model が一致し、範囲が strict の構えでない; stream・知らない欄は 400; 個人の AI 接続なら選んだ model と合うこと（合わなければ 409）; Claude のサブスクの経路は 422; 会社の接続なら頼んだ人の AI の予算の内（超えれば 429）",
           "rel": "capability.browserModel",
           "at": [
             "src/api/routes/browser-model.ts:76-84",
@@ -48295,6 +48333,402 @@
       ],
       "deny": "未確認",
       "differ": []
+    },
+    {
+      "id": "A-641",
+      "obj": "見張り（watchers）",
+      "type": "取得",
+      "verb": "管理者が範囲の見張りを見る",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "GET /v1/admin/watchers",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/watchers.ts:133"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-642",
+      "obj": "見張り（watchers）",
+      "type": "更新",
+      "verb": "管理者が見張りを決める・止める",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/admin/watchers",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/watchers.ts:140"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-643",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "動作",
+      "verb": "橋が会話の記録を保管する",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/harness-sessions/archive",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:278"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-644",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "動作",
+      "verb": "会話から記録を保管する",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/session-archives",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:285"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-645",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "取得",
+      "verb": "記録を集める手順を取り出す",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "GET /v1/session-archives/collector",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:290"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-646",
+      "obj": "作業場で動く Claude Code（harness sessions）",
+      "type": "動作",
+      "verb": "作業場が消える知らせを受ける",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/sandboxes/:id/release-notice",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/harness-sessions.ts:293"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
     }
   ],
   "GATE": {
@@ -59105,6 +59539,14 @@
     "S-686": {
       "c": "未確認",
       "s": "見込み"
+    },
+    "S-687": {
+      "c": "未確認",
+      "s": "見込み"
+    },
+    "S-688": {
+      "c": "未確認",
+      "s": "見込み"
     }
   },
   "GPID": {
@@ -69142,6 +69584,32 @@
       "default": "無し（オフ）",
       "effect": "true のとき、組織の外の人がいるパートナーチャットで、組織の人に頼まれた AI が、その会話で本人が作ったアプリと定期実行を扱え、作業場のファイル・裏で動く命令・その会話のスキルを使える。無いか false なら断る。オンのとき作った定期実行は、オフに戻すと時刻が来ても動かない（src/triggers/run-trigger.ts:377）。変えてから効くまで最長 30 秒（src/tenants/settings.ts:52）。",
       "reader": "src/core/orchestrator.ts:1057",
+      "parent": null
+    },
+    {
+      "id": "S-687",
+      "name": "env:SESSION_ARCHIVES_ENABLED",
+      "place": "環境",
+      "scope": "配備全体",
+      "who": "運用者",
+      "entry": "無し（env を直して立て直す）",
+      "kind": "connect",
+      "default": "false（作業の記録を保存しない）",
+      "effect": "true のとき、会話と Claude Code が送った作業の記録を、その範囲のファイルとして保存する。偽なら保存の口は 404 を返す",
+      "reader": "src/config.ts:949",
+      "parent": null
+    },
+    {
+      "id": "S-688",
+      "name": "env:SESSION_ARCHIVE_RETENTION_DAYS",
+      "place": "環境",
+      "scope": "配備全体",
+      "who": "運用者",
+      "entry": "無し（env を直して立て直す）",
+      "kind": "connect",
+      "default": "90",
+      "effect": "保存した作業の記録を消すまでの日数。0 は消さない。0〜36500 の整数でなければ起動で断る",
+      "reader": "src/config.ts:944",
       "parent": null
     }
   ],
@@ -82983,6 +83451,26 @@
       ],
       "dirs": [],
       "gap": []
+    },
+    {
+      "id": "session_archive_expiries",
+      "kind": "durable-map",
+      "ncol": 2,
+      "pk": ["id"],
+      "ms": [],
+      "shapes": ["ArchiveExpiry"],
+      "rels": [],
+      "skip": [],
+      "note": "",
+      "src": [
+        "?{session_archive_expiries}: [{id:string}], {json:json<ArchiveExpiry>!}",
+        "% ?{ArchiveExpiry}: {fileIds:json!}, {expiresAt:datetime(ms)!}  # src/harness/session-archive.ts"
+      ],
+      "did": "D-204",
+      "parent": null,
+      "pg": [],
+      "dirs": [],
+      "gap": []
     }
   ],
   "DMOP": {
@@ -86155,6 +86643,14 @@
       "e": 0,
       "x": false,
       "u": "内部の仕組み（見回りと、会話を起こすところ）の読み書きは辿っていない"
+    },
+    "session_archive_expiries": {
+      "o": ["A-643", "A-644", "A-646"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": "内部の仕組み（期限が来た記録を消す見回り）の読み書きは辿っていない"
     }
   },
   "NR": [

@@ -10,12 +10,12 @@ import { createServer } from "../src/api/server.ts";
 import { createMcpServerStore, type McpServer } from "../src/mcp/mcp-server-store.ts";
 import { buildApp, stopAtEnd, testCore } from "./support/build-app.ts";
 import { testConfig } from "./support/test-config.ts";
-import { testMap } from "./support/test-database.ts";
+import { mcpKey, testMap } from "./support/test-database.ts";
 
 const SECRET = "mcp-servers-cli-signing-secret-0123456789";
 const ADMIN = "boss@example.com";
 const built = stopAtEnd(buildApp(testConfig({ signingSecret: SECRET, adminGrants: `${ADMIN}:org_admin` })));
-const store = createMcpServerStore(testMap<McpServer>());
+const store = createMcpServerStore(testMap<McpServer>(), mcpKey);
 const server = createServer(built.app, { ...testCore(built), signingSecret: SECRET, mcpServers: store });
 await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 after(() => new Promise<void>((resolve) => server.close(() => resolve())));

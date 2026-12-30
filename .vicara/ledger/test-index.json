@@ -2059,6 +2059,11 @@
   "test/app-credentials.test.ts": {
     "kind": "B"
   },
+  "test/app-edit-default-entrances.test.ts": {
+    "requirements": ["REQ-53"],
+    "kind": "A",
+    "own": true
+  },
   "test/app-edit-runtime.test.ts": {
     "kind": "B"
   },
@@ -2143,9 +2148,6 @@
     "kind": "B"
   },
   "test/auto-pilot-scripts.test.ts": {
-    "kind": "C"
-  },
-  "test/auto-pilot-tier.test.ts": {
     "kind": "C"
   },
   "test/aws-deploy-provider.test.ts": {
@@ -4983,7 +4985,10 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/watchers.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused"
+    ]
   },
   "test/web-contexts.test.ts": {
     "kind": "B"
@@ -5179,7 +5184,7 @@
     "own": true
   },
   "test/chat-and-todo-entrances.test.ts": {
-    "requirements": ["REQ-169", "REQ-192", "REQ-363", "REQ-391", "REQ-395", "REQ-433"],
+    "requirements": ["REQ-111", "REQ-169", "REQ-192", "REQ-363", "REQ-391", "REQ-395", "REQ-433"],
     "kind": "A",
     "own": true
   },
@@ -5353,5 +5358,16 @@
     "slack-approval-gone-submitted": "the test through the entrance stays green with this line broken; the older test named in expect_red is what turns red",
     "slack-pin-through-any-app": "the entrance test has one Slack app, so a call that names no app reaches the same one; the older test named in expect_red is what turns red",
     "web-approval-other-actor": "src/api/routes/web-turns.ts looks the approval up for the asking person first and answers 404"
+  },
+  "test/outsider-trust-entrances.test.ts": {
+    "requirements": ["REQ-103"],
+    "kind": "A",
+    "own": true
+  },
+  "test/release-age.test.ts": {
+    "kind": "C"
+  },
+  "test/session-archive.test.ts": {
+    "kind": "B"
   }
 }

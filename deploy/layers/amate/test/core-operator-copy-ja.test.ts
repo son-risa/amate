@@ -20,6 +20,7 @@ const SURFACE_FILES = [
   "src/api/routes/admin/spend.ts",
   "src/api/routes/admin/users.ts",
   "src/api/routes/context.ts",
+  "src/api/routes/harness-sessions.ts",
   "src/api/routes/decisions-resource.ts",
   "src/api/routes/app-sharing.ts",
   "src/api/routes/apps.ts",
