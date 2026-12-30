@@ -33,15 +33,15 @@ const REQUIREMENTS = join(REPO, ".vicara/ledger/requirements.json");
 const GRIDS = join(REPO, ".vicara/ledger/grids.json");
 
 const COUNTS: Record<string, number> = {
-  route: 477,
+  route: 483,
   "plugin-route": 69,
   tool: 26,
   "tool-action": 78,
-  "agent-api": 2,
+  "agent-api": 3,
   "web-ui-view": 16,
   "web-ui-pane": 1,
   "admin-view": 26,
-  env: 441,
+  env: 443,
   oauth: 9,
   "model-provider": 3,
   "custom-protocol": 5,
@@ -49,7 +49,7 @@ const COUNTS: Record<string, number> = {
   trigger: 6,
   "webhook-scheme": 7,
   "loop-source": 3,
-  sweeper: 48,
+  sweeper: 49,
   plugin: 5,
   "outbound-host": 62,
   dependency: 89,
