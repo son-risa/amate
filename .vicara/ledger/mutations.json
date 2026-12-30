@@ -63595,7 +63595,7 @@
     "by": "hand, 2026-12-30"
   },
   {
-    "id": "outsider-trust-opens-every-room",
+    "id": "outsider-trust-in-every-room",
     "file": "src/api/slack-core-client.ts",
     "find": "await deps.config.setExternalSlackParticipants(scope, true, trusted);",
     "replace": "await deps.config.setExternalSlackParticipants(orgScope, true, trusted);",

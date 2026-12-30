@@ -2192,7 +2192,7 @@
     {
       "en": "a member who is not an admin cannot trust them, the trust covers only that room and only the outsiders named,",
       "ja": "admin でない社員は信頼できず、信頼が効くのはその部屋と名指した社外の人だけで、",
-      "held": ["outsider-trust-by-any-member", "outsider-trust-covers-the-unnamed", "outsider-trust-opens-every-room"],
+      "held": ["outsider-trust-by-any-member", "outsider-trust-covers-the-unnamed", "outsider-trust-in-every-room"],
       "uncounted": "trustOutsiders in slack-core-client.ts is the one place that writes a trust, and the turn reads it by room and person"
     },
     {

@@ -116,7 +116,7 @@ PR watch:
 | `src/auto-pilot/revision-evidence.ts`  | `compareRevisions`: diffs the patches of two reviewed ranges and asks a model whether the difference is routine.                                                                                    |
 | `src/auto-pilot/service.ts`            | `createAutoPilot` (`policy`, `review`, `waive`, `contentReviewed`), tier decision, memory guardrail lookup, `assertReviewFits`.                                                                     |
 | `src/auto-pilot/tier-reviewer.md`      | System prompt for the `low-risk` or `needs-human` classification.                                                                                                                                   |
-| `src/auto-pilot/tier.ts` | `heldPaths`: the paths and links of a checkout that hold a change for a person; the lists exported as `protectedPaths`. |
+| `src/auto-pilot/tier.ts`               | `heldPaths`: the paths and links of a checkout that hold a change for a person; the lists exported as `protectedPaths`.                                                                             |
 | `src/auto-pilot/watch-created-pull.ts` | `watchCreatedPull`: enrolls a PR watch cron after a broker-created pull request, with the `WATCH_SCOPE` model classification; `watchFailure`.                                                       |
 | `src/auto-pilot/watch-submission.ts`   | `watchSubmissionHold`: whether a scheduled PR watch may submit a merge or ready call for this head.                                                                                                 |
 
