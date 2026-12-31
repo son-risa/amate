@@ -8,7 +8,7 @@ import { credentialHandle } from "../src/credentials/keychain.ts";
 import { grantAppRole } from "../src/persistence/app-role-grants.ts";
 import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { personalScope, scopeId } from "../src/types.ts";
-import { seedMembers, testMember } from "./support/directory-fixtures.ts";
+import { channelPair, privateRoom, seedChannels, seedMembers, testMember } from "./support/directory-fixtures.ts";
 import { replyEvents, sse } from "./support/gateway-stream.ts";
 import { close, listen } from "./support/http-server.ts";
 import { assertInsideRequest, rerouteOutsideConnections, vendorSigner } from "./support/outside-vendors.ts";
@@ -394,6 +394,58 @@ test("PRM-1356: a Gmail watch keeps its position through a failure, rebuilds los
   const again = await ask("POST", "/v1/watchers", setup);
   assert.equal(again.status, 201, JSON.stringify(again.json));
   assert.equal((await watched()).enabled, true);
+});
+
+test("PRM-1355: only a member saves a watch on a private channel, its run names the post without copying it, and a member who left gets neither a new run nor the one prepared", async (t) => {
+  const [member, outsider] = [await newPerson("m1355"), await newPerson("x1355")];
+  const [channelId, teamId] = ["C1355", "T1355"];
+  await seedMembers(built.app, [testMember(member), testMember(outsider)]);
+  t.mock.method(built.slackInstallation, "get", async () => ({ teamId }));
+  const roster = (...people: string[]) =>
+    seedChannels(
+      built.app,
+      [privateRoom(channelId, "private")],
+      people.map((person) => channelPair(channelId, person)),
+    );
+  await roster(member);
+  const setup = { source: { kind: "slack", channelId, teamId }, instruction: "Flag blockers" };
+  const save = async (person: string) => {
+    await built.featureFlags.setEnabled("watch_without_approval", personalScope(person), true, "test");
+    const turn = await unclaimed(() => agentTurn(person, personalScope(person), { ownerConnections: true }));
+    const headers = { "x-agent-capability": turn.token, "content-type": "application/json" };
+    return send("POST", "/v1/watchers", headers, JSON.stringify(setup));
+  };
+  const watchOf = async (person: string) => (await built.watchers.list(testTenant, person))[0];
+  const refused = await save(outsider);
+  assert.equal(refused.status, 400, refused.text);
+  assert.match(refused.json.message, /membership/);
+  assert.equal(await watchOf(outsider), undefined);
+  const saved = await save(member);
+  assert.equal(saved.status, 201, saved.text);
+
+  const at = Math.ceil(Date.now() / 1000);
+  const post = async (ts: string) => {
+    const source = { workspace: teamId, account: "default", assistant: "B1" };
+    const event = { kind: "channel" as const, container: channelId, ts, authorId: "U2", text: "words of the post" };
+    await built.slackCore.ingestSurfaceEvents([{ ...event, source }], {});
+  };
+  const runs = async () =>
+    (await built.runs.list({ limit: 200 })).filter(
+      (run) => run.request.actor.id === member && run.request.surface === "webhook",
+    );
+  await unclaimed(async () => {
+    await post(`${at}.000001`);
+    await settle(async () => (await runs()).length === 1);
+    const { request } = (await runs())[0]!;
+    assert.ok(request.text.includes(`${at}.000001`), request.text);
+    assert.ok(!request.text.includes("words of the post"), request.text);
+    await roster(outsider);
+  });
+  await settle(async () => (await runs())[0]!.status === "done");
+  assert.equal((await runs())[0]!.result?.status, "refused");
+  await post(`${at}.000002`);
+  await settle(async () => /membership/.test((await watchOf(member))?.lastError ?? ""));
+  assert.equal((await runs()).length, 1);
 });
 
 async function approvalsOf(person: string, sessionId: string) {

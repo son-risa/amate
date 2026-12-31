@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { createServer as createHttpServer, request as httpRequest } from "node:http";
 import { signedRequestHeaders } from "../plugins/chassis/src/source-auth-sign.ts";
 import { withSourceAuthNonce } from "../plugins/chassis/src/core-client.ts";
+import { deployRef, encodeRef } from "../src/acl/resource-ref.ts";
 import { createServer } from "../src/api/server.ts";
 import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
 import type { ToolContext } from "../src/tools/primitives.ts";
@@ -499,4 +500,114 @@ test("PRM-1327: after 20 outside invitations in a day, the next answers 400 too 
   assert.match(refused.json.message, /too many invitations/);
   assert.deepEqual(await granteesOf(owner, "deploy", app.id), before);
   assert.deepEqual([invited.length, mailed.length], [asked, sent]);
+});
+
+test("PRM-521: an app's sharing is told to its owner and to those who manage it, not to a viewer or a call that names no one", async () => {
+  const [owner, manager, viewer] = ["o521", "m521", "v521"];
+  await people(owner!, manager!, viewer!);
+  const app = await deployed(owner!, "sharing-521");
+  await share(owner!, app.id, personalScope(manager!), "manage");
+  const path = `/v1/shares/deploy/${app.id}`;
+  for (const call of [agent, browser]) {
+    const told = await call(owner!, "GET", path);
+    assert.deepEqual(
+      [told.status, told.json.grantees],
+      [200, [{ scope: personalScope(manager!), permission: "write" }]],
+      told.text,
+    );
+    assert.equal((await call(manager!, "GET", path)).status, 200);
+  }
+  await share(owner!, app.id, personalScope(viewer!), "view");
+  for (const call of [agent, browser]) {
+    const answer = await call(viewer!, "GET", path);
+    assert.deepEqual([answer.status, answer.json.grantees], [403, undefined], answer.text);
+  }
+  const target = withSourceAuthNonce(path, SECRET);
+  const nameless = await send("GET", target, signedRequestHeaders(SECRET, "GET", target));
+  assert.deepEqual([nameless.status, nameless.json.grantees], [401, undefined], nameless.text);
+});
+
+test("PRM-236: an archived skill reaches no one's AI, its author can restore it, a new skill can take its name, and a member's edit does not bring back what an admin archived", async () => {
+  const [author, member] = ["a236", "m236"];
+  await people(ADMIN, author!, member!);
+  await rooms({ C236: [author!, member!] });
+  const channel = scopeId("channel", "C236");
+  const usable = async (name: string, scope: ScopeId) => (await built.skills.resolve(name, [scope])).skill?.id;
+  const offered = async (scope: ScopeId) => (await built.skills.visibleFor([scope])).map((each) => each.skill?.id);
+  const mine = personalScope(author!);
+  const id = await skill(author!, mine, "mine-236");
+  const archived = await browser(author!, "DELETE", `/v1/skills/${id}`, { principalId: author });
+  assert.equal(archived.status, 200, archived.text);
+  assert.deepEqual([await usable("mine-236", mine), (await offered(mine)).includes(id)], [undefined, false]);
+  assert.equal((await built.skills.get(id))!.status, "archived");
+  const restore = (person: string) => browser(person, "POST", `/v1/skills/${id}/restore`, { principalId: person });
+  assert.notEqual((await restore(member!)).status, 200);
+  assert.equal(await usable("mine-236", mine), undefined);
+  assert.equal((await restore(author!)).status, 200);
+  assert.deepEqual([await usable("mine-236", mine), (await offered(mine)).includes(id)], [id, true]);
+
+  assert.equal((await browser(author!, "DELETE", `/v1/skills/${id}`, { principalId: author })).status, 200);
+  const again = { principalId: author, name: "mine-236", description: "new", body: "new" };
+  const replaced = await browser(author!, "POST", "/v1/skills", again);
+  assert.equal(replaced.status, 201, replaced.text);
+  assert.notEqual(replaced.json.skill.id, id);
+  assert.equal(await usable("mine-236", mine), replaced.json.skill.id);
+
+  const shared = await skill(author!, channel, "room-236");
+  const removed = await browser(ADMIN, "DELETE", `/v1/admin/skills/${shared}?scope=${channel}`, {});
+  assert.equal(removed.status, 200, removed.text);
+  const edited = await agent(member!, "PUT", `/v1/skills/${shared}`, { description: "back" }, { scope: channel });
+  assert.notEqual(edited.status, 200, edited.text);
+  const kept = (await built.skills.get(shared))!;
+  assert.deepEqual([kept.status, kept.manifest.description], ["archived", "room-236"]);
+  assert.equal(await usable("room-236", channel), undefined);
+});
+
+test("PRM-302: who may add or remove a share follows whose item it is: a person, the organization, a team or a persona", async () => {
+  const [owner, teammate, writer, reader, stranger, friend] = ["o302", "t302", "w302", "r302", "s302", "f302"];
+  await people(ADMIN, owner!, teammate!, writer!, reader!, stranger!, friend!);
+  const persona = (await built.app.personas!.create(owner!, { name: "Ada 302" })) as { value: { id: string } };
+  await built.app.personas!.setAccess(owner!, persona.value.id, [
+    { scopeId: personalScope(owner!), role: "owner" },
+    { scopeId: personalScope(writer!), role: "write" },
+    { scopeId: personalScope(reader!), role: "read" },
+  ]);
+  const cases = [
+    { home: personalScope(owner!), adds: owner!, refused: [ADMIN, stranger!], removes: owner! },
+    { home: ORG, adds: ADMIN, refused: [owner!, stranger!], removes: ADMIN },
+    { home: await team("alpha302", owner!, teammate!), adds: teammate!, refused: [stranger!], removes: ADMIN },
+    { home: scopeId("persona", persona.value.id), adds: writer!, refused: [reader!], removes: ADMIN },
+  ];
+  const guest = personalScope(friend!);
+  for (const [row, { home, adds, refused, removes }] of cases.entries()) {
+    const app = await deployed("maker302", `kept-302-${row}`, home);
+    const grants = async () =>
+      (await built.acl.grantsFor(testTenant, home, encodeRef(deployRef(app.id)))).map((grant) => [
+        grant.granteeScopeId,
+        grant.permission,
+      ]);
+    for (const person of refused) {
+      const answer = await shareApp(person, app.id, { scope: guest, access: "view" });
+      assert.equal(answer.status, 403, `${person} adds to ${home}: ${answer.text}`);
+    }
+    assert.deepEqual(await grants(), []);
+    await share(adds, app.id, guest, "view");
+    for (const person of refused)
+      for (const access of ["none", "manage"]) {
+        const answer = await shareApp(person, app.id, { scope: guest, access });
+        assert.equal(answer.status, 403, `${person} sets ${access} on ${home}: ${answer.text}`);
+      }
+    const change = { ownerScopeId: home, ref: encodeRef(deployRef(app.id)), granteeScopeId: guest };
+    for (const [path, extra] of [
+      ["/v1/grants", { granteeScopeId: personalScope(stranger!), permission: "read", grantedBy: adds }],
+      ["/v1/grants/revoke", { revokedBy: adds }],
+    ] as const) {
+      const raw = JSON.stringify({ ...change, ...extra });
+      const { target, headers } = sign(null, "POST", path, raw);
+      assert.equal((await send("POST", target, headers, raw)).status, 404);
+    }
+    assert.deepEqual(await grants(), [[guest, "read"]]);
+    await share(removes, app.id, guest, "none");
+    assert.deepEqual(await grants(), []);
+  }
 });

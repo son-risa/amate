@@ -107,11 +107,36 @@ else if (args[0] === "inspect") console.log("true");`,
   },
 );
 
+function flyMachine(t: TestContext, config: object) {
+  const host = machine(t, config);
+  const world = join(host.dir, "fly-world.json");
+  host.fake(
+    "fly",
+    `record(line.endsWith("=-") ? fs.readFileSync(0, "utf8") : "");
+const world = JSON.parse(fs.readFileSync(${JSON.stringify(world)}, "utf8"));
+if (args[0] === "auth") console.log("someone@example.test");
+else if (line.startsWith("apps create")) console.log(world.taken.includes(args[2]) ? "Name has already been taken" : "created");
+else if (line.startsWith("apps list")) console.log(JSON.stringify(world.listed.map((Name) => ({ Name }))));
+else if (line.startsWith("secrets list")) console.log((world.held[args[3]] ?? []).map((name) => name + " digest").join("\\n"));
+else if (line.startsWith("status")) console.log("{}");`,
+  );
+  const push = (state: { taken?: string[]; listed?: string[]; held?: Record<string, string[]> } = {}, env = {}) => {
+    writeFileSync(world, JSON.stringify({ taken: [], listed: [], held: {}, ...state }));
+    return host.qm(["secrets", "push"], env);
+  };
+  const stores = () =>
+    host
+      .calls()
+      .filter((call) => call.args[0] === "secrets" && call.args[1] === "set" && call.args.at(-1)!.endsWith("=-"))
+      .map((call) => ({ name: `${call.args[4]} ${call.args[5]!.slice(0, -2)}`, value: call.input }));
+  return { ...host, push, stores, stored: () => stores().map((store) => store.name) };
+}
+
 test(
   "PRM-1584: qm secrets push on Fly calls nothing for a short signing key, stores no secret for an app outside the organization, and refuses an unmarked app without storing CAPABILITY_SECRET",
   { timeout: 200_000 },
   async (t) => {
-    const host = machine(
+    const host = flyMachine(
       t,
       flyConfig({
         flyOrg: "operator-org",
@@ -119,26 +144,7 @@ test(
         plugins: [{ name: "signer", image: "ghcr.io/acme/signer:1" }],
       }),
     );
-    const world = join(host.dir, "fly-world.json");
-    host.fake(
-      "fly",
-      `record(line.endsWith("=-") ? fs.readFileSync(0, "utf8") : "");
-const world = JSON.parse(fs.readFileSync(${JSON.stringify(world)}, "utf8"));
-if (args[0] === "auth") console.log("someone@example.test");
-else if (line.startsWith("apps create")) console.log(world.taken.includes(args[2]) ? "Name has already been taken" : "created");
-else if (line.startsWith("apps list")) console.log(JSON.stringify(world.listed.map((Name) => ({ Name }))));
-else if (line.startsWith("secrets list")) console.log(world.marked.includes(args[3]) ? world.marker + " digest" : "");
-else if (line.startsWith("status")) console.log("{}");`,
-    );
-    const push = (state: { taken?: string[]; listed?: string[]; marked?: string[]; marker?: string } = {}) => {
-      writeFileSync(world, JSON.stringify({ taken: [], listed: [], marked: [], marker: "", ...state }));
-      return host.qm(["secrets", "push"]);
-    };
-    const stored = () =>
-      host
-        .calls()
-        .filter((call) => call.args[0] === "secrets" && call.args[1] === "set" && call.args.at(-1)!.endsWith("=-"))
-        .map((call) => `${call.args[4]} ${call.args[5]!.slice(0, -2)}`);
+    const { push, stored } = host;
 
     for (const key of ["CORE_SIGNING_SECRET", "SKILL_SIGNING_SECRET"]) {
       writeDotEnv(host.dir, { [key]: "short" });
@@ -156,7 +162,7 @@ else if (line.startsWith("status")) console.log("{}");`,
     const marker = mark!.args.at(-1)!.slice(0, -2);
 
     const apps = ["acme-core", "acme-signer"];
-    const foreign = { taken: ["acme-signer"], marked: ["acme-signer"], marker };
+    const foreign = { taken: ["acme-signer"], held: { "acme-signer": [marker] } };
     const outside = await push(foreign);
     assert.deepEqual(stored(), [], "secrets were stored beside an app outside the organization");
     assert.notEqual(outside.code, 0, outside.output);
@@ -165,13 +171,80 @@ else if (line.startsWith("status")) console.log("{}");`,
     assert.equal(inside.code, 0, inside.output);
     assert.ok(stored().includes("acme-core CAPABILITY_SECRET"), inside.output);
 
-    const taken = { taken: ["acme-core"], listed: apps, marker };
+    const taken = { taken: ["acme-core"], listed: apps };
     const unmarked = await push(taken);
     assert.ok(!stored().includes("acme-core CAPABILITY_SECRET"), "an unmarked app was handed CAPABILITY_SECRET");
     assert.notEqual(unmarked.code, 0, unmarked.output);
     assert.match(unmarked.output, /acme-core already exists but is not marked as owned by this deployment/);
-    const marked = await push({ ...taken, marked: ["acme-core"] });
+    const marked = await push({ ...taken, held: { "acme-core": [marker] } });
     assert.equal(marked.code, 0, marked.output);
     assert.ok(stored().includes("acme-core CAPABILITY_SECRET"), marked.output);
+  },
+);
+
+test(
+  "PRM-1583: qm secrets push on Fly names each secret for whoever uses it, gives the signing secret only to a plugin that uses core, takes back what is no longer used, and prefers the deployment's file to the environment",
+  { timeout: 200_000 },
+  async (t) => {
+    const signing = "made-up-signing-word-from-the-environment";
+    const { dir, push, stores, stored, calls } = flyMachine(
+      t,
+      flyConfig({
+        plugins: [
+          { name: "helper", image: "ghcr.io/acme/helper:1" },
+          { name: "signer", image: "ghcr.io/acme/signer:1", coreAccess: false },
+        ],
+        env: {},
+        sandbox: { app: "acme-sb", secretEnv: ["ANTHROPIC_API_KEY", "COMPANY_TOKEN"] },
+        secretEnv: { core: { SCREEN_TOKEN: "SHARED_TOKEN" } },
+      }),
+    );
+    const inFile = { ANTHROPIC_API_KEY: "model-word", COMPANY_TOKEN: "company-word", SHARED_TOKEN: "shared-word" };
+    writeDotEnv(dir, { ...inFile, CORE_SIGNING_SECRET: "" });
+    const held = {
+      "acme-core": ["FLY_DEPLOY_API_TOKEN"],
+      "acme-signer": ["CORE_API_URL", "CORE_SIGNING_SECRET"],
+    };
+    const pushed = await push({ held }, { ANTHROPIC_API_KEY: "ignored-word", CORE_SIGNING_SECRET: signing });
+    assert.equal(pushed.code, 0, pushed.output);
+
+    const placesOf = (value: string) =>
+      stores()
+        .filter((store) => store.value === value)
+        .map((store) => store.name)
+        .sort();
+    assert.deepEqual(placesOf("model-word"), [
+      "acme-core ANTHROPIC_API_KEY",
+      "acme-core FLY_RESIDENT_ENV_ANTHROPIC_API_KEY",
+    ]);
+    assert.deepEqual(placesOf("company-word"), ["acme-core FLY_RESIDENT_ENV_COMPANY_TOKEN"]);
+    assert.deepEqual(placesOf("shared-word"), ["acme-core SCREEN_TOKEN"]);
+    assert.deepEqual(placesOf("ignored-word"), []);
+    assert.deepEqual(placesOf(signing), ["acme-core CORE_SIGNING_SECRET", "acme-helper CORE_SIGNING_SECRET"]);
+    assert.ok(!stored().some((name) => name.startsWith("acme-signer ")), stored().join("\n"));
+    const removed = calls()
+      .filter((call) => call.args[0] === "secrets" && call.args[1] === "unset")
+      .map((call) => call.args.slice(4).join(" "))
+      .sort();
+    assert.deepEqual(removed, ["acme-core FLY_DEPLOY_API_TOKEN", "acme-signer CORE_API_URL CORE_SIGNING_SECRET"]);
+  },
+);
+
+test(
+  "PRM-1586: qm secrets push on Fly names a required secret that has no value anywhere, and then creates no app and stores no secret",
+  { timeout: 200_000 },
+  async (t) => {
+    const { dir, push, stored, calls } = flyMachine(t, flyConfig());
+    writeDotEnv(dir, { SKILL_SIGNING_SECRET: "", FLY_SANDBOX_API_TOKEN: "made-up-word" });
+    const refused = await push({}, { SKILL_SIGNING_SECRET: "" });
+    assert.notEqual(refused.code, 0, refused.output);
+    assert.match(refused.output, /SKILL_SIGNING_SECRET is blank or absent/);
+    assert.deepEqual(
+      calls().filter((call) => ["create", "set"].includes(call.args[1]!)),
+      [],
+    );
+    const complete = await push({}, { SKILL_SIGNING_SECRET: "made-up-skill-word".repeat(3) });
+    assert.equal(complete.code, 0, complete.output);
+    assert.ok(stored().includes("acme-core SKILL_SIGNING_SECRET"), complete.output);
   },
 );

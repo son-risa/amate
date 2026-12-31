@@ -20489,7 +20489,7 @@
     "file": "test/broker-and-ingress-entrances.test.ts",
     "name": "PRM-135: the copy of a sent conversation is visible only to the person who entered, is not made twice, and the mail is sent only once to the original thread",
     "runner": "core:broker-and-ingress-entrances",
-    "promises": ["PRM-135"]
+    "promises": ["PRM-57", "PRM-135"]
   },
   "TST-5003": {
     "file": "test/broker-and-ingress-entrances.test.ts",
@@ -21589,5 +21589,71 @@
     "name": "PRM-2156: a release notice without a sandbox provider's secret is refused the same for a computer that exists and one that does not",
     "runner": "core:harness-session-entrances",
     "promises": ["PRM-2156"]
+  },
+  "TST-5184": {
+    "file": "test/broker-and-ingress-entrances.test.ts",
+    "name": "PRM-55: a held draft goes out as it stands when the send names none",
+    "runner": "core:broker-and-ingress-entrances",
+    "promises": ["PRM-55"]
+  },
+  "TST-5185": {
+    "file": "test/broker-and-ingress-entrances.test.ts",
+    "name": "PRM-141: an empty draft or a wrong recipient sends nothing, not even the held draft, and a send never moves to another mailbox",
+    "runner": "core:broker-and-ingress-entrances",
+    "promises": ["PRM-141"]
+  },
+  "TST-5186": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-236: an archived skill reaches no one's AI, its author can restore it, a new skill can take its name, and a member's edit does not bring back what an admin archived",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-236"]
+  },
+  "TST-5187": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-302: who may add or remove a share follows whose item it is: a person, the organization, a team or a persona",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-302"]
+  },
+  "TST-5188": {
+    "file": "test/app-access-entrances.test.ts",
+    "name": "PRM-521: an app's sharing is told to its owner and to those who manage it, not to a viewer or a call that names no one",
+    "runner": "core:app-access-entrances",
+    "promises": ["PRM-521"]
+  },
+  "TST-5189": {
+    "file": "test/start-settings-entrances.test.ts",
+    "name": "PRM-275: a start without the secrets it needs stops and names each of them once: production's own, a model key, Porter's and the shared Fly app's",
+    "runner": "core:start-settings-entrances-PRM-275",
+    "promises": ["PRM-275"]
+  },
+  "TST-5190": {
+    "file": "test/outside-source-and-secret-entrances.test.ts",
+    "name": "PRM-1355: only a member saves a watch on a private channel, its run names the post without copying it, and a member who left gets neither a new run nor the one prepared",
+    "runner": "core:outside-source-and-secret-entrances",
+    "promises": ["PRM-1355"]
+  },
+  "TST-5191": {
+    "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
+    "name": "PRM-1388: the web UI's own files come from the live release, and a missing file or a path that climbs out is refused",
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promises": ["PRM-1388"]
+  },
+  "TST-5192": {
+    "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
+    "name": "PRM-1686: what a browser asks AMATE to forget reaches core whole, with or without a length",
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promises": ["PRM-1686"]
+  },
+  "TST-5193": {
+    "file": "cli/test/database-url-and-secrets-push-entrances.test.ts",
+    "name": "PRM-1583: qm secrets push on Fly names each secret for whoever uses it, gives the signing secret only to a plugin that uses core, takes back what is no longer used, and prefers the deployment's file to the environment",
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promises": ["PRM-1583"]
+  },
+  "TST-5194": {
+    "file": "cli/test/database-url-and-secrets-push-entrances.test.ts",
+    "name": "PRM-1586: qm secrets push on Fly names a required secret that has no value anywhere, and then creates no app and stores no secret",
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promises": ["PRM-1586"]
   }
 }
