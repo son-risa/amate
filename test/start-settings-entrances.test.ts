@@ -233,6 +233,31 @@ async function probes(server: Awaited<ReturnType<typeof start>>) {
   return ["seed-probe", "onboard-probe", "custom-probe", "zero-probe"].filter((name) => answer.text.includes(name));
 }
 
+test("PRM-275: a start without the secrets it needs stops and names each of them once: production's own, a model key, Porter's and the shared Fly app's", async () => {
+  const none = Object.fromEntries(Object.keys(SECRETS).map((name) => [name, ""]));
+  const production = ["CAPABILITY_SECRET", "CONNECTOR_SECRET_KEY", "CORE_SIGNING_SECRET", "DATABASE_URL"];
+  const cases: [Record<string, string>, string[]][] = [
+    [
+      { ...none, NODE_ENV: "production", DATABASE_URL: "" },
+      [...production, "PORTAL_IDENTITY_SECRET", "SKILL_SIGNING_SECRET"],
+    ],
+    [{ MODEL_PROVIDER: "openai" }, ["OPENAI_API_KEY"]],
+    [
+      { DEPLOY_PROVIDER: "porter", PORTER_DEPLOY_PROJECT_ID: "1", PORTER_DEPLOY_CLUSTER_ID: "1" },
+      ["PORTER_DEPLOY_API_TOKEN"],
+    ],
+    [
+      { DEPLOY_PROVIDER: "fly", FLY_DEPLOY_API_TOKEN: "made-up-word", FLY_DEPLOY_SHARED_APP_NAME: "acme-apps" },
+      ["FLY_DEPLOY_WIREGUARD_PEERS"],
+    ],
+  ];
+  for (const [env, missing] of cases) {
+    const output = await refused(env, "required core secrets: ");
+    const named = output.split("Error: missing or insecure required core secrets: ")[1]!.split("\n")[0]!;
+    assert.deepEqual(named.match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g)!.sort(), missing, named);
+  }
+});
+
 test("PRM-1052: a blank ORG_ID starts the same organization as no ORG_ID", async (t) => {
   for (const blank of [undefined, "", " ", "\n", "\t"]) {
     const server = await serving(t, blank === undefined ? {} : { ORG_ID: blank });

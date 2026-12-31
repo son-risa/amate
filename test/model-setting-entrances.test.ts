@@ -164,6 +164,12 @@ test("an admin adds a model provider from the web screen, and a non-admin or the
   assert.deepEqual(asked, []);
   assert.deepEqual(await savedGateway("house"), ["https://models.example.com/v1"]);
   assert.equal(await built.customProviders.resolveKey("house"), "house-key");
+  const listed = await admin("GET", "/custom-providers");
+  answered(listed, 200);
+  assert.ok(listed.text.includes("house") && !listed.text.includes("house-key"), listed.text);
+  const hidden = await mallory("GET", "/custom-providers");
+  answered(hidden, 403, "forbidden");
+  assert.ok(!hidden.text.includes("house"), hidden.text);
 });
 
 test("an admin removes an added model provider and its key from the web screen, and a non-admin does not", async () => {

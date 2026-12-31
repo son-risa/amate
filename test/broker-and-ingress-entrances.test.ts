@@ -64,14 +64,14 @@ const core = {
 };
 const server = createServer(built.app, { ...core, requireSignedPortalIdentity: true });
 let base = "";
+const PEOPLE = ["alice", "mallory", "gina", "sam", "bob", "dora", "erin"];
 
 before(async () => {
   await seedMembers(
     built.app,
-    ["alice", "mallory", "gina", "sam", "bob"].map((id) => testMember(id)),
+    PEOPLE.map((id) => testMember(id)),
   );
-  for (const person of ["alice", "mallory", "gina", "sam", "bob"])
-    await built.featureFlags.setEnabled("inbox_loops", personalScope(person), true, "test");
+  for (const person of PEOPLE) await built.featureFlags.setEnabled("inbox_loops", personalScope(person), true, "test");
   base = await listen(server);
 });
 
@@ -201,6 +201,63 @@ test("PRM-135: the copy of a sent conversation is visible only to the person who
   const message = JSON.parse(gmailCalls("messages/send")[0]!.body);
   assert.equal(message.threadId, "thread-1");
   assert.match(Buffer.from(message.raw, "base64url").toString(), /In-Reply-To: <original@example\.com>/);
+});
+
+async function sentChat(person: string, threadId: string) {
+  const sent = { threadId, subject: "Plan", from: person, to: "bob@example.com", text: "Original" };
+  const made = await call(person, "POST", "/v1/loops/inbox/sent-chat", sent);
+  assert.equal(made.status, 200, made.text);
+  const { id, loopId } = made.json.item;
+  const act = (kind: string, args: Json) =>
+    call(person, "POST", `/v1/loops/${loopId}/items/${id}/action`, { kind, args });
+  const hold = async (body: string) => {
+    const held = await act("edit", { proposal: { to: ["bob@example.com"], subject: "Plan", body } });
+    assert.equal(held.status, 200, held.text);
+  };
+  return { act, hold };
+}
+
+const mailsOf = (person: string) =>
+  gmailCalls("messages/send")
+    .filter((sent) => sent.account.startsWith(person))
+    .map(({ account, body }) => {
+      const mime = Buffer.from(JSON.parse(body).raw, "base64url").toString();
+      const [head, text] = mime.split("\r\n\r\n");
+      return { account, to: head!.match(/^To: (.*)\r$/m)![1], text: text!.trim() };
+    });
+
+test("PRM-55: a held draft goes out as it stands when the send names none", async () => {
+  await built.connectorTokens.setConnectorToken("gmail.googleapis.com", "dora", { accessToken: "dora" });
+  const chat = await sentChat("dora", "thread-55");
+  await chat.hold("The draft I approved");
+  const mailed = await chat.act("send", {});
+  assert.equal(mailed.status, 200, mailed.text);
+  assert.deepEqual(mailsOf("dora"), [{ account: "dora", to: "bob@example.com", text: "The draft I approved" }]);
+});
+
+test("PRM-141: an empty draft or a wrong recipient sends nothing, not even the held draft, and a send never moves to another mailbox", async () => {
+  const connect = (slot: "default" | "personal") =>
+    built.connectorTokens.setConnectorToken("gmail.googleapis.com", "erin", { accessToken: `erin-${slot}` }, slot);
+  await connect("personal");
+  const chat = await sentChat("erin", "thread-141");
+  const wrong = [
+    { body: "   " },
+    { body: "New", to: ["a@example.com\nBcc: b@example.com"] },
+    { body: "New", to: Array(101).fill("a@example.com") },
+  ];
+  const right = { body: "New", to: ["ada@example.com"] };
+  const unconnected = await chat.act("send", { proposal: right });
+  assert.notEqual(unconnected.status, 200, unconnected.text);
+  await connect("default");
+  for (const proposal of wrong) {
+    await chat.hold("The held draft");
+    const refused = await chat.act("send", { proposal });
+    assert.notEqual(refused.status, 200, refused.text);
+  }
+  assert.deepEqual(mailsOf("erin"), []);
+  const mailed = await chat.act("send", { proposal: right });
+  assert.equal(mailed.status, 200, mailed.text);
+  assert.deepEqual(mailsOf("erin"), [{ account: "erin-default", to: "ada@example.com", text: "New" }]);
 });
 
 test("PRM-1843: looking after loop inboxes asks about each switched-on one in its own organization, and on the first look and then daily removes what was finished over 30 days ago in every organization", async (t) => {

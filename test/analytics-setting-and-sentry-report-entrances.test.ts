@@ -7,10 +7,12 @@ import { after, test, type TestContext } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { freePort } from "../scripts/dev/lib/proc.ts";
 import { createLocalWebReleaseStore, deployBundledRelease } from "../src/web/releases.ts";
+import { CAPABILITY_TTL_MS, CONTROL_PLANE_AUD, mintCapabilityToken } from "../src/auth/capability-token.ts";
+import { personalScope } from "../src/types.ts";
 import { browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 import { close, listen } from "./support/http-server.ts";
 import { settle } from "./support/settle.ts";
-import { signToProgram, startProgram } from "./support/started-program.ts";
+import { SECRETS, signToProgram, startProgram } from "./support/started-program.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
 
 type Json = Record<string, any>;
@@ -37,6 +39,8 @@ async function start(t: TestContext, env: Record<string, string> = {}) {
 
   return {
     code,
+    base,
+    door: `http://127.0.0.1:${publicPort}`,
     data,
     output,
     me(person: string) {
@@ -223,4 +227,57 @@ test("PRM-1280: just after start the program sends no event for either database 
   const sent = releaseEvents(sentry.events);
   assert.equal(sent.length, 1);
   assert.ok(logged[2]!.includes(`[sentry=${sent[0]!.event_id}]`), logged[2]);
+});
+
+test("PRM-1388: the web UI's own files come from the live release, and a missing file or a path that climbs out is refused", async (t) => {
+  const program = await serving(t);
+  const bundle = mkdtempSync(join(HOME, "bundle-"));
+  mkdirSync(join(bundle, "assets"));
+  writeFileSync(join(bundle, "index.html"), "<html><head></head><body></body></html>");
+  writeFileSync(join(bundle, "assets", "app-Aa1.js"), "export const made = 'up';");
+  await deployBundledRelease(createLocalWebReleaseStore(join(program.data, "web-ui")), bundle);
+  const served = await program.page("alice@example.com", "/assets/app-Aa1.js");
+  assert.deepEqual([served.status, served.text], [200, "export const made = 'up';"]);
+  assert.equal((await program.page("alice@example.com", "/assets/missing.js")).status, 404);
+  const climbing = await program.page("alice@example.com", "/assets/..%5c..%5cpackage.json");
+  assert.deepEqual([climbing.status, JSON.parse(climbing.text).message], [400, "illegal path"]);
+});
+
+test("PRM-1686: what a browser asks AMATE to forget reaches core whole, with or without a length", async (t) => {
+  const web = "http://localhost:4000";
+  const program = await serving(t, { PUBLIC_WEB_URL: web });
+  const person = "alice@example.com";
+  const scope = personalScope(person);
+  const memory = { write: scope, read: [scope] };
+  const claims = { actorId: person, scopeId: scope, audienceScopeId: scope, aud: CONTROL_PLANE_AUD, memory };
+  const token = await mintCapabilityToken(
+    { ...claims, internalAudience: true, personAuthority: true, exp: Date.now() + CAPABILITY_TTL_MS },
+    SECRETS.CAPABILITY_SECRET,
+  );
+  const kept = await fetch(`${program.base}/v1/memory/facts`, {
+    method: "POST",
+    headers: { "x-agent-capability": token, "content-type": "application/json" },
+    body: JSON.stringify({ facts: ["Likes green tea", "Has a red car", "Plays the piano"] }),
+  });
+  assert.equal(kept.status, 200, await kept.clone().text());
+  const headers = { cookie: browserSessionCookie(person), "content-type": "application/json", origin: web };
+  const remembered = async () => {
+    const answer = await program.page(person, `/api/memory?principalId=${encodeURIComponent(person)}`);
+    assert.equal(answer.status, 200, answer.text);
+    return (JSON.parse(answer.text) as Json).facts as { id: string; text: string }[];
+  };
+  for (const chunked of [false, true]) {
+    const [first, ...rest] = await remembered();
+    const body = JSON.stringify({ principalId: person, ids: [first!.id] });
+    const pieces = new ReadableStream({
+      start(stream) {
+        for (const piece of [body.slice(0, 5), body.slice(5)]) stream.enqueue(new TextEncoder().encode(piece));
+        stream.close();
+      },
+    });
+    const init = { method: "DELETE", headers, body: chunked ? pieces : body, duplex: "half" };
+    const forgotten = await fetch(`${program.door}/api/memory`, init as RequestInit);
+    assert.equal(forgotten.status, 200, await forgotten.text());
+    assert.deepEqual(await remembered(), rest);
+  }
 });
