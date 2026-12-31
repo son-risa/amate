@@ -10771,6 +10771,21 @@
     "select": null
   },
   {
+    "name": "core:start-settings-entrances-PRM-275",
+    "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/start-settings-entrances.test.ts"],
+    "timeout_s": 300,
+    "requires": ["postgres"],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test",
+      "NODE_OPTIONS": "--test-reporter=tap --test-name-pattern=PRM-275[^0-9]"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR", "QM_TEST_TEMPLATE_DATABASE"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null
+  },
+  {
     "name": "core:swarm-and-owner-entrances",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/swarm-and-owner-entrances.test.ts"],
     "timeout_s": 300,

@@ -5243,7 +5243,7 @@
     "own": true
   },
   "test/app-access-entrances.test.ts": {
-    "requirements": ["REQ-120", "REQ-121", "REQ-122", "REQ-127", "REQ-182"],
+    "requirements": ["REQ-95", "REQ-120", "REQ-121", "REQ-122", "REQ-127", "REQ-128", "REQ-182", "REQ-257"],
     "kind": "A",
     "own": true
   },
@@ -5328,12 +5328,12 @@
     "own": true
   },
   "test/analytics-setting-and-sentry-report-entrances.test.ts": {
-    "requirements": ["REQ-57", "REQ-154", "REQ-155", "REQ-195"],
+    "requirements": ["REQ-57", "REQ-154", "REQ-155", "REQ-157", "REQ-195", "REQ-274"],
     "kind": "A",
     "own": true
   },
   "test/broker-and-ingress-entrances.test.ts": {
-    "requirements": ["REQ-45", "REQ-82", "REQ-250"],
+    "requirements": ["REQ-5", "REQ-45", "REQ-82", "REQ-250"],
     "kind": "A",
     "own": true
   },

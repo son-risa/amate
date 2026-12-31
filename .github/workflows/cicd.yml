@@ -590,7 +590,7 @@ jobs:
         continue-on-error: true
         run: node .generated/req-tools/links.ts --config deploy/layers/amate/six-lists/links/links.json --root . >> "$GITHUB_STEP_SUMMARY"
       - name: Fail when a new test file is left out of the index of upstream tests, or a promise gains no entrance test and no reason
-        run: node .generated/req-tools/ledger.ts --ledger .vicara/ledger --max unsorted=0,a_without_requirement=0,promise_without_entry=16,a_test_unproven=0,upstream_changed=0
+        run: node .generated/req-tools/ledger.ts --ledger .vicara/ledger --max unsorted=0,a_without_requirement=0,promise_without_entry=4,a_test_unproven=0,upstream_changed=0
       - name: Count the tests left without a promise or a reason, and fail when those added here pass their cap
         run: |
           links=deploy/layers/amate/six-lists/links
