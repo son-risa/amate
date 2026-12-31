@@ -3427,7 +3427,9 @@
     "kind": "B"
   },
   "test/model-setting-entrances.test.ts": {
-    "excluded": "Written in this repository; upstream has no such file"
+    "requirements": ["REQ-116", "REQ-118", "REQ-130"],
+    "kind": "A",
+    "own": true
   },
   "test/model-verification.test.ts": {
     "kind": "B"

@@ -18373,25 +18373,25 @@
     "file": "test/model-setting-entrances.test.ts",
     "name": "an admin saves the company's model key from the web screen, and a non-admin or a refused key does not change it",
     "runner": "core:model-setting-entrances",
-    "promises": ["PRM-2057"]
+    "promises": ["PRM-2057", "PRM-213"]
   },
   "TST-4644": {
     "file": "test/model-setting-entrances.test.ts",
     "name": "an admin turns the deployment's model key off and back on from the web screen, and a non-admin does neither",
     "runner": "core:model-setting-entrances",
-    "promises": ["PRM-2058"]
+    "promises": ["PRM-2058", "PRM-213"]
   },
   "TST-4645": {
     "file": "test/model-setting-entrances.test.ts",
     "name": "an admin adds a model provider from the web screen, and a non-admin or the admin's agent cannot send it elsewhere",
     "runner": "core:model-setting-entrances",
-    "promises": ["PRM-2059"]
+    "promises": ["PRM-2059", "PRM-214"]
   },
   "TST-4646": {
     "file": "test/model-setting-entrances.test.ts",
     "name": "an admin removes an added model provider and its key from the web screen, and a non-admin does not",
     "runner": "core:model-setting-entrances",
-    "promises": ["PRM-2060"]
+    "promises": ["PRM-2060", "PRM-214"]
   },
   "TST-4647": {
     "file": "test/model-setting-entrances.test.ts",
