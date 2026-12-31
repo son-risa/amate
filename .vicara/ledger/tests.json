@@ -21604,7 +21604,7 @@
   },
   "TST-5186": {
     "file": "test/app-access-entrances.test.ts",
-    "name": "PRM-236: an archived skill reaches no one's AI, comes back by restoring or by its name, and a member cannot bring back what an admin archived",
+    "name": "PRM-236: an archived skill reaches no one's AI, its author can restore it, a new skill can take its name, and a member's edit does not bring back what an admin archived",
     "runner": "core:app-access-entrances",
     "promises": ["PRM-236"]
   },

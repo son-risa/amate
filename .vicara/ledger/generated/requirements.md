@@ -4450,7 +4450,7 @@
       - 検査 TST-960 `test/skills-http.test.ts` `an archived skill can be restored by its manager`
       - 検査 TST-961 `test/skills-http.test.ts` `an archived skill name can be reused for a replacement`
       - 検査 TST-962 `test/member-edit-authz.test.ts` `skills: a member CANNOT resurrect an admin-archived shared skill via an inline edit`
-      - 検査 TST-5186 `test/app-access-entrances.test.ts` `PRM-236: an archived skill reaches no one's AI, comes back by restoring or by its name, and a member cannot bring back what an admin archived`
+      - 検査 TST-5186 `test/app-access-entrances.test.ts` `PRM-236: an archived skill reaches no one's AI, its author can restore it, a new skill can take its name, and a member's edit does not bring back what an admin archived`
 - 掛かる業務の節: REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）
   - **REQ-129 スキルのファイルは、作業場の中のそのスキルの置き場所にだけ書き出され、ほかのスキルのファイルも、スキルの本文も書き換えない**（上流）
     - PRM-238 スキルのファイルを作業場に書き出すとき、置き場所の名前は確かめてから使い、置き場所の外を指す道のファイル（../ で始まるものなど）は書き出さず、ファイルの中に SKILL.md（スキルの本文のファイル）があっても、確かめた本文を書き換えず、パックの共有のファイルは、そのパックの置き場所の下にだけ置く（上流）—— 変異 1 本、升 GRD-1

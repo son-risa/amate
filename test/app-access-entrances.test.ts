@@ -527,7 +527,7 @@ test("PRM-521: an app's sharing is told to its owner and to those who manage it,
   assert.deepEqual([nameless.status, nameless.json.grantees], [401, undefined], nameless.text);
 });
 
-test("PRM-236: an archived skill reaches no one's AI, comes back by restoring or by its name, and a member cannot bring back what an admin archived", async () => {
+test("PRM-236: an archived skill reaches no one's AI, its author can restore it, a new skill can take its name, and a member's edit does not bring back what an admin archived", async () => {
   const [author, member] = ["a236", "m236"];
   await people(ADMIN, author!, member!);
   await rooms({ C236: [author!, member!] });
