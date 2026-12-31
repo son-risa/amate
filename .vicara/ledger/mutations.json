@@ -64027,6 +64027,18 @@
     "by": "hand, 2026-12-31"
   },
   {
+    "id": "entrance-gmail-invalid-draft-falls-back",
+    "file": "src/loops/sources/gmail.ts",
+    "find": "const draft = args.body !== undefined ? parseReplyDraft(args) : draftOf(item);",
+    "replace": "const draft = (args.body !== undefined ? parseReplyDraft(args) : undefined) ?? draftOf(item);",
+    "aim": "a draft given directly in the send that cannot be read is replaced by the held draft",
+    "why": "a mail the person did not ask for would go out",
+    "expect_red": ["TST-5185"],
+    "runner": "core:broker-and-ingress-entrances",
+    "promise": "PRM-141",
+    "by": "hand, 2026-12-31"
+  },
+  {
     "id": "entrance-front-delete-body-lost",
     "file": "plugins/portal/src/index.ts",
     "find": "  if (core?.serves(method, pathname)) return core.handle(withoutInternalHeaders(req), res);\n",

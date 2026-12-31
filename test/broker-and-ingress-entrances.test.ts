@@ -249,11 +249,12 @@ test("PRM-141: an empty draft or a wrong recipient sends nothing, not even the h
   const unconnected = await chat.act("send", { proposal: right });
   assert.notEqual(unconnected.status, 200, unconnected.text);
   await connect("default");
-  for (const proposal of wrong) {
-    await chat.hold("The held draft");
-    const refused = await chat.act("send", { proposal });
-    assert.notEqual(refused.status, 200, refused.text);
-  }
+  for (const draft of wrong)
+    for (const args of [{ proposal: draft }, draft]) {
+      await chat.hold("The held draft");
+      const refused = await chat.act("send", args);
+      assert.notEqual(refused.status, 200, refused.text);
+    }
   assert.deepEqual(mailsOf("erin"), []);
   const mailed = await chat.act("send", { proposal: right });
   assert.equal(mailed.status, 200, mailed.text);

@@ -62,8 +62,10 @@ async function serving(t: TestContext, env: Record<string, string> = {}) {
   return program;
 }
 
-async function publish(program: Program) {
+async function publish(program: Program, assets: Record<string, string> = {}) {
   const bundle = mkdtempSync(join(HOME, "bundle-"));
+  mkdirSync(join(bundle, "assets"));
+  for (const [name, text] of Object.entries(assets)) writeFileSync(join(bundle, "assets", name), text);
   writeFileSync(join(bundle, "index.html"), "<html><head><title>app</title></head><body></body></html>");
   await deployBundledRelease(createLocalWebReleaseStore(join(program.data, "web-ui")), bundle);
 }
@@ -231,11 +233,7 @@ test("PRM-1280: just after start the program sends no event for either database 
 
 test("PRM-1388: the web UI's own files come from the live release, and a missing file or a path that climbs out is refused", async (t) => {
   const program = await serving(t);
-  const bundle = mkdtempSync(join(HOME, "bundle-"));
-  mkdirSync(join(bundle, "assets"));
-  writeFileSync(join(bundle, "index.html"), "<html><head></head><body></body></html>");
-  writeFileSync(join(bundle, "assets", "app-Aa1.js"), "export const made = 'up';");
-  await deployBundledRelease(createLocalWebReleaseStore(join(program.data, "web-ui")), bundle);
+  await publish(program, { "app-Aa1.js": "export const made = 'up';" });
   const served = await program.page("alice@example.com", "/assets/app-Aa1.js");
   assert.deepEqual([served.status, served.text], [200, "export const made = 'up';"]);
   assert.equal((await program.page("alice@example.com", "/assets/missing.js")).status, 404);

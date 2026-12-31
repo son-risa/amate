@@ -1713,7 +1713,7 @@
 - **REQ-45 受信箱（届いた仕事を AI が片付ける）**（上流）
   - 区分: `src/loops`、`src/suggestions`
   - 面: `route:GET /v1/loops/:id/items`、`route:GET /v1/loops/:id/items/:itemId`、`route:PATCH /v1/loops/:id`、`route:POST /v1/loops/:id/fire`、`route:POST /v1/loops/:id/outputs/:outputId/decide`、`loop-source:slack`、`route:GET /v1/inbox`、`route:GET /v1/loops/:id/items/:itemId/image`、`trigger:Loop`、`web-ui-pane:inboxView`、`web-ui-view:inbox`、`web-ui-view:loops`
-  - PRM-141 受信箱は、空の下書きを送らず、決めたメールの口と正しい宛先でしか送らず、送れないときに別の下書きや口へ替えない（上流）—— 変異 2 本、升 GRD-1
+  - PRM-141 受信箱は、空の下書きを送らず、決めたメールの口と正しい宛先でしか送らず、送れないときに別の下書きや口へ替えない（上流）—— 変異 3 本、升 GRD-1
     - 検査 TST-562 `test/loop-source-send.test.ts` `an empty draft never leaves the house`
     - 検査 TST-563 `test/loop-source-send.test.ts` `Gmail sends only through the explicitly bound account`
     - 検査 TST-564 `test/loop-source-send.test.ts` `Gmail drafts preserve recipient lists and reject invalid recipients without falling back`
