@@ -1752,7 +1752,7 @@
   - PRM-2032 Gmail の知らせを受ける設定のある配備では、決めた受け手と service account の、Google の鍵で署名した知らせは、名指した住所を見張る Gmail の取り込み元に届けを 1 件入れる。別の鍵の署名、別の受け手あて、別の service account の物は 401 になり何も入らず、別の受信箱の知らせは 202 になるが、その取り込み元には何も入らない（AMATE）—— 変異 5 本
     - 検査 TST-4611 `test/outside-entrances.test.ts`
     - 検査 TST-4616 `test/outside-entrances.test.ts` `a Gmail notice is taken in only when Google signed it for this address and this service account`
-  - PRM-2157 取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先（To）を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。渡さなかった CC は下書きのまま。読めない宛先と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない（AMATE）—— 変異 4 本
+  - PRM-2157 取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先（To）を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。渡さなかった CC は下書きのまま。メールアドレスの無い宛先や CC と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない（AMATE）—— 変異 5 本
     - 検査 TST-4915 `test/inbox-loop-entrances.test.ts`
     - 検査 TST-5196 `test/inbox-loop-entrances.test.ts` `PRM-2157: a send that names only recipients takes the held mail to them, and on a Slack item is refused with nothing posted`
   - **REQ-40 受信箱の同期は、前回のあとに新着が無ければ AI を起こさない**（AMATE）

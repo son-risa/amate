@@ -2293,9 +2293,13 @@
       "held": ["send-new-recipients-ignored", "send-drops-the-held-cc"]
     },
     {
-      "en": "a To that cannot be read, or any To or Cc on a Slack item, is refused with 400 and nothing goes out",
-      "ja": "読めない宛先と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない",
-      "held": ["send-unreadable-recipients-fall-back", "slack-send-ignores-recipients"]
+      "en": "a To or Cc without an email address, or any To or Cc on a Slack item, is refused with 400 and nothing goes out",
+      "ja": "メールアドレスの無い宛先や CC と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない",
+      "held": [
+        "send-unreadable-recipients-fall-back",
+        "send-recipient-without-address-dropped",
+        "slack-send-ignores-recipients"
+      ]
     }
   ]
 }

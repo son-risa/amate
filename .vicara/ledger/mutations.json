@@ -64183,6 +64183,18 @@
     "by": "hand, 2027-01-01"
   },
   {
+    "id": "send-recipient-without-address-dropped",
+    "file": "src/loops/sources/gmail.ts",
+    "find": "  return read.length > 0 && read.every(({ address }) => address);\n",
+    "replace": "  return read.length >= 0;\n",
+    "aim": "a Gmail recipient without an email address is dropped and the mail goes out",
+    "why": "the mail reaches only the people in copy and the sender is told it was sent",
+    "expect_red": ["TST-5196"],
+    "runner": "core:inbox-loop-entrances",
+    "promise": "PRM-2157",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "send-unreadable-recipients-fall-back",
     "file": "src/loops/sources/adapter.ts",
     "find": "  return held && parseReplyDraft({ ...held, ...args });\n",

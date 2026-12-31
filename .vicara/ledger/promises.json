@@ -517,8 +517,8 @@
   },
   "PRM-56": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: the check for a missing recipient is the same as upstream's; this fork's changes in the file named here are in how the account and the held draft are picked before it",
-      "ja": "上流の動きのまま。宛先が無いことの確かめは上流の版と同じで、ここに挙げた file での AMATE の差は、その前にアカウントと下書きを選ぶ所にある",
+      "en": "Upstream behavior unchanged: the check for a missing recipient is the same as upstream's; this fork's changes in the file named here are in what runs before it: how the account and the held draft are picked, and the refusal of a given recipient without an email address",
+      "ja": "上流の動きのまま。宛先が無いことの確かめは上流の版と同じで、ここに挙げた file での AMATE の差は、その前に動く所にある。アカウントと下書きを選ぶ所と、メールアドレスの無い宛先を断る所",
       "upstream": { "files": ["src/loops/sources/gmail.ts"] }
     },
     "name": "A Gmail item with no recipient is not sent",
@@ -17847,8 +17847,8 @@
     "settings": []
   },
   "PRM-2157": {
-    "name": "Sending a held Gmail or Outlook item with a To in the request and no text takes the held draft's text to that To and not to the draft's own, and a Cc the request does not give stays as held; a To that cannot be read, or any To or Cc on a Slack item, is refused with 400 and nothing goes out",
-    "ja": "取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先（To）を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。渡さなかった CC は下書きのまま。読めない宛先と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない",
+    "name": "Sending a held Gmail or Outlook item with a To in the request and no text takes the held draft's text to that To and not to the draft's own, and a Cc the request does not give stays as held; a To or Cc without an email address, or any To or Cc on a Slack item, is refused with 400 and nothing goes out",
+    "ja": "取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先（To）を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。渡さなかった CC は下書きのまま。メールアドレスの無い宛先や CC と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない",
     "requirement": "REQ-45",
     "origin": "amate",
     "state": "current",
