@@ -15,6 +15,17 @@
   "_entrances": [
     {
       "call": "\\b(?:fetch|httpRequest)\\(",
+      "with": [
+        "x-agent-capability",
+        "\\bsigned\\w*Headers\\(",
+        "[cC]ookie",
+        "\\bsign\\(",
+        "\\b(?:asUser|browser)\\(",
+        "URLSearchParams\\(\\{ token"
+      ]
+    },
+    {
+      "call": "(?:^|[^.\\w])(?:httpGet|rawRequest|send|post|request)\\(",
       "with": ["x-agent-capability", "\\bsigned\\w*Headers\\(", "[cC]ookie", "\\bsign\\("]
     }
   ],
@@ -593,7 +604,11 @@
     "kind": "B"
   },
   "plugins/portal/test/desktop-login.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "GET requires explicit confirmation and cannot mint a code",
+      "non-navigation, framed, cross-origin, and missing or mismatched confirm tokens are refused"
+    ]
   },
   "plugins/portal/test/embedded-sign-in.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -608,7 +623,13 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/portal/test/invite-routes.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "redemption signs the core request and issues a session for the verified teammate",
+      "invalid, revoked, and unavailable invitations fail without creating sessions",
+      "cross-origin and missing-origin redemption never reaches core",
+      "missing and oversized tokens never reach core"
+    ]
   },
   "plugins/portal/test/ios-link.test.ts": {
     "requirements": ["REQ-157"],
@@ -2508,10 +2529,16 @@
     "kind": "B"
   },
   "test/deploy-app-only.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["app-only gateway checks exact current personal read grants without inherited or management authority"]
   },
   "test/deploy-app-shell.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "app shell: forged and expired sessions cannot activate the shell",
+      "app shell: manage grants are checked on every navigation and version request",
+      "app shell: a member of the creation channel cannot manage or open the app or its assets without a read grant"
+    ]
   },
   "test/deploy-app-size.test.ts": {
     "kind": "B"
@@ -2600,10 +2627,15 @@
     "kind": "B"
   },
   "test/deploy-subdomain-reach.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["subdomain ingress: a capability link grants nothing — reach is the ACL alone"]
   },
   "test/deploy-subdomain-signin.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "subdomain ingress: portal sign-in admits the owner, denies strangers, bounces the signed-out",
+      "org-wide app access admits only signed-in org members"
+    ]
   },
   "test/deploy-subdomain-websocket.test.ts": {
     "requirements": ["REQ-120", "REQ-123"],
@@ -3817,7 +3849,11 @@
     "kind": "A"
   },
   "test/reach-files.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "attaches a stored Files ID the sender can view",
+      "refuses a stored Files ID the sender cannot view, without revealing it"
+    ]
   },
   "test/reach-thread.test.ts": {
     "requirements": ["REQ-49"],
@@ -3966,7 +4002,11 @@
     "kind": "B"
   },
   "test/run-signal-route.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "web: the submitting user can signal their run; others (and token-less strangers) cannot",
+      "web: shared-chat roster revisions revoke pending run status, signals, and events"
+    ]
   },
   "test/run-signal-store.test.ts": {
     "kind": "B"
@@ -5035,7 +5075,8 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/web-run-ownership.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["another user cannot see a run's queued text, or edit, withdraw or answer its runs"]
   },
   "test/web-shell.test.ts": {
     "kind": "B",
