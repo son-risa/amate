@@ -4254,7 +4254,11 @@
       "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
       "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
       "upstream": {
-        "files": ["src/decisions/providers.ts", "src/model/provider-endpoints.ts#modelGatewayHeaders"]
+        "files": [
+          "src/decisions/providers.ts",
+          "src/model/provider-endpoints.ts#modelGatewayHeaders",
+          "src/credentials/credential-injection.ts"
+        ]
       }
     },
     "name": "A decision rule whose provider has no base URL asks the model gateway at its /chat/completions with the gateway key gk in the header the gateway names (api-key) and a typesafe body carrying the questions and the state; a provider with its own base URL is asked at /decisions with the organization credential's header (Authorization: Bearer dec-key) for the decisions protocol and at /systemone for the systemone protocol; and a credential that is missing, disabled, or held for another host (evil.example for a provider at dec.example) is an error",

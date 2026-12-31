@@ -64121,5 +64121,41 @@
     "runner": "core:admin-private-read-entrances",
     "promise": "PRM-248",
     "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "entrance-keychain-one-person-all-grants",
+    "file": "src/api/routes/admin/keychain.ts",
+    "find": "      deps.keychain.listGrants({ ownerId: principalId }),",
+    "replace": "      deps.keychain.listGrants({}),",
+    "aim": "asking for bob's keys also answers the permissions on mallory's",
+    "why": "a page about one person would show who may use other people's keys",
+    "expect_red": ["TST-5195"],
+    "runner": "core:admin-private-read-entrances",
+    "promise": "PRM-248",
+    "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "entrance-keychain-summary-counts-all-grants",
+    "file": "src/api/routes/admin/keychain.ts",
+    "find": "          grant.mode === \"standing\" && grant.status === \"active\"",
+    "replace": "          grant.status === \"active\"",
+    "aim": "a permission for one use counts as a standing one",
+    "why": "the admin would be told that more keys stay open than do",
+    "expect_red": ["TST-5195"],
+    "runner": "core:admin-private-read-entrances",
+    "promise": "PRM-248",
+    "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "entrance-keychain-narrow-read-unrecorded",
+    "file": "src/api/routes/admin/keychain.ts",
+    "find": "  audit(ctx, { principalId: actor.id, action: \"keychain.read\", resource: \"keychain\", scopeLabel: scope });\n",
+    "replace": "  if (!ctx.url.search)\n    audit(ctx, { principalId: actor.id, action: \"keychain.read\", resource: \"keychain\", scopeLabel: scope });\n",
+    "aim": "reading one person's keys, or the summary, leaves no audit row",
+    "why": "an admin could look at one person's keys and nobody could tell",
+    "expect_red": ["TST-5195"],
+    "runner": "core:admin-private-read-entrances",
+    "promise": "PRM-248",
+    "by": "hand, 2026-12-31"
   }
 ]

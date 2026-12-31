@@ -4700,7 +4700,7 @@
       - 検査 TST-3180 `test/admin-agent-capability.test.ts`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-132 管理画面は、外部サービスの鍵の秘密の値を出さず、管理者が選んだ範囲の外の中身も出さない**（上流）
-    - PRM-248 管理画面で外部サービスの鍵を見る求めには、名前などの情報・使ってよいという許し・使いたいという頼みだけを返して秘密の値は返さず、まとめを見る求めには、持つ人の数と、続けて使ってよい許しの数だけを返し、1 人を選んだ求めにはその人のものだけを返し、管理者でない人の求めは断られ、見たことは監査の記録に残る（上流）—— 変異 6 本、升 GRD-1
+    - PRM-248 管理画面で外部サービスの鍵を見る求めには、名前などの情報・使ってよいという許し・使いたいという頼みだけを返して秘密の値は返さず、まとめを見る求めには、持つ人の数と、続けて使ってよい許しの数だけを返し、1 人を選んだ求めにはその人のものだけを返し、管理者でない人の求めは断られ、見たことは監査の記録に残る（上流）—— 変異 9 本、升 GRD-1
       - 検査 TST-1018 `test/admin-keychain.test.ts` `/v1/admin/keychain returns metadata, grants, and asks without secrets; non-admin denied; audited`
       - 検査 TST-1019 `test/admin-keychain.test.ts` `credentials-page summary avoids unrelated history and exposes counts only`
       - 検査 TST-1020 `test/admin-keychain.test.ts` `user keychain reads only the selected owner's metadata and grants`

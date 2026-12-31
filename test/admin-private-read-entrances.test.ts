@@ -272,6 +272,13 @@ test("PRM-248: an admin sees whose keys are kept, all of them, counted or one pe
     mode: "standing",
     purpose: "deploys",
   });
+  const once = await keychain.createGrant({
+    credentialId: mallorys.id,
+    ownerId: "mallory",
+    audienceScopeId: ROOM,
+    mode: "once",
+    purpose: "one release",
+  });
   const { ask } = await keychain.createAsk({
     credentialId: mallorys.id,
     requesterId: "bob",
@@ -282,12 +289,14 @@ test("PRM-248: an admin sees whose keys are kept, all of them, counted or one pe
   const all = await given("/keychain");
   assert.deepEqual(
     [ids(all.credentials), ids(all.grants), ids(all.asks)],
-    [[bobs.id, mallorys.id].sort(), [grant.id], [ask.id]],
+    [[bobs.id, mallorys.id].sort(), [grant.id, once.id].sort(), [ask.id]],
   );
-  assert.deepEqual(await readsOf("keychain.read"), [`admin-alice keychain ${orgScope()}`]);
   const ofBob = await given("/keychain?principal=bob");
   assert.deepEqual([ids(ofBob.credentials), ids(ofBob.grants), ofBob.asks], [[bobs.id], [grant.id], undefined]);
   assert.deepEqual(await given("/keychain?summary=1"), { users: 2, standing: 1 });
+  assert.deepEqual(await readsOf("keychain.read"), [`admin-alice keychain ${orgScope()}`]);
+  const reads = (await built.auditLog.events(testTenant)).filter((event) => event.action === "keychain.read");
+  assert.equal(reads.length, 3);
   assert.doesNotMatch(JSON.stringify([all, ofBob]), /-secret/);
   await closedTo("/keychain", "bobs-github");
   await closedTo("/keychain?principal=bob", "bobs-github");

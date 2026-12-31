@@ -220,6 +220,7 @@
     "src/core/side-chat-context.ts": "7d585bd1077f5b71aa9607b0e424e27d5753dcffb7747ca95fb605a5bf2875c3",
     "src/core/turn-options.ts": "147efc61988481df2cfc59f9f43bf4b205f6a908d03fac9575aef8379f94535f",
     "src/core/turn-outcome.ts": "37224068f392eb12752776d2783ed501a94ef5b0236b9751e260626114faefb1",
+    "src/credentials/credential-injection.ts": "6bb230078f287770ae314fcd0e816c70f61ef917dde00c2bd127611dab6dcf21",
     "src/credentials/resident-paths.ts": "6904a08b046bb596fa8e3cb6d4ffe5e1df70189b8d5bd5ad4ee6975c134d5a64",
     "src/cron/cron-store.ts": "cebf549d220ab9b7aac00d9702dafbf37a9e9cb2a02fea7d9fd91330f8df31c6",
     "src/cron/managed.ts": "184040d77fdbbd072c2cfa15bfb716e4b8ea34fea1acdbf1d5ba671da39c3891",
