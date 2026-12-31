@@ -109,7 +109,7 @@ export async function buildGmailReplyMime(item: LoopItem, draft: ReplyDraft): Pr
 
 const holdsAddress = (entry: string): boolean => {
   const read = addressparser(entry, { flatten: true });
-  return read.length > 0 && read.every(({ address }) => address);
+  return read.length > 0 && read.every(({ address }) => address.indexOf("@") > 0 && !address.endsWith("@"));
 };
 
 async function sendGmail(deps: SourceActionDeps, item: LoopItem, draft: ReplyDraft): Promise<SourceActionResult> {

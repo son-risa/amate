@@ -64185,7 +64185,7 @@
   {
     "id": "send-recipient-without-address-dropped",
     "file": "src/loops/sources/gmail.ts",
-    "find": "  return read.length > 0 && read.every(({ address }) => address);\n",
+    "find": "  return read.length > 0 && read.every(({ address }) => address.indexOf(\"@\") > 0 && !address.endsWith(\"@\"));\n",
     "replace": "  return read.length >= 0;\n",
     "aim": "a Gmail recipient without an email address is dropped and the mail goes out",
     "why": "the mail reaches only the people in copy and the sender is told it was sent",

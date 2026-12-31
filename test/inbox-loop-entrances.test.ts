@@ -422,7 +422,13 @@ test("PRM-2157: a send that names only recipients takes the held mail to them, a
   const send = (source: string, args: Json) => browser(person, "POST", paths[source]!, { kind: "send", args });
   const before = posts();
   for (const source of ["gmail", "outlook"]) {
-    for (const args of [{ to: [] }, { to: ["a\nb@example.com"] }, { to: ["bob"] }, { cc: ["Bob", "bob@example.com"] }])
+    for (const args of [
+      { to: [] },
+      { to: ["a\nb@example.com"] },
+      { to: ["bob"] },
+      { to: ["Bob <bob>"] },
+      { cc: ["Bob", "bob@example.com"] },
+    ])
       assert.equal((await send(source, args)).status, 400, `${source} ${JSON.stringify(args)}`);
     assert.deepEqual(mailed, []);
     const sent = await send(source, { to: ["bob@example.com"] });
