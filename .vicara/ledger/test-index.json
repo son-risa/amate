@@ -15,6 +15,17 @@
   "_entrances": [
     {
       "call": "\\b(?:fetch|httpRequest)\\(",
+      "with": [
+        "x-agent-capability",
+        "\\bsigned\\w*Headers\\(",
+        "[cC]ookie",
+        "\\bsign\\(",
+        "\\b(?:asUser|browser)\\(",
+        "URLSearchParams\\(\\{ token"
+      ]
+    },
+    {
+      "call": "(?:^|[^.\\w])(?:httpGet|rawRequest|send|post|request)\\(",
       "with": ["x-agent-capability", "\\bsigned\\w*Headers\\(", "[cC]ookie", "\\bsign\\("]
     }
   ],
@@ -554,7 +565,11 @@
     "kind": "A"
   },
   "plugins/portal/test/app-only.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "a browser opening an ordinary screen with an app-only sign-in gets a page in its language, not raw JSON",
+      "the different-account link asks the identity provider to sign in again, and only that prompt passes through"
+    ]
   },
   "plugins/portal/test/apps-domain-defaults.test.ts": {
     "kind": "C"
@@ -589,7 +604,11 @@
     "kind": "B"
   },
   "plugins/portal/test/desktop-login.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "GET requires explicit confirmation and cannot mint a code",
+      "non-navigation, framed, cross-origin, and missing or mismatched confirm tokens are refused"
+    ]
   },
   "plugins/portal/test/embedded-sign-in.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
@@ -604,7 +623,13 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "plugins/portal/test/invite-routes.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "redemption signs the core request and issues a session for the verified teammate",
+      "invalid, revoked, and unavailable invitations fail without creating sessions",
+      "cross-origin and missing-origin redemption never reaches core",
+      "missing and oversized tokens never reach core"
+    ]
   },
   "plugins/portal/test/ios-link.test.ts": {
     "requirements": ["REQ-157"],
@@ -2362,7 +2387,8 @@
     "kind": "B"
   },
   "test/connector-invariants.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["cross-org — the callback rejects state minted for a different org BEFORE exchange"]
   },
   "test/connector-sdk.test.ts": {
     "kind": "C"
@@ -2504,10 +2530,17 @@
     "kind": "B"
   },
   "test/deploy-app-only.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["app-only gateway checks exact current personal read grants without inherited or management authority"]
   },
   "test/deploy-app-shell.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "app shell: forged and expired sessions cannot activate the shell",
+      "app shell: manage grants are checked on every navigation and version request",
+      "app shell: a member of the creation channel cannot manage or open the app or its assets without a read grant",
+      "app shell: an app cannot plant the owner cookie on its visitors"
+    ]
   },
   "test/deploy-app-size.test.ts": {
     "kind": "B"
@@ -2526,7 +2559,10 @@
   },
   "test/deploy-createdin-manage.test.ts": {
     "kind": "B",
-    "a_tests": ["someone who cannot manage an app cannot change who may embed it, and the app keeps its embed list"]
+    "a_tests": [
+      "someone who cannot manage an app cannot change who may embed it, and the app keeps its embed list",
+      "the app's sharing guards the running app and its deployment git: a creation-channel member without a share is refused at every door"
+    ]
   },
   "test/deploy-drain.test.ts": {
     "kind": "B"
@@ -2593,10 +2629,18 @@
     "kind": "B"
   },
   "test/deploy-subdomain-reach.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "subdomain ingress: a capability link grants nothing — reach is the ACL alone",
+      "subdomain ingress: the gateway vouches for the verified viewer with a per-deployment identity header"
+    ]
   },
   "test/deploy-subdomain-signin.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "subdomain ingress: portal sign-in admits the owner, denies strangers, bounces the signed-out",
+      "org-wide app access admits only signed-in org members"
+    ]
   },
   "test/deploy-subdomain-websocket.test.ts": {
     "requirements": ["REQ-120", "REQ-123"],
@@ -2932,7 +2976,11 @@
     "kind": "C"
   },
   "test/generic-chat-surface.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "the normal composer continues a private linked chat only when enabled (false)",
+      "the normal composer continues a private linked chat only when enabled (true)"
+    ]
   },
   "test/generic-chat-tenants.test.ts": {
     "kind": "B"
@@ -3412,7 +3460,10 @@
     "kind": "B"
   },
   "test/open-continuity-http.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "HTTP Open continuity: personal sandbox follows owner into shared channel and back, never another member"
+    ]
   },
   "test/openai-credential.test.ts": {
     "kind": "C"
@@ -3810,7 +3861,11 @@
     "kind": "A"
   },
   "test/reach-files.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "attaches a stored Files ID the sender can view",
+      "refuses a stored Files ID the sender cannot view, without revealing it"
+    ]
   },
   "test/reach-thread.test.ts": {
     "requirements": ["REQ-49"],
@@ -3959,7 +4014,11 @@
     "kind": "B"
   },
   "test/run-signal-route.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "web: the submitting user can signal their run; others (and token-less strangers) cannot",
+      "web: shared-chat roster revisions revoke pending run status, signals, and events"
+    ]
   },
   "test/run-signal-store.test.ts": {
     "kind": "B"
@@ -4069,7 +4128,8 @@
     "kind": "B"
   },
   "test/secret-drop.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["channel mint → redeem saves the credential AND grants it to the asking conversation"]
   },
   "test/secret-key-migration.test.ts": {
     "kind": "D"
@@ -4356,7 +4416,11 @@
       "a PERSONAL-scope token without the person's authority may still edit + delete its OWNER'S OWN personal skill",
       "a shared-scope skill cannot be created/edited/deleted by a token without the person's authority",
       "an ORG- or TEAM-homed skill is never inline-managed, even by its author (promotion/admin only)",
-      "the skills tool cannot save or edit where the skill API refuses"
+      "the skills tool cannot save or edit where the skill API refuses",
+      "skill detail and restore capability calls hide other principals' skills and require identity",
+      "PUT /v1/skills/:id lets a DIFFERENT member of the home channel edit it, preserving provenance and staying live",
+      "PUT/DELETE /v1/skills/:id refuse a NON-member of the home channel (404/403)",
+      "a PUBLIC channel (self-joinable) stays owner-only — a non-author member cannot edit it"
     ]
   },
   "test/skills-materialize.test.ts": {
@@ -4987,7 +5051,9 @@
   "test/watchers.test.ts": {
     "kind": "B",
     "a_tests": [
-      "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused"
+      "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused",
+      "only the owner can approve a feed, replay is safe and pausing retains its checkpoint",
+      "a signed app delivery triggers a history batch on the approved account without direct push"
     ]
   },
   "test/web-contexts.test.ts": {
@@ -5022,7 +5088,8 @@
     "excluded": "Written in this repository; upstream has no such file"
   },
   "test/web-run-ownership.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["another user cannot see a run's queued text, or edit, withdraw or answer its runs"]
   },
   "test/web-shell.test.ts": {
     "kind": "B",

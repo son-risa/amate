@@ -256,12 +256,6 @@
     "runner": "myqm-ops:test_sync",
     "promises": ["PRM-26"]
   },
-  "TST-64": {
-    "file": "plugins/portal/test/app-only.test.ts",
-    "name": "a browser opening an ordinary screen with an app-only sign-in gets a page in its language",
-    "runner": "portal:app-only",
-    "promises": ["PRM-11"]
-  },
   "TST-66": {
     "file": "plugins/web-ui/test/admin/i18n.test.ts",
     "name": "the feature flag status on the settings screen is written in Japanese",
@@ -293,7 +287,7 @@
   },
   "TST-72": {
     "file": "plugins/portal/test/app-only.test.ts",
-    "name": "the different-account link asks the identity provider to sign in again",
+    "name": "the different-account link asks the identity provider to sign in again, and only that prompt passes through",
     "runner": "portal:app-only",
     "promises": ["PRM-11"]
   },
@@ -6522,7 +6516,7 @@
   },
   "TST-1506": {
     "file": "test/deploy-createdin-manage.test.ts",
-    "name": "the app's sharing guards the running app and its deployment git",
+    "name": "the app's sharing guards the running app and its deployment git: a creation-channel member without a share is refused at every door",
     "runner": "core:deploy-createdin-manage",
     "promises": ["PRM-371"]
   },
@@ -12261,7 +12255,7 @@
     "file": "plugins/portal/test/app-only.test.ts",
     "name": "a browser opening an ordinary screen with an app-only sign-in gets a page in its language, not raw JSON",
     "runner": "portal:app-only",
-    "promises": ["PRM-1389"]
+    "promises": ["PRM-11", "PRM-1389"]
   },
   "TST-3476": {
     "file": "plugins/portal/test/router.test.ts",

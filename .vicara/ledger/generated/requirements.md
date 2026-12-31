@@ -555,8 +555,8 @@
       - 検査 TST-4975 `plugins/portal/test/discovery-return-entrances.test.ts` `PRM-10: sign-in returns to an app, but never to a reserved name or to the portal's own host as if it were an app`
     - PRM-11 ゲストのブラウザには、生の JSON でなく、その人の言語のページとアカウント切り替えの手段を返す（AMATE）—— 変異 4 本、升 GRD-3
       - 検査 TST-11 `plugins/portal/test/app-only.test.ts`
-      - 検査 TST-64 `plugins/portal/test/app-only.test.ts` `a browser opening an ordinary screen with an app-only sign-in gets a page in its language`
-      - 検査 TST-72 `plugins/portal/test/app-only.test.ts` `the different-account link asks the identity provider to sign in again`
+      - 検査 TST-72 `plugins/portal/test/app-only.test.ts` `the different-account link asks the identity provider to sign in again, and only that prompt passes through`
+      - 検査 TST-3475 `plugins/portal/test/app-only.test.ts` `a browser opening an ordinary screen with an app-only sign-in gets a page in its language, not raw JSON`
     - PRM-12 ゲストの招待は 1 日の上限を守り、外への共有が切れているときは 1 通も出ない（AMATE）—— 変異 2 本、升 GRD-1・GRD-2・GRD-6・GRD-9
       - 検査 TST-50 `test/share-app.test.ts` `guest invitations sent at once to different people cannot pass the daily cap together`
       - 検査 TST-58 `test/share-app.test.ts` `with external app sharing off, a guest invitation is refused before anything leaves`
@@ -4320,7 +4320,7 @@
       - 検査 TST-887 `test/deploy-app-only.test.ts` `app-only gateway checks exact current personal read grants without inherited or management authority`
       - 検査 TST-888 `test/deploy-app-only.test.ts` `gateway parser keeps app-only authority and rejects malformed signed markers`
     - PRM-371 アプリの共有が守るのは動いているアプリ（画面・管理・配備の git）で、共有の無い人は作った場所のメンバーでもそのどれにも届かない。作ったチャンネルやプロジェクトの作業場に残したソースは、その場のメンバー全員の AI が読め、場の外の人の AI は読めない。アプリの権限の画面は、そのことを 1 文で示す（AMATE）—— 変異 2 本、升 GRD-1
-      - 検査 TST-1506 `test/deploy-createdin-manage.test.ts` `the app's sharing guards the running app and its deployment git`
+      - 検査 TST-1506 `test/deploy-createdin-manage.test.ts` `the app's sharing guards the running app and its deployment git: a creation-channel member without a share is refused at every door`
       - 検査 TST-1507 `test/app-workspace-source.test.ts` `a channel member's turn reads the source another member left`
       - 検査 TST-1508 `plugins/web-ui/test/deploy-permissions-note.test.ts` `sharing an app says, in `
       - 検査 TST-1510 `test/deploy-createdin-manage.test.ts`
