@@ -2387,7 +2387,8 @@
     "kind": "B"
   },
   "test/connector-invariants.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["cross-org — the callback rejects state minted for a different org BEFORE exchange"]
   },
   "test/connector-sdk.test.ts": {
     "kind": "C"
@@ -3451,7 +3452,10 @@
     "kind": "B"
   },
   "test/open-continuity-http.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "HTTP Open continuity: personal sandbox follows owner into shared channel and back, never another member"
+    ]
   },
   "test/openai-credential.test.ts": {
     "kind": "C"
