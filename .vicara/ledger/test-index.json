@@ -554,7 +554,11 @@
     "kind": "A"
   },
   "plugins/portal/test/app-only.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "a browser opening an ordinary screen with an app-only sign-in gets a page in its language, not raw JSON",
+      "the different-account link asks the identity provider to sign in again, and only that prompt passes through"
+    ]
   },
   "plugins/portal/test/apps-domain-defaults.test.ts": {
     "kind": "C"
@@ -2526,7 +2530,10 @@
   },
   "test/deploy-createdin-manage.test.ts": {
     "kind": "B",
-    "a_tests": ["someone who cannot manage an app cannot change who may embed it, and the app keeps its embed list"]
+    "a_tests": [
+      "someone who cannot manage an app cannot change who may embed it, and the app keeps its embed list",
+      "the app's sharing guards the running app and its deployment git: a creation-channel member without a share is refused at every door"
+    ]
   },
   "test/deploy-drain.test.ts": {
     "kind": "B"
@@ -4356,7 +4363,11 @@
       "a PERSONAL-scope token without the person's authority may still edit + delete its OWNER'S OWN personal skill",
       "a shared-scope skill cannot be created/edited/deleted by a token without the person's authority",
       "an ORG- or TEAM-homed skill is never inline-managed, even by its author (promotion/admin only)",
-      "the skills tool cannot save or edit where the skill API refuses"
+      "the skills tool cannot save or edit where the skill API refuses",
+      "skill detail and restore capability calls hide other principals' skills and require identity",
+      "PUT /v1/skills/:id lets a DIFFERENT member of the home channel edit it, preserving provenance and staying live",
+      "PUT/DELETE /v1/skills/:id refuse a NON-member of the home channel (404/403)",
+      "a PUBLIC channel (self-joinable) stays owner-only — a non-author member cannot edit it"
     ]
   },
   "test/skills-materialize.test.ts": {
@@ -4987,7 +4998,9 @@
   "test/watchers.test.ts": {
     "kind": "B",
     "a_tests": [
-      "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused"
+      "an org admin is refused a new watch in a group, a stored one stops when the admin leaves the group, and another person's watch can only be paused",
+      "only the owner can approve a feed, replay is safe and pausing retains its checkpoint",
+      "a signed app delivery triggers a history batch on the approved account without direct push"
     ]
   },
   "test/web-contexts.test.ts": {
