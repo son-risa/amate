@@ -64171,6 +64171,18 @@
     "by": "hand, 2027-01-01"
   },
   {
+    "id": "send-drops-the-held-cc",
+    "file": "src/loops/sources/adapter.ts",
+    "find": "  return held && parseReplyDraft({ ...held, ...args });\n",
+    "replace": "  return held && parseReplyDraft({ ...held, cc: undefined, ...args });\n",
+    "aim": "a Cc the request does not give is dropped",
+    "why": "a person who should be in copy never sees the mail and nothing says so",
+    "expect_red": ["TST-5196"],
+    "runner": "core:inbox-loop-entrances",
+    "promise": "PRM-2157",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "send-unreadable-recipients-fall-back",
     "file": "src/loops/sources/adapter.ts",
     "find": "  return held && parseReplyDraft({ ...held, ...args });\n",

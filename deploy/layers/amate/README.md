@@ -833,7 +833,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | SESSION_ARCHIVES_ENABLED が true の配備では、部屋の会話と、その部屋で動いている Claude Code が送った作業の記録は、その部屋のファイルとして保存され、本人の名が監査の記録に残る。部屋の外の人、会話に結ばれていない札、Claude Code の入口に来たふつうの AI の札は断る | `test/harness-session-entrances.test.ts` | session-logs-from-outside-the-room, session-logs-from-no-conversation, session-logs-unaudited |
 | SESSION_ARCHIVES_ENABLED が true でなければ、記録を集める道具の求めと、作業場が消える知らせには 404 を返す。SESSION_ARCHIVE_RETENTION_DAYS が 36500 を超えると、その名を挙げて起動を止める | `test/provider-and-session-settings-entrances.test.ts` | session-archives-on-by-default, session-archive-retention-unbounded |
 | SESSION_ARCHIVES_ENABLED が true の配備では、作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ | `test/harness-session-entrances.test.ts` | release-notice-tells-unknown-computers |
-| 取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。読めない宛先と、Slack の項目に渡した宛先は 400 で断り、何も出ない | `test/inbox-loop-entrances.test.ts` | send-new-recipients-ignored, send-unreadable-recipients-fall-back, slack-send-ignores-recipients |
+| 取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先（To）を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。渡さなかった CC は下書きのまま。読めない宛先と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない | `test/inbox-loop-entrances.test.ts` | send-new-recipients-ignored, send-drops-the-held-cc, send-unreadable-recipients-fall-back, slack-send-ignores-recipients |
 
 ## Tests no promise names
 

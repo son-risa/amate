@@ -408,7 +408,7 @@ test("PRM-2157: a send that names only recipients takes the held mail to them, a
   for (const host of ["gmail.googleapis.com", "graph.microsoft.com"])
     await built.connectorTokens.setConnectorToken(host, person, { accessToken: "token" }, "personal");
   const held = { title: "Quote", from: "Ada", snippet: "When?", receivedAt: 1, sourceKey: "mail" };
-  const draft = { body: "Friday", to: ["ada@example.com"] };
+  const draft = { body: "Friday", to: ["ada@example.com"], cc: ["cy@example.com"] };
   const paths: Record<string, string> = {};
   for (const item of [
     { ...held, source: "gmail", gmail: { threadId: "t1" }, draft },
@@ -428,6 +428,7 @@ test("PRM-2157: a send that names only recipients takes the held mail to them, a
     assert.equal(sent.status, 200, JSON.stringify(sent.json));
     const [mail] = mailed.splice(0);
     assert.match(mail!, /bob@example\.com/);
+    assert.match(mail!, /cy@example\.com/);
     assert.match(mail!, /Friday|RnJpZGF5/);
     assert.doesNotMatch(mail!, /ada@example\.com/);
   }
