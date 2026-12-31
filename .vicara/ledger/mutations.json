@@ -3112,7 +3112,7 @@
   {
     "id": "tests-promise-unchecked",
     "file": ".vicara/ledger/tests.json",
-    "find": "\"promises\": [\"PRM-55\"]",
+    "find": "\"promises\": [\"PRM-56\"]",
     "replace": "\"promises\": [\"PRM-57\"]",
     "expect_red": ["TST-319", "TST-317"],
     "runner": "layer:requirements",

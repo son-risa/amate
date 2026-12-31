@@ -133,12 +133,14 @@
       - 検査 TST-4588 `test/gmail-mime.test.ts` `read --full prints who wrote a message, to whom, its subject and its text`
       - 検査 TST-4589 `test/gmail-mime.test.ts`
   - **REQ-5 Gmail の返信を下書きし、本人が承認したものだけを送る**（上流）
-    - PRM-55 承認して保留した下書きが、そのまま送られる（上流）—— 変異 1 本、升 GRD-2
+    - PRM-55 承認して保留した下書きが、そのまま送られる（上流）—— 変異 2 本、升 GRD-2
       - 検査 TST-43 `test/loop-source-send.test.ts` `the held proposal is what goes out when the action carries no draft`
+      - 検査 TST-5184 `test/broker-and-ingress-entrances.test.ts` `PRM-55: a held draft goes out as it stands when the send names none`
     - PRM-56 宛先の無い Gmail の項目は送らない（上流）—— 変異 1 本、升 GRD-2・GRD-5
       - 検査 TST-44 `test/loop-source-send.test.ts` `a gmail item with no recipient anywhere refuses to send`
-    - PRM-57 返信は元の会話につながる（上流）—— 変異 1 本、升 GRD-2
+    - PRM-57 返信は元の会話につながる（上流）—— 変異 2 本、升 GRD-2
       - 検査 TST-45 `test/loop-source-send.test.ts` `gmail send posts base64url raw with the thread id`
+      - 検査 TST-5002 `test/broker-and-ingress-entrances.test.ts` `PRM-135: the copy of a sent conversation is visible only to the person who entered, is not made twice, and the mail is sent only once to the original thread`
   - **REQ-6 Gmail の受信箱を取り込み、外で返信したものは閉じる**（上流）
     - 面: `loop-source:gmail`、`route:GET /v1/loops/inbox`
     - PRM-59 受信箱の外で返信した Gmail の項目は閉じる（上流）—— 変異 2 本、升 GRD-2・GRD-5
@@ -1691,8 +1693,9 @@
     - 面: `route:GET /v1/watchers`、`route:POST /v1/watchers`、`route:GET /v1/admin/watchers`、`route:POST /v1/admin/watchers`、`trigger:Watcher`
     - PRM-1354 見張りは、持ち主が承認したあとにだけ保存される。旗 watch_without_approval が切れていれば、POST /v1/watchers は 202 を返し、承認まで何も保存しない。GET /v1/watchers は、本人の権限を持たない資格、本人の接続を使えない資格、bot の資格、チャンネルの範囲の資格には 403 を、配備の資格には 401 を返す。同じ受信箱の知らせが同時に 2 本来ても、実行は 1 本で、持ち主として 1 対 1 の会話で動く。見張りを切ってもう一度承認しても、読み進めた位置を保つ。（上流）—— 変異 9 本
       - 検査 TST-3430 `test/watchers.test.ts` `only the owner can approve a feed, replay is safe and pausing retains its checkpoint`
-    - PRM-1355 非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。（上流）—— 変異 5 本
+    - PRM-1355 非公開の Slack チャンネルの見張りを保存できるのは、その会員だけ。会員でない人の保存は、会員でないことを理由に断られる。持ち主がチャンネルを外れたあとは、用意済みの実行も断られ、見張りに会員でないという失敗が残る。旗 watch_without_approval が入っていれば、POST /v1/watchers は承認なしで 201 を返して保存する。実行の文には投稿の id が入り、投稿の本文は入らない。（上流）—— 変異 8 本
       - 検査 TST-3431 `test/watchers.test.ts` `a private watch batches new posts per owner and rechecks channel membership`
+      - 検査 TST-5190 `test/outside-source-and-secret-entrances.test.ts` `PRM-1355: only a member saves a watch on a private channel, its run names the post without copying it, and a member who left gets neither a new run nor the one prepared`
     - PRM-1356 Gmail の見張りは、履歴の頁を読む途中で失敗すると、そこまで読み進めた位置を保ち、資格の値を含まない失敗を 1 件記録する。Gmail にその履歴がもう無い（404）ときは、最近のメールから立て直し、位置を今のところへ進め、失敗の印を消す。失敗した回と立て直しの回を合わせて、起こす実行は 1 本。つながった受信箱が別のアドレスなら、保存は `mailbox changed` で断られ、見張りは切れたままになる。（上流）—— 変異 10 本
       - 検査 TST-3432 `test/watchers.test.ts` `sync renews without skipping pages, recovers expired history and rejects account changes`
       - 検査 TST-5076 `test/outside-source-and-secret-entrances.test.ts`
@@ -1710,11 +1713,12 @@
 - **REQ-45 受信箱（届いた仕事を AI が片付ける）**（上流）
   - 区分: `src/loops`、`src/suggestions`
   - 面: `route:GET /v1/loops/:id/items`、`route:GET /v1/loops/:id/items/:itemId`、`route:PATCH /v1/loops/:id`、`route:POST /v1/loops/:id/fire`、`route:POST /v1/loops/:id/outputs/:outputId/decide`、`loop-source:slack`、`route:GET /v1/inbox`、`route:GET /v1/loops/:id/items/:itemId/image`、`trigger:Loop`、`web-ui-pane:inboxView`、`web-ui-view:inbox`、`web-ui-view:loops`
-  - PRM-141 受信箱は、空の下書きを送らず、決めたメールの口と正しい宛先でしか送らず、送れないときに別の下書きや口へ替えない（上流）—— 変異 1 本、升 GRD-1
+  - PRM-141 受信箱は、空の下書きを送らず、決めたメールの口と正しい宛先でしか送らず、送れないときに別の下書きや口へ替えない（上流）—— 変異 2 本、升 GRD-1
     - 検査 TST-562 `test/loop-source-send.test.ts` `an empty draft never leaves the house`
     - 検査 TST-563 `test/loop-source-send.test.ts` `Gmail sends only through the explicitly bound account`
     - 検査 TST-564 `test/loop-source-send.test.ts` `Gmail drafts preserve recipient lists and reject invalid recipients without falling back`
     - 検査 TST-565 `test/loop-source-send.test.ts` `Slack rejects an explicit invalid draft instead of sending the saved draft`
+    - 検査 TST-5185 `test/broker-and-ingress-entrances.test.ts` `PRM-141: an empty draft or a wrong recipient sends nothing, not even the held draft, and a send never moves to another mailbox`
   - PRM-311 送信済みの Outlook のメールについてのチャットは、その人の Outlook 受信箱のループの上で、メールを読んだ Microsoft アカウントを覚えた Outlook の項目として存在し、その返信はそのアカウントで Graph を通して Outlook の会話に 1 度だけ入る。Outlook のループが無いときはチャットを断る（AMATE）—— 変異 3 本
     - 検査 TST-1304 `test/outlook-sent-chat.test.ts` `a sent Outlook email opens a chat on the Outlook loop and its reply goes out once through Graph`
     - 検査 TST-1308 `test/outlook-sent-chat.test.ts`
@@ -3073,11 +3077,12 @@
       - 検査 TST-3956 `cli/test/docker-secrets.test.ts` `a blank DATABASE_URL in the environment does not beat a real one in the env-file`
       - 検査 TST-4968 `cli/test/database-url-and-secrets-push-entrances.test.ts`
       - 検査 TST-4969 `cli/test/database-url-and-secrets-push-entrances.test.ts` `PRM-1582: on Docker a blank DATABASE_URL in the environment leaves .env's address in force with no local Postgres, both blank starts one, and no container is handed a blank address`
-    - PRM-1583 Fly での `qm secrets push` は、core とサンドボックスの両方が使う秘密を、core のアプリに両方の名で置き、サンドボックスだけが使う秘密はサンドボックス用の名でだけ置き、別名は、書いてある別名で置く。署名の秘密は、core を使うプラグインに渡る。core を使わないプラグインには渡さず、すでに持っている core の住所と署名の秘密は外す。Fly へのアプリの公開を使わないときは、そのための鍵も外す。.env の値は環境の値に勝ち、.env の行が空なら環境の値を使う（上流）—— 変異 6 本
+    - PRM-1583 Fly での `qm secrets push` は、core とサンドボックスの両方が使う秘密を、core のアプリに両方の名で置き、サンドボックスだけが使う秘密はサンドボックス用の名でだけ置き、別名は、書いてある別名で置く。署名の秘密は、core を使うプラグインに渡る。core を使わないプラグインには渡さず、すでに持っている core の住所と署名の秘密は外す。Fly へのアプリの公開を使わないときは、そのための鍵も外す。.env の値は環境の値に勝ち、.env の行が空なら環境の値を使う（上流）—— 変異 9 本
       - 検査 TST-3957 `cli/test/fly-secrets.test.ts` `fly secrets push stages a dual-role secret under BOTH names on the core app`
       - 検査 TST-3958 `cli/test/fly-secrets.test.ts` `fly secrets push stages a secretEnv alias under its declared env name on its service's app`
       - 検査 TST-3959 `cli/test/fly-secrets.test.ts` `fly secrets push removes the disabled Fly app publisher token`
       - 検査 TST-3960 `cli/test/fly-secrets.test.ts` `fly secrets push falls back to an ambient secret when the scaffold entry is blank`
+      - 検査 TST-5193 `cli/test/database-url-and-secrets-push-entrances.test.ts` `PRM-1583: qm secrets push on Fly names each secret for whoever uses it, gives the signing secret only to a plugin that uses core, takes back what is no longer used, and prefers the deployment's file to the environment`
     - PRM-1584 Fly での `qm secrets push` は、署名の鍵が短すぎるときは、Fly に何も頼まない。同じ名のアプリが設定した Fly の組織の外にあるときは、配備の秘密を 1 つも置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない（上流）—— 変異 3 本
       - 検査 TST-3961 `cli/test/fly-secrets.test.ts` `fly secrets push rejects weak signing keys before staging anything`
       - 検査 TST-3963 `cli/test/fly-secrets.test.ts` `fly secrets push refuses an unmarked pre-existing app`
@@ -3087,9 +3092,10 @@
     - PRM-1585 Fly での `qm secrets push` の後、core の機械が動いていれば、新しい値はまだ使われておらず、`qm up` で効くと知らせる。機械が無ければ知らせない（上流）—— 変異 2 本
       - 検査 TST-3965 `cli/test/fly-secrets.test.ts` `fly secrets push warns that staged secrets are not live when machines are running`
       - 検査 TST-3966 `cli/test/fly-secrets.test.ts` `fly secrets push stays quiet about staging when no machines are running`
-    - PRM-1586 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない（AMATE）—— 変異 1 本
+    - PRM-1586 要る秘密の値が .env にも環境にも無く、尋ねる相手もいないとき、Fly での `qm secrets push` は、その秘密を名指して失敗し、アプリを作らず、秘密を 1 つも置かない（AMATE）—— 変異 2 本
       - 検査 TST-3962 `cli/test/fly-secrets.test.ts` `fly secrets push stages nothing when a required secret has no value to prompt for`
       - 検査 TST-3968 `cli/test/fly-secrets.test.ts`
+      - 検査 TST-5194 `cli/test/database-url-and-secrets-push-entrances.test.ts` `PRM-1586: qm secrets push on Fly names a required secret that has no value anywhere, and then creates no app and stores no secret`
     - PRM-1588 Fly の動作点検は、本体と通信の見張りの機械の様子を尋ね、公開の住所では /healthz を尋ねる。報告を切ると、点検が通ったときに何も表示しない（上流、retired）—— 変異 0 本
     - PRM-1589 Fly の動作点検は、別の組織の印を持つ本体の機械を断り、その機械では保管庫の試しをしない（上流）—— 変異 2 本
       - 検査 TST-3971 `cli/test/fly-live.test.ts` `fly live readiness rejects the wrong organization identity, region, and rendered env`
@@ -3375,9 +3381,10 @@
     - 検査 TST-3894 `plugins/web-ui/test/lazy-libs.test.ts` `stub grammar registration is a safe no-op`
   - PRM-1561 HTML の file の下見は、スクリプトを動かすことだけを許した枠の中で開き、ほかの許しは与えない。読む人が畳んだ下見は、描き直しても畳んだままになる（上流）—— 変異 2 本
     - 検査 TST-3895 `plugins/web-ui/test/html-preview.test.ts` `an HTML attachment previews in a sandboxed frame and stays folded once the reader folds it`
-  - PRM-1686 ブラウザが portal に記憶を忘れるよう求めたとき、その DELETE の本文は、欠けずに本体へ届く。ブラウザが長さを言わずに分けて送ったときも同じ（上流）—— 変異 2 本
+  - PRM-1686 ブラウザが portal に記憶を忘れるよう求めたとき、その DELETE の本文は、欠けずに本体へ届く。ブラウザが長さを言わずに分けて送ったときも同じ（上流）—— 変異 4 本
     - 検査 TST-4116 `plugins/portal/test/delete-body.test.ts` `forgetting a memory fact reaches core with its body`
     - 検査 TST-4117 `plugins/portal/test/delete-body.test.ts` `a chunked DELETE body reaches core whole`
+    - 検査 TST-5192 `test/analytics-setting-and-sentry-report-entrances.test.ts` `PRM-1686: what a browser asks AMATE to forget reaches core whole, with or without a length`
   - PRM-1687 portal は、URL として読めないアドレスへの求めに 400 bad_request を返す。/healthz には、本体が 200 を返しているあいだは、変わらず 200 を返す（上流）—— 変異 2 本
     - 検査 TST-4118 `plugins/portal/test/malformed-target.test.ts` `a request target that is not a parseable URL gets 400 instead of a server error`
     - 検査 TST-4119 `plugins/portal/test/malformed-target.test.ts` `an ordinary path is still routed after the target check`
@@ -3946,7 +3953,7 @@
       - 検査 TST-669 `test/file-upload-routes.test.ts` `shared-scope tokens cannot read, sign, finish or abort the actor's personal uploads`
       - 検査 TST-670 `test/file-upload-routes.test.ts` `another actor cannot discover an upload or obtain its signed URLs`
       - 検査 TST-671 `test/direct-file-upload.test.ts` `recovery cannot resurrect a deleted file when the upload state update failed`
-    - PRM-302 個人の持ち物（ファイルなど）に付けた共有の許しは、持ち主でない人や組織の管理者の求めでは外れずに残り、持ち主の求めで外れる。組織の持ち物に付けた許しは、組織の管理者の求めで足し外しでき、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない人の足す・外す・置き換える求めは断られて許しは残る。チームの持ち物の許しは、そのチームの人が足せ、チームの外の人は足すことも外すこともできず、組織の管理者は外せる。ペルソナの持ち物の許しは、そのペルソナに書ける人が足せ、読むだけの人は足すことも外すこともできず、組織の管理者は外せる。運用の署名だけの POST /v1/grants・POST /v1/grants/revoke は 404 を返し、許しは増えも減りもしない（AMATE）—— 変異 4 本、升 GRD-1・GRD-2
+    - PRM-302 個人の持ち物（ファイルなど）に付けた共有の許しは、持ち主でない人や組織の管理者の求めでは外れずに残り、持ち主の求めで外れる。組織の持ち物に付けた許しは、組織の管理者の求めで足し外しでき、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない人の足す・外す・置き換える求めは断られて許しは残る。チームの持ち物の許しは、そのチームの人が足せ、チームの外の人は足すことも外すこともできず、組織の管理者は外せる。ペルソナの持ち物の許しは、そのペルソナに書ける人が足せ、読むだけの人は足すことも外すこともできず、組織の管理者は外せる。運用の署名だけの POST /v1/grants・POST /v1/grants/revoke は 404 を返し、許しは増えも減りもしない（AMATE）—— 変異 7 本、升 GRD-1・GRD-2
       - 検査 TST-2771 `test/grant-authority.test.ts` `the shared signing secret alone cannot grant or revoke in a person's name`
       - 検査 TST-2772 `test/grant-authority.test.ts` `an org-owned grant is changed by an org admin and refused to someone holding no admin grant`
       - 検査 TST-2773 `test/grant-authority.test.ts` `a team-owned grant takes a member of the team or an org admin`
@@ -3954,6 +3961,7 @@
       - 検査 TST-2775 `test/grant-authority.test.ts` `a personal grant still takes its owner and no one else`
       - 検査 TST-2776 `test/grant-authority.test.ts`
       - 検査 TST-3428 `test/share-verb.test.ts` `an org admin cannot share or unshare a teammate's personal artifact`
+      - 検査 TST-5187 `test/app-access-entrances.test.ts` `PRM-302: who may add or remove a share follows whose item it is: a person, the organization, a team or a persona`
     - PRM-524 チャンネルの範囲の U1 の能力トークンでの POST /v1/files/uploads/:id/parts/1 は、U1 の個人のアップロードに 404 を返し、どの part にも署名しない（上流）—— 変異 1 本、升 GRD-1
       - 検査 TST-669 `test/file-upload-routes.test.ts` `shared-scope tokens cannot read, sign, finish or abort the actor's personal uploads`
     - PRM-525 チャンネルの範囲の U1 の能力トークンでの DELETE /v1/files/uploads/:id は、U1 の個人のアップロードに 404 を返し、何も中止しない（上流）—— 変異 1 本、升 GRD-1
@@ -4435,13 +4443,14 @@
       - 検査 TST-3465 `test/agent-tools-resources.test.ts` `resource actions preserve sharing targets and file contents`
 - 掛かる業務の節: REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）
   - **REQ-128 片づけたスキル（使うのを止めて、記録だけ残したスキル）は AI に渡らず、戻せるのは、そのスキルを直せる人だけ**（上流）
-    - PRM-236 片づけたスキルは、AI が名前を指しても渡らず、AI に示すスキルの一覧にも出ないが、記録は残り、もう一度公開するか、直せる人が戻すと使え、片づけたスキルの名前で新しいスキルを作れ、管理者が片づけたチャンネルのスキルは、参加者が直しても戻らず、中身も変わらない（上流）—— 変異 2 本、升 GRD-1
+    - PRM-236 片づけたスキルは、AI が名前を指しても渡らず、AI に示すスキルの一覧にも出ないが、記録は残り、もう一度公開するか、直せる人が戻すと使え、片づけたスキルの名前で新しいスキルを作れ、管理者が片づけたチャンネルのスキルは、参加者が直しても戻らず、中身も変わらない（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-957 `test/skill-archive.test.ts` `archive stops a skill resolving but keeps the record`
       - 検査 TST-958 `test/skill-archive.test.ts` `an archived skill can be re-published (resurrection on re-import)`
       - 検査 TST-959 `test/skills-http.test.ts` `DELETE /v1/skills/:id archives an owned personal skill`
       - 検査 TST-960 `test/skills-http.test.ts` `an archived skill can be restored by its manager`
       - 検査 TST-961 `test/skills-http.test.ts` `an archived skill name can be reused for a replacement`
       - 検査 TST-962 `test/member-edit-authz.test.ts` `skills: a member CANNOT resurrect an admin-archived shared skill via an inline edit`
+      - 検査 TST-5186 `test/app-access-entrances.test.ts` `PRM-236: an archived skill reaches no one's AI, comes back by restoring or by its name, and a member cannot bring back what an admin archived`
 - 掛かる業務の節: REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）
   - **REQ-129 スキルのファイルは、作業場の中のそのスキルの置き場所にだけ書き出され、ほかのスキルのファイルも、スキルの本文も書き換えない**（上流）
     - PRM-238 スキルのファイルを作業場に書き出すとき、置き場所の名前は確かめてから使い、置き場所の外を指す道のファイル（../ で始まるものなど）は書き出さず、ファイルの中に SKILL.md（スキルの本文のファイル）があっても、確かめた本文を書き換えず、パックの共有のファイルは、そのパックの置き場所の下にだけ置く（上流）—— 変異 1 本、升 GRD-1
@@ -4951,9 +4960,10 @@
       - 検査 TST-5035 `test/conversation-access-entrances.test.ts` `PRM-520: GET /v1/contexts lists no private channel to a non-member and no group to a person the directory does not record in it`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-257 アプリを分け与えた相手の一覧は、アプリの持ち主にだけ見える**（上流）
-    - PRM-521 GET /v1/shares/app/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 と、能力の無い求めには 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
+    - PRM-521 GET /v1/shares/app/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 と、能力の無い求めには 403 を返す（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-1930 `test/share-app.test.ts` `app permissions are visible to the owner and managers, not to viewers`
+      - 検査 TST-5188 `test/app-access-entrances.test.ts` `PRM-521: an app's sharing is told to its owner and to those who manage it, not to a viewer or a call that names no one`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-258 会話のピンは、その会話に入っている人の AI の印でだけ読める**（上流）
     - PRM-527 GET /v1/pins は、U1 の会話の下に入れ子になった subagent の会話に結ばれた U2 の能力トークンに 403 を返す（上流）—— 変異 1 本、升 GRD-1
@@ -5083,8 +5093,9 @@
     - PRM-957 GET /share/external/:token は、alice の社外向けの共有に、サインインなしで shared-transcript を載せたページつきの 200 を返し、彼女の社内向けの共有のトークンには、null の shared-transcript つきの 404 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2606 `test/web-shell.test.ts` `share pages render the frozen snapshot from core for their audience only`
       - 検査 TST-2608 `test/web-shell.test.ts`
-    - PRM-1388 core は web UI の版にある /assets/ の file を配り、版に無い file には 404、符号にして上の階へ出る道には 403 を返す（上流）—— 変異 2 本、升 GRD-1
+    - PRM-1388 core は web UI の版にある /assets/ の file を配り、版に無い file には 404、符号にして上の階へ出る道には 403 を返す（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-3473 `test/web-shell.test.ts` `assets stream from their precompressed sibling or the raw file, and paths stay inside the release`
+      - 検査 TST-5191 `test/analytics-setting-and-sentry-report-entrances.test.ts` `PRM-1388: the web UI's own files come from the live release, and a missing file or a path that climbs out is refused`
 - 掛かる業務の節: REQ-157 画面と API（web-ui・admin・外から使う口）
   - **REQ-275 portal は、古い /web-ui の住所を頭を外した同じ住所へ恒久に移し、画面の資産はブラウザの受け取れる圧縮のまま取り次ぐ**（上流）
     - PRM-609 セッションなしで、ポータルは /web-ui/api/sessions?q=1 に /api/sessions?q=1 への 308 を、/web-ui に / への 308 を返す（AMATE）—— 変異 1 本、升 GRD-1
@@ -6131,12 +6142,13 @@
       - 検査 TST-1088 `test/secret-schema-drift.test.ts` `AWS deployment app domains reject a missing or placeholder gate secret`
       - 検査 TST-1089 `test/secret-schema-drift.test.ts` `a declared base model provider is enforced at boot, not just at deploy time`
       - 検査 TST-1090 `test/secret-schema-conformance.test.ts` `every runtime-validated core secret is provisionable through the CLI schema`
-    - PRM-275 AMATE の本体が起動のときに確かめる秘密の値の名は、設定を入れる道具が本体に要ると決めた秘密の値の名と、過不足なくそろい、1 つの秘密の値を名指す決まりは 1 つだけで、2 つの決まりが同じモデルの鍵を求めても、その鍵を 1 度だけ名指し、道具の、AI の提供元ごとに使える、AI を動かす仕組みの表は、本体のモデルの一覧が出せるものとそろい、本番の本体の箱の型（Docker の像）は NODE_ENV=production を固定し（本番のときだけ秘密の値を確かめる所は、この行に頼る）、Porter（アプリを置く先のクラウド）を使う設定では Porter を使うための鍵が無いと、Fly（アプリを置く先のクラウド）の 1 つのアプリにまとめて公開する設定では、そのアプリとつなぐ相手の秘密の値が無いと名指す（上流）—— 変異 1 本、升 GRD-5・GRD-9
+    - PRM-275 AMATE の本体が起動のときに確かめる秘密の値の名は、設定を入れる道具が本体に要ると決めた秘密の値の名と、過不足なくそろい、1 つの秘密の値を名指す決まりは 1 つだけで、2 つの決まりが同じモデルの鍵を求めても、その鍵を 1 度だけ名指し、道具の、AI の提供元ごとに使える、AI を動かす仕組みの表は、本体のモデルの一覧が出せるものとそろい、本番の本体の箱の型（Docker の像）は NODE_ENV=production を固定し（本番のときだけ秘密の値を確かめる所は、この行に頼る）、Porter（アプリを置く先のクラウド）を使う設定では Porter を使うための鍵が無いと、Fly（アプリを置く先のクラウド）の 1 つのアプリにまとめて公開する設定では、そのアプリとつなぐ相手の秘密の値が無いと名指す（上流）—— 変異 2 本、升 GRD-5・GRD-9
       - 検査 TST-1128 `test/secret-schema-drift.test.ts` `the standalone CLI and core agree on runtime-enforced core secret names`
       - 検査 TST-1129 `test/secret-schema-drift.test.ts` `each core secret is named by exactly one spec, so boot failures never repeat a name`
       - 検査 TST-1132 `test/secret-schema-drift.test.ts` `deploy/core/Dockerfile pins NODE_ENV=production — the "production" secret gate is load-bearing on that line`
       - 検査 TST-1133 `test/secret-schema-drift.test.ts` `both porter roles share PORTER_DEPLOY_API_TOKEN`
       - 検査 TST-1134 `test/secret-schema-drift.test.ts` `shared Fly publishing validates its private peer secret`
+      - 検査 TST-5189 `test/start-settings-entrances.test.ts` `PRM-275: a start without the secrets it needs stops and names each of them once: production's own, a model key, Porter's and the shared Fly app's`
     - PRM-1028 parseProviderBaseUrl は「 https://gw.example.com/v1// 」を https://gw.example.com/v1 にし、URL でない値・ftp の URL・利用者とパスワードを持つ URL・query か fragment を持つ URL を断る。providerBaseUrlsFromEnv は ANTHROPIC_BASE_URL と OPENAI_BASE_URL を末尾の斜線を除いて読み、空白だけの OPENROUTER_BASE_URL は入れない。loadConfig も ANTHROPIC_BASE_URL と OPENAI_BASE_URL から同じように providerBaseUrls を作り、どちらも無ければ空にし、nope という OPENAI_BASE_URL を断る（上流）—— 変異 14 本、升 GRD-9
       - 検査 TST-2777 `test/provider-endpoints.test.ts` `parseProviderBaseUrl normalizes trailing slashes and whitespace`
       - 検査 TST-2778 `test/provider-endpoints.test.ts` `parseProviderBaseUrl rejects bad values`

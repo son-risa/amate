@@ -19856,19 +19856,7 @@
   },
   "TST-4899": {
     "file": "test/app-access-entrances.test.ts",
-    "promises": [
-      "PRM-217",
-      "PRM-218",
-      "PRM-221",
-      "PRM-222",
-      "PRM-236",
-      "PRM-302",
-      "PRM-521",
-      "PRM-578",
-      "PRM-580",
-      "PRM-1326",
-      "PRM-1327"
-    ]
+    "promises": ["PRM-217", "PRM-218", "PRM-221", "PRM-222", "PRM-578", "PRM-580", "PRM-1326", "PRM-1327"]
   },
   "TST-4958": {
     "file": "test/named-person-entrances.test.ts",
@@ -20315,7 +20303,7 @@
   },
   "TST-4968": {
     "file": "cli/test/database-url-and-secrets-push-entrances.test.ts",
-    "promises": ["PRM-1582", "PRM-1583", "PRM-1584", "PRM-1586"]
+    "promises": ["PRM-1582", "PRM-1584"]
   },
   "TST-4969": {
     "file": "cli/test/database-url-and-secrets-push-entrances.test.ts",
@@ -20461,7 +20449,7 @@
   },
   "TST-4995": {
     "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
-    "promises": ["PRM-67", "PRM-1103", "PRM-1280", "PRM-1306", "PRM-1307", "PRM-1388", "PRM-1686"]
+    "promises": ["PRM-67", "PRM-1103", "PRM-1280", "PRM-1306", "PRM-1307"]
   },
   "TST-4996": {
     "file": "test/analytics-setting-and-sentry-report-entrances.test.ts",
@@ -20495,7 +20483,7 @@
   },
   "TST-5001": {
     "file": "test/broker-and-ingress-entrances.test.ts",
-    "promises": ["PRM-55", "PRM-57", "PRM-135", "PRM-141", "PRM-498", "PRM-1253", "PRM-1843"]
+    "promises": ["PRM-135", "PRM-498", "PRM-1253", "PRM-1843"]
   },
   "TST-5002": {
     "file": "test/broker-and-ingress-entrances.test.ts",
@@ -20924,7 +20912,7 @@
   },
   "TST-5076": {
     "file": "test/outside-source-and-secret-entrances.test.ts",
-    "promises": ["PRM-59", "PRM-144", "PRM-641", "PRM-1355", "PRM-1356", "PRM-1365", "PRM-1529", "PRM-1634", "PRM-2067"]
+    "promises": ["PRM-59", "PRM-144", "PRM-641", "PRM-1356", "PRM-1365", "PRM-1529", "PRM-1634", "PRM-2067"]
   },
   "TST-5077": {
     "file": "test/outside-source-and-secret-entrances.test.ts",
@@ -21217,7 +21205,6 @@
   "TST-5123": {
     "file": "test/start-settings-entrances.test.ts",
     "promises": [
-      "PRM-275",
       "PRM-1028",
       "PRM-1032",
       "PRM-1037",
