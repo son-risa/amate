@@ -888,6 +888,11 @@
     "settings": ["S-581"]
   },
   "PRM-95": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/egress-authz-main.ts"] }
+    },
     "name": "If the address a name resolves to is a blocked address or the machine itself (loopback), it is blocked. Addresses written in another notation are blocked too",
     "ja": "名前を引いた先が止める住所や自分自身（loopback）なら止める。書き方を変えた住所でも止める",
     "requirement": "REQ-64",
@@ -897,6 +902,11 @@
     "settings": ["S-581"]
   },
   "PRM-96": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/egress-authz-main.ts"] }
+    },
     "name": "Traffic without a pass is blocked by default, and forged, wrong-destination and expired passes are blocked too",
     "ja": "通行証の無い通信は既定で止め、偽・宛先違い・期限切れの通行証も止める",
     "requirement": "REQ-65",
@@ -906,6 +916,11 @@
     "settings": ["S-165"]
   },
   "PRM-97": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/egress-authz-main.ts"] }
+    },
     "name": "Traffic whose name could not be resolved is blocked",
     "ja": "名前を引けなかった通信は止める",
     "requirement": "REQ-65",
@@ -933,6 +948,11 @@
     "settings": []
   },
   "PRM-100": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/reach/reach.ts"] }
+    },
     "name": "A private channel reaches its members and does not reach non-members",
     "ja": "プライベートチャンネルは、メンバーには届き、メンバーでない人には届かない",
     "requirement": "REQ-67",
@@ -1984,6 +2004,11 @@
     "settings": []
   },
   "PRM-202": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/admin/admin-service.ts", "src/api/routes/admin/scope-config.ts#whoami"] }
+    },
     "name": "To a request asking whether someone is an admin, AMATE answers not an admin for a person who has not been given the authority, a person of another organization, and a request with no name written, and refuses a request with no signature or a mismatched signature",
     "ja": "管理者かを尋ねる求めに、AMATE は、権限を与えていない人・ほかの組織の人・名前を書いていない求めを管理者でないと答え、署名が無いか合わない求めは断る",
     "requirement": "REQ-112",
@@ -2251,6 +2276,11 @@
     "settings": []
   },
   "PRM-230": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (a published skill whose signature does not match is not offered) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（署名が合わない公開済みのスキルを出さないこと）は、この約束に触れない",
+      "upstream": { "files": ["src/skills/skill-store.ts"] }
+    },
     "name": "A skill shared from person to person can be used by the AI only when everyone in the conversation is the owner or someone it was shared with, and cannot be used if even one person not shared with is there; when a skill of the same name exists among the person's, channel's or organization's skills visible in that conversation, that one is used; and a share of a skill not yet published and a share whose owner in the sharing record differs from the skill's true owner are treated as nonexistent",
     "ja": "人から人へ共有したスキルは、会話にいる人がみな持ち主か共有を受けた人のときだけ AI が使え、共有を受けていない人が 1 人でもいると使えず、その会話で見える本人・チャンネル・組織のスキルに同じ名前のものがあるときは、そちらが使われ、まだ公開していないスキルの共有と、共有の記録に書いた持ち主がスキルの本当の持ち主と違う共有は、無いものとして扱われる",
     "requirement": "REQ-126",
@@ -2260,6 +2290,11 @@
     "settings": []
   },
   "PRM-231": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (the Outlook skill added to the skills that wait for a connection, names looked up only among those listed) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（接続を待つスキルに Outlook を足したこと、一覧に書いた名前だけを引くこと）は、この約束に触れない",
+      "upstream": { "files": ["src/core/orchestrator/turn-helpers.ts"] }
+    },
     "name": "A skill for using an external service (a skill for Google, Dropbox, Linear, Slack and so on) is shown to the AI only when the admin has connected that external service",
     "ja": "外部サービスを使うためのスキル（Google・Dropbox・Linear・Slack などのスキル）は、管理者がその外部サービスをつないだときだけ AI に示される",
     "requirement": "REQ-126",
@@ -2965,6 +3000,11 @@
     "settings": []
   },
   "PRM-304": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an admin unlock counts only for the scope it names, a check that an agent's run is still active) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（管理者の解錠をその範囲だけに効かせること、AI の実行が続いているかの確かめ）は、この約束に触れない",
+      "upstream": { "files": ["src/api/routes/admin/users.ts#resetUserToBrandNew", "src/api/routes/shared.ts"] }
+    },
     "name": "The admin screen's request to return a user to brand new is refused with 403 from a person who is not an admin, and when an admin resets a person who has one personal conversation, that conversation is deleted and the initial guide returns to before starting",
     "ja": "管理画面で利用者を新品に戻す求めは、管理者でない人からは 403 で断られ、個人の会話が 1 件の人を管理者が戻すと、その会話が消え、始めの案内は始める前に戻る",
     "requirement": "REQ-130",
@@ -3380,6 +3420,11 @@
     "settings": []
   },
   "PRM-356": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an admin unlock counts only for the scope it names, a check that an agent's run is still active, a pack with copies in a person's own scope refused outside a private place) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（管理者の解錠をその範囲だけに効かせること、AI の実行が続いているかの確かめ、個人の範囲に写しのあるパックを自分だけの場所の外では断ること）は、この約束に触れない",
+      "upstream": { "files": ["src/api/routes/shared.ts", "src/api/routes/skill-packs.ts"] }
+    },
     "name": "Only an admin can handle packs, and when an admin handles a pack it is left in the audit record",
     "ja": "パックを扱えるのは管理者だけで、管理者がパックを扱うと、監査の記録に残る",
     "requirement": "REQ-47",
@@ -3623,6 +3668,11 @@
     "closed": "検査の道具の性質"
   },
   "PRM-405": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/crons.ts"] }
+    },
     "name": "A request with a malformed body is answered 400, and a request for a resource or route that does not exist is answered 404, never a silent 200 or a 500",
     "ja": "形の崩れた本文の求めには 400 を返し、無い資源や route への求めには 404 を返し、黙った 200 や 500 は返さない",
     "requirement": "REQ-162",
@@ -4429,6 +4479,11 @@
     "settings": []
   },
   "PRM-480": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (the connected account's id in the audit row) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（つないだアカウントの番号を監査の行に書くこと）は、この約束に触れない",
+      "upstream": { "files": ["src/api/routes/composio-callback.ts"] }
+    },
     "name": "POST /v1/composio/complete-auth from alice's browser, after her authorize call with callback https://qm.example/s/chat?composioReturn=state and with user_id bob in the body, calls complete_auth with session_uri opaque and alice's Composio user id, answers returnTo with that callback URL, and leaves no saved return; a saved return already expired answers returnTo null and is deleted; signed in through oidc:alice linked to alice, it sends alice's Composio user id, answers the saved callback URL and leaves no saved return; and a Composio 400 or a missing session URI answers 400 and records composio.connect_failed for unknown",
     "ja": "alice のブラウザからの POST /v1/composio/complete-auth は、callback https://qm.example/s/chat?composioReturn=state での authorize の呼び出しの後、本文に user_id bob があっても、不透明な session_uri と alice の Composio のユーザー id で complete_auth を呼び、その callback URL の returnTo を返し、保存された戻りを残さない。すでに期限切れの保存された戻りには returnTo null を返して削除する。alice にリンクされた oidc:alice でサインインしていれば、alice の Composio のユーザー id を送り、保存された callback URL を返し、保存された戻りを残さない。Composio の 400 や session URI の欠落は 400 を返し、unknown について composio.connect_failed を記録する",
     "requirement": "REQ-238",
@@ -4811,6 +4866,11 @@
     "settings": []
   },
   "PRM-515": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/user-model-auth.ts"] }
+    },
     "name": "POST /v1/user-model-auth/account answers 403 to a body naming principalId bob@default-org under alice@default-org's verified portal identity, and, once the organization requires a personal AI account, answers 403 to alice@default-org choosing company",
     "ja": "POST /v1/user-model-auth/account は、alice@default-org の確認済みのポータルの身元のもとで principalId bob@default-org を名指す本文に 403 を返し、組織が個人の AI アカウントを要るようになった後は、company を選ぶ alice@default-org に 403 を返す",
     "requirement": "REQ-254",
@@ -6211,6 +6271,11 @@
     "settings": []
   },
   "PRM-744": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/secret-drop.ts"] }
+    },
     "name": "POST /v1/keychain/drops onBehalfOf U_NEVER_SPOKE, who has not spoken in U_A's channel turn, answers 403",
     "ja": "U_A のチャンネルの回でまだ話していない U_NEVER_SPOKE の onBehalfOf の POST /v1/keychain/drops は、403 を返す",
     "requirement": "REQ-329",
@@ -7352,6 +7417,13 @@
     "settings": []
   },
   "PRM-1024": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an admin unlock counts only for the scope it names, a check that an agent's run is still active, a pack with copies in a person's own scope refused outside a private place, after the admin check) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（管理者の解錠をその範囲だけに効かせること、AI の実行が続いているかの確かめ、管理者かを見た後で、個人の範囲に写しのあるパックを自分だけの場所の外では断ること）は、この約束に触れない",
+      "upstream": {
+        "files": ["src/api/routes/admin/memory.ts", "src/api/routes/shared.ts", "src/api/routes/skill-packs.ts"]
+      }
+    },
     "name": "The insecure test servers that the memory-http and skill-packs-routes tests start answer 403 to these requests sent with x-admin-actor nobody@default-org, who holds no admin grant, neither org_admin nor one with owner standing: GET /v1/admin/memory/scopes; DELETE /v1/admin/memory?scope=channel:C9 for the id of the fact in that notebook, after which the notebook still holds the fact; GET /v1/admin/skill-packs/:id/catalog for a registered pack; PATCH /v1/admin/skill-packs/:id with syncMode tracked for a registered pinned pack, after which the pack stays pinned; DELETE /v1/admin/skill-packs/:id for a registered pack, after which that pack is still the one registered pack; and POST /v1/admin/skill-packs/:id/sync for a registered pack",
     "ja": "memory-http と skill-packs-routes の試験が立てる、署名を確かめない試験用の server は、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない x-admin-actor nobody@default-org の次の求めに、403 を返す。GET /v1/admin/memory/scopes。そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 で、その後もノートはその事実を持つ。登録されたパックの GET /v1/admin/skill-packs/:id/catalog。登録された固定のパックへの syncMode tracked つきの PATCH /v1/admin/skill-packs/:id で、その後もパックは固定のままである。登録されたパックの DELETE /v1/admin/skill-packs/:id で、その後もそのパックは登録された唯一のパックである。登録されたパックの POST /v1/admin/skill-packs/:id/sync",
     "requirement": "REQ-130",
@@ -7411,6 +7483,11 @@
     "settings": ["S-142"]
   },
   "PRM-1030": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/deploy/deploy-settings.ts#deployAppsEnv"] }
+    },
     "name": "loadConfig with DEPLOY_APPS_SESSION_SECRET and PUBLIC_WEB_URL https://qm.example.com/ sets the deployed apps' sign-in address to https://qm.example.com and its path to /auth/login; it accepts DEPLOY_APPS_LOGIN_PATH /auth/trusted/login and refuses //evil.example; DEPLOY_APPS_LOGIN_URL https://portal.example.com/ becomes the address without the trailing slash; DEPLOY_APPS_SESSION_SECRET with neither address is refused, and DEPLOY_APPS_LOGIN_URL without DEPLOY_APPS_SESSION_SECRET is refused; PORTAL_SESSION_SECRET with PUBLIC_WEB_URL becomes the viewer secret, with no address it sets none, and DEPLOY_APPS_SESSION_SECRET wins over it",
     "ja": "loadConfig は DEPLOY_APPS_SESSION_SECRET と PUBLIC_WEB_URL https://qm.example.com/ で、公開アプリのサインインの宛先を https://qm.example.com、道を /auth/login にする。DEPLOY_APPS_LOGIN_PATH の /auth/trusted/login は受け、//evil.example は断る。DEPLOY_APPS_LOGIN_URL https://portal.example.com/ は末尾の斜線を除いて宛先になる。どちらの宛先も無い DEPLOY_APPS_SESSION_SECRET と、DEPLOY_APPS_SESSION_SECRET の無い DEPLOY_APPS_LOGIN_URL は断る。PUBLIC_WEB_URL のある PORTAL_SESSION_SECRET は閲覧の秘密になり、宛先が無ければ何も付けず、DEPLOY_APPS_SESSION_SECRET があればそちらが勝つ",
     "requirement": "REQ-22",
@@ -8115,6 +8192,11 @@
     "settings": []
   },
   "PRM-1136": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/auth-broker.ts", "src/tenants/self-serve.ts"] }
+    },
     "name": "On a deployment with no single fixed tenant that holds a portal identity secret and a tenant provisioner, when the provisioner sets the tenant up, POST /v1/auth/broker/self-serve assertions naming the same external org, however many arrive at once, land in one new tenant and make every person who sent one an admin of it, and a later assertion with the same external org id, from a person not offboarded from that tenant while the operator has not stopped serving it, answers that tenant even under a new name",
     "ja": "組織を 1 つに決めておらず、portal の身元の鍵と組織を作る係を持つ配備で、係が組織を整えたとき、同じ外の組織を名乗る POST /v1/auth/broker/self-serve の主張は、何人から同時に来ても 1 つの新しい組織にまとまり、主張した人はみなその組織の管理者になる。同じ外の組織の id での後の主張は、その組織から外されていない人からで、運用者がその組織を止めていなければ、名前が変わっていても同じ組織を返す",
     "requirement": "REQ-51",
@@ -8124,6 +8206,13 @@
     "settings": []
   },
   "PRM-1137": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": {
+        "files": ["src/api/routes/admin/offboard.ts#offboardTrustedSubject", "src/api/routes/auth-broker.ts"]
+      }
+    },
     "name": "On a deployment with a trusted OIDC issuer configured, POST /v1/auth/broker/offboard-trusted-subject answers 401 to a request not signed with the right key, and 400 to a body whose apply is not a boolean or whose tenant is not shaped as a tenant id",
     "ja": "信頼する発行元（trusted OIDC issuer）を設定した配備で、POST /v1/auth/broker/offboard-trusted-subject は、正しい鍵で署名していない求めに 401 を返し、apply が真偽値でない本文と、tenant が組織の id の形でない本文には 400 を返す",
     "requirement": "REQ-51",
@@ -8394,6 +8483,11 @@
     "settings": []
   },
   "PRM-1226": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/directory.ts", "src/directory/postgres-directory-store.ts"] }
+    },
     "name": "On a deployment with one fixed tenant that accepts unsigned source requests, GET /v1/directory/meta answers 200 with workspaceUrl null and appIconUrl null while no directory push has carried them, and after a directory push (POST /v1/directory) carrying an https workspace URL with no path that ends in a slash and an app icon URL, it answers that workspace URL without the trailing slash and that app icon URL",
     "ja": "組織を 1 つに決め、署名の無い source の求めを通す配備で、GET /v1/directory/meta は、名簿の押し込みがまだそれを運んでいないうちは、200 と workspaceUrl null・appIconUrl null を返す。末尾に / のある、https でパスの無いワークスペースの住所とアプリのアイコンの住所を運ぶ名簿の押し込み（POST /v1/directory）の後は、末尾の / を除いたそのワークスペースの住所と、そのアイコンの住所を返す",
     "requirement": "REQ-415",
@@ -8412,6 +8506,11 @@
     "settings": []
   },
   "PRM-1228": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/directory.ts"] }
+    },
     "name": "On a deployment with no single fixed tenant, with a portal identity secret, that accepts unsigned source requests, GET /v1/principals/:id/canonical answers 401 to a request carrying neither a portal identity nor a capability token, and 200 to a request carrying that person's portal identity for a tenant whose directory lists them",
     "ja": "組織を 1 つに決めていない、portal の身元の鍵を持ち署名の無い source の求めを通す配備で、GET /v1/principals/:id/canonical は、portal の身元も能力の札も無い求めには 401 を返し、その人を名簿に持つ組織の、その人の portal の身元つきの求めには 200 を返す",
     "requirement": "REQ-416",
@@ -8421,6 +8520,11 @@
     "settings": []
   },
   "PRM-1229": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an audit row when a display name changes) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（表示名が変わったときの監査の行）は、この約束に触れない",
+      "upstream": { "files": ["src/api/routes/directory.ts"] }
+    },
     "name": "On a deployment with no single fixed tenant that requires a signed portal identity and accepts unsigned source requests, POST /v1/principals/profile answers 403 to a body whose principalId names someone other than the internal person in the portal identity, and 400 to a body whose principalId is that person and whose displayName is empty",
     "ja": "組織を 1 つに決めていない、署名した portal の身元を求め、署名の無い source の求めを通す配備で、POST /v1/principals/profile は、内の人である portal の身元の人と違う人を principalId に名指す本文に 403 を返し、principalId が portal の身元の人自身で displayName が空の本文に 400 を返す",
     "requirement": "REQ-416",
@@ -8430,6 +8534,11 @@
     "settings": []
   },
   "PRM-1230": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (an audit row when a display name changes, the wording of the refusal to link an app as a person) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（表示名が変わったときの監査の行、アプリを人として結ぶのを断る文）は、この約束に触れない",
+      "upstream": { "files": ["src/api/routes/directory.ts", "src/identity/user-store.ts"] }
+    },
     "name": "On a deployment with no single fixed tenant that requires a signed portal identity and accepts unsigned source requests, POST /v1/principals/profile whose principalId is the internal person in the portal identity and who has no name recorded yet answers 200 with ok true and changed true, and afterwards GET /v1/principals/:id/canonical for that id answers as displayName the name sent, with leading and trailing spaces removed and runs of spaces reduced to one",
     "ja": "組織を 1 つに決めていない、署名した portal の身元を求め、署名の無い source の求めを通す配備で、principalId が内の人である portal の身元の人自身で、まだ名前を記録していない人への POST /v1/principals/profile は、200 と ok true・changed true を返す。その後のその id の GET /v1/principals/:id/canonical は、送った名前の前後の空白を除き、続く空白を 1 つにしたものを displayName に返す",
     "requirement": "REQ-416",
@@ -8853,6 +8962,11 @@
     "settings": []
   },
   "PRM-1246": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/admin/spend.ts", "src/api/routes/shared.ts"] }
+    },
     "name": "On a deployment with no spend export token, GET /v1/spend/export answers 404; on one with a token it answers 401 to the requests tried without Bearer and that token (none, a wrong token, the token without Bearer, the source signing secret, an x-admin-actor header, a source signature), and records no audit event for them",
     "ja": "費用の書き出しの鍵を持たない配備で、GET /v1/spend/export は 404 を返す。鍵を持つ配備では、試した「Bearer とその鍵」でない求め（無し・違う鍵・Bearer の無い鍵・source の署名の鍵・x-admin-actor の見出し・source の署名）に 401 を返し、それらの求めでは監査の行を残さない",
     "requirement": "REQ-27",
@@ -8862,6 +8976,11 @@
     "settings": []
   },
   "PRM-1247": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/admin/spend.ts"] }
+    },
     "name": "With the spend export token, GET /v1/spend/export answers 400 to the windows tried that give epoch milliseconds, have to not after from, or span 94 days, and 200 to a window of exactly 93 days",
     "ja": "費用の書き出しの鍵を渡すと、GET /v1/spend/export は、試した期間のうち、エポックのミリ秒で渡したもの・to が from より後でないもの・94 日にわたるものに 400 を返し、ちょうど 93 日の期間には 200 を返す",
     "requirement": "REQ-27",
@@ -8871,6 +8990,11 @@
     "settings": []
   },
   "PRM-1248": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/admin/spend.ts"] }
+    },
     "name": "With the spend export token, GET /v1/spend/export answers rows that keep a channel's live and webhook spend apart and add one person's two live turns on one day and one model into one row with calls 2; it lists in crons the title, owner, schedule and enabled of a billed cron without its task; and it records one spend.export audit event naming the window and the row count",
     "ja": "費用の書き出しの鍵を渡すと、GET /v1/spend/export は、rows で、1 つのチャンネルの会話と Webhook の費用を別の行に分け、1 人の同じ日・同じモデルでの会話 2 回を calls 2 の 1 行にまとめる。crons には、費用のついた定期実行の題・持ち主・予定・enabled を、その仕事の文を除いて並べる。書き出すと、期間と行の数を書いた spend.export の監査の行を 1 つ残す",
     "requirement": "REQ-27",
@@ -8880,6 +9004,11 @@
     "settings": []
   },
   "PRM-1249": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/apps.ts"] }
+    },
     "name": "On a deployment with no spend export token, GET /v1/apps/export answers 404; on one with a token it answers 401 to the requests tried without Bearer and that token (the same six as for the spend export), and lists no apps for them",
     "ja": "費用の書き出しの鍵を持たない配備で、GET /v1/apps/export は 404 を返す。鍵を持つ配備では、試した「Bearer とその鍵」でない求め（費用の書き出しと同じ 6 つ）に 401 を返し、それらの求めではアプリの一覧を読まない",
     "requirement": "REQ-22",
@@ -8889,6 +9018,11 @@
     "settings": []
   },
   "PRM-1250": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/apps.ts"] }
+    },
     "name": "With the spend export token, GET /v1/apps/export answers 400 without principalId; for a principalId it lists the apps tried, all of which the person may read, except the archived one, giving each address without its access parameter",
     "ja": "費用の書き出しの鍵を渡すと、GET /v1/apps/export は、principalId が無いと 400 を返す。principalId を渡すと、試したアプリ（どれもその人に読む権限がある）のうちアーカイブしたものを除いて並べ、それぞれの住所から access の引数を外す",
     "requirement": "REQ-22",
@@ -8898,6 +9032,11 @@
     "settings": []
   },
   "PRM-1251": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/apps.ts"] }
+    },
     "name": "With the spend export token, GET /v1/apps/export for a principalId marks owned true for the app in that person's own scope and not for an app the person created in another person's scope, and records one audit event naming the person and the number of apps",
     "ja": "費用の書き出しの鍵を渡すと、GET /v1/apps/export は、principalId の人自身の範囲にあるアプリに owned true を付け、その人が作ったが他人の範囲にあるアプリには付けない。書き出すと、その人とアプリの数を書いた監査の行を 1 つ残す",
     "requirement": "REQ-22",
@@ -9548,6 +9687,11 @@
     "settings": []
   },
   "PRM-1346": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/admin.ts"] }
+    },
     "name": "GET, PUT and DELETE /v1/admin/discord-tenant answer 403 to a workspace owner who is not an org admin, and 403 with identity links are portal-only to an agent run carrying an org admin's own authority; an org admin's GET answers 200",
     "ja": "GET・PUT・DELETE /v1/admin/discord-tenant は、組織の管理者でないワークスペースの owner に 403 を返し、組織の管理者の本人の権限を持つ AI の回にも identity links are portal-only の 403 を返す。組織の管理者の GET には 200 を返す",
     "requirement": "REQ-424",
@@ -9941,6 +10085,11 @@
     "settings": []
   },
   "PRM-1384": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/user-model-auth.ts"] }
+    },
     "name": "POST /v1/user-model-auth/chatgpt/start answers 403 to a body naming a person other than the signed-in one",
     "ja": "POST /v1/user-model-auth/chatgpt/start は、サインインした本人でない人を名指す body に 403 を返す",
     "requirement": "REQ-254",
@@ -10582,6 +10731,11 @@
     "settings": ["S-390"]
   },
   "PRM-1446": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/egress-authz-main.ts"] }
+    },
     "name": "With ORG_ID unset and CORE_ORG_ID set, the outbound-traffic gate answers 200 to a pass issued for that organization and 403 to one issued for another; with neither set it answers 200 to a valid pass whatever its organization",
     "ja": "ORG_ID が無く CORE_ORG_ID があるとき、外への通信の門は、その組織に出した通行証に 200、別の組織に出した通行証に 403 を返す。どちらも無いときは、組織を問わず、正しい通行証に 200 を返す",
     "requirement": "REQ-65",
@@ -11505,6 +11659,11 @@
     "settings": []
   },
   "PRM-1542": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/connectors/connector-client-store.ts#decryptSecret"] }
+    },
     "name": "Connector secrets saved before the encryption key was split off can still be read under the new key while the old key is kept as a fallback; with no fallback, or a wrong one, reading fails",
     "ja": "暗号の鍵を分ける前に保存した接続の秘密は、前の鍵を控えに残しておけば、新しい鍵に替えた後も読める。控えが無いときと、控えが違う鍵のときは、読むのに失敗する",
     "requirement": "REQ-76",
@@ -11758,6 +11917,11 @@
     "settings": []
   },
   "PRM-1565": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (translation, no desktop client named with a turn, who wrote a message) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（訳、送るときにデスクトップのアプリを名乗らないこと、書いた人の印）は、この約束に触れない",
+      "upstream": { "files": ["plugins/web-ui/src/core-bridge.ts"] }
+    },
     "name": "On the web, once the decision on a credential request is accepted, its card stays away, even when the next refresh fails or a late answer still lists the request, and deciding it again sends nothing. When sending fails or the answer says the request is still pending, the card stays. In a conversation that is only being read, an approval for one time is sent to the credential's own address as one time",
     "ja": "Web で鍵の頼みへの答えが受け付けられたら、次の読み直しが失敗しても、遅れて届いた一覧にその頼みがまだ載っていても、札は出てこず、もう一度決めても何も送らない。送るのに失敗したときと、まだ待っているという返事のときは、札が残る。読むだけの会話では、1 回だけの承認を、鍵の頼みの専用の住所へ 1 回だけとして送る",
     "requirement": "REQ-74",
@@ -11910,6 +12074,11 @@
     "settings": []
   },
   "PRM-1579": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["cli/src/cli.ts", "cli/src/commands/admin-login.ts"] }
+    },
     "name": "`qm admin-login` works from the deployment's config file and its .env, reading the secret and the administrators under the names the config gives them, or from environment variables alone. With the config file, its standard output does not contain the session secret. An email address that is no administrator, an option it does not know and an extra argument each make it fail and print nothing on standard output",
     "ja": "`qm admin-login` は、配備の設定の file と .env から、秘密と管理者を設定が付けた名で読んで動き、環境変数だけでも動く。設定の file で動かしたとき、標準出力に session の秘密は入らない。管理者でないメールの住所、知らない指定、余分な引数は、どれも失敗になり、標準出力には何も出さない",
     "requirement": "REQ-283",
@@ -12616,6 +12785,11 @@
     "settings": []
   },
   "PRM-1650": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/inbound-tenant.ts#withInboundTenant"] }
+    },
     "name": "On an address several organizations share, an app under /d/ is looked up in the organization of the signed-in person. When two organizations use the same app name, each person gets the app of their own, and an app of another organization is not found by its id or by its name",
     "ja": "いくつもの組織が使う住所では、/d/ の下のアプリは、サインインしている人の組織の中で探す。2 つの組織が同じ名のアプリを持つときは、それぞれ自分の組織のアプリが出て、別の組織のアプリは、id でも名でも見つからない",
     "requirement": "REQ-51",
@@ -12625,6 +12799,11 @@
     "settings": []
   },
   "PRM-1651": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/inbound-tenant.ts#withInboundTenant", "src/api/request-tenant.ts"] }
+    },
     "name": "A sign-in text signed with another secret does not choose the organization for an app under /d/. The app's own organization is used, and a name that two organizations use leads to no app",
     "ja": "別の秘密で署名したサインインの文は、/d/ の下のアプリの組織を決めない。そのときはアプリ自身の組織を使い、2 つの組織が使っている名では、どのアプリにも着かない",
     "requirement": "REQ-51",
@@ -13891,6 +14070,11 @@
     "settings": []
   },
   "PRM-1769": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/app-sessions.ts"] }
+    },
     "name": "In a turn that someone from outside the organization can see, and in a scheduled run whose result goes to a room, AI cannot attach a file from Files that a person keeps for themselves and has not shared, not even one of the person it works for. In the first, it can attach the files of that room",
     "ja": "社外の人の目に触れる回と、結果が部屋へ届く定期実行の回では、AI は、保存されたファイルのうち、人が自分のものとして置き、分け与えていないものを便に添えられない。頼んだ本人のファイルでも同じ。社外の人の目に触れる回では、その部屋のファイルは添えられる",
     "requirement": "REQ-95",
@@ -13900,6 +14084,11 @@
     "settings": []
   },
   "PRM-1770": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/reach.ts", "src/core/attachments.ts"] }
+    },
     "name": "When AI names several files for a message and one of them cannot be found, nothing is sent, neither the text nor the other files. The answer names the missing file, and no copy made of the others for sending is left behind",
     "ja": "AI が便に添えるファイルのうち 1 つでも見つからなければ、文もほかのファイルも送らない。答えは見つからないファイルの名を言い、送るために作ったほかのファイルの写しも残さない",
     "requirement": "REQ-107",
@@ -13927,6 +14116,11 @@
     "settings": []
   },
   "PRM-1773": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/app-sessions.ts", "src/api/routes/reach.ts"] }
+    },
     "name": "In a turn that a Slack bot started in a chat of its own, AI cannot attach files from Files that are kept under that bot's own id. It can attach the files of the organization",
     "ja": "Slack のボットが、自分だけの会話で始めた回では、AI は、そのボットの id で保存されたファイルを便に添えられない。組織のファイルは添えられる",
     "requirement": "REQ-95",
@@ -13936,6 +14130,11 @@
     "settings": []
   },
   "PRM-1774": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/reach.ts", "src/core/attachments.ts", "src/reach/reach.ts"] }
+    },
     "name": "The workspace files that AI names go out with the text of its message, each with its content, and a copy of each is kept in Files. A message for which it names no file carries none",
     "ja": "AI が作業場から名指ししたファイルは、中身をそのままに、便の文と一緒に届く。それぞれの写しは、保存されたファイルにも残る。ファイルを名指ししない便には何も付かない",
     "requirement": "REQ-43",
@@ -13954,6 +14153,11 @@
     "settings": []
   },
   "PRM-1776": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/reach.ts", "src/core/attachments.ts"] }
+    },
     "name": "A request to send is refused when its files are not a list of workspace paths and ids from Files, when a path has a .. step, and when files come with a reaction",
     "ja": "送る頼みは、添えるファイルが、作業場の道と保存されたファイルの番号の並びでないとき、道に .. の段があるとき、リアクションにファイルを付けたときに断る",
     "requirement": "REQ-107",
@@ -16314,6 +16518,11 @@
     "closed": "検査の道具の性質"
   },
   "PRM-2013": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/api/routes/apps.ts"] }
+    },
     "name": "At a published app's own address, when the app answers a request with 429 and no body, a request that follows at once to the same core is answered 429 with a retry-after header, and the app is not asked again",
     "ja": "公開したアプリ自身のアドレスで、アプリが求めに本文の無い 429 を返すと、同じ本体へすぐ続く求めには retry-after のヘッダを付けた 429 を返し、アプリにはもう一度求めない",
     "requirement": "REQ-24",
@@ -16791,6 +17000,11 @@
     "settings": []
   },
   "PRM-2068": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (the run's person, id and scope added to the settings listed as not secret) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（秘密でない設定の一覧に、実行の人・番号・範囲を足したこと）は、この約束に触れない",
+      "upstream": { "files": ["src/security/secret-masking.ts"] }
+    },
     "name": "The masking of command output replaces a key given to the command at any length, and a value of the command's environment from eight characters up, except the settings listed as not secret. From eight characters up it also replaces the base64 of the value, and leaves none of its lines when a line break splits it. The tests call the masking directly",
     "ja": "命令の出力の伏せ字は、命令に渡した鍵はどの長さでも、命令の環境変数の値は、秘密でないと決めた設定を除き、8 文字から置き換える。8 文字からは、値の base64 も置き換え、途中で改行されていても、どの行も残さない。試験は、伏せ字の処理を直に呼ぶ",
     "requirement": "REQ-94",
@@ -16800,6 +17014,11 @@
     "settings": []
   },
   "PRM-2069": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
+      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "upstream": { "files": ["src/security/secret-masking.ts"] }
+    },
     "name": "When the values to mask overlap in a text, the masking replaces them up to the end of the last one, and a value that contains the base64 of another is replaced whole, as written and URL-encoded. The tests call the masking directly",
     "ja": "伏せる値どうしが文の中で重なるとき、伏せ字は最後の値の終わりまでを置き換える。別の値の base64 を中に含む値は、そのままの形でも URL の形でも、まるごと置き換える。試験は、伏せ字の処理を直に呼ぶ",
     "requirement": "REQ-94",
