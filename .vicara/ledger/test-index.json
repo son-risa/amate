@@ -2538,7 +2538,8 @@
     "a_tests": [
       "app shell: forged and expired sessions cannot activate the shell",
       "app shell: manage grants are checked on every navigation and version request",
-      "app shell: a member of the creation channel cannot manage or open the app or its assets without a read grant"
+      "app shell: a member of the creation channel cannot manage or open the app or its assets without a read grant",
+      "app shell: an app cannot plant the owner cookie on its visitors"
     ]
   },
   "test/deploy-app-size.test.ts": {
@@ -2629,7 +2630,10 @@
   },
   "test/deploy-subdomain-reach.test.ts": {
     "kind": "B",
-    "a_tests": ["subdomain ingress: a capability link grants nothing — reach is the ACL alone"]
+    "a_tests": [
+      "subdomain ingress: a capability link grants nothing — reach is the ACL alone",
+      "subdomain ingress: the gateway vouches for the verified viewer with a per-deployment identity header"
+    ]
   },
   "test/deploy-subdomain-signin.test.ts": {
     "kind": "B",
@@ -2972,7 +2976,11 @@
     "kind": "C"
   },
   "test/generic-chat-surface.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": [
+      "the normal composer continues a private linked chat only when enabled (false)",
+      "the normal composer continues a private linked chat only when enabled (true)"
+    ]
   },
   "test/generic-chat-tenants.test.ts": {
     "kind": "B"
@@ -4120,7 +4128,8 @@
     "kind": "B"
   },
   "test/secret-drop.test.ts": {
-    "kind": "B"
+    "kind": "B",
+    "a_tests": ["channel mint → redeem saves the credential AND grants it to the asking conversation"]
   },
   "test/secret-key-migration.test.ts": {
     "kind": "D"
