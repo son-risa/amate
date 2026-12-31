@@ -21655,5 +21655,11 @@
     "name": "PRM-1586: qm secrets push on Fly names a required secret that has no value anywhere, and then creates no app and stores no secret",
     "runner": "cli:database-url-and-secrets-push-entrances",
     "promises": ["PRM-1586"]
+  },
+  "TST-5195": {
+    "file": "test/admin-private-read-entrances.test.ts",
+    "name": "PRM-248: an admin sees whose keys are kept, all of them, counted or one person's, never a secret, and a non-admin and the admin's agent in a channel do not",
+    "runner": "core:admin-private-read-entrances",
+    "promises": ["PRM-248"]
   }
 }

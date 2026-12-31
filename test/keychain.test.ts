@@ -1205,7 +1205,7 @@ describe("/v1/keychain routes (capability-authed)", () => {
     }));
     const unshared = async (actorId: string, scope: CapabilityClaims["scopeId"], extra: Partial<CapabilityClaims>) => {
       const cap = await capFor(actorId, scope, { internalAudience: true, ...extra });
-      const res = await get("/v1/keychain/unshared", cap);
+      const res = await fetch(`${base}/v1/keychain/unshared`, { headers: { "x-agent-capability": cap } });
       const text = await res.text();
       assert.doesNotMatch(text, /asc-private-key|npm_out|Acme Apps/);
       return res.status === 200 ? (JSON.parse(text) as { credentials: unknown[] }).credentials : res.status;

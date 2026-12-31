@@ -220,11 +220,13 @@
     "src/core/side-chat-context.ts": "7d585bd1077f5b71aa9607b0e424e27d5753dcffb7747ca95fb605a5bf2875c3",
     "src/core/turn-options.ts": "147efc61988481df2cfc59f9f43bf4b205f6a908d03fac9575aef8379f94535f",
     "src/core/turn-outcome.ts": "37224068f392eb12752776d2783ed501a94ef5b0236b9751e260626114faefb1",
+    "src/credentials/credential-injection.ts": "6bb230078f287770ae314fcd0e816c70f61ef917dde00c2bd127611dab6dcf21",
     "src/credentials/resident-paths.ts": "6904a08b046bb596fa8e3cb6d4ffe5e1df70189b8d5bd5ad4ee6975c134d5a64",
     "src/cron/cron-store.ts": "cebf549d220ab9b7aac00d9702dafbf37a9e9cb2a02fea7d9fd91330f8df31c6",
     "src/cron/managed.ts": "184040d77fdbbd072c2cfa15bfb716e4b8ea34fea1acdbf1d5ba671da39c3891",
     "src/cron/schedule.ts": "382e63dca93447a571d75ccf935c3a993ab2d02deb165b970dbcf2af44e8b7db",
     "src/cron/scheduler.ts": "a65ffe5448e3750954f6c9f6c420ae69e3733dd6d7fc4a5685a9434ce305f896",
+    "src/decisions/providers.ts": "a71ebeff52abdf567e2d2cb03e193cc03c5cbcad158f116550a642df40a47995",
     "src/delivery/off-chat-delivery.ts": "8e41e029095d4813653ac6d8d665693827092ae4dedff2f3b787f2553882345e",
     "src/delivery/postgres-delivery-store.ts": "8ae9cf874d1d63649c007dcb5948df8cd0980cde96bccc85d810fddb9906afaa",
     "src/delivery/relay.ts": "8b0ac73859e84470563ff5e9a90fb03a381cbf42adb3eeb1173818003677b0de",
@@ -303,7 +305,8 @@
     "src/model/model-overlay-store.ts": "5e1eca6fe7e2dfc8b71883b856e06a7ccb43672935cd396d25acc53ae8a9353c",
     "src/model/pi-models.ts": "af2a3a6422deb506632f64a8c08192e9ec42f162399e211bae1ca37edbd90329",
     "src/model/provider-endpoints.ts": {
-      "gatewayKey": "ffbf881edea7af140bc7fdbc7c053f2911dcb21525943f307174318a77e019e1"
+      "gatewayKey": "ffbf881edea7af140bc7fdbc7c053f2911dcb21525943f307174318a77e019e1",
+      "modelGatewayHeaders": "5564a0d851e20f7b6e276ce0eac62686a71419f0d9002ee6eafd7a8fedc04e7e"
     },
     "src/model/subscription-oauth.ts": "c5015e409e9678424a34c61d4d1d88b7fa84eed2d7fd6008c02b9842b65b5a0d",
     "src/monitors/monitor-broker.ts": "b792f6d2c2ef91ac589205f9287c75efd53e92c33d83293e1b6cc24e28a47b1c",
