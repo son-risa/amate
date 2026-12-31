@@ -633,7 +633,18 @@
     },
     "POST /v1/loops/:id/items/:itemId/action": {
       "ops": ["A-167"],
-      "promises": ["PRM-135", "PRM-138", "PRM-140", "PRM-141", "PRM-142", "PRM-311", "PRM-323", "PRM-1298", "PRM-1299"]
+      "promises": [
+        "PRM-135",
+        "PRM-138",
+        "PRM-140",
+        "PRM-141",
+        "PRM-142",
+        "PRM-311",
+        "PRM-323",
+        "PRM-1298",
+        "PRM-1299",
+        "PRM-2157"
+      ]
     },
     "POST /v1/loops/:id/items/:itemId/followup": {
       "ops": ["A-168"],
@@ -3301,7 +3312,18 @@
     "POST /api/loops/:id/items/:itemId/action": {
       "alias": "POST /v1/loops/:id/items/:itemId/action",
       "ops": ["A-167"],
-      "promises": ["PRM-135", "PRM-138", "PRM-140", "PRM-141", "PRM-142", "PRM-311", "PRM-323", "PRM-1298", "PRM-1299"]
+      "promises": [
+        "PRM-135",
+        "PRM-138",
+        "PRM-140",
+        "PRM-141",
+        "PRM-142",
+        "PRM-311",
+        "PRM-323",
+        "PRM-1298",
+        "PRM-1299",
+        "PRM-2157"
+      ]
     },
     "POST /api/loops/:id/items/:itemId/followup": {
       "alias": "POST /v1/loops/:id/items/:itemId/followup",

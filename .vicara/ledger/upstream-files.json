@@ -270,8 +270,8 @@
     "src/loops/output-store.ts": "385758e13d2c362125f13c1d6d41d374dff6c7944eb004418a63997c11e75508",
     "src/loops/runner.ts": "5d6c0913c94ebb7079d1252d83c7de5acadd4e5694d0915b58c5686be9edb95c",
     "src/loops/ship-gate.ts": "e9188c4edf2ac1b1971f8973a5c1c463ed0c41cb427b082dcd53088f196f63e5",
-    "src/loops/sources/gmail.ts": "02bcb2cbaa2aacd1de8a12ddf1a23aad3df8e246a327a91b2a5a7dcea7ba4147",
-    "src/loops/sources/slack.ts": "bca5bd2487a9078005e8d716f394e5b64a0383cf7a9c86069290e443fead65c8",
+    "src/loops/sources/gmail.ts": "9d18bc52aa055de42e0f0d257054bd6bca45ae0b594989966dfbd6d007c2c8f6",
+    "src/loops/sources/slack.ts": "a8dfecb8827a10015318559ddd961dc0e8bc0290a7010cf1d32af7db389cc7c1",
     "src/mcp/mcp-client.ts": "241d17595fa981880605d9621f32a2d1ccd35c24e1b2f8d0e5613732cc3416aa",
     "src/mcp/mcp-tool-service.ts": {
       "createMcpToolService": "836d55720f4f7d7c87f3a01d93f72241a01b2aec80f8daa4a2243edc0af9cec5"

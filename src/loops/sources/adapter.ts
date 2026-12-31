@@ -153,6 +153,12 @@ export function draftOf(item: LoopItem): ReplyDraft | null {
   return parseReplyDraft(item.proposal?.data);
 }
 
+export function draftToSend(item: LoopItem, args: LoopSourcePayload): ReplyDraft | null {
+  if (args.body !== undefined) return parseReplyDraft(args);
+  const held = draftOf(item);
+  return held && parseReplyDraft({ ...held, ...args });
+}
+
 export interface CommonSourceFields {
   title: string;
   from: string;

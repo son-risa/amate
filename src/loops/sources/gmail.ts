@@ -10,7 +10,7 @@ import {
   addressList,
   clip,
   clipOpt,
-  draftOf,
+  draftToSend,
   parseCommonFields,
   parseReplyDraft,
   tokenForAccount,
@@ -161,7 +161,7 @@ export const gmailAdapter: LoopSourceAdapter = {
   },
   async act(deps, item, kind, args) {
     if (kind !== "send") return { ok: false, reason: "bad_item", message: `gmail items do not support "${kind}"` };
-    const draft = args.body !== undefined ? parseReplyDraft(args) : draftOf(item);
+    const draft = draftToSend(item, args);
     if (!draft || !draft.body.trim()) return { ok: false, reason: "bad_item", message: "the draft is empty" };
     try {
       return await sendGmail(deps, item, { ...draft, body: draft.body.trim() });

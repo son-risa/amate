@@ -517,8 +517,8 @@
   },
   "PRM-56": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "en": "Upstream behavior unchanged: the check for a missing recipient is the same as upstream's; this fork's changes in the file named here are in how the account and the held draft are picked before it",
+      "ja": "上流の動きのまま。宛先が無いことの確かめは上流の版と同じで、ここに挙げた file での AMATE の差は、その前にアカウントと下書きを選ぶ所にある",
       "upstream": { "files": ["src/loops/sources/gmail.ts"] }
     },
     "name": "A Gmail item with no recipient is not sent",
@@ -1401,8 +1401,8 @@
   },
   "PRM-143": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (a host field on the Slack adapter) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（Slack の口に足した host の欄）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (a host field on the Slack adapter, and which draft and recipients a send accepts) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（Slack の口に足した host の欄と、送信がどの下書きと宛先を受け付けるか）は、この約束に触れない",
       "upstream": { "files": ["src/loops/sources/slack.ts"] }
     },
     "name": "Unrelated conversations and things that happened in another source are not piled up as events of the card",
@@ -17844,6 +17844,15 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-646"],
+    "settings": []
+  },
+  "PRM-2157": {
+    "name": "Sending a held Gmail or Outlook item with recipients in the request and no text takes the held draft's text to those recipients and not to the draft's own; recipients that cannot be read, or any recipients on a Slack item, are refused with 400 and nothing goes out",
+    "ja": "取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。読めない宛先と、Slack の項目に渡した宛先は 400 で断り、何も出ない",
+    "requirement": "REQ-45",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-167"],
     "settings": []
   }
 }

@@ -20128,7 +20128,7 @@
   {
     "id": "loop-gmail-held-draft-ignored",
     "file": "src/loops/sources/gmail.ts",
-    "find": "const draft = args.body !== undefined ? parseReplyDraft(args) : draftOf(item);",
+    "find": "const draft = draftToSend(item, args);",
     "replace": "const draft = parseReplyDraft(args);",
     "expect_red": ["TST-43"],
     "runner": "core:loop-source-send",
@@ -20163,9 +20163,9 @@
   },
   {
     "id": "loop-slack-invalid-draft-falls-back",
-    "file": "src/loops/sources/slack.ts",
-    "find": "const draft = args.body !== undefined ? parseReplyDraft(args) : draftOf(item);",
-    "replace": "const draft = (args.body !== undefined ? parseReplyDraft(args) : undefined) ?? draftOf(item);",
+    "file": "src/loops/sources/adapter.ts",
+    "find": "  if (args.body !== undefined) return parseReplyDraft(args);\n",
+    "replace": "  if (args.body !== undefined) return parseReplyDraft(args) ?? draftOf(item);\n",
     "expect_red": ["TST-565"],
     "runner": "core:loop-source-send",
     "promise": "PRM-141",
@@ -63813,7 +63813,7 @@
   {
     "id": "entrance-loop-gmail-held-draft-ignored",
     "file": "src/loops/sources/gmail.ts",
-    "find": "const draft = args.body !== undefined ? parseReplyDraft(args) : draftOf(item);",
+    "find": "const draft = draftToSend(item, args);",
     "replace": "const draft = parseReplyDraft(args);",
     "expect_red": ["TST-5184"],
     "runner": "core:broker-and-ingress-entrances",
@@ -64028,9 +64028,9 @@
   },
   {
     "id": "entrance-gmail-invalid-draft-falls-back",
-    "file": "src/loops/sources/gmail.ts",
-    "find": "const draft = args.body !== undefined ? parseReplyDraft(args) : draftOf(item);",
-    "replace": "const draft = (args.body !== undefined ? parseReplyDraft(args) : undefined) ?? draftOf(item);",
+    "file": "src/loops/sources/adapter.ts",
+    "find": "  if (args.body !== undefined) return parseReplyDraft(args);\n",
+    "replace": "  if (args.body !== undefined) return parseReplyDraft(args) ?? draftOf(item);\n",
     "aim": "a draft given directly in the send that cannot be read is replaced by the held draft",
     "why": "a mail the person did not ask for would go out",
     "expect_red": ["TST-5185"],
@@ -64157,5 +64157,41 @@
     "runner": "core:admin-private-read-entrances",
     "promise": "PRM-248",
     "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "send-new-recipients-ignored",
+    "file": "src/loops/sources/adapter.ts",
+    "find": "  return held && parseReplyDraft({ ...held, ...args });\n",
+    "replace": "  return held && parseReplyDraft({ ...held, ...args }) && held;\n",
+    "aim": "recipients sent without a text are dropped and the held draft's own are used",
+    "why": "the mail goes to a person the sender had just replaced",
+    "expect_red": ["TST-5196"],
+    "runner": "core:inbox-loop-entrances",
+    "promise": "PRM-2157",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "send-unreadable-recipients-fall-back",
+    "file": "src/loops/sources/adapter.ts",
+    "find": "  return held && parseReplyDraft({ ...held, ...args });\n",
+    "replace": "  return held && (parseReplyDraft({ ...held, ...args }) ?? held);\n",
+    "aim": "recipients that cannot be read are replaced by the held draft's own",
+    "why": "a mail the sender meant for someone else goes to the old recipient",
+    "expect_red": ["TST-5196"],
+    "runner": "core:inbox-loop-entrances",
+    "promise": "PRM-2157",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "slack-send-ignores-recipients",
+    "file": "src/loops/sources/slack.ts",
+    "find": "      if (args.to !== undefined || args.cc !== undefined)\n        return { ok: false, reason: \"bad_item\", message: \"a Slack reply goes only to its own conversation\" };\n",
+    "replace": "",
+    "aim": "recipients on a Slack send are ignored and the reply is posted",
+    "why": "words meant for another person appear in the original conversation",
+    "expect_red": ["TST-5196"],
+    "runner": "core:inbox-loop-entrances",
+    "promise": "PRM-2157",
+    "by": "hand, 2027-01-01"
   }
 ]
