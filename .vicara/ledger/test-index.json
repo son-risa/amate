@@ -1923,7 +1923,9 @@
     "kind": "B"
   },
   "test/admin-private-read-entrances.test.ts": {
-    "excluded": "Written in this repository; upstream has no such file"
+    "requirements": ["REQ-130", "REQ-132"],
+    "kind": "A",
+    "own": true
   },
   "test/admin-resources.test.ts": {
     "kind": "B"
@@ -3136,6 +3138,7 @@
   "test/keychain.test.ts": {
     "kind": "B",
     "a_tests": [
+      "GET /v1/keychain/unshared lists current members' unshared credentials, metadata only",
       "a credential's writer lease admits one holder until it is released or ends",
       "deleting a credential needs a capability token and never reaches another person's credential",
       "saves to the TOKEN's actor and lists only the caller's own credentials"

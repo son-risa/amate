@@ -259,6 +259,41 @@ test("an admin sees how often a person's kept credential was used, and a non-adm
   await closedTo(path, "bobs-search");
 });
 
+test("PRM-248: an admin sees whose keys are kept, all of them, counted or one person's, never a secret, and a non-admin and the admin's agent in a channel do not", async () => {
+  const keychain = built.keychain!;
+  const keep = (ownerId: string, service: string) =>
+    keychain.save({ ownerId, service, secret: `${service}-secret`, envKey: "KEPT_TOKEN" });
+  const bobs = await keep("bob", "bobs-github");
+  const mallorys = await keep("mallory", "mallorys-npm");
+  const grant = await keychain.createGrant({
+    credentialId: bobs.id,
+    ownerId: "bob",
+    audienceScopeId: ROOM,
+    mode: "standing",
+    purpose: "deploys",
+  });
+  const { ask } = await keychain.createAsk({
+    credentialId: mallorys.id,
+    requesterId: "bob",
+    requesterScopeId: ROOM,
+    purpose: "releases",
+  });
+  const ids = (rows: Json[]) => rows.map((row) => row.id).sort();
+  const all = await given("/keychain");
+  assert.deepEqual(
+    [ids(all.credentials), ids(all.grants), ids(all.asks)],
+    [[bobs.id, mallorys.id].sort(), [grant.id], [ask.id]],
+  );
+  assert.deepEqual(await readsOf("keychain.read"), [`admin-alice keychain ${orgScope()}`]);
+  const ofBob = await given("/keychain?principal=bob");
+  assert.deepEqual([ids(ofBob.credentials), ids(ofBob.grants), ofBob.asks], [[bobs.id], [grant.id], undefined]);
+  assert.deepEqual(await given("/keychain?summary=1"), { users: 2, standing: 1 });
+  assert.doesNotMatch(JSON.stringify([all, ofBob]), /-secret/);
+  await closedTo("/keychain", "bobs-github");
+  await closedTo("/keychain?principal=bob", "bobs-github");
+  await closedTo("/keychain?summary=1", "standing");
+});
+
 test("an admin lists the skills of the person named, and a non-admin and the admin's agent in a channel do not", async () => {
   for (const person of ["bob", "mallory"])
     await built.skills.create({

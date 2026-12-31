@@ -4700,10 +4700,11 @@
       - 検査 TST-3180 `test/admin-agent-capability.test.ts`
 - 掛かる業務の節: REQ-53 管理画面と組織の設定
   - **REQ-132 管理画面は、外部サービスの鍵の秘密の値を出さず、管理者が選んだ範囲の外の中身も出さない**（上流）
-    - PRM-248 管理画面で外部サービスの鍵を見る求めには、名前などの情報・使ってよいという許し・使いたいという頼みだけを返して秘密の値は返さず、まとめを見る求めには、持つ人の数と、続けて使ってよい許しの数だけを返し、1 人を選んだ求めにはその人のものだけを返し、管理者でない人の求めは断られ、見たことは監査の記録に残る（上流）—— 変異 1 本、升 GRD-1
+    - PRM-248 管理画面で外部サービスの鍵を見る求めには、名前などの情報・使ってよいという許し・使いたいという頼みだけを返して秘密の値は返さず、まとめを見る求めには、持つ人の数と、続けて使ってよい許しの数だけを返し、1 人を選んだ求めにはその人のものだけを返し、管理者でない人の求めは断られ、見たことは監査の記録に残る（上流）—— 変異 6 本、升 GRD-1
       - 検査 TST-1018 `test/admin-keychain.test.ts` `/v1/admin/keychain returns metadata, grants, and asks without secrets; non-admin denied; audited`
       - 検査 TST-1019 `test/admin-keychain.test.ts` `credentials-page summary avoids unrelated history and exposes counts only`
       - 検査 TST-1020 `test/admin-keychain.test.ts` `user keychain reads only the selected owner's metadata and grants`
+      - 検査 TST-5195 `test/admin-private-read-entrances.test.ts` `PRM-248: an admin sees whose keys are kept, all of them, counted or one person's, never a secret, and a non-admin and the admin's agent in a channel do not`
     - PRM-249 管理画面で範囲を選んで外への通信の記録を見ると、その範囲の受け渡し役（broker）と防火壁（firewall）の記録だけが出て、ほかの人の見張りから届いた知らせの会話を開くと、組織の範囲では知らせの出どころ（見張りとその番号）と元の会話と AI に送った中身が出て、受け取った人の範囲では、見張りから届いたことが出て、元の会話と AI に送った中身は出ない（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-1021 `test/admin-egress.test.ts` `egress: a scoped read returns only that scope's records, across both sources`
       - 検査 TST-1022 `test/admin-observability.test.ts` `recipient delivery rows expose monitor wake provenance without cron idempotency`

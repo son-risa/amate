@@ -64061,5 +64061,65 @@
     "runner": "core:analytics-setting-and-sentry-report-entrances",
     "promise": "PRM-1686",
     "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "entrance-keychain-open",
+    "file": "src/api/routes/shared.ts",
+    "find": "  if (!actor || !standing) {\n",
+    "replace": "  if (!actor) {\n",
+    "aim": "mallory, who holds no admin grant, reads whose keys are kept",
+    "why": "anyone in the company could see which services a colleague holds keys for",
+    "expect_red": ["TST-5195"],
+    "runner": "core:admin-private-read-entrances",
+    "promise": "PRM-248",
+    "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "entrance-keychain-with-secrets",
+    "file": "src/api/routes/admin/keychain.ts",
+    "find": "  return sendJson(res, 200, { scopeId: scope, people, credentials, grants, asks, enabled: true });",
+    "replace": "  const opened = await Promise.all(\n    credentials.map(async (c) => ({ ...c, secret: await deps.keychain!.readOwnSecret(c.ownerId, c.id) })),\n  );\n  return sendJson(res, 200, { scopeId: scope, people, credentials: opened, grants, asks, enabled: true });",
+    "aim": "the list of all keys carries each secret",
+    "why": "an admin's screen would hold everybody's secrets",
+    "expect_red": ["TST-5195"],
+    "runner": "core:admin-private-read-entrances",
+    "promise": "PRM-248",
+    "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "entrance-keychain-one-person-all-keys",
+    "file": "src/api/routes/admin/keychain.ts",
+    "find": "      deps.keychain.listByOwner(principalId),",
+    "replace": "      deps.keychain.listAllMetadata(),",
+    "aim": "asking for bob's keys also answers mallory's",
+    "why": "a page about one person would show other people's keys",
+    "expect_red": ["TST-5195"],
+    "runner": "core:admin-private-read-entrances",
+    "promise": "PRM-248",
+    "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "entrance-keychain-summary-counts-keys",
+    "file": "src/api/routes/admin/keychain.ts",
+    "find": "      users: new Set(credentials.map((credential) => credential.ownerId)).size,",
+    "replace": "      users: new Set(credentials.map((credential) => credential.ownerId)).size,\n      credentials,",
+    "aim": "the summary also lists the keys",
+    "why": "a page that needs two numbers would receive everybody's keys",
+    "expect_red": ["TST-5195"],
+    "runner": "core:admin-private-read-entrances",
+    "promise": "PRM-248",
+    "by": "hand, 2026-12-31"
+  },
+  {
+    "id": "entrance-keychain-read-unrecorded",
+    "file": "src/api/routes/admin/keychain.ts",
+    "find": "  audit(ctx, { principalId: actor.id, action: \"keychain.read\", resource: \"keychain\", scopeLabel: scope });\n",
+    "replace": "",
+    "aim": "reading the keys leaves no audit row",
+    "why": "nobody could tell which admin looked at people's keys",
+    "expect_red": ["TST-5195"],
+    "runner": "core:admin-private-read-entrances",
+    "promise": "PRM-248",
+    "by": "hand, 2026-12-31"
   }
 ]

@@ -410,7 +410,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/files-http.test.ts":
     "fork が、使えない範囲へのファイルの持ち込みが null でファイルを残さないことを確かめる試験を同じ file の末尾に足す。PRM-163・PRM-400・PRM-401・PRM-402 が名指す上流の試験は書き換えない",
   "test/keychain.test.ts":
-    "fork が、署名のある印なしの求めとほかの人の印では鍵束の鍵を消せないことを確かめる試験を、server を持つ describe の末尾に足し、import に signRequest の 1 行を足す。fork が鍵束の組み立てに依存 ownerActive を足したので、各組み立てに `ownerActive: async () => true` の 1 行を足し、1 行に収まらなくなった 4 つの組み立てを UPSTREAM_LINES_THE_FORK_REPLACES の行で開きの行に置き換えて引数を 1 行ずつに開く。PRM-547 が名指す上流の試験は書き換えない",
+    "fork が、署名のある印なしの求めとほかの人の印では鍵束の鍵を消せないことを確かめる試験を、server を持つ describe の末尾に足し、import に signRequest の 1 行を足す。fork が鍵束の組み立てに依存 ownerActive を足したので、各組み立てに `ownerActive: async () => true` の 1 行を足し、1 行に収まらなくなった 4 つの組み立てを UPSTREAM_LINES_THE_FORK_REPLACES の行で開きの行に置き換えて引数を 1 行ずつに開く。まだ共有していない鍵の一覧の試験は、求めを手伝いの関数でなく直の fetch で送る 1 行に置き換える（同じ名の手伝いが file に 3 つあり、入口の試験と確かめられないため）。PRM-547 が名指す上流の試験は書き換えない",
   "test/personal-runtime-picker.test.ts":
     "fork が、見出しのピンの読み書きが本人の範囲と属する範囲の外で断られることを確かめる試験を同じ file の末尾に足す。PRM-216 が名指す上流の試験と setup は書き換えない",
   "test/agent-conversations-route.test.ts":
@@ -728,6 +728,8 @@ const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> =
       "  const k = createKeychain({",
     "  const reader = createKeychain({ lock: testAdvisoryLock(), creds, grants, asks: testMap(), key: KEY });":
       "  const reader = createKeychain({",
+    '      const res = await get("/v1/keychain/unshared", cap);':
+      '      const res = await fetch(`${base}/v1/keychain/unshared`, { headers: { "x-agent-capability": cap } });',
   },
   "test/session-syscalls-delegation.test.ts": {
     "  const sessions = createPostgresSessionStore(testDatabaseUrl());":
