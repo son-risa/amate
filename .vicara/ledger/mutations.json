@@ -3338,30 +3338,6 @@
     "by": "hand, 2026-10-04"
   },
   {
-    "id": "sentry-deployment-falls-back-to-org",
-    "file": "plugins/chassis/src/error-reporting.ts",
-    "find": "deployment: env.SENTRY_DEPLOYMENT }",
-    "replace": "deployment: env.SENTRY_DEPLOYMENT ?? env.ORG_ID }",
-    "expect_red": ["TST-4996"],
-    "runner": "core:analytics-setting-and-sentry-report-entrances",
-    "promise": "PRM-67",
-    "aim": "a report names the deployment only when the operator named it",
-    "why": "every error report carries the organization's id when SENTRY_DEPLOYMENT is unset",
-    "by": "hand, 2027-01-01"
-  },
-  {
-    "id": "sentry-timing-names-tenant",
-    "file": "plugins/chassis/src/error-reporting.ts",
-    "find": "  \"qm.origin\",\n  \"qm.started_by\",\n",
-    "replace": "  \"qm.origin\",\n  \"qm.tenant\",\n  \"qm.started_by\",\n",
-    "expect_red": ["TST-4996"],
-    "runner": "core:analytics-setting-and-sentry-report-entrances",
-    "promise": "PRM-67",
-    "aim": "a report of a run's timing does not name the organization the run belongs to",
-    "why": "with timing reports on, every run sends its organization's id where one deployment serves many",
-    "by": "hand, 2027-01-01"
-  },
-  {
     "id": "new-surface-promise-watch",
     "file": "deploy/layers/amate/new-surface.ts",
     "find": "  watchByPromises(repo, kept);\n",

@@ -65906,9 +65906,9 @@
       "who": "運用者",
       "entry": "無し（env を直して立て直す）",
       "kind": "behavior-of-external",
-      "default": "無し（配備の名を送らない）",
+      "default": "ORG_ID の値、それも無ければ CORE_ORG_ID の値",
       "effect": "Sentry に付ける配備の名",
-      "reader": "plugins/chassis/src/error-reporting.ts:277",
+      "reader": "plugins/chassis/src/error-reporting.ts:252",
       "parent": null
     },
     {
