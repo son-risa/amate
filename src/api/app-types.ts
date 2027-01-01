@@ -1029,6 +1029,7 @@ export interface AppDeps {
   sharedChats: SharedChats;
   deploy: DeployService;
   deployAppsDomain?: string;
+  appsSignIn?: boolean;
   appGitPrincipals?: AppGitPrincipals;
   deploymentLayer: DeploymentLayerRuntime;
   files: FileArtifactStore;

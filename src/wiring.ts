@@ -2059,10 +2059,12 @@ export function buildApp(
   const isMemberEmail = async (email: string): Promise<boolean> =>
     (await vouchedInternalEmail(email)) ||
     (identity.isInternal(identity.classify(email)) && identity.externalMember(email) !== undefined);
+  const appsSignIn = Boolean(config.deployAppsSessionSecret);
   const deployService = createDeployService({
     deliveries,
     ...(config.defaultLanguage ? { defaultLanguage: config.defaultLanguage } : {}),
     deployAppsDomain: config.awsDeploy.appsDomain,
+    appsSignIn,
     deployAppsReservedNames: config.deployAppsReservedNames,
     publicLinksAvailable: !!(config.awsDeploy.appsDomain && config.awsDeploy.gateSecret),
     publicWebUrl: config.publicWebUrl,
@@ -2599,6 +2601,7 @@ export function buildApp(
     environments,
     deploy: deployService,
     deployAppsDomain: config.awsDeploy.appsDomain,
+    appsSignIn,
     isMemberEmail,
     idpAccounts,
     defaultLanguage: config.defaultLanguage,

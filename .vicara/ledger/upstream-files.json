@@ -234,7 +234,7 @@
     "src/delivery/web-transcript-delivery.ts": "c7f259b9e58affe0569db244dc522718cac8d9ddb85f7e896cc8a19ca9f6ee16",
     "src/deploy/aws-deploy-provider.ts": "5ec53261ef737a4bd79b1923e2bf157ef29bc0321c5fb8fe75f6b67bcc20b1ea",
     "src/deploy/deploy-service.ts": {
-      "createDeployService": "66dcc38bf0b865db9cc3ffca5a97bf81da38cb32832591fbff29dd3df0921be4"
+      "createDeployService": "d4479dcbb927ed43338cbe35fb9e4f30906eece4d0953923091a94b0017122ec"
     },
     "src/deploy/deploy-settings.ts": {
       "deployAppsEnv": "2067a1dc7581c3d6f6fe37a4c6c44384119d1f664d04ac4692920ac09435c425",
@@ -468,7 +468,7 @@
     "src/webhooks/webhook-receiver.ts": {
       "createWebhookReceiver": "75ff48ed4dec240f18827078e18b68e492c89b0f0acf1ba2ae46d3d7f723e919"
     },
-    "src/wiring.ts": "ad3a13fe9fb353dd926f9e37fea48e7f2ab1257d7fc4ef0d511961f3fabe8515"
+    "src/wiring.ts": "4bfb2690294b3c25186f6e5cacf5145ba1ec5cdde1e48bb7f6a23abb00666d17"
   },
   "upstream": [
     "cli/src/aws-lease.ts",

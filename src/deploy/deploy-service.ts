@@ -221,6 +221,7 @@ export interface DeployServiceDeps {
   deliveries?: DeliveryStore;
   defaultLanguage?: string;
   deployAppsDomain?: string;
+  appsSignIn?: boolean;
   deployAppsReservedNames?: readonly string[];
   publicLinksAvailable?: boolean;
   publicWebUrl?: string;
@@ -735,7 +736,12 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
   }
 
   return {
-    appUrl: (d) => appUrlOf(d, { sharedWebUrl: deps.publicWebUrl, appsDomain: deps.deployAppsDomain }),
+    appUrl: (d) =>
+      appUrlOf(d, {
+        sharedWebUrl: deps.publicWebUrl,
+        appsDomain: deps.deployAppsDomain,
+        appsSignIn: deps.appsSignIn,
+      }),
     providerProfile: deps.provider.profile,
     assertShareAllowed,
     deploy,

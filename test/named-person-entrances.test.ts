@@ -67,9 +67,9 @@ const gate = {
 };
 const listening: Server[] = [];
 
-async function serve(apps: Partial<typeof gate>) {
-  const server = createServer(built.app, {
-    ...testCore(built),
+async function serve(apps: Partial<typeof gate>, core = built) {
+  const server = createServer(core.app, {
+    ...testCore(core),
     signingSecret: SECRET,
     capabilitySecret: CAPABILITY_SECRET,
     portalIdentitySecret: IDENTITY_SECRET,
@@ -144,6 +144,29 @@ test("PRM-14: an app's own address, as appUrl and as the browser redirect, is of
   for (const missing of Object.keys(gate)) {
     const without = await offered(await serve({ ...gate, [missing]: undefined }));
     assert.deepEqual(without, { detail: undefined, list: undefined, redirected: false, sent: undefined });
+  }
+  const own = served.detail;
+  const shared = `https://app.example.com/d/${name}/`;
+  for (const [deployAppsSessionSecret, whenPrivate] of [
+    [gate.deployAppsSessionSecret, own],
+    [undefined, shared],
+  ]) {
+    const core = stopAtEnd(
+      buildApp({
+        ...config,
+        publicWebUrl: "https://app.example.com",
+        deployAppsSessionSecret,
+      }),
+    );
+    const at = await serve({}, core);
+    for (const [open, link] of [
+      [false, whenPrivate],
+      [true, own],
+    ] as const) {
+      await store.setPublic(id, open);
+      const detail = await send("maker", "GET", `/v1/apps/${id}?principalId=maker`, undefined, at);
+      assert.equal(detail.json.app.webUrl, link, JSON.stringify([deployAppsSessionSecret, open]));
+    }
   }
 });
 

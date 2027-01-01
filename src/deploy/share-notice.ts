@@ -11,6 +11,7 @@ export async function notifyAppShared(
     deliveries?: Pick<DeliveryStore, "enqueue">;
     publicWebUrl?: string;
     deployAppsDomain?: string;
+    appsSignIn?: boolean;
     isMemberEmail?: (email: string) => Promise<boolean>;
     defaultLanguage?: string;
   },
@@ -33,7 +34,11 @@ export async function notifyAppShared(
     )
       return;
     const t = translator(supportedLanguage(deps.defaultLanguage));
-    const url = appUrlOf(d, { sharedWebUrl: deps.publicWebUrl, appsDomain: deps.deployAppsDomain });
+    const url = appUrlOf(d, {
+      sharedWebUrl: deps.publicWebUrl,
+      appsDomain: deps.deployAppsDomain,
+      appsSignIn: deps.appsSignIn,
+    });
     await deps.deliveries.enqueue({
       destination: principalDestination(grantee.ref, by),
       text: joinSentences(
