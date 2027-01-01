@@ -32,8 +32,7 @@ companyTest("inviting by email to a published app sends through the configured R
     ...config,
     resendApiKey: "re_test",
     emailFrom: "Apps <apps@example.com>",
-    awsDeploy: { ...config.awsDeploy, appsDomain: "apps.example.com", gateSecret: "gate-words".repeat(4) },
-    deployAppsSessionSecret: "session-words".repeat(4),
+    awsDeploy: { ...config.awsDeploy, appsDomain: "apps.example.com" },
   });
   await seedMembers(built.app, [testMember("invitee@example.com", "Invitee")]);
   const owner = { ownerScopeId: personalScope("U1"), createdBy: "U1" };

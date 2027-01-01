@@ -2363,8 +2363,8 @@
       "held": ["gone-source-read-again"]
     },
     {
-      "en": "except that a Slack channel thread, and any item when the search itself did not run to its end, is looked at again about every two hours.",
-      "ja": "ただし Slack のチャンネルのスレッドと、検索そのものが終わりまで動かなかったときのすべての項目は、約 2 時間ごとにもう一度見に行く。",
+      "en": "except that a Slack channel thread is looked at again about every two hours, and that while the search fails any item whose two-hourly turn has come since the last completed judgment is looked at at every judgment, unless the source is rate limited, when none is.",
+      "ja": "ただし Slack のチャンネルのスレッドは、約 2 時間ごとにもう一度見に行く。検索が失敗している間は、最後に終わりまで動いた判定の後に 2 時間ごとの番が来た項目を、判定のたびに見に行き、元のサービスが回数の制限を返したときは、どの項目も見に行かない。",
       "held": [],
       "unheld": "read from the sweep condition in src/loops/verdict/pass.ts, not run: no test moves the clock two hours over a closed item",
       "uncounted": "the sweep has one condition, in src/loops/verdict/pass.ts"

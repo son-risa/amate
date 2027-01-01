@@ -1419,8 +1419,8 @@
     "closed": "一覧に無い裏の処理"
   },
   "PRM-144": {
-    "name": "An item whose source conversation was deleted or can no longer be read (the Slack channel or thread is missing, removed from the channel, archived, the Gmail thread is missing) is closed as skipped with that reason and is not read again at the next judgment once the search no longer returns it, except that a Slack channel thread, and any item when the search itself did not run to its end, is looked at again about every two hours. An authentication failure is not treated as the source being gone and is raised as a failure",
-    "ja": "元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、検索に出なくなった後の次の判定では読み直さない。ただし Slack のチャンネルのスレッドと、検索そのものが終わりまで動かなかったときのすべての項目は、約 2 時間ごとにもう一度見に行く。認証の失敗は元が消えた扱いにせず、失敗として上げる",
+    "name": "An item whose source conversation was deleted or can no longer be read (the Slack channel or thread is missing, removed from the channel, archived, the Gmail thread is missing) is closed as skipped with that reason and is not read again at the next judgment once the search no longer returns it, except that a Slack channel thread is looked at again about every two hours, and that while the search fails any item whose two-hourly turn has come since the last completed judgment is looked at at every judgment, unless the source is rate limited, when none is. An authentication failure is not treated as the source being gone and is raised as a failure",
+    "ja": "元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、検索に出なくなった後の次の判定では読み直さない。ただし Slack のチャンネルのスレッドは、約 2 時間ごとにもう一度見に行く。検索が失敗している間は、最後に終わりまで動いた判定の後に 2 時間ごとの番が来た項目を、判定のたびに見に行き、元のサービスが回数の制限を返したときは、どの項目も見に行かない。認証の失敗は元が消えた扱いにせず、失敗として上げる",
     "requirement": "REQ-86",
     "origin": "upstream",
     "state": "current",

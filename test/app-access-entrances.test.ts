@@ -76,7 +76,6 @@ const config = testConfig({
   workers: 8,
 });
 config.awsDeploy = { ...config.awsDeploy, appsDomain: "apps.example.com", gateSecret: SECRET };
-config.deployAppsSessionSecret = "app-access-session".repeat(3);
 const built = stopAtEnd(buildApp(config));
 const server = createServer(built.app, {
   ...testCore(built),
@@ -86,7 +85,7 @@ const server = createServer(built.app, {
   requireSignedPortalIdentity: true,
   deployAppsDomain: "apps.example.com",
   deployGateSecret: SECRET,
-  deployAppsSessionSecret: config.deployAppsSessionSecret,
+  deployAppsSessionSecret: "app-access-session".repeat(3),
   deployAppsLoginUrl: WEB,
 });
 let base = "";

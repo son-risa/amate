@@ -566,7 +566,7 @@
       - 検査 TST-4922 `test/outside-people-entrances.test.ts`
       - 検査 TST-4923 `test/outside-people-entrances.test.ts` `PRM-12: guest invitations hold their daily cap, and with outside sharing off none leaves`
   - **REQ-24 アプリをそれ自身のアドレスで出す**（上流）
-    - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 4 本、升 GRD-9
+    - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 3 本、升 GRD-9
       - 検査 TST-69 `test/share-app.test.ts` `with an apps domain, the app detail carries the app's own address, the same one a browser is redirected to`
       - 検査 TST-4956 `test/named-person-entrances.test.ts`
       - 検査 TST-4957 `test/named-person-entrances.test.ts` `PRM-14: an app's own address, as appUrl and as the browser redirect, is offered only when the gate that serves it is configured`
@@ -1764,7 +1764,7 @@
   - **REQ-86 受信箱のカードは、待っている話への本人の新しい返事でだけ閉じ、古い返事や別の会話や読めなかった元では閉じない**（上流）
     - PRM-143 関係の無い会話や、他の元で起きたことは、カードの出来事として積まない（上流）—— 変異 1 本
       - 検査 TST-573 `test/inbox-realtime.test.ts` `events in unrelated conversations or other sources queue nothing`
-    - PRM-144 元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、検索に出なくなった後の次の判定では読み直さない。ただし Slack のチャンネルのスレッドと、検索そのものが終わりまで動かなかったときのすべての項目は、約 2 時間ごとにもう一度見に行く。認証の失敗は元が消えた扱いにせず、失敗として上げる（上流）—— 変異 4 本、升 GRD-6
+    - PRM-144 元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、検索に出なくなった後の次の判定では読み直さない。ただし Slack のチャンネルのスレッドは、約 2 時間ごとにもう一度見に行く。検索が失敗している間は、最後に終わりまで動いた判定の後に 2 時間ごとの番が来た項目を、判定のたびに見に行き、元のサービスが回数の制限を返したときは、どの項目も見に行かない。認証の失敗は元が消えた扱いにせず、失敗として上げる（上流）—— 変異 4 本、升 GRD-6
       - 検査 TST-575 `test/inbox-pass.test.ts` `a deleted or unreadable source skips the item without an error and stops re-reading it`
       - 検査 TST-576 `test/inbox-pass.test.ts` `Gmail reads the item's own mailbox and treats a missing thread as gone`
       - 検査 TST-5076 `test/outside-source-and-secret-entrances.test.ts`

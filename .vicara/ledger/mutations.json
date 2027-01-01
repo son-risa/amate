@@ -301,27 +301,15 @@
   },
   {
     "id": "app-url-needs-gate",
-    "file": "src/deploy/deploy-store.ts",
-    "find": "  return Boolean(gate.deployAppsDomain && gate.deployGateSecret && gate.deployAppsSessionSecret);\n",
-    "replace": "  return Boolean(gate.deployAppsDomain);\n",
+    "file": "src/api/routes/apps.ts",
+    "find": "  return Boolean(deps.deployAppsDomain && deps.deployGateSecret && deps.deployAppsSessionSecret);\n",
+    "replace": "  return Boolean(deps.deployAppsDomain);\n",
     "expect_red": ["TST-4957"],
     "runner": "core:named-person-entrances",
     "promise": "PRM-14",
     "aim": "the app's own address is offered only when the gate that serves it is configured",
     "why": "offers a subdomain nothing serves when the gate or the session secret is missing",
     "by": "hand, 2026-10-01"
-  },
-  {
-    "id": "app-link-needs-gate",
-    "file": "src/wiring.ts",
-    "find": "    ? config.awsDeploy.appsDomain\n    : undefined;\n",
-    "replace": "    ? config.awsDeploy.appsDomain\n    : config.awsDeploy.appsDomain;\n",
-    "expect_red": ["TST-4957"],
-    "runner": "core:named-person-entrances",
-    "promise": "PRM-14",
-    "aim": "the link an app is opened with is its own address only when the gate that serves it is configured",
-    "why": "the Open button leads to a subdomain nothing serves when the gate or the session secret is missing",
-    "by": "hand, 2027-01-01"
   },
   {
     "id": "web-ui-address",
@@ -386,8 +374,8 @@
   {
     "id": "share-notice-language-wiring",
     "file": "src/wiring.ts",
-    "find": "    ...(config.defaultLanguage ? { defaultLanguage: config.defaultLanguage } : {}),\n    deployAppsDomain: servedAppsDomain,\n",
-    "replace": "    deployAppsDomain: servedAppsDomain,\n",
+    "find": "    ...(config.defaultLanguage ? { defaultLanguage: config.defaultLanguage } : {}),\n    deployAppsDomain: config.awsDeploy.appsDomain,\n",
+    "replace": "    deployAppsDomain: config.awsDeploy.appsDomain,\n",
     "expect_red": ["TST-4924"],
     "runner": "core:outside-people-entrances",
     "promise": "PRM-13",
@@ -3652,8 +3640,8 @@
   {
     "id": "webui-unnamed-turn-skips-allowlist",
     "file": "src/api/runtime-config.ts",
-    "find": "  const model = allowlist && !purpose ? runtime.modelId : req.model;\n",
-    "replace": "  const model = req.model;\n",
+    "find": "  if (unlisted) return NOT_ENABLED_FOR_WEB;\n",
+    "replace": "",
     "expect_red": ["TST-4930"],
     "runner": "core:person-feature-entrances",
     "promise": "PRM-74",
@@ -3664,8 +3652,8 @@
   {
     "id": "webui-conversation-choice-skips-allowlist",
     "file": "src/api/runtime-config.ts",
-    "find": "req.model ? undefined : await deps.sessions.getByThread(req.conversation.threadRef)",
-    "replace": "undefined",
+    "find": "(await deps.sessions.getByThread(req.conversation.threadRef)) ?? undefined;",
+    "replace": "undefined;",
     "expect_red": ["TST-4930"],
     "runner": "core:person-feature-entrances",
     "promise": "PRM-74",

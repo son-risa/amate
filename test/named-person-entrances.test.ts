@@ -67,9 +67,9 @@ const gate = {
 };
 const listening: Server[] = [];
 
-async function serve(apps: Partial<typeof gate>, core = built) {
-  const server = createServer(core.app, {
-    ...testCore(core),
+async function serve(apps: Partial<typeof gate>) {
+  const server = createServer(built.app, {
+    ...testCore(built),
     signingSecret: SECRET,
     capabilitySecret: CAPABILITY_SECRET,
     portalIdentitySecret: IDENTITY_SECRET,
@@ -126,7 +126,6 @@ test("PRM-14: an app's own address, as appUrl and as the browser redirect, is of
     const list = await send("maker", "GET", "/v1/apps?principalId=maker", undefined, at);
     assert.deepEqual([detail.status, list.status], [200, 200], JSON.stringify([detail.json, list.json]));
     const listed = (list.json.apps as Json[]).find((each) => each.id === id)!;
-    assert.equal(listed.webUrl, detail.json.app.webUrl);
     const path = withSourceAuthNonce(`/d/${name}/`, SECRET);
     const headers = {
       ...signedRequestHeaders(SECRET, "GET", path, "maker", { "x-as-principal": "maker" }),
@@ -138,8 +137,6 @@ test("PRM-14: an app's own address, as appUrl and as the browser redirect, is of
     const sent = opened.headers.get("location")?.split("?")[0];
     return { detail: detail.json.app.appUrl, list: listed.appUrl, redirected: opened.status === 302, sent };
   };
-  const opens = async (at: string) =>
-    (await send("maker", "GET", `/v1/apps/${id}?principalId=maker`, undefined, at)).json.app.webUrl;
   const served = await offered(base);
   assert.equal(served.detail, `https://acme1-${name}.apps.example.com/`);
   assert.equal(served.list, served.detail);
@@ -147,19 +144,6 @@ test("PRM-14: an app's own address, as appUrl and as the browser redirect, is of
   for (const missing of Object.keys(gate)) {
     const without = await offered(await serve({ ...gate, [missing]: undefined }));
     assert.deepEqual(without, { detail: undefined, list: undefined, redirected: false, sent: undefined });
-  }
-  const { deployGateSecret: gateSecret, deployAppsSessionSecret } = gate;
-  const settings = { ...config, publicWebUrl: "https://app.example.com", deployAppsSessionSecret };
-  for (const [changed, address] of [
-    [settings, `https://acme1-${name}.apps.example.com/`],
-    [{ ...settings, deployAppsSessionSecret: undefined }, `https://app.example.com/d/${name}/`],
-    [
-      { ...settings, awsDeploy: { ...settings.awsDeploy, gateSecret: undefined } },
-      `https://app.example.com/d/${name}/`,
-    ],
-  ] as const) {
-    assert.equal(settings.awsDeploy.gateSecret, gateSecret);
-    assert.equal(await opens(await serve({}, stopAtEnd(buildApp(changed)))), address);
   }
 });
 

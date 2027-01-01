@@ -44,16 +44,6 @@ export interface DeployEndpoint {
   socksProxyPort?: number;
 }
 
-export interface AppHostGate {
-  deployAppsDomain?: string;
-  deployGateSecret?: string;
-  deployAppsSessionSecret?: string;
-}
-
-export function servesAppHosts(gate: AppHostGate): boolean {
-  return Boolean(gate.deployAppsDomain && gate.deployGateSecret && gate.deployAppsSessionSecret);
-}
-
 export function appSubdomainUrlOf(
   d: { id: string; name?: string },
   appsDomain: string | undefined,
