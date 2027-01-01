@@ -2221,7 +2221,7 @@
     },
     "GET /v1/web/meetings/:id": {
       "ops": ["A-591"],
-      "promises": ["PRM-1129", "PRM-1130", "PRM-2119"]
+      "promises": ["PRM-1129", "PRM-1130", "PRM-2119", "PRM-2160"]
     },
     "PUT /v1/web/meetings/:id/notes": {
       "ops": ["A-592"],
@@ -3118,7 +3118,7 @@
     "GET /api/meetings/:id": {
       "alias": "GET /v1/web/meetings/:id",
       "ops": ["A-591"],
-      "promises": ["PRM-1129", "PRM-1130", "PRM-2119"]
+      "promises": ["PRM-1129", "PRM-1130", "PRM-2119", "PRM-2160"]
     },
     "PUT /api/meetings/:id/notes": {
       "alias": "PUT /v1/web/meetings/:id/notes",

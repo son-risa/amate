@@ -187,6 +187,7 @@ Meetings (`src/api/routes/meetings.ts`):
 
 - Can't: use a meeting route without the `meeting_recorder` flag on the user's personal scope; impersonated sessions count as disabled (404 `meetings_disabled`, `src/api/routes/meetings.ts#meetingUser`). `GET /v1/web/meetings` answers 200 `{ enabled: false }` instead.
 - Speech, stop and alive: the meeting's owner only. View and notes: also people the meeting is shared with. Anyone else gets 404 (`src/api/routes/meetings.ts#openMeeting`). Agent reads need a capability token, a non-bot turn and person authority (`src/api/routes/meetings.ts#agentReader`).
+- A write-up turn that was refused or failed is told to everyone who can view the meeting, its reason to the owner only (`src/api/routes/meetings.ts#writeUpFailure`).
 - Audio segments are transcribed on the server only when `voiceCredential` yields one; otherwise the client must send JSON `{ text }` (`src/api/routes/meetings.ts#transcription_unavailable`).
 
 Sessions, sharing, memory, skills, runtime:

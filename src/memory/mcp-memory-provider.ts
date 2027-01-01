@@ -221,7 +221,8 @@ export function createMcpMemoryProvider(
 
   const listings = toolListings();
   const memoryTools = new Set([opts.read.tool, opts.write?.tool, opts.forget?.tool, WRITE_RECEIPT_TOOL]);
-  const label = `memory provider ${opts.label}: tools/list`;
+  const label = "memory provider: tools/list";
+  const detail = `provider=${opts.label}`;
   const lookupTools = async (
     scopeId: string,
     actorId: string | undefined,
@@ -234,6 +235,7 @@ export function createMcpMemoryProvider(
         allowStale,
         context: {
           label,
+          detail,
           list: () =>
             opts.read.client
               .listTools({
@@ -244,7 +246,7 @@ export function createMcpMemoryProvider(
                 ({ tools }) => tools,
                 (error: unknown) => {
                   if (failedOutcome(error).outcome !== "denied") throw error;
-                  return reportFailureAs(label, [])(error);
+                  return reportFailureAs(label, [], detail)(error);
                 },
               ),
         },
@@ -417,7 +419,7 @@ export function createMcpMemoryProvider(
         throw new MemoryRecallWithheld(scopeId);
       const result = await read(scopeId, context?.query ?? "", context);
       if (result.rankedError !== undefined)
-        reportFailure(`memory provider ${opts.label}: ${opts.read.pagesTool}`, result.rankedError);
+        reportFailure(`memory provider: ${opts.read.pagesTool}`, result.rankedError, detail);
       return rows(result, context?.maxChars, "- ");
     },
 
@@ -454,7 +456,7 @@ export function createMcpMemoryProvider(
       const hits = rows(result, context?.maxChars, "", opts.read.pagesTool ? q : undefined).slice(0, limit);
       if (result.rankedError !== undefined) {
         if (!hits.length) throw result.rankedError;
-        reportFailure(`memory provider ${opts.label}: ${opts.read.pagesTool}`, result.rankedError);
+        reportFailure(`memory provider: ${opts.read.pagesTool}`, result.rankedError, detail);
       }
       return hits;
     },

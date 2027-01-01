@@ -266,7 +266,7 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
       return { authzFailed: false, advanced: true };
     const skipped =
       scheduledAt !== undefined
-        ? await deps.skipFire?.(current).catch(reportFailureAs(`scheduler: skip check for cron ${cron.id}`, undefined))
+        ? await deps.skipFire?.(current).catch(reportFailureAs("scheduler: skip check", undefined, `cron=${cron.id}`))
         : undefined;
     if (skipped) {
       await recordEnded(cron.id, fireKey, t, scheduledAt, { status: "silent", note: skipped });

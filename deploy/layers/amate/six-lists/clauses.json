@@ -2400,5 +2400,456 @@
       "ja": "認証の失敗は元が消えた扱いにせず、失敗として上げる",
       "held": ["gmail-refused-token-as-gone"]
     }
+  ],
+  "PRM-330": [
+    {
+      "en": "The inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times.",
+      "ja": "受信箱項目の画像プロキシは、Slack の URL から https の Slack の host へのリダイレクトだけを最大 3 回まで辿る。",
+      "held": [
+        "item-image-follows-redirect",
+        "item-image-redirect-leaves-slack",
+        "item-image-redirect-to-http",
+        "item-image-redirect-unbounded",
+        "item-image-follows-outside-slack"
+      ],
+      "uncounted": "serveItemImage in loop-items.ts is the one function that asks for the image, and one condition in its loop decides every redirect"
+    },
+    {
+      "en": "It sends the person's Slack token only to Slack file addresses (/files-pri/ or /files-tmb/ on files.slack.com or files-origin.slack.com);",
+      "ja": "その人の Slack トークンは、Slack のファイルの住所（files.slack.com か files-origin.slack.com の /files-pri/ か /files-tmb/）への要求にだけ付ける。",
+      "held": ["item-image-redirect-drops-token"],
+      "unheld": "the target breaks only that the token goes along to the second file address; that an address outside these gets none is checked by TST-5204 for a redirect and by TST-4931 for an image outside Slack",
+      "uncounted": "one function, slackFileUrl in loop-items.ts, names the addresses, and it is asked before the first request and at every redirect"
+    },
+    {
+      "en": "once a redirect leads elsewhere on Slack, it goes on without the token.",
+      "ja": "リダイレクトが Slack のほかの所へ移った後は、トークンを付けずに読む。",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-5204 checks that a redirect to another Slack host is asked without the token and its image is shown"
+    },
+    {
+      "en": "Any other redirect is refused without asking the host it points to",
+      "ja": "ほかのリダイレクトは、行き先の host に尋ねずに断る",
+      "held": ["item-image-redirect-leaves-slack", "item-image-redirect-to-http", "item-image-follows-outside-slack"]
+    }
+  ],
+  "PRM-475": [
+    {
+      "en": "POST /v1/composio/twitter/media answers 403 without any provider call to a browser session, to a request with no capability where the deployment does not require a signed portal identity, and to a capability with a stale run lease.",
+      "ja": "POST /v1/composio/twitter/media は、ブラウザのセッション、署名した本人の印を必須にしない配備での能力のない求め、古い回のリースの能力に、提供元の呼び出しなしで 403 を返す。",
+      "held": ["x-media-capability-unchecked", "x-media-stale-lease-allowed"]
+    },
+    {
+      "en": "For alice's ACTIVE twitter connection ca_alice and a PNG it sends initialize (media_type image/png, the byte count, media_category tweet_image), append with segment_index 0 and finalize to api.x.com/2/media/upload through the Composio proxy with that connection, answers 200 with media id 1001, image/png, the byte count and 86400, and audits composio.twitter_media.started then composio.twitter_media.completed;",
+      "ja": "alice の ACTIVE な twitter 接続 ca_alice と PNG については、その接続で Composio のプロキシを通して api.x.com/2/media/upload に、initialize（media_type image/png、バイト数、media_category tweet_image）、segment_index 0 の append、finalize を送り、メディア id 1001、image/png、バイト数、86400 を伴って 200 を返し、composio.twitter_media.started に続いて composio.twitter_media.completed を監査する。",
+      "held": [
+        "x-media-png-typed-apng",
+        "x-media-total-bytes-base64-length",
+        "x-media-category-changed",
+        "x-media-segments-from-one",
+        "x-media-finalize-skipped",
+        "x-media-v1-upload-host",
+        "x-media-not-via-proxy",
+        "x-media-connection-dropped",
+        "x-media-answer-base64-length",
+        "x-media-expiry-dropped",
+        "x-media-start-unaudited",
+        "x-media-completion-unaudited"
+      ]
+    },
+    {
+      "en": "an image of 5 MB is appended as segments 0, 1 and 2.",
+      "ja": "5 MB の画像は、segment 0、1、2 として append される。",
+      "held": ["x-media-segment-index-fixed", "x-media-segments-from-one"]
+    },
+    {
+      "en": "It answers 403 after the account lookup alone when the account has another id, is EXPIRED or disabled, or is a gmail connection, and when the run ends during that lookup.",
+      "ja": "アカウントの検索だけの後に、アカウントが別の id である、EXPIRED か無効である、gmail の接続である、検索の間に回が終わったときは、403 を返す。",
+      "held": [
+        "x-media-other-account-id",
+        "x-media-inactive-allowed",
+        "x-media-disabled-allowed",
+        "x-media-any-toolkit",
+        "x-media-lookup-run-unchecked"
+      ],
+      "uncounted": "uploadMedia in composio-twitter-media.ts is the one function that uploads, and the test compares the whole list of provider calls with the one lookup"
+    },
+    {
+      "en": "A body that adds endpoint or user_id answers 400 and a GIF answers 415, without a provider call.",
+      "ja": "endpoint や user_id を足す本文は 400、GIF は 415 を、提供元の呼び出しなしで返す。",
+      "held": ["x-media-extra-fields-allowed", "x-media-gif-allowed"]
+    },
+    {
+      "en": "When the run ends after initialize it answers 403 inactive_run without appending.",
+      "ja": "initialize の後に回が終わると、append せずに 403 inactive_run を返す。",
+      "held": ["x-media-segment-run-unchecked"]
+    },
+    {
+      "en": "An X 403 answers 502 with providerStatus 403, the detail Missing media.write and a message to reconnect X, and audits started then composio.twitter_media.failed;",
+      "ja": "X の 403 は、providerStatus 403、詳細 Missing media.write、X をつなぎ直す旨のメッセージを伴って 502 を返し、started に続いて composio.twitter_media.failed を監査し、",
+      "held": [
+        "x-media-failure-500",
+        "x-media-provider-status-dropped",
+        "x-media-detail-field-ignored",
+        "x-media-no-reconnect-hint",
+        "x-media-start-unaudited",
+        "x-media-failure-unaudited"
+      ]
+    },
+    {
+      "en": "and an X 400 whose detail names the Composio key answers 502 with providerStatus 400 and that detail without the key",
+      "ja": "詳細が Composio の鍵を名指す X の 400 は、providerStatus 400 とその鍵を除いた詳細を伴って 502 を返す",
+      "held": [
+        "x-media-detail-unmasked",
+        "x-media-failure-500",
+        "x-media-provider-status-dropped",
+        "x-media-detail-field-ignored"
+      ]
+    }
+  ],
+  "PRM-479": [
+    {
+      "en": "POST /v1/composio/authorize from alice's browser with toolkit gmail and user_id and principalId bob in the body opens a Composio tool-router session for alice's Composio user id with only gmail enabled and manage_connections off, and answers 200 with the link for connect.composio.dev/link/lk_test and for app.composio.dev/link/lt_test;",
+      "ja": "alice のブラウザからの、本文に toolkit gmail と user_id と principalId bob を持つ POST /v1/composio/authorize は、gmail だけを有効にし manage_connections を切って、alice の Composio のユーザー id の Composio の tool-router セッションを開き、connect.composio.dev/link/lk_test と app.composio.dev/link/lt_test のリンクを伴って 200 を返す。",
+      "held": [
+        "composio-authorize-body-user",
+        "composio-authorize-manage-connections",
+        "composio-authorize-extra-toolkit"
+      ],
+      "uncounted": "authorize in composio-authorize.ts is the one function that opens a tool-router session, and the test compares the whole list of enabled toolkits"
+    },
+    {
+      "en": "it answers 502 for a link on evil.example, on connect.composio.dev.evil.example, with user:pass, over http, or on /other of connect.composio.dev;",
+      "ja": "evil.example、connect.composio.dev.evil.example、user:pass つき、http、connect.composio.dev の /other のリンクには 502 を返す。",
+      "held": ["composio-authorize-any-destination"]
+    },
+    {
+      "en": "from a turn's capability token for alice, it answers 400 without a provider call for a callbackUrl of javascript:alert(1), http://evil.example/ or https://user:password@example.com/;",
+      "ja": "alice の回の能力の札からの頼みでは、callbackUrl が javascript:alert(1)、http://evil.example/、https://user:password@example.com/ のときは、提供元の呼び出しなしで 400 を返し、",
+      "held": ["composio-authorize-any-callback-scheme"]
+    },
+    {
+      "en": "and a capability without alice's person authority answers 403",
+      "ja": "alice の人の権限を持たない能力は 403 を返す",
+      "held": ["composio-authorize-automation-consent"]
+    }
+  ],
+  "PRM-480": [
+    {
+      "en": "GET /v1/composio/callback from alice's browser, after her authorize call with returnTo /s/chat and a state, which makes the callback https://qm.example/s/chat?composioReturn=state, and with user_id bob in the query, calls complete_auth with session_uri opaque and alice's Composio user id, answers 303 to that callback URL, and leaves no saved return;",
+      "ja": "alice のブラウザからの GET /v1/composio/callback は、returnTo /s/chat と state を付けた authorize の呼び出し（戻り先は https://qm.example/s/chat?composioReturn=state になる）の後、住所の問い合わせ部分に user_id bob があっても、session_uri の値 opaque と alice の Composio のユーザー id で complete_auth を呼び、その戻り先への 303 を返し、保存された戻りを残さない。",
+      "held": ["composio-complete-body-user", "composio-complete-return-kept"]
+    },
+    {
+      "en": "a saved return already expired answers 303 to the web settings page and is deleted;",
+      "ja": "すでに期限切れの保存された戻りには web の設定画面への 303 を返して削除する。",
+      "held": ["composio-complete-expired-return-used", "composio-complete-return-kept"]
+    },
+    {
+      "en": "signed in through oidc:alice linked to alice, it sends alice's Composio user id, answers 303 to the saved callback URL and leaves no saved return;",
+      "ja": "alice にリンクされた oidc:alice でサインインしていれば、alice の Composio のユーザー id を送り、保存された戻り先への 303 を返し、保存された戻りを残さない。",
+      "held": ["composio-complete-alias-user", "composio-complete-return-kept"]
+    },
+    {
+      "en": "and a Composio 400 or a missing session URI answers 400 and records composio.connect_failed for unknown",
+      "ja": "Composio の 400 や session URI の欠落は 400 を返し、unknown について composio.connect_failed を記録する",
+      "held": ["composio-complete-failure-unaudited"]
+    }
+  ],
+  "PRM-507": [
+    {
+      "en": "Cancelling the active or the paused goal of U1's web session, through POST /v1/sessions/:id/goal/cancel, answers 404 not_found to U2 once U2 is a participant who cannot write U1's personal scope,",
+      "ja": "U1 の Web セッションの有効なゴールまたは一時停止したゴールの取り消し（POST /v1/sessions/:id/goal/cancel）は、U2 が U1 の個人の範囲に書けない参加者であるとき、U2 に 404 not_found を返し、",
+      "held": ["session-goal-cancel-unwritable"]
+    },
+    {
+      "en": "and the goal stays open",
+      "ja": "ゴールは開いたままである",
+      "held": ["session-goal-cancel-unwritable"]
+    }
+  ],
+  "PRM-509": [
+    {
+      "en": "Detaching a subagent session of a private channel from its parent, through POST /v1/sessions/:id/detach, answers 404 not_found to U1 after U1 has left the channel,",
+      "ja": "非公開チャンネルの subagent セッションを親から切り離す操作（POST /v1/sessions/:id/detach）は、U1 がそのチャンネルを離れた後は U1 に 404 not_found を返し、",
+      "held": ["session-detach-unwritable"]
+    },
+    {
+      "en": "and the session keeps its parent",
+      "ja": "セッションは親を保つ",
+      "held": ["session-detach-unwritable"]
+    }
+  ],
+  "PRM-521": [
+    {
+      "en": "GET /v1/shares/deploy/:id for an app answers U1, the owner, 200 with the grantee personal:U2 at write,",
+      "ja": "アプリの GET /v1/shares/deploy/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-5188 and TST-1930 check the status and the whole list of grantees"
+    },
+    {
+      "en": "answers 200 to U2, to whom U1 gave manage access,",
+      "ja": "U1 が管理の権限を与えた U2 にも 200 を返し、",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-5188 and TST-1930 check that the person given manage access gets 200"
+    },
+    {
+      "en": "and answers 403 to U3, to whom U1 gave view access;",
+      "ja": "U1 が見る権限を与えた U3 には 403 を返す。",
+      "held": ["deploy-shares-any-capability", "entrance-deploy-shares-any-capability"]
+    },
+    {
+      "en": "a signed source request with no signed-in person and no capability gets 401 where the deployment requires a signed portal identity, and 403 where it does not",
+      "ja": "サインインした人の印も能力も無い、署名した source の求めには、署名した本人の印を必須にする配備では 401 を返し、必須にしない配備では 403 を返す",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-5188 sends such a request and checks the 401 and that no grantee is told, and TST-1930 calls the route's handler with neither and checks the 403"
+    }
+  ],
+  "PRM-538": [
+    {
+      "en": "DELETE /v1/loops/:id/grants/:grantId answers 403 approval_unavailable to a source call that names josh but carries no signed-in person, where the deployment does not require a signed portal identity",
+      "ja": "DELETE /v1/loops/:id/grants/:grantId は、署名した本人の印を必須にしない配備では、josh の名を挙げるがサインインした本人の印の無いソースの呼び出しに 403 approval_unavailable を返す",
+      "held": ["loop-revoke-grant-without-human"]
+    }
+  ],
+  "PRM-539": [
+    {
+      "en": "POST /v1/loops with an auto ship gate for open_pr answers 202 approval_required to josh's capability token without his person authority",
+      "ja": "open_pr の auto の出荷の門つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を返し、",
+      "held": ["loop-create-auto-gate-without-human"]
+    },
+    {
+      "en": "and, where the deployment does not require a signed portal identity, 403 to a source call that names josh but carries no signed-in person",
+      "ja": "署名した本人の印を必須にしない配備では、josh の名を挙げるがサインインした本人の印の無いソースの呼び出しに 403 を返す",
+      "held": ["loop-create-auto-gate-without-human"]
+    }
+  ],
+  "PRM-641": [
+    {
+      "en": "When the background job p-1 runs on a computer set aside for a job that uses private credentials, the AI's input \"ABCD-1234\\n\" to p-1 is refused because such a job does not accept input, and nothing is written;",
+      "ja": "裏で動くジョブ p-1 が、非公開の認証情報を使うジョブ専用のコンピューターで動いているとき、AI が p-1 へ \"ABCD-1234\\n\" を入力しようとすると、そのようなジョブは入力を受けないので断られ、何も書かれない。",
+      "held": ["bg-input-into-job-computer"]
+    },
+    {
+      "en": "when p-1 runs on an ordinary computer, \"ABCD-1234\\n\" is written to p-1 once",
+      "ja": "p-1 がふつうのコンピューターで動いているときは、p-1 に \"ABCD-1234\\n\" が 1 度書かれる",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-5079 reads the input back once from a job on an ordinary computer, and TST-2110 checks the one write"
+    }
+  ],
+  "PRM-907": [
+    {
+      "en": "Through alice's browser session, POST /api/approvals/a-1 answers 400 bad_request to an empty, unparsable, null, string, string-approved or empty-object body,",
+      "ja": "alice のブラウザのセッションを通して、POST /api/approvals/a-1 は、空・解析できない・null・文字列・文字列の approved・空のオブジェクトの本文に 400 bad_request を返し、",
+      "held": ["web-approval-malformed"]
+    },
+    {
+      "en": "and POST /api/approvals/:requestId with approved true answers 404 not_found for a-missing, for a-theirs, whose stored request is bob's, and for a-slack, whose stored thread is dm:D1, which is neither alice's own web thread nor the thread of the conversation the approval is stored under, and whose card was not addressed to alice;",
+      "ja": "approved true つきの POST /api/approvals/:requestId は、a-missing、保存された求めが bob のものの a-theirs、保存されたスレッドが dm:D1（alice 自身の web のスレッドでも、その承認が保存された会話のスレッドでもない）で、承認の札が alice 宛てでない a-slack に 404 not_found を返し、",
+      "held": ["web-approval-other-actor"],
+      "unheld": "the target breaks a-theirs; no target breaks a-missing or a-slack yet, and TST-5027 and TST-2512 check the 404 of all three"
+    },
+    {
+      "en": "none of them reaches app.turn or signalRun",
+      "ja": "どれも app.turn や signalRun に届かない",
+      "held": ["web-approval-malformed", "web-approval-other-actor"]
+    }
+  ],
+  "PRM-920": [
+    {
+      "en": "GET /v1/personas answers 200 with an empty list to U_BOB, who holds no role on any persona, U_ALICE's Ada included, also while only channel C_PERSONA reads Ada,",
+      "ja": "GET /v1/personas は、U_ALICE の Ada を含めてどの persona への役割も持たない U_BOB に、チャンネル C_PERSONA だけが Ada を読むあいだも含めて、200 で空の一覧を返し、",
+      "held": ["persona-list-any-owner"],
+      "uncounted": "\"only\" says who reads Ada in the test; the list is made by one function, listVisible in persona-service.ts"
+    },
+    {
+      "en": "and a skill homed in Ada is not among the skills GET /v1/skills lists to U_CAROL, who holds no role on Ada",
+      "ja": "Ada に属するスキルは、Ada への役割を持たない U_CAROL に GET /v1/skills が出すスキルに入らない",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-5089 checks that the skill is missing from the list of a person with no role and appears once that person is given read"
+    }
+  ],
+  "PRM-1024": [
+    {
+      "en": "Core answers 403 to these requests of nobody@default-org, who holds no admin grant, neither org_admin nor one with owner standing: GET /v1/admin/memory/scopes;",
+      "ja": "core は、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない nobody@default-org の次の求めに、403 を返す。GET /v1/admin/memory/scopes。",
+      "held": ["memory-scopes-non-admin", "memory-scopes-refuses-404"]
+    },
+    {
+      "en": "DELETE /v1/admin/memory?scope=channel:C9 for the id of the fact in that notebook, after which the notebook still holds the fact;",
+      "ja": "そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 で、その後もノートはその事実を持つ。",
+      "held": ["admin-memory-delete-non-admin", "admin-memory-delete-refuses-404", "admin-memory-delete-before-check"]
+    },
+    {
+      "en": "GET /v1/admin/skill-packs/:id/catalog for a registered pack;",
+      "ja": "登録されたパックの GET /v1/admin/skill-packs/:id/catalog。",
+      "held": ["skill-pack-catalog-non-admin", "skill-pack-catalog-refuses-404"]
+    },
+    {
+      "en": "PATCH /v1/admin/skill-packs/:id with syncMode tracked for a registered pinned pack, after which the pack stays pinned;",
+      "ja": "登録された固定のパックへの syncMode tracked つきの PATCH /v1/admin/skill-packs/:id で、その後もパックは固定のままである。",
+      "held": ["skill-pack-patch-non-admin", "skill-pack-patch-refuses-404", "skill-pack-patch-before-check"]
+    },
+    {
+      "en": "DELETE /v1/admin/skill-packs/:id for a registered pack, after which that pack is still the one registered pack;",
+      "ja": "登録されたパックの DELETE /v1/admin/skill-packs/:id で、その後もそのパックは登録された唯一のパックである。",
+      "held": ["skill-pack-delete-non-admin", "skill-pack-delete-refuses-404", "skill-pack-delete-before-check"]
+    },
+    {
+      "en": "and POST /v1/admin/skill-packs/:id/sync for a registered pack",
+      "ja": "登録されたパックの POST /v1/admin/skill-packs/:id/sync",
+      "held": ["skill-pack-sync-non-admin", "skill-pack-sync-refuses-404"]
+    }
+  ],
+  "PRM-1103": [
+    {
+      "en": "With SENTRY_DSN set, and SENTRY_TRACES_SAMPLE_RATE unset, \"5\" or \"0\", the program sends Sentry no transaction,",
+      "ja": "SENTRY_DSN を置き、SENTRY_TRACES_SAMPLE_RATE が未設定か \"5\" か \"0\" のとき、プログラムは Sentry に transaction を送らず、",
+      "held": ["server-traces-on-by-default", "server-traces-rate-five", "server-traces-rate-zero"]
+    },
+    {
+      "en": "sends 3 error events for 3 page requests that fail,",
+      "ja": "失敗した 3 回のページの求めには誤りの event を 3 件送り、",
+      "held": ["errors-need-tracing"]
+    },
+    {
+      "en": "and exits with code 0 when it is stopped.",
+      "ja": "止めると code 0 で終わる。",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-4997 stops the program under each of the three settings and checks that it exits with 0"
+    }
+  ],
+  "PRM-1186": [
+    {
+      "en": "When U1 forks a non-ephemeral Web conversation U1 takes part in (POST /v1/sessions/:id/fork, which answers 200), a new Web conversation with another id starts on a fresh web:U1: thread",
+      "ja": "U1 が参加する一時的でない Web の会話を U1 が枝分かれさせると（POST /v1/sessions/:id/fork、200 を返す）、別の id で新しい web:U1: の thread の Web の会話ができ、",
+      "held": ["sess-fork-into-source", "sess-fork-other-thread"]
+    },
+    {
+      "en": "and copies the source's stored items visible to U1;",
+      "ja": "元の保存した発言のうち U1 に見えるものを写す。",
+      "held": ["sess-fork-drops-first-item"],
+      "unheld": "TST-5036 compares the whole copy with a source that holds nothing hidden from U1; that the copy is taken from what the viewer may see is read in forkSession of app-sessions.ts, not run"
+    },
+    {
+      "en": "with upToSeq it does not copy the person's message after that seq (one tried);",
+      "ja": "upToSeq を渡すと、その番号より後の人の発言（試した 1 つ）は写さない。",
+      "held": ["sess-fork-ignores-cut"]
+    },
+    {
+      "en": "a turn on the fork leaves the number of the source's items unchanged",
+      "ja": "枝分かれの先での回は、元の会話の発言の数を変えない",
+      "held": ["sess-fork-into-source"]
+    }
+  ],
+  "PRM-1188": [
+    {
+      "en": "In a Web conversation in U1's personal scope that U1 takes part in, POST /v1/sessions/:id/next-prompt answers U1 200 with the suggestion the model returned",
+      "ja": "U1 の個人の範囲の、U1 が参加する Web の会話で、POST /v1/sessions/:id/next-prompt は、U1 には 200 でモデルが返した次の発言の候補を返し、",
+      "held": ["sess-next-prompt-hidden-sent"]
+    },
+    {
+      "en": "and records a session.next_prompt audit row with U1's personal scope,",
+      "ja": "U1 の個人の範囲を付けた session.next_prompt の監査の行を残す。",
+      "held": ["sess-next-prompt-wrong-scope"]
+    },
+    {
+      "en": "and answers 404 not_found to a person who cannot read the conversation (stranger);",
+      "ja": "その会話を読めない人（stranger）には 404 not_found を返す。",
+      "held": ["sess-next-prompt-stranger"]
+    },
+    {
+      "en": "the conversation it hands the model leaves out a hidden message (a hidden wake)",
+      "ja": "モデルに渡す会話には、隠した発言（hidden の wake）を入れない",
+      "held": ["sess-next-prompt-hidden-sent"]
+    }
+  ],
+  "PRM-1190": [
+    {
+      "en": "For a paused goal on a conversation in U1's personal scope, POST /v1/sessions/:id/goal/resume answers 404 not_found to U2, who does not take part,",
+      "ja": "U1 の個人の範囲の会話の止まった（paused）目標で、POST /v1/sessions/:id/goal/resume は、参加していない U2 には 404 not_found を返し、",
+      "held": ["sess-resume-by-anyone"]
+    },
+    {
+      "en": "and for the owner U1 makes the goal active and answers 200 with resumed true;",
+      "ja": "持ち主 U1 には目標を active にして 200 と resumed true を返す。",
+      "held": ["sess-resume-stays-paused"]
+    },
+    {
+      "en": "once the goal is active, while a run is running it answers 409 busy,",
+      "ja": "目標が active になった後、回が走っているあいだは 409 busy を、",
+      "held": ["sess-resume-while-busy"]
+    },
+    {
+      "en": "and after the goal is cancelled 409 no_open_goal",
+      "ja": "目標を取り消した後は 409 no_open_goal を返す",
+      "held": ["sess-resume-closed-goal"]
+    }
+  ],
+  "PRM-1192": [
+    {
+      "en": "On a deployment whose directory lists member as an internal person, on a Web conversation in owner's personal scope that only owner takes part in (not fire-and-forget, a side chat or a child conversation), POST /v1/sessions/:id/participants answers 404 not_found when member, who does not take part, tries to add someone,",
+      "ja": "member を社内の人として名簿に載せた配備で、owner の個人の範囲の、owner だけが参加する Web の会話（fire-and-forget・side chat・子の会話でないもの）で、POST /v1/sessions/:id/participants は、参加していない member が人を加えようとすると 404 not_found を返し、",
+      "held": ["sess-participants-by-outsider"],
+      "uncounted": "\"only\" says who is in the conversation when the test starts; the route's answer comes from one function, addSessionParticipants in app-participants.ts"
+    },
+    {
+      "en": "and answers 409 confirm_audience with member in gains when owner adds member without an audience",
+      "ja": "owner が audience なしで member を加えようとすると、409 confirm_audience と、gains に member を返す",
+      "held": ["sess-participants-unconfirmed"]
+    }
+  ],
+  "PRM-1269": [
+    {
+      "en": "In the chat owner shared by adding member (as in the test), DELETE /v1/sessions/:id/participants/:memberId answers 403 forbidden when member asks to remove owner,",
+      "ja": "owner が member を加えて共有した会話（試験の会話）で、DELETE /v1/sessions/:id/participants/:memberId は、member が owner を外そうとすると 403 forbidden を返し、",
+      "held": ["rq-a-remove-owner-by-member"]
+    },
+    {
+      "en": "and answers 200 when owner removes member,",
+      "ja": "owner が member を外すと 200 を返し、",
+      "held": [],
+      "unheld": "no target breaks it yet; TST-5040 checks the 200 and that the owner alone is left in the chat"
+    },
+    {
+      "en": "after which member can no longer read the chat",
+      "ja": "その後 member はその会話を読めない",
+      "held": ["rq-a-remove-keeps-access"]
+    }
+  ],
+  "PRM-1280": [
+    {
+      "en": "Just after it starts, a program with SENTRY_DSN set sends Sentry no event for a page request that fails with `timeout exceeded when trying to connect` or `Connection terminated due to connection timeout`,",
+      "ja": "SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` か `Connection terminated due to connection timeout` で失敗したページの求めの event を Sentry に送らず、",
+      "held": ["rq-b-startup-grace-zero", "rq-b-startup-misses-terminated"]
+    },
+    {
+      "en": "and sends the event for a page request that fails with another failure",
+      "ja": "ほかの失敗で失敗したページの求めの event は送る",
+      "held": ["rq-b-startup-drops-other-failures"]
+    }
+  ],
+  "PRM-2160": [
+    {
+      "en": "When the turn that writes a recorded meeting up is refused or fails without a write-up, GET /v1/web/meetings/:id says so to the person who recorded the meeting and to an attendee it is shared with,",
+      "ja": "録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、",
+      "held": ["meeting-write-up-failure-unsaid", "meeting-write-up-refusal-unsaid"]
+    },
+    {
+      "en": "and gives the reason to the recorder only;",
+      "ja": "理由は録音した人にだけ返す。",
+      "held": ["meeting-write-up-reason-to-attendee", "meeting-write-up-setup-card-dropped"],
+      "uncounted": "meetingView builds the one answer that carries the reason, and the calls that read a meeting for a person go through it"
+    },
+    {
+      "en": "the meeting page then shows that the meeting could not be written up, and gives the recorder an explanation too",
+      "ja": "会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す",
+      "held": [
+        "meeting-page-silent-on-failure",
+        "meeting-page-drops-the-explanation",
+        "meeting-page-prints-the-budget-reason",
+        "meeting-page-says-try-again"
+      ]
+    }
   ]
 }

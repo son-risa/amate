@@ -96,7 +96,7 @@ A cron is a stored trigger (`src/triggers/types.ts#export interface Cron extends
 
 - `fire` returns `authzFailed: true` when the cron was merely disabled or archived between scheduling and firing; it records a `silent` row with the note `Cron is no longer enabled`, and neither mode advances the schedule (`src/cron/scheduler.ts#Cron is no longer enabled`).
 - In queue mode a fire is not gated by the leader lease; any instance whose queue started may run the job. `src/cron/cron-store.ts#async claimSlot` is what stops a second fire of the same slot, and it sets `lastFiredAt` before the turn runs.
-- A manual fire (`runNow`) does not consult `skipFire` and does not advance the schedule or `lastFiredAt`, but it does disable a one-shot cron, which then never fires at its scheduled time.
+- A manual fire (`runNow`) does not consult `skipFire` and does not advance the schedule or `lastFiredAt`, but it does disable a one-shot cron, which then never fires at its scheduled time. A `skipFire` that throws does not skip the fire; the failure is logged with the cron id (`src/cron/scheduler.ts#scheduler: skip check`).
 - A turn that returns `queued` (handed off because the process is shutting down) leaves its fire row `running`. `redriveHandedOffFires` fires such rows again with the same fire key once they are 60 s old, skipping loop crons and crons whose lifecycle lock is held.
 - `markFired`, `retireCompleted` and `unclaimSlot` do nothing when the cron's schedule changed during the fire (`isDeepStrictEqual` on the schedule).
 - Calendar schedules advance from the scheduled slot; interval schedules without `until` advance from the actual fire time, so they drift by the firing delay (`src/cron/cron-store.ts#function advanced`).

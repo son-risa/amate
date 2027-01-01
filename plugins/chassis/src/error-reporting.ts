@@ -51,7 +51,6 @@ const KEPT_TRACE_DATA = new Set([
   "messaging.message.receive.latency",
   "qm.surface",
   "qm.origin",
-  "qm.tenant",
   "qm.started_by",
   "qm.cancelled",
   "qm.facts",
@@ -68,7 +67,7 @@ const KEPT_TRACE_DATA = new Set([
   "time_to_model_request",
   "time_to_first_text",
 ]);
-const RUN_TAGS = ["messaging.message.id", "qm.surface", "qm.origin", "qm.tenant"];
+const RUN_TAGS = ["messaging.message.id", "qm.surface", "qm.origin"];
 const SENT_ROOTS = new Set(["http.server", "queue.process"]);
 const POOL_CHECKOUT = "pg-pool.connect";
 const IDLE_CHECKOUT_SECONDS = 0.001;
@@ -239,7 +238,6 @@ export function initializeErrorReporting(
   if (!env.SENTRY_DSN || client) return;
   const tracesSampleRate = parseSampleRate(env.SENTRY_TRACES_SAMPLE_RATE);
   const traced = tracesSampleRate > 0;
-  const deployment = env.SENTRY_DEPLOYMENT ?? env.ORG_ID ?? env.CORE_ORG_ID;
   sdk.init({
     dsn: env.SENTRY_DSN,
     environment: env.SENTRY_ENVIRONMENT ?? "development",
@@ -276,7 +274,7 @@ export function initializeErrorReporting(
     maxBreadcrumbs: 0,
     attachStacktrace: true,
     sendClientReports: false,
-    initialScope: { tags: { service, deployment } },
+    initialScope: { tags: { service, deployment: env.SENTRY_DEPLOYMENT } },
     beforeSend: sanitizeErrorEvent,
     shutdownTimeout: FLUSH_MS,
   });
