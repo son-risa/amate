@@ -44,6 +44,10 @@ test("PRM-2160: a meeting whose write-up was refused or failed says so, with the
     await alertOf(failed),
     "QM couldn't write up this meeting. I couldn't finish that: something went wrong on my end.",
   );
+  assert.match(
+    await alertOf({ canShare: true, writeUpFailure: { ...failed.writeUpFailure, errorCode: "auth" } }),
+    /the model provider refused the model key \(made-up words of the failure\)/,
+  );
   assert.equal(
     await alertOf({ canShare: false, writeUpFailure: { status: "refused" } }),
     "QM couldn't write up this meeting.",
