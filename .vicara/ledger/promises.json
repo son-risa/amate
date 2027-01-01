@@ -1267,9 +1267,8 @@
     "requirement": "REQ-80",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337", "A-526"],
+    "settings": []
   },
   "PRM-131": {
     "name": "Requests with the same deduplication number are gathered into one round, requests with different numbers become separate rounds, a withdrawn request sent again with the same number becomes a new round, and a refused request sent again with the same number is gathered into the original round",
@@ -9930,8 +9929,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令",
+    "settings": ["S-579"],
     "no_target": "移行 0064 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、並びの DESC を外した壊し方で TST-3439 の表明が赤になる"
   },
   "PRM-1367": {
@@ -11564,9 +11562,8 @@
     "requirement": "REQ-42",
     "origin": "amate",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-227"],
+    "settings": []
   },
   "PRM-1531": {
     "name": "When CI's layer-gates job finds code that changed while its promise stayed as it was, the job fails; when the change brings in upstream commits, the finding is only listed; when the check itself crashes, the job fails either way",
@@ -11828,7 +11825,7 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": ["S-249"]
+    "settings": ["S-036", "S-041", "S-249"]
   },
   "PRM-1555": {
     "name": "CI's layer-gates job counts the tests that no promise names by their title, in every TypeScript and JavaScript test file, also one a promise names as a whole, those from upstream and those added here apart, and shows both counts. It fails when the count of those added here passes its cap; the count from upstream has no cap. A test given a reason in unbound.json is not counted, and a blank reason fails the job",
@@ -12115,7 +12112,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-003"]
+    "settings": ["S-003", "S-301", "S-327"]
   },
   "PRM-1579": {
     "no_entry": {
@@ -12129,8 +12126,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-003", "S-561"]
   },
   "PRM-1580": {
     "no_entry": {
@@ -12293,8 +12289,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-524"]
   },
   "PRM-1595": {
     "name": "The Render live check refuses a core service of another owner, an API address that does not match the service, and an invalid private host name, and starts no trial job in any of the three cases",
@@ -12512,8 +12507,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-508"]
   },
   "PRM-1618": {
     "name": "When AWS reports that it did not delete a task definition revision, qm infra delete-task-definitions fails naming the revision and the reason, and still releases the deployment lease",
@@ -12541,8 +12535,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-508"]
   },
   "PRM-1621": {
     "name": "When the same access to the same resource is given to the same person again, there is still one grant, and it names whoever gave it last",
@@ -12641,8 +12634,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "settings": ["S-583"]
   },
   "PRM-1630": {
     "name": "On a deployment that serves several organizations, a command for a sandbox on e2b, which does not keep organizations apart, is refused, while commands for Sprites, local and AWS sandboxes run. On such a deployment, a local sandbox is not made for work tied to no organization",
@@ -12669,7 +12661,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-666"],
+    "settings": ["S-663", "S-665", "S-666"],
     "no_target": "移行 0041 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない"
   },
   "PRM-1633": {
@@ -12708,8 +12700,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "settings": ["S-115"]
   },
   "PRM-1637": {
     "no_entry": {
@@ -13132,7 +13123,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": ["A-107", "A-540"],
-    "settings": []
+    "settings": ["S-112"]
   },
   "PRM-1676": {
     "name": "The AWS credentials core gets for a tool of the deployment come from the role named for that tool, are asked for in the name of the person, and carry a policy that allows only the actions declared for the tool, whether one or several, on any resource",
@@ -13230,9 +13221,8 @@
     "requirement": "REQ-22",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "操作の一覧に無い所"
+    "operations": ["A-221", "A-440"],
+    "settings": []
   },
   "PRM-1686": {
     "name": "When a browser asks the portal to forget a memory, the body of its DELETE request reaches core whole, also when the browser sends it in chunks without saying its length",
@@ -13654,9 +13644,8 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-005"],
+    "settings": []
   },
   "PRM-1724": {
     "no_entry": {
@@ -13669,9 +13658,8 @@
     "requirement": "REQ-81",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-005"],
+    "settings": []
   },
   "PRM-1725": {
     "no_entry": {
@@ -13879,8 +13867,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "settings": ["S-583"]
   },
   "PRM-1742": {
     "name": "When the last active owner of a persona is gone, core makes an active admin of the organization an owner of it. The others keep the access they had, and the owner who is gone stays an owner. The audit log gets a row that names the persona and the admin",
@@ -14486,9 +14473,8 @@
     "requirement": "REQ-141",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "operations": ["A-079"],
+    "settings": []
   },
   "PRM-1800": {
     "name": "All messages that wait to be written into conversations on the web are listed, also when there are more than 200",
@@ -14702,8 +14688,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "settings": ["S-681"]
   },
   "PRM-1820": {
     "name": "Where core has no single organization of its own, a request gets 401 when nothing in it tells the organization. A token of AI that names no organization gets 401 there too, even when a signed-in identity with an organization comes along with it. Neither holds for routes that work without an organization or find it from a key in the address",
@@ -14762,7 +14747,7 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-133"],
     "settings": ["S-681"]
   },
   "PRM-1825": {
@@ -14958,9 +14943,8 @@
     "requirement": "REQ-73",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-139"],
+    "settings": []
   },
   "PRM-1843": {
     "name": "When core looks after the inboxes of loops, it asks for each one that is switched on, in its own organization, whether its owner may still use the system. On its first look and then about once a day, it also removes what arrived and was finished more than 30 days ago, in every organization",
@@ -15016,9 +15000,8 @@
     "requirement": "REQ-228",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-079"],
+    "settings": []
   },
   "PRM-1848": {
     "name": "When core goes over the skill packs that follow their source, a pack that was never imported is imported for the organization that owns it",
@@ -15026,9 +15009,8 @@
     "requirement": "REQ-47",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-283"],
+    "settings": []
   },
   "PRM-1849": {
     "no_entry": {
@@ -15050,9 +15032,8 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337"],
+    "settings": []
   },
   "PRM-1851": {
     "name": "When core finds that the hold on a turn has run out and the turn may still be tried again, it puts the turn back among the waiting ones of its own organization. A turn of another organization whose hold is still good stays as it is, also when its conversation has the same id",
@@ -15060,9 +15041,8 @@
     "requirement": "REQ-81",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337"],
+    "settings": []
   },
   "PRM-1852": {
     "name": "A turn that was neither started by a person nor handed on by a person's turn, such as a scheduled run, is asked to stop and make way when a person has waited over a second for a turn in the same conversation of the same organization. While the worker has a free seat, a person who waits in another organization does not cause this, even when the conversation there has the same id. A turn that has already made way 3 times is not asked again",
@@ -15070,9 +15050,8 @@
     "requirement": "REQ-80",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337"],
+    "settings": []
   },
   "PRM-1853": {
     "name": "When messages of several organizations wait to go out to a chat tool other than Slack, such as Teams or Discord, core sends each for the organization it belongs to, and once a message has been taken it is marked as sent there. This also holds when they go to a conversation with the same name",
@@ -15080,9 +15059,8 @@
     "requirement": "REQ-105",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-079", "A-080"],
+    "settings": []
   },
   "PRM-1854": {
     "name": "When the sender for a chat tool other than Slack takes its next messages, the messages that have waited longer than allowed, whatever place they go to, are given up and not handed out, in every organization. Copies of Slack replies for a conversation on the web and messages that a sender holds are left out",
@@ -15104,9 +15082,8 @@
     "requirement": "REQ-144",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-079"],
+    "settings": []
   },
   "PRM-1856": {
     "name": "When background processes of several organizations are past their deadline, the patrol stops each for the organization it belongs to, and marks the ones it stopped as cleaned up there",
@@ -15114,9 +15091,8 @@
     "requirement": "REQ-96",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-020"],
+    "settings": ["S-094"]
   },
   "PRM-1857": {
     "name": "When computers made for background jobs are due to be put away in several organizations, core removes each for the organization that owns its record, and then deletes the record",
@@ -15133,9 +15109,8 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-119"],
+    "settings": []
   },
   "PRM-1859": {
     "name": "Core drops a file upload that is sent straight to the file storage in pieces and has been open there for more than a day, unless an organization is putting that same upload together at that address right now. When the address names an organization, only the upload of that organization counts",
@@ -15143,9 +15118,8 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-119"],
+    "settings": []
   },
   "PRM-1860": {
     "no_entry": {
@@ -15158,9 +15132,8 @@
     "requirement": "REQ-26",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-094"],
+    "settings": ["S-136"]
   },
   "PRM-1861": {
     "name": "On Modal, a computer that has not been used for the set time and has no work running is put away in every organization, each for its own. Core first keeps a copy of its home folder, and the next time the computer is used the files in that folder are back. A computer made for a background job is put away without a copy",
@@ -15288,8 +15261,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "settings": ["S-624"]
   },
   "PRM-1873": {
     "no_entry": {
@@ -15303,8 +15275,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "settings": ["S-624"]
   },
   "PRM-1874": {
     "no_entry": {
@@ -15318,8 +15289,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "settings": ["S-624"]
   },
   "PRM-1875": {
     "no_entry": {
@@ -15602,9 +15572,8 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337"],
+    "settings": []
   },
   "PRM-1900": {
     "name": "What is taken from a turn that was not gathered with others is handed to the notebook with the person who spoke, the conversation, the session and the run it came from. A fact that the model gave no label for is handed on as unknown, neither ordinary nor sensitive",
@@ -15612,9 +15581,8 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337"],
+    "settings": []
   },
   "PRM-1901": {
     "name": "When some turns of one session were answered to one audience and some to another, what they said is not put together for note taking. Each part is taken by itself, with its own audience",
@@ -15622,9 +15590,8 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337"],
+    "settings": []
   },
   "PRM-1902": {
     "name": "When turns are put together for note taking, the notes carry the rooms that any of those turns had shown AI by its end, each once. A room that is shown after a turn's end is not added for it. A note that was there already with the same text gets the rooms as well",
@@ -15632,9 +15599,8 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337"],
+    "settings": []
   },
   "PRM-1903": {
     "name": "Notes taken at the end of a turn go into the one notebook that was chosen for the turn. The speaker's own notebook gets no copy when another was chosen, and neither does the conversation's. When the notebook of a channel was chosen, what two people say there goes into it",
@@ -15642,9 +15608,8 @@
     "requirement": "REQ-89",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-337"],
+    "settings": []
   },
   "PRM-1904": {
     "name": "The turns of one person in one session are gathered, and notes are taken from them when the quiet time (MEMORY_CAPTURE_QUIET_MS) is over. When the number of gathered turns reaches the most allowed (MEMORY_CAPTURE_MAX_TURNS), they are taken without waiting",

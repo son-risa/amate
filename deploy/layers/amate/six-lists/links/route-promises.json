@@ -24,6 +24,8 @@
         "PRM-1566",
         "PRM-1717",
         "PRM-1722",
+        "PRM-1723",
+        "PRM-1724",
         "PRM-1731",
         "PRM-2101"
       ]
@@ -308,17 +310,21 @@
         "PRM-1796",
         "PRM-1797",
         "PRM-1798",
+        "PRM-1799",
         "PRM-1800",
-        "PRM-1854"
+        "PRM-1847",
+        "PRM-1853",
+        "PRM-1854",
+        "PRM-1855"
       ]
     },
     "POST /v1/deliveries/:id/ack": {
       "ops": ["A-080"],
-      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-363", "PRM-1792", "PRM-1793", "PRM-1798"]
+      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-363", "PRM-1792", "PRM-1793", "PRM-1798", "PRM-1853"]
     },
     "POST /v1/deliveries/ack-by-key": {
       "ops": ["A-080"],
-      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-363", "PRM-1792", "PRM-1793", "PRM-1798"]
+      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-363", "PRM-1792", "PRM-1793", "PRM-1798", "PRM-1853"]
     },
     "GET /v1/deployment-layer": {
       "ops": ["A-081"],
@@ -391,7 +397,7 @@
     },
     "POST /v1/apps/:id/always-on": {
       "ops": ["A-094"],
-      "promises": ["PRM-16", "PRM-222", "PRM-340", "PRM-362", "PRM-562", "PRM-1527"]
+      "promises": ["PRM-16", "PRM-222", "PRM-340", "PRM-362", "PRM-562", "PRM-1527", "PRM-1860"]
     },
     "POST /v1/apps/:id/archive": {
       "ops": ["A-095"],
@@ -491,7 +497,7 @@
     },
     "DELETE /v1/files/uploads/:id": {
       "ops": ["A-119"],
-      "promises": ["PRM-1198"]
+      "promises": ["PRM-1198", "PRM-1858", "PRM-1859"]
     },
     "POST /v1/files/uploads/:id/complete": {
       "ops": ["A-120"],
@@ -553,11 +559,11 @@
     },
     "GET /healthz": {
       "ops": ["A-133", "A-429", "A-432", "A-446", "A-462"],
-      "promises": ["PRM-264", "PRM-268", "PRM-1386", "PRM-1687", "PRM-2078"]
+      "promises": ["PRM-264", "PRM-268", "PRM-1386", "PRM-1687", "PRM-1824", "PRM-2078"]
     },
     "GET /readyz": {
       "ops": ["A-133", "A-429", "A-432"],
-      "promises": ["PRM-264", "PRM-268", "PRM-1386", "PRM-2078"]
+      "promises": ["PRM-264", "PRM-268", "PRM-1386", "PRM-1824", "PRM-2078"]
     },
     "POST /v1/admin/impersonate": {
       "ops": ["A-134"],
@@ -584,7 +590,7 @@
     },
     "POST /v1/keychain/approvals/:id": {
       "ops": ["A-139"],
-      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734"]
+      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734", "PRM-1842"]
     },
     "GET /v1/keychain/asks": {
       "ops": ["A-140"],
@@ -996,11 +1002,11 @@
     },
     "match proxyAdminApp": {
       "ops": ["A-221"],
-      "promises": ["PRM-225", "PRM-1309", "PRM-1650", "PRM-1651", "PRM-1662", "PRM-1683", "PRM-2013"]
+      "promises": ["PRM-225", "PRM-1309", "PRM-1650", "PRM-1651", "PRM-1662", "PRM-1683", "PRM-1685", "PRM-2013"]
     },
     "match proxyApp": {
       "ops": ["A-221"],
-      "promises": ["PRM-225", "PRM-1309", "PRM-1650", "PRM-1651", "PRM-1662", "PRM-1683", "PRM-2013"]
+      "promises": ["PRM-225", "PRM-1309", "PRM-1650", "PRM-1651", "PRM-1662", "PRM-1683", "PRM-1685", "PRM-2013"]
     },
     "POST /v1/reach": {
       "ops": ["A-222"],
@@ -1048,7 +1054,7 @@
     },
     "GET /v1/runs/:id/events": {
       "ops": ["A-227"],
-      "promises": ["PRM-502", "PRM-1766", "PRM-1767", "PRM-1788", "PRM-1789", "PRM-1790", "PRM-1791"]
+      "promises": ["PRM-502", "PRM-1530", "PRM-1766", "PRM-1767", "PRM-1788", "PRM-1789", "PRM-1790", "PRM-1791"]
     },
     "PATCH /v1/runs/:id/input": {
       "ops": ["A-228"],
@@ -1228,7 +1234,7 @@
     },
     "POST /v1/admin/skill-packs/:id/sync": {
       "ops": ["A-283"],
-      "promises": ["PRM-342", "PRM-1024"]
+      "promises": ["PRM-342", "PRM-1024", "PRM-1848"]
     },
     "GET /v1/skills": {
       "ops": ["A-284"],
@@ -1383,6 +1389,7 @@
       "promises": [
         "PRM-68",
         "PRM-129",
+        "PRM-130",
         "PRM-131",
         "PRM-198",
         "PRM-266",
@@ -1415,6 +1422,9 @@
         "PRM-1812",
         "PRM-1813",
         "PRM-1814",
+        "PRM-1850",
+        "PRM-1851",
+        "PRM-1852",
         "PRM-1877",
         "PRM-1882",
         "PRM-1883",
@@ -1427,6 +1437,11 @@
         "PRM-1896",
         "PRM-1897",
         "PRM-1898",
+        "PRM-1899",
+        "PRM-1900",
+        "PRM-1901",
+        "PRM-1902",
+        "PRM-1903",
         "PRM-1917",
         "PRM-1918",
         "PRM-1923",
@@ -1613,7 +1628,7 @@
     },
     "* <APPS_DOMAIN の子の host>/*": {
       "ops": ["A-440"],
-      "promises": ["PRM-224", "PRM-225", "PRM-1683"]
+      "promises": ["PRM-224", "PRM-225", "PRM-1683", "PRM-1685"]
     },
     "GET /share/external/:token": {
       "alias": "GET /v1/web/shares/external/:token",
@@ -1973,6 +1988,7 @@
         "PRM-68",
         "PRM-124",
         "PRM-129",
+        "PRM-130",
         "PRM-131",
         "PRM-909",
         "PRM-910",
@@ -2634,7 +2650,7 @@
     "GET /api/runs/:id/events": {
       "alias": "GET /v1/runs/:id/events",
       "ops": ["A-227"],
-      "promises": ["PRM-502", "PRM-1766", "PRM-1767", "PRM-1788", "PRM-1789", "PRM-1790", "PRM-1791"]
+      "promises": ["PRM-502", "PRM-1530", "PRM-1766", "PRM-1767", "PRM-1788", "PRM-1789", "PRM-1790", "PRM-1791"]
     },
     "GET /api/runs/:id": {
       "alias": "GET /v1/runs/:id",
@@ -2829,7 +2845,7 @@
     "POST /api/keychain/approvals/:id": {
       "alias": "POST /v1/keychain/approvals/:id",
       "ops": ["A-139"],
-      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734"]
+      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734", "PRM-1842"]
     },
     "PATCH /api/runs/:id/input": {
       "alias": "PATCH /v1/runs/:id/input",
@@ -2943,6 +2959,7 @@
         "PRM-68",
         "PRM-124",
         "PRM-129",
+        "PRM-130",
         "PRM-131",
         "PRM-909",
         "PRM-910",
@@ -4036,7 +4053,7 @@
     "POST /api/admin/skill-packs/:id/sync": {
       "alias": "POST /v1/admin/skill-packs/:id/sync",
       "ops": ["A-283"],
-      "promises": ["PRM-342", "PRM-1024"]
+      "promises": ["PRM-342", "PRM-1024", "PRM-1848"]
     },
     "PATCH /api/admin/skill-packs/:id": {
       "alias": "PATCH /v1/admin/skill-packs/:id",
