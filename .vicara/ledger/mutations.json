@@ -44407,6 +44407,18 @@
     "by": "hand, 2026-12-25"
   },
   {
+    "id": "fly-typed-weak-key-taken",
+    "file": "cli/src/backends/fly.ts",
+    "find": "    if (secret.required && isInvalidSecret(secret.name, value)) {\n      throw new CliError(`required secret ${secret.name} is missing, a placeholder, or too short`);",
+    "replace": "    if (supplied && secret.required && isInvalidSecret(secret.name, value)) {\n      throw new CliError(`required secret ${secret.name} is missing, a placeholder, or too short`);",
+    "expect_red": ["TST-4970"],
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promise": "PRM-1584",
+    "aim": "a weak key typed at the prompt is taken",
+    "why": "the deployment signs with a key that can be guessed",
+    "by": "hand, 2027-01-02"
+  },
+  {
     "id": "short-capability-key-taken",
     "file": "cli/src/util.ts",
     "find": "      name === \"CAPABILITY_SECRET\" ||\n",

@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { flyConfig, tempDir, writeDotEnv } from "./fly-fixture.ts";
 
 const QM = join(import.meta.dirname, "..", "bin", "qm.ts");
+const TERMINAL = "--import=data:text/javascript,process.stdin.isTTY=true;process.stdin.setRawMode=()=>{}";
 const LOCAL_PG = "pgvector/pgvector:0.8.1-pg16";
 
 interface Call {
@@ -31,7 +32,7 @@ ${script}
     );
     chmodSync(join(bin, name), 0o755);
   };
-  const qm = (args: string[], env: Record<string, string> = {}) =>
+  const qm = (args: string[], env: Record<string, string> = {}, typed = "") =>
     new Promise<{ code: number; output: string }>((resolve) => {
       writeFileSync(log, "");
       const child = execFile(
@@ -45,7 +46,7 @@ ${script}
         (error, stdout, stderr) =>
           resolve({ code: error ? Number(error.code ?? -1) : 0, output: `${stdout}${stderr}` }),
       );
-      child.stdin!.end();
+      child.stdin!.end(typed);
     });
   const calls = (): Call[] =>
     existsSync(log)
@@ -120,9 +121,13 @@ else if (line.startsWith("apps list")) console.log(JSON.stringify(world.listed.m
 else if (line.startsWith("secrets list")) console.log((world.held[args[3]] ?? []).map((name) => name + " digest").join("\\n"));
 else if (line.startsWith("status")) console.log("{}");`,
   );
-  const push = (state: { taken?: string[]; listed?: string[]; held?: Record<string, string[]> } = {}, env = {}) => {
+  const push = (
+    state: { taken?: string[]; listed?: string[]; held?: Record<string, string[]> } = {},
+    env = {},
+    typed = "",
+  ) => {
     writeFileSync(world, JSON.stringify({ taken: [], listed: [], held: {}, ...state }));
-    return host.qm(["secrets", "push"], env);
+    return host.qm(["secrets", "push"], env, typed);
   };
   const stores = () =>
     host
@@ -153,11 +158,13 @@ test(
       "PORTAL_IDENTITY_SECRET",
       "PORTAL_SESSION_SECRET",
     ]) {
-      writeDotEnv(host.dir, { [key]: "short" });
-      const weak = await push();
-      assert.notEqual(weak.code, 0, weak.output);
-      assert.match(weak.output, new RegExp(`${key}.*too short`));
-      assert.deepEqual(host.calls(), [], "Fly was called although a signing key is too short");
+      for (const typed of ["", "short\n"]) {
+        writeDotEnv(host.dir, { [key]: typed ? "" : "short" });
+        const weak = await push({}, typed ? { NODE_OPTIONS: TERMINAL } : {}, typed);
+        assert.notEqual(weak.code, 0, weak.output);
+        assert.match(weak.output, new RegExp(`${key}.*too short`));
+        assert.deepEqual(host.calls(), [], "Fly was called although a signing key is too short");
+      }
     }
 
     writeDotEnv(host.dir);
