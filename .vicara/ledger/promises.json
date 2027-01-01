@@ -16008,6 +16008,11 @@
     "settings": []
   },
   "PRM-1948": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/mcp-memory-provider.ts", "src/memory/provider-router.ts"] }
+    },
     "name": "When a person, in their own direct chat, has core forget several facts of the outside memory service that is connected for them, core asks the service for each of them in the person's name. A fact that the service has not finished forgetting is given as pending, apart from those that are done",
     "ja": "本人だけの会話で、本人が自分につないだ外の記憶サービスの事柄をいくつか忘れるよう本体に頼むと、本体は 1 つずつ、本人の名でサービスに頼む。サービスがまだ忘れ終えていない事柄は、終わった物と分けて「途中」と示される",
     "requirement": "REQ-90",
@@ -16017,6 +16022,11 @@
     "settings": []
   },
   "PRM-1949": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/mcp-memory-provider.ts"] }
+    },
     "name": "In someone's own direct chat, a recall also asks the outside memory service that is connected for that person for stored pages that answer the message. A passage of a page comes after the facts, with the address of the page, and a fact that only this second request finds is left out. When the service refuses the request for pages, its facts still come. In a room, core does not ask the service of the person at all",
     "ja": "本人だけの会話では、思い出すときに、本人につないだ外の記憶サービスへ、便の答えになる保存済みの頁も尋ねる。頁の一節は、頁の番地を付けて事柄の後に並び、この 2 つめの問い合わせでだけ見つかった事柄は入れない。頁の問い合わせをサービスが断っても、事柄は出る。部屋では、本人のサービスには何も尋ねない",
     "requirement": "REQ-48",
@@ -16071,6 +16081,11 @@
     "settings": []
   },
   "PRM-1955": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/mcp-memory-provider.ts"] }
+    },
     "name": "When a person writes a message in a long conversation, core asks the outside memory service with that message alone, without the messages before it. A long talk before the question does not keep the service from finding what the person asks for",
     "ja": "長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる",
     "requirement": "REQ-48",

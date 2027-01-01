@@ -129,6 +129,7 @@ function serverText(client: Client): McpServerText {
 
 interface ToolListing<T> {
   label: string;
+  detail?: string;
   list(): Promise<T>;
 }
 
@@ -147,7 +148,7 @@ export function toolListings<T extends object = McpRemoteTool[]>(): ToolListings
     noDeleteOnFetchRejection: true,
     fetchMethod: (_key, _stale, { context, options }) =>
       context.list().catch((error: unknown) => {
-        if (options.allowStale) reportFailure(context.label, error);
+        if (options.allowStale) reportFailure(context.label, error, context.detail);
         throw error;
       }),
   });

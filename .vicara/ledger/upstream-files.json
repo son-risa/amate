@@ -272,9 +272,9 @@
     "src/loops/ship-gate.ts": "e9188c4edf2ac1b1971f8973a5c1c463ed0c41cb427b082dcd53088f196f63e5",
     "src/loops/sources/gmail.ts": "bcfd6acdec4a017065cd1593f81b5bfa9d2119c1e39e33adacf7ef2becdbd94f",
     "src/loops/sources/slack.ts": "a8dfecb8827a10015318559ddd961dc0e8bc0290a7010cf1d32af7db389cc7c1",
-    "src/mcp/mcp-client.ts": "241d17595fa981880605d9621f32a2d1ccd35c24e1b2f8d0e5613732cc3416aa",
+    "src/mcp/mcp-client.ts": "ce9993af6531a3d058ac068f304e4f5cb02e99af320399feac077e55015b4c65",
     "src/mcp/mcp-tool-service.ts": {
-      "createMcpToolService": "f560f3ee02ed5c788e2964749ce21ad6040ab0bfb556591db6fe8f5bb7204e73"
+      "createMcpToolService": "f655c71b4c1aa0b897464441e76e04f16a216ed286c83128f976423c16fa1995"
     },
     "src/mcp/oauth-discovery.ts": {
       "discoverOAuth": "3d6d68c00c86da6a0e4b2614fc57fdcc3dff907379e4cac7f33f3c6df96c209b"
@@ -283,7 +283,7 @@
     "src/memory/cross-scope.ts": "019186ea68e9d58e11201e1f7d4ad61703e8ed2ebce8346baa1836653afde62e",
     "src/memory/disclosure.ts": "b1e916ad38201f0f8ae9dddc93bfe989de10091cb1a73ce2403c3db3f2af19d6",
     "src/memory/facts.ts": "af93a003d4b10a5b73a3e4c578df1b7d0fb05f3faa5bf6c907bea89b298c5b27",
-    "src/memory/mcp-memory-provider.ts": "86f53b63c07db4451008875ab9276f919b54ad40a9686223e02a1d7452e306af",
+    "src/memory/mcp-memory-provider.ts": "93c5af93eb79291dcf2bb2f1a7da4100f8d5d9f3e079a351f2d7b602d9dac08e",
     "src/memory/memorable/config.ts": "1bf02d02d96e6d3d6b995655e211fc6ec48a85a7639377b57088787a9dbaa242",
     "src/memory/memory-service.ts": "7d97988fc1651db26e155a65554a73d92733a0045c65b62181eff289e73f9b9d",
     "src/memory/policy.ts": {
@@ -581,12 +581,10 @@
     "src/loops/output-store.ts",
     "src/loops/runner.ts",
     "src/loops/ship-gate.ts",
-    "src/mcp/mcp-client.ts",
     "src/memory/classification.ts",
     "src/memory/cross-scope.ts",
     "src/memory/disclosure.ts",
     "src/memory/facts.ts",
-    "src/memory/mcp-memory-provider.ts",
     "src/memory/memorable/config.ts",
     "src/memory/memory-service.ts",
     "src/memory/provider-config.ts",

@@ -417,7 +417,8 @@ export function createMcpToolService(opts: {
     return tenantState().catalogs.fetch(catalogKey(server, principalId), {
       ...options,
       context: {
-        label: `mcp ${server.id}: tools/list`,
+        label: "mcp: tools/list",
+        detail: `server=${server.id}`,
         list: async () =>
           (await callerClient(server, principalId)).listTools({ headers: headersFor(server, principalId) }),
       },
