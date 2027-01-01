@@ -325,8 +325,6 @@ export async function requestedRuntimeError(
   );
 }
 
-const NOT_ENABLED_FOR_WEB = "that model is not enabled for the web UI";
-
 export function validateWebTurnModelOptions(
   input: { model?: string; thinkingLevel?: string },
   enabledModels: readonly string[],
@@ -336,7 +334,7 @@ export function validateWebTurnModelOptions(
   if (input.model && !allowedModels.includes(input.model)) {
     return resolveModel(input.model) && !modelServiceable(input.model, providers)
       ? "that model isn't available on this deployment (its provider isn't configured)"
-      : NOT_ENABLED_FOR_WEB;
+      : "that model is not enabled for the web UI";
   }
   if (input.thinkingLevel && !(THINKING_LEVELS as readonly string[]).includes(input.thinkingLevel))
     return "unsupported thinking level";
@@ -375,7 +373,7 @@ export async function turnModelRefusal(
   const modelCredentials = deps.modelCredentials && { ...deps.modelCredentials, availability: async () => providers! };
   let runtime: RuntimeChoice;
   let pickerModels: string[];
-  let unlisted = false;
+  let model = req.model;
   try {
     runtime = await resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose);
     pickerModels = (
@@ -396,7 +394,7 @@ export async function turnModelRefusal(
         purpose,
         conversation,
       );
-      unlisted = modelId === runtime.modelId;
+      if (modelId === runtime.modelId) model = modelId;
     }
   } catch (error) {
     swallow("turn: runtime resolution", error);
@@ -404,6 +402,5 @@ export async function turnModelRefusal(
   }
   if (providers && !modelServiceable(runtime.modelId, providers))
     return "that model isn't available on this deployment (its provider isn't configured)";
-  if (unlisted) return NOT_ENABLED_FOR_WEB;
-  return validateWebTurnModelOptions(req, pickerModels, providers);
+  return validateWebTurnModelOptions({ ...req, model }, pickerModels, providers);
 }

@@ -3628,8 +3628,8 @@
   {
     "id": "webui-unnamed-turn-skips-allowlist",
     "file": "src/api/runtime-config.ts",
-    "find": "  if (unlisted) return NOT_ENABLED_FOR_WEB;\n",
-    "replace": "",
+    "find": "validateWebTurnModelOptions({ ...req, model }, pickerModels, providers)",
+    "replace": "validateWebTurnModelOptions(req, pickerModels, providers)",
     "expect_red": ["TST-4930"],
     "runner": "core:person-feature-entrances",
     "promise": "PRM-74",
@@ -3640,8 +3640,8 @@
   {
     "id": "webui-allowed-conversation-refused",
     "file": "src/api/runtime-config.ts",
-    "find": "      unlisted = modelId === runtime.modelId;",
-    "replace": "      unlisted = true;",
+    "find": "      if (modelId === runtime.modelId) model = modelId;\n",
+    "replace": "      model = runtime.modelId;\n",
     "expect_red": ["TST-4930"],
     "runner": "core:person-feature-entrances",
     "promise": "PRM-74",

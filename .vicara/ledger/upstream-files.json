@@ -183,7 +183,7 @@
     "src/api/routes/user-model-auth.ts": "30c84691fe942d317a5b0919cf14fa7bad28e65e86068926aa183db319f8c631",
     "src/api/routes/voice.ts": "786d13b7ebc6be8153b8824a754d7f7eb4f8df3e1b8209e8d82a52868bd8bdd4",
     "src/api/routes/web-events.ts": "cae132efab4fdf960cf2aa7a1ad2c760f6f83e86ce2315da720ecab0ab1c8e3d",
-    "src/api/runtime-config.ts": "26944ba8ac3ba78930c221a0a5f55e24a951d90a885be6cbd792d3f09a6cfd44",
+    "src/api/runtime-config.ts": "7d00c56b8ebfa1abfcdef20dc7b388cbbdeb8886708d4d21f55244e42ff4b15b",
     "src/api/server.ts": {
       "buildServer": "ac5210de45ebfcae1dd0ae21b42ca6894dbd908eb8429fef8355b17283b39e1d"
     },
