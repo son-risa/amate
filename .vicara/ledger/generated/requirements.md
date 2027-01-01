@@ -4968,7 +4968,7 @@
       - 検査 TST-5035 `test/conversation-access-entrances.test.ts` `PRM-520: GET /v1/contexts lists no private channel to a non-member and no group to a person the directory does not record in it`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-257 アプリを分け与えた相手の一覧は、アプリの持ち主にだけ見える**（上流）
-    - PRM-521 アプリの GET /v1/shares/deploy/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 には 403 を返す。署名した本人の印を必須にする配備では、サインインした人の印も能力も無い、署名した source の求めに 401 を返す（AMATE）—— 変異 2 本、升 GRD-1
+    - PRM-521 アプリの GET /v1/shares/deploy/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 には 403 を返す。サインインした人の印も能力も無い、署名した source の求めには、署名した本人の印を必須にする配備では 401 を返し、必須にしない配備では 403 を返す（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-1930 `test/share-app.test.ts` `app permissions are visible to the owner and managers, not to viewers`
       - 検査 TST-5188 `test/app-access-entrances.test.ts` `PRM-521: an app's sharing is told to its owner and to those who manage it, not to a viewer or a call that names no one`
@@ -5101,7 +5101,7 @@
     - PRM-957 GET /share/external/:token は、alice の社外向けの共有に、サインインなしで shared-transcript を載せたページつきの 200 を返し、彼女の社内向けの共有のトークンには、null の shared-transcript つきの 404 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2606 `test/web-shell.test.ts` `share pages render the frozen snapshot from core for their audience only`
       - 検査 TST-2608 `test/web-shell.test.ts`
-    - PRM-1388 core は web UI の版にある /assets/ の file を配り、版に無い file には 404 を返し、符号にして上の階へ出る道は断る。公開の口では 400、画面を配る部分に直に求めたときは 403 を返す（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1388 core は web UI の版にある /assets/ の file を配り、版に無い file には 404 を返し、符号にして上の階へ出る道は、公開の口では 400 で断る。画面を配る部分に直に求めたときは、符号にしたバックスラッシュで上の階へ出る道に 403 を返す（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-3473 `test/web-shell.test.ts` `assets stream from their precompressed sibling or the raw file, and paths stay inside the release`
       - 検査 TST-5191 `test/analytics-setting-and-sentry-report-entrances.test.ts` `PRM-1388: the web UI's own files come from the live release, and a missing file or a path that climbs out is refused`
 - 掛かる業務の節: REQ-157 画面と API（web-ui・admin・外から使う口）
@@ -6073,7 +6073,7 @@
       - 検査 TST-860 `test/gateway-catalog.test.ts` `malformed and oversized catalogs cannot grant access`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-119 本人のモデルの鍵（本人が登録したモデルの鍵）で動く求めは、その鍵だけを使い、鍵が使えなくなっても、組織のモデルの鍵にもほかの提供元のモデルの鍵にも移らない**（上流）
-    - PRM-215 本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、本人のモデルの鍵で使えないモデルを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない（上流）—— 変異 1 本、升 GRD-5・GRD-8
+    - PRM-215 本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない（上流）—— 変異 1 本、升 GRD-5・GRD-8
       - 検査 TST-867 `test/personal-model-account-execution.test.ts` `disconnecting a queued personal account fails without invoking any main agent or another connected provider`
       - 検査 TST-868 `test/personal-model-account-execution.test.ts` `personal web selections reject wrong providers, policy exclusions and disconnected keys`
       - 検査 TST-869 `test/personal-model-account-execution.test.ts` `a queued web selection cannot fall back to another personal provider after disconnect`

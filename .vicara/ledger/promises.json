@@ -2136,8 +2136,8 @@
     "settings": ["S-462", "S-592", "S-622"]
   },
   "PRM-215": {
-    "name": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits; a request that selected a model the person's own key cannot use and a request that selected a model the organization removed are refused; when there is no person's own model key at all, the path running on a person's own model key is not chosen and the organization's model key is not passed instead",
-    "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、本人のモデルの鍵で使えないモデルを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない",
+    "name": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits; a request that selected a model the person's own key cannot use, a request that selected a mechanism that cannot be combined with the models of the person's own key's provider even among allowed AI-running mechanisms, and a request that selected a model the organization removed are refused; when there is no person's own model key at all, the path running on a person's own model key is not chosen and the organization's model key is not passed instead",
+    "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない",
     "requirement": "REQ-119",
     "origin": "upstream",
     "state": "current",
@@ -4951,8 +4951,8 @@
     "settings": []
   },
   "PRM-521": {
-    "name": "GET /v1/shares/deploy/:id for an app answers U1, the owner, 200 with the grantee personal:U2 at write, answers 200 to U2, to whom U1 gave manage access, and answers 403 to U3, to whom U1 gave view access; where the deployment requires a signed portal identity, a signed source request with no signed-in person and no capability gets 401",
-    "ja": "アプリの GET /v1/shares/deploy/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 には 403 を返す。署名した本人の印を必須にする配備では、サインインした人の印も能力も無い、署名した source の求めに 401 を返す",
+    "name": "GET /v1/shares/deploy/:id for an app answers U1, the owner, 200 with the grantee personal:U2 at write, answers 200 to U2, to whom U1 gave manage access, and answers 403 to U3, to whom U1 gave view access; a signed source request with no signed-in person and no capability gets 401 where the deployment requires a signed portal identity, and 403 where it does not",
+    "ja": "アプリの GET /v1/shares/deploy/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 には 403 を返す。サインインした人の印も能力も無い、署名した source の求めには、署名した本人の印を必須にする配備では 401 を返し、必須にしない配備では 403 を返す",
     "requirement": "REQ-257",
     "origin": "amate",
     "state": "current",
@@ -10153,8 +10153,8 @@
     "settings": []
   },
   "PRM-1388": {
-    "name": "Core serves a file of the web UI release under /assets/, answers 404 to a file not in the release, and refuses an encoded path that climbs out of it: with 400 at the public port, and with 403 when the web shell is asked directly",
-    "ja": "core は web UI の版にある /assets/ の file を配り、版に無い file には 404 を返し、符号にして上の階へ出る道は断る。公開の口では 400、画面を配る部分に直に求めたときは 403 を返す",
+    "name": "Core serves a file of the web UI release under /assets/, answers 404 to a file not in the release, and refuses an encoded path that climbs out of it with 400 at the public port; the web shell, asked directly, answers 403 to a climb written with an encoded backslash",
+    "ja": "core は web UI の版にある /assets/ の file を配り、版に無い file には 404 を返し、符号にして上の階へ出る道は、公開の口では 400 で断る。画面を配る部分に直に求めたときは、符号にしたバックスラッシュで上の階へ出る道に 403 を返す",
     "requirement": "REQ-274",
     "origin": "upstream",
     "state": "current",

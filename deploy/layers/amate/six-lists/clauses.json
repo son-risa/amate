@@ -2388,26 +2388,6 @@
       "held": ["gmail-refused-token-as-gone"]
     }
   ],
-  "PRM-215": [
-    {
-      "en": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits;",
-      "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、",
-      "held": [],
-      "unheld": "no target is aimed at it; TST-5103, TST-867 and TST-869 check that the waiting run fails and that no model turn starts"
-    },
-    {
-      "en": "a request that selected a model the person's own key cannot use and a request that selected a model the organization removed are refused;",
-      "ja": "本人のモデルの鍵で使えないモデルを選んだ求め・組織が外したモデルを選んだ求めは断られ、",
-      "held": [],
-      "unheld": "no target breaks it yet; TST-5103 and TST-868 check that both are refused, and TST-5103 also that no model turn starts"
-    },
-    {
-      "en": "when there is no person's own model key at all, the path running on a person's own model key is not chosen and the organization's model key is not passed instead",
-      "ja": "本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない",
-      "held": ["personal-routing-falls-back-to-deployment-key"],
-      "uncounted": "\"at all\" says that the person has no key; a turn gets a person's key through one function, loadPersonalModelAuth in individual-auth-routing.ts"
-    }
-  ],
   "PRM-330": [
     {
       "en": "The inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times.",
@@ -2606,10 +2586,10 @@
       "held": ["deploy-shares-any-capability", "entrance-deploy-shares-any-capability"]
     },
     {
-      "en": "where the deployment requires a signed portal identity, a signed source request with no signed-in person and no capability gets 401",
-      "ja": "署名した本人の印を必須にする配備では、サインインした人の印も能力も無い、署名した source の求めに 401 を返す",
+      "en": "a signed source request with no signed-in person and no capability gets 401 where the deployment requires a signed portal identity, and 403 where it does not",
+      "ja": "サインインした人の印も能力も無い、署名した source の求めには、署名した本人の印を必須にする配備では 401 を返し、必須にしない配備では 403 を返す",
       "held": [],
-      "unheld": "no target breaks it yet; TST-5188 sends such a request and checks the 401 and that no grantee is told"
+      "unheld": "no target breaks it yet; TST-5188 sends such a request and checks the 401 and that no grantee is told, and TST-1930 calls the route's handler with neither and checks the 403"
     }
   ],
   "PRM-538": [
@@ -2920,14 +2900,14 @@
       "unheld": "no target breaks it yet; TST-5191 checks the 404 at the public port and TST-3473 at the web shell"
     },
     {
-      "en": "and refuses an encoded path that climbs out of it: with 400 at the public port,",
-      "ja": "符号にして上の階へ出る道は断る。公開の口では 400、",
+      "en": "and refuses an encoded path that climbs out of it with 400 at the public port;",
+      "ja": "符号にして上の階へ出る道は、公開の口では 400 で断る。",
       "held": [],
       "unheld": "no target breaks it yet; TST-5191 checks the 400 and its message, which the path check in plugins/portal/src/index.ts gives"
     },
     {
-      "en": "and with 403 when the web shell is asked directly",
-      "ja": "画面を配る部分に直に求めたときは 403 を返す",
+      "en": "the web shell, asked directly, answers 403 to a climb written with an encoded backslash",
+      "ja": "画面を配る部分に直に求めたときは、符号にしたバックスラッシュで上の階へ出る道に 403 を返す",
       "held": ["assets-climb-out"]
     }
   ]
