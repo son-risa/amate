@@ -10,6 +10,8 @@ export class NonRetryableTurnError extends Error {
   }
 }
 
+export class RefusedTurnError extends NonRetryableTurnError {}
+
 export class HeldTurnError extends Error {
   readonly retryAfterMs: number;
   constructor(message: string, retryAfterMs: number) {

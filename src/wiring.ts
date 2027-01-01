@@ -20,6 +20,7 @@ import {
   availableRuntimeError,
   personalRuntimeAccess,
   requestedRuntimeError,
+  savedModelRefusal,
   type RuntimeDeps,
 } from "./api/runtime-config.ts";
 import { currentModelRequestContext } from "./model/request-context.ts";
@@ -365,9 +366,10 @@ import {
   withResolvedRuntime,
 } from "./agent/runtime-choice.ts";
 import { selectableModelCatalog } from "./model/model-catalog.ts";
-import type { Agent, RuntimeChoice, SessionRoute } from "./agent/agent.ts";
+import type { Agent, SessionRoute } from "./agent/agent.ts";
 import { createSecurityScreenProxy, type SecurityScreener } from "./security/security-screener.ts";
 import { createMemoryStrategy } from "./memory/strategy.ts";
+import { NonRetryableTurnError } from "./core/turn-error.ts";
 import { createOrchestrator, egressClaimAllowingControlPlane, type OrchestratorDeps } from "./core/orchestrator.ts";
 import {
   mintCapabilityToken,
@@ -1645,7 +1647,7 @@ export function buildApp(
       route.runtimePurpose,
       route.session,
     );
-  const resolveSessionRuntime = async (route: SessionRoute): Promise<RuntimeChoice> => {
+  const resolveSessionRuntime = async (route: SessionRoute): ReturnType<typeof resolveRuntimeChoice> => {
     if (!route.runtimePinned || !route.runtime?.modelId) return resolveRequestedRuntime(route, route.runtime);
     if (!modelSupported(route.runtime.modelId)) throw new Error(`Unsupported model: ${route.runtime.modelId}`);
     return { ...route.runtime, modelId: route.runtime.modelId };
@@ -2425,6 +2427,15 @@ export function buildApp(
     notebookOnlyMemory: (threadRef) => memoryTidy.managesThread(threadRef),
     webhooks,
     resolveSessionRuntime,
+    savedModelRefusal: async (session, scope) => {
+      try {
+        const { modelId, settingModelId } = await resolveSessionRuntime({ session, scopeLabel: scope });
+        return modelId === settingModelId ? await savedModelRefusal({ deps: runtimeDeps }, scope, modelId) : null;
+      } catch (error) {
+        if (error instanceof NonRetryableTurnError) return error.message;
+        throw error;
+      }
+    },
     directory,
     isCurrentSharedScopeMember,
     currentScopeMembers: completeMembers,

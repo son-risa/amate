@@ -21673,5 +21673,17 @@
     "name": "PRM-2158: when the discovery document names a pushed authorization endpoint, the portal hands the sign-in request over there and the browser carries only its reference",
     "runner": "portal:discovery-return-entrances",
     "promises": ["PRM-2158"]
+  },
+  "TST-5198": {
+    "file": "plugins/web-ui/test/runtime-unavailable-copy.test.ts",
+    "name": "a refused run shows why in the screen's language, while it is followed and after a reload",
+    "runner": "web-ui:runtime-unavailable-copy",
+    "promises": ["PRM-74"]
+  },
+  "TST-5199": {
+    "file": "test/person-feature-entrances.test.ts",
+    "name": "PRM-74: a message whose model is refused while the process lets go of its runs is handed back, not ended",
+    "runner": "core:person-feature-entrances",
+    "promises": ["PRM-74"]
   }
 }

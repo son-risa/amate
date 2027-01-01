@@ -18,6 +18,7 @@ import type {
   TurnRequestFields,
   TurnResult,
   ScopeId,
+  Session,
   WatchBinding,
 } from "../../types.ts";
 import type { SurfaceClient } from "../../../plugins/chassis/src/client-surface.ts";
@@ -190,6 +191,7 @@ export interface OrchestratorDeps {
   webhooks?: WebhookStore;
   control?: ControlService;
   runtime?: RuntimeService;
+  savedModelRefusal?: (session: Session, scope: ScopeId) => Promise<string | null>;
   validateScheduledRuntime?: (
     scope: ScopeId,
     choice: import("../../agent/agent.ts").RuntimeChoice,

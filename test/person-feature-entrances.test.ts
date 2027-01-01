@@ -41,6 +41,7 @@ const IDENTITY_SECRET = "person-feature-person".repeat(3);
 const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const ORG = "org:default-org";
+const DEPLOYMENT_MODEL = "claude-haiku-4-5";
 
 const pushed: string[] = [];
 let failingDevice = "";
@@ -74,6 +75,7 @@ process.env.PATH = `${bin}${delimiter}${process.env.PATH}`;
 
 const config = testConfig({
   deployProvider: "docker",
+  modelId: DEPLOYMENT_MODEL,
   signingSecret: SECRET,
   capabilitySecret: CAPABILITY_SECRET,
   adminGrants: `${ADMIN}:org_admin`,
@@ -82,10 +84,15 @@ const config = testConfig({
 });
 const model = createMockAgent();
 const turns: AgentTurnInput[] = [];
+const summarizedOn: (string | undefined)[] = [];
 const built = stopAtEnd(
   buildApp(config, {
     agent: {
       ...model,
+      compactHistory: (input) => {
+        summarizedOn.push(input.runtime?.modelId);
+        return model.compactHistory!(input);
+      },
       runTurn: (turn) => {
         turns.push(turn);
         const command = turn.input.split("\n").find((line) => line.startsWith("!"));
@@ -128,10 +135,10 @@ after(async () => {
   await db.close();
 });
 
-async function browser(person: string, method: string, path: string, body?: Json) {
+async function browser(person: string, method: string, path: string, body?: Json, claims: Json = {}) {
   const raw = body && JSON.stringify({ principalId: person, ...body });
   const query = `${path.includes("?") ? "&" : "?"}principalId=${person}`;
-  const { target, headers } = sign(person, method, `${path}${query}`, raw);
+  const { target, headers } = sign(person, method, `${path}${query}`, raw, claims);
   const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   const text = await res.text();
   const json = res.headers.get("content-type")?.includes("json") ? (JSON.parse(text) as Json) : {};
@@ -196,6 +203,11 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   const allow = (ids: string[]) => ok(ADMIN, "PUT", `/v1/admin/scopes/${ORG}/webui-models`, { ids });
   const picker = () => ok(person, "GET", `/v1/runtime-config?scopeId=personal:${person}`);
   const choose = () => webTurn(person, `web:${person}:${randomUUID()}`, "hello", { model: dropped });
+  await allow([kept]);
+  for (const extra of [{}, { model: DEPLOYMENT_MODEL }]) {
+    const byDefault = await answered(person, `web:${person}:${randomUUID()}`, "hello", extra);
+    assert.equal(byDefault.runtime?.modelId, DEPLOYMENT_MODEL);
+  }
   await allow([kept, dropped]);
   await built.config.setRuntimeSelection(ORG, { modelId: kept });
   await ok(person, "PUT", "/v1/runtime-config", { scopeId: `personal:${person}`, modelId: dropped });
@@ -203,6 +215,8 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   assert.deepEqual([...covered.models].sort(), [dropped, kept]);
   assert.equal(covered.unavailableReason, undefined);
   assert.equal((await choose()).status, 202);
+  const long = `web:${person}:${randomUUID()}`;
+  for (const text of ["alpha beta ".repeat(2000), "and more"]) await answered(person, long, text);
 
   await allow([kept]);
   const stale = await picker();
@@ -211,6 +225,22 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   assert.equal(stale.unavailableReason, "Selected model is unavailable; choose another model");
   for (const modelId of stale.models)
     await answered(person, `web:${person}:${randomUUID()}`, "hello", { model: modelId });
+  const room = `web:${person}:${randomUUID()}`;
+  await answered(person, room, "hello", { model: kept });
+  const resumed = await answered(person, room, "hello");
+  assert.equal(resumed.runtime?.modelId, kept);
+  const later = `web:${person}:${randomUUID()}`;
+  let followUp = "";
+  await held(
+    person,
+    later,
+    async () => {
+      followUp = (await webTurn(person, later, "and this", { midTurn: "queue" })).json.runId;
+    },
+    { model: kept },
+  );
+  await settle(async () => (await built.runs.get(followUp))?.status === "done");
+  assert.equal(turns.find((turn) => turn.input.includes("and this"))?.runtime?.modelId, kept);
   const ran = turns.length;
   const refused = await choose();
   assert.deepEqual(
@@ -218,7 +248,20 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
     [false, "that model is not enabled for the web UI"],
     refused.text,
   );
-  assert.equal(turns.length, ran);
+  await ok(ADMIN, "PUT", `/v1/admin/scopes/${ORG}/history-budget-tokens`, { tokens: 2000 });
+  for (const claims of [{}, { imp: ADMIN }]) {
+    const sent = await browser(person, "POST", "/v1/web/turn", { threadRef: long, text: "hello" }, claims);
+    await settle(async () => (await built.runs.get(sent.json.runId))?.finishedAt != null);
+    const ended = await ok(person, "GET", `/v1/runs/${sent.json.runId}`);
+    assert.deepEqual(
+      [ended.result.status, ended.result.reason],
+      ["refused", "that model is not enabled for the web UI"],
+    );
+  }
+  assert.deepEqual([turns.length, summarizedOn], [ran, []]);
+  await answered(person, long, "hello", { model: kept });
+  assert.deepEqual(summarizedOn, [kept]);
+  await ok(ADMIN, "PUT", `/v1/admin/scopes/${ORG}/history-budget-tokens`, { tokens: null });
 
   await held(
     person,
@@ -233,6 +276,8 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
     },
     { model: kept },
   );
+  const fresh = await answered(person, `web:${person}:${randomUUID()}`, "hello");
+  assert.equal(fresh.runtime?.modelId, kept);
 });
 
 test("PRM-330: the inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, with the person's token, and never asks a refused host", async () => {
@@ -565,4 +610,25 @@ test("PRM-1480: an owner pins a persona in a channel or a group, conversations s
     assert.equal((await setAccess(bea)).status, 200);
     assert.equal((await setAccess(ada)).status, 200);
   }
+});
+
+test("PRM-74: a message whose model is refused while the process lets go of its runs is handed back, not ended", async (t) => {
+  const person = await newPerson();
+  const [kept, dropped] = ["claude-sonnet-4-6", "claude-opus-4-8"];
+  const allow = (ids: string[]) => ok(ADMIN, "PUT", `/v1/admin/scopes/${ORG}/webui-models`, { ids });
+  await allow([kept, dropped]);
+  await ok(person, "PUT", "/v1/runtime-config", { scopeId: `personal:${person}`, modelId: dropped });
+  await allow([kept]);
+  const threadRef = `web:${person}:${randomUUID()}`;
+  const listed = built.config.getWebuiModelsDurable.bind(built.config);
+  let released: Promise<void> | undefined;
+  t.mock.method(built.config, "getWebuiModelsDurable", async (scope: Parameters<typeof listed>[0]) => {
+    if ((await built.runs.inFlightForThreads([threadRef])).length) released ??= built.runtime.releaseInFlightRuns();
+    return listed(scope);
+  });
+  const sent = await webTurn(person, threadRef, "hello");
+  const status = async () => (await built.runs.get(sent.json.runId))?.status;
+  await settle(async () => !!released && (await status()) !== "running");
+  await released;
+  assert.equal(await status(), "pending");
 });
