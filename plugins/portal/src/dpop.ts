@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-
-export const DPOP_ALG = "ES256";
+import { DPOP_ALG } from "./oidc-discovery.ts";
 
 export type ProofFetch = (fetchImpl: typeof fetch, accessToken?: string) => typeof fetch;
 

@@ -1,4 +1,4 @@
-import { DPOP_ALG } from "./dpop.ts";
+export const DPOP_ALG = "ES256";
 
 type FetchLike = typeof fetch;
 
