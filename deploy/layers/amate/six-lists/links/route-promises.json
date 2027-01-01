@@ -15,7 +15,18 @@
     },
     "GET /v1/approvals/pending": {
       "ops": ["A-005"],
-      "promises": ["PRM-198", "PRM-493", "PRM-1731", "PRM-2101"]
+      "promises": [
+        "PRM-198",
+        "PRM-493",
+        "PRM-1365",
+        "PRM-1372",
+        "PRM-1562",
+        "PRM-1566",
+        "PRM-1717",
+        "PRM-1722",
+        "PRM-1731",
+        "PRM-2101"
+      ]
     },
     "GET /v1/approvals/:id": {
       "ops": ["A-006"],
@@ -35,15 +46,15 @@
     },
     "POST /v1/auth/broker/sessions": {
       "ops": ["A-011"],
-      "promises": ["PRM-518", "PRM-519"]
+      "promises": ["PRM-518", "PRM-519", "PRM-1634"]
     },
     "POST /v1/auth/broker/sessions/use": {
       "ops": ["A-012"],
-      "promises": ["PRM-1377"]
+      "promises": ["PRM-1377", "PRM-1634"]
     },
     "POST /v1/auth/broker/sessions/revoke": {
       "ops": ["A-013"],
-      "promises": ["PRM-518"]
+      "promises": ["PRM-518", "PRM-1634"]
     },
     "POST /v1/auth/broker/claim": {
       "ops": ["A-014"],
@@ -51,7 +62,7 @@
     },
     "POST /v1/auth/invitations/redeem": {
       "ops": ["A-015"],
-      "promises": ["PRM-1133", "PRM-1134", "PRM-1573", "PRM-1574"]
+      "promises": ["PRM-1133", "PRM-1134", "PRM-1572", "PRM-1573", "PRM-1574"]
     },
     "POST /v1/auth/trusted/admin": {
       "ops": ["A-016"],
@@ -155,7 +166,7 @@
     },
     "GET /v1/connectors/oauth/status": {
       "ops": ["A-047"],
-      "promises": ["PRM-500"]
+      "promises": ["PRM-500", "PRM-1101"]
     },
     "POST /v1/connectors/oauth/revoke": {
       "ops": ["A-048"],
@@ -199,7 +210,17 @@
     },
     "POST /v1/credentials/broker": {
       "ops": ["A-058"],
-      "promises": ["PRM-227", "PRM-1321", "PRM-1322", "PRM-1323"]
+      "promises": [
+        "PRM-227",
+        "PRM-1101",
+        "PRM-1321",
+        "PRM-1322",
+        "PRM-1323",
+        "PRM-1676",
+        "PRM-1677",
+        "PRM-1678",
+        "PRM-1679"
+      ]
     },
     "PUT /v1/admin/crons/:id/destination": {
       "ops": ["A-059"],
@@ -215,11 +236,23 @@
     },
     "GET /v1/crons": {
       "ops": ["A-062"],
-      "promises": ["PRM-405", "PRM-566", "PRM-567", "PRM-2123", "PRM-2124"]
+      "promises": ["PRM-405", "PRM-566", "PRM-567", "PRM-1805", "PRM-2123", "PRM-2124"]
     },
     "POST /v1/crons": {
       "ops": ["A-063"],
-      "promises": ["PRM-102", "PRM-105", "PRM-118", "PRM-192", "PRM-2123", "PRM-2124", "PRM-2125"]
+      "promises": [
+        "PRM-102",
+        "PRM-105",
+        "PRM-118",
+        "PRM-192",
+        "PRM-1975",
+        "PRM-1976",
+        "PRM-1977",
+        "PRM-1980",
+        "PRM-2123",
+        "PRM-2124",
+        "PRM-2125"
+      ]
     },
     "match handle": {
       "ops": ["A-064"],
@@ -227,7 +260,7 @@
     },
     "POST /v1/crons/:id/run": {
       "ops": ["A-067"],
-      "promises": ["PRM-59", "PRM-144", "PRM-349", "PRM-566", "PRM-567", "PRM-1302", "PRM-1303"]
+      "promises": ["PRM-59", "PRM-144", "PRM-349", "PRM-566", "PRM-567", "PRM-1302", "PRM-1303", "PRM-1972"]
     },
     "POST /v1/crons/:id/note": {
       "ops": ["A-070"],
@@ -235,7 +268,7 @@
     },
     "POST /v1/crons/:id/disable": {
       "ops": ["A-072"],
-      "promises": ["PRM-571", "PRM-2124"]
+      "promises": ["PRM-571", "PRM-1655", "PRM-1969", "PRM-2124"]
     },
     "POST /v1/crons/:id/destination": {
       "ops": ["A-073"],
@@ -251,11 +284,11 @@
     },
     "PUT /v1/admin/custom-providers/:provider": {
       "ops": ["A-076"],
-      "promises": ["PRM-214", "PRM-344", "PRM-407", "PRM-408", "PRM-409", "PRM-2059"]
+      "promises": ["PRM-214", "PRM-344", "PRM-407", "PRM-408", "PRM-409", "PRM-1870", "PRM-2059"]
     },
     "DELETE /v1/admin/custom-providers/:provider": {
       "ops": ["A-077"],
-      "promises": ["PRM-214", "PRM-2060"]
+      "promises": ["PRM-214", "PRM-1870", "PRM-2060"]
     },
     "GET /v1/admin/deliveries/shadow": {
       "ops": ["A-078"],
@@ -263,15 +296,28 @@
     },
     "GET /v1/deliveries": {
       "ops": ["A-079"],
-      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-341", "PRM-1796", "PRM-1797"]
+      "promises": [
+        "PRM-188",
+        "PRM-273",
+        "PRM-284",
+        "PRM-341",
+        "PRM-1753",
+        "PRM-1754",
+        "PRM-1793",
+        "PRM-1794",
+        "PRM-1796",
+        "PRM-1797",
+        "PRM-1798",
+        "PRM-1854"
+      ]
     },
     "POST /v1/deliveries/:id/ack": {
       "ops": ["A-080"],
-      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-363", "PRM-1792"]
+      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-363", "PRM-1792", "PRM-1793", "PRM-1798"]
     },
     "POST /v1/deliveries/ack-by-key": {
       "ops": ["A-080"],
-      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-363", "PRM-1792"]
+      "promises": ["PRM-188", "PRM-273", "PRM-284", "PRM-363", "PRM-1792", "PRM-1793", "PRM-1798"]
     },
     "GET /v1/deployment-layer": {
       "ops": ["A-081"],
@@ -299,7 +345,7 @@
     },
     "GET /v1/apps": {
       "ops": ["A-087"],
-      "promises": ["PRM-14", "PRM-198", "PRM-218", "PRM-370", "PRM-371", "PRM-405", "PRM-493", "PRM-2126"]
+      "promises": ["PRM-14", "PRM-198", "PRM-218", "PRM-370", "PRM-371", "PRM-405", "PRM-493", "PRM-1684", "PRM-2126"]
     },
     "POST /v1/apps": {
       "ops": ["A-088"],
@@ -321,6 +367,8 @@
         "PRM-302",
         "PRM-1326",
         "PRM-1327",
+        "PRM-1621",
+        "PRM-1700",
         "PRM-2128"
       ]
     },
@@ -362,7 +410,7 @@
     },
     "POST /v1/deployment/live-session": {
       "ops": ["A-099"],
-      "promises": ["PRM-267", "PRM-417"]
+      "promises": ["PRM-267", "PRM-417", "PRM-1544"]
     },
     "GET /v1/directory/channels/:channelId/members/:principalId": {
       "ops": ["A-100"],
@@ -386,11 +434,11 @@
     },
     "POST /v1/egress-audit": {
       "ops": ["A-105"],
-      "promises": ["PRM-545", "PRM-1828", "PRM-1829", "PRM-1830"]
+      "promises": ["PRM-545", "PRM-1682", "PRM-1828", "PRM-1829", "PRM-1830"]
     },
     "GET /v1/admin/egress": {
       "ops": ["A-106"],
-      "promises": ["PRM-242", "PRM-246", "PRM-249", "PRM-2105"]
+      "promises": ["PRM-242", "PRM-246", "PRM-249", "PRM-1682", "PRM-2105"]
     },
     "POST /v1/emoji": {
       "ops": ["A-107"],
@@ -410,7 +458,7 @@
     },
     "GET /v1/admin/errors": {
       "ops": ["A-111"],
-      "promises": ["PRM-246", "PRM-259", "PRM-266", "PRM-2106"]
+      "promises": ["PRM-246", "PRM-259", "PRM-266", "PRM-1372", "PRM-2106"]
     },
     "POST /v1/admin/external-users": {
       "ops": ["A-112"],
@@ -450,15 +498,25 @@
     },
     "GET /v1/files": {
       "ops": ["A-121"],
-      "promises": ["PRM-163", "PRM-402", "PRM-1521", "PRM-1522"]
+      "promises": ["PRM-163", "PRM-402", "PRM-1521", "PRM-1522", "PRM-1657"]
     },
     "POST /v1/files/upload": {
       "ops": ["A-122"],
-      "promises": ["PRM-160", "PRM-748", "PRM-1521"]
+      "promises": [
+        "PRM-160",
+        "PRM-748",
+        "PRM-1521",
+        "PRM-1627",
+        "PRM-1628",
+        "PRM-1696",
+        "PRM-1697",
+        "PRM-1698",
+        "PRM-1699"
+      ]
     },
     "GET /v1/files/:id/content": {
       "ops": ["A-123"],
-      "promises": ["PRM-160", "PRM-163", "PRM-401", "PRM-911"]
+      "promises": ["PRM-160", "PRM-163", "PRM-401", "PRM-911", "PRM-1817"]
     },
     "GET /v1/admin/files": {
       "ops": ["A-125"],
@@ -486,15 +544,15 @@
     },
     "POST /v1/admin/grants": {
       "ops": ["A-131"],
-      "promises": ["PRM-92", "PRM-241", "PRM-243", "PRM-251", "PRM-1020", "PRM-1490"]
+      "promises": ["PRM-92", "PRM-241", "PRM-243", "PRM-251", "PRM-1020", "PRM-1490", "PRM-1654"]
     },
     "DELETE /v1/admin/grants/:principalId": {
       "ops": ["A-132"],
-      "promises": ["PRM-92", "PRM-243", "PRM-1020"]
+      "promises": ["PRM-92", "PRM-243", "PRM-1020", "PRM-1654"]
     },
     "GET /healthz": {
       "ops": ["A-133", "A-429", "A-432", "A-446", "A-462"],
-      "promises": ["PRM-264", "PRM-268", "PRM-1386", "PRM-2078"]
+      "promises": ["PRM-264", "PRM-268", "PRM-1386", "PRM-1687", "PRM-2078"]
     },
     "GET /readyz": {
       "ops": ["A-133", "A-429", "A-432"],
@@ -502,11 +560,11 @@
     },
     "POST /v1/admin/impersonate": {
       "ops": ["A-134"],
-      "promises": ["PRM-244", "PRM-246", "PRM-454", "PRM-931", "PRM-1500", "PRM-2080"]
+      "promises": ["PRM-244", "PRM-246", "PRM-454", "PRM-931", "PRM-1100", "PRM-1500", "PRM-2080"]
     },
     "POST /v1/admin/impersonate/stop": {
       "ops": ["A-134"],
-      "promises": ["PRM-244", "PRM-246", "PRM-454", "PRM-931", "PRM-1500", "PRM-2080"]
+      "promises": ["PRM-244", "PRM-246", "PRM-454", "PRM-931", "PRM-1100", "PRM-1500", "PRM-2080"]
     },
     "GET /v1/inbox": {
       "ops": ["A-137"],
@@ -525,7 +583,7 @@
     },
     "POST /v1/keychain/approvals/:id": {
       "ops": ["A-139"],
-      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115"]
+      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734"]
     },
     "GET /v1/keychain/asks": {
       "ops": ["A-140"],
@@ -708,7 +766,7 @@
     },
     "GET /v1/admin/mcp-servers": {
       "ops": ["A-179"],
-      "promises": ["PRM-665", "PRM-666", "PRM-2007"]
+      "promises": ["PRM-665", "PRM-666", "PRM-1871", "PRM-2007"]
     },
     "PUT /v1/admin/mcp-servers/:id": {
       "ops": ["A-180"],
@@ -724,6 +782,8 @@
         "PRM-149",
         "PRM-151",
         "PRM-152",
+        "PRM-1889",
+        "PRM-1890",
         "PRM-1925",
         "PRM-1926",
         "PRM-1928",
@@ -733,7 +793,12 @@
         "PRM-1932",
         "PRM-1933",
         "PRM-1934",
-        "PRM-1937"
+        "PRM-1937",
+        "PRM-1945",
+        "PRM-1962",
+        "PRM-1968",
+        "PRM-1970",
+        "PRM-1971"
       ]
     },
     "PATCH /v1/memory/facts": {
@@ -742,7 +807,18 @@
     },
     "DELETE /v1/memory/facts": {
       "ops": ["A-184"],
-      "promises": ["PRM-149", "PRM-1304", "PRM-1305", "PRM-1927", "PRM-1928", "PRM-1931", "PRM-1932"]
+      "promises": [
+        "PRM-149",
+        "PRM-1304",
+        "PRM-1305",
+        "PRM-1686",
+        "PRM-1927",
+        "PRM-1928",
+        "PRM-1931",
+        "PRM-1932",
+        "PRM-1948",
+        "PRM-1957"
+      ]
     },
     "GET /v1/admin/memory/scopes": {
       "ops": ["A-185"],
@@ -754,14 +830,23 @@
         "PRM-145",
         "PRM-147",
         "PRM-149",
+        "PRM-1814",
         "PRM-1885",
+        "PRM-1888",
+        "PRM-1893",
+        "PRM-1910",
+        "PRM-1911",
         "PRM-1924",
         "PRM-1931",
         "PRM-1932",
         "PRM-1933",
         "PRM-1934",
         "PRM-1935",
-        "PRM-1936"
+        "PRM-1936",
+        "PRM-1945",
+        "PRM-1957",
+        "PRM-1962",
+        "PRM-1963"
       ]
     },
     "GET /v1/memory": {
@@ -772,13 +857,16 @@
         "PRM-198",
         "PRM-303",
         "PRM-417",
+        "PRM-1813",
+        "PRM-1814",
         "PRM-1924",
         "PRM-1925",
         "PRM-1928",
         "PRM-1931",
         "PRM-1932",
         "PRM-1934",
-        "PRM-1935"
+        "PRM-1935",
+        "PRM-1967"
       ]
     },
     "GET /v1/memory/self": {
@@ -789,13 +877,16 @@
         "PRM-198",
         "PRM-303",
         "PRM-417",
+        "PRM-1813",
+        "PRM-1814",
         "PRM-1924",
         "PRM-1925",
         "PRM-1928",
         "PRM-1931",
         "PRM-1932",
         "PRM-1934",
-        "PRM-1935"
+        "PRM-1935",
+        "PRM-1967"
       ]
     },
     "PATCH /v1/memory": {
@@ -812,7 +903,7 @@
     },
     "POST /v1/admin/memory": {
       "ops": ["A-191"],
-      "promises": ["PRM-247", "PRM-550", "PRM-551", "PRM-1490"]
+      "promises": ["PRM-247", "PRM-550", "PRM-551", "PRM-1490", "PRM-1953"]
     },
     "PATCH /v1/admin/memory": {
       "ops": ["A-192"],
@@ -848,7 +939,7 @@
     },
     "DELETE /v1/admin/model-registry/:model": {
       "ops": ["A-199"],
-      "promises": ["PRM-304", "PRM-420", "PRM-422", "PRM-592", "PRM-593", "PRM-594", "PRM-2062"]
+      "promises": ["PRM-304", "PRM-420", "PRM-422", "PRM-592", "PRM-593", "PRM-594", "PRM-1569", "PRM-2062"]
     },
     "POST /v1/admin/model-registry/lookup": {
       "ops": ["A-200"],
@@ -884,11 +975,11 @@
     },
     "POST /v1/admin/principal-links": {
       "ops": ["A-208"],
-      "promises": ["PRM-203"]
+      "promises": ["PRM-203", "PRM-1707", "PRM-1875"]
     },
     "DELETE /v1/admin/principal-links/:principalId": {
       "ops": ["A-209"],
-      "promises": ["PRM-989"]
+      "promises": ["PRM-989", "PRM-1707"]
     },
     "GET /v1/principals/:id/canonical": {
       "ops": ["A-210"],
@@ -896,19 +987,19 @@
     },
     "POST /v1/principals/:id/deactivate": {
       "ops": ["A-211"],
-      "promises": ["PRM-199", "PRM-200"]
+      "promises": ["PRM-199", "PRM-200", "PRM-1494", "PRM-1708", "PRM-1742", "PRM-1875"]
     },
     "POST /v1/principals/:id/reactivate": {
       "ops": ["A-211"],
-      "promises": ["PRM-199", "PRM-200"]
+      "promises": ["PRM-199", "PRM-200", "PRM-1494", "PRM-1708", "PRM-1742", "PRM-1875"]
     },
     "match proxyAdminApp": {
       "ops": ["A-221"],
-      "promises": ["PRM-225", "PRM-1309", "PRM-2013"]
+      "promises": ["PRM-225", "PRM-1309", "PRM-1650", "PRM-1651", "PRM-1662", "PRM-1683", "PRM-2013"]
     },
     "match proxyApp": {
       "ops": ["A-221"],
-      "promises": ["PRM-225", "PRM-1309", "PRM-2013"]
+      "promises": ["PRM-225", "PRM-1309", "PRM-1650", "PRM-1651", "PRM-1662", "PRM-1683", "PRM-2013"]
     },
     "POST /v1/reach": {
       "ops": ["A-222"],
@@ -956,7 +1047,7 @@
     },
     "GET /v1/runs/:id/events": {
       "ops": ["A-227"],
-      "promises": ["PRM-502", "PRM-1788", "PRM-1789", "PRM-1790", "PRM-1791"]
+      "promises": ["PRM-502", "PRM-1766", "PRM-1767", "PRM-1788", "PRM-1789", "PRM-1790", "PRM-1791"]
     },
     "PATCH /v1/runs/:id/input": {
       "ops": ["A-228"],
@@ -968,7 +1059,7 @@
     },
     "GET /v1/runs/:id": {
       "ops": ["A-230"],
-      "promises": ["PRM-1022", "PRM-1781", "PRM-1782", "PRM-1783"]
+      "promises": ["PRM-1022", "PRM-1763", "PRM-1764", "PRM-1765", "PRM-1781", "PRM-1782", "PRM-1783"]
     },
     "POST /v1/runs/:id/withdraw": {
       "ops": ["A-231"],
@@ -976,15 +1067,15 @@
     },
     "POST /v1/runs/:id/signal": {
       "ops": ["A-232"],
-      "promises": ["PRM-83", "PRM-127", "PRM-128", "PRM-505", "PRM-1318", "PRM-1492"]
+      "promises": ["PRM-83", "PRM-127", "PRM-128", "PRM-505", "PRM-1318", "PRM-1492", "PRM-1735", "PRM-1736"]
     },
     "GET /v1/runtime-config": {
       "ops": ["A-234"],
-      "promises": ["PRM-587", "PRM-588", "PRM-2137"]
+      "promises": ["PRM-587", "PRM-588", "PRM-1870", "PRM-1997", "PRM-2137"]
     },
     "PUT /v1/runtime-config": {
       "ops": ["A-235"],
-      "promises": ["PRM-74", "PRM-587", "PRM-588", "PRM-1669"]
+      "promises": ["PRM-74", "PRM-587", "PRM-588", "PRM-1569", "PRM-1669"]
     },
     "GET /v1/scope-resources": {
       "ops": ["A-240"],
@@ -996,11 +1087,11 @@
     },
     "PUT /v1/admin/scopes/:scope/:resource": {
       "ops": ["A-243", "A-477", "A-479", "A-480"],
-      "promises": ["PRM-595", "PRM-1391", "PRM-1392", "PRM-2148"]
+      "promises": ["PRM-595", "PRM-1391", "PRM-1392", "PRM-1622", "PRM-1659", "PRM-1812", "PRM-1876", "PRM-2148"]
     },
     "GET /v1/admin/scopes": {
       "ops": ["A-244"],
-      "promises": ["PRM-246"]
+      "promises": ["PRM-246", "PRM-1878"]
     },
     "GET /v1/admin/scopes/:scope": {
       "ops": ["A-245", "A-478"],
@@ -1056,11 +1147,11 @@
     },
     "GET /v1/sessions": {
       "ops": ["A-263"],
-      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-2152"]
+      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-1371", "PRM-2152"]
     },
     "GET /v1/sessions/search": {
       "ops": ["A-263"],
-      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-2152"]
+      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-1371", "PRM-2152"]
     },
     "GET /v1/sessions/:id": {
       "ops": ["A-265"],
@@ -1108,7 +1199,7 @@
     },
     "POST /v1/share": {
       "ops": ["A-276"],
-      "promises": ["PRM-528", "PRM-544", "PRM-576", "PRM-577", "PRM-578", "PRM-579", "PRM-580", "PRM-990"]
+      "promises": ["PRM-528", "PRM-544", "PRM-576", "PRM-577", "PRM-578", "PRM-579", "PRM-580", "PRM-990", "PRM-1656"]
     },
     "GET /v1/admin/skill-packs/:id/catalog": {
       "ops": ["A-277"],
@@ -1140,7 +1231,7 @@
     },
     "GET /v1/skills": {
       "ops": ["A-284"],
-      "promises": ["PRM-66", "PRM-230", "PRM-232", "PRM-233", "PRM-236", "PRM-920"]
+      "promises": ["PRM-66", "PRM-230", "PRM-232", "PRM-233", "PRM-236", "PRM-920", "PRM-1626", "PRM-1816"]
     },
     "POST /v1/skills": {
       "ops": ["A-285"],
@@ -1148,7 +1239,7 @@
     },
     "GET /v1/skills/:id": {
       "ops": ["A-286"],
-      "promises": ["PRM-229", "PRM-232", "PRM-238", "PRM-240", "PRM-1319"]
+      "promises": ["PRM-229", "PRM-232", "PRM-238", "PRM-240", "PRM-1319", "PRM-1626"]
     },
     "PUT /v1/skills/:id": {
       "ops": ["A-287"],
@@ -1184,7 +1275,7 @@
     },
     "PUT /v1/admin/slack-installation": {
       "ops": ["A-297"],
-      "promises": ["PRM-473", "PRM-2084"]
+      "promises": ["PRM-473", "PRM-1836", "PRM-1837", "PRM-2084"]
     },
     "DELETE /v1/admin/slack-installation": {
       "ops": ["A-298"],
@@ -1204,7 +1295,7 @@
     },
     "POST /slack/events": {
       "ops": ["A-302"],
-      "promises": ["PRM-181", "PRM-182", "PRM-492"]
+      "promises": ["PRM-181", "PRM-182", "PRM-466", "PRM-492", "PRM-1725"]
     },
     "POST /v1/slack/managed/events": {
       "ops": ["A-304"],
@@ -1212,7 +1303,7 @@
     },
     "POST /v1/slack/managed/installation": {
       "ops": ["A-305"],
-      "promises": ["PRM-1156", "PRM-1576", "PRM-2033"]
+      "promises": ["PRM-1156", "PRM-1576", "PRM-1836", "PRM-1837", "PRM-2033"]
     },
     "DELETE /v1/slack/managed/installation": {
       "ops": ["A-306"],
@@ -1220,11 +1311,11 @@
     },
     "GET /v1/soul": {
       "ops": ["A-314"],
-      "promises": ["PRM-1200", "PRM-1201"]
+      "promises": ["PRM-1200", "PRM-1201", "PRM-1876"]
     },
     "POST /v1/soul": {
       "ops": ["A-315"],
-      "promises": ["PRM-1109"]
+      "promises": ["PRM-1109", "PRM-1812", "PRM-1876"]
     },
     "GET /v1/spend/export": {
       "ops": ["A-317"],
@@ -1289,15 +1380,62 @@
     "POST /v1/turns": {
       "ops": ["A-337"],
       "promises": [
+        "PRM-68",
         "PRM-129",
         "PRM-131",
         "PRM-198",
         "PRM-266",
+        "PRM-441",
         "PRM-909",
+        "PRM-1005",
+        "PRM-1006",
         "PRM-1105",
+        "PRM-1367",
+        "PRM-1368",
         "PRM-1485",
         "PRM-1535",
-        "PRM-1553"
+        "PRM-1553",
+        "PRM-1692",
+        "PRM-1693",
+        "PRM-1694",
+        "PRM-1717",
+        "PRM-1726",
+        "PRM-1728",
+        "PRM-1729",
+        "PRM-1736",
+        "PRM-1737",
+        "PRM-1738",
+        "PRM-1739",
+        "PRM-1740",
+        "PRM-1746",
+        "PRM-1747",
+        "PRM-1749",
+        "PRM-1806",
+        "PRM-1812",
+        "PRM-1813",
+        "PRM-1814",
+        "PRM-1877",
+        "PRM-1882",
+        "PRM-1883",
+        "PRM-1887",
+        "PRM-1889",
+        "PRM-1891",
+        "PRM-1892",
+        "PRM-1893",
+        "PRM-1895",
+        "PRM-1896",
+        "PRM-1897",
+        "PRM-1898",
+        "PRM-1917",
+        "PRM-1918",
+        "PRM-1923",
+        "PRM-1944",
+        "PRM-1949",
+        "PRM-1955",
+        "PRM-1960",
+        "PRM-1967",
+        "PRM-1995",
+        "PRM-1998"
       ]
     },
     "GET /v1/ui-state": {
@@ -1398,7 +1536,7 @@
     },
     "GET /v1/webhooks": {
       "ops": ["A-364"],
-      "promises": ["PRM-198", "PRM-493", "PRM-581", "PRM-1018", "PRM-1752"]
+      "promises": ["PRM-198", "PRM-493", "PRM-581", "PRM-1018", "PRM-1752", "PRM-1805"]
     },
     "POST /v1/webhooks": {
       "ops": ["A-365"],
@@ -1406,7 +1544,7 @@
     },
     "POST /v1/webhooks/:id/update": {
       "ops": ["A-366"],
-      "promises": ["PRM-1483"]
+      "promises": ["PRM-1483", "PRM-1804"]
     },
     "POST /v1/webhooks/:id/disable": {
       "ops": ["A-367"],
@@ -1418,7 +1556,7 @@
     },
     "GET /v1/admin/whoami": {
       "ops": ["A-368"],
-      "promises": ["PRM-198", "PRM-202", "PRM-245", "PRM-246", "PRM-454", "PRM-804", "PRM-805"]
+      "promises": ["PRM-198", "PRM-202", "PRM-245", "PRM-246", "PRM-454", "PRM-804", "PRM-805", "PRM-1100"]
     },
     "GET /favicon.ico": {
       "ops": ["A-431", "A-445"],
@@ -1474,7 +1612,7 @@
     },
     "* <APPS_DOMAIN の子の host>/*": {
       "ops": ["A-440"],
-      "promises": ["PRM-224", "PRM-225"]
+      "promises": ["PRM-224", "PRM-225", "PRM-1683"]
     },
     "GET /share/external/:token": {
       "alias": "GET /v1/web/shares/external/:token",
@@ -1540,11 +1678,11 @@
     "GET /api/deliveries/events": {
       "alias": "GET /v1/web/events",
       "ops": ["A-153", "A-249", "A-453"],
-      "promises": ["PRM-273", "PRM-286", "PRM-1379", "PRM-1834", "PRM-1835", "PRM-1862", "PRM-1863"]
+      "promises": ["PRM-273", "PRM-286", "PRM-1379", "PRM-1494", "PRM-1834", "PRM-1835", "PRM-1862", "PRM-1863"]
     },
     "GET /share/*": {
       "ops": ["A-454"],
-      "promises": ["PRM-956", "PRM-957"]
+      "promises": ["PRM-956", "PRM-957", "PRM-1550", "PRM-1559"]
     },
     "POST /v1/web/voice/sessions": {
       "ops": ["A-456"],
@@ -1564,7 +1702,7 @@
     },
     "GET /*": {
       "ops": ["A-459"],
-      "promises": ["PRM-609", "PRM-612"]
+      "promises": ["PRM-609", "PRM-612", "PRM-1404", "PRM-1550"]
     },
     "GET /app-edit": {
       "ops": ["A-460"],
@@ -1592,7 +1730,7 @@
     },
     "POST /v1/sessions/:id/expand": {
       "ops": ["A-468"],
-      "promises": ["PRM-517"]
+      "promises": ["PRM-517", "PRM-1747"]
     },
     "POST /v1/apps/:id/connectors": {
       "ops": ["A-469"],
@@ -1715,7 +1853,7 @@
     },
     "POST /v1/admin/users/:principalId/offboard": {
       "ops": ["A-505"],
-      "promises": ["PRM-199", "PRM-900", "PRM-1743", "PRM-2083"]
+      "promises": ["PRM-199", "PRM-900", "PRM-1742", "PRM-1743", "PRM-2083"]
     },
     "POST /v1/admin/users/:principalId/reactivate": {
       "ops": ["A-506"],
@@ -1751,7 +1889,7 @@
     },
     "GET /v1/web/me": {
       "ops": ["A-515"],
-      "promises": ["PRM-333", "PRM-804", "PRM-805"]
+      "promises": ["PRM-333", "PRM-804", "PRM-805", "PRM-1100"]
     },
     "GET /v1/web/shares/internal/:token": {
       "ops": ["A-516"],
@@ -1793,11 +1931,26 @@
     },
     "POST /v1/web/approvals/:requestId": {
       "ops": ["A-523"],
-      "promises": ["PRM-341", "PRM-363", "PRM-907"]
+      "promises": [
+        "PRM-341",
+        "PRM-363",
+        "PRM-907",
+        "PRM-1562",
+        "PRM-1563",
+        "PRM-1564",
+        "PRM-1565",
+        "PRM-1566",
+        "PRM-1567",
+        "PRM-1718",
+        "PRM-1726",
+        "PRM-1727",
+        "PRM-1728",
+        "PRM-1729"
+      ]
     },
     "POST /v1/web/runs/:id/signal": {
       "ops": ["A-524"],
-      "promises": ["PRM-83", "PRM-127", "PRM-128"]
+      "promises": ["PRM-83", "PRM-127", "PRM-128", "PRM-1568", "PRM-1735"]
     },
     "POST /v1/web/blobs": {
       "ops": ["A-525"],
@@ -1806,6 +1959,7 @@
     "POST /v1/web/turn": {
       "ops": ["A-526"],
       "promises": [
+        "PRM-68",
         "PRM-124",
         "PRM-129",
         "PRM-131",
@@ -1814,6 +1968,7 @@
         "PRM-1009",
         "PRM-1289",
         "PRM-1485",
+        "PRM-1568",
         "PRM-2137"
       ]
     },
@@ -1839,7 +1994,7 @@
     },
     "POST /v1/loop-ingress/gmail": {
       "ops": ["A-536"],
-      "promises": ["PRM-1252", "PRM-1253", "PRM-2032"]
+      "promises": ["PRM-1252", "PRM-1253", "PRM-1827", "PRM-2032"]
     },
     "POST /v1/principals/profile": {
       "ops": ["A-537"],
@@ -1999,7 +2154,7 @@
     },
     "PUT /v1/web/push/device": {
       "ops": ["A-582"],
-      "promises": ["PRM-1207"]
+      "promises": ["PRM-1207", "PRM-1376"]
     },
     "DELETE /v1/web/push/device": {
       "ops": ["A-583"],
@@ -2047,19 +2202,19 @@
     },
     "POST /v1/web/push/active": {
       "ops": ["A-594"],
-      "promises": ["PRM-1399"]
+      "promises": ["PRM-1376", "PRM-1399"]
     },
     "GET /v1/sessions/:id/participants": {
       "ops": ["A-597"],
-      "promises": ["PRM-1400"]
+      "promises": ["PRM-1400", "PRM-1665"]
     },
     "POST /v1/sessions/:id/participants": {
       "ops": ["A-598"],
-      "promises": ["PRM-1192", "PRM-1193", "PRM-1270", "PRM-2024"]
+      "promises": ["PRM-1192", "PRM-1193", "PRM-1270", "PRM-1750", "PRM-2024"]
     },
     "DELETE /v1/sessions/:id/participants/:memberId": {
       "ops": ["A-599"],
-      "promises": ["PRM-123", "PRM-501", "PRM-505", "PRM-1269", "PRM-1270", "PRM-2025"]
+      "promises": ["PRM-123", "PRM-501", "PRM-505", "PRM-1269", "PRM-1270", "PRM-1750", "PRM-1751", "PRM-2025"]
     },
     "PUT /v1/scope-pins/:id": {
       "ops": ["A-600"],
@@ -2083,7 +2238,7 @@
     },
     "GET /v1/auto-pilot/reviews/:id": {
       "ops": ["A-605"],
-      "promises": ["PRM-1401"]
+      "promises": ["PRM-1263", "PRM-1264", "PRM-1401", "PRM-1540", "PRM-1719"]
     },
     "PUT /v1/app-pins": {
       "ops": ["A-606"],
@@ -2252,7 +2407,7 @@
     "GET /api/sessions": {
       "alias": "GET /v1/sessions",
       "ops": ["A-263"],
-      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-2152"]
+      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-1371", "PRM-2152"]
     },
     "GET /api/sessions/row": {
       "alias": "GET /v1/sessions/row",
@@ -2297,17 +2452,17 @@
     "GET /api/sessions/:id/participants": {
       "alias": "GET /v1/sessions/:id/participants",
       "ops": ["A-597"],
-      "promises": ["PRM-1400"]
+      "promises": ["PRM-1400", "PRM-1665"]
     },
     "POST /api/sessions/:id/participants": {
       "alias": "POST /v1/sessions/:id/participants",
       "ops": ["A-598"],
-      "promises": ["PRM-1192", "PRM-1193", "PRM-1270", "PRM-2024"]
+      "promises": ["PRM-1192", "PRM-1193", "PRM-1270", "PRM-1750", "PRM-2024"]
     },
     "DELETE /api/sessions/:id/participants/:memberId": {
       "alias": "DELETE /v1/sessions/:id/participants/:memberId",
       "ops": ["A-599"],
-      "promises": ["PRM-123", "PRM-501", "PRM-505", "PRM-1269", "PRM-1270", "PRM-2025"]
+      "promises": ["PRM-123", "PRM-501", "PRM-505", "PRM-1269", "PRM-1270", "PRM-1750", "PRM-1751", "PRM-2025"]
     },
     "GET /api/sessions/:id": {
       "alias": "GET /v1/sessions/:id",
@@ -2317,7 +2472,7 @@
     "GET /api/search": {
       "alias": "GET /v1/sessions/search",
       "ops": ["A-263"],
-      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-2152"]
+      "promises": ["PRM-122", "PRM-123", "PRM-506", "PRM-517", "PRM-1111", "PRM-1289", "PRM-1371", "PRM-2152"]
     },
     "GET /api/resources/search": {
       "alias": "GET /v1/resources/search",
@@ -2372,12 +2527,12 @@
     "GET /api/skills": {
       "alias": "GET /v1/skills",
       "ops": ["A-284"],
-      "promises": ["PRM-66", "PRM-230", "PRM-232", "PRM-233", "PRM-236", "PRM-920"]
+      "promises": ["PRM-66", "PRM-230", "PRM-232", "PRM-233", "PRM-236", "PRM-920", "PRM-1626", "PRM-1816"]
     },
     "GET /api/skills/:id": {
       "alias": "GET /v1/skills/:id",
       "ops": ["A-286"],
-      "promises": ["PRM-229", "PRM-232", "PRM-238", "PRM-240", "PRM-1319"]
+      "promises": ["PRM-229", "PRM-232", "PRM-238", "PRM-240", "PRM-1319", "PRM-1626"]
     },
     "GET /api/memory": {
       "alias": "GET /v1/memory",
@@ -2388,13 +2543,16 @@
         "PRM-198",
         "PRM-303",
         "PRM-417",
+        "PRM-1813",
+        "PRM-1814",
         "PRM-1924",
         "PRM-1925",
         "PRM-1928",
         "PRM-1931",
         "PRM-1932",
         "PRM-1934",
-        "PRM-1935"
+        "PRM-1935",
+        "PRM-1967"
       ]
     },
     "GET /api/spend": {
@@ -2405,7 +2563,7 @@
     "GET /api/files": {
       "alias": "GET /v1/files",
       "ops": ["A-121"],
-      "promises": ["PRM-163", "PRM-402", "PRM-1521", "PRM-1522"]
+      "promises": ["PRM-163", "PRM-402", "PRM-1521", "PRM-1522", "PRM-1657"]
     },
     "GET /api/files/:id": {
       "alias": "GET /v1/files/:id",
@@ -2415,7 +2573,7 @@
     "GET /api/webhooks": {
       "alias": "GET /v1/webhooks",
       "ops": ["A-364"],
-      "promises": ["PRM-198", "PRM-493", "PRM-581", "PRM-1018", "PRM-1752"]
+      "promises": ["PRM-198", "PRM-493", "PRM-581", "PRM-1018", "PRM-1752", "PRM-1805"]
     },
     "GET /api/webhooks/:id/events": {
       "alias": "GET /v1/webhooks/:id/events",
@@ -2430,7 +2588,7 @@
     "GET /api/connectors": {
       "alias": "GET /v1/connectors/oauth/status",
       "ops": ["A-047"],
-      "promises": ["PRM-500"]
+      "promises": ["PRM-500", "PRM-1101"]
     },
     "GET /api/directory/channels": {
       "alias": "GET /v1/directory/channels",
@@ -2465,12 +2623,12 @@
     "GET /api/runs/:id/events": {
       "alias": "GET /v1/runs/:id/events",
       "ops": ["A-227"],
-      "promises": ["PRM-502", "PRM-1788", "PRM-1789", "PRM-1790", "PRM-1791"]
+      "promises": ["PRM-502", "PRM-1766", "PRM-1767", "PRM-1788", "PRM-1789", "PRM-1790", "PRM-1791"]
     },
     "GET /api/runs/:id": {
       "alias": "GET /v1/runs/:id",
       "ops": ["A-230"],
-      "promises": ["PRM-1022", "PRM-1781", "PRM-1782", "PRM-1783"]
+      "promises": ["PRM-1022", "PRM-1763", "PRM-1764", "PRM-1765", "PRM-1781", "PRM-1782", "PRM-1783"]
     },
     "POST /api/user-model-auth/account": {
       "alias": "POST /v1/user-model-auth/account",
@@ -2610,7 +2768,7 @@
     "POST /api/sessions/:id/expand": {
       "alias": "POST /v1/sessions/:id/expand",
       "ops": ["A-468"],
-      "promises": ["PRM-517"]
+      "promises": ["PRM-517", "PRM-1747"]
     },
     "POST /api/sessions/:id/fork": {
       "alias": "POST /v1/sessions/:id/fork",
@@ -2660,7 +2818,7 @@
     "POST /api/keychain/approvals/:id": {
       "alias": "POST /v1/keychain/approvals/:id",
       "ops": ["A-139"],
-      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115"]
+      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734"]
     },
     "PATCH /api/runs/:id/input": {
       "alias": "PATCH /v1/runs/:id/input",
@@ -2670,12 +2828,12 @@
     "POST /api/crons/:id/disable": {
       "alias": "POST /v1/crons/:id/disable",
       "ops": ["A-072"],
-      "promises": ["PRM-571", "PRM-2124"]
+      "promises": ["PRM-571", "PRM-1655", "PRM-1969", "PRM-2124"]
     },
     "POST /api/crons/:id/run": {
       "alias": "POST /v1/crons/:id/run",
       "ops": ["A-067"],
-      "promises": ["PRM-59", "PRM-144", "PRM-349", "PRM-566", "PRM-567", "PRM-1302", "PRM-1303"]
+      "promises": ["PRM-59", "PRM-144", "PRM-349", "PRM-566", "PRM-567", "PRM-1302", "PRM-1303", "PRM-1972"]
     },
     "POST /api/crons/:id/enable": {
       "alias": "POST /v1/crons/:id/enable",
@@ -2705,12 +2863,12 @@
     "GET /api/runtime-config": {
       "alias": "GET /v1/runtime-config",
       "ops": ["A-234"],
-      "promises": ["PRM-587", "PRM-588", "PRM-2137"]
+      "promises": ["PRM-587", "PRM-588", "PRM-1870", "PRM-1997", "PRM-2137"]
     },
     "PUT /api/runtime-config": {
       "alias": "PUT /v1/runtime-config",
       "ops": ["A-235"],
-      "promises": ["PRM-74", "PRM-587", "PRM-588", "PRM-1669"]
+      "promises": ["PRM-74", "PRM-587", "PRM-588", "PRM-1569", "PRM-1669"]
     },
     "GET /api/channel-header-pin": {
       "alias": "GET /v1/channel-header-pin",
@@ -2755,12 +2913,12 @@
     "GET /api/files/:id/content": {
       "alias": "GET /v1/files/:id/content",
       "ops": ["A-123"],
-      "promises": ["PRM-160", "PRM-163", "PRM-401", "PRM-911"]
+      "promises": ["PRM-160", "PRM-163", "PRM-401", "PRM-911", "PRM-1817"]
     },
     "GET /api/files/:id/content/:name": {
       "alias": "GET /v1/files/:id/content",
       "ops": ["A-123"],
-      "promises": ["PRM-160", "PRM-163", "PRM-401", "PRM-911"]
+      "promises": ["PRM-160", "PRM-163", "PRM-401", "PRM-911", "PRM-1817"]
     },
     "GET /api/playgrounds/:id": {
       "alias": "GET /v1/playgrounds/:id",
@@ -2771,6 +2929,7 @@
       "alias": "POST /v1/web/turn",
       "ops": ["A-526"],
       "promises": [
+        "PRM-68",
         "PRM-124",
         "PRM-129",
         "PRM-131",
@@ -2779,6 +2938,7 @@
         "PRM-1009",
         "PRM-1289",
         "PRM-1485",
+        "PRM-1568",
         "PRM-2137"
       ]
     },
@@ -2790,7 +2950,22 @@
     "POST /api/approvals/:requestId": {
       "alias": "POST /v1/web/approvals/:requestId",
       "ops": ["A-523"],
-      "promises": ["PRM-341", "PRM-363", "PRM-907"]
+      "promises": [
+        "PRM-341",
+        "PRM-363",
+        "PRM-907",
+        "PRM-1562",
+        "PRM-1563",
+        "PRM-1564",
+        "PRM-1565",
+        "PRM-1566",
+        "PRM-1567",
+        "PRM-1718",
+        "PRM-1726",
+        "PRM-1727",
+        "PRM-1728",
+        "PRM-1729"
+      ]
     },
     "GET /api/approval-grants": {
       "alias": "GET /v1/web/approval-grants",
@@ -2805,7 +2980,7 @@
     "POST /api/runs/:id/signal": {
       "alias": "POST /v1/web/runs/:id/signal",
       "ops": ["A-524"],
-      "promises": ["PRM-83", "PRM-127", "PRM-128"]
+      "promises": ["PRM-83", "PRM-127", "PRM-128", "PRM-1568", "PRM-1735"]
     },
     "GET /api/desktop/download": {
       "alias": "GET /v1/web/desktop/download",
@@ -2815,12 +2990,12 @@
     "GET /me": {
       "alias": "GET /v1/web/me",
       "ops": ["A-515"],
-      "promises": ["PRM-333", "PRM-804", "PRM-805"]
+      "promises": ["PRM-333", "PRM-804", "PRM-805", "PRM-1100"]
     },
     "PUT /api/push/device": {
       "alias": "PUT /v1/web/push/device",
       "ops": ["A-582"],
-      "promises": ["PRM-1207"]
+      "promises": ["PRM-1207", "PRM-1376"]
     },
     "DELETE /api/push/device": {
       "alias": "DELETE /v1/web/push/device",
@@ -2830,7 +3005,7 @@
     "POST /api/push/active": {
       "alias": "POST /v1/web/push/active",
       "ops": ["A-594"],
-      "promises": ["PRM-1399"]
+      "promises": ["PRM-1376", "PRM-1399"]
     },
     "POST /api/runs/:id/withdraw": {
       "alias": "POST /v1/runs/:id/withdraw",
@@ -2950,7 +3125,7 @@
     "GET /api/crons": {
       "alias": "GET /v1/crons",
       "ops": ["A-062"],
-      "promises": ["PRM-405", "PRM-566", "PRM-567", "PRM-2123", "PRM-2124"]
+      "promises": ["PRM-405", "PRM-566", "PRM-567", "PRM-1805", "PRM-2123", "PRM-2124"]
     },
     "GET /api/composio/slack": {
       "alias": "GET /v1/composio/slack",
@@ -3045,7 +3220,7 @@
     "GET /api/apps": {
       "alias": "GET /v1/apps",
       "ops": ["A-087"],
-      "promises": ["PRM-14", "PRM-198", "PRM-218", "PRM-370", "PRM-371", "PRM-405", "PRM-493", "PRM-2126"]
+      "promises": ["PRM-14", "PRM-198", "PRM-218", "PRM-370", "PRM-371", "PRM-405", "PRM-493", "PRM-1684", "PRM-2126"]
     },
     "GET /api/apps/:id": {
       "alias": "GET /v1/apps/:id",
@@ -3075,6 +3250,8 @@
         "PRM-302",
         "PRM-1326",
         "PRM-1327",
+        "PRM-1621",
+        "PRM-1700",
         "PRM-2128"
       ]
     },
@@ -3151,7 +3328,7 @@
     "POST /api/webhooks/:id/update": {
       "alias": "POST /v1/webhooks/:id/update",
       "ops": ["A-366"],
-      "promises": ["PRM-1483"]
+      "promises": ["PRM-1483", "PRM-1804"]
     },
     "POST /api/webhooks/:id/disable": {
       "alias": "POST /v1/webhooks/:id/disable",
@@ -3171,7 +3348,17 @@
     "POST /api/files/upload": {
       "alias": "POST /v1/files/upload",
       "ops": ["A-122"],
-      "promises": ["PRM-160", "PRM-748", "PRM-1521"]
+      "promises": [
+        "PRM-160",
+        "PRM-748",
+        "PRM-1521",
+        "PRM-1627",
+        "PRM-1628",
+        "PRM-1696",
+        "PRM-1697",
+        "PRM-1698",
+        "PRM-1699"
+      ]
     },
     "PUT /api/files/:id/content": {
       "alias": "PUT /v1/files/:id/content",
@@ -3403,7 +3590,7 @@
     "PUT /api/admin/slack-installation": {
       "alias": "PUT /v1/admin/slack-installation",
       "ops": ["A-297"],
-      "promises": ["PRM-473", "PRM-2084"]
+      "promises": ["PRM-473", "PRM-1836", "PRM-1837", "PRM-2084"]
     },
     "DELETE /api/admin/slack-installation": {
       "alias": "DELETE /v1/admin/slack-installation",
@@ -3438,7 +3625,7 @@
     "GET /api/admin/mcp-servers": {
       "alias": "GET /v1/admin/mcp-servers",
       "ops": ["A-179"],
-      "promises": ["PRM-665", "PRM-666", "PRM-2007"]
+      "promises": ["PRM-665", "PRM-666", "PRM-1871", "PRM-2007"]
     },
     "PUT /api/admin/mcp-servers/:id": {
       "alias": "PUT /v1/admin/mcp-servers/:id",
@@ -3483,7 +3670,7 @@
     "DELETE /api/admin/model-registry/:model": {
       "alias": "DELETE /v1/admin/model-registry/:model",
       "ops": ["A-199"],
-      "promises": ["PRM-304", "PRM-420", "PRM-422", "PRM-592", "PRM-593", "PRM-594", "PRM-2062"]
+      "promises": ["PRM-304", "PRM-420", "PRM-422", "PRM-592", "PRM-593", "PRM-594", "PRM-1569", "PRM-2062"]
     },
     "GET /api/admin/custom-providers": {
       "alias": "GET /v1/admin/custom-providers",
@@ -3493,27 +3680,27 @@
     "PUT /api/admin/custom-providers/:provider": {
       "alias": "PUT /v1/admin/custom-providers/:provider",
       "ops": ["A-076"],
-      "promises": ["PRM-214", "PRM-344", "PRM-407", "PRM-408", "PRM-409", "PRM-2059"]
+      "promises": ["PRM-214", "PRM-344", "PRM-407", "PRM-408", "PRM-409", "PRM-1870", "PRM-2059"]
     },
     "DELETE /api/admin/custom-providers/:provider": {
       "alias": "DELETE /v1/admin/custom-providers/:provider",
       "ops": ["A-077"],
-      "promises": ["PRM-214", "PRM-2060"]
+      "promises": ["PRM-214", "PRM-1870", "PRM-2060"]
     },
     "PUT /api/admin/scopes/:scope/:resource": {
       "alias": "PUT /v1/admin/scopes/:scope/:resource",
       "ops": ["A-243", "A-477", "A-479", "A-480"],
-      "promises": ["PRM-595", "PRM-1391", "PRM-1392", "PRM-2148"]
+      "promises": ["PRM-595", "PRM-1391", "PRM-1392", "PRM-1622", "PRM-1659", "PRM-1812", "PRM-1876", "PRM-2148"]
     },
     "GET /api/admin/whoami": {
       "alias": "GET /v1/admin/whoami",
       "ops": ["A-368"],
-      "promises": ["PRM-198", "PRM-202", "PRM-245", "PRM-246", "PRM-454", "PRM-804", "PRM-805"]
+      "promises": ["PRM-198", "PRM-202", "PRM-245", "PRM-246", "PRM-454", "PRM-804", "PRM-805", "PRM-1100"]
     },
     "GET /api/admin/scopes": {
       "alias": "GET /v1/admin/scopes",
       "ops": ["A-244"],
-      "promises": ["PRM-246"]
+      "promises": ["PRM-246", "PRM-1878"]
     },
     "GET /api/admin/scopes/:scope": {
       "alias": "GET /v1/admin/scopes/:scope",
@@ -3543,7 +3730,7 @@
     "GET /api/admin/egress": {
       "alias": "GET /v1/admin/egress",
       "ops": ["A-106"],
-      "promises": ["PRM-242", "PRM-246", "PRM-249", "PRM-2105"]
+      "promises": ["PRM-242", "PRM-246", "PRM-249", "PRM-1682", "PRM-2105"]
     },
     "GET /api/admin/sessions": {
       "alias": "GET /v1/admin/sessions",
@@ -3618,7 +3805,7 @@
     "GET /api/admin/errors": {
       "alias": "GET /v1/admin/errors",
       "ops": ["A-111"],
-      "promises": ["PRM-246", "PRM-259", "PRM-266", "PRM-2106"]
+      "promises": ["PRM-246", "PRM-259", "PRM-266", "PRM-1372", "PRM-2106"]
     },
     "GET /api/admin/audit": {
       "alias": "GET /v1/admin/audit",
@@ -3718,7 +3905,7 @@
     "POST /api/admin/memory": {
       "alias": "POST /v1/admin/memory",
       "ops": ["A-191"],
-      "promises": ["PRM-247", "PRM-550", "PRM-551", "PRM-1490"]
+      "promises": ["PRM-247", "PRM-550", "PRM-551", "PRM-1490", "PRM-1953"]
     },
     "PATCH /api/admin/memory": {
       "alias": "PATCH /v1/admin/memory",
@@ -3768,7 +3955,7 @@
     "POST /api/admin/users/:principalId/offboard": {
       "alias": "POST /v1/admin/users/:principalId/offboard",
       "ops": ["A-505"],
-      "promises": ["PRM-199", "PRM-900", "PRM-1743", "PRM-2083"]
+      "promises": ["PRM-199", "PRM-900", "PRM-1742", "PRM-1743", "PRM-2083"]
     },
     "POST /api/admin/users/:principalId/reactivate": {
       "alias": "POST /v1/admin/users/:principalId/reactivate",
@@ -3783,22 +3970,22 @@
     "POST /api/admin/principal-links": {
       "alias": "POST /v1/admin/principal-links",
       "ops": ["A-208"],
-      "promises": ["PRM-203"]
+      "promises": ["PRM-203", "PRM-1707", "PRM-1875"]
     },
     "DELETE /api/admin/principal-links/:principalId": {
       "alias": "DELETE /v1/admin/principal-links/:principalId",
       "ops": ["A-209"],
-      "promises": ["PRM-989"]
+      "promises": ["PRM-989", "PRM-1707"]
     },
     "POST /api/admin/grants": {
       "alias": "POST /v1/admin/grants",
       "ops": ["A-131"],
-      "promises": ["PRM-92", "PRM-241", "PRM-243", "PRM-251", "PRM-1020", "PRM-1490"]
+      "promises": ["PRM-92", "PRM-241", "PRM-243", "PRM-251", "PRM-1020", "PRM-1490", "PRM-1654"]
     },
     "DELETE /api/admin/grants/:principalId": {
       "alias": "DELETE /v1/admin/grants/:principalId",
       "ops": ["A-132"],
-      "promises": ["PRM-92", "PRM-243", "PRM-1020"]
+      "promises": ["PRM-92", "PRM-243", "PRM-1020", "PRM-1654"]
     },
     "POST /api/admin/users/invite": {
       "alias": "POST /v1/admin/users/invite",

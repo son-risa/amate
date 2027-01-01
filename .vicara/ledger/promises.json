@@ -15,7 +15,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-2": {
     "name": "An owner's decision on a credential ask leaves one audit row naming them",
@@ -53,7 +54,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "検査の道具の性質"
   },
   "PRM-7": {
     "name": "A template never leaves a closing tag open across a line break",
@@ -375,7 +377,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-41": {
     "name": "A loop core names by default shows that name in the reader's language",
@@ -474,7 +477,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-52": {
     "name": "myqm-ops observe self-test promises hold (an owed observation is named until one is recorded for that sha)",
@@ -635,7 +639,7 @@
     "requirement": "REQ-58",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337", "A-526"],
     "settings": []
   },
   "PRM-69": {
@@ -1264,7 +1268,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-131": {
     "name": "Requests with the same deduplication number are gathered into one round, requests with different numbers become separate rounds, a withdrawn request sent again with the same number becomes a new round, and a refused request sent again with the same number is gathered into the original round",
@@ -1411,7 +1416,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-144": {
     "name": "An item whose source conversation was deleted or can no longer be read (the Slack channel or thread is missing, removed from the channel, archived, the Gmail thread is missing) is closed as skipped with that reason and is not read again at the next judgment. An authentication failure is not treated as the source being gone and is raised as a failure",
@@ -2580,7 +2586,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-255": {
     "no_entry": {
@@ -2606,7 +2613,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-257": {
     "no_entry": {
@@ -2620,7 +2628,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-258": {
     "name": "A migration lists SQL statements split into fields and one field may hold only one SQL statement; a field packing two SQL statements and a migration with a broken name form (a name starting with ../ and so on) are refused when the migration is defined, a ; inside a string, a block enclosed in $$ or a comment (a statement from -- to the end of the line) is not counted as a SQL statement separator, and a ' inside a comment cannot hide the ; of a later SQL statement",
@@ -2787,7 +2796,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-273": {
     "name": "Even if two senders reading replies waiting to be sent out with a holding time overlap, one reply goes to only one sender, a sender that reads without a holding time (the place that sends replies to the web screen) sees the same reply at every read, and even if a sender that held a reply stops without sending, the reply goes to the next reading sender after the holding time has passed",
@@ -2805,7 +2815,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-275": {
     "name": "The names of the secret values AMATE's core checks at startup match, without excess or shortage, the names of the secret values the settings tool decided the core needs, there is only one rule naming one secret value, and even when two rules ask for the same model key that key is named only once; the tool's table of AI-running mechanisms usable per AI provider matches what the core's model list can produce; the production core's container type (the Docker image) fixes NODE_ENV=production (the place that checks secret values only in production relies on this line); and under the setting using Porter (the cloud where the app is placed) it names the missing key for using Porter, and under the setting publishing in one app on Fly (the cloud where the app is placed) it names the missing secret value for the partner connected with that app",
@@ -3902,7 +3913,7 @@
     "requirement": "REQ-207",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-442": {
@@ -4359,7 +4370,7 @@
     "requirement": "REQ-224",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-302"],
     "settings": []
   },
   "PRM-467": {
@@ -5259,7 +5270,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "起動と設定の読み方"
   },
   "PRM-555": {
     "name": "On a fake S3 client, the S3 durable byte store puts a 17 MiB stream as 2 UploadPart commands whose bodies concatenate to the input and answers its size and sha256, and when UploadPart throws network down, a put of the 4 bytes next rejects with network down and the last command it sent is AbortMultipartUpload",
@@ -7264,7 +7276,7 @@
     "requirement": "REQ-207",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1006": {
@@ -7273,7 +7285,7 @@
     "requirement": "REQ-207",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1007": {
@@ -7940,7 +7952,7 @@
     "requirement": "REQ-130",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-134", "A-368", "A-515"],
     "settings": []
   },
   "PRM-1101": {
@@ -7949,7 +7961,7 @@
     "requirement": "REQ-50",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-047", "A-058"],
     "settings": []
   },
   "PRM-1102": {
@@ -7963,7 +7975,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1103": {
     "name": "In a reporting run of TRACED_REQUESTS that inherits the test process's environment, which holds no SENTRY_TRACES_SAMPLE_RATE, and has SENTRY_DSN pointing at the test's collector, when the test adds no SENTRY_TRACES_SAMPLE_RATE, adds \"5\", or adds \"0\", the run exits with code 0 and the collector receives 0 transactions and 3 error events.",
@@ -9153,7 +9166,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1263": {
     "name": "When the reviewer answers accept with one finding (as in the test), review records request-changes for HEAD and the record does not clear; waive refuses a finding text the record does not hold (no finding) and a reason of only spaces (needs a reason); once the finding is waived with a reason, the record clears and the waiver names the person who waived it (U1)",
@@ -9161,7 +9175,7 @@
     "requirement": "REQ-394",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-605"],
     "settings": []
   },
   "PRM-1264": {
@@ -9170,7 +9184,7 @@
     "requirement": "REQ-394",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-605"],
     "settings": []
   },
   "PRM-1266": {
@@ -9180,7 +9194,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-1267": {
     "name": "With team_scopes on for the org and team Ops (id ops) given bob, nols and former, former then deactivated (as in the test), GET /v1/directory/teams answers alice 200 with Ops as id ops, scopeId team:ops, name Ops and memberCount 3; with member=1 it answers alice, who is not in Ops, no teams, and answers bob Ops",
@@ -9243,7 +9258,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1282": {
     "name": "With two slot trees given to canary.sh (MYQM_SLOT_DIRS), the front pointing at slot a, on macOS (as in the test), a version whose src changed falls back to the stopping swap: tree a moves to the new version and its job is restarted with launchctl kickstart, the front stays on a, and slot b is not started",
@@ -9252,7 +9268,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1283": {
     "name": "await_port of start-all.sh, run as a real process, asks the port it is given for the path it is given (/healthz tried) and returns 0 when the port answers, and returns 1 within 5 seconds for a port where nothing answers, given a limit of 3 seconds",
@@ -9261,7 +9278,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1284": {
     "name": "expose.sh --check exits 1 for a port whose /auth/login sets a portal_session cookie without a sign-in, even when its root answers the browser probe 302 and the API probe 401 (as in the test)",
@@ -9407,7 +9425,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "表示の文言だけ"
   },
   "PRM-1309": {
     "name": "The published app's frame applies a palette (qm:theme) sent by the chat iframe from the portal's origin and sets color-scheme to dark or light by its dark value; it does not apply a palette from the other origin tried (attacker.example.com) or from the app iframe, nor a value that does not read as a colour (`bad`, tried)",
@@ -9902,7 +9921,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-005"],
     "settings": []
   },
   "PRM-1366": {
@@ -9913,6 +9932,7 @@
     "state": "current",
     "operations": [],
     "settings": [],
+    "closed": "配備する人の命令",
     "no_target": "移行 0064 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、並びの DESC を外した壊し方で TST-3439 の表明が赤になる"
   },
   "PRM-1367": {
@@ -9926,7 +9946,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1368": {
@@ -9942,7 +9962,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1369": {
@@ -9952,7 +9972,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-1370": {
     "name": "POST /v1/watchers answers 403 with wrong_watch_scope and saves nothing when a group asks to watch a Gmail inbox, its member's own or one a colleague gave the group a standing grant for, and when a person's private chat asks to watch a colleague's inbox through that grant.",
@@ -9969,7 +9990,7 @@
     "requirement": "REQ-48",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-263"],
     "settings": []
   },
   "PRM-1372": {
@@ -9978,7 +9999,7 @@
     "requirement": "REQ-42",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-005", "A-111"],
     "settings": []
   },
   "PRM-1373": {
@@ -9988,7 +10009,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "起動と設定の読み方"
   },
   "PRM-1374": {
     "name": "On a deployment whose computers run on Superserve, each release takes a number when it first starts: release-1 takes 1 and release-2 takes 2, and release-1 started again, before or after release-2, keeps 1. A computer release-1 made with an idle pause of 600 seconds gets 1800 seconds when release-2 uses it, and keeps 1800 seconds and release-2's number when a restarted release-1 uses it",
@@ -9996,7 +10018,7 @@
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1375": {
@@ -10005,7 +10027,7 @@
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1376": {
@@ -10014,7 +10036,7 @@
     "requirement": "REQ-42",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-582", "A-594"],
     "settings": []
   },
   "PRM-1377": {
@@ -10283,7 +10305,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-1404": {
     "name": "The link the web UI makes for a conversation opens /s/<id> under the address and base path it is served from (with and without a base path tried)",
@@ -10291,7 +10314,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-459"],
     "settings": []
   },
   "PRM-1405": {
@@ -10635,7 +10658,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "起動と設定の読み方"
   },
   "PRM-1437": {
     "name": "The memorable memory program gets ALL_PROXY, HTTP_PROXY, NO_PROXY, LANG, LC_ALL, SSL_CERT_DIR, TMPDIR, MEMORABLE_API_URL, MEMORABLE_HOME and MEMORABLE_BACKEND as core's environment has them, and also PATH, HOME, HTTPS_PROXY, SSL_CERT_FILE, NODE_EXTRA_CA_CERTS, MEMORABLE_API_KEY and MEMORABLE_DB_URL. Without MEMORABLE_DB_URL it gets the value of DATABASE_URL under that name. Any other variable that passEnv does not name is not handed to it, and with an empty environment it gets only MEMORABLE_BACKEND qm",
@@ -11224,7 +11248,7 @@
     "requirement": "REQ-42",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-211", "A-453"],
     "settings": []
   },
   "PRM-1495": {
@@ -11329,6 +11353,7 @@
     "state": "current",
     "operations": [],
     "settings": [],
+    "closed": "配備する人の命令",
     "no_target": "製品のコードの 1 行を替えて、この約束の理由で赤にする壊し方が見つかっていない。赤にできるのは、移行の file を足したときと、試験の中の並べ方を替えたときだけ"
   },
   "PRM-1508": {
@@ -11338,7 +11363,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1509": {
     "name": "While a swap holds the front, a request waits until the target answers its health check and then goes through; past the hold it gets a 503 page that says it will reload itself, and with no target at all it gets 503",
@@ -11347,7 +11373,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1510": {
     "name": "Slot a and slot b get different ports and neither takes the public front port; core of a slot is told its ports, the shared data directory and its own deployment id, and a slot is not installed without that shared directory",
@@ -11365,7 +11392,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1512": {
     "name": "A restart uses a bundle built beforehand only when it was built from the commit now checked out and is complete; otherwise it throws the bundle away and leaves the live build as it was",
@@ -11374,7 +11402,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1513": {
     "name": "On Linux, start-all.sh installs systemd units that run as the tree's owner and restart on failure, a stopped slot does not start at boot, and up restarts the unit and waits for its port",
@@ -11383,7 +11412,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1514": {
     "name": "The layer's typecheck and lint, which no other CI job covers, run in CI's layer-gates job as check-all.sh runs them, and a job held back on a draft pull request runs once it becomes ready",
@@ -11540,7 +11570,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1531": {
     "name": "When CI's layer-gates job finds code that changed while its promise stayed as it was, the job fails; when the change brings in upstream commits, the finding is only listed; when the check itself crashes, the job fails either way",
@@ -11622,7 +11653,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1537": {
     "name": "A web reply read under a size limit comes back whole when it fits, also when it arrives in pieces; a reply that declares a larger size is refused, and one that grows past the limit while arriving is refused and its stream cancelled",
@@ -11631,7 +11663,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1538": {
     "name": "Text quoted into a shell command reaches the command unchanged: in the tried cases, single quotes, command substitutions, separators, a newline and empty text all come out as they went in",
@@ -11640,7 +11673,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1539": {
     "name": "A rule the auto-pilot wants to remember is accepted only when the files it names were read and hold at least two of its keywords. A rule that names an unread file, a missing file or a link out of the repository, a second rule with the same id, and text with a URL, a shell pipeline, imitation system markup, or words telling the reader to ignore instructions or skip review are refused",
@@ -11649,7 +11683,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-1540": {
     "name": "An auto-pilot change that touches one protected path goes to a person as a whole, even when its other files are ordinary; a file moved out of a protected path still goes to a person, and so does a symbolic link",
@@ -11657,7 +11692,7 @@
     "requirement": "REQ-394",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-605"],
     "settings": []
   },
   "PRM-1541": {
@@ -11667,7 +11702,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-1542": {
     "no_entry": {
@@ -11681,7 +11717,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1543": {
     "name": "The conversation check run after a deployment archives its trial conversation before it checks the database, puts a time limit on every request and database operation, fails when the database has an invalid index, and closes its database connection even then",
@@ -11698,7 +11735,7 @@
     "requirement": "REQ-139",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-099"],
     "settings": []
   },
   "PRM-1545": {
@@ -11708,7 +11745,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1546": {
     "name": "Slack and the sign-in service are deployed inside the core rather than on their own. The sign-in service's token address stays on the core's own machine while its issuer, authorize and callback addresses are public, an email-domain limit reaches both sides, and its client secret reaches the core under both names",
@@ -11717,7 +11755,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1547": {
     "name": "The outside classifier's score decides whether text is dangerous: above its threshold the text is treated strictly, below it not. Long text is sent in overlapping pieces, cut without breaking a character. A malformed reply and an HTTP failure are errors, not a pass",
@@ -11757,7 +11796,7 @@
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-454", "A-459"],
     "settings": []
   },
   "PRM-1551": {
@@ -11767,7 +11806,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "表示の文言だけ"
   },
   "PRM-1552": {
     "name": "The database move that marks earlier work of app sign-ins handles a loop made under a name later linked to an app: it marks the loop as an app's, holds its automatic shipping, and revokes its shipping grant in the system's name. A loop that was already marked as an app's keeps its automatic shipping",
@@ -11777,6 +11817,7 @@
     "state": "current",
     "operations": [],
     "settings": [],
+    "closed": "配備する人の命令",
     "no_target": "移行 0001 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、自動の出荷を止める所を外した壊し方と、取り消した名を外した壊し方のどちらでも、TST-3874 の表明が赤になる"
   },
   "PRM-1553": {
@@ -11795,7 +11836,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "起動と設定の読み方"
   },
   "PRM-1555": {
     "name": "CI's layer-gates job counts the tests that no promise names by their title, in every TypeScript and JavaScript test file, also one a promise names as a whole, those from upstream and those added here apart, and shows both counts. It fails when the count of those added here passes its cap; the count from upstream has no cap. A test given a reason in unbound.json is not counted, and a blank reason fails the job",
@@ -11859,7 +11901,7 @@
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-454"],
     "settings": []
   },
   "PRM-1560": {
@@ -11874,7 +11916,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "表示の文言だけ"
   },
   "PRM-1561": {
     "name": "The preview of an HTML file opens in a frame that may run scripts and is given no other permission, and a preview the reader folded stays folded when it is drawn again",
@@ -11883,7 +11926,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "表示の文言だけ"
   },
   "PRM-1562": {
     "no_entry": {
@@ -11896,7 +11940,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-005", "A-523"],
     "settings": []
   },
   "PRM-1563": {
@@ -11910,7 +11954,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-523"],
     "settings": []
   },
   "PRM-1564": {
@@ -11924,7 +11968,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-523"],
     "settings": []
   },
   "PRM-1565": {
@@ -11938,7 +11982,7 @@
     "requirement": "REQ-74",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-139", "A-523"],
     "settings": []
   },
   "PRM-1566": {
@@ -11952,7 +11996,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-005", "A-523"],
     "settings": []
   },
   "PRM-1567": {
@@ -11972,7 +12016,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-523"],
     "settings": []
   },
   "PRM-1568": {
@@ -11986,7 +12030,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-524", "A-526"],
     "settings": []
   },
   "PRM-1569": {
@@ -12000,7 +12044,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-199", "A-235"],
     "settings": []
   },
   "PRM-1570": {
@@ -12027,7 +12071,7 @@
     "requirement": "REQ-109",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-015"],
     "settings": []
   },
   "PRM-1573": {
@@ -12082,7 +12126,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1579": {
     "no_entry": {
@@ -12096,7 +12141,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1580": {
     "no_entry": {
@@ -12110,7 +12156,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1581": {
     "no_entry": {
@@ -12124,7 +12171,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1582": {
     "name": "On Docker, a blank DATABASE_URL in the environment does not replace the address in .env: the containers get that address and no local Postgres is started. When both are blank, a local Postgres is started. A blank address is never handed to a container",
@@ -12133,7 +12181,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1583": {
     "name": "`qm secrets push` on Fly stores a secret that core and the sandbox both use under both names on core's app, a secret only the sandbox uses under the sandbox name alone, and an alias under the name it declares. The signing secret goes to a plugin that uses core. A plugin without core access does not get it, and the core address and signing secret it already holds are removed, as is the token for publishing apps to Fly when that is off. A value in .env wins over the environment, which is used when the .env entry is blank",
@@ -12142,7 +12191,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1584": {
     "name": "`qm secrets push` on Fly calls Fly for nothing when a signing key is too short, and stores none of the deployment's secrets when an app of that name is outside the configured Fly organization. When an app of that name exists in the organization but is not marked as this deployment's, it refuses, says so, and does not store CAPABILITY_SECRET there",
@@ -12151,7 +12201,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1585": {
     "no_entry": {
@@ -12165,7 +12216,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1586": {
     "name": "When a required secret has no value in .env or the environment and nobody can be asked for it, `qm secrets push` on Fly fails naming that secret, and creates no app and stores no secret",
@@ -12174,7 +12226,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1587": {
     "name": "With the development sign-in bypass on, a sign-in from the sign-in page is sent to the audit log with the development person's id, as a bypass, with the address it came from",
@@ -12256,7 +12309,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1595": {
     "name": "The Render live check refuses a core service of another owner, an API address that does not match the service, and an invalid private host name, and starts no trial job in any of the three cases",
@@ -12265,7 +12319,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1596": {
     "name": "When the trial job ends as failed or canceled, the Render live check fails, names the job and how to read its logs, and sends no cancel request",
@@ -12292,7 +12347,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1599": {
     "name": "The health check of the AWS egress proxy fails while Envoy's admin socket is missing and while Envoy reports not ready. It passes when the decision service listens and Envoy reports ready",
@@ -12301,7 +12357,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1600": {
     "name": "Asked for the Terraform variables of an AWS scaffold that is older than core serving the public front door, the CLI stops with an error that says so",
@@ -12319,7 +12376,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1602": {
     "name": "The AWS routing check allows the egress proxy a load balancer of its own, and fails naming any other private service attached to one",
@@ -12328,7 +12386,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1603": {
     "name": "On a load balancer that is not shared with other deployments, the AWS routing check leaves out a listener rule tagged qm:operator-managed and its target. It fails for an extra rule without that tag, and for an extra target group that no tagged rule sends to",
@@ -12337,7 +12396,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1604": {
     "name": "The CLI's deployment lock creates its folder when it is missing, and is gone once the operation ends or fails. A process that asks for a lock another process holds gets it when that process releases it within the wait",
@@ -12346,7 +12406,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1605": {
     "name": "When the owner file in a deployment lock holds no process number, the CLI leaves the lock alone for a few seconds, then takes it over",
@@ -12355,7 +12416,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1606": {
     "name": "When a deployment lock lists a file that names its holder but that file cannot be found, or the system does not allow the CLI to ask about the holder, the CLI leaves the lock in place and stops with an error saying that another operation holds it",
@@ -12364,7 +12426,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1607": {
     "name": "When another process takes a stale deployment lock while the CLI is checking its old holder, the CLI does not remove the new holder's lock",
@@ -12373,7 +12436,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1608": {
     "name": "On Render, when qm up is still running after the wait, qm down from the same folder stops with an error saying that another operation holds the lock, even when the lock is old. After the process running qm up is killed, qm down gets the lock",
@@ -12382,7 +12446,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1609": {
     "name": "On Render, qm down without --purge suspends the MinIO service and deletes neither a service nor Postgres. The next qm up leaves core and MinIO running",
@@ -12391,7 +12456,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1610": {
     "name": "On Render, qm down is not held back by a published app outside the deployment's project, and sends no request about that app's service",
@@ -12400,7 +12466,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1611": {
     "name": "On Render, qm down is refused, with or without --purge, while a published app runs in any environment of the deployment's project, and changes nothing. A suspended published app holds back only --purge",
@@ -12418,7 +12485,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1613": {
     "name": "On Render, pushing secrets does not send a line of the env file that is not one of the deployment's secrets: an empty AWS_SESSION_TOKEN there leaves the value core has",
@@ -12427,7 +12495,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1614": {
     "name": "On Render, qm up keeps a mail key (RESEND_API_KEY) that core already has and the local env file does not",
@@ -12436,7 +12505,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1615": {
     "name": "On Render, qm up is refused when the MinIO disk is configured smaller than it is now",
@@ -12445,7 +12515,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1616": {
     "name": "The Render configuration check reports a publicUrl that is plain HTTP or names a port other than 443, and an apiUrl that is the www subdomain of publicUrl. It accepts an apiUrl that is the same address as publicUrl or its api subdomain",
@@ -12454,7 +12525,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1617": {
     "name": "On AWS, qm infra delete-task-definitions deletes the active and inactive revisions of the task definition families named in the configuration, at most ten in one request, and leaves families whose name only begins the same",
@@ -12463,7 +12535,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1618": {
     "name": "When AWS reports that it did not delete a task definition revision, qm infra delete-task-definitions fails naming the revision and the reason, and still releases the deployment lease",
@@ -12472,7 +12545,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1619": {
     "name": "When the AWS account of the credentials is not the configured one, qm infra delete-task-definitions stops before it lists or changes anything",
@@ -12481,7 +12555,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1620": {
     "name": "When a task definition revision with a configured name is tagged for another deployment, qm infra delete-task-definitions stops without removing any revision of that name",
@@ -12490,7 +12565,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1621": {
     "name": "When the same access to the same resource is given to the same person again, there is still one grant, and it names whoever gave it last",
@@ -12498,7 +12574,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-090", "A-124", "A-289"],
     "settings": []
   },
   "PRM-1622": {
@@ -12507,7 +12583,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-479", "A-480"],
     "settings": []
   },
   "PRM-1623": {
@@ -12517,7 +12593,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1624": {
     "name": "Work tied to no organization is refused when it asks which organization it is for. Work tied to one stays tied to it across waits, and again after work for another organization has run inside it",
@@ -12526,7 +12603,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1625": {
     "name": "Work can be tied only to an organization id written as a lowercase UUID with hyphens. An id in capitals, an empty one, a plain word, one with a space at the end and one without hyphens are refused",
@@ -12535,7 +12613,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1626": {
     "no_entry": {
@@ -12548,7 +12627,7 @@
     "requirement": "REQ-126",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-284", "A-286"],
     "settings": []
   },
   "PRM-1627": {
@@ -12557,7 +12636,7 @@
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-122"],
     "settings": []
   },
   "PRM-1628": {
@@ -12566,7 +12645,7 @@
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-122"],
     "settings": []
   },
   "PRM-1629": {
@@ -12586,7 +12665,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1630": {
     "name": "On a deployment that serves several organizations, a command for a sandbox on e2b, which does not keep organizations apart, is refused, while commands for Sprites, local and AWS sandboxes run. On such a deployment, a local sandbox is not made for work tied to no organization",
@@ -12594,7 +12674,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1631": {
@@ -12604,7 +12684,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "起動と設定の読み方"
   },
   "PRM-1632": {
     "name": "On a deployment with several organizations, migration 0041 gives each one without a handle a handle made from its org slug, or from its brand name when it has no slug, or workspace when that leaves no letter a to z or digit. A handle that is reserved or taken gets a number, a long one is cut, and a handle already set stays. A lone organization that has only a brand name gets none",
@@ -12614,6 +12695,7 @@
     "state": "current",
     "operations": [],
     "settings": [],
+    "closed": "配備する人の命令",
     "no_target": "移行 0041 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない"
   },
   "PRM-1633": {
@@ -12623,7 +12705,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1634": {
     "name": "A remembered sign-in is stored with a hash of its token, not the token, and works from another AMATE process. Each use extends it, but never past its final limit, and it stops working once either limit has passed. Revoking an email ends all of its remembered sign-ins",
@@ -12631,7 +12714,7 @@
     "requirement": "REQ-255",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-011", "A-012", "A-013"],
     "settings": []
   },
   "PRM-1635": {
@@ -12641,7 +12724,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1636": {
     "name": "A signed request between AMATE's services carries a signature made from the time, the method, the path with its query, and the text it is given to sign, which is usually the body, and core computes the same one. Without a signing secret, the request carries no signature",
@@ -12650,7 +12734,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1637": {
     "no_entry": {
@@ -12666,7 +12751,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1638": {
     "no_entry": {
@@ -12680,7 +12766,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1639": {
     "no_entry": {
@@ -12694,7 +12781,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1640": {
     "no_entry": {
@@ -12708,7 +12796,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1641": {
     "name": "A route's path fits the path of a request only when both have the same number of parts between slashes and the fixed parts are the same. A named part takes exactly one part, with its percent codes decoded, so a slash written as %2F stays inside it. A named part with a broken percent code does not fit, and no error is raised",
@@ -12717,7 +12806,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1642": {
     "name": "When several routes fit the path and the method of a request, the one listed first is used, and a route with a written path is used only for its own method. A route that decides for itself which requests it takes is used for those. Every route with a written path in core's API list is the one found for its own path",
@@ -12734,7 +12824,7 @@
     "requirement": "REQ-43",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1644": {
@@ -12744,7 +12834,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "起動と設定の読み方"
   },
   "PRM-1645": {
     "name": "The copy of a home folder saved in S3 is kept apart for each organization. A copy that one organization saved is not found by another for the same person, and each reads back its own. Work tied to no organization can neither open nor save one",
@@ -12752,7 +12843,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1646": {
@@ -12761,7 +12852,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1647": {
@@ -12771,7 +12862,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1648": {
     "name": "When core clears old rows one organization at a time, as it does for its records of requests already handled, it goes once through each organization it serves that has rows and removes that organization's rows older than the limit. The newer rows stay",
@@ -12780,7 +12872,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1649": {
     "no_entry": {
@@ -12793,7 +12886,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1650": {
     "no_entry": {
@@ -12806,7 +12900,7 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-221"],
     "settings": []
   },
   "PRM-1651": {
@@ -12820,7 +12914,7 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-221"],
     "settings": []
   },
   "PRM-1652": {
@@ -12834,7 +12928,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1653": {
     "no_entry": {
@@ -12847,7 +12942,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1654": {
     "name": "Listing, adding or removing who is an admin touches only the organization it is asked for, even through a database login that the row rules do not hold back",
@@ -12855,7 +12951,7 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-131", "A-132"],
     "settings": []
   },
   "PRM-1655": {
@@ -12864,7 +12960,7 @@
     "requirement": "REQ-113",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-066", "A-072"],
     "settings": []
   },
   "PRM-1656": {
@@ -12878,7 +12974,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-124", "A-276"],
     "settings": []
   },
   "PRM-1657": {
@@ -12892,7 +12988,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-121", "A-124"],
     "settings": []
   },
   "PRM-1658": {
@@ -12910,7 +13006,7 @@
     "requirement": "REQ-396",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-243"],
     "settings": []
   },
   "PRM-1660": {
@@ -12937,7 +13033,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-221"],
     "settings": []
   },
   "PRM-1663": {
@@ -12952,7 +13048,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1664": {
     "name": "The periodic check of the computers made for background jobs covers each organization that core serves and that has computer records. It goes through the computers of each in the name of that organization, and makes the computer records of each ready once, also in its name",
@@ -12960,7 +13057,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-407"],
     "settings": []
   },
   "PRM-1665": {
@@ -12969,7 +13066,7 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-597"],
     "settings": []
   },
   "PRM-1666": {
@@ -13033,7 +13130,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1673": {
     "name": "The short id that core works out from a list of texts is the beginning of their SHA-256 digest, so the same texts always give the id they gave in earlier releases. The same letters divided into texts in another way give another id",
@@ -13042,7 +13140,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1674": {
     "name": "The Slack browser session saved for a person is given back for that person exactly as it was saved. For a person with none saved, none is given, even when one is saved for someone else",
@@ -13051,7 +13150,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-1675": {
     "name": "In a deployment that does not keep its secrets in Vault, core encrypts the Slack browser session of a person before it saves it, so what is saved does not show the site or that it holds cookies. A saved session that the key in use cannot open counts as none, and no error is raised",
@@ -13060,7 +13160,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-1676": {
     "name": "The AWS credentials core gets for a tool of the deployment come from the role named for that tool, are asked for in the name of the person, and carry a policy that allows only the actions declared for the tool, whether one or several, on any resource",
@@ -13068,7 +13169,7 @@
     "requirement": "REQ-50",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-058"],
     "settings": []
   },
   "PRM-1677": {
@@ -13077,7 +13178,7 @@
     "requirement": "REQ-50",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-058"],
     "settings": []
   },
   "PRM-1678": {
@@ -13086,7 +13187,7 @@
     "requirement": "REQ-50",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-058"],
     "settings": []
   },
   "PRM-1679": {
@@ -13095,7 +13196,7 @@
     "requirement": "REQ-50",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-058"],
     "settings": []
   },
   "PRM-1680": {
@@ -13127,7 +13228,7 @@
     "requirement": "REQ-156",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-105", "A-106"],
     "settings": []
   },
   "PRM-1683": {
@@ -13136,7 +13237,7 @@
     "requirement": "REQ-22",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-221", "A-440"],
     "settings": []
   },
   "PRM-1684": {
@@ -13145,7 +13246,7 @@
     "requirement": "REQ-22",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-087"],
     "settings": []
   },
   "PRM-1685": {
@@ -13159,7 +13260,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-1686": {
     "name": "When a browser asks the portal to forget a memory, the body of its DELETE request reaches core whole, also when the browser sends it in chunks without saying its length",
@@ -13167,7 +13269,7 @@
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-184"],
     "settings": []
   },
   "PRM-1687": {
@@ -13176,7 +13278,7 @@
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-446"],
     "settings": []
   },
   "PRM-1688": {
@@ -13228,7 +13330,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1693": {
@@ -13237,7 +13339,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1694": {
@@ -13256,7 +13358,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1695": {
@@ -13265,7 +13367,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-409"],
     "settings": []
   },
   "PRM-1696": {
@@ -13274,7 +13376,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-122"],
     "settings": []
   },
   "PRM-1697": {
@@ -13283,7 +13385,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-122"],
     "settings": []
   },
   "PRM-1698": {
@@ -13292,7 +13394,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-122"],
     "settings": []
   },
   "PRM-1699": {
@@ -13301,7 +13403,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-122"],
     "settings": []
   },
   "PRM-1700": {
@@ -13310,7 +13412,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-090", "A-124", "A-289"],
     "settings": []
   },
   "PRM-1701": {
@@ -13320,7 +13422,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1702": {
     "no_entry": {
@@ -13333,7 +13436,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-124", "A-409"],
     "settings": []
   },
   "PRM-1703": {
@@ -13343,7 +13446,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1704": {
     "name": "When core checks a signed request between AMATE's services against the ones already used, it accepts the request once and refuses it as a duplicate the second time, also in another core that shares the record of used requests",
@@ -13352,7 +13456,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1705": {
     "name": "A signed request between AMATE's services is taken when its time is up to five minutes ahead, five minutes itself included, and is refused as stale once more than five minutes have passed since its time. Where used requests are checked, one used before is refused as a duplicate when it comes back exactly five minutes after its time, and also when it was signed for five minutes ahead and comes back more than nine minutes later",
@@ -13361,7 +13466,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1706": {
     "name": "When AI acts for a person in a conversation, core checks that the person may still act there. For a private channel or a group DM, an internal person passes while they are on its member list, and not once a newer list leaves them out. For a public channel they pass although they are not on its list",
@@ -13370,7 +13476,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1707": {
     "name": "In the same check, a person linked to another account passes for the private channels and group DMs whose member list has that account, from the time the link is made. Before that they do not pass for the channel unless they are on its list themselves, and neither does someone who is not linked and not on the list. The person no longer passes for the channel once its list leaves the account out, nor for the group DM once the link is removed",
@@ -13378,7 +13485,7 @@
     "requirement": "REQ-77",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-208", "A-209"],
     "settings": []
   },
   "PRM-1708": {
@@ -13387,7 +13494,7 @@
     "requirement": "REQ-77",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-211"],
     "settings": []
   },
   "PRM-1709": {
@@ -13425,7 +13532,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1712": {
     "no_entry": {
@@ -13439,7 +13547,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1713": {
     "no_entry": {
@@ -13458,7 +13567,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1714": {
     "no_entry": {
@@ -13477,7 +13587,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1715": {
     "name": "A turn of AI counts as completed when it has a file or text that is more than blank space. When something waits for a person, the turn counts as paused if it is not completed, and not if it is",
@@ -13503,7 +13614,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-005", "A-337"],
     "settings": []
   },
   "PRM-1718": {
@@ -13517,7 +13628,7 @@
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239", "A-523"],
     "settings": []
   },
   "PRM-1719": {
@@ -13526,7 +13637,7 @@
     "requirement": "REQ-394",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239", "A-605"],
     "settings": []
   },
   "PRM-1720": {
@@ -13535,7 +13646,7 @@
     "requirement": "REQ-394",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1721": {
@@ -13544,7 +13655,7 @@
     "requirement": "REQ-394",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239"],
     "settings": []
   },
   "PRM-1722": {
@@ -13558,7 +13669,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-005"],
     "settings": []
   },
   "PRM-1723": {
@@ -13573,7 +13684,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1724": {
     "no_entry": {
@@ -13587,7 +13699,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1725": {
     "no_entry": {
@@ -13600,7 +13713,7 @@
     "requirement": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-302"],
     "settings": []
   },
   "PRM-1726": {
@@ -13609,7 +13722,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337", "A-523"],
     "settings": []
   },
   "PRM-1727": {
@@ -13618,7 +13731,7 @@
     "requirement": "REQ-81",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-523"],
     "settings": []
   },
   "PRM-1728": {
@@ -13627,7 +13740,7 @@
     "requirement": "REQ-228",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337", "A-523"],
     "settings": []
   },
   "PRM-1729": {
@@ -13641,7 +13754,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337", "A-523"],
     "settings": []
   },
   "PRM-1730": {
@@ -13711,7 +13824,7 @@
     "requirement": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-139"],
     "settings": []
   },
   "PRM-1735": {
@@ -13725,7 +13838,7 @@
     "requirement": "REQ-81",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-232", "A-524"],
     "settings": []
   },
   "PRM-1736": {
@@ -13739,7 +13852,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-232", "A-337"],
     "settings": []
   },
   "PRM-1737": {
@@ -13748,7 +13861,7 @@
     "requirement": "REQ-396",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1738": {
@@ -13757,7 +13870,7 @@
     "requirement": "REQ-396",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1739": {
@@ -13766,7 +13879,7 @@
     "requirement": "REQ-396",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1740": {
@@ -13775,7 +13888,7 @@
     "requirement": "REQ-396",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1741": {
@@ -13795,7 +13908,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1742": {
     "name": "When the last active owner of a persona is gone, core makes an active admin of the organization an owner of it. The others keep the access they had, and the owner who is gone stays an owner. The audit log gets a row that names the persona and the admin",
@@ -13803,7 +13917,7 @@
     "requirement": "REQ-339",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-211", "A-505"],
     "settings": []
   },
   "PRM-1743": {
@@ -13854,7 +13968,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1747": {
@@ -13863,7 +13977,7 @@
     "requirement": "REQ-77",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337", "A-468"],
     "settings": []
   },
   "PRM-1748": {
@@ -13877,7 +13991,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-270", "A-319"],
     "settings": []
   },
   "PRM-1749": {
@@ -13886,7 +14000,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1750": {
@@ -13895,7 +14009,7 @@
     "requirement": "REQ-77",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-598", "A-599"],
     "settings": []
   },
   "PRM-1751": {
@@ -13904,7 +14018,7 @@
     "requirement": "REQ-72",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-415", "A-599"],
     "settings": []
   },
   "PRM-1752": {
@@ -13922,7 +14036,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-079"],
     "settings": []
   },
   "PRM-1754": {
@@ -13931,7 +14045,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-079"],
     "settings": []
   },
   "PRM-1755": {
@@ -14017,7 +14131,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-230"],
     "settings": []
   },
   "PRM-1764": {
@@ -14031,7 +14145,7 @@
     "requirement": "REQ-77",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-230"],
     "settings": []
   },
   "PRM-1765": {
@@ -14045,7 +14159,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-230"],
     "settings": []
   },
   "PRM-1766": {
@@ -14059,7 +14173,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-227"],
     "settings": []
   },
   "PRM-1767": {
@@ -14068,7 +14182,7 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-227"],
     "settings": []
   },
   "PRM-1768": {
@@ -14342,7 +14456,7 @@
     "requirement": "REQ-141",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-079", "A-080"],
     "settings": []
   },
   "PRM-1794": {
@@ -14351,7 +14465,7 @@
     "requirement": "REQ-105",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-079"],
     "settings": []
   },
   "PRM-1795": {
@@ -14360,7 +14474,7 @@
     "requirement": "REQ-284",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-311", "A-312"],
     "settings": []
   },
   "PRM-1796": {
@@ -14387,7 +14501,7 @@
     "requirement": "REQ-137",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-079", "A-080"],
     "settings": []
   },
   "PRM-1799": {
@@ -14402,7 +14516,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1800": {
     "name": "All messages that wait to be written into conversations on the web are listed, also when there are more than 200",
@@ -14411,7 +14526,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1801": {
     "name": "A message that a scheduled run made only for administrators to look at is kept with its text, and is not among the messages that wait to be sent",
@@ -14434,7 +14550,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1803": {
     "no_entry": {
@@ -14448,7 +14565,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1804": {
     "no_entry": {
@@ -14463,7 +14581,7 @@
     "requirement": "REQ-148",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-065", "A-066", "A-366"],
     "settings": []
   },
   "PRM-1805": {
@@ -14477,7 +14595,7 @@
     "requirement": "REQ-148",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-062", "A-364"],
     "settings": []
   },
   "PRM-1806": {
@@ -14486,7 +14604,7 @@
     "requirement": "REQ-151",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1807": {
@@ -14527,7 +14645,7 @@
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-239", "A-414"],
     "settings": []
   },
   "PRM-1811": {
@@ -14550,7 +14668,7 @@
     "requirement": "REQ-151",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-243", "A-315", "A-337"],
     "settings": []
   },
   "PRM-1813": {
@@ -14559,7 +14677,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-187", "A-337"],
     "settings": []
   },
   "PRM-1814": {
@@ -14568,7 +14686,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-186", "A-187", "A-337"],
     "settings": []
   },
   "PRM-1815": {
@@ -14586,7 +14704,7 @@
     "requirement": "REQ-126",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-284"],
     "settings": []
   },
   "PRM-1817": {
@@ -14595,7 +14713,7 @@
     "requirement": "REQ-95",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-123", "A-409"],
     "settings": []
   },
   "PRM-1818": {
@@ -14614,7 +14732,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1820": {
     "name": "Where core has no single organization of its own, a request gets 401 when nothing in it tells the organization. A token of AI that names no organization gets 401 there too, even when a signed-in identity with an organization comes along with it. Neither holds for routes that work without an organization or find it from a key in the address",
@@ -14637,7 +14756,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1822": {
     "name": "A route that is marked to work without an organization starts tied to none, even when the request carries a token of AI that names one",
@@ -14646,7 +14766,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1823": {
     "name": "Before core handles a request of an organization, it calls for that organization's settings to be loaded",
@@ -14655,7 +14776,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1824": {
     "no_entry": {
@@ -14671,7 +14793,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1825": {
     "name": "From a key that comes from outside, core finds the organization it belongs to: the id of a webhook, of a loop's inbox, of an OAuth flow, of a shared chat, of a page for handing over a secret or of a consent link, the Slack workspace, or the id or the name of an app. Reading those ids and apps for the organization found, with a database login held to the row rules, shows its own rows only, also where two organizations have rows with the same id",
@@ -14680,7 +14803,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1826": {
     "no_entry": {
@@ -14702,7 +14826,7 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-536"],
     "settings": []
   },
   "PRM-1828": {
@@ -14743,7 +14867,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1832": {
     "no_entry": {
@@ -14759,7 +14884,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1833": {
     "no_entry": {
@@ -14772,7 +14898,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1834": {
     "name": "When people in two organizations go by the same id, the browser of each hears only of the chats at work and of the messages delivered in their own organization",
@@ -14798,7 +14925,7 @@
     "requirement": "REQ-405",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-297", "A-305"],
     "settings": []
   },
   "PRM-1837": {
@@ -14807,7 +14934,7 @@
     "requirement": "REQ-405",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-297", "A-305"],
     "settings": []
   },
   "PRM-1838": {
@@ -14863,7 +14990,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1843": {
     "name": "When core looks after the inboxes of loops, it asks for each one that is switched on, in its own organization, whether its owner may still use the system. On its first look and then about once a day, it also removes what arrived and was finished more than 30 days ago, in every organization",
@@ -14872,7 +15000,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1844": {
     "no_entry": {
@@ -14886,7 +15015,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1845": {
     "name": "Core picks up the watchers that are switched on in several organizations at once, each with its organization. In every organization it removes the stopped ones once 7 days have passed since the latest of three times: when the watcher was made, when it last fired and when it was set to end",
@@ -14918,7 +15048,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1848": {
     "name": "When core goes over the skill packs that follow their source, a pack that was never imported is imported for the organization that owns it",
@@ -14927,7 +15058,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1849": {
     "no_entry": {
@@ -14940,7 +15072,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1850": {
     "name": "When turns of several organizations wait, a worker does each one for the organization the turn belongs to. This also holds when the conversations have the same id: while it works on a turn, it sees the turns of that organization only",
@@ -14949,7 +15082,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1851": {
     "name": "When core finds that the hold on a turn has run out and the turn may still be tried again, it puts the turn back among the waiting ones of its own organization. A turn of another organization whose hold is still good stays as it is, also when its conversation has the same id",
@@ -14958,7 +15092,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1852": {
     "name": "A turn that was neither started by a person nor handed on by a person's turn, such as a scheduled run, is asked to stop and make way when a person has waited over a second for a turn in the same conversation of the same organization. While the worker has a free seat, a person who waits in another organization does not cause this, even when the conversation there has the same id. A turn that has already made way 3 times is not asked again",
@@ -14967,7 +15102,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1853": {
     "name": "When messages of several organizations wait to go out to a chat tool other than Slack, such as Teams or Discord, core sends each for the organization it belongs to, and once a message has been taken it is marked as sent there. This also holds when they go to a conversation with the same name",
@@ -14976,7 +15112,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1854": {
     "name": "When the sender for a chat tool other than Slack takes its next messages, the messages that have waited longer than allowed, whatever place they go to, are given up and not handed out, in every organization. Copies of Slack replies for a conversation on the web and messages that a sender holds are left out",
@@ -14984,7 +15121,7 @@
     "requirement": "REQ-105",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-079"],
     "settings": []
   },
   "PRM-1855": {
@@ -14999,7 +15136,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1856": {
     "name": "When background processes of several organizations are past their deadline, the patrol stops each for the organization it belongs to, and marks the ones it stopped as cleaned up there",
@@ -15008,7 +15146,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1857": {
     "name": "When computers made for background jobs are due to be put away in several organizations, core removes each for the organization that owns its record, and then deletes the record",
@@ -15026,7 +15165,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1859": {
     "name": "Core drops a file upload that is sent straight to the file storage in pieces and has been open there for more than a day, unless an organization is putting that same upload together at that address right now. When the address names an organization, only the upload of that organization counts",
@@ -15035,7 +15175,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1860": {
     "no_entry": {
@@ -15049,7 +15190,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1861": {
     "name": "On Modal, a computer that has not been used for the set time and has no work running is put away in every organization, each for its own. Core first keeps a copy of its home folder, and the next time the computer is used the files in that folder are back. A computer made for a background job is put away without a copy",
@@ -15085,7 +15227,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1865": {
     "name": "News that core passes to its own parts by organization reaches the listeners of the organization it is about and those that listen for all, and each handles it tied to that organization. A listener of another organization does not hear it, nor does one that has stopped listening. A listener that fails does not keep the news from the others",
@@ -15094,7 +15237,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1866": {
     "name": "What core has to load for an organization before it works for it is loaded once, and later work for that organization uses it. A load that failed is tried again the next time, and the loads that went well are not repeated. Loads that core repeats after a set time are another matter",
@@ -15103,7 +15247,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1867": {
     "name": "What core loads again after a set time, such as an organization's settings, is loaded again by the first work for that organization once the last good load is that old. That work goes on without waiting for the new load, and work that comes while the load runs does not start another",
@@ -15112,7 +15257,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1868": {
     "name": "When core notes which conversations it still has to look after, settling a conversation of one organization leaves the note of another organization's conversation with the same id",
@@ -15121,7 +15267,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1869": {
     "name": "Core writes the administrators named in the deployment's settings only for the organization the deployment starts with, and not for another organization",
@@ -15129,7 +15276,7 @@
     "requirement": "REQ-130",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-417"],
     "settings": []
   },
   "PRM-1870": {
@@ -15143,7 +15290,7 @@
     "requirement": "REQ-116",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-076", "A-077", "A-234"],
     "settings": []
   },
   "PRM-1871": {
@@ -15157,7 +15304,7 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-179", "A-413"],
     "settings": []
   },
   "PRM-1872": {
@@ -15172,7 +15319,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1873": {
     "no_entry": {
@@ -15186,7 +15334,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1874": {
     "no_entry": {
@@ -15200,7 +15349,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1875": {
     "no_entry": {
@@ -15215,7 +15365,7 @@
     "requirement": "REQ-111",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-208", "A-211"],
     "settings": []
   },
   "PRM-1876": {
@@ -15229,7 +15379,7 @@
     "requirement": "REQ-151",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-243", "A-314", "A-315"],
     "settings": []
   },
   "PRM-1877": {
@@ -15243,7 +15393,7 @@
     "requirement": "REQ-114",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1878": {
@@ -15252,7 +15402,7 @@
     "requirement": "REQ-53",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-244"],
     "settings": []
   },
   "PRM-1879": {
@@ -15266,7 +15416,7 @@
     "requirement": "REQ-49",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-309"],
     "settings": []
   },
   "PRM-1880": {
@@ -15293,7 +15443,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1883": {
@@ -15302,7 +15452,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1884": {
@@ -15338,7 +15488,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1888": {
@@ -15347,7 +15497,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-186"],
     "settings": []
   },
   "PRM-1889": {
@@ -15368,7 +15518,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-182", "A-337"],
     "settings": []
   },
   "PRM-1890": {
@@ -15377,7 +15527,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-182"],
     "settings": []
   },
   "PRM-1891": {
@@ -15386,7 +15536,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1892": {
@@ -15395,7 +15545,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1893": {
@@ -15404,7 +15554,7 @@
     "requirement": "REQ-51",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-186", "A-337"],
     "settings": []
   },
   "PRM-1894": {
@@ -15418,7 +15568,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1895": {
     "no_entry": {
@@ -15431,7 +15582,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1896": {
@@ -15445,7 +15596,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1897": {
@@ -15459,7 +15610,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1898": {
@@ -15473,7 +15624,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1899": {
@@ -15483,7 +15634,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1900": {
     "name": "What is taken from a turn that was not gathered with others is handed to the notebook with the person who spoke, the conversation, the session and the run it came from. A fact that the model gave no label for is handed on as unknown, neither ordinary nor sensitive",
@@ -15492,7 +15644,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1901": {
     "name": "When some turns of one session were answered to one audience and some to another, what they said is not put together for note taking. Each part is taken by itself, with its own audience",
@@ -15501,7 +15654,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1902": {
     "name": "When turns are put together for note taking, the notes carry the rooms that any of those turns had shown AI by its end, each once. A room that is shown after a turn's end is not added for it. A note that was there already with the same text gets the rooms as well",
@@ -15510,7 +15664,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1903": {
     "name": "Notes taken at the end of a turn go into the one notebook that was chosen for the turn. The speaker's own notebook gets no copy when another was chosen, and neither does the conversation's. When the notebook of a channel was chosen, what two people say there goes into it",
@@ -15519,7 +15674,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "一覧に無い裏の処理"
   },
   "PRM-1904": {
     "name": "The turns of one person in one session are gathered, and notes are taken from them when the quiet time (MEMORY_CAPTURE_QUIET_MS) is over. When the number of gathered turns reaches the most allowed (MEMORY_CAPTURE_MAX_TURNS), they are taken without waiting",
@@ -15555,7 +15711,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1908": {
     "name": "Among the notes that are not left out and that the model labels ordinary or sensitive, that script counts one as to be written again, even with the same label, if its source was marked unknown or its sources are not exactly its own notebook. One for which none of these would change does not count. When the model cannot label a group of notes, the group is halved until the note that fails stands alone. That one is reported and gets no label, and the others get theirs",
@@ -15564,7 +15721,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "配備する人の命令"
   },
   "PRM-1909": {
     "name": "When a search goes over core's own notebook and an outside memory service, the first hit of each comes before the second hit of either, apart from a text that is in both. A notebook with many hits does not push the service's first hit out",
@@ -15581,7 +15739,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-186"],
     "settings": []
   },
   "PRM-1911": {
@@ -15590,7 +15748,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-186"],
     "settings": []
   },
   "PRM-1912": {
@@ -15644,7 +15802,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1918": {
@@ -15653,7 +15811,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1919": {
@@ -15698,7 +15856,7 @@
     "requirement": "REQ-88",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1924": {
@@ -15887,7 +16045,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1945": {
@@ -15901,7 +16059,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-182", "A-186"],
     "settings": []
   },
   "PRM-1946": {
@@ -15928,7 +16086,7 @@
     "requirement": "REQ-90",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-184"],
     "settings": []
   },
   "PRM-1949": {
@@ -15937,7 +16095,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1950": {
@@ -15973,7 +16131,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-191"],
     "settings": []
   },
   "PRM-1954": {
@@ -15991,7 +16149,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1956": {
@@ -16009,7 +16167,7 @@
     "requirement": "REQ-90",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-184", "A-186"],
     "settings": []
   },
   "PRM-1958": {
@@ -16036,7 +16194,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1961": {
@@ -16054,7 +16212,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-182", "A-186"],
     "settings": []
   },
   "PRM-1963": {
@@ -16063,7 +16221,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-186"],
     "settings": []
   },
   "PRM-1964": {
@@ -16099,7 +16257,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-187", "A-337"],
     "settings": []
   },
   "PRM-1968": {
@@ -16108,7 +16266,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-182", "A-415"],
     "settings": []
   },
   "PRM-1969": {
@@ -16117,7 +16275,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-065", "A-066", "A-072"],
     "settings": []
   },
   "PRM-1970": {
@@ -16126,7 +16284,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-182"],
     "settings": []
   },
   "PRM-1971": {
@@ -16135,7 +16293,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-182"],
     "settings": []
   },
   "PRM-1972": {
@@ -16149,7 +16307,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-067", "A-415"],
     "settings": []
   },
   "PRM-1973": {
@@ -16165,7 +16323,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-415"],
     "settings": []
   },
   "PRM-1974": {
@@ -16181,7 +16339,7 @@
     "requirement": "REQ-48",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-415"],
     "settings": []
   },
   "PRM-1975": {
@@ -16190,7 +16348,7 @@
     "requirement": "REQ-44",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-063", "A-065"],
     "settings": []
   },
   "PRM-1976": {
@@ -16199,7 +16357,7 @@
     "requirement": "REQ-44",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-063", "A-065"],
     "settings": []
   },
   "PRM-1977": {
@@ -16208,7 +16366,7 @@
     "requirement": "REQ-44",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-063", "A-065"],
     "settings": []
   },
   "PRM-1979": {
@@ -16226,7 +16384,7 @@
     "requirement": "REQ-44",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-063", "A-065"],
     "settings": []
   },
   "PRM-1981": {
@@ -16299,7 +16457,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1989": {
     "name": "An error code that core's source writes directly in a call to its shared JSON helper, without a message beside it, has a sentence in the dictionary, and every sentence in the dictionary has a Japanese translation",
@@ -16308,7 +16467,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "検査の道具の性質"
   },
   "PRM-1990": {
     "name": "A request that the web UI sends through its shared request function asks for the language that the person chose in the web UI, even when their browser is set to another one, and for the browser's language when they chose none. A caller that names a language itself keeps it",
@@ -16317,7 +16477,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "多くの操作に共通の決まり"
   },
   "PRM-1991": {
     "no_entry": {
@@ -16330,7 +16491,7 @@
     "requirement": "REQ-70",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-319"],
     "settings": []
   },
   "PRM-1992": {
@@ -16344,7 +16505,7 @@
     "requirement": "REQ-70",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-416"],
     "settings": []
   },
   "PRM-1993": {
@@ -16353,7 +16514,7 @@
     "requirement": "REQ-70",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-264"],
     "settings": []
   },
   "PRM-1994": {
@@ -16371,7 +16532,7 @@
     "requirement": "REQ-431",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1996": {
@@ -16389,7 +16550,7 @@
     "requirement": "REQ-431",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-234"],
     "settings": []
   },
   "PRM-1998": {
@@ -16398,7 +16559,7 @@
     "requirement": "REQ-431",
     "origin": "amate",
     "state": "current",
-    "operations": [],
+    "operations": ["A-337"],
     "settings": []
   },
   "PRM-1999": {
@@ -16498,7 +16659,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "表示の文言だけ"
   },
   "PRM-2010": {
     "name": "The search command of gmail.py prints one line per message that Gmail lists, in Gmail's order, with its subject and snippet. It reads the messages in batches of at most 20 and asks again for one that Gmail refused with 429, as long as Gmail gave at least one of the messages asked for in the same round",
@@ -16507,7 +16669,8 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-2011": {
     "name": "The read command of gmail.py with --full prints the sender, the receiver, the subject and the plain text of the message that it is given",
@@ -16516,7 +16679,8 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": [],
+    "closed": "操作の一覧に無い所"
   },
   "PRM-2012": {
     "name": "Before a push, check-all.sh rewrites the generated lists and is red until what it rewrote is committed. It is red when more of the tests added here than their cap allows have neither a promise nor a reason, and when a file that a public page is based on changed and the page was not read again. It is also red when changed code left its promise as it was, and only this last rule is dropped when the change brings in upstream commits. On the machine that swaps the running version, at the tip of the branch it takes, these checks are left to CI.",
