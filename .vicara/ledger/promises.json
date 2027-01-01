@@ -2096,8 +2096,8 @@
   },
   "PRM-211": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "en": "Upstream behavior unchanged: the checks it speaks of, resolveRuntimeChoice and requestedRuntimeError, are the same as upstream's; this fork's change in src/api/runtime-config.ts is in turnModelRefusal, which also holds a web message that names no model to the organization's web model list (PRM-74)",
+      "ja": "上流の動きのまま。この約束が言う確かめ（resolveRuntimeChoice と requestedRuntimeError）は上流の版と同じ。src/api/runtime-config.ts での AMATE の差は turnModelRefusal にあり、モデルを名指さない Web の発言も組織の Web のモデルの許可リストで確かめる（PRM-74）",
       "upstream": { "files": ["src/api/runtime-config.ts", "src/agent/runtime-choice.ts"] }
     },
     "name": "A request naming an AI-running mechanism the organization does not allow is refused, even when the allowed mechanism is changed on another instance only the changed allowed mechanism is used from the next request, a request of a person who earlier selected a model the organization made unusable and a request to use a model that does not support fast mode in fast mode are refused, and a request that selected a model gone from the gateway is refused without switching to another model",

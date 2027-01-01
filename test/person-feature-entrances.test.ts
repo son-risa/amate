@@ -41,6 +41,7 @@ const IDENTITY_SECRET = "person-feature-person".repeat(3);
 const sign = portalSigner(SECRET, IDENTITY_SECRET);
 const ADMIN = "admin-alice";
 const ORG = "org:default-org";
+const DEPLOYMENT_MODEL = "claude-haiku-4-5";
 
 const pushed: string[] = [];
 let failingDevice = "";
@@ -74,6 +75,7 @@ process.env.PATH = `${bin}${delimiter}${process.env.PATH}`;
 
 const config = testConfig({
   deployProvider: "docker",
+  modelId: DEPLOYMENT_MODEL,
   signingSecret: SECRET,
   capabilitySecret: CAPABILITY_SECRET,
   adminGrants: `${ADMIN}:org_admin`,
@@ -196,6 +198,11 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   const allow = (ids: string[]) => ok(ADMIN, "PUT", `/v1/admin/scopes/${ORG}/webui-models`, { ids });
   const picker = () => ok(person, "GET", `/v1/runtime-config?scopeId=personal:${person}`);
   const choose = () => webTurn(person, `web:${person}:${randomUUID()}`, "hello", { model: dropped });
+  await allow([kept]);
+  for (const extra of [{}, { model: DEPLOYMENT_MODEL }]) {
+    const byDefault = await answered(person, `web:${person}:${randomUUID()}`, "hello", extra);
+    assert.equal(byDefault.runtime?.modelId, DEPLOYMENT_MODEL);
+  }
   await allow([kept, dropped]);
   await built.config.setRuntimeSelection(ORG, { modelId: kept });
   await ok(person, "PUT", "/v1/runtime-config", { scopeId: `personal:${person}`, modelId: dropped });
@@ -211,13 +218,21 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   assert.equal(stale.unavailableReason, "Selected model is unavailable; choose another model");
   for (const modelId of stale.models)
     await answered(person, `web:${person}:${randomUUID()}`, "hello", { model: modelId });
+  const room = `web:${person}:${randomUUID()}`;
+  await answered(person, room, "hello", { model: kept });
+  const resumed = await answered(person, room, "hello");
+  assert.equal(resumed.runtime?.modelId, kept);
   const ran = turns.length;
-  const refused = await choose();
-  assert.deepEqual(
-    [refused.status === 202, refused.json.reason ?? refused.json.error],
-    [false, "that model is not enabled for the web UI"],
-    refused.text,
-  );
+  const refusal = async (sent: ReturnType<typeof choose>) => {
+    const refused = await sent;
+    assert.deepEqual(
+      [refused.status === 202, refused.json.reason ?? refused.json.error],
+      [false, "that model is not enabled for the web UI"],
+      refused.text,
+    );
+  };
+  await refusal(choose());
+  await refusal(webTurn(person, `web:${person}:${randomUUID()}`, "hello"));
   assert.equal(turns.length, ran);
 
   await held(
@@ -233,6 +248,8 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
     },
     { model: kept },
   );
+  const fresh = await answered(person, `web:${person}:${randomUUID()}`, "hello");
+  assert.equal(fresh.runtime?.modelId, kept);
 });
 
 test("PRM-330: the inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, with the person's token, and never asks a refused host", async () => {

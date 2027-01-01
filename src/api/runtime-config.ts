@@ -325,6 +325,8 @@ export async function requestedRuntimeError(
   );
 }
 
+const NOT_ENABLED_FOR_WEB = "that model is not enabled for the web UI";
+
 export function validateWebTurnModelOptions(
   input: { model?: string; thinkingLevel?: string },
   enabledModels: readonly string[],
@@ -334,7 +336,7 @@ export function validateWebTurnModelOptions(
   if (input.model && !allowedModels.includes(input.model)) {
     return resolveModel(input.model) && !modelServiceable(input.model, providers)
       ? "that model isn't available on this deployment (its provider isn't configured)"
-      : "that model is not enabled for the web UI";
+      : NOT_ENABLED_FOR_WEB;
   }
   if (input.thinkingLevel && !(THINKING_LEVELS as readonly string[]).includes(input.thinkingLevel))
     return "unsupported thinking level";
@@ -373,16 +375,35 @@ export async function turnModelRefusal(
   const modelCredentials = deps.modelCredentials && { ...deps.modelCredentials, availability: async () => providers! };
   let runtime: RuntimeChoice;
   let pickerModels: string[];
+  let unlisted = false;
   try {
-    [runtime, { models: pickerModels }] = await Promise.all([
-      resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose),
-      runtimeConfigBody({ deps: { ...deps, modelCredentials } }, scope),
-    ]);
+    runtime = await resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose);
+    pickerModels = (
+      await runtimeConfigBody({ deps: { ...deps, baseModelDefault: fallback.modelId, modelCredentials } }, scope)
+    ).models;
+    const allowlist = req.model || purpose ? null : await deps.config.getWebuiModelsDurable(org);
+    const listed = (modelId: string) =>
+      pickerModels.includes(modelId) || allowlist?.includes(codexProviderModelId(modelId));
+    if (allowlist && !listed(runtime.modelId)) {
+      const conversation = (await deps.sessions.getByThread(req.conversation.threadRef)) ?? undefined;
+      const { modelId } = await resolveRuntimeChoice(
+        deps.config,
+        org,
+        scope,
+        fallback,
+        requested,
+        hydrate,
+        purpose,
+        conversation,
+      );
+      unlisted = modelId === runtime.modelId;
+    }
   } catch (error) {
     swallow("turn: runtime resolution", error);
     return `I couldn't set up that runtime choice — ${genericFailureClause((key) => key)}`;
   }
   if (providers && !modelServiceable(runtime.modelId, providers))
     return "that model isn't available on this deployment (its provider isn't configured)";
+  if (unlisted) return NOT_ENABLED_FOR_WEB;
   return validateWebTurnModelOptions(req, pickerModels, providers);
 }

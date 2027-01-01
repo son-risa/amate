@@ -3626,6 +3626,42 @@
     "by": "hand, 2026-10-07"
   },
   {
+    "id": "webui-unnamed-turn-skips-allowlist",
+    "file": "src/api/runtime-config.ts",
+    "find": "  if (unlisted) return NOT_ENABLED_FOR_WEB;\n",
+    "replace": "",
+    "expect_red": ["TST-4930"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "a message that names no model is held to the web allowlist when it would run on a saved choice",
+    "why": "runs the message on a saved model the allowlist dropped, as the code did before",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "webui-allowed-conversation-refused",
+    "file": "src/api/runtime-config.ts",
+    "find": "      unlisted = modelId === runtime.modelId;",
+    "replace": "      unlisted = true;",
+    "expect_red": ["TST-4930"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "a conversation that keeps a model of its own goes on without naming it",
+    "why": "judges the conversation by the person's saved choice, so its next message is refused",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "webui-deployment-default-refused",
+    "file": "src/api/runtime-config.ts",
+    "find": "baseModelDefault: fallback.modelId, ",
+    "replace": "",
+    "expect_red": ["TST-4930"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "the deployment's own default model counts as the organization's default when no default is saved",
+    "why": "leaves the default the deployment sets out of the list, so every message on it is refused",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "title-language-asked",
     "file": "src/agent/session-title-prompt.ts",
     "find": "  \"Given the transcript, output ONLY the title: one line, 2–5 words, under 35 characters.\",\n  \"Write the title in the language the user writes in, even when the transcript also holds English names or\",\n",
