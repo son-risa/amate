@@ -234,6 +234,11 @@ test("sharing an app puts its new link on the open page and leaves an edit in pr
     permission: "write" as const,
   };
   const [before, after] = ["https://app.example.com/d/shared/", "https://acme-shared.apps.example.com/"];
+  const { pinsState, refreshPins } = await vite.ssrLoadModule("/src/app-pins.ts");
+  const pins = (webUrl: string) => ({ limit: 4, pins: [{ id: "pin", appId: "shared", app: { ...app, webUrl } }] });
+  const pinning = refreshPins();
+  request("/api/app-pins").resolve(pins(before));
+  await pinning;
   const pane = await openDetail({ ...app, webUrl: before });
   const link = () => pane.querySelector(".app-detail-heading a")?.getAttribute("href");
   assert.equal(link(), before);
@@ -257,13 +262,46 @@ test("sharing an app puts its new link on the open page and leaves an edit in pr
   pane.querySelector("input")!.dispatchEvent(new Event("input", { bubbles: true }));
   await press(pane, "Share");
   await answer("/api/shares/deploy/shared", sharing(false));
-  await press(document.querySelector(".general-access-control")!, "");
-  await press(document.querySelector(".share-dialog")!, "Anyone with the link");
-  await answer("/api/shares/deploy/shared", sharing(true));
-  await answer("/api/apps", { apps: [{ ...app, webUrl: after }] });
-  await answer("/api/apps/shared", { app: { ...app, webUrl: after } });
-  assert.equal(link(), after);
+  const choose = async (label: string, webUrl: string) => {
+    await press(document.querySelector(".general-access-control")!, "");
+    await press(document.querySelector(".share-dialog")!, label);
+    await answer("/api/shares/deploy/shared", sharing(webUrl === after));
+    await answer("/api/apps", { apps: [{ ...app, webUrl }] });
+    return async () => {
+      await answer("/api/apps/shared", { app: { ...app, webUrl } });
+      await answer("/api/app-pins", pins(webUrl));
+    };
+  };
+  await (
+    await choose("Anyone with the link", after)
+  )();
+  assert.deepEqual([link(), pinsState.pins[0].app.webUrl], [after, after]);
+  await choose("Restricted", before);
+  const late = requests;
+  await (
+    await choose("Anyone with the link", after)
+  )();
+  requests = late;
+  await answer("/api/apps/shared", { app: { ...app, webUrl: before } });
+  await answer("/api/app-pins", pins(before));
+  assert.deepEqual([link(), pinsState.pins[0].app.webUrl], [after, after]);
   assert.equal(pane.querySelector("input")?.value, "Half a name");
+});
+
+test("coming back to the page of an app that is not pinned loads its link again", async () => {
+  const { openPinnedApp, renderPinnedApp } = await vite.ssrLoadModule("/src/pinned-app.ts");
+  const { pinsState } = await vite.ssrLoadModule("/src/app-pins.ts");
+  pinsState.loaded = true;
+  appState.currentView = "app";
+  for (const webUrl of ["https://acme-shared.apps.example.com/", "https://app.example.com/d/shared/"]) {
+    requests = [];
+    openPinnedApp("shared");
+    renderPinnedApp();
+    await settle();
+    request("/api/apps/shared").resolve({ app: { id: "shared", status: "running", webUrl } });
+    await settle();
+    assert.equal(main.querySelector(".pane-head a")?.getAttribute("href"), webUrl);
+  }
 });
 
 for (const count of [0, 23]) {

@@ -7538,6 +7538,42 @@
     "by": "hand, 2026-10-18"
   },
   {
+    "id": "app-page-takes-a-late-answer",
+    "file": "plugins/web-ui/src/apps-page.ts",
+    "find": "    if (seq !== appLoadSeq || appState.currentView",
+    "replace": "    if (appState.currentView",
+    "aim": "an answer that was overtaken is put on the open app's page",
+    "why": "a person who shared an app and changed it back goes on copying the link of the setting that was undone",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "app-pins-take-a-late-answer",
+    "file": "plugins/web-ui/src/app-pins.ts",
+    "find": "    if (seq < pinsAppliedSeq) return;\n",
+    "replace": "",
+    "aim": "an answer that was overtaken is put on the pins",
+    "why": "a pin opens the link of a sharing setting that was undone",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "app-page-unpinned-kept",
+    "file": "plugins/web-ui/src/pinned-app.ts",
+    "find": "  if (target === page.target && findPin(target)) return;",
+    "replace": "  if (target === page.target) return;",
+    "aim": "the page of an app that is not pinned is kept when it is opened again",
+    "why": "no list of pins renews that page, so it goes on giving the link the app had before its sharing changed",
+    "expect_red": ["TST-5203"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "app-page-keeps-the-old-link",
     "file": "plugins/web-ui/src/apps-page.ts",
     "find": ", { onChange: () => void reloadSharedApp(d) }",

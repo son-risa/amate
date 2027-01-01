@@ -566,11 +566,12 @@
       - 検査 TST-4922 `test/outside-people-entrances.test.ts`
       - 検査 TST-4923 `test/outside-people-entrances.test.ts` `PRM-12: guest invitations hold their daily cap, and with outside sharing off none leaves`
   - **REQ-24 アプリをそれ自身のアドレスで出す**（上流）
-    - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 8 本、升 GRD-9
+    - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 11 本、升 GRD-9
       - 検査 TST-69 `test/share-app.test.ts` `with an apps domain, the app detail carries the app's own address, the same one a browser is redirected to`
       - 検査 TST-4956 `test/named-person-entrances.test.ts`
       - 検査 TST-4957 `test/named-person-entrances.test.ts` `PRM-14: an app's own address, as appUrl and as the browser redirect, is offered only when the gate that serves it is configured`
       - 検査 TST-5202 `plugins/web-ui/test/apps-page.test.ts` `sharing an app puts its new link on the open page and leaves an edit in progress alone`
+      - 検査 TST-5203 `plugins/web-ui/test/apps-page.test.ts` `coming back to the page of an app that is not pinned loads its link again`
     - PRM-15 Web UI は app を app 自身のアドレスで表示し、コピーする（AMATE）—— 変異 1 本
       - 検査 TST-70 `plugins/web-ui/test/app-view.test.ts` `an app with its own domain shows that address; without one it shows the /d/ path`
       - 検査 TST-2692 `plugins/web-ui/test/app-view.test.ts` `an app at its company's handle address shows that address with the handle in front of its name`

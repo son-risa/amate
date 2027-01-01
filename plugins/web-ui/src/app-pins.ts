@@ -64,9 +64,16 @@ function apply(list: PinList): AppPinRow[] {
   return pinsState.pins;
 }
 
+let pinsAskedSeq = 0;
+let pinsAppliedSeq = 0;
+
 export async function refreshPins(): Promise<void> {
+  const seq = ++pinsAskedSeq;
   try {
-    apply(await api<PinList>("/api/app-pins"));
+    const list = await api<PinList>("/api/app-pins");
+    if (seq < pinsAppliedSeq) return;
+    pinsAppliedSeq = seq;
+    apply(list);
   } catch (cause) {
     reportHandledError("app_pins_refresh", cause);
   }

@@ -81,6 +81,7 @@ const APP_STATUS: Record<string, () => string> = {
 };
 
 let appRefreshSeq = 0;
+let appLoadSeq = 0;
 const APPS_LAYOUT_KEY = "qm.apps.layout";
 let appsLayout: ListLayout = readListLayout(APPS_LAYOUT_KEY);
 
@@ -373,14 +374,17 @@ async function openApp(d: AppView): Promise<void> {
 }
 
 async function loadApp(d: AppView): Promise<void> {
+  const seq = ++appLoadSeq;
   try {
     const response = await api<{ app?: AppView }>(`/api/apps/${encodeURIComponent(d.id)}`);
-    if (appState.currentView !== "apps" || activeApp?.id !== d.id) return;
-    activeApp = response.app ?? d;
+    if (seq !== appLoadSeq || appState.currentView !== "apps" || activeApp?.id !== d.id) return;
+    const loaded = response.app ?? d;
+    activeApp = loaded;
+    appList = appList.map((listed) => (listed.id === d.id ? { ...listed, ...loaded } : listed));
     drawAppDetail(activeApp);
   } catch (error) {
-    if (activeApp?.id !== d.id) return;
-    if (!appList.some((listed) => listed.id === d.id)) missingApp = d.id;
+    if (seq !== appLoadSeq || activeApp?.id !== d.id) return;
+    if (!d.status) missingApp = d.id;
     appNotices.detail = { id: d.id, text: errMessage(error, t("Could not load app details.")) };
     drawAppDetail(d);
   }
@@ -732,6 +736,7 @@ async function reloadSharedApp(d: AppView): Promise<void> {
   if (isPinned(d.id)) void refreshPins();
   await refreshApps();
   if (currentAppActionView(d.id) !== "target") return drawCurrentAppView();
+  appNotices.detail = null;
   activeApp = { ...activeApp!, ...appList.find((item) => item.id === d.id) };
   await loadApp(activeApp);
 }
