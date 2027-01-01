@@ -3688,13 +3688,25 @@
   {
     "id": "webui-refusal-ends-as-failure",
     "file": "src/core/orchestrator.ts",
-    "find": "if (budget || err instanceof RefusedTurnError)",
+    "find": "if (budget || (err instanceof RefusedTurnError && !input.cancel?.aborted))",
     "replace": "if (budget)",
     "expect_red": ["TST-4930"],
     "runner": "core:person-feature-entrances",
     "promise": "PRM-74",
     "aim": "a message refused when its run starts ends as a refusal, which a screen shows with its reason",
     "why": "ends the run as a failure, so the person is told something went wrong and to try again",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "webui-refusal-ends-released-run",
+    "file": "src/core/orchestrator.ts",
+    "find": "(err instanceof RefusedTurnError && !input.cancel?.aborted)",
+    "replace": "err instanceof RefusedTurnError",
+    "expect_red": ["TST-5199"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "a message refused while the process lets go of its runs is handed back to be taken up again",
+    "why": "ends the run with nothing kept in the conversation, so the person's message is gone after a reload",
     "by": "hand, 2027-01-01"
   },
   {

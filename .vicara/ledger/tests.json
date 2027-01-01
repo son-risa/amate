@@ -21679,5 +21679,11 @@
     "name": "a refused run shows why in the screen's language, while it is followed and after a reload",
     "runner": "web-ui:runtime-unavailable-copy",
     "promises": ["PRM-74"]
+  },
+  "TST-5199": {
+    "file": "test/person-feature-entrances.test.ts",
+    "name": "PRM-74: a message whose model is refused while the process lets go of its runs is handed back, not ended",
+    "runner": "core:person-feature-entrances",
+    "promises": ["PRM-74"]
   }
 }

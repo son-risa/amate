@@ -611,3 +611,24 @@ test("PRM-1480: an owner pins a persona in a channel or a group, conversations s
     assert.equal((await setAccess(ada)).status, 200);
   }
 });
+
+test("PRM-74: a message whose model is refused while the process lets go of its runs is handed back, not ended", async (t) => {
+  const person = await newPerson();
+  const [kept, dropped] = ["claude-sonnet-4-6", "claude-opus-4-8"];
+  const allow = (ids: string[]) => ok(ADMIN, "PUT", `/v1/admin/scopes/${ORG}/webui-models`, { ids });
+  await allow([kept, dropped]);
+  await ok(person, "PUT", "/v1/runtime-config", { scopeId: `personal:${person}`, modelId: dropped });
+  await allow([kept]);
+  const threadRef = `web:${person}:${randomUUID()}`;
+  const listed = built.config.getWebuiModelsDurable.bind(built.config);
+  let released: Promise<void> | undefined;
+  t.mock.method(built.config, "getWebuiModelsDurable", async (scope: Parameters<typeof listed>[0]) => {
+    if ((await built.runs.inFlightForThreads([threadRef])).length) released ??= built.runtime.releaseInFlightRuns();
+    return listed(scope);
+  });
+  const sent = await webTurn(person, threadRef, "hello");
+  const status = async () => (await built.runs.get(sent.json.runId))?.status;
+  await settle(async () => !!released && (await status()) !== "running");
+  await released;
+  assert.equal(await status(), "pending");
+});

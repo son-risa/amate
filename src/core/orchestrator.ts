@@ -3561,7 +3561,7 @@ export function createOrchestrator(deps: OrchestratorDeps): Orchestrator {
             .append(writer, turnFailureItem(failureText, input.runId, setupCard))
             .catch(swallowAs("orchestrator: terminal turn failure record", undefined));
         }
-        if (budget || err instanceof RefusedTurnError)
+        if (budget || (err instanceof RefusedTurnError && !input.cancel?.aborted))
           return {
             status: "refused",
             sessionId: session.id,
