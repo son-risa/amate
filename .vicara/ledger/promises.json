@@ -13021,7 +13021,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": ["A-270"],
+    "operations": ["A-270", "A-323"],
     "settings": []
   },
   "PRM-1664": {
