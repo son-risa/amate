@@ -2285,5 +2285,21 @@
       "ja": "SESSION_ARCHIVES_ENABLED が true の配備では、作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ",
       "held": ["release-notice-tells-unknown-computers"]
     }
+  ],
+  "PRM-2157": [
+    {
+      "en": "Sending a held Gmail or Outlook item with a To in the request and no text takes the held draft's text to that To and not to the draft's own, and a Cc the request does not give stays as held;",
+      "ja": "取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先（To）を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。渡さなかった CC は下書きのまま。",
+      "held": ["send-new-recipients-ignored", "send-drops-the-held-cc"]
+    },
+    {
+      "en": "a To or Cc without an email address, or any To or Cc on a Slack item, is refused with 400 and nothing goes out",
+      "ja": "メールアドレスの無い宛先や CC と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない",
+      "held": [
+        "send-unreadable-recipients-fall-back",
+        "send-recipient-without-address-dropped",
+        "slack-send-ignores-recipients"
+      ]
+    }
   ]
 }

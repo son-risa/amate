@@ -161,10 +161,10 @@ async function newLoop(person: string, extra: Json = {}) {
   return res.json.loop.id as string;
 }
 
-async function inboxLoop(person: string) {
+async function inboxLoop(person: string, source = "slack") {
   const res = await browser(person, "POST", "/v1/loops/inbox/sync-cron", { everyMs: 3_600_000 });
   assert.equal(res.status, 200, JSON.stringify(res.json));
-  const found = (res.json.loops as Json[]).find((entry) => entry.loop.surface === "inbox:slack")!;
+  const found = (res.json.loops as Json[]).find((entry) => entry.loop.surface === `inbox:${source}`)!;
   return { id: found.loop.id as string, cronId: found.syncCron.id as string };
 }
 
@@ -390,6 +390,60 @@ test("PRM-1303: an inbox fire whose pass throws answers failed and counts one fa
   assert.equal((await loopAsSeen(person, id)).consecutiveFailedFires, 1);
   assert.equal((await fired(person, cronId)).status, "silent");
   assert.equal((await loopAsSeen(person, id)).consecutiveFailedFires, 0);
+});
+
+test("PRM-2157: a send that names only recipients takes the held mail to them, and on a Slack item is refused with nothing posted", async (t) => {
+  const person = await newPerson();
+  const mailed: string[] = [];
+  const inner = globalThis.fetch;
+  t.after(() => (globalThis.fetch = inner));
+  globalThis.fetch = async (input, init) => {
+    const { host, pathname } = new URL(String(input));
+    if (host !== "gmail.googleapis.com" && host !== "graph.microsoft.com") return inner(input, init);
+    const body = JSON.parse(String(init?.body ?? "{}")) as Json;
+    if (body.raw) mailed.push(Buffer.from(body.raw, "base64url").toString());
+    if (body.toRecipients) mailed.push(JSON.stringify(body));
+    return Response.json({ id: pathname.split("/").at(-1), conversationId: "conv-1" });
+  };
+  for (const host of ["gmail.googleapis.com", "graph.microsoft.com"])
+    await built.connectorTokens.setConnectorToken(host, person, { accessToken: "token" }, "personal");
+  const held = { title: "Quote", from: "Ada", snippet: "When?", receivedAt: 1, sourceKey: "mail" };
+  const draft = { body: "Friday", to: ["ada@example.com"], cc: ["cy@example.com"] };
+  const paths: Record<string, string> = {};
+  for (const item of [
+    { ...held, source: "gmail", gmail: { threadId: "t1" }, draft },
+    { ...held, source: "outlook", outlook: { conversationId: "conv-1", messageId: "m1" }, draft },
+    slackItem("CTO"),
+  ]) {
+    const { id } = await inboxLoop(person, item.source);
+    const [made] = await ingest(person, id, item);
+    paths[item.source] = `/v1/loops/${id}/items/${made!.id}/action`;
+  }
+  const send = (source: string, args: Json) => browser(person, "POST", paths[source]!, { kind: "send", args });
+  const before = posts();
+  for (const source of ["gmail", "outlook"]) {
+    for (const args of [
+      { to: [] },
+      { to: ["a\nb@example.com"] },
+      { to: ["bob"] },
+      { to: ["Bob <bob>"] },
+      { cc: ["Bob", "bob@example.com"] },
+    ])
+      assert.equal((await send(source, args)).status, 400, `${source} ${JSON.stringify(args)}`);
+    assert.deepEqual(mailed, []);
+    const sent = await send(source, { to: ["bob@example.com"] });
+    assert.equal(sent.status, 200, JSON.stringify(sent.json));
+    const [mail] = mailed.splice(0);
+    assert.match(mail!, /bob@example\.com/);
+    assert.match(mail!, /cy@example\.com/);
+    assert.match(mail!, /Friday|RnJpZGF5/);
+    assert.doesNotMatch(mail!, /ada@example\.com/);
+  }
+  for (const args of [{ to: ["bob@example.com"] }, { cc: ["bob@example.com"], body: "Friday" }])
+    assert.equal((await send("slack", args)).status, 400);
+  assert.equal(posts(), before);
+  assert.equal((await send("slack", {})).status, 200);
+  assert.equal(posts(), before + 1);
 });
 
 test("PRM-1528: every change to a loop leaves an audit row naming who did it, an admin's included, and shipping a shipped output leaves none", async () => {

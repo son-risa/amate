@@ -12,7 +12,7 @@ import { isObj } from "../../util/objects.ts";
 import {
   clip,
   clipOpt,
-  draftOf,
+  draftToSend,
   parseCommonFields,
   parseReplyDraft,
   tokenFor,
@@ -220,7 +220,9 @@ export const slackAdapter: LoopSourceAdapter = {
     }
     try {
       if (kind === "react") return await reactInSlack(deps, item, args.name);
-      const draft = args.body !== undefined ? parseReplyDraft(args) : draftOf(item);
+      if (args.to !== undefined || args.cc !== undefined)
+        return { ok: false, reason: "bad_item", message: "a Slack reply goes only to its own conversation" };
+      const draft = draftToSend(item, args);
       if (!draft || !draft.body.trim()) return { ok: false, reason: "bad_item", message: "the draft is empty" };
       return await sendSlack(deps, item, { ...draft, body: draft.body.trim() });
     } catch (err) {

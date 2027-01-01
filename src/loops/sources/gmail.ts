@@ -1,3 +1,4 @@
+import addressparser from "nodemailer/lib/addressparser";
 import MailComposer from "nodemailer/lib/mail-composer";
 import type { LoopItem, LoopSourcePayload } from "../types.ts";
 import { GmailApiError, gmailApi } from "../../connectors/gmail-api.ts";
@@ -10,7 +11,7 @@ import {
   addressList,
   clip,
   clipOpt,
-  draftOf,
+  draftToSend,
   parseCommonFields,
   parseReplyDraft,
   tokenForAccount,
@@ -106,12 +107,23 @@ export async function buildGmailReplyMime(item: LoopItem, draft: ReplyDraft): Pr
     .build();
 }
 
+const holdsAddress = (entry: string): boolean => {
+  const read = addressparser(entry, { flatten: true });
+  return read.length > 0 && read.every(({ address }) => address.indexOf("@") > 0 && !address.endsWith("@"));
+};
+
 async function sendGmail(deps: SourceActionDeps, item: LoopItem, draft: ReplyDraft): Promise<SourceActionResult> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const meta = metaOf(item);
   if (!meta) return { ok: false, reason: "bad_item", message: "invalid Gmail metadata" };
   const token = await gmailToken(deps.tokens, deps.owner, item);
   if (!token) return { ok: false, reason: "not_connected", message: "Google is not connected for this account" };
+  if (![...(draft.to ?? []), ...(draft.cc ?? [])].every(holdsAddress))
+    return {
+      ok: false,
+      reason: "bad_item",
+      message: "a recipient has no email address — write each as name@example.com",
+    };
   const mime = await buildGmailReplyMime(item, draft);
   if (!mime) return { ok: false, reason: "bad_item", message: "no recipient — add a To: address to the draft" };
   const threadId = metaOf(item)?.threadId;
@@ -161,7 +173,7 @@ export const gmailAdapter: LoopSourceAdapter = {
   },
   async act(deps, item, kind, args) {
     if (kind !== "send") return { ok: false, reason: "bad_item", message: `gmail items do not support "${kind}"` };
-    const draft = args.body !== undefined ? parseReplyDraft(args) : draftOf(item);
+    const draft = draftToSend(item, args);
     if (!draft || !draft.body.trim()) return { ok: false, reason: "bad_item", message: "the draft is empty" };
     try {
       return await sendGmail(deps, item, { ...draft, body: draft.body.trim() });

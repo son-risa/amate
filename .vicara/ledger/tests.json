@@ -20041,7 +20041,7 @@
   },
   "TST-4915": {
     "file": "test/inbox-loop-entrances.test.ts",
-    "promises": ["PRM-309", "PRM-315", "PRM-316", "PRM-1302", "PRM-1303", "PRM-1528"]
+    "promises": ["PRM-309", "PRM-315", "PRM-316", "PRM-1302", "PRM-1303", "PRM-1528", "PRM-2157"]
   },
   "TST-4877": {
     "file": "test/shared-things-entrances.test.ts",
@@ -21661,5 +21661,11 @@
     "name": "PRM-248: an admin sees whose keys are kept, all of them, counted or one person's, never a secret, and a non-admin and the admin's agent in a channel do not",
     "runner": "core:admin-private-read-entrances",
     "promises": ["PRM-248"]
+  },
+  "TST-5196": {
+    "file": "test/inbox-loop-entrances.test.ts",
+    "name": "PRM-2157: a send that names only recipients takes the held mail to them, and on a Slack item is refused with nothing posted",
+    "runner": "core:inbox-loop-entrances",
+    "promises": ["PRM-2157"]
   }
 }

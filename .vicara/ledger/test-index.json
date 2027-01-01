@@ -5256,7 +5256,7 @@
     "own": true
   },
   "test/inbox-loop-entrances.test.ts": {
-    "requirements": ["REQ-1", "REQ-20", "REQ-39", "REQ-85"],
+    "requirements": ["REQ-1", "REQ-20", "REQ-39", "REQ-45", "REQ-85"],
     "kind": "A",
     "own": true
   },
