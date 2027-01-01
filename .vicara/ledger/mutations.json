@@ -23427,13 +23427,25 @@
   {
     "id": "meeting-page-prints-the-budget-reason",
     "file": "plugins/web-ui/src/meeting-note.ts",
-    "find": "failure.setupCard === \"model_connect\" ? modelBudgetSpent() : userFacingFailureText(failure, t);",
-    "replace": "userFacingFailureText(failure, t);",
+    "find": "  if (failure.setupCard === \"model_connect\") return modelBudgetSpent();\n",
+    "replace": "",
     "expect_red": ["TST-5206"],
     "runner": "web-ui:meeting-write-up-failure",
     "promise": "PRM-2160",
     "aim": "the page prints the stored reason when the included budget is spent",
     "why": "a person reading Japanese gets a long English text",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "meeting-page-says-try-again",
+    "file": "plugins/web-ui/src/meeting-note.ts",
+    "find": "  if (failure.status === \"refused\" && failure.reason) return userFacingFailureText(failure, t);\n",
+    "replace": "  if (failure.status) return userFacingFailureText(failure, t);\n",
+    "expect_red": ["TST-5206"],
+    "runner": "web-ui:meeting-write-up-failure",
+    "promise": "PRM-2160",
+    "aim": "the page tells the recorder to try again",
+    "why": "the page has nothing with which to write the meeting up again",
     "by": "hand, 2027-01-02"
   },
   {

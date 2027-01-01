@@ -39,9 +39,10 @@ test("PRM-2160: a meeting whose write-up was refused or failed says so, with the
   };
   const own = { canShare: true, writeUpFailure: refused };
   assert.equal(await alertOf(own), `QM couldn't write up this meeting. ${refused.reason}`);
+  const failed = { canShare: true, writeUpFailure: { status: "failed", reason: "made-up words of the failure" } };
   assert.equal(
-    await alertOf({ canShare: true, writeUpFailure: { status: "failed", reason: "made-up words of the failure" } }),
-    "QM couldn't write up this meeting. Something went wrong on my end and I couldn't finish that. Try again in a moment.",
+    await alertOf(failed),
+    "QM couldn't write up this meeting. I couldn't finish that: something went wrong on my end.",
   );
   assert.equal(
     await alertOf({ canShare: false, writeUpFailure: { status: "refused" } }),
@@ -51,6 +52,10 @@ test("PRM-2160: a meeting whose write-up was refused or failed says so, with the
   const spent = { status: "refused", reason: "made-up words with a link to Settings", setupCard: "model_connect" };
   localStorage.setItem("language", "ja");
   refreshLanguage();
+  assert.equal(
+    await alertOf(failed),
+    "QM はこの会議のまとめを書けませんでした。 最後まで終えられませんでした（こちら側で問題が起きました）。",
+  );
   assert.equal(await alertOf(own), `QM はこの会議のまとめを書けませんでした。 ${refused.reason}`);
   assert.equal(
     await alertOf({ canShare: true, writeUpFailure: spent }),

@@ -18,7 +18,12 @@ import { suggestedActivities } from "./suggested-activities";
 import { shareButton } from "./share-dialog";
 import { tip } from "./tooltip";
 import { brandName, locale, serverText, t } from "./i18n.ts";
-import { type FailureLike, userFacingFailureText } from "../../chassis/src/failure-copy.ts";
+import {
+  type FailureLike,
+  genericFailureClause,
+  providerBlockClause,
+  userFacingFailureText,
+} from "../../chassis/src/failure-copy.ts";
 import type { SuggestedActivity } from "../../chassis/src/suggested-activities.ts";
 
 type Provider = keyof typeof models.labels;
@@ -52,11 +57,15 @@ interface Note {
   writeup: string | null;
   followUps: SuggestedActivity[];
   writing: boolean;
-  writeUpFailure: (FailureLike & { setupCard?: string }) | null;
+  writeUpFailure: (FailureLike & { setupCard?: "model_connect" }) | null;
 }
 
-const whyNotWrittenUp = (failure: NonNullable<Note["writeUpFailure"]>): string =>
-  failure.setupCard === "model_connect" ? modelBudgetSpent() : userFacingFailureText(failure, t);
+const whyNotWrittenUp = (failure: NonNullable<Note["writeUpFailure"]>): string => {
+  if (failure.setupCard === "model_connect") return modelBudgetSpent();
+  if (failure.status === "refused" && failure.reason) return userFacingFailureText(failure, t);
+  const clause = providerBlockClause(failure, t) ?? genericFailureClause(t);
+  return t("I couldn't finish that: {clause}.", { clause });
+};
 
 const NOTE_REFRESH_MS = 3_000;
 const SAVE_NOTES_AFTER_TYPING_PAUSE_MS = 800;
