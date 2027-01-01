@@ -6300,7 +6300,7 @@
       - 検査 TST-5179 `test/command-policy.test.ts` `fork bomb is denied`
 - 掛かる業務の節: REQ-156 運用（起動・監視・エラーと監査の記録）
   - **REQ-57 エラーの報告は、利用者の情報を外の業者に出さない**（AMATE）
-    - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 7 本、升 GRD-10
+    - PRM-67 Sentry に送るエラーと時間の報告は、例外の文、原因、追加のデータ、生の URL、ユーザー、組織を含まない（AMATE）—— 変異 10 本、升 GRD-10
       - 検査 TST-350 `test/error-reporting.test.ts` `real SDK sends one redacted exception when captured and logged, plus a classified record`
       - 検査 TST-351 `test/error-reporting.test.ts` `error event allowlist excludes content, credentials, paths and ambient scope`
       - 検査 TST-352 `plugins/web-ui/test/browser-errors.test.ts` `SDK processing failures cannot bypass browser event redaction`

@@ -523,7 +523,9 @@ export function createMcpToolService(opts: {
     onToolsChanged?: () => void,
   ): Promise<string> {
     if (result.toolsChanged) {
-      await relist(server, client, principalId).catch(reportFailureAs(`mcp ${server.id}: relist tools`, undefined));
+      await relist(server, client, principalId).catch(
+        reportFailureAs("mcp: relist tools", undefined, `server=${server.id}`),
+      );
       onToolsChanged?.();
     }
     return mcpResultText(result);

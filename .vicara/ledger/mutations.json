@@ -3338,6 +3338,42 @@
     "by": "hand, 2026-10-04"
   },
   {
+    "id": "sentry-deployment-falls-back-to-org",
+    "file": "plugins/chassis/src/error-reporting.ts",
+    "find": "deployment: env.SENTRY_DEPLOYMENT } }",
+    "replace": "deployment: env.SENTRY_DEPLOYMENT ?? env.ORG_ID ?? env.CORE_ORG_ID } }",
+    "expect_red": ["TST-4996"],
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promise": "PRM-67",
+    "aim": "a deployment that is not named sends no name, and never the organization's",
+    "why": "tags every report with the organization's id when SENTRY_DEPLOYMENT is unset, as upstream does",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "sentry-timing-names-tenant",
+    "file": "plugins/chassis/src/error-reporting.ts",
+    "find": "  \"qm.origin\",\n  \"qm.started_by\",",
+    "replace": "  \"qm.origin\",\n  \"qm.tenant\",\n  \"qm.started_by\",",
+    "expect_red": ["TST-4996"],
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promise": "PRM-67",
+    "aim": "a timing sent to Sentry never names the organization the run belongs to",
+    "why": "keeps qm.tenant on the run's timing, so the organization's id reaches Sentry",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "sentry-error-code-names-room",
+    "file": "src/personas/persona-slack-channel.ts",
+    "find": "reportFailure(\"persona create: slack conversations.create\", error, `#${channelName}`);",
+    "replace": "reportFailure(`persona create: slack conversations.create (#${channelName})`, error);",
+    "expect_red": ["TST-4996"],
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promise": "PRM-67",
+    "aim": "the name of a Slack channel stays in the local log and is never part of the error code Sentry keeps",
+    "why": "puts the channel's name in the first argument, which the allowlist keeps as the error code",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "new-surface-promise-watch",
     "file": "deploy/layers/amate/new-surface.ts",
     "find": "  watchByPromises(repo, kept);\n",
