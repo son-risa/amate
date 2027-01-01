@@ -2886,29 +2886,5 @@
       "ja": "ほかの失敗の event は送る",
       "held": ["rq-b-startup-drops-other-failures"]
     }
-  ],
-  "PRM-1388": [
-    {
-      "en": "Core serves a file of the web UI release under /assets/,",
-      "ja": "core は web UI の版にある /assets/ の file を配り、",
-      "held": ["assets-file-lost", "entrance-assets-file-lost"]
-    },
-    {
-      "en": "answers 404 to a file not in the release,",
-      "ja": "版に無い file には 404 を返し、",
-      "held": [],
-      "unheld": "no target breaks it yet; TST-5191 checks the 404 at the public port and TST-3473 at the web shell"
-    },
-    {
-      "en": "and answers 400 at the public port to a path that holds %2f, %5c or %2e%2e;",
-      "ja": "公開の口では、%2f・%5c・%2e%2e のどれかを含む道に 400 を返す。",
-      "held": [],
-      "unheld": "no target breaks it yet; TST-5191 checks the 400 and its message for a path with %5c, and the other two are read from the same path check in plugins/portal/src/index.ts"
-    },
-    {
-      "en": "the web shell, asked directly, answers 403 to a climb written with an encoded backslash",
-      "ja": "画面を配る部分に直に求めたときは、符号にしたバックスラッシュで上の階へ出る道に 403 を返す",
-      "held": ["assets-climb-out"]
-    }
   ]
 }
