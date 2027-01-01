@@ -51,7 +51,6 @@ const KEPT_TRACE_DATA = new Set([
   "messaging.message.receive.latency",
   "qm.surface",
   "qm.origin",
-  "qm.tenant",
   "qm.started_by",
   "qm.cancelled",
   "qm.facts",
@@ -68,7 +67,7 @@ const KEPT_TRACE_DATA = new Set([
   "time_to_model_request",
   "time_to_first_text",
 ]);
-const RUN_TAGS = ["messaging.message.id", "qm.surface", "qm.origin", "qm.tenant"];
+const RUN_TAGS = ["messaging.message.id", "qm.surface", "qm.origin"];
 const SENT_ROOTS = new Set(["http.server", "queue.process"]);
 const POOL_CHECKOUT = "pg-pool.connect";
 const IDLE_CHECKOUT_SECONDS = 0.001;
