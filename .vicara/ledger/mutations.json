@@ -64625,5 +64625,29 @@
     "promise": "PRM-14",
     "by": "hand, 2027-01-02",
     "file": "plugins/web-ui/src/apps-page.ts"
+  },
+  {
+    "id": "app-sharing-drops-a-later-reason",
+    "find": "  void refreshPins();\n  await refreshApps();\n  if (currentAppActionView",
+    "replace": "  void refreshPins();\n  await refreshApps();\n  appNotices.detail = null;\n  if (currentAppActionView",
+    "aim": "a reason given while the app is being loaded again is taken off the page",
+    "why": "a person whose new name was refused sees the form stay open and no reason",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "by": "hand, 2027-01-02",
+    "file": "plugins/web-ui/src/apps-page.ts"
+  },
+  {
+    "id": "app-sharing-shows-an-overtaken-error",
+    "find": "  appLoadSeq++;\n",
+    "replace": "",
+    "aim": "the error of a load that a later sharing change has overtaken is put on the page",
+    "why": "the page says the app could not be loaded beside the link that was just loaded",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "by": "hand, 2027-01-02",
+    "file": "plugins/web-ui/src/apps-page.ts"
   }
 ]

@@ -734,10 +734,11 @@ export async function saveAppSetting(id: string, setting: string, body: object):
 }
 
 async function reloadSharedApp(d: AppView): Promise<void> {
+  appLoadSeq++;
+  appNotices.detail = null;
   void refreshPins();
   await refreshApps();
   if (currentAppActionView(d.id) !== "target") return drawCurrentAppView();
-  appNotices.detail = null;
   activeApp = { ...activeApp!, ...appList.find((item) => item.id === d.id) };
   await loadApp(activeApp);
 }

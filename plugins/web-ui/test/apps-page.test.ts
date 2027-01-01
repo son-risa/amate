@@ -262,10 +262,13 @@ test("sharing an app puts its new link on the open page and leaves an edit in pr
   pane.querySelector("input")!.dispatchEvent(new Event("input", { bubbles: true }));
   await press(pane, "Share");
   await answer("/api/shares/deploy/shared", sharing(false));
-  const choose = async (label: string, webUrl: string) => {
+  const choose = async (label: string, webUrl: string, meanwhile = async () => {}) => {
     await press(document.querySelector(".general-access-control")!, "");
     await press(document.querySelector(".share-dialog")!, label);
     await answer("/api/shares/deploy/shared", sharing(webUrl === after));
+    const reload = requests;
+    await meanwhile();
+    requests = reload;
     await answer("/api/apps", { apps: [{ ...app, webUrl }] });
     return async () => {
       await answer("/api/apps/shared", { app: { ...app, webUrl } });
@@ -273,8 +276,14 @@ test("sharing an app puts its new link on the open page and leaves an edit in pr
     };
   };
   await (
-    await choose("Anyone with the link", after)
+    await choose("Anyone with the link", after, async () => {
+      pane.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await settle();
+      request("/api/apps/shared/display-name").resolve({ message: "That name is taken." }, 409);
+      await settle();
+    })
   )();
+  assert.equal(pane.querySelector(".status")?.textContent, "That name is taken.");
   assert.deepEqual([link(), pinsState.pins[0].app.webUrl], [after, after]);
   await choose("Restricted", before);
   const late = requests;
@@ -284,6 +293,16 @@ test("sharing an app puts its new link on the open page and leaves an edit in pr
   requests = late;
   await answer("/api/apps/shared", { app: { ...app, webUrl: before } });
   assert.equal(link(), after);
+  await choose("Restricted", before);
+  const failing = requests;
+  await (
+    await choose("Anyone with the link", after, async () => {
+      requests = failing;
+      request("/api/apps/shared").resolve({ message: "Try again." }, 503);
+      await settle();
+    })
+  )();
+  assert.deepEqual([link(), pane.querySelector(".status")], [after, null]);
   assert.equal(pane.querySelector("input")?.value, "Half a name");
   await choose("Restricted", before);
   request("/api/apps/shared").resolve({ error: "not_found", message: "Not found." }, 404);
