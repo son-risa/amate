@@ -83,7 +83,7 @@ export function withMemoryTidy(memory: MemoryService, ensure: (scope: ScopeId) =
     ...(memory.snapshot ? { snapshot: async () => withMemoryTidy(await memory.snapshot!(), ensure) } : {}),
     async capture(scope, ...rest) {
       const added = await memory.capture(scope, ...rest);
-      if (added > 0) await ensure(scope).catch((e: unknown) => reportFailure(`memory tidy: ensure ${scope}`, e));
+      if (added > 0) await ensure(scope).catch((e: unknown) => reportFailure("memory tidy: ensure", e, scope));
       return added;
     },
   };

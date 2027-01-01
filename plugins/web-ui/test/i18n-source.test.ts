@@ -88,7 +88,7 @@ const TRANSLATED_CALLS: Record<string, number> = {
   "loop-name.ts": 1,
   "loops.ts": 101,
   "media.ts": 17,
-  "meeting-note.ts": 46,
+  "meeting-note.ts": 48,
   "members.ts": 32,
   "memory.ts": 17,
   "mention-add.ts": 8,

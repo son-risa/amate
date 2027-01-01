@@ -859,6 +859,20 @@
     "whole_s": 0.23
   },
   {
+    "name": "web-ui:meeting-write-up-failure",
+    "command": ["node", "--test", "--test-reporter=tap", "test/meeting-write-up-failure.test.ts"],
+    "cwd": "plugins/web-ui",
+    "timeout_s": 180,
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "unset_env": ["NODE_TEST_CONTEXT", "FORCE_COLOR"],
+    "check_line": "^ *(ok|not ok) \\d+ - ",
+    "done_line": "^# fail \\d+$",
+    "select": null,
+    "whole_s": 0.23
+  },
+  {
     "name": "core:runtime-tool-stale-choice",
     "command": ["node", "scripts/run-pg-tests.mjs", "--jobs", "1", "test/runtime-tool.test.ts"],
     "cwd": ".",

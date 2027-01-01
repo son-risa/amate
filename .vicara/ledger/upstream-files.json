@@ -167,7 +167,7 @@
     "src/api/routes/loops.ts": {
       "inboxPreviewEnabled": "1c1e46d4a37e2dcb8a6b42a4ba766d17d10b0970a8f9ed454b008f4c37611a62"
     },
-    "src/api/routes/meetings.ts": "cbe82f35c4c0f2b87e21f613509b94771c52aead61add85ca061bc4d7c952aaf",
+    "src/api/routes/meetings.ts": "19ad7f50d5276f253e03b52505b1d9fb5012d32919e4b8daa71dceab0d65eef9",
     "src/api/routes/reach.ts": "f2f0c3bfd6d356f9fdd9c1d693831f1fffd735f65bc9c4079f14fea2d2054d32",
     "src/api/routes/run-events.ts": "734fbd421ca17c3fa4d6f233f9ffe227ccdebcc5d4038c378b46191cea9a4189",
     "src/api/routes/secret-drop.ts": "68527167a7ad9c7460350ea48fd8b6314afecca7d8a91585944cbc238a9b779b",
@@ -225,7 +225,7 @@
     "src/cron/cron-store.ts": "cebf549d220ab9b7aac00d9702dafbf37a9e9cb2a02fea7d9fd91330f8df31c6",
     "src/cron/managed.ts": "184040d77fdbbd072c2cfa15bfb716e4b8ea34fea1acdbf1d5ba671da39c3891",
     "src/cron/schedule.ts": "382e63dca93447a571d75ccf935c3a993ab2d02deb165b970dbcf2af44e8b7db",
-    "src/cron/scheduler.ts": "a65ffe5448e3750954f6c9f6c420ae69e3733dd6d7fc4a5685a9434ce305f896",
+    "src/cron/scheduler.ts": "402afbba5f4f66105dcb1fe76729a31e3cd2a81389a37ca2d77d282752b0b9a5",
     "src/decisions/providers.ts": "a71ebeff52abdf567e2d2cb03e193cc03c5cbcad158f116550a642df40a47995",
     "src/delivery/off-chat-delivery.ts": "8e41e029095d4813653ac6d8d665693827092ae4dedff2f3b787f2553882345e",
     "src/delivery/postgres-delivery-store.ts": "8ae9cf874d1d63649c007dcb5948df8cd0980cde96bccc85d810fddb9906afaa",
@@ -260,7 +260,7 @@
     "src/identity/identity-service.ts": "4fd8a46d2a57d68bc2b166ee3b8742790b6c3348203f79d2f7951959cdde4aab",
     "src/identity/person-names.ts": "b6e475d5c1a30a14d3e83838928f0d8134f9902b3ae34098f7ef02e584126548",
     "src/identity/principal-links.ts": {
-      "createPrincipalLinkService": "74e0504a0ff02b1bc65f9549d22fec769a82b106f406de08cc6d48affdb48aaa"
+      "createPrincipalLinkService": "1d8aafe78eda48fe77f3fcf70fa33e838f166283603de96f43178dec60a46dfb"
     },
     "src/identity/user-store.ts": "32ee6b46293e3cf3005e73e4a3c756a8f72da6d5cff49c26248ebddf8d2a40fd",
     "src/loops/item-ledger.ts": {
@@ -272,9 +272,9 @@
     "src/loops/ship-gate.ts": "e9188c4edf2ac1b1971f8973a5c1c463ed0c41cb427b082dcd53088f196f63e5",
     "src/loops/sources/gmail.ts": "bcfd6acdec4a017065cd1593f81b5bfa9d2119c1e39e33adacf7ef2becdbd94f",
     "src/loops/sources/slack.ts": "a8dfecb8827a10015318559ddd961dc0e8bc0290a7010cf1d32af7db389cc7c1",
-    "src/mcp/mcp-client.ts": "241d17595fa981880605d9621f32a2d1ccd35c24e1b2f8d0e5613732cc3416aa",
+    "src/mcp/mcp-client.ts": "ce9993af6531a3d058ac068f304e4f5cb02e99af320399feac077e55015b4c65",
     "src/mcp/mcp-tool-service.ts": {
-      "createMcpToolService": "836d55720f4f7d7c87f3a01d93f72241a01b2aec80f8daa4a2243edc0af9cec5"
+      "createMcpToolService": "f655c71b4c1aa0b897464441e76e04f16a216ed286c83128f976423c16fa1995"
     },
     "src/mcp/oauth-discovery.ts": {
       "discoverOAuth": "3d6d68c00c86da6a0e4b2614fc57fdcc3dff907379e4cac7f33f3c6df96c209b"
@@ -283,7 +283,7 @@
     "src/memory/cross-scope.ts": "019186ea68e9d58e11201e1f7d4ad61703e8ed2ebce8346baa1836653afde62e",
     "src/memory/disclosure.ts": "b1e916ad38201f0f8ae9dddc93bfe989de10091cb1a73ce2403c3db3f2af19d6",
     "src/memory/facts.ts": "af93a003d4b10a5b73a3e4c578df1b7d0fb05f3faa5bf6c907bea89b298c5b27",
-    "src/memory/mcp-memory-provider.ts": "86f53b63c07db4451008875ab9276f919b54ad40a9686223e02a1d7452e306af",
+    "src/memory/mcp-memory-provider.ts": "93c5af93eb79291dcf2bb2f1a7da4100f8d5d9f3e079a351f2d7b602d9dac08e",
     "src/memory/memorable/config.ts": "1bf02d02d96e6d3d6b995655e211fc6ec48a85a7639377b57088787a9dbaa242",
     "src/memory/memory-service.ts": "7d97988fc1651db26e155a65554a73d92733a0045c65b62181eff289e73f9b9d",
     "src/memory/policy.ts": {
@@ -298,7 +298,7 @@
     "src/memory/strategies/agent-only.ts": "01c67530c233636e7a7daf7e41e49fb64c9b2b97cccd0267dceb577de509dda9",
     "src/memory/strategies/per-turn.ts": "d219b10aa41a3837f3a91e07b9135be06928da22ec5a6f8aca07d073b3ce00fd",
     "src/memory/strategy.ts": "5c2d37edd6797b89ac80e9a61b23d2a34a7b09903b65d50e1488845e5cab686a",
-    "src/memory/tidy.ts": "347854ca19649b644eba99a076850e7fb582e74264da49d6500734f62b464ed2",
+    "src/memory/tidy.ts": "19b667c54e68fc5bda30e8d09dcbb3837fbeccd8db666082e57ff25fd3d99626",
     "src/migrate-main.ts": "3888b103ad63bea5e862f149bdf3d20903944608aaf0875860abd99f85d159ca",
     "src/model/custom-providers.ts": "ec7dbe7707d4c9a873ae3d82467b3fa622ea83a6f44c05de49d8809b3cdf6616",
     "src/model/embeddings.ts": "818728343bbbf9f65dae90eee92434477aab0aaa64d8efac9d92462321980331",
@@ -535,7 +535,6 @@
     "src/api/routes/admin/slack-emoji.ts",
     "src/api/routes/context-policy.ts",
     "src/api/routes/egress-audit.ts",
-    "src/api/routes/meetings.ts",
     "src/api/routes/reach.ts",
     "src/api/routes/run-events.ts",
     "src/api/routes/session-sharing.ts",
@@ -581,12 +580,10 @@
     "src/loops/output-store.ts",
     "src/loops/runner.ts",
     "src/loops/ship-gate.ts",
-    "src/mcp/mcp-client.ts",
     "src/memory/classification.ts",
     "src/memory/cross-scope.ts",
     "src/memory/disclosure.ts",
     "src/memory/facts.ts",
-    "src/memory/mcp-memory-provider.ts",
     "src/memory/memorable/config.ts",
     "src/memory/memory-service.ts",
     "src/memory/provider-config.ts",
@@ -598,7 +595,6 @@
     "src/memory/strategies/agent-only.ts",
     "src/memory/strategies/per-turn.ts",
     "src/memory/strategy.ts",
-    "src/memory/tidy.ts",
     "src/migrate-main.ts",
     "src/model/embeddings.ts",
     "src/model/model-overlay-store.ts",

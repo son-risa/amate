@@ -214,7 +214,7 @@ export async function provisionPersonaSlackChannel(
       deps.slackWebClient,
     );
   } catch (error) {
-    reportFailure(`persona create: slack conversations.create (#${channelName})`, error);
+    reportFailure("persona create: slack conversations.create", error, `#${channelName}`);
     const rateLimited = slackRetryAfterMs(error) !== undefined;
     return {
       ok: false,
@@ -240,6 +240,7 @@ export async function provisionPersonaSlackChannel(
   const createdId = createdChannel.channel.id;
   const createdName = createdChannel.channel.name || channelName;
   const createdPrivate = createdChannel.channel.is_private ?? isPrivate;
+  const orphan = `${createdId} (#${createdName})`;
   const archiveOrphan = async (): Promise<string | undefined> => {
     try {
       const res = await slackApiCall<SlackApiResponse>(
@@ -250,10 +251,10 @@ export async function provisionPersonaSlackChannel(
       );
       if (res.ok === true || res.error === "already_archived") return undefined;
       const reason = res.error ?? "unknown";
-      reportFailure(`persona create: rollback archive slack channel ${createdId} (#${createdName})`, new Error(reason));
+      reportFailure("persona create: rollback archive slack channel", new Error(reason), orphan);
       return reason;
     } catch (err) {
-      reportFailure(`persona create: rollback archive slack channel ${createdId} (#${createdName})`, err);
+      reportFailure("persona create: rollback archive slack channel", err, orphan);
       return "request_failed";
     }
   };

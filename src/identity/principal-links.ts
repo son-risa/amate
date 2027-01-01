@@ -186,7 +186,7 @@ export function createPrincipalLinkService(store: UserLinkStore, lock: AdvisoryL
       primaryOf.set(userId, key);
       void ensure
         .load(key)
-        .catch(reportFailureAs(`principal links: could not record the user for ${key}`, undefined))
+        .catch(reportFailureAs("principal links: could not record the user", undefined, key))
         .then((recorded) => (recorded ? refresh.inFlight()?.catch(() => undefined) : undefined))
         .finally(() => claimed.delete(key));
     },

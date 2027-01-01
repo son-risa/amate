@@ -417,7 +417,8 @@ export function createMcpToolService(opts: {
     return tenantState().catalogs.fetch(catalogKey(server, principalId), {
       ...options,
       context: {
-        label: `mcp ${server.id}: tools/list`,
+        label: "mcp: tools/list",
+        detail: `server=${server.id}`,
         list: async () =>
           (await callerClient(server, principalId)).listTools({ headers: headersFor(server, principalId) }),
       },
@@ -523,7 +524,9 @@ export function createMcpToolService(opts: {
     onToolsChanged?: () => void,
   ): Promise<string> {
     if (result.toolsChanged) {
-      await relist(server, client, principalId).catch(reportFailureAs(`mcp ${server.id}: relist tools`, undefined));
+      await relist(server, client, principalId).catch(
+        reportFailureAs("mcp: relist tools", undefined, `server=${server.id}`),
+      );
       onToolsChanged?.();
     }
     return mcpResultText(result);
