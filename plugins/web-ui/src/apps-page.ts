@@ -734,8 +734,10 @@ export async function saveAppSetting(id: string, setting: string, body: object):
 }
 
 async function reloadSharedApp(d: AppView): Promise<void> {
-  appLoadSeq++;
-  appNotices.detail = null;
+  if (currentAppActionView(d.id) === "target") {
+    appLoadSeq++;
+    appNotices.detail = null;
+  }
   void refreshPins();
   await refreshApps();
   if (currentAppActionView(d.id) !== "target") return drawCurrentAppView();

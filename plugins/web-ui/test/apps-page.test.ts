@@ -313,6 +313,15 @@ test("sharing an app puts its new link on the open page and leaves an edit in pr
     await choose("Anyone with the link", after)
   )();
   assert.equal(link(), after);
+  await press(document.querySelector(".general-access-control")!, "");
+  await press(document.querySelector(".share-dialog")!, "Restricted");
+  openAppById("other");
+  void renderApps();
+  await settle();
+  await answer("/api/apps", { apps: [] });
+  await answer("/api/shares/deploy/shared", sharing(false));
+  await answer("/api/apps/other", { app: { ...app, id: "other", webUrl: "https://other.example.com/" } });
+  assert.equal(detail()?.querySelector(".app-detail-heading a")?.getAttribute("href"), "https://other.example.com/");
 });
 
 for (const count of [0, 23]) {
