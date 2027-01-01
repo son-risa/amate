@@ -70,7 +70,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | ゲストのブラウザには、生の JSON でなく、その人の言語のページとアカウント切り替えの手段を返す | `plugins/portal/test/app-only.test.ts` | app-only-browser-page, guest-page-switch-account, login-prompt-pass-through, switch-account-primary |
 | ゲストの招待は 1 日の上限を守り、外への共有が切れているときは 1 通も出ない | `test/outside-people-entrances.test.ts` | guest-invite-lock-per-owner, guest-invite-flag-off |
 | 共有の通知はメンバーにだけ、組織の言語で届く | `test/outside-people-entrances.test.ts` | share-notice-members-only, share-notice-deploy-wiring, share-notice-language-wiring, share-notice-language-ja |
-| core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す | `test/named-person-entrances.test.ts` | app-url-detail, app-url-list, app-url-needs-gate, app-link-without-sign-in, app-address-settings-sign-in, public-app-link-needs-sign-in, private-app-link-outside-gate |
+| core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す | `test/named-person-entrances.test.ts` | app-url-detail, app-url-list, app-url-needs-gate, app-link-without-sign-in, app-address-settings-sign-in, public-app-link-needs-sign-in, private-app-link-outside-gate, app-page-takes-a-late-answer, app-pins-take-a-late-answer, app-page-unpinned-kept, app-page-keeps-the-old-link, app-unpinned-list-overtaken, app-gone-after-sharing-keeps-link, app-seed-forgotten-on-return |
 | Web UI は app を app 自身のアドレスで表示し、コピーする | `plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts` | web-ui-address |
 | 止まった app のコンテナは再び起動され、使用中の host のポートは飛ばされる | `test/operations-entrances.test.ts` | stopped-container-is-missing, taken-port-is-skipped |
 | 会社のアカウントでのブラウザのモデルの支出は、AI の予算に数える | `test/browser-model.test.ts` | browser-budget-refuses, browser-budget-records |
