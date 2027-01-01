@@ -10153,8 +10153,8 @@
     "settings": []
   },
   "PRM-1388": {
-    "name": "Core serves a file of the web UI release under /assets/, answers 404 to a file not in the release, and refuses an encoded path that climbs out of it with 400 at the public port; the web shell, asked directly, answers 403 to a climb written with an encoded backslash",
-    "ja": "core は web UI の版にある /assets/ の file を配り、版に無い file には 404 を返し、符号にして上の階へ出る道は、公開の口では 400 で断る。画面を配る部分に直に求めたときは、符号にしたバックスラッシュで上の階へ出る道に 403 を返す",
+    "name": "Core serves a file of the web UI release under /assets/, answers 404 to a file not in the release, and answers 400 at the public port to a path that holds %2f, %5c or %2e%2e; the web shell, asked directly, answers 403 to a climb written with an encoded backslash",
+    "ja": "core は web UI の版にある /assets/ の file を配り、版に無い file には 404 を返し、公開の口では、%2f・%5c・%2e%2e のどれかを含む道に 400 を返す。画面を配る部分に直に求めたときは、符号にしたバックスラッシュで上の階へ出る道に 403 を返す",
     "requirement": "REQ-274",
     "origin": "upstream",
     "state": "current",

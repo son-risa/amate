@@ -5101,7 +5101,7 @@
     - PRM-957 GET /share/external/:token は、alice の社外向けの共有に、サインインなしで shared-transcript を載せたページつきの 200 を返し、彼女の社内向けの共有のトークンには、null の shared-transcript つきの 404 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2606 `test/web-shell.test.ts` `share pages render the frozen snapshot from core for their audience only`
       - 検査 TST-2608 `test/web-shell.test.ts`
-    - PRM-1388 core は web UI の版にある /assets/ の file を配り、版に無い file には 404 を返し、符号にして上の階へ出る道は、公開の口では 400 で断る。画面を配る部分に直に求めたときは、符号にしたバックスラッシュで上の階へ出る道に 403 を返す（上流）—— 変異 3 本、升 GRD-1
+    - PRM-1388 core は web UI の版にある /assets/ の file を配り、版に無い file には 404 を返し、公開の口では、%2f・%5c・%2e%2e のどれかを含む道に 400 を返す。画面を配る部分に直に求めたときは、符号にしたバックスラッシュで上の階へ出る道に 403 を返す（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-3473 `test/web-shell.test.ts` `assets stream from their precompressed sibling or the raw file, and paths stay inside the release`
       - 検査 TST-5191 `test/analytics-setting-and-sentry-report-entrances.test.ts` `PRM-1388: the web UI's own files come from the live release, and a missing file or a path that climbs out is refused`
 - 掛かる業務の節: REQ-157 画面と API（web-ui・admin・外から使う口）
