@@ -99,7 +99,7 @@ export async function authorizeLocation(
     { headers: { accept: "application/json" } },
   );
   const json = await readJson(r, "pushed authorization endpoint");
-  const answer = [`HTTP ${r.status}`, json.error, json.error_description].filter(Boolean).join(" ");
+  const answer = answerOf(r, json);
   if (!r.ok) throw new Error(`pushed authorization failed: ${answer}`);
   const requestUri = json.request_uri;
   if (typeof requestUri !== "string" || !requestUri) {
@@ -136,7 +136,7 @@ export async function exchangeCode(
     { headers: { accept: "application/json" } },
   );
   const json = await readJson(r, "token endpoint");
-  if (!r.ok) throw new Error(`token exchange failed: HTTP ${r.status} ${String(json.error ?? "without a reason")}`);
+  if (!r.ok) throw new Error(`token exchange failed: ${answerOf(r, json)}`);
   if (json.ok === false) throw new Error(`token exchange failed: ${String(json.error ?? "ok:false")}`);
   const accessToken = json.access_token;
   if (typeof accessToken !== "string" || !accessToken) throw new Error("token response missing access_token");
@@ -158,8 +158,7 @@ export async function fetchUserinfo(
     headers: { authorization: `${proof ? "DPoP" : "Bearer"} ${accessToken}`, accept: "application/json" },
   });
   const json = await readJson(r, "userinfo");
-  if (!r.ok)
-    throw new Error(`userinfo failed: HTTP ${r.status} ${r.headers.get("www-authenticate") ?? "without a reason"}`);
+  if (!r.ok) throw new Error(`userinfo failed: ${answerOf(r, json)}`);
   if (json.ok === false) throw new Error(`userinfo failed: ${String(json.error ?? "ok:false")}`);
   return json;
 }
@@ -251,6 +250,12 @@ export async function resolvePrincipal(
     };
   }
   return { sub: email };
+}
+
+function answerOf(r: Response, json: Record<string, unknown>): string {
+  return [`HTTP ${r.status}`, json.error, json.error_description, r.headers.get("www-authenticate")]
+    .filter(Boolean)
+    .join(" ");
 }
 
 async function readJson(r: Response, what: string): Promise<Record<string, unknown>> {

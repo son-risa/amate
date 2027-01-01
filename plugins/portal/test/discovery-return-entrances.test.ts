@@ -85,7 +85,7 @@ async function outsideServices(t: TestContext) {
       if (nonce && !Buffer.from(proof, "base64url").toString().includes(`"nonce":"${nonce}"`)) {
         res.setHeader("dpop-nonce", nonce);
         if (path.endsWith("/named/token")) return reply(400, { error: "use_dpop_nonce" });
-        res.setHeader("www-authenticate", 'DPoP error="use_dpop_nonce"');
+        res.setHeader("www-authenticate", "DPoP error=use_dpop_nonce");
         return reply(401, {});
       }
       if (path.endsWith("/named/par")) pushed.push(new URLSearchParams(sent));
@@ -352,10 +352,10 @@ test("PRM-2159: when the discovery document offers DPoP, each sign-in proves a k
   assert.equal(new Set([...proofs, ...answers].map(({ key }) => key)).size, 2);
 
   idp.nonces.clear();
-  idp.answer("/realm/named/token", 400, { error: "invalid_dpop_proof" });
+  idp.answer("/realm/named/token", 400, { error: "invalid_dpop_proof", error_description: "made-up clock" });
   const refused = await attempt();
   assert.deepEqual([refused.status, refused.calls.length], [400, 1]);
-  assert.match(portal.log(), /token exchange failed: HTTP 400 invalid_dpop_proof/);
+  assert.match(portal.log(), /token exchange failed: HTTP 400 invalid_dpop_proof made-up clock/);
 });
 
 test("PRM-2159: a token the provider did not tie to the key is used as a bearer token, and a provider that does not offer ES256 gets no proof", async (t) => {

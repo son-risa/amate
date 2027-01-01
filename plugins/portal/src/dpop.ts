@@ -33,5 +33,5 @@ export async function proofOfPossession(): Promise<ProofFetch> {
 
 async function wantsNonce(r: Response): Promise<boolean> {
   if (r.ok) return false;
-  return `${r.headers.get("www-authenticate")} ${await r.clone().text()}`.includes('"use_dpop_nonce"');
+  return `${r.headers.get("www-authenticate")} ${await r.clone().text()}`.includes("use_dpop_nonce");
 }
