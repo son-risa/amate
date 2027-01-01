@@ -308,6 +308,7 @@
         "PRM-1796",
         "PRM-1797",
         "PRM-1798",
+        "PRM-1800",
         "PRM-1854"
       ]
     },
@@ -442,7 +443,7 @@
     },
     "POST /v1/emoji": {
       "ops": ["A-107"],
-      "promises": ["PRM-472", "PRM-976"]
+      "promises": ["PRM-472", "PRM-976", "PRM-1674", "PRM-1675"]
     },
     "GET /v1/environments": {
       "ops": ["A-108"],
@@ -1702,7 +1703,17 @@
     },
     "GET /*": {
       "ops": ["A-459"],
-      "promises": ["PRM-609", "PRM-612", "PRM-1404", "PRM-1550"]
+      "promises": [
+        "PRM-609",
+        "PRM-612",
+        "PRM-1308",
+        "PRM-1403",
+        "PRM-1404",
+        "PRM-1550",
+        "PRM-1551",
+        "PRM-1560",
+        "PRM-1561"
+      ]
     },
     "GET /app-edit": {
       "ops": ["A-460"],
@@ -2010,7 +2021,7 @@
     },
     "PUT /v1/emoji/session": {
       "ops": ["A-540"],
-      "promises": ["PRM-472", "PRM-2088"]
+      "promises": ["PRM-472", "PRM-1674", "PRM-1675", "PRM-2088"]
     },
     "GET /v1/sandbox-model/v1/models": {
       "ops": ["A-541"],

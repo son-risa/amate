@@ -9424,9 +9424,8 @@
     "requirement": "REQ-158",
     "origin": "amate",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "表示の文言だけ"
+    "operations": ["A-459"],
+    "settings": []
   },
   "PRM-1309": {
     "name": "The published app's frame applies a palette (qm:theme) sent by the chat iframe from the portal's origin and sets color-scheme to dark or light by its dark value; it does not apply a palette from the other origin tried (attacker.example.com) or from the app iframe, nor a value that does not read as a colour (`bad`, tried)",
@@ -9972,8 +9971,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "操作の一覧に無い所"
+    "settings": ["S-644"]
   },
   "PRM-1370": {
     "name": "POST /v1/watchers answers 403 with wrong_watch_scope and saves nothing when a group asks to watch a Gmail inbox, its member's own or one a colleague gave the group a standing grant for, and when a person's private chat asks to watch a colleague's inbox through that grant.",
@@ -10009,8 +10007,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "起動と設定の読み方"
+    "settings": ["S-176"]
   },
   "PRM-1374": {
     "name": "On a deployment whose computers run on Superserve, each release takes a number when it first starts: release-1 takes 1 and release-2 takes 2, and release-1 started again, before or after release-2, keeps 1. A computer release-1 made with an idle pause of 600 seconds gets 1800 seconds when release-2 uses it, and keeps 1800 seconds and release-2's number when a restarted release-1 uses it",
@@ -10304,9 +10301,8 @@
     "requirement": "REQ-42",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "操作の一覧に無い所"
+    "operations": ["A-459"],
+    "settings": []
   },
   "PRM-1404": {
     "name": "The link the web UI makes for a conversation opens /s/<id> under the address and base path it is served from (with and without a base path tried)",
@@ -10658,8 +10654,7 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "起動と設定の読み方"
+    "settings": ["S-368", "S-369"]
   },
   "PRM-1437": {
     "name": "The memorable memory program gets ALL_PROXY, HTTP_PROXY, NO_PROXY, LANG, LC_ALL, SSL_CERT_DIR, TMPDIR, MEMORABLE_API_URL, MEMORABLE_HOME and MEMORABLE_BACKEND as core's environment has them, and also PATH, HOME, HTTPS_PROXY, SSL_CERT_FILE, NODE_EXTRA_CA_CERTS, MEMORABLE_API_KEY and MEMORABLE_DB_URL. Without MEMORABLE_DB_URL it gets the value of DATABASE_URL under that name. Any other variable that passEnv does not name is not handed to it, and with an empty environment it gets only MEMORABLE_BACKEND qm",
@@ -11717,8 +11712,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "settings": ["S-112"]
   },
   "PRM-1543": {
     "name": "The conversation check run after a deployment archives its trial conversation before it checks the database, puts a time limit on every request and database operation, fails when the database has an invalid index, and closes its database connection even then",
@@ -11755,8 +11749,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-025", "S-030", "S-034", "S-036", "S-041", "S-254", "S-255", "S-257", "S-264"]
   },
   "PRM-1547": {
     "name": "The outside classifier's score decides whether text is dangerous: above its threshold the text is treated strictly, below it not. Long text is sent in overlapping pieces, cut without breaking a character. A malformed reply and an HTTP failure are errors, not a pass",
@@ -11805,9 +11798,8 @@
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "表示の文言だけ"
+    "operations": ["A-459"],
+    "settings": []
   },
   "PRM-1552": {
     "name": "The database move that marks earlier work of app sign-ins handles a loop made under a name later linked to an app: it marks the loop as an app's, holds its automatic shipping, and revokes its shipping grant in the system's name. A loop that was already marked as an app's keeps its automatic shipping",
@@ -11836,8 +11828,7 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "起動と設定の読み方"
+    "settings": ["S-249"]
   },
   "PRM-1555": {
     "name": "CI's layer-gates job counts the tests that no promise names by their title, in every TypeScript and JavaScript test file, also one a promise names as a whole, those from upstream and those added here apart, and shows both counts. It fails when the count of those added here passes its cap; the count from upstream has no cap. A test given a reason in unbound.json is not counted, and a blank reason fails the job",
@@ -11915,9 +11906,8 @@
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "表示の文言だけ"
+    "operations": ["A-459"],
+    "settings": []
   },
   "PRM-1561": {
     "name": "The preview of an HTML file opens in a frame that may run scripts and is given no other permission, and a preview the reader folded stays folded when it is drawn again",
@@ -11925,9 +11915,8 @@
     "requirement": "REQ-157",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "表示の文言だけ"
+    "operations": ["A-459"],
+    "settings": []
   },
   "PRM-1562": {
     "no_entry": {
@@ -12126,8 +12115,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-003"]
   },
   "PRM-1579": {
     "no_entry": {
@@ -12156,8 +12144,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-115", "S-530"]
   },
   "PRM-1581": {
     "no_entry": {
@@ -12181,8 +12168,7 @@
     "origin": "amate",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-123"]
   },
   "PRM-1583": {
     "name": "`qm secrets push` on Fly stores a secret that core and the sandbox both use under both names on core's app, a secret only the sandbox uses under the sandbox name alone, and an alias under the name it declares. The signing secret goes to a plugin that uses core. A plugin without core access does not get it, and the core address and signing secret it already holds are removed, as is the token for publishing apps to Fly when that is off. A value in .env wins over the environment, which is used when the .env entry is blank",
@@ -12191,8 +12177,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-115", "S-530"]
   },
   "PRM-1584": {
     "name": "`qm secrets push` on Fly calls Fly for nothing when a signing key is too short, and stores none of the deployment's secrets when an app of that name is outside the configured Fly organization. When an app of that name exists in the organization but is not marked as this deployment's, it refuses, says so, and does not store CAPABILITY_SECRET there",
@@ -12201,8 +12186,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-522"]
   },
   "PRM-1585": {
     "no_entry": {
@@ -12319,8 +12303,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-477"]
   },
   "PRM-1596": {
     "name": "When the trial job ends as failed or canceled, the Render live check fails, names the job and how to read its logs, and sends no cancel request",
@@ -12347,8 +12330,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-101", "S-115", "S-477", "S-538"]
   },
   "PRM-1599": {
     "name": "The health check of the AWS egress proxy fails while Envoy's admin socket is missing and while Envoy reports not ready. It passes when the decision service listens and Envoy reports ready",
@@ -12376,8 +12358,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-512"]
   },
   "PRM-1602": {
     "name": "The AWS routing check allows the egress proxy a load balancer of its own, and fails naming any other private service attached to one",
@@ -12396,8 +12377,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-516"]
   },
   "PRM-1604": {
     "name": "The CLI's deployment lock creates its folder when it is missing, and is gone once the operation ends or fails. A process that asks for a lock another process holds gets it when that process releases it within the wait",
@@ -12505,8 +12485,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-357"]
   },
   "PRM-1615": {
     "name": "On Render, qm up is refused when the MinIO disk is configured smaller than it is now",
@@ -12515,8 +12494,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-551"]
   },
   "PRM-1616": {
     "name": "The Render configuration check reports a publicUrl that is plain HTTP or names a port other than 443, and an apiUrl that is the www subdomain of publicUrl. It accepts an apiUrl that is the same address as publicUrl or its api subdomain",
@@ -12525,8 +12503,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-477", "S-538"]
   },
   "PRM-1617": {
     "name": "On AWS, qm infra delete-task-definitions deletes the active and inactive revisions of the task definition families named in the configuration, at most ten in one request, and leaves families whose name only begins the same",
@@ -12555,8 +12532,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": ["S-480"]
   },
   "PRM-1620": {
     "name": "When a task definition revision with a configured name is tagged for another deployment, qm infra delete-task-definitions stops without removing any revision of that name",
@@ -12684,8 +12660,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "起動と設定の読み方"
+    "settings": ["S-681"]
   },
   "PRM-1632": {
     "name": "On a deployment with several organizations, migration 0041 gives each one without a handle a handle made from its org slug, or from its brand name when it has no slug, or workspace when that leaves no letter a to z or digit. A handle that is reserved or taken gets a number, a long one is cut, and a handle already set stays. A lone organization that has only a brand name gets none",
@@ -12694,8 +12669,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令",
+    "settings": ["S-666"],
     "no_target": "移行 0041 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない"
   },
   "PRM-1633": {
@@ -12834,8 +12808,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "起動と設定の読み方"
+    "settings": ["S-176"]
   },
   "PRM-1645": {
     "name": "The copy of a home folder saved in S3 is kept apart for each organization. A copy that one organization saved is not found by another for the same person, and each reads back its own. Work tied to no organization can neither open nor save one",
@@ -13149,9 +13122,8 @@
     "requirement": "REQ-230",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "操作の一覧に無い所"
+    "operations": ["A-107", "A-540"],
+    "settings": []
   },
   "PRM-1675": {
     "name": "In a deployment that does not keep its secrets in Vault, core encrypts the Slack browser session of a person before it saves it, so what is saved does not show the site or that it holds cookies. A saved session that the key in use cannot open counts as none, and no error is raised",
@@ -13159,9 +13131,8 @@
     "requirement": "REQ-50",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "操作の一覧に無い所"
+    "operations": ["A-107", "A-540"],
+    "settings": []
   },
   "PRM-1676": {
     "name": "The AWS credentials core gets for a tool of the deployment come from the role named for that tool, are asked for in the name of the person, and carry a policy that allows only the actions declared for the tool, whether one or several, on any resource",
@@ -14525,9 +14496,8 @@
     "requirement": "REQ-141",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "operations": ["A-079"],
+    "settings": []
   },
   "PRM-1801": {
     "name": "A message that a scheduled run made only for administrators to look at is kept with its text, and is not among the messages that wait to be sent",
@@ -14793,8 +14763,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "settings": ["S-681"]
   },
   "PRM-1825": {
     "name": "From a key that comes from outside, core finds the organization it belongs to: the id of a webhook, of a loop's inbox, of an OAuth flow, of a shared chat, of a page for handing over a secret or of a consent link, the Slack workspace, or the id or the name of an app. Reading those ids and apps for the organization found, with a database login held to the row rules, shows its own rows only, also where two organizations have rows with the same id",
