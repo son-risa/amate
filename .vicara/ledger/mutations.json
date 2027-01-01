@@ -64253,5 +64253,41 @@
     "runner": "core:inbox-loop-entrances",
     "promise": "PRM-2157",
     "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "par-request-stays-in-the-browser",
+    "file": "plugins/portal/src/oidc.ts",
+    "find": "  if (!cfg.parEndpoint) return direct;\n",
+    "replace": "  if (direct) return direct;\n",
+    "aim": "the sign-in request goes through the browser although the provider takes it directly",
+    "why": "the request can be read and changed in the browser, and a provider that requires the endpoint refuses every sign-in",
+    "expect_red": ["TST-5197"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2158",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "par-refusal-falls-back-to-the-browser",
+    "file": "plugins/portal/src/oidc.ts",
+    "find": "  if (!r.ok) throw new Error(`pushed authorization failed: ${answer}`);\n",
+    "replace": "  if (!r.ok) return direct;\n",
+    "aim": "a refused request is sent through the browser instead",
+    "why": "a request the provider refused goes out the weaker way and nobody is told",
+    "expect_red": ["TST-5197"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2158",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "par-missing-reference-falls-back",
+    "file": "plugins/portal/src/oidc.ts",
+    "find": "  if (typeof requestUri !== \"string\" || !requestUri) {\n    throw new Error(`pushed authorization returned no request_uri: ${answer}`);\n  }\n",
+    "replace": "  if (typeof requestUri !== \"string\" || !requestUri) return direct;\n",
+    "aim": "an answer without a reference sends the request through the browser instead",
+    "why": "a broken endpoint is hidden and the request goes out the weaker way",
+    "expect_red": ["TST-5197"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2158",
+    "by": "hand, 2027-01-01"
   }
 ]

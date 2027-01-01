@@ -22,7 +22,7 @@
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 110（上流 64、AMATE 46）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 111（上流 64、AMATE 47）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 16（上流 5、AMATE 11）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
@@ -2555,6 +2555,9 @@
       - 検査 TST-1859 `plugins/portal/test/oidc.test.ts` `discoverOidc tolerates a trailing slash on the configured issuer`
       - 検査 TST-4974 `plugins/portal/test/discovery-return-entrances.test.ts`
       - 検査 TST-4976 `plugins/portal/test/discovery-return-entrances.test.ts` `PRM-487: the portal signs people in and out through the endpoints its issuer's discovery document names, and refuses a wrong document`
+    - PRM-2158 サインインの相手の案内に、中身を先に受け取る口（pushed authorization endpoint）が書いてあれば、ポータルはサインインの頼みの中身をそこへ直に送り、ブラウザには client の番号と、返ってきた参照の番号だけを持たせて authorize のエンドポイントへ送り出す。その口が断るか参照の番号を返さなければ、サインインを始めず、502 の失敗のページを出す（AMATE）—— 変異 3 本
+      - 検査 TST-4974 `plugins/portal/test/discovery-return-entrances.test.ts`
+      - 検査 TST-5197 `plugins/portal/test/discovery-return-entrances.test.ts` `PRM-2158: when the discovery document names a pushed authorization endpoint, the portal hands the sign-in request over there and the browser carries only its reference`
   - **REQ-181 1 つのブラウザで、複数の利用者を切り替えて使う**（AMATE、planned）
   - **REQ-210 入口の認証は、env に無い設定は既定を使い、env に入れた設定はその値を使う**（上流）
     - PRM-445 環境に 13 のサインイン設定（SMTP、クライアント、戻り先の住所、トークンの秘密、発行元、ブランド、メールの送り方）のどれもないとき、認証プラグインはそれぞれの既定を使い、どれかを設定したときは、その値を使う。数は与えたとおりに、クライアントの番号・戻り先の住所・ブランドの名・ファビコン・SMTP のホストは前後の空白なしに、発行元は末尾のスラッシュなしでその道を公開の道として使い、AUTH_EMAIL_TRANSPORT=smtp は SMTP を選び、SMTP_TLS か、それがないときの SMTP_PORT=465 は TLS の方式を選ぶ（AMATE）—— 変異 8 本
