@@ -5,7 +5,7 @@
     "cli/src/backends/aws-routing-checks.ts": "41a83971c78128a3472b0929e927a3d63f953f87cc901e8cbbed39dfc329ea28",
     "cli/src/backends/aws.ts": "d1b240c0391f03203ded9461ba0e309ce2c65e5c0b3478ec024e460df2fb06c3",
     "cli/src/backends/docker.ts": "efb5659633093a58c20c1bf78efc41073c328057dbb6d296a99f1f1d19e42fa9",
-    "cli/src/backends/fly.ts": "d0248c0a9c16a829049baf63df45c963fe3045b79921a37ef64ad235cedcdb65",
+    "cli/src/backends/fly.ts": "f1bbc2fa42ba763e157fbf23adbb465a087df731754cfd63e019b124b1525ca5",
     "cli/src/backends/render.ts": "0554112843f988411cecdcb45c0257cb4eafb227c884441a187898790af19087",
     "cli/src/cli.ts": "3c488f02be9903bb4404fbb7602245d1f68616f20addc7211cb5366205802820",
     "cli/src/commands/admin-login.ts": "0580ad74af9ebe5df78b67a0a5f091be065d1a1f69c0f26664c291714046bd33",

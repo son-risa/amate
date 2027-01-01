@@ -146,7 +146,13 @@ test(
     );
     const { push, stored } = host;
 
-    for (const key of ["CORE_SIGNING_SECRET", "SKILL_SIGNING_SECRET"]) {
+    for (const key of [
+      "CORE_SIGNING_SECRET",
+      "SKILL_SIGNING_SECRET",
+      "CAPABILITY_SECRET",
+      "PORTAL_IDENTITY_SECRET",
+      "PORTAL_SESSION_SECRET",
+    ]) {
       writeDotEnv(host.dir, { [key]: "short" });
       const weak = await push();
       assert.notEqual(weak.code, 0, weak.output);

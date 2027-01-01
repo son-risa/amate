@@ -281,6 +281,9 @@ export function isInvalidSecret(name: string, value: string | undefined): boolea
     (name === "CONNECTOR_SECRET_KEY" ||
       name === "CORE_SIGNING_SECRET" ||
       name === "SKILL_SIGNING_SECRET" ||
+      name === "CAPABILITY_SECRET" ||
+      name === "PORTAL_IDENTITY_SECRET" ||
+      name === "PORTAL_SESSION_SECRET" ||
       name === "DEPLOYMENT_CONTROL_SECRET") &&
     candidate.length < 32
   );

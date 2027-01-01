@@ -43,7 +43,6 @@ import {
 } from "../config.ts";
 import { discoverPlugins, type ResolvedPlugin } from "../plugins.ts";
 import {
-  type ComputedSecret,
   computedSecrets,
   validatedSecrets,
   runtimeSecretNames,
@@ -1684,17 +1683,7 @@ export async function flySecretsPush(config: QmConfig, configDir: string, envFil
   const pluginNames = plugins.map((plugin) => plugin.name);
   const corePluginNames = plugins.filter((plugin) => plugin.coreAccess !== false).map((plugin) => plugin.name);
   const operatorSecrets = computedSecrets(config).filter((item) => item.managedBy === "operator");
-  const rejectIfInvalid = (secret: ComputedSecret, value: string): void => {
-    if (secret.required && isInvalidSecret(secret.name, value)) {
-      throw new CliError(`required secret ${secret.name} is missing, a placeholder, or too short`);
-    }
-  };
-  for (const secret of operatorSecrets) {
-    const supplied = deploymentSecretValue(secret.name, values.get(secret.name));
-    if (supplied !== undefined) rejectIfInvalid(secret, supplied);
-  }
   const ctx = buildCtx(config, configDir, {});
-  requireFlyAuth();
   const resolved = new Map<string, string>();
   for (const secret of operatorSecrets) {
     const supplied = deploymentSecretValue(secret.name, values.get(secret.name));
@@ -1703,9 +1692,12 @@ export async function flySecretsPush(config: QmConfig, configDir: string, envFil
       continue;
     }
     const value = supplied ?? (await promptHidden(secret.name));
-    rejectIfInvalid(secret, value);
+    if (secret.required && isInvalidSecret(secret.name, value)) {
+      throw new CliError(`required secret ${secret.name} is missing, a placeholder, or too short`);
+    }
     resolved.set(secret.name, value);
   }
+  requireFlyAuth();
   for (const workload of runnableServices(config.services))
     ensureApp(`${prefix}-${workload}`, ctx.flyOrg, ctx.orgId, ctx.appPrefix);
   for (const plugin of pluginNames) ensureApp(`${prefix}-${plugin}`, ctx.flyOrg, ctx.orgId, ctx.appPrefix);

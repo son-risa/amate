@@ -44397,14 +44397,50 @@
   {
     "id": "fly-weak-key-found-late",
     "file": "cli/src/backends/fly.ts",
-    "find": "if (supplied !== undefined) rejectIfInvalid(secret, supplied);",
-    "replace": "",
+    "find": "  const ctx = buildCtx(config, configDir, {});\n  const resolved = new Map<string, string>();\n",
+    "replace": "  const ctx = buildCtx(config, configDir, {});\n  requireFlyAuth();\n  const resolved = new Map<string, string>();\n",
     "expect_red": ["TST-4970"],
     "runner": "cli:database-url-and-secrets-push-entrances",
     "promise": "PRM-1584",
     "aim": "a weak key is found only after Fly has been called",
     "why": "work starts on a deployment that cannot be finished",
     "by": "hand, 2026-12-25"
+  },
+  {
+    "id": "short-capability-key-taken",
+    "file": "cli/src/util.ts",
+    "find": "      name === \"CAPABILITY_SECRET\" ||\n",
+    "replace": "",
+    "expect_red": ["TST-4970"],
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promise": "PRM-1584",
+    "aim": "a short CAPABILITY_SECRET is accepted",
+    "why": "a deployment signs with a key that can be guessed",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "short-portal-identity-key-taken",
+    "file": "cli/src/util.ts",
+    "find": "      name === \"PORTAL_IDENTITY_SECRET\" ||\n",
+    "replace": "",
+    "expect_red": ["TST-4970"],
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promise": "PRM-1584",
+    "aim": "a short PORTAL_IDENTITY_SECRET is accepted",
+    "why": "a deployment signs with a key that can be guessed",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "short-portal-session-key-taken",
+    "file": "cli/src/util.ts",
+    "find": "      name === \"PORTAL_SESSION_SECRET\" ||\n",
+    "replace": "",
+    "expect_red": ["TST-4970"],
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promise": "PRM-1584",
+    "aim": "a short PORTAL_SESSION_SECRET is accepted",
+    "why": "a deployment signs with a key that can be guessed",
+    "by": "hand, 2027-01-01"
   },
   {
     "id": "fly-missing-secret-made-up",
